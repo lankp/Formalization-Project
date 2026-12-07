@@ -1,0 +1,58 @@
+name = "FourierMukai"
+version = "0.1.0"
+description = "Lean 4 formalizations in Fourier–Mukai theory, derived categories and geometry, over Mathlib."
+keywords = ["math", "algebraic-geometry", "derived-categories", "fourier-mukai", "triangulated-categories"]
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+readmeFile = "README.md"
+defaultTargets = ["FourierMukai", "FourierMukaiTest"]
+lintDriver = "batteries/runLinter"
+
+# Mathlib at the revision AxiomMath's code in `StacksProject/` uses (its
+# `lake-manifest.json`), so that both build against one Mathlib; `lean-toolchain` equals
+# `StacksProject/lean-toolchain`.  When upstream is merged, both follow it.  Mathlib is named
+# by its git URL: Lake's Reservoir lookup for a scoped requirement is refused by the build
+# network.
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.35.0"
+
+# AxiomMath/Stacks (https://github.com/AxiomMath/Stacks, Apache-2.0) is the folder
+# `StacksProject/`, merged from the remote `upstream` and left as upstream has it.  It is
+# required by path, so nothing outside the repository is fetched except Mathlib.
+# Only `FourierMukaiSpaces` and `FourierMukaiFull` import it; the default targets do not.
+[[require]]
+name = "Stacks"
+path = "StacksProject"
+
+# Compiler options of the Lake build.  `autoImplicit = false` is the AxiomMath/Stacks setting,
+# enforced here: a module that relies on Lean's automatic implicit binders fails the build.
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+weak.linter.flexible = true
+weak.linter.mathlibStandardSet = true
+weak.linter.style.header = false
+weak.linter.overlappingInstances = false
+
+# The library is `FourierMukai/`, organized by subject.  Three root modules import it in tiers
+# of what they need: `FourierMukai` (Mathlib alone; the default target), `FourierMukaiSpaces`
+# (about 6 700 AxiomMath modules) and `FourierMukaiFull` (the whole library; the full AxiomMath
+# build).  Every module `FourierMukai.*` belongs to the library `FourierMukai`.
+[[lean_lib]]
+name = "FourierMukai"
+
+[[lean_lib]]
+name = "FourierMukaiSpaces"
+
+[[lean_lib]]
+name = "FourierMukaiFull"
+
+# Statement checks, axiom audits and tag listings, run by `scripts/`.  The default build
+# elaborates the statement check of `FourierMukai`; the others are built or run by name.
+[[lean_lib]]
+name = "FourierMukaiTest"
+globs = ["FourierMukaiTest.StatementCheck"]

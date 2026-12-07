@@ -1,0 +1,9 @@
+/.lake
+*.olean
+*.ilean
+/.scratch
+/.skill
+/attachments
+/.ultramath
+__pycache__/
+.claude/settings.local.json

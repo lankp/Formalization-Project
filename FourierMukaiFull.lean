@@ -1,0 +1,133 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+
+import FourierMukai
+import FourierMukaiSpaces
+import FourierMukai.AlgebraicSpace.Affine.Discharge
+import FourierMukai.AlgebraicSpace.Coherence.EtaleLocalDischarge
+import FourierMukai.AlgebraicSpace.Conservative.Discharge
+import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.InternalHom.Coherence
+import FourierMukai.AlgebraicSpace.InternalHom.Discharge
+import FourierMukai.AlgebraicSpace.InternalHom.PullbackDischarge
+import FourierMukai.AlgebraicSpace.Points.DerivedNakayamaDischarge
+import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
+import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.BaseChange.Adjoints.AdjointKernelDischarge
+import FourierMukai.BaseChange.Adjoints.BetaBaseChangeMap
+import FourierMukai.BaseChange.Adjoints.RelativeDualizingBaseChangeDischarge
+import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherentDischarge
+import FourierMukai.BaseChange.Adjoints.UpperShriekBaseChange
+import FourierMukai.BaseChange.BoundedCoherent.BaseChangeCoherentDischarge
+import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherentDischarge
+import FourierMukai.BaseChange.BoundedCoherent.Discharge
+import FourierMukai.BaseChange.Discharge
+import FourierMukai.BaseChange.MorphismOfAdjointsDischarge
+import FourierMukai.BaseChange.Properness.CoherentTestObjectsDischarge
+import FourierMukai.BaseChange.Properness.Discharge
+import FourierMukai.BaseChange.Properness.PerfectViaCoherent
+import FourierMukai.Duality.Annihilator
+import FourierMukai.Duality.BaseChange
+import FourierMukai.Duality.Chi
+import FourierMukai.Duality.Discharge
+import FourierMukai.Duality.Domination
+import FourierMukai.Duality.EtaleShriek
+import FourierMukai.Duality.FiniteTorDimension
+import FourierMukai.Duality.FlatBaseChange
+import FourierMukai.Duality.FlatBoundedBaseChange
+import FourierMukai.Duality.FlatPerfectBaseChange
+import FourierMukai.Duality.Independence
+import FourierMukai.Duality.Kill
+import FourierMukai.Duality.Nagata
+import FourierMukai.Duality.NonVacuityDischarge
+import FourierMukai.Duality.OpenKernel
+import FourierMukai.Duality.PerfectBaseChange
+import FourierMukai.Duality.Projective
+import FourierMukai.Duality.ProperRestriction
+import FourierMukai.Duality.RepresentedCoherent
+import FourierMukai.Duality.RepresentedCoherentNonVacuity
+import FourierMukai.Duality.Rho
+import FourierMukai.Duality.RhoComposite
+import FourierMukai.Duality.RhoProper
+import FourierMukai.Duality.ShriekBaseChange
+import FourierMukai.Duality.ShriekBounded
+import FourierMukai.Duality.ShriekCoherent
+import FourierMukai.Duality.Sigma
+import FourierMukai.Duality.TorLocus.AffineEmbedding
+import FourierMukai.Duality.TorLocus.Closure
+import FourierMukai.Duality.TorLocus.CoproductClause
+import FourierMukai.Duality.TorLocus.CoproductInduction
+import FourierMukai.Duality.TorLocus.EtaleCoproducts
+import FourierMukai.Duality.TorLocus.EtaleUpperShriek
+import FourierMukai.Duality.TorLocus.Localizing
+import FourierMukai.Duality.TorLocus.LocallyClosedEmbedding
+import FourierMukai.Duality.TorLocus.Pasting
+import FourierMukai.Duality.TorLocus.PerfectCancellation
+import FourierMukai.Duality.TorLocus.PerfectLocusBaseChange
+import FourierMukai.Duality.TorLocus.ProjectiveCoproducts
+import FourierMukai.Duality.TorLocus.RhoFiniteTorDimension
+import FourierMukai.Duality.TorLocus.ShriekFiniteTorDimension
+import FourierMukai.Duality.TorLocus.SigmaFiniteTorDimension
+import FourierMukai.Duality.UnboundedRestriction
+import FourierMukai.Equivalence.AdjointBaseChangeDischarge
+import FourierMukai.Equivalence.Discharge
+import FourierMukai.Examples.EllipticFibration.AutoequivalenceDischarge
+import FourierMukai.Examples.EllipticFibration.Discharge
+import FourierMukai.Examples.EllipticFibration.FibrationNonVacuity
+import FourierMukai.Examples.EllipticFibration.FibreCohomologyDischarge
+import FourierMukai.Examples.EllipticFibration.FibreDischarge
+import FourierMukai.Examples.EllipticFibration.FibreEnd
+import FourierMukai.Examples.EllipticFibration.FibreExtOne
+import FourierMukai.Examples.EllipticFibration.FibreGlobalFunctionsDischarge
+import FourierMukai.Examples.EllipticFibration.FieldPointDischarge
+import FourierMukai.Examples.EllipticFibration.GenusOneNonVacuity
+import FourierMukai.Examples.EllipticFibration.SerreVanishing
+import FourierMukai.IntegralTransform.Kernels.Discharge
+import FourierMukai.Invariance.FieldDual
+import FourierMukai.Invariance.InducedEquivalenceDischarge
+import FourierMukai.Mates.Discharge
+import FourierMukai.Mates.EssentiallyDenseAffine
+import FourierMukai.Mates.EssentiallyDenseCharts
+import FourierMukai.Openness.LociFromRelativeDualizingDischarge
+import FourierMukai.Openness.Locus.RelativelyPerfectDischarge
+import FourierMukai.Openness.RelativelyPerfectFreeQcDischarge
+import FourierMukai.Perfectness.CharacterizationDischarge
+import FourierMukai.Perfectness.ClosedPoints
+import FourierMukai.Perfectness.Discharge
+import FourierMukai.Perfectness.FibreBounds
+import FourierMukai.Perfectness.Locality.Discharge
+import FourierMukai.Perfectness.Locus.Affine
+import FourierMukai.Perfectness.Locus.IsOpen
+import FourierMukai.Perfectness.Locus.MorphismDescent
+import FourierMukai.Perfectness.Locus.Ring
+import FourierMukai.Perfectness.Locus.Space
+import FourierMukai.Perfectness.PointHom
+import FourierMukai.Perfectness.PointHomVanishing
+import FourierMukai.Perfectness.PointHomVanishingStep
+import FourierMukai.PreferredEquivalence.Discharge
+import FourierMukai.Reflexivity.EtaleLocalDischarge
+import FourierMukai.Reflexivity.InvolutionDischarge
+import FourierMukai.RelativelyPerfect.Discharge
+import FourierMukai.RelativelyQuasiPerfect.AdjointDischarge
+import FourierMukai.RelativelyQuasiPerfect.BoundedNonVacuity
+import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.Discharge
+import FourierMukai.RelativelyQuasiPerfect.Discharge
+import FourierMukai.RelativelyQuasiPerfect.PreservationDischarge
+import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackDischarge
+import FourierMukai.Statements.Discharge
+import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
+import FourierMukai.WeakApproximability.AlgebraicSpace.Discharge
+import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukai.WeakApproximability.AlgebraicSpace.LocallySmall
+import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWADischarge
+
+/-!
+# FourierMukaiFull
+
+The whole library: `FourierMukai`, `FourierMukaiSpaces`, and the modules that prove their
+AxiomMath hypotheses by AxiomMath's theorems, with the results that need those proofs.  It needs
+the full AxiomMath build.
+-/

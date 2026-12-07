@@ -1,0 +1,425 @@
+# Agent Guidelines for FourierMukai
+
+These are the rules every session working in this repository follows (`CLAUDE.md` points here).
+`README.md` is the summary.  In the private working repository, `coordination/` holds how the
+work is organized: the orchestrator's procedures, the state of the work, the maintainer's
+decisions, the workers' guide and the wave briefs; a worker follows `coordination/WORKERS.md`
+and its brief.  If two documents disagree, fix the one that is out of date and say so in the
+commit message.  Comments in the code that cite "`CLAUDE.md`" with a rule, principle or
+verification step refer to the numbered lists below.
+
+## Mathematical Fidelity
+
+**The preprints are the source of truth.**  The project formalizes the maintainer's preprints
+(GL26, LP26 and later ones), in the authors' current versions in `manuscripts/<KEY>/main.tex`,
+with everything their proofs need.  GL26 and LP26 are correct as stated: a Lean rendering that
+turns out false or vacuous is refuted in the tree, and does not show the paper wrong.  Never
+weaken a definition or a statement to make a proof easier; if a proof needs a stronger
+hypothesis than the paper, the proof strategy is wrong.
+
+Working principles:
+
+1. **Waves target direct tasks.**  Each task is a named list of results or directories with the
+   files it may touch.  The brief fixes the exact target statements before the work starts, and
+   says what counts as done.  No exploratory or open-ended tasks; a task that finds its target
+   blocked reports the precise obstacle at once and takes the next item.
+2. **Nothing is assumed except Mathlib and AxiomMath.**  Whatever a proof needs that they lack
+   is formalized here, whatever its source (a step a manuscript leaves to the reader, a Stacks
+   tag, a result of another paper), citing the source in the docstring.  Every item formalized
+   from the literature is listed in `results/LITERATURE.md`.
+3. **Ask.**  If a step of a manuscript is unclear or a statement looks wrong, send the precise
+   question to the orchestrator, who asks the maintainer (the author).  Do not guess.
+4. **Decide effectively and efficiently.**  Route work to the session that already has the right
+   build; prefer the shortest correct route; report a dead end quickly instead of working around
+   it.
+5. **Clean code and architecture.**  One directory per subject, small modules, no duplicated
+   definitions (reuse, do not redefine), no dead code, no scratch files.  Refactor duplication
+   when found.  New and changed code passes every check below ("Checks"); the baselines of
+   findings in older code only shrink.
+6. **Write for a reader.**  Every result of a source keeps a stable identifier (its tag),
+   docstrings read as mathematics for a human reader, names are descriptive, and
+   `results/COVERAGE.md` stays an exact map from results to declarations.  The code is written
+   so that it could be offered to Mathlib or AxiomMath as it stands.
+7. **Generality.**  The library states each result in the generality that fits it (Mathlib's
+   practice: the weakest natural hypotheses, the general setting, Mathlib's normal forms), not
+   in a manuscript's wording.  The tagged declaration of a manuscript's result is that
+   statement when it implies the printed one, or else a corollary next to it in the same file.
+   A statement is not generalized beyond what the library uses or what comes for free; a
+   generalization that does not come for free is a row of `results/TODO.md`.
+
+## Hard Rules
+
+1. **No `sorry`, no `axiom`.**  Unfinished proofs are not committed.  An open target is a row of
+   `results/COVERAGE.md`.  (The statements of `Preprints/` are the comparator's input, with
+   `sorry` by design; no library imports them.)
+2. **Nothing is assumed** beyond Mathlib and AxiomMath.  No theorem is taken as a hypothesis:
+   no `…Input` or `…Statement` premise, no result of a paper as a premise.  A result is used by
+   its name.  (The existing premises, and the named hypotheses of the older layer listed in
+   `results/OPEN_INPUTS.md`, are removed by wave A.)
+3. **Every numbered result of a formalized manuscript is proved.**  It has a tagged declaration
+   in the library, in the file of its subject, whose statement implies the printed one, in the
+   form and generality that fit the library; its docstring says how it relates to the printed
+   statement when they differ.  The proof need not follow the manuscript's route.  A rendering
+   that is weaker than the printed statement, or false, is not accepted: the missing
+   mathematics is formalized, or the precise point is put to the maintainer, and until then the
+   result is an open item of `results/TODO.md`.
+4. **Pinned statements change only with the orchestrator.**  The baselines in
+   `results/statement-baseline*.txt` are re-recorded only by the orchestrator (after
+   `scripts/check_renames.py` for a renaming task), or by the verifier for additions only.  The
+   same holds for the baselines of the checks, which only shrink.
+5. **Mathlib first, then AxiomMath.**  What Mathlib has is taken from Mathlib, and what
+   AxiomMath has (`StacksCore`, then `StacksFrontier`) from AxiomMath; the docstring says so.
+   Never redefine what either has, and never define the same notion twice here.
+6. **These guidelines are followed** by all new and changed code; the checks block a merge on
+   any new finding.
+7. **Never write under `.github/workflows/`** (the connection lacks the permission): change
+   `ci/ci.yml` and say so in the commit; the maintainer installs it.
+8. **AxiomMath's files are not edited.**  `StacksProject/` is AxiomMath/Stacks as upstream has
+   it: a fix to AxiomMath is offered upstream as a pull request and arrives with the next merge
+   of `upstream`, which only the orchestrator does.
+9. **No secrets.**  No token, key or password, and nothing about the maintainer's accounts, is
+   committed.
+
+## Commit Provenance
+
+- Commit messages describe what actually happened and why.
+- Every AI-assisted commit discloses it: the session's model in a `Co-Authored-By:` trailer, as
+  the session's instructions give it, and the session link where the session provides one.  If
+  several AI systems contributed, each has its trailer; help limited to review or planning is
+  still recorded truthfully in the body.
+- `main` only moves forward: no force-push, no rewriting of pushed history.
+
+## Build & Lint Workflow
+
+Lean `v4.35.0` and Mathlib `v4.35.0`, AxiomMath's (`StacksProject/lean-toolchain` and
+`StacksProject/lake-manifest.json`).  Every command runs at the repository root.
+
+```bash
+export PATH="$HOME/.elan/bin:$PATH"
+lake exe cache get                      # Mathlib oleans (again when the manifest changes)
+lake build                              # FourierMukai: the modules on Mathlib alone
+lake build FourierMukaiSpaces           # ~6 700 AxiomMath modules, more than an hour the first time
+lake build FourierMukaiFull             # the whole library, on the full AxiomMath build
+lake exe runLinter                      # Mathlib's declaration linters
+lake exe lint-style                     # Mathlib's text linters
+scripts/check_statements.sh             # pinned statements (also --spaces, --full)
+scripts/verify_all.sh                   # the seven verification steps end to end (--help)
+scripts/verify_all.sh --full            # also FourierMukaiFull: on the full build
+```
+
+- `lake build` builds only the default targets; Mathlib comes from the cache, never from
+  source.  Read the warnings, not just the exit code.
+- AxiomMath's modules build into `StacksProject/.lake/build`; Mathlib and its dependencies are
+  in `.lake/packages`.  `python3 -I scripts/axiommath/built.py StacksProject <Module>` lists the
+  AxiomMath modules of a target not yet built.
+- `FourierMukaiFull` needs the full AxiomMath build (~19 000 modules, ~12 h, 16 GB + 16 GB
+  swap).  One heavy build at a time per container.
+- After a container restart (`uptime`) the build needs swap and `vm.max_map_count=262144`, else
+  imports fail with "failed to read file ...olean".  The session-start hook in
+  `.claude/settings.json` restores both; otherwise run `swapon /home/user/.swapfile; sysctl -w
+  vm.max_map_count=262144`.
+- If `lean` is missing, install the toolchain as in `coordination/WORKERS.md`, "Set-up".
+- Lake's Reservoir lookup is refused by the session proxy: requirements name their git URL, and
+  `lake update` is replaced by editing the manifest (`coordination/ORCHESTRATOR.md`, item 13).
+
+## Tactic Selection
+
+- **`lia`** for linear arithmetic over `ℕ`, `ℤ` and `Fin` in new code, not `omega`.
+- **`grind`** is powerful but expensive in category-theoretic contexts, where it explores
+  irrelevant functor and subobject structure; do not use it for arithmetic goals.
+- **`linarith`** for linear arithmetic over ordered fields.
+- **`push Not`**, not `push_neg` (deprecated), and not `by_contra!`, which calls it.
+- Terminal `simp` is not squeezed; a non-terminal `simp` is `simp only [...]` (the `flexible`
+  linter).  No `erw`, and no `rfl` after `simp` or `rw` to force unfolding: add the missing API
+  lemma instead.
+
+## Diagnosing Heartbeat Issues
+
+Use Lean's profiler; never guess:
+
+```lean
+set_option trace.profiler true in
+set_option trace.profiler.useHeartbeats true in
+set_option trace.profiler.threshold 5000 in
+theorem my_slow_theorem ...
+```
+
+Read the output, find the expensive tactic, replace it with something targeted, and remove the
+profiler options before committing.  `set_option diagnostics true in` shows unfolding counts and
+instance resolution statistics.
+
+## No Elaboration Hacks
+
+- No new `set_option maxHeartbeats`: if you cannot remove a bump, you have not found the cause
+  (profile first).  An existing override keeps the comment stating why until it goes.
+- No `field := ?_` splits to force independent elaboration, no blind tactic substitutions.
+- No `set_option` overriding `autoImplicit`, `relaxedAutoImplicit` or `maxSynthPendingDepth`.
+- No new `set_option backward.…` or `allowUnsafeReducibility`: they are Lean's transition
+  switches, which Lean removes after a transition.  Their number only falls.
+- No `sorry`, `axiom`, `admit`, `native_decide` or `unsafe`.
+
+## Lint Cleanup
+
+Treat linter failures as problems of declarations and interfaces first.  No `nolint docBlame`,
+and no proof rewrites just to satisfy `unusedArguments`: hidden unused arguments often come from
+section variables or typeclass scope, so fix the boundary, not the proof.  Keep proof edits
+trivial during cleanup.
+
+## Naming & API Design
+
+Names describe mathematical content, not bibliographic provenance: `isOpen_fmLocus`, not
+`theorem_1_2`.  Mathlib's naming conventions apply
+(<https://mathlib.org/contribute/naming.html>):
+
+- theorems in `snake_case`; `Prop`s and `Type`s (structures, classes, inductives) in
+  `UpperCamelCase`; other terms in `lowerCamelCase`; an `UpperCamelCase` name inside a
+  `snake_case` one is written in `lowerCamelCase`; acronyms as a group (`LE`, `le`);
+- a function is named like its value; a theorem after its statement, conclusion first,
+  hypotheses after `_of_` (`isPerfect_of_isRelativelyPerfect`), with Mathlib's abbreviations;
+- predicates are prefixes (`isCompact_iff…`), except Mathlib's suffix predicates (`_injective`,
+  `_mono`, …); structural lemmas as in Mathlib (`ext`, `ext_iff`, `_inj`, `induction_on`);
+  `Prop`-valued assumptions are classes or definitions named `IsFoo`;
+- no name carries a result number, a paper, a tag, a task or a status: no `lemma_9_1`, `…M1`,
+  `…Statement`, `…Input`, `…_holds`, `…_unconditional`, `…Paper`.  A tag is an attribute.
+
+Before renaming public API, look at the nearest Mathlib precedents.  A renamed or moved
+declaration keeps no deprecated alias; renames go through a table and `scripts/apply_renames.py`.
+
+**Namespaces.**  A declaration in `FourierMukai/ForMathlib/` lives in Mathlib's namespaces: one
+about a Mathlib type `T` (the type of its first explicit argument) in `T`'s namespace, so that
+dot notation works; one about no single type in the namespace Mathlib would use for its subject.
+A declaration in `FourierMukai/ForStacks/` lives in AxiomMath's namespaces by the same rule.  No
+name may exist in Mathlib or AxiomMath already: a clash is a sign of duplication.  The rest of
+the library is in `FourierMukai.<Subject>`, after the subject's top-level directory; a structure,
+class or inductive `S` defined there has its API in `FourierMukai.<Subject>.S`.  A declaration
+goes in `ForMathlib/` exactly when it uses none of the library's own notions and its first
+explicit argument is a Mathlib type, in `ForStacks/` likewise for an AxiomMath type.  No
+namespace is named after a source.
+
+**Statements and definitions.**
+
+- **No theorem as a hypothesis** (hard rule 2): a hypothesis is a mathematical assumption (an
+  object, a property, an instance).  Hypotheses are not bundled into structures (`…Data`,
+  `…Hypotheses`); use separate arguments, or a class for a property instance search should
+  find.  A structure is right for a mathematical object with a name in the literature (a
+  recollement, a t-structure); each has an example in `FourierMukaiExamples`, and no field is a
+  result that could be proved.
+- **API.**  A definition comes with the lemmas that characterize it (`@[simps]`, or by hand), in
+  its own file; other files use those lemmas, not its body (no `unfold`, `delta`, `show` or
+  `rfl` that relies on the body).
+- Arguments left of the colon when the proof would introduce them; binder types explicit; the
+  return type of every declaration given.  Hypotheses are not conjunctions, and rarely
+  disjunctions; `≠` in hypotheses and `<` in conclusions; Mathlib's normal forms.
+- `def` by default; `abbrev` only for an abbreviation whose unfolding is intended, with the
+  reason in its docstring; `irreducible_def` only with a documented profiling need.  Avoid
+  `nonrec` and numeric projections (`.1`, `.2`) except on `Prod`, `And`, `Iff`, `Sigma`.
+- Attributes where Mathlib would put them: `@[simp]`, `@[ext]`, `@[simps]`, `@[reassoc]`,
+  `@[to_additive]`, `@[to_dual]`.
+
+## Repetition Means Missing API
+
+If the same boilerplate appears across independent proofs, the problem is a missing lemma or
+simp attribute, not verbose syntax.  Before a mechanical replacement across files, ask why every
+proof needs that code, and fix the cause: add the lemma, register the simp attribute, fill the
+API gap.  For a new simp lemma, check the simp-normal form the goal is actually in after the
+existing lemmas fire, write the lemma for that form, and test it in a real proof.
+
+## Instance Design
+
+If you name an instance to pass it with `@`, the typeclass design is wrong: the synthesizer
+cannot find it, so callers will not either.  Composed functions (`Q.of ∘ f`) and eta-expanded
+forms (`fun X => f X`) are bad typeclass keys: use one form, or an explicit argument.  An
+instance needed in one or two places is better a plain argument.  Instances and structure values
+use `where`; named instances are `instFoo…`; every field of a `structure` or `class` has a
+docstring.
+
+## Files and Documentation
+
+This follows Mathlib's style guide (<https://mathlib.org/contribute/style.html>), documentation
+requirements (<https://mathlib.org/contribute/doc.html>) and, for docstrings, the section "API
+Reference Documentation" of Lean's style guide; where this file is silent, those pages decide.
+
+- **Header**, exactly (the year is the year the file is created), then the imports,
+  alphabetical and minimal (`#min_imports`):
+
+  ```lean
+  /-
+  Copyright (c) 2026 Pat Lank. All rights reserved.
+  Released under Apache 2.0 license as described in the file LICENSE.
+  Authors: Pat Lank
+  -/
+  ```
+
+- **Module system.**  The library moves to Lean's module system in one mechanical pass over all
+  files (AxiomMath's files are modules already): `module` after the header, `public import`s,
+  then `import`s, and `@[expose] public section` for definitions other files unfold, as in
+  Mathlib.  Until that pass no file starts with `module`.
+- **Module docstring** after the imports: a title (`# …`), a summary, then the sections that
+  apply, in this order: `## Main definitions`, `## Main results`, `## Notation`,
+  `## Implementation notes`, `## References`, `## Tags`.
+- **File names** are `UpperCamelCase` and name the subject, never a result number, a section, a
+  paper or a task; `Preprints/<KEY>.lean` are the one exception.  One subject per file; a file is
+  split before it reaches 1 500 lines.  A new module goes into its root import file, with an
+  `#print axioms` line in the audit file; headline results are pinned in the statement checks.
+- **Proof layout.**  `:= by` at the end of the statement line; continuation lines of a statement
+  indented 4 spaces, the proof 2; one tactic per line, except short sequences of one idea;
+  focusing dots `·`; no blank lines inside a declaration; aim for at most 30 lines and split at
+  natural intermediate statements; `fun x ↦` (not `λ`), `<|` (not `$`); `calc` relations
+  aligned.
+- **Docstrings.**  Every definition, structure, class, named instance and main theorem has one,
+  written as mathematics for a human reader: what the declaration states or constructs, not how
+  the proof goes.  It stands alone (no "above", "this file"), opens with a summary (a noun phrase
+  for a definition, the statement in words for a theorem), and does not narrate history or boast
+  ("axiom-free").  Code in backticks, mathematics in `$…$`.
+- **References**: `[Key]` with the key registered in `sources.toml`, cited precisely
+  ("[GL26, Lemma 2.21]").  A declaration whose proof rests on an AxiomMath theorem names it and
+  its Stacks tag in the docstring.
+
+## Sources and Tags
+
+- The sources formalized are registered in `sources.toml` (key, authors, title, identifiers, the
+  version formalized, and for a preprint `tex`, its TeX in `manuscripts/`).  Only the
+  orchestrator writes in `manuscripts/`, with a version the maintainer supplies.
+- Every result of a source carries a tag on its declaration, as Mathlib tags Stacks results:
+  `@[paper GL26 "lem:left_adjoint"]`, optionally with a third string for a part or a variant;
+  a source without TeX labels is tagged by number (`@[paper ST01 "2.10"]`).  Stacks results
+  carry `@[stacks XXXX]`.
+- Exactly one declaration per tag (and part) is the paper's result, in the file of its subject.
+  Its docstring begins with the number and label (`**Lemma 7.4** (`lem:morph_adj`)`), quotes the
+  printed statement in a paragraph `Source statement: …`, and says how the two relate when they
+  differ.
+- `scripts/source_table.py` reads the numbered results from the TeX (numbers as LaTeX prints
+  them, labels, a fingerprint of each statement); `scripts/tags.py` checks the tags against them
+  and generates `results/COVERAGE.md`'s companions.  Cite results by number **and** TeX label.
+  On a new version, `scripts/source_table.py OLD.tex NEW.tex` lists the results added, removed,
+  renumbered and reworded; a reworded result's statement is read again against the new text.
+
+## Architecture
+
+The repository root is this Lake package; AxiomMath/Stacks
+(<https://github.com/AxiomMath/Stacks>, Apache-2.0) is `StacksProject/`, a path dependency
+merged from the remote `upstream` (`git merge -Xsubtree=StacksProject`).  Nothing outside the
+repository is fetched except Mathlib.  The layout (`FORMALIZATION.md` maps each subject folder
+to the sections of the preprints):
+
+```
+FourierMukai/                      the library, one folder per subject, in the order of GL26
+  ForMathlib/                      general results at Mathlib's paths and in its namespaces
+  ForStacks/                       general results about AxiomMath's definitions, at its paths
+                                   and in its namespaces (candidates for upstream)
+  CategoricalPreliminaries/        generation, mates, the 2-category of triangulated categories
+  AlgebraicSpace/  IntegralTransform/  Duality/
+                                   derived categories of algebraic spaces; kernels and
+                                   integral transforms; Grothendieck duality
+  Perfectness/  RelativelyPerfect/  RelativelyQuasiPerfect/
+  BaseChange/  Mates/  Reflexivity/  Equivalence/  Openness/  PreferredEquivalence/
+  Invariance/                      Fourier–Mukai partnerships and their invariants
+  SingularityCategory/             singularity categories
+  WeakApproximability/             weak approximability and gluing
+  Examples/                        the identity, spherical twists, elliptic fibrations
+FourierMukai.lean                  root of the modules on Mathlib alone (the default target)
+FourierMukaiSpaces.lean            root of the modules on AxiomMath's algebraic spaces
+FourierMukaiFull.lean              root of the whole library
+Preprints/                         `<KEY>.lean`: each numbered result of a preprint, stated against
+                                   the `Defs.lean` files, for the comparator
+FourierMukaiExamples/              examples and non-vacuity instances; no library module imports it
+FourierMukaiTest/                  statement pins, the axiom audit, tests (`lake test`)
+comparator.json                    the statements the comparator checks
+StacksProject/                     AxiomMath/Stacks, as upstream has it
+manuscripts/  results/  scripts/  ci/  artifacts/  coordination/  sources.toml
+```
+
+- Four libraries: `FourierMukai`, `FourierMukaiExamples`, `FourierMukaiTest` and `Preprints`
+  (not a default target).  Files named by subject; no directory, file or namespace of
+  `FourierMukai/` is named after a source.  A folder is created when its first module is.
+- **Tiers.**  `FourierMukai` has three root files, one per tier, and each module is imported by
+  the root of the lowest tier it fits: Mathlib alone (`FourierMukai.lean`); the AxiomMath
+  modules of `scripts/axiommath/spaces-imports.txt` (`FourierMukaiSpaces.lean`); the rest of
+  AxiomMath (`FourierMukaiFull.lean`).  In the current code, an AxiomMath theorem beyond the
+  second tier is a hypothesis `…Input` of a module of that tier, in a file `…Inputs.lean`, and
+  the twin module `…Discharge.lean` of the third tier proves it from AxiomMath; wave A removes
+  these premises (hard rule 2).
+- Each subject directory has a `Defs.lean` with the definitions the preprints' statements use,
+  and only what they need.  `Preprints/<KEY>.lean` states every numbered result with `sorry`,
+  importing only Mathlib, AxiomMath and these files; Lean's comparator checks that each is
+  proved by the library's theorem with no axiom beyond the three standard ones.  A change to a
+  `Defs.lean` is a change to the trusted base.
+- The current code is in `FourierMukai/`, by subject; `FourierMukai/Statements/` gathers the
+  headline statements that `FourierMukaiTest/StatementCheck*.lean` pins.  Still to come:
+  `ForMathlib/`, `ForStacks/`, the `Defs.lean` files, `Preprints/`, `FourierMukaiExamples/`
+  (the examples and non-vacuity instances are in `FourierMukai/` for now), and the removal of
+  the older layer `FourierMukai/Scheme/` (its use is measured in `artifacts/scheme-usage/`).
+
+**What is checked by whom.**  Lean's kernel checks every proof, ours and AxiomMath's.  What a
+proof cannot check is the meaning of the definitions the statements use (the trusted base): they
+are read against the mathematics.  AxiomMath's `StacksCore` is reviewed by AxiomMath;
+`StacksFrontier` is written by AI agents and not yet reviewed, so its definitions in the trusted
+base are on the review list `results/AXIOMMATH_MAP.md`.
+
+## Verification Before Anything Is Called Proved
+
+1. the module compiles at the repository root, exit 0;
+2. no `error` in the output, and no new finding of the checks;
+3. no `sorryAx`; axioms within `propext`, `Classical.choice`, `Quot.sound` (flatten wrapped
+   `depends on axioms` lines first);
+4. the proof is read, and the statement is read against the manuscript (hard rule 3);
+5. **non-vacuity**: every hypothesis-carrying notion is shown satisfiable (an instance, or the
+   zero object where meaningful).  Compactness is `RelativeWeakApprox.IsCompactAb`;
+6. the whole library builds;
+7. the statement checks pass.
+
+Report the outcome of each step; say which were skipped.
+
+## Checks
+
+New and changed code passes every check below, and a merge is blocked by any new finding.
+Findings in older code are recorded in baselines, which only shrink.  When every baseline is
+empty, every library builds with `warningAsError = true`.  The checks run in CI (`ci/ci.yml`)
+and locally with the same commands; `/mathlib-review` (`.claude/commands/`) reviews a change
+against this file, and the `improve` skill (`.claude/skills/improve/`) golfs proofs.
+
+| Check | Command | Covers | State |
+|---|---|---|---|
+| Build | `lake build` | errors; Mathlib's standard syntax linters (line length 100, flexible tactics, unused variables, …) | in CI; warnings reported, not yet blocking |
+| Environment linters | `lake exe runLinter` | `docBlame`, `unusedArguments`, `simpNF`, `defsWithUnderscore`, … | in CI, advisory; baseline to be recorded |
+| Text linters | `lake exe lint-style` | Unicode allow-list, … | in CI, advisory; baseline to be recorded |
+| Patterns | `python3 .claude/skills/improve/check_patterns.py <file>` | `push_neg`, `:= by exact`, consecutive `rw`, long lines, … | by hand |
+| End-to-end | `scripts/verify_all.sh --ci` | the build; the axiom audits; no `sorry`, `axiom`, `native_decide` or `unsafe` (`scripts/verify_sources.py`); the pinned statements; the tags | in CI, blocking |
+| Renames | `scripts/check_renames.py` | a renaming changes names only | in CI (self-test) and every renaming task |
+| Tags | `scripts/tags.py`, `scripts/source_table.py` | the tags against the numbered results of the TeX | in CI |
+| Comparator | `lake env comparator comparator.json` | each statement of `Preprints/` is proved by the library's theorem, with the three standard axioms only | to be added |
+| Statement vocabulary | a script in `scripts/` | `Preprints/` imports only Mathlib, AxiomMath and `Defs.lean` files, which hold only definitions | to be added |
+| Tests | `lake test` | the `#guard_msgs` examples of `FourierMukaiTest` | to be added |
+| Root imports, headers, layers | scripts in `scripts/` | root files import every module; headers and module docstrings; imports follow "Architecture" | to be added |
+| Names and namespaces | a script in `scripts/` | no number, paper, tag, task or status words; the namespace rules | to be added |
+| Transition switches, file length | a script in `scripts/` | counts only fall | to be added |
+
+## Git and the Swarm
+
+- **Repositories.**  The work happens in a private working repository, which holds the full
+  history and `coordination/`.  The public repository `lankp/Formalization-Project` receives
+  verified states of `main` without `coordination/`, published by the orchestrator; nothing else
+  is pushed there, and work is never based on it.
+- **Branches.**  `main` is the permanent branch; `interim/waveA` is kept for reference.
+  Workers use the fixed branches `worker/1` … `worker/5`, each reset to `main` at the start of a
+  task.  Work reaches `main` through a pull request whose CI checks must pass; only the
+  orchestrator merges, after the seven steps on the merged tree.
+- A worker touches only the files its brief names (plus import lines and audits), pushes
+  verified pieces as it goes (`git -c push.negotiate=true push -u origin worker/<n>`), and ends
+  by opening a pull request into `main` whose description is its report.  It does not edit
+  `results/COVERAGE.md`, `manuscripts/` or `coordination/`.
+- **Lean, Mathlib and AxiomMath** move together: their versions are AxiomMath's, and change when
+  the orchestrator merges `upstream` (`coordination/ORCHESTRATOR.md`, item 13): `lean-toolchain`
+  equals `StacksProject/lean-toolchain`, and the Mathlib revision in `lakefile.toml` and
+  `lake-manifest.json` equals `StacksProject/lake-manifest.json`'s.
+- **Usage.**  At most six sessions work at once, the verifier included; a session stopped by a
+  usage limit waits and is resumed after the reset.
+
+## Reporting & Documentation
+
+- Audits include the actual declarations and the proposed text, not just paths and line
+  numbers, and quote the paper rather than paraphrase it.  Audit notes go to `artifacts/`.
+- **Documentation describes the current state only**, in the present tense: no history, no
+  dates of decisions (git keeps that; `coordination/DECISIONS.md` keeps the reasons).  Every
+  Markdown file is brought up to date after each finished task, and what is outdated, repeated
+  or no longer needed is removed.  `python3 scripts/check_docs.py` reports no problem.
