@@ -29,14 +29,16 @@ repository is Mathlib, at the revision of `StacksProject/lake-manifest.json`.
 ## Review
 
 Every proof, AxiomMath's included, is checked by Lean's kernel, whoever wrote it, and the axiom
-audits allow only `propext`, `Classical.choice` and `Quot.sound`.  What a proof cannot certify
-is that a statement means what the paper means: that rests on the definitions the pinned
-statements use.  AxiomMath's code is in two tiers, **StacksCore** (reviewed by AxiomMath) and
-**StacksFrontier** (written by AI, not reviewed); every AxiomMath definition the papers' notions
-use is in StacksFrontier.  These definitions are part of the trusted base: each is read against
-the Stacks Project and the papers, with a verdict, in [`AXIOMMATH_MAP.md`](AXIOMMATH_MAP.md),
-which is the list for the maintainer's review.  The Stacks tags the papers cite, with the
-AxiomMath declarations for each, are in [`AXIOMMATH_TAGS.md`](AXIOMMATH_TAGS.md).
+audits allow only `propext`, `Classical.choice` and `Quot.sound`.  What a proof cannot certify is
+that a statement means what the paper means: that rests on the definitions the pinned statements
+use.  AxiomMath's code is in two tiers, **StacksCore** (reviewed by AxiomMath) and
+**StacksFrontier** (written by AI, not reviewed); every AxiomMath definition the papers' notions use
+is in StacksFrontier.  These definitions are part of the trusted base: each is read against the
+Stacks Project and the papers, with a verdict, in [`AXIOMMATH_MAP.md`](AXIOMMATH_MAP.md), which is
+the list for the maintainer's review.  The trusted base itself, every constant on which the meaning
+of a paper result's statement depends, is listed in
+[`artifacts/trusted-base/`](../artifacts/trusted-base/README.md).  The Stacks tags the papers cite,
+with the AxiomMath declarations for each, are in [`AXIOMMATH_TAGS.md`](AXIOMMATH_TAGS.md).
 
 ## The current split: `FourierMukaiSpaces` and `FourierMukaiFull`
 
