@@ -15,6 +15,10 @@
 #   1  build      `lake build`, `lake build FourierMukaiSpaces`, with --full
 #                 `lake build FourierMukaiFull`
 #   2  errors     no `error` line in any build, audit or statement-check output
+#   2  gates      no new finding beyond the baselines (AGENTS.md, "Checks"):
+#                 scripts/check_gates.py on the build logs (scripts/gates-baseline.txt),
+#                 `lake exe runLinter` (scripts/nolints.json) and `lake exe lint-style` over the
+#                 three roots (scripts/nolints-style.txt)
 #   3  axioms     every flattened `#print axioms` of FourierMukaiTest/Audit.lean,
 #                 FourierMukaiTest/AuditSpaces.lean and of the statement checks (the
 #                 FourierMukaiFull pins with --full) is within
@@ -122,6 +126,14 @@ E=0; for l in "${LOGS[@]}" "$LOGDIR"/statement-check-*.out; do
   [ -f "$l" ] && E=$((E + $(errors "$l")))
 done
 row 2 errors "$([ $E -eq 0 ] && echo PASS || echo FAIL)" "$E error line(s) in ${#LOGS[@]} log(s)"
+GLOGS=(); for l in "$LOGDIR"/build-*.log; do GLOGS+=(--log "$l"); done
+python3 -I -B scripts/check_gates.py "${GLOGS[@]}" > "$LOGDIR/gates.txt" 2>&1 && S=PASS || S=FAIL
+N="$(tail -1 "$LOGDIR/gates.txt")"
+lake exe runLinter > "$LOGDIR/runLinter.txt" 2>&1 && r=pass || { S=FAIL; r=FAIL; }
+N="$N; runLinter: $r"
+lake exe lint-style FourierMukai FourierMukaiSpaces FourierMukaiFull > "$LOGDIR/lint-style.txt" 2>&1 \
+  && r=pass || { S=FAIL; r=FAIL; }
+row 2 gates $S "$N; lint-style: $r"
 row 3 axioms "${ROW3[0]}" "${ROW3[1]}"
 python3 -I -B scripts/verify_sources.py scan > "$LOGDIR/sources-scan.txt" 2>&1 && S=PASS || S=FAIL
 row 3 sources $S "$(tail -1 "$LOGDIR/sources-scan.txt")"

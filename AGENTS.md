@@ -1,12 +1,11 @@
 # Agent Guidelines for FourierMukai
 
 These are the rules every session working in this repository follows (`CLAUDE.md` points here).
-`README.md` is the summary.  In the private working repository, `coordination/` holds how the
-work is organized: the orchestrator's procedures, the state of the work, the maintainer's
-decisions, the workers' guide and the wave briefs; a worker follows `coordination/WORKERS.md`
-and its brief.  If two documents disagree, fix the one that is out of date and say so in the
-commit message.  Comments in the code that cite "`CLAUDE.md`" with a rule, principle or
-verification step refer to the numbered lists below.
+`README.md` is the summary.  In the private working repository, `coordination/` holds how the work
+is organized: the orchestrator's procedures, the state of the work, the workers' guide and the wave
+briefs; a worker follows `coordination/WORKERS.md` and its brief.  If two documents disagree, fix
+the one that is out of date and say so in the commit message.  Comments in the code that cite
+"`CLAUDE.md`" with a rule, principle or verification step refer to the numbered lists below.
 
 ## Mathematical Fidelity
 
@@ -100,8 +99,10 @@ lake exe cache get                      # Mathlib oleans (again when the manifes
 lake build                              # FourierMukai: the modules on Mathlib alone
 lake build FourierMukaiSpaces           # ~6 700 AxiomMath modules, more than an hour the first time
 lake build FourierMukaiFull             # the whole library, on the full AxiomMath build
-lake exe runLinter                      # Mathlib's declaration linters
-lake exe lint-style                     # Mathlib's text linters
+lake exe runLinter                      # Mathlib's declaration linters (scripts/nolints.json)
+lake exe lint-style FourierMukai FourierMukaiSpaces FourierMukaiFull   # Mathlib's text linters
+python3 scripts/check_gates.py          # the other gates (scripts/gates-baseline.txt; --help)
+lake test                               # FourierMukaiTest
 scripts/check_statements.sh             # pinned statements (also --spaces, --full)
 scripts/verify_all.sh                   # the seven verification steps end to end (--help)
 scripts/verify_all.sh --full            # also FourierMukaiFull: on the full build
@@ -350,11 +351,16 @@ manuscripts/  results/  scripts/  ci/  artifacts/  coordination/  sources.toml
   (the examples and non-vacuity instances are in `FourierMukai/` for now), and the removal of
   the older layer `FourierMukai/Scheme/` (its use is measured in `artifacts/scheme-usage/`).
 
-**What is checked by whom.**  Lean's kernel checks every proof, ours and AxiomMath's.  What a
-proof cannot check is the meaning of the definitions the statements use (the trusted base): they
-are read against the mathematics.  AxiomMath's `StacksCore` is reviewed by AxiomMath;
-`StacksFrontier` is written by AI agents and not yet reviewed, so its definitions in the trusted
-base are on the review list `results/AXIOMMATH_MAP.md`.
+**What is checked by whom.**  Everything the library uses from AxiomMath is verified and checked,
+as its own code is.  Lean's kernel checks every proof, ours and AxiomMath's, when it compiles the
+sources; a compiled file built elsewhere is not trusted without a kernel re-check (the
+comparator, or `lean4checker`), and the axiom audits show that no result rests on a `sorry` or an
+axiom of AxiomMath.  What a proof cannot check is the meaning of the definitions the statements
+use (the trusted base): each is read against the mathematics, AxiomMath's against the Stacks
+Project, and the reading is recorded in `results/AXIOMMATH_MAP.md` for the maintainer to
+confirm.  AxiomMath's `StacksCore` is reviewed by AxiomMath; `StacksFrontier` is written by AI
+agents and not yet reviewed, so the review of its definitions in the trusted base is this
+project's.
 
 ## Verification Before Anything Is Called Proved
 
@@ -380,19 +386,19 @@ against this file, and the `improve` skill (`.claude/skills/improve/`) golfs pro
 
 | Check | Command | Covers | State |
 |---|---|---|---|
-| Build | `lake build` | errors; Mathlib's standard syntax linters (line length 100, flexible tactics, unused variables, …) | in CI; warnings reported, not yet blocking |
-| Environment linters | `lake exe runLinter` | `docBlame`, `unusedArguments`, `simpNF`, `defsWithUnderscore`, … | in CI, advisory; baseline to be recorded |
-| Text linters | `lake exe lint-style` | Unicode allow-list, … | in CI, advisory; baseline to be recorded |
+| Build | `lake build`, then `scripts/check_gates.py --log <log>` | errors; the build warnings, among them Mathlib's standard syntax linters (line length 100, flexible tactics, unused variables, …) | in CI, blocking; baseline `scripts/gates-baseline.txt` |
+| Environment linters | `lake exe runLinter` | `docBlame`, `unusedArguments`, `simpNF`, `defsWithUnderscore`, … on the default library | in CI, blocking; baseline `scripts/nolints.json` |
+| Text linters | `lake exe lint-style FourierMukai FourierMukaiSpaces FourierMukaiFull` | Unicode allow-list, … | in CI, blocking; baseline `scripts/nolints-style.txt` |
 | Patterns | `python3 .claude/skills/improve/check_patterns.py <file>` | `push_neg`, `:= by exact`, consecutive `rw`, long lines, … | by hand |
-| End-to-end | `scripts/verify_all.sh --ci` | the build; the axiom audits; no `sorry`, `axiom`, `native_decide` or `unsafe` (`scripts/verify_sources.py`); the pinned statements; the tags | in CI, blocking |
+| End-to-end | `scripts/verify_all.sh --ci` | the build; the gates; the axiom audits; no `sorry`, `axiom`, `native_decide` or `unsafe` (`scripts/verify_sources.py`); the pinned statements; the tags | in CI, blocking |
 | Renames | `scripts/check_renames.py` | a renaming changes names only | in CI (self-test) and every renaming task |
 | Tags | `scripts/tags.py`, `scripts/source_table.py` | the tags against the numbered results of the TeX | in CI |
 | Comparator | `lake env comparator comparator.json` | each statement of `Preprints/` is proved by the library's theorem, with the three standard axioms only | to be added |
 | Statement vocabulary | a script in `scripts/` | `Preprints/` imports only Mathlib, AxiomMath and `Defs.lean` files, which hold only definitions | to be added |
-| Tests | `lake test` | the `#guard_msgs` examples of `FourierMukaiTest` | to be added |
-| Root imports, headers, layers | scripts in `scripts/` | root files import every module; headers and module docstrings; imports follow "Architecture" | to be added |
+| Tests | `lake test` | `FourierMukaiTest`: the statement check, and the `#guard_msgs` examples to come | in CI |
+| Root imports, headers, layers | `scripts/check_gates.py` | each module imported by one root; headers and module docstrings; imports follow "Architecture"; no unknown top-level entry | in CI, blocking; baseline `scripts/gates-baseline.txt` |
 | Names and namespaces | a script in `scripts/` | no number, paper, tag, task or status words; the namespace rules | to be added |
-| Transition switches, file length | a script in `scripts/` | counts only fall | to be added |
+| Transition switches, file length | `scripts/check_gates.py` | `set_option backward.…`, `allowUnsafeReducibility`, `maxHeartbeats`, files over 1 500 lines: counts only fall | in CI, blocking; baseline `scripts/gates-baseline.txt` |
 
 ## Git and the Swarm
 
@@ -420,6 +426,6 @@ against this file, and the `improve` skill (`.claude/skills/improve/`) golfs pro
 - Audits include the actual declarations and the proposed text, not just paths and line
   numbers, and quote the paper rather than paraphrase it.  Audit notes go to `artifacts/`.
 - **Documentation describes the current state only**, in the present tense: no history, no
-  dates of decisions (git keeps that; `coordination/DECISIONS.md` keeps the reasons).  Every
+  dates of decisions (git keeps them, and the commit messages give the reasons).  Every
   Markdown file is brought up to date after each finished task, and what is outdated, repeated
   or no longer needed is removed.  `python3 scripts/check_docs.py` reports no problem.

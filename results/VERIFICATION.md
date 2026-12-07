@@ -70,7 +70,9 @@ Lake where a trace does not match) are reused.  The checks:
 1. **build**: `lake build`, `lake build FourierMukaiSpaces`, with `--full` `lake build
    FourierMukaiFull`; the commit (which fixes AxiomMath's code too), `lean-toolchain`, the Lean and
    Lake versions and every revision of `lake-manifest.json` are recorded;
-2. **errors**: no error line in any build, audit or statement-check output;
+2. **errors**: no error line in any build, audit or statement-check output; **gates**: no new
+   finding beyond the baselines in `scripts/` (`scripts/check_gates.py` on the build logs,
+   `lake exe runLinter`, `lake exe lint-style` over the three roots; `AGENTS.md`, "Checks");
 3. **axioms**: `FourierMukaiTest/Audit.lean` and `FourierMukaiTest/AuditSpaces.lean` are
    elaborated, and every flattened `#print axioms` of them and of the statement checks (with
    `--full`, the pins of `FourierMukaiTest/StatementCheckFull.lean`) is within `propext`,
@@ -102,11 +104,11 @@ in the private repository spend Actions minutes, so the workflow keeps them few:
 
 | when | what |
 |---|---|
-| a pull request, or a push to `main`, that changes a file other than Markdown, `ci/`, `coordination/` and AxiomMath's sources (`StacksProject/` except its `lakefile.toml`, `lake-manifest.json` and `lean-toolchain`); a run started by hand | the job below; a newer run of the same branch cancels the older one |
+| every pull request; a push to `main` that changes a file other than Markdown, `ci/`, `coordination/` and AxiomMath's sources (`StacksProject/` except its `lakefile.toml`, `lake-manifest.json` and `lean-toolchain`); a run started by hand | the job below (for a pull request that changes no such file, only the checkout, so that the required check always reports); a newer run of the same branch cancels the older one |
 | checkout | everything but `StacksProject/StacksCore/` and `StacksProject/StacksFrontier/` (a sparse checkout: AxiomMath's sources are not needed by the default libraries) |
 | build | `lake exe cache get`, `lake build`, with the package's oleans cached between runs |
-| checks | `scripts/verify_all.sh --ci`; the self-tests of `scripts/check_renames.py`, `scripts/source_table.py` and `scripts/tags.py` |
-| advisory | Mathlib's linters (`runLinter`, `lint-style`), without failing the run: on every run in a public repository, and in a private one only in a run started by hand |
+| checks | `scripts/verify_all.sh --ci`, every check blocking, the gates included; the self-tests of `scripts/check_renames.py`, `scripts/source_table.py` and `scripts/tags.py` |
+| tests | `lake test` |
 | logs | the logs of `verify_all.sh`, uploaded only when the job fails (kept 7 days) |
 
 `FourierMukaiSpaces` and `FourierMukaiFull` are too large for CI and are checked as above.

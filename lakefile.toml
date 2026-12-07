@@ -7,6 +7,7 @@ licenseFiles = ["LICENSE"]
 readmeFile = "README.md"
 defaultTargets = ["FourierMukai", "FourierMukaiTest"]
 lintDriver = "batteries/runLinter"
+testDriver = "FourierMukaiTest"
 
 # Mathlib at the revision AxiomMath's code in `StacksProject/` uses (its
 # `lake-manifest.json`), so that both build against one Mathlib; `lean-toolchain` equals
