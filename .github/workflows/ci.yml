@@ -10,10 +10,11 @@
 #
 # It runs on pull requests and on `main`, only when a file the build reads changes, and cancels a
 # superseded run.  The checkout leaves out AxiomMath's sources (`StacksProject/StacksCore/` and
-# `StacksProject/StacksFrontier/`), which only `Spaces` and `SpacesVerified` import.  The
-# declaration and style linters run on every run of a public repository (where Actions minutes
-# are free) and, in a private one, only when started by hand (Actions, CI, Run workflow); they are
-# advisory until their baselines are recorded.  `results/VERIFICATION.md` has the step tables.
+# `StacksProject/StacksFrontier/`), which only `FourierMukaiSpaces` and `FourierMukaiFull`
+# import.  The declaration and style linters run on every run of a public repository (where
+# Actions minutes are free) and, in a private one, only when started by hand (Actions, CI, Run
+# workflow); they are advisory until their baselines are recorded.  `results/VERIFICATION.md` has
+# the step tables.
 
 name: CI
 
@@ -78,7 +79,7 @@ jobs:
           path: |
             .lake/build
             .lake/packages/*/.lake/build
-          key: oleans-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-${{ hashFiles('*.lean', 'FourierMukai/**/*.lean', 'WeakApprox/**/*.lean') }}
+          key: oleans-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-${{ hashFiles('*.lean', 'FourierMukai/**/*.lean', 'FourierMukaiTest/**/*.lean') }}
           restore-keys: |
             oleans-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-
 
@@ -90,13 +91,13 @@ jobs:
       - name: Build
         run: lake build
 
-      # The end-to-end verification of the default libraries (`scripts/verify_all.sh --ci`):
-      # no error, the axioms of FourierMukai/Audit.lean and of the pinned statements within
+      # The end-to-end verification of the default targets (`scripts/verify_all.sh --ci`):
+      # no error, the axioms of FourierMukaiTest/Audit.lean and of the pinned statements within
       # propext, Classical.choice, Quot.sound, no `sorry`/`axiom` in the sources, the
       # statements identical to results/statement-baseline.txt, the tags, the documents.
-      # `Spaces` and `SpacesVerified` are too large for CI: `scripts/verify_all.sh` (and
-      # `--full`) run them in a session that keeps those builds.
-      - name: End-to-end verification (default libraries)
+      # `FourierMukaiSpaces` and `FourierMukaiFull` are too large for CI: `scripts/verify_all.sh`
+      # (and `--full`) run them in a session that keeps those builds.
+      - name: End-to-end verification (default targets)
         run: ./scripts/verify_all.sh --ci
         env:
           LOGDIR: .scratch/verify-all
