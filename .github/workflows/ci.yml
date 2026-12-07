@@ -1,0 +1,132 @@
+# The CI workflow, to be installed as `.github/workflows/ci.yml`.
+#
+# The GitHub connection this project is committed through cannot write under
+# `.github/workflows/` (it lacks the `workflows` permission), so the maintainer installs it, in the
+# private working repository and in the public one: copy this file from `name: CI` onwards into a
+# new file `.github/workflows/ci.yml` (on GitHub: Add file, Create new file).  Once installed,
+# check that the two copies agree with
+#
+#   diff <(sed -n '/^name: CI/,$p' ci/ci.yml) .github/workflows/ci.yml
+#
+# It runs on pull requests and on `main`, only when a file the build reads changes, and cancels a
+# superseded run.  The checkout leaves out AxiomMath's sources (`StacksProject/StacksCore/` and
+# `StacksProject/StacksFrontier/`), which only `Spaces` and `SpacesVerified` import.  The
+# declaration and style linters run on every run of a public repository (where Actions minutes
+# are free) and, in a private one, only when started by hand (Actions, CI, Run workflow); they are
+# advisory until their baselines are recorded.  `results/VERIFICATION.md` has the step tables.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**'
+      - '!**.md'
+      - '!ci/**'
+      - '!coordination/**'
+      - '!StacksProject/**'
+      - 'StacksProject/lakefile.toml'
+      - 'StacksProject/lake-manifest.json'
+      - 'StacksProject/lean-toolchain'
+  pull_request:
+    paths:
+      - '**'
+      - '!**.md'
+      - '!ci/**'
+      - '!coordination/**'
+      - '!StacksProject/**'
+      - 'StacksProject/lakefile.toml'
+      - 'StacksProject/lake-manifest.json'
+      - 'StacksProject/lean-toolchain'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-check:
+    name: Build and statement check
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      # Everything but AxiomMath's two source trees; `StacksProject/lakefile.toml` and the
+      # other files Lake reads to load the path dependency stay.
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /*
+            !/StacksProject/StacksCore/
+            !/StacksProject/StacksFrontier/
+          sparse-checkout-cone-mode: false
+
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh \
+            | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # The project's own oleans and the dependencies' build directories, which
+      # `lake exe cache get` would otherwise fetch again.
+      - name: Restore olean cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            .lake/build
+            .lake/packages/*/.lake/build
+          key: oleans-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-${{ hashFiles('*.lean', 'FourierMukai/**/*.lean', 'WeakApprox/**/*.lean') }}
+          restore-keys: |
+            oleans-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-
+
+      # Fetches the dependencies at the revisions of `lake-manifest.json`, then Mathlib's oleans;
+      # fast when the cache above restored.
+      - name: Get Mathlib cache
+        run: lake exe cache get
+
+      - name: Build
+        run: lake build
+
+      # The end-to-end verification of the default libraries (`scripts/verify_all.sh --ci`):
+      # no error, the axioms of FourierMukai/Audit.lean and of the pinned statements within
+      # propext, Classical.choice, Quot.sound, no `sorry`/`axiom` in the sources, the
+      # statements identical to results/statement-baseline.txt, the tags, the documents.
+      # `Spaces` and `SpacesVerified` are too large for CI: `scripts/verify_all.sh` (and
+      # `--full`) run them in a session that keeps those builds.
+      - name: End-to-end verification (default libraries)
+        run: ./scripts/verify_all.sh --ci
+        env:
+          LOGDIR: .scratch/verify-all
+
+      - name: Self-tests of the rename and tag scripts
+        run: |
+          python3 scripts/check_renames.py --self-test
+          python3 scripts/source_table.py --self-test
+          python3 scripts/tags.py --self-test
+
+      # Advisory until their baselines are recorded (AGENTS.md, "Checks").
+      - name: Declaration linter (advisory)
+        if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+        continue-on-error: true
+        run: lake exe runLinter
+        env:
+          LAKE_NO_CACHE: "1"
+
+      - name: Style linter (advisory)
+        if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+        continue-on-error: true
+        run: lake exe lint-style
+        env:
+          LAKE_NO_CACHE: "1"
+
+      - name: Upload the logs of the end-to-end verification
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-all
+          path: .scratch/verify-all/
+          if-no-files-found: ignore
+          retention-days: 7
