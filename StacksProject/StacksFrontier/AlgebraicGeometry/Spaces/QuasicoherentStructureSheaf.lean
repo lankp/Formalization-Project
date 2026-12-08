@@ -167,11 +167,7 @@ theorem isCoherent_structureSheaf_of_relations
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedSite B S hS F hF).O))) :=
   { __ := SheafOfModules.isQuasicoherentOnSite_unit _
-    __ := ({ isFiniteType := PresheafOfModules.isFiniteType_unit _
-             kernel_isFiniteType := h } :
-      SheafOfModules.IsCoherentOnSite
-        (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS F hF).O)))) }
+    toIsCoherentOnSite := .mk' (PresheafOfModules.isFiniteType_unit _) h }
 
 end AlgebraicGeometry.Space
 

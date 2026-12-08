@@ -45,9 +45,8 @@ at the covering by the affine opens, whose rings of sections are Noetherian and 
 restriction maps are flat. -/
 theorem zariskiRingedSite_isCoherentOnSite_unit [IsLocallyNoetherian T] :
     SheafOfModules.IsCoherentOnSite
-      (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf T.zariskiRingedSite.O)) where
-  isFiniteType := PresheafOfModules.isFiniteType_unit _
-  kernel_isFiniteType U n s :=
+      (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf T.zariskiRingedSite.O)) :=
+  .mk' (PresheafOfModules.isFiniteType_unit _) fun U n s ↦
     RingedSite.isFiniteType_relations_unit T.zariskiRingedSite (fun A => IsAffineOpen A)
       (fun W => by
         refine ⟨⟨fun Y _ => ∃ A : T.Opens, IsAffineOpen A ∧ Y ≤ A ∧ A ≤ W,

@@ -302,8 +302,8 @@ theorem isCoherentOnSite_of_split (fst : P ⟶ M) (snd : P ⟶ N) (inl : M ⟶ P
       inl.val.app X (fst.val.app X x) + inr.val.app X (snd.val.app X x) = x)
     (hM : SheafOfModules.IsCoherentOnSite M) (hN : SheafOfModules.IsCoherentOnSite N) :
     SheafOfModules.IsCoherentOnSite P := by
-  refine ⟨isFiniteType_presheaf_of_split fst.val snd.val inl.val inr.val htot
-    hM.isFiniteType hN.isFiniteType, fun U n t ↦ ?_⟩
+  refine .mk' (isFiniteType_presheaf_of_split fst.val snd.val inl.val inr.val htot
+    hM.isFiniteType hN.isFiniteType) fun U n t ↦ ?_
   exact isFiniteType_of_presheafIso (interRelationsIso fst snd inl inr htot t)
     (isFiniteType_kerSubmodule (interHom fst snd t) (interSubmodule fst snd t)
       (mem_interSubmodule_iff fst snd t)

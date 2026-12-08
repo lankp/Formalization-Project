@@ -190,7 +190,7 @@ theorem isCoherentOnSite_liftModule_iff (X : AlgebraicGeometry.RingedSite.{u, v,
     (M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
     SheafOfModules.IsCoherentOnSite (liftModule.{u, v, w} X M) ↔
       SheafOfModules.IsCoherentOnSite M := by
-  refine ⟨fun h ↦ ⟨?_, fun U n s ↦ ?_⟩, fun h ↦ ⟨?_, fun U n s ↦ ?_⟩⟩
+  refine ⟨fun h ↦ .mk' ?_ fun U n s ↦ ?_, fun h ↦ .mk' ?_ fun U n s ↦ ?_⟩
   · exact Stacks.SheafOfModules.isFiniteType_of_sectionwiseEquiv
       (fun _ ↦ ULift.ringEquiv) (fun _ ↦ AddEquiv.ulift) (fun _ _ _ ↦ rfl) (fun _ _ ↦ rfl)
       h.isFiniteType

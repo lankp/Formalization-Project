@@ -73,11 +73,12 @@ asserts only that the map exists, and Stacks 0A98, whose K-flat computation this
 likewise. The third assertion of Stacks 08JJ — the isomorphism
 `M ⊗^L_O K^∨ ≅ RSheafHom_O(K, M)` for perfect `K` — is in the library, as
 `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso` in
-`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DualTensorSheafHom`, but by a different
-route: the diagonal of Stacks 0BYS at target object the structure sheaf, invertible by
-Stacks 0ATN. The invertibility of the *canonical* map `Φ` of Stacks 08JD **is** in the
-library, as
-`AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect` in
+`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DualTensorSheafHom`: the canonical map
+`Φ` of Stacks 08JD, invertible by
+`AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect` of
+`StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedCompositionPerfect`. A second
+proof of that invertibility is
+`AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect_canonical` in
 `StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DualTensorSheafHomCanonical`, and the
 K-flat computation below is one of its two inputs: the other is the computation of the
 diagonal of Stacks 0BYS at the same models, and the two chain-level morphisms are compared

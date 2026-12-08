@@ -95,10 +95,10 @@ theorem isCoherentOnSite_of_mono {M N : SheafOfModules.{m} R} (ι : M ⟶ N) [Mo
     (hN : SheafOfModules.IsCoherentOnSite N)
     (hM : PresheafOfModules.IsFiniteType J M.val) :
     SheafOfModules.IsCoherentOnSite M :=
-  ⟨hM, fun U n s ↦ isFiniteType_of_presheafIso
+  .mk' hM fun U n s ↦ isFiniteType_of_presheafIso
     (presheafRelationsIsoOfInjective ((SheafOfModules.forget R).map ι)
       (injective_app_of_mono ι) s).symm
-    (hN.kernel_isFiniteType U n fun i ↦ ((SheafOfModules.forget R).map ι).app (op U) (s i))⟩
+    (hN.kernel_isFiniteType U n fun i ↦ ((SheafOfModules.forget R).map ι).app (op U) (s i))
 
 /-- A sheaf of modules whose restriction to each member of a family covering the final object
 is a subsheaf of finite type of the restriction of a coherent sheaf is coherent. The coherent

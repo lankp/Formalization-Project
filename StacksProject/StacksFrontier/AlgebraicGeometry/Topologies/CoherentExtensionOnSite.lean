@@ -734,9 +734,9 @@ the middle term is coherent. -/
 theorem isCoherentOnSite_middle {X₁ X₂ X₃ : SheafOfModules.{m} R} {ι : X₁ ⟶ X₂} {p : X₂ ⟶ X₃}
     (hz : ι ≫ p = 0) (hι : IsLimit (KernelFork.ofι ι hz))
     (hp : PresheafOfModules.IsLocallySurjective J p.val)
-    (h₁ : IsCoherentOnSite X₁) (h₃ : IsCoherentOnSite X₃) : IsCoherentOnSite X₂ where
-  isFiniteType := presheaf_isFiniteType_X₂ hz hι hp h₁.isFiniteType h₃.isFiniteType
-  kernel_isFiniteType := presheaf_isFiniteType_relations_X₂ hz hι h₁ h₃
+    (h₁ : IsCoherentOnSite X₁) (h₃ : IsCoherentOnSite X₃) : IsCoherentOnSite X₂ :=
+  .mk' (presheaf_isFiniteType_X₂ hz hι hp h₁.isFiniteType h₃.isFiniteType)
+    (presheaf_isFiniteType_relations_X₂ hz hι h₁ h₃)
 
 /-- An extension of coherent sheaves of modules is coherent: the middle term of a short exact
 sequence of sheaves of modules whose outer terms are coherent is coherent. -/

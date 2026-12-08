@@ -3,6 +3,8 @@ module
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 public import StacksFrontier.AlgebraicGeometry.Topologies.QuasicoherentOnSite
 import StacksCore.Tactic.EgaSgaAttribute
+import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EpiLocallySurjective
+import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.PushforwardExact
 
 /-!
 # Local types of modules on a ringed site
@@ -34,7 +36,9 @@ This file records parts (1)–(5), (7) and (8) of that definition.  Part (6), qu
   whose full subcategory is the category of modules of finite presentation on the site.
 * `PresheafOfModules.Generates` and `PresheafOfModules.IsFiniteType` are the sectionwise
   forms of generation by finitely many sections and of part (5).
-* `PresheafOfModules.relations` is the sheaf of relations among a finite family of sections.
+* `PresheafOfModules.relations` is the presheaf of relations among a finite family of sections,
+  and `SheafOfModules.relationsSheaf` is the same as a sheaf of modules on the slice site: the
+  kernel of the map $\mathcal{O}_U^{\oplus n} \to \mathcal{F}|_U$ the sections determine.
 * `SheafOfModules.IsCoherentOnSite` is part (8), coherence.
 
 Parts (5) and (7), finite type and finite presentation, are also Mathlib's
@@ -47,7 +51,14 @@ against Stacks 03DL here rather than redefined.
   direct cofan criterion when the ring and module universes agree.
 * `SheafOfModules.isFiniteLocallyFreeOnSite_iff_exists_cover_isColimit` is the corresponding
   statement for `IsFiniteLocallyFreeOnSite`.
-* `SheafOfModules.isCoherentOnSite_iff` unfolds coherence into its two conditions.
+* `SheafOfModules.hasFiniteGlobalGenerators_iff_exists_sections` reads Stacks 03DE(5) on
+  sections: finitely many global sections of which every section is locally a linear
+  combination.
+* `SheafOfModules.isFiniteTypeOnSite_iff_isFiniteType_val`: the two forms of part (5), finite
+  type, agree, in every module universe and with no sheafification instance.
+* `SheafOfModules.isSheaf_relations`: the presheaf of relations is a sheaf.
+* `SheafOfModules.isCoherentOnSite_iff` states coherence in the sectionwise form, and
+  `SheafOfModules.IsCoherentOnSite.mk'` builds coherence from it.
 * `SheafOfModules.HasFiniteGlobalPresentation.hasGlobalPresentation` and
   `SheafOfModules.HasFiniteGlobalPresentation.hasFiniteGlobalGenerators` compare the finite
   presentation of 03DE(7) with the two weaker global conditions, whence the instances
@@ -77,11 +88,20 @@ not extra finiteness conditions.
 Part (5) appears twice, in two forms that are useful for different purposes.  The categorical
 form `IsFiniteTypeOnSite` uses finite coproducts and epimorphisms, so like quasi-coherence it
 needs no sheafification instance.  The sectionwise form `PresheafOfModules.IsFiniteType` keeps
-the ring and module universes independent and applies to a presheaf of modules, which is what
-part (8) needs: the relations among a finite family of sections form a presheaf, and coherence
-asks that this presheaf be of finite type.  Finite direct sums of copies of the structure
-sheaf are finite products, so the sectionwise kernel `PresheafOfModules.relations` is the sheaf
-of relations of the source.  Neither construction needs sheafification.
+the ring and module universes independent and applies to a presheaf of modules.  The two agree
+(`SheafOfModules.isFiniteTypeOnSite_iff_isFiniteType_val`): an epimorphism of sheaves of
+modules is locally surjective, the sheafification it needs existing at the universe of the
+coproducts, and a section of a finite coproduct of copies of the structure sheaf is a linear
+combination of the images of the unit section.
+
+Part (8) is stated as in Stacks, with finite type in the form of part (5) for the module and for
+the kernels.  Finite direct sums of copies of the structure sheaf are finite products, so the
+sectionwise kernel `PresheafOfModules.relations` is the kernel of the map they define; it is a
+sheaf (`SheafOfModules.isSheaf_relations`), and `SheafOfModules.relationsSheaf` is that sheaf of
+modules.  Through the comparison of the two forms of part (5), coherence is equivalently the
+sectionwise condition of `SheafOfModules.isCoherentOnSite_iff`, in which the proofs about
+coherent modules are usually carried out.  Neither `IsFiniteTypeOnSite` nor `relationsSheaf`
+needs sheafification.
 
 `HasFiniteGlobalPresentation` repeats the shape of `SheafOfModules.HasGlobalPresentation` with
 the index types replaced by `Fin n` and `Fin k`, and so, like it, uses universal properties only
@@ -360,8 +380,9 @@ class IsFiniteType (J : GrothendieckTopology C) (M : PresheafOfModules.{m} R) : 
 /-- The presheaf of relations among a finite family of sections of `M` over `U`, on the slice
 site over `U`.  Its value at `V ⟶ U` is the kernel of the map `R(V)^n → M(V)` sending a tuple
 of coefficients to the corresponding linear combination of the restricted sections.  A finite
-direct sum of copies of the structure sheaf is a finite product, so this sectionwise kernel is
-the sheaf of relations of the source. -/
+direct sum of copies of the structure sheaf is a finite product, so this sectionwise kernel is the
+kernel of the map $\mathcal{O}_U^{\oplus n} \to M|_U$ the sections determine; for a sheaf of
+modules it is a sheaf (`SheafOfModules.isSheaf_relations`). -/
 noncomputable def relations (M : PresheafOfModules.{m} R) {U : C} {n : ℕ}
     (s : Fin n → M.obj (op U)) :
     PresheafOfModules.{w} ((Over.forget U).op ⋙ R) where
@@ -419,26 +440,133 @@ open Opposite
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
 
-/-- A sheaf of modules on a site is **coherent** when it is of finite type and, for every
-object `U` and every finite family of sections over `U`, the sheaf of relations among that
-family is of finite type on the slice site over `U`.  This is Stacks 03DL(8). -/
-@[stacks 03DL "coherent", ega "0 5.3.7"]
-class IsCoherentOnSite (F : SheafOfModules.{m} R) : Prop where
-  /-- A coherent sheaf of modules is of finite type. -/
-  isFiniteType : PresheafOfModules.IsFiniteType J F.val
-  /-- Every finite family of sections has a finite-type sheaf of relations. -/
-  kernel_isFiniteType : ∀ (U : C) (n : ℕ) (s : Fin n → F.val.obj (op U)),
-    PresheafOfModules.IsFiniteType (J.over U) (PresheafOfModules.relations F.val s)
+/-! ### Generation by finitely many global sections, read on sections -/
 
-attribute [instance] IsCoherentOnSite.isFiniteType
+/-- Evaluating a finite sum of morphisms of sheaves of modules at a section is the sum of the
+evaluations. -/
+private theorem sum_val_app_apply {M N : SheafOfModules.{m} R} {ι : Type*} (s : Finset ι)
+    (f : ι → (M ⟶ N)) (X : Cᵒᵖ) (x : M.val.obj X) :
+    (∑ i ∈ s, f i).val.app X x = ∑ i ∈ s, (f i).val.app X x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => rfl
+  | insert a s ha ih => simp [Finset.sum_insert ha, ih]
 
-/-- Coherence is finite type together with finite type of the sheaf of relations of every
-finite family of sections on every slice site. -/
-theorem isCoherentOnSite_iff (F : SheafOfModules.{m} R) :
-    IsCoherentOnSite F ↔ PresheafOfModules.IsFiniteType J F.val ∧
-      ∀ (U : C) (n : ℕ) (s : Fin n → F.val.obj (op U)),
-        PresheafOfModules.IsFiniteType (J.over U) (PresheafOfModules.relations F.val s) :=
-  ⟨fun h ↦ ⟨h.isFiniteType, h.kernel_isFiniteType⟩, fun ⟨hft, hker⟩ ↦ ⟨hft, hker⟩⟩
+/-- The inclusions of a finite coproduct in a preadditive category, composed with the
+projections that the coproduct's universal property defines, add up to the identity. -/
+private theorem sum_desc_comp_inj {D : Type*} [Category D] [Preadditive D] {n : ℕ} {L P : D}
+    {ι : Fin n → (L ⟶ P)} (hP : IsColimit (Cofan.mk P ι)) :
+    ∑ k, Cofan.IsColimit.desc hP (fun j ↦ if j = k then 𝟙 L else 0) ≫ ι k = 𝟙 P := by
+  refine Cofan.IsColimit.hom_ext hP _ _ fun j ↦ ?_
+  have hf (k : Fin n) : (Cofan.mk P ι).inj j ≫
+      Cofan.IsColimit.desc hP (fun j ↦ if j = k then 𝟙 L else 0) = if j = k then 𝟙 L else 0 :=
+    Cofan.IsColimit.fac hP _ j
+  simp_rw [Preadditive.comp_sum, ← Category.assoc, hf, ite_comp, Category.id_comp, zero_comp]
+  simp
+
+/-- A sheaf of modules generated by finitely many global sections in the categorical sense of
+`SheafOfModules.HasFiniteGlobalGenerators` has finitely many global sections of which every
+section is, locally on the site, a linear combination. -/
+private theorem exists_sections_of_hasFiniteGlobalGenerators (N : SheafOfModules.{m} R)
+    (h : N.HasFiniteGlobalGenerators) :
+    ∃ (n : ℕ) (σ : Fin n → N.sections), ∀ (V : C) (x : N.val.obj (op V)),
+      ∃ T : Sieve V, T ∈ J V ∧ ∀ ⦃Y : C⦄ (g : Y ⟶ V), T g →
+        ∃ c : Fin n → R.obj.obj (op Y), ∑ i, c i • (σ i).eval (op Y) = N.val.map g.op x := by
+  have := GrothendieckTopology.hasSheafify_addCommGrpCat.{max u v w m} J
+  have := GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat.{max u v w m} J
+  obtain ⟨n, P, ι, ⟨hP⟩, π, hπ⟩ := h
+  let L := uliftForPresentation.{u, v, w, w, max u v m} (unit R)
+  let p (k : Fin n) : P ⟶ L := Cofan.IsColimit.desc hP (fun j ↦ if j = k then 𝟙 L else 0)
+  have hsum : ∑ k, p k ≫ ι k = 𝟙 P := sum_desc_comp_inj hP
+  let φ (k : Fin n) : L ⟶ uliftForPresentation.{u, v, w, m, max u v w} N := ι k ≫ π
+  let σ (k : Fin n) : N.sections := PresheafOfModules.sectionsMk
+    (fun X ↦ ((φ k).val.app X (ULift.up (1 : R.obj.obj X))).down)
+    (fun X Y f ↦ by
+      have hnat := PresheafOfModules.naturality_apply (φ k).val f (ULift.up (1 : R.obj.obj X))
+      have hone : L.val.map f (ULift.up (1 : R.obj.obj X)) = ULift.up (1 : R.obj.obj Y) :=
+        congrArg ULift.up (PresheafOfModules.unit_map_one R.obj f)
+      rw [hone] at hnat
+      exact congrArg ULift.down hnat.symm)
+  have hφ (k : Fin n) (Y : Cᵒᵖ) (r : R.obj.obj Y) :
+      (φ k).val.app Y (ULift.up r) = ULift.up (r • (σ k).eval Y) := by
+    have hr : (ULift.up r : L.val.obj Y) = r • (ULift.up (1 : R.obj.obj Y) : L.val.obj Y) :=
+      congrArg ULift.up (mul_one r).symm
+    calc (φ k).val.app Y (ULift.up r)
+        = (φ k).val.app Y (r • (ULift.up (1 : R.obj.obj Y) : L.val.obj Y)) := congrArg _ hr
+      _ = r • (φ k).val.app Y (ULift.up (1 : R.obj.obj Y)) := map_smul _ _ _
+      _ = _ := rfl
+  refine ⟨n, σ, fun V x ↦ ⟨Presheaf.imageSieve ((PresheafOfModules.toPresheaf R.obj).map π.val)
+      (ULift.up x : (uliftForPresentation.{u, v, w, m, max u v w} N).val.obj (op V)),
+    (Stacks.SheafOfModules.EpiMono.isLocallySurjective_of_epi π).imageSieve_mem _, ?_⟩⟩
+  rintro Y g ⟨t, ht⟩
+  let c (k : Fin n) : R.obj.obj (op Y) :=
+    ULift.down (α := R.obj.obj (op Y)) ((p k).val.app (op Y) t)
+  refine ⟨c, ?_⟩
+  have ht' : π.val.app (op Y) t = ULift.up (N.val.map g.op x) := ht
+  have h1 : t = ∑ k, (ι k).val.app (op Y) ((p k).val.app (op Y) t) := by
+    have h := congrArg (fun f : P ⟶ P ↦ f.val.app (op Y) t) hsum
+    refine Eq.trans ?_ (h.symm.trans (sum_val_app_apply Finset.univ _ (op Y) t))
+    simp only [SheafOfModules.id_val, PresheafOfModules.id_app]
+    exact (ConcreteCategory.id_apply (X := P.val.obj (op Y)) t).symm
+  have h3 (k : Fin n) : π.val.app (op Y) ((ι k).val.app (op Y) ((p k).val.app (op Y) t)) =
+      ULift.up (c k • (σ k).eval (op Y)) := hφ k (op Y) (c k)
+  rw [h1, map_sum, Finset.sum_congr rfl fun k _ ↦ h3 k] at ht'
+  exact ULift.up_injective ((map_sum AddEquiv.ulift.symm _ _).trans ht')
+
+/-- Finitely many global sections of which every section of a sheaf of modules is, locally on
+the site, a linear combination generate it in the categorical sense of
+`SheafOfModules.HasFiniteGlobalGenerators`. -/
+private theorem hasFiniteGlobalGenerators_of_sections (N : SheafOfModules.{m} R) {n : ℕ}
+    (σ : Fin n → N.sections)
+    (hσ : ∀ (V : C) (x : N.val.obj (op V)), ∃ T : Sieve V, T ∈ J V ∧
+      ∀ ⦃Y : C⦄ (g : Y ⟶ V), T g → ∃ c : Fin n → R.obj.obj (op Y),
+        ∑ i, c i • (σ i).eval (op Y) = N.val.map g.op x) :
+    N.HasFiniteGlobalGenerators := by
+  let L := uliftForPresentation.{u, v, w, w, max u v m} (unit R)
+  let N' := uliftForPresentation.{u, v, w, m, max u v w} N
+  let ψ (k : Fin n) : L ⟶ N' := ⟨PresheafOfModules.homMk
+    { app X := AddCommGrpCat.ofHom
+        { toFun r := ULift.up (ULift.down (α := R.obj.obj X) r • (σ k).eval X)
+          map_zero' := congrArg ULift.up (zero_smul _ _)
+          map_add' a b := congrArg ULift.up (add_smul _ _ _) }
+      naturality X Y f := by
+        ext r
+        exact congrArg ULift.up ((N.val.map_smul f _ _).trans
+          (congrArg (_ • ·) ((σ k).property f))).symm }
+    (fun X a r ↦ congrArg ULift.up (mul_smul _ _ _))⟩
+  have hψ (k : Fin n) (Y : Cᵒᵖ) (r : R.obj.obj Y) :
+      (ψ k).val.app Y (ULift.up r) = ULift.up (r • (σ k).eval Y) := rfl
+  have : HasFiniteBiproducts (SheafOfModules.{max u v w m} R) :=
+    HasFiniteBiproducts.of_hasFiniteProducts
+  refine ⟨n, ⨁ fun _ : Fin n ↦ L, biproduct.ι _, ⟨biproduct.isColimit _⟩, biproduct.desc ψ, ?_⟩
+  refine Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {X} x ↦ ?_⟩
+  obtain ⟨T, hT, hc⟩ := hσ X (ULift.down x)
+  refine J.superset_covering (fun Y g hg ↦ ?_) hT
+  obtain ⟨c, hcx⟩ := hc g hg
+  refine ⟨∑ k, (biproduct.ι (fun _ : Fin n ↦ L) k).val.app (op Y) (ULift.up (c k)), ?_⟩
+  have h1 (k : Fin n) : (biproduct.desc ψ).val.app (op Y)
+      ((biproduct.ι (fun _ : Fin n ↦ L) k).val.app (op Y) (ULift.up (c k))) =
+        ULift.up (c k • (σ k).eval (op Y)) := by
+    rw [← hψ]
+    exact congrArg (fun φ : L ⟶ N' ↦ φ.val.app (op Y) (ULift.up (c k))) (biproduct.ι_desc ψ k)
+  change (biproduct.desc ψ).val.app (op Y) _ = ULift.up (N.val.map g.op (ULift.down x))
+  refine (map_sum ((biproduct.desc ψ).val.app (op Y)).hom _ _).trans
+    ((Finset.sum_congr rfl fun k _ ↦ h1 k).trans ?_)
+  rw [← hcx]
+  exact (map_sum AddEquiv.ulift.symm _ _).symm
+
+/-- **Stacks 03DE(5), read on sections.**  A sheaf of modules is generated by finitely many
+global sections, in the categorical sense of `SheafOfModules.HasFiniteGlobalGenerators`, if and
+only if it has finitely many global sections of which every section is, locally on the site, a
+linear combination.  The module universe is arbitrary and no sheafification instance is
+assumed. -/
+theorem hasFiniteGlobalGenerators_iff_exists_sections (N : SheafOfModules.{m} R) :
+    N.HasFiniteGlobalGenerators ↔
+      ∃ (n : ℕ) (σ : Fin n → N.sections), ∀ (V : C) (x : N.val.obj (op V)),
+        ∃ T : Sieve V, T ∈ J V ∧ ∀ ⦃Y : C⦄ (g : Y ⟶ V), T g →
+          ∃ c : Fin n → R.obj.obj (op Y), ∑ i, c i • (σ i).eval (op Y) = N.val.map g.op x :=
+  ⟨exists_sections_of_hasFiniteGlobalGenerators N,
+    fun ⟨_, σ, hσ⟩ ↦ hasFiniteGlobalGenerators_of_sections N σ hσ⟩
 
 /-- A section of a sheaf of modules over `U` is a global section of its restriction to the
 slice site over `U`. -/
@@ -448,6 +576,175 @@ noncomputable def sectionOver (M : SheafOfModules.{m} R) {U : C} (s : M.val.obj 
     intro V W f
     change M.val.map f.unop.left.op (M.val.map V.unop.hom.op s) = _
     rw [← M.val.map_comp_apply, ← op_comp, Over.w f.unop])
+
+/-- A finite family of sections over `U` generating a sheaf of modules, in the sectionwise
+sense of `PresheafOfModules.Generates`, restricts along any arrow `Y ⟶ U` to finitely many
+global sections generating the restriction of the module to the slice site over `Y`. -/
+theorem hasFiniteGlobalGenerators_over_of_generates (F : SheafOfModules.{m} R) {U Y : C}
+    (a : Y ⟶ U) {n : ℕ} (s : Fin n → F.val.obj (op U))
+    (hs : PresheafOfModules.Generates J F.val s) : (F.over Y).HasFiniteGlobalGenerators := by
+  refine (hasFiniteGlobalGenerators_iff_exists_sections (F.over Y)).2
+    ⟨n, fun j ↦ sectionOver F (F.val.map a.op (s j)), fun Z x ↦ ?_⟩
+  obtain ⟨T, hT, hc⟩ := hs Z.left (Z.hom ≫ a) x
+  refine ⟨(Sieve.overEquiv Z).symm T, J.overEquiv_symm_mem_over _ T hT, fun W f hf ↦ ?_⟩
+  obtain ⟨c, hcx⟩ := hc W.left f.left hf
+  refine ⟨c, Eq.trans (Finset.sum_congr rfl fun j _ ↦ ?_) hcx⟩
+  change c j • F.val.map W.hom.op (F.val.map a.op (s j)) =
+    c j • F.val.map (f.left ≫ Z.hom ≫ a).op (s j)
+  congr 1
+  rw [← F.val.map_comp_apply, ← op_comp, ← Category.assoc, Over.w f]
+
+/-- The restriction of a sheaf of modules to the slice site over `Z` is generated by finitely
+many global sections if and only if finitely many sections over `Z` generate the module in the
+sectionwise sense of `PresheafOfModules.Generates`.  A global section of the restriction is
+read at the terminal object of the slice. -/
+theorem hasFiniteGlobalGenerators_over_iff_exists_generates (F : SheafOfModules.{m} R)
+    (Z : C) : (F.over Z).HasFiniteGlobalGenerators ↔
+      ∃ (n : ℕ) (s : Fin n → F.val.obj (op Z)), PresheafOfModules.Generates J F.val s := by
+  refine ⟨fun h ↦ ?_, fun ⟨_, s, hs⟩ ↦ hasFiniteGlobalGenerators_over_of_generates F (𝟙 Z) s hs⟩
+  obtain ⟨n, σ, hgen⟩ := (hasFiniteGlobalGenerators_iff_exists_sections (F.over Z)).1 h
+  refine ⟨n, fun i ↦ (σ i).eval (op (Over.mk (𝟙 Z))), fun W f t ↦ ?_⟩
+  obtain ⟨T, hT, hc⟩ := hgen (Over.mk f) t
+  refine ⟨Sieve.overEquiv (Over.mk f) T, (J.mem_over_iff T).mp hT, fun Y g hg ↦ ?_⟩
+  obtain ⟨c, hceq⟩ := hc (Over.homMk g : Over.mk (g ≫ f) ⟶ Over.mk f)
+    ((Sieve.overEquiv_iff T g).mp hg)
+  refine ⟨c, ?_⟩
+  have hs (i : Fin n) : (σ i).eval (op (Over.mk (g ≫ f))) =
+      F.val.restrictₛₗ (g ≫ f).op ((σ i).eval (op (Over.mk (𝟙 Z)))) :=
+    ((σ i).property
+      (Over.homMk (g ≫ f) (Category.comp_id _) : Over.mk (g ≫ f) ⟶ Over.mk (𝟙 Z)).op).symm
+  change ∑ i, c i • (σ i).eval (op (Over.mk (g ≫ f))) = F.val.restrictₛₗ g.op t at hceq
+  simp only [hs] at hceq
+  exact hceq
+
+/-! ### The two forms of finite type -/
+
+/-- The finite type of Stacks 03DL(5), a covering of every object on whose members the module
+is generated by finitely many global sections, is the sectionwise finite type
+`PresheafOfModules.IsFiniteType` of the underlying presheaf of modules, one family covering
+the terminal object with finitely many generating sections on each member.  The module universe
+is arbitrary and no sheafification instance is assumed. -/
+theorem isFiniteTypeOnSite_iff_isFiniteType_val (F : SheafOfModules.{m} R) :
+    IsFiniteTypeOnSite F ↔ PresheafOfModules.IsFiniteType J F.val := by
+  constructor
+  · intro h
+    refine ⟨⟨{Z : C // ∃ (n : ℕ) (s : Fin n → F.val.obj (op Z)),
+      PresheafOfModules.Generates J F.val s}, Subtype.val, fun U ↦ ?_, fun i ↦ i.2⟩⟩
+    obtain ⟨I, V, f, hf, hgg⟩ := h.locally_finitelyGenerated U
+    refine J.superset_covering (fun Y g hg ↦ ?_) hf
+    obtain ⟨i, a, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hg
+    exact (Sieve.mem_ofObjects_iff _ _).2
+      ⟨⟨V i, (hasFiniteGlobalGenerators_over_iff_exists_generates F (V i)).1 (hgg i)⟩, ⟨a⟩⟩
+  · rintro ⟨I, U, hU, hgen⟩
+    refine ⟨fun X ↦ ⟨Σ (i : I) (Y : C), (Y ⟶ U i) × (Y ⟶ X), fun k ↦ k.2.1,
+      fun k ↦ k.2.2.2, J.superset_covering (fun Y g hg ↦ ?_) (hU X), fun k ↦ ?_⟩⟩
+    · obtain ⟨i, ⟨a⟩⟩ := (Sieve.mem_ofObjects_iff _ g).1 hg
+      exact (Sieve.mem_ofArrows_iff _ _ _).2 ⟨⟨i, Y, a, g⟩, 𝟙 Y, (Category.id_comp g).symm⟩
+    · obtain ⟨n, s, hs⟩ := hgen k.1
+      exact hasFiniteGlobalGenerators_over_of_generates F k.2.2.1 s hs
+
+/-! ### Coherence -/
+
+/-- The presheaf of relations among a finite family of sections of a sheaf of modules over `U` is
+a sheaf on the slice site over `U`. -/
+theorem isSheaf_relations (F : SheafOfModules.{m} R) {U : C} {n : ℕ}
+    (s : Fin n → F.val.obj (op U)) :
+    Presheaf.IsSheaf (J.over U) (PresheafOfModules.relations F.val s).presheaf := by
+  refine Presheaf.isSheaf_of_isSheaf_comp _ _ (CategoryTheory.forget AddCommGrpCat.{w}) ?_
+  rw [isSheaf_iff_isSheaf_of_type]
+  have hR := Presieve.isSheaf_iso (J.over U) (Functor.isoWhiskerLeft _
+    (CategoryTheory.forget AddCommGrpCat.{w}).coreprW) ((unit (R.over U)).isSheaf _)
+  have hF := Presieve.isSheaf_iso (J.over U) (Functor.isoWhiskerLeft _
+    (CategoryTheory.forget AddCommGrpCat.{m}).coreprW) ((F.over U).isSheaf _)
+  intro X S hS x hx
+  let y (i : Fin n) : Presieve.FamilyOfElements
+      ((unit (R.over U)).val.presheaf ⋙ CategoryTheory.forget AddCommGrpCat) S.arrows :=
+    fun Y g hg ↦ (x g hg).1 i
+  have hy (i : Fin n) : (y i).Compatible := fun Y₁ Y₂ Z g₁ g₂ f₁ f₂ h₁ h₂ w ↦
+    congr_fun (congrArg Subtype.val (hx g₁ g₂ h₁ h₂ w)) i
+  let a (i : Fin n) : R.obj.obj (op X.left) := (hR S hS).amalgamate (y i) (hy i)
+  have ha (i : Fin n) ⦃Y : Over U⦄ (g : Y ⟶ X) (hg : S g) :
+      R.obj.map g.left.op (a i) = (x g hg).1 i :=
+    (hR S hS).valid_glue (hy i) g hg
+  have hmem : a ∈ LinearMap.ker (Fintype.linearCombination (R.obj.obj (op X.left))
+      (fun i ↦ F.val.restrictₛₗ X.hom.op (s i))) := by
+    rw [LinearMap.mem_ker, Fintype.linearCombination_apply]
+    refine (hF S hS).isSeparatedFor.ext fun Y g hg ↦ ?_
+    have key := (x g hg).2
+    rw [LinearMap.mem_ker, Fintype.linearCombination_apply] at key
+    change F.val.restrictₛₗ g.left.op (∑ i, a i • F.val.restrictₛₗ X.hom.op (s i)) =
+      F.val.restrictₛₗ g.left.op 0
+    rw [map_zero, map_sum]
+    refine Eq.trans (Finset.sum_congr rfl fun i _ ↦ ?_) key
+    rw [map_smulₛₗ]
+    refine congrArg₂ (· • ·) (ha i g hg) ?_
+    change F.val.map g.left.op (F.val.map X.hom.op (s i)) = F.val.map Y.hom.op (s i)
+    rw [← F.val.map_comp_apply, ← op_comp, Over.w g]
+  refine ⟨⟨a, hmem⟩, fun Y g hg ↦ Subtype.ext (funext fun i ↦ ha i g hg), fun z hz ↦
+    Subtype.ext (funext fun i ↦ (hR S hS).isSeparatedFor.ext fun Y g hg ↦
+      (congr_fun (congrArg Subtype.val (hz g hg)) i).trans (ha i g hg).symm)⟩
+
+/-- The kernel of the map $\mathcal{O}_U^{\oplus n} \to \mathcal{F}|_U$ determined by finitely
+many sections $s_1, \dots, s_n$ of a sheaf of modules $\mathcal{F}$ over an object `U`, as a sheaf
+of modules on the slice site over `U`.  Its underlying presheaf of modules is
+`PresheafOfModules.relations F.val s`, whose value at `V ⟶ U` is the module of tuples of
+coefficients in $\mathcal{O}(V)$ annihilating the restricted sections. -/
+@[simps]
+noncomputable def relationsSheaf (F : SheafOfModules.{m} R) {U : C} {n : ℕ}
+    (s : Fin n → F.val.obj (op U)) : SheafOfModules.{w} (R.over U) where
+  val := PresheafOfModules.relations F.val s
+  isSheaf := isSheaf_relations F s
+
+/-- A sheaf of modules on a site is **coherent** when it is of finite type and, for every object
+`U` of the site and every finite family of sections $s_1, \dots, s_n$ of it over `U`, the kernel
+of the associated map $\mathcal{O}_U^{\oplus n} \to \mathcal{F}|_U$ is of finite type.  This is
+Stacks 03DL(8), finite type being that of Stacks 03DL(5) in both places. -/
+@[stacks 03DL "coherent", ega "0 5.3.7"]
+class IsCoherentOnSite (F : SheafOfModules.{m} R) : Prop extends IsFiniteTypeOnSite F where
+  /-- For every object `U` and every finite family of sections over `U`, the kernel of the
+  associated map $\mathcal{O}_U^{\oplus n} \to \mathcal{F}|_U$ is of finite type. -/
+  isFiniteTypeOnSite_relationsSheaf : ∀ (U : C) (n : ℕ) (s : Fin n → F.val.obj (op U)),
+    IsFiniteTypeOnSite (relationsSheaf F s)
+
+/-- Coherence in the sectionwise form: the underlying presheaf of modules is of finite type,
+and so is the presheaf of relations among every finite family of sections, on the slice site
+over the object the sections live on. -/
+theorem isCoherentOnSite_iff (F : SheafOfModules.{m} R) :
+    IsCoherentOnSite F ↔ PresheafOfModules.IsFiniteType J F.val ∧
+      ∀ (U : C) (n : ℕ) (s : Fin n → F.val.obj (op U)),
+        PresheafOfModules.IsFiniteType (J.over U) (PresheafOfModules.relations F.val s) :=
+  ⟨fun h ↦ ⟨(isFiniteTypeOnSite_iff_isFiniteType_val F).1 h.toIsFiniteTypeOnSite, fun U _ s ↦
+      (isFiniteTypeOnSite_iff_isFiniteType_val (relationsSheaf F s)).1
+        (h.isFiniteTypeOnSite_relationsSheaf U _ s)⟩,
+    fun ⟨hft, hker⟩ ↦
+      { toIsFiniteTypeOnSite := (isFiniteTypeOnSite_iff_isFiniteType_val F).2 hft
+        isFiniteTypeOnSite_relationsSheaf := fun U _ s ↦
+          (isFiniteTypeOnSite_iff_isFiniteType_val (relationsSheaf F s)).2 (hker U _ s) }⟩
+
+/-- A sheaf of modules is coherent as soon as its underlying presheaf of modules is of finite type
+in the sectionwise sense, and so is the presheaf of relations among every finite family of
+sections. -/
+theorem IsCoherentOnSite.mk' {F : SheafOfModules.{m} R}
+    (isFiniteType : PresheafOfModules.IsFiniteType J F.val)
+    (kernel_isFiniteType : ∀ (U : C) (n : ℕ) (s : Fin n → F.val.obj (op U)),
+      PresheafOfModules.IsFiniteType (J.over U) (PresheafOfModules.relations F.val s)) :
+    IsCoherentOnSite F :=
+  (isCoherentOnSite_iff F).2 ⟨isFiniteType, kernel_isFiniteType⟩
+
+/-- The underlying presheaf of modules of a coherent sheaf of modules is of finite type in the
+sectionwise sense. -/
+instance IsCoherentOnSite.isFiniteType {F : SheafOfModules.{m} R} [h : IsCoherentOnSite F] :
+    PresheafOfModules.IsFiniteType J F.val :=
+  ((isCoherentOnSite_iff F).1 h).1
+
+/-- For a coherent sheaf of modules, the presheaf of relations among a finite family of
+sections is of finite type in the sectionwise sense. -/
+theorem IsCoherentOnSite.kernel_isFiniteType {F : SheafOfModules.{m} R} [h : IsCoherentOnSite F]
+    (U : C) (n : ℕ) (s : Fin n → F.val.obj (op U)) :
+    PresheafOfModules.IsFiniteType (J.over U) (PresheafOfModules.relations F.val s) :=
+  ((isCoherentOnSite_iff F).1 h).2 U n s
+
+/-! ### Comparison with Mathlib's finite type -/
 
 /-- A finite family of sections generating a sheaf of modules over `U`, in the sectionwise
 sense of `PresheafOfModules.Generates`, gives Mathlib's generating sections of the restriction

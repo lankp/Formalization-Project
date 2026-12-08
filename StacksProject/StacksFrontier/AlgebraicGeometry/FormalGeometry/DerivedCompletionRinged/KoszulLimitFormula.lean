@@ -104,7 +104,7 @@ described in this section.
   But the proof of [Stacks, Tag 0A0A] uses that clause only to identify the tower
   `n ↦ K ⊗^𝐋_𝒪 K_n^∨` with the tower
   `n ↦ R𝑆heafHom_𝒪(K_n, K)`, and clause 3 itself — the isomorphism, with both naturalities — is
-  in the library for a perfect object by the route of [Stacks, Tag 0ATN], as
+  in the library for a perfect object, as
   `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso`. So the identification of the two
   towers follows from perfectness of the Koszul complexes alone
   (`AlgebraicGeometry.RingedSite.isPerfect_koszulPowerComplex` of `KoszulPerfect.lean`), which

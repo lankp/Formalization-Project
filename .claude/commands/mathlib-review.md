@@ -7,7 +7,7 @@ Apache-2.0), `.claude/commands/mathlib-review.md`.
 
 Never change a pinned statement (`results/statement-baseline*.txt`) or a tag while fixing: report
 such a finding instead (AGENTS.md, hard rule 4).  Files in `StacksProject/` are AxiomMath's and
-are never edited (hard rule 8).
+change only where the task's brief names them (hard rule 8).
 
 ## Phase 1: Identify Changes
 

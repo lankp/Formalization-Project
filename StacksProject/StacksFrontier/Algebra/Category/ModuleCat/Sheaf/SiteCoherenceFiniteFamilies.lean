@@ -139,7 +139,7 @@ theorem isFiniteType_relations_of_isZero {Z : SheafOfModules.{m} R} (hZ : IsZero
 other coherent sheaf of modules is needed as an input. -/
 theorem isCoherentOnSite_zero {Z : SheafOfModules.{m} R} (hZ : IsZero Z) :
     SheafOfModules.IsCoherentOnSite Z :=
-  ⟨isFiniteType_presheaf_of_isZero hZ, isFiniteType_relations_of_isZero hZ⟩
+  .mk' (isFiniteType_presheaf_of_isZero hZ) (isFiniteType_relations_of_isZero hZ)
 
 set_option synthInstance.maxHeartbeats 400000 in
 -- instance search for `HasColimitsOfShape (Discrete (Fin n))` on sheaves of modules

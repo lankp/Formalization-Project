@@ -11,8 +11,9 @@ name.
 AxiomMath's code is the folder `StacksProject/` of this repository, merged from the remote
 `upstream` with `git merge -Xsubtree=StacksProject` (commit
 `f56a316ddf7a930906d88b78d6f9a2668cffd0cf`, Lean/Mathlib `v4.35.0`), with its history, `LICENSE`
-and authors intact.  Its files are not edited here: a fix to AxiomMath is a pull request to
-AxiomMath, and arrives with the next merge.  Our package, the repository root, requires it by
+and authors intact.  Its files change here only to correct a definition or a statement (`AGENTS.md`, hard rule
+8): each change is a row of [`AXIOMMATH_EDITS.md`](AXIOMMATH_EDITS.md) and is offered to
+AxiomMath.  Our package, the repository root, requires it by
 path (`path = "StacksProject"` in `lakefile.toml`); the only dependency fetched from outside the
 repository is Mathlib, at the revision of `StacksProject/lake-manifest.json`.
 
@@ -73,5 +74,5 @@ The full AxiomMath closure of the library takes about 12 hours to build and peak
 (16 GB of memory and 16 GB of swap, `vm.max_map_count=262144`; `AGENTS.md`, "Build & Lint
 Workflow").  It is built in a persistent session, one heavy build at a time
 (`scripts/axiommath/build.sh`, `complete_build.sh`, `governor.sh`); a worker session cannot
-rebuild it, so workers on the merged library need a cache of its compiled files.  Lake keeps
+rebuild it, so a task on the merged library runs in a session that already holds the build.  Lake keeps
 AxiomMath's build outputs in `StacksProject/.lake/build`, ours in `.lake/build`.

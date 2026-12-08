@@ -419,9 +419,8 @@ the relations among their images, which are of finite type by coherence of the a
 theorem isCoherentOnSite_of_injective {K M : SheafOfModules.{m} R} (ι : K ⟶ M)
     (hι : ∀ X, Function.Injective (Hom.app ι.val X))
     (hK : PresheafOfModules.IsFiniteType J K.val) (hM : IsCoherentOnSite M) :
-    IsCoherentOnSite K where
-  isFiniteType := hK
-  kernel_isFiniteType U n x :=
+    IsCoherentOnSite K :=
+  .mk' hK fun U n x ↦
     presheaf_isFiniteType_of_iso (relationsIsoOfInjective ι hι x).symm
       (hM.kernel_isFiniteType U n (fun i => Hom.app ι.val (op U) (x i)))
 

@@ -77,9 +77,8 @@ theorem isFiniteType_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) :
 /-- **Stacks 03DL(8) for a zero module**: a zero sheaf of modules is coherent (AxiomMath's
 `SheafOfModules.IsCoherentOnSite.of_isZero`, reproduced). -/
 theorem isCoherentOnSite_of_isZero {M : SheafOfModules.{u} R} (hM : IsZero M) :
-    SheafOfModules.IsCoherentOnSite M where
-  isFiniteType := isFiniteType_of_isZero hM
-  kernel_isFiniteType U n s := by
+    SheafOfModules.IsCoherentOnSite M :=
+  .mk' (isFiniteType_of_isZero hM) fun U n s ↦ by
     have hsum : ∀ {A : Type u} [Ring A] {p : _root_.Submodule A (Fin n → A)} (c : Fin n → A)
         (y : Fin n → p) (j : Fin n), ((∑ i, c i • y i) : p).val j = ∑ i, c i * (y i).val j := by
       intro A _ p c y j

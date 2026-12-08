@@ -61,17 +61,17 @@ every file of the derived internal Hom cluster.
 
 None of the four assertions of Stacks 08JJ is proved here, and in particular the third one is
 not: no declaration below asserts that `Φ_L` is invertible for a perfect `L`. That assertion
-itself — the isomorphism `M ⊗^L_O L^∨ ≅ RSheafHom(L, M)` — *is* in the library, as
+itself *is* in the library:
+`AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect` of
+`StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedCompositionPerfect` proves it by
+a local-to-global argument at models, and
 `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso` in
-`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DualTensorSheafHom`, by a route that
-bypasses `Φ` entirely: the diagonal of Stacks 0BYS at target object the structure sheaf, which
-Stacks 0ATN makes invertible at a perfect internal-Hom source. The identification of that
-isomorphism with `Φ_L` **is** in the library, in
-`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DualTensorSheafHomCanonical`, and
-`AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect` there is the
-third assertion of Stacks 08JJ for `Φ_L` itself, so the dévissage below is not the only route
-to `Φ_L`. What the statements
-below give is the dévissage half of the source's argument for that assertion, with
+`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DualTensorSheafHom` is `Φ_L` as the
+isomorphism `M ⊗^L_O L^∨ ≅ RSheafHom(L, M)`. A second proof, through the diagonal of
+Stacks 0BYS, is
+`AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect_canonical` in
+`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DualTensorSheafHomCanonical`. What the
+statements below give is the dévissage half of the source's argument for that assertion, with
 no base case: the class of objects at which `Φ_L` is invertible is shown to be closed under the
 operations the source's reduction performs, but the only object at which invertibility is
 established outright is the zero object. The source finishes by restricting to a covering on

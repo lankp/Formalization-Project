@@ -148,9 +148,7 @@ theorem isCoherentOnSite_of_isCartesian_of_isLocallyNoetherian
     (M : Modules.{u, m} B S hS F hF) (hcart : IsCartesianOnAffineCharts M)
     (hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS F hF).J M.val) :
     SheafOfModules.IsCoherentOnSite M :=
-  { isFiniteType := hft
-    kernel_isFiniteType := isFiniteType_relations_of_isCartesian_of_isLocallyNoetherian
-      B S hS F hF M hcart }
+  .mk' hft (isFiniteType_relations_of_isCartesian_of_isLocallyNoetherian B S hS F hF M hcart)
 
 /-- **Stacks 07UB(1) ⇔ 07UB(2), modulo Stacks 03DX(2).**  A module on a locally Noetherian
 algebraic space which is cartesian on affine charts is coherent exactly when it is

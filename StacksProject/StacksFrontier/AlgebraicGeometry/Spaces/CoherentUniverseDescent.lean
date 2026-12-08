@@ -84,12 +84,11 @@ theorem exists_iso_uliftForPresentation_of_isCoherent
     rw [LinearEquiv.apply_symm_apply]
     rfl
   have hc : SheafOfModules.IsCoherentOnSite M' :=
-    { isFiniteType := Stacks.SheafOfModules.isFiniteType_of_sectionwiseEquiv
-        (fun _ ↦ RingEquiv.refl _) eM he hn hM.isFiniteType
-      kernel_isFiniteType := fun U n s ↦
-        Stacks.SheafOfModules.CoherentLift.relations_isFiniteType_of_sectionwiseEquiv
-          (fun _ ↦ RingEquiv.refl _) (fun _ _ ↦ rfl) eM he hn s
-          (hM.kernel_isFiniteType U n _) }
+    .mk' (Stacks.SheafOfModules.isFiniteType_of_sectionwiseEquiv
+        (fun _ ↦ RingEquiv.refl _) eM he hn hM.isFiniteType) fun U n s ↦
+      Stacks.SheafOfModules.CoherentLift.relations_isFiniteType_of_sectionwiseEquiv
+        (fun _ ↦ RingEquiv.refl _) (fun _ _ ↦ rfl) eM he hn s
+        (hM.kernel_isFiniteType U n _)
   exact { toIsQuasicoherentOnSite := hq, toIsCoherentOnSite := hc }
 
 end AlgebraicGeometry.Space

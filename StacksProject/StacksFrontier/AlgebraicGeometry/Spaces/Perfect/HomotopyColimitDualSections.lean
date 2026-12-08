@@ -94,7 +94,8 @@ theorem isIso_smallEtaleTensorDualHomTrans_app_of_isPerfect (X : AlgebraicSpaces
         (e.functor.obj K)).isIso_hom)
     (RingedSite.isIso_derivedBidual_of_isPerfect M
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct M) _ hP)
-    (RingedSite.isIso_derivedDualTensorSheafHomMap_of_isPerfect M _ _
+    (RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect M
+      (Stacks.SheafOfModules.canonicalDerivedTensorProduct M) _ _
       (RingedSite.isPerfect_derivedDual M _ hP))
 
 /-- **Stacks 0CRW (1) from (2).** Let `p : X ⟶ Spec A`, `q : U ⟶ Spec A` and `f : U ⟶ X` be

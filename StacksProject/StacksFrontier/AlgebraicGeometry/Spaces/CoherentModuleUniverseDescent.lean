@@ -120,10 +120,10 @@ theorem isCoherent_of_isCoherent_moduleULift (M : Modules.{u, u} B S hS F hF)
     IsCoherent B S hS F hF M :=
   { __ := SheafOfModules.IsQuasicoherentOnSite.of_uliftForPresentation'.{u + 1, u, u, u,
       max (u + 1) w} h.toIsQuasicoherentOnSite
-    isFiniteType := Stacks.SheafOfModules.isFiniteType_of_sectionwiseEquiv
-      (fun _ => RingEquiv.refl _) (fun _ => AddEquiv.ulift) (fun _ _ _ => rfl)
-      (fun _ _ => rfl) h.toIsCoherentOnSite.isFiniteType
-    kernel_isFiniteType U n s :=
+    toIsCoherentOnSite := .mk'
+      (Stacks.SheafOfModules.isFiniteType_of_sectionwiseEquiv
+        (fun _ => RingEquiv.refl _) (fun _ => AddEquiv.ulift) (fun _ _ _ => rfl)
+        (fun _ _ => rfl) h.toIsCoherentOnSite.isFiniteType) fun U n s =>
       Stacks.SheafOfModules.CoherentLift.relations_isFiniteType_of_sectionwiseEquiv
         (fun _ => RingEquiv.refl _) (fun _ _ => rfl) (fun _ => AddEquiv.ulift)
         (fun _ _ _ => rfl) (fun _ _ => rfl) s (h.toIsCoherentOnSite.kernel_isFiniteType U n _) }

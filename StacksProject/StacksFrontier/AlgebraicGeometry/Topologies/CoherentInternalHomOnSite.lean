@@ -185,7 +185,7 @@ private theorem isCoherentOnSite_of_sectionwiseAddEquiv {M : _root_.SheafOfModul
     (hn : ∀ {V W} (f : V ⟶ W) (x : M.val.obj V),
       e W (M.val.restrictₛₗ f x) = N.val.restrictₛₗ f (e V x))
     (h : _root_.SheafOfModules.IsCoherentOnSite M) : _root_.SheafOfModules.IsCoherentOnSite N := by
-  refine ⟨?_, fun U n s ↦ ?_⟩
+  refine .mk' ?_ fun U n s ↦ ?_
   · exact isFiniteType_of_sectionwiseEquiv (fun _ ↦ RingEquiv.refl _) e he hn h.isFiniteType
   · exact CoherentLift.relations_isFiniteType_of_sectionwiseEquiv (fun _ ↦ RingEquiv.refl _)
       (fun _ _ ↦ rfl) e he hn s (h.kernel_isFiniteType U n _)

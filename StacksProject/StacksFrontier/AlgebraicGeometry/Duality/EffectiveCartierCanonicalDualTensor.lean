@@ -17,10 +17,9 @@ consequence for the **canonical** map of [Stacks, Tag 08JD],
 
 at those two objects: it is an isomorphism.
 
-`Stacks.Divisors.idealDualTensorIso` and `Stacks.Divisors.divisorQuotientDualTensorIso` already
-record the *isomorphism* `K ⊗^L E^∨ ≅ R ℰom(E, K)` at the same two objects, but by the route of
-[Stacks, Tag 0BYS]; what the two statements below add is that the canonical map of
-[Stacks, Tag 08JD] is the morphism underlying it, through
+`Stacks.Divisors.idealDualTensorIso` and `Stacks.Divisors.divisorQuotientDualTensorIso` record
+the canonical map of [Stacks, Tag 08JD] at the same two objects as isomorphisms; the two
+statements below assert its invertibility directly, through
 `AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect_canonical`.
 
 The second statement is the input the proof of [Stacks, Tag 0AA4] needs on `X`: the source

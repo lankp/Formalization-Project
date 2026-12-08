@@ -19,23 +19,22 @@ and let `M` be an arbitrary object of `D(O)`. **Stacks 08JD** supplies a canonic
 Stacks 0A98 at intermediate object the structure sheaf. **Stacks 08JJ** asserts that it is an
 isomorphism when `L` is perfect.
 
-That isomorphism was already in the library, as
-`AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso`, but by a route that bypasses `Φ`
-entirely: the diagonal morphism of **Stacks 0BYS** at target object the structure sheaf,
-invertible by Stacks 0ATN. The two morphisms have the same type and nothing compared them, so
-the invertibility of the *canonical* map was not available. This file compares them, and
-concludes that `Φ_{L,M}` is an isomorphism for a perfect `L`.
+The library proves that by a local-to-global argument at models,
+`AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect` of
+`StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedCompositionPerfect`, and
+`AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso` is `Φ` as an isomorphism. This file
+compares `Φ` with a different morphism of the same type, the diagonal morphism of
+**Stacks 0BYS** at target object the structure sheaf, invertible by Stacks 0ATN, and concludes
+a second time that `Φ_{L,M}` is an isomorphism for a perfect `L`.
 
 ## The comparison, and why no Koszul sign intervenes
 
 Read on representatives, `Φ` is the chain-level composition morphism of **Stacks 0A91**
 (`AlgebraicGeometry.RingedSite.derivedTensorDualToSheafHom_kFlatModel`), while the diagonal of
 Stacks 0BYS is the chain-level interchange morphism of **Stacks 0BYR**
-(`AlgebraicGeometry.RingedSite.derivedTensorHomDiagonal_eq_ofModels`). Comparing the two was
-recorded in
-`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DualTensorSheafHom` as "a chain-level
-identity between the composition morphism of Stacks 0A91 and the interchange morphism of
-Stacks 0BYR, with their Koszul signs".
+(`AlgebraicGeometry.RingedSite.derivedTensorHomDiagonal_eq_ofModels`). Comparing the two is a
+chain-level identity between the composition morphism of Stacks 0A91 and the interchange
+morphism of Stacks 0BYR, which might be expected to involve their Koszul signs.
 
 There is no sign to compare. The interchange morphism is *defined* as the diagonal morphism of
 Stacks 0A93 tensored with the identity followed by the composition morphism of Stacks 0A91
@@ -467,10 +466,11 @@ ringed site, let `L` be a **perfect** object of `D(O)` with dual `L^∨ = RSheaf
 
 of Stacks 08JD, `AlgebraicGeometry.RingedSite.derivedTensorDualToSheafHom`, is an isomorphism.
 
-The isomorphism itself was already in the library as
-`AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso`, the diagonal of Stacks 0BYS at
-target object the structure sheaf; what is proved here is that the *canonical* map of
-Stacks 08JD is that diagonal, so that the invertibility supplied by Stacks 0ATN applies to it.
+This is a second proof of
+`AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect` at the canonical
+derived tensor product: what is proved here is that the canonical map of Stacks 08JD is, read
+through model comparisons, the diagonal of Stacks 0BYS at target object the structure sheaf, so
+that the invertibility supplied by Stacks 0ATN applies to it.
 The comparison is
 `AlgebraicGeometry.RingedSite.derivedTensorDualToSheafHom_comp_derivedSheafHomComparison`, whose
 chain-level content is `AlgebraicGeometry.RingedSite.tensorHomInterchange_comp_homMap`: the

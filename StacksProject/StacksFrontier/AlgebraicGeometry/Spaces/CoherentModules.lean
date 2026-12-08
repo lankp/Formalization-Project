@@ -244,9 +244,8 @@ coherent: it is of finite type because all of its sections vanish, and the relat
 family of `n` of its sections are all of `R ^ n`, which the `n` standard basis sections
 generate on every object of every slice site. -/
 theorem IsCoherentOnSite.of_isZero {M : SheafOfModules.{m} R} (hM : IsZero M) :
-    IsCoherentOnSite M where
-  isFiniteType := PresheafOfModules.isFiniteType_of_isZero hM
-  kernel_isFiniteType U n s := by
+    IsCoherentOnSite M :=
+  .mk' (PresheafOfModules.isFiniteType_of_isZero hM) fun U n s ↦ by
     have hsum : ∀ {A : Type w} [Ring A] {p : _root_.Submodule A (Fin n → A)} (c : Fin n → A)
         (y : Fin n → p) (j : Fin n), ((∑ i, c i • y i) : p).val j = ∑ i, c i * (y i).val j := by
       intro A _ p c y j
@@ -605,9 +604,8 @@ theorem isCoherentOnSite_of_isCartesian (M : Modules.{u, m} B S hS F hF)
     (hcart : ∀ A A' : (smallEtaleRingedSite B S hS F hF).C, Good A → Good A' →
       ∀ f : A' ⟶ A, Function.Bijective (sectionsBaseChange M f))
     (hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS F hF).J M.val) :
-    SheafOfModules.IsCoherentOnSite M where
-  isFiniteType := hft
-  kernel_isFiniteType U n s :=
+    SheafOfModules.IsCoherentOnSite M :=
+  .mk' hft fun U n s ↦
     isFiniteType_relations_of_isCartesian B S hS F hF M Good hcov haff hnoeth hcart U n s
 
 /-- **Stacks 07UB(1) ⇔ 07UB(2), reduced to a covering by Noetherian affine charts and to
@@ -642,8 +640,7 @@ theorem isCoherent_iff_isQuasicoherent_and_isFiniteType_of_isCartesian
     IsCoherent B S hS F hF M ↔
       (M.IsQuasicoherentOnSite ∧
         PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS F hF).J M.val) :=
-  ⟨fun h => ⟨h.toIsQuasicoherentOnSite,
-      SheafOfModules.IsCoherentOnSite.isFiniteType (F := M) (self := h.toIsCoherentOnSite)⟩,
+  ⟨fun h => ⟨h.toIsQuasicoherentOnSite, h.toIsCoherentOnSite.isFiniteType⟩,
     fun h =>
       { __ := h.1
         __ := isCoherentOnSite_of_isCartesian B S hS F hF M Good hcov haff hnoeth hcart h.2 }⟩

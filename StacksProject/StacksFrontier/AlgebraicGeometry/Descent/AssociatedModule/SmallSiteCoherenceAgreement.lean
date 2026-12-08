@@ -140,9 +140,8 @@ are flat. -/
 public theorem isCoherentOnSite_unit [IsLocallyNoetherian S] :
     SheafOfModules.IsCoherentOnSite
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS).O)) where
-  isFiniteType := PresheafOfModules.isFiniteType_unit _
-  kernel_isFiniteType U n s :=
+        (smallEtaleRingedSite B S hS).O)) :=
+  .mk' (PresheafOfModules.isFiniteType_unit _) fun U n s ↦
     RingedSite.isFiniteType_relations_unit (smallEtaleRingedSite B S hS)
       (fun A ↦ _root_.AlgebraicGeometry.IsAffine ((SmallEtale.toScheme B S hS).obj A))
       (GrothendieckTopology.exists_covering_factorThrough_of_generate _ _
@@ -237,9 +236,8 @@ of the site. -/
 public theorem isCoherentOnSite_unit [IsLocallyNoetherian S] :
     SheafOfModules.IsCoherentOnSite
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallZariskiRingedSite B S hS).O)) where
-  isFiniteType := PresheafOfModules.isFiniteType_unit _
-  kernel_isFiniteType U n s :=
+        (smallZariskiRingedSite B S hS).O)) :=
+  .mk' (PresheafOfModules.isFiniteType_unit _) fun U n s ↦
     RingedSite.isFiniteType_relations_unit (smallZariskiRingedSite B S hS)
       (fun A ↦ _root_.AlgebraicGeometry.IsAffine ((SmallZariski.toScheme B S hS).obj A))
       (GrothendieckTopology.exists_covering_factorThrough_of_generate _ _

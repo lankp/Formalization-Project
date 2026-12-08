@@ -85,9 +85,8 @@ ring of sections over an affine open of a locally Noetherian scheme is Noetheria
 between affine opens is flat (`AlgebraicGeometry.IsAffineOpen.flat_presheaf_map`). -/
 @[sga "6 I 3.6"]
 theorem isCoherentOnSite_unit [IsLocallyNoetherian S] :
-    SheafOfModules.IsCoherentOnSite (SheafOfModules.unit S.ringCatSheaf) where
-  isFiniteType := PresheafOfModules.isFiniteType_unit _
-  kernel_isFiniteType U n s :=
+    SheafOfModules.IsCoherentOnSite (SheafOfModules.unit S.ringCatSheaf) :=
+  .mk' (PresheafOfModules.isFiniteType_unit _) fun U n s ↦
     RingedSite.isFiniteType_relations_unit S.zariskiRingedSite (fun V ↦ IsAffineOpen V)
       (GrothendieckTopology.exists_covering_factorThrough_of_generate _ _
         (sieve_generate_isAffineOpen_mem_grothendieckTopology S))

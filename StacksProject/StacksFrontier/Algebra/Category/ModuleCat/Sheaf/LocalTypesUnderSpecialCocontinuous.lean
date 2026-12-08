@@ -59,8 +59,9 @@ global condition both preserved and reflected by a fully faithful coproduct-pres
 matching the structure sheaves.
 
 The clause (8), coherence, is the exception: it is not a condition on the restrictions of the
-module to the members of a covering family, so the covering transport does not reach it.  It is
-two instances of the sectionwise finite-type condition of Stacks 03DL (5), and those are carried
+module to the members of a covering family, so the covering transport does not reach it.  By
+`SheafOfModules.isCoherentOnSite_iff` it is equivalently two instances of the sectionwise
+finite-type condition of Stacks 03DL (5), and those are carried
 across the restriction of modules directly, by
 `Stacks.DenseSubsiteModules.isFiniteType_pushforward₀_iff`.
 
@@ -297,9 +298,10 @@ omit [∀ (U : C) (X : (Over (G.obj U))ᵒᵖ),
 site is coherent if and only if its restriction to a dense subsite along a cocontinuous functor
 is coherent over the restricted structure sheaf.
 
-Coherence is two conditions, and both are instances of the sectionwise finite-type condition, so
-both travel by `Stacks.DenseSubsiteModules.isFiniteType_pushforward₀_iff`: the module itself is
-of finite type, and so is the presheaf of relations among every finite family of sections on
+By `SheafOfModules.isCoherentOnSite_iff`, coherence is equivalently two conditions, both
+instances of the sectionwise finite-type condition, so both travel by
+`Stacks.DenseSubsiteModules.isFiniteType_pushforward₀_iff`: the module itself is of finite type,
+and so is the presheaf of relations among every finite family of sections on
 every slice site.  The relations presheaf needs no comparison of its own, because restricting
 the sections of the module along `G` and then taking relations over an object `U` of `C` is, on
 the nose, taking relations over `G.obj U` and restricting along `Over.post G`.
@@ -324,12 +326,14 @@ transport that carries the other clauses. -/
 theorem isCoherentOnSite_iff (F : SheafOfModules.{w} R) :
     F.IsCoherentOnSite ↔
       ((Stacks.DenseSubsiteModules.moduleRestriction J K G R).obj F).IsCoherentOnSite := by
-  refine ⟨fun h ↦ ⟨Stacks.DenseSubsiteModules.isFiniteType_pushforward₀ J K G F.val h.isFiniteType,
+  refine ⟨fun h ↦ .mk'
+      (Stacks.DenseSubsiteModules.isFiniteType_pushforward₀ J K G F.val h.isFiniteType)
       fun W n s ↦ Stacks.DenseSubsiteModules.isFiniteType_pushforward₀ (J.over W) (K.over (G.obj W))
         (Over.post (X := W) G) (PresheafOfModules.relations F.val (U := G.obj W) s)
-        (h.kernel_isFiniteType (G.obj W) n s)⟩,
-    fun h ↦ ⟨Stacks.DenseSubsiteModules.isFiniteType_of_pushforward₀ J K G F.val h.isFiniteType,
-      fun V n s ↦ ?_⟩⟩
+        (h.kernel_isFiniteType (G.obj W) n s),
+    fun h ↦ .mk'
+      (Stacks.DenseSubsiteModules.isFiniteType_of_pushforward₀ J K G F.val h.isFiniteType)
+      fun V n s ↦ ?_⟩
   refine Stacks.SheafOfModules.relations_isFiniteType_of_coversTop F s
     (fun j : Σ W : C, G.obj W ⟶ V ↦ Over.mk j.2) (fun Z ↦ ?_) ?_
   · have _ := Functor.IsDenseSubsite.isCoverDense J K G

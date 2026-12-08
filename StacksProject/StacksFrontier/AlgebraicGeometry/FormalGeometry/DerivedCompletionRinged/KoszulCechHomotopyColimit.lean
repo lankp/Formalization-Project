@@ -68,13 +68,13 @@ canonical version does not need it. The proof of [Stacks, Tag 0A0A] uses clause 
 [Stacks, Tag 08JJ] for exactly one purpose, an isomorphism of the tower `n ↦ K ⊗^𝐋_𝒪 K_n^∨`
 with the tower `n ↦ R𝑆heafHom_𝒪(K_n, K)`, and the isomorphism
 `M ⊗^𝐋_𝒪 L^∨ ≅ R𝑆heafHom_𝒪(L, M)` for perfect `L`, with both of its naturalities, is
-`AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso`, constructed along
-[Stacks, Tag 0ATN] rather than from the canonical map of [Stacks, Tag 08JD]. The resulting
+`AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso`, the canonical map of
+[Stacks, Tag 08JD] at the canonical derived tensor product datum. The resulting
 formula for a tower of perfect objects is
 `AlgebraicGeometry.RingedSite.isDerivedLimit_tensorDerivedDual_of_isPerfect` of
-`StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/DualTensorDerivedLimit.lean`. The
-isomorphism of [Stacks, Tag 0ATN] is stated for the canonical derived tensor product datum, so
-for an arbitrary datum the hypothesis `hdual` stays.
+`StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/DualTensorDerivedLimit.lean`. That
+isomorphism is stated for the canonical derived tensor product datum, and the statement for an
+arbitrary datum keeps the hypothesis `hdual`.
 
 ## References
 
@@ -215,8 +215,8 @@ of [Stacks, Tag 0A0A] uses that clause for one purpose only, an isomorphism of t
 `n ↦ K ⊗^𝐋_𝒪 K_n^∨` with the tower `n ↦ R𝑆heafHom_𝒪(K_n, K)`, and
 `AlgebraicGeometry.RingedSite.tensorDerivedDualSystemIsoOfPerfect` builds that isomorphism from
 the perfectness of the `K_n` alone, which is
-`AlgebraicGeometry.RingedSite.isPerfect_koszulPowerComplex`. The canonical map of
-[Stacks, Tag 08JD] therefore never enters.
+`AlgebraicGeometry.RingedSite.isPerfect_koszulPowerComplex`, through the canonical map of
+[Stacks, Tag 08JD], which is invertible at perfect objects.
 
 The tower is the one of `AlgebraicGeometry.RingedSite.tensorDerivedDualSystem`,
 `n ↦ K ⊗^𝐋_𝒪 K_n^∨` with `K_n` the Koszul complex in degrees `0, …, r`; that is the spelling

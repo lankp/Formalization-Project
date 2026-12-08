@@ -13,7 +13,8 @@ clauses 03DE (6) and 03DL (1), (2), (3) and (6); this file closes it for the rem
 03DL (8), coherence.
 
 Coherence is not a colimit condition, so it does not travel by the route the other clauses take.
-It is two sectionwise finite-type conditions, and restriction of scalars along an isomorphism
+By `SheafOfModules.isCoherentOnSite_iff` it is equivalently two sectionwise finite-type
+conditions, and restriction of scalars along an isomorphism
 changes neither the sections of the module nor the sections of the presheaf of relations among a
 finite family of them: only the ring acting on them changes, and it changes by a ring
 isomorphism at every object.  Both conditions therefore travel by the sectionwise transport of
@@ -105,16 +106,15 @@ theorem restrictScalars_symm_smul (e : R' ⟶ R) [IsIso e] (M : SheafOfModules.{
 rings.**  This is the invariance of Stacks 03DL (8) under a change of presentation of the sheaf
 of rings: the two categories of modules are not the same category, but a module and its
 restriction of scalars have the same sections, and so do the presheaves of relations among a
-finite family of them, so both of the two finite-type conditions coherence asks for travel
-sectionwise. -/
+finite family of them, so both of the two sectionwise finite-type conditions equivalent to
+coherence (`SheafOfModules.isCoherentOnSite_iff`) travel. -/
 theorem isCoherentOnSite_restrictScalars_of_isIso (e : R' ⟶ R) [IsIso e]
     (M : SheafOfModules.{m} R) (hM : M.IsCoherentOnSite) :
-    ((SheafOfModules.restrictScalars.{m} e).obj M).IsCoherentOnSite where
-  isFiniteType :=
-    isFiniteType_of_sectionwiseEquiv (fun V ↦ (sectionsRingEquiv e V).symm)
+    ((SheafOfModules.restrictScalars.{m} e).obj M).IsCoherentOnSite :=
+  .mk'
+    (isFiniteType_of_sectionwiseEquiv (fun V ↦ (sectionsRingEquiv e V).symm)
       (fun _ ↦ AddEquiv.refl _) (fun V a x ↦ (restrictScalars_symm_smul e M V a x).symm)
-      (fun _ _ ↦ rfl) hM.isFiniteType
-  kernel_isFiniteType U n s :=
+      (fun _ _ ↦ rfl) hM.isFiniteType) fun U n s ↦
     CoherentLift.relations_isFiniteType_of_sectionwiseEquiv
       (fun V ↦ (sectionsRingEquiv e V).symm) (fun f a ↦ sectionsRingEquiv_symm_naturality e f a)
       (fun _ ↦ AddEquiv.refl _) (fun V a x ↦ (restrictScalars_symm_smul e M V a x).symm)

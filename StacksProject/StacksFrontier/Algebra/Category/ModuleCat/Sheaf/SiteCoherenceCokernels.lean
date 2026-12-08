@@ -326,7 +326,7 @@ theorem isCoherentOnSite_cokernel {M N : SheafOfModules.{w} R} (φ : M ⟶ N)
     (hM : SheafOfModules.IsCoherentOnSite M) (hN : SheafOfModules.IsCoherentOnSite N) :
     SheafOfModules.IsCoherentOnSite (cokernel φ) := by
   classical
-  refine ⟨isFiniteType_presheaf_cokernel φ hN.isFiniteType, ?_⟩
+  refine .mk' (isFiniteType_presheaf_cokernel φ hN.isFiniteType) ?_
   intro U n t
   choose Tl hTl hTlift using fun j : Fin n ↦
     exists_cover_preimage_of_epi (cokernel.π φ) U (t j)

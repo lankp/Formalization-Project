@@ -61,12 +61,11 @@ sectionwise equivalence `AddEquiv.ulift.symm` over the identity of the coefficie
 sections of the lift are the `ULift` of the sections, so every compatibility is `rfl`. -/
 theorem isCoherentOnSite_uliftForPresentation (M : SheafOfModules.{m} R)
     (h : IsCoherentOnSite M) :
-    IsCoherentOnSite (uliftForPresentation.{u, v, r, m, t} M) where
-  isFiniteType :=
-    Stacks.SheafOfModules.isFiniteType_of_sectionwiseEquiv
+    IsCoherentOnSite (uliftForPresentation.{u, v, r, m, t} M) :=
+  .mk'
+    (Stacks.SheafOfModules.isFiniteType_of_sectionwiseEquiv
       (fun _ ↦ RingEquiv.refl _) (fun _ ↦ AddEquiv.ulift.symm) (fun _ _ _ ↦ rfl)
-      (fun _ _ ↦ rfl) h.isFiniteType
-  kernel_isFiniteType U n s :=
+      (fun _ _ ↦ rfl) h.isFiniteType) fun U n s ↦
     Stacks.SheafOfModules.CoherentLift.relations_isFiniteType_of_sectionwiseEquiv
       (fun _ ↦ RingEquiv.refl _) (fun _ _ ↦ rfl) (fun _ ↦ AddEquiv.ulift.symm)
       (fun _ _ _ ↦ rfl) (fun _ _ ↦ rfl) s (h.kernel_isFiniteType U n _)

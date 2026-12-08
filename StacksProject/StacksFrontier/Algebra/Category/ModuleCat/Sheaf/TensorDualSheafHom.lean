@@ -87,12 +87,13 @@ of the four assertions are in the library: the first is
 `@[stacks 08JJ "the dual of a perfect object is perfect"]`, and the third and fourth are
 `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso` and
 `AlgebraicGeometry.RingedSite.derivedDualTensorGlobalSectionsEquiv` in
-`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DualTensorSheafHom`. Those two are proved
-by a route that does not pass through this step at all, the diagonal of Stacks 0BYS at target
-object the structure sheaf; what this step feeds is the source's own route, through the
-*canonical* map `AlgebraicGeometry.RingedSite.derivedTensorDualToSheafHom` of Stacks 08JD, and
-that still needs the comparison of that map with the morphism below on the terms of a strictly
-perfect and a K-flat representative, which the library does not have. The suffix text says so
+`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DualTensorSheafHom`. The third is the
+canonical map `AlgebraicGeometry.RingedSite.derivedTensorDualToSheafHom` of Stacks 08JD made
+invertible by `AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect`, and
+the fourth is built from it; that proof computes at models and does not pass through this step.
+The source's route through this step would still need the comparison of that map with the
+morphism below on the terms of a strictly perfect and a K-flat representative, which the library
+does not have. The suffix text says so
 explicitly, so the attribute claims the step and nothing more.
 
 The precedent is `@[stacks 063H "the Nakayama and shrinking step of the proof only: … The

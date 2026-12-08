@@ -489,7 +489,7 @@ theorem isCoherentOnSite_over
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{w}}
     (M : SheafOfModules.{m} R) (hM : SheafOfModules.IsCoherentOnSite M) (A : C) :
     SheafOfModules.IsCoherentOnSite (R := R.over A) (M.over A) := by
-  refine ⟨isFiniteType_over M hM.isFiniteType A, ?_⟩
+  refine .mk' (isFiniteType_over M hM.isFiniteType A) ?_
   intro V n s
   let s' : Fin n → M.val.obj (op V.left) := fun j =>
     (overObjIso (R := R) (M := M) A V).hom.hom (s j)
@@ -514,7 +514,7 @@ theorem isCoherentOnSite_of_coversTop
     (M : SheafOfModules.{m} R) {I : Type (max u v)} (U : I → C) (hU : J.CoversTop U)
     (hM : ∀ i, SheafOfModules.IsCoherentOnSite (R := R.over (U i)) (M.over (U i))) :
     SheafOfModules.IsCoherentOnSite M := by
-  refine ⟨isFiniteType_of_over M U hU (fun i => (hM i).isFiniteType), ?_⟩
+  refine .mk' (isFiniteType_of_over M U hU (fun i => (hM i).isFiniteType)) ?_
   intro A n s
   refine relations_isFiniteType_of_coversTop M s (inducedCoverInSlice U)
     (inducedCoverInSlice_coversTop J U hU A) ?_

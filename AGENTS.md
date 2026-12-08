@@ -73,9 +73,12 @@ Working principles:
    any new finding.
 7. **Never write under `.github/workflows/`** (the connection lacks the permission): change
    `ci/ci.yml` and say so in the commit; the maintainer installs it.
-8. **AxiomMath's files are not edited.**  `StacksProject/` is AxiomMath/Stacks as upstream has
-   it: a fix to AxiomMath is offered upstream as a pull request and arrives with the next merge
-   of `upstream`, which only the orchestrator does.
+8. **AxiomMath's files are edited only to correct them.**  `StacksProject/` is
+   AxiomMath/Stacks, merged from `upstream`.  A file there changes only in a task whose brief
+   names it, to correct a definition or a statement that does not say what the Stacks Project
+   says, with the repairs its dependents then need.  Every such change is a row of
+   `results/AXIOMMATH_EDITS.md` and is offered upstream; the merges of `upstream`, which only
+   the orchestrator does, keep these changes until upstream has them.
 9. **No secrets.**  No token, key or password, and nothing about the maintainer's accounts, is
    committed.
 
@@ -326,7 +329,7 @@ Preprints/                         `<KEY>.lean`: each numbered result of a prepr
 FourierMukaiExamples/              examples and non-vacuity instances; no library module imports it
 FourierMukaiTest/                  statement pins, the axiom audit, tests (`lake test`)
 comparator.json                    the statements the comparator checks
-StacksProject/                     AxiomMath/Stacks, as upstream has it
+StacksProject/                     AxiomMath/Stacks, with the corrections of hard rule 8
 manuscripts/  results/  scripts/  ci/  artifacts/  coordination/  sources.toml
 ```
 

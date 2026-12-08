@@ -96,12 +96,10 @@ Stacks 08JJ has four assertions; only the first is proved here. Of the other thr
 * the isomorphism `M ⊗^L_O K^∨ ≅ RSheafHom_O(K, M)`, functorial in `M`, **is** in the library,
   as `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso` with
   `derivedDualTensorSheafHomIso_naturality`, in
-  `StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DualTensorSheafHom`. It is obtained not
-  from the canonical map of Stacks 08JD but from the diagonal of Stacks 0BYS at target object
-  the structure sheaf, which Stacks 0ATN makes invertible at a perfect internal-Hom source, and
-  the right unit constraint of Stacks 0FPT. That the *canonical* map
-  `AlgebraicGeometry.RingedSite.derivedTensorDualToSheafHom` (Stacks 08JD) is an isomorphism
-  for perfect `K` is `AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect`
+  `StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DualTensorSheafHom`. It is the
+  canonical map `AlgebraicGeometry.RingedSite.derivedTensorDualToSheafHom` (Stacks 08JD), which
+  is an isomorphism for perfect `K` by
+  `AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect`
   of `StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedCompositionPerfect`, for an
   arbitrary derived tensor product datum, for arbitrary `M`, and with perfectness of `K` as the
   only hypothesis. Its proof replaces invertibility of the derived morphism by quasi-isomorphy

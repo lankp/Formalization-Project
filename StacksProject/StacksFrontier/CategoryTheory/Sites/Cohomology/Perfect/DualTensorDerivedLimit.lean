@@ -25,10 +25,9 @@ uses clause 3 of Stacks 08JJ for is a single thing: an isomorphism of the invers
 `n ↦ E ⊗^𝐋_𝒪 Kₙ^∨` with the inverse system `n ↦ R𝑆heafHom_𝒪(Kₙ, E)`. The library has clause 3
 itself, for a perfect object and with both of its naturalities — as
 `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso` together with
-`AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso_naturality_dual` — by the route of
-[Stacks, Tag 0ATN] rather than through the canonical map of Stacks 08JD. Those two assemble the
-isomorphism of systems directly, so the canonical map of Stacks 08JD never enters and nothing
-has to be said about it.
+`AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso_naturality_dual`, the canonical map
+of Stacks 08JD at the canonical derived tensor product datum. Those two assemble the
+isomorphism of systems directly.
 
 ## Main results
 
@@ -48,8 +47,7 @@ the nose. A statement for an arbitrary derived tensor product datum would need a
 two such data, which is a different matter from the content here.
 
 The universes are the diagonal `RingedSite.{u, u, u}` with the standard derived category, which
-is the pin of [Stacks, Tag 0ATN] and so of
-`AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso`.
+is the pin of `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso`.
 
 ## References
 
@@ -92,7 +90,8 @@ derived internal Homs.** Its component at `n` is the isomorphism
 contravariant naturality of that isomorphism in the dualized object.
 
 This is the only use the proof of [Stacks, Tag 0A0A] makes of clause 3 of [Stacks, Tag 08JJ],
-and it is supplied here without the canonical map of [Stacks, Tag 08JD]. -/
+and it is supplied here by the canonical map of [Stacks, Tag 08JD], invertible at perfect
+objects. -/
 def tensorDerivedDualSystemIsoOfPerfect
     (F : ℕ ⥤ DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (E : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))

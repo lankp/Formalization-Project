@@ -64,7 +64,7 @@ theorem perf_dual {E : D B S hS X} (hE : Perf X E) : Perf X (dual E) :=
 
 /-- **Stacks 08JJ, natural in the target**: for `E` perfect, `R𝓗om(E, -) ≅ - ⊗^L E^∨` as functors
 on `D(X)`.  Assembled from AxiomMath's model-level isomorphism
-`RingedSite.derivedDualTensorSheafHomIso` (natural by
+`RingedSite.derivedDualTensorSheafHomIso`, the canonical map of Stacks 08JD (natural by
 `RingedSite.derivedDualTensorSheafHomIso_naturality`), the identification of the duals
 `smallEtaleModelDerivedDualIso`, and the comparison of tensor products
 `smallEtaleDerivedTensorRightIso`, all read through the derived equivalence with the model by

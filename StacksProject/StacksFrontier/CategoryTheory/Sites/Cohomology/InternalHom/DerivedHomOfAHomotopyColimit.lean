@@ -83,8 +83,8 @@ elsewhere: the direct sum comparison by
 `StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedHomCoproducts`, and `hdual` by
 being unnecessary at a perfect `Kₙ` —
 `AlgebraicGeometry.RingedSite.isDerivedLimit_tensorDerivedDual_of_isPerfect` of
-`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DualTensorDerivedLimit`
-replaces the canonical map by the isomorphism of Stacks 08JJ that is available there.
+`StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DualTensorDerivedLimit` uses the
+canonical map at perfect objects, where it is invertible.
 
 * **The direct sum comparison.** That the canonical map
   `RSheafHom(⊕ Kₙ, E) ⟶ ∏ RSheafHom(Kₙ, E)` is an isomorphism is the last step of the source's
@@ -99,13 +99,11 @@ replaces the canonical map by the isomorphism of Stacks 08JJ that is available t
   variable yet.
 * **Clause 3 of Stacks 08JJ, in the shape `hdual` takes it:** that the canonical map of
   Stacks 08JD, `AlgebraicGeometry.RingedSite.derivedTensorDualToSheafHom`, is an isomorphism.
-  The clause itself is available — `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso` in
-  `StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DualTensorSheafHom` is the isomorphism
-  `M ⊗^L_O K^∨ ≅ RSheafHom(K, M)` for perfect `K` — but it is built from the diagonal of
-  Stacks 0BYS rather than from that canonical map, and the two morphisms are nowhere compared;
-  the section "What this file does not contain" of
-  `StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.Duals` records that no declaration of the
-  library asserts *this* map to be an isomorphism. So `hdual` stays a hypothesis.
+  At a perfect `Kₙ` the clause is in the library —
+  `AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect` of
+  `StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedCompositionPerfect`, made an
+  isomorphism as `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso` — but perfectness
+  is not a hypothesis here, so `hdual` stays a hypothesis.
 
 ## References
 
