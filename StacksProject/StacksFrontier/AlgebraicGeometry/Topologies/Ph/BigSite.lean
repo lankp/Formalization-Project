@@ -34,7 +34,9 @@ the latter again satisfy the site axioms.
 ## Implementation notes
 
 The ambient category is `AlgebraicGeometry.SchemeBelow`, the full subcategory of schemes of
-size below the cutoff, a class rather than the set `Sch_α` of Stacks 000J; a family there is ph
+size below the cutoff, a cutoff satisfying the conditions of Stacks 000J
+(`AlgebraicGeometry.IsBigSchemeCutoff`); it is an essentially small class rather than the set
+`Sch_α` of Stacks 000J, and satisfies the conditions of Stacks 000J; a family there is ph
 covering when its image under the canonical inclusion is one in the sense of Stacks 0DBG.  The
 chosen families are all those with index cardinality at most `coveringBound`, a class rather than
 the set of coverings of Stacks 000X.  The generated
@@ -68,11 +70,11 @@ public abbrev IsPHCoveringInCutoff {κ : Cardinal.{u}}
 
 /-- A size-bounded variant of the big ph site of Stacks 0DBJ, used throughout the library: an
 initial set of schemes and initial ph coverings, the cutoff category of schemes of size below a
-cardinal, and the class of all ph coverings of it whose index type has cardinality at most a
-bound, assumed to satisfy the site axioms and to represent every ph covering. Neither its objects
-nor its coverings form a set, the Stacks 000J conditions on countable limits and colimits are not
-established for the cutoff category, and the ordinal `coveringOrdinal` constrains nothing; it
-therefore differs from Stacks 0DBJ, which is `AlgebraicGeometry.StacksBigPHSite`. -/
+cardinal satisfying the conditions of Stacks 000J (`AlgebraicGeometry.IsBigSchemeCutoff`), and the
+class of all ph coverings of it whose index type has cardinality at most a bound, assumed to
+satisfy the site axioms and to represent every ph covering. Its objects form an essentially small
+class rather than a set, its coverings a class, and the ordinal `coveringOrdinal` constrains
+nothing; Stacks 0DBJ itself is `AlgebraicGeometry.StacksBigPHSite`. -/
 public structure BigPHSite where
   /-- The initially chosen set of schemes. -/
   initialSchemes : Set Scheme.{u}
@@ -80,12 +82,10 @@ public structure BigPHSite where
   initialSchemes_small : Small.{u} initialSchemes
   /-- The cardinal cutoff defining the underlying category. -/
   cutoff : Cardinal.{u}
-  /-- The cutoff is uncountable. -/
-  aleph0_lt_cutoff : ℵ₀ < cutoff
-  /-- The cutoff is a strong prelimit cardinal. -/
-  cutoff_isStrongPrelimit : cutoff.IsStrongPrelimit
-  /-- The cutoff has uncountable cofinality. -/
-  aleph0_lt_cutoff_cof : ℵ₀ < cutoff.ord.cof
+  /-- The cutoff satisfies the conditions of Stacks 000J, so that the underlying category
+  `SchemeBelow cutoff` satisfies the conditions (2)–(4) of Stacks 000J (it is a class, not a
+  set). -/
+  isBigSchemeCutoff : IsBigSchemeCutoff cutoff
   /-- Every initially chosen scheme is in the cutoff category. -/
   initialSchemes_mem : ∀ X ∈ initialSchemes, X.size < cutoff
   /-- The initially chosen ph covering families among the initial schemes. -/
@@ -115,6 +115,18 @@ public structure BigPHSite where
         CovBounded IsPHCoveringInCutoff coveringBound 𝒱 ∧ Covering.CombEquiv 𝒰 𝒱
 
 namespace BigPHSite
+
+/-- The cutoff of a big ph site is uncountable. -/
+public theorem aleph0_lt_cutoff (B : BigPHSite.{u}) : Cardinal.aleph0 < B.cutoff :=
+  B.isBigSchemeCutoff.aleph0_lt
+
+/-- The cutoff of a big ph site is a strong limit cardinal. -/
+public theorem cutoff_isStrongPrelimit (B : BigPHSite.{u}) : Cardinal.IsStrongPrelimit B.cutoff :=
+  B.isBigSchemeCutoff.isStrongPrelimit
+
+/-- The cutoff of a big ph site has uncountable cofinality. -/
+public theorem aleph0_lt_cutoff_cof (B : BigPHSite.{u}) : Cardinal.aleph0 < B.cutoff.ord.cof :=
+  B.isBigSchemeCutoff.aleph0_lt_cof
 
 /-- The stored smallness of the initial schemes is available to typeclass inference. -/
 public instance (B : BigPHSite.{u}) : Small.{u} B.initialSchemes := B.initialSchemes_small

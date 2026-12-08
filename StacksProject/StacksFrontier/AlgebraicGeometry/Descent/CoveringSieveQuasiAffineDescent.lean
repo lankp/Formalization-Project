@@ -62,8 +62,10 @@ predicate downwards along `≤`, relates them in neither direction. This is the 
 
 *The cardinal situation.* `B.cutoff.IsRegular` is used nowhere on this path and cannot be: a
 cardinal which is both a strong prelimit and regular is inaccessible, while
-`AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit` and
-`AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff_cof` are all the site guarantees. The glueing of
+the site guarantees only the conditions of Stacks 000J (`AlgebraicGeometry.IsBigSchemeCutoff`):
+`AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit`,
+`AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff_cof` and the conditions on countable limits and
+colimits, none of which implies regularity. The glueing of
 step 5 is paid for by the flat chart's size bound, the passage from affine to arbitrary base
 objects by `AlgebraicGeometry.Scheme.size_le_of_mono` — which is why the conclusion is taken at a
 property below the monomorphisms — and step 1 forms only finite index types.

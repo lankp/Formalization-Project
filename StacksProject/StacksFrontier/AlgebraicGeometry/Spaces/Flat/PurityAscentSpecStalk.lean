@@ -114,14 +114,14 @@ What was left over was **not** mathematics but the cardinality clause of that st
 has since been corrected. The clause used to be `#J < B.cutoff.ord.cof`, and under that clause
 the carried input was *false* for an interesting chart: the basic opens `D(f)`, `f ∉ 𝔭`, number
 `#A`, which is bounded by `B.cutoff` — `Scheme.size` of a site object is — but by nothing
-smaller, and on the cutoff `AlgebraicGeometry.exists_size_cutoff` produces the cofinality is
-`ℵ₁`, so that clause asked for a *countable* system of neighbourhoods. Worse, no other system
-would do either: `Spec 𝒪_{V, v}` is the spectrum of a local ring, so its only open neighbourhood
-of the closed point is itself, hence every projection `Spec 𝒪_{V, v} ⟶ Tᵢ` of a presentation
-factors through an affine open of `Tᵢ` on which `Tᵢ ⟶ Y` is of finite type, and the resulting
-`#J`-many finite-type subalgebras of `𝒪_{V, v}` exhaust it only if the `#J` opens they come from
-refine every neighbourhood of `v`. For `V` the affine plane over an uncountable field and `v` its
-generic point there is no countable such family.
+smaller, and on the cutoff `AlgebraicGeometry.exists_schemeBelow_countable_limits_colimits` produces
+the cofinality is `ℵ₁`, so that clause asked for a *countable* system of neighbourhoods. Worse, no
+other system would do either: `Spec 𝒪_{V, v}` is the spectrum of a local ring, so its only open
+neighbourhood of the closed point is itself, hence every projection `Spec 𝒪_{V, v} ⟶ Tᵢ` of a
+presentation factors through an affine open of `Tᵢ` on which `Tᵢ ⟶ Y` is of finite type, and the
+resulting `#J`-many finite-type subalgebras of `𝒪_{V, v}` exhaust it only if the `#J` opens they
+come from refine every neighbourhood of `v`. For `V` the affine plane over an uncountable field and
+`v` its generic point there is no countable such family.
 
 That cofinality bound was a requirement of the limit-descent *route*, through
 `AlgebraicGeometry.Space.isAlgebraicSpace_limit`, and not of Stacks 0CV9, and the clause is now

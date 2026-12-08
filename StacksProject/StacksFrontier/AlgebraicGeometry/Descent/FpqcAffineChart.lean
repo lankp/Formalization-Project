@@ -177,7 +177,7 @@ This is the passage from the descended ring of
 Stacks 0245 — back to the site. It is Stacks 000R (9) applied to the object `v`: injectivity of
 `p` bounds `#C` by `#Γ(v)`, and `AlgebraicGeometry.Scheme.size_of_isAffine` identifies
 `max {ℵ₀, #Γ(v)}` with the size of `v`, which lies below the cutoff because `v` is an object of
-the site. Only the two fields `AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff` and
+the site. Only `AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff` and
 `AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit` are consulted; no regularity of the
 cutoff is used. -/
 theorem exists_bigFppfOver_Spec_of_injective_appTop

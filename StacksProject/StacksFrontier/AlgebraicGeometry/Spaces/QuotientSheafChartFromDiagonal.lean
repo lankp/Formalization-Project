@@ -100,8 +100,10 @@ property containing the surjective étale morphisms, admits no such payment — 
 locally of finite type for every `κ`, so no size bound exists and the affine-base reduction
 there would need regularity of the site's cutoff, which the site does not supply: a cardinal
 which is both a strong prelimit and regular is inaccessible, while
-`AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit` and
-`AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff_cof` are all the site guarantees. Routing the
+the site guarantees only the conditions of Stacks 000J (`AlgebraicGeometry.IsBigSchemeCutoff`):
+`AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit`,
+`AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff_cof` and the conditions on countable limits and
+colimits, none of which implies regularity. Routing the
 chart through the diagonal therefore removes the one cardinal obligation of Stacks 0265 rather
 than merely renaming it.
 

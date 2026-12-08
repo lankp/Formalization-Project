@@ -98,18 +98,18 @@ equal to its own cofinality discharges the containment outright, with no bound o
 weakly admissible `A` and `C`. Regularity is not weakenable here — the containment that route
 consumes, over all test objects, *implies* `B.cutoff.IsRegular` and so is equivalent to it
 (`AlgebraicGeometry.BigFppfSite.isRegular_cutoff_iff_contains_of_openCover_affineOpens` below) —
-and it is not available from the axioms: the cardinal axioms of `AlgebraicGeometry.BigFppfSite`
-(`Topologies/Fppf.lean:115`) are `aleph0_lt_cutoff`, `cutoff_isStrongPrelimit` and
-`aleph0_lt_cutoff_cof` (`:123`, `:126`, `:128`) — uncountable cofinality, not regularity — and
-closure of the site under the coproducts of the families of its objects indexed below the cutoff
+and it is not available from the axioms: the cardinal axiom of `AlgebraicGeometry.BigFppfSite` is
+`isBigSchemeCutoff`, the conditions of Stacks 000J (`AlgebraicGeometry.IsBigSchemeCutoff`), which
+ask of the cutoff to be uncountable, a strong limit and of uncountable cofinality, not regular —
+and closure of the site under the coproducts of the families of its objects indexed below the cutoff
 is *equivalent* to `B.cutoff.IsRegular`
 (`AlgebraicGeometry.BigFppfSite.isRegular_cutoff_iff_contains_sigma`,
-`Spaces/CoproductCutoffSharp.lean:181`), hence to an inaccessible cardinal
-(`AlgebraicGeometry.BigFppfSite.isInaccessible_cutoff_of_contains_sigma`, `:195`). A site whose
+`Spaces/CoproductCutoffSharp.lean`), hence to an inaccessible cardinal
+(`AlgebraicGeometry.BigFppfSite.isInaccessible_cutoff_of_contains_sigma`). A site whose
 cutoff is singular, with a family below the cutoff whose coproduct leaves it, is exhibited
-(`AlgebraicGeometry.exists_bigFppfSite_family_not_contains_sigma`, `:210`, built from
+(`AlgebraicGeometry.exists_bigFppfSite_family_not_contains_sigma`, built from
 `AlgebraicGeometry.exists_cutoff_isSingular`,
-`Spaces/Descent/SpacesOverSpaces/CoproductUniformAtlasCutoff.lean:147`). So what would have to
+`Spaces/Descent/SpacesOverSpaces/CoproductUniformAtlasCutoff.lean`). So what would have to
 change in the axiomatisation is one further field on `BigFppfSite`, `B.cutoff.ord.cof =
 B.cutoff` — equivalently, by the displayed equivalence, closure under those coproducts — and
 that field cannot be added without assuming an inaccessible cardinal. The source's toolkit is no

@@ -15,8 +15,9 @@ cardinal hypothesis put on the covering.
 `AlgebraicGeometry.isRepresentable_of_openCharts`, asks instead the two bounds `#I < B.cutoff` and
 a uniform `μ < B.cutoff` on the sizes of the charts. The second pair is the right hypothesis for a
 covering produced by a geometric construction, and the cofinality form cannot replace it: the
-cutoff of a big fppf site is only `Cardinal.IsStrongPrelimit`
-(`AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit`), so nothing bounds its cofinality, while
+cutoff of a big fppf site satisfies only the conditions of Stacks 000J
+(`AlgebraicGeometry.BigFppfSite.isBigSchemeCutoff`), which bound its cofinality from below by `ℵ₁`
+only, while
 a covering indexed by the affine opens of a chart `V` has index cardinality at most `V.size` by
 `AlgebraicGeometry.Scheme.mk_affineOpens_le_size` and pieces of uniformly bounded size. This file
 restates the glueing step and its three descent corollaries on that pair of bounds, leaving the
@@ -115,8 +116,8 @@ kept: the two hypotheses are incomparable, and this one is the one a geometric c
 supplies, since a covering indexed by the affine opens of an object `V` of the site has index
 cardinality at most `V.size < B.cutoff` by `AlgebraicGeometry.Scheme.mk_affineOpens_le_size` and
 pieces which are open subschemes of a bounded object. The cofinality of the cutoff plays no part,
-which matters because `AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit` is all that is known
-about it.
+which matters because nothing is known of it beyond
+`AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff_cof`.
 
 Nothing is proved here that `AlgebraicGeometry.isRepresentable_of_openCharts` does not already
 prove; this packages it with the sheaf presented as a presheaf together with its sheaf condition,

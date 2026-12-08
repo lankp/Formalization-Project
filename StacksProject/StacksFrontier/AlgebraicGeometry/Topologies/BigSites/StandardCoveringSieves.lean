@@ -236,23 +236,17 @@ section Size
 
 variable (τ : CoveringTopology) (B : BigSite.{u} τ)
 
+/-- The cutoff of a big site satisfies the conditions of Stacks 000J. -/
+public theorem isBigSchemeCutoff_cutoff : IsBigSchemeCutoff (cutoff τ B) := by
+  cases τ <;> exact B.isBigSchemeCutoff
+
 /-- The cutoff of a big site is uncountable. -/
-public theorem aleph0_lt_cutoff' : Cardinal.aleph0 < cutoff τ B := by
-  cases τ with
-  | zariski => exact B.aleph0_lt_schemeCardinal
-  | etale => exact B.aleph0_lt_cutoff
-  | smooth => exact B.aleph0_lt_cutoff
-  | syntomic => exact B.aleph0_lt_cutoff
-  | fppf => exact B.aleph0_lt_cutoff
+public theorem aleph0_lt_cutoff' : Cardinal.aleph0 < cutoff τ B :=
+  (isBigSchemeCutoff_cutoff τ B).aleph0_lt
 
 /-- The cutoff of a big site is a strong prelimit cardinal. -/
-public theorem cutoff_isStrongPrelimit : Cardinal.IsStrongPrelimit (cutoff τ B) := by
-  cases τ with
-  | zariski => exact B.schemeCardinal_isStrongPrelimit
-  | etale => exact B.cutoff_isStrongPrelimit
-  | smooth => exact B.cutoff_isStrongPrelimit
-  | syntomic => exact B.cutoff_isStrongPrelimit
-  | fppf => exact B.cutoff_isStrongPrelimit
+public theorem cutoff_isStrongPrelimit : Cardinal.IsStrongPrelimit (cutoff τ B) :=
+  (isBigSchemeCutoff_cutoff τ B).isStrongPrelimit
 
 /-- An affine scheme locally of finite type over an object of a big site is again an object of
 the big site: it is covered by the single affine open `⊤`, so

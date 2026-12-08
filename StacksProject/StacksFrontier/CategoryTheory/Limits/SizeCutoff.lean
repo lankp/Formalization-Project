@@ -31,8 +31,14 @@ cones over them; `ν μ` bounds the sizes of their limits and of witnesses to th
 to be a limit cone. The second point is the direction of the comparison which Stacks comment
 #608 notes the proof of 000J does not address; closing `κ` under these witnesses settles it.
 
+## Main definitions
+
+* `CategoryTheory.Limits.sizeCutoffBound`: the function `ν`.
+
 ## Main results
 
+* `CategoryTheory.Limits.sizeCutoff_of_forall_lt`: the four properties for a cardinal closed under
+  `ν`.
 * `CategoryTheory.Limits.exists_sizeCutoff_bound`: the function `ν` and the four properties.
 -/
 
@@ -303,12 +309,63 @@ end Bound
 
 section Main
 
+/-- **The size cutoff bound** `ν` of a size function `s` whose classes `{s < μ}` are essentially
+small: `ν μ` bounds the sizes of the limits and colimits in `C` of countable diagrams with values
+in `{s < μ}`, and the sizes of witnesses that a cone or cocone over such a diagram, with apex in
+`{s < μ}`, is not a limit cone or a colimit cocone in `C`. -/
+noncomputable def sizeCutoffBound
+    [∀ μ : Cardinal.{u}, ObjectProperty.EssentiallySmall.{u} (sizeLT s μ)] (μ : Cardinal.{u}) :
+    Cardinal.{u} :=
+  max (max (limitSizeBound s μ) (coneWitnessSizeBound s μ))
+    (max (limitSizeBound (fun X : Cᵒᵖ => s X.unop) μ)
+      (coneWitnessSizeBound (fun X : Cᵒᵖ => s X.unop) μ))
+
 variable {s}
 
 /-- **The size cutoff of a category.** Let `s` be an isomorphism-invariant size function on `C`
-such that each `{s < μ}` is essentially small. There is a function `ν` on cardinals such that for
-every cardinal `κ` closed under `ν` and under successors and of uncountable cofinality, and every
-countable diagram `F` with values in `{s < κ}`:
+such that each `{s < μ}` is essentially small, and `κ` a cardinal closed under successors and
+under `CategoryTheory.Limits.sizeCutoffBound s`, of uncountable cofinality. For every countable
+diagram `F` with values in `{s < κ}`:
+* a limit of `F` lies in `{s < κ}`;
+* a cone over `F` with apex in `{s < κ}` to which every cone with apex in `{s < κ}` has a unique
+  morphism is a limit cone;
+* a colimit of `F` lies in `{s < κ}`;
+* a cocone under `F` with apex in `{s < κ}` which has a unique morphism to every cocone with apex
+  in `{s < κ}` is a colimit cocone. -/
+theorem sizeCutoff_of_forall_lt (hs : ∀ {X Y : C}, (X ≅ Y) → s X = s Y)
+    [∀ μ : Cardinal.{u}, ObjectProperty.EssentiallySmall.{u} (sizeLT s μ)] {κ : Cardinal.{u}}
+    (hsucc : ∀ μ < κ, succ μ < κ) (hcof : ℵ₀ < κ.ord.cof)
+    (hν : ∀ μ < κ, sizeCutoffBound s μ < κ)
+    (J : Type v) [Category.{w} J] [CountableCategory J] (F : J ⥤ C) (hF : ∀ j, s (F.obj j) < κ) :
+    (∀ [HasLimit F], s (limit F) < κ) ∧
+      (∀ d : Cone F, s d.pt < κ → (∀ t : Cone F, s t.pt < κ → Nonempty (Unique (t ⟶ d))) →
+        Nonempty (IsLimit d)) ∧
+      (∀ [HasColimit F], s (colimit F) < κ) ∧
+      (∀ d : Cocone F, s d.pt < κ →
+        (∀ t : Cocone F, s t.pt < κ → Nonempty (Unique (d ⟶ t))) →
+        Nonempty (IsColimit d)) := by
+  have h1 : ∀ μ < κ, limitSizeBound s μ < κ := fun μ hμ =>
+    (le_max_left _ _).trans_lt ((le_max_left _ _).trans_lt (hν μ hμ))
+  have h2 : ∀ μ < κ, coneWitnessSizeBound s μ < κ := fun μ hμ =>
+    (le_max_right _ _).trans_lt ((le_max_left _ _).trans_lt (hν μ hμ))
+  have h3 : ∀ μ < κ, limitSizeBound (fun X : Cᵒᵖ => s X.unop) μ < κ := fun μ hμ =>
+    (le_max_left _ _).trans_lt ((le_max_right _ _).trans_lt (hν μ hμ))
+  have h4 : ∀ μ < κ, coneWitnessSizeBound (fun X : Cᵒᵖ => s X.unop) μ < κ := fun μ hμ =>
+    (le_max_right _ _).trans_lt ((le_max_right _ _).trans_lt (hν μ hμ))
+  refine ⟨size_limit_lt hs hsucc hcof h1 F hF, fun d hd h => ?_,
+    size_colimit_lt hs hsucc hcof h3 F hF, fun d hd h => ?_⟩
+  · exact ⟨(Cone.isLimitEquivIsTerminal d).symm
+      ((nonempty_isTerminal_iff_forall_unique d).2
+        (forall_unique_of_forall_unique_lt hs hsucc hcof h2 F hF d hd h)).some⟩
+  · exact ⟨(Cocone.isColimitEquivIsInitial d).symm
+      ((nonempty_isInitial_iff_forall_unique d).2
+        (forall_unique_of_forall_unique_lt_cocone hs hsucc hcof h4 F hF d hd h)).some⟩
+
+/-- **The size cutoff of a category.** Let `s` be an isomorphism-invariant size function on `C`
+such that each `{s < μ}` is essentially small. There is a function `ν` on cardinals, namely
+`CategoryTheory.Limits.sizeCutoffBound s`, such that for every cardinal `κ` closed under `ν` and
+under successors and of uncountable cofinality, and every countable diagram `F` with values in
+`{s < κ}`:
 * a limit of `F` lies in `{s < κ}`;
 * a cone over `F` with apex in `{s < κ}` to which every cone with apex in `{s < κ}` has a unique
   morphism is a limit cone;
@@ -327,26 +384,9 @@ theorem exists_sizeCutoff_bound (hs : ∀ {X Y : C}, (X ≅ Y) → s X = s Y)
         (∀ [HasColimit F], s (colimit F) < κ) ∧
         (∀ d : Cocone F, s d.pt < κ →
           (∀ t : Cocone F, s t.pt < κ → Nonempty (Unique (d ⟶ t))) →
-          Nonempty (IsColimit d)) := by
-  refine ⟨fun μ => max (max (limitSizeBound s μ) (coneWitnessSizeBound s μ))
-    (max (limitSizeBound (fun X : Cᵒᵖ => s X.unop) μ)
-      (coneWitnessSizeBound (fun X : Cᵒᵖ => s X.unop) μ)), fun κ hsucc hcof hν J _ _ F hF => ?_⟩
-  have h1 : ∀ μ < κ, limitSizeBound s μ < κ := fun μ hμ =>
-    (le_max_left _ _).trans_lt ((le_max_left _ _).trans_lt (hν μ hμ))
-  have h2 : ∀ μ < κ, coneWitnessSizeBound s μ < κ := fun μ hμ =>
-    (le_max_right _ _).trans_lt ((le_max_left _ _).trans_lt (hν μ hμ))
-  have h3 : ∀ μ < κ, limitSizeBound (fun X : Cᵒᵖ => s X.unop) μ < κ := fun μ hμ =>
-    (le_max_left _ _).trans_lt ((le_max_right _ _).trans_lt (hν μ hμ))
-  have h4 : ∀ μ < κ, coneWitnessSizeBound (fun X : Cᵒᵖ => s X.unop) μ < κ := fun μ hμ =>
-    (le_max_right _ _).trans_lt ((le_max_right _ _).trans_lt (hν μ hμ))
-  refine ⟨size_limit_lt hs hsucc hcof h1 F hF, fun d hd h => ?_,
-    size_colimit_lt hs hsucc hcof h3 F hF, fun d hd h => ?_⟩
-  · exact ⟨(Cone.isLimitEquivIsTerminal d).symm
-      ((nonempty_isTerminal_iff_forall_unique d).2
-        (forall_unique_of_forall_unique_lt hs hsucc hcof h2 F hF d hd h)).some⟩
-  · exact ⟨(Cocone.isColimitEquivIsInitial d).symm
-      ((nonempty_isInitial_iff_forall_unique d).2
-        (forall_unique_of_forall_unique_lt_cocone hs hsucc hcof h4 F hF d hd h)).some⟩
+          Nonempty (IsColimit d)) :=
+  ⟨sizeCutoffBound s, fun _ hsucc hcof hν J _ _ F hF =>
+    sizeCutoff_of_forall_lt hs hsucc hcof hν J F hF⟩
 
 end Main
 

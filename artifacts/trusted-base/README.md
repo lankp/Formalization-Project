@@ -13,19 +13,19 @@ the method, on `main` at AxiomMath `f56a316` with the corrections of
 |---|---|---|---|
 | the library's | 528 | | |
 | AxiomMath's, on the interface | 166 | 166 | 50 |
-| AxiomMath's, in the interior | 917 | 89 | 76 |
+| AxiomMath's, in the interior | 919 | 90 | 78 |
 
 * The roots are the 225 tagged declarations of `FourierMukai` and `FourierMukaiSpaces`.  The 85
   numbered results proved in `FourierMukaiFull` are not among them: that library needs the full
   AxiomMath build, where the verifier reruns the audit with `import FourierMukaiFull`.
 * Every AxiomMath constant of the trusted base is in `StacksFrontier`, written by AI and not
-  reviewed by AxiomMath; none is in `StacksCore`.  So the review of all 1 083 of them is this
-  project's: 1 018 definitions, 31 inductive types with their 31 constructors, and 3 opaque
+  reviewed by AxiomMath; none is in `StacksCore`.  So the review of all 1 085 of them is this
+  project's: 1 018 definitions, 32 inductive types with their 32 constructors, and 3 opaque
   constants; no axiom.
 * The interface, the 166 AxiomMath constants that the library's statements and definitions name,
   is where the review starts; each has a row and a verdict in the review list
   [`results/AXIOMMATH_MAP.md`](../../results/AXIOMMATH_MAP.md), parts A and B.  The interior is
-  what they unfold to; the 89 interior constants the review list names are those the rows of the
+  what they unfold to; the 90 interior constants the review list names are those the rows of the
   interface mention.
 * The library's 528 constants include 89 propositions `…Input` and `…Statement`, the premises
   that wave A removes; the rest are the library's own definitions, which the `Defs.lean` files of

@@ -34,7 +34,8 @@ families.
 ## Implementation notes
 
 Following Stacks 000J, the ambient category is `AlgebraicGeometry.SchemeBelow`, the full
-subcategory of schemes of size below the cutoff; a family there is h covering when its image
+subcategory of schemes of size below the cutoff, a cutoff satisfying the conditions of Stacks
+000J (`AlgebraicGeometry.IsBigSchemeCutoff`); a family there is h covering when its image
 under the canonical inclusion is one in the sense of Stacks 0ETS.  As in Stacks 000X the
 chosen families are those with index cardinality at most `coveringBound`, and the limit
 ordinal records the remaining choice in that construction.  The generated Grothendieck
@@ -75,12 +76,10 @@ public structure BigHSite where
   initialSchemes_small : Small.{u} initialSchemes
   /-- The cardinal cutoff defining the underlying category. -/
   cutoff : Cardinal.{u}
-  /-- The cutoff is uncountable. -/
-  aleph0_lt_cutoff : ℵ₀ < cutoff
-  /-- The cutoff is a strong prelimit cardinal. -/
-  cutoff_isStrongPrelimit : cutoff.IsStrongPrelimit
-  /-- The cutoff has uncountable cofinality. -/
-  aleph0_lt_cutoff_cof : ℵ₀ < cutoff.ord.cof
+  /-- The cutoff satisfies the conditions of Stacks 000J, so that the underlying category
+  `SchemeBelow cutoff` satisfies the conditions (2)–(4) of Stacks 000J (it is a class, not a
+  set). -/
+  isBigSchemeCutoff : IsBigSchemeCutoff cutoff
   /-- Every initially chosen scheme is in the cutoff category. -/
   initialSchemes_mem : ∀ X ∈ initialSchemes, X.size < cutoff
   /-- The initially chosen h covering families among the initial schemes. -/
@@ -110,6 +109,18 @@ public structure BigHSite where
         CovBounded IsHCoveringInCutoff coveringBound 𝒱 ∧ Covering.CombEquiv 𝒰 𝒱
 
 namespace BigHSite
+
+/-- The cutoff of a big h site is uncountable. -/
+public theorem aleph0_lt_cutoff (B : BigHSite.{u}) : Cardinal.aleph0 < B.cutoff :=
+  B.isBigSchemeCutoff.aleph0_lt
+
+/-- The cutoff of a big h site is a strong limit cardinal. -/
+public theorem cutoff_isStrongPrelimit (B : BigHSite.{u}) : Cardinal.IsStrongPrelimit B.cutoff :=
+  B.isBigSchemeCutoff.isStrongPrelimit
+
+/-- The cutoff of a big h site has uncountable cofinality. -/
+public theorem aleph0_lt_cutoff_cof (B : BigHSite.{u}) : Cardinal.aleph0 < B.cutoff.ord.cof :=
+  B.isBigSchemeCutoff.aleph0_lt_cof
 
 /-- The stored smallness of the initial schemes is available to typeclass inference. -/
 public instance (B : BigHSite.{u}) : Small.{u} B.initialSchemes := B.initialSchemes_small

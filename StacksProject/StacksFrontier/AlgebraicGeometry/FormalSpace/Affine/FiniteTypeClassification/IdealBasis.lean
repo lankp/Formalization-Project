@@ -107,9 +107,7 @@ private abbrev librarySite (B : AlgebraicGeometry.BigFppfSite.{u}) :
   initialSchemes := B.initialSchemes
   initialSchemes_small := B.initialSchemes_small
   cutoff := B.cutoff
-  aleph0_lt_cutoff := B.aleph0_lt_cutoff
-  cutoff_isStrongPrelimit := B.cutoff_isStrongPrelimit
-  aleph0_lt_cutoff_cof := B.aleph0_lt_cutoff_cof
+  isBigSchemeCutoff := B.isBigSchemeCutoff
   initialSchemes_mem := B.initialSchemes_mem
   initialCoverings := B.initialCoverings
   initialCoverings_small := B.initialCoverings_small

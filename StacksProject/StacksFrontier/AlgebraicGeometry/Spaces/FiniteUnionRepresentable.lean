@@ -9,7 +9,8 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.SchematicLocus
 `AlgebraicGeometry.Space.isRepresentable_sheafify_iSup` glues a family of representable open
 subspaces of an algebraic space over `S` indexed by a type smaller than the cofinality of the
 site's cutoff. For a *finite* family the cardinal hypothesis is free, because
-`AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff_cof` is a field of the site, and this file
+the cofinality of the cutoff is uncountable (`AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff_cof`),
+and this file
 records the resulting unconditional statements — in particular the case of two members, which
 is the step the fourth paragraph of Stacks 03XW takes with Tag 03JH: there the union of the
 quasi-affine scheme `V'` with the image produced by the induction hypothesis is exhibited as a

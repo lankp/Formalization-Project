@@ -1,14 +1,14 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Topologies.ChangeOfSites.CommonBigSites
-public import StacksFrontier.SetTheory.Cardinal.StrongPrelimitCofinality
+public import StacksFrontier.AlgebraicGeometry.Size.CutoffLimits
 
 /-!
 # Big fppf sites of large cofinality
 
 Every big fppf site is dominated by one whose cutoff has cofinality above any prescribed cardinal.
 The construction is that of `AlgebraicGeometry.exists_common_bigFppfSite` for a single site, with
-the cutoff taken from `Cardinal.exists_isStrongPrelimit_gt_of_lt_cof`.
+the cutoff taken from `AlgebraicGeometry.exists_isBigSchemeCutoff_gt_of_lt_cof`.
 
 ## Main results
 
@@ -29,8 +29,8 @@ namespace AlgebraicGeometry
 of `B` and whose cutoff has cofinality above `lam`.
 
 The construction is that of `AlgebraicGeometry.exists_common_bigFppfSite` for the one site `B`,
-with the cutoff supplied by `Cardinal.exists_isStrongPrelimit_gt_of_lt_cof` instead of
-`Cardinal.exists_isStrongPrelimit_gt_of_aleph0_lt_cof`. The cofinality bound is what the
+with the cutoff supplied by `AlgebraicGeometry.exists_isBigSchemeCutoff_gt_of_lt_cof` instead of
+`AlgebraicGeometry.exists_isBigSchemeCutoff_gt`. The cofinality bound is what the
 descent results for inverse systems indexed by a set of size `lam` need of the site in which
 they are applied. -/
 theorem exists_bigFppfSite_le_of_lt_cof (B : AlgebraicGeometry.BigFppfSite.{u})
@@ -38,8 +38,7 @@ theorem exists_bigFppfSite_le_of_lt_cof (B : AlgebraicGeometry.BigFppfSite.{u})
     ∃ C : AlgebraicGeometry.BigFppfSite.{u},
       B.cutoff ≤ C.cutoff ∧ B.coveringBound ≤ C.coveringBound ∧ lam < C.cutoff.ord.cof := by
   classical
-  obtain ⟨κ, hBκ, hstrong, hcof, hlam⟩ :=
-    Cardinal.exists_isStrongPrelimit_gt_of_lt_cof B.cutoff lam
+  obtain ⟨κ, hBκ, hκcut, hlam⟩ := exists_isBigSchemeCutoff_gt_of_lt_cof B.cutoff lam
   let IsCov := AlgebraicGeometry.IsFppfCovering (κ := κ)
   have hsite : IsSite IsCov := isSite_fppfCutoff κ
   let Cov₀ : Set.{u + 2} (Covering.{u + 1, u, u + 1}
@@ -82,9 +81,7 @@ theorem exists_bigFppfSite_le_of_lt_cof (B : AlgebraicGeometry.BigFppfSite.{u})
     { initialSchemes := ∅
       initialSchemes_small := inferInstance
       cutoff := κ
-      aleph0_lt_cutoff := B.aleph0_lt_cutoff.trans hBκ
-      cutoff_isStrongPrelimit := hstrong
-      aleph0_lt_cutoff_cof := hcof
+      isBigSchemeCutoff := hκcut
       initialSchemes_mem := by simp
       initialCoverings := Cov₀
       initialCoverings_small := inferInstance

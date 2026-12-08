@@ -210,8 +210,8 @@ This is
 for a flat covering morphism. The uniform bound on the pieces, which
 `AlgebraicGeometry.isRepresentable_of_zariskiCover_of_size_le` asks for, is supplied from the
 datum itself by `AlgebraicGeometry.Space.exists_size_bound_of_flatDescentDatum`; no cofinality of
-the cutoff is used anywhere, which is what makes the statement usable, since
-`AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit` is all that is known of the cutoff. -/
+the cutoff is used anywhere, which is what makes the statement usable, since nothing is known of
+the cofinality of the cutoff beyond `AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff_cof`. -/
 theorem isEffectiveDescentAlongSurjectiveFlat_of_zariskiCover_of_mk_lt_cutoff
     {P : MorphismProperty Scheme.{u}}
     [P.RespectsIso] [P.DescendsAlong (@Surjective ⊓ @Flat ⊓ @LocallyOfFinitePresentation)]

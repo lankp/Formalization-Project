@@ -134,8 +134,7 @@ public theorem aleph0_lt_cutoff_ord_cof (τ : CoveringTopology) (B : BigSite.{u}
 is that of the big `τ`-site on the nose. -/
 public noncomputable abbrev bigFppfSiteOfCutoff (τ : CoveringTopology) (B : BigSite.{u} τ) :
     BigFppfSite.{u} :=
-  BigFppfSite.ofCutoff (cutoff τ B) (aleph0_lt_cutoff' τ B) (cutoff_isStrongPrelimit τ B)
-    (aleph0_lt_cutoff_ord_cof τ B) ∅ (by simp)
+  BigFppfSite.ofCutoff (cutoff τ B) (isBigSchemeCutoff_cutoff τ B) ∅ (by simp)
 
 /-- **The topology of a big `τ`-site is the topology of `τ` on the big fppf site with the same
 cutoff.** In both, a sieve covers exactly when it contains the presieve of a `τ`-covering family

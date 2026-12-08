@@ -47,9 +47,9 @@ It does *not* satisfy the first, the source's own bookkeeping `#J < B.cutoff.ord
 `∀ i j, #(i ⟶ j) < B.cutoff.ord.cof`. The second half is a formality for a thin index category;
 the first half is not. The affine open neighbourhoods of a point of a scheme of the site are
 bounded by `V.size` and so by `B.cutoff` — but *not* by its cofinality, and on the cutoff that
-`AlgebraicGeometry.exists_size_cutoff` produces the cofinality is `ℵ₁`, so that half asks for a
-countable system. Nor would restricting to a subsystem help: `Spec 𝒪_{V, v}` is the spectrum of a
-local ring and so has no open neighbourhood of its closed point but itself, so any
+`AlgebraicGeometry.exists_schemeBelow_countable_limits_colimits` produces the cofinality is `ℵ₁`, so
+that half asks for a countable system. Nor would restricting to a subsystem help: `Spec 𝒪_{V, v}` is
+the spectrum of a local ring and so has no open neighbourhood of its closed point but itself, so any
 `AffineLimitPresentation` of the diagram with that test scheme and stages quasi-finite over `Y`
 yields a family of `#J`-many affine opens of `V` which is a neighbourhood basis at `v`, and for
 `V` the affine plane over an uncountable field and `v` its generic point no countable such family

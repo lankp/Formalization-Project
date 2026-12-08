@@ -11,8 +11,8 @@ Every big fppf site `B` is contained, in the sense of `AlgebraicGeometry.IsConta
 fppf site whose cutoff exceeds any prescribed cardinal of the universe of the schemes. The
 larger site is the common enlargement (Stacks 022J,
 `AlgebraicGeometry.exists_common_bigFppfSite`) of `B` and of a big fppf site with a cutoff above
-the cardinal (`AlgebraicGeometry.BigFppfSite.ofCutoff`, at a strong limit cardinal supplied by
-Stacks 000J).
+the cardinal (`AlgebraicGeometry.BigFppfSite.ofCutoff`, at a cutoff satisfying the conditions of
+Stacks 000J, `AlgebraicGeometry.exists_isBigSchemeCutoff_gt`).
 
 That the common enlargement *contains* `B` — and not merely has a larger cutoff and a larger
 covering bound — is because the chosen covering families of a big fppf site are, by definition,
@@ -67,15 +67,14 @@ theorem isContained_of_le {B C : BigFppfSite.{u}} (hcut : B.cutoff ≤ C.cutoff)
 /-- **Every big fppf site is contained in one whose cutoff exceeds a given cardinal.** -/
 theorem exists_isContained_lt_cutoff (B : BigFppfSite.{u}) (μ : Cardinal.{u}) :
     ∃ C : BigFppfSite.{u}, IsContained (τ := .fppf) B C ∧ μ < C.cutoff := by
-  obtain ⟨κ, hμκ, hsl, hcof⟩ := Cardinal.exists_isStrongPrelimit_gt_of_aleph0_lt_cof (max ℵ₀ μ)
-  have hκ : ℵ₀ < κ := (le_max_left _ _).trans_lt hμκ
-  let B₁ := ofCutoff κ hκ hsl hcof (∅ : Set Scheme.{u}) (by simp)
+  obtain ⟨κ, hμκ, hκ⟩ := exists_isBigSchemeCutoff_gt μ
+  let B₁ := ofCutoff κ hκ (∅ : Set Scheme.{u}) (by simp)
   obtain ⟨C, hC⟩ := exists_common_bigFppfSite (ι := Bool) (fun b => if b then B else B₁)
   have hB := hC true
   have hB₁ := hC false
   simp only [ite_true, Bool.false_eq_true, ite_false] at hB hB₁
   exact ⟨C, isContained_of_le hB.1 hB.2,
-    ((le_max_right _ _).trans_lt hμκ).trans_le hB₁.1⟩
+    hμκ.trans_le hB₁.1⟩
 
 end AlgebraicGeometry.BigFppfSite
 

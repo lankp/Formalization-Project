@@ -51,8 +51,8 @@ scheme's global functions with its ring — each cancelled by
 `RingHom.FaithfullyFlat.respectsIso`.
 
 `Stacks.Adequate.BigSite.aleph0_lt_cutoff_cof` is the eliminator for the field
-`Stacks.Adequate.BigSite.chosen`, five cases, each reading off the cofinality field of the
-underlying accepted big site; it is the companion of
+`Stacks.Adequate.BigSite.chosen`, five cases, each reading off the cofinality of the cutoff of
+the underlying accepted big site; it is the companion of
 `Stacks.Adequate.BigSite.aleph0_lt_cutoff`, which instead follows from the base scheme
 belonging to the site and so needs no case analysis.
 
@@ -162,7 +162,8 @@ end AlgebraicGeometry
 namespace Stacks.Adequate
 
 /-- The cutoff of a chosen big site has uncountable cofinality. Each of the five accepted
-big-site constructions of `Stacks.Adequate.BigSite.chosen` carries this as a field. -/
+big-site constructions of `Stacks.Adequate.BigSite.chosen` has this property, a consequence of
+its condition `isBigSchemeCutoff`. -/
 public theorem BigSite.aleph0_lt_cutoff_cof {τ : CoveringTopology} {S : Scheme.{u}}
     (B : BigSite τ S) : ℵ₀ < B.cutoff.ord.cof := by
   obtain ⟨cut, base_mem, J, isSheaf, chosen⟩ := B

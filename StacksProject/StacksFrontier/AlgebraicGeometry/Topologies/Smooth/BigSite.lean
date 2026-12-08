@@ -29,9 +29,11 @@ every smooth covering still has a combinatorially equivalent admitted representa
 ## Implementation notes
 
 The cutoff category `Sch_α` is `AlgebraicGeometry.SchemeBelow`, the full subcategory of
-schemes `X` with `X.size < κ`; the three cutoff fields are the properties supplied by
-`AlgebraicGeometry.exists_size_cutoff`. `SmoothCovering` is defined using Mathlib's canonical
-smooth precoverage on all schemes, so no separate notion of smooth covering is introduced.
+schemes `X` with `X.size < κ`; the cutoff field records the conditions of Stacks 000J
+(`AlgebraicGeometry.IsBigSchemeCutoff`), supplied by
+`AlgebraicGeometry.exists_schemeBelow_countable_limits_colimits`. `SmoothCovering` is defined
+using Mathlib's canonical smooth precoverage on all schemes, so no separate notion of smooth
+covering is introduced.
 
 The selected coverings are `CovBounded` applied to the smooth coverings, and the remaining
 fields record the conclusions of the set-sized-covering construction, including the prescribed
@@ -73,12 +75,10 @@ public structure BigSmoothSite where
   initialSchemes_small : Small.{u} initialSchemes
   /-- The cardinal defining the full subcategory `Sch_κ`. -/
   cutoff : Cardinal.{u}
-  /-- The cutoff is uncountable. -/
-  aleph0_lt_cutoff : Cardinal.aleph0 < cutoff
-  /-- The cutoff is a strong limit cardinal. -/
-  cutoff_isStrongPrelimit : Cardinal.IsStrongPrelimit cutoff
-  /-- The cutoff has uncountable cofinality. -/
-  aleph0_lt_cutoff_cof : Cardinal.aleph0 < cutoff.ord.cof
+  /-- The cutoff satisfies the conditions of Stacks 000J, so that the underlying category
+  `SchemeBelow cutoff` satisfies the conditions (2)–(4) of Stacks 000J (it is a class, not a
+  set). -/
+  isBigSchemeCutoff : IsBigSchemeCutoff cutoff
   /-- Every scheme prescribed in `S₀` belongs to `Sch_κ`. -/
   contains_initialScheme : ∀ X ∈ initialSchemes, X.size < cutoff
   /-- The prescribed set `Cov₀` of smooth covering families among the schemes in `S₀`. -/
@@ -107,6 +107,19 @@ public structure BigSmoothSite where
       Covering.CombEquiv 𝒰 𝒰'
 
 namespace BigSmoothSite
+
+/-- The cutoff of a big smooth site is uncountable. -/
+public theorem aleph0_lt_cutoff (B : BigSmoothSite.{u}) : Cardinal.aleph0 < B.cutoff :=
+  B.isBigSchemeCutoff.aleph0_lt
+
+/-- The cutoff of a big smooth site is a strong limit cardinal. -/
+public theorem cutoff_isStrongPrelimit (B : BigSmoothSite.{u}) :
+    Cardinal.IsStrongPrelimit B.cutoff :=
+  B.isBigSchemeCutoff.isStrongPrelimit
+
+/-- The cutoff of a big smooth site has uncountable cofinality. -/
+public theorem aleph0_lt_cutoff_cof (B : BigSmoothSite.{u}) : Cardinal.aleph0 < B.cutoff.ord.cof :=
+  B.isBigSchemeCutoff.aleph0_lt_cof
 
 /-- The underlying category of a big smooth site. -/
 public abbrev category (S : BigSmoothSite.{u}) : Type (u + 1) :=

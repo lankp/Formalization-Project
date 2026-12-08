@@ -62,8 +62,8 @@ The cardinality estimate is the splitting of the extension as a set: the reducti
 over an affine chart (`…surjective_π_app_of_isAffine`), so choosing a set-theoretic section of it
 embeds `𝒜(U)` into `ker(π_U) × 𝒪_X(U)` by `a ↦ (a - s(π_U a), π_U a)`.  The kernel is the
 sections of `ℐ` by `…idealAddEquivKer`, and `Cardinal.mul_lt_of_lt` closes the product under the
-cutoff, which needs only that the cutoff is uncountable (`AlgebraicGeometry.BigPHSite`'s field
-`aleph0_lt_cutoff`) and not the strong-prelimit field.
+cutoff, which needs only that the cutoff is uncountable
+(`AlgebraicGeometry.BigPHSite.aleph0_lt_cutoff`) and not that it is a strong prelimit.
 
 The bound on `#𝒪_X(U)` is `AlgebraicGeometry.Scheme.size_Spec` applied to
 `…structureSheafChartSpecIso`: over an affine chart, `Spec(𝒪_X(U))` is isomorphic to the chart's

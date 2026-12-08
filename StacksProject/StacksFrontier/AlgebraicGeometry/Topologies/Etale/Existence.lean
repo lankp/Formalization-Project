@@ -1,6 +1,6 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.Size.Cutoff
+public import StacksFrontier.AlgebraicGeometry.Size.CutoffLimits
 public import StacksFrontier.AlgebraicGeometry.Topologies.ChangeOfSites.CommonBigSites
 public import StacksFrontier.AlgebraicGeometry.Topologies.SmallEtaleDenseSubsite
 
@@ -14,11 +14,12 @@ constructed, for any prescribed initial data, so that the hypothesis can always 
 The construction is the composition of the two halves that Stacks 000J and Stacks 000X supply
 separately.
 
-* Stacks 000J, in the form `AlgebraicGeometry.exists_size_cutoff`, produces the size cutoff:
-  a cardinal `κ` with `ℵ₀ < κ`, `Cardinal.IsStrongPrelimit κ` and `ℵ₀ < κ.ord.cof` above the
-  sizes of all the prescribed schemes. The three conditions on `κ` are exactly the fields
-  `aleph0_lt_cutoff`, `cutoff_isStrongPrelimit` and `aleph0_lt_cutoff_cof`, and they are what
-  makes the resulting category of schemes closed under the constructions of Stacks 000R; in
+* Stacks 000J, in the form `AlgebraicGeometry.exists_schemeBelow_countable_limits_colimits`,
+  produces the size cutoff: a cardinal `κ` satisfying the conditions of Stacks 000J
+  (`AlgebraicGeometry.IsBigSchemeCutoff`) above the sizes of all the prescribed schemes. These
+  conditions are the field `isBigSchemeCutoff`; they make the resulting category of schemes
+  satisfy the conditions (2)–(4) of Stacks 000J, and it is closed under the constructions of
+  Stacks 000R; in
   particular `AlgebraicGeometry.Scheme.size_pullback_lt` gives it fibre products.
 * Stacks 000X, in the form `exists_covBounded_isSite`, produces the covering bound: a cardinal
   `κ'` such that the étale covering families whose index type has cardinality at most `κ'`
@@ -108,11 +109,10 @@ public noncomputable def boundedCoverings (κ : Cardinal.{u})
     exact ⟨⟨(κ', α), hα, hinit, hsite, hrep⟩⟩
 
 /-- **A big étale site with a prescribed cutoff and prescribed initial data.** The cutoff `κ`
-must satisfy the three conditions of Stacks 000J and dominate the sizes of the initial schemes;
+must satisfy the conditions of Stacks 000J and dominate the sizes of the initial schemes;
 the initial covering families must be étale and have all their objects among the initial
 schemes. The covering bound is then supplied by Stacks 000X. -/
-public noncomputable def ofCutoff (κ : Cardinal.{u}) (hκ : ℵ₀ < κ)
-    (hsl : Cardinal.IsStrongPrelimit κ) (hcof : ℵ₀ < κ.ord.cof)
+public noncomputable def ofCutoff (κ : Cardinal.{u}) (hκ : IsBigSchemeCutoff κ)
     (S₀ : Set AlgebraicGeometry.Scheme.{u}) [Small.{u} S₀] (hS₀ : ∀ X ∈ S₀, X.size < κ)
     (Cov₀ : Set (Covering.{u + 1, u, u + 1} (SchemeBelow κ))) [Small.{u + 1} Cov₀]
     (hobj : ∀ 𝒰 ∈ Cov₀, (schemeBelowInclusion κ).obj 𝒰.1 ∈ S₀ ∧
@@ -122,9 +122,7 @@ public noncomputable def ofCutoff (κ : Cardinal.{u}) (hκ : ℵ₀ < κ)
   S₀ := S₀
   small_S₀ := inferInstance
   cutoff := κ
-  aleph0_lt_cutoff := hκ
-  cutoff_isStrongPrelimit := hsl
-  aleph0_lt_cutoff_cof := hcof
+  isBigSchemeCutoff := hκ
   mem_cutoff_of_mem := hS₀
   initialCoverings := Cov₀
   small_initialCoverings := inferInstance
@@ -139,9 +137,8 @@ public noncomputable def ofCutoff (κ : Cardinal.{u}) (hκ : ℵ₀ < κ)
 
 section OfCutoff
 
-variable {κ : Cardinal.{u}} {hκ : ℵ₀ < κ} {hsl : Cardinal.IsStrongPrelimit κ}
-  {hcof : ℵ₀ < κ.ord.cof} {S₀ : Set AlgebraicGeometry.Scheme.{u}} [Small.{u} S₀]
-  {hS₀ : ∀ X ∈ S₀, X.size < κ}
+variable {κ : Cardinal.{u}} {hκ : IsBigSchemeCutoff κ} {S₀ : Set AlgebraicGeometry.Scheme.{u}}
+  [Small.{u} S₀] {hS₀ : ∀ X ∈ S₀, X.size < κ}
   {Cov₀ : Set (Covering.{u + 1, u, u + 1} (SchemeBelow κ))} [Small.{u + 1} Cov₀]
   {hobj : ∀ 𝒰 ∈ Cov₀, (schemeBelowInclusion κ).obj 𝒰.1 ∈ S₀ ∧
     ∀ i, (schemeBelowInclusion κ).obj (𝒰.2.X i) ∈ S₀}
@@ -150,12 +147,12 @@ variable {κ : Cardinal.{u}} {hκ : ℵ₀ < κ} {hsl : Cardinal.IsStrongPrelimi
 /-- The cutoff of the big étale site `ofCutoff κ …` is `κ`. -/
 @[simp]
 public theorem cutoff_ofCutoff :
-    (ofCutoff κ hκ hsl hcof S₀ hS₀ Cov₀ hobj hCov₀).cutoff = κ := rfl
+    (ofCutoff κ hκ S₀ hS₀ Cov₀ hobj hCov₀).cutoff = κ := rfl
 
-/-- The initial set of schemes of the big étale site `ofCutoff κ hκ hsl hcof S₀ …` is `S₀`. -/
+/-- The initial set of schemes of the big étale site `ofCutoff κ hκ S₀ …` is `S₀`. -/
 @[simp]
 public theorem s₀_ofCutoff :
-    (ofCutoff κ hκ hsl hcof S₀ hS₀ Cov₀ hobj hCov₀).S₀ = S₀ := rfl
+    (ofCutoff κ hκ S₀ hS₀ Cov₀ hobj hCov₀).S₀ = S₀ := rfl
 
 end OfCutoff
 
@@ -169,9 +166,9 @@ possible, since a covering family of the cutoff category cannot be named before 
 exists. -/
 public noncomputable def ofSet (S₀ : Set AlgebraicGeometry.Scheme.{u}) [Small.{u} S₀] :
     BigEtaleSite.{u} :=
-  ofCutoff (exists_size_cutoff S₀).choose (exists_size_cutoff S₀).choose_spec.1
-    (exists_size_cutoff S₀).choose_spec.2.1 (exists_size_cutoff S₀).choose_spec.2.2.1
-    S₀ (exists_size_cutoff S₀).choose_spec.2.2.2 ∅ (by simp) (by simp)
+  ofCutoff (exists_schemeBelow_countable_limits_colimits S₀).choose
+    (exists_schemeBelow_countable_limits_colimits S₀).choose_spec.1
+    S₀ (exists_schemeBelow_countable_limits_colimits S₀).choose_spec.2 ∅ (by simp) (by simp)
 
 /-- The initial set of schemes of the big étale site `ofSet S₀` is `S₀`. -/
 @[simp]

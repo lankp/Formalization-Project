@@ -342,14 +342,14 @@ theorem exists_smallEtaleSchemeChart (U : P.Schemes) :
         SmallEtale.inclusion (phAssociatedBigEtaleSite P.schemeSite) U.left.obj U.left.property ⋙
           schemeSliceToSpaceSlice P U) := by
   revert U
-  obtain ⟨⟨a₁, a₂, κ, a₄, a₅, a₆, a₇, a₈, a₉, a₁₀, a₁₁, a₁₂, a₁₃, a₁₄, a₁₅, a₁₆⟩,
+  obtain ⟨⟨a₁, a₂, κ, a₄, a₇, a₈, a₉, a₁₀, a₁₁, a₁₂, a₁₃, a₁₄, a₁₅, a₁₆⟩,
     hSB, F, hSF, hcut⟩ := P
   cases E
   cases h
   cases hcut
   intro U
   let B : BigPHSite.{u} :=
-    ⟨a₁, a₂, F.cutoff, a₄, a₅, a₆, a₇, a₈, a₉, a₁₀, a₁₁, a₁₂, a₁₃, a₁₄, a₁₅, a₁₆⟩
+    ⟨a₁, a₂, F.cutoff, a₄, a₇, a₈, a₉, a₁₀, a₁₁, a₁₂, a₁₃, a₁₄, a₁₅, a₁₆⟩
   let T : BigFppfOver F S hSF := Over.mk (ObjectProperty.homMk U.hom.hom :
     (⟨U.left.obj, U.left.property⟩ : F.Schemes) ⟶ F.obj hSF)
   have htop : SmallEtale.topology (phAssociatedBigEtaleSite B) U.left.obj U.left.property =

@@ -4,6 +4,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteCoproduct
 public import Mathlib.SetTheory.Cardinal.Regular
 public import Mathlib.SetTheory.Cardinal.Cofinality.Ordinal
 public import Mathlib.SetTheory.Cardinal.Aleph
+public import StacksFrontier.AlgebraicGeometry.Size.CutoffLimits
 
 /-!
 # The cutoff axioms and the cofinality hypothesis of a coproduct index
@@ -25,9 +26,10 @@ Two facts, in opposite directions.
   site containing any prescribed small set of schemes outright.
 
 * The axioms do not imply regularity: `AlgebraicGeometry.exists_cutoff_isSingular` exhibits a
-  cardinal satisfying all three cardinal axioms of a big fppf site — uncountable, a strong
-  prelimit, of uncountable cofinality — which is nevertheless singular, namely the beth number
-  `ℶ_{ω₁}`, whose cofinality is `ℵ₁`. For such a cutoff
+  cardinal satisfying the cardinal axiom of a big fppf site — the conditions of Stacks 000J,
+  `AlgebraicGeometry.IsBigSchemeCutoff` — which is nevertheless singular, of cofinality `ℵ₁`.
+  The beth number `ℶ_{ω₁}`, `AlgebraicGeometry.singularCutoff`, is uncountable, a strong
+  prelimit and of cofinality `ℵ₁`, so singular. For such a cutoff
   `AlgebraicGeometry.exists_cutoff_not_lt_cof` produces an index type of cardinality below the
   cutoff which is *not* below its cofinality, so the hypothesis genuinely cuts: it is not an
   artefact of the proof but a restriction on the index type that the cutoff axioms permit to
@@ -140,21 +142,19 @@ public theorem mk_shrink_Iio_omega_one :
     rw [Cardinal.lift_mk_shrink'', Cardinal.mk_Iio_ordinal, Ordinal.card_omega]
   exact Cardinal.lift_inj.mp h
 
-/-- **The cardinal axioms of a big fppf site permit a singular cutoff.** There is a cardinal
-which is uncountable, a strong prelimit and of uncountable cofinality — the three conditions
-`AlgebraicGeometry.BigFppfSite` imposes on its cutoff — and whose cofinality is nevertheless
-strictly below it, namely `ℶ_{ω₁}`, of cofinality `ℵ₁`.
+/-- **The cardinal axiom of a big fppf site permits a singular cutoff.** There is a cardinal
+satisfying the conditions of Stacks 000J (`AlgebraicGeometry.IsBigSchemeCutoff`) — the condition
+`AlgebraicGeometry.BigFppfSite` imposes on its cutoff — whose cofinality is nevertheless strictly
+below it: one of cofinality `ℵ₁` above `ℵ₁`
+(`AlgebraicGeometry.exists_isBigSchemeCutoff_gt_cof_eq_aleph_one`).
 
 So the axioms do not imply that the cutoff is regular, and the cofinality bound of
 `AlgebraicGeometry.BigFppfSite.AdmitsCoproductIndex` is not a consequence of `#I < B.cutoff`
 for a general big fppf site. -/
 public theorem exists_cutoff_isSingular :
-    ∃ κ : Cardinal.{u}, ℵ₀ < κ ∧ Cardinal.IsStrongPrelimit κ ∧ ℵ₀ < κ.ord.cof ∧
-      κ.ord.cof < κ :=
-  ⟨singularCutoff.{u}, aleph0_lt_singularCutoff,
-    isStrongPrelimit_singularCutoff,
-    cof_ord_singularCutoff.{u} ▸ Cardinal.aleph0_lt_aleph_one,
-    cof_ord_singularCutoff.{u} ▸ aleph_one_lt_singularCutoff⟩
+    ∃ κ : Cardinal.{u}, IsBigSchemeCutoff κ ∧ κ.ord.cof < κ :=
+  let ⟨κ, hκ₁, hκ, hcof, _⟩ := exists_isBigSchemeCutoff_gt_cof_eq_aleph_one.{u} ℵ₁
+  ⟨κ, hκ, hcof ▸ hκ₁⟩
 
 /-- **An index type below a permitted cutoff need not be below its cofinality.** For the
 cutoff of `AlgebraicGeometry.exists_cutoff_isSingular` the type of cardinality equal to the
@@ -165,10 +165,9 @@ need in order to be formed at all, and the hypothesis
 `AlgebraicGeometry.BigFppfSite.AdmitsCoproductIndex`, which the construction of the coproduct
 consumes. -/
 public theorem exists_cutoff_not_lt_cof :
-    ∃ (κ : Cardinal.{u}) (I : Type u), ℵ₀ < κ ∧ Cardinal.IsStrongPrelimit κ ∧
-      ℵ₀ < κ.ord.cof ∧ #I < κ ∧ ¬ #I < κ.ord.cof := by
-  obtain ⟨κ, h₀, h₁, h₂, h₃⟩ := exists_cutoff_isSingular.{u}
-  refine ⟨κ, κ.ord.cof.out, h₀, h₁, h₂, ?_, ?_⟩
+    ∃ (κ : Cardinal.{u}) (I : Type u), IsBigSchemeCutoff κ ∧ #I < κ ∧ ¬ #I < κ.ord.cof := by
+  obtain ⟨κ, h₀, h₃⟩ := exists_cutoff_isSingular.{u}
+  refine ⟨κ, κ.ord.cof.out, h₀, ?_, ?_⟩
   · rwa [Cardinal.mk_out]
   · rw [Cardinal.mk_out]
     exact lt_irrefl _

@@ -1097,6 +1097,7 @@ StacksFrontier.AlgebraicGeometry.Spaces.UniversallyClosed	def	interior	Algebraic
 StacksFrontier.AlgebraicGeometry.Spaces.UniversallyClosed	def	interior	AlgebraicGeometry.Space.UniversallyClosed	03HI	listed
 StacksFrontier.AlgebraicGeometry.Topologies.ChangeOfSites.FppfToEtaleSquares	def	interface	AlgebraicGeometry.associatedBigEtaleSite	-	listed
 StacksFrontier.AlgebraicGeometry.Topologies.Etale	constructor	interior	AlgebraicGeometry.BigEtaleSite.mk	-	-
+StacksFrontier.AlgebraicGeometry.Topologies.Etale	constructor	interior	AlgebraicGeometry.IsBigSchemeCutoff.mk	-	-
 StacksFrontier.AlgebraicGeometry.Topologies.Etale	def	interface	AlgebraicGeometry.BigEtaleSite.Scheme	-	listed
 StacksFrontier.AlgebraicGeometry.Topologies.Etale	def	interface	AlgebraicGeometry.BigEtaleSite.cutoff	-	listed
 StacksFrontier.AlgebraicGeometry.Topologies.Etale	def	interface	AlgebraicGeometry.BigEtaleSite.obj	-	listed
@@ -1108,7 +1109,8 @@ StacksFrontier.AlgebraicGeometry.Topologies.Etale	def	interior	AlgebraicGeometry
 StacksFrontier.AlgebraicGeometry.Topologies.Etale	def	interior	AlgebraicGeometry.IsEtaleCovering	-	listed
 StacksFrontier.AlgebraicGeometry.Topologies.Etale	def	interior	AlgebraicGeometry.SchemeBelow	021R	listed
 StacksFrontier.AlgebraicGeometry.Topologies.Etale	def	interior	AlgebraicGeometry.schemeBelowInclusion	021R	listed
-StacksFrontier.AlgebraicGeometry.Topologies.Etale	inductive	interior	AlgebraicGeometry.BigEtaleSite	-	listed
+StacksFrontier.AlgebraicGeometry.Topologies.Etale	inductive	interior	AlgebraicGeometry.BigEtaleSite	021A	listed
+StacksFrontier.AlgebraicGeometry.Topologies.Etale	inductive	interior	AlgebraicGeometry.IsBigSchemeCutoff	000J	listed
 StacksFrontier.AlgebraicGeometry.Topologies.Etale.Sites	def	interface	AlgebraicGeometry.BigEtaleOver	021B	listed
 StacksFrontier.AlgebraicGeometry.Topologies.Etale.Sites	def	interface	AlgebraicGeometry.BigEtaleOver.IsEtaleOver	-	listed
 StacksFrontier.AlgebraicGeometry.Topologies.Etale.Sites	def	interface	AlgebraicGeometry.SmallEtale	021B	listed

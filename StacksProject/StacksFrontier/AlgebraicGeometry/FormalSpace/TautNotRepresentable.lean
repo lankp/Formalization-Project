@@ -340,10 +340,11 @@ scheme `S` of it, and a continuous homomorphism `φ : A ⟶ C` of weakly admissi
 rings over `S` which is taut while `Spf φ` is not representable by objects of the site; so the
 three conditions of Stacks 0AN5 are not equivalent for it.
 
-The site is the one of `AlgebraicGeometry.BigFppfSite.exists_cutoff_eq` with cutoff
-`AlgebraicGeometry.singularCutoff = ℶ_{ω₁}`, a singular cardinal satisfying every cardinal axiom
-of `AlgebraicGeometry.BigFppfSite`, and the homomorphism is the one of
-`AlgebraicGeometry.FormalSpace.exists_isTaut_not_relativelyRepresentable_of_cof_lt`. The
+The site is the one of `AlgebraicGeometry.BigFppfSite.exists_cutoff_eq` with a singular cutoff of
+cofinality `ℵ₁` satisfying the conditions of Stacks 000J, which is what
+`AlgebraicGeometry.BigFppfSite` asks of its cutoff
+(`AlgebraicGeometry.exists_isBigSchemeCutoff_gt_cof_eq_aleph_one`), and the homomorphism is the
+one of `AlgebraicGeometry.FormalSpace.exists_isTaut_not_relativelyRepresentable_of_cof_lt`. The
 statement holds, in the form of all three equivalences, over a site whose cutoff is regular
 (`AlgebraicGeometry.FormalSpace.formalSpectrumMap_tfae_of_cutoff_isRegular`) and for a
 countably indexed target over any site
@@ -364,15 +365,13 @@ theorem exists_bigFppfSite_isTaut_not_relativelyRepresentable :
             (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).relativelyRepresentable
               (formalSpectrumMap hA f),
             RingHom.IsTaut f.toRingHom] := by
-  obtain ⟨B, hcut, -⟩ := BigFppfSite.exists_cutoff_eq singularCutoff.{u}
-    aleph0_lt_singularCutoff isStrongPrelimit_singularCutoff
-    (cof_ord_singularCutoff.{u} ▸ Cardinal.aleph0_lt_aleph_one)
+  obtain ⟨κ, hκ₁, hκ, hcof, -⟩ := exists_isBigSchemeCutoff_gt_cof_eq_aleph_one.{u} ℵ₁
+  obtain ⟨B, hcut, -⟩ := BigFppfSite.exists_cutoff_eq κ hκ
     {Spec (CommRingCat.of (ULift.{u} ℤ))} (by
       rintro X rfl
-      exact size_Spec_uliftInt_le.trans_lt aleph0_lt_singularCutoff)
+      exact size_Spec_uliftInt_le.trans_lt hκ.aleph0_lt)
   have hsing : B.cutoff.ord.cof < B.cutoff := by
-    rw [hcut, cof_ord_singularCutoff]
-    exact aleph_one_lt_singularCutoff
+    rwa [hcut, hcof]
   obtain ⟨S, hS, A, _, _, _, _, C, _, _, _, _, hA, hC, D, E, f, htaut, hnot⟩ :=
     exists_isTaut_not_relativelyRepresentable_of_cof_lt B hsing
   exact ⟨B, S, hS, A, _, _, _, _, C, _, _, _, _, hA, hC, D, E, f, htaut, hnot,

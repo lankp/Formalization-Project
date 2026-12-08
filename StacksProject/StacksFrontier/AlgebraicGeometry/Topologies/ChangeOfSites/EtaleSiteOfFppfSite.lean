@@ -54,9 +54,7 @@ noncomputable def bigEtaleSiteOfFppfSite (B : BigFppfSite.{u}) : BigEtaleSite.{u
     { S₀ := ∅
       small_S₀ := inferInstance
       cutoff := B.cutoff
-      aleph0_lt_cutoff := B.aleph0_lt_cutoff
-      cutoff_isStrongPrelimit := B.cutoff_isStrongPrelimit
-      aleph0_lt_cutoff_cof := B.aleph0_lt_cutoff_cof
+      isBigSchemeCutoff := B.isBigSchemeCutoff
       mem_cutoff_of_mem := by simp
       initialCoverings := ∅
       small_initialCoverings := inferInstance

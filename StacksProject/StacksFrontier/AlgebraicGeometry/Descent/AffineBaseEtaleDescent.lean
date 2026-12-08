@@ -48,7 +48,7 @@ which glues it.
 glueing statement used here asks for, since
 `AlgebraicGeometry.Space.exists_size_bound_of_descentDatum` extracts a uniform bound on the
 pieces from the datum itself. Nothing is asked of the cofinality of `B.cutoff`, which is as well:
-`AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit` is all that is known of it. The
+nothing is known of it beyond `AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff_cof`. The
 obstruction recorded for the neighbouring statement in the implementation notes of
 `StacksFrontier.AlgebraicGeometry.Spaces.AffineHomTfaeComplete` — that nothing bounds the index type
 of an arbitrary Zariski covering — does not arise here, because the covering is not arbitrary: it

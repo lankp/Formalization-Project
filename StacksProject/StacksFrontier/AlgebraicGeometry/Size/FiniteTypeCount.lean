@@ -45,11 +45,11 @@ is the cardinality of that index type and the passage from algebras to schemes o
 * `Cardinal.mk_fgAlgCatSkeleton_lt_of_isStrongPrelimit` and
   `AlgebraicGeometry.mk_fgAlgCatSkeleton_sections_lt_of_isStrongPrelimit`: the bound is
   below the cutoff. These are what a consumer uses, and they assume of the cutoff `κ` only
-  `ℵ₀ < κ` and `Cardinal.IsStrongPrelimit κ` — the fields
+  `ℵ₀ < κ` and `Cardinal.IsStrongPrelimit κ` —
   `AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff` and
-  `AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit`. In particular *no* regularity and
-  no hypothesis on `κ.ord.cof` is used: closure under powersets alone gives `2 ^ μ < κ` for
-  `μ < κ`, and that is the whole of the cardinal arithmetic here.
+  `AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit` for a big fppf site. In particular
+  *no* regularity and no hypothesis on `κ.ord.cof` is used: closure under powersets alone gives
+  `2 ^ μ < κ` for `μ < κ`, and that is the whole of the cardinal arithmetic here.
 
 ## Implementation notes
 

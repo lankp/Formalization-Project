@@ -30,10 +30,11 @@ covering still has a combinatorially equivalent admitted representative.
 
 The cutoff category is the size-bounded full subcategory
 `AlgebraicGeometry.SchemeBelow`, the full subcategory of schemes `X` with
-`X.size < κ`; the three cutoff fields are the properties supplied by
-`AlgebraicGeometry.exists_size_cutoff`. A family is syntomic in the sense of the predicate on
-indexed families, applied after the canonical full-subcategory inclusion, so no separate notion
-of syntomic covering is introduced.
+`X.size < κ`; the cutoff field records the conditions of Stacks 000J
+(`AlgebraicGeometry.IsBigSchemeCutoff`), supplied by
+`AlgebraicGeometry.exists_schemeBelow_countable_limits_colimits`. A family is syntomic in the
+sense of the predicate on indexed families, applied after the canonical full-subcategory
+inclusion, so no separate notion of syntomic covering is introduced.
 
 The selected coverings are `CovBounded` applied to that predicate, and the remaining fields
 record the conclusions of the set-sized-covering construction, including the prescribed
@@ -73,12 +74,10 @@ public structure BigSyntomicSite where
   initialSchemes_small : Small.{u} initialSchemes
   /-- The cardinal defining the full subcategory `Sch_κ`. -/
   cutoff : Cardinal.{u}
-  /-- The cutoff is uncountable. -/
-  aleph0_lt_cutoff : Cardinal.aleph0 < cutoff
-  /-- The cutoff is a strong limit cardinal. -/
-  cutoff_isStrongPrelimit : Cardinal.IsStrongPrelimit cutoff
-  /-- The cutoff has uncountable cofinality. -/
-  aleph0_lt_cutoff_cof : Cardinal.aleph0 < cutoff.ord.cof
+  /-- The cutoff satisfies the conditions of Stacks 000J, so that the underlying category
+  `SchemeBelow cutoff` satisfies the conditions (2)–(4) of Stacks 000J (it is a class, not a
+  set). -/
+  isBigSchemeCutoff : IsBigSchemeCutoff cutoff
   /-- Every scheme prescribed in `S₀` belongs to `Sch_κ`. -/
   contains_initialScheme : ∀ X ∈ initialSchemes, X.size < cutoff
   /-- The prescribed set `Cov₀` of covering families among the schemes in
@@ -110,6 +109,20 @@ public structure BigSyntomicSite where
       Covering.CombEquiv 𝒰 𝒰')
 
 namespace BigSyntomicSite
+
+/-- The cutoff of a big syntomic site is uncountable. -/
+public theorem aleph0_lt_cutoff (B : BigSyntomicSite.{u}) : Cardinal.aleph0 < B.cutoff :=
+  B.isBigSchemeCutoff.aleph0_lt
+
+/-- The cutoff of a big syntomic site is a strong limit cardinal. -/
+public theorem cutoff_isStrongPrelimit (B : BigSyntomicSite.{u}) :
+    Cardinal.IsStrongPrelimit B.cutoff :=
+  B.isBigSchemeCutoff.isStrongPrelimit
+
+/-- The cutoff of a big syntomic site has uncountable cofinality. -/
+public theorem aleph0_lt_cutoff_cof (B : BigSyntomicSite.{u}) :
+    Cardinal.aleph0 < B.cutoff.ord.cof :=
+  B.isBigSchemeCutoff.aleph0_lt_cof
 
 /-- The underlying category of a big syntomic site. -/
 public abbrev category (B : BigSyntomicSite.{u}) : Type (u + 1) :=

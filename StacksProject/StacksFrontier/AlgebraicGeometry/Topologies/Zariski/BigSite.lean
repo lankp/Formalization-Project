@@ -94,12 +94,10 @@ public structure BigZariskiSite where
   initialSchemes_small : Small.{u} initialSchemes
   /-- The cardinal defining the cutoff category. -/
   schemeCardinal : Cardinal.{u}
-  /-- The cutoff cardinal is uncountable. -/
-  aleph0_lt_schemeCardinal : ℵ₀ < schemeCardinal
-  /-- The cutoff cardinal is a strong limit cardinal. -/
-  schemeCardinal_isStrongPrelimit : Cardinal.IsStrongPrelimit schemeCardinal
-  /-- The cutoff cardinal has uncountable cofinality. -/
-  aleph0_lt_schemeCardinal_cof : ℵ₀ < schemeCardinal.ord.cof
+  /-- The cutoff satisfies the conditions of Stacks 000J, so that the underlying category
+  `SchemeBelow schemeCardinal` satisfies the conditions (2)–(4) of Stacks 000J (it is a class, not a
+  set). -/
+  isBigSchemeCutoff : IsBigSchemeCutoff schemeCardinal
   /-- Every initially chosen scheme belongs to the cutoff category. -/
   initialSchemes_size_lt : ∀ S ∈ initialSchemes, S.size < schemeCardinal
   /-- The initially chosen Zariski covering families `Cov₀`. -/
@@ -132,6 +130,21 @@ public structure BigZariskiSite where
           Covering.CombEquiv 𝒰 𝒰'
 
 namespace BigZariskiSite
+
+/-- The cutoff of a big Zariski site is uncountable. -/
+public theorem aleph0_lt_schemeCardinal (B : BigZariskiSite.{u}) :
+    Cardinal.aleph0 < B.schemeCardinal :=
+  B.isBigSchemeCutoff.aleph0_lt
+
+/-- The cutoff of a big Zariski site is a strong limit cardinal. -/
+public theorem schemeCardinal_isStrongPrelimit (B : BigZariskiSite.{u}) :
+    Cardinal.IsStrongPrelimit B.schemeCardinal :=
+  B.isBigSchemeCutoff.isStrongPrelimit
+
+/-- The cutoff of a big Zariski site has uncountable cofinality. -/
+public theorem aleph0_lt_schemeCardinal_cof (B : BigZariskiSite.{u}) :
+    Cardinal.aleph0 < B.schemeCardinal.ord.cof :=
+  B.isBigSchemeCutoff.aleph0_lt_cof
 
 /-- The underlying cutoff category of a big Zariski site. -/
 public abbrev Schemes (𝒮 : BigZariskiSite.{u}) :=

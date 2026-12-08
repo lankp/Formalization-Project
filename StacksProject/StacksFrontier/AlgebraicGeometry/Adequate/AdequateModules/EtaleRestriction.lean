@@ -215,17 +215,29 @@ namespace Stacks.Adequate
 
 variable {τ : CoveringTopology} {S : Scheme.{u}} (B : BigSite τ S)
 
+/-- The cutoff of a chosen big site satisfies the conditions of [Stacks, Tag 000J]. Each of the
+five accepted big-site constructions of `Stacks.Adequate.BigSite.chosen` carries this as a
+field. -/
+public theorem BigSite.isBigSchemeCutoff : IsBigSchemeCutoff B.cutoff := by
+  obtain ⟨cut, base_mem, J, isSheaf, chosen⟩ := B
+  rcases chosen with ⟨hτ, C, hC, he, hJ⟩ | ⟨hτ, C, hC, he, hJ⟩ | ⟨hτ, C, hC, he, hJ⟩ |
+    ⟨hτ, C, hC, he, hJ⟩ | ⟨hτ, C, hC, he, hJ⟩
+  · subst he; exact C.isBigSchemeCutoff
+  · subst he; exact C.isBigSchemeCutoff
+  · subst he; exact C.isBigSchemeCutoff
+  · subst he; exact C.isBigSchemeCutoff
+  · subst he; exact C.isBigSchemeCutoff
+
 /-- **The big étale site on the schemes of a chosen big site.** For a chosen big `τ`-site
 `(Sch/S)_τ`, for any of the five topologies, the big étale site with the same cutoff — the
 category `Sch_α` of the source — whose initial schemes are `S` alone. Its covering bound is
 supplied by [Stacks, Tag 000X], `AlgebraicGeometry.BigEtaleSite.ofCutoff`; the cutoff conditions
 of [Stacks, Tag 000J] it needs are those of the chosen big site,
-`Stacks.Adequate.BigSite.cutoff_isStrongPrelimit` and
-`Stacks.Adequate.BigSite.aleph0_lt_cutoff_cof`. -/
+`Stacks.Adequate.BigSite.isBigSchemeCutoff`. -/
 public noncomputable def BigSite.etaleSite : BigEtaleSite.{u} :=
   haveI := small_single.{u} S
-  BigEtaleSite.ofCutoff B.cutoff B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit
-    B.aleph0_lt_cutoff_cof {S} (by rintro X rfl; exact B.base_mem) ∅ (by simp) (by simp)
+  BigEtaleSite.ofCutoff B.cutoff B.isBigSchemeCutoff {S} (by rintro X rfl; exact B.base_mem) ∅
+    (by simp) (by simp)
 
 /-- The big étale site of a chosen big site has the same cutoff. -/
 public theorem BigSite.etaleSite_cutoff : B.etaleSite.cutoff = B.cutoff :=

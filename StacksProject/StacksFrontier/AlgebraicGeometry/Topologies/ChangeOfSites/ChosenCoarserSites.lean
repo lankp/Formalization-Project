@@ -243,9 +243,7 @@ def toBigZariskiSite : BigZariskiSite.{u} where
   initialSchemes := B.initialSchemes
   initialSchemes_small := B.initialSchemes_small
   schemeCardinal := B.cutoff
-  aleph0_lt_schemeCardinal := B.aleph0_lt_cutoff
-  schemeCardinal_isStrongPrelimit := B.cutoff_isStrongPrelimit
-  aleph0_lt_schemeCardinal_cof := B.aleph0_lt_cutoff_cof
+  isBigSchemeCutoff := B.isBigSchemeCutoff
   initialSchemes_size_lt := B.initialSchemes_mem
   initialCoverings := {E ∈ B.initialCoverings | IsZariskiCovering E}
   initialCoverings_small := by
@@ -269,9 +267,7 @@ def toBigEtaleSite : BigEtaleSite.{u} where
   S₀ := B.initialSchemes
   small_S₀ := B.initialSchemes_small
   cutoff := B.cutoff
-  aleph0_lt_cutoff := B.aleph0_lt_cutoff
-  cutoff_isStrongPrelimit := B.cutoff_isStrongPrelimit
-  aleph0_lt_cutoff_cof := B.aleph0_lt_cutoff_cof
+  isBigSchemeCutoff := B.isBigSchemeCutoff
   mem_cutoff_of_mem := B.initialSchemes_mem
   initialCoverings := {E ∈ B.initialCoverings | IsEtaleCovering E}
   small_initialCoverings := by
@@ -296,9 +292,7 @@ def toBigSmoothSite : BigSmoothSite.{u} where
   initialSchemes := B.initialSchemes
   initialSchemes_small := B.initialSchemes_small
   cutoff := B.cutoff
-  aleph0_lt_cutoff := B.aleph0_lt_cutoff
-  cutoff_isStrongPrelimit := B.cutoff_isStrongPrelimit
-  aleph0_lt_cutoff_cof := B.aleph0_lt_cutoff_cof
+  isBigSchemeCutoff := B.isBigSchemeCutoff
   contains_initialScheme := B.initialSchemes_mem
   initialCoverings := {E ∈ B.initialCoverings | SmoothCovering B.cutoff E}
   initialCoverings_small := by
@@ -325,9 +319,7 @@ def toBigSyntomicSite : BigSyntomicSite.{u} where
   initialSchemes := B.initialSchemes
   initialSchemes_small := B.initialSchemes_small
   cutoff := B.cutoff
-  aleph0_lt_cutoff := B.aleph0_lt_cutoff
-  cutoff_isStrongPrelimit := B.cutoff_isStrongPrelimit
-  aleph0_lt_cutoff_cof := B.aleph0_lt_cutoff_cof
+  isBigSchemeCutoff := B.isBigSchemeCutoff
   contains_initialScheme := B.initialSchemes_mem
   initialCoverings := {E ∈ B.initialCoverings | SyntomicCovering B.cutoff E}
   initialCoverings_small := by

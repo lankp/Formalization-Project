@@ -1,6 +1,7 @@
 module
 
 public import StacksCore.Tactic.StacksAttribute
+public import StacksFrontier.AlgebraicGeometry.Size.CutoffLimits
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.FibreProducts
 public import StacksFrontier.AlgebraicGeometry.Topologies.HTopology.ExtendingFunctors
 
@@ -22,7 +23,8 @@ its members.
 
 ## Implementation notes
 
-The cutoff comes from **Stacks 000J**, `AlgebraicGeometry.exists_size_cutoff`; the chosen covering
+The cutoff comes from **Stacks 000J**,
+`AlgebraicGeometry.exists_schemeBelow_countable_limits_colimits`; the chosen covering
 system comes from `exists_covBounded_isSite` (Stacks 000X) applied to the h covering families of
 `Sch_κ`, whose site axioms are `AlgebraicGeometry.isSite_hCutoff`. Those axioms are Stacks 0ETY: an
 isomorphism is an h covering (`AlgebraicGeometry.isHCovering_of_isIso`), and h coverings are stable
@@ -80,11 +82,10 @@ theorem isSite_hCutoff (κ : Cardinal.{u}) : IsSite (IsHCoveringInCutoff (κ := 
 namespace BigHSite
 
 /-- **A big h site with a prescribed cutoff and prescribed initial schemes.** The cutoff `κ`
-must satisfy the three conditions of **Stacks 000J** and dominate the sizes of the initial
+must satisfy the conditions of **Stacks 000J** and dominate the sizes of the initial
 schemes; the chosen covering system is a bounded representative system for the h covering
 families of `Sch_κ` (**Stacks 000X**), with no initially prescribed coverings. -/
-public noncomputable abbrev ofCutoff (κ : Cardinal.{u}) (hκ : ℵ₀ < κ)
-    (hsl : Cardinal.IsStrongPrelimit κ) (hcof : ℵ₀ < κ.ord.cof)
+public noncomputable abbrev ofCutoff (κ : Cardinal.{u}) (hκ : IsBigSchemeCutoff κ)
     (S₀ : Set Scheme.{u}) [Small.{u} S₀] (hS₀ : ∀ X ∈ S₀, X.size < κ) : BigHSite.{u} :=
   let Cov₀ : Set.{u + 2} (Covering.{u + 1, u, u + 1} (SchemeBelow κ)) := ∅
   have : Small.{u + 1} Cov₀ := inferInstance
@@ -93,9 +94,7 @@ public noncomputable abbrev ofCutoff (κ : Cardinal.{u}) (hκ : ℵ₀ < κ)
   { initialSchemes := S₀
     initialSchemes_small := inferInstance
     cutoff := κ
-    aleph0_lt_cutoff := hκ
-    cutoff_isStrongPrelimit := hsl
-    aleph0_lt_cutoff_cof := hcof
+    isBigSchemeCutoff := hκ
     initialSchemes_mem := hS₀
     initialCoverings := Cov₀
     initialCoverings_small := inferInstance
@@ -110,8 +109,8 @@ public noncomputable abbrev ofCutoff (κ : Cardinal.{u}) (hκ : ℵ₀ < κ)
 /-- **A set-sized collection of schemes is contained in some big h site.** -/
 theorem exists_containing (S₀ : Set Scheme.{u}) [Small.{u} S₀] :
     ∃ B : BigHSite.{u}, ∀ X ∈ S₀, B.Contains X := by
-  obtain ⟨κ, hκ₀, hκ₁, hκ₂, hκS₀⟩ := AlgebraicGeometry.exists_size_cutoff S₀
-  exact ⟨ofCutoff κ hκ₀ hκ₁ hκ₂ S₀ hκS₀, hκS₀⟩
+  obtain ⟨κ, hκ, hκS₀⟩ := AlgebraicGeometry.exists_schemeBelow_countable_limits_colimits S₀
+  exact ⟨ofCutoff κ hκ S₀ hκS₀, hκS₀⟩
 
 end BigHSite
 

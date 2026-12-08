@@ -27,17 +27,18 @@ Three statements.
   `B.cutoff.IsRegular`. So the closure is not a lemma one can hope to prove from the axioms of
   `AlgebraicGeometry.BigFppfSite`; it is precisely the missing field.
 * `AlgebraicGeometry.exists_bigFppfSite_family_not_contains_sigma`: the failure is not
-  hypothetical. Feeding `AlgebraicGeometry.singularCutoff = ℶ_{ω₁}`, whose cofinality is `ℵ₁`,
-  to `AlgebraicGeometry.BigFppfSite.exists_cutoff_eq` produces an actual big fppf site, and in
-  it an actual family below the cutoff whose coproduct is not in the site.
+  hypothetical. Feeding a cutoff satisfying the conditions of Stacks 000J whose cofinality is
+  `ℵ₁` (`AlgebraicGeometry.exists_isBigSchemeCutoff_gt_cof_eq_aleph_one`) to
+  `AlgebraicGeometry.BigFppfSite.exists_cutoff_eq` produces an actual big fppf site, and in it
+  an actual family below the cutoff whose coproduct is not in the site.
 
 And the price of that field: by
 `AlgebraicGeometry.BigFppfSite.isInaccessible_cutoff_of_isRegular`, together with the two
 axioms `AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff` and
 `AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit` the regularity of the cutoff makes it
 an inaccessible cardinal, which no construction in `Type u` provides — whereas
-`AlgebraicGeometry.exists_size_cutoff` (Stacks 000J) produces a cutoff outright, and the
-cutoff it produces is `ℶ_{μ.ord + ω₁}`, of cofinality `ℵ₁`, which is singular. Hence
+`AlgebraicGeometry.exists_schemeBelow_countable_limits_colimits` (Stacks 000J) produces a cutoff
+outright, and the cutoff it produces has cofinality `ℵ₁`, so is singular. Hence
 `AlgebraicGeometry.BigFppfSite.isInaccessible_cutoff_of_contains_sigma`: a site closed under
 coproducts below its cutoff carries an inaccessible cardinal.
 
@@ -48,11 +49,12 @@ category of schemes whose objects are elements of `V_α`" (Stacks 000H), for a l
 whose closure properties are those of Stacks 000J: it contains the prescribed initial set,
 it is closed under `Bound(κ) = max {κ ^ ℵ₀, κ⁺}` applied to the size of an object, and it is
 closed under *countable* limits and colimits. The library models that category as
-`{S | size S < κ}` for a strong prelimit `κ` of uncountable cofinality, clause for clause:
-`Bound`-closure is `AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit` and
-countable-diagram closure is `AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff_cof`, the source
-asking of its cofinality only `cf(β₁) > ℵ₀`; see the modelling discussion in
-`StacksFrontier.AlgebraicGeometry.Size.Cutoff`.
+`{S | size S < κ}` for a cutoff `κ` satisfying the conditions of Stacks 000J
+(`AlgebraicGeometry.IsBigSchemeCutoff`), clause for clause: `Bound`-closure is
+`AlgebraicGeometry.BigFppfSite.cutoff_isStrongPrelimit`, and the conditions on countable limits
+and colimits are fields of `AlgebraicGeometry.IsBigSchemeCutoff`, the cofinality being asked only
+to be uncountable (`AlgebraicGeometry.BigFppfSite.aleph0_lt_cutoff_cof`), as the source asks only
+`cf(β₁) > ℵ₀`.
 
 Neither category has a largest object, and the obstruction is the same on both sides. A family
 of objects of `Sch_α` indexed by a set of cardinality `cf(α)` can have ranks cofinal in `α`, so
@@ -206,10 +208,10 @@ theorem BigFppfSite.isInaccessible_cutoff_of_contains_sigma (B : BigFppfSite.{u}
   B.isInaccessible_cutoff_of_isRegular (B.isRegular_cutoff_of_contains_sigma h)
 
 /-- **A big fppf site, and in it a family below the cutoff whose coproduct is not in the
-site.** The cutoff is `AlgebraicGeometry.singularCutoff = ℶ_{ω₁}`, of cofinality `ℵ₁`, which
-satisfies all three cardinal axioms of `AlgebraicGeometry.BigFppfSite`
-(`AlgebraicGeometry.exists_cutoff_isSingular`) and is the cutoff of a site by
-`AlgebraicGeometry.BigFppfSite.exists_cutoff_eq`.
+site.** The cutoff is a cardinal of cofinality `ℵ₁` above `ℵ₁` satisfying the conditions of
+Stacks 000J, which is what `AlgebraicGeometry.BigFppfSite` asks of its cutoff
+(`AlgebraicGeometry.exists_isBigSchemeCutoff_gt_cof_eq_aleph_one`), and is the cutoff of a site
+by `AlgebraicGeometry.BigFppfSite.exists_cutoff_eq`.
 
 So the failure of closure is realized, not merely permitted: no appeal to the axioms of a big
 fppf site can discharge a containment whose index type is only known to be below the
@@ -217,14 +219,12 @@ cutoff. -/
 theorem exists_bigFppfSite_family_not_contains_sigma :
     ∃ (B : BigFppfSite.{u}) (I : Type u) (Z : I → Scheme.{u}), #I < B.cutoff ∧
       (∀ i, B.Contains (Z i)) ∧ ¬ B.Contains (∐ Z) := by
-  obtain ⟨B, hcut, -⟩ := BigFppfSite.exists_cutoff_eq singularCutoff.{u}
-    aleph0_lt_singularCutoff isStrongPrelimit_singularCutoff
-    (cof_ord_singularCutoff.{u} ▸ Cardinal.aleph0_lt_aleph_one)
+  obtain ⟨κ, hκ₁, hκ, hcof, -⟩ := exists_isBigSchemeCutoff_gt_cof_eq_aleph_one.{u} ℵ₁
+  obtain ⟨B, hcut, -⟩ := BigFppfSite.exists_cutoff_eq κ hκ
     {Spec (CommRingCat.of (ULift.{u} ℤ))}
-    (by rintro X rfl; exact size_spec_ulift_int_lt aleph0_lt_singularCutoff)
+    (by rintro X rfl; exact size_spec_ulift_int_lt hκ.aleph0_lt)
   have hsing : B.cutoff.ord.cof < B.cutoff := by
-    rw [hcut, cof_ord_singularCutoff]
-    exact aleph_one_lt_singularCutoff
+    rwa [hcut, hcof]
   obtain ⟨I, Z, -, h⟩ := B.exists_family_not_contains_sigma_of_cof_lt hsing
   exact ⟨B, I, Z, h⟩
 

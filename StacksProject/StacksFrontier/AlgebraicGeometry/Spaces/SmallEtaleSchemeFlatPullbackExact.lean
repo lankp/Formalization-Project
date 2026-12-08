@@ -190,8 +190,7 @@ namespace AlgebraicGeometry.SmallEtale
 /-- The big fppf site at the cutoff of a big étale site `E`, with no initially prescribed schemes
 or coverings. Its underlying category of schemes is the underlying category of `E` on the nose. -/
 noncomputable abbrev fppfSiteAtCutoff (E : BigEtaleSite.{u}) : BigFppfSite.{u} :=
-  BigFppfSite.ofCutoff E.cutoff E.aleph0_lt_cutoff E.cutoff_isStrongPrelimit
-    E.aleph0_lt_cutoff_cof ∅ (by simp)
+  BigFppfSite.ofCutoff E.cutoff E.isBigSchemeCutoff ∅ (by simp)
 
 /-- **The small étale topology does not depend on the covering bound.** For a scheme `Z` of a big
 étale site `E`, the small étale topology of `Z` in `E` and in the étale site of the big fppf site

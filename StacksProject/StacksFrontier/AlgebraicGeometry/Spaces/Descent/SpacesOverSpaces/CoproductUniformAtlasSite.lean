@@ -20,13 +20,15 @@ says nothing about which cardinals occur;
 `AlgebraicGeometry.BigFppfSite.exists_cutoff_eq` is the same construction with the cutoff
 supplied, which is legitimate because the chosen covering system of
 `exists_covBounded_isSite` and the site axioms `AlgebraicGeometry.isSite_fppfCutoff` hold for
-every cardinal. Feeding it `AlgebraicGeometry.singularCutoff = ℶ_{ω₁}` gives a site whose cutoff
+every cardinal. Feeding it a cutoff satisfying the conditions of Stacks 000J and of cofinality
+`ℵ₁` (`AlgebraicGeometry.exists_isBigSchemeCutoff_gt_cof_eq_aleph_one`) gives a site whose cutoff
 has cofinality `ℵ₁`.
 
 Over the spectrum of the integers in that site, the polynomial constructions of
 `AlgebraicGeometry.BigFppfOver.exists_size_ge` provide, for each `a < ω₁`, an object of size at
-least `ℶ_a`. The resulting family is indexed by a type of cardinality `ℵ₁`, which is below the
-cutoff but equal to its cofinality, and its members' sizes are cofinal in the cutoff; so
+least the `a`-th member of a family of cardinals indexed by `ω₁` and cofinal in the cutoff. The
+resulting family is indexed by a type of cardinality `ℵ₁`, which is below the cutoff but equal to
+its cofinality, and its members' sizes are cofinal in the cutoff; so
 `AlgebraicGeometry.Space.Descent.not_nonempty_algebraicSheafCoproduct_of_cofinal_size` applies.
 
 Hence the hypothesis of
@@ -62,18 +64,17 @@ universe u
 
 namespace AlgebraicGeometry
 
-/-- **A big fppf site with a prescribed cutoff.** Any cardinal satisfying the three cardinal
-axioms of `AlgebraicGeometry.BigFppfSite` — uncountable, a strong prelimit, of uncountable
-cofinality — is the cutoff of a big fppf site containing any prescribed small set of schemes of
-size below it.
+/-- **A big fppf site with a prescribed cutoff.** Any cardinal satisfying the conditions of
+Stacks 000J (`AlgebraicGeometry.IsBigSchemeCutoff`), which is what
+`AlgebraicGeometry.BigFppfSite` asks of its cutoff, is the cutoff of a big fppf site containing any
+prescribed small set of schemes of size below it.
 
 This is `AlgebraicGeometry.BigFppfSite.exists_containing` with the cutoff an argument instead of
 being chosen by Stacks 000J: the chosen covering system comes from `exists_covBounded_isSite`
 applied to the fppf covering families of `Sch_κ`, whose site axioms
 `AlgebraicGeometry.isSite_fppfCutoff` provides for every cardinal, and the set of initially
 prescribed coverings is empty. -/
-public theorem BigFppfSite.exists_cutoff_eq (κ : Cardinal.{u}) (hκ₀ : ℵ₀ < κ)
-    (hκ₁ : Cardinal.IsStrongPrelimit κ) (hκ₂ : ℵ₀ < κ.ord.cof)
+public theorem BigFppfSite.exists_cutoff_eq (κ : Cardinal.{u}) (hκ : IsBigSchemeCutoff κ)
     (S₀ : Set Scheme.{u}) [Small.{u} S₀] (hκS₀ : ∀ X ∈ S₀, X.size < κ) :
     ∃ B : BigFppfSite.{u}, B.cutoff = κ ∧ ∀ X ∈ S₀, B.Contains X := by
   let Cov₀ : Set.{u + 2} (Covering.{u + 1, u, u + 1} (AlgebraicGeometry.SchemeBelow κ)) := ∅
@@ -83,9 +84,7 @@ public theorem BigFppfSite.exists_cutoff_eq (κ : Cardinal.{u}) (hκ₀ : ℵ₀
     initialSchemes := S₀
     initialSchemes_small := inferInstance
     cutoff := κ
-    aleph0_lt_cutoff := hκ₀
-    cutoff_isStrongPrelimit := hκ₁
-    aleph0_lt_cutoff_cof := hκ₂
+    isBigSchemeCutoff := hκ
     initialSchemes_mem := hκS₀
     initialCoverings := Cov₀
     initialCoverings_small := inferInstance
@@ -104,10 +103,11 @@ There are a big fppf site `B`, a scheme `S` it contains, and a family of algebra
 which is not admissible as a coproduct index and whose coproduct in sheaves is not an algebraic
 space over `S`: it has no algebraic sheaf coproduct whatever.
 
-The site has cutoff `AlgebraicGeometry.singularCutoff = ℶ_{ω₁}`, of cofinality `ℵ₁`, and the
-family is the one indexed by `ω₁` whose `a`-th member is an object of size at least `ℶ_a`, so
-that the members' sizes are cofinal in the cutoff. No atlas inside the site can cover such a
-family, by
+The site has a cutoff satisfying the conditions of Stacks 000J, of cofinality `ℵ₁`
+(`AlgebraicGeometry.exists_isBigSchemeCutoff_gt_cof_eq_aleph_one`), and the family is the one
+indexed by `ω₁` whose `a`-th member is an object of size at least the `a`-th member of a family of
+cardinals cofinal in the cutoff, so that the members' sizes are cofinal in the cutoff. No atlas
+inside the site can cover such a family, by
 `AlgebraicGeometry.Space.Descent.not_nonempty_algebraicSheafCoproduct_of_cofinal_size`. -/
 public theorem exists_family_lt_cutoff_not_nonempty_algebraicSheafCoproduct :
     ∃ (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (I : Type u)
@@ -116,38 +116,32 @@ public theorem exists_family_lt_cutoff_not_nonempty_algebraicSheafCoproduct :
         ¬ Nonempty (Space.Descent.AlgebraicSheafCoproduct (fun i => yoneda.obj (T i))
           (fun i => isAlgebraicSpace_yoneda B S hS (T i))) := by
   classical
-  have hbase : (Spec (CommRingCat.of (ULift.{u} ℤ))).size < singularCutoff.{u} := by
+  obtain ⟨κ, hκ₁, hκ, hcof, f, -, hfκ, hfcof⟩ :=
+    exists_isBigSchemeCutoff_gt_cof_eq_aleph_one.{u} ℵ₁
+  have hbase : (Spec (CommRingCat.of (ULift.{u} ℤ))).size < κ := by
     rw [Scheme.size_Spec]
-    exact (max_le le_rfl (Cardinal.mk_le_aleph0)).trans_lt aleph0_lt_singularCutoff
-  obtain ⟨B, hcut, hcontains⟩ := BigFppfSite.exists_cutoff_eq singularCutoff.{u}
-    aleph0_lt_singularCutoff isStrongPrelimit_singularCutoff
-    (cof_ord_singularCutoff.{u} ▸ Cardinal.aleph0_lt_aleph_one)
+    exact (max_le le_rfl (Cardinal.mk_le_aleph0)).trans_lt hκ.aleph0_lt
+  obtain ⟨B, hcut, hcontains⟩ := BigFppfSite.exists_cutoff_eq κ hκ
     {Spec (CommRingCat.of (ULift.{u} ℤ))} (by rintro X rfl; exact hbase)
   have hS : B.Contains (Spec (CommRingCat.of (ULift.{u} ℤ))) := hcontains _ rfl
   have hne : Nonempty (Spec (CommRingCat.of (ULift.{u} ℤ))) := inferInstance
-  have hlt : ∀ a : Set.Iio (ω₁ : Ordinal.{u}),
-      Cardinal.preBeth (a : Ordinal.{u}) < B.cutoff := by
-    intro a
-    rw [hcut, singularCutoff]
-    exact Cardinal.preBeth_strictMono a.2
+  have hlt : ∀ a : Set.Iio (ω₁ : Ordinal.{u}), f a < B.cutoff := fun a => hcut ▸ hfκ a
   choose T hT using fun i : Shrink.{u} (Set.Iio (ω₁ : Ordinal.{u})) =>
     BigFppfOver.exists_size_ge B _ hS hne
       (max (Spec (CommRingCat.of (ULift.{u} ℤ))).size
-        (Cardinal.preBeth (((equivShrink.{u} (Set.Iio (ω₁ : Ordinal.{u}))).symm i :
-          Set.Iio (ω₁ : Ordinal.{u})) : Ordinal.{u})))
+        (f ((equivShrink.{u} (Set.Iio (ω₁ : Ordinal.{u}))).symm i)))
       (le_max_left _ _) (max_lt hS (hlt _))
   have hmkI : #(Shrink.{u} (Set.Iio (ω₁ : Ordinal.{u}))) = ℵ₁ := mk_shrink_Iio_omega_one
   refine ⟨B, _, hS, Shrink.{u} (Set.Iio (ω₁ : Ordinal.{u})), T, ?_, ?_, ?_⟩
-  · rw [hmkI, hcut]
-    exact aleph_one_lt_singularCutoff
+  · rwa [hmkI, hcut]
   · rintro ⟨hadm⟩
     rw [Cardinal.mk_congr (equivShrink.{u} (Shrink.{u} (Set.Iio (ω₁ : Ordinal.{u})))).symm,
-      hmkI, hcut, cof_ord_singularCutoff] at hadm
-    exact absurd hadm (lt_irrefl _)
+      hmkI, hcut, hcof] at hadm
+    exact lt_irrefl _ hadm
   · refine Space.Descent.not_nonempty_algebraicSheafCoproduct_of_cofinal_size T ?_
     intro ν hν
     rw [hcut] at hν
-    obtain ⟨a, ha⟩ := exists_lt_preBeth_of_lt_singularCutoff hν
+    obtain ⟨a, ha⟩ := hfcof ν hν
     refine ⟨equivShrink.{u} (Set.Iio (ω₁ : Ordinal.{u})) a, ha.trans_le (le_trans ?_ (hT _))⟩
     simp
 

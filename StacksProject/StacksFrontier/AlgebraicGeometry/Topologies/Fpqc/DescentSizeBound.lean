@@ -28,10 +28,10 @@ morphism, so the site's size cutoff — a strong prelimit cardinal — already c
 ## Implementation notes
 
 The size bound is `AlgebraicGeometry.Scheme.size_lt_of_flat_of_surjective_of_isStrongPrelimit`
-instantiated at `BigFppfSite.cutoff_isStrongPrelimit`, which is a field of
-`AlgebraicGeometry.BigFppfSite`. No regularity or cofinality assumption on the cutoff is used;
-in particular `Cardinal.IsRegular` is never invoked, since a cutoff that is both a strong
-prelimit and regular would be inaccessible and the construction of the site does not supply
+instantiated at `BigFppfSite.cutoff_isStrongPrelimit`, a consequence of the condition
+`isBigSchemeCutoff` of `AlgebraicGeometry.BigFppfSite`. No regularity or cofinality assumption on
+the cutoff is used; in particular `Cardinal.IsRegular` is never invoked, since a cutoff that is both
+a strong prelimit and regular would be inaccessible and the construction of the site does not supply
 one.
 
 Transporting the descent from schemes to the site has three steps. The underlying scheme of the

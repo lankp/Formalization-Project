@@ -1,5 +1,6 @@
 module
 
+public import StacksFrontier.AlgebraicGeometry.Size.CutoffLimits
 public import StacksFrontier.AlgebraicGeometry.Topologies.ChangeOfSites.ChosenEtaleSite
 public import StacksFrontier.AlgebraicGeometry.Topologies.ChangeOfSites.SliceAdjunction
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf
@@ -28,8 +29,9 @@ family of a member remains a bounded covering family in it.
 
 ## Implementation notes
 
-The cutoff is produced by applying the size-cutoff construction to a cardinal dominating all
-the given cutoffs; since the indexing type of the family is set-sized at the universe of the
+The cutoff is a cardinal satisfying the conditions of Stacks 000J
+(`AlgebraicGeometry.exists_isBigSchemeCutoff_gt`) above a cardinal dominating all the given
+cutoffs; since the indexing type of the family is set-sized at the universe of the
 schemes, that dominating cardinal can be taken to be a sum over a small model of the index
 type, which is what `smallSumCardinal` is for. The covering bound is then the maximum of the
 bound supplied by the set-sized-covering construction and the analogous sum of the given
@@ -124,17 +126,13 @@ private lemma isSite_of_cutoff_precoverage {Q : Precoverage Scheme.{u}}
     trivial_isSite
   simpa using h
 
-/-- A set-sized family of size cutoffs is dominated by one size cutoff. -/
+/-- A set-sized family of size cutoffs is dominated by one size cutoff satisfying the conditions
+of Stacks 000J. -/
 private lemma exists_common_schemeCutoff {ι : Type v} [Small.{u} ι]
     (κ : ι → Cardinal.{u}) :
-    ∃ K : Cardinal.{u}, ℵ₀ < K ∧ Cardinal.IsStrongPrelimit K ∧
-      ℵ₀ < K.ord.cof ∧ ∀ i, κ i < K := by
-  obtain ⟨K, hK, hstrong, hcof⟩ :=
-    Cardinal.exists_isStrongPrelimit_gt_of_aleph0_lt_cof
-      (max ℵ₀ (smallSumCardinal κ))
-  refine ⟨K, lt_of_le_of_lt (le_max_left _ _) hK, hstrong, hcof, fun i => ?_⟩
-  exact lt_of_le_of_lt
-    (le_trans (le_smallSumCardinal κ i) (le_max_right _ _)) hK
+    ∃ K : Cardinal.{u}, IsBigSchemeCutoff K ∧ ∀ i, κ i < K := by
+  obtain ⟨K, hK, hKcut⟩ := exists_isBigSchemeCutoff_gt (smallSumCardinal κ)
+  exact ⟨K, hKcut, fun i => (le_smallSumCardinal κ i).trans_lt hK⟩
 
 private lemma isSite_zariskiCutoff (κ : Cardinal.{u}) :
     IsSite (IsZariskiCovering (κ := κ)) := by
@@ -238,7 +236,7 @@ public theorem exists_common_bigZariskiSite {ι : Type v} [Small.{u} ι]
       ∀ i, (B i).schemeCardinal ≤ C.schemeCardinal ∧
         (B i).coveringCardinal ≤ C.coveringCardinal := by
   classical
-  obtain ⟨κ, hℵκ, hstrong, hcof, hκ⟩ :=
+  obtain ⟨κ, hκcut, hκ⟩ :=
     exists_common_schemeCutoff (fun i => (B i).schemeCardinal)
   let IsCov := IsZariskiCovering (κ := κ)
   have hsite : IsSite IsCov := isSite_zariskiCutoff κ
@@ -250,9 +248,7 @@ public theorem exists_common_bigZariskiSite {ι : Type v} [Small.{u} ι]
     { initialSchemes := ∅
       initialSchemes_small := inferInstance
       schemeCardinal := κ
-      aleph0_lt_schemeCardinal := hℵκ
-      schemeCardinal_isStrongPrelimit := hstrong
-      aleph0_lt_schemeCardinal_cof := hcof
+      isBigSchemeCutoff := hκcut
       initialSchemes_size_lt := by simp
       initialCoverings := Cov₀
       initialCoverings_small := inferInstance
@@ -273,7 +269,7 @@ public theorem exists_common_bigFppfSite {ι : Type v} [Small.{u} ι]
     ∃ C : AlgebraicGeometry.BigFppfSite.{u},
       ∀ i, (B i).cutoff ≤ C.cutoff ∧ (B i).coveringBound ≤ C.coveringBound := by
   classical
-  obtain ⟨κ, hℵκ, hstrong, hcof, hκ⟩ :=
+  obtain ⟨κ, hκcut, hκ⟩ :=
     exists_common_schemeCutoff (fun i => (B i).cutoff)
   let IsCov := AlgebraicGeometry.IsFppfCovering (κ := κ)
   have hsite : IsSite IsCov := isSite_fppfCutoff κ
@@ -285,9 +281,7 @@ public theorem exists_common_bigFppfSite {ι : Type v} [Small.{u} ι]
     { initialSchemes := ∅
       initialSchemes_small := inferInstance
       cutoff := κ
-      aleph0_lt_cutoff := hℵκ
-      cutoff_isStrongPrelimit := hstrong
-      aleph0_lt_cutoff_cof := hcof
+      isBigSchemeCutoff := hκcut
       initialSchemes_mem := by simp
       initialCoverings := Cov₀
       initialCoverings_small := inferInstance
@@ -308,7 +302,7 @@ public theorem exists_common_bigEtaleSite {ι : Type v} [Small.{u} ι]
     ∃ C : AlgebraicGeometry.BigEtaleSite.{u},
       ∀ i, (B i).cutoff ≤ C.cutoff ∧ (B i).coveringBound ≤ C.coveringBound := by
   classical
-  obtain ⟨κ, hℵκ, hstrong, hcof, hκ⟩ :=
+  obtain ⟨κ, hκcut, hκ⟩ :=
     exists_common_schemeCutoff (fun i => (B i).cutoff)
   let IsCov := AlgebraicGeometry.IsEtaleCovering (κ := κ)
   have hsite : IsSite IsCov := isSite_etaleCutoff κ
@@ -320,9 +314,7 @@ public theorem exists_common_bigEtaleSite {ι : Type v} [Small.{u} ι]
     { S₀ := ∅
       small_S₀ := inferInstance
       cutoff := κ
-      aleph0_lt_cutoff := hℵκ
-      cutoff_isStrongPrelimit := hstrong
-      aleph0_lt_cutoff_cof := hcof
+      isBigSchemeCutoff := hκcut
       mem_cutoff_of_mem := by simp
       initialCoverings := Cov₀
       small_initialCoverings := inferInstance

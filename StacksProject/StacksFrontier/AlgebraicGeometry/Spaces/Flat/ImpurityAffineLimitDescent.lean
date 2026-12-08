@@ -177,9 +177,10 @@ limit-descent route — of Stacks 07SF and the results proved from it — and no
 and either of two *incomparable* packages supplies it.
 
 * The left one is the source's own bookkeeping: fewer objects and fewer morphisms than the
-  cofinality of the cutoff. Its drawback is that `AlgebraicGeometry.exists_size_cutoff`
-  produces a cutoff of cofinality `ℵ₁`, so on that site it asks for a countable system, and the
-  systems of affine neighbourhoods presenting `Spec 𝒪_{V, v}` are not countable.
+  cofinality of the cutoff. Its drawback is that
+  `AlgebraicGeometry.exists_schemeBelow_countable_limits_colimits` produces a cutoff of cofinality
+  `ℵ₁`, so on that site it asks for a countable system, and the systems of affine neighbourhoods
+  presenting `Spec 𝒪_{V, v}` are not countable.
 * The middle one trades that for a bound by the cutoff itself — on the number of objects, and
   on all the morphism types by a single cardinal — at the cost of asking the transition
   morphisms of the system to be monomorphisms. All the cardinality steps of the route then
