@@ -11,8 +11,8 @@ the method, on `main` at AxiomMath `f56a316`, in the library as `FourierMukaiSpa
 | constants | all | named in `AXIOMMATH_MAP.md` or `AXIOMMATH_TAGS.md` | with a Stacks tag |
 |---|---|---|---|
 | the library's | 528 | | |
-| AxiomMath's, on the interface | 166 | 57 | 50 |
-| AxiomMath's, in the interior | 935 | 16 | 74 |
+| AxiomMath's, on the interface | 166 | 166 | 50 |
+| AxiomMath's, in the interior | 935 | 90 | 74 |
 
 * The roots are the 225 tagged declarations of `FourierMukai` and `FourierMukaiSpaces`.  The 85
   numbered results proved in `FourierMukaiFull` are not among them: that library needs the full
@@ -22,9 +22,10 @@ the method, on `main` at AxiomMath `f56a316`, in the library as `FourierMukaiSpa
   project's: 1 036 definitions, 31 inductive types with their 31 constructors, and 3 opaque
   constants; no axiom.
 * The interface, the 166 AxiomMath constants that the library's statements and definitions name,
-  is where the review starts; 109 of them are not yet named in the review list
-  [`results/AXIOMMATH_MAP.md`](../../results/AXIOMMATH_MAP.md).  The interior is what they unfold
-  to.
+  is where the review starts; each has a row and a verdict in the review list
+  [`results/AXIOMMATH_MAP.md`](../../results/AXIOMMATH_MAP.md), parts A and B.  The interior is
+  what they unfold to; the 90 interior constants the review list names are those the rows of the
+  interface mention.
 * The library's 528 constants include 89 propositions `…Input` and `…Statement`, the premises
   that wave A removes; the rest are the library's own definitions, which the `Defs.lean` files of
   wave A gather for the comparator.
