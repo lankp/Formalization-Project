@@ -233,7 +233,8 @@ Mathlib and AxiomMath.  The one row that is not a result is GL26's open Question
 
 ## LP26, *Gluing weak approximability along recollements*
 
-Complete: §2–§4 and Theorem 1.1 are proved for triangulated categories in
+§2–§4 and Theorem 1.1 are proved for triangulated categories, except items (1), (2), (4) of
+Lemma 4.3, whose statements are not yet the printed ones (the row below), in
 `FourierMukai/WeakApproximability/`; §5 and Corollary 1.2 over algebraic spaces in
 `FourierMukai/WeakApproximability/AlgebraicSpace/`.
 
@@ -248,7 +249,7 @@ Complete: §2–§4 and Theorem 1.1 are proved for triangulated categories in
 | Lem 3.5 | `lem:hom_vanishing` | P | `eq_zero_of_le_neg_of_le_zero_eq_coprod` (`FourierMukai/WeakApproximability/AisleVanishing.lean`). |
 | Setup 4.1 | `setup:recollement` | D | `Recollement` (`FourierMukai/WeakApproximability/Recollement.lean`). |
 | Lem 4.2 | `lem:glued` | P | `le_eq_gluedLe` (aisles), `le_iStar_obj_of_le`, `le_jStar_obj_of_le`, `le_iLower_obj_of_le`, `le_jShriek_obj_of_le` (`FourierMukai/WeakApproximability/GluedTExact.lean`). |
-| Lem 4.3 | `lem:normalize` | P | (1) (`lem:normalize1`): `exists_nonneg_le_jStar_obj` (`FourierMukai/WeakApproximability/GluedNormalization.lean`); (2): `isCompactAb_and_isGenerator_biprod_shift_jShriek`; (3): `le_zero_eq_gluedLe_of_le_zero_eq_coprod` (`FourierMukai/WeakApproximability/GluedAisle.lean`); (4): `eventuallyHomZero_biprod_shift_jShriek` (`FourierMukai/WeakApproximability/GluedNormalization.lean`). |
+| Lem 4.3 | `lem:normalize` | C | Items (1), (2), (4) are not yet the printed statements (found by the comparator pilot): (1) `exists_nonneg_le_jStar_obj` and (4) `eventuallyHomZero_biprod_shift_jShriek` assume `IsClassicalGeneratorOnCompacts G'`, which the manuscript derives from "compact generator" by Stacks 09SR, and (1) assumes `IsGenerator GU` (the shifts of `GU` separate morphisms), which is strictly stronger than the manuscript's generator (`IsPaperGenerator`: $\operatorname{Hom}(G[n],E)=0$ for all $n$ implies $E\cong 0$); (2) `isCompactAb_and_isGenerator_biprod_shift_jShriek` assumes and concludes `IsGenerator`, so it neither implies nor follows from the printed item.  To do: the three items with `IsCompactAb` and `IsPaperGenerator` only, 09SR taken from AxiomMath.  (1) (`lem:normalize1`): `exists_nonneg_le_jStar_obj` (`FourierMukai/WeakApproximability/GluedNormalization.lean`); (2): `isCompactAb_and_isGenerator_biprod_shift_jShriek`; (3): `le_zero_eq_gluedLe_of_le_zero_eq_coprod` (`FourierMukai/WeakApproximability/GluedAisle.lean`); (4): `eventuallyHomZero_biprod_shift_jShriek` (`FourierMukai/WeakApproximability/GluedNormalization.lean`). |
 | Setup 4.4 | `setup:standing` | D | `PaperM2.GluingSetup` (`FourierMukai/WeakApproximability/AisleLiftSetup.lean`). |
 | Def 4.5 | `def:lift` | D | `PLift` (`FourierMukai/WeakApproximability/PLift.lean`). |
 | Lem 4.6 | `lem:onecell` | P | `PaperM2.nonempty_pLift_shift_iStar_obj` (`FourierMukai/WeakApproximability/AisleLift.lean`). |
