@@ -60,10 +60,10 @@ tagged declarations of the three roots as roots; its list is
 * Every constant of the interface has a row of its own in the review list (parts A and B), and so
   has every tagged constant of the interior (part B′), with 3 untagged ones.
 * [`INTERIOR.md`](INTERIOR.md) reads the other 974 constants of the interior, all untagged, from
-  their bodies, in 918 rows: 915 *as stated* and 3 *to check*.  Two of these are the derived-tensor-product
-  structures, each a derived functor with its comparison map, for which AxiomMath lacks the
-  theorem that such a datum is unique up to a unique isomorphism compatible with the comparison
-  map; the four rows of part B′ built from a datum are stated relative to it, and the library
-  uses only the canonical datum.
+  their bodies, in 918 rows: 915 *as stated* and 3 *to check*.  Two of these are the
+  derived-tensor-product structures, each a derived functor with its comparison map, for which
+  AxiomMath lacks the theorem that such a datum is unique up to a unique isomorphism compatible
+  with the comparison map; the four rows of part B′ built from a datum are stated relative to it,
+  and the library uses only the canonical datum.
 * Every AxiomMath constant of the trusted base thus has a row of its own: none is marked `-` in
-  the list once the audit is rerun.
+  either list.
