@@ -5,6 +5,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Const
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.RightTExactness
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedHomOfAHomotopyColimit
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedSectionsOnDerivedObjects
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedSectionsTargetNaturality
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedTensorDual
 public import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedCompositionPerfect
 public import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedTensorHomDiagonalPerfect
@@ -29,9 +30,8 @@ The canonical map is `AlgebraicGeometry.RingedSite.derivedTensorDualToSheafHom`:
 composition of Stacks 0A98 at intermediate object the structure sheaf, after `M` has been
 identified with `RSheafHom(O, M)`. Its invertibility for a perfect `K` is
 `AlgebraicGeometry.RingedSite.isIso_derivedTensorDualToSheafHom_of_isPerfect`, proved by the
-local-to-global argument of the source: the question is local
-on the site, so `K` may be taken strictly perfect, and then the two sides are computed
-degreewise.
+local-to-global argument of the source: the question is local on the site, so `K` may be taken
+strictly perfect, and then the two sides are computed degreewise.
 
 ## Main definitions
 
@@ -48,6 +48,12 @@ degreewise.
   isomorphism is natural in `M`, which is the functoriality the source asserts.
 * `AlgebraicGeometry.RingedSite.derivedDualTensorSheafHomIso_naturality_dual`: it is also
   contravariantly natural in `K`, between perfect objects.
+* `AlgebraicGeometry.RingedSite.derivedDualTensorGlobalSectionsEquiv_apply`: **Stacks 08JJ**, the
+  identification on global sections is the map `derivedTensorDualGlobalSectionsMap` that the
+  canonical map of Stacks 08JD induces.
+* `AlgebraicGeometry.RingedSite.derivedDualTensorGlobalSectionsEquiv_naturality` and
+  `…_naturality_dual`: that identification is natural in `M` and contravariantly natural in `K`,
+  between perfect objects.
 
 ## Implementation notes
 
@@ -211,6 +217,78 @@ def derivedDualTensorGlobalSectionsEquiv
       ((derivedModuleGlobalSections X).mapIso
         (derivedDualTensorSheafHomIso X K M hK))).addCommGroupIsoToAddEquiv).trans
     (derivedSheafHomGlobalSectionsEquiv X K M)
+
+omit [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
+/-- **Stacks 08JJ: the identification on global sections is the map of Stacks 08JD.** The
+isomorphism `H⁰(C, M ⊗^L_O K^∨) = Hom_{D(O)}(K, M)` of `derivedDualTensorGlobalSectionsEquiv` is
+the map `derivedTensorDualGlobalSectionsMap` that the canonical map of Stacks 08JD induces on
+degree-zero global hypercohomology. -/
+@[simp]
+theorem derivedDualTensorGlobalSectionsEquiv_apply
+    (K M : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
+    (hK : X.IsPerfect K)
+    (z : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+      ((derivedModuleGlobalSections X).obj
+        (((Stacks.SheafOfModules.derivedTensorProductFunctor X).obj M).obj
+          (derivedDual X K))) : Type u)) :
+    derivedDualTensorGlobalSectionsEquiv X K M hK z =
+      derivedTensorDualGlobalSectionsMap X (Stacks.SheafOfModules.canonicalDerivedTensorProduct X)
+        K M z :=
+  rfl
+
+omit [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
+/-- **Stacks 08JJ: the identification on global sections is functorial in `M`.** For
+`f : M ⟶ M'` the isomorphism `H⁰(C, M ⊗^L_O K^∨) = Hom_{D(O)}(K, M)` carries the map induced by
+`f` on degree-zero global hypercohomology to postcomposition with `f`. -/
+@[stacks 08JJ "the identification H⁰(C, M ⊗^L_O K^∨) = Hom_{D(O)}(K, M) is functorial in M"]
+theorem derivedDualTensorGlobalSectionsEquiv_naturality
+    (K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
+    (hK : X.IsPerfect K)
+    {M M' : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))}
+    (f : M ⟶ M')
+    (z : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+      ((derivedModuleGlobalSections X).obj
+        (((Stacks.SheafOfModules.derivedTensorProductFunctor X).obj M).obj
+          (derivedDual X K))) : Type u)) :
+    derivedDualTensorGlobalSectionsEquiv X K M' hK
+        ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+          ((derivedModuleGlobalSections X).map
+            (((Stacks.SheafOfModules.derivedTensorProductFunctor X).map f).app
+              (derivedDual X K))) z) =
+      derivedDualTensorGlobalSectionsEquiv X K M hK z ≫ f :=
+  derivedTensorDualGlobalSectionsMap_naturality X
+    (Stacks.SheafOfModules.canonicalDerivedTensorProduct X) K f z
+
+omit [∀ V : X.C, (X.J.over V).HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})] in
+/-- **Stacks 08JJ: the identification on global sections is contravariantly functorial in the
+dualized object.** For a morphism `g : K' ⟶ K` of perfect objects, the isomorphism
+`H⁰(C, M ⊗^L_O K^∨) = Hom_{D(O)}(K, M)` carries the map induced by the dual `g^∨ : K^∨ ⟶ K'^∨`
+on degree-zero global hypercohomology to precomposition with `g`. -/
+theorem derivedDualTensorGlobalSectionsEquiv_naturality_dual
+    {K K' : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))}
+    (hK : X.IsPerfect K) (hK' : X.IsPerfect K')
+    (M : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
+    (g : K' ⟶ K)
+    (z : ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).obj
+      ((derivedModuleGlobalSections X).obj
+        (((Stacks.SheafOfModules.derivedTensorProductFunctor X).obj M).obj
+          (derivedDual X K))) : Type u)) :
+    derivedDualTensorGlobalSectionsEquiv X K' M hK'
+        ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+          ((derivedModuleGlobalSections X).map
+            (((Stacks.SheafOfModules.derivedTensorProductFunctor X).obj M).map
+              (((derivedSheafHomBifunctor X).map g.op).app (derivedStructureSheaf X)))) z) =
+      g ≫ derivedDualTensorGlobalSectionsEquiv X K M hK z := by
+  have hsq := congrArg (fun m ↦ (DerivedCategory.homologyFunctor AddCommGrpCat.{u} 0).map
+    ((derivedModuleGlobalSections X).map m))
+    (derivedDualTensorSheafHomIso_naturality_dual X hK hK' M g)
+  simp only [Functor.map_comp] at hsq
+  have hz := ConcreteCategory.congr_hom hsq z
+  simp only [ConcreteCategory.comp_apply] at hz
+  rw [derivedDualTensorGlobalSectionsEquiv_apply, derivedDualTensorGlobalSectionsEquiv_apply,
+    derivedTensorDualGlobalSectionsMap_apply, derivedTensorDualGlobalSectionsMap_apply]
+  exact (congrArg (derivedSheafHomGlobalSectionsEquiv X K' M) hz).trans
+    (derivedSheafHomGlobalSectionsEquiv_naturality_source_homologyMap X M g _)
 
 end AlgebraicGeometry.RingedSite
 

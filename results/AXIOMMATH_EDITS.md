@@ -18,6 +18,10 @@ and leaves this list when a merge of `upstream` brings it.
 | same | `derivedDualTensorSheafHomIso_naturality`, `…_naturality_dual` | statements kept, proved from the naturalities of the canonical map | 08JJ | to offer |
 | same | `derivedDualTensorGlobalSectionsEquiv` | the tag's text loses its disclaimer (it is now built from the canonical map) | 08JJ | to offer |
 | same | `comp_square_row` (private), imports | removed (no use left); imports of `DerivedHomOfAHomotopyColimit` and `DerivedCompositionPerfect` added | 08JJ | to offer |
+| same | `RingedSite.derivedDualTensorGlobalSectionsEquiv_apply` | new `@[simp]` theorem: the equivalence is `derivedTensorDualGlobalSectionsMap` at the canonical datum (`rfl`) | 08JJ (the isomorphism on H⁰ is the map 08JD induces) | to offer |
+| same | `RingedSite.derivedDualTensorGlobalSectionsEquiv_naturality` | new theorem, `@[stacks 08JJ "the identification H⁰(C, M ⊗^L_O K^∨) = Hom_{D(O)}(K, M) is functorial in M"]` | 08JJ ("functorial … for M") | to offer |
+| same | `RingedSite.derivedDualTensorGlobalSectionsEquiv_naturality_dual` | new theorem: contravariant naturality in perfect `K` | 08JJ | to offer |
+| same | imports | `+ InternalHom.DerivedSectionsTargetNaturality` | 08JJ | to offer |
 | `StacksFrontier/CategoryTheory/Sites/Cohomology/Perfect/DualTensorSheafHomMap.lean` | `derivedDualTensorSheafHomTrans`, `…_app_app` | the components are the canonical maps of 08JD; `import all` dropped | 08JJ, 08JD | to offer |
 | same | `derivedDualTensorSheafHomMap`, `…_natural`, `…_natural_dual`, `isIso_derivedDualTensorSheafHomMap_of_isPerfect` | removed (the diagonal map; no use left) | 08JJ | to offer |
 | `StacksFrontier/AlgebraicGeometry/Spaces/Perfect/HomotopyColimitDualSections.lean` | `isIso_smallEtaleTensorDualHomTrans_app_of_isPerfect` | the proof uses `isIso_derivedTensorDualToSheafHom_of_isPerfect` | 08JJ | to offer |
