@@ -13,7 +13,7 @@ the method, on `main` at AxiomMath `f56a316` with the corrections of
 |---|---|---|---|
 | the library's | 528 | | |
 | AxiomMath's, on the interface | 166 | 166 | 50 |
-| AxiomMath's, in the interior | 919 | 168 | 78 |
+| AxiomMath's, in the interior | 919 | 183 | 78 |
 
 * The roots are the 225 tagged declarations of `FourierMukai` and `FourierMukaiSpaces`.  The
   numbered results proved in `FourierMukaiFull` are covered by the audit of the whole library
@@ -25,7 +25,7 @@ the method, on `main` at AxiomMath `f56a316` with the corrections of
 * The interface, the 166 AxiomMath constants that the library's statements and definitions name,
   is where the review starts; each has a row and a verdict in the review list
   [`results/AXIOMMATH_MAP.md`](../../results/AXIOMMATH_MAP.md), parts A and B.  The interior is
-  what they unfold to.  The review list names 168 interior constants: the 78 with a Stacks tag,
+  what they unfold to.  The review list names 183 interior constants: the 78 with a Stacks tag,
   each with a row in part B′, and those the rows of parts A, B and B′ mention.
 * The library's 528 constants include 89 propositions `…Input` and `…Statement`, the premises
   that wave A removes; the rest are the library's own definitions, which the `Defs.lean` files of
@@ -47,13 +47,22 @@ declarations of the three roots as roots; its list is
 |---|---|---|---|
 | the library's | 687 | | |
 | AxiomMath's, on the interface | 201 | 201 | 62 |
-| AxiomMath's, in the interior | 1 075 | 201 | 98 |
+| AxiomMath's, in the interior | 1 075 | 219 | 98 |
 
 * All 1 276 AxiomMath constants are in `StacksFrontier`, none in `StacksCore`: 1 179 definitions
   (the library's included), 47 inductive types with their 47 constructors, 3 opaque constants; no
   axiom.
 * The library's 687 constants include 119 propositions `…Input` and `…Statement`.
-* Every constant of the interface has a row in the review list (parts A and B), and so has every
-  tagged constant of the interior (part B′).  The counts of constants named are recounted on
-  the list from the review list as it stands; the last column of the list itself is rewritten
-  when the audit is rerun in the full build.
+* Every constant of the interface has a row of its own in the review list (parts A and B), and so
+  has every tagged constant of the interior (part B′): checked by full names, each resolved from
+  the AxiomMath column of a row.  The counts of constants named below use the matching of
+  `TrustedBase.lean`, which also counts a constant whose short name occurs anywhere in the list,
+  even inside a path (`Perfect/…` for `AlgebraicGeometry.Perfect`).
+  The counts of constants named are recounted on the list from the review list as it stands; the
+  last column of the list itself is rewritten when the audit is rerun in the full build.
+* The 874 untagged constants of the interior that no row names are read from their bodies in
+  [`INTERIOR.md`](INTERIOR.md), in 821 rows: 818 *as stated* and 3 *to check*.  Two of these are
+  the derived-tensor-product structures, each a derived functor with its comparison map, for
+  which AxiomMath lacks the theorem that such a datum is unique up to a unique isomorphism
+  compatible with the comparison map; the four rows of part B′ built from a datum are stated
+  relative to it, and the library uses only the canonical datum.
