@@ -25,12 +25,13 @@ The root imports are [`FourierMukai.lean`](FourierMukai.lean) (Mathlib only),
 lake exe cache get                # Mathlib
 lake build                        # the modules on Mathlib alone
 lake build FourierMukaiSpaces     # algebraic spaces: ~6 700 AxiomMath modules, about an hour
-lake build FourierMukaiFull       # everything: ~19 000 AxiomMath modules, ~12 h, 16 GB + 16 GB swap
+lake build FourierMukaiFull       # everything: ~19 000 AxiomMath modules, ~17 h, 16 GB + 16 GB swap
 scripts/verify_all.sh             # builds, axiom audits, pinned statements, tags against the TeX
 ```
 
-AxiomMath/Stacks is in [`StacksProject/`](StacksProject/), unchanged, as a Lake path dependency;
-nothing but Mathlib is fetched.
+AxiomMath/Stacks is in [`StacksProject/`](StacksProject/) as a Lake path dependency, at upstream's
+commit `f56a316` with the corrections listed in
+[`results/AXIOMMATH_EDITS.md`](results/AXIOMMATH_EDITS.md); nothing but Mathlib is fetched.
 
 ## Project charter
 

@@ -16,4 +16,4 @@ this list.  Status codes as in `COVERAGE.md`.
 
 | # | label | status | where / note |
 |---|---|---|---|
-| Question 1.1 | `question:main` | – | An open question of the paper, not a result. |
+| Question 1.1 | `question:main` | – | An open question of GL26, not a result. |

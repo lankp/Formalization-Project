@@ -3,7 +3,7 @@
 
     python3 scripts/coverage_row.py <label> "<status>" "<note>"
 
-Labels are unique across both papers (numbers are not: GL26 and LP26 both have a Lemma 5.7),
+Labels are unique across the manuscripts (numbers are not: two manuscripts can have a Lemma 5.7),
 so always address a row by its label.  Fails unless exactly one row carries the label.
 """
 import os, re, sys

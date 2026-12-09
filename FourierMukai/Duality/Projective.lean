@@ -18,10 +18,10 @@ import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
 /-!
 # Projective compactification of a morphism between affine schemes
 
-A step of GL26 **Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`): a morphism of finite
-type between affine schemes factors as an open immersion followed by a proper (indeed projective) morphism
-(`exists_isOpenImmersion_isProper_of_isAffine`): it is quasi-affine, the structure sheaf of the
-affine target is ample (Stacks 01QE), so it is H-quasi-projective (AxiomMath's
+A step of GL26 **Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`): a morphism of finite type
+between affine schemes factors as an open immersion followed by a proper (indeed projective)
+morphism (`exists_isOpenImmersion_isProper_of_isAffine`): it is quasi-affine, the structure sheaf of
+the affine target is ample (Stacks 01QE), so it is H-quasi-projective (AxiomMath's
 `isHQuasiProjective_of_isAmple_base_of_isQuasiAffineHom`, with `immersionTwistGapUniform`), and an
 H-quasi-projective morphism is an open immersion into a projective one (the closure in `ℙⁿ`).
 

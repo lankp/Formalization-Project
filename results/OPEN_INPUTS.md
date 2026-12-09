@@ -5,8 +5,8 @@ takes as an argument in place of a proof (`…Input`, `…Interface`, and the fe
 the same kind).  The open ones live in the older layer `FourierMukai/Scheme/` (abstract
 interfaces, affine models, and the repository's own scheme model `Dqc X`, `DqcSupported X Z`,
 `SchemeD X` built on Mathlib's `DerivedCategory X.Modules`).  They are open items, not permitted
-inputs (`AGENTS.md`, hard rule 2), and no result of GL26 or LP26 depends on them: no declaration
-that `results/COVERAGE.md` or a `@[paper]` tag names for a numbered result of GL26 or LP26 takes
+inputs (`AGENTS.md`, hard rule 2), and no numbered result of a formalized manuscript depends on them: no declaration
+that `results/COVERAGE.md` or a `@[paper]` tag names for a numbered result of a manuscript takes
 one of the open inputs below.  The only named `Prop` of `FourierMukai/` among the hypotheses of a
 tagged declaration is `StacksInterface.Tag09SN` (Stacks 09SN), taken by the variants of GL26
 Lemmas 2.4 and 2.5 tagged `"Stacks 09SN as a hypothesis"`; `Spaces.Stacks.tag09SN` proves it from

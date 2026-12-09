@@ -3,7 +3,7 @@
 
 Everything is computed from files in the repository, so anyone can regenerate and
 check it:
-  * results/COVERAGE.md          per-result status of GL26 and LP26 (status codes P C H T D —)
+  * results/COVERAGE.md          per-result status of the formalized manuscripts (status codes P C H T D —)
   * results/statement-baseline.txt   the pinned headline declarations and their axioms
   * the Lean sources              module and line counts, `sorry` occurrences
 
@@ -66,11 +66,11 @@ def render():
          '(`results/COVERAGE.md`, `results/statement-baseline.txt`, the Lean sources); '
          'regenerate with `python3 scripts/progress.py`.  Do not edit by hand.', '',
          f'Generated from commit `{head}`.', '',
-         '## Numbered results of the two papers', '',
+         '## Numbered results of the formalized manuscripts', '',
          'Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result proved with '
          'nothing assumed beyond Mathlib and AxiomMath; `COVERAGE.md` names the declaration per row, and '
-         'each difference from the papers is stated in the docstring of the result.', '',
-         '| paper | ' + ' | '.join(CODES) + ' | total |', '|---|' + '---:|' * (len(CODES) + 1)]
+         'each difference from the manuscripts is stated in the docstring of the result.', '',
+         '| manuscript | ' + ' | '.join(CODES) + ' | total |', '|---|' + '---:|' * (len(CODES) + 1)]
     for p in ('GL26', 'LP26'):
         c = cov[p]; L.append(f'| {p} | ' + ' | '.join(str(c[k]) for k in CODES) + f' | {sum(c.values())} |')
     L += ['', '| code | meaning |', '|---|---|'] + [f'| {k} | {NAMES[k]} |' for k in CODES]

@@ -635,6 +635,8 @@ module-docstring	FourierMukai/Scheme/SpaltensteinCanonicalTruncation.lean	1
 module-docstring	FourierMukai/WeakApproximability/AisleVanishing.lean	1
 module-docstring	artifacts/scheme-usage/SchemeUse.lean	1
 module-docstring	coordination/scripts/measure/Cone.lean	1
+warning:linter.unusedVariables	FourierMukai/BaseChange/Adjoints/UpperShriekBaseChange.lean	1
+warning:linter.unusedVariables	FourierMukai/WeakApproximability/AlgebraicSpace/Discharge.lean	1
 warning:module-system-import	FourierMukai/BaseChange/Adjoints/BetaIso.lean	1
 warning:module-system-import	FourierMukai/BaseChange/Adjoints/MonoidalMate.lean	2
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/CellApproximation.lean	1

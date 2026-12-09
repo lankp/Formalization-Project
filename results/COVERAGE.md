@@ -1,9 +1,8 @@
-# Coverage: every numbered result of GL26 and LP26 against the tree
+# Coverage: every numbered result of the formalized manuscripts against the tree
 
 One row per numbered result (theorem, proposition, corollary, lemma, definition, setup) of each
-paper, with the two remarks of GL26 that its proofs use.  Numbers are those LaTeX prints for the
-authors' current versions (`manuscripts/GL26/main.tex`, `manuscripts/LP26/main.tex`, read by
-`scripts/tags.py`); TeX labels are the stable identifiers.  Each row names the declaration that
+formalized manuscript, with the remarks that its proofs use.  Numbers are those LaTeX prints for
+the authors' current versions (`manuscripts/<KEY>/main.tex`, read by `scripts/tags.py`); TeX labels are the stable identifiers.  Each row names the declaration that
 carries the statement as printed, its tagged variants, the declarations a reader needs to follow
 the proof, and the files that hold them.
 "Unconditional" means that nothing is assumed beyond Mathlib and AxiomMath; declarations in
@@ -18,7 +17,7 @@ where the two disagree, `TAGS.md` is right and this file is corrected.
 
 | code | meaning |
 |---|---|
-| **P** | proved, `sorry`-free, with no hypotheses beyond the paper's (possibly in a categorical form of the statement) |
+| **P** | proved, `sorry`-free, with no hypotheses beyond the manuscript's (possibly in a categorical form of the statement) |
 | **C** | proved, conditional on named inputs carried as structure fields or hypotheses |
 | **H** | not proved; appears only as an interface field or hypothesis that other results consume |
 | **T** | stated as a target (`...Statement : Prop`, `FourierMukai/Statements/Main.lean`), not proved |
@@ -36,13 +35,13 @@ where the two disagree, `TAGS.md` is right and this file is corrected.
 
 Every numbered result is proved, the geometric ones over algebraic spaces on AxiomMath's
 definitions and the categorical ones in the generality of their rows, with nothing assumed beyond
-Mathlib and AxiomMath.  The one row that is not a result is the paper's open Question 1.1.
+Mathlib and AxiomMath.  The one row that is not a result is GL26's open Question 1.1.
 
 ### §1 Introduction
 
 | # | label | status | note |
 |---|---|---|---|
-| Question 1.1 | `question:main` | – | An open question of the paper, not a result. |
+| Question 1.1 | `question:main` | – | An open question of GL26, not a result. |
 | Thm 1.2 | `thm:fm_locus` | P | **Over algebraic spaces, unconditional, as stated**: `isOpen_FMLocus_fmLocus_and_preimage_eq_unconditional : FMLociIsOpenAndBaseChangeStatement` (`FourierMukai/Openness/LociFromRelativeDualizingDischarge.lean`; statement in `FourierMukai/Statements/Main.lean`), from `Openness.isOpen_FMLocus_fmLocus_and_preimage_eq_of_relativeDualBaseChange` (`FourierMukai/Openness/LociFromRelativeDualizing.lean`, Lemma 9.2 as premise) and `isOpen_FMLocus_fmLocus_and_preimage_eq_of_isOpen_of_preimage_eq` (`FourierMukai/Openness/FourierMukaiLocus.lean`). |
 | Thm 1.3 | `thm:stacky_all_coincide` | P | **Over algebraic spaces, unconditional, as stated**: `isRelativelyPerfect_tfae_unconditional : IsRelativelyPerfectTFAEStatement` (`FourierMukai/BaseChange/Properness/CoherentTestObjectsDischarge.lean`; statement in `FourierMukai/Statements/Main.lean`), from `Properness.isRelativelyPerfect_tfae_of_closedPointResidue` (`FourierMukai/BaseChange/Properness/CoherentTestObjects.lean`) with its premise `ClosedPointResidueStatement` (a closed point of a Noetherian space has a closed-immersion representative, Stacks 0H1R, 0H1U, and `Ri_*𝒪` is pseudo-coherent, Stacks 0CTR) proved by `closedPointResidue`.  Steps: `isRelativelyPerfect_iff_isQuasiPerfect_of_isPseudoCoherent` ((1)⇔(3), Proposition 6.2), `dbCoh_tensorObj_pull_of_isRelativelyPerfect` ((1)⇒(2)), `isQuasiPerfect_of_dbCoh_tensor` ((2)⇒(3): projection formula, Lemma 3.3, Lemma 6.7, Proposition 3.12). |
 | Cor 1.4 | `cor:preservation` | P | **Over algebraic spaces, unconditional, as stated** (both equivalences): `Section6.isRelativelyPerfect_iff_transformOver_preserves_unconditional` (`FourierMukai/BaseChange/BoundedCoherent/BaseChangeCoherentDischarge.lean`), from `Dbcoh.isRelativelyPerfect_iff_transformOver_preserves_of_isRelativelyPerfect_tfae` (`FourierMukai/BaseChange/BoundedCoherent/PreservationCriterion.lean`; Propositions 5.6, 6.2, 6.8 and Theorem 1.3), with `transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect` ((1)⇒(2)) and `isRelativelyPerfect_snd_iff_transformOver_preserves_perf` (the `p₂` half).  Non-vacuity: `nonVacuity_isRelativelyPerfect_iff_transformOver_preserves_dbCoh` (`FourierMukai/BaseChange/BoundedCoherent/NonVacuity.lean`). |

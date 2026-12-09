@@ -57,7 +57,7 @@ the preprints cite is in [`results/AXIOMMATH_TAGS.md`](results/AXIOMMATH_TAGS.md
 
 ## Where the subjects are
 
-One folder per subject, broadly in the order of GL26; the sources column names the sections of the
+One folder per subject; the sources column names the sections of the
 preprints a folder formalizes.
 
 | Folder | Subject | Sources |

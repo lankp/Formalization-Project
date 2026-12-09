@@ -10,11 +10,11 @@ the one that is out of date and say so in the commit message.  Comments in the c
 ## Mathematical Fidelity
 
 **The preprints are the source of truth.**  The project formalizes the maintainer's preprints
-(GL26, LP26 and later ones), in the authors' current versions in `manuscripts/<KEY>/main.tex`,
-with everything their proofs need.  GL26 and LP26 are correct as stated: a Lean rendering that
-turns out false or vacuous is refuted in the tree, and does not show the paper wrong.  Never
+(registered in `sources.toml`), in the authors' current versions in `manuscripts/<KEY>/main.tex`,
+with everything their proofs need.  A manuscript is correct as stated: a Lean rendering that
+turns out false or vacuous is refuted in the tree, and does not show the manuscript wrong.  Never
 weaken a definition or a statement to make a proof easier; if a proof needs a stronger
-hypothesis than the paper, the proof strategy is wrong.
+hypothesis than the manuscript, the proof strategy is wrong.
 
 Working principles:
 
@@ -116,7 +116,7 @@ scripts/verify_all.sh --full            # also FourierMukaiFull: on the full bui
 - AxiomMath's modules build into `StacksProject/.lake/build`; Mathlib and its dependencies are
   in `.lake/packages`.  `python3 -I scripts/axiommath/built.py StacksProject <Module>` lists the
   AxiomMath modules of a target not yet built.
-- `FourierMukaiFull` needs the full AxiomMath build (~19 000 modules, ~12 h, 16 GB + 16 GB
+- `FourierMukaiFull` needs the full AxiomMath build (~19 000 modules, ~17 h, 16 GB + 16 GB
   swap).  One heavy build at a time per container.
 - After a container restart (`uptime`) the build needs swap and `vm.max_map_count=262144`, else
   imports fail with "failed to read file ...olean".  The session-start hook in
@@ -288,7 +288,7 @@ Reference Documentation" of Lean's style guide; where this file is silent, those
   `@[paper GL26 "lem:left_adjoint"]`, optionally with a third string for a part or a variant;
   a source without TeX labels is tagged by number (`@[paper ST01 "2.10"]`).  Stacks results
   carry `@[stacks XXXX]`.
-- Exactly one declaration per tag (and part) is the paper's result, in the file of its subject.
+- Exactly one declaration per tag (and part) is the source's result, in the file of its subject.
   Its docstring begins with the number and label (`**Lemma 7.4** (`lem:morph_adj`)`), quotes the
   printed statement in a paragraph `Source statement: …`, and says how the two relate when they
   differ.
@@ -307,7 +307,7 @@ repository is fetched except Mathlib.  The layout (`FORMALIZATION.md` maps each 
 to the sections of the preprints):
 
 ```
-FourierMukai/                      the library, one folder per subject, in the order of GL26
+FourierMukai/                      the library, one folder per subject
   ForMathlib/                      general results at Mathlib's paths and in its namespaces
   ForStacks/                       general results about AxiomMath's definitions, at its paths
                                    and in its namespaces (candidates for upstream)
@@ -427,7 +427,7 @@ against this file, and the `improve` skill (`.claude/skills/improve/`) golfs pro
 ## Reporting & Documentation
 
 - Audits include the actual declarations and the proposed text, not just paths and line
-  numbers, and quote the paper rather than paraphrase it.  Audit notes go to `artifacts/`.
+  numbers, and quote the source rather than paraphrase it.  Audit notes go to `artifacts/`.
 - **Documentation describes the current state only**, in the present tense: no history, no
   dates of decisions (git keeps them, and the commit messages give the reasons).  Every
   Markdown file is brought up to date after each finished task, and what is outdated, repeated

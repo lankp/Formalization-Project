@@ -18,7 +18,7 @@ manuscript, proved along the manuscript's route, and tagged with its TeX label
 (`@[paper GL26 "label"]`).  Where a Lean result is more general than printed, the printed
 statement has its own declaration and the general form is a tagged variant.  The
 result-by-result map is [`results/COVERAGE.md`](COVERAGE.md); the only item of
-[`results/TODO.md`](TODO.md) is the paper's open Question 1.1.
+[`results/TODO.md`](TODO.md) is GL26's open Question 1.1.
 
 | Section | Contents formalized |
 |---|---|
@@ -46,7 +46,7 @@ formalized, over algebraic spaces (Theorem 1.1, §5, Corollary 1.2).
 
 ## Parts of other works
 
-What the proofs of GL26 and LP26 need from other works, formalized here because neither Mathlib
+What the proofs of the formalized manuscripts need from other works, formalized here because neither Mathlib
 nor AxiomMath has it.
 
 * **Neeman**: Theorem 5.1 of *The Grothendieck duality theorem via Bousfield's techniques and

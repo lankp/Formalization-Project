@@ -1,11 +1,12 @@
-# GL26 and LP26 notions in AxiomMath/Stacks
+# Notions of the manuscripts in AxiomMath/Stacks
 
-For each geometric notion of GL26 §2.2–§2.4 (`sec:preliminaries_stacks`, `sec:prelim_fm_setup`,
-`sec:duality`) and of LP26 over algebraic spaces: the AxiomMath/Stacks declaration that the
-library builds on, its file and Stacks tag, whether it means what the paper means, and
-the repository declaration that renders the notion (parts A.0–A.8).  Part B reviews the other
+For each geometric notion that the formalized manuscripts and the literature they cite use
+(`sources.toml`): the AxiomMath/Stacks
+declaration that the library builds on, its file and Stacks tag, whether it means what the source
+means, and the repository declaration that renders the notion (parts A.0–A.8).  A row names
+the source and the place where the notion is used.  Part B reviews the other
 AxiomMath constants that the library's statements and definitions name.  Part C lists what the
-papers need beyond AxiomMath's definitions and where the repository builds it; part D gives the
+manuscripts need beyond AxiomMath's definitions and where the repository builds it; part D gives the
 build cost of the two libraries that import AxiomMath.
 
 The per-tag table is [`AXIOMMATH_TAGS.md`](AXIOMMATH_TAGS.md); the map from numbered results to
@@ -28,9 +29,11 @@ declarations is [`COVERAGE.md`](COVERAGE.md); the policy is
   proof; a morphism `f : X ⟶ Y` is a morphism of the full subcategory, and `f.hom` is the
   underlying natural transformation, to which all morphism properties are applied.  Repository
   declarations are in `RelativeFM.Spaces` unless qualified.
-* **Verdicts.**  *faithful*: means what GL26 means; *faithful (variant)*: equivalent to GL26's
-  notion by a theorem (the entry says where it is proved); *special case*: narrower than GL26's
-  notion; *different*: not GL26's notion; *absent*: no AxiomMath declaration.
+* **Verdicts.**  *faithful*: means what the source that uses the notion means (the manuscript,
+  or the Stacks Project where the row quotes it); *faithful (variant)*: equivalent to the
+  source's notion by a theorem (the entry says where it is proved); *special case*: narrower
+  than the source's notion; *different*: not the source's notion; *absent*: no AxiomMath
+  declaration.
 * An AxiomMath theorem outside the import closure of `FourierMukaiSpaces`
   (`scripts/axiommath/spaces-imports.txt`) enters it as a tagged input and is proved in
   `FourierMukaiFull` ([`STACKS_POLICY.md`](STACKS_POLICY.md)).  Where this file names such a
@@ -152,7 +155,7 @@ restrictions to `D_qc` are in `FourierMukai/AlgebraicSpace/Inputs.lean`.
 
 The core functors and the base change, projection formula and composition maps are natural
 transformations; 08IN, 08IR and 0E5I assert invertibility objectwise under hypotheses on the
-object, as the papers do.
+object, as the manuscripts do.
 
 ## A.5 Compactness and generation
 
@@ -202,7 +205,7 @@ does not use 0DKN: GL26's two notions are defined directly from `tensorObj`, `pu
 | `f^!` (Neeman 2023, Construction 9.4), `ρ`, `σ`, `χ` (`lem:neeman186`–`lem:neeman189`) | no `f^!` functor for spaces; the comparison map of 0E5P and its invertibility for perfect objects (0E5Q) are present | `DualityPullbackComparison.lean`, `DualityPullbackComparisonPerfectDual.lean` | **absent** as a functor (C.3) |
 | Grothendieck existence | `GrothendieckExistence/` | — | GL26 does not cite it. |
 
-## A.8 Further notions of GL26 §3, §6, §8–§12 and LP26
+## A.8 Further notions
 
 * **Tor amplitude and finite Tor dimension of objects.**  AxiomMath's
   `LocallyHasFiniteTorDimension` (site level) and, for spaces, `HasTorAmplitudeOnQuasicoherent`

@@ -20,7 +20,8 @@ git = "https://github.com/leanprover-community/mathlib4"
 rev = "v4.35.0"
 
 # AxiomMath/Stacks (https://github.com/AxiomMath/Stacks, Apache-2.0) is the folder
-# `StacksProject/`, merged from the remote `upstream` and left as upstream has it.  It is
+# `StacksProject/`, merged from the remote `upstream`, with the corrections of
+# `results/AXIOMMATH_EDITS.md` (`AGENTS.md`, hard rule 8).  It is
 # required by path, so nothing outside the repository is fetched except Mathlib.
 # Only `FourierMukaiSpaces` and `FourierMukaiFull` import it; the default targets do not.
 [[require]]

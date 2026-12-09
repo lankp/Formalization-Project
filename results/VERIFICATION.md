@@ -25,8 +25,8 @@ A result is proved only after all of:
 2. no `error` in the output;
 3. no `sorryAx`; the flattened `#print axioms` sets (`FourierMukaiTest/Audit.lean`,
    `FourierMukaiTest/AuditSpaces.lean`) are within `propext`, `Classical.choice`, `Quot.sound`;
-4. the statement is read against the source (for GL26 and LP26, the authors' current version in
-   `manuscripts/`) and the proof is read;
+4. the statement is read against the source (for a manuscript, the authors' current version in
+   `manuscripts/`; for the literature, the cited statement) and the proof is read;
 5. **non-vacuity**: every hypothesis-carrying notion is shown satisfiable by an example;
 6. the whole project builds;
 7. the pinned statements still match (below).
@@ -84,7 +84,7 @@ Lake where a trace does not match) are reused.  The checks:
    `results/statement-baseline*.txt`;
 5. **tags**: `scripts/tags.py` on the libraries built, against the numbered results of the TeX
    in `manuscripts/`: no unknown key, bad label, duplicate or unlabelled result, and with
-   `--full` no untagged result either (every numbered result of GL26 and LP26 has its
+   `--full` no untagged result either (every numbered result of the formalized manuscripts has its
    declaration with the statement as printed); **inputs** (with `--full`):
    every `def …Input : Prop` and `def …Statement : Prop` of `FourierMukaiSpaces` is proved,
    unconditionally, by a named declaration of `FourierMukaiFull`, or is listed as open in
