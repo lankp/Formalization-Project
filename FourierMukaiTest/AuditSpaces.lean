@@ -115,6 +115,7 @@ import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackNonVacuity
 import FourierMukai.CategoricalPreliminaries.UniverseNonVacuity
 import FourierMukai.IntegralTransform.Kernels.Induced
 import FourierMukai.IntegralTransform.Kernels.InducedQc
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ExistenceToTensorCommShift
 
 /-!
 # Axiom audit of the algebraic-space layer
@@ -1782,3 +1783,10 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.comparison_naturality_right
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.tensorComparison_naturality_left
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.tensorComparisonQc_naturality_left
+-- AxiomMath, the canonical map of Stacks 06YU commutes with the shifts in each variable
+#print axioms CochainComplex.KFlatBifunctor.toTensorSecond_commShift
+#print axioms CochainComplex.KFlatBifunctor.toTensorFirst_commShift
+#print axioms Stacks.DerivedTensor.RingedSite.derivedTensorProductConstruction_toTensorCommShift₂
+#print axioms Stacks.DerivedTensor.RingedSite.canonicalDerivedTensorProduct_toTensorCommShift₂
+#print axioms Stacks.SheafOfModules.FreeSections.existsKFlatLeftRes
+#print axioms Stacks.SheafOfModules.FreeSections.derivedTensorProduct_toTensorCommShift₂

@@ -49991,6 +49991,10 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Const
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Coproducts
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.CupProductAndDerivedPushforward
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.CupProductAndDerivedPushforwardOfToposHom
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.CurriedToTotal
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.DatumUniqueness
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.DatumUniquenessConstraints
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.DatumUniquenessTensorDual
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.DegreeZero
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.DegreeZeroComparison
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.DegreeZeroCupProductAndCoherator
@@ -50008,6 +50012,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Exact
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Existence
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ExistenceFreeSections
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ExistenceOnARingedSite
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ExistenceToTensorCommShift
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ExtensionByZeroDerivedAdjunction
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ExtensionByZeroTensor
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ExtensionByZeroTensorOfEssentiallySmall
@@ -50090,6 +50095,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Tenso
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.TensorWithDualizableSheaf
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ToOrdinaryTensor
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ToTensorCommShift
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ToTensorCommShiftTwo
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ToTensorModelComparison
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ToTensorRestriction
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Tor
@@ -50097,6 +50103,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Total
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.TotalComplexNaturalityFlip
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.TowerOfShortExactSequences
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Uniqueness
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.UniquenessCharacterization
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.UnitLawNaturality
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.UnitLeftIso
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Duals.ComplexWithALeftDual
@@ -56540,6 +56547,7 @@ public import StacksFrontier.Homology.KFlat.BifunctorShiftNaturality
 public import StacksFrontier.Homology.KFlat.BifunctorSingleBothFactors
 public import StacksFrontier.Homology.KFlat.BifunctorSingleSecondFactor
 public import StacksFrontier.Homology.KFlat.BifunctorSingleShift
+public import StacksFrontier.Homology.KFlat.BifunctorToTensorCommShift
 public import StacksFrontier.Homology.KFlat.BifunctorToTotalComplex
 public import StacksFrontier.Homology.KFlat.BifunctorTransport
 public import StacksFrontier.Homology.KFlat.BifunctorTransportComposition
@@ -56865,7 +56873,9 @@ public import StacksFrontier.Homology.Tor.DerivedFibreHomology
 public import StacksFrontier.Homology.Tor.DerivedObjectProduct
 public import StacksFrontier.Homology.Tor.DerivedTensor
 public import StacksFrontier.Homology.Tor.DerivedTensorBoundedAbove
+public import StacksFrontier.Homology.Tor.DerivedTensorComparisonCommShift
 public import StacksFrontier.Homology.Tor.DerivedTensorComparisonLeft
+public import StacksFrontier.Homology.Tor.DerivedTensorDatumUniqueness
 public import StacksFrontier.Homology.Tor.DerivedTensorDegreeZero
 public import StacksFrontier.Homology.Tor.DerivedTensorDirectSum
 public import StacksFrontier.Homology.Tor.DerivedTensorFlatBaseChange

@@ -159,7 +159,9 @@ variable
     HomologicalComplex.HasMapBifunctorReg K L
       (Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} R) (ComplexShape.up ℤ)]
 
-/-- Data characterizing the derived tensor product. -/
+/-- Data characterizing the derived tensor product. Two data are identified by the unique
+isomorphism of their bifunctors compatible with `toTensor`,
+`Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.tensorIso`. -/
 structure DerivedTensorProduct where
   /-- The derived tensor bifunctor. -/
   tensor : DerivedModules R ⥤ DerivedModules R ⥤ DerivedModules R

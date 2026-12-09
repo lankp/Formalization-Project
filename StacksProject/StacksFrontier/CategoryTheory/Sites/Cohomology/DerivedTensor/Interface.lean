@@ -148,7 +148,9 @@ variable
 /-- Data characterizing the derived tensor product: if either representative
 is K-flat its value is the total tensor product, naturally in both arguments,
 compatibly with the canonical natural map to the total tensor product for
-arbitrary representatives, and each partial functor is exact. -/
+arbitrary representatives, and each partial functor is exact. When morphisms and sections live
+in one universe (`v = w`), two data are identified by the unique isomorphism of their bifunctors
+compatible with `toTensor`, `Stacks.SheafOfModules.DerivedTensorProduct.tensorIso`. -/
 structure DerivedTensorProduct where
   /-- The derived tensor bifunctor. -/
   tensor : DerivedModules.{u, v, w, d} X ⥤ DerivedModules.{u, v, w, d} X ⥤

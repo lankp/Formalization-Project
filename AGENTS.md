@@ -122,6 +122,12 @@ scripts/verify_all.sh --full            # also FourierMukaiFull: on the full bui
   imports fail with "failed to read file ...olean".  The session-start hook in
   `.claude/settings.json` restores both; otherwise run `swapon /home/user/.swapfile; sysctl -w
   vm.max_map_count=262144`.
+- A build of more than a few minutes runs detached and recorded, so that it survives the
+  session's limits and is restarted after a container restart:
+  `scripts/axiommath/resume_build.sh start <Target>...` starts it (log `.scratch/build.log`),
+  `… status` reports it, and `scripts/axiommath/resume_build.sh` without arguments restarts a
+  build that was cut off (the session-start hook calls it).  A command the session runs in the
+  background is stopped after two hours.
 - If `lean` is missing, install the toolchain as in `coordination/WORKERS.md`, "Set-up".
 - Lake's Reservoir lookup is refused by the session proxy: requirements name their git URL, and
   `lake update` is replaced by editing the manifest (`coordination/ORCHESTRATOR.md`, item 13).
@@ -396,7 +402,7 @@ against this file, and the `improve` skill (`.claude/skills/improve/`) golfs pro
 | End-to-end | `scripts/verify_all.sh --ci` | the build; the gates; the axiom audits; no `sorry`, `axiom`, `native_decide` or `unsafe` (`scripts/verify_sources.py`); the pinned statements; the tags | in CI, blocking |
 | Renames | `scripts/check_renames.py` | a renaming changes names only | in CI (self-test) and every renaming task |
 | Tags | `scripts/tags.py`, `scripts/source_table.py` | the tags against the numbered results of the TeX | in CI |
-| Comparator | `lake env comparator comparator.json` | each statement of `Preprints/` is proved by the library's theorem, with the three standard axioms only | to be added |
+| Comparator | `lake comparator` (Lake's own, reading `comparator.json`; it needs `bubblewrap`) | each statement of `Preprints/` is proved by the library's theorem, with the three standard axioms only | to be added |
 | Statement vocabulary | a script in `scripts/` | `Preprints/` imports only Mathlib, AxiomMath and `Defs.lean` files, which hold only definitions | to be added |
 | Tests | `lake test` | `FourierMukaiTest`: the statement check, and the `#guard_msgs` examples to come | in CI |
 | Root imports, headers, layers | `scripts/check_gates.py` | each module imported by one root; headers and module docstrings; imports follow "Architecture"; no unknown top-level entry | in CI, blocking; baseline `scripts/gates-baseline.txt` |
