@@ -317,3 +317,10 @@ open RelativeFM
 -- isEquivalence_iff_compactRestriction_isEquivalence_of_isPaperGenerator,
 -- smallAffine_neeman_3_2_i, ...}` are at the end of
 -- `FourierMukai/CategoricalPreliminaries/{Bridges,Tags,Corollaries}.lean`.
+
+-- LP26 Remarks 3.2(1), 4.9 and 5.1.
+#print axioms RelativeWeakApprox.exists_distTriang_cones_comp
+#print axioms RelativeWeakApprox.PaperM2.GluingSetup.nonempty_pLift_of_envelope
+#print axioms RelativeWeakApprox.PaperM2.GluingSetup.exists_distTriang_of_stages
+#print axioms RelativeWeakApprox.PaperM2.exists_distTriang_envelope_le_neg_one_of_le
+#print axioms RelativeWeakApprox.PaperHypothesesW6.eventually_hom_shift_eq_zero_of_satisfiesPaperWA

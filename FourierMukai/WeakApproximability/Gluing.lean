@@ -133,6 +133,21 @@ theorem exists_paperData_of_generator
   obtain ⟨W₂, hG₂, ht₂⟩ := exists_paperData_at_compactlyGenerated W₁ tH (by rw [hG₁]; exact htH)
   exact ⟨W₂, hG₂.trans hG₁, ht₂⟩
 
+omit [HasCoproducts.{v} C] [CategoryTheory.IsTriangulated C] in
+/-- **The self-extensions of a compact object of a weakly approximable category vanish in high
+degrees.**  If `C` is weakly approximable and the generator of its weak approximation data
+classically generates the compact objects (Stacks 09SR, the argument `h09SR`), then every compact
+`G'` satisfies `Hom(G', G'[n]) = 0` for all `n ≫ 0`.  This is the "only if" direction of
+Theorem 1.1 (`thm:glueing_weak_approx`), Remark 5.1; the form without `h09SR` is
+`RelativeFM.Spaces.Stacks.eventually_hom_shift_eq_zero_of_satisfiesPaperWA`. -/
+theorem eventually_hom_shift_eq_zero_of_satisfiesPaperWA
+    (h09SR : ∀ (G : C), IsPaperGenerator G → IsCompactAb G → IsClassicalGeneratorOnCompacts G)
+    (h : SatisfiesPaperWA C) {G' : C} (hG'c : IsCompactAb G') :
+    ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : G' ⟶ G'⟦n⟧, f = 0 := by
+  obtain ⟨W⟩ := h
+  exact PaperM2.eventuallyHomZero_self_of_mem_triangEnvelope W
+    (h09SR W.G W.G_paperGenerates W.G_compact G' hG'c)
+
 end Single
 
 /-! ### The recollement -/
@@ -258,10 +273,7 @@ theorem satisfiesPaperWA_iff_eventually_hom_shift_eq_zero (R : Recollement DZ D 
   have hsetup := exists_paperSetupMainMinimal R hZ hU G' hG'c hG'g h09SR h09SRZ
   constructor
   · intro h
-    have hG' : ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : G' ⟶ G'⟦n⟧, f = 0 := by
-      obtain ⟨W⟩ := h
-      exact PaperM2.eventuallyHomZero_self_of_mem_triangEnvelope W
-        (h09SR W.G W.G_paperGenerates W.G_compact G' hG'c)
+    have hG' := eventually_hom_shift_eq_zero_of_satisfiesPaperWA h09SR h hG'c
     obtain ⟨S, -, hS⟩ := hsetup hG'
     have := (S.satisfiesPaperWA_iff h09SR).1 h
     rwa [hS] at this

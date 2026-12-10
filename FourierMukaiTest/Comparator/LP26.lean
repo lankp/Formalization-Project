@@ -10,6 +10,7 @@ import FourierMukai.WeakApproximability.Closure
 import FourierMukai.WeakApproximability.Functoriality
 import FourierMukai.WeakApproximability.GluedAisle
 import FourierMukai.WeakApproximability.GluedTExact
+import FourierMukai.WeakApproximability.GluingConverse
 import FourierMukai.WeakApproximability.GluingZeroDetecting
 import FourierMukai.WeakApproximability.HomVanishing
 import FourierMukai.WeakApproximability.IteratedApproximation
@@ -337,6 +338,34 @@ universe v u
 variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
   [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
   [IsTriangulated C]
+variable {X Y Z C_f C_g C_gf : C}
+variable (f : X ⟶ Y) (g : Y ⟶ Z)
+variable (u : Y ⟶ C_f) (v : C_f ⟶ X⟦(1 : ℤ)⟧)
+variable (p_g : Z ⟶ C_g) (w : C_g ⟶ Y⟦(1 : ℤ)⟧)
+variable (p_gf : Z ⟶ C_gf) (x : C_gf ⟶ X⟦(1 : ℤ)⟧)
+variable (hf : Triangle.mk f u v ∈ distTriang C)
+variable (hg : Triangle.mk g p_g w ∈ distTriang C)
+variable (hgf : Triangle.mk (f ≫ g) p_gf x ∈ distTriang C)
+
+include hf hg hgf in
+/-- **Remark 3.2(1)**, by `RelativeWeakApprox.exists_distTriang_cones_comp`. -/
+theorem rmk_octahedraloc :
+    ∃ (m : C_f ⟶ C_gf) (h : C_gf ⟶ C_g),
+      Triangle.mk m h (w ≫ u⟦(1 : ℤ)⟧') ∈ distTriang C ∧ p_gf ≫ h = p_g :=
+  RelativeWeakApprox.exists_distTriang_cones_comp (f := f) (g := g) (u := u) (v := v)
+    (p_g := p_g) (w := w) (p_gf := p_gf) (x := x) hf hg hgf
+
+end
+
+section
+
+open RelativeWeakApprox
+open CategoryTheory CategoryTheory.Limits
+open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
+universe v u
+variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
+  [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
+  [IsTriangulated C]
 variable {X Y Z F_f F_g F_gf : C}
 variable (f : X ⟶ Y) (g : Y ⟶ Z)
 variable (a : F_f ⟶ X) (b : Y ⟶ F_f⟦(1 : ℤ)⟧)
@@ -596,6 +625,74 @@ theorem prop_closure (G : D) (A : ℤ)
   RelativeWeakApprox.liftableClass_closure
     (DZ := DZ) (D := D) (iStar := iStar) (P := P) (K := K) (G := G) (A := A) (hPK := hPK)
     (hKshift := hKshift) (hlemma46 := hlemma46)
+
+end
+
+section
+
+open RelativeWeakApprox RelativeWeakApprox.PaperM2
+open CategoryTheory CategoryTheory.Limits
+open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
+universe v uZ uD uU
+variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
+  [Category.{v} DZ] [Category.{v} D] [Category.{v} DU]
+  [Preadditive DZ] [Preadditive D] [Preadditive DU]
+  [HasZeroObject DZ] [HasZeroObject D] [HasZeroObject DU]
+  [HasShift DZ ℤ] [HasShift D ℤ] [HasShift DU ℤ]
+  [∀ (n : ℤ), (shiftFunctor DZ n).Additive]
+  [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [∀ (n : ℤ), (shiftFunctor DU n).Additive]
+  [Pretriangulated DZ] [Pretriangulated D] [Pretriangulated DU]
+  [IsTriangulated DZ] [IsTriangulated D] [IsTriangulated DU]
+
+/-- **Remark 4.9**, by `RelativeWeakApprox.PaperM2.GluingSetup.nonempty_pLift_of_envelope`. -/
+theorem remark_4_9 (S : GluingSetup DZ D DU)
+    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
+    {E' : DZ} (hE' : envelope (S.R.iStar.obj (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU)) (-S.A) S.A E')
+    {Y : D} (hY : S.tD.le (S.A + 1) Y) (f' : E' ⟶ S.R.iStar.obj Y) :
+    Nonempty (PLift S.R.iStar
+      (envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) ⊓ S.tD.le (S.A + 1))
+      f') :=
+  S.nonempty_pLift_of_envelope hE' hY f'
+
+/-- **Remark 5.1**, on `D_Z`, by
+`RelativeWeakApprox.PaperM2.GluingSetup.exists_firstApproximation`. -/
+theorem remark_5_1_on_D_Z (S : GluingSetup DZ D DU)
+    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
+    {F : D} (hF : S.tD.le 0 F) :
+    ∃ (E N : D) (q : E ⟶ F) (r : F ⟶ N) (s : N ⟶ E⟦(1 : ℤ)⟧),
+      Triangle.mk q r s ∈ distTriang D ∧
+      envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) E ∧
+      S.tD.le (S.A + 1) E ∧ S.tZ.le (-1) (S.R.iStar.obj N) :=
+  S.exists_firstApproximation hF
+
+/-- **Remark 5.1**, on `D_U`, by
+`RelativeWeakApprox.PaperM2.exists_distTriang_envelope_le_neg_one_of_le`. -/
+theorem remark_5_1_on_D_U (W : PaperWeakApproximationData DU) {M : DU}
+    (hM : W.t.le (W.A + 1) M) :
+    ∃ (V R : DU) (c : V ⟶ M) (r : M ⟶ R) (d : R ⟶ V⟦(1 : ℤ)⟧),
+      Triangle.mk c r d ∈ distTriang DU ∧ envelope W.G (-W.A) (2 * W.A + 1) V ∧
+        W.t.le (-1) R :=
+  exists_distTriang_envelope_le_neg_one_of_le W hM
+
+/-- **Remark 5.1**, the octahedra, by
+`RelativeWeakApprox.PaperM2.GluingSetup.exists_distTriang_of_stages`. -/
+theorem remark_5_1_octahedra (S : GluingSetup DZ D DU)
+    [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
+    {E₁ F N : D} (q : E₁ ⟶ F) (r : F ⟶ N) (s : N ⟶ E₁⟦(1 : ℤ)⟧)
+    (hT : Triangle.mk q r s ∈ distTriang D)
+    (hE₁ : envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) E₁)
+    (hiN : S.tZ.le (-1) (S.R.iStar.obj N))
+    {V R : DU} (c : V ⟶ S.R.jStar.obj N) (c' : S.R.jStar.obj N ⟶ R) (d : R ⟶ V⟦(1 : ℤ)⟧)
+    (hVR : Triangle.mk c c' d ∈ distTriang DU) (hV : envelope S.GU (-(3 * S.A)) (3 * S.A) V)
+    (hR : S.tU.le (-1) R) :
+    ∃ (D'' E : D) (ρ : N ⟶ D'') (δ : D'' ⟶ (S.R.jShriek.obj V)⟦(1 : ℤ)⟧) (f : E ⟶ F)
+      (h : D'' ⟶ E⟦(1 : ℤ)⟧),
+      Triangle.mk ((S.R.jShriekAdj.homEquiv V N).symm c) ρ δ ∈ distTriang D ∧
+      Triangle.mk f (r ≫ ρ) h ∈ distTriang D ∧
+      envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) E ∧
+      S.tD.le (-1) D'' :=
+  S.exists_distTriang_of_stages q r s hT hE₁ hiN c c' d hVR hV hR
 
 end
 

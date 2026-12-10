@@ -30,8 +30,9 @@ import Mathlib.Tactic.TFAE
 Each numbered result of [GL26] stated against the vocabulary of the `Defs.lean` files and
 proved by `sorry`: the challenge of Lake's comparator (`comparator/GL26.json`), whose solution is
 `FourierMukaiTest/Comparator/GL26.lean`.  A theorem is named by the TeX label of its result, with
-`:` and `-` written `_`, and by the part of an item the library states separately.  The results
-not stated here are listed, with the reason, in `Preprints/GL26.todo`.
+`:` and `-` written `_` (a result without a label by its kind and number, with `.` written `_`,
+as `remark_4_9`), and by the part of an item the library states separately.  The results not
+stated here are listed, with the reason, in `Preprints/GL26.todo`.
 
 ## References
 

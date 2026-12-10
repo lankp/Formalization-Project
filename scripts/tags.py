@@ -20,10 +20,10 @@ and reports
 
 1. tags whose key is not in `sources.toml`;
 2. tags whose label is not, in the source's TeX, the label of a numbered result or of an
-   item of one;
+   item of one, or the number of a numbered result that has no label and no labelled item;
 3. two declarations that both carry the statement as printed of the same tag and part;
 4. numbered results without a declaration that carries the statement as printed;
-5. numbered results that have no label and no labelled item, which cannot be tagged;
+5. numbered results that have no label and no labelled item, and no tag by their number;
 
 4 and 5 are not reported for a source whose formalization is planned
 (`formalization = "planned"` in `sources.toml`).
@@ -33,7 +33,8 @@ and reports
 printed.  Any other third string (`"general form"`, `"for functors"`) marks a variant; variants
 are listed in the table and are not counted in 3 and 4.  An item label of an enumeration inside
 a result (`\\item \\label[lemma]{lem:foo2}`) is the tag of that item: a result all of whose
-labelled items are tagged, or whose own label is tagged, is covered.
+labelled items are tagged, or whose own label is tagged, is covered.  A result with no label and
+no labelled item is tagged by its number (`@[paper LP26 "5.2"]`).
 
 **Kinds.**  By default 4 and 5 concern theorems, propositions, lemmas, corollaries, definitions
 and lemma-definitions; `--all-kinds` includes remarks, examples, setups and the other numbered
@@ -140,6 +141,13 @@ def run_tags(lib):
 
 # --------------------------------------------------------------------------- the checks
 
+def tag_rows(r):
+    """The tags of a numbered result: its label, or its number when it has no label and no labelled
+    item, and the labels of its items, each with the part it names."""
+    rows = [(r.label, "")] if r.label else [] if r.items else [(r.number, "")]
+    return rows + [(label, " " + part) for label, part in r.items.items()]
+
+
 def check(sources, tags, tables, all_kinds=False):
     """`tables` maps a key to `(results, labels)`.  Returns the five lists of problems."""
     unknown, no_label, twice, untagged, unlabelled = [], [], [], [], []
@@ -151,7 +159,9 @@ def check(sources, tags, tables, all_kinds=False):
                            "sources.toml")
             continue
         if tag.key in tables:
-            if tag.label not in tables[tag.key][1]:
+            results, labels = tables[tag.key]
+            if tag.label not in labels and not any(
+                    tag.label == r.number and not r.label and not r.items for r in results):
                 no_label.append(f"{tag.key}:{tag.label} on {tag.decl}: no numbered result of the "
                                 "source, or item of one, has this label")
                 continue
@@ -169,7 +179,8 @@ def check(sources, tags, tables, all_kinds=False):
             if not all_kinds and r.kind not in RESULT_KINDS:
                 continue
             if r.label is None and not r.items:
-                unlabelled.append(f"{key} {r.name()}")
+                if r.number not in have:
+                    unlabelled.append(f"{key} {r.name()}")
             elif not (r.label in have or (r.items and all(l in have for l in r.items))):
                 missing = [f"{l} {p}" for l, p in r.items.items() if l not in have]
                 detail = r.label or ""
@@ -195,9 +206,7 @@ def table(sources, tags, tables):
         mine = [t for t in tags if t.key == key]
         if key in tables:
             for r in tables[key][0]:
-                rows = [(r.label, "")] if r.label else []
-                rows += [(label, " " + part) for label, part in r.items.items()]
-                for label, part in rows:
+                for label, part in tag_rows(r):
                     found = sorted((t for t in mine if t.label == label), key=Tag.ident)
                     if found:
                         out.append(f"| {key} | {r.name()}{part} | `{key}:{label}` | "
@@ -259,13 +268,17 @@ def self_test():
             "| P | Lemma 2.1 (1) | `P:lem:b1` | `N.b1` |",
             "| P | Lemma 2.2 | `P:lem:c` | `N.c1` (1); `N.cg` (general form) |"])
     expect("table, no source table", rows[-2], "| Q | 2.10 | `Q:2.10` | `N.q` |")
+    numbered = tags + [Tag("P", "2.3", "-", "N.l23")]
+    expect("tag by number", check(sources, numbered, tables)[1:5:3], ([], []))
+    expect("table, tag by number", "| P | Lemma 2.3 | `P:2.3` | `N.l23` |"
+           in table(sources, numbered, tables).split("\n"), True)
     for name, text in [("bad toml", "[P]\nauthors = []\n"), ("missing field", '[P]\ntitle = "T"\n')]:
         try:
             load_sources(text)
             expect(name, "accepted", "InputError")
         except InputError:
             pass
-    cases = 12
+    cases = 14
     print(f"tags --self-test: {cases - failures}/{cases} cases pass")
     return 1 if failures else 0
 

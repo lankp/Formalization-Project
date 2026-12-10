@@ -8,13 +8,11 @@
 # Definitions, setups, notation, numbered equations and questions are not listed.
 thm:glueing_weak_approx	after stage 3	Theorem 1.1: the tagged declaration takes Stacks 09SR as hypotheses (h09SR, h09SRZ); the hypothesis-free form is RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement
 cor:weak_approx_spaces	after stage 3	Corollary 1.2: tagged in WeakApproximability
-rmk:octahedraloc	open	Remark 3.2: no declaration carries the statement as printed
 lem:normalize1	after stage 3	Lemma 4.3: tagged in the second tier (RelativeFM.Spaces.Stacks.exists_nonneg_le_jStar_obj_of_isPaperGenerator, Stacks 09SR from AxiomMath)
 lem:normalize4	after stage 3	Lemma 4.3: tagged in the second tier (RelativeFM.Spaces.Stacks.eventually_hom_biprod_shift_jShriek_eq_zero, Stacks 09SR from AxiomMath)
-4.9	open	Remark 4.9: no declaration carries the statement as printed
-5.1	open	Remark 5.1: no declaration carries the statement as printed
-5.2	open	Remark 5.2: no declaration carries the statement as printed
-5.4	open	Remark 5.4: no declaration carries the statement as printed
+remark_5_1_only_if	ready	Remark 5.1, the "only if" direction: RelativeFM.Spaces.Stacks.eventually_hom_shift_eq_zero_of_satisfiesPaperWA (tagged, second tier, no hypothesis beyond the printed ones); its statement needs the spaces-tier configuration of the comparator
+5.2	after stage 2	Remark 5.2: carried by the instance RelativeFM.Spaces.LP26.hasInducedTStructure_qcSupportedOn (the t-structure RelativeFM.Spaces.LP26.standardTStructure, for every X and every T ⊆ |X|), which takes as instance arguments (qcohDerived X).IsTriangulated (Stacks 06UQ, Tag06UQInput, stage 1) and IsTriangulated (CohomologySupportedOn … T) (SupportTriangulatedInput, stage 2)
+5.4	after stage 2	Remark 5.4: carried by RelativeFM.Spaces.LP26.satisfiesWA_of_satisfiesStandardWA (WeakApproximability/AlgebraicSpace/Basic.lean), which takes the same two instance arguments as Definition 5.3 (Tag06UQInput, stage 1; SupportTriangulatedInput, stage 2)
 lem:compact_ext_vanishing	after stage 3	Lemma 5.5: tagged in WeakApproximability
 lem:perf_vanishing	after stage 3	Lemma 5.6: tagged in WeakApproximability
 lem:qcqs_open_pushforward	after stage 3	Lemma 5.7: tagged in WeakApproximability

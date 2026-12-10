@@ -33,8 +33,9 @@ Each numbered result of [LP26] whose tagged declaration is in the default target
 library, stated against the vocabulary of `FourierMukai/WeakApproximability/Defs.lean` and
 proved by `sorry`: the challenge of Lake's comparator (`comparator/LP26.json`), whose solution is
 `FourierMukaiTest/Comparator/LP26.lean`.  A theorem is named by the TeX label of its result, with
-`:` and `-` written `_`, and by the part of an item the library states separately.  The results
-not stated here are listed, with the reason, in `Preprints/LP26.todo`.
+`:` and `-` written `_` (a result without a label by its kind and number, with `.` written `_`,
+as `remark_4_9`), and by the part of an item the library states separately.  The results not
+stated here are listed, with the reason, in `Preprints/LP26.todo`.
 
 The numbered definitions of [LP26] are not theorems of this file; they are rendered by these
 declarations of `FourierMukai/WeakApproximability/Defs.lean`:
@@ -440,6 +441,41 @@ universe v u
 variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
   [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
   [IsTriangulated C]
+variable {X Y Z C_f C_g C_gf : C}
+variable (f : X ⟶ Y) (g : Y ⟶ Z)
+variable (u : Y ⟶ C_f) (v : C_f ⟶ X⟦(1 : ℤ)⟧)
+variable (p_g : Z ⟶ C_g) (w : C_g ⟶ Y⟦(1 : ℤ)⟧)
+variable (p_gf : Z ⟶ C_gf) (x : C_gf ⟶ X⟦(1 : ℤ)⟧)
+variable (hf : Triangle.mk f u v ∈ distTriang C)
+variable (hg : Triangle.mk g p_g w ∈ distTriang C)
+variable (hgf : Triangle.mk (f ≫ g) p_gf x ∈ distTriang C)
+
+include hf hg hgf in
+/-- **Remark 3.2(1)** (`rmk:octahedraloc`).  For composable `f : X ⟶ Y` and `g : Y ⟶ Z` and
+chosen cone triangles for `f`, `g`, and `f ≫ g`, there is a distinguished triangle
+`C_f ⟶ C_gf ⟶ C_g ⟶ C_f⟦1⟧` whose second map `h` satisfies `p_gf ≫ h = p_g`; its third map is
+the composite `C_g ⟶ Y⟦1⟧ ⟶ C_f⟦1⟧`.
+
+Source statement: Choose distinguished triangles $X\xrightarrow{f} Y\to C_f\to X[1]$,
+$Y\xrightarrow{g} Z\xrightarrow{p_g} C_g\to Y[1]$ and $X\xrightarrow{gf}
+Z\xrightarrow{p_{gf}} C_{gf}\to X[1]$. There is a distinguished triangle $C_f\to
+C_{gf}\xrightarrow{h} C_g\to C_f[1]$ with $h\circ p_{gf} = p_g$. -/
+theorem rmk_octahedraloc :
+    ∃ (m : C_f ⟶ C_gf) (h : C_gf ⟶ C_g),
+      Triangle.mk m h (w ≫ u⟦(1 : ℤ)⟧') ∈ distTriang C ∧ p_gf ≫ h = p_g := by
+  sorry
+
+end
+
+section
+
+open RelativeWeakApprox
+open CategoryTheory CategoryTheory.Limits
+open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
+universe v u
+variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
+  [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
+  [IsTriangulated C]
 variable {X Y Z F_f F_g F_gf : C}
 variable (f : X ⟶ Y) (g : Y ⟶ Z)
 variable (a : F_f ⟶ X) (b : Y ⟶ F_f⟦(1 : ℤ)⟧)
@@ -776,6 +812,106 @@ theorem prop_closure (G : D) (A : ℤ)
     (∀ n : ℤ, -A - 1 ≤ n → n ≤ A → liftableClass iStar P K ((iStar.obj G)⟦n⟧)) ∧
     envelope (iStar.obj G) (-A) A ≤ Coprod (shiftInterval (iStar.obj G) (-A) (A + 1)) ∧
     Coprod (shiftInterval (iStar.obj G) (-A) (A + 1)) ≤ liftableClass iStar P K := by
+  sorry
+
+end
+
+section
+
+open RelativeWeakApprox RelativeWeakApprox.PaperM2
+open CategoryTheory CategoryTheory.Limits
+open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
+universe v uZ uD uU
+variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
+  [Category.{v} DZ] [Category.{v} D] [Category.{v} DU]
+  [Preadditive DZ] [Preadditive D] [Preadditive DU]
+  [HasZeroObject DZ] [HasZeroObject D] [HasZeroObject DU]
+  [HasShift DZ ℤ] [HasShift D ℤ] [HasShift DU ℤ]
+  [∀ (n : ℤ), (shiftFunctor DZ n).Additive]
+  [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [∀ (n : ℤ), (shiftFunctor DU n).Additive]
+  [Pretriangulated DZ] [Pretriangulated D] [Pretriangulated DU]
+  [IsTriangulated DZ] [IsTriangulated D] [IsTriangulated DU]
+
+/-- **Remark 4.9** (unlabelled).  Under Setup 4.4, with `G = G'[m] ⊕ j_!G_U`, `K = A+1`,
+`B = 3A` and `P = ⟨G⟩^[-B,B] ∩ D^{≤K}`, every morphism `f' : E' ⟶ i^*Y` with
+`E' ∈ ⟨i^*G⟩^[-A,A]` and `Y ∈ D^{≤K}` admits a `P`-lift, with no approximability of `D` assumed.
+
+Source statement: \Cref{prop:closure} replaces the induction on the number of cones in
+\cite[Lemmas 5.4 and 5.5]{Burke/Neeman/Pauwels:2023}, which requires approximability. -/
+theorem remark_4_9 (S : GluingSetup DZ D DU)
+    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
+    {E' : DZ} (hE' : envelope (S.R.iStar.obj (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU)) (-S.A) S.A E')
+    {Y : D} (hY : S.tD.le (S.A + 1) Y) (f' : E' ⟶ S.R.iStar.obj Y) :
+    Nonempty (PLift S.R.iStar
+      (envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) ⊓ S.tD.le (S.A + 1))
+      f') := by
+  sorry
+
+/-- **Remark 5.1** (unlabelled), the stage on `D_Z` of the proof of Theorem 1.1.  Under Setup 4.4,
+every `F ∈ D^{≤0}` admits a distinguished triangle `E ⟶ F ⟶ N ⟶ E⟦1⟧` with
+`E ∈ ⟨G⟩^[-B,B] ∩ D^{≤K}` and `i^*N ∈ D_Z^{≤-1}`, the approximation of `i^*F` being lifted by
+Proposition 4.8.
+
+Source statement: (On $\mathcal{D}_Z$) In \cite{Burke/Neeman/Pauwels:2023}, the approximation
+$E^\prime \to i^\ast X$ has $E^\prime \in \overline{\langle i^\ast G\rangle}^{[-A,A]}_A$ (see loc.\
+cit.\ for notation). By \cite[Lemma 5.5]{Burke/Neeman/Pauwels:2023}, it can be lifted. In fact,
+loc.\ cit.\ proceeds by induction on the number of cones, which requires approximability. Here
+$E^\prime$ is only known to lie in $\overline{\langle i^\ast G\rangle}^{[-A,A]}$. Instead, it is
+lifted by \Cref{prop:closure}. -/
+theorem remark_5_1_on_D_Z (S : GluingSetup DZ D DU)
+    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
+    {F : D} (hF : S.tD.le 0 F) :
+    ∃ (E N : D) (q : E ⟶ F) (r : F ⟶ N) (s : N ⟶ E⟦(1 : ℤ)⟧),
+      Triangle.mk q r s ∈ distTriang D ∧
+      envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) E ∧
+      S.tD.le (S.A + 1) E ∧ S.tZ.le (-1) (S.R.iStar.obj N) := by
+  sorry
+
+/-- **Remark 5.1** (unlabelled), the stage on `D_U` of the proof of Theorem 1.1.  For weak
+approximation data `(H, T^{≤0}, A)` and `M ∈ T^{≤A+1}`, there is a distinguished triangle
+`V ⟶ M ⟶ R ⟶ V⟦1⟧` with `V ∈ ⟨H⟩^[-A,2A+1]` and `R ∈ T^{≤-1}`, by Lemma 3.4.
+
+Source statement: (On $\mathcal{D}_U$) [...] Here \Cref{lem:iterate} is in place of the estimate
+for approximable categories used in loc.\ cit.  The step: Apply \Cref{lem:iterate} [...] to the
+object $(j^\ast N)[K]$, with $K+1$ in place of $m$. [...] $V\in \overline{\langle
+G_U\rangle}^{[-A,2A+1]}$. Moreover, $R\in \mathcal{D}_U^{\leq -1}$. -/
+theorem remark_5_1_on_D_U (W : PaperWeakApproximationData DU) {M : DU}
+    (hM : W.t.le (W.A + 1) M) :
+    ∃ (V R : DU) (c : V ⟶ M) (r : M ⟶ R) (d : R ⟶ V⟦(1 : ℤ)⟧),
+      Triangle.mk c r d ∈ distTriang DU ∧ envelope W.G (-W.A) (2 * W.A + 1) V ∧
+        W.t.le (-1) R := by
+  sorry
+
+/-- **Remark 5.1** (unlabelled), the octahedra of the last paragraph of the proof of Theorem 1.1.
+Under Setup 4.4, given the triangle `E₁ ⟶ F ⟶ N ⟶ E₁⟦1⟧` of the stage on `D_Z` and the triangle
+`V ⟶ j^*N ⟶ R ⟶ V⟦1⟧` of the stage on `D_U` (with `V ∈ ⟨G_U⟩^[-B,B]`, implied by the printed
+`[-A,2A+1]` as `2A+1 ≤ 3A`), completing `ψ = ε_N ∘ j_!(c)` to `j_!V ⟶ N ⟶ D'' ⟶ j_!V⟦1⟧` gives
+`D'' ∈ D^{≤-1}` and a distinguished triangle `E ⟶ F ⟶ D'' ⟶ E⟦1⟧` (second map `ρ ∘ r`) with
+`E ∈ ⟨G⟩^[-B,B]`.
+
+Source statement: (On $\mathcal{D}_U$) The octahedra are those in the last paragraph of the proof
+of \cite[Theorem 5.1]{Burke/Neeman/Pauwels:2023}.  The last paragraph: Complete to a
+distinguished triangle $j_! V\xrightarrow{\psi} N \xrightarrow{\rho} D^{\prime\prime}\to j_!
+V[1]$. [...] Complete to a distinguished triangle $E\to X\xrightarrow{\rho\circ r}
+D^{\prime\prime}\to E[1]$. [...] Thus, $E\to X\to D^{\prime\prime}\to E[1]$ is a distinguished
+triangle with $E\in \overline{\langle G\rangle}^{[-3A,3A]}$ and $D^{\prime\prime}\in
+\mathcal{D}^{\leq -1}$. -/
+theorem remark_5_1_octahedra (S : GluingSetup DZ D DU)
+    [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
+    {E₁ F N : D} (q : E₁ ⟶ F) (r : F ⟶ N) (s : N ⟶ E₁⟦(1 : ℤ)⟧)
+    (hT : Triangle.mk q r s ∈ distTriang D)
+    (hE₁ : envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) E₁)
+    (hiN : S.tZ.le (-1) (S.R.iStar.obj N))
+    {V R : DU} (c : V ⟶ S.R.jStar.obj N) (c' : S.R.jStar.obj N ⟶ R) (d : R ⟶ V⟦(1 : ℤ)⟧)
+    (hVR : Triangle.mk c c' d ∈ distTriang DU) (hV : envelope S.GU (-(3 * S.A)) (3 * S.A) V)
+    (hR : S.tU.le (-1) R) :
+    ∃ (D'' E : D) (ρ : N ⟶ D'') (δ : D'' ⟶ (S.R.jShriek.obj V)⟦(1 : ℤ)⟧) (f : E ⟶ F)
+      (h : D'' ⟶ E⟦(1 : ℤ)⟧),
+      Triangle.mk ((S.R.jShriekAdj.homEquiv V N).symm c) ρ δ ∈ distTriang D ∧
+      Triangle.mk f (r ≫ ρ) h ∈ distTriang D ∧
+      envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) E ∧
+      S.tD.le (-1) D'' := by
   sorry
 
 end

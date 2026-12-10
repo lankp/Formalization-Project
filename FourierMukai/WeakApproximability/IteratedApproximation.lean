@@ -33,6 +33,8 @@ membership and aisle membership.
 
 * `RelativeWeakApprox.PaperM2.exists_distTriang_envelope_le_of_le_zero`: Lemma 3.4 (iterated weak
   approximation): For weak approximation data `W`.
+* `RelativeWeakApprox.PaperM2.exists_distTriang_envelope_le_neg_one_of_le`: Remark 5.1, the stage
+  on `D_U` of the proof of Theorem 1.1: Lemma 3.4 with `m = A + 2`, shifted back.
 -/
 
 @[expose] public section
@@ -120,5 +122,40 @@ theorem exists_distTriang_envelope_le_of_le_zero (W : PaperWeakApproximationData
       refine ⟨E₁, D'⟦m⟧, a₁, f ≫ u, b₁, hT₁, hE₁, ?_, hD₁⟩
       exact mem_le_zero_of_distinguished_triangle W.t a₁ (f ≫ u) b₁ hT₁
         (by omega) hF hD₁
+
+/-- **Remark 5.1** (unlabelled), the stage on `D_U` of the proof of Theorem 1.1
+(`thm:glueing_weak_approx`).  For weak approximation data `W = (H, T^{≤0}, A)` and `M ∈ T^{≤A+1}`,
+there is a distinguished triangle `V ⟶ M ⟶ R ⟶ V⟦1⟧` with `V ∈ ⟨H⟩^[-A,2A+1]` and
+`R ∈ T^{≤-1}`: Lemma 3.4 (`lem:iterate`), applied to `M⟦A+1⟧` with `m = A+2` and shifted back,
+in place of the estimate for approximable categories.  In the proof, `M = j^*N` and `W` are the
+weak approximation data `(G_U, D_U^{≤0}, A)` of `D_U`.
+
+Source statement: (On $\mathcal{D}_U$) The octahedra are those in the last paragraph of the proof
+of \cite[Theorem 5.1]{Burke/Neeman/Pauwels:2023}. Here \Cref{lem:iterate} is in place of the
+estimate for approximable categories used in loc.\ cit.  The step of the proof it refers to:
+Apply \Cref{lem:iterate} to the weak approximation data $(G_U,\mathcal{D}_U^{\leq 0},A)$ [...] and
+the object $(j^\ast N)[K]$, with $K+1$ in place of $m$. [...] Shifting by $[-K]$ yields a
+distinguished triangle $V\xrightarrow{c} j^\ast N\to R\to V[1]$. By
+\Cref{lem:closures}\eqref{lem:closures2}, $V\in \overline{\langle G_U\rangle}^{[-A,A+K]} =
+\overline{\langle G_U\rangle}^{[-A,2A+1]}$. Moreover, $R\in \mathcal{D}_U^{\leq -K-1}[-K] =
+\mathcal{D}_U^{\leq -1}$. -/
+@[paper LP26 "5.1" "(on D_U)"]
+theorem exists_distTriang_envelope_le_neg_one_of_le (W : PaperWeakApproximationData C)
+    [IsTriangulated C] {M : C} (hM : W.t.le (W.A + 1) M) :
+    ∃ (V R : C) (c : V ⟶ M) (r : M ⟶ R) (d : R ⟶ V⟦(1 : ℤ)⟧),
+      Triangle.mk c r d ∈ distTriang C ∧ envelope W.G (-W.A) (2 * W.A + 1) V ∧
+        W.t.le (-1) R := by
+  have hMK : W.t.le 0 (M⟦W.A + 1⟧) := W.t.le_shift (W.A + 1) (W.A + 1) 0 (by simp) M hM
+  obtain ⟨E, D, a, f, b, hT, hE, -, hD⟩ :=
+    exists_distTriang_envelope_le_of_le_zero W hMK (m := W.A + 2) (by have := W.A_pos; lia)
+  let T := (Triangle.shiftFunctor C (-(W.A + 1))).obj (Triangle.mk a f b)
+  let e : T.obj₂ ≅ M := shiftShiftNeg M (W.A + 1)
+  refine ⟨T.obj₁, T.obj₃, T.mor₁ ≫ e.hom, e.inv ≫ T.mor₂, T.mor₃, ?_, ?_, ?_⟩
+  · refine isomorphic_distinguished T (Triangle.shift_distinguished _ hT _) _ ?_
+    exact Triangle.isoMk _ _ (Iso.refl _) e.symm (Iso.refl _) (by simp) (by simp) (by simp)
+  · have h := map_shift_envelope W.G (1 - (W.A + 2) - W.A) W.A (-(W.A + 1)) hE
+    rwa [show 1 - (W.A + 2) - W.A - -(W.A + 1) = -W.A by ring,
+      show W.A - -(W.A + 1) = 2 * W.A + 1 by ring] at h
+  · exact W.t.le_shift (-(W.A + 2)) (-(W.A + 1)) (-1) (by ring) D hD
 
 end RelativeWeakApprox.PaperM2

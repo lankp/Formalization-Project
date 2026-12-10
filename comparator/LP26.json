@@ -17,6 +17,7 @@
     "LP26.lem_closures4_first_claim",
     "LP26.lem_closures4_second_claim",
     "LP26.lem_closures5",
+    "LP26.rmk_octahedraloc",
     "LP26.rmk_octahedralof",
     "LP26.lem_iterate",
     "LP26.lem_glued_aisles",
@@ -26,7 +27,11 @@
     "LP26.lem_glued_j_lower_shriek",
     "LP26.lem_normalize2",
     "LP26.lem_normalize3",
-    "LP26.prop_closure"
+    "LP26.prop_closure",
+    "LP26.remark_4_9",
+    "LP26.remark_5_1_on_D_Z",
+    "LP26.remark_5_1_on_D_U",
+    "LP26.remark_5_1_octahedra"
   ],
   "permitted_axioms": [
     "propext",

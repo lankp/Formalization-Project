@@ -187,6 +187,33 @@ theorem satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement (R : Recollement D
 
 end Theorem11
 
+section OnlyIf
+
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
+  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] [IsTriangulated C]
+  [HasCoproducts.{v} C]
+
+/-- **Remark 5.1** (unlabelled), the "only if" direction of Theorem 1.1
+(`thm:glueing_weak_approx`), [Burke/Neeman/Pauwels:2023, Remark 3].  If a triangulated category
+`C` with small coproducts is weakly approximable, then every compact object `G'` of `C`, in
+particular every compact generator, satisfies `Hom(G', G'[n]) = 0` for all `n ≫ 0`.
+
+Source statement: The `only if' direction is \cite[Remark 3]{Burke/Neeman/Pauwels:2023}.  The
+direction, in the proof of \Cref{thm:glueing_weak_approx}: First, let $\mathcal{D}$ be weakly
+approximable. [...] Hence, for all $n\geq A^\prime$, $\operatorname{Hom}(G^\prime,G^\prime[n])=0$.
+This argument applies to every compact generator of $\mathcal{D}$.
+
+The statement holds for every compact object, not only for compact generators.  Proof:
+`PaperHypothesesW6.eventually_hom_shift_eq_zero_of_satisfiesPaperWA`, with Stacks 09SR from
+AxiomMath/Stacks (`tag09SR_paperForm`). -/
+@[paper LP26 "5.1" "(only if)"]
+theorem eventually_hom_shift_eq_zero_of_satisfiesPaperWA (h : SatisfiesPaperWA C) {G' : C}
+    (hG'c : IsCompactAb G') :
+    ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : G' ⟶ G'⟦n⟧, f = 0 :=
+  PaperHypothesesW6.eventually_hom_shift_eq_zero_of_satisfiesPaperWA (tag09SR_paperForm C) h hG'c
+
+end OnlyIf
+
 section Lemma43
 
 variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}

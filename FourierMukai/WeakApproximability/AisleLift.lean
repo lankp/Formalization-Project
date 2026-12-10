@@ -156,21 +156,18 @@ theorem eq_zero_of_shift_to_jShriek_obj_shift (R : Recollement DZ D DU)
   rw [Functor.map_zero, ← cancel_epi (shiftShiftNeg G n).inv, comp_zero]
   exact hf₀
 
-/-- The envelope bound for `j_!W`.  Coproduct preservation is proved from the
-adjunction `j_! ⊣ j^*`; it is not added as a hypothesis. -/
+/-- The envelope bound for `j_!W`: if `j_!G_U ∈ ⟨G⟩^[0,0]` and `W ∈ ⟨G_U⟩^[a,b]`, then
+`j_!W ∈ ⟨G⟩^[a,b]`.  Coproduct preservation is proved from the adjunction `j_! ⊣ j^*`; it is not
+added as a hypothesis. -/
 theorem envelope_jShriek_obj [HasCoproducts.{v} DU] [HasCoproducts.{v} D]
-    (R : Recollement DZ D DU) (WU : PaperWeakApproximationData DU) (G : D)
-    (hGU : envelope G 0 0 (R.jShriek.obj WU.G)) {W : DU}
-    (hW : envelope WU.G (1 - 3 * WU.A) (2 * WU.A + 1) W) :
-    envelope G (-3 * WU.A) (3 * WU.A) (R.jShriek.obj W) := by
+    (R : Recollement DZ D DU) (GU : DU) (G : D)
+    (hGU : envelope G 0 0 (R.jShriek.obj GU)) {a b : ℤ} {W : DU}
+    (hW : envelope GU a b W) :
+    envelope G a b (R.jShriek.obj W) := by
   let (ι : Type v) : PreservesColimitsOfShape (Discrete ι) R.jShriek := by
     let := Adjunction.leftAdjoint_preservesColimits.{v, v} R.jShriekAdj
     infer_instance
-  have hmap := envelope_add_map_obj R.jShriek WU.G G
-    (1 - 3 * WU.A) (2 * WU.A + 1) 0 0 hGU hW
-  simp only [add_zero] at hmap
-  exact envelope_mono G (by have := WU.A_pos; omega)
-    (by have := WU.A_pos; omega) _ hmap
+  simpa only [add_zero] using envelope_add_map_obj R.jShriek GU G a b 0 0 hGU hW
 
 /-- **Lemma 4.6** (`lem:onecell`).  Every morphism from `(i^*G)[n]` to `i^*Y`, with
 `Y ∈ D^{≤A+1}` and `-A-1 ≤ n ≤ A`, has a `P`-lift for
@@ -260,7 +257,8 @@ theorem nonempty_pLift_shift_iStar_obj [HasCoproducts.{v} DU] [HasCoproducts.{v}
       _ = R.iStar.map β ≫ f₀ := by rw [← hf₀]
       _ = θ.hom ≫ f' := by simp [θ, f₀, Category.assoc]
   have hJWenv : envelope G (-3 * WU.A) (3 * WU.A) (R.jShriek.obj W) :=
-    envelope_jShriek_obj R WU G hGU hW
+    envelope_jShriek_obj R WU.G G hGU
+      (envelope_mono WU.G (by have := WU.A_pos; omega) (by have := WU.A_pos; omega) W hW)
   have hJWa : tD.le (WU.A + 1) (R.jShriek.obj W) :=
     le_jShriek_obj_of_le R.iStar R.jShriek R.jStar tD tZ WU.t hglue
       R.jShriekAdj R.jShriekCompIStarIso (WU.A + 1) hWa

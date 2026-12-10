@@ -21,11 +21,13 @@ proves each of them.  This script checks, without a build, that
    formalization is not `"planned"`, is stated in `Preprints/<KEY>.lean` or listed in
    `Preprints/<KEY>.todo`, and not both.  A result with labelled items counts item by item; a
    result is stated when a theorem is named by its label (or an item's label) with `:` and `-`
-   written `_`, possibly followed by `_` and the name of a part; a result without a label is
+   written `_`, or, for a result without a label, by its kind and number with `.` written `_`
+   (`remark_4_9`), possibly followed by `_` and the name of a part; a result without a label is
    listed by its number.  Definitions, setups, notation, numbered equations and questions are not
    counted.  Every theorem of `Preprints/<KEY>.lean` is named after a label of the source;
-5. a line of `Preprints/<KEY>.todo` (`#` starts a comment) is a label or number of the source, a
-   tab, a reason, and optionally a tab and a note.  The reasons are
+5. a line of `Preprints/<KEY>.todo` (`#` starts a comment) is a label or number of the source, or
+   the theorem name of one part of a result whose other parts are stated (`remark_5_1_only_if`),
+   a tab, a reason, and optionally a tab and a note; such a part is not itself stated.  The reasons are
    * `open`: no declaration of the library carries the statement as printed;
    * `ready`: the declaration that carries it is in a module that takes no premise, and the
      result only waits for its turn to be stated;
@@ -86,6 +88,13 @@ def theorems(code):
 
 def lean_name(label):
     return re.sub(r'[:\-]', '_', label)
+
+
+def unit_name(unit, result):
+    """The theorem name of a counted unit: its label, or the kind and number of an unlabelled result."""
+    if unit == result.number and not result.label:
+        return f'{result.kind}_{unit.replace(".", "_")}'
+    return lean_name(unit)
 
 
 def check_imports(root):
@@ -176,14 +185,15 @@ def check_coverage(root):
         if os.path.exists(os.path.join(root, lean)):
             stated = [n.split('.', 1)[1] if n.startswith(key + '.') else n
                       for n in theorems(strip(read(root, lean)))]
-        named = {lean_name(x) for x in known}
+        named = {lean_name(x) for r in results for x in [r.label, *r.items] if x} | \
+            {unit_name(r.number, r) for r in results if not r.label}
         for name in stated:
             if not any(name == n or name.startswith(n + '_') for n in named):
                 problems.append(f'{lean}: the theorem `{name}` is not named after a label of [{key}]')
 
-        def is_stated(label):
-            return label is not None and any(s == lean_name(label) or s.startswith(lean_name(label) + '_')
-                                             for s in stated)
+        def is_stated(name):
+            return name is not None and any(s == name or s.startswith(name + '_') for s in stated)
+        unit_names = {unit_name(unit, r) for unit, r in units(results)}
         todo_path = f'Preprints/{key}.todo'
         todo = {}
         if os.path.exists(os.path.join(root, todo_path)):
@@ -196,12 +206,16 @@ def check_coverage(root):
                                     '`open`, `ready` or `after stage n`')
                     continue
                 if fields[0] not in known:
-                    problems.append(f'{todo_path}:{k}: `{fields[0]}` is not a label or number of [{key}]')
+                    if not any(fields[0].startswith(n + '_') for n in unit_names):
+                        problems.append(f'{todo_path}:{k}: `{fields[0]}` is not a label, number or part '
+                                        f'of a result of [{key}]')
+                    elif fields[0] in stated:
+                        problems.append(f'{todo_path}:{k}: `{fields[0]}` is stated in {lean} and listed')
                 if fields[0] in todo:
                     problems.append(f'{todo_path}:{k}: `{fields[0]}` is listed twice')
                 todo[fields[0]] = k
         for unit, r in units(results):
-            done = is_stated(unit) or is_stated(r.label)
+            done = is_stated(unit_name(unit, r)) or (r.label is not None and is_stated(lean_name(r.label)))
             listed = unit in todo or (r.label in todo and r.label != unit)
             if done and listed:
                 problems.append(f'{todo_path}: {r.name()} (`{unit}`) is stated in {lean} and listed')
@@ -288,6 +302,19 @@ def self_test():
          'FourierMukaiTest/Comparator/P.lean':
              SELF_FILES['FourierMukaiTest/Comparator/P.lean'].replace('thm_a', 'thm_z'),
          'comparator/P.json': SELF_FILES['comparator/P.json'].replace('thm_a', 'thm_z')}, 2)
+    named = {'Preprints/P.lean': lean.replace('end P', 'theorem remark_1_4_first : True := by\n  sorry\nend P'),
+             'FourierMukaiTest/Comparator/P.lean': SELF_FILES['FourierMukaiTest/Comparator/P.lean']
+             .replace('end P', 'theorem remark_1_4_first : True := trivial\nend P'),
+             'comparator/P.json': SELF_FILES['comparator/P.json']
+             .replace('"P.lem_b1_first"', '"P.lem_b1_first", "P.remark_1_4_first"'),
+             'Preprints/P.todo': todo.replace('1.4\topen\n', '')}
+    run('unlabelled result stated by kind and number', named, 0)
+    run('part of a stated result listed', dict(named, **{'Preprints/P.todo': named['Preprints/P.todo']
+                                                         + 'remark_1_4_second\tready\n'}), 0)
+    run('stated part listed', dict(named, **{'Preprints/P.todo': named['Preprints/P.todo']
+                                             + 'remark_1_4_first\tready\n'}), 1)
+    run('part of no result listed', dict(named, **{'Preprints/P.todo': named['Preprints/P.todo']
+                                                   + 'remark_1_5_first\tready\n'}), 1)
     run('whole result listed', {'Preprints/P.todo': '# c\nlem:b\topen\n1.4\topen\n'}, 1)
     print('check_preprints self-test: ' + ('ok' if not failures else f'{failures} failure(s)'))
     return failures == 0
