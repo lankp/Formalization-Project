@@ -28,9 +28,10 @@ the closure of `FourierMukaiFull`, to be discharged there):
 * an identity morphism of algebraic spaces is proper (`isProperHom_id`: separated by AxiomMath's
   `isSeparated_of_isIso`, which is in the import closure; locally of finite type by 06LT;
   quasi-compact and universally closed by the two `…OfIsIso` inputs) and flat
-  (`isFlatHom_id`);
+  (`isFlatHom_id`, in `FourierMukai/Statements/Inputs.lean`);
 * for an affine, locally Noetherian base scheme `S` (e.g. `Spec k`, `k` a field), the base
-  `S` itself is a Noetherian algebraic space (`isNoetherianSpace_baseSpace`: quasi-compact by
+  `S` itself is a Noetherian algebraic space (`isNoetherianSpace_baseSpace`, in
+  `FourierMukai/Statements/Inputs.lean`: quasi-compact by
   `isQuasiCompactSpace_yoneda_of_isAffine` and locally Noetherian by
   `hasEtaleLocalProperty_of_representable`, both in the import closure; quasi-separated by the
   input `AffineQuasiSeparatedInput`).
@@ -137,22 +138,6 @@ theorem isProperHom_id (h06LT : Tag06LTInput B S hS) (hqc : IsQuasiCompactOfIsIs
     IsProperHom (𝟙 X) := by
   change Space.IsProper B S hS (𝟙 X.1)
   exact ⟨isSeparated_of_isIso B S hS _, ⟨h06LT _ (isEtale_of_isIso B S hS _), hqc _⟩, huc _⟩
-
-/-- An identity morphism of algebraic spaces is **flat**, from `IsFlatIdInput`. -/
-theorem isFlatHom_id (hfl : IsFlatIdInput B S hS) (X : AlgebraicSpaces B S hS) :
-    IsFlatHom (𝟙 X) :=
-  hfl X.2
-
-/-- For an affine, locally Noetherian base scheme `S`, the base `S` is a **Noetherian algebraic
-space** (Stacks 03EA), from `AffineQuasiSeparatedInput`. -/
-theorem isNoetherianSpace_baseSpace (hqs : AffineQuasiSeparatedInput B S hS)
-    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
-    IsNoetherianSpace hZ (baseSpace B S hS) :=
-  ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS _ (inferInstanceAs (IsAffine S)),
-    hqs hZ ⟨_, inferInstanceAs (IsAffine S), ⟨Iso.refl _⟩⟩,
-    hasEtaleLocalProperty_of_representable B S hS _
-      (fun X : Scheme.{u} => IsLocallyNoetherian X) _ (Iso.refl _)
-      (inferInstanceAs (IsLocallyNoetherian S))⟩
 
 /-- **All hypotheses of the statements of `Main.lean` are jointly satisfiable**: over an affine,
 locally Noetherian base scheme `S`, take `S' = Y₁ = Y₂ = T` the base space,

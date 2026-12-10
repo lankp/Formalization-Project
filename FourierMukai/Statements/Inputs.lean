@@ -36,6 +36,14 @@ in the import closure of `FourierMukaiFull` as merged (checked with
 
 (paths relative to `StacksFrontier/AlgebraicGeometry/`, AxiomMath commit `f56a316`; "—": the
 AxiomMath declaration carries no Stacks tag.)
+
+## Main results
+
+* `RelativeFM.Spaces.Statements.isFlatHom_id`: an identity morphism of algebraic spaces is flat,
+  from `IsFlatIdInput`.
+* `RelativeFM.Spaces.Statements.isNoetherianSpace_baseSpace`: for an affine, locally Noetherian
+  base scheme `S`, the base `S` is a Noetherian algebraic space, from
+  `AffineQuasiSeparatedInput`.
 -/
 
 noncomputable section
@@ -74,6 +82,11 @@ def IsFlatIdInput : Prop :=
   ∀ {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (_hX : IsAlgebraicSpace B S hS X),
     IsFlat B S hS (𝟙 X)
 
+/-- An identity morphism of algebraic spaces is **flat**, from `IsFlatIdInput`. -/
+theorem isFlatHom_id (hfl : IsFlatIdInput B S hS) (X : AlgebraicSpaces B S hS) :
+    IsFlatHom (𝟙 X) :=
+  hfl X.2
+
 /-- An affine algebraic space is quasi-separated (in the absolute sense, Stacks 03BS(3); its
 proof uses Stacks 03JX).  AxiomMath:
 `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_of_isAffineSpace`
@@ -86,5 +99,16 @@ def AffineQuasiSeparatedInput : Prop :=
     (_hV : ∃ T : BigFppfOver B S hS,
       IsAffine ((BigFppfOver.toScheme B S hS).obj T) ∧ Nonempty (V ≅ yoneda.obj T)),
     IsAbsolutelyQuasiSeparated B S hS hZ V
+
+/-- For an affine, locally Noetherian base scheme `S`, the base `S` is a **Noetherian algebraic
+space** (Stacks 03EA), from `AffineQuasiSeparatedInput`. -/
+theorem isNoetherianSpace_baseSpace (hqs : AffineQuasiSeparatedInput B S hS)
+    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
+    IsNoetherianSpace hZ (baseSpace B S hS) :=
+  ⟨isQuasiCompactSpace_yoneda_of_isAffine B S hS _ (inferInstanceAs (IsAffine S)),
+    hqs hZ ⟨_, inferInstanceAs (IsAffine S), ⟨Iso.refl _⟩⟩,
+    hasEtaleLocalProperty_of_representable B S hS _
+      (fun X : Scheme.{u} => IsLocallyNoetherian X) _ (Iso.refl _)
+      (inferInstanceAs (IsLocallyNoetherian S))⟩
 
 end RelativeFM.Spaces.Statements

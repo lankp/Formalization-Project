@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.CategoricalPreliminaries.CellApproximationDischarge
 import FourierMukai.WeakApproximability.Gluing
-import FourierMukai.WeakApproximability.GluingNonVacuity
 import FourierMukai.WeakApproximability.SmallModel
 import FourierMukai.WeakApproximability.SumUniverseTransport
 import FourierMukai.CategoricalPreliminaries.CompactGeneration
@@ -28,14 +27,9 @@ hypotheses only.
   `FourierMukai/WeakApproximability/SumUniverseTransport.lean`) and applying
   `RelativeWeakApprox.PaperHypothesesW6.satisfiesPaperWA_iff_eventually_hom_shift_eq_zero` there
   with both 09SR hypotheses discharged.  The pinned
-  `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement` is its case `w = v`.  Non-vacuity:
-  `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero` (any `v`, any `w`) and, on
-  `D(𝒪_X)`, `FourierMukai/CategoricalPreliminaries/UniverseNonVacuity.lean`; also
-  `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_zero` (any triangulated `C`, the trivial
-  recollement of the zero subcategory) and
-  `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_affine` (the trivial recollement `0 → D(A)
-  → D(A)` of the small-Hom derived category of any commutative ring `A`, with `G'` the regular
-  module), both with every hypothesis discharged.
+  `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement` is its case `w = v`.  Non-vacuity, for
+  the trivial recollements of the zero subcategory and of `D(A)` and on `D(𝒪_X)`:
+  `FourierMukai/CategoricalPreliminaries/UniverseNonVacuity.lean`.
 * **LP26 Lemma 4.3 (1) and (4)** (`lem:normalize1`, `lem:normalize4`), with compact generators as
   printed (zero detection): `exists_nonneg_le_jStar_obj_of_isPaperGenerator` and
   `eventually_hom_biprod_shift_jShriek_eq_zero`, from the general lemmas of
@@ -274,61 +268,6 @@ theorem eventually_hom_biprod_shift_jShriek_eq_zero [HasCoproducts.{v} D]
 
 end Lemma43
 
-/-- **LP26 Theorem 1.1** (`thm:glueing_weak_approx`), non-vacuity: for every triangulated `C`, the
-trivial recollement `0 → ZeroSub C → ZeroSub C` meets every hypothesis of
-`satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement`
-(`PaperHypothesesW6.NonVacuity.satisfiesPaperWA_iff_zeroSub`). -/
-theorem satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_zero (C : Type u) [Category.{v} C]
-    [Preadditive C]
-    [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
-    [Pretriangulated C] [IsTriangulated C] :
-    SatisfiesPaperWA (PaperHypothesesW6.NonVacuity.ZeroSub C) ↔ ∃ N : ℤ, ∀ n : ℤ, N ≤ n →
-      ∀ f : (⟨0, isZero_zero C⟩ : PaperHypothesesW6.NonVacuity.ZeroSub C) ⟶
-        (⟨0, isZero_zero C⟩ : PaperHypothesesW6.NonVacuity.ZeroSub C)⟦n⟧, f = 0 :=
-  PaperHypothesesW6.NonVacuity.satisfiesPaperWA_iff_zeroSub C
-
-/-- **LP26 Theorem 1.1** for a coproduct universe `w`
-(`satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ`), non-vacuity: for every triangulated
-`C`, with **any** Hom universe `v` and any coproduct universe `w`, the trivial recollement
-`0 → ZeroSub C → ZeroSub C` meets every hypothesis of
-`satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ` at `w` (`ZeroSub C` has `w`-small
-morphism types, `Type w`-indexed coproducts, and is weakly approximable for `w`).  At `C = D(𝒪_X)`,
-`v = u + 1`, `w = u`: `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero_D`
-(`FourierMukai/CategoricalPreliminaries/UniverseNonVacuity.lean`). -/
-theorem satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero (C : Type u) [Category.{v}
-    C] [Preadditive C]
-    [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
-    [Pretriangulated C] [IsTriangulated C] :
-    SumUniverse.SatisfiesPaperWA.{w} (PaperHypothesesW6.NonVacuity.ZeroSub C) ↔
-      ∃ N : ℤ, ∀ n : ℤ, N ≤ n →
-        ∀ f : (⟨0, isZero_zero C⟩ : PaperHypothesesW6.NonVacuity.ZeroSub C) ⟶
-          (⟨0, isZero_zero C⟩ : PaperHypothesesW6.NonVacuity.ZeroSub C)⟦n⟧, f = 0 :=
-  satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ.{w}
-    (PaperHypothesesW6.NonVacuity.trivialRecollement (PaperHypothesesW6.NonVacuity.ZeroSub C))
-    (PaperHypothesesW6.NonVacuity.zeroSub_satisfiesPaperWA_univ _)
-    (PaperHypothesesW6.NonVacuity.zeroSub_satisfiesPaperWA_univ C) _
-    (SumUniverse.isCompactAb_of_isZero (PaperHypothesesW6.NonVacuity.zeroSub_isZero _))
-    (fun {E} _ => PaperHypothesesW6.NonVacuity.zeroSub_isZero E)
-
-/-- **LP26 Theorem 1.1** (`thm:glueing_weak_approx`), non-vacuity with a nonzero middle term: for
-every commutative ring `A`, the trivial recollement `0 → D(A) → D(A)` of the small-Hom derived
-category `D(A-Mod)`, with `G'` the regular module, meets every hypothesis of
-`satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement`.  This is
-`PaperHypothesesW6.NonVacuity.satisfiesPaperWA_iff_smallAffineD` with its hypothesis, Stacks 09SR
-for `D(A)`, discharged by AxiomMath. -/
-theorem satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_affine (A : Type u) [CommRing A] :
-    SatisfiesPaperWA
-        (RelativeFM.SmallAffineD A (RelativeFM.Spaltenstein.affineSpaltensteinInput A)) ↔
-      ∃ N : ℤ, ∀ n : ℤ, N ≤ n →
-        ∀ f : (RelativeFM.AffineNeemanEndpointM3.smallRegularModulePaperData A
-            (RelativeFM.Spaltenstein.affineSpaltensteinInput A)).G ⟶
-          (RelativeFM.AffineNeemanEndpointM3.smallRegularModulePaperData A
-            (RelativeFM.Spaltenstein.affineSpaltensteinInput A)).G⟦n⟧, f = 0 := by
-  have : HasCoproducts.{u}
-      (RelativeFM.SmallAffineD A (RelativeFM.Spaltenstein.affineSpaltensteinInput A)) :=
-    RelativeFM.smallAffineHasCoproductsOfUnivLE A _
-  exact PaperHypothesesW6.NonVacuity.satisfiesPaperWA_iff_smallAffineD A (tag09SR_paperForm _)
-
 /-! ### GL26 Lemmas 2.4 and 2.5 -/
 
 section Lemma24
@@ -441,27 +380,12 @@ theorem small_affine_regularGenerator_package :
 
 end SmallAffine
 
-/-- Non-vacuity at a concrete ring: `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_affine`
-over `ℤ`. -/
-example : SatisfiesPaperWA
-      (RelativeFM.SmallAffineD ℤ (RelativeFM.Spaltenstein.affineSpaltensteinInput ℤ)) ↔
-    ∃ N : ℤ, ∀ n : ℤ, N ≤ n →
-      ∀ f : (RelativeFM.AffineNeemanEndpointM3.smallRegularModulePaperData ℤ
-          (RelativeFM.Spaltenstein.affineSpaltensteinInput ℤ)).G ⟶
-        (RelativeFM.AffineNeemanEndpointM3.smallRegularModulePaperData ℤ
-          (RelativeFM.Spaltenstein.affineSpaltensteinInput ℤ)).G⟦n⟧, f = 0 :=
-  satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_affine ℤ
-
 end RelativeFM.Spaces.Stacks
 
 #print axioms RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ
 #print axioms RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement
-#print axioms RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_zero
 #print axioms RelativeFM.Spaces.Stacks.exists_nonneg_le_jStar_obj_of_isPaperGenerator
 #print axioms RelativeFM.Spaces.Stacks.eventually_hom_biprod_shift_jShriek_eq_zero
-#print axioms
-  RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero
-#print axioms RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_affine
 #print axioms RelativeFM.Spaces.Stacks.isPaperGenerator_iff_localizingClosure_eq_top_of_isCompactAb
 #print axioms RelativeFM.Spaces.Stacks.singlyCompactlyGenerated_iff
 #print axioms

@@ -149,6 +149,18 @@ theorem exists_nonneg_forall_isLE_push_obj (h08FAb : Tag08FABoundInput B S hS)
   rw [zero_add] at this
   exact DerivedCategory.TStructure.t.isLE_of_le _ N (max N 0) (le_max_left _ _)
 
+/-- The identity of an algebraic space is an open immersion. -/
+theorem isOpenImmersion_id (X : AlgebraicSpaces B S hS) :
+    IsOpenImmersion B S hS (𝟙 X.1) := by
+  have : (MorphismProperty.inverseImage
+      (@_root_.AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).IsMultiplicative := inferInstance
+  have : (MorphismProperty.inverseImage
+      (@_root_.AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).RespectsIso := inferInstance
+  change MorphismProperty.presheaf _ (𝟙 X.1)
+  exact MorphismProperty.id_mem _ _
+
 section
 
 variable {U X : AlgebraicSpaces B S hS} (j : U ⟶ X)

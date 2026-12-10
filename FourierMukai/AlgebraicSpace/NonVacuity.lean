@@ -11,10 +11,11 @@ import FourierMukai.IntegralTransform.Basic
 CLAUDE.md, verification step 5: every hypothesis-carrying notion of `Spaces/` is
 satisfiable.  Proved here, with no tagged input:
 
-* an algebraic space exists for every base `(B, S, hS)`: the representable space of the base
-  scheme (`yonedaSpace`, Stacks 025Z), `baseSpace`;
-* a zero object of `D(X)` lies in `D_qc(X)`, `D^b_qc(X)`, `D^-_qc(X)`, `D^-_coh(X)`,
-  `D^b_coh(X)`, `Perf(X)`, is pseudo-coherent, and lies in `D_{qc,T}(X)` for `T = |X|`;
+* an algebraic space exists for every base `(B, S, hS)`: `baseSpace`
+  (`FourierMukai/AlgebraicSpace/Categories.lean`);
+* a zero object of `D(X)` lies in `D_qc(X)`, `D^b_qc(X)`, `D^b_coh(X)` and is pseudo-coherent
+  (`FourierMukai/AlgebraicSpace/Categories.lean`); it lies in `D^-_qc(X)`, `D^-_coh(X)`,
+  `Perf(X)` and in `D_{qc,T}(X)` for `T = |X|`;
 * a zero object is `f`-perfect (GL26 Def 4.1, `def:relative_perf_stacks`) and
   `f`-quasi-perfect (GL26 Def 5.1, `def:quasi_perf`) for every `f`;
 * `Φ_0` is a zero functor (`FourierMukai/IntegralTransform/Basic.lean`).
@@ -115,32 +116,9 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! ### An algebraic space exists -/
-
-/-- The base scheme `S` as an algebraic space over itself: the representable presheaf of the
-identity of `S` in `(Sch/S)_fppf` (AxiomMath's `yonedaSpace`, Stacks 025Z). -/
-abbrev baseSpace (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    AlgebraicSpaces B S hS :=
-  yonedaSpace B S hS (Over.mk (𝟙 (B.obj hS)))
-
-instance (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    Nonempty (AlgebraicSpaces B S hS) :=
-  ⟨baseSpace B S hS⟩
-
 /-! ### Zero objects lie in every subcategory -/
 
 variable {X Y : AlgebraicSpaces B S hS}
-
-/-- The cohomology sheaves of a zero object are zero. -/
-theorem isZero_homology_of_isZero {E : D B S hS X} (hE : IsZero E) (n : ℤ) :
-    IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).obj E) :=
-  (DerivedCategory.homologyFunctor _ n).map_isZero hE
-
-theorem Dqc_of_isZero {E : D B S hS X} (hE : IsZero E) : Dqc X E :=
-  fun n => SheafOfModules.IsQuasicoherentOnSite.of_isZero (isZero_homology_of_isZero hE n)
-
-theorem Dbqc_of_isZero {E : D B S hS X} (hE : IsZero E) : Dbqc X E :=
-  ⟨DerivedCategoryB.isBounded_of_isZero hE, Dqc_of_isZero hE⟩
 
 theorem DminusQc_of_isZero {E : D B S hS X} (hE : IsZero E) : DminusQc X E :=
   ⟨DerivedCategoryB.isBoundedAbove_of_isZero hE, Dqc_of_isZero hE⟩
@@ -150,37 +128,6 @@ theorem DminusCoh_of_isZero {E : D B S hS X} (hE : IsZero E) : DminusCoh X E :=
     ⟨SheafOfModules.IsQuasicoherentOnSite.of_isZero (isZero_homology_of_isZero hE n),
       isCoherentOnSite_of_isZero (isZero_homology_of_isZero hE n)⟩⟩
 
-/-- A zero complex is strictly perfect (Stacks 08FL). -/
-theorem isStrictlyPerfect_of_isZero {C : Type*} [Category* C] {J : GrothendieckTopology C}
-    {R : Sheaf J RingCat.{u}} [HasWeakSheafify J AddCommGrpCat.{u}]
-    [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [J.HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})]
-    {P : CochainComplex (SheafOfModules.{u} R) ℤ} (hP : IsZero P) :
-    IsStrictlyPerfect R P where
-  bounded := by
-    convert Set.finite_empty
-    ext i
-    simpa using (HomologicalComplex.eval _ _ i).map_isZero hP
-  termDirectSummand i := by
-    rw [isDirectSummandOfFiniteFree_iff_free]
-    exact ⟨0, 0, 0, ((HomologicalComplex.eval _ _ i).map_isZero hP).eq_of_src _ _⟩
-
-/-- The zero map from the zero complex to the restriction of the zero complex of
-`𝒪_X`-modules to a slice is an isomorphism. -/
-theorem isIso_zero_restrictComplex_zero (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
-    IsIso (0 : (0 : CochainComplex (SheafOfModules.{u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over
-          V)) ℤ) ⟶ (smallEtaleRingedSite B S hS X.1 X.2).restrictComplex
-            (0 : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) V) :=
-  isIso_of_source_target_iso_zero _ (isZero_zero _).isoZero
-    (Functor.map_isZero _ (isZero_zero _)).isoZero
-
-/-- The covering sieve used for the zero complex: the maximal one. -/
-theorem generate_top_mem (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
-    Sieve.generate (⊤ : Presieve U) ∈ (smallEtaleRingedSite B S hS X.1 X.2).J U := by
-  rw [Sieve.generate_top]
-  exact GrothendieckTopology.top_mem _ _
-
 /-- **A zero object of `D(X)` is perfect** (Stacks 08G5): it is the image of the zero
 complex, which is locally (on the maximal covering of every object) isomorphic to the zero
 complex, a strictly perfect one. -/
@@ -189,17 +136,6 @@ theorem Perf_of_isZero {E : D B S hS X} (hE : IsZero E) : Perf X E :=
     ⟨0, isStrictlyPerfect_of_isZero (isZero_zero _), 0,
       have := isIso_zero_restrictComplex_zero V; inferInstance⟩⟩,
     ⟨(DerivedCategory.Q.map_isZero (isZero_zero _)).iso hE⟩⟩
-
-/-- **A zero object of `D(X)` is pseudo-coherent** (Stacks 08FT). -/
-theorem IsPseudoCoherent_of_isZero {E : D B S hS X} (hE : IsZero E) : IsPseudoCoherent X E :=
-  ⟨0, fun _ U => ⟨⊤, generate_top_mem U, fun V _ _ =>
-    ⟨0, isStrictlyPerfect_of_isZero (isZero_zero _), 0,
-      have := isIso_zero_restrictComplex_zero V
-      ⟨fun _ _ => inferInstance, inferInstance⟩⟩⟩,
-    ⟨(DerivedCategory.Q.map_isZero (isZero_zero _)).iso hE⟩⟩
-
-theorem DbCoh_of_isZero {E : D B S hS X} (hE : IsZero E) : DbCoh X E :=
-  ⟨Dbqc_of_isZero hE, IsPseudoCoherent_of_isZero hE⟩
 
 /-- A zero object lies in `D_{qc,T}(X)` for `T = |X|` (see the module docstring for general
 `T`). -/

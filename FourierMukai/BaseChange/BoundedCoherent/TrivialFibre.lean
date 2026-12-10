@@ -3,7 +3,6 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.BaseChange.BoundedCoherent.TorIndependent
-import FourierMukai.AlgebraicSpace.NonVacuity
 
 /-!
 # GL26 Lemma 6.13: fibres away from the image of the support of the kernel

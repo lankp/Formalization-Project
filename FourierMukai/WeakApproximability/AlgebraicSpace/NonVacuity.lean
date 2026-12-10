@@ -95,18 +95,6 @@ theorem isTriangulated_qcohDerived_and_cohomologySupportedOn (h06 : Tag06UQInput
       ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T) :=
   ⟨isTriangulated_qcohDerived h06 _, isTriangulated_support hsupp _ _⟩
 
-/-- The identity of an algebraic space is an open immersion. -/
-theorem isOpenImmersion_id (X : AlgebraicSpaces B S hS) :
-    IsOpenImmersion B S hS (𝟙 X.1) := by
-  have : (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).IsMultiplicative := inferInstance
-  have : (MorphismProperty.inverseImage
-      (@_root_.AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).RespectsIso := inferInstance
-  change MorphismProperty.presheaf _ (𝟙 X.1)
-  exact MorphismProperty.id_mem _ _
-
 /-- **Non-vacuity of Lemma 5.7**: the identity of the affine space `X = h_{T₀}` is a quasi-compact
 open immersion into a quasi-compact space, so `push_of_isOpenImmersion` applies to it. -/
 theorem push_of_isOpenImmersion_nonVacuity (h08FA : Tag08FAInput B S hS)

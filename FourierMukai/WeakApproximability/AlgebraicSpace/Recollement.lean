@@ -2,7 +2,8 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.WeakApproximability.AlgebraicSpace.NonVacuity
+import FourierMukai.WeakApproximability.AlgebraicSpace.HomVanishing
+import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
 import FourierMukai.CategoricalPreliminaries.StacksBridges
 import FourierMukai.WeakApproximability.Recollement
 import Mathlib.CategoryTheory.Triangulated.Adjunction

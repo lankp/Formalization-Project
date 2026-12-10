@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.WeakApproximability.Gluing
 import FourierMukai.WeakApproximability.CompactThick
 import FourierMukai.WeakApproximability.SumUniverse
+import FourierMukai.WeakApproximability.ZeroSubcategory
 
 /-!
 # Non-vacuity of LP26 Theorem 1.1 with the paper's hypotheses
@@ -15,10 +16,10 @@ checks CLAUDE.md verification step 5 for
 
 ## What is constructed
 
-* `ZeroSub C`: the full triangulated subcategory of zero objects of a
-  triangulated category `C`.  Every triangle in it is distinguished; it has small
-  coproducts; it is weakly approximable (`zeroSub_satisfiesPaperWA`), and Stacks
-  09SR holds in it (`zeroSub_tag09SR`).  For every coproduct universe `w` it has
+* `ZeroSub C` (`FourierMukai/WeakApproximability/ZeroSubcategory.lean`): the full triangulated
+  subcategory of zero objects of a triangulated category `C`.  Every triangle in it is
+  distinguished; it has small coproducts; it is weakly approximable (`zeroSub_satisfiesPaperWA`),
+  and Stacks 09SR holds in it (`zeroSub_tag09SR`, here).  For every coproduct universe `w` it has
   `Type w`-indexed coproducts, `w`-small morphism types, and it is weakly approximable in the
   sense of `SumUniverse.SatisfiesPaperWA.{w}` (`zeroSub_satisfiesPaperWA_univ`).
 * `trivialRecollement D : Recollement (ZeroSub D) D D`: the recollement with
@@ -50,116 +51,12 @@ universe w v u
 
 noncomputable section
 
-/-! ### The zero subcategory -/
+/-! ### Stacks 09SR in the zero subcategory -/
 
 section ZeroSub
 
 variable (C : Type u) [Category.{v} C] [Preadditive C] [HasZeroObject C]
   [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
-
-/-- Zero objects. -/
-def zeroProp : ObjectProperty C := fun X => IsZero X
-
-instance : (zeroProp C).IsClosedUnderIsomorphisms where
-  of_iso e h := IsZero.of_iso h e.symm
-
-instance : (zeroProp C).ContainsZero := ⟨⟨0, isZero_zero C, isZero_zero C⟩⟩
-
-instance : (zeroProp C).IsStableUnderShift ℤ where
-  isStableUnderShiftBy a := ObjectProperty.IsStableUnderShiftBy.mk <| by
-    intro X hX
-    rw [ObjectProperty.prop_shift_iff]
-    exact Functor.map_isZero (shiftFunctor C a) hX
-
-instance : (zeroProp C).IsTriangulatedClosed₂ :=
-  .mk' fun T hT h₁ h₃ => Triangle.isZero₂_of_isZero₁₃ T hT h₁ h₃
-
-instance : (zeroProp C).IsTriangulated where
-
-/-- The full triangulated subcategory of zero objects. -/
-abbrev ZeroSub : Type u := (zeroProp C).FullSubcategory
-
-variable {C}
-
-omit [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
-  [Pretriangulated C] in
-lemma zeroSub_isZero (X : ZeroSub C) : IsZero X :=
-  IsZero.of_full_of_faithful_of_isZero (zeroProp C).ι X X.property
-
-/-- Every triangle in `ZeroSub C` is distinguished. -/
-lemma zeroSub_distinguished (T : Triangle (ZeroSub C)) : T ∈ distTriang (ZeroSub C) := by
-  refine isomorphic_distinguished _ (contractible_distinguished T.obj₁) _ ?_
-  exact Triangle.isoMk _ _ (Iso.refl _) ((zeroSub_isZero _).iso (zeroSub_isZero _))
-    ((zeroSub_isZero _).iso (zeroSub_isZero _))
-    ((zeroSub_isZero _).eq_of_src _ _) ((zeroSub_isZero _).eq_of_src _ _)
-    ((zeroSub_isZero _).eq_of_src _ _)
-
-variable (C)
-
-instance : HasCoproducts.{w} (ZeroSub C) := fun _ =>
-  { has_colimit := fun F => HasColimit.mk
-      { cocone :=
-          { pt := ⟨0, isZero_zero C⟩
-            ι := { app := fun _ => 0, naturality := fun _ _ _ => by simp } }
-        isColimit :=
-          { desc := fun _ => 0
-            fac := fun _ _ => (zeroSub_isZero _).eq_of_src _ _
-            uniq := fun _ _ _ => (zeroSub_isZero _).eq_of_src _ _ } } }
-
-/-- The trivial `t`-structure on `ZeroSub C`. -/
-def zeroSubTStructure : TStructure (ZeroSub C) where
-  le _ := ⊤
-  ge _ := ⊤
-  le_shift _ _ _ _ _ _ := trivial
-  ge_shift _ _ _ _ _ _ := trivial
-  zero' _ _ _ _ _ := (zeroSub_isZero _).eq_of_src _ _
-  le_zero_le := le_rfl
-  ge_one_le := le_rfl
-  exists_triangle_zero_one X :=
-    ⟨X, X, trivial, trivial, 𝟙 X, 0, 0, zeroSub_distinguished _⟩
-
-/-- Weak approximation data on `ZeroSub C` (generator `0`, `A = 1`). -/
-def zeroSubPaperData : PaperWeakApproximationData (ZeroSub C) where
-  G := ⟨0, isZero_zero C⟩
-  t := zeroSubTStructure C
-  A := 1
-  A_pos := one_pos
-  G_compact := isCompactAb_of_isZero (zeroSub_isZero _)
-  G_paperGenerates := fun {E} _ => zeroSub_isZero E
-  G_mem_le := trivial
-  hom_vanishing := fun _ _ => (zeroSub_isZero _).eq_of_src _ _
-  exists_triangle F _ :=
-    ⟨⟨0, isZero_zero C⟩, F, 0, 𝟙 F, 0, zeroSub_distinguished _,
-      ObjectProperty.le_retractClosure _ _
-        (Coprod.of_mem _ (shiftInterval_self _ (by omega) (by omega))), trivial⟩
-
-theorem zeroSub_satisfiesPaperWA : SatisfiesPaperWA (ZeroSub C) := ⟨zeroSubPaperData C⟩
-
-/-- The morphism types of `ZeroSub C` are subsingletons, hence `w`-small for every `w`. -/
-instance : LocallySmall.{w} (ZeroSub C) where
-  hom_small X Y := by
-    have : Subsingleton (X ⟶ Y) := ⟨fun a b => (zeroSub_isZero X).eq_of_src a b⟩
-    infer_instance
-
-/-- Weak approximation data on `ZeroSub C` for any coproduct universe `w` (generator `0`,
-`A = 1`). -/
-def zeroSubPaperDataUniv : SumUniverse.PaperWeakApproximationData.{w} (ZeroSub C) where
-  G := ⟨0, isZero_zero C⟩
-  t := zeroSubTStructure C
-  A := 1
-  A_pos := one_pos
-  G_compact := SumUniverse.isCompactAb_of_isZero (zeroSub_isZero _)
-  G_paperGenerates := fun {E} _ => zeroSub_isZero E
-  G_mem_le := trivial
-  hom_vanishing := fun _ _ => (zeroSub_isZero _).eq_of_src _ _
-  exists_triangle F _ :=
-    ⟨⟨0, isZero_zero C⟩, F, 0, 𝟙 F, 0, zeroSub_distinguished _,
-      ObjectProperty.le_retractClosure _ _
-        (SumUniverse.Coprod.of_mem _ (shiftInterval_self _ (by omega) (by omega))), trivial⟩
-
-/-- `ZeroSub C` is weakly approximable for every coproduct universe `w`. -/
-theorem zeroSub_satisfiesPaperWA_univ : SumUniverse.SatisfiesPaperWA.{w} (ZeroSub C) :=
-  ⟨zeroSubPaperDataUniv C⟩
 
 /-- Stacks 09SR holds trivially in `ZeroSub C`. -/
 theorem zeroSub_tag09SR :

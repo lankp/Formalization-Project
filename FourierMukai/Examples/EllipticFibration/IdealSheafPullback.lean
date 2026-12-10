@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Examples.EllipticFibration.DiagonalIdeal
 import FourierMukai.IntegralTransform.Kernels.Diagonal
-import FourierMukai.Statements.NonVacuity
+import FourierMukai.Statements.Inputs
 import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceFlatBaseChange
 import FourierMukai.Tags.Attribute
 

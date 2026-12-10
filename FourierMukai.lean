@@ -153,6 +153,7 @@ import FourierMukai.WeakApproximability.GluedTExact
 import FourierMukai.WeakApproximability.Gluing
 import FourierMukai.WeakApproximability.GluingConverse
 import FourierMukai.WeakApproximability.GluingNonVacuity
+import FourierMukai.WeakApproximability.ZeroSubcategory
 import FourierMukai.WeakApproximability.GluingZeroDetecting
 import FourierMukai.WeakApproximability.HomVanishing
 import FourierMukai.WeakApproximability.IteratedApproximation

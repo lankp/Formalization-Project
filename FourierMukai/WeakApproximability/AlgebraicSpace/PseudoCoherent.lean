@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.WeakApproximability.AlgebraicSpace.Inputs
 import FourierMukai.WeakApproximability.AlgebraicSpace.StandardTStructure
-import FourierMukai.Statements.NonVacuity
+import FourierMukai.Statements.Inputs
 import FourierMukai.Tags.Attribute
 
 /-!

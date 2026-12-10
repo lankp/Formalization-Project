@@ -162,4 +162,79 @@ def DqcSupported (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
     ObjectProperty (D B S hS X) :=
   fun E => Dqc X E ∧ Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2 T E
 
+/-! ### An algebraic space exists -/
+
+/-- The base scheme `S` as an algebraic space over itself: the representable presheaf of the
+identity of `S` in `(Sch/S)_fppf` (AxiomMath's `yonedaSpace`, Stacks 025Z). -/
+abbrev baseSpace (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    AlgebraicSpaces B S hS :=
+  yonedaSpace B S hS (Over.mk (𝟙 (B.obj hS)))
+
+instance (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    Nonempty (AlgebraicSpaces B S hS) :=
+  ⟨baseSpace B S hS⟩
+
+/-! ### Zero objects lie in the subcategories -/
+
+section Zero
+
+open CategoryTheory.Limits Opposite ZeroObject
+
+variable {X : AlgebraicSpaces B S hS}
+
+/-- The cohomology sheaves of a zero object are zero. -/
+theorem isZero_homology_of_isZero {E : D B S hS X} (hE : IsZero E) (n : ℤ) :
+    IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).obj E) :=
+  (DerivedCategory.homologyFunctor _ n).map_isZero hE
+
+theorem Dqc_of_isZero {E : D B S hS X} (hE : IsZero E) : Dqc X E :=
+  fun n => SheafOfModules.IsQuasicoherentOnSite.of_isZero (isZero_homology_of_isZero hE n)
+
+theorem Dbqc_of_isZero {E : D B S hS X} (hE : IsZero E) : Dbqc X E :=
+  ⟨DerivedCategoryB.isBounded_of_isZero hE, Dqc_of_isZero hE⟩
+
+/-- A zero complex is strictly perfect (Stacks 08FL). -/
+theorem isStrictlyPerfect_of_isZero {C : Type*} [Category* C] {J : GrothendieckTopology C}
+    {R : Sheaf J RingCat.{u}} [HasWeakSheafify J AddCommGrpCat.{u}]
+    [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [J.HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})]
+    {P : CochainComplex (SheafOfModules.{u} R) ℤ} (hP : IsZero P) :
+    IsStrictlyPerfect R P where
+  bounded := by
+    convert Set.finite_empty
+    ext i
+    simpa using (HomologicalComplex.eval _ _ i).map_isZero hP
+  termDirectSummand i := by
+    rw [isDirectSummandOfFiniteFree_iff_free]
+    exact ⟨0, 0, 0, ((HomologicalComplex.eval _ _ i).map_isZero hP).eq_of_src _ _⟩
+
+/-- The zero map from the zero complex to the restriction of the zero complex of
+`𝒪_X`-modules to a slice is an isomorphism. -/
+theorem isIso_zero_restrictComplex_zero (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    IsIso (0 : (0 : CochainComplex (SheafOfModules.{u}
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over
+          V)) ℤ) ⟶ (smallEtaleRingedSite B S hS X.1 X.2).restrictComplex
+            (0 : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) V) :=
+  isIso_of_source_target_iso_zero _ (isZero_zero _).isoZero
+    (Functor.map_isZero _ (isZero_zero _)).isoZero
+
+/-- The covering sieve used for the zero complex: the maximal one. -/
+theorem generate_top_mem (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    Sieve.generate (⊤ : Presieve U) ∈ (smallEtaleRingedSite B S hS X.1 X.2).J U := by
+  rw [Sieve.generate_top]
+  exact GrothendieckTopology.top_mem _ _
+
+/-- **A zero object of `D(X)` is pseudo-coherent** (Stacks 08FT). -/
+theorem IsPseudoCoherent_of_isZero {E : D B S hS X} (hE : IsZero E) : IsPseudoCoherent X E :=
+  ⟨0, fun _ U => ⟨⊤, generate_top_mem U, fun V _ _ =>
+    ⟨0, isStrictlyPerfect_of_isZero (isZero_zero _), 0,
+      have := isIso_zero_restrictComplex_zero V
+      ⟨fun _ _ => inferInstance, inferInstance⟩⟩⟩,
+    ⟨(DerivedCategory.Q.map_isZero (isZero_zero _)).iso hE⟩⟩
+
+theorem DbCoh_of_isZero {E : D B S hS X} (hE : IsZero E) : DbCoh X E :=
+  ⟨Dbqc_of_isZero hE, IsPseudoCoherent_of_isZero hE⟩
+
+end Zero
+
 end RelativeFM.Spaces

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.WeakApproximability.AlgebraicSpace.PerfVanishing
 import FourierMukai.CategoricalPreliminaries.Discharge
+import FourierMukai.WeakApproximability.ZeroSubcategory
 import FourierMukai.Tags.Attribute
 
 /-!

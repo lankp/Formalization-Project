@@ -5,7 +5,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.Statements.Notions
 import FourierMukai.Statements.Main
 import FourierMukai.Statements.Inputs
-import FourierMukai.Statements.NonVacuity
 
 /-!
 # GL26's headline results stated over algebraic spaces

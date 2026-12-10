@@ -277,6 +277,9 @@ open RelativeFM
 #print axioms RelativeWeakApprox.SumUniverse.inPreferredClass_iff
 #print axioms RelativeWeakApprox.SumUniverse.inPreferredClass_transport
 #print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.zeroSub_satisfiesPaperWA_univ
+#print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.zeroSub_isZero
+#print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.zeroSub_distinguished
+#print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.zeroSub_satisfiesPaperWA
 -- Seidel–Thomas, Proposition 2.10 (the twist along a spherical object),
 -- `FourierMukai/Examples/SphericalTwist/`
 #print axioms RelativeFM.SphericalTwist.moduleEndLeft
