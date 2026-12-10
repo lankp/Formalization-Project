@@ -96,7 +96,7 @@ jobs:
           path: |
             .lake/build
             .lake/packages/*/.lake/build
-          key: oleans-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-${{ hashFiles('*.lean', 'FourierMukai/**/*.lean', 'FourierMukaiTest/**/*.lean') }}
+          key: oleans-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-${{ hashFiles('*.lean', 'FourierMukai/**/*.lean', 'FourierMukaiTest/**/*.lean', 'Preprints/**/*.lean') }}
           restore-keys: |
             oleans-${{ hashFiles('lean-toolchain') }}-${{ hashFiles('lake-manifest.json') }}-
 
@@ -110,12 +110,19 @@ jobs:
         if: steps.changes.outputs.build == 'true'
         run: lake build
 
+      # The sandbox of Lake's comparator (`lake comparator`), which the end-to-end verification
+      # runs on every file of `comparator/`.
+      - name: Install bubblewrap
+        if: steps.changes.outputs.build == 'true'
+        run: sudo apt-get update && sudo apt-get install -y bubblewrap
+
       # The end-to-end verification of the default targets (`scripts/verify_all.sh --ci`):
       # no error; no new finding of the gates (scripts/check_gates.py, runLinter, lint-style,
       # against the baselines in scripts/); the axioms of FourierMukaiTest/Audit.lean and of the
       # pinned statements within propext, Classical.choice, Quot.sound; no `sorry`/`axiom` in
-      # the sources; the statements identical to results/statement-baseline.txt; the tags; the
-      # documents.
+      # the sources; the statements identical to results/statement-baseline.txt; Lake's
+      # comparator on every file of comparator/ and the statement-vocabulary check
+      # (scripts/check_preprints.py, with its self-test); the tags; the documents.
       # `FourierMukaiSpaces` and `FourierMukaiFull` are too large for CI: `scripts/verify_all.sh`
       # (and `--full`) run them in a session that keeps those builds.
       - name: End-to-end verification (default targets)
