@@ -511,6 +511,20 @@ lemma unitTransnatural_commShiftIso [G.CommShift ℤ]
     Functor.id_obj, Functor.comp_obj, id_comp] at this
   simpa using this.symm
 
+/-- **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), the translation isomorphism: for a
+triangulated functor `F` and an adjunction `adj : F ⊣ G` in `Cat`, the degree-one translation
+isomorphism `ζ` of Mathlib's structure `adj.rightAdjointCommShift ℤ` on `G` makes the unit `η`
+transnatural.  With `existsUnique_unitTransnatural` and
+`isTriangulated_rightAdjoint_and_isTrinatural`, this says that the unique `ζ` of the paper is the
+one for which `(G, ζ)` is a triangulated functor and `η`, `ε` are trinatural. -/
+@[paper GL26 "lem:triadjoint_iff_adjoint" "(translation isomorphism)"]
+theorem unitTransnatural_rightAdjointCommShift :
+    letI := adj.rightAdjointCommShift ℤ
+    Trans.UnitTransnatural adj (F.commShiftIso (1 : ℤ)) (G.commShiftIso (1 : ℤ)) := by
+  let := adj.rightAdjointCommShift ℤ
+  exact unitTransnatural_commShiftIso adj
+    (isTriangulated_rightAdjoint_and_isTrinatural adj).2.2.1 1
+
 omit [HasZeroObject C] [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C] [HasZeroObject D] [Preadditive D]
   [∀ (n : ℤ), (shiftFunctor D n).Additive] [Pretriangulated D] [F.IsTriangulated] in
@@ -619,6 +633,35 @@ theorem isTriangulated_leftAdjoint_and_isTrinatural :
   have := adj.isTriangulated_leftAdjoint
   exact ⟨inferInstance, Adjunction.IsTriangulated.mk' adj, isTrinatural_of_commShift _,
     isTrinatural_of_commShift _⟩
+
+omit [HasZeroObject C] [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive]
+  [Pretriangulated C] [G.IsTriangulated] in
+/-- If the counit of `adj : F ⊣ G` is trinatural for `CommShift ℤ` structures on `F` and `G`, it is
+transnatural for the translation isomorphisms `F.commShiftIso n`, `G.commShiftIso n` of every
+degree `n` (condition (2) of Lemma B.4). -/
+lemma counitTransnatural_commShiftIso [F.CommShift ℤ]
+    (hε : IsTrinatural (G ⋙ F) (𝟭 D) adj.counit.app) (n : ℤ) :
+    Trans.CounitTransnatural adj (F.commShiftIso n) (G.commShiftIso n) := by
+  have := commShift_of_isTrinatural _ hε
+  intro X
+  have := NatTrans.shift_app_comm adj.counit n X
+  simp only [Functor.commShiftIso_comp_hom_app, Functor.commShiftIso_id_hom_app,
+    Functor.id_obj, Functor.comp_obj, comp_id] at this
+  simpa using this.symm
+
+/-- **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), "there is a similar statement for left
+adjoints", the translation isomorphism: for a triangulated functor `G` and an adjunction
+`adj : F ⊣ G` in `Cat`, the degree-one translation isomorphism `ξ` of Mathlib's structure
+`adj.leftAdjointCommShift ℤ` on `F` makes the counit `ε` transnatural.  With
+`existsUnique_counitTransnatural` and `isTriangulated_leftAdjoint_and_isTrinatural`, this says
+that the unique `ξ` is the one for which `(F, ξ)` is a triangulated functor. -/
+@[paper GL26 "lem:triadjoint_iff_adjoint" "(left adjoints, translation isomorphism)"]
+theorem counitTransnatural_leftAdjointCommShift :
+    letI := adj.leftAdjointCommShift ℤ
+    Trans.CounitTransnatural adj (F.commShiftIso (1 : ℤ)) (G.commShiftIso (1 : ℤ)) := by
+  let := adj.leftAdjointCommShift ℤ
+  exact counitTransnatural_commShiftIso adj
+    (isTriangulated_leftAdjoint_and_isTrinatural adj).2.2.2 1
 
 omit [HasZeroObject C] [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C] [HasZeroObject D] [Preadditive D]

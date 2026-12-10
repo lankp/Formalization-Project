@@ -505,8 +505,28 @@ def rAdj : DoubleCategory.{v, max v w, w} B where
 
 /-! ### Lemma 7.8: the mate isomorphism -/
 
+/-! The other three parts of **Lemma 7.8** (`lem:mates_double_cat_iso`) are Mathlib's: the mate
+correspondence preserves the horizontal identity squares
+(`mateEquiv_leftUnitor_hom_rightUnitor_inv`) and commutes with horizontal (`mateEquiv_vcomp`) and
+vertical (`mateEquiv_hcomp`) pasting. -/
+
+attribute [paper GL26 "lem:mates_double_cat_iso" "(identity squares of vertical morphisms)"]
+  CategoryTheory.Bicategory.mateEquiv_leftUnitor_hom_rightUnitor_inv
+attribute [paper GL26 "lem:mates_double_cat_iso" "(horizontal composition)"]
+  CategoryTheory.Bicategory.mateEquiv_vcomp
+attribute [paper GL26 "lem:mates_double_cat_iso" "(vertical composition)"]
+  CategoryTheory.Bicategory.mateEquiv_hcomp
+
 omit [Bicategory.Strict B] in
-/-- The mate of the identity square of a horizontal morphism is the identity square. -/
+/-- **Lemma 7.8** (`lem:mates_double_cat_iso`): the mate correspondence of Lemma 7.2 sends
+the vertical identity square of a horizontal morphism to the vertical identity square.  With the
+three parts tagged next to it, and the bijectivity of `Bicategory.mateEquiv` (Lemma 7.2 (2)),
+this is the content of `lAdjIsoRAdj`.
+
+Source statement: The mate bijection of \Cref{lem:mates_bijection} induces an isomorphism
+$\mathbb{L}\mathbf{Adj}_{\mathcal{T}}\cong\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ of double
+categories. -/
+@[paper GL26 "lem:mates_double_cat_iso" "(identity squares of horizontal morphisms)"]
 lemma mateEquiv_id_square {a b : B} (f : a ⟶ b) :
     mateEquiv (Adjunction.id a) (Adjunction.id b) ((ρ_ f).hom ≫ (λ_ f).inv) =
       (λ_ f).hom ≫ (ρ_ f).inv := by

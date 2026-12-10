@@ -68,6 +68,7 @@ open RelativeFM
 #print axioms RelativeFM.rAdj
 #print axioms RelativeFM.lAdjIsoRAdj
 #print axioms RelativeFM.mateEquiv_sqHComp
+#print axioms RelativeFM.mateEquiv_id_square
 #print axioms RelativeFM.mateEquiv_sqVComp
 #print axioms RelativeFM.lAdjIsoRAdjCat
 -- GL26 §7.2, Lemmas 7.12, 7.13, 7.15, 7.17 (`Prelim/BaseChangeMates.lean`):
@@ -135,6 +136,8 @@ open RelativeFM
 #print axioms RelativeFM.Bicategorical.unit_comp_whiskerLeft_unitsComparison
 #print axioms RelativeFM.Bicategorical.unitsComparison_whiskerRight_comp_counit
 #print axioms RelativeFM.Bicategorical.unitsComparisonIso_spec
+#print axioms RelativeFM.Bicategorical.exists_iso_hom_eq_unitsComparison
+#print axioms RelativeFM.Bicategorical.exists_adjunction_unit_eq_and_counit_eq
 #print axioms RelativeFM.Triang.twist_and_unitsComparisonIso_spec
 #print axioms RelativeFM.Triang.unitsComparison_τ
 #print axioms RelativeFM.Adjunction.twist_commShift
@@ -182,6 +185,9 @@ open RelativeFM
 #print axioms RelativeFM.Trans.homSquare_iff_homLadder
 #print axioms RelativeFM.unitTransnatural_commShiftIso
 #print axioms RelativeFM.existsUnique_unitTransnatural
+#print axioms RelativeFM.unitTransnatural_rightAdjointCommShift
+#print axioms RelativeFM.counitTransnatural_commShiftIso
+#print axioms RelativeFM.counitTransnatural_leftAdjointCommShift
 -- GL26 Lemma B.5(1), Lemma B.10(1) for left adjoints (`Prelim/AppendixB.lean`); the remark after
 -- Lemma C.1, the action of `Aut(F)` (`Prelim/AdjunctionUnits.lean`):
 #print axioms RelativeFM.Trans.existsUnique_isTransAdjunction_left

@@ -4,9 +4,15 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.Defs
+import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 import Mathlib.CategoryTheory.Adjunction.Mates
+import Mathlib.CategoryTheory.Adjunction.Unique
 import Mathlib.CategoryTheory.Adjunction.Whiskering
+import Mathlib.CategoryTheory.Bicategory.Adjunction.Adj
+import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
 import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
+import Mathlib.CategoryTheory.Bicategory.Strict.Basic
+import Mathlib.CategoryTheory.Category.Cat
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
 import Mathlib.CategoryTheory.MorphismProperty.Retract
@@ -15,6 +21,7 @@ import Mathlib.CategoryTheory.Triangulated.Adjunction
 import Mathlib.CategoryTheory.Triangulated.Functor
 import Mathlib.CategoryTheory.Triangulated.Generators
 import Mathlib.CategoryTheory.Triangulated.Subcategory
+import Mathlib.CategoryTheory.Whiskering
 import Mathlib.Tactic.TFAE
 
 /-!
@@ -423,6 +430,118 @@ theorem lem_taking_conjugates_is_taking_mates_twice
     (adj₄ : f₂ ⊣ u₂) :
     (mateEquiv adj₁ adj₂).trans (mateEquiv adj₄ adj₃) =
       conjugateEquiv (adj₁.comp adj₄) (adj₃.comp adj₂) := by
+  sorry
+
+end
+
+section
+
+open RelativeFM
+open CategoryTheory CategoryTheory.Bicategory
+universe w₁ w₂ w₃ v₁ v₂ v₃ v₄ v₅ v₆ u₁ u₂ u₃ w v u
+variable {B : Type u} [Bicategory.{w, v} B] [Bicategory.Strict B]
+variable (B)
+
+omit [Bicategory.Strict B] in
+/-- **Lemma 7.8** (`lem:mates_double_cat_iso`): the mate correspondence of Lemma 7.2 sends
+the vertical identity square of a horizontal morphism to the vertical identity square.  With the
+three parts tagged next to it, and the bijectivity of `Bicategory.mateEquiv` (Lemma 7.2 (2)),
+this is the content of `lAdjIsoRAdj`.
+
+Source statement: The mate bijection of \Cref{lem:mates_bijection} induces an isomorphism
+$\mathbb{L}\mathbf{Adj}_{\mathcal{T}}\cong\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ of double
+categories.
+
+Source statement: [{{\cite[Proposition 2.2]{Kelly/Street:1974}}}] The mate bijection of
+\Cref{lem:mates_bijection} induces an isomorphism
+$\mathbb{L}\mathbf{Adj}_{\mathcal{T}}\cong\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ of double
+categories.\footnote{A \textbf{double functor} between double categories consists of assignments on
+objects, on horizontal morphisms, on vertical morphisms, and on squares, which are compatible with
+domains and codomains and preserve all compositions and identities strictly \cite[Definition
+2.5]{Lyne:2026}. Double categories and double functors assemble into a $1$-category. Hence, the
+notion of isomorphism of double categories is defined.} -/
+theorem lem_mates_double_cat_iso_identity_squares_of_horizontal_morphisms {a b : B} (f : a ⟶ b) :
+    mateEquiv (Adjunction.id a) (Adjunction.id b) ((ρ_ f).hom ≫ (λ_ f).inv) =
+      (λ_ f).hom ≫ (ρ_ f).inv := by
+  sorry
+
+end
+
+section
+
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [Bicategory.{w, v} B]
+
+/-- **Lemma 7.8** (`lem:mates_double_cat_iso`), the identity squares of vertical morphisms (adjunctions): the right mate of the horizontal identity square of an adjunction is the horizontal identity square (Mathlib's `Bicategory.mateEquiv_leftUnitor_hom_rightUnitor_inv`).
+
+Source statement: [{{\cite[Proposition 2.2]{Kelly/Street:1974}}}] The mate bijection of
+\Cref{lem:mates_bijection} induces an isomorphism
+$\mathbb{L}\mathbf{Adj}_{\mathcal{T}}\cong\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ of double
+categories.\footnote{A \textbf{double functor} between double categories consists of assignments on
+objects, on horizontal morphisms, on vertical morphisms, and on squares, which are compatible with
+domains and codomains and preserve all compositions and identities strictly \cite[Definition
+2.5]{Lyne:2026}. Double categories and double functors assemble into a $1$-category. Hence, the
+notion of isomorphism of double categories is defined.} -/
+theorem lem_mates_double_cat_iso_identity_squares_of_vertical_morphisms {a b : B} {l : a ⟶ b}
+    {r : b ⟶ a} (adj : l ⊣ r) :
+    mateEquiv adj adj ((λ_ _).hom ≫ (ρ_ _).inv) = (ρ_ _).hom ≫ (λ_ _).inv := by
+  sorry
+
+end
+
+section
+
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [Bicategory.{w, v} B]
+variable {a b c d e f : B} {g₁ : a ⟶ c} {g₂ : c ⟶ e} {h₁ : b ⟶ d} {h₂ : d ⟶ f}
+variable {l₁ : a ⟶ b} {r₁ : b ⟶ a} {l₂ : c ⟶ d} {r₂ : d ⟶ c} {l₃ : e ⟶ f} {r₃ : f ⟶ e}
+variable (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (adj₃ : l₃ ⊣ r₃)
+
+/-- **Lemma 7.8** (`lem:mates_double_cat_iso`), horizontal composition: the right mate of a horizontal pasting of squares is the pasting of the right mates (Mathlib's `Bicategory.mateEquiv_vcomp`).
+
+Source statement: [{{\cite[Proposition 2.2]{Kelly/Street:1974}}}] The mate bijection of
+\Cref{lem:mates_bijection} induces an isomorphism
+$\mathbb{L}\mathbf{Adj}_{\mathcal{T}}\cong\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ of double
+categories.\footnote{A \textbf{double functor} between double categories consists of assignments on
+objects, on horizontal morphisms, on vertical morphisms, and on squares, which are compatible with
+domains and codomains and preserve all compositions and identities strictly \cite[Definition
+2.5]{Lyne:2026}. Double categories and double functors assemble into a $1$-category. Hence, the
+notion of isomorphism of double categories is defined.} -/
+theorem lem_mates_double_cat_iso_horizontal_composition (α : g₁ ≫ l₂ ⟶ l₁ ≫ h₁)
+    (β : g₂ ≫ l₃ ⟶ l₂ ≫ h₂) :
+    mateEquiv adj₁ adj₃ (leftAdjointSquare.vcomp α β) =
+      rightAdjointSquare.vcomp (mateEquiv adj₁ adj₂ α) (mateEquiv adj₂ adj₃ β) := by
+  sorry
+
+end
+
+section
+
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [Bicategory.{w, v} B]
+variable {a : B} {b : B} {c : B} {d : B} {e : B} {f : B}
+variable {g : a ⟶ d} {h : b ⟶ e} {k : c ⟶ f}
+variable {l₁ : a ⟶ b} {r₁ : b ⟶ a} {l₂ : d ⟶ e} {r₂ : e ⟶ d}
+variable {l₃ : b ⟶ c} {r₃ : c ⟶ b} {l₄ : e ⟶ f} {r₄ : f ⟶ e}
+variable (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (adj₃ : l₃ ⊣ r₃) (adj₄ : l₄ ⊣ r₄)
+
+/-- **Lemma 7.8** (`lem:mates_double_cat_iso`), vertical composition: the right mate, with respect to the composite adjunctions, of a vertical pasting of squares is the pasting of the right mates (Mathlib's `Bicategory.mateEquiv_hcomp`).
+
+Source statement: [{{\cite[Proposition 2.2]{Kelly/Street:1974}}}] The mate bijection of
+\Cref{lem:mates_bijection} induces an isomorphism
+$\mathbb{L}\mathbf{Adj}_{\mathcal{T}}\cong\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ of double
+categories.\footnote{A \textbf{double functor} between double categories consists of assignments on
+objects, on horizontal morphisms, on vertical morphisms, and on squares, which are compatible with
+domains and codomains and preserve all compositions and identities strictly \cite[Definition
+2.5]{Lyne:2026}. Double categories and double functors assemble into a $1$-category. Hence, the
+notion of isomorphism of double categories is defined.} -/
+theorem lem_mates_double_cat_iso_vertical_composition (α : g ≫ l₂ ⟶ l₁ ≫ h)
+    (β : h ≫ l₄ ⟶ l₃ ≫ k) :
+    (mateEquiv (adj₁.comp adj₃) (adj₂.comp adj₄)) (leftAdjointSquare.hcomp α β) =
+      rightAdjointSquare.hcomp (mateEquiv adj₁ adj₂ α) (mateEquiv adj₃ adj₄ β) := by
   sorry
 
 end
@@ -878,6 +997,41 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
   [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
 variable [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
   [Pretriangulated D]
+variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [F.CommShift ℤ] [F.IsTriangulated]
+
+/-- **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), the translation isomorphism: for a triangulated
+functor `F` and an adjunction `adj : F ⊣ G` in `Cat`, the degree-one translation isomorphism `ζ` of
+Mathlib's structure `adj.rightAdjointCommShift ℤ` on `G` makes the unit `η` transnatural.  With
+`existsUnique_unitTransnatural` and `isTriangulated_rightAdjoint_and_isTrinatural`, this says that
+the unique `ζ` of the paper is the one for which `(G, ζ)` is a triangulated functor and `η`, `ε`
+are trinatural.
+
+Source statement: $F$ has a right adjoint in $\mathbf{Cat}$ if, and only if, it has a right adjoint
+in $\mathbf{Triang}$. Actually, a right adjoint to $F$ in $\mathbf{Cat}$ promotes to a right adjoint
+in $\mathbf{Triang}$ in a unique way. Namely, let $G$ be a right adjoint to $F$ in $\mathbf{Cat}$
+with unit $\eta\colon \operatorname{id} \to GF$ and counit $\epsilon\colon FG \to
+\operatorname{id}$. Then there is a unique natural isomorphism $\zeta\colon GT\cong TG$ such that
+$\eta$ is transnatural. Moreover, $(G,\zeta)$ is a triangulated functor, and $\eta$ and $\epsilon$
+are trinatural. Therefore, $(F,\xi)\dashv(G,\zeta)$ in $\mathbf{Triang}$ with unit and counit $\eta$
+and $\epsilon$. There is a similar statement for left adjoints. -/
+theorem lem_triadjoint_iff_adjoint_translation_isomorphism :
+    letI := adj.rightAdjointCommShift ℤ
+    Trans.UnitTransnatural adj (F.commShiftIso (1 : ℤ)) (G.commShiftIso (1 : ℤ)) := by
+  sorry
+
+end
+
+section
+
+open RelativeFM
+open CategoryTheory Category Functor
+universe v₁ v₂ v₃ u₁ u₂ u₃
+open Limits Pretriangulated
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+  [HasZeroObject C] [HasShift C ℤ] [HasShift D ℤ] [Preadditive C]
+  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
+variable [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [Pretriangulated D]
 variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [G.CommShift ℤ] [G.IsTriangulated]
 
 /-- **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), "there is a similar statement for left
@@ -951,6 +1105,41 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
   [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
 variable [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
   [Pretriangulated D]
+variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [G.CommShift ℤ] [G.IsTriangulated]
+
+/-- **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), "there is a similar statement for left
+adjoints", the translation isomorphism: for a triangulated functor `G` and an adjunction
+`adj : F ⊣ G` in `Cat`, the degree-one translation isomorphism `ξ` of Mathlib's structure
+`adj.leftAdjointCommShift ℤ` on `F` makes the counit `ε` transnatural.  With
+`existsUnique_counitTransnatural` and `isTriangulated_leftAdjoint_and_isTrinatural`, this says
+that the unique `ξ` is the one for which `(F, ξ)` is a triangulated functor.
+
+Source statement: $F$ has a right adjoint in $\mathbf{Cat}$ if, and only if, it has a right adjoint
+in $\mathbf{Triang}$. Actually, a right adjoint to $F$ in $\mathbf{Cat}$ promotes to a right adjoint
+in $\mathbf{Triang}$ in a unique way. Namely, let $G$ be a right adjoint to $F$ in $\mathbf{Cat}$
+with unit $\eta\colon \operatorname{id} \to GF$ and counit $\epsilon\colon FG \to
+\operatorname{id}$. Then there is a unique natural isomorphism $\zeta\colon GT\cong TG$ such that
+$\eta$ is transnatural. Moreover, $(G,\zeta)$ is a triangulated functor, and $\eta$ and $\epsilon$
+are trinatural. Therefore, $(F,\xi)\dashv(G,\zeta)$ in $\mathbf{Triang}$ with unit and counit $\eta$
+and $\epsilon$. There is a similar statement for left adjoints. -/
+theorem lem_triadjoint_iff_adjoint_left_adjoints_translation_isomorphism :
+    letI := adj.leftAdjointCommShift ℤ
+    Trans.CounitTransnatural adj (F.commShiftIso (1 : ℤ)) (G.commShiftIso (1 : ℤ)) := by
+  sorry
+
+end
+
+section
+
+open RelativeFM
+open CategoryTheory Category Functor
+universe v₁ v₂ v₃ u₁ u₂ u₃
+open Limits Pretriangulated
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+  [HasZeroObject C] [HasShift C ℤ] [HasShift D ℤ] [Preadditive C]
+  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
+variable [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [Pretriangulated D]
 variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [F.CommShift ℤ] [F.IsTriangulated]
 
 /-- **Lemma B.10(2)** (`lem:triequiv_iff_equiv`).  A triangulated functor `F` is an
@@ -964,6 +1153,69 @@ theorem lem_triequiv_iff_equiv :
       ∃ (G : D ⥤ C) (_ : G.CommShift ℤ), G.IsTriangulated ∧
         ∃ (u : 𝟭 C ≅ F ⋙ G) (v : G ⋙ F ≅ 𝟭 D),
           IsTrinatural (𝟭 C) (F ⋙ G) u.hom.app ∧ IsTrinatural (G ⋙ F) (𝟭 D) v.hom.app := by
+  sorry
+
+end
+
+section
+
+open RelativeFM RelativeFM.Bicategorical
+open CategoryTheory CategoryTheory.Functor
+universe w w' v₁ v₂ v₃ u₁ u₂ u₃
+variable {C : Type u₁} {C' : Type u₂} [Category.{v₁} C] [Category.{v₂} C']
+open CategoryTheory.Bicategory
+variable {B : Type u₁} [CategoryTheory.Bicategory.{w, v₁} B] {a b : B} {f : a ⟶ b} {g : b ⟶ a}
+
+/-- **Lemma C.1 (1)** (`cmp:lem:units`), in an arbitrary bicategory `B` (in particular in a strict
+2-category).  If `f ⊣ g` with unit `η` and counit `ε`, and `β : g ≅ g` is an invertible
+2-morphism, then there is an adjunction `f ⊣ g` with unit `η ≫ f ◁ β.hom` (the paper's
+`(βF) ∘ η`) and counit `β.inv ▷ f ≫ ε` (the paper's `ε ∘ (Fβ⁻¹)`); it is `twist adj β`.
+
+Source statement: If $\beta\colon G\Rightarrow G$ is an invertible $2$-morphism, then $F\dashv G$
+is an adjunction in $\mathcal{T}$ with unit $(\beta F)\circ\eta$ and counit
+$\epsilon\circ(F\beta^{-1})$.
+
+Source statement: If $\beta\colon G\Rightarrow G$ is an invertible $2$-morphism, then $F\dashv G$ is
+an adjunction in $\mathcal{T}$ with unit $(\beta F)\circ\eta$ and counit
+$\epsilon\circ(F\beta^{-1})$. -/
+theorem cmp_lem_units1 (adj : CategoryTheory.Bicategory.Adjunction f g)
+    (β : g ≅ g) :
+    ∃ adj' : CategoryTheory.Bicategory.Adjunction f g,
+      adj'.unit = adj.unit ≫ f ◁ β.hom ∧ adj'.counit = β.inv ▷ f ≫ adj.counit := by
+  sorry
+
+end
+
+section
+
+open RelativeFM RelativeFM.Bicategorical
+open CategoryTheory CategoryTheory.Functor
+universe w v u
+open CategoryTheory.Bicategory
+variable {B : Type u} [CategoryTheory.Bicategory.{w, v} B] {a b : B} {f : a ⟶ b} {g g' : b ⟶ a}
+
+/-- **Lemma C.1** (`cmp:lem:units`), part (2), in an arbitrary bicategory `𝒯`.  Let
+`adj = (η, ε)` and `adj' = (η', ε')` be two adjunction structures on `f ⊣ g`, and
+`β = (Gε) ∘ (η'G)` (`unitsComparison adj adj'`).  Then `β` is invertible: it is the forward
+morphism of an automorphism of `g` that satisfies `η' = (βF) ∘ η` and `ε' = ε ∘ (Fβ⁻¹)`; and an
+automorphism `γ` of `g` satisfies either formula only if `γ = β`.
+
+Source statement: If $F\dashv G$ also has unit $\eta^\prime$ and counit $\epsilon^\prime$, then
+$\beta=(G\epsilon)\circ(\eta^\prime G)$ is the unique invertible $2$-morphism $G\Rightarrow G$
+satisfying any of the following equivalent two formulas: $\eta^\prime=(\beta F)\circ\eta$,
+$\epsilon^\prime=\epsilon\circ(F\beta^{-1})$.
+
+Source statement: If $F\dashv G$ also has unit $\eta^\prime$ and counit $\epsilon^\prime$, then
+$\beta=(G\epsilon)\circ(\eta^\prime G)$ is the unique invertible $2$-morphism $G\Rightarrow G$
+satisfying any of the following equivalent two formulas: \begin{displaymath} \begin{gathered}
+\eta^\prime=(\beta F)\circ\eta,\\ \epsilon^\prime=\epsilon\circ(F\beta^{-1}). \end{gathered}
+\end{displaymath} -/
+theorem cmp_lem_units2 (adj adj' : CategoryTheory.Bicategory.Adjunction f g) :
+    (∃ β : g ≅ g, β.hom = unitsComparison adj adj' ∧
+      adj'.unit = adj.unit ≫ f ◁ β.hom ∧ adj'.counit = β.inv ▷ f ≫ adj.counit) ∧
+    ∀ γ : g ≅ g,
+      (adj'.unit = adj.unit ≫ f ◁ γ.hom ↔ γ.hom = unitsComparison adj adj') ∧
+      (adj'.counit = γ.inv ▷ f ≫ adj.counit ↔ γ.hom = unitsComparison adj adj') := by
   sorry
 
 end

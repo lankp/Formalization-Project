@@ -315,7 +315,7 @@ strict 2-category).  If `f ⊣ g` with unit `η : 𝟙 a ⟶ f ≫ g` and counit
 `η ≫ f ◁ β.hom` (the paper's `(βF) ∘ η`) and counit `β.inv ▷ f ≫ ε` (the paper's
 `ε ∘ (Fβ⁻¹)`).  The proof is the paper's whiskering computation, with the interchange law
 `whisker_exchange` and the coherence tactic `bicategory`. -/
-@[simps, paper GL26 "cmp:lem:units" "(1)"]
+@[simps, paper GL26 "cmp:lem:units" "(1), the twisted adjunction"]
 def twist (adj : CategoryTheory.Bicategory.Adjunction f g) (β : g ≅ g) :
     CategoryTheory.Bicategory.Adjunction f g where
   unit := adj.unit ≫ f ◁ β.hom
@@ -342,6 +342,21 @@ def twist (adj : CategoryTheory.Bicategory.Adjunction f g) (β : g ≅ g) :
       _ = (ρ_ g).hom ≫ (β.inv ≫ β.hom) ≫ (λ_ g).inv := by
           rw [adj.right_triangle]; bicategory
       _ = (ρ_ g).hom ≫ (λ_ g).inv := by simp
+
+/-- **Lemma C.1 (1)** (`cmp:lem:units`), in an arbitrary bicategory `B` (in particular in a strict
+2-category).  If `f ⊣ g` with unit `η` and counit `ε`, and `β : g ≅ g` is an invertible
+2-morphism, then there is an adjunction `f ⊣ g` with unit `η ≫ f ◁ β.hom` (the paper's
+`(βF) ∘ η`) and counit `β.inv ▷ f ≫ ε` (the paper's `ε ∘ (Fβ⁻¹)`); it is `twist adj β`.
+
+Source statement: If $\beta\colon G\Rightarrow G$ is an invertible $2$-morphism, then $F\dashv G$
+is an adjunction in $\mathcal{T}$ with unit $(\beta F)\circ\eta$ and counit
+$\epsilon\circ(F\beta^{-1})$. -/
+@[paper GL26 "cmp:lem:units" "(1)"]
+theorem exists_adjunction_unit_eq_and_counit_eq (adj : CategoryTheory.Bicategory.Adjunction f g)
+    (β : g ≅ g) :
+    ∃ adj' : CategoryTheory.Bicategory.Adjunction f g,
+      adj'.unit = adj.unit ≫ f ◁ β.hom ∧ adj'.counit = β.inv ▷ f ≫ adj.counit :=
+  ⟨twist adj β, twist_unit adj β, twist_counit adj β⟩
 
 /-- **Remark after Lemma C.1** (`cmp:lem:units`), the action of `Aut(F)`, in an arbitrary
 bicategory: if `f ⊣ g` with unit `η` and counit `ε`, and `α : f ≅ f`, then `f ⊣ g` with unit

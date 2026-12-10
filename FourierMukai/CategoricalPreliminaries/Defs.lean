@@ -32,6 +32,8 @@ their subjects, which import this one.
   `RelativeFM.Bicategorical.UnitSquare`: conditions (2) and (3), in a bicategory.
 * `RelativeFM.Bicategorical.IsEquivalence`,
   `RelativeFM.Bicategorical.RepresentablyFullyFaithful`: the conditions of Lemma-Definition 7.10.
+* `RelativeFM.Bicategorical.unitsComparison`: the comparison `β = (Gε) ∘ (η'G)` of two
+  adjunctions (Lemma C.1 (2)).
 * `RelativeFM.IsEssentiallyDense`: essentially dense functors (§2.1).
 * `RelativeFM.Trinatural`, `RelativeFM.Trinatural.isoLocus`: trinatural transformations and the
   objects where they are isomorphisms (Lemma 2.3).
@@ -155,6 +157,22 @@ Lemma-Definition 7.10, `def:adj_equiv`) if postcomposition `𝒯(d, a) ⥤ 𝒯(
 fully faithful functor for every object `d`. -/
 def RepresentablyFullyFaithful (f : a ⟶ b) : Prop :=
   ∀ d : B, (postcomp d f).Full ∧ (postcomp d f).Faithful
+
+end RelativeFM.Bicategorical
+
+namespace RelativeFM.Bicategorical
+
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [CategoryTheory.Bicategory.{w, v} B] {a b : B} {f : a ⟶ b} {g g' : b ⟶ a}
+
+/-- The paper's `β = (Gε) ∘ (η'G)` (Lemma C.1 (2), `cmp:lem:units`) for adjunctions
+`adj = (η, ε) : f ⊣ g` and `adj' = (η', ε') : f ⊣ g'` in a bicategory; for `g' = g` it is the
+comparison of two adjunction structures on `f ⊣ g`.  (Lemma-Definition 7.10 uses it for
+`g' ≠ g`.) -/
+def unitsComparison (adj : CategoryTheory.Bicategory.Adjunction f g)
+    (adj' : CategoryTheory.Bicategory.Adjunction f g') : g ⟶ g' :=
+  (ρ_ g).inv ≫ g ◁ adj'.unit ≫ (α_ g f g').inv ≫ adj.counit ▷ g' ≫ (λ_ g').hom
 
 end RelativeFM.Bicategorical
 

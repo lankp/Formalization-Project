@@ -13,6 +13,10 @@
     "GL26.rem_unit_counit_is_mate_unit",
     "GL26.rem_unit_counit_is_mate_counit",
     "GL26.lem_taking_conjugates_is_taking_mates_twice",
+    "GL26.lem_mates_double_cat_iso_identity_squares_of_horizontal_morphisms",
+    "GL26.lem_mates_double_cat_iso_identity_squares_of_vertical_morphisms",
+    "GL26.lem_mates_double_cat_iso_horizontal_composition",
+    "GL26.lem_mates_double_cat_iso_vertical_composition",
     "GL26.lem_conjugates_are_functorial_composition",
     "GL26.lem_conjugates_are_functorial_identity",
     "GL26.def_adj_equiv",
@@ -28,9 +32,13 @@
     "GL26.lem_transnat_is_trinat",
     "GL26.lem_triadjoint_iff_adjoint_existence",
     "GL26.lem_triadjoint_iff_adjoint_uniqueness",
+    "GL26.lem_triadjoint_iff_adjoint_translation_isomorphism",
     "GL26.lem_triadjoint_iff_adjoint_left_adjoints_existence",
     "GL26.lem_triadjoint_iff_adjoint_left_adjoints_uniqueness",
-    "GL26.lem_triequiv_iff_equiv"
+    "GL26.lem_triadjoint_iff_adjoint_left_adjoints_translation_isomorphism",
+    "GL26.lem_triequiv_iff_equiv",
+    "GL26.cmp_lem_units1",
+    "GL26.cmp_lem_units2"
   ],
   "permitted_axioms": [
     "propext",
