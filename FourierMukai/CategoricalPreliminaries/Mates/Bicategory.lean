@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.CategoricalPreliminaries.Mates.Calculus
 import FourierMukai.CategoricalPreliminaries.TwoCategory.Triangulated
 import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
+import FourierMukai.CategoricalPreliminaries.Defs
 
 /-!
 # The calculus of mates in a 2-category
@@ -143,19 +144,6 @@ section MorphAdj
 
 variable {c d e f : B} {g : c ⟶ e} {h : d ⟶ f} {l₁ : c ⟶ d} {r₁ : d ⟶ c} {l₂ : e ⟶ f}
   {r₂ : f ⟶ e}
-
-/-- Condition (2) of **Lemma 7.4** (`lem:morph_adj`) in a bicategory: the counit square
-`ε'K ∘ F'β = Kε ∘ αG : F'HG ⟶ K` (Mathlib: `(r₁ ≫ g) ≫ l₂ ⟶ h`). -/
-def CounitSquare (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : g ≫ l₂ ⟶ l₁ ≫ h)
-    (β : r₁ ≫ g ⟶ h ≫ r₂) : Prop :=
-  β ▷ l₂ ⊗≫ h ◁ adj₂.counit ⊗≫ 𝟙 h = 𝟙 _ ⊗≫ r₁ ◁ α ⊗≫ adj₁.counit ▷ h ⊗≫ 𝟙 h
-
-/-- Condition (3) of **Lemma 7.4** (`lem:morph_adj`) in a bicategory: the unit square
-`G'α ∘ η'H = βF ∘ Hη : H ⟶ G'KF` (Mathlib: `g ⟶ l₁ ≫ h ≫ r₂`). -/
-def UnitSquare (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : g ≫ l₂ ⟶ l₁ ≫ h)
-    (β : r₁ ≫ g ⟶ h ≫ r₂) : Prop :=
-  𝟙 g ⊗≫ g ◁ adj₂.unit ⊗≫ α ▷ r₂ ⊗≫ 𝟙 (l₁ ≫ h ≫ r₂) =
-    𝟙 g ⊗≫ adj₁.unit ▷ g ⊗≫ l₁ ◁ β ⊗≫ 𝟙 (l₁ ≫ h ≫ r₂)
 
 /-- (1) ⇔ (3) of **Lemma 7.4** (`lem:morph_adj`) in a bicategory. -/
 theorem mateEquiv_eq_iff_unitSquare (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂)

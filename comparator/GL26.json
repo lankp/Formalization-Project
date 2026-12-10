@@ -1,0 +1,40 @@
+{
+  "challenge_module": "Preprints.GL26",
+  "solution_module": "FourierMukaiTest.Comparator.GL26",
+  "theorem_names": [
+    "GL26.lem_subcat_where_trinat_is_iso_is_localizing_coproducts",
+    "GL26.lem_subcat_where_trinat_is_iso_is_localizing_direct_summands",
+    "GL26.lem_subcat_where_trinat_is_iso_is_localizing_triangulated",
+    "GL26.lem_prewhiskering_by_ess_dense_reflects_isos",
+    "GL26.lem_mates_bijection1",
+    "GL26.lem_mates_bijection2",
+    "GL26.lem_morph_adj_1_3",
+    "GL26.lem_morph_adj4",
+    "GL26.rem_unit_counit_is_mate_unit",
+    "GL26.rem_unit_counit_is_mate_counit",
+    "GL26.lem_taking_conjugates_is_taking_mates_twice",
+    "GL26.lem_conjugates_are_functorial_composition",
+    "GL26.lem_conjugates_are_functorial_identity",
+    "GL26.def_adj_equiv",
+    "GL26.lem_when_mate_correspondence_preserves_isos1",
+    "GL26.lem_when_mate_correspondence_preserves_isos1_inverse",
+    "GL26.lem_when_mate_correspondence_preserves_isos2",
+    "GL26.lem_when_mate_correspondence_preserves_isos3",
+    "GL26.lem_adj_in_trans",
+    "GL26.lem_adj_in_trans_uniqueness",
+    "GL26.lem_adj_in_trans_left_adjoints",
+    "GL26.lem_adj_in_trans_left_adjoints_uniqueness",
+    "GL26.lem_equiv_in_trans",
+    "GL26.lem_transnat_is_trinat",
+    "GL26.lem_triadjoint_iff_adjoint_existence",
+    "GL26.lem_triadjoint_iff_adjoint_uniqueness",
+    "GL26.lem_triadjoint_iff_adjoint_left_adjoints_existence",
+    "GL26.lem_triadjoint_iff_adjoint_left_adjoints_uniqueness",
+    "GL26.lem_triequiv_iff_equiv"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import Mathlib.CategoryTheory.Triangulated.Subcategory
 import Mathlib.CategoryTheory.Triangulated.Functor
 import FourierMukai.Tags.Attribute
+import FourierMukai.CategoricalPreliminaries.Defs
 
 /-!
 # Trinatural transformations and the iso-locus of a natural transformation
@@ -56,37 +57,12 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
   [∀ (n : ℤ), (shiftFunctor C n).Additive] [∀ (n : ℤ), (shiftFunctor D n).Additive]
   [Pretriangulated C] [Pretriangulated D]
 
-/-- A *trinatural transformation* between triangulated functors, i.e. a
-2-morphism of the 2-category `Triang` of triangulated categories (Definition B.9).
-
-Compared with a natural transformation `F ⟶ G`, we ask that the components be
-compatible with the translation isomorphisms (`comm_shift`, equation (B.1) of the
-paper) and that on every distinguished triangle the components fit into a
-morphism of triangles (`triangle_lift`, equation (B.3) of the paper). -/
-structure Trinatural (F G : C ⥤ D) [F.CommShift ℤ] [G.CommShift ℤ] extends F ⟶ G where
-  /-- Compatibility with the translation isomorphisms (paper, (B.1)). -/
-  comm_shift (X : C) (n : ℤ) :
-    (F.commShiftIso n).hom.app X ≫ (toNatTrans.app X)⟦n⟧' =
-      toNatTrans.app (X⟦n⟧) ≫ (G.commShiftIso n).hom.app X
-  /-- On a distinguished triangle, the components are induced by a morphism of
-  triangles (paper, (B.3)). -/
-  triangle_lift (T : Triangle C) (hT : T ∈ distTriang C) :
-    ∃ θ : F.mapTriangle.obj T ⟶ G.mapTriangle.obj T,
-      θ.hom₁ = toNatTrans.app T.obj₁ ∧ θ.hom₂ = toNatTrans.app T.obj₂ ∧
-        θ.hom₃ = toNatTrans.app T.obj₃
-
 namespace Trinatural
 
 variable {F G : C ⥤ D} [F.CommShift ℤ] [G.CommShift ℤ]
   [F.IsTriangulated] [G.IsTriangulated]
 
 instance instCoeNatTrans : Coe (Trinatural F G) (F ⟶ G) := ⟨fun η => η.toNatTrans⟩
-
-/-- The underlying natural transformation of a trinatural transformation. -/
-add_decl_doc Trinatural.toNatTrans
-
-/-- The object property "`η` is an isomorphism at `X`". -/
-def isoLocus (η : Trinatural F G) : ObjectProperty C := fun X => IsIso (η.toNatTrans.app X)
 
 /-- The identity trinatural transformation of a functor commuting with the shift.
 (It is trinatural for any `F` with a `CommShift`, triangulatedness is not needed.) -/

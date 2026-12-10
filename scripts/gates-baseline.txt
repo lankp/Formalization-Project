@@ -642,6 +642,7 @@ warning:module-system-import	FourierMukai/BaseChange/Adjoints/MonoidalMate.lean	
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/CellApproximation.lean	1
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/CompactObjects.lean	6
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Coproduct.lean	2
+warning:module-system-import	FourierMukai/CategoricalPreliminaries/Defs.lean	9
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnits.lean	6
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnitsBicategory.lean	1
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Mates/BaseChange.lean	1

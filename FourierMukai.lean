@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 
+import FourierMukai.CategoricalPreliminaries.Defs
 import FourierMukai.CategoricalPreliminaries.CellApproximation
 import FourierMukai.CategoricalPreliminaries.CompactAdjunction
 import FourierMukai.CategoricalPreliminaries.CompactGeneration

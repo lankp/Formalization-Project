@@ -13,6 +13,8 @@ where each subject lives in [`FourierMukai/`](FourierMukai/).
 - [`results/VERIFICATION.md`](results/VERIFICATION.md): what is checked, and how.
 - [`results/AXIOMMATH_MAP.md`](results/AXIOMMATH_MAP.md): AxiomMath's definitions that the
   statements depend on, compared with the notions of the preprints.
+- [`results/AXIOMMATH_USED.md`](results/AXIOMMATH_USED.md): the modules of AxiomMath that the
+  library uses, and what is checked for them; the rest of `StacksProject/` is not used.
 - [`AGENTS.md`](AGENTS.md): the rules and style every contribution follows.
 
 The root imports are [`FourierMukai.lean`](FourierMukai.lean) (Mathlib only),

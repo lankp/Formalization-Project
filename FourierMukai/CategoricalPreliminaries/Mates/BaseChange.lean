@@ -375,8 +375,8 @@ lemma rho_vert_comp_app (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f) (x : P
   have F2' := F2.symm
   simp only [Functor.map_comp, Category.assoc]
   rw [reassoc_of% F1', reassoc_of% F2', ← Functor.map_comp_assoc (P.push h),
-    Iso.hom_inv_id_app, Functor.map_id, Category.id_comp, reassoc_of% F3, Iso.hom_inv_id_app,
-    Category.comp_id]
+    Iso.hom_inv_id_app, CategoryTheory.Functor.map_id, Category.id_comp, reassoc_of% F3,
+    Iso.hom_inv_id_app, Category.comp_id]
 
 /-- **Lemma 7.17(1)** (`lem:upper_star_lower_star_pastes_horizontally`), the `^*`-`_*` maps.  For
 the diagram with top row `g' : X'' ⟶ X'`, `g : X' ⟶ X`, bottom row `h' : Y'' ⟶ Y'`, `h : Y' ⟶ Y`

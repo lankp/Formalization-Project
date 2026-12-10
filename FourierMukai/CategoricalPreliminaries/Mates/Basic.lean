@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Tags.Attribute
 import Mathlib.CategoryTheory.Adjunction.Mates
+import FourierMukai.CategoricalPreliminaries.Defs
 
 /-!
 # The right mate of a natural transformation
@@ -55,21 +56,6 @@ variable {C : Type u₁} {D : Type u₂} {E : Type u₃} {B : Type u₄}
   [Category.{v₁} C] [Category.{v₂} D] [Category.{v₃} E] [Category.{v₄} B]
   {F : C ⥤ D} {G : D ⥤ C} {F' : E ⥤ B} {G' : B ⥤ E}
   {H : C ⥤ E} {K : D ⥤ B}
-
-/-- The **right mate** of `α : H ⋙ F' ⟶ F ⋙ K` with respect to `adj : F ⊣ G` and
-`adj' : F' ⊣ G'` (GL26 **Lemma 7.2(2)**, `lem:mates_bijection`; Definition 7.3):
-`(G ⋙ H) ◁ adj'.unit`, then `G ◁ (α ▷ G')`, then `adj.counit ▷ (K ⋙ G')`, with the associators and
-unitors inserted.  It is the function underlying Mathlib's `mateEquiv` (`mate_eq_mateEquiv`). -/
-@[paper GL26 "lem:mates_bijection2" "for functors, the right mate"]
-def mate (adj : F ⊣ G) (adj' : F' ⊣ G') (α : H ⋙ F' ⟶ F ⋙ K) :
-    G ⋙ H ⟶ K ⋙ G' :=
-  (rightUnitor _).inv ≫
-  whiskerLeft (G ⋙ H) adj'.unit ≫
-  (associator _ _ _).hom ≫ whiskerLeft _ (associator _ _ _).inv ≫
-  whiskerLeft G (whiskerRight α G') ≫
-  whiskerLeft _ (associator _ _ _).hom ≫ (associator _ _ _).inv ≫
-  whiskerRight adj.counit (K ⋙ G') ≫
-  (leftUnitor _).hom
 
 /-- `mate` is the function underlying Mathlib's mate bijection `mateEquiv`. -/
 theorem mate_eq_mateEquiv (adj : F ⊣ G) (adj' : F' ⊣ G') (α : H ⋙ F' ⟶ F ⋙ K) :

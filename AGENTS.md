@@ -365,7 +365,8 @@ manuscripts/  results/  scripts/  ci/  artifacts/  coordination/  sources.toml
   of wave A; `scripts/check_preprints.py --help` defines them).  A change to a `Defs.lean` is a change to the trusted base.
 - The current code is in `FourierMukai/`, by subject; `FourierMukai/Statements/` gathers the
   headline statements that `FourierMukaiTest/StatementCheck*.lean` pins.  `Preprints/` states
-  the results of [LP26] on Mathlib alone, against `FourierMukai/WeakApproximability/Defs.lean`.
+  the results of [LP26] on Mathlib alone, against `FourierMukai/WeakApproximability/Defs.lean`, and
+  results of [GL26] on Mathlib alone, against `FourierMukai/CategoricalPreliminaries/Defs.lean`.
   Still to come: `ForMathlib/`, `ForStacks/`, the other `Defs.lean` files and statements of
   `Preprints/` (`Preprints/<KEY>.todo` lists them), `FourierMukaiExamples/` (the examples and non-vacuity instances are in `FourierMukai/` for now), and the removal of
   the older layer `FourierMukai/Scheme/` (its use is measured in `artifacts/scheme-usage/`).

@@ -21,9 +21,7 @@ thm:elliptic_fibration_autoequivalence	after stage 7	Theorem 1.7: tagged in Exam
 ex:generic_elliptic_fibration	open	Example 1.8: no declaration carries the statement as printed
 ex:regular_ring	open	Example 2.1: no declaration carries the statement as printed
 2.2	open	Example 2.2: no declaration carries the statement as printed
-lem:subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts	ready	Lemma 2.3: tagged in CategoricalPreliminaries
-lem:subcat_where_trinat_is_iso_is_localizing	ready	Lemma 2.3: tagged in CategoricalPreliminaries
-lem:prewhiskering_by_ess_dense_reflects_isos	ready	Lemma 2.3: tagged in CategoricalPreliminaries
+lem:subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts	open	Lemma 2.3: the printed item says that A_η is strictly full and closed under I-coproducts and I-cofactors; the coproduct and cofactor parts are tagged (`RelativeFM.isIso_app_coproduct`, `RelativeFM.NatTrans.isIso_app_of_isIso_coproduct`), but no tagged declaration states that A_η is closed under isomorphisms
 lem:localizing_iff_cpt_gen	after stage 8	Lemma 2.4: tagged in CategoricalPreliminaries
 lem:equivalence_or_fully_faithful_via_compacts	after stage 8	Lemma 2.5: tagged in CategoricalPreliminaries
 rmk:equivalences_induced1	after stage 7	Remark 2.6: tagged in Invariance
@@ -128,21 +126,8 @@ thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine4	after stage 6	Th
 ex:relative_perf_counterexample	open	Example 6.17: no declaration carries the statement as printed
 cor:noetherian_base_change_for_relative_perfectness	after stage 6	Corollary 6.18: tagged in BaseChange
 rem:comparison_stacks_project	open	Remark 6.19: no declaration carries the statement as printed
-lem:mates_bijection1	ready	Lemma 7.2: tagged in CategoricalPreliminaries
-lem:mates_bijection2	ready	Lemma 7.2: tagged in CategoricalPreliminaries
-lem:morph_adj1	ready	Lemma 7.4: tagged in CategoricalPreliminaries
-lem:morph_adj2	ready	Lemma 7.4: tagged in CategoricalPreliminaries
-lem:morph_adj3	ready	Lemma 7.4: tagged in CategoricalPreliminaries
-lem:morph_adj4	ready	Lemma 7.4: tagged in CategoricalPreliminaries
-rem:unit_counit_is_mate	ready	Remark 7.5: tagged in CategoricalPreliminaries
 rem:mate_of_iso_needs_not_be_iso	open	Remark 7.5: no declaration carries the statement as printed
-lem:taking_conjugates_is_taking_mates_twice	ready	Lemma 7.6: tagged in CategoricalPreliminaries
-lem:mates_double_cat_iso	ready	Lemma 7.8: tagged in CategoricalPreliminaries
-lem:conjugates_are_functorial	ready	Lemma 7.9: tagged in CategoricalPreliminaries
-def:adj_equiv	ready	Lemma-Definition 7.10: tagged in CategoricalPreliminaries
-lem:when_mate_correspondence_preserves_isos1	ready	Lemma 7.11: tagged in CategoricalPreliminaries
-lem:when_mate_correspondence_preserves_isos2	ready	Lemma 7.11: tagged in CategoricalPreliminaries
-lem:when_mate_correspondence_preserves_isos3	ready	Lemma 7.11: tagged in CategoricalPreliminaries
+lem:mates_double_cat_iso	open	Lemma 7.8: the tagged declaration `RelativeFM.lAdjIsoRAdj` is a definition (the isomorphism of double categories), not a theorem; the comparator needs a `Prop` rendering of "the mate bijection induces an isomorphism"
 lem:pseudofunctoriality_isos_are_conjugate	after stage 4	Lemma 7.12: tagged in Mates
 def:left_upper_star_lower_star_bc	after stage 4	Lemma-Definition 7.13: tagged in Mates
 def:right_upper_star_lower_star_bc	after stage 4	Lemma-Definition 7.13: tagged in Mates
@@ -223,19 +208,14 @@ lem:etale_nbhd_preferred_class_equivalences	after stage 3	Lemma A.6: tagged in W
 lem:pullback_compact_generator	after stage 8	Lemma A.7: tagged in PreferredEquivalence
 lem:etale_nbhd_preferred_class	after stage 8	Lemma A.8: tagged in PreferredEquivalence
 lem:preferred_eq_class	after stage 8	Lemma A.9: tagged in PreferredEquivalence
-lem:trans_is_2-cat	ready	Lemma B.2: tagged in CategoricalPreliminaries
-lem:equiv_transadj1	ready	Lemma B.4: tagged in CategoricalPreliminaries
-lem:equiv_transadj2	ready	Lemma B.4: tagged in CategoricalPreliminaries
-lem:equiv_transadj3	ready	Lemma B.4: tagged in CategoricalPreliminaries
-lem:equiv_transadj4	ready	Lemma B.4: tagged in CategoricalPreliminaries
-lem:equiv_transadj5	ready	Lemma B.4: tagged in CategoricalPreliminaries
-lem:adj_in_trans	ready	Lemma B.5: tagged in CategoricalPreliminaries
-lem:equiv_in_trans	ready	Lemma B.5: tagged in CategoricalPreliminaries
-lem:transnat_is_trinat	ready	Lemma B.7: tagged in CategoricalPreliminaries
-lem:triadjoint_iff_adjoint	ready	Lemma B.10: tagged in CategoricalPreliminaries
-lem:triequiv_iff_equiv	ready	Lemma B.10: tagged in CategoricalPreliminaries
-cmp:lem:units1	ready	Lemma C.1: tagged in CategoricalPreliminaries
-cmp:lem:units2	ready	Lemma C.1: tagged in CategoricalPreliminaries
+lem:trans_is_2-cat	ready	Lemma B.2: tagged in CategoricalPreliminaries (Mathlib alone); its vocabulary is in TwoCategory/Translation.lean, which stage 1 changes
+lem:equiv_transadj1	ready	Lemma B.4: tagged in CategoricalPreliminaries (Mathlib alone); its vocabulary is in TwoCategory/Translation.lean, which stage 1 changes
+lem:equiv_transadj2	ready	Lemma B.4: tagged in CategoricalPreliminaries (Mathlib alone); its vocabulary is in TwoCategory/Translation.lean, which stage 1 changes
+lem:equiv_transadj3	ready	Lemma B.4: tagged in CategoricalPreliminaries (Mathlib alone); its vocabulary is in TwoCategory/Translation.lean, which stage 1 changes
+lem:equiv_transadj4	ready	Lemma B.4: tagged in CategoricalPreliminaries (Mathlib alone); its vocabulary is in TwoCategory/Translation.lean, which stage 1 changes
+lem:equiv_transadj5	ready	Lemma B.4: tagged in CategoricalPreliminaries (Mathlib alone); its vocabulary is in TwoCategory/Translation.lean, which stage 1 changes
+cmp:lem:units1	open	Lemma C.1: item (1) is tagged on the definition `RelativeFM.Bicategorical.twist` (the twisted adjunction, with `@[simps]`), not on a theorem; the comparator needs a `Prop` rendering of "F ⊣ G is an adjunction with unit (βF)∘η and counit ε∘(Fβ⁻¹)"
+cmp:lem:units2	ready	Lemma C.1: tagged in CategoricalPreliminaries (Mathlib alone); its vocabulary `Bicategorical.unitsComparisonIso` rests on an instance whose proof uses the library theorem `unitsComparison_eq_conjugateEquiv`, so it cannot move into CategoricalPreliminaries/Defs.lean as it stands
 C.2	open	Remark C.2: no declaration carries the statement as printed
 cmp:ex:unit	open	Example-Claim C.4: no declaration carries the statement as printed
 cmp:rem:enhanced	open	Remark C.5: no declaration carries the statement as printed

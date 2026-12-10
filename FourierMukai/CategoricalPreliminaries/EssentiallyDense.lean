@@ -3,6 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.CategoricalPreliminaries.Thickness
+import FourierMukai.CategoricalPreliminaries.Defs
 
 /-!
 # Lemma 2.3(3): essentially dense functors detect isomorphisms
@@ -109,14 +110,6 @@ theorem singleton_triangEnvelopeIter_zero_le {P : ObjectProperty D} {Y : D}
   refine ObjectProperty.limitsClosure_le ?_
   rw [ObjectProperty.shiftClosure_le_iff, ObjectProperty.singleton_le_iff]
   exact hY
-
-/-- **Essentially dense functors** (GL26 §2.1, `main.tex` l. 577): `L : C ⥤ D` is
-essentially dense if for every object `Y` of `D` there is an object `X` of `C` with
-`Y ∈ ⟨L(X)⟩₁`, where `⟨S⟩₁ = add(S)` (GL26 §2.1) is the closure of `S` under shifts, finite
-coproducts and direct summands, Mathlib's
-`(ObjectProperty.singleton (L.obj X)).triangEnvelopeIter 0`. -/
-def IsEssentiallyDense (L : C ⥤ D) : Prop :=
-  ∀ Y : D, ∃ X : C, (ObjectProperty.singleton (L.obj X)).triangEnvelopeIter 0 Y
 
 /-- An essentially dense functor (GL26's per-object notion) satisfies `EssentiallyDense₀`: every
 object lies in `⟨L(C)⟩₁`. -/

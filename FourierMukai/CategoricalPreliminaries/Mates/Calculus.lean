@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.CategoricalPreliminaries.Mates.Basic
 import Mathlib.CategoryTheory.Adjunction.Whiskering
 import Mathlib.Tactic.TFAE
+import FourierMukai.CategoricalPreliminaries.Defs
 
 /-!
 # The calculus of mates for functors
@@ -150,35 +151,6 @@ theorem mates_hom_square_eq_mate (adj : F ⊣ G) (adj' : F' ⊣ G')
 
 /-! ### Lemma 7.4 -/
 
-/-- Condition (2) of **Lemma 7.4** (`lem:morph_adj`): the counit square
-`K ε ∘ α G = ε' K ∘ F' β : F'HG ⟶ K`. -/
-def CounitSquare (adj : F ⊣ G) (adj' : F' ⊣ G')
-    (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') : Prop :=
-  whiskerLeft G α ≫ (associator G F K).inv ≫ whiskerRight adj.counit K ≫
-      K.leftUnitor.hom =
-    (associator G H F').inv ≫ whiskerRight β F' ≫ (associator K G' F').hom ≫
-      whiskerLeft K adj'.counit ≫ K.rightUnitor.hom
-
-/-- Condition (3) of **Lemma 7.4** (`lem:morph_adj`): the unit square
-`G' α ∘ η' H = β F ∘ H η : H ⟶ G'KF`. -/
-def UnitSquare (adj : F ⊣ G) (adj' : F' ⊣ G')
-    (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') : Prop :=
-  H.rightUnitor.inv ≫ whiskerLeft H adj'.unit ≫ (associator H F' G').inv ≫
-      whiskerRight α G' ≫ (associator F K G').hom =
-    H.leftUnitor.inv ≫ whiskerRight adj.unit H ≫ (associator F G H).hom ≫
-      whiskerLeft F β
-
-/-- Condition (4) of **Lemma 7.4** (`lem:morph_adj`), for the 2-category of
-categories: for all `c : C`, `d : D`, the ladder
-`𝒟(Fc, d) ≅ 𝒞(c, Gd)`, `K`, `α_c^*`, `H`, `β_{d,*}`, `𝒟'(F'Hc, Kd) ≅ 𝒞'(Hc, G'Kd)`
-commutes; the horizontal bijections are `Adjunction.homEquiv` (induced by the
-units). -/
-def HomLadder (adj : F ⊣ G) (adj' : F' ⊣ G')
-    (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') : Prop :=
-  ∀ (c : C) (d : D) (f : F.obj c ⟶ d),
-    adj'.homEquiv (H.obj c) (K.obj d) (α.app c ≫ K.map f) =
-      H.map (adj.homEquiv c d f) ≫ β.app d
-
 /-- Condition (2) of Lemma 7.4 says that `α` and `β` have the same image in the
 corner `Hom(F'HG, K)` of the square of Lemma 7.2(1). -/
 theorem counitSquare_iff (adj : F ⊣ G) (adj' : F' ⊣ G')
@@ -226,7 +198,7 @@ theorem unitSquare_iff_homLadder (adj : F ⊣ G) (adj' : F' ⊣ G')
   · intro h
     ext c
     have hc := h c (F.obj c) (𝟙 _)
-    simp only [Adjunction.homEquiv_unit, Functor.map_id] at hc
+    simp only [Adjunction.homEquiv_unit, CategoryTheory.Functor.map_id] at hc
     simpa using hc
 
 /-- **Lemma 7.4** (`lem:morph_adj`).  For `α : F'H ⟶ KF` and `β : HG ⟶ G'K`

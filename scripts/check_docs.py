@@ -7,7 +7,8 @@ Reports, for every tracked `.md` file outside AxiomMath's `StacksProject/`:
 * links `[...](path)` to a file that does not exist;
 * backticked repository paths (`FourierMukai/Foo.lean`, `results/BAR.md`, `scripts/x.py`, ...) that
   do not exist (except files a script writes when it runs, such as `results/VERIFICATION_RUN.md`);
-* generated files that are out of date (`results/TODO.md`, `results/PROGRESS.md`).
+* generated files that are out of date (`results/TODO.md`, `results/PROGRESS.md`,
+  `results/AXIOMMATH_USED.md` with its table).
 Exit 1 if anything is reported.
 """
 import os, re, subprocess, sys
@@ -56,6 +57,10 @@ def main():
                 if not os.path.exists(os.path.join(ROOT, target)):
                     problems.append(f'{md}:{n}: missing path {target}')
     problems += regenerated('todo.py', 'results/TODO.md')
+    if subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'axiommath', 'used.py'),
+                       '--check'], capture_output=True).returncode:
+        problems.append('results/AXIOMMATH_USED.md, results/axiommath-used.tsv: out of date '
+                        '(run scripts/axiommath/used.py; commit them)')
     # PROGRESS.md records the commit it was generated from: compare it ignoring that line
     if subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'progress.py'), '--check']).returncode:
         subprocess.run([sys.executable, os.path.join(ROOT, 'scripts', 'progress.py')], capture_output=True)

@@ -7,6 +7,7 @@ import FourierMukai.CategoricalPreliminaries.Mates.Calculus
 import FourierMukai.CategoricalPreliminaries.CompactObjects
 import Mathlib.CategoryTheory.Shift.Adjunction
 import Mathlib.CategoryTheory.Triangulated.Adjunction
+import FourierMukai.CategoricalPreliminaries.Defs
 
 /-!
 # Transadjunctions and triadjunctions
@@ -97,39 +98,13 @@ namespace Trans
 variable {C : Type u₁} {C' : Type u₂} {C'' : Type u₃}
   [Category.{v₁} C] [Category.{v₂} C'] [Category.{v₃} C'']
 
-/-- **Definition B.1(3)** (`def:cat_with_trans`): the compatibility isomorphism of the identity
-1-morphism `(𝟭, 1_T)` of a category with translation `(C, T)`. -/
-@[paper GL26 "def:cat_with_trans" "(3)"]
-def idIso (T : C ⥤ C) : T ⋙ 𝟭 C ≅ 𝟭 C ⋙ T :=
-  NatIso.ofComponents (fun c => Iso.refl (T.obj c)) (by intros; simp)
-
 @[simp] lemma idIso_hom_app (T : C ⥤ C) (c : C) : (idIso T).hom.app c = 𝟙 (T.obj c) := rfl
 
 @[simp] lemma idIso_inv_app (T : C ⥤ C) (c : C) : (idIso T).inv.app c = 𝟙 (T.obj c) := rfl
 
-/-- **Definition B.1(4)** (`def:cat_with_trans`): the compatibility isomorphism of the composite
-`(G, ζ)(F, ξ) = (GF, ζ_F · Gξ)` of two 1-morphisms of categories with translation. -/
-@[paper GL26 "def:cat_with_trans" "(4)"]
-def compIso {T : C ⥤ C} {T' : C' ⥤ C'} {T'' : C'' ⥤ C''} {F : C ⥤ C'} {G : C' ⥤ C''}
-    (ξ : T ⋙ F ≅ F ⋙ T') (ζ : T' ⋙ G ≅ G ⋙ T'') : T ⋙ (F ⋙ G) ≅ (F ⋙ G) ⋙ T'' :=
-  NatIso.ofComponents (fun c => G.mapIso (ξ.app c) ≪≫ ζ.app (F.obj c)) (by
-    intro X Y f
-    have h₁ := ξ.hom.naturality f
-    have h₂ := ζ.hom.naturality (F.map f)
-    dsimp at h₁ h₂ ⊢
-    rw [← G.map_comp_assoc, h₁, G.map_comp_assoc, h₂, assoc])
-
 @[simp] lemma compIso_hom_app {T : C ⥤ C} {T' : C' ⥤ C'} {T'' : C'' ⥤ C''} {F : C ⥤ C'}
     {G : C' ⥤ C''} (ξ : T ⋙ F ≅ F ⋙ T') (ζ : T' ⋙ G ≅ G ⋙ T'') (c : C) :
     (compIso ξ ζ).hom.app c = G.map (ξ.hom.app c) ≫ ζ.hom.app (F.obj c) := rfl
-
-/-- **Definition B.1(5)** (`def:cat_with_trans`), diagram `diag:transnat`: a **transnatural
-transformation** `(F, ξ) ⇒ (G, ζ)` is a natural transformation `α : F ⟶ G` with
-`ζ ∘ α_T = T'α ∘ ξ`. -/
-@[paper GL26 "def:cat_with_trans" "(5)"]
-def IsTransnatural {T : C ⥤ C} {T' : C' ⥤ C'} {F G : C ⥤ C'}
-    (ξ : T ⋙ F ≅ F ⋙ T') (ζ : T ⋙ G ≅ G ⋙ T') (α : F ⟶ G) : Prop :=
-  ∀ c : C, α.app (T.obj c) ≫ ζ.hom.app c = ξ.hom.app c ≫ T'.map (α.app c)
 
 /-- The inverse of a transnatural isomorphism is transnatural; so transnatural isomorphisms
 are the 2-isomorphisms of `Trans`. -/
@@ -151,13 +126,6 @@ horizontal edges and `F ⊣ G` on both vertical sides.  `RelativeFM.mate` is Mat
 `mateEquiv` (`mate_eq_mateEquiv`). -/
 def AreMates : Prop := mate adj adj ξ.hom = ζ.inv
 
-/-- Condition (2) of Lemma B.4: the counit `ε : (F, ξ)(G, ζ) ⇒ 1_{(C', T')}` is
-transnatural. -/
-def CounitTransnatural : Prop := IsTransnatural (compIso ζ ξ) (idIso T') adj.counit
-
-/-- Condition (3) of Lemma B.4: the unit `η : 1_{(C, T)} ⇒ (G, ζ)(F, ξ)` is transnatural. -/
-def UnitTransnatural : Prop := IsTransnatural (idIso T) (compIso ξ ζ) adj.unit
-
 /-- Condition (4) of Lemma B.4: the square of Hom-sets
 `C'(Fc, d) ≅ C(c, Gd)`, `C'(FTc, T'd) ≅ C(Tc, GT'd)` with vertical maps `ξ_c^* ∘ T'` and
 `ζ⁻¹_{d,*} ∘ T` commutes. -/
@@ -165,13 +133,6 @@ def HomSquare : Prop :=
   ∀ (c : C) (d : C') (f : F.obj c ⟶ d),
     T.map (adj.homEquiv c d f) ≫ ζ.inv.app d =
       adj.homEquiv (T.obj c) (T'.obj d) (ξ.hom.app c ≫ T'.map f)
-
-/-- Condition (5) of Lemma B.4, unit/counit form: `η` and `ε` are 2-cells of `Trans`.
-Since 2-cells of `Trans` are composed as in `Cat` (Lemma B.2), the triangle identities in
-`Trans` are those of `adj`; `Trans.isTransAdjunction_iff` (`Prelim/TransTwoCategory.lean`)
-proves that this is equivalent to `(F, ξ) ⊣ (G, ζ)` being an adjunction in the bicategory
-`Trans` with unit `η` and counit `ε`. -/
-def IsTransAdjunction : Prop := UnitTransnatural adj ξ ζ ∧ CounitTransnatural adj ξ ζ
 
 /-- Condition (2) of Lemma B.4 is condition (2) of Lemma 7.4 (`lem:morph_adj`) for the pair
 `(ξ, ζ⁻¹)`: the square `ε T' ∘ F ζ⁻¹ = T' ε ∘ ξ G`. -/
@@ -409,35 +370,6 @@ open Limits Pretriangulated
 variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
   [HasZeroObject C] [HasShift C ℤ] [HasShift D ℤ] [Preadditive C]
   [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
-
-/-- A **trinatural transformation** `(F, ξ) ⇒ (G, ζ)` (GL26, **Definition B.6**,
-`def:trinat_trans`, diagram `diag:trinat`): a family of morphisms `η A : F A ⟶ G A`, not
-assumed natural, such that for every distinguished triangle `A → B → C → A⟦1⟧` the ladder
-between its images under `F` and `G` commutes; the last maps of the rungs are
-`F h ≫ ξ_A` and `G h ≫ ζ_A`, with `ξ = F.commShiftIso 1`, `ζ = G.commShiftIso 1`.
-This is the definition for functors of categories with translation out of a triangulated
-category; the definition of the paper, for triangulated functors between triangulated
-categories, is `IsTrinaturalTriangulated`. -/
-@[paper GL26 "def:trinat_trans" "functors of categories with translation, source triangulated"]
-def IsTrinatural (F G : C ⥤ D) [F.CommShift ℤ] [G.CommShift ℤ]
-    (η : ∀ A : C, F.obj A ⟶ G.obj A) : Prop :=
-  ∀ T ∈ distTriang C,
-    F.map T.mor₁ ≫ η T.obj₂ = η T.obj₁ ≫ G.map T.mor₁ ∧
-    F.map T.mor₂ ≫ η T.obj₃ = η T.obj₂ ≫ G.map T.mor₂ ∧
-    (F.map T.mor₃ ≫ (F.commShiftIso (1 : ℤ)).hom.app T.obj₁) ≫ (η T.obj₁)⟦(1 : ℤ)⟧' =
-      η T.obj₃ ≫ G.map T.mor₃ ≫ (G.commShiftIso (1 : ℤ)).hom.app T.obj₁
-
-/-- **Definition B.6** (`def:trinat_trans`).  Let `(F, ξ), (G, ζ) : (D, T) → (D', T')` be
-triangulated functors between triangulated categories.  A **trinatural transformation**
-`(F, ξ) ⇒ (G, ζ)` is, for each object `A`, a morphism `η A : F A ⟶ G A` such that for every
-distinguished triangle `A → B → C → T A` the diagram `diag:trinat` commutes (`IsTrinatural`,
-where `ξ = F.commShiftIso 1` and `ζ = G.commShiftIso 1`). -/
-@[paper GL26 "def:trinat_trans"]
-abbrev IsTrinaturalTriangulated [Preadditive D] [HasZeroObject D]
-    [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] (F G : C ⥤ D) [F.CommShift ℤ]
-    [G.CommShift ℤ] [_hF : F.IsTriangulated] [_hG : G.IsTriangulated]
-    (η : ∀ A : C, F.obj A ⟶ G.obj A) : Prop :=
-  IsTrinatural F G η
 
 section B7
 

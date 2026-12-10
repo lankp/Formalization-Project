@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnitsBicategory
 import FourierMukai.CategoricalPreliminaries.Mates.Bicategory
+import FourierMukai.CategoricalPreliminaries.Defs
 
 /-!
 # Adjoint equivalences in an arbitrary 2-category, and in `Triang`
@@ -61,18 +62,6 @@ universe w v u
 namespace Bicategorical
 
 variable {B : Type u} [CategoryTheory.Bicategory.{w, v} B] {a b : B}
-
-/-- A 1-morphism `f : a ⟶ b` of a bicategory is an **equivalence** (Lemma-Definition 7.10,
-`def:adj_equiv`, conditions (1), (2)) if it has a quasi-inverse: some `g : b ⟶ a` with
-2-isomorphisms `𝟙 a ≅ f ≫ g` and `g ≫ f ≅ 𝟙 b`. -/
-def IsEquivalence (f : a ⟶ b) : Prop :=
-  ∃ g : b ⟶ a, Nonempty (𝟙 a ≅ f ≫ g) ∧ Nonempty (g ≫ f ≅ 𝟙 b)
-
-/-- A 1-morphism `f : a ⟶ b` is **representably fully faithful** (footnote to
-Lemma-Definition 7.10, `def:adj_equiv`) if postcomposition `𝒯(d, a) ⥤ 𝒯(d, b)` with `f` is a
-fully faithful functor for every object `d`. -/
-def RepresentablyFullyFaithful (f : a ⟶ b) : Prop :=
-  ∀ d : B, (postcomp d f).Full ∧ (postcomp d f).Faithful
 
 variable {f : a ⟶ b} {g : b ⟶ a}
 

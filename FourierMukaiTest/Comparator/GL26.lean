@@ -1,0 +1,624 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.CategoricalPreliminaries.Coproduct
+import FourierMukai.CategoricalPreliminaries.EssentiallyDense
+import FourierMukai.CategoricalPreliminaries.Mates.AdjointEquivalenceBicategory
+import FourierMukai.CategoricalPreliminaries.Mates.Bicategory
+import FourierMukai.CategoricalPreliminaries.Mates.Calculus
+import FourierMukai.CategoricalPreliminaries.Thickness
+import FourierMukai.CategoricalPreliminaries.Triangulated
+import FourierMukai.CategoricalPreliminaries.TwoCategory.Transadjunction
+
+/-!
+# The solution of the comparator for [GL26]
+
+The statements of `Preprints/GL26.lean`, with the same names, each proved by one application of
+the library's tagged theorem.  Lake's comparator (`comparator/GL26.json`) checks that the two
+agree and that the proofs use the three standard axioms only.
+-/
+
+namespace GL26
+
+section
+
+open RelativeFM RelativeFM.Trinatural
+open CategoryTheory CategoryTheory.Limits
+universe w v₁ v₂ u₁ u₂
+variable {C : Type u₁} [Category.{v₁} C]
+  {D : Type u₂} [Category.{v₂} D]
+variable [HasZeroObject C] [HasZeroObject D] [HasShift C ℤ] [HasShift D ℤ]
+  [Preadditive C] [Preadditive D]
+  [∀ (n : ℤ), (shiftFunctor C n).Additive] [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [Pretriangulated C] [Pretriangulated D]
+variable {F G : C ⥤ D} [F.CommShift ℤ] [G.CommShift ℤ]
+  [F.IsTriangulated] [G.IsTriangulated]
+
+omit [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [Pretriangulated D] [F.IsTriangulated] [G.IsTriangulated] in
+/-- **Lemma 2.3(2)**, by `RelativeFM.Trinatural.isIso_app_coprod`. -/
+theorem lem_subcat_where_trinat_is_iso_is_localizing_coproducts
+    (η : Trinatural F G) {I : Type w} (A : I → C)
+    [HasCoproduct A]
+    [PreservesColimit (Discrete.functor A) F]
+    [PreservesColimit (Discrete.functor A) G]
+    (h : ∀ i, IsIso (η.toNatTrans.app (A i))) :
+    IsIso (η.toNatTrans.app (∐ A)) :=
+  RelativeFM.Trinatural.isIso_app_coprod
+    (C := C) (D := D) (F := F) (G := G) (η := η) (I := I) (A := A) (h := h)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Trinatural
+open CategoryTheory Limits Pretriangulated
+universe v₁ v₂ u₁ u₂
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+variable [HasZeroObject C] [HasZeroObject D] [HasShift C ℤ] [HasShift D ℤ]
+  [Preadditive C] [Preadditive D]
+  [∀ (n : ℤ), (shiftFunctor C n).Additive] [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [Pretriangulated C] [Pretriangulated D]
+variable {F G : C ⥤ D} [F.CommShift ℤ] [G.CommShift ℤ]
+  [F.IsTriangulated] [G.IsTriangulated]
+
+omit [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [Pretriangulated D] [F.IsTriangulated] [G.IsTriangulated] in
+/-- **Lemma 2.3(2)**, by `RelativeFM.Trinatural.isIso_app_of_isIso_app_biprod_left`. -/
+theorem lem_subcat_where_trinat_is_iso_is_localizing_direct_summands (η : Trinatural F G) (X Y : C)
+    [HasBinaryBiproduct X Y] (h : IsIso (η.toNatTrans.app (X ⊞ Y))) :
+    IsIso (η.toNatTrans.app X) :=
+  RelativeFM.Trinatural.isIso_app_of_isIso_app_biprod_left
+    (C := C) (D := D) (F := F) (G := G) (η := η) (X := X) (Y := Y) (h := h)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Trinatural
+open CategoryTheory Limits Pretriangulated
+universe v₁ v₂ u₁ u₂
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+  [HasZeroObject C] [HasZeroObject D] [HasShift C ℤ] [HasShift D ℤ]
+  [Preadditive C] [Preadditive D]
+  [∀ (n : ℤ), (shiftFunctor C n).Additive] [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [Pretriangulated C] [Pretriangulated D]
+variable {F G : C ⥤ D} [F.CommShift ℤ] [G.CommShift ℤ]
+  [F.IsTriangulated] [G.IsTriangulated]
+variable (η : Trinatural F G)
+
+/-- **Lemma 2.3(2)**, by `RelativeFM.Trinatural.isoLocus_isTriangulated`. -/
+theorem lem_subcat_where_trinat_is_iso_is_localizing_triangulated : η.isoLocus.IsTriangulated :=
+  RelativeFM.Trinatural.isoLocus_isTriangulated
+    (C := C) (D := D) (F := F) (G := G) (η := η)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Trinatural
+open CategoryTheory Limits Pretriangulated
+universe v₁ v₂ v₃ u₁ u₂ u₃
+variable {C : Type u₁} {D : Type u₂} {E : Type u₃}
+  [Category.{v₁} C] [Category.{v₂} D] [Category.{v₃} E]
+  [HasZeroObject D] [HasZeroObject E] [HasShift D ℤ] [HasShift E ℤ]
+  [Preadditive D] [Preadditive E]
+  [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [∀ (n : ℤ), (shiftFunctor E n).Additive]
+  [Pretriangulated D] [Pretriangulated E]
+variable {F G : D ⥤ E} [F.CommShift ℤ] [G.CommShift ℤ]
+  [F.IsTriangulated] [G.IsTriangulated]
+
+/-- **Lemma 2.3(3)**, by `RelativeFM.Trinatural.isIso_iff_of_precomp_isEssentiallyDense`. -/
+theorem lem_prewhiskering_by_ess_dense_reflects_isos [HasZeroObject C] [HasShift C ℤ]
+    [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
+    (L : C ⥤ D) [L.CommShift ℤ] [L.IsTriangulated] (hL : IsEssentiallyDense L)
+    (η : Trinatural F G) :
+    IsIso (show F ⟶ G from η.toNatTrans) ↔ ∀ X : C, IsIso (η.toNatTrans.app (L.obj X)) :=
+  RelativeFM.Trinatural.isIso_iff_of_precomp_isEssentiallyDense
+    (C := C) (D := D) (E := E) (F := F) (G := G) (L := L) (hL := hL) (η := η)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Bicategorical
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [Bicategory.{w, v} B]
+variable {c d e f : B} {g : c ⟶ e} {h : d ⟶ f} {l₁ : c ⟶ d} {r₁ : d ⟶ c} {l₂ : e ⟶ f}
+  {r₂ : f ⟶ e}
+
+/-- **Lemma 7.2(1)**, by `RelativeFM.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂`. -/
+theorem lem_mates_bijection1 (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂)
+    (α : g ≫ l₂ ⟶ l₁ ≫ h) :
+    adj₂.homEquiv₂ ((α_ r₁ g l₂).hom ≫ adj₁.homEquiv₁ α) =
+      adj₁.homEquiv₁ (adj₂.homEquiv₂ α ≫ (α_ l₁ h r₂).hom) :=
+  RelativeFM.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂
+    (B := B) (c := c) (d := d) (e := e) (f := f) (g := g) (h := h) (l₁ := l₁) (r₁ := r₁) (l₂ :=
+    l₂) (r₂ := r₂) (adj₁ := adj₁) (adj₂ := adj₂) (α := α)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Bicategorical
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [Bicategory.{w, v} B]
+variable {c d e f : B} {g : c ⟶ e} {h : d ⟶ f} {l₁ : c ⟶ d} {r₁ : d ⟶ c} {l₂ : e ⟶ f}
+  {r₂ : f ⟶ e}
+
+/-- **Lemma 7.2(2)**, by `RelativeFM.Bicategorical.mateEquiv_eq_homEquiv₁_homEquiv₂`. -/
+theorem lem_mates_bijection2 (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂)
+    (α : g ≫ l₂ ⟶ l₁ ≫ h) :
+    mateEquiv adj₁ adj₂ α = adj₁.homEquiv₁ (adj₂.homEquiv₂ α ≫ (α_ l₁ h r₂).hom) :=
+  RelativeFM.Bicategorical.mateEquiv_eq_homEquiv₁_homEquiv₂
+    (B := B) (c := c) (d := d) (e := e) (f := f) (g := g) (h := h) (l₁ := l₁) (r₁ := r₁) (l₂ :=
+    l₂) (r₂ := r₂) (adj₁ := adj₁) (adj₂ := adj₂) (α := α)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Bicategorical
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [Bicategory.{w, v} B]
+variable {c d e f : B} {g : c ⟶ e} {h : d ⟶ f} {l₁ : c ⟶ d} {r₁ : d ⟶ c} {l₂ : e ⟶ f}
+  {r₂ : f ⟶ e}
+
+/-- **Lemma 7.4**, by `RelativeFM.Bicategorical.mateEquiv_eq_tfae`. -/
+theorem lem_morph_adj_1_3 (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : g ≫ l₂ ⟶ l₁ ≫ h)
+    (β : r₁ ≫ g ⟶ h ≫ r₂) :
+    List.TFAE [mateEquiv adj₁ adj₂ α = β, CounitSquare adj₁ adj₂ α β,
+      UnitSquare adj₁ adj₂ α β] :=
+  RelativeFM.Bicategorical.mateEquiv_eq_tfae
+    (B := B) (c := c) (d := d) (e := e) (f := f) (g := g) (h := h) (l₁ := l₁) (r₁ := r₁) (l₂ :=
+    l₂) (r₂ := r₂) (adj₁ := adj₁) (adj₂ := adj₂) (α := α) (β := β)
+
+end
+
+section
+
+open RelativeFM
+open CategoryTheory CategoryTheory.Functor
+universe v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄
+variable {C : Type u₁} {D : Type u₂} {E : Type u₃} {B : Type u₄}
+  [Category.{v₁} C] [Category.{v₂} D] [Category.{v₃} E] [Category.{v₄} B]
+  {F : C ⥤ D} {G : D ⥤ C} {F' : E ⥤ B} {G' : B ⥤ E}
+  {H : C ⥤ E} {K : D ⥤ B}
+
+/-- **Lemma 7.4**, by `RelativeFM.mate_eq_tfae`. -/
+theorem lem_morph_adj4 (adj : F ⊣ G) (adj' : F' ⊣ G')
+    (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') :
+    List.TFAE [mate adj adj' α = β, CounitSquare adj adj' α β,
+      UnitSquare adj adj' α β, HomLadder adj adj' α β] :=
+  RelativeFM.mate_eq_tfae
+    (C := C) (D := D) (E := E) (B := B) (F := F) (G := G) (F' := F') (G' := G') (H := H) (K :=
+    K) (adj := adj) (adj' := adj') (α := α) (β := β)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Bicategorical
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [Bicategory.{w, v} B]
+variable {c d : B} {l : c ⟶ d} {r : d ⟶ c}
+
+/-- **Remark 7.5(1)**, by `RelativeFM.Bicategorical.mateEquiv_id_eq_unit`. -/
+theorem rem_unit_counit_is_mate_unit (adj : l ⊣ r) :
+    mateEquiv (Bicategory.Adjunction.id c) adj (𝟙 (𝟙 c ≫ l)) = (λ_ (𝟙 c)).hom ≫ adj.unit :=
+  RelativeFM.Bicategorical.mateEquiv_id_eq_unit
+    (B := B) (c := c) (d := d) (l := l) (r := r) (adj := adj)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Bicategorical
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [Bicategory.{w, v} B]
+variable {c d : B} {l : c ⟶ d} {r : d ⟶ c}
+
+/-- **Remark 7.5(1)**, by `RelativeFM.Bicategorical.mateEquiv_counit_eq_id`. -/
+theorem rem_unit_counit_is_mate_counit (adj : l ⊣ r) :
+    mateEquiv (Bicategory.Adjunction.id d) adj (adj.counit ≫ (λ_ (𝟙 d)).inv) = 𝟙 (𝟙 d ≫ r) :=
+  RelativeFM.Bicategorical.mateEquiv_counit_eq_id
+    (B := B) (c := c) (d := d) (l := l) (r := r) (adj := adj)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Bicategorical
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [Bicategory.{w, v} B]
+variable {a b c d : B} {f₁ : a ⟶ c} {u₁ : c ⟶ a} {f₂ : b ⟶ d} {u₂ : d ⟶ b}
+  {l₁ : a ⟶ b} {r₁ : b ⟶ a} {l₂ : c ⟶ d} {r₂ : d ⟶ c}
+
+/-- **Lemma 7.6**, by `RelativeFM.Bicategorical.mateEquiv_trans_mateEquiv`. -/
+theorem lem_taking_conjugates_is_taking_mates_twice
+    (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (adj₃ : f₁ ⊣ u₁)
+    (adj₄ : f₂ ⊣ u₂) :
+    (mateEquiv adj₁ adj₂).trans (mateEquiv adj₄ adj₃) =
+      conjugateEquiv (adj₁.comp adj₄) (adj₃.comp adj₂) :=
+  RelativeFM.Bicategorical.mateEquiv_trans_mateEquiv
+    (B := B) (a := a) (b := b) (c := c) (d := d) (f₁ := f₁) (u₁ := u₁) (f₂ := f₂) (u₂ := u₂) (l₁
+    := l₁) (r₁ := r₁) (l₂ := l₂) (r₂ := r₂) (adj₁ := adj₁) (adj₂ := adj₂) (adj₃ := adj₃) (adj₄
+    := adj₄)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Bicategorical
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [Bicategory.{w, v} B]
+variable {c d : B} {l l' l'' : c ⟶ d} {r r' r'' : d ⟶ c}
+
+/-- **Lemma 7.9**, by `RelativeFM.Bicategorical.conjugateEquiv_comp_of_eq`. -/
+theorem lem_conjugates_are_functorial_composition (adj : l ⊣ r) (adj' : l' ⊣ r') (adj'' : l'' ⊣ r'')
+    {α : l' ⟶ l} {β : r ⟶ r'} {α' : l'' ⟶ l'} {β' : r' ⟶ r''}
+    (hα : conjugateEquiv adj adj' α = β) (hα' : conjugateEquiv adj' adj'' α' = β') :
+    conjugateEquiv adj adj'' (α' ≫ α) = β ≫ β' :=
+  RelativeFM.Bicategorical.conjugateEquiv_comp_of_eq
+    (B := B) (c := c) (d := d) (l := l) (l' := l') (l'' := l'') (r := r) (r' := r') (r'' := r'')
+    (adj := adj) (adj' := adj') (adj'' := adj'') (α := α) (β := β) (α' := α') (β' := β') (hα :=
+    hα) (hα' := hα')
+
+end
+
+section
+
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [Bicategory.{w, v} B] {c d : B} {l₁ : c ⟶ d} {r₁ : d ⟶ c}
+
+/-- **Lemma 7.9**, first formula, by `CategoryTheory.Bicategory.conjugateEquiv_id`. -/
+theorem lem_conjugates_are_functorial_identity (adj₁ : l₁ ⊣ r₁) :
+    conjugateEquiv adj₁ adj₁ (𝟙 _) = 𝟙 _ :=
+  CategoryTheory.Bicategory.conjugateEquiv_id adj₁
+
+end
+
+section
+
+open RelativeFM RelativeFM.Bicategorical
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [CategoryTheory.Bicategory.{w, v} B] {a b : B}
+variable {f : a ⟶ b} {g : b ⟶ a}
+
+/-- **Lemma-Definition 7.10**, by `RelativeFM.Bicategorical.adjunction_isEquivalence_tfae`. -/
+theorem def_adj_equiv (adj : CategoryTheory.Bicategory.Adjunction f g) :
+    List.TFAE [IsEquivalence f, IsEquivalence g,
+      RepresentablyFullyFaithful f ∧ RepresentablyFullyFaithful g,
+      IsIso adj.unit ∧ IsIso adj.counit] :=
+  RelativeFM.Bicategorical.adjunction_isEquivalence_tfae
+    (B := B) (a := a) (b := b) (f := f) (g := g) (adj := adj)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Bicategorical
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [CategoryTheory.Bicategory.{w, v} B] {a b : B}
+variable {f : a ⟶ b} {g : b ⟶ a}
+variable {c d : B} {l₁ l₂ : c ⟶ d} {r₁ r₂ : d ⟶ c}
+
+/-- **Lemma 7.11(1)**, by `RelativeFM.Bicategorical.isIso_conjugateEquiv_iff`. -/
+theorem lem_when_mate_correspondence_preserves_isos1
+    (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : l₂ ⟶ l₁) :
+    IsIso (conjugateEquiv adj₁ adj₂ α) ↔ IsIso α :=
+  RelativeFM.Bicategorical.isIso_conjugateEquiv_iff
+    (B := B) (c := c) (d := d) (l₁ := l₁) (l₂ := l₂) (r₁ := r₁) (r₂ := r₂) (adj₁ := adj₁) (adj₂
+    := adj₂) (α := α)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Bicategorical
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [CategoryTheory.Bicategory.{w, v} B] {a b : B}
+variable {f : a ⟶ b} {g : b ⟶ a}
+variable {c d : B} {l₁ l₂ : c ⟶ d} {r₁ r₂ : d ⟶ c}
+
+/-- **Lemma 7.11(1)**, by `RelativeFM.Bicategorical.conjugateEquiv_inv_eq_inv`. -/
+theorem lem_when_mate_correspondence_preserves_isos1_inverse
+    (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : l₂ ⟶ l₁) [IsIso α] :
+    conjugateEquiv adj₂ adj₁ (inv α) = inv (conjugateEquiv adj₁ adj₂ α) :=
+  RelativeFM.Bicategorical.conjugateEquiv_inv_eq_inv
+    (B := B) (c := c) (d := d) (l₁ := l₁) (l₂ := l₂) (r₁ := r₁) (r₂ := r₂) (adj₁ := adj₁) (adj₂
+    := adj₂) (α := α)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Bicategorical
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [CategoryTheory.Bicategory.{w, v} B] {a b : B}
+variable {f : a ⟶ b} {g : b ⟶ a}
+variable {c d e f : B} {g : c ⟶ e} {h : d ⟶ f} {l₁ : c ⟶ d} {r₁ : d ⟶ c} {l₂ : e ⟶ f}
+  {r₂ : f ⟶ e}
+
+/-- **Lemma 7.11(2)**, by `RelativeFM.Bicategorical.isIso_mateEquiv_iff`. -/
+theorem lem_when_mate_correspondence_preserves_isos2
+    (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : g ≫ l₂ ⟶ l₁ ≫ h)
+    [IsIso adj₁.unit] [IsIso adj₁.counit] [IsIso adj₂.unit] [IsIso adj₂.counit] :
+    IsIso (mateEquiv adj₁ adj₂ α) ↔ IsIso α :=
+  RelativeFM.Bicategorical.isIso_mateEquiv_iff
+    (B := B) (c := c) (d := d) (e := e) (f := f) (g := g) (h := h) (l₁ := l₁) (r₁ := r₁) (l₂ :=
+    l₂) (r₂ := r₂) (adj₁ := adj₁) (adj₂ := adj₂) (α := α)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Bicategorical
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [CategoryTheory.Bicategory.{w, v} B] {a b : B}
+variable {f : a ⟶ b} {g : b ⟶ a}
+variable {c d e f : B} {g : c ⟶ e} {h : d ⟶ f} {l₁ : c ⟶ d} {r₁ : d ⟶ c} {l₂ : e ⟶ f}
+  {r₂ : f ⟶ e}
+
+/-- **Lemma 7.11(3)**, by `RelativeFM.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence`. -/
+theorem lem_when_mate_correspondence_preserves_isos3 (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂)
+    (α : g ≫ l₂ ⟶ l₁ ≫ h) (hg : IsEquivalence g) (hh : IsEquivalence h) :
+    IsIso (mateEquiv adj₁ adj₂ α) ↔ IsIso α :=
+  RelativeFM.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence
+    (B := B) (c := c) (d := d) (e := e) (f := f) (g := g) (h := h) (l₁ := l₁) (r₁ := r₁) (l₂ :=
+    l₂) (r₂ := r₂) (adj₁ := adj₁) (adj₂ := adj₂) (α := α) (hg := hg) (hh := hh)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Trans
+open CategoryTheory Category Functor
+universe v₁ v₂ v₃ u₁ u₂ u₃
+variable {C : Type u₁} {C' : Type u₂} {C'' : Type u₃}
+  [Category.{v₁} C] [Category.{v₂} C'] [Category.{v₃} C'']
+variable {T : C ⥤ C} {T' : C' ⥤ C'} {F : C ⥤ C'} {G : C' ⥤ C} (adj : F ⊣ G)
+  (ξ : T ⋙ F ≅ F ⋙ T')
+
+/-- **Lemma B.5(1)**, by `RelativeFM.Trans.isLeftAdjoint_iff_exists_isTransAdjunction`. -/
+theorem lem_adj_in_trans [T.IsEquivalence] [T'.IsEquivalence] :
+    F.IsLeftAdjoint ↔
+      ∃ (G : C' ⥤ C) (ζ : T' ⋙ G ≅ G ⋙ T) (adj : F ⊣ G), IsTransAdjunction adj ξ ζ :=
+  RelativeFM.Trans.isLeftAdjoint_iff_exists_isTransAdjunction
+    (C := C) (C' := C') (T := T) (T' := T') (F := F) (ξ := ξ)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Trans
+open CategoryTheory Category Functor
+universe v₁ v₂ v₃ u₁ u₂ u₃
+variable {C : Type u₁} {C' : Type u₂} {C'' : Type u₃}
+  [Category.{v₁} C] [Category.{v₂} C'] [Category.{v₃} C'']
+variable {T : C ⥤ C} {T' : C' ⥤ C'} {F : C ⥤ C'} {G : C' ⥤ C} (adj : F ⊣ G)
+  (ξ : T ⋙ F ≅ F ⋙ T')
+
+/-- **Lemma B.5(1)**, by `RelativeFM.Trans.existsUnique_isTransAdjunction`. -/
+theorem lem_adj_in_trans_uniqueness [T.IsEquivalence] [T'.IsEquivalence] :
+    ∃! ζ : T' ⋙ G ≅ G ⋙ T, IsTransAdjunction adj ξ ζ :=
+  RelativeFM.Trans.existsUnique_isTransAdjunction
+    (C := C) (C' := C') (T := T) (T' := T') (F := F) (G := G) (adj := adj) (ξ := ξ)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Trans
+open CategoryTheory Category Functor
+universe v₁ v₂ v₃ u₁ u₂ u₃
+variable {C : Type u₁} {C' : Type u₂} {C'' : Type u₃}
+  [Category.{v₁} C] [Category.{v₂} C'] [Category.{v₃} C'']
+variable {T : C ⥤ C} {T' : C' ⥤ C'} {F : C ⥤ C'} {G : C' ⥤ C} (adj : F ⊣ G)
+  (ζ : T' ⋙ G ≅ G ⋙ T)
+
+/-- **Lemma B.5(1)**, by `RelativeFM.Trans.isRightAdjoint_iff_exists_isTransAdjunction`. -/
+theorem lem_adj_in_trans_left_adjoints [T.IsEquivalence] [T'.IsEquivalence] :
+    G.IsRightAdjoint ↔
+      ∃ (F : C ⥤ C') (ξ : T ⋙ F ≅ F ⋙ T') (adj : F ⊣ G), IsTransAdjunction adj ξ ζ :=
+  RelativeFM.Trans.isRightAdjoint_iff_exists_isTransAdjunction
+    (C := C) (C' := C') (T := T) (T' := T') (G := G) (ζ := ζ)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Trans
+open CategoryTheory Category Functor
+universe v₁ v₂ v₃ u₁ u₂ u₃
+variable {C : Type u₁} {C' : Type u₂} {C'' : Type u₃}
+  [Category.{v₁} C] [Category.{v₂} C'] [Category.{v₃} C'']
+variable {T : C ⥤ C} {T' : C' ⥤ C'} {F : C ⥤ C'} {G : C' ⥤ C} (adj : F ⊣ G)
+  (ζ : T' ⋙ G ≅ G ⋙ T)
+
+/-- **Lemma B.5(1)**, by `RelativeFM.Trans.existsUnique_isTransAdjunction_left`. -/
+theorem lem_adj_in_trans_left_adjoints_uniqueness [T.IsEquivalence] [T'.IsEquivalence] :
+    ∃! ξ : T ⋙ F ≅ F ⋙ T', IsTransAdjunction adj ξ ζ :=
+  RelativeFM.Trans.existsUnique_isTransAdjunction_left
+    (C := C) (C' := C') (T := T) (T' := T') (F := F) (G := G) (adj := adj) (ζ := ζ)
+
+end
+
+section
+
+open RelativeFM RelativeFM.Trans
+open CategoryTheory Category Functor
+universe v₁ v₂ v₃ u₁ u₂ u₃
+variable {C : Type u₁} {C' : Type u₂} {C'' : Type u₃}
+  [Category.{v₁} C] [Category.{v₂} C'] [Category.{v₃} C'']
+variable {T : C ⥤ C} {T' : C' ⥤ C'} {F : C ⥤ C'} {G : C' ⥤ C} (adj : F ⊣ G)
+  (ξ : T ⋙ F ≅ F ⋙ T')
+
+/-- **Lemma B.5(2)**, by `RelativeFM.Trans.isEquivalence_iff_exists_isTransnatural`. -/
+theorem lem_equiv_in_trans :
+    F.IsEquivalence ↔
+      ∃ (G : C' ⥤ C) (ζ : T' ⋙ G ≅ G ⋙ T) (u : 𝟭 C ≅ F ⋙ G) (v : G ⋙ F ≅ 𝟭 C'),
+        IsTransnatural (idIso T) (compIso ξ ζ) u.hom ∧
+          IsTransnatural (compIso ζ ξ) (idIso T') v.hom :=
+  RelativeFM.Trans.isEquivalence_iff_exists_isTransnatural
+    (C := C) (C' := C') (T := T) (T' := T') (F := F) (ξ := ξ)
+
+end
+
+section
+
+open RelativeFM
+open CategoryTheory Category Functor
+universe v₁ v₂ v₃ u₁ u₂ u₃
+open Limits Pretriangulated
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+  [HasZeroObject C] [HasShift C ℤ] [HasShift D ℤ] [Preadditive C]
+  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
+variable {F G : C ⥤ D} [F.CommShift ℤ] [G.CommShift ℤ]
+
+/-- **Lemma B.7**, by `RelativeFM.isTrinaturalTriangulated_iff`. -/
+theorem lem_transnat_is_trinat [Preadditive D] [HasZeroObject D]
+    [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
+    [F.IsTriangulated] [G.IsTriangulated] (η : ∀ A : C, F.obj A ⟶ G.obj A) :
+    IsTrinaturalTriangulated F G η ↔
+      (∀ ⦃A B : C⦄ (f : A ⟶ B), F.map f ≫ η B = η A ≫ G.map f) ∧
+        ∀ A : C, η (A⟦(1 : ℤ)⟧) ≫ (G.commShiftIso (1 : ℤ)).hom.app A =
+          (F.commShiftIso (1 : ℤ)).hom.app A ≫ (η A)⟦(1 : ℤ)⟧' :=
+  RelativeFM.isTrinaturalTriangulated_iff
+    (C := C) (D := D) (F := F) (G := G) (η := η)
+
+end
+
+section
+
+open RelativeFM
+open CategoryTheory Category Functor
+universe v₁ v₂ v₃ u₁ u₂ u₃
+open Limits Pretriangulated
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+  [HasZeroObject C] [HasShift C ℤ] [HasShift D ℤ] [Preadditive C]
+  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
+variable [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [Pretriangulated D]
+variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [F.CommShift ℤ] [F.IsTriangulated]
+
+/-- **Lemma B.10(1)**, by `RelativeFM.isTriangulated_rightAdjoint_and_isTrinatural`. -/
+theorem lem_triadjoint_iff_adjoint_existence :
+    letI := adj.rightAdjointCommShift ℤ
+    G.IsTriangulated ∧ adj.IsTriangulated ∧
+      IsTrinatural (𝟭 C) (F ⋙ G) adj.unit.app ∧ IsTrinatural (G ⋙ F) (𝟭 D) adj.counit.app :=
+  RelativeFM.isTriangulated_rightAdjoint_and_isTrinatural
+    (C := C) (D := D) (F := F) (G := G) (adj := adj)
+
+end
+
+section
+
+open RelativeFM
+open CategoryTheory Category Functor
+universe v₁ v₂ v₃ u₁ u₂ u₃
+open Limits Pretriangulated
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+  [HasZeroObject C] [HasShift C ℤ] [HasShift D ℤ] [Preadditive C]
+  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
+variable [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [Pretriangulated D]
+variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [F.CommShift ℤ] [F.IsTriangulated]
+
+  [∀ (n : ℤ), (shiftFunctor D n).Additive] [Pretriangulated D] [F.IsTriangulated] in
+/-- **Lemma B.10(1)**, by `RelativeFM.existsUnique_unitTransnatural`. -/
+theorem lem_triadjoint_iff_adjoint_uniqueness :
+    ∃! ζ : shiftFunctor D (1 : ℤ) ⋙ G ≅ G ⋙ shiftFunctor C (1 : ℤ),
+      Trans.UnitTransnatural adj (F.commShiftIso (1 : ℤ)) ζ :=
+  RelativeFM.existsUnique_unitTransnatural
+    (C := C) (D := D) (F := F) (G := G) (adj := adj)
+
+end
+
+section
+
+open RelativeFM
+open CategoryTheory Category Functor
+universe v₁ v₂ v₃ u₁ u₂ u₃
+open Limits Pretriangulated
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+  [HasZeroObject C] [HasShift C ℤ] [HasShift D ℤ] [Preadditive C]
+  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
+variable [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [Pretriangulated D]
+variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [G.CommShift ℤ] [G.IsTriangulated]
+
+/-- **Lemma B.10(1)**, by `RelativeFM.isTriangulated_leftAdjoint_and_isTrinatural`. -/
+theorem lem_triadjoint_iff_adjoint_left_adjoints_existence :
+    letI := adj.leftAdjointCommShift ℤ
+    F.IsTriangulated ∧ adj.IsTriangulated ∧
+      IsTrinatural (𝟭 C) (F ⋙ G) adj.unit.app ∧ IsTrinatural (G ⋙ F) (𝟭 D) adj.counit.app :=
+  RelativeFM.isTriangulated_leftAdjoint_and_isTrinatural
+    (C := C) (D := D) (F := F) (G := G) (adj := adj)
+
+end
+
+section
+
+open RelativeFM
+open CategoryTheory Category Functor
+universe v₁ v₂ v₃ u₁ u₂ u₃
+open Limits Pretriangulated
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+  [HasZeroObject C] [HasShift C ℤ] [HasShift D ℤ] [Preadditive C]
+  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
+variable [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [Pretriangulated D]
+variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [G.CommShift ℤ] [G.IsTriangulated]
+
+  [∀ (n : ℤ), (shiftFunctor D n).Additive] [Pretriangulated D] [G.IsTriangulated] in
+/-- **Lemma B.10(1)**, by `RelativeFM.existsUnique_counitTransnatural`. -/
+theorem lem_triadjoint_iff_adjoint_left_adjoints_uniqueness :
+    ∃! ξ : shiftFunctor C (1 : ℤ) ⋙ F ≅ F ⋙ shiftFunctor D (1 : ℤ),
+      Trans.CounitTransnatural adj ξ (G.commShiftIso (1 : ℤ)) :=
+  RelativeFM.existsUnique_counitTransnatural
+    (C := C) (D := D) (F := F) (G := G) (adj := adj)
+
+end
+
+section
+
+open RelativeFM
+open CategoryTheory Category Functor
+universe v₁ v₂ v₃ u₁ u₂ u₃
+open Limits Pretriangulated
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+  [HasZeroObject C] [HasShift C ℤ] [HasShift D ℤ] [Preadditive C]
+  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
+variable [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [Pretriangulated D]
+variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [F.CommShift ℤ] [F.IsTriangulated]
+
+/-- **Lemma B.10(2)**, by `RelativeFM.isEquivalence_iff_exists_isTrinatural`. -/
+theorem lem_triequiv_iff_equiv :
+    F.IsEquivalence ↔
+      ∃ (G : D ⥤ C) (_ : G.CommShift ℤ), G.IsTriangulated ∧
+        ∃ (u : 𝟭 C ≅ F ⋙ G) (v : G ⋙ F ≅ 𝟭 D),
+          IsTrinatural (𝟭 C) (F ⋙ G) u.hom.app ∧ IsTrinatural (G ⋙ F) (𝟭 D) v.hom.app :=
+  RelativeFM.isEquivalence_iff_exists_isTrinatural
+    (C := C) (D := D) (F := F)
+
+end
+
+end GL26
