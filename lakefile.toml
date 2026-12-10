@@ -60,13 +60,27 @@ name = "FourierMukaiTest"
 globs = ["FourierMukaiTest.StatementCheck"]
 
 # The numbered results of each preprint, stated with `sorry` against the `Defs.lean` files:
-# the challenges of Lake's comparator (`comparator/<KEY>.json`).  Not a default target.
+# the challenges of Lake's comparator (`comparator/<KEY>.json`).  Not a default target.  The
+# challenges whose proofs need AxiomMath are in the tier folders `Preprints/Spaces/` (and
+# `Preprints/Full/`), in libraries of their own; a Lake glob takes every submodule, so the
+# Mathlib-tier modules are listed one by one (`scripts/check_preprints.py` checks the list).
 [[lean_lib]]
 name = "Preprints"
-globs = ["Preprints.+"]
+globs = ["Preprints.GL26", "Preprints.LP26"]
 
 # The solutions of the comparator: each statement of `Preprints/<KEY>.lean` proved by the
 # library's tagged theorem.  Not a default target.
 [[lean_lib]]
 name = "FourierMukaiComparator"
-globs = ["FourierMukaiTest.Comparator.+"]
+globs = ["FourierMukaiTest.Comparator.GL26", "FourierMukaiTest.Comparator.LP26"]
+
+# The challenges and solutions of the second tier (`comparator/Spaces/<KEY>.json`): statements
+# whose proofs need the modules of `FourierMukaiSpaces`.  Built by name by
+# `scripts/verify_all.sh` outside `--ci`.
+[[lean_lib]]
+name = "PreprintsSpaces"
+globs = ["Preprints.Spaces.+"]
+
+[[lean_lib]]
+name = "FourierMukaiComparatorSpaces"
+globs = ["FourierMukaiTest.Comparator.Spaces.+"]

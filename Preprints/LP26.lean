@@ -35,7 +35,8 @@ proved by `sorry`: the challenge of Lake's comparator (`comparator/LP26.json`), 
 `FourierMukaiTest/Comparator/LP26.lean`.  A theorem is named by the TeX label of its result, with
 `:` and `-` written `_` (a result without a label by its kind and number, with `.` written `_`,
 as `remark_4_9`), and by the part of an item the library states separately.  The results not
-stated here are listed, with the reason, in `Preprints/LP26.todo`.
+stated here are listed, with the reason, in `Preprints/LP26.todo`; those whose proofs need
+AxiomMath are stated in `Preprints/Spaces/LP26.lean`.
 
 The numbered definitions of [LP26] are not theorems of this file; they are rendered by these
 declarations of `FourierMukai/WeakApproximability/Defs.lean`:

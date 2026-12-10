@@ -8,23 +8,30 @@
 `Preprints/<KEY>.lean` states the numbered results of the source `KEY` with `sorry`, against the
 definitions of the `Defs.lean` files of `FourierMukai/`; Lake's comparator, configured by
 `comparator/<KEY>.json`, checks that the solution module `FourierMukaiTest/Comparator/<KEY>.lean`
-proves each of them.  This script checks, without a build, that
+proves each of them.  A statement whose proof needs AxiomMath is in the challenge of its tier
+instead: `Preprints/Spaces/<KEY>.lean` (the modules of `FourierMukaiSpaces`), with
+`comparator/Spaces/<KEY>.json` and `FourierMukaiTest/Comparator/Spaces/<KEY>.lean`, and likewise
+`Full/` (`FourierMukaiFull`).  This script checks, without a build, that
 
 1. a file of `Preprints/` imports only Mathlib, AxiomMath (`Stacks`, `StacksCore`,
    `StacksFrontier`) and modules `FourierMukai.….Defs`;
 2. a `Defs.lean` of `FourierMukai/` declares no theorem or lemma: it holds definitions only;
-3. `comparator/<KEY>.json` exists for each `Preprints/<KEY>.lean` and conversely; it names the
-   challenge module `Preprints.<KEY>`, the solution module `FourierMukaiTest.Comparator.<KEY>`, the
-   axioms `propext`, `Classical.choice`, `Quot.sound`, and exactly the theorems of
-   `Preprints/<KEY>.lean`; the solution module declares the same theorems;
+   the libraries `Preprints` and `FourierMukaiComparator` of `lakefile.toml` list exactly the
+   Mathlib-tier challenges and solutions (a Lake glob would take the tier folders too);
+3. in each tier (`T` empty, `Spaces/` or `Full/`), `comparator/T<KEY>.json` exists for each
+   `Preprints/T<KEY>.lean` and conversely; it names the challenge module `Preprints.<T.KEY>`, the
+   solution module `FourierMukaiTest.Comparator.<T.KEY>`, the axioms `propext`,
+   `Classical.choice`, `Quot.sound`, and exactly the theorems of `Preprints/T<KEY>.lean`; the
+   solution module declares the same theorems;
 4. every numbered result of a source of `sources.toml` with its TeX in the repository, whose
-   formalization is not `"planned"`, is stated in `Preprints/<KEY>.lean` or listed in
-   `Preprints/<KEY>.todo`, and not both.  A result with labelled items counts item by item; a
+   formalization is not `"planned"`, is stated in exactly one of the challenges of `KEY`
+   (`Preprints/<KEY>.lean`, `Preprints/Spaces/<KEY>.lean`, `Preprints/Full/<KEY>.lean`) or listed
+   in `Preprints/<KEY>.todo`, and not both.  A result with labelled items counts item by item; a
    result is stated when a theorem is named by its label (or an item's label) with `:` and `-`
    written `_`, or, for a result without a label, by its kind and number with `.` written `_`
    (`remark_4_9`), possibly followed by `_` and the name of a part; a result without a label is
    listed by its number.  Definitions, setups, notation, numbered equations and questions are not
-   counted.  Every theorem of `Preprints/<KEY>.lean` is named after a label of the source;
+   counted.  Every theorem of a challenge of `KEY` is named after a label of the source;
 5. a line of `Preprints/<KEY>.todo` (`#` starts a comment) is a label or number of the source, or
    the theorem name of one part of a result whose other parts are stated (`remark_5_1_only_if`),
    a tab, a reason, and optionally a tab and a note; such a part is not itself stated.  The reasons are
@@ -50,6 +57,7 @@ from verify_sources import strip  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AXIOMS = ['propext', 'Classical.choice', 'Quot.sound']
 IMPORT_OK = re.compile(r'(?:Mathlib|Stacks|StacksCore|StacksFrontier)(?:\..+)?|FourierMukai(?:\.\w+)*\.Defs')
+TIERS = ('', 'Spaces/', 'Full/')
 NOT_COUNTED = {'definition', 'setup', 'notation', 'equation', 'question'}
 REASON = re.compile(r'open|ready|after stage (?:[1-8]|S)')
 THEOREM = re.compile(r"^[ \t]*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+)?(theorem|lemma)\s+([\w.'«»]+)",
@@ -116,49 +124,61 @@ def check_defs(root):
     return problems
 
 
-def preprint_keys(root):
-    folder = os.path.join(root, 'Preprints')
+def names_in(root, folder, suffix):
+    folder = os.path.join(root, folder)
     if not os.path.isdir(folder):
         return []
-    return sorted(n[:-5] for n in os.listdir(folder) if n.endswith('.lean'))
+    return sorted(n[:-len(suffix)] for n in os.listdir(folder) if n.endswith(suffix))
+
+
+def preprint_keys(root, tier=''):
+    """The keys with a challenge in the tier `tier` ('' for Mathlib alone, or a TIERS folder)."""
+    return names_in(root, f'Preprints/{tier}', '.lean')
 
 
 def check_comparator(root):
     problems = []
-    keys = preprint_keys(root)
-    folder = os.path.join(root, 'comparator')
-    configs = sorted(n[:-5] for n in os.listdir(folder) if n.endswith('.json')) \
-        if os.path.isdir(folder) else []
+    for tier in TIERS:
+        problems += check_comparator_tier(root, tier)
+    return problems
+
+
+def check_comparator_tier(root, tier):
+    problems = []
+    keys = preprint_keys(root, tier)
+    configs = names_in(root, f'comparator/{tier}', '.json')
+    module = tier.replace('/', '.')
     for key in sorted(set(configs) - set(keys)):
-        problems.append(f'comparator/{key}.json: there is no Preprints/{key}.lean')
+        problems.append(f'comparator/{tier}{key}.json: there is no Preprints/{tier}{key}.lean')
     for key in keys:
-        path = f'comparator/{key}.json'
+        path = f'comparator/{tier}{key}.json'
+        challenge = f'Preprints/{tier}{key}.lean'
         if key not in configs:
-            problems.append(f'Preprints/{key}.lean: there is no {path}')
+            problems.append(f'{challenge}: there is no {path}')
             continue
         try:
             config = json.loads(read(root, path))
         except json.JSONDecodeError as error:
             problems.append(f'{path}: {error}')
             continue
-        want = {'challenge_module': f'Preprints.{key}',
-                'solution_module': f'FourierMukaiTest.Comparator.{key}',
+        want = {'challenge_module': f'Preprints.{module}{key}',
+                'solution_module': f'FourierMukaiTest.Comparator.{module}{key}',
                 'permitted_axioms': sorted(AXIOMS)}
         for field, value in want.items():
             got = config.get(field)
             if (sorted(got) if field == 'permitted_axioms' and isinstance(got, list) else got) != value:
                 problems.append(f'{path}: `{field}` is {config.get(field)!r}, expected {value!r}')
-        stated = theorems(strip(read(root, f'Preprints/{key}.lean')))
+        stated = theorems(strip(read(root, challenge)))
         names = config.get('theorem_names', [])
         for name in sorted(set(stated) - set(names)):
-            problems.append(f'{path}: does not name the theorem `{name}` of Preprints/{key}.lean')
+            problems.append(f'{path}: does not name the theorem `{name}` of {challenge}')
         for name in sorted(set(names) - set(stated)):
-            problems.append(f'{path}: names `{name}`, which Preprints/{key}.lean does not state')
-        solution = f'FourierMukaiTest/Comparator/{key}.lean'
+            problems.append(f'{path}: names `{name}`, which {challenge} does not state')
+        solution = f'FourierMukaiTest/Comparator/{tier}{key}.lean'
         if not os.path.exists(os.path.join(root, solution)):
             problems.append(f'{path}: there is no {solution}')
         elif sorted(theorems(strip(read(root, solution)))) != sorted(stated):
-            problems.append(f'{solution}: does not declare exactly the theorems of Preprints/{key}.lean')
+            problems.append(f'{solution}: does not declare exactly the theorems of {challenge}')
     return problems
 
 
@@ -180,11 +200,18 @@ def check_coverage(root):
         results = tex_results(read(root, source['tex']))
         known = {r.number for r in results} | {r.label for r in results if r.label} | \
             {item for r in results for item in r.items}
-        lean = f'Preprints/{key}.lean'
-        stated = []
-        if os.path.exists(os.path.join(root, lean)):
-            stated = [n.split('.', 1)[1] if n.startswith(key + '.') else n
-                      for n in theorems(strip(read(root, lean)))]
+        lean = f'the challenges of [{key}]'
+        stated, where = [], {}
+        for tier in TIERS:
+            path = f'Preprints/{tier}{key}.lean'
+            if not os.path.exists(os.path.join(root, path)):
+                continue
+            for n in theorems(strip(read(root, path))):
+                name = n.split('.', 1)[1] if n.startswith(key + '.') else n
+                if name in where:
+                    problems.append(f'{path}: the theorem `{name}` is stated in {where[name]} too')
+                where[name] = path
+                stated.append(name)
         named = {lean_name(x) for r in results for x in [r.label, *r.items] if x} | \
             {unit_name(r.number, r) for r in results if not r.label}
         for name in stated:
@@ -225,8 +252,24 @@ def check_coverage(root):
     return problems
 
 
+def check_lakefile(root):
+    """The Mathlib-tier libraries of `lakefile.toml` name exactly the Mathlib-tier modules."""
+    if not os.path.exists(os.path.join(root, 'lakefile.toml')):
+        return []
+    libs = {lib.get('name'): lib for lib in tomllib.loads(read(root, 'lakefile.toml')).get('lean_lib', [])}
+    keys = preprint_keys(root)
+    problems = []
+    for name, prefix in [('Preprints', 'Preprints'), ('FourierMukaiComparator', 'FourierMukaiTest.Comparator')]:
+        want = sorted(f'{prefix}.{key}' for key in keys)
+        got = sorted(libs.get(name, {}).get('globs', []))
+        if got != want:
+            problems.append(f'lakefile.toml: the library `{name}` has the globs {got}, expected {want}')
+    return problems
+
+
 def check(root):
-    return check_imports(root) + check_defs(root) + check_comparator(root) + check_coverage(root)
+    return check_imports(root) + check_defs(root) + check_lakefile(root) + check_comparator(root) + \
+        check_coverage(root)
 
 
 SELF_TEX = r"""
@@ -315,6 +358,35 @@ def self_test():
                                              + 'remark_1_4_first\tready\n'}), 1)
     run('part of no result listed', dict(named, **{'Preprints/P.todo': named['Preprints/P.todo']
                                                    + 'remark_1_5_first\tready\n'}), 1)
+    spaces = {'Preprints/Spaces/P.lean': 'import Mathlib.Tactic\nnamespace P\n'
+                                         'theorem lem_b2_second : True := by\n  sorry\nend P\n',
+              'FourierMukaiTest/Comparator/Spaces/P.lean':
+                  'namespace P\ntheorem lem_b2_second : True := trivial\nend P\n',
+              'comparator/Spaces/P.json': json.dumps({
+                  'challenge_module': 'Preprints.Spaces.P',
+                  'solution_module': 'FourierMukaiTest.Comparator.Spaces.P',
+                  'theorem_names': ['P.lem_b2_second'], 'permitted_axioms': AXIOMS}),
+              'Preprints/P.todo': todo.replace('lem:b2\tafter stage 3\tnote\n', '')}
+    run('result stated in the Spaces challenge', spaces, 0)
+    run('result stated in two tiers', dict(spaces, **{'Preprints/P.todo': todo}), 1)
+    run('theorem stated in two tiers',
+        dict(spaces, **{'Preprints/Spaces/P.lean': spaces['Preprints/Spaces/P.lean']
+                        .replace('lem_b2_second', 'thm_a'),
+                        'FourierMukaiTest/Comparator/Spaces/P.lean':
+                            spaces['FourierMukaiTest/Comparator/Spaces/P.lean']
+                            .replace('lem_b2_second', 'thm_a'),
+                        'comparator/Spaces/P.json': spaces['comparator/Spaces/P.json']
+                        .replace('lem_b2_second', 'thm_a'),
+                        'Preprints/P.todo': todo}), 1)
+    run('Spaces configuration naming the Mathlib-tier challenge',
+        dict(spaces, **{'comparator/Spaces/P.json': spaces['comparator/Spaces/P.json']
+                        .replace('Preprints.Spaces.P', 'Preprints.P')}), 1)
+    run('Spaces challenge without configuration', dict(spaces, **{'comparator/Spaces/P.json': None}), 1)
+    lakefile = ('[[lean_lib]]\nname = "Preprints"\nglobs = ["Preprints.P"]\n'
+                '[[lean_lib]]\nname = "FourierMukaiComparator"\nglobs = ["FourierMukaiTest.Comparator.P"]\n')
+    run('lakefile lists the Mathlib-tier modules', {'lakefile.toml': lakefile}, 0)
+    run('lakefile glob takes the tier folders',
+        {'lakefile.toml': lakefile.replace('"Preprints.P"', '"Preprints.+"')}, 1)
     run('whole result listed', {'Preprints/P.todo': '# c\nlem:b\topen\n1.4\topen\n'}, 1)
     print('check_preprints self-test: ' + ('ok' if not failures else f'{failures} failure(s)'))
     return failures == 0

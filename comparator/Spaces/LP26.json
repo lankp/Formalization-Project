@@ -1,0 +1,12 @@
+{
+  "challenge_module": "Preprints.Spaces.LP26",
+  "solution_module": "FourierMukaiTest.Comparator.Spaces.LP26",
+  "theorem_names": [
+    "LP26.remark_5_1_only_if"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
