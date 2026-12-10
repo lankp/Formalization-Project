@@ -29,12 +29,12 @@ The definitions of this subject that the statements of [LP26] use are in
 
 * `RelativeWeakApprox.PaperM2.eventuallyHomZero_self_of_mem_triangEnvelope`: The forward
   finite-thick-envelope argument also uses no generation.
-* `RelativeWeakApprox.PaperM2.isPaperGenerator_of_retract`: Zero detection is inherited from a
-  retract, with no separation argument.
-* `RelativeWeakApprox.PaperM2.isPaperGenerator_shift`: A shift of a zero-detecting generator again
-  detects zero.
-* `RelativeWeakApprox.PaperM2.isPaperGenerator_leftAdjoint_obj`: A left adjoint with faithful right
-  adjoint preserves zero detection.
+* `RelativeWeakApprox.PaperM2.isPaperGenerator_of_retract`: an object with a zero-detecting
+  retract is zero-detecting.
+* `RelativeWeakApprox.PaperM2.isPaperGenerator_shift`: a shift of a zero-detecting object is
+  zero-detecting.
+* `RelativeWeakApprox.PaperM2.isPaperGenerator_leftAdjoint_obj`: a left adjoint commuting with the
+  shifts, whose right adjoint reflects zero objects, preserves zero detection.
 -/
 
 @[expose] public section
@@ -103,58 +103,44 @@ end Basic
 
 section Transport
 
-variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
-  [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive]
-  [Pretriangulated C]
-variable {D : Type u'} [Category.{v} D] [HasZeroObject D] [HasShift D ℤ]
-  [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
-  [Pretriangulated D]
+variable {C : Type u} [Category.{v} C] [Preadditive C] [HasShift C ℤ]
 
-omit [Pretriangulated C] in
-/-- Zero detection is inherited from a retract, with no separation argument. -/
-lemma isPaperGenerator_of_retract {H G : C} (r : Retract H G)
-    (hH : IsPaperGenerator H) : IsPaperGenerator G := by
+/-- An object having a zero-detecting retract is zero-detecting: if the shifts of a retract `H`
+of `G` detect zero objects, so do the shifts of `G`. -/
+lemma isPaperGenerator_of_retract {H G : C} (r : Retract H G) (hH : IsPaperGenerator H) :
+    IsPaperGenerator G := by
   intro E hE
   apply hH
   intro n f
   rw [← cancel_epi ((shiftFunctor C n).map r.r), comp_zero]
   exact hE n _
 
-omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] in
-/-- A shift of a zero-detecting generator again detects zero. -/
+/-- A shift `G⟦m⟧` of a zero-detecting object `G` is zero-detecting. -/
 lemma isPaperGenerator_shift (G : C) (m : ℤ) (hG : IsPaperGenerator G) :
     IsPaperGenerator (G⟦m⟧) := by
   intro E hE
   apply hG
   intro n f
-  let e : G⟦n⟧ ≅ (G⟦m⟧)⟦n - m⟧ :=
-    (shiftFunctorAdd' C m (n - m) n (by omega)).app G
+  let e : G⟦n⟧ ≅ (G⟦m⟧)⟦n - m⟧ := (shiftFunctorAdd' C m (n - m) n (by lia)).app G
   rw [← cancel_epi e.inv, comp_zero]
   exact hE (n - m) (e.inv ≫ f)
 
-omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
-  [HasZeroObject D] [∀ (n : ℤ), (shiftFunctor D n).Additive] [Pretriangulated D] in
-/-- A left adjoint with faithful right adjoint preserves zero detection.
-Faithfulness reflects zero objects; shift compatibility identifies the
-adjuncts. -/
-lemma isPaperGenerator_leftAdjoint_obj {F : C ⥤ D} {H : D ⥤ C}
-    (adj : F ⊣ H) [F.CommShift ℤ] [F.Additive] [H.Faithful] [H.Additive] {X : C}
-    (hX : IsPaperGenerator X) : IsPaperGenerator (F.obj X) := by
-  intro E hE
-  have hHE : IsZero (H.obj E) := by
-    apply hX
-    intro n f
-    let e := (F.commShiftIso n).app X
-    let f' : F.obj (X⟦n⟧) ⟶ E := (adj.homEquiv _ _).symm f
-    have hz : e.inv ≫ f' = 0 := hE n _
-    have hf' : f' = 0 := by
-      rw [← cancel_epi e.inv, comp_zero]
-      exact hz
-    exact (adj.homEquiv _ _).symm.injective (by
-      simpa only [f', Adjunction.homEquiv_counit, F.map_zero, zero_comp] using hf')
-  rw [IsZero.iff_id_eq_zero] at hHE ⊢
-  apply H.map_injective
-  simpa using hHE
+/-- **Zero detection along a left adjoint.**  If `F ⊣ G`, `F` commutes with the shifts and `G`
+reflects zero objects, then `F` sends zero-detecting objects to zero-detecting objects:
+`Hom((F P)[n], A) ≅ Hom(F(P[n]), A) ≅ Hom(P[n], G A)`.  A fully faithful `G` reflects zero
+objects (`IsZero.of_full_of_faithful_of_isZero`, from Mathlib). -/
+lemma isPaperGenerator_leftAdjoint_obj {C' : Type*} [Category* C'] [Preadditive C']
+    [HasShift C' ℤ] {F : C ⥤ C'} {G : C' ⥤ C} (adj : F ⊣ G) [F.CommShift ℤ]
+    [G.PreservesZeroMorphisms] (hG : ∀ A : C', IsZero (G.obj A) → IsZero A) {P : C}
+    (hP : IsPaperGenerator P) : IsPaperGenerator (F.obj P) := by
+  intro A hA
+  refine hG A (hP fun n f => ?_)
+  have h0 := hA n (((F.commShiftIso n).app P).inv ≫ (adj.homEquiv _ _).symm f)
+  have h1 : (adj.homEquiv _ _).symm f = 0 := by
+    rwa [← cancel_epi ((F.commShiftIso n).app P).inv, comp_zero]
+  have h2 := congrArg (adj.homEquiv _ _) h1
+  rw [Equiv.apply_symm_apply] at h2
+  rw [h2, Adjunction.homEquiv_unit, Functor.map_zero, comp_zero]
 
 end Transport
 

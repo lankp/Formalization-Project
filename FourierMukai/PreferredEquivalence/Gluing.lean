@@ -9,6 +9,7 @@ import FourierMukai.WeakApproximability.GluedAisle
 import FourierMukai.WeakApproximability.LiftableClosure
 import FourierMukai.WeakApproximability.CompactlyGeneratedTStructure
 import FourierMukai.WeakApproximability.SumUniversePreferred
+import FourierMukai.WeakApproximability.ZeroDetectingGenerator
 import FourierMukai.Tags.Attribute
 
 /-!
@@ -192,49 +193,6 @@ theorem coprod_shiftTail_of_retract [HasCoproducts.{w} C] {G X Y : C} (h : Retra
 
 end CoprodW
 
-/-! ### Generators -/
-
-section Generators
-
-variable {C : Type uD} [Category.{vD} C] [Preadditive C] [HasShift C ℤ]
-
-/-- A shift of a zero-detecting object is zero-detecting. -/
-lemma isPaperGenerator_shift {G : C} (hG : IsPaperGenerator G) (m : ℤ) :
-    IsPaperGenerator (G⟦m⟧) := by
-  intro E hE
-  refine hG fun n f => ?_
-  have h := hE (n - m) (((shiftFunctorAdd' C m (n - m) n (by omega)).app G).inv ≫ f)
-  rwa [← cancel_epi ((shiftFunctorAdd' C m (n - m) n (by omega)).app G).inv, comp_zero]
-
-/-- An object having a zero-detecting direct summand is zero-detecting. -/
-lemma isPaperGenerator_of_retract {H G : C} (r : Retract H G) (hH : IsPaperGenerator H) :
-    IsPaperGenerator G := by
-  intro E hE
-  refine hH fun n f => ?_
-  have h := hE n ((shiftFunctor C n).map r.r ≫ f)
-  calc f = (shiftFunctor C n).map r.i ≫ ((shiftFunctor C n).map r.r ≫ f) := by
-        rw [← Category.assoc, ← Functor.map_comp, r.retract, CategoryTheory.Functor.map_id,
-          Category.id_comp]
-    _ = 0 := by rw [h, comp_zero]
-
-/-- **Zero detection along a left adjoint**: if `F ⊣ G`, `F` commutes with the shifts and `G`
-reflects zero objects, then `F` sends zero-detecting objects to zero-detecting objects
-(`Hom((F P)[n], A) = Hom(F(P[n]), A) = Hom(P[n], G A)`). -/
-lemma isPaperGenerator_leftAdjoint_obj {C' : Type*} [Category* C'] [Preadditive C']
-    [HasShift C' ℤ] {F : C ⥤ C'} {G : C' ⥤ C} (adj : F ⊣ G) [F.CommShift ℤ]
-    [G.PreservesZeroMorphisms] (hG : ∀ A : C', IsZero (G.obj A) → IsZero A) {P : C}
-    (hP : IsPaperGenerator P) : IsPaperGenerator (F.obj P) := by
-  intro A hA
-  refine hG A (hP fun n f => ?_)
-  have h0 := hA n (((F.commShiftIso n).app P).inv ≫ (adj.homEquiv _ _).symm f)
-  have h1 : (adj.homEquiv _ _).symm f = 0 := by
-    rwa [← cancel_epi ((F.commShiftIso n).app P).inv, comp_zero]
-  have h2 := congrArg (adj.homEquiv _ _) h1
-  rw [Equiv.apply_symm_apply] at h2
-  rw [h2, Adjunction.homEquiv_unit, Functor.map_zero, comp_zero]
-
-end Generators
-
 /-! ### GL26 Lemma A.1 -/
 
 section LemmaA1
@@ -273,8 +231,8 @@ lemma isCompactAb_iStar {G : D} (hG : SumUniverse.IsCompactAb.{w} G) :
 faithful. -/
 lemma isPaperGenerator_iStar {G : D} (hG : IsPaperGenerator G) :
     IsPaperGenerator (R.iStar.obj G) :=
-  isPaperGenerator_leftAdjoint_obj R.iStarAdj
-    (fun A hA => IsZero.of_full_of_faithful_of_isZero R.iLower A hA) hG
+  PaperM2.isPaperGenerator_leftAdjoint_obj R.iStarAdj
+    (IsZero.of_full_of_faithful_of_isZero R.iLower) hG
 
 /-- The glued aisle is closed under isomorphisms, `Type w`-indexed coproducts and extensions
 when the two aisles are compactly generated. -/
@@ -377,8 +335,8 @@ theorem glued_tStructure_of_recollement_core [HasCoproducts.{w} D] (GU : DU)
       (isCompactAb_jShriek R hGUc)
     exact isCompactObject_biprod (isCompactObject_shift hG'c m) hjc
   have hGg : IsPaperGenerator (G'⟦m⟧ ⊞ R.jShriek.obj GU) :=
-    isPaperGenerator_of_retract (BinaryBiproduct.bicone _ _).retract_left
-      (isPaperGenerator_shift hG'g m)
+    PaperM2.isPaperGenerator_of_retract (BinaryBiproduct.bicone _ _).retract_left
+      (PaperM2.isPaperGenerator_shift _ m hG'g)
   have hjG := jStar_normalized_mem R tU GU htU G' m hjG'
   have hjS : SumUniverse.Coprod.{w} (shiftTail (G'⟦m⟧ ⊞ R.jShriek.obj GU) 0)
       (R.jShriek.obj GU) :=

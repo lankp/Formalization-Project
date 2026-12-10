@@ -416,7 +416,7 @@ theorem pec_of_isElementaryDistinguishedSquare (h08FA : Tag08FAInput B S hS)
     hXqc hZ hXqs W hW hWc
   obtain ⟨b, hb⟩ := hbdd hXqc _ hP₀p
   have hPc : IsCompactObject.{u} (P₀⟦b⟧) := isCompactObject_shift hP₀c b
-  have hPg : IsPaperGenerator (P₀⟦b⟧) := isPaperGenerator_shift hP₀g b
+  have hPg : IsPaperGenerator (P₀⟦b⟧) := PaperM2.isPaperGenerator_shift _ b hP₀g
   have hP0 : sD.le 0 (P₀⟦b⟧) := by
     have : sD.IsLE P₀ b := (stdT_isLE_iff X W P₀ b).2 hb
     exact (sD.isLE_shift P₀ b b 0 (by omega)).le

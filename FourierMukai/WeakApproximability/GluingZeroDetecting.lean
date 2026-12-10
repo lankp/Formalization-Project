@@ -159,7 +159,8 @@ theorem isPaperGenerator_biprod_shift_jShriek (R : Recollement DZ D DU)
     isPaperGenerator_of_retract
       (BinaryBiproduct.bicone (G'⟦m⟧) (R.jShriek.obj GU)).retract_left
       (isPaperGenerator_shift G' m hG')
-  exact ⟨hG, isPaperGenerator_leftAdjoint_obj R.iStarAdj hG⟩
+  exact ⟨hG, isPaperGenerator_leftAdjoint_obj R.iStarAdj
+    (IsZero.of_full_of_faithful_of_isZero R.iLower) hG⟩
 
 /-- **Lemma 4.3(2)** (`lem:normalize2`).  Let `D_Z → D → D_U` be a recollement, `G'` a compact
 generator of `D`, `G_U` a compact object of `D_U` and `m` an integer.  Then

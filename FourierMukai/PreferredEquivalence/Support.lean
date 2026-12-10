@@ -149,7 +149,7 @@ theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative (h08FA : 
   have key : ∀ A, IsZero ((pushZ h08FA h0AFJ f W hfqc hfqs hW).obj A) → IsZero A := fun A hA =>
     IsZero.of_full_of_faithful_of_isZero (ιZ Y _) A
       (hcons _ A.obj.property ((ιZ X W).map_isZero hA))
-  exact @isPaperGenerator_leftAdjoint_obj _ _ _ _ _ _ _ _ _ _ adj _ _ key G hGg
+  exact @PaperM2.isPaperGenerator_leftAdjoint_obj _ _ _ _ _ _ _ _ _ _ adj _ _ key G hGg
 
 /-- **Lemma A.7** (`lem:pullback_compact_generator`), **for a morphism given with a factorization**
 `f = j ≫ p`, `j : Y ⟶ P` a quasi-compact open immersion and `p : P ⟶ X` affine (every quasi-affine
