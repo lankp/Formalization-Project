@@ -164,10 +164,10 @@
 | LP26 | Lemma 3.5 | `LP26:lem:hom_vanishing` | `RelativeWeakApprox.eq_zero_of_le_neg_of_le_zero_eq_coprod` |
 | LP26 | Setup 4.1 | `LP26:setup:recollement` | `RelativeWeakApprox.Recollement` |
 | LP26 | Lemma 4.2 | `LP26:lem:glued` | `RelativeWeakApprox.le_eq_gluedLe` (aisles); `RelativeWeakApprox.le_iStar_obj_of_le` (i^*); `RelativeWeakApprox.le_iLower_obj_of_le` (i_*); `RelativeWeakApprox.le_jStar_obj_of_le` (j^*); `RelativeWeakApprox.le_jShriek_obj_of_le` (j_!) |
-| LP26 | Lemma 4.3 (1) | `LP26:lem:normalize1` | `RelativeWeakApprox.exists_nonneg_le_jStar_obj` |
-| LP26 | Lemma 4.3 (2) | `LP26:lem:normalize2` | `RelativeWeakApprox.isCompactAb_and_isGenerator_biprod_shift_jShriek` |
+| LP26 | Lemma 4.3 (1) | `LP26:lem:normalize1` | `RelativeFM.Spaces.Stacks.exists_nonneg_le_jStar_obj_of_isPaperGenerator` |
+| LP26 | Lemma 4.3 (2) | `LP26:lem:normalize2` | `RelativeWeakApprox.PaperM2.isCompactAb_and_isPaperGenerator_biprod_shift_jShriek` |
 | LP26 | Lemma 4.3 (3) | `LP26:lem:normalize3` | `RelativeWeakApprox.le_zero_eq_gluedLe_of_le_zero_eq_coprod` |
-| LP26 | Lemma 4.3 (4) | `LP26:lem:normalize4` | `RelativeWeakApprox.eventuallyHomZero_biprod_shift_jShriek` |
+| LP26 | Lemma 4.3 (4) | `LP26:lem:normalize4` | `RelativeFM.Spaces.Stacks.eventually_hom_biprod_shift_jShriek_eq_zero` |
 | LP26 | Setup 4.4 | `LP26:setup:standing` | `RelativeWeakApprox.PaperM2.GluingSetup` |
 | LP26 | Definition 4.5 | `LP26:def:lift` | `RelativeWeakApprox.PLift` |
 | LP26 | Lemma 4.6 | `LP26:lem:onecell` | `RelativeWeakApprox.PaperM2.nonempty_pLift_shift_iStar_obj` |

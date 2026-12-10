@@ -10,6 +10,7 @@ import FourierMukai.WeakApproximability.Closure
 import FourierMukai.WeakApproximability.Functoriality
 import FourierMukai.WeakApproximability.GluedAisle
 import FourierMukai.WeakApproximability.GluedTExact
+import FourierMukai.WeakApproximability.GluingZeroDetecting
 import FourierMukai.WeakApproximability.HomVanishing
 import FourierMukai.WeakApproximability.IteratedApproximation
 import FourierMukai.WeakApproximability.LiftableClosure
@@ -534,6 +535,17 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
   [CategoryTheory.IsTriangulated DZ] [CategoryTheory.IsTriangulated D]
   [CategoryTheory.IsTriangulated DU]
 variable (R : Recollement DZ D DU)
+
+/-- **Lemma 4.3(2)**, by
+`RelativeWeakApprox.PaperM2.isCompactAb_and_isPaperGenerator_biprod_shift_jShriek`. -/
+theorem lem_normalize2 (G' : D) (GU : DU) (m : ℤ) (hG'c : IsCompactAb G')
+    (hG'g : IsPaperGenerator G') (hGUc : IsCompactAb GU) :
+    (IsCompactAb (G'⟦m⟧ ⊞ R.jShriek.obj GU) ∧ IsPaperGenerator (G'⟦m⟧ ⊞ R.jShriek.obj GU)) ∧
+      (IsCompactAb (R.iStar.obj (G'⟦m⟧ ⊞ R.jShriek.obj GU)) ∧
+        IsPaperGenerator (R.iStar.obj (G'⟦m⟧ ⊞ R.jShriek.obj GU))) :=
+  RelativeWeakApprox.PaperM2.isCompactAb_and_isPaperGenerator_biprod_shift_jShriek
+    (DZ := DZ) (D := D) (DU := DU) (R := R) (G' := G') (GU := GU) (m := m) (hG'c := hG'c)
+    (hG'g := hG'g) (hGUc := hGUc)
 
 /-- **Lemma 4.3(3)**, by `RelativeWeakApprox.le_zero_eq_gluedLe_of_le_zero_eq_coprod`. -/
 theorem lem_normalize3 (tD : TStructure D) (tZ : TStructure DZ)

@@ -28,6 +28,8 @@ modules.
 
 * `RelativeWeakApprox.PaperM2.isPaperGenerator_biprod_shift_jShriek`: Lemma 4.3(2), generation part,
   with zero detection.
+* `RelativeWeakApprox.PaperM2.isCompactAb_and_isPaperGenerator_biprod_shift_jShriek`: Lemma 4.3(2):
+  `G'[m] ⊕ j_!G_U` is a compact generator of `D`, and `i^*` of it one of `D_Z`.
 * `RelativeWeakApprox.PaperM2.GluingSetupMinimal.GU_compact`: Compactness of `GU`, transported from
   the data on `D_U`.
 * `RelativeWeakApprox.PaperM2.PaperSetupMainMinimal.hom_shift_eq_zero_of_satisfiesPaperWA`: the
@@ -158,6 +160,29 @@ theorem isPaperGenerator_biprod_shift_jShriek (R : Recollement DZ D DU)
       (BinaryBiproduct.bicone (G'⟦m⟧) (R.jShriek.obj GU)).retract_left
       (isPaperGenerator_shift G' m hG')
   exact ⟨hG, isPaperGenerator_leftAdjoint_obj R.iStarAdj hG⟩
+
+/-- **Lemma 4.3(2)** (`lem:normalize2`).  Let `D_Z → D → D_U` be a recollement, `G'` a compact
+generator of `D`, `G_U` a compact object of `D_U` and `m` an integer.  Then
+`G = G'[m] ⊕ j_!G_U` is a compact generator of `D`, and `i^*G` is a compact generator of `D_Z`.
+
+Source statement: $G := G^\prime[m]\oplus j_! G_U$ is a compact generator of $\mathcal{D}$,
+and $i^\ast G$ is a compact generator of $\mathcal{D}_Z$.
+
+Lean rendering: a compact generator is a compact object (`IsCompactAb`) whose shifts detect zero
+objects (`IsPaperGenerator`), as in [LP26, §2.1.2].  The statement holds for every `m` and asks
+nothing of `G_U` but compactness; in [LP26] `m` comes from Lemma 4.3(1) and `G_U` is a compact
+generator of `D_U`. -/
+@[paper LP26 "lem:normalize2"]
+theorem isCompactAb_and_isPaperGenerator_biprod_shift_jShriek (R : Recollement DZ D DU)
+    (G' : D) (GU : DU) (m : ℤ) (hG'c : IsCompactAb G') (hG'g : IsPaperGenerator G')
+    (hGUc : IsCompactAb GU) :
+    (IsCompactAb (G'⟦m⟧ ⊞ R.jShriek.obj GU) ∧ IsPaperGenerator (G'⟦m⟧ ⊞ R.jShriek.obj GU)) ∧
+      (IsCompactAb (R.iStar.obj (G'⟦m⟧ ⊞ R.jShriek.obj GU)) ∧
+        IsPaperGenerator (R.iStar.obj (G'⟦m⟧ ⊞ R.jShriek.obj GU))) := by
+  obtain ⟨hgen, higen⟩ := isPaperGenerator_biprod_shift_jShriek R G' GU m hG'g
+  have hc : IsCompactAb (G'⟦m⟧ ⊞ R.jShriek.obj GU) :=
+    isCompactAb_biprod (isCompactAb_shift G' m hG'c) (recollement_jShriek_compact R hGUc)
+  exact ⟨⟨hc, hgen⟩, recollement_iStar_compact R hc, higen⟩
 
 end RecollementGeneration
 
@@ -317,6 +342,7 @@ end PaperSetupMainMinimal
 end RelativeWeakApprox.PaperM2
 
 #print axioms RelativeWeakApprox.PaperM2.isPaperGenerator_biprod_shift_jShriek
+#print axioms RelativeWeakApprox.PaperM2.isCompactAb_and_isPaperGenerator_biprod_shift_jShriek
 #print axioms RelativeWeakApprox.PaperM2.GluingSetupMinimal.toGluingSetup
 #print axioms RelativeWeakApprox.PaperM2.PaperSetupMainMinimal.withEventual
 #print axioms RelativeWeakApprox.PaperM2.PaperSetupMainMinimal.hom_shift_eq_zero_of_satisfiesPaperWA

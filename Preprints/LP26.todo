@@ -9,9 +9,8 @@
 thm:glueing_weak_approx	after stage 3	Theorem 1.1: the tagged declaration takes Stacks 09SR as hypotheses (h09SR, h09SRZ); the hypothesis-free form is RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement
 cor:weak_approx_spaces	after stage 3	Corollary 1.2: tagged in WeakApproximability
 rmk:octahedraloc	open	Remark 3.2: no declaration carries the statement as printed
-lem:normalize1	open	Lemma 4.3: the tagged declaration assumes IsClassicalGeneratorOnCompacts G' and IsGenerator G_U
-lem:normalize2	open	Lemma 4.3: the tagged declaration assumes IsGenerator, not IsPaperGenerator (not equivalent: phantom maps)
-lem:normalize4	open	Lemma 4.3: the tagged declaration assumes IsClassicalGeneratorOnCompacts G'
+lem:normalize1	after stage 3	Lemma 4.3: tagged in the second tier (RelativeFM.Spaces.Stacks.exists_nonneg_le_jStar_obj_of_isPaperGenerator, Stacks 09SR from AxiomMath)
+lem:normalize4	after stage 3	Lemma 4.3: tagged in the second tier (RelativeFM.Spaces.Stacks.eventually_hom_biprod_shift_jShriek_eq_zero, Stacks 09SR from AxiomMath)
 4.9	open	Remark 4.9: no declaration carries the statement as printed
 5.1	open	Remark 5.1: no declaration carries the statement as printed
 5.2	open	Remark 5.2: no declaration carries the statement as printed

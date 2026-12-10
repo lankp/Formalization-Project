@@ -424,6 +424,8 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Stacks.isCompactObject_iff_sumUniverse_isCompactAb
 #print axioms RelativeFM.Spaces.Stacks.isClassicalGeneratorOnCompacts_iff_triangEnvelope_eq_univ
 #print axioms RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ
+#print axioms RelativeFM.Spaces.Stacks.exists_nonneg_le_jStar_obj_of_isPaperGenerator
+#print axioms RelativeFM.Spaces.Stacks.eventually_hom_biprod_shift_jShriek_eq_zero
 #print axioms RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement
 #print axioms
   RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero
