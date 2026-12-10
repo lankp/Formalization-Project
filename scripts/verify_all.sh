@@ -117,6 +117,11 @@ AUDITS=(FourierMukaiTest/Audit.lean); [ $CI = 0 ] && AUDITS+=(FourierMukaiTest/A
 S=PASS; N=""; TOTAL=0
 for f in "${AUDITS[@]}"; do
   out="$LOGDIR/audit-$(basename "$f" .lean).out"; LOGS+=("$out")
+  # An audit may import AxiomMath modules that no root file imports: build them first.
+  deps=$(sed -n 's/^import \(Stacks[A-Za-z0-9_.]*\)$/\1/p' "$f")
+  if [ -n "$deps" ]; then
+    lake build $deps > "$LOGDIR/audit-imports-$(basename "$f" .lean).log" 2>&1 || S=FAIL
+  fi
   lake env lean "$f" > "$out" 2>&1 || S=FAIL
 done
 for out in "$LOGDIR"/audit-*.out "$LOGDIR"/statement-check-*.out; do
