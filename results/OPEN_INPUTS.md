@@ -45,13 +45,7 @@ repository's model.  Its counterpart over algebraic spaces, LP26 Corollary 1.2
 | name (file) | assumes | consumers | GL26 / LP26 |
 |---|---|---|---|
 | `AffineSupportedSchemeComparisonInput A I` (`AffineSupportedSchemeBaseM1.lean`) | a triangulated equivalence `D_{V(I)}(A-Mod) ≌ D_qc,V(I)(Spec A)` carrying the standard `t`-structure to the restricted one | `neemanSupported_of_finiteIdeal`, **[P]** `neemanSupported_of_qc_closedComplement`, **[P]** `neemanSupportedWeakApproximability_of_isAffine` | affine base of LP26 Cor 1.2 in the repository's model.  It follows from Stacks 06Z0 in that model with support matching; over algebraic spaces the same comparison is proved (`Spaces.Affine.supportedComparison`, `isEquivalence_supportedComparison`) |
-| `NeemanSupportedCoverInput` (`SchemeNeemanFiniteCoverAssembly.lean`) | the four steps of the finite-cover induction: affine base, transport along isomorphisms, excision `Z ⊆ U`, open/closed gluing | `toSetInductionData`, `neemanSupported_of_qcqs` (through `variable (J : …)`) | LP26 Cor 1.2 (scheme model); produced from the next two rows by `NeemanSupportedCoverInputWithoutExcision.toCoverInput` |
-| `NeemanSupportedCoverInputWithoutExcision` (`SchemeSupportedExcision.lean`) | the same steps without excision | `NeemanSupportedCoverInputWithoutExcision.toCoverInput`, `neemanSupported_of_qcqs_with_stacksExcision` | as above |
-| `StacksSupportedExcisionInput` (`SchemeSupportedExcision.lean`) | Stacks 08DF: for `Z ⊆ U`, a triangulated equivalence `D_qc,Z(U) ≌ D_qc,Z(X)` compatible with cohomology | **[A]** `neemanSupported_of_qcqs_of_frameInput`, `neemanSupportedWeakApproximability_of_stacksExcision`, `stacksExcisionDatum_closedComplement`, `NeemanSupportedCoverInputWithoutExcision.toCoverInput`, `neemanSupported_of_qcqs_with_stacksExcision` | LP26 Cor 1.2 (scheme model).  AxiomMath has 08DF (`PushforwardRestriction.isIso_derivedOpenPushforward_restrictionUnit_app_of_supported`) in its own model |
-| `NeemanCompactSupportedCoverInput` (`OpenClosedGlue.lean`) | the four induction steps, with gluing only for `X` quasi-compact | `neemanCompact_toSetInductionData`, `neemanSupported_of_qcqs_with_compactGlue` (through `variable (K : …)`) | as above |
-| `SupportedCategoryInput` (`OpenClosedCompletion.lean`) | for `X` qcqs and `Z` closed with quasi-compact complement: `HasCoproducts.{u+1} (D_qc,Z(X))`, `Tag09SRPaper (D_qc,Z(X))`, Neeman 3.2(iii) (the restricted standard `t`-structure is in the preferred class), and `CompactHomZeroAtTop (D_qc,Z(X))` | **[A]** `compact_open_closed_glue_of_frameInput`, **[A]** `neemanSupported_of_qcqs_of_frameInput` | over algebraic spaces the fields are Stacks 09SR (proved, §3), GL26 Lemma A.9 (`lem:preferred_eq_class`, `Spaces.AppendixA.pec_of_qcqs`) and LP26 Lemma 5.6 (`lem:perf_vanishing`, `Spaces.LP26.exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ`) |
-| `OpenClosedFrameInput` (`OpenClosedCompletion.lean`) | for `X` qcqs, `V` quasi-compact open, `Z` closed: an `OpenClosedFrame`, i.e. the recollement `D_qc,Z∖V(X) → D_qc,Z(X) → D_qc,Z∩V(V)` with compact zero-detecting generators, compactly generated `t`-structures and the normalizing integer `m` | the same two **[A]** | over algebraic spaces the recollement is GL26 Lemma A.4 (`lem:spacey_recollement`, `Spaces.LP26.exists_recollement_dqcZ_of_isOpenImmersion`) and `m` is LP26 Lemma 4.3 (`lem:normalize`) |
-| `DqcNeemanOpenClosedInput g`, `DqcSupportedNeemanOpenClosedInput g SX SZ SU` (`SchemeSupportedTwoOpen.lean`) | abbreviations of `PaperSchemeOpenClosedDerived`: LP26 Setup 4.4 data (`PaperSetupMainMinimal`, with approximation data on both ends) for an open/closed square of `D_qc`, resp. of supported `D_qc` | `neemanWeakApproximability_of_openClosed`, `neemanSupportedWeakApproximability_of_openClosed` | LP26 Thm 1.1 applied to a square of the repository's model; no instance is constructed |
+| `SupportedCategoryInput` (`OpenClosedCompletion.lean`) | for `X` qcqs and `Z` closed with quasi-compact complement: `HasCoproducts.{u+1} (D_qc,Z(X))`, `Tag09SRPaper (D_qc,Z(X))`, Neeman 3.2(iii) (the restricted standard `t`-structure is in the preferred class), and `CompactHomZeroAtTop (D_qc,Z(X))` | none | over algebraic spaces the fields are Stacks 09SR (proved, §3), GL26 Lemma A.9 (`lem:preferred_eq_class`, `Spaces.AppendixA.pec_of_qcqs`) and LP26 Lemma 5.6 (`lem:perf_vanishing`, `Spaces.LP26.exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ`) |
 
 ### 2.2 Affine comparisons (Stacks 06Z0)
 
@@ -78,7 +72,6 @@ AxiomMath's `IsPerfect`, for which these facts are AxiomMath theorems.
 | `PerfectThicknessInterface X` (`Perfect.lean`) | perfect objects of `SchemeD X` satisfy 2-of-3 in distinguished triangles (08CR) and are closed under retracts (08CS) | `PerfectThicknessInterface.triangulated`, `PerfectThicknessInterface.stableUnderRetracts`, `affineThickGenerated_le_perfect` | none |
 | `PerfectToDQCohInterface X` (`Perfect.lean`) | a strictly full `DQCoh ⊆ SchemeD X` containing every perfect complex (01LA, 0BCJ) | `perfect_le_dqcoh` | none |
 | `AffinePerfectCharacterization A` (`Perfect.lean`) | the perfect objects of `SchemeD (Spec A)` are the thick envelope of the shifts of `𝒪` (07LT, 06Z0) | `perfect_isTriangulated_of_affine`, `perfect_stableUnderRetracts_of_affine`, `isCompactAb_of_isPerfect_affine` | none |
-| `Stacks07LTCompactModelInput A` (`PerfectRingStacks.lean`) | every compact object of `D(A-Mod)` has a bounded complex of finitely generated projective modules as a model (Stacks 07LT, model form) | `compactToPerfectInput_of_stacks07LT`, `affineCompactHomZeroAtTop_of_stacks07LT` | none.  It follows from retract closure of the bounded finite-projective class (Stacks 066S), an explicit hypothesis of `Stacks07LT.M4.stacks07LTCompactModelInput_of_stableUnderRetracts_unconditional`.  The thick-envelope form, compact ⇒ `Perf A`, is proved (§4) |
 
 ### 2.5 The Fourier–Mukai cube on `D(𝒪)`
 
@@ -105,12 +98,6 @@ declaration taking it is a reduction, not a conditional result.
 |---|---|---|
 | `AffineSpaltensteinInput A` (`AffineCoproducts.lean`) | K-projective replacement data for unbounded complexes of `A`-modules (Spaltenstein); the parameter `H` of the small-Hom model `SmallAffineD A H` | `Spaltenstein.affineSpaltensteinInput` |
 | `Spaltenstein.TheoremCInput C`, `Spaltenstein.SequentialColimitQuasiIsoInput C` (`SpaltensteinReplacement.lean`, `SpaltensteinColimit.lean`) | Spaltenstein's Theorem C: canonical truncation filtrations, their colimit comparison, and exactness of sequential colimits on quasi-isomorphisms | `Spaltenstein.theoremCInput`, `Spaltenstein.sequentialColimitQuasiIsoInput` (any abelian `C`) |
-| `Stacks07LT.FiniteFreeImprovementInput A` (`CompactToPerfect.lean`) | the finite-below degree of a bounded free factorization of a compact object can be raised by one (Stacks 07LT) | `Stacks07LT.M4.finiteFreeImprovementInputM4` |
-| `Stacks07LT.BoundedFreeInductionInput A` (`CompactToPerfect.lean`) | a bounded free factorization of each compact object, with the improvement step | `Stacks07LT.M2.boundedFreeInductionInput_of_boundedAbove` applied to `Stacks07LT.M4.exists_isLE_unconditional` and `finiteFreeImprovementInputM4` |
-| `Stacks07LT.Stacks07LTBoundedFactorizationInput A` (`CompactToPerfect.lean`) | every compact object is a retract of one with a bounded finite-projective model | `Stacks07LT.M4.stacks07LTBoundedFactorizationInput_unconditional` |
-| `Stacks07LT.M2.BoundedAboveFreeResolutionInput A` (`CompactToPerfectBoundedFree.lean`) | free resolutions of bounded-above complexes keeping the bound (Stacks 05T7(1)) | `Stacks07LT.M2.boundedAboveFreeResolutionInput` |
-| `CompactToPerfectInput A` (`PerfectRingStacks.lean`) | compact objects of `D(A-Mod)` lie in `Perf A`, the thick envelope of `A[0]` | **[A]** `Stacks07LT.M4.compactToPerfectInput_unconditional` |
-| `PerfectToCompactInput A` (`PerfectRingStacks.lean`) | objects of `Perf A` are compact | `perfectToCompactInput_of_ringObject A (RegularCompact.ringObject_isCompactAb A)` |
 | `FiniteKoszulM1.KoszulPowerCoprodInput A fs` (`IdealNeemanM1.lean`) | Neeman, Construction 7.3: the Koszul object with exponents `ns` lies in the coproduct closure of the one with exponents one | **[A]** `FiniteKoszulM1.koszulPowerCoprodInput` |
 | `StacksInterface.IdealSupportedCoproductInput A I` (`IdealNeemanM1.lean`) | `D_{V(I)}(A-Mod)` is closed under coproducts | **[A]** `KoszulInputs.idealSupportedCoproductInput`, for `I` finitely generated |
 | `StacksInterface.IdealSupportedCompactnessInput A I` (`IdealNeemanM1.lean`) | the inclusion `D_{V(I)}(A-Mod) → D(A-Mod)` preserves coproducts | **[A]** `KoszulInputs.idealSupportedCompactnessInput`, for `I` finitely generated |
@@ -123,10 +110,8 @@ declaration taking it is a reduction, not a conditional result.
 Matched by the name search but not taken in place of a proof:
 * setup and interface data that a theorem instantiates: `PullPushData`, `TensorPullPushData`
   (instantiated over algebraic spaces in `FourierMukai/BaseChange/PullPush.lean` and
-  `FourierMukai/BaseChange/Cube.lean`), `FMCube`, `OpenClosedFrame`, `PaperSchemeOpenClosedDerived`,
-  `PaperSetupMainMinimal`, `SmallAffineDerivedCoproducts`, and the induction principles
-  `OpenCoverInductionData`, `SupportedOpenCoverInductionData`,
-  `CompactSupportedOpenCoverInductionData`;
+  `FourierMukai/BaseChange/Cube.lean`), `FMCube`, `OpenClosedFrame`,
+  `PaperSetupMainMinimal`, `SmallAffineDerivedCoproducts`;
 * data that is constructed: `KProjectiveReplacementData`, `CanonicalTruncationData`,
   `DerivedFreeCoproductData`;
 * properties: `CompactHomZeroAtTop`, `AffineCompactHomZeroAtTop`,

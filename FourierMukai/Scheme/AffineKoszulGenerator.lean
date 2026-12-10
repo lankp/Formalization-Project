@@ -1,4 +1,4 @@
-import FourierMukai.Scheme.AffineSupportedCoprodLift
+import FourierMukai.Scheme.AffineSupportedAisle
 
 @[expose] public section
 
@@ -202,17 +202,6 @@ lemma supported_coprod_shiftTail_le (A : Type u) [CommRing A] (f : A) :
       (Recollement.AssemblyM6.affineDZStandardTStructure A f).le 0 :=
   SupportedAisleM6.coprod_shiftTail_le _ _ (supportedGenerator_mem_le_zero A f)
 
-/-- The Koszul compact-generation field is equivalent to ambient generation
-by the Koszul cone on supported objects. -/
-lemma supportedGenerator_aisle_eq_coprod_iff (A : Type u) [CommRing A] (f : A)
-    [HasCoproducts.{u + 1} (AffineD A)] :
-    (Recollement.AssemblyM6.affineDZStandardTStructure A f).le 0 =
-        Coprod (shiftTail (supportedGenerator A f) 0) ↔
-      ∀ X : AffineDZ A f, (AffineD.standardTStructure A).le 0 X.obj →
-        Coprod (shiftTail (coneData A f).obj 0) X.obj := by
-  exact SupportedAisleM6.supported_standard_aisle_eq_coprod_iff A f
-    (supportedGenerator A f) (supportedGenerator_mem_le_zero A f)
-
 end
 end RelativeFM.SupportedAisleM6.Koszul
 
@@ -225,4 +214,3 @@ end RelativeFM.SupportedAisleM6.Koszul
 #print axioms RelativeFM.SupportedAisleM6.Koszul.supportedGenerator_obj_perf
 #print axioms RelativeFM.SupportedAisleM6.Koszul.supportedGenerator_mem_le_zero
 #print axioms RelativeFM.SupportedAisleM6.Koszul.supported_coprod_shiftTail_le
-#print axioms RelativeFM.SupportedAisleM6.Koszul.supportedGenerator_aisle_eq_coprod_iff

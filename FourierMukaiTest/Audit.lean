@@ -233,21 +233,14 @@ open RelativeFM
 #print axioms RelativeFM.OpenClosedCompletionW3.exists_changeGenerator
 #print axioms RelativeFM.OpenClosedCompletionW3.tStructureEquivalent_of_inPreferredClass
 #print axioms RelativeFM.OpenClosedCompletionW3.OpenClosedFrame.exists_paperData
-#print axioms RelativeFM.OpenClosedCompletionW3.compact_open_closed_glue_of_frameInput
-#print axioms RelativeFM.OpenClosedCompletionW3.neemanSupported_of_qcqs_of_frameInput
 #print axioms RelativeFM.KoszulInputs.scalarConeData_isSupported
 #print axioms RelativeFM.KoszulInputs.scalarConeData_le_zero
 #print axioms RelativeFM.KoszulInputs.idealSupportedCoproductInput
 #print axioms RelativeFM.KoszulInputs.idealSupportedCompactnessInput
 #print axioms RelativeFM.Neeman32Inputs.smallAffine_neeman_3_2_i
-#print axioms RelativeFM.Neeman32Inputs.affine_neeman_3_2_i
 #print axioms RelativeFM.Neeman32Inputs.affine_neeman_3_2_ii
--- Endpoints proved without Neeman 3.2(i) as an input (large model: no input; small model:
--- Stacks 09SR)
-#print axioms RelativeFM.affineCompactHomZeroAtTop
-#print axioms RelativeFM.compact_iff_dbcoh
+-- Endpoint from Stacks 09SR (small model)
 #print axioms RelativeFM.AffineNeemanEndpointM3.small_affine_regularGenerator_package
-#print axioms RelativeFM.Stacks07LT.M4.compactToPerfectInput_unconditional
 #print axioms RelativeFM.KoszulInputs.isLeftAdjoint_affineDZIdealι
 #print axioms RelativeFM.KoszulConeSwap.coneSwapIso
 #print axioms RelativeFM.KoszulFiniteInputs.IsScalarCone.swap

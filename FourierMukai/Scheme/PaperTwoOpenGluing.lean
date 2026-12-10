@@ -2,7 +2,6 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Scheme.WeakApprox
 import FourierMukai.Scheme.SchemeNeemanTransport
 import FourierMukai.WeakApproximability.GluingZeroDetecting
 
@@ -17,12 +16,6 @@ The main theorem produces approximation data on the middle category with the
 form needed at the next stage of a finite-cover induction.
 `CompactHomZeroAtTop` replaces any Stacks 09SR hypothesis in the
 reverse gluing direction.
-
-The geometric interface `PaperSchemeOpenClosedDerived` does not assert that its
-conclusion holds on the middle category: its approximation data occur only on
-the two ends of the recollement.  Constructing its fields for a scheme requires
-an open--closed recollement and the three compactly-generated-aisle identities.
-Those are geometric inputs, not facts proved in this module (`results/OPEN_INPUTS.md`).
 -/
 
 @[expose] public section
@@ -130,20 +123,6 @@ variable (DZ : Type uZ) (DX : Type uD) (DU : Type uU)
   [CategoryTheory.IsTriangulated DZ] [CategoryTheory.IsTriangulated DX]
   [CategoryTheory.IsTriangulated DU]
 
-/-- The zero-detection geometric interface for an open--closed recollement.
-The categories are intended to be `D_qc,Z(X)`, `D_qc(X)` and `D_qc(U)`.  In a
-relative supported gluing step all three categories acquire a further support
-condition.  No middle-category weak-approximation field occurs here. -/
-structure PaperSchemeOpenClosedDerived where
-  /-- The open immersion and its closed complement, in actual scheme geometry. -/
-  geometry : SchemeOpenClosed.{u}
-  /-- The minimal LP package, with zero detection on both ends. -/
-  setup : PaperSetupMainMinimal DZ DX DU
-  /-- Cohomological support on the closed complement. -/
-  supportedOnZ : ObjectProperty DX
-  /-- Support is exactly the kernel of restriction to the open. -/
-  supported_iff : ∀ E : DX, supportedOnZ E ↔ Nonempty (setup.R.jStar.obj E ≅ 0)
-
 /-- The LP setup with approximation data only on the open endpoint.  The
 closed endpoint is intentionally absent, so an excision theorem does not need
 a dummy closed approximation package merely to discard it afterwards. -/
@@ -194,27 +173,6 @@ def PaperOpenEndpointSetup.toPaperSetupMainMinimal
   approxU_t := S.approxU_t
   approxZ_G := hG
   approxU_G := S.approxU_G
-
-/-- Geometric open--closed data which leave the closed approximation package
-to be supplied after supported excision. -/
-structure PaperSchemeOpenClosedSeed where
-  geometry : SchemeOpenClosed.{u}
-  setup : PaperOpenEndpointSetup DZ DX DU
-  supportedOnZ : ObjectProperty DX
-  supported_iff : ∀ E : DX, supportedOnZ E ↔ Nonempty (setup.R.jStar.obj E ≅ 0)
-
-/-- Complete a seed with supported approximation data. -/
-def PaperSchemeOpenClosedSeed.toPaperSchemeOpenClosedDerived
-    (I : PaperSchemeOpenClosedSeed DZ DX DU)
-    (WZ : PaperWeakApproximationData DZ) (ht : WZ.t = I.setup.tZ)
-    (hG : WZ.G = I.setup.R.iStar.obj
-      (I.setup.G'⟦I.setup.m⟧ ⊞ I.setup.R.jShriek.obj I.setup.GU)) :
-    PaperSchemeOpenClosedDerived DZ DX DU where
-  geometry := I.geometry
-  setup := PaperOpenEndpointSetup.toPaperSetupMainMinimal
-    (DZ := DZ) (DX := DX) (DU := DU) (S := I.setup) (WZ := WZ) ht hG
-  supportedOnZ := I.supportedOnZ
-  supported_iff := I.supported_iff
 
 end GeometryIndependent
 
@@ -366,60 +324,6 @@ theorem satisfiesPaperWA_of_compactHomZeroAtTop
 
 end PaperSetupMainMinimal
 
-section SchemeInterface
-
-variable {DZ : Type uZ} {DX : Type uD} {DU : Type uU}
-  [Category.{v} DZ] [Category.{v} DX] [Category.{v} DU]
-  [Preadditive DZ] [Preadditive DX] [Preadditive DU]
-  [HasZeroObject DZ] [HasZeroObject DX] [HasZeroObject DU]
-  [HasShift DZ ℤ] [HasShift DX ℤ] [HasShift DU ℤ]
-  [∀ (n : ℤ), (shiftFunctor DZ n).Additive]
-  [∀ (n : ℤ), (shiftFunctor DX n).Additive]
-  [∀ (n : ℤ), (shiftFunctor DU n).Additive]
-  [Pretriangulated DZ] [Pretriangulated DX] [Pretriangulated DU]
-  [CategoryTheory.IsTriangulated DZ] [CategoryTheory.IsTriangulated DX]
-  [CategoryTheory.IsTriangulated DU]
-
-namespace PaperSchemeOpenClosedDerived
-
-variable (I : PaperSchemeOpenClosedDerived DZ DX DU)
-
-include I
-
-/-- The open endpoint is an input, not a conclusion restated in the interface. -/
-theorem weakApprox_open : SatisfiesPaperWA DU :=
-  ⟨PaperM2.PaperSetupMainMinimal.approxU (PaperSchemeOpenClosedDerived.setup I)⟩
-
-/-- The closed-support endpoint is an input, not a conclusion restated in the
-interface. -/
-theorem weakApprox_closed : SatisfiesPaperWA DZ :=
-  ⟨PaperM2.PaperSetupMainMinimal.approxZ (PaperSchemeOpenClosedDerived.setup I)⟩
-
-/-- Replace the closed-support approximation data, for example by data
-transported along excision. -/
-def replaceApproxZ (WZ : PaperWeakApproximationData DZ)
-    (ht : WZ.t = I.setup.tZ)
-    (hG : WZ.G = I.setup.R.iStar.obj
-      (I.setup.G'⟦I.setup.m⟧ ⊞ I.setup.R.jShriek.obj I.setup.GU)) :
-    PaperSchemeOpenClosedDerived DZ DX DU where
-  geometry := I.geometry
-  setup := PaperSetupMainMinimal.replaceApproxZ I.setup WZ ht hG
-  supportedOnZ := I.supportedOnZ
-  supported_iff := I.supported_iff
-
-/-- Full gluing output: data at the middle `t`-structure with the normalized
-generator. -/
-theorem exists_paperData_of_compactHomZeroAtTop
-    [HasCoproducts.{v} DZ] [HasCoproducts.{v} DX] [HasCoproducts.{v} DU]
-    (hvan : CompactHomZeroAtTop DX) :
-    ∃ W : PaperWeakApproximationData DX,
-      W.t = I.setup.tD ∧
-      W.G = (I.setup.G'⟦I.setup.m⟧ ⊞ I.setup.R.jShriek.obj I.setup.GU) :=
-  PaperSetupMainMinimal.exists_paperData_of_compactHomZeroAtTop I.setup hvan
-
-end PaperSchemeOpenClosedDerived
-end SchemeInterface
-
 end RelativeWeakApprox.SchemeTwoOpenM3
 
 #print axioms
@@ -432,5 +336,3 @@ end RelativeWeakApprox.SchemeTwoOpenM3
 #print axioms RelativeWeakApprox.SchemeTwoOpenM3.satisfiesPaperWA_of_equivalence
 #print axioms RelativeWeakApprox.SchemeTwoOpenM3.PaperSetupMainMinimal.replaceApproxZ
 #print axioms RelativeWeakApprox.SchemeTwoOpenM3.PaperOpenEndpointSetup.toPaperSetupMainMinimal
-#print axioms
-  RelativeWeakApprox.SchemeTwoOpenM3.PaperSchemeOpenClosedSeed.toPaperSchemeOpenClosedDerived

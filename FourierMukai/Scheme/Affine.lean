@@ -2,7 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Scheme.WeakApprox
+import FourierMukai.WeakApproximability.CompactVanishing
 import FourierMukai.WeakApproximability.EquivalenceInvariance
 import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Homology.DerivedCategory.TStructure

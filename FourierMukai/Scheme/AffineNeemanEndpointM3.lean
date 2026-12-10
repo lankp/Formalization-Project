@@ -161,17 +161,6 @@ theorem regularModule_preferred (A : Type u) [CommRing A]
     NeemanPreferredM6.InPreferredClass (AffineD.standardTStructure A) :=
   NeemanPreferredM6.standard_inPreferredClass A hAc
 
-/-- The three affine assertions assembled separately, so that the external
-compact-to-perfect input is visible and is not hidden in weak approximability. -/
-theorem affine_regularGenerator_package (A : Type u) [CommRing A]
-    (hAc : IsCompactAb (ringObject A)) (I : CompactToPerfectInput A) :
-    PaperM2.SatisfiesPaperWA (AffineD A) ∧
-      NeemanPreferredM6.InPreferredClass (AffineD.standardTStructure A) ∧
-      ∀ X : AffineD A, IsCompactAb X ↔ Perf A X := by
-  refine ⟨regularModule_satisfiesPaperWA A hAc,
-    regularModule_preferred A hAc, fun X => ⟨I.perfect_of_compact X, ?_⟩⟩
-  exact (perfectToCompactInput_of_ringObject A hAc).compact_of_perfect X
-
 end
 
 end RelativeFM.AffineNeemanEndpointM3
@@ -185,4 +174,3 @@ end RelativeFM.AffineNeemanEndpointM3
 #print axioms RelativeFM.AffineNeemanEndpointM3.small_affine_inPreferredClass
 #print axioms RelativeFM.AffineNeemanEndpointM3.small_affine_neeman_3_2_iii_iv_base
 #print axioms RelativeFM.AffineNeemanEndpointM3.regularModule_preferred
-#print axioms RelativeFM.AffineNeemanEndpointM3.affine_regularGenerator_package

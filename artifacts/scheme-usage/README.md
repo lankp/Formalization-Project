@@ -1,60 +1,53 @@
 # How much of `FourierMukai/Scheme/` the rest of the library uses
 
-`FourierMukai/Scheme/` is the older layer of the library (98 modules, 27 036 lines), which wave A
-removes after moving or rewiring what the rest of the library uses.  This audit measures that use
-at the level of declarations, on `main` at AxiomMath `f56a316`.
+`FourierMukai/Scheme/` is the older layer of the library (79 modules, 20 942 lines, on Mathlib
+alone), which wave A removes after moving or rewiring what the rest of the library uses.  This
+audit measures that use at the level of declarations, and proposes a target for each module.
 
 ## Result
 
 | | |
 |---|---|
-| constants defined in `FourierMukai.Scheme.*` | 3 836 |
+| constants defined in `FourierMukai.Scheme.*` | 2 778 |
 | of which used by the rest of the library | 1 470 |
-| modules | 98 |
-| modules with no used constant | 19 (5 440 lines) |
-| modules deletable as the imports stand | 0 |
+| declarations written in the source | 1 278 |
+| of which not reached from the rest of the library | 522 |
+| modules | 79 |
+| modules with no used constant | 0 |
 
 A constant counts as used when it lies in the dependency closure
 (`ConstantInfo.getUsedConstantsAsSet`, through statements and proofs) of a seed.  The seeds are
-every constant of `FourierMukai` and `FourierMukaiSpaces` outside `FourierMukai.Scheme`, and
-every name pinned in `FourierMukaiTest/StatementCheck.lean`,
-`FourierMukaiTest/StatementCheckSpaces.lean` and `FourierMukaiTest/StatementCheckFull.lean`.  The per-module counts (module, used, defined) are in
-[`scheme-use.tsv`](scheme-use.tsv).
+every constant of `FourierMukai`, `FourierMukaiSpaces` and `FourierMukaiFull` outside
+`FourierMukai.Scheme`, and every name pinned in `FourierMukaiTest/StatementCheck.lean`,
+`FourierMukaiTest/StatementCheckSpaces.lean` and `FourierMukaiTest/StatementCheckFull.lean`.  A
+declaration written in the source is a constant other than an internal name, an auxiliary
+recursor, a constructor, a projection or an equation lemma.  A declaration not reached is dead:
+deleting it changes nothing the rest of the library states or proves (an instance or simp lemma
+that elaboration inserted is in the closure already), which the three builds confirm.
 
-The 19 modules with no used constant are:
+[`scheme-use.tsv`](scheme-use.tsv) gives per module: the used constants, the constants, the
+declarations, and the declarations not reached.  Ten modules are imported outside
+`FourierMukai/Scheme/`, by ten modules; the others are reached through them.
 
-```
-AffineSupportedCoprodLift  CompactBoundedAbove  CompactToPerfect  CompactToPerfectBoundedFree
-M4CompactM  M4FiniteFreeBody  M4Improvement  M4ProjectionFiniteFree  M4StageFiniteFree
-M4TransitionFiniteFree  M4Unconditional  PerfectField  PerfectModelConverse  PerfectRingStacks
-SchemeFiniteCoverInduction  SchemeSupportedExcision  SchemeSupportedFiniteCoverInduction
-SchemeSupportedTwoOpen  WeakApprox
-```
+## Targets
 
-None can be deleted as the imports stand: each is imported, directly or through others of the
-19, by one of eight modules whose constants are used.
+[`targets.tsv`](targets.tsv) has one row per module: its lines, the counts of `scheme-use.tsv`,
+the modules outside `FourierMukai/Scheme/` that import it, and a proposed target of one of
+three kinds:
 
-| used module | imports (of the 19) |
-|---|---|
-| `AffineKoszulGenerator` | `AffineSupportedCoprodLift` |
-| `Neeman32Inputs` | `M4Unconditional`, `PerfectField` |
-| `PerfectCompactThick` | `PerfectRingStacks` |
-| `SchemeNeemanFiniteCoverAssembly` | `SchemeSupportedFiniteCoverInduction` |
-| `OpenClosedCompletion` | `SchemeSupportedExcision` |
-| `OpenClosedGlue` | `SchemeSupportedTwoOpen` |
-| `Affine`, `PaperTwoOpenGluing` | `WeakApprox` |
+* `path`: the file of the subject folders of `AGENTS.md` ("Architecture") where the module goes,
+  `FourierMukai/ForMathlib/…` when it uses none of the library's notions (35 modules);
+* `replace`: the Mathlib or AxiomMath declarations that make its used constants unnecessary,
+  marked "partial" where a bridge or a residue remains (39 modules);
+* `split`: the parts and their targets (5 modules).
 
-## For wave A
-
-Removing those eight import lines (and the 19 lines of the root file `FourierMukai.lean`) should
-free all 19 modules, since none of their constants is used.  An import can still supply
-something that is not a constant (a simp set, notation, a scoped instance), so each removal is
-confirmed by a build.  The remaining 79 modules hold the 1 470 used constants: they are moved
-into the target tree by subject or replaced by Mathlib or AxiomMath declarations.
+Every declaration a row names exists in Mathlib, AxiomMath or the library at the pinned
+revisions.  The targets are proposals: they are fixed with the maintainer before any module
+moves.
 
 ## How to reproduce
 
-From the repository root, with `FourierMukai` and `FourierMukaiSpaces` built:
+From the repository root, with `FourierMukai`, `FourierMukaiSpaces` and `FourierMukaiFull` built:
 
 ```bash
 lake env lean --run artifacts/scheme-usage/SchemeUse.lean FourierMukaiTest/StatementCheck.lean \
@@ -63,5 +56,5 @@ lake env lean --run artifacts/scheme-usage/SchemeUse.lean FourierMukaiTest/State
 python3 -I artifacts/scheme-usage/deletable.py . scheme-use.txt
 ```
 
-`SchemeUse.lean` prints the per-module counts (about a minute); `deletable.py` finds the modules
-with no used constant whose importers are all deletable too.
+`SchemeUse.lean` prints the per-module counts (about five minutes); `deletable.py` finds the
+modules with no used constant whose importers are all deletable too.

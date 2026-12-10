@@ -46,7 +46,6 @@ import FourierMukai.Scheme.AffineRecollement
 import FourierMukai.Scheme.AffineSpaltenstein
 import FourierMukai.Scheme.AffineSupportedAisle
 import FourierMukai.Scheme.AffineSupportedBaseM1
-import FourierMukai.Scheme.AffineSupportedCoprodLift
 import FourierMukai.Scheme.AffineSupportedSchemeBaseM1
 import FourierMukai.Scheme.AffineSupportedTStructure
 import FourierMukai.Scheme.AffineUniverse
@@ -59,9 +58,6 @@ import FourierMukai.Scheme.AisleGenRingAisle
 import FourierMukai.Scheme.AisleGenRingGeneration
 import FourierMukai.Scheme.AisleGenUnbounded
 import FourierMukai.Scheme.ClosedSupportNeeman
-import FourierMukai.Scheme.CompactBoundedAbove
-import FourierMukai.Scheme.CompactToPerfect
-import FourierMukai.Scheme.CompactToPerfectBoundedFree
 import FourierMukai.Scheme.Derived
 import FourierMukai.Scheme.DerivedCoproducts
 import FourierMukai.Scheme.DerivedSingleM4
@@ -74,13 +70,6 @@ import FourierMukai.Scheme.KProjectiveResolution
 import FourierMukai.Scheme.KoszulConeSwap
 import FourierMukai.Scheme.KoszulFiniteInputs
 import FourierMukai.Scheme.KoszulSupportAdjoint
-import FourierMukai.Scheme.M4CompactM
-import FourierMukai.Scheme.M4FiniteFreeBody
-import FourierMukai.Scheme.M4Improvement
-import FourierMukai.Scheme.M4ProjectionFiniteFree
-import FourierMukai.Scheme.M4StageFiniteFree
-import FourierMukai.Scheme.M4TransitionFiniteFree
-import FourierMukai.Scheme.M4Unconditional
 import FourierMukai.Scheme.Neeman32Inputs
 import FourierMukai.Scheme.NeemanAffineSupport
 import FourierMukai.Scheme.NeemanApproximation
@@ -96,12 +85,9 @@ import FourierMukai.Scheme.PaperGeneratorM5
 import FourierMukai.Scheme.PaperTwoOpenGluing
 import FourierMukai.Scheme.Perfect
 import FourierMukai.Scheme.PerfectCompactThick
-import FourierMukai.Scheme.PerfectField
 import FourierMukai.Scheme.PerfectModel
-import FourierMukai.Scheme.PerfectModelConverse
 import FourierMukai.Scheme.PerfectPowerTorsionM1
 import FourierMukai.Scheme.PerfectRing
-import FourierMukai.Scheme.PerfectRingStacks
 import FourierMukai.Scheme.PrincipalChainM4
 import FourierMukai.Scheme.PrincipalH0CoverM1
 import FourierMukai.Scheme.PrincipalKoszulM4
@@ -110,13 +96,9 @@ import FourierMukai.Scheme.QCohSerre
 import FourierMukai.Scheme.QCohSerreExtension
 import FourierMukai.Scheme.QCohSerreExtension01IE
 import FourierMukai.Scheme.RegularCompact
-import FourierMukai.Scheme.SchemeFiniteCoverInduction
 import FourierMukai.Scheme.SchemeNeemanFiniteCoverAssembly
 import FourierMukai.Scheme.SchemeNeemanIsoTransport
 import FourierMukai.Scheme.SchemeNeemanTransport
-import FourierMukai.Scheme.SchemeSupportedExcision
-import FourierMukai.Scheme.SchemeSupportedFiniteCoverInduction
-import FourierMukai.Scheme.SchemeSupportedTwoOpen
 import FourierMukai.Scheme.SchemeWeakApproxStatement
 import FourierMukai.Scheme.SmallAffineAssembly
 import FourierMukai.Scheme.SpaltensteinCanonicalTruncation
@@ -128,7 +110,6 @@ import FourierMukai.Scheme.SpaltensteinStage
 import FourierMukai.Scheme.SpaltensteinTheoremC
 import FourierMukai.Scheme.SpecialDirectLimits
 import FourierMukai.Scheme.SupportedCoproductM1
-import FourierMukai.Scheme.WeakApprox
 import FourierMukai.Tags.Attribute
 import FourierMukai.WeakApproximability.Aisle
 import FourierMukai.WeakApproximability.AisleClosure

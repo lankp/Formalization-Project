@@ -7,7 +7,6 @@ import FourierMukai.Scheme.AffineNeemanEndpointM3
 import FourierMukai.Scheme.AffineSpaltenstein
 import FourierMukai.Scheme.AffineUniverse
 import FourierMukai.Scheme.SchemeNeemanIsoTransport
-import FourierMukai.Scheme.SchemeSupportedExcision
 
 /-!
 # Discharging the per-package completion of the open/closed glue
@@ -53,10 +52,8 @@ This module removes that dependence.
   approximation data at *any* endpoint generators and any `t`-structures in the
   preferred class, and returns data at any middle `t`-structure in the preferred
   class.
-* `OpenClosedFrameInput` (a frame for each qcqs open/closed situation) and
-  `SupportedCategoryInput` (per-category facts) give the compact open/closed
-  field (`compact_open_closed_glue_of_frameInput`) and the headline
-  `neemanSupported_of_qcqs_of_frameInput`.
+* `SupportedCategoryInput`: the per-category facts on the `D_qc,Z(X)` model (coproducts,
+  Stacks 09SR, Neeman 3.2(iii), compact Hom vanishing).
 
 ## What is assumed (all explicit hypotheses, none hidden)
 
@@ -78,23 +75,12 @@ This module removes that dependence.
   direction of Theorem 3.2, hence a named hypothesis.
 * `HasCoproducts` and `CompactHomZeroAtTop` of the `D_qc,Z(X)` model -- the
   same two fields the existing completion already carried.
-* `OpenClosedFrameInput` -- the recollement of `D_qc,Z∖V(X)`, `D_qc,Z(X)`,
-  `D_qc,Z∩V(V)` with LP26 Lemma 4.3 normalization data and three compactly
-  generated `t`-structures (GL26 Appendix A; Alonso--Jeremías--Souto).  Unlike
-  the completion it does not depend on any approximation package.  It is no
-  stronger than the existing seed: `OpenClosedFrame.ofPaperOpenEndpointSetup`
-  forgets the seed's open package.  No concrete frame for the `D_qc` model is
-  constructed in the tree (nor was a concrete seed).
-* the affine supported base `of_isAffine` and Stacks 08DF
-  (`StacksSupportedExcisionInput`), unchanged from the existing assembly;
-  isomorphism transport is proved.
 
 ## Relation to the papers
 
-None of the paper statements is reworded.  The headline is the existing qcqs
-statement of `NeemanSupportedWeakApproximability` (Neeman 2024, Theorem 3.2(iv))
-with the open/closed field supplied by the inputs above instead of the
-per-package completion.
+None of the paper statements is reworded: `OpenClosedFrame.exists_paperData` is the
+open/closed step of LP26 Theorem 1.1 with the inputs above in place of the per-package
+completion.
 -/
 
 @[expose] public section
@@ -532,76 +518,6 @@ structure SupportedCategoryInput : Prop where
   compactHomZeroAtTop : ∀ (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X]
     (Z : Closeds X), IsCompactClosedComplement Z → CompactHomZeroAtTop (DqcSupported X Z)
 
-/-- The recollement frame for each qcqs open/closed situation: GL26 Appendix A
-open/closed localization of `D_qc,Z(X)` with LP26 Lemma 4.3 normalization data
-and compactly generated `t`-structures.  No approximation package occurs. -/
-def OpenClosedFrameInput : Prop :=
-  ∀ {X : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X] (V : X.Opens)
-    (Z : Closeds X), IsCompactClosedComplement Z → IsCompactOpen V →
-    Nonempty (OpenClosedFrame (DqcSupported X (closedDiff V Z)) (DqcSupported X Z)
-      (DqcSupported V (openClosedSupport V Z)))
-
-/-- **The compact open/closed field of the qcqs induction**, from a frame and the
-per-category inputs.  The geometric input does not depend on the two endpoint packages. -/
-theorem compact_open_closed_glue_of_frameInput
-    (K : SupportedCategoryInput.{u}) (J : OpenClosedFrameInput.{u}) :
-    ∀ {X : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X]
-      (V : X.Opens) (Z : Closeds X),
-      IsCompactClosedComplement Z → IsCompactOpen V →
-      NeemanSupportedWeakApproximability X (closedDiff V Z) →
-      NeemanSupportedWeakApproximability V (openClosedSupport V Z) →
-      NeemanSupportedWeakApproximability X Z := by
-  intro X _ _ V Z hcZ hcV hclosed hopen
-  obtain ⟨⟨WZ, hWZ⟩⟩ := hclosed
-  obtain ⟨⟨WU, hWU⟩⟩ := hopen
-  obtain ⟨F⟩ := J V Z hcZ hcV
-  have hcZ₁ : IsCompactClosedComplement (closedDiff V Z) := by
-    change _root_.IsCompact ((Z : Set X) \ (V : Set X))ᶜ
-    rw [Set.compl_sdiff]
-    exact hcV.union hcZ
-  have : CompactSpace V := isCompact_iff_compactSpace.mp hcV
-  have : QuasiSeparatedSpace V :=
-    QuasiSeparatedSpace.of_isOpenEmbedding V.ι.isOpenEmbedding
-  have hcZU : IsCompactClosedComplement (openClosedSupport V Z) :=
-    SchemeSupportedFiniteCoverInductionM5.isCompact_compl_openSupport V (Z : Set X)
-      hcV Z.isClosed hcZ
-  have := K.coproducts X (closedDiff V Z) hcZ₁
-  have := K.coproducts X Z hcZ
-  have := K.coproducts V (openClosedSupport V Z) hcZU
-  obtain ⟨W, hW⟩ := F.exists_paperData
-    (K.tag_09SR X _ hcZ₁) (K.tag_09SR X Z hcZ) (K.tag_09SR V _ hcZU)
-    WZ (hWZ ▸ K.neeman_3_2_iii X _ hcZ₁)
-    WU (hWU ▸ K.neeman_3_2_iii V _ hcZU)
-    (K.compactHomZeroAtTop X Z hcZ)
-    (dqcSupportedStandardTStructure X Z) (K.neeman_3_2_iii X Z hcZ)
-  exact ⟨⟨W, hW⟩⟩
-
-/-- **Neeman 2024, Theorem 3.2(iv), qcqs supported form**, with the open/closed
-step supplied by a frame.  For `X` quasi-compact and quasi-separated and `Z ⊆ X`
-closed with quasi-compact complement, `D_qc,Z(X)` with its restricted standard
-`t`-structure is weakly approximable (`NeemanSupportedWeakApproximability X Z`).
-
-Inputs: the affine supported base `of_isAffine`; Stacks 08DF (supported
-excision); the per-category inputs `K` (coproducts, Stacks 09SR, Neeman
-3.2(iii), compact Hom vanishing); and the frame input `J`.  Isomorphism transport
-is proved (`SchemeNeemanIsoTransportM4.neemanSupportedWeakApproximability_of_iso`). -/
-theorem neemanSupported_of_qcqs_of_frameInput
-    (of_isAffine : ∀ (X : Scheme.{u}) [IsAffine X] (Z : Closeds X),
-      IsCompactClosedComplement Z → NeemanSupportedWeakApproximability X Z)
-    (S : SchemeSupportedExcisionM2.StacksSupportedExcisionInput.{u})
-    (K : SupportedCategoryInput.{u}) (J : OpenClosedFrameInput.{u})
-    (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X]
-    (Z : Closeds X) (hcZ : IsCompactClosedComplement Z) :
-    NeemanSupportedWeakApproximability X Z :=
-  neemanSupported_of_qcqs_with_compactGlue
-    { of_isAffine := of_isAffine
-      of_iso := fun e Z h =>
-        SchemeNeemanIsoTransportM4.neemanSupportedWeakApproximability_of_iso e Z h
-      excision := fun U Z hsub h =>
-        SchemeSupportedExcisionM2.neemanSupportedWeakApproximability_of_stacksExcision S U Z hsub h
-      open_closed_glue := compact_open_closed_glue_of_frameInput K J }
-    X Z hcZ
-
 end SupportedScheme
 
 /-! ### Non-vacuity of the abstract generator change -/
@@ -639,5 +555,3 @@ end RelativeFM.OpenClosedCompletionW3
 #print axioms RelativeFM.OpenClosedCompletionW3.OpenClosedFrame.closedGenerator_compact
 #print axioms RelativeFM.OpenClosedCompletionW3.OpenClosedFrame.exists_paperData
 #print axioms RelativeFM.OpenClosedCompletionW3.OpenClosedFrame.ofPaperOpenEndpointSetup
-#print axioms RelativeFM.OpenClosedCompletionW3.compact_open_closed_glue_of_frameInput
-#print axioms RelativeFM.OpenClosedCompletionW3.neemanSupported_of_qcqs_of_frameInput
