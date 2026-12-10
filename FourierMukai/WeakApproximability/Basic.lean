@@ -9,6 +9,7 @@ import Mathlib.CategoryTheory.Limits.Presentation
 import Mathlib.CategoryTheory.ObjectProperty.Retract
 import Mathlib.CategoryTheory.Generator.Basic
 import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
+import FourierMukai.WeakApproximability.Defs
 
 /-!
 # Basic definitions for *Gluing weak approximability along recollements*
@@ -22,10 +23,8 @@ unchanged, into a repository of its own.
 
 ## Main definitions
 
-* `RelativeWeakApprox.shiftInterval`: the class `H[a,b]` of §2.1.2.
-* `RelativeWeakApprox.Coprod`: closure under small coproducts and extensions,
-  with universal property `Coprod.le`.
-* `RelativeWeakApprox.envelope`: `⟨H⟩^[a,b] = smd(Coprod(H[a,b]))`.
+* `RelativeWeakApprox.Coprod` (in `FourierMukai/WeakApproximability/Defs.lean`): its closure
+  properties and universal property `Coprod.le`.
 * `RelativeWeakApprox.IsCoproductCompact`, `IsGenerator`: the two halves of
   "compact generator".
 * `RelativeWeakApprox.WeakApproximationData`: Definition 2.1.
@@ -55,11 +54,6 @@ universe v u
 variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
   [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
 
-/-- The class `H[a,b]` of the paper, §2.1.2: objects isomorphic to `H⟦-k⟧` for
-some integer `k` with `a ≤ k ≤ b`. -/
-def shiftInterval (H : C) (a b : ℤ) : ObjectProperty C := fun X =>
-  ∃ k : ℤ, a ≤ k ∧ k ≤ b ∧ Nonempty (X ≅ H⟦-k⟧)
-
 omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
   [Preadditive C] in
 lemma mem_shiftInterval {H X : C} {a b : ℤ} :
@@ -81,17 +75,6 @@ lemma shiftInterval_mono (H : C) {a a' b b' : ℤ} (ha : a' ≤ a) (hb : b ≤ b
     shiftInterval H a b ≤ shiftInterval H a' b' := by
   rintro X ⟨k, h₁, h₂, h₃⟩
   exact ⟨k, ha.trans h₁, h₂.trans hb, h₃⟩
-
-/-- The smallest strictly full object property containing `P` and closed under
-small coproducts and extensions.  Coproducts are represented by colimit
-presentations over `Discrete J` for `J : Type v`. -/
-inductive Coprod (P : ObjectProperty C) : ObjectProperty C where
-  | of_mem (X : C) (hX : P X) : Coprod P X
-  | of_isoClosure {X Y : C} (e : X ≅ Y) (hX : Coprod P X) : Coprod P Y
-  | of_colimitPresentation {X : C} {J : Type v} (pres : ColimitPresentation (Discrete J) X)
-      (h : ∀ j, Coprod P (pres.diag.obj j)) : Coprod P X
-  | of_extension (T : Triangle C) (hT : T ∈ distTriang C)
-      (h₁ : Coprod P T.obj₁) (h₃ : Coprod P T.obj₃) : Coprod P T.obj₂
 
 namespace Coprod
 
@@ -137,21 +120,6 @@ lemma of_sigma {ι : Type v} (f : ι → C) [HasCoproduct f]
   exact .of_colimitPresentation pres (fun j => hf j.as)
 
 end Coprod
-
-/-- `⟨H⟩^[a,b] = smd(Coprod(H[a,b]))`. -/
-def envelope (H : C) (a b : ℤ) : ObjectProperty C :=
-  ObjectProperty.retractClosure (Coprod (shiftInterval H a b))
-
-/-- Compactness of `H` in the paper's sense: the `AddCommGrpCat`-valued functor
-`Hom(H, -)` preserves `Type v`-small coproducts.  This is the notion used by
-`WeakApproximationData` and throughout §4; see `FourierMukai/WeakApproximability/CompactAb.lean` for
-its API and for the comparison with the strictly stronger `Type`-valued
-`IsCoproductCompact` below. -/
-class IsCompactAb (H : C) : Prop where
-  preserves (J : Type v) :
-    PreservesColimitsOfShape (Discrete J) (preadditiveCoyoneda.obj (.op H))
-
-attribute [instance] IsCompactAb.preserves
 
 /-- The `Type`-valued counterpart: the functor `Hom(H, -)` preserves `Type v`-small
 coproducts.

@@ -58,3 +58,15 @@ name = "FourierMukaiFull"
 [[lean_lib]]
 name = "FourierMukaiTest"
 globs = ["FourierMukaiTest.StatementCheck"]
+
+# The numbered results of each preprint, stated with `sorry` against the `Defs.lean` files:
+# the challenges of Lake's comparator (`comparator/<KEY>.json`).  Not a default target.
+[[lean_lib]]
+name = "Preprints"
+globs = ["Preprints.+"]
+
+# The solutions of the comparator: each statement of `Preprints/<KEY>.lean` proved by the
+# library's tagged theorem.  Not a default target.
+[[lean_lib]]
+name = "FourierMukaiComparator"
+globs = ["FourierMukaiTest.Comparator.+"]

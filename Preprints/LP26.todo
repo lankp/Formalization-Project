@@ -1,0 +1,23 @@
+# The numbered results of [LP26] not stated in `Preprints/LP26.lean`, with the reason
+# (AGENTS.md, "Architecture"; checked by `scripts/check_preprints.py`).  One line per result,
+# or per labelled item of one: its label (its number when it has none), a tab, the reason
+# ("open": no declaration of the library carries the statement as printed; "ready": the
+# declaration that carries it is in a module that takes no premise, and the result only waits for
+# its turn; "after stage n": stated in the part of the subject that follows stage n of wave A), a
+# tab, a note.
+# Definitions, setups, notation, numbered equations and questions are not listed.
+thm:glueing_weak_approx	after stage 3	Theorem 1.1: the tagged declaration takes Stacks 09SR as hypotheses (h09SR, h09SRZ); the hypothesis-free form is RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement
+cor:weak_approx_spaces	after stage 3	Corollary 1.2: tagged in WeakApproximability
+rmk:octahedraloc	open	Remark 3.2: no declaration carries the statement as printed
+lem:normalize1	open	Lemma 4.3: the tagged declaration assumes IsClassicalGeneratorOnCompacts G' and IsGenerator G_U
+lem:normalize2	open	Lemma 4.3: the tagged declaration assumes IsGenerator, not IsPaperGenerator (not equivalent: phantom maps)
+lem:normalize4	open	Lemma 4.3: the tagged declaration assumes IsClassicalGeneratorOnCompacts G'
+4.9	open	Remark 4.9: no declaration carries the statement as printed
+5.1	open	Remark 5.1: no declaration carries the statement as printed
+5.2	open	Remark 5.2: no declaration carries the statement as printed
+5.4	open	Remark 5.4: no declaration carries the statement as printed
+lem:compact_ext_vanishing	after stage 3	Lemma 5.5: tagged in WeakApproximability
+lem:perf_vanishing	after stage 3	Lemma 5.6: tagged in WeakApproximability
+lem:qcqs_open_pushforward	after stage 3	Lemma 5.7: tagged in WeakApproximability
+prop:A8	after stage 3	Proposition 5.8: tagged in WeakApproximability
+lem:characterize_T-_c	after stage 3	Lemma 5.9: tagged in WeakApproximability

@@ -1,0 +1,35 @@
+{
+  "challenge_module": "Preprints.LP26",
+  "solution_module": "FourierMukaiTest.Comparator.LP26",
+  "theorem_names": [
+    "LP26.lem_aisle",
+    "LP26.lem_onecell",
+    "LP26.lem_hom_vanishing",
+    "LP26.lem_closures1_coproducts",
+    "LP26.lem_closures1_extensions",
+    "LP26.lem_closures1_direct_summands",
+    "LP26.lem_closures1_strictly_full",
+    "LP26.lem_closures1_contains_shiftInterval",
+    "LP26.lem_closures1_smallest",
+    "LP26.lem_closures2_shift",
+    "LP26.lem_closures2_enlargement",
+    "LP26.lem_closures3",
+    "LP26.lem_closures4_first_claim",
+    "LP26.lem_closures4_second_claim",
+    "LP26.lem_closures5",
+    "LP26.rmk_octahedralof",
+    "LP26.lem_iterate",
+    "LP26.lem_glued_aisles",
+    "LP26.lem_glued_i_upper_star",
+    "LP26.lem_glued_j_upper_star",
+    "LP26.lem_glued_i_lower_star",
+    "LP26.lem_glued_j_lower_shriek",
+    "LP26.lem_normalize3",
+    "LP26.prop_closure"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

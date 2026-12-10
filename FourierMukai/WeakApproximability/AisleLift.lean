@@ -31,8 +31,8 @@ first morphism is `-j_!(w)[1]`, gives `ζ : G[n] ⟶ j_!W[1]` (`z` below) with
 
 ## Main definitions
 
-* `RelativeWeakApprox.PaperM2.envelopeAndLe`: The property `P` of Setup 4.4, with `K = A+1` and `B =
-  3*A`.
+The definitions of this subject that the statements of [LP26] use are in
+`FourierMukai/WeakApproximability/Defs.lean`.
 
 ## Main results
 
@@ -171,10 +171,6 @@ theorem envelope_jShriek_obj [HasCoproducts.{v} DU] [HasCoproducts.{v} D]
   simp only [add_zero] at hmap
   exact envelope_mono G (by have := WU.A_pos; omega)
     (by have := WU.A_pos; omega) _ hmap
-
-/-- The property `P` of Setup 4.4, with `K = A+1` and `B = 3*A`. -/
-def envelopeAndLe (G : D) (tD : TStructure D) (A : ℤ) : ObjectProperty D := fun E =>
-  envelope G (-3 * A) (3 * A) E ∧ tD.le (A + 1) E
 
 /-- **Lemma 4.6** (`lem:onecell`).  Every morphism from `(i^*G)[n]` to `i^*Y`, with
 `Y ∈ D^{≤A+1}` and `-A-1 ≤ n ≤ A`, has a `P`-lift for

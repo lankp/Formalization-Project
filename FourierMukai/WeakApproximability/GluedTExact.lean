@@ -29,8 +29,8 @@ additional vanishing or exactness hypothesis is introduced.
 
 ## Main definitions
 
-* `RelativeWeakApprox.gluedLe`: The degree-`n` aisle determined by the gluing conditions on `i^*`
-  and `j^*`.
+The definitions of this subject that the statements of [LP26] use are in
+`FourierMukai/WeakApproximability/Defs.lean`.
 
 ## Main results
 
@@ -58,12 +58,6 @@ variable {DZ : Type uZ} [Category.{vZ} DZ] [Preadditive DZ] [HasZeroObject DZ]
   [HasShift DZ ℤ] [∀ (n : ℤ), (shiftFunctor DZ n).Additive] [Pretriangulated DZ]
 variable {DU : Type uU} [Category.{vU} DU] [Preadditive DU] [HasZeroObject DU]
   [HasShift DU ℤ] [∀ (n : ℤ), (shiftFunctor DU n).Additive] [Pretriangulated DU]
-
-/-- The degree-`n` aisle determined by the gluing conditions on `i^*` and
-`j^*`.  For `n = 0` this is the defining aisle of the glued `t`-structure. -/
-def gluedLe (iStar : D ⥤ DZ) (jStar : D ⥤ DU)
-    (tZ : TStructure DZ) (tU : TStructure DU) (n : ℤ) : ObjectProperty D :=
-  fun E => tZ.le n (iStar.obj E) ∧ tU.le n (jStar.obj E)
 
 /-- Membership in degree `n` is equivalent to membership of the `n`-fold shift
 in degree zero.  This is the elementwise version of `TStructure.shift_le`. -/

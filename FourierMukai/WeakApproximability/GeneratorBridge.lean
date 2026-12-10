@@ -24,8 +24,6 @@ determines the exact relation.
 
 ## Main definitions
 
-* `RelativeWeakApprox.IsPaperGenerator`: The generation condition in Section 2.1.2 of Lank--Pauwels:
-  an object receiving only zero maps from every integer shift of `G` is zero.
 * `RelativeWeakApprox.IsShiftClassZeroDetector`: Zero detection using every object of the strictly
   full shift-class of `G`.
 * `RelativeWeakApprox.SeparatesMorphismsFromShifts`: The direct morphism-separation form of the
@@ -58,12 +56,6 @@ universe v u
 
 variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
   [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
-
-/-- The generation condition in **Section 2.1.2** of Lank--Pauwels: an object
-receiving only zero maps from every integer shift of `G` is zero.  Unlike
-`IsGenerator`, this predicate only tests objects, not arbitrary morphisms. -/
-def IsPaperGenerator (G : C) : Prop :=
-  ∀ {E : C}, (∀ n : ℤ, ∀ f : G⟦n⟧ ⟶ E, f = 0) → IsZero E
 
 /-- Zero detection using every object of the strictly full shift-class of `G`.
 The hypothesis is literally membership in the right orthogonal of that class,

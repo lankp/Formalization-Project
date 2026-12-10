@@ -27,6 +27,13 @@
 #                 autoImplicit, relaxedAutoImplicit, maxSynthPendingDepth, outside comments and
 #                 strings (scripts/verify_sources.py scan)
 #   4  statements scripts/check_statements.sh (default, --spaces; --full with --full)
+#   4  comparator `lake build Preprints FourierMukaiComparator`, then Lake's comparator on every
+#                 file of comparator/ (`lake comparator --config comparator/<KEY>.json`): each
+#                 statement of Preprints/<KEY>.lean is proved by the library, with the three
+#                 axioms only; it needs bubblewrap (`bwrap`), and fails without it
+#   4  vocabulary scripts/check_preprints.py and its --self-test: Preprints/ imports only Mathlib,
+#                 AxiomMath and Defs.lean files, which hold no theorem; comparator/ names the
+#                 theorems of Preprints/; every numbered result is stated or in Preprints/<KEY>.todo
 #   5  tags       scripts/tags.py on the built libraries: no unknown key, bad label, duplicate or
 #                 unlabelled result; with --full also 0 untagged (every numbered result of the
 #                 sources' tables has its declaration with the statement as printed)
@@ -138,6 +145,26 @@ row 3 axioms "${ROW3[0]}" "${ROW3[1]}"
 python3 -I -B scripts/verify_sources.py scan > "$LOGDIR/sources-scan.txt" 2>&1 && S=PASS || S=FAIL
 row 3 sources $S "$(tail -1 "$LOGDIR/sources-scan.txt")"
 row 4 statements "${ROW4[0]}" "${ROW4[1]}"
+S=PASS; N=""
+lake build Preprints FourierMukaiComparator > "$LOGDIR/comparator-build.log" 2>&1 || S=FAIL
+E=$(errors "$LOGDIR/comparator-build.log")
+N="lake build Preprints FourierMukaiComparator: $E error line(s)"
+[ "$E" -ne 0 ] && S=FAIL
+if ! command -v bwrap > /dev/null; then
+  S=FAIL; N="$N; bubblewrap (bwrap) is not installed"
+else
+  for c in comparator/*.json; do
+    out="$LOGDIR/comparator-$(basename "$c" .json).log"
+    lake comparator --config "$c" > "$out" 2>&1; e=$?
+    [ $e -ne 0 ] && S=FAIL
+    N="$N; $c: $([ $e -eq 0 ] && echo accepted || echo "exit $e")"
+  done
+fi
+row 4 comparator $S "$N"
+S=PASS
+python3 -I -B scripts/check_preprints.py --self-test > "$LOGDIR/preprints.txt" 2>&1 || S=FAIL
+python3 -I -B scripts/check_preprints.py >> "$LOGDIR/preprints.txt" 2>&1 || S=FAIL
+row 4 vocabulary $S "$(head -1 "$LOGDIR/preprints.txt"); $(tail -1 "$LOGDIR/preprints.txt")"
 
 # 5. Tags, inputs, documents.
 LIBS=FourierMukai; [ $CI = 0 ] && LIBS=$LIBS,FourierMukaiSpaces; [ $FULL = 1 ] && LIBS=$LIBS,FourierMukaiFull

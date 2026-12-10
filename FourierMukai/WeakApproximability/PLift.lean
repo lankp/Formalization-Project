@@ -26,8 +26,8 @@ membership of the new source as an explicit argument.
 
 ## Main definitions
 
-* `RelativeWeakApprox.PLift`: Definition 4.5: A `P`-lift of `f' : E' ⟶ iStar.obj Y` consists of an
-  object `source` in `P`, a morphism `q : source ⟶ Y`.
+The definitions of this subject that the statements of [LP26] use are in
+`FourierMukai/WeakApproximability/Defs.lean`.
 
 ## Main results
 
@@ -44,23 +44,6 @@ universe vZ uZ vD uD
 
 variable {DZ : Type uZ} {D : Type uD}
   [Category.{vZ} DZ] [Category.{vD} D]
-
-/-- **Definition 4.5** (`def:lift`). A `P`-lift of `f' : E' ⟶ iStar.obj Y` consists of an
-object `source` in `P`, a morphism `q : source ⟶ Y`, and an isomorphism
-`θ : iStar.obj source ≅ E'` such that `iStar.map q = θ.hom ≫ f'`. -/
-@[paper LP26 "def:lift"]
-structure PLift (iStar : D ⥤ DZ) (P : ObjectProperty D)
-    {E' : DZ} {Y : D} (f' : E' ⟶ iStar.obj Y) where
-  /-- The source of the lift. -/
-  source : D
-  /-- The lifted morphism. -/
-  q : source ⟶ Y
-  /-- The identification of `iStar` applied to the source with `E'`. -/
-  θ : iStar.obj source ≅ E'
-  /-- The source belongs to the prescribed object property. -/
-  source_mem : P source
-  /-- The lifting triangle commutes. -/
-  comm : iStar.map q = θ.hom ≫ f'
 
 namespace PLift
 

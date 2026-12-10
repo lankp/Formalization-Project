@@ -25,8 +25,6 @@ closure and positive-shift properties of an aisle as explicit hypotheses.
 
 ## Main definitions
 
-* `RelativeWeakApprox.liftableClass`: Sources every map from which, to `i^*` of an object of `K`,
-  has a `P`-lift.
 * `RelativeWeakApprox.swindleHom`: Forward map in the `ULift ℕ`-indexed Eilenberg swindle.
 * `RelativeWeakApprox.swindleInv`: Inverse map in the `ULift ℕ`-indexed Eilenberg swindle.
 * `RelativeWeakApprox.swindleIso`: The countable-coproduct form of the Eilenberg swindle for a
@@ -51,11 +49,6 @@ open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 universe w vZ uZ vD uD
 
 noncomputable section
-
-/-- Sources every map from which, to `i^*` of an object of `K`, has a `P`-lift. -/
-def liftableClass {DZ : Type uZ} {D : Type uD} [Category.{vZ} DZ] [Category.{vD} D]
-    (iStar : D ⥤ DZ) (P : ObjectProperty D) (K : ObjectProperty D) : ObjectProperty DZ :=
-  fun E' => ∀ {Y : D}, K Y → ∀ f' : E' ⟶ iStar.obj Y, Nonempty (PLift iStar P f')
 
 section BasicClosure
 

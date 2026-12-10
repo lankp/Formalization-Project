@@ -22,10 +22,8 @@ generation arguments in Lemma 4.3(2).
 
 ## Main definitions
 
-* `RelativeWeakApprox.PaperM2.PaperWeakApproximationData`: Definition 2.1 with the paper's actual
-  zero-detection condition.
-* `RelativeWeakApprox.PaperM2.SatisfiesPaperWA`: Weak approximability with zero detection, rather
-  than ghost-freeness.
+The definitions of this subject that the statements of [LP26] use are in
+`FourierMukai/WeakApproximability/Defs.lean`.
 
 ## Main results
 
@@ -54,44 +52,6 @@ section Basic
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C]
-
-/-- **Definition 2.1** (`def:weak_approx`), weak approximation data `(G, T^{≤0}, A)`, with the
-paper's zero-detection condition on the generator `G` (`IsPaperGenerator`).
-The approximation, compactness, aisle-bound and Hom-vanishing fields are
-literally those of `WeakApproximationData`.
-
-The `t`-structure is Mathlib's `TStructure`, read with the paper's shift `[n]` as Mathlib's
-`⟦n⟧`: then `t.le n = (t.le 0)⟦-n⟧` and `t.ge n = (t.ge 0)⟦-n⟧` are the paper's
-`T^{≤ n} := T^{≤ 0}[-n]`, `T^{≥ n} := T^{≥ 0}[-n]` (§2.1.3); Mathlib's rotation of triangles
-(third map `-f⟦1⟧`) is the paper's TR2, its truncation triangle `τ^{≤ 0}A ⟶ A ⟶ τ^{≥ 1}A ⟶` is
-the paper's, and `truncLE n = truncLT (n + 1)`.  So the statements in `le`/`ge` and in shifts are
-the paper's under the single identification `[n] = ⟦n⟧`. -/
-@[paper LP26 "def:weak_approx" "(weak approximation data)"]
-structure PaperWeakApproximationData (C : Type u) [Category.{v} C] [Preadditive C]
-    [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
-    [Pretriangulated C] where
-  /-- The compact generator `G`. -/
-  G : C
-  /-- The `t`-structure. -/
-  t : TStructure C
-  /-- The integer `A > 0` of the approximation. -/
-  A : ℤ
-  A_pos : 0 < A
-  G_compact : IsCompactAb G
-  G_paperGenerates : IsPaperGenerator G
-  G_mem_le : t.le A G
-  hom_vanishing : ∀ {Y : C}, t.le (-A) Y → ∀ f : G ⟶ Y, f = 0
-  exists_triangle : ∀ F : C, t.le 0 F →
-    ∃ (E D : C) (f : E ⟶ F) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧),
-      Triangle.mk f g h ∈ distTriang C ∧ envelope G (-A) A E ∧ t.le (-1) D
-
-/-- **Definition 2.1** (`def:weak_approx`): `C` is **weakly approximable** if it has weak
-approximation data (with the paper's zero-detection condition, rather than ghost-freeness). -/
-@[paper LP26 "def:weak_approx" "(weakly approximable)"]
-def SatisfiesPaperWA (C : Type u) [Category.{v} C] [Preadditive C]
-    [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
-    [Pretriangulated C] : Prop :=
-  Nonempty (PaperWeakApproximationData C)
 
 /-- Bounds may be enlarged exactly as for the original structure. -/
 def PaperWeakApproximationData.monoBound (W : PaperWeakApproximationData C)

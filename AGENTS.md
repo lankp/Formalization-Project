@@ -107,6 +107,9 @@ lake exe lint-style FourierMukai FourierMukaiSpaces FourierMukaiFull   # Mathlib
 python3 scripts/check_gates.py          # the other gates (scripts/gates-baseline.txt; --help)
 lake test                               # FourierMukaiTest
 scripts/check_statements.sh             # pinned statements (also --spaces, --full)
+lake build Preprints FourierMukaiComparator   # the statements of the preprints, and their proofs
+lake comparator --config comparator/LP26.json  # Lake's comparator, one preprint (needs bwrap)
+python3 scripts/check_preprints.py      # the statement vocabulary (also --self-test)
 scripts/verify_all.sh                   # the seven verification steps end to end (--help)
 scripts/verify_all.sh --full            # also FourierMukaiFull: on the full build
 ```
@@ -331,16 +334,18 @@ FourierMukai.lean                  root of the modules on Mathlib alone (the def
 FourierMukaiSpaces.lean            root of the modules on AxiomMath's algebraic spaces
 FourierMukaiFull.lean              root of the whole library
 Preprints/                         `<KEY>.lean`: each numbered result of a preprint, stated against
-                                   the `Defs.lean` files, for the comparator
+                                   the `Defs.lean` files, for the comparator; `<KEY>.todo`: the
+                                   results not stated yet, with the reason
 FourierMukaiExamples/              examples and non-vacuity instances; no library module imports it
-FourierMukaiTest/                  statement pins, the axiom audit, tests (`lake test`)
-comparator.json                    the statements the comparator checks
+FourierMukaiTest/                  statement pins, the axiom audit, tests (`lake test`);
+                                   `Comparator/<KEY>.lean`: the comparator's solutions
+comparator/                        `<KEY>.json`: the configuration of the comparator for one preprint
 StacksProject/                     AxiomMath/Stacks, with the corrections of hard rule 8
 manuscripts/  results/  scripts/  ci/  artifacts/  coordination/  sources.toml
 ```
 
-- Four libraries: `FourierMukai`, `FourierMukaiExamples`, `FourierMukaiTest` and `Preprints`
-  (not a default target).  Files named by subject; no directory, file or namespace of
+- Five libraries: `FourierMukai`, `FourierMukaiExamples`, `FourierMukaiTest`, and, not default
+  targets, `Preprints` and `FourierMukaiComparator` (the modules `FourierMukaiTest.Comparator.*`).  Files named by subject; no directory, file or namespace of
   `FourierMukai/` is named after a source.  A folder is created when its first module is.
 - **Tiers.**  `FourierMukai` has three root files, one per tier, and each module is imported by
   the root of the lowest tier it fits: Mathlib alone (`FourierMukai.lean`); the AxiomMath
@@ -351,13 +356,18 @@ manuscripts/  results/  scripts/  ci/  artifacts/  coordination/  sources.toml
   these premises (hard rule 2).
 - Each subject directory has a `Defs.lean` with the definitions the preprints' statements use,
   and only what they need.  `Preprints/<KEY>.lean` states every numbered result with `sorry`,
-  importing only Mathlib, AxiomMath and these files; Lean's comparator checks that each is
-  proved by the library's theorem with no axiom beyond the three standard ones.  A change to a
-  `Defs.lean` is a change to the trusted base.
+  importing only Mathlib, AxiomMath and these files; Lake's comparator checks that each is
+  proved by the library's theorem with no axiom beyond the three standard ones.  It takes one
+  challenge module and one solution module per configuration, so each preprint has its own,
+  `comparator/<KEY>.json`, with the solution `FourierMukaiTest/Comparator/<KEY>.lean`, which
+  proves each statement by one application of the tagged theorem.  A result not stated yet is a
+  line of `Preprints/<KEY>.todo` (its label, and the reason: "open", "ready", or "after stage n"
+  of wave A; `scripts/check_preprints.py --help` defines them).  A change to a `Defs.lean` is a change to the trusted base.
 - The current code is in `FourierMukai/`, by subject; `FourierMukai/Statements/` gathers the
-  headline statements that `FourierMukaiTest/StatementCheck*.lean` pins.  Still to come:
-  `ForMathlib/`, `ForStacks/`, the `Defs.lean` files, `Preprints/`, `FourierMukaiExamples/`
-  (the examples and non-vacuity instances are in `FourierMukai/` for now), and the removal of
+  headline statements that `FourierMukaiTest/StatementCheck*.lean` pins.  `Preprints/` states
+  the results of [LP26] on Mathlib alone, against `FourierMukai/WeakApproximability/Defs.lean`.
+  Still to come: `ForMathlib/`, `ForStacks/`, the other `Defs.lean` files and statements of
+  `Preprints/` (`Preprints/<KEY>.todo` lists them), `FourierMukaiExamples/` (the examples and non-vacuity instances are in `FourierMukai/` for now), and the removal of
   the older layer `FourierMukai/Scheme/` (its use is measured in `artifacts/scheme-usage/`).
 
 **What is checked by whom.**  Everything the library uses from AxiomMath is verified and checked,
@@ -388,9 +398,13 @@ Report the outcome of each step; say which were skipped.
 ## Checks
 
 New and changed code passes every check below, and a merge is blocked by any new finding.
-Findings in older code are recorded in baselines, which only shrink.  When every baseline is
-empty, every library builds with `warningAsError = true`.  The checks run in CI (`ci/ci.yml`)
-and locally with the same commands; `/mathlib-review` (`.claude/commands/`) reviews a change
+Findings in older code are recorded in baselines, which only shrink.  One kind of line is added
+for a new file: Lean's warning that an import is "designed for use with the module system", which
+a new file importing Mathlib cannot avoid before the module-system pass ("Files and
+Documentation"); the orchestrator adds the line, and that pass removes all lines of the kind.
+When every baseline is empty, every library builds with `warningAsError = true`.  The checks run
+in CI (`ci/ci.yml`) and locally with the same commands; `/mathlib-review` (`.claude/commands/`)
+reviews a change
 against this file, and the `improve` skill (`.claude/skills/improve/`) golfs proofs.
 
 | Check | Command | Covers | State |
@@ -399,11 +413,11 @@ against this file, and the `improve` skill (`.claude/skills/improve/`) golfs pro
 | Environment linters | `lake exe runLinter` | `docBlame`, `unusedArguments`, `simpNF`, `defsWithUnderscore`, … on the default library | in CI, blocking; baseline `scripts/nolints.json` |
 | Text linters | `lake exe lint-style FourierMukai FourierMukaiSpaces FourierMukaiFull` | Unicode allow-list, … | in CI, blocking; baseline `scripts/nolints-style.txt` |
 | Patterns | `python3 .claude/skills/improve/check_patterns.py <file>` | `push_neg`, `:= by exact`, consecutive `rw`, long lines, … | by hand |
-| End-to-end | `scripts/verify_all.sh --ci` | the build; the gates; the axiom audits; no `sorry`, `axiom`, `native_decide` or `unsafe` (`scripts/verify_sources.py`); the pinned statements; the tags | in CI, blocking |
+| End-to-end | `scripts/verify_all.sh --ci` | the build; the gates; the axiom audits; no `sorry`, `axiom`, `native_decide` or `unsafe` (`scripts/verify_sources.py`); the pinned statements; the comparator; the statement vocabulary; the tags | in CI, blocking |
 | Renames | `scripts/check_renames.py` | a renaming changes names only | in CI (self-test) and every renaming task |
 | Tags | `scripts/tags.py`, `scripts/source_table.py` | the tags against the numbered results of the TeX | in CI |
-| Comparator | `lake comparator` (Lake's own, reading `comparator.json`; it needs `bubblewrap`) | each statement of `Preprints/` is proved by the library's theorem, with the three standard axioms only | to be added |
-| Statement vocabulary | a script in `scripts/` | `Preprints/` imports only Mathlib, AxiomMath and `Defs.lean` files, which hold only definitions | to be added |
+| Comparator | `lake comparator --config comparator/<KEY>.json` for each file of `comparator/` (Lake's own; it needs `bubblewrap`), in `scripts/verify_all.sh` | each statement of `Preprints/<KEY>.lean` is proved by the library's theorem, with the three standard axioms only | in CI, blocking |
+| Statement vocabulary | `scripts/check_preprints.py` (`--self-test`) | `Preprints/` imports only Mathlib, AxiomMath and `Defs.lean` files, which hold no theorem; `comparator/` names exactly the theorems of `Preprints/`; every numbered result of a source in progress is stated or in `Preprints/<KEY>.todo` | in CI, blocking |
 | Tests | `lake test` | `FourierMukaiTest`: the statement check, and the `#guard_msgs` examples to come | in CI |
 | Root imports, headers, layers | `scripts/check_gates.py` | each module imported by one root; headers and module docstrings; imports follow "Architecture"; no unknown top-level entry | in CI, blocking; baseline `scripts/gates-baseline.txt` |
 | Names and namespaces | a script in `scripts/` | no number, paper, tag, task or status words; the namespace rules | to be added |

@@ -19,8 +19,8 @@ the shift), as opposed to Mathlib's preimage operation `ObjectProperty.shift`.
 
 ## Main definitions
 
-* `RelativeWeakApprox.shiftImage`: The isomorphism-closed image of an object property under the
-  shift by `s`, i.e. the paper's notation `P⟦s⟧`.
+The definitions of this subject that the statements of [LP26] use are in
+`FourierMukai/WeakApproximability/Defs.lean`.
 
 ## Main results
 
@@ -39,11 +39,6 @@ universe v u
 
 variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
   [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
-
-/-- The isomorphism-closed image of an object property under the shift by `s`,
-i.e. the paper's notation `P⟦s⟧`. -/
-def shiftImage (P : ObjectProperty C) (s : ℤ) : ObjectProperty C := fun X =>
-  ∃ Y : C, P Y ∧ Nonempty (X ≅ Y⟦s⟧)
 
 instance (P : ObjectProperty C) (s : ℤ) : (shiftImage P s).IsClosedUnderIsomorphisms where
   of_iso e := by

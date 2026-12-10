@@ -136,6 +136,7 @@ import FourierMukai.WeakApproximability.AisleLiftSetup
 import FourierMukai.WeakApproximability.AisleLiftVanishing
 import FourierMukai.WeakApproximability.AisleVanishing
 import FourierMukai.WeakApproximability.Basic
+import FourierMukai.WeakApproximability.Defs
 import FourierMukai.WeakApproximability.Bounds
 import FourierMukai.WeakApproximability.Closure
 import FourierMukai.WeakApproximability.CompactAb

@@ -1,0 +1,241 @@
+# The numbered results of [GL26] not stated in `Preprints/GL26.lean`, with the reason
+# (AGENTS.md, "Architecture"; checked by `scripts/check_preprints.py`).  One line per result,
+# or per labelled item of one: its label (its number when it has none), a tab, the reason
+# ("open": no declaration of the library carries the statement as printed; "ready": the
+# declaration that carries it is in a module that takes no premise, and the result only waits for
+# its turn; "after stage n": stated in the part of the subject that follows stage n of wave A), a
+# tab, a note.
+# Definitions, setups, notation, numbered equations and questions are not listed.
+thm:fm_locus1	after stage 7	Theorem 1.2: tagged in Openness
+thm:fm_locus2	after stage 7	Theorem 1.2: tagged in Openness
+cor:perfectness_relative_via_coherence1	after stage 6	Theorem 1.3: tagged in BaseChange
+cor:perfectness_relative_via_coherence2	after stage 6	Theorem 1.3: tagged in BaseChange
+cor:perfectness_relative_via_coherence3	after stage 6	Theorem 1.3: tagged in BaseChange
+cor:preservation	after stage 6	Corollary 1.4: tagged in BaseChange
+introthm:base_change1	after stage 6	Theorem 1.5: tagged in BaseChange
+introthm:base_change2	after stage 6	Theorem 1.5: tagged in BaseChange
+introthm:base_change3	after stage 6	Theorem 1.5: tagged in BaseChange
+introthm:base_change4	after stage 6	Theorem 1.5: tagged in BaseChange
+introthm:descent_ascent	after stage 7	Theorem 1.6: tagged in Openness
+thm:elliptic_fibration_autoequivalence	after stage 7	Theorem 1.7: tagged in Examples
+ex:generic_elliptic_fibration	open	Example 1.8: no declaration carries the statement as printed
+ex:regular_ring	open	Example 2.1: no declaration carries the statement as printed
+2.2	open	Example 2.2: no declaration carries the statement as printed
+lem:subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts	ready	Lemma 2.3: tagged in CategoricalPreliminaries
+lem:subcat_where_trinat_is_iso_is_localizing	ready	Lemma 2.3: tagged in CategoricalPreliminaries
+lem:prewhiskering_by_ess_dense_reflects_isos	ready	Lemma 2.3: tagged in CategoricalPreliminaries
+lem:localizing_iff_cpt_gen	after stage 8	Lemma 2.4: tagged in CategoricalPreliminaries
+lem:equivalence_or_fully_faithful_via_compacts	after stage 8	Lemma 2.5: tagged in CategoricalPreliminaries
+rmk:equivalences_induced1	after stage 7	Remark 2.6: tagged in Invariance
+rmk:equivalences_induced2	after stage 7	Remark 2.6: tagged in Invariance
+rmk:equivalences_induced3	after stage 7	Remark 2.6: tagged in Invariance
+rmk:equivalences_induced4	after stage 7	Remark 2.6: tagged in Invariance
+rem:rel_perfect_is_free	after stage 7	Remark 2.7: tagged in Invariance
+lem:factor_residual_gerbes	after stage 2	Lemma 2.8: tagged in AlgebraicSpace
+lem:support_is_cohomological_for_finite_type_cohomology	after stage 2	Lemma 2.9: tagged in AlgebraicSpace
+lem:rhom_tensor_morphism	after stage 2	Lemma 2.10: tagged in AlgebraicSpace
+lem:internal_hom	after stage 2	Lemma 2.11: tagged in AlgebraicSpace
+2.12	open	Remark 2.12: no declaration carries the statement as printed
+lem:spacey_Lipman_Hashimoto	after stage 6	Lemma 2.13: tagged in BaseChange, Mates
+lem:faithfully_flat_is_conservative	after stage 1	Lemma 2.14: tagged in AlgebraicSpace
+lem:zero_object_via_covers1	after stage 1	Lemma 2.15: tagged in AlgebraicSpace
+lem:zero_object_via_covers2	after stage 1	Lemma 2.15: tagged in AlgebraicSpace
+lem:zero_object_via_covers3	after stage 1	Lemma 2.15: tagged in AlgebraicSpace
+lem:zero_object_via_covers4	after stage 1	Lemma 2.15: tagged in AlgebraicSpace
+lem:gortz_wedhorn_internal_hom1	after stage 2	Lemma 2.16: tagged in AlgebraicSpace
+lem:gortz_wedhorn_internal_hom2	after stage 2	Lemma 2.16: tagged in AlgebraicSpace
+2.17	open	Example 2.17: no declaration carries the statement as printed
+lem:quasi-affine_via_diagonal	after stage 1	Lemma 2.18: tagged in AlgebraicSpace
+lem:quasi_affine_diagonal	after stage 2	Lemma 2.19: tagged in AlgebraicSpace
+lem:neeman186	after stage 4	Lemma 2.21: tagged in Duality
+lem:neeman187	after stage 4	Lemma 2.22: tagged in Duality
+lem:neeman188	after stage 4	Lemma 2.23: tagged in Duality
+lem:neeman189	after stage 4	Lemma 2.24: tagged in Duality
+lem:funct_on_kernel	after stage 8	Lemma 2.25: tagged in IntegralTransform
+lem:convolution	after stage 8	Lemma 2.26: tagged in IntegralTransform
+rem:FMP_is_equivalence_relation	open	Remark 2.27: no declaration carries the statement as printed
+lem:23	after stage 4	Lemma 3.1: tagged in Perfectness
+lem:quasi-affine_is_conservative	after stage 1	Lemma 3.2: tagged in AlgebraicSpace
+lem:34	after stage 4	Lemma 3.3: tagged in Perfectness
+lem:45	after stage 4	Lemma 3.4: tagged in Perfectness
+lem:perf_pullback_characterize	after stage 4	Lemma 3.5: tagged in Perfectness
+lem:61	after stage 4	Lemma 3.6: tagged in Perfectness
+lem:pseudocoherence_affine_faithfully_flat_cover	after stage 4	Lemma 3.7: tagged in Perfectness
+lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class1	after stage 4	Lemma 3.8: tagged in Perfectness
+lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class2	after stage 4	Lemma 3.8: tagged in Perfectness
+lem:pullback_is_perfect_iff_closed_pt1	after stage 4	Lemma 3.9: tagged in Perfectness
+lem:pullback_is_perfect_iff_closed_pt2	after stage 4	Lemma 3.9: tagged in Perfectness
+rmk:topological_fact_for_stacks	open	Remark 3.11: no declaration carries the statement as printed
+prop:perfectness1	after stage 4	Proposition 3.12: tagged in Perfectness
+prop:perfectness2	after stage 4	Proposition 3.12: tagged in Perfectness
+prop:perfectness3	after stage 4	Proposition 3.12: tagged in Perfectness
+prop:perfectness4	after stage 4	Proposition 3.12: tagged in Perfectness
+prop:perfectness4_some	after stage 4	Proposition 3.12: tagged in Perfectness
+prop:perfectness4_any_closed	after stage 4	Proposition 3.12: tagged in Perfectness
+prop:perfectness4_some_closed	after stage 4	Proposition 3.12: tagged in Perfectness
+prop:perfectness5	after stage 4	Proposition 3.12: tagged in Perfectness
+prop:perfectness6	after stage 4	Proposition 3.12: tagged in Perfectness
+rmk:relative_perfects1	open	Remark 4.2: no declaration carries the statement as printed
+rmk:relative_perfects2	open	Remark 4.2: no declaration carries the statement as printed
+rmk:relative_perfects3	open	Remark 4.2: no declaration carries the statement as printed
+rmk:relative_perfects4	open	Remark 4.2: no declaration carries the statement as printed
+lem:finite_coh_dim_implies_restriction_to_bounded	after stage 5	Lemma 4.3: tagged in RelativelyPerfect
+lem:quasi_affine_reflects_boundedness	after stage 5	Lemma 4.4: tagged in RelativelyPerfect
+prop:relative_perfect_smooth_locality_ascent	after stage 5	Proposition 4.5: tagged in RelativelyPerfect
+prop:relative_perfect_smooth_locality_descent	after stage 5	Proposition 4.6: tagged in RelativelyPerfect
+cor:smooth_locally_f_perfect_implies_f_perfect	after stage 5	Corollary 4.7: tagged in RelativelyPerfect
+thm:relative_perf_iff_smooth_locally	after stage 5	Theorem 4.8: tagged in RelativelyPerfect
+rmk:quasi-perfect_morphisms	open	Remark 5.2: no declaration carries the statement as printed
+lem:quasi-perfect_bounded	after stage 5	Lemma 5.3: tagged in RelativelyQuasiPerfect
+lem:neeman2023cor5_10	after stage 5	Lemma 5.4: tagged in RelativelyQuasiPerfect
+5.5	open	Remark 5.5: no declaration carries the statement as printed
+prop:preservation_of_perfect	after stage 5	Proposition 5.6: tagged in RelativelyQuasiPerfect
+lem:f_perf_implies_perf_preserved	after stage 6	Lemma 5.7: tagged in BaseChange
+ex:relative_perfect_and_quasi_do_not_coincide	open	Example 5.8: no declaration carries the statement as printed
+lem:neeman23lem5_3	after stage 5	Lemma 5.9: tagged in RelativelyQuasiPerfect
+lem:Ballard_relative_perf_implies_dual_is_such	after stage 5	Lemma 5.10: tagged in RelativelyQuasiPerfect
+lem:f-quasi-perfect_via_small_coproducts	after stage 5	Lemma 5.11: tagged in RelativelyQuasiPerfect
+prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor	open	Proposition 5.12: no declaration carries the statement as printed
+lem:zero_iff_pushforward_zero	after stage 5	Lemma 5.13: tagged in RelativelyQuasiPerfect
+lem:upper_shriek_preserves_Dplusqc	after stage 5	Lemma 5.14: tagged in RelativelyQuasiPerfect
+lem:upper_shriek_coherent_cohomology	after stage 4	Lemma 5.15: tagged in Duality
+prop:ballard_quasi_perfect_involution	after stage 5	Proposition 5.16: tagged in RelativelyQuasiPerfect
+5.17	open	Remark 5.17: no declaration carries the statement as printed
+thm:adjoint_dqc_for_f-quasi-perfect	after stage 5	Theorem 5.18: tagged in RelativelyQuasiPerfect
+lem:boundedness_via_coaisle1	after stage 6	Lemma 6.1: tagged in BaseChange
+lem:boundedness_via_coaisle2	after stage 6	Lemma 6.1: tagged in BaseChange
+prop:stacky_all_coincide	after stage 6	Proposition 6.2: tagged in BaseChange
+rem:pseudocoherent_kernel_inducing_equiv_is_bounded	open	Remark 6.3: no declaration carries the statement as printed
+lem:perfectness_via_coherence	after stage 6	Lemma 6.5: tagged in BaseChange
+6.6	open	Remark 6.6: no declaration carries the statement as printed
+lem:perfect_locus_open	after stage 4	Lemma 6.7: tagged in Perfectness
+prop:preservation_of_dbcoh	after stage 6	Proposition 6.8: tagged in BaseChange
+rmk:fm_cube_pullback	open	Remark 6.9: no declaration carries the statement as printed
+lem:fm_cube_locally_finite_tor_dimension	after stage 6	Lemma 6.10: tagged in BaseChange, Mates
+lem:fm_cube_flat_base_change_natural_isomorphism	after stage 6	Lemma 6.11: tagged in BaseChange
+lem:pushforward_coherent_support_is_image	after stage 6	Lemma 6.12: tagged in BaseChange
+lem:reflecting_bounded_pseudocoherence_perfectness_trivial_case	after stage 6	Lemma 6.13: tagged in BaseChange
+lem:induced_dbcoh_perf_preservation_upon_pullback_with_t_affine	after stage 6	Lemma 6.14: tagged in BaseChange
+prop:reflecting_bounded_pseudocoherence_perfectness1	after stage 6	Proposition 6.15: tagged in BaseChange
+prop:reflecting_bounded_pseudocoherence_perfectness2	after stage 6	Proposition 6.15: tagged in BaseChange
+prop:reflecting_bounded_pseudocoherence_perfectness3	after stage 6	Proposition 6.15: tagged in BaseChange
+thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine1	after stage 6	Theorem 6.16: tagged in BaseChange
+thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine2	after stage 6	Theorem 6.16: tagged in BaseChange
+thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine3	after stage 6	Theorem 6.16: tagged in BaseChange
+thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine3_closed	after stage 6	Theorem 6.16: tagged in BaseChange
+thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine3_closed_some	after stage 6	Theorem 6.16: tagged in BaseChange
+thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine4	after stage 6	Theorem 6.16: tagged in BaseChange
+ex:relative_perf_counterexample	open	Example 6.17: no declaration carries the statement as printed
+cor:noetherian_base_change_for_relative_perfectness	after stage 6	Corollary 6.18: tagged in BaseChange
+rem:comparison_stacks_project	open	Remark 6.19: no declaration carries the statement as printed
+lem:mates_bijection1	ready	Lemma 7.2: tagged in CategoricalPreliminaries
+lem:mates_bijection2	ready	Lemma 7.2: tagged in CategoricalPreliminaries
+lem:morph_adj1	ready	Lemma 7.4: tagged in CategoricalPreliminaries
+lem:morph_adj2	ready	Lemma 7.4: tagged in CategoricalPreliminaries
+lem:morph_adj3	ready	Lemma 7.4: tagged in CategoricalPreliminaries
+lem:morph_adj4	ready	Lemma 7.4: tagged in CategoricalPreliminaries
+rem:unit_counit_is_mate	ready	Remark 7.5: tagged in CategoricalPreliminaries
+rem:mate_of_iso_needs_not_be_iso	open	Remark 7.5: no declaration carries the statement as printed
+lem:taking_conjugates_is_taking_mates_twice	ready	Lemma 7.6: tagged in CategoricalPreliminaries
+lem:mates_double_cat_iso	ready	Lemma 7.8: tagged in CategoricalPreliminaries
+lem:conjugates_are_functorial	ready	Lemma 7.9: tagged in CategoricalPreliminaries
+def:adj_equiv	ready	Lemma-Definition 7.10: tagged in CategoricalPreliminaries
+lem:when_mate_correspondence_preserves_isos1	ready	Lemma 7.11: tagged in CategoricalPreliminaries
+lem:when_mate_correspondence_preserves_isos2	ready	Lemma 7.11: tagged in CategoricalPreliminaries
+lem:when_mate_correspondence_preserves_isos3	ready	Lemma 7.11: tagged in CategoricalPreliminaries
+lem:pseudofunctoriality_isos_are_conjugate	after stage 4	Lemma 7.12: tagged in Mates
+def:left_upper_star_lower_star_bc	after stage 4	Lemma-Definition 7.13: tagged in Mates
+def:right_upper_star_lower_star_bc	after stage 4	Lemma-Definition 7.13: tagged in Mates
+def:upper_star_upper_cross_bc1	after stage 4	Lemma-Definition 7.15: tagged in Mates
+def:upper_star_upper_cross_bc2	after stage 4	Lemma-Definition 7.15: tagged in Mates
+7.16	open	Remark 7.16: no declaration carries the statement as printed
+lem:upper_star_lower_star_pastes_horizontally	after stage 4	Lemma 7.17: tagged in Mates
+lem:lower_star_upper_cross_pastes_horizontally	after stage 4	Lemma 7.17: tagged in Mates
+rem:hor_pasting_bc1	open	Remark 7.18: no declaration carries the statement as printed
+rem:hor_pasting_bc2	open	Remark 7.18: no declaration carries the statement as printed
+lem:etale_presen_bc	after stage 4	Lemma 7.19: tagged in Mates
+lem:characterize_tor-independence1	after stage 4	Lemma 7.20: tagged in Mates
+lem:characterize_tor-independence2	after stage 4	Lemma 7.20: tagged in Mates
+lem:characterize_tor-independence3	after stage 4	Lemma 7.20: tagged in Mates
+lem:tor-independence_pastes	after stage 4	Lemma 7.21: tagged in Mates
+lem:upper_star_upper_cross_pastes_horizontally	after stage 4	Lemma 7.21: tagged in Mates
+rem:hor_pasting_beta1	open	Remark 7.22: no declaration carries the statement as printed
+rem:hor_pasting_beta2	open	Remark 7.22: no declaration carries the statement as printed
+rem:abstract_nonsense_for_base_change1	open	Remark 7.23: no declaration carries the statement as printed
+rem:abstract_nonsense_for_base_change2	open	Remark 7.23: no declaration carries the statement as printed
+rem:abstract_nonsense_for_base_change3	open	Remark 7.23: no declaration carries the statement as printed
+rem:abstract_nonsense_for_base_change4	open	Remark 7.23: no declaration carries the statement as printed
+rem:abstract_nonsense_for_base_change6	open	Remark 7.23: no declaration carries the statement as printed
+8.2	open	Remark 8.2: no declaration carries the statement as printed
+lem:derived_reflexive_by_covers1	after stage 5	Lemma 8.3: tagged in Reflexivity
+lem:derived_reflexive_by_covers2	after stage 5	Lemma 8.3: tagged in Reflexivity
+lem:derived_reflexive_by_covers3	after stage 5	Lemma 8.3: tagged in Reflexivity
+lem:derived_reflexive_by_covers4	after stage 5	Lemma 8.3: tagged in Reflexivity
+ex:relative_dualizing_is_bounded	open	Example 8.4: no declaration carries the statement as printed
+lem:involution_for_f_perfect	after stage 5	Lemma 8.5: tagged in Reflexivity
+lem:base_change_relative_formula	after stage 6	Lemma 9.1: tagged in BaseChange
+lem:base_change_relative_dualizing_complex	after stage 6	Lemma 9.2: tagged in BaseChange
+prop:right_adjoint_pullback1	after stage 6	Proposition 9.3: tagged in BaseChange
+prop:right_adjoint_pullback2	after stage 6	Proposition 9.3: tagged in BaseChange
+cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh	after stage 6	Corollary 9.4: tagged in BaseChange
+lem:left_adjoint	after stage 6	Lemma 9.5: tagged in BaseChange
+prop:left_adjoint_pullback	after stage 6	Proposition 9.6: tagged in BaseChange
+lem:fm_cube_pullback_natural_isomorphism	after stage 6	Lemma 10.1: tagged in BaseChange
+lem:integral_transform_is_morphism_of_adjoints	after stage 7	Lemma 10.2: tagged in BaseChange, Equivalence
+10.3	open	Remark 10.3: no declaration carries the statement as printed
+10.4	open	Remark 10.4: no declaration carries the statement as printed
+prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms	after stage 7	Proposition 10.5: tagged in Equivalence
+10.6	open	Remark 10.6: no declaration carries the statement as printed
+rem:ff_descent	open	Remark 10.7: no declaration carries the statement as printed
+10.8	open	Remark 10.8: no declaration carries the statement as printed
+lem:equivalences_induced1	after stage 7	Lemma 10.9: tagged in Equivalence
+lem:equivalences_induced2	after stage 7	Lemma 10.9: tagged in Equivalence
+lem:equivalences_induced3	after stage 7	Lemma 10.9: tagged in Equivalence
+10.10	open	Remark 10.10: no declaration carries the statement as printed
+prop:descent1	after stage 7	Proposition 10.11: tagged in Equivalence, Openness
+prop:descent2_closed	after stage 7	Proposition 10.11: tagged in Equivalence, Openness
+prop:ascending	after stage 7	Proposition 10.12: tagged in Equivalence
+thm:descent_ascent1	after stage 7	Theorem 10.13: tagged in Equivalence, Openness
+thm:descent_ascent2	after stage 7	Theorem 10.13: tagged in Equivalence, Openness
+thm:descent_ascent3	after stage 7	Theorem 10.13: tagged in Equivalence, Openness
+thm:descent_ascent4	after stage 7	Theorem 10.13: tagged in Equivalence, Openness
+lem:ideal_sheaf_relatively_perfect	after stage 7	Lemma 11.1: tagged in Examples
+rem:elliptic_fibration	open	Reminder 11.2: no declaration carries the statement as printed
+ex:elliptic_fibrations	open	Example 11.3: no declaration carries the statement as printed
+prop:derived_pullback_ideal_sheaf	after stage 7	Proposition 11.4: tagged in Examples
+lem:independence_for_rep_with_ff_or_eq	after stage 7	Lemma 12.2: tagged in Openness
+thm:openness_for_equivalence_fullfaithful_dbcoh	after stage 7	Theorem 12.3: tagged in Openness
+cor:deform	after stage 7	Corollary 12.4: tagged in Openness
+cor:FM_partners_detects_surjectivity1	after stage 7	Corollary 12.5: tagged in Openness
+cor:FM_partners_detects_surjectivity2	after stage 7	Corollary 12.5: tagged in Openness
+12.6	open	Remark 12.6: no declaration carries the statement as printed
+lem:residue_cube_tor_independent	after stage 7	Lemma 12.7: tagged in Openness
+prop:relatively_perfect_locus	after stage 7	Proposition 12.8: tagged in Openness
+thm:fm_locus_weak_approx1	after stage 7	Theorem 12.9: tagged in Openness
+thm:fm_locus_weak_approx2	after stage 7	Theorem 12.9: tagged in Openness
+ex:fm_locus_counterexample	open	Example 12.10: no declaration carries the statement as printed
+lem:BNP_weak_version_for_glueing	after stage 8	Lemma A.1: tagged in PreferredEquivalence
+lem:support_for_pullback	after stage 8	Lemma A.2: tagged in PreferredEquivalence
+lem:support_for_pushforward	after stage 8	Lemma A.3: tagged in PreferredEquivalence
+lem:spacey_recollement	after stage 3	Lemma A.4: tagged in WeakApproximability
+rmk:stacky_recollement_compacts_preserved_by_ishriek	after stage 3	Remark A.5: tagged in WeakApproximability
+lem:etale_nbhd_preferred_class_equivalences	after stage 3	Lemma A.6: tagged in WeakApproximability
+lem:pullback_compact_generator	after stage 8	Lemma A.7: tagged in PreferredEquivalence
+lem:etale_nbhd_preferred_class	after stage 8	Lemma A.8: tagged in PreferredEquivalence
+lem:preferred_eq_class	after stage 8	Lemma A.9: tagged in PreferredEquivalence
+lem:trans_is_2-cat	ready	Lemma B.2: tagged in CategoricalPreliminaries
+lem:equiv_transadj1	ready	Lemma B.4: tagged in CategoricalPreliminaries
+lem:equiv_transadj2	ready	Lemma B.4: tagged in CategoricalPreliminaries
+lem:equiv_transadj3	ready	Lemma B.4: tagged in CategoricalPreliminaries
+lem:equiv_transadj4	ready	Lemma B.4: tagged in CategoricalPreliminaries
+lem:equiv_transadj5	ready	Lemma B.4: tagged in CategoricalPreliminaries
+lem:adj_in_trans	ready	Lemma B.5: tagged in CategoricalPreliminaries
+lem:equiv_in_trans	ready	Lemma B.5: tagged in CategoricalPreliminaries
+lem:transnat_is_trinat	ready	Lemma B.7: tagged in CategoricalPreliminaries
+lem:triadjoint_iff_adjoint	ready	Lemma B.10: tagged in CategoricalPreliminaries
+lem:triequiv_iff_equiv	ready	Lemma B.10: tagged in CategoricalPreliminaries
+cmp:lem:units1	ready	Lemma C.1: tagged in CategoricalPreliminaries
+cmp:lem:units2	ready	Lemma C.1: tagged in CategoricalPreliminaries
+C.2	open	Remark C.2: no declaration carries the statement as printed
+cmp:ex:unit	open	Example-Claim C.4: no declaration carries the statement as printed
+cmp:rem:enhanced	open	Remark C.5: no declaration carries the statement as printed

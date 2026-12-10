@@ -22,7 +22,8 @@ No gluing theorem is proved here.
 
 ## Main definitions
 
-* `RelativeWeakApprox.Recollement`: A recollement of triangulated categories.
+The definitions of this subject that the statements of [LP26] use are in
+`FourierMukai/WeakApproximability/Defs.lean`.
 
 ## Main results
 
@@ -40,117 +41,6 @@ open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open ZeroObject
 
 universe vZ uZ vD uD vU uU
-
-/-- **Setup 4.1** (`setup:recollement`): a recollement of triangulated categories.  The compact
-generation of `D_Z`, `D`, `D_U` assumed in the setup is a hypothesis of the results that use it.
-Here `iStar`, `iLower`, `iShriek`
-are `i^*`, `i_*`, `i^!`, and `jShriek`, `jStar`, `jUpper` are `j_!`, `j^*`,
-`j_*`.
-
-The three zero-composite conditions and the two distinguished gluing triangles
-are fields, as required for the subsequent development.  Naturality of the
-connecting transformations is the third-square functoriality condition; the
-other two squares follow from naturality of the adjunction (co)units. -/
-@[paper LP26 "setup:recollement"]
-structure Recollement (DZ : Type uZ) (D : Type uD) (DU : Type uU)
-    [Category.{vZ} DZ] [Category.{vD} D] [Category.{vU} DU]
-    [Preadditive DZ] [Preadditive D] [Preadditive DU]
-    [HasZeroObject DZ] [HasZeroObject D] [HasZeroObject DU]
-    [HasShift DZ ℤ] [HasShift D ℤ] [HasShift DU ℤ]
-    [∀ (n : ℤ), (shiftFunctor DZ n).Additive]
-    [∀ (n : ℤ), (shiftFunctor D n).Additive]
-    [∀ (n : ℤ), (shiftFunctor DU n).Additive]
-    [Pretriangulated DZ] [Pretriangulated D] [Pretriangulated DU]
-    [CategoryTheory.IsTriangulated DZ] [CategoryTheory.IsTriangulated D]
-    [CategoryTheory.IsTriangulated DU] where
-  /-- The upper-star functor `i^* : D ⥤ D_Z`. -/
-  iStar : D ⥤ DZ
-  /-- The lower-star functor `i_* : D_Z ⥤ D`. -/
-  iLower : DZ ⥤ D
-  /-- The upper-shriek functor `i^! : D ⥤ D_Z`. -/
-  iShriek : D ⥤ DZ
-  /-- The lower-shriek functor `j_! : D_U ⥤ D`. -/
-  jShriek : DU ⥤ D
-  /-- The upper-star functor `j^* : D ⥤ D_U`. -/
-  jStar : D ⥤ DU
-  /-- The lower-star functor `j_* : D_U ⥤ D`. -/
-  jUpper : DU ⥤ D
-  /-- `i^*` commutes with integer shifts. -/
-  [iStarCommShift : iStar.CommShift ℤ]
-  /-- `i_*` commutes with integer shifts. -/
-  [iLowerCommShift : iLower.CommShift ℤ]
-  /-- `i^!` commutes with integer shifts. -/
-  [iShriekCommShift : iShriek.CommShift ℤ]
-  /-- `j_!` commutes with integer shifts. -/
-  [jShriekCommShift : jShriek.CommShift ℤ]
-  /-- `j^*` commutes with integer shifts. -/
-  [jStarCommShift : jStar.CommShift ℤ]
-  /-- `j_*` commutes with integer shifts. -/
-  [jUpperCommShift : jUpper.CommShift ℤ]
-  /-- `i^*` is exact. -/
-  [iStar_exact : iStar.IsTriangulated]
-  /-- `i_*` is exact. -/
-  [iLower_exact : iLower.IsTriangulated]
-  /-- `i^!` is exact. -/
-  [iShriek_exact : iShriek.IsTriangulated]
-  /-- `j_!` is exact. -/
-  [jShriek_exact : jShriek.IsTriangulated]
-  /-- `j^*` is exact. -/
-  [jStar_exact : jStar.IsTriangulated]
-  /-- `j_*` is exact. -/
-  [jUpper_exact : jUpper.IsTriangulated]
-  /-- The adjunction `i^* ⊣ i_*`. -/
-  iStarAdj : iStar ⊣ iLower
-  /-- The adjunction `i_* ⊣ i^!`. -/
-  iLowerAdj : iLower ⊣ iShriek
-  /-- The adjunction `j_! ⊣ j^*`. -/
-  jShriekAdj : jShriek ⊣ jStar
-  /-- The adjunction `j^* ⊣ j_*`. -/
-  jStarAdj : jStar ⊣ jUpper
-  /-- `i_*` is full. -/
-  [iLower_full : iLower.Full]
-  /-- `i_*` is faithful. -/
-  [iLower_faithful : iLower.Faithful]
-  /-- `j_!` is full. -/
-  [jShriek_full : jShriek.Full]
-  /-- `j_!` is faithful. -/
-  [jShriek_faithful : jShriek.Faithful]
-  /-- `j_*` is full. -/
-  [jUpper_full : jUpper.Full]
-  /-- `j_*` is faithful. -/
-  [jUpper_faithful : jUpper.Faithful]
-  /-- The kernel of `j^*` is the essential image of `i_*`. -/
-  kernel (X : D) :
-    Nonempty (jStar.obj X ≅ 0) ↔ ∃ Y : DZ, Nonempty (X ≅ iLower.obj Y)
-  /-- The composite `j^* i_*` is naturally isomorphic to zero. -/
-  iLowerCompJStarIso : iLower ⋙ jStar ≅ 0
-  /-- The composite `i^! j_*` is naturally isomorphic to zero. -/
-  jUpperCompIShriekIso : jUpper ⋙ iShriek ≅ 0
-  /-- The composite `i^* j_!` is naturally isomorphic to zero. -/
-  jShriekCompIStarIso : jShriek ⋙ iStar ≅ 0
-  /-- The natural connecting map in the first gluing triangle. -/
-  firstConnecting :
-    iStar ⋙ iLower ⟶ jStar ⋙ jShriek ⋙ shiftFunctor D (1 : ℤ)
-  /-- The natural connecting map in the second gluing triangle. -/
-  secondConnecting :
-    jStar ⋙ jUpper ⟶ iShriek ⋙ iLower ⋙ shiftFunctor D (1 : ℤ)
-  /-- Distinguishedness of the first gluing triangle of Setup 4.1. -/
-  first_distinguished (X : D) :
-    Triangle.mk (jShriekAdj.counit.app X) (iStarAdj.unit.app X)
-      (firstConnecting.app X) ∈ distTriang D
-  /-- Distinguishedness of the second gluing triangle of Setup 4.1. -/
-  second_distinguished (X : D) :
-    Triangle.mk (iLowerAdj.counit.app X) (jStarAdj.unit.app X)
-      (secondConnecting.app X) ∈ distTriang D
-
-attribute [instance] Recollement.iStarCommShift Recollement.iLowerCommShift
-  Recollement.iShriekCommShift Recollement.jShriekCommShift
-  Recollement.jStarCommShift Recollement.jUpperCommShift
-  Recollement.iStar_exact Recollement.iLower_exact Recollement.iShriek_exact
-  Recollement.jShriek_exact Recollement.jStar_exact Recollement.jUpper_exact
-  Recollement.iLower_full Recollement.iLower_faithful
-  Recollement.jShriek_full Recollement.jShriek_faithful
-  Recollement.jUpper_full Recollement.jUpper_faithful
 
 namespace Recollement
 

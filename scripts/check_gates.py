@@ -37,7 +37,7 @@ HEADER = re.compile(r'/-\nCopyright \(c\) \d{4} Pat Lank\. All rights reserved\.
 TOP = {'.claude', '.github', '.gitignore', 'AGENTS.md', 'CLAUDE.md', 'FORMALIZATION.md', 'LICENSE',
        'README.md', 'FourierMukai', 'FourierMukai.lean', 'FourierMukaiSpaces.lean',
        'FourierMukaiFull.lean', 'FourierMukaiTest', 'FourierMukaiExamples', 'Preprints',
-       'StacksProject', 'artifacts', 'ci', 'comparator.json', 'coordination', 'formalization.yaml',
+       'StacksProject', 'artifacts', 'ci', 'comparator', 'coordination', 'formalization.yaml',
        'lake-manifest.json', 'lakefile.toml', 'lean-toolchain', 'manuscripts', 'results', 'scripts',
        'sources.toml'}
 # The root files, by tier: Mathlib alone, AxiomMath's algebraic spaces, the whole library.

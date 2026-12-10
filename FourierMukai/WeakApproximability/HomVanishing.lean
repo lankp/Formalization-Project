@@ -24,7 +24,6 @@ of the second claim, only the closure under coproducts uses compactness.
 ## Main definitions
 
 * `RelativeWeakApprox.homZeroLeft`: Objects `X` for which every morphism `X ⟶ Y` is zero.
-* `RelativeWeakApprox.homZeroRight`: Objects `Y` for which every morphism `H ⟶ Y` is zero.
 
 ## Main results
 
@@ -56,9 +55,6 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
 
 /-- Objects `X` for which every morphism `X ⟶ Y` is zero. -/
 def homZeroLeft (Y : C) : ObjectProperty C := fun X => ∀ f : X ⟶ Y, f = 0
-
-/-- Objects `Y` for which every morphism `H ⟶ Y` is zero. -/
-def homZeroRight (H : C) : ObjectProperty C := fun Y => ∀ f : H ⟶ Y, f = 0
 
 instance homZeroLeft_isClosedUnderIsomorphisms (Y : C) :
     (homZeroLeft Y).IsClosedUnderIsomorphisms where

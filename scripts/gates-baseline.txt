@@ -747,6 +747,7 @@ warning:module-system-import	FourierMukai/WeakApproximability/CompactVanishing.l
 warning:module-system-import	FourierMukai/WeakApproximability/CompactlyGeneratedTStructure.lean	1
 warning:module-system-import	FourierMukai/WeakApproximability/EquivalenceInvariance.lean	2
 warning:module-system-import	FourierMukai/WeakApproximability/Functoriality.lean	1
+warning:module-system-import	FourierMukai/WeakApproximability/Defs.lean	11
 warning:module-system-import	FourierMukai/WeakApproximability/GeneratorBridge.lean	1
 warning:module-system-import	FourierMukai/WeakApproximability/GluedAisle.lean	2
 warning:module-system-import	FourierMukai/WeakApproximability/GluedNormalization.lean	3
