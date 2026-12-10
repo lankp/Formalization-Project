@@ -18,7 +18,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
 Guisado Villalgordo–Lank (GL26), §6 (`sec:properness`): the AxiomMath theorems outside the
 `FourierMukaiSpaces` import list that `FourierMukai/BaseChange/BoundedCoherent/` uses and that are
 not already tagged elsewhere in the tree, each stated verbatim (conventions of
-`FourierMukai/AlgebraicSpace/Inputs.lean`, CLAUDE.md rule 2, `results/STACKS_POLICY.md`) and
+`results/STACKS_POLICY.md`, CLAUDE.md rule 2, `results/STACKS_POLICY.md`) and
 discharged in `FourierMukaiFull` by the declaration it names.
 
 * `ProperNoetherianInput` — Stacks: 04ZK, 03ZM; AxiomMath declaration:
@@ -35,8 +35,11 @@ The other inputs used by `FourierMukai/BaseChange/BoundedCoherent/` are already 
 `Properness.Tag08GKInput` (Stacks 08GK), `Mates.TorIndependentOfFlatInput` (08IP, flat case;
 `FourierMukai/Mates/Inputs.lean`), `Properness.ProperFiniteTypeSupportInput` (0CZD),
 `Properness.CoherentFiniteTypeInput` and `Properness.PerfectTensorPseudoCoherentInput` (09J9 (2))
-(`FourierMukai/BaseChange/Properness/Inputs.lean`); `Tag06UQInput`, `Tag08F4Input`,
-`Tag08F5Input` (`FourierMukai/AlgebraicSpace/Inputs.lean`); `LP26.Tag08IKInput`,
+(`FourierMukai/BaseChange/Properness/Inputs.lean`);
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (`results/STACKS_POLICY.md`);
+`LP26.Tag08IKInput`,
 `LP26.Tag08HPInput`, `LP26.Tag073BInput`, `LP26.Tag0AFJInput`, `LP26.Tag09M8Input`,
 `LP26.PerfectQcohInput`, `LP26.PerfectPullbackInput`, `LP26.CoherentOfIsoInput`,
 `LP26.OpenSubspaceQuasiCompactInput`, `LP26.PullbackDisjointInput`, `LP26.SupportEmptyInput`

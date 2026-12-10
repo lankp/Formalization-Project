@@ -100,8 +100,9 @@ universe u
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -138,8 +139,8 @@ object of `D_{qc,T}(X)` is compact in `D_qc(X)`.  The recollement of GL26 Lemma 
 for `j` and `W = |X|` has `D_{qc,T}(X)` as its closed part and the inclusion as its `j_!`
 (GL26's `i_*`), which preserves compact objects (`Recollement.isCompactObject_jShriek_obj`);
 `D_{qc,|X|}(X) ≃ D_qc(X)`. -/
-theorem isCompactObject_obj_of_isCompactObject_dqcZ_of_openImmersion (h08FA : Tag08FAInput B S hS)
-    (h08F4 : Tag08F4Input B S hS) (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
+theorem isCompactObject_obj_of_isCompactObject_dqcZ_of_openImmersion
+    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
     (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
     (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
     (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
@@ -153,7 +154,7 @@ theorem isCompactObject_obj_of_isCompactObject_dqcZ_of_openImmersion (h08FA : Ta
     (G' : DqcZ X T) (hG' : IsCompactObject.{u} G') : IsCompactObject.{u} G'.obj := by
   have hset : T = Set.univ ∩ (Set.range (pointsMap B S hS U.1 j.hom))ᶜ := by
     rw [hrange, compl_compl, Set.univ_inter]
-  obtain ⟨R, -, -, ⟨e⟩⟩ := exists_recollement_dqcZ_of_isOpenImmersion h08FA h08F4 h0AFJ hpb hdisj
+  obtain ⟨R, -, -, ⟨e⟩⟩ := exists_recollement_dqcZ_of_isOpenImmersion h0AFJ hpb hdisj
       hres hcounit hperf h08F3 hsum
     h0AEC h0AED h079Q h0A8G hRAC hqcs hcpt hZ hXqc hXqs j hj hjqc Set.univ isClosed_univ
     (by rw [Set.compl_univ]; exact isCompact_empty)
@@ -173,8 +174,8 @@ in the proof of LP26 Lemma 5.6: for `X` a quasi-compact quasi-separated algebrai
 (`isQuasiCompact_ι_compl`), and `isCompactObject_obj_of_isCompactObject_dqcZ_of_openImmersion`
 applies to its inclusion. -/
 @[paper GL26 "rmk:stacky_recollement_compacts_preserved_by_ishriek" "case of LP26 Lemma 5.6"]
-theorem isCompactObject_obj_of_isCompactObject_dqcZ (h08FA : Tag08FAInput B S hS)
-    (h08F4 : Tag08F4Input B S hS) (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
+theorem isCompactObject_obj_of_isCompactObject_dqcZ
+    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
     (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
     (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
     (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
@@ -189,7 +190,7 @@ theorem isCompactObject_obj_of_isCompactObject_dqcZ (h08FA : Tag08FAInput B S hS
   set Uo := (openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩ with hUo
   have hrange : Set.range (pointsMap B S hS Uo.1.toFunctor Uo.1.ι) = Tᶜ := by
     rw [hUo, ← openSubspacesOrderIso_apply B S hS X.1 X.2, OrderIso.apply_symm_apply]
-  exact isCompactObject_obj_of_isCompactObject_dqcZ_of_openImmersion h08FA h08F4 h0AFJ hpb hdisj
+  exact isCompactObject_obj_of_isCompactObject_dqcZ_of_openImmersion h0AFJ hpb hdisj
     hres hcounit hperf h08F3 hsum h0AEC h0AED h079Q h0A8G hRAC hqcs hcpt hZ hXqc hXqs
     (U := ⟨Uo.1.toFunctor, Uo.2.1⟩) (ObjectProperty.homMk Uo.1.ι) Uo.2.2
     (isQuasiCompact_ι_compl hqcO h073B hZ X hXqs T hT hTc) T hrange G' hG'
@@ -221,8 +222,8 @@ morphism `G' ⟶ G'[n]` with `n > N` is zero.  LP26's proof: `G'` is compact in 
 Remark A.5, `isCompactObject_obj_of_isCompactObject_dqcZ`), and Lemma 5.5
 (`exists_hom_obj_shift_eq_zero_of_isCompactObject`, which uses Stacks 09M8) applies. -/
 @[paper LP26 "lem:perf_vanishing"]
-theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ (h08FA : Tag08FAInput B S hS)
-    (h08F4 : Tag08F4Input B S hS) (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
+theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ
+    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
     (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
     (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
     (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
@@ -237,7 +238,7 @@ theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ (h08FA : Tag08FAInp
     (G' : DqcZ X T) (hG' : IsCompactObject.{u} G') :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G'.obj.obj ⟶ G'.obj.obj⟦n⟧, f = 0 :=
   exists_hom_obj_shift_eq_zero_of_isCompactObject h09M8 hbd h09MB hZ X hXqc hXqs G'.obj
-    (isCompactObject_obj_of_isCompactObject_dqcZ h08FA h08F4 h0AFJ hpb hdisj hres hcounit hperf
+    (isCompactObject_obj_of_isCompactObject_dqcZ h0AFJ hpb hdisj hres hcounit hperf
       h08F3 hsum h0AEC h0AED h079Q h0A8G hRAC hqcs hcpt hqcO h073B hZ X hXqc hXqs T hT hTc G' hG')
 
 /-- **Lemma 5.6** (`lem:perf_vanishing`), with the morphisms and the shift of `D_{qc,T}(X)`:
@@ -245,8 +246,8 @@ for `G'` a compact object of `D_{qc,T}(X)`, `Hom_{D_{qc,T}(X)}(G', G'[n]) = 0` f
 (from `exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ`, the inclusion into `D(𝒪_X)` being
 fully faithful and exact). -/
 @[paper LP26 "lem:perf_vanishing" "morphisms in D_qc,S(X)"]
-theorem exists_hom_shift_eq_zero_of_isCompactObject_dqcZ (h08FA : Tag08FAInput B S hS)
-    (h08F4 : Tag08F4Input B S hS) (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
+theorem exists_hom_shift_eq_zero_of_isCompactObject_dqcZ
+    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
     (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
     (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
     (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
@@ -260,7 +261,7 @@ theorem exists_hom_shift_eq_zero_of_isCompactObject_dqcZ (h08FA : Tag08FAInput B
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (G' : DqcZ X T) (hG' : IsCompactObject.{u} G') :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G' ⟶ G'⟦n⟧, f = 0 := by
-  obtain ⟨N, hN⟩ := exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ h08FA h08F4 h0AFJ hpb hdisj
+  obtain ⟨N, hN⟩ := exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ h0AFJ hpb hdisj
     hres hcounit hperf h08F3 hsum h0AEC
     h0AED h079Q h0A8G hRAC hqcs hcpt hqcO h073B h09M8 hbd h09MB hZ X hXqc hXqs T hT hTc G' hG'
   exact ⟨N, fun n hn f => eq_zero_of_ambient (ιZ X T) G' n (hN n hn) f⟩
@@ -272,8 +273,7 @@ theorem exists_hom_shift_eq_zero_of_isCompactObject_dqcZ (h08FA : Tag08FAInput B
 `exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ` gives `Hom(G', G'[n]) = 0` for `n ≫ 0`.  The
 instance arguments hold for every space (`isTriangulated_qcohDerived_and_cohomologySupportedOn`). -/
 theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity
-    (h08FA : Tag08FAInput B S hS)
-    (h08F4 : Tag08F4Input B S hS) (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
+    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
     (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
     (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
     (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
@@ -295,7 +295,7 @@ theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity
   obtain ⟨-, ⟨P, -, hPc, hPg, -⟩, -⟩ :=
     dqcZ_compactlyGenerated h08F3 hsum h0AEC h0AED h0GFD X hXqc hZ hXqs Set.univ hcl hco
   exact ⟨hcl, hco, P, hPc, hPg,
-    exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ h08FA h08F4 h0AFJ hpb hdisj hres hcounit
+    exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ h0AFJ hpb hdisj hres hcounit
     hperf h08F3 hsum h0AEC h0AED h079Q h0A8G
       hRAC hqcs hcpt hqcO h073B h09M8 hbd h09MB hZ X hXqc hXqs Set.univ hcl hco P hPc⟩
 

@@ -3,7 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Duality.Basic
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsCompactGeneration
 import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparisonPerfectDual
 
@@ -47,7 +47,7 @@ for 1-morphisms of `(Sp/S)_{Noeth,sep,fp}` (`IsNoethSepFpHom.isQcqsHom`).
 
 ## Assumptions
 
-None: every input is proved (`FourierMukai/AlgebraicSpace/Discharge.lean`, `tag0E55` here).
+None: every input is proved (`FourierMukai/AlgebraicSpace/DqcFunctors.lean`, `tag0E55` here).
 -/
 
 noncomputable section
@@ -77,12 +77,12 @@ variable {B S hS} {hZ : B.Contains (⊤_ Scheme.{u})}
 (`Spaces.Duality.upperTimes` with the inputs proved). -/
 abbrev upperTimes {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f) :
     (Spaces.Dqc Y).FullSubcategory ⥤ (Spaces.Dqc X).FullSubcategory :=
-  Spaces.Duality.upperTimes (tag08FA B S hS) (tag0E55 B S hS) f hf
+  Spaces.Duality.upperTimes (tag0E55 B S hS) f hf
 
 /-- The adjunction `Rf_* ⊣ f^×` on `D_qc`, unconditionally. -/
 abbrev upperTimesAdj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f) :
     pushQc f hf.qc hf.qs ⊣ upperTimes f hf :=
-  Spaces.Duality.upperTimesAdj (tag08FA B S hS) (tag0E55 B S hS) f hf
+  Spaces.Duality.upperTimesAdj (tag0E55 B S hS) f hf
 
 variable (B S hS) in
 /-- `⊗^L : D_qc(X) × D_qc(X) ⥤ D_qc(X)` as a curried bifunctor: AxiomMath's

@@ -49,7 +49,9 @@ Guisado Villalgordo–Lank (GL26), §2.4 (`sec:duality`), subsections `sec:duali
 
 ## Assumptions
 
-`Spaces.Tag08FAInput`, `Spaces.Tag08F4Input`, `Tag0E55Input` and `LP26.QuasiCompactSourceInput`
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`, `Tag0E55Input` and
+`LP26.QuasiCompactSourceInput`
 (the source of a quasi-compact morphism to a quasi-compact space is quasi-compact), each an
 AxiomMath theorem.  Separated morphisms are quasi-separated and a quasi-separated morphism into a
 quasi-separated space has quasi-separated source: AxiomMath theorems in the import closure
@@ -138,13 +140,13 @@ theorem Compactification.isQcqsHom_p (hqcs : LP26.QuasiCompactSourceInput B S hS
 
 section UpperTimes
 
-variable (h08FA : Tag08FAInput B S hS) (h0E55 : Tag0E55Input B S hS)
+variable (h0E55 : Tag0E55Input B S hS)
 
 include h0E55 in
 variable {hZ} in
 /-- `Rf_* : D_qc(X) ⥤ D_qc(Y)` is a left adjoint (Stacks 0E55, `Tag0E55Input`). -/
 theorem isLeftAdjoint_pushQc {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f) :
-    (pushQc h08FA f hf.qc hf.qs).IsLeftAdjoint :=
+    (pushQc f hf.qc hf.qs).IsLeftAdjoint :=
   h0E55 hZ f hf.srcQc hf.srcQs hf.tgtQs _
 
 variable {hZ} in
@@ -152,14 +154,14 @@ variable {hZ} in
 `Rf_* : D_qc(X) ⥤ D_qc(Y)`, which exists by Stacks 0E55. -/
 def upperTimes {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f) :
     (Dqc Y).FullSubcategory ⥤ (Dqc X).FullSubcategory :=
-  haveI := isLeftAdjoint_pushQc h08FA h0E55 f hf
-  (pushQc h08FA f hf.qc hf.qs).rightAdjoint
+  haveI := isLeftAdjoint_pushQc h0E55 f hf
+  (pushQc f hf.qc hf.qs).rightAdjoint
 
 variable {hZ} in
 /-- The adjunction `Rf_* ⊣ f^×` on `D_qc`; its counit is the trace map (Stacks 0E5K). -/
 def upperTimesAdj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f) :
-    pushQc h08FA f hf.qc hf.qs ⊣ upperTimes h08FA h0E55 f hf :=
-  haveI := isLeftAdjoint_pushQc h08FA h0E55 f hf
+    pushQc f hf.qc hf.qs ⊣ upperTimes h0E55 f hf :=
+  haveI := isLeftAdjoint_pushQc h0E55 f hf
   Adjunction.ofIsLeftAdjoint _
 
 /-- `R(f ≫ g)_* ≅ Rf_* ⋙ Rg_*` on `D_qc` (Stacks 0D6E, AxiomMath's
@@ -168,7 +170,7 @@ def pushQcCompIso {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hgqc : IsQuasiCompact B S hS g.hom) (hgqs : IsQuasiSeparated B S hS g.hom)
     (hfgqc : IsQuasiCompact B S hS (f ≫ g).hom) (hfgqs : IsQuasiSeparated B S hS (f ≫ g).hom) :
-    pushQc h08FA f hfqc hfqs ⋙ pushQc h08FA g hgqc hgqs ≅ pushQc h08FA (f ≫ g) hfgqc hfgqs :=
+    pushQc f hfqc hfqs ⋙ pushQc g hgqc hgqs ≅ pushQc (f ≫ g) hfgqc hfgqs :=
   NatIso.ofComponents
     (fun E => ObjectProperty.isoMk _ ((smallEtaleDerivedPushforwardCompIso B S hS f g).app E.obj))
     (fun φ => ObjectProperty.hom_ext _
@@ -180,18 +182,17 @@ variable {hZ} in
 `R(g ∘ f)_* ≅ Rg_* ∘ Rf_*` (Mathlib's `Adjunction.comp`, `Adjunction.rightAdjointUniq`). -/
 def upperTimesCompIso {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : IsQcqsHom hZ f) (hg : IsQcqsHom hZ g) (hfg : IsQcqsHom hZ (f ≫ g)) :
-    upperTimes h08FA h0E55
-        (f ≫ g) hfg ≅ upperTimes h08FA h0E55 g hg ⋙ upperTimes h08FA h0E55 f hf :=
-  (upperTimesAdj h08FA h0E55 (f ≫ g) hfg).rightAdjointUniq
-    (((upperTimesAdj h08FA h0E55 f hf).comp (upperTimesAdj h08FA h0E55 g hg)).ofNatIsoLeft
-      (pushQcCompIso h08FA f g hf.qc hf.qs hg.qc hg.qs hfg.qc hfg.qs))
+    upperTimes h0E55
+        (f ≫ g) hfg ≅ upperTimes h0E55 g hg ⋙ upperTimes h0E55 f hf :=
+  (upperTimesAdj h0E55 (f ≫ g) hfg).rightAdjointUniq
+    (((upperTimesAdj h0E55 f hf).comp (upperTimesAdj h0E55 g hg)).ofNatIsoLeft
+      (pushQcCompIso f g hf.qc hf.qs hg.qc hg.qs hfg.qc hfg.qs))
 
 end UpperTimes
 
 /-! ### `f^!` -/
 
-variable (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input B S hS)
-  (h0E55 : Tag0E55Input B S hS) (hqcs : LP26.QuasiCompactSourceInput B S hS)
+variable (h0E55 : Tag0E55Input B S hS) (hqcs : LP26.QuasiCompactSourceInput B S hS)
 
 variable {hZ} in
 /-- **`f^! := Lj^* ∘ p^×`** (GL26 `sec:duality_functors`, Neeman's Construction 9.4) for a
@@ -200,6 +201,6 @@ the functor `D_qc(X) ⥤ D_qc(Y)`, `E ↦ Lj^*(p^× E)`. -/
 def upperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     (Dqc X).FullSubcategory ⥤ (Dqc Y).FullSubcategory :=
-  upperTimes h08FA h0E55 c.p (c.isQcqsHom_p hqcs hXqc hXqs) ⋙ pullQc h08F4 c.j
+  upperTimes h0E55 c.p (c.isQcqsHom_p hqcs hXqc hXqs) ⋙ pullQc c.j
 
 end RelativeFM.Spaces.Duality

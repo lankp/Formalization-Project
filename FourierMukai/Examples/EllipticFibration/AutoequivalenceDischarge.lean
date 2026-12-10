@@ -81,10 +81,9 @@ The proof is GL26's
 @[paper GL26 "thm:elliptic_fibration_autoequivalence"]
 theorem isEquivalenceOn_transformOver_diagIdeal_unconditional :
     Spaces.Statements.EllipticFibrationAutoequivalenceStatement B S hS :=
-  Spaces.Elliptic.isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibre (h06 :=
-      tag06UQ B S hS) (h08F4 := tag08F4 B S hS)
-    (h08F5 := tag08F5 B S hS) (h08FA := tag08FA B S hS) (h0E55 := tag0E55 B S hS)
-    (h0CR4 := tag0CR4 B S hS) (hIN := tag08IN B S hS) (hex := flatPullbackExact B S hS)
+  Spaces.Elliptic.isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibre
+    (h0E55 := tag0E55 B S hS)
+    (h0CR4 := tag0CR4 B S hS) (hIN := tag08IN B S hS)
     (hle := affinePushIsLE B S hS) (h08IK := tag08IK B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
     (hN := properNoetherian B S hS) (h08H4 := pseudoCoherentPullback B S hS)

@@ -2,6 +2,8 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Examples.EllipticFibration.EndUnit
+import FourierMukai.Reflexivity.Basic
 import FourierMukai.Examples.EllipticFibration.FieldPointDischarge
 import FourierMukai.BaseChange.Properness.Discharge
 import FourierMukai.BaseChange.BoundedCoherent.Discharge
@@ -30,7 +32,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactFpqcLocalAtTarget
 import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedZariskiDerivedEquivalence
 import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackTriangulated
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.InductionPrinciple.QuasiSeparated
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 
 /-!
 # GL26 Theorem 1.7, fibre statement S4: Serre vanishing on a genus-one curve

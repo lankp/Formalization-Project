@@ -65,7 +65,9 @@ D^b_coh(Y)`.
 
 ## Assumptions
 
-AxiomMath theorems only, as tagged inputs: `Tag08F5Input`, `Tag08FAInput`, `Tag0E55Input`,
+AxiomMath theorems only, as tagged inputs:
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `Tag0E55Input`,
 `Tag0A8AInput`; from `FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`
 `PerfectQcohInput`, `Tag09M8Input`, `Tag09MBInput`, `PerfectBoundedAboveInput`, `Tag08FABoundInput`;
 from `FourierMukai/RelativelyQuasiPerfect/Inputs.lean` `Tag09JBInput`, `Tag0GFHInput`,
@@ -96,18 +98,18 @@ abbrev tensorAssocIso {X : AlgebraicSpaces B S hS} (A P M : D B S hS X) :
 
 /-- **Lemma 5.3**, first claim (`lem:quasi-perfect_bounded`): if `E` is `f`-quasi-perfect, then
 `E ⊗^L Q` is `f`-quasi-perfect for every `Q ∈ Perf(Y)`.  For any morphism `f`. -/
-theorem isQuasiPerfect_tensorObj_of_perf (h08F5 : Tag08F5Input B S hS) (hPq : PerfectQcohInput B S
+theorem isQuasiPerfect_tensorObj_of_perf (hPq : PerfectQcohInput B S
     hS)
     (h09JB : Tag09JBInput B S hS) {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E Q : D B S hS Y}
     (hE : IsQuasiPerfect f E) (hQ : Perf Y Q) : IsQuasiPerfect f (tensorObj E Q) :=
-  ⟨h08F5 Y E Q hE.1 (hPq Y Q hQ), fun P hP =>
+  ⟨AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor Y E Q hE.1 (hPq Y Q hQ), fun P hP =>
     RingedSite.IsPerfect.of_iso _ (hE.2 _ (perf_tensorObj h09JB hQ hP))
       ((push f).mapIso (tensorAssocIso E Q P).symm)⟩
 
 /-! ### `f^×` and lower bounds (Stacks 0E56) -/
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-variable (h08FA : Tag08FAInput B S hS) (h0E55 : Tag0E55Input B S hS)
+variable (h0E55 : Tag0E55Input B S hS)
 
 variable {hZ} in
 /-- **Stacks 0E56** for `f^×`: for `f` as in Stacks 0E55 with quasi-compact target, there is `N`
@@ -119,18 +121,18 @@ theorem upperTimes_isGE (h08FAb : Tag08FABoundInput B S hS) (htr : QcohTruncLEIn
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) :
     ∃ N : ℤ, ∀ (K : (Dqc X).FullSubcategory) (c : ℤ), K.obj.IsGE c →
-      ((upperTimes h08FA h0E55 f hf).obj K).obj.IsGE (c - N) := by
+      ((upperTimes h0E55 f hf).obj K).obj.IsGE (c - N) := by
   obtain ⟨N, hN⟩ := h08FAb f hf.qc hf.qs hXqc
   refine ⟨N, fun K c hK => ?_⟩
-  let a := upperTimes h08FA h0E55 f hf
-  let adj := upperTimesAdj h08FA h0E55 f hf
+  let a := upperTimes h0E55 f hf
+  let adj := upperTimesAdj h0E55 f hf
   obtain ⟨d, hd⟩ : ∃ d : ℤ, c - N = d + 1 := ⟨c - N - 1, by omega⟩
   let T : (Dqc Y).FullSubcategory :=
     ⟨(DerivedCategory.TStructure.t.truncLE d).obj (a.obj K).obj,
       htr (X := Y.1) (hX := Y.2) _ d (a.obj K).property⟩
   have hT : DerivedCategory.TStructure.t.IsLE T.obj d := by dsimp only [T]; infer_instance
   have hRLE : ((push f).obj T.obj).IsLE (d + N) := hN T.obj T.property d hT
-  have hzero : ∀ g₁ g₂ : (pushQc h08FA f hf.qc hf.qs).obj T ⟶ K, g₁ = g₂ := by
+  have hzero : ∀ g₁ g₂ : (pushQc f hf.qc hf.qs).obj T ⟶ K, g₁ = g₂ := by
     intro g₁ g₂
     refine ObjectProperty.hom_ext _ ?_
     rw [DerivedCategory.TStructure.t.zero_of_isLE_of_isGE g₁.hom (d + N) c (by omega) hRLE hK,
@@ -150,8 +152,6 @@ theorem upperTimes_isGE (h08FAb : Tag08FABoundInput B S hS) (htr : QcohTruncLEIn
 
 section HomComputation
 
-variable (h08F5 : Tag08F5Input B S hS)
-
 variable {hZ} in
 /-- `Hom(Q[n], ℝ𝓗om(E, f^× P)) ≃ Hom((Rf_*(Q ⊗^L E))[n], P)` for `Q, E ∈ D_qc(Y)`: tensor/hom
 (Stacks 08J8), `Rf_* ⊣ f^×` on `D_qc`, and the compatibility of `- ⊗^L E` and of `Rf_*` with
@@ -159,16 +159,17 @@ shifts. -/
 def homEquivShift {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
     {E : D B S hS Y} (hE : Dqc Y E) {Q : D B S hS Y} (hQ : Dqc Y Q) (n : ℤ)
     (P : (Dqc X).FullSubcategory) :
-    (Q⟦n⟧ ⟶ sheafHomObj E ((upperTimes h08FA h0E55 f hf).obj P).obj) ≃
+    (Q⟦n⟧ ⟶ sheafHomObj E ((upperTimes h0E55 f hf).obj P).obj) ≃
       (((push f).obj (tensorObj Q E))⟦n⟧ ⟶ P.obj) :=
   let T : (Dqc Y).FullSubcategory :=
-    ⟨tensorObj (Q⟦n⟧) E, h08F5 Y _ _ (qcohDerived_shift Y hQ n) hE⟩
+    ⟨tensorObj (Q⟦n⟧) E, AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor Y _ _
+      (qcohDerived_shift Y hQ n) hE⟩
   letI : ((tensor Y).flip.obj E).CommShift ℤ :=
     (smallEtaleDerivedTensorProduct B S hS Y).commShift_left E
   letI : (push f).CommShift ℤ := (pullPushAdj f).rightAdjointCommShift ℤ
   ((tensorSheafHomAdj E).homEquiv (Q⟦n⟧) _).symm.trans <|
     ((Dqc Y).fullyFaithfulι.homEquiv (X := T)).symm.trans <|
-      ((upperTimesAdj h08FA h0E55 f hf).homEquiv T P).symm.trans <|
+      ((upperTimesAdj h0E55 f hf).homEquiv T P).symm.trans <|
         (Dqc X).fullyFaithfulι.homEquiv.trans <|
           Iso.homCongr
             ((push f).mapIso ((((tensor Y).flip.obj E).commShiftIso n).app Q) ≪≫
@@ -179,14 +180,14 @@ end HomComputation
 
 /-! ### Claim (2) -/
 
-variable (h08F5 : Tag08F5Input B S hS) (h0A8A : Tag0A8AInput B S hS)
+variable (h0A8A : Tag0A8AInput B S hS)
   (h08FAb : Tag08FABoundInput B S hS) (htr : QcohTruncLEInput B S hS)
   (hPq : PerfectQcohInput B S hS) (h09M8 : Tag09M8Input B S hS) (h09MB : Tag09MBInput B S hS)
   (hbd : PerfectBoundedAboveInput B S hS) (h0GFH : Tag0GFHInput B S hS)
   (h0GFI : Tag0GFIInput B S hS)
 
 variable {hZ} in
-include h08F5 h0A8A h08FAb htr hPq h09M8 h09MB hbd h0GFH h0GFI in
+include h0A8A h08FAb htr hPq h09M8 h09MB hbd h0GFH h0GFI in
 /-- **Lemma 5.3**, second claim (`lem:quasi-perfect_bounded`), for `f^× P` with `P ∈ D^b_qc(X)`: let
 `f : Y ⟶ X` be a morphism of qcqs algebraic spaces (`IsQcqsHom hZ f`, `X` quasi-compact), `E`
 `f`-quasi-perfect and pseudo-coherent, and `P ∈ D_qc(X)` bounded.  Then
@@ -196,14 +197,14 @@ theorem dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE {Y X : AlgebraicSpaces B S h
     (hf : IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y}
     (hE : IsQuasiPerfect f E) (hpc : IsPseudoCoherent Y E) (P : (Dqc X).FullSubcategory)
     {a b : ℤ} (haP : P.obj.IsGE a) (hbP : P.obj.IsLE b) :
-    Dbqc Y (sheafHomObj E ((upperTimes h08FA h0E55 f hf).obj P).obj) := by
-  set L := ((upperTimes h08FA h0E55 f hf).obj P).obj with hL
+    Dbqc Y (sheafHomObj E ((upperTimes h0E55 f hf).obj P).obj) := by
+  set L := ((upperTimes h0E55 f hf).obj P).obj with hL
   -- `L ∈ D^+_qc(Y)` (Stacks 0E56), so `M ∈ D_qc(Y)` (Stacks 0A8A).
-  obtain ⟨N, hN⟩ := upperTimes_isGE h08FA h0E55 h08FAb htr f hf hXqc
+  obtain ⟨N, hN⟩ := upperTimes_isGE h0E55 h08FAb htr f hf hXqc
   have hLge : L.IsGE (a - N) := hN P a haP
   have hLplus : DplusQc Y L :=
     ⟨⟨a - N, fun i hi => DerivedCategory.isZero_of_isGE L (a - N) i hi⟩,
-      ((upperTimes h08FA h0E55 f hf).obj P).property⟩
+      ((upperTimes h0E55 f hf).obj P).property⟩
   have hM : Dqc Y (sheafHomObj E L) := sheafHomObj_mem_Dqc_of_isPseudoCoherent h0A8A hpc hLplus
   let M : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 := ⟨sheafHomObj E L, hM⟩
   -- For a compact `Q ∈ D_qc(Y)`, `K = Rf_*(Q ⊗ E)` is perfect, compact and bounded above.
@@ -216,7 +217,7 @@ theorem dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE {Y X : AlgebraicSpaces B S h
   have hsub : ∀ (Q : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) (i : ℤ),
       Subsingleton (((push f).obj (tensorObj Q.obj E))⟦-i⟧ ⟶ P.obj) →
         Subsingleton (Q.obj⟦-i⟧ ⟶ M.obj) := fun Q i h =>
-    (homEquivShift h08FA h0E55 h08F5 f hf hE.1 Q.property (-i) P).subsingleton_congr.2 h
+    (homEquivShift h0E55 f hf hE.1 Q.property (-i) P).subsingleton_congr.2 h
   refine ⟨⟨?_, ?_⟩, hM⟩
   · -- bounded below: Stacks 0GFI.
     obtain ⟨a', ha'⟩ := h0GFI hZ Y hf.srcQc hf.srcQs M fun Q hQ => by
@@ -256,7 +257,7 @@ def structureSheafQc (hO : StructureSheafQcohInput B S hS) (X : AlgebraicSpaces 
     hO (X := X.1) (hX := X.2)⟩
 
 variable {hZ} in
-include h08F5 h0A8A h08FAb htr hPq h09M8 h09MB hbd h0GFH h0GFI in
+include h0A8A h08FAb htr hPq h09M8 h09MB hbd h0GFH h0GFI in
 /-- **Lemma 5.3**, second claim (`lem:quasi-perfect_bounded`), the case `P = 𝒪_X`: let `f : Y ⟶ X`
 be a morphism of quasi-compact quasi-separated algebraic spaces (`IsQcqsHom hZ f`, `X`
 quasi-compact).  If `E` is `f`-quasi-perfect and pseudo-coherent, then
@@ -266,8 +267,8 @@ theorem dbqc_sheafHomObj_upperTimes_structureSheafQc (hO : StructureSheafQcohInp
     AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (hf : IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y}
     (hE : IsQuasiPerfect f E) (hpc : IsPseudoCoherent Y E) :
-    Dbqc Y (sheafHomObj E ((upperTimes h08FA h0E55 f hf).obj (structureSheafQc hO X)).obj) :=
-  dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE h08FA h0E55 h08F5 h0A8A h08FAb htr hPq h09M8 h09MB hbd
+    Dbqc Y (sheafHomObj E ((upperTimes h0E55 f hf).obj (structureSheafQc hO X)).obj) :=
+  dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE h0E55 h0A8A h08FAb htr hPq h09M8 h09MB hbd
       h0GFH h0GFI
     f hf hXqc hE hpc (structureSheafQc hO X) (a := 0) (b := 0)
     (DerivedCategory.instIsGEObjSingleFunctor _ _) (DerivedCategory.instIsLEObjSingleFunctor _ _)

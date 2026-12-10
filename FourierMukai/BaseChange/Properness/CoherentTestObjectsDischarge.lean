@@ -2,6 +2,8 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.BaseChange.Properness.CoherentTestObjects
+import FourierMukai.BaseChange.Properness.Converse
 import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackDischarge
 import FourierMukai.BaseChange.Properness.PerfectViaCoherent
 import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherentDischarge
@@ -137,8 +139,8 @@ with all its inputs proved.  For a proper morphism `f : Y ⟶ X` of Noetherian a
 theorem isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional :
     Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS) :=
   Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh (hassoc := pullTensorAssoc B S hS)
-    (hbraid := pullTensorBraiding B S hS) (h08F4 := tag08F4 B S hS) (h08F5 := tag08F5 B S hS)
-    (h08FA := tag08FA B S hS) (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS)
+    (hbraid := pullTensorBraiding B S hS)
+    (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS)
     (h0CR4 := tag0CR4 B S hS) (h0A8A := tag0A8A B S hS) (h08FAb := tag08FABound B S hS)
     (htr := qcohTruncLE B S hS) (hPq := perfectQcoh B S hS) (h09JB := tag09JB B S hS)
     (hGEt := perfectTensorGE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
@@ -166,8 +168,8 @@ theorem isRelativelyPerfect_of_isQuasiPerfect (hZ : B.Contains (⊤_ Scheme.{u})
     (hEpc : IsPseudoCoherent Y E)
     {b : ℤ} (hEb : E.IsLE b) (hQ : Spaces.IsQuasiPerfect f E) : Spaces.IsRelativelyPerfect f E :=
   Properness.isRelativelyPerfect_of_isQuasiPerfect (hassoc := pullTensorAssoc B S hS)
-    (hbraid := pullTensorBraiding B S hS) (h08F4 := tag08F4 B S hS) (h08F5 := tag08F5 B S hS)
-    (h08FA := tag08FA B S hS) (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS)
+    (hbraid := pullTensorBraiding B S hS)
+    (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS)
     (h0CR4 := tag0CR4 B S hS) (h0A8A := tag0A8A B S hS) (h08FAb := tag08FABound B S hS)
     (htr := qcohTruncLE B S hS) (hPq := perfectQcoh B S hS) (h09JB := tag09JB B S hS)
     (hGEt := perfectTensorGE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
@@ -198,11 +200,10 @@ theorem isRelativelyPerfect_tfae_unconditional : IsRelativelyPerfectTFAEStatemen
     (h08IK := properness08IK B S hS) (h08IKl := tag08IK B S hS)
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
-    (h08F4 := tag08F4 B S hS) (h08F5 := tag08F5 B S hS) (h08FA := tag08FA B S hS)
     (h08FAb := tag08FABound B S hS) (hPq := perfectQcoh B S hS) (h08IN := tag08IN B S hS)
     (hO := structureSheafQcoh B S hS) (hLE := affinePushforwardLE B S hS)
     (hGE := pushforwardGE B S hS) (hGEt := perfectTensorGE B S hS)
-    (hLEt := perfectTensorLE B S hS) (hcons := affinePushforwardConservative B S hS)
+    (hLEt := perfectTensorLE B S hS)
     (h08H4 := pseudoCoherentPullback B S hS)
     (h08HP := tag08HP B S hS) (h073B := tag073B B S hS)
     (hqcs := openSubspaceQuasiCompact B S hS) (hiso := coherentOfIso B S hS)

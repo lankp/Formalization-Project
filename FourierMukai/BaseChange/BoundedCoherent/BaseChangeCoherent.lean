@@ -78,11 +78,8 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS)
-  (hex : Conservative.FlatPullbackExactInput B S hS)
-  (hsupp : Conservative.FlatPullbackSupportInput B S hS)
   (hempty : LP26.SupportEmptyInput B S hS)
-  (h08FA : Tag08FAInput B S hS) (h08FAb : LP26.Tag08FABoundInput B S hS)
+  (h08FAb : LP26.Tag08FABoundInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (h08IN : BaseChange.Tag08INInput B S hS)
   (h073B : LP26.Tag073BInput B S hS) (h073B2 : LP26.Tag073BTwoInput B S hS)
   (hsrc : LP26.QuasiCompactSourceInput B S hS)
@@ -103,7 +100,7 @@ variable (hZ : B.Contains (⊤_ Scheme.{u}))
   (hF : BaseChange.FlatBaseChangeInput B S hS) (hpp : LP26.PerfectPullbackInput B S hS)
   (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
 
-include h08F4 h08F5 hex hsupp hempty h08FA h08FAb h08IR h08IN h073B h073B2 hsrc h44 htor hsymm hN
+include hempty h08FAb h08IR h08IN h073B h073B2 hsrc h44 htor hsymm hN
   hqs h312 h312c h62 h08IK h08GK hps hft hpct hPq hO hLE hGE hGEt hLEt hF hpp h08H4 in
 /-- **Theorem 1.5, over `Y₁`** (`introthm:base_change`): let `S'` be a Noetherian algebraic
 space, `f₁ : Y₁ ⟶ S'` proper, `f₂ : Y₂ ⟶ S'` proper and flat, and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.
@@ -127,21 +124,21 @@ theorem isRelPerfOverFst_baseChangeKernel_tfae (hS' : IsNoetherianSpace hZ S') (
           IsSurjective B S hS t.hom ∧
           IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
             (baseChangeKernel f₁ f₂ t K)] := by
-  have h := isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae hZ h08F4 h08F5 hex hsupp hempty h08FA
+  have h := isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae hZ hempty
       h08FAb h08IR h08IN h073B h073B2 hsrc
     h44 htor hsymm hN hqs f₁ f₂ h312 h312c h62 h08IK h08GK hps hft hpct hPq hO hLE hGE hGEt
     hLEt hF hpp h08H4 hS' hf₁ hf₂ hfl₂ hK
   tfae_have 1 → 2 := fun h₁ _ t hT =>
-    isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace h08F4 h08F5 h08FA h08FAb h08IR h08IN hZ
+    isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace h08FAb h08IR h08IN hZ
         h073B h073B2 hsrc h44 htor hsymm hN
-      hex hsupp hempty hqs f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ h₁
+      hempty hqs f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ h₁
   tfae_have 2 → 3 := fun h₂ p _ => (exists_represents p).imp fun x hx =>
     ⟨hx, h₂ _ x.hom (isNoetherianSpace_space hqs hZ x)⟩
   tfae_have 3 → 1 := (h.out 5 1).1
   tfae_have 1 ↔ 4 := h.out 1 6
   tfae_finish
 
-include h08F4 h08F5 hex hsupp hempty h08FA h08FAb h08IR h08IN h073B h073B2 hsrc h44 htor hsymm hN
+include hempty h08FAb h08IR h08IN h073B h073B2 hsrc h44 htor hsymm hN
   hqs h312 h312c h62 h08IK h08GK hps hft hpct hPq hO hLE hGE hGEt hLEt hF hpp h08H4 in
 /-- **Theorem 1.5, over `Y₂`** (`introthm:base_change`): let `S'` be a Noetherian algebraic
 space, `f₁ : Y₁ ⟶ S'` proper and flat, `f₂ : Y₂ ⟶ S'` proper, and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.
@@ -162,21 +159,21 @@ theorem isRelPerfOverSnd_baseChangeKernel_tfae (hS' : IsNoetherianSpace hZ S') (
           IsSurjective B S hS t.hom ∧
           IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
             (baseChangeKernel f₁ f₂ t K)] := by
-  have h := isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae hZ h08F4 h08F5 hex hsupp hempty h08FA
+  have h := isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae hZ hempty
       h08FAb h08IR h08IN h073B h073B2 hsrc
     h44 htor hsymm hN hqs f₁ f₂ h312 h312c h62 h08IK h08GK hps hft hpct hPq hO hLE hGE hGEt
     hLEt hF hpp h08H4 hS' hf₁ hfl₁ hf₂ hK
   tfae_have 1 → 2 := fun h₁ _ t hT =>
-    isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace h08F4 h08F5 h08FA h08FAb h08IR h08IN hZ
+    isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace h08FAb h08IR h08IN hZ
         h073B h073B2 hsrc h44 htor hsymm hN
-      hex hsupp hempty hqs f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ h₁
+      hempty hqs f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ h₁
   tfae_have 2 → 3 := fun h₂ p _ => (exists_represents p).imp fun x hx =>
     ⟨hx, h₂ _ x.hom (isNoetherianSpace_space hqs hZ x)⟩
   tfae_have 3 → 1 := (h.out 5 1).1
   tfae_have 1 ↔ 4 := h.out 1 6
   tfae_finish
 
-include h08F4 h08F5 hex hsupp hempty h08FA h08FAb h08IR h08IN h073B h073B2 hsrc h44 htor hsymm hN
+include hempty h08FAb h08IR h08IN h073B h073B2 hsrc h44 htor hsymm hN
   hqs h312 h312c h62 h08IK h08GK hps hft hpct hPq hO hLE hGE hGEt hLEt hF hpp h08H4 in
 /-- **Theorem 1.5** (`introthm:base_change`): let `f_i : Y_i ⟶ S'` be proper flat morphisms of
 Noetherian algebraic spaces and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  The following are equivalent, for
@@ -215,11 +212,11 @@ theorem isRelPerfOver_baseChangeKernel_tfae (hS' : IsNoetherianSpace hZ S') (hf�
           IsSurjective B S hS t.hom ∧
           IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
             (baseChangeKernel f₁ f₂ t K)] :=
-  ⟨isRelPerfOverFst_baseChangeKernel_tfae hZ h08F4 h08F5 hex hsupp hempty h08FA h08FAb h08IR h08IN
+  ⟨isRelPerfOverFst_baseChangeKernel_tfae hZ hempty h08FAb h08IR h08IN
       h073B h073B2 hsrc h44
       htor hsymm hN hqs f₁ f₂ h312 h312c h62 h08IK h08GK hps hft hpct hPq hO hLE hGE hGEt
       hLEt hF hpp h08H4 hS' hf₁ hf₂ hfl₂ hK,
-    isRelPerfOverSnd_baseChangeKernel_tfae hZ h08F4 h08F5 hex hsupp hempty h08FA h08FAb h08IR h08IN
+    isRelPerfOverSnd_baseChangeKernel_tfae hZ hempty h08FAb h08IR h08IN
         h073B h073B2 hsrc h44
       htor hsymm hN hqs f₁ f₂ h312 h312c h62 h08IK h08GK hps hft hpct hPq hO hLE hGE hGEt
       hLEt hF hpp h08H4 hS' hf₁ hfl₁ hf₂ hK⟩

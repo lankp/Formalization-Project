@@ -220,7 +220,6 @@ theorem satisfiesPaperWA_iff_of_equivalence [e.inverse.IsTriangulated] :
   have : e.symm.functor.IsTriangulated := inferInstanceAs e.inverse.IsTriangulated
   exact ⟨fun ⟨W⟩ => ⟨W.transport e⟩, fun ⟨W⟩ => ⟨W.transport e.symm⟩⟩
 
-
 omit [e.functor.Additive] [e.inverse.CommShift ℤ] in
 variable {e} in
 /-- Eventual vanishing of `Hom(G, G[n])` is invariant under equivalences commuting with the
@@ -406,7 +405,6 @@ noncomputable def Recollement.transport (R : Recollement DZ D DU) : Recollement 
 end Recollement
 
 end RelativeWeakApprox.SumUniverse
-
 
 #print axioms RelativeWeakApprox.SumUniverse.satisfiesPaperWA_iff_of_equivalence
 #print axioms RelativeWeakApprox.SumUniverse.isPaperGenerator_functor_obj_iff

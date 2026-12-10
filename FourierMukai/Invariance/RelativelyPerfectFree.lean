@@ -69,18 +69,16 @@ adjoint on `D_qc`, so by Remark 2.6 it induces an equivalence on `D^b_coh` and o
 Corollary 1.4 applies. -/
 theorem isRelPerfOver_of_isEquivalenceOn (h26 : IsEquivalenceOnTFAEStatement (B := B) (S := S) (hS
     := hS))
-    (h14 : RelativelyPerfectIffPreservesStatement B S hS) (h06 : Tag06UQInput B S hS)
-    (h08F4 : Tag08F4Input B S hS)
-    (h08F5 : Tag08F5Input B S hS) (h08FA : Tag08FAInput B S hS)
+    (h14 : RelativelyPerfectIffPreservesStatement B S hS)
     (hPq : LP26.PerfectQcohInput B S hS) (hiso : LP26.CoherentOfIsoInput B S hS)
     (hN : ProperNoetherianInput B S hS) (h0E55 : Duality.Tag0E55Input B S hS)
     (h0CR4 : Tag0CR4Input B S hS) :
     IsRelPerfOverOfIsEquivalenceOnStatement (B := B) (S := S) (hS := hS) := by
   intro hZ S' Y₁ Y₂ f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hK h
   have hW := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
-  have := Dqc_isTriangulated h06 Y₁
-  have := Dqc_isTriangulated h06 Y₂
-  have := Dqc_isTriangulated h06 (pullback f₁ f₂)
+  have := Dqc_isTriangulated Y₁
+  have := Dqc_isTriangulated Y₂
+  have := Dqc_isTriangulated (pullback f₁ f₂)
   have : (Dqc Y₂).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived Y₂
   have : (DminusCoh Y₂).IsClosedUnderIsomorphisms := ⟨fun e h => dminusCoh_of_iso hiso e h⟩
   have hKq : Dqc _ K := Properness.dqc_of_dminusCoh hK
@@ -88,13 +86,13 @@ theorem isRelPerfOver_of_isEquivalenceOn (h26 : IsEquivalenceOnTFAEStatement (B 
   have hp₂ := isQcqsHom_snd hZ f₁ f₂ hY₂ hW hf₁
   let Kq : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨K, hKq⟩
   -- `Φ_K` on `D_qc`: exact, and a left adjoint
-  let F := pullQc h08F4 (pullback.fst f₁ f₂) ⋙ tensorQcRight h08F5 Kq ⋙
-    pushQc h08FA (pullback.snd f₁ f₂) hp₂.qc hp₂.qs
-  let adj : F ⊣ _ := transformAdj h08F4 h08F5 h08FA h0E55 (pullback.fst f₁ f₂)
+  let F := pullQc (pullback.fst f₁ f₂) ⋙ tensorQcRight Kq ⋙
+    pushQc (pullback.snd f₁ f₂) hp₂.qc hp₂.qs
+  let adj : F ⊣ _ := transformAdj h0E55 (pullback.fst f₁ f₂)
     (pullback.snd f₁ f₂) hp₁.qc hp₁.qs hp₂ (coheratorAdj h0CR4 hZ _ hW.1 hW.2.1) Kq
   have hcop : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) F := fun I =>
     adj.leftAdjoint_preservesColimits.preservesColimitsOfShape
-  let e := transformDqcIso h08F4 h08F5 h08FA f₁ f₂ hp₂.qc hp₂.qs Kq
+  let e := transformDqcIso f₁ f₂ hp₂.qc hp₂.qs Kq
   have h26' := h26 hZ hY₁ hY₂ F hcop
   have e₁ : IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K) ↔ F.IsEquivalence :=
     (isEquivalenceOn_iff_of_iso e le_rfl le_rfl).trans

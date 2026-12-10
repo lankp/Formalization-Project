@@ -92,7 +92,8 @@ satisfiable.
 
 The premises `Properness.PerfOfTensorPointBoundedStatement`,
 `RelPerfect.QuasiAffinePushReflectsBoundedStatement`,
-`Conservative.QuasiAffinePushConservativeStatement` are GL26 results proved in `FourierMukaiFull`.
+`RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional` are GL26 results
+proved in `FourierMukaiFull`.
 -/
 
 noncomputable section

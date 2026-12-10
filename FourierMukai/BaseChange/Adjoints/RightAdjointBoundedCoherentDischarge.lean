@@ -69,15 +69,14 @@ unconditional: for `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relativel
 (`f₁`, `f₂` proper flat, `S'` Noetherian), `K' = 𝐑𝓗om(K, (f'₁)^×𝒪_{Y₂})` lies in `D^b_qc` and
 is pseudo-coherent. -/
 theorem rightAdjointKernelBoundedPseudoCoherentStatement_unconditional :
-    Spaces.BaseChangeAdjoints.RightAdjointKernelBoundedPseudoCoherentStatement (tag08FA B S hS)
+    Spaces.BaseChangeAdjoints.RightAdjointKernelBoundedPseudoCoherentStatement
         (tag0E55 B S hS) :=
   Spaces.BaseChangeAdjoints.rightAdjointKernelBoundedPseudoCoherentStatement_of_upperShriekCoherent
-      (h08FA := tag08FA B S hS)
-    (h08F4 := tag08F4 B S hS) (h0E55 := tag0E55 B S hS) (hqcs := quasiCompactSource B S hS)
+    (h0E55 := tag0E55 B S hS) (hqcs := quasiCompactSource B S hS)
     (hN := properNoetherian B S hS) (h08IKp := properness08IK B S hS)
     (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (hcoi :=
         coherentOfIso B S hS)
-    (hcoz := coherentOfIsZero B S hS) (hO := structureSheafQcoh B S hS) (h08F5 := tag08F5 B S hS)
+    (hcoz := coherentOfIsZero B S hS) (hO := structureSheafQcoh B S hS)
     (h0A8A := tag0A8A B S hS) (h08FAb := tag08FABound B S hS) (htr := qcohTruncLE B S hS)
     (hPq := perfectQcoh B S hS) (h09M8 := tag09M8 B S hS) (h09MB := tag09MB B S hS)
     (hbd := perfectBoundedAbove B S hS) (h0GFH := tag0GFH B S hS)
@@ -99,9 +98,9 @@ theorem rightAdjointPreservesDbCoh_unconditional :
     Spaces.BaseChangeAdjoints.RightAdjointPreservesDbCohStatement B S hS :=
   Spaces.BaseChangeAdjoints.rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel (hassoc :=
       pullTensorAssoc B S hS)
-    (hbraid := pullTensorBraiding B S hS) (h08F4 := tag08F4 B S hS) (h08F5 := tag08F5 B S hS)
-    (h08FA := tag08FA B S hS) (h08IN := tag08IN B S hS) (h0E55 := tag0E55 B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS) (h0A8A := tag0A8A B S hS) (h06 := tag06UQ B S hS)
+    (hbraid := pullTensorBraiding B S hS)
+    (h08IN := tag08IN B S hS) (h0E55 := tag0E55 B S hS)
+    (hT := tensorHomDiagonalPerfect B S hS) (h0A8A := tag0A8A B S hS)
     (h08F3 := tag08F3 B S hS) (h09M8 := tag09M8 B S hS) (hsuppT := supportTriangulated B S hS)
     (h0AEC := tag0AEC B S hS) (h0AED := tag0AED B S hS) (hPq := perfectQcoh B S hS)
     (h0CR4 := tag0CR4 B S hS) (h08FAb := tag08FABound B S hS) (htr := qcohTruncLE B S hS)

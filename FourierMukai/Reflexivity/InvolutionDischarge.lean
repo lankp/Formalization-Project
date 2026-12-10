@@ -2,6 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Examples.EllipticFibration.EndUnit
+import FourierMukai.Examples.EllipticFibration.SphericalFibre
+import FourierMukai.BaseChange.Adjoints.RightAdjointPullback
 import FourierMukai.Reflexivity.Involution
 import FourierMukai.Duality.RepresentedCoherentNonVacuity
 import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackDischarge
@@ -75,7 +78,7 @@ Lemma 8.5 and Proposition 9.3 (`Spaces.Reflexive.IsPseudoCoherentSheafHomObjUppe
 `isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`. -/
 theorem isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional (hZ : B.Contains (⊤_
     Scheme.{u})) :
-    IsPseudoCoherentSheafHomObjUpperTimesStatement hZ (tag08FA B S hS) (tag0E55 B S hS)
+    IsPseudoCoherentSheafHomObjUpperTimesStatement hZ (tag0E55 B S hS)
       (structureSheafQcoh B S hS) :=
   fun f hf hXqc _ hE hpc hY hω => isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc f hf hXqc
       hE hpc hY hω
@@ -95,16 +98,16 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional {hZ : B
     {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom hZ f)
     (hfp : IsProperHom f) (c : Compactification f) {E : D B S hS Y}
     (hrp : IsRelativelyPerfect f E) (hpc : IsPseudoCoherent Y E) :
-    IsIso (reflexMap E ((upperShriek (tag08FA B S hS) (tag08F4 B S hS) (tag0E55 B S hS)
+    IsIso (reflexMap E ((upperShriek (tag0E55 B S hS)
         (quasiCompactSource B S hS) c hf.noetherian_target.1 hf.noetherian_target.2.1).obj
           (QuasiPerfectRest.structureQcObj X)).obj) ∧
-      IsDerivedReflexive E ((upperShriek (tag08FA B S hS) (tag08F4 B S hS) (tag0E55 B S hS)
+      IsDerivedReflexive E ((upperShriek (tag0E55 B S hS)
         (quasiCompactSource B S hS) c hf.noetherian_target.1 hf.noetherian_target.2.1).obj
           (QuasiPerfectRest.structureQcObj X)).obj :=
   Spaces.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek (hcoi := coherentOfIso B S hS)
       (hcoz := coherentOfIsZero B S hS)
-    (hZ := hZ) (h08FA := tag08FA B S hS) (h08F4 := tag08F4 B S hS) (h0E55 := tag0E55 B S hS)
-    (hqcs := quasiCompactSource B S hS) (h08F5 := tag08F5 B S hS)
+    (hZ := hZ) (h0E55 := tag0E55 B S hS)
+    (hqcs := quasiCompactSource B S hS)
     (hO := structureSheafQcoh B S hS) (h0A8A := tag0A8A B S hS) (h0CR4 := tag0CR4 B S hS)
     (h08FAb := tag08FABound B S hS) (htr := qcohTruncLE B S hS) (hPq := perfectQcoh B S hS)
     (h09M8 := tag09M8 B S hS) (h09MB := tag09MB B S hS) (hbd := perfectBoundedAbove B S hS)
@@ -114,7 +117,7 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional {hZ : B
     (hEDS := edsOfComplSubset B S hS) (h08GGu := tag08GGUnit B S hS)
     (hdisj := pullbackDisjoint B S hS) (h0AFJ := tag0AFJ B S hS) (h08IN := tag08IN B S hS)
     (hassoc := pullTensorAssoc B S hS) (hbraid := pullTensorBraiding B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS) (h06 := tag06UQ B S hS) (h0AEC := tag0AEC B S hS)
+    (hT := tensorHomDiagonalPerfect B S hS) (h0AEC := tag0AEC B S hS)
     (h0AED := tag0AED B S hS) (h0GFD := tag0GFD B S hS)
     (h57 := isQuasiPerfect_of_isRelativelyPerfect_unconditional) (h515 :=
         upperShriekPreservesDplusCohStatement_holds hZ)
@@ -139,17 +142,17 @@ theorem isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect
     (c : Compactification f) {Q : D B S hS Y ⥤ (Spaces.Dqc Y).FullSubcategory}
     (adj : (Spaces.Dqc Y).ι ⊣ Q) {E : D B S hS Y} (hrp : IsRelativelyPerfect f E)
     (hpc : IsPseudoCoherent Y E) :
-    IsIso (qcReflexMap (tag08F5 B S hS) adj ⟨E, hrp.1⟩
-        ((upperShriek (tag08FA B S hS) (tag08F4 B S hS) (tag0E55 B S hS)
+    IsIso (qcReflexMap adj ⟨E, hrp.1⟩
+        ((upperShriek (tag0E55 B S hS)
           (quasiCompactSource B S hS) c hX.1 hX.2.1).obj (QuasiPerfectRest.structureQcObj X))) ∧
-      IsDerivedReflexive E ((upperShriek (tag08FA B S hS) (tag08F4 B S hS) (tag0E55 B S hS)
+      IsDerivedReflexive E ((upperShriek (tag0E55 B S hS)
         (quasiCompactSource B S hS) c hX.1 hX.2.1).obj
           (QuasiPerfectRest.structureQcObj X)).obj := by
   have hf := BaseChangeAdjoints.isNoethSepFpHom_of_isProperHom hZ hY hX hfp
   obtain ⟨hδ, hrefl⟩ := isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional hf hfp c
       hrp hpc
   refine ⟨?_, hrefl⟩
-  set A := (upperShriek (tag08FA B S hS) (tag08F4 B S hS) (tag0E55 B S hS)
+  set A := (upperShriek (tag0E55 B S hS)
     (quasiCompactSource B S hS) c hX.1 hX.2.1).obj (QuasiPerfectRest.structureQcObj X)
   have hA : Coherence.DplusCoh Y A.obj := Duality.upperShriekPreservesDplusCohStatement_holds hZ hf
       c _
@@ -164,7 +167,7 @@ theorem isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect
     sheafHomObj_mem_Dqc_of_isPseudoCoherent (tag0A8A B S hS)
       (Properness.isPseudoCoherent_of_iso (asIso (adj.counit.app (sheafHomObj E A.obj))).symm
         hrefl.boundedPseudoCoherent_sheafHom.2) hAqc
-  exact (isIso_qcReflexMap_iff (tag08F5 B S hS) adj ⟨E, hrp.1⟩ A hD hDD).2 hδ
+  exact (isIso_qcReflexMap_iff adj ⟨E, hrp.1⟩ A hD hDD).2 hδ
 
 open ZeroObject in
 /-- **Non-vacuity of Lemma 8.5**, unconditional: over an affine Noetherian base `S`, `f = 𝟙_{h_S}`
@@ -178,7 +181,7 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional_nonVacu
       IsRelativelyPerfect (𝟙 (baseSpace B S hS)) (0 : D B S hS (baseSpace B S hS)) ∧
       IsPseudoCoherent (baseSpace B S hS) (0 : D B S hS (baseSpace B S hS)) ∧
       IsIso (reflexMap (0 : D B S hS (baseSpace B S hS))
-        ((upperShriek (tag08FA B S hS) (tag08F4 B S hS) (tag0E55 B S hS)
+        ((upperShriek (tag0E55 B S hS)
           (quasiCompactSource B S hS) c hf.noetherian_target.1 hf.noetherian_target.2.1).obj
             (QuasiPerfectRest.structureQcObj (baseSpace B S hS))).obj) := by
   obtain ⟨hf, hfp, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS

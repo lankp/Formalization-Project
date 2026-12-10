@@ -54,7 +54,9 @@ GL26 cites 09SR and 09M8), and the property holds for every perfect object.
 ## Inputs
 
 `BoxGeneration.BoxObjIsCompactGeneratorQcStatement` (hypothesis, proved in `FourierMukaiFull`);
-AxiomMath inputs: `Spaces.Tag06UQInput`, `Spaces.Tag08F5Input`, `Spaces.Tag08FAInput`,
+AxiomMath inputs: `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `BaseChange.Tag08INInput`, `QuasiPerfect.Tag09JBInput`, `LP26.Tag09M8Input`,
 `LP26.PerfectQcohInput`, `LP26.PerfectPullbackInput`, `LP26.Tag073BInput`, `LP26.Tag073BTwoInput`,
 `LP26.QuasiCompactSourceInput`, `Supported.SupportTriangulatedInput`, `Supported.Tag08F3Input`,
@@ -144,8 +146,8 @@ instance : (pushTensorPerfZ f E).IsTriangulated where
 /-- **Retracts**: for `X` quasi-compact quasi-separated, `f` quasi-compact quasi-separated and
 `E ∈ D_qc(Y)`, the property is stable under retracts, perfect objects of `D_qc(X)` being its
 compact objects (Stacks 09M8), which are stable under retracts. -/
-theorem isStableUnderRetracts_pushTensorPerfZ (h08F5 : Tag08F5Input B S hS)
-    (h08FA : Tag08FAInput B S hS) (h08F3 : Tag08F3Input B S hS) (h09M8 : LP26.Tag09M8Input B S hS)
+theorem isStableUnderRetracts_pushTensorPerfZ
+    (h08F3 : Tag08F3Input B S hS) (h09M8 : LP26.Tag09M8Input B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom) (hE : Dqc Y E) :
@@ -155,7 +157,8 @@ theorem isStableUnderRetracts_pushTensorPerfZ (h08F5 : Tag08F5Input B S hS)
     let F : DqcZ Y Set.univ ⥤ D B S hS X :=
       ιZ Y Set.univ ⋙ (tensor Y).obj E ⋙ push f
     have hq : ∀ R : DqcZ Y Set.univ, Dqc X (F.obj R) := fun R =>
-      h08FA f hfqc hfqs _ (h08F5 Y E _ hE R.obj.property)
+      AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs _
+        (AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor Y E _ hE R.obj.property)
     let R : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 := ⟨F.obj Q, hq Q⟩
     let R' : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 := ⟨F.obj Q', hq Q'⟩
     have hR' : IsCompactObject.{u} R' := (h09M8 hZ X hXqc hXqs R').2 h
@@ -173,12 +176,11 @@ end Kernel
 section Generator
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h06 : Tag06UQInput B S hS) (h08F5 : Tag08F5Input B S hS) (h08FA : Tag08FAInput B S hS)
   (h09M8 : LP26.Tag09M8Input B S hS) (hPq : LP26.PerfectQcohInput B S hS)
   (hsuppT : SupportTriangulatedInput B S hS) (h08F3 : Tag08F3Input B S hS)
   (h0AED : Tag0AEDInput B S hS) (h0GFD : Tag0GFDInput B S hS)
 
-include h06 h08F5 h08FA h09M8 hPq hsuppT h08F3 h0AED h0GFD in
+include h09M8 hPq hsuppT h08F3 h0AED h0GFD in
 /-- **Quasi-perfectness is tested on one compact generator** (the argument of GL26
 Proposition 5.6, `prop:preservation_of_perfect`, and of the proof of Proposition 12.8,
 `prop:relatively_perfect_locus`): let `f : Y ⟶ X` be a quasi-compact quasi-separated morphism of
@@ -195,9 +197,9 @@ theorem isQuasiPerfect_of_compactGenerator {Y X : AlgebraicSpaces B S hS} (f : Y
     (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) (hG : IsCompactGeneratorQc G)
     (h : Perf X ((push f).obj (tensorObj E (qcObj G)))) : IsQuasiPerfect f E := by
   refine ⟨hE, fun P hP => ?_⟩
-  have := isTriangulated_qcohDerived h06 Y
+  have := isTriangulated_qcohDerived Y
   have := isTriangulated_support hsuppT Y Set.univ
-  have := isStableUnderRetracts_pushTensorPerfZ f E h08F5 h08FA h08F3 h09M8 hZ hXqc hXqs hfqc
+  have := isStableUnderRetracts_pushTensorPerfZ f E h08F3 h09M8 hZ hXqc hXqs hfqc
     hfqs hE
   have hT : IsClosed (Set.univ : Set (points B S hS Y.1)) := isClosed_univ
   have hTc : _root_.IsCompact (Set.univ : Set (points B S hS Y.1))ᶜ := by
@@ -245,7 +247,6 @@ theorem perf_transformOver_obj_of_isQuasiPerfect_snd (hpp : LP26.PerfectPullback
     (transformObjIso f₁ f₂ E A).symm
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h06 : Tag06UQInput B S hS) (h08F5 : Tag08F5Input B S hS) (h08FA : Tag08FAInput B S hS)
   (h08IN : BaseChange.Tag08INInput B S hS) (h09JB : QuasiPerfect.Tag09JBInput B S hS)
   (h09M8 : LP26.Tag09M8Input B S hS) (hPq : LP26.PerfectQcohInput B S hS)
   (hpp : LP26.PerfectPullbackInput B S hS) (h073B : LP26.Tag073BInput B S hS)
@@ -253,7 +254,7 @@ variable (hZ : B.Contains (⊤_ Scheme.{u}))
   (hsuppT : SupportTriangulatedInput B S hS) (h08F3 : Tag08F3Input B S hS)
   (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h0GFD : Tag0GFDInput B S hS)
 
-include h06 h08F5 h08FA h08IN h09JB h09M8 hPq hpp h073B h073B2 hsrc hsuppT h08F3 h0AEC h0AED
+include h08IN h09JB h09M8 hPq hpp h073B h073B2 hsrc hsuppT h08F3 h0AEC h0AED
   h0GFD in
 /-- **Proposition 5.6** (`prop:preservation_of_perfect`), **conditional on Lemma 5.4**
 (`h54 : BoxGeneration.BoxObjIsCompactGeneratorQcStatement`, proved in `FourierMukaiFull`; module
@@ -276,8 +277,8 @@ theorem isQuasiPerfect_snd_iff_perf_transformOver_obj
   have hp₂qs : IsQuasiSeparated B S hS (pullback.snd f₁ f₂).hom :=
     h073B2 hZ (pullback f₁ f₂).2 hWqs (pullback.snd f₁ f₂).hom
   -- compact generators and the box product
-  obtain ⟨G₁, hG₁⟩ := exists_isCompactGeneratorQc h06 hsuppT h0AEC h0AED h09M8 Y₁ hY₁qc hZ hY₁qs
-  obtain ⟨G₂, hG₂⟩ := exists_isCompactGeneratorQc h06 hsuppT h0AEC h0AED h09M8 Y₂ hY₂qc hZ hY₂qs
+  obtain ⟨G₁, hG₁⟩ := exists_isCompactGeneratorQc hsuppT h0AEC h0AED h09M8 Y₁ hY₁qc hZ hY₁qs
+  obtain ⟨G₂, hG₂⟩ := exists_isCompactGeneratorQc hsuppT h0AEC h0AED h09M8 Y₂ hY₂qc hZ hY₂qs
   obtain ⟨hGq, hG⟩ := h54 f₁ f₂ hS'qc hS'qs hY₁qc hY₁qs hY₂qc hY₂qs G₁ G₂ hG₁ hG₂
   have hG₁p : Perf Y₁ (qcObj G₁) := (h09M8 hZ Y₁ hY₁qc hY₁qs G₁).1 hG₁.1
   have hG₂p : Perf Y₂ (qcObj G₂) := (h09M8 hZ Y₂ hY₂qc hY₂qs G₂).1 hG₂.1
@@ -286,7 +287,8 @@ theorem isQuasiPerfect_snd_iff_perf_transformOver_obj
       (tensorObj E ((pull (pullback.fst f₁ f₂)).obj (qcObj G₁)))) :=
     RingedSite.IsPerfect.of_iso _ (h _ hG₁p) (transformObjIso f₁ f₂ E _)
   have hM : Dqc (pullback f₁ f₂) (tensorObj E ((pull (pullback.fst f₁ f₂)).obj (qcObj G₁))) :=
-    h08F5 (pullback f₁ f₂) E _ hE (hPq (pullback f₁ f₂) _ (hpp (pullback.fst f₁ f₂) _ hG₁p))
+    AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor (pullback f₁ f₂) E _ hE (hPq
+      (pullback f₁ f₂) _ (hpp (pullback.fst f₁ f₂) _ hG₁p))
   have hproj := h08IN (pullback.snd f₁ f₂) hp₂qc hp₂qs _ hM (qcObj G₂) (hPq Y₂ _ hG₂p)
   have hbox : Perf Y₂ ((push (pullback.snd f₁ f₂)).obj
       (tensorObj E (boxObj f₁ f₂ (qcObj G₁) (qcObj G₂)))) := by
@@ -294,7 +296,7 @@ theorem isQuasiPerfect_snd_iff_perf_transformOver_obj
       (@asIso _ _ _ _ _ hproj ≪≫ (push (pullback.snd f₁ f₂)).mapIso ?_)
     exact QuasiPerfect.tensorAssocIso E _ _
   -- hence every perfect object of `D_qc(Y₁ ×_{S'} Y₂)` (`isQuasiPerfect_of_compactGenerator`)
-  exact isQuasiPerfect_of_compactGenerator hZ h06 h08F5 h08FA h09M8 hPq hsuppT h08F3 h0AED h0GFD
+  exact isQuasiPerfect_of_compactGenerator hZ h09M8 hPq hsuppT h08F3 h0AED h0GFD
     (pullback.snd f₁ f₂) hWqc hWqs hY₂qc hY₂qs hp₂qc hp₂qs hE ⟨_, hGq⟩ hG hbox
 
 end Proposition

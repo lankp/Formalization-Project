@@ -2,8 +2,13 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.AlgebraicSpace.InternalHom.Basic
+import FourierMukai.AlgebraicSpace.InternalHom.Inputs
+import FourierMukai.AlgebraicSpace.InternalHom.NonVacuity
+import FourierMukai.AlgebraicSpace.InternalHom.Pullback
+import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsDerivedCoherator
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedSheafHomQuasicoherent
@@ -109,8 +114,8 @@ variable {B S hS}
 def internalHomAdj_unconditional (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (E : (Spaces.Dqc X).FullSubcategory) :
-    tensorQcRight (tag08F5 B S hS) E ⊣ qcHom (coheratorAdj (tag0CR4 B S hS) hZ X hqc hqs) E :=
-  tensorQcRightQcHomAdj (tag08F5 B S hS) _ E
+    tensorQcRight E ⊣ qcHom (coheratorAdj (tag0CR4 B S hS) hZ X hqc hqs) E :=
+  tensorQcRightQcHomAdj _ E
 
 /-- **Lemma 2.11** (`lem:internal_hom`), main claim, unconditional, as stated: for an algebraic
 space `X` such that `i : D_qc(X) ⟶ D(X)` has a right adjoint `Q` (`adj : i ⊣ Q`) and
@@ -120,8 +125,8 @@ space `X` such that `i : D_qc(X) ⟶ D(X)` has a right adjoint `Q` (`adj : i ⊣
 def qcHomIso {X : AlgebraicSpaces B S hS} {Q : D B S hS X ⥤ (Spaces.Dqc X).FullSubcategory}
     (adj : (Spaces.Dqc X).ι ⊣ Q) (E : (Spaces.Dqc X).FullSubcategory)
     {R : (Spaces.Dqc X).FullSubcategory ⥤ (Spaces.Dqc X).FullSubcategory}
-    (adjR : tensorQcRight (tag08F5 B S hS) E ⊣ R) : R ≅ qcHom adj E :=
-  tensorQcRightAdjointIsoQcHom (tag08F5 B S hS) adj E adjR
+    (adjR : tensorQcRight E ⊣ R) : R ≅ qcHom adj E :=
+  tensorQcRightAdjointIsoQcHom adj E adjR
 
 /-- **Lemma 2.11** (`lem:internal_hom`), "in particular", unconditional, as stated: in the
 situation of `qcHomIso`, if `R𝓗om(i E, i L)` has quasi-coherent cohomology, then
@@ -132,10 +137,10 @@ def qcHomIsoSheafHomObj {X : AlgebraicSpaces B S hS}
     {Q : D B S hS X ⥤ (Spaces.Dqc X).FullSubcategory} (adj : (Spaces.Dqc X).ι ⊣ Q)
     (E : (Spaces.Dqc X).FullSubcategory)
     {R : (Spaces.Dqc X).FullSubcategory ⥤ (Spaces.Dqc X).FullSubcategory}
-    (adjR : tensorQcRight (tag08F5 B S hS) E ⊣ R) (L : (Spaces.Dqc X).FullSubcategory)
+    (adjR : tensorQcRight E ⊣ R) (L : (Spaces.Dqc X).FullSubcategory)
     (hEL : Spaces.Dqc X (sheafHomObj E.obj L.obj)) :
     (Spaces.Dqc X).ι.obj (R.obj L) ≅ sheafHomObj E.obj L.obj :=
-  tensorQcRightAdjointObjIsoSheafHomObjOfDqc (tag08F5 B S hS) adj E adjR L hEL
+  tensorQcRightAdjointObjIsoSheafHomObjOfDqc adj E adjR L hEL
 
 /-- **Lemma 2.11** (`lem:internal_hom`), last sentence, unconditional, as stated: in the
 situation of `qcHomIso`, for `E` pseudo-coherent and `L ∈ D^+_qc(X)`,
@@ -147,10 +152,10 @@ def qcHomIsoSheafHomObjOfIsPseudoCoherent {X : AlgebraicSpaces B S hS}
     {Q : D B S hS X ⥤ (Spaces.Dqc X).FullSubcategory} (adj : (Spaces.Dqc X).ι ⊣ Q)
     (E : (Spaces.Dqc X).FullSubcategory)
     {R : (Spaces.Dqc X).FullSubcategory ⥤ (Spaces.Dqc X).FullSubcategory}
-    (adjR : tensorQcRight (tag08F5 B S hS) E ⊣ R) (hE : IsPseudoCoherent X E.obj)
+    (adjR : tensorQcRight E ⊣ R) (hE : IsPseudoCoherent X E.obj)
     (L : (Spaces.Dqc X).FullSubcategory) (hL : DplusQc X L.obj) :
     (Spaces.Dqc X).ι.obj (R.obj L) ≅ sheafHomObj E.obj L.obj :=
-  tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent (tag08F5 B S hS) (tag0A8A B S hS) adj E
+  tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent (tag0A8A B S hS) adj E
       adjR hE L hL
 
 /-- **Lemma 2.11** (`lem:internal_hom`), unconditional, for `X` quasi-compact and
@@ -164,9 +169,9 @@ def tensorQcRightAdjointIsoQcHomUnconditional (hZ : B.Contains (⊤_ Scheme.{u})
     (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (E : (Spaces.Dqc X).FullSubcategory)
     {R : (Spaces.Dqc X).FullSubcategory ⥤ (Spaces.Dqc X).FullSubcategory}
-    (adjR : tensorQcRight (tag08F5 B S hS) E ⊣ R) :
+    (adjR : tensorQcRight E ⊣ R) :
     R ≅ qcHom (coheratorAdj (tag0CR4 B S hS) hZ X hqc hqs) E :=
-  tensorQcRightAdjointIsoQcHom (tag08F5 B S hS) _ E adjR
+  tensorQcRightAdjointIsoQcHom _ E adjR
 
 /-- **Lemma 2.11** (`lem:internal_hom`) with its last sentence, unconditional, for `X`
 quasi-compact and quasi-separated: for `E` pseudo-coherent and `L ∈ D^+_qc(X)`,
@@ -179,10 +184,10 @@ def tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherentUnconditional (hZ : B
     {X : AlgebraicSpaces B S hS} (hqc : IsQuasiCompactSpace B S hS X.1)
     (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (E : (Spaces.Dqc X).FullSubcategory)
     {R : (Spaces.Dqc X).FullSubcategory ⥤ (Spaces.Dqc X).FullSubcategory}
-    (adjR : tensorQcRight (tag08F5 B S hS) E ⊣ R) (hE : IsPseudoCoherent X E.obj)
+    (adjR : tensorQcRight E ⊣ R) (hE : IsPseudoCoherent X E.obj)
     (L : (Spaces.Dqc X).FullSubcategory) (hL : DplusQc X L.obj) :
     (Spaces.Dqc X).ι.obj (R.obj L) ≅ sheafHomObj E.obj L.obj :=
-  tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent (tag08F5 B S hS) (tag0A8A B S hS)
+  tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent (tag0A8A B S hS)
     (coheratorAdj (tag0CR4 B S hS) hZ X hqc hqs) E adjR hE L hL
 
 /-! ### Lemma 2.16 (1) -/
@@ -198,9 +203,9 @@ theorem isIso_qcHomPullbackMap_coheratorAdj_of_perf_unconditional (hZ : B.Contai
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
     (E G : (Spaces.Dqc X).FullSubcategory) (hE : Spaces.Perf X E.obj) :
-    IsIso (qcHomPullbackMap (tag08F4 B S hS) f (coheratorAdj (tag0CR4 B S hS) hZ X hXqc hXqs)
+    IsIso (qcHomPullbackMap f (coheratorAdj (tag0CR4 B S hS) hZ X hXqc hXqs)
       (coheratorAdj (tag0CR4 B S hS) hZ Y hYqc hYqs) E G) :=
-  isIso_qcHomPullbackMap_coheratorAdj_of_perf (tag08F4 B S hS) (tag0A8A B S hS) (tag08I3Perfect B S
+  isIso_qcHomPullbackMap_coheratorAdj_of_perf (tag0A8A B S hS) (tag08I3Perfect B S
       hS)
     (tag0CR4 B S hS) hZ f hXqc hXqs hYqc hYqs E G hE
 
@@ -224,11 +229,11 @@ theorem exists_coherator_affine_unconditional (T₀ : BigFppfOver B S hS)
 theorem tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity_unconditional {X :
     AlgebraicSpaces B S hS}
     {Q : D B S hS X ⥤ (Spaces.Dqc X).FullSubcategory} (adj : (Spaces.Dqc X).ι ⊣ Q) :
-    Nonempty (tensorQcRight (tag08F5 B S hS) (zeroQc X) ⊣ qcHom adj (zeroQc X)) ∧
+    Nonempty (tensorQcRight (zeroQc X) ⊣ qcHom adj (zeroQc X)) ∧
       IsPseudoCoherent X (zeroQc X).obj ∧ DplusQc X (zeroQc X).obj ∧
       Nonempty ((Spaces.Dqc X).ι.obj ((qcHom adj (zeroQc X)).obj (zeroQc X)) ≅
         sheafHomObj (zeroQc X).obj (zeroQc X).obj) :=
-  tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity (tag08F5 B S hS) (tag0A8A B S
+  tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity (tag0A8A B S
       hS) adj
 
 end RelativeFM.SpacesVerified

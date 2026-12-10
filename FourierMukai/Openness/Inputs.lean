@@ -11,7 +11,7 @@ import FourierMukai.BaseChange.BoundedCoherent.Coherent
 Guisado Villalgordo–Lank (GL26), **Remark 2.7** (`rem:rel_perfect_is_free`): the AxiomMath
 theorem that `FourierMukai/Openness/RelativelyPerfectFreeQc.lean` uses, that the import list does
 not provide and that is not already tagged elsewhere in the tree.  Its statement is AxiomMath's
-verbatim (conventions of `FourierMukai/AlgebraicSpace/Inputs.lean`, CLAUDE.md "Building");
+verbatim (conventions of `results/STACKS_POLICY.md`, CLAUDE.md "Building");
 `FourierMukaiFull` discharges it.
 
 * `ProperPushforwardMinusCohInput` — Stacks: 08GK, 0GG5 (way-out form); AxiomMath declaration:

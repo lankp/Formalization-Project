@@ -44,8 +44,10 @@ this proves `QuasiAffinePushReflectsBoundedStatement`
 *Affine `p`.*  On `D_qc(P)`, `Rp_*` preserves `D^{≤ n}` (Stacks 08F7/073H, `AffinePushIsLEInput`,
 applied to `Rp_*` as a right derived functor of `p_*`: `pushUnit`) and `D^{≥ n}`
 (`isGE_push`), and it reflects zero objects (Stacks 0E4R,
-`Conservative.AffinePushforwardConservativeInput`); `D_qc(P)` is stable under the truncations
-(Stacks 06UQ: `QuasiPerfect.QcohTruncLEInput`, `Tag06UQInput`).  By `isLE_of_isLE_obj` and
+`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`); `D_qc(P)` is
+stable under the truncations
+(Stacks 06UQ: `QuasiPerfect.QcohTruncLEInput`,
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`).  By `isLE_of_isLE_obj` and
 `isGE_of_isGE_obj` (`FourierMukai/RelativelyPerfect/Bounded.lean`), `Rp_*` reflects `D^{≤ n}` and
 `D^{≥ n}` on `D_qc(P)`.  GL26 says: "`Rf'_*` is conservative and `t`-exact".
 
@@ -62,9 +64,13 @@ and `Lj^*` commutes with cohomology sheaves (`j` is étale), so `Rj_*E ∈ D^b_q
 
 ## Assumptions
 
-AxiomMath theorems only, as tagged inputs: `Tag06UQInput`, `Tag08F4Input`, `Tag08FAInput`,
+AxiomMath theorems only, as tagged inputs:
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `QuasiPerfect.QcohTruncLEInput`, `AffinePushIsLEInput`,
-`Conservative.AffinePushforwardConservativeInput`, `LP26.OpenImmersionCounitInput`.
+`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`,
+`LP26.OpenImmersionCounitInput`.
 -/
 
 noncomputable section
@@ -161,14 +167,13 @@ end RightDerived
 
 /-- **`Rp_*` reflects boundedness on `D_qc` for `p` affine** (GL26, proof of Lemma 4.4: "`Rf'_*` is
 conservative and `t`-exact", Stacks 0E4R and 073H). -/
-theorem pushReflectsBounded_of_isAffineHom (h06UQ : Tag06UQInput B S hS)
+theorem pushReflectsBounded_of_isAffineHom
     (htr : QuasiPerfect.QcohTruncLEInput B S hS) (hle : AffinePushIsLEInput B S hS)
-    (haff : Conservative.AffinePushforwardConservativeInput B S hS)
     {P X : AlgebraicSpaces B S hS} (p : P ⟶ X) (hp : IsAffineHom B S hS p.hom) :
     PushReflectsBounded p := by
   intro E hE h
   obtain ⟨⟨a, b, ha, hb⟩, -⟩ := (Perfectness.dbqc_iff _).1 h
-  have := Dqc_isTriangulated h06UQ P
+  have := Dqc_isTriangulated P
   have : (Dqc P).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived P
   have htr' : ∀ (K : D B S hS P) (n : ℤ), Dqc P K →
       Dqc P ((DerivedCategory.TStructure.t.truncLE n).obj K) ∧
@@ -182,7 +187,8 @@ theorem pushReflectsBounded_of_isAffineHom (h06UQ : Tag06UQInput B S hS)
   have hge' : ∀ (K : D B S hS P) (n : ℤ), Dqc P K → K.IsGE n → ((push p).obj K).IsGE n :=
     fun K n _ hn => isGE_push p K n hn
   have hzero : ∀ K : D B S hS P, Dqc P K → IsZero ((push p).obj K) → IsZero K :=
-    fun K hK hz => haff p hp K hK hz
+    fun K hK hz => AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom
+      B S hS p hp K hK hz
   exact (Perfectness.dbqc_iff _).2 ⟨⟨a, b,
     isGE_of_isGE_obj DerivedCategory.TStructure.t DerivedCategory.TStructure.t (push p) (Dqc P)
       htr' hle' hge' hzero E hE a ha,
@@ -194,7 +200,7 @@ theorem pushReflectsBounded_of_isAffineHom (h06UQ : Tag06UQInput B S hS)
 /-- **`Rj_*` reflects boundedness for `j` an open immersion**: `E ≅ Lj^* Rj_* E`
 (`LP26.OpenImmersionCounitInput`) and `Lj^*` preserves `D^b_qc` (`j` is étale).  For every
 `E ∈ D(𝒪_Y)`. -/
-theorem pushReflectsBounded_of_isOpenImmersion (h08F4 : Tag08F4Input B S hS)
+theorem pushReflectsBounded_of_isOpenImmersion
     (hcounit : LP26.OpenImmersionCounitInput B S hS) {Y P : AlgebraicSpaces B S hS} (j : Y ⟶ P)
     (hj : IsOpenImmersion B S hS j.hom) : PushReflectsBounded j := by
   intro E _ h
@@ -207,7 +213,7 @@ theorem pushReflectsBounded_of_isOpenImmersion (h08F4 : Tag08F4Input B S hS)
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hq⟩ := h
   exact ⟨⟨⟨a, fun i hi => LP26.isZero_homology_pull_of_isEtale j hét _ i (ha i hi)⟩,
     ⟨b, fun i hi => LP26.isZero_homology_pull_of_isEtale j hét _ i (hb i hi)⟩⟩,
-    h08F4 j _ hq⟩
+    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS j _ hq⟩
 
 /-! ### Lemma 4.4 -/
 
@@ -218,21 +224,20 @@ GL26's proof after Stacks 081X; that every quasi-affine morphism of qcqs spaces 
 factorization is proved in `FourierMukaiFull`, which gives GL26's Lemma 4.4
 (`QuasiAffinePushReflectsBoundedStatement`,
 `quasiAffinePushReflectsBoundedStatement_unconditional`). -/
-theorem pushReflectsBounded_comp_of_factorization (h06UQ : Tag06UQInput B S hS) (h08F4 :
-    Tag08F4Input B S hS)
-    (h08FA : Tag08FAInput B S hS) (htr : QuasiPerfect.QcohTruncLEInput B S hS)
+theorem pushReflectsBounded_comp_of_factorization
+    (htr : QuasiPerfect.QcohTruncLEInput B S hS)
     (hle : AffinePushIsLEInput B S hS)
-    (haff : Conservative.AffinePushforwardConservativeInput B S hS)
     (hcounit : LP26.OpenImmersionCounitInput B S hS) {Y P X : AlgebraicSpaces B S hS}
     (j : Y ⟶ P) (p : P ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
     (hjqc : IsQuasiCompact B S hS j.hom) (hp : IsAffineHom B S hS p.hom) :
     PushReflectsBounded (j ≫ p) := by
   intro E hE h
   have hqc : Dqc P ((push j).obj E) :=
-    h08FA j hjqc (LP26.isQuasiSeparated_of_isOpenImmersion j hj) E hE
+    AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS j hjqc
+      (LP26.isQuasiSeparated_of_isOpenImmersion j hj) E hE
   have h₁ : Dbqc X ((push p).obj ((push j).obj E)) :=
     Perfectness.dbqc_of_iso ((smallEtaleDerivedPushforwardCompIso B S hS j p).app E).symm h
-  exact pushReflectsBounded_of_isOpenImmersion h08F4 hcounit j hj E hE
-    (pushReflectsBounded_of_isAffineHom h06UQ htr hle haff p hp _ hqc h₁)
+  exact pushReflectsBounded_of_isOpenImmersion hcounit j hj E hE
+    (pushReflectsBounded_of_isAffineHom htr hle p hp _ hqc h₁)
 
 end RelativeFM.Spaces.RelPerfect

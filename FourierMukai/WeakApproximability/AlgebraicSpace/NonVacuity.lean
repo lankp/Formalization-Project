@@ -29,7 +29,9 @@ algebraic space `h_{T₀}` it represents, which is quasi-compact and quasi-separ
 The inputs are tagged AxiomMath theorems
 (`FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`,
 `FourierMukai/AlgebraicSpace/Supported/Inputs.lean`, `FourierMukai/BaseChange/Inputs.lean`,
-`Spaces.Tag06UQInput`, `Spaces.Tag08FAInput`, `Spaces.Tag08F4Input`).
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`).
 
 ## Main results
 
@@ -52,8 +54,9 @@ universe u
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -64,7 +67,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **Non-vacuity of Lemma 5.5**: on the affine space `X = h_{T₀}` (quasi-compact and
 quasi-separated), `D_qc(X)` has a compact object `G`, and
 `exists_hom_obj_shift_eq_zero_of_isCompactObject` gives `Hom(G, G[n]) = 0` for `n ≫ 0`. -/
-theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_nonVacuity (h06 : Tag06UQInput B S hS)
+theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_nonVacuity
     (hsupp : SupportTriangulatedInput B S hS) (h08F3 : Tag08F3Input B S hS)
     (hsum : SupportedDirectSumsInput B S hS) (h0AEC : Tag0AECInput B S hS)
     (h0AED : Tag0AEDInput B S hS) (h0GFD : Tag0GFDInput B S hS)
@@ -80,7 +83,7 @@ theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_nonVacuity (h06 : Tag06U
           ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G.obj ⟶ G.obj⟦n⟧, f = 0 := by
   obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ hqs (hterm B) T₀ hT₀
   obtain ⟨-, P, hP, -⟩ :=
-    dqcZ_compactlyGenerated_nonVacuity h06 hsupp h08F3 hsum h0AEC h0AED h0GFD hqs hterm T₀ hT₀
+    dqcZ_compactlyGenerated_nonVacuity hsupp h08F3 hsum h0AEC h0AED h0GFD hqs hterm T₀ hT₀
   have hG := (h09M8 (hterm B) _ hqc hqs' P.obj).2 hP
   exact ⟨hqc, hqs', P.obj, hG, exists_hom_obj_shift_eq_zero_of_isCompactObject h09M8 hbd h09MB
     (hterm B) _ hqc hqs' P.obj hG⟩
@@ -88,18 +91,18 @@ theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_nonVacuity (h06 : Tag06U
 /-- The instance arguments of `exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ` and
 `exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity` hold for every `X` and `T`, from
 Stacks 06UQ and `SupportTriangulatedInput`. -/
-theorem isTriangulated_qcohDerived_and_cohomologySupportedOn (h06 : Tag06UQInput B S hS)
+theorem isTriangulated_qcohDerived_and_cohomologySupportedOn
     (hsupp : SupportTriangulatedInput B S hS) (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1)) :
     (qcohDerived X).IsTriangulated ∧
       ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T) :=
-  ⟨isTriangulated_qcohDerived h06 _, isTriangulated_support hsupp _ _⟩
+  ⟨isTriangulated_qcohDerived _, isTriangulated_support hsupp _ _⟩
 
 /-- **Non-vacuity of Lemma 5.7**: the identity of the affine space `X = h_{T₀}` is a quasi-compact
 open immersion into a quasi-compact space, so `push_of_isOpenImmersion` applies to it. -/
-theorem push_of_isOpenImmersion_nonVacuity (h08FA : Tag08FAInput B S hS)
+theorem push_of_isOpenImmersion_nonVacuity
     (h08FB : Tag08FBInput B S hS)
-    (h08FAb : Tag08FABoundInput B S hS) (h08F4 : Tag08F4Input B S hS)
+    (h08FAb : Tag08FABoundInput B S hS)
     (h08IR : Mates.Tag08IRInput B S hS) (hTorFlat : Mates.TorIndependentOfFlatInput B S hS)
     (hTorSymm : Mates.TorIndependentSymmInput B S hS) (hempty : SupportEmptyInput B S hS)
     (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
@@ -114,7 +117,7 @@ theorem push_of_isOpenImmersion_nonVacuity (h08FA : Tag08FAInput B S hS)
   have hjqc : IsQuasiCompact B S hS j.hom := isQuasiCompact_of_isIso' (𝟙 (representedSpace T₀).1)
   have hX := isQuasiCompact_yoneda_of_compact B S hS T₀ inferInstance
   exact ⟨j, hj, hjqc, hX,
-    (push_of_isOpenImmersion h08FA h08FB h08FAb h08F4 h08IR hTorFlat hTorSymm hempty hdisj hres j
+    (push_of_isOpenImmersion h08FB h08FAb h08IR hTorFlat hTorSymm hempty hdisj hres j
       hj hjqc hX).2.2.1⟩
 
 end RelativeFM.Spaces.LP26

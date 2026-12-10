@@ -2,6 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Invariance.Perfect
+import FourierMukai.Reflexivity.Basic
+import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 import FourierMukai.Statements.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedSectionsHomology
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffinePushforwardPerfect

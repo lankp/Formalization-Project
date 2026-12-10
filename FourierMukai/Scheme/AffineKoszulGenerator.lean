@@ -14,7 +14,6 @@ universe u₁ u₂ u v
 
 noncomputable section
 
-
 attribute [local instance] HasDerivedCategory.standard
 
 /-- Multiplication by a ring element on the regular module. -/

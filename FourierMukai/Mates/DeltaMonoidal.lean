@@ -55,7 +55,8 @@ the shift by `1`) and triangulated (`Functor.IsTriangulated`).
 
 ## Inputs
 
-`Spaces.Tag08F5Input` (Stacks 08F5), `Spaces.Tag06UQInput` (Stacks 06UQ),
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5),
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory` (Stacks 06UQ),
 `Spaces.Tag0CR4Input` (Stacks 0CR4, the coherator of Lemma 2.11).
 
 ## Non-vacuity
@@ -112,11 +113,11 @@ end D
 
 section Dqc
 
-variable (h08F5 : Tag08F5Input B S hS) {X : AlgebraicSpaces B S hS} [(Dqc X).IsTriangulated]
+variable {X : AlgebraicSpaces B S hS} [(Dqc X).IsTriangulated]
 
 /-- The product of `D_qc(X)` followed by the inclusion is `⊗^L` on the included objects. -/
 def tensorQcCompιIso :
-    letI := monoidalDqc X h08F5
+    letI := monoidalDqc X
     curriedTensor (Dqc X).FullSubcategory ⋙ (Functor.whiskeringRight _ _ _).obj (Dqc X).ι ≅
       (Dqc X).ι ⋙ tensor X ⋙ (Functor.whiskeringLeft _ _ _).obj (Dqc X).ι :=
   NatIso.ofComponents
@@ -130,29 +131,29 @@ monoidal category `D_qc(X)` (`monoidalDqc`) is a `Δ`-functor of two variables, 
 inclusion `D_qc(X) ⥤ D(𝒪_X)` (`Functor.CommShift₂.ofPostcompInt`). -/
 @[instance_reducible]
 def tensorQcCommShift₂ :
-    letI := monoidalDqc X h08F5
+    letI := monoidalDqc X
     (curriedTensor (Dqc X).FullSubcategory).CommShift₂Int :=
-  letI := monoidalDqc X h08F5
+  letI := monoidalDqc X
   letI := tensorCommShift₂ X
-  Functor.CommShift₂.ofPostcompInt (tensorQcCompιIso h08F5)
+  Functor.CommShift₂.ofPostcompInt (tensorQcCompιIso)
 
 /-- The shift structure of `A ⊗^L -` on `D_qc(X)` read off `tensorQcCommShift₂` is that of
 `QuasiPerfectRest.tensorQc_commShift`. -/
 theorem tensorQcCommShift₂_commShiftObj (A : (Dqc X).FullSubcategory) :
-    (tensorQcCommShift₂ h08F5).commShiftObj A = tensorQc_commShift h08F5 A :=
+    (tensorQcCommShift₂).commShiftObj A = tensorQc_commShift A :=
   rfl
 
 /-- The shift structure of `- ⊗^L B` on `D_qc(X)` read off `tensorQcCommShift₂` is that of
 `QuasiPerfectRest.tensorQcRight_commShift`. -/
 theorem tensorQcCommShift₂_commShiftFlipObj (B' : (Dqc X).FullSubcategory) :
-    (tensorQcCommShift₂ h08F5).commShiftFlipObj B' = tensorQcRight_commShift h08F5 B' :=
+    (tensorQcCommShift₂).commShiftFlipObj B' = tensorQcRight_commShift B' :=
   rfl
 
 end Dqc
 
 /-! ### Lemma 2.13, "closed `Δ`-category" -/
 
-variable (h08F5 : Tag08F5Input B S hS) (h06 : Tag06UQInput B S hS) (h0CR4 : Tag0CR4Input B S hS)
+variable (h0CR4 : Tag0CR4Input B S hS)
 
 include h0CR4 in
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), "closed `Δ`-category": for a quasi-compact
@@ -167,16 +168,16 @@ Lipman (3.6.7)(c) and Definition 3.5.1, with product `⊗^L` and internal Hom `�
   (`monoidalClosedDqcOfQcqs`). -/
 @[paper GL26 "lem:spacey_Lipman_Hashimoto" "(closed Δ-category)"]
 theorem closedDeltaCategory_dqc {hZ : B.Contains (⊤_ Scheme.{u})} (X : Sp B S hS hZ) :
-    letI := Dqc_isTriangulated h06 X.obj
-    letI := monoidalDqc X.obj h08F5
-    letI := tensorQcCommShift₂ h08F5 (X := X.obj)
+    letI := Dqc_isTriangulated X.obj
+    letI := monoidalDqc X.obj
+    letI := tensorQcCommShift₂ (X := X.obj)
     Nonempty (SymmetricCategory (Dqc X.obj).FullSubcategory) ∧
       (∀ A, ((curriedTensor (Dqc X.obj).FullSubcategory).obj A).IsTriangulated) ∧
       (∀ B', ((curriedTensor (Dqc X.obj).FullSubcategory).flip.obj B').IsTriangulated) ∧
       Nonempty (MonoidalClosed (Dqc X.obj).FullSubcategory) :=
-  letI := Dqc_isTriangulated h06 X.obj
-  ⟨⟨symmetricDqc X.obj h08F5⟩, fun A ↦ tensorQc_isTriangulated h08F5 A,
-    fun B' ↦ tensorQcRight_isTriangulated h08F5 B',
-    ⟨monoidalClosedDqcOfQcqs h08F5 h0CR4 hZ X.obj X.property.1 X.property.2⟩⟩
+  letI := Dqc_isTriangulated X.obj
+  ⟨⟨symmetricDqc X.obj⟩, fun A ↦ tensorQc_isTriangulated A,
+    fun B' ↦ tensorQcRight_isTriangulated B',
+    ⟨monoidalClosedDqcOfQcqs h0CR4 hZ X.obj X.property.1 X.property.2⟩⟩
 
 end RelativeFM.Spaces.Mates

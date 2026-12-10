@@ -41,13 +41,10 @@ The proof is the paper's, over affine étale charts (`s : U ⟶ X`, `t : V ⟶ Y
   compactification by a projective scheme (`exists_compactification_dplusCoh_upperShriek`: Stacks
   0E6E, 0AU1), hence for every one (`nonempty_upperShriek_iso`).
 
-Inputs discharged here: `CoherentEtaleChartInput` (`coherentEtaleChart`, AxiomMath's
-`isCoherent_of_isCoherent_etaleModulePullback_chartToSpace`, verbatim); `CoherentPullbackInput`
-is `coherentPullback` (`Projective.lean`).  Nothing is assumed: every input is an AxiomMath theorem.
+Nothing is assumed: every input is an AxiomMath theorem.
 
 ## Main results
 
-* `coherentEtaleChart`: `CoherentEtaleChartInput`, discharged (Stacks 07UB (1) ⇔ (5)).
 * `exists_affine_surjective_chart`: An affine étale chart surjective on points.
 * `exists_noetherian_chart`: Chart data.
 * `nonempty_compactification_p_comp_j`: The third compactification in the data defining `ρ`: for
@@ -70,13 +67,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-variable (B S hS) in
-/-- **`CoherentEtaleChartInput`, discharged** (Stacks 07UB (1) ⇔ (5)): AxiomMath's
-`isCoherent_of_isCoherent_etaleModulePullback_chartToSpace`, verbatim. -/
-theorem coherentEtaleChart : Spaces.Coherence.CoherentEtaleChartInput B S hS :=
-  fun X _ U hsurj M hM h => isCoherent_of_isCoherent_etaleModulePullback_chartToSpace B S hS X U
-    hsurj M hM h
 
 /-- **An affine étale chart surjective on points** of a quasi-compact algebraic space
 (Stacks 03H6 for quasi-compact spaces: AxiomMath's
@@ -207,7 +197,7 @@ the compactification), and `s' ∘ t` is an étale chart of `Y`, surjective, alo
 descends (Stacks 07UB). -/
 @[paper GL26 "lem:upper_shriek_coherent_cohomology"]
 theorem upperShriekPreservesDplusCohStatement_holds :
-    Reflexive.UpperShriekPreservesDplusCohStatement hZ (tag08FA B S hS) (tag08F4 B S hS)
+    Reflexive.UpperShriekPreservesDplusCohStatement hZ
     (tag0E55 B S hS) (quasiCompactSource B S hS) := by
   intro Y X f hf c E hE
   have hXN : IsNoetherian B S hS hZ X.1 := hf.noetherian_target
@@ -225,8 +215,8 @@ theorem upperShriekPreservesDplusCohStatement_holds :
   let cB := compactificationBaseChange sq c
   let F := (pullQc s).obj E
   have hF : Spaces.Coherence.DplusCoh (chartSpace B S hS X Us) F.obj :=
-    Spaces.Coherence.dplusCoh_pull_of_isFlat (flatPullbackExact B S hS) (coherentOfIso B S hS)
-      (coherentPullback B S hS) s hsf hUN.2.2 hE
+    Spaces.Coherence.dplusCoh_pull_of_isFlat (coherentOfIso B S hS)
+      s hsf hUN.2.2 hE
   have h23 := isIso_shriekBaseChange_app_of_isEtale sq c hXN hUN hsf hsét hsqa E ⟨hE.1, E.property⟩
   -- `Y' = Y ×_X U` is Noetherian and `f' : Y' ⟶ U` is locally of finite type
   have hsnd : IsQcqsHom hZ (pullback.snd f s) :=
@@ -266,14 +256,13 @@ theorem upperShriekPreservesDplusCohStatement_holds :
       ((pull (chartToSpace B S hS Y Uy)).obj ((upperShriek c hXN.1 hXN.2.1).obj E).obj) :=
     dplusCoh_of_iso ((ObjectProperty.ι _).mapIso
       ((quasicoherentDerivedModulePullbackCompIso tV (pullback.fst f s)).app _)) h2
-  exact Spaces.Coherence.dplusCoh_of_pull_chart (flatPullbackExact B S hS)
-    (coherentOfIso B S hS) (flatPullbackSupport B S hS) (supportEmpty B S hS)
-    (coherentEtaleChart B S hS) Y Uy hwsurj hYN.2.2
+  exact Spaces.Coherence.dplusCoh_of_pull_chart
+    (coherentOfIso B S hS) (supportEmpty B S hS)
+    Y Uy hwsurj hYN.2.2
     ((upperShriek c hXN.1 hXN.2.1).obj E).property h3
 
 end RelativeFM.SpacesVerified.Duality
 
-#print axioms RelativeFM.SpacesVerified.Duality.coherentEtaleChart
 #print axioms RelativeFM.SpacesVerified.Duality.exists_affine_surjective_chart
 #print axioms RelativeFM.SpacesVerified.Duality.exists_noetherian_chart
 #print axioms RelativeFM.SpacesVerified.Duality.nonempty_compactification_p_comp_j

@@ -242,12 +242,6 @@ noncomputable def toPaperSetup44OfCompactHomZeroAtTop
       G'_eventual := hG'
       m := S.m
       jStar_G'_mem := S.jStar_G'_mem
-      normalized_biproduct := S.normalized_biproduct
-      G_compact := isCompactAb_normalizedGenerator S.R S.G' S.GU S.m
-        S.G'_compact hGUcompact
-      G_paperGenerates := (isPaperGenerator_biprod_shift_jShriek S.R S.G' S.GU S.m
-        S.G'_paperGenerates).1
-      tD_compactlyGenerated := S.tD_compactlyGenerated
       tZ_compactlyGenerated := S.tZ_compactlyGenerated
       tU_compactlyGenerated := S.tU_compactlyGenerated
       tD_glued := le_zero_eq_gluedLe_of_le_zero_eq_coprod S.R S.tD S.tZ S.tU S.G' S.GU S.m

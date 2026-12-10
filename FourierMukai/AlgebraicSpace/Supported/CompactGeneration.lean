@@ -53,7 +53,8 @@ direct sums indexed by `Type u`; the preferred class is therefore taken for the 
 * "Perfect" is AxiomMath's `RingedSite.IsPerfect` on the small étale ringed site, which is
   the repository's `Spaces.Perf X` (Stacks 08G5) by definition (`perf_iff`).
 * `D_{qc,Z}(X)` is pretriangulated through two `Prop` instances, `(qcohDerived X).IsTriangulated`
-  (Stacks 06UQ, `Spaces.Tag06UQInput`, proved in `FourierMukaiFull`) and
+  (Stacks 06UQ, `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`, proved in
+  `FourierMukaiFull`) and
   `(CohomologySupportedOn … Z).IsTriangulated` (`SupportTriangulatedInput`); the statements
   take them as instance arguments, which `isTriangulated_qcohDerived` and
   `isTriangulated_support` produce from the inputs.
@@ -67,7 +68,9 @@ direct sums indexed by `Type u`; the preferred class is therefore taken for the 
 
 The tagged AxiomMath inputs of `FourierMukai/AlgebraicSpace/Supported/Inputs.lean` (08F3, 0AEC,
 0AED, 0GFD, the direct-sum and triangulated remarks preceding 0AED, and, for non-vacuity only, 03JX
-and `BigFppfSite.contains_terminal`) and `Spaces.Tag06UQInput`; all are AxiomMath theorems, to be
+and `BigFppfSite.contains_terminal`) and
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`; all are AxiomMath theorems,
+to be
 discharged in `FourierMukaiFull`.  No other assumption.
 -/
 
@@ -83,8 +86,9 @@ universe u
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -100,7 +104,7 @@ abbrev DqcZ (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) : Type (u
 
 /-- The inclusion `D_{qc,T}(X) ⥤ D(X)` (AxiomMath's `quasicoherentDerivedSupportedOnι`). -/
 abbrev ιZ (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
-    DqcZ X T ⥤ DerivedCategory (Modules.{u, u} B S hS X.1 X.2) :=
+    DqcZ X T ⥤ DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2) :=
   (qcSupportedOn X T).ι ⋙ ObjectProperty.ι _
 
 /-- The inclusion `D_{qc,T}(X) ⥤ D(X)` is fully faithful. -/
@@ -118,23 +122,24 @@ instance (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) : (ιZ X T).
 `Spaces.DqcSupported X T`: an object `E` of `D(X)` lies in `DqcSupported X T` iff it is the
 underlying object of an object of `D_{qc,T}(X)`. -/
 theorem dqcSupported_iff_exists (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)) :
     DqcSupported X T E ↔ ∃ F : DqcZ X T, (ιZ X T).obj F = E :=
   ⟨fun hE => ⟨⟨⟨E, hE.1⟩, hE.2⟩, rfl⟩, by rintro ⟨F, rfl⟩; exact ⟨F.obj.property, F.property⟩⟩
 
 /-- "Perfect" in `dqcZ_compactlyGenerated` is the repository's `Spaces.Perf X`. -/
 theorem perf_iff (X : AlgebraicSpaces B S hS)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)) :
     Perf X E ↔ (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E :=
   Iff.rfl
 
 /-! ### Triangulated structure -/
 
-/-- `D_qc(X)` is a triangulated subcategory (Stacks 06UQ, `Spaces.Tag06UQInput`), in the
-spelling of the instance arguments of this file. -/
-theorem isTriangulated_qcohDerived (h : Tag06UQInput B S hS) (X : AlgebraicSpaces B S hS) :
+/-- `D_qc(X)` is a triangulated subcategory (Stacks 06UQ, AxiomMath's
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`), in the spelling of the
+instance arguments of this file. -/
+theorem isTriangulated_qcohDerived (X : AlgebraicSpaces B S hS) :
     (qcohDerived X).IsTriangulated :=
-  h X.1 X.2
+  AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory B S hS X.1 X.2
 
 /-- `D_T(X)` is a triangulated subcategory (`SupportTriangulatedInput`). -/
 theorem isTriangulated_support (h : SupportTriangulatedInput B S hS)
@@ -216,7 +221,7 @@ theorem isCompactObject_iff_perf (h0AED : Tag0AEDInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
-    {E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} (hE : DqcSupported X T E) :
+    {E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)} (hE : DqcSupported X T E) :
     IsCompactObject.{u} (⟨⟨E, hE.1⟩, hE.2⟩ : DqcZ X T) ↔ Perf X E :=
   h0AED hZ X hXqc hXqs T hT hTc _
 
@@ -333,7 +338,7 @@ theorem isAffine_terminal : IsAffine (⊤_ Scheme.{u}) :=
 `Z = |X|`, every hypothesis of `dqcZ_compactlyGenerated` (including its two instance arguments, from
 06UQ and `SupportTriangulatedInput`) is met, and the lemma applies: `D_{qc,|X|}(X)` has small direct
 sums and a compact perfect generator. -/
-theorem dqcZ_compactlyGenerated_nonVacuity (h06 : Tag06UQInput B S hS)
+theorem dqcZ_compactlyGenerated_nonVacuity
     (hsupp : SupportTriangulatedInput B S hS)
     (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
     (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h0GFD : Tag0GFDInput B S hS)
@@ -343,7 +348,7 @@ theorem dqcZ_compactlyGenerated_nonVacuity (h06 : Tag06UQInput B S hS)
       ∃ P : DqcZ (representedSpace T₀) Set.univ,
         (smallEtaleRingedSite B S hS (representedSpace T₀).1 (representedSpace T₀).2).IsPerfect
           ((ιZ _ _).obj P) ∧ IsCompactObject.{u} P := by
-  have := isTriangulated_qcohDerived h06 (representedSpace T₀)
+  have := isTriangulated_qcohDerived (representedSpace T₀)
   have := isTriangulated_support hsupp (representedSpace T₀) Set.univ
   obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ hqs (hterm B) T₀ hT₀
   obtain ⟨hcop, ⟨P, hP, hPc, -, -⟩, -⟩ :=

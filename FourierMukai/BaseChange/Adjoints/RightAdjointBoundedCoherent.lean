@@ -147,7 +147,7 @@ Setup 2.20 (`S'` Noetherian, `f_i` proper flat), for `K ∈ D_qc(Y₁ ×_{S'} Y�
 relatively perfect over `Y₂`, the kernel `K' = 𝐑𝓗om(K, (f'₁)^×𝒪_{Y₂})` of the right adjoint of
 `Φ_K` is bounded and pseudo-coherent.  `𝐑𝓗om` is `qcHom adjZ` for any coherator `adjZ` (Lemma
 2.11); `f'₁ = pullback.snd f₁ f₂`.  GL26: from Lemma 5.15 and `lem:quasi-perfect_bounded`. -/
-def RightAdjointKernelBoundedPseudoCoherentStatement (h08FA : Tag08FAInput B S hS) (h0E55 :
+def RightAdjointKernelBoundedPseudoCoherentStatement (h0E55 :
     Tag0E55Input B S hS) :
     Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
@@ -160,10 +160,10 @@ def RightAdjointKernelBoundedPseudoCoherentStatement (h08FA : Tag08FAInput B S h
         {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
         (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q),
         Dbqc _ ((qcHom adjZ K).obj
-            ((upperTimes h08FA h0E55 (pullback.snd f₁ f₂) hp).obj
+            ((upperTimes h0E55 (pullback.snd f₁ f₂) hp).obj
               (QuasiPerfectRest.structureQcObj Y₂))).obj ∧
           IsPseudoCoherent _ ((qcHom adjZ K).obj
-            ((upperTimes h08FA h0E55 (pullback.snd f₁ f₂) hp).obj
+            ((upperTimes h0E55 (pullback.snd f₁ f₂) hp).obj
               (QuasiPerfectRest.structureQcObj Y₂))).obj
 
 /-! ### Corollary 9.4 -/
@@ -172,10 +172,9 @@ section Proof
 
 variable (hassoc : Mates.PullTensorAssocInput B S hS)
   (hbraid : Mates.PullTensorBraidingInput B S hS)
-  (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS) (h08FA : Tag08FAInput B S hS)
   (h08IN : BaseChange.Tag08INInput B S hS) (h0E55 : Tag0E55Input B S hS)
   (hT : Mates.TensorHomDiagonalPerfectInput B S hS) (h0A8A : Tag0A8AInput B S hS)
-  (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
+  (h08F3 : Supported.Tag08F3Input B S hS)
   (h09M8 : LP26.Tag09M8Input B S hS) (hsuppT : Supported.SupportTriangulatedInput B S hS)
   (h0AEC : Supported.Tag0AECInput B S hS) (h0AED : Supported.Tag0AEDInput B S hS)
   (hPq : LP26.PerfectQcohInput B S hS) (h0CR4 : Tag0CR4Input B S hS)
@@ -194,7 +193,7 @@ variable (hassoc : Mates.PullTensorAssocInput B S hS)
 set_option maxHeartbeats 800000 in
 -- Elaborating this proof (large instance terms) exceeds the default limits.
 set_option maxRecDepth 8000 in
-include hassoc hbraid h08F4 h08F5 h08FA h08IN h0E55 hT h0A8A h06 h08F3 h09M8 hsuppT h0AEC h0AED hPq
+include hassoc hbraid h08IN h0E55 hT h0A8A h08F3 h09M8 hsuppT h0AEC h0AED hPq
   h0CR4 h08FAb htr h09JB hGEt hpt h08IK h08IKp h08H4 h08HP h073B hqcs hiso hle h08GK hps hft
   hN h62 in
 /-- **Corollary 9.4** (`cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`), **from
@@ -205,7 +204,7 @@ proof (module docstring): Proposition 5.12 identifies the right adjoint with
 (Proposition 6.2, `h62`, proved: `Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`);
 then the argument of Proposition 6.8, (1) ⇒ (2), for the transform from `Y₂` to `Y₁`. -/
 theorem rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel (h93 :
-    RightAdjointKernelBoundedPseudoCoherentStatement h08FA h0E55) :
+    RightAdjointKernelBoundedPseudoCoherentStatement h0E55) :
     RightAdjointPreservesDbCohStatement B S hS := by
   intro hZ S' Y₁ Y₂ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc _ h2 F e R adj A hA
   have hY₁ := isNoetherianSpace_of_isProperHom hN hZ f₁ hS' hf₁
@@ -221,21 +220,21 @@ theorem rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel (h93 :
     (h62 hZ _ hY₂ hW (isProperHom_snd hf₁) K hKm).1.1 h2
   -- Proposition 5.12 at `G = 𝒪`: the right adjoint is `Φ_{K'}`
   have h512 := isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect (hassoc := hassoc) (hbraid :=
-      hbraid) (h08F4 := h08F4)
-    (h08F5 := h08F5) (h08FA := h08FA) (h0E55 := h0E55) (h08IN := h08IN) (hT := hT) (h0A8A := h0A8A)
-    (h06 := h06) (h08F3 := h08F3) (h09M8 := h09M8) (hsuppT := hsuppT) (h0AEC := h0AEC)
+      hbraid)
+    (h0E55 := h0E55) (h08IN := h08IN) (hT := hT) (h0A8A := h0A8A)
+    (h08F3 := h08F3) (h09M8 := h09M8) (hsuppT := hsuppT) (h0AEC := h0AEC)
     (h0AED := h0AED) (hPq := hPq) (pullback.snd f₁ f₂) hp₂ hY₂.1 adjZ adjY₂ Kq hqp
     (QuasiPerfectRest.structureQcObj Y₂)
-  have h512' : ∀ A, IsIso (tensorComparisonQc hassoc hbraid h08F4 h08F5 h08FA h08IN
+  have h512' : ∀ A, IsIso (tensorComparisonQc hassoc hbraid h08IN
       (pullback.snd f₁ f₂) h0E55 hp₂ adjZ Kq (QuasiPerfectRest.structureQcObj Y₂) A) := fun A =>
-    NatIso.isIso_app_of_isIso (tensorComparisonQcNatTrans hassoc hbraid h08F4 h08F5 h08FA h08IN
+    NatIso.isIso_app_of_isIso (tensorComparisonQcNatTrans hassoc hbraid h08IN
       (pullback.snd f₁ f₂) h0E55 hp₂ adjZ Kq (QuasiPerfectRest.structureQcObj Y₂)) A
-  let K' := (qcHom adjZ Kq).obj ((upperTimes h08FA h0E55 (pullback.snd f₁ f₂) hp₂).obj
+  let K' := (qcHom adjZ Kq).obj ((upperTimes h0E55 (pullback.snd f₁ f₂) hp₂).obj
     (QuasiPerfectRest.structureQcObj Y₂))
-  let adj₀ := transformAdjOfIso hassoc hbraid h08F4 h08F5 h08FA h08IN h0E55 (pullback.fst f₁ f₂)
+  let adj₀ := transformAdjOfIso hassoc hbraid h08IN h0E55 (pullback.fst f₁ f₂)
     (pullback.snd f₁ f₂) (hp₂ := hp₂) adjZ Kq hp₁.qc hp₁.qs
     h512' K' (Iso.refl _)
-  let iF : F ≅ transform h08F4 h08F5 h08FA (pullback.fst f₁ f₂) (pullback.snd f₁ f₂) hp₂.qc hp₂.qs
+  let iF : F ≅ transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂) hp₂.qc hp₂.qs
       Kq := (((Dqc Y₂).fullyFaithfulι.whiskeringRight _).preimageIso e)
   let iR := adj.rightAdjointUniq (adj₀.ofNatIsoLeft iF.symm)
   refine (DbCoh Y₁).prop_of_iso ((Dqc Y₁).ι.mapIso (iR.app A)).symm ?_
@@ -243,8 +242,7 @@ theorem rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel (h93 :
     (tensorObj K'.obj ((pull (pullback.snd f₁ f₂)).obj A.obj)))
   -- `K'` is `f'₁`-perfect: Lemma 5.10 and Proposition 6.2
   obtain ⟨-, hK'pc⟩ := h93 hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ Kq hKpc h2 hp₂ adjZ
-  have hB := isQuasiPerfect_sheafHomObj_upperTimes_of_perf (h08F4 := h08F4) (h08F5 := h08F5) (h08FA
-      := h08FA) (h0E55 := h0E55)
+  have hB := isQuasiPerfect_sheafHomObj_upperTimes_of_perf (h0E55 := h0E55)
     (h08IN := h08IN) (h0CR4 := h0CR4) (h0A8A := h0A8A) (h08FAb := h08FAb) (htr := htr) (hPq := hPq)
     (h09JB := h09JB) (hGEt := hGEt) (hpt := hpt) (pullback.snd f₁ f₂) hp₂ hY₂.1 hqp hKpc
     (QuasiPerfectRest.structureQcObj Y₂) (perf_structureObj Y₂)
@@ -255,8 +253,10 @@ theorem rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel (h93 :
     (h62 hZ _ hY₂ hW (isProperHom_snd hf₁) _
       (dminusCoh_of_isPseudoCoherent h08IKp hZ hW K'.property hK'pc)).1.2 hK'qp
   have hT' : DbCoh _ (tensorObj K'.obj ((pull (pullback.snd f₁ f₂)).obj A.obj)) :=
-    ⟨hK'rel.2 A.obj hA.1, isPseudoCoherent_tensorObj h08IK hZ hW h08F5 hPq h08HP h073B hqcs
-      hiso hle hpt K'.property hK'pc (h08F4 _ A.obj hA.1.2) (h08H4 _ A.obj hA.2)⟩
+    ⟨hK'rel.2 A.obj hA.1, isPseudoCoherent_tensorObj h08IK hZ hW hPq h08HP h073B hqcs
+      hiso hle hpt K'.property hK'pc
+        (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ A.obj
+        hA.1.2) (h08H4 _ A.obj hA.2)⟩
   exact dbCoh_push_of_isProper h08IK h08GK hps hft hN hZ (pullback.fst f₁ f₂) hY₁
     (isProperHom_fst hf₂) hT'
 

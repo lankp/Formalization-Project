@@ -20,14 +20,13 @@ Marks in the consumer columns: **[P]** a declaration pinned in a
 
 ## 1. Inputs of `FourierMukaiSpaces`
 
-`FourierMukaiSpaces` has 130 tagged AxiomMath inputs (`def …Input : Prop`, each an AxiomMath theorem
-outside its import closure, stated verbatim): in `FourierMukai/AlgebraicSpace/Inputs.lean`, the
-`Inputs.lean` of each area, `FourierMukai/AlgebraicSpace/Supported/DetectingInputs.lean` and
-`FourierMukai/BaseChange/TorIndependence.lean`.  All are proved: 129 in `FourierMukaiFull` by the
-AxiomMath declarations they name, and `QuasiAffineCompInput` (Stacks 03WN) in `FourierMukaiSpaces`
-itself (`Spaces.Conservative.quasiAffineComp`); the bundle `Spaces.Supported.StepInputs` is
-`SpacesVerified.stepInputs`.  `python3 scripts/verify_sources.py inputs` checks this (130 inputs and
-59 statements, all proved).  `Spaces.Supported.KoszulDetectionInput` is one of these AxiomMath
+The two AxiomMath tiers have 114 tagged AxiomMath inputs (`def …Input : Prop`, each an AxiomMath
+theorem stated verbatim): in the `Inputs.lean` of each area,
+`FourierMukai/AlgebraicSpace/Supported/DetectingInputs.lean` and
+`FourierMukai/BaseChange/TorIndependence.lean`.  All are proved in `FourierMukaiFull` by the
+AxiomMath declarations they name; the bundle `Spaces.Supported.StepInputs` is
+`SpacesVerified.stepInputs`.  `python3 scripts/verify_sources.py inputs` checks this (114 inputs and
+58 statements, all proved).  `Spaces.Supported.KoszulDetectionInput` is one of these AxiomMath
 inputs, distinct from the proved `StacksInterface.KoszulDetectionInput` of §4.  Wave A removes them,
 merging the `…Inputs.lean` modules with their `…Discharge.lean` twins so that each consumer uses the
 AxiomMath theorem by name ([`STACKS_POLICY.md`](STACKS_POLICY.md)).

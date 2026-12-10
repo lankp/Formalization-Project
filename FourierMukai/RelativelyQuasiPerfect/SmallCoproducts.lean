@@ -42,7 +42,9 @@ of `D_qc` are the perfect ones (Stacks 09M8), and `Rf_*(P ⊗^L E) ≅ Rf_*(E �
 
 ## Inputs
 
-AxiomMath inputs: `Spaces.Tag06UQInput`, `Spaces.Tag08F5Input`, `Spaces.Tag08FAInput`,
+AxiomMath inputs: `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `Duality.Tag0E55Input`, `Supported.Tag08F3Input`, `LP26.Tag09M8Input`,
 `Supported.SupportTriangulatedInput`, `Supported.Tag0AECInput`, `Supported.Tag0AEDInput`,
 `LP26.PerfectQcohInput`.  Neeman's theorem is proved in
@@ -67,8 +69,8 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h06 : Tag06UQInput B S hS) (h08F3 : Tag08F3Input B S hS) (h08F5 : Tag08F5Input B S hS)
-  (h08FA : Tag08FAInput B S hS) (h0E55 : Tag0E55Input B S hS) (h09M8 : LP26.Tag09M8Input B S hS)
+  (h08F3 : Tag08F3Input B S hS)
+  (h0E55 : Tag0E55Input B S hS) (h09M8 : LP26.Tag09M8Input B S hS)
   (hsuppT : SupportTriangulatedInput B S hS) (h0AEC : Tag0AECInput B S hS)
   (h0AED : Tag0AEDInput B S hS) (hPq : LP26.PerfectQcohInput B S hS)
 
@@ -81,9 +83,9 @@ variable {hZ} in
 def pushTensorQcHomAdj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E : (Dqc Y).FullSubcategory) :
-    tensorQcRight h08F5 E ⋙ pushQc h08FA f hf.qc hf.qs ⊣
-      upperTimes h08FA h0E55 f hf ⋙ qcHom adjY E :=
-  (tensorQcRightQcHomAdj h08F5 adjY E).comp (upperTimesAdj h08FA h0E55 f hf)
+    tensorQcRight E ⋙ pushQc f hf.qc hf.qs ⊣
+      upperTimes h0E55 f hf ⋙ qcHom adjY E :=
+  (tensorQcRightQcHomAdj adjY E).comp (upperTimesAdj h0E55 f hf)
 
 /-! ### Compact objects of `D_qc` -/
 
@@ -101,7 +103,7 @@ theorem isCompactAb_iff_perf {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompact
 /-! ### Lemma 5.11 -/
 
 variable {hZ} in
-include h06 h08F3 h08F5 h09M8 hsuppT h0AEC h0AED hPq in
+include h08F3 h09M8 hsuppT h0AEC h0AED hPq in
 /-- **Lemma 5.11** (`lem:f-quasi-perfect_via_small_coproducts`): let `f : Y ⟶ X` be a morphism of
 quasi-compact quasi-separated algebraic spaces (`IsQcqsHom hZ f`, `X` quasi-compact) and
 `E ∈ D_qc(Y)`.  Then `E` is `f`-quasi-perfect
@@ -112,14 +114,14 @@ theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom {Y X : Alge
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E : (Dqc Y).FullSubcategory) (hXqc : IsQuasiCompactSpace B S hS X.1) :
     IsQuasiPerfect f E.obj ↔ ∀ J : Type u,
-      PreservesColimitsOfShape (Discrete J) (upperTimes h08FA h0E55 f hf ⋙ qcHom adjY E) := by
-  have := Dqc_isTriangulated h06 Y
-  have := Dqc_isTriangulated h06 X
+      PreservesColimitsOfShape (Discrete J) (upperTimes h0E55 f hf ⋙ qcHom adjY E) := by
+  have := Dqc_isTriangulated Y
+  have := Dqc_isTriangulated X
   have : HasCoproducts.{u} (Dqc Y).FullSubcategory := h08F3 Y.1 Y.2
   have : HasCoproducts.{u} (Dqc X).FullSubcategory := h08F3 X.1 X.2
-  let adj := pushTensorQcHomAdj h08F5 h08FA h0E55 f hf adjY E
+  let adj := pushTensorQcHomAdj h0E55 f hf adjY E
   -- `D_qc(Y)` is compactly generated (Stacks 09IY).
-  obtain ⟨G, hG⟩ := exists_isCompactGeneratorQc h06 hsuppT h0AEC h0AED h09M8 Y hf.srcQc hZ
+  obtain ⟨G, hG⟩ := exists_isCompactGeneratorQc hsuppT h0AEC h0AED h09M8 Y hf.srcQc hZ
     hf.srcQs
   let G' : (Dqc Y).FullSubcategory := G
   have hGc : ∀ n : ℤ, SumUniverse.IsCompactAb.{u} (G'⟦n⟧) := fun n =>

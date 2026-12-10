@@ -2,6 +2,8 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Mates.Qcqs
+import FourierMukai.RelativelyPerfect.Bounded
 import FourierMukai.Duality.Chi
 import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
 import StacksFrontier.AlgebraicGeometry.Spaces.DualityBaseChangePasting
@@ -71,7 +73,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 abbrev upperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     (Spaces.Dqc X).FullSubcategory ⥤ (Spaces.Dqc Y).FullSubcategory :=
-  Spaces.Duality.upperShriek (tag08FA B S hS) (tag08F4 B S hS) (tag0E55 B S hS)
+  Spaces.Duality.upperShriek (tag0E55 B S hS)
     (quasiCompactSource B S hS) c hXqc hXqs
 
 /-- `Lj^*(A ⊗^L B) ≅ Lj^*A ⊗^L Lj^*B` on `D_qc`, as bifunctors (Stacks 07A4, AxiomMath's

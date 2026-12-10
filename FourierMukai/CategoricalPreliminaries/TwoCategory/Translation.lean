@@ -487,7 +487,6 @@ theorem isTransAdjunction_iff (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.F ⊣ g.F) :
       rw [hc] at this
       exact this
 
-
 /-- The category with translation `(C, T)` as an object of `Trans`. -/
 abbrev TransCat.of (C : Type u) [Category.{v} C] (T : C ⥤ C) : TransCat.{v, u} :=
   ⟨Cat.of C, T⟩

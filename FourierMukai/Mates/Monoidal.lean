@@ -29,7 +29,7 @@ For an algebraic space `X` (no hypothesis):
   (`Kernels.structureObj`).  Associativity, unit and symmetry constraints with the pentagon,
   triangle and hexagon identities are part of Mathlib's `MonoidalCategory`, `SymmetricCategory`.
 * `Dqc_isMonoidal`: `D_qc(X) ⊆ D(𝒪_X)` contains the unit (`Kernels.Dqc_structureObj`) and is
-  closed under `⊗^L` (Stacks 08F5, `Spaces.Tag08F5Input`).
+  closed under `⊗^L` (Stacks 08F5, `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`).
 * `monoidalDqc X h08F5`, `symmetricDqc X h08F5`: the induced symmetric monoidal structure on
   `D_qc(X)` (Mathlib's monoidal full subcategory), with `E ⊗ F = E ⊗^L F`
   (`tensorObj_monoidalDqc`, `tensorObj_monoidalDqc_eq_tensorQc`) and unit `𝒪_X`
@@ -52,12 +52,14 @@ than one monoidal structure with isomorphic tensor products).
 
 ## Assumptions
 
-None for `D(𝒪_X)`.  For `D_qc(X)`: `Spaces.Tag08F5Input` (Stacks 08F5), an AxiomMath theorem
-(`FourierMukai/AlgebraicSpace/Inputs.lean`).
+None for `D(𝒪_X)`.  For `D_qc(X)`: `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`
+(Stacks 08F5), an AxiomMath theorem
+(`FourierMukai/AlgebraicSpace/DqcFunctors.lean`).
 
 ## Non-vacuity
 
-The structures are data on categories that exist for every algebraic space; `Tag08F5Input` is the
+The structures are data on categories that exist for every algebraic space;
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` is the
 statement of an AxiomMath theorem.
 -/
 
@@ -118,9 +120,6 @@ def symmetricD : @SymmetricCategory (D B S hS X) _ (monoidalD X) :=
 
 /-! ### `D_qc(X)` -/
 
-variable (h08F5 : Tag08F5Input B S hS)
-
-include h08F5 in
 /-- `D_qc(X)` contains `𝒪_X` and is closed under `⊗^L` (Stacks 08F5): a monoidal subcategory of
 `D(𝒪_X)`. -/
 theorem Dqc_isMonoidal :
@@ -128,48 +127,49 @@ theorem Dqc_isMonoidal :
     (Dqc X).IsMonoidal :=
   letI := monoidalD X
   { prop_unit := Dqc_structureObj X
-    prop_tensor := fun E F hE hF => h08F5 X E F hE hF }
+    prop_tensor := fun E F hE hF => AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X E
+      F hE hF }
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `D_qc(X)` is a monoidal category
 with tensor product `⊗^L` and unit `𝒪_X`.  Input: Stacks 08F5. -/
 @[instance_reducible]
 def monoidalDqc : MonoidalCategory (Dqc X).FullSubcategory :=
   letI := monoidalD X
-  haveI := Dqc_isMonoidal X h08F5
+  haveI := Dqc_isMonoidal X
   inferInstance
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `D_qc(X)` is a symmetric monoidal
 category.  Input: Stacks 08F5. -/
 @[instance_reducible]
-def symmetricDqc : @SymmetricCategory (Dqc X).FullSubcategory _ (monoidalDqc X h08F5) :=
+def symmetricDqc : @SymmetricCategory (Dqc X).FullSubcategory _ (monoidalDqc X) :=
   letI := monoidalD X
   letI := symmetricD X
-  haveI := Dqc_isMonoidal X h08F5
+  haveI := Dqc_isMonoidal X
   inferInstance
 
 /-- The tensor product of `monoidalDqc` is `⊗^L`. -/
 theorem tensorObj_monoidalDqc (E F : (Dqc X).FullSubcategory) :
     (@MonoidalCategoryStruct.tensorObj (Dqc X).FullSubcategory _
-      (monoidalDqc X h08F5).toMonoidalCategoryStruct E F).obj =
+      (monoidalDqc X).toMonoidalCategoryStruct E F).obj =
       ((tensor X).obj E.obj).obj F.obj := rfl
 
 /-- The tensor product of `monoidalDqc` is the functor `tensorQc`
-(`FourierMukai/AlgebraicSpace/Inputs.lean`). -/
+(`FourierMukai/AlgebraicSpace/DqcFunctors.lean`). -/
 theorem tensorObj_monoidalDqc_eq_tensorQc (E F : (Dqc X).FullSubcategory) :
     @MonoidalCategoryStruct.tensorObj (Dqc X).FullSubcategory _
-      (monoidalDqc X h08F5).toMonoidalCategoryStruct E F = (tensorQc h08F5 E).obj F := rfl
+      (monoidalDqc X).toMonoidalCategoryStruct E F = (tensorQc E).obj F := rfl
 
 /-- The unit of `monoidalDqc` is `𝒪_X`. -/
 theorem tensorUnit_monoidalDqc :
     (@MonoidalCategoryStruct.tensorUnit (Dqc X).FullSubcategory _
-      (monoidalDqc X h08F5).toMonoidalCategoryStruct).obj = structureObj X := rfl
+      (monoidalDqc X).toMonoidalCategoryStruct).obj = structureObj X := rfl
 
 /-- The inclusion `D_qc(X) ⥤ D(𝒪_X)` is a monoidal functor. -/
 @[instance_reducible]
 def ιMonoidalDqc :
-    @Functor.Monoidal _ _ (monoidalDqc X h08F5) _ _ (monoidalD X) (Dqc X).ι :=
+    @Functor.Monoidal _ _ (monoidalDqc X) _ _ (monoidalD X) (Dqc X).ι :=
   letI := monoidalD X
-  haveI := Dqc_isMonoidal X h08F5
+  haveI := Dqc_isMonoidal X
   inferInstance
 
 end RelativeFM.Spaces.Mates

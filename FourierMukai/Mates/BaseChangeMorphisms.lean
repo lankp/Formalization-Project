@@ -70,7 +70,6 @@ universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})}
-  (h08F4 : Tag08F4Input B S hS) (h08FA : Tag08FAInput B S hS)
   (h0E55 : Duality.Tag0E55Input B S hS)
 
 section Square
@@ -85,11 +84,11 @@ with respect to the composite adjunctions `L(q')^* Lp^* ⊣ Rp_* Rq'_*` and
 @[paper GL26 "lem:pseudofunctoriality_isos_are_conjugate"]
 theorem conjugateEquiv_lam_qc (sq : CommSq p' q' q p) :
     conjugateEquiv
-        (((dqcPullPushData hZ h08F4 h08FA).adj p).comp ((dqcPullPushData hZ h08F4 h08FA).adj q'))
-        (((dqcPullPushData hZ h08F4 h08FA).adj q).comp ((dqcPullPushData hZ h08F4 h08FA).adj p'))
-        ((dqcPullPushData hZ h08F4 h08FA).lam sq).hom =
-      ((dqcPullPushData hZ h08F4 h08FA).rho sq).hom :=
-  (dqcPullPushData hZ h08F4 h08FA).conjugateEquiv_lam sq
+        (((dqcPullPushData hZ).adj p).comp ((dqcPullPushData hZ).adj q'))
+        (((dqcPullPushData hZ).adj q).comp ((dqcPullPushData hZ).adj p'))
+        ((dqcPullPushData hZ).lam sq).hom =
+      ((dqcPullPushData hZ).rho sq).hom :=
+  (dqcPullPushData hZ).conjugateEquiv_lam sq
 
 /-- **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`).  For a commutative square of
 quasi-compact quasi-separated algebraic spaces, the `^*`-`_*` base change morphism
@@ -99,8 +98,8 @@ quasi-compact quasi-separated algebraic spaces, the `^*`-`_*` base change morphi
 `Lp^* ⊣ Rp_*` (`PullPushData.theta`). -/
 @[paper GL26 "def:upper_star_lower_star_bc"]
 theorem thetaLeftMate_eq_theta_qc (sq : CommSq p' q' q p) :
-    (dqcPullPushData hZ h08F4 h08FA).thetaLeftMate sq = (dqcPullPushData hZ h08F4 h08FA).theta sq :=
-  (dqcPullPushData hZ h08F4 h08FA).thetaLeftMate_eq_theta sq
+    (dqcPullPushData hZ).thetaLeftMate sq = (dqcPullPushData hZ).theta sq :=
+  (dqcPullPushData hZ).thetaLeftMate_eq_theta sq
 
 /-- **Definition 7.14** (`def:lower_star_upper_cross_bc`).  For a commutative square of
 quasi-compact quasi-separated algebraic spaces, the `_*`-`^×` base change morphism
@@ -108,10 +107,10 @@ quasi-compact quasi-separated algebraic spaces, the `_*`-`^×` base change morph
 composite adjunctions `Lq^* Rp_* ⊣ p^× Rq_*` and `Rp'_* L(q')^* ⊣ Rq'_* (p')^×`. -/
 @[paper GL26 "def:lower_star_upper_cross_bc"]
 def upperTimesXi (sq : CommSq p' q' q p) :
-    upperTimes h08FA h0E55 p' ⋙ (dqcPullPushData hZ h08F4 h08FA).push q' ⟶
-      (dqcPullPushData hZ h08F4 h08FA).push q ⋙ upperTimes h08FA h0E55 p :=
-  (dqcPullPushData hZ h08F4 h08FA).xi sq (upperTimesAdj h08F4 h08FA h0E55 p)
-    (upperTimesAdj h08F4 h08FA h0E55 p')
+    upperTimes h0E55 p' ⋙ (dqcPullPushData hZ).push q' ⟶
+      (dqcPullPushData hZ).push q ⋙ upperTimes h0E55 p :=
+  (dqcPullPushData hZ).xi sq (upperTimesAdj h0E55 p)
+    (upperTimesAdj h0E55 p')
 
 /-- **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`).  For a commutative square of
 quasi-compact quasi-separated algebraic spaces with invertible `θ_□`, the `^*`-`^×` base change
@@ -121,12 +120,12 @@ same result: (1) the right mate of `θ_□⁻¹` with respect to `Rp_* ⊣ p^×`
 `L(q')^* ⊣ Rq'_*` (`PullPushData.betaLeftMate`). -/
 @[paper GL26 "def:upper_star_upper_cross_bc"]
 theorem betaLeftMate_eq_beta_qc (sq : CommSq p' q' q p)
-    [IsIso ((dqcPullPushData hZ h08F4 h08FA).theta sq)] :
-    (dqcPullPushData hZ h08F4 h08FA).betaLeftMate sq (upperTimesAdj h08F4 h08FA h0E55 p)
-        (upperTimesAdj h08F4 h08FA h0E55 p') =
-      (dqcPullPushData hZ h08F4 h08FA).beta sq (upperTimesAdj h08F4 h08FA h0E55 p)
-        (upperTimesAdj h08F4 h08FA h0E55 p') :=
-  (dqcPullPushData hZ h08F4 h08FA).betaLeftMate_eq_beta sq _ _
+    [IsIso ((dqcPullPushData hZ).theta sq)] :
+    (dqcPullPushData hZ).betaLeftMate sq (upperTimesAdj h0E55 p)
+        (upperTimesAdj h0E55 p') =
+      (dqcPullPushData hZ).beta sq (upperTimesAdj h0E55 p)
+        (upperTimesAdj h0E55 p') :=
+  (dqcPullPushData hZ).betaLeftMate_eq_beta sq _ _
 
 end Square
 
@@ -143,19 +142,19 @@ pseudofunctoriality isomorphisms `L(h' ≫ h)^* ≅ L(h')^* Lh^*` and `L(g' ≫ 
 the composite `(θ_l Lg^*) ∘ (L(h')^* θ_r)`. -/
 @[paper GL26 "lem:upper_star_lower_star_pastes_horizontally"]
 theorem theta_vert_comp_qc (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f) :
-    (dqcPullPushData hZ h08F4 h08FA).theta (sl.vert_comp sr) =
-      whiskerLeft ((dqcPullPushData hZ h08F4 h08FA).push f)
-          ((dqcPullPushData hZ h08F4 h08FA).pullComp h' h).hom ≫
+    (dqcPullPushData hZ).theta (sl.vert_comp sr) =
+      whiskerLeft ((dqcPullPushData hZ).push f)
+          ((dqcPullPushData hZ).pullComp h' h).hom ≫
         (Functor.associator _ _ _).inv ≫
-          whiskerRight ((dqcPullPushData hZ h08F4 h08FA).theta sr)
-              ((dqcPullPushData hZ h08F4 h08FA).pull h') ≫
+          whiskerRight ((dqcPullPushData hZ).theta sr)
+              ((dqcPullPushData hZ).pull h') ≫
             (Functor.associator _ _ _).hom ≫
-              whiskerLeft ((dqcPullPushData hZ h08F4 h08FA).pull g)
-                  ((dqcPullPushData hZ h08F4 h08FA).theta sl) ≫
+              whiskerLeft ((dqcPullPushData hZ).pull g)
+                  ((dqcPullPushData hZ).theta sl) ≫
                 (Functor.associator _ _ _).inv ≫
-                  whiskerRight ((dqcPullPushData hZ h08F4 h08FA).pullComp g' g).inv
-                    ((dqcPullPushData hZ h08F4 h08FA).push f'') :=
-  (dqcPullPushData hZ h08F4 h08FA).theta_vert_comp sl sr
+                  whiskerRight ((dqcPullPushData hZ).pullComp g' g).inv
+                    ((dqcPullPushData hZ).push f'') :=
+  (dqcPullPushData hZ).theta_vert_comp sl sr
 
 /-- **Lemma 7.17 (2)** (`lem:lower_star_upper_cross_pastes_horizontally`).  For a horizontal
 pasting of two commutative squares of quasi-compact quasi-separated algebraic spaces, the
@@ -164,19 +163,19 @@ isomorphisms `R(g' ≫ g)_* ≅ Rg_* Rg'_*` and `R(h' ≫ h)_* ≅ Rh_* Rh'_*`, 
 `(ξ_r Rh'_*) ∘ (Rg_* ξ_l) : Rg_* Rg'_* (f'')^× ⟶ f^× Rh_* Rh'_*`. -/
 @[paper GL26 "lem:lower_star_upper_cross_pastes_horizontally"]
 theorem upperTimesXi_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f) :
-    upperTimesXi h08F4 h08FA h0E55 (sl.vert_comp sr) =
-      whiskerLeft (upperTimes h08FA h0E55 f'') ((dqcPullPushData hZ h08F4 h08FA).pushComp g' g).hom
+    upperTimesXi h0E55 (sl.vert_comp sr) =
+      whiskerLeft (upperTimes h0E55 f'') ((dqcPullPushData hZ).pushComp g' g).hom
           ≫
         (Functor.associator _ _ _).inv ≫
-          whiskerRight (upperTimesXi h08F4 h08FA h0E55 sl) ((dqcPullPushData hZ h08F4 h08FA).push g)
+          whiskerRight (upperTimesXi h0E55 sl) ((dqcPullPushData hZ).push g)
               ≫
             (Functor.associator _ _ _).hom ≫
-              whiskerLeft ((dqcPullPushData hZ h08F4 h08FA).push h')
-                  (upperTimesXi h08F4 h08FA h0E55 sr) ≫
+              whiskerLeft ((dqcPullPushData hZ).push h')
+                  (upperTimesXi h0E55 sr) ≫
                 (Functor.associator _ _ _).inv ≫
-                  whiskerRight ((dqcPullPushData hZ h08F4 h08FA).pushComp h' h).inv
-                    (upperTimes h08FA h0E55 f) :=
-  (dqcPullPushData hZ h08F4 h08FA).xi_vert_comp sl sr _ _ _
+                  whiskerRight ((dqcPullPushData hZ).pushComp h' h).inv
+                    (upperTimes h0E55 f) :=
+  (dqcPullPushData hZ).xi_vert_comp sl sr _ _ _
 
 end Pasting
 

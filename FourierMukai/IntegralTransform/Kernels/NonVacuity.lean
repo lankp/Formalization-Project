@@ -42,12 +42,12 @@ theorem nonempty_transformOver_diagKernel_iso_nonVacuity (h06LT : Tag06LTInput B
     (hqc : IsQuasiCompactOfIsIsoInput B S hS) (huc : UniversallyClosedOfIsIsoInput B S hS)
     (hfl : IsFlatIdInput B S hS) (hqs : AffineQuasiSeparatedInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S]
-    (h4 : Tag08F4Input B S hS) (hIN : Tag08INInput B S hS) :
+    (hIN : Tag08INInput B S hS) :
     Nonempty ((Dqc (baseSpace B S hS)).ι ⋙
         transformOver (𝟙 (baseSpace B S hS)) (𝟙 _) (diagKernel (𝟙 (baseSpace B S hS))) ≅
       (Dqc (baseSpace B S hS)).ι) :=
   let h := setup_hypotheses_satisfiable B S hS h06LT hqc huc hfl hqs hZ
-  nonempty_transformOver_diagKernel_iso_of_isProper (𝟙 _) h4 hIN h.2.1
+  nonempty_transformOver_diagKernel_iso_of_isProper (𝟙 _) hIN h.2.1
 
 /-- **Lemma 2.26 applies**: for `f₁ = f₂ = f₃ = 𝟙` on the base space and zero kernels. -/
 theorem nonempty_transformOver_comp_iso_convolution_nonVacuity (h06LT : Tag06LTInput B S hS)
@@ -55,7 +55,7 @@ theorem nonempty_transformOver_comp_iso_convolution_nonVacuity (h06LT : Tag06LTI
     (hfl : IsFlatIdInput B S hS) (hqs : AffineQuasiSeparatedInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S]
     (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS) (hIN : Tag08INInput B S hS)
-    (h4 : Tag08F4Input B S hS) (h5 : Tag08F5Input B S hS) :
+    :
     let X := baseSpace B S hS
     Nonempty ((Dqc X).ι ⋙ transformOver (𝟙 X) (𝟙 X) (zeroObj (pullback (𝟙 X) (𝟙 X))) ⋙
         transformOver (𝟙 X) (𝟙 X) (zeroObj (pullback (𝟙 X) (𝟙 X))) ≅
@@ -63,7 +63,7 @@ theorem nonempty_transformOver_comp_iso_convolution_nonVacuity (h06LT : Tag06LTI
         (zeroObj (pullback (𝟙 X) (𝟙 X))) (zeroObj (pullback (𝟙 X) (𝟙 X))))) :=
   let h := setup_hypotheses_satisfiable B S hS h06LT hqc huc hfl hqs hZ
   nonempty_transformOver_comp_iso_convolution_of_isProper (f₁ := 𝟙 _) (f₂ := 𝟙 _) (f₃ := 𝟙 _) hF hA
-      hIN h4 h5 h.2.1 h.2.2.1 h.2.1
+      hIN h.2.1 h.2.2.1 h.2.1
     (Dqc_of_isZero (isZero_zeroObj _)) (Dqc_of_isZero (isZero_zeroObj _))
 
 end RelativeFM.Spaces.Kernels

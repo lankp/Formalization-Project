@@ -78,7 +78,8 @@ theorem is used.
   `D_qc`" is rendered as: `Φ` maps `D_qc(Y₁)` into `D_qc(Y₂)` and the induced functor is fully
   faithful (an equivalence) — `FullyFaithfulOn (Dqc _) (Dqc _) Φ`.  The first clause holds in
   every situation the statements consider (`K ∈ D_qc` and the projections are proper, hence
-  qcqs: Stacks 08F4, 08F5, 08FA, the tagged inputs of `FourierMukai/AlgebraicSpace/Inputs.lean`), so
+  qcqs: Stacks 08F4, 08F5, 08FA, the tagged inputs of
+  `FourierMukai/AlgebraicSpace/DqcFunctors.lean`), so
   it is part of the meaning, not an extra hypothesis.  "on `D^b_coh`" is the same with `DbCoh`
   (GL26: "restricts to a fully faithful functor (resp. an equivalence) on `D^b_coh`",
   `lem:equivalences_induced`).
@@ -294,7 +295,6 @@ those of `FMLocusOfIsProper`. -/
 def FMLocus (K : D B S hS (pullback f₁ f₂)) : Set (Pts S') :=
   {p | ∃ x : Representative S', x.Represents p ∧
     IsEquivalenceOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom K)}
-
 
 /-- **Definition 12.1** (`def:fm_locus`), `fm(K) = fm(K; Y₁, Y₂, S')`: let `f₁ : Y₁ ⟶ S'` and
 `f₂ : Y₂ ⟶ S'` be proper morphisms of algebraic spaces and `K ∈ D_qc(Y₁ ×_{S'} Y₂)`.  `Φ_K` is

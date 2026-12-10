@@ -49,8 +49,11 @@ The isomorphism is therefore natural in `P` (an isomorphism of functors `D_qc(X)
 
 ## Assumptions
 
-AxiomMath theorems only, as tagged inputs already in the tree: `Tag08F4Input`, `Tag08F5Input`,
-`Tag08FAInput`, `Duality.Tag0E55Input`, `BaseChange.Tag08INInput`.
+AxiomMath theorems only, as tagged inputs already in the tree:
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `Duality.Tag0E55Input`,
+`BaseChange.Tag08INInput`.
 -/
 
 noncomputable section
@@ -72,13 +75,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section PullPush
 
-variable (h08F4 : Tag08F4Input B S hS) (h08FA : Tag08FAInput B S hS)
-
 /-- **`Lf^* ⊣ Rf_*` on `D_qc`** (Stacks 07A6, restricted to the full subcategories along
 Stacks 08F4 and 08FA; Mathlib's `Adjunction.restrictFullyFaithful`). -/
 def pullQcPushQcAdj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom) :
-    pullQc h08F4 f ⊣ pushQc h08FA f hfqc hfqs :=
+    pullQc f ⊣ pushQc f hfqc hfqs :=
   (pullPushAdj f).restrictFullyFaithful (Dqc X).fullyFaithfulι (Dqc Y).fullyFaithfulι
     (ObjectProperty.liftCompιIso _ _ _).symm (ObjectProperty.liftCompιIso _ _ _).symm
 
@@ -124,8 +125,7 @@ def projNatTrans (E : D B S hS Y) :
     rw [reassoc_of% h₁, reassoc_of% (projectionFormulaMap_naturality f E a), ← Functor.map_comp,
       ← Functor.map_comp, h₂]
 
-variable (h08IN : Tag08INInput B S hS) (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS)
-  (h08FA : Tag08FAInput B S hS)
+variable (h08IN : Tag08INInput B S hS)
 
 include h08IN in
 /-- The components of `projNatTrans` at objects of `D_qc(X)` are invertible, for `E ∈ D_qc(Y)`
@@ -141,8 +141,8 @@ theorem isIso_projNatTrans_app (hfqc : IsQuasiCompact B S hS f.hom)
 `E ∈ D_qc(Y)`, as an isomorphism of functors `D_qc(X) ⥤ D_qc(X)` (Stacks 08IN). -/
 def projIsoQc (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (E : (Dqc Y).FullSubcategory) :
-    tensorQcRight h08F5 ((pushQc h08FA f hfqc hfqs).obj E) ≅
-      pullQc h08F4 f ⋙ tensorQcRight h08F5 E ⋙ pushQc h08FA f hfqc hfqs :=
+    tensorQcRight ((pushQc f hfqc hfqs).obj E) ≅
+      pullQc f ⋙ tensorQcRight E ⋙ pushQc f hfqc hfqs :=
   NatIso.ofComponents
     (fun A => ObjectProperty.isoMk _
       (@asIso _ _ _ _ ((projNatTrans f E.obj).app A.obj)
@@ -154,8 +154,8 @@ end Projection
 /-! ### Lemma 5.9 -/
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-variable (h08IN : Tag08INInput B S hS) (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS)
-  (h08FA : Tag08FAInput B S hS) (h0E55 : Tag0E55Input B S hS)
+variable (h08IN : Tag08INInput B S hS)
+  (h0E55 : Tag0E55Input B S hS)
 
 variable {hZ} in
 /-- **Lemma 5.9** (`lem:neeman23lem5_3`), for any internal Homs.  Let `f : Y ⟶ X` satisfy the
@@ -166,14 +166,14 @@ hypotheses of Stacks 0E55 (`IsQcqsHom`), `E ∈ D_qc(Y)`, and let `R_E` be a rig
 `Rf_* R_E(f^× P) ≅ R_{Rf_*E}(P)`. -/
 def pushQcQcHomUpperTimesIsoOfAdj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
     (E : (Dqc Y).FullSubcategory)
-    {RE : (Dqc Y).FullSubcategory ⥤ (Dqc Y).FullSubcategory} (adjE : tensorQcRight h08F5 E ⊣ RE)
+    {RE : (Dqc Y).FullSubcategory ⥤ (Dqc Y).FullSubcategory} (adjE : tensorQcRight E ⊣ RE)
     {RF : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory}
-    (adjF : tensorQcRight h08F5 ((pushQc h08FA f hf.qc hf.qs).obj E) ⊣ RF) :
-    upperTimes h08FA h0E55 f hf ⋙ RE ⋙ pushQc h08FA f hf.qc hf.qs ≅ RF :=
+    (adjF : tensorQcRight ((pushQc f hf.qc hf.qs).obj E) ⊣ RF) :
+    upperTimes h0E55 f hf ⋙ RE ⋙ pushQc f hf.qc hf.qs ≅ RF :=
   conjugateIsoEquiv
-    ((pullQcPushQcAdj h08F4 h08FA f hf.qc hf.qs).comp
-      (adjE.comp (upperTimesAdj h08FA h0E55 f hf)))
-    adjF (projIsoQc f h08IN h08F4 h08F5 h08FA hf.qc hf.qs E)
+    ((pullQcPushQcAdj f hf.qc hf.qs).comp
+      (adjE.comp (upperTimesAdj h0E55 f hf)))
+    adjF (projIsoQc f h08IN hf.qc hf.qs E)
 
 variable {hZ} in
 /-- **Lemma 5.9** (`lem:neeman23lem5_3`).  Let `f : Y ⟶ X` satisfy the hypotheses of Stacks 0E55
@@ -187,11 +187,11 @@ def pushQcQcHomUpperTimesIso {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : 
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
     (E : (Dqc Y).FullSubcategory) :
-    upperTimes h08FA h0E55 f hf ⋙ qcHom adjY E ⋙ pushQc h08FA f hf.qc hf.qs ≅
-      qcHom adjX ((pushQc h08FA f hf.qc hf.qs).obj E) :=
-  pushQcQcHomUpperTimesIsoOfAdj h08IN h08F4 h08F5 h08FA h0E55 f hf E (tensorQcRightQcHomAdj h08F5
+    upperTimes h0E55 f hf ⋙ qcHom adjY E ⋙ pushQc f hf.qc hf.qs ≅
+      qcHom adjX ((pushQc f hf.qc hf.qs).obj E) :=
+  pushQcQcHomUpperTimesIsoOfAdj h08IN h0E55 f hf E (tensorQcRightQcHomAdj
       adjY E)
-    (tensorQcRightQcHomAdj h08F5 adjX _)
+    (tensorQcRightQcHomAdj adjX _)
 
 variable {hZ} in
 /-- **Lemma 5.9** (`lem:neeman23lem5_3`) at one object `P ∈ D_qc(X)`:
@@ -200,8 +200,8 @@ def pushQcQcHomUpperTimesIsoApp {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
     (E : (Dqc Y).FullSubcategory) (P : (Dqc X).FullSubcategory) :
-    (pushQc h08FA f hf.qc hf.qs).obj ((qcHom adjY E).obj ((upperTimes h08FA h0E55 f hf).obj P)) ≅
-      (qcHom adjX ((pushQc h08FA f hf.qc hf.qs).obj E)).obj P :=
-  (pushQcQcHomUpperTimesIso h08IN h08F4 h08F5 h08FA h0E55 f hf adjX adjY E).app P
+    (pushQc f hf.qc hf.qs).obj ((qcHom adjY E).obj ((upperTimes h0E55 f hf).obj P)) ≅
+      (qcHom adjX ((pushQc f hf.qc hf.qs).obj E)).obj P :=
+  (pushQcQcHomUpperTimesIso h08IN h0E55 f hf adjX adjY E).app P
 
 end RelativeFM.Spaces.QuasiPerfect

@@ -2,11 +2,15 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Mates.BaseChange
+import FourierMukai.Mates.Qcqs
+import FourierMukai.Mates.TorConverse
+import FourierMukai.Reflexivity.Basic
 import FourierMukai.BaseChange.MorphismOfAdjointsDischarge
 import FourierMukai.Mates.Discharge
 import FourierMukai.Perfectness.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import StacksFrontier.AlgebraicGeometry.Perfect.TorIndependence
 import StacksFrontier.AlgebraicGeometry.Spaces.DerivedModulePushforwardLeftTExact
 import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineDerivedPushforward
@@ -19,7 +23,8 @@ import StacksFrontier.Homology.Tor.DerivedExtensionScalarsTorObj
 
 Guisado Villalgordo–Lank (GL26), **Lemma 7.20** (`lem:characterize_tor-independence`),
 (1) ⟹ (3), affine case (Lipman, Lemma 3.10.3.1): `affineLipman_unconditional` proves
-`Spaces.Mates.AffineLipmanStatement hZ h08F4 h08FA` (`FourierMukai/Mates/TorConverse.lean`) with
+`Spaces.Mates.AffineLipmanStatement (S := S) (hS := hS) hZ h08F4 h08FA`
+(`FourierMukai/Mates/TorConverse.lean`) with
 08F4 and 08FA discharged.  For affine `U₀ ⟶ W₀ ⟵ V₀` with rings `A ⟵ R ⟶ C` and a fibered square
 `X' ⟶ U, X' ⟶ V` over `W` of represented spaces, if `θ` is invertible at `𝒪_U` then
 `Tor_i^R(A, C) = 0` for `i > 0`.
@@ -170,15 +175,15 @@ theorem theta_source_eq (hZ : B.Contains (⊤_ Scheme.{u})) {U₀ V₀ W₀ : Bi
     (hV : IsQcqs hZ (Supported.representedSpace V₀))
     (hW : IsQcqs hZ (Supported.representedSpace W₀)) :
     (ObjectProperty.ι _).obj
-      (((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).push
+      (((dqcPullPushData hZ).push
         (ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map uw)) :
           (⟨Supported.representedSpace U₀, hU⟩ : Sp B S hS hZ) ⟶ ⟨Supported.representedSpace W₀,
               hW⟩) ⋙
-        (dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).pull
+        (dqcPullPushData hZ).pull
         (ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map vw)) :
           (⟨Supported.representedSpace V₀, hV⟩ : Sp B S hS hZ) ⟶ ⟨Supported.representedSpace W₀,
               hW⟩)).obj
-        (structureQc hZ (tag08F4 B S hS) (tag08FA B S hS) _)) =
+        (structureQc hZ _)) =
     (Spaces.pull (representedSpaceMap B S hS vw)).obj
       ((Spaces.push (representedSpaceMap B S hS uw)).obj
         ((DerivedCategory.singleFunctor _ 0).obj
@@ -191,9 +196,9 @@ theorem theta_target_eq (hZ : B.Contains (⊤_ Scheme.{u})) {U₀ V₀ : BigFppf
     (p' : X' ⟶ ⟨Supported.representedSpace V₀, hV⟩)
     (q' : X' ⟶ ⟨Supported.representedSpace U₀, hU⟩) :
     (ObjectProperty.ι _).obj
-        (((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).pull q' ⋙
-          (dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).push p').obj
-            (structureQc hZ (tag08F4 B S hS) (tag08FA B S hS) _)) =
+        (((dqcPullPushData hZ).pull q' ⋙
+          (dqcPullPushData hZ).push p').obj
+            (structureQc hZ _)) =
       (Spaces.push p'.hom).obj ((Spaces.pull q'.hom).obj (Kernels.structureObj _)) := rfl
 
 /-- **The geometric step of the affine case** (Lipman, Lemma 3.10.3.1): if the source and the
@@ -244,7 +249,7 @@ Lemma 3.10.3.1), unconditional: `Spaces.Mates.AffineLipmanStatement` with 08F4, 
 If `θ` is invertible at `𝒪_U`, then `Tor_i^{Γ(W₀)}(Γ(U₀), Γ(V₀)) = 0` for `i > 0`
 (`isZero_homology_of_iso`, `torIndependent_of_isZero_homology`). -/
 theorem affineLipman_unconditional (hZ : B.Contains (⊤_ Scheme.{u})) :
-    AffineLipmanStatement hZ (tag08F4 B S hS) (tag08FA B S hS) := by
+    AffineLipmanStatement (S := S) (hS := hS) hZ := by
   intro U₀ V₀ W₀ _ _ _ uw vw hU hV hW pu qv hpu hqv X' p' q' sq hθ
   obtain rfl : pu = ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map uw)) :=
     ObjectProperty.hom_ext _ (ObjectProperty.hom_ext _ hpu)
@@ -273,14 +278,14 @@ theorem affineLipman_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigF
           Supported.representedSpace T₀ ⟶ Supported.representedSpace T₀)
         (ObjectProperty.homMk (yoneda.map (𝟙 T₀)) :
           Supported.representedSpace T₀ ⟶ Supported.representedSpace T₀)),
-      IsIso (((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).theta
+      IsIso (((dqcPullPushData hZ).theta
         (p := (ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map (𝟙 T₀))) :
           (⟨Supported.representedSpace T₀, hT⟩ : Sp B S hS hZ) ⟶ ⟨Supported.representedSpace T₀,
               hT⟩))
         (q := (ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map (𝟙 T₀))) :
           (⟨Supported.representedSpace T₀, hT⟩ : Sp B S hS hZ) ⟶ ⟨Supported.representedSpace T₀,
               hT⟩))
-        (commSq_of_isPullback sq)).app (structureQc hZ (tag08F4 B S hS) (tag08FA B S hS) _)) := by
+        (commSq_of_isPullback sq)).app (structureQc hZ _)) := by
   obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ (affineQuasiSeparatedYoneda B S hS)
     hZ T₀ inferInstance
   have hp : (ObjectProperty.homMk (yoneda.map (𝟙 T₀)) :

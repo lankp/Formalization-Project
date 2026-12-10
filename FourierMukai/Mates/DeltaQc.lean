@@ -16,7 +16,8 @@ proves the `Δ` part for the adjoint pair of pseudofunctors `dqcPullPushData`
 
 ## Results
 
-`D_qc(X) ⊆ D(𝒪_X)` is a triangulated subcategory (Stacks 06UQ, `Spaces.Tag06UQInput`), so `D_qc(X)`
+`D_qc(X) ⊆ D(𝒪_X)` is a triangulated subcategory (Stacks 06UQ,
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`), so `D_qc(X)`
 (Mathlib's `ObjectProperty.FullSubcategory`) carries the shift and the triangulated structure of a
 triangulated subcategory, and the restrictions of `Lf^*`, `Rf_*` commute with the shifts
 (`ObjectProperty.commShiftLift`).  For morphisms `f : X ⟶ Y`, `g : Y ⟶ Z` of `Sp`, with
@@ -52,8 +53,10 @@ restricted `d_{f,g}` (`commShift_conjugateEquiv`).
 
 ## Assumptions
 
-`Spaces.Tag08F4Input`, `Spaces.Tag08FAInput` (as for `dqcPullPushData`) and `Spaces.Tag06UQInput`
-(Stacks 06UQ): AxiomMath theorems (`FourierMukai/AlgebraicSpace/Inputs.lean`).  Nothing else.
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` (as for `dqcPullPushData`) and
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`
+(Stacks 06UQ): AxiomMath theorems (`FourierMukai/AlgebraicSpace/DqcFunctors.lean`).  Nothing else.
 
 ## Non-vacuity
 
@@ -153,91 +156,95 @@ end DeltaRes
 
 /-! ### Lemma 2.13, `Δ`, on `D_qc` of quasi-compact quasi-separated algebraic spaces -/
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) (h08F4 : Tag08F4Input B S hS)
-  (h08FA : Tag08FAInput B S hS)
+variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
 /-- `D_qc(X)` is a triangulated subcategory of `D(𝒪_X)` (Stacks 06UQ), in the spelling of the
 restriction data `dqcRestriction`. -/
-theorem dqcRestriction_isTriangulated (h06UQ : Tag06UQInput B S hS)
+theorem dqcRestriction_isTriangulated
     (X : AlgebraicSpaces B S hS) :
-    ((dqcRestriction hZ h08F4 h08FA).prop X).IsTriangulated :=
-  Dqc_isTriangulated h06UQ X
+    ((dqcRestriction hZ).prop X).IsTriangulated :=
+  Dqc_isTriangulated X
 
 section Dqc
 
-variable (h06UQ : Tag06UQInput B S hS) {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z)
+variable {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z)
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: `Lf^* : D_qc(Y) ⥤ D_qc(X)` is a
-triangulated functor.  Inputs: Stacks 08F4, 08FA (1), 06UQ. -/
+triangulated functor. -/
+@[paper GL26 "lem:spacey_Lipman_Hashimoto" "(Δ, f^*)"]
 theorem dqcRestriction_pull_isTriangulated :
-    haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
-    ((dqcRestriction hZ h08F4 h08FA).pull f).IsTriangulated :=
-  haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
+    haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
+    ((dqcRestriction hZ).pull f).IsTriangulated :=
+  haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
   DeltaRes.pull_isTriangulated _ f
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: `Rf_* : D_qc(X) ⥤ D_qc(Y)` is a
-triangulated functor, for `f` a morphism of `Sp`.  Inputs: Stacks 08F4, 08FA (1), 06UQ. -/
+triangulated functor, for `f` a morphism of `Sp`. -/
+@[paper GL26 "lem:spacey_Lipman_Hashimoto" "(Δ, f_*)"]
 theorem dqcRestriction_push_isTriangulated :
-    haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
-    ((dqcRestriction hZ h08F4 h08FA).push f).IsTriangulated :=
-  haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
+    haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
+    ((dqcRestriction hZ).push f).IsTriangulated :=
+  haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
   DeltaRes.push_isTriangulated _ f
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: the adjunction `Lf^* ⊣ Rf_*` on `D_qc`
-is compatible with the shifts.  Inputs: Stacks 08F4, 08FA (1), 06UQ. -/
+is compatible with the shifts. -/
+@[paper GL26 "lem:spacey_Lipman_Hashimoto" "(Δ, adjunction)"]
 theorem dqcRestriction_adj_commShift :
-    haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
-    ((dqcRestriction hZ h08F4 h08FA).adj f).CommShift ℤ :=
-  haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
+    haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
+    ((dqcRestriction hZ).adj f).CommShift ℤ :=
+  haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
   DeltaRes.adj _ f
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: `d_{f,g} : L(f ≫ g)^* ≅ Lf^* Lg^*`
-(Stacks 0D6D) on `D_qc` is an isomorphism of `Δ`-functors.  Inputs: Stacks 08F4, 08FA (1),
-06UQ. -/
+(Stacks 0D6D) on `D_qc` is an isomorphism of `Δ`-functors. -/
+@[paper GL26 "lem:spacey_Lipman_Hashimoto" "(Δ, d_{f,g})"]
 theorem dqcRestriction_pullComp_hom_commShift :
-    haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
-    NatTrans.CommShift ((dqcRestriction hZ h08F4 h08FA).pullComp f g).hom ℤ :=
-  haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
+    haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
+    NatTrans.CommShift ((dqcRestriction hZ).pullComp f g).hom ℤ :=
+  haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
   DeltaRes.pullComp _ f g
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: `L(𝟙)^* ≅ 𝟭` on `D_qc` is an isomorphism
-of `Δ`-functors.  Inputs: Stacks 08F4, 08FA (1), 06UQ. -/
+of `Δ`-functors. -/
+@[paper GL26 "lem:spacey_Lipman_Hashimoto" "(Δ, d for identities)"]
 theorem dqcRestriction_pullId_hom_commShift (X : Sp B S hS hZ) :
-    haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
-    NatTrans.CommShift ((dqcRestriction hZ h08F4 h08FA).pullId X).hom ℤ :=
-  haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
+    haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
+    NatTrans.CommShift ((dqcRestriction hZ).pullId X).hom ℤ :=
+  haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
   DeltaRes.pullId _ X
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: `c_{f,g} : R(f ≫ g)_* ≅ Rg_* Rf_*`
-(Stacks 0D6E) on `D_qc` is an isomorphism of `Δ`-functors.  Inputs: Stacks 08F4, 08FA (1),
-06UQ. -/
+(Stacks 0D6E) on `D_qc` is an isomorphism of `Δ`-functors. -/
+@[paper GL26 "lem:spacey_Lipman_Hashimoto" "(Δ, c_{f,g})"]
 theorem dqc_pushComp_hom_commShift :
-    haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
-    NatTrans.CommShift (((dqc hZ h08F4 h08FA).pushComp f g).hom :
-      (dqcRestriction hZ h08F4 h08FA).push (f ≫ g) ⟶
-        (dqcRestriction hZ h08F4 h08FA).push f ⋙ (dqcRestriction hZ h08F4 h08FA).push g) ℤ :=
-  haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
+    haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
+    NatTrans.CommShift (((dqc hZ).pushComp f g).hom :
+      (dqcRestriction hZ).push (f ≫ g) ⟶
+        (dqcRestriction hZ).push f ⋙ (dqcRestriction hZ).push g) ℤ :=
+  haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
   DeltaRes.pushComp _ f g
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: `R(𝟙)_* ≅ 𝟭` on `D_qc` is an isomorphism
-of `Δ`-functors.  Inputs: Stacks 08F4, 08FA (1), 06UQ. -/
+of `Δ`-functors. -/
+@[paper GL26 "lem:spacey_Lipman_Hashimoto" "(Δ, c for identities)"]
 theorem dqc_pushId_hom_commShift (X : Sp B S hS hZ) :
-    haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
-    NatTrans.CommShift (((dqc hZ h08F4 h08FA).pushId X).hom :
-      (dqcRestriction hZ h08F4 h08FA).push (𝟙 X) ⟶ 𝟭 (Dqc X.obj).FullSubcategory) ℤ :=
-  haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
+    haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
+    NatTrans.CommShift (((dqc hZ).pushId X).hom :
+      (dqcRestriction hZ).push (𝟙 X) ⟶ 𝟭 (Dqc X.obj).FullSubcategory) ℤ :=
+  haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
   DeltaRes.pushId _ X
 
 /-- The functors and transformations in the statements of this file are the fields of
 `dqcPullPushData` (all equalities hold by definition). -/
 theorem dqcPullPushData_fields_eq :
-    (dqcPullPushData hZ h08F4 h08FA).pull f = (dqcRestriction hZ h08F4 h08FA).pull f ∧
-    (dqcPullPushData hZ h08F4 h08FA).push f = (dqcRestriction hZ h08F4 h08FA).push f ∧
-    (dqcPullPushData hZ h08F4 h08FA).adj f = (dqcRestriction hZ h08F4 h08FA).adj f ∧
-    (dqcPullPushData hZ h08F4 h08FA).pullComp f g = (dqcRestriction hZ h08F4 h08FA).pullComp f g ∧
-    (dqcPullPushData hZ h08F4 h08FA).pullId X = (dqcRestriction hZ h08F4 h08FA).pullId X ∧
-    (dqcPullPushData hZ h08F4 h08FA).pushComp f g = (dqc hZ h08F4 h08FA).pushComp f g ∧
-    (dqcPullPushData hZ h08F4 h08FA).pushId X = (dqc hZ h08F4 h08FA).pushId X :=
+    (dqcPullPushData hZ).pull f = (dqcRestriction hZ).pull f ∧
+    (dqcPullPushData hZ).push f = (dqcRestriction hZ).push f ∧
+    (dqcPullPushData hZ).adj f = (dqcRestriction hZ).adj f ∧
+    (dqcPullPushData hZ).pullComp f g = (dqcRestriction hZ).pullComp f g ∧
+    (dqcPullPushData hZ).pullId X = (dqcRestriction hZ).pullId X ∧
+    (dqcPullPushData hZ).pushComp f g = (dqc hZ).pushComp f g ∧
+    (dqcPullPushData hZ).pushId X = (dqc hZ).pushId X :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end Dqc

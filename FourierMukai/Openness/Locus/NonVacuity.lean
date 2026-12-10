@@ -2,6 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.AlgebraicSpace.Points.Support
 import FourierMukai.Openness.Locus.RelativelyPerfect
 import FourierMukai.BaseChange.BoundedCoherent.NonVacuity
 import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
@@ -31,7 +32,8 @@ is satisfiable.
   every compact generator, `Rf_*(0 ⊗^L G) ≅ 0` being perfect.
 
 The statements `Properness.PerfOfTensorPointBoundedStatement`,
-`Dbcoh.PerfOfFibreBoundedSomeClosedStatement`, `Conservative.QuasiAffinePushConservativeStatement`,
+`Dbcoh.PerfOfFibreBoundedSomeClosedStatement`,
+`RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`,
 `PerfectLocusIsOpenStatement` are GL26 results proved in `FourierMukaiFull`.
 -/
 

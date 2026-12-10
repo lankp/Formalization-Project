@@ -46,8 +46,8 @@ This file only makes definitions; nothing is assumed.
 `associated U` is left adjoint to the sections functor `sections U` (`associatedAdjunction`, the
 composite of four adjunctions, as AxiomMath's `representedAffineAssociatedAdjunction`), hence
 additive and preserving finite colimits; both are proved here.  That it preserves finite limits
-(flatness of the étale structure sheaf over the Zariski one) is the tagged input `Tag06Z0ExactInput`
-of `FourierMukai/AlgebraicSpace/Affine/Inputs.lean`.
+(flatness of the étale structure sheaf over the Zariski one) is AxiomMath's
+`AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated` (Stacks 06Z0).
 -/
 
 noncomputable section

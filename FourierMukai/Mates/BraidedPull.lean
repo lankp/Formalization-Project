@@ -95,28 +95,28 @@ def pullBraided (g : X' ⟶ X) :
               Functor.LaxMonoidal.μ (pull g) A' A := by
             rw [h, Category.assoc, Functor.Monoidal.μ_δ_assoc] }
 
-variable (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS)
-
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `Lg^* : D_qc(X) ⥤ D_qc(X')` is a
 symmetric monoidal functor (`monoidalDqc`, `symmetricDqc`).  Inputs: `PullTensorAssocInput`,
 `PullTensorBraidingInput`, Stacks 08F4, 08F5. -/
 @[instance_reducible]
 def pullQcBraided (g : X' ⟶ X) :
-    @Functor.Braided _ _ (monoidalDqc X h08F5) (symmetricDqc X h08F5).toBraidedCategory
-      _ _ (monoidalDqc X' h08F5) (symmetricDqc X' h08F5).toBraidedCategory (pullQc h08F4 g) :=
+    @Functor.Braided _ _ (monoidalDqc X) (symmetricDqc X).toBraidedCategory
+      _ _ (monoidalDqc X') (symmetricDqc X').toBraidedCategory (pullQc g) :=
   letI := monoidalD X
   letI := monoidalD X'
   letI := symmetricD X
   letI := symmetricD X'
-  haveI := Dqc_isMonoidal X h08F5
-  haveI := Dqc_isMonoidal X' h08F5
+  haveI := Dqc_isMonoidal X
+  haveI := Dqc_isMonoidal X'
   letI := pullBraided hassoc hbraid g
-  liftBraided (Dqc X) (Dqc X') (pull g) fun E => h08F4 g E.obj E.property
+  liftBraided (Dqc X) (Dqc X') (pull g) fun E =>
+    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS g E.obj
+    E.property
 
 /-- The monoidal structure underlying `pullQcBraided` is `pullQcMonoidal`. -/
 theorem pullQcBraided_toMonoidal (g : X' ⟶ X) :
-    (pullQcBraided hassoc hbraid h08F4 h08F5 g).toMonoidal =
-      pullQcMonoidal hassoc h08F4 h08F5 g :=
+    (pullQcBraided hassoc hbraid g).toMonoidal =
+      pullQcMonoidal hassoc g :=
   rfl
 
 end RelativeFM.Spaces.Mates

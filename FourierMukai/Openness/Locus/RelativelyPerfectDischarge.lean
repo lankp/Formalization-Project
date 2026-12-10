@@ -2,6 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Openness.Locus.RelativelyPerfect
+import FourierMukai.Reflexivity.EtaleLocal
+import FourierMukai.Reflexivity.Inputs
 import FourierMukai.BaseChange.BoundedCoherent.BaseChangeCoherentDischarge
 import FourierMukai.Perfectness.Locus.IsOpen
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.Discharge
@@ -22,7 +25,8 @@ and with them **Lemma 8.3** (`lem:derived_reflexive_by_covers`), (1) ⟺ (3) ⟺
   Lemma 6.7), proved: `isOpen_setOf_exists_represents_perf_pull`
   (`FourierMukai/Perfectness/Locus/IsOpen.lean`);
 * `quasiAffinePushConservativeStatement_unconditional`
-  (`Conservative.QuasiAffinePushConservativeStatement`) (GL26 Lemma 3.2), proved:
+  (`RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`) (GL26 Lemma
+  3.2), proved:
   `isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`
   (`FourierMukai/AlgebraicSpace/Conservative/Discharge.lean`);
 * **Lemma 8.3** (`lem:derived_reflexive_by_covers`), (1) ⟺ (3) ⟺ (4):
@@ -79,13 +83,6 @@ theorem etalePullbackSheafHom : Reflexive.EtalePullbackSheafHomInput B S hS :=
 theorem perfectLocusIsOpenStatement_unconditional : Locus.PerfectLocusIsOpenStatement B S hS :=
   fun hZ _ hN _ hE => Lemma67.isOpen_setOf_exists_represents_perf_pull hZ hN hE
 
-/-- **Lemma 3.2** (`lem:quasi-affine_is_conservative`) as the statement-input of
-`Spaces/Conservative`, proved (`isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`). -/
-theorem quasiAffinePushConservativeStatement_unconditional :
-    Conservative.QuasiAffinePushConservativeStatement B S hS :=
-  fun hZ _ _ f hf hYqc hYqs hXqs E hE h => isZero_of_isZero_push_of_isQuasiAffineHom_unconditional
-      hZ f hf hYqc hYqs hXqs E hE h
-
 end Inputs
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -106,8 +103,8 @@ theorem tfae_isDerivedReflexive_pull_unconditional (hZ : B.Contains (⊤_ Scheme
             IsDerivedReflexive ((pull s).obj E) ((pull s).obj A)] :=
   Reflexive.tfae_isDerivedReflexive_pull (hbr := pullTensorBraiding B S hS) (het :=
       etalePullbackSheafHom B S hS)
-    (hex := flatPullbackExact B S hS) (hpc := pseudoCoherentPullback B S hS)
-    (hsupp := flatPullbackSupport B S hS) (hempty := supportEmpty B S hS) (h06UQ := tag06UQ B S hS)
+    (hpc := pseudoCoherentPullback B S hS)
+    (hempty := supportEmpty B S hS)
     (h0A8A := tag0A8A B S hS)
     (hZ := hZ) (X := X) (hX := hX) (E := E) (A := A) (hE := hE) (hA := hA) (hEb := hEb) (hDb := hDb)
 
@@ -126,19 +123,18 @@ theorem isOpen_relPerfLocusFst (hZ : B.Contains (⊤_ Scheme.{u}))
       hS)
     (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (h67 :=
         perfectLocusIsOpenStatement_unconditional B S hS)
-    (h32 := quasiAffinePushConservativeStatement_unconditional B S hS) (h08IK := properness08IK B S
+    (h08IK := properness08IK B S
         hS)
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-    (h08F4 := tag08F4 B S hS) (h08FA := tag08FA B S hS) (h08F5 := tag08F5 B S hS)
     (hPq := perfectQcoh B S hS)
     (hO := structureSheafQcoh B S hS)
     (hGEt := perfectTensorGE B S hS) (hLEt := perfectTensorLE B S hS)
     (hF := flatBaseChange B S hS) (hpp := perfectPullback B S hS)
     (h08H4 := pseudoCoherentPullback B S hS) (hN := properNoetherian B S hS)
-    (hqs := affineQuasiSeparatedYoneda B S hS) (hex := flatPullbackExact B S hS)
+    (hqs := affineQuasiSeparatedYoneda B S hS)
     (hqcO := openSubspaceQuasiCompact B S hS)
-    (h06 := tag06UQ B S hS) (h09M8 := tag09M8 B S hS) (h073B := tag073B B S hS)
+    (h09M8 := tag09M8 B S hS) (h073B := tag073B B S hS)
     (h073B2 := tag073BTwo B S hS) (hsuppT := supportTriangulated B S hS) (h08F3 := tag08F3 B S hS)
     (h0AEC := tag0AEC B S hS) (h0AED := tag0AED B S hS) (h0GFD := tag0GFD B S hS)
     (h54 := boxObjIsCompactGeneratorQcStatement_holds_unconditional hZ) (h09JB := tag09JB B S hS)
@@ -160,19 +156,18 @@ theorem isOpen_relPerfLocusSnd (hZ : B.Contains (⊤_ Scheme.{u}))
       hS)
     (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (h67 :=
         perfectLocusIsOpenStatement_unconditional B S hS)
-    (h32 := quasiAffinePushConservativeStatement_unconditional B S hS) (h08IK := properness08IK B S
+    (h08IK := properness08IK B S
         hS)
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-    (h08F4 := tag08F4 B S hS) (h08FA := tag08FA B S hS) (h08F5 := tag08F5 B S hS)
     (hPq := perfectQcoh B S hS)
     (hO := structureSheafQcoh B S hS)
     (hGEt := perfectTensorGE B S hS) (hLEt := perfectTensorLE B S hS)
     (hF := flatBaseChange B S hS) (hpp := perfectPullback B S hS)
     (h08H4 := pseudoCoherentPullback B S hS) (hN := properNoetherian B S hS)
-    (hqs := affineQuasiSeparatedYoneda B S hS) (hex := flatPullbackExact B S hS)
+    (hqs := affineQuasiSeparatedYoneda B S hS)
     (hqcO := openSubspaceQuasiCompact B S hS)
-    (h06 := tag06UQ B S hS) (h09M8 := tag09M8 B S hS) (h073B := tag073B B S hS)
+    (h09M8 := tag09M8 B S hS) (h073B := tag073B B S hS)
     (h073B2 := tag073BTwo B S hS) (hsuppT := supportTriangulated B S hS) (h08F3 := tag08F3 B S hS)
     (h0AEC := tag0AEC B S hS) (h0AED := tag0AED B S hS) (h0GFD := tag0GFD B S hS)
     (h54 := boxObjIsCompactGeneratorQcStatement_holds_unconditional hZ) (h09JB := tag09JB B S hS)

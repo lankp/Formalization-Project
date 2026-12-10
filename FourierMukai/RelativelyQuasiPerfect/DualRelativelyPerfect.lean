@@ -45,8 +45,11 @@ hypotheses of Stacks 0E55 (`IsQcqsHom`) and `X` is quasi-compact; the coherators
 
 ## Inputs
 
-AxiomMath theorems tagged elsewhere: `Spaces.Tag08F4Input`, `Spaces.Tag08F5Input`,
-`Spaces.Tag08FAInput`, `Duality.Tag0E55Input`, `BaseChange.Tag08INInput`, `Tag0CR4Input`,
+AxiomMath theorems tagged elsewhere:
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `Duality.Tag0E55Input`,
+`BaseChange.Tag08INInput`, `Tag0CR4Input`,
 `Tag0A8AInput`, `LP26.Tag08FABoundInput`, `QuasiPerfect.QcohTruncLEInput` (0E56),
 `LP26.PerfectQcohInput`, `QuasiPerfect.Tag09JBInput`, `Perfectness.PerfectTensorGEInput`,
 `Properness.PerfectTensorPseudoCoherentInput`.
@@ -86,7 +89,6 @@ def sheafHomTensorIsoApp {X : AlgebraicSpaces B S hS} (A B' C : D B S hS X) :
 /-! ### Lemma 5.10 -/
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS) (h08FA : Tag08FAInput B S hS)
   (h0E55 : Tag0E55Input B S hS) (h08IN : BaseChange.Tag08INInput B S hS)
   (h0CR4 : Tag0CR4Input B S hS) (h0A8A : Tag0A8AInput B S hS)
   (h08FAb : LP26.Tag08FABoundInput B S hS) (htr : QcohTruncLEInput B S hS)
@@ -116,14 +118,14 @@ include h08FAb htr hGEt in
 (`QuasiPerfect.upperTimes_isGE`), for `f` as in Stacks 0E55 with quasi-compact target. -/
 theorem dplusQc_upperTimes_obj_of_perf {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) (P : (Dqc X).FullSubcategory)
-    (hP : Perf X P.obj) : DplusQc Y ((upperTimes h08FA h0E55 f hf).obj P).obj := by
-  obtain ⟨N, hN⟩ := upperTimes_isGE h08FA h0E55 h08FAb htr f hf hXqc
+    (hP : Perf X P.obj) : DplusQc Y ((upperTimes h0E55 f hf).obj P).obj := by
+  obtain ⟨N, hN⟩ := upperTimes_isGE h0E55 h08FAb htr f hf hXqc
   obtain ⟨a, ha⟩ := exists_isGE_of_perf hGEt hXqc hP
   exact ⟨⟨a - N, fun i hi => DerivedCategory.isZero_of_isGE _ (a - N) i hi (hX := hN P a ha)⟩,
-    ((upperTimes h08FA h0E55 f hf).obj P).property⟩
+    ((upperTimes h0E55 f hf).obj P).property⟩
 
 variable {hZ} in
-include h08F4 h08F5 h08IN h0CR4 h0A8A h08FAb htr hPq h09JB hGEt hpt in
+include h08IN h0CR4 h0A8A h08FAb htr hPq h09JB hGEt hpt in
 /-- **Lemma 5.10** (`lem:Ballard_relative_perf_implies_dual_is_such`): let `f : Y ⟶ X` be a
 morphism of quasi-compact quasi-separated algebraic spaces (`IsQcqsHom hZ f`, `X`
 quasi-compact) and `E` an `f`-quasi-perfect pseudo-coherent complex on `Y`.  Then
@@ -132,37 +134,38 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf {Y X : AlgebraicSpaces B S
     : IsQcqsHom hZ f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y} (hE : IsQuasiPerfect f E)
     (hpc : IsPseudoCoherent Y E) (P : (Dqc X).FullSubcategory) (hP : Perf X P.obj) :
-    IsQuasiPerfect f (sheafHomObj E ((upperTimes h08FA h0E55 f hf).obj P).obj) := by
-  set L := ((upperTimes h08FA h0E55 f hf).obj P).obj with hLdef
+    IsQuasiPerfect f (sheafHomObj E ((upperTimes h0E55 f hf).obj P).obj) := by
+  set L := ((upperTimes h0E55 f hf).obj P).obj with hLdef
   -- `f^× P ∈ D^+_qc(Y)`
   have hLplus : DplusQc Y L :=
-    dplusQc_upperTimes_obj_of_perf h08FA h0E55 h08FAb htr hGEt f hf hXqc P hP
+    dplusQc_upperTimes_obj_of_perf h0E55 h08FAb htr hGEt f hf hXqc P hP
   refine ⟨sheafHomObj_mem_Dqc_of_isPseudoCoherent h0A8A hpc hLplus, fun Q hQ => ?_⟩
   -- coherators of `X` and `Y`
   let adjX := coheratorAdj h0CR4 hZ X hXqc hf.tgtQs
   let adjY := coheratorAdj h0CR4 hZ Y hf.srcQc hf.srcQs
   -- `M = Q^∨ ⊗^L E ∈ D_qc(Y)`, pseudo-coherent, with `Rf_* M` perfect
   have hQd : Perf Y (dual Q) := perf_dual hQ
-  let M : (Dqc Y).FullSubcategory := ⟨tensorObj (dual Q) E, h08F5 Y _ E (hPq Y _ hQd) hE.1⟩
+  let M : (Dqc Y).FullSubcategory := ⟨tensorObj (dual Q) E,
+    AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor Y _ E (hPq Y _ hQd) hE.1⟩
   have hMpc : IsPseudoCoherent Y M.obj := hpt _ E hQd hpc
   have hK : Perf X ((push f).obj M.obj) :=
     RingedSite.IsPerfect.of_iso _ (hE.2 _ hQd)
       ((push f).mapIso (((tensorBraiding Y).app E).app (dual Q)))
-  let K : (Dqc X).FullSubcategory := (pushQc h08FA f hf.qc hf.qs).obj M
+  let K : (Dqc X).FullSubcategory := (pushQc f hf.qc hf.qs).obj M
   -- the chain of isomorphisms
   have e₁ : (push f).obj (tensorObj (sheafHomObj E L) Q) ≅
       (push f).obj (sheafHomObj M.obj L) :=
     (push f).mapIso (((sheafHomDualIsoTensorRight Q hQ).app _).symm ≪≫
       sheafHomTensorIsoApp (dual Q) E L)
-  have e₂ : (Dqc Y).ι.obj ((qcHom adjY M).obj ((upperTimes h08FA h0E55 f hf).obj P)) ≅
+  have e₂ : (Dqc Y).ι.obj ((qcHom adjY M).obj ((upperTimes h0E55 f hf).obj P)) ≅
       sheafHomObj M.obj L :=
-    tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent h08F5 h0A8A adjY M
-        (tensorQcRightQcHomAdj h08F5 adjY M) hMpc
-      ((upperTimes h08FA h0E55 f hf).obj P) hLplus
+    tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent h0A8A adjY M
+        (tensorQcRightQcHomAdj adjY M) hMpc
+      ((upperTimes h0E55 f hf).obj P) hLplus
   have e₃ := (Dqc X).ι.mapIso
-    (pushQcQcHomUpperTimesIsoApp h08IN h08F4 h08F5 h08FA h0E55 f hf adjX adjY M P)
+    (pushQcQcHomUpperTimesIsoApp h08IN h0E55 f hf adjX adjY M P)
   have e₄ : (Dqc X).ι.obj ((qcHom adjX K).obj P) ≅ sheafHomObj K.obj P.obj :=
-    tensorQcRightAdjointObjIsoSheafHomObjOfDqc h08F5 adjX K (tensorQcRightQcHomAdj h08F5 adjX K) P
+    tensorQcRightAdjointObjIsoSheafHomObjOfDqc adjX K (tensorQcRightQcHomAdj adjX K) P
       (sheafHomObj_mem_Dqc_of_perfect h0A8A hK P.property)
   have hfin : Perf X (sheafHomObj K.obj P.obj) :=
     RingedSite.IsPerfect.of_iso _ (perf_tensorObj h09JB hP (perf_dual hK))

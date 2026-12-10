@@ -110,7 +110,6 @@ lemma quasiIso_colim_map_of_exact [HasColimitsOfShape ℕ C]
     (HomologicalComplex.shortComplexFunctor C (ComplexShape.up ℤ) i))
     (Arrow.mk α)).symm
 
-
 lemma isIso_ιTruncLE_f_of_lt (A : CochainComplex C ℤ) (n p : ℤ) (hp : p < n) :
     IsIso ((A.ιTruncLE n).f p) := by
   change IsIso (((A.op.πTruncGE (ComplexShape.embeddingUpIntLE n).op).f p).unop)
@@ -160,7 +159,6 @@ lemma isEventuallyConstantFrom_canonicalFiltration_eval
   simpa only [HomologicalComplex.comp_f, HomologicalComplex.eval_map,
     Functor.comp_map] using congrArg (fun φ => φ.f p) h'
 
-
 /-- The degree comparison from the colimit of the canonical truncation filtration
 is an isomorphism, without any exactness assumption on sequential colimits. -/
 lemma isIso_filtrationColimitToA_f [HasColimitsOfShape ℕ C]
@@ -202,7 +200,6 @@ lemma quasiIso_colimitToA_canonical [HasColimitsOfShape ℕ C]
   let : IsIso (filtrationColimitToA (canonicalFiltration D)) :=
     HomologicalComplex.Hom.isIso_of_components _
   infer_instance
-
 
 /-- The exact-sequential-colimit field of `TheoremCInput`. -/
 theorem sequentialColimitQuasiIsoInput : SequentialColimitQuasiIsoInput C where

@@ -379,7 +379,6 @@ theorem idealSupportedH0Cover (A : Type u) [CommRing A] (fs : List A)
   rw [hq]
   exact hαepi
 
-
 /-- Supported zero detection descends from the ambient finite Koszul
 zero-detection input along the full inclusion. -/
 lemma isZero_idealSupported_of_ambient_detection

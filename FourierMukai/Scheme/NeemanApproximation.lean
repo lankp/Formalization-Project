@@ -67,7 +67,6 @@ lemma brutalGE_zero_isStrictlyLE (A : Type u) [CommRing A]
       (brutalGEXIso P 0 i h)
   · exact isZero_brutalGE_X P (by omega)
 
-
 /-- The regular module in degree zero lies in the interval `[-1,1]`. -/
 lemma single_regular_zero_mem (A : Type u) [CommRing A] :
     Coprod (shiftInterval (ringObject A) (-1) 1) (DerivedCategory.Q.obj
@@ -123,7 +122,6 @@ lemma single_free_zero_mem (A : Type u) [CommRing A] (I : Type u) :
     (DerivedCategory.Q.mapIso (e₁ ≪≫
       (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).mapIso e₂)) hcop
 
-
 /-- A projective module in degree zero belongs to the `[-1,1]` envelope. -/
 lemma single_projective_zero_mem_envelope (A : Type u) [CommRing A]
     (M : ModuleCat.{u} A) [Projective M] :
@@ -138,7 +136,6 @@ lemma single_projective_zero_mem_envelope (A : Type u) [CommRing A]
         exact LinearMap.ext hs }
   exact ObjectProperty.prop_retractClosure (single_free_zero_mem A M)
     (r.map (CochainComplex.singleFunctor (ModuleCat.{u} A) 0 ⋙ DerivedCategory.Q))
-
 
 /-- The degree-zero brutal truncation of a projective complex strictly bounded
 above by zero belongs to the `[-1,1]` envelope. -/
@@ -158,7 +155,6 @@ lemma brutalGE_zero_mem_envelope (A : Type u) [CommRing A]
         (brutalGEXIso P 0 0 le_rfl)
   exact (envelope (ringObject A) (-1) 1).prop_of_iso
     (DerivedCategory.Q.mapIso e).symm (single_projective_zero_mem_envelope A (P.X 0))
-
 
 /-- The approximation-triangle field of `WeakApproximationData` for the
 unbounded derived category of modules, with bound one. -/

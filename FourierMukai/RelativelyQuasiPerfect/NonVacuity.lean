@@ -52,12 +52,12 @@ theorem isQcqsHom_id (hZ : B.Contains (⊤_ Scheme.{u})) (hqcI : IsQuasiCompactO
   · change IsQuasiSeparated B S hS (𝟙 X.1)
     exact isQuasiSeparated_of_isSeparated B S hS (isSeparated_of_isIso B S hS _)
 
-variable (h08IN : BaseChange.Tag08INInput B S hS) (h08F4 : Tag08F4Input B S hS)
-  (h08F5 : Tag08F5Input B S hS) (h08FA : Tag08FAInput B S hS) (h0E55 : Tag0E55Input B S hS)
+variable (h08IN : BaseChange.Tag08INInput B S hS)
+  (h0E55 : Tag0E55Input B S hS)
   (h0CR4 : Tag0CR4Input B S hS) (hqsA : Supported.AffineQuasiSeparatedInput B S hS)
   (hqcI : IsQuasiCompactOfIsIsoInput B S hS)
 
-include h08IN h08F4 h08F5 h0CR4 hqsA hqcI in
+include h08IN h0CR4 hqsA hqcI in
 /-- **Non-vacuity of Lemma 5.9** (`lem:neeman23lem5_3`): on the affine space `X = h_{T₀}`, with
 `f = 𝟙`, the coherator of `X` and `E = 0`, every hypothesis of `pushQcQcHomUpperTimesIso` holds. -/
 theorem pushQcQcHomUpperTimesIso_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigFppfOver B S
@@ -65,14 +65,14 @@ theorem pushQcQcHomUpperTimesIso_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) 
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ (hqc : IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1)
       (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (Supported.representedSpace T₀).1),
-      Nonempty (upperTimes h08FA h0E55 _ (isQcqsHom_id hZ hqcI hqc hqs) ⋙
+      Nonempty (upperTimes h0E55 _ (isQcqsHom_id hZ hqcI hqc hqs) ⋙
           qcHom (coheratorAdj h0CR4 hZ _ hqc hqs) (zeroQc _) ⋙
-            pushQc h08FA _ (isQcqsHom_id hZ hqcI hqc hqs).qc (isQcqsHom_id hZ hqcI hqc hqs).qs ≅
+            pushQc _ (isQcqsHom_id hZ hqcI hqc hqs).qc (isQcqsHom_id hZ hqcI hqc hqs).qs ≅
         qcHom (coheratorAdj h0CR4 hZ _ hqc hqs)
-          ((pushQc h08FA _ (isQcqsHom_id hZ hqcI hqc hqs).qc
+          ((pushQc _ (isQcqsHom_id hZ hqcI hqc hqs).qc
             (isQcqsHom_id hZ hqcI hqc hqs).qs).obj (zeroQc _))) := by
   obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ hqsA hZ T₀ hT₀
-  exact ⟨hqc, hqs, ⟨pushQcQcHomUpperTimesIso h08IN h08F4 h08F5 h08FA h0E55 _ (isQcqsHom_id hZ hqcI
+  exact ⟨hqc, hqs, ⟨pushQcQcHomUpperTimesIso h08IN h0E55 _ (isQcqsHom_id hZ hqcI
       hqc hqs)
     (coheratorAdj h0CR4 hZ _ hqc hqs) (coheratorAdj h0CR4 hZ _ hqc hqs) (zeroQc _)⟩⟩
 
@@ -82,7 +82,7 @@ variable (h0A8A : Tag0A8AInput B S hS) (h08FAb : Tag08FABoundInput B S hS)
   (h0GFH : Tag0GFHInput B S hS) (h0GFI : Tag0GFIInput B S hS) (hO : StructureSheafQcohInput B S hS)
   (h09JB : Tag09JBInput B S hS)
 
-include h08F5 h0A8A h08FAb htr hPq h09M8 h09MB hbd h0GFH h0GFI hqsA hqcI h09JB in
+include h0A8A h08FAb htr hPq h09M8 h09MB hbd h0GFH h0GFI hqsA hqcI h09JB in
 /-- **Non-vacuity of Lemma 5.3** (`lem:quasi-perfect_bounded`), first two claims: on the affine
 space `X = h_{T₀}`, with `f = 𝟙` and `E = Q = 0`, `E` is `𝟙`-quasi-perfect and pseudo-coherent, `Q`
 is perfect, and the conclusions of `isQuasiPerfect_tensorObj_of_perf` and
@@ -97,14 +97,14 @@ theorem isQuasiPerfect_tensorObj_and_dbqc_sheafHomObj_nonVacuity (hZ : B.Contain
         Perf (Supported.representedSpace T₀) 0 ∧
         IsQuasiPerfect (𝟙 (Supported.representedSpace T₀)) (tensorObj 0 0) ∧
         Dbqc (Supported.representedSpace T₀)
-          (sheafHomObj 0 ((upperTimes h08FA h0E55 _ (isQcqsHom_id hZ hqcI hqc hqs)).obj
+          (sheafHomObj 0 ((upperTimes h0E55 _ (isQcqsHom_id hZ hqcI hqc hqs)).obj
             (structureSheafQc hO _)).obj) := by
   obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ hqsA hZ T₀ hT₀
   have hE := isQuasiPerfect_of_isZero (𝟙 (Supported.representedSpace T₀)) (isZero_zero _)
   have hpc := IsPseudoCoherent_of_isZero (X := Supported.representedSpace T₀) (isZero_zero _)
   exact ⟨hqc, hqs, hE, hpc, Perf_of_isZero (isZero_zero _),
-    isQuasiPerfect_tensorObj_of_perf h08F5 hPq h09JB _ hE (Perf_of_isZero (isZero_zero _)),
-    dbqc_sheafHomObj_upperTimes_structureSheafQc h08FA h0E55 h08F5 h0A8A h08FAb htr hPq h09M8 h09MB
+    isQuasiPerfect_tensorObj_of_perf hPq h09JB _ hE (Perf_of_isZero (isZero_zero _)),
+    dbqc_sheafHomObj_upperTimes_structureSheafQc h0E55 h0A8A h08FAb htr hPq h09M8 h09MB
         hbd h0GFH h0GFI hO _
       (isQcqsHom_id hZ hqcI hqc hqs) hqc hE hpc⟩
 

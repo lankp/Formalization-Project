@@ -3,6 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukaiSpaces
+import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.Deformations.DerivedExistenceSupportedVanishing
 import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPullbackSupport

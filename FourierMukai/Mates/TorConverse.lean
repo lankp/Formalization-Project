@@ -64,8 +64,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable (hZ : B.Contains (⊤_ Scheme.{u})) (h08F4 : Tag08F4Input B S hS)
-  (h08FA : Tag08FAInput B S hS)
+variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
 /-- **Lank 2026c, Proposition 1.4** (the statement, proved in `Mates.essentialDensity`; module
 docstring): for a separated étale morphism `s : Y ⟶ X` of quasi-compact quasi-separated algebraic
@@ -74,11 +73,11 @@ spaces, every object `F` of
 dense in the sense of GL26 Lemma 2.3 (3) (`RelativeFM.EssentiallyDense₀`). -/
 def EssentialDensityStatement : Prop :=
   ∀ {Y X : Sp B S hS hZ} (s : Y ⟶ X), IsEtale B S hS s.hom.hom → IsSeparated B S hS s.hom.hom →
-    ∀ F : (dqcPullPushData hZ h08F4 h08FA).obj Y, ∃ E : (dqcPullPushData hZ h08F4 h08FA).obj X,
-      Nonempty (Retract F (((dqcPullPushData hZ h08F4 h08FA).pull s).obj E))
+    ∀ F : (dqcPullPushData hZ).obj Y, ∃ E : (dqcPullPushData hZ).obj X,
+      Nonempty (Retract F (((dqcPullPushData hZ).pull s).obj E))
 
 /-- `𝒪_X` as an object of `D_qc(X)` (the value of Lemma 2.13 at `X`). -/
-abbrev structureQc (X : Sp B S hS hZ) : (dqcPullPushData hZ h08F4 h08FA).obj X :=
+abbrev structureQc (X : Sp B S hS hZ) : (dqcPullPushData hZ).obj X :=
   ⟨Kernels.structureObj X.obj, Kernels.Dqc_structureObj X.obj⟩
 
 /-- The base change map `θ_□ : Lq^* Rp_* ⟶ Rp'_* Lq'^*` of Lemma 2.13 for a fibered square `sq` is
@@ -87,14 +86,14 @@ invertible at `𝒪_X` (`X` the source of `p`).  A named predicate, so that the 
 `thetaIsoAtStructure_of_isIso`) are compared by the kernel without unfolding `dqcPullPushData`. -/
 def ThetaIsoAtStructure {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'}
     {q' : X' ⟶ X} (sq : IsPullback q'.hom p'.hom p.hom q.hom) : Prop :=
-  IsIso (((dqcPullPushData hZ h08F4 h08FA).theta (commSq_of_isPullback sq)).app
-    (structureQc hZ h08F4 h08FA X))
+  IsIso (((dqcPullPushData hZ).theta (commSq_of_isPullback sq)).app
+    (structureQc hZ X))
 
 /-- If `θ_□` is invertible, it is invertible at `𝒪_X`. -/
 theorem thetaIsoAtStructure_of_isIso {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z}
     {p' : X' ⟶ Z'} {q' : X' ⟶ X} (sq : IsPullback q'.hom p'.hom p.hom q.hom)
-    (h : IsIso ((dqcPullPushData hZ h08F4 h08FA).theta (commSq_of_isPullback sq))) :
-    ThetaIsoAtStructure hZ h08F4 h08FA sq :=
+    (h : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq))) :
+    ThetaIsoAtStructure hZ sq :=
   NatIso.isIso_app_of_isIso _ _
 
 /-- **The affine case of Lemma 7.20, (1) ⟹ (3)** (Lipman, Lemma 3.10.3.1; the statement, proved in
@@ -127,7 +126,7 @@ def AffineLipmanStatement : Prop :=
     (p' : X' ⟶ ⟨Supported.representedSpace V₀, hV⟩)
     (q' : X' ⟶ ⟨Supported.representedSpace U₀, hU⟩)
     (sq : IsPullback q'.hom p'.hom pu.hom qv.hom),
-    ThetaIsoAtStructure hZ h08F4 h08FA sq →
+    ThetaIsoAtStructure hZ sq →
     letI : Algebra Γ((BigFppfOver.toScheme B S hS).obj W₀, ⊤)
         Γ((BigFppfOver.toScheme B S hS).obj U₀, ⊤) :=
       (((BigFppfOver.toScheme B S hS).map uw).appLE ⊤ ⊤ le_top).hom.toAlgebra
@@ -284,49 +283,50 @@ Inputs: 08F4, 08FA (1), 08IR, 0D6D, "flat ⟹ Tor independent" and its symmetry.
 theorem torIndep_of_isIso_theta_of_chartData (h08IR : Tag08IRInput B S hS)
     (hA : BaseChange.CompIsoAgreeInput B S hS) (hTF : TorIndependentOfFlatInput B S hS)
     (hTS : TorIndependentSymmInput B S hS)
-    (hED : EssentialDensityStatement hZ h08F4 h08FA) (hL : AffineLipmanStatement hZ h08F4 h08FA)
+    (hED : EssentialDensityStatement (S := S) (hS := hS) hZ) (hL : AffineLipmanStatement (S := S)
+      (hS := hS) hZ)
     (sq : IsPullback q'.hom p'.hom p.hom q.hom) (cd : ChartData hZ sq)
-    (hθ : IsIso ((dqcPullPushData hZ h08F4 h08FA).theta (commSq_of_isPullback sq))) :
+    (hθ : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq))) :
     TorIndep p.hom q.hom := by
   have := cd.affW
   have := cd.affU
   have := cd.affV
   -- 1. the cube
-  have hθW : ∀ E : (dqcPullPushData hZ h08F4 h08FA).obj X,
-      IsIso (((dqcPullPushData hZ h08F4 h08FA).theta (commSq_of_isPullback cd.sqW)).app
-        (((dqcPullPushData hZ h08F4 h08FA).pull cd.s).obj E)) := fun E =>
-    (dqcPullPushData hZ h08F4 h08FA).isIso_theta_left_app_of_two_decompositions
+  have hθW : ∀ E : (dqcPullPushData hZ).obj X,
+      IsIso (((dqcPullPushData hZ).theta (commSq_of_isPullback cd.sqW)).app
+        (((dqcPullPushData hZ).pull cd.s).obj E)) := fun E =>
+    (dqcPullPushData hZ).isIso_theta_left_app_of_two_decompositions
       (commSq_of_isPullback cd.sq₁)
       (commSq_of_isPullback sq) (commSq_of_isPullback cd.sqW) (commSq_of_isPullback cd.sqX)
       cd.cube (ObjectProperty.hom_ext _ cd.sqY.w) E inferInstance
       (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _
-        (isIso_theta_of_isEtale h08F4 h08FA h08IR hA hTF hTS cd.sq₁ cd.t_etale) _)
+        (isIso_theta_of_isEtale h08IR hA hTF hTS cd.sq₁ cd.t_etale) _)
       (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _
-        (isIso_theta_of_isEtale h08F4 h08FA h08IR hA hTF hTS cd.sqX cd.c_etale) _)
+        (isIso_theta_of_isEtale h08IR hA hTF hTS cd.sqX cd.c_etale) _)
   -- 2. Prop 1.4
-  have hθW' : IsIso ((dqcPullPushData hZ h08F4 h08FA).theta (commSq_of_isPullback cd.sqW)) :=
-    (dqcPullPushData hZ h08F4 h08FA).isIso_of_isIso_app_pull_of_retract cd.s _ hθW
+  have hθW' : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback cd.sqW)) :=
+    (dqcPullPushData hZ).isIso_of_isIso_app_pull_of_retract cd.s _ hθW
       (hED cd.s cd.s_etale cd.s_sep)
   -- 3. base change along `v`
-  have hθV : IsIso ((dqcPullPushData hZ h08F4 h08FA).theta ((commSq_of_isPullback cd.sqV).vert_comp
+  have hθV : IsIso ((dqcPullPushData hZ).theta ((commSq_of_isPullback cd.sqV).vert_comp
       (commSq_of_isPullback cd.sqW))) := by
-    have hl := isIso_theta_of_isEtale h08F4 h08FA h08IR hA hTF hTS cd.sqV cd.v_etale
-    have : ∀ F, IsIso (((dqcPullPushData hZ h08F4 h08FA).theta ((commSq_of_isPullback
+    have hl := isIso_theta_of_isEtale h08IR hA hTF hTS cd.sqV cd.v_etale
+    have : ∀ F, IsIso (((dqcPullPushData hZ).theta ((commSq_of_isPullback
         cd.sqV).vert_comp
         (commSq_of_isPullback cd.sqW))).app F) := fun F =>
-      (dqcPullPushData hZ h08F4 h08FA).isIso_theta_vert_comp_app (commSq_of_isPullback cd.sqV)
+      (dqcPullPushData hZ).isIso_theta_vert_comp_app (commSq_of_isPullback cd.sqV)
         (commSq_of_isPullback cd.sqW) F
         inferInstance inferInstance
     exact NatIso.isIso_of_isIso_app _
   -- 4. base change along `u`
-  have hθT : IsIso ((dqcPullPushData hZ h08F4 h08FA).theta (commSq_of_isPullback cd.sqT)) :=
-    isIso_theta_of_torIndep h08F4 h08FA h08IR hA cd.sqT
+  have hθT : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback cd.sqT)) :=
+    isIso_theta_of_torIndep h08IR hA cd.sqT
       (hTF cd.u.hom (cd.gV ≫ cd.g₂).hom (isFlat_of_isEtale B S hS cd.u_etale))
-  have hθD := (dqcPullPushData hZ h08F4 h08FA).isIso_theta_horiz_comp (commSq_of_isPullback cd.sqT)
+  have hθD := (dqcPullPushData hZ).isIso_theta_horiz_comp (commSq_of_isPullback cd.sqT)
     ((commSq_of_isPullback cd.sqV).vert_comp (commSq_of_isPullback cd.sqW))
   -- 5. the affine case
-  have hD₀ : IsIso ((dqcPullPushData hZ h08F4 h08FA).theta (commSq_of_isPullback cd.sqD)) := hθD
-  have hD := thetaIsoAtStructure_of_isIso hZ h08F4 h08FA cd.sqD hD₀
+  have hD₀ : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback cd.sqD)) := hθD
+  have hD := thetaIsoAtStructure_of_isIso hZ cd.sqD hD₀
   have hring := hL cd.uw cd.vw cd.hU cd.hV cd.hW (cd.u ≫ cd.pW) (cd.v ≫ cd.qW) cd.hu cd.hv
     (cd.pU ≫ cd.pV) cd.q₀ cd.sqD hD
   exact torIndep_of_affine_chart_diagram p.hom q.hom cd.c.hom.hom (cd.u ≫ cd.s).hom.hom cd.uw

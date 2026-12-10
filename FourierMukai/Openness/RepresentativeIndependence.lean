@@ -87,13 +87,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Lemma
 
-variable (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
+variable (h08F3 : Supported.Tag08F3Input B S hS)
   (h09M8 : LP26.Tag09M8Input B S hS) (hsuppT : Supported.SupportTriangulatedInput B S hS)
   (h0AEC : Supported.Tag0AECInput B S hS) (h0AED : Supported.Tag0AEDInput B S hS)
   (h0E55 : Duality.Tag0E55Input B S hS)
   (h0CR4 : Tag0CR4Input B S hS)
   (h312 : Properness.PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
-  (h4 : Tag08F4Input B S hS) (h5 : Tag08F5Input B S hS)
   (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (h08IK : LP26.Tag08IKInput B S hS) (h08IKp : Properness.Tag08IKInput B S hS)
   (hPq : LP26.PerfectQcohInput B S hS)
@@ -103,7 +102,7 @@ variable (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS)
-  (hFA : Tag08FAInput B S hS) (h08FAb : LP26.Tag08FABoundInput B S hS)
+  (h08FAb : LP26.Tag08FABoundInput B S hS)
   (hIN : Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (hLE : Perfectness.AffinePushforwardLEInput B S hS) (hGE : Perfectness.PushforwardGEInput B S hS)
   (hGEt : Perfectness.PerfectTensorGEInput B S hS) (hLEt : Perfectness.PerfectTensorLEInput B S hS)
@@ -112,16 +111,15 @@ variable (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS) (h073B2 : LP26.Tag073BTwoInput B S hS)
   (hsrc : LP26.QuasiCompactSourceInput B S hS)
-  (h32 : Conservative.QuasiAffinePushConservativeStatement B S hS)
   (h44 : ∀ hZ, RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
   (hqs : Supported.AffineQuasiSeparatedInput B S hS)
   (h1011 : DescentDbCohQuasiAffineFaithfullyFlatStatement B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u}))
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-include h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312 h4 h5 h08H4 h08IK h08IKp hPq
-  h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA
-  h08IR hTF hTS h073B2 hsrc h32 h44 hqs h1011 in
+include h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312 h08H4 h08IK h08IKp hPq
+  h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA
+  h08IR hTF hTS h073B2 hsrc h44 hqs h1011 in
 /-- **Lemma 12.2, one implication** (`lem:independence_for_rep_with_ff_or_eq`): in Setup 2.20
 let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively perfect over each `Y_i`, and let
 `x`, `y` be representatives of one point of `|S'|`.  If the fibre transform at `x` is fully
@@ -154,34 +152,37 @@ theorem fFOrEquivOn_fibreTransform_of_point_eq (hS' : IsNoetherianSpace hZ S')
   have h₁ : FFOrEquivOn equiv (Dqc _) (Dqc _)
       (fibreTransform (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom) (fieldMap a)
         (baseChangeKernel f₁ f₂ x.hom K)) := by
-    have hasc := ascent_dqc h06 h0E55 h0CR4 h4 h5 h073B hN hFA hIN hF hA h08IR hTF hTS h073B2 h32
+    have hasc := ascent_dqc h0E55 h0CR4 h073B hN hIN hF hA h08IR hTF hTS h073B2
       hZ (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom) (fieldMap a) hx hr (isProperHom_snd hf₁)
       hflx₁ (isProperHom_snd hf₂) hflx₂ (isQuasiAffineHom_fieldMap hZ hqs a)
-      (h4 (cubeMap f₁ f₂ x.hom) K hKq)
+      (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (cubeMap
+        f₁ f₂ x.hom) K hKq)
     cases equiv
     · exact hasc.1 h
     · exact hasc.2 h
   -- 2. `t ∘ b = h ∘ a`
   have h₂ : FFOrEquivOn equiv (Dqc _) (Dqc _) (fibreTransform f₁ f₂ r.hom K) :=
     (fFOrEquivOn_fibreTransform_congr f₁ f₂ ha equiv (fun X => Dqc X) K).1
-      ((fFOrEquivOn_dqc_fibreTransform_comp_iff f₁ f₂ x.hom (fieldMap a) h4 equiv K).1 h₁)
+      ((fFOrEquivOn_dqc_fibreTransform_comp_iff f₁ f₂ x.hom (fieldMap a) equiv K).1 h₁)
   have h₃ : FFOrEquivOn equiv (Dqc _) (Dqc _)
       (fibreTransform (pullback.snd f₁ y.hom) (pullback.snd f₂ y.hom) (fieldMap b)
         (baseChangeKernel f₁ f₂ y.hom K)) :=
-    (fFOrEquivOn_dqc_fibreTransform_comp_iff f₁ f₂ y.hom (fieldMap b) h4 equiv K).2
+    (fFOrEquivOn_dqc_fibreTransform_comp_iff f₁ f₂ y.hom (fieldMap b) equiv K).2
       ((fFOrEquivOn_fibreTransform_congr f₁ f₂ hb equiv (fun X => Dqc X) K).2 h₂)
   -- 3. descent along `Spec ℓ ⟶ Spec k'`: the kernels are relatively perfect
-  have hKy₁ := isRelPerfOverFst_baseChangeKernel h4 h5 hFA h08FAb h08IR hIN hZ h073B h073B2 hsrc
+  have hKy₁ := isRelPerfOverFst_baseChangeKernel h08FAb h08IR hIN hZ h073B h073B2 hsrc
     (h44 hZ) hTF hTS hN f₁ f₂ y.hom hS' hy hf₁ hf₂ hfl₂ hyqa h1
-  have hKy₂ := isRelPerfOverSnd_baseChangeKernel h4 h5 hFA h08FAb h08IR hIN hZ h073B h073B2 hsrc
+  have hKy₂ := isRelPerfOverSnd_baseChangeKernel h08FAb h08IR hIN hZ h073B h073B2 hsrc
     (h44 hZ) hTF hTS hN f₁ f₂ y.hom hS' hy hf₁ hfl₁ hf₂ hyqa h2
-  have hKyq : Dqc _ (baseChangeKernel f₁ f₂ y.hom K) := h4 (cubeMap f₁ f₂ y.hom) K hKq
+  have hKyq : Dqc _ (baseChangeKernel f₁ f₂ y.hom K) :=
+    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (cubeMap f₁
+    f₂ y.hom) K hKq
   have hKypc : IsPseudoCoherent _ (baseChangeKernel f₁ f₂ y.hom K) :=
     h08H4 (cubeMap f₁ f₂ y.hom) K hKpc
-  have hKb₁ := isRelPerfOverFst_baseChangeKernel h4 h5 hFA h08FAb h08IR hIN hZ h073B h073B2 hsrc
+  have hKb₁ := isRelPerfOverFst_baseChangeKernel h08FAb h08IR hIN hZ h073B h073B2 hsrc
     (h44 hZ) hTF hTS hN (pullback.snd f₁ y.hom) (pullback.snd f₂ y.hom) (fieldMap b) hy hr
     (isProperHom_snd hf₁) (isProperHom_snd hf₂) hfly₂ hbqa hKy₁
-  have hKb₂ := isRelPerfOverSnd_baseChangeKernel h4 h5 hFA h08FAb h08IR hIN hZ h073B h073B2 hsrc
+  have hKb₂ := isRelPerfOverSnd_baseChangeKernel h08FAb h08IR hIN hZ h073B h073B2 hsrc
     (h44 hZ) hTF hTS hN (pullback.snd f₁ y.hom) (pullback.snd f₂ y.hom) (fieldMap b) hy hr
     (isProperHom_snd hf₁) hfly₁ (isProperHom_snd hf₂) hbqa hKy₂
   have hYy₁ := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ y.hom) hy
@@ -193,19 +194,20 @@ theorem fFOrEquivOn_fibreTransform_of_point_eq (hS' : IsNoetherianSpace hZ S')
   have hYb₂ := isNoetherianSpace_of_isProperHom hN hZ
     (pullback.snd (pullback.snd f₂ y.hom) (fieldMap b)) hr (isProperHom_snd (isProperHom_snd hf₂))
   -- Lemma 10.9 over `Spec ℓ` and over `Spec k'`
-  have hLr := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
-      h312 h4 h5
-    h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA h08FAb hIN hO
+  have hLr := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
+      h312
+    h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN hO
     hLE hGE hGEt hLEt hpp hZ (pullback.snd (pullback.snd f₁ y.hom) (fieldMap b))
     (pullback.snd (pullback.snd f₂ y.hom) (fieldMap b)) hr hYb₁ hYb₂
     (isProperHom_snd (isProperHom_snd hf₁))
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback _ _) hfly₁)
     (isProperHom_snd (isProperHom_snd hf₂))
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback _ _) hfly₂)
-    (h4 (cubeMap _ _ (fieldMap b)) _ hKyq) (h08H4 (cubeMap _ _ (fieldMap b)) _ hKypc) hKb₁ hKb₂
-  have hLy := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
-      h312 h4 h5
-    h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA h08FAb hIN hO
+    (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (cubeMap _
+      _ (fieldMap b)) _ hKyq) (h08H4 (cubeMap _ _ (fieldMap b)) _ hKypc) hKb₁ hKb₂
+  have hLy := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
+      h312
+    h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN hO
     hLE hGE hGEt hLEt hpp hZ (pullback.snd f₁ y.hom) (pullback.snd f₂ y.hom) hy hYy₁ hYy₂
     (isProperHom_snd hf₁) hfly₁ (isProperHom_snd hf₂) hfly₂ hKyq hKypc hKy₁ hKy₂
   have h₄ : FFOrEquivOn equiv (DbCoh _) (DbCoh _)
@@ -221,9 +223,9 @@ theorem fFOrEquivOn_fibreTransform_of_point_eq (hS' : IsNoetherianSpace hZ S')
   · exact (hLy.1.out 1 2).2 h₅
   · exact hLy.2.1 h₅
 
-include h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312 h4 h5 h08H4 h08IK h08IKp hPq
-  h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA
-  h08IR hTF hTS h073B2 hsrc h32 h44 hqs h1011 in
+include h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312 h08H4 h08IK h08IKp hPq
+  h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA
+  h08IR hTF hTS h073B2 hsrc h44 hqs h1011 in
 /-- **Lemma 12.2, fully faithful case** (`lem:independence_for_rep_with_ff_or_eq`): in Setup 2.20
 let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively perfect over each `Y_i`.  For two
 representatives `x`, `y` of one point of `|S'|`, the fibre transform at `x` is fully faithful on
@@ -236,13 +238,13 @@ theorem fFOrEquivOn_fibreTransform_iff_of_point_eq_fullyFaithful (hS' : IsNoethe
     (x y : Representative S') (hxy : x.point = y.point) :
     FullyFaithfulOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom K) ↔
       FullyFaithfulOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ y.hom K) :=
-  ⟨fFOrEquivOn_fibreTransform_of_point_eq h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
-      h312 h4 h5 h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA
-      h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA h08IR hTF hTS h073B2 hsrc h32 h44 hqs h1011 hZ
+  ⟨fFOrEquivOn_fibreTransform_of_point_eq h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
+      h312 h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft
+      h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA h08IR hTF hTS h073B2 hsrc h44 hqs h1011 hZ
       f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 false (fun h => absurd h (by decide)) x y hxy,
-    fFOrEquivOn_fibreTransform_of_point_eq h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
-      h312 h4 h5 h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA
-      h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA h08IR hTF hTS h073B2 hsrc h32 h44 hqs h1011 hZ
+    fFOrEquivOn_fibreTransform_of_point_eq h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
+      h312 h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft
+      h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA h08IR hTF hTS h073B2 hsrc h44 hqs h1011 hZ
       f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 false (fun h => absurd h (by decide)) y x
       hxy.symm⟩
 
@@ -250,13 +252,12 @@ end Lemma
 
 section Statement
 
-variable (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
+variable (h08F3 : Supported.Tag08F3Input B S hS)
   (h09M8 : LP26.Tag09M8Input B S hS) (hsuppT : Supported.SupportTriangulatedInput B S hS)
   (h0AEC : Supported.Tag0AECInput B S hS) (h0AED : Supported.Tag0AEDInput B S hS)
   (h0E55 : Duality.Tag0E55Input B S hS)
   (h0CR4 : Tag0CR4Input B S hS)
   (h312 : Properness.PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
-  (h4 : Tag08F4Input B S hS) (h5 : Tag08F5Input B S hS)
   (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (h08IK : LP26.Tag08IKInput B S hS) (h08IKp : Properness.Tag08IKInput B S hS)
   (hPq : LP26.PerfectQcohInput B S hS)
@@ -266,7 +267,7 @@ variable (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS)
-  (hFA : Tag08FAInput B S hS) (h08FAb : LP26.Tag08FABoundInput B S hS)
+  (h08FAb : LP26.Tag08FABoundInput B S hS)
   (hIN : Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (hLE : Perfectness.AffinePushforwardLEInput B S hS) (hGE : Perfectness.PushforwardGEInput B S hS)
   (hGEt : Perfectness.PerfectTensorGEInput B S hS) (hLEt : Perfectness.PerfectTensorLEInput B S hS)
@@ -275,13 +276,12 @@ variable (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS) (h073B2 : LP26.Tag073BTwoInput B S hS)
   (hsrc : LP26.QuasiCompactSourceInput B S hS)
-  (h32 : Conservative.QuasiAffinePushConservativeStatement B S hS)
   (h44 : ∀ hZ, RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
   (hqs : Supported.AffineQuasiSeparatedInput B S hS)
 
-include h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312 h4 h5 h08H4 h08IK h08IKp hPq
-  h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA
-  h08IR hTF hTS h073B2 hsrc h32 h44 hqs in
+include h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312 h08H4 h08IK h08IKp hPq
+  h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA
+  h08IR hTF hTS h073B2 hsrc h44 hqs in
 /-- **Lemma 12.2** (`lem:independence_for_rep_with_ff_or_eq`), as stated in
 `FourierMukai/Statements/Main.lean`, from Proposition 10.11 (1) (`h1011`) and Corollary 9.4 (`h94`,
 used only for "an equivalence"): in Setup 2.20, for `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and
@@ -292,13 +292,13 @@ theorem fFOrEquivOn_fibreTransform_iff_of_point_eq_of_descent (h1011 :
     (h94 : BaseChangeAdjoints.RightAdjointPreservesDbCohStatement B S hS) :
         FibreRepresentativeIndependenceStatement B S hS :=
   fun hZ _ _ _ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ _ hKq hKpc h1 h2 equiv x y hxy =>
-    ⟨fFOrEquivOn_fibreTransform_of_point_eq h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
-        h312 h4 h5 h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA
-        h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA h08IR hTF hTS h073B2 hsrc h32 h44 hqs h1011 hZ
+    ⟨fFOrEquivOn_fibreTransform_of_point_eq h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
+        h312 h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft
+        h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA h08IR hTF hTS h073B2 hsrc h44 hqs h1011 hZ
         f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 equiv (fun _ => h94) x y hxy,
-      fFOrEquivOn_fibreTransform_of_point_eq h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
-        h312 h4 h5 h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA
-        h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA h08IR hTF hTS h073B2 hsrc h32 h44 hqs h1011 hZ
+      fFOrEquivOn_fibreTransform_of_point_eq h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
+        h312 h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft
+        h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA h08IR hTF hTS h073B2 hsrc h44 hqs h1011 hZ
         f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 equiv (fun _ => h94) y x hxy.symm⟩
 
 end Statement

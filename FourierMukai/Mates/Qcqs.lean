@@ -94,8 +94,9 @@ with conjugate structure isomorphisms.
 
 ## Assumptions
 
-`Spaces.Tag08F4Input` (Stacks 08F4) and `Spaces.Tag08FAInput` (Stacks 08FA (1)), AxiomMath
-theorems (`FourierMukai/AlgebraicSpace/Inputs.lean`).  Nothing else.
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4) and
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` (Stacks 08FA (1)), AxiomMath
+theorems (`FourierMukai/AlgebraicSpace/DqcFunctors.lean`).  Nothing else.
 
 ## Non-vacuity
 
@@ -146,18 +147,20 @@ theorem isQcqsHom {X Y : Sp B S hS hZ} (f : X ⟶ Y) : Duality.IsQcqsHom hZ f.ho
 
 /-! ### The adjoint pair of pseudofunctors on `D_qc` -/
 
-variable (hZ) (h08F4 : Tag08F4Input B S hS) (h08FA : Tag08FAInput B S hS)
+variable (hZ)
 
 /-- `D_qc(X) ⊆ D(𝒪_X)` is preserved by `Lf^*` (Stacks 08F4) and, for morphisms of `Sp`, by `Rf_*`
 (Stacks 08FA (1)): restriction data for the pullback pseudofunctor of algebraic spaces. -/
 def dqcRestriction : (pullPseudofunctor B S hS).Restriction (IsQcqs hZ) where
   prop X := Dqc X
-  pull_mem f E hE := h08F4 f.hom E hE
-  push_mem f E hE := h08FA f.hom (isQcqsHom f).qc (isQcqsHom f).qs E hE
+  pull_mem f E hE := AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B
+    S hS f.hom E hE
+  push_mem f E hE := AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f.hom
+    (isQcqsHom f).qc (isQcqsHom f).qs E hE
 
 /-- The pullback pseudofunctor with adjunctions `X ↦ D_qc(X)`, `f ↦ Lf^* ⊣ Rf_*` on `Sp`: the
 restriction of `pullPseudofunctor B S hS` (`FourierMukai/BaseChange/PullPush.lean`). -/
-abbrev dqc : PullPseudofunctor (Sp B S hS hZ) := (dqcRestriction hZ h08F4 h08FA).restrict
+abbrev dqc : PullPseudofunctor (Sp B S hS hZ) := (dqcRestriction hZ).restrict
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), the adjoint pair of pseudofunctors: on the
 category `Sp` of quasi-compact quasi-separated algebraic spaces, `X ↦ D_qc(X)` with
@@ -172,44 +175,44 @@ docstring gives the correspondence field by field.  The `Δ` part is in
 `MonoidalClosed.lean`, `MonoidalPull.lean`, `BraidedPull.lean` and
 `FourierMukai/BaseChange/Adjoints/MonoidalBaseChange.lean`; see the module docstring.  Inputs:
 Stacks 08F4, 08FA (1). -/
-abbrev dqcPullPushData : PullPushData (Sp B S hS hZ) := (dqc hZ h08F4 h08FA).toPullPushData
+abbrev dqcPullPushData : PullPushData (Sp B S hS hZ) := (dqc hZ).toPullPushData
 
 section Fields
 
-variable {hZ h08F4 h08FA}
+variable {hZ}
 
 /-- Lemma 2.13: the value at `X` is `D_qc(X)`. -/
 theorem dqcPullPushData_obj (X : Sp B S hS hZ) :
-    (dqcPullPushData hZ h08F4 h08FA).obj X = (Dqc X.obj).FullSubcategory := rfl
+    (dqcPullPushData hZ).obj X = (Dqc X.obj).FullSubcategory := rfl
 
 /-- Lemma 2.13: `f^*` is `Lf^* : D_qc(Y) ⥤ D_qc(X)` (`Spaces.pullQc`). -/
 theorem dqcPullPushData_pull {X Y : Sp B S hS hZ} (f : X ⟶ Y) :
-    (dqcPullPushData hZ h08F4 h08FA).pull f = pullQc h08F4 f.hom := rfl
+    (dqcPullPushData hZ).pull f = pullQc f.hom := rfl
 
 /-- Lemma 2.13: `f_*` is `Rf_* : D_qc(X) ⥤ D_qc(Y)` (`Spaces.pushQc`). -/
 theorem dqcPullPushData_push {X Y : Sp B S hS hZ} (f : X ⟶ Y) :
-    (dqcPullPushData hZ h08F4 h08FA).push f =
-      pushQc h08FA f.hom (isQcqsHom f).qc (isQcqsHom f).qs := rfl
+    (dqcPullPushData hZ).push f =
+      pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs := rfl
 
 /-- Lemma 2.13: the unit of `f^* ⊣ f_*` is the unit of AxiomMath's `Lf^* ⊣ Rf_*`
 (Stacks 07A6). -/
 theorem dqcPullPushData_adj_unit_app_hom {X Y : Sp B S hS hZ} (f : X ⟶ Y)
     (E : (Dqc Y.obj).FullSubcategory) :
-    (((dqcPullPushData hZ h08F4 h08FA).adj f).unit.app E).hom =
+    (((dqcPullPushData hZ).adj f).unit.app E).hom =
       (pullPushAdj f.hom).unit.app E.obj := rfl
 
 /-- Lemma 2.13: the counit of `f^* ⊣ f_*` is the counit of AxiomMath's `Lf^* ⊣ Rf_*`
 (Stacks 07A6). -/
 theorem dqcPullPushData_adj_counit_app_hom {X Y : Sp B S hS hZ} (f : X ⟶ Y)
     (E : (Dqc X.obj).FullSubcategory) :
-    (((dqcPullPushData hZ h08F4 h08FA).adj f).counit.app E).hom =
+    (((dqcPullPushData hZ).adj f).counit.app E).hom =
       (pullPushAdj f.hom).counit.app E.obj := rfl
 
 /-- Lemma 2.13: `d_{f,g}` is AxiomMath's canonical isomorphism `Lf^* Lg^* ≅ L(g ∘ f)^*` of
 Stacks 0D6D (`DerivedPullbackComposition.canonical`); `pullComp f g` is its inverse. -/
 theorem dqcPullPushData_pullComp_inv_app_hom {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z)
     (E : (Dqc Z.obj).FullSubcategory) :
-    (((dqcPullPushData hZ h08F4 h08FA).pullComp f g).inv.app E).hom =
+    (((dqcPullPushData hZ).pullComp f g).inv.app E).hom =
       ((DerivedPullbackComposition.canonical B S hS).iso f.hom g.hom (f.hom ≫ g.hom) rfl).hom.app
         E.obj := rfl
 
@@ -217,12 +220,11 @@ theorem dqcPullPushData_pullComp_inv_app_hom {X Y Z : Sp B S hS hZ} (f : X ⟶ Y
 of `(-)_*` are conjugate with respect to `L(f ≫ g)^* ⊣ R(f ≫ g)_*` and the composite
 adjunction. -/
 theorem dqcPullPushData_conj_comp {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    conjugateEquiv (((dqcPullPushData hZ h08F4 h08FA).adj g).comp ((dqcPullPushData hZ h08F4
-        h08FA).adj f))
-        ((dqcPullPushData hZ h08F4 h08FA).adj (f ≫ g))
-        ((dqcPullPushData hZ h08F4 h08FA).pullComp f g).hom =
-      ((dqcPullPushData hZ h08F4 h08FA).pushComp f g).inv :=
-  (dqcPullPushData hZ h08F4 h08FA).conj_comp f g
+    conjugateEquiv (((dqcPullPushData hZ).adj g).comp ((dqcPullPushData hZ).adj f))
+        ((dqcPullPushData hZ).adj (f ≫ g))
+        ((dqcPullPushData hZ).pullComp f g).hom =
+      ((dqcPullPushData hZ).pushComp f g).inv :=
+  (dqcPullPushData hZ).conj_comp f g
 
 end Fields
 
@@ -265,12 +267,12 @@ variable {hZ} (h0E55 : Duality.Tag0E55Input B S hS)
 Stacks 0E55). -/
 abbrev upperTimes {X Y : Sp B S hS hZ} (f : X ⟶ Y) :
     (Dqc Y.obj).FullSubcategory ⥤ (Dqc X.obj).FullSubcategory :=
-  Duality.upperTimes h08FA h0E55 f.hom (isQcqsHom f)
+  Duality.upperTimes h0E55 f.hom (isQcqsHom f)
 
 /-- The adjunction `Rf_* ⊣ f^×` on `D_qc` for a morphism of `Sp` (`Duality.upperTimesAdj`, Stacks
 0E55), as an adjunction of the functors of `dqcPullPushData`. -/
 def upperTimesAdj {X Y : Sp B S hS hZ} (f : X ⟶ Y) :
-    (dqcPullPushData hZ h08F4 h08FA).push f ⊣ upperTimes h08FA h0E55 f :=
-  Duality.upperTimesAdj h08FA h0E55 f.hom (isQcqsHom f)
+    (dqcPullPushData hZ).push f ⊣ upperTimes h0E55 f :=
+  Duality.upperTimesAdj h0E55 f.hom (isQcqsHom f)
 
 end RelativeFM.Spaces.Mates

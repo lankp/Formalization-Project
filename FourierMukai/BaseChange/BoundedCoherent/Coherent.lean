@@ -48,7 +48,8 @@ pseudo-coherent objects of `D_qc(X)` (GL26 §2.2).
 ## Inputs
 
 `LP26.Tag08IKInput`, `LP26.Tag08HPInput`, `LP26.Tag073BInput`, `LP26.OpenSubspaceQuasiCompactInput`,
-`LP26.PerfectQcohInput`, `LP26.CoherentOfIsoInput`, `LP26.Tag0AFJInput`, `Tag08F5Input`, and the
+`LP26.PerfectQcohInput`, `LP26.CoherentOfIsoInput`, `LP26.Tag0AFJInput`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`, and the
 inputs of `FourierMukai/BaseChange/BoundedCoherent/Inputs.lean` (`TensorIsLEInput`,
 `Properness.PerfectTensorPseudoCoherentInput`, `Properness.Tag08GKInput`,
 `Properness.ProperFiniteTypeSupportInput`, `Properness.CoherentFiniteTypeInput`,
@@ -136,7 +137,7 @@ include h08IK hX in
 /-- **The derived tensor product of pseudo-coherent objects of `D_qc(X)` is pseudo-coherent**,
 for `X` a Noetherian algebraic space (Stacks 09J9 (2) in this case; see the module docstring
 for the proof). -/
-theorem isPseudoCoherent_tensorObj (h08F5 : Tag08F5Input B S hS)
+theorem isPseudoCoherent_tensorObj
     (hPq : LP26.PerfectQcohInput B S hS) (h08HP : LP26.Tag08HPInput B S hS)
     (h073B : LP26.Tag073BInput B S hS)
     (hqcs : LP26.OpenSubspaceQuasiCompactInput B S hS) (hiso : LP26.CoherentOfIsoInput B S hS)
@@ -147,7 +148,8 @@ theorem isPseudoCoherent_tensorObj (h08F5 : Tag08F5Input B S hS)
   obtain ⟨⟨b, hb⟩, -⟩ := (h08IK X.1 X.2 hZ hX F hFq).1 hF
   have hEle : E.IsLE a := (DerivedCategory.isLE_iff E a).2 ha
   have hFle : F.IsLE b := (DerivedCategory.isLE_iff F b).2 hb
-  have hTq : Dqc X (tensorObj F E) := h08F5 X F E hFq hEq
+  have hTq : Dqc X (tensorObj F E) := AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X
+    F E hFq hEq
   refine (h08IK X.1 X.2 hZ hX _ hTq).2 ⟨⟨b + a, ?_⟩, fun i => ?_⟩
   · exact (DerivedCategory.isLE_iff _ _).1 (hle X F E b a)
   · -- a perfect approximation `α : P ⟶ F`, an isomorphism on `Hʲ` for `j > i - a - 1`
@@ -190,7 +192,8 @@ theorem isPseudoCoherent_tensorObj (h08F5 : Tag08F5Input B S hS)
       isIso_of_mono_of_epi _
     -- `Hⁱ(P ⊗^L E)` is coherent: `P ⊗^L E` is pseudo-coherent (`P` perfect) and in `D_qc`
     have hPE : IsPseudoCoherent X (tensorObj P E) := hpt P E hPperf hE
-    have hPEq : Dqc X (tensorObj P E) := h08F5 X P E (hPq X P hPperf) hEq
+    have hPEq : Dqc X (tensorObj P E) := AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor
+      X P E (hPq X P hPperf) hEq
     exact hiso X (asIso ((DerivedCategory.homologyFunctor _ i).map
         ((T.tensor.flip.obj E).mapTriangle.obj (Triangle.mk α g k)).mor₁))
       (((h08IK X.1 X.2 hZ hX _ hPEq).1 hPE).2 i)
@@ -246,7 +249,7 @@ since `f` is proper; `Supp(E) ⊆ Z ⊆ f⁻¹(f(Z))`, so Lemma A.3 (`lem:suppor
 `AppendixA.push_mem_dqc_supportedOn`, for the quasi-compact quasi-separated `f`) gives
 `Rf_*E ∈ D_{qc,f(Z)}(X)`.  `Y` is Noetherian since `X` is (module docstring, "Rendering").
 Inputs: Stacks 08GK, 08IK, 08FA, 0AFJ, and the permanence inputs of `dbCoh_push_of_isProper`. -/
-theorem dbCohSupported_push_of_isProper (h08FA : Tag08FAInput B S hS) (h0AFJ : LP26.Tag0AFJInput B S
+theorem dbCohSupported_push_of_isProper (h0AFJ : LP26.Tag0AFJInput B S
     hS)
     {Z : Set (Pts Y)} (hZc : IsClosed Z)
     {E : D B S hS Y} (hE : DbCohSupported Y Z E) :
@@ -254,7 +257,7 @@ theorem dbCohSupported_push_of_isProper (h08FA : Tag08FAInput B S hS) (h0AFJ : L
   refine ⟨dbCoh_push_of_isProper h08IK h08GK hps hft hN hZ f hX hf hE.1, ?_⟩
   have hT : IsClosed (ptsMap f '' Z) := isClosedMap_ptsMap_of_isProperHom f hf Z hZc
   refine (cohomologySupportedOn_iff_supp_subset X _ _).1
-    (AppendixA.push_mem_dqc_supportedOn h08FA h0AFJ f (Kernels.isQuasiCompact_of_isProper hf)
+    (AppendixA.push_mem_dqc_supportedOn h0AFJ f (Kernels.isQuasiCompact_of_isProper hf)
       (Kernels.isQuasiSeparated_of_isProper hf) (ptsMap f '' Z) hT E hE.1.1.2 ?_).2
   exact (cohomologySupportedOn_iff_supp_subset Y _ E).2
     (hE.2.trans (Set.subset_preimage_image _ _))

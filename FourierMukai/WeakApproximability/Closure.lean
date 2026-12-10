@@ -98,7 +98,6 @@ universe w v u
 
 variable {C : Type u} [Category.{v} C]
 
-
 section RetractClosure
 
 variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]

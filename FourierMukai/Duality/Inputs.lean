@@ -2,14 +2,14 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.AlgebraicSpace.Inputs
+import FourierMukai.AlgebraicSpace.DqcFunctors
 
 /-!
 # Tagged AxiomMath inputs of GL26 §2.4 (duality for spaces)
 
 Guisado Villalgordo–Lank (GL26), §2.4 (`sec:duality`): the AxiomMath theorems outside the
 `FourierMukaiSpaces` import list that `FourierMukai/Duality/` uses, each stated verbatim
-(conventions of `FourierMukai/AlgebraicSpace/Inputs.lean`) and discharged in `FourierMukaiFull` by
+(conventions of `results/STACKS_POLICY.md`) and discharged in `FourierMukaiFull` by
 the declaration it names.
 
 * `Tag0E55Input` — Stacks: 0E55; AxiomMath declaration:
@@ -21,8 +21,10 @@ the declaration it names.
 
 (paths relative to `StacksFrontier/AlgebraicGeometry/`, AxiomMath commit `f56a316`.)
 
-The other inputs used by `FourierMukai/Duality/` are already in the tree: `Tag08FAInput`,
-`Tag08F4Input` (`FourierMukai/AlgebraicSpace/Inputs.lean`), the recollement and support inputs of
+The other inputs used by `FourierMukai/Duality/` are already in the tree:
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`
+(`results/STACKS_POLICY.md`), the recollement and support inputs of
 `FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean` and `SupportTriangulatedInput`
 (`FourierMukai/AlgebraicSpace/Supported/Inputs.lean`).
 -/
@@ -51,7 +53,8 @@ modules outside the import list written out by their bodies:
 which is `(Spaces.Dqc X).FullSubcategory` (`Spaces.Dqc_fullSubcategory_eq`, by `rfl`),
 `derivedModulePushforward B S hS f` is
 `derivedPushforward (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
-(smallEtaleRingedToposHom B S hS f)` (as in `Spaces.Tag08FAInput`), and
+(smallEtaleRingedToposHom B S hS f)` (as in
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`), and
 `quasicoherentDerivedPushforward B S hS f hfqc hfqs` is
 `ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ derivedModulePushforward B S hS f) h` for the proof
 `h` of Stacks 08FA (1).  The proofs that AxiomMath's statement passes as arguments (quasi-

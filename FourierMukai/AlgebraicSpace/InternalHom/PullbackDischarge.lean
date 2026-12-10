@@ -3,7 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
 import FourierMukai.Statements.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartDiagramCover
@@ -144,7 +144,8 @@ theorem isIso_sheafHomPullbackMap_of_hasFiniteTorDimension {X Y : AlgebraicSpace
         (isAffineSpace_yoneda B S hS _ hWaff)
     -- step 3: the hypotheses of the affine case at `(Lw^*E, Lw^*G)`
     have hwE := isPseudoCoherent_smallEtaleDerivedModulePullback (chartToSpace B S hS X W) E hE
-    have hwGqc := tag08F4 B S hS (chartToSpace B S hS X W) G hG.2
+    have hwGqc := AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S
+      hS (chartToSpace B S hS X W) G hG.2
     have hwGb := isBoundedBelow_smallEtaleDerivedModulePullback_of_isEtale
       (chartToSpace B S hS X W) hw G hG.1
     have hgK := isBoundedBelow_smallEtaleDerivedModulePullback_representedSpaceMap B S hS q hR
@@ -197,8 +198,8 @@ theorem isIso_qcHomPullbackMap_of_isPseudoCoherent_unconditional {X Y : Algebrai
     {QY : D B S hS Y ⥤ (Spaces.Dqc Y).FullSubcategory} (adjY : (Spaces.Dqc Y).ι ⊣ QY)
     (E G : (Spaces.Dqc X).FullSubcategory) (hE : IsPseudoCoherent X E.obj)
     (hG : DplusQc X G.obj) :
-    IsIso (qcHomPullbackMap (tag08F4 B S hS) f adjX adjY E G) :=
-  isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso (tag08F4 B S hS) (tag0A8A B S hS) f adjX adjY
+    IsIso (qcHomPullbackMap f adjX adjY E G) :=
+  isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso (tag0A8A B S hS) f adjX adjY
       E G hE hG
     (isIso_sheafHomPullbackMap_of_hasFiniteTorDimension f hf E.obj hE G.obj hG)
 
@@ -214,7 +215,7 @@ theorem isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent_unconditional (h
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
     (E G : (Spaces.Dqc X).FullSubcategory) (hE : IsPseudoCoherent X E.obj)
     (hG : DplusQc X G.obj) :
-    IsIso (qcHomPullbackMap (tag08F4 B S hS) f (coheratorAdj (tag0CR4 B S hS) hZ X hXqc hXqs)
+    IsIso (qcHomPullbackMap f (coheratorAdj (tag0CR4 B S hS) hZ X hXqc hXqs)
       (coheratorAdj (tag0CR4 B S hS) hZ Y hYqc hYqs) E G) :=
   isIso_qcHomPullbackMap_of_isPseudoCoherent_unconditional f hf _ _ E G hE hG
 

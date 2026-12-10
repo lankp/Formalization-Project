@@ -84,7 +84,7 @@ theorem isBoundedBelow_pull_of_isFlat {X Y : AlgebraicSpaces B S hS} (v : Y ⟶ 
     Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   obtain ⟨n₀, hn₀⟩ := hE
   exact ⟨n₀, fun n hn => ((modulePullback B S hS v).map_isZero (hn₀ n hn)).of_iso
-    (Conservative.homologyPullIsoOfIsFlat (flatPullbackExact B S hS) v hv n E)⟩
+    (Conservative.homologyPullIsoOfIsFlat v hv n E)⟩
 
 /-- `Lv^*` maps `D^+_qc(X)` into `D^+_qc(Y)` for `v` flat. -/
 theorem dplusQc_pullQc_of_isFlat {X Y : AlgebraicSpaces B S hS} (v : Y ⟶ X)

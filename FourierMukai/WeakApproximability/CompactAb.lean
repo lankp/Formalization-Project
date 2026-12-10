@@ -146,7 +146,6 @@ lemma isCompactAb_shift [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Addi
   exact isCompactAb_leftAdjoint_obj' (shiftEquiv C n).toAdjunction hX
     (fun _ => inferInstance)
 
-
 /-- A direct, elementary presentation of the additive covariant Hom functor. -/
 abbrev abCoyoneda {C : Type u} [Category.{v} C] [Preadditive C] (H : C) :
     C ⥤ AddCommGrpCat.{v} where
@@ -229,7 +228,6 @@ noncomputable def isColimitCofanPreadditiveCoyoneda {J : Type v} [DecidableEq J]
     change (DFinsupp.sumAddHom fun k => (c.inj k).hom) (DFinsupp.single j.as x) = q
     exact (DFinsupp.sumAddHom_single (fun k => (c.inj k).hom) j.as x).trans hx
 
-
 /-- Ordinary coproduct compactness implies the standard `Ab`-valued
 compactness.  The proof does **not** compose with `forget AddCommGrpCat`
 (which does not preserve coproducts): it detects the finite-support direct sum
@@ -257,7 +255,6 @@ lemma isCompactAb_of_isCoproductCompact {C : Type u} [Category.{v} C]
             exact (Cofan.isColimitMapCoconeEquiv (abCoyoneda H) f c).symm hAb⟩ }
     exact preservesColimitsOfShape_of_discrete _
   exact preservesColimitsOfShape_of_natIso (abCoyonedaIsoPreadditive H)
-
 
 /-- The finite-support direct sum, viewed as a cofan of abelian groups. -/
 noncomputable def dfinsuppCofan {J : Type v} [DecidableEq J]
@@ -345,7 +342,6 @@ noncomputable def abPairIsoProd {C : Type u} [Category.{v} C] (F G : C ⥤ AddCo
     abPair F G ≅ Limits.prod F G :=
   IsLimit.conePointUniqueUpToIso (abPairIsLimit F G) (limit.isLimit (pair F G))
 
-
 /-- A binary product of colimit cofans in `AddCommGrpCat`, over the same
 discrete shape, is again a colimit cofan. -/
 noncomputable def isColimitCofanAbPair {J : Type v} [DecidableEq J] {C : Type u}
@@ -405,7 +401,6 @@ lemma preservesColimitsOfShape_abPair {C : Type u} [Category.{v} C]
             (fun j => c.ι.app (Discrete.mk j)) hF hG
           exact (Cofan.isColimitMapCoconeEquiv (abPair F G) f c).symm hP⟩ }
   exact preservesColimitsOfShape_of_discrete _
-
 
 /-- Maps out of a binary biproduct are, additively, pairs of maps out of its
 summands. -/
@@ -478,7 +473,6 @@ lemma isCompactAb_biprod {C : Type u} [Category.{v} C] [Preadditive C]
   let : PreservesColimitsOfShape (Discrete J) (abCoyoneda (X ⊞ Y)) :=
     preservesColimitsOfShape_of_natIso (abCoyonedaBiprodIso X Y).symm
   exact preservesColimitsOfShape_of_natIso (abCoyonedaIsoPreadditive (X ⊞ Y))
-
 
 /-- The categorical binary product of coproduct-preserving
 `AddCommGrpCat`-valued functors preserves coproducts. -/

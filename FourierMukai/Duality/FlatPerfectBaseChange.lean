@@ -2,6 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.BaseChange.Adjoints.UpperTimes
 import FourierMukai.Duality.UnboundedRestriction
 import FourierMukai.Duality.FiniteTorDimension
 import FourierMukai.Duality.PerfectBaseChange
@@ -443,8 +444,6 @@ theorem upperTimesBaseChange_flat_perfect_nonVacuity (B : BigFppfSite.{u}) (S : 
     upperTimesBaseChange_etale_perfect_nonVacuity B S hS hZ
   exact ⟨sq, hg, hN, hv, hp, hperf, fun E =>
     isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect hZ sq hg hp hN hN hN hv hperf E⟩
-
-
 
 end RelativeFM.SpacesVerified.Duality
 

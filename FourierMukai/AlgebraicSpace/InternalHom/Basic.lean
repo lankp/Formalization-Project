@@ -22,7 +22,7 @@ subsection `sec:prelim_stacks_internal_homs`, over an algebraic space `X`:
   for qcqs `X` from `Tag0CR4Input`;
 * the internal Hom of `D_qc(X)` (bold `𝐑𝓗om` in GL26): `qcHom adj E = Q ∘ R𝓗om(i E, i -)`,
   right adjoint of `- ⊗^L E` on `D_qc(X)` (`tensorQcRightQcHomAdj`).  `- ⊗^L E` preserves
-  `D_qc(X)` by Stacks 08F5 (`Tag08F5Input`).
+  `D_qc(X)` by Stacks 08F5 (`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`).
 
 ## Lemma 2.11 (`lem:internal_hom`)
 
@@ -104,13 +104,16 @@ theorem isIso_counit_app_of_mem {X : AlgebraicSpaces B S hS}
 
 /-! ### The internal Hom of `D_qc(X)` -/
 
-/-- **`- ⊗^L E` on `D_qc(X)`**, for `E ∈ D_qc(X)` (Stacks 08F5, `Tag08F5Input`).  The functor of
-GL26's adjunction `(- ⊗^L E) ⊣ 𝐑𝓗om(E, -)`; `tensorQc` of `FourierMukai/AlgebraicSpace/Inputs.lean`
+/-- **`- ⊗^L E` on `D_qc(X)`**, for `E ∈ D_qc(X)` (Stacks 08F5,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`).  The functor of
+GL26's adjunction `(- ⊗^L E) ⊣ 𝐑𝓗om(E, -)`; `tensorQc` of
+`FourierMukai/AlgebraicSpace/DqcFunctors.lean`
 is the other side `E ⊗^L -`. -/
-def tensorQcRight (h : Tag08F5Input B S hS) {X : AlgebraicSpaces B S hS}
+def tensorQcRight {X : AlgebraicSpaces B S hS}
     (E : (Dqc X).FullSubcategory) : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory :=
   (Dqc X).lift ((Dqc X).ι ⋙ (tensor X).flip.obj E.obj) fun F =>
-    h X F.obj E.obj F.property E.property
+    AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X F.obj E.obj F.property
+      E.property
 
 /-- **The internal Hom of `D_qc(X)`** (GL26 `sec:prelim_stacks_internal_homs`, bold `𝐑𝓗om`), in
 the form of GL26 Lemma 2.11: `𝐑𝓗om(E, -) = Q ∘ R𝓗om(i E, i -)`, for a coherator `adj : i ⊣ Q`. -/
@@ -122,9 +125,9 @@ def qcHom {X : AlgebraicSpaces B S hS} {Q : D B S hS X ⥤ (Dqc X).FullSubcatego
 /-- **`(- ⊗^L E) ⊣ Q ∘ R𝓗om(i E, i -)` on `D_qc(X)`**: the composite adjunction
 `(i ⊣ Q) ∘ (- ⊗^L i E ⊣ R𝓗om(i E, -))` of GL26's proof of Lemma 2.11, restricted along the fully
 faithful `i` (GL26: "restriction gives an adjunction"). -/
-def tensorQcRightQcHomAdj (h : Tag08F5Input B S hS) {X : AlgebraicSpaces B S hS}
+def tensorQcRightQcHomAdj {X : AlgebraicSpaces B S hS}
     {Q : D B S hS X ⥤ (Dqc X).FullSubcategory} (adj : (Dqc X).ι ⊣ Q)
-    (E : (Dqc X).FullSubcategory) : tensorQcRight h E ⊣ qcHom adj E :=
+    (E : (Dqc X).FullSubcategory) : tensorQcRight E ⊣ qcHom adj E :=
   Adjunction.restrictFullyFaithful (iC := 𝟭 _) (iD := (Dqc X).ι)
     (adj.comp (tensorSheafHomAdj E.obj)) (Functor.FullyFaithful.id _)
     (ObjectProperty.fullyFaithfulι _)
@@ -134,35 +137,35 @@ def tensorQcRightQcHomAdj (h : Tag08F5Input B S hS) {X : AlgebraicSpaces B S hS}
 coherator `adj : i ⊣ Q` and `E ∈ D_qc(X)`.  For any right adjoint `R` of `- ⊗^L E` on `D_qc(X)`
 (GL26's `𝐑𝓗om(E, -)`, defined as such a right adjoint), the canonical isomorphism
 `𝐑𝓗om(E, -) ≅ Q(R𝓗om(i E, i -))` (uniqueness of adjoints). -/
-def tensorQcRightAdjointIsoQcHom (h : Tag08F5Input B S hS) {X : AlgebraicSpaces B S hS}
+def tensorQcRightAdjointIsoQcHom {X : AlgebraicSpaces B S hS}
     {Q : D B S hS X ⥤ (Dqc X).FullSubcategory} (adj : (Dqc X).ι ⊣ Q)
     (E : (Dqc X).FullSubcategory) {R : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory}
-    (adjR : tensorQcRight h E ⊣ R) : R ≅ qcHom adj E :=
-  adjR.rightAdjointUniq (tensorQcRightQcHomAdj h adj E)
+    (adjR : tensorQcRight E ⊣ R) : R ≅ qcHom adj E :=
+  adjR.rightAdjointUniq (tensorQcRightQcHomAdj adj E)
 
 /-- **Lemma 2.11** (`lem:internal_hom`), "in particular": if `R𝓗om(i E, i L)` has quasi-coherent
 cohomology, then `i 𝐑𝓗om(E, L) ≅ R𝓗om(i E, i L)`, the isomorphism of `tensorQcRightAdjointIsoQcHom`
 followed by the counit of `i ⊣ Q`. -/
-def tensorQcRightAdjointObjIsoSheafHomObjOfDqc (h : Tag08F5Input B S hS) {X : AlgebraicSpaces B S
+def tensorQcRightAdjointObjIsoSheafHomObjOfDqc {X : AlgebraicSpaces B S
     hS}
     {Q : D B S hS X ⥤ (Dqc X).FullSubcategory} (adj : (Dqc X).ι ⊣ Q)
     (E : (Dqc X).FullSubcategory) {R : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory}
-    (adjR : tensorQcRight h E ⊣ R) (L : (Dqc X).FullSubcategory)
+    (adjR : tensorQcRight E ⊣ R) (L : (Dqc X).FullSubcategory)
     (hEL : Dqc X (sheafHomObj E.obj L.obj)) :
     (Dqc X).ι.obj (R.obj L) ≅ sheafHomObj E.obj L.obj :=
-  (Dqc X).ι.mapIso ((tensorQcRightAdjointIsoQcHom h adj E adjR).app L) ≪≫
+  (Dqc X).ι.mapIso ((tensorQcRightAdjointIsoQcHom adj E adjR).app L) ≪≫
     @asIso _ _ _ _ (adj.counit.app (sheafHomObj E.obj L.obj)) (isIso_counit_app_of_mem adj hEL)
 
 /-- The isomorphism of `tensorQcRightAdjointObjIsoSheafHomObjOfDqc` is the image of the isomorphism
 of `tensorQcRightAdjointIsoQcHom` followed by the counit. -/
-theorem tensorQcRightAdjointObjIsoSheafHomObjOfDqc_hom (h : Tag08F5Input B S hS) {X :
+theorem tensorQcRightAdjointObjIsoSheafHomObjOfDqc_hom {X :
     AlgebraicSpaces B S hS}
     {Q : D B S hS X ⥤ (Dqc X).FullSubcategory} (adj : (Dqc X).ι ⊣ Q)
     (E : (Dqc X).FullSubcategory) {R : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory}
-    (adjR : tensorQcRight h E ⊣ R) (L : (Dqc X).FullSubcategory)
+    (adjR : tensorQcRight E ⊣ R) (L : (Dqc X).FullSubcategory)
     (hEL : Dqc X (sheafHomObj E.obj L.obj)) :
-    (tensorQcRightAdjointObjIsoSheafHomObjOfDqc h adj E adjR L hEL).hom =
-      (Dqc X).ι.map ((tensorQcRightAdjointIsoQcHom h adj E adjR).hom.app L) ≫
+    (tensorQcRightAdjointObjIsoSheafHomObjOfDqc adj E adjR L hEL).hom =
+      (Dqc X).ι.map ((tensorQcRightAdjointIsoQcHom adj E adjR).hom.app L) ≫
         adj.counit.app (sheafHomObj E.obj L.obj) :=
   rfl
 
@@ -181,14 +184,14 @@ theorem sheafHomObj_mem_Dqc_of_perfect (h : Tag0A8AInput B S hS) {X : AlgebraicS
 
 /-- **Lemma 2.11** (`lem:internal_hom`) with its last sentence: for `E` pseudo-coherent and
 `L ∈ D^+_qc(X)`, `i 𝐑𝓗om(E, L) ≅ R𝓗om(i E, i L)`. -/
-def tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent (h : Tag08F5Input B S hS) (h0A8A :
+def tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent (h0A8A :
     Tag0A8AInput B S hS)
     {X : AlgebraicSpaces B S hS} {Q : D B S hS X ⥤ (Dqc X).FullSubcategory}
     (adj : (Dqc X).ι ⊣ Q) (E : (Dqc X).FullSubcategory)
-    {R : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory} (adjR : tensorQcRight h E ⊣ R)
+    {R : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory} (adjR : tensorQcRight E ⊣ R)
     (hE : IsPseudoCoherent X E.obj) (L : (Dqc X).FullSubcategory) (hL : DplusQc X L.obj) :
     (Dqc X).ι.obj (R.obj L) ≅ sheafHomObj E.obj L.obj :=
-  tensorQcRightAdjointObjIsoSheafHomObjOfDqc h adj E adjR L (sheafHomObj_mem_Dqc_of_isPseudoCoherent
+  tensorQcRightAdjointObjIsoSheafHomObjOfDqc adj E adjR L (sheafHomObj_mem_Dqc_of_isPseudoCoherent
       h0A8A hE hL)
 
 end RelativeFM.Spaces

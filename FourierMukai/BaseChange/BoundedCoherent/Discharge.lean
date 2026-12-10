@@ -120,7 +120,7 @@ theorem dbCohSupported_push_of_isProper_unconditional (hZ : B.Contains (⊤_ Sch
     DbCohSupported X (ptsMap f '' Z) ((push f).obj E) :=
   dbCohSupported_push_of_isProper (tag08IK B S hS) (properness08GK B S hS) (properFiniteTypeSupport
       B S hS)
-    (coherentFiniteType B S hS) (properNoetherian B S hS) hZ f hX hf (tag08FA B S hS)
+    (coherentFiniteType B S hS) (properNoetherian B S hS) hZ f hX hf
     (tag0AFJ B S hS) hZc hE
 
 /-! ### Lemma 6.13 -/
@@ -181,7 +181,7 @@ theorem transformOver_preserves_dbCoh_of_isRelativelyPerfect_unconditional (hZ :
     {E : D B S hS (pullback f₁ f₂)} (hEq : Spaces.Dqc _ E) (hEpc : IsPseudoCoherent _ E)
     (hrel : Spaces.IsRelativelyPerfect (pullback.fst f₁ f₂) E) (A : D B S hS Y₁)
     (hA : DbCoh Y₁ A) : DbCoh Y₂ ((transformOver f₁ f₂ E).obj A) :=
-  transformOver_preserves_dbCoh_of_isRelativelyPerfect (tag08F4 B S hS) (tag08F5 B S hS)
+  transformOver_preserves_dbCoh_of_isRelativelyPerfect
       (pseudoCoherentPullback B S hS)
     (tag08IK B S hS) (perfectQcoh B S hS) (tag08HP B S hS) (tag073B B S hS)
     (openSubspaceQuasiCompact B S hS) (coherentOfIso B S hS) (tensorIsLE B S hS)

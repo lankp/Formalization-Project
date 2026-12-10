@@ -3,7 +3,11 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.Conservative.Flat
+import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
+import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
+import FourierMukai.BaseChange.BoundedCoherent.NonVacuity
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
@@ -12,7 +16,6 @@ import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackFlatExact
 import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackFlatReflection
 import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
 import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineCanonicalFactorization
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineComposition
 import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPushforwardAffineConservative
 import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedVariants
 import StacksFrontier.AlgebraicGeometry.Spaces.SmoothFlat
@@ -20,30 +23,18 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SmoothFlat
 /-!
 # Conservativity over algebraic spaces, unconditional: GL26 Lemmas 2.14, 2.15, 2.18, 3.2
 
-Guisado Villalgordo–Lank (GL26).  The five tagged inputs of
-`FourierMukai/AlgebraicSpace/Conservative/Inputs.lean` are proved here by the AxiomMath/Stacks
-declarations they name (commit `f56a316`), each applied to the input's binders, so that it
-typechecks is the check that the input is AxiomMath's statement (up to unfolding the abbreviations
-`QcohDerived` and `derivedModulePushforward`, which the input writes out by their bodies):
-
-| input | Stacks | proved by (`AlgebraicGeometry.Space.`) |
-|---|---|---|
-| `FlatPullbackExactInput` | 05VQ, 03LU | `preservesFiniteLimits_modulePullback_of_isFlat_hom` |
-| `FlatPullbackSupportInput` | 07TZ (3), 03MK | `supportOfSheaf_modulePullback_eq_of_isFlat` |
-| `FlatOfSmoothInput` | 04TA | `isFlat_of_isSmooth` |
-| `QuasiAffineCompInput` | 03WN | `IsQuasiAffineHom.comp` |
-| `AffinePushforwardConservativeInput` | (0E4R) |
-`isZero_of_isZero_derivedModulePushforward_of_isAffineHom` |
-
-Then the headline results of `FourierMukai/AlgebraicSpace/Conservative/` with every input proved:
+Guisado Villalgordo–Lank (GL26).  The results of `FourierMukai/AlgebraicSpace/Conservative/` use
+AxiomMath's theorems directly (in `AlgebraicGeometry.Space`:
+`preservesFiniteLimits_modulePullback_of_isFlat_hom`, Stacks 05VQ, 03LU;
+`supportOfSheaf_modulePullback_eq_of_isFlat`, 07TZ (3), 03MK; `isFlat_of_isSmooth`, 04TA;
+`isZero_of_isZero_derivedModulePushforward_of_isAffineHom`, GL26 cites 0E4R).  Here are their
+headline results with the remaining inputs proved:
 
 * **Lemma 2.14** (`lem:faithfully_flat_is_conservative`):
   `isZero_of_isZero_pull_of_isFlat_of_isSurjective_unconditional`,
   `isIso_of_isIso_pull_map_of_isFlat_of_isSurjective_unconditional`;
 * **Lemma 2.15** (`lem:zero_object_via_covers`): `tfae_isZero_pull_unconditional`,
   `isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective_unconditional`;
-* **Lemma 2.18** (`lem:quasi-affine_via_diagonal`):
-  `isQuasiAffineHom_of_comp_of_diagonal_unconditional`;
 * **Lemma 3.2** (`lem:quasi-affine_is_conservative`) **as stated in GL26**, for every
   quasi-affine morphism with `Y` quasi-compact quasi-separated and `X` quasi-separated:
   `isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`.
@@ -57,19 +48,16 @@ Then the headline results of `FourierMukai/AlgebraicSpace/Conservative/` with ev
   quasi-separated by Stacks 073B (`tag073B`, `tag073BTwo`).
 
 Lemma 3.2: the quasi-compactness of `X` is not a hypothesis (recorded at
-`Spaces.Conservative.QuasiAffinePushConservativeStatement`); the statement is otherwise GL26's.
+`RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`); the statement
+is otherwise GL26's.
 
 Non-vacuity: `isZero_of_isZero_push_of_isQuasiAffineHom_nonVacuity` (the identity of an affine
 space, which is
-quasi-compact and quasi-separated), `nonVacuity_faithfullyFlat_unconditional`.
+quasi-compact and quasi-separated); for Lemmas 2.14 and 2.15,
+`Spaces.Conservative.nonVacuity_faithfullyFlat`.
 
 ## Main results
 
-* `flatPullbackExact`: Stacks 05VQ, 03LU.
-* `flatPullbackSupport`: Stacks 07TZ (3), 03MK.
-* `flatOfSmooth`: Stacks 04TA.
-* `affinePushforwardConservative`: The derived direct image along an affine morphism is conservative
-  on `D_QCoh` (GL26 cites Stacks 0E4R).
 * `isZero_of_isZero_pull_of_isFlat_of_isSurjective_unconditional`: Lemma 2.14
   (`lem:faithfully_flat_is_conservative`).
 * `isIso_of_isIso_pull_map_of_isFlat_of_isSurjective_unconditional`: Lemma 2.14
@@ -77,12 +65,9 @@ quasi-compact and quasi-separated), `nonVacuity_faithfullyFlat_unconditional`.
 * `isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective_unconditional`: Lemma 2.15,
   last clause (`lem:zero_object_via_covers`).
 * `tfae_isZero_pull_unconditional`: Lemma 2.15 (`lem:zero_object_via_covers`).
-* `isQuasiAffineHom_of_comp_of_diagonal_unconditional`: Lemma 2.18
-  (`lem:quasi-affine_via_diagonal`).
 * `isZero_of_isZero_push_of_factorization_unconditional`: Lemma 3.2 for a given factorization.
 * `isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`: Lemma 3.2
   (`lem:quasi-affine_is_conservative`).
-* `nonVacuity_faithfullyFlat_unconditional`: Non-vacuity of Lemmas 2.14 and 2.15.
 * `isZero_of_isZero_push_of_isQuasiAffineHom_nonVacuity`: Non-vacuity of Lemma 3.2.
 -/
 
@@ -102,32 +87,7 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-/-! ### The inputs of `FourierMukai/AlgebraicSpace/Conservative/Inputs.lean` -/
-
-/-- **Stacks 05VQ, 03LU**, proved: the inverse image of modules along a flat morphism of
-algebraic spaces is left exact. -/
-theorem flatPullbackExact : Conservative.FlatPullbackExactInput B S hS := fun g hg =>
-  AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS g hg
-
-/-- **Stacks 07TZ (3), 03MK**, proved: `Supp(g^*F) = |g|⁻¹ Supp(F)` for `g` flat and `F`
-quasi-coherent. -/
-theorem flatPullbackSupport : Conservative.FlatPullbackSupportInput B S hS := fun g hg F hqc =>
-  AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat B S hS g hg F hqc
-
-/-- **Stacks 04TA**, proved: a smooth morphism of algebraic spaces is flat. -/
-theorem flatOfSmooth : Conservative.FlatOfSmoothInput B S hS := fun f hf =>
-  AlgebraicGeometry.Space.isFlat_of_isSmooth B S hS f hf
-
-/-- **The derived direct image along an affine morphism is conservative on `D_QCoh`** (GL26 cites
-Stacks 0E4R), proved. -/
-theorem affinePushforwardConservative :
-    Conservative.AffinePushforwardConservativeInput B S hS := fun g hg E hE h =>
-  AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom B S hS g hg E
-    hE h
-
-variable {B S hS}
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-! ### Lemmas 2.14 and 2.15 -/
 
@@ -139,8 +99,7 @@ theorem isZero_of_isZero_pull_of_isFlat_of_isSurjective_unconditional {X Y : Alg
     (f : Y ⟶ X)
     (hf : Statements.IsFlatHom f) (hs : IsSurjective B S hS f.hom) (E : D B S hS X)
     (hE : Spaces.Dqc X E) (h : IsZero ((pull f).obj E)) : IsZero E :=
-  Conservative.isZero_of_isZero_pull_of_isFlat_of_isSurjective (flatPullbackExact B S hS)
-      (flatPullbackSupport B S hS)
+  Conservative.isZero_of_isZero_pull_of_isFlat_of_isSurjective
     (supportEmpty B S hS) f hf hs E hE h
 
 /-- **Lemma 2.14** (`lem:faithfully_flat_is_conservative`), as reflection of isomorphisms,
@@ -152,9 +111,8 @@ theorem isIso_of_isIso_pull_map_of_isFlat_of_isSurjective_unconditional {X Y : A
     (hf : Statements.IsFlatHom f) (hs : IsSurjective B S hS f.hom) {E F : D B S hS X}
     (φ : E ⟶ F) (hE : Spaces.Dqc X E) (hF : Spaces.Dqc X F) (h : IsIso ((pull f).map φ)) :
     IsIso φ :=
-  Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective (flatPullbackExact B S hS)
-      (flatPullbackSupport B S hS)
-    (supportEmpty B S hS) (tag06UQ B S hS) f hf hs φ hE hF h
+  Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective
+    (supportEmpty B S hS) f hf hs φ hE hF h
 
 /-- **Lemma 2.15, last clause** (`lem:zero_object_via_covers`), unconditional: for `f` flat and
 surjective and `Hʲ(E)` quasi-coherent, `Hʲ(Lf^*E) ≅ 0` implies `Hʲ(E) ≅ 0`
@@ -168,8 +126,7 @@ theorem isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective_uncond
     (h : IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) j).obj
       ((pull f).obj E))) :
     IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) j).obj E) :=
-  Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective (flatPullbackExact
-      B S hS) (flatPullbackSupport B S hS)
+  Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
     (supportEmpty B S hS) f hf hs E j hE h
 
 /-- **Lemma 2.15** (`lem:zero_object_via_covers`), unconditional: for `E ∈ D_qc(X)`, `E ≅ 0`
@@ -186,23 +143,8 @@ theorem tfae_isZero_pull_unconditional {X : AlgebraicSpaces B S hS} (E : D B S h
           IsSmooth B S hS f.hom ∧ IsSurjective B S hS f.hom ∧ IsZero ((pull f).obj E),
         ∃ (Y : AlgebraicSpaces B S hS) (f : Y ⟶ X),
           Statements.IsFlatHom f ∧ IsSurjective B S hS f.hom ∧ IsZero ((pull f).obj E)] :=
-  Conservative.tfae_isZero_pull (flatPullbackExact B S hS) (flatPullbackSupport B S hS)
-    (supportEmpty B S hS) (flatOfSmooth B S hS) E hE
-
-/-! ### Lemma 2.18 -/
-
-/-- **Lemma 2.18** (`lem:quasi-affine_via_diagonal`), unconditional: if `g ≫ f = h` with `h`
-and `Δ_f` quasi-affine then `g` is quasi-affine
-(`Spaces.Conservative.isQuasiAffineHom_of_comp_of_diagonal` with Stacks
-03WN proved). -/
-@[paper GL26 "lem:quasi-affine_via_diagonal"]
-theorem isQuasiAffineHom_of_comp_of_diagonal_unconditional {X Y Z : AlgebraicSpaces B S hS} (g : Z ⟶
-    Y) (h : Z ⟶ X)
-    (f : Y ⟶ X) (w : g ≫ f = h) (hh : Statements.IsQuasiAffineHom h)
-    (hΔ : Statements.IsQuasiAffineHom (pullback.diagonal f)) :
-    Statements.IsQuasiAffineHom g :=
-  Conservative.isQuasiAffineHom_of_comp_of_diagonal (Spaces.Conservative.quasiAffineComp) g h f w hh
-      hΔ
+  Conservative.tfae_isZero_pull
+    (supportEmpty B S hS) E hE
 
 /-! ### Lemma 3.2 -/
 
@@ -214,8 +156,8 @@ theorem isZero_of_isZero_push_of_factorization_unconditional {Y P X : AlgebraicS
     (j : Y ⟶ P) (p : P ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
     (hjqc : IsQuasiCompact B S hS j.hom) (hp : IsAffineHom B S hS p.hom) (E : D B S hS Y)
     (hE : Spaces.Dqc Y E) (h : IsZero ((push (j ≫ p)).obj E)) : IsZero E :=
-  Conservative.isZero_of_isZero_push_of_factorization (tag08FA B S hS) (openImmersionCounit B S hS)
-    (affinePushforwardConservative B S hS) j p hj hjqc hp E hE h
+  Conservative.isZero_of_isZero_push_of_factorization (openImmersionCounit B S hS)
+    j p hj hjqc hp E hE h
 
 /-- **Lemma 3.2** (`lem:quasi-affine_is_conservative`): let `f : Y ⟶ X` be a quasi-affine
 morphism of algebraic spaces with `Y` quasi-compact quasi-separated and `X` quasi-separated.  Then
@@ -259,13 +201,6 @@ theorem isZero_of_isZero_push_of_isQuasiAffineHom_unconditional (hZ : B.Contains
 /-! ### Non-vacuity -/
 
 variable (B S hS) in
-/-- **Non-vacuity of Lemmas 2.14 and 2.15**, unconditional: `𝟙 X` is flat and surjective, and
-`D_qc(X)` contains `0` (`Spaces.Conservative.nonVacuity_faithfullyFlat` with 04TA proved). -/
-theorem nonVacuity_faithfullyFlat_unconditional (X : AlgebraicSpaces B S hS) :
-    Statements.IsFlatHom (𝟙 X) ∧ IsSurjective B S hS (𝟙 X : X ⟶ X).hom ∧
-      Spaces.Dqc X (0 : D B S hS X) :=
-  Conservative.nonVacuity_faithfullyFlat (flatOfSmooth B S hS) X
-
 /-- **Non-vacuity of Lemma 3.2**, unconditional: for an affine object `T₀` of the site, the
 represented algebraic space is quasi-compact and quasi-separated, its identity is quasi-affine,
 and `D_qc` contains `0`; so `isZero_of_isZero_push_of_isQuasiAffineHom_unconditional` applies to

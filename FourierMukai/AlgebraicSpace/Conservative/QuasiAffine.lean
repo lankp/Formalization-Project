@@ -2,7 +2,11 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.AlgebraicSpace.Conservative.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
+import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
+import FourierMukai.Statements.Notions
+import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPushforwardAffineConservative
+import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineComposition
 
 /-!
 # GL26 Lemmas 2.18 and 3.2: quasi-affine morphisms
@@ -25,13 +29,16 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 by Stacks 03WO (AxiomMath's `IsQuasiAffineHom.of_isPullback`, in the import closure); the graph
 `(1, g) : Z ⟶ Z ×_X Y` is the base change of `Δ_f` along `Z ×_X Y ⟶ Y ×_X Y` (Mathlib's
 `pullback_lift_diagonal_isPullback`), hence quasi-affine; and `g = (1, g) ≫ p₂` is quasi-affine
-by Stacks 03WN (`QuasiAffineCompInput`).  Pullbacks in `AlgebraicSpaces` are presheaf pullbacks
-(AxiomMath's `AlgebraicSpaces.isPullback_hom`), which is where AxiomMath's quasi-affineness lives.
+by Stacks 03WN (AxiomMath's `IsQuasiAffineHom.comp`).  Pullbacks in `AlgebraicSpaces` are presheaf
+pullbacks (AxiomMath's `AlgebraicSpaces.isPullback_hom`), which is where AxiomMath's
+quasi-affineness lives.
 
 *Lemma 3.2*, GL26's argument after the factorization: `R(j ≫ p)_* ≅ Rp_* Rj_*` (Stacks 0D6E,
-in the import closure); `Rj_*E ∈ D_qc` (Stacks 08FA, `Spaces.Tag08FAInput`; `j` is quasi-compact,
+in the import closure); `Rj_*E ∈ D_qc` (Stacks 08FA,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`; `j` is quasi-compact,
 and quasi-separated as a monomorphism); `Rp_*` is conservative on `D_qc` for affine `p`
-(Stacks 0E4R, `AffinePushforwardConservativeInput`); and `Rj_*` is fully faithful for an open
+(Stacks 0E4R, `AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`);
+and `Rj_*` is fully faithful for an open
 immersion (`Lj^* Rj_* ≅ id`, `LP26.pushFullyFaithful` from `LP26.OpenImmersionCounitInput`), so
 it reflects zero objects.
 
@@ -64,8 +71,9 @@ is separated, and `p` is affine; then apply `isZero_of_isZero_push_of_factorizat
 
 ## Assumptions
 
-`QuasiAffineCompInput` (2.18); `Spaces.Tag08FAInput`, `LP26.OpenImmersionCounitInput`,
-`AffinePushforwardConservativeInput` (3.2).  Nothing else.
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `LP26.OpenImmersionCounitInput`,
+`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom` (3.2).  Nothing
+else; Lemma 2.18 assumes nothing.
 -/
 
 noncomputable section
@@ -91,8 +99,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **Lemma 2.18** (`lem:quasi-affine_via_diagonal`): given `g : Z ⟶ Y`, `f : Y ⟶ X` and
 `h : Z ⟶ X` of algebraic spaces with `g ≫ f = h`, if `h` and `Δ_f : Y ⟶ Y ×_X Y` are
 quasi-affine then `g` is quasi-affine. -/
-theorem isQuasiAffineHom_of_comp_of_diagonal (hcomp : QuasiAffineCompInput B S hS) {X Y Z :
-    AlgebraicSpaces B S hS}
+@[paper GL26 "lem:quasi-affine_via_diagonal"]
+theorem isQuasiAffineHom_of_comp_of_diagonal {X Y Z : AlgebraicSpaces B S hS}
     (g : Z ⟶ Y) (h : Z ⟶ X) (f : Y ⟶ X) (w : g ≫ f = h)
     (hh : Statements.IsQuasiAffineHom h)
     (hΔ : Statements.IsQuasiAffineHom (pullback.diagonal f)) :
@@ -110,7 +118,7 @@ theorem isQuasiAffineHom_of_comp_of_diagonal (hcomp : QuasiAffineCompInput B S h
   have e : g = (pullback.lift (𝟙 Z) g (by simp) : Z ⟶ pullback (g ≫ f) f) ≫
       pullback.snd (g ≫ f) f := by simp
   rw [e]
-  exact hcomp Z.2 (pullback (g ≫ f) f).2 Y.2 hγ hp₂
+  exact IsQuasiAffineHom.comp Z.2 (pullback (g ≫ f) f).2 Y.2 hγ hp₂
 
 /-! ### Lemma 3.2 -/
 
@@ -128,31 +136,20 @@ proof after Stacks 081X/086S; that every quasi-affine morphism of qcqs spaces ha
 factorization is proved in `FourierMukaiFull`, which gives GL26's Lemma 3.2 as printed
 (`isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`; module docstring, "Lemma 3.2 as
 stated"). -/
-theorem isZero_of_isZero_push_of_factorization (h08FA : Tag08FAInput B S hS)
+theorem isZero_of_isZero_push_of_factorization
     (hcounit : LP26.OpenImmersionCounitInput B S hS)
-    (haff : AffinePushforwardConservativeInput B S hS) {Y P X : AlgebraicSpaces B S hS}
+    {Y P X : AlgebraicSpaces B S hS}
     (j : Y ⟶ P) (p : P ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
     (hjqc : IsQuasiCompact B S hS j.hom) (hp : IsAffineHom B S hS p.hom) (E : D B S hS Y)
     (hE : Dqc Y E) (h : IsZero ((push (j ≫ p)).obj E)) : IsZero E := by
   have h₁ : IsZero ((push p).obj ((push j).obj E)) :=
     h.of_iso ((smallEtaleDerivedPushforwardCompIso B S hS j p).app E)
   have hqc : Dqc P ((push j).obj E) :=
-    h08FA j hjqc (LP26.isQuasiSeparated_of_isOpenImmersion j hj) E hE
-  have h₂ : IsZero ((push j).obj E) := haff p hp _ hqc h₁
+    AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS j hjqc
+      (LP26.isQuasiSeparated_of_isOpenImmersion j hj) E hE
+  have h₂ : IsZero ((push j).obj E) :=
+    AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom B S hS p hp _
+    hqc h₁
   exact isZero_of_fullyFaithful (LP26.pushFullyFaithful hcounit j hj) h₂
-
-/-- **Lemma 3.2** (`lem:quasi-affine_is_conservative`), the statement: for a quasi-affine morphism
-`f : Y ⟶ X` with `Y` quasi-compact and quasi-separated and `X` quasi-separated, `Rf_*` is
-conservative on `D_qc(Y)`: `Rf_*E ≅ 0` implies `E ≅ 0`.  Stated as
-`SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional` proves it (Stacks 081X and
-086S are available there; see
-"Lemma 3.2 as stated").  A premise of GL26 Proposition 10.12 in `FourierMukaiSpaces`
-(`DescentAscent.ascent_dbCoh_quasiAffine_fullyFaithful`). -/
-def QuasiAffinePushConservativeStatement (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) : Prop :=
-  ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X),
-    Statements.IsQuasiAffineHom f → IsQuasiCompactSpace B S hS Y.1 →
-    IsAbsolutelyQuasiSeparated B S hS hZ Y.1 → IsAbsolutelyQuasiSeparated B S hS hZ X.1 →
-    ∀ E : D B S hS Y, Dqc Y E → IsZero ((push f).obj E) → IsZero E
 
 end RelativeFM.Spaces.Conservative

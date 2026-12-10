@@ -11,7 +11,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
 # Tagged AxiomMath inputs of `FourierMukai/Examples/EllipticFibration/` (GL26 §11)
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11
-(`sec:autoequivalence`).  Conventions of `FourierMukai/AlgebraicSpace/Inputs.lean` (CLAUDE.md rule
+(`sec:autoequivalence`).  Conventions of `results/STACKS_POLICY.md` (CLAUDE.md rule
 2, `results/STACKS_POLICY.md`): each input is a `Prop` whose statement is the AxiomMath statement
 verbatim, discharged in `FourierMukaiFull` by the AxiomMath declaration named in its docstring.
 

@@ -2,6 +2,10 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Mates.BaseChangeMorphisms
+import FourierMukai.Mates.NonVacuity
+import FourierMukai.BaseChange.Adjoints.UpperTimes
+import FourierMukai.Mates.EssentiallyDense
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 import FourierMukai.Mates.TorConverse
 import FourierMukai.RelativelyPerfect.Locality
@@ -222,10 +226,9 @@ theorem charts_unconditional : ChartsStatement B S hS hZ := by
 /-- **Lank 2026c, Proposition 1.4** (as used in GL26's proof of Lemma 7.20, (1) ⟹ (3)),
 unconditional: `Spaces.Mates.essentialDensity` with its inputs proved. -/
 theorem essentialDensity_unconditional :
-    EssentialDensityStatement hZ (tag08F4 B S hS) (tag08FA B S hS) :=
+    EssentialDensityStatement (S := S) (hS := hS) hZ :=
   essentialDensity hZ (tag08IR B S hS) (compIsoAgree B S hS) (torIndependentOfFlat B S hS)
-    (torIndependentSymm B S hS) (supportEmpty B S hS) (tag08F4 B S hS) (tag08FA B S hS)
-    (tag06UQ B S hS) (flatPullbackExact B S hS) (flatPullbackSupport B S hS)
+    (torIndependentSymm B S hS) (supportEmpty B S hS)
 
 section Square
 
@@ -240,10 +243,10 @@ case and
 its inputs proved). -/
 @[paper GL26 "lem:characterize_tor-independence" "(1) ⇒ (3)"]
 theorem torIndep_of_isIso_theta_unconditional (sq : IsPullback q'.hom p'.hom p.hom q.hom)
-    (hθ : IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).theta
+    (hθ : IsIso ((dqcPullPushData hZ).theta
       (commSq_of_isPullback sq))) :
     TorIndep p.hom q.hom :=
-  torIndep_of_isIso_theta_of_chartData hZ (tag08F4 B S hS) (tag08FA B S hS) (tag08IR B S hS)
+  torIndep_of_isIso_theta_of_chartData hZ (tag08IR B S hS)
     (compIsoAgree B S hS) (torIndependentOfFlat B S hS) (torIndependentSymm B S hS)
     (essentialDensity_unconditional hZ) (Lemma720Affine.affineLipman_unconditional hZ) sq
     (charts_unconditional hZ sq).some hθ
@@ -258,9 +261,9 @@ base change morphism `θ_□` is an isomorphism; (2) the `_*`-`^×` base change 
 theorem tfae_isIso_theta_isIso_upperTimesXi_torIndep_unconditional
     (sq : IsPullback q'.hom p'.hom p.hom q.hom) :
     List.TFAE
-      [IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).theta (commSq_of_isPullback
+      [IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback
           sq)),
-        IsIso (upperTimesXi (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS)
+        IsIso (upperTimesXi (tag0E55 B S hS)
           (commSq_of_isPullback sq)),
         TorIndep p.hom q.hom] := by
   tfae_have 1 ↔ 2 := isIso_theta_iff_isIso_upperTimesXi_unconditional (commSq_of_isPullback sq)
@@ -305,7 +308,7 @@ variable (hZ) in
 quasi-separated algebraic spaces whose `^*`-`_*` base change map `θ_□` is invertible, the square
 is Tor independent (`Lemma720Charts.torIndep_of_isIso_theta_unconditional`). -/
 theorem torIndepOfIsIsoThetaStatement_holds :
-    TorIndepOfIsIsoThetaStatement hZ (tag08F4 B S hS) (tag08FA B S hS) :=
+    TorIndepOfIsIsoThetaStatement (S := S) (hS := hS) hZ :=
   fun sq hθ => Lemma720Charts.torIndep_of_isIso_theta_unconditional hZ sq hθ
 
 section Pasting
@@ -322,7 +325,7 @@ theorem isPullback_and_torIndep_vert_comp_unconditional
     (sl : IsPullback g'.hom f''.hom f'.hom h'.hom) (sr : IsPullback g.hom f'.hom f.hom h.hom)
     (hl : TorIndep f'.hom h'.hom) (hr : TorIndep f.hom h.hom) :
     IsPullback (g' ≫ g).hom f''.hom f.hom (h' ≫ h).hom ∧ TorIndep f.hom (h' ≫ h).hom :=
-  Mates.isPullback_and_torIndep_vert_comp (tag08F4 B S hS) (tag08FA B S hS) (tag08IR B S hS)
+  Mates.isPullback_and_torIndep_vert_comp (tag08IR B S hS)
       (compIsoAgree B S hS)
     (torIndepOfIsIsoThetaStatement_holds hZ) sl sr hl hr
 
@@ -336,33 +339,33 @@ theorem isPullback_and_torIndep_and_beta_vert_comp_unconditional
     (sl : IsPullback g'.hom f''.hom f'.hom h'.hom) (sr : IsPullback g.hom f'.hom f.hom h.hom)
     (hl : TorIndep f'.hom h'.hom) (hr : TorIndep f.hom h.hom) :
     (IsPullback (g' ≫ g).hom f''.hom f.hom (h' ≫ h).hom ∧ TorIndep f.hom (h' ≫ h).hom) ∧
-      ∃ (_ : IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).theta
+      ∃ (_ : IsIso ((dqcPullPushData hZ).theta
           (commSq_of_isPullback sl)))
-        (_ : IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).theta
+        (_ : IsIso ((dqcPullPushData hZ).theta
           (commSq_of_isPullback sr)))
-        (_ : IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).theta
+        (_ : IsIso ((dqcPullPushData hZ).theta
           ((commSq_of_isPullback sl).vert_comp (commSq_of_isPullback sr)))),
-        (dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).beta
+        (dqcPullPushData hZ).beta
             ((commSq_of_isPullback sl).vert_comp (commSq_of_isPullback sr))
-            (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) f)
-            (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) f'') =
-          whiskerLeft (upperTimes (tag08FA B S hS) (tag0E55 B S hS) f)
-              ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).pullComp g' g).hom ≫
+            (upperTimesAdj (tag0E55 B S hS) f)
+            (upperTimesAdj (tag0E55 B S hS) f'') =
+          whiskerLeft (upperTimes (tag0E55 B S hS) f)
+              ((dqcPullPushData hZ).pullComp g' g).hom ≫
             (Functor.associator _ _ _).inv ≫
-            whiskerRight ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).beta
+            whiskerRight ((dqcPullPushData hZ).beta
               (commSq_of_isPullback sr)
-              (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) f)
-              (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) f'))
-              ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).pull g') ≫
+              (upperTimesAdj (tag0E55 B S hS) f)
+              (upperTimesAdj (tag0E55 B S hS) f'))
+              ((dqcPullPushData hZ).pull g') ≫
             (Functor.associator _ _ _).hom ≫
-            whiskerLeft ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).pull h)
-              ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).beta (commSq_of_isPullback sl)
-                (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) f')
-                (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) f'')) ≫
+            whiskerLeft ((dqcPullPushData hZ).pull h)
+              ((dqcPullPushData hZ).beta (commSq_of_isPullback sl)
+                (upperTimesAdj (tag0E55 B S hS) f')
+                (upperTimesAdj (tag0E55 B S hS) f'')) ≫
             (Functor.associator _ _ _).inv ≫
-            whiskerRight ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).pullComp h' h).inv
-              (upperTimes (tag08FA B S hS) (tag0E55 B S hS) f'') :=
-  Mates.isPullback_and_torIndep_and_beta_vert_comp (tag08F4 B S hS) (tag08FA B S hS)
+            whiskerRight ((dqcPullPushData hZ).pullComp h' h).inv
+              (upperTimes (tag0E55 B S hS) f'') :=
+  Mates.isPullback_and_torIndep_and_beta_vert_comp
     (tag0E55 B S hS) (tag08IR B S hS) (compIsoAgree B S hS)
     (torIndepOfIsIsoThetaStatement_holds hZ) sl sr hl hr
 
@@ -376,7 +379,7 @@ theorem isPullback_and_torIndep_vert_comp_id_unconditional :
     IsPullback ((𝟙 X : X ⟶ X) ≫ 𝟙 X).hom (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom
         ((𝟙 X : X ⟶ X) ≫ 𝟙 X).hom ∧
       TorIndep (𝟙 X : X ⟶ X).hom ((𝟙 X : X ⟶ X) ≫ 𝟙 X).hom :=
-  Mates.isPullback_and_torIndep_vert_comp_id X (tag08F4 B S hS) (tag08FA B S hS) (tag08IR B S hS)
+  Mates.isPullback_and_torIndep_vert_comp_id X (tag08IR B S hS)
       (compIsoAgree B S hS)
     (torIndependentOfFlat B S hS) (tag0E55 B S hS)
     (torIndepOfIsIsoThetaStatement_holds hZ)

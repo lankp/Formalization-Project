@@ -2,15 +2,15 @@
 """Source checks of `scripts/verify_all.sh` (steps 5 and 6).
 
     python3 scripts/verify_sources.py scan      forbidden constructs in the Lean sources
-    python3 scripts/verify_sources.py inputs    the `…Input`/`…Statement : Prop` of `FourierMukaiSpaces`
+    python3 scripts/verify_sources.py inputs    the `…Input`/`…Statement : Prop` of the two AxiomMath tiers
 
 `scan` reports, outside comments and docstrings, every `sorry`, `admit`, `axiom` declaration,
 `native_decide`, `unsafe`, and `set_option` of `autoImplicit`, `relaxedAutoImplicit` or
 `maxSynthPendingDepth`, in `FourierMukai/`, `FourierMukaiTest/` and the three root files.
 
 `inputs` lists every `def …Input : Prop` and `def …Statement : Prop` of the modules of
-`FourierMukaiSpaces` (the modules its root imports), with the declaration of those modules or of
-the modules of `FourierMukaiFull` that proves it (a `theorem`, `lemma`, `def` or
+`FourierMukaiSpaces` and `FourierMukaiFull` (the modules their roots import), with the
+declaration of those modules that proves it (a `theorem`, `lemma`, `def` or
 `instance` whose conclusion is that proposition), or, failing one, the place `results/COVERAGE.md`
 or `results/TODO.md` lists it as open.  A proposition that is neither is reported.
 
@@ -117,7 +117,7 @@ def conclusion(sig):
 def inputs():
     props = []
     spaces, full = tier_files('FourierMukaiSpaces'), tier_files('FourierMukaiFull')
-    for f in spaces:
+    for f in spaces + full:
         code = strip(open(os.path.join(ROOT, f), encoding='utf8').read())
         for m in DEF.finditer(code):
             sig = code[m.end():assign(code, m.end())]

@@ -56,7 +56,8 @@ model is defined in modules whose closure contains `MilnorPatching.Relative`, ou
 
 ## Inputs
 
-Those of `FourierMukai/Perfectness/Affine.lean`, and `LP26.PerfectQcohInput`, `Spaces.Tag08F5Input`,
+Those of `FourierMukai/Perfectness/Affine.lean`, and `LP26.PerfectQcohInput`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `PerfectTensorGEInput`, `PerfectTensorLEInput`, `Tag068VInput`.
 -/
 
@@ -147,8 +148,7 @@ theorem exists_represents (p : Pts X) : ∃ x : Representative X, x.Represents p
 quasi-compact algebraic space a perfect object has finite flat dimension.  GL26 argues on an
 étale presentation; here the two bounds are AxiomMath's uniform bounds for `P ⊗^L -`, `P`
 perfect. -/
-theorem hasFiniteFlatDimension_of_perf (hPq : LP26.PerfectQcohInput B S hS) (h08F5 : Tag08F5Input B
-    S hS)
+theorem hasFiniteFlatDimension_of_perf (hPq : LP26.PerfectQcohInput B S hS)
     (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Perf X E) : HasFiniteFlatDimension X E := by
   have hEq : Dqc X E := hPq X E hE
@@ -156,27 +156,27 @@ theorem hasFiniteFlatDimension_of_perf (hPq : LP26.PerfectQcohInput B S hS) (h08
   obtain ⟨⟨a, b, ha, hb⟩, hAq⟩ := (dbqc_iff A).1 hA
   obtain ⟨c, hc⟩ := hGEt hXqc E hE
   obtain ⟨m, hm⟩ := hLEt hXqc E hE A b hb
-  exact (dbqc_iff _).2 ⟨⟨a + c, m, hc A a ha, hm⟩, h08F5 X E A hEq hAq⟩
+  exact (dbqc_iff _).2 ⟨⟨a + c, m, hc A a ha, hm⟩,
+    AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X E A hEq hAq⟩
 
 /-- **Proposition 3.12, (2) ⇒ (3)** (`prop:perfectness2` ⇒ `prop:perfectness3`), by Lemma 3.1:
 `Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`. -/
-theorem tensorPointBounded_of_hasFiniteFlatDimension (h08FA : Tag08FAInput B S hS)
+theorem tensorPointBounded_of_hasFiniteFlatDimension
     (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
     (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (h : HasFiniteFlatDimension X E) :
     TensorPointBounded X E := fun x =>
-  h.2 _ (dbqc_push_representative_unitD h08FA hLE hGE hO hZ hXqs x)
+  h.2 _ (dbqc_push_representative_unitD hLE hGE hO hZ hXqs x)
 
 /-- **Proposition 3.12, (3) ⇒ (4)** (`prop:perfectness3` ⇒ `prop:perfectness4`), by
 Lemma 3.3. -/
-theorem fibreBounded_of_tensorPointBounded (h08F4 : Tag08F4Input B S hS)
+theorem fibreBounded_of_tensorPointBounded
     (h08IN : BaseChange.Tag08INInput B S hS)
-    (hcons : Conservative.AffinePushforwardConservativeInput B S hS)
     (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
     (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hE : Dqc X E)
     (h : TensorPointBounded X E) : FibreBounded X E := fun x =>
-  dbqc_pull_representative_of_dbqc_tensorObj_push h08F4 h08IN hcons hLE hGE hO hZ hXqs x hE (h x)
+  dbqc_pull_representative_of_dbqc_tensorObj_push h08IN hLE hGE hO hZ hXqs x hE (h x)
 
 /-- **Proposition 3.12, (4) ⇒ (4')** (`prop:perfectness4` ⇒ `prop:perfectness4_some`). -/
 theorem fibreBoundedSome_of_fibreBounded (h : FibreBounded X E) : FibreBoundedSome X E := fun p =>
@@ -202,27 +202,26 @@ theorem fibreBoundedSomeClosed_of_fibreBoundedClosed (h : FibreBoundedClosed X E
 /-- **Proposition 3.12, (1) ⇒ (5)** (`prop:perfectness1` ⇒ `prop:perfectness5`): for `E`
 perfect, `R𝓗om(E, A) ≅ E^∨ ⊗^L A` (Stacks 08JJ) with `E^∨` perfect, and (1) ⇒ (2) for `E^∨`.
 (This is the second paragraph of GL26's proof of Lemma 3.4, `lem:45`.) -/
-theorem homBounded_of_perf (hPq : LP26.PerfectQcohInput B S hS) (h08F5 : Tag08F5Input B S hS)
+theorem homBounded_of_perf (hPq : LP26.PerfectQcohInput B S hS)
     (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Perf X E) : HomBounded X E := fun A hA =>
   dbqc_of_iso ((sheafHomIsoTensorDualLeft E hE).app A).symm
-    ((hasFiniteFlatDimension_of_perf hPq h08F5 hGEt hLEt hXqc (perf_dual hE)).2 A hA)
+    ((hasFiniteFlatDimension_of_perf hPq hGEt hLEt hXqc (perf_dual hE)).2 A hA)
 
 /-- **Proposition 3.12, (5) ⇒ (6)** (`prop:perfectness5` ⇒ `prop:perfectness6`), by Lemma 3.1. -/
-theorem homPointBounded_of_homBounded (h08FA : Tag08FAInput B S hS)
+theorem homPointBounded_of_homBounded
     (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
     (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (h : HomBounded X E) :
     HomPointBounded X E := fun x =>
-  h _ (dbqc_push_representative_unitD h08FA hLE hGE hO hZ hXqs x)
+  h _ (dbqc_push_representative_unitD hLE hGE hO hZ hXqs x)
 
 /-- **A perfect object has uniformly bounded derived fibres**: on a quasi-compact
 quasi-separated `X`, a perfect `E` has a lower bound for `Li^*E` independent of the
 representative `i` (the uniform bound `c` of `P ⊗^L -`, the projection formula, and the
 reflection of lower bounds by `Ri_*`). -/
 theorem fibreUniformlyBoundedBelow_of_perf (hPq : LP26.PerfectQcohInput B S hS)
-    (h08F4 : Tag08F4Input B S hS) (h08IN : BaseChange.Tag08INInput B S hS)
-    (hcons : Conservative.AffinePushforwardConservativeInput B S hS)
+    (h08IN : BaseChange.Tag08INInput B S hS)
     (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
     (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hGEt : PerfectTensorGEInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
@@ -235,8 +234,9 @@ theorem fibreUniformlyBoundedBelow_of_perf (hPq : LP26.PerfectQcohInput B S hS)
   have h1 : (tensorObj E ((push x.hom).obj (unitD x.space))).IsGE (0 + c) := hc _ 0 h0
   have h2 : ((push x.hom).obj ((pull x.hom).obj E)).IsGE (0 + c) :=
     DerivedCategory.TStructure.t.isGE_of_iso (projectionIso h08IN hO hZ hXqs x E hEq) (0 + c)
-  exact isGE_of_isGE_push hcons hLE hGE x.hom (isAffineHom_representative hZ hXqs x)
-    (h08F4 x.hom E hEq) (0 + c) h2
+  exact isGE_of_isGE_push hLE hGE x.hom (isAffineHom_representative hZ hXqs x)
+    (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E
+      hEq) (0 + c) h2
 
 /-- **Stacks 068V on `X` in terms of representatives**: a pseudo-coherent `E ∈ D^b_qc(X)` on a
 quasi-compact `X` whose derived fibres `Li^*E` are bounded below uniformly in the
@@ -259,15 +259,14 @@ representatives of all points are bounded below by a common bound.  This is GL26
 with the bound in (4) taken uniform in the point; that the pointwise bounds of GL26's (4) can be
 made uniform is the open step (module docstring). -/
 theorem isPerfect_iff_fibreUniformlyBoundedBelow (hPq : LP26.PerfectQcohInput B S hS)
-    (h08F4 : Tag08F4Input B S hS) (h08IN : BaseChange.Tag08INInput B S hS)
-    (hcons : Conservative.AffinePushforwardConservativeInput B S hS)
+    (h08IN : BaseChange.Tag08INInput B S hS)
     (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
     (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hGEt : PerfectTensorGEInput B S hS)
     (h068V : Tag068VInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hE : Dbqc X E) (hpc : IsPseudoCoherent X E) :
     Perf X E ↔ FibreUniformlyBoundedBelow X E :=
-  ⟨fibreUniformlyBoundedBelow_of_perf hPq h08F4 h08IN hcons hLE hGE hO hGEt hZ hXqc hXqs,
+  ⟨fibreUniformlyBoundedBelow_of_perf hPq h08IN hLE hGE hO hGEt hZ hXqc hXqs,
     perf_of_fibreUniformlyBoundedBelow h068V hXqc hE hpc⟩
 
 /-- **Lemma 3.4** (`lem:45`) **with a uniform bound**: on a quasi-compact `X`, a pseudo-coherent
@@ -277,11 +276,11 @@ Lemma 3.4**, whose hypothesis is only `Li^*E ∈ D^b_qc(Spec k)` for each `i` (b
 `i`); the gap is the uniformity step of the module docstring.  The proof goes through perfectness,
 as GL26's does, with Stacks 068V (uniform bound) in place of 068W. -/
 theorem homBounded_of_fibreUniformlyBoundedBelow (h068V : Tag068VInput B S hS)
-    (hPq : LP26.PerfectQcohInput B S hS) (h08F5 : Tag08F5Input B S hS)
+    (hPq : LP26.PerfectQcohInput B S hS)
     (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Dbqc X E) (hpc : IsPseudoCoherent X E)
     (h : FibreUniformlyBoundedBelow X E) : HomBounded X E :=
-  homBounded_of_perf hPq h08F5 hGEt hLEt hXqc
+  homBounded_of_perf hPq hGEt hLEt hXqc
     (perf_of_fibreUniformlyBoundedBelow h068V hXqc hE hpc h)
 
 end Implications

@@ -168,8 +168,8 @@ def rho : upperShriek D.comp hXN.1 hXN.2.1 ⟶
   let eI : upperTimes D.i hi ≅ pullQc D.i :=
     Spaces.Duality.upperTimesIsoPullQc D.i (openImmersionCounit B S hS)
       (etaleRestrictionSupport B S hS) (supportTriangulated B S hS) (edsOfComplSubset B S hS)
-      (tag08GGUnit B S hS) (pullbackDisjoint B S hS) (tag0AFJ B S hS) (tag08FA B S hS)
-      (tag08F4 B S hS) (tag0E55 B S hS) hi hF.2.2.2.2.2.2.1 hF.2.2.2.2.2.2.2
+      (tag08GGUnit B S hS) (pullbackDisjoint B S hS) (tag0AFJ B S hS)
+      (tag0E55 B S hS) hi hF.2.2.2.2.2.2.1 hF.2.2.2.2.2.2.2
   let e₃ : pullQc D.c₃.j ≅ pullQc (pullback.fst D.c₃.p D.c₂.j) ⋙ pullQc D.i :=
     eqToIso (by rw [pullback.lift_fst]; rfl) ≪≫
       (quasicoherentDerivedModulePullbackCompIso D.i (pullback.fst D.c₃.p D.c₂.j)).symm
@@ -179,10 +179,10 @@ def rho : upperShriek D.comp hXN.1 hXN.2.1 ⟶
       Functor.isoWhiskerRight e₃ (pullQc D.c₁.j)
   let eP : upperTimes (pullback.snd D.c₃.p D.c₂.j) hp' ⋙ pullQc D.i ≅ upperTimes D.c₁.p hp₁ :=
     Functor.isoWhiskerLeft _ eI.symm ≪≫
-      (Spaces.Duality.upperTimesCompIso (tag08FA B S hS) (tag0E55 B S hS) D.i
+      (Spaces.Duality.upperTimesCompIso (tag0E55 B S hS) D.i
         (pullback.snd D.c₃.p D.c₂.j) hi hp' hip).symm ≪≫
       upperTimesCongr (pullback.lift_snd _ _ _) hip hp₁
-  (Functor.isoWhiskerRight (Spaces.Duality.upperTimesCompIso (tag08FA B S hS) (tag0E55 B S hS)
+  (Functor.isoWhiskerRight (Spaces.Duality.upperTimesCompIso (tag0E55 B S hS)
       D.c₃.p D.c₂.p hp₃ hp₂ hp₃₂) (pullQc (D.c₁.j ≫ D.c₃.j))).hom ≫
     (Functor.isoWhiskerLeft (upperTimes D.c₂.p hp₂ ⋙ upperTimes D.c₃.p hp₃) eJ).hom ≫
     Functor.whiskerLeft (upperTimes D.c₂.p hp₂)

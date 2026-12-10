@@ -39,7 +39,8 @@ proofs use the same facts.
 
 ## Inputs
 
-`Spaces.Tag06UQInput`, `Supported.SupportTriangulatedInput` (the triangulated structures),
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
+`Supported.SupportTriangulatedInput` (the triangulated structures),
 `Supported.Tag0AEDInput`, `Supported.Tag0GFDInput` (Lemma A.9), `LP26.Tag09M8Input` (compact
 objects are perfect) and `LP26.PerfectQcohInput` (perfect objects are in `D_qc`).
 -/
@@ -141,11 +142,11 @@ instance : (pushTensorKernelZ f E).IsTriangulated where
 
 end Kernel
 
-variable (h06 : Tag06UQInput B S hS) (hsuppT : SupportTriangulatedInput B S hS)
+variable (hsuppT : SupportTriangulatedInput B S hS)
   (h0AED : Tag0AEDInput B S hS) (h0GFD : Tag0GFDInput B S hS)
   (h09M8 : LP26.Tag09M8Input B S hS) (hPq : LP26.PerfectQcohInput B S hS)
 
-include h06 hsuppT h0AED h0GFD h09M8 hPq in
+include hsuppT h0AED h0GFD h09M8 hPq in
 /-- **Lemma 5.13** (`lem:zero_iff_pushforward_zero`): let `f : Y ⟶ X` be a morphism of
 quasi-compact quasi-separated algebraic spaces and `P` a compact generator of `D_qc(Y)`.  Then
 `E ∈ D_qc(Y)` is zero iff `Rf_*(E ⊗^L P) ≅ 0`. -/
@@ -159,7 +160,7 @@ theorem isZero_iff_isZero_push_tensorObj (hZ : B.Contains (⊤_ Scheme.{u})) {Y 
   · intro h
     exact isZero_push_obj f (isZero_tensorObj_left h _)
   intro h
-  have := isTriangulated_qcohDerived h06 Y
+  have := isTriangulated_qcohDerived Y
   have := isTriangulated_support hsuppT Y Set.univ
   have hT : IsClosed (Set.univ : Set (points B S hS Y.1)) := isClosed_univ
   have hTc : _root_.IsCompact (Set.univ : Set (points B S hS Y.1))ᶜ := by

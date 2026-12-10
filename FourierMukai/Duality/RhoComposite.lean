@@ -2,6 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Reflexivity.Basic
 import FourierMukai.Duality.RhoProper
 
 /-!
@@ -290,15 +291,15 @@ theorem isIso_rho_app_of_isProper_comp (hgf : IsProper B S hS (f ≫ g).hom)
     let eM : upperTimes m hm ≅ pullQc m :=
       Spaces.Duality.upperTimesIsoPullQc m (openImmersionCounit B S hS)
         (etaleRestrictionSupport B S hS) (supportTriangulated B S hS) (edsOfComplSubset B S hS)
-        (tag08GGUnit B S hS) (pullbackDisjoint B S hS) (tag0AFJ B S hS) (tag08FA B S hS)
-        (tag08F4 B S hS) (tag0E55 B S hS) hm hmo hmcl
+        (tag08GGUnit B S hS) (pullbackDisjoint B S hS) (tag0AFJ B S hS)
+        (tag0E55 B S hS) hm hmo hmcl
     let eF : pullQc (pullback.fst D.c₃.p D.c₂.j) ⋙ pullQc k ≅ pullQc m :=
       quasicoherentDerivedModulePullbackCompIso k (pullback.fst D.c₃.p D.c₂.j) ≪≫
         eqToIso (by rw [hkm]; rfl)
     let e : (pullQc k).obj ((pullQc (pullback.fst D.c₃.p D.c₂.j)).obj
         ((upperTimes D.c₃.p hp₃).obj C)) ≅ (upperTimes (m ≫ D.c₃.p) hmp₃).obj C :=
       eF.app _ ≪≫ (eM.app _).symm ≪≫
-        ((Spaces.Duality.upperTimesCompIso (tag08FA B S hS) (tag0E55 B S hS) m D.c₃.p hm hp₃
+        ((Spaces.Duality.upperTimesCompIso (tag0E55 B S hS) m D.c₃.p hm hp₃
           hmp₃).app C).symm
     exact h0.of_iso e
   have hγ' := (NatIso.isIso_map_iff (quasicoherentDerivedModulePullbackCompIso D.c₁.j D.i) _).2 hγ

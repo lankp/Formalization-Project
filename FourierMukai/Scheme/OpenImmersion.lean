@@ -212,7 +212,6 @@ end OpenImmersion
 
 end RelativeFM
 
-
 namespace RelativeFM.OpenImmersion
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -376,7 +375,6 @@ theorem isZero_stalk_extensionByZero (F : U.Modules) (x : X) (hx : x ∉ j.opens
 
 end RelativeFM.OpenImmersion
 
-
 namespace RelativeFM.OpenImmersion
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -477,7 +475,6 @@ lemma shortExact_map_extensionByZero (S : ShortComplex U.Modules) (hS : S.ShortE
 
 end RelativeFM.OpenImmersion
 
-
 namespace RelativeFM.OpenImmersion
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -557,7 +554,6 @@ theorem extensionByZero_fullyFaithful_and_essImage :
   ⟨inferInstance, inferInstance, extensionByZero_essImage j⟩
 
 end RelativeFM.OpenImmersion
-
 
 /-!
 ## Derived open immersions and the geometric recollement contract
@@ -826,7 +822,6 @@ def OpenClosedRecollement.secondTriangle {U X Z : Scheme.{u}}
   R.categorical.secondTriangle E
 
 end RelativeFM
-
 
 /-! ## Axiom audit
 

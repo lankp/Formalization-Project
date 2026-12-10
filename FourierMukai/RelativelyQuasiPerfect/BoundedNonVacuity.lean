@@ -2,6 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Mates.DeltaQc
+import FourierMukai.Mates.Qcqs
+import FourierMukai.RelativelyQuasiPerfect.NonVacuity
 import FourierMukaiSpaces
 import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
 import FourierMukai.Perfectness.Locality.Discharge
@@ -69,7 +72,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- `R𝟙_* ≅ 𝟭` on `D_qc(X)` (`pullPushData.pushId`, restricted to the full subcategory). -/
 def pushQcIdIso (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompact B S hS (𝟙 X : X ⟶ X).hom)
     (hqs : IsQuasiSeparated B S hS (𝟙 X : X ⟶ X).hom) :
-    Spaces.pushQc (tag08FA B S hS) (𝟙 X) hqc hqs ≅ 𝟭 _ :=
+    Spaces.pushQc (𝟙 X) hqc hqs ≅ 𝟭 _ :=
   NatIso.ofComponents
     (fun E => ObjectProperty.isoMk _ (((BaseChange.pullPushData B S hS).pushId X).app E.obj))
     (fun φ => ObjectProperty.hom_ext _
@@ -77,8 +80,8 @@ def pushQcIdIso (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompact B S hS (𝟙 
 
 /-- **`𝟙^× ≅ 𝟭`** on `D_qc(X)`: uniqueness of right adjoints of `R𝟙_* ≅ 𝟭`. -/
 def upperTimesIdIso {hZ : B.Contains (⊤_ Scheme.{u})} (X : AlgebraicSpaces B S hS)
-    (hf : IsQcqsHom hZ (𝟙 X)) : upperTimes (tag08FA B S hS) (tag0E55 B S hS) (𝟙 X) hf ≅ 𝟭 _ :=
-  (upperTimesAdj (tag08FA B S hS) (tag0E55 B S hS) (𝟙 X) hf).rightAdjointUniq
+    (hf : IsQcqsHom hZ (𝟙 X)) : upperTimes (tag0E55 B S hS) (𝟙 X) hf ≅ 𝟭 _ :=
+  (upperTimesAdj (tag0E55 B S hS) (𝟙 X) hf).rightAdjointUniq
     (Adjunction.id.ofNatIsoLeft (pushQcIdIso X hf.qc hf.qs).symm)
 
 /-- **`𝟙^× 𝒪_X` has coherent cohomology** on a Noetherian algebraic space `X`. -/
@@ -86,15 +89,15 @@ theorem upperTimes_id_structureSheaf_coh {hZ : B.Contains (⊤_ Scheme.{u})}
     (X : AlgebraicSpaces B S hS) (hf : IsQcqsHom hZ (𝟙 X))
     (hN : Statements.IsNoetherianSpace hZ X) :
     DerivedCategoryB.derivedCategoryB (coh X)
-      ((upperTimes (tag08FA B S hS) (tag0E55 B S hS) (𝟙 X) hf).obj
+      ((upperTimes (tag0E55 B S hS) (𝟙 X) hf).obj
         (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj := by
   have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
     ⟨hN.2.2⟩
   let O := QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X
-  let e : ((upperTimes (tag08FA B S hS) (tag0E55 B S hS) (𝟙 X) hf).obj O).obj ≅ O.obj :=
+  let e : ((upperTimes (tag0E55 B S hS) (𝟙 X) hf).obj O).obj ≅ O.obj :=
     (Spaces.Dqc X).ι.mapIso ((upperTimesIdIso X hf).app O)
   intro n
-  refine ⟨((upperTimes (tag08FA B S hS) (tag0E55 B S hS) (𝟙 X) hf).obj O).property n, ?_⟩
+  refine ⟨((upperTimes (tag0E55 B S hS) (𝟙 X) hf).obj O).property n, ?_⟩
   have hc : SheafOfModules.IsCoherentOnSite
       ((DerivedCategory.homologyFunctor _ n).obj O.obj) := by
     by_cases hn : n = 0
@@ -122,7 +125,7 @@ theorem isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc_nonVacuity (hZ 
     IsQcqsHom hZ (𝟙 X) ∧ IsQuasiPerfect (𝟙 X) (0 : D B S hS X) ∧
       IsPseudoCoherent X (0 : D B S hS X) ∧
       ∀ hf : IsQcqsHom hZ (𝟙 X), DerivedCategoryB.derivedCategoryB (coh X)
-        ((upperTimes (tag08FA B S hS) (tag0E55 B S hS) (𝟙 X) hf).obj
+        ((upperTimes (tag0E55 B S hS) (𝟙 X) hf).obj
           (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj :=
   ⟨QuasiPerfect.isQcqsHom_id hZ (isQuasiCompactOfIsIso B S hS) hN.1 hN.2.1,
     isQuasiPerfect_of_isZero _ (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _),

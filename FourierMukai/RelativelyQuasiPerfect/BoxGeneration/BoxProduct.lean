@@ -97,13 +97,17 @@ Stacks 073B, base change of quasi-compact and quasi-separated morphisms, and Axi
 ## Assumptions
 
 AxiomMath theorems only, as tagged inputs: `EtaleBaseChangeInput` (08GE, new, `Inputs.lean`);
-`Spaces.Tag08F4Input`, `Spaces.Tag08FAInput`; `Tag0A8AInput`, `Tag08I3PerfectInput`
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`; `Tag0A8AInput`,
+`Tag08I3PerfectInput`
 (`FourierMukai/AlgebraicSpace/InternalHom/Inputs.lean`); `QuasiPerfect.Tag09JBInput`; from
 `FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean` `PerfectPullbackInput`,
 `PerfectQcohInput`, `Tag09M8Input`, `Tag073BInput`, `Tag073BTwoInput`, `QuasiCompactSourceInput`,
-`SupportEmptyInput`; from `FourierMukai/AlgebraicSpace/Conservative/Inputs.lean`
-`FlatPullbackExactInput`, `FlatPullbackSupportInput`, and, for the corollaries,
-`AffinePushforwardConservativeInput` and `LP26.OpenImmersionCounitInput`.  Nothing else.
+`SupportEmptyInput`; and, for the corollaries, `LP26.OpenImmersionCounitInput`.  Nothing else.
+The AxiomMath theorems used are
+`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
+`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat` and, for the corollaries,
+`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`.
 -/
 
 noncomputable section
@@ -295,11 +299,11 @@ theorem isPullback_coverMap :
 theorem coverMap_snd : coverMap f₁ f₂ s ≫ pullback.snd f₁ f₂ = pullback.snd (s ≫ f₁) f₂ :=
   pullback.lift_snd _ _ _
 
-variable (h4 : Tag08F4Input B S hS) (h08FA : Tag08FAInput B S hS) (h0A8A : Tag0A8AInput B S hS)
+variable (h0A8A : Tag0A8AInput B S hS)
   (h08I3 : Tag08I3PerfectInput B S hS) (hpp : PerfectPullbackInput B S hS)
   (hbc : EtaleBaseChangeInput B S hS)
 
-include h0A8A h08FA h08I3 hpp hbc in
+include h0A8A h08I3 hpp hbc in
 /-- **Steps 1–4 of the proof of Lemma 5.4**: for `E ∈ D_qc(Y₁ ×_T Y₂)` receiving only zero maps
 from the shifts of `G = Lg₁^*P₁ ⊗^L Lg₂^*P₂`, with `P₁` generating `D_qc(Y₁)` and `P₂` perfect, and
 an étale `s : U ⟶ Y₁`, every map `(Lh₂^*P₂)[m] ⟶ Lt^*E` vanishes. -/
@@ -320,7 +324,8 @@ theorem subsingleton_hom_coverMap {P₁ : D B S hS Y₁} {P₂ : D B S hS Y₂}
   -- Step 1: `Rg₁_* M ≅ 0`.
   have hM : Dqc _ M := sheafHomObj_mem_Dqc_of_perfect h0A8A hKp hE
   have h₁ : IsZero ((push g₁).obj M) := by
-    refine hP₁ _ (h08FA g₁ hg₁qc hg₁qs M hM) fun n g => ?_
+    refine hP₁ _ (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS g₁ hg₁qc
+      hg₁qs M hM) fun n g => ?_
     have : Subsingleton ((boxObj f₁ f₂ P₁ P₂)⟦n⟧ ⟶ E) :=
       ⟨fun a b => (horth n a).trans (horth n b).symm⟩
     have := (homEquivPushSheafHom g₁ P₁ K E n).subsingleton
@@ -340,10 +345,9 @@ theorem subsingleton_hom_coverMap {P₁ : D B S hS Y₁} {P₂ : D B S hS Y₂}
   exact subsingleton_hom_of_isZero_push_sheafHom (pullback.fst (s ≫ f₁) f₂) _ _
     (h₂.of_iso ((push _).mapIso eM).symm) m
 
-variable (hex : Conservative.FlatPullbackExactInput B S hS)
-  (hsupp : Conservative.FlatPullbackSupportInput B S hS) (hempty : LP26.SupportEmptyInput B S hS)
+variable (hempty : LP26.SupportEmptyInput B S hS)
 
-include h4 h0A8A h08FA h08I3 hpp hbc hex hsupp hempty in
+include h0A8A h08I3 hpp hbc hempty in
 /-- **Lemma 5.4** (`lem:neeman2023cor5_10`), **zero detection, GL26's cover argument**: let
 `P₁` generate `D_qc(Y₁)` and `P₂` generate `D_qc(Y₂)`, `P₂` perfect, let `s : U ⟶ Y₁` be étale
 and surjective, and suppose that `g₁ : Y₁ ×_T Y₂ ⟶ Y₁` and `h₂ : U ×_T Y₂ ⟶ Y₂` are quasi-compact
@@ -363,11 +367,13 @@ theorem isZero_of_orthogonal_box {P₁ : D B S hS Y₁} {P₂ : D B S hS Y₂}
     (horth : ∀ (n : ℤ) (g : (boxObj f₁ f₂ P₁ P₂)⟦n⟧ ⟶ E), g = 0) : IsZero E := by
   set t := coverMap f₁ f₂ s
   set h₂ := pullback.snd (s ≫ f₁) f₂
-  have hN : Dqc _ ((pull t).obj E) := h4 t E hE
+  have hN : Dqc _ ((pull t).obj E) :=
+    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS t E hE
   -- Step 4: `Rh₂_* Lt^* E ≅ 0`, as `P₂` generates.
   have hpush : IsZero ((push h₂).obj ((pull t).obj E)) := by
-    refine hP₂g _ (h08FA h₂ hh₂qc hh₂qs _ hN) fun m g => ?_
-    have := subsingleton_hom_coverMap f₁ f₂ s h08FA h0A8A h08I3 hpp hbc hP₁ hP₂ hg₁qc hg₁qs hs
+    refine hP₂g _ (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS h₂ hh₂qc
+      hh₂qs _ hN) fun m g => ?_
+    have := subsingleton_hom_coverMap f₁ f₂ s h0A8A h08I3 hpp hbc hP₁ hP₂ hg₁qc hg₁qs hs
       hE horth m
     have := (homEquivPushShift h₂ P₂ ((pull t).obj E) m).subsingleton
     exact Subsingleton.elim _ _
@@ -375,7 +381,7 @@ theorem isZero_of_orthogonal_box {P₁ : D B S hS Y₁} {P₂ : D B S hS Y₂}
   have sq := isPullback_coverMap f₁ f₂ s
   have ht : IsEtale B S hS t.hom :=
     isEtale_of_isPullback B S hS _ _ _ _ sq.flip hs
-  exact Conservative.isZero_of_isZero_pull_of_isFlat_of_isSurjective hex hsupp hempty t
+  exact Conservative.isZero_of_isZero_pull_of_isFlat_of_isSurjective hempty t
       (isFlat_of_isEtale B S hS ht)
     (isSurjective_of_isPullback B S hS sq.flip hsurj) E hE (hcons _ hN hpush)
 
@@ -386,11 +392,10 @@ end Cover
 section Main
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h4 : Tag08F4Input B S hS) (h08FA : Tag08FAInput B S hS) (h0A8A : Tag0A8AInput B S hS)
+  (h0A8A : Tag0A8AInput B S hS)
   (h08I3 : Tag08I3PerfectInput B S hS) (hpp : PerfectPullbackInput B S hS)
   (hbc : EtaleBaseChangeInput B S hS)
-  (hex : Conservative.FlatPullbackExactInput B S hS)
-  (hsupp : Conservative.FlatPullbackSupportInput B S hS) (hempty : LP26.SupportEmptyInput B S hS)
+  (hempty : LP26.SupportEmptyInput B S hS)
   (h073B : Tag073BInput B S hS) (h073B2 : Tag073BTwoInput B S hS)
   (hsrc : QuasiCompactSourceInput B S hS) (h09M8 : Tag09M8Input B S hS)
   (h09JB : QuasiPerfect.Tag09JBInput B S hS) (hPq : PerfectQcohInput B S hS)
@@ -415,7 +420,7 @@ def BoxObjIsCompactGeneratorQcStatement : Prop :=
           (⟨_, hG⟩ : Space.QuasicoherentDerivedCategory.{u, u} B S hS (pullback f₁ f₂).1
             (pullback f₁ f₂).2)
 
-include h4 h08FA h0A8A h08I3 hpp hbc hex hsupp hempty h073B h073B2 hsrc h09M8 h09JB hPq in
+include h0A8A h08I3 hpp hbc hempty h073B h073B2 hsrc h09M8 h09JB hPq in
 /-- **Lemma 5.4** (`lem:neeman2023cor5_10`), **GL26's proof with the conservativity of `Rh₂_*`
 as hypothesis**: let `f_i : Y_i ⟶ T` with `Y₁`, `Y₂` quasi-compact quasi-separated and `T`
 quasi-separated, `P_i` a compact generator of `D_qc(Y_i)`, and `s : U ⟶ Y₁` an étale surjection
@@ -450,20 +455,18 @@ theorem isCompactGeneratorQc_boxObj_of_conservative {T Y₁ Y₂ U : AlgebraicSp
   refine ⟨hG, hGc, fun E hE horth => ?_⟩
   obtain ⟨hg₁qc, hg₁qs⟩ := isQcqs_fst f₁ f₂ hZ h073B h073B2 hTqs hY₂qc hY₂qs
   have sq := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback (s ≫ f₁) f₂)
-  exact isZero_of_orthogonal_box f₁ f₂ s h4 h08FA h0A8A h08I3 hpp hbc hex hsupp hempty
+  exact isZero_of_orthogonal_box f₁ f₂ s h0A8A h08I3 hpp hbc hempty
     hP₁.2 hP₂.2 ((h09M8 hZ Y₂ hY₂qc hY₂qs P₂).1 hP₂.1) hg₁qc hg₁qs hs hsurj
     (isQuasiCompact_of_isPullback B S hS sq (h073B hZ T.2 hTqs hUqc (s ≫ f₁).hom))
     (isQuasiSeparated_of_isPullback B S hS sq (h073B2 hZ U.2 hUqs (s ≫ f₁).hom)) hcons hE horth
 
-variable (haff : Conservative.AffinePushforwardConservativeInput B S hS)
-
-include h4 h08FA h0A8A h08I3 hpp hbc hex hsupp hempty h073B h073B2 hsrc h09M8 h09JB hPq haff in
+include h0A8A h08I3 hpp hbc hempty h073B h073B2 hsrc h09M8 h09JB hPq in
 /-- **Lemma 5.4** (`lem:neeman2023cor5_10`) **when `f₁` is affine**, unconditionally (AxiomMath
 inputs only): for `f₁ : Y₁ ⟶ T` affine and `f₂ : Y₂ ⟶ T`, with `Y₁`, `Y₂` quasi-compact
 quasi-separated, `T` quasi-separated and `P_i` compact generators of `D_qc(Y_i)`,
 `Lg₁^*P₁ ⊗^L Lg₂^*P₂` is a compact generator of `D_qc(Y₁ ×_T Y₂)`.  The cover is `s = 𝟙`; the
 projection `h₂` is affine, so `Rh₂_*` is conservative (Stacks 0E4R,
-`AffinePushforwardConservativeInput`). -/
+`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`). -/
 theorem isCompactGeneratorQc_boxObj_of_isAffineHom {T Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ T)
     (f₂ : Y₂ ⟶ T) (hf₁ : IsAffineHom B S hS f₁.hom)
     (hTqs : IsAbsolutelyQuasiSeparated B S hS hZ T.1)
@@ -484,14 +487,16 @@ theorem isCompactGeneratorQc_boxObj_of_isAffineHom {T Y₁ Y₂ : AlgebraicSpace
   have hh₂ : IsAffineHom B S hS (pullback.snd (𝟙 Y₁ ≫ f₁) f₂).hom :=
     isAffineHom_of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback (𝟙 Y₁ ≫ f₁) f₂)) hcomp
-  exact isCompactGeneratorQc_boxObj_of_conservative hZ h4 h08FA h0A8A h08I3 hpp hbc hex hsupp hempty
+  exact isCompactGeneratorQc_boxObj_of_conservative hZ h0A8A h08I3 hpp hbc hempty
       h073B h073B2
     hsrc h09M8 h09JB hPq f₁ f₂ hTqs hY₁qc hY₁qs hY₂qc hY₂qs P₁ P₂ hP₁ hP₂ (𝟙 Y₁)
-    (isEtale_id B S hS Y₁.1) hsurj hY₁qc hY₁qs fun N hN h => haff _ hh₂ N hN h
+    (isEtale_id B S hS Y₁.1) hsurj hY₁qc hY₁qs fun N hN h =>
+      AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom B S hS _ hh₂
+      N hN h
 
 variable (hcounit : LP26.OpenImmersionCounitInput B S hS)
 
-include h4 h08FA h0A8A h08I3 hpp hbc hex hsupp hempty h073B h073B2 hsrc h09M8 h09JB hPq haff
+include h0A8A h08I3 hpp hbc hempty h073B h073B2 hsrc h09M8 h09JB hPq
   hcounit in
 /-- **Lemma 5.4** (`lem:neeman2023cor5_10`) **given a factorization of the cover**: as in
 `isCompactGeneratorQc_boxObj_of_conservative`, with the conservativity of `Rh₂_*` replaced by a
@@ -516,7 +521,7 @@ theorem isCompactGeneratorQc_boxObj_of_factorization {T Y₁ Y₂ U P : Algebrai
       IsCompactGeneratorQc
         (⟨_, hG⟩ : Space.QuasicoherentDerivedCategory.{u, u} B S hS (pullback f₁ f₂).1
           (pullback f₁ f₂).2) := by
-  refine isCompactGeneratorQc_boxObj_of_conservative hZ h4 h08FA h0A8A h08I3 hpp hbc hex hsupp
+  refine isCompactGeneratorQc_boxObj_of_conservative hZ h0A8A h08I3 hpp hbc
       hempty h073B h073B2
     hsrc h09M8 h09JB hPq f₁ f₂ hTqs hY₁qc hY₁qs hY₂qc hY₂qs P₁ P₂ hP₁ hP₂ s hs hsurj hUqc hUqs ?_
   -- `h₂ = j' ≫ p'`, with `j'` and `p'` the base changes of `j` and `p` along `f₂`.
@@ -536,7 +541,7 @@ theorem isCompactGeneratorQc_boxObj_of_factorization {T Y₁ Y₂ U P : Algebrai
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback p f₂)) hp
   intro N hN h
   rw [← hfacj] at h
-  exact Conservative.isZero_of_isZero_push_of_factorization h08FA hcounit haff j' (pullback.snd p
+  exact Conservative.isZero_of_isZero_push_of_factorization hcounit j' (pullback.snd p
       f₂) hj'
     hj'qc hp' N hN h
 
@@ -570,7 +575,7 @@ zero objects of `D_qc(U ×_T Y₂)` if and only if `Rh₂_*` is conservative on 
 Applied with `Y₁ = U` and `P₁ = 𝒪_U` (a compact generator of `D_qc(U)` for `U` affine, Stacks 09IS),
 Lemma 5.4 therefore implies the hypothesis `hcons` of `isCompactGeneratorQc_boxObj_of_conservative`:
 no proof of Lemma 5.4 avoids it. -/
-theorem isZero_of_orthogonal_box_unit_iff (h08FA : Tag08FAInput B S hS)
+theorem isZero_of_orthogonal_box_unit_iff
     {T Y₂ U : AlgebraicSpaces B S hS} (a : U ⟶ T) (f₂ : Y₂ ⟶ T) (P₂ : D B S hS Y₂)
     (hP₂g : ∀ E : D B S hS Y₂, Dqc Y₂ E → (∀ (n : ℤ) (g : P₂⟦n⟧ ⟶ E), g = 0) → IsZero E)
     (hh₂qc : IsQuasiCompact B S hS (pullback.snd a f₂).hom)
@@ -580,7 +585,8 @@ theorem isZero_of_orthogonal_box_unit_iff (h08FA : Tag08FAInput B S hS)
     (∀ N : D B S hS (pullback a f₂), Dqc _ N →
       IsZero ((push (pullback.snd a f₂)).obj N) → IsZero N) := by
   refine ⟨conservative_of_isZero_of_orthogonal_box a f₂ P₂, fun hcons N hN horth => ?_⟩
-  refine hcons N hN (hP₂g _ (h08FA _ hh₂qc hh₂qs N hN) fun n g => ?_)
+  refine hcons N hN (hP₂g _ (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS
+    _ hh₂qc hh₂qs N hN) fun n g => ?_)
   let e : boxObj a f₂ (unitD U) P₂ ≅ (pull (pullback.snd a f₂)).obj P₂ :=
     ((tensor _).flip.obj _).mapIso (pullUnitIso _) ≪≫ leftUnitIso _
   have : Subsingleton ((boxObj a f₂ (unitD U) P₂)⟦n⟧ ⟶ N) :=

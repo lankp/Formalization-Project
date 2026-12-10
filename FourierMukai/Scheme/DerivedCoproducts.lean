@@ -99,7 +99,6 @@ noncomputable instance isKProjectiveCoproduct [∀ i, (K i).IsKProjective] :
     exact CochainComplex.IsKProjective.homotopyZero
       ((coproductComplexCocone K).ι.app ⟨i⟩ ≫ f) hL⟩
 
-
 /-- The same degreewise coproduct, viewed in the homotopy category. -/
 noncomputable abbrev homotopyCoproductCofan :
     Cofan (fun i ↦ (HomotopyCategory.quotient C (.up ℤ)).obj (K i)) :=
@@ -164,7 +163,6 @@ noncomputable def homotopyCoproductCofanIsColimit :
   change q.map m₀ = q.map d
   exact HomotopyCategory.eq_of_homotopy _ _ (Homotopy.equivSubZero.symm hz)
 
-
 section Derived
 
 variable [HasDerivedCategory C]
@@ -213,7 +211,6 @@ lemma derivedHomKProjectiveEquiv_apply (K L : CochainComplex C ℤ) [K.IsKProjec
     (f : (HomotopyCategory.quotient C (.up ℤ)).obj K ⟶
       (HomotopyCategory.quotient C (.up ℤ)).obj L) :
     derivedHomKProjectiveEquiv K L f = derivedHomMap K L f := rfl
-
 
 variable [∀ i, (K i).IsKProjective]
 
@@ -314,14 +311,12 @@ theorem hasCoproductQObjOfKProjective :
     HasCoproduct (fun i ↦ DerivedCategory.Q.obj (K i)) :=
   ⟨⟨⟨derivedCoproductCofan K, derivedCoproductCofanIsColimit K⟩⟩⟩
 
-
 /-- A K-projective resolution of a derived object, including the comparison
 isomorphism. This is data, not an axiom asserting derived coproducts. -/
 structure KProjectiveResolution (X : DerivedCategory C) where
   complex : CochainComplex C ℤ
   isKProjective : complex.IsKProjective
   iso : DerivedCategory.Q.obj complex ≅ X
-
 
 /-- A bounded-above cochain complex of projectives is its own K-projective
 resolution. This exposes Mathlib's `isKProjective_of_projective` in the

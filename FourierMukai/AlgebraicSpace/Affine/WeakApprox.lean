@@ -36,12 +36,13 @@ big fppf site over `S` whose underlying scheme `X_U` is affine, `R = Γ(X_U, �
 
 ## Assumptions
 
-Only the tagged AxiomMath inputs of `FourierMukai/AlgebraicSpace/Affine/Inputs.lean`:
-`Tag06Z0ExactInput`, `Tag06Z0QcohInput`, `Tag06Z0Input` (Stacks 06Z0 for `h_U`) and `Tag07TYInput`
-(Stacks 04KA, 07TY); `Tag021RInput` only for the non-vacuity example.  They are discharged by the
-orchestrator in `FourierMukaiFull`.  No other hypothesis; Neeman 2024, Theorem 3.2 is not used (the
-module-model
-theorem it replaces is proved in the tree).
+None beyond the statement.  The AxiomMath theorems used are Stacks 06Z0 for `h_U`
+(`AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated`,
+`isQuasicoherentOnSite_representedAffineAssociated_obj`,
+`isEquivalence_representedAffineDerivedAssociatedQcoh`), Stacks 04KA, 07TY
+(`mem_supportOfSheaf_representedAssociatedModule_iff`) and, for the non-vacuity example,
+Stacks 021R (`AlgebraicGeometry.BigFppfSite.exists_contains`).  Neeman 2024, Theorem 3.2 is not
+used (the module-model theorem it replaces is proved in the tree).
 
 ## Rendering
 
@@ -79,14 +80,14 @@ variable {X : AlgebraicSpaces B S hS}
 /-- `D_qc(X)` is closed under isomorphisms. -/
 theorem dqc_of_iso {E F : D B S hS X} (e : E ≅ F) (hE : Dqc X E) : Dqc X F := fun n =>
   SheafOfModules.IsQuasicoherentOnSite.of_iso
-    ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).mapIso e) (hE n)
+    ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).mapIso e) (hE n)
 
 /-- Being supported on `T` is invariant under isomorphism. -/
 theorem cohomologySupportedOn_of_iso {T : Set (points B S hS X.1)} {E F : D B S hS X}
     (e : E ≅ F) (hE : Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2 T E) :
     Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2 T F := fun n => by
   rw [← supportOfSheaf_eq_of_iso
-    ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).mapIso e)]
+    ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).mapIso e)]
   exact hE n
 
 end
@@ -98,67 +99,68 @@ variable (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U
 
 /-- `Φ`, as a functor `D(R) ⥤ D_qc(h_U)` (AxiomMath's `representedAffineDerivedAssociatedQcoh`,
 by its body). -/
-abbrev derivedAssociatedQcoh (hq : Tag06Z0QcohInput B S hS) :
+abbrev derivedAssociatedQcoh :
     DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) ⥤
       (Dqc (space U)).FullSubcategory :=
-  (Dqc (space U)).lift (derivedAssociated U) (dqc_derivedAssociated U hq)
+  (Dqc (space U)).lift (derivedAssociated U) (dqc_derivedAssociated U)
 
-/-- `Φ : D(R) ⥤ D(𝒪_{h_U})` is fully faithful, from Stacks 06Z0 (`Tag06Z0Input`): it is the
+/-- `Φ : D(R) ⥤ D(𝒪_{h_U})` is fully faithful, from Stacks 06Z0
+(`AlgebraicGeometry.Space.isEquivalence_representedAffineDerivedAssociatedQcoh`): it is the
 equivalence `D(R) ≌ D_qc(h_U)` followed by the inclusion. -/
-def fullyFaithful_derivedAssociated (hq : Tag06Z0QcohInput B S hS)
-    (h06Z0 : Tag06Z0Input B S hS) : (derivedAssociated U).FullyFaithful :=
-  have := h06Z0 U (dqc_derivedAssociated U hq)
-  ((Functor.FullyFaithful.ofFullyFaithful (derivedAssociatedQcoh U hq)).comp
+def fullyFaithful_derivedAssociated
+    : (derivedAssociated U).FullyFaithful :=
+  have : (derivedAssociatedQcoh U).IsEquivalence :=
+    AlgebraicGeometry.Space.isEquivalence_representedAffineDerivedAssociatedQcoh B S hS U
+  ((Functor.FullyFaithful.ofFullyFaithful (derivedAssociatedQcoh U)).comp
     (Dqc (space U)).fullyFaithfulι).ofIso
-      ((Dqc (space U)).liftCompιIso _ (dqc_derivedAssociated U hq))
+      ((Dqc (space U)).liftCompιIso _ (dqc_derivedAssociated U))
 
-/-- `Φ : D(R) ⥤ D(𝒪_{h_U})` is full, from Stacks 06Z0 (`Tag06Z0Input`). -/
-theorem full_derivedAssociated (hq : Tag06Z0QcohInput B S hS) (h06Z0 : Tag06Z0Input B S hS) :
+/-- `Φ : D(R) ⥤ D(𝒪_{h_U})` is full (Stacks 06Z0). -/
+theorem full_derivedAssociated :
     (derivedAssociated U).Full :=
-  (fullyFaithful_derivedAssociated U hq h06Z0).full
+  (fullyFaithful_derivedAssociated U).full
 
-/-- `Φ : D(R) ⥤ D(𝒪_{h_U})` is faithful, from Stacks 06Z0 (`Tag06Z0Input`). -/
-theorem faithful_derivedAssociated (hq : Tag06Z0QcohInput B S hS)
-    (h06Z0 : Tag06Z0Input B S hS) : (derivedAssociated U).Faithful :=
-  (fullyFaithful_derivedAssociated U hq h06Z0).faithful
+/-- `Φ : D(R) ⥤ D(𝒪_{h_U})` is faithful (Stacks 06Z0). -/
+theorem faithful_derivedAssociated
+    : (derivedAssociated U).Faithful :=
+  (fullyFaithful_derivedAssociated U).faithful
 
 /-- **`D_{qc,V(I)}(h_U)` is the essential image of `D_{V(I)}(R)` under `Φ`**: from Stacks 06Z0
 (every object of `D_qc(h_U)` is `Φ` of an object of `D(R)`) and the support matching
 `cohomologySupportedOn_iff`. -/
-theorem dqcSupported_eq_map (hq : Tag06Z0QcohInput B S hS) (h06Z0 : Tag06Z0Input B S hS)
-    (h07TY : Tag07TYInput B S hS) (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
+theorem dqcSupported_eq_map
+    (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
     DqcSupported (space U) (zeroLocusPoints U I) =
       (NeemanFiniteSupportM4.AffineIsSupportedIdeal
         Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) I).map (derivedAssociated U) := by
-  have := h06Z0 U (dqc_derivedAssociated U hq)
+  have : (derivedAssociatedQcoh U).IsEquivalence :=
+    AlgebraicGeometry.Space.isEquivalence_representedAffineDerivedAssociatedQcoh B S hS U
   funext E
   apply propext
   constructor
   · rintro ⟨hE, hs⟩
-    let F := derivedAssociatedQcoh U hq
+    let F := derivedAssociatedQcoh U
     let e : (derivedAssociated U).obj (F.objPreimage ⟨E, hE⟩) ≅ E :=
       (Dqc (space U)).ι.mapIso (F.objObjPreimageIso ⟨E, hE⟩)
     exact ⟨F.objPreimage ⟨E, hE⟩,
-      (cohomologySupportedOn_iff U h07TY I _).1 (cohomologySupportedOn_of_iso e.symm hs), ⟨e⟩⟩
+      (cohomologySupportedOn_iff U I _).1 (cohomologySupportedOn_of_iso e.symm hs), ⟨e⟩⟩
   · rintro ⟨M, hM, ⟨e⟩⟩
-    exact ⟨dqc_of_iso e (dqc_derivedAssociated U hq M),
-      cohomologySupportedOn_of_iso e ((cohomologySupportedOn_iff U h07TY I M).2 hM)⟩
+    exact ⟨dqc_of_iso e (dqc_derivedAssociated U M),
+      cohomologySupportedOn_of_iso e ((cohomologySupportedOn_iff U I M).2 hM)⟩
 
 /-- **`D_{qc,V(I)}(h_U)` is a triangulated subcategory of `D(𝒪_{h_U})`**, for every ideal `I`:
 it is the essential image of the triangulated subcategory `D_{V(I)}(R)` under the full
 triangulated functor `Φ` (`dqcSupported_eq_map`). -/
-theorem isTriangulated_dqcSupported (hq : Tag06Z0QcohInput B S hS)
-    (h06Z0 : Tag06Z0Input B S hS) (h07TY : Tag07TYInput B S hS)
+theorem isTriangulated_dqcSupported
     (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
     (DqcSupported (space U) (zeroLocusPoints U I)).IsTriangulated := by
-  have := full_derivedAssociated U hq h06Z0
-  rw [dqcSupported_eq_map U hq h06Z0 h07TY I]
+  have := full_derivedAssociated U
+  rw [dqcSupported_eq_map U I]
   infer_instance
 
 section Comparison
 
-variable (hq : Tag06Z0QcohInput B S hS) (h06Z0 : Tag06Z0Input B S hS)
-  (h07TY : Tag07TYInput B S hS) (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
+variable (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
 
 /-- **The comparison functor** `D_{V(I)}(R) ⥤ D_{qc,V(I)}(h_U)`, `M ↦ Φ(M)`. -/
 def supportedComparison :
@@ -166,43 +168,41 @@ def supportedComparison :
       (DqcSupported (space U) (zeroLocusPoints U I)).FullSubcategory :=
   (DqcSupported (space U) (zeroLocusPoints U I)).lift
     ((NeemanFiniteSupportM4.AffineIsSupportedIdeal _ I).ι ⋙ derivedAssociated U)
-    (fun M => ⟨dqc_derivedAssociated U hq M.obj,
-      (cohomologySupportedOn_iff U h07TY I M.obj).2 M.property⟩)
+    (fun M => ⟨dqc_derivedAssociated U M.obj,
+      (cohomologySupportedOn_iff U I M.obj).2 M.property⟩)
 
-include h06Z0 in
 /-- **The comparison functor is an equivalence** `D_{V(I)}(R) ≌ D_{qc,V(I)}(h_U)`. -/
 theorem isEquivalence_supportedComparison :
-    (supportedComparison U hq h07TY I).IsEquivalence := by
+    (supportedComparison U I).IsEquivalence := by
   let P := DqcSupported (space U) (zeroLocusPoints U I)
   let e := P.liftCompιIso ((NeemanFiniteSupportM4.AffineIsSupportedIdeal _ I).ι ⋙
-    derivedAssociated U) (fun M => ⟨dqc_derivedAssociated U hq M.obj,
-      (cohomologySupportedOn_iff U h07TY I M.obj).2 M.property⟩)
-  let hff : (supportedComparison U hq h07TY I ⋙ P.ι).FullyFaithful :=
+    derivedAssociated U) (fun M => ⟨dqc_derivedAssociated U M.obj,
+      (cohomologySupportedOn_iff U I M.obj).2 M.property⟩)
+  let hff : (supportedComparison U I ⋙ P.ι).FullyFaithful :=
     (((NeemanFiniteSupportM4.AffineIsSupportedIdeal _ I).fullyFaithfulι.comp
-      (fullyFaithful_derivedAssociated U hq h06Z0))).ofIso e.symm
-  let hF : (supportedComparison U hq h07TY I).FullyFaithful := hff.ofCompFaithful
+      (fullyFaithful_derivedAssociated U))).ofIso e.symm
+  let hF : (supportedComparison U I).FullyFaithful := hff.ofCompFaithful
   have := hF.full
   have := hF.faithful
-  have : (supportedComparison U hq h07TY I).EssSurj := ⟨fun Y => by
+  have : (supportedComparison U I).EssSurj := ⟨fun Y => by
     have hY : P Y.obj := Y.property
-    rw [show P = _ from dqcSupported_eq_map U hq h06Z0 h07TY I] at hY
+    rw [show P = _ from dqcSupported_eq_map U I] at hY
     obtain ⟨M, hM, ⟨f⟩⟩ := hY
     exact ⟨⟨M, hM⟩, ⟨P.fullyFaithfulι.preimageIso f⟩⟩⟩
   exact { }
 
-include hq h06Z0 h07TY in
 /-- **Weak approximability of `D_{qc,V(I)}(h_U)`**, for any triangulated structure instance
 (the instance is a proposition, and one exists: `isTriangulated_dqcSupported`), from the module
 model along the triangulated equivalence `supportedComparison`. -/
 theorem satisfiesPaperWA_dqcSupported (hI : I.FG)
     [(DqcSupported (space U) (zeroLocusPoints U I)).IsTriangulated] :
     PaperM2.SatisfiesPaperWA (DqcSupported (space U) (zeroLocusPoints U I)).FullSubcategory := by
-  have := isEquivalence_supportedComparison U hq h06Z0 h07TY I
-  let : (supportedComparison U hq h07TY I).CommShift ℤ :=
+  have := isEquivalence_supportedComparison U I
+  let : (supportedComparison U I).CommShift ℤ :=
     ObjectProperty.commShiftLift (DqcSupported (space U) (zeroLocusPoints U I)) _ _
-  have : (supportedComparison U hq h07TY I).IsTriangulated :=
+  have : (supportedComparison U I).IsTriangulated :=
     ObjectProperty.isTriangulated_lift (DqcSupported (space U) (zeroLocusPoints U I)) _ _
-  exact SchemeTwoOpenM3.satisfiesPaperWA_of_equivalence (supportedComparison U hq h07TY I)
+  exact SchemeTwoOpenM3.satisfiesPaperWA_of_equivalence (supportedComparison U I)
     (NeemanAffineSupport.satisfiesPaperWA_of_fg _ I hI)
 
 end Comparison
@@ -217,27 +217,25 @@ scheme, `R = Γ(U, 𝒪)`, so that `h_U = yoneda.obj U` is the algebraic space `
 cohomology sheaves are supported on `|V(I)|`) is a triangulated subcategory of
 `D(𝒪_{h_U})`, and is weakly approximable (LP26 Definition 2.1, `def:weak_approx`).
 
-Conditional only on the tagged AxiomMath inputs `Tag06Z0ExactInput`, `Tag06Z0QcohInput`,
-`Tag06Z0Input` (Stacks 06Z0) and `Tag07TYInput` (Stacks 04KA, 07TY). -/
-theorem exists_satisfiesPaperWA_dqcSupported (hex : Tag06Z0ExactInput B S hS) (hq : Tag06Z0QcohInput
-    B S hS)
-    (h06Z0 : Tag06Z0Input B S hS) (h07TY : Tag07TYInput B S hS)
+The proof uses AxiomMath's Stacks 06Z0 and 07TY for `h_U`. -/
+theorem exists_satisfiesPaperWA_dqcSupported
     (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
     (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) (hI : I.FG) :
     ∃ h : (DqcSupported (space U) (zeroLocusPoints U I)).IsTriangulated,
       letI := h
       PaperM2.SatisfiesPaperWA (DqcSupported (space U) (zeroLocusPoints U I)).FullSubcategory := by
-  have := hex U
-  have := isTriangulated_dqcSupported U hq h06Z0 h07TY I
-  exact ⟨inferInstance, satisfiesPaperWA_dqcSupported U hq h06Z0 h07TY I hI⟩
+  have : PreservesFiniteLimits (associated U) :=
+    AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated B S hS U
+  have := isTriangulated_dqcSupported U I
+  exact ⟨inferInstance, satisfiesPaperWA_dqcSupported U I hI⟩
 
 /-! ### Non-vacuity
 
 CLAUDE.md, verification step 5.  The hypotheses of `exists_satisfiesPaperWA_dqcSupported` are a big
 fppf site `B`, a base `S ∈ B`, an object `U` with affine underlying scheme, a finitely generated
-ideal, and the tagged inputs.  For `S = Spec ℤ` (in some big fppf site, by `Tag021RInput`), `U = S`
-itself and `I = (p)`, all of them hold, and the headline applies.  The tagged inputs are AxiomMath
-theorems, discharged in `FourierMukaiFull`. -/
+ideal.  For `S = Spec ℤ` (in some big fppf site, by AxiomMath's
+`AlgebraicGeometry.BigFppfSite.exists_contains`), `U = S` itself and `I = (p)`, all of them hold,
+and the headline applies. -/
 
 /-- The base `Spec ℤ`, as an object of the big fppf site over itself. -/
 abbrev intObject (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))) :
@@ -249,24 +247,19 @@ instance (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))) :
   inferInstanceAs (IsAffine (Spec (.of ℤ)))
 
 /-- **Non-vacuity of LP26 Corollary 1.2, affine base case**: `A = ℤ`, `I = (p)`.  Some big fppf
-site contains `Spec ℤ` (`Tag021RInput`); over it, `U = Spec ℤ` has affine underlying scheme and
-`(p)` is finitely generated, so the headline applies. -/
-theorem exists_satisfiesPaperWA_dqcSupported_int (h021R : Tag021RInput.{0}) (p : ℕ) :
+site contains `Spec ℤ` (`AlgebraicGeometry.BigFppfSite.exists_contains`); over it, `U = Spec ℤ`
+has affine underlying scheme and `(p)` is finitely generated, so the headline applies. -/
+theorem exists_satisfiesPaperWA_dqcSupported_int (p : ℕ) :
     ∃ (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))),
-      ∀ (_hex : Tag06Z0ExactInput B _ hS) (_hq : Tag06Z0QcohInput B _ hS)
-        (_h06Z0 : Tag06Z0Input B _ hS) (_h07TY : Tag07TYInput B _ hS),
-        ∃ h : (DqcSupported (space (intObject B hS)) (zeroLocusPoints (intObject B hS)
-            (Ideal.span
-              {(p : Γ((BigFppfOver.toScheme B _ hS).obj (intObject B hS), ⊤))}))).IsTriangulated,
-          letI := h
-          PaperM2.SatisfiesPaperWA (DqcSupported (space (intObject B hS)) (zeroLocusPoints
-            (intObject B hS) (Ideal.span
-              {(p : Γ((BigFppfOver.toScheme B _ hS).obj (intObject B hS),
-                ⊤))}))).FullSubcategory := by
-  obtain ⟨B, hS⟩ := h021R (Spec (.of ℤ))
-  exact ⟨B, hS, fun hex hq h06Z0 h07TY =>
-    exists_satisfiesPaperWA_dqcSupported hex hq h06Z0 h07TY _ _ ⟨{(p : Γ((BigFppfOver.toScheme B _
-        hS).obj
-      (intObject B hS), ⊤))}, by simp⟩⟩
+      ∃ h : (DqcSupported (space (intObject B hS)) (zeroLocusPoints (intObject B hS)
+          (Ideal.span {(p : Γ((BigFppfOver.toScheme B _ hS).obj (intObject B hS),
+              ⊤))}))).IsTriangulated,
+        letI := h
+        PaperM2.SatisfiesPaperWA (DqcSupported (space (intObject B hS)) (zeroLocusPoints
+          (intObject B hS) (Ideal.span {(p : Γ((BigFppfOver.toScheme B _ hS).obj
+            (intObject B hS), ⊤))}))).FullSubcategory := by
+  obtain ⟨B, hS⟩ := BigFppfSite.exists_contains (Spec (.of ℤ))
+  exact ⟨B, hS, exists_satisfiesPaperWA_dqcSupported _ _
+    ⟨{(p : Γ((BigFppfOver.toScheme B _ hS).obj (intObject B hS), ⊤))}, by simp⟩⟩
 
 end RelativeFM.Spaces.Affine

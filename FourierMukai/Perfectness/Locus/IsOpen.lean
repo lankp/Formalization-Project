@@ -2,6 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Mates.DeltaQc
 import FourierMukai.Perfectness.ClosedPoints
 import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
 import FourierMukai.Perfectness.Discharge
@@ -110,7 +111,9 @@ theorem perf_iff_dbqc_of_representative (hZ : B.Contains (⊤_ Scheme.{u}))
     let eF : (pull t.hom).obj F ≅ F :=
       eqToIso (congrArg (fun f => (pull f).obj F) (tautological_hom x)) ≪≫
         ((BaseChange.pullPushData B S hS).pullId x.space).app F
-    exact ⟨⟨Lemma39.isBounded_of_iso eF.symm hF.1, tag08F4 B S hS t.hom F hF.2⟩,
+    exact ⟨⟨Lemma39.isBounded_of_iso eF.symm hF.1,
+      AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS t.hom F
+        hF.2⟩,
       pseudoCoherentPullback B S hS t.hom F hpc⟩
   exact ((exists_dbCoh_pull_iff_forall_dbCoh_pull_unconditional t.point F hpc).1 ⟨t, rfl, ht⟩ y
     (Points.pts_fieldSpace_eq hS x.contained x.toBase y.point)).1
@@ -208,9 +211,11 @@ theorem isOpen_setOf_exists_represents_perf_pull (hZ : B.Contains (⊤_ Scheme.{
   have hDb : ∀ s : Representative X, Spaces.Perf s.space ((pull s.hom).obj E) ↔
       DerivedCategoryB.IsBounded ((pull s.hom).obj E) := fun s =>
     (perf_iff_dbqc_of_representative hZ s (pseudoCoherentPullback B S hS s.hom E hpc)).trans
-      ⟨fun h => h.1, fun h => ⟨h, tag08F4 B S hS s.hom E hEq⟩⟩
+      ⟨fun h => h.1, fun h => ⟨h,
+        AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS s.hom E
+        hEq⟩⟩
   have hdb := fun s : Representative X => PerfectLocality.dbCoh_pull_iff_isBounded
-    (tag08F4 B S hS) (pseudoCoherentPullback B S hS) (tag08JL B S hS) s E hpc
+    (pseudoCoherentPullback B S hS) (tag08JL B S hS) s E hpc
   rw [isOpen_iff_forall_mem_open]
   rintro p ⟨s, hsp, hs⟩
   obtain ⟨U, hU, z, hz⟩ := exists_chart_at X p

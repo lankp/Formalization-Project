@@ -88,7 +88,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-
 /- `pullPseudofunctor` is a `def` (see its docstring); the proofs of this file read its components
 through instance search, so it is reducible here. -/
 set_option allowUnsafeReducibility true in

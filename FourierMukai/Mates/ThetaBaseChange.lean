@@ -93,7 +93,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})}
-variable (h08F4 : Tag08F4Input B S hS) (h08FA : Tag08FAInput B S hS)
 variable {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
 /-! ### `θ_□` on `D_qc` is `θ_□` on `D(𝒪)` -/
@@ -104,8 +103,8 @@ base change map of `dqcPullPushData` is the natural transformation whose compone
 is the base change map of the pullback pseudofunctor of algebraic spaces at `E`
 (`PullPseudofunctor.Restriction.thetaLift`). -/
 theorem dqcPullPushData_theta_eq_thetaLift (sq : CommSq p' q' q p) :
-    (dqcPullPushData hZ h08F4 h08FA).theta sq = (dqcRestriction hZ h08F4 h08FA).thetaLift sq :=
-  Restriction.theta_eq_thetaLift (dqcRestriction hZ h08F4 h08FA) sq
+    (dqcPullPushData hZ).theta sq = (dqcRestriction hZ).thetaLift sq :=
+  Restriction.theta_eq_thetaLift (dqcRestriction hZ) sq
 
 /-- **`θ_□` on `D_qc` is, componentwise, `θ_□` on `D(𝒪)`** (GL26 Lemma-Definition 7.13,
 `def:upper_star_lower_star_bc`): `PullPseudofunctor.Restriction.theta_app_hom` for `dqcPullPushData`
@@ -113,15 +112,15 @@ and `E : (Dqc X.obj).FullSubcategory`.  On the right, the object of `D(𝒪_X)` 
 with the property `(dqcRestriction hZ h08F4 h08FA).prop X.obj`, which is `Dqc X.obj` by `rfl`
 (module docstring). -/
 theorem dqcPullPushData_theta_app_hom (sq : CommSq p' q' q p) (E : (Dqc X.obj).FullSubcategory) :
-    (((dqcPullPushData hZ h08F4 h08FA).theta sq).app E).hom =
+    (((dqcPullPushData hZ).theta sq).app E).hom =
       ((pullPseudofunctor B S hS).toPullPushData.theta (Restriction.commSq_hom sq)).app
         (ObjectProperty.FullSubcategory.obj (C := (pullPseudofunctor B S hS).obj X.obj)
-          (P := (dqcRestriction hZ h08F4 h08FA).prop X.obj) E) :=
+          (P := (dqcRestriction hZ).prop X.obj) E) :=
   congrArg
-    (fun t : (dqcPullPushData hZ h08F4 h08FA).push p ⋙ (dqcPullPushData hZ h08F4 h08FA).pull q ⟶
-        (dqcPullPushData hZ h08F4 h08FA).pull q' ⋙ (dqcPullPushData hZ h08F4 h08FA).push p' =>
+    (fun t : (dqcPullPushData hZ).push p ⋙ (dqcPullPushData hZ).pull q ⟶
+        (dqcPullPushData hZ).pull q' ⋙ (dqcPullPushData hZ).push p' =>
       (NatTrans.app t E).hom)
-    (dqcPullPushData_theta_eq_thetaLift h08F4 h08FA sq)
+    (dqcPullPushData_theta_eq_thetaLift sq)
 
 /-! ### `θ_□` on `D_qc` is AxiomMath's base change map -/
 
@@ -133,8 +132,8 @@ AxiomMath's `quasicoherentDerivedBaseChange p q p' q' w …`
 (`Spaces/DualityRightAdjointBaseChange.lean`, outside the import closure of `FourierMukaiSpaces`),
 between the functors of `dqcPullPushData`. -/
 def dqcBaseChange (w : q'.hom ≫ p.hom = p'.hom ≫ q.hom) :
-    (dqcPullPushData hZ h08F4 h08FA).push p ⋙ (dqcPullPushData hZ h08F4 h08FA).pull q ⟶
-      (dqcPullPushData hZ h08F4 h08FA).pull q' ⋙ (dqcPullPushData hZ h08F4 h08FA).push p' where
+    (dqcPullPushData hZ).push p ⋙ (dqcPullPushData hZ).pull q ⟶
+      (dqcPullPushData hZ).pull q' ⋙ (dqcPullPushData hZ).push p' where
   app K := ObjectProperty.homMk
     (smallEtaleDerivedModuleBaseChangeMap B S hS p.hom q.hom p'.hom q'.hom w K.obj)
   naturality _ _ u := ObjectProperty.hom_ext _
@@ -142,7 +141,7 @@ def dqcBaseChange (w : q'.hom ≫ p.hom = p'.hom ≫ q.hom) :
 
 @[simp] theorem dqcBaseChange_app_hom (w : q'.hom ≫ p.hom = p'.hom ≫ q.hom)
     (E : (Dqc X.obj).FullSubcategory) :
-    ((dqcBaseChange h08F4 h08FA w).app E).hom =
+    ((dqcBaseChange w).app E).hom =
       smallEtaleDerivedModuleBaseChangeMap B S hS p.hom q.hom p'.hom q'.hom w E.obj := rfl
 
 /-- **`θ_□` of Lemma 2.13 is the base change map of Stacks 07A7** (GL26 Lemma-Definition 7.13,
@@ -153,8 +152,8 @@ transformation with components AxiomMath's `smallEtaleDerivedModuleBaseChangeMap
 AxiomMath's `quasicoherentDerivedBaseChange`).  Inputs: 08F4, 08FA (1), 0D6D. -/
 theorem dqcPullPushData_theta_eq_dqcBaseChange (hA : CompIsoAgreeInput B S hS)
     (sq : CommSq p' q' q p) (w : q'.hom ≫ p.hom = p'.hom ≫ q.hom) :
-    (dqcPullPushData hZ h08F4 h08FA).theta sq = dqcBaseChange h08F4 h08FA w :=
-  Restriction.theta_eq_of_app (dqcRestriction hZ h08F4 h08FA) sq (dqcBaseChange h08F4 h08FA w)
+    (dqcPullPushData hZ).theta sq = dqcBaseChange w :=
+  Restriction.theta_eq_of_app (dqcRestriction hZ) sq (dqcBaseChange w)
     fun E => theta_app_eq_smallEtaleDerivedModuleBaseChangeMap hA (Restriction.commSq_hom sq) w
       E.obj
 
@@ -162,9 +161,9 @@ theorem dqcPullPushData_theta_eq_dqcBaseChange (hA : CompIsoAgreeInput B S hS)
 algebraic spaces (the square of `BaseChangeAdjoints.upperTimesBeta`). -/
 theorem dqcPullPushData_theta_eq_dqcBaseChange_of_isPullback (hA : CompIsoAgreeInput B S hS)
     (sq : IsPullback q'.hom p'.hom p.hom q.hom) :
-    (dqcPullPushData hZ h08F4 h08FA).theta (commSq_of_isPullback sq) =
-      dqcBaseChange h08F4 h08FA sq.w :=
-  dqcPullPushData_theta_eq_dqcBaseChange h08F4 h08FA hA (commSq_of_isPullback sq) sq.w
+    (dqcPullPushData hZ).theta (commSq_of_isPullback sq) =
+      dqcBaseChange sq.w :=
+  dqcPullPushData_theta_eq_dqcBaseChange hA (commSq_of_isPullback sq) sq.w
 
 /-- **`θ_□(E)` of Lemma 2.13 is AxiomMath's base change map** (GL26 Lemma-Definition 7.13,
 `def:upper_star_lower_star_bc`; Stacks 07A7): for `E ∈ D_qc(X)`, the morphism of `D(𝒪_{Z'})` under
@@ -174,12 +173,12 @@ Inputs: 08F4, 08FA (1), 0D6D. -/
 theorem dqcPullPushData_theta_app_hom_eq_baseChangeMap (hA : CompIsoAgreeInput B S hS)
     (sq : CommSq p' q' q p) (w : q'.hom ≫ p.hom = p'.hom ≫ q.hom)
     (E : (Dqc X.obj).FullSubcategory) :
-    (((dqcPullPushData hZ h08F4 h08FA).theta sq).app E).hom =
+    (((dqcPullPushData hZ).theta sq).app E).hom =
       smallEtaleDerivedModuleBaseChangeMap B S hS p.hom q.hom p'.hom q'.hom w E.obj :=
   congrArg
-    (fun t : (dqcPullPushData hZ h08F4 h08FA).push p ⋙ (dqcPullPushData hZ h08F4 h08FA).pull q ⟶
-        (dqcPullPushData hZ h08F4 h08FA).pull q' ⋙ (dqcPullPushData hZ h08F4 h08FA).push p' =>
+    (fun t : (dqcPullPushData hZ).push p ⋙ (dqcPullPushData hZ).pull q ⟶
+        (dqcPullPushData hZ).pull q' ⋙ (dqcPullPushData hZ).push p' =>
       (NatTrans.app t E).hom)
-    (dqcPullPushData_theta_eq_dqcBaseChange h08F4 h08FA hA sq w)
+    (dqcPullPushData_theta_eq_dqcBaseChange hA sq w)
 
 end RelativeFM.Spaces.Mates

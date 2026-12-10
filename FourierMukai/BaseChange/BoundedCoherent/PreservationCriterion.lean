@@ -103,7 +103,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section
 
 variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
-  (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS)
   (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (h08IK : LP26.Tag08IKInput B S hS) (h08IKp : Properness.Tag08IKInput B S hS)
   (hPq : LP26.PerfectQcohInput B S hS)
@@ -113,14 +112,14 @@ variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (hpt : PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
   (h08GK : Tag08GKInput B S hS) (hps : ProperFiniteTypeSupportInput B S hS)
   (hft : CoherentFiniteTypeInput B S hS)
-  (h08FA : Tag08FAInput B S hS) (h08FAb : LP26.Tag08FABoundInput B S hS)
+  (h08FAb : LP26.Tag08FABoundInput B S hS)
   (h08IN : BaseChange.Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
   (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
   (hpp : LP26.PerfectPullbackInput B S hS)
 
-include h312 h08F4 h08F5 h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps
-  hft h08FA h08FAb h08IN hO hLE hGE hGEt hLEt hpp in
+include h312 h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps
+  hft h08FAb h08IN hO hLE hGE hGEt hLEt hpp in
 /-- **Corollary 1.4, (1) ⇒ (2)** (`cor:preservation`), without Theorem 1.3: for a Noetherian
 algebraic space `S'`, proper `f_i : Y_i ⟶ S'` and `E ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, if `E` is
 `p₁`-perfect then `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`, and if `E` is `p₂`-perfect then
@@ -137,24 +136,24 @@ theorem transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect (hZ : B.Contai
   have hY₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
   have hP := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   have hEpc : IsPseudoCoherent _ E := isPseudoCoherent_of_dminusCoh h08IKp hZ hP hE
-  exact ⟨fun hrel => transformOver_preserves_dbCoh_of_isRelativelyPerfect h08F4 h08F5 h08H4 h08IK
+  exact ⟨fun hrel => transformOver_preserves_dbCoh_of_isRelativelyPerfect h08H4 h08IK
       hPq h08HP h073B hqcs hiso
       hle hpt hN h08GK hps hft hZ f₁ f₂ hS' hf₁ hf₂ (dqc_of_dminusCoh hE) hEpc hrel,
     fun hrel => QuasiPerfectRest.perf_transformOver_obj_of_isQuasiPerfect_snd f₁ f₂ hpp
       (isQuasiPerfect_of_isRelativelyPerfect_of_perfOfTensorPointBounded h312 h08IKp h08GK hps hft
-          hpt h08FA h08F5 h08FAb hPq h08IN hO
+          hpt h08FAb hPq h08IN hO
         hLE hGE hGEt hLEt hZ (pullback.snd f₁ f₂) hY₂ hP (isProperHom_snd hf₁) hEpc hrel)⟩
 
 variable (h62 : IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS))
   (h54 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
     BoxObjIsCompactGeneratorQcStatement (S := S) (hS := hS) hZ)
-  (h06 : Tag06UQInput B S hS) (hsuppT : Supported.SupportTriangulatedInput B S hS)
+  (hsuppT : Supported.SupportTriangulatedInput B S hS)
   (h08F3 : Supported.Tag08F3Input B S hS) (h0GFD : Supported.Tag0GFDInput B S hS)
   (h0AEC : Supported.Tag0AECInput B S hS) (h0AED : Supported.Tag0AEDInput B S hS)
   (h09M8 : LP26.Tag09M8Input B S hS) (h09JB : QuasiPerfect.Tag09JBInput B S hS)
   (h073B2 : LP26.Tag073BTwoInput B S hS) (hsrc : LP26.QuasiCompactSourceInput B S hS)
 
-include h62 h54 h06 hsuppT h08F3 h0GFD h0AEC h0AED h09M8 h09JB h073B2 hsrc h08F5 h08FA h08IN hPq
+include h62 h54 hsuppT h08F3 h0GFD h0AEC h0AED h09M8 h09JB h073B2 hsrc h08IN hPq
   hpp h073B hN in
 /-- **Corollary 1.4, the `p₂` half** (`cor:preservation`): for a Noetherian algebraic space `S'`,
 proper `f_i : Y_i ⟶ S'` and `E ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, `E` is `p₂`-perfect iff
@@ -172,7 +171,7 @@ theorem isRelativelyPerfect_snd_iff_transformOver_preserves_perf (hZ : B.Contain
   have hY₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
   have hP := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   exact ((h62 hZ (pullback.snd f₁ f₂) hY₂ hP (isProperHom_snd hf₁) E hE).1).trans
-    (QuasiPerfectRest.isQuasiPerfect_snd_iff_perf_transformOver_obj f₁ f₂ hZ h06 h08F5 h08FA h08IN
+    (QuasiPerfectRest.isQuasiPerfect_snd_iff_perf_transformOver_obj f₁ f₂ hZ h08IN
         h09JB h09M8 hPq hpp h073B
       h073B2 hsrc hsuppT h08F3 h0AEC h0AED h0GFD (h54 hZ) hS'.1 hS'.2.1 hY₁.1 hY₁.2.1 hY₂.1
       hY₂.2.1 E (dqc_of_dminusCoh hE))
@@ -182,8 +181,8 @@ variable (h13 : IsRelativelyPerfectTFAEStatement B S hS)
   (I : Supported.StepInputs B S hS) (hPQs : Supported.PerfectQcohInput B S hS)
   (h08I3 : Tag08I3PerfectInput B S hS)
 
-include h312 h08F4 h08F5 h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps
-  hft h08FA h08FAb h08IN hO hLE hGE hGEt hLEt hpp h13 h08F3 hsum h0GFD I hPQs h54 h08I3 h06 hsuppT
+include h312 h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps
+  hft h08FAb h08IN hO hLE hGE hGEt hLEt hpp h13 h08F3 hsum h0GFD I hPQs h54 h08I3 hsuppT
   h0AEC h0AED h09M8 h09JB h073B2 hsrc in
 /-- **Corollary 1.4** (`cor:preservation`), the statement of the paper, **conditional on
 Theorem 1.3** (`h13 : Statements.IsRelativelyPerfectTFAEStatement`; `h54`, `h312` are proved in
@@ -197,16 +196,16 @@ theorem isRelativelyPerfect_iff_transformOver_preserves_of_isRelativelyPerfect_t
   have hP := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   have hEq : Dqc _ E := dqc_of_dminusCoh hE
   have hEpc : IsPseudoCoherent _ E := isPseudoCoherent_of_dminusCoh h08IKp hZ hP hE
-  have hmp := transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect h312 h08F4 h08F5 h08H4 h08IK
+  have hmp := transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect h312 h08H4 h08IK
       h08IKp hPq h08HP h073B hqcs
-    hiso hle hpt hN h08GK hps hft h08FA h08FAb h08IN hO hLE hGE hGEt hLEt hpp hZ f₁ f₂ hS' hf₁
+    hiso hle hpt hN h08GK hps hft h08FAb h08IN hO hLE hGE hGEt hLEt hpp hZ f₁ f₂ hS' hf₁
     hf₂ hE
   refine ⟨isRelativelyPerfect_iff_transformOver_preserves_dbCoh h13 h08F3 hsum h0GFD I hPQs h54
-      h08F4 h08F5 h08H4 h08IK hPq h08HP
-    h073B hqcs hiso hle hpt hN h08GK hps hft h08I3 hpp hGEt hLEt h06 hsuppT h0AEC h0AED
+      h08H4 h08IK hPq h08HP
+    h073B hqcs hiso hle hpt hN h08GK hps hft h08I3 hpp hGEt hLEt hsuppT h0AEC h0AED
     h09M8 hZ f₁ f₂ hS' hf₁ hf₂ E hEq hEpc, hmp.2, fun h => ?_⟩
   refine ((h13 hZ (pullback.snd f₁ f₂) hY₂ hP (isProperHom_snd hf₁) E hEq hEpc).out 3 1).1 ?_
-  exact (QuasiPerfectRest.isQuasiPerfect_snd_iff_perf_transformOver_obj f₁ f₂ hZ h06 h08F5 h08FA
+  exact (QuasiPerfectRest.isQuasiPerfect_snd_iff_perf_transformOver_obj f₁ f₂ hZ
       h08IN h09JB h09M8 hPq hpp
     h073B h073B2 hsrc hsuppT h08F3 h0AEC h0AED h0GFD (h54 hZ) hS'.1 hS'.2.1 hY₁.1 hY₁.2.1 hY₂.1
     hY₂.2.1 E hEq).2 h

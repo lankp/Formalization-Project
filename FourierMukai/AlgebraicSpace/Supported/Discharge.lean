@@ -2,8 +2,10 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+import FourierMukai.AlgebraicSpace.Supported.Inputs
 import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedDirectSums
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedQuasicoherentDerived
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SupportedPerfectGenerator
@@ -123,10 +125,10 @@ theorem containsTerminal : ContainsTerminalInput.{u} := fun B => B.contains_term
 variable {B S hS}
 
 /-- `D_QCoh(𝒪_X)` is triangulated (Stacks 06UQ, proved in
-`FourierMukai/AlgebraicSpace/Discharge.lean`), as an instance in the context of this file. -/
+`FourierMukai/AlgebraicSpace/DqcFunctors.lean`), as an instance in the context of this file. -/
 theorem isTriangulated_qcohDerived' (X : AlgebraicSpaces B S hS) :
     (qcohDerived X).IsTriangulated :=
-  isTriangulated_qcohDerived (tag06UQ B S hS) X
+  isTriangulated_qcohDerived X
 
 /-- `D_T(𝒪_X)` is triangulated (`supportTriangulated`), as an instance in this file. -/
 theorem isTriangulated_support' (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
@@ -169,7 +171,7 @@ theorem dqcZ_compactlyGenerated_nonVacuity_unconditional
       ∃ P : DqcZ (representedSpace T₀) Set.univ,
         (smallEtaleRingedSite B S hS (representedSpace T₀).1 (representedSpace T₀).2).IsPerfect
           ((ιZ _ _).obj P) ∧ IsCompactObject.{u} P :=
-  dqcZ_compactlyGenerated_nonVacuity (tag06UQ B S hS) (supportTriangulated B S hS) (tag08F3 B S hS)
+  dqcZ_compactlyGenerated_nonVacuity (supportTriangulated B S hS) (tag08F3 B S hS)
     (supportedDirectSums B S hS) (tag0AEC B S hS) (tag0AED B S hS) (tag0GFD B S hS)
     (affineQuasiSeparatedYoneda B S hS) containsTerminal T₀ hT₀
 

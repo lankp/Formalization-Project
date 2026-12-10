@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukaiSpaces
 import FourierMukai.BaseChange.Discharge
 import FourierMukai.AlgebraicSpace.Conservative.Discharge
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
 import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
 import FourierMukai.RelativelyQuasiPerfect.Discharge
@@ -146,7 +146,7 @@ theorem boxObjIsCompactGeneratorQcStatement_holds_unconditional (hZ : B.Contains
       (isAffineSpace_yoneda B S hS U hUaff) (isAffineSpace_yoneda B S hS V hVaff)
   have hqa : Space.IsQuasiAffineHom B S hS (s ≫ f₁).hom := by
     rw [hw]
-    exact Spaces.Conservative.quasiAffineComp (Supported.representedSpace U).2
+    exact IsQuasiAffineHom.comp (Supported.representedSpace U).2
         (Supported.representedSpace V).2
       T.2 (isQuasiAffineHom_of_isAffineHom hUV) hvqa
   -- Step 4: the base change `h₂ : U ×_T Y₂ ⟶ Y₂` of `s ≫ f₁` is quasi-affine (Stacks 03WO), so
@@ -162,10 +162,9 @@ theorem boxObjIsCompactGeneratorQcStatement_holds_unconditional (hZ : B.Contains
   have hWqs : IsAbsolutelyQuasiSeparated B S hS hZ (pullback (s ≫ f₁) f₂).1 :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ (pullback (s ≫ f₁) f₂).2 hY₂qs
       (isQuasiSeparated_of_isPullback B S hS sq hgqs)
-  exact BoxGeneration.isCompactGeneratorQc_boxObj_of_conservative hZ (tag08F4 B S hS) (tag08FA B S
-      hS)
+  exact BoxGeneration.isCompactGeneratorQc_boxObj_of_conservative hZ
     (tag0A8A B S hS) (tag08I3Perfect B S hS) (perfectPullback B S hS) (etaleBaseChange B S hS)
-    (flatPullbackExact B S hS) (flatPullbackSupport B S hS) (supportEmpty B S hS)
+    (supportEmpty B S hS)
     (tag073B B S hS) (tag073BTwo B S hS) (quasiCompactSource B S hS) (tag09M8 B S hS)
     (tag09JB B S hS) (perfectQcoh B S hS) f₁ f₂ hTqs hY₁qc hY₁qs hY₂qc hY₂qs P₁ P₂ hP₁ hP₂ s hs
     hssurj hUqc hUqs fun N hN h =>
@@ -181,7 +180,7 @@ theorem exists_isCompactGeneratorQc_unconditional (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     ∃ P : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2, IsCompactGeneratorQc P :=
-  BoxGeneration.exists_isCompactGeneratorQc (tag06UQ B S hS) (supportTriangulated B S hS)
+  BoxGeneration.exists_isCompactGeneratorQc (supportTriangulated B S hS)
     (tag0AEC B S hS) (tag0AED B S hS) (tag09M8 B S hS) X hXqc hZ hXqs
 
 end RelativeFM.SpacesVerified

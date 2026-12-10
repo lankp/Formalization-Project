@@ -95,11 +95,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Ascent
 
-variable (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS)
-  (h08FA : Tag08FAInput B S hS) (h08FAb : LP26.Tag08FABoundInput B S hS)
+variable (h08FAb : LP26.Tag08FABoundInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hIN : BaseChange.Tag08INInput B S hS)
 
-include h08F4 h08F5 h08FA h08FAb h08IR hIN in
+include h08FAb h08IR hIN in
 /-- **Proposition 4.5** (`prop:relative_perfect_smooth_locality_ascent`) **for a tor-independent
 square, with the conclusion of Lemma 4.4 for `s'` as hypothesis**: let `s' : W ⟶ Y`, `f' : W ⟶ U`
 be the fibered square of `f : Y ⟶ X` and `s : U ⟶ X`, with `s` quasi-compact and quasi-separated,
@@ -116,13 +115,13 @@ theorem isRelativelyPerfect_pull_of_torIndependent {Y X U W : AlgebraicSpaces B 
     (hTor : TorIndependent U.2 Y.2 X.2 s.hom f.hom)
     (hrefl : PushReflectsBounded s') {E : D B S hS Y} (hE : IsRelativelyPerfect f E) :
     IsRelativelyPerfect f' ((pull s').obj E) :=
-  isRelativelyPerfect_pull_of_baseChangeIso h08F4 h08F5 h08FA h08FAb hIN f s sq hsqc hsqs hXqc
+  isRelativelyPerfect_pull_of_baseChangeIso h08FAb hIN f s sq hsqc hsqs hXqc
     (fun A hA => ⟨@asIso _ _ _ _ _ (h08IR sq.flip hsqc hsqs hTor A hA)⟩) hrefl hE
 
 variable (hZ : B.Contains (⊤_ Scheme.{u})) (h073B : LP26.Tag073BInput B S hS)
   (h073B2 : LP26.Tag073BTwoInput B S hS) (hsrc : LP26.QuasiCompactSourceInput B S hS)
 
-include h08F4 h08F5 h08FA h08FAb h08IR hIN h073B h073B2 hsrc in
+include h08FAb h08IR hIN h073B h073B2 hsrc in
 /-- **Proposition 4.5** (`prop:relative_perfect_smooth_locality_ascent`) **for a tor-independent
 square, from Lemma 4.4** (`RelPerfect.QuasiAffinePushReflectsBoundedStatement`): let `f : Y ⟶ X` be
 a morphism of quasi-compact quasi-separated algebraic spaces, `s : U ⟶ X` a quasi-affine morphism
@@ -148,7 +147,7 @@ theorem isRelativelyPerfect_pull_of_torIndependent_of_isQuasiAffineHom
   have hs'qc : IsQuasiCompact B S hS s'.hom := isQuasiCompact_of_isPullback B S hS sq' hsqc
   have hs'qs : IsQuasiSeparated B S hS s'.hom := isQuasiSeparated_of_isPullback B S hS sq' hsqs
   have hs'qa : Statements.IsQuasiAffineHom s' := IsQuasiAffineHom.of_isPullback sq' hsqa
-  exact isRelativelyPerfect_pull_of_torIndependent h08F4 h08F5 h08FA h08FAb h08IR hIN f s sq
+  exact isRelativelyPerfect_pull_of_torIndependent h08FAb h08IR hIN f s sq
     hsqc hsqs hXqc hTor
     (h44 s' ⟨hsrc Y.2 hYqc _ hs'qc,
       isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ W.2 hYqs hs'qs, hYqs, hs'qc,
@@ -162,8 +161,7 @@ section Cube
 
 open RelativeFM.Spaces.Perfectness RelativeFM.Spaces.Properness
 
-variable (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS)
-  (h08FA : Tag08FAInput B S hS) (h08FAb : LP26.Tag08FABoundInput B S hS)
+variable (h08FAb : LP26.Tag08FABoundInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hIN : BaseChange.Tag08INInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) (h073B : LP26.Tag073BInput B S hS)
   (h073B2 : LP26.Tag073BTwoInput B S hS) (hsrc : LP26.QuasiCompactSourceInput B S hS)
@@ -172,7 +170,7 @@ variable (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS)
   (hN : ProperNoetherianInput B S hS)
   {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
-include h08F4 h08F5 h08FA h08FAb h08IR hIN h073B h073B2 hsrc h44 htor hsymm hN in
+include h08FAb h08IR hIN h073B h073B2 hsrc h44 htor hsymm hN in
 /-- **Quasi-affine base change of relative perfectness, over `Y₁`** (GL26 Theorem 6.16,
 `thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine`, (1) ⇒ (2); the first step of
 Lemma 6.14).  Let `t : T ⟶ S'` be a quasi-affine morphism of Noetherian algebraic spaces,
@@ -193,14 +191,14 @@ theorem isRelPerfOverFst_baseChangeKernel (hS' : IsNoetherianSpace hZ S')
   have hU := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ t) hT (isProperHom_snd hf₁)
   have hfl : IsFlatHom (pullback.fst f₁ f₂) :=
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂).flip hfl₂
-  exact isRelativelyPerfect_pull_of_torIndependent_of_isQuasiAffineHom h08F4 h08F5 h08FA h08FAb
+  exact isRelativelyPerfect_pull_of_torIndependent_of_isQuasiAffineHom h08FAb
       h08IR hIN hZ h073B h073B2 hsrc h44
     (pullback.fst f₁ f₂) (pullback.fst f₁ t) (isPullback_cubeMap_fst f₁ f₂ t) hW.1 hW.2.1 hY₁.1
     hY₁.2.1 hU.1 hU.2.1 (hsymm (htor (pullback.fst f₁ f₂) (pullback.fst f₁ t) hfl))
     (IsQuasiAffineHom.of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f₁ t).flip) ht) hK
 
-include h08F4 h08F5 h08FA h08FAb h08IR hIN h073B h073B2 hsrc h44 htor hsymm hN in
+include h08FAb h08IR hIN h073B h073B2 hsrc h44 htor hsymm hN in
 /-- **Quasi-affine base change of relative perfectness, over `Y₂`**: let `t : T ⟶ S'` be a
 quasi-affine morphism of Noetherian algebraic spaces, `f₁ : Y₁ ⟶ S'` proper and flat and
 `f₂ : Y₂ ⟶ S'` proper.  If `K` is relatively perfect over `Y₂`, then `L(t')^*K` is relatively
@@ -216,7 +214,7 @@ theorem isRelPerfOverSnd_baseChangeKernel (hS' : IsNoetherianSpace hZ S')
   have hU := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₂ t) hT (isProperHom_snd hf₂)
   have hfl : IsFlatHom (pullback.snd f₁ f₂) :=
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂) hfl₁
-  exact isRelativelyPerfect_pull_of_torIndependent_of_isQuasiAffineHom h08F4 h08F5 h08FA h08FAb
+  exact isRelativelyPerfect_pull_of_torIndependent_of_isQuasiAffineHom h08FAb
       h08IR hIN hZ h073B h073B2 hsrc h44
     (pullback.snd f₁ f₂) (pullback.fst f₂ t) (isPullback_cubeMap_snd f₁ f₂ t) hW.1 hW.2.1 hY₂.1
     hY₂.2.1 hU.1 hU.2.1 (hsymm (htor (pullback.snd f₁ f₂) (pullback.fst f₂ t) hfl))
@@ -240,7 +238,7 @@ variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
   (hpp : LP26.PerfectPullbackInput B S hS)
 
-include h08F4 h08F5 h08FA h08FAb h08IR hIN h073B h073B2 hsrc h44 htor hsymm hN h312 h08H4 h08IK
+include h08FAb h08IR hIN h073B h073B2 hsrc h44 htor hsymm hN h312 h08H4 h08IK
   h08IKp hPq h08HP hqcs hiso hle hpt h08GK hps hft hO hLE hGE hGEt hLEt hpp in
 /-- **Lemma 6.14** (`lem:induced_dbcoh_perf_preservation_upon_pullback_with_t_affine`).  In
 Setup 2.20 (`setup:fm_cube_pullback`: `t : T ⟶ S'` a morphism of Noetherian algebraic spaces,
@@ -265,14 +263,15 @@ theorem fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom (hS' : IsNoe
   have hW := isNoetherianSpace_of_isProperHom hN hZ (pullback.fst f₁ f₂) hY₁ (isProperHom_fst hf₂)
   have hKq : Dqc _ K := dqc_of_dminusCoh hK
   have hKpc : IsPseudoCoherent _ K := isPseudoCoherent_of_dminusCoh h08IKp hZ hW hK
-  have hK'q : Dqc _ (baseChangeKernel f₁ f₂ t K) := h08F4 _ K hKq
+  have hK'q : Dqc _ (baseChangeKernel f₁ f₂ t K) :=
+    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hKq
   have hK'pc : IsPseudoCoherent _ (baseChangeKernel f₁ f₂ t K) := h08H4 _ K hKpc
   refine ⟨fun h A hA => ?_, fun h A hA => ?_⟩
-  · exact transformOver_preserves_dbCoh_of_isRelativelyPerfect h08F4 h08F5 h08H4 h08IK hPq h08HP
+  · exact transformOver_preserves_dbCoh_of_isRelativelyPerfect h08H4 h08IK hPq h08HP
       h073B hqcs hiso hle hpt hN
       h08GK hps hft hZ (pullback.snd f₁ t) (pullback.snd f₂ t) hT (isProperHom_snd hf₁)
       (isProperHom_snd hf₂) hK'q hK'pc
-      (isRelPerfOverFst_baseChangeKernel h08F4 h08F5 h08FA h08FAb h08IR hIN hZ h073B h073B2 hsrc
+      (isRelPerfOverFst_baseChangeKernel h08FAb h08IR hIN hZ h073B h073B2 hsrc
         h44 htor hsymm hN f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h)
       A hA
   · have hX := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₂ t) hT (isProperHom_snd hf₂)
@@ -280,9 +279,9 @@ theorem fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom (hS' : IsNoe
       isProperHom_snd (isProperHom_snd hf₁)
     have hY := isNoetherianSpace_of_isProperHom hN hZ _ hX hp
     have hq := isQuasiPerfect_of_isRelativelyPerfect_of_perfOfTensorPointBounded h312 h08IKp h08GK
-        hps hft hpt h08FA h08F5 h08FAb hPq
+        hps hft hpt h08FAb hPq
       hIN hO hLE hGE hGEt hLEt hZ _ hX hY hp hK'pc
-      (isRelPerfOverSnd_baseChangeKernel h08F4 h08F5 h08FA h08FAb h08IR hIN hZ h073B h073B2 hsrc
+      (isRelPerfOverSnd_baseChangeKernel h08FAb h08IR hIN hZ h073B h073B2 hsrc
         h44 htor hsymm hN f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h)
     exact QuasiPerfectRest.perf_transformOver_obj_of_isQuasiPerfect_snd (pullback.snd f₁ t)
         (pullback.snd f₂ t) hpp hq A hA

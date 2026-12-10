@@ -91,8 +91,9 @@ end General
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -133,7 +134,7 @@ variable (X : AlgebraicSpaces B S hS)
 /-- A zero `𝒪_X`-module is quasi-coherent (from the zero object of the triangulated subcategory
 `D_qc(X)`). -/
 theorem isQuasicoherentOnSite_of_isZero [(qcohDerived X).IsTriangulated]
-    {M : Modules.{u, u} B S hS X.1 X.2} (hM : IsZero M) : M.IsQuasicoherentOnSite := by
+    {M : Space.Modules.{u, u} B S hS X.1 X.2} (hM : IsZero M) : M.IsQuasicoherentOnSite := by
   obtain ⟨Z, hZ, hZq⟩ := ObjectProperty.ContainsZero.exists_zero (P := qcohDerived X)
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
     (((DerivedCategory.homologyFunctor _ 0).map_isZero hZ).iso hM) (hZq 0)
@@ -142,28 +143,28 @@ theorem isQuasicoherentOnSite_of_isZero [(qcohDerived X).IsTriangulated]
 subcategory `D_T(𝒪_X)`). -/
 theorem supportOfSheaf_subset_of_isZero (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
-    {M : Modules.{u, u} B S hS X.1 X.2} (hM : IsZero M) :
+    {M : Space.Modules.{u, u} B S hS X.1 X.2} (hM : IsZero M) :
     supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ⊆ T := by
   obtain ⟨Z, hZ, hZs⟩ :=
     ObjectProperty.ContainsZero.exists_zero (P := CohomologySupportedOn B S hS X.1 X.2 T)
   let φ := (SheafOfModules.toSheaf _).mapIso
     (((DerivedCategory.homologyFunctor _ 0).map_isZero hZ).iso hM)
-  have : Mono φ.inv := ⟨fun g k w => by simpa using congrArg (· ≫ φ.hom) w⟩
+  have : Mono φ.inv := IsIso.mono_of_iso _
   exact (@supportOfSheaf_subset_of_mono B S hS X.1 X.2 _ _ φ.inv this).trans (hZs 0)
 
 /-- Support on `T`, for a module, is invariant under isomorphism. -/
 theorem supportOfSheaf_subset_of_iso (T : Set (points B S hS X.1))
-    {M N : Modules.{u, u} B S hS X.1 X.2} (e : M ≅ N)
+    {M N : Space.Modules.{u, u} B S hS X.1 X.2} (e : M ≅ N)
     (hM : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ⊆ T) :
     supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj N) ⊆ T := by
   let φ := (SheafOfModules.toSheaf _).mapIso e
-  have : Mono φ.inv := ⟨fun g k w => by simpa using congrArg (· ≫ φ.hom) w⟩
+  have : Mono φ.inv := IsIso.mono_of_iso _
   exact (@supportOfSheaf_subset_of_mono B S hS X.1 X.2 _ _ φ.inv this).trans hM
 
 /-- `D_qc(X)` is stable under the canonical truncations of `D(𝒪_X)`. -/
 instance hasInducedTStructure_qcohDerived [(qcohDerived X).IsTriangulated] :
     (qcohDerived X).HasInducedTStructure
-      (DerivedCategory.TStructure.t (C := Modules.{u, u} B S hS X.1 X.2)) :=
+      (DerivedCategory.TStructure.t (C := Space.Modules.{u, u} B S hS X.1 X.2)) :=
   .mk' fun K hK n =>
     forall_homology_truncLE_truncGE _ (fun e h => SheafOfModules.IsQuasicoherentOnSite.of_iso e h)
       (fun _ h => isQuasicoherentOnSite_of_isZero X h) K hK n
@@ -182,7 +183,7 @@ instance hasInducedTStructure_qcSupportedOn [(qcohDerived X).IsTriangulated]
   hasInducedTStructure_inverseImage _ (qcohDerived X) (CohomologySupportedOn B S hS X.1 X.2 T)
     fun K _ hK n =>
       forall_homology_truncLE_truncGE
-        (fun M : Modules.{u, u} B S hS X.1 X.2 =>
+        (fun M : Space.Modules.{u, u} B S hS X.1 X.2 =>
           supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ⊆ T)
         (fun e h => supportOfSheaf_subset_of_iso X T e h)
         (fun _ h => supportOfSheaf_subset_of_isZero X T h) K hK n
@@ -218,7 +219,8 @@ theorem standardTStructure_le_iff [(qcohDerived X).IsTriangulated]
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (E : DqcZ X T) (n : ℤ) :
     (standardTStructure X T).le n E ↔
-      ∀ j : ℤ, n < j → IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2)
+      ∀ j : ℤ, n < j → IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1
+        X.2)
       j).obj E.obj.obj) := by
   rw [TStructure.le_iff_isLE, standardTStructure_isLE_iff, DerivedCategory.isLE_iff]
 
@@ -229,7 +231,8 @@ theorem standardTStructure_ge_iff [(qcohDerived X).IsTriangulated]
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (E : DqcZ X T) (n : ℤ) :
     (standardTStructure X T).ge n E ↔
-      ∀ j : ℤ, j < n → IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2)
+      ∀ j : ℤ, j < n → IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1
+        X.2)
       j).obj E.obj.obj) := by
   rw [TStructure.ge_iff_isGE, standardTStructure_isGE_iff, DerivedCategory.isGE_iff]
 

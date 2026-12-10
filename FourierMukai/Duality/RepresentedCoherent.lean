@@ -2,6 +2,10 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
+import FourierMukai.Reflexivity.Basic
+import FourierMukai.Reflexivity.Involution
+import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
 import FourierMukai.Duality.EtaleShriek
 import StacksFrontier.AlgebraicGeometry.Duality.CompactlySupportedCohomology.LowerShriekAdjunction
 import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedRightAdjointDuality

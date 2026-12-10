@@ -30,7 +30,7 @@ right derived functor of the direct image of modules
 All four functors are defined on the whole of `D(𝒪)`.  That `Rf_*` preserves `D_qc` (for
 `f` quasi-compact and quasi-separated, Stacks 08FA), that `Lf^*` does (Stacks 08F4) and that
 `⊗^L` does (Stacks 08F5) are AxiomMath theorems outside the import list; they are the tagged
-inputs of `FourierMukai/AlgebraicSpace/Inputs.lean`.
+inputs of `FourierMukai/AlgebraicSpace/DqcFunctors.lean`.
 
 What is proved here (no input): the four functors send zero objects to zero objects
 (`pull`/`push` as adjoints, `⊗^L` by exactness in each variable, which is part of

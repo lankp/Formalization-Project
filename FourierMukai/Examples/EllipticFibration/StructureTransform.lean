@@ -102,7 +102,6 @@ theorem structureUnit_projectionFormulaMap {X Y : AlgebraicSpaces B S hS} (g : X
   congr 1
   rw [uncurry_map_prod_id, ← NatTrans.comp_app, ← Functor.map_comp, pull_structureUnit_counit]
 
-
 /-- `LΔ^*(A ⊗^L 𝒪) ≅ 𝒪 ⊗^L LΔ^*A`, naturally in `A`: symmetry of `⊗^L`, Stacks 07A4 and
 `LΔ^*𝒪 ≅ 𝒪`. -/
 def unitTensorPullIso :

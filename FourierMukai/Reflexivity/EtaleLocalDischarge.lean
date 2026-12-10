@@ -2,6 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Reflexivity.NonVacuity
 import FourierMukai.Openness.Locus.RelativelyPerfectDischarge
 import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeChartSections
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartDerivedSections
@@ -287,9 +288,9 @@ theorem tfae_isDerivedReflexive_nonempty_iso_pull_unconditional (hZ : B.Contains
           IsEtale B S hS s.hom ∧ IsSurjective B S hS s.hom ∧
             IsDerivedReflexive ((pull s).obj E) ((pull s).obj A)] :=
   Reflexive.tfae_isDerivedReflexive_nonempty_iso_pull (hbr := pullTensorBraiding B S hS)
-    (het := Section6.etalePullbackSheafHom B S hS) (hex := flatPullbackExact B S hS)
-    (hpc := pseudoCoherentPullback B S hS) (hsupp := flatPullbackSupport B S hS)
-    (hempty := supportEmpty B S hS) (h06UQ := tag06UQ B S hS) (h0A8A := tag0A8A B S hS)
+    (het := Section6.etalePullbackSheafHom B S hS)
+    (hpc := pseudoCoherentPullback B S hS)
+    (hempty := supportEmpty B S hS) (h0A8A := tag0A8A B S hS)
     (hZ := hZ) (isDerivedReflexive_of_nonempty_iso_bidual B S hS hZ) hX hE hA hEb hDb
 
 variable (B S hS) in

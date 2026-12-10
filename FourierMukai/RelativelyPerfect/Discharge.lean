@@ -3,10 +3,11 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukaiSpaces
+import FourierMukai.RelativelyPerfect.NonVacuity
 import FourierMukai.BaseChange.Discharge
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.Discharge
 import FourierMukai.AlgebraicSpace.Conservative.Discharge
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
@@ -134,7 +135,7 @@ theorem dbqc_push_of_isQuasiCompact_of_isQuasiSeparated_unconditional {Y X : Alg
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y} (hE : Dbqc Y E) :
     Dbqc X ((push f).obj E) :=
-  RelPerfect.dbqc_push_of_isQuasiCompact_of_isQuasiSeparated (tag08FA B S hS) (tag08FABound B S hS)
+  RelPerfect.dbqc_push_of_isQuasiCompact_of_isQuasiSeparated (tag08FABound B S hS)
       f hfqc hfqs hXqc hE
 
 /-! ### Lemma 4.4 -/
@@ -166,9 +167,9 @@ theorem quasiAffinePushReflectsBoundedStatement_unconditional (hZ : B.Contains (
     exact hfqc
   have hjqc : IsQuasiCompact B S hS j.hom :=
     isQuasiCompact_of_comp_of_isQuasiSeparated B S hS j.hom P.obj.hom.hom Y.2 X.2 hcomp hpqs
-  have h := RelPerfect.pushReflectsBounded_comp_of_factorization (tag06UQ B S hS) (tag08F4 B S hS)
-    (tag08FA B S hS) (qcohTruncLE B S hS) (affinePushIsLE B S hS)
-    (affinePushforwardConservative B S hS) (openImmersionCounit B S hS) j P.obj.hom hj hjqc hp
+  have h := RelPerfect.pushReflectsBounded_comp_of_factorization
+    (qcohTruncLE B S hS) (affinePushIsLE B S hS)
+    (openImmersionCounit B S hS) j P.obj.hom hj hjqc hp
   rw [hw] at h
   exact h
 
@@ -188,9 +189,9 @@ theorem isRelativelyPerfect_pull_of_isQuasiAffineHom_unconditional (hZ : B.Conta
     (hUqc : IsQuasiCompactSpace B S hS U.1) (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.1)
     (hsfl : IsFlatHom s) (hsqa : Statements.IsQuasiAffineHom s) {E : D B S hS Y}
     (hE : Spaces.IsRelativelyPerfect f E) : Spaces.IsRelativelyPerfect f' ((pull s').obj E) :=
-  RelPerfect.isRelativelyPerfect_pull_of_isQuasiAffineHom hZ (tag08F4 B S hS) (tag08F5 B S hS)
+  RelPerfect.isRelativelyPerfect_pull_of_isQuasiAffineHom hZ
       (tag073B B S hS)
-    (tag08FA B S hS) (tag08FABound B S hS) (flatBaseChange B S hS) (tag08IN B S hS)
+    (tag08FABound B S hS) (flatBaseChange B S hS) (tag08IN B S hS)
     (tag073BTwo B S hS) (quasiAffinePushReflectsBoundedStatement_unconditional hZ)
         (quasiCompactSource B S hS) f s sq hYqc
     hYqs hXqc hXqs hUqc hUqs hsfl hsqa hE
@@ -204,9 +205,8 @@ theorem isRelativelyPerfect_of_pull_of_isPullback_unconditional {Y X U W : Algeb
     {s' : W ⟶ Y} {f' : W ⟶ U} (sq : IsPullback s' f' f s) (hsfl : IsFlatHom s)
     (hssurj : IsSurjective B S hS s.hom) {E : D B S hS Y} (hE : Spaces.Dqc Y E)
     (h : Spaces.IsRelativelyPerfect f' ((pull s').obj E)) : Spaces.IsRelativelyPerfect f E :=
-  RelPerfect.isRelativelyPerfect_of_pull_of_isPullback (tag08F4 B S hS) (tag08F5 B S hS)
-      (flatPullbackExact B S hS)
-    (flatPullbackSupport B S hS) (supportEmpty B S hS) f s sq hsfl hssurj hE h
+  RelPerfect.isRelativelyPerfect_of_pull_of_isPullback
+    (supportEmpty B S hS) f s sq hsfl hssurj hE h
 
 /-- **Corollary 4.7** (`cor:smooth_locally_f_perfect_implies_f_perfect`), unconditional
 (`Spaces.RelPerfect.isRelativelyPerfect_of_flatLocally` with its inputs proved). -/
@@ -217,9 +217,8 @@ theorem isRelativelyPerfect_of_flatLocally_unconditional (hZ : B.Contains (⊤_ 
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hYqc : IsQuasiCompactSpace B S hS Y.1)
     {E : D B S hS Y} (hE : Spaces.Dqc Y E) (h : FlatLocallyRelativelyPerfect f E) :
     Spaces.IsRelativelyPerfect f E :=
-  RelPerfect.isRelativelyPerfect_of_flatLocally hZ (tag08F4 B S hS) (tag08F5 B S hS)
-      (flatPullbackExact B S hS)
-    (flatPullbackSupport B S hS) (supportEmpty B S hS) (tag073B B S hS)
+  RelPerfect.isRelativelyPerfect_of_flatLocally hZ
+    (supportEmpty B S hS) (tag073B B S hS)
     (quasiCompactSource B S hS) f hXqc hXqs hYqc hE h
 
 /-! ### Theorem 4.8 -/
@@ -256,9 +255,8 @@ theorem isRelativelyPerfect_iff_etaleLocally_unconditional (hZ : B.Contains (⊤
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom) {E : D B S hS Y} (hE : Spaces.Dqc Y E) :
     Spaces.IsRelativelyPerfect f E ↔ EtaleLocallyRelativelyPerfect f E :=
-  RelPerfect.isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts hZ (tag08F4 B S hS) (tag08F5
-      B S hS) (flatPullbackExact B S hS)
-    (flatPullbackSupport B S hS) (supportEmpty B S hS) (tag073B B S hS) (tag08FA B S hS)
+  RelPerfect.isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts hZ
+    (supportEmpty B S hS) (tag073B B S hS)
     (tag08FABound B S hS) (flatBaseChange B S hS) (tag08IN B S hS) (tag073BTwo B S hS)
     (affineQuasiSeparatedYoneda B S hS) (quasiAffinePushReflectsBoundedStatement_unconditional hZ)
         (quasiCompactSource B S hS)
@@ -276,8 +274,8 @@ theorem isRelativelyPerfect_of_etaleLocallyRelativelyPerfect (hZ : B.Contains (�
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hYqc : IsQuasiCompactSpace B S hS Y.1)
     {E : D B S hS Y} (hE : Spaces.Dqc Y E) (h : EtaleLocallyRelativelyPerfect f E) :
     Spaces.IsRelativelyPerfect f E :=
-  RelPerfect.isRelativelyPerfect_of_etaleLocally hZ (tag08F4 B S hS) (tag08F5 B S hS)
-    (flatPullbackExact B S hS) (flatPullbackSupport B S hS) (supportEmpty B S hS)
+  RelPerfect.isRelativelyPerfect_of_etaleLocally hZ
+    (supportEmpty B S hS)
     (tag073B B S hS) (quasiCompactSource B S hS) f hXqc hXqs hYqc hE h
 
 /-- **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`) for `X` separated, unconditional
@@ -289,12 +287,11 @@ theorem isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated_unconditio
     (hXsep : IsAbsolutelySeparated B S hS hZ X.1) (hfqc : IsQuasiCompact B S hS f.hom)
     {E : D B S hS Y} (hE : Spaces.Dqc Y E) :
     Spaces.IsRelativelyPerfect f E ↔ EtaleLocallyRelativelyPerfect f E :=
-  RelPerfect.isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated hZ (tag08F4 B S hS)
-      (tag08F5 B S hS)
-    (flatPullbackExact B S hS) (flatPullbackSupport B S hS) (supportEmpty B S hS)
-    (tag073B B S hS) (tag08FA B S hS) (tag08FABound B S hS) (flatBaseChange B S hS)
-    (tag08IN B S hS) (tag073BTwo B S hS) (affineQuasiSeparatedYoneda B S hS) (tag06UQ B S hS)
-    (qcohTruncLE B S hS) (affinePushIsLE B S hS) (affinePushforwardConservative B S hS)
+  RelPerfect.isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated hZ
+    (supportEmpty B S hS)
+    (tag073B B S hS) (tag08FABound B S hS) (flatBaseChange B S hS)
+    (tag08IN B S hS) (tag073BTwo B S hS) (affineQuasiSeparatedYoneda B S hS)
+    (qcohTruncLE B S hS) (affinePushIsLE B S hS)
     (tag08GBFour B S hS) (quasiCompactSource B S hS) f hXqc hXsep hfqc hE
 
 /-! ### Non-vacuity -/
@@ -328,10 +325,10 @@ theorem isRelativelyPerfect_iff_etaleLocally_unconditional_nonVacuity (hZ : B.Co
           (0 : D B S hS (AlgebraicGeometry.yonedaSpace B S hS T₀)) ↔
         EtaleLocallyRelativelyPerfect (𝟙 (AlgebraicGeometry.yonedaSpace B S hS T₀))
           (0 : D B S hS (AlgebraicGeometry.yonedaSpace B S hS T₀))) :=
-  RelPerfect.nonVacuity_section_4 (tag06UQ B S hS) (tag08F4 B S hS) (tag08F5 B S hS)
-    (tag08FA B S hS) (tag08FABound B S hS) (affinePushIsLE B S hS) (qcohTruncLE B S hS)
-    (affinePushforwardConservative B S hS) (openImmersionCounit B S hS) (flatBaseChange B S hS)
-    (tag08IN B S hS) (flatPullbackExact B S hS) (flatPullbackSupport B S hS) (supportEmpty B S hS)
+  RelPerfect.nonVacuity_section_4
+    (tag08FABound B S hS) (affinePushIsLE B S hS) (qcohTruncLE B S hS)
+    (openImmersionCounit B S hS) (flatBaseChange B S hS)
+    (tag08IN B S hS) (supportEmpty B S hS)
     (tag073B B S hS) (tag073BTwo B S hS) (quasiCompactSource B S hS)
     (affineQuasiSeparatedYoneda B S hS) (tag08GBFour B S hS) (affineSeparated B S hS) hZ T₀ hT₀
 

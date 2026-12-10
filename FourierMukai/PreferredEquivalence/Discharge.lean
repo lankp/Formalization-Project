@@ -3,11 +3,13 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukaiSpaces
+import FourierMukai.PreferredEquivalence.Basic
+import FourierMukai.PreferredEquivalence.Qcqs
 import FourierMukai.BaseChange.Discharge
 import FourierMukai.Mates.Discharge
 import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 
@@ -82,7 +84,7 @@ theorem pull_mem_dqc_supportedOn_preimage {Y X : AlgebraicSpaces B S hS} (f : Y 
     (hEZ : CohomologySupportedOn B S hS X.1 X.2 Z E) :
     Spaces.Dqc Y ((pull f).obj E) ∧
       CohomologySupportedOn B S hS Y.1 Y.2 (pointsMap B S hS Y.1 f.hom ⁻¹' Z) ((pull f).obj E) :=
-  Spaces.AppendixA.pull_mem_dqc_supportedOn_preimage (tag08F4 B S hS) (pullbackSupport B S hS) f
+  Spaces.AppendixA.pull_mem_dqc_supportedOn_preimage (pullbackSupport B S hS) f
     Z E hE hEZ
 
 /-- **Lemma A.2** (`lem:support_for_pullback`), unconditional: for a morphism `f : Y ⟶ X` of
@@ -106,7 +108,7 @@ theorem push_mem_dqc_supportedOn {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (Z : Set (points B S hS X.1)) (hZ : IsClosed Z) (E : D B S hS Y) (hE : Spaces.Dqc Y E)
     (hEZ : CohomologySupportedOn B S hS Y.1 Y.2 (pointsMap B S hS Y.1 f.hom ⁻¹' Z) E) :
     Spaces.Dqc X ((push f).obj E) ∧ CohomologySupportedOn B S hS X.1 X.2 Z ((push f).obj E) :=
-  Spaces.AppendixA.push_mem_dqc_supportedOn (tag08FA B S hS) (tag0AFJ B S hS) f hfqc hfqs Z hZ E
+  Spaces.AppendixA.push_mem_dqc_supportedOn (tag0AFJ B S hS) f hfqc hfqs Z hZ E
     hE hEZ
 
 /-- **Lemma A.7** (`lem:pullback_compact_generator`), unconditional, **for every quasi-affine
@@ -124,9 +126,9 @@ theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom_uncon
     (f : Y ⟶ X) (hf : Statements.IsQuasiAffineHom f)
     (W : Set (points B S hS X.1)) (hW : IsClosed W) (hWc : _root_.IsCompact Wᶜ)
     (G : DqcZ X W) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G) :
-    IsCompactObject.{u} ((pullZ (tag08F4 B S hS) (pullbackSupport B S hS) f W).obj G) ∧
-      IsPaperGenerator ((pullZ (tag08F4 B S hS) (pullbackSupport B S hS) f W).obj G) :=
-  isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative (tag08FA B S hS) (tag08F4 B S hS)
+    IsCompactObject.{u} ((pullZ (pullbackSupport B S hS) f W).obj G) ∧
+      IsPaperGenerator ((pullZ (pullbackSupport B S hS) f W).obj G) :=
+  isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative
       (tag0AFJ B S hS)
     (pullbackSupport B S hS) (tag073B B S hS) (tag073BTwo B S hS) (perfectPullback B S hS)
     (compactComplPreimage B S hS) (tag0AED B S hS) hZ hYqc hYqs hXqc hXqs f
@@ -147,7 +149,7 @@ theorem pec_of_isElementaryDistinguishedSquare_unconditional (hZ : B.Contains (�
     (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ Uo.toFunctor)
     (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V)
     (hU : PEC (edsOpenSpace hsq)) (hV : PEC (edsEtaleSpace hsq)) : PEC X :=
-  pec_of_isElementaryDistinguishedSquare (tag08FA B S hS) (tag08F4 B S hS) (tag0AFJ B S hS)
+  pec_of_isElementaryDistinguishedSquare (tag0AFJ B S hS)
     (pullbackSupport B S hS)
     (pullbackDisjoint B S hS) (etaleRestrictionSupport B S hS) (openImmersionCounit B S hS)
     (perfectPullback B S hS) (tag08F3 B S hS) (supportedDirectSums B S hS) (tag0AEC B S hS)
@@ -164,7 +166,7 @@ induction principle Stacks 09IT, with its inputs proved). -/
 theorem pec_of_qcqs_unconditional (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) : PEC X :=
-  pec_of_qcqs (tag08FA B S hS) (tag08F4 B S hS) (tag0AFJ B S hS) (pullbackSupport B S hS)
+  pec_of_qcqs (tag0AFJ B S hS) (pullbackSupport B S hS)
     (pullbackDisjoint B S hS) (etaleRestrictionSupport B S hS) (openImmersionCounit B S hS)
     (perfectPullback B S hS) (tag08F3 B S hS) (supportedDirectSums B S hS) (tag0AEC B S hS)
     (tag0AED B S hS) tag079Q tag0A8G rightAdjointCoproducts (quasiCompactSource B S hS)

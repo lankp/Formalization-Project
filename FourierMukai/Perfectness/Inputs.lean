@@ -14,7 +14,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullbackBo
 The AxiomMath/Stacks theorems that `FourierMukai/Perfectness/Affine.lean` (GL26 Lemmas 3.1 `lem:23`
 and 3.3 `lem:34`) and `FourierMukai/Perfectness/Characterization.lean` (GL26 Proposition 3.12
 `prop:perfectness`) use and that the import list does not provide.  Each is a `Prop` whose
-statement is AxiomMath's verbatim, with the conventions of `FourierMukai/AlgebraicSpace/Inputs.lean`
+statement is AxiomMath's verbatim, with the conventions of `results/STACKS_POLICY.md`
 (CLAUDE.md rule 2, `results/STACKS_POLICY.md`); `FourierMukaiFull` discharges each by the
 AxiomMath declaration named in its docstring.
 
@@ -38,7 +38,8 @@ AxiomMath declaration named in its docstring.
 (paths relative to `StacksFrontier/AlgebraicGeometry/`, AxiomMath commit `f56a316`; "—": the
 AxiomMath declaration carries no Stacks tag.)  The five AxiomMath files lie outside the import
 closure of `FourierMukaiSpaces`, and the closure of each contains `MilnorPatching.Relative`, so
-their discharge belongs to the full `FourierMukaiFull` build (as for `Spaces.Tag08FAInput` and the
+their discharge belongs to the full `FourierMukaiFull` build (as for
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` and the
 inputs of `FourierMukai/RelativelyQuasiPerfect/Inputs.lean`).
 
 Imported instead (their modules add 61 AxiomMath modules to the closure, free of
@@ -55,9 +56,13 @@ Imported instead (their modules add 61 AxiomMath modules to the closure, free of
 * `Lf^*` is right t-exact, `AlgebraicGeometry.Space.isLE_smallEtaleDerivedModulePullback_obj`
   (`Spaces/SmallEtaleDerivedModulePullbackBounded.lean`).
 
-Also used, from earlier waves: `Spaces.Tag08F4Input`, `Spaces.Tag08F5Input`,
-`Spaces.Tag08FAInput` (`FourierMukai/AlgebraicSpace/Inputs.lean`), `BaseChange.Tag08INInput` (the
-projection formula, Stacks 08IN), `Conservative.AffinePushforwardConservativeInput`,
+Also used, from earlier waves:
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` (`results/STACKS_POLICY.md`),
+`BaseChange.Tag08INInput` (the
+projection formula, Stacks 08IN),
+`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`,
 `QuasiPerfect.StructureSheafQcohInput`, `LP26.PerfectQcohInput`, `InternalHom.Tag0A8AInput`.
 
 ## Spelling

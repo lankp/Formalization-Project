@@ -96,8 +96,9 @@ universe u
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -265,8 +266,8 @@ quasi-compact quasi-separated, and `W ⊆ |X| ∖ |U|` closed.  If the standard 
 `P_Z` of `D_{qc,W}(X)`: under the `t`-exact equivalence `Lf^*`
 (`LP26.isIso_edsAdj_unit_counit_and_preserves_isLE_isGE`),
 `Lf^* P_Z` is a compact generator, and the equivalence of `t`-structures is transported. -/
-theorem tStructureEquivalent_of_isElementaryDistinguishedSquare (h08FA : Tag08FAInput B S hS)
-    (h08F4 : Tag08F4Input B S hS) (h0AFJ : Tag0AFJInput B S hS)
+theorem tStructureEquivalent_of_isElementaryDistinguishedSquare
+    (h0AFJ : Tag0AFJInput B S hS)
     (hpb : PullbackSupportInput B S hS) (h08GGu : Tag08GGUnitInput B S hS)
     (h08GGc : Tag08GGCounitInput B S hS) (h073B : Tag073BInput B S hS)
     (h073B2 : Tag073BTwoInput B S hS) (h079Q : Tag079QInput.{u}) (h08F3 : Tag08F3Input B S hS)
@@ -285,19 +286,19 @@ theorem tStructureEquivalent_of_isElementaryDistinguishedSquare (h08FA : Tag08FA
     (tU : TStructure (DqcZ X W)) (htU : tU.le 0 = SumUniverse.Coprod.{u} (shiftTail PZ 0)) :
     NeemanPreferredM6.TStructureEquivalent (stdT X W) tU := by
   -- the `t`-exact equivalence of Lemma A.6
-  have hA6 := isIso_edsAdj_unit_counit_and_preserves_isLE_isGE h08FA h08F4 h0AFJ hpb h08GGu h08GGc
+  have hA6 := isIso_edsAdj_unit_counit_and_preserves_isLE_isGE h0AFJ hpb h08GGu h08GGc
       h073B h073B2 hsq hZ hXqs hVqc hVqs
     W hW hWZ
-  let adj := edsAdj h08FA h08F4 h0AFJ hpb h073B h073B2 hsq hZ hXqs hVqc hVqs W hW
+  let adj := edsAdj h0AFJ hpb h073B h073B2 hsq hZ hXqs hVqc hVqs W hW
   have := hA6.1
   have := hA6.2.1
   let e := adj.toEquivalence
-  let : e.functor.CommShift ℤ := pullZ_commShift h08F4 hpb (edsEtaleMap hsq) W
-  let : e.inverse.CommShift ℤ := pushZ_commShift h08FA h0AFJ (edsEtaleMap hsq) W
+  let : e.functor.CommShift ℤ := pullZ_commShift hpb (edsEtaleMap hsq) W
+  let : e.inverse.CommShift ℤ := pushZ_commShift h0AFJ (edsEtaleMap hsq) W
     (isQuasiCompact_edsEtaleMap h073B hsq hZ hXqs hVqc)
     (isQuasiSeparated_edsEtaleMap h073B2 hsq hZ hVqs) hW
-  have : e.functor.IsTriangulated := pullZ_isTriangulated h08F4 hpb (edsEtaleMap hsq) W
-  have : e.inverse.IsTriangulated := pushZ_isTriangulated h08FA h0AFJ (edsEtaleMap hsq) W
+  have : e.functor.IsTriangulated := pullZ_isTriangulated hpb (edsEtaleMap hsq) W
+  have : e.inverse.IsTriangulated := pushZ_isTriangulated h0AFJ (edsEtaleMap hsq) W
     (isQuasiCompact_edsEtaleMap h073B hsq hZ hXqs hVqc)
     (isQuasiSeparated_edsEtaleMap h073B2 hsq hZ hVqs) hW
   have : e.functor.Additive := Functor.IsTriangulated.instAdditive _
@@ -329,8 +330,7 @@ square `j : U → X`, `f : Y → X` of quasi-compact quasi-separated algebraic s
 Proof: that of GL26 (module docstring), along the recollement of GL26 Lemma A.4
 (`LP26.exists_recollement_dqcZ_of_isOpenImmersion`), with GL26 Lemmas A.6, A.7 and A.1. -/
 @[paper GL26 "lem:etale_nbhd_preferred_class"]
-theorem pec_of_isElementaryDistinguishedSquare (h08FA : Tag08FAInput B S hS)
-    (h08F4 : Tag08F4Input B S hS)
+theorem pec_of_isElementaryDistinguishedSquare
     (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
     (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
     (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
@@ -380,7 +380,7 @@ theorem pec_of_isElementaryDistinguishedSquare (h08FA : Tag08FAInput B S hS)
     have := compactSpace_points_of_isQuasiCompactSpace B S hS (edsOpenSpace hsq).2 hUqc'
     exact hWc.union (isCompact_range (continuous_pointsMap B S hS j.hom))
   -- the recollement `D_{qc,|U| ∩ W}(U) → D_{qc,W}(X) → D_{qc,Z ∩ W}(X)` (Lemma A.4)
-  have hR := exists_recollement_dqcZ_of_isOpenImmersion h08FA h08F4 h0AFJ hpb hdisj hres hcounit
+  have hR := exists_recollement_dqcZ_of_isOpenImmersion h0AFJ hpb hdisj hres hcounit
       hperf h08F3 hsum h0AEC h0AED
     h079Q h0A8G hRAC hqcs hcpt hZ hXqc hXqs j hj hjqc W hW hWc
   let R := hR.choose
@@ -403,7 +403,7 @@ theorem pec_of_isElementaryDistinguishedSquare (h08FA : Tag08FAInput B S hS)
   -- `Rj_* D^{≤ 0}_qc(U) ⊆ D^{≤ a}(X)` with `a ≥ 0` independent of the object: after base change
   -- along an étale presentation, by Lipman's Proposition 3.9.2 (LP26 Lemma 5.7)
   obtain ⟨-, -, ⟨a, ha0, hab⟩, -⟩ :=
-    push_of_isOpenImmersion h08FA h08FB h08FAb h08F4 h08IR hTorFlat hTorSymm hempty hdisj hres j hj
+    push_of_isOpenImmersion h08FB h08FAb h08IR hTorFlat hTorSymm hempty hdisj hres j hj
       hjqc hXqc
   have hL : ∀ (n : ℤ) (M : DqcZ (edsOpenSpace hsq) (pointsMap B S hS _ j.hom ⁻¹' W)),
       sZ.le n M → sD.le (n + a) (R.iLower.obj M) :=
@@ -421,12 +421,12 @@ theorem pec_of_isElementaryDistinguishedSquare (h08FA : Tag08FAInput B S hS)
     have : sD.IsLE P₀ b := (stdT_isLE_iff X W P₀ b).2 hb
     exact (sD.isLE_shift P₀ b b 0 (by omega)).le
   -- `Lj^* P` compactly generates `D_{qc,|U| ∩ W}(U)` (Lemma A.7; `j` is an open immersion)
-  obtain ⟨hA7c, hA7g⟩ := isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative h08FA h08F4
+  obtain ⟨hA7c, hA7g⟩ := isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative
       h0AFJ hpb h073B h073B2 hperf hcpt
     h0AED hZ hUqc' hUqs' hXqc hXqs j
     (fun E _ h => Conservative.isZero_of_fullyFaithful (pushFullyFaithful hcounit j hj) h)
     W hW hWc (P₀⟦b⟧) hPc hPg
-  let eP : R.iStar.obj (P₀⟦b⟧) ≅ (pullZ h08F4 hpb j W).obj (P₀⟦b⟧) :=
+  let eP : R.iStar.obj (P₀⟦b⟧) ≅ (pullZ hpb j W).obj (P₀⟦b⟧) :=
     (fullyFaithfulιZ _ _).preimageIso (eS.app (P₀⟦b⟧))
   -- a compact generator `P_Z` of `D_{qc,Z ∩ W}(X)` and its `t`-structure
   obtain ⟨PZ, -, hPZc, hPZg⟩ := exists_perfect_compact_generator h0AEC h0AED X hXqc
@@ -435,7 +435,7 @@ theorem pec_of_isElementaryDistinguishedSquare (h08FA : Tag08FAInput B S hS)
   obtain ⟨tU, htU⟩ := exists_tStructure_le_zero_eq_coprod.{u} PZ hPZc'
   -- Lemma A.6 for `Z ∩ W` and P.E.C. for `Y`
   have hUeq : NeemanPreferredM6.TStructureEquivalent sU tU :=
-    tStructureEquivalent_of_isElementaryDistinguishedSquare h08FA h08F4 h0AFJ hpb h08GGu h08GGc
+    tStructureEquivalent_of_isElementaryDistinguishedSquare h0AFJ hpb h08GGu h08GGc
       h073B h073B2 h079Q h08F3 hsum hsq hZ hXqs hVqc hVqs (W ∩ T) hWT Set.inter_subset_right
       (hV.stdInPreferredClass hqcO h073B hZ hVqs' _
         (hWT.preimage (continuous_pointsMap B S hS (edsEtaleMap hsq).hom))

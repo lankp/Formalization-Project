@@ -35,7 +35,8 @@ deviation.  The internal Hom depends on the coherator only up to unique isomorph
 
 ## Inputs
 
-`Spaces.Tag08F5Input` (Stacks 08F5); for `monoidalClosedDqcOfQcqs` also `Tag0CR4Input`
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5); for
+`monoidalClosedDqcOfQcqs` also `Tag0CR4Input`
 (Stacks 0CR4).
 
 ## Non-vacuity
@@ -57,12 +58,12 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (h08F5 : Tag08F5Input B S hS)
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- In `monoidalDqc`, `- ⊗^L E` is the functor `tensorQcRight` of GL26 Lemma 2.11. -/
 theorem tensorRight_monoidalDqc {X : AlgebraicSpaces B S hS} (E : (Dqc X).FullSubcategory) :
-    letI := monoidalDqc X h08F5
-    tensorRight E = tensorQcRight h08F5 E :=
+    letI := monoidalDqc X
+    tensorRight E = tensorQcRight E :=
   rfl
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), "closed": for an algebraic space `X` with a
@@ -72,20 +73,20 @@ adjunction `E ⊗^L - ⊣ 𝐑𝓗om(E, -)` is `tensorQcRightQcHomAdj` (for `- �
 symmetry of `symmetricDqc`. -/
 @[instance_reducible]
 def monoidalClosedDqc {X : AlgebraicSpaces B S hS} {Q : D B S hS X ⥤ (Dqc X).FullSubcategory}
-    (adj : (Dqc X).ι ⊣ Q) : @MonoidalClosed (Dqc X).FullSubcategory _ (monoidalDqc X h08F5) :=
-  letI := monoidalDqc X h08F5
-  letI := (symmetricDqc X h08F5).toBraidedCategory
+    (adj : (Dqc X).ι ⊣ Q) : @MonoidalClosed (Dqc X).FullSubcategory _ (monoidalDqc X) :=
+  letI := monoidalDqc X
+  letI := (symmetricDqc X).toBraidedCategory
   { closed := fun E =>
       { rightAdj := qcHom adj E
-        adj := (tensorQcRightQcHomAdj h08F5 adj E).ofNatIsoLeft
+        adj := (tensorQcRightQcHomAdj adj E).ofNatIsoLeft
           (BraidedCategory.tensorLeftIsoTensorRight E).symm } }
 
 /-- The internal Hom of `monoidalClosedDqc` is `qcHom adj E = Q ∘ R𝓗om(i E, i -)`. -/
 theorem ihom_monoidalClosedDqc {X : AlgebraicSpaces B S hS}
     {Q : D B S hS X ⥤ (Dqc X).FullSubcategory} (adj : (Dqc X).ι ⊣ Q)
     (E : (Dqc X).FullSubcategory) :
-    letI := monoidalDqc X h08F5
-    letI := monoidalClosedDqc h08F5 adj
+    letI := monoidalDqc X
+    letI := monoidalClosedDqc adj
     ihom E = qcHom adj E :=
   rfl
 
@@ -95,7 +96,7 @@ algebraic space `X`: `monoidalClosedDqc` with the coherator of Stacks 0CR4 (`coh
 def monoidalClosedDqcOfQcqs (h0CR4 : Tag0CR4Input B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
     (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    @MonoidalClosed (Dqc X).FullSubcategory _ (monoidalDqc X h08F5) :=
-  monoidalClosedDqc h08F5 (coheratorAdj h0CR4 hZ X hqc hqs)
+    @MonoidalClosed (Dqc X).FullSubcategory _ (monoidalDqc X) :=
+  monoidalClosedDqc (coheratorAdj h0CR4 hZ X hqc hqs)
 
 end RelativeFM.Spaces.Mates

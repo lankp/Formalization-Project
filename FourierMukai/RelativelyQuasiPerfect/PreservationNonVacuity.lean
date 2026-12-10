@@ -64,7 +64,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **Lemma 5.13, non-vacuity**: on an affine space `X = h_{T₀}`, with `f = 𝟙`, a compact generator
 `P` of `D_qc(X)` exists and `0 ∈ D_qc(X)`, so all hypotheses of `isZero_iff_isZero_push_tensorObj`
 hold. -/
-theorem isZero_iff_isZero_push_tensorObj_nonVacuity (h06 : Tag06UQInput B S hS)
+theorem isZero_iff_isZero_push_tensorObj_nonVacuity
     (hsuppT : Supported.SupportTriangulatedInput B S hS) (h0AEC : Supported.Tag0AECInput B S hS)
     (h0AED : Supported.Tag0AEDInput B S hS) (h09M8 : LP26.Tag09M8Input B S hS)
     (hqsA : Supported.AffineQuasiSeparatedInput B S hS)
@@ -78,7 +78,7 @@ theorem isZero_iff_isZero_push_tensorObj_nonVacuity (h06 : Tag06UQInput B S hS)
       Dqc (Supported.representedSpace T₀) 0 := by
   obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ hqsA hZ T₀ hT₀
   exact ⟨hqc, hqs, QuasiPerfect.isQcqsHom_id hZ hqcI hqc hqs,
-    exists_isCompactGeneratorQc h06 hsuppT h0AEC h0AED h09M8 _ hqc hZ hqs,
+    exists_isCompactGeneratorQc hsuppT h0AEC h0AED h09M8 _ hqc hZ hqs,
     Dqc_of_isZero (isZero_zero _)⟩
 
 /-- **Lemma 5.14, non-vacuity**: over an affine locally Noetherian base `S`, `𝟙` of the base space

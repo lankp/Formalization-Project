@@ -2,6 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Reflexivity.Basic
 import FourierMukai.Duality.FlatBaseChange
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectProperPushforward
 import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.PerfectFlatBaseChange

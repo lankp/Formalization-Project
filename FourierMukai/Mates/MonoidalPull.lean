@@ -38,7 +38,8 @@ associativity of 07A4 is the tagged input.
 * `Mates.PullTensorAssocInput` (`FourierMukai/Mates/Inputs.lean`): the isomorphism of Stacks 07A4 is
   compatible with the associators of `⊗^L`; AxiomMath's
   `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`.
-* For `D_qc`: `Spaces.Tag08F4Input`, `Spaces.Tag08F5Input`.
+* For `D_qc`: `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`.
 
 ## What is not rendered here
 
@@ -156,24 +157,24 @@ theorem pullMonoidal_δ (g : X' ⟶ X) (K L : D B S hS X) :
 
 /-! ### On `D_qc` -/
 
-variable (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS)
-
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `Lg^* : D_qc(X) ⥤ D_qc(X')` is a
 monoidal functor (`monoidalDqc`).  Inputs: `PullTensorAssocInput`, Stacks 08F4, 08F5. -/
 @[instance_reducible]
 def pullQcMonoidal (g : X' ⟶ X) :
-    @Functor.Monoidal _ _ (monoidalDqc X h08F5) _ _ (monoidalDqc X' h08F5) (pullQc h08F4 g) :=
+    @Functor.Monoidal _ _ (monoidalDqc X) _ _ (monoidalDqc X') (pullQc g) :=
   letI := monoidalD X
   letI := monoidalD X'
-  haveI := Dqc_isMonoidal X h08F5
-  haveI := Dqc_isMonoidal X' h08F5
+  haveI := Dqc_isMonoidal X
+  haveI := Dqc_isMonoidal X'
   letI := pullMonoidal hassoc g
-  liftMonoidal (Dqc X) (Dqc X') (pull g) fun E => h08F4 g E.obj E.property
+  liftMonoidal (Dqc X) (Dqc X') (pull g) fun E =>
+    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS g E.obj
+    E.property
 
 /-- The tensor structure map of `pullQcMonoidal` is the isomorphism of Stacks 07A4. -/
 theorem pullQcMonoidal_δ_hom (g : X' ⟶ X) (K L : (Dqc X).FullSubcategory) :
-    (@Functor.OplaxMonoidal.δ _ _ (monoidalDqc X h08F5) _ _ (monoidalDqc X' h08F5) _
-        (pullQcMonoidal hassoc h08F4 h08F5 g).toOplaxMonoidal K L).hom =
+    (@Functor.OplaxMonoidal.δ _ _ (monoidalDqc X) _ _ (monoidalDqc X') _
+        (pullQcMonoidal hassoc g).toOplaxMonoidal K L).hom =
       (smallEtaleDerivedPullbackTensorIso g).hom.app (K.obj, L.obj) :=
   rfl
 

@@ -36,7 +36,8 @@ and only the projection map is not invertible in general.  It is invertible at `
 ## Inputs
 
 The tagged AxiomMath inputs `Tag08INInput` (Stacks 08IN, `FourierMukai/BaseChange/Inputs.lean`) and
-`Tag08F4Input` (Stacks 08F4, `FourierMukai/AlgebraicSpace/Inputs.lean`); no new input.
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4,
+`FourierMukai/AlgebraicSpace/DqcFunctors.lean`); no new input.
 
 ## Rendering
 
@@ -169,12 +170,12 @@ def diagTrans : transformOver f f (diagKernel f) ⟶ 𝟭 (D B S hS Y) :=
 /-- The comparison is invertible at every `E ∈ D_qc(Y)`: its only non-invertible constituent, the
 projection map for `Δ` at `(𝒪_Y, Lp₁^*E)`, is invertible by Stacks 08IN, since `Δ` is quasi-compact
 and quasi-separated, `𝒪_Y ∈ D_qc` and `Lp₁^*E ∈ D_qc` (Stacks 08F4). -/
-theorem isIso_diagTrans_app (h4 : Tag08F4Input B S hS) (hIN : Tag08INInput B S hS)
+theorem isIso_diagTrans_app (hIN : Tag08INInput B S hS)
     (hf : IsProperHom f) {E : D B S hS Y} (hE : Dqc Y E) : IsIso ((diagTrans f).app E) := by
   have : IsIso (projectionFormulaMap (pullback.diagonal f) (structureObj Y)
       ((pull (pullback.fst f f)).obj E)) :=
     hIN _ (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) _ (Dqc_structureObj Y) _
-      (h4 _ E hE)
+      (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ E hE)
   have : IsIso ((diagStep₂ f).app E) :=
     inferInstanceAs (IsIso ((push (pullback.snd f f)).map
       (projectionFormulaMap (pullback.diagonal f) (structureObj Y)
@@ -185,37 +186,37 @@ theorem isIso_diagTrans_app (h4 : Tag08F4Input B S hS) (hIN : Tag08INInput B S h
 /-- **Lemma 2.25** (`lem:funct_on_kernel`), as an isomorphism: `Φ_{RΔ_*𝒪_Y} ≅ id` on `D_qc(Y)`,
 rendered as `(Dqc Y).ι ⋙ Φ_{RΔ_*𝒪_Y} ≅ (Dqc Y).ι`, for a proper `f : Y ⟶ S'`.  Inputs: Stacks 08F4,
 08IN. -/
-def diagKernelTransformIso (h4 : Tag08F4Input B S hS) (hIN : Tag08INInput B S hS) (hf : IsProperHom
+def diagKernelTransformIso (hIN : Tag08INInput B S hS) (hf : IsProperHom
     f) :
     (Dqc Y).ι ⋙ transformOver f f (diagKernel f) ≅ (Dqc Y).ι :=
   haveI : ∀ E, IsIso ((Functor.whiskerLeft (Dqc Y).ι (diagTrans f)).app E) :=
-    fun E => isIso_diagTrans_app f h4 hIN hf E.property
+    fun E => isIso_diagTrans_app f hIN hf E.property
   haveI : IsIso (Functor.whiskerLeft (Dqc Y).ι (diagTrans f)) := NatIso.isIso_of_isIso_app _
   asIso (Functor.whiskerLeft (Dqc Y).ι (diagTrans f)) ≪≫ Functor.rightUnitor _
 
 /-- `Φ_{RΔ_*𝒪_Y}` maps `D_qc(Y)` into `D_qc(Y)` (it is isomorphic to the identity there). -/
-theorem transform_diagKernel_mem (h4 : Tag08F4Input B S hS) (hIN : Tag08INInput B S hS)
+theorem transform_diagKernel_mem (hIN : Tag08INInput B S hS)
     (hf : IsProperHom f) (E : D B S hS Y) (hE : Dqc Y E) :
     Dqc Y ((transformOver f f (diagKernel f)).obj E) :=
-  Dqc_of_iso ((diagKernelTransformIso f h4 hIN hf).app ⟨E, hE⟩).symm hE
+  Dqc_of_iso ((diagKernelTransformIso f hIN hf).app ⟨E, hE⟩).symm hE
 
 /-- **Lemma 2.25** (`lem:funct_on_kernel`), for the induced functor `D_qc(Y) ⥤ D_qc(Y)`:
 `Φ_{RΔ_*𝒪_Y}|_{D_qc} ≅ 𝟭`. -/
-def diagKernelTransformIsoQc (h4 : Tag08F4Input B S hS) (hIN : Tag08INInput B S hS) (hf :
+def diagKernelTransformIsoQc (hIN : Tag08INInput B S hS) (hf :
     IsProperHom f) :
     (Dqc Y).lift ((Dqc Y).ι ⋙ transformOver f f (diagKernel f))
-        (fun E => transform_diagKernel_mem f h4 hIN hf E.obj E.property) ≅ 𝟭 _ :=
+        (fun E => transform_diagKernel_mem f hIN hf E.obj E.property) ≅ 𝟭 _ :=
   ((Functor.FullyFaithful.whiskeringRight (Dqc Y).fullyFaithfulι _).preimageIso
-    ((Dqc Y).liftCompιIso _ _ ≪≫ diagKernelTransformIso f h4 hIN hf ≪≫ (Functor.leftUnitor _).symm))
+    ((Dqc Y).liftCompιIso _ _ ≪≫ diagKernelTransformIso f hIN hf ≪≫ (Functor.leftUnitor _).symm))
 
 /-- **Lemma 2.25** (`lem:funct_on_kernel`), as stated: for a proper morphism `f : Y ⟶ S'` of
 algebraic spaces, with diagonal `Δ : Y ⟶ Y ×_{S'} Y`, `Φ_{RΔ_*𝒪_Y} ≅ id_{D_qc(Y)}`, as an
 isomorphism `(Dqc Y).ι ⋙ Φ_{RΔ_*𝒪_Y} ≅ (Dqc Y).ι` of functors on `D_qc(Y)` (equivalently,
 `diagKernelTransformIsoQc`).  Inputs: the tagged AxiomMath theorems Stacks 08F4 and 08IN. -/
-theorem nonempty_transformOver_diagKernel_iso_of_isProper (h4 : Tag08F4Input B S hS) (hIN :
+theorem nonempty_transformOver_diagKernel_iso_of_isProper (hIN :
     Tag08INInput B S hS)
     (hf : IsProperHom f) :
     Nonempty ((Dqc Y).ι ⋙ transformOver f f (diagKernel f) ≅ (Dqc Y).ι) :=
-  ⟨diagKernelTransformIso f h4 hIN hf⟩
+  ⟨diagKernelTransformIso f hIN hf⟩
 
 end RelativeFM.Spaces.Kernels

@@ -60,11 +60,10 @@ theorem isRelativelyPerfect_of_iso {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   exact ⟨(Dqc Y).prop_of_iso e hE.1, fun A hA => Perfectness.dbqc_of_iso
     (((tensor Y).flip.obj ((pull f).obj A)).mapIso e) (hE.2 A hA)⟩
 
-variable (h06UQ : Tag06UQInput B S hS) (h08F4 : Tag08F4Input B S hS)
-  (h08FA : Tag08FAInput B S hS) (hIN : BaseChange.Tag08INInput B S hS)
-  (hex : Conservative.FlatPullbackExactInput B S hS) (hle : RelPerfect.AffinePushIsLEInput B S hS)
+variable (hIN : BaseChange.Tag08INInput B S hS)
+  (hle : RelPerfect.AffinePushIsLEInput B S hS)
 
-include h06UQ h08F4 h08FA hIN hex hle in
+include hIN hle in
 /-- **Lemma 11.1** (`lem:ideal_sheaf_relatively_perfect`) for the ideal sheaf: for `f : Y ⟶ X`
 proper and flat, `𝓘_{Δ_f}` is relatively perfect for both projections `Y ×_X Y ⟶ Y`.  From
 `isRelativelyPerfect_fst_snd_diagCone` (for `C_f`), the shift `𝓘 ≅ C_f[-1]` and
@@ -79,9 +78,9 @@ theorem isRelativelyPerfect_fst_snd_idealSheaf {X Y : AlgebraicSpaces B S hS} (f
     IsRelativelyPerfect (pullback.fst f f) (idealSheaf f) ∧
       IsRelativelyPerfect (pullback.snd f f) (idealSheaf f) := by
   obtain ⟨e⟩ := nonempty_diagIdeal_iso f hf
-  have h := isRelativelyPerfect_fst_snd_diagCone f h06UQ h08F4 h08FA hIN hex hle hf hfl
-  exact ⟨isRelativelyPerfect_of_iso _ e (isRelativelyPerfect_shift h06UQ _ h.1 (-1)),
-    isRelativelyPerfect_of_iso _ e (isRelativelyPerfect_shift h06UQ _ h.2 (-1))⟩
+  have h := isRelativelyPerfect_fst_snd_diagCone f hIN hle hf hfl
+  exact ⟨isRelativelyPerfect_of_iso _ e (isRelativelyPerfect_shift _ h.1 (-1)),
+    isRelativelyPerfect_of_iso _ e (isRelativelyPerfect_shift _ h.2 (-1))⟩
 
 /-- **Proposition 11.4** (`prop:derived_pullback_ideal_sheaf`) for the ideal sheaf: for
 `f : Y ⟶ X` proper and flat and any `t : T ⟶ X`, `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}` with

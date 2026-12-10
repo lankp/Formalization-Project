@@ -3,7 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
 import FourierMukai.Perfectness.Discharge
 import FourierMukai.RelativelyQuasiPerfect.Discharge
@@ -132,7 +132,7 @@ theorem isQuasiPerfect_of_isRelativelyPerfect_unconditional :
   isQuasiPerfect_of_isRelativelyPerfect (@perf_of_tensorPointBounded B S hS) (properness08IK
       B S hS)
     (properness08GK B S hS) (properFiniteTypeSupport B S hS) (coherentFiniteType B S hS)
-    (perfectTensorPseudoCoherent B S hS) (tag08FA B S hS) (tag08F5 B S hS)
+    (perfectTensorPseudoCoherent B S hS)
     (tag08FABound B S hS) (perfectQcoh B S hS) (tag08IN B S hS) (structureSheafQcoh B S hS)
     (affinePushforwardLE B S hS) (pushforwardGE B S hS) (perfectTensorGE B S hS)
     (perfectTensorLE B S hS)
@@ -197,8 +197,8 @@ theorem isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect_unconditional (hZ : B.Co
   isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect_of_perfOfTensorPointBounded
       (@perf_of_tensorPointBounded B S hS)
     (properness08IK B S hS) (properness08GK B S hS) (properFiniteTypeSupport B S hS)
-    (coherentFiniteType B S hS) (perfectTensorPseudoCoherent B S hS) (tag08FA B S hS)
-    (tag08F5 B S hS) (tag08FABound B S hS) (perfectQcoh B S hS) (tag08IN B S hS)
+    (coherentFiniteType B S hS) (perfectTensorPseudoCoherent B S hS)
+    (tag08FABound B S hS) (perfectQcoh B S hS) (tag08IN B S hS)
     (structureSheafQcoh B S hS) (affinePushforwardLE B S hS) (pushforwardGE B S hS)
     (perfectTensorGE B S hS) (perfectTensorLE B S hS) hZ f hX hY hf hE hrp
 

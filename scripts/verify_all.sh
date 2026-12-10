@@ -41,7 +41,7 @@
 #   5  tags       scripts/tags.py on the built libraries: no unknown key, bad label, duplicate or
 #                 unlabelled result; with --full also 0 untagged (every numbered result of the
 #                 sources' tables has its declaration with the statement as printed)
-#   5  inputs     with --full: every `…Input`/`…Statement : Prop` of FourierMukaiSpaces is
+#   5  inputs     with --full: every `…Input`/`…Statement : Prop` of the AxiomMath tiers is
 #                 proved or listed as open (scripts/verify_sources.py inputs)
 #   5  docs       scripts/check_docs.py (links, paths, TODO.md and PROGRESS.md up to date)
 #
@@ -117,7 +117,7 @@ done
 ROW4=("$S" "$N")
 
 # 3. Axioms of the audits and of the statement checks.
-AUDITS=(FourierMukaiTest/Audit.lean); [ $CI = 0 ] && AUDITS+=(FourierMukaiTest/AuditSpaces.lean)
+AUDITS=(FourierMukaiTest/Audit.lean); [ $CI = 0 ] && AUDITS+=(FourierMukaiTest/AuditSpaces.lean); [ $FULL = 1 ] && AUDITS+=(FourierMukaiTest/AuditFull.lean)
 S=PASS; N=""; TOTAL=0
 for f in "${AUDITS[@]}"; do
   out="$LOGDIR/audit-$(basename "$f" .lean).out"; LOGS+=("$out")

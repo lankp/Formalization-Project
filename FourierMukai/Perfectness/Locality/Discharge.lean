@@ -2,9 +2,13 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Mates.DeltaQc
 import FourierMukaiSpaces
+import FourierMukai.Perfectness.Locality.Etale
+import FourierMukai.Perfectness.Locality.NonVacuity
+import FourierMukai.Perfectness.Locality.Representatives
 import FourierMukai.AlgebraicSpace.Conservative.Discharge
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
 import FourierMukai.Perfectness.Discharge
 import FourierMukai.RelativelyQuasiPerfect.Discharge
@@ -233,9 +237,8 @@ theorem exists_dbCoh_pull_iff_forall_dbCoh_pull_unconditional {X : AlgebraicSpac
     (hE : IsPseudoCoherent X E) :
     (∃ i : Representative X, i.Represents p ∧ DbCoh i.space ((pull i.hom).obj E)) ↔
       ∀ t : Representative X, t.Represents p → DbCoh t.space ((pull t.hom).obj E) :=
-  PerfectLocality.exists_dbCoh_pull_iff_forall_dbCoh_pull (flatPullbackExact B S hS)
-      (flatPullbackSupport B S hS)
-    (supportEmpty B S hS) (flatOfSmooth B S hS) (tag08F4 B S hS) (pseudoCoherentPullback B S hS)
+  PerfectLocality.exists_dbCoh_pull_iff_forall_dbCoh_pull
+    (supportEmpty B S hS) (pseudoCoherentPullback B S hS)
     (tag08JL B S hS) p E hE
 
 /-! ### Proposition 3.12, (5) ⇒ (1), and its last claim -/
@@ -278,8 +281,8 @@ theorem perf_of_perf_pull_of_flat_surjective (hZ : B.Contains (⊤_ Scheme.{u}))
     Perfectness.dbqc_of_iso ((smallEtaleDerivedTensorProduct B S hS Y).unitIso _)
       ((hasFiniteFlatDimension_of_perf_unconditional hY.1 h).2 _
         (Perfectness.dbqc_unitD (structureSheafQcoh B S hS) Y))
-  have hb : Dbqc X E := RelPerfect.dbqc_of_dbqc_pull (flatPullbackExact B S hS)
-    (flatPullbackSupport B S hS) (supportEmpty B S hS) f hf hs hE hbY
+  have hb : Dbqc X E := RelPerfect.dbqc_of_dbqc_pull
+    (supportEmpty B S hS) f hf hs hE hbY
   have hfibY : Perfectness.FibreBounded Y ((pull f).obj E) :=
     (perf_iff_fibreBounded hZ hY.1 hY.2.1 hbY hpcY).1 h
   refine perf_of_fibreBoundedSome hX.1 hb hpc fun p => ?_
@@ -318,6 +321,6 @@ theorem isPseudoCoherent_iff_isPseudoCoherent_pull_unconditional_nonVacuity (hZ 
       IsPseudoCoherent (baseSpace B S hS) (0 : D B S hS (baseSpace B S hS)) ∧
       Spaces.Perf (baseSpace B S hS) (0 : D B S hS (baseSpace B S hS)) :=
   PerfectLocality.nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull B S hS (affineQuasiSeparated
-      B S hS) (flatOfSmooth B S hS) hZ
+      B S hS) hZ
 
 end RelativeFM.SpacesVerified

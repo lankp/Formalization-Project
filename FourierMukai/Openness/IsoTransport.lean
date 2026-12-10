@@ -94,17 +94,18 @@ theorem isSurjective_of_iso : IsSurjective B S hS e.hom.hom := by
     ObjectProperty.FullSubcategory.id_hom, pointsMap_id, id] using h
 
 /-- `Le^*` preserves and reflects `D_qc` (Stacks 08F4). -/
-theorem dqc_pull_iso_iff (h08F4 : Tag08F4Input B S hS) (E : D B S hS Y) :
+theorem dqc_pull_iso_iff (E : D B S hS Y) :
     Dqc X ((pull e.hom).obj E) ↔ Dqc Y E :=
   have : (Dqc Y).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived Y
-  ⟨fun h => (Dqc Y).prop_of_iso (pullInvPullIso e E) (h08F4 e.inv _ h), h08F4 e.hom E⟩
+  ⟨fun h => (Dqc Y).prop_of_iso (pullInvPullIso e E)
+    (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS e.inv _ h),
+    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS e.hom E⟩
 
 /-- `Le^*` preserves `D^b_coh` (it is flat; Stacks 08H4). -/
-theorem dbCoh_pull_iso (h08F4 : Tag08F4Input B S hS)
-    (hex : Conservative.FlatPullbackExactInput B S hS)
+theorem dbCoh_pull_iso
     (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS) {E : D B S hS Y}
     (h : DbCoh Y E) : DbCoh X ((pull e.hom).obj E) :=
-  ⟨RelPerfect.dbqc_pull_of_isFlat h08F4 hex e.hom (isFlatHom_of_iso e) h.1, h08H4 e.hom E h.2⟩
+  ⟨RelPerfect.dbqc_pull_of_isFlat e.hom (isFlatHom_of_iso e) h.1, h08H4 e.hom E h.2⟩
 
 end Iso
 

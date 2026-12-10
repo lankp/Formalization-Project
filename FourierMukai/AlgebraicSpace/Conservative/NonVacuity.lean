@@ -20,7 +20,8 @@ CLAUDE.md, verification step 5: the hypotheses of `isZero_of_isZero_pull_of_isFl
 space `X` (for instance the base `baseSpace B S hS`, `Spaces.NonVacuity`):
 
 * `nonVacuity_faithfullyFlat`: `𝟙 X` is flat and surjective (flat: smooth by AxiomMath's
-  `isSmooth_id`, and `FlatOfSmoothInput`; surjective: `|𝟙 X| = id`), and `0 ∈ D_qc(X)`; so the
+  `isSmooth_id`, and `AlgebraicGeometry.Space.isFlat_of_isSmooth`; surjective: `|𝟙 X| = id`), and `0
+  ∈ D_qc(X)`; so the
   hypotheses of Lemmas 2.14 and 2.15 hold, and `nonVacuity_tfae_isZero_pull` exhibits the smooth
   surjective cover of condition (3);
 * `nonVacuity_isQuasiAffineHom_of_comp_of_diagonal`: `g = f = h = 𝟙 X`; `𝟙 X` is quasi-affine
@@ -59,10 +60,11 @@ theorem isSurjective_id (X : AlgebraicSpaces B S hS) :
 
 /-- **Non-vacuity of Lemmas 2.14 and 2.15**: `𝟙 X` is faithfully flat (flat and surjective),
 and `D_qc(X)` contains the zero object. -/
-theorem nonVacuity_faithfullyFlat (hsm : FlatOfSmoothInput B S hS) (X : AlgebraicSpaces B S hS) :
+theorem nonVacuity_faithfullyFlat (X : AlgebraicSpaces B S hS) :
     Statements.IsFlatHom (𝟙 X) ∧ IsSurjective B S hS (𝟙 X : X ⟶ X).hom ∧
       Dqc X (0 : D B S hS X) :=
-  ⟨hsm _ (isSmooth_id B S hS X.2), isSurjective_id X, Dqc_of_isZero (isZero_zero _)⟩
+  ⟨AlgebraicGeometry.Space.isFlat_of_isSmooth B S hS _ (isSmooth_id B S hS X.2), isSurjective_id X,
+    Dqc_of_isZero (isZero_zero _)⟩
 
 /-- **Non-vacuity of condition (3) of Lemma 2.15**: `𝟙 X` is smooth and surjective. -/
 theorem nonVacuity_tfae_isZero_pull (X : AlgebraicSpaces B S hS) :
@@ -93,9 +95,9 @@ theorem nonVacuity_isZero_of_isZero_push_of_factorization (X : AlgebraicSpaces B
     Dqc_of_isZero (isZero_zero _)⟩
 
 /-- The base `S` is an algebraic space to which all of the above applies. -/
-example (hsm : FlatOfSmoothInput B S hS) :
+example :
     Statements.IsFlatHom (𝟙 (baseSpace B S hS)) ∧
       Statements.IsQuasiAffineHom (pullback.diagonal (𝟙 (baseSpace B S hS))) :=
-  ⟨(nonVacuity_faithfullyFlat hsm _).1, (nonVacuity_isQuasiAffineHom_of_comp_of_diagonal _).2.2⟩
+  ⟨(nonVacuity_faithfullyFlat _).1, (nonVacuity_isQuasiAffineHom_of_comp_of_diagonal _).2.2⟩
 
 end RelativeFM.Spaces.Conservative

@@ -110,8 +110,9 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
@@ -326,7 +327,7 @@ def PushforwardQcohInput : Prop :=
 /-- **A perfect object of `D(𝒪_X)` lies in `D_QCoh(𝒪_X)`.**  AxiomMath:
 `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB X E hE`, verbatim, with
 AxiomMath's `SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)` written
-`Modules.{u, u} B S hS X.1 X.2` (the same category by `rfl`: `modules_eq_ringedToposModules`;
+`Space.Modules.{u, u} B S hS X.1 X.2` (the same category by `rfl`: `modules_eq_ringedToposModules`;
 AxiomMath's spelling does not find `HasDerivedCategory` outside AxiomMath's file). -/
 def PerfectQcohInput : Prop :=
   ∀ (X : AlgebraicSpaces B S hS)

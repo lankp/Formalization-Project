@@ -3,7 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
 import FourierMukai.WeakApproximability.AlgebraicSpace.Discharge
@@ -188,7 +188,7 @@ theorem exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity (hZ : B.Contains
 /-- **Non-vacuity, an instance**: at `X = h_{T₀}` with `T₀` affine (`hX`, satisfied by `rfl`),
 `X` is quasi-compact and quasi-separated, so
 `exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity` applies;
-such `T₀` exist over `Spec ℤ` (`exists_site_intObject_isAffine_nonempty_unconditional`). -/
+such `T₀` exist over `Spec ℤ` (`exists_site_intObject_isAffine_nonempty`). -/
 theorem exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity_affine
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
     (X : AlgebraicSpaces B S hS) (hX : X = Supported.representedSpace T₀) :

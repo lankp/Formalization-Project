@@ -23,7 +23,7 @@ kernel `K ∈ D(Y₁ ×_S Y₂)`, the integral transform
 
 GL26 considers `Φ_K` on `D_qc`; that `Φ_K` preserves `D_qc` (for `K ∈ D_qc` and
 `Y₁ ×_S Y₂ → Y₂` qcqs) follows from the tagged inputs 08F4, 08F5 and 08FA
-(`FourierMukai/AlgebraicSpace/Inputs.lean`) and is not needed for the definition.
+(`FourierMukai/AlgebraicSpace/DqcFunctors.lean`) and is not needed for the definition.
 
 Proved here: `Φ_0` is a zero functor (`isZero_transform_of_isZero`).
 -/

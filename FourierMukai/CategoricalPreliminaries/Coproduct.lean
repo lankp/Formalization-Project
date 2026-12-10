@@ -35,7 +35,6 @@ assumption on the index type is needed.
 * `RelativeFM.NatTrans.isIso_app_of_isIso_coproduct`
 -/
 
-
 @[expose] public section
 
 namespace RelativeFM

@@ -66,7 +66,6 @@ lemma isIso_homology_truncGEπ {A : Type u} [CommRing A]
     exact (hz i hi).eq_of_src _ _
   exact isIso_of_mono_of_epi _
 
-
 /-- The standard `≤ n` truncation preserves cohomology with `f`-power-torsion
 support. -/
 lemma affineIsSupported_truncLE {A : Type u} [CommRing A] (f : A)

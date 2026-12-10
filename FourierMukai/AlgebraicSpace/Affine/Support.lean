@@ -2,7 +2,10 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.AlgebraicSpace.Affine.Inputs
+import FourierMukai.AlgebraicSpace.Affine.Basic
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
+import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleSupport
+import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
 import FourierMukai.Scheme.NeemanFiniteSupportM4
 
 /-!
@@ -22,10 +25,12 @@ LP26 Corollary 1.2 (`cor:weak_approx_spaces`), affine base case: the support mat
   the tree (`NeemanFiniteSupportM4.AffineIsSupportedIdeal`).  No finiteness of `I` is needed.
 * `dqc_map`: `Φ(M)` lies in `D_qc(h_U)`.
 
-Assumed: the tagged inputs `Tag06Z0ExactInput` (to form `Φ` on derived categories),
-`Tag06Z0QcohInput` and `Tag07TYInput` of `FourierMukai/AlgebraicSpace/Affine/Inputs.lean`.  The rest
-is Mathlib (the stalks of `M^~` are the localizations of `M`; restriction along an open immersion is
-the pullback and commutes with stalks), AxiomMath's Stacks 04KB (`supportOfSheaf_subset_of_mono`,
+From AxiomMath: `isQuasicoherentOnSite_representedAffineAssociated_obj` (Stacks 06Z0) and
+`mem_supportOfSheaf_representedAssociatedModule_iff` (Stacks 04KA, 07TY), in the namespace
+`AlgebraicGeometry.Space`; the exactness of `associated U` (Stacks 06Z0, to form `Φ` on derived
+categories) is a hypothesis of the derived results.  The rest is Mathlib (the stalks of `M^~` are
+the localizations of `M`; restriction along an open immersion is the pullback and commutes with
+stalks), AxiomMath's Stacks 04KB (`supportOfSheaf_subset_of_mono`,
 in the import closure), the cohomology of `Φ(M)` (AxiomMath's `mapDerivedCategoryHomologyIso`,
 a definition module added to the import list) and the tree's
 `idealPowerTorsion_iff_support_subset_zeroLocus`.
@@ -90,8 +95,9 @@ instance isQuasicoherent_pullback_tilde
 
 /-- **The support of `N^~` on `h_U` is the support of `N`** (Stacks 04KA, 07TY): a point `p`
 of `h_U` is in the support of the associated module exactly when its image in `Spec R` is in
-`Module.support R N`.  From `Tag07TYInput`. -/
-theorem mem_supportOfSheaf_associated_iff (h07TY : Tag07TYInput B S hS)
+`Module.support R N`.  This is AxiomMath's
+`AlgebraicGeometry.Space.mem_supportOfSheaf_representedAssociatedModule_iff`. -/
+theorem mem_supportOfSheaf_associated_iff
     (N : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
     (p : points B S hS (yoneda.obj U)) :
     p ∈ supportOfSheaf B S hS (yoneda.obj U)
@@ -100,8 +106,9 @@ theorem mem_supportOfSheaf_associated_iff (h07TY : Tag07TYInput B S hS)
               (isAlgebraicSpace_yoneda B S hS U)).O)).obj ((associated U).obj N)) ↔
       ((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom (schemePointsHomeomorph B S hS U p) ∈
         Module.support Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) N := by
-  have h := h07TY U ((Scheme.Modules.pullback
-    ((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom).obj (tilde N)) inferInstance p
+  have h := AlgebraicGeometry.Space.mem_supportOfSheaf_representedAssociatedModule_iff B S hS U
+    ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom).obj (tilde N))
+    inferInstance p
   rw [isZero_stalk_pullback_tilde_iff, not_not] at h
   exact h
 
@@ -131,23 +138,26 @@ instance isTriangulated_derivedAssociated : (derivedAssociated U).IsTriangulated
 def homologyIso (M : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)))
     (n : ℤ) :
     (DerivedCategory.homologyFunctor
-        (Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)) n).obj
+        (Space.Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)) n).obj
         ((derivedAssociated U).obj M) ≅
       (associated U).obj ((DerivedCategory.homologyFunctor _ n).obj M) :=
   ((associated U).mapDerivedCategoryHomologyIso n).app M
 
-/-- **`Φ` lands in `D_qc(h_U)`**, from `Tag06Z0QcohInput`. -/
-theorem dqc_derivedAssociated (hq : Tag06Z0QcohInput B S hS)
+/-- **`Φ` lands in `D_qc(h_U)`**: its cohomology sheaves are the associated modules of the
+cohomology of `M`, quasi-coherent by AxiomMath's
+`AlgebraicGeometry.Space.isQuasicoherentOnSite_representedAffineAssociated_obj` (Stacks 06Z0). -/
+theorem dqc_derivedAssociated
     (M : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))) :
     Dqc (space U) ((derivedAssociated U).obj M) := fun n =>
-  SheafOfModules.IsQuasicoherentOnSite.of_iso (homologyIso U M n).symm (hq U _)
+  SheafOfModules.IsQuasicoherentOnSite.of_iso (homologyIso U M n).symm
+    (AlgebraicGeometry.Space.isQuasicoherentOnSite_representedAffineAssociated_obj B S hS U _)
 
 end Derived
 
 variable {U} in
 /-- Isomorphic `𝒪_X`-modules have the same support (Stacks 04KB, both ways). -/
 theorem supportOfSheaf_eq_of_iso {X : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS X.1 X.2} (e : M ≅ N) :
+    {M N : Space.Modules.{u, u} B S hS X.1 X.2} (e : M ≅ N) :
     supportOfSheaf B S hS X.1
         ((SheafOfModules.toSheaf
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj M) =
@@ -171,9 +181,9 @@ section Derived
 variable [PreservesFiniteLimits (associated U)]
 
 /-- **Support matching**: `Φ(M)` is supported on `|V(I)| ⊆ |h_U|` (Stacks 08GF) exactly when
-every cohomology module of `M` is `I`-power torsion, i.e. `M ∈ D_{V(I)}(R)`.  From
-`Tag07TYInput`; no finiteness of `I` is used. -/
-theorem cohomologySupportedOn_iff (h07TY : Tag07TYInput B S hS)
+every cohomology module of `M` is `I`-power torsion, i.e. `M ∈ D_{V(I)}(R)`.  It rests on
+`mem_supportOfSheaf_associated_iff` (Stacks 04KA, 07TY); no finiteness of `I` is used. -/
+theorem cohomologySupportedOn_iff
     (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
     (M : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))) :
     Space.CohomologySupportedOn.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
@@ -186,14 +196,14 @@ theorem cohomologySupportedOn_iff (h07TY : Tag07TYInput B S hS)
             (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (yoneda.obj U)
               (isAlgebraicSpace_yoneda B S hS U)).O)).obj
             ((DerivedCategory.homologyFunctor
-              (Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)) n).obj
+              (Space.Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)) n).obj
                 ((derivedAssociated U).obj M))) ↔
         ((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom (schemePointsHomeomorph B S hS U p) ∈
           Module.support Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
             ((DerivedCategory.homologyFunctor
               (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) n).obj M) := fun n p => by
     rw [supportOfSheaf_eq_of_iso (X := space U) (homologyIso U M n)]
-    exact mem_supportOfSheaf_associated_iff U h07TY _ p
+    exact mem_supportOfSheaf_associated_iff U _ p
   refine forall_congr' fun n => ?_
   rw [NeemanFiniteSupportM4.idealPowerTorsion_iff_support_subset_zeroLocus]
   constructor

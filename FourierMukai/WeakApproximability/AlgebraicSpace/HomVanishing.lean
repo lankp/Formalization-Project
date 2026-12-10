@@ -63,8 +63,9 @@ universe u
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -74,10 +75,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Quasi-coherent cohomology is stable under shifts: `H^i(E[n]) ≅ H^{i+n}(E)`. -/
 theorem qcohDerived_shift (X : AlgebraicSpaces B S hS)
-    {E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} (hE : qcohDerived X E) (n : ℤ) :
+    {E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)} (hE : qcohDerived X E) (n : ℤ) :
     qcohDerived X (E⟦n⟧) := fun i =>
   SheafOfModules.IsQuasicoherentOnSite.of_iso
-    (((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) 0).shiftIso n i (n + i)
+    (((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).shiftIso n i (n + i)
       rfl).app E).symm (hE (n + i))
 
 /-- **Stacks 09MB (1)** for a compact object of `D_qc(X)`: for `X` a quasi-compact
@@ -91,14 +92,15 @@ theorem exists_window_hom_eq_zero (h09M8 : Tag09M8Input B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (G : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hG : IsCompactObject.{u} G) :
-    ∃ a b : ℤ, a ≤ b ∧ ∀ L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2), qcohDerived X L →
+    ∃ a b : ℤ, a ≤ b ∧ ∀ L : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2), qcohDerived X L
+      →
       (∀ i : ℤ, a ≤ i → i ≤ b →
-        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj L)) →
+        IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj L)) →
       ∀ f : G.obj ⟶ L, f = 0 := by
   obtain ⟨m, hm⟩ := hbd hqc G.obj ((h09M8 hZ X hqc hqs G).1 hG)
   obtain ⟨N₀, hN₀⟩ := h09MB hZ X hqc hqs G hG
   refine ⟨1 - N₀, max m (1 - N₀), le_max_right _ _, fun L hL hab f => ?_⟩
-  let t := DerivedCategory.TStructure.t (C := Modules.{u, u} B S hS X.1 X.2)
+  let t := DerivedCategory.TStructure.t (C := Space.Modules.{u, u} B S hS X.1 X.2)
   have hT := t.triangleLEGE_distinguished (-N₀) (1 - N₀) (by omega) L
   have hge : ((t.truncGE (1 - N₀)).obj L).IsGE (m + 1) := by
     rw [DerivedCategory.isGE_iff]
@@ -111,7 +113,7 @@ theorem exists_window_hom_eq_zero (h09M8 : Tag09M8Input B S hS)
   obtain ⟨g, rfl⟩ := Pretriangulated.Triangle.coyoneda_exact₂ _ hT f h₂
   have hqcA : qcohDerived X ((t.truncLE (-N₀)).obj L) :=
     (forall_homology_truncLE_truncGE
-      (fun M : Modules.{u, u} B S hS X.1 X.2 => SheafOfModules.IsQuasicoherentOnSite M)
+      (fun M : Space.Modules.{u, u} B S hS X.1 X.2 => SheafOfModules.IsQuasicoherentOnSite M)
       (fun e h => SheafOfModules.IsQuasicoherentOnSite.of_iso e h)
       (fun _ h => SheafOfModules.IsQuasicoherentOnSite.of_isZero h) L hL (-N₀)).1
   change g ≫ (t.truncLEι (-N₀)).app L = 0

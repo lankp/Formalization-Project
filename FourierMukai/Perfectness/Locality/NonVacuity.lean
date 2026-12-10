@@ -26,8 +26,7 @@ CLAUDE.md, verification step 5: the hypothesis-carrying notions of GL26 Lemmas 3
   and `0` is pseudo-coherent (`nonVacuity_exists_dbCoh_pull_iff_forall_dbCoh_pull`).
 
 The tagged inputs used are AxiomMath theorems (`FourierMukai/Statements/Inputs.lean`,
-`FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`,
-`FourierMukai/AlgebraicSpace/Conservative/Inputs.lean`).
+`FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`).
 -/
 
 noncomputable section
@@ -68,7 +67,6 @@ variable (B S hS) in
 perfect. -/
 theorem nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull (hqs : AffineQuasiSeparatedInput B S
     hS)
-    (hsm : Conservative.FlatOfSmoothInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
     IsNoetherianSpace hZ (baseSpace B S hS) ∧ IsFlatHom (𝟙 (baseSpace B S hS)) ∧
       IsSurjective B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ _).hom ∧
@@ -76,8 +74,8 @@ theorem nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull (hqs : AffineQuasi
       IsPseudoCoherent (baseSpace B S hS) (0 : D B S hS (baseSpace B S hS)) ∧
       Perf (baseSpace B S hS) (0 : D B S hS (baseSpace B S hS)) :=
   ⟨isNoetherianSpace_baseSpace B S hS hqs hZ,
-    (Conservative.nonVacuity_faithfullyFlat hsm _).1,
-    (Conservative.nonVacuity_faithfullyFlat hsm _).2.1,
+    (Conservative.nonVacuity_faithfullyFlat _).1,
+    (Conservative.nonVacuity_faithfullyFlat _).2.1,
     Dqc_of_isZero (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _),
     Perf_of_isZero (isZero_zero _)⟩
 
@@ -91,11 +89,11 @@ theorem nonVacuity_exists_dbCoh_pull_iff_forall_dbCoh_pull {X : AlgebraicSpaces 
 /-- Example: over `Spec k`, `k` a field, the hypotheses of Lemmas 3.5 and 3.7 hold. -/
 example (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of k)))
     (hqs : AffineQuasiSeparatedInput B _ hk) (h073B : LP26.Tag073BInput B _ hk)
-    (h073B2 : LP26.Tag073BTwoInput B _ hk) (hsm : Conservative.FlatOfSmoothInput B _ hk)
+    (h073B2 : LP26.Tag073BTwoInput B _ hk)
     (hZ : B.Contains (⊤_ Scheme.{u})) :
     (∃ (U : AlgebraicSpaces B _ hk) (s : U ⟶ baseSpace B _ hk), IsEtalePresentation s) ∧
       IsNoetherianSpace hZ (baseSpace B _ hk) :=
   ⟨(nonVacuity_perf_iff_exists_isEtalePresentation_perf_pull B _ hk hqs h073B h073B2 hZ).2.2.1,
-    (nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull B _ hk hqs hsm hZ).1⟩
+    (nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull B _ hk hqs hZ).1⟩
 
 end RelativeFM.Spaces.PerfectLocality

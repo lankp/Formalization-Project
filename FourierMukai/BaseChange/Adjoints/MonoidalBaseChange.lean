@@ -108,33 +108,31 @@ theorem isMonoidal_pullComp_hom {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (
   rw [pullComp_hom_eq hA]
   infer_instance
 
-
-variable (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS) (h08FA : Tag08FAInput B S hS)
-  {hZ : B.Contains (⊤_ Scheme.{u})}
+variable {hZ : B.Contains (⊤_ Scheme.{u})}
 
 include hcomp hA in
 /-- **GL26 Lemma 2.13, monoidal (`d_{f,g}`), on `D_qc`**: the composition isomorphism
 `L(f ≫ g)^* ≅ Lg^* ⋙ Lf^*` of `dqcPullPushData` is monoidal for the monoidal structures
 `pullQcMonoidal`.  Componentwise `isMonoidal_pullComp_hom`. -/
 theorem isMonoidal_pullComp_qc {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    letI := monoidalDqc X.obj h08F5; letI := monoidalDqc Y.obj h08F5
-    letI := monoidalDqc Z.obj h08F5
-    letI := pullQcMonoidal hassoc h08F4 h08F5 f.hom
-    letI := pullQcMonoidal hassoc h08F4 h08F5 g.hom
-    letI := pullQcMonoidal hassoc h08F4 h08F5 (f ≫ g).hom
-    NatTrans.IsMonoidal (F₁ := pullQc h08F4 (f ≫ g).hom)
-      (F₂ := pullQc h08F4 g.hom ⋙ pullQc h08F4 f.hom)
-      ((dqcPullPushData hZ h08F4 h08FA).pullComp f g).hom := by
-  let := monoidalDqc X.obj h08F5; let := monoidalDqc Y.obj h08F5
-  let := monoidalDqc Z.obj h08F5
-  let := pullQcMonoidal hassoc h08F4 h08F5 f.hom
-  let := pullQcMonoidal hassoc h08F4 h08F5 g.hom
-  let := pullQcMonoidal hassoc h08F4 h08F5 (f ≫ g).hom
+    letI := monoidalDqc X.obj; letI := monoidalDqc Y.obj
+    letI := monoidalDqc Z.obj
+    letI := pullQcMonoidal hassoc f.hom
+    letI := pullQcMonoidal hassoc g.hom
+    letI := pullQcMonoidal hassoc (f ≫ g).hom
+    NatTrans.IsMonoidal (F₁ := pullQc (f ≫ g).hom)
+      (F₂ := pullQc g.hom ⋙ pullQc f.hom)
+      ((dqcPullPushData hZ).pullComp f g).hom := by
+  let := monoidalDqc X.obj; let := monoidalDqc Y.obj
+  let := monoidalDqc Z.obj
+  let := pullQcMonoidal hassoc f.hom
+  let := pullQcMonoidal hassoc g.hom
+  let := pullQcMonoidal hassoc (f ≫ g).hom
   have : IsIso (C := (Dqc X.obj).FullSubcategory)
-      (((dqcPullPushData hZ h08F4 h08FA).pullComp f g).hom.app (𝟙_ (Dqc Z.obj).FullSubcategory)) :=
-    Iso.isIso_hom (((dqcPullPushData hZ h08F4 h08FA).pullComp f g).app _)
-  refine @isMonoidal_of_δ _ _ _ _ _ _ (pullQc h08F4 (f ≫ g).hom)
-    (pullQc h08F4 g.hom ⋙ pullQc h08F4 f.hom) _ _ _ this fun A A' => ?_
+      (((dqcPullPushData hZ).pullComp f g).hom.app (𝟙_ (Dqc Z.obj).FullSubcategory)) :=
+    Iso.isIso_hom (((dqcPullPushData hZ).pullComp f g).app _)
+  refine @isMonoidal_of_δ _ _ _ _ _ _ (pullQc (f ≫ g).hom)
+    (pullQc g.hom ⋙ pullQc f.hom) _ _ _ this fun A A' => ?_
   let := monoidalD X.obj; let := monoidalD Y.obj; let := monoidalD Z.obj
   let := pullMonoidal hassoc f.hom; let := pullMonoidal hassoc g.hom
   let := pullMonoidal hassoc (f.hom ≫ g.hom)
@@ -144,16 +142,15 @@ theorem isMonoidal_pullComp_qc {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z
   apply ObjectProperty.hom_ext
   exact hD
 
-
 /-- The identification `Lk₁^* = Lk₂^*` of `D_qc` along an equality `k₁ = k₂` is monoidal. -/
 theorem isMonoidal_eqToHom_pullQc {X Y : AlgebraicSpaces B S hS} {k₁ k₂ : X ⟶ Y} (h : k₁ = k₂) :
-    letI := monoidalDqc X h08F5; letI := monoidalDqc Y h08F5
-    letI := pullQcMonoidal hassoc h08F4 h08F5 k₁; letI := pullQcMonoidal hassoc h08F4 h08F5 k₂
-    NatTrans.IsMonoidal (eqToHom (congrArg (fun k => pullQc h08F4 k) h)) := by
+    letI := monoidalDqc X; letI := monoidalDqc Y
+    letI := pullQcMonoidal hassoc k₁; letI := pullQcMonoidal hassoc k₂
+    NatTrans.IsMonoidal (eqToHom (congrArg (fun k => pullQc k) h)) := by
   subst h
-  let := monoidalDqc X h08F5; let := monoidalDqc Y h08F5
-  let := pullQcMonoidal hassoc h08F4 h08F5 k₁
-  exact inferInstanceAs (NatTrans.IsMonoidal (𝟙 (pullQc h08F4 k₁)))
+  let := monoidalDqc X; let := monoidalDqc Y
+  let := pullQcMonoidal hassoc k₁
+  exact inferInstanceAs (NatTrans.IsMonoidal (𝟙 (pullQc k₁)))
 
 variable {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
@@ -163,29 +160,29 @@ spaces, the pseudofunctoriality isomorphism `λ_□ : Lq^* ⋙ L(p')^* ≅ Lp^* 
 `dqcPullPushData` (composition isomorphisms of Stacks 0D6D) is a monoidal natural transformation for
 the monoidal structures `pullQcMonoidal` (`isMonoidal_pullComp_qc`). -/
 theorem isMonoidal_lam_qc (sq : CommSq p' q' q p) :
-    letI := monoidalDqc X.obj h08F5; letI := monoidalDqc Z.obj h08F5
-    letI := monoidalDqc X'.obj h08F5; letI := monoidalDqc Z'.obj h08F5
-    letI := pullQcMonoidal hassoc h08F4 h08F5 p.hom; letI := pullQcMonoidal hassoc h08F4 h08F5 q.hom
-    letI := pullQcMonoidal hassoc h08F4 h08F5 p'.hom
-    letI := pullQcMonoidal hassoc h08F4 h08F5 q'.hom
-    NatTrans.IsMonoidal (F₁ := pullQc h08F4 q.hom ⋙ pullQc h08F4 p'.hom)
-      (F₂ := pullQc h08F4 p.hom ⋙ pullQc h08F4 q'.hom)
-      ((dqcPullPushData hZ h08F4 h08FA).lam sq).hom := by
-  let := monoidalDqc X.obj h08F5; let := monoidalDqc Z.obj h08F5
-  let := monoidalDqc X'.obj h08F5; let := monoidalDqc Z'.obj h08F5
-  let := pullQcMonoidal hassoc h08F4 h08F5 p.hom; let := pullQcMonoidal hassoc h08F4 h08F5 q.hom
-  let := pullQcMonoidal hassoc h08F4 h08F5 p'.hom; let := pullQcMonoidal hassoc h08F4 h08F5 q'.hom
-  let := pullQcMonoidal hassoc h08F4 h08F5 (p' ≫ q).hom
-  let := pullQcMonoidal hassoc h08F4 h08F5 (q' ≫ p).hom
-  let c₁ : pullQc h08F4 (p' ≫ q).hom ≅ pullQc h08F4 q.hom ⋙ pullQc h08F4 p'.hom :=
-    (dqcPullPushData hZ h08F4 h08FA).pullComp p' q
-  let c₂ : pullQc h08F4 (q' ≫ p).hom ≅ pullQc h08F4 p.hom ⋙ pullQc h08F4 q'.hom :=
-    (dqcPullPushData hZ h08F4 h08FA).pullComp q' p
-  have : NatTrans.IsMonoidal c₁.hom := isMonoidal_pullComp_qc hassoc hcomp hA h08F4 h08F5 h08FA p' q
-  have : NatTrans.IsMonoidal c₂.hom := isMonoidal_pullComp_qc hassoc hcomp hA h08F4 h08F5 h08FA q' p
-  have := isMonoidal_eqToHom_pullQc hassoc h08F4 h08F5 (congrArg (fun k => k.hom) sq.w)
-  have hlam : ((dqcPullPushData hZ h08F4 h08FA).lam sq).hom =
-      c₁.inv ≫ eqToHom (congrArg (fun k => pullQc h08F4 k) (congrArg (fun k => k.hom) sq.w)) ≫
+    letI := monoidalDqc X.obj; letI := monoidalDqc Z.obj
+    letI := monoidalDqc X'.obj; letI := monoidalDqc Z'.obj
+    letI := pullQcMonoidal hassoc p.hom; letI := pullQcMonoidal hassoc q.hom
+    letI := pullQcMonoidal hassoc p'.hom
+    letI := pullQcMonoidal hassoc q'.hom
+    NatTrans.IsMonoidal (F₁ := pullQc q.hom ⋙ pullQc p'.hom)
+      (F₂ := pullQc p.hom ⋙ pullQc q'.hom)
+      ((dqcPullPushData hZ).lam sq).hom := by
+  let := monoidalDqc X.obj; let := monoidalDqc Z.obj
+  let := monoidalDqc X'.obj; let := monoidalDqc Z'.obj
+  let := pullQcMonoidal hassoc p.hom; let := pullQcMonoidal hassoc q.hom
+  let := pullQcMonoidal hassoc p'.hom; let := pullQcMonoidal hassoc q'.hom
+  let := pullQcMonoidal hassoc (p' ≫ q).hom
+  let := pullQcMonoidal hassoc (q' ≫ p).hom
+  let c₁ : pullQc (p' ≫ q).hom ≅ pullQc q.hom ⋙ pullQc p'.hom :=
+    (dqcPullPushData hZ).pullComp p' q
+  let c₂ : pullQc (q' ≫ p).hom ≅ pullQc p.hom ⋙ pullQc q'.hom :=
+    (dqcPullPushData hZ).pullComp q' p
+  have : NatTrans.IsMonoidal c₁.hom := isMonoidal_pullComp_qc hassoc hcomp hA p' q
+  have : NatTrans.IsMonoidal c₂.hom := isMonoidal_pullComp_qc hassoc hcomp hA q' p
+  have := isMonoidal_eqToHom_pullQc hassoc (congrArg (fun k => k.hom) sq.w)
+  have hlam : ((dqcPullPushData hZ).lam sq).hom =
+      c₁.inv ≫ eqToHom (congrArg (fun k => pullQc k) (congrArg (fun k => k.hom) sq.w)) ≫
         c₂.hom := rfl
   rw [hlam]
   infer_instance
@@ -201,28 +198,28 @@ structures `pullQcMonoidal` of the pullbacks and the lax monoidal structures
 `D(𝒪)` instead makes the kernel unfold `PullPushData.theta`; see `Mates.isIso_theta_of_forall_app`.)
 -/
 theorem isMonoidal_theta_qc (sq : CommSq p' q' q p) :
-    letI := monoidalDqc X.obj h08F5; letI := monoidalDqc Z.obj h08F5
-    letI := monoidalDqc X'.obj h08F5; letI := monoidalDqc Z'.obj h08F5
-    letI := pullQcMonoidal hassoc h08F4 h08F5 p.hom; letI := pullQcMonoidal hassoc h08F4 h08F5 q.hom
-    letI := pullQcMonoidal hassoc h08F4 h08F5 p'.hom
-    letI := pullQcMonoidal hassoc h08F4 h08F5 q'.hom
-    letI := @Adjunction.rightAdjointLaxMonoidal _ _ _ _ _ _ (pullQc h08F4 p.hom)
-      (pushQc h08FA p.hom (isQcqsHom p).qc (isQcqsHom p).qs) ((dqcPullPushData hZ h08F4 h08FA).adj
+    letI := monoidalDqc X.obj; letI := monoidalDqc Z.obj
+    letI := monoidalDqc X'.obj; letI := monoidalDqc Z'.obj
+    letI := pullQcMonoidal hassoc p.hom; letI := pullQcMonoidal hassoc q.hom
+    letI := pullQcMonoidal hassoc p'.hom
+    letI := pullQcMonoidal hassoc q'.hom
+    letI := @Adjunction.rightAdjointLaxMonoidal _ _ _ _ _ _ (pullQc p.hom)
+      (pushQc p.hom (isQcqsHom p).qc (isQcqsHom p).qs) ((dqcPullPushData hZ).adj
           p) _
-    letI := @Adjunction.rightAdjointLaxMonoidal _ _ _ _ _ _ (pullQc h08F4 p'.hom)
-      (pushQc h08FA p'.hom (isQcqsHom p').qc (isQcqsHom p').qs)
-      ((dqcPullPushData hZ h08F4 h08FA).adj p') _
+    letI := @Adjunction.rightAdjointLaxMonoidal _ _ _ _ _ _ (pullQc p'.hom)
+      (pushQc p'.hom (isQcqsHom p').qc (isQcqsHom p').qs)
+      ((dqcPullPushData hZ).adj p') _
     NatTrans.IsMonoidal
-      (F₁ := pushQc h08FA p.hom (isQcqsHom p).qc (isQcqsHom p).qs ⋙ pullQc h08F4 q.hom)
-      (F₂ := pullQc h08F4 q'.hom ⋙ pushQc h08FA p'.hom (isQcqsHom p').qc (isQcqsHom p').qs)
-      ((dqcPullPushData hZ h08F4 h08FA).theta sq) := by
-  let := monoidalDqc X.obj h08F5; let := monoidalDqc Z.obj h08F5
-  let := monoidalDqc X'.obj h08F5; let := monoidalDqc Z'.obj h08F5
-  let := pullQcMonoidal hassoc h08F4 h08F5 p.hom; let := pullQcMonoidal hassoc h08F4 h08F5 q.hom
-  let := pullQcMonoidal hassoc h08F4 h08F5 p'.hom; let := pullQcMonoidal hassoc h08F4 h08F5 q'.hom
-  have := isMonoidal_lam_qc hassoc hcomp hA h08F4 h08F5 h08FA sq
-  exact isMonoidal_mateEquiv (G := pullQc h08F4 q.hom) (H := pullQc h08F4 q'.hom)
-    (L₁ := pullQc h08F4 p.hom) (L₂ := pullQc h08F4 p'.hom) ((dqcPullPushData hZ h08F4 h08FA).adj p)
-    ((dqcPullPushData hZ h08F4 h08FA).adj p') ((dqcPullPushData hZ h08F4 h08FA).lam sq).hom
+      (F₁ := pushQc p.hom (isQcqsHom p).qc (isQcqsHom p).qs ⋙ pullQc q.hom)
+      (F₂ := pullQc q'.hom ⋙ pushQc p'.hom (isQcqsHom p').qc (isQcqsHom p').qs)
+      ((dqcPullPushData hZ).theta sq) := by
+  let := monoidalDqc X.obj; let := monoidalDqc Z.obj
+  let := monoidalDqc X'.obj; let := monoidalDqc Z'.obj
+  let := pullQcMonoidal hassoc p.hom; let := pullQcMonoidal hassoc q.hom
+  let := pullQcMonoidal hassoc p'.hom; let := pullQcMonoidal hassoc q'.hom
+  have := isMonoidal_lam_qc hassoc hcomp hA sq
+  exact isMonoidal_mateEquiv (G := pullQc q.hom) (H := pullQc q'.hom)
+    (L₁ := pullQc p.hom) (L₂ := pullQc p'.hom) ((dqcPullPushData hZ).adj p)
+    ((dqcPullPushData hZ).adj p') ((dqcPullPushData hZ).lam sq).hom
 
 end RelativeFM.Spaces.BaseChangeAdjoints

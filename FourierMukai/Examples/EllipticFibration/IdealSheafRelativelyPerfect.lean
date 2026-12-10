@@ -44,9 +44,12 @@ Let `r` be either projection; `r` is flat (base change of `f`) and `Δ_f ≫ r =
 
 ## Inputs
 
-Stacks 06UQ (`Tag06UQInput`), 08F4 (`Tag08F4Input`), 08FA (`Tag08FAInput`), 08IN
+Stacks 06UQ (`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`), 08F4
+(`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`), 08FA
+(`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`), 08IN
 (`BaseChange.Tag08INInput`), the exactness of flat pullback on cohomology
-(`Conservative.FlatPullbackExactInput`) and Stacks 08F7/073H (`RelPerfect.AffinePushIsLEInput`).
+(`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`) and Stacks 08F7/073H
+(`RelPerfect.AffinePushIsLEInput`).
 Every other AxiomMath result used (Stacks 07U2, 03WI) is in the `FourierMukaiSpaces` import closure.
 -/
 
@@ -84,19 +87,18 @@ theorem isAffineHom_diagonal (hf : IsProperHom f) :
 
 /-! ### Lemma 11.1 -/
 
-variable (h06UQ : Tag06UQInput B S hS) (h08F4 : Tag08F4Input B S hS)
-  (h08FA : Tag08FAInput B S hS) (hIN : Tag08INInput B S hS)
-  (hex : Conservative.FlatPullbackExactInput B S hS) (hle : AffinePushIsLEInput B S hS)
+variable (hIN : Tag08INInput B S hS)
+  (hle : AffinePushIsLEInput B S hS)
 
-include h06UQ h08FA in
 /-- **`C_f ∈ D_qc(Y ×_X Y)`** for `f` separated (e.g. proper). -/
 theorem dqc_diagCone (hf : IsProperHom f) : Dqc (pullback f f) (diagCone f) := by
-  have := Dqc_isTriangulated h06UQ (pullback f f)
+  have := Dqc_isTriangulated (pullback f f)
   have : (Dqc (pullback f f)).IsClosedUnderIsomorphisms :=
     Supported.isClosedUnderIsomorphisms_qcohDerived _
   exact (Dqc _).ext_of_isTriangulatedClosed₃ _
     (structureConeTriangle_distinguished (pullback.diagonal f)) (Dqc_structureObj _)
-    (h08FA _ (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) _ (Dqc_structureObj Y))
+    (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS _
+      (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) _ (Dqc_structureObj Y))
 
 /-- `LΔ_f^* Lr^* ≅ 𝟭` for a morphism `r` with `Δ_f ≫ r = 𝟙` (Stacks 0D6D; `L(𝟙)^* ≅ 𝟭`). -/
 def diagPullIsoOf (r : pullback f f ⟶ Y) (hr : pullback.diagonal f ≫ r = 𝟙 Y) :
@@ -104,18 +106,18 @@ def diagPullIsoOf (r : pullback f f ⟶ Y) (hr : pullback.diagonal f ≫ r = �
   (pullComp B S hS (pullback.diagonal f) r).symm ≪≫ eqToIso (by rw [hr]) ≪≫
     (canon B S hS).idIso Y
 
-include h06UQ h08F4 h08FA hIN hex hle in
+include hIN hle in
 /-- **`C_f` is relatively perfect over `r`** for a flat `r : Y ×_X Y ⟶ Y` with `Δ_f ≫ r = 𝟙`
 (either projection), `f` separated (e.g. proper).  The proof of Lemma 11.1 (module docstring). -/
 theorem isRelativelyPerfect_diagCone (hf : IsProperHom f) (r : pullback f f ⟶ Y)
     (hr : IsFlatHom r) (hΔr : pullback.diagonal f ≫ r = 𝟙 Y) :
     IsRelativelyPerfect r (diagCone f) := by
-  refine ⟨dqc_diagCone f h06UQ h08FA hf, fun A hA => ?_⟩
+  refine ⟨dqc_diagCone f hf, fun A hA => ?_⟩
   set Δ := pullback.diagonal f
-  have hK : Dbqc _ ((pull r).obj A) := dbqc_pull_of_isFlat h08F4 hex r hr hA
+  have hK : Dbqc _ ((pull r).obj A) := dbqc_pull_of_isFlat r hr hA
   have hT := ((smallEtaleDerivedTensorProduct B S hS (pullback f f)).exact_left
     ((pull r).obj A)).map_distinguished _ (structureConeTriangle_distinguished Δ)
-  refine Dbcoh.dbqc_obj₃ h06UQ hT ?_ ?_
+  refine Dbcoh.dbqc_obj₃ hT ?_ ?_
   · exact Perfectness.dbqc_of_iso ((tensorLeftUnitor _).app _).symm hK
   · have hpf : IsIso (projectionFormulaMap Δ (structureObj Y) ((pull r).obj A)) :=
       hIN Δ (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) _ (Dqc_structureObj Y)
@@ -128,9 +130,10 @@ theorem isRelativelyPerfect_diagCone (hf : IsProperHom f) (r : pullback f f ⟶ 
     obtain ⟨⟨a, b, ha, hb⟩, hq⟩ := (Perfectness.dbqc_iff _).1 hA'
     exact (Perfectness.dbqc_iff _).2 ⟨⟨a, b, isGE_push Δ _ a ha,
       isLE_push_of_isAffineHom hle Δ (isAffineHom_diagonal f hf) _ hq b hb⟩,
-      h08FA _ (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) _ hq⟩
+      AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS _
+        (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) _ hq⟩
 
-include h06UQ h08F4 h08FA hIN hex hle in
+include hIN hle in
 /-- **Lemma 11.1** (`lem:ideal_sheaf_relatively_perfect`).  Let `f : Y ⟶ X` be a proper flat
 morphism of algebraic spaces and `C_f` the cone of the unit `𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y`.  Then
 `C_f` is relatively perfect for both projections `p, q : Y ×_X Y ⟶ Y`.  Inputs: Stacks 06UQ, 08F4,
@@ -143,9 +146,9 @@ uses only that `f` is separated and flat.  The statement as printed is
 theorem isRelativelyPerfect_fst_snd_diagCone (hf : IsProperHom f) (hfl : IsFlatHom f) :
     IsRelativelyPerfect (pullback.fst f f) (diagCone f) ∧
       IsRelativelyPerfect (pullback.snd f f) (diagCone f) :=
-  ⟨isRelativelyPerfect_diagCone f h06UQ h08F4 h08FA hIN hex hle hf _
+  ⟨isRelativelyPerfect_diagCone f hIN hle hf _
       (isFlat_of_isPullback' (IsPullback.of_hasPullback f f).flip hfl) (pullback.diagonal_fst f),
-    isRelativelyPerfect_diagCone f h06UQ h08F4 h08FA hIN hex hle hf _
+    isRelativelyPerfect_diagCone f hIN hle hf _
       (isFlat_of_isPullback' (IsPullback.of_hasPullback f f) hfl) (pullback.diagonal_snd f)⟩
 
 end RelativeFM.Spaces.Elliptic

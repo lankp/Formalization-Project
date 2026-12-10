@@ -73,17 +73,17 @@ def pushTensorQcHomDualizingAdjPullTensor_unconditional {Y X : AlgebraicSpaces B
     {Q : D B S hS Y ⥤ (Spaces.Dqc Y).FullSubcategory} (adjY : (Spaces.Dqc Y).ι ⊣ Q)
     (E : (Spaces.Dqc Y).FullSubcategory) (hE : Spaces.IsQuasiPerfect f E.obj)
     (hEpc : IsPseudoCoherent Y E.obj) :
-    tensorQcRight (tag08F5 B S hS)
-          ((qcHom adjY E).obj (dualizingQc (tag08FA B S hS) (tag0E55 B S hS) f hf)) ⋙
-        Spaces.pushQc (tag08FA B S hS) f hf.qc hf.qs ⊣
-      Spaces.pullQc (tag08F4 B S hS) f ⋙ Spaces.tensorQc (tag08F5 B S hS) E :=
+    tensorQcRight
+          ((qcHom adjY E).obj (dualizingQc (tag0E55 B S hS) f hf)) ⋙
+        Spaces.pushQc f hf.qc hf.qs ⊣
+      Spaces.pullQc f ⋙ Spaces.tensorQc E :=
   QuasiPerfectRest.pushTensorQcHomDualizingAdjPullTensor (hassoc := pullTensorAssoc B S hS)
-    (hbraid := pullTensorBraiding B S hS) (h08F4 := tag08F4 B S hS) (h08F5 := tag08F5 B S hS)
-    (h08FA := tag08FA B S hS) (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS)
+    (hbraid := pullTensorBraiding B S hS)
+    (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS)
     (h0CR4 := tag0CR4 B S hS) (h0A8A := tag0A8A B S hS) (h08FAb := tag08FABound B S hS)
     (htr := qcohTruncLE B S hS) (hPq := perfectQcoh B S hS) (h09JB := tag09JB B S hS)
     (hGEt := perfectTensorGE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS) (h06 := tag06UQ B S hS) (h08F3 := tag08F3 B S hS)
+    (hT := tensorHomDiagonalPerfect B S hS) (h08F3 := tag08F3 B S hS)
     (h09M8 := tag09M8 B S hS) (hsuppT := supportTriangulated B S hS) (h0AEC := tag0AEC B S hS)
     (h0AED := tag0AED B S hS) (h0GFD := tag0GFD B S hS) f hf hXqc adjY E hE hEpc
 

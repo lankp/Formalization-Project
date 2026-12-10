@@ -105,19 +105,19 @@ theorem fFOrEquivOn_fibreTransform_comp_iff (equiv : Bool)
     (baseChangeKernelCompIso f₁ f₂ t s K)
 
 /-- **Iterated base change, on `D_qc`** (`fFOrEquivOn_fibreTransform_comp_iff`; Stacks 08F4). -/
-theorem fFOrEquivOn_dqc_fibreTransform_comp_iff (h08F4 : Tag08F4Input B S hS) (equiv : Bool)
+theorem fFOrEquivOn_dqc_fibreTransform_comp_iff (equiv : Bool)
     (K : D B S hS (pullback f₁ f₂)) :
     FFOrEquivOn equiv (Dqc _) (Dqc _)
         (fibreTransform (pullback.snd f₁ t) (pullback.snd f₂ t) s (baseChangeKernel f₁ f₂ t K)) ↔
       FFOrEquivOn equiv (Dqc _) (Dqc _) (fibreTransform f₁ f₂ (s ≫ t) K) :=
   fFOrEquivOn_fibreTransform_comp_iff f₁ f₂ t s equiv (fun X => Dqc X)
     (fun X => Supported.isClosedUnderIsomorphisms_qcohDerived X)
-    (fun e E hE => h08F4 e.hom E hE) K
+    (fun e E hE => AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S
+      hS e.hom E hE) K
 
 /-- **Iterated base change, on `D^b_coh`** (`fFOrEquivOn_fibreTransform_comp_iff`; an
 isomorphism is flat, Stacks 08H4). -/
-theorem fFOrEquivOn_dbCoh_fibreTransform_comp_iff (h08F4 : Tag08F4Input B S hS)
-    (hex : Conservative.FlatPullbackExactInput B S hS)
+theorem fFOrEquivOn_dbCoh_fibreTransform_comp_iff
     (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS) (equiv : Bool)
     (K : D B S hS (pullback f₁ f₂)) :
     FFOrEquivOn equiv (DbCoh _) (DbCoh _)
@@ -126,7 +126,7 @@ theorem fFOrEquivOn_dbCoh_fibreTransform_comp_iff (h08F4 : Tag08F4Input B S hS)
   fFOrEquivOn_fibreTransform_comp_iff f₁ f₂ t s equiv (fun X => DbCoh X)
     (fun _ => ⟨fun e h =>
       ⟨Perfectness.dbqc_of_iso e h.1, Properness.isPseudoCoherent_of_iso e h.2⟩⟩)
-    (fun e _ hE => dbCoh_pull_iso e h08F4 hex h08H4 hE) K
+    (fun e _ hE => dbCoh_pull_iso e h08H4 hE) K
 
 /-- The fibre transform only depends on the morphism `t` through its value. -/
 theorem fFOrEquivOn_fibreTransform_congr {t t' : T ⟶ S'} (h : t = t') (equiv : Bool)
@@ -154,12 +154,9 @@ theorem isRelPerfOver_baseChangeKernel_congr {t t' : T ⟶ S'} (h : t = t')
 
 section RelativelyPerfect
 
-variable (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS)
-  (hex : Conservative.FlatPullbackExactInput B S hS)
-  (hsupp : Conservative.FlatPullbackSupportInput B S hS)
-  (hempty : LP26.SupportEmptyInput B S hS)
+variable (hempty : LP26.SupportEmptyInput B S hS)
 
-include h08F4 h08F5 hex hsupp hempty in
+include hempty in
 /-- **Relative perfectness is invariant under isomorphisms of morphisms**: for isomorphisms
 `ψ : Y' ≅ Y`, `φ : X' ≅ X` with `f' ≫ φ = ψ ≫ f`, if `E` is `f`-perfect then `Lψ^*E` is
 `f'`-perfect (GL26 Proposition 4.6, `prop:relative_perfect_smooth_locality_descent`, for the
@@ -167,12 +164,13 @@ square of `ψ⁻¹` and `φ⁻¹`). -/
 theorem isRelativelyPerfect_pull_of_isoSquare {Y X Y' X' : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (f' : Y' ⟶ X') (ψ : Y' ≅ Y) (φ : X' ≅ X) (w : f' ≫ φ.hom = ψ.hom ≫ f) {E : D B S hS Y}
     (h : IsRelativelyPerfect f E) : IsRelativelyPerfect f' ((pull ψ.hom).obj E) := by
-  refine RelPerfect.isRelativelyPerfect_of_pull h08F4 h08F5 hex hsupp hempty f' φ.inv ψ.inv f ?_
+  refine RelPerfect.isRelativelyPerfect_of_pull hempty f' φ.inv ψ.inv f ?_
     (isFlatHom_of_iso φ.symm) (isFlatHom_of_iso ψ.symm) (isSurjective_of_iso ψ.symm)
-    (h08F4 ψ.hom E h.1) (RelPerfect.isRelativelyPerfect_of_iso (pullInvPullIso ψ E).symm h)
+    (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS ψ.hom E
+      h.1) (RelPerfect.isRelativelyPerfect_of_iso (pullInvPullIso ψ E).symm h)
   rw [Iso.inv_comp_eq, ← Category.assoc, ← w, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
-include h08F4 h08F5 hex hsupp hempty in
+include hempty in
 /-- **Iterated base change and relative perfectness over `Y₁`**: if `L((s ≫ t)')^*K` is
 relatively perfect over `Y₁ ×_{S'} U`, then `L(s')^*L(t')^*K` is relatively perfect over
 `(Y₁ ×_{S'} T) ×_T U`. -/
@@ -183,10 +181,10 @@ theorem isRelPerfOverFst_baseChangeKernel_comp {K : D B S hS (pullback f₁ f₂
       (baseChangeKernel (pullback.snd f₁ t) (pullback.snd f₂ t) s
         (baseChangeKernel f₁ f₂ t K)) :=
   RelPerfect.isRelativelyPerfect_of_iso (baseChangeKernelCompIso f₁ f₂ t s K).symm
-    (isRelativelyPerfect_pull_of_isoSquare h08F4 h08F5 hex hsupp hempty _ _ (cubeIso f₁ f₂ t s)
+    (isRelativelyPerfect_pull_of_isoSquare hempty _ _ (cubeIso f₁ f₂ t s)
       (pullbackLeftPullbackSndIso f₁ t s) (cubeIso_hom_fst f₁ f₂ t s).symm h)
 
-include h08F4 h08F5 hex hsupp hempty in
+include hempty in
 /-- **Iterated base change and relative perfectness over `Y₂`**; as
 `isRelPerfOverFst_baseChangeKernel_comp`. -/
 theorem isRelPerfOverSnd_baseChangeKernel_comp {K : D B S hS (pullback f₁ f₂)}
@@ -196,7 +194,7 @@ theorem isRelPerfOverSnd_baseChangeKernel_comp {K : D B S hS (pullback f₁ f₂
       (baseChangeKernel (pullback.snd f₁ t) (pullback.snd f₂ t) s
         (baseChangeKernel f₁ f₂ t K)) :=
   RelPerfect.isRelativelyPerfect_of_iso (baseChangeKernelCompIso f₁ f₂ t s K).symm
-    (isRelativelyPerfect_pull_of_isoSquare h08F4 h08F5 hex hsupp hempty _ _ (cubeIso f₁ f₂ t s)
+    (isRelativelyPerfect_pull_of_isoSquare hempty _ _ (cubeIso f₁ f₂ t s)
       (pullbackLeftPullbackSndIso f₂ t s) (cubeIso_hom_snd f₁ f₂ t s).symm h)
 
 end RelativelyPerfect

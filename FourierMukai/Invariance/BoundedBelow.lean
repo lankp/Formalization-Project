@@ -82,10 +82,10 @@ theorem dminusCoh_shift (hiso : LP26.CoherentOfIsoInput B S hS) {X : AlgebraicSp
 section Noetherian
 
 variable (h61 : ExistsIsGEIffHomShiftEqZeroStatement B S hS)
-  (h06 : Tag06UQInput B S hS) (hsuppT : SupportTriangulatedInput B S hS)
+  (hsuppT : SupportTriangulatedInput B S hS)
   (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS)
   (h09M8 : LP26.Tag09M8Input B S hS) (hPq : LP26.PerfectQcohInput B S hS)
-  (h08F5 : Tag08F5Input B S hS) (hGEt : PerfectTensorGEInput B S hS)
+  (hGEt : PerfectTensorGEInput B S hS)
   (hLEt : PerfectTensorLEInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (h08IK : Properness.Tag08IKInput B S hS)
   (hiso : LP26.CoherentOfIsoInput B S hS)
@@ -108,7 +108,7 @@ theorem dbCoh_iff_dminusCoh_and_isGE (hX : IsNoetherianSpace hZ X) (E : D B S hS
 
 variable [(Dqc X).IsTriangulated]
 
-include h61 h06 hsuppT h0AEC h0AED h09M8 hPq h08F5 hGEt hLEt hO h08IK in
+include h61 hsuppT h0AEC h0AED h09M8 hPq hGEt hLEt hO h08IK in
 /-- **Boundedness below is intrinsic in `D^-_coh(X)`**, for `X` Noetherian: `F ∈ D^-_coh(X)` is
 bounded below iff for every `G ∈ D^-_coh(X)`, `Hom(G[t], F) = 0` for `t ≫ 0`.  "⇐" is GL26
 Lemma 6.1 (`lem:boundedness_via_coaisle`) for a compact generator of `D_qc(X)`. -/
@@ -118,10 +118,10 @@ theorem homBoundedBelow_dminusCoh_iff (hX : IsNoetherianSpace hZ X)
       ∃ a : ℤ, F.obj.IsGE a := by
   constructor
   · intro h
-    obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc h06 hsuppT h0AEC h0AED h09M8 X hX.1 hZ hX.2.1
+    obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc hsuppT h0AEC h0AED h09M8 X hX.1 hZ hX.2.1
     let P' : (Dqc X).FullSubcategory := P
     have hPp : Perf X P'.obj := (h09M8 hZ X hX.1 hX.2.1 P).1 hP.1
-    have hPd : DbCoh X P'.obj := perf_le_dbCoh hPq h08F5 hGEt hLEt hO hX.1 _ hPp
+    have hPd : DbCoh X P'.obj := perf_le_dbCoh hPq hGEt hLEt hO hX.1 _ hPp
     obtain ⟨i, hi⟩ := h P' ((dbCoh_iff_dminusCoh_and_isGE h08IK hZ hX _).1 hPd).1
     refine (h61 hZ X hX.1 hX.2.1 P hP ((Dqc X).ι.obj F) F.property).2
       ⟨max 0 i, le_max_left _ _, fun t ht => ?_⟩
@@ -147,10 +147,10 @@ end Noetherian
 section Equivalence
 
 variable (h61 : ExistsIsGEIffHomShiftEqZeroStatement B S hS)
-  (h06 : Tag06UQInput B S hS) (hsuppT : SupportTriangulatedInput B S hS)
+  (hsuppT : SupportTriangulatedInput B S hS)
   (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS)
   (h09M8 : LP26.Tag09M8Input B S hS) (hPq : LP26.PerfectQcohInput B S hS)
-  (h08F5 : Tag08F5Input B S hS) (hGEt : PerfectTensorGEInput B S hS)
+  (hGEt : PerfectTensorGEInput B S hS)
   (hLEt : PerfectTensorLEInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (h08IK : Properness.Tag08IKInput B S hS)
   (hiso : LP26.CoherentOfIsoInput B S hS)
@@ -159,7 +159,7 @@ variable (h61 : ExistsIsGEIffHomShiftEqZeroStatement B S hS)
   (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.CommShift ℤ]
   [Φ.PreservesZeroMorphisms]
 
-include h61 h06 hsuppT h0AEC h0AED h09M8 hPq h08F5 hGEt hLEt hO h08IK hiso in
+include h61 hsuppT h0AEC h0AED h09M8 hPq hGEt hLEt hO h08IK hiso in
 /-- **Remark 2.6, (2) ⇒ (3)** (`rmk:equivalences_induced`): for Noetherian algebraic spaces
 `Y₁`, `Y₂` and `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` commuting with shifts, if `Φ` restricts to an equivalence
 `D^-_coh(Y₁) ⟶ D^-_coh(Y₂)`, then it restricts to an equivalence `D^b_coh(Y₁) ⟶ D^b_coh(Y₂)`. -/
@@ -175,14 +175,14 @@ theorem isEquivalenceOn_dbCoh_of_dminusCoh (hY₁ : IsNoetherianSpace hZ Y₁)
       DminusCoh Y₁ A.obj ∧
         homBoundedBelow (fun G : (Dqc Y₁).FullSubcategory => DminusCoh Y₁ G.obj) A :=
     funext fun A => propext ((dbCoh_iff_dminusCoh_and_isGE h08IK hZ hY₁ A.obj).trans
-      (and_congr Iff.rfl (homBoundedBelow_dminusCoh_iff h61 h06 hsuppT h0AEC h0AED h09M8 hPq
-        h08F5 hGEt hLEt hO h08IK hZ hY₁ A).symm))
+      (and_congr Iff.rfl (homBoundedBelow_dminusCoh_iff h61 hsuppT h0AEC h0AED h09M8 hPq
+        hGEt hLEt hO h08IK hZ hY₁ A).symm))
   have e₂ : (fun A : (Dqc Y₂).FullSubcategory => DbCoh Y₂ A.obj) = fun A =>
       DminusCoh Y₂ A.obj ∧
         homBoundedBelow (fun G : (Dqc Y₂).FullSubcategory => DminusCoh Y₂ G.obj) A :=
     funext fun A => propext ((dbCoh_iff_dminusCoh_and_isGE h08IK hZ hY₂ A.obj).trans
-      (and_congr Iff.rfl (homBoundedBelow_dminusCoh_iff h61 h06 hsuppT h0AEC h0AED h09M8 hPq
-        h08F5 hGEt hLEt hO h08IK hZ hY₂ A).symm))
+      (and_congr Iff.rfl (homBoundedBelow_dminusCoh_iff h61 hsuppT h0AEC h0AED h09M8 hPq
+        hGEt hLEt hO h08IK hZ hY₂ A).symm))
   rw [e₁, e₂]
   exact key
 

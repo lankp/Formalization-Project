@@ -2,13 +2,13 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.AlgebraicSpace.Inputs
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackSheafHomMap
 
 /-!
 # Tagged AxiomMath inputs for the internal Hom of GL26 §2.2
 
-Conventions of `FourierMukai/AlgebraicSpace/Inputs.lean` (CLAUDE.md rule 2,
+Conventions of `results/STACKS_POLICY.md` (CLAUDE.md rule 2,
 `results/STACKS_POLICY.md`): each input is a `Prop` whose statement is the AxiomMath statement
 verbatim, discharged in `FourierMukaiFull` by the AxiomMath declaration named in its docstring.
 

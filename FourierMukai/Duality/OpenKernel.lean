@@ -2,6 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Reflexivity.Basic
 import FourierMukai.Duality.Kill
 import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
 import FourierMukai.WeakApproximability.AlgebraicSpace.LocallySmall
@@ -170,8 +171,10 @@ theorem openKernel :
       ((pullPushAdj v).homEquiv _ _).symm.injective (hz.eq_of_src _ _)
     rw [hh, h0, zero_comp]
   have hEqc : Spaces.Dqc X ((push v).obj ((pull v).obj E.obj)) :=
-    tag08FA B S hS v hvqc (isQuasiSeparated_of_isOpenImmersion v hv) _
-      (tag08F4 B S hS v E.obj E.property)
+    AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS v hvqc
+      (isQuasiSeparated_of_isOpenImmersion v hv) _
+      (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS v E.obj
+        E.property)
   obtain ⟨Z', hZ', ⟨eZ⟩⟩ := (Spaces.Dqc X).ext_of_isTriangulatedClosed₃' _ hT E.property hEqc
   have hCqc : Spaces.Dqc X C := Spaces.Kernels.Dqc_of_iso eZ.symm hZ'
   have hz : IsZero C := (hPgen ⟨C, hCqc⟩ hCT).2 fun n g => hPC n g

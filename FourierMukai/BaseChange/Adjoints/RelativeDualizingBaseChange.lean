@@ -93,8 +93,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable (hassoc : PullTensorAssocInput B S hS) (h08F4 : Tag08F4Input B S hS)
-  (h08F5 : Tag08F5Input B S hS)
+variable (hassoc : PullTensorAssocInput B S hS)
 
 /-- The tensorator of the monoidal functor `Lg^*` (`pullMonoidal`) is the inverse of the
 isomorphism of Stacks 07A4. -/
@@ -118,36 +117,36 @@ theorem homEquiv_symm_qcHomPullbackMap {X X' : AlgebraicSpaces B S hS} (g : X' �
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QX' : D B S hS X' ⥤ (Dqc X').FullSubcategory} (adjX' : (Dqc X').ι ⊣ QX')
     (E G : (Dqc X).FullSubcategory) :
-    letI := monoidalDqc X h08F5; letI := monoidalDqc X' h08F5
-    letI := pullQcMonoidal hassoc h08F4 h08F5 g
-    ((tensorQcRightQcHomAdj h08F5 adjX' ((pullQc h08F4 g).obj E)).homEquiv _ _).symm
-        (qcHomPullbackMap h08F4 g adjX adjX' E G) =
-      μ (pullQc h08F4 g) ((qcHom adjX E).obj G) E ≫
-        (pullQc h08F4 g).map ((tensorQcRightQcHomAdj h08F5 adjX E).counit.app G) := by
-  let := monoidalDqc X h08F5; let := monoidalDqc X' h08F5
-  let := pullQcMonoidal hassoc h08F4 h08F5 g
+    letI := monoidalDqc X; letI := monoidalDqc X'
+    letI := pullQcMonoidal hassoc g
+    ((tensorQcRightQcHomAdj adjX' ((pullQc g).obj E)).homEquiv _ _).symm
+        (qcHomPullbackMap g adjX adjX' E G) =
+      μ (pullQc g) ((qcHom adjX E).obj G) E ≫
+        (pullQc g).map ((tensorQcRightQcHomAdj adjX E).counit.app G) := by
+  let := monoidalDqc X; let := monoidalDqc X'
+  let := pullQcMonoidal hassoc g
   apply (Dqc X').ι.map_injective
   rw [ι_map_homEquiv_symm]
   erw [qcHomPullbackMap_comp_counit]
   change transpose _ = _
   erw [transpose_pull_map_comp]
   have h1 : transpose (adjX.counit.app (sheafHomObj E.obj G.obj)) =
-      (Dqc X).ι.map ((tensorQcRightQcHomAdj h08F5 adjX E).counit.app G) := by
+      (Dqc X).ι.map ((tensorQcRightQcHomAdj adjX E).counit.app G) := by
     rw [ι_map_counit_tensorQcRightQcHomAdj, transpose, Adjunction.homEquiv_counit]
     rfl
-  have h2 : (μ (pullQc h08F4 g) ((qcHom adjX E).obj G) E).hom =
+  have h2 : (μ (pullQc g) ((qcHom adjX E).obj G) E).hom =
       (pullTensor g ((qcHom adjX E).obj G).obj E.obj).inv :=
     pullMonoidal_μ hassoc g _ _
   rw [h1]
-  change _ = (μ (pullQc h08F4 g) ((qcHom adjX E).obj G) E).hom ≫ _
+  change _ = (μ (pullQc g) ((qcHom adjX E).obj G) E).hom ≫ _
   rw [h2]
   rfl
 
-variable (h08FA : Tag08FAInput B S hS) (h0E55 : Duality.Tag0E55Input B S hS)
+variable (h0E55 : Duality.Tag0E55Input B S hS)
   {hZ : B.Contains (⊤_ Scheme.{u})}
   {Y X X' Y' : Sp B S hS hZ} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y}
   (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-  (hθ : IsIso ((dqcPullPushData hZ h08F4 h08FA).theta (commSq_of_isPullback sq)))
+  (hθ : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq)))
   {QY : D B S hS Y.obj ⥤ (Dqc Y.obj).FullSubcategory} (adjY : (Dqc Y.obj).ι ⊣ QY)
   {QY' : D B S hS Y'.obj ⥤ (Dqc Y'.obj).FullSubcategory} (adjY' : (Dqc Y'.obj).ι ⊣ QY')
 
@@ -157,31 +156,31 @@ variable (h08FA : Tag08FAInput B S hS) (h0E55 : Duality.Tag0E55Input B S hS)
 `L(g')^*𝐑𝓗om(E, f^×𝒪) ⊗ L(g')^*E ≅ L(g')^*(𝐑𝓗om(E, f^×𝒪) ⊗ E) ⟶ L(g')^*f^×𝒪 ⟶ (f')^×Lg^*𝒪 ≅
 (f')^×𝒪`. -/
 theorem homEquiv_symm_relativeDualBaseChange (E : (Dqc Y.obj).FullSubcategory) :
-    letI := monoidalDqc Y.obj h08F5; letI := monoidalDqc Y'.obj h08F5
-    letI := pullQcMonoidal hassoc h08F4 h08F5 g'.hom
-    ((tensorQcRightQcHomAdj h08F5 adjY' ((pullQc h08F4 g'.hom).obj E)).homEquiv _ _).symm
-        (relativeDualBaseChange h08F4 h08FA h0E55 sq hθ adjY adjY' E) =
-      μ (pullQc h08F4 g'.hom)
-          ((qcHom adjY E).obj ((upperTimes h08FA h0E55 f).obj (structureQcObj X.obj))) E ≫
-        (pullQc h08F4 g'.hom).map ((tensorQcRightQcHomAdj h08F5 adjY E).counit.app
-          ((upperTimes h08FA h0E55 f).obj (structureQcObj X.obj))) ≫
-        (upperTimesBeta h08F4 h08FA h0E55 sq hθ).app (structureQcObj X.obj) ≫
-        (upperTimes h08FA h0E55 f').map (pullStructureQcIso h08F4 g.hom).hom := by
-  let := monoidalDqc Y.obj h08F5; let := monoidalDqc Y'.obj h08F5
-  let := pullQcMonoidal hassoc h08F4 h08F5 g'.hom
+    letI := monoidalDqc Y.obj; letI := monoidalDqc Y'.obj
+    letI := pullQcMonoidal hassoc g'.hom
+    ((tensorQcRightQcHomAdj adjY' ((pullQc g'.hom).obj E)).homEquiv _ _).symm
+        (relativeDualBaseChange h0E55 sq hθ adjY adjY' E) =
+      μ (pullQc g'.hom)
+          ((qcHom adjY E).obj ((upperTimes h0E55 f).obj (structureQcObj X.obj))) E ≫
+        (pullQc g'.hom).map ((tensorQcRightQcHomAdj adjY E).counit.app
+          ((upperTimes h0E55 f).obj (structureQcObj X.obj))) ≫
+        (upperTimesBeta h0E55 sq hθ).app (structureQcObj X.obj) ≫
+        (upperTimes h0E55 f').map (pullStructureQcIso g.hom).hom := by
+  let := monoidalDqc Y.obj; let := monoidalDqc Y'.obj
+  let := pullQcMonoidal hassoc g'.hom
   unfold relativeDualBaseChange
-  rw [Adjunction.homEquiv_naturality_right_symm, homEquiv_symm_qcHomPullbackMap hassoc h08F4 h08F5]
+  rw [Adjunction.homEquiv_naturality_right_symm, homEquiv_symm_qcHomPullbackMap hassoc]
   exact Category.assoc _ _ _
 
 /-- The adjunction `Lf^* ⊣ Rf_*` of `dqcPullPushData` on `D_qc` is `pullQcPushQcAdj` (both have the
 counit of `D(𝒪)`). -/
 theorem adj_eq_pullQcPushQcAdj {Y X : Sp B S hS hZ} (f : Y ⟶ X) :
-    ((dqcPullPushData hZ h08F4 h08FA).adj f : pullQc h08F4 f.hom ⊣
-      pushQc h08FA f.hom (isQcqsHom f).qc (isQcqsHom f).qs) =
-      QuasiPerfect.pullQcPushQcAdj h08F4 h08FA f.hom (isQcqsHom f).qc (isQcqsHom f).qs := by
+    ((dqcPullPushData hZ).adj f : pullQc f.hom ⊣
+      pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs) =
+      QuasiPerfect.pullQcPushQcAdj f.hom (isQcqsHom f).qc (isQcqsHom f).qs := by
   apply Adjunction.ext_counit
   ext M
-  exact (QuasiPerfectRest.pullQcPushQcAdj_counit_app_hom h08F4 h08FA f.hom _ _ M).symm
+  exact (QuasiPerfectRest.pullQcPushQcAdj_counit_app_hom f.hom _ _ M).symm
 
 variable (hbraid : PullTensorBraidingInput B S hS) (h08IN : BaseChange.Tag08INInput B S hS)
 
@@ -191,19 +190,19 @@ include hassoc hbraid h08IN in
 `adj_eq_pullQcPushQcAdj`). -/
 theorem isIso_projectionFormulaMap_dqcPullPushData {T U : Sp B S hS hZ} (k : T ⟶ U)
     (K : (Dqc T.obj).FullSubcategory) (Z : (Dqc U.obj).FullSubcategory) :
-    letI := monoidalDqc T.obj h08F5; letI := monoidalDqc U.obj h08F5
-    letI := pullQcMonoidal hassoc h08F4 h08F5 k.hom
-    IsIso (MonoidalProjectionFormula.projectionFormulaMap (F := pullQc h08F4 k.hom)
-      (G := pushQc h08FA k.hom (isQcqsHom k).qc (isQcqsHom k).qs)
-      ((dqcPullPushData hZ h08F4 h08FA).adj k) K Z) := by
-  let := monoidalDqc T.obj h08F5; let := monoidalDqc U.obj h08F5
-  let := (symmetricDqc T.obj h08F5).toBraidedCategory
-  let := (symmetricDqc U.obj h08F5).toBraidedCategory
-  let := pullQcBraided hassoc hbraid h08F4 h08F5 k.hom
+    letI := monoidalDqc T.obj; letI := monoidalDqc U.obj
+    letI := pullQcMonoidal hassoc k.hom
+    IsIso (MonoidalProjectionFormula.projectionFormulaMap (F := pullQc k.hom)
+      (G := pushQc k.hom (isQcqsHom k).qc (isQcqsHom k).qs)
+      ((dqcPullPushData hZ).adj k) K Z) := by
+  let := monoidalDqc T.obj; let := monoidalDqc U.obj
+  let := (symmetricDqc T.obj).toBraidedCategory
+  let := (symmetricDqc U.obj).toBraidedCategory
+  let := pullQcBraided hassoc hbraid k.hom
   have : ∀ (I : (Dqc T.obj).FullSubcategory) (L : (Dqc U.obj).FullSubcategory),
-      IsIso (projectionMapRight (QuasiPerfect.pullQcPushQcAdj h08F4 h08FA k.hom
+      IsIso (projectionMapRight (QuasiPerfect.pullQcPushQcAdj k.hom
         (isQcqsHom k).qc (isQcqsHom k).qs) I L) :=
-    isIso_projectionMapRight hassoc hbraid h08F4 h08F5 h08FA h08IN k.hom _ _
+    isIso_projectionMapRight hassoc hbraid h08IN k.hom _ _
   rw [adj_eq_pullQcPushQcAdj]
   exact isIso_projectionFormulaMap _ K Z
 
@@ -211,7 +210,7 @@ variable (hcomp : PullTensorCompInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (hT : TensorHomDiagonalPerfectInput B S hS) (h0A8A : Tag0A8AInput B S hS)
 
 set_option maxRecDepth 10000 in
-include hassoc h08F5 hbraid hcomp hA h08IN hT h0A8A in
+include hassoc hbraid hcomp hA h08IN hT h0A8A in
 /-- **GL26 Lemma 9.2, `R f'_*(θ_K)` is an isomorphism**
 (`lem:base_change_relative_dualizing_complex`, the step of the proof through diagram
   `diag:relative_dual_base_change_compatibility`): for
@@ -231,38 +230,38 @@ of `β_□ = mate(θ_□⁻¹)`, Stacks 0E5L); so it is invertible (fact (a)).  
 (`homEquiv_symm_relativeDualBaseChange`, Stacks 08JF).  The projection maps are invertible by Stacks
 08IN (`isIso_projectionFormulaMap_dqcPullPushData`).  `β_□` is not assumed invertible. -/
 theorem isIso_pushQc_map_relativeDualBaseChange (K : (Dqc Y.obj).FullSubcategory)
-    (hK : Perf X.obj ((pushQc h08FA f.hom (isQcqsHom f).qc (isQcqsHom f).qs).obj K).obj) :
-    IsIso ((pushQc h08FA f'.hom (isQcqsHom f').qc (isQcqsHom f').qs).map
-      (relativeDualBaseChange h08F4 h08FA h0E55 sq hθ adjY adjY' K)) := by
-  let := monoidalDqc X.obj h08F5; let := monoidalDqc Y.obj h08F5
-  let := monoidalDqc X'.obj h08F5; let := monoidalDqc Y'.obj h08F5
-  let := (symmetricDqc X.obj h08F5).toBraidedCategory
-  let := (symmetricDqc Y.obj h08F5).toBraidedCategory
-  let := (symmetricDqc X'.obj h08F5).toBraidedCategory
-  let := (symmetricDqc Y'.obj h08F5).toBraidedCategory
-  let := pullQcBraided hassoc hbraid h08F4 h08F5 f.hom
-  let := pullQcBraided hassoc hbraid h08F4 h08F5 f'.hom
-  let := pullQcMonoidal hassoc h08F4 h08F5 g.hom
-  let := pullQcMonoidal hassoc h08F4 h08F5 g'.hom
-  let _ : ExactPairing ((pushQc h08FA f.hom (isQcqsHom f).qc (isQcqsHom f).qs).obj K)
+    (hK : Perf X.obj ((pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs).obj K).obj) :
+    IsIso ((pushQc f'.hom (isQcqsHom f').qc (isQcqsHom f').qs).map
+      (relativeDualBaseChange h0E55 sq hθ adjY adjY' K)) := by
+  let := monoidalDqc X.obj; let := monoidalDqc Y.obj
+  let := monoidalDqc X'.obj; let := monoidalDqc Y'.obj
+  let := (symmetricDqc X.obj).toBraidedCategory
+  let := (symmetricDqc Y.obj).toBraidedCategory
+  let := (symmetricDqc X'.obj).toBraidedCategory
+  let := (symmetricDqc Y'.obj).toBraidedCategory
+  let := pullQcBraided hassoc hbraid f.hom
+  let := pullQcBraided hassoc hbraid f'.hom
+  let := pullQcMonoidal hassoc g.hom
+  let := pullQcMonoidal hassoc g'.hom
+  let _ : ExactPairing ((pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs).obj K)
       (Mates.dualQc h0A8A _ hK) :=
-    Mates.exactPairingDqc hT h08F5 h0A8A _ hK
-  have := isIso_projectionFormulaMap_dqcPullPushData hassoc h08F4 h08F5 h08FA hbraid h08IN f
-  have := isIso_projectionFormulaMap_dqcPullPushData hassoc h08F4 h08F5 h08FA hbraid h08IN f'
-  have := isMonoidal_lam_qc hassoc hcomp hA h08F4 h08F5 h08FA (commSq_of_isPullback sq)
-  exact isIso_map_of_mates (F := pullQc h08F4 f.hom)
-    (G := pushQc h08FA f.hom (isQcqsHom f).qc (isQcqsHom f).qs)
-    ((dqcPullPushData hZ h08F4 h08FA).adj f) (upperTimesAdj h08F4 h08FA h0E55 f)
-    (F' := pullQc h08F4 f'.hom) (G' := pushQc h08FA f'.hom (isQcqsHom f').qc (isQcqsHom f').qs)
-    ((dqcPullPushData hZ h08F4 h08FA).adj f') (upperTimesAdj h08F4 h08FA h0E55 f')
-    (u := pullQc h08F4 g.hom) (v := pullQc h08F4 g'.hom)
-    ((dqcPullPushData hZ h08F4 h08FA).lam (commSq_of_isPullback sq)).hom hθ
-    (pullStructureQcIso h08F4 g.hom)
-    (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj h08F5 adjY K) _)
-    (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj h08F5 adjY' _) _)
-    (relativeDualBaseChange h08F4 h08FA h0E55 sq hθ adjY adjY' K)
+    Mates.exactPairingDqc hT h0A8A _ hK
+  have := isIso_projectionFormulaMap_dqcPullPushData hassoc hbraid h08IN f
+  have := isIso_projectionFormulaMap_dqcPullPushData hassoc hbraid h08IN f'
+  have := isMonoidal_lam_qc hassoc hcomp hA (commSq_of_isPullback sq)
+  exact isIso_map_of_mates (F := pullQc f.hom)
+    (G := pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs)
+    ((dqcPullPushData hZ).adj f) (upperTimesAdj h0E55 f)
+    (F' := pullQc f'.hom) (G' := pushQc f'.hom (isQcqsHom f').qc (isQcqsHom f').qs)
+    ((dqcPullPushData hZ).adj f') (upperTimesAdj h0E55 f')
+    (u := pullQc g.hom) (v := pullQc g'.hom)
+    ((dqcPullPushData hZ).lam (commSq_of_isPullback sq)).hom hθ
+    (pullStructureQcIso g.hom)
+    (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj adjY K) _)
+    (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj adjY' _) _)
+    (relativeDualBaseChange h0E55 sq hθ adjY adjY' K)
     ((Adjunction.homEquiv_counit _ _ _ _).symm.trans
-      (homEquiv_symm_relativeDualBaseChange hassoc h08F4 h08F5 h08FA h0E55 sq hθ adjY adjY' K))
+      (homEquiv_symm_relativeDualBaseChange hassoc h0E55 sq hθ adjY adjY' K))
     (Mates.dualQc h0A8A _ hK)
 
 set_option maxRecDepth 10000 in
@@ -275,49 +274,49 @@ isomorphism.  GL26: as `P₀` is dualizable, `𝐑𝓗om(E, f^×𝒪) ⊗ P₀ �
 (`isIso_pushQc_map_relativeDualBaseChange`). -/
 theorem isIso_pushQc_map_whiskerRight_relativeDualBaseChange (E : (Dqc Y.obj).FullSubcategory)
     (P₀ : (Dqc Y.obj).FullSubcategory) (hP₀ : Perf Y.obj P₀.obj)
-    (hK : Perf X.obj ((pushQc h08FA f.hom (isQcqsHom f).qc (isQcqsHom f).qs).obj
-      ((tensorQc h08F5 (dualQc h0A8A P₀ hP₀)).obj E)).obj) :
-    letI := monoidalDqc Y'.obj h08F5
-    IsIso ((pushQc h08FA f'.hom (isQcqsHom f').qc (isQcqsHom f').qs).map
-      (relativeDualBaseChange h08F4 h08FA h0E55 sq hθ adjY adjY' E ▷
-        (pullQc h08F4 g'.hom).obj P₀)) := by
-  let := monoidalDqc X.obj h08F5; let := monoidalDqc Y.obj h08F5
-  let := monoidalDqc X'.obj h08F5; let := monoidalDqc Y'.obj h08F5
-  let := (symmetricDqc X.obj h08F5).toBraidedCategory
-  let := (symmetricDqc Y.obj h08F5).toBraidedCategory
-  let := (symmetricDqc X'.obj h08F5).toBraidedCategory
-  let := (symmetricDqc Y'.obj h08F5).toBraidedCategory
-  let := pullQcBraided hassoc hbraid h08F4 h08F5 f.hom
-  let := pullQcBraided hassoc hbraid h08F4 h08F5 f'.hom
-  let := pullQcMonoidal hassoc h08F4 h08F5 g.hom
-  let := pullQcMonoidal hassoc h08F4 h08F5 g'.hom
-  let := Mates.exactPairingDqc hT h08F5 h0A8A P₀ hP₀
+    (hK : Perf X.obj ((pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs).obj
+      ((tensorQc (dualQc h0A8A P₀ hP₀)).obj E)).obj) :
+    letI := monoidalDqc Y'.obj
+    IsIso ((pushQc f'.hom (isQcqsHom f').qc (isQcqsHom f').qs).map
+      (relativeDualBaseChange h0E55 sq hθ adjY adjY' E ▷
+        (pullQc g'.hom).obj P₀)) := by
+  let := monoidalDqc X.obj; let := monoidalDqc Y.obj
+  let := monoidalDqc X'.obj; let := monoidalDqc Y'.obj
+  let := (symmetricDqc X.obj).toBraidedCategory
+  let := (symmetricDqc Y.obj).toBraidedCategory
+  let := (symmetricDqc X'.obj).toBraidedCategory
+  let := (symmetricDqc Y'.obj).toBraidedCategory
+  let := pullQcBraided hassoc hbraid f.hom
+  let := pullQcBraided hassoc hbraid f'.hom
+  let := pullQcMonoidal hassoc g.hom
+  let := pullQcMonoidal hassoc g'.hom
+  let := Mates.exactPairingDqc hT h0A8A P₀ hP₀
   let _ : ExactPairing (dualQc h0A8A P₀ hP₀) P₀ := BraidedCategory.exactPairing_swap _ _
-  exact isIso_map_whiskerRight_of_isIso_map (pullQc h08F4 g'.hom)
-    (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj h08F5 adjY E) _)
-    (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj h08F5 adjY' _) _)
-    (relativeDualBaseChange h08F4 h08FA h0E55 sq hθ adjY adjY' E) _
+  exact isIso_map_whiskerRight_of_isIso_map (pullQc g'.hom)
+    (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj adjY E) _)
+    (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj adjY' _) _)
+    (relativeDualBaseChange h0E55 sq hθ adjY adjY' E) _
     ((Adjunction.homEquiv_counit _ _ _ _).symm.trans
-      (homEquiv_symm_relativeDualBaseChange hassoc h08F4 h08F5 h08FA h0E55 sq hθ adjY adjY' E))
+      (homEquiv_symm_relativeDualBaseChange hassoc h0E55 sq hθ adjY adjY' E))
     (dualQc h0A8A P₀ hP₀) P₀
-    (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj h08F5 adjY _) _)
-    (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj h08F5 adjY' _) _)
-    (relativeDualBaseChange h08F4 h08FA h0E55 sq hθ adjY adjY'
-      ((tensorQc h08F5 (dualQc h0A8A P₀ hP₀)).obj E))
+    (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj adjY _) _)
+    (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj adjY' _) _)
+    (relativeDualBaseChange h0E55 sq hθ adjY adjY'
+      ((tensorQc (dualQc h0A8A P₀ hP₀)).obj E))
     ((Adjunction.homEquiv_counit _ _ _ _).symm.trans
-      (homEquiv_symm_relativeDualBaseChange hassoc h08F4 h08F5 h08FA h0E55 sq hθ adjY adjY' _))
-    (pushQc h08FA f'.hom (isQcqsHom f').qc (isQcqsHom f').qs)
-    (isIso_pushQc_map_relativeDualBaseChange hassoc h08F4 h08F5 h08FA h0E55 sq hθ adjY adjY'
-      hbraid h08IN hcomp hA hT h0A8A ((tensorQc h08F5 (dualQc h0A8A P₀ hP₀)).obj E) hK)
+      (homEquiv_symm_relativeDualBaseChange hassoc h0E55 sq hθ adjY adjY' _))
+    (pushQc f'.hom (isQcqsHom f').qc (isQcqsHom f').qs)
+    (isIso_pushQc_map_relativeDualBaseChange hassoc h0E55 sq hθ adjY adjY'
+      hbraid h08IN hcomp hA hT h0A8A ((tensorQc (dualQc h0A8A P₀ hP₀)).obj E) hK)
 
-variable (h06 : Tag06UQInput B S hS) (hsuppT : Supported.SupportTriangulatedInput B S hS)
+variable (hsuppT : Supported.SupportTriangulatedInput B S hS)
   (h0AEC : Supported.Tag0AECInput B S hS) (h0AED : Supported.Tag0AEDInput B S hS)
   (h0GFD : Supported.Tag0GFDInput B S hS) (h09M8 : LP26.Tag09M8Input B S hS)
   (hPq : LP26.PerfectQcohInput B S hS) (hpb : LP26.PullbackSupportInput B S hS)
   (hpp : LP26.PerfectPullbackInput B S hS)
 
 set_option maxRecDepth 10000 in
-include hassoc h08F5 hbraid h08IN hcomp hA hT h0A8A h06 hsuppT h0AEC h0AED h0GFD h09M8 hPq hpp in
+include hassoc hbraid h08IN hcomp hA hT h0A8A hsuppT h0AEC h0AED h0GFD h09M8 hPq hpp in
 /-- **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`), from Lemma A.7
 (`lem:pullback_compact_generator`, `PullbackCompactGeneratorStatement`) and Lemma 5.7
 (`lem:f_perf_implies_perf_preserved`, `Properness.IsQuasiPerfectOfIsRelativelyPerfectStatement`):
@@ -340,26 +339,26 @@ a compact generator of `D_qc(Y')` (Lemma A.7, `isCompactGeneratorQc_pullQc`), an
 **The proof does not use Lemma 9.1**: `β_□` is not assumed invertible.  The flatness of `f` is not
 used beyond the hypothesis `hθ` (`θ_□` invertible by flat base change, Stacks 08IR), as in GL26. -/
 theorem isIso_relativeDualBaseChange_of_pullbackCompactGenerator (hA7 :
-    PullbackCompactGeneratorStatement h08F4 hpb)
+    PullbackCompactGeneratorStatement hpb)
     (h57 : Properness.IsQuasiPerfectOfIsRelativelyPerfectStatement (B := B) (S := S) (hS := hS)) :
-    RelativeDualBaseChangeStatement h08F4 h08FA h0E55 := by
+    RelativeDualBaseChangeStatement h0E55 := by
   intro hZ Y X X' Y' f g f' g' sq hX hY _ _ hfp _ hg hθ QY adjY QY' adjY' E hE hrel
-  obtain ⟨P, hP⟩ := BoxGeneration.exists_isCompactGeneratorQc h06 hsuppT h0AEC h0AED h09M8 Y.obj
+  obtain ⟨P, hP⟩ := BoxGeneration.exists_isCompactGeneratorQc hsuppT h0AEC h0AED h09M8 Y.obj
     Y.property.1 hZ Y.property.2
   let P₀ : (Dqc Y.obj).FullSubcategory := P
   have hP₀ : Perf Y.obj P₀.obj := (h09M8 hZ Y.obj Y.property.1 Y.property.2 P).1 hP.1
   have hqp : IsQuasiPerfect f.hom E.obj := h57 hZ f.hom hX hY hfp E.obj hE.2 hrel
-  have hK : Perf X.obj ((pushQc h08FA f.hom (isQcqsHom f).qc (isQcqsHom f).qs).obj
-      ((tensorQc h08F5 (dualQc h0A8A P₀ hP₀)).obj E)).obj :=
+  have hK : Perf X.obj ((pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs).obj
+      ((tensorQc (dualQc h0A8A P₀ hP₀)).obj E)).obj :=
     RingedSite.IsPerfect.of_iso _ (hqp.2 _ (perf_dual hP₀))
       ((push f.hom).mapIso (((tensorBraiding Y.obj).app E.obj).app (dual P₀.obj)))
   have hg' : Statements.IsQuasiAffineHom g'.hom :=
     IsQuasiAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom B S hS sq.flip) hg
-  have hP' := isCompactGeneratorQc_pullQc h08F4 hpb h06 hsuppT h0AED h09M8 hpp hA7 hZ
+  have hP' := isCompactGeneratorQc_pullQc hpb hsuppT h0AED h09M8 hpp hA7 hZ
     Y'.property.1 Y'.property.2 Y.property.1 Y.property.2 g'.hom hg' P hP
-  exact isIso_of_isIso_pushTensor h08F5 h08FA h06 hsuppT h0AED h0GFD h09M8 hPq hZ f'.hom
+  exact isIso_of_isIso_pushTensor hsuppT h0AED h0GFD h09M8 hPq hZ f'.hom
     (isQcqsHom f') _ hP' _
-    (isIso_pushQc_map_whiskerRight_relativeDualBaseChange hassoc h08F4 h08F5 h08FA h0E55 sq hθ
+    (isIso_pushQc_map_whiskerRight_relativeDualBaseChange hassoc h0E55 sq hθ
       adjY adjY' hbraid h08IN hcomp hA hT h0A8A E P₀ hP₀ hK)
 
 end RelativeFM.Spaces.BaseChangeAdjoints

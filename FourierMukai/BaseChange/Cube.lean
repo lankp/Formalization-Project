@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.CategoricalPreliminaries.Mates.Basic
 import FourierMukai.Scheme.FMCube
-import FourierMukai.AlgebraicSpace.Inputs
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.NonVacuity
 import FourierMukai.BaseChange.Inputs
 import FourierMukai.BaseChange.PullPush
@@ -52,7 +52,9 @@ and Lemmas 6.11 and 10.1 are stated objectwise on `D_qc`.
   `isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (08IR), `torIndependent_of_isFlat_left`
   and `TorIndependent.symm`), which gives Lemma 10.1 as printed
   (`SpacesVerified.isIso_beta_app_of_qcqs`).
-* Stacks 08F4, 08F5 (`Tag08F4Input`, `Tag08F5Input`, `FourierMukai/AlgebraicSpace/Inputs.lean`): the
+* Stacks 08F4, 08F5 (`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`FourierMukai/AlgebraicSpace/DqcFunctors.lean`): the
   objects at which flat base change and the projection formula are applied lie in `D_qc`.
 
 ## Rendering
@@ -94,7 +96,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 
 /- `pullPseudofunctor` is a `def` (see its docstring); the proofs of this file read its components
 through instance search, so it is reducible here. -/
@@ -310,13 +311,15 @@ theorem projectionFormulaQc_of (h : Tag08INInput B S hS) (hqc : IsQuasiCompact B
 
 /-- The components of `α^K` at objects of `D_qc(Y₁)` are invertible, for `K ∈ D_qc(Y₁₂)`. -/
 theorem isIso_alpha_app (h : ∀ E : D B S hS C.Y₁₂, Dqc C.Y₁₂ E →
-      IsIso (((tensorPullPushData B S hS).theta C.sq₂).app E)) (h4 : Tag08F4Input B S hS)
-    (h5 : Tag08F5Input B S hS) {K : D B S hS C.Y₁₂} (hK : Dqc C.Y₁₂ K) {E : D B S hS C.Y₁}
+      IsIso (((tensorPullPushData B S hS).theta C.sq₂).app E))
+    {K : D B S hS C.Y₁₂} (hK : Dqc C.Y₁₂ K) {E : D B S hS C.Y₁}
     (hE : Dqc C.Y₁ E) : IsIso ((C.alpha (tensorPullPushData B S hS) K).app E) := by
   have : IsIso (((tensorPullPushData B S hS).theta C.sq₂).app
       (((tensorPullPushData B S hS).tensorRight C.Y₁₂ K).obj
         (((tensorPullPushData B S hS).pull C.f'₂).obj E))) :=
-    h _ (h5 C.Y₁₂ _ _ (h4 C.f'₂ E hE) hK)
+    h _ (AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor C.Y₁₂ _ _
+      (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS C.f'₂ E
+      hE) hK)
   have : IsIso ((TwoSquare.hComp ((tensorPullPushData B S hS).pullTensorRight C.t' K).hom
       ((tensorPullPushData B S hS).theta C.sq₂)).app
         (((tensorPullPushData B S hS).pull C.f'₂).obj E)) := isIso_hComp_app _ _ _
@@ -330,10 +333,10 @@ invertible at every object of `D_qc(Y₁)`; i.e. it restricts to a natural isomo
 `Y₁₂T = Y₁₂ ×_{Y₂} Y₂T` (`flatBaseChangeRightQc_of_isFlat`, used by `isIso_alpha_app_of_isFlat`),
 Stacks 08F4 and 08F5. -/
 theorem isIso_alpha_app_of_flatBaseChangeRightQc (h : ∀ E : D B S hS C.Y₁₂, Dqc C.Y₁₂ E →
-      IsIso (((tensorPullPushData B S hS).theta C.sq₂).app E)) (h4 : Tag08F4Input B S hS)
-    (h5 : Tag08F5Input B S hS) {K : D B S hS C.Y₁₂} (hK : Dqc C.Y₁₂ K) :
+      IsIso (((tensorPullPushData B S hS).theta C.sq₂).app E))
+    {K : D B S hS C.Y₁₂} (hK : Dqc C.Y₁₂ K) :
     ∀ E : D B S hS C.Y₁, Dqc C.Y₁ E → IsIso ((C.alpha (tensorPullPushData B S hS) K).app E) :=
-  fun _ hE => isIso_alpha_app C h h4 h5 hK hE
+  fun _ hE => isIso_alpha_app C h hK hE
 
 /-- **Lemma 6.11** (`lem:fm_cube_flat_base_change_natural_isomorphism`) for algebraic spaces: for
 the cube obtained by base change along `t` (`FMCube`) with `p₂ = f'₁ : Y₁ ×_S Y₂ ⟶ Y₂` flat,
@@ -342,12 +345,12 @@ quasi-compact and quasi-separated, and `K ∈ D_qc(Y₁ ×_S Y₂)`, `α^K : L t
 with the tagged inputs 0A1K/08IR (`FlatBaseChangeInput`), 0D6D (`CompIsoAgreeInput`), 08F4, 08F5.
 The unconditional form is `SpacesVerified.isIso_alpha_app_of_isFlat_unconditional`. -/
 theorem isIso_alpha_app_of_isFlat (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS)
-    (h4 : Tag08F4Input B S hS) (h5 : Tag08F5Input B S hS) (hfl : IsFlat B S hS C.f'₁.hom)
+    (hfl : IsFlat B S hS C.f'₁.hom)
     (hqc : IsQuasiCompact B S hS C.f'₁.hom) (hqs : IsQuasiSeparated B S hS C.f'₁.hom)
     {K : D B S hS C.Y₁₂} (hK : Dqc C.Y₁₂ K) :
     ∀ E : D B S hS C.Y₁, Dqc C.Y₁ E → IsIso ((C.alpha (tensorPullPushData B S hS) K).app E) :=
   isIso_alpha_app_of_flatBaseChangeRightQc C (flatBaseChangeRightQc_of_isFlat C hF hA hfl hqc hqs)
-      h4 h5 hK
+      hK
 
 /-- **Lemma 10.1** (`lem:fm_cube_pullback_natural_isomorphism`) for algebraic spaces: in the
 situation of Setup 2.20, for `K ∈ D_qc(Y₁ ×_S Y₂)` the natural transformation
@@ -361,12 +364,14 @@ theorem isIso_beta_app_of_projectionFormulaQc (h : ∀ E : D B S hS C.Y₁T, Dqc
       IsIso (((tensorPullPushData B S hS).theta C.sq₁).app E))
     (hp : ∀ K : D B S hS C.Y₁₂, Dqc C.Y₁₂ K → ∀ E : D B S hS C.Y₁₂T, Dqc C.Y₁₂T E →
       IsIso (((tensorPullPushData B S hS).projMap C.t' K).app E))
-    (h4 : Tag08F4Input B S hS) {K : D B S hS C.Y₁₂} (hK : Dqc C.Y₁₂ K) :
+    {K : D B S hS C.Y₁₂} (hK : Dqc C.Y₁₂ K) :
     ∀ E : D B S hS C.Y₁T, Dqc C.Y₁T E → IsIso ((C.beta (tensorPullPushData B S hS) K).app E) := by
   intro E hE
   have : IsIso (((tensorPullPushData B S hS).theta C.sq₁).app E) := h E hE
   have : IsIso (((tensorPullPushData B S hS).projMap C.t' K).app
-      (((tensorPullPushData B S hS).pull C.g'₂).obj E)) := hp K hK _ (h4 C.g'₂ E hE)
+      (((tensorPullPushData B S hS).pull C.g'₂).obj E)) := hp K hK _
+        (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS C.g'₂ E
+        hE)
   have : IsIso ((TwoSquare.vComp ((tensorPullPushData B S hS).projMap C.t' K)
       ((tensorPullPushData B S hS).rho C.sq₂).hom).app
         (((tensorPullPushData B S hS).pull C.g'₂).obj E)) := isIso_vComp_app _ _ _
@@ -385,10 +390,10 @@ whole derived categories.  The statement as printed is `SpacesVerified.isIso_bet
   "flat base change for one face as a hypothesis"]
 theorem isIso_beta_app_of_flatBaseChangeLeftQc (h : ∀ E : D B S hS C.Y₁T, Dqc C.Y₁T E →
       IsIso (((tensorPullPushData B S hS).theta C.sq₁).app E)) (hIN : Tag08INInput B S hS)
-    (h4 : Tag08F4Input B S hS) (hqc : IsQuasiCompact B S hS C.t'.hom)
+    (hqc : IsQuasiCompact B S hS C.t'.hom)
     (hqs : IsQuasiSeparated B S hS C.t'.hom) {K : D B S hS C.Y₁₂} (hK : Dqc C.Y₁₂ K) :
     ∀ E : D B S hS C.Y₁T, Dqc C.Y₁T E → IsIso ((C.beta (tensorPullPushData B S hS) K).app E) :=
-  isIso_beta_app_of_projectionFormulaQc C h (projectionFormulaQc_of C hIN hqc hqs) h4 hK
+  isIso_beta_app_of_projectionFormulaQc C h (projectionFormulaQc_of C hIN hqc hqs) hK
 
 /-- **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`) for algebraic spaces: `β^K`
 is the right mate of `α^K` (no input; `FMCube.mateEquiv_alpha_eq_beta` for `tensorPullPushData`). -/
@@ -461,20 +466,20 @@ lemma isZero_zeroObj : Limits.IsZero (zeroObj X) :=
   Classical.choose_spec (Limits.HasZeroObject.zero (C := D B S hS X))
 
 /-- Lemma 6.11 applies to the identity cube, at a zero kernel. -/
-theorem isIso_alpha_app_id (h4 : Tag08F4Input B S hS) (h5 : Tag08F5Input B S hS) :
+theorem isIso_alpha_app_id :
     ∀ E : D B S hS X, Dqc X E → IsIso (((constFMCube (AlgebraicSpaces B S hS) X).alpha
       (tensorPullPushData B S hS) (zeroObj X)).app E) :=
   isIso_alpha_app_of_flatBaseChangeRightQc (constFMCube (AlgebraicSpaces B S hS) X)
-      (constFMCube_flatBaseChangeRightQc X) h4 h5
+      (constFMCube_flatBaseChangeRightQc X)
     (Dqc_of_isZero (isZero_zeroObj X))
 
 /-- Lemma 10.1 applies to the identity cube, at a zero kernel. -/
-theorem isIso_beta_app_id (h4 : Tag08F4Input B S hS) :
+theorem isIso_beta_app_id :
     ∀ E : D B S hS X, Dqc X E → IsIso (((constFMCube (AlgebraicSpaces B S hS) X).beta
       (tensorPullPushData B S hS) (zeroObj X)).app E) :=
   isIso_beta_app_of_projectionFormulaQc (constFMCube (AlgebraicSpaces B S hS) X)
       (constFMCube_flatBaseChangeLeftQc X)
-    (constFMCube_projectionFormulaQc X) h4 (Dqc_of_isZero (isZero_zeroObj X))
+    (constFMCube_projectionFormulaQc X) (Dqc_of_isZero (isZero_zeroObj X))
 
 end NonVacuity
 

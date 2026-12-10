@@ -2,6 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Mates.MonoidalPseudofunctor
 import FourierMukai.Equivalence.AdjointBaseChange
 import FourierMukai.BaseChange.Adjoints.AdjointKernel
 
@@ -148,8 +149,7 @@ end Hypotheses
 
 section AsPrinted
 
-variable (h4 : Tag08F4Input B S hS) (h5 : Tag08F5Input B S hS) (hFA : Tag08FAInput B S hS)
-  (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS)
+variable (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS) (hIN : Tag08INInput B S hS)
   (hN : ProperNoetherianInput B S hS) (h073B : LP26.Tag073BInput B S hS)
@@ -169,11 +169,11 @@ theorem isIso_alphaQc_betaQc_and_mateEquiv_eq_of_setup (hS' : IsNoetherianSpace 
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {K : D B S hS (pullback f₁ f₂)}
     (hK : Dqc (pullback f₁ f₂) K) :
     let hC := pushQcqs_setupCube hN h073B h073B2 hZ f₁ f₂ t hS' hT hf₁ hf₂
-    IsIso (alphaQc h4 h5 hFA hC hK) ∧ IsIso (betaQc h4 h5 hFA hC hK) ∧
-      mateEquiv (adjQc h4 hFA (setupCube f₁ f₂ t).t₁ hC.qc_t₁ hC.qs_t₁)
-          (adjQc h4 hFA (setupCube f₁ f₂ t).t₂ hC.qc_t₂ hC.qs_t₂) (alphaQc h4 h5 hFA hC hK) =
-        betaQc h4 h5 hFA hC hK :=
-  isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat h4 h5 hFA
+    IsIso (alphaQc hC hK) ∧ IsIso (betaQc hC hK) ∧
+      mateEquiv (adjQc (setupCube f₁ f₂ t).t₁ hC.qc_t₁ hC.qs_t₁)
+          (adjQc (setupCube f₁ f₂ t).t₂ hC.qc_t₂ hC.qs_t₂) (alphaQc hC hK) =
+        betaQc hC hK :=
+  isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat
     (pushQcqs_setupCube hN h073B h073B2 hZ f₁ f₂ t hS' hT hf₁ hf₂) hK hF hA h08IR hTF hTS hIN
     (isFlat_setupCube_f'₁ f₁ f₂ t hfl₁) (isFlat_setupCube_f'₂ f₁ f₂ t hfl₂)
     (isQuasiCompact_setupCube_t' hN h073B hZ f₁ f₂ t hS' hT hf₁ hf₂)
@@ -200,15 +200,15 @@ theorem isIso_leftMate_alphaQc_rightAdjointKernel (hS' : IsNoetherianSpace hZ S'
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q) :
     let hC := pushQcqs_setupCube hN h073B h073B2 hZ f₁ f₂ t hS' hT hf₁ hf₂
     let hC' := pushQcqs_swapCube_setupCube hN h073B h073B2 hZ f₁ f₂ t hS' hT hf₁ hf₂
-    let Kr := BaseChangeAdjoints.rightAdjointKernel hFA h0E55 f₁ f₂ hp adjZ K
-    ∀ (adj : PhiQc h4 h5 hFA hC K.property ⊣ PhiQc h4 h5 hFA hC' Kr.property)
-      (adj' : PhiTQc h4 h5 hFA hC K.property ⊣ PhiTQc h4 h5 hFA hC' Kr.property),
-      IsIso ((mateEquiv adj adj').symm (alphaQc h4 h5 hFA hC' Kr.property)) := by
+    let Kr := BaseChangeAdjoints.rightAdjointKernel h0E55 f₁ f₂ hp adjZ K
+    ∀ (adj : PhiQc hC K.property ⊣ PhiQc hC' Kr.property)
+      (adj' : PhiTQc hC K.property ⊣ PhiTQc hC' Kr.property),
+      IsIso ((mateEquiv adj adj').symm (alphaQc hC' Kr.property)) := by
   intro _ _ _ adj adj'
-  exact isIso_mateEquiv_symm_alphaQc h4 h5 hFA hF hA h08IR hTF hTS hIN (setupCube f₁ f₂ t)
+  exact isIso_mateEquiv_symm_alphaQc hF hA h08IR hTF hTS hIN (setupCube f₁ f₂ t)
       (pushQcqs_setupCube hN h073B h073B2 hZ f₁ f₂ t hS' hT hf₁ hf₂)
       (pushQcqs_swapCube_setupCube hN h073B h073B2 hZ f₁ f₂ t hS' hT hf₁ hf₂) K.property
-      (BaseChangeAdjoints.rightAdjointKernel hFA h0E55 f₁ f₂ hp adjZ K).property
+      (BaseChangeAdjoints.rightAdjointKernel h0E55 f₁ f₂ hp adjZ K).property
       (isFlat_setupCube_f'₁ f₁ f₂ t hfl₁) (isFlat_setupCube_f'₂ f₁ f₂ t hfl₂)
       (isQuasiCompact_setupCube_t' hN h073B hZ f₁ f₂ t hS' hT hf₁ hf₂)
       (isQuasiSeparated_setupCube_t' hN h073B2 hZ f₁ f₂ t hT hf₁ hf₂) adj adj'

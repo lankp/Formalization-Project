@@ -3,7 +3,10 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.BaseChange.Inputs
-import FourierMukai.AlgebraicSpace.Conservative.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
+import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
+import FourierMukai.Statements.Notions
+import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineComposition
 import FourierMukai.RelativelyQuasiPerfect.Inputs
 import StacksFrontier.AlgebraicGeometry.Spaces.Affine
 import StacksFrontier.AlgebraicGeometry.Spaces.Separated
@@ -14,7 +17,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.Separated
 Guisado Villalgordo–Lank (GL26), §4 (`sec:relative_perfect`): the AxiomMath theorems outside the
 `FourierMukaiSpaces` import list that `FourierMukai/RelativelyPerfect/` uses and that are not
 already tagged elsewhere in the tree, each stated verbatim (conventions of
-`FourierMukai/AlgebraicSpace/Inputs.lean`, CLAUDE.md rule 2, `results/STACKS_POLICY.md`) and
+`results/STACKS_POLICY.md`, CLAUDE.md rule 2, `results/STACKS_POLICY.md`) and
 discharged in `FourierMukaiFull` by the declaration it names.
 
 * `AffinePushIsLEInput` — Stacks: 08F7, 073H; AxiomMath declaration:
@@ -33,15 +36,20 @@ closure, so they cannot be imported into `FourierMukaiSpaces`; the second is 566
 closure. `AffineSeparatedInput` is used only for non-vacuity
 (`FourierMukai/RelativelyPerfect/NonVacuity.lean`).
 
-The other inputs used by `FourierMukai/RelativelyPerfect/` are already in the tree: `Tag06UQInput`,
-`Tag08F4Input`, `Tag08F5Input`, `Tag08FAInput` (`FourierMukai/AlgebraicSpace/Inputs.lean`);
+The other inputs used by `FourierMukai/RelativelyPerfect/` are already in the tree:
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` (`results/STACKS_POLICY.md`);
 `LP26.Tag08FABoundInput`, `LP26.OpenImmersionCounitInput`, `LP26.SupportEmptyInput`,
 `LP26.Tag073BInput`, `LP26.Tag073BTwoInput`, `LP26.QuasiCompactSourceInput`
 (`FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`);
 `Supported.AffineQuasiSeparatedInput` (`FourierMukai/AlgebraicSpace/Supported/Inputs.lean`);
-`Conservative.FlatPullbackExactInput`, `Conservative.FlatPullbackSupportInput`,
-`Conservative.AffinePushforwardConservativeInput`
-(`FourierMukai/AlgebraicSpace/Conservative/Inputs.lean`); `QuasiPerfect.QcohTruncLEInput`,
+the AxiomMath theorems
+`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
+`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
+`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`;
+`QuasiPerfect.QcohTruncLEInput`,
 `QuasiPerfect.StructureSheafQcohInput` (`FourierMukai/RelativelyQuasiPerfect/Inputs.lean`);
 `BaseChange.FlatBaseChangeInput`, `BaseChange.Tag08INInput` (`FourierMukai/BaseChange/Inputs.lean`).
 
@@ -83,16 +91,16 @@ quasi-coherent cohomology sheaves, `E ∈ D^{≤ c}` implies `RF E ∈ D^{≤ c}
 c hE` (`Spaces/QuasicoherentDerivedPushforwardAffine.lean`), verbatim. -/
 def AffinePushIsLEInput : Prop :=
   ∀ {W Y : AlgebraicSpaces B S hS} (g : W ⟶ Y)
-    (RF : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (RF : DerivedCategory (Space.Modules.{u, u} B S hS W.1 W.2) ⥤
+      DerivedCategory (Space.Modules.{u, u} B S hS Y.1 Y.2))
     (α : (modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
     [RF.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))]
+      (HomotopyCategory.quasiIso (Space.Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))]
     (_hg : IsAffineHom B S hS g.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (E : DerivedCategory (Space.Modules.{u, u} B S hS W.1 W.2))
     (_hqc : ∀ q : ℤ, ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS W.1 W.2) q).obj E).IsQuasicoherentOnSite)
+      (Space.Modules.{u, u} B S hS W.1 W.2) q).obj E).IsQuasicoherentOnSite)
     (c : ℤ) (_hE : E.IsLE c), (RF.obj E).IsLE c
 
 /-- **Stacks 08GB (4)**: a morphism from an affine algebraic space to a separated algebraic

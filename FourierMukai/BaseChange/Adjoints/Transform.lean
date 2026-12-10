@@ -87,8 +87,11 @@ Lemma 5.15 and are not rendered.
 
 ## Inputs
 
-`Mates.PullTensorAssocInput`, `Mates.PullTensorBraidingInput`, `Spaces.Tag08F4Input`,
-`Spaces.Tag08F5Input`, `Spaces.Tag08FAInput`, `BaseChange.Tag08INInput`, `Duality.Tag0E55Input`;
+`Mates.PullTensorAssocInput`, `Mates.PullTensorBraidingInput`,
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `BaseChange.Tag08INInput`,
+`Duality.Tag0E55Input`;
 for `transformLeftAdj` and `baseChangeTransformLeftAdjOfIsIso`, those of
 `QuasiPerfectRest.pushTensorQcHomDualizingAdjPullTensor`.
 
@@ -122,7 +125,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})}
 
 variable (hassoc : PullTensorAssocInput B S hS) (hbraid : PullTensorBraidingInput B S hS)
-  (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS) (h08FA : Tag08FAInput B S hS)
   (h08IN : Tag08INInput B S hS) (h0E55 : Tag0E55Input B S hS)
 
 variable {Z Y₁ Y₂ : AlgebraicSpaces B S hS} (p₁ : Z ⟶ Y₁) (p₂ : Z ⟶ Y₂)
@@ -132,7 +134,7 @@ kernel `K ∈ D_qc(Z)` on a span `p₁ : Z ⟶ Y₁`, `p₂ : Z ⟶ Y₂` (GL26 
 `setup:fm_cube_pullback`). -/
 def transform (hp₂qc : IsQuasiCompact B S hS p₂.hom) (hp₂qs : IsQuasiSeparated B S hS p₂.hom)
     (K : (Dqc Z).FullSubcategory) : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory :=
-  pullQc h08F4 p₁ ⋙ tensorQcRight h08F5 K ⋙ pushQc h08FA p₂ hp₂qc hp₂qs
+  pullQc p₁ ⋙ tensorQcRight K ⋙ pushQc p₂ hp₂qc hp₂qs
 
 /-- **`Φ_K ⊣ R(p₁)_* 𝐑𝓗om(K, p₂^×(-))`** on `D_qc` (GL26, proof of Proposition 9.3,
 `prop:right_adjoint_pullback`): the composite of `L(p₁)^* ⊣ R(p₁)_*`, `- ⊗^L K ⊣ 𝐑𝓗om(K, -)`
@@ -140,10 +142,10 @@ and `R(p₂)_* ⊣ p₂^×`. -/
 def transformAdj (hp₁qc : IsQuasiCompact B S hS p₁.hom) (hp₁qs : IsQuasiSeparated B S hS p₁.hom)
     (hp₂ : IsQcqsHom hZ p₂) {Q : D B S hS Z ⥤ (Dqc Z).FullSubcategory} (adjZ : (Dqc Z).ι ⊣ Q)
     (K : (Dqc Z).FullSubcategory) :
-    transform h08F4 h08F5 h08FA p₁ p₂ hp₂.qc hp₂.qs K ⊣
-      upperTimes h08FA h0E55 p₂ hp₂ ⋙ qcHom adjZ K ⋙ pushQc h08FA p₁ hp₁qc hp₁qs :=
-  (pullQcPushQcAdj h08F4 h08FA p₁ hp₁qc hp₁qs).comp
-    ((tensorQcRightQcHomAdj h08F5 adjZ K).comp (upperTimesAdj h08FA h0E55 p₂ hp₂))
+    transform p₁ p₂ hp₂.qc hp₂.qs K ⊣
+      upperTimes h0E55 p₂ hp₂ ⋙ qcHom adjZ K ⋙ pushQc p₁ hp₁qc hp₁qs :=
+  (pullQcPushQcAdj p₁ hp₁qc hp₁qs).comp
+    ((tensorQcRightQcHomAdj adjZ K).comp (upperTimesAdj h0E55 p₂ hp₂))
 
 variable {hp₂ : IsQcqsHom hZ p₂} {Q : D B S hS Z ⥤ (Dqc Z).FullSubcategory}
   (adjZ : (Dqc Z).ι ⊣ Q) (K : (Dqc Z).FullSubcategory)
@@ -153,16 +155,16 @@ variable {hp₂ : IsQcqsHom hZ p₂} {Q : D B S hS Z ⥤ (Dqc Z).FullSubcategory
 `Φ_K ⊣ (A ↦ R(p₁)_*(K' ⊗^L L(p₂)^*A))` on `D_qc`. -/
 def transformAdjOfIso (hp₁qc : IsQuasiCompact B S hS p₁.hom)
     (hp₁qs : IsQuasiSeparated B S hS p₁.hom)
-    (h512 : ∀ A : (Dqc Y₂).FullSubcategory, IsIso (tensorComparisonQc hassoc hbraid h08F4 h08F5
-      h08FA h08IN p₂ h0E55 hp₂ adjZ K (structureQcObj Y₂) A))
+    (h512 : ∀ A : (Dqc Y₂).FullSubcategory, IsIso (tensorComparisonQc hassoc hbraid
+      h08IN p₂ h0E55 hp₂ adjZ K (structureQcObj Y₂) A))
     (K' : (Dqc Z).FullSubcategory)
-    (e : K' ≅ (qcHom adjZ K).obj ((upperTimes h08FA h0E55 p₂ hp₂).obj (structureQcObj Y₂))) :
-    transform h08F4 h08F5 h08FA p₁ p₂ hp₂.qc hp₂.qs K ⊣
-      pullQc h08F4 p₂ ⋙ tensorQc h08F5 K' ⋙ pushQc h08FA p₁ hp₁qc hp₁qs :=
-  (transformAdj h08F4 h08F5 h08FA h0E55 p₁ p₂ hp₁qc hp₁qs hp₂ adjZ K).ofNatIsoRight
-    (isoWhiskerRight ((qcHomUpperTimesIso hassoc hbraid h08F4 h08F5 h08FA h08IN h0E55 p₂ adjZ K
-        h512).symm ≪≫ isoWhiskerLeft (pullQc h08F4 p₂)
-          (tensorQcMapIso h08F5 e.symm)) (pushQc h08FA p₁ hp₁qc hp₁qs))
+    (e : K' ≅ (qcHom adjZ K).obj ((upperTimes h0E55 p₂ hp₂).obj (structureQcObj Y₂))) :
+    transform p₁ p₂ hp₂.qc hp₂.qs K ⊣
+      pullQc p₂ ⋙ tensorQc K' ⋙ pushQc p₁ hp₁qc hp₁qs :=
+  (transformAdj h0E55 p₁ p₂ hp₁qc hp₁qs hp₂ adjZ K).ofNatIsoRight
+    (isoWhiskerRight ((qcHomUpperTimesIso hassoc hbraid h08IN h0E55 p₂ adjZ K
+        h512).symm ≪≫ isoWhiskerLeft (pullQc p₂)
+          (tensorQcMapIso e.symm)) (pushQc p₁ hp₁qc hp₁qs))
 
 /-- **The left adjoint of an integral transform** (GL26, proof of Lemma 9.5): from an
 adjunction `R(p₁)_*(- ⊗^L K₀) ⊣ K ⊗^L L(p₁)^*(-)` (Theorem 5.18 for `(p₁, K)`, with
@@ -172,14 +174,14 @@ adjunction `R(p₁)_*(- ⊗^L K₀) ⊣ K ⊗^L L(p₁)^*(-)` (Theorem 5.18 for 
 def transformLeftAdjOfIso (hp₁qc : IsQuasiCompact B S hS p₁.hom)
     (hp₁qs : IsQuasiSeparated B S hS p₁.hom) (hp₂qc : IsQuasiCompact B S hS p₂.hom)
     (hp₂qs : IsQuasiSeparated B S hS p₂.hom) (K K₀ K' : (Dqc Z).FullSubcategory)
-    (adj518 : tensorQcRight h08F5 K₀ ⋙ pushQc h08FA p₁ hp₁qc hp₁qs ⊣
-      pullQc h08F4 p₁ ⋙ tensorQc h08F5 K)
+    (adj518 : tensorQcRight K₀ ⋙ pushQc p₁ hp₁qc hp₁qs ⊣
+      pullQc p₁ ⋙ tensorQc K)
     (e : K' ≅ K₀) :
-    transform h08F4 h08F5 h08FA p₂ p₁ hp₁qc hp₁qs K' ⊣
-      pullQc h08F4 p₁ ⋙ tensorQc h08F5 K ⋙ pushQc h08FA p₂ hp₂qc hp₂qs :=
-  ((pullQcPushQcAdj h08F4 h08FA p₂ hp₂qc hp₂qs).comp adj518).ofNatIsoLeft
-    (isoWhiskerLeft (pullQc h08F4 p₂)
-      (isoWhiskerRight (tensorQcRightMapIso h08F5 e.symm) (pushQc h08FA p₁ hp₁qc hp₁qs)))
+    transform p₂ p₁ hp₁qc hp₁qs K' ⊣
+      pullQc p₁ ⋙ tensorQc K ⋙ pushQc p₂ hp₂qc hp₂qs :=
+  ((pullQcPushQcAdj p₂ hp₂qc hp₂qs).comp adj518).ofNatIsoLeft
+    (isoWhiskerLeft (pullQc p₂)
+      (isoWhiskerRight (tensorQcRightMapIso e.symm) (pushQc p₁ hp₁qc hp₁qs)))
 
 /-- **Lemma 9.5** (`lem:left_adjoint`), from Theorem 5.18: for a span `p₁ : Z ⟶ Y₁`,
 `p₂ : Z ⟶ Y₂` (`Z = Y₁ ×_S Y₂`, `p₁ = f'₂`, `p₂ = f'₁`), `K ∈ D_qc(Z)` and
@@ -190,13 +192,13 @@ for `(p₁, K)`, then `Φ_{K'} ⊣ Φ_K` on `D_qc`:
 pseudo-coherent and relatively perfect over `Y₁`, which gives `adj518`. -/
 def transformLeftAdjOfPushTensorAdj (hp₁ : IsQcqsHom hZ p₁) (hp₂qc : IsQuasiCompact B S hS p₂.hom)
     (hp₂qs : IsQuasiSeparated B S hS p₂.hom)
-    (adj518 : tensorQcRight h08F5 ((qcHom adjZ K).obj
-          ((upperTimes h08FA h0E55 p₁ hp₁).obj (structureQcObj Y₁))) ⋙
-        pushQc h08FA p₁ hp₁.qc hp₁.qs ⊣ pullQc h08F4 p₁ ⋙ tensorQc h08F5 K) :
-    transform h08F4 h08F5 h08FA p₂ p₁ hp₁.qc hp₁.qs
-        ((qcHom adjZ K).obj ((upperTimes h08FA h0E55 p₁ hp₁).obj (structureQcObj Y₁))) ⊣
-      pullQc h08F4 p₁ ⋙ tensorQc h08F5 K ⋙ pushQc h08FA p₂ hp₂qc hp₂qs :=
-  transformLeftAdjOfIso h08F4 h08F5 h08FA p₁ p₂ hp₁.qc hp₁.qs hp₂qc hp₂qs K _ _ adj518
+    (adj518 : tensorQcRight ((qcHom adjZ K).obj
+          ((upperTimes h0E55 p₁ hp₁).obj (structureQcObj Y₁))) ⋙
+        pushQc p₁ hp₁.qc hp₁.qs ⊣ pullQc p₁ ⋙ tensorQc K) :
+    transform p₂ p₁ hp₁.qc hp₁.qs
+        ((qcHom adjZ K).obj ((upperTimes h0E55 p₁ hp₁).obj (structureQcObj Y₁))) ⊣
+      pullQc p₁ ⋙ tensorQc K ⋙ pushQc p₂ hp₂qc hp₂qs :=
+  transformLeftAdjOfIso p₁ p₂ hp₁.qc hp₁.qs hp₂qc hp₂qs K _ _ adj518
     (Iso.refl _)
 
 /-! ### Lemma 9.5 with Theorem 5.18 -/
@@ -207,7 +209,7 @@ variable (h0CR4 : Tag0CR4Input B S hS) (h0A8A : Tag0A8AInput B S hS)
   (hGEt : Perfectness.PerfectTensorGEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
   (hT : TensorHomDiagonalPerfectInput B S hS)
-  (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
+  (h08F3 : Supported.Tag08F3Input B S hS)
   (h09M8 : LP26.Tag09M8Input B S hS) (hsuppT : Supported.SupportTriangulatedInput B S hS)
   (h0AEC : Supported.Tag0AECInput B S hS) (h0AED : Supported.Tag0AEDInput B S hS)
   (h0GFD : Supported.Tag0GFDInput B S hS)
@@ -232,13 +234,13 @@ printed is `SpacesVerified.BaseChangeAdjoints.exists_adjunction_leftAdjointKerne
 def transformLeftAdj (hp₁ : IsQcqsHom hZ p₁) (hY₁qc : IsQuasiCompactSpace B S hS Y₁.1)
     (hp₂qc : IsQuasiCompact B S hS p₂.hom) (hp₂qs : IsQuasiSeparated B S hS p₂.hom)
     (hK : IsQuasiPerfect p₁ K.obj) (hKpc : IsPseudoCoherent Z K.obj) :
-    transform h08F4 h08F5 h08FA p₂ p₁ hp₁.qc hp₁.qs
-        ((qcHom adjZ K).obj ((upperTimes h08FA h0E55 p₁ hp₁).obj (structureQcObj Y₁))) ⊣
-      pullQc h08F4 p₁ ⋙ tensorQc h08F5 K ⋙ pushQc h08FA p₂ hp₂qc hp₂qs :=
-  transformLeftAdjOfPushTensorAdj h08F4 h08F5 h08FA h0E55 p₁ p₂ adjZ K hp₁ hp₂qc hp₂qs
-    (pushTensorQcHomDualizingAdjPullTensor hassoc hbraid h08F4 h08F5 h08FA h0E55 h08IN h0CR4 h0A8A
+    transform p₂ p₁ hp₁.qc hp₁.qs
+        ((qcHom adjZ K).obj ((upperTimes h0E55 p₁ hp₁).obj (structureQcObj Y₁))) ⊣
+      pullQc p₁ ⋙ tensorQc K ⋙ pushQc p₂ hp₂qc hp₂qs :=
+  transformLeftAdjOfPushTensorAdj h0E55 p₁ p₂ adjZ K hp₁ hp₂qc hp₂qs
+    (pushTensorQcHomDualizingAdjPullTensor hassoc hbraid h0E55 h08IN h0CR4 h0A8A
         h08FAb htr hPq h09JB
-      hGEt hpt hT h06 h08F3 h09M8 hsuppT h0AEC h0AED h0GFD p₁ hp₁ hY₁qc adjZ K hK hKpc)
+      hGEt hpt hT h08F3 h09M8 hsuppT h0AEC h0AED h0GFD p₁ hp₁ hY₁qc adjZ K hK hKpc)
 
 /-! ### Proposition 9.3, Lemma 9.5, Proposition 9.6 -/
 
@@ -246,7 +248,7 @@ section Cube
 
 variable {Y X X' Y' W : Sp B S hS hZ} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y}
   (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-  (hθ : IsIso ((dqcPullPushData hZ h08F4 h08FA).theta (commSq_of_isPullback sq)))
+  (hθ : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq)))
   {QY : D B S hS Y.obj ⥤ (Dqc Y.obj).FullSubcategory} (adjY : (Dqc Y.obj).ι ⊣ QY)
   {QY' : D B S hS Y'.obj ⥤ (Dqc Y'.obj).FullSubcategory} (adjY' : (Dqc Y'.obj).ι ⊣ QY')
   (q : Y' ⟶ W) (K : (Dqc Y.obj).FullSubcategory)
@@ -264,17 +266,17 @@ on `D_qc`.  GL26 assumes Noetherian spaces, `f₁`, `f₂` proper flat, `t` quas
 pseudo-coherent and relatively perfect over `Y₂`; these give `h92` and `h512` (module
 docstring). -/
 def baseChangeTransformAdjOfIsIso
-    (h92 : IsIso (relativeDualBaseChange h08F4 h08FA h0E55 sq hθ adjY adjY' K))
-    (h512 : ∀ A : (Dqc X'.obj).FullSubcategory, IsIso (tensorComparisonQc hassoc hbraid h08F4
-      h08F5 h08FA h08IN f'.hom h0E55 (isQcqsHom f') adjY' ((pullQc h08F4 g'.hom).obj K)
+    (h92 : IsIso (relativeDualBaseChange h0E55 sq hθ adjY adjY' K))
+    (h512 : ∀ A : (Dqc X'.obj).FullSubcategory, IsIso (tensorComparisonQc hassoc hbraid
+      h08IN f'.hom h0E55 (isQcqsHom f') adjY' ((pullQc g'.hom).obj K)
       (structureQcObj X'.obj) A)) :
-    transform h08F4 h08F5 h08FA q.hom f'.hom (isQcqsHom f').qc (isQcqsHom f').qs
-        ((pullQc h08F4 g'.hom).obj K) ⊣
-      pullQc h08F4 f'.hom ⋙ tensorQc h08F5 ((pullQc h08F4 g'.hom).obj
-        ((qcHom adjY K).obj ((upperTimes h08FA h0E55 f).obj (structureQcObj X.obj)))) ⋙
-        pushQc h08FA q.hom (isQcqsHom q).qc (isQcqsHom q).qs :=
-  transformAdjOfIso hassoc hbraid h08F4 h08F5 h08FA h08IN h0E55 q.hom f'.hom
-    (hp₂ := isQcqsHom f') adjY' ((pullQc h08F4 g'.hom).obj K) (isQcqsHom q).qc (isQcqsHom q).qs
+    transform q.hom f'.hom (isQcqsHom f').qc (isQcqsHom f').qs
+        ((pullQc g'.hom).obj K) ⊣
+      pullQc f'.hom ⋙ tensorQc ((pullQc g'.hom).obj
+        ((qcHom adjY K).obj ((upperTimes h0E55 f).obj (structureQcObj X.obj)))) ⋙
+        pushQc q.hom (isQcqsHom q).qc (isQcqsHom q).qs :=
+  transformAdjOfIso hassoc hbraid h08IN h0E55 q.hom f'.hom
+    (hp₂ := isQcqsHom f') adjY' ((pullQc g'.hom).obj K) (isQcqsHom q).qc (isQcqsHom q).qs
     h512 _ (@asIso _ _ _ _ _ h92)
 
 /-- **Proposition 9.6** (`prop:left_adjoint_pullback`), from Lemma 9.2 and Theorem 5.18.  For a
@@ -286,17 +288,17 @@ fibered square `g' = t' : Y' ⟶ Y`, `f' = g'₂ : Y' ⟶ X'`, `f = f'₂ : Y �
 
 `(E ↦ R(g'₂)_*(L(g'₁)^*E ⊗^L L(t')^*K')) ⊣ (G ↦ R(g'₁)_*(L(t')^*K ⊗^L L(g'₂)^*G))`. -/
 def baseChangeTransformLeftAdjOfPushTensorAdj
-    (h92 : IsIso (relativeDualBaseChange h08F4 h08FA h0E55 sq hθ adjY adjY' K))
-    (adj518 : tensorQcRight h08F5 ((qcHom adjY' ((pullQc h08F4 g'.hom).obj K)).obj
-          ((upperTimes h08FA h0E55 f').obj (structureQcObj X'.obj))) ⋙
-        pushQc h08FA f'.hom (isQcqsHom f').qc (isQcqsHom f').qs ⊣
-      pullQc h08F4 f'.hom ⋙ tensorQc h08F5 ((pullQc h08F4 g'.hom).obj K)) :
-    transform h08F4 h08F5 h08FA q.hom f'.hom (isQcqsHom f').qc (isQcqsHom f').qs
-        ((pullQc h08F4 g'.hom).obj
-          ((qcHom adjY K).obj ((upperTimes h08FA h0E55 f).obj (structureQcObj X.obj)))) ⊣
-      pullQc h08F4 f'.hom ⋙ tensorQc h08F5 ((pullQc h08F4 g'.hom).obj K) ⋙
-        pushQc h08FA q.hom (isQcqsHom q).qc (isQcqsHom q).qs :=
-  transformLeftAdjOfIso h08F4 h08F5 h08FA f'.hom q.hom (isQcqsHom f').qc (isQcqsHom f').qs
+    (h92 : IsIso (relativeDualBaseChange h0E55 sq hθ adjY adjY' K))
+    (adj518 : tensorQcRight ((qcHom adjY' ((pullQc g'.hom).obj K)).obj
+          ((upperTimes h0E55 f').obj (structureQcObj X'.obj))) ⋙
+        pushQc f'.hom (isQcqsHom f').qc (isQcqsHom f').qs ⊣
+      pullQc f'.hom ⋙ tensorQc ((pullQc g'.hom).obj K)) :
+    transform q.hom f'.hom (isQcqsHom f').qc (isQcqsHom f').qs
+        ((pullQc g'.hom).obj
+          ((qcHom adjY K).obj ((upperTimes h0E55 f).obj (structureQcObj X.obj)))) ⊣
+      pullQc f'.hom ⋙ tensorQc ((pullQc g'.hom).obj K) ⋙
+        pushQc q.hom (isQcqsHom q).qc (isQcqsHom q).qs :=
+  transformLeftAdjOfIso f'.hom q.hom (isQcqsHom f').qc (isQcqsHom f').qs
     (isQcqsHom q).qc (isQcqsHom q).qs _ _ _ adj518 (@asIso _ _ _ _ _ h92)
 
 /-- **Proposition 9.6** (`prop:left_adjoint_pullback`), from Lemma 9.2 alone (`h92`), the adjunction
@@ -307,19 +309,19 @@ In GL26's setting (`t` quasi-affine, `K` pseudo-coherent and relatively perfect 
 `L(t')^*K` is pseudo-coherent (Stacks 08H4) and relatively perfect over `Y₁ ×_S T`
 (`Dbcoh.isRelPerfOverFst_baseChangeKernel`), hence `f'`-quasi-perfect (GL26 Lemma 5.7). -/
 def baseChangeTransformLeftAdjOfIsIso
-    (h92 : IsIso (relativeDualBaseChange h08F4 h08FA h0E55 sq hθ adjY adjY' K))
-    (hK' : IsQuasiPerfect f'.hom ((pullQc h08F4 g'.hom).obj K).obj)
-    (hKpc' : IsPseudoCoherent Y'.obj ((pullQc h08F4 g'.hom).obj K).obj) :
-    transform h08F4 h08F5 h08FA q.hom f'.hom (isQcqsHom f').qc (isQcqsHom f').qs
-        ((pullQc h08F4 g'.hom).obj
-          ((qcHom adjY K).obj ((upperTimes h08FA h0E55 f).obj (structureQcObj X.obj)))) ⊣
-      pullQc h08F4 f'.hom ⋙ tensorQc h08F5 ((pullQc h08F4 g'.hom).obj K) ⋙
-        pushQc h08FA q.hom (isQcqsHom q).qc (isQcqsHom q).qs :=
-  baseChangeTransformLeftAdjOfPushTensorAdj h08F4 h08F5 h08FA h0E55 sq hθ adjY adjY' q K h92
-    (pushTensorQcHomDualizingAdjPullTensor hassoc hbraid h08F4 h08F5 h08FA h0E55 h08IN h0CR4 h0A8A
+    (h92 : IsIso (relativeDualBaseChange h0E55 sq hθ adjY adjY' K))
+    (hK' : IsQuasiPerfect f'.hom ((pullQc g'.hom).obj K).obj)
+    (hKpc' : IsPseudoCoherent Y'.obj ((pullQc g'.hom).obj K).obj) :
+    transform q.hom f'.hom (isQcqsHom f').qc (isQcqsHom f').qs
+        ((pullQc g'.hom).obj
+          ((qcHom adjY K).obj ((upperTimes h0E55 f).obj (structureQcObj X.obj)))) ⊣
+      pullQc f'.hom ⋙ tensorQc ((pullQc g'.hom).obj K) ⋙
+        pushQc q.hom (isQcqsHom q).qc (isQcqsHom q).qs :=
+  baseChangeTransformLeftAdjOfPushTensorAdj h0E55 sq hθ adjY adjY' q K h92
+    (pushTensorQcHomDualizingAdjPullTensor hassoc hbraid h0E55 h08IN h0CR4 h0A8A
         h08FAb htr hPq h09JB
-      hGEt hpt hT h06 h08F3 h09M8 hsuppT h0AEC h0AED h0GFD f'.hom (isQcqsHom f') X'.property.1
-      adjY' ((pullQc h08F4 g'.hom).obj K) hK' hKpc')
+      hGEt hpt hT h08F3 h09M8 hsuppT h0AEC h0AED h0GFD f'.hom (isQcqsHom f') X'.property.1
+      adjY' ((pullQc g'.hom).obj K) hK' hKpc')
 
 end Cube
 

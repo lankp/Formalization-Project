@@ -2,9 +2,10 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.AlgebraicSpace.Coherence.Inputs
 import FourierMukai.AlgebraicSpace.Conservative.Flat
 import FourierMukai.WeakApproximability.AlgebraicSpace.Inputs
+import StacksFrontier.AlgebraicGeometry.Spaces.CoherentModulePullback
+import StacksFrontier.AlgebraicGeometry.Spaces.CoherentSectionApproximation
 
 /-!
 # Coherence of the cohomology sheaves is étale local (Stacks 07UB), for algebraic spaces
@@ -42,9 +43,11 @@ Noetherian algebraic space is étale local), applied to the cohomology sheaves o
 ## Proof
 
 `Hⁿ(Lt^*E) ≅ t^*Hⁿ(E)` for `t` flat (`Conservative.homologyPullIsoOfIsFlat`).  Forward: `t^*` of a
-coherent module is coherent (`CoherentPullbackInput`) and `t^*0 = 0`.  Converse: `t^*F ≅ F|_U` for
+coherent module is coherent (AxiomMath's `isCoherent_modulePullback_of_hasEtaleLocalProperty`) and
+`t^*0 = 0`.  Converse: `t^*F ≅ F|_U` for
 `t` étale (AxiomMath's `modulePullbackIsoEtaleModulePullback`, Stacks 03LW, in the closure), a
-quasi-coherent `F` with `F|_U` coherent is coherent (`CoherentEtaleChartInput`), and a
+quasi-coherent `F` with `F|_U` coherent is coherent (AxiomMath's
+`isCoherent_of_isCoherent_etaleModulePullback_chartToSpace`), and a
 quasi-coherent `F` with `t^*F = 0` is zero for `t` flat and surjective
 (`Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective`).
 
@@ -58,8 +61,8 @@ chart, AxiomMath's `SmallEtale`), the form of AxiomMath's 07UB.  A morphism
 
 ## Inputs
 
-AxiomMath theorems: `CoherentPullbackInput`, `CoherentEtaleChartInput` (`Inputs.lean`),
-`Conservative.FlatPullbackExactInput`, `Conservative.FlatPullbackSupportInput`,
+AxiomMath theorems: `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
+`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
 `LP26.SupportEmptyInput`, `LP26.CoherentOfIsoInput`.
 
 ## Non-vacuity
@@ -90,15 +93,14 @@ cohomology sheaves. -/
 abbrev DbCohH (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
   DerivedCategoryB.derivedCategoryBBounded (coh X)
 
-variable (hex : Conservative.FlatPullbackExactInput B S hS)
-  (hiso : LP26.CoherentOfIsoInput B S hS)
+variable (hiso : LP26.CoherentOfIsoInput B S hS)
 
 section Pull
 
-variable (hpull : CoherentPullbackInput B S hS) {V Y : AlgebraicSpaces B S hS} (t : V ⟶ Y)
+variable {V Y : AlgebraicSpaces B S hS} (t : V ⟶ Y)
   (ht : IsFlat B S hS t.hom)
 
-include hex ht in
+include ht in
 /-- For `t` flat, `Hⁿ(E) = 0` implies `Hⁿ(Lt^*E) = 0`. -/
 theorem isZero_homology_pull_of_isFlat (E : D B S hS Y) (n : ℤ)
     (h : IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) n).obj E)) :
@@ -109,11 +111,11 @@ theorem isZero_homology_pull_of_isFlat (E : D B S hS Y) (n : ℤ)
   have : (modulePullback B S hS t).PreservesZeroMorphisms :=
     Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   exact ((modulePullback B S hS t).map_isZero h).of_iso
-    (Conservative.homologyPullIsoOfIsFlat hex t ht n E)
+    (Conservative.homologyPullIsoOfIsFlat t ht n E)
 
-include hex hiso hpull ht in
+include hiso ht in
 /-- For `t : V ⟶ Y` flat with `V` locally Noetherian, if `Hⁿ(E)` is coherent then `Hⁿ(Lt^*E)` is
-coherent (Stacks 07UB; `CoherentPullbackInput`). -/
+coherent (Stacks 07UB; AxiomMath's `isCoherent_modulePullback_of_hasEtaleLocalProperty`). -/
 theorem coh_homology_pull_of_isFlat
     (hV : HasEtaleLocalProperty B S hS V.1 (fun W : Scheme.{u} => IsLocallyNoetherian W))
     (E : D B S hS Y) (n : ℤ)
@@ -122,42 +124,42 @@ theorem coh_homology_pull_of_isFlat
       ((pull t).obj E)) := by
   have hc : IsCoherent B S hS V.1 V.2 ((modulePullback B S hS t).obj
       ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) n).obj E)) :=
-    hpull t hV _ { toIsQuasicoherentOnSite := h.1, toIsCoherentOnSite := h.2 }
-  let e := (Conservative.homologyPullIsoOfIsFlat hex t ht n E).symm
+    isCoherent_modulePullback_of_hasEtaleLocalProperty B S hS t hV _
+      { toIsQuasicoherentOnSite := h.1, toIsCoherentOnSite := h.2 }
+  let e := (Conservative.homologyPullIsoOfIsFlat t ht n E).symm
   exact ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso e hc.toIsQuasicoherentOnSite,
     hiso V e hc.toIsCoherentOnSite⟩
 
-include hex hiso hpull ht in
+include hiso ht in
 /-- **Stacks 07UB for `D^+_coh`, pullback**: for `t : V ⟶ Y` flat with `V` locally Noetherian,
 `Lt^*` maps `D^+_coh(Y)` into `D^+_coh(V)`. -/
 theorem dplusCoh_pull_of_isFlat
     (hV : HasEtaleLocalProperty B S hS V.1 (fun W : Scheme.{u} => IsLocallyNoetherian W))
     {E : D B S hS Y} (hE : DplusCoh Y E) : DplusCoh V ((pull t).obj E) := by
   obtain ⟨⟨n₀, h₀⟩, hc⟩ := hE
-  exact ⟨⟨n₀, fun n hn => isZero_homology_pull_of_isFlat hex t ht E n (h₀ n hn)⟩,
-    fun n => coh_homology_pull_of_isFlat hex hiso hpull t ht hV E n (hc n)⟩
+  exact ⟨⟨n₀, fun n hn => isZero_homology_pull_of_isFlat t ht E n (h₀ n hn)⟩,
+    fun n => coh_homology_pull_of_isFlat hiso t ht hV E n (hc n)⟩
 
-include hex hiso hpull ht in
+include hiso ht in
 /-- **Stacks 07UB for `D^b_coh`, pullback**: for `t : V ⟶ Y` flat with `V` locally Noetherian,
 `Lt^*` maps `D^b_coh(Y)` into `D^b_coh(V)`. -/
 theorem dbCohH_pull_of_isFlat
     (hV : HasEtaleLocalProperty B S hS V.1 (fun W : Scheme.{u} => IsLocallyNoetherian W))
     {E : D B S hS Y} (hE : DbCohH Y E) : DbCohH V ((pull t).obj E) := by
   obtain ⟨⟨⟨n₀, h₀⟩, ⟨n₁, h₁⟩⟩, hc⟩ := hE
-  exact ⟨⟨⟨n₀, fun n hn => isZero_homology_pull_of_isFlat hex t ht E n (h₀ n hn)⟩,
-      ⟨n₁, fun n hn => isZero_homology_pull_of_isFlat hex t ht E n (h₁ n hn)⟩⟩,
-    fun n => coh_homology_pull_of_isFlat hex hiso hpull t ht hV E n (hc n)⟩
+  exact ⟨⟨⟨n₀, fun n hn => isZero_homology_pull_of_isFlat t ht E n (h₀ n hn)⟩,
+      ⟨n₁, fun n hn => isZero_homology_pull_of_isFlat t ht E n (h₁ n hn)⟩⟩,
+    fun n => coh_homology_pull_of_isFlat hiso t ht hV E n (hc n)⟩
 
 end Pull
 
 section Descent
 
-variable (hsupp : Conservative.FlatPullbackSupportInput B S hS)
-  (hempty : LP26.SupportEmptyInput B S hS) (hdesc : CoherentEtaleChartInput B S hS)
+variable (hempty : LP26.SupportEmptyInput B S hS)
   (Y : AlgebraicSpaces B S hS) (U : SmallEtale B S hS Y.1)
   (hsurj : IsSurjective B S hS U.1.hom)
 
-include hex hsupp hempty hsurj in
+include hempty hsurj in
 /-- For an étale scheme chart `t : U ⟶ Y` surjective on points and `E ∈ D_qc(Y)`,
 `Hⁿ(Lt^*E) = 0` implies `Hⁿ(E) = 0` (Lemma 2.15). -/
 theorem isZero_homology_of_pull_chart (E : D B S hS Y) (hE : Dqc Y E) (n : ℤ)
@@ -165,14 +167,14 @@ theorem isZero_homology_of_pull_chart (E : D B S hS Y) (hE : Dqc Y E) (n : ℤ)
       (Space.Modules.{u, u} B S hS (chartSpace B S hS Y U).1 (chartSpace B S hS Y U).2) n).obj
         ((pull (chartToSpace B S hS Y U)).obj E))) :
     IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) n).obj E) :=
-  Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective hex hsupp hempty
+  Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective hempty
       (chartToSpace B S hS Y U)
     (isFlat_of_isEtale B S hS (isEtale_chartToSpace B S hS Y U)) hsurj E n (hE n) h
 
-include hex hiso hdesc hsurj in
+include hiso hsurj in
 /-- For `Y` locally Noetherian, an étale scheme chart `t : U ⟶ Y` surjective on points and
-`E ∈ D_qc(Y)`, if `Hⁿ(Lt^*E)` is coherent then `Hⁿ(E)` is coherent (Stacks 07UB (5);
-`CoherentEtaleChartInput`). -/
+`E ∈ D_qc(Y)`, if `Hⁿ(Lt^*E)` is coherent then `Hⁿ(E)` is coherent (Stacks 07UB (5); AxiomMath's
+`isCoherent_of_isCoherent_etaleModulePullback_chartToSpace`). -/
 theorem coh_homology_of_pull_chart
     (hY : HasEtaleLocalProperty B S hS Y.1 (fun W : Scheme.{u} => IsLocallyNoetherian W))
     (E : D B S hS Y) (hE : Dqc Y E) (n : ℤ)
@@ -183,16 +185,16 @@ theorem coh_homology_of_pull_chart
   have : Fact (HasEtaleLocalProperty B S hS Y.1
       (fun W : Scheme.{u} => IsLocallyNoetherian W)) := ⟨hY⟩
   have ht := isEtale_chartToSpace B S hS Y U
-  let e := Conservative.homologyPullIsoOfIsFlat hex (chartToSpace B S hS Y U)
+  let e := Conservative.homologyPullIsoOfIsFlat (chartToSpace B S hS Y U)
       (isFlat_of_isEtale B S hS ht) n E ≪≫
     (modulePullbackIsoEtaleModulePullback B S hS (chartToSpace B S hS Y U) ht).app
       ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) n).obj E)
-  have hc := hdesc Y U hsurj _ (hE n)
+  have hc := isCoherent_of_isCoherent_etaleModulePullback_chartToSpace B S hS Y U hsurj _ (hE n)
     { toIsQuasicoherentOnSite := SheafOfModules.IsQuasicoherentOnSite.of_iso e h.1
       toIsCoherentOnSite := hiso _ e h.2 }
   exact ⟨hc.toIsQuasicoherentOnSite, hc.toIsCoherentOnSite⟩
 
-include hex hiso hdesc hsurj hsupp hempty in
+include hiso hsurj hempty in
 /-- **Stacks 07UB for `D^+_coh`, descent**: for `Y` locally Noetherian, an étale scheme chart
 `t : U ⟶ Y` surjective on points and `E ∈ D_qc(Y)`, if `Lt^*E ∈ D^+_coh(U)` then
 `E ∈ D^+_coh(Y)`. -/
@@ -202,11 +204,11 @@ theorem dplusCoh_of_pull_chart
     (h : DplusCoh (chartSpace B S hS Y U) ((pull (chartToSpace B S hS Y U)).obj E)) :
     DplusCoh Y E := by
   obtain ⟨⟨n₀, h₀⟩, hc⟩ := h
-  exact ⟨⟨n₀, fun n hn => isZero_homology_of_pull_chart hex hsupp hempty Y U hsurj E hE n
+  exact ⟨⟨n₀, fun n hn => isZero_homology_of_pull_chart hempty Y U hsurj E hE n
       (h₀ n hn)⟩,
-    fun n => coh_homology_of_pull_chart hex hiso hdesc Y U hsurj hY E hE n (hc n)⟩
+    fun n => coh_homology_of_pull_chart hiso Y U hsurj hY E hE n (hc n)⟩
 
-include hex hiso hdesc hsurj hsupp hempty in
+include hiso hsurj hempty in
 /-- **Stacks 07UB for `D^b_coh`, descent**: for `Y` locally Noetherian, an étale scheme chart
 `t : U ⟶ Y` surjective on points and `E ∈ D_qc(Y)`, if `Lt^*E ∈ D^b_coh(U)` then
 `E ∈ D^b_coh(Y)`. -/
@@ -216,11 +218,11 @@ theorem dbCohH_of_pull_chart
     (h : DbCohH (chartSpace B S hS Y U) ((pull (chartToSpace B S hS Y U)).obj E)) :
     DbCohH Y E := by
   obtain ⟨⟨⟨n₀, h₀⟩, ⟨n₁, h₁⟩⟩, hc⟩ := h
-  exact ⟨⟨⟨n₀, fun n hn => isZero_homology_of_pull_chart hex hsupp hempty Y U hsurj E hE n
+  exact ⟨⟨⟨n₀, fun n hn => isZero_homology_of_pull_chart hempty Y U hsurj E hE n
         (h₀ n hn)⟩,
-      ⟨n₁, fun n hn => isZero_homology_of_pull_chart hex hsupp hempty Y U hsurj E hE n
+      ⟨n₁, fun n hn => isZero_homology_of_pull_chart hempty Y U hsurj E hE n
         (h₁ n hn)⟩⟩,
-    fun n => coh_homology_of_pull_chart hex hiso hdesc Y U hsurj hY E hE n (hc n)⟩
+    fun n => coh_homology_of_pull_chart hiso Y U hsurj hY E hE n (hc n)⟩
 
 end Descent
 

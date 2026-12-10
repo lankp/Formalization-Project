@@ -28,6 +28,9 @@ checks CLAUDE.md verification step 5 for
 
 ## Instances of the headline
 
+* `nonempty_gluingSetup_zeroSub`: Setup 4.4 (`GluingSetup`) holds for the trivial recollement
+  `0 → ZeroSub C → ZeroSub C`.
+
 * `satisfiesPaperWA_iff_zeroSub`: every hypothesis of
   `satisfiesPaperWA_iff_eventually_hom_shift_eq_zero`, including the two Stacks 09SR hypotheses, is
   discharged for `trivialRecollement (ZeroSub C)`.
@@ -160,6 +163,25 @@ theorem satisfiesPaperWA_iff_zeroSub (C : Type u) [Category.{v} C] [Preadditive 
     (zeroSub_satisfiesPaperWA _)
     (zeroSub_satisfiesPaperWA C) _ (isCompactAb_of_isZero (zeroSub_isZero _))
     (fun {E} _ => zeroSub_isZero E) (zeroSub_tag09SR C) (zeroSub_tag09SR _)
+
+/-- **Non-vacuity of Setup 4.4.**  For any triangulated `C`, Setup 4.4 (`GluingSetup`) holds for
+the trivial recollement `0 → ZeroSub C → ZeroSub C` with `G' = 0`: the data of
+`exists_paperSetupMainMinimal`, completed by `PaperSetupMainMinimal.toGluingSetup`, with Stacks
+09SR in the zero category (`zeroSub_tag09SR`). -/
+theorem nonempty_gluingSetup_zeroSub (C : Type u) [Category.{v} C] [Preadditive C]
+    [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
+    [Pretriangulated C] [CategoryTheory.IsTriangulated C] :
+    Nonempty (GluingSetup (ZeroSub (ZeroSub C)) (ZeroSub C) (ZeroSub C)) := by
+  let G' : ZeroSub C := ⟨0, isZero_zero C⟩
+  have hG'c : IsCompactAb G' := isCompactAb_of_isZero (zeroSub_isZero G')
+  have hG'g : IsPaperGenerator G' := fun {E} _ => zeroSub_isZero E
+  have hG'e : ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : G' ⟶ G'⟦n⟧, f = 0 :=
+    ⟨0, fun _ _ _ => (zeroSub_isZero G').eq_of_src _ _⟩
+  obtain ⟨S, -, -⟩ := exists_paperSetupMainMinimal (trivialRecollement (ZeroSub C))
+    (zeroSub_satisfiesPaperWA _) (zeroSub_satisfiesPaperWA C) G' hG'c hG'g (zeroSub_tag09SR C)
+    (zeroSub_tag09SR _) hG'e
+  exact ⟨S.toGluingSetup ⟨0, fun _ _ _ => (zeroSub_isZero S.G').eq_of_src _ _⟩
+    (zeroSub_tag09SR C _ S.G'_paperGenerates S.G'_compact)⟩
 
 /-- The small-Hom affine derived category of `ℤ`. -/
 abbrev DInt : Type 1 :=

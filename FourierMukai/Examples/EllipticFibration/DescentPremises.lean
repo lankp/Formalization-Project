@@ -44,28 +44,26 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  (h06UQ : Tag06UQInput B S hS)
 
-include h06UQ in
 /-- **Relative perfectness is stable under shifts** (Definition 4.1, `def:relative_perf_stacks`):
 if `E` is `f`-perfect, so is `E[n]`, since `E[n] ⊗^L Lf^*A ≅ (E ⊗^L Lf^*A)[n]` and `D_qc`, `D^b_qc`
 are stable under shifts (Stacks 06UQ). -/
 theorem isRelativelyPerfect_shift {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS Y}
     (hE : IsRelativelyPerfect f E) (n : ℤ) : IsRelativelyPerfect f (E⟦n⟧) := by
-  have := Dqc_isTriangulated h06UQ Y
+  have := Dqc_isTriangulated Y
   refine ⟨(Dqc Y).le_shift n _ hE.1, fun A hA => ?_⟩
   let := (smallEtaleDerivedTensorProduct B S hS Y).commShift_left ((pull f).obj A)
   exact Perfectness.dbqc_of_iso
     ((((tensor Y).flip.obj ((pull f).obj A)).commShiftIso n).app E).symm
-    (Dbcoh.dbqc_shift h06UQ (hE.2 A hA) n)
+    (Dbcoh.dbqc_shift (hE.2 A hA) n)
 
 variable (h08IK : LP26.Tag08IKInput B S hS) (h08GK : Properness.Tag08GKInput B S hS)
   (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS) (hN : Dbcoh.ProperNoetherianInput B S hS)
-  (h08F4 : Tag08F4Input B S hS) (h08FA : Tag08FAInput B S hS) (hIN : BaseChange.Tag08INInput B S hS)
-  (hex : Conservative.FlatPullbackExactInput B S hS) (hle : RelPerfect.AffinePushIsLEInput B S hS)
+  (hIN : BaseChange.Tag08INInput B S hS)
+  (hle : RelPerfect.AffinePushIsLEInput B S hS)
 
-include h06UQ h08IK h08GK hps hft hN h08F4 h08FA hIN hex hle in
+include h08IK h08GK hps hft hN hIN hle in
 /-- **The hypotheses of Theorem 10.13 for `𝓘_{Δ_f}`** (GL26, proof of Theorem 1.7,
 `thm:elliptic_fibration_autoequivalence`): for an elliptic `X`-fibration `f : Y ⟶ X`, the data
 `f₁ = f₂ = f`, `K = 𝓘_{Δ_f}` satisfy the hypotheses of `Statements.DescentAscentTFAEStatement`: `X`
@@ -79,9 +77,9 @@ theorem IsEllipticFibration.descentAscent_hypotheses_diagIdeal {hZ : B.Contains 
       IsRelPerfOverSnd f f (diagIdeal f) := by
   have hfl : IsFlatHom f :=
     (isFlat_iff_forall_isFlatAt B S hS f.hom).2 fun y => (hf.isGorenstein y).1
-  have hK := dbCoh_diagIdeal h06UQ h08IK h08GK hps hft hN hZ f hf.isNoetherian_base hf.isProper
-  have h11 := isRelativelyPerfect_fst_snd_diagCone f h06UQ h08F4 h08FA hIN hex hle hf.isProper hfl
+  have hK := dbCoh_diagIdeal h08IK h08GK hps hft hN hZ f hf.isNoetherian_base hf.isProper
+  have h11 := isRelativelyPerfect_fst_snd_diagCone f hIN hle hf.isProper hfl
   exact ⟨hf.isNoetherian_base, hf.isProper, hfl, ((Perfectness.dbqc_iff _).1 hK.1).2, hK.2,
-    isRelativelyPerfect_shift h06UQ _ h11.1 (-1), isRelativelyPerfect_shift h06UQ _ h11.2 (-1)⟩
+    isRelativelyPerfect_shift _ h11.1 (-1), isRelativelyPerfect_shift _ h11.2 (-1)⟩
 
 end RelativeFM.Spaces.Elliptic

@@ -68,16 +68,16 @@ theorem exists_coherator_affine (h0CR4 : Tag0CR4Input B S hS)
 /-- **Non-vacuity of Lemma 2.11** (`lem:internal_hom`) with its last sentence: on every space `X`
 with a coherator, `E = L = 0` meets every hypothesis of
 `tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent`, with `R = qcHom adj E`. -/
-theorem tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity (h : Tag08F5Input B S hS)
+theorem tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity
     (h0A8A : Tag0A8AInput B S hS)
     {Q : D B S hS X ⥤ (Dqc X).FullSubcategory} (adj : (Dqc X).ι ⊣ Q) :
-    Nonempty (tensorQcRight h (zeroQc X) ⊣ qcHom adj (zeroQc X)) ∧
+    Nonempty (tensorQcRight (zeroQc X) ⊣ qcHom adj (zeroQc X)) ∧
       IsPseudoCoherent X (zeroQc X).obj ∧ DplusQc X (zeroQc X).obj ∧
       Nonempty ((Dqc X).ι.obj ((qcHom adj (zeroQc X)).obj (zeroQc X)) ≅
         sheafHomObj (zeroQc X).obj (zeroQc X).obj) :=
-  ⟨⟨tensorQcRightQcHomAdj h adj _⟩, IsPseudoCoherent_of_isZero (isZero_zero _),
+  ⟨⟨tensorQcRightQcHomAdj adj _⟩, IsPseudoCoherent_of_isZero (isZero_zero _),
     DplusQc_of_isZero (isZero_zero _),
-    ⟨tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent h h0A8A adj _ (tensorQcRightQcHomAdj h
+    ⟨tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent h0A8A adj _ (tensorQcRightQcHomAdj
         adj _)
       (IsPseudoCoherent_of_isZero (isZero_zero _)) _ (DplusQc_of_isZero (isZero_zero _))⟩⟩
 
@@ -93,7 +93,7 @@ theorem tensorSheafHomIso_nonVacuity (X : AlgebraicSpaces B S hS) (M : D B S hS 
 affine (quasi-compact, quasi-separated) space `X = h_{T₀}`, with `f = 𝟙`, `E = 0` perfect and
 `G = 0`, every hypothesis of `isIso_qcHomPullbackMap_coheratorAdj_of_perf` holds and the canonical
 morphism is an isomorphism. -/
-theorem isIso_qcHomPullbackMap_coheratorAdj_of_perf_nonVacuity (h4 : Tag08F4Input B S hS) (h0A8A :
+theorem isIso_qcHomPullbackMap_coheratorAdj_of_perf_nonVacuity (h0A8A :
     Tag0A8AInput B S hS)
     (h08I3 : Tag08I3PerfectInput B S hS) (h0CR4 : Tag0CR4Input B S hS)
     (hqs : Supported.AffineQuasiSeparatedInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -101,11 +101,11 @@ theorem isIso_qcHomPullbackMap_coheratorAdj_of_perf_nonVacuity (h4 : Tag08F4Inpu
     ∃ (hqc : IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1)
       (hqs' : IsAbsolutelyQuasiSeparated B S hS hZ (Supported.representedSpace T₀).1),
       Perf (Supported.representedSpace T₀) (zeroQc _).obj ∧
-        IsIso (qcHomPullbackMap h4 (𝟙 _) (coheratorAdj h0CR4 hZ _ hqc hqs')
+        IsIso (qcHomPullbackMap (𝟙 _) (coheratorAdj h0CR4 hZ _ hqc hqs')
           (coheratorAdj h0CR4 hZ _ hqc hqs') (zeroQc _) (zeroQc _)) := by
   obtain ⟨hqc, hqs', -, -⟩ := Supported.nonVacuity_affine_univ hqs hZ T₀ hT₀
   exact ⟨hqc, hqs', Perf_of_isZero (isZero_zero _),
-    isIso_qcHomPullbackMap_coheratorAdj_of_perf h4 h0A8A h08I3 h0CR4 hZ _ hqc hqs' hqc hqs' _ _
+    isIso_qcHomPullbackMap_coheratorAdj_of_perf h0A8A h08I3 h0CR4 hZ _ hqc hqs' hqc hqs' _ _
       (Perf_of_isZero (isZero_zero _))⟩
 
 /-- **Non-vacuity of the conditional case (2)**

@@ -2,6 +2,8 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Openness.Inputs
+import FourierMukai.Openness.RelativelyPerfectFreeQc
 import FourierMukai.BaseChange.BoundedCoherent.BaseChangeCoherentDischarge
 import FourierMukai.Equivalence.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.DualityPushforwardTraceProper
@@ -110,9 +112,8 @@ theorem isRelPerfOver_of_isEquivalenceOn_dqc_unconditional (hZ : B.Contains (⊤
         hS)
       (tag0GFD B S hS) (stepInputs B S hS) (perfectQcohSupported B S hS)
       (supportTriangulated B S hS))
-    (hpush := properPushforwardMinusCoh B S hS) (h06 := tag06UQ B S hS) (h09M8 := tag09M8 B S hS)
+    (hpush := properPushforwardMinusCoh B S hS) (h09M8 := tag09M8 B S hS)
     (hsuppT := supportTriangulated B S hS) (h0AEC := tag0AEC B S hS) (h0AED := tag0AED B S hS)
-    (h08F4 := tag08F4 B S hS) (h08F5 := tag08F5 B S hS) (h08FA := tag08FA B S hS)
     (h08H4 := pseudoCoherentPullback B S hS) (h08IK := tag08IK B S hS)
     (h08IKp := properness08IK B S hS) (hPq := perfectQcoh B S hS) (h08HP := tag08HP B S hS)
     (h073B := tag073B B S hS)

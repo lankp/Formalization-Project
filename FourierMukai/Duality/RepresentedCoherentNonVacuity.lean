@@ -77,7 +77,6 @@ theorem dplusCoh_representedRightAdjoint_nonVacuity (hZ : B.Contains (⊤_ Schem
   exact ⟨hN, hS₀, hp, h0, dplusCoh_representedRightAdjoint hZ (𝟙 (baseObj B S hS)) hN.1 hN.2.1
     hN.1 hN.2.1 (zeroQc _) h0⟩
 
-
 /-- **Non-vacuity of `exists_compactification_dplusCoh_upperShriek`**, unconditionally: over an
 affine Noetherian base `S`, the identity of the base object (of finite type between affine
 Noetherian schemes) and `E = 0 ∈ D^+_coh` satisfy every hypothesis, and the conclusion holds. -/

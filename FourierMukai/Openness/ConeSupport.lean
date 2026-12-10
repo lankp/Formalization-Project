@@ -2,6 +2,8 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Mates.DeltaQc
+import FourierMukai.Reflexivity.Basic
 import FourierMukai.Openness.Deformation
 import FourierMukai.Openness.Locus.RelativelyPerfect
 import FourierMukai.AlgebraicSpace.Points.Support
@@ -122,15 +124,12 @@ section Vanishing
 variable (h29 : Points.SuppEqDerivedFibreSupportStatement B S hS)
   (h08IK : Tag08IKInput B S hS) (hft : CoherentFiniteTypeInput B S hS)
   (hempty : LP26.SupportEmptyInput B S hS)
-  (hex : Conservative.FlatPullbackExactInput B S hS)
-  (hsupp : Conservative.FlatPullbackSupportInput B S hS)
-  (h08F4 : Tag08F4Input B S hS)
   (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (hN : ProperNoetherianInput B S hS) (hqs : Supported.AffineQuasiSeparatedInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u}))
   {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
 
-include h29 h08IK hempty hex hsupp h08F4 h08H4 hN hqs hZ in
+include h29 h08IK hempty h08H4 hN hqs hZ in
 /-- **`Lt₁^*C ≅ 0` iff `[x] ∉ f(Supp(C))`** (GL26's proof of Theorem 12.3,
 `thm:openness_for_equivalence_fullfaithful_dbcoh`: "the claim follows from [...] Lemma 2.9"): let
 `f : Y ⟶ S'` be proper, `C ∈ D_qc(Y)` pseudo-coherent and `x : Spec k ⟶ S'`, with
@@ -152,11 +151,12 @@ theorem isZero_pull_fst_iff (hf : IsProperHom f) {C : D B S hS Y} (hCq : Dqc Y C
     have h₂ : IsZero ((pull (pullback.lift y.hom g hyg ≫ pullback.fst f x.hom)).obj C) :=
       (isZero_pull_obj _ hz).of_iso ((BaseChange.pullComp B S hS _ _).app C)
     rw [pullback.lift_fst] at h₂
-    exact hne ((Points.isZero_pull_iff_of_point_eq hex hsupp hempty h08F4 C hCq hy).1 h₂)
+    exact hne ((Points.isZero_pull_iff_of_point_eq hempty C hCq hy).1 h₂)
   · intro hx
     have hA := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f x.hom)
       (isNoetherianSpace_space hqs hZ x) (isProperHom_snd hf)
-    have hEq := h08F4 (pullback.fst f x.hom) C hCq
+    have hEq := AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS
+      (pullback.fst f x.hom) C hCq
     have hEpc := h08H4 (pullback.fst f x.hom) C hCpc
     refine isZero_of_supp_eq_empty hempty ?_
     rw [h29 hZ _ hA _ hEq (dminusCoh_of_isPseudoCoherent h08IK hZ hA hEq hEpc).2]
@@ -190,15 +190,12 @@ section Loci
 variable (h29 : Points.SuppEqDerivedFibreSupportStatement B S hS)
   (h08IK : Tag08IKInput B S hS) (hft : CoherentFiniteTypeInput B S hS)
   (hempty : LP26.SupportEmptyInput B S hS)
-  (hex : Conservative.FlatPullbackExactInput B S hS)
-  (hsupp : Conservative.FlatPullbackSupportInput B S hS)
-  (h08F4 : Tag08F4Input B S hS)
   (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (hN : ProperNoetherianInput B S hS) (hqs : Supported.AffineQuasiSeparatedInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u}))
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-include h29 h08IK hft hempty hex hsupp h08F4 h08H4 hN hqs in
+include h29 h08IK hft hempty h08H4 hN hqs in
 /-- **The loci are the complements of the images of the supports of two cones** (GL26's proof
 of Theorem 12.3, `thm:openness_for_equivalence_fullfaithful_dbcoh`): let `f_i : Y_i ⟶ S'` be
 proper with `S'` Noetherian, and let `C_i ∈ D^b_coh(Y_i)` be such that for every
@@ -220,9 +217,9 @@ theorem loci_eq_compl_of_cones (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProper
       FMLocus f₁ f₂ K = (ptsMap f₁ '' Points.derivedFibreSupport Y₁ C₁ ∪
         ptsMap f₂ '' Points.derivedFibreSupport Y₂ C₂)ᶜ ∧
       IsOpen (FMLocus f₁ f₂ K) ∧ IsOpen (fmLocus f₁ f₂ K) := by
-  have hz₁ := isZero_pull_fst_iff h29 h08IK hempty hex hsupp h08F4 h08H4 hN hqs hZ f₁ hf₁
+  have hz₁ := isZero_pull_fst_iff h29 h08IK hempty h08H4 hN hqs hZ f₁ hf₁
     hC₁.1.2 hC₁.2
-  have hz₂ := isZero_pull_fst_iff h29 h08IK hempty hex hsupp h08F4 h08H4 hN hqs hZ f₂ hf₂
+  have hz₂ := isZero_pull_fst_iff h29 h08IK hempty h08H4 hN hqs hZ f₂ hf₂
     hC₂.1.2 hC₂.2
   have hc₁ := isClosed_image_derivedFibreSupport h29 h08IK hft hempty hN hZ f₁ hS' hf₁ hC₁
   have hc₂ := isClosed_image_derivedFibreSupport h29 h08IK hft hempty hN hZ f₂ hS' hf₂ hC₂

@@ -77,10 +77,10 @@ theorem isEquivalenceOn_perf_of_isEquivalence (hY₁qc : IsQuasiCompactSpace B S
   exact ⟨_, (hperf _).1 ((Perf Y₂).prop_of_iso ((Dqc Y₂).ι.mapIso e.symm) hB), ⟨e.symm⟩⟩
 
 variable (h0A8G : LP26.Tag0A8GInput.{u}) (h08F3 : Tag08F3Input B S hS)
-  (h06 : Tag06UQInput B S hS) (hsuppT : SupportTriangulatedInput B S hS)
+  (hsuppT : SupportTriangulatedInput B S hS)
   (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS)
 
-include h09M8 h0A8G h08F3 h06 hsuppT h0AEC h0AED in
+include h09M8 h0A8G h08F3 hsuppT h0AEC h0AED in
 /-- **Brown representability for `D_qc`** (Stacks 0A8G; Neeman 1996, Theorem 4.1): for `Y₁`
 quasi-compact quasi-separated, an exact functor `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` that preserves
 coproducts has a right adjoint (`D_qc(Y₁)` has a compact generator, Stacks 09IY). -/
@@ -88,11 +88,11 @@ theorem isLeftAdjoint_of_preservesCoproducts (hY₁qc : IsQuasiCompactSpace B S 
     (hY₁qs : IsAbsolutelyQuasiSeparated B S hS hZ Y₁.1) [Φ.CommShift ℤ] [Φ.IsTriangulated]
     (hΦ : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) Φ) : Φ.IsLeftAdjoint := by
   have : HasCoproducts.{u} (Dqc Y₁).FullSubcategory := h08F3 Y₁.1 Y₁.2
-  obtain ⟨G₁, hG₁c, hG₁⟩ := exists_compactGenerator h06 hsuppT h0AEC h0AED h09M8 hY₁qc hY₁qs
+  obtain ⟨G₁, hG₁c, hG₁⟩ := exists_compactGenerator hsuppT h0AEC h0AED h09M8 hY₁qc hY₁qs
   exact LP26.isLeftAdjoint_of_brown h0A8G Φ hΦ G₁
     ((Stacks.isCompactObject_iff_sumUniverse_isCompactAb G₁).2 hG₁c) hG₁
 
-include h09M8 h08F3 h06 hsuppT h0AEC h0AED in
+include h09M8 h08F3 hsuppT h0AEC h0AED in
 /-- **Remark 2.6, (4) ⇒ (1), for a left adjoint**: an exact left adjoint
 `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` restricting to an equivalence `Perf(Y₁) ⟶ Perf(Y₂)` is an equivalence
 (Neeman 1996 Theorem 5.1 and GL26 Lemma 2.5, as
@@ -107,8 +107,8 @@ theorem isEquivalence_of_isEquivalenceOn_perf_of_adjunction
       (fun A : (Dqc Y₂).FullSubcategory => Perf Y₂ A.obj) Φ) : Φ.IsEquivalence := by
   have : HasCoproducts.{u} (Dqc Y₁).FullSubcategory := h08F3 Y₁.1 Y₁.2
   have : HasCoproducts.{u} (Dqc Y₂).FullSubcategory := h08F3 Y₂.1 Y₂.2
-  obtain ⟨G₁, hG₁c, hG₁⟩ := exists_compactGenerator h06 hsuppT h0AEC h0AED h09M8 hY₁qc hY₁qs
-  obtain ⟨G₂, hG₂c, hG₂⟩ := exists_compactGenerator h06 hsuppT h0AEC h0AED h09M8 hY₂qc hY₂qs
+  obtain ⟨G₁, hG₁c, hG₁⟩ := exists_compactGenerator hsuppT h0AEC h0AED h09M8 hY₁qc hY₁qs
+  obtain ⟨G₂, hG₂c, hG₂⟩ := exists_compactGenerator hsuppT h0AEC h0AED h09M8 hY₂qc hY₂qs
   have hc₁ := sumCompactObjects_eq h09M8 hY₁qc hY₁qs
   have hc₂ := sumCompactObjects_eq h09M8 hY₂qc hY₂qs
   have hFc : ∀ A : (Dqc Y₁).FullSubcategory, SumUniverse.IsCompactAb.{u} A →
@@ -122,7 +122,7 @@ theorem isEquivalence_of_isEquivalenceOn_perf_of_adjunction
     exact h
   exact isEquivalence_of_isEquivalenceOn adj hFc le_rfl le_rfl h' hG₁c hG₁ hG₂c hG₂
 
-include h09M8 h0A8G h08F3 h06 hsuppT h0AEC h0AED in
+include h09M8 h0A8G h08F3 hsuppT h0AEC h0AED in
 /-- **Remark 2.6, (4) ⇒ (1)** (`rmk:equivalences_induced`): let `Y₁`, `Y₂` be quasi-compact
 quasi-separated algebraic spaces and `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` an exact functor that preserves
 coproducts.  If `Φ` restricts to an equivalence `Perf(Y₁) ⟶ Perf(Y₂)`, then `Φ` is an
@@ -134,9 +134,9 @@ theorem isEquivalence_of_isEquivalenceOn_perf (hY₁qc : IsQuasiCompactSpace B S
     (hΦ : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) Φ)
     (h : IsEquivalenceOn (fun A : (Dqc Y₁).FullSubcategory => Perf Y₁ A.obj)
       (fun A : (Dqc Y₂).FullSubcategory => Perf Y₂ A.obj) Φ) : Φ.IsEquivalence :=
-  have := isLeftAdjoint_of_preservesCoproducts h09M8 Φ h0A8G h08F3 h06 hsuppT h0AEC h0AED hY₁qc
+  have := isLeftAdjoint_of_preservesCoproducts h09M8 Φ h0A8G h08F3 hsuppT h0AEC h0AED hY₁qc
     hY₁qs hΦ
-  isEquivalence_of_isEquivalenceOn_perf_of_adjunction h09M8 Φ h08F3 h06 hsuppT h0AEC h0AED hY₁qc
+  isEquivalence_of_isEquivalenceOn_perf_of_adjunction h09M8 Φ h08F3 hsuppT h0AEC h0AED hY₁qc
     hY₁qs hY₂qc hY₂qs (Adjunction.ofIsLeftAdjoint Φ) h
 
 end RelativeFM.Spaces.Equivalences

@@ -7,7 +7,7 @@ import FourierMukai.AlgebraicSpace.Functors
 /-!
 # Tagged AxiomMath inputs for base change over algebraic spaces
 
-Conventions of `FourierMukai/AlgebraicSpace/Inputs.lean` (CLAUDE.md rule 2,
+Conventions of `results/STACKS_POLICY.md` (CLAUDE.md rule 2,
 `results/STACKS_POLICY.md`): each input is a `Prop` whose statement is the AxiomMath statement
 verbatim, discharged in `FourierMukaiFull` by the AxiomMath declaration named in its docstring.
 Here the AxiomMath statements mention four AxiomMath *definitions* whose modules are outside the
@@ -38,7 +38,7 @@ smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w E` all hold by `rfl`, an
   at Stacks 07A4); AxiomMath file: `Spaces/SmallEtaleDerivedProjectionFormula.lean`,
   `CategoryTheory/Adjunction/ProjectionFormulaMap.lean`
 
-**Spelling.**  All statements here are elaborated, like `FourierMukai/AlgebraicSpace/Inputs.lean`,
+**Spelling.**  All statements here are elaborated, like `results/STACKS_POLICY.md`,
 in the
 instance environment of `FourierMukaiSpaces` (`SheafOfModules.instAbelian`), and use the
 `FourierMukaiSpaces` names `Spaces.D`, `Spaces.pull` (`= smallEtaleDerivedModulePullback`),
@@ -54,7 +54,7 @@ Also written by their bodies, inline: `smallEtaleDerivedModuleAdjunction B S hS 
 `smallEtaleDerivedModulePullbackCompIso B S hS g' f ≪≫ smallEtaleDerivedModulePullbackCongr B S hS
 w`), `smallEtaleDerivedModulePullbackCongr B S hS h` (body `eqToIso (congrArg (fun f ↦ …) h)`),
 `smallEtaleDerivedModuleBaseChangeMap` (body `Stacks.CategoryTheory.BaseChange.map …`) and
-`QcohDerived B S hS X` (= `Spaces.Dqc X`, as in `FourierMukai/AlgebraicSpace/Inputs.lean`).
+`QcohDerived B S hS X` (= `Spaces.Dqc X`, as in `results/STACKS_POLICY.md`).
 
 * `CompIsoAgreeInput` — Stacks: 0D6D (two spellings agree); AxiomMath declaration:
   `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`; AxiomMath file:

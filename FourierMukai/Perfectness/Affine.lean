@@ -34,7 +34,8 @@ that `Ri_*` *reflects* boundedness on `D_qc` (GL26: "affineness of `i` implies
 triangle `τ^{≤ b}F → F → τ^{≥ b+1}F →` is sent by the exact functor `Rf_*` to a triangle whose
 third term lies in `D^{≤ b} ∩ D^{≥ b+1}`, hence vanishes, so `τ^{≥ b+1}F = 0` by the
 conservativity of `Rf_*` on `D_qc` for affine `f`
-(`Conservative.AffinePushforwardConservativeInput`, which is GL26 Lemma 3.2 for an affine
+(`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`, which is GL26
+Lemma 3.2 for an affine
 morphism); dually for lower bounds.
 
 ## Rendering
@@ -44,8 +45,10 @@ morphism); dually for lower bounds.
 
 ## Inputs
 
-`Spaces.Tag08F4Input`, `Spaces.Tag08FAInput`, `BaseChange.Tag08INInput`,
-`Conservative.AffinePushforwardConservativeInput`, `QuasiPerfect.StructureSheafQcohInput`, and
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `BaseChange.Tag08INInput`,
+`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`,
+`QuasiPerfect.StructureSheafQcohInput`, and
 `AffinePushforwardLEInput`, `PushforwardGEInput` (`FourierMukai/Perfectness/Inputs.lean`).
 -/
 
@@ -135,10 +138,11 @@ instance push_isTriangulated' (f : X ⟶ Y) : (push f).IsTriangulated :=
   (smallEtaleDerivedModuleAdjunction B S hS f).isTriangulated_rightAdjoint
 
 /-- `Rf_*` maps `D_qc(X)` into `D_qc(Y)` for `f` affine (Stacks 08FA). -/
-theorem dqc_push_of_isAffineHom (h08FA : Tag08FAInput B S hS) (f : X ⟶ Y)
+theorem dqc_push_of_isAffineHom (f : X ⟶ Y)
     (hf : Space.IsAffineHom B S hS f.hom) {E : D B S hS X} (hE : Dqc X E) :
     Dqc Y ((push f).obj E) :=
-  h08FA f (isQuasiCompact_of_isAffineHom f hf) (isQuasiSeparated_of_isAffineHom f hf) E hE
+  AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f
+    (isQuasiCompact_of_isAffineHom f hf) (isQuasiSeparated_of_isAffineHom f hf) E hE
 
 /-- `Rf_*` preserves upper bounds on `D_qc(X)` for `f` affine (Stacks 08D5 (2), 073H). -/
 theorem isLE_push_of_isAffineHom (hLE : AffinePushforwardLEInput B S hS) (f : X ⟶ Y)
@@ -164,13 +168,13 @@ theorem isGE_push (hGE : PushforwardGEInput B S hS) (f : X ⟶ Y) (E : D B S hS 
     ((smallEtaleDerivedModulePushforwardIso B S hS f).app E))
 
 /-- `Rf_*` maps `D^b_qc(X)` into `D^b_qc(Y)` for `f` affine. -/
-theorem dbqc_push_of_isAffineHom (h08FA : Tag08FAInput B S hS)
+theorem dbqc_push_of_isAffineHom
     (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS) (f : X ⟶ Y)
     (hf : Space.IsAffineHom B S hS f.hom) {E : D B S hS X} (hE : Dbqc X E) :
     Dbqc Y ((push f).obj E) := by
   obtain ⟨⟨a, b, ha, hb⟩, hq⟩ := (dbqc_iff E).1 hE
   exact (dbqc_iff _).2 ⟨⟨a, b, isGE_push hGE f E a ha, isLE_push_of_isAffineHom hLE f hf hq b hb⟩,
-    dqc_push_of_isAffineHom h08FA f hf hq⟩
+    dqc_push_of_isAffineHom f hf hq⟩
 
 /-- `A ∈ D^{≤ b}` gives `A[1] ∈ D^{≤ b}`. -/
 theorem isLE_shift_one {Z : AlgebraicSpaces B S hS} (A : D B S hS Z) (b : ℤ) (h : A.IsLE b) :
@@ -191,7 +195,7 @@ theorem isZero_of_isLE_of_isGE {Z : AlgebraicSpaces B S hS} (A : D B S hS Z) (b 
 
 /-- **`Rf_*` reflects upper bounds on `D_qc` for `f` affine**: if `F ∈ D_qc(X)` and
 `Rf_*F ∈ D^{≤ b}` then `F ∈ D^{≤ b}`. -/
-theorem isLE_of_isLE_push (hcons : Conservative.AffinePushforwardConservativeInput B S hS)
+theorem isLE_of_isLE_push
     (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS) (f : X ⟶ Y)
     (hf : Space.IsAffineHom B S hS f.hom) {F : D B S hS X} (hF : Dqc X F) (b : ℤ)
     (h : ((push f).obj F).IsLE b) : F.IsLE b := by
@@ -206,7 +210,8 @@ theorem isLE_of_isLE_push (hcons : Conservative.AffinePushforwardConservativeInp
   have hz : IsZero ((push f).obj F₃) :=
     isZero_of_isLE_of_isGE _ b hle (isGE_push hGE f F₃ (b + 1) inferInstance)
   exact (DerivedCategory.TStructure.t.isLE_iff_isZero_truncGE_obj b (b + 1) rfl F).2
-    (hcons f hf F₃ (dqc_truncGE hF (b + 1)) hz)
+    (AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom B S hS f hf F₃
+      (dqc_truncGE hF (b + 1)) hz)
 
 /-- Step of `isGE_of_isGE_push`: if `Rf_*F ∈ D^{≥ c + 1}` then `Rf_*τ^{≤ c}F ∈ D^{≥ c + 1}`
 (the triangle `(Rf_*τ^{≥ c+1}F)[-1] → Rf_*τ^{≤ c}F → Rf_*F →`). -/
@@ -221,7 +226,7 @@ theorem isGE_push_truncLE (hGE : PushforwardGEInput B S hS) (f : X ⟶ Y) {F : D
 
 /-- Step of `isGE_of_isGE_push`: if `Rf_*τ^{≤ c}F ∈ D^{≥ c + 1}` then `τ^{≤ c}F = 0`, so
 `F ∈ D^{≥ c + 1}`. -/
-theorem isGE_succ_of_truncLE (hcons : Conservative.AffinePushforwardConservativeInput B S hS)
+theorem isGE_succ_of_truncLE
     (hLE : AffinePushforwardLEInput B S hS) (f : X ⟶ Y) (hf : Space.IsAffineHom B S hS f.hom)
     {F : D B S hS X} (hF : Dqc X F) (c : ℤ)
     (hge : ((push f).obj ((DerivedCategory.TStructure.t.truncLE c).obj F)).IsGE (c + 1)) :
@@ -230,28 +235,29 @@ theorem isGE_succ_of_truncLE (hcons : Conservative.AffinePushforwardConservative
     isLE_push_of_isAffineHom hLE f hf (dqc_truncLE hF c) c inferInstance
   have hz0 := isZero_of_isLE_of_isGE _ c hle hge
   have hz : IsZero ((DerivedCategory.TStructure.t.truncLE c).obj F) :=
-    hcons f hf _ (dqc_truncLE hF c) hz0
+    AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom B S hS f hf _
+      (dqc_truncLE hF c) hz0
   exact (DerivedCategory.TStructure.t.isGE_iff_isZero_truncLE_obj c (c + 1) rfl F).2 hz
 
 /-- **`Rf_*` reflects lower bounds on `D_qc` for `f` affine**: if `F ∈ D_qc(X)` and
 `Rf_*F ∈ D^{≥ a}` then `F ∈ D^{≥ a}`. -/
-theorem isGE_of_isGE_push (hcons : Conservative.AffinePushforwardConservativeInput B S hS)
+theorem isGE_of_isGE_push
     (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS) (f : X ⟶ Y)
     (hf : Space.IsAffineHom B S hS f.hom) {F : D B S hS X} (hF : Dqc X F) (a : ℤ)
     (h : ((push f).obj F).IsGE a) : F.IsGE a := by
   have e : a - 1 + 1 = a := by lia
   rw [← e] at h ⊢
-  exact isGE_succ_of_truncLE hcons hLE f hf hF (a - 1) (isGE_push_truncLE hGE f (a - 1) h)
+  exact isGE_succ_of_truncLE hLE f hf hF (a - 1) (isGE_push_truncLE hGE f (a - 1) h)
 
 /-- **`Rf_*` reflects `D^b_qc` for `f` affine**: if `F ∈ D_qc(X)` and `Rf_*F ∈ D^b_qc(Y)` then
 `F ∈ D^b_qc(X)`. -/
-theorem dbqc_of_dbqc_push (hcons : Conservative.AffinePushforwardConservativeInput B S hS)
+theorem dbqc_of_dbqc_push
     (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS) (f : X ⟶ Y)
     (hf : Space.IsAffineHom B S hS f.hom) {F : D B S hS X} (hF : Dqc X F)
     (h : Dbqc Y ((push f).obj F)) : Dbqc X F := by
   obtain ⟨⟨a, b, ha, hb⟩, -⟩ := (dbqc_iff _).1 h
-  exact (dbqc_iff F).2 ⟨⟨a, b, isGE_of_isGE_push hcons hLE hGE f hf hF a ha,
-    isLE_of_isLE_push hcons hLE hGE f hf hF b hb⟩, hF⟩
+  exact (dbqc_iff F).2 ⟨⟨a, b, isGE_of_isGE_push hLE hGE f hf hF a ha,
+    isLE_of_isLE_push hLE hGE f hf hF b hb⟩, hF⟩
 
 end Affine
 
@@ -284,12 +290,12 @@ variable {X : AlgebraicSpaces B S hS}
 
 The proof: `i` is affine (Stacks 09TF), and `Ri_*` maps `D^b_qc` into `D^b_qc` along an affine
 morphism. -/
-theorem dbqc_push_representative (h08FA : Tag08FAInput B S hS) (hLE : AffinePushforwardLEInput B S
+theorem dbqc_push_representative (hLE : AffinePushforwardLEInput B S
     hS)
     (hGE : PushforwardGEInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X)
     {E : D B S hS x.space} (hE : Dbqc x.space E) : Dbqc X ((push x.hom).obj E) :=
-  dbqc_push_of_isAffineHom h08FA hLE hGE x.hom (isAffineHom_representative hZ hXqs x) hE
+  dbqc_push_of_isAffineHom hLE hGE x.hom (isAffineHom_representative hZ hXqs x) hE
 
 /-- `𝒪_X[0] ∈ D^b_qc(X)` (Stacks 03DL(6) for `𝒪_X`, `QuasiPerfect.StructureSheafQcohInput`). -/
 theorem dbqc_unitD (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
@@ -298,12 +304,12 @@ theorem dbqc_unitD (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
 
 /-- **Lemma 3.1** (`lem:23`) for `E = 𝒪_{Spec k}`, the case GL26 uses afterwards:
 `Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`. -/
-theorem dbqc_push_representative_unitD (h08FA : Tag08FAInput B S hS)
+theorem dbqc_push_representative_unitD
     (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
     (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X) :
     Dbqc X ((push x.hom).obj (unitD x.space)) :=
-  dbqc_push_representative h08FA hLE hGE hZ hXqs x (dbqc_unitD hO x.space)
+  dbqc_push_representative hLE hGE hZ hXqs x (dbqc_unitD hO x.space)
 
 end Lemma31
 
@@ -336,16 +342,16 @@ def projectionIso (h08IN : BaseChange.Tag08INInput B S hS)
 The proof is GL26's: the
 projection formula gives `Ri_*Li^*E ∈ D^b_qc(X)`, and `Ri_*` reflects boundedness on `D_qc` since
 `i` is affine. -/
-theorem dbqc_pull_representative_of_dbqc_tensorObj_push (h08F4 : Tag08F4Input B S hS) (h08IN :
+theorem dbqc_pull_representative_of_dbqc_tensorObj_push (h08IN :
     BaseChange.Tag08INInput B S hS)
-    (hcons : Conservative.AffinePushforwardConservativeInput B S hS)
     (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
     (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X) {E : D B S hS X}
     (hE : Dqc X E) (h : Dbqc X (tensorObj E ((push x.hom).obj (unitD x.space)))) :
     Dbqc x.space ((pull x.hom).obj E) :=
-  dbqc_of_dbqc_push hcons hLE hGE x.hom (isAffineHom_representative hZ hXqs x)
-    (h08F4 x.hom E hE) (dbqc_of_iso (projectionIso h08IN hO hZ hXqs x E hE) h)
+  dbqc_of_dbqc_push hLE hGE x.hom (isAffineHom_representative hZ hXqs x)
+    (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E hE)
+      (dbqc_of_iso (projectionIso h08IN hO hZ hXqs x E hE) h)
 
 end Lemma33
 

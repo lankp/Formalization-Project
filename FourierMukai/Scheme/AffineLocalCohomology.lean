@@ -21,7 +21,6 @@ universe u
 
 noncomputable section
 
-
 attribute [local instance] HasDerivedCategory.standard
 
 namespace AffineLocalCohomology

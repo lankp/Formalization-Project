@@ -74,7 +74,7 @@ Premises: `Dbcoh.PerfOfFibreBoundedSomeClosedStatement` (GL26 Proposition 3.12, 
 `FourierMukaiFull`), `Properness.ClosedPointResidueStatement` (proved in `FourierMukaiFull`) and
 `FieldDualStatement` (above).  Tagged AxiomMath inputs: `LP26.Tag09M8Input`, `LP26.Tag09MBInput`,
 those of `Perfectness.dbqc_push_representative_unitD` and of `DescentAscent.perf_le_dbCoh`, and
-`Tag06UQInput` (for `Dbcoh.dbCoh_shift`).
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory` (for `Dbcoh.dbCoh_shift`).
 -/
 
 noncomputable section
@@ -112,7 +112,6 @@ section Noetherian
 variable (h09M8 : LP26.Tag09M8Input B S hS) (h09MB : LP26.Tag09MBInput B S hS)
   (h312c : PerfOfFibreBoundedSomeClosedStatement B S hS)
   (hR : Properness.ClosedPointResidueStatement B S hS) (hF : FieldDualStatement B S hS)
-  (h08F4 : Tag08F4Input B S hS) (h08FA : Tag08FAInput B S hS)
   (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
   (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
@@ -148,7 +147,7 @@ theorem homologicallyFinite_of_perf (hXqc : IsQuasiCompactSpace B S hS X.1)
     exact (shiftFunctor _ (-t)).map_injective (by rw [hg', Functor.map_zero])
   exact h₁ g
 
-include h312c hR hF h08F4 h08FA hLE hGE hO in
+include h312c hR hF hLE hGE hO in
 /-- **A homologically finite object of `D^b_coh(X)` is perfect**, for `X` Noetherian: if
 `E ∈ D^b_coh(X)` and for every `F ∈ D^b_coh(X)`, `Hom(E, F[n]) = 0` for `n ≫ 0`, then `E` is
 perfect.  GL26 Proposition 3.12, (7) ⇒ (1), for `E` bounded and pseudo-coherent: at a closed point
@@ -164,7 +163,7 @@ theorem perf_of_homologicallyFinite (hX : IsNoetherianSpace hZ X) (E : (Dqc X).F
   refine ⟨x, hx, ?_⟩
   -- `Ri_*𝒪 ∈ D^b_coh(X)`, so `Hom(E[t], Ri_*𝒪) = 0` for `t ≤ i`
   have hAb : Dbqc X ((push x.hom).obj (unitD x.space)) :=
-    dbqc_push_representative_unitD h08FA hLE hGE hO hZ hX.2.1 x
+    dbqc_push_representative_unitD hLE hGE hO hZ hX.2.1 x
   let A : (Dqc X).FullSubcategory := ⟨(push x.hom).obj (unitD x.space), hAb.2⟩
   obtain ⟨i, hi⟩ := h A ⟨hAb, hpc⟩
   have hi' : ∀ t : ℤ, t ≤ i → ∀ g : (E.obj)⟦t⟧ ⟶ (push x.hom).obj (unitD x.space), g = 0 :=
@@ -195,7 +194,9 @@ theorem perf_of_homologicallyFinite (hX : IsNoetherianSpace hZ X) (E : (Dqc X).F
           rw [← Category.assoc, Iso.inv_hom_id_app, Category.id_comp]
       _ = 0 := by rw [h2, comp_zero]
   -- `Li^*E` is bounded above (as `E` is) and bounded below (duality over the field)
-  have hq : Dqc x.space ((pull x.hom).obj E.obj) := h08F4 x.hom E.obj E.property
+  have hq : Dqc x.space ((pull x.hom).obj E.obj) :=
+    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E.obj
+    E.property
   obtain ⟨⟨a, b, -, hb⟩, -⟩ := (Perfectness.dbqc_iff _).1 hE.1
   have hle : ((pull x.hom).obj E.obj).IsLE b :=
     isLE_smallEtaleDerivedModulePullback_obj x.hom E.obj b hb
@@ -212,17 +213,16 @@ section Equivalence
 variable (h09M8 : LP26.Tag09M8Input B S hS) (h09MB : LP26.Tag09MBInput B S hS)
   (h312c : PerfOfFibreBoundedSomeClosedStatement B S hS)
   (hR : Properness.ClosedPointResidueStatement B S hS) (hF : FieldDualStatement B S hS)
-  (h08F4 : Tag08F4Input B S hS) (h08FA : Tag08FAInput B S hS)
   (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
-  (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (h06 : Tag06UQInput B S hS)
-  (hPq : LP26.PerfectQcohInput B S hS) (h08F5 : Tag08F5Input B S hS)
+  (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
+  (hPq : LP26.PerfectQcohInput B S hS)
   (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : AlgebraicSpaces B S hS}
   [(Dqc Y₁).IsTriangulated] [(Dqc Y₂).IsTriangulated]
   (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.CommShift ℤ]
   [Φ.PreservesZeroMorphisms]
 
-include h09M8 h09MB h312c hR hF h08F4 h08FA hLE hGE hO h06 hPq h08F5 hGEt hLEt in
+include h09M8 h09MB h312c hR hF hLE hGE hO hPq hGEt hLEt in
 /-- **Remark 2.6, (3) ⇒ (4)** (`rmk:equivalences_induced`): for Noetherian algebraic spaces
 `Y₁`, `Y₂` and `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` commuting with shifts, if `Φ` restricts to an equivalence
 `D^b_coh(Y₁) ⟶ D^b_coh(Y₂)`, then it restricts to an equivalence `Perf(Y₁) ⟶ Perf(Y₂)`.  As in
@@ -237,7 +237,7 @@ theorem isEquivalenceOn_perf_of_dbCoh (hY₁ : IsNoetherianSpace hZ Y₁)
     IsEquivalenceOn (fun A : (Dqc Y₁).FullSubcategory => Perf Y₁ A.obj)
       (fun A : (Dqc Y₂).FullSubcategory => Perf Y₂ A.obj) Φ := by
   have key := isEquivalenceOn_homologicallyFinite h fun G t hG =>
-    have hs := Dbcoh.dbCoh_shift h06 hG t
+    have hs := Dbcoh.dbCoh_shift hG t
     have e := (((Dqc Y₁).ι.commShiftIso t).app G).symm
     ⟨dbqc_of_iso e hs.1, Properness.isPseudoCoherent_of_iso e hs.2⟩
   have e : ∀ {X : AlgebraicSpaces B S hS} [(Dqc X).IsTriangulated], IsNoetherianSpace hZ X →
@@ -245,9 +245,9 @@ theorem isEquivalenceOn_perf_of_dbCoh (hY₁ : IsNoetherianSpace hZ Y₁)
         DbCoh X A.obj ∧
           homologicallyFinite (fun F : (Dqc X).FullSubcategory => DbCoh X F.obj) A :=
     fun {X} _ hX => funext fun A => propext
-      ⟨fun hA => ⟨perf_le_dbCoh hPq h08F5 hGEt hLEt hO hX.1 _ hA,
+      ⟨fun hA => ⟨perf_le_dbCoh hPq hGEt hLEt hO hX.1 _ hA,
         homologicallyFinite_of_perf h09M8 h09MB hZ hX.1 hX.2.1 A hA⟩,
-      fun hA => perf_of_homologicallyFinite h312c hR hF h08F4 h08FA hLE hGE hO hZ hX A hA.1 hA.2⟩
+      fun hA => perf_of_homologicallyFinite h312c hR hF hLE hGE hO hZ hX A hA.1 hA.2⟩
   rw [e hY₁, e hY₂]
   exact key
 

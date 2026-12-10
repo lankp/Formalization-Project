@@ -87,8 +87,9 @@ universe u
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -135,7 +136,7 @@ theorem standardTStructure_le_iff_ιZ (X : AlgebraicSpaces B S hS) [(qcohDerived
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (E : DqcZ X T) (n : ℤ) :
     (standardTStructure X T).le n E ↔
-      (DerivedCategory.TStructure.t (C := Modules.{u, u} B S hS X.1 X.2)).le n
+      (DerivedCategory.TStructure.t (C := Space.Modules.{u, u} B S hS X.1 X.2)).le n
         ((ιZ X T).obj E) :=
   ((standardTStructure X T).le_iff_isLE E n).trans
     ((standardTStructure_isLE_iff X T E n).trans
@@ -222,8 +223,7 @@ spaces.  If `U` and `Y` satisfy W.A. (Definition 5.3), so does `X`.  The standar
 `satisfiesStandardWA_of_isElementaryDistinguishedSquare`
 (`FourierMukai/WeakApproximability/AlgebraicSpace/StandardWA.lean`). -/
 @[paper LP26 "prop:A8" "(W.A.)"]
-theorem satisfiesWA_of_isElementaryDistinguishedSquare (h08FA : Tag08FAInput B S hS)
-    (h08F4 : Tag08F4Input B S hS)
+theorem satisfiesWA_of_isElementaryDistinguishedSquare
     (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
     (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
     (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
@@ -253,7 +253,7 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare (h08FA : Tag08FAInput B S
   have hjqc : IsQuasiCompact B S hS j.hom := h073B hZ X.2 hXqs hUqc j.hom
   let T := (Set.range (pointsMap B S hS (edsOpenSpace hsq).1 j.hom))ᶜ
   -- the recollement (GL26 Lemma A.4)
-  have hR := exists_recollement_dqcZ_of_isOpenImmersion h08FA h08F4 h0AFJ hpb hdisj hres hcounit
+  have hR := exists_recollement_dqcZ_of_isOpenImmersion h0AFJ hpb hdisj hres hcounit
       hperf h08F3 hsum h0AEC h0AED
     h079Q h0A8G hRAC hqcs hcpt hZ hXqc hXqs j hj hjqc W hW hWc
   let R := hR.choose
@@ -273,19 +273,19 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare (h08FA : Tag08FAInput B S
   have hVW : SumUniverse.SatisfiesPaperWA.{u} (DqcZ (edsEtaleSpace hsq) (edsW hsq (W ∩ T))) :=
     hY _ (hWT.preimage (continuous_pointsMap B S hS (edsEtaleMap hsq).hom))
       (hcpt hZ (edsEtaleMap hsq) hVqc hXqs (W ∩ T) hWT hWTc)
-  have hA6 := isIso_edsAdj_unit_counit_and_preserves_isLE_isGE h08FA h08F4 h0AFJ hpb h08GGu h08GGc
+  have hA6 := isIso_edsAdj_unit_counit_and_preserves_isLE_isGE h0AFJ hpb h08GGu h08GGc
       h073B h073B2 hsq hZ hXqs hVqc hVqs
     (W ∩ T) hWT Set.inter_subset_right
-  let adj := edsAdj h08FA h08F4 h0AFJ hpb h073B h073B2 hsq hZ hXqs hVqc hVqs (W ∩ T) hWT
+  let adj := edsAdj h0AFJ hpb h073B h073B2 hsq hZ hXqs hVqc hVqs (W ∩ T) hWT
   have := hA6.1
   have := hA6.2.1
   let e := adj.toEquivalence
-  let : e.functor.CommShift ℤ := pullZ_commShift h08F4 hpb (edsEtaleMap hsq) (W ∩ T)
-  let : e.inverse.CommShift ℤ := pushZ_commShift h08FA h0AFJ (edsEtaleMap hsq) (W ∩ T)
+  let : e.functor.CommShift ℤ := pullZ_commShift hpb (edsEtaleMap hsq) (W ∩ T)
+  let : e.inverse.CommShift ℤ := pushZ_commShift h0AFJ (edsEtaleMap hsq) (W ∩ T)
     (isQuasiCompact_edsEtaleMap h073B hsq hZ hXqs hVqc)
     (isQuasiSeparated_edsEtaleMap h073B2 hsq hZ hVqs) hWT
-  have : e.functor.IsTriangulated := pullZ_isTriangulated h08F4 hpb (edsEtaleMap hsq) (W ∩ T)
-  have : e.inverse.IsTriangulated := pushZ_isTriangulated h08FA h0AFJ (edsEtaleMap hsq) (W ∩ T)
+  have : e.functor.IsTriangulated := pullZ_isTriangulated hpb (edsEtaleMap hsq) (W ∩ T)
+  have : e.inverse.IsTriangulated := pushZ_isTriangulated h0AFJ (edsEtaleMap hsq) (W ∩ T)
     (isQuasiCompact_edsEtaleMap h073B hsq hZ hXqs hVqc)
     (isQuasiSeparated_edsEtaleMap h073B2 hsq hZ hVqs) hWT
   have : e.functor.Additive := Functor.IsTriangulated.instAdditive _
@@ -296,7 +296,7 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare (h08FA : Tag08FAInput B S
   let G' := hgen.choose
   have hG'c : IsCompactObject.{u} G' := hgen.choose_spec.2.1
   have hG'g : IsPaperGenerator G' := hgen.choose_spec.2.2
-  have hvan := exists_hom_shift_eq_zero_of_isCompactObject_dqcZ h08FA h08F4 h0AFJ hpb hdisj hres
+  have hvan := exists_hom_shift_eq_zero_of_isCompactObject_dqcZ h0AFJ hpb hdisj hres
     hcounit hperf h08F3 hsum h0AEC
     h0AED h079Q h0A8G hRAC hqcs hcpt hqcO h073B h09M8 hbd h09MB hZ X hXqc hXqs W hW hWc G' hG'c
   -- LP26 Theorem 1.1
@@ -346,7 +346,7 @@ theorem satisfiesWA_of_isEmpty (hempty : SupportEmptyInput B S hS) (Y : Algebrai
   satisfiesPaperWA_of_forall_isZero fun E => by
     refine IsZero.of_full_of_faithful_of_isZero (ιZ Y T) E ?_
     have hH : ∀ i : ℤ, IsZero ((DerivedCategory.homologyFunctor
-        (Modules.{u, u} B S hS Y.1 Y.2) i).obj E.obj.obj) := fun i =>
+        (Space.Modules.{u, u} B S hS Y.1 Y.2) i).obj E.obj.obj) := fun i =>
       (hempty Y _).1 (Set.eq_empty_of_isEmpty _)
     have : E.obj.obj.IsLE 0 := (DerivedCategory.isLE_iff _ _).2 fun i _ => hH i
     have : E.obj.obj.IsGE 1 := (DerivedCategory.isGE_iff _ _).2 fun i _ => hH i

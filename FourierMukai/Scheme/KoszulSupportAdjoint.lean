@@ -76,7 +76,6 @@ lemma idealPowerTorsion_restrictExtend (A : Type u) [CommRing A] (f : A) (I : Id
       rw [smul_add, pow_add, mul_smul, smul_comm (a ^ n) (a ^ m) x, hn, mul_smul, hm,
         smul_zero, smul_zero, add_zero]
 
-
 /-- `Rj_* Lj^*` (localization at `f`) preserves ideal support. -/
 lemma affineIsSupportedIdeal_localization (A : Type u) [CommRing A] (f : A) (I : Ideal A)
     {X : AffineD A} (hX : AffineIsSupportedIdeal A I X) :
@@ -113,7 +112,6 @@ lemma jStar_supportedIdeal (A : Type u) [CommRing A] (f : A) (I : Ideal A)
   exact (AffineIsSupportedIdeal A I).ext_of_isTriangulatedClosed₂ _
     (inv_rot_of_distTriang _ hT)
     ((AffineIsSupportedIdeal A I).le_shift (-1) _ (affineIsSupportedIdeal_localization A f I hX)) hX
-
 
 end Localization
 

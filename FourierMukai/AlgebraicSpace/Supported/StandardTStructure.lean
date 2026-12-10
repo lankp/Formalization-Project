@@ -23,7 +23,8 @@ cohomology sequence).
 ## Assumptions
 
 None beyond those of `FourierMukai/AlgebraicSpace/Supported/CompactGeneration.lean`: `D_qc(X)` and
-`D_Z(X)` are triangulated subcategories (instance arguments, from `Spaces.Tag06UQInput` and
+`D_Z(X)` are triangulated subcategories (instance arguments, from
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory` and
 `SupportTriangulatedInput`).
 -/
 
@@ -105,8 +106,9 @@ end Generic
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -115,7 +117,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The condition "support in `T`" on one `𝒪_X`-module (the condition of Stacks 08GF on one
 cohomology sheaf). -/
 abbrev supportIn (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
-    ObjectProperty (Modules.{u, u} B S hS X.1 X.2) := fun M =>
+    ObjectProperty (Space.Modules.{u, u} B S hS X.1 X.2) := fun M =>
   supportOfSheaf B S hS X.1
     ((SheafOfModules.toSheaf
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).obj M)
@@ -125,11 +127,11 @@ instance (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
     (supportIn X T).IsClosedUnderIsomorphisms where
   of_iso e h := by
     let φ := (SheafOfModules.toSheaf _).mapIso e
-    have : Mono φ.inv := ⟨fun g k w => by simpa using congrArg (· ≫ φ.hom) w⟩
+    have : Mono φ.inv := IsIso.mono_of_iso _
     exact (@supportOfSheaf_subset_of_mono B S hS X.1 X.2 _ _ φ.inv this).trans h
 
 lemma supportIn_of_isZero (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1))
-    (Z M : Modules.{u, u} B S hS X.1 X.2) (hZ : IsZero Z) (hM : supportIn X T M) :
+    (Z M : Space.Modules.{u, u} B S hS X.1 X.2) (hZ : IsZero Z) (hM : supportIn X T M) :
     supportIn X T Z := by
   let F := SheafOfModules.toSheaf
     ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
@@ -140,7 +142,7 @@ lemma supportIn_of_isZero (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X
 /-- Quasi-coherence of the zero module, from the zero object of the triangulated subcategory
 `D_qc(X)`. -/
 lemma qcoh_of_isZero (X : AlgebraicSpaces B S hS) [(qcohDerived X).IsTriangulated]
-    (Z : Modules.{u, u} B S hS X.1 X.2) (hZ : IsZero Z) :
+    (Z : Space.Modules.{u, u} B S hS X.1 X.2) (hZ : IsZero Z) :
     SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) Z := by
   obtain ⟨Z₀, hZ₀, hZ₀q⟩ := (qcohDerived X).exists_prop_of_containsZero
@@ -152,13 +154,13 @@ instance hasInducedTStructure_qcohDerived (X : AlgebraicSpaces B S hS)
     [(qcohDerived X).IsTriangulated] :
     (qcohDerived X).HasInducedTStructure DerivedCategory.TStructure.t :=
   .mk' fun E hE n => by
-    have hQ0 : ∀ Z M : Modules.{u, u} B S hS X.1 X.2, IsZero Z →
+    have hQ0 : ∀ Z M : Space.Modules.{u, u} B S hS X.1 X.2, IsZero Z →
         SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) M →
         SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) Z :=
       fun Z _ hZ _ => qcoh_of_isZero X Z hZ
-    let t := DerivedCategory.TStructure.t (C := Modules.{u, u} B S hS X.1 X.2)
+    let t := DerivedCategory.TStructure.t (C := Space.Modules.{u, u} B S hS X.1 X.2)
     refine ⟨fun i => ?_, fun i => ?_⟩
     · have hT := t.triangleLEGE_distinguished n (n + 1) rfl E
       have : ((t.triangleLEGE n (n + 1) rfl).obj E).obj₁.IsLE n := t.isLE_truncLE_obj E n n

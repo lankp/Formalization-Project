@@ -2,9 +2,12 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
 import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.Affine.Discharge
-import FourierMukai.AlgebraicSpace.Discharge
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
+import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleSupport
+import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
 import FourierMukai.WeakApproximability.AlgebraicSpace.Discharge
@@ -27,7 +30,7 @@ AxiomMath/Stacks declarations they name (commit `f56a316`):
 | `CoherentOfIsZeroInput` | (03DL, the zero sheaf) | `Stacks.SheafOfModules.isCoherentOnSite_zero` |
 
 With every other input of `Spaces.LP26.isCoherent_dqcZ_of_isNoetherianSpace` already proved
-(`FourierMukai/AlgebraicSpace/Discharge.lean`, `Affine.lean`, `Supported.lean`, `LP26Inputs.lean`,
+(`FourierMukai/AlgebraicSpace/DqcFunctors.lean`, `Affine.lean`, `Supported.lean`, `LP26Inputs.lean`,
 `Statements.lean`), **LP26 Corollary 1.2** (`cor:weak_approx_spaces`), last clause, holds with
 nothing assumed: `isCoherent_dqcZ_of_isNoetherianSpace_unconditional` (for `X` Noetherian and
 `T ⊆ |X|` closed
@@ -118,7 +121,7 @@ theorem isCoherent_dqcZ_of_isNoetherianSpace_unconditional (hZ : B.Contains (⊤
     (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.1)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) :
     IsCoherent.{u} (DqcZ X T) :=
-  isCoherent_dqcZ_of_isNoetherianSpace (tag08FA B S hS) (tag08F4 B S hS) (tag0AFJ B S hS)
+  isCoherent_dqcZ_of_isNoetherianSpace (tag0AFJ B S hS)
     (pullbackSupport B S hS) (pullbackDisjoint B S hS) (etaleRestrictionSupport B S hS)
     (openImmersionCounit B S hS) (perfectPullback B S hS) (tag08F3 B S hS)
     (supportedDirectSums B S hS) (tag0AEC B S hS) (tag0AED B S hS) tag079Q tag0A8G
@@ -126,8 +129,7 @@ theorem isCoherent_dqcZ_of_isNoetherianSpace_unconditional (hZ : B.Contains (⊤
     (tag08GGUnit B S hS) (tag08GGCounit B S hS) (tag073B B S hS) (tag073BTwo B S hS)
     (tag09M8 B S hS) (perfectBoundedAbove B S hS) (tag09MB B S hS) (tag08FABound B S hS)
     (edsOfComplSubset B S hS) (supportEmpty B S hS) (openSubspaceQuasiCompact B S hS)
-    (tag09IT B S hS) (affineQuasiSeparatedYoneda B S hS) (tag06Z0Exact B S hS)
-    (tag06Z0Qcoh B S hS) (tag06Z0 B S hS) (tag07TY B S hS)
+    (tag09IT B S hS) (affineQuasiSeparatedYoneda B S hS)
     (perfectQcoh B S hS)
     (tag08HP B S hS) (tag08IK B S hS) (coherentOfIso B S hS) (coherentOfIsZero B S hS) hZ X hN T
     hT hTc
@@ -136,7 +138,7 @@ theorem isCoherent_dqcZ_of_isNoetherianSpace_unconditional (hZ : B.Contains (⊤
 (`Spaces.LP26.isCoherent_dqcZ_of_isNoetherianSpace_nonVacuity` with its inputs proved): over an
 affine, locally
 Noetherian base scheme `S` (for instance `S = Spec ℤ`, contained in some big fppf site:
-`exists_site_intObject_isAffine_nonempty_unconditional`), the base `X = S` is a Noetherian algebraic
+`exists_site_intObject_isAffine_nonempty`), the base `X = S` is a Noetherian algebraic
 space,
 `T = |S|` is closed with empty complement, the instance arguments hold, and `D_{qc,T}(S)` is
 coherent, with the standard `t`-structure in its preferred class (so the quantifier in
@@ -153,8 +155,8 @@ theorem isCoherent_dqcZ_of_isNoetherianSpace_nonVacuity_unconditional (hZ : B.Co
         [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 Set.univ)],
         IsCoherent.{u} (DqcZ X Set.univ) ∧
           SumUniverse.InPreferredClass.{u} (standardTStructure X Set.univ) :=
-  isCoherent_dqcZ_of_isNoetherianSpace_nonVacuity (tag06UQ B S hS) (supportTriangulated B S hS)
-    (tag08FA B S hS) (tag08F4 B S hS) (tag0AFJ B S hS)
+  isCoherent_dqcZ_of_isNoetherianSpace_nonVacuity (supportTriangulated B S hS)
+    (tag0AFJ B S hS)
     (pullbackSupport B S hS) (pullbackDisjoint B S hS) (etaleRestrictionSupport B S hS)
     (openImmersionCounit B S hS) (perfectPullback B S hS) (tag08F3 B S hS)
     (supportedDirectSums B S hS) (tag0AEC B S hS) (tag0AED B S hS) tag079Q tag0A8G
@@ -162,8 +164,7 @@ theorem isCoherent_dqcZ_of_isNoetherianSpace_nonVacuity_unconditional (hZ : B.Co
     (tag08GGUnit B S hS) (tag08GGCounit B S hS) (tag073B B S hS) (tag073BTwo B S hS)
     (tag09M8 B S hS) (perfectBoundedAbove B S hS) (tag09MB B S hS) (tag08FABound B S hS)
     (edsOfComplSubset B S hS) (supportEmpty B S hS) (openSubspaceQuasiCompact B S hS)
-    (tag09IT B S hS) (affineQuasiSeparatedYoneda B S hS) (tag06Z0Exact B S hS)
-    (tag06Z0Qcoh B S hS) (tag06Z0 B S hS) (tag07TY B S hS)
+    (tag09IT B S hS) (affineQuasiSeparatedYoneda B S hS)
     (perfectQcoh B S hS)
     (tag08HP B S hS) (tag08IK B S hS) (coherentOfIso B S hS) (coherentOfIsZero B S hS)
     (affineQuasiSeparated B S hS) hZ
@@ -222,14 +223,14 @@ theorem minusC_boundedC_eq_standard_unconditional (hZ : B.Contains (⊤_ Scheme.
 
 /-- **A concrete instance of `isCoherent_dqcZ_of_isNoetherianSpace_unconditional`**: some big fppf
 site contains
-`Spec ℤ` (`exists_site_intObject_isAffine_nonempty_unconditional`), and over the base `S = Spec ℤ`
+`Spec ℤ` (`exists_site_intObject_isAffine_nonempty`), and over the base `S = Spec ℤ`
 (affine,
 locally Noetherian) the base space `X = S` is a Noetherian algebraic space with `D_qc(X)`
 coherent. -/
 theorem exists_isCoherent_dqcZ_int_unconditional :
     ∃ (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))) (X : AlgebraicSpaces B _ hS),
       IsNoetherian B _ hS (containsTerminal B) X.1 ∧ IsCoherent.{0} (DqcZ X Set.univ) := by
-  obtain ⟨B, hS, -, -⟩ := exists_site_intObject_isAffine_nonempty_unconditional
+  obtain ⟨B, hS, -, -⟩ := exists_site_intObject_isAffine_nonempty
   obtain ⟨X, -, hN, hcl, hco, -⟩ :=
     isCoherent_dqcZ_of_isNoetherianSpace_nonVacuity_unconditional (hS := hS) (containsTerminal B)
   exact ⟨B, hS, X, hN, isCoherent_dqcZ_of_isNoetherianSpace_unconditional _ X hN _ hcl hco⟩

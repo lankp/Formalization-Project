@@ -67,13 +67,13 @@ Definition 2.1.
 ## Assumptions
 
 Only tagged AxiomMath inputs, all named in the hypotheses: those of
-`satisfiesWA_of_isElementaryDistinguishedSquare`; of the affine base case
-(`Affine.Tag06Z0ExactInput`, `Affine.Tag06Z0QcohInput`, `Affine.Tag06Z0Input`,
-`Affine.Tag07TYInput`); `SupportEmptyInput`, `OpenSubspaceQuasiCompactInput`,
-`AffineQuasiSeparatedInput`; and two new ones, `Tag09ITInput` (Stacks 09IT) and
-`EDSOfComplSubsetInput` (Stacks 08GM), in
-`FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`.  For non-vacuity also `Tag06UQInput`,
-`SupportTriangulatedInput`, `ContainsTerminalInput`, `Affine.Tag021RInput`.  The
+`satisfiesWA_of_isElementaryDistinguishedSquare`; `SupportEmptyInput`,
+`OpenSubspaceQuasiCompactInput`, `AffineQuasiSeparatedInput`; and two new ones, `Tag09ITInput`
+(Stacks 09IT) and `EDSOfComplSubsetInput` (Stacks 08GM), in
+`FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`.  For non-vacuity also
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
+`SupportTriangulatedInput`, `ContainsTerminalInput`.  The affine base case uses AxiomMath's
+Stacks 06Z0 and 07TY directly.  The
 instance arguments (`D_qc` and the supports triangulated) are given for every space by Stacks 06UQ
 and `SupportTriangulatedInput` (`satisfiesWA_of_qcqs_nonVacuity`).  AxiomMath's
 `isOpenImmersion_of_isIso` is reproduced (`isOpenImmersion_of_isIso'`), not assumed.
@@ -83,7 +83,7 @@ and `SupportTriangulatedInput` (`satisfiesWA_of_qcqs_nonVacuity`).  AxiomMath's
 `satisfiesWA_of_qcqs_nonVacuity`: for an object `T₀` of the site with affine, non-empty underlying
 scheme, `X = h_{T₀}` has a point, is quasi-compact and quasi-separated, and satisfies W.A.
 `exists_site_intObject_isAffine_nonempty`: `T₀ = Spec ℤ` in some big fppf site
-(`Affine.Tag021RInput`) is such an object.
+(`AlgebraicGeometry.BigFppfSite.exists_contains`) is such an object.
 -/
 
 noncomputable section
@@ -248,8 +248,9 @@ end UniverseDescent
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -376,9 +377,8 @@ is weakly approximable for `Type u`-indexed direct sums.  From the affine base c
 and descended from the Hom universe `u + 1` to `u` (`UniverseDescent.satisfiesPaperWA_of_max`, with
 Stacks 079Q and 08F3). -/
 @[paper Nee24 "3.2" "(iii, iv), affine, weak approximability of D_qc,T over spaces"]
-theorem satisfiesWA_space (hex : Affine.Tag06Z0ExactInput B S hS)
-    (hq : Affine.Tag06Z0QcohInput B S hS) (h06Z0 : Affine.Tag06Z0Input B S hS)
-    (h07TY : Affine.Tag07TYInput B S hS) (h079Q : Tag079QInput.{u})
+theorem satisfiesWA_space
+    (h079Q : Tag079QInput.{u})
     (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
     (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
     [(qcohDerived (Affine.space U)).IsTriangulated]
@@ -387,7 +387,7 @@ theorem satisfiesWA_space (hex : Affine.Tag06Z0ExactInput B S hS)
     SatisfiesWA (Affine.space U) := by
   intro T hT hTc
   obtain ⟨I, hI, rfl⟩ := exists_fg_eq_zeroLocusPoints U T hT hTc
-  obtain ⟨hinst, hWA⟩ := Affine.exists_satisfiesPaperWA_dqcSupported hex hq h06Z0 h07TY U I hI
+  obtain ⟨hinst, hWA⟩ := Affine.exists_satisfiesPaperWA_dqcSupported U I hI
   exact satisfiesPaperWA_dqcZ_of_paperM2 _ _ h079Q h08F3 hsum hT hWA
 
 end AffineBase
@@ -419,7 +419,7 @@ algebraic spaces.  Proof: for `e : X ≅ Y`, the empty open subspace of `Y` and 
 elementary distinguished square (`EDSOfComplSubsetInput`: `e` is an open immersion onto all of
 `|Y|`), whose open part satisfies W.A. (it has no points, `satisfiesWA_of_isEmpty`); Proposition
 5.8 (`satisfiesWA_of_isElementaryDistinguishedSquare`) then passes W.A. from `X` to `Y`. -/
-theorem satisfiesWA_of_iso (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input B S hS)
+theorem satisfiesWA_of_iso
     (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
     (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
     (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
@@ -447,7 +447,7 @@ theorem satisfiesWA_of_iso (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input B
       Set.eq_empty_iff_forall_notMem.2 fun _ ⟨p, _⟩ => hUe.elim p
     rw [hr]
     exact isCompact_empty)
-  exact satisfiesWA_of_isElementaryDistinguishedSquare h08FA h08F4 h0AFJ hpb hdisj hres hcounit
+  exact satisfiesWA_of_isElementaryDistinguishedSquare h0AFJ hpb hdisj hres hcounit
     hperf h08F3 hsum h0AEC
     h0AED h079Q h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h09M8 hbd h09MB
     hqcO hsq hZ hYqc hYqs hUqc hXqc hXqs (satisfiesWA_of_isEmpty hempty _ hUe) h
@@ -480,7 +480,7 @@ Proof (LP26's induction): `P(W)`: the quasi-compact open subspace `W` satisfies 
 5.8 (`satisfiesWA_of_isElementaryDistinguishedSquare`).  Stacks 09IT (`Tag09ITInput`) gives `P(X)`.
 -/
 @[paper LP26 "cor:weak_approx_spaces" "(first claim)"]
-theorem satisfiesWA_of_qcqs (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input B S hS)
+theorem satisfiesWA_of_qcqs
     (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
     (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
     (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
@@ -495,8 +495,6 @@ theorem satisfiesWA_of_qcqs (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input 
     (hEDSc : EDSOfComplSubsetInput B S hS) (hempty : SupportEmptyInput B S hS)
     (hqcO : OpenSubspaceQuasiCompactInput B S hS) (h09IT : Tag09ITInput B S hS)
     (hqsAff : AffineQuasiSeparatedInput B S hS)
-    (hex : Affine.Tag06Z0ExactInput B S hS) (hq : Affine.Tag06Z0QcohInput B S hS)
-    (h06Z0 : Affine.Tag06Z0Input B S hS) (h07TY : Affine.Tag07TYInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     SatisfiesWA X := by
@@ -539,7 +537,7 @@ theorem satisfiesWA_of_qcqs (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input 
       isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hsq.isOpenSubspace.1
         (qsSub W₂ hW₂.1) (isQuasiSeparated_of_mono' (Subfunctor.range (Subfunctor.homOfLe hle)).ι)
     have hU : SatisfiesWA (edsOpenSpace hsq) :=
-      satisfiesWA_of_iso h08FA h08F4 h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC
+      satisfiesWA_of_iso h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC
         h0AED h079Q h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h09M8 hbd h09MB
         hEDSc hempty hqcO hZ (X := ⟨W₁.toFunctor, hW₁.1⟩) (Y := edsOpenSpace hsq) eU hqc₁
         (qsSub W₁ hW₁.1) hUqc hUqs (hP₁ hW₁ hqc₁)
@@ -549,16 +547,17 @@ theorem satisfiesWA_of_qcqs (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input 
       isQuasiCompact_yoneda_of_compact B S hS T inferInstance
     have hTqs := hqsAff hZ T hT
     have hVqc : IsQuasiCompactSpace B S hS V := IsQuasiCompactSpace.of_iso B S hS hTqc eV.symm
+    have : Mono eV.hom := IsIso.mono_of_iso _
     have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V :=
       isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hsq.isAlgebraicSpace hTqs
         (isQuasiSeparated_of_mono' eV.hom)
     have hY : SatisfiesWA (edsEtaleSpace hsq) :=
-      satisfiesWA_of_iso h08FA h08F4 h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC
+      satisfiesWA_of_iso h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC
         h0AED h079Q h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h09M8 hbd h09MB
         hEDSc hempty hqcO hZ (X := Affine.space T) (Y := edsEtaleSpace hsq) eV.symm
         hTqc hTqs hVqc hVqs
-        (satisfiesWA_space hex hq h06Z0 h07TY h079Q h08F3 hsum T)
-    exact satisfiesWA_of_isElementaryDistinguishedSquare h08FA h08F4 h0AFJ hpb hdisj hres hcounit
+        (satisfiesWA_space h079Q h08F3 hsum T)
+    exact satisfiesWA_of_isElementaryDistinguishedSquare h0AFJ hpb hdisj hres hcounit
       hperf h08F3 hsum h0AEC
       h0AED h079Q h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h09M8 hbd h09MB
       hqcO (X := X₂) hsq hZ hqc₂ (qsSub W₂ hW₂.1) hUqc hVqc hVqs hU hY
@@ -566,7 +565,7 @@ theorem satisfiesWA_of_qcqs (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input 
   have hTop := h09IT hZ X hXqc hXqs (emptySubspace X).1 (emptySubspace X).2 hEqc P hPE hstep
   have hTqc : IsQuasiCompactSpace B S hS (⊤ : Subfunctor X.1).toFunctor :=
     IsQuasiCompactSpace.of_iso B S hS hXqc (asIso (⊤ : Subfunctor X.1).ι).symm
-  exact satisfiesWA_of_iso h08FA h08F4 h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC
+  exact satisfiesWA_of_iso h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC
     h0AED h079Q h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h09M8 hbd h09MB
     hEDSc hempty hqcO hZ (X := ⟨(⊤ : Subfunctor X.1).toFunctor, (isOpenSubspace_top X.2).1⟩)
     (Y := X) (asIso (⊤ : Subfunctor X.1).ι) hTqc (qsSub ⊤ (isOpenSubspace_top X.2).1)
@@ -578,7 +577,7 @@ theorem satisfiesWA_of_qcqs (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input 
 direct sums).  From `satisfiesWA_of_qcqs` at `S = |X|` (closed, with empty complement), along the
 triangulated equivalence `D_{qc,|X|}(X) ≌ D_qc(X)`. -/
 @[paper LP26 "cor:weak_approx_spaces" "(second claim)"]
-theorem satisfiesPaperWA_dqc_of_qcqs (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input B S hS)
+theorem satisfiesPaperWA_dqc_of_qcqs
     (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
     (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
     (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
@@ -593,14 +592,12 @@ theorem satisfiesPaperWA_dqc_of_qcqs (h08FA : Tag08FAInput B S hS) (h08F4 : Tag0
     (hEDSc : EDSOfComplSubsetInput B S hS) (hempty : SupportEmptyInput B S hS)
     (hqcO : OpenSubspaceQuasiCompactInput B S hS) (h09IT : Tag09ITInput B S hS)
     (hqsAff : AffineQuasiSeparatedInput B S hS)
-    (hex : Affine.Tag06Z0ExactInput B S hS) (hq : Affine.Tag06Z0QcohInput B S hS)
-    (h06Z0 : Affine.Tag06Z0Input B S hS) (h07TY : Affine.Tag07TYInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     SumUniverse.SatisfiesPaperWA.{u} (QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) := by
-  have h := satisfiesWA_of_qcqs h08FA h08F4 h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC
+  have h := satisfiesWA_of_qcqs h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC
     h0AED h079Q h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h09M8 hbd h09MB hEDSc hempty hqcO
-    h09IT hqsAff hex hq h06Z0 h07TY hZ X hXqc hXqs Set.univ isClosed_univ
+    h09IT hqsAff hZ X hXqc hXqs Set.univ isClosed_univ
     (by rw [Set.compl_univ]; exact isCompact_empty)
   let e := (qcSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.asEquivalence
   let : e.functor.CommShift ℤ :=
@@ -626,9 +623,8 @@ the affine algebraic space `X = h_{T₀}` is non-empty (it has a point), quasi-c
 quasi-separated, the instance arguments hold (Stacks 06UQ and `SupportTriangulatedInput`), and
 `X` satisfies W.A. by `satisfiesWA_of_qcqs`.  Such a `T₀` exists:
 `exists_site_intObject_isAffine_nonempty`. -/
-theorem satisfiesWA_of_qcqs_nonVacuity (h06 : Tag06UQInput B S hS)
+theorem satisfiesWA_of_qcqs_nonVacuity
     (hsuppT : SupportTriangulatedInput B S hS) (hterm : ContainsTerminalInput.{u})
-    (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input B S hS)
     (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
     (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
     (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
@@ -643,35 +639,33 @@ theorem satisfiesWA_of_qcqs_nonVacuity (h06 : Tag06UQInput B S hS)
     (hEDSc : EDSOfComplSubsetInput B S hS) (hempty : SupportEmptyInput B S hS)
     (hqcO : OpenSubspaceQuasiCompactInput B S hS) (h09IT : Tag09ITInput B S hS)
     (hqsAff : AffineQuasiSeparatedInput B S hS)
-    (hex : Affine.Tag06Z0ExactInput B S hS) (hq : Affine.Tag06Z0QcohInput B S hS)
-    (h06Z0 : Affine.Tag06Z0Input B S hS) (h07TY : Affine.Tag07TYInput B S hS)
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
     (hne : Nonempty ((BigFppfOver.toScheme B S hS).obj T₀)) :
     Nonempty (points B S hS (Affine.space T₀).1) ∧
       IsQuasiCompactSpace B S hS (Affine.space T₀).1 ∧
       IsAbsolutelyQuasiSeparated B S hS (hterm B) (Affine.space T₀).1 ∧
-      haveI := isTriangulated_qcohDerived h06 (Affine.space T₀)
+      haveI := isTriangulated_qcohDerived (Affine.space T₀)
       haveI := isTriangulated_support hsuppT (Affine.space T₀)
       SatisfiesWA (Affine.space T₀) := by
   obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ hqsAff (hterm B) T₀ hT₀
   have : ∀ Y : AlgebraicSpaces B S hS, (qcohDerived Y).IsTriangulated :=
-    fun Y => isTriangulated_qcohDerived h06 Y
+    fun Y => isTriangulated_qcohDerived Y
   have : ∀ (Y : AlgebraicSpaces B S hS) T,
       ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T) :=
     fun Y => isTriangulated_support hsuppT Y
   refine ⟨⟨(schemePointsHomeomorph B S hS T₀).symm hne.some⟩, hqc, hqs', ?_⟩
-  exact satisfiesWA_of_qcqs h08FA h08F4 h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC
+  exact satisfiesWA_of_qcqs h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC
     h0AED h079Q h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h09M8 hbd h09MB hEDSc hempty hqcO
-    h09IT hqsAff hex hq h06Z0 h07TY (hterm B) (Affine.space T₀) hqc hqs'
+    h09IT hqsAff (hterm B) (Affine.space T₀) hqc hqs'
 
 /-- **A witness for `satisfiesWA_of_qcqs_nonVacuity`**: some big fppf site contains `Spec ℤ`
-(`Affine.Tag021RInput`), and over it the object `Spec ℤ` (`Affine.intObject`) has affine,
-non-empty underlying scheme. -/
-theorem exists_site_intObject_isAffine_nonempty (h021R : Affine.Tag021RInput.{0}) :
+(`AlgebraicGeometry.BigFppfSite.exists_contains`), and over it the object `Spec ℤ`
+(`Affine.intObject`) has affine, non-empty underlying scheme. -/
+theorem exists_site_intObject_isAffine_nonempty :
     ∃ (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))),
       IsAffine ((BigFppfOver.toScheme B _ hS).obj (Affine.intObject B hS)) ∧
       Nonempty ((BigFppfOver.toScheme B _ hS).obj (Affine.intObject B hS)) := by
-  obtain ⟨B, hS⟩ := h021R (Spec (.of ℤ))
+  obtain ⟨B, hS⟩ := AlgebraicGeometry.BigFppfSite.exists_contains (Spec (.of ℤ))
   exact ⟨B, hS, inferInstance, inferInstanceAs (Nonempty (Spec (.of ℤ)))⟩
 
 end NonVacuity

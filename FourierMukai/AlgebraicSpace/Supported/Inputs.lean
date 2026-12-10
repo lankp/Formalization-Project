@@ -2,7 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.AlgebraicSpace.Inputs
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategory
 
 /-!
@@ -12,7 +12,7 @@ The AxiomMath/Stacks theorems that `FourierMukai/AlgebraicSpace/Supported/Compac
 and `FourierMukai/AlgebraicSpace/Supported/Preferred.lean` use, for a
 quasi-compact quasi-separated algebraic space `X` and a closed `T ⊆ |X|` with quasi-compact
 complement.  Each is a `Prop` whose statement is AxiomMath's verbatim, with the conventions of
-`FourierMukai/AlgebraicSpace/Inputs.lean` (CLAUDE.md rule 2, `results/STACKS_POLICY.md`): the
+`results/STACKS_POLICY.md` (CLAUDE.md rule 2, `results/STACKS_POLICY.md`): the
 AxiomMath modules below are theorem modules outside `scripts/axiommath/spaces-imports.txt`, and
 `FourierMukaiFull` discharges each input by the AxiomMath declaration named in its docstring.
 
@@ -71,7 +71,8 @@ Each entry: the input, the Stacks tag, the AxiomMath declaration, the AxiomMath 
 * `Tag0GFDInput` mentions the triangulated envelope in `D_{QCoh,T}(𝒪_X)`, which needs the
   pretriangulated structure of that category.  AxiomMath obtains it from two global instances
   of theorem modules outside the import list, `isTriangulated_quasicoherentDerivedCategory`
-  (06UQ, the repository's `Tag06UQInput`) and `isTriangulated_cohomologySupportedOn`
+  (06UQ, the repository's `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`) and
+  `isTriangulated_cohomologySupportedOn`
   (`SupportTriangulatedInput`).  The input therefore binds those two instances as
   instance-implicit hypotheses; they are `Prop`s, so this is AxiomMath's statement (any two
   proofs are equal), and the discharge is `fun _ X _ … T _ … => AxiomMath's theorem X …`.
@@ -95,8 +96,9 @@ universe u
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -108,7 +110,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 body of AxiomMath's `QcohDerived`, and the property whose full subcategory is
 `QuasicoherentDerivedCategory`). -/
 abbrev qcohDerived (X : AlgebraicSpaces B S hS) :
-    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :=
+    ObjectProperty (DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)) :=
   DerivedCategoryB.derivedCategoryB
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
@@ -130,8 +132,8 @@ instance isClosedUnderIsomorphisms_cohomologySupportedOn' (X : AlgebraicSpaces B
     ObjectProperty.IsClosedUnderIsomorphisms (CohomologySupportedOn B S hS X.1 X.2 T) where
   of_iso e h := fun i => by
     let φ := (SheafOfModules.toSheaf _).mapIso
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).mapIso e)
-    have : Mono φ.inv := ⟨fun g k w => by simpa using congrArg (· ≫ φ.hom) w⟩
+      ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).mapIso e)
+    have : Mono φ.inv := IsIso.mono_of_iso _
     exact (@supportOfSheaf_subset_of_mono B S hS X.1 X.2 _ _ φ.inv this).trans (h i)
 
 end Spelling
@@ -174,7 +176,7 @@ def Tag0AECInput : Prop :=
     (_hXqc : IsQuasiCompactSpace B S hS X.1)
     (_hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (T : Set (points B S hS X.1)) (_hT : IsClosed T) (_hTc : IsCompact Tᶜ),
-    ∃ P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
+    ∃ P : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2),
       (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P ∧
       DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
@@ -220,7 +222,7 @@ def Tag0GFDInput : Prop :=
     (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (_hT : IsClosed T) (_hTc : IsCompact Tᶜ)
-    (G : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (G : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
     (_hG : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect G)
     (hGq : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
@@ -272,7 +274,7 @@ Stacks 08G5, checked on an affine étale cover; a step of the proof of Stacks 0G
 (`Spaces/Perfect/DetectingBoundedBelow.lean`), verbatim. -/
 def PerfectBoundedAboveInput : Prop :=
   ∀ {X : AlgebraicSpaces B S hS} (_hX : IsQuasiCompactSpace B S hS X.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
     (_hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E),
     ∃ m : ℤ, E.IsLE m
 

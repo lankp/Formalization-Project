@@ -146,8 +146,9 @@ end Homology
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -160,7 +161,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- `a`-pseudo-coherence of a complex implies `b`-pseudo-coherence for `b ≥ a` (the same local
 approximations; proved from the definition, Stacks 08FT). -/
 theorem isPseudoCoherentComplexFrom_of_le {X : AlgebraicSpaces B S hS}
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) {a b : ℤ}
+    (K : CochainComplex (Space.Modules.{u, u} B S hS X.1 X.2) ℤ) {a b : ℤ}
     (h : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentComplexFrom K a) (hab : a ≤ b) :
     (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentComplexFrom K b := by
   intro U
@@ -175,7 +176,7 @@ theorem isPseudoCoherentComplexFrom_of_le {X : AlgebraicSpaces B S hS}
 
 /-- `a`-pseudo-coherence of an object of `D(𝒪_X)` implies `b`-pseudo-coherence for `b ≥ a`. -/
 theorem isPseudoCoherentFrom_of_le {X : AlgebraicSpaces B S hS}
-    {E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} {a b : ℤ}
+    {E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)} {a b : ℤ}
     (h : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E a) (hab : a ≤ b) :
     (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E b := by
   obtain ⟨K, hK, he⟩ := h
@@ -206,7 +207,8 @@ variable (X : AlgebraicSpaces B S hS)
 theorem isZero_homology_of_isZero [(qcohDerived X).IsTriangulated] (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     {E : DqcZ X T} (hE : IsZero E) (j : ℤ) :
-    IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) j).obj E.obj.obj) :=
+    IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) j).obj
+      E.obj.obj) :=
   (DerivedCategory.homologyFunctor _ j).map_isZero ((ιZ X T).map_isZero hE)
 
 /-- `𝒯^-_c` for the standard `t`-structure of `D_{qc,T}(X)` and the compact objects. -/
@@ -283,10 +285,10 @@ theorem standardMinusC_iff_isPseudoCoherent (h0AED : Tag0AEDInput B S hS)
       rcases eq_or_lt_of_le (show 1 - n ≤ j by omega) with rfl | hlt
       · exact hepi
       · have := hiso j hlt
-        infer_instance
+        exact IsIso.epi_of_iso _
     · rw [hmor]
       have := hiso (j + 1) (by omega)
-      infer_instance
+      exact IsIso.mono_of_iso _
 
 /-! ### The Noetherian clauses -/
 
@@ -322,7 +324,8 @@ theorem standardMinusC_iff_of_isNoetherian (h0AED : Tag0AEDInput B S hS)
     standardMinusC X T E ↔
       DerivedCategoryB.IsBoundedAbove E.obj.obj ∧
         ∀ i : ℤ, SheafOfModules.IsCoherentOnSite
-          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E.obj.obj) :=
+          ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj
+            E.obj.obj) :=
   (standardMinusC_iff_isPseudoCoherent X h0AED hpqc h08HP h073B hqcs hZ hN.1 hN.2.1 T hT hTc
     E).trans
     (h08IK X.1 X.2 hZ hN E.obj.obj E.obj.property)
@@ -341,7 +344,8 @@ theorem standardBoundedC_iff_of_isNoetherian (h0AED : Tag0AEDInput B S hS)
     standardBoundedC X T E ↔
       DerivedCategoryB.IsBounded E.obj.obj ∧
         ∀ i : ℤ, SheafOfModules.IsCoherentOnSite
-          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E.obj.obj) := by
+          ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj
+            E.obj.obj) := by
   have h := standardMinusC_iff_of_isNoetherian X h0AED hpqc h08HP h073B hqcs h08IK
     hZ hN T hT hTc E
   have hp := standardTStructure_plus_iff X T E
@@ -362,7 +366,7 @@ theorem exists_standardMinusC_iff_derivedCategoryBMinus_coh (h0AED : Tag0AEDInpu
     (hN : IsNoetherian B S hS hZ X.1) (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)) :
     (∃ E' : DqcZ X T, (ιZ X T).obj E' = E ∧ standardMinusC X T E') ↔
       DerivedCategoryB.derivedCategoryBMinus (coh X) E ∧
         CohomologySupportedOn B S hS X.1 X.2 T E := by
@@ -386,7 +390,7 @@ theorem exists_standardBoundedC_iff_derivedCategoryBBounded_coh (h0AED : Tag0AED
     (hN : IsNoetherian B S hS hZ X.1) (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)) :
     (∃ E' : DqcZ X T, (ιZ X T).obj E' = E ∧ standardBoundedC X T E') ↔
       DerivedCategoryB.derivedCategoryBBounded (coh X) E ∧
         CohomologySupportedOn B S hS X.1 X.2 T E := by
@@ -448,7 +452,7 @@ theorem standardMinusC_iff_of_isNoetherian_nonVacuity
         DerivedCategoryB.IsBoundedAbove E.obj.obj ∧
         ∀ i : ℤ, SheafOfModules.IsCoherentOnSite
           ((DerivedCategory.homologyFunctor
-            (Modules.{u, u} B S hS (baseSpace B S hS).1 (baseSpace B S hS).2) i).obj
+            (Space.Modules.{u, u} B S hS (baseSpace B S hS).1 (baseSpace B S hS).2) i).obj
               E.obj.obj) := by
   have hN : IsNoetherian B S hS hZ (baseSpace B S hS).1 :=
     Statements.isNoetherianSpace_baseSpace B S hS hqsA hZ

@@ -63,7 +63,6 @@ def Compactification.ofIsProper {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   isProper_p := hf
   fac := Category.id_comp f
 
-
 /-- The identity of a Noetherian algebraic space is a 1-morphism of `(Sp/S)_{Noeth,sep,fp}`. -/
 theorem isNoethSepFpHom_id (hZ : B.Contains (⊤_ Scheme.{u}))
     (hqc : IsQuasiCompactOfIsIsoInput B S hS) {X : AlgebraicSpaces B S hS}

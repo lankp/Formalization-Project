@@ -2,6 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
 
@@ -21,8 +22,11 @@ only zero maps from the shifts of `Lf^*G`, then by `Lf^* ⊣ Rf_*` the object `R
 receives only zero maps from the shifts of `G`, so `Rf_*E ≅ 0`, and `E ≅ 0` by GL26 Lemma 3.2
 (`lem:quasi-affine_is_conservative`).
 
-Lemma 3.2 is the premise `Conservative.QuasiAffinePushConservativeStatement` (proved in
-`FourierMukaiFull`).  AxiomMath inputs: `Tag08F4Input`, `Tag08FAInput`, `LP26.Tag09M8Input`,
+Lemma 3.2 is the premise
+`RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional` (proved in
+`FourierMukaiFull`).  AxiomMath inputs:
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `LP26.Tag09M8Input`,
 `LP26.PerfectPullbackInput`, `LP26.Tag073BInput`, `LP26.Tag073BTwoInput`.
 -/
 
@@ -45,9 +49,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 for `f : Y ⟶ X` quasi-affine between quasi-compact quasi-separated algebraic spaces and `G` a
 compact generator of `D_qc(X)`, `Lf^*G` is a compact generator of `D_qc(Y)` (GL26 Lemma 3.2,
 `lem:quasi-affine_is_conservative`, and `Lf^* ⊣ Rf_*`). -/
-theorem isCompactGeneratorQc_pull (h32 : Conservative.QuasiAffinePushConservativeStatement B S hS)
-    (hZ : B.Contains (⊤_ Scheme.{u})) (h08F4 : Tag08F4Input B S hS)
-    (h08FA : Tag08FAInput B S hS) (h09M8 : LP26.Tag09M8Input B S hS)
+theorem isCompactGeneratorQc_pull
+    (hZ : B.Contains (⊤_ Scheme.{u}))
+    (h09M8 : LP26.Tag09M8Input B S hS)
     (hpp : LP26.PerfectPullbackInput B S hS) (h073B : LP26.Tag073BInput B S hS)
     (h073B2 : LP26.Tag073BTwoInput B S hS) {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsQuasiAffineHom f) (hYqc : IsQuasiCompactSpace B S hS Y.1)
@@ -58,11 +62,15 @@ theorem isCompactGeneratorQc_pull (h32 : Conservative.QuasiAffinePushConservativ
     ∃ hq : Dqc Y ((pull f).obj (qcObj G)),
       IsCompactGeneratorQc
         (⟨_, hq⟩ : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) := by
-  have hq : Dqc Y ((pull f).obj (qcObj G)) := h08F4 f _ G.property
+  have hq : Dqc Y ((pull f).obj (qcObj G)) :=
+    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f _
+    G.property
   have hp : Perf Y ((pull f).obj (qcObj G)) := hpp f _ ((h09M8 hZ X hXqc hXqs G).1 hG.1)
   refine ⟨hq, (h09M8 hZ Y hYqc hYqs ⟨_, hq⟩).2 hp, fun E hE horth => ?_⟩
-  refine h32 hZ f hf hYqc hYqs hXqs E hE (hG.2 _
-    (h08FA f (h073B hZ X.2 hXqs hYqc f.hom) (h073B2 hZ Y.2 hYqs f.hom) E hE) fun n g => ?_)
+  refine RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional hZ f hf
+    hYqc hYqs hXqs E hE (hG.2 _
+    (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f (h073B hZ X.2 hXqs
+      hYqc f.hom) (h073B2 hZ Y.2 hYqs f.hom) E hE) fun n g => ?_)
   have : Subsingleton (((pull f).obj (qcObj G))⟦n⟧ ⟶ E) :=
     ⟨fun a b => (horth n a).trans (horth n b).symm⟩
   have := (homEquivPushShift f (qcObj G) E n).subsingleton

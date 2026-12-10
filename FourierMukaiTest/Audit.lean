@@ -317,3 +317,9 @@ open RelativeFM
 #print axioms RelativeWeakApprox.PaperM2.GluingSetup.exists_distTriang_of_stages
 #print axioms RelativeWeakApprox.PaperM2.exists_distTriang_envelope_le_neg_one_of_le
 #print axioms RelativeWeakApprox.PaperHypothesesW6.eventually_hom_shift_eq_zero_of_satisfiesPaperWA
+
+-- LP26 Setup 4.4: the conclusions of Lemma 4.3(2)–(3) and the non-vacuity of the setup.
+#print axioms RelativeWeakApprox.PaperM2.GluingSetup.G_compact
+#print axioms RelativeWeakApprox.PaperM2.GluingSetup.G_paperGenerates
+#print axioms RelativeWeakApprox.PaperM2.GluingSetup.tD_le_zero_eq_coprod
+#print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.nonempty_gluingSetup_zeroSub

@@ -12,7 +12,7 @@ The AxiomMath/Stacks theorems that `FourierMukai/Perfectness/Locality/` (GL26 Le
 `lem:perf_pullback_characterize`, 3.7 `lem:pseudocoherence_affine_faithfully_flat_cover`, 3.8
 `lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class` and 3.9
 `lem:pullback_is_perfect_iff_closed_pt`) use.  Each is a `Prop` whose statement is AxiomMath's
-verbatim, with the conventions of `FourierMukai/AlgebraicSpace/Inputs.lean` (CLAUDE.md rule 2,
+verbatim, with the conventions of `results/STACKS_POLICY.md` (CLAUDE.md rule 2,
 `results/STACKS_POLICY.md`): the AxiomMath modules below are theorem modules outside
 `scripts/axiommath/spaces-imports.txt`, and `FourierMukaiFull` discharges each input by the
 AxiomMath declaration named in its docstring.
@@ -38,8 +38,10 @@ AxiomMath declaration named in its docstring.
 Also used, from earlier waves (already discharged in `FourierMukaiFull`):
 `LP26.PerfectPullbackInput` (08H6), `LP26.Tag073BInput`, `LP26.Tag073BTwoInput` (073B),
 `LP26.SupportEmptyInput` (04K5),
-`Conservative.FlatPullbackExactInput`, `Conservative.FlatPullbackSupportInput`,
-`Conservative.FlatOfSmoothInput` (GL26 Lemma 2.15) and `Spaces.Tag08F4Input`.
+`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
+`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
+`AlgebraicGeometry.Space.isFlat_of_isSmooth` (GL26 Lemma 2.15) and
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`.
 
 Not inputs, because the import closure provides them: AxiomMath's
 `isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover` (Stacks 03H6, an affine étale

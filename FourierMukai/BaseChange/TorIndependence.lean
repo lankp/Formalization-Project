@@ -12,7 +12,8 @@ Three tagged AxiomMath inputs on Tor independence of algebraic spaces, used by G
 (`sec:base_change_morphisms`, through `FourierMukai/Mates/Inputs.lean`, which imports this module)
 and by LP26 Lemma 5.7 (`lem:qcqs_open_pushforward`,
 `FourierMukai/WeakApproximability/AlgebraicSpace/OpenPushforward.lean`).  Conventions of
-`FourierMukai/AlgebraicSpace/Inputs.lean` (CLAUDE.md rule 2, `results/STACKS_POLICY.md`): each input
+`FourierMukai/AlgebraicSpace/DqcFunctors.lean` (CLAUDE.md rule 2, `results/STACKS_POLICY.md`): each
+input
 is a `Prop` whose statement is the AxiomMath statement verbatim, discharged in `FourierMukaiFull` by
 the AxiomMath declaration named in its docstring.
 

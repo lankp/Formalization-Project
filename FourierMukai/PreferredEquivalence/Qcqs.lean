@@ -62,8 +62,9 @@ universe u
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -159,7 +160,7 @@ For `e : X ≅ Y`, the empty open subspace of `Y` and `e` form an elementary dis
 (`EDSOfComplSubsetInput`: `e` is an open immersion onto `|Y|`), whose open part satisfies P.E.C.
 (`pec_of_isEmpty`); GL26 Lemma A.8 (`pec_of_isElementaryDistinguishedSquare`) passes P.E.C. from `X`
 to `Y`. -/
-theorem pec_of_iso (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input B S hS)
+theorem pec_of_iso
     (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
     (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
     (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
@@ -192,7 +193,7 @@ theorem pec_of_iso (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input B S hS)
   have hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.1.toFunctor :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ U.2.1 hYqs
       (isQuasiSeparated_of_mono' U.1.ι)
-  exact pec_of_isElementaryDistinguishedSquare h08FA h08F4 h0AFJ hpb hdisj hres hcounit hperf h08F3
+  exact pec_of_isElementaryDistinguishedSquare h0AFJ hpb hdisj hres hcounit hperf h08F3
     hsum h0AEC h0AED h079Q
     h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h08FAb h08FB h08IR hTorFlat hTorSymm hempty
     h0GFD hbdd hqcO hZ
@@ -208,7 +209,7 @@ P.E.C. (`P(W₁)`, `pec_of_iso`), the affine `V` satisfies P.E.C. (Neeman 2024, 
 `pec_of_isAffineSpace`), so `W₂` does by Lemma A.8 (`pec_of_isElementaryDistinguishedSquare`).
 Stacks 09IT gives `P(X)`. -/
 @[paper GL26 "lem:preferred_eq_class"]
-theorem pec_of_qcqs (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input B S hS)
+theorem pec_of_qcqs
     (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
     (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
     (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
@@ -270,7 +271,7 @@ theorem pec_of_qcqs (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input B S hS)
       isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hsq.isOpenSubspace.1
         (qsSub W₂ hW₂.1) (isQuasiSeparated_of_mono' (Subfunctor.range (Subfunctor.homOfLe hle)).ι)
     have hU : PEC (edsOpenSpace hsq) :=
-      pec_of_iso h08FA h08F4 h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC h0AED h079Q
+      pec_of_iso h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC h0AED h079Q
         h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h08FAb h08FB h08IR hTorFlat hTorSymm hempty
         h0GFD hbdd
         hqcO hEDSc hZ (X := ⟨W₁.toFunctor, hW₁.1⟩) (Y := edsOpenSpace hsq) eU hqc₁
@@ -280,7 +281,7 @@ theorem pec_of_qcqs (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input B S hS)
     have hY : PEC (edsEtaleSpace hsq) :=
       pec_of_isAffineSpace hrange hUL hKR hVW hKC hKQ hKD hPQ h08F3 hsum h0AED h0GFD hbdd hqcs hZ
         (edsEtaleSpace hsq) hVa
-    exact pec_of_isElementaryDistinguishedSquare h08FA h08F4 h0AFJ hpb hdisj hres hcounit hperf
+    exact pec_of_isElementaryDistinguishedSquare h0AFJ hpb hdisj hres hcounit hperf
       h08F3 hsum h0AEC h0AED h079Q
       h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h08FAb h08FB h08IR hTorFlat hTorSymm hempty
       h0GFD hbdd hqcO
@@ -290,7 +291,7 @@ theorem pec_of_qcqs (h08FA : Tag08FAInput B S hS) (h08F4 : Tag08F4Input B S hS)
   have hTop := h09IT hZ X hXqc hXqs (emptySubspace X).1 (emptySubspace X).2 hEqc P hPE hstep
   have hTqc : IsQuasiCompactSpace B S hS (⊤ : Subfunctor X.1).toFunctor :=
     IsQuasiCompactSpace.of_iso B S hS hXqc (asIso (⊤ : Subfunctor X.1).ι).symm
-  exact pec_of_iso h08FA h08F4 h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC h0AED h079Q
+  exact pec_of_iso h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC h0AED h079Q
     h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h08FAb h08FB h08IR hTorFlat hTorSymm hempty
     h0GFD hbdd hqcO
     hEDSc hZ (X := ⟨(⊤ : Subfunctor X.1).toFunctor, (isOpenSubspace_top X.2).1⟩) (Y := X)

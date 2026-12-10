@@ -24,7 +24,7 @@ some `E ∈ D_qc(X)`.  This proves `EssentialDensityStatement` of
 * `SepEtale.exists_retract_pull_push`: for `s : Y ⟶ X` étale, separated, quasi-compact and
   quasi-separated and `F ∈ D_qc(Y)`, `F` is a retract of `Ls^* Rs_* F` (on `D(𝒪)`; the spaces
   need not be quasi-compact or quasi-separated).
-* **`essentialDensity : EssentialDensityStatement hZ h08F4 h08FA`**: the statement on `D_qc` of
+* **`essentialDensity : EssentialDensityStatement hZ`**: the statement on `D_qc` of
   quasi-compact quasi-separated spaces, with `E = Rs_*F`.
 * `essentiallyDense₀_pull`: `Ls^* : D_qc(X) ⥤ D_qc(Y)` is essentially dense in the sense of
   GL26 §2.1 (`RelativeFM.EssentiallyDense₀`), the hypothesis of GL26 Lemma 2.3 (3).
@@ -62,9 +62,13 @@ the underived statement for modules) is not needed.
 ## Assumptions
 
 Tagged AxiomMath inputs only, all already in the tree (no new input): `Tag08IRInput`,
-`CompIsoAgreeInput`, `TorIndependentOfFlatInput`, `TorIndependentSymmInput`, `Tag08F4Input`,
-`Tag08FAInput`, `Tag06UQInput`, `Conservative.FlatPullbackExactInput`,
-`Conservative.FlatPullbackSupportInput`, `LP26.SupportEmptyInput`.  AxiomMath theorems used
+`CompIsoAgreeInput`, `TorIndependentOfFlatInput`, `TorIndependentSymmInput`,
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
+`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
+`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`, `LP26.SupportEmptyInput`.
+AxiomMath theorems used
 directly lie inside the import closure of `FourierMukaiSpaces`.
 
 ## Non-vacuity
@@ -184,11 +188,8 @@ def diagIso (F : D B S hS Y) :
 variable (h08IR : Tag08IRInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (hTF : TorIndependentOfFlatInput B S hS) (hTS : TorIndependentSymmInput B S hS)
   (hempty : LP26.SupportEmptyInput B S hS)
-  (h08F4 : Tag08F4Input B S hS) (h08FA : Tag08FAInput B S hS)
-  (h06UQ : Tag06UQInput B S hS) (hex : Conservative.FlatPullbackExactInput B S hS)
-  (hsupp : Conservative.FlatPullbackSupportInput B S hS)
 
-include h08IR hA hTF hTS hempty h08F4 h08FA h06UQ hex hsupp in
+include h08IR hA hTF hTS hempty in
 /-- **Lank 2026c, Proposition 1.4** on `D(𝒪)`: for `s : Y ⟶ X` étale, separated, quasi-compact
 and quasi-separated, every `F ∈ D_qc(Y)` is a retract of `Ls^* Rs_* F`. -/
 theorem exists_retract_pull_push (het : IsEtale B S hS s.hom)
@@ -199,9 +200,10 @@ theorem exists_retract_pull_push (het : IsEtale B S hS s.hom)
   have hsq := AlgebraicSpaces.isPullback_fiberProduct B S hS s s
   have hθ := isIso_theta_app_of_isFlat h08IR hA hTF hTS hsq hqc hqs
     (isFlat_of_isEtale B S hS het) F hF
-  have hG : Dqc (sq s) ((pull (p₁ s)).obj F) := h08F4 (p₁ s) F hF
+  have hG : Dqc (sq s) ((pull (p₁ s)).obj F) :=
+    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (p₁ s) F hF
   obtain ⟨τ, hτ⟩ := exists_section_unit_of_clopen_pair h08IR hA hTF hTS (diag s) j hempty
-    h08F4 h08FA h06UQ hex hsupp (isFlat_diag s het) (isQuasiCompact_diag s hsep)
+    (isFlat_diag s het) (isQuasiCompact_diag s hsep)
     (isQuasiSeparated_diag s) hjfl hjqc hjqs
     (fun x => by
       by_cases hx : x ∈ Set.range (pointsMap B S hS Y.1 (diag s).hom)
@@ -214,7 +216,7 @@ theorem exists_retract_pull_push (het : IsEtale B S hS s.hom)
     ((pull (p₁ s)).obj F) hG
   exact exists_retract_of_section hθ (diagIso s F) τ _ hτ
 
-include h08IR hA hTF hTS hempty h08F4 h08FA h06UQ hex hsupp in
+include h08IR hA hTF hTS hempty in
 /-- **Lank 2026c, Proposition 1.4**, direct summand form: for `s : Y ⟶ X` étale, separated,
 quasi-compact and quasi-separated and `F ∈ D_qc(Y)`, `Ls^* Rs_* F ≅ F ⊕ G'` for some
 `G' ∈ D_qc(Y)`. -/
@@ -226,9 +228,10 @@ theorem exists_iso_biprod_pull_push (het : IsEtale B S hS s.hom)
   have hsq := AlgebraicSpaces.isPullback_fiberProduct B S hS s s
   have hθ := isIso_theta_app_of_isFlat h08IR hA hTF hTS hsq hqc hqs
     (isFlat_of_isEtale B S hS het) F hF
-  have hG : Dqc (sq s) ((pull (p₁ s)).obj F) := h08F4 (p₁ s) F hF
+  have hG : Dqc (sq s) ((pull (p₁ s)).obj F) :=
+    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (p₁ s) F hF
   have hiso := isIso_unitPair_of_clopen_pair h08IR hA hTF hTS (diag s) j hempty
-    h08F4 h08FA h06UQ hex hsupp (isFlat_diag s het) (isQuasiCompact_diag s hsep)
+    (isFlat_diag s het) (isQuasiCompact_diag s hsep)
     (isQuasiSeparated_diag s) hjfl hjqc hjqs
     (fun x => by
       by_cases hx : x ∈ Set.range (pointsMap B S hS Y.1 (diag s).hom)
@@ -241,9 +244,12 @@ theorem exists_iso_biprod_pull_push (het : IsEtale B S hS s.hom)
     ((pull (p₁ s)).obj F) hG
   have := delta_push (p₂ s)
   refine ⟨(push (p₂ s)).obj ((push j).obj ((pull j).obj ((pull (p₁ s)).obj F))),
-    h08FA (p₂ s) (Kernels.isQuasiCompact_of_isPullback' hsq hqc)
+    AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS (p₂ s)
+      (Kernels.isQuasiCompact_of_isPullback' hsq hqc)
       (Kernels.isQuasiSeparated_of_isPullback' hsq hqs) _
-      (h08FA j hjqc hjqs _ (h08F4 j _ hG)), ?_⟩
+      (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS j hjqc hjqs _
+        (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS j _
+        hG)), ?_⟩
   exact nonempty_iso_biprod_of_isIso hθ
     (asIso (unitPair (pullPushAdj (diag s)) (pullPushAdj j) ((pull (p₁ s)).obj F)))
     (diagIso s F)
@@ -256,24 +262,22 @@ variable (hZ : B.Contains (⊤_ Scheme.{u}))
   (h08IR : Tag08IRInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (hTF : TorIndependentOfFlatInput B S hS) (hTS : TorIndependentSymmInput B S hS)
   (hempty : LP26.SupportEmptyInput B S hS)
-  (h08F4 : Tag08F4Input B S hS) (h08FA : Tag08FAInput B S hS)
-  (h06UQ : Tag06UQInput B S hS) (hex : Conservative.FlatPullbackExactInput B S hS)
-  (hsupp : Conservative.FlatPullbackSupportInput B S hS)
 
-include h08IR hA hTF hTS hempty h06UQ hex hsupp in
+include h08IR hA hTF hTS hempty in
 /-- **Lank 2026c, Proposition 1.4** (`EssentialDensityStatement`, GL26 Lemma 7.20 (1) ⟹ (3)):
 for a separated étale morphism `s : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces,
 every `F ∈ D_qc(Y)` is a retract of `Ls^*E` for some `E ∈ D_qc(X)` (namely `E = Rs_*F`). -/
-theorem essentialDensity : EssentialDensityStatement hZ h08F4 h08FA := by
+theorem essentialDensity : EssentialDensityStatement (S := S) (hS := hS) hZ := by
   intro Y X s het hsep F
-  obtain ⟨i, r, hir⟩ := SepEtale.exists_retract_pull_push s.hom h08IR hA hTF hTS hempty h08F4
-    h08FA h06UQ hex hsupp het hsep (isQcqsHom s).qc (isQcqsHom s).qs F.obj F.property
-  exact ⟨⟨(push s.hom).obj F.obj, h08FA s.hom (isQcqsHom s).qc (isQcqsHom s).qs F.obj F.property⟩,
+  obtain ⟨i, r, hir⟩ := SepEtale.exists_retract_pull_push s.hom h08IR hA hTF hTS hempty
+    het hsep (isQcqsHom s).qc (isQcqsHom s).qs F.obj F.property
+  exact ⟨⟨(push s.hom).obj F.obj, AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B
+    S hS s.hom (isQcqsHom s).qc (isQcqsHom s).qs F.obj F.property⟩,
     ⟨{ i := ObjectProperty.homMk i
        r := ObjectProperty.homMk r
        retract := ObjectProperty.hom_ext _ hir }⟩⟩
 
-include h08IR hA hTF hTS hempty h06UQ hex hsupp in
+include h08IR hA hTF hTS hempty in
 /-- **Lank 2026c, Proposition 1.4**, in the terminology of GL26 §2.1: for a separated étale
 morphism `s : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces,
 `Ls^* : D_qc(X) ⥤ D_qc(Y)` is essentially dense (`RelativeFM.EssentiallyDense₀`: every object
@@ -281,11 +285,11 @@ of `D_qc(Y)` lies in `⟨Ls^*E⟩₁` for some `E`; here it is even a retract of
 hypothesis of GL26 Lemma 2.3 (3) (`lem:prewhiskering_by_ess_dense_reflects_isos`). -/
 theorem essentiallyDense₀_pull {Y X : Sp B S hS hZ} (s : Y ⟶ X)
     (het : IsEtale B S hS s.hom.hom) (hsep : IsSeparated B S hS s.hom.hom) :
-    haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
-    EssentiallyDense₀ ((dqcRestriction hZ h08F4 h08FA).pull s) :=
-  haveI := dqcRestriction_isTriangulated hZ h08F4 h08FA h06UQ
+    haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
+    EssentiallyDense₀ ((dqcRestriction hZ).pull s) :=
+  haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
   essentiallyDense₀_of_retract _ fun F =>
-    essentialDensity hZ h08IR hA hTF hTS hempty h08F4 h08FA h06UQ hex hsupp s het hsep F
+    essentialDensity hZ h08IR hA hTF hTS hempty s het hsep F
 
 /-- Non-vacuity: the identity of an algebraic space is étale and separated. -/
 theorem isEtale_isSeparated_id (X : AlgebraicSpaces B S hS) :

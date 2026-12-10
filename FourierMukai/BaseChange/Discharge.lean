@@ -2,8 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.BaseChange.Cube
 import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import
     StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree
 import StacksFrontier.AlgebraicGeometry.Spaces.IdentityMorphismProperties
@@ -27,8 +28,8 @@ AxiomMath/Stacks declarations they name (commit `f56a316`).
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat` |
 | `Tag08INInput` | 08IN | `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap` |
 
-Consequences, with the inputs of `FourierMukai/AlgebraicSpace/Inputs.lean` proved in
-`FourierMukai/AlgebraicSpace/Discharge.lean`:
+Consequences, with the inputs of `FourierMukai/AlgebraicSpace/DqcFunctors.lean` proved in
+`FourierMukai/AlgebraicSpace/DqcFunctors.lean`:
 
 * **GL26 Lemma 6.11** (`lem:fm_cube_flat_base_change_natural_isomorphism`) over algebraic spaces,
   unconditional: `isIso_alpha_app_of_isFlat_unconditional`
@@ -59,10 +60,6 @@ are those of `FourierMukai/BaseChange/Cube.lean`.  The instance context is that 
 * `isIso_beta_app_of_flatBaseChangeLeftQc_unconditional`: GL26 Lemma 10.1
   (`lem:fm_cube_pullback_natural_isomorphism`).
 * `isIso_beta_app_of_qcqs`: `β^K` is invertible on `D_qc` (the general form of GL26 Lemma 10.1).
-* `isIso_alpha_app_id_unconditional`: Non-vacuity of Lemma 6.11, unconditional: the identity cube on
-  any algebraic space, at a zero kernel …
-* `isIso_beta_app_id_unconditional`: Non-vacuity of Lemma 10.1, unconditional: the identity cube on
-  any algebraic space, at a zero kernel …
 * `isIso_beta_app_of_isFlat_unconditional_nonVacuity`: Non-vacuity of
   `isIso_beta_app_of_isFlat_unconditional`.
 -/
@@ -165,8 +162,8 @@ theorem isIso_alpha_app_of_isFlat_unconditional (C : FMCube (AlgebraicSpaces B S
     (hK : Spaces.Dqc C.Y₁₂ K) :
     ∀ E : Spaces.D B S hS C.Y₁, Spaces.Dqc C.Y₁ E →
       IsIso ((C.alpha (tensorPullPushData B S hS) K).app E) :=
-  isIso_alpha_app_of_isFlat C (flatBaseChange B S hS) (compIsoAgree B S hS) (tag08F4 B S hS)
-    (tag08F5 B S hS) hfl hqc hqs hK
+  isIso_alpha_app_of_isFlat C (flatBaseChange B S hS) (compIsoAgree B S hS)
+    hfl hqc hqs hK
 
 /-- **GL26 Lemma 10.1** (`lem:fm_cube_pullback_natural_isomorphism`) for algebraic spaces, with
 every tagged input proved (08IN, 08F4): for `t'` quasi-compact and quasi-separated and
@@ -181,7 +178,7 @@ theorem isIso_beta_app_of_flatBaseChangeLeftQc_unconditional (C : FMCube (Algebr
     {K : Spaces.D B S hS C.Y₁₂} (hK : Spaces.Dqc C.Y₁₂ K) :
     ∀ E : Spaces.D B S hS C.Y₁T, Spaces.Dqc C.Y₁T E →
       IsIso ((C.beta (tensorPullPushData B S hS) K).app E) :=
-  isIso_beta_app_of_flatBaseChangeLeftQc C h (tag08IN B S hS) (tag08F4 B S hS) hqc hqs hK
+  isIso_beta_app_of_flatBaseChangeLeftQc C h (tag08IN B S hS) hqc hqs hK
 
 /-- **`β^K` is invertible on `D_qc`** (the general form of GL26 Lemma 10.1), unconditional: in a
 cube of algebraic spaces (`FMCube`) with `f'₂ : Y₁ ×_S Y₂ ⟶ Y₁` flat, `t₁ : Y₁ ×_S T ⟶ Y₁` and
@@ -224,20 +221,6 @@ theorem isIso_beta_app_of_qcqs (C : FMCube (AlgebraicSpaces B S hS))
       IsIso ((C.beta (tensorPullPushData B S hS) K).app E) :=
   isIso_beta_app_of_isFlat_unconditional C hfl ht₁qc ht₁qs hqc hqs hK
 
-/-- Non-vacuity of Lemma 6.11, unconditional: the identity cube on any algebraic space, at a zero
-kernel (`Spaces.BaseChange.isIso_alpha_app_id` with 08F4, 08F5 proved). -/
-theorem isIso_alpha_app_id_unconditional (X : AlgebraicSpaces B S hS) :
-    ∀ E : Spaces.D B S hS X, Spaces.Dqc X E → IsIso (((constFMCube (AlgebraicSpaces B S hS) X).alpha
-      (tensorPullPushData B S hS) (zeroObj X)).app E) :=
-  isIso_alpha_app_id X (tag08F4 B S hS) (tag08F5 B S hS)
-
-/-- Non-vacuity of Lemma 10.1, unconditional: the identity cube on any algebraic space, at a zero
-kernel (`Spaces.BaseChange.isIso_beta_app_id` with 08F4 proved). -/
-theorem isIso_beta_app_id_unconditional (X : AlgebraicSpaces B S hS) :
-    ∀ E : Spaces.D B S hS X, Spaces.Dqc X E → IsIso (((constFMCube (AlgebraicSpaces B S hS) X).beta
-      (tensorPullPushData B S hS) (zeroObj X)).app E) :=
-  isIso_beta_app_id X (tag08F4 B S hS)
-
 /-- **Non-vacuity of `isIso_beta_app_of_isFlat_unconditional`**: the identity cube on any algebraic
 space, with a
 zero kernel, satisfies all its hypotheses (identities are flat, quasi-compact and
@@ -265,5 +248,3 @@ end RelativeFM.SpacesVerified
 #print axioms RelativeFM.SpacesVerified.isIso_beta_app_of_isFlat_unconditional
 #print axioms RelativeFM.SpacesVerified.isIso_beta_app_of_qcqs
 #print axioms RelativeFM.SpacesVerified.isIso_beta_app_of_isFlat_unconditional_nonVacuity
-#print axioms RelativeFM.SpacesVerified.isIso_alpha_app_id_unconditional
-#print axioms RelativeFM.SpacesVerified.isIso_beta_app_id_unconditional

@@ -206,7 +206,7 @@ variable (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
   (hpqc : LP26.PerfectQcohInput B S hS) (h08HP : LP26.Tag08HPInput B S hS)
   (h073B : LP26.Tag073BInput B S hS) (hqcs : LP26.OpenSubspaceQuasiCompactInput B S hS)
   (hsuppT : SupportTriangulatedInput B S hS)
-  (h06 : Tag06UQInput B S hS) (h0AEC : Tag0AECInput B S hS)
+  (h0AEC : Tag0AECInput B S hS)
   (h09M8 : LP26.Tag09M8Input B S hS) (h08IK : Properness.Tag08IKInput B S hS)
   (hiso : LP26.CoherentOfIsoInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : AlgebraicSpaces B S hS}
@@ -222,7 +222,7 @@ theorem dminusCoh_iff_isPseudoCoherent {X : AlgebraicSpaces B S hS} (hX : IsNoet
 variable [(Dqc Y₁).IsTriangulated] [(Dqc Y₂).IsTriangulated]
   (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.CommShift ℤ] [Φ.IsTriangulated]
 
-include h08F3 hsum h0AED h0GFD h0GFI hbdd hpqc h08HP h073B hqcs hsuppT h06
+include h08F3 hsum h0AED h0GFD h0GFI hbdd hpqc h08HP h073B hqcs hsuppT
   h0AEC h09M8 h08IK hiso in
 /-- **Remark 2.6, (1) ⇒ (2)** (`rmk:equivalences_induced`): for Noetherian algebraic spaces
 `Y₁`, `Y₂`, an exact equivalence `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` restricts to an equivalence
@@ -234,7 +234,7 @@ theorem isEquivalenceOn_dminusCoh_of_isEquivalence (hY₁ : IsNoetherianSpace hZ
     (hY₂ : IsNoetherianSpace hZ Y₂) [Φ.IsEquivalence] :
     IsEquivalenceOn (fun A : (Dqc Y₁).FullSubcategory => DminusCoh Y₁ A.obj)
       (fun A : (Dqc Y₂).FullSubcategory => DminusCoh Y₂ A.obj) Φ := by
-  obtain ⟨G, hG⟩ := exists_isCompactGeneratorQc h06 hsuppT h0AEC h0AED h09M8 Y₁ hY₁.1 hZ hY₁.2.1
+  obtain ⟨G, hG⟩ := exists_isCompactGeneratorQc hsuppT h0AEC h0AED h09M8 Y₁ hY₁.1 hZ hY₁.2.1
   let G₁ : (Dqc Y₁).FullSubcategory := G
   have hG₂ : IsCompactGeneratorQc (Φ.obj G₁) := isCompactGeneratorQc_map Φ hG
   have hiff : ∀ A : (Dqc Y₁).FullSubcategory,

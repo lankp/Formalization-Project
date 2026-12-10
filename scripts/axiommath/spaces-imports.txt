@@ -249,7 +249,7 @@ StacksFrontier.AlgebraicGeometry.Variety.Defs.Fibre
 # list above (total closure 6 570), free of MilnorPatching.Relative.
 StacksFrontier.AlgebraicGeometry.Spaces.PrimeResidueFieldSite
 # GL26 Lemma 2.19: Stacks 03WN, a composite of quasi-affine morphisms
-# is quasi-affine (`IsQuasiAffineHom.comp`, discharging `Conservative.QuasiAffineCompInput`).
+# is quasi-affine (`IsQuasiAffineHom.comp`).
 # 1 module beyond the list above (total closure 5 568), free of MilnorPatching.Relative.
 StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineComposition
 # FourierMukai/Examples/EllipticFibration/FibreGlobalFunctions.lean, proof of GL26 Theorem 1.7:

@@ -2,6 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Equivalence.AdjointBaseChange
 import FourierMukai.Mates.Discharge
 
 /-!
@@ -68,14 +69,14 @@ theorem isIso_mateEquiv_symm_alphaQc_unconditional (C : FMCube (AlgebraicSpaces 
     (hC' : PushQcqs (swapCube C)) {K K' : D B S hS C.Y₁₂} (hK : Spaces.Dqc C.Y₁₂ K)
     (hK' : Spaces.Dqc C.Y₁₂ K') (hfl₁ : IsFlat B S hS C.f'₁.hom) (hfl₂ : IsFlat B S hS C.f'₂.hom)
     (hqc : IsQuasiCompact B S hS C.t'.hom) (hqs : IsQuasiSeparated B S hS C.t'.hom)
-    (adj : PhiQc (tag08F4 B S hS) (tag08F5 B S hS) (tag08FA B S hS) hC hK ⊣
-      PhiQc (tag08F4 B S hS) (tag08F5 B S hS) (tag08FA B S hS) hC' hK')
-    (adj' : PhiTQc (tag08F4 B S hS) (tag08F5 B S hS) (tag08FA B S hS) hC hK ⊣
-      PhiTQc (tag08F4 B S hS) (tag08F5 B S hS) (tag08FA B S hS) hC' hK') :
+    (adj : PhiQc hC hK ⊣
+      PhiQc hC' hK')
+    (adj' : PhiTQc hC hK ⊣
+      PhiTQc hC' hK') :
     IsIso ((mateEquiv adj adj').symm
-      (alphaQc (tag08F4 B S hS) (tag08F5 B S hS) (tag08FA B S hS) hC' hK')) :=
-  DescentAscent.isIso_mateEquiv_symm_alphaQc (h4 := tag08F4 B S hS) (h5 := tag08F5 B S hS)
-    (hFA := tag08FA B S hS) (hF := flatBaseChange B S hS) (hA := compIsoAgree B S hS)
+      (alphaQc hC' hK')) :=
+  DescentAscent.isIso_mateEquiv_symm_alphaQc
+    (hF := flatBaseChange B S hS) (hA := compIsoAgree B S hS)
     (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
     (hTS := torIndependentSymm B S hS) (hIN := tag08IN B S hS) C hC hC' hK hK' hfl₁ hfl₂ hqc hqs
     adj adj'

@@ -15,7 +15,7 @@ import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.Summands
 The AxiomMath/Stacks theorems that the LP26 files over algebraic spaces use
 (`FourierMukai/WeakApproximability/AlgebraicSpace/`: Lemmas 5.5 to 5.9, Proposition 5.8, Corollary
 1.2, and GL26 Lemmas A.4, A.6).  Each is a `Prop` whose statement is AxiomMath's verbatim, with the
-conventions of `FourierMukai/AlgebraicSpace/Inputs.lean` and
+conventions of `results/STACKS_POLICY.md` and
 `FourierMukai/AlgebraicSpace/Supported/Inputs.lean` (CLAUDE.md rule 2, `results/STACKS_POLICY.md`):
 the AxiomMath modules below are theorem modules outside `scripts/axiommath/spaces-imports.txt`, and
 `FourierMukaiFull` discharges each input by the AxiomMath declaration named in its docstring.
@@ -81,7 +81,8 @@ because `FourierMukaiFull` pins them (`results/statement-baseline-verified.txt`)
   outside the import list) is written out by its body, `Supported.qcohDerived X`.
 * AxiomMath's abbreviation `derivedModulePushforward B S hS f`
   (`Spaces/QuasicoherentDerivedDirectImage.lean`, outside the import list) is written out by its
-  body `derivedPushforward (smallEtaleRingedToposHom B S hS f)`, as in `Spaces.Tag08FAInput`;
+  body `derivedPushforward (smallEtaleRingedToposHom B S hS f)`, as in
+  `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`;
   it is also the body of `smallEtaleDerivedModulePushforward B S hS f` (`Spaces.push f`).
 * AxiomMath's definition `HomVanishingFarLeft X hX K` (`Spaces/Perfect/CompactHomVanishing.lean`)
   is written out by its body in `Tag09MBInput`.
@@ -94,9 +95,14 @@ because `FourierMukaiFull` pins them (`results/statement-baseline-verified.txt`)
   `ContainsTerminalInput` says the hypothesis always holds).
 * The instance context is that of `FourierMukai/AlgebraicSpace/Supported/Inputs.lean` (AxiomMath's,
   the two `Stacks.Cohomology.SiteModules` abelian instances removed).  These two instances do not
-  apply to `Modules.{u, u} B S hS X.1 X.2` anyway (their module universe is `max` of the site's
+  apply to `Space.Modules.{u, u} B S hS X.1 X.2` anyway (their module universe is `max` of the
+  site's
   universes, here `u + 1`), so AxiomMath files that keep them (`CoherentCohomologyEquivalence`)
-  state the same thing.
+  state the same thing.  AxiomMath's global instances
+  `Stacks.ModulesOnACategory.QuasiCoherentEquivalence.derivedPresheafCategory` and
+  `Stacks.DerivedQCoh.hasDerivedCategoryQuasicoherent` are removed too: with them, the search for
+  `HasDerivedCategory` of a metavariable is postponed, and the derived category of
+  `PerfectQcohInput` is then found with an abelian structure that does not unify with its object's.
 * The inputs marked † above are AxiomMath theorems about an arbitrary ringed site
   `X : RingedSite.{u, v, w}` (with sheafification instances); each input is that statement
   **instantiated** at the small étale ringed site `smallEtaleRingedSite B S hS X.1 X.2` of an
@@ -110,7 +116,7 @@ because `FourierMukaiFull` pins them (`results/statement-baseline-verified.txt`)
   `pointTopology` here.
 * AxiomMath's `qcohDerived_of_isPerfect_derivedCategoryB` states its object in the spelling
   `DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))`, kept verbatim in
-  `PerfectQcohInput`; it is definitionally `DerivedCategory (Modules.{u, u} B S hS X.1 X.2)`
+  `PerfectQcohInput`; it is definitionally `DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)`
   (`Spaces.D_eq_derivedModules`).
 -/
 
@@ -124,9 +130,12 @@ universe u
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+  Stacks.ModulesOnACategory.QuasiCoherentEquivalence.derivedPresheafCategory
+  Stacks.DerivedQCoh.hasDerivedCategoryQuasicoherent
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -151,7 +160,7 @@ no tag; a perfect complex is locally bounded, cf. Stacks 08G8).  AxiomMath:
 (`Spaces/Perfect/DetectingBoundedBelow.lean`), verbatim. -/
 def PerfectBoundedAboveInput : Prop :=
   ∀ {X : AlgebraicSpaces B S hS} (_hX : IsQuasiCompactSpace B S hS X.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
     (_hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E),
     ∃ m : ℤ, E.IsLE m
 
@@ -166,7 +175,7 @@ def Tag09MBInput : Prop :=
     (_hqc : IsQuasiCompactSpace B S hS X.1)
     (_hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (_hK : IsCompactObject.{u} K),
-    ∃ N : ℤ, ∀ L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2), qcohDerived X L →
+    ∃ N : ℤ, ∀ L : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2), qcohDerived X L →
       L.IsLE (-N) → ∀ f : K.obj ⟶ L, f = 0
 
 /-- **Stacks 08FB**: for `f : X ⟶ Y` quasi-compact and quasi-separated, `Rf_*` commutes with
@@ -177,7 +186,7 @@ def Tag09MBInput : Prop :=
 def Tag08FBInput : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (_hfqc : IsQuasiCompact B S hS f.hom)
     (_hfqs : IsQuasiSeparated B S hS f.hom) {I : Type u}
-    (E : I → DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : I → DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
     (_hE : ∀ i, qcohDerived X (E i)),
     PreservesColimit (Discrete.functor E)
       (Stacks.Cohomology.DerivedPushforward.derivedPushforward
@@ -206,7 +215,7 @@ with `E ∈ D^{≤ c}`.  AxiomMath:
 def Tag08FABoundInput : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (_hfqc : IsQuasiCompact B S hS f.hom)
     (_hfqs : IsQuasiSeparated B S hS f.hom) (_hY : IsQuasiCompactSpace B S hS Y.1),
-    ∃ N : ℤ, ∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2), qcohDerived X E →
+    ∃ N : ℤ, ∀ E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2), qcohDerived X E →
       ∀ c : ℤ, E.IsLE c →
         ((Stacks.Cohomology.DerivedPushforward.derivedPushforward
           (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
@@ -220,21 +229,21 @@ every cohomology sheaf of `E ∈ D(𝒪_Y)` is supported on `|f|⁻¹ T` then ev
 E hE` (`Spaces/DerivedPushforwardSupport.lean`), verbatim, with `supportedModules` written out. -/
 def Tag0AFJInput : Prop :=
   ∀ {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y.1 Y.2)]
-    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS X.1 X.2)]
+    [HasDerivedCategory.{u + 1} (Space.Modules.{u, u} B S hS Y.1 Y.2)]
+    [HasDerivedCategory.{u + 1} (Space.Modules.{u, u} B S hS X.1 X.2)]
     (T : Set (points B S hS X.1)) (_hT : IsClosed T)
-    (Rf : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (Rf : DerivedCategory (Space.Modules.{u, u} B S hS Y.1 Y.2) ⥤
+      DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
     (αf : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf)
     [Rf.IsRightDerivedFunctor αf
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))]
-    (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+      (HomotopyCategory.quasiIso (Space.Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))]
+    (E : DerivedCategory (Space.Modules.{u, u} B S hS Y.1 Y.2))
     (_hE : DerivedCategoryB.derivedCategoryB
-      (fun F : Modules.{u, u} B S hS Y.1 Y.2 => supportOfSheaf B S hS Y.1
+      (fun F : Space.Modules.{u, u} B S hS Y.1 Y.2 => supportOfSheaf B S hS Y.1
         ((SheafOfModules.toSheaf _).obj F) ⊆ pointsMap B S hS Y.1 f.hom ⁻¹' T) E),
     DerivedCategoryB.derivedCategoryB
-      (fun F : Modules.{u, u} B S hS X.1 X.2 => supportOfSheaf B S hS X.1
+      (fun F : Space.Modules.{u, u} B S hS X.1 X.2 => supportOfSheaf B S hS X.1
         ((SheafOfModules.toSheaf _).obj F) ⊆ T) (Rf.obj E)
 
 /-! ### Inputs of LP26 Lemma 5.9 (`lem:characterize_T-_c`) -/
@@ -245,7 +254,7 @@ implication (1) ⇒ (2)).  AxiomMath:
 `CategoryTheory/Sites/Cohomology/Perfect/PseudoCoherenceAndTorAmplitudeGeneral.lean`), verbatim,
 instantiated at `X := smallEtaleRingedSite B S hS X.1 X.2` (module docstring). -/
 def PerfectPseudoCoherentInput : Prop :=
-  ∀ (X : AlgebraicSpaces B S hS) {E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)}
+  ∀ (X : AlgebraicSpaces B S hS) {E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)}
     (_hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E),
     (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E
 
@@ -256,7 +265,7 @@ def PerfectPseudoCoherentInput : Prop :=
 verbatim, instantiated at `X := smallEtaleRingedSite B S hS X.1 X.2`. -/
 def Tag08FVTwoInput : Prop :=
   ∀ (X : AlgebraicSpaces B S hS) (m : ℤ)
-    (T : Pretriangulated.Triangle (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)))
+    (T : Pretriangulated.Triangle (DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)))
     (_hT : T ∈ Pretriangulated.distinguishedTriangles)
     (_hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom T.obj₁ m)
     (_hM : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom T.obj₃ m),
@@ -268,7 +277,7 @@ no Stacks tag, cf. 08FT).  AxiomMath:
 (`StacksFrontier/CategoryTheory/Sites/Cohomology/PseudoCoherent/Summands.lean`), verbatim,
 instantiated at `X := smallEtaleRingedSite B S hS X.1 X.2`. -/
 def PseudoCoherentFromOfIsLEInput : Prop :=
-  ∀ (X : AlgebraicSpaces B S hS) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (t : ℤ)
+  ∀ (X : AlgebraicSpaces B S hS) (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)) (t : ℤ)
     (_hE : E.IsLE (t - 1)),
     (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E t
 
@@ -278,7 +287,7 @@ it is `n`-pseudo-coherent for every `n`.  AxiomMath:
 `StacksFrontier/CategoryTheory/Sites/Cohomology/PseudoCoherent/Summands.lean`), verbatim,
 instantiated at `X := smallEtaleRingedSite B S hS X.1 X.2`. -/
 def Tag08FU2Input : Prop :=
-  ∀ (X : AlgebraicSpaces B S hS) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)),
+  ∀ (X : AlgebraicSpaces B S hS) (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)),
     (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E ↔
       ∀ n, (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E n
 
@@ -349,14 +358,15 @@ def Tag08HPInput : Prop :=
           ((SheafOfModules.toSheaf
               ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O))).obj
             ((DerivedCategory.homologyFunctor
-              (Modules.{u, u} B S hS X hX) i).obj E.obj)) ⊆ T) →
-      ∃ P : DerivedCategory (Modules.{u, u} B S hS X hX),
+              (Space.Modules.{u, u} B S hS X hX) i).obj E.obj)) ⊆ T) →
+      ∃ P : DerivedCategory (Space.Modules.{u, u} B S hS X hX),
         (smallEtaleRingedSite B S hS X hX).IsPerfect P ∧
           CohomologySupportedOn B S hS X hX T P ∧
           ∃ α : P ⟶ E.obj,
             (∀ i : ℤ, m < i →
-              IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X hX) i).map α)) ∧
-            Epi ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X hX) m).map α)
+              IsIso ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X hX) i).map α))
+                ∧
+            Epi ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X hX) m).map α)
 
 /-- **Stacks 073B, part (1)**: a morphism from a quasi-compact algebraic space into a
 quasi-separated algebraic space is quasi-compact.  AxiomMath:
@@ -390,14 +400,14 @@ spelled out in its docstring. -/
 def Tag08IKInput : Prop :=
   ∀ (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
     (hZ : B.Contains (⊤_ Scheme.{u})) (_hFN : IsNoetherian B S hS hZ F)
-    (E : DerivedCategory (Modules.{u, u} B S hS F hF))
+    (E : DerivedCategory (Space.Modules.{u, u} B S hS F hF))
     (_hE : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))) E),
     (smallEtaleRingedSite B S hS F hF).IsPseudoCoherent E ↔
       (DerivedCategoryB.IsBoundedAbove E ∧
         ∀ i : ℤ, SheafOfModules.IsCoherentOnSite
-          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS F hF) i).obj E))
+          ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS F hF) i).obj E))
 
 /-! ### Inputs of the open–closed recollement (GL26 Lemmas A.4, A.6) and of LP26 Proposition 5.8
 
@@ -463,7 +473,7 @@ Spelling:
   models `D(𝒪_X)`, `D_{qc,T}(X)` at `HasDerivedCategory.standard`) and coproducts indexed by
   `Type u`; for 079Q, `A : Type (u + 1)` with morphisms in `Type (u + 1)`, a derived category with
   morphisms in `Type (u + 1)`, Grothendieck universe `u` (the module categories
-  `Modules.{u, u} B S hS X.1 X.2`).
+  `Space.Modules.{u, u} B S hS X.1 X.2`).
 * In the two 08GG inputs, AxiomMath's section variables `{W} {V} {Uo} {fV} (hsq)` are bound, and
   its definitions `edsEtale B S hS hsq` (`⟨V, hsq.isAlgebraicSpace⟩`), `edsEtaleHom B S hS hsq`
   (`ObjectProperty.homMk fV`) and `isEtale_edsEtaleHom B S hS hsq` (`hsq.isEtale`)
@@ -538,7 +548,7 @@ then `Lg^*E` is supported on `|g|⁻¹ Y`.  AxiomMath:
 is the case of a closed `Y`.) -/
 def PullbackSupportInput : Prop :=
   ∀ {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X) {Y : Set (points B S hS X.1)}
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
     (_hE : CohomologySupportedOn B S hS X.1 X.2 Y E),
     CohomologySupportedOn B S hS X'.1 X'.2 (pointsMap B S hS X'.1 g.hom ⁻¹' Y)
       ((smallEtaleDerivedModulePullback B S hS g).obj E)
@@ -549,7 +559,7 @@ def PullbackSupportInput : Prop :=
 (`Spaces/Deformations/DerivedExistenceSupportedVanishing.lean`), verbatim. -/
 def PullbackDisjointInput : Prop :=
   ∀ {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X)
-    (Q : Set (points B S hS X.1)) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (Q : Set (points B S hS X.1)) (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
     (_hE : CohomologySupportedOn B S hS X.1 X.2 Q E)
     (_hdisj : Disjoint (Set.range (pointsMap B S hS X'.1 g.hom)) Q),
     IsZero ((smallEtaleDerivedModulePullback B S hS g).obj E)
@@ -560,7 +570,7 @@ of `|Y|`** (Stacks 08GF, 04K5).  AxiomMath:
 E hE` (`Spaces/DerivedSupportEtaleRestriction.lean`), verbatim. -/
 def EtaleRestrictionSupportInput : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))
     (_hE : IsZero ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj E)),
     CohomologySupportedOn B S hS X.1 X.2
       (Set.range (pointsMap B S hS Y.1 g.hom))ᶜ E
@@ -664,11 +674,11 @@ def Tag08GGUnitInput : Prop :=
     {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
     (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
     {RpushD : DerivedCategory
-        (Modules.{u, u} B S hS (edsEtaleSpace hsq).1 (edsEtaleSpace hsq).2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.1 W.2)}
+        (Space.Modules.{u, u} B S hS (edsEtaleSpace hsq).1 (edsEtaleSpace hsq).2) ⥤
+      DerivedCategory (Space.Modules.{u, u} B S hS W.1 W.2)}
     (adjPush : (etaleModulePullback.{u, u} B S hS (edsEtaleMap hsq)
       (isEtale_edsEtaleMap hsq)).mapDerivedCategory ⊣ RpushD)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (E : DerivedCategory (Space.Modules.{u, u} B S hS W.1 W.2))
     (_hE : CohomologySupportedOn B S hS W.1 W.2
       (Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ E),
     IsIso (adjPush.unit.app E)
@@ -686,11 +696,11 @@ def Tag08GGCounitInput : Prop :=
     {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
     (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
     {RpushD : DerivedCategory
-        (Modules.{u, u} B S hS (edsEtaleSpace hsq).1 (edsEtaleSpace hsq).2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.1 W.2)}
+        (Space.Modules.{u, u} B S hS (edsEtaleSpace hsq).1 (edsEtaleSpace hsq).2) ⥤
+      DerivedCategory (Space.Modules.{u, u} B S hS W.1 W.2)}
     (adjPush : (etaleModulePullback.{u, u} B S hS (edsEtaleMap hsq)
       (isEtale_edsEtaleMap hsq)).mapDerivedCategory ⊣ RpushD)
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtaleSpace hsq).1 (edsEtaleSpace hsq).2))
+    (F : DerivedCategory (Space.Modules.{u, u} B S hS (edsEtaleSpace hsq).1 (edsEtaleSpace hsq).2))
     (_hF : CohomologySupportedOn B S hS (edsEtaleSpace hsq).1 (edsEtaleSpace hsq).2
       (pointsMap B S hS (edsEtaleSpace hsq).1 (edsEtaleMap hsq).hom ⁻¹'
         (Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ) F),
@@ -710,7 +720,7 @@ underlying an `𝒪_X`-module is empty iff the module is zero.  AxiomMath:
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS X F`
 (`Spaces/WeaklyAssociatedVanishingConverse.lean`), verbatim at the module universe `m = u`. -/
 def SupportEmptyInput : Prop :=
-  ∀ (X : AlgebraicSpaces B S hS) (F : Modules.{u, u} B S hS X.1 X.2),
+  ∀ (X : AlgebraicSpaces B S hS) (F : Space.Modules.{u, u} B S hS X.1 X.2),
     supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) = ∅ ↔ IsZero F
 
 end RecollementInputs
@@ -801,7 +811,7 @@ Each entry: the input, the Stacks tag, the AxiomMath declaration, the AxiomMath 
 (paths relative to `StacksFrontier/AlgebraicGeometry/`, or to `StacksFrontier/` when marked ‡,
 AxiomMath commit `f56a316`; the two modules and their import closure, 33 modules, are free of
 `MilnorPatching.Relative`.)  Both are stated for sheaves of modules on any ringed site; they are
-instantiated here at the small étale site of `X`, `Modules.{u, u} B S hS X.1 X.2`.
+instantiated here at the small étale site of `X`, `Space.Modules.{u, u} B S hS X.1 X.2`.
 -/
 
 section CoherenceInputs
@@ -809,17 +819,17 @@ section CoherenceInputs
 /-- **Coherence is invariant under isomorphism** (Stacks 03DL, coherent modules on a site).
 AxiomMath: `Stacks.SheafOfModules.isCoherentOnSite_of_iso e hM`
 (`StacksFrontier/AlgebraicGeometry/Topologies/CoherentKernelOnSite.lean`), verbatim,
-instantiated at `M N : Modules.{u, u} B S hS X.1 X.2`. -/
+instantiated at `M N : Space.Modules.{u, u} B S hS X.1 X.2`. -/
 def CoherentOfIsoInput : Prop :=
-  ∀ (X : AlgebraicSpaces B S hS) {M N : Modules.{u, u} B S hS X.1 X.2} (_e : M ≅ N)
+  ∀ (X : AlgebraicSpaces B S hS) {M N : Space.Modules.{u, u} B S hS X.1 X.2} (_e : M ≅ N)
     (_hM : SheafOfModules.IsCoherentOnSite M), SheafOfModules.IsCoherentOnSite N
 
 /-- **A zero sheaf of modules is coherent** (Stacks 03DL).  AxiomMath:
 `Stacks.SheafOfModules.isCoherentOnSite_zero hZ`
 (`StacksFrontier/Algebra/Category/ModuleCat/Sheaf/SiteCoherenceFiniteFamilies.lean`), verbatim,
-instantiated at `Z : Modules.{u, u} B S hS X.1 X.2`. -/
+instantiated at `Z : Space.Modules.{u, u} B S hS X.1 X.2`. -/
 def CoherentOfIsZeroInput : Prop :=
-  ∀ (X : AlgebraicSpaces B S hS) {Z : Modules.{u, u} B S hS X.1 X.2} (_hZ : IsZero Z),
+  ∀ (X : AlgebraicSpaces B S hS) {Z : Space.Modules.{u, u} B S hS X.1 X.2} (_hZ : IsZero Z),
     SheafOfModules.IsCoherentOnSite Z
 
 end CoherenceInputs

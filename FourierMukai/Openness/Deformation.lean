@@ -78,10 +78,9 @@ theorem point_ofHom_comp {T S' : AlgebraicSpaces B S hS} (z : Representative T) 
 
 section Corollary
 
-variable (h08F4 : Tag08F4Input B S hS) {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
+variable {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
   (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
-include h08F4 in
 /-- **The fibre of `L(t')^*K` at `z` is the fibre of `K` at `t ∘ z`**: for a representative
 `z : Spec k ⟶ T`, the fibre transform of `L(t')^*K` at `z` is fully faithful (resp. an
 equivalence) on `D_qc` iff the fibre transform of `K` at the representative `t ∘ z` of `t([z])`
@@ -93,27 +92,25 @@ theorem mem_locus_baseChangeKernel_iff (equiv : Bool) (K : D B S hS (pullback f�
           (baseChangeKernel f₁ f₂ t K)) ↔
       FFOrEquivOn equiv (Dqc _) (Dqc _)
         (fibreTransform f₁ f₂ (Points.ofHom (z.hom ≫ t)).hom K) :=
-  (fFOrEquivOn_dqc_fibreTransform_comp_iff f₁ f₂ t z.hom h08F4 equiv K).trans
+  (fFOrEquivOn_dqc_fibreTransform_comp_iff f₁ f₂ t z.hom equiv K).trans
     (fFOrEquivOn_fibreTransform_congr f₁ f₂ (Points.hom_ofHom (z.hom ≫ t)).symm equiv
       (fun X => Dqc X) K)
 
-include h08F4 in
 /-- `fm(L(t')^*K) ⊆ t⁻¹(fm(K))`, for every kernel `K` and every `t : T ⟶ S'`. -/
 theorem fmLocus_baseChangeKernel_subset (K : D B S hS (pullback f₁ f₂)) :
     fmLocus (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) ⊆
       ptsMap t ⁻¹' fmLocus f₁ f₂ K := by
   rintro q ⟨z, rfl, hz⟩
   exact ⟨Points.ofHom (z.hom ≫ t), point_ofHom_comp z t,
-    (mem_locus_baseChangeKernel_iff h08F4 f₁ f₂ t false K z).1 hz⟩
+    (mem_locus_baseChangeKernel_iff f₁ f₂ t false K z).1 hz⟩
 
-include h08F4 in
 /-- `FM(L(t')^*K) ⊆ t⁻¹(FM(K))`, for every kernel `K` and every `t : T ⟶ S'`. -/
 theorem FMLocus_baseChangeKernel_subset (K : D B S hS (pullback f₁ f₂)) :
     FMLocus (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) ⊆
       ptsMap t ⁻¹' FMLocus f₁ f₂ K := by
   rintro q ⟨z, rfl, hz⟩
   exact ⟨Points.ofHom (z.hom ≫ t), point_ofHom_comp z t,
-    (mem_locus_baseChangeKernel_iff h08F4 f₁ f₂ t true K z).1 hz⟩
+    (mem_locus_baseChangeKernel_iff f₁ f₂ t true K z).1 hz⟩
 
 end Corollary
 
@@ -122,8 +119,8 @@ end Corollary
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)`
 pseudo-coherent and relatively perfect over each `Y_i`, `|t|⁻¹(fm(K)) = fm(L(t')^*K)` and
 `|t|⁻¹(FM(K)) = FM(L(t')^*K)`. -/
-theorem preimage_fmLocus_eq_and_preimage_FMLocus_eq_of_representativeIndependence (h08F4 :
-    Tag08F4Input B S hS) (h122 : FibreRepresentativeIndependenceStatement B S hS) :
+theorem preimage_fmLocus_eq_and_preimage_FMLocus_eq_of_representativeIndependence (h122 :
+    FibreRepresentativeIndependenceStatement B S hS) :
     FMLociBaseChangeStatement B S hS := by
   intro hZ S' Y₁ Y₂ T f₁ f₂ t hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1 h2
   have key : ∀ (equiv : Bool) (q : Pts T),
@@ -135,13 +132,13 @@ theorem preimage_fmLocus_eq_and_preimage_FMLocus_eq_of_representativeIndependenc
             (baseChangeKernel f₁ f₂ t K)) := by
     rintro equiv q ⟨x, hx, hxK⟩
     obtain ⟨z, hz⟩ : ∃ z : Representative T, z.Represents q := Quot.exists_rep q
-    refine ⟨z, hz, (mem_locus_baseChangeKernel_iff h08F4 f₁ f₂ t equiv K z).2 ?_⟩
+    refine ⟨z, hz, (mem_locus_baseChangeKernel_iff f₁ f₂ t equiv K z).2 ?_⟩
     exact (h122 hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1 h2 equiv x
       (Points.ofHom (z.hom ≫ t))
       (hx.trans ((congrArg (ptsMap t) hz).symm.trans (point_ofHom_comp z t).symm))).1 hxK
   exact ⟨Set.Subset.antisymm (fun q hq => key false q hq)
-      (fmLocus_baseChangeKernel_subset h08F4 f₁ f₂ t K),
+      (fmLocus_baseChangeKernel_subset f₁ f₂ t K),
     Set.Subset.antisymm (fun q hq => key true q hq)
-      (FMLocus_baseChangeKernel_subset h08F4 f₁ f₂ t K)⟩
+      (FMLocus_baseChangeKernel_subset f₁ f₂ t K)⟩
 
 end RelativeFM.Spaces.Openness

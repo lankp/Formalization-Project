@@ -12,7 +12,7 @@ this list.  Status codes as in `COVERAGE.md`.
 | # | label | status | where / note |
 |---|---|---|---|
 | Rmk 5.2 | `5.2` | C | The instance `RelativeFM.Spaces.LP26.hasInducedTStructure_qcSupportedOn` (`FourierMukai/WeakApproximability/AlgebraicSpace/StandardTStructure.lean`), for every  |
-| Rmk 5.4 | `5.4` | C | `RelativeFM.Spaces.LP26.satisfiesWA_of_satisfiesStandardWA` (`FourierMukai/WeakApproximability/AlgebraicSpace/Basic.lean`), with the two instance arguments of R |
+| Rmk 5.4 | `5.4` | C | `RelativeFM.Spaces.LP26.satisfiesWA_of_satisfiesStandardWA` (`FourierMukai/WeakApproximability/AlgebraicSpace/Basic.lean`), with the instance arguments of Remar |
 
 ## GL26: not proved (1)
 

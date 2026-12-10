@@ -38,7 +38,9 @@ from AxiomMath inputs alone.
 
 ## Inputs of `transformOver_preserves_dbCoh_of_isRelativelyPerfect`
 
-`Tag08F4Input`, `Tag08F5Input`, `PerfectLocality.PseudoCoherentPullbackInput` (08H4), the inputs
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`PerfectLocality.PseudoCoherentPullbackInput` (08H4), the inputs
 of `isPseudoCoherent_tensorObj` and of `dbCoh_push_of_isProper`
 (`FourierMukai/BaseChange/BoundedCoherent/Coherent.lean`).
 -/
@@ -77,8 +79,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section
 
-variable (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS)
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
+variable (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (h08IK : LP26.Tag08IKInput B S hS) (hPq : LP26.PerfectQcohInput B S hS)
   (h08HP : LP26.Tag08HPInput B S hS)
   (h073B : LP26.Tag073BInput B S hS) (hqcs : LP26.OpenSubspaceQuasiCompactInput B S hS)
@@ -87,7 +88,7 @@ variable (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (hY₁ : IsNoetherianSpace hZ Y₁) (hf₂ : IsProperHom f₂)
 
-include h08F4 h08F5 h08H4 h08IK hPq h08HP h073B hqcs hiso hle hpt hN hY₁ hf₂ in
+include h08H4 h08IK hPq h08HP h073B hqcs hiso hle hpt hN hY₁ hf₂ in
 /-- **`Lp₁^*A ⊗^L E ∈ D^b_coh(Y₁ ×_S Y₂)`** for `A ∈ D^b_coh(Y₁)` and a pseudo-coherent,
 `p₁`-perfect `E ∈ D_qc(Y₁ ×_S Y₂)`, when `Y₁` is Noetherian and `f₂` is proper (so that
 `Y₁ ×_S Y₂` is Noetherian).  First step of GL26's proof of Proposition 6.8, (1) ⇒ (2). -/
@@ -98,8 +99,9 @@ theorem dbCoh_tensorObj_pull {E : D B S hS (pullback f₁ f₂)} (hEq : Dqc _ E)
   have hP : IsNoetherianSpace hZ (pullback f₁ f₂) :=
     isNoetherianSpace_of_isProperHom hN hZ (pullback.fst f₁ f₂) hY₁ (isProperHom_fst hf₂)
   refine ⟨Perfectness.dbqc_of_iso (((tensorBraiding _).app E).app _) (hrel.2 A hA.1), ?_⟩
-  exact isPseudoCoherent_tensorObj h08IK hZ hP h08F5 hPq h08HP h073B hqcs hiso hle hpt
-    (h08F4 _ A hA.1.2) (h08H4 _ A hA.2) hEq hEpc
+  exact isPseudoCoherent_tensorObj h08IK hZ hP hPq h08HP h073B hqcs hiso hle hpt
+    (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ A hA.1.2)
+      (h08H4 _ A hA.2) hEq hEpc
 
 end
 
@@ -107,8 +109,7 @@ end
 algebraic space, `f_i : Y_i ⟶ S'` proper and `E ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent.  If `E`
 is `p₁`-perfect, then `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`.  From tagged AxiomMath inputs only
 (module docstring). -/
-theorem transformOver_preserves_dbCoh_of_isRelativelyPerfect (h08F4 : Tag08F4Input B S hS) (h08F5 :
-    Tag08F5Input B S hS)
+theorem transformOver_preserves_dbCoh_of_isRelativelyPerfect
     (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
     (h08IK : LP26.Tag08IKInput B S hS) (hPq : LP26.PerfectQcohInput B S hS)
     (h08HP : LP26.Tag08HPInput B S hS)
@@ -126,7 +127,7 @@ theorem transformOver_preserves_dbCoh_of_isRelativelyPerfect (h08F4 : Tag08F4Inp
   have hY₂ : IsNoetherianSpace hZ Y₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
   exact dbCoh_push_of_isProper h08IK h08GK hps hft hN hZ (pullback.snd f₁ f₂) hY₂
     (isProperHom_snd hf₁)
-    (dbCoh_tensorObj_pull h08F4 h08F5 h08H4 h08IK hPq h08HP h073B hqcs hiso hle hpt hN hZ
+    (dbCoh_tensorObj_pull h08H4 h08IK hPq h08HP h073B hqcs hiso hle hpt hN hZ
       f₁ f₂ hY₁ hf₂ hEq hEpc hrel hA)
 
 end RelativeFM.Spaces.Dbcoh

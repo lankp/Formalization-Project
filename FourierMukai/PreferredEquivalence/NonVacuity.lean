@@ -138,8 +138,9 @@ universe u
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -177,11 +178,11 @@ theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization_nonVacui
 `isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization` and
 `pec_of_isElementaryDistinguishedSquare` are satisfied, for every algebraic space (Stacks 06UQ,
 `SupportTriangulatedInput`). -/
-theorem nonVacuity_instances_all (h06 : Tag06UQInput B S hS)
+theorem nonVacuity_instances_all
     (hsuppT : SupportTriangulatedInput B S hS) (X : AlgebraicSpaces B S hS) :
     (qcohDerived X).IsTriangulated ∧
       ∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T) :=
-  ⟨isTriangulated_qcohDerived h06 X, fun T => isTriangulated_support hsuppT X T⟩
+  ⟨isTriangulated_qcohDerived X, fun T => isTriangulated_support hsuppT X T⟩
 
 /-- **Non-vacuity of Lemmas A.2 and A.3** (`pull_mem_dqc_supportedOn_preimage`,
 `push_mem_dqc_supportedOn`): for every algebraic space `X`, `𝟙_X` is quasi-compact and
@@ -200,7 +201,7 @@ instance arguments (06UQ, `SupportTriangulatedInput`), `X`, `U = ⊤` and `Y = �
 quasi-separated, and P.E.C. for `U` and `Y`, which are affine (`pec_of_isAffineSpace`). -/
 theorem pec_of_isElementaryDistinguishedSquare_nonVacuity (hqs : AffineQuasiSeparatedInput B S hS)
     (hterm : ContainsTerminalInput.{u}) (hEDS : EDSTopInput B S hS)
-    (h06 : Tag06UQInput B S hS) (hsuppT : SupportTriangulatedInput B S hS)
+    (hsuppT : SupportTriangulatedInput B S hS)
     (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
     (h0GFD : Tag0GFDInput B S hS) (I : StepInputs B S hS) (hPQ : Supported.PerfectQcohInput B S hS)
     (hqcs : QuasiCompactSourceInput B S hS)
@@ -220,7 +221,7 @@ theorem pec_of_isElementaryDistinguishedSquare_nonVacuity (hqs : AffineQuasiSepa
             (CohomologySupportedOn B S hS (edsEtaleSpace hsq).1 (edsEtaleSpace hsq).2 T)],
           PEC (edsOpenSpace hsq) ∧ PEC (edsEtaleSpace hsq) := by
   obtain ⟨hsq, -, -, -, -, hXqs, hUqc, hUqs, -, -⟩ :=
-    isIso_edsAdj_unit_counit_and_tExact_nonVacuity h06 hsuppT hqs hterm hEDS T₀ hT₀
+    isIso_edsAdj_unit_counit_and_tExact_nonVacuity hsuppT hqs hterm hEDS T₀ hT₀
   obtain ⟨hXqc, -, -, -⟩ := nonVacuity_affine_univ hqs (hterm B) T₀ hT₀
   have hTa : IsAffineSpace B S hS (⊤ : Subfunctor (representedSpace T₀).1).toFunctor :=
     ⟨T₀, hT₀, ⟨asIso (⊤ : Subfunctor (representedSpace T₀).1).ι⟩⟩

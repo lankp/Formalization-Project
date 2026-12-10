@@ -2,12 +2,18 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.AlgebraicSpace.Supported.Preferred
+import FourierMukai.AlgebraicSpace.Affine.WeakApprox
+import FourierMukai.WeakApproximability.AlgebraicSpace.Approximable
 import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.Affine.Discharge
-import FourierMukai.AlgebraicSpace.Discharge
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
+import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleSupport
+import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.Statements.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukai.WeakApproximability.AlgebraicSpace.NonVacuity
 import FourierMukai.BaseChange.Discharge
 import FourierMukai.Mates.Discharge
 
@@ -16,7 +22,7 @@ import FourierMukai.Mates.Discharge
 
 The results of `FourierMukai/WeakApproximability/AlgebraicSpace/` and
 `FourierMukai/AlgebraicSpace/Supported/Preferred.lean`, with every tagged AxiomMath input proved
-(`FourierMukai/AlgebraicSpace/Discharge.lean`, `Statements.lean`, `Affine.lean`, `Supported.lean`,
+(`FourierMukai/AlgebraicSpace/DqcFunctors.lean`, `Statements.lean`, `Affine.lean`, `Supported.lean`,
 `LP26Inputs.lean`, `BaseChange.lean`), so that they hold with axioms `propext`, `Classical.choice`,
 `Quot.sound` only:
 
@@ -99,8 +105,6 @@ The labels are those recorded in `results/COVERAGE.md`.
   Proposition 5.8, unconditional …
 * `satisfiesWA_of_qcqs_nonVacuity_unconditional`: Non-vacuity of LP26 Corollary 1.2, unconditional:
   a non-empty affine object of the site represents a …
-* `exists_site_intObject_isAffine_nonempty_unconditional`: A witness for
-  `satisfiesWA_of_qcqs_nonVacuity_unconditional`, unconditional: some big fppf site contains …
 * `exists_recollement_dqcZ_of_isOpenImmersion_nonVacuity_unconditional`: Non-vacuity of GL26 Lemma
   A.4, unconditional …
 * `isIso_edsAdj_unit_counit_and_tExact_nonVacuity_unconditional`: Non-vacuity of GL26 Lemma A.6,
@@ -209,7 +213,7 @@ theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_unconditional (hZ :
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (G' : DqcZ X T) (hG' : IsCompactObject.{u} G') :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G'.obj.obj ⟶ G'.obj.obj⟦n⟧, f = 0 :=
-  exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ (tag08FA B S hS) (tag08F4 B S hS) (tag0AFJ B
+  exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ (tag0AFJ B
       S hS) (pullbackSupport B S hS)
     (pullbackDisjoint B S hS) (etaleRestrictionSupport B S hS) (openImmersionCounit B S hS)
     (perfectPullback B S hS) (tag08F3 B S hS) (supportedDirectSums B S hS) (tag0AEC B S hS)
@@ -226,7 +230,7 @@ theorem exists_hom_shift_eq_zero_of_isCompactObject_dqcZ_unconditional (hZ : B.C
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (G' : DqcZ X T) (hG' : IsCompactObject.{u} G') :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G' ⟶ G'⟦n⟧, f = 0 :=
-  exists_hom_shift_eq_zero_of_isCompactObject_dqcZ (tag08FA B S hS) (tag08F4 B S hS) (tag0AFJ B S
+  exists_hom_shift_eq_zero_of_isCompactObject_dqcZ (tag0AFJ B S
       hS) (pullbackSupport B S hS)
     (pullbackDisjoint B S hS) (etaleRestrictionSupport B S hS) (openImmersionCounit B S hS)
     (perfectPullback B S hS) (tag08F3 B S hS) (supportedDirectSums B S hS) (tag0AEC B S hS)
@@ -249,7 +253,7 @@ theorem push_of_isOpenImmersion_unconditional {U X : AlgebraicSpaces B S hS} (j 
       (∀ V : Set (points B S hS U.1), IsOpen V → ∀ E : Spaces.D B S hS U, Spaces.DqcSupported U Vᶜ E
           →
         Spaces.DqcSupported X (pointsMap B S hS U.1 j.hom '' V)ᶜ ((Spaces.push j).obj E)) :=
-  push_of_isOpenImmersion (tag08FA B S hS) (tag08FB B S hS) (tag08FABound B S hS) (tag08F4 B S hS)
+  push_of_isOpenImmersion (tag08FB B S hS) (tag08FABound B S hS)
     (tag08IR B S hS) (torIndependentOfFlat B S hS)
     (torIndependentSymm B S hS) (supportEmpty B S hS) (pullbackDisjoint B S hS)
     (etaleRestrictionSupport B S hS) j hj hjqc hX
@@ -266,8 +270,7 @@ theorem push_of_isOpenImmersion_supported_unconditional {U X : AlgebraicSpaces B
       (∃ r : ℤ, 0 ≤ r ∧ ∀ E : Spaces.D B S hS U, Spaces.DqcSupported U Vᶜ E → E.IsLE 0 →
         Spaces.DqcSupported X (pointsMap B S hS U.1 j.hom '' V)ᶜ ((Spaces.push j).obj E) ∧
           ((Spaces.push j).obj E).IsLE r) :=
-  push_of_isOpenImmersion_supported (tag08FA B S hS) (tag08FB B S hS) (tag08FABound B S hS) (tag08F4
-      B S hS)
+  push_of_isOpenImmersion_supported (tag08FB B S hS) (tag08FABound B S hS)
     (tag08IR B S hS) (torIndependentOfFlat B S hS)
     (torIndependentSymm B S hS) (supportEmpty B S hS) (pullbackDisjoint B S hS)
     (etaleRestrictionSupport B S hS) j hj hjqc hX V hV
@@ -364,7 +367,7 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare_unconditional {X : Algebr
     (hU : Spaces.LP26.SatisfiesWA (edsOpenSpace hsq))
     (hY : Spaces.LP26.SatisfiesWA (edsEtaleSpace hsq)) :
     Spaces.LP26.SatisfiesWA X :=
-  satisfiesWA_of_isElementaryDistinguishedSquare (tag08FA B S hS) (tag08F4 B S hS) (tag0AFJ B S hS)
+  satisfiesWA_of_isElementaryDistinguishedSquare (tag0AFJ B S hS)
       (pullbackSupport B S hS)
     (pullbackDisjoint B S hS) (etaleRestrictionSupport B S hS) (openImmersionCounit B S hS)
     (perfectPullback B S hS) (tag08F3 B S hS) (supportedDirectSums B S hS) (tag0AEC B S hS)
@@ -381,15 +384,15 @@ theorem satisfiesWA_of_qcqs_unconditional (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     Spaces.LP26.SatisfiesWA X :=
-  satisfiesWA_of_qcqs (tag08FA B S hS) (tag08F4 B S hS) (tag0AFJ B S hS) (pullbackSupport B S hS)
+  satisfiesWA_of_qcqs (tag0AFJ B S hS) (pullbackSupport B S hS)
     (pullbackDisjoint B S hS) (etaleRestrictionSupport B S hS) (openImmersionCounit B S hS)
     (perfectPullback B S hS) (tag08F3 B S hS) (supportedDirectSums B S hS) (tag0AEC B S hS)
     (tag0AED B S hS) tag079Q tag0A8G rightAdjointCoproducts (quasiCompactSource B S hS)
     (compactComplPreimage B S hS) (tag08GGUnit B S hS) (tag08GGCounit B S hS) (tag073B B S hS)
     (tag073BTwo B S hS) (tag09M8 B S hS) (perfectBoundedAbove B S hS) (tag09MB B S hS)
     (edsOfComplSubset B S hS) (supportEmpty B S hS) (openSubspaceQuasiCompact B S hS)
-    (tag09IT B S hS) (affineQuasiSeparatedYoneda B S hS) (tag06Z0Exact B S hS)
-    (tag06Z0Qcoh B S hS) (tag06Z0 B S hS) (tag07TY B S hS) hZ X hXqc hXqs
+    (tag09IT B S hS) (affineQuasiSeparatedYoneda B S hS)
+    hZ X hXqc hXqs
 
 /-- **LP26 Corollary 1.2** (`cor:weak_approx_spaces`), the case `Z = |X|`, unconditional:
 `D_qc(X)` is weakly approximable for `X` quasi-compact and quasi-separated
@@ -399,7 +402,7 @@ theorem satisfiesPaperWA_dqc_of_qcqs_unconditional (hZ : B.Contains (⊤_ Scheme
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     SumUniverse.SatisfiesPaperWA.{u} (AlgebraicGeometry.Space.QuasicoherentDerivedCategory.{u, u} B
         S hS X.1 X.2) :=
-  satisfiesPaperWA_dqc_of_qcqs (tag08FA B S hS) (tag08F4 B S hS) (tag0AFJ B S hS) (pullbackSupport B
+  satisfiesPaperWA_dqc_of_qcqs (tag0AFJ B S hS) (pullbackSupport B
       S hS)
     (pullbackDisjoint B S hS) (etaleRestrictionSupport B S hS) (openImmersionCounit B S hS)
     (perfectPullback B S hS) (tag08F3 B S hS) (supportedDirectSums B S hS) (tag0AEC B S hS)
@@ -407,8 +410,8 @@ theorem satisfiesPaperWA_dqc_of_qcqs_unconditional (hZ : B.Contains (⊤_ Scheme
     (compactComplPreimage B S hS) (tag08GGUnit B S hS) (tag08GGCounit B S hS) (tag073B B S hS)
     (tag073BTwo B S hS) (tag09M8 B S hS) (perfectBoundedAbove B S hS) (tag09MB B S hS)
     (edsOfComplSubset B S hS) (supportEmpty B S hS) (openSubspaceQuasiCompact B S hS)
-    (tag09IT B S hS) (affineQuasiSeparatedYoneda B S hS) (tag06Z0Exact B S hS)
-    (tag06Z0Qcoh B S hS) (tag06Z0 B S hS) (tag07TY B S hS) hZ X hXqc hXqs
+    (tag09IT B S hS) (affineQuasiSeparatedYoneda B S hS)
+    hZ X hXqc hXqs
 
 /-! ### GL26 Lemmas A.4, A.6 -/
 
@@ -427,7 +430,7 @@ theorem exists_recollement_dqcZ_of_isOpenImmersion_unconditional {U X : Algebrai
       Nonempty (R.iLower ⋙ ιZ X W ≅ ιZ U _ ⋙ Spaces.push j) ∧
       Nonempty (R.iStar ⋙ ιZ U _ ≅ ιZ X W ⋙ Spaces.pull j) ∧
       Nonempty (R.jShriek ⋙ ιZ X W ≅ ιZ X _) :=
-  exists_recollement_dqcZ_of_isOpenImmersion (tag08FA B S hS) (tag08F4 B S hS) (tag0AFJ B S hS)
+  exists_recollement_dqcZ_of_isOpenImmersion (tag0AFJ B S hS)
       (pullbackSupport B S hS)
     (pullbackDisjoint B S hS) (etaleRestrictionSupport B S hS) (openImmersionCounit B S hS)
     (perfectPullback B S hS) (tag08F3 B S hS) (supportedDirectSums B S hS) (tag0AEC B S hS)
@@ -451,17 +454,17 @@ theorem isIso_edsAdj_unit_counit_and_tExact_unconditional (hsq : IsElementaryDis
     (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V)
     (W : Set (points B S hS X.1)) (hW : IsClosed W)
     (hWZ : W ⊆ (Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ) :
-    IsIso (edsAdj (tag08FA B S hS) (tag08F4 B S hS) (tag0AFJ B S hS) (pullbackSupport B S hS)
+    IsIso (edsAdj (tag0AFJ B S hS) (pullbackSupport B S hS)
         (tag073B B S hS) (tag073BTwo B S hS) hsq hZ hXqs hVqc hVqs W hW).unit ∧
-      IsIso (edsAdj (tag08FA B S hS) (tag08F4 B S hS) (tag0AFJ B S hS) (pullbackSupport B S hS)
+      IsIso (edsAdj (tag0AFJ B S hS) (pullbackSupport B S hS)
         (tag073B B S hS) (tag073BTwo B S hS) hsq hZ hXqs hVqc hVqs W hW).counit ∧
-      (pullZ (tag08F4 B S hS) (pullbackSupport B S hS) (edsEtaleMap hsq) W).TExact
+      (pullZ (pullbackSupport B S hS) (edsEtaleMap hsq) W).TExact
         (standardTStructure X W) (standardTStructure (edsEtaleSpace hsq) (edsW hsq W)) ∧
-      (pushZ (tag08FA B S hS) (tag0AFJ B S hS) (edsEtaleMap hsq) W
+      (pushZ (tag0AFJ B S hS) (edsEtaleMap hsq) W
         (isQuasiCompact_edsEtaleMap (tag073B B S hS) hsq hZ hXqs hVqc)
         (isQuasiSeparated_edsEtaleMap (tag073BTwo B S hS) hsq hZ hVqs) hW).TExact
         (standardTStructure (edsEtaleSpace hsq) (edsW hsq W)) (standardTStructure X W) :=
-  isIso_edsAdj_unit_counit_and_tExact (tag08FA B S hS) (tag08F4 B S hS) (tag0AFJ B S hS)
+  isIso_edsAdj_unit_counit_and_tExact (tag0AFJ B S hS)
       (pullbackSupport B S hS)
     (tag08GGUnit B S hS) (tag08GGCounit B S hS) (tag073B B S hS) (tag073BTwo B S hS) hsq hZ hXqs
     hVqc hVqs W hW hWZ
@@ -480,21 +483,21 @@ theorem isBounded_pullZ_iff_and_isBounded_pushZ_edsEtaleMap_unconditional (hsq :
     (∀ E : DqcZ X W, (∃ a b : ℤ, (standardTStructure X W).IsGE E a ∧
         (standardTStructure X W).IsLE E b) ↔
       ∃ a b : ℤ, (standardTStructure (edsEtaleSpace hsq) (edsW hsq W)).IsGE
-          ((pullZ (tag08F4 B S hS) (pullbackSupport B S hS) (edsEtaleMap hsq) W).obj E) a ∧
+          ((pullZ (pullbackSupport B S hS) (edsEtaleMap hsq) W).obj E) a ∧
         (standardTStructure (edsEtaleSpace hsq) (edsW hsq W)).IsLE
-          ((pullZ (tag08F4 B S hS) (pullbackSupport B S hS) (edsEtaleMap hsq) W).obj E) b) ∧
+          ((pullZ (pullbackSupport B S hS) (edsEtaleMap hsq) W).obj E) b) ∧
       ∀ F : DqcZ (edsEtaleSpace hsq) (edsW hsq W),
         (∃ a b : ℤ, (standardTStructure (edsEtaleSpace hsq) (edsW hsq W)).IsGE F a ∧
           (standardTStructure (edsEtaleSpace hsq) (edsW hsq W)).IsLE F b) →
-        ∃ a b : ℤ, (standardTStructure X W).IsGE ((pushZ (tag08FA B S hS) (tag0AFJ B S hS)
+        ∃ a b : ℤ, (standardTStructure X W).IsGE ((pushZ (tag0AFJ B S hS)
             (edsEtaleMap hsq) W
             (isQuasiCompact_edsEtaleMap (tag073B B S hS) hsq hZ hXqs hVqc)
             (isQuasiSeparated_edsEtaleMap (tag073BTwo B S hS) hsq hZ hVqs) hW).obj F) a ∧
-          (standardTStructure X W).IsLE ((pushZ (tag08FA B S hS) (tag0AFJ B S hS)
+          (standardTStructure X W).IsLE ((pushZ (tag0AFJ B S hS)
             (edsEtaleMap hsq) W
             (isQuasiCompact_edsEtaleMap (tag073B B S hS) hsq hZ hXqs hVqc)
             (isQuasiSeparated_edsEtaleMap (tag073BTwo B S hS) hsq hZ hVqs) hW).obj F) b :=
-  isBounded_pullZ_iff_and_isBounded_pushZ_edsEtaleMap (tag08FA B S hS) (tag08F4 B S hS) (tag0AFJ B S
+  isBounded_pullZ_iff_and_isBounded_pushZ_edsEtaleMap (tag0AFJ B S
       hS) (pullbackSupport B S hS)
     (tag08GGUnit B S hS) (tag08GGCounit B S hS) (tag073B B S hS) (tag073BTwo B S hS) hsq hZ hXqs
     hVqc hVqs W hW hWZ
@@ -532,7 +535,7 @@ theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_nonVacuity_unconditional
           (Supported.representedSpace T₀).2,
         IsCompactObject.{u} G ∧
           ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G.obj ⟶ G.obj⟦n⟧, f = 0 :=
-  exists_hom_obj_shift_eq_zero_of_isCompactObject_nonVacuity (tag06UQ B S hS) (supportTriangulated B
+  exists_hom_obj_shift_eq_zero_of_isCompactObject_nonVacuity (supportTriangulated B
       S hS) (tag08F3 B S hS)
     (supportedDirectSums B S hS) (tag0AEC B S hS) (tag0AED B S hS) (tag0GFD B S hS)
     (affineQuasiSeparatedYoneda B S hS) containsTerminal (tag09M8 B S hS)
@@ -548,7 +551,7 @@ theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity_uncondit
       _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ ∧
       ∃ G' : DqcZ X Set.univ, IsCompactObject.{u} G' ∧ RelativeWeakApprox.IsPaperGenerator G' ∧
         ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G'.obj.obj ⟶ G'.obj.obj⟦n⟧, f = 0 :=
-  exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity (tag08FA B S hS) (tag08F4 B S hS)
+  exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity
       (tag0AFJ B S hS)
     (pullbackSupport B S hS) (pullbackDisjoint B S hS) (etaleRestrictionSupport B S hS)
     (openImmersionCounit B S hS) (perfectPullback B S hS) (tag08F3 B S hS)
@@ -567,8 +570,7 @@ theorem push_of_isOpenImmersion_nonVacuity_unconditional
       ∃ r : ℤ, 0 ≤ r ∧ ∀ E : Spaces.D B S hS (Supported.representedSpace T₀), Spaces.Dqc _ E →
           E.IsLE 0 →
         ((Spaces.push j).obj E).IsLE r :=
-  push_of_isOpenImmersion_nonVacuity (tag08FA B S hS) (tag08FB B S hS) (tag08FABound B S hS)
-      (tag08F4 B S hS)
+  push_of_isOpenImmersion_nonVacuity (tag08FB B S hS) (tag08FABound B S hS)
     (tag08IR B S hS) (torIndependentOfFlat B S hS)
     (torIndependentSymm B S hS) (supportEmpty B S hS) (pullbackDisjoint B S hS)
     (etaleRestrictionSupport B S hS) T₀ hT₀
@@ -624,7 +626,7 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity_unconditional 
 /-- Non-vacuity of LP26 Corollary 1.2, unconditional: a non-empty affine object of the site
 represents a non-empty quasi-compact quasi-separated algebraic space, which satisfies weak
 approximability (`Spaces.LP26.satisfiesWA_of_qcqs_nonVacuity`); such objects exist over `Spec ℤ`
-(`Spaces.LP26.exists_site_intObject_isAffine_nonempty` with `tag021R`). -/
+(`Spaces.LP26.exists_site_intObject_isAffine_nonempty`). -/
 theorem satisfiesWA_of_qcqs_nonVacuity_unconditional
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
     (hne : Nonempty ((BigFppfOver.toScheme B S hS).obj T₀)) :
@@ -632,25 +634,16 @@ theorem satisfiesWA_of_qcqs_nonVacuity_unconditional
       IsQuasiCompactSpace B S hS (Affine.space T₀).1 ∧
       IsAbsolutelyQuasiSeparated B S hS (containsTerminal B) (Affine.space T₀).1 ∧
       Spaces.LP26.SatisfiesWA (Affine.space T₀) :=
-  satisfiesWA_of_qcqs_nonVacuity (tag06UQ B S hS) (supportTriangulated B S hS) containsTerminal
-    (tag08FA B S hS) (tag08F4 B S hS) (tag0AFJ B S hS) (pullbackSupport B S hS)
+  satisfiesWA_of_qcqs_nonVacuity (supportTriangulated B S hS) containsTerminal
+    (tag0AFJ B S hS) (pullbackSupport B S hS)
     (pullbackDisjoint B S hS) (etaleRestrictionSupport B S hS) (openImmersionCounit B S hS)
     (perfectPullback B S hS) (tag08F3 B S hS) (supportedDirectSums B S hS) (tag0AEC B S hS)
     (tag0AED B S hS) tag079Q tag0A8G rightAdjointCoproducts (quasiCompactSource B S hS)
     (compactComplPreimage B S hS) (tag08GGUnit B S hS) (tag08GGCounit B S hS) (tag073B B S hS)
     (tag073BTwo B S hS) (tag09M8 B S hS) (perfectBoundedAbove B S hS) (tag09MB B S hS)
     (edsOfComplSubset B S hS) (supportEmpty B S hS) (openSubspaceQuasiCompact B S hS)
-    (tag09IT B S hS) (affineQuasiSeparatedYoneda B S hS) (tag06Z0Exact B S hS)
-    (tag06Z0Qcoh B S hS) (tag06Z0 B S hS) (tag07TY B S hS) T₀ hT₀ hne
-
-/-- A witness for `satisfiesWA_of_qcqs_nonVacuity_unconditional`, unconditional: some big fppf site
-contains `Spec ℤ`, whose object `Spec ℤ` is affine and non-empty
-(`Spaces.LP26.exists_site_intObject_isAffine_nonempty` with `tag021R`). -/
-theorem exists_site_intObject_isAffine_nonempty_unconditional :
-    ∃ (B : BigFppfSite.{0}) (hS : B.Contains (Spec (.of ℤ))),
-      IsAffine ((BigFppfOver.toScheme B _ hS).obj (Affine.intObject B hS)) ∧
-      Nonempty ((BigFppfOver.toScheme B _ hS).obj (Affine.intObject B hS)) :=
-  exists_site_intObject_isAffine_nonempty tag021R.{0}
+    (tag09IT B S hS) (affineQuasiSeparatedYoneda B S hS)
+    T₀ hT₀ hne
 
 /-- Non-vacuity of GL26 Lemma A.4, unconditional
 (`Spaces.LP26.exists_recollement_dqcZ_of_isOpenImmersion_nonVacuity`). -/
@@ -670,7 +663,7 @@ theorem exists_recollement_dqcZ_of_isOpenImmersion_nonVacuity_unconditional
             Supported.representedSpace T₀).hom ∧
       IsClosed (Set.univ : Set (points B S hS (Supported.representedSpace T₀).1)) ∧
       _root_.IsCompact (Set.univ : Set (points B S hS (Supported.representedSpace T₀).1))ᶜ :=
-  exists_recollement_dqcZ_of_isOpenImmersion_nonVacuity (tag06UQ B S hS) (supportTriangulated B S
+  exists_recollement_dqcZ_of_isOpenImmersion_nonVacuity (supportTriangulated B S
       hS)
     (affineQuasiSeparatedYoneda B S hS) containsTerminal T₀ hT₀
 
@@ -688,7 +681,7 @@ theorem isIso_edsAdj_unit_counit_and_tExact_nonVacuity_unconditional
       IsClosed (∅ : Set (points B S hS (Supported.representedSpace T₀).1)) ∧
       (∅ : Set (points B S hS (Supported.representedSpace T₀).1)) ⊆
         (Set.range (pointsMap B S hS _ (⊤ : Subfunctor (Supported.representedSpace T₀).1).ι))ᶜ := by
-  obtain ⟨hsq, -, -, -, -, h⟩ := isIso_edsAdj_unit_counit_and_tExact_nonVacuity (tag06UQ B S hS)
+  obtain ⟨hsq, -, -, -, -, h⟩ := isIso_edsAdj_unit_counit_and_tExact_nonVacuity
       (supportTriangulated B S hS)
     (affineQuasiSeparatedYoneda B S hS) containsTerminal (edsTop B S hS) T₀ hT₀
   exact ⟨hsq, h⟩
@@ -741,7 +734,6 @@ open RelativeFM.SpacesVerified in
 open RelativeFM.SpacesVerified in
 #print axioms satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity_unconditional
 #print axioms RelativeFM.SpacesVerified.satisfiesWA_of_qcqs_nonVacuity_unconditional
-#print axioms RelativeFM.SpacesVerified.exists_site_intObject_isAffine_nonempty_unconditional
 #print axioms
     RelativeFM.SpacesVerified.exists_recollement_dqcZ_of_isOpenImmersion_nonVacuity_unconditional
 #print axioms RelativeFM.SpacesVerified.isIso_edsAdj_unit_counit_and_tExact_nonVacuity_unconditional

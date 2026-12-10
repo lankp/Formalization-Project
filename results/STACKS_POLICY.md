@@ -53,13 +53,11 @@ do, split only to keep the everyday build small:
   `StacksFrontier.RingTheory.MilnorPatching.Relative`, the module that needs the most memory;
   `scripts/axiommath/closure.py <AxiomMath checkout> <Module>` counts a closure, the checkout
   being `StacksProject`).  An AxiomMath **theorem** outside it is a **tagged input**: a
-  `def …Input : Prop` in `FourierMukai/AlgebraicSpace/Inputs.lean` or in the `…Inputs.lean` of
-  an area, whose docstring gives the Stacks tag, the AxiomMath declaration and its file, and
+  `def …Input : Prop` in the `…Inputs.lean` of an area, whose docstring gives the Stacks tag, the AxiomMath declaration and its file, and
   whose statement is AxiomMath's verbatim.  A theorem of `FourierMukaiSpaces` that uses it takes
   it as a hypothesis.
 * **`FourierMukaiFull`** imports the AxiomMath theorems themselves and proves every tagged input
-  from the declaration it names (`FourierMukai/AlgebraicSpace/Discharge.lean` and the
-  `…Discharge.lean` files of each area); the results over algebraic spaces are stated there
+  from the declaration it names (the `…Discharge.lean` files of each area); the results over algebraic spaces are stated there
   unconditionally.  Its AxiomMath closure has about 19 000 modules, `MilnorPatching.Relative`
   included.
 

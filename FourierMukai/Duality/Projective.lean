@@ -31,7 +31,6 @@ Nothing is assumed: every input is an AxiomMath theorem.
 
 * `exists_isOpenImmersion_isProper_of_isAffine`: A morphism of finite type between affine schemes
   has a compactification by a projective morphism.
-* `coherentPullback`: `CoherentPullbackInput`, discharged (Stacks 07UB (1) ⇔ (2)).
 * `exists_siteCompactification_of_isAffine`: A compactification of `h_g` through a projective
   scheme.
 * `exists_compactification_dplusCoh_upperShriek`: `h^!` preserves `D^+_coh` for a morphism of finite
@@ -65,12 +64,6 @@ section Site
 open AlgebraicGeometry.Space RelativeFM.Spaces RelativeFM.Spaces.Duality
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-variable (B S hS) in
-/-- **`CoherentPullbackInput`, discharged** (Stacks 07UB (1) ⇔ (2)): AxiomMath's
-`isCoherent_modulePullback_of_hasEtaleLocalProperty`, verbatim. -/
-theorem coherentPullback : Spaces.Coherence.CoherentPullbackInput B S hS :=
-  fun f hLN G hG => isCoherent_modulePullback_of_hasEtaleLocalProperty B S hS f hLN G hG
 
 /-- **A compactification of `h_g` through a projective scheme**: for `g : T_V ⟶ T_U` of the big
 fppf site whose underlying morphism `g₀` is of finite type between affine schemes, there are an
@@ -145,8 +138,8 @@ theorem exists_compactification_dplusCoh_upperShriek (hZ : B.Contains (⊤_ Sche
   have hVLN : HasEtaleLocalProperty B S hS (representedSpace TV).1
       (fun W : Scheme.{u} => IsLocallyNoetherian W) :=
     hasEtaleLocalProperty_of_representable B S hS _ _ TV (Iso.refl _) inferInstance
-  exact ⟨c, Spaces.Coherence.dplusCoh_pull_of_isFlat (flatPullbackExact B S hS)
-    (coherentOfIso B S hS) (coherentPullback B S hS) c.j
+  exact ⟨c, Spaces.Coherence.dplusCoh_pull_of_isFlat
+    (coherentOfIso B S hS) c.j
     (isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS c.isOpenImmersion_j)) hVLN h1⟩
 
 end Site
@@ -154,6 +147,5 @@ end Site
 end RelativeFM.SpacesVerified.Duality
 
 #print axioms RelativeFM.SpacesVerified.Duality.exists_isOpenImmersion_isProper_of_isAffine
-#print axioms RelativeFM.SpacesVerified.Duality.coherentPullback
 #print axioms RelativeFM.SpacesVerified.Duality.exists_siteCompactification_of_isAffine
 #print axioms RelativeFM.SpacesVerified.Duality.exists_compactification_dplusCoh_upperShriek

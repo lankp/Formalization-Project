@@ -3,9 +3,11 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukaiSpaces
+import FourierMukai.AlgebraicSpace.Points.Support
+import FourierMukai.Reflexivity.Basic
 import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
 import FourierMukai.AlgebraicSpace.Conservative.Discharge
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartAtPoint
@@ -462,12 +464,12 @@ theorem supp_eq_derivedFibreSupport_unconditional : Spaces.Points.SuppEqDerivedF
         z).trans (by rw [(chartSectionsHomologyEquiv U E hE i).support_eq])
   have hrep := chartRepresentative_represents U z
   rw [hz] at hrep
-  rw [Spaces.Points.derivedFibreSupport_eq (flatPullbackExact B S hS) (flatPullbackSupport B S hS)
-    (supportEmpty B S hS) (tag08F4 B S hS) E hE]
+  rw [Spaces.Points.derivedFibreSupport_eq
+    (supportEmpty B S hS) E hE]
   constructor
   · intro hp x hx hzero
-    exact hfib.2 (hsupp.1 hp) ((Spaces.Points.isZero_pull_iff_of_point_eq (flatPullbackExact B S hS)
-      (flatPullbackSupport B S hS) (supportEmpty B S hS) (tag08F4 B S hS) E hE
+    exact hfib.2 (hsupp.1 hp) ((Spaces.Points.isZero_pull_iff_of_point_eq
+      (supportEmpty B S hS) E hE
       (hx.trans hrep.symm)).1 hzero)
   · intro h
     exact hsupp.2 (hfib.1 (h _ hrep))
@@ -482,8 +484,8 @@ theorem isZero_pull_iff_of_point_eq_unconditional {X : AlgebraicSpaces B S hS} (
     X)
     (hE : Spaces.Dqc X E) {x y : Spaces.Statements.Representative X} (hxy : x.point = y.point) :
     IsZero ((Spaces.pull x.hom).obj E) ↔ IsZero ((Spaces.pull y.hom).obj E) :=
-  Spaces.Points.isZero_pull_iff_of_point_eq (flatPullbackExact B S hS) (flatPullbackSupport B S hS)
-    (supportEmpty B S hS) (tag08F4 B S hS) E hE hxy
+  Spaces.Points.isZero_pull_iff_of_point_eq
+    (supportEmpty B S hS) E hE hxy
 
 /-- `Spaces.Points.derivedFibreSupport_eq`, unconditional. -/
 theorem derivedFibreSupport_eq_unconditional {X : AlgebraicSpaces B S hS} (E : Spaces.D B S hS X)
@@ -491,8 +493,8 @@ theorem derivedFibreSupport_eq_unconditional {X : AlgebraicSpaces B S hS} (E : S
     Spaces.Points.derivedFibreSupport X E =
       {p | ∀ x : Spaces.Statements.Representative X, x.Represents p →
         ¬ IsZero ((Spaces.pull x.hom).obj E)} :=
-  Spaces.Points.derivedFibreSupport_eq (flatPullbackExact B S hS) (flatPullbackSupport B S hS)
-    (supportEmpty B S hS) (tag08F4 B S hS) E hE
+  Spaces.Points.derivedFibreSupport_eq
+    (supportEmpty B S hS) E hE
 
 /-- **Non-vacuity of Lemma 2.9** (`lem:support_is_cohomological_for_finite_type_cohomology`): on
 every Noetherian algebraic space `X`, the structure sheaf `𝒪_X[0]` satisfies the hypotheses of

@@ -41,7 +41,6 @@ an identity for `SmallAffineD`.
 
 @[expose] public section
 
-
 namespace RelativeFM.NeemanPreferredM6
 
 open RelativeWeakApprox
@@ -181,8 +180,6 @@ end RelativeFM.NeemanPreferredM6
 #print axioms RelativeFM.NeemanPreferredM6.exists_nonzero_derivedHom_of_nonzero_homology_map
 #print axioms RelativeFM.NeemanPreferredM6.exists_nonzero_derivedHom_of_nonzero_homology_map'
 #print axioms RelativeFM.NeemanPreferredM6.ringObject_isPaperGenerator
-
-
 
 namespace RelativeFM.NeemanPreferredM6
 

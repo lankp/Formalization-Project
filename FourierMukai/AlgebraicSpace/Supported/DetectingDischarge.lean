@@ -2,8 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.AlgebraicSpace.Supported.Preferred
 import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
 import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.KoszulDetection
@@ -65,12 +66,11 @@ by their bodies. They are identified with AxiomMath's here:
 | `Tag09IVInput` | `exists_isPerfect_retract_restrict_of_supported` (09IV) |
 | `SupportPullbackInput` | `cohomologySupportedOn_etaleModulePullback` |
 
-The remaining fields of `Spaces.Supported.StepInputs` are Stacks 06UQ (`tag06UQ`), 0AED
-(`tag0AED`) and the boundedness of perfect objects (`perfectBoundedAboveSupported`), proved in
-`FourierMukai/AlgebraicSpace/Discharge.lean`, `Supported.lean`, `LP26Inputs.lean`.  The discharges
-use the
-instance context of `FourierMukai/AlgebraicSpace/Supported/DetectingInputs.lean` (AxiomMath's); the
-headline theorems that of `FourierMukai/AlgebraicSpace/Supported/Preferred.lean`.
+The remaining fields of `Spaces.Supported.StepInputs` are Stacks 0AED (`tag0AED`) and the
+boundedness of perfect objects (`perfectBoundedAboveSupported`), proved in `Supported.lean` and
+`LP26Inputs.lean`.  The discharges use the instance context of
+`FourierMukai/AlgebraicSpace/Supported/DetectingInputs.lean` (AxiomMath's); the headline theorems
+that of `FourierMukai/AlgebraicSpace/Supported/Preferred.lean`.
 
 ## Main results
 
@@ -260,7 +260,6 @@ theorem supportPullbackEtale : SupportPullbackInput B S hS := by
 
 /-- **The inputs of the supported Stacks 0GFI** (`Spaces.Supported.StepInputs`), all proved. -/
 theorem stepInputs : StepInputs B S hS where
-  h06 := tag06UQ B S hS
   h0AED := tag0AED B S hS
   hbdd := perfectBoundedAboveSupported B S hS
   hKT := koszulTorsion B S hS

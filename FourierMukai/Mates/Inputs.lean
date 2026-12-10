@@ -15,7 +15,7 @@ import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §7.2
 (`sec:base_change_morphisms`), Lemmas 7.19, 7.20, 7.21.  Conventions of
-`FourierMukai/AlgebraicSpace/Inputs.lean` (CLAUDE.md rule 2, `results/STACKS_POLICY.md`): each input
+`results/STACKS_POLICY.md` (CLAUDE.md rule 2, `results/STACKS_POLICY.md`): each input
 is a `Prop` whose statement is the AxiomMath statement verbatim, discharged in `FourierMukaiFull` by
 the AxiomMath declaration named in its docstring.
 

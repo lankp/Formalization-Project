@@ -7,7 +7,7 @@ import FourierMukai.Statements.Notions
 /-!
 # Tagged AxiomMath inputs for the non-vacuity of the statements
 
-CLAUDE.md rule 2, with the conventions of `FourierMukai/AlgebraicSpace/Inputs.lean`: an AxiomMath
+CLAUDE.md rule 2, with the conventions of `results/STACKS_POLICY.md`: an AxiomMath
 theorem outside the `FourierMukaiSpaces` import list is used through a `Prop` whose statement is the
 AxiomMath statement verbatim (a definition of a module outside the import list is written out by its
 body, which is said), discharged by the orchestrator in `FourierMukaiFull` by the declaration it

@@ -119,7 +119,6 @@ lemma dfinsupp_exact {J : Type v}
     ext j
     exact (h j).apply_apply_eq_zero (z j)
 
-
 section TriangleCompactness
 
 variable {C : Type u} [Category.{v} C] [HasZeroObject C] [Preadditive C]
@@ -230,7 +229,6 @@ lemma isCompactAb_obj₃ (T : Triangle C) (hT : T ∈ distTriang C)
         exact hb⟩ }
     exact preservesColimitsOfShape_of_discrete _
   exact preservesColimitsOfShape_of_natIso (abCoyonedaIsoPreadditive T.obj₃)
-
 
 lemma isCompactAb_obj₂ (T : Triangle C) (hT : T ∈ distTriang C)
     (h₁ : IsCompactAb T.obj₁) (h₃ : IsCompactAb T.obj₃) : IsCompactAb T.obj₂ := by

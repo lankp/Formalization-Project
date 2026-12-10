@@ -2,7 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.AlgebraicSpace.Inputs
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategory
 
 /-!
@@ -11,7 +11,7 @@ import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.ThickSubcategor
 Guisado Villalgordo–Lank (GL26), §5 (`sec:quasi-perfect`): the AxiomMath theorems outside the
 `FourierMukaiSpaces` import list that `FourierMukai/RelativelyQuasiPerfect/` uses and that are not
 already tagged elsewhere in the tree, each stated verbatim (conventions of
-`FourierMukai/AlgebraicSpace/Inputs.lean`) and discharged in `FourierMukaiFull` by the declaration
+`results/STACKS_POLICY.md`) and discharged in `FourierMukaiFull` by the declaration
 it names.
 
 * `Tag09JBInput` — Stacks: 09JB; AxiomMath declaration:
@@ -33,7 +33,9 @@ it names.
 (paths relative to `StacksFrontier/AlgebraicGeometry/`, AxiomMath commit `f56a316`.)
 
 The other inputs used by `FourierMukai/RelativelyQuasiPerfect/` are already in the tree:
-`Tag08F4Input`, `Tag08F5Input`, `Tag08FAInput` (`FourierMukai/AlgebraicSpace/Inputs.lean`),
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` (`results/STACKS_POLICY.md`),
 `Tag0E55Input` (`FourierMukai/Duality/Inputs.lean`), `Tag0A8AInput`
 (`FourierMukai/AlgebraicSpace/InternalHom/Inputs.lean`), `BaseChange.Tag08INInput` (the projection
 formula, `FourierMukai/BaseChange/Inputs.lean`) and, from
@@ -73,7 +75,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 (`Spaces/Perfect/DerivedTensorPowersPerfect.lean`), verbatim. -/
 def Tag09JBInput : Prop :=
   ∀ {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hF : IsAlgebraicSpace B S hS F}
-    (E E' : DerivedCategory (Modules.{u, u} B S hS F hF))
+    (E E' : DerivedCategory (Space.Modules.{u, u} B S hS F hF))
     (_hE : (smallEtaleRingedSite B S hS F hF).IsPerfect E)
     (_hE' : (smallEtaleRingedSite B S hS F hF).IsPerfect E'),
     (smallEtaleRingedSite B S hS F hF).IsPerfect
@@ -115,7 +117,7 @@ Serre subcategory).  AxiomMath: `AlgebraicGeometry.Space.qcohDerived_truncLE E n
 `Dqc`. -/
 def QcohTruncLEInput : Prop :=
   ∀ {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hX : IsAlgebraicSpace B S hS X}
-    (E : DerivedCategory (Modules.{u, u} B S hS X hX)) (n : ℤ) (_hE : Dqc ⟨X, hX⟩ E),
+    (E : DerivedCategory (Space.Modules.{u, u} B S hS X hX)) (n : ℤ) (_hE : Dqc ⟨X, hX⟩ E),
     Dqc ⟨X, hX⟩ ((DerivedCategory.TStructure.t.truncLE n).obj E)
 
 /-- **`𝒪_X[0]` lies in `D_qc(X)`**.  AxiomMath:

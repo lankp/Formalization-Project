@@ -104,7 +104,6 @@ section Main
 
 variable (hassoc : Mates.PullTensorAssocInput B S hS)
   (hbraid : Mates.PullTensorBraidingInput B S hS)
-  (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS) (h08FA : Tag08FAInput B S hS)
   (h0E55 : Tag0E55Input B S hS) (h08IN : BaseChange.Tag08INInput B S hS)
   (h0CR4 : Tag0CR4Input B S hS) (h0A8A : Tag0A8AInput B S hS)
   (h08FAb : LP26.Tag08FABoundInput B S hS) (htr : QcohTruncLEInput B S hS)
@@ -112,12 +111,12 @@ variable (hassoc : Mates.PullTensorAssocInput B S hS)
   (hGEt : Perfectness.PerfectTensorGEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
   (hT : Mates.TensorHomDiagonalPerfectInput B S hS)
-  (h06 : Tag06UQInput B S hS) (h08F3 : Tag08F3Input B S hS)
+  (h08F3 : Tag08F3Input B S hS)
   (h09M8 : LP26.Tag09M8Input B S hS) (hsuppT : SupportTriangulatedInput B S hS)
   (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h0GFD : Tag0GFDInput B S hS)
   {hZ : B.Contains (⊤_ Scheme.{u})}
 
-include h08F4 h08F5 h08IN h0CR4 h0A8A h08FAb htr hPq h09JB hGEt hpt in
+include h08IN h0CR4 h0A8A h08FAb htr hPq h09JB hGEt hpt in
 /-- **`𝐑𝓗om(E, f^×𝒪_X)` is `f`-quasi-perfect** (GL26 Lemma 5.10,
 `lem:Ballard_relative_perf_implies_dual_is_such`, at `P = 𝒪_X`), for the internal Hom of
 `D_qc(Y)`: let `f : Y ⟶ X` be as in Stacks 0E55 with `X` quasi-compact and `E ∈ D_qc(Y)`
@@ -128,21 +127,21 @@ theorem isQuasiPerfect_qcHom_dualizing {Y X : AlgebraicSpaces B S hS} (f : Y ⟶
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj)
     (hEpc : IsPseudoCoherent Y E.obj) :
-    IsQuasiPerfect f ((qcHom adjY E).obj (dualizingQc h08FA h0E55 f hf)).obj := by
+    IsQuasiPerfect f ((qcHom adjY E).obj (dualizingQc h0E55 f hf)).obj := by
   have hP : Perf X (structureQcObj X).obj := perf_structureObj X
-  have hplus : DplusQc Y (dualizingQc h08FA h0E55 f hf).obj :=
-    dplusQc_upperTimes_obj_of_perf h08FA h0E55 h08FAb htr hGEt f hf hXqc (structureQcObj X) hP
+  have hplus : DplusQc Y (dualizingQc h0E55 f hf).obj :=
+    dplusQc_upperTimes_obj_of_perf h0E55 h08FAb htr hGEt f hf hXqc (structureQcObj X) hP
   exact isQuasiPerfect_of_iso
-    (tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent h08F5 h0A8A adjY E
-        (tensorQcRightQcHomAdj h08F5 adjY E) hEpc
-      (dualizingQc h08FA h0E55 f hf) hplus).symm
-    (isQuasiPerfect_sheafHomObj_upperTimes_of_perf h08F4 h08F5 h08FA h0E55 h08IN h0CR4 h0A8A h08FAb
+    (tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent h0A8A adjY E
+        (tensorQcRightQcHomAdj adjY E) hEpc
+      (dualizingQc h0E55 f hf) hplus).symm
+    (isQuasiPerfect_sheafHomObj_upperTimes_of_perf h0E55 h08IN h0CR4 h0A8A h08FAb
         htr hPq h09JB hGEt hpt f hf hXqc
       hE hEpc (structureQcObj X) hP)
 
 /-! ### Theorem 5.18 -/
 
-include h08F4 h08IN h0CR4 h0A8A h08FAb htr hPq h09JB hGEt hpt hT h06 h08F3 h09M8 hsuppT h0AEC
+include h08IN h0CR4 h0A8A h08FAb htr hPq h09JB hGEt hpt hT h08F3 h09M8 hsuppT h0AEC
   h0AED h0GFD hassoc hbraid in
 /-- **`𝐑𝓗om(K₀, f^×(-)) ≅ E ⊗^L Lf^*(-)` on `D_qc`**, for `K₀ = 𝐑𝓗om(E, f^×𝒪_X)` and `E`
 `f`-quasi-perfect and pseudo-coherent: Proposition 5.12 for the `f`-quasi-perfect `K₀` at
@@ -152,27 +151,26 @@ def rhomUpperDualIso {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHo
     (hXqc : IsQuasiCompactSpace B S hS X.1) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory}
     (adjY : (Dqc Y).ι ⊣ Q) (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj)
     (hEpc : IsPseudoCoherent Y E.obj) :
-    upperTimes h08FA h0E55 f hf ⋙
-        qcHom adjY ((qcHom adjY E).obj (dualizingQc h08FA h0E55 f hf)) ≅
-      pullQc h08F4 f ⋙ tensorQc h08F5 E :=
-  have h512 := isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect (h08F4 := h08F4) (h08F5 := h08F5)
-      (h08FA := h08FA)
+    upperTimes h0E55 f hf ⋙
+        qcHom adjY ((qcHom adjY E).obj (dualizingQc h0E55 f hf)) ≅
+      pullQc f ⋙ tensorQc E :=
+  have h512 := isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect
     (h0E55 := h0E55) (hassoc := hassoc) (hbraid := hbraid) (h08IN := h08IN) (hT := hT)
-    (h0A8A := h0A8A) (h06 := h06) (h08F3 := h08F3) (h09M8 := h09M8) (hsuppT := hsuppT)
+    (h0A8A := h0A8A) (h08F3 := h08F3) (h09M8 := h09M8) (hsuppT := hsuppT)
     (h0AEC := h0AEC) (h0AED := h0AED) (hPq := hPq) f hf hXqc adjY
     (coheratorAdj h0CR4 hZ X hXqc hf.tgtQs)
-    ((qcHom adjY E).obj (dualizingQc h08FA h0E55 f hf))
-    (isQuasiPerfect_qcHom_dualizing h08F4 h08F5 h08FA h0E55 h08IN h0CR4 h0A8A h08FAb htr hPq
+    ((qcHom adjY E).obj (dualizingQc h0E55 f hf))
+    (isQuasiPerfect_qcHom_dualizing h0E55 h08IN h0CR4 h0A8A h08FAb htr hPq
       h09JB hGEt hpt f hf hXqc adjY E hE hEpc) (structureQcObj X)
-  have hν := isIso_bidualNu_of_isQuasiPerfect h08F5 h08FA h0E55 h08F4 h08IN hassoc hbraid hT h0A8A
-      h06 hsuppT
+  have hν := isIso_bidualNu_of_isQuasiPerfect h0E55 h08IN hassoc hbraid hT h0A8A
+      hsuppT
     h0AEC h0AED h0GFD h09M8 hPq f hf adjY E hE
-  (qcHomUpperTimesIso hassoc hbraid h08F4 h08F5 h08FA h08IN h0E55 f adjY
-      ((qcHom adjY E).obj (dualizingQc h08FA h0E55 f hf))
+  (qcHomUpperTimesIso hassoc hbraid h08IN h0E55 f adjY
+      ((qcHom adjY E).obj (dualizingQc h0E55 f hf))
       (fun A => @NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ h512 A)).symm ≪≫
-    isoWhiskerLeft (pullQc h08F4 f) (tensorQcMapIso h08F5 (@asIso _ _ _ _ _ hν).symm)
+    isoWhiskerLeft (pullQc f) (tensorQcMapIso (@asIso _ _ _ _ _ hν).symm)
 
-include h08F4 h08IN h0CR4 h0A8A h08FAb htr hPq h09JB hGEt hpt hT h06 h08F3 h09M8 hsuppT h0AEC
+include h08IN h0CR4 h0A8A h08FAb htr hPq h09JB hGEt hpt hT h08F3 h09M8 hsuppT h0AEC
   h0AED h0GFD hassoc hbraid in
 /-- **Theorem 5.18** (`thm:adjoint_dqc_for_f-quasi-perfect`).  Let `f : Y ⟶ X` be a morphism of
 quasi-compact quasi-separated algebraic spaces (`IsQcqsHom`, `X` quasi-compact) and `E ∈ D_qc(Y)`
@@ -189,12 +187,12 @@ def pushTensorQcHomDualizingAdjPullTensor {Y X : AlgebraicSpaces B S hS} (f : Y 
     (hXqc : IsQuasiCompactSpace B S hS X.1) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory}
     (adjY : (Dqc Y).ι ⊣ Q) (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj)
     (hEpc : IsPseudoCoherent Y E.obj) :
-    tensorQcRight h08F5 ((qcHom adjY E).obj (dualizingQc h08FA h0E55 f hf)) ⋙
-        pushQc h08FA f hf.qc hf.qs ⊣ pullQc h08F4 f ⋙ tensorQc h08F5 E :=
-  (pushTensorQcHomAdj h08F5 h08FA h0E55 f hf adjY
-      ((qcHom adjY E).obj (dualizingQc h08FA h0E55 f hf))).ofNatIsoRight
-    (rhomUpperDualIso hassoc hbraid h08F4 h08F5 h08FA h0E55 h08IN h0CR4 h0A8A h08FAb htr hPq h09JB
-      hGEt hpt hT h06 h08F3 h09M8 hsuppT h0AEC h0AED h0GFD f hf hXqc adjY E hE hEpc)
+    tensorQcRight ((qcHom adjY E).obj (dualizingQc h0E55 f hf)) ⋙
+        pushQc f hf.qc hf.qs ⊣ pullQc f ⋙ tensorQc E :=
+  (pushTensorQcHomAdj h0E55 f hf adjY
+      ((qcHom adjY E).obj (dualizingQc h0E55 f hf))).ofNatIsoRight
+    (rhomUpperDualIso hassoc hbraid h0E55 h08IN h0CR4 h0A8A h08FAb htr hPq h09JB
+      hGEt hpt hT h08F3 h09M8 hsuppT h0AEC h0AED h0GFD f hf hXqc adjY E hE hEpc)
 
 end Main
 

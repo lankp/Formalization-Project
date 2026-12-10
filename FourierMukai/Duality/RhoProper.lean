@@ -2,6 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Reflexivity.Basic
 import FourierMukai.Duality.Rho
 
 /-!
@@ -78,25 +79,25 @@ theorem isIso_upperTimesBaseChange_app_of_isClosed (sq : IsPullback u f g v)
   let eU : upperTimes u hu' ≅ pullQc u :=
     Spaces.Duality.upperTimesIsoPullQc u (openImmersionCounit B S hS)
       (etaleRestrictionSupport B S hS) (supportTriangulated B S hS) (edsOfComplSubset B S hS)
-      (tag08GGUnit B S hS) (pullbackDisjoint B S hS) (tag0AFJ B S hS) (tag08FA B S hS)
-      (tag08F4 B S hS) (tag0E55 B S hS) hu' hu hucl
+      (tag08GGUnit B S hS) (pullbackDisjoint B S hS) (tag0AFJ B S hS)
+      (tag0E55 B S hS) hu' hu hucl
   let eV : upperTimes v hv' ≅ pullQc v :=
     Spaces.Duality.upperTimesIsoPullQc v (openImmersionCounit B S hS)
       (etaleRestrictionSupport B S hS) (supportTriangulated B S hS) (edsOfComplSubset B S hS)
-      (tag08GGUnit B S hS) (pullbackDisjoint B S hS) (tag0AFJ B S hS) (tag08FA B S hS)
-      (tag08F4 B S hS) (tag0E55 B S hS) hv' hv hvcl
+      (tag08GGUnit B S hS) (pullbackDisjoint B S hS) (tag0AFJ B S hS)
+      (tag0E55 B S hS) hv' hv hvcl
   let e : (pullQc u).obj ((upperTimes g hg).obj C) ≅
       (upperTimes f hf').obj ((pullQc v).obj C) :=
     (eU.app _).symm ≪≫
-      ((Spaces.Duality.upperTimesCompIso (tag08FA B S hS) (tag0E55 B S hS) u g hu' hg
+      ((Spaces.Duality.upperTimesCompIso (tag0E55 B S hS) u g hu' hg
         hug).app C).symm ≪≫
       (upperTimesCongr sq.w hug hfv).app C ≪≫
-      (Spaces.Duality.upperTimesCompIso (tag08FA B S hS) (tag0E55 B S hS) f v hf' hv'
+      (Spaces.Duality.upperTimesCompIso (tag0E55 B S hS) f v hf' hv'
         hfv).app C ≪≫
       (upperTimes f hf').mapIso (eV.app C)
   have hz : IsZero ((pullQc v).obj C) := (isZero_iff_isZero_obj _).2 hC
   have : (upperTimes f hf').IsRightAdjoint :=
-    (Spaces.Duality.upperTimesAdj (tag08FA B S hS) (tag0E55 B S hS) f hf').isRightAdjoint
+    (Spaces.Duality.upperTimesAdj (tag0E55 B S hS) f hf').isRightAdjoint
   exact (Functor.map_isZero (upperTimes f hf') hz).of_iso e
 
 end Clopen

@@ -3,7 +3,6 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
-import FourierMukai.AlgebraicSpace.Conservative.QuasiAffineComposition
 import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactDiagonalQuasiAffine
 import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.ChangeOfBaseScheme
 import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartSmallerBase
@@ -61,8 +60,7 @@ over `Spec ℤ` (Stacks 03I5; `viewOverIntegers` is `Λ` on objects):
 
 ## Assumptions
 
-None: Stacks 03WN (`Conservative.QuasiAffineCompInput`), used through Lemma 2.18, is discharged in
-`FourierMukaiSpaces` (`Conservative.quasiAffineComp`, AxiomMath's `IsQuasiAffineHom.comp`).
+None: Stacks 03WN, used through Lemma 2.18, is AxiomMath's `IsQuasiAffineHom.comp`.
 -/
 
 noncomputable section
@@ -125,6 +123,9 @@ theorem isQuasiAffineHom_diagonal_overIntegers {X : AlgebraicSpaces B S hS}
     Statements.IsQuasiAffineHom (pullback.diagonal (toIntegersSpace hZ (overIntegers hZ X))) := by
   set X' := overIntegers hZ X
   set τ := toIntegersSpace hZ X'
+  -- the product `X' ⨯ X'`, stated once: the search for `HasLimit (pair X'.1 X'.1)` at each use
+  -- otherwise also tries AxiomMath's global instances `LComposeAux.KData.instI`, `instJ`
+  have : HasBinaryProduct X'.1 X'.1 := HasLimitsOfShape.has_limit _
   have hdiag : Space.IsQuasiAffineHom B (⊤_ Scheme.{u}) hZ (diag X'.1) :=
     isQuasiAffineHom_of_presheaf
       (presheaf_isQuasiAffineHom_diag_of_isQuasiSeparatedOver B (⊤_ Scheme.{u}) hZ X'.1 X'.2 hX)
@@ -179,8 +180,7 @@ theorem isQuasiAffineHom_of_isQuasiAffine {X : AlgebraicSpaces B S hS} (hX :
   set k := toIntegers (hS := hS) hZ
   -- Step 4: `Λf` is quasi-affine, by Lemma 2.18 over `Spec ℤ`.
   have h4 : Statements.IsQuasiAffineHom (overIntegersMap hZ f) :=
-    Conservative.isQuasiAffineHom_of_comp_of_diagonal Conservative.quasiAffineComp (overIntegersMap
-        hZ f)
+    Conservative.isQuasiAffineHom_of_comp_of_diagonal (overIntegersMap hZ f)
       (toIntegersSpace hZ (overIntegers hZ (yonedaSpace B S hS U)))
       (toIntegersSpace hZ (overIntegers hZ X))
       (ObjectProperty.hom_ext _ (isTerminal_integersSpace_hom hZ _ _))

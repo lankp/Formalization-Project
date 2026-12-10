@@ -44,25 +44,24 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})}
 
 variable (hassoc : PullTensorAssocInput B S hS) (hbraid : PullTensorBraidingInput B S hS)
-  (h08F4 : Tag08F4Input B S hS) (h08F5 : Tag08F5Input B S hS) (h08FA : Tag08FAInput B S hS)
   (h08IN : Tag08INInput B S hS) (h0E55 : Tag0E55Input B S hS)
 
 /-- `𝒪_X ⊗^L - ≅ id` on `D_qc(X)`: the left unitor of `Mates.monoidalDqc`. -/
 def tensorQcStructureIso (X : AlgebraicSpaces B S hS) :
-    tensorQc h08F5 (structureQcObj X) ≅ 𝟭 (Dqc X).FullSubcategory :=
-  letI := monoidalDqc X h08F5
+    tensorQc (structureQcObj X) ≅ 𝟭 (Dqc X).FullSubcategory :=
+  letI := monoidalDqc X
   leftUnitorNatIso (Dqc X).FullSubcategory
 
 /-- `K ⊗^L - ≅ K' ⊗^L -` on `D_qc(X)` for an isomorphism `K ≅ K'`. -/
 def tensorQcMapIso {X : AlgebraicSpaces B S hS} {K K' : (Dqc X).FullSubcategory} (e : K ≅ K') :
-    tensorQc h08F5 K ≅ tensorQc h08F5 K' :=
-  letI := monoidalDqc X h08F5
+    tensorQc K ≅ tensorQc K' :=
+  letI := monoidalDqc X
   (curriedTensor (Dqc X).FullSubcategory).mapIso e
 
 /-- `- ⊗^L K ≅ - ⊗^L K'` on `D_qc(X)` for an isomorphism `K ≅ K'`. -/
 def tensorQcRightMapIso {X : AlgebraicSpaces B S hS} {K K' : (Dqc X).FullSubcategory}
-    (e : K ≅ K') : tensorQcRight h08F5 K ≅ tensorQcRight h08F5 K' :=
-  letI := monoidalDqc X h08F5
+    (e : K ≅ K') : tensorQcRight K ≅ tensorQcRight K' :=
+  letI := monoidalDqc X
   (curriedTensor (Dqc X).FullSubcategory).flip.mapIso e
 
 variable {Z Y₂ : AlgebraicSpaces B S hS} (p₂ : Z ⟶ Y₂) {hp₂ : IsQcqsHom hZ p₂}
@@ -73,16 +72,16 @@ morphism of Proposition 5.12 for `(p₂, K)` at `G = 𝒪`
 (`QuasiPerfectRest.tensorComparisonQc`) is invertible at every `A` (`h512`): that morphism
 followed by `𝒪 ⊗^L A ≅ A`. -/
 def qcHomUpperTimesIso
-    (h512 : ∀ A : (Dqc Y₂).FullSubcategory, IsIso (tensorComparisonQc hassoc hbraid h08F4 h08F5
-      h08FA h08IN p₂ h0E55 hp₂ adjZ K (structureQcObj Y₂) A)) :
-    pullQc h08F4 p₂ ⋙ tensorQc h08F5
-        ((qcHom adjZ K).obj ((upperTimes h08FA h0E55 p₂ hp₂).obj (structureQcObj Y₂))) ≅
-      upperTimes h08FA h0E55 p₂ hp₂ ⋙ qcHom adjZ K :=
-  haveI : IsIso (tensorComparisonQcNatTrans hassoc hbraid h08F4 h08F5 h08FA h08IN p₂ h0E55 hp₂
+    (h512 : ∀ A : (Dqc Y₂).FullSubcategory, IsIso (tensorComparisonQc hassoc hbraid
+      h08IN p₂ h0E55 hp₂ adjZ K (structureQcObj Y₂) A)) :
+    pullQc p₂ ⋙ tensorQc
+        ((qcHom adjZ K).obj ((upperTimes h0E55 p₂ hp₂).obj (structureQcObj Y₂))) ≅
+      upperTimes h0E55 p₂ hp₂ ⋙ qcHom adjZ K :=
+  haveI : IsIso (tensorComparisonQcNatTrans hassoc hbraid h08IN p₂ h0E55 hp₂
       adjZ K (structureQcObj Y₂)) :=
     @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun A => h512 A
-  asIso (tensorComparisonQcNatTrans hassoc hbraid h08F4 h08F5 h08FA h08IN p₂ h0E55 hp₂ adjZ K
+  asIso (tensorComparisonQcNatTrans hassoc hbraid h08IN p₂ h0E55 hp₂ adjZ K
       (structureQcObj Y₂)) ≪≫
-    isoWhiskerRight (tensorQcStructureIso h08F5 Y₂) (upperTimes h08FA h0E55 p₂ hp₂ ⋙ qcHom adjZ K)
+    isoWhiskerRight (tensorQcStructureIso Y₂) (upperTimes h0E55 p₂ hp₂ ⋙ qcHom adjZ K)
 
 end RelativeFM.Spaces.QuasiPerfectRest

@@ -258,7 +258,6 @@ theorem small_nonzeroSupport [LocallySmall.{w} C] {J : Type v} {X : J → C}
   have : Small.{w} (Set T) := small_of_injective he
   exact small_of_injective (f := fun t : T => ({t} : Set T)) Set.singleton_injective
 
-
 omit [Preadditive C] in
 /-- Composing a leg with an `eqToHom` along an equality of indices. -/
 lemma eqToHom_comp_inj {J : Type v} {X : J → C} (c : Cofan X) {a b : J} (hab : a = b) :

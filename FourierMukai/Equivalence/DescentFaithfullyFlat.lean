@@ -78,39 +78,39 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Transforms
 
-variable (h4 : Tag08F4Input B S hS) (h5 : Tag08F5Input B S hS) (hFA : Tag08FAInput B S hS)
-  {C : FMCube (AlgebraicSpaces B S hS)} (hC : PushQcqs C) {K : D B S hS C.Y₁₂} (hK : Dqc C.Y₁₂ K)
+variable {C : FMCube (AlgebraicSpaces B S hS)} (hC : PushQcqs C) {K : D B S hS C.Y₁₂} (hK : Dqc
+  C.Y₁₂ K)
 
 /-- `Φ_K` of a cube (`PhiQc`) is the transform `BaseChangeAdjoints.transform` along `f'₂`, `f'₁`
 (componentwise the identity). -/
-def phiQcIso : PhiQc h4 h5 hFA hC hK ≅
-    BaseChangeAdjoints.transform h4 h5 hFA C.f'₂ C.f'₁ hC.qc_f'₁ hC.qs_f'₁ ⟨K, hK⟩ :=
+def phiQcIso : PhiQc hC hK ≅
+    BaseChangeAdjoints.transform C.f'₂ C.f'₁ hC.qc_f'₁ hC.qs_f'₁ ⟨K, hK⟩ :=
   NatIso.ofComponents (fun _ => Iso.refl _)
     (fun _ => by ext; exact (Category.comp_id _).trans (Category.id_comp _).symm)
 
 /-- `Φ_{L(t')^*K}` of a cube (`PhiTQc`) is the transform along `g'₂`, `g'₁` of `L(t')^*K`. -/
-def phiTQcIso : PhiTQc h4 h5 hFA hC hK ≅
-    BaseChangeAdjoints.transform h4 h5 hFA C.g'₂ C.g'₁ hC.qc_g'₁ hC.qs_g'₁
-      ((pullQc h4 C.t').obj ⟨K, hK⟩) :=
+def phiTQcIso : PhiTQc hC hK ≅
+    BaseChangeAdjoints.transform C.g'₂ C.g'₁ hC.qc_g'₁ hC.qs_g'₁
+      ((pullQc C.t').obj ⟨K, hK⟩) :=
   NatIso.ofComponents (fun _ => Iso.refl _)
     (fun _ => by ext; exact (Category.comp_id _).trans (Category.id_comp _).symm)
 
 /-- The right adjoint of Proposition 9.3 in the order of its proof, `A ↦ R(p)_*(K' ⊗^L L(q)^*A)`,
 is `Φ_{K'}` of the exchanged cube (`L(q)^*A ⊗^L K'`), through the symmetry of `⊗^L`. -/
 def swapPhiQcIso (hC' : PushQcqs (swapCube C)) (K' : (Dqc C.Y₁₂).FullSubcategory) :
-    pullQc h4 C.f'₁ ⋙ tensorQc h5 K' ⋙ pushQc hFA C.f'₂ hC'.qc_f'₁ hC'.qs_f'₁ ≅
-      PhiQc h4 h5 hFA hC' K'.property :=
-  Functor.isoWhiskerLeft (pullQc h4 C.f'₁) (Functor.isoWhiskerRight (braidQc h5 K') _) ≪≫
-    (phiQcIso h4 h5 hFA hC' K'.property).symm
+    pullQc C.f'₁ ⋙ tensorQc K' ⋙ pushQc C.f'₂ hC'.qc_f'₁ hC'.qs_f'₁ ≅
+      PhiQc hC' K'.property :=
+  Functor.isoWhiskerLeft (pullQc C.f'₁) (Functor.isoWhiskerRight (braidQc K') _) ≪≫
+    (phiQcIso hC' K'.property).symm
 
 /-- The same for the base-changed kernels: `A ↦ R(g'₂)_*(L(t')^*K' ⊗^L L(g'₁)^*A)` is
 `Φ_{L(t')^*K'}` of the exchanged cube. -/
 def swapPhiTQcIso (hC' : PushQcqs (swapCube C)) (K' : (Dqc C.Y₁₂).FullSubcategory) :
-    pullQc h4 C.g'₁ ⋙ tensorQc h5 ((pullQc h4 C.t').obj K') ⋙
-        pushQc hFA C.g'₂ hC'.qc_g'₁ hC'.qs_g'₁ ≅
-      PhiTQc h4 h5 hFA hC' K'.property :=
-  Functor.isoWhiskerLeft (pullQc h4 C.g'₁) (Functor.isoWhiskerRight (braidQc h5 _) _) ≪≫
-    (phiTQcIso h4 h5 hFA hC' K'.property).symm
+    pullQc C.g'₁ ⋙ tensorQc ((pullQc C.t').obj K') ⋙
+        pushQc C.g'₂ hC'.qc_g'₁ hC'.qs_g'₁ ≅
+      PhiTQc hC' K'.property :=
+  Functor.isoWhiskerLeft (pullQc C.g'₁) (Functor.isoWhiskerRight (braidQc _) _) ≪≫
+    (phiTQcIso hC' K'.property).symm
 
 end Transforms
 
@@ -226,27 +226,25 @@ def DescentDbCohQuasiAffineFaithfullyFlatStatement (B : BigFppfSite.{u}) (S : Sc
 
 section Descent
 
-variable (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
+variable (h08F3 : Supported.Tag08F3Input B S hS)
   (h09M8 : LP26.Tag09M8Input B S hS) (hsuppT : Supported.SupportTriangulatedInput B S hS)
   (h0AEC : Supported.Tag0AECInput B S hS) (h0AED : Supported.Tag0AEDInput B S hS)
   (hPq : LP26.PerfectQcohInput B S hS) (h0E55 : Duality.Tag0E55Input B S hS)
   (h0CR4 : Tag0CR4Input B S hS) (hassoc : PullTensorAssocInput B S hS)
   (hbraid : PullTensorBraidingInput B S hS) (hT : TensorHomDiagonalPerfectInput B S hS)
   (h0A8A : Tag0A8AInput B S hS)
-  (h4 : Tag08F4Input B S hS) (h5 : Tag08F5Input B S hS) (hFA : Tag08FAInput B S hS)
   (hIN : Tag08INInput B S hS) (hN : ProperNoetherianInput B S hS)
   (h073B : LP26.Tag073BInput B S hS) (h073B2 : LP26.Tag073BTwoInput B S hS)
   (hsrc : LP26.QuasiCompactSourceInput B S hS) (h08FAb : LP26.Tag08FABoundInput B S hS)
   (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS)
-  (hex : Conservative.FlatPullbackExactInput B S hS)
-  (hsupp : Conservative.FlatPullbackSupportInput B S hS) (hempty : LP26.SupportEmptyInput B S hS)
+  (hempty : LP26.SupportEmptyInput B S hS)
   (h08IKp : Properness.Tag08IKInput B S hS)
   (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (h62 : Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS))
   (h44 : ∀ hZ, RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
-  (h92 : BaseChangeAdjoints.RelativeDualBaseChangeStatement h4 hFA h0E55)
+  (h92 : BaseChangeAdjoints.RelativeDualBaseChangeStatement h0E55)
   (h312 : Properness.PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (h08IK : LP26.Tag08IKInput B S hS) (h08HP : LP26.Tag08HPInput B S hS)
   (hqcs : LP26.OpenSubspaceQuasiCompactInput B S hS)
@@ -267,7 +265,7 @@ of Lemma 2.11 on `Y₁ ×_{S'} Y₂`. -/
 def descentKernel (hY₂ : IsNoetherianSpace hZ Y₂) (hW : IsNoetherianSpace hZ (pullback f₁ f₂))
     (K : (Dqc (pullback f₁ f₂)).FullSubcategory) : (Dqc (pullback f₁ f₂)).FullSubcategory :=
   (qcHom (coheratorAdj h0CR4 hZ _ hW.1 hW.2.1) K).obj
-    ((upperTimes hFA h0E55 (ObjectProperty.homMk (pullback.snd f₁ f₂) :
+    ((upperTimes h0E55 (ObjectProperty.homMk (pullback.snd f₁ f₂) :
         (⟨pullback f₁ f₂, hW.1, hW.2.1⟩ : Sp B S hS hZ) ⟶ ⟨Y₂, hY₂.1, hY₂.2.1⟩)).obj
       (QuasiPerfectRest.structureQcObj Y₂))
 
@@ -283,31 +281,30 @@ is pseudo-coherent and relatively perfect over `Y₂`), `Φ_K` on `D_qc`
 def descentAdj (hY₂ : IsNoetherianSpace hZ Y₂) (hW : IsNoetherianSpace hZ (pullback f₁ f₂))
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) (K : (Dqc (pullback f₁ f₂)).FullSubcategory)
     (hqp : IsQuasiPerfect (pullback.snd f₁ f₂) K.obj) :
-    BaseChangeAdjoints.transform h4 h5 hFA (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
+    BaseChangeAdjoints.transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
         (Kernels.isQuasiCompact_of_isProper (isProperHom_snd hf₁))
         (Kernels.isQuasiSeparated_of_isProper (isProperHom_snd hf₁)) K ⊣
-      pullQc h4 (pullback.snd f₁ f₂) ⋙
-        tensorQc h5 (descentKernel h0E55 h0CR4 hFA hZ f₁ f₂ hY₂ hW K) ⋙
-          pushQc hFA (pullback.fst f₁ f₂)
+      pullQc (pullback.snd f₁ f₂) ⋙
+        tensorQc (descentKernel h0E55 h0CR4 hZ f₁ f₂ hY₂ hW K) ⋙
+          pushQc (pullback.fst f₁ f₂)
             (Kernels.isQuasiCompact_of_isProper (isProperHom_fst hf₂))
             (Kernels.isQuasiSeparated_of_isProper (isProperHom_fst hf₂)) :=
   let fsp : (⟨pullback f₁ f₂, hW.1, hW.2.1⟩ : Sp B S hS hZ) ⟶ ⟨Y₂, hY₂.1, hY₂.2.1⟩ :=
     ObjectProperty.homMk (pullback.snd f₁ f₂)
   haveI := isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect (hassoc := hassoc) (hbraid := hbraid)
-      (h08F4 := h4)
-    (h08F5 := h5) (h08FA := hFA) (h0E55 := h0E55) (h08IN := hIN) (hT := hT) (h0A8A := h0A8A)
-    (h06 := h06) (h08F3 := h08F3) (h09M8 := h09M8) (hsuppT := hsuppT) (h0AEC := h0AEC)
+    (h0E55 := h0E55) (h08IN := hIN) (hT := hT) (h0A8A := h0A8A)
+    (h08F3 := h08F3) (h09M8 := h09M8) (hsuppT := hsuppT) (h0AEC := h0AEC)
     (h0AED := h0AED) (hPq := hPq) fsp.hom (isQcqsHom fsp) hY₂.1
     (coheratorAdj h0CR4 hZ _ hW.1 hW.2.1) (coheratorAdj h0CR4 hZ Y₂ hY₂.1 hY₂.2.1) K hqp
     (QuasiPerfectRest.structureQcObj Y₂)
-  BaseChangeAdjoints.transformAdjOfIso hassoc hbraid h4 h5 hFA hIN h0E55 (pullback.fst f₁ f₂)
+  BaseChangeAdjoints.transformAdjOfIso hassoc hbraid hIN h0E55 (pullback.fst f₁ f₂)
     fsp.hom (hp₂ := isQcqsHom fsp) (coheratorAdj h0CR4 hZ _ hW.1 hW.2.1) K
     (Kernels.isQuasiCompact_of_isProper (isProperHom_fst hf₂))
     (Kernels.isQuasiSeparated_of_isProper (isProperHom_fst hf₂))
-    (fun A => NatIso.isIso_app_of_isIso (tensorComparisonQcNatTrans hassoc hbraid h4 h5 hFA hIN
+    (fun A => NatIso.isIso_app_of_isIso (tensorComparisonQcNatTrans hassoc hbraid hIN
       fsp.hom h0E55 (isQcqsHom fsp) (coheratorAdj h0CR4 hZ _ hW.1 hW.2.1) K
       (QuasiPerfectRest.structureQcObj Y₂)) A)
-    (descentKernel h0E55 h0CR4 hFA hZ f₁ f₂ hY₂ hW K)
+    (descentKernel h0E55 h0CR4 hZ f₁ f₂ hY₂ hW K)
     (Iso.refl _)
 
 set_option maxHeartbeats 800000 in
@@ -326,15 +323,15 @@ def descentAdj' (hY₂ : IsNoetherianSpace hZ Y₂) (hW : IsNoetherianSpace hZ (
     (h2 : IsRelPerfOverSnd f₁ f₂ K.obj)
     (hqpT : IsQuasiPerfect (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t))
       (baseChangeKernel f₁ f₂ t K.obj)) :
-    BaseChangeAdjoints.transform h4 h5 hFA (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
+    BaseChangeAdjoints.transform (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
         (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t))
         (Kernels.isQuasiCompact_of_isProper (isProperHom_snd (isProperHom_snd hf₁)))
         (Kernels.isQuasiSeparated_of_isProper (isProperHom_snd (isProperHom_snd hf₁)))
-        ((pullQc h4 (cubeMap f₁ f₂ t)).obj K) ⊣
-      pullQc h4 (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) ⋙
-        tensorQc h5 ((pullQc h4 (cubeMap f₁ f₂ t)).obj
-          (descentKernel h0E55 h0CR4 hFA hZ f₁ f₂ hY₂ hW K)) ⋙
-        pushQc hFA (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
+        ((pullQc (cubeMap f₁ f₂ t)).obj K) ⊣
+      pullQc (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) ⋙
+        tensorQc ((pullQc (cubeMap f₁ f₂ t)).obj
+          (descentKernel h0E55 h0CR4 hZ f₁ f₂ hY₂ hW K)) ⋙
+        pushQc (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
           (Kernels.isQuasiCompact_of_isProper (isProperHom_fst (isProperHom_snd hf₂)))
           (Kernels.isQuasiSeparated_of_isProper (isProperHom_fst (isProperHom_snd hf₂))) :=
   let Ysp : Sp B S hS hZ := ⟨pullback f₁ f₂, hW.1, hW.2.1⟩
@@ -350,23 +347,22 @@ def descentAdj' (hY₂ : IsNoetherianSpace hZ Y₂) (hW : IsNoetherianSpace hZ (
   have sq : IsPullback g'sp.hom f'sp.hom fsp.hom gsp.hom := isPullback_cubeMap_snd f₁ f₂ t
   have hfl' : IsFlatHom (pullback.snd f₁ f₂) :=
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂) hfl₁
-  have hθ := isIso_theta_of_torIndep h4 hFA h08IR hA sq (hTF fsp.hom gsp.hom hfl')
+  have hθ := isIso_theta_of_torIndep h08IR hA sq (hTF fsp.hom gsp.hom hfl')
   have h92' := h92 hZ sq hY₂ hW hY₂T hWT (isProperHom_snd hf₁) hfl'
     (IsQuasiAffineHom.of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f₂ t).flip) ht)
     hθ (coheratorAdj h0CR4 hZ _ hW.1 hW.2.1) (coheratorAdj h0CR4 hZ _ hWT.1 hWT.2.1) K hKdb h2
   haveI := isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect (hassoc := hassoc) (hbraid := hbraid)
-      (h08F4 := h4)
-    (h08F5 := h5) (h08FA := hFA) (h0E55 := h0E55) (h08IN := hIN) (hT := hT) (h0A8A := h0A8A)
-    (h06 := h06) (h08F3 := h08F3) (h09M8 := h09M8) (hsuppT := hsuppT) (h0AEC := h0AEC)
+    (h0E55 := h0E55) (h08IN := hIN) (hT := hT) (h0A8A := h0A8A)
+    (h08F3 := h08F3) (h09M8 := h09M8) (hsuppT := hsuppT) (h0AEC := h0AEC)
     (h0AED := h0AED) (hPq := hPq) f'sp.hom (isQcqsHom f'sp) hY₂T.1
     (coheratorAdj h0CR4 hZ _ hWT.1 hWT.2.1) (coheratorAdj h0CR4 hZ _ hY₂T.1 hY₂T.2.1)
-    ((pullQc h4 g'sp.hom).obj K) hqpT (QuasiPerfectRest.structureQcObj X'sp.obj)
-  BaseChangeAdjoints.baseChangeTransformAdjOfIsIso hassoc hbraid h4 h5 hFA hIN h0E55 sq hθ
+    ((pullQc g'sp.hom).obj K) hqpT (QuasiPerfectRest.structureQcObj X'sp.obj)
+  BaseChangeAdjoints.baseChangeTransformAdjOfIsIso hassoc hbraid hIN h0E55 sq hθ
     (coheratorAdj h0CR4 hZ _ hW.1 hW.2.1) (coheratorAdj h0CR4 hZ _ hWT.1 hWT.2.1) qsp K h92'
-    (fun A => NatIso.isIso_app_of_isIso (tensorComparisonQcNatTrans hassoc hbraid h4 h5 hFA hIN
+    (fun A => NatIso.isIso_app_of_isIso (tensorComparisonQcNatTrans hassoc hbraid hIN
       f'sp.hom h0E55 (isQcqsHom f'sp) (coheratorAdj h0CR4 hZ _ hWT.1 hWT.2.1)
-      ((pullQc h4 g'sp.hom).obj K) (QuasiPerfectRest.structureQcObj X'sp.obj)) A)
+      ((pullQc g'sp.hom).obj K) (QuasiPerfectRest.structureQcObj X'sp.obj)) A)
 
 /-- The left adjoint of `descentAdj'` is `fibreTransform f₁ f₂ t K` restricted to `D_qc`
 (definitionally). -/
@@ -374,9 +370,9 @@ def fibreTransformDqcIso (hqc : IsQuasiCompact B S hS
       (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)).hom)
     (hqs : IsQuasiSeparated B S hS (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)).hom)
     (K : (Dqc (pullback f₁ f₂)).FullSubcategory) :
-    BaseChangeAdjoints.transform h4 h5 hFA (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
+    BaseChangeAdjoints.transform (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
         (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) hqc hqs
-        ((pullQc h4 (cubeMap f₁ f₂ t)).obj K) ⋙ (Dqc (pullback f₂ t)).ι ≅
+        ((pullQc (cubeMap f₁ f₂ t)).obj K) ⋙ (Dqc (pullback f₂ t)).ι ≅
       (Dqc (pullback f₁ t)).ι ⋙ fibreTransform f₁ f₂ t K.obj :=
   Iso.refl _
 
@@ -402,17 +398,17 @@ theorem eq_ff_descent (hY₁ : IsNoetherianSpace hZ Y₁) (hY₂ : IsNoetherianS
     (h2 : IsRelPerfOverSnd f₁ f₂ K.obj)
     (hqpT : IsQuasiPerfect (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t))
       (baseChangeKernel f₁ f₂ t K.obj)) :
-    let adj := descentAdj h06 h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
-      h0A8A h4 h5 hFA hIN hZ f₁ f₂ hY₂ hW hf₁ hf₂ K hqp
-    let adj' := descentAdj' h06 h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
-      h0A8A h4 h5 hFA hIN hA h08IR hTF h92 hZ f₁ f₂ t hY₂ hW hY₁T hY₂T hWT hf₁ hf₂ hfl₁ ht K hKdb h2
+    let adj := descentAdj h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
+      h0A8A hIN hZ f₁ f₂ hY₂ hW hf₁ hf₂ K hqp
+    let adj' := descentAdj' h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
+      h0A8A hIN hA h08IR hTF h92 hZ f₁ f₂ t hY₂ hW hY₁T hY₂T hWT hf₁ hf₂ hfl₁ ht K hKdb h2
       hqpT
     (∀ E : (Dqc Y₁).FullSubcategory,
-      IsIso ((pullQcP h4 (pullback.fst f₁ t)).map (adj.unit.app E)) ↔
-        IsIso (adj'.unit.app ((pullQcP h4 (pullback.fst f₁ t)).obj E))) ∧
+      IsIso ((pullQcP (pullback.fst f₁ t)).map (adj.unit.app E)) ↔
+        IsIso (adj'.unit.app ((pullQcP (pullback.fst f₁ t)).obj E))) ∧
     (∀ A : (Dqc Y₂).FullSubcategory,
-      IsIso ((pullQcP h4 (pullback.fst f₂ t)).map (adj.counit.app A)) ↔
-        IsIso (adj'.counit.app ((pullQcP h4 (pullback.fst f₂ t)).obj A))) := by
+      IsIso ((pullQcP (pullback.fst f₂ t)).map (adj.counit.app A)) ↔
+        IsIso (adj'.counit.app ((pullQcP (pullback.fst f₂ t)).obj A))) := by
   have hC : PushQcqs (setupCube f₁ f₂ t) :=
     ⟨Kernels.isQuasiCompact_of_isProper (isProperHom_snd hf₁),
       Kernels.isQuasiSeparated_of_isProper (isProperHom_snd hf₁),
@@ -434,42 +430,41 @@ theorem eq_ff_descent (hY₁ : IsNoetherianSpace hZ Y₁) (hY₂ : IsNoetherianS
   have ht'qc := h073B hZ (pullback f₁ f₂).2 hW.2.1 hWT.1 (cubeMap f₁ f₂ t).hom
   have ht'qs := h073B2 hZ (pullback (pullback.snd f₁ t) (pullback.snd f₂ t)).2 hWT.2.1
     (cubeMap f₁ f₂ t).hom
-  let K' := descentKernel h0E55 h0CR4 hFA hZ f₁ f₂ hY₂ hW K
+  let K' := descentKernel h0E55 h0CR4 hZ f₁ f₂ hY₂ hW K
   intro adj₀ adj'₀
-  let adj : PhiQc h4 h5 hFA hC K.property ⊣ PhiQc h4 h5 hFA hC' K'.property :=
-    (adj₀.ofNatIsoLeft (phiQcIso h4 h5 hFA hC K.property).symm).ofNatIsoRight
-      (swapPhiQcIso h4 h5 hFA hC' K')
-  let adj' : PhiTQc h4 h5 hFA hC K.property ⊣ PhiTQc h4 h5 hFA hC' K'.property :=
-    (adj'₀.ofNatIsoLeft (phiTQcIso h4 h5 hFA hC K.property).symm).ofNatIsoRight
-      (swapPhiTQcIso h4 h5 hFA hC' K')
-  obtain ⟨hα, -, -⟩ := isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat h4 h5 hFA hC' K'.property hF
+  let adj : PhiQc hC K.property ⊣ PhiQc hC' K'.property :=
+    (adj₀.ofNatIsoLeft (phiQcIso hC K.property).symm).ofNatIsoRight
+      (swapPhiQcIso hC' K')
+  let adj' : PhiTQc hC K.property ⊣ PhiTQc hC' K'.property :=
+    (adj'₀.ofNatIsoLeft (phiTQcIso hC K.property).symm).ofNatIsoRight
+      (swapPhiTQcIso hC' K')
+  obtain ⟨hα, -, -⟩ := isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat hC' K'.property hF
       hA h08IR hTF hTS hIN
     hfl'₂ hfl'₁ ht'qc ht'qs
-  have hlam := isIso_mateEquiv_symm_alphaQc h4 h5 hFA hF hA h08IR hTF hTS hIN (setupCube f₁ f₂ t) hC
+  have hlam := isIso_mateEquiv_symm_alphaQc hF hA h08IR hTF hTS hIN (setupCube f₁ f₂ t) hC
       hC'
     K.property K'.property hfl'₁ hfl'₂ ht'qc ht'qs adj adj'
   refine ⟨fun E => ?_, fun A => ?_⟩
-  · have h₁ := isIso_map_unit_ofNatIso_iff adj₀ (phiQcIso h4 h5 hFA hC K.property).symm
-      (swapPhiQcIso h4 h5 hFA hC' K') (pullQcP h4 (pullback.fst f₁ t)) E
-    have h₂ := isIso_map_unit_iff_of_mates adj adj' (alphaQc h4 h5 hFA hC' K'.property) hα hlam E
-    have h₃ := isIso_unit_ofNatIso_iff adj'₀ (phiTQcIso h4 h5 hFA hC K.property).symm
-      (swapPhiTQcIso h4 h5 hFA hC' K') ((pullQcP h4 (pullback.fst f₁ t)).obj E)
+  · have h₁ := isIso_map_unit_ofNatIso_iff adj₀ (phiQcIso hC K.property).symm
+      (swapPhiQcIso hC' K') (pullQcP (pullback.fst f₁ t)) E
+    have h₂ := isIso_map_unit_iff_of_mates adj adj' (alphaQc hC' K'.property) hα hlam E
+    have h₃ := isIso_unit_ofNatIso_iff adj'₀ (phiTQcIso hC K.property).symm
+      (swapPhiTQcIso hC' K') ((pullQcP (pullback.fst f₁ t)).obj E)
     exact h₁.symm.trans (h₂.trans h₃)
-  · have h₁ := isIso_map_counit_ofNatIso_iff adj₀ (phiQcIso h4 h5 hFA hC K.property).symm
-      (swapPhiQcIso h4 h5 hFA hC' K') (pullQcP h4 (pullback.fst f₂ t)) A
-    have h₂ := isIso_map_counit_iff_of_mates adj adj' (alphaQc h4 h5 hFA hC' K'.property) hα hlam
+  · have h₁ := isIso_map_counit_ofNatIso_iff adj₀ (phiQcIso hC K.property).symm
+      (swapPhiQcIso hC' K') (pullQcP (pullback.fst f₂ t)) A
+    have h₂ := isIso_map_counit_iff_of_mates adj adj' (alphaQc hC' K'.property) hα hlam
       A
-    have h₃ := isIso_counit_ofNatIso_iff adj'₀ (phiTQcIso h4 h5 hFA hC K.property).symm
-      (swapPhiTQcIso h4 h5 hFA hC' K') ((pullQcP h4 (pullback.fst f₂ t)).obj A)
+    have h₃ := isIso_counit_ofNatIso_iff adj'₀ (phiTQcIso hC K.property).symm
+      (swapPhiTQcIso hC' K') ((pullQcP (pullback.fst f₂ t)).obj A)
     exact h₁.symm.trans (h₂.trans h₃)
-
 
 set_option maxHeartbeats 1600000 in
 -- the adjunctions of Proposition 9.3 and their (co)units are large terms
 set_option maxRecDepth 8000 in
 set_option synthInstance.maxHeartbeats 400000 in
-include h06 h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A h4 h5 hFA hIN hN
-  h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hex hsupp hempty h08IKp h08H4 h62 h44 h92 in
+include h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A hIN hN
+  h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hempty h08IKp h08H4 h62 h44 h92 in
 /-- **Descent of full faithfulness on `D_qc`** (GL26, proof of Proposition 10.11 (1)): in Setup 2.20
 with `t` quasi-affine and faithfully flat, for `K ∈ D_qc` pseudo-coherent and relatively perfect
 over `Y₂`, if `Φ_{L(t')^*K}` is fully faithful (resp. an equivalence) on `D_qc` so is `Φ_K`.
@@ -497,10 +492,10 @@ theorem descent_dqc (hS' : IsNoetherianSpace hZ S') (hT' : IsNoetherianSpace hZ 
   have hWT := isNoetherianSpace_of_isProperHom hN hZ
     (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) hY₂T
     (isProperHom_snd (isProperHom_snd hf₁))
-  have := Dqc_isTriangulated h06 Y₁
-  have := Dqc_isTriangulated h06 Y₂
-  have := Dqc_isTriangulated h06 (pullback f₁ t)
-  have := Dqc_isTriangulated h06 (pullback f₂ t)
+  have := Dqc_isTriangulated Y₁
+  have := Dqc_isTriangulated Y₂
+  have := Dqc_isTriangulated (pullback f₁ t)
+  have := Dqc_isTriangulated (pullback f₂ t)
   have : (Dqc (pullback f₂ t)).IsClosedUnderIsomorphisms :=
     Supported.isClosedUnderIsomorphisms_qcohDerived _
   have : (Dqc Y₂).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived Y₂
@@ -510,25 +505,27 @@ theorem descent_dqc (hS' : IsNoetherianSpace hZ S') (hT' : IsNoetherianSpace hZ 
   have hqp : IsQuasiPerfect (pullback.snd f₁ f₂) K :=
     (h62 hZ _ hY₂ hW (isProperHom_snd hf₁) K hKm).1.1 h2
   have hKdb : DbCoh _ K := (h62 hZ _ hY₂ hW (isProperHom_snd hf₁) K hKm).2 h2
-  have h2T := isRelPerfOverSnd_baseChangeKernel h4 h5 hFA h08FAb h08IR hIN hZ h073B h073B2 hsrc
+  have h2T := isRelPerfOverSnd_baseChangeKernel h08FAb h08IR hIN hZ h073B h073B2 hsrc
     (h44 hZ) hTF hTS hN f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ ht h2
   have hKTm : DminusCoh _ (baseChangeKernel f₁ f₂ t K) :=
-    Properness.dminusCoh_of_isPseudoCoherent h08IKp hZ hWT (h4 _ K hKq) (h08H4 _ K hKpc)
+    Properness.dminusCoh_of_isPseudoCoherent h08IKp hZ hWT
+      (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hKq)
+      (h08H4 _ K hKpc)
   have hqpT : IsQuasiPerfect (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t))
       (baseChangeKernel f₁ f₂ t K) :=
     (h62 hZ _ hY₂T hWT (isProperHom_snd (isProperHom_snd hf₁)) _ hKTm).1.1 h2T
-  have hdesc := eq_ff_descent h06 h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
-    h0A8A h4 h5 hFA hIN h073B h073B2 hF hA h08IR hTF hTS h92 hZ f₁ f₂ t hY₁ hY₂ hW hY₁T hY₂T hWT hf₁
+  have hdesc := eq_ff_descent h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
+    h0A8A hIN h073B h073B2 hF hA h08IR hTF hTS h92 hZ f₁ f₂ t hY₁ hY₂ hW hY₁T hY₂T hWT hf₁
     hfl₁ hf₂ hfl₂ ht Kq hqp hKdb h2 hqpT
-  let adj := descentAdj h06 h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A
-    h4 h5 hFA hIN hZ f₁ f₂ hY₂ hW hf₁ hf₂ Kq hqp
-  let adj' := descentAdj' h06 h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
-    h0A8A h4 h5 hFA hIN hA h08IR hTF h92 hZ f₁ f₂ t hY₂ hW hY₁T hY₂T hWT hf₁ hf₂ hfl₁ ht Kq hKdb h2
+  let adj := descentAdj h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A
+    hIN hZ f₁ f₂ hY₂ hW hf₁ hf₂ Kq hqp
+  let adj' := descentAdj' h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
+    h0A8A hIN hA h08IR hTF h92 hZ f₁ f₂ t hY₂ hW hY₁T hY₂T hWT hf₁ hf₂ hfl₁ ht Kq hKdb h2
     hqpT
-  let e := transformDqcIso h4 h5 hFA f₁ f₂
+  let e := transformDqcIso f₁ f₂
     (Kernels.isQuasiCompact_of_isProper (isProperHom_snd hf₁))
     (Kernels.isQuasiSeparated_of_isProper (isProperHom_snd hf₁)) Kq
-  let e' := fibreTransformDqcIso h4 h5 hFA f₁ f₂ t
+  let e' := fibreTransformDqcIso f₁ f₂ t
     (Kernels.isQuasiCompact_of_isProper (isProperHom_snd (isProperHom_snd hf₁)))
     (Kernels.isQuasiSeparated_of_isProper (isProperHom_snd (isProperHom_snd hf₁))) Kq
   have hflt₁ : IsFlatHom (pullback.fst f₁ t) :=
@@ -541,19 +538,19 @@ theorem descent_dqc (hS' : IsNoetherianSpace hZ S') (hT' : IsNoetherianSpace hZ 
     isSurjective_of_isPullback B S hS (IsPullback.of_hasPullback f₂ t).flip hts
   -- Lemma 2.14: `Lt_i^*` reflects isomorphisms of `D_qc(Y_i)`
   have hcons₁ : ∀ {E F : (Dqc Y₁).FullSubcategory} (φ : E ⟶ F),
-      IsIso ((pullQcP h4 (pullback.fst f₁ t)).map φ) → IsIso φ := fun {E F} φ h => by
+      IsIso ((pullQcP (pullback.fst f₁ t)).map φ) → IsIso φ := fun {E F} φ h => by
     have h₃ : IsIso ((pull (pullback.fst f₁ t)).map φ.hom) :=
       @Functor.map_isIso _ _ _ _ _ _ (Dqc (pullback f₁ t)).ι _ h
     have : IsIso ((Dqc Y₁).ι.map φ) :=
-        Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective hex hsupp hempty h06
+        Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective hempty
       (pullback.fst f₁ t) hflt₁ hst₁ φ.hom E.property F.property h₃
     exact isIso_of_reflects_iso _ (Dqc Y₁).ι
   have hcons₂ : ∀ {E F : (Dqc Y₂).FullSubcategory} (φ : E ⟶ F),
-      IsIso ((pullQcP h4 (pullback.fst f₂ t)).map φ) → IsIso φ := fun {E F} φ h => by
+      IsIso ((pullQcP (pullback.fst f₂ t)).map φ) → IsIso φ := fun {E F} φ h => by
     have h₃ : IsIso ((pull (pullback.fst f₂ t)).map φ.hom) :=
       @Functor.map_isIso _ _ _ _ _ _ (Dqc (pullback f₂ t)).ι _ h
     have : IsIso ((Dqc Y₂).ι.map φ) :=
-        Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective hex hsupp hempty h06
+        Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective hempty
       (pullback.fst f₂ t) hflt₂ hst₂ φ.hom E.property F.property h₃
     exact isIso_of_reflects_iso _ (Dqc Y₂).ι
   -- `eq:ff_descent1`: `η'` invertible ⇒ `η` invertible
@@ -577,11 +574,10 @@ theorem descent_dqc (hS' : IsNoetherianSpace hZ S') (hT' : IsNoetherianSpace hZ 
       ((isEquivalenceOn_iff_of_forall (fun X => X.property) (fun Y => Y.property)).2
         adj.toEquivalence.isEquivalence_functor)
 
-
 set_option synthInstance.maxHeartbeats 400000 in
 -- instances on the triangulated subcategories `D_qc` of the fibre products
-include h06 h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A h4 h5 hFA hIN hN
-  h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hex hsupp hempty h08IKp h08H4 h62 h44 h92 h312
+include h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A hIN hN
+  h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hempty h08IKp h08H4 h62 h44 h92 h312
   h08IK h08HP hqcs hiso hle hpt h08GK hps hft hO hLE hGE hGEt hLEt hpp in
 /-- **Proposition 10.11 (1)** (`prop:descent`, `prop:descent1`), both cases: the fully faithful
 case, and the equivalence case from Corollary 9.4.  Proof: Lemma 10.9 over `T` for `L(t')^*K`
@@ -604,31 +600,33 @@ theorem descent_dbCoh_quasiAffine_faithfullyFlat_core (hS' : IsNoetherianSpace h
   have hY₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
   have hY₁T := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ t) hT' (isProperHom_snd hf₁)
   have hY₂T := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₂ t) hT' (isProperHom_snd hf₂)
-  have hbase := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
-      h312 h4 h5
-    h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA h08FAb hIN hO
+  have hbase := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
+      h312
+    h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN hO
     hLE hGE hGEt hLEt hpp hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
   have hfl₁T : IsFlatHom (pullback.snd f₁ t) :=
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t) hfl₁
   have hfl₂T : IsFlatHom (pullback.snd f₂ t) :=
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₂ t) hfl₂
-  have h1T := isRelPerfOverFst_baseChangeKernel h4 h5 hFA h08FAb h08IR hIN hZ h073B h073B2 hsrc
+  have h1T := isRelPerfOverFst_baseChangeKernel h08FAb h08IR hIN hZ h073B h073B2 hsrc
     (h44 hZ) hTF hTS hN f₁ f₂ t hS' hT' hf₁ hf₂ hfl₂ ht h1
-  have h2T := isRelPerfOverSnd_baseChangeKernel h4 h5 hFA h08FAb h08IR hIN hZ h073B h073B2 hsrc
+  have h2T := isRelPerfOverSnd_baseChangeKernel h08FAb h08IR hIN hZ h073B h073B2 hsrc
     (h44 hZ) hTF hTS hN f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ ht h2
-  have hTl := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
-      h312 h4 h5
-    h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA h08FAb hIN hO
+  have hTl := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
+      h312
+    h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN hO
     hLE hGE hGEt hLEt hpp hZ (pullback.snd f₁ t) (pullback.snd f₂ t) hT' hY₁T hY₂T
-    (isProperHom_snd hf₁) hfl₁T (isProperHom_snd hf₂) hfl₂T (h4 _ K hKq) (h08H4 _ K hKpc) h1T h2T
-  have hdesc := descent_dqc h06 h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
-    h0A8A h4 h5 hFA hIN hN h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hex hsupp hempty h08IKp
+    (isProperHom_snd hf₁) hfl₁T (isProperHom_snd hf₂) hfl₂T
+      (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hKq)
+      (h08H4 _ K hKpc) h1T h2T
+  have hdesc := descent_dqc h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
+    h0A8A hIN hN h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hempty h08IKp
     h08H4 h62 h44 h92 hZ f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts hKq hKpc h2
   exact ⟨fun h => (hbase.1.out 1 2).1 (hdesc.1 ((hTl.1.out 1 2).2 h)),
     fun h94 h => ((hbase.2.2 h94).out 1 2).1 (hdesc.2 (hTl.2.1 h))⟩
 
-include h06 h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A h4 h5 hFA hIN hN
-  h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hex hsupp hempty h08IKp h08H4 h62 h44 h92 h312
+include h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A hIN hN
+  h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hempty h08IKp h08H4 h62 h44 h92 h312
   h08IK h08HP hqcs hiso hle hpt h08GK hps hft hO hLE hGE hGEt hLEt hpp in
 /-- **Proposition 10.11 (1)** (`prop:descent`, `prop:descent1`), **fully faithful case**: in
 Setup 2.20 with `t` quasi-affine and faithfully flat, for `K ∈ D_qc` pseudo-coherent and
@@ -642,14 +640,14 @@ theorem descent_dbCoh_quasiAffine_faithfullyFlat_fullyFaithful (hS' : IsNoetheri
     (hKpc : IsPseudoCoherent _ K) (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K)
     (h : FullyFaithfulOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K)) :
     FullyFaithfulOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) :=
-  (descent_dbCoh_quasiAffine_faithfullyFlat_core h06 h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4
+  (descent_dbCoh_quasiAffine_faithfullyFlat_core h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4
       hassoc hbraid hT
-      h0A8A h4 h5 hFA hIN hN h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hex hsupp hempty h08IKp
+      h0A8A hIN hN h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hempty h08IKp
       h08H4 h62 h44 h92 h312 h08IK h08HP hqcs hiso hle hpt h08GK hps hft hO hLE hGE hGEt
       hLEt hpp hZ f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts hKq hKpc h1 h2).1 h
 
-include h06 h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A h4 h5 hFA hIN hN
-  h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hex hsupp hempty h08IKp h08H4 h62 h44 h92 h312
+include h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A hIN hN
+  h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hempty h08IKp h08H4 h62 h44 h92 h312
   h08IK h08HP hqcs hiso hle hpt h08GK hps hft hO hLE hGE hGEt hLEt hpp in
 /-- **Proposition 10.11 (1)** (`prop:descent`, `prop:descent1`), as stated, **conditional on
 Corollary 9.4** (used only for "an equivalence"); the fully faithful case is
@@ -658,9 +656,9 @@ theorem descent_dbCoh_quasiAffine_faithfullyFlat_of_rightAdjoint_dbCoh
     (h94 : BaseChangeAdjoints.RightAdjointPreservesDbCohStatement B S hS) :
         DescentDbCohQuasiAffineFaithfullyFlatStatement B S hS :=
   fun hZ _ _ _ _ f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts _ hKq hKpc h1 h2 equiv h => by
-    have hc := descent_dbCoh_quasiAffine_faithfullyFlat_core h06 h08F3 h09M8 hsuppT h0AEC h0AED hPq
+    have hc := descent_dbCoh_quasiAffine_faithfullyFlat_core h08F3 h09M8 hsuppT h0AEC h0AED hPq
         h0E55 h0CR4 hassoc
-      hbraid hT h0A8A h4 h5 hFA hIN hN h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hex hsupp hempty
+      hbraid hT h0A8A hIN hN h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hempty
       h08IKp h08H4 h62 h44 h92 h312 h08IK h08HP hqcs hiso hle hpt h08GK hps hft hO hLE
       hGE hGEt hLEt hpp hZ f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts hKq hKpc h1 h2
     cases equiv

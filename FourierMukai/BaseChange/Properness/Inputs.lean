@@ -13,7 +13,7 @@ Guisado Villalgordo–Lank (GL26), **Lemma 5.7** (`lem:f_perf_implies_perf_prese
 (`sec:properness`): the AxiomMath/Stacks theorems that `FourierMukai/BaseChange/Properness/` uses,
 that the import list does not provide and that are not already tagged elsewhere in the tree.  Each
 is a `Prop` whose statement is AxiomMath's verbatim (conventions of
-`FourierMukai/AlgebraicSpace/Inputs.lean`, CLAUDE.md rule 2, `results/STACKS_POLICY.md`);
+`results/STACKS_POLICY.md`, CLAUDE.md rule 2, `results/STACKS_POLICY.md`);
 `FourierMukaiFull` discharges each by the AxiomMath declaration named in its docstring.
 
 * `Tag08IKInput` — Stacks: 08IK; AxiomMath declaration:

@@ -46,7 +46,8 @@ ones that fit it. This file checks CLAUDE.md verification step 5 for them at `w 
 
 `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero_D` and `isCompactAb_zero_D`: none.
 `lemma_A_9_sumUniverse` and `lemma_A_9_sumUniverse_affine`: the tagged AxiomMath inputs of
-`FourierMukai/AlgebraicSpace/Supported/Inputs.lean` and `Spaces.Tag06UQInput` already used by
+`FourierMukai/AlgebraicSpace/Supported/Inputs.lean` and
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory` already used by
 `Spaces.Supported.dqcZ_compactlyGenerated` (08F3, 0AEC, 0AED, 0GFD, the two remarks preceding 0AED,
 03JX, `BigFppfSite.contains_terminal`), all AxiomMath theorems discharged in `FourierMukaiFull` or
 to be.  No new input.
@@ -176,8 +177,9 @@ open RelativeFM.Spaces.Supported
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -220,7 +222,7 @@ hypothesis is discharged (from the inputs only, the two instance arguments by 06
 of `lemma_A_9_sumUniverse` (its generation clauses need the triangulated structure in the
 statement, which the inputs only supply inside the proof; they are those of
 `lemma_A_9_sumUniverse`). -/
-theorem lemma_A_9_sumUniverse_affine (h06 : Tag06UQInput B S hS)
+theorem lemma_A_9_sumUniverse_affine
     (hsupp : SupportTriangulatedInput B S hS)
     (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
     (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h0GFD : Tag0GFDInput B S hS)
@@ -228,7 +230,7 @@ theorem lemma_A_9_sumUniverse_affine (h06 : Tag06UQInput B S hS)
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     HasCoproducts.{u} (DqcZ (representedSpace T₀) Set.univ) ∧
       ∃ P : DqcZ (representedSpace T₀) Set.univ, SumUniverse.IsCompactAb.{u} P := by
-  have := isTriangulated_qcohDerived h06 (representedSpace T₀)
+  have := isTriangulated_qcohDerived (representedSpace T₀)
   have := isTriangulated_support hsupp (representedSpace T₀) Set.univ
   obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ hqs (hterm B) T₀ hT₀
   obtain ⟨hcop, P, hP, -⟩ := lemma_A_9_sumUniverse h08F3 hsum h0AEC h0AED h0GFD

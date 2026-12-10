@@ -37,7 +37,8 @@ The induction of AxiomMath's proof of 0GFI over elementary distinguished squares
 ## Assumptions
 
 Tagged AxiomMath inputs only: those of `FourierMukai/AlgebraicSpace/Supported/DetectingInputs.lean`
-and `FourierMukai/AlgebraicSpace/Inputs.lean`/`FourierMukai/AlgebraicSpace/Supported/Inputs.lean`
+and
+`FourierMukai/AlgebraicSpace/DqcFunctors.lean`/`FourierMukai/AlgebraicSpace/Supported/Inputs.lean`
 (06UQ, 0AED, boundedness of perfect objects), bundled in `StepInputs`.  AxiomMath's Koszul objects
 and unit-locus sieves enter through their written-out definitions (`koszulSp`,
 `VanishesWhereUnitSp`, `unitLocusSieveSp`).  The
@@ -68,8 +69,9 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
@@ -297,7 +299,7 @@ theorem VanishesWhereUnitSp.shift {a : globalRingSp hX}
 injectively on such morphisms because the cone `K(b :: l)` of `b` has no morphism into `M⟦n⟧`.
 This is the inner step of AxiomMath's proof of `isZero_homology_of_hom_koszul_eq_zero`, here
 stopped at `K(l)` instead of `𝒪_X[0]`. -/
-theorem koszulSp_peel (h06 : Tag06UQInput B S hS) (hKT : KoszulTorsionInput B S hS)
+theorem koszulSp_peel (hKT : KoszulTorsionInput B S hS)
     (T : SmallEtale B S hS X) (hT : IsTerminal T) (hTa : IsAffineChart B S hS X T)
     (D : ℤ → Prop) (M : DerivedCategory (Space.Modules.{u, u} B S hS X hX))
     (hM : qcohDerived ⟨X, hX⟩ M) :
@@ -306,9 +308,9 @@ theorem koszulSp_peel (h06 : Tag06UQInput B S hS) (hKT : KoszulTorsionInput B S 
       ∀ n : ℤ, D n → ∀ x : koszulSp hX l ⟶ M⟦n⟧, x = 0
   | [], _, _, h => h
   | b :: l', l, hloc, h => by
-    refine koszulSp_peel h06 hKT T hT hTa D M hM l' l
+    refine koszulSp_peel hKT T hT hTa D M hM l' l
       (fun c hc => hloc c (List.mem_cons_of_mem b hc)) (fun n hn x => ?_)
-    have := h06 X hX
+    have := AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory B S hS X hX
     obtain ⟨g, k, hT'⟩ := exists_distTriang_koszulSp_cons b (l' ++ l)
     have hinj : ∀ y : koszulSp hX (l' ++ l) ⟶ M⟦n⟧, b • y = 0 → y = 0 := by
       intro y hy
@@ -384,7 +386,6 @@ end Square
 
 /-- The inputs used by the induction step, bundled. -/
 structure StepInputs (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) : Prop where
-  h06 : Tag06UQInput B S hS
   h0AED : Tag0AEDInput B S hS
   hbdd : PerfectBoundedAboveInput B S hS
   hKT : KoszulTorsionInput B S hS
@@ -433,7 +434,7 @@ theorem suppDetectsBelow_of_eds (I : StepInputs B S hS) (hZ : B.Contains (⊤_ S
     (hIH : SuppDetectsBelow (edsOpen B S hS hsq) (pointsMap B S hS Uo.toFunctor Uo.ι ⁻¹' T)) :
     SuppDetectsBelow W T := by
   intro E hEs hE
-  have := I.h06 W.1 W.2
+  have := AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory B S hS W.1 W.2
   let Ve := edsEtale B S hS hsq
   let fe := edsEtaleHom B S hS hsq
   have hfe : IsEtale B S hS fe.hom := isEtale_edsEtaleHom B S hS hsq
@@ -496,7 +497,7 @@ theorem suppDetectsBelow_of_eds (I : StepInputs B S hS) (hZ : B.Contains (⊤_ S
         (isEtale_edsSnd B S hS hsq0) TV _ hEVs (by rw [hR0]; exact disjoint_compl_left))
   have hKl : ∀ n : ℤ, n ≤ N₀ → ∀ x : koszulSp hsq.isAlgebraicSpace l ⟶ (Lv.obj E.obj)⟦n⟧,
       x = 0 :=
-    koszulSp_peel I.h06 I.hKT T₀ hT₀ hT₀a (· ≤ N₀) (Lv.obj E.obj) hEVq l'' l hEVloc
+    koszulSp_peel I.hKT T₀ hT₀ hT₀a (· ≤ N₀) (Lv.obj E.obj) hEVq l'' l hEVloc
       fun n hn => (forall_shriek_eq_zero_iff fe hfe KL E.obj n).1
         ((forall_hom_shift_neg_eq_zero_iff _ E.obj n).1 (hN₀ n hn))
   let Kd := koszulSp hsq.isAlgebraicSpace l

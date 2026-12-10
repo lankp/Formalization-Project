@@ -126,7 +126,6 @@ lemma supported_coprod_iff_ambient (A : Type u) [CommRing A] (f : A)
   ⟨SupportedAisleM6.map_supported_coprod GU,
     supported_coprod_of_ambient A f GU⟩
 
-
 /-- The unshifted-interval version of support closure under ambient coproduct
 and extension. -/
 lemma affineIsSupported_of_ambient_coprod_interval (A : Type u) [CommRing A]

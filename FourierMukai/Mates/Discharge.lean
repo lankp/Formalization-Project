@@ -2,9 +2,14 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Duality.Basic
+import FourierMukai.Mates.BaseChange
+import FourierMukai.Mates.DeltaQc
+import FourierMukai.Mates.NonVacuity
+import FourierMukai.Mates.Qcqs
 import FourierMukaiSpaces
 import FourierMukai.BaseChange.Discharge
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.Duality.Discharge
 import FourierMukai.Statements.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
@@ -16,7 +21,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
 
 Guisado Villalgordo–Lank (GL26), §7.2.  The three tagged inputs of
 `FourierMukai/BaseChange/TorIndependence.lean` are discharged by the AxiomMath declarations they
-name. With them and the discharges of 08F4, 08FA (`FourierMukai/AlgebraicSpace/Discharge.lean`),
+name. With them and the discharges of 08F4, 08FA (`FourierMukai/AlgebraicSpace/DqcFunctors.lean`),
 0D6D (`compIsoAgree`, `FourierMukai/BaseChange/Discharge.lean`) and 0E55
 (`FourierMukai/Duality/Discharge.lean`), the results of `FourierMukai/Mates/BaseChange.lean` hold
 with no hypothesis beyond GL26's.
@@ -134,9 +139,9 @@ isomorphism (`Spaces.Mates.isIso_theta_of_torIndep` with its inputs proved). -/
 @[paper GL26 "lem:characterize_tor-independence" "(3) ⇒ (1)"]
 theorem isIso_theta_of_torIndep_unconditional (sq : IsPullback q'.hom p'.hom p.hom q.hom)
     (hTor : TorIndep p.hom q.hom) :
-    IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).theta (commSq_of_isPullback sq))
+    IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq))
         :=
-  isIso_theta_of_torIndep (tag08F4 B S hS) (tag08FA B S hS) (tag08IR B S hS)
+  isIso_theta_of_torIndep (tag08IR B S hS)
     (compIsoAgree B S hS) sq hTor
 
 /-- **Lemma 7.19** (`lem:etale_presen_bc`), unconditional: for a
@@ -149,7 +154,7 @@ first claim, `torIndependent_of_isFlat_or_isFlat`), and `θ_□` is an isomorphi
 @[paper GL26 "lem:etale_presen_bc"]
 theorem isIso_theta_of_isEtale_unconditional (sq : IsPullback q'.hom p'.hom p.hom q.hom)
     (hq : IsEtale B S hS q.hom.hom) :
-    IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).theta (commSq_of_isPullback sq))
+    IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq))
         :=
   isIso_theta_of_torIndep_unconditional sq
     (torIndependent_of_isFlat_or_isFlat p.hom q.hom (Or.inr (isFlat_of_isEtale B S hS hq)))
@@ -159,7 +164,7 @@ flat (Lemma 6.10, first claim, and Stacks 08IR). -/
 @[paper GL26 "lem:etale_presen_bc" "q flat"]
 theorem isIso_theta_of_isFlat_unconditional (sq : IsPullback q'.hom p'.hom p.hom q.hom)
     (hq : IsFlat B S hS q.hom.hom) :
-    IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).theta (commSq_of_isPullback sq))
+    IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq))
         :=
   isIso_theta_of_torIndep_unconditional sq
     (torIndependent_of_isFlat_or_isFlat p.hom q.hom (Or.inr hq))
@@ -170,11 +175,11 @@ the `_*`-`^×` base change map `ξ_□ : Rq'_* (p')^× ⟶ p^× Rq_*` is one
 (`Spaces.Mates.isIso_theta_iff_isIso_upperTimesXi` with its inputs proved). -/
 @[paper GL26 "lem:characterize_tor-independence" "(1) ⇔ (2) for any commutative square"]
 theorem isIso_theta_iff_isIso_upperTimesXi_unconditional (sq : CommSq p' q' q p) :
-    IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).theta sq) ↔
-      IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).xi sq
-        (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) p)
-        (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) p')) :=
-  isIso_theta_iff_isIso_upperTimesXi (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) sq
+    IsIso ((dqcPullPushData hZ).theta sq) ↔
+      IsIso ((dqcPullPushData hZ).xi sq
+        (upperTimesAdj (tag0E55 B S hS) p)
+        (upperTimesAdj (tag0E55 B S hS) p')) :=
+  isIso_theta_iff_isIso_upperTimesXi (tag0E55 B S hS) sq
 
 /-- **Lemma 7.20, (3) ⇒ (2)** (`lem:characterize_tor-independence`), unconditional: for a
 fibered Tor independent square of quasi-compact quasi-separated algebraic spaces, `ξ_□` is an
@@ -182,10 +187,10 @@ isomorphism (`Spaces.Mates.isIso_upperTimesXi_of_torIndep` with its inputs prove
 @[paper GL26 "lem:characterize_tor-independence" "(3) ⇒ (2)"]
 theorem isIso_upperTimesXi_of_torIndep_unconditional (sq : IsPullback q'.hom p'.hom p.hom q.hom)
     (hTor : TorIndep p.hom q.hom) :
-    IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).xi (commSq_of_isPullback sq)
-      (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) p)
-      (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) p')) :=
-  isIso_upperTimesXi_of_torIndep (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) (tag08IR B S hS)
+    IsIso ((dqcPullPushData hZ).xi (commSq_of_isPullback sq)
+      (upperTimesAdj (tag0E55 B S hS) p)
+      (upperTimesAdj (tag0E55 B S hS) p')) :=
+  isIso_upperTimesXi_of_torIndep (tag0E55 B S hS) (tag08IR B S hS)
     (compIsoAgree B S hS) sq hTor
 
 end Square
@@ -201,28 +206,28 @@ base change maps, `β_rect = (β_l Lh^*) ∘ (L(g')^* β_r)` under the pseudofun
 identifications (`Spaces.Mates.beta_vert_comp_qc` with its inputs proved). -/
 @[paper GL26 "lem:upper_star_upper_cross_pastes_horizontally" "for squares with invertible θ"]
 theorem beta_vert_comp_qc_unconditional (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
-    [IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).theta sl)]
-    [IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).theta sr)]
-    [IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).theta (sl.vert_comp sr))] :
-    (dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).beta (sl.vert_comp sr)
-        (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) f)
-        (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) f'') =
-      whiskerLeft (upperTimes (tag08FA B S hS) (tag0E55 B S hS) f)
-          ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).pullComp g' g).hom ≫
+    [IsIso ((dqcPullPushData hZ).theta sl)]
+    [IsIso ((dqcPullPushData hZ).theta sr)]
+    [IsIso ((dqcPullPushData hZ).theta (sl.vert_comp sr))] :
+    (dqcPullPushData hZ).beta (sl.vert_comp sr)
+        (upperTimesAdj (tag0E55 B S hS) f)
+        (upperTimesAdj (tag0E55 B S hS) f'') =
+      whiskerLeft (upperTimes (tag0E55 B S hS) f)
+          ((dqcPullPushData hZ).pullComp g' g).hom ≫
         (Functor.associator _ _ _).inv ≫
-        whiskerRight ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).beta sr
-          (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) f)
-          (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) f'))
-          ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).pull g') ≫
+        whiskerRight ((dqcPullPushData hZ).beta sr
+          (upperTimesAdj (tag0E55 B S hS) f)
+          (upperTimesAdj (tag0E55 B S hS) f'))
+          ((dqcPullPushData hZ).pull g') ≫
         (Functor.associator _ _ _).hom ≫
-        whiskerLeft ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).pull h)
-          ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).beta sl
-            (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) f')
-            (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) f'')) ≫
+        whiskerLeft ((dqcPullPushData hZ).pull h)
+          ((dqcPullPushData hZ).beta sl
+            (upperTimesAdj (tag0E55 B S hS) f')
+            (upperTimesAdj (tag0E55 B S hS) f'')) ≫
         (Functor.associator _ _ _).inv ≫
-        whiskerRight ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).pullComp h' h).inv
-          (upperTimes (tag08FA B S hS) (tag0E55 B S hS) f'') :=
-  beta_vert_comp_qc (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) sl sr
+        whiskerRight ((dqcPullPushData hZ).pullComp h' h).inv
+          (upperTimes (tag0E55 B S hS) f'') :=
+  beta_vert_comp_qc (tag0E55 B S hS) sl sr
 
 end Pasting
 
@@ -238,9 +243,9 @@ variable (X : Sp B S hS hZ)
 
 /-- **Lemma 7.19 applies**, unconditional: the identity square on any object of `Sp`. -/
 theorem isIso_theta_of_isEtale_id_unconditional :
-    IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).theta
+    IsIso ((dqcPullPushData hZ).theta
       (commSq_of_isPullback (isPullback_id X))) :=
-  isIso_theta_of_isEtale_id X (tag08F4 B S hS) (tag08FA B S hS) (tag08IR B S hS) (compIsoAgree B S
+  isIso_theta_of_isEtale_id X (tag08IR B S hS) (compIsoAgree B S
       hS)
     (torIndependentOfFlat B S hS) (torIndependentSymm B S hS)
 
@@ -248,13 +253,13 @@ theorem isIso_theta_of_isEtale_id_unconditional :
 holds, hence (1) and (2). -/
 theorem torIndep_and_isIso_theta_and_isIso_upperTimesXi_id_unconditional :
     TorIndep (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom ∧
-      IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).theta
+      IsIso ((dqcPullPushData hZ).theta
         (commSq_of_isPullback (isPullback_id X))) ∧
-      IsIso ((dqcPullPushData hZ (tag08F4 B S hS) (tag08FA B S hS)).xi
+      IsIso ((dqcPullPushData hZ).xi
         (commSq_of_isPullback (isPullback_id X))
-        (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) (𝟙 X))
-        (upperTimesAdj (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) (𝟙 X))) :=
-  torIndep_and_isIso_theta_and_isIso_upperTimesXi_id X (tag08F4 B S hS) (tag08FA B S hS) (tag08IR B
+        (upperTimesAdj (tag0E55 B S hS) (𝟙 X))
+        (upperTimesAdj (tag0E55 B S hS) (𝟙 X))) :=
+  torIndep_and_isIso_theta_and_isIso_upperTimesXi_id X (tag08IR B
       S hS) (compIsoAgree B S hS)
     (torIndependentOfFlat B S hS) (tag0E55 B S hS)
 

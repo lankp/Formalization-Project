@@ -53,8 +53,10 @@ argues the same way, citing its Lemma 2.15 (`lem:zero_object_via_covers`).
 
 ## Assumptions
 
-`Conservative.FlatPullbackExactInput`, `Conservative.FlatPullbackSupportInput`,
-`LP26.SupportEmptyInput` (through Lemma 2.14) and `Spaces.Tag08F4Input`.
+`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
+`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
+`LP26.SupportEmptyInput` (through Lemma 2.14) and
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`.
 -/
 
 noncomputable section
@@ -111,11 +113,9 @@ end FieldMaps
 
 section Independence
 
-variable (hex : Conservative.FlatPullbackExactInput B S hS)
-  (hsupp : Conservative.FlatPullbackSupportInput B S hS)
-  (hempty : LP26.SupportEmptyInput B S hS) (h08F4 : Tag08F4Input B S hS)
+variable (hempty : LP26.SupportEmptyInput B S hS)
 
-include hex hsupp hempty h08F4 in
+include hempty in
 /-- If `r` dominates `x`, then `Lx^*E ≅ 0` iff `Lr^*E ≅ 0`, for `E ∈ D_qc(X)`. -/
 theorem isZero_pull_iff_of_dominates {X : AlgebraicSpaces B S hS} (E : D B S hS X)
     (hE : Dqc X E) {x r : Representative X}
@@ -129,11 +129,13 @@ theorem isZero_pull_iff_of_dominates {X : AlgebraicSpaces B S hS} (E : D B S hS 
   · intro hx
     exact (isZero_pull_obj (siteMap a) hx).of_iso e
   · intro hr
-    exact Conservative.isZero_of_isZero_pull_of_isFlat_of_isSurjective hex hsupp hempty (siteMap a)
+    exact Conservative.isZero_of_isZero_pull_of_isFlat_of_isSurjective hempty (siteMap a)
         (isFlatHom_siteMap a)
-      (isSurjective_siteMap a) _ (h08F4 x.hom E hE) (hr.of_iso e.symm)
+      (isSurjective_siteMap a) _
+        (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E
+        hE) (hr.of_iso e.symm)
 
-include hex hsupp hempty h08F4 in
+include hempty in
 /-- **Lemma 2.9, independence of the representative**
 (`lem:support_is_cohomological_for_finite_type_cohomology`, last clause): if `x` and `y`
 represent the same point of `|X|`, then `Lx^*E ≅ 0` iff `Ly^*E ≅ 0`, for every `E ∈ D_qc(X)`.
@@ -142,8 +144,8 @@ theorem isZero_pull_iff_of_point_eq {X : AlgebraicSpaces B S hS} (E : D B S hS X
     {x y : Representative X} (hxy : x.point = y.point) :
     IsZero ((pull x.hom).obj E) ↔ IsZero ((pull y.hom).obj E) := by
   obtain ⟨r, hrx, hry⟩ := (FieldValuedPoint.class_eq_class_iff B S hS X.1 x y).1 hxy
-  exact (isZero_pull_iff_of_dominates hex hsupp hempty h08F4 E hE hrx).trans
-    (isZero_pull_iff_of_dominates hex hsupp hempty h08F4 E hE hry).symm
+  exact (isZero_pull_iff_of_dominates hempty E hE hrx).trans
+    (isZero_pull_iff_of_dominates hempty E hE hry).symm
 
 /-! ### The derived-fibre support -/
 
@@ -156,7 +158,7 @@ theorem exists_represents {X : AlgebraicSpaces B S hS} (p : Pts X) :
     ∃ x : Representative X, x.Represents p :=
   Quot.exists_rep p
 
-include hex hsupp hempty h08F4 in
+include hempty in
 /-- For `E ∈ D_qc(X)`, "`Li^*E ≇ 0` for some representative" and "for every representative" of `p`
 agree (from `isZero_pull_iff_of_point_eq`). -/
 theorem derivedFibreSupport_eq {X : AlgebraicSpaces B S hS} (E : D B S hS X) (hE : Dqc X E) :
@@ -165,7 +167,7 @@ theorem derivedFibreSupport_eq {X : AlgebraicSpaces B S hS} (E : D B S hS X) (hE
   ext p
   constructor
   · rintro ⟨x, hx, hne⟩ y hy hz
-    exact hne ((isZero_pull_iff_of_point_eq hex hsupp hempty h08F4 E hE (hx.trans hy.symm)).2 hz)
+    exact hne ((isZero_pull_iff_of_point_eq hempty E hE (hx.trans hy.symm)).2 hz)
   · intro h
     obtain ⟨x, hx⟩ := exists_represents p
     exact ⟨x, hx, h x hx⟩

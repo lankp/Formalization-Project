@@ -162,7 +162,6 @@ theorem exists_pos_eventuallyHomZero_and_eq_zero_of_le_neg (R : Recollement DZ D
 
 end Recollement
 
-
 end RelativeWeakApprox
 
 #print axioms RelativeWeakApprox.eq_zero_of_le_neg_of_cutoff_le

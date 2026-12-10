@@ -475,7 +475,7 @@ theorem exists_dbCoh_pull_iff_forall_generalization (hZ : B.Contains (⊤_ Schem
         ⟨hbv.2.choose, fun n hn => (isZero_homology_pull_chartRepresentative_iff U zv E hEq n).2
           (hbv.2.choose_spec n hn)⟩⟩
     have hdv : DbCoh _ ((pull (chartRepresentative U zv).hom).obj E) :=
-      (PerfectLocality.dbCoh_pull_iff_isBounded (tag08F4 B S hS) (pseudoCoherentPullback B S hS)
+      (PerfectLocality.dbCoh_pull_iff_isBounded (pseudoCoherentPullback B S hS)
         (tag08JL B S hS) _ E hpc).2 hxv
     -- step 7: Lemma 3.8 at `q`
     exact (exists_dbCoh_pull_iff_forall_dbCoh_pull_unconditional q E hpc).1 ⟨_, by

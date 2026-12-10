@@ -137,7 +137,7 @@ theorem preservesCoproducts_upperTimes_comp_pullQc_of_isAffineSpace {X Z V : Alg
   have e' : upperTimes eZ.inv hinv ⋙ (upperTimes g' hg' ⋙ pullQc a) ≅
       upperTimes g hg ⋙ pullQc a :=
     (Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight
-      ((upperTimesCompIso (tag08FA B S hS) (tag0E55 B S hS) g' eZ.inv hg' hinv hg'inv).symm ≪≫
+      ((upperTimesCompIso (tag0E55 B S hS) g' eZ.inv hg' hinv hg'inv).symm ≪≫
         upperTimesCongr (by simp [g']) hg'inv hg) _
   exact preservesColimitsOfShape_of_natIso e'
 

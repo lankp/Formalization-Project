@@ -2,8 +2,13 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Duality.Basic
+import FourierMukai.Duality.Inputs
+import FourierMukai.Duality.NonVacuity
+import FourierMukai.Duality.ProperShriek
+import FourierMukai.Mates.Qcqs
 import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
 import FourierMukai.Statements.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
@@ -84,10 +89,10 @@ theorem nonempty_upperTimes_iso_upperShriek_of_isProperHom_unconditional {hZ : B
     Scheme.{u})}
     {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom hZ f)
     (hfp : Statements.IsProperHom f) (c : Compactification f) :
-    Nonempty (upperTimes (tag08FA B S hS) (tag0E55 B S hS) f hf.isQcqsHom ≅
-      upperShriek (tag08FA B S hS) (tag08F4 B S hS) (tag0E55 B S hS) (quasiCompactSource B S hS)
+    Nonempty (upperTimes (tag0E55 B S hS) f hf.isQcqsHom ≅
+      upperShriek (tag0E55 B S hS) (quasiCompactSource B S hS)
         c hf.noetherian_target.1 hf.noetherian_target.2.1) :=
-  Duality.nonempty_upperTimes_iso_upperShriek_of_isProperHom (tag08FA B S hS) (tag08F4 B S hS)
+  Duality.nonempty_upperTimes_iso_upperShriek_of_isProperHom
       (tag0E55 B S hS)
     (quasiCompactSource B S hS) (tag04NX B S hS) (tag073B B S hS) (openImmersionCounit B S hS)
     (etaleRestrictionSupport B S hS) (supportTriangulated B S hS) (edsOfComplSubset B S hS)

@@ -89,8 +89,9 @@ universe u
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -398,10 +399,10 @@ theorem nonVacuity_detectsBelowUniformly_affine_general (h08F3 : Tag08F3Input B 
 
 /-- The two instance arguments of `nonVacuity_detectsBelowUniformly_affine` (and of every
 theorem of this file) are satisfied: they are Stacks 06UQ and `SupportTriangulatedInput`. -/
-theorem nonVacuity_instances (h06 : Tag06UQInput B S hS) (hsupp : SupportTriangulatedInput B S hS)
+theorem nonVacuity_instances (hsupp : SupportTriangulatedInput B S hS)
     (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
     (qcohDerived X).IsTriangulated ∧
       ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T) :=
-  ⟨isTriangulated_qcohDerived h06 X, isTriangulated_support hsupp X T⟩
+  ⟨isTriangulated_qcohDerived X, isTriangulated_support hsupp X T⟩
 
 end RelativeFM.Spaces.Supported

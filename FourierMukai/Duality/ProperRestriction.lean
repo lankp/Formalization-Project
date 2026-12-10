@@ -2,6 +2,8 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Mates.Qcqs
+import FourierMukai.Reflexivity.Basic
 import FourierMukai.Duality.Annihilator
 import FourierMukai.Duality.Chi
 import FourierMukai.Duality.BaseChange
@@ -142,7 +144,6 @@ theorem isZero_pull_of_forall_exists_comp_eq_zero
   exact (cancel_epi e.hom).1 (h2.trans comp_zero.symm)
 
 end Criterion
-
 
 section Kill
 

@@ -2,6 +2,8 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Mates.Qcqs
+import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackNonVacuity
 import FourierMukai.BaseChange.Discharge
 import FourierMukai.Duality.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
@@ -100,19 +102,19 @@ variable {B S hS}
 @[instance_reducible]
 def exactPairingDqc_unconditional {X : AlgebraicSpaces B S hS} (E : (Spaces.Dqc X).FullSubcategory)
     (hE : Spaces.Perf X E.obj) :
-    @ExactPairing (Spaces.Dqc X).FullSubcategory _ (monoidalDqc X (tag08F5 B S hS)) E
+    @ExactPairing (Spaces.Dqc X).FullSubcategory _ (monoidalDqc X) E
       (dualQc (tag0A8A B S hS) E hE) :=
-  exactPairingDqc (tensorHomDiagonalPerfect B S hS) (tag08F5 B S hS) (tag0A8A B S hS) E hE
+  exactPairingDqc (tensorHomDiagonalPerfect B S hS) (tag0A8A B S hS) E hE
 
 /-- **`Lg^* : D_qc(X) ⥤ D_qc(X')` is braided**, unconditional: `Mates.pullQcBraided` with its
 inputs proved. -/
 @[instance_reducible]
 def pullQcBraided_unconditional {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) :
-    @Functor.Braided _ _ (monoidalDqc X (tag08F5 B S hS))
-      (symmetricDqc X (tag08F5 B S hS)).toBraidedCategory _ _ (monoidalDqc X' (tag08F5 B S hS))
-      (symmetricDqc X' (tag08F5 B S hS)).toBraidedCategory (Spaces.pullQc (tag08F4 B S hS) g) :=
-  pullQcBraided (pullTensorAssoc B S hS) (pullTensorBraiding B S hS) (tag08F4 B S hS)
-    (tag08F5 B S hS) g
+    @Functor.Braided _ _ (monoidalDqc X)
+      (symmetricDqc X).toBraidedCategory _ _ (monoidalDqc X')
+      (symmetricDqc X').toBraidedCategory (Spaces.pullQc g) :=
+  pullQcBraided (pullTensorAssoc B S hS) (pullTensorBraiding B S hS)
+    g
 
 /-- **Proposition 5.12 for perfect `B`**
 (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`, part (I) of its
@@ -127,11 +129,11 @@ theorem isIso_tensorComparisonQc_of_perf_unconditional {hZ : B.Contains (⊤_ Sc
     (E : (Spaces.Dqc Y).FullSubcategory) (G₀ K : (Spaces.Dqc X).FullSubcategory) (hK : Spaces.Perf X
         K.obj) :
     IsIso (QuasiPerfectRest.tensorComparisonQc (pullTensorAssoc B S hS) (pullTensorBraiding B S hS)
-      (tag08F4 B S hS) (tag08F5 B S hS) (tag08FA B S hS) (tag08IN B S hS) f (tag0E55 B S hS) hf
+      (tag08IN B S hS) f (tag0E55 B S hS) hf
       adjY E G₀ K) :=
   QuasiPerfectRest.isIso_tensorComparisonQc_of_perf (pullTensorAssoc B S hS) (pullTensorBraiding B S
       hS)
-    (tag08F4 B S hS) (tag08F5 B S hS) (tag08FA B S hS) (tag08IN B S hS) f (tag0E55 B S hS)
+    (tag08IN B S hS) f (tag0E55 B S hS)
     (tensorHomDiagonalPerfect B S hS) (tag0A8A B S hS) hf adjY E G₀ K hK
 
 /-- **Non-vacuity of Proposition 5.12 for perfect `B`** (and of `exactPairingDqc_unconditional`),
@@ -173,13 +175,13 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_unconditional {hZ : B
     (adjX : (Spaces.Dqc X).ι ⊣ QX) (E : (Spaces.Dqc Y).FullSubcategory)
     (hE : Spaces.IsQuasiPerfect f E.obj) (G : (Spaces.Dqc X).FullSubcategory) :
     IsIso (QuasiPerfectRest.tensorComparisonQcNatTrans (pullTensorAssoc B S hS)
-      (pullTensorBraiding B S hS) (tag08F4 B S hS) (tag08F5 B S hS) (tag08FA B S hS)
+      (pullTensorBraiding B S hS)
       (tag08IN B S hS) f (tag0E55 B S hS) hf adjY E G) :=
   QuasiPerfectRest.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect (hassoc := pullTensorAssoc B S
       hS)
-    (hbraid := pullTensorBraiding B S hS) (h08F4 := tag08F4 B S hS) (h08F5 := tag08F5 B S hS)
-    (h08FA := tag08FA B S hS) (h08IN := tag08IN B S hS) (h0E55 := tag0E55 B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS) (h0A8A := tag0A8A B S hS) (h06 := tag06UQ B S hS)
+    (hbraid := pullTensorBraiding B S hS)
+    (h08IN := tag08IN B S hS) (h0E55 := tag0E55 B S hS)
+    (hT := tensorHomDiagonalPerfect B S hS) (h0A8A := tag0A8A B S hS)
     (h08F3 := tag08F3 B S hS) (h09M8 := tag09M8 B S hS) (hsuppT := supportTriangulated B S hS)
     (h0AEC := tag0AEC B S hS) (h0AED := tag0AED B S hS) (hPq := perfectQcoh B S hS)
     f hf hXqc adjY adjX E hE G
@@ -198,19 +200,19 @@ theorem tensorComparisonQc_naturality_left_unconditional {hZ : B.Contains (⊤_ 
     {Q : D B S hS Y ⥤ (Spaces.Dqc Y).FullSubcategory} (adjY : (Spaces.Dqc Y).ι ⊣ Q)
     (E : (Spaces.Dqc Y).FullSubcategory) {G G' : (Spaces.Dqc X).FullSubcategory} (g : G ⟶ G')
     (K : (Spaces.Dqc X).FullSubcategory) :
-    letI := monoidalDqc X (tag08F5 B S hS)
-    letI := monoidalDqc Y (tag08F5 B S hS)
-    (qcHom adjY E).map ((upperTimes (tag08FA B S hS) (tag0E55 B S hS) f hf).map g) ▷
-          (Spaces.pullQc (tag08F4 B S hS) f).obj K ≫
+    letI := monoidalDqc X
+    letI := monoidalDqc Y
+    (qcHom adjY E).map ((upperTimes (tag0E55 B S hS) f hf).map g) ▷
+          (Spaces.pullQc f).obj K ≫
         QuasiPerfectRest.tensorComparisonQc (pullTensorAssoc B S hS) (pullTensorBraiding B S hS)
-          (tag08F4 B S hS) (tag08F5 B S hS) (tag08FA B S hS) (tag08IN B S hS) f (tag0E55 B S hS)
+          (tag08IN B S hS) f (tag0E55 B S hS)
           hf adjY E G' K =
       QuasiPerfectRest.tensorComparisonQc (pullTensorAssoc B S hS) (pullTensorBraiding B S hS)
-          (tag08F4 B S hS) (tag08F5 B S hS) (tag08FA B S hS) (tag08IN B S hS) f (tag0E55 B S hS)
+          (tag08IN B S hS) f (tag0E55 B S hS)
           hf adjY E G K ≫
-        (qcHom adjY E).map ((upperTimes (tag08FA B S hS) (tag0E55 B S hS) f hf).map (g ▷ K)) :=
+        (qcHom adjY E).map ((upperTimes (tag0E55 B S hS) f hf).map (g ▷ K)) :=
   QuasiPerfectRest.tensorComparisonQc_naturality_left (pullTensorAssoc B S hS)
-    (pullTensorBraiding B S hS) (tag08F4 B S hS) (tag08F5 B S hS) (tag08FA B S hS)
+    (pullTensorBraiding B S hS)
     (tag08IN B S hS) f (tag0E55 B S hS) hf adjY E g K
 
 /-- **Proposition 5.16** (`prop:ballard_quasi_perfect_involution`), unconditional:
@@ -225,13 +227,12 @@ theorem isIso_bidualNu_of_isQuasiPerfect_unconditional {hZ : B.Contains (⊤_ Sc
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
     {Q : D B S hS Y ⥤ (Spaces.Dqc Y).FullSubcategory} (adjY : (Spaces.Dqc Y).ι ⊣ Q)
     (E : (Spaces.Dqc Y).FullSubcategory) (hE : Spaces.IsQuasiPerfect f E.obj) :
-    IsIso (QuasiPerfectRest.bidualNu (tag08F5 B S hS) (tag08FA B S hS) (tag0E55 B S hS) f hf
+    IsIso (QuasiPerfectRest.bidualNu (tag0E55 B S hS) f hf
       adjY E) :=
-  QuasiPerfectRest.isIso_bidualNu_of_isQuasiPerfect (h08F5 := tag08F5 B S hS) (h08FA := tag08FA B S
-      hS)
-    (h0E55 := tag0E55 B S hS) (h08F4 := tag08F4 B S hS) (h08IN := tag08IN B S hS)
+  QuasiPerfectRest.isIso_bidualNu_of_isQuasiPerfect
+    (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS)
     (hassoc := pullTensorAssoc B S hS) (hbraid := pullTensorBraiding B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS) (h0A8A := tag0A8A B S hS) (h06 := tag06UQ B S hS)
+    (hT := tensorHomDiagonalPerfect B S hS) (h0A8A := tag0A8A B S hS)
     (hsuppT := supportTriangulated B S hS) (h0AEC := tag0AEC B S hS) (h0AED := tag0AED B S hS)
     (h0GFD := tag0GFD B S hS) (h09M8 := tag09M8 B S hS) (hPq := perfectQcoh B S hS) f hf adjY E hE
 
@@ -247,7 +248,7 @@ theorem isIso_bidualNu_of_isQuasiPerfect (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     {Q : D B S hS Y ⥤ (Spaces.Dqc Y).FullSubcategory} (adjY : (Spaces.Dqc Y).ι ⊣ Q)
     (E : (Spaces.Dqc Y).FullSubcategory) (hE : Spaces.IsQuasiPerfect f E.obj) :
-    IsIso (QuasiPerfectRest.bidualNu (tag08F5 B S hS) (tag08FA B S hS) (tag0E55 B S hS) f
+    IsIso (QuasiPerfectRest.bidualNu (tag0E55 B S hS) f
       ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom,
         isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs f.hom⟩ adjY E) :=
   isIso_bidualNu_of_isQuasiPerfect_unconditional f _ adjY E hE
@@ -256,13 +257,13 @@ theorem isIso_bidualNu_of_isQuasiPerfect (hZ : B.Contains (⊤_ Scheme.{u}))
 (`QuasiPerfectRest.IsIsoBidualNuStatement`: `f` proper, `X`, `Y` Noetherian, `E` `f`-quasi-perfect
 and pseudo-coherent), unconditional. -/
 theorem isIsoBidualNuStatement_holds_unconditional (hZ : B.Contains (⊤_ Scheme.{u})) :
-    QuasiPerfectRest.IsIsoBidualNuStatement (tag08F5 B S hS) (tag08FA B S hS) (tag0E55 B S hS)
+    QuasiPerfectRest.IsIsoBidualNuStatement (tag0E55 B S hS)
       hZ :=
-  QuasiPerfectRest.isIsoBidualNuStatement_holds (h08F5 := tag08F5 B S hS)
-    (h08FA := tag08FA B S hS) (h0E55 := tag0E55 B S hS) (h08F4 := tag08F4 B S hS)
+  QuasiPerfectRest.isIsoBidualNuStatement_holds
+    (h0E55 := tag0E55 B S hS)
     (h08IN := tag08IN B S hS) (hassoc := pullTensorAssoc B S hS)
     (hbraid := pullTensorBraiding B S hS) (hT := tensorHomDiagonalPerfect B S hS)
-    (h0A8A := tag0A8A B S hS) (h06 := tag06UQ B S hS) (hsuppT := supportTriangulated B S hS)
+    (h0A8A := tag0A8A B S hS) (hsuppT := supportTriangulated B S hS)
     (h0AEC := tag0AEC B S hS) (h0AED := tag0AED B S hS) (h0GFD := tag0GFD B S hS)
     (h09M8 := tag09M8 B S hS) (hPq := perfectQcoh B S hS) hZ
 
@@ -277,7 +278,7 @@ base space with `𝟙` proper. -/
 theorem isIso_bidualNu_zero_unconditional {hZ : B.Contains (⊤_ Scheme.{u})}
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
     {Q : D B S hS Y ⥤ (Spaces.Dqc Y).FullSubcategory} (adjY : (Spaces.Dqc Y).ι ⊣ Q) :
-    IsIso (QuasiPerfectRest.bidualNu (tag08F5 B S hS) (tag08FA B S hS) (tag0E55 B S hS) f hf
+    IsIso (QuasiPerfectRest.bidualNu (tag0E55 B S hS) f hf
       adjY ⟨0, Dqc_of_isZero (isZero_zero _)⟩) :=
   isIso_bidualNu_of_isQuasiPerfect_unconditional f hf adjY _ (isQuasiPerfect_of_isZero f
       (isZero_zero _))

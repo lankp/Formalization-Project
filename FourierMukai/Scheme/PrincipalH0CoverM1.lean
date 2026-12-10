@@ -140,7 +140,6 @@ lemma derivedCoproductSingleFreeIso_injection (A : Type u) [CommRing A]
             (freeBasisMap A i)) :=
   (derivedFreeCoproductData A ι).injection i
 
-
 section Bounds
 
 /-- Every positive Koszul power is in the unshifted coproduct-and-extension
@@ -191,9 +190,7 @@ theorem supportedGenerator_pow_mem_coprod_interval
   exact SupportedCoproductM1.affineIsSupported_of_ambient_coprod_interval
     A a (supportedGenerator A a) 0 0 hY
 
-
 end Bounds
-
 
 /-- Neeman's free-cover construction for a principal closed support. -/
 theorem principalSupportedH0Cover (A : Type u) [CommRing A] (f : A) :

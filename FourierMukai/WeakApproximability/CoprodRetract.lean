@@ -72,7 +72,6 @@ theorem mem_coprod_shiftTail_of_retract {G X Y : C}
     (binaryBiproductTriangle_distinguished Z X) T eT.symm
   exact Coprod.of_extension T.rotate (rot_of_distTriang T hT) hZ (shift_one hZ)
 
-
 /-- Nonnegative shifts preserve membership in a nonnegative `Coprod` class. -/
 lemma shift_nonneg {G : C} {n : ℤ} (hn : 0 ≤ n) {X : C}
     (hX : Coprod (shiftTail G 0) X) : Coprod (shiftTail G 0) (X⟦n⟧) := by

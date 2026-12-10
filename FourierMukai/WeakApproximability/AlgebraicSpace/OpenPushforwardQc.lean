@@ -3,7 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
-import FourierMukai.AlgebraicSpace.Inputs
+import FourierMukai.AlgebraicSpace.DqcFunctors
 
 /-!
 # LP26 Lemma 5.7 as printed: `Rj_* : D_qc(U) ⥤ D_qc(X)` and its restrictions
@@ -48,8 +48,9 @@ universe u
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
-  smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] HasDerivedCategory.standard
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
 
@@ -61,15 +62,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The restriction `Rj_* : D_{qc,|U| ∖ V}(U) ⥤ D_{qc,|X| ∖ j(V)}(X)` of `pushQc` (LP26 Lemma 5.7),
 for `j` a quasi-compact open immersion and `V ⊆ |U|` open: it lands in `D_{qc,|X| ∖ j(V)}(X)` by
 `push_dqcSupported`. -/
-def pushQcSupported (h08FA : Tag08FAInput B S hS) (h08IR : Mates.Tag08IRInput B S hS)
+def pushQcSupported (h08IR : Mates.Tag08IRInput B S hS)
     (hTorFlat : Mates.TorIndependentOfFlatInput B S hS)
     (hTorSymm : Mates.TorIndependentSymmInput B S hS) (hdisj : PullbackDisjointInput B S hS)
     (hres : EtaleRestrictionSupportInput B S hS) (hj : IsOpenImmersion B S hS j.hom)
     (hjqc : IsQuasiCompact B S hS j.hom) (V : Set (points B S hS U.1)) (hV : IsOpen V) :
     DqcZ U Vᶜ ⥤ DqcZ X (pointsMap B S hS U.1 j.hom '' V)ᶜ :=
   (qcSupportedOn X _).lift
-    ((qcSupportedOn U Vᶜ).ι ⋙ pushQc h08FA j hjqc (isQuasiSeparated_of_isOpenImmersion j hj))
-    fun E => (push_dqcSupported j h08FA h08IR hTorFlat hTorSymm hdisj hres hj hjqc V hV
+    ((qcSupportedOn U Vᶜ).ι ⋙ pushQc j hjqc (isQuasiSeparated_of_isOpenImmersion j hj))
+    fun E => (push_dqcSupported j h08IR hTorFlat hTorSymm hdisj hres hj hjqc V hV
       ⟨E.obj.property, E.property⟩).2
 
 /-- **Lemma 5.7** (`lem:qcqs_open_pushforward`).  Let `j : U ⟶ X` be a quasi-compact open
@@ -84,9 +85,9 @@ As in LP26: 1 is Stacks 08FB (`Tag08FBQcohInput`), 2 is `push_of_isOpenImmersion
 Proposition 3.9.2 on an affine étale presentation of `X`), and 3 follows, the coproducts of
 `D_{qc,|U| ∖ V}(U)` being those of `D_qc(U)` (Stacks 08F3, the remark before 0AED). -/
 @[paper LP26 "lem:qcqs_open_pushforward"]
-theorem preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion (h08FA : Tag08FAInput B S hS)
+theorem preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion
     (h08FB : Tag08FBInput B S hS) (h08FBq : Tag08FBQcohInput B S hS)
-    (h08FAb : Tag08FABoundInput B S hS) (h08F4 : Tag08F4Input B S hS)
+    (h08FAb : Tag08FABoundInput B S hS)
     (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
     (h08IR : Mates.Tag08IRInput B S hS) (hTorFlat : Mates.TorIndependentOfFlatInput B S hS)
     (hTorSymm : Mates.TorIndependentSymmInput B S hS) (hempty : SupportEmptyInput B S hS)
@@ -94,20 +95,20 @@ theorem preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion (h08FA : Tag08FAI
     (hj : IsOpenImmersion B S hS j.hom) (hjqc : IsQuasiCompact B S hS j.hom)
     (hX : IsQuasiCompactSpace B S hS X.1) :
     ((∀ I : Type u, PreservesColimitsOfShape (Discrete I)
-        (pushQc h08FA j hjqc (isQuasiSeparated_of_isOpenImmersion j hj))) ∧
+        (pushQc j hjqc (isQuasiSeparated_of_isOpenImmersion j hj))) ∧
       ∃ r : ℤ, 0 ≤ r ∧ ∀ E : (Dqc U).FullSubcategory, E.obj.IsLE 0 →
-        ((pushQc h08FA j hjqc (isQuasiSeparated_of_isOpenImmersion j hj)).obj E).obj.IsLE r) ∧
+        ((pushQc j hjqc (isQuasiSeparated_of_isOpenImmersion j hj)).obj E).obj.IsLE r) ∧
     ∀ (V : Set (points B S hS U.1)) (hV : IsOpen V),
       (∀ I : Type u, PreservesColimitsOfShape (Discrete I)
-        (pushQcSupported j h08FA h08IR hTorFlat hTorSymm hdisj hres hj hjqc V hV)) ∧
+        (pushQcSupported j h08IR hTorFlat hTorSymm hdisj hres hj hjqc V hV)) ∧
       ∃ r : ℤ, 0 ≤ r ∧ ∀ E : DqcZ U Vᶜ, E.obj.obj.IsLE 0 →
-        ((pushQcSupported j h08FA h08IR hTorFlat hTorSymm hdisj hres hj hjqc V hV).obj
+        ((pushQcSupported j h08IR hTorFlat hTorSymm hdisj hres hj hjqc V hV).obj
           E).obj.obj.IsLE r := by
   have hjqs := isQuasiSeparated_of_isOpenImmersion j hj
   obtain ⟨-, -, ⟨r, hr, hb⟩, -⟩ :=
-    push_of_isOpenImmersion h08FA h08FB h08FAb h08F4 h08IR hTorFlat hTorSymm hempty hdisj hres j
+    push_of_isOpenImmersion h08FB h08FAb h08IR hTorFlat hTorSymm hempty hdisj hres j
       hj hjqc hX
-  have hcop : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) (pushQc h08FA j hjqc hjqs) :=
+  have hcop : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) (pushQc j hjqc hjqs) :=
     fun I => h08FBq j hjqc hjqs I _
   refine ⟨⟨hcop, r, hr, fun E h0 => hb E.obj E.property h0⟩, fun V hV => ⟨fun I => ?_,
     r, hr, fun E h0 => hb E.obj.obj E.obj.property h0⟩⟩
@@ -115,14 +116,14 @@ theorem preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion (h08FA : Tag08FAI
   have := hsum U Vᶜ hV.isClosed_compl I
   have h₁ : PreservesColimitsOfShape (Discrete I) (qcSupportedOn U Vᶜ).ι := inferInstance
   have h₂ : PreservesColimitsOfShape (Discrete I)
-      ((qcSupportedOn U Vᶜ).ι ⋙ pushQc h08FA j hjqc hjqs) :=
+      ((qcSupportedOn U Vᶜ).ι ⋙ pushQc j hjqc hjqs) :=
     @comp_preservesColimitsOfShape _ _ _ _ _ _ _ _ _ _ h₁ (hcop I)
   have : PreservesColimitsOfShape (Discrete I)
-      (pushQcSupported j h08FA h08IR hTorFlat hTorSymm hdisj hres hj hjqc V hV ⋙
+      (pushQcSupported j h08IR hTorFlat hTorSymm hdisj hres hj hjqc V hV ⋙
         (qcSupportedOn X _).ι) :=
     @preservesColimitsOfShape_of_natIso _ _ _ _ _ _ _ _
       (ObjectProperty.liftCompιIso (qcSupportedOn X (pointsMap B S hS U.1 j.hom '' V)ᶜ)
-        ((qcSupportedOn U Vᶜ).ι ⋙ pushQc h08FA j hjqc hjqs) _).symm h₂
+        ((qcSupportedOn U Vᶜ).ι ⋙ pushQc j hjqc hjqs) _).symm h₂
   exact preservesColimitsOfShape_of_reflects_of_preserves _ (qcSupportedOn X _).ι
 
 end RelativeFM.Spaces.LP26

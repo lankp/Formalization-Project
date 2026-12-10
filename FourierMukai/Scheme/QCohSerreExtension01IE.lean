@@ -105,7 +105,6 @@ lemma preservesFiniteColimits_toSheaf :
           (isColimitOfPreserves (L ⋙ T) (cokernelIsCokernel f.val))))
   exact preservesColimit_of_iso_diagram T hdiag
 
-
 set_option backward.isDefEq.respectTransparency false in
 lemma epi_toSheaf {M N : SheafOfModules.{v} 𝓡} (f : M ⟶ N) (hf : Epi f) :
     Epi ((SheafOfModules.toSheaf 𝓡).map f) := by
@@ -116,8 +115,6 @@ lemma epi_toSheaf {M N : SheafOfModules.{v} 𝓡} (f : M ⟶ N) (hf : Epi f) :
     Functor.preservesZeroMorphisms_of_preserves_terminal_object
   let : T.PreservesEpimorphisms := by infer_instance
   exact Functor.map_epi T f
-
-
 
 end
 

@@ -32,8 +32,10 @@ step is not needed.
 
 ## Assumptions
 
-`Spaces.Tag08F5Input` (Stacks 08F5), through `tensorQcRight`; for `bidualNu_eq_qcReflexMap`, the
-inputs through which `f^×` is defined (`Tag08FAInput`, `Duality.Tag0E55Input`).
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5), through
+`tensorQcRight`; for `bidualNu_eq_qcReflexMap`, the
+inputs through which `f^×` is defined
+(`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `Duality.Tag0E55Input`).
 -/
 
 noncomputable section
@@ -50,7 +52,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable (h08F5 : Tag08F5Input B S hS) {X : AlgebraicSpaces B S hS}
+variable {X : AlgebraicSpaces B S hS}
   {Q : D B S hS X ⥤ (Dqc X).FullSubcategory} (adj : (Dqc X).ι ⊣ Q)
 
 /-- **The canonical morphism `E ⟶ 𝐑𝓗om(𝐑𝓗om(E, A), A)` of `D_qc(X)`** (GL26, proof of
@@ -59,27 +61,27 @@ followed by the evaluation (the counit of `- ⊗^L E ⊣ 𝐑𝓗om(E, -)`), for
 `𝐑𝓗om = Q ∘ R𝓗om(i -, i -)` of a coherator `adj : i ⊣ Q` (Lemma 2.11). -/
 def qcReflexMap (E A : (Dqc X).FullSubcategory) :
     E ⟶ (qcHom adj ((qcHom adj E).obj A)).obj A :=
-  (tensorQcRightQcHomAdj h08F5 adj ((qcHom adj E).obj A)).homEquiv E A
-    ((QuasiPerfectRest.braidQc h08F5 E).hom.app _ ≫
-      (tensorQcRightQcHomAdj h08F5 adj E).counit.app A)
+  (tensorQcRightQcHomAdj adj ((qcHom adj E).obj A)).homEquiv E A
+    ((QuasiPerfectRest.braidQc E).hom.app _ ≫
+      (tensorQcRightQcHomAdj adj E).counit.app A)
 
 -- Unfolding `dualizingQc` and `upperTimes` needs a deeper recursion.
 set_option maxRecDepth 10000 in
 /-- The morphism `ν` of Proposition 5.16 (`QuasiPerfectRest.bidualNu`) is the canonical morphism of
 `D_qc(Y)` at `A = f^×𝒪_X`. -/
-theorem bidualNu_eq_qcReflexMap (h08FA : Tag08FAInput B S hS) (h0E55 : Duality.Tag0E55Input B S hS)
+theorem bidualNu_eq_qcReflexMap (h0E55 : Duality.Tag0E55Input B S hS)
     {hZ : B.Contains (⊤_ Scheme.{u})} {X' : AlgebraicSpaces B S hS} (f : X ⟶ X')
     (hf : Duality.IsQcqsHom hZ f) (E : (Dqc X).FullSubcategory) :
-    QuasiPerfectRest.bidualNu h08F5 h08FA h0E55 f hf adj E =
-      qcReflexMap h08F5 adj E (QuasiPerfectRest.dualizingQc h08FA h0E55 f hf) :=
+    QuasiPerfectRest.bidualNu h0E55 f hf adj E =
+      qcReflexMap adj E (QuasiPerfectRest.dualizingQc h0E55 f hf) :=
   rfl
 
 /-- The transpose of `qcReflexMap`. -/
 theorem homEquiv_symm_qcReflexMap (E A : (Dqc X).FullSubcategory) :
-    ((tensorQcRightQcHomAdj h08F5 adj ((qcHom adj E).obj A)).homEquiv E A).symm
-        (qcReflexMap h08F5 adj E A) =
-      (QuasiPerfectRest.braidQc h08F5 E).hom.app _ ≫
-        (tensorQcRightQcHomAdj h08F5 adj E).counit.app A :=
+    ((tensorQcRightQcHomAdj adj ((qcHom adj E).obj A)).homEquiv E A).symm
+        (qcReflexMap adj E A) =
+      (QuasiPerfectRest.braidQc E).hom.app _ ≫
+        (tensorQcRightQcHomAdj adj E).counit.app A :=
   Equiv.symm_apply_apply _ _
 
 -- The comparison isomorphisms of `tensorQcRightQcHomAdj` are identities only up to unfolding the
@@ -88,7 +90,7 @@ set_option maxRecDepth 10000 in
 /-- **The evaluation of `D_qc(X)` is the evaluation of `D(X)` after the counit of `i ⊣ Q`**:
 `i(ev_qc) = (ε ⊗ E) ≫ ev`. -/
 theorem ι_map_counit_tensorQcRightQcHomAdj (E A : (Dqc X).FullSubcategory) :
-    (Dqc X).ι.map ((tensorQcRightQcHomAdj h08F5 adj E).counit.app A) =
+    (Dqc X).ι.map ((tensorQcRightQcHomAdj adj E).counit.app A) =
       ((tensor X).map (adj.counit.app (sheafHomObj E.obj A.obj))).app E.obj ≫
         evalMap E.obj A.obj := by
   rw [tensorQcRightQcHomAdj]
@@ -101,7 +103,7 @@ transpose of `x` under the adjunction of `D_qc(X)` is, after `i`, the transpose 
 adjunction of `D(X)` of `i x` followed by the counit of `i ⊣ Q`. -/
 theorem ι_map_homEquiv_symm (P E Z : (Dqc X).FullSubcategory)
     (x : E ⟶ (qcHom adj P).obj Z) :
-    (Dqc X).ι.map (((tensorQcRightQcHomAdj h08F5 adj P).homEquiv E Z).symm x) =
+    (Dqc X).ι.map (((tensorQcRightQcHomAdj adj P).homEquiv E Z).symm x) =
       ((tensorSheafHomAdj P.obj).homEquiv E.obj Z.obj).symm
         ((Dqc X).ι.map x ≫ adj.counit.app (sheafHomObj P.obj Z.obj)) := by
   rw [Adjunction.homEquiv_counit, Adjunction.homEquiv_counit, Functor.map_comp,
@@ -129,7 +131,7 @@ def doubleDualQcIso (E A : (Dqc X).FullSubcategory)
 theorem qcReflexMap_comp (E A : (Dqc X).FullSubcategory)
     (hD : Dqc X (sheafHomObj E.obj A.obj))
     (hDD : Dqc X (sheafHomObj ((Dqc X).ι.obj ((qcHom adj E).obj A)) A.obj)) :
-    (Dqc X).ι.map (qcReflexMap h08F5 adj E A) ≫ (doubleDualQcIso adj E A hD hDD).hom =
+    (Dqc X).ι.map (qcReflexMap adj E A) ≫ (doubleDualQcIso adj E A hD hDD).hom =
       reflexMap E.obj A.obj := by
   have := isIso_counit_app_of_mem adj hD
   apply ((tensorSheafHomAdj (sheafHomObj E.obj A.obj)).homEquiv E.obj A.obj).symm.injective
@@ -137,7 +139,7 @@ theorem qcReflexMap_comp (E A : (Dqc X).FullSubcategory)
   rw [show (doubleDualQcIso adj E A hD hDD).hom =
       adj.counit.app (sheafHomObj ((Dqc X).ι.obj ((qcHom adj E).obj A)) A.obj) ≫
       ((sheafHom X).map (inv (adj.counit.app (sheafHomObj E.obj A.obj))).op).app A.obj from rfl]
-  erw [← Category.assoc, homEquiv_symm_comp_sheafHom_map, ← ι_map_homEquiv_symm h08F5]
+  erw [← Category.assoc, homEquiv_symm_comp_sheafHom_map, ← ι_map_homEquiv_symm]
   rw [homEquiv_symm_qcReflexMap]
   erw [Functor.map_comp, ι_map_counit_tensorQcRightQcHomAdj]
   change _ ≫ (braid E.obj _).hom ≫ _ = _
@@ -152,13 +154,13 @@ canonical morphism of `D(X)` is. -/
 theorem isIso_qcReflexMap_iff (E A : (Dqc X).FullSubcategory)
     (hD : Dqc X (sheafHomObj E.obj A.obj))
     (hDD : Dqc X (sheafHomObj ((Dqc X).ι.obj ((qcHom adj E).obj A)) A.obj)) :
-    IsIso (qcReflexMap h08F5 adj E A) ↔ IsIso (reflexMap E.obj A.obj) := by
-  rw [← qcReflexMap_comp h08F5 adj E A hD hDD]
+    IsIso (qcReflexMap adj E A) ↔ IsIso (reflexMap E.obj A.obj) := by
+  rw [← qcReflexMap_comp adj E A hD hDD]
   constructor
   · intro h
     infer_instance
   · intro h
-    have : IsIso ((Dqc X).ι.map (qcReflexMap h08F5 adj E A)) :=
+    have : IsIso ((Dqc X).ι.map (qcReflexMap adj E A)) :=
       IsIso.of_isIso_comp_right _ (doubleDualQcIso adj E A hD hDD).hom
     exact isIso_of_fully_faithful (Dqc X).ι _
 

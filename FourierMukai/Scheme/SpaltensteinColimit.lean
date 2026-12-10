@@ -83,7 +83,6 @@ noncomputable def filtrationToACocone {A : CochainComplex C ℤ}
     Functor.ofSequence_map_homOfLE_succ, Functor.const_obj_map]
   exact (F.step_toA n).trans (Category.comp_id _).symm
 
-
 /-- The comparison from the filtration colimit to `A`. -/
 noncomputable def filtrationColimitToA {A : CochainComplex C ℤ}
     (F : BoundedAboveFiltration A) [HasColimitsOfShape ℕ C] :

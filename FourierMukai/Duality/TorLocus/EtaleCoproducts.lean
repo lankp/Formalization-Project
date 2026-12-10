@@ -58,7 +58,7 @@ theorem preservesCoproducts_upperTimes_comp_pullQc_of_compactification (c : Comp
     Functor.isoWhiskerLeft _
       (upperShriekIsoPullQcOfPreservesCoproducts hXN hVN c hét hc_cop).symm ≪≫
       (Functor.associator _ _ _).symm ≪≫
-      Functor.isoWhiskerRight (upperTimesCompIso (tag08FA B S hS) (tag0E55 B S hS) c.p g hp hg
+      Functor.isoWhiskerRight (upperTimesCompIso (tag0E55 B S hS) c.p g hp hg
         hpg).symm _
   have := hcg_cop J
   exact preservesColimitsOfShape_of_natIso eA.symm

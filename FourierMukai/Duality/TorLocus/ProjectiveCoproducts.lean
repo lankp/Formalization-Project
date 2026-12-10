@@ -115,7 +115,7 @@ theorem preservesCoproducts_upperTimes_comp_pullQc_of_isPerfect (sq : IsPullback
     isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect hZ sq hi hip' hWN hPN hVN hsf hi'perf E
   have : IsIso (upperTimesBaseChange sq hi hVN.1 hVN.2.1 hsf) := NatIso.isIso_of_isIso_app _
   have e : upperTimes (i ≫ p) hip ⋙ pullQc r ≅ upperTimes p hp ⋙ (pullQc s ⋙ upperTimes i' hi') :=
-    Functor.isoWhiskerRight (upperTimesCompIso (tag08FA B S hS) (tag0E55 B S hS) i p hi hp hip) _ ≪≫
+    Functor.isoWhiskerRight (upperTimesCompIso (tag0E55 B S hS) i p hi hp hip) _ ≪≫
       Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft _ (asIso (upperTimesBaseChange sq hi hVN.1 hVN.2.1 hsf))
   have := preservesCoproducts_upperTimes_of_isProper_of_isPerfect p hp hpp hpperf hYN J

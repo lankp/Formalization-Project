@@ -39,7 +39,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 `Stacks.DerivedFunctor.isGE_totalRightDerived_obj`, and `smallEtaleDerivedModulePushforwardIso`,
 both in the import closure), and Stacks 08FA (2) gives `N` with `Rf_*(D_qc ∩ D^{≤ c}) ⊆ D^{≤ c + N}`
 (`LP26.Tag08FABoundInput`; this is where `f` quasi-compact quasi-separated and `X` quasi-compact are
-used); `Rf_* D_qc ⊆ D_qc` is Stacks 08FA (1) (`Tag08FAInput`).
+used); `Rf_* D_qc ⊆ D_qc` is Stacks 08FA (1)
+(`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`).
 
 *Remark 4.2 (1).*  Take `A = 𝒪_X ∈ D^b_qc(X)`: `E ⊗^L Lf^*𝒪_X ≅ E ⊗^L 𝒪_Y ≅ E`.
 
@@ -55,9 +56,12 @@ finite Tor dimension) are not used in §4 and are not proved here.
 
 ## Assumptions
 
-AxiomMath theorems only, as tagged inputs: `Tag08FAInput`, `LP26.Tag08FABoundInput` (4.3);
-`Tag08F4Input`, `Conservative.FlatPullbackExactInput`,
-`Conservative.FlatPullbackSupportInput`, `LP26.SupportEmptyInput` (flat pullback);
+AxiomMath theorems only, as tagged inputs:
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `LP26.Tag08FABoundInput` (4.3);
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
+`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`, `LP26.SupportEmptyInput` (flat
+pullback);
 `QuasiPerfect.StructureSheafQcohInput` (4.2 (1)).
 -/
 
@@ -172,7 +176,7 @@ end LeftTExact
 /-- **Lemma 4.3** (`lem:finite_coh_dim_implies_restriction_to_bounded`):
 `Rf_* D^b_qc(Y) ⊆ D^b_qc(X)` for `f : Y ⟶ X` quasi-compact and quasi-separated with `X`
 quasi-compact. -/
-theorem dbqc_push_of_isQuasiCompact_of_isQuasiSeparated (h08FA : Tag08FAInput B S hS) (h08FAb :
+theorem dbqc_push_of_isQuasiCompact_of_isQuasiSeparated (h08FAb :
     LP26.Tag08FABoundInput B S hS)
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
@@ -181,25 +185,23 @@ theorem dbqc_push_of_isQuasiCompact_of_isQuasiSeparated (h08FA : Tag08FAInput B 
   obtain ⟨⟨a, b, ha, hb⟩, hq⟩ := (Perfectness.dbqc_iff E).1 hE
   obtain ⟨N, hN⟩ := h08FAb f hfqc hfqs hXqc
   exact (Perfectness.dbqc_iff _).2
-    ⟨⟨a, b + N, isGE_push f E a ha, hN E hq b hb⟩, h08FA f hfqc hfqs E hq⟩
+    ⟨⟨a, b + N, isGE_push f E a ha, hN E hq b hb⟩,
+      AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs E hq⟩
 
 /-- **Lemma 4.3** (`lem:finite_coh_dim_implies_restriction_to_bounded`), the special case of a
 morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces
 (`Duality.IsQcqsHom hZ f` and `X` quasi-compact): `Rf_* D^b_qc(Y) ⊆ D^b_qc(X)`. -/
-theorem dbqc_push_of_isQcqsHom (h08FA : Tag08FAInput B S hS)
+theorem dbqc_push_of_isQcqsHom
     (h08FAb : LP26.Tag08FABoundInput B S hS)
     {hZ : B.Contains (⊤_ Scheme.{u})} {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : Duality.IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y}
     (hE : Dbqc Y E) : Dbqc X ((push f).obj E) :=
-  dbqc_push_of_isQuasiCompact_of_isQuasiSeparated h08FA h08FAb f hf.qc hf.qs hXqc hE
+  dbqc_push_of_isQuasiCompact_of_isQuasiSeparated h08FAb f hf.qc hf.qs hXqc hE
 
 /-! ### Flat pullback and boundedness -/
 
 section Flat
 
-variable (h08F4 : Tag08F4Input B S hS) (hex : Conservative.FlatPullbackExactInput B S hS)
-
-include h08F4 hex in
 /-- **Flat pullback preserves `D^b_qc`**: for `f : Y ⟶ X` flat, `Lf^* D^b_qc(X) ⊆ D^b_qc(Y)`
 (Stacks 08F4, and `Hⁱ(Lf^*E) ≅ f^*Hⁱ(E)`). -/
 theorem dbqc_pull_of_isFlat {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsFlatHom f)
@@ -207,14 +209,14 @@ theorem dbqc_pull_of_isFlat {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : I
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hq⟩ := hE
   have := Conservative.modulePullback_additive' f
   exact ⟨⟨⟨a, fun i hi => ((modulePullback B S hS f).map_isZero (ha i hi)).of_iso
-      (Conservative.homologyPullIsoOfIsFlat hex f hf i E)⟩,
+      (Conservative.homologyPullIsoOfIsFlat f hf i E)⟩,
     ⟨b, fun i hi => ((modulePullback B S hS f).map_isZero (hb i hi)).of_iso
-      (Conservative.homologyPullIsoOfIsFlat hex f hf i E)⟩⟩, h08F4 f E hq⟩
+      (Conservative.homologyPullIsoOfIsFlat f hf i E)⟩⟩,
+        AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f E hq⟩
 
-variable (hsupp : Conservative.FlatPullbackSupportInput B S hS)
-  (hempty : LP26.SupportEmptyInput B S hS)
+variable (hempty : LP26.SupportEmptyInput B S hS)
 
-include hex hsupp hempty in
+include hempty in
 /-- **Faithfully flat pullback reflects boundedness on `D_qc`** (GL26 Lemma 2.15,
 `lem:zero_object_via_covers`, last clause): for `f : Y ⟶ X` flat and surjective and
 `E ∈ D_qc(X)`, `Lf^*E ∈ D^b_qc(Y)` implies `E ∈ D^b_qc(X)`. -/
@@ -223,10 +225,10 @@ theorem dbqc_of_dbqc_pull {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsF
     (h : Dbqc Y ((pull f).obj E)) : Dbqc X E := by
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, -⟩ := h
   exact ⟨⟨⟨a, fun i hi =>
-      Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective hex hsupp
+      Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
           hempty f hf hs E i (hE i) (ha i hi)⟩,
     ⟨b, fun i hi =>
-      Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective hex hsupp
+      Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
           hempty f hf hs E i (hE i) (hb i hi)⟩⟩, hE⟩
 
 end Flat

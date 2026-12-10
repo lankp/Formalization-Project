@@ -117,7 +117,7 @@ The repository's renderings are in `FourierMukai/AlgebraicSpace/Categories.lean`
 | `Qcoh(X)` | `qcoh X` | `QuasicoherentSheaves`; predicate `SheafOfModules.IsQuasicoherentOnSite` (every object has a covering on whose members `M` has a global presentation) | `RingedSite.lean`, `@[stacks 03G9]`; `StacksFrontier/AlgebraicGeometry/Topologies/QuasicoherentOnSite.lean` | **faithful** (Stacks 03DL(6)) |
 | `D(X)` | `D B S hS X` | the canonical model (A.0) | Mathlib | **faithful** (unbounded) |
 | `D_qc(X)` | `Dqc X` | `DerivedCategoryB.derivedCategoryB (qcoh X)`, i.e. all `H^n` quasi-coherent; AxiomMath's `QcohDerived`, category `QuasicoherentDerivedCategory` (`Dqc_fullSubcategory_eq`) | `QuasicoherentDerivedPushforward.lean`; `QuasicoherentDerivedCategory.lean`, `@[stacks 071X]`; `StacksFrontier/Algebra/Homology/DerivedCategory/SerreSubcategory.lean` | **faithful** |
-| `D_qc` triangulated | `Dqc_isTriangulated` | `isTriangulated_quasicoherentDerivedCategory` | `QuasicoherentWeakSerre.lean` (Stacks 06UQ) | **faithful**; outside the `FourierMukaiSpaces` closure, so the input `Tag06UQInput` |
+| `D_qc` triangulated | `Dqc_isTriangulated` | `isTriangulated_quasicoherentDerivedCategory` | `QuasicoherentWeakSerre.lean` (Stacks 06UQ) | **faithful** |
 | `D^b_qc`, `D^-_qc`, `D^+_qc` | `Dbqc X`, `DminusQc X`, `DplusQc X` | `derivedCategoryBBounded`, `derivedCategoryBMinus`, `derivedCategoryBPlus` at `qcoh X` | `SerreSubcategory.lean` | **faithful** |
 | coherent module | `coh X` | `IsQuasicoherentOnSite ∧ IsCoherentOnSite`, the body of the class `Space.IsCoherent` | `CoherentModules.lean` (Stacks 07UA) | **faithful** |
 | `D^-_coh(X)` | `DminusCoh X` | `derivedCategoryBMinus (coh X)` | `SerreSubcategory.lean` | **faithful** |
@@ -131,7 +131,7 @@ The repository's renderings are in `FourierMukai/AlgebraicSpace/Categories.lean`
 ## A.4 Functors
 
 The repository's names for the four basic functors are in `FourierMukai/AlgebraicSpace/Functors.lean`; their
-restrictions to `D_qc` are in `FourierMukai/AlgebraicSpace/Inputs.lean`.
+restrictions to `D_qc` are in `FourierMukai/AlgebraicSpace/DqcFunctors.lean`.
 
 | GL26 | here | AxiomMath | file, tag | verdict |
 |---|---|---|---|---|
@@ -139,7 +139,7 @@ restrictions to `D_qc` are in `FourierMukai/AlgebraicSpace/Inputs.lean`.
 | `Rf_*: D(X) → D(Y)` | `push f` | `smallEtaleDerivedModulePushforward B S hS f`, the same body as `derivedModulePushforward`; identified with the total right derived functor of the direct image by `smallEtaleDerivedModulePushforwardIso` | `SmallEtaleDerivedBaseChange.lean`, `DerivedPushforwardHigherDirectImages.lean` | **faithful** |
 | `Lf^* ⊣ Rf_*` on `D` | `pullPushAdj f` | `smallEtaleDerivedAdjunction B S hS f` (07A6) | `SmallEtaleDerivedBaseChange.lean` | **faithful** |
 | `⊗^L` | `tensor X`, `tensorObj` | `smallEtaleDerivedTensor B S hS X` (06YU) | `SmallEtaleDerivedTensor.lean` | **faithful** |
-| `Lf^*`, `Rf_*`, `⊗^L` preserve `D_qc` | `pullQc`, `pushQc`, `tensorQc` | `derivedQuasicoherent_smallEtaleDerivedModulePullback` (08F4, any `f`); `qcohDerived_derivedModulePushforward_obj` (08FA (1), `f` qcqs); `qcohDerived_smallEtaleDerivedTensor` (08F5) | `QuasicoherentDerivedPullback.lean`, `QuasicoherentDerivedDirectImage.lean`, `QuasicoherentDerivedTensorClosed.lean` | **faithful**; inputs `Tag08F4Input`, `Tag08FAInput`, `Tag08F5Input` |
+| `Lf^*`, `Rf_*`, `⊗^L` preserve `D_qc` | `pullQc`, `pushQc`, `tensorQc` | `derivedQuasicoherent_smallEtaleDerivedModulePullback` (08F4, any `f`); `qcohDerived_derivedModulePushforward_obj` (08FA (1), `f` qcqs); `qcohDerived_smallEtaleDerivedTensor` (08F5) | `QuasicoherentDerivedPullback.lean`, `QuasicoherentDerivedDirectImage.lean`, `QuasicoherentDerivedTensorClosed.lean` | **faithful** |
 | `L(gf)^* ≅ Lf^* Lg^*`, `R(gf)_* ≅ Rg_* Rf_*` | `dqcPullPushData` (`FourierMukai/Mates/Qcqs.lean`) | `smallEtaleDerivedPullbackCompIso`, `smallEtaleDerivedModulePullbackCompIso` (0D6D), `smallEtaleDerivedPushforwardCompIso` (0D6E) | `SmallEtaleDerivedBaseChange.lean`, `SmallEtaleDerivedModuleAdjunction.lean`, `DerivedPushforwardHigherDirectImages.lean` | **faithful**, as natural isomorphisms; the pseudofunctor is assembled here (C.6). |
 | `Lf^*(E ⊗ G) ≅ Lf^*E ⊗ Lf^*G` | — | `smallEtaleDerivedPullbackTensorIso f` (07A4) | `SmallEtaleDerivedTensor.lean` | **faithful** |
 | `D(X)`, `D_qc(X)` symmetric monoidal | `monoidalD`, `symmetricD`, `monoidalDqc`, `symmetricDqc` (`FourierMukai/Mates/Monoidal.lean`) | `Stacks.SheafOfModules.DerivedTensorProduct.monoidal` (0FPT), braiding `DerivedTensorProduct.braiding` | `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedTensor/AssociativityGeneral.lean`, `…/DerivedTensor/Braiding.lean` | **faithful**; definitions, not global instances (as in AxiomMath) |

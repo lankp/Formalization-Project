@@ -276,7 +276,6 @@ attribute [local instance] HasDerivedCategory.standard
 
 open RelativeFM
 
-
 /-- The cohomological part of Neeman's Lemma 7.6.  If `E` and `F` are bounded
 above by zero and `H⁰(E) → H⁰(F)` is epi, then every cone of the map is
 bounded above by `-1`. -/

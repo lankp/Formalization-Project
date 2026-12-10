@@ -389,6 +389,5 @@ noncomputable def affineCohomologyComparisonOfInput (A : CommRingCat.{u})
 
 /-! ### Axiom audit -/
 
-
 end
 end RelativeFM

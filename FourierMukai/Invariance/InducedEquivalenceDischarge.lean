@@ -2,6 +2,8 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Invariance.InducedEquivalence
+import FourierMukai.Invariance.RelativelyPerfectFree
 import FourierMukai.Invariance.FieldDual
 import FourierMukai.BaseChange.Properness.CoherentTestObjectsDischarge
 import FourierMukai.Openness.RelativelyPerfectFreeQcDischarge
@@ -86,9 +88,8 @@ theorem isEquivalenceOn_tfae_unconditional : IsEquivalenceOnTFAEStatement (B := 
     (h0GFI := tag0GFI B S hS) (hbdd := perfectBoundedAboveSupported B S hS)
     (hPq := perfectQcoh B S hS) (h08HP := tag08HP B S hS) (h073B := tag073B B S hS)
     (hqcs := openSubspaceQuasiCompact B S hS) (hsuppT := supportTriangulated B S hS)
-    (h06 := tag06UQ B S hS) (h0AEC := tag0AEC B S hS) (h09M8 := tag09M8 B S hS)
+    (h0AEC := tag0AEC B S hS) (h09M8 := tag09M8 B S hS)
     (h09MB := tag09MB B S hS) (h08IK := properness08IK B S hS) (hiso := coherentOfIso B S hS)
-    (h08F4 := tag08F4 B S hS) (h08F5 := tag08F5 B S hS) (h08FA := tag08FA B S hS)
     (hLE := affinePushforwardLE B S hS) (hGE := pushforwardGE B S hS)
     (hO := structureSheafQcoh B S hS) (hGEt := perfectTensorGE B S hS)
     (hLEt := perfectTensorLE B S hS)
@@ -104,8 +105,7 @@ theorem isRelPerfOver_of_isEquivalenceOn_unconditional : IsRelPerfOverOfIsEquiva
   Equivalences.isRelPerfOver_of_isEquivalenceOn (h26 := isEquivalenceOn_tfae_unconditional B S hS)
     (h14 := Section6.isRelativelyPerfect_iff_transformOver_preserves_unconditional (B := B) (S := S)
         (hS := hS))
-    (h06 := tag06UQ B S hS) (h08F4 := tag08F4 B S hS) (h08F5 := tag08F5 B S hS)
-    (h08FA := tag08FA B S hS) (hPq := perfectQcoh B S hS) (hiso := coherentOfIso B S hS)
+    (hPq := perfectQcoh B S hS) (hiso := coherentOfIso B S hS)
     (hN := properNoetherian B S hS) (h0E55 := tag0E55 B S hS) (h0CR4 := tag0CR4 B S hS)
 
 end RelativeFM.SpacesVerified

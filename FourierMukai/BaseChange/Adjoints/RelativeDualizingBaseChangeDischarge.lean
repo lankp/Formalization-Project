@@ -2,6 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.BaseChange.Adjoints.PullbackGenerator
+import FourierMukai.BaseChange.Adjoints.RelativeDual
+import FourierMukai.BaseChange.Adjoints.RelativeDualizingBaseChange
 import FourierMukai.PreferredEquivalence.Discharge
 import FourierMukai.BaseChange.Properness.Discharge
 import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackDischarge
@@ -72,7 +75,7 @@ theorem pullTensorComp : Mates.PullTensorCompInput B S hS := fun f g =>
 `BaseChangeAdjoints.PullbackCompactGeneratorStatement`:
 `isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom_unconditional`. -/
 theorem pullbackCompactGeneratorStatement_unconditional :
-    PullbackCompactGeneratorStatement (tag08F4 B S hS) (pullbackSupport B S hS) :=
+    PullbackCompactGeneratorStatement (pullbackSupport B S hS) :=
   fun hZ _ _ _ _ _ _ hYqc hYqs hXqc hXqs f hf W hW hWc G hGc hGg =>
     isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom_unconditional hZ hYqc hYqs
         hXqc hXqs f hf W hW hWc G hGc hGg
@@ -85,13 +88,13 @@ canonical base change morphism `θ_E` of relative duals is an isomorphism
 Lemma 5.7 and every input proved). -/
 @[paper GL26 "lem:base_change_relative_dualizing_complex"]
 theorem isIso_relativeDualBaseChange_unconditional :
-    RelativeDualBaseChangeStatement (tag08F4 B S hS) (tag08FA B S hS) (tag0E55 B S hS) :=
+    RelativeDualBaseChangeStatement (tag0E55 B S hS) :=
   BaseChangeAdjoints.isIso_relativeDualBaseChange_of_pullbackCompactGenerator (hassoc :=
-      pullTensorAssoc B S hS) (h08F4 := tag08F4 B S hS)
-    (h08F5 := tag08F5 B S hS) (h08FA := tag08FA B S hS) (h0E55 := tag0E55 B S hS)
+      pullTensorAssoc B S hS)
+    (h0E55 := tag0E55 B S hS)
     (hbraid := pullTensorBraiding B S hS) (h08IN := tag08IN B S hS)
     (hcomp := pullTensorComp B S hS) (hA := compIsoAgree B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS) (h0A8A := tag0A8A B S hS) (h06 := tag06UQ B S hS)
+    (hT := tensorHomDiagonalPerfect B S hS) (h0A8A := tag0A8A B S hS)
     (hsuppT := supportTriangulated B S hS) (h0AEC := tag0AEC B S hS) (h0AED := tag0AED B S hS)
     (h0GFD := tag0GFD B S hS) (h09M8 := tag09M8 B S hS) (hPq := perfectQcoh B S hS)
     (hpb := pullbackSupport B S hS) (hpp := perfectPullback B S hS)

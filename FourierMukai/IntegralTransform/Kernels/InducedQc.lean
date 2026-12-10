@@ -60,7 +60,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  (h4 : Tag08F4Input B S hS) (h5 : Tag08F5Input B S hS) (hFA : Tag08FAInput B S hS)
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
 /-- `Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)` for `K ∈ D_qc(Y₁ ×_{S'} Y₂)` and `f₁` proper: the lift of
@@ -68,7 +67,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 abbrev transformOverQc (hf₁ : IsProperHom f₁) (K : (Dqc (pullback f₁ f₂)).FullSubcategory) :
     (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory :=
   (Dqc Y₂).lift ((Dqc Y₁).ι ⋙ transformOver f₁ f₂ K.obj) fun A =>
-    ((BaseChangeAdjoints.transform h4 h5 hFA (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
+    ((BaseChangeAdjoints.transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
       (isQuasiCompact_of_isProper (Dbcoh.isProperHom_snd hf₁))
       (isQuasiSeparated_of_isProper (Dbcoh.isProperHom_snd hf₁)) K).obj A).property
 
@@ -78,7 +77,7 @@ shift: the lift of `(D_qc(Y₁) ⊆ D(𝒪_{Y₁})) ⋙ transformOver f₁ f₂ 
 instance transformOverQc_commShift [(Dqc Y₁).IsStableUnderShift ℤ]
     [(Dqc Y₂).IsStableUnderShift ℤ] (hf₁ : IsProperHom f₁)
     (K : (Dqc (pullback f₁ f₂)).FullSubcategory) :
-    (transformOverQc h4 h5 hFA f₁ f₂ hf₁ K).CommShift ℤ :=
+    (transformOverQc f₁ f₂ hf₁ K).CommShift ℤ :=
   ObjectProperty.commShiftLift _ _ _
 
 /-- **Definition C.3** (`cmp:def:induced`).  Let `f_i : Y_i ⟶ S'` be proper flat morphisms of
@@ -90,7 +89,7 @@ Noetherian algebraic spaces.  A morphism `w : M ⟶ N` in `D_qc(Y₁ ×_{S'} Y�
 def transformOverMapQc (hZ : B.Contains (⊤_ Scheme.{u})) (_hS' : IsNoetherianSpace hZ S')
     (hf₁ : IsProperHom f₁) (_hfl₁ : IsFlatHom f₁) (_hf₂ : IsProperHom f₂) (_hfl₂ : IsFlatHom f₂)
     {M N : (Dqc (pullback f₁ f₂)).FullSubcategory} (w : M ⟶ N) :
-    transformOverQc h4 h5 hFA f₁ f₂ hf₁ M ⟶ transformOverQc h4 h5 hFA f₁ f₂ hf₁ N where
+    transformOverQc f₁ f₂ hf₁ M ⟶ transformOverQc f₁ f₂ hf₁ N where
   app A := ObjectProperty.homMk ((transformOverMap f₁ f₂ w.hom).app A.obj)
   naturality _ _ φ := ObjectProperty.hom_ext _ ((transformOverMap f₁ f₂ w.hom).naturality φ.hom)
 
@@ -101,7 +100,7 @@ theorem transformOverMapQc_app_hom (hZ : B.Contains (⊤_ Scheme.{u}))
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {M N : (Dqc (pullback f₁ f₂)).FullSubcategory}
     (w : M ⟶ N) (A : (Dqc Y₁).FullSubcategory) :
-    ((transformOverMapQc h4 h5 hFA f₁ f₂ hZ hS' hf₁ hfl₁ hf₂ hfl₂ w).app A).hom =
+    ((transformOverMapQc f₁ f₂ hZ hS' hf₁ hfl₁ hf₂ hfl₂ w).app A).hom =
       (transformOverMap f₁ f₂ w.hom).app A.obj :=
   rfl
 
@@ -114,8 +113,8 @@ theorem commShift_transformOverMapQc [(Dqc Y₁).IsStableUnderShift ℤ]
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {M N : (Dqc (pullback f₁ f₂)).FullSubcategory}
     (w : M ⟶ N) :
-    NatTrans.CommShift (transformOverMapQc h4 h5 hFA f₁ f₂ hZ hS' hf₁ hfl₁ hf₂ hfl₂ w) ℤ := by
-  have h : Functor.whiskerRight (transformOverMapQc h4 h5 hFA f₁ f₂ hZ hS' hf₁ hfl₁ hf₂ hfl₂ w)
+    NatTrans.CommShift (transformOverMapQc f₁ f₂ hZ hS' hf₁ hfl₁ hf₂ hfl₂ w) ℤ := by
+  have h : Functor.whiskerRight (transformOverMapQc f₁ f₂ hZ hS' hf₁ hfl₁ hf₂ hfl₂ w)
       (Dqc Y₂).ι =
       ((Dqc Y₂).liftCompιIso _ _).hom ≫
         Functor.whiskerLeft (Dqc Y₁).ι (transformOverMap f₁ f₂ w.hom) ≫
@@ -127,10 +126,10 @@ theorem commShift_transformOverMapQc [(Dqc Y₁).IsStableUnderShift ℤ]
     exact (Category.comp_id _).symm
   have hM : ∀ A : (Dqc Y₁).FullSubcategory,
       Dqc Y₂ (((Dqc Y₁).ι ⋙ transformOver f₁ f₂ M.obj).obj A) := fun A =>
-    ((transformOverQc h4 h5 hFA f₁ f₂ hf₁ M).obj A).property
+    ((transformOverQc f₁ f₂ hf₁ M).obj A).property
   have hN : ∀ A : (Dqc Y₁).FullSubcategory,
       Dqc Y₂ (((Dqc Y₁).ι ⋙ transformOver f₁ f₂ N.obj).obj A) := fun A =>
-    ((transformOverQc h4 h5 hFA f₁ f₂ hf₁ N).obj A).property
+    ((transformOverQc f₁ f₂ hf₁ N).obj A).property
   have i1 : NatTrans.CommShift ((Dqc Y₂).liftCompιIso _ hM).hom ℤ := inferInstance
   have i2 : NatTrans.CommShift
       (Functor.whiskerLeft (Dqc Y₁).ι (transformOverMap f₁ f₂ w.hom)) ℤ := inferInstance

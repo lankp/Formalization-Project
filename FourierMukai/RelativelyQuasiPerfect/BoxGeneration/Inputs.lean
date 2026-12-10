@@ -10,7 +10,7 @@ import FourierMukai.BaseChange.Inputs
 The one AxiomMath theorem outside the `FourierMukaiSpaces` import closure that
 `FourierMukai/RelativelyQuasiPerfect/BoxGeneration/BoxProduct.lean` (GL26 Lemma 5.4,
 `lem:neeman2023cor5_10`) uses and that no earlier `Inputs.lean` provides.  Conventions of
-`FourierMukai/AlgebraicSpace/Inputs.lean` (CLAUDE.md rule 2, `results/STACKS_POLICY.md`): the
+`results/STACKS_POLICY.md` (CLAUDE.md rule 2, `results/STACKS_POLICY.md`): the
 statement is AxiomMath's verbatim, and `FourierMukaiFull` discharges it by the AxiomMath declaration
 named in its docstring.
 

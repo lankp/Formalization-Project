@@ -2,9 +2,13 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Duality.Basic
+import FourierMukai.Mates.Qcqs
+import FourierMukai.RelativelyQuasiPerfect.Bounded
+import FourierMukai.RelativelyQuasiPerfect.PushforwardInternalHom
 import FourierMukaiSpaces
 import FourierMukai.BaseChange.Discharge
-import FourierMukai.AlgebraicSpace.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.Duality.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.Coherence
@@ -20,7 +24,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DetectingBoundedBelow
 Guisado Villalgordo–Lank (GL26), §5.  The five tagged inputs of
 `FourierMukai/RelativelyQuasiPerfect/Inputs.lean` are proved here by the AxiomMath/Stacks
 declarations they name (commit `f56a316`).  Then, with every input proved (the other inputs from
-`FourierMukai/AlgebraicSpace/Discharge.lean`, `BaseChange.lean`, `LP26Inputs.lean`, `Duality.lean`,
+`FourierMukai/AlgebraicSpace/DqcFunctors.lean`, `BaseChange.lean`, `LP26Inputs.lean`,
+`Duality.lean`,
 `InternalHom.lean`), Lemmas 5.9 and 5.3 hold.
 
 ## Main definitions
@@ -123,11 +128,10 @@ def pushQcQcHomUpperTimesIso_unconditional {hZ : B.Contains (⊤_ Scheme.{u})} {
     {QX : D B S hS X ⥤ (Spaces.Dqc X).FullSubcategory} (adjX : (Spaces.Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Spaces.Dqc Y).FullSubcategory} (adjY : (Spaces.Dqc Y).ι ⊣ QY)
     (E : (Spaces.Dqc Y).FullSubcategory) :
-    upperTimes (tag08FA B S hS) (tag0E55 B S hS) f hf ⋙ qcHom adjY E ⋙
-        Spaces.pushQc (tag08FA B S hS) f hf.qc hf.qs ≅
-      qcHom adjX ((Spaces.pushQc (tag08FA B S hS) f hf.qc hf.qs).obj E) :=
-  QuasiPerfect.pushQcQcHomUpperTimesIso (tag08IN B S hS) (tag08F4 B S hS) (tag08F5 B S hS) (tag08FA
-      B S hS)
+    upperTimes (tag0E55 B S hS) f hf ⋙ qcHom adjY E ⋙
+        Spaces.pushQc f hf.qc hf.qs ≅
+      qcHom adjX ((Spaces.pushQc f hf.qc hf.qs).obj E) :=
+  QuasiPerfect.pushQcQcHomUpperTimesIso (tag08IN B S hS)
     (tag0E55 B S hS) f hf adjX adjY E
 
 /-- **Lemma 5.9** (`lem:neeman23lem5_3`) at one object `P ∈ D_qc(X)`, unconditional. -/
@@ -137,11 +141,11 @@ def pushQcQcHomUpperTimesIsoApp_unconditional {hZ : B.Contains (⊤_ Scheme.{u})
     {QX : D B S hS X ⥤ (Spaces.Dqc X).FullSubcategory} (adjX : (Spaces.Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Spaces.Dqc Y).FullSubcategory} (adjY : (Spaces.Dqc Y).ι ⊣ QY)
     (E : (Spaces.Dqc Y).FullSubcategory) (P : (Spaces.Dqc X).FullSubcategory) :
-    (Spaces.pushQc (tag08FA B S hS) f hf.qc hf.qs).obj
-        ((qcHom adjY E).obj ((upperTimes (tag08FA B S hS) (tag0E55 B S hS) f hf).obj P)) ≅
-      (qcHom adjX ((Spaces.pushQc (tag08FA B S hS) f hf.qc hf.qs).obj E)).obj P :=
-  QuasiPerfect.pushQcQcHomUpperTimesIsoApp (tag08IN B S hS) (tag08F4 B S hS) (tag08F5 B S hS)
-    (tag08FA B S hS) (tag0E55 B S hS) f hf adjX adjY E P
+    (Spaces.pushQc f hf.qc hf.qs).obj
+        ((qcHom adjY E).obj ((upperTimes (tag0E55 B S hS) f hf).obj P)) ≅
+      (qcHom adjX ((Spaces.pushQc f hf.qc hf.qs).obj E)).obj P :=
+  QuasiPerfect.pushQcQcHomUpperTimesIsoApp (tag08IN B S hS)
+    (tag0E55 B S hS) f hf adjX adjY E P
 
 /-! ### Lemma 5.3 -/
 
@@ -152,7 +156,7 @@ def pushQcQcHomUpperTimesIsoApp_unconditional {hZ : B.Contains (⊤_ Scheme.{u})
 theorem isQuasiPerfect_tensorObj_of_perf_unconditional {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     {E Q : D B S hS Y} (hE : IsQuasiPerfect f E) (hQ : Spaces.Perf Y Q) :
     IsQuasiPerfect f (tensorObj E Q) :=
-  QuasiPerfect.isQuasiPerfect_tensorObj_of_perf (tag08F5 B S hS) (perfectQcoh B S hS) (tag09JB B S
+  QuasiPerfect.isQuasiPerfect_tensorObj_of_perf (perfectQcoh B S hS) (tag09JB B S
       hS) f hE hQ
 
 /-- **Lemma 5.3**, claim (2) (`lem:quasi-perfect_bounded`), as stated in GL26 (any `P ∈ D^b_qc(X)`),
@@ -164,9 +168,8 @@ theorem dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE_unconditional {hZ : B.Contai
     (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y} (hE : IsQuasiPerfect f E)
     (hpc : IsPseudoCoherent Y E) (P : (Spaces.Dqc X).FullSubcategory) {a b : ℤ}
     (haP : P.obj.IsGE a) (hbP : P.obj.IsLE b) :
-    Dbqc Y (sheafHomObj E ((upperTimes (tag08FA B S hS) (tag0E55 B S hS) f hf).obj P).obj) :=
-  QuasiPerfect.dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE (tag08FA B S hS) (tag0E55 B S hS)
-      (tag08F5 B S hS)
+    Dbqc Y (sheafHomObj E ((upperTimes (tag0E55 B S hS) f hf).obj P).obj) :=
+  QuasiPerfect.dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE (tag0E55 B S hS)
     (tag0A8A B S hS) (tag08FABound B S hS) (qcohTruncLE B S hS) (perfectQcoh B S hS)
     (tag09M8 B S hS) (tag09MB B S hS) (perfectBoundedAbove B S hS) (tag0GFH B S hS)
     (tag0GFIQuasiPerfect B S hS) f hf hXqc hE hpc P haP hbP
@@ -180,10 +183,9 @@ theorem dbqc_sheafHomObj_upperTimes_structureSheafQc_unconditional {hZ : B.Conta
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y} (hE : IsQuasiPerfect f E)
     (hpc : IsPseudoCoherent Y E) :
-    Dbqc Y (sheafHomObj E ((upperTimes (tag08FA B S hS) (tag0E55 B S hS) f hf).obj
+    Dbqc Y (sheafHomObj E ((upperTimes (tag0E55 B S hS) f hf).obj
       (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj) :=
-  QuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc (tag08FA B S hS) (tag0E55 B S hS)
-      (tag08F5 B S hS)
+  QuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc (tag0E55 B S hS)
     (tag0A8A B S hS) (tag08FABound B S hS) (qcohTruncLE B S hS) (perfectQcoh B S hS)
     (tag09M8 B S hS) (tag09MB B S hS) (perfectBoundedAbove B S hS) (tag0GFH B S hS)
     (tag0GFIQuasiPerfect B S hS) (structureSheafQcoh B S hS) f hf hXqc hE hpc
@@ -202,11 +204,11 @@ theorem isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc {hZ : B.Contain
     (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y} (hE : IsQuasiPerfect f E)
     (hpc : IsPseudoCoherent Y E) (hY : Statements.IsNoetherianSpace hZ Y)
     (hω : DerivedCategoryB.derivedCategoryB (coh Y)
-      ((upperTimes (tag08FA B S hS) (tag0E55 B S hS) f hf).obj
+      ((upperTimes (tag0E55 B S hS) f hf).obj
         (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj) :
-    IsPseudoCoherent Y (sheafHomObj E ((upperTimes (tag08FA B S hS) (tag0E55 B S hS) f hf).obj
+    IsPseudoCoherent Y (sheafHomObj E ((upperTimes (tag0E55 B S hS) f hf).obj
       (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj) := by
-  obtain ⟨N, hN⟩ := QuasiPerfect.upperTimes_isGE (tag08FA B S hS) (tag0E55 B S hS)
+  obtain ⟨N, hN⟩ := QuasiPerfect.upperTimes_isGE (tag0E55 B S hS)
     (tag08FABound B S hS) (qcohTruncLE B S hS) f hf hXqc
   have hge := hN (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X) 0
     (DerivedCategory.instIsGEObjSingleFunctor _ _)
@@ -224,9 +226,9 @@ theorem dbCoh_sheafHomObj_upperTimes_structureSheafQc {hZ : B.Contains (⊤_ Sch
     (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y} (hE : IsQuasiPerfect f E)
     (hpc : IsPseudoCoherent Y E) (hY : Statements.IsNoetherianSpace hZ Y)
     (hω : DerivedCategoryB.derivedCategoryB (coh Y)
-      ((upperTimes (tag08FA B S hS) (tag0E55 B S hS) f hf).obj
+      ((upperTimes (tag0E55 B S hS) f hf).obj
         (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj) :
-    DbCoh Y (sheafHomObj E ((upperTimes (tag08FA B S hS) (tag0E55 B S hS) f hf).obj
+    DbCoh Y (sheafHomObj E ((upperTimes (tag0E55 B S hS) f hf).obj
       (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj) :=
   ⟨dbqc_sheafHomObj_upperTimes_structureSheafQc_unconditional f hf hXqc hE hpc,
     isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc f hf hXqc hE hpc hY hω⟩

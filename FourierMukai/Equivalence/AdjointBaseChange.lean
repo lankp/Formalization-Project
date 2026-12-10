@@ -2,6 +2,8 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Mates.MonoidalPseudofunctor
+import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukai.Equivalence.Ascent
 import FourierMukai.Equivalence.Induced
 import FourierMukai.BaseChange.MorphismOfAdjoints
@@ -26,7 +28,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   left mate `λ^K` of `α^{K'}` is an isomorphism.  From Lemma 10.2 for `K'` and the categorical
   `isIso_mateEquiv_symm_of_isIso`.
 * GL26 Lemma 3.2 (`lem:quasi-affine_is_conservative`) is the premise
-  `Conservative.QuasiAffinePushConservativeStatement` (proved in `FourierMukaiFull`,
+  `RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional` (proved in
+  `FourierMukaiFull`,
   `isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`).
 * `ascent_dqc`: if `Φ_K` is fully faithful (an equivalence) on `D_qc`, so is `Φ_{L(t')^*K}`.
 * **`AscentDbCohQuasiAffineStatement`, `ascent_dbCoh_quasiAffine_fullyFaithful`,
@@ -57,7 +60,8 @@ right adjoint of `Φ_{L(t')^*K}` is invertible when `Φ_K` is fully faithful (re
   (`FourierMukai/Equivalence/Cube.lean`).
 * Proposition 10.12 takes GL26's hypotheses (`K ∈ D_qc` pseudo-coherent, relatively perfect over
   each `Y_i`, `t` quasi-affine, Setup 2.20).
-* Lemma 3.2 is a premise `Conservative.QuasiAffinePushConservativeStatement`, stated as
+* Lemma 3.2 is a premise
+`RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`, stated as
   `SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional` proves it (no
   quasi-compactness of `X`).
 
@@ -168,8 +172,7 @@ def swapCube {C₀ : Type*} [Category C₀] (C : FMCube C₀) : FMCube C₀ wher
 
 section Proposition105
 
-variable (h4 : Tag08F4Input B S hS) (h5 : Tag08F5Input B S hS) (hFA : Tag08FAInput B S hS)
-  (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS)
+variable (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS) (hIN : Tag08INInput B S hS)
 
@@ -198,18 +201,18 @@ theorem isIso_mateEquiv_symm_alphaQc (C : FMCube (AlgebraicSpaces B S hS)) (hC :
     (hC' : PushQcqs (swapCube C)) {K K' : D B S hS C.Y₁₂} (hK : Dqc C.Y₁₂ K)
     (hK' : Dqc C.Y₁₂ K') (hfl₁ : IsFlat B S hS C.f'₁.hom) (hfl₂ : IsFlat B S hS C.f'₂.hom)
     (hqc : IsQuasiCompact B S hS C.t'.hom) (hqs : IsQuasiSeparated B S hS C.t'.hom)
-    (adj : PhiQc h4 h5 hFA hC hK ⊣ PhiQc h4 h5 hFA hC' hK')
-    (adj' : PhiTQc h4 h5 hFA hC hK ⊣ PhiTQc h4 h5 hFA hC' hK') :
-    IsIso ((mateEquiv adj adj').symm (alphaQc h4 h5 hFA hC' hK')) := by
-  obtain ⟨-, hβ, hmate⟩ := isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat h4 h5 hFA hC' hK' hF hA
+    (adj : PhiQc hC hK ⊣ PhiQc hC' hK')
+    (adj' : PhiTQc hC hK ⊣ PhiTQc hC' hK') :
+    IsIso ((mateEquiv adj adj').symm (alphaQc hC' hK')) := by
+  obtain ⟨-, hβ, hmate⟩ := isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat hC' hK' hF hA
       h08IR hTF hTS hIN hfl₂
     hfl₁ hqc hqs
-  have hβ' : IsIso (mateEquiv (adjQc h4 hFA (swapCube C).t₁ hC'.qc_t₁ hC'.qs_t₁)
-      (adjQc h4 hFA (swapCube C).t₂ hC'.qc_t₂ hC'.qs_t₂) (alphaQc h4 h5 hFA hC' hK')) := by
+  have hβ' : IsIso (mateEquiv (adjQc (swapCube C).t₁ hC'.qc_t₁ hC'.qs_t₁)
+      (adjQc (swapCube C).t₂ hC'.qc_t₂ hC'.qs_t₂) (alphaQc hC' hK')) := by
     rw [hmate]
     exact hβ
-  exact isIso_mateEquiv_symm_of_isIso adj adj' (adjQc h4 hFA (swapCube C).t₂ hC'.qc_t₂ hC'.qs_t₂)
-    (adjQc h4 hFA (swapCube C).t₁ hC'.qc_t₁ hC'.qs_t₁) (alphaQc h4 h5 hFA hC' hK') hβ'
+  exact isIso_mateEquiv_symm_of_isIso adj adj' (adjQc (swapCube C).t₂ hC'.qc_t₂ hC'.qs_t₂)
+    (adjQc (swapCube C).t₁ hC'.qc_t₁ hC'.qs_t₁) (alphaQc hC' hK') hβ'
 
 end Proposition105
 
@@ -234,13 +237,12 @@ def AscentDbCohQuasiAffineStatement (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS :
       ∀ equiv : Bool, FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) →
         FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K)
 
-variable (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
+variable (h08F3 : Supported.Tag08F3Input B S hS)
   (h09M8 : LP26.Tag09M8Input B S hS) (hsuppT : Supported.SupportTriangulatedInput B S hS)
   (h0AEC : Supported.Tag0AECInput B S hS) (h0AED : Supported.Tag0AEDInput B S hS)
   (h0E55 : Duality.Tag0E55Input B S hS)
   (h0CR4 : Tag0CR4Input B S hS)
   (h312 : Properness.PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
-  (h4 : Tag08F4Input B S hS) (h5 : Tag08F5Input B S hS)
   (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (h08IK : LP26.Tag08IKInput B S hS) (h08IKp : Properness.Tag08IKInput B S hS)
   (hPq : LP26.PerfectQcohInput B S hS)
@@ -250,7 +252,7 @@ variable (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS)
-  (hFA : Tag08FAInput B S hS) (h08FAb : LP26.Tag08FABoundInput B S hS)
+  (h08FAb : LP26.Tag08FABoundInput B S hS)
   (hIN : Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (hLE : Perfectness.AffinePushforwardLEInput B S hS) (hGE : Perfectness.PushforwardGEInput B S hS)
   (hGEt : Perfectness.PerfectTensorGEInput B S hS) (hLEt : Perfectness.PerfectTensorLEInput B S hS)
@@ -259,7 +261,6 @@ variable (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS) (h073B2 : LP26.Tag073BTwoInput B S hS)
   (hsrc : LP26.QuasiCompactSourceInput B S hS)
-  (h32 : Conservative.QuasiAffinePushConservativeStatement B S hS)
   (h44 : ∀ hZ, RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
   (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ T : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
@@ -267,7 +268,7 @@ variable (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
 set_option maxHeartbeats 800000 in
 -- the adjunctions and mates on the cube of Setup 2.20 are large terms
 set_option synthInstance.maxHeartbeats 400000 in
-include h06 h0E55 h0CR4 h4 h5 h073B hN hFA hIN hF hA h08IR hTF hTS h073B2 h32 in
+include h0E55 h0CR4 h073B hN hIN hF hA h08IR hTF hTS h073B2 in
 /-- **The ascent step of Proposition 10.12 on `D_qc`** (module docstring of
 `FourierMukai/Equivalence/Ascent.lean`): in Setup 2.20 with `t` quasi-affine, if `Φ_K` is fully
 faithful (resp. an equivalence) on `D_qc`, so is `Φ_{L(t')^*K}`.  From Lemmas 6.11, 10.1, 10.2
@@ -289,12 +290,12 @@ theorem ascent_dqc (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
   have hWT := isNoetherianSpace_of_isProperHom hN hZ
     (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) hY₂T
     (isProperHom_snd (isProperHom_snd hf₁))
-  have := Dqc_isTriangulated h06 Y₁
-  have := Dqc_isTriangulated h06 Y₂
-  have := Dqc_isTriangulated h06 (pullback f₁ t)
-  have := Dqc_isTriangulated h06 (pullback f₂ t)
-  have := Dqc_isTriangulated h06 (pullback f₁ f₂)
-  have := Dqc_isTriangulated h06 (pullback (pullback.snd f₁ t) (pullback.snd f₂ t))
+  have := Dqc_isTriangulated Y₁
+  have := Dqc_isTriangulated Y₂
+  have := Dqc_isTriangulated (pullback f₁ t)
+  have := Dqc_isTriangulated (pullback f₂ t)
+  have := Dqc_isTriangulated (pullback f₁ f₂)
+  have := Dqc_isTriangulated (pullback (pullback.snd f₁ t) (pullback.snd f₂ t))
   have hC : PushQcqs (setupCube f₁ f₂ t) :=
     ⟨Kernels.isQuasiCompact_of_isProper (isProperHom_snd hf₁),
       Kernels.isQuasiSeparated_of_isProper (isProperHom_snd hf₁),
@@ -302,16 +303,16 @@ theorem ascent_dqc (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
       Kernels.isQuasiSeparated_of_isProper (isProperHom_snd (isProperHom_snd hf₁)),
       h073B hZ Y₁.2 hY₁.2.1 hY₁T.1 _, h073B2 hZ (pullback f₁ t).2 hY₁T.2.1 _,
       h073B hZ Y₂.2 hY₂.2.1 hY₂T.1 _, h073B2 hZ (pullback f₂ t).2 hY₂T.2.1 _⟩
-  obtain ⟨hα, hβ, hmate⟩ := isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat h4 h5 hFA hC hKq hF hA
+  obtain ⟨hα, hβ, hmate⟩ := isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat hC hKq hF hA
       h08IR hTF hTS hIN
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂) hfl₁)
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂).flip hfl₂)
     (h073B hZ (pullback f₁ f₂).2 hW.2.1 hWT.1 _)
     (h073B2 hZ (pullback (pullback.snd f₁ t) (pullback.snd f₂ t)).2 hWT.2.1 _)
-  let pp₁ := adjQc h4 hFA (setupCube f₁ f₂ t).t₁ hC.qc_t₁ hC.qs_t₁
-  let pp₂ := adjQc h4 hFA (setupCube f₁ f₂ t).t₂ hC.qc_t₂ hC.qs_t₂
-  have hα' : ∀ X, IsIso ((alphaQc h4 h5 hFA hC hKq).app X) := fun X => inferInstance
-  have hβ' : ∀ X, IsIso ((mateEquiv pp₁ pp₂ (alphaQc h4 h5 hFA hC hKq)).app X) := by
+  let pp₁ := adjQc (setupCube f₁ f₂ t).t₁ hC.qc_t₁ hC.qs_t₁
+  let pp₂ := adjQc (setupCube f₁ f₂ t).t₂ hC.qc_t₂ hC.qs_t₂
+  have hα' : ∀ X, IsIso ((alphaQc hC hKq).app X) := fun X => inferInstance
+  have hβ' : ∀ X, IsIso ((mateEquiv pp₁ pp₂ (alphaQc hC hKq)).app X) := by
     rw [hmate]
     exact fun X => inferInstance
   have hqa₁ : IsQuasiAffineHom (pullback.fst f₁ t) := IsQuasiAffineHom.of_isPullback
@@ -319,56 +320,59 @@ theorem ascent_dqc (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
   have hqa₂ : IsQuasiAffineHom (pullback.fst f₂ t) := IsQuasiAffineHom.of_isPullback
     (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f₂ t).flip) ht
   have hcons₁ : ∀ Y : (Dqc (pullback f₁ t)).FullSubcategory,
-      IsZero ((pushQcP hFA (setupCube f₁ f₂ t).t₁ hC.qc_t₁ hC.qs_t₁).obj Y) → IsZero Y :=
+      IsZero ((pushQcP (setupCube f₁ f₂ t).t₁ hC.qc_t₁ hC.qs_t₁).obj Y) → IsZero Y :=
     fun Y hY => IsZero.of_full_of_faithful_of_isZero (Dqc _).ι Y
-      (h32 hZ _ hqa₁ hY₁T.1 hY₁T.2.1 hY₁.2.1 Y.obj Y.property ((Dqc _).ι.map_isZero hY))
+      (RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional hZ _ hqa₁
+        hY₁T.1 hY₁T.2.1 hY₁.2.1 Y.obj Y.property ((Dqc _).ι.map_isZero hY))
   have hcons₂ : ∀ Y : (Dqc (pullback f₂ t)).FullSubcategory,
-      IsZero ((pushQcP hFA (setupCube f₁ f₂ t).t₂ hC.qc_t₂ hC.qs_t₂).obj Y) → IsZero Y :=
+      IsZero ((pushQcP (setupCube f₁ f₂ t).t₂ hC.qc_t₂ hC.qs_t₂).obj Y) → IsZero Y :=
     fun Y hY => IsZero.of_full_of_faithful_of_isZero (Dqc _).ι Y
-      (h32 hZ _ hqa₂ hY₂T.1 hY₂T.2.1 hY₂.2.1 Y.obj Y.property ((Dqc _).ι.map_isZero hY))
+      (RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional hZ _ hqa₂
+        hY₂T.1 hY₂T.2.1 hY₂.2.1 Y.obj Y.property ((Dqc _).ι.map_isZero hY))
   have hp₁T := BaseChangeAdjoints.isQcqsHom_fst hZ (pullback.snd f₁ t) (pullback.snd f₂ t) hY₁T hWT
     (isProperHom_snd hf₂)
   have hp₂T := BaseChangeAdjoints.isQcqsHom_snd hZ (pullback.snd f₁ t) (pullback.snd f₂ t) hY₂T hWT
     (isProperHom_snd hf₁)
   let KT : (Dqc (pullback (pullback.snd f₁ t) (pullback.snd f₂ t))).FullSubcategory :=
-    ⟨baseChangeKernel f₁ f₂ t K, h4 _ K hKq⟩
-  let adj' : PhiTQc h4 h5 hFA hC hKq ⊣ _ := BaseChangeAdjoints.transformAdj h4 h5 hFA h0E55
+    ⟨baseChangeKernel f₁ f₂ t K,
+      AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hKq⟩
+  let adj' : PhiTQc hC hKq ⊣ _ := BaseChangeAdjoints.transformAdj h0E55
     (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
     (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) hp₁T.qc hp₁T.qs hp₂T
     (coheratorAdj h0CR4 hZ _ hWT.1 hWT.2.1) KT
-  have : (pullQcP h4 (setupCube f₁ f₂ t).t₁).CommShift ℤ :=
-    inferInstanceAs ((pullQc h4 (pullback.fst f₁ t)).CommShift ℤ)
-  have : (pullQcP h4 (setupCube f₁ f₂ t).t₂).CommShift ℤ :=
-    inferInstanceAs ((pullQc h4 (pullback.fst f₂ t)).CommShift ℤ)
-  have : (pullQcP h4 (setupCube f₁ f₂ t).t₁).Additive :=
-    inferInstanceAs ((pullQc h4 (pullback.fst f₁ t)).Additive)
-  have : (pullQcP h4 (setupCube f₁ f₂ t).t₂).Additive :=
-    inferInstanceAs ((pullQc h4 (pullback.fst f₂ t)).Additive)
+  have : (pullQcP (setupCube f₁ f₂ t).t₁).CommShift ℤ :=
+    inferInstanceAs ((pullQc (pullback.fst f₁ t)).CommShift ℤ)
+  have : (pullQcP (setupCube f₁ f₂ t).t₂).CommShift ℤ :=
+    inferInstanceAs ((pullQc (pullback.fst f₂ t)).CommShift ℤ)
+  have : (pullQcP (setupCube f₁ f₂ t).t₁).Additive :=
+    inferInstanceAs ((pullQc (pullback.fst f₁ t)).Additive)
+  have : (pullQcP (setupCube f₁ f₂ t).t₂).Additive :=
+    inferInstanceAs ((pullQc (pullback.fst f₂ t)).Additive)
   have : (Dqc Y₂).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived Y₂
   have : (Dqc (pullback f₂ t)).IsClosedUnderIsomorphisms :=
     Supported.isClosedUnderIsomorphisms_qcohDerived _
-  let e : PhiQc h4 h5 hFA hC hKq ⋙ (Dqc Y₂).ι ≅ (Dqc Y₁).ι ⋙ transformOver f₁ f₂ K := Iso.refl _
-  let e' : PhiTQc h4 h5 hFA hC hKq ⋙ (Dqc (pullback f₂ t)).ι ≅
+  let e : PhiQc hC hKq ⋙ (Dqc Y₂).ι ≅ (Dqc Y₁).ι ⋙ transformOver f₁ f₂ K := Iso.refl _
+  let e' : PhiTQc hC hKq ⋙ (Dqc (pullback f₂ t)).ι ≅
       (Dqc (pullback f₁ t)).ι ⋙ fibreTransform f₁ f₂ t K := Iso.refl _
   refine ⟨fun h => ?_, fun h => ?_⟩
   · obtain ⟨_, _⟩ := (fullyFaithfulOn_iff_of_forall (fun X => X.property) (fun Y => Y.property)).1
       ((fullyFaithfulOn_iff_of_iso e le_rfl).1 h)
     exact (fullyFaithfulOn_iff_of_iso e' le_rfl).2
       ((fullyFaithfulOn_iff_of_forall (fun X => X.property) (fun Y => Y.property)).2
-        (fullyFaithful_of_mates pp₁ pp₂ (alphaQc h4 h5 hFA hC hKq) hα' hβ' hcons₁ adj'))
-  · have : (PhiQc h4 h5 hFA hC hKq).IsEquivalence :=
+        (fullyFaithful_of_mates pp₁ pp₂ (alphaQc hC hKq) hα' hβ' hcons₁ adj'))
+  · have : (PhiQc hC hKq).IsEquivalence :=
       (isEquivalenceOn_iff_of_forall (fun X => X.property) (fun Y => Y.property)).1
         ((isEquivalenceOn_iff_of_iso e le_rfl le_rfl).1 h)
-    have hΦ' : (PhiTQc h4 h5 hFA hC hKq).IsEquivalence :=
-      isEquivalence_of_mates pp₁ pp₂ (alphaQc h4 h5 hFA hC hKq) hα' hβ' hcons₁ hcons₂ adj'
+    have hΦ' : (PhiTQc hC hKq).IsEquivalence :=
+      isEquivalence_of_mates pp₁ pp₂ (alphaQc hC hKq) hα' hβ' hcons₁ hcons₂ adj'
     exact (isEquivalenceOn_iff_of_iso e' le_rfl le_rfl).2
       ((isEquivalenceOn_iff_of_forall (fun X => X.property) (fun Y => Y.property)).2 hΦ')
 
 set_option synthInstance.maxHeartbeats 400000 in
 -- instances on the triangulated subcategories `D_qc` of the fibre products
-include h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312 h4 h5 h08H4 h08IK h08IKp hPq
-  h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA
-  h08IR hTF hTS h073B2 hsrc h32 h44 in
+include h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312 h08H4 h08IK h08IKp hPq
+  h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA
+  h08IR hTF hTS h073B2 hsrc h44 in
 /-- **Proposition 10.12** (`prop:ascending`), both cases: the fully faithful case, and the
 equivalence case from Corollary 9.4.  Proof: Lemma 10.9 over `S'` (`D^b_coh` ⇒ `D_qc`, which
 needs no Corollary 9.4), the ascent on `D_qc` (`ascent_dqc`), and Lemma 10.9 over `T` for
@@ -389,31 +393,33 @@ theorem ascent_dbCoh_quasiAffine_core (hS' : IsNoetherianSpace hZ S') (hT : IsNo
   have hY₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
   have hY₁T := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ t) hT (isProperHom_snd hf₁)
   have hY₂T := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₂ t) hT (isProperHom_snd hf₂)
-  have hbase := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
-      h312 h4 h5
-    h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA h08FAb hIN hO
+  have hbase := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
+      h312
+    h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN hO
     hLE hGE hGEt hLEt hpp hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
   have hfl₁T : IsFlatHom (pullback.snd f₁ t) :=
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t) hfl₁
   have hfl₂T : IsFlatHom (pullback.snd f₂ t) :=
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₂ t) hfl₂
-  have h1T := isRelPerfOverFst_baseChangeKernel h4 h5 hFA h08FAb h08IR hIN hZ h073B h073B2 hsrc
+  have h1T := isRelPerfOverFst_baseChangeKernel h08FAb h08IR hIN hZ h073B h073B2 hsrc
     (h44 hZ) hTF hTS hN f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h1
-  have h2T := isRelPerfOverSnd_baseChangeKernel h4 h5 hFA h08FAb h08IR hIN hZ h073B h073B2 hsrc
+  have h2T := isRelPerfOverSnd_baseChangeKernel h08FAb h08IR hIN hZ h073B h073B2 hsrc
     (h44 hZ) hTF hTS hN f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h2
-  have hTl := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
-      h312 h4 h5
-    h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA h08FAb hIN hO
+  have hTl := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
+      h312
+    h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN hO
     hLE hGE hGEt hLEt hpp hZ (pullback.snd f₁ t) (pullback.snd f₂ t) hT hY₁T hY₂T
-    (isProperHom_snd hf₁) hfl₁T (isProperHom_snd hf₂) hfl₂T (h4 _ K hKq) (h08H4 _ K hKpc) h1T h2T
-  have hasc := ascent_dqc h06 h0E55 h0CR4 h4 h5 h073B hN hFA hIN hF hA h08IR hTF hTS h073B2 h32 hZ
+    (isProperHom_snd hf₁) hfl₁T (isProperHom_snd hf₂) hfl₂T
+      (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hKq)
+      (h08H4 _ K hKpc) h1T h2T
+  have hasc := ascent_dqc h0E55 h0CR4 h073B hN hIN hF hA h08IR hTF hTS h073B2 hZ
     f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht hKq
   exact ⟨fun h => (hTl.1.out 1 2).1 (hasc.1 ((hbase.1.out 1 2).2 h)),
     fun h94 h => ((hTl.2.2 h94).out 1 2).1 (hasc.2 (hbase.2.1 h))⟩
 
-include h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312 h4 h5 h08H4 h08IK h08IKp hPq
-  h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA
-  h08IR hTF hTS h073B2 hsrc h32 h44 in
+include h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312 h08H4 h08IK h08IKp hPq
+  h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA
+  h08IR hTF hTS h073B2 hsrc h44 in
 /-- **Proposition 10.12** (`prop:ascending`), **fully faithful case**: in Setup 2.20 with `t`
 quasi-affine, for `K ∈ D_qc` pseudo-coherent and relatively perfect over each `Y_i`, if `Φ_K` is
 fully faithful on `D^b_coh` then so is `Φ_{L(t')^*K}`.  From tagged AxiomMath inputs and the
@@ -426,22 +432,21 @@ theorem ascent_dbCoh_quasiAffine_fullyFaithful (hS' : IsNoetherianSpace hZ S')
     (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K)
     (h : FullyFaithfulOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K)) :
     FullyFaithfulOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K) :=
-  (ascent_dbCoh_quasiAffine_core h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312 h4 h5 h08H4
-    h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA h08FAb hIN hO hLE hGE
-    hGEt hLEt hpp hF hA h08IR hTF hTS h073B2 hsrc h32 h44 hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht hKq
+  (ascent_dbCoh_quasiAffine_core h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312 h08H4
+    h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN hO hLE hGE
+    hGEt hLEt hpp hF hA h08IR hTF hTS h073B2 hsrc h44 hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht hKq
     hKpc h1 h2).1 h
 
 end Proposition1012
 
 section Statement
 
-variable (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
+variable (h08F3 : Supported.Tag08F3Input B S hS)
   (h09M8 : LP26.Tag09M8Input B S hS) (hsuppT : Supported.SupportTriangulatedInput B S hS)
   (h0AEC : Supported.Tag0AECInput B S hS) (h0AED : Supported.Tag0AEDInput B S hS)
   (h0E55 : Duality.Tag0E55Input B S hS)
   (h0CR4 : Tag0CR4Input B S hS)
   (h312 : Properness.PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
-  (h4 : Tag08F4Input B S hS) (h5 : Tag08F5Input B S hS)
   (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (h08IK : LP26.Tag08IKInput B S hS) (h08IKp : Properness.Tag08IKInput B S hS)
   (hPq : LP26.PerfectQcohInput B S hS)
@@ -451,7 +456,7 @@ variable (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS)
-  (hFA : Tag08FAInput B S hS) (h08FAb : LP26.Tag08FABoundInput B S hS)
+  (h08FAb : LP26.Tag08FABoundInput B S hS)
   (hIN : Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (hLE : Perfectness.AffinePushforwardLEInput B S hS) (hGE : Perfectness.PushforwardGEInput B S hS)
   (hGEt : Perfectness.PerfectTensorGEInput B S hS) (hLEt : Perfectness.PerfectTensorLEInput B S hS)
@@ -460,12 +465,11 @@ variable (h06 : Tag06UQInput B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS) (h073B2 : LP26.Tag073BTwoInput B S hS)
   (hsrc : LP26.QuasiCompactSourceInput B S hS)
-  (h32 : Conservative.QuasiAffinePushConservativeStatement B S hS)
   (h44 : ∀ hZ, RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
 
-include h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312 h4 h5 h08H4 h08IK h08IKp hPq
-  h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA
-  h08IR hTF hTS h073B2 hsrc h32 h44 in
+include h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312 h08H4 h08IK h08IKp hPq
+  h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN hO hLE hGE hGEt hLEt hpp hF hA
+  h08IR hTF hTS h073B2 hsrc h44 in
 /-- **Proposition 10.12** (`prop:ascending`), as stated, from Corollary 9.4 (`h94`, used only for
 "an equivalence"; proved in `FourierMukaiFull`, `rightAdjointPreservesDbCoh_unconditional`, which
 gives the statement as printed, `ascent_dbCoh_quasiAffine_unconditional`); the fully faithful
@@ -474,9 +478,9 @@ theorem ascent_dbCoh_quasiAffine_of_rightAdjoint_dbCoh (h94 :
     BaseChangeAdjoints.RightAdjointPreservesDbCohStatement B S hS) :
     AscentDbCohQuasiAffineStatement B S hS :=
   fun hZ _ _ _ _ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht _ hKq hKpc h1 h2 equiv h => by
-    have hc := ascent_dbCoh_quasiAffine_core h06 h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312 h4
-      h5 h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft hFA h08FAb hIN
-      hO hLE hGE hGEt hLEt hpp hF hA h08IR hTF hTS h073B2 hsrc h32 h44 hZ f₁ f₂ t hS' hT hf₁ hfl₁
+    have hc := ascent_dbCoh_quasiAffine_core h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4 h312
+      h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN
+      hO hLE hGE hGEt hLEt hpp hF hA h08IR hTF hTS h073B2 hsrc h44 hZ f₁ f₂ t hS' hT hf₁ hfl₁
       hf₂ hfl₂ ht hKq hKpc h1 h2
     cases equiv
     · exact hc.1 h

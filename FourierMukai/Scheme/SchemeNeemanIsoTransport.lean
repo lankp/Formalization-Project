@@ -72,7 +72,6 @@ noncomputable def derivedRestrictionEquivalence {X Y : Scheme.{u}} (e : X ≅ Y)
     Derived X ≌ Derived Y :=
   derivedEquivalence (moduleRestrictionEquivalence e)
 
-
 noncomputable instance derivedRestrictionEquivalence_functor_additive
     {X Y : Scheme.{u}} (e : X ≅ Y) :
     (derivedRestrictionEquivalence e).functor.Additive := by
@@ -242,7 +241,6 @@ noncomputable def supportedDerivedRestrictionEquivalence {X Y : Scheme.{u}}
     DqcSupported X (isoPreimageClosed e Z) ≌ DqcSupported Y Z :=
   (derivedRestrictionEquivalence e).congrFullSubcategory
     (isDQCohSupported_inverseImage e Z)
-
 
 noncomputable instance supportedDerivedRestrictionEquivalence_functor_additive
     {X Y : Scheme.{u}} (e : X ≅ Y) (Z : TopologicalSpace.Closeds Y) :

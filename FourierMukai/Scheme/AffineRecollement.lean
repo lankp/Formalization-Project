@@ -180,7 +180,6 @@ noncomputable abbrev derivedRestrictionScalarsFactors (A : Type u) [CommRing A] 
           (ComplexShape.up ℤ) ⋙ DerivedCategory.Q :=
   (ModuleCat.restrictScalars (algebraMap A (Away A f))).mapDerivedCategoryFactors
 
-
 universe vC uC vD uD
 
 /-- An adjunction between additive functors induces an adjunction degreewise on
@@ -243,7 +242,6 @@ noncomputable def derivedExtensionRestrictionAdjunction (A : Type u) [CommRing A
     DerivedCategory.Q
       (HomologicalComplex.quasiIso (ModuleCat.{u} (Away A f)) (ComplexShape.up ℤ))
     (derivedExtensionScalars A f) (derivedRestrictionScalars A f)
-
 
 /-- A map between modules over a localization is automatically linear over the
 localization.  Thus restriction of scalars is full; faithfulness is already in
@@ -336,8 +334,6 @@ noncomputable instance derivedRestrictionScalarsFaithful (A : Type u) [CommRing 
     (derivedRestrictionScalars A f).Faithful :=
   (derivedRestrictionScalarsFullyFaithful A f).faithful
 
-
-
 /-- Derived extension of scalars commutes with shifts (proved degreewise). -/
 noncomputable instance derivedExtensionScalars_commShift (A : Type u) [CommRing A] (f : A) :
     (derivedExtensionScalars A f).CommShift ℤ := by
@@ -376,7 +372,6 @@ noncomputable instance derivedRestrictionScalars_exact (A : Type u) [CommRing A]
   change (ModuleCat.restrictScalars (algebraMap A (Away A f))).mapDerivedCategory.IsTriangulated
   infer_instance
 
-
 /-- Extension of scalars to `A[1/f]` kills every `f`-power-torsion module. -/
 lemma isZero_extendScalars_of_powerTorsion (A : Type u) [CommRing A] (f : A)
     (M : ModuleCat.{u} A) (hM : PowerTorsion A f M) :
@@ -407,7 +402,6 @@ lemma isZero_extendScalars_of_powerTorsion (A : Type u) [CommRing A] (f : A)
   let : Subsingleton ((ModuleCat.extendScalars (algebraMap A (Away A f))).obj M) :=
     ⟨fun x y ↦ (hz x).trans (hz y).symm⟩
   exact ModuleCat.isZero_of_subsingleton _
-
 
 /-- Exact extension of scalars makes a complex acyclic in degree `n` whenever
 its `n`-th homology is `f`-power torsion. -/
@@ -632,9 +626,7 @@ theorem toRecollement_jShriek : I.toRecollement.jShriek = affineDZι A f := rfl
 
 end AffineRecollementInput
 
-
 /-! ## Axiom audit -/
-
 
 end
 end RelativeFM
