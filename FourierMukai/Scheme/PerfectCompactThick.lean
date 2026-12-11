@@ -38,21 +38,6 @@ theorem isCompactAb_of_perf (A : Type u) [CommRing A]
     (hX : Perf A X) : IsCompactAb X :=
   perf_le_isCompactAb A hA X hX
 
-/-- The regular generator in the quasicoherent affine derived category is
-compact if the ordinary regular module is. -/
-theorem isCompactAb_qcRingObject (A : CommRingCat.{u})
-    (hA : IsCompactAb (ringObject A)) : IsCompactAb (qcRingObject A) := by
-  have h : IsCompactAb ((affineDerivedEquivalence A).functor.obj (ringObject A)) :=
-    isCompactAb_leftAdjoint_obj' (affineDerivedEquivalence A).toAdjunction hA
-      (fun _ => inferInstance)
-  exact isCompactAb_of_iso (affineDerivedRingObjectIso A) h
-
-/-- Compactness of the whole thick envelope in the quasicoherent affine model,
-again assuming only compactness of the ordinary regular module. -/
-theorem qcThickGenerated_le_isCompactAb (A : CommRingCat.{u})
-    (hA : IsCompactAb (ringObject A)) : qcThickGenerated A ≤ compactObjectProperty _ :=
-  triangEnvelope_singleton_le_compact (isCompactAb_qcRingObject A hA)
-
 /-- The affine thick envelope of the structure sheaf is compact as soon as the
 structure sheaf in degree zero is compact in the ambient derived category. -/
 theorem affineThickGenerated_le_isCompactAb (A : CommRingCat.{u})
@@ -74,8 +59,6 @@ theorem isCompactAb_of_isPerfect_affine (A : CommRingCat.{u})
 
 #print axioms perf_le_isCompactAb
 #print axioms isCompactAb_of_perf
-#print axioms isCompactAb_qcRingObject
-#print axioms qcThickGenerated_le_isCompactAb
 #print axioms affineThickGenerated_le_isCompactAb
 #print axioms isCompactAb_of_isPerfect_affine
 

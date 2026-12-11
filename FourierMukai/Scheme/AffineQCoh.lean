@@ -36,11 +36,8 @@ From it: `affineRingCohomologyEquivalence A : D(A-Mod) ≌ D_qc(Spec A)`,
 shifts, and is triangulated modulo the Serre closure of quasicoherent sheaves.
 `quasicoherentCohomology_eq_isDQCoh` identifies the two renderings of `D_qc`.
 
-Supporting results, proved: a general unbounded cohomology comparison for exact
-derived functors, additivity of exact derived functors via the localization, and
-`preservesFiniteLimits_tilde_of_isClosedUnderSubobjects`, so that subobject
-closure of quasicoherent sheaves (AF1) discharges the `tilde` exactness field
-through `affineDerivedGammaInputOfSubobjects`.
+Supporting results, proved: a general unbounded cohomology comparison for exact derived
+functors, and additivity of exact derived functors via the localization.
 -/
 
 @[expose] public section
@@ -116,8 +113,7 @@ noncomputable instance mapDerivedCategory_additive
 /-- **Defined, assuming the supplied exactness instance.** The functor on
 unbounded derived categories induced by `M ↦ M^~`. Finite colimits are
 preserved because `tilde` is a left adjoint. The remaining exactness instance
-is supplied by Stacks Lemma 26.5.4 (Tag 01HV), or proved from quasicoherent
-subobject closure by `preservesFiniteLimits_tilde_of_isClosedUnderSubobjects`. -/
+is supplied by Stacks Lemma 26.5.4 (Tag 01HV). -/
 noncomputable def affineDerivedTilde (A : CommRingCat.{u})
     [PreservesFiniteLimits (tilde.functor A)] :
     DerivedCategory (ModuleCat.{u} A) ⥤ DerivedCategory (Spec A).Modules :=
@@ -140,32 +136,6 @@ noncomputable instance affineDerivedTilde_isTriangulated (A : CommRingCat.{u})
     [PreservesFiniteLimits (tilde.functor A)] : (affineDerivedTilde A).IsTriangulated := by
   change (tilde.functor A).mapDerivedCategory.IsTriangulated
   infer_instance
-
-/-- **Proved.** If quasicoherent sheaves on `Spec A` are closed under
-subobjects, then affine `tilde` preserves finite limits.  Consequently the
-Serre-class input of Stacks 01LA also discharges the exactness input 01HV.
-
-The argument is purely categorical.  Subobject closure gives kernel closure;
-hence the inclusion of `QCModules A` into all sheaves preserves kernels and
-therefore finite limits.  Its precomposition with the equivalence
-`tildeEquiv.functor` is `tilde.functor`. -/
-theorem preservesFiniteLimits_tilde_of_isClosedUnderSubobjects (A : CommRingCat.{u})
-    [(quasiCoherent (Spec A)).IsClosedUnderSubobjects] :
-    PreservesFiniteLimits (tilde.functor A) := by
-  let _ : (quasiCoherent (Spec A)).IsClosedUnderKernels := inferInstance
-  let _ : HasFiniteProducts ((quasiCoherent (Spec A)).FullSubcategory) :=
-    qcModulesHasFiniteProducts A
-  let _ : HasBinaryBiproducts ((quasiCoherent (Spec A)).FullSubcategory) :=
-    HasBinaryBiproducts.of_hasBinaryProducts
-  let _ : HasEqualizers ((quasiCoherent (Spec A)).FullSubcategory) :=
-    Preadditive.hasEqualizers_of_hasKernels
-  let _ : ∀ {X Y : (quasiCoherent (Spec A)).FullSubcategory} (f : X ⟶ Y),
-      PreservesLimit (parallelPair f 0) (quasiCoherent (Spec A)).ι :=
-    fun f => (quasiCoherent (Spec A)).preservesKernels_ι f
-  change PreservesFiniteLimits
-    ((tildeEquiv (R := A)).functor ⋙ (quasiCoherent (Spec A)).ι)
-  exact @comp_preservesFiniteLimits _ _ _ _ _ _ _ _ (by infer_instance)
-    (Functor.preservesFiniteLimits_of_preservesKernels (quasiCoherent (Spec A)).ι)
 
 /-- **Proved.** Derived affine `tilde` lands in complexes with quasicoherent
 cohomology. This uses exactness, not derived acyclicity: termwise `tilde`
@@ -216,29 +186,6 @@ structure AffineDerivedGammaInput (A : CommRingCat.{u}) where
     ∀ (E : DerivedCategory (Spec A).Modules), QuasicoherentCohomology A E →
       ∀ (n : ℤ), IsIso ((DerivedCategory.homologyFunctor (Spec A).Modules n).map
         (adjunction.counit.app E))
-
-/-- **Proved constructor.** Build the comparison input from subobject closure
-of quasicoherent sheaves, without separately supplying exactness of `tilde`.
-The remaining arguments retain their Stacks 079W/08D4/01XB meanings. -/
-noncomputable def affineDerivedGammaInputOfSubobjects (A : CommRingCat.{u})
-    [(quasiCoherent (Spec A)).IsClosedUnderSubobjects]
-    (RΓ : DerivedCategory (Spec A).Modules ⥤ DerivedCategory (ModuleCat.{u} A))
-    (adjunction : letI := preservesFiniteLimits_tilde_of_isClosedUnderSubobjects A
-      affineDerivedTilde A ⊣ RΓ)
-    (unit_cohomology : letI := preservesFiniteLimits_tilde_of_isClosedUnderSubobjects A
-      ∀ (M : DerivedCategory (ModuleCat.{u} A)) (n : ℤ),
-        IsIso ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).map
-          (adjunction.unit.app M)))
-    (counit_cohomology : letI := preservesFiniteLimits_tilde_of_isClosedUnderSubobjects A
-      ∀ (E : DerivedCategory (Spec A).Modules), QuasicoherentCohomology A E →
-        ∀ (n : ℤ), IsIso ((DerivedCategory.homologyFunctor (Spec A).Modules n).map
-          (adjunction.counit.app E))) :
-    AffineDerivedGammaInput A where
-  tildeExact := preservesFiniteLimits_tilde_of_isClosedUnderSubobjects A
-  RΓ := RΓ
-  adjunction := adjunction
-  unit_cohomology := unit_cohomology
-  counit_cohomology := counit_cohomology
 
 /-- **Proved constructor.**  The same input with the Stacks 01HV field, exactness
 of affine `tilde`, filled in from `QCohSerre.preservesFiniteLimits_tildeFunctor`,
@@ -308,32 +255,10 @@ over quasicoherence of every derived cohomology sheaf. -/
 theorem quasicoherentCohomology_eq_isDQCoh (A : CommRingCat.{u}) :
     QuasicoherentCohomology A = IsDQCoh (Spec A) := rfl
 
-/-- **Proved instance.** The affine quasicoherent-cohomology property is closed
-under isomorphisms, by transport of `isDQCoh_isClosedUnderIsomorphisms`. -/
-instance quasicoherentCohomology_isClosedUnderIsomorphisms (A : CommRingCat.{u}) :
-    (QuasicoherentCohomology A).IsClosedUnderIsomorphisms := by
-  rw [quasicoherentCohomology_eq_isDQCoh]
-  infer_instance
-
-/-- **Proved instance.** Zero belongs to the affine quasicoherent-cohomology
-property. -/
-instance quasicoherentCohomology_containsZero (A : CommRingCat.{u}) :
-    (QuasicoherentCohomology A).ContainsZero := by
-  rw [quasicoherentCohomology_eq_isDQCoh]
-  infer_instance
-
 /-- **Proved instance.** The affine quasicoherent-cohomology property is stable
 under integer shifts. -/
 instance quasicoherentCohomology_isStableUnderShift (A : CommRingCat.{u}) :
     (QuasicoherentCohomology A).IsStableUnderShift ℤ := by
-  rw [quasicoherentCohomology_eq_isDQCoh]
-  infer_instance
-
-/-- **Proved instance, conditional on AF1's Serre-class fact.** The affine
-quasicoherent-cohomology property is triangulated. -/
-instance quasicoherentCohomology_isTriangulated (A : CommRingCat.{u})
-    [(quasiCoherent (Spec A)).IsSerreClass] :
-    (QuasicoherentCohomology A).IsTriangulated := by
   rw [quasicoherentCohomology_eq_isDQCoh]
   infer_instance
 
@@ -358,16 +283,6 @@ noncomputable instance affineRingCohomologyEquivalence_functor_commShift
     (A : CommRingCat.{u}) (I : AffineDerivedGammaInput A) :
     (affineRingCohomologyEquivalence A I).functor.CommShift ℤ := by
   letI := I.tildeExact
-  dsimp only [affineRingCohomologyEquivalence]
-  infer_instance
-
-/-- **Proved instance, conditional on AF1's Serre-class fact.** The ring
-comparison functor is triangulated. -/
-noncomputable instance affineRingCohomologyEquivalence_functor_isTriangulated
-    (A : CommRingCat.{u}) (I : AffineDerivedGammaInput A)
-    [(quasiCoherent (Spec A)).IsSerreClass] :
-    (affineRingCohomologyEquivalence A I).functor.IsTriangulated := by
-  let := I.tildeExact
   dsimp only [affineRingCohomologyEquivalence]
   infer_instance
 

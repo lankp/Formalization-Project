@@ -114,14 +114,6 @@ noncomputable def affineDZStandardTStructure (A : Type u) [CommRing A] (f : A) :
     TStructure (AffineDZ A f) :=
   (AffineIsSupported A f).tStructure (AffineD.standardTStructure A)
 
-@[simp] lemma affineDZStandardTStructure_le (A : Type u) [CommRing A] (f : A)
-    (X : AffineDZ A f) (n : ℤ) :
-    (affineDZStandardTStructure A f).le n X = (AffineD.standardTStructure A).le n X.obj := rfl
-
-@[simp] lemma affineDZStandardTStructure_ge (A : Type u) [CommRing A] (f : A)
-    (X : AffineDZ A f) (n : ℤ) :
-    (affineDZStandardTStructure A f).ge n X = (AffineD.standardTStructure A).ge n X.obj := rfl
-
 end
 end RelativeFM.Recollement.AssemblyM6
 

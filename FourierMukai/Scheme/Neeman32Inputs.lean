@@ -104,11 +104,6 @@ theorem smallAffine_neeman_3_2_i (A : Type u) [CommRing A]
 
 /-! ### The large-Hom model -/
 
-/-- The canonical small-Hom model of `D(A-Mod)`, built from the proved
-Spaltenstein replacements. -/
-abbrev CanonicalSmallAffineD (A : Type u) [CommRing A] : Type (u + 1) :=
-  SmallAffineD A (Spaltenstein.affineSpaltensteinInput A)
-
 section Large
 
 /-- **Neeman 2024, Theorem 3.2(ii)**, affine case, large-Hom model: `A[0]` is a
@@ -189,15 +184,16 @@ namespace RelativeFM.Neeman32Inputs
 
 open RelativeWeakApprox CategoryTheory CategoryTheory.Limits OpenClosedCompletionW3
 
-example (h09 : Tag09SRPaper (CanonicalSmallAffineD ℤ)) :
-    ∀ X : CanonicalSmallAffineD ℤ,
+example (h09 : Tag09SRPaper (SmallAffineD ℤ (Spaltenstein.affineSpaltensteinInput ℤ))) :
+    ∀ X : SmallAffineD ℤ (Spaltenstein.affineSpaltensteinInput ℤ),
       IsCompactAb X ↔ SmallPerf ℤ (Spaltenstein.affineSpaltensteinInput ℤ) X :=
   smallAffine_neeman_3_2_i ℤ _ h09
 
 /-- The hypothesis is not vacuous in the sense that its antecedent holds:
 the canonical small model has `u`-small coproducts and `A[0]` there is compact and
 detects zero, so `h09` is used at a genuine instance. -/
-example : Nonempty (HasCoproducts.{0} (CanonicalSmallAffineD ℤ)) ∧
+example :
+    Nonempty (HasCoproducts.{0} (SmallAffineD ℤ (Spaltenstein.affineSpaltensteinInput ℤ))) ∧
     IsCompactAb (smallRingObject ℤ (Spaltenstein.affineSpaltensteinInput ℤ)) ∧
     IsPaperGenerator (smallRingObject ℤ (Spaltenstein.affineSpaltensteinInput ℤ)) :=
   ⟨⟨smallAffineHasCoproducts ℤ _⟩, NeemanM1.smallRingObject_isCompactAb ℤ _,

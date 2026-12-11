@@ -8,12 +8,10 @@ import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
 /-!
 # K-projective resolutions
 
-This file proves the bounded-above part of Spaltenstein's resolution theorem.  If
-`C` is abelian with enough projectives and `K` is strictly bounded above by `d`,
-then `boundedAbove K d` is a K-projective resolution of `K`, represented by a
-strictly `≤ d` complex of projectives.  It also proves mapping-cone closure,
-projective resolutions of single objects, and the corresponding derived-coproduct
-statement for families of bounded-above complexes.
+K-projective complexes form a triangulated subcategory of the homotopy category, closed under
+mapping cones (`isKProjective_mappingCone`), and, in an abelian category with enough
+projectives, a complex strictly bounded above by `d` has a quasi-isomorphic complex of
+projectives strictly bounded above by `d` (`exists_projective_resolution_of_isStrictlyLE`).
 
 The proof resolves the opposite complex by Mathlib's bounded-below injective
 resolution (`CochainComplex.Plus.modelCategoryQuillen.exists_quasiIso_injective`),
@@ -65,18 +63,7 @@ lemma isKProjective_mappingCone {K L : CochainComplex C ℤ} (f : K ⟶ L)
   · exact (mem_kProjective_iff K).2 inferInstance
   · exact (mem_kProjective_iff L).2 inferInstance
 
-/-- A usual projective resolution gives a K-projective resolution of an object placed
-in cohomological degree zero. -/
-noncomputable def singleZero (X : C) [HasProjectiveResolution X] :
-    DerivedCoproducts.KProjectiveResolution
-      (DerivedCategory.Q.obj ((CochainComplex.singleFunctor C 0).obj X)) :=
-  let P := CategoryTheory.projectiveResolution X
-  { complex := P.cochainComplex
-    isKProjective := CochainComplex.isKProjective_of_projective P.cochainComplex 0
-    iso := asIso (DerivedCategory.Q.map P.π') }
-
 #print axioms RelativeFM.KProjectiveResolution.isKProjective_mappingCone
-#print axioms RelativeFM.KProjectiveResolution.singleZero
 
 end
 
@@ -137,13 +124,6 @@ open CategoryTheory CategoryTheory.Limits
 variable {C : Type u} [Category.{v} C] [Abelian C]
 variable {ι ι' : Type*} {c : ComplexShape ι} {c' : ComplexShape ι'}
 variable {K L : HomologicalComplex C c'} (φ : K ⟶ L) (e : c.Embedding c')
-
-lemma HomologicalComplex.restrictionXIso_hom_comp_restrictionMap [e.IsRelIff]
-    {i : ι} {i' : ι'} (hi : e.f i = i') :
-    (K.restrictionXIso e hi).hom ≫ φ.f i' =
-      (HomologicalComplex.restrictionMap φ e).f i ≫ (L.restrictionXIso e hi).hom := by
-  rw [HomologicalComplex.restrictionMap_f' φ e hi]
-  simp
 
 /-- Restriction along a surjective embedding preserves and reflects quasi-isomorphisms
 in each degree. -/
@@ -261,26 +241,7 @@ open CategoryTheory CategoryTheory.Limits
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/-- A bounded-above complex has a K-projective resolution, computed by a bounded-above
-complex of projective objects. -/
-noncomputable def boundedAbove [EnoughProjectives C] [HasDerivedCategory C]
-    (K : CochainComplex C ℤ) (d : ℤ) [K.IsStrictlyLE d] :
-    DerivedCoproducts.KProjectiveResolution (DerivedCategory.Q.obj K) :=
-  let H := exists_projective_resolution_of_isStrictlyLE K d
-  let P := H.choose
-  let π : P ⟶ K := H.choose_spec.choose
-  let hπ : QuasiIso π := H.choose_spec.choose_spec.1
-  let hP : P.IsStrictlyLE d := H.choose_spec.choose_spec.2.1
-  let hproj : ∀ n, Projective (P.X n) := H.choose_spec.choose_spec.2.2
-  letI : QuasiIso π := hπ
-  letI : P.IsStrictlyLE d := hP
-  letI (n : ℤ) : Projective (P.X n) := hproj n
-  { complex := P
-    isKProjective := CochainComplex.isKProjective_of_projective P d
-    iso := asIso (DerivedCategory.Q.map π) }
-
 #print axioms RelativeFM.KProjectiveResolution.exists_projective_resolution_of_isStrictlyLE
-#print axioms RelativeFM.KProjectiveResolution.boundedAbove
 #print axioms CochainComplex.quasiIso_unop_opEquivalence_inverse_map_iff
 
 end RelativeFM.KProjectiveResolution
@@ -293,15 +254,5 @@ universe w u v
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 variable {ι : Type w} (K : ι → CochainComplex C ℤ) (d : ι → ℤ)
-
-/-- Coproducts of bounded-above complexes exist in the derived category. The bounds
-may vary with the summand; no unbounded Spaltenstein replacement is needed. -/
-theorem hasCoproductQObjOfIsStrictlyLE [EnoughProjectives C] [HasDerivedCategory C]
-    [HasCoproductsOfShape ι C] [∀ i, (K i).IsStrictlyLE (d i)] :
-    HasCoproduct (fun i ↦ DerivedCategory.Q.obj (K i)) :=
-  DerivedCoproducts.hasCoproductOfKProjectiveResolutions _
-    (fun i ↦ boundedAbove (K i) (d i))
-
-#print axioms RelativeFM.KProjectiveResolution.hasCoproductQObjOfIsStrictlyLE
 
 end RelativeFM.KProjectiveResolution

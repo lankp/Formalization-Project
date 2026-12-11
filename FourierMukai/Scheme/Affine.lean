@@ -11,9 +11,8 @@ import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 # The affine model `D(A-Mod)` of LP26 Theorem 1.1
 
 `AffineD A` is `D(A-Mod)`, the affine model of `D_qc(Spec A)`, with its canonical
-`t`-structure, together with the two vanishing predicates of LP26 Theorem 1.1
-(`thm:weak_approx_via_gluing`) in that model (`AffineEventualSelfVanishing`,
-`AffineCompactHomZeroAtTop`).
+`t`-structure, together with the vanishing predicate of LP26 Theorem 1.1
+(`thm:weak_approx_via_gluing`) in that model (`AffineCompactHomZeroAtTop`).
 
 The paper forms of the affine Theorem 1.1 endpoints are the `Paper*` endpoints.
 -/
@@ -45,16 +44,9 @@ def AffineD.standardTStructure (A : Type u) [CommRing A] :
     TStructure (AffineD A) :=
   DerivedCategory.TStructure.t
 
-/-- The eventual positive self-Hom vanishing of an object of `D(A-Mod)`, in the
-sign convention of Lank--Pauwels Theorem 1.1. -/
-def AffineEventualSelfVanishing {A : Type u} [CommRing A] (G : AffineD A) : Prop :=
-  EventuallyHomZero G G
-
 /-- Pairwise eventual positive Hom vanishing for compact objects of
-`D(A-Mod)`.  For rings this is *proved* unconditionally
-(`AffineMain.perf_eventuallyHomZero`, via the thick envelope of the regular
-module); in the Stacks form of the general statement it is Tag 09MB, with
-compacts = perfect from Tag 0AED. -/
+`D(A-Mod)`.  In the Stacks form of the general statement it is Tag 09MB, with compacts =
+perfect from Tag 0AED. -/
 def AffineCompactHomZeroAtTop (A : Type u) [CommRing A] : Prop :=
   CompactHomZeroAtTop (AffineD A)
 

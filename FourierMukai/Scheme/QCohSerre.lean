@@ -182,49 +182,8 @@ noncomputable instance moduleSpecΓFunctor_preservesZeroMorphisms (R : CommRingC
     (moduleSpecΓFunctor (R := R)).PreservesZeroMorphisms :=
   Functor.preservesZeroMorphisms_of_preserves_terminal_object
 
-/-- An epimorphism between quasicoherent sheaves on an affine scheme is
-surjective on global sections.  The proof uses only `tildeEquiv`, not an
-unformalized affine-cohomology vanishing theorem. -/
-theorem moduleSpecΓFunctor_map_surjective_of_epi_of_isQuasicoherent
-    {R : CommRingCat.{u}} {M N : (Spec R).Modules}
-    (f : M ⟶ N) [Epi f] [M.IsQuasicoherent] [N.IsQuasicoherent] :
-    Function.Surjective ((moduleSpecΓFunctor (R := R)).map f) := by
-  let P := SheafOfModules.isQuasicoherent (Spec R).ringCatSheaf
-  let F : P.FullSubcategory := ⟨M, inferInstance⟩
-  let G : P.FullSubcategory := ⟨N, inferInstance⟩
-  let g : F ⟶ G := ObjectProperty.homMk f
-  have hg : Epi g := by
-    have hg_hom : g.hom = f := ObjectProperty.homMk_hom (X := F) (Y := G) f
-    apply P.ι.epi_of_epi_map
-    rw [ObjectProperty.ι_map, hg_hom]
-    exact (inferInstance : Epi f)
-  have hΓ : Epi ((tildeEquiv (R := R)).inverse.map g) := Functor.map_epi _ g
-  have hmap : (tildeEquiv (R := R)).inverse.map g =
-      (moduleSpecΓFunctor (R := R)).map f := by
-    exact congrArg (moduleSpecΓFunctor (R := R)).map
-      (ObjectProperty.homMk_hom (X := F) (Y := G) f)
-  rw [hmap] at hΓ
-  exact (ModuleCat.epi_iff_surjective _).mp hΓ
-
 attribute [local instance] moduleSpecΓFunctor_preservesZeroMorphisms
   moduleSpecΓFunctor_preservesFiniteLimits moduleSpecΓFunctor_isRightAdjoint
-
-/-- Global sections preserve a short exact sequence whose middle and right
-terms are quasicoherent on `Spec R`. -/
-theorem shortExact_map_moduleSpecΓFunctor_of_isQuasicoherent
-    {R : CommRingCat.{u}} {S : ShortComplex (Spec R).Modules}
-    (hS : S.ShortExact) [S.X₂.IsQuasicoherent] [S.X₃.IsQuasicoherent]
-    [(moduleSpecΓFunctor (R := R)).PreservesZeroMorphisms] :
-    (S.map (moduleSpecΓFunctor (R := R))).ShortExact := by
-  have : (moduleSpecΓFunctor (R := R)).Additive :=
-    (moduleSpecΓFunctor (R := R)).additive_of_preserves_binary_products
-  have h := (Functor.preservesFiniteLimits_iff_forall_exact_map_and_mono
-    (moduleSpecΓFunctor (R := R))).mp inferInstance S hS
-  have : Epi S.g := hS.epi_g
-  have hΓ : Epi ((moduleSpecΓFunctor (R := R)).map S.g) :=
-    (ModuleCat.epi_iff_surjective _).mpr
-      (moduleSpecΓFunctor_map_surjective_of_epi_of_isQuasicoherent S.g)
-  exact { exact := h.1, mono_f := h.2, epi_g := hΓ }
 
 /-! ## Kernels and cokernels -/
 
@@ -403,19 +362,6 @@ theorem isDQCohTriangulatedOfExtensionInput (X : Scheme.{u})
     (h : QuasicoherentExtensionInput X) : (IsDQCoh X).IsTriangulated := by
   let _ := h.extensionClosed
   infer_instance
-
-/-- Direct mapping-cone form of `isDQCohTriangulatedOfExtensionInput`.
-Given a morphism between objects with quasicoherent cohomology, there is a
-distinguished cocone whose cone again has quasicoherent cohomology. -/
-theorem isDQCoh_exists_coneOfExtensionInput (X : Scheme.{u})
-    (h : QuasicoherentExtensionInput X) {E F : Derived X} (f : E ⟶ F)
-    (hE : IsDQCoh X E) (hF : IsDQCoh X F) :
-    ∃ (Z : Derived X) (b : F ⟶ Z) (c : Z ⟶ E⟦(1 : ℤ)⟧),
-      IsDQCoh X Z ∧ Triangle.mk f b c ∈ distTriang (Derived X) := by
-  let _ := h.extensionClosed
-  obtain ⟨Z, hZ, b, c, hT⟩ :=
-    (IsDQCoh X).distinguished_cocone_triangle f hE hF
-  exact ⟨Z, b, c, hZ, hT⟩
 
 /-! ### Axiom audit -/
 

@@ -44,16 +44,7 @@ theorem affine_hasCoproducts_of_spaltenstein
     HasCoproducts.{w} (AffineD A) := by
   exact DerivedCoproducts.hasCoproductsOfKProjectiveReplacementData H
 
-/-- Concrete partial result: with Spaltenstein replacements alone, universe-zero
-coproducts in `D(A-Mod)` are constructed, since Mathlib has the corresponding
-underlying module coproduct instance. This is not the larger row-10 universe. -/
-theorem affine_hasCoproducts_zero_of_spaltenstein
-    (A : Type u) [CommRing A] (H : AffineSpaltensteinInput A) :
-    HasCoproducts.{0} (AffineD A) :=
-  affine_hasCoproducts_of_spaltenstein A H
-
 #print axioms RelativeFM.affine_hasCoproducts_of_spaltenstein
-#print axioms RelativeFM.affine_hasCoproducts_zero_of_spaltenstein
 
 end
 

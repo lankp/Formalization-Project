@@ -150,15 +150,6 @@ noncomputable def koszulSupportedPaperDataOfH0Cover'
     (supportedGenerator_isCompactAb A a hAc)
     (supportedGenerator_isPaperGenerator A a) hcover
 
-/-- Existence form of the sharpened principal supported reduction. -/
-theorem koszulSupported_satisfiesPaperWA_of_h0Cover'
-    (A : Type u) [CommRing A] (a : A)
-    (hAc : IsCompactAb (ringObject A))
-    (hcover : ClosedSupportNeemanM4.PrincipalSupportedH0Cover A a
-      (supportedGenerator A a) 2) :
-    PaperM2.SatisfiesPaperWA (AffineDZ A a) :=
-  ⟨koszulSupportedPaperDataOfH0Cover' A a hAc hcover⟩
-
 end
 
 end RelativeFM.AffineSupportedBaseM1
@@ -168,4 +159,3 @@ end RelativeFM.AffineSupportedBaseM1
 #print axioms RelativeFM.AffineSupportedBaseM1.supportedGenerator_isPaperGenerator
 #print axioms RelativeFM.AffineSupportedBaseM1.isCompactAb_of_fullyFaithful
 #print axioms RelativeFM.AffineSupportedBaseM1.supportedGenerator_isCompactAb
-#print axioms RelativeFM.AffineSupportedBaseM1.koszulSupported_satisfiesPaperWA_of_h0Cover'

@@ -164,21 +164,6 @@ lemma filteredStep_map [EnoughProjectives C]
   exact inr_stageMap' ((filteredResolution F n).map ≫ F.step n)
     (filteredExtension F n).g
 
-/-- The K-projective cokernel complex of the successor inclusion. -/
-noncomputable def filteredCokernel [EnoughProjectives C]
-    {A : CochainComplex C ℤ} (F : BoundedAboveFiltration A) (n : ℕ) :
-    CochainComplex C ℤ := (filteredExtension F n).Q⟦(1 : ℤ)⟧
-
-instance [EnoughProjectives C]
-    {A : CochainComplex C ℤ} (F : BoundedAboveFiltration A) (n : ℕ) :
-    (filteredExtension F n).Q.IsKProjective := (filteredExtension F n).isKProjective
-
-instance [EnoughProjectives C]
-    {A : CochainComplex C ℤ} (F : BoundedAboveFiltration A) (n : ℕ) :
-    (filteredCokernel F n).IsKProjective := by
-  dsimp [filteredCokernel]
-  infer_instance
-
 /-- A degreewise retraction of the successor inclusion. -/
 noncomputable def filteredStepRetraction [EnoughProjectives C]
     {A : CochainComplex C ℤ} (F : BoundedAboveFiltration A) (n : ℕ) (i : ℤ) :

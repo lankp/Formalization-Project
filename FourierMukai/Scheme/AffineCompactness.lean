@@ -33,11 +33,6 @@ noncomputable def regularHomEvalAddEquiv (A : Type u) [CommRing A]
   right_inv x := by simp
   map_add' f g := rfl
 
-@[simp]
-lemma regularHomEvalAddEquiv_apply (A : Type u) [CommRing A]
-    (M : ModuleCat.{u} A) (f : ModuleCat.of A A ⟶ M) :
-    regularHomEvalAddEquiv A M f = f 1 := rfl
-
 /-- The explicit direct-sum cofan, after applying `Hom(A, -)`. -/
 noncomputable abbrev regularHomCofan (A : Type u) [CommRing A]
     {J : Type u} [DecidableEq J] (M : J → ModuleCat.{u} A) :

@@ -459,29 +459,6 @@ theorem exists_paperData
   exact ⟨SchemeOpenClosedGlueM3Smww27cuj.rebasePaperWeakApproximationDataTStructure
     W sD heq, rfl⟩
 
-/-- A frame is no stronger than the repository's existing open-endpoint
-setup: forgetting `approxU` (and keeping the compactness and zero detection of
-its generator) gives a frame with the same recollement, `t`-structures and
-generators. -/
-def ofPaperOpenEndpointSetup (S : SchemeTwoOpenM3.PaperOpenEndpointSetup DZ DX DU) :
-    OpenClosedFrame DZ DX DU where
-  R := S.R
-  tD := S.tD
-  tZ := S.tZ
-  tU := S.tU
-  GU := S.GU
-  GU_compact := S.approxU_G ▸ S.approxU.G_compact
-  GU_paperGenerates := S.approxU_G ▸ S.approxU.G_paperGenerates
-  G' := S.G'
-  G'_compact := S.G'_compact
-  G'_paperGenerates := S.G'_paperGenerates
-  m := S.m
-  jStar_G'_mem := S.jStar_G'_mem
-  normalized_biproduct := S.normalized_biproduct
-  tD_compactlyGenerated := S.tD_compactlyGenerated
-  tZ_compactlyGenerated := S.tZ_compactlyGenerated
-  tU_compactlyGenerated := S.tU_compactlyGenerated
-
 end OpenClosedFrame
 
 end Frame
@@ -554,4 +531,3 @@ end RelativeFM.OpenClosedCompletionW3
 #print axioms RelativeFM.OpenClosedCompletionW3.exists_paperData_at_generated
 #print axioms RelativeFM.OpenClosedCompletionW3.OpenClosedFrame.closedGenerator_compact
 #print axioms RelativeFM.OpenClosedCompletionW3.OpenClosedFrame.exists_paperData
-#print axioms RelativeFM.OpenClosedCompletionW3.OpenClosedFrame.ofPaperOpenEndpointSetup

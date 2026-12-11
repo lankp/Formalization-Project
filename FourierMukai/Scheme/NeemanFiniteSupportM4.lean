@@ -92,25 +92,6 @@ lemma idealPowerTorsion_span_singleton {A : Type u} [CommRing A] (f : A)
     obtain ⟨n, hn⟩ := h x
     exact ⟨n, (Ideal.mem_torsionOf_iff x (f ^ n)).mpr hn⟩
 
-/-- Support on the closed set cut out by a family is the intersection of the
-principal supports.  Finiteness is not needed for this set-theoretic fact. -/
-lemma idealPowerTorsion_span_range {A : Type u} [CommRing A] {ι : Type v}
-    (f : ι → A) {M : ModuleCat.{u} A} :
-    IdealPowerTorsion A (Ideal.span (Set.range f)) M ↔
-      ∀ i, PowerTorsion A (f i) M := by
-  constructor
-  · intro h i
-    rw [powerTorsion_iff]
-    intro x
-    exact h x (f i) (Ideal.subset_span ⟨i, rfl⟩)
-  · intro h
-    rw [idealPowerTorsion_iff_radical]
-    intro x
-    apply Ideal.span_le.mpr
-    rintro a ⟨i, rfl⟩
-    obtain ⟨n, hn⟩ := powerTorsion_iff.mp (h i) x
-    exact ⟨n, (Ideal.mem_torsionOf_iff x ((f i) ^ n)).mpr hn⟩
-
 /-- Ideal-supported modules contain a zero object. -/
 instance idealPowerTorsion_containsZero (A : Type u) [CommRing A] (I : Ideal A) :
     (IdealPowerTorsion A I).ContainsZero where
@@ -183,18 +164,6 @@ lemma affineIsSupportedIdeal_span_singleton (A : Type u) [CommRing A] (f : A) :
   ext X
   exact forall_congr' (fun _ => idealPowerTorsion_span_singleton f)
 
-/-- The support predicate for Neeman's finite family `f₁,…,fᵣ` is the
-intersection of the principal support predicates. -/
-lemma affineIsSupportedIdeal_span_range (A : Type u) [CommRing A]
-    {ι : Type v} (f : ι → A) (X : AffineD A) :
-    AffineIsSupportedIdeal A (Ideal.span (Set.range f)) X ↔
-      ∀ i, AffineIsSupported A (f i) X := by
-  constructor
-  · intro h i n
-    exact (idealPowerTorsion_span_range f).mp (h n) i
-  · intro h n
-    exact (idealPowerTorsion_span_range f).mpr (fun i => h i n)
-
 /-- Standard truncations preserve ideal-supported cohomology. -/
 lemma affineIsSupportedIdeal_truncLE {A : Type u} [CommRing A] (I : Ideal A)
     (X : AffineD A) (hX : AffineIsSupportedIdeal A I X) (n : ℤ) :
@@ -243,20 +212,13 @@ noncomputable def affineDZIdealStandardTStructure
     (affineDZIdealStandardTStructure A I).le n X =
       (AffineD.standardTStructure A).le n X.obj := rfl
 
-@[simp] lemma affineDZIdealStandardTStructure_ge
-    (A : Type u) [CommRing A] (I : Ideal A) (X : AffineDZIdeal A I) (n : ℤ) :
-    (affineDZIdealStandardTStructure A I).ge n X =
-      (AffineD.standardTStructure A).ge n X.obj := rfl
-
 end
 end RelativeFM.NeemanFiniteSupportM4
 
 #print axioms RelativeFM.NeemanFiniteSupportM4.idealPowerTorsion_iff_radical
 #print axioms RelativeFM.NeemanFiniteSupportM4.idealPowerTorsion_iff_support_subset_zeroLocus
 #print axioms RelativeFM.NeemanFiniteSupportM4.idealPowerTorsion_span_singleton
-#print axioms RelativeFM.NeemanFiniteSupportM4.idealPowerTorsion_span_range
 #print axioms RelativeFM.NeemanFiniteSupportM4.affineIsSupportedIdeal_span_singleton
-#print axioms RelativeFM.NeemanFiniteSupportM4.affineIsSupportedIdeal_span_range
 #print axioms RelativeFM.NeemanFiniteSupportM4.affineIsSupportedIdeal_truncLE
 #print axioms RelativeFM.NeemanFiniteSupportM4.affineIsSupportedIdeal_truncGE
 #print axioms RelativeFM.NeemanFiniteSupportM4.affineIsSupportedIdeal_hasInducedTStructure
@@ -335,23 +297,6 @@ theorem exists_supported_triangle_of_h0_epi {A : Type u} [CommRing A] (I : Ideal
   exact cone_mem_standard_le_neg_one_of_epi
     ((affineDZIdealι A I).mapTriangle.obj (Triangle.mk f g h)) hT hE hF
 
-/-- A supported approximation triangle with envelope control, assuming only a
-supported `H⁰`-cover by an object in the prescribed envelope. -/
-theorem exists_supported_approximation_triangle_of_h0_epi
-    {A : Type u} [CommRing A] (I : Ideal A) (G : AffineDZIdeal A I) (N : ℤ)
-    {E F : AffineDZIdeal A I} (f : E ⟶ F)
-    (hE : envelope G (-N) N E)
-    (hEb : (affineDZIdealStandardTStructure A I).le 0 E)
-    (hF : (affineDZIdealStandardTStructure A I).le 0 F)
-    [Epi ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map
-      ((affineDZIdealι A I).map f))] :
-    ∃ (D : AffineDZIdeal A I) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧),
-      Triangle.mk f g h ∈ distTriang (AffineDZIdeal A I) ∧
-        envelope G (-N) N E ∧
-        (affineDZIdealStandardTStructure A I).le (-1) D := by
-  obtain ⟨D, g, h, hT, hD⟩ := exists_supported_triangle_of_h0_epi I f hEb hF
-  exact ⟨D, g, h, hT, hE, hD⟩
-
 /-- Factor a map through the third term of a distinguished triangle when its
 composite with the first map vanishes.  For the Koszul triangle
 `A --f^n→ A → B_n`, this is precisely the principal Koszul factorization step. -/
@@ -369,7 +314,6 @@ end RelativeFM.NeemanFiniteSupportM4
 
 #print axioms RelativeFM.NeemanFiniteSupportM4.cone_mem_standard_le_neg_one_of_epi
 #print axioms RelativeFM.NeemanFiniteSupportM4.exists_supported_triangle_of_h0_epi
-#print axioms RelativeFM.NeemanFiniteSupportM4.exists_supported_approximation_triangle_of_h0_epi
 #print axioms RelativeFM.NeemanFiniteSupportM4.exists_factor_through_triangle_obj₃
 
 namespace RelativeFM.NeemanFiniteSupportM4
@@ -378,17 +322,6 @@ open CategoryTheory CategoryTheory.Limits
 open RelativeFM
 
 universe u
-
-/-- Closed support depends only on the radical of the defining ideal. -/
-lemma idealPowerTorsion_radical {A : Type u} [CommRing A] (I : Ideal A)
-    {M : ModuleCat.{u} A} :
-    IdealPowerTorsion A I.radical M ↔ IdealPowerTorsion A I M := by
-  rw [idealPowerTorsion_iff_radical, idealPowerTorsion_iff_radical]
-  constructor
-  · intro h x
-    exact Ideal.le_radical.trans (h x)
-  · intro h x
-    exact Ideal.radical_le_radical_iff.mpr (h x)
 
 /-- Support for a sum of ideals is the intersection of the two support classes. -/
 lemma idealPowerTorsion_sup {A : Type u} [CommRing A] (I J : Ideal A)
@@ -414,16 +347,7 @@ lemma affineIsSupportedIdeal_sup {A : Type u} [CommRing A] (I J : Ideal A)
   · intro h n
     exact (idealPowerTorsion_sup I J).mpr ⟨h.1 n, h.2 n⟩
 
-/-- At the level of object properties, replacing an ideal by its radical does
-not change the supported derived category. -/
-lemma affineIsSupportedIdeal_radical {A : Type u} [CommRing A] (I : Ideal A) :
-    AffineIsSupportedIdeal A I.radical = AffineIsSupportedIdeal A I := by
-  ext X
-  exact forall_congr' (fun _ => idealPowerTorsion_radical I)
-
 end RelativeFM.NeemanFiniteSupportM4
 
-#print axioms RelativeFM.NeemanFiniteSupportM4.idealPowerTorsion_radical
 #print axioms RelativeFM.NeemanFiniteSupportM4.idealPowerTorsion_sup
 #print axioms RelativeFM.NeemanFiniteSupportM4.affineIsSupportedIdeal_sup
-#print axioms RelativeFM.NeemanFiniteSupportM4.affineIsSupportedIdeal_radical

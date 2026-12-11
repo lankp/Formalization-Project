@@ -213,22 +213,9 @@ bounded cohomology (Tag 0BCJ), and 09MB then bounds the Hom.  The same statement
 for a full supported subcategory follows from the supported form of 0AED.
 Sources: https://stacks.math.columbia.edu/tag/09MB,
 https://stacks.math.columbia.edu/tag/0AED and
-https://stacks.math.columbia.edu/tag/0BCJ .
-
-For `X = Spec A` the vanishing half is **proved** here rather than assumed:
-`perf_eventuallyHomZero` in `FourierMukai/Scheme/AffineMain.lean` proves the
-ring analogue of 09MB for every commutative ring, with no input at all. -/
+https://stacks.math.columbia.edu/tag/0BCJ . -/
 def CompactHomZeroAtTop : Prop :=
   ∀ G G' : C, IsCompactAb G → IsCompactAb G' → EventuallyHomZero G G'
-
-omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] in
-/-- The self-vanishing of a compact object (Setup 4.4's `G'_eventual`) follows from
-the published pairwise vanishing statement.  This is only the logical
-specialization, not a formal proof of the geometric boundedness theorem. -/
-theorem eventuallyHomZero_self_of_compactHomZeroAtTop
-    (h : CompactHomZeroAtTop C) {G : C} (hG : IsCompactAb G) :
-    EventuallyHomZero G G :=
-  h G G hG hG
 
 end SchemeInputs
 

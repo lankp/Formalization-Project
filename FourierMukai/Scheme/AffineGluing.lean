@@ -197,13 +197,6 @@ noncomputable def derivedConnecting (A : Type u) [CommRing A] (f : A) :
   simp
   rfl
 
-lemma derivedShiftFactors_inv_app (A : Type u) [CommRing A] (f : A)
-    (K : CochainComplex (ModuleCat.{u} A) ℤ) :
-    (derivedShiftFactors A f).inv.app K =
-      (DerivedCategory.Q.commShiftIso (1 : ℤ)).hom.app ((complexFunctor A f).obj K) ≫
-        ((derivedFunctorFactors A f).inv.app K)⟦(1 : ℤ)⟧' := by
-  simp [derivedShiftFactors]
-
 /-- The candidate first gluing triangle in the derived category. -/
 noncomputable def derivedFirstTriangle (A : Type u) [CommRing A] (f : A)
     (X : AffineD A) : Triangle (AffineD A) :=
@@ -449,23 +442,6 @@ lemma supportedFirstTriangle_distinguished (A : Type u) [CommRing A] (f : A)
   isomorphic_distinguished _ (derivedFirstTriangle_distinguished A f X) _
     (supportedFirstTriangleIso A f jStar e X)
 
-/-- The kernel characterization for a supported factorization of explicit
-local cohomology. -/
-lemma supported_kernel (A : Type u) [CommRing A] (f : A)
-    (jStar : AffineD A ⥤ AffineDZ A f)
-    (e : jStar ⋙ affineDZι A f ≅ derivedFunctor A f) (X : AffineD A) :
-    Nonempty (jStar.obj X ≅ 0) ↔
-      ∃ Y : AffineD (Away A f),
-        Nonempty (X ≅ (derivedRestrictionScalars A f).obj Y) := by
-  rw [← derivedFunctor_kernel A f X]
-  constructor
-  · rintro ⟨z⟩
-    exact ⟨(e.app X).symm ≪≫ (affineDZι A f).mapIso z ≪≫
-      (affineDZι A f).mapZeroObject⟩
-  · rintro ⟨z⟩
-    exact ⟨(affineDZι A f).preimageIso
-      (e.app X ≪≫ z ≪≫ (affineDZι A f).mapZeroObject.symm)⟩
-
 #print axioms complexCounit
 #print axioms derivedCounit
 #print axioms complexConnecting
@@ -476,7 +452,6 @@ lemma supported_kernel (A : Type u) [CommRing A] (f : A)
 #print axioms derivedCounit_postcomp_bijective
 #print axioms supportedLocalCohomologyAdjunction
 #print axioms supportedFirstTriangle_distinguished
-#print axioms supported_kernel
 
 end
 end RelativeFM.AffineLocalCohomology

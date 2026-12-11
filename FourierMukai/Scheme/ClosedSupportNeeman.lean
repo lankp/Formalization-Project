@@ -162,21 +162,6 @@ section KoszulBounds
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- The chosen Koszul cone lies in `D^{≥ -1}` as well as `D^{≤ 0}`. -/
-lemma coneData_obj_mem_ge_neg_one (A : Type u) [CommRing A] (f : A) :
-    (AffineD.standardTStructure A).ge (-1) (coneData A f).obj := by
-  let t := AffineD.standardTStructure A
-  let T := Triangle.mk (derivedMultiplication A f)
-    (coneData A f).second (coneData A f).third
-  have hA : t.ge (-1) (ringObject A) :=
-    t.ge_antitone (show (-1 : ℤ) ≤ 0 by omega) _
-      (RelativeFM.ringObject_mem_standard_ge_zero A)
-  have hAshift : t.ge (-1) ((ringObject A)⟦(1 : ℤ)⟧) :=
-    t.ge_shift 0 1 (-1) (by omega) _
-      (RelativeFM.ringObject_mem_standard_ge_zero A)
-  exact (t.isGE₂ T.rotate (rot_of_distTriang _ (coneData A f).distinguished)
-    (-1) ⟨hA⟩ ⟨hAshift⟩).ge
-
 /-- Perfect complexes inherit negative-aisle Hom bounds from the regular
 projective module. -/
 lemma perfect_hasNegativeAisleHomBound (A : Type u) [CommRing A]
@@ -308,23 +293,6 @@ noncomputable def idealSupportedPaperDataOfH0Cover
       exists_supported_triangle_of_h0_epi I f hEb hF
     exact ⟨E, D, f, g, h, hT, hE, hD⟩
 
-/-- In particular a perfect supported generator needs only its supported
-compactness, zero detection, and the `H⁰` cover at a valid bound; the standard
-bounds are supplied by `exists_idealSupported_perfect_standard_bounds`. -/
-theorem exists_idealSupportedPaperData_of_perfect
-    (A : Type u) [CommRing A] (I : Ideal A) (G : AffineDZIdeal A I)
-    (hGperf : Perf A G.obj) (hGc : IsCompactAb G) (hGg : IsPaperGenerator G)
-    (hcover : ∀ N : ℤ, 0 < N →
-      (affineDZIdealStandardTStructure A I).le N G →
-      (∀ {Y : AffineDZIdeal A I},
-        (affineDZIdealStandardTStructure A I).le (-N) Y →
-        ∀ f : G ⟶ Y, f = 0) → IdealSupportedH0Cover A I G N) :
-    PaperM2.SatisfiesPaperWA (AffineDZIdeal A I) := by
-  obtain ⟨N, hN, hGle, hvan⟩ :=
-    exists_idealSupported_perfect_standard_bounds A I G hGperf
-  exact ⟨idealSupportedPaperDataOfH0Cover A I G N hN hGc hGg hGle hvan
-    (hcover N hN hGle hvan)⟩
-
 end SupportedCovers
 
 section PrincipalSupportedPackage
@@ -401,39 +369,6 @@ noncomputable def koszulSupportedPaperDataOfH0Cover
   principalSupportedPaperDataOfH0Cover A f (supportedGenerator A f) 2 (by omega)
     hGc hGg (supportedGenerator_standard_bounds_at_two A f).1
       (supportedGenerator_standard_bounds_at_two A f).2 hcover
-
-@[simp] theorem koszulSupportedPaperDataOfH0Cover_G
-    (A : Type u) [CommRing A] (f : A)
-    (hGc : IsCompactAb (supportedGenerator A f))
-    (hGg : IsPaperGenerator (supportedGenerator A f))
-    (hcover : PrincipalSupportedH0Cover A f (supportedGenerator A f) 2) :
-    (koszulSupportedPaperDataOfH0Cover A f hGc hGg hcover).G =
-      supportedGenerator A f := rfl
-
-@[simp] theorem koszulSupportedPaperDataOfH0Cover_t
-    (A : Type u) [CommRing A] (f : A)
-    (hGc : IsCompactAb (supportedGenerator A f))
-    (hGg : IsPaperGenerator (supportedGenerator A f))
-    (hcover : PrincipalSupportedH0Cover A f (supportedGenerator A f) 2) :
-    (koszulSupportedPaperDataOfH0Cover A f hGc hGg hcover).t =
-      Recollement.AssemblyM6.affineDZStandardTStructure A f := rfl
-
-@[simp] theorem koszulSupportedPaperDataOfH0Cover_A
-    (A : Type u) [CommRing A] (f : A)
-    (hGc : IsCompactAb (supportedGenerator A f))
-    (hGg : IsPaperGenerator (supportedGenerator A f))
-    (hcover : PrincipalSupportedH0Cover A f (supportedGenerator A f) 2) :
-    (koszulSupportedPaperDataOfH0Cover A f hGc hGg hcover).A = 2 := rfl
-
-/-- Existence form of the principal supported reduction to the three named
-remaining inputs. -/
-theorem koszulSupported_satisfiesPaperWA_of_h0Cover
-    (A : Type u) [CommRing A] (f : A)
-    (hGc : IsCompactAb (supportedGenerator A f))
-    (hGg : IsPaperGenerator (supportedGenerator A f))
-    (hcover : PrincipalSupportedH0Cover A f (supportedGenerator A f) 2) :
-    PaperM2.SatisfiesPaperWA (AffineDZ A f) :=
-  ⟨koszulSupportedPaperDataOfH0Cover A f hGc hGg hcover⟩
 
 end PrincipalSupportedPackage
 

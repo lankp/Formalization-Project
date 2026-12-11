@@ -90,20 +90,6 @@ lemma IsScalarCone.iso {b : A} {X X' Y Y' : AffineD A} (e : X ≅ X')
     (Arrow.isoMk e e (by simp [Linear.smul_comp, Linear.comp_smul]))
   exact ⟨Triangle.π₃.mapIso φ⟩
 
-/-- Being a scalar cone is invariant under isomorphism of the cone. -/
-lemma IsScalarCone.of_iso {b : A} {X Y Y' : AffineD A} (h : IsScalarCone A b X Y)
-    (e : Y ≅ Y') : IsScalarCone A b X Y' := by
-  obtain ⟨g, k, hT⟩ := h
-  refine ⟨g ≫ e.hom, e.inv ≫ k, isomorphic_distinguished _ hT _ ?_⟩
-  exact Triangle.isoMk _ _ (Iso.refl _) (Iso.refl _) e.symm (by simp) (by simp) (by simp)
-
-/-- Being a scalar cone is invariant under isomorphism of the source. -/
-lemma IsScalarCone.of_iso_left {b : A} {X X' Y : AffineD A} (h : IsScalarCone A b X Y)
-    (e : X ≅ X') : IsScalarCone A b X' Y := by
-  obtain ⟨Y', h'⟩ := exists_isScalarCone b X'
-  obtain ⟨e'⟩ := h.iso e h'
-  exact h'.of_iso e'.symm
-
 /-- The image in `D(A)` of the chain-level mapping cone of `b • 𝟙 K` is a scalar cone. -/
 lemma isScalarCone_Q (b : A) (K : CochainComplex (ModuleCat.{u} A) ℤ) :
     IsScalarCone A b (DerivedCategory.Q.obj K)
@@ -211,11 +197,6 @@ lemma IsKoszul.iso : ∀ {ps : List (A × ℕ)} {X X' : AffineD A},
   | (_, _) :: _, _, _, ⟨_, hX, hc⟩, ⟨_, hX', hc'⟩ => by
       obtain ⟨e⟩ := IsKoszul.iso hX hX'
       exact hc.iso e hc'
-
-lemma IsKoszul.of_iso : ∀ {ps : List (A × ℕ)} {X X' : AffineD A},
-    IsKoszul ps X → (X ≅ X') → IsKoszul ps X'
-  | [], _, _, ⟨e⟩, e' => ⟨e'.symm ≪≫ e⟩
-  | (_, _) :: _, _, _, ⟨W, hW, hc⟩, e => ⟨W, hW, hc.of_iso e⟩
 
 /-- **Moving one cone outermost.** -/
 lemma isKoszul_move (p : A × ℕ) (qs : List (A × ℕ)) :

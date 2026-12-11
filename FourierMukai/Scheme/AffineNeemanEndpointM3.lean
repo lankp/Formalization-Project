@@ -61,24 +61,6 @@ noncomputable def regularModulePaperData (A : Type u) [CommRing A]
       (by omega) hY f
   exists_triangle := NeemanApproximation.M3.exists_approximation_triangle A
 
-/-- The large-Hom affine derived category satisfies the corrected, paper-style
-weak approximability predicate, modulo exactly compactness of `A[0]`. -/
-theorem regularModule_satisfiesPaperWA (A : Type u) [CommRing A]
-    (hAc : IsCompactAb (ringObject A)) : PaperM2.SatisfiesPaperWA (AffineD A) :=
-  ⟨regularModulePaperData A hAc⟩
-
-@[simp] theorem regularModulePaperData_G (A : Type u) [CommRing A]
-    (hAc : IsCompactAb (ringObject A)) :
-    (regularModulePaperData A hAc).G = ringObject A := rfl
-
-@[simp] theorem regularModulePaperData_t (A : Type u) [CommRing A]
-    (hAc : IsCompactAb (ringObject A)) :
-    (regularModulePaperData A hAc).t = AffineD.standardTStructure A := rfl
-
-@[simp] theorem regularModulePaperData_A (A : Type u) [CommRing A]
-    (hAc : IsCompactAb (ringObject A)) :
-    (regularModulePaperData A hAc).A = 1 := rfl
-
 end LargeAffine
 
 /-- The small-Hom version has exactly the same six mathematical fields.  The
@@ -107,26 +89,6 @@ theorem smallRegularModule_satisfiesPaperWA (A : Type u) [CommRing A]
     PaperM2.SatisfiesPaperWA (SmallAffineD A H) :=
   ⟨smallRegularModulePaperData A H⟩
 
-@[simp] theorem smallRegularModulePaperData_G (A : Type u) [CommRing A]
-    (H : AffineSpaltensteinInput A) :
-    (smallRegularModulePaperData A H).G = smallRingObject A H := rfl
-
-@[simp] theorem smallRegularModulePaperData_t (A : Type u) [CommRing A]
-    (H : AffineSpaltensteinInput A) :
-    (smallRegularModulePaperData A H).t =
-      NeemanGeneratorM5.smallStandardTStructure A H := rfl
-
-@[simp] theorem smallRegularModulePaperData_A (A : Type u) [CommRing A]
-    (H : AffineSpaltensteinInput A) :
-    (smallRegularModulePaperData A H).A = 1 := rfl
-
-/-- The canonical Spaltenstein replacement makes the small-Hom affine theorem
-a construction from a commutative ring alone. -/
-theorem small_affine_satisfiesPaperWA (A : Type u) [CommRing A] :
-    PaperM2.SatisfiesPaperWA
-      (SmallAffineD A (Spaltenstein.affineSpaltensteinInput A)) :=
-  smallRegularModule_satisfiesPaperWA A _
-
 /-- The standard small-Hom `t`-structure belongs to Neeman's preferred class,
 unconditionally: its generator is compact, detects zero and generates the aisle. -/
 theorem smallRegularModule_preferred (A : Type u) [CommRing A]
@@ -137,40 +99,11 @@ theorem smallRegularModule_preferred (A : Type u) [CommRing A]
     (NeemanGeneratorM5.Paper.smallRingObject_isPaperGenerator A H)
     (NeemanSmallAisleGenerationM3.smallStandard_le_zero_eq_coprod A H)
 
-/-- Preferred-class membership in the canonical small model constructed from
-a commutative ring alone. -/
-theorem small_affine_inPreferredClass (A : Type u) [CommRing A] :
-    NeemanPreferredM6.InPreferredClass
-      (NeemanGeneratorM5.smallStandardTStructure A (Spaltenstein.affineSpaltensteinInput A)) :=
-  smallRegularModule_preferred A _
-
-/-- Consolidated unsupported affine base form of Neeman 3.2(iii)--(iv).  Neither
-the closed-support categories nor the non-affine scheme case is asserted. -/
-theorem small_affine_neeman_3_2_iii_iv_base (A : Type u) [CommRing A] :
-    PaperM2.SatisfiesPaperWA
-      (SmallAffineD A (Spaltenstein.affineSpaltensteinInput A)) ∧
-    NeemanPreferredM6.InPreferredClass
-      (NeemanGeneratorM5.smallStandardTStructure A
-        (Spaltenstein.affineSpaltensteinInput A)) :=
-  ⟨small_affine_satisfiesPaperWA A, small_affine_inPreferredClass A⟩
-
-/-- The standard preferred-class assertion in the large-Hom model has the same
-sole compactness hypothesis. -/
-theorem regularModule_preferred (A : Type u) [CommRing A]
-    (hAc : IsCompactAb (ringObject A)) :
-    NeemanPreferredM6.InPreferredClass (AffineD.standardTStructure A) :=
-  NeemanPreferredM6.standard_inPreferredClass A hAc
-
 end
 
 end RelativeFM.AffineNeemanEndpointM3
 
 #print axioms RelativeFM.AffineNeemanEndpointM3.regularModulePaperData
-#print axioms RelativeFM.AffineNeemanEndpointM3.regularModule_satisfiesPaperWA
 #print axioms RelativeFM.AffineNeemanEndpointM3.smallRegularModulePaperData
 #print axioms RelativeFM.AffineNeemanEndpointM3.smallRegularModule_satisfiesPaperWA
-#print axioms RelativeFM.AffineNeemanEndpointM3.small_affine_satisfiesPaperWA
 #print axioms RelativeFM.AffineNeemanEndpointM3.smallRegularModule_preferred
-#print axioms RelativeFM.AffineNeemanEndpointM3.small_affine_inPreferredClass
-#print axioms RelativeFM.AffineNeemanEndpointM3.small_affine_neeman_3_2_iii_iv_base
-#print axioms RelativeFM.AffineNeemanEndpointM3.regularModule_preferred

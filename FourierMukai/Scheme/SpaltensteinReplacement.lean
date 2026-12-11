@@ -36,11 +36,6 @@ noncomputable def canonicalFiltration {A : CochainComplex C ℤ}
   toA n := A.ιTruncLE (n : ℤ)
   step_toA := D.step_ι
 
-lemma quasiIsoAt_canonicalFiltration_toA {A : CochainComplex C ℤ}
-    (D : CanonicalTruncationData A) (n : ℕ) (q : ℤ) (hq : q ≤ (n : ℤ)) :
-    QuasiIsoAt ((canonicalFiltration D).toA n) q :=
-  A.quasiIsoAt_ιTruncLE (n : ℤ) q hq
-
 /-- The two remaining general inputs in this development. -/
 structure TheoremCInput (C : Type u) [Category.{v} C] [Abelian C] where
   exactSequentialColimit : SequentialColimitQuasiIsoInput C
@@ -69,17 +64,8 @@ noncomputable def replacementDataOfInput [EnoughProjectives C] [HasDerivedCatego
         isKProjective := R.isKProjective
         iso := R.iso ≪≫ DerivedCategory.Q.objObjPreimageIso X }
 
-/-- Derived coproducts follow immediately from the replacement data. -/
-theorem hasCoproductsOfInput [EnoughProjectives C] [HasDerivedCategory C]
-    [HasColimitsOfShape ℕ C] [HasCoproductsOfShape ℕ C]
-    [HasExactColimitsOfShape ℕ C] [HasCoproducts.{w} C]
-    (H : TheoremCInput C) : HasCoproducts.{w} (DerivedCategory C) :=
-  DerivedCoproducts.hasCoproductsOfKProjectiveReplacementData
-    (replacementDataOfInput H)
-
 #print axioms RelativeFM.Spaltenstein.replacementOfInput
 #print axioms RelativeFM.Spaltenstein.replacementDataOfInput
-#print axioms RelativeFM.Spaltenstein.hasCoproductsOfInput
 
 end
 end RelativeFM.Spaltenstein

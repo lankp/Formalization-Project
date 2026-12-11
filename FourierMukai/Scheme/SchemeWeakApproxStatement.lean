@@ -165,14 +165,6 @@ noncomputable instance isDQCoh_hasInducedStandardTStructure (X : Scheme.{u}) :
 noncomputable def dqcStandardTStructure (X : Scheme.{u}) : TStructure (Dqc X) :=
   (IsDQCoh X).tStructure DerivedCategory.TStructure.t
 
-@[simp] lemma dqcStandardTStructure_le (X : Scheme.{u})
-    (E : Dqc X) (n : ℤ) :
-    (dqcStandardTStructure X).le n E = DerivedCategory.TStructure.t.le n E.obj := rfl
-
-@[simp] lemma dqcStandardTStructure_ge (X : Scheme.{u})
-    (E : Dqc X) (n : ℤ) :
-    (dqcStandardTStructure X).ge n E = DerivedCategory.TStructure.t.ge n E.obj := rfl
-
 /-- Paper-strength weak approximation data on `Dqc X`, restricted to data
 whose t-structure is exactly the restricted standard t-structure. -/
 def DqcStandardPaperWeakApproximationData (X : Scheme.{u}) : Type (u + 1) :=
@@ -182,12 +174,6 @@ def DqcStandardPaperWeakApproximationData (X : Scheme.{u}) : Type (u + 1) :=
 This uses zero detection, and compactness is in `Dqc X`, not in `Derived X`. -/
 def NeemanWeakApproximability (X : Scheme.{u}) : Prop :=
   Nonempty (DqcStandardPaperWeakApproximationData X)
-
-/-- The bundled data project to ordinary paper-strength weak approximability. -/
-theorem satisfiesPaperWA_of_neemanWeakApproximability {X : Scheme.{u}}
-    (h : NeemanWeakApproximability X) : SatisfiesPaperWA (Dqc X) := by
-  obtain ⟨⟨W, hW⟩⟩ := h
-  exact ⟨W⟩
 
 /-! ## Transport and object-property invariance -/
 
@@ -217,32 +203,12 @@ noncomputable def transportPaperWeakApproximationData (F : C ⥤ D)
       hom_vanishing := h.choose_spec.2.2.2.2.1
       exists_triangle := h.choose_spec.2.2.2.2.2 }
 
-@[simp] lemma transportPaperWeakApproximationData_G (F : C ⥤ D)
-    [F.IsEquivalence] [F.CommShift ℤ] [F.Additive] [F.IsTriangulated]
-    (W : PaperWeakApproximationData C) :
-    (transportPaperWeakApproximationData F W).G = F.obj W.G := rfl
-
 @[simp] lemma transportPaperWeakApproximationData_t (F : C ⥤ D)
     [F.IsEquivalence] [F.CommShift ℤ] [F.Additive] [F.IsTriangulated]
     (W : PaperWeakApproximationData C) :
     (transportPaperWeakApproximationData F W).t = transportTStructure F W.t := rfl
 
 end TransportPaperData
-
-/-- Paper weak approximation with the induced t-structure depends only on the
-object property, not on the presentation of its two equality proofs. -/
-theorem standardPaperWeakApproximationData_congr
-    {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
-    [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
-    (t : TStructure C) {P Q : ObjectProperty C}
-    [P.IsTriangulated] [Q.IsTriangulated]
-    [P.HasInducedTStructure t] [Q.HasInducedTStructure t] (h : P = Q) :
-    Nonempty { W : PaperWeakApproximationData P.FullSubcategory //
-      W.t = P.tStructure t } ↔
-    Nonempty { W : PaperWeakApproximationData Q.FullSubcategory //
-      W.t = Q.tStructure t } := by
-  subst Q
-  rfl
 
 /-! ## Affine compatibility of transported and restricted standard t-structures -/
 
@@ -352,11 +318,6 @@ noncomputable def regularModuleDqcStandardPaperData (A : CommRingCat.{u})
         rw [← transportedStandardTStructure_eq_dqcStandard A I]
         exact hD }
 
-@[simp] lemma regularModuleDqcStandardPaperData_t (A : CommRingCat.{u})
-    (I : AffineDerivedGammaInput A) (hAc : IsCompactAb (ringObject A)) :
-    (regularModuleDqcStandardPaperData A I hAc).t =
-      dqcStandardTStructure (Spec A) := rfl
-
 /-- The affine instance of the scheme-level statement, with no hidden input.
 `I` is the existing all-sheaves comparison and `hAc` is large-Hom compactness
 of the regular module; this is not asserted to be a ring-alone theorem. -/
@@ -384,43 +345,6 @@ def IsDQCohSupported (X : Scheme.{u}) (Z : TopologicalSpace.Closeds X) :
 /-- The full subcategory `D_qc,Z(X)` in the all-sheaves model. -/
 abbrev DqcSupported (X : Scheme.{u}) (Z : TopologicalSpace.Closeds X) : Type (u + 1) :=
   (IsDQCohSupported X Z).FullSubcategory
-
-/-- Membership unfolds to quasicoherence of every cohomology sheaf and
-vanishing of all their restrictions to the complement. -/
-theorem isDQCohSupported_iff {X : Scheme.{u}} {Z : TopologicalSpace.Closeds X}
-    {E : Derived X} : IsDQCohSupported X Z E ↔
-      IsDQCoh X E ∧ ∀ n : ℤ,
-        IsZero ((Scheme.Modules.restrictFunctor
-          (AlgebraicGeometry.Scheme.Opens.ι (X := X) Z.compl)).obj
-            (cohomologySheaf E n)) :=
-  Iff.rfl
-
-/-- The empty open subscheme has empty underlying type. -/
-lemma isEmpty_bot_scheme (X : Scheme.{u}) : IsEmpty (⊥ : X.Opens).toScheme := by
-  exact ⟨fun x => by simpa using x.property⟩
-
-/-- Every sheaf of modules on the empty open subscheme is zero.  This follows
-from the sheaf condition on the empty cover. -/
-lemma isZero_module_on_bot (X : Scheme.{u})
-    (M : (⊥ : X.Opens).toScheme.Modules) : IsZero M := by
-  let : IsEmpty (⊥ : X.Opens).toScheme := isEmpty_bot_scheme X
-  rw [IsZero.iff_id_eq_zero]
-  apply Scheme.Modules.hom_ext
-  intro V
-  have hV : V = ⊥ := by
-    apply bot_unique
-    intro x hx
-    exact isEmptyElim x
-  let F : TopCat.Sheaf AddCommGrpCat (⊥ : X.Opens).toScheme :=
-    ⟨M.presheaf, M.isSheaf⟩
-  have ht : IsTerminal (M.presheaf.obj (.op V)) := F.isTerminalOfEqEmpty hV
-  have hz : IsZero (M.presheaf.obj (.op V)) := ht.isZero
-  exact hz.eq_of_src _ _
-
-/-- Restriction of any module to the empty open is zero. -/
-lemma isZero_restrict_to_bot (X : Scheme.{u}) (M : X.Modules) :
-    IsZero ((Scheme.Modules.restrictFunctor (⊥ : X.Opens).ι).obj M) :=
-  isZero_module_on_bot X _
 
 /-- The supported cohomological category is triangulated.  The quasicoherent
 part uses the repository's proved 01IE extension theorem; the supported part
@@ -455,30 +379,6 @@ noncomputable def dqcSupportedStandardTStructure
     (dqcSupportedStandardTStructure X Z).le n E =
       DerivedCategory.TStructure.t.le n E.obj := rfl
 
-@[simp] lemma dqcSupportedStandardTStructure_ge
-    (X : Scheme.{u}) (Z : TopologicalSpace.Closeds X)
-    (E : DqcSupported X Z) (n : ℤ) :
-    (dqcSupportedStandardTStructure X Z).ge n E =
-      DerivedCategory.TStructure.t.ge n E.obj := rfl
-
-/-- Cohomological support on all of `X` is no condition: restriction to the
-empty complementary open always vanishes. -/
-theorem isDQCohSupported_top (X : Scheme.{u}) :
-    IsDQCohSupported X ⊤ = IsDQCoh X := by
-  ext E
-  constructor
-  · intro h
-    exact h.1
-  · intro h
-    refine ⟨h, fun n => ?_⟩
-    change IsZero ((Scheme.Modules.restrictFunctor
-      (AlgebraicGeometry.Scheme.Opens.ι (X := X) (⊤ : TopologicalSpace.Closeds X).compl)).obj
-        (cohomologySheaf E n))
-    rw [show (⊤ : TopologicalSpace.Closeds X).compl = (⊥ : X.Opens) by
-      ext x
-      simp]
-    exact isZero_restrict_to_bot X (cohomologySheaf E n)
-
 /-- Supported paper-strength weak approximation data with the restricted
 standard t-structure. -/
 def DqcSupportedStandardPaperWeakApproximationData
@@ -493,38 +393,15 @@ def NeemanSupportedWeakApproximability
     (X : Scheme.{u}) (Z : TopologicalSpace.Closeds X) : Prop :=
   Nonempty (DqcSupportedStandardPaperWeakApproximationData X Z)
 
-/-- Supported data project to ordinary paper-strength weak approximability of
-the supported category. -/
-theorem satisfiesPaperWA_of_neemanSupportedWeakApproximability
-    {X : Scheme.{u}} {Z : TopologicalSpace.Closeds X}
-    (h : NeemanSupportedWeakApproximability X Z) :
-    SatisfiesPaperWA (DqcSupported X Z) := by
-  obtain ⟨⟨W, hW⟩⟩ := h
-  exact ⟨W⟩
-
-/-- The supported predicate at `Z = X` is exactly the unsupported predicate. -/
-theorem neemanSupportedWeakApproximability_top (X : Scheme.{u}) :
-    NeemanSupportedWeakApproximability X ⊤ ↔ NeemanWeakApproximability X := by
-  unfold NeemanSupportedWeakApproximability NeemanWeakApproximability
-    DqcSupportedStandardPaperWeakApproximationData
-    DqcStandardPaperWeakApproximationData dqcSupportedStandardTStructure
-    dqcStandardTStructure DqcSupported Dqc
-  exact standardPaperWeakApproximationData_congr DerivedCategory.TStructure.t
-    (isDQCohSupported_top X)
-
 end
 end RelativeFM.SchemeWeakApproxStatementM1
 
 #print axioms RelativeFM.SchemeWeakApproxStatementM1.cohomologyWithin_hasInducedStandardTStructure
 #print axioms RelativeFM.SchemeWeakApproxStatementM1.isDQCoh_hasInducedStandardTStructure
 #print axioms RelativeFM.SchemeWeakApproxStatementM1.transportPaperWeakApproximationData
-#print axioms RelativeFM.SchemeWeakApproxStatementM1.standardPaperWeakApproximationData_congr
 #print axioms RelativeFM.SchemeWeakApproxStatementM1.isZero_affine_inverse_homology_iff
 #print axioms RelativeFM.SchemeWeakApproxStatementM1.transportedStandardTStructure_eq_dqcStandard
 #print axioms RelativeFM.SchemeWeakApproxStatementM1.regularModuleDqcStandardPaperData
 #print axioms RelativeFM.SchemeWeakApproxStatementM1.regularModule_neemanWeakApproximability
 #print axioms RelativeFM.SchemeWeakApproxStatementM1.isDQCohSupported_isTriangulated
-#print axioms RelativeFM.SchemeWeakApproxStatementM1.isZero_module_on_bot
-#print axioms RelativeFM.SchemeWeakApproxStatementM1.isDQCohSupported_top
-#print axioms RelativeFM.SchemeWeakApproxStatementM1.neemanSupportedWeakApproximability_top
 #print axioms RelativeFM.SchemeWeakApproxStatementM1.isDQCohSupported_hasInducedStandardTStructure

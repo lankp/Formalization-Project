@@ -60,13 +60,6 @@ namespace IsFiniteLocallyFree
 
 variable {X : Scheme.{u}} {M N : X.Modules}
 
-/-- Every finite locally free sheaf is locally free (Stacks Tag **01C6**). -/
-instance toIsLocallyFree [hM : IsFiniteLocallyFree M] :
-    SheafOfModules.IsLocallyFree.{u, u, u} M := by
-  obtain ⟨q, hq, _⟩ := hM.exists_isFiniteLocallyFreeData
-  let := hq
-  exact q.isLocallyFree
-
 /-- Finite local freeness is invariant under isomorphism: carry the same local
 bases across the isomorphism (Stacks Tag **01C6**). -/
 theorem of_iso (e : M ≅ N) (hM : IsFiniteLocallyFree M) : IsFiniteLocallyFree N := by
@@ -119,13 +112,6 @@ theorem of_isZero (hM : IsZero M) : IsFiniteLocallyFree M :=
   of_iso (IsZero.iso isZero_free_empty hM)
     (IsFiniteLocallyFree.free (ULift.{u} Empty))
 
-/-- Every vector bundle is quasi-coherent, by Mathlib's local-presentation
-construction (Stacks Tags **01C6** and **01BD**). -/
-instance toIsQuasicoherent [hM : IsFiniteLocallyFree M] : M.IsQuasicoherent := by
-  obtain ⟨q, hq, _⟩ := hM.exists_isFiniteLocallyFreeData
-  let := hq
-  exact q.quasiCoherentData.isQuasicoherent
-
 end IsFiniteLocallyFree
 
 /-- A cohomologically bounded cochain complex of vector bundles.  This is the
@@ -142,21 +128,6 @@ structure IsBoundedVectorBundleComplex {X : Scheme.{u}} (P : CochainComplex X.Mo
 namespace IsBoundedVectorBundleComplex
 
 variable {X : Scheme.{u}} {P : CochainComplex X.Modules ℤ}
-
-/-- Bounded vector-bundle complexes are invariant under isomorphism. -/
-theorem of_iso {Q : CochainComplex X.Modules ℤ} (e : P ≅ Q)
-    (hP : IsBoundedVectorBundleComplex P) : IsBoundedVectorBundleComplex Q where
-  finiteLocallyFree n := IsFiniteLocallyFree.of_iso
-    ((HomologicalComplex.eval X.Modules (ComplexShape.up ℤ) n).mapIso e)
-    (hP.finiteLocallyFree n)
-  boundedBelow := by
-    obtain ⟨a, ha⟩ := hP.boundedBelow
-    let := ha
-    exact ⟨a, CochainComplex.isStrictlyGE_of_iso e a⟩
-  boundedAbove := by
-    obtain ⟨b, hb⟩ := hP.boundedAbove
-    let := hb
-    exact ⟨b, CochainComplex.isStrictlyLE_of_iso e b⟩
 
 /-- The zero complex is a bounded vector-bundle complex. -/
 theorem zero : IsBoundedVectorBundleComplex (0 : CochainComplex X.Modules ℤ) where
@@ -232,16 +203,6 @@ theorem zero : IsPerfectComplex (0 : CochainComplex X.Modules ℤ) := by
     (isIsoZero_iff_source_target_isZero _ _).2
       ⟨isZero_zero _, Functor.map_isZero _ (isZero_zero _)⟩
   infer_instance
-
-/-- Perfectness of a complex is invariant under isomorphism. -/
-theorem of_iso (e : K ≅ L) (hK : IsPerfectComplex K) : IsPerfectComplex L := by
-  obtain ⟨I, U, hU, models⟩ := hK
-  refine ⟨I, U, hU, fun i ↦ ?_⟩
-  obtain ⟨P, hP, f, hf⟩ := models i
-  let := hf
-  exact ⟨P, hP, f ≫
-    (((Scheme.Modules.restrictFunctor (U i).ι).mapHomologicalComplex
-      (ComplexShape.up ℤ)).mapIso e).hom, inferInstance⟩
 
 /-- Shifts of perfect complexes are perfect.  The two inputs are shift stability
 of bounded vector-bundle complexes and Mathlib's compatibility of quasi-isomorphisms
@@ -393,23 +354,6 @@ theorem single (H : VectorBundleCalculus.{u}) {X : Scheme.{u}}
 end IsPerfect
 
 /-! ### Tensor products and duals of vector bundles -/
-
-/-- PROVISIONAL monoidal interface on one scheme.  Mathlib 4.33.1 has no tensor
-or internal-dual functor on `SheafOfModules`; these are data, not fabricated
-functors.  The two closure fields are the vector-bundle facts used by GL26
-(Stacks Tags **01C6**, **0FPU** and **0FPV**). -/
-structure VectorBundleMonoidal (X : Scheme.{u}) where
-  /-- Tensor product of module sheaves. -/
-  tensor : X.Modules ⥤ X.Modules ⥤ X.Modules
-  /-- The dual vector bundle, contravariant in the input. -/
-  dual : X.Modulesᵒᵖ ⥤ X.Modules
-  /-- Tensor products of vector bundles are vector bundles (Stacks Tag **01C6**). -/
-  tensor_bundle {M N : X.Modules} :
-    IsFiniteLocallyFree M → IsFiniteLocallyFree N →
-      IsFiniteLocallyFree ((tensor.obj M).obj N)
-  /-- Duals of vector bundles are vector bundles (Stacks Tags **0FPU**, **0FPV**). -/
-  dual_bundle {M : X.Modules} :
-    IsFiniteLocallyFree M → IsFiniteLocallyFree (dual.obj (.op M))
 
 /-! ### Triangulated and thick closure of perfect objects -/
 

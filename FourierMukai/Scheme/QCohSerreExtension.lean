@@ -47,21 +47,6 @@ noncomputable def tildeGammaHom {R : CommRingCat.{u}}
     ((tilde.adjunction (R := R)).counit.naturality S.f).symm
     ((tilde.adjunction (R := R)).counit.naturality S.g).symm
 
-@[simp] lemma tildeGammaHom_τ₁ {R : CommRingCat.{u}}
-    [(moduleSpecΓFunctor (R := R)).PreservesZeroMorphisms]
-    (S : ShortComplex (Spec R).Modules) :
-    (tildeGammaHom S).τ₁ = S.X₁.fromTildeΓ := rfl
-
-@[simp] lemma tildeGammaHom_τ₂ {R : CommRingCat.{u}}
-    [(moduleSpecΓFunctor (R := R)).PreservesZeroMorphisms]
-    (S : ShortComplex (Spec R).Modules) :
-    (tildeGammaHom S).τ₂ = S.X₂.fromTildeΓ := rfl
-
-@[simp] lemma tildeGammaHom_τ₃ {R : CommRingCat.{u}}
-    [(moduleSpecΓFunctor (R := R)).PreservesZeroMorphisms]
-    (S : ShortComplex (Spec R).Modules) :
-    (tildeGammaHom S).τ₃ = S.X₃.fromTildeΓ := rfl
-
 /-- **Categorical part of Stacks Tag 01IE.** On `Spec R`, a short exact
 sequence with quasicoherent outer terms has quasicoherent middle term as soon
 as its right map is surjective on global sections. -/
@@ -190,101 +175,13 @@ theorem isDQCohTriangulatedOfAffineExtensionSurjectivityInput
     (IsDQCoh X).IsTriangulated :=
   isDQCohTriangulatedOfExtensionInput X (quasicoherentExtensionInput H X)
 
-/-- Conversely, affine extension closure supplies the global-section
-surjectivity used above.  Hence the remaining input is not an artificial
-strengthening: it is exactly the affine extension theorem in a form which
-mentions no quasicoherence of the middle term. -/
-theorem affineExtensionSurjectivityInput_of_extensionClosure
-    (H : ∀ (R : CommRingCat.{u}), (quasiCoherent (Spec R)).IsClosedUnderExtensions) :
-    AffineExtensionSurjectivityInput.{u} where
-  surjective S hS h₁ h₃ := by
-    let : S.X₃.IsQuasicoherent := h₃
-    let : S.X₂.IsQuasicoherent := (H _).prop_X₂_of_shortExact hS h₁ h₃
-    have hΓ := shortExact_map_moduleSpecΓFunctor_of_isQuasicoherent hS
-    exact (ModuleCat.epi_iff_surjective _).mp hΓ.epi_g
-
-/-- Precise equivalence isolating the outstanding geometric content of Stacks
-Tags 01IE and 01LA(6). -/
-theorem affineExtensionSurjectivityInput_iff :
-    AffineExtensionSurjectivityInput.{u} ↔
-      ∀ (R : CommRingCat.{u}), (quasiCoherent (Spec R)).IsClosedUnderExtensions :=
-  ⟨fun H R ↦ quasiCoherent_isClosedUnderExtensions H (Spec R),
-    affineExtensionSurjectivityInput_of_extensionClosure⟩
-
 /-! ## Unconditional coproduct and split-extension cases -/
-
-/-- On an affine scheme, small coproducts of quasicoherent sheaves in the
-ambient category are quasicoherent.  Restrict to `Spec Γ(X)` and use the
-proved essential-image coproduct closure of `tilde`. -/
-theorem quasiCoherent_affine_isClosedUnderCoproducts
-    (X : Scheme.{u}) [IsAffine X] (ι : Type u) :
-    (quasiCoherent X).IsClosedUnderColimitsOfShape (Discrete ι) where
-  colimitsOfShape_le := by
-    rintro M ⟨c⟩
-    let F := Scheme.Modules.restrictFunctor X.isoSpec.inv
-    apply (isQuasicoherent_restrict_iff_of_isIso M X.isoSpec.inv).1
-    let : (quasiCoherent (Spec Γ(X, ⊤))).IsClosedUnderColimitsOfShape
-        (Discrete ι) := quasiCoherent_spec_isClosedUnderCoproducts Γ(X, ⊤) ι
-    apply (quasiCoherent (Spec Γ(X, ⊤))).prop_of_isColimit
-      (isColimitOfPreserves F c.isColimit)
-    intro j
-    change (F.obj (c.diag.obj j)).IsQuasicoherent
-    have := c.prop_diag_obj j
-    infer_instance
-
-/-- Small coproducts of quasicoherent sheaves are quasicoherent on every
-scheme.  This is the ambient-category form of Stacks Tag 01LA(3), proved here
-without any extension or global-section hypothesis. -/
-theorem quasiCoherent_isClosedUnderCoproducts
-    (X : Scheme.{u}) (ι : Type u) :
-    (quasiCoherent X).IsClosedUnderColimitsOfShape (Discrete ι) where
-  colimitsOfShape_le := by
-    rintro M ⟨c⟩
-    refine (isQuasicoherent_iff_forall_affineOpens M).2 fun U ↦ ?_
-    let F := Scheme.Modules.restrictFunctor U.val.ι
-    let := quasiCoherent_affine_isClosedUnderCoproducts U.val.toScheme ι
-    apply (quasiCoherent U.val.toScheme).prop_of_isColimit
-      (isColimitOfPreserves F c.isColimit)
-    intro j
-    change (F.obj (c.diag.obj j)).IsQuasicoherent
-    have := c.prop_diag_obj j
-    infer_instance
-
-/-- Binary biproducts of quasicoherent sheaves are quasicoherent on every
-scheme, unconditionally. -/
-theorem isQuasicoherent_biprod {X : Scheme.{u}} (M N : X.Modules)
-    [M.IsQuasicoherent] [N.IsQuasicoherent] [HasBinaryBiproduct M N] :
-    (M ⊞ N).IsQuasicoherent := by
-  let : (quasiCoherent X).IsClosedUnderColimitsOfShape
-      (Discrete WalkingPair) :=
-    ((quasiCoherent X).isClosedUnderColimitsOfShape_iff_of_equivalence
-      (Discrete.equivalence Equiv.ulift.{u, 0}.symm)).2
-      (quasiCoherent_isClosedUnderCoproducts X (ULift.{u} WalkingPair))
-  apply (quasiCoherent X).prop_of_isColimit (BinaryBiproduct.isColimit M N)
-  rintro ⟨j⟩
-  cases j <;> assumption
-
-/-- Every split short exact sequence with quasicoherent outer terms has a
-quasicoherent middle term.  Unlike the general extension theorem above, this
-case uses no input at all. -/
-theorem isQuasicoherent_X₂_of_splitting {X : Scheme.{u}}
-    {S : ShortComplex X.Modules} (σ : S.Splitting)
-    [S.X₁.IsQuasicoherent] [S.X₃.IsQuasicoherent] :
-    S.X₂.IsQuasicoherent :=
-  (quasiCoherent X).prop_of_iso σ.isoBinaryBiproduct.symm
-    (isQuasicoherent_biprod S.X₁ S.X₃)
 
 #print axioms RelativeFM.isQuasicoherent_X₂_spec_of_shortExact_of_surjective
 #print axioms RelativeFM.isQuasicoherent_X₂_affine_of_shortExact
 #print axioms RelativeFM.quasiCoherent_isClosedUnderExtensions
 #print axioms RelativeFM.quasicoherentExtensionInput
 #print axioms RelativeFM.isDQCohTriangulatedOfAffineExtensionSurjectivityInput
-#print axioms RelativeFM.affineExtensionSurjectivityInput_of_extensionClosure
-#print axioms RelativeFM.affineExtensionSurjectivityInput_iff
-#print axioms RelativeFM.quasiCoherent_affine_isClosedUnderCoproducts
-#print axioms RelativeFM.quasiCoherent_isClosedUnderCoproducts
-#print axioms RelativeFM.isQuasicoherent_biprod
-#print axioms RelativeFM.isQuasicoherent_X₂_of_splitting
 
 end
 

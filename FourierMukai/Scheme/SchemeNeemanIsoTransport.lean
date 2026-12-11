@@ -61,12 +61,6 @@ noncomputable instance moduleRestrictionEquivalence_functor_additive
   change (Scheme.Modules.restrictFunctor e.inv).Additive
   infer_instance
 
-noncomputable instance moduleRestrictionEquivalence_inverse_additive
-    {X Y : Scheme.{u}} (e : X ≅ Y) :
-    (moduleRestrictionEquivalence e).inverse.Additive := by
-  change (Scheme.Modules.restrictFunctor e.hom).Additive
-  infer_instance
-
 /-- The exact derived equivalence induced by a scheme isomorphism. -/
 noncomputable def derivedRestrictionEquivalence {X Y : Scheme.{u}} (e : X ≅ Y) :
     Derived X ≌ Derived Y :=
@@ -196,12 +190,6 @@ theorem isDQCohSupported_derivedRestriction {X Y : Scheme.{u}} (e : X ≅ Y)
       ((Scheme.Modules.restrictFunctor (complementInclusion Z)).mapIso
         (mapDerivedCategoryHomologyIso (moduleRestrictionEquivalence e).functor A n))
 
-@[simp] lemma isoPreimageClosed_symm {X Y : Scheme.{u}} (e : X ≅ Y)
-    (Z : TopologicalSpace.Closeds Y) :
-    isoPreimageClosed e.symm (isoPreimageClosed e Z) = Z := by
-  ext y
-  simp [isoPreimageClosed]
-
 /-- Supported quasicoherent cohomology is also reflected. -/
 lemma isDQCohSupported_inverseImage {X Y : Scheme.{u}} (e : X ≅ Y)
     (Z : TopologicalSpace.Closeds Y) :
@@ -288,8 +276,8 @@ theorem transportTStructure_eq_dqcSupportedStandard {X Y : Scheme.{u}}
     exact (derivedEquivalence_isLE_iff (moduleRestrictionEquivalence e)
       (F.inv.obj B).obj 0).1 hf
 
-/-- **Scheme-isomorphism transport of supported Neeman 3.2(iv).**  This is the
-`of_iso` gluing input, with the paper's zero-detection generator condition. -/
+/-- **Scheme-isomorphism transport of supported Neeman 3.2(iv)**, with the paper's
+zero-detection generator condition. -/
 theorem neemanSupportedWeakApproximability_of_iso {X Y : Scheme.{u}}
     (e : X ≅ Y) (Z : TopologicalSpace.Closeds Y)
     (h : NeemanSupportedWeakApproximability X (isoPreimageClosed e Z)) :
@@ -299,19 +287,6 @@ theorem neemanSupportedWeakApproximability_of_iso {X Y : Scheme.{u}}
   refine ⟨⟨transportPaperWeakApproximationData F W, ?_⟩⟩
   rw [transportPaperWeakApproximationData_t, hW]
   exact transportTStructure_eq_dqcSupportedStandard e Z
-
-@[simp] lemma isoPreimageClosed_top {X Y : Scheme.{u}} (e : X ≅ Y) :
-    isoPreimageClosed e (⊤ : TopologicalSpace.Closeds Y) = ⊤ := by
-  ext x
-  simp [isoPreimageClosed]
-
-/-- Scheme-isomorphism transport of ordinary Neeman weak approximability. -/
-theorem neemanWeakApproximability_of_iso {X Y : Scheme.{u}} (e : X ≅ Y)
-    (h : NeemanWeakApproximability X) : NeemanWeakApproximability Y := by
-  apply (neemanSupportedWeakApproximability_top Y).1
-  apply neemanSupportedWeakApproximability_of_iso e ⊤
-  rw [isoPreimageClosed_top]
-  exact (neemanSupportedWeakApproximability_top X).2 h
 
 /-- The compact-complement condition is invariant under a scheme
 isomorphism. -/
@@ -342,5 +317,4 @@ end RelativeFM.SchemeNeemanIsoTransportM4
 #print axioms RelativeFM.SchemeNeemanIsoTransportM4.supportedDerivedRestrictionEquivalence
 #print axioms RelativeFM.SchemeNeemanIsoTransportM4.transportTStructure_eq_dqcSupportedStandard
 #print axioms RelativeFM.SchemeNeemanIsoTransportM4.neemanSupportedWeakApproximability_of_iso
-#print axioms RelativeFM.SchemeNeemanIsoTransportM4.neemanWeakApproximability_of_iso
 #print axioms RelativeFM.SchemeNeemanIsoTransportM4.neemanSupportedWeakApproximability_of_isAffine

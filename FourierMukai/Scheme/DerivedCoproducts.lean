@@ -48,11 +48,6 @@ noncomputable abbrev hom {L : CochainComplex C ℤ}
 variable {L : CochainComplex C ℤ} {f : (coproductComplexCocone K).pt ⟶ L}
   {h : ∀ i : ι, Homotopy ((coproductComplexCocone K).ι.app ⟨i⟩ ≫ f) 0}
 
-@[simp]
-lemma ι_hom (i : ι) (n m : ℤ) :
-    ((coproductComplexCocone K).ι.app ⟨i⟩).f n ≫ hom K f h n m = (h i).hom n m := by
-  exact colimit.ι_desc _ (⟨i⟩ : Discrete ι)
-
 lemma ι_hom_family (i : Discrete ι) :
     (fun n m ↦ ((coproductComplexCocone K).ι.app i).f n ≫ hom K f h n m) = (h i.as).hom := by
   funext n m
@@ -318,26 +313,6 @@ structure KProjectiveResolution (X : DerivedCategory C) where
   isKProjective : complex.IsKProjective
   iso : DerivedCategory.Q.obj complex ≅ X
 
-/-- A bounded-above cochain complex of projectives is its own K-projective
-resolution. This exposes Mathlib's `isKProjective_of_projective` in the
-resolution interface used for coproducts. -/
-noncomputable def boundedAboveProjectiveResolution (K : CochainComplex C ℤ) (d : ℤ)
-    [K.IsStrictlyLE d] [∀ n, Projective (K.X n)] :
-    KProjectiveResolution (DerivedCategory.Q.obj K) where
-  complex := K
-  isKProjective := CochainComplex.isKProjective_of_projective K d
-  iso := Iso.refl _
-
-/-- A bounded-below chain complex of projectives, viewed as a cochain complex
-indexed by `ℤ`, is likewise its own K-projective resolution. -/
-noncomputable def chainProjectiveResolution (K : ChainComplex C ℕ)
-    [∀ n, Projective (K.X n)] :
-    KProjectiveResolution
-      (DerivedCategory.Q.obj (K.extend ComplexShape.embeddingDownNat)) where
-  complex := K.extend ComplexShape.embeddingDownNat
-  isKProjective := inferInstance
-  iso := Iso.refl _
-
 /-- Transport the explicit coproduct to an arbitrary family whose members have
 K-projective resolutions. -/
 theorem hasCoproductOfKProjectiveResolutions
@@ -379,8 +354,6 @@ theorem hasCoproductsOfKProjectiveReplacementData [HasCoproducts.{w} C]
 #print axioms RelativeFM.DerivedCoproducts.homotopyCoproductCofanIsColimit
 #print axioms RelativeFM.DerivedCoproducts.derivedHomKProjectiveEquiv
 #print axioms RelativeFM.DerivedCoproducts.derivedCoproductCofanIsColimit
-#print axioms RelativeFM.DerivedCoproducts.boundedAboveProjectiveResolution
-#print axioms RelativeFM.DerivedCoproducts.chainProjectiveResolution
 #print axioms RelativeFM.DerivedCoproducts.hasCoproductOfKProjectiveResolutions
 #print axioms RelativeFM.DerivedCoproducts.hasCoproductsOfKProjectiveReplacementData
 

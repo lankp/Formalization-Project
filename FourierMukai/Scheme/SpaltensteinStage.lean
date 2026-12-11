@@ -44,19 +44,6 @@ lemma δ_targetCochain (g : Q ⟶ mappingCocone f) :
   rw [targetCochain, δ_ofHom_comp, δ_mappingCocone_snd, sourceMap]
   simp [Cochain.ofHom_comp]
 
-/-- Spaltenstein's map out of the cone of `-sourceMap`. -/
-noncomputable def stageMap (g : Q ⟶ mappingCocone f) :
-    mappingCone (-sourceMap f g) ⟶ B :=
-  mappingCone.desc _ (targetCochain f g) f (by
-    have h := δ_targetCochain f g
-    rw [Preadditive.neg_comp, Cochain.ofHom_neg]
-    exact eq_neg_of_add_eq_zero_left h)
-
-@[simp, reassoc]
-lemma inr_stageMap (g : Q ⟶ mappingCocone f) :
-    mappingCone.inr (-sourceMap f g) ≫ stageMap f g = f := by
-  simp [stageMap]
-
 /-- The same map, with the harmless sign change in the cone removed from the
 construction. -/
 noncomputable def stageMap' (g : Q ⟶ mappingCocone f) :
@@ -74,11 +61,6 @@ lemma inr_stageMap' (g : Q ⟶ mappingCocone f) :
 lemma isKProjective_mappingCone_sourceMap (g : Q ⟶ mappingCocone f)
     [P.IsKProjective] [Q.IsKProjective] :
     (mappingCone (sourceMap f g)).IsKProjective :=
-  KProjectiveResolution.isKProjective_mappingCone _
-
-lemma isKProjective_mappingCone_negSourceMap (g : Q ⟶ mappingCocone f)
-    [P.IsKProjective] [Q.IsKProjective] :
-    (mappingCone (-sourceMap f g)).IsKProjective :=
   KProjectiveResolution.isKProjective_mappingCone _
 
 attribute [local instance] HasDerivedCategory.standard

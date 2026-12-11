@@ -58,49 +58,6 @@ lemma map_envelope_of_equivalence (F : C ⥤ D) [F.IsEquivalence]
   exact .of_mem _ ⟨k, hak, hkb,
     ⟨F.mapIso e ≪≫ (F.commShiftIso (-k)).app G⟩⟩
 
-/-- A compactly generated zero aisle transports to the compactly generated
-zero aisle, again without global coproduct hypotheses. -/
-theorem transport_le_zero_eq_coprod (F : C ⥤ D) [F.IsEquivalence]
-    [F.CommShift ℤ] [F.IsTriangulated] (G : C) (t : TStructure C)
-    (hgen : t.le 0 = Coprod (shiftTail G 0)) :
-    (transportTStructure F t).le 0 = Coprod (shiftTail (F.obj G) 0) := by
-  let : F.asEquivalence.functor.CommShift ℤ := by
-    change F.CommShift ℤ
-    infer_instance
-  let : F.asEquivalence.functor.IsTriangulated := by
-    change F.IsTriangulated
-    infer_instance
-  let : F.inv.CommShift ℤ := F.asEquivalence.commShiftInverse ℤ
-  let : F.asEquivalence.inverse.CommShift ℤ := by
-    change F.inv.CommShift ℤ
-    infer_instance
-  let : F.asEquivalence.CommShift ℤ := F.asEquivalence.commShift_of_functor ℤ
-  apply le_antisymm
-  · intro Y hY
-    have hsource : Coprod (shiftTail G 0) (F.inv.obj Y) := by
-      rw [← hgen]
-      exact hY
-    have hmap : Coprod (shiftTail (F.obj G) 0) (F.obj (F.inv.obj Y)) :=
-      map_coprod_of_equivalence F (fun Z hZ => by
-        obtain ⟨n, hn, ⟨e⟩⟩ := hZ
-        exact .of_mem _ ⟨n, hn, ⟨F.mapIso e ≪≫ (F.commShiftIso n).app G⟩⟩) hsource
-    exact (Coprod (shiftTail (F.obj G) 0)).prop_of_iso
-      (F.objObjPreimageIso Y) hmap
-  · let (J : Type v) : ((transportTStructure F t).le 0).IsClosedUnderColimitsOfShape
-        (Discrete J) := TStructure.le_isClosedUnderColimitsOfShape _ _ _
-    let : ((transportTStructure F t).le 0).IsTriangulatedClosed₂ :=
-      TStructure.le_isTriangulatedClosed₂ _ _
-    apply Coprod.le
-    rintro X ⟨n, hn, ⟨e⟩⟩
-    apply ((transportTStructure F t).le 0).prop_of_iso e.symm
-    change t.le 0 (F.inv.obj ((F.obj G)⟦n⟧))
-    let e' : F.inv.obj ((F.obj G)⟦n⟧) ≅ G⟦n⟧ :=
-      (F.inv.commShiftIso n).app (F.obj G) ≪≫
-        (shiftFunctor C n).mapIso (F.asEquivalence.unitIso.app G).symm
-    apply (t.le 0).prop_of_iso e'.symm
-    rw [hgen]
-    exact .of_mem _ ⟨n, hn, ⟨Iso.refl _⟩⟩
-
 omit [HasZeroObject C] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
   [HasZeroObject D] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] in
 /-- Neeman's zero-detection generation is invariant under equivalence. -/
@@ -131,17 +88,6 @@ lemma isCompactAb_of_equivalence (F : C ⥤ D) [F.IsEquivalence] [F.Additive]
     infer_instance
   exact isCompactAb_leftAdjoint_obj' F.asEquivalence.toAdjunction hG
     (fun _ => inferInstance)
-
-/-- The preferred-class assertion transports along a triangulated equivalence,
-without coproduct-existence hypotheses. -/
-theorem inPreferredClass_transportTStructure
-    (F : C ⥤ D) [F.IsEquivalence] [F.CommShift ℤ] [F.Additive] [F.IsTriangulated]
-    (G : C) (t : TStructure C) (hGc : IsCompactAb G) (hGg : IsPaperGenerator G)
-    (hgen : t.le 0 = Coprod (shiftTail G 0)) :
-    RelativeFM.NeemanPreferredM6.InPreferredClass (transportTStructure F t) :=
-  RelativeFM.NeemanPreferredM6.inPreferredClass_of_compactlyGenerated _ _
-    (isCompactAb_of_equivalence F hGc) (isPaperGenerator_of_equivalence F hGg)
-    (transport_le_zero_eq_coprod F G t hgen)
 
 /-- Transport all fields of weak approximation, with Neeman's zero-detection
 condition instead of the repository's stronger morphism-separation condition.
@@ -282,45 +228,9 @@ noncomputable def transportedStandardTStructure (A : CommRingCat.{u})
   transportTStructure (affineRingDqcEquivalence A I).functor
     (AffineD.standardTStructure A)
 
-/-- Neeman 3.2(iv), affine unsupported (`Z = X`) form in the all-sheaves
-quasicoherent-cohomology model.  The generator is the image of `A[0]`, and the
-generation field is zero detection. -/
-def RegularModuleDqcWeakApproximation (A : CommRingCat.{u})
-    (I : AffineDerivedGammaInput A) : Prop :=
-  ∃ N : ℤ, 0 < N ∧
-    IsCompactAb ((affineRingDqcEquivalence A I).functor.obj (ringObject A)) ∧
-    IsPaperGenerator ((affineRingDqcEquivalence A I).functor.obj (ringObject A)) ∧
-    (transportedStandardTStructure A I).le N
-      ((affineRingDqcEquivalence A I).functor.obj (ringObject A)) ∧
-    (∀ {Y : Dqc (Spec A)}, (transportedStandardTStructure A I).le (-N) Y →
-      ∀ f : (affineRingDqcEquivalence A I).functor.obj (ringObject A) ⟶ Y, f = 0) ∧
-    ∀ Y : Dqc (Spec A), (transportedStandardTStructure A I).le 0 Y →
-      ∃ (E Z : Dqc (Spec A)) (f : E ⟶ Y) (g : Y ⟶ Z)
-        (h : Z ⟶ E⟦(1 : ℤ)⟧), Triangle.mk f g h ∈ distTriang (Dqc (Spec A)) ∧
-        envelope ((affineRingDqcEquivalence A I).functor.obj (ringObject A)) (-N) N E ∧
-        (transportedStandardTStructure A I).le (-1) Z
-
-/-- Affine Neeman 3.2(iv) in the cohomological `D_qc` model.  Only compactness
-of the regular module and the explicitly named affine derived-Γ comparison are
-inputs; the bound is one and the other fields are proved in the ring model. -/
-theorem regularModule_dqcSpec_weakApproximation (A : CommRingCat.{u})
-    (I : AffineDerivedGammaInput A) (hAc : IsCompactAb (ringObject A)) :
-    RegularModuleDqcWeakApproximation A I := by
-  unfold RegularModuleDqcWeakApproximation transportedStandardTStructure
-  exact exists_paper_weakApproximation_of_equivalence
-    (affineRingDqcEquivalence A I).functor (ringObject A)
-    (AffineD.standardTStructure A) 1 (by omega) hAc
-    (NeemanPreferredM6.ringObject_isPaperGenerator A)
-    (NeemanGeneratorM5.ringObject_mem_standard_le_of_nonneg A (by omega))
-    (fun hY f => NeemanGeneratorM5.ringObject_hom_zero_of_standard_le_neg_of_pos A
-      (by omega) hY f)
-    (NeemanApproximation.M3.exists_approximation_triangle A)
-
 end
 
 end RelativeFM.SchemeNeemanAffineM5
-
-#print axioms RelativeFM.SchemeNeemanAffineM5.regularModule_dqcSpec_weakApproximation
 
 namespace RelativeFM.SchemeNeemanAffineM5
 
@@ -336,32 +246,6 @@ noncomputable section
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Affine Neeman 3.2(iii) for the transported standard `t`-structure, with
-exactly the same two inputs. -/
-theorem regularModule_dqcSpec_preferred (A : CommRingCat.{u})
-    (I : AffineDerivedGammaInput A) (hAc : IsCompactAb (ringObject A)) :
-    NeemanPreferredM6.InPreferredClass (transportedStandardTStructure A I) := by
-  unfold transportedStandardTStructure
-  exact inPreferredClass_transportTStructure
-    (affineRingDqcEquivalence A I).functor (ringObject A)
-    (AffineD.standardTStructure A) hAc
-    (NeemanPreferredM6.ringObject_isPaperGenerator A)
-    (AisleGeneration.Ring.standard_le_zero_eq_coprod A)
-
-/-- The unsupported affine 3.2(iii)--(iv) package, without the compact/perfect
-comparison, which is a separate part of the theorem. -/
-theorem regularModule_dqcSpec_neemanPackage (A : CommRingCat.{u})
-    (I : AffineDerivedGammaInput A) (hAc : IsCompactAb (ringObject A)) :
-    RegularModuleDqcWeakApproximation A I ∧
-      NeemanPreferredM6.InPreferredClass (transportedStandardTStructure A I) :=
-  ⟨regularModule_dqcSpec_weakApproximation A I hAc,
-    regularModule_dqcSpec_preferred A I hAc⟩
-
 end
 
 end RelativeFM.SchemeNeemanAffineM5
-
-#print axioms RelativeWeakApprox.SchemeNeemanTransportM5.transport_le_zero_eq_coprod
-#print axioms RelativeWeakApprox.SchemeNeemanTransportM5.inPreferredClass_transportTStructure
-#print axioms RelativeFM.SchemeNeemanAffineM5.regularModule_dqcSpec_preferred
-#print axioms RelativeFM.SchemeNeemanAffineM5.regularModule_dqcSpec_neemanPackage

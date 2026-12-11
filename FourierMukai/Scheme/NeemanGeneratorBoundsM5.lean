@@ -92,25 +92,6 @@ theorem smallRingObject_hom_zero_of_standard_le_neg_of_pos
   smallRingObject_hom_zero_of_standard_le_neg_one A H
     ((smallStandardTStructure A H).le_monotone (by omega) Y hY) f
 
-/-- The two non-triangular generator fields of `WeakApproximationData`, at
-the admissible bound `A = 1`, in the large-Hom model. -/
-theorem ringObject_standard_bounds_at_one (A : Type u) [CommRing A] :
-    (AffineD.standardTStructure A).le 1 (ringObject A) ∧
-      ∀ {Y : AffineD A}, (AffineD.standardTStructure A).le (-1) Y →
-        ∀ f : ringObject A ⟶ Y, f = 0 :=
-  ⟨ringObject_mem_standard_le_of_nonneg A (by omega),
-    fun hY f => ringObject_hom_zero_of_standard_le_neg_of_pos A (by omega) hY f⟩
-
-/-- The two non-triangular generator fields of `WeakApproximationData`, at
-the admissible bound `A = 1`, in the small-Hom model. -/
-theorem smallRingObject_standard_bounds_at_one (A : Type u) [CommRing A]
-    (H : AffineSpaltensteinInput A) :
-    (smallStandardTStructure A H).le 1 (smallRingObject A H) ∧
-      ∀ {Y : SmallAffineD A H}, (smallStandardTStructure A H).le (-1) Y →
-        ∀ f : smallRingObject A H ⟶ Y, f = 0 :=
-  ⟨smallRingObject_mem_standard_le_of_nonneg A H (by omega),
-    fun hY f => smallRingObject_hom_zero_of_standard_le_neg_of_pos A H (by omega) hY f⟩
-
 end
 
 end RelativeFM.NeemanGeneratorM5
@@ -121,5 +102,3 @@ end RelativeFM.NeemanGeneratorM5
 #print axioms RelativeFM.NeemanGeneratorM5.smallRingObject_mem_standard_le_of_nonneg
 #print axioms RelativeFM.NeemanGeneratorM5.smallRingObject_hom_zero_of_standard_le_neg_one
 #print axioms RelativeFM.NeemanGeneratorM5.smallRingObject_hom_zero_of_standard_le_neg_of_pos
-#print axioms RelativeFM.NeemanGeneratorM5.ringObject_standard_bounds_at_one
-#print axioms RelativeFM.NeemanGeneratorM5.smallRingObject_standard_bounds_at_one

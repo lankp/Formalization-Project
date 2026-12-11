@@ -20,21 +20,6 @@ attribute [local instance] HasDerivedCategory.standard
 
 namespace AffineLocalCohomology
 
-lemma exists_pow_smul_of_one_tmul_eq_zero (A : Type u) [CommRing A] (f : A)
-    (M : ModuleCat.{u} A) (m : M)
-    (h : (1 : Away A f) ⊗ₜ[A] m = 0) :
-    ∃ n : ℕ, f ^ n • m = 0 := by
-  have h' : (TensorProduct.mk A (Away A f) M 1) m = 0 := by
-    simpa [TensorProduct.mk] using h
-  let : IsLocalizedModule (Submonoid.powers f)
-    (TensorProduct.mk A (Away A f) M 1) :=
-    IsLocalization.tensorProduct_isLocalizedModule (Submonoid.powers f) (Away A f)
-  obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq
-    (S := Submonoid.powers f) (f := TensorProduct.mk A (Away A f) M 1)
-    (x₁ := m) (x₂ := 0) (by simpa using h')
-  obtain ⟨c, n, rfl⟩ := c
-  exact ⟨n, by simpa [Submonoid.smul_def] using hc⟩
-
 lemma exists_pow_smul_of_one_tmul_eq_zero_of_module_eq
     (A : Type u) [CommRing A] (f : A) (P : Module A (Away A f))
     (hP : P = Algebra.toModule) (M : ModuleCat.{u} A) (m : M)
@@ -117,39 +102,6 @@ noncomputable def jShriekAdj (A : Type u) [CommRing A] (f : A) :
     affineDZι A f ⊣ jStar A f :=
   supportedLocalCohomologyAdjunction A f (jStar A f) (jStarFactors A f)
 
-/-- Shift compatibility of local cohomology, inherited from the supported
-inclusion through the adjunction. -/
-noncomputable instance jStarCommShift (A : Type u) [CommRing A] (f : A) :
-    (jStar A f).CommShift ℤ :=
-  (jShriekAdj A f).rightAdjointCommShift ℤ
-
-/-- The adjunction is compatible with these shift structures. -/
-noncomputable instance jShriekAdj_commShift (A : Type u) [CommRing A] (f : A) :
-    (jShriekAdj A f).CommShift ℤ :=
-  (jShriekAdj A f).commShift_of_leftAdjoint ℤ
-
-/-- Triangulatedness of local cohomology, inherited from the triangulated
-supported inclusion. -/
-noncomputable instance jStar_exact (A : Type u) [CommRing A] (f : A) :
-    (jStar A f).IsTriangulated :=
-  (jShriekAdj A f).isTriangulated_rightAdjoint
-
-/-- Shift compatibility of the ambient local-cohomology functor. -/
-noncomputable instance derivedFunctor_commShift (A : Type u) [CommRing A] (f : A) :
-    (derivedFunctor A f).CommShift ℤ :=
-  Functor.CommShift.ofIso (jStarFactors A f) ℤ
-
-/-- The comparison between `jStar` and `derivedFunctor` is shift compatible. -/
-noncomputable instance jStarFactors_commShift (A : Type u) [CommRing A] (f : A) :
-    NatTrans.CommShift (jStarFactors A f).hom ℤ :=
-  Functor.CommShift.ofIso_compatibility (jStarFactors A f) ℤ
-
-/-- Triangulatedness of the ambient local-cohomology functor. -/
-noncomputable instance derivedFunctor_exact (A : Type u) [CommRing A] (f : A) :
-    (derivedFunctor A f).IsTriangulated :=
-  Functor.isTriangulated_of_iso (jStarFactors A f)
-
-#print axioms exists_pow_smul_of_one_tmul_eq_zero
 #print axioms exists_pow_smul_of_one_tmul_eq_zero_ringHom
 #print axioms powerTorsion_of_isZero_extendScalars
 #print axioms powerTorsion_homology_derivedFunctor
@@ -157,12 +109,6 @@ noncomputable instance derivedFunctor_exact (A : Type u) [CommRing A] (f : A) :
 #print axioms jStar
 #print axioms jStarFactors
 #print axioms jShriekAdj
-#print axioms jStarCommShift
-#print axioms jShriekAdj_commShift
-#print axioms jStar_exact
-#print axioms derivedFunctor_commShift
-#print axioms jStarFactors_commShift
-#print axioms derivedFunctor_exact
 
 end AffineLocalCohomology
 end

@@ -21,14 +21,15 @@ def namesIn (files : List String) : IO (Array Name) := do
   return out
 
 /-- A declaration written in the source: not an internal name, an auxiliary recursor, a
-`noConfusion` construction, a constructor, a projection or an equation lemma. -/
+`noConfusion` construction, a constructor, a projection, an equation lemma or a `congr_simp`
+lemma. -/
 def written (env : Environment) (c : Name) : Bool :=
   !c.isInternalDetail && !isAuxRecursor env c && !isNoConfusion env c &&
   !(env.getProjectionFnInfo? c).isSome &&
   !(env.find? c matches some (.ctorInfo _) | some (.recInfo _)) &&
   !(match c with
     | .str _ s => s.startsWith "eq_" || s == "eq_def" || s == "injEq" || s == "inj" ||
-        s == "sizeOf_spec" || s == "ctorIdx"
+        s == "sizeOf_spec" || s == "ctorIdx" || s == "noConfusionType" || s == "congr_simp"
     | _ => false)
 
 def main (args : List String) : IO Unit := do

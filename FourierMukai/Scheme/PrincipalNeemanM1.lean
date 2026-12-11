@@ -31,18 +31,6 @@ noncomputable def paperData (A : Type u) [CommRing A] (f : A)
   AffineSupportedBaseM1.koszulSupportedPaperDataOfH0Cover' A f hAc
     (PrincipalH0CoverM1.principalSupportedH0Cover A f)
 
-@[simp] theorem paperData_G (A : Type u) [CommRing A] (f : A)
-    (hAc : IsCompactAb (ringObject A)) :
-    (paperData A f hAc).G = supportedGenerator A f := rfl
-
-@[simp] theorem paperData_t (A : Type u) [CommRing A] (f : A)
-    (hAc : IsCompactAb (ringObject A)) :
-    (paperData A f hAc).t = Recollement.AssemblyM6.affineDZStandardTStructure A f := rfl
-
-@[simp] theorem paperData_A (A : Type u) [CommRing A] (f : A)
-    (hAc : IsCompactAb (ringObject A)) :
-    (paperData A f hAc).A = 2 := rfl
-
 /-- Principal supported Neeman weak approximability, with regular-module
 compactness as its sole argument. -/
 theorem satisfiesPaperWA (A : Type u) [CommRing A] (f : A)

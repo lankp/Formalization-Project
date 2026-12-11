@@ -164,12 +164,6 @@ lemma Hom_app_smul_Spec {R : CommRingCat.{u}} {M N : (Spec R).Modules}
   rw [Scheme.Modules.smul_Spec_def, Scheme.Modules.smul_Spec_def,
     Scheme.Modules.Hom.app_smul]
 
-lemma Hom_app_smul_Spec' {R : CommRingCat.{u}} {M N : (Spec R).Modules}
-    (φ : M ⟶ N) (U : (Spec R).Opens) (r : R) (x : Γ(M, U)) :
-    @SMul.smul R Γ(N, U) inferInstance r (φ.app U x) =
-      φ.app U (@SMul.smul R Γ(M, U) inferInstance r x) :=
-  (Hom_app_smul_Spec φ U r x).symm
-
 lemma g_f_app {R : CommRingCat.{u}} (S : ShortComplex (Spec R).Modules)
     (U : (Spec R).Opens) (x : Γ(S.X₁, U)) : S.g.app U (S.f.app U x) = 0 := by
   rw [← ConcreteCategory.comp_apply, ← Scheme.Modules.Hom.comp_app, S.zero]
@@ -489,12 +483,6 @@ theorem affineExtensionSurjectivityInput : AffineExtensionSurjectivityInput.{u} 
     change Function.Surjective (S.g.app ⊤)
     exact surjective_appTop S hS h₁
 
-/-- Affine 01IE, and hence extension closure on every scheme by the categorical
-reduction already in `QCohSerreExtension.lean`. -/
-theorem quasicoherent_isClosedUnderExtensions_01IE (X : Scheme.{u}) :
-    (quasiCoherent X).IsClosedUnderExtensions :=
-  RelativeFM.quasiCoherent_isClosedUnderExtensions affineExtensionSurjectivityInput X
-
 /-- The triangulated consequence for quasicoherent cohomology, using the same
 input through the existing reduction. -/
 theorem isDQCohTriangulated_01IE (X : Scheme.{u}) :
@@ -504,7 +492,6 @@ theorem isDQCohTriangulated_01IE (X : Scheme.{u}) :
 
 #print axioms RelativeFM.AffineExtension.surjective_appTop
 #print axioms RelativeFM.AffineExtension.affineExtensionSurjectivityInput
-#print axioms RelativeFM.AffineExtension.quasicoherent_isClosedUnderExtensions_01IE
 #print axioms RelativeFM.AffineExtension.isDQCohTriangulated_01IE
 
 end AffineExtension

@@ -36,57 +36,6 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasZeroObject C] [HasShift C ℤ]
   [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
 
-/-- Finite bounded envelopes only depend on the isomorphism class of their
-generator. -/
-lemma envelope_le_of_generatorIso {G H : C} (e : G ≅ H) (a b : ℤ) :
-    envelope G a b ≤ envelope H a b := by
-  unfold envelope
-  apply ObjectProperty.monotone_retractClosure
-  apply Coprod_mono
-  rintro X ⟨k, hak, hkb, ⟨eX⟩⟩
-  exact ⟨k, hak, hkb, ⟨eX ≪≫ (shiftFunctor C (-k)).mapIso e⟩⟩
-
-/-- Weak approximation data can be rebased along an isomorphism of its
-compact zero-detecting generator, without changing its `t`-structure or
-bound. -/
-def rebasePaperWeakApproximationData (W : PaperWeakApproximationData C)
-    {H : C} (e : W.G ≅ H) : PaperWeakApproximationData C where
-  G := H
-  t := W.t
-  A := W.A
-  A_pos := W.A_pos
-  G_compact := isCompactAb_of_iso e W.G_compact
-  G_paperGenerates := by
-    intro E hE
-    apply W.G_paperGenerates
-    intro n f
-    have hh : ((shiftFunctor C n).mapIso e).inv ≫ f =
-        ((shiftFunctor C n).mapIso e).inv ≫ (0 : W.G⟦n⟧ ⟶ E) := by
-      rw [comp_zero]
-      exact hE n ((shiftFunctor C n).map e.inv ≫ f)
-    exact (cancel_epi ((shiftFunctor C n).mapIso e).inv).mp hh
-  G_mem_le := (W.t.le W.A).prop_of_iso e W.G_mem_le
-  hom_vanishing := by
-    intro Y hY f
-    rw [← cancel_epi e.hom, comp_zero]
-    exact W.hom_vanishing hY (e.hom ≫ f)
-  exists_triangle := by
-    intro F hF
-    obtain ⟨E, D, f, g, h, hT, hE, hD⟩ := W.exists_triangle F hF
-    exact ⟨E, D, f, g, h, hT, envelope_le_of_generatorIso e _ _ E hE, hD⟩
-
-@[simp] lemma rebasePaperWeakApproximationData_G
-    (W : PaperWeakApproximationData C) {H : C} (e : W.G ≅ H) :
-    (rebasePaperWeakApproximationData W e).G = H := rfl
-
-@[simp] lemma rebasePaperWeakApproximationData_t
-    (W : PaperWeakApproximationData C) {H : C} (e : W.G ≅ H) :
-    (rebasePaperWeakApproximationData W e).t = W.t := rfl
-
-@[simp] lemma rebasePaperWeakApproximationData_A
-    (W : PaperWeakApproximationData C) {H : C} (e : W.G ≅ H) :
-    (rebasePaperWeakApproximationData W e).A = W.A := rfl
-
 end Rebase
 
 section TStructureChange
@@ -165,16 +114,6 @@ def rebasePaperWeakApproximationDataTStructure
           envelope_mono W.G (by omega) (by omega) (E⟦-N⟧) hEshift,
           hle _ hDshift⟩ }
 
-@[simp] lemma rebasePaperWeakApproximationDataTStructure_G
-    (W : PaperWeakApproximationData C) (t' : TStructure C)
-    (h : TStructureEquivalent W.t t') :
-    (rebasePaperWeakApproximationDataTStructure W t' h).G = W.G := rfl
-
-@[simp] lemma rebasePaperWeakApproximationDataTStructure_t
-    (W : PaperWeakApproximationData C) (t' : TStructure C)
-    (h : TStructureEquivalent W.t t') :
-    (rebasePaperWeakApproximationDataTStructure W t' h).t = t' := rfl
-
 end TStructureChange
 
 section EndpointReplacement
@@ -191,46 +130,9 @@ variable {DZ : Type uZ} {DX : Type uD} {DU : Type uU}
   [CategoryTheory.IsTriangulated DZ] [CategoryTheory.IsTriangulated DX]
   [CategoryTheory.IsTriangulated DU]
 
-/-- Complete an open-endpoint setup with closed approximation data whose
-generator is merely isomorphic to the normalized closed generator. -/
-def replaceClosedApproximationIso (S : PaperOpenEndpointSetup DZ DX DU)
-    (WZ : PaperWeakApproximationData DZ) (ht : WZ.t = S.tZ)
-    (e : WZ.G ≅ S.R.iStar.obj (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU)) :
-    PaperSetupMainMinimal DZ DX DU :=
-  PaperOpenEndpointSetup.toPaperSetupMainMinimal
-    (S := S) (WZ := rebasePaperWeakApproximationData WZ e) (ht := ht) (hG := rfl)
-
-/-- Replace the open approximation package in a seed, allowing its generator
-to match the seed's chosen generator only up to isomorphism. -/
-def replaceOpenApproximationIso (S : PaperOpenEndpointSetup DZ DX DU)
-    (WU : PaperWeakApproximationData DU) (ht : WU.t = S.tU)
-    (e : WU.G ≅ S.GU) : PaperOpenEndpointSetup DZ DX DU where
-  R := S.R
-  tD := S.tD
-  tZ := S.tZ
-  tU := S.tU
-  approxU := rebasePaperWeakApproximationData WU e
-  GU := S.GU
-  G' := S.G'
-  G'_compact := S.G'_compact
-  G'_paperGenerates := S.G'_paperGenerates
-  m := S.m
-  jStar_G'_mem := S.jStar_G'_mem
-  normalized_biproduct := S.normalized_biproduct
-  tD_compactlyGenerated := S.tD_compactlyGenerated
-  tZ_compactlyGenerated := S.tZ_compactlyGenerated
-  tU_compactlyGenerated := S.tU_compactlyGenerated
-  approxU_t := ht
-  approxU_G := rfl
-
 end EndpointReplacement
 
 end
 end RelativeFM.SchemeOpenClosedGlueM3Smww27cuj
 
-#print axioms RelativeFM.SchemeOpenClosedGlueM3Smww27cuj.envelope_le_of_generatorIso
-#print axioms RelativeFM.SchemeOpenClosedGlueM3Smww27cuj.rebasePaperWeakApproximationData
-#print axioms RelativeFM.SchemeOpenClosedGlueM3Smww27cuj.replaceClosedApproximationIso
-#print axioms RelativeFM.SchemeOpenClosedGlueM3Smww27cuj.replaceOpenApproximationIso
 #print axioms RelativeFM.SchemeOpenClosedGlueM3Smww27cuj.rebasePaperWeakApproximationDataTStructure
-

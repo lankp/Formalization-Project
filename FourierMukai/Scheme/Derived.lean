@@ -90,19 +90,6 @@ instance cohomologyWithin_isStableUnderRetracts [P.IsClosedUnderSubobjects] :
   of_retract r hE n :=
     P.prop_of_mono ((r.map (DerivedCategory.homologyFunctor C n)).i) (hE n)
 
-/-- Coproduct (and more generally colimit) closure, with exactly the two inputs
-needed: `P` is closed under the same colimits and every cohomology functor
-preserves them. -/
-instance cohomologyWithin_isClosedUnderColimitsOfShape
-    (J : Type w₁) [Category.{v₁} J] [P.IsClosedUnderColimitsOfShape J]
-    [∀ n : ℤ, PreservesColimitsOfShape J (DerivedCategory.homologyFunctor C n)] :
-    (cohomologyWithin P).IsClosedUnderColimitsOfShape J where
-  colimitsOfShape_le := by
-    rintro X ⟨c⟩ n
-    exact P.prop_of_isColimit
-      (isColimitOfPreserves (DerivedCategory.homologyFunctor C n) c.isColimit)
-      (fun j ↦ c.prop_diag_obj j n)
-
 end CohomologyWithin
 
 /-! ## The derived category of a scheme -/
@@ -141,40 +128,6 @@ def IsDQCoh (X : Scheme.{u}) : ObjectProperty (Derived X) :=
 
 /-- The full subcategory `D_qc(X)` of `D(X)`. -/
 abbrev Dqc (X : Scheme.{u}) : Type (u + 1) := (IsDQCoh X).FullSubcategory
-
-/-- The fully faithful inclusion `D_qc(X) ⥤ D(X)`. -/
-abbrev dqcι (X : Scheme.{u}) : Dqc X ⥤ Derived X := (IsDQCoh X).ι
-
-/-- Membership in `IsDQCoh` unfolds to quasi-coherence of every cohomology
-sheaf. -/
-theorem isDQCoh_iff {X : Scheme.{u}} {E : Derived X} :
-    IsDQCoh X E ↔ ∀ n : ℤ, (cohomologySheaf E n).IsQuasicoherent :=
-  Iff.rfl
-
-/-- Quasi-coherence on an affine scheme is precisely membership in the essential
-image of `M ↦ M^~` (Stacks Tag 01BD).  No replacement for `IsAffineOpen` or for
-`tilde` was necessary. -/
-theorem mem_essImage_tilde_iff {R : CommRingCat.{u}} {M : (Spec R).Modules} :
-    (tilde.functor R).essImage M ↔ M.IsQuasicoherent := by
-  rw [essImage_tilde]
-
-/-- The affine equivalence between modules and quasi-coherent sheaves. -/
-abbrev affineQCohEquivalence (R : CommRingCat.{u}) :
-    ModuleCat R ≌ (quasiCoherent (Spec R)).FullSubcategory :=
-  tildeEquiv
-
-/-- On an affine scheme, `Qcoh(Spec R)` is closed under coproducts indexed
-by the universe of `R`.  Indeed, `tilde` is a fully faithful left adjoint, so
-its essential image is closed under the coproducts it preserves;
-`essImage_tilde` identifies that essential image with quasi-coherent sheaves.
-This proves the affine case of Stacks Tag 01LA(3).  The `Type u` indexing
-condition is the same-universe smallness used by Mathlib's `tilde` API. -/
-theorem quasiCoherent_spec_isClosedUnderCoproducts
-    (R : CommRingCat.{u}) (ι : Type u) :
-    (quasiCoherent (Spec R)).IsClosedUnderColimitsOfShape (Discrete ι) := by
-  have h : (tilde.functor R).essImage.IsClosedUnderColimitsOfShape (Discrete ι) :=
-    inferInstance
-  simpa only [← essImage_tilde (R := R)] using h
 
 /-! ## Closure of `D_qc(X)`
 
@@ -219,32 +172,6 @@ instance isDQCoh_isStableUnderShift (X : Scheme.{u}) :
     (IsDQCoh X).IsStableUnderShift ℤ :=
   cohomologyWithin_isStableUnderShift (C := X.Modules)
     (P := quasiCoherent X)
-
-/-- Once `Qcoh(X)` is known to be a Serre class, `D_qc(X)` is triangulated.
-The proof is the long exact cohomology sequence for a distinguished triangle. -/
-instance isDQCoh_isTriangulated (X : Scheme.{u}) [(quasiCoherent X).IsSerreClass] :
-    (IsDQCoh X).IsTriangulated :=
-  cohomologyWithin_isTriangulated (C := X.Modules)
-    (P := quasiCoherent X)
-
-/-- Under the same Serre-class input, `D_qc(X)` is thick: direct summands are
-seen on cohomology, where they are subobjects. -/
-instance isDQCoh_isStableUnderRetracts (X : Scheme.{u})
-    [(quasiCoherent X).IsClosedUnderSubobjects] :
-    (IsDQCoh X).IsStableUnderRetracts :=
-  cohomologyWithin_isStableUnderRetracts (C := X.Modules)
-    (P := quasiCoherent X)
-
-/-- Colimit closure of `D_qc(X)`, conditional only on colimit closure of
-`Qcoh(X)` and exactness of cohomology on the same diagram shape.  Taking
-`J = Discrete ι` gives coproduct closure. -/
-instance isDQCoh_isClosedUnderColimitsOfShape
-    (X : Scheme.{u}) (J : Type w₁) [Category.{v₁} J]
-    [(quasiCoherent X).IsClosedUnderColimitsOfShape J]
-    [∀ n : ℤ, PreservesColimitsOfShape J (cohomologySheafFunctor X n)] :
-    (IsDQCoh X).IsClosedUnderColimitsOfShape J :=
-  cohomologyWithin_isClosedUnderColimitsOfShape (C := X.Modules)
-    (P := quasiCoherent X) J
 
 /-!
 ## What had to be added to Mathlib

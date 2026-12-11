@@ -195,12 +195,6 @@ lemma supportedGenerator_mem_le_zero (A : Type u) [CommRing A] (f : A) :
       (supportedGenerator A f) :=
   coneData_obj_mem_le_zero A f
 
-/-- The easy inclusion for the Koszul-generated supported aisle. -/
-lemma supported_coprod_shiftTail_le (A : Type u) [CommRing A] (f : A) :
-    Coprod (shiftTail (supportedGenerator A f) 0) ≤
-      (Recollement.AssemblyM6.affineDZStandardTStructure A f).le 0 :=
-  SupportedAisleM6.coprod_shiftTail_le _ _ (supportedGenerator_mem_le_zero A f)
-
 end
 end RelativeFM.SupportedAisleM6.Koszul
 
@@ -212,4 +206,3 @@ end RelativeFM.SupportedAisleM6.Koszul
 #print axioms RelativeFM.SupportedAisleM6.Koszul.coneData_obj_mem_le_zero
 #print axioms RelativeFM.SupportedAisleM6.Koszul.supportedGenerator_obj_perf
 #print axioms RelativeFM.SupportedAisleM6.Koszul.supportedGenerator_mem_le_zero
-#print axioms RelativeFM.SupportedAisleM6.Koszul.supported_coprod_shiftTail_le

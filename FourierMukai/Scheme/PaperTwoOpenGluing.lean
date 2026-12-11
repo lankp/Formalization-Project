@@ -36,18 +36,6 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasZeroObject C] [HasShift C ℤ]
   [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
 
-/-- Zero-detection weak approximation at a prescribed `t`-structure. -/
-def SatisfiesPaperWAAt (C : Type u) [Category.{v} C] [Preadditive C]
-    [HasZeroObject C] [HasShift C ℤ]
-    [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
-    (t : TStructure C) : Prop :=
-  ∃ W : PaperWeakApproximationData C, W.t = t
-
-theorem satisfiesPaperWA_of_satisfiesPaperWAAt {t : TStructure C}
-    (h : SatisfiesPaperWAAt C t) : SatisfiesPaperWA C := by
-  obtain ⟨W, _⟩ := h
-  exact ⟨W⟩
-
 end PaperAtTStructure
 
 section EquivalenceTransport
@@ -80,23 +68,6 @@ noncomputable def transportPaperWeakApproximationData
       G_mem_le := hspec.2.2.2.1
       hom_vanishing := hspec.2.2.2.2.1
       exists_triangle := hspec.2.2.2.2.2 }
-
-@[simp] theorem transportPaperWeakApproximationData_G
-    (F : C ⥤ D) [F.IsEquivalence] [F.CommShift ℤ] [F.Additive] [F.IsTriangulated]
-    (W : PaperWeakApproximationData C) :
-    (transportPaperWeakApproximationData F W).G = F.obj W.G := rfl
-
-@[simp] theorem transportPaperWeakApproximationData_t
-    (F : C ⥤ D) [F.IsEquivalence] [F.CommShift ℤ] [F.Additive] [F.IsTriangulated]
-    (W : PaperWeakApproximationData C) :
-    (transportPaperWeakApproximationData F W).t = transportTStructure F W.t := rfl
-
-/-- Weak approximation at the transported `t`-structure. -/
-theorem satisfiesPaperWAAt_transport
-    (F : C ⥤ D) [F.IsEquivalence] [F.CommShift ℤ] [F.Additive] [F.IsTriangulated]
-    (W : PaperWeakApproximationData C) :
-    SatisfiesPaperWAAt D (transportTStructure F W.t) :=
-  ⟨transportPaperWeakApproximationData F W, rfl⟩
 
 /-- Zero-detection weak approximability transports along an equivalence, with
 no coproduct hypotheses.  Applied to open--closed excision, this supplies the
@@ -258,35 +229,6 @@ noncomputable def toPaperSetup44OfCompactHomZeroAtTop
       G_hom_vanishing := fun {Y} hY f =>
         hvan₀ (S.tD.le_monotone (by omega) Y hY) f }
 
-/-- Replace the closed endpoint by equivalent supported approximation data.
-This is used with `WZ` transported along open--closed excision.  Only the two
-compatibility conditions required by the LP setup are imposed; the middle
-category and its conclusion are untouched. -/
-def replaceApproxZ (WZ : PaperWeakApproximationData DZ)
-    (ht : WZ.t = S.tZ)
-    (hG : WZ.G = S.R.iStar.obj (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU)) :
-    PaperM2.PaperSetupMainMinimal DZ DX DU where
-  R := S.R
-  tD := S.tD
-  tZ := S.tZ
-  tU := S.tU
-  approxZ := WZ
-  approxU := S.approxU
-  GU := S.GU
-  G' := S.G'
-  G'_compact := S.G'_compact
-  G'_paperGenerates := S.G'_paperGenerates
-  m := S.m
-  jStar_G'_mem := S.jStar_G'_mem
-  normalized_biproduct := S.normalized_biproduct
-  tD_compactlyGenerated := S.tD_compactlyGenerated
-  tZ_compactlyGenerated := S.tZ_compactlyGenerated
-  tU_compactlyGenerated := S.tU_compactlyGenerated
-  approxZ_t := ht
-  approxU_t := S.approxU_t
-  approxZ_G := hG
-  approxU_G := S.approxU_G
-
 variable [HasCoproducts.{v} DZ] [HasCoproducts.{v} DX] [HasCoproducts.{v} DU]
 
 /-- Reverse LP gluing with zero detection, retaining both the prescribed
@@ -303,19 +245,6 @@ theorem exists_paperData_of_compactHomZeroAtTop
   · change W.G = T.G at hG
     exact hG
 
-/-- The middle category is zero-detection weakly approximable at the `t`-
-structure supplied by the recollement package. -/
-theorem satisfiesPaperWAAt_of_compactHomZeroAtTop
-    (hvan : CompactHomZeroAtTop DX) : SatisfiesPaperWAAt DX S.tD := by
-  obtain ⟨W, ht, _⟩ := exists_paperData_of_compactHomZeroAtTop S hvan
-  exact ⟨W, ht⟩
-
-/-- Bare zero-detection weak approximability is the corresponding projection. -/
-theorem satisfiesPaperWA_of_compactHomZeroAtTop
-    (hvan : CompactHomZeroAtTop DX) : SatisfiesPaperWA DX :=
-  satisfiesPaperWA_of_satisfiesPaperWAAt
-    (satisfiesPaperWAAt_of_compactHomZeroAtTop S hvan)
-
 end PaperSetupMainMinimal
 
 end RelativeWeakApprox.SchemeTwoOpenM3
@@ -324,9 +253,6 @@ end RelativeWeakApprox.SchemeTwoOpenM3
   RelativeWeakApprox.SchemeTwoOpenM3.PaperSetupMainMinimal.toPaperSetup44OfCompactHomZeroAtTop
 #print axioms
   RelativeWeakApprox.SchemeTwoOpenM3.PaperSetupMainMinimal.exists_paperData_of_compactHomZeroAtTop
-#print axioms
-  RelativeWeakApprox.SchemeTwoOpenM3.PaperSetupMainMinimal.satisfiesPaperWAAt_of_compactHomZeroAtTop
 #print axioms RelativeWeakApprox.SchemeTwoOpenM3.transportPaperWeakApproximationData
 #print axioms RelativeWeakApprox.SchemeTwoOpenM3.satisfiesPaperWA_of_equivalence
-#print axioms RelativeWeakApprox.SchemeTwoOpenM3.PaperSetupMainMinimal.replaceApproxZ
 #print axioms RelativeWeakApprox.SchemeTwoOpenM3.PaperOpenEndpointSetup.toPaperSetupMainMinimal

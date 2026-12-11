@@ -37,9 +37,9 @@ meaningful statement; the endpoints may stay in `AffineD A`.
 
 `FactorsFinitely H c` says every `H ⟶ ∐ Xⱼ` is a finite sum of maps through
 single legs; it is universe-agnostic in the index type.
-`isCompactAb_iff_factorsFinitelyOfSize` identifies `IsCompactAb` with it at the
-Hom universe (injectivity of `⊕ Hom(H, Xⱼ) → Hom(H, ∐ Xⱼ)` is automatic, by
-coproduct projections).  It is transported along `AffineD A ≌ SmallAffineD A H`
+`factorsFinitelyOfSize_of_isCompactAb` and `isCompactAb_of_factorsFinitelyOfSize` identify
+`IsCompactAb` with it at the Hom universe (injectivity of `⊕ Hom(H, Xⱼ) → Hom(H, ∐ Xⱼ)` is
+automatic, by coproduct projections).  It is transported along `AffineD A ≌ SmallAffineD A H`
 (`factorsFinitelyOfSize_of_equivalence`, with `ringObjectEquivIso`), then
 enlarged from `Type u` to `Type (u+1)` indices.  Spaltenstein replacements come
 from `Spaltenstein.affineSpaltensteinInput` (proved).
@@ -155,11 +155,6 @@ theorem isCompactAb_of_factorsFinitelyOfSize (H : C) (h : FactorsFinitelyOfSize.
             exact (Cofan.isColimitMapCoconeEquiv (abCoyoneda H) f c).symm hd⟩ }
     exact preservesColimitsOfShape_of_discrete _
   exact preservesColimitsOfShape_of_natIso (abCoyonedaIsoPreadditive H)
-
-/-- `IsCompactAb` is exactly finite factorization through `Type v` coproducts. -/
-theorem isCompactAb_iff_factorsFinitelyOfSize (H : C) :
-    IsCompactAb H ↔ FactorsFinitelyOfSize.{v} H :=
-  ⟨fun _ => factorsFinitelyOfSize_of_isCompactAb H, isCompactAb_of_factorsFinitelyOfSize H⟩
 
 end General
 
@@ -361,26 +356,14 @@ theorem ringObject_isCompactAb (A : Type u) [CommRing A] :
   exact isCompactAb_of_factorsFinitelyOfSize _
     (factorsFinitelyOfSize_enlarge _ (ringObject_factorsFinitelyOfSize_small A))
 
-attribute [local instance] HasDerivedCategory.standard in
-/-- **Non-vacuity audit.**  `IsCompactAb` in `AffineD A` tests `Type (u+1)`-indexed
-coproducts, and nontrivial ones exist: the countable coproduct of copies of
-`A[0]`, indexed by `ULift.{u+1} ℕ`. -/
-theorem hasCoproduct_ringObject_ulift_nat (A : Type u) [CommRing A] :
-    HasCoproduct (fun _ : ULift.{u+1} ℕ => ringObject A) := by
-  have : HasCoproducts.{u} (AffineD A) :=
-    affineHasCoproductsOfUnivLE A (Spaltenstein.affineSpaltensteinInput A)
-  exact hasColimit_of_equivalence_comp (Discrete.equivalence Equiv.ulift.symm)
-
 end Affine
 
 end
 
 end RelativeFM.RegularCompact
 
-#print axioms RelativeFM.RegularCompact.isCompactAb_iff_factorsFinitelyOfSize
 #print axioms RelativeFM.RegularCompact.factorsFinitelyOfSize_of_equivalence
 #print axioms RelativeFM.RegularCompact.small_nonzeroSupport
 #print axioms RelativeFM.RegularCompact.factorsFinitelyOfSize_enlarge
 #print axioms RelativeFM.RegularCompact.ringObjectEquivIso
 #print axioms RelativeFM.RegularCompact.ringObject_isCompactAb
-#print axioms RelativeFM.RegularCompact.hasCoproduct_ringObject_ulift_nat

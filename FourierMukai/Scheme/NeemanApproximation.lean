@@ -193,21 +193,8 @@ theorem exists_approximation_triangle (A : Type u) [CommRing A]
       (DerivedCategory.Q.obj (P.stupidTrunc e₂))
     simpa [e₂] using stupidTruncLE_neg_one_mem_standard_le A P
 
-/-- The approximation triangles with any bound `N ≥ 1`. -/
-theorem exists_approximation_triangle_of_one_le (A : Type u) [CommRing A]
-    (N : ℤ) (hN : 1 ≤ N) (F : AffineD A)
-    (hF : (AffineD.standardTStructure A).le 0 F) :
-    ∃ (E D : AffineD A) (f : E ⟶ F) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧),
-      Triangle.mk f g h ∈ distTriang (AffineD A) ∧
-      envelope (ringObject A) (-N) N E ∧
-      (AffineD.standardTStructure A).le (-1) D := by
-  obtain ⟨E, D, f, g, h, hT, hE, hD⟩ := exists_approximation_triangle A F hF
-  refine ⟨E, D, f, g, h, hT, ?_, hD⟩
-  exact envelope_mono (ringObject A) (by omega : -N ≤ -1) (by omega : 1 ≤ N) E hE
-
 end
 
 end RelativeFM.NeemanApproximation.M3
 
 #print axioms RelativeFM.NeemanApproximation.M3.exists_approximation_triangle
-#print axioms RelativeFM.NeemanApproximation.M3.exists_approximation_triangle_of_one_le

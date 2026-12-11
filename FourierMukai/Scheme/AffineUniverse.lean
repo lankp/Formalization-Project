@@ -212,19 +212,6 @@ structure SmallAffineDerivedCoproducts where
   hasCoproductsA : HasCoproducts.{u} (SmallAffineD A H)
   hasCoproductsU : HasCoproducts.{u} DU
 
-omit [Preadditive DZ] [Preadditive DU] [HasZeroObject DZ] [HasZeroObject DU] [HasShift DZ ℤ]
-  [HasShift DU ℤ] [∀ n : ℤ, (shiftFunctor DZ n).Additive] [∀ n : ℤ, (shiftFunctor DU n).Additive]
-  [Pretriangulated DZ] [Pretriangulated DU] [CategoryTheory.IsTriangulated DZ]
-  [CategoryTheory.IsTriangulated DU] in
-/-- Only the two end coproduct instances remain inputs: Spaltenstein supplies
-the middle one. -/
-theorem smallAffineDerivedCoproductsOfSpaltenstein
-    [HasCoproducts.{u} DZ] [HasCoproducts.{u} DU] :
-    SmallAffineDerivedCoproducts A H DZ DU where
-  hasCoproductsZ := inferInstance
-  hasCoproductsA := smallAffineHasCoproducts A H
-  hasCoproductsU := inferInstance
-
 end Categories
 
 end

@@ -34,11 +34,6 @@ noncomputable def SmallPerf (A : Type u) [CommRing A]
     (H : AffineSpaltensteinInput A) : ObjectProperty (SmallAffineD A H) :=
   (ObjectProperty.singleton (smallRingObject A H)).triangEnvelope
 
-theorem smallRingObject_mem_smallPerf (A : Type u) [CommRing A]
-    (H : AffineSpaltensteinInput A) : SmallPerf A H (smallRingObject A H) := by
-  apply ObjectProperty.le_triangEnvelope
-  exact ObjectProperty.ofObj_apply _ Unit.unit
-
 /-- Positive self-extensions of the regular module vanish in the small-Hom
 model. The proof is projectivity of the regular module; it uses no geometric
 or compactness input. -/
@@ -76,4 +71,3 @@ end RelativeFM
 
 #print axioms RelativeFM.smallRingObject_eventuallyHomZero_self
 #print axioms RelativeFM.smallPerf_eventuallyHomZero
-

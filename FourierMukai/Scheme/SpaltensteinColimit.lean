@@ -66,13 +66,6 @@ structure SequentialColimitQuasiIsoInput (C : Type u) [Category.{v} C]
     {F G : ℕ ⥤ CochainComplex C ℤ} (α : F ⟶ G) [∀ n, QuasiIso (α.app n)] :
     QuasiIso (colim.map α)
 
-/-- The chosen colimit cocone of a canonical-truncation filtration in the
-category of complexes. -/
-noncomputable abbrev filtrationColimitCocone
-    {A : CochainComplex C ℤ} (F : BoundedAboveFiltration A)
-    [HasColimitsOfShape ℕ C] : Cocone (filtrationDiagram F) :=
-  colimit.cocone (filtrationDiagram F)
-
 /-- A cocone on the approximants with point `A` provided by the filtration. -/
 noncomputable def filtrationToACocone {A : CochainComplex C ℤ}
     (F : BoundedAboveFiltration A) : Cocone (filtrationDiagram F) := by

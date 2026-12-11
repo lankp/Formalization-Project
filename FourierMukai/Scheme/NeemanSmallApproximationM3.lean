@@ -162,24 +162,8 @@ theorem exists_approximation_triangle (A : Type u) [CommRing A]
       (DerivedCategory.Q.obj (P.stupidTrunc e₂))
     simpa [e₂] using stupidTruncLE_neg_one_mem_standard_le P
 
-/-- The approximation triangles with any bound `N ≥ 1`. -/
-theorem exists_approximation_triangle_of_one_le (A : Type u) [CommRing A]
-    (H : AffineSpaltensteinInput A)
-    (N : ℤ) (hN : 1 ≤ N) (F : SmallAffineD A H)
-    (hF : (NeemanGeneratorM5.smallStandardTStructure A H).le 0 F) :
-    ∃ (E D : SmallAffineD A H) (f : E ⟶ F) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧),
-      Triangle.mk f g h ∈ distTriang (SmallAffineD A H) ∧
-      envelope (smallRingObject A H) (-N) N E ∧
-      (NeemanGeneratorM5.smallStandardTStructure A H).le (-1) D := by
-  let : HasDerivedCategory.{u} (ModuleCat.{u} A) :=
-    UniverseDecision.hasDerivedCategoryOfKProjectiveReplacementData H
-  obtain ⟨E, D, f, g, h, hT, hE, hD⟩ := exists_approximation_triangle A H F hF
-  refine ⟨E, D, f, g, h, hT, ?_, hD⟩
-  exact envelope_mono (smallRingObject A H) (by omega : -N ≤ -1) (by omega : 1 ≤ N) E hE
-
 end
 
 end RelativeFM.NeemanApproximation.SmallM3
 
 #print axioms RelativeFM.NeemanApproximation.SmallM3.exists_approximation_triangle
-#print axioms RelativeFM.NeemanApproximation.SmallM3.exists_approximation_triangle_of_one_le

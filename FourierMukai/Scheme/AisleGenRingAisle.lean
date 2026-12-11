@@ -35,15 +35,8 @@ noncomputable section
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- In the standard derived t-structure, the coproduct/extension closure of the
-regular module's nonnegative shifts is contained in the aisle. -/
-theorem standard_coprod_le (A : Type u) [CommRing A] :
-    Coprod (shiftTail (ringObject A) 0) ≤ (AffineD.standardTStructure A).le 0 :=
-  coprod_shiftTail_le _ _ (ringObject_mem_standard_le_zero A)
-
 end
 
 end RelativeFM.AisleGeneration.Ring
 
 #print axioms RelativeFM.AisleGeneration.Ring.coprod_shiftTail_le
-#print axioms RelativeFM.AisleGeneration.Ring.standard_coprod_le

@@ -196,18 +196,10 @@ def telescopeSplitting (A : ℕ ⥤ D) (c : Cocone A) (hc : IsColimit c)
   s_g := telescopeSection_toCocone A c hc q hq
   id := telescope_retraction_add_section A c hc q hq
 
-/-- The short complex underlying `telescopeSplitting` is short exact. -/
-lemma telescopeShortComplex_shortExact (A : ℕ ⥤ D) (c : Cocone A)
-    (hc : IsColimit c) (q : ∀ n, A.obj (n + 1) ⟶ A.obj n)
-    (hq : ∀ n, step A n ≫ q n = 𝟙 _) :
-    (telescopeShortComplex A c).ShortExact :=
-  (telescopeSplitting A c hc q hq).shortExact
-
 #print axioms RelativeFM.SpecialDirectLimits.telescopeDifference_retraction
 #print axioms RelativeFM.SpecialDirectLimits.telescopeSection_toCocone
 #print axioms RelativeFM.SpecialDirectLimits.telescope_retraction_add_section
 #print axioms RelativeFM.SpecialDirectLimits.telescopeSplitting
-#print axioms RelativeFM.SpecialDirectLimits.telescopeShortComplex_shortExact
 
 end
 
@@ -446,36 +438,6 @@ set_option backward.isDefEq.respectTransparency.types false
 
 variable {E : Type uE} [Category.{vE} E] [Abelian E]
 
-/-- The middle term of a degreewise-split short complex is K-projective when
-its outer terms are K-projective. This is the successor-extension step. -/
-lemma isKProjective_obj₂_of_degreewiseSplit
-    (S : ShortComplex (CochainComplex E ℤ))
-    (σ : ∀ n, (S.map (HomologicalComplex.eval E (.up ℤ) n)).Splitting)
-    [S.X₁.IsKProjective] [S.X₃.IsKProjective] :
-    S.X₂.IsKProjective := by
-  rw [← KProjectiveResolution.mem_kProjective_iff]
-  apply KProjectiveResolution.kProjective.ext_of_isTriangulatedClosed₂
-    (CochainComplex.trianglehOfDegreewiseSplit S σ)
-  · rw [HomotopyCategory.distinguished_iff_iso_trianglehOfDegreewiseSplit]
-    exact ⟨S, σ, ⟨Iso.refl _⟩⟩
-  · exact (KProjectiveResolution.mem_kProjective_iff S.X₁).2 inferInstance
-  · exact (KProjectiveResolution.mem_kProjective_iff S.X₃).2 inferInstance
-
-/-- The first term of a degreewise-split short complex is K-projective when
-its last two terms are K-projective. -/
-lemma isKProjective_obj₁_of_degreewiseSplit
-    (S : ShortComplex (CochainComplex E ℤ))
-    (σ : ∀ n, (S.map (HomologicalComplex.eval E (.up ℤ) n)).Splitting)
-    [S.X₂.IsKProjective] [S.X₃.IsKProjective] :
-    S.X₁.IsKProjective := by
-  rw [← KProjectiveResolution.mem_kProjective_iff]
-  apply KProjectiveResolution.kProjective.ext_of_isTriangulatedClosed₁
-    (CochainComplex.trianglehOfDegreewiseSplit S σ)
-  · rw [HomotopyCategory.distinguished_iff_iso_trianglehOfDegreewiseSplit]
-    exact ⟨S, σ, ⟨Iso.refl _⟩⟩
-  · exact (KProjectiveResolution.mem_kProjective_iff S.X₂).2 inferInstance
-  · exact (KProjectiveResolution.mem_kProjective_iff S.X₃).2 inferInstance
-
 /-- `SplitMono`-data form of `isKProjective_colimit_of_degreewiseSplit`. -/
 theorem isKProjective_colimit_ofSplitMono [HasColimitsOfShape ℕ E]
     [HasCoproductsOfShape ℕ E]
@@ -486,8 +448,6 @@ theorem isKProjective_colimit_ofSplitMono [HasColimitsOfShape ℕ E]
   isKProjective_colimit_of_degreewiseSplit P c hc
     (fun n i ↦ (s n i).retraction) (fun n i ↦ (s n i).id)
 
-#print axioms RelativeFM.SpecialDirectLimits.isKProjective_obj₂_of_degreewiseSplit
-#print axioms RelativeFM.SpecialDirectLimits.isKProjective_obj₁_of_degreewiseSplit
 #print axioms RelativeFM.SpecialDirectLimits.isKProjective_colimit_ofSplitMono
 
 end
@@ -526,22 +486,6 @@ universe vG uG
 noncomputable section
 
 variable {E : Type uG} [Category.{vG} E] [Abelian E] [HasDerivedCategory E]
-
-/-- Spaltenstein's sequential approximation, together with the induced
-quasi-isomorphism, gives a K-projective resolution in the interface already
-used by `DerivedCoproducts`. -/
-def resolutionOfSequentialSpecialDirectLimit [HasColimitsOfShape ℕ E]
-    [HasCoproductsOfShape ℕ E]
-    (K : CochainComplex E ℤ) (P : ℕ ⥤ CochainComplex E ℤ)
-    [∀ n, (P.obj n).IsKProjective]
-    (s : ∀ n i, SplitMono ((step P n).f i))
-    (π : colimit P ⟶ K) [QuasiIso π] :
-    DerivedCoproducts.KProjectiveResolution (DerivedCategory.Q.obj K) where
-  complex := colimit P
-  isKProjective := isKProjective_colimit P s
-  iso := asIso (DerivedCategory.Q.map π)
-
-#print axioms RelativeFM.SpecialDirectLimits.resolutionOfSequentialSpecialDirectLimit
 
 end
 

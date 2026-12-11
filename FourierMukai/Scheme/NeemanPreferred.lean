@@ -24,14 +24,8 @@ Two points are deliberately kept distinct:
   by a compact generator, where equivalence means bounded interposition of
   aisles.  It is not defined by a literal equality of aisles.
 
-`ringObject_isPaperGenerator` proves ordinary generation for every commutative
-ring, without compactness or Noetherian hypotheses.  The affine theorem
-`standard_inPreferredClass` then has exactly one remaining input: compactness
-of the regular module.  The independent theorem
-`standard_le_zero_eq_coprod_compactInAisle` identifies the usual `Coprod`
-presentation with the `Coprod`-closure of all compact objects in the standard
-aisle, under that same compactness input.  Thus the two aisle formulations
-agree; there is no counterexample.
+`ringObject_isPaperGenerator` proves that `A[0]` detects zero in `D(A-Mod)` for every
+commutative ring, without compactness or Noetherian hypotheses.
 
 The specialization is for `AffineD A`.  The general
 `inPreferredClass_of_compactlyGenerated` applies verbatim to any other model
@@ -250,30 +244,6 @@ theorem inPreferredClass_of_compactlyGenerated (t : TStructure C) (G : C)
     (hgen : t.le 0 = Coprod (shiftTail G 0)) : InPreferredClass t :=
   ⟨G, t, hGc, hGg, hgen, tStructureEquivalent_refl t⟩
 
-/-- The compact objects lying in an aisle. -/
-def compactInAisle (t : TStructure C) : ObjectProperty C :=
-  compactObjectProperty C ⊓ t.le 0
-
-/-- The single-generator and all-compact-generators descriptions of an aisle
-agree.  No compact/perfect comparison and no classical-generation theorem is
-needed: compactness of the displayed generator and its shifts suffices. -/
-theorem le_zero_eq_coprod_compactInAisle (t : TStructure C) (G : C)
-    (hGc : IsCompactAb G) (hgen : t.le 0 = Coprod (shiftTail G 0)) :
-    t.le 0 = Coprod (compactInAisle t) := by
-  let (J : Type v) : (t.le 0).IsClosedUnderColimitsOfShape (Discrete J) :=
-    TStructure.le_isClosedUnderColimitsOfShape t 0 (Discrete J)
-  let : (t.le 0).IsTriangulatedClosed₂ :=
-    TStructure.le_isTriangulatedClosed₂ t 0
-  apply le_antisymm
-  · rw [hgen]
-    apply Coprod_mono
-    rintro X ⟨n, hn, ⟨e⟩⟩
-    refine ⟨isCompactAb_of_iso e.symm (isCompactAb_shift G n hGc), ?_⟩
-    rw [hgen]
-    exact Coprod.of_mem X ⟨n, hn, ⟨e⟩⟩
-  · apply Coprod.le
-    exact fun _ hX => hX.2
-
 /-- Retracts preserve an aisle bound. -/
 lemma isLE_of_retract' (t : TStructure C) {X Y : C} (r : Retract X Y)
     (n : ℤ) (hY : t.IsLE Y n) : t.IsLE X n := by
@@ -367,33 +337,12 @@ noncomputable section
 
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Affine comparison of the two aisles: the standard aisle is both the
-`Coprod`-closure of the regular module's tail and of every compact object it
-contains. -/
-theorem standard_le_zero_eq_coprod_compactInAisle (A : Type u) [CommRing A]
-    (hA : IsCompactAb (ringObject A)) :
-    (AffineD.standardTStructure A).le 0 =
-      Coprod (compactInAisle (AffineD.standardTStructure A)) :=
-  le_zero_eq_coprod_compactInAisle _ _ hA
-    (AisleGeneration.Ring.standard_le_zero_eq_coprod A)
-
-/-- Neeman 3.2(iii), affine form, modulo exactly compactness of `A[0]`.
-Ordinary zero-detection generation is proved in this module. -/
-theorem standard_inPreferredClass (A : Type u) [CommRing A]
-    (hAc : IsCompactAb (ringObject A)) :
-    InPreferredClass (AffineD.standardTStructure A) :=
-  inPreferredClass_of_compactlyGenerated _ _ hAc (ringObject_isPaperGenerator A)
-    (AisleGeneration.Ring.standard_le_zero_eq_coprod A)
-
 end
 
 end RelativeFM.NeemanPreferredM6
 
 #print axioms RelativeFM.NeemanPreferredM6.tStructureEquivalent_refl
 #print axioms RelativeFM.NeemanPreferredM6.inPreferredClass_of_compactlyGenerated
-#print axioms RelativeFM.NeemanPreferredM6.le_zero_eq_coprod_compactInAisle
-#print axioms RelativeFM.NeemanPreferredM6.standard_le_zero_eq_coprod_compactInAisle
-#print axioms RelativeFM.NeemanPreferredM6.standard_inPreferredClass
 
 #print axioms RelativeFM.NeemanPreferredM6.tStructureEquivalent_symm
 #print axioms RelativeFM.NeemanPreferredM6.tStructureEquivalent_trans

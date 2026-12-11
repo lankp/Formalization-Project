@@ -615,15 +615,6 @@ noncomputable def toRecollement : AffineRecollement A f where
   secondConnecting := I.secondConnecting
   second_distinguished := I.second_distinguished
 
-/-- The first functor `i^*` is exactly derived extension of scalars. -/
-theorem toRecollement_iStar : I.toRecollement.iStar = derivedExtensionScalars A f := rfl
-
-/-- The inclusion `i_*` is exactly derived restriction of scalars. -/
-theorem toRecollement_iLower : I.toRecollement.iLower = derivedRestrictionScalars A f := rfl
-
-/-- The supported inclusion `j_!` is exactly the full-subcategory inclusion. -/
-theorem toRecollement_jShriek : I.toRecollement.jShriek = affineDZι A f := rfl
-
 end AffineRecollementInput
 
 /-! ## Axiom audit -/
