@@ -51,13 +51,13 @@ instance freeLinearCombination_epi (A : Type u) [CommRing A] (M : ModuleCat.{u} 
 /-- A derived-coproduct presentation of a free module, together with its
 basis-injection formula. -/
 structure DerivedFreeCoproductData (A : Type u) [CommRing A] (ι : Type u) where
-  iso : (RelativeFM.DerivedCoproducts.derivedCoproductCofan
+  iso : (DerivedCategory.coproductCofan
       (fun _ : ι => (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj
         (ModuleCat.of A A))).pt ≅
     DerivedCategory.Q.obj ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj
       ((ModuleCat.free A).obj ι))
   injection : ∀ i : ι,
-    (RelativeFM.DerivedCoproducts.derivedCoproductCofan
+    (DerivedCategory.coproductCofan
       (fun _ : ι => (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj
         (ModuleCat.of A A))).inj i ≫ iso.hom =
       DerivedCategory.Q.map ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).map
@@ -83,10 +83,10 @@ noncomputable def derivedFreeCoproductData
       ι := ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).mapCocone cc).ι
       isColimit := hcSingle }
   let presK := presSingle.changeDiag eD.symm
-  let e₁ : (RelativeFM.DerivedCoproducts.coproductComplexCocone K).pt ≅
+  let e₁ : (CochainComplex.coproductCocone K).pt ≅
       (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj cc.pt :=
     IsColimit.coconePointUniqueUpToIso
-      (RelativeFM.DerivedCoproducts.coproductComplexCoconeIsColimit K) presK.isColimit
+      (CochainComplex.isColimitCoproductCocone K) presK.isColimit
   let e₂ : cc.pt ≅ (ModuleCat.free A).obj ι :=
     IsColimit.coconePointUniqueUpToIso hcc (ModuleCat.finsuppCoconeIsColimit A A ι)
   refine
@@ -95,11 +95,11 @@ noncomputable def derivedFreeCoproductData
       injection := ?_ }
   intro i
   have h₁ := IsColimit.comp_coconePointUniqueUpToIso_hom
-    (RelativeFM.DerivedCoproducts.coproductComplexCoconeIsColimit K) presK.isColimit
+    (CochainComplex.isColimitCoproductCocone K) presK.isColimit
       (⟨i⟩ : Discrete ι)
   have h₂ := IsColimit.comp_coconePointUniqueUpToIso_hom hcc
     (ModuleCat.finsuppCoconeIsColimit A A ι) (⟨i⟩ : Discrete ι)
-  change (RelativeFM.DerivedCoproducts.derivedCoproductCofan K).inj i ≫
+  change (DerivedCategory.coproductCofan K).inj i ≫
       DerivedCategory.Q.map (e₁.hom ≫ (HomologicalComplex.single (ModuleCat.{u} A)
         (ComplexShape.up ℤ) 0).map e₂.hom) =
     DerivedCategory.Q.map ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).map
@@ -107,7 +107,7 @@ noncomputable def derivedFreeCoproductData
   dsimp [K, R]
   rw [← DerivedCategory.Q.map_comp]
   congr 1
-  change (RelativeFM.DerivedCoproducts.coproductComplexCocone K).ι.app ⟨i⟩ ≫
+  change (CochainComplex.coproductCocone K).ι.app ⟨i⟩ ≫
       e₁.hom ≫ (HomologicalComplex.single (ModuleCat.{u} A)
         (ComplexShape.up ℤ) 0).map e₂.hom =
     (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).map (freeBasisMap A i)
@@ -128,7 +128,7 @@ noncomputable def derivedCoproductSingleFreeIso
 /-- The coproduct injections are exactly the derived basis inclusions. -/
 lemma derivedCoproductSingleFreeIso_injection (A : Type u) [CommRing A]
     (ι : Type u) (i : ι) :
-    (RelativeFM.DerivedCoproducts.derivedCoproductCofan
+    (DerivedCategory.coproductCofan
       (fun _ : ι => (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj
         (ModuleCat.of A A))).inj i ≫
       (derivedCoproductSingleFreeIso A ι).hom =
@@ -199,8 +199,8 @@ theorem principalSupportedH0Cover (A : Type u) [CommRing A] (f : A) :
   let : ∀ i : M, (K' i).IsKProjective := fun i => (R i).isKProjective
   let t : Cofan (fun i : M => DerivedCategory.Q.obj (K' i)) :=
     Cofan.mk F.obj (fun i => (R i).iso.hom ≫ β i)
-  let α : (RelativeFM.DerivedCoproducts.derivedCoproductCofan K').pt ⟶ F.obj :=
-    RelativeFM.DerivedCoproducts.derivedCoproductDesc K' t
+  let α : (DerivedCategory.coproductCofan K').pt ⟶ F.obj :=
+    DerivedCategory.coproductDesc K' t
   let Kreg : M → CochainComplex (ModuleCat.{u} A) ℤ := fun _ =>
     (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj
       (ModuleCat.of A A)
@@ -210,49 +210,49 @@ theorem principalSupportedH0Cover (A : Type u) [CommRing A] (f : A) :
     exact CochainComplex.isKProjective_of_projective _ 0
   let := hKreg
   let tq : Cofan (fun i : M => DerivedCategory.Q.obj (Kreg i)) :=
-    Cofan.mk (RelativeFM.DerivedCoproducts.derivedCoproductCofan K').pt (fun i =>
+    Cofan.mk (DerivedCategory.coproductCofan K').pt (fun i =>
       (coneData A (f ^ n i)).second ≫ (R i).iso.inv ≫
-        (RelativeFM.DerivedCoproducts.derivedCoproductCofan K').inj i)
-  let q0 := @RelativeFM.DerivedCoproducts.derivedCoproductDesc
+        (DerivedCategory.coproductCofan K').inj i)
+  let q0 := @DerivedCategory.coproductDesc
     (ModuleCat.{u} A) _ _ M Kreg _ _ hKreg tq
   let eL := derivedCoproductSingleFreeIso A M
   let qfree : DerivedCategory.Q.obj ((HomologicalComplex.single (ModuleCat.{u} A)
       (ComplexShape.up ℤ) 0).obj ((ModuleCat.free A).obj M)) ⟶
-      (RelativeFM.DerivedCoproducts.derivedCoproductCofan K').pt := eL.inv ≫ q0
+      (DerivedCategory.coproductCofan K').pt := eL.inv ≫ q0
   have hfactor : ψ = qfree ≫ α := by
     apply (cancel_epi eL.hom).mp
-    apply (@RelativeFM.DerivedCoproducts.derivedCoproductCofanIsColimit
+    apply (@DerivedCategory.isColimitCoproductCofan
       (ModuleCat.{u} A) _ _ M Kreg _ _ hKreg).hom_ext
     rintro ⟨i⟩
     calc
-      (RelativeFM.DerivedCoproducts.derivedCoproductCofan Kreg).inj i ≫ eL.hom ≫ ψ =
+      (DerivedCategory.coproductCofan Kreg).inj i ≫ eL.hom ≫ ψ =
           basis i ≫ ψ := by
         rw [← Category.assoc, derivedCoproductSingleFreeIso_injection]
       _ = (coneData A (f ^ n i)).second ≫ β i := (hβ i).symm
-      _ = (RelativeFM.DerivedCoproducts.derivedCoproductCofan Kreg).inj i ≫
+      _ = (DerivedCategory.coproductCofan Kreg).inj i ≫
           eL.hom ≫ eL.inv ≫ q0 ≫ α := by
         rw [Iso.hom_inv_id_assoc]
-        rw [← Category.assoc, RelativeFM.DerivedCoproducts.derivedCoproductDesc_fac]
+        rw [← Category.assoc, DerivedCategory.coproductDesc_fac]
         dsimp [tq, α, Kreg]
         rw [show DerivedCategory.Q.map
-            ((RelativeFM.DerivedCoproducts.coproductComplexCocone K').ι.app { as := i }) =
-          (RelativeFM.DerivedCoproducts.derivedCoproductCofan K').inj i from rfl]
+            ((CochainComplex.coproductCocone K').ι.app { as := i }) =
+          (DerivedCategory.coproductCofan K').inj i from rfl]
         rw [Category.assoc, Category.assoc,
-          RelativeFM.DerivedCoproducts.derivedCoproductDesc_fac]
+          DerivedCategory.coproductDesc_fac]
         simp [t]
     simp [qfree]
   let P₀ : ObjectProperty (AffineD A) := shiftInterval (supportedGenerator A f).obj 0 0
   have hmem (i : M) : Coprod P₀ (DerivedCategory.Q.obj (K' i)) := by
     apply Coprod.of_isoClosure (R i).iso.symm
     exact coneData_pow_mem_coprod_interval A f (n i) (hn i)
-  have hEamb : Coprod P₀ (RelativeFM.DerivedCoproducts.derivedCoproductCofan K').pt := by
+  have hEamb : Coprod P₀ (DerivedCategory.coproductCofan K').pt := by
     exact RelativeFM.AisleGeneration.DerivedCoproduct.coprod_Q_coproductComplex P₀ K' hmem
   have hsupp : AffineIsSupported A f
-      (RelativeFM.DerivedCoproducts.derivedCoproductCofan K').pt :=
+      (DerivedCategory.coproductCofan K').pt :=
     SupportedCoproductM1.affineIsSupported_of_ambient_coprod_interval
       A f (supportedGenerator A f) 0 0 hEamb
   let E : AffineDZ A f :=
-    ⟨(RelativeFM.DerivedCoproducts.derivedCoproductCofan K').pt, hsupp⟩
+    ⟨(DerivedCategory.coproductCofan K').pt, hsupp⟩
   have hEpre : Coprod (P₀.inverseImage (affineDZι A f)) E := by
     apply SupportedCoproductM1.supported_coprod_preimage_of_ambient A f P₀ _ hEamb
     intro Y hY

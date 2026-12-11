@@ -120,7 +120,8 @@ def derivedTensorAsSiteDatum : Stacks.DerivedTensor.RingedSite.DerivedTensorProd
     toTensor_eq_comparisonLeft := T.toTensor_eq_comparisonLeft
     commShift₂ := T.commShift₂
     exact_left := T.exact_left
-    exact_right := T.exact_right }
+    exact_right := T.exact_right
+    toTensor_commShift₂ := T.toTensor_commShift₂ }
 
 /-- The tensor product of the monoidal derived category of Stacks 0FPT is the derived tensor
 product of `D(O_X)`, as an isomorphism of bifunctors. -/

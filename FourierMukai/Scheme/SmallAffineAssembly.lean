@@ -4,7 +4,8 @@ Endgame assembly for the affine LP theorem in the small-Hom derived model.
 This file is self-contained apart from the repository imports. In particular,
 it does not add axioms or use `sorry`.
 -/
-import FourierMukai.Scheme.KProjectiveResolution
+import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.KProjective
+import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.KProjectiveCoproducts
 import FourierMukai.Scheme.AffineUniverse
 import FourierMukai.Scheme.AffineMain
 

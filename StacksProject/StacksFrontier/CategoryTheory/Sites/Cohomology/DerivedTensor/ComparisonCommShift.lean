@@ -368,9 +368,11 @@ attribute [local instance] derivedTensorBifunctorLifting
 `Stacks.SheafOfModules.derivedTensorProductOfExact` commutes with the shift. -/
 theorem unitNatIso_commShift_ofExact :
     NatTrans.CommShift (derivedTensorProductOfExact X inferInstance
-      (fun _ ↦ inferInstance) (fun _ ↦ inferInstance)).unitComplexNatIso.hom ℤ := by
+      (fun _ ↦ inferInstance) (fun _ ↦ inferInstance)
+      (toTensorCurried_commShift₂Int X)).unitComplexNatIso.hom ℤ := by
   show NatTrans.CommShift ((derivedTensorProductOfExact X inferInstance
-      (fun _ ↦ inferInstance) (fun _ ↦ inferInstance)).unitComplexNatIso.hom :
+      (fun _ ↦ inferInstance) (fun _ ↦ inferInstance)
+      (toTensorCurried_commShift₂Int X)).unitComplexNatIso.hom :
     (derivedTensorBifunctor X).flip.obj
         (DerivedCategory.Q.obj (DerivedTensorProduct.unitComplex X)) ⟶ 𝟭 _) ℤ
   have := Localization.essSurj (kFlatComplexQ X) (kFlatComplexQuasiIso X)

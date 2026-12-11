@@ -1,6 +1,6 @@
 # How much of `FourierMukai/Scheme/` the rest of the library uses
 
-`FourierMukai/Scheme/` is the older layer of the library (79 modules, 17 504 lines, on Mathlib
+`FourierMukai/Scheme/` is the older layer of the library (74 modules, 16 210 lines, on Mathlib
 alone), which wave A removes after moving or rewiring what the rest of the library uses.  This
 audit measures that use at the level of declarations, and proposes a target for each module.
 
@@ -8,11 +8,11 @@ audit measures that use at the level of declarations, and proposes a target for 
 
 | | |
 |---|---|
-| constants defined in `FourierMukai.Scheme.*` | 2 324 |
-| of which used by the rest of the library | 1 552 |
-| declarations written in the source | 940 |
-| of which not reached from the rest of the library | 152 |
-| modules | 79 |
+| constants defined in `FourierMukai.Scheme.*` | 2 126 |
+| of which used by the rest of the library | 1 387 |
+| declarations written in the source | 838 |
+| of which not reached from the rest of the library | 149 |
+| modules | 74 |
 | modules with no used constant | 0 |
 
 A constant counts as used when it lies in the dependency closure
@@ -42,10 +42,11 @@ declarations, and the declarations not reached.  Ten modules are imported outsid
 the modules outside `FourierMukai/Scheme/` that import it, and a proposed target of one of
 three kinds:
 
-* `path`: the file of the subject folders of `AGENTS.md` ("Architecture") where the module goes,
-  `FourierMukai/ForMathlib/…` when it uses none of the library's notions (35 modules);
+* `path`: the file of the subject folders of `AGENTS.md` ("Architecture") where the module goes
+  (27 modules; the modules that used none of the library's notions are in
+  `FourierMukai/ForMathlib/` already);
 * `replace`: the Mathlib or AxiomMath declarations that make its used constants unnecessary,
-  marked "partial" where a bridge or a residue remains (39 modules);
+  marked "partial" where a bridge or a residue remains (42 modules);
 * `split`: the parts and their targets (5 modules).
 
 In `FourierMukai/WeakApproximability/`, the modules of the ring case (`D(A-Mod)`, its standard

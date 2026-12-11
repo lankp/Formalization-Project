@@ -1,6 +1,6 @@
 import FourierMukai.Scheme.Affine
 import Mathlib.Algebra.Category.ModuleCat.Colimits
-import FourierMukai.Scheme.DerivedCoproducts
+import FourierMukai.Scheme.SpaltensteinReplacement
 
 /-!
 # Affine derived coproducts from Spaltenstein replacements

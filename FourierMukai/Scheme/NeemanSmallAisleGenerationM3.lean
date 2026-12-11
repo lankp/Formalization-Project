@@ -81,11 +81,11 @@ theorem smallStandard_le_zero_eq_coprod (A : Type u) [CommRing A]
         ι := ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).mapCocone cc).ι
         isColimit := hcSingle }
     let presK := presSingle.changeDiag eD.symm
-    let e₁ : (DerivedCoproducts.coproductComplexCocone K).pt ≅
+    let e₁ : (CochainComplex.coproductCocone K).pt ≅
         ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).obj
           cc.pt) :=
       IsColimit.coconePointUniqueUpToIso
-        (DerivedCoproducts.coproductComplexCoconeIsColimit K) presK.isColimit
+        (CochainComplex.isColimitCoproductCocone K) presK.isColimit
     let e₂ : cc.pt ≅ (ModuleCat.free A).obj I :=
       IsColimit.coconePointUniqueUpToIso hcc (ModuleCat.finsuppCoconeIsColimit A A I)
     exact (Coprod (shiftTail (smallRingObject A H) 0)).prop_of_iso
@@ -96,14 +96,14 @@ theorem smallStandard_le_zero_eq_coprod (A : Type u) [CommRing A]
   have single_module_zero_mem (M : ModuleCat.{u} A) :
       Coprod (shiftTail (smallRingObject A H) 0) (DerivedCategory.Q.obj
         ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj M)) := by
-    let R := FreeResolution.resolution A M
+    let R := ModuleCat.freeResolution A M
     have hterm : ∀ i : ℤ, i ≤ 0 → Coprod (shiftTail (smallRingObject A H) 0)
         (DerivedCategory.Q.obj
           ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) i).obj
             (R.cochainComplex.X i))) := by
       intro i hi
       obtain ⟨k, rfl⟩ := Int.exists_eq_neg_ofNat hi
-      obtain ⟨I, ⟨eI⟩⟩ := FreeResolution.exists_termFreeIso A M k
+      obtain ⟨I, ⟨eI⟩⟩ := ModuleCat.exists_freeResolutionComplex_X_iso_free A M k
       let e := (HomologicalComplex.single (ModuleCat.{u} A)
         (ComplexShape.up ℤ) (-(k : ℤ))).mapIso (R.cochainComplexXIso (-(k : ℤ)) k ≪≫ eI)
       exact (Coprod (shiftTail (smallRingObject A H) 0)).prop_of_iso
@@ -133,7 +133,7 @@ theorem smallStandard_le_zero_eq_coprod (A : Type u) [CommRing A]
       [K.IsStrictlyLE 0] :
       Coprod (shiftTail (smallRingObject A H) 0) (DerivedCategory.Q.obj K) := by
     obtain ⟨P, π, hπ, hP, hproj⟩ :=
-      KProjectiveResolution.exists_projective_resolution_of_isStrictlyLE K 0
+      CochainComplex.exists_projective_resolution_of_isStrictlyLE K 0
     let : QuasiIso π := hπ
     let : P.IsStrictlyLE 0 := hP
     let (i : ℤ) : Projective (P.X i) := hproj i

@@ -62,20 +62,20 @@ maps to a derived coproduct. -/
 theorem coprod_Q_complexCoproduct (S : ObjectProperty (DerivedCategory C))
     (P : ℕ ⥤ CochainComplex C ℤ) [∀ n, (P.obj n).IsKProjective]
     (hP : ∀ n, Coprod S (DerivedCategory.Q.obj (P.obj n))) :
-    Coprod S (DerivedCategory.Q.obj (SpecialDirectLimits.complexCoproduct P)) := by
+    Coprod S (DerivedCategory.Q.obj (CochainComplex.Telescope.coproduct P)) := by
   let pres : ColimitPresentation (Discrete ℕ)
       (DerivedCategory.Q.obj
-        (DerivedCoproducts.coproductComplexCocone (fun n => P.obj n)).pt) :=
+        (CochainComplex.coproductCocone (fun n => P.obj n)).pt) :=
     { diag := Discrete.functor (fun n => DerivedCategory.Q.obj (P.obj n))
-      ι := (DerivedCoproducts.derivedCoproductCofan (fun n => P.obj n)).ι
-      isColimit := DerivedCoproducts.derivedCoproductCofanIsColimit (fun n => P.obj n) }
+      ι := (DerivedCategory.coproductCofan (fun n => P.obj n)).ι
+      isColimit := DerivedCategory.isColimitCoproductCofan (fun n => P.obj n) }
   have h : Coprod S (DerivedCategory.Q.obj
-      (DerivedCoproducts.coproductComplexCocone (fun n => P.obj n)).pt) :=
+      (CochainComplex.coproductCocone (fun n => P.obj n)).pt) :=
     Coprod.of_colimitPresentation (P := S)
       (pres.reindex (Discrete.equivalence Equiv.ulift).functor)
       (fun j => hP j.as.down)
   exact (Coprod S).prop_of_iso
-    (DerivedCategory.Q.mapIso (SpecialDirectLimits.complexCoproductIso P)) h
+    (DerivedCategory.Q.mapIso (CochainComplex.Telescope.coproductIso P)) h
 
 /-- A sequential colimit with degreewise split successor maps lies in `Coprod S`
 if its stages do, provided `Coprod S` is stable under positive shift. -/
@@ -83,16 +83,16 @@ theorem coprod_Q_pt_of_telescope (S : ObjectProperty (DerivedCategory C))
     (P : ℕ ⥤ CochainComplex C ℤ) (c : Cocone P) (hc : IsColimit c)
     [∀ n, (P.obj n).IsKProjective]
     (q : ∀ n i, (P.obj (n + 1)).X i ⟶ (P.obj n).X i)
-    (hq : ∀ n i, (SpecialDirectLimits.step P n).f i ≫ q n i = 𝟙 _)
+    (hq : ∀ n i, (CategoryTheory.Limits.Telescope.step P n).f i ≫ q n i = 𝟙 _)
     (hP : ∀ n, Coprod S (DerivedCategory.Q.obj (P.obj n)))
     (hshift : ∀ {X : DerivedCategory C}, Coprod S X → Coprod S (X⟦(1 : ℤ)⟧)) :
     Coprod S (DerivedCategory.Q.obj c.pt) := by
-  let σ := fun i => SpecialDirectLimits.complexTelescopeSplitting P c hc q hq i
-  have hS : (SpecialDirectLimits.complexTelescopeShortComplex P c).ShortExact :=
+  let σ := fun i => CochainComplex.Telescope.splitting P c hc q hq i
+  have hS : (CochainComplex.Telescope.shortComplex P c).ShortExact :=
     HomologicalComplex.shortExact_of_degreewise_shortExact _ (fun i => (σ i).shortExact)
   let T := DerivedCategory.triangleOfSES hS
   have hT : T ∈ distTriang (DerivedCategory C) := DerivedCategory.triangleOfSES_distinguished hS
-  have hcop : Coprod S (DerivedCategory.Q.obj (SpecialDirectLimits.complexCoproduct P)) :=
+  have hcop : Coprod S (DerivedCategory.Q.obj (CochainComplex.Telescope.coproduct P)) :=
     coprod_Q_complexCoproduct S P hP
   exact Coprod.of_extension T.rotate ((rotate_distinguished_triangle T).1 hT)
     hcop (hshift hcop)

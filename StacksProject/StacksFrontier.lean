@@ -49017,6 +49017,7 @@ public import StacksFrontier.CategoryTheory.Linear.ScalarObjectBiproducts
 public import StacksFrontier.CategoryTheory.LinearOfUnit
 public import StacksFrontier.CategoryTheory.Localization.AbsoluteLeftDerivedAdjunction
 public import StacksFrontier.CategoryTheory.Localization.BifunctorCommShiftTwo
+public import StacksFrontier.CategoryTheory.Localization.BifunctorCommShiftTwoOfResolution
 public import StacksFrontier.CategoryTheory.Localization.BifunctorCommShiftTwoLiftingIso
 public import StacksFrontier.CategoryTheory.Localization.BifunctorLiftNatTransCommShift
 public import StacksFrontier.CategoryTheory.Localization.CalculusOfFraction.PreadditiveUnique
@@ -49261,6 +49262,7 @@ public import StacksFrontier.CategoryTheory.Shift.CommShiftOfConjugation
 public import StacksFrontier.CategoryTheory.Shift.CommShiftTwoDataTransport
 public import StacksFrontier.CategoryTheory.Shift.CommShiftTwoInv
 public import StacksFrontier.CategoryTheory.Shift.CommShiftTwoLocalization
+public import StacksFrontier.CategoryTheory.Shift.CommShiftTwoOfComparison
 public import StacksFrontier.CategoryTheory.Shift.CommShiftTwoOfIso
 public import StacksFrontier.CategoryTheory.Shift.CommShiftTwoPostcomp
 public import StacksFrontier.CategoryTheory.Shift.CommShiftTwoPrecompIso
@@ -49993,6 +49995,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.CupPr
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.CupProductAndDerivedPushforwardOfToposHom
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.CurriedToTotal
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.DatumUniqueness
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.DatumUniquenessCommShift
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.DatumUniquenessConstraints
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.DatumUniquenessTensorDual
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.DegreeZero
@@ -50096,6 +50099,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Tenso
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ToOrdinaryTensor
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ToTensorCommShift
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ToTensorCommShiftTwo
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ToTensorCurriedCommShift
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ToTensorModelComparison
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ToTensorRestriction
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Tor
@@ -56875,7 +56879,10 @@ public import StacksFrontier.Homology.Tor.DerivedTensor
 public import StacksFrontier.Homology.Tor.DerivedTensorBoundedAbove
 public import StacksFrontier.Homology.Tor.DerivedTensorComparisonCommShift
 public import StacksFrontier.Homology.Tor.DerivedTensorComparisonLeft
+public import StacksFrontier.Homology.Tor.DerivedTensorComparisonShiftTransport
 public import StacksFrontier.Homology.Tor.DerivedTensorDatumUniqueness
+public import StacksFrontier.Homology.Tor.DerivedTensorDatumUniquenessAssociator
+public import StacksFrontier.Homology.Tor.DerivedTensorDatumUniquenessCommShift
 public import StacksFrontier.Homology.Tor.DerivedTensorDegreeZero
 public import StacksFrontier.Homology.Tor.DerivedTensorDirectSum
 public import StacksFrontier.Homology.Tor.DerivedTensorFlatBaseChange
@@ -56920,6 +56927,7 @@ public import StacksFrontier.Homology.Tor.KFlatResolutionSingleTensor
 public import StacksFrontier.Homology.Tor.KernelBaseChange
 public import StacksFrontier.Homology.Tor.LocalizedModuleFunctorComparison
 public import StacksFrontier.Homology.Tor.ModuleKFlatDescent
+public import StacksFrontier.Homology.Tor.ModuleKFlatResolutions
 public import StacksFrontier.Homology.Tor.Presentation
 public import StacksFrontier.Homology.Tor.ProZero
 public import StacksFrontier.Homology.Tor.ProductNaturality

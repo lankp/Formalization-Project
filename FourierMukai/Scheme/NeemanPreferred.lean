@@ -67,15 +67,15 @@ lemma exists_nonzero_derivedHom_of_nonzero_homology_map
   let c := CochainComplex.HomComplex.Cocycle.fromSingleMk k
     (show i + 0 = i by simp) (i + 1) rfl hk
   let x := CochainComplex.HomComplex.CohomologyClass.mk c
-  refine ⟨DerivedCoproducts.derivedHomKProjectiveEquiv _ _ x.toHom, ?_⟩
+  refine ⟨DerivedCategory.homEquivOfIsKProjective _ _ x.toHom, ?_⟩
   intro hf
   have hto : x.toHom = 0 := by
-    apply (DerivedCoproducts.derivedHomKProjectiveEquiv
+    apply (DerivedCategory.homEquivOfIsKProjective
       ((CochainComplex.singleFunctor C i).obj P) (K⟦(0 : ℤ)⟧)).injective
     rw [hf]
     symm
-    change DerivedCoproducts.derivedHomMap _ _ 0 = 0
-    simp only [DerivedCoproducts.derivedHomMap, Functor.map_zero,
+    change DerivedCategory.homOfHomotopyHom _ _ 0 = 0
+    simp only [DerivedCategory.homOfHomotopyHom, Functor.map_zero,
       Limits.zero_comp, Limits.comp_zero]
   have hx : x = 0 := by
     change CochainComplex.HomComplex.CohomologyClass.mk c = 0

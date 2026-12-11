@@ -1,5 +1,5 @@
 import FourierMukai.Scheme.PrincipalChainM4
-import FourierMukai.Scheme.DerivedCoproducts
+import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.KProjectiveCoproducts
 import Mathlib.Algebra.Homology.HomotopyCategory.KProjective
 
 @[expose] public section
@@ -33,17 +33,17 @@ lemma derived_from_single_eq_zero_of_homologyMap_eq_zero
     CochainComplex.isKProjective_of_projective _ 0
   let K := DerivedCategory.Q.objPreimage F
   let e : DerivedCategory.Q.obj K ≅ F := DerivedCategory.Q.objObjPreimageIso F
-  let x := (DerivedCoproducts.derivedHomKProjectiveEquiv
+  let x := (DerivedCategory.homEquivOfIsKProjective
     ((CochainComplex.singleFunctor C 0).obj P) K).symm (φ ≫ e.inv)
   obtain ⟨h, hh⟩ := (HomotopyCategory.quotient C (.up ℤ)).map_surjective x
   have hQ : DerivedCategory.Q.map h = φ ≫ e.inv := by
-    let E := DerivedCoproducts.derivedHomKProjectiveEquiv
+    let E := DerivedCategory.homEquivOfIsKProjective
       ((CochainComplex.singleFunctor C 0).obj P) K
     have hx := E.apply_symm_apply (φ ≫ e.inv)
     change E x = φ ≫ e.inv at hx
     rw [← hh] at hx
-    rw [DerivedCoproducts.derivedHomKProjectiveEquiv_apply,
-      DerivedCoproducts.derivedHomMap_quotient_map] at hx
+    rw [DerivedCategory.homEquivOfIsKProjective_apply,
+      DerivedCategory.homOfHomotopyHom_quotient_map] at hx
     exact hx
   have hQH : (DerivedCategory.homologyFunctor C 0).map
       (DerivedCategory.Q.map h) = 0 := by
@@ -64,8 +64,8 @@ lemma derived_from_single_eq_zero_of_homologyMap_eq_zero
           ((CochainComplex.singleFunctor C 0).obj P) ≫ 0 := (Limits.comp_zero).symm
   have hquot := quotient_map_from_single_eq_zero_of_homologyMap_eq_zero K h hchain
   have hzero : DerivedCategory.Q.map h = 0 := by
-    rw [← DerivedCoproducts.derivedHomMap_quotient_map h, hquot]
-    simp only [DerivedCoproducts.derivedHomMap, Functor.map_zero,
+    rw [← DerivedCategory.homOfHomotopyHom_quotient_map h, hquot]
+    simp only [DerivedCategory.homOfHomotopyHom, Functor.map_zero,
       Limits.zero_comp, Limits.comp_zero]
   rw [← cancel_mono e.inv]
   simp only [← hQ, hzero, Limits.zero_comp]

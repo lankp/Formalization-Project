@@ -88,6 +88,7 @@ def derivedTensorProductDatumOfSite
   commShift₂ := T.commShift₂
   exact_left := T.exact_left
   exact_right := T.exact_right
+  toTensor_commShift₂ := T.toTensor_commShift₂
 
 /-- **The canonical derived tensor bifunctor of a ringed site is the canonical derived tensor
 bifunctor of its structure sheaf.** Both descend the total tensor complex of K-flat complexes

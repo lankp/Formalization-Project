@@ -53,7 +53,7 @@ attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 opaque (`irreducible_def`); the computations below are made with it. -/
 local notation "exactTensorProduct" Z:max => derivedTensorProductOfExact Z
   (derivedTensorBifunctor_commShift₂Int Z) (derivedTensorBifunctor_isTriangulated_flipObj Z)
-  (derivedTensorBifunctor_isTriangulated_obj Z)
+  (derivedTensorBifunctor_isTriangulated_obj Z) (toTensorCurried_commShift₂Int Z)
 
 variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]

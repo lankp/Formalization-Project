@@ -1,36 +1,47 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.Scheme.KProjectiveResolution
+import Mathlib.Algebra.Category.ModuleCat.Abelian
 import Mathlib.Algebra.Category.ModuleCat.LeftResolution
+import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
 
-/-! # The explicit free resolution of a module -/
+/-!
+# A projective resolution of a module by free modules
 
-@[expose] public section
+Mathlib's functorial left resolution `ModuleCat.projectiveResolution A` of the category of
+modules over a commutative ring `A` gives, for every module `M`, a chain complex of projective
+modules.  Transported out of the full subcategory of projective modules, it is a projective
+resolution of `M` whose terms are free modules.
 
-namespace RelativeFM.AisleGeneration.FreeResolution
+## Main definitions
 
-open CategoryTheory CategoryTheory.Limits
-open CategoryTheory.Abelian
+* `ModuleCat.freeResolution`: the projective resolution of `M` obtained from
+  `ModuleCat.projectiveResolution A`.
+
+## Main results
+
+* `ModuleCat.exists_freeResolutionComplex_X_iso_free`: every term of the resolution is
+  isomorphic to a free module.
+-/
+
+namespace ModuleCat
+
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian
 
 universe u
 
-noncomputable section
-
-set_option backward.isDefEq.respectTransparency false
-set_option backward.defeqAttrib.useBackward true
-
 /-- The chain complex of the functorial free resolution, transported out of
 the full subcategory of projective modules. -/
-noncomputable def complex (A : Type u) [CommRing A] (M : ModuleCat.{u} A) :
+noncomputable def freeResolutionComplex (A : Type u) [CommRing A] (M : ModuleCat.{u} A) :
     ChainComplex (ModuleCat.{u} A) ℕ :=
   ((ObjectProperty.ι (isProjective (ModuleCat.{u} A))).mapHomologicalComplex
     (ComplexShape.down ℕ)).obj ((ModuleCat.projectiveResolution A).chainComplex M)
 
 /-- The augmentation of the explicit free resolution. -/
-noncomputable def π (A : Type u) [CommRing A] (M : ModuleCat.{u} A) :
-    complex A M ⟶ (ChainComplex.single₀ (ModuleCat.{u} A)).obj M :=
+noncomputable def freeResolutionπ (A : Type u) [CommRing A] (M : ModuleCat.{u} A) :
+    freeResolutionComplex A M ⟶ (ChainComplex.single₀ (ModuleCat.{u} A)).obj M :=
   let Λ := ModuleCat.projectiveResolution A
   (ChainComplex.toSingle₀Equiv _ _).symm
     ⟨(ObjectProperty.ι _).map (Λ.chainComplexXZeroIso M).hom ≫ Λ.π.app M, by
@@ -40,7 +51,7 @@ noncomputable def π (A : Type u) [CommRing A] (M : ModuleCat.{u} A) :
       simp [Category.assoc]⟩
 
 /-- Exactness of the first augmentation step of a left resolution. -/
-lemma exact_π_kernel (A : Type u) [CommRing A] (M : ModuleCat.{u} A) :
+lemma exact_projectiveResolution_π_kernel (A : Type u) [CommRing A] (M : ModuleCat.{u} A) :
     (ShortComplex.mk
       ((ModuleCat.projectiveResolution A).π.app
         (kernel ((ModuleCat.projectiveResolution A).π.app M)) ≫ kernel.ι _)
@@ -55,20 +66,20 @@ lemma exact_π_kernel (A : Type u) [CommRing A] (M : ModuleCat.{u} A) :
 
 /-- The explicit free resolution, with its quasi-isomorphism proved from the
 left-resolution exactness lemmas. -/
-noncomputable def resolution (A : Type u) [CommRing A] (M : ModuleCat.{u} A) :
+noncomputable def freeResolution (A : Type u) [CommRing A] (M : ModuleCat.{u} A) :
     ProjectiveResolution M := by
   let Λ := ModuleCat.projectiveResolution A
   exact
-    { complex := complex A M
+    { complex := freeResolutionComplex A M
       projective := fun n => ((Λ.chainComplex M).X n).property
-      π := π A M
+      π := freeResolutionπ A M
       quasiIso := ⟨fun n => by
         cases n with
         | zero =>
           rw [ChainComplex.quasiIsoAt₀_iff, ShortComplex.quasiIso_iff_of_zeros']
-          · dsimp [π]
+          · dsimp [freeResolutionπ]
             refine (ShortComplex.exact_and_epi_g_iff_of_iso ?_).2
-              ⟨exact_π_kernel A M, by dsimp; infer_instance⟩
+              ⟨exact_projectiveResolution_π_kernel A M, by dsimp; infer_instance⟩
             exact ShortComplex.isoMk
               ((ObjectProperty.ι _).mapIso (Λ.chainComplexXOneIso M))
               ((ObjectProperty.ι _).mapIso (Λ.chainComplexXZeroIso M))
@@ -89,19 +100,14 @@ noncomputable def resolution (A : Type u) [CommRing A] (M : ModuleCat.{u} A) :
 
 /-- Every term of the explicit free resolution is literally isomorphic to a
 free module. -/
-lemma exists_termFreeIso (A : Type u) [CommRing A] (M : ModuleCat.{u} A) (n : ℕ) :
-    ∃ I : ModuleCat.{u} A, Nonempty ((complex A M).X n ≅ (ModuleCat.free A).obj I) := by
+lemma exists_freeResolutionComplex_X_iso_free (A : Type u) [CommRing A] (M : ModuleCat.{u} A)
+    (n : ℕ) :
+    ∃ I : ModuleCat.{u} A,
+      Nonempty ((freeResolutionComplex A M).X n ≅ (ModuleCat.free A).obj I) := by
   let Λ := ModuleCat.projectiveResolution A
   obtain _ | _ | n := n
   · exact ⟨M, ⟨(ObjectProperty.ι _).mapIso (Λ.chainComplexXZeroIso M)⟩⟩
   · exact ⟨kernel (Λ.π.app M), ⟨(ObjectProperty.ι _).mapIso (Λ.chainComplexXOneIso M)⟩⟩
   · exact ⟨_, ⟨(ObjectProperty.ι _).mapIso (Λ.chainComplexXIso M n)⟩⟩
 
-end
-
-end RelativeFM.AisleGeneration.FreeResolution
-
-#print axioms RelativeFM.AisleGeneration.FreeResolution.complex
-#print axioms RelativeFM.AisleGeneration.FreeResolution.π
-#print axioms RelativeFM.AisleGeneration.FreeResolution.resolution
-#print axioms RelativeFM.AisleGeneration.FreeResolution.exists_termFreeIso
+end ModuleCat

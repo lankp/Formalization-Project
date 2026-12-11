@@ -1,12 +1,14 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ConstructibleComplexes.CanonicalDerivedTensorGeneral.ToTensorExactness
+public import StacksFrontier.CategoryTheory.Localization.BifunctorCommShiftTwoOfResolution
 
 /-!
 # Existence of the derived tensor product at three independent universes
 
 The compatibility of the derived tensor bifunctor with the shifts, its exactness in each
-variable, and Stacks 06YU: `Stacks.SheafOfModules.exists_derivedTensorProduct_general` and the
+variable, the compatibility of the canonical map to the total tensor product with the shifts,
+and Stacks 06YU: `Stacks.SheafOfModules.exists_derivedTensorProduct_general` and the
 canonical derived tensor product `Stacks.SheafOfModules.canonicalDerivedTensorProductGeneral`.
 -/
 
@@ -525,6 +527,33 @@ variable (X : AlgebraicGeometry.RingedSite.{c, v, w})
   [HasDerivedCategory.{d}
     (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, v, w} X.O))]
 
+/-- **The canonical map `Q K ⊗^L Q L ⟶ Q Tot(K ⊗_O L)` of Stacks 0FPH commutes with the shifts
+in each variable**, for the shift coherence
+`Stacks.SheafOfModules.derivedTensorBifunctor_commShift₂Int_general` of the derived tensor product
+and Mathlib's of the total tensor complex.  On a K-flat first factor the canonical map is the
+K-flat comparison, the lifting isomorphism of the descent along the K-flat complexes, so this is
+`CategoryTheory.Localization.commShift₂Int_of_lifting₂` along the K-flat resolutions of
+Stacks 06YS. -/
+theorem toTensorCurriedGeneral_commShift₂Int :
+    letI : (Stacks.SheafOfModules.Tensor.tensorComplex X.O).CommShift₂Int :=
+      Functor.map₂HomologicalComplexReg_commShift₂Int _
+    NatTrans.CommShift₂Int (toTensorCurriedGeneral X) :=
+  letI := derivedTensorBifunctorLiftingGeneral X
+  Localization.commShift₂Int_of_lifting₂ (kFlatComplexesGeneral X).ι DerivedCategory.Q
+    DerivedCategory.Q (kFlatComplexQuasiIsoGeneral X)
+    (HomologicalComplex.quasiIso _ (ComplexShape.up ℤ))
+    (Stacks.SheafOfModules.Tensor.tensorComplex X.O ⋙
+      (Functor.whiskeringRight _ _ _).obj DerivedCategory.Q)
+    (derivedTensorBifunctorGeneral X) _
+    (fun A L ↦ by
+      have hA : IsKFlat X.O A.1 := A.2
+      have h := toTensor_comp_of_kFlat_general X hA (𝟙 A.1) L
+      simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp,
+        Category.comp_id] at h
+      exact h)
+    (fun K ↦ ⟨⟨kFlatResGeneral X K, isKFlat_kFlatRes_general X K⟩, kFlatResMapGeneral X K,
+      (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 inferInstance⟩)
+
 /-- **Stacks 06YU.** The derived tensor product of sheaves of modules on a ringed site exists,
 with its canonical natural map to the ordinary total tensor product, its one-sided K-flat
 comparisons, and exactness in both variables.
@@ -537,14 +566,14 @@ constant coefficient ringed site of Stacks 03TR, whose sections sit above both. 
 theorem exists_derivedTensorProduct_general :
     Nonempty (DerivedTensorProduct.{c, v, w, d} X) :=
   nonempty_derivedTensorProduct_of_exact_general X inferInstance (fun _ ↦ inferInstance)
-    (fun _ ↦ inferInstance)
+    (fun _ ↦ inferInstance) (toTensorCurriedGeneral_commShift₂Int X)
 
 /-- The canonical derived tensor product of sheaves of modules on a ringed site, with its
 natural map to the ordinary total tensor product, K-flat comparisons, and exactness in both
 variables. The objects, the morphisms, and the sections each live in a universe of their own. -/
 def canonicalDerivedTensorProductGeneral : DerivedTensorProduct.{c, v, w, d} X :=
   derivedTensorProductOfExactGeneral X inferInstance (fun _ ↦ inferInstance)
-    (fun _ ↦ inferInstance)
+    (fun _ ↦ inferInstance) (toTensorCurriedGeneral_commShift₂Int X)
 
 /-- The derived tensor bifunctor on the unbounded derived category of `X`. -/
 abbrev derivedTensorProductFunctorGeneral :=

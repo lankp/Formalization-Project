@@ -5,6 +5,9 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.KFlat.KFlatComplexe
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.KFlat.ResolutionsOnARingedSite
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.KFlatResolutionInstances
 public import StacksFrontier.Homology.KFlat.BifunctorLocalization
+public import StacksFrontier.Algebra.Homology.MapBifunctorReg
+public import StacksFrontier.CategoryTheory.Shift.CommShiftTwoPostcomp
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.CurriedToTotal
 public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import Mathlib.CategoryTheory.Shift.CommShiftTwo
 public import StacksCore.Tactic.StacksAttribute
@@ -262,6 +265,24 @@ structure DerivedTensorProduct where
     (tensor.flip.obj L).IsTriangulated
   /-- Tensoring in the right variable is exact. -/
   exact_right : ∀ K, letI := commShift₂.commShiftObj K; (tensor.obj K).IsTriangulated
+  /-- The canonical map commutes with the shifts in each variable: `toTensor`, as a natural
+  transformation of curried bifunctors on complexes, is compatible with the commutation
+  `commShift₂` of `tensor` with the shifts and with Mathlib's commutation of the total tensor
+  complex with the shifts, with its signs. -/
+  toTensor_commShift₂ :
+    letI := commShift₂
+    letI : (Stacks.SheafOfModules.Tensor.tensorComplex R).CommShift₂Int :=
+      Functor.map₂HomologicalComplexReg_commShift₂Int _
+    NatTrans.CommShift₂Int (Stacks.DerivedTensor.curriedToTotal DerivedCategory.Q tensor
+      (Stacks.SheafOfModules.Tensor.tensorComplex R) toTensor
+      (fun f L ↦ by
+        have h := toTensor_naturality f (𝟙 L)
+        simp only [CategoryTheory.Functor.map_id, Category.id_comp] at h
+        exact h)
+      (fun K _ _ g ↦ by
+        have h := toTensor_naturality (𝟙 K) g
+        simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp] at h
+        exact h))
 
 namespace DerivedTensorProduct
 

@@ -134,6 +134,7 @@ def ofRingedSiteDerivedTensorProduct
   commShift₂ := T.commShift₂
   exact_left := T.exact_left
   exact_right := T.exact_right
+  toTensor_commShift₂ := T.toTensor_commShift₂
 
 /-- The bifunctor of a derived tensor product is unchanged by the change of packaging. -/
 @[simp]

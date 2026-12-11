@@ -105,6 +105,7 @@ def ringedSiteDerivedTensorProduct (X : Scheme.{u})
   commShift₂ := T.commShift₂
   exact_left := T.exact_left
   exact_right := T.exact_right
+  toTensor_commShift₂ := T.toTensor_commShift₂
 
 /-- **The canonical derived tensor product preserves a closed cohomological support.**  If the
 cohomology of `E` is supported on a closed set `T`, so is that of `I ⊗^L_{𝒪_X} E`.

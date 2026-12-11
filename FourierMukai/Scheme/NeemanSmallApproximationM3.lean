@@ -93,11 +93,11 @@ theorem exists_approximation_triangle (A : Type u) [CommRing A]
           (ComplexShape.up ℤ) 0).mapCocone cc).ι
         isColimit := hcSingle }
     let presK := presSingle.changeDiag eD.symm
-    let e₁ : (DerivedCoproducts.coproductComplexCocone K).pt ≅
+    let e₁ : (CochainComplex.coproductCocone K).pt ≅
         ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj
           cc.pt) :=
       IsColimit.coconePointUniqueUpToIso
-        (DerivedCoproducts.coproductComplexCoconeIsColimit K) presK.isColimit
+        (CochainComplex.isColimitCoproductCocone K) presK.isColimit
     let e₂ : cc.pt ≅ (ModuleCat.free A).obj I :=
       IsColimit.coconePointUniqueUpToIso hcc (ModuleCat.finsuppCoconeIsColimit A A I)
     exact (Coprod (shiftInterval (smallRingObject A H) (-1) 1)).prop_of_iso
@@ -138,7 +138,7 @@ theorem exists_approximation_triangle (A : Type u) [CommRing A]
   obtain ⟨K, hK, ⟨eFK⟩⟩ := DerivedCategory.exists_iso_Q_obj_of_isLE F 0
   let _ : K.IsStrictlyLE 0 := hK
   obtain ⟨P, π, hπ, hP, hproj⟩ :=
-    RelativeFM.KProjectiveResolution.exists_projective_resolution_of_isStrictlyLE K 0
+    CochainComplex.exists_projective_resolution_of_isStrictlyLE K 0
   let _ : QuasiIso π := hπ
   let _ : P.IsStrictlyLE 0 := hP
   let _ (i : ℤ) : Projective (P.X i) := hproj i

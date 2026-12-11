@@ -3,7 +3,12 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukaiSpaces
+import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ConstructibleComplexes.CanonicalDerivedTensorGeneral.Existence
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.DatumUniquenessCommShift
 import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ExistenceToTensorCommShift
+import StacksFrontier.Homology.Tor.DerivedTensorComparisonCommShift
+import StacksFrontier.Homology.Tor.DerivedTensorDatumUniquenessAssociator
+import StacksFrontier.Homology.Tor.DerivedTensorDatumUniquenessCommShift
 
 /-!
 # Axiom audit of the algebraic-space layer
@@ -364,3 +369,15 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Mates.PullTensorBraidingInput
 #print axioms RelativeFM.Spaces.Mates.TensorHomDiagonalPerfectInput
 #print axioms RelativeFM.Spaces.Mates.liftBraided
+-- AxiomMath, the derived tensor data: the compatibility with shifts and its transports
+#print axioms CategoryTheory.Localization.commShift₂Int_of_lifting₂
+#print axioms Stacks.SheafOfModules.toTensorCurried_commShift₂Int
+#print axioms Stacks.SheafOfModules.toTensorCurriedGeneral_commShift₂Int
+#print axioms CategoryTheory.NatTrans.commShift₂Int_of_comp_eq
+#print axioms Stacks.SheafOfModules.DerivedTensorProduct.tensorIso_hom_commShift₂Int
+#print axioms Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.tensorIso_hom_commShift₂Int
+#print axioms CochainComplex.DerivedTensor.comparison_commShift_left_of_iso
+#print axioms CochainComplex.DerivedTensor.comparison_commShift_right_of_iso
+#print axioms CochainComplex.DerivedTensor.comparisonCommShift_canonicalDerivedTensorProduct
+#print axioms CochainComplex.DerivedTensor.DerivedTensorProduct.tensorIso_hom_app_app_comp_derivedAssociatorIso
+#print axioms CochainComplex.DerivedTensor.DerivedTensorProduct.tensorIso_hom_commShift₂Int

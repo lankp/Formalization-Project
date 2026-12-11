@@ -289,8 +289,8 @@ theorem idealSupportedH0Cover (A : Type u) [CommRing A] (fs : List A)
   let := hK'
   let t : Cofan (fun i : M => DerivedCategory.Q.obj (K' i)) :=
     Cofan.mk F.obj (fun i => (R i).iso.hom ≫ β i)
-  let α : (RelativeFM.DerivedCoproducts.derivedCoproductCofan K').pt ⟶ F.obj :=
-    RelativeFM.DerivedCoproducts.derivedCoproductDesc K' t
+  let α : (DerivedCategory.coproductCofan K').pt ⟶ F.obj :=
+    DerivedCategory.coproductDesc K' t
   let Kreg : M → CochainComplex (ModuleCat.{u} A) ℤ := fun _ =>
     (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj
       (ModuleCat.of A A)
@@ -299,48 +299,48 @@ theorem idealSupportedH0Cover (A : Type u) [CommRing A] (fs : List A)
     dsimp [Kreg]
     exact CochainComplex.isKProjective_of_projective _ 0
   let tq : Cofan (fun i : M => DerivedCategory.Q.obj (Kreg i)) :=
-    Cofan.mk (RelativeFM.DerivedCoproducts.derivedCoproductCofan K').pt (fun i =>
+    Cofan.mk (DerivedCategory.coproductCofan K').pt (fun i =>
       (koszulListData A (fs.zip (ns i))).second ≫ (R i).iso.inv ≫
-        (RelativeFM.DerivedCoproducts.derivedCoproductCofan K').inj i)
-  let q0 := @RelativeFM.DerivedCoproducts.derivedCoproductDesc
+        (DerivedCategory.coproductCofan K').inj i)
+  let q0 := @DerivedCategory.coproductDesc
     (ModuleCat.{u} A) _ _ M Kreg _ _ hKreg tq
   let eL := PrincipalH0CoverM1.derivedCoproductSingleFreeIso A M
   let qfree : DerivedCategory.Q.obj ((HomologicalComplex.single (ModuleCat.{u} A)
       (ComplexShape.up ℤ) 0).obj ((ModuleCat.free A).obj M)) ⟶
-      (RelativeFM.DerivedCoproducts.derivedCoproductCofan K').pt := eL.inv ≫ q0
+      (DerivedCategory.coproductCofan K').pt := eL.inv ≫ q0
   have hfactor : ψ = qfree ≫ α := by
     apply (cancel_epi eL.hom).mp
-    apply (@RelativeFM.DerivedCoproducts.derivedCoproductCofanIsColimit
+    apply (@DerivedCategory.isColimitCoproductCofan
       (ModuleCat.{u} A) _ _ M Kreg _ _ hKreg).hom_ext
     rintro ⟨i⟩
     calc
-      (RelativeFM.DerivedCoproducts.derivedCoproductCofan Kreg).inj i ≫ eL.hom ≫ ψ =
+      (DerivedCategory.coproductCofan Kreg).inj i ≫ eL.hom ≫ ψ =
           basis i ≫ ψ := by
         rw [← Category.assoc, PrincipalH0CoverM1.derivedCoproductSingleFreeIso_injection]
       _ = (koszulListData A (fs.zip (ns i))).second ≫ β i := (hβ i).symm
-      _ = (RelativeFM.DerivedCoproducts.derivedCoproductCofan Kreg).inj i ≫
+      _ = (DerivedCategory.coproductCofan Kreg).inj i ≫
           eL.hom ≫ eL.inv ≫ q0 ≫ α := by
         rw [Iso.hom_inv_id_assoc]
-        rw [← Category.assoc, RelativeFM.DerivedCoproducts.derivedCoproductDesc_fac]
+        rw [← Category.assoc, DerivedCategory.coproductDesc_fac]
         dsimp [tq, α, Kreg]
         rw [show DerivedCategory.Q.map
-            ((RelativeFM.DerivedCoproducts.coproductComplexCocone K').ι.app { as := i }) =
-          (RelativeFM.DerivedCoproducts.derivedCoproductCofan K').inj i from rfl]
+            ((CochainComplex.coproductCocone K').ι.app { as := i }) =
+          (DerivedCategory.coproductCofan K').inj i from rfl]
         rw [Category.assoc, Category.assoc,
-          RelativeFM.DerivedCoproducts.derivedCoproductDesc_fac]
+          DerivedCategory.coproductDesc_fac]
         simp [t]
     simp [qfree]
   let P₀ : ObjectProperty (AffineD A) := shiftInterval G.obj 0 0
   have hmem (i : M) : Coprod P₀ (DerivedCategory.Q.obj (K' i)) := by
     apply Coprod.of_isoClosure (R i).iso.symm
     exact hP.power (ns i) (hlen i)
-  have hEamb : Coprod P₀ (RelativeFM.DerivedCoproducts.derivedCoproductCofan K').pt := by
+  have hEamb : Coprod P₀ (DerivedCategory.coproductCofan K').pt := by
     exact RelativeFM.AisleGeneration.DerivedCoproduct.coprod_Q_coproductComplex P₀ K' hmem
   have hsupp : AffineIsSupportedIdeal A (functionIdeal A fs)
-      (RelativeFM.DerivedCoproducts.derivedCoproductCofan K').pt :=
+      (DerivedCategory.coproductCofan K').pt :=
     affineIsSupportedIdeal_of_ambient_coprod_interval A (functionIdeal A fs) hD G 0 0 hEamb
   let E : AffineDZIdeal A (functionIdeal A fs) :=
-    ⟨(RelativeFM.DerivedCoproducts.derivedCoproductCofan K').pt, hsupp⟩
+    ⟨(DerivedCategory.coproductCofan K').pt, hsupp⟩
   have hEpre : Coprod (P₀.inverseImage (affineDZIdealι A (functionIdeal A fs))) E := by
     apply supported_coprod_preimage_of_ambient_ideal A (functionIdeal A fs) hD P₀ _ hEamb
     intro Y hY

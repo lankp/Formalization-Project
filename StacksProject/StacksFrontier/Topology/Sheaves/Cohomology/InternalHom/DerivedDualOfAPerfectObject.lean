@@ -112,7 +112,8 @@ def derivedTensorSiteDatum : Stacks.DerivedTensor.RingedSite.DerivedTensorProduc
     toTensor_eq_comparisonLeft := T.toTensor_eq_comparisonLeft
     commShift₂ := T.commShift₂
     exact_left := T.exact_left
-    exact_right := T.exact_right }
+    exact_right := T.exact_right
+    toTensor_commShift₂ := T.toTensor_commShift₂ }
 
 /-- Reading the canonical derived tensor product in the other interface does not change the
 bifunctor. -/

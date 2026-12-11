@@ -9,6 +9,43 @@ the stage, countable induction, and special-colimit arguments.
 
 @[expose] public section
 
+namespace RelativeFM.DerivedCoproducts
+
+open CategoryTheory CategoryTheory.Limits
+
+universe w v u
+
+variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory C]
+
+/-- The precisely remaining input for unrestricted derived coproducts:
+Spaltenstein's theorem that every complex has a K-projective replacement.
+For module categories this is N. Spaltenstein, *Resolutions of unbounded
+complexes*, Compositio Math. 65 (1988), no. 2, 121--154, Theorem C
+(https://www.numdam.org/item/CM_1988__65_2_121_0/). Proving it is independent
+of the coproduct argument. -/
+structure KProjectiveReplacementData (C : Type u) [Category.{v} C] [Abelian C]
+    [HasDerivedCategory C] where
+  resolution (X : DerivedCategory C) : DerivedCategory.KProjectiveResolution X
+
+/-- Spaltenstein replacements and degreewise coproducts in `C` give all small
+coproducts in `D(C)`. The replacements are used only on the source family of
+each coproduct universal property. -/
+theorem hasCoproductsOfKProjectiveReplacementData [HasCoproducts.{w} C]
+    (H : KProjectiveReplacementData C) : HasCoproducts.{w} (DerivedCategory C) := by
+  let cf : ∀ {J : Type w} (X : J → DerivedCategory C), Cofan X := fun {J} X ↦ by
+    letI : HasCoproduct X := DerivedCategory.hasCoproduct_of_kProjectiveResolution X
+      (fun j ↦ H.resolution (X j))
+    exact colimit.cocone (Discrete.functor X)
+  exact hasCoproducts_of_colimit_cofans cf (fun {J} X ↦ by
+    letI : HasCoproduct X := DerivedCategory.hasCoproduct_of_kProjectiveResolution X
+      (fun j ↦ H.resolution (X j))
+    dsimp [cf]
+    exact colimit.isColimit _)
+
+#print axioms RelativeFM.DerivedCoproducts.hasCoproductsOfKProjectiveReplacementData
+
+end RelativeFM.DerivedCoproducts
+
 namespace RelativeFM.Spaltenstein
 
 open CategoryTheory CategoryTheory.Limits CochainComplex
@@ -49,7 +86,7 @@ successor maps and exact-colimit comparisons. -/
 noncomputable def replacementOfInput [EnoughProjectives C] [HasDerivedCategory C]
     [HasColimitsOfShape ℕ C] [HasCoproductsOfShape ℕ C]
     [HasExactColimitsOfShape ℕ C] (H : TheoremCInput C)
-    (A : CochainComplex C ℤ) : DerivedCoproducts.KProjectiveResolution (DerivedCategory.Q.obj A) :=
+    (A : CochainComplex C ℤ) : DerivedCategory.KProjectiveResolution (DerivedCategory.Q.obj A) :=
   resolutionOfFiltration (canonicalFiltration (H.canonicalTruncation A))
     H.exactSequentialColimit (H.quasiIso_colimitToA A)
 

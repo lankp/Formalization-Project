@@ -91,13 +91,20 @@ if [ $CLEAN = 1 ]; then
 fi
 BUILDS=("default:" "Spaces:FourierMukaiSpaces" "Full:FourierMukaiFull")
 S=PASS; N=""; LOGS=()
+# The `.setup.json` files of built modules are large (20 GB for the three tiers) and not needed
+# once the module is built: delete them while a build runs, as scripts/axiommath/build.sh does.
+prune() { local d f m; for d in .lake/build StacksProject/.lake/build; do [ -d "$d/ir" ] || continue
+  find "$d/ir" -name '*.setup.json' -mmin +2 | while read -r f; do
+    m=${f#"$d/ir/"}; m=${m%.setup.json}; [ -f "$d/lib/lean/$m.olean" ] && rm -f "$f"; done; done; }
 for b in "${BUILDS[@]}"; do
   name=${b%%:*}; targets=${b#*:}
   [ "$name" = Spaces ] && [ $CI = 1 ] && continue
   [ "$name" = Full ] && [ $FULL = 0 ] && continue
   log="$LOGDIR/build-$name.log"; LOGS+=("$log")
   # shellcheck disable=SC2086
+  ( while true; do prune; sleep 120; done ) & pruner=$!
   lake build $targets > "$log" 2>&1; e=$?
+  kill "$pruner" 2>/dev/null; wait "$pruner" 2>/dev/null
   [ $e -ne 0 ] && S=FAIL
   jobs=$(grep -oE '[0-9]+ jobs' "$log" | tail -1)
   N="$N${N:+; }lake build${targets:+ $targets}: exit $e, ${jobs:-no job count}"

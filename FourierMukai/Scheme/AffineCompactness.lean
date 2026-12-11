@@ -296,63 +296,63 @@ variable [∀ j, (K j).IsKProjective]
 
 /-- Evaluation of the explicit degreewise coproduct of complexes. -/
 noncomputable abbrev complexCoproductEvalCofan (n : ℤ) : Cofan (fun j => (K j).X n) :=
-  Cofan.mk ((coproductComplexCocone K).pt.X n)
-    (fun j => ((coproductComplexCocone K).ι.app ⟨j⟩).f n)
+  Cofan.mk ((CochainComplex.coproductCocone K).pt.X n)
+    (fun j => ((CochainComplex.coproductCocone K).ι.app ⟨j⟩).f n)
 
 noncomputable def complexCoproductEvalCofan_isColimit (n : ℤ) :
     IsColimit (complexCoproductEvalCofan K n) := by
   have h := isColimitOfPreserves (HomologicalComplex.eval C (.up ℤ) n)
-    (coproductComplexCoconeIsColimit K)
+    (CochainComplex.isColimitCoproductCocone K)
   exact (Cofan.isColimitMapCoconeEquiv (HomologicalComplex.eval C (.up ℤ) n)
-    (fun j => K j) (coproductComplexCocone K)) h
+    (fun j => K j) (CochainComplex.coproductCocone K)) h
 
 /-- The cofan of derived Homs out of a fixed complex on the explicit
 K-projective derived coproduct. -/
 noncomputable abbrev derivedHomCofan : Cofan (fun j =>
     (abCoyoneda (DerivedCategory.Q.obj K₀)).obj (DerivedCategory.Q.obj (K j))) :=
-  homCofan (DerivedCategory.Q.obj K₀) (derivedCoproductCofan K).pt
-    (derivedCoproductCofan K).inj
+  homCofan (DerivedCategory.Q.obj K₀) (DerivedCategory.coproductCofan K).pt
+    (DerivedCategory.coproductCofan K).inj
 
 omit [HasDerivedCategory C] in
 /-- Reconstruct a chain map out of a single complex from a finite-support
 decomposition of its degree-zero component. -/
 lemma abCofanSum_singleMapOrZero_of_cycles (P : C) (K : J → CochainComplex C ℤ)
-    (f : singleZeroComplex P ⟶ (coproductComplexCocone K).pt)
+    (f : singleZeroComplex P ⟶ (CochainComplex.coproductCocone K).pt)
     (z : DFinsupp (fun j => P ⟶ (K j).X 0))
-    (hz : abCofanSum (homCofan P ((coproductComplexCocone K).pt.X 0)
+    (hz : abCofanSum (homCofan P ((CochainComplex.coproductCocone K).pt.X 0)
       (complexCoproductEvalCofan K 0).inj) z =
         (HomologicalComplex.singleObjXSelf (.up ℤ) 0 P).inv ≫ f.f 0)
     (hzc : ∀ j, z j ≫ (K j).d 0 1 = 0) :
-    abCofanSum (homCofan (singleZeroComplex P) (coproductComplexCocone K).pt
-      (fun j => (coproductComplexCocone K).ι.app ⟨j⟩))
+    abCofanSum (homCofan (singleZeroComplex P) (CochainComplex.coproductCocone K).pt
+      (fun j => (CochainComplex.coproductCocone K).ι.app ⟨j⟩))
       (DFinsupp.mapRange (fun j => singleMapOrZero P (K j))
         (fun j => singleMapOrZero_zero P (K j)) z) = f := by
   classical
   let e := HomologicalComplex.singleObjXSelf (.up ℤ) 0 P
-  let pre : (singleZeroComplex P ⟶ (coproductComplexCocone K).pt) →+
-      (P ⟶ (coproductComplexCocone K).pt.X 0) := AddMonoidHom.mk'
-    (fun q : singleZeroComplex P ⟶ (coproductComplexCocone K).pt =>
+  let pre : (singleZeroComplex P ⟶ (CochainComplex.coproductCocone K).pt) →+
+      (P ⟶ (CochainComplex.coproductCocone K).pt.X 0) := AddMonoidHom.mk'
+    (fun q : singleZeroComplex P ⟶ (CochainComplex.coproductCocone K).pt =>
       (HomologicalComplex.singleObjXSelf (.up ℤ) 0 P).inv ≫ q.f 0)
     (by intros q₁ q₂; simp [Preadditive.comp_add])
   have hnatural := pre.map_dfinsuppSumAddHom
     (DFinsupp.mapRange (fun j => singleMapOrZero P (K j))
       (fun j => singleMapOrZero_zero P (K j)) z)
-    (fun k => ((homCofan (singleZeroComplex P) (coproductComplexCocone K).pt
-      (fun j => (coproductComplexCocone K).ι.app ⟨j⟩)).inj k).hom)
+    (fun k => ((homCofan (singleZeroComplex P) (CochainComplex.coproductCocone K).pt
+      (fun j => (CochainComplex.coproductCocone K).ι.app ⟨j⟩)).inj k).hom)
   have hsumzero : e.inv ≫
-      (abCofanSum (homCofan (singleZeroComplex P) (coproductComplexCocone K).pt
-        (fun j => (coproductComplexCocone K).ι.app ⟨j⟩))
+      (abCofanSum (homCofan (singleZeroComplex P) (CochainComplex.coproductCocone K).pt
+        (fun j => (CochainComplex.coproductCocone K).ι.app ⟨j⟩))
         (DFinsupp.mapRange (fun j => singleMapOrZero P (K j))
           (fun j => singleMapOrZero_zero P (K j)) z)).f 0 =
-      abCofanSum (homCofan P ((coproductComplexCocone K).pt.X 0)
+      abCofanSum (homCofan P ((CochainComplex.coproductCocone K).pt.X 0)
         (complexCoproductEvalCofan K 0).inj) z := by
     change pre ((DFinsupp.sumAddHom (fun k =>
-      ((homCofan (singleZeroComplex P) (coproductComplexCocone K).pt
-        (fun j => (coproductComplexCocone K).ι.app ⟨j⟩)).inj k).hom))
+      ((homCofan (singleZeroComplex P) (CochainComplex.coproductCocone K).pt
+        (fun j => (CochainComplex.coproductCocone K).ι.app ⟨j⟩)).inj k).hom))
       (DFinsupp.mapRange (fun j => singleMapOrZero P (K j))
         (fun j => singleMapOrZero_zero P (K j)) z)) =
       (DFinsupp.sumAddHom (fun k =>
-        ((homCofan P ((coproductComplexCocone K).pt.X 0)
+        ((homCofan P ((CochainComplex.coproductCocone K).pt.X 0)
           (complexCoproductEvalCofan K 0).inj).inj k).hom)) z
     rw [hnatural]
     simp only [DFinsupp.sumAddHom_apply]
@@ -364,8 +364,8 @@ lemma abCofanSum_singleMapOrZero_of_cycles (P : C) (K : J → CochainComplex C �
     intro j hj
     dsimp [pre, homCofan, abCoyoneda]
     change (HomologicalComplex.singleObjXSelf (.up ℤ) 0 P).inv ≫
-      (singleMapOrZero P (K j) (z j) ≫ (coproductComplexCocone K).ι.app ⟨j⟩).f 0 =
-        (z j) ≫ ((coproductComplexCocone K).ι.app ⟨j⟩).f 0
+      (singleMapOrZero P (K j) (z j) ≫ (CochainComplex.coproductCocone K).ι.app ⟨j⟩).f 0 =
+        (z j) ≫ ((CochainComplex.coproductCocone K).ι.app ⟨j⟩).f 0
     rw [HomologicalComplex.comp_f, ← Category.assoc,
       singleMapOrZero_f_zero P (K j) (z j) (hzc j)]
     simp
@@ -385,44 +385,44 @@ lemma derivedHomCofan_abCofanSum_surjective_singleProjective (P : C)
     CochainComplex.isKProjective_of_projective _ 0
   intro q
   change DerivedCategory.Q.obj (singleZeroComplex P) ⟶
-    (derivedCoproductCofan K).pt at q
-  let hrep := (derivedHomKProjectiveEquiv (singleZeroComplex P)
-    (coproductComplexCocone K).pt).symm q
-  let f : singleZeroComplex P ⟶ (coproductComplexCocone K).pt := hrep.out
+    (DerivedCategory.coproductCofan K).pt at q
+  let hrep := (DerivedCategory.homEquivOfIsKProjective (singleZeroComplex P)
+    (CochainComplex.coproductCocone K).pt).symm q
+  let f : singleZeroComplex P ⟶ (CochainComplex.coproductCocone K).pt := hrep.out
   have hq : DerivedCategory.Q.map f = q := by
     change DerivedCategory.Q.map hrep.out = q
-    rw [← derivedHomMap_quotient_map, HomotopyCategory.quotient_map_out]
-    exact (derivedHomKProjectiveEquiv (singleZeroComplex P)
-      (coproductComplexCocone K).pt).apply_symm_apply q
-  let φ : P ⟶ (coproductComplexCocone K).pt.X 0 :=
+    rw [← DerivedCategory.homOfHomotopyHom_quotient_map, HomotopyCategory.quotient_map_out]
+    exact (DerivedCategory.homEquivOfIsKProjective (singleZeroComplex P)
+      (CochainComplex.coproductCocone K).pt).apply_symm_apply q
+  let φ : P ⟶ (CochainComplex.coproductCocone K).pt.X 0 :=
     (HomologicalComplex.singleObjXSelf (.up ℤ) 0 P).inv ≫ f.f 0
-  have hφ : φ ≫ (coproductComplexCocone K).pt.d 0 1 = 0 := by
+  have hφ : φ ≫ (CochainComplex.coproductCocone K).pt.d 0 1 = 0 := by
     dsimp [φ]
     rw [Category.assoc, f.comm]
     simp [HomologicalComplex.single_obj_d]
-  obtain ⟨z, hz⟩ := exists_abCofanSum_homCofan P ((coproductComplexCocone K).pt.X 0)
+  obtain ⟨z, hz⟩ := exists_abCofanSum_homCofan P ((CochainComplex.coproductCocone K).pt.X 0)
     (complexCoproductEvalCofan K 0).inj (complexCoproductEvalCofan_isColimit K 0) φ
   have hnat := abCofanSum_homCofan_mapRange_comp P
-    ((coproductComplexCocone K).pt.X 0) ((coproductComplexCocone K).pt.X 1)
+    ((CochainComplex.coproductCocone K).pt.X 0) ((CochainComplex.coproductCocone K).pt.X 1)
     (complexCoproductEvalCofan K 0).inj (complexCoproductEvalCofan K 1).inj
-    (fun j => (K j).d 0 1) ((coproductComplexCocone K).pt.d 0 1)
-    (fun j => ((coproductComplexCocone K).ι.app ⟨j⟩).comm 0 1) z
+    (fun j => (K j).d 0 1) ((CochainComplex.coproductCocone K).pt.d 0 1)
+    (fun j => ((CochainComplex.coproductCocone K).ι.app ⟨j⟩).comm 0 1) z
   let z₁ : DFinsupp (fun j => P ⟶ (K j).X 1) :=
     DFinsupp.mapRange (fun j q => q ≫ (K j).d 0 1) (fun j => by simp) z
   have hzc (j : J) : z j ≫ (K j).d 0 1 = 0 := by
     let p := coproductProjection (complexCoproductEvalCofan K 1).inj
       (complexCoproductEvalCofan_isColimit K 1) j
     have hp := abCofanSum_homCofan_comp_coproductProjection P
-      ((coproductComplexCocone K).pt.X 1) (complexCoproductEvalCofan K 1).inj
+      ((CochainComplex.coproductCocone K).pt.X 1) (complexCoproductEvalCofan K 1).inj
       (complexCoproductEvalCofan_isColimit K 1) z₁ j
     calc
-      z j ≫ (K j).d 0 1 = abCofanSum (homCofan P ((coproductComplexCocone K).pt.X 1)
+      z j ≫ (K j).d 0 1 = abCofanSum (homCofan P ((CochainComplex.coproductCocone K).pt.X 1)
           (complexCoproductEvalCofan K 1).inj) z₁ ≫ p := by
         simpa [z₁, p] using hp.symm
-      _ = (abCofanSum (homCofan P ((coproductComplexCocone K).pt.X 0)
+      _ = (abCofanSum (homCofan P ((CochainComplex.coproductCocone K).pt.X 0)
           (complexCoproductEvalCofan K 0).inj) z ≫
-          (coproductComplexCocone K).pt.d 0 1) ≫ p := by rw [hnat]
-      _ = (φ ≫ (coproductComplexCocone K).pt.d 0 1) ≫ p := by rw [hz]
+          (CochainComplex.coproductCocone K).pt.d 0 1) ≫ p := by rw [hnat]
+      _ = (φ ≫ (CochainComplex.coproductCocone K).pt.d 0 1) ≫ p := by rw [hz]
       _ = 0 := by rw [hφ]; simp
   let zC : DFinsupp (fun j => singleZeroComplex P ⟶ K j) :=
     DFinsupp.mapRange (fun j => singleMapOrZero P (K j))
@@ -433,12 +433,12 @@ lemma derivedHomCofan_abCofanSum_surjective_singleProjective (P : C)
       (fun j => by rw [DerivedCategory.Q.map_zero]) zC
   refine ⟨zD, ?_⟩
   have hQ := abCofanSum_homCofan_mapRange_map DerivedCategory.Q
-    (singleZeroComplex P) (coproductComplexCocone K).pt
-    (fun j => (coproductComplexCocone K).ι.app ⟨j⟩) zC
+    (singleZeroComplex P) (CochainComplex.coproductCocone K).pt
+    (fun j => (CochainComplex.coproductCocone K).ι.app ⟨j⟩) zC
   have hchain := abCofanSum_singleMapOrZero_of_cycles P K f z hz hzc
   change abCofanSum (homCofan (DerivedCategory.Q.obj (singleZeroComplex P))
-    (DerivedCategory.Q.obj (coproductComplexCocone K).pt)
-    (fun j => DerivedCategory.Q.map ((coproductComplexCocone K).ι.app ⟨j⟩))) zD = q
+    (DerivedCategory.Q.obj (CochainComplex.coproductCocone K).pt)
+    (fun j => DerivedCategory.Q.map ((CochainComplex.coproductCocone K).ι.app ⟨j⟩))) zD = q
   exact hQ.trans ((congrArg DerivedCategory.Q.map hchain).trans hq)
 
 /-- Finite-support sums of derived Hom classes are detected by the component
@@ -448,14 +448,14 @@ lemma derivedHomCofan_abCofanSum_injective :
   intro z w h
   apply DFinsupp.ext
   intro j
-  let hc := derivedCoproductCofanIsColimit K
-  let p := coproductProjection (derivedCoproductCofan K).inj hc j
+  let hc := DerivedCategory.isColimitCoproductCofan K
+  let p := coproductProjection (DerivedCategory.coproductCofan K).inj hc j
   have hz := abCofanSum_homCofan_comp_coproductProjection
-    (DerivedCategory.Q.obj K₀) (derivedCoproductCofan K).pt
-    (derivedCoproductCofan K).inj hc z j
+    (DerivedCategory.Q.obj K₀) (DerivedCategory.coproductCofan K).pt
+    (DerivedCategory.coproductCofan K).inj hc z j
   have hw := abCofanSum_homCofan_comp_coproductProjection
-    (DerivedCategory.Q.obj K₀) (derivedCoproductCofan K).pt
-    (derivedCoproductCofan K).inj hc w j
+    (DerivedCategory.Q.obj K₀) (DerivedCategory.coproductCofan K).pt
+    (DerivedCategory.coproductCofan K).inj hc w j
   calc
     z j = abCofanSum (derivedHomCofan K₀ K) z ≫ p := hz.symm
     _ = abCofanSum (derivedHomCofan K₀ K) w ≫ p := congrArg (fun q => q ≫ p) h
@@ -480,10 +480,10 @@ lemma preservesColimit_ofKProjective_singleProjective (P : C)
   classical
   let : PreservesColimit (Discrete.functor (fun j => DerivedCategory.Q.obj (K j)))
       (abCoyoneda (DerivedCategory.Q.obj (singleZeroComplex P))) :=
-    preservesColimit_of_preserves_colimit_cocone (derivedCoproductCofanIsColimit K)
+    preservesColimit_of_preserves_colimit_cocone (DerivedCategory.isColimitCoproductCofan K)
       ((Cofan.isColimitMapCoconeEquiv
         (abCoyoneda (DerivedCategory.Q.obj (singleZeroComplex P)))
-        (fun j => DerivedCategory.Q.obj (K j)) (derivedCoproductCofan K)).symm
+        (fun j => DerivedCategory.Q.obj (K j)) (DerivedCategory.coproductCofan K)).symm
         (derivedHomCofanIsColimit_singleProjective K P))
   exact preservesColimit_of_natIso _
     (abCoyonedaIsoPreadditive (DerivedCategory.Q.obj (singleZeroComplex P)))

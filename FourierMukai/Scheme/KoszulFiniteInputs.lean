@@ -3,7 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Scheme.FiniteKoszulM1
-import FourierMukai.Scheme.KoszulConeSwap
+import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.MappingCone
 import FourierMukai.Scheme.NeemanPreferred
 
 /-!
@@ -32,7 +32,8 @@ Proof ingredients, all proved:
    (`coprod_of_isScalarCone_pow`);
 3. iterated scalar cones commute, `cone(c, cone(b, X)) ≅ cone(b, cone(c, X))`
    (`IsScalarCone.swap`), from the chain-level isomorphism
-   `KoszulConeSwap.coneSwapIso` and `DerivedCategory.mappingCone_triangle_distinguished`;
+   `CochainComplex.mappingCone.smulConeSwapIso` and
+   `DerivedCategory.mappingCone_triangle_distinguished`;
    so any exponent can be moved to the outermost cone, where 2 applies;
 4. for zero detection: a map from a perfect object to an `f`-supported object is
    killed by a power of `f` (`PerfectPowerTorsionM1.perf_sourcePowerTorsion`), while
@@ -93,7 +94,7 @@ lemma IsScalarCone.iso {b : A} {X X' Y Y' : AffineD A} (e : X ≅ X')
 /-- The image in `D(A)` of the chain-level mapping cone of `b • 𝟙 K` is a scalar cone. -/
 lemma isScalarCone_Q (b : A) (K : CochainComplex (ModuleCat.{u} A) ℤ) :
     IsScalarCone A b (DerivedCategory.Q.obj K)
-      (DerivedCategory.Q.obj (KoszulConeSwap.cone b K)) := by
+      (DerivedCategory.Q.obj (CochainComplex.mappingCone.smulCone b K)) := by
   have hT := DerivedCategory.mappingCone_triangle_distinguished (b • 𝟙 K)
   refine ⟨DerivedCategory.Q.map (CochainComplex.mappingCone.inr (b • 𝟙 K)),
     (DerivedCategory.Q.mapTriangle.obj (CochainComplex.mappingCone.triangle (b • 𝟙 K))).mor₃,
@@ -113,10 +114,11 @@ lemma IsScalarCone.swap {b c : A} {X Y Z Y' Z' : AffineD A}
   let K := DerivedCategory.Q.objPreimage X
   let e : DerivedCategory.Q.obj K ≅ X := DerivedCategory.Q.objObjPreimageIso X
   obtain ⟨eY⟩ := (isScalarCone_Q c K).iso e h₁
-  obtain ⟨eZ⟩ := (isScalarCone_Q b (KoszulConeSwap.cone c K)).iso eY h₂
+  obtain ⟨eZ⟩ := (isScalarCone_Q b (CochainComplex.mappingCone.smulCone c K)).iso eY h₂
   obtain ⟨eY'⟩ := (isScalarCone_Q b K).iso e h₃
-  obtain ⟨eZ'⟩ := (isScalarCone_Q c (KoszulConeSwap.cone b K)).iso eY' h₄
-  exact ⟨eZ.symm ≪≫ DerivedCategory.Q.mapIso (KoszulConeSwap.coneSwapIso K b c).symm ≪≫ eZ'⟩
+  obtain ⟨eZ'⟩ := (isScalarCone_Q c (CochainComplex.mappingCone.smulCone b K)).iso eY' h₄
+  exact ⟨eZ.symm ≪≫
+    DerivedCategory.Q.mapIso (CochainComplex.mappingCone.smulConeSwapIso K b c).symm ≪≫ eZ'⟩
 
 section Coprod
 

@@ -5,6 +5,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.KFlat
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.LeftKFlatResolutions
 public import StacksFrontier.Homology.KFlat.BifunctorToTotalComplex
 public import StacksFrontier.Homology.KFlat.BifunctorCommShiftTwoInstances
+public import StacksFrontier.Homology.KFlat.BifunctorToTensorCommShift
 import StacksCore.Tactic.StacksAttribute
 
 /-!
@@ -95,7 +96,9 @@ open CochainComplex.KFlatBifunctor in
 the bifunctor is the descent `CochainComplex.KFlatBifunctor.derivedBifunctor` of `Tot(- ⊗_O -)`
 along the two K-flat localizations, with its one-sided K-flat comparisons, its canonical map to
 the ordinary total tensor product, and the two-variable shift structure obtained by descending
-that of total complexes, for which it is exact in each variable. -/
+that of total complexes, for which it is exact in each variable and the canonical map commutes
+with the shifts (`CochainComplex.KFlatBifunctor.toTensorSecond_commShift` and
+`toTensorFirst_commShift`). -/
 def derivedTensorProductConstruction : DerivedTensorProduct R :=
   have hres := exists_kFlat_quasiIso R
   {
@@ -125,7 +128,14 @@ def derivedTensorProductConstruction : DerivedTensorProduct R :=
     toTensor_eq_comparisonLeft := fun _ _ _ => rfl
     commShift₂ := inferInstance
     exact_left := fun _ => inferInstance
-    exact_right := fun _ => inferInstance }
+    exact_right := fun _ => inferInstance
+    toTensor_commShift₂ := by
+      let : (Stacks.SheafOfModules.Tensor.tensorComplex R).CommShift₂Int :=
+        Functor.map₂HomologicalComplexReg_commShift₂Int _
+      exact
+        { commShift_app := fun K ↦ toTensorSecond_commShift _ hres (exists_kFlatLeft_quasiIso R) K
+          commShift_flipApp := fun L ↦
+            toTensorFirst_commShift _ hres (exists_kFlatLeft_quasiIso R) L } }
 
 /-- **The derived tensor product of sheaves of modules on a ringed site exists**, with its
 canonical natural map to the ordinary total tensor product, its one-sided K-flat comparisons,

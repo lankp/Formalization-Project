@@ -1,6 +1,5 @@
 module
 
-public import StacksFrontier.Homology.KFlat.Closure
 public import StacksFrontier.Homology.Tor.DerivedTensor
 
 /-!
@@ -9,17 +8,26 @@ public import StacksFrontier.Homology.Tor.DerivedTensor
 Let `R` be a commutative ring and `T` a derived tensor product datum on `D(R)`
 (`CochainComplex.DerivedTensor.DerivedTensorProduct`, Stacks 064M): a bifunctor `tensor`, the
 comparison `K ⊗^L L ≅ K ⊗ L` with the total tensor complex for K-flat complexes `K` and `L`, and
-commutations `commShift_left`, `commShift_right` of `tensor` with the shifts in each variable.
+commutation `commShift₂` of `tensor` with the shifts in both variables.
 The total tensor complex commutes with the shifts in each variable by Mathlib's
 `CategoryTheory.Functor.map₂CochainComplex`, with the sign `(-1)^{pq}` of More on Algebra,
 Section 0FNG on the second variable. The condition stated here is that the comparison commutes
 with these shifts, at every pair of K-flat complexes (a translate of a K-flat complex is K-flat,
-`CochainComplex.KFlat.kFlat_shift`). Nothing in the other fields of a datum forces it.
+`CochainComplex.KFlat.kFlat_shift`). Nothing in the other fields of a datum forces it, so it is a
+pair of fields of its own, `comparison_commShift_left` and `comparison_commShift_right`, which
+`ComparisonCommShift` gathers.
 
 ## Main definitions
 
 * `CochainComplex.DerivedTensor.DerivedTensorProduct.ComparisonCommShift`: the condition, in the
   first variable (`left`) and in the second (`right`).
+
+## Main results
+
+* `CochainComplex.DerivedTensor.DerivedTensorProduct.comparisonCommShift`: every datum satisfies
+  the condition.
+* `CochainComplex.DerivedTensor.canonicalDerivedTensorProduct_comparison_hom`: the comparison of
+  the canonical datum through the derived bifunctor of the total tensor complex.
 
 ## References
 
@@ -69,3 +77,48 @@ structure ComparisonCommShift (T : DerivedTensorProduct R) : Prop where
         (T.comparison K L hK hL).hom⟦n⟧'
 
 end CochainComplex.DerivedTensor.DerivedTensorProduct
+
+namespace CochainComplex.DerivedTensor
+
+variable {R : Type u} [CommRing R] [HasDerivedCategory (ModuleCat.{u} R)]
+
+/-- **Every datum satisfies the condition**: it is the pair of fields `comparison_commShift_left`
+and `comparison_commShift_right`. -/
+theorem DerivedTensorProduct.comparisonCommShift (T : DerivedTensorProduct R) :
+    T.ComparisonCommShift where
+  left := T.comparison_commShift_left
+  right := T.comparison_commShift_right
+
+/-! ### The canonical datum -/
+
+/-- Two isomorphisms out of one object, the first being a morphism `x` followed by the inverse of
+the second: then the second is the inverse of the first followed by `x`. -/
+private theorem hom_eq_inv_comp_of_eq {D : Type*} [Category D] {A B C : D} (E : A ≅ B)
+    {x : A ⟶ C} {c : B ≅ C} (h : E.hom = x ≫ c.inv) : c.hom = E.inv ≫ x := by
+  rw [Iso.eq_inv_comp, h, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+
+/-- **The K-flat comparison of the canonical datum through the derived bifunctor**: it is the
+inverse of `derivedBifunctorCanonicalTensorIso` followed by the one-sided comparison
+`CochainComplex.KFlatBifunctor.comparisonRight` of the derived bifunctor of the total tensor
+complex. -/
+theorem canonicalDerivedTensorProduct_comparison_hom (K L : CochainComplex (ModuleCat.{u} R) ℤ)
+    (hK : CochainComplex.KFlat.{u, u} K) (hL : CochainComplex.KFlat.{u, u} L)
+    (hL' : KFlatBifunctor.KFlat (curriedTensor (ModuleCat.{u} R)) L) :
+    ((canonicalDerivedTensorProduct R).comparison K L hK hL).hom =
+      ((derivedBifunctorCanonicalTensorIso R).inv.app (DerivedCategory.Q.obj K)).app
+          (DerivedCategory.Q.obj L) ≫
+        (KFlatBifunctor.comparisonRight (curriedTensor (ModuleCat.{u} R)) K L hL').hom :=
+  hom_eq_inv_comp_of_eq (((derivedBifunctorCanonicalTensorIso R).app
+    (DerivedCategory.Q.obj K)).app (DerivedCategory.Q.obj L))
+    (derivedBifunctorCanonicalTensorIso_hom_app_app R K L hK hL)
+
+/-- **The comparison of the canonical derived tensor product over a ring commutes with the shifts
+in each variable**, its commutation of the bifunctor with the shifts being that of
+`CochainComplex.KFlatBifunctor.derivedBifunctor` of the total tensor complex. -/
+theorem comparisonCommShift_canonicalDerivedTensorProduct :
+    (canonicalDerivedTensorProduct R).ComparisonCommShift :=
+  (canonicalDerivedTensorProduct R).comparisonCommShift
+
+end CochainComplex.DerivedTensor
+
+end

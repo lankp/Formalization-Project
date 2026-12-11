@@ -40,7 +40,8 @@ theorem locallySmallDerivedCategoryOfKProjectiveReplacementData
     let : K.IsKProjective := (H.resolution X).isKProjective
     let eKX : DerivedCategory.Q.obj K ≅ X := (H.resolution X).iso
     let eLY : DerivedCategory.Q.obj L ≅ Y := DerivedCategory.Q.objObjPreimageIso Y
-    exact small_map ((derivedHomKProjectiveEquiv K L).trans (Iso.homCongr eKX eLY)).symm
+    exact small_map
+      ((DerivedCategory.homEquivOfIsKProjective K L).trans (Iso.homCongr eKX eLY)).symm
 
 /-- Spaltenstein replacements give a derived category whose morphisms live in
 the original hom universe, not in the larger `max (object universe) v`
@@ -83,18 +84,20 @@ noncomputable def kProjectiveReplacementDataOfHasDerivedCategory
   let R := @KProjectiveReplacementData.resolution C _ _ (HasDerivedCategory.standard C) H
     ((@DerivedCategory.Q C _ _ (HasDerivedCategory.standard C)).obj L)
   let K : CochainComplex C ℤ :=
-    @KProjectiveResolution.complex C _ _ (HasDerivedCategory.standard C) _ R
+    @DerivedCategory.KProjectiveResolution.complex C _ _ (HasDerivedCategory.standard C) _ R
   letI : K.IsKProjective :=
-    @KProjectiveResolution.isKProjective C _ _ (HasDerivedCategory.standard C) _ R
-  let eR := @KProjectiveResolution.iso C _ _ (HasDerivedCategory.standard C) _ R
+    @DerivedCategory.KProjectiveResolution.isKProjective C _ _ (HasDerivedCategory.standard C) _ R
+  let eR := @DerivedCategory.KProjectiveResolution.iso C _ _ (HasDerivedCategory.standard C) _ R
   let f : (HomotopyCategory.quotient C (.up ℤ)).obj K ⟶
       (HomotopyCategory.quotient C (.up ℤ)).obj L :=
-    (@derivedHomKProjectiveEquiv C _ _ (HasDerivedCategory.standard C) K L
+    (@DerivedCategory.homEquivOfIsKProjective C _ _ (HasDerivedCategory.standard C) K L
       (inferInstanceAs K.IsKProjective)).symm eR.hom
-  have hf : @derivedHomMap C _ _ (HasDerivedCategory.standard C) K L f = eR.hom := by
-    exact (@derivedHomKProjectiveEquiv C _ _ (HasDerivedCategory.standard C) K L
+  have hf :
+      @DerivedCategory.homOfHomotopyHom C _ _ (HasDerivedCategory.standard C) K L f = eR.hom := by
+    exact (@DerivedCategory.homEquivOfIsKProjective C _ _ (HasDerivedCategory.standard C) K L
       (inferInstanceAs K.IsKProjective)).apply_symm_apply eR.hom
-  have hfIso : IsIso (@derivedHomMap C _ _ (HasDerivedCategory.standard C) K L f) := by
+  have hfIso :
+      IsIso (@DerivedCategory.homOfHomotopyHom C _ _ (HasDerivedCategory.standard C) K L f) := by
     rw [hf]
     infer_instance
   change IsIso ((@DerivedCategory.quotientCompQhIso C _ _

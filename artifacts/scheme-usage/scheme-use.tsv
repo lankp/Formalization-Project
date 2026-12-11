@@ -20,21 +20,17 @@ FourierMukai.Scheme.AisleGenBounded	5	5	1	0
 FourierMukai.Scheme.AisleGenBrutal	50	62	26	2
 FourierMukai.Scheme.AisleGenDerivedCoproduct	1	1	1	0
 FourierMukai.Scheme.AisleGenFiltration	17	17	8	0
-FourierMukai.Scheme.AisleGenFreeResolution	16	16	5	0
 FourierMukai.Scheme.AisleGenRingAisle	3	3	1	0
 FourierMukai.Scheme.AisleGenRingGeneration	4	4	2	0
 FourierMukai.Scheme.AisleGenUnbounded	5	6	1	0
 FourierMukai.Scheme.ClosedSupportNeeman	47	47	22	0
 FourierMukai.Scheme.Derived	18	21	19	3
-FourierMukai.Scheme.DerivedCoproducts	45	73	29	0
 FourierMukai.Scheme.DerivedSingleM4	1	1	1	0
 FourierMukai.Scheme.FMCube	64	90	30	0
 FourierMukai.Scheme.FiniteKoszulM1	42	93	14	0
 FourierMukai.Scheme.FreeDerivedCoverM1	2	2	1	0
 FourierMukai.Scheme.IdealNeemanM1	26	42	15	0
 FourierMukai.Scheme.Inputs	1	1	1	0
-FourierMukai.Scheme.KProjectiveResolution	14	19	11	0
-FourierMukai.Scheme.KoszulConeSwap	20	21	8	0
 FourierMukai.Scheme.KoszulFiniteInputs	42	46	22	0
 FourierMukai.Scheme.KoszulSupportAdjoint	11	11	8	0
 FourierMukai.Scheme.Neeman32Inputs	7	7	7	0
@@ -71,10 +67,9 @@ FourierMukai.Scheme.SmallAffineAssembly	8	8	4	0
 FourierMukai.Scheme.SpaltensteinCanonicalTruncation	18	18	7	0
 FourierMukai.Scheme.SpaltensteinColimit	21	25	9	0
 FourierMukai.Scheme.SpaltensteinIteration	69	112	18	0
-FourierMukai.Scheme.SpaltensteinReplacement	16	42	5	0
+FourierMukai.Scheme.SpaltensteinReplacement	20	59	7	0
 FourierMukai.Scheme.SpaltensteinSequentialComparisons	17	19	7	0
 FourierMukai.Scheme.SpaltensteinStage	35	39	14	1
 FourierMukai.Scheme.SpaltensteinTheoremC	1	1	1	0
-FourierMukai.Scheme.SpecialDirectLimits	74	86	51	3
 FourierMukai.Scheme.SupportedCoproductM1	4	4	4	0
-TOTAL	1552	2324	940	152	files 79, files with no used constant 0
+TOTAL	1387	2126	838	149	files 74, files with no used constant 0

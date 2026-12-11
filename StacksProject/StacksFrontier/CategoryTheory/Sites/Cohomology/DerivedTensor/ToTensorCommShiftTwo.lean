@@ -18,7 +18,8 @@ tensor complex `Tot(- ⊗_O -)` commutes with the shifts in both variables by Ma
 Section 0FNG on the second variable. The condition stated here is that `toTensor` commutes with
 these shifts: for every `n`, the square formed by `toTensor K[n] L`, `toTensor K L` shifted, the
 commutation of `tensor` and that of `Tot`, commutes, and likewise in the second variable. Nothing
-in the other fields of a datum forces it.
+in the other fields of a datum forces it, so it is a field of its own, `toTensor_commShift₂`, and
+`toTensorCommShift₂` reads it in the form stated here.
 
 ## Main definitions
 
@@ -28,6 +29,12 @@ in the other fields of a datum forces it.
 * `Stacks.SheafOfModules.DerivedTensorProduct.ToTensorCommShift₂`,
   `Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.ToTensorCommShift₂`: the condition, as
   `CategoryTheory.NatTrans.CommShift₂Int` of that transformation.
+
+## Main results
+
+* `Stacks.SheafOfModules.DerivedTensorProduct.toTensorCommShift₂`,
+  `Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.toTensorCommShift₂`: every datum
+  satisfies the condition.
 
 ## Implementation notes
 
@@ -102,6 +109,12 @@ def ToTensorCommShift₂ (T : DerivedTensorProduct.{u, v, w, d} X) : Prop :=
     Functor.map₂HomologicalComplexReg_commShift₂Int _
   NatTrans.CommShift₂Int T.curriedToTensor
 
+
+/-- **Every datum satisfies the shift condition**: it is the field `toTensor_commShift₂`. -/
+theorem toTensorCommShift₂ (T : DerivedTensorProduct.{u, v, w, d} X) :
+    T.ToTensorCommShift₂ :=
+  T.toTensor_commShift₂
+
 end Stacks.SheafOfModules.DerivedTensorProduct
 
 /-! ### Over the structure sheaf of a small site -/
@@ -150,5 +163,11 @@ def ToTensorCommShift₂ (T : DerivedTensorProduct R) : Prop :=
   letI : (Stacks.SheafOfModules.Tensor.tensorComplex R).CommShift₂Int :=
     Functor.map₂HomologicalComplexReg_commShift₂Int _
   NatTrans.CommShift₂Int T.curriedToTensor
+
+
+/-- **Every datum satisfies the shift condition**: it is the field `toTensor_commShift₂`. -/
+theorem toTensorCommShift₂ (T : DerivedTensorProduct R) :
+    T.ToTensorCommShift₂ :=
+  T.toTensor_commShift₂
 
 end Stacks.DerivedTensor.RingedSite.DerivedTensorProduct

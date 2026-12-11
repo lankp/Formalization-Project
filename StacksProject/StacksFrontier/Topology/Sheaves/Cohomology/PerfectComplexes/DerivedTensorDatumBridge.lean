@@ -70,6 +70,7 @@ def toRingedSiteDatum (T : Stacks.SheafOfModules.DerivedTensorProduct Y) :
   commShift₂ := T.commShift₂
   exact_left := T.exact_left
   exact_right := T.exact_right
+  toTensor_commShift₂ := T.toTensor_commShift₂
 
 /-- The transport leaves the derived tensor bifunctor unchanged. -/
 theorem toRingedSiteDatum_tensor (T : Stacks.SheafOfModules.DerivedTensorProduct Y) :

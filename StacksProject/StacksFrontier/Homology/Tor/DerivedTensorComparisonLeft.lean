@@ -3,6 +3,7 @@ module
 public import StacksFrontier.Homology.KFlat.AcyclicModule
 public import StacksFrontier.Homology.KFlat.BifunctorOneSidedLeft
 public import StacksFrontier.Homology.Tor.KFlatResolutionSingleTensor
+public import StacksFrontier.Homology.Tor.ModuleKFlatResolutions
 
 /-!
 # A K-flat left factor computes the derived tensor product of complexes of modules
@@ -24,10 +25,6 @@ complex.
 
 ## Main results
 
-* `CochainComplex.DerivedTensor.OneSided.exists_kFlat_quasiIso` and
-  `CochainComplex.DerivedTensor.OneSided.exists_kFlatLeft_quasiIso` — every complex of
-  `R`-modules receives a quasi-isomorphism from a complex which is K-flat in either variable
-  of the tensor product.
 * `CochainComplex.DerivedTensor.OneSided.comparisonLeft_naturality_right` — the one-sided
   comparison is natural in the arbitrary right complex, no flatness being assumed there.
 * `CochainComplex.DerivedTensor.OneSided.nonempty_comparisonLeft_of_kFlat` — the same
@@ -75,42 +72,6 @@ universe u w
 namespace CochainComplex.DerivedTensor.OneSided
 
 variable (R : Type u) [CommRing R]
-
-/-- **Stacks 06Y4, for the tensor bifunctor.**  Every complex of `R`-modules receives a
-quasi-isomorphism from a complex which is K-flat in the second variable of the tensor
-product. -/
-theorem exists_kFlat_quasiIso (G : CochainComplex (ModuleCat.{u} R) ℤ) :
-    ∃ (P : CochainComplex (ModuleCat.{u} R) ℤ) (f : P ⟶ G),
-      KFlatBifunctor.KFlat (curriedTensor (ModuleCat.{u} R)) P ∧ QuasiIso f := by
-  obtain ⟨P, f, hP, -, hf, -⟩ := CochainComplex.KFlat.exists_kFlat_resolution.{u, u} G
-  exact ⟨P, f, hP, hf⟩
-
-/-- **Stacks 06Y4, for the first variable of the tensor bifunctor.**  Every complex of
-`R`-modules receives a quasi-isomorphism from a complex which is K-flat in the first variable
-of the tensor product. -/
-theorem exists_kFlatLeft_quasiIso (G : CochainComplex (ModuleCat.{u} R) ℤ) :
-    ∃ (P : CochainComplex (ModuleCat.{u} R) ℤ) (f : P ⟶ G),
-      KFlatBifunctor.KFlatLeft (curriedTensor (ModuleCat.{u} R)) P ∧ QuasiIso f := by
-  obtain ⟨P, f, hP, hf⟩ := exists_kFlat_quasiIso R G
-  exact ⟨P, f, CochainComplex.KFlat.kFlatLeft_of_kFlat.{u, u} hP, hf⟩
-
-/-- **The K-flat resolutions of Stacks 06Y4, as an instance**: `exists_kFlat_quasiIso` in the
-form the localization instance
-`CochainComplex.KFlatBifunctor.kFlatQ_isLocalization_of_hasLeftResolutions` takes, so that
-`D(R)` is the localization of the complexes of `R`-modules which are K-flat in the second
-variable of the tensor product, at the quasi-isomorphisms. -/
-instance moduleKFlatLocalizer_hasLeftResolutions :
-    (KFlatBifunctor.kFlatLocalizer (curriedTensor (ModuleCat.{u} R))).HasLeftResolutions :=
-  KFlatBifunctor.kFlatLocalizer_hasLeftResolutions _ (exists_kFlat_quasiIso R)
-
-/-- **The left K-flat resolutions of Stacks 06Y4, as an instance**: `exists_kFlatLeft_quasiIso`
-in the form the localization instance
-`CochainComplex.KFlatBifunctor.kFlatQLeft_isLocalization_of_hasLeftResolutions` takes, so that
-`D(R)` is the localization of the complexes of `R`-modules which are K-flat in the first
-variable of the tensor product, at the quasi-isomorphisms. -/
-instance moduleKFlatLocalizerLeft_hasLeftResolutions :
-    (KFlatBifunctor.kFlatLocalizerLeft (curriedTensor (ModuleCat.{u} R))).HasLeftResolutions :=
-  KFlatBifunctor.kFlatLocalizerLeft_hasLeftResolutions _ (exists_kFlatLeft_quasiIso R)
 
 variable [HasDerivedCategory.{w} (ModuleCat.{u} R)]
 

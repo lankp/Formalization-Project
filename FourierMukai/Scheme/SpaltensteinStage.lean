@@ -1,4 +1,5 @@
-import FourierMukai.Scheme.KProjectiveResolution
+import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.KProjective
+import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.KProjectiveCoproducts
 import Mathlib.Algebra.Homology.HomotopyCategory.MappingCocone
 
 /-!
@@ -61,7 +62,7 @@ lemma inr_stageMap' (g : Q ⟶ mappingCocone f) :
 lemma isKProjective_mappingCone_sourceMap (g : Q ⟶ mappingCocone f)
     [P.IsKProjective] [Q.IsKProjective] :
     (mappingCone (sourceMap f g)).IsKProjective :=
-  KProjectiveResolution.isKProjective_mappingCone _
+  CochainComplex.isKProjective_mappingCone _
 
 attribute [local instance] HasDerivedCategory.standard
 

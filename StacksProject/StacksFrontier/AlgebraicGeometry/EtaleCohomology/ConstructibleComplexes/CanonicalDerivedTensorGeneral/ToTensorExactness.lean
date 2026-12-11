@@ -7,7 +7,8 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ConstructibleComp
 
 The canonical natural map `Stacks.SheafOfModules.toTensorGeneral` from the derived tensor
 bifunctor to the ordinary total tensor product, the derived tensor product
-`Stacks.SheafOfModules.derivedTensorProductOfExactGeneral` built from exactness in each variable,
+`Stacks.SheafOfModules.derivedTensorProductOfExactGeneral` built from exactness in each variable
+and the commutation of that map with the shifts,
 and the reduction of that exactness to K-flat objects.
 -/
 
@@ -299,14 +300,44 @@ variable (X : AlgebraicGeometry.RingedSite.{c, v, w})
 
 attribute [local instance] kFlatQ_isLocalization_general derivedTensorBifunctorLiftingGeneral
 
-/-- The derived tensor product assembled from the given shift coherence and exactness,
-with its canonical natural map to the total tensor product and one-sided K-flat comparisons. -/
+/-- The canonical map `Q K ⊗^L Q L ⟶ Q Tot(K ⊗_O L)` of Stacks 0FPH,
+`Stacks.SheafOfModules.toTensorGeneral`, as a natural transformation of curried bifunctors on
+complexes. -/
+def toTensorCurriedGeneral :
+    DerivedCategory.Q ⋙ derivedTensorBifunctorGeneral X ⋙
+        (Functor.whiskeringLeft _ _ _).obj DerivedCategory.Q ⟶
+      Stacks.SheafOfModules.Tensor.tensorComplex X.O ⋙
+        (Functor.whiskeringRight _ _ _).obj DerivedCategory.Q :=
+  Stacks.DerivedTensor.curriedToTotal DerivedCategory.Q (derivedTensorBifunctorGeneral X)
+    (Stacks.SheafOfModules.Tensor.tensorComplex X.O) (toTensorGeneral X)
+    (fun f L ↦ by
+      have h := toTensor_naturality_general X f (𝟙 L)
+      simp only [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id] at h
+      exact h)
+    (fun K _ _ g ↦ by
+      have h := toTensor_naturality_general X (𝟙 K) g
+      simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp] at h
+      exact h)
+
+@[simp]
+theorem toTensorCurriedGeneral_app_app
+    (K L : CochainComplex (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    ((toTensorCurriedGeneral X).app K).app L = toTensorGeneral X K L :=
+  rfl
+
+/-- The derived tensor product assembled from the given shift coherence, exactness and
+commutation of the canonical map with the shifts, with its canonical natural map to the total
+tensor product and one-sided K-flat comparisons. -/
 def derivedTensorProductOfExactGeneral
     (hcs : (derivedTensorBifunctorGeneral X).CommShift₂Int)
     (hel : ∀ M, letI := hcs.commShiftFlipObj M;
       ((derivedTensorBifunctorGeneral X).flip.obj M).IsTriangulated)
     (her : ∀ N, letI := hcs.commShiftObj N;
-      ((derivedTensorBifunctorGeneral X).obj N).IsTriangulated) :
+      ((derivedTensorBifunctorGeneral X).obj N).IsTriangulated)
+    (hts : letI := hcs
+      letI : (Stacks.SheafOfModules.Tensor.tensorComplex X.O).CommShift₂Int :=
+        Functor.map₂HomologicalComplexReg_commShift₂Int _
+      NatTrans.CommShift₂Int (toTensorCurriedGeneral X)) :
     DerivedTensorProduct.{c, v, w, d} X :=
   { tensor := derivedTensorBifunctorGeneral X
     comparison := fun K L _ hL ↦
@@ -342,19 +373,25 @@ def derivedTensorProductOfExactGeneral
     toTensor_eq_comparisonLeft := fun _ _ _ ↦ rfl
     commShift₂ := hcs
     exact_left := hel
-    exact_right := her }
+    exact_right := her
+    toTensor_commShift₂ := hts }
 
 /-- **Stacks 06YU, granted exactness.** The derived tensor product of sheaves of modules on a
 ringed site exists, with its canonical natural map to the ordinary total tensor product and
-its one-sided K-flat comparisons, as soon as the bifunctor is exact in each variable. -/
+its one-sided K-flat comparisons, as soon as the bifunctor is exact in each variable and the
+canonical map commutes with the shifts. -/
 theorem nonempty_derivedTensorProduct_of_exact_general
     (hcs : (derivedTensorBifunctorGeneral X).CommShift₂Int)
     (hel : ∀ rightModule, letI := hcs.commShiftFlipObj rightModule;
       ((derivedTensorBifunctorGeneral X).flip.obj rightModule).IsTriangulated)
     (her : ∀ leftModule, letI := hcs.commShiftObj leftModule;
-      ((derivedTensorBifunctorGeneral X).obj leftModule).IsTriangulated) :
+      ((derivedTensorBifunctorGeneral X).obj leftModule).IsTriangulated)
+    (hts : letI := hcs
+      letI : (Stacks.SheafOfModules.Tensor.tensorComplex X.O).CommShift₂Int :=
+        Functor.map₂HomologicalComplexReg_commShift₂Int _
+      NatTrans.CommShift₂Int (toTensorCurriedGeneral X)) :
     Nonempty (DerivedTensorProduct.{c, v, w, d} X) :=
-  ⟨derivedTensorProductOfExactGeneral X hcs hel her⟩
+  ⟨derivedTensorProductOfExactGeneral X hcs hel her hts⟩
 
 end Stacks.SheafOfModules
 

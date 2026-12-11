@@ -39,7 +39,7 @@ transport from `D_{V(I)}(A-Mod)` to AxiomMath's `D_qc,Z(Spec A)` is
 
 Ingredients, all proved: the Koszul objects and their support (`FiniteKoszulM1`),
 the power envelope and zero detection (`KoszulFiniteInputs`, via the chain-level
-`KoszulConeSwap.coneSwapIso`), supported direct sums and compactness
+`CochainComplex.mappingCone.smulConeSwapIso`), supported direct sums and compactness
 (`KoszulSupportAdjoint`), compactness of `A[0]` (`RegularCompact.ringObject_isCompactAb`)
 and the free-cover approximation (`IdealNeemanM1`).
 -/

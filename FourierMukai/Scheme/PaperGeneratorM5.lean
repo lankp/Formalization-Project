@@ -88,18 +88,18 @@ lemma exists_nonzero_derived_map_from_single_of_homology
   refine ⟨Q.map φ, ?_⟩
   intro hQ
   have hquot : (HomotopyCategory.quotient C (.up ℤ)).map φ = 0 := by
-    apply (DerivedCoproducts.derivedHomKProjectiveEquiv
+    apply (DerivedCategory.homEquivOfIsKProjective
       ((CochainComplex.singleFunctor C i).obj P) L).injective
-    change DerivedCoproducts.derivedHomMap _ _
+    change DerivedCategory.homOfHomotopyHom _ _
       ((HomotopyCategory.quotient C (.up ℤ)).map φ) =
-        DerivedCoproducts.derivedHomMap _ _ 0
+        DerivedCategory.homOfHomotopyHom _ _ 0
     exact calc
-      DerivedCoproducts.derivedHomMap _ _
+      DerivedCategory.homOfHomotopyHom _ _
           ((HomotopyCategory.quotient C (.up ℤ)).map φ) = Q.map φ :=
-        DerivedCoproducts.derivedHomMap_quotient_map φ
+        DerivedCategory.homOfHomotopyHom_quotient_map φ
       _ = 0 := hQ
-      _ = DerivedCoproducts.derivedHomMap _ _ 0 := by
-        simp only [DerivedCoproducts.derivedHomMap, Functor.map_zero,
+      _ = DerivedCategory.homOfHomotopyHom _ _ 0 := by
+        simp only [DerivedCategory.homOfHomotopyHom, Functor.map_zero,
           Limits.zero_comp, Limits.comp_zero]
   obtain ⟨ho⟩ := (HomotopyCategory.quotient_map_eq_zero_iff φ).mp hquot
   have hα : α ∈ coboundaries ((CochainComplex.singleFunctor C i).obj P) L 0 := by

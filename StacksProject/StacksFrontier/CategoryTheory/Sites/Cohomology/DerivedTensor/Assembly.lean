@@ -7,8 +7,9 @@ import StacksCore.Tactic.StacksAttribute
 /-!
 # Assembling the derived tensor product from its comparison data
 
-This file fills every field of `Stacks.SheafOfModules.DerivedTensorProduct` except the two
-exactness fields, which are taken as hypotheses here and supplied elsewhere.
+This file fills every field of `Stacks.SheafOfModules.DerivedTensorProduct` except the shift
+coherence, the two exactness fields and the commutation of the canonical map with the shifts,
+which are taken as hypotheses here and supplied elsewhere.
 
 All three comparison isomorphisms of the structure — the two-sided one and the two one-sided
 ones — are the *same* morphism `Stacks.SheafOfModules.toTensor`, promoted to an isomorphism by
@@ -19,10 +20,17 @@ naturality statements are all the single naturality of `toTensor`. That is the p
 `Stacks.SheafOfModules.toTensor_comp_of_kFlat`: the canonical map is pinned down by its
 behaviour on an arbitrary map out of a K-flat complex, not by a choice.
 
+## Main definitions
+
+* `Stacks.SheafOfModules.toTensorCurried`: the canonical map `Stacks.SheafOfModules.toTensor` as
+  a natural transformation of curried bifunctors on complexes.
+* `Stacks.SheafOfModules.derivedTensorProductOfExact`: the assembled datum.
+
 ## Main results
 
 * `Stacks.SheafOfModules.nonempty_derivedTensorProduct_of_exact`: given the exactness of the
-  derived tensor product in each variable, the derived tensor product of Stacks 06YU exists.
+  derived tensor product in each variable and the commutation of the canonical map with the
+  shifts, the derived tensor product of Stacks 06YU exists.
 
 ## Implementation notes
 
@@ -71,13 +79,43 @@ variable (X : AlgebraicGeometry.RingedSite.{c, u, u})
 
 attribute [local instance] kFlatQ_isLocalization derivedTensorBifunctorLifting
 
-/-- The derived tensor product assembled from the given shift coherence and exactness,
-with its canonical natural map to the total tensor product and one-sided K-flat comparisons. -/
+/-- The canonical map `Q K ⊗^L Q L ⟶ Q Tot(K ⊗_O L)` of Stacks 0FPH,
+`Stacks.SheafOfModules.toTensor`, as a natural transformation of curried bifunctors on
+complexes. -/
+def toTensorCurried :
+    DerivedCategory.Q ⋙ derivedTensorBifunctor X ⋙
+        (Functor.whiskeringLeft _ _ _).obj DerivedCategory.Q ⟶
+      Stacks.SheafOfModules.Tensor.tensorComplex X.O ⋙
+        (Functor.whiskeringRight _ _ _).obj DerivedCategory.Q :=
+  Stacks.DerivedTensor.curriedToTotal DerivedCategory.Q (derivedTensorBifunctor X)
+    (Stacks.SheafOfModules.Tensor.tensorComplex X.O) (toTensor X)
+    (fun f L ↦ by
+      have h := toTensor_naturality X f (𝟙 L)
+      simp only [CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id] at h
+      exact h)
+    (fun K _ _ g ↦ by
+      have h := toTensor_naturality X (𝟙 K) g
+      simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp] at h
+      exact h)
+
+@[simp]
+theorem toTensorCurried_app_app
+    (K L : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) :
+    ((toTensorCurried X).app K).app L = toTensor X K L :=
+  rfl
+
+/-- The derived tensor product assembled from the given shift coherence, exactness and
+commutation of the canonical map with the shifts, with its canonical natural map to the total
+tensor product and one-sided K-flat comparisons. -/
 def derivedTensorProductOfExact
     (hcs : (derivedTensorBifunctor X).CommShift₂Int)
     (hel : ∀ M, letI := hcs.commShiftFlipObj M;
       ((derivedTensorBifunctor X).flip.obj M).IsTriangulated)
-    (her : ∀ N, letI := hcs.commShiftObj N; ((derivedTensorBifunctor X).obj N).IsTriangulated) :
+    (her : ∀ N, letI := hcs.commShiftObj N; ((derivedTensorBifunctor X).obj N).IsTriangulated)
+    (hts : letI := hcs
+      letI : (Stacks.SheafOfModules.Tensor.tensorComplex X.O).CommShift₂Int :=
+        Functor.map₂HomologicalComplexReg_commShift₂Int _
+      NatTrans.CommShift₂Int (toTensorCurried X)) :
     DerivedTensorProduct.{c, u, u, d} X :=
   { tensor := derivedTensorBifunctor X
     comparison := fun K L _ hL ↦
@@ -113,19 +151,25 @@ def derivedTensorProductOfExact
     toTensor_eq_comparisonLeft := fun _ _ _ ↦ rfl
     commShift₂ := hcs
     exact_left := hel
-    exact_right := her }
+    exact_right := her
+    toTensor_commShift₂ := hts }
 
 /-- **Stacks 06YU, granted exactness.** The derived tensor product of sheaves of modules on a
 ringed site exists, with its canonical natural map to the ordinary total tensor product and
-its one-sided K-flat comparisons, as soon as the bifunctor is exact in each variable. -/
+its one-sided K-flat comparisons, as soon as the bifunctor is exact in each variable and the
+canonical map commutes with the shifts. -/
 theorem nonempty_derivedTensorProduct_of_exact
     (hcs : (derivedTensorBifunctor X).CommShift₂Int)
     (hel : ∀ rightModule, letI := hcs.commShiftFlipObj rightModule;
       ((derivedTensorBifunctor X).flip.obj rightModule).IsTriangulated)
     (her : ∀ leftModule, letI := hcs.commShiftObj leftModule;
-      ((derivedTensorBifunctor X).obj leftModule).IsTriangulated) :
+      ((derivedTensorBifunctor X).obj leftModule).IsTriangulated)
+    (hts : letI := hcs
+      letI : (Stacks.SheafOfModules.Tensor.tensorComplex X.O).CommShift₂Int :=
+        Functor.map₂HomologicalComplexReg_commShift₂Int _
+      NatTrans.CommShift₂Int (toTensorCurried X)) :
     Nonempty (DerivedTensorProduct.{c, u, u, d} X) :=
-  ⟨derivedTensorProductOfExact X hcs hel her⟩
+  ⟨derivedTensorProductOfExact X hcs hel her hts⟩
 
 end Stacks.SheafOfModules
 

@@ -7,7 +7,7 @@ import FourierMukai.WeakApproximability.AisleLiftVanishing
 import FourierMukai.WeakApproximability.GluedAisle
 import FourierMukai.WeakApproximability.LiftableClosure
 import FourierMukai.WeakApproximability.Functoriality
-import FourierMukai.Scheme.DerivedCoproducts
+import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.KProjectiveCoproducts
 
 /-! # Coproducts of K-projective complexes in a `Coprod` closure -/
 
@@ -33,12 +33,12 @@ theorem coprod_Q_coproductComplex {ι : Type w'} [Small.{w} ι] [HasCoproductsOf
     (S : ObjectProperty (DerivedCategory C)) (K : ι → CochainComplex C ℤ)
     [∀ i, (K i).IsKProjective]
     (hK : ∀ i, Coprod S (DerivedCategory.Q.obj (K i))) :
-    Coprod S (DerivedCategory.Q.obj (DerivedCoproducts.coproductComplexCocone K).pt) := by
+    Coprod S (DerivedCategory.Q.obj (CochainComplex.coproductCocone K).pt) := by
   let pres : ColimitPresentation (Discrete ι)
-      (DerivedCategory.Q.obj (DerivedCoproducts.coproductComplexCocone K).pt) :=
+      (DerivedCategory.Q.obj (CochainComplex.coproductCocone K).pt) :=
     { diag := Discrete.functor (fun i => DerivedCategory.Q.obj (K i))
-      ι := (DerivedCoproducts.derivedCoproductCofan K).ι
-      isColimit := DerivedCoproducts.derivedCoproductCofanIsColimit K }
+      ι := (DerivedCategory.coproductCofan K).ι
+      isColimit := DerivedCategory.isColimitCoproductCofan K }
   exact Coprod.of_colimitPresentation (P := S)
     (pres.reindex (Discrete.equivalence (equivShrink.{w} ι)).inverse)
     (fun j => hK ((equivShrink.{w} ι).symm j.as))

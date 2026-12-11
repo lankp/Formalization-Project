@@ -1,6 +1,6 @@
 module
 
-public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.BifunctorCommShiftTwo
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ToTensorCurriedCommShift
 import StacksCore.Tactic.StacksAttribute
 
 /-!
@@ -122,7 +122,7 @@ its morphisms, structure sheaf and modules lie in one universe"]
 theorem exists_derivedTensorProduct :
     Nonempty (DerivedTensorProduct.{c, u, u, d} X) :=
   nonempty_derivedTensorProduct_of_exact X inferInstance (fun _ ↦ inferInstance)
-    (fun _ ↦ inferInstance)
+    (fun _ ↦ inferInstance) (toTensorCurried_commShift₂Int X)
 
 /-- The canonical derived tensor product of sheaves of modules on a ringed site, with its
 natural map to the ordinary total tensor product, K-flat comparisons, and exactness in both
@@ -134,7 +134,7 @@ It is the construction `Stacks.SheafOfModules.derivedTensorProductOfExact`, made
 universe while its morphisms, structure sheaf and modules lie in one universe"]
 irreducible_def canonicalDerivedTensorProduct : DerivedTensorProduct.{c, u, u, d} X :=
   derivedTensorProductOfExact X inferInstance (fun _ ↦ inferInstance)
-    (fun _ ↦ inferInstance)
+    (fun _ ↦ inferInstance) (toTensorCurried_commShift₂Int X)
 
 /-- The canonical derived tensor product is the one built on
 `Stacks.SheafOfModules.derivedTensorBifunctor` with the two-variable shift coherence
@@ -142,7 +142,7 @@ irreducible_def canonicalDerivedTensorProduct : DerivedTensorProduct.{c, u, u, d
 theorem canonicalDerivedTensorProduct_eq :
     canonicalDerivedTensorProduct.{c, u, d} X =
       derivedTensorProductOfExact X inferInstance (fun _ ↦ inferInstance)
-        (fun _ ↦ inferInstance) :=
+        (fun _ ↦ inferInstance) (toTensorCurried_commShift₂Int X) :=
   canonicalDerivedTensorProduct_def X
 
 /-- The bifunctor of the canonical derived tensor product is

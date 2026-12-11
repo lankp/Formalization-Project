@@ -64,7 +64,7 @@ theorem coprod_Q_obj_projective_of_isStrictlyLE_zero
       (colimit.cocone _) (colimit.isColimit _)
       (fun n i => brutalFiltrationStepRetraction K n i) _ hstage hshift
     intro n i
-    simpa only [SpecialDirectLimits.step, filtrationDiagram,
+    simpa only [CategoryTheory.Limits.Telescope.step, filtrationDiagram,
       Functor.ofSequence_map_homOfLE_succ, Functor.ofSequence_obj] using
         brutalFiltration_step_retraction K n i
   let : QuasiIso (filtrationColimitToA F) := quasiIso_colimitToA_brutal K

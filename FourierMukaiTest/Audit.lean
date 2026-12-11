@@ -242,7 +242,7 @@ open RelativeFM
 -- Endpoint from Stacks 09SR (small model)
 #print axioms RelativeFM.AffineNeemanEndpointM3.small_affine_regularGenerator_package
 #print axioms RelativeFM.KoszulInputs.isLeftAdjoint_affineDZIdealι
-#print axioms RelativeFM.KoszulConeSwap.coneSwapIso
+#print axioms CochainComplex.mappingCone.smulConeSwapIso
 #print axioms RelativeFM.KoszulFiniteInputs.IsScalarCone.swap
 #print axioms RelativeFM.KoszulFiniteInputs.koszulList_power_coprod
 #print axioms RelativeFM.KoszulFiniteInputs.koszulList_detects_zero
@@ -302,6 +302,17 @@ open RelativeFM
 #print axioms RelativeFM.SphericalTwist.NonVacuity.exists_finset_forall_eq_sum_comp
 #print axioms RelativeFM.SphericalTwist.NonVacuity.evaluationDataZero
 #print axioms RelativeFM.SphericalTwist.NonVacuity.isEquivalence_id_of_spanning
+-- General results at Mathlib's paths (`FourierMukai/ForMathlib/`):
+#print axioms ModuleCat.freeResolution
+#print axioms ModuleCat.exists_freeResolutionComplex_X_iso_free
+#print axioms HomologicalComplex.quasiIso_restrictionMap_iff_of_surjective
+#print axioms CochainComplex.isKProjective_mappingCone
+#print axioms CochainComplex.exists_projective_resolution_of_isStrictlyLE
+#print axioms HomotopyCategory.isColimitCoproductCofan
+#print axioms DerivedCategory.isColimitCoproductCofan
+#print axioms DerivedCategory.hasCoproduct_of_kProjectiveResolution
+#print axioms CategoryTheory.Limits.Telescope.splitting
+#print axioms CochainComplex.isKProjective_colimit_of_splitMono
 -- Stacks 09SR and 09SN are discharged from AxiomMath/Stacks in the `FourierMukaiSpaces` library
 -- (not a default target, so not imported here): the `#print axioms` lines for
 -- `RelativeFM.Spaces.Stacks.{tag09SRPaper, tag09SN,

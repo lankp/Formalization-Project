@@ -82,6 +82,7 @@ def toRingedSiteDerivedTensorProduct (T : DerivedTensorProduct.{u, u, u, d} X) :
   commShift₂ := T.commShift₂
   exact_left := T.exact_left
   exact_right := T.exact_right
+  toTensor_commShift₂ := T.toTensor_commShift₂
 
 /-- **The derived tensor product is right t-exact in both variables**: the derived tensor
 product of an object of `D^{≤ a}(O)` with an object of `D^{≤ b}(O)` lies in

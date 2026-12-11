@@ -8,6 +8,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.TorAmplitude.Locall
 public import StacksFrontier.Homology.KFlat.BifunctorCommShiftTwoInstances
 public import StacksFrontier.Homology.KFlat.BifunctorToTotalComplex
 public import StacksFrontier.Homology.KFlat.BifunctorOneSidedComparison
+public import StacksFrontier.Homology.KFlat.BifunctorToTensorCommShift
 import StacksCore.Tactic.StacksAttribute
 
 /-!
@@ -108,6 +109,17 @@ theorem existsKFlatRes :
           (Stacks.SheafOfModules.Tensor.sheafTensor.{c, v, w, w, w} X.O) P ∧ QuasiIso p :=
   fun G => Stacks.SheafOfModules.KFlatResolution.exists_kFlat_quasiIso_ofSize.{v, c, w} X.O G
 
+/-- Every complex of `O`-modules receives a quasi-isomorphism from a left K-flat complex: a
+K-flat resolution (Stacks 06YS, `existsKFlatRes`), which is left K-flat by the symmetry of
+`⊗_O`. -/
+theorem existsKFlatLeftRes :
+    ∀ G : CochainComplex (RingedSite.Modules.{c, v, w} X) ℤ,
+      ∃ (P : CochainComplex (RingedSite.Modules.{c, v, w} X) ℤ) (p : P ⟶ G),
+        KFlatLeft (Stacks.SheafOfModules.Tensor.sheafTensor.{c, v, w, w, w} X.O) P ∧
+          QuasiIso p := fun G ↦ by
+  obtain ⟨P, p, hP, hp⟩ := existsKFlatRes X G
+  exact ⟨P, p, Stacks.DerivedTensor.RingedSite.kFlatLeft_of_kFlat X.O hP, hp⟩
+
 variable [HasDerivedCategory.{d} (RingedSite.Modules.{c, v, w} X)]
 
 /-- **The canonical map to the ordinary total tensor product is invertible when the right
@@ -133,7 +145,9 @@ theorem isIsoToTensorLeft
 tensor product of sheaves of modules on a ringed site whose objects, morphisms and sections lie
 in three independent universes: the descent of `Tot(- ⊗_O -)` along the two K-flat
 localizations, with its K-flat comparisons, its canonical map to the ordinary total tensor
-product, the two-variable shift coherence and exactness in each variable.
+product, the two-variable shift coherence, exactness in each variable, and the commutation of
+the canonical map with the shifts (`CochainComplex.KFlatBifunctor.toTensorSecond_commShift` and
+`toTensorFirst_commShift`).
 
 All three comparison isomorphisms are the same morphism, the canonical map
 `CochainComplex.KFlatBifunctor.toTensor`, promoted by whichever K-flatness hypothesis the field
@@ -156,6 +170,14 @@ def derivedTensorProduct : DerivedTensorProduct.{c, v, w, d} X where
   commShift₂ := inferInstance
   exact_left _ := inferInstance
   exact_right _ := inferInstance
+  toTensor_commShift₂ := by
+    let : (Stacks.SheafOfModules.Tensor.tensorComplex X.O).CommShift₂Int :=
+      Functor.map₂HomologicalComplexReg_commShift₂Int _
+    exact
+      { commShift_app := fun K ↦
+          toTensorSecond_commShift _ (existsKFlatRes X) (existsKFlatLeftRes X) K
+        commShift_flipApp := fun L ↦
+          toTensorFirst_commShift _ (existsKFlatRes X) (existsKFlatLeftRes X) L }
 
 section Slices
 

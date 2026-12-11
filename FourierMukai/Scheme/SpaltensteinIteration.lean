@@ -72,7 +72,7 @@ noncomputable def extensionData [EnoughProjectives C]
   letI : R.complex.IsStrictlyLE d₁ := R.complex.isStrictlyLE_of_le d₀ d₁ hd
   letI : (mappingCocone (R.map ≫ t)).IsStrictlyLE (d₁ + 1) :=
     isStrictlyLE_mappingCocone_succ (R.map ≫ t) d₁
-  let H := KProjectiveResolution.exists_projective_resolution_of_isStrictlyLE
+  let H := CochainComplex.exists_projective_resolution_of_isStrictlyLE
     (mappingCocone (R.map ≫ t)) (d₁ + 1)
   let Q := H.choose
   let g : Q ⟶ mappingCocone (R.map ≫ t) := H.choose_spec.choose
@@ -106,7 +106,7 @@ noncomputable def nextResolution {B₀ B₁ : CochainComplex C ℤ} {d₀ d₁ :
 bounded-above projective-resolution theorem. -/
 noncomputable def initialResolution [EnoughProjectives C]
     (B : CochainComplex C ℤ) (d : ℤ) [B.IsStrictlyLE d] : BoundedResolution B d := by
-  let H := KProjectiveResolution.exists_projective_resolution_of_isStrictlyLE B d
+  let H := CochainComplex.exists_projective_resolution_of_isStrictlyLE B d
   let P := H.choose
   let π : P ⟶ B := H.choose_spec.choose
   have hπ : QuasiIso π := H.choose_spec.choose_spec.1

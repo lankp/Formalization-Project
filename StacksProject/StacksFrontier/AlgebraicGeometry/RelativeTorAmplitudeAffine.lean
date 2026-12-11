@@ -475,6 +475,7 @@ def derTensorSite :
   commShift₂ := (Stacks.Cohomology.TorAmplitude.derTensor X).commShift₂
   exact_left L := (Stacks.Cohomology.TorAmplitude.derTensor X).exact_left L
   exact_right K := (Stacks.Cohomology.TorAmplitude.derTensor X).exact_right K
+  toTensor_commShift₂ := (Stacks.Cohomology.TorAmplitude.derTensor X).toTensor_commShift₂
 
 end DerivedTensorBridge
 

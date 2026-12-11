@@ -2,6 +2,9 @@ module
 
 public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import Mathlib.CategoryTheory.Shift.CommShiftTwo
+public import StacksFrontier.Algebra.Homology.MapBifunctorReg
+public import StacksFrontier.CategoryTheory.Shift.CommShiftTwoPostcomp
+public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.CurriedToTotal
 public import StacksFrontier.CategoryTheory.Sites.Modules.RingedSite
 public import StacksFrontier.CategoryTheory.Sites.Modules.TensorUnit
 public import StacksFrontier.Topology.Sheaves.Cohomology.KFlat.Defs
@@ -24,8 +27,8 @@ does not import the existence proof.
 * `AlgebraicGeometry.RingedSite.DerivedModules`: their unbounded derived category.
 * `Stacks.SheafOfModules.DerivedTensorProduct`: a derived tensor bifunctor on
   `D(O)`, packaged with its two one-sided K-flat comparison isomorphisms, its canonical
-  map to the ordinary total tensor product, the naturality of all three, and exactness in
-  each variable.
+  map to the ordinary total tensor product, the naturality of all three, exactness in each
+  variable, and the commutation of the canonical map with the shifts.
 
 ## Main results
 
@@ -76,7 +79,7 @@ on `Mod(O)`, the latter being the only thing in sight that needs `w = max u v`.
 **The other structure of this shape.**
 `Stacks.DerivedTensor.RingedSite.DerivedTensorProduct` of
 `StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.OnARingedSite` has the same
-sixteen fields in the same order, at a *small* site with all four universes tied to one `u`
+seventeen fields in the same order, at a *small* site with all four universes tied to one `u`
 and with K-flatness spelled `Stacks.SheafOfModules.KFlat` rather than
 `Stacks.SheafOfModules.IsKFlat`. The structure here is the more general statement; the other is
 not a redundant copy of it, because the narrowing there is what makes K-flat resolutions exist
@@ -262,6 +265,24 @@ structure DerivedTensorProduct where
     (tensor.flip.obj L).IsTriangulated
   /-- Tensoring in the right variable is exact. -/
   exact_right : ∀ K, letI := commShift₂.commShiftObj K; (tensor.obj K).IsTriangulated
+  /-- **The canonical map commutes with the shifts in each variable**: `toTensor`, as a natural
+  transformation of curried bifunctors on complexes, is compatible with the commutation
+  `commShift₂` of `tensor` with the shifts and with Mathlib's commutation of the total tensor
+  complex with the shifts, with its signs. -/
+  toTensor_commShift₂ :
+    letI := commShift₂
+    letI : (Stacks.SheafOfModules.Tensor.tensorComplex X.O).CommShift₂Int :=
+      Functor.map₂HomologicalComplexReg_commShift₂Int _
+    NatTrans.CommShift₂Int (Stacks.DerivedTensor.curriedToTotal DerivedCategory.Q tensor
+      (Stacks.SheafOfModules.Tensor.tensorComplex X.O) toTensor
+      (fun f L ↦ by
+        have h := toTensor_naturality f (𝟙 L)
+        simp only [CategoryTheory.Functor.map_id, Category.id_comp] at h
+        exact h)
+      (fun K _ _ g ↦ by
+        have h := toTensor_naturality (𝟙 K) g
+        simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp] at h
+        exact h))
 
 namespace DerivedTensorProduct
 

@@ -1,5 +1,5 @@
 import FourierMukai.Scheme.SpaltensteinIteration
-import FourierMukai.Scheme.SpecialDirectLimits
+import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.Telescope
 import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
 import Mathlib.Algebra.Homology.Functor
@@ -102,12 +102,12 @@ lemma isKProjective_filteredColimit [EnoughProjectives C]
     (colimit (filteredResolutionDiagram F)).IsKProjective := by
   let (n : ℕ) : ((filteredResolutionDiagram F).obj n).IsKProjective := by
     exact (filteredResolution F n).isKProjective
-  apply SpecialDirectLimits.isKProjective_colimit
+  apply CochainComplex.isKProjective_colimit_of_splitMono
   intro n i
   exact
     { retraction := filteredStepRetraction F n i
       id := by
-        simpa only [SpecialDirectLimits.step, filteredResolutionDiagram,
+        simpa only [CategoryTheory.Limits.Telescope.step, filteredResolutionDiagram,
           Functor.ofSequence_map_homOfLE_succ, Functor.ofSequence_obj] using
             filteredStep_retraction F n i }
 
@@ -119,7 +119,7 @@ noncomputable def resolutionOfFiltration [EnoughProjectives C] [HasDerivedCatego
     [HasColimitsOfShape ℕ C] [HasCoproductsOfShape ℕ C]
     [HasExactColimitsOfShape ℕ C] (H : SequentialColimitQuasiIsoInput C)
     (hA : QuasiIso (filtrationColimitToA F)) :
-    DerivedCoproducts.KProjectiveResolution (DerivedCategory.Q.obj A) := by
+    DerivedCategory.KProjectiveResolution (DerivedCategory.Q.obj A) := by
   letI : QuasiIso (filteredColimitMap F) := quasiIso_filteredColimitMap F H
   letI : (colimit (filteredResolutionDiagram F)).IsKProjective :=
     isKProjective_filteredColimit F

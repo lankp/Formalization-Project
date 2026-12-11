@@ -3,7 +3,9 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Scheme.AisleGenUnbounded
-import FourierMukai.Scheme.AisleGenFreeResolution
+import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.LeftResolution
+import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.KProjective
+import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.KProjectiveCoproducts
 import FourierMukai.Scheme.AisleGenRingAisle
 import FourierMukai.Scheme.AisleGenDerivedCoproduct
 import FourierMukai.Scheme.AffineMain
