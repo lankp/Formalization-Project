@@ -2,15 +2,12 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Reflexivity.QcBridge
-import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
-import FourierMukai.Duality.ProperShriek
-import FourierMukai.RelativelyQuasiPerfect.Bounded
-import FourierMukai.BaseChange.Properness.PreservesPerfect
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStructureSheaf
+import FourierMukai.Duality.ShriekCoherent
+import FourierMukai.Reflexivity.DplusCoh
+import FourierMukai.RelativelyQuasiPerfect.Discharge
 
 /-!
-# GL26 Lemma 8.5 (`lem:involution_for_f_perfect`), with Lemma 5.15 as a premise
+# GL26 Lemma 8.5 (`lem:involution_for_f_perfect`), with Lemma 5.7 as a premise
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §8,
 **Lemma 8.5** (`lem:involution_for_f_perfect`): let `f : Y ⟶ X` be a proper morphism of
@@ -20,22 +17,15 @@ canonical isomorphism `E ⟶ R𝓗om(R𝓗om(E, f^!𝒪_X), f^!𝒪_X)`; in fact
 
 ## What is proved
 
-`isIso_reflexMap_and_isDerivedReflexive_upperShriek`: the lemma, **given** the statement of **Lemma
-5.15** (`lem:upper_shriek_coherent_cohomology`, `UpperShriekPreservesDplusCohStatement`: `f^!`
-preserves `D^+_coh` for `f` separated of finite presentation between Noetherian spaces; proved in
-`FourierMukaiFull`, `SpacesVerified.Duality.upperShriekPreservesDplusCohStatement_holds`), and of
-two results of the tree proved in
-`FourierMukaiFull` but not in `FourierMukaiSpaces`, stated with the binders of their unconditional
-versions, which therefore discharge them verbatim:
-* **Lemma 5.7** (`lem:f_perf_implies_perf_preserved`,
-  `Properness.IsQuasiPerfectOfIsRelativelyPerfectStatement`; the part of Proposition 6.2, ⇒, that
-  GL26's proof uses): `SpacesVerified.isQuasiPerfect_of_isRelativelyPerfect_unconditional`;
-* **Lemma 5.3, claim (3)** (`lem:quasi-perfect_bounded`,
-  `IsPseudoCoherentSheafHomObjUpperTimesStatement`):
-  `SpacesVerified.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`.
-
-**Proposition 5.16** (`prop:ballard_quasi_perfect_involution`) is used as proved in
-`FourierMukaiSpaces` (`QuasiPerfectRest.isIso_bidualNu_of_isQuasiPerfect`, with its tagged inputs).
+`isIso_reflexMap_and_isDerivedReflexive_upperShriek`: the lemma, **given** the statement of
+**Lemma 5.7** (`lem:f_perf_implies_perf_preserved`,
+`Properness.IsQuasiPerfectOfIsRelativelyPerfectStatement`; the part of Proposition 6.2, ⇒, that
+GL26's proof uses), proved as `SpacesVerified.isQuasiPerfect_of_isRelativelyPerfect_unconditional`.
+It uses **Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`,
+`SpacesVerified.Duality.dplusCoh_upperShriek_obj`), **Lemma 5.3, claim (3)**
+(`lem:quasi-perfect_bounded`,
+`SpacesVerified.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`) and **Proposition 5.16**
+(`prop:ballard_quasi_perfect_involution`, `QuasiPerfectRest.isIso_bidualNu_of_isQuasiPerfect`).
 
 ## Proof
 
@@ -63,7 +53,7 @@ invertible; under Lemma 2.11 it corresponds to the canonical morphism of `D(Y)`
 
 ## Assumptions
 
-The premises above; tagged AxiomMath inputs otherwise (those of Lemmas 2.11, 2.22, 5.3, 5.16, of
+The premise above; tagged AxiomMath inputs otherwise (those of Lemmas 2.11, 2.22, 5.3, 5.16, of
 Stacks 0A8A and 0CR4, and `Stacks.SheafOfModules.isCoherentOnSite_of_iso`,
 `Stacks.SheafOfModules.isCoherentOnSite_zero`).
 -/
@@ -84,99 +74,25 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-section Statements
-
-variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-
-/-- **Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`), the statement: for a separated
-morphism of finite presentation `f : Y ⟶ X` of Noetherian algebraic spaces,
-`f^!(D^+_coh(X)) ⊆ D^+_coh(Y)`, for `f^! = Lj^* ∘ p^×` defined by any Nagata compactification
-`c : f = p ∘ j`.  Proved in `FourierMukaiFull`
-(`Duality.upperShriekPreservesDplusCohStatement_holds`); a premise of
-`isIso_reflexMap_and_isDerivedReflexive_upperShriek`. -/
-def UpperShriekPreservesDplusCohStatement : Prop :=
-  ∀ {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom hZ f)
-    (c : Compactification f) (E : (Dqc X).FullSubcategory), DplusCoh X E.obj →
-      DplusCoh Y ((upperShriek c hf.noetherian_target.1
-        hf.noetherian_target.2.1).obj E).obj
-
-/-- **Lemma 5.3, claim (3)** (`lem:quasi-perfect_bounded`), the statement: for a morphism
-`f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces and `E` `f`-quasi-perfect and
-pseudo-coherent, if `f^×𝒪_X` has coherent cohomology and `Y` is Noetherian then
-`R𝓗om(E, f^×𝒪_X)` is pseudo-coherent.  Proved in `FourierMukaiFull`
-(`isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`, whose binders these are), not in
-`FourierMukaiSpaces`. -/
-def IsPseudoCoherentSheafHomObjUpperTimesStatement : Prop :=
-  ∀ {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f),
-    IsQuasiCompactSpace B S hS X.1 → ∀ {E : D B S hS Y}, IsQuasiPerfect f E →
-      IsPseudoCoherent Y E → IsNoetherianSpace hZ Y →
-        DerivedCategoryB.derivedCategoryB (coh Y)
-          ((upperTimes f hf).obj (QuasiPerfect.structureSheafQc hO X)).obj →
-        IsPseudoCoherent Y (sheafHomObj E
-          ((upperTimes f hf).obj (QuasiPerfect.structureSheafQc hO X)).obj)
-
-end Statements
-
-/-- `D^+_coh(X)` is closed under isomorphism. -/
-theorem dplusCoh_of_iso {X : AlgebraicSpaces B S hS} {E F : D B S hS X} (e : E ≅ F)
-    (h : DplusCoh X E) : DplusCoh X F := by
-  obtain ⟨⟨a, ha⟩, hc⟩ := h
-  refine ⟨⟨a, fun i hi => (ha i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩,
-    fun n => ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso
-      ((DerivedCategory.homologyFunctor _ n).mapIso e) (hc n).1,
-      Stacks.SheafOfModules.isCoherentOnSite_of_iso ((DerivedCategory.homologyFunctor _ n).mapIso e)
-        (hc n).2⟩⟩
-
-/-- `𝒪_X[0]` lies in `D^+_coh(X)` on a Noetherian algebraic space (AxiomMath's
-`isCoherent_structureSheaf`, Stacks 07UB, for `H⁰`; the other cohomology sheaves vanish). -/
-theorem structureQcObj_mem_dplusCoh (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) :
-    DplusCoh X (QuasiPerfectRest.structureQcObj X).obj := by
-  have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
-    ⟨hX.2.2⟩
-  refine ⟨⟨0, fun n hn => DerivedCategory.isZero_of_isGE _ 0 n hn
-    (hX := DerivedCategory.instIsGEObjSingleFunctor _ _)⟩,
-    fun n => ⟨(QuasiPerfectRest.structureQcObj X).property n, ?_⟩⟩
-  by_cases hn : n = 0
-  · subst hn
-    exact Stacks.SheafOfModules.isCoherentOnSite_of_iso
-      ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app _).symm
-      (isCoherent_structureSheaf B S hS X.1 X.2).toIsCoherentOnSite
-  · rcases lt_or_gt_of_ne hn with h | h
-    · exact Stacks.SheafOfModules.isCoherentOnSite_zero (DerivedCategory.isZero_of_isGE _ 0 n h
-        (hX := DerivedCategory.instIsGEObjSingleFunctor _ _))
-    · exact Stacks.SheafOfModules.isCoherentOnSite_zero (DerivedCategory.isZero_of_isLE _ 0 n h
-        (hX := DerivedCategory.instIsLEObjSingleFunctor _ _))
-
 /-! ### Lemma 8.5 -/
 
 section Lemma85
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   -- Lemma 5.3 (2)
-  (htr : QuasiPerfect.QcohTruncLEInput B S hS)
-  (h0GFH : QuasiPerfect.Tag0GFHInput B S hS) (h0GFI : QuasiPerfect.Tag0GFIInput B S hS)
-  -- Lemma 2.22
-  -- Proposition 5.16
-  (h08IN : BaseChange.Tag08INInput B S hS)
+  (h0GFI : QuasiPerfect.Tag0GFIInput B S hS)
 
-include htr h0GFH h0GFI
-  h08IN in
+include h0GFI in
 /-- **Lemma 8.5** (`lem:involution_for_f_perfect`).  Let `f : Y ⟶ X` be a proper morphism of
 Noetherian algebraic spaces, taken separated of finite presentation (`IsNoethSepFpHom`, which
 follows; module docstring, "Rendering"), and `f = p ∘ j` a Nagata compactification defining `f^!`.
 If `E` is an `f`-perfect pseudo-coherent complex on `Y`, then the canonical morphism
 `E ⟶ R𝓗om(R𝓗om(E, f^!𝒪_X), f^!𝒪_X)` is an isomorphism; in fact `E` is derived `f^!𝒪_X`-reflexive.
 
-Premises: Lemma 5.15, Lemma 5.7 and Lemma 5.3 (3), proved in `FourierMukaiFull`; see the module
-docstring. -/
+Premise: Lemma 5.7; see the module docstring. -/
 theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek
     (h57 : Properness.IsQuasiPerfectOfIsRelativelyPerfectStatement (B :=
     B) (S := S) (hS := hS))
-    (h515 : UpperShriekPreservesDplusCohStatement (S := S) (hS := hS) hZ)
-    (h53 : IsPseudoCoherentSheafHomObjUpperTimesStatement (S := S) (hS := hS) hZ hO)
     {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom hZ f)
     (hfp : IsProperHom f) (c : Compactification f) {E : D B S hS Y}
     (hrp : IsRelativelyPerfect f E) (hpc : IsPseudoCoherent Y E) :
@@ -195,22 +111,20 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek
     (Dqc Y).ι.mapIso (e.app (QuasiPerfectRest.structureQcObj X))
   -- `E` (Lemma 5.7, Remark 4.2 (1))
   have hqp : IsQuasiPerfect f E := h57 hZ f hX hY hfp E hpc hrp
-  have hEb : IsBoundedPseudoCoherent E := ⟨(RelPerfect.dbqc_of_isRelativelyPerfect hO f hrp).1, hpc⟩
+  have hEb : IsBoundedPseudoCoherent E := ⟨(RelPerfect.dbqc_of_isRelativelyPerfect f hrp).1, hpc⟩
   -- `f^×𝒪_X ∈ D^+_coh(Y)` (Lemma 5.15)
   have hωt : DplusCoh Y ωt.obj := dplusCoh_of_iso α.symm
-    (h515 hf c _ (structureQcObj_mem_dplusCoh hZ hX))
+    (SpacesVerified.Duality.dplusCoh_upperShriek_obj hZ hf c _ (structureQcObj_mem_dplusCoh hZ hX))
   have hωqc : DplusQc Y ωt.obj := ⟨hωt.1, fun n => (hωt.2 n).1⟩
   -- `R𝓗om(E, f^×𝒪_X) ∈ D^b_coh(Y)` (Lemma 5.3)
   have hDb : Dbqc Y (sheafHomObj E ωt.obj) :=
-    QuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc htr
-        h0GFH
-      h0GFI hO f hf.isQcqsHom hX.1 hqp hpc
+    QuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc h0GFI f hf.isQcqsHom hX.1 hqp hpc
   have hDpc : IsPseudoCoherent Y (sheafHomObj E ωt.obj) :=
-    h53 f hf.isQcqsHom hX.1 hqp hpc hY hωt.2
+    SpacesVerified.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc f hf.isQcqsHom hX.1 hqp
+      hpc hY hωt.2
   -- Proposition 5.16 and Lemma 2.11
   let adj := coheratorAdj hZ Y hY.1 hY.2.1
-  have hν := QuasiPerfectRest.isIso_bidualNu_of_isQuasiPerfect h08IN
-    f hf.isQcqsHom adj ⟨E, hqp.1⟩ hqp
+  have hν := QuasiPerfectRest.isIso_bidualNu_of_isQuasiPerfect f hf.isQcqsHom adj ⟨E, hqp.1⟩ hqp
   rw [bidualNu_eq_qcReflexMap] at hν
   have := isIso_counit_app_of_mem adj hDb.2
   have hDD : Dqc Y (sheafHomObj ((Dqc Y).ι.obj ((qcHom adj ⟨E, hqp.1⟩).obj ωt)) ωt.obj) :=

@@ -90,10 +90,10 @@ theorem upperTimes_id_structureSheaf_coh {hZ : B.Contains (⊤_ Scheme.{u})}
     (hN : Statements.IsNoetherianSpace hZ X) :
     DerivedCategoryB.derivedCategoryB (coh X)
       ((upperTimes (𝟙 X) hf).obj
-        (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj := by
+        (QuasiPerfect.structureSheafQc X)).obj := by
   have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
     ⟨hN.2.2⟩
-  let O := QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X
+  let O := QuasiPerfect.structureSheafQc X
   let e : ((upperTimes (𝟙 X) hf).obj O).obj ≅ O.obj :=
     (Spaces.Dqc X).ι.mapIso ((upperTimesIdIso X hf).app O)
   intro n
@@ -127,7 +127,7 @@ theorem isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc_nonVacuity (hZ 
       IsPseudoCoherent X (0 : D B S hS X) ∧
       ∀ hf : IsQcqsHom hZ (𝟙 X), DerivedCategoryB.derivedCategoryB (coh X)
         ((upperTimes (𝟙 X) hf).obj
-          (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj :=
+          (QuasiPerfect.structureSheafQc X)).obj :=
   ⟨QuasiPerfect.isQcqsHom_id hZ (isQuasiCompactOfIsIso B S hS) hN.1 hN.2.1,
     isQuasiPerfect_of_isZero _ (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _),
     fun hf => upperTimes_id_structureSheaf_coh X hf hN⟩

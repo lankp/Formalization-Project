@@ -86,7 +86,7 @@ theorem isRelativelyPerfect_fst_snd_diagCone_unconditional (hf : IsProperHom f) 
       IsRelativelyPerfect (pullback.snd f f) (diagCone f) :=
   Elliptic.isRelativelyPerfect_fst_snd_diagCone f
       (tag08IN B S hS)
-    (affinePushIsLE B S hS) hf hfl
+    hf hfl
 
 /-- **Lemma 11.1** (`lem:ideal_sheaf_relatively_perfect`), unconditional.  Let `f : Y ⟶ X` be a
 proper flat morphism of algebraic spaces with `Y` quasi-compact and quasi-separated, and `C_f` the

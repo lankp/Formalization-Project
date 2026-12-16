@@ -11,6 +11,7 @@ import FourierMukai.BaseChange.Inputs
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardUpperBound
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardQuasicoherentCohomology
+import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
 
 /-!
 # GL26 Lemmas 3.1 and 3.3 over algebraic spaces
@@ -54,7 +55,7 @@ Lemma 3.2 for an affine morphism); dually for lower bounds.
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `BaseChange.Tag08INInput`,
 `AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`,
-`QuasiPerfect.StructureSheafQcohInput`, and
+`AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule`, and
 `AlgebraicGeometry.Space.isLE_derivedModulePushforward_obj_of_isAffineHom`,
 `AlgebraicGeometry.Space.isGE_obj_of_isRightDerivedFunctor_modulePushforward` (AxiomMath).
 -/
@@ -177,8 +178,7 @@ theorem isGE_push (f : X ⟶ Y) (E : D B S hS X) (a : ℤ)
     ((smallEtaleDerivedModulePushforwardIso B S hS f).app E))
 
 /-- `Rf_*` maps `D^b_qc(X)` into `D^b_qc(Y)` for `f` affine. -/
-theorem dbqc_push_of_isAffineHom
-    (f : X ⟶ Y)
+theorem dbqc_push_of_isAffineHom (f : X ⟶ Y)
     (hf : Space.IsAffineHom B S hS f.hom) {E : D B S hS X} (hE : Dbqc X E) :
     Dbqc Y ((push f).obj E) := by
   obtain ⟨⟨a, b, ha, hb⟩, hq⟩ := (dbqc_iff E).1 hE
@@ -204,8 +204,7 @@ theorem isZero_of_isLE_of_isGE {Z : AlgebraicSpaces B S hS} (A : D B S hS Z) (b 
 
 /-- **`Rf_*` reflects upper bounds on `D_qc` for `f` affine**: if `F ∈ D_qc(X)` and
 `Rf_*F ∈ D^{≤ b}` then `F ∈ D^{≤ b}`. -/
-theorem isLE_of_isLE_push
-    (f : X ⟶ Y)
+theorem isLE_of_isLE_push (f : X ⟶ Y)
     (hf : Space.IsAffineHom B S hS f.hom) {F : D B S hS X} (hF : Dqc X F) (b : ℤ)
     (h : ((push f).obj F).IsLE b) : F.IsLE b := by
   set F₁ := (DerivedCategory.TStructure.t.truncLE b).obj F
@@ -235,8 +234,7 @@ theorem isGE_push_truncLE (f : X ⟶ Y) {F : D B S hS X}
 
 /-- Step of `isGE_of_isGE_push`: if `Rf_*τ^{≤ c}F ∈ D^{≥ c + 1}` then `τ^{≤ c}F = 0`, so
 `F ∈ D^{≥ c + 1}`. -/
-theorem isGE_succ_of_truncLE
-    (f : X ⟶ Y) (hf : Space.IsAffineHom B S hS f.hom)
+theorem isGE_succ_of_truncLE (f : X ⟶ Y) (hf : Space.IsAffineHom B S hS f.hom)
     {F : D B S hS X} (hF : Dqc X F) (c : ℤ)
     (hge : ((push f).obj ((DerivedCategory.TStructure.t.truncLE c).obj F)).IsGE (c + 1)) :
     F.IsGE (c + 1) := by
@@ -250,8 +248,7 @@ theorem isGE_succ_of_truncLE
 
 /-- **`Rf_*` reflects lower bounds on `D_qc` for `f` affine**: if `F ∈ D_qc(X)` and
 `Rf_*F ∈ D^{≥ a}` then `F ∈ D^{≥ a}`. -/
-theorem isGE_of_isGE_push
-    (f : X ⟶ Y)
+theorem isGE_of_isGE_push (f : X ⟶ Y)
     (hf : Space.IsAffineHom B S hS f.hom) {F : D B S hS X} (hF : Dqc X F) (a : ℤ)
     (h : ((push f).obj F).IsGE a) : F.IsGE a := by
   have e : a - 1 + 1 = a := by lia
@@ -260,8 +257,7 @@ theorem isGE_of_isGE_push
 
 /-- **`Rf_*` reflects `D^b_qc` for `f` affine**: if `F ∈ D_qc(X)` and `Rf_*F ∈ D^b_qc(Y)` then
 `F ∈ D^b_qc(X)`. -/
-theorem dbqc_of_dbqc_push
-    (f : X ⟶ Y)
+theorem dbqc_of_dbqc_push (f : X ⟶ Y)
     (hf : Space.IsAffineHom B S hS f.hom) {F : D B S hS X} (hF : Dqc X F)
     (h : Dbqc Y ((push f).obj F)) : Dbqc X F := by
   obtain ⟨⟨a, b, ha, hb⟩, -⟩ := (dbqc_iff _).1 h
@@ -300,24 +296,23 @@ variable {X : AlgebraicSpaces B S hS}
 The proof: `i` is affine (Stacks 09TF), and `Ri_*` maps `D^b_qc` into `D^b_qc` along an affine
 morphism. -/
 @[paper GL26 "lem:23"]
-theorem dbqc_push_representative
-    (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem dbqc_push_representative (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X)
     {E : D B S hS x.space} (hE : Dbqc x.space E) : Dbqc X ((push x.hom).obj E) :=
   dbqc_push_of_isAffineHom x.hom (isAffineHom_representative hZ hXqs x) hE
 
-/-- `𝒪_X[0] ∈ D^b_qc(X)` (Stacks 03DL(6) for `𝒪_X`, `QuasiPerfect.StructureSheafQcohInput`). -/
-theorem dbqc_unitD (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-    (Y : AlgebraicSpaces B S hS) : Dbqc Y (unitD Y) :=
-  (dbqc_iff _).2 ⟨⟨0, 0, inferInstance, inferInstance⟩, hO (X := Y.1) (hX := Y.2)⟩
+/-- `𝒪_X[0] ∈ D^b_qc(X)` (Stacks 03DL(6) for `𝒪_X`,
+`AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule`). -/
+theorem dbqc_unitD (Y : AlgebraicSpaces B S hS) : Dbqc Y (unitD Y) :=
+  (dbqc_iff _).2 ⟨⟨0, 0, inferInstance, inferInstance⟩,
+    Space.qcohDerived_singleFunctor_structureModule (X := Y.1) (hX := Y.2)⟩
 
 /-- **Lemma 3.1** (`lem:23`) for `E = 𝒪_{Spec k}`, the case GL26 uses afterwards:
 `Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`. -/
-theorem dbqc_push_representative_unitD
-    (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem dbqc_push_representative_unitD (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X) :
     Dbqc X ((push x.hom).obj (unitD x.space)) :=
-  dbqc_push_representative hZ hXqs x (dbqc_unitD hO x.space)
+  dbqc_push_representative hZ hXqs x (dbqc_unitD x.space)
 
 end Lemma31
 
@@ -331,13 +326,14 @@ variable {X : AlgebraicSpaces B S hS}
 `E ∈ D_qc(X)` (Stacks 08IN for the affine, hence quasi-compact and quasi-separated, `i`; the
 braiding of `⊗^L`; `𝒪 ⊗^L K ≅ K`). -/
 def projectionIso (h08IN : BaseChange.Tag08INInput B S hS)
-    (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+    (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X) (E : D B S hS X)
     (hE : Dqc X E) :
     tensorObj E ((push x.hom).obj (unitD x.space)) ≅ (push x.hom).obj ((pull x.hom).obj E) :=
   have hi := isAffineHom_representative hZ hXqs x
   haveI := h08IN x.hom (isQuasiCompact_of_isAffineHom x.hom hi)
-    (isQuasiSeparated_of_isAffineHom x.hom hi) (unitD x.space) (hO (X := x.space.1)
+    (isQuasiSeparated_of_isAffineHom x.hom hi) (unitD x.space)
+      (Space.qcohDerived_singleFunctor_structureModule (X := x.space.1)
       (hX := x.space.2)) E hE
   ((tensorBraiding X).app E).app _ ≪≫
     asIso (BaseChange.projectionFormulaMap x.hom (unitD x.space) E) ≪≫
@@ -352,13 +348,13 @@ projection formula gives `Ri_*Li^*E ∈ D^b_qc(X)`, and `Ri_*` reflects boundedn
 `i` is affine. -/
 theorem dbqc_pull_representative_of_dbqc_tensorObj_push (h08IN :
     BaseChange.Tag08INInput B S hS)
-    (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+    (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X) {E : D B S hS X}
     (hE : Dqc X E) (h : Dbqc X (tensorObj E ((push x.hom).obj (unitD x.space)))) :
     Dbqc x.space ((pull x.hom).obj E) :=
   dbqc_of_dbqc_push x.hom (isAffineHom_representative hZ hXqs x)
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E hE)
-      (dbqc_of_iso (projectionIso h08IN hO hZ hXqs x E hE) h)
+      (dbqc_of_iso (projectionIso h08IN hZ hXqs x E hE) h)
 
 end Lemma33
 

@@ -3,7 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Reflexivity.EtaleLocal
-import FourierMukai.Reflexivity.Involution
+import FourierMukai.Reflexivity.DplusCoh
 import FourierMukai.Duality.Discharge
 import FourierMukai.Duality.NonVacuity
 import FourierMukai.Perfectness.Locality.NonVacuity

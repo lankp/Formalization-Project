@@ -7,7 +7,7 @@ import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
 import FourierMukai.BaseChange.BoundedCoherent.Discharge
 import FourierMukai.BaseChange.Discharge
 import FourierMukai.Openness.Locus.RelativelyPerfect
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.Discharge
+import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
 
 /-!
 # The cube of Setup 2.20 over a quasi-affine base change
@@ -215,7 +215,7 @@ theorem isCompactGeneratorQc_tensor_Y₁₂ (hC : IsFMCubeSetup hZ C)
   have hY₁₂ := isNoetherianSpace_Y₁₂ hC
   have hP := Dbcoh.isNoetherianSpace_of_isProperHom (properNoetherian B S hS) hZ
     (pullback.fst C.f₁ C.f₂) hY₁ (Dbcoh.isProperHom_fst hC.isProperHom_f₂)
-  obtain ⟨hB, hBg⟩ := boxObjIsCompactGeneratorQcStatement_holds_unconditional hZ C.f₁ C.f₂ hS₀.1
+  obtain ⟨hB, hBg⟩ := isCompactGeneratorQc_boxObj hZ C.f₁ C.f₂ hS₀.1
     hS₀.2.1 hY₁.1 hY₁.2.1 hY₂.1 hY₂.2.1 G₁ G₂ hG₁ hG₂
   obtain ⟨_, hBg'⟩ := Locus.isCompactGeneratorQc_pull hZ C.isPullback_Y₁₂.isoPullback.hom
     (Conservative.isQuasiAffineHom_of_isIso _) hY₁₂.1 hY₁₂.2.1 hP.1 hP.2.1 ⟨_, hB⟩ hBg

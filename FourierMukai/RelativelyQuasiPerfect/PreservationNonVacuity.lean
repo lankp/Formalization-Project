@@ -29,9 +29,7 @@ CLAUDE.md, verification step 5: the hypotheses of `isQuasiPerfect_snd_iff_perf_t
   `isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom` hold.
 * `isQuasiPerfect_snd_iff_perf_transformOver_obj_nonVacuity`: on an affine space `h_{T₀}`
   (quasi-compact and quasi-separated) with `S' = Y₁ = Y₂ = h_{T₀}` and `f₁ = f₂ = 𝟙`, the spaces are
-  quasi-compact and quasi-separated and `0 ∈ D_qc(Y₁ ×_{S'} Y₂)`.  The hypothesis
-  `BoxObjIsCompactGeneratorQcStatement` is GL26 Lemma 5.4, proved in `FourierMukaiFull`
-  (`SpacesVerified.boxObjIsCompactGeneratorQcStatement_holds_unconditional`).
+  quasi-compact and quasi-separated and `0 ∈ D_qc(Y₁ ×_{S'} Y₂)`.
 
 * `isZero_iff_isZero_push_tensorObj_nonVacuity`: on an affine space `h_{T₀}` (quasi-compact and
   quasi-separated), `𝟙` satisfies the hypotheses of Stacks 0E55 (`QuasiPerfect.isQcqsHom_id`), a
@@ -95,8 +93,7 @@ theorem exists_isGE_upperShriek_obj_nonVacuity (h06LT : Statements.Tag06LTInput 
 
 /-- **Proposition 5.6, non-vacuity**: on an affine space `X = h_{T₀}`, with `S' = Y₁ = Y₂ = X` and
 `f₁ = f₂ = 𝟙`, all spaces are quasi-compact and quasi-separated and `0 ∈ D_qc(X ×_X X)`, so all
-hypotheses of `isQuasiPerfect_snd_iff_perf_transformOver_obj` other than
-`BoxObjIsCompactGeneratorQcStatement` (proved in `FourierMukaiFull`) hold. -/
+hypotheses of `isQuasiPerfect_snd_iff_perf_transformOver_obj` hold. -/
 theorem isQuasiPerfect_snd_iff_perf_transformOver_obj_nonVacuity
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :

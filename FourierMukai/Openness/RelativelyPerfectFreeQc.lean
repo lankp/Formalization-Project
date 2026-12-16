@@ -86,7 +86,6 @@ variable (h14 : RelativelyPerfectIffPreservesStatement B S hS)
   (h08IKp : Properness.Tag08IKInput B S hS)
   (hle : TensorIsLEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
-  (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
@@ -96,7 +95,7 @@ set_option maxHeartbeats 400000 in
 set_option synthInstance.maxHeartbeats 400000 in
 -- the shift structure of `Φ_K` (as in `tfae_fFOrEquivOn_dqc_dbCoh_perf_core`)
 include h14 h61 hpush h08IKp
-  hle hpt hN hO in
+  hle hpt hN in
 /-- **The case of `D_qc` of Remark 2.7** (`rem:rel_perfect_is_free`), without Remark 2.6: let
 `f_i : Y_i ⟶ S'` be proper morphisms with `S'` Noetherian and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`.  If
 `Φ_K` is an equivalence `D_qc(Y₁) ⟶ D_qc(Y₂)`, then `K` is relatively perfect over each `Y_i`.
@@ -163,7 +162,7 @@ theorem isRelPerfOver_of_isEquivalenceOn_dqc (hS' : IsNoetherianSpace hZ S') (hf
         ((Stacks.isCompactObject_iff_sumUniverse_isCompactAb G₂').1 hG₂.1))
     have hQp : Perf Y₁ Q.obj := (isCompactAb_iff_perf hY₁.1 hY₁.2.1 Q).1 hQc
     obtain ⟨⟨-, c, -, hc⟩, -⟩ :=
-      (Perfectness.dbqc_iff _).1 (dbqc_of_perf hO hY₁.1 hQp)
+      (Perfectness.dbqc_iff _).1 (dbqc_of_perf hY₁.1 hQp)
     obtain ⟨⟨a, -, ha, -⟩, -⟩ := (Perfectness.dbqc_iff _).1 hA.1
     obtain ⟨a', ha'⟩ : ∃ a' : ℤ, ((Dqc Y₂).ι.obj (F.obj Aq)).IsGE a' := by
       refine (h61 hZ Y₂ hY₂.1 hY₂.2.1 G₂ hG₂ ((Dqc Y₂).ι.obj (F.obj Aq)) (F.obj Aq).property).2

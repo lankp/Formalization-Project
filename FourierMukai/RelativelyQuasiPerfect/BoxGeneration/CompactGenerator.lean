@@ -1,16 +1,11 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukaiSpaces
-import FourierMukai.BaseChange.Discharge
-import FourierMukai.AlgebraicSpace.Conservative.Discharge
-import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.AlgebraicSpace.InternalHom.Discharge
-import FourierMukai.BaseChange.Properness.Inputs
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
-import FourierMukai.RelativelyQuasiPerfect.Discharge
-import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
+import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 import StacksFrontier.AlgebraicGeometry.Spaces.Affine
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineOverAffineFpqcDescent
 import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
@@ -29,31 +24,21 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
 import StacksFrontier.AlgebraicGeometry.Spaces.ZariskiMainTheoremQuasiFinite
 
 /-!
-# Box products of compact generators, unconditional: GL26 Lemma 5.4 in general
+# Box products of compact generators
 
 Guisado Villalgordo–Lank (GL26), §5, **Lemma 5.4** (`lem:neeman2023cor5_10`): for morphisms
 `f_i : Y_i ⟶ T` of quasi-compact quasi-separated algebraic spaces and compact generators `P_i`
-of `D_qc(Y_i)`, `Lg₁^*P₁ ⊗^L Lg₂^*P₂` is a compact generator of `D_qc(Y₁ ×_T Y₂)`.
-
-* The tagged input `EtaleBaseChangeInput` (Stacks 08GE) of
-  `FourierMukai/RelativelyQuasiPerfect/BoxGeneration/Inputs.lean` is proved by AxiomMath's
-  `isIso_smallEtaleDerivedModuleBaseChangeMap` (`etaleBaseChange`).
-* `boxObjIsCompactGeneratorQcStatement_holds_unconditional`: **the paper's statement**
-  (`Spaces.BoxGeneration.BoxObjIsCompactGeneratorQcStatement`),
-  proved by GL26's argument.
-* Non-vacuity: `Spaces.BoxGeneration.exists_isCompactGeneratorQc` (every qcqs space has a compact
-  generator of `D_qc`).
+of `D_qc(Y_i)`, `Lg₁^*P₁ ⊗^L Lg₂^*P₂` lies in `D_qc(Y₁ ×_T Y₂)` and is a compact generator of it.
+As GL26 Remark 5.5 says, it is a version of [Nee23, Corollary 5.10] for the small étale site.
 
 ## Main results
 
-* `etaleBaseChange`: Stacks 08GE (étale base change for `Rf_*`).
-* `boxObjIsCompactGeneratorQcStatement_holds_unconditional`: Lemma 5.4 (`lem:neeman2023cor5_10`).
-* `Spaces.BoxGeneration.exists_isCompactGeneratorQc`: Non-vacuity of Lemma 5.4.
+* `isCompactGeneratorQc_boxObj`: **Lemma 5.4**, as stated.
 
-## Proof of `boxObjIsCompactGeneratorQcStatement_holds_unconditional`
+## Implementation notes
 
-As in GL26's proof, an étale surjection `s : U ⟶ Y₁` from a qcqs `U` is chosen so that `s ≫ f₁`
-is quasi-affine:
+GL26's proof, from `isCompactGeneratorQc_boxObj_of_conservative`
+(`FourierMukai/RelativelyQuasiPerfect/BoxGeneration/BoxProduct.lean`):
 
 1. `T` is quasi-compact, so there is an étale surjection `v : V ⟶ T` from an affine `V`
    (AxiomMath's `isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover`).  `v` is
@@ -66,19 +51,23 @@ is quasi-affine:
    quasi-affine, so `s ≫ f₁` is quasi-affine (Stacks 03WN).
 4. the base change `h₂ : U ×_T Y₂ ⟶ Y₂` of `s ≫ f₁` is quasi-affine (Stacks 03WO), with
    `U ×_T Y₂` quasi-compact and quasi-separated, so `Rh₂_*` is conservative on `D_qc` (Lemma 3.2,
-   `isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`); apply
-   `BoxGeneration.isCompactGeneratorQc_boxObj_of_conservative`.
+   `Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`); apply
+   `isCompactGeneratorQc_boxObj_of_conservative`.
 
-This is GL26's proof.  The statement proved is `BoxObjIsCompactGeneratorQcStatement`, the paper's.
+Non-vacuity: every quasi-compact quasi-separated space has a compact generator of `D_qc`
+(`exists_isCompactGeneratorQc`).
+
+## References
+
+* [GL26], Lemma 5.4 and Remark 5.5; [Nee23], Corollary 5.10.
+* Stacks Project, Tags 03WN, 03WO, 073B, 082J.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified
-
-open RelativeFM.Spaces RelativeFM.Spaces.BoxGeneration
+namespace RelativeFM.Spaces.BoxGeneration
 
 universe u
 
@@ -87,24 +76,25 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Stacks 08GE** (étale base change for `Rf_*`), proved. -/
-theorem etaleBaseChange : BoxGeneration.EtaleBaseChangeInput B S hS := fun sq hg K =>
-  AlgebraicGeometry.Space.isIso_smallEtaleDerivedModuleBaseChangeMap _ _ _ _ sq hg K
-
-variable {B S hS}
-
-/-- **Lemma 5.4** (`lem:neeman2023cor5_10`), the statement of the paper, unconditional: for
-morphisms `f_i : Y_i ⟶ T` of quasi-compact quasi-separated algebraic spaces and compact
-generators `P_i` of `D_qc(Y_i)`, `Lg₁^*P₁ ⊗^L Lg₂^*P₂` lies in `D_qc(Y₁ ×_T Y₂)` and is a compact
-generator of it (`Spaces.BoxGeneration.BoxObjIsCompactGeneratorQcStatement`).  Proof: module
-docstring.  As GL26 Remark 5.5 says, it is a version of [Nee23, Corollary 5.10] for the small
-étale site. -/
+/-- **Lemma 5.4** (`lem:neeman2023cor5_10`): for morphisms `f_i : Y_i ⟶ T` of quasi-compact
+quasi-separated algebraic spaces and compact generators `P_i` of `D_qc(Y_i)`,
+`Lg₁^*P₁ ⊗^L Lg₂^*P₂` lies in `D_qc(Y₁ ×_T Y₂)` and is a compact generator of it.  As stated in
+GL26; proof in the module docstring. -/
 @[paper GL26 "lem:neeman2023cor5_10"]
-theorem boxObjIsCompactGeneratorQcStatement_holds_unconditional (hZ : B.Contains (⊤_ Scheme.{u})) :
-    BoxGeneration.BoxObjIsCompactGeneratorQcStatement (B := B) (S := S) (hS := hS) hZ := by
-  intro T Y₁ Y₂ f₁ f₂ hTqc hTqs hY₁qc hY₁qs hY₂qc hY₂qs P₁ P₂ hP₁ hP₂
+theorem isCompactGeneratorQc_boxObj (hZ : B.Contains (⊤_ Scheme.{u}))
+    {T Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ T) (f₂ : Y₂ ⟶ T)
+    (hTqc : IsQuasiCompactSpace B S hS T.1) (hTqs : IsAbsolutelyQuasiSeparated B S hS hZ T.1)
+    (hY₁qc : IsQuasiCompactSpace B S hS Y₁.1) (hY₁qs : IsAbsolutelyQuasiSeparated B S hS hZ Y₁.1)
+    (hY₂qc : IsQuasiCompactSpace B S hS Y₂.1) (hY₂qs : IsAbsolutelyQuasiSeparated B S hS hZ Y₂.1)
+    (P₁ : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y₁.1 Y₁.2)
+    (P₂ : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y₂.1 Y₂.2)
+    (hP₁ : IsCompactGeneratorQc P₁) (hP₂ : IsCompactGeneratorQc P₂) :
+    ∃ hG : Dqc (pullback f₁ f₂) (boxObj f₁ f₂ (qcObj P₁) (qcObj P₂)),
+      IsCompactGeneratorQc
+        (⟨_, hG⟩ : Space.QuasicoherentDerivedCategory.{u, u} B S hS (pullback f₁ f₂).1
+          (pullback f₁ f₂).2) := by
   -- Step 1: an affine étale surjection `v : V ⟶ T`; it is quasi-affine (082J).
   obtain ⟨V, v₀, hVaff, hvs, hvet⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS T.1 T.2).1 hTqc
@@ -169,11 +159,10 @@ theorem boxObjIsCompactGeneratorQcStatement_holds_unconditional (hZ : B.Contains
   have hWqs : IsAbsolutelyQuasiSeparated B S hS hZ (pullback (s ≫ f₁) f₂).1 :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ (pullback (s ≫ f₁) f₂).2 hY₂qs
       (isQuasiSeparated_of_isPullback B S hS sq hgqs)
-  exact BoxGeneration.isCompactGeneratorQc_boxObj_of_conservative hZ
-    (etaleBaseChange B S hS)
-    (tag09JB B S hS) f₁ f₂ hTqs hY₁qc hY₁qs hY₂qc hY₂qs P₁ P₂ hP₁ hP₂ s hs
+  exact isCompactGeneratorQc_boxObj_of_conservative hZ
+    f₁ f₂ hTqs hY₁qc hY₁qs hY₂qc hY₂qs P₁ P₂ hP₁ hP₂ s hs
     hssurj hUqc hUqs fun N hN h =>
-      isZero_of_isZero_push_of_isQuasiAffineHom_unconditional hZ (pullback.snd (s ≫ f₁) f₂) hh₂ hWqc
-          hWqs hY₂qs N hN h
+      Conservative.isZero_of_isZero_push_of_isQuasiAffineHom hZ (pullback.snd (s ≫ f₁) f₂) hh₂
+        hWqc hWqs hY₂qs N hN h
 
-end RelativeFM.SpacesVerified
+end RelativeFM.Spaces.BoxGeneration

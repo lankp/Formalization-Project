@@ -300,7 +300,7 @@ theorem isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect_of_isQuasiAffine
       (isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect v' _ hgVM K'.obj)
       (isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect u' MV.obj hMV _)
       (fun E' hE' => (isZero_iff_isZero_obj _).2
-          (isZero_of_isZero_push_of_isQuasiAffineHom_unconditional hZ u' hu'qa hWN.1
+          (Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom hZ u' hu'qa hWN.1
         hWN.2.1 hXVN.2.1 E'.obj E'.property ((isZero_iff_isZero_obj _).1 hE')))
   -- paste (Stacks 0E5F)
   change IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ (sql.paste_horiz sqr)

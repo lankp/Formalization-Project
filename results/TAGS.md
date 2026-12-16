@@ -34,31 +34,31 @@
 | GL26 | Lemma 2.26 | `GL26:lem:convolution` | `RelativeFM.SpacesVerified.nonempty_transformOver_comp_iso_convolution` |
 | GL26 | Remark 2.27 | `GL26:rem:FMP_is_equivalence_relation` | `RelativeFM.Spaces.Openness.equivalence_areFourierMukaiPartners`; `RelativeFM.Spaces.Openness.AreFourierMukaiPartners.refl` (reflexive); `RelativeFM.Spaces.Openness.AreFourierMukaiPartners.symm` (symmetric); `RelativeFM.Spaces.Openness.AreFourierMukaiPartners.trans` (transitive) |
 | GL26 | Lemma 3.1 | `GL26:lem:23` | `RelativeFM.Spaces.Perfectness.dbqc_push_representative` |
-| GL26 | Lemma 3.2 | `GL26:lem:quasi-affine_is_conservative` | `RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional` |
+| GL26 | Lemma 3.2 | `GL26:lem:quasi-affine_is_conservative` | `RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom` |
 | GL26 | Lemma 3.3 | `GL26:lem:34` | `RelativeFM.SpacesVerified.dbqc_pull_representative_of_dbqc_tensorObj_push_unconditional` |
 | GL26 | Lemma 3.4 | `GL26:lem:45` | `RelativeFM.SpacesVerified.homBounded_of_fibreBounded`; `RelativeFM.SpacesVerified.homBounded_of_fibreBounded_unconditional` (without quasi-separatedness) |
 | GL26 | Lemma 3.5 | `GL26:lem:perf_pullback_characterize` | `RelativeFM.SpacesVerified.perf_iff_exists_isEtalePresentation_perf_pull_unconditional` (first claim); `RelativeFM.SpacesVerified.perf_of_perf_pull_of_etale_surjective` (second claim) |
 | GL26 | Lemma 3.6 | `GL26:lem:61` | `RelativeFM.SpacesVerified.perf_of_homPointBounded` |
-| GL26 | Lemma 3.7 | `GL26:lem:pseudocoherence_affine_faithfully_flat_cover` | `RelativeFM.SpacesVerified.perf_pull` (first claim, perfectness); `RelativeFM.Spaces.PerfectLocality.isPseudoCoherent_pull_of_tag08H4` (first claim, pseudo-coherence); `RelativeFM.SpacesVerified.isPseudoCoherent_of_pull_of_flat_surjective` (second claim); `RelativeFM.SpacesVerified.isPseudoCoherent_iff_isPseudoCoherent_pull_unconditional` (Noetherian, as an equivalence) |
+| GL26 | Lemma 3.7 | `GL26:lem:pseudocoherence_affine_faithfully_flat_cover` | `RelativeFM.SpacesVerified.perf_pull` (first claim, perfectness); `RelativeFM.Spaces.PerfectLocality.isPseudoCoherent_pull` (first claim, pseudo-coherence); `RelativeFM.SpacesVerified.isPseudoCoherent_of_pull_of_flat_surjective` (second claim); `RelativeFM.SpacesVerified.isPseudoCoherent_iff_isPseudoCoherent_pull_unconditional` (Noetherian, as an equivalence) |
 | GL26 | Lemma 3.8 | `GL26:lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class` | `RelativeFM.SpacesVerified.exists_dbCoh_pull_iff_forall_dbCoh_pull_unconditional` |
 | GL26 | Lemma 3.9 | `GL26:lem:pullback_is_perfect_iff_closed_pt` | `RelativeFM.SpacesVerified.Lemma39.exists_dbCoh_pull_iff_forall_generalization` |
 | GL26 | Definition 3.10 | `GL26:def:finite_flat_dimension` | `RelativeFM.Spaces.Perfectness.HasFiniteFlatDimension` |
 | GL26 | Remark 3.11 | `GL26:rmk:topological_fact_for_stacks` | `RelativeFM.Spaces.Points.exists_isClosedPt_mem_closure` |
 | GL26 | Proposition 3.12 | `GL26:prop:perfectness` | `RelativeFM.SpacesVerified.perf_of_perf_pull_of_flat_surjective` (last claim); `RelativeFM.SpacesVerified.perf_of_fibreBounded` (moreover); `RelativeFM.SpacesVerified.perf_tfae_unconditional` |
 | GL26 | Definition 4.1 | `GL26:def:relative_perf_stacks` | `RelativeFM.Spaces.IsRelativelyPerfect` |
-| GL26 | Remark 4.2 (1) | `GL26:rmk:relative_perfects1` | `RelativeFM.SpacesVerified.dbqc_of_isRelativelyPerfect_unconditional` |
+| GL26 | Remark 4.2 (1) | `GL26:rmk:relative_perfects1` | `RelativeFM.Spaces.RelPerfect.dbqc_of_isRelativelyPerfect` |
 | GL26 | Remark 4.2 (3) | `GL26:rmk:relative_perfects3` | `RelativeFM.Spaces.isRelativelyPerfect_iff_exists_bounds` |
 | GL26 | Remark 4.2 (4) | `GL26:rmk:relative_perfects4` | `RelativeFM.Spaces.hasGlobalFiniteTorDimension_tfae`; `RelativeFM.Spaces.HasGlobalFiniteTorDimension` (finite tor-dimension) |
 | GL26 | Lemma 4.3 | `GL26:lem:finite_coh_dim_implies_restriction_to_bounded` | `RelativeFM.Spaces.RelPerfect.dbqc_push_of_isQuasiCompact_of_isQuasiSeparated` |
-| GL26 | Lemma 4.4 | `GL26:lem:quasi_affine_reflects_boundedness` | `RelativeFM.SpacesVerified.quasiAffinePushReflectsBoundedStatement_unconditional` |
+| GL26 | Lemma 4.4 | `GL26:lem:quasi_affine_reflects_boundedness` | `RelativeFM.Spaces.RelPerfect.pushReflectsBounded_of_isQuasiAffineHom` |
 | GL26 | Proposition 4.5 | `GL26:prop:relative_perfect_smooth_locality_ascent` | `RelativeFM.SpacesVerified.isRelativelyPerfect_pull_of_isQuasiAffineHom_unconditional` |
 | GL26 | Proposition 4.6 | `GL26:prop:relative_perfect_smooth_locality_descent` | `RelativeFM.Spaces.RelPerfect.isRelativelyPerfect_of_pull_of_isPullback` |
 | GL26 | Corollary 4.7 | `GL26:cor:smooth_locally_f_perfect_implies_f_perfect` | `RelativeFM.Spaces.RelPerfect.isRelativelyPerfect_of_flatLocally` |
 | GL26 | Theorem 4.8 | `GL26:thm:relative_perf_iff_smooth_locally` | `RelativeFM.SpacesVerified.isRelativelyPerfect_iff_etaleLocally_unconditional` (main claim); `RelativeFM.SpacesVerified.isRelativelyPerfect_of_etaleLocallyRelativelyPerfect` (moreover) |
 | GL26 | Definition 5.1 | `GL26:def:quasi_perf` | `RelativeFM.Spaces.IsQuasiPerfect` |
 | GL26 | Remark 5.2 | `GL26:rmk:quasi-perfect_morphisms` | `RelativeFM.SpacesVerified.isQuasiPerfectHom_iff_isQuasiPerfect_unitD` |
-| GL26 | Lemma 5.3 | `GL26:lem:quasi-perfect_bounded` | `RelativeFM.SpacesVerified.isQuasiPerfect_tensorObj_of_perf_unconditional` (first claim); `RelativeFM.SpacesVerified.dbCoh_sheafHomObj_upperTimes_structureSheafQc` (last claim); `RelativeFM.SpacesVerified.dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE_unconditional` (second claim) |
-| GL26 | Lemma 5.4 | `GL26:lem:neeman2023cor5_10` | `RelativeFM.SpacesVerified.boxObjIsCompactGeneratorQcStatement_holds_unconditional` |
+| GL26 | Lemma 5.3 | `GL26:lem:quasi-perfect_bounded` | `RelativeFM.Spaces.QuasiPerfect.isQuasiPerfect_tensorObj_of_perf` (first claim); `RelativeFM.SpacesVerified.dbCoh_sheafHomObj_upperTimes_structureSheafQc` (last claim); `RelativeFM.SpacesVerified.dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE_unconditional` (second claim) |
+| GL26 | Lemma 5.4 | `GL26:lem:neeman2023cor5_10` | `RelativeFM.Spaces.BoxGeneration.isCompactGeneratorQc_boxObj` |
 | GL26 | Proposition 5.6 | `GL26:prop:preservation_of_perfect` | `RelativeFM.SpacesVerified.isQuasiPerfect_snd_iff_perf_transformOver_obj_unconditional` |
 | GL26 | Lemma 5.7 | `GL26:lem:f_perf_implies_perf_preserved` | `RelativeFM.SpacesVerified.isQuasiPerfect_of_isRelativelyPerfect_unconditional` |
 | GL26 | Lemma 5.9 | `GL26:lem:neeman23lem5_3` | `RelativeFM.SpacesVerified.pushQcQcHomUpperTimesIsoApp_unconditional`; `RelativeFM.SpacesVerified.pushQcQcHomUpperTimesIso_unconditional` (natural in P) |
@@ -66,9 +66,9 @@
 | GL26 | Lemma 5.11 | `GL26:lem:f-quasi-perfect_via_small_coproducts` | `RelativeFM.Spaces.QuasiPerfectRest.isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom` |
 | GL26 | Proposition 5.12 | `GL26:prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor` | `RelativeFM.SpacesVerified.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_unconditional` (isomorphism, natural in B); `RelativeFM.SpacesVerified.tensorComparisonQc_naturality_left_unconditional` (naturality in G); `RelativeFM.SpacesVerified.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect` |
 | GL26 | Lemma 5.13 | `GL26:lem:zero_iff_pushforward_zero` | `RelativeFM.Spaces.QuasiPerfectRest.isZero_iff_isZero_push_tensorObj` |
-| GL26 | Lemma 5.14 | `GL26:lem:upper_shriek_preserves_Dplusqc` | `RelativeFM.SpacesVerified.exists_isGE_upperShriek_obj_unconditional` |
-| GL26 | Lemma 5.15 | `GL26:lem:upper_shriek_coherent_cohomology` | `RelativeFM.SpacesVerified.Duality.upperShriekPreservesDplusCohStatement_holds` |
-| GL26 | Proposition 5.16 | `GL26:prop:ballard_quasi_perfect_involution` | `RelativeFM.SpacesVerified.isIso_bidualNu_of_isQuasiPerfect`; `RelativeFM.SpacesVerified.isIso_bidualNu_of_isQuasiPerfect_unconditional` (general form) |
+| GL26 | Lemma 5.14 | `GL26:lem:upper_shriek_preserves_Dplusqc` | `RelativeFM.Spaces.QuasiPerfectRest.exists_isGE_upperShriek_obj` |
+| GL26 | Lemma 5.15 | `GL26:lem:upper_shriek_coherent_cohomology` | `RelativeFM.SpacesVerified.Duality.dplusCoh_upperShriek_obj` |
+| GL26 | Proposition 5.16 | `GL26:prop:ballard_quasi_perfect_involution` | `RelativeFM.Spaces.QuasiPerfectRest.isIso_bidualNu_of_isQuasiPerfect` |
 | GL26 | Remark 5.17 | `GL26:5.17` | `RelativeFM.SpacesVerified.Reflexive.isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect` (Lemma 8.5: the variation of Proposition 5.16 for f^!) |
 | GL26 | Theorem 5.18 | `GL26:thm:adjoint_dqc_for_f-quasi-perfect` | `RelativeFM.SpacesVerified.pushTensorQcHomDualizingAdjPullTensor_unconditional` |
 | GL26 | Lemma 6.1 | `GL26:lem:boundedness_via_coaisle` | `RelativeFM.SpacesVerified.exists_isLE_iff_hom_shift_neg_eq_zero_unconditional` (last claim); `RelativeFM.SpacesVerified.exists_isGE_iff_hom_shift_eq_zero_unconditional` (main claim) |
@@ -123,7 +123,7 @@
 | GL26 | Remark 7.23 (6) | `GL26:rem:abstract_nonsense_for_base_change6` | `RelativeFM.BaseChangeMates.AdjointTriple.dual_beta` (beta); `RelativeFM.BaseChangeMates.AdjointTriple.dual_theta` (theta); `RelativeFM.BaseChangeMates.AdjointTriple.dual_xi` (xi) |
 | GL26 | Definition 8.1 | `GL26:def:homologically_reflexive` | `RelativeFM.Spaces.Reflexive.IsDerivedReflexive` |
 | GL26 | Remark 8.2 | `GL26:8.2` | `RelativeFM.Spaces.Reflexive.reflexMap_eq_homEquiv` |
-| GL26 | Lemma 8.3 | `GL26:lem:derived_reflexive_by_covers` | `RelativeFM.SpacesVerified.tfae_isDerivedReflexive_nonempty_iso_pull_unconditional` (equivalences); `RelativeFM.Spaces.Reflexive.isDerivedReflexive_iff_of_iso` (last claim) |
+| GL26 | Lemma 8.3 | `GL26:lem:derived_reflexive_by_covers` | `RelativeFM.SpacesVerified.tfae_isDerivedReflexive_nonempty_iso_pull` (equivalences); `RelativeFM.Spaces.Reflexive.isDerivedReflexive_iff_of_iso` (last claim) |
 | GL26 | Example 8.4 | `GL26:ex:relative_dualizing_is_bounded` | `RelativeFM.Spaces.Reflexive.dbCoh_upperShriek_structureQcObj_of_isFlatHom` |
 | GL26 | Lemma 8.5 | `GL26:lem:involution_for_f_perfect` | `RelativeFM.SpacesVerified.Reflexive.isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect`; `RelativeFM.SpacesVerified.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional` (for f separated of finite presentation, with the sheaf Hom) |
 | GL26 | Lemma 9.1 | `GL26:lem:base_change_relative_formula` | `RelativeFM.SpacesVerified.BaseChangeAdjoints.isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper`; `RelativeFM.SpacesVerified.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_isProper_unconditional` (for β of Lemma-Definition 7.15); `RelativeFM.Spaces.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_etaleChartBaseChange` (from Lemma 2.23 (1) and Stacks 0E5I as premises) |

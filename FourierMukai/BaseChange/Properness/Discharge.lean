@@ -134,7 +134,7 @@ theorem isQuasiPerfect_of_isRelativelyPerfect_unconditional :
       B S hS)
     (properness08GK B S hS) (properFiniteTypeSupport B S hS) (coherentFiniteType B S hS)
     (perfectTensorPseudoCoherent B S hS)
-    (tag08IN B S hS) (structureSheafQcoh B S hS)
+    (tag08IN B S hS)
 
 /-! ### Lemma 6.1 -/
 
@@ -174,7 +174,7 @@ theorem exists_isLE_iff_hom_shift_neg_eq_zero_unconditional (X : AlgebraicSpaces
     (E : DqcZ X Set.univ) :
     (∃ b : ℤ, (LP26.standardTStructure X Set.univ).IsLE E b) ↔
       ∃ i : ℤ, 0 ≤ i ∧ ∀ t : ℤ, i ≤ t → ∀ f : G⟦-t⟧ ⟶ E, f = 0 :=
-  exists_isLE_iff_hom_shift_neg_eq_zero X (tag0GFH B S hS)
+  exists_isLE_iff_hom_shift_neg_eq_zero X
       hXqc hZ
     hXqs G hGc hGg E
 
@@ -197,7 +197,6 @@ theorem isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect_unconditional (hZ : B.Co
     (properness08IK B S hS) (properness08GK B S hS) (properFiniteTypeSupport B S hS)
     (coherentFiniteType B S hS) (perfectTensorPseudoCoherent B S hS)
     (tag08IN B S hS)
-    (structureSheafQcoh B S hS)
     hZ f hX hY hf hE hrp
 
 end RelativeFM.SpacesVerified

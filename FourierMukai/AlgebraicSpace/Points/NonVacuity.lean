@@ -30,7 +30,8 @@ input discharged in `FourierMukaiFull`.
 
 noncomputable section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open AlgebraicGeometry.Space hiding yonedaSpace
 open ZeroObject
 
 namespace RelativeFM.Spaces.Points

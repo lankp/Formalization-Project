@@ -17,8 +17,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 ## What is proved
 
 * `braiding_symmetricD`: the symmetry of `symmetricD X` (`FourierMukai/Mates/Monoidal.lean`) is
-  AxiomMath's commutativity constraint `DerivedTensorProduct.braiding` of `⊗^L`
-  (`derivedTensorBraiding`);
+  AxiomMath's commutativity constraint `DerivedTensorProduct.braiding` of `⊗^L`;
 * `pullBraided g : (pull g).Braided` for `monoidalD`, `symmetricD` (Mathlib's `Functor.Braided`:
   a monoidal functor with `μ ≫ F(β) = β ≫ μ`);
 * `pullQcBraided g : (pullQc g).Braided` for `monoidalDqc`, `symmetricDqc`.
@@ -56,16 +55,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X X' : AlgebraicSpaces B S hS}
 
 /-- The symmetry of `symmetricD X` is the commutativity constraint of `⊗^L` in AxiomMath's form
-(`derivedTensorBraiding`, the body of `DerivedTensorProduct.braiding`): the braiding of the
+(`DerivedTensorProduct.braiding`): the braiding of the
 symmetric monoidal structure of Stacks 0FPT conjugated by `monoidalTensorIso`. -/
 theorem braiding_symmetricD (A A' : D B S hS X) :
     (@BraidedCategory.braiding (D B S hS X) _ (monoidalD X) (symmetricD X).toBraidedCategory
-      A A').hom = (derivedTensorBraiding B S hS X A A').hom :=
+      A A').hom = ((smallEtaleDerivedTensorProduct B S hS X).braiding A A').hom :=
   (𝟭 (D B S hS X)).map_injective (by
     unfold symmetricD reseatSymmetric SymmetricCategory.ofFullyFaithful
       BraidedCategory.ofFullyFaithful BraidedCategory.ofFaithful
     exact Functor.map_preimage (𝟭 (D B S hS X)) _)
-
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `Lg^* : D(𝒪_X) ⥤ D(𝒪_X')` is a
 symmetric monoidal functor (`monoidalD`, `symmetricD`): the monoidal functor `pullMonoidal` is
@@ -84,7 +82,6 @@ def pullBraided (g : X' ⟶ X) :
     braided := fun A A' => by
       let _ := pullMonoidal g
       have h := AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding g A A'
-      simp only [braiding_eq_derivedTensorBraiding] at h
       rw [← braiding_symmetricD, ← braiding_symmetricD] at h
       have hδ : ∀ K L : D B S hS X, (smallEtaleDerivedPullbackTensorIso g).hom.app (K, L) =
           Functor.OplaxMonoidal.δ (pull g) K L := fun K L => (pullMonoidal_δ g K L).symm

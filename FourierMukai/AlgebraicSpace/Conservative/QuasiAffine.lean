@@ -7,6 +7,11 @@ import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
 import FourierMukai.Statements.Notions
 import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPushforwardAffineConservative
 import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineComposition
+import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
+import StacksFrontier.AlgebraicGeometry.Spaces.DirectImageSpecFactorization
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
+import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineCanonicalFactorization
+import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedVariants
 
 /-!
 # GL26 Lemmas 2.18 and 3.2: quasi-affine morphisms
@@ -18,10 +23,9 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   then so is `g` (`isQuasiAffineHom_of_comp_of_diagonal`).  Proved, as stated.
 * **Lemma 3.2** (`lem:quasi-affine_is_conservative`): for a quasi-affine morphism `f : Y ⟶ X` with
   `Y` quasi-compact quasi-separated and `X` quasi-separated, `Rf_*` is conservative on `D_qc(Y)`
-  (`Rf_*E ≅ 0 ⇒ E ≅ 0`). **Proved only for a morphism given with a factorization** `f = j ≫ p`, `j`
-  a quasi-compact open immersion and `p` affine (`isZero_of_isZero_push_of_factorization`); the
-  statement as printed is `SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`
-  ("Lemma 3.2 as stated").
+  (`Rf_*E ≅ 0 ⇒ E ≅ 0`) (`isZero_of_isZero_push_of_isQuasiAffineHom`), from the case of a
+  morphism given with a factorization `f = j ≫ p`, `j` a quasi-compact open immersion and `p`
+  affine (`isZero_of_isZero_push_of_factorization`).  Proved, as stated.
 
 ## Proofs
 
@@ -50,15 +54,10 @@ The canonical factorization `Y ⟶ \underline{Spec}_X(f_*𝒪_Y) ⟶ X` of a qua
 `Spaces/DirectImageSpecFactorization.lean`), and Stacks 086S (`toDirectImageSpec` is an open
 immersion iff `f` is quasi-affine, AxiomMath's
 `isQuasiAffineHom_iff_isOpenImmersion_toDirectImageSpec`,
-`Spaces/QuasiAffineCanonicalFactorization.lean`).  These definitions are outside the import list,
-and their import closure contains `StacksFrontier.RingTheory.MilnorPatching.Relative` (1 912 modules
-beyond the current closure); the relative spectrum `boundedRelativeSpec` they are built from has the
-same closure, so they cannot be written out by their bodies either.  The remaining step is done in
-`FourierMukaiFull` (`isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`), where these modules
-may be imported: for `f`
-quasi-affine and qcqs, take `j = (toDirectImageSpec f).left`, `p` the structure morphism of
-`directImageSpec f`; `j` is an open immersion by 086S, quasi-compact because `f = j ≫ p` is and `p`
-is separated, and `p` is affine; then apply `isZero_of_isZero_push_of_factorization`.
+`Spaces/QuasiAffineCanonicalFactorization.lean`): for `f` quasi-affine and qcqs, take `j =
+(toDirectImageSpec f).left`, `p` the structure morphism of `directImageSpec f`; `j` is an open
+immersion by 086S, quasi-compact because `f = j ≫ p` is and `p` is separated, and `p` is affine;
+then apply `isZero_of_isZero_push_of_factorization` (`isZero_of_isZero_push_of_isQuasiAffineHom`).
 
 ## Rendering
 
@@ -134,10 +133,9 @@ theorem isZero_of_fullyFaithful {C : Type*} [Category* C] [Preadditive C] {D : T
 /-- **Lemma 3.2** (`lem:quasi-affine_is_conservative`), **for a morphism given with its
 factorization** `f = j ≫ p` through a quasi-compact open immersion `j : Y ⟶ P` and an affine
 morphism `p : P ⟶ X`: for `E ∈ D_qc(Y)`, `R(j ≫ p)_*E ≅ 0` implies `E ≅ 0`.  This is GL26's
-proof after Stacks 081X/086S; that every quasi-affine morphism of qcqs spaces has such a
-factorization is proved in `FourierMukaiFull`, which gives GL26's Lemma 3.2 as printed
-(`isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`; module docstring, "Lemma 3.2 as
-stated"). -/
+proof after Stacks 081X/086S; every quasi-affine morphism of qcqs spaces has such a
+factorization, which gives GL26's Lemma 3.2 as printed
+(`isZero_of_isZero_push_of_isQuasiAffineHom`; module docstring, "Lemma 3.2 as stated"). -/
 theorem isZero_of_isZero_push_of_factorization
     {Y P X : AlgebraicSpaces B S hS}
     (j : Y ⟶ P) (p : P ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
@@ -152,5 +150,47 @@ theorem isZero_of_isZero_push_of_factorization
     AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom B S hS p hp _
     hqc h₁
   exact isZero_of_fullyFaithful (LP26.pushFullyFaithful j hj) h₂
+
+/-- **Lemma 3.2** (`lem:quasi-affine_is_conservative`): let `f : Y ⟶ X` be a quasi-affine
+morphism of algebraic spaces with `Y` quasi-compact quasi-separated and `X` quasi-separated.  Then
+`Rf_*` is conservative on
+`D_qc(Y)`: for `E ∈ D_qc(Y)`, `Rf_*E ≅ 0` implies `E ≅ 0`.
+
+GL26's proof: the canonical factorization `Y ⟶ \underline{Spec}_X(f_*𝒪_Y) ⟶ X` (Stacks 081X),
+whose first map is an open immersion (Stacks 086S) and quasi-compact (Stacks 03KS), and whose
+second map is affine; then `isZero_of_isZero_push_of_factorization`. -/
+@[paper GL26 "lem:quasi-affine_is_conservative"]
+theorem isZero_of_isZero_push_of_isQuasiAffineHom (hZ : B.Contains (⊤_ Scheme.{u}))
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : Statements.IsQuasiAffineHom f)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (E : D B S hS Y) (hE : Dqc Y E)
+    (h : IsZero ((push f).obj E)) : IsZero E := by
+  have hfqc : IsQuasiCompact B S hS f.hom :=
+    AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom
+  have hfqs : IsQuasiSeparated B S hS f.hom :=
+    AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs
+    f.hom
+  -- the canonical factorization of Stacks 081X
+  let P := directImageSpec B S hS f hfqc hfqs
+  let j : Y ⟶ P.obj.left := (toDirectImageSpec B S hS f hfqc hfqs).left
+  have hw : j ≫ P.obj.hom = f := Over.w (toDirectImageSpec B S hS f hfqc hfqs)
+  have hp : IsAffineHom B S hS P.obj.hom.hom := P.property
+  -- Stacks 086S
+  have hj : IsOpenImmersion B S hS j.hom :=
+    (isQuasiAffineHom_iff_isOpenImmersion_toDirectImageSpec B S hS f hfqc hfqs).1 hf
+  -- Stacks 03KS, the affine `p` being separated
+  have hpqs : IsQuasiSeparated B S hS P.obj.hom.hom :=
+    isQuasiSeparated_of_isSeparated B S hS
+      (isSeparated_of_isAffineHom B S hS P.obj.hom.hom P.obj.left.2 X.2 hp)
+  have hcomp : IsQuasiCompact B S hS (j.hom ≫ P.obj.hom.hom) := by
+    change IsQuasiCompact B S hS (j ≫ P.obj.hom).hom
+    rw [hw]
+    exact hfqc
+  have hjqc : IsQuasiCompact B S hS j.hom :=
+    isQuasiCompact_of_comp_of_isQuasiSeparated B S hS j.hom P.obj.hom.hom Y.2 X.2 hcomp hpqs
+  have h' : IsZero ((push (j ≫ P.obj.hom)).obj E) := by
+    rw [hw]
+    exact h
+  exact isZero_of_isZero_push_of_factorization j P.obj.hom hj hjqc hp E hE h'
 
 end RelativeFM.Spaces.Conservative

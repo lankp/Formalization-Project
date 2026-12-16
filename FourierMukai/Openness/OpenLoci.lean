@@ -57,7 +57,7 @@ and the independence of the representative is that of `Lt_i^*C_i ≅ 0` (`isZero
 
 ## Assumptions
 
-Premises (GL26 results): `h32` (Lemma 3.2), `h44` (Lemma 4.4), `h62`
+Premises (GL26 results): `h32` (Lemma 3.2), `h62`
 (Proposition 6.2), `h312` (Proposition 3.12 (3) ⇒ (1)), `h92` (Lemma 9.2), `h94` (Corollary 9.4).
 The remaining hypotheses are tagged AxiomMath inputs.  Lemma 2.9 is used by name
 (`RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport`).
@@ -92,13 +92,11 @@ variable
   (hTS : Mates.TorIndependentSymmInput B S hS)
   (h08IKp : Properness.Tag08IKInput B S hS)
   (h62 : Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS))
-  (h44 : ∀ hZ, RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
   (h92 : BaseChangeAdjoints.RelativeDualBaseChangeStatement (B := B) (S := S) (hS := hS))
   (h312 : Properness.PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS)
-  (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ T : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
@@ -107,8 +105,8 @@ set_option maxHeartbeats 1600000 in
 set_option maxRecDepth 8000 in
 set_option synthInstance.maxHeartbeats 400000 in
 include hIN hN
-  hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312 hpt h08GK hps hft
-  hO in
+  hF hA h08IR hTF hTS h08IKp h62 h92 h312 hpt h08GK hps hft
+  in
 /-- **The fibre transform at a quasi-affine `t`, through the unit and counit over `S'`** (GL26,
 proof of Theorem 12.3): in Setup 2.20 with `t : T ⟶ S'` quasi-affine (not necessarily flat) and
 `T` Noetherian, let `K` be pseudo-coherent and relatively perfect over `Y₂`, `η`, `ε` the unit and
@@ -154,7 +152,7 @@ theorem fibre_iff_isIso_pull_unit (hS' : IsNoetherianSpace hZ S') (hT' : IsNoeth
     Supported.isClosedUnderIsomorphisms_qcohDerived _
   -- `L(t')^*K` is quasi-perfect over `Y₂ ×_{S'} T` (Proposition 6.2)
   have h2T := isRelPerfOverSnd_baseChangeKernel h08IR hIN hZ
-    (h44 hZ) hTF hTS hN f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ ht h2
+    hTF hTS hN f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ ht h2
   have hKTm : DminusCoh _ (baseChangeKernel f₁ f₂ t Kq.obj) :=
     Properness.dminusCoh_of_isPseudoCoherent h08IKp hZ hWT
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ Kq.obj
@@ -183,7 +181,7 @@ theorem fibre_iff_isIso_pull_unit (hS' : IsNoetherianSpace hZ S') (hT' : IsNoeth
   -- `Φ_{L(t')^*K}` preserves compact objects, and `Lt_i^*G_i` are compact generators
   have hFc' : ∀ A : (Dqc (pullback f₁ t)).FullSubcategory, SumUniverse.IsCompactAb.{u} A →
       SumUniverse.IsCompactAb.{u} (F'.obj A) :=
-    transform_isCompactAb h312 h08IKp hpt h08GK hps hft hIN hO
+    transform_isCompactAb h312 h08IKp hpt h08GK hps hft hIN
       hZ (pullback.snd f₁ t) (pullback.snd f₂ t) hY₁T hY₂T hWT (isProperHom_snd hf₁)
       (Kernels.isQuasiCompact_of_isProper (isProperHom_snd (isProperHom_snd hf₁)))
       (Kernels.isQuasiSeparated_of_isProper (isProperHom_snd (isProperHom_snd hf₁))) KT
@@ -245,8 +243,8 @@ set_option maxHeartbeats 800000 in
 set_option maxRecDepth 8000 in
 set_option synthInstance.maxHeartbeats 400000 in
 include hIN hN
-  hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312 hpt h08GK hps hft
-  hO h94 hle in
+  hF hA h08IR hTF hTS h08IKp h62 h92 h312 hpt h08GK hps hft
+  h94 hle in
 /-- **Theorem 12.3** (`thm:openness_for_equivalence_fullfaithful_dbcoh`): in Setup 2.20, for
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, `FM(K)` and
 `fm(K)` are open in `|S'|`.  GL26's proof (module docstring): with `η`, `ε` the unit and counit of
@@ -282,9 +280,9 @@ theorem isOpen_FMLocus_and_isOpen_fmLocus : FMLociIsOpenStatement (B := B) (S :=
       hZ f₁ f₂ hS' hf₁ hf₂ hKq hKpc h1
   have hR := fun A hA => h94 hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1 h2 _ e _ adj A hA
   -- the cones of `η_{G₁}`, `ε_{G₂}` lie in `D^b_coh`
-  have hG₁db : DbCoh Y₁ G₁'.obj := perf_le_dbCoh hO hY₁.1 _
+  have hG₁db : DbCoh Y₁ G₁'.obj := perf_le_dbCoh hY₁.1 _
     ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₁ hY₁.1 hY₁.2.1 G₁).1 hG₁.1)
-  have hG₂db : DbCoh Y₂ G₂'.obj := perf_le_dbCoh hO hY₂.1 _
+  have hG₂db : DbCoh Y₂ G₂'.obj := perf_le_dbCoh hY₂.1 _
     ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₂ hY₂.1 hY₂.2.1 G₂).1 hG₂.1)
   obtain ⟨C₁, g₁, k₁, hT₁⟩ := distinguished_cocone_triangle (adj.unit.app G₁').hom
   obtain ⟨C₂, g₂, k₂, hT₂⟩ := distinguished_cocone_triangle (adj.counit.app G₂').hom
@@ -293,8 +291,8 @@ theorem isOpen_FMLocus_and_isOpen_fmLocus : FMLociIsOpenStatement (B := B) (S :=
   -- the fibres, through `Lt_i^*` of the two triangles
   have key := fun x : Representative S' =>
     fibre_iff_isIso_pull_unit
-      hIN hN hF hA h08IR hTF hTS h08IKp h62 h44 h92
-      h312 hpt h08GK hps hft hO hZ f₁ f₂ x.hom hS'
+      hIN hN hF hA h08IR hTF hTS h08IKp h62 h92
+      h312 hpt h08GK hps hft hZ f₁ f₂ x.hom hS'
       (isNoetherianSpace_space hZ x) hf₁ hfl₁ hf₂ hfl₂
       (Points.Representative.isQuasiAffineHom_hom hS'.2.1 x) hY₁ hY₂ hW Kq hKpc h2 hqp hKdb hG₁ hG₂
   have hz₁ : ∀ x : Representative S',

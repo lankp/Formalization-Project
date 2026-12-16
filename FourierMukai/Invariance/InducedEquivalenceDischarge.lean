@@ -87,7 +87,6 @@ theorem isEquivalenceOn_tfae_unconditional : IsEquivalenceOnTFAEStatement (B := 
         B S hS)
     (hF := fieldDual B S hS)
     (h08IK := properness08IK B S hS)
-    (hO := structureSheafQcoh B S hS)
 
 /-- **Remark 2.7** (`rem:rel_perfect_is_free`), unconditional: for `f_i : Y_i ⟶ S'` proper
 morphisms of Noetherian algebraic spaces and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, if `Φ_K` induces an
@@ -144,7 +143,7 @@ theorem dbCoh_of_isEquivalenceOn_transformOver (hZ : B.Contains (⊤_ Scheme.{u}
     {K : D B S hS (pullback f₁ f₂)} (hK : DminusCoh _ K)
     (hΦ : IsEquivalenceOn (Spaces.Dqc Y₁) (Spaces.Dqc Y₂) (transformOver f₁ f₂ K)) :
     DbCoh _ K :=
-  ⟨dbqc_of_isRelativelyPerfect_unconditional _
+  ⟨Spaces.RelPerfect.dbqc_of_isRelativelyPerfect _
       (isRelPerfOver_of_isEquivalenceOn_unconditional B S hS hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hK
         (Or.inl hΦ)).2,
     Properness.isPseudoCoherent_of_dminusCoh (properness08IK B S hS) hZ

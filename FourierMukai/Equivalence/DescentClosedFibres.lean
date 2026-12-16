@@ -41,8 +41,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## What is used
 
-Tagged AxiomMath inputs; the premises `h312` (Proposition 3.12 (3) ⇒ (1)), `h44` (Lemma 4.4),
-`h62` (Proposition 6.2), all proved in `FourierMukaiFull`; `h92` (Lemma 9.2) and `h94`
+Tagged AxiomMath inputs; the premises `h312` (Proposition 3.12 (3) ⇒ (1)), `h62`
+(Proposition 6.2), all proved in `FourierMukaiFull`; `h92` (Lemma 9.2) and `h94`
 (Corollary 9.4: `Φ_{K'}` maps `D^b_coh(Y₂)` into `D^b_coh(Y₁)`, used for `cone(η_P)`, as in
 GL26); Lemma 2.9 (`RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport`) and the
 finite-type representatives of closed points
@@ -176,21 +176,19 @@ variable
   (hTS : Mates.TorIndependentSymmInput B S hS)
   (h08IKp : Properness.Tag08IKInput B S hS)
   (h62 : Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS))
-  (h44 : ∀ hZ, RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
   (h92 : BaseChangeAdjoints.RelativeDualBaseChangeStatement (B := B) (S := S) (hS := hS))
   (h312 : Properness.PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (hle : TensorIsLEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS)
-  (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (h94 : BaseChangeAdjoints.RightAdjointPreservesDbCohStatement B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
 include h312 h08IKp
-  hle hpt hN h08GK hps hft hIN hO
-  h08IR hTF hTS h44 in
+  hle hpt hN h08GK hps hft hIN
+  h08IR hTF hTS in
 /-- **Lemma 10.9 for the fibre at a representative** (`lem:equivalences_induced`): in Setup 2.20
 with `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, and
 `x : Spec k ⟶ S'` a representative, the fibre kernel `L(x')^*K` satisfies the hypotheses of
@@ -217,7 +215,7 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_representative (hS' : IsNoetherianSpace 
   have hT' := isNoetherianSpace_space hZ x
   have hxqa := Points.Representative.isQuasiAffineHom_hom hS'.2.1 x
   exact tfae_fFOrEquivOn_dqc_dbCoh_perf_core h312
-    h08IKp hle hpt hN h08GK hps hft hIN hO
+    h08IKp hle hpt hN h08GK hps hft hIN
     hZ (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom) hT'
     (isNoetherianSpace_of_isProperHom hN hZ _ hT' (isProperHom_snd hf₁))
     (isNoetherianSpace_of_isProperHom hN hZ _ hT' (isProperHom_snd hf₂)) (isProperHom_snd hf₁)
@@ -227,9 +225,9 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_representative (hS' : IsNoetherianSpace 
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (cubeMap f₁
       f₂ x.hom) K hKq) (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback
         (cubeMap f₁ f₂ x.hom) K hKpc)
-    (isRelPerfOverFst_baseChangeKernel h08IR hIN hZ (h44 hZ)
+    (isRelPerfOverFst_baseChangeKernel h08IR hIN hZ
       hTF hTS hN f₁ f₂ x.hom hS' hT' hf₁ hf₂ hfl₂ hxqa h1)
-    (isRelPerfOverSnd_baseChangeKernel h08IR hIN hZ (h44 hZ)
+    (isRelPerfOverSnd_baseChangeKernel h08IR hIN hZ
       hTF hTS hN f₁ f₂ x.hom hS' hT' hf₁ hfl₁ hf₂ hxqa h2)
 
 set_option maxHeartbeats 1600000 in
@@ -237,8 +235,8 @@ set_option maxHeartbeats 1600000 in
 set_option maxRecDepth 8000 in
 set_option synthInstance.maxHeartbeats 400000 in
 include hIN hN
-  hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312
-  hle hpt h08GK hps hft hO
+  hF hA h08IR hTF hTS h08IKp h62 h92 h312
+  hle hpt h08GK hps hft
   h94 in
 /-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`), for fixed data: if
 the fibre transforms at the finite-type representatives of closed points are fully faithful
@@ -303,7 +301,7 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ :
     have : (Dqc (pullback f₂ x.hom)).IsClosedUnderIsomorphisms :=
       Supported.isClosedUnderIsomorphisms_qcohDerived _
     have h2T := isRelPerfOverSnd_baseChangeKernel h08IR hIN hZ
-      (h44 hZ) hTF hTS hN f₁ f₂ x.hom hS' hT' hf₁ hfl₁ hf₂ hxqa h2
+      hTF hTS hN f₁ f₂ x.hom hS' hT' hf₁ hfl₁ hf₂ hxqa h2
     have hKTm : DminusCoh _ (baseChangeKernel f₁ f₂ x.hom K) :=
       Properness.dminusCoh_of_isPseudoCoherent h08IKp hZ hWT
         (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K
@@ -313,8 +311,8 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ :
       (h62 hZ _ hY₂T hWT (isProperHom_snd (isProperHom_snd hf₁)) _ hKTm).1.1 h2T
     -- Lemma 10.9 over `Spec k` (on `D_qc` only: no boundedness of `L(x')^*K` is used)
     have hTl := tfae_fFOrEquivOn_dqc_dbCoh_perf_representative
-      hIN hN h08IR hTF hTS h08IKp h44 h312
-      hle hpt h08GK hps hft hO hZ f₁ f₂ hS' hf₁ hfl₁ hf₂
+      hIN hN h08IR hTF hTS h08IKp h312
+      hle hpt h08GK hps hft hZ f₁ f₂ hS' hf₁ hfl₁ hf₂
       hfl₂ hKq hKpc h1 h2 x
     have hdesc := eq_ff_descent
       hIN hF hA h08IR hTF hTS h92 hZ f₁ f₂ x.hom hY₁ hY₂ hW hY₁T
@@ -372,18 +370,18 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ :
   exact (asIso (adj.counit.app B)).symm
 
 include hIN hN
-  hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312
-  hle hpt h08GK hps hft hO
+  hF hA h08IR hTF hTS h08IKp h62 h92 h312
+  hle hpt h08GK hps hft
   h94 in
 /-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`), as stated, both cases.
-From tagged AxiomMath inputs and the premises `h312`, `h44`, `h62` (proved in
+From tagged AxiomMath inputs and the premises `h312`, `h62` (proved in
 `FourierMukaiFull`), `h92` (Lemma 9.2) and `h94` (Corollary 9.4). -/
 theorem descent_dbCoh_closedFibres : DescentDbCohClosedFibresStatement B S hS :=
   fun hZ _ _ _ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ _ hKq hKpc h1 h2 equiv h => by
     have hc := descent_dbCoh_closedFibres_core
       hIN hN hF hA h08IR hTF hTS
-      h08IKp h62 h44 h92 h312 hle hpt h08GK hps hft
-      hO h94 hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
+      h08IKp h62 h92 h312 hle hpt h08GK hps hft
+      h94 hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
     cases equiv
     · exact hc.1 h
     · exact hc.2 h

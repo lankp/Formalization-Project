@@ -61,9 +61,8 @@ variable (h08GK : Properness.Tag08GKInput B S hS)
   (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS) (hN : Dbcoh.ProperNoetherianInput B S hS)
   (hIN : BaseChange.Tag08INInput B S hS)
-  (hle : RelPerfect.AffinePushIsLEInput B S hS)
 
-include h08GK hps hft hN hIN hle in
+include h08GK hps hft hN hIN in
 /-- **The hypotheses of Theorem 10.13 for `𝓘_{Δ_f}`** (GL26, proof of Theorem 1.7,
 `thm:elliptic_fibration_autoequivalence`): for an elliptic `X`-fibration `f : Y ⟶ X`, the data
 `f₁ = f₂ = f`, `K = 𝓘_{Δ_f}` satisfy the hypotheses of `Statements.DescentAscentTFAEStatement`: `X`
@@ -78,7 +77,7 @@ theorem IsEllipticFibration.descentAscent_hypotheses_diagIdeal {hZ : B.Contains 
   have hfl : IsFlatHom f :=
     (isFlat_iff_forall_isFlatAt B S hS f.hom).2 fun y => (hf.isGorenstein y).1
   have hK := dbCoh_diagIdeal h08GK hps hft hN hZ f hf.isNoetherian_base hf.isProper
-  have h11 := isRelativelyPerfect_fst_snd_diagCone f hIN hle hf.isProper hfl
+  have h11 := isRelativelyPerfect_fst_snd_diagCone f hIN hf.isProper hfl
   exact ⟨hf.isNoetherian_base, hf.isProper, hfl, ((Perfectness.dbqc_iff _).1 hK.1).2, hK.2,
     isRelativelyPerfect_shift _ h11.1 (-1), isRelativelyPerfect_shift _ h11.2 (-1)⟩
 

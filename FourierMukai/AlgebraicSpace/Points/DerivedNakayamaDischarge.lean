@@ -489,13 +489,13 @@ algebraic space exists: the base space of an affine Noetherian `S`
 theorem supp_eq_derivedFibreSupport_unconditional_nonVacuity {hZ : B.Contains (⊤_ Scheme.{u})} (X :
     AlgebraicSpaces B S hS)
     (hN : Spaces.Statements.IsNoetherianSpace hZ X) :
-    Spaces.Dqc X (Spaces.QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X).obj ∧
+    Spaces.Dqc X (Spaces.QuasiPerfect.structureSheafQc X).obj ∧
       ∀ j : ℤ, Spaces.coh X ((DerivedCategory.homologyFunctor
         (Space.Modules.{u, u} B S hS X.1 X.2) j).obj
-          (Spaces.QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X).obj) := by
+          (Spaces.QuasiPerfect.structureSheafQc X).obj) := by
   have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
     ⟨hN.2.2⟩
-  let O := Spaces.QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X
+  let O := Spaces.QuasiPerfect.structureSheafQc X
   refine ⟨O.property, fun n => ⟨O.property n, ?_⟩⟩
   by_cases hn : n = 0
   · subst hn

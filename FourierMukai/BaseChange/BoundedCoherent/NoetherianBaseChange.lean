@@ -56,10 +56,9 @@ arrow is the base change of `s`, hence flat and surjective; so Proposition 4.6
 
 ## Hypotheses
 
-`h44 : RelPerfect.QuasiAffinePushReflectsBoundedStatement` (GL26 Lemma 4.4 for quasi-affine
-morphisms) is proved in `FourierMukaiFull`; in `FourierMukaiSpaces` it is a hypothesis.  AxiomMath
-inputs: those of `FourierMukai/BaseChange/BoundedCoherent/QuasiAffineBaseChange.lean` and of
-`RelPerfect.isRelativelyPerfect_of_pull_of_isPullback`, and
+GL26 Lemma 4.4 for quasi-affine morphisms is `RelPerfect.pushReflectsBounded_of_isQuasiAffineHom`.
+AxiomMath inputs: those of `FourierMukai/BaseChange/BoundedCoherent/QuasiAffineBaseChange.lean` and
+of `RelPerfect.isRelativelyPerfect_of_pull_of_isPullback`, and
 `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`.
 
 ## Non-vacuity
@@ -69,7 +68,8 @@ inputs: those of `FourierMukai/BaseChange/BoundedCoherent/QuasiAffineBaseChange.
 
 noncomputable section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open AlgebraicGeometry.Space hiding yonedaSpace
 
 namespace RelativeFM.Spaces.Dbcoh
 
@@ -192,12 +192,11 @@ section Corollary
 variable
   (h08IR : Mates.Tag08IRInput B S hS) (hIN : BaseChange.Tag08INInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h44 : QuasiAffinePushReflectsBoundedStatement B S hS hZ)
   (htor : Mates.TorIndependentOfFlatInput B S hS) (hsymm : Mates.TorIndependentSymmInput B S hS)
   (hN : ProperNoetherianInput B S hS)
   {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
-include h08IR hIN h44 htor hsymm hN
+include h08IR hIN hZ htor hsymm hN
   in
 /-- **Corollary 6.18, over `Y₁`** (`cor:noetherian_base_change_for_relative_perfectness`): let
 `t : T ⟶ S'` be a morphism of Noetherian algebraic spaces, `f₁ : Y₁ ⟶ S'` proper and
@@ -215,11 +214,11 @@ theorem isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetheri
   exact isRelPerfOverFst_baseChangeKernel_of_cover f₁ f₂ t s
     (isFlat_of_isEtale B S hS hsét) hssurj hK.1
     (isRelPerfOverFst_baseChangeKernel h08IR hIN hZ
-      h44 htor hsymm hN f₁ f₂ (s ≫ t) hS'
+      htor hsymm hN f₁ f₂ (s ≫ t) hS'
       (isNoetherianSpace_yonedaSpace_of_isEtale hZ hT U hU s hsét) hf₁ hf₂ hfl₂
       (Points.isQuasiAffineHom_of_isQuasiAffine hZ hS'.2.1 U hqa (s ≫ t)) hK)
 
-include h08IR hIN h44 htor hsymm hN
+include h08IR hIN hZ htor hsymm hN
   in
 /-- **Corollary 6.18, over `Y₂`** (`cor:noetherian_base_change_for_relative_perfectness`): let
 `t : T ⟶ S'` be a morphism of Noetherian algebraic spaces, `f₁ : Y₁ ⟶ S'` proper and flat and
@@ -237,11 +236,11 @@ theorem isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetheri
   exact isRelPerfOverSnd_baseChangeKernel_of_cover f₁ f₂ t s
     (isFlat_of_isEtale B S hS hsét) hssurj hK.1
     (isRelPerfOverSnd_baseChangeKernel h08IR hIN hZ
-      h44 htor hsymm hN f₁ f₂ (s ≫ t) hS'
+      htor hsymm hN f₁ f₂ (s ≫ t) hS'
       (isNoetherianSpace_yonedaSpace_of_isEtale hZ hT U hU s hsét) hf₁ hfl₁ hf₂
       (Points.isQuasiAffineHom_of_isQuasiAffine hZ hS'.2.1 U hqa (s ≫ t)) hK)
 
-include h08IR hIN h44 htor hsymm hN
+include h08IR hIN hZ htor hsymm hN
   in
 /-- **Corollary 6.18** (`cor:noetherian_base_change_for_relative_perfectness`), as stated
 (`Statements.IsRelPerfOverBaseChangeKernelStatement`): for `t : T ⟶ S'` a morphism of Noetherian
@@ -254,10 +253,10 @@ theorem isRelPerfOver_baseChangeKernel_of_isNoetherianSpace : IsRelPerfOverBaseC
   fun _ _ _ _ _ f₁ f₂ t hS' hT hf₁ hf₂ =>
     ⟨fun hfl₂ _ _ hK => isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace
         h08IR hIN hZ
-        h44 htor hsymm hN f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hK,
+        htor hsymm hN f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hK,
       fun hfl₁ _ _ hK => isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace
           h08IR hIN hZ
-        h44 htor hsymm hN f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hK⟩
+        htor hsymm hN f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hK⟩
 
 end Corollary
 

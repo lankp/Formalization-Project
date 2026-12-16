@@ -65,8 +65,8 @@ None: Stacks 03WN, used through Lemma 2.18, is AxiomMath's `IsQuasiAffineHom.com
 
 noncomputable section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-  CategoryTheory.OverShriek
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry CategoryTheory.OverShriek
+open AlgebraicGeometry.Space hiding yonedaSpace
 
 namespace RelativeFM.Spaces.Points
 

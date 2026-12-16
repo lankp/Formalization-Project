@@ -96,8 +96,7 @@ private theorem homEquiv_map_eq {C D : Type*} [Category* C] [Category* D] {L : C
 
 /-- **Morphisms from `Rj_*M` to an object supported off the image of `j` vanish**, for `j` an
 open immersion with closed image (Stacks 08GG (1)(a), 0AFJ, 08GF). -/
-theorem hom_push_eq_zero
-    (hj : IsOpenImmersion B S hS j.hom)
+theorem hom_push_eq_zero (hj : IsOpenImmersion B S hS j.hom)
     (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom)))
     (M : D B S hS U)
     {N : D B S hS X}
@@ -260,7 +259,6 @@ end OpenClosed
 /-! ### Lemma 2.22 -/
 
 section Lemma222
-
 
 variable {hZ : B.Contains (⊤_ Scheme.{u})}
 

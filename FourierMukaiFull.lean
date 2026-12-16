@@ -114,7 +114,7 @@ import FourierMukai.Reflexivity.InvolutionDischarge
 import FourierMukai.RelativelyPerfect.Discharge
 import FourierMukai.RelativelyQuasiPerfect.AdjointDischarge
 import FourierMukai.RelativelyQuasiPerfect.BoundedNonVacuity
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.Discharge
+import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 import FourierMukai.RelativelyQuasiPerfect.PreservationDischarge
 import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackDischarge
@@ -128,6 +128,7 @@ import FourierMukai.AlgebraicSpace.Coherence.NonVacuity
 import FourierMukai.BaseChange.Adjoints.AdjointKernel
 import FourierMukai.BaseChange.Adjoints.RightAdjointPullback
 import FourierMukai.Equivalence.Cube
+import FourierMukai.Reflexivity.DplusCoh
 import FourierMukai.Reflexivity.Involution
 import FourierMukai.Reflexivity.NonVacuity
 import FourierMukai.AlgebraicSpace.Conservative.Flat
@@ -226,13 +227,11 @@ import FourierMukai.PreferredEquivalence.Qcqs
 import FourierMukai.PreferredEquivalence.Support
 import FourierMukai.Reflexivity.Basic
 import FourierMukai.Reflexivity.EtaleLocal
-import FourierMukai.Reflexivity.Inputs
 import FourierMukai.Reflexivity.Pullback
 import FourierMukai.Reflexivity.QcBridge
 import FourierMukai.Reflexivity.RelativeDualizingBounded
 import FourierMukai.RelativelyPerfect.Bounded
 import FourierMukai.RelativelyPerfect.FiniteTorDimension
-import FourierMukai.RelativelyPerfect.Inputs
 import FourierMukai.RelativelyPerfect.Locality
 import FourierMukai.RelativelyPerfect.QuasicoherentBound
 import FourierMukai.RelativelyPerfect.NonVacuity

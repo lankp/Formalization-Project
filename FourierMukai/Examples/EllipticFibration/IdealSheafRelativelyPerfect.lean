@@ -49,7 +49,7 @@ Stacks 06UQ (`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategor
 (`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`), 08IN
 (`BaseChange.Tag08INInput`), the exactness of flat pullback on cohomology
 (`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`) and Stacks 08F7/073H
-(`RelPerfect.AffinePushIsLEInput`).
+(`AlgebraicGeometry.Space.isLE_rightDerived_modulePushforward_of_isAffineHom`).
 Every other AxiomMath result used (Stacks 07U2, 03WI) is in the `FourierMukaiSpaces` import closure.
 -/
 
@@ -88,7 +88,6 @@ theorem isAffineHom_diagonal (hf : IsProperHom f) :
 /-! ### Lemma 11.1 -/
 
 variable (hIN : Tag08INInput B S hS)
-  (hle : AffinePushIsLEInput B S hS)
 
 /-- **`C_f ∈ D_qc(Y ×_X Y)`** for `f` separated (e.g. proper). -/
 theorem dqc_diagCone (hf : IsProperHom f) : Dqc (pullback f f) (diagCone f) := by
@@ -106,7 +105,7 @@ def diagPullIsoOf (r : pullback f f ⟶ Y) (hr : pullback.diagonal f ≫ r = �
   (pullComp B S hS (pullback.diagonal f) r).symm ≪≫ eqToIso (by rw [hr]) ≪≫
     (canon B S hS).idIso Y
 
-include hIN hle in
+include hIN in
 /-- **`C_f` is relatively perfect over `r`** for a flat `r : Y ×_X Y ⟶ Y` with `Δ_f ≫ r = 𝟙`
 (either projection), `f` separated (e.g. proper).  The proof of Lemma 11.1 (module docstring). -/
 theorem isRelativelyPerfect_diagCone (hf : IsProperHom f) (r : pullback f f ⟶ Y)
@@ -129,11 +128,11 @@ theorem isRelativelyPerfect_diagCone (hf : IsProperHom f) (r : pullback f f ⟶ 
         (push Δ).mapIso ((tensorLeftUnitor Y).app _)).symm ?_
     obtain ⟨⟨a, b, ha, hb⟩, hq⟩ := (Perfectness.dbqc_iff _).1 hA'
     exact (Perfectness.dbqc_iff _).2 ⟨⟨a, b, isGE_push Δ _ a ha,
-      isLE_push_of_isAffineHom hle Δ (isAffineHom_diagonal f hf) _ hq b hb⟩,
+      isLE_push_of_isAffineHom Δ (isAffineHom_diagonal f hf) _ hq b hb⟩,
       AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS _
         (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) _ hq⟩
 
-include hIN hle in
+include hIN in
 /-- **Lemma 11.1** (`lem:ideal_sheaf_relatively_perfect`).  Let `f : Y ⟶ X` be a proper flat
 morphism of algebraic spaces and `C_f` the cone of the unit `𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y`.  Then
 `C_f` is relatively perfect for both projections `p, q : Y ×_X Y ⟶ Y`.  Inputs: Stacks 06UQ, 08F4,
@@ -146,9 +145,9 @@ uses only that `f` is separated and flat.  The statement as printed is
 theorem isRelativelyPerfect_fst_snd_diagCone (hf : IsProperHom f) (hfl : IsFlatHom f) :
     IsRelativelyPerfect (pullback.fst f f) (diagCone f) ∧
       IsRelativelyPerfect (pullback.snd f f) (diagCone f) :=
-  ⟨isRelativelyPerfect_diagCone f hIN hle hf _
+  ⟨isRelativelyPerfect_diagCone f hIN hf _
       (isFlat_of_isPullback' (IsPullback.of_hasPullback f f).flip hfl) (pullback.diagonal_fst f),
-    isRelativelyPerfect_diagCone f hIN hle hf _
+    isRelativelyPerfect_diagCone f hIN hf _
       (isFlat_of_isPullback' (IsPullback.of_hasPullback f f) hfl) (pullback.diagonal_snd f)⟩
 
 end RelativeFM.Spaces.Elliptic

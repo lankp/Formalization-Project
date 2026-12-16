@@ -53,9 +53,10 @@ AxiomMath theorems tagged elsewhere:
 `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`, `BaseChange.Tag08INInput`,
 `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`,
-`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`, `QuasiPerfect.QcohTruncLEInput`
-(0E56), `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
-`QuasiPerfect.Tag09JBInput`,
+`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.qcohDerived_truncLE` (0E56),
+`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
+`AlgebraicGeometry.Space.isPerfect_derivedTensorProductFunctor_obj_obj`,
 `AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect`,
 `Properness.PerfectTensorPseudoCoherentInput`.
 -/
@@ -95,8 +96,6 @@ def sheafHomTensorIsoApp {X : AlgebraicSpaces B S hS} (A B' C : D B S hS X) :
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
   (h08IN : BaseChange.Tag08INInput B S hS)
-  (htr : QcohTruncLEInput B S hS)
-  (h09JB : Tag09JBInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
 
 /-- A perfect object on a quasi-compact space is bounded below: `P ≅ P ⊗^L 𝒪` and `P ⊗^L -` shifts
@@ -116,20 +115,19 @@ theorem exists_isGE_of_perf {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactS
       ((smallEtaleDerivedTensorProduct B S hS X).unitIso P).symm)
 
 variable {hZ} in
-include htr in
 /-- **`f^× P ∈ D^+_qc(Y)` for `P` perfect** (Stacks 0E56): `P` is bounded below
 (`exists_isGE_of_perf`) and `f^×` shifts lower bounds by a constant
 (`QuasiPerfect.upperTimes_isGE`), for `f` as in Stacks 0E55 with quasi-compact target. -/
 theorem dplusQc_upperTimes_obj_of_perf {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) (P : (Dqc X).FullSubcategory)
     (hP : Perf X P.obj) : DplusQc Y ((upperTimes f hf).obj P).obj := by
-  obtain ⟨N, hN⟩ := upperTimes_isGE htr f hf hXqc
+  obtain ⟨N, hN⟩ := upperTimes_isGE f hf hXqc
   obtain ⟨a, ha⟩ := exists_isGE_of_perf hXqc hP
   exact ⟨⟨a - N, fun i hi => DerivedCategory.isZero_of_isGE _ (a - N) i hi (hX := hN P a ha)⟩,
     ((upperTimes f hf).obj P).property⟩
 
 variable {hZ} in
-include h08IN htr h09JB hpt in
+include h08IN hpt in
 /-- **Lemma 5.10** (`lem:Ballard_relative_perf_implies_dual_is_such`): let `f : Y ⟶ X` be a
 morphism of quasi-compact quasi-separated algebraic spaces (`IsQcqsHom hZ f`, `X`
 quasi-compact) and `E` an `f`-quasi-perfect pseudo-coherent complex on `Y`.  Then
@@ -142,7 +140,7 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf {Y X : AlgebraicSpaces B S
   set L := ((upperTimes f hf).obj P).obj with hLdef
   -- `f^× P ∈ D^+_qc(Y)`
   have hLplus : DplusQc Y L :=
-    dplusQc_upperTimes_obj_of_perf htr f hf hXqc P hP
+    dplusQc_upperTimes_obj_of_perf f hf hXqc P hP
   refine ⟨sheafHomObj_mem_Dqc_of_isPseudoCoherent hpc hLplus, fun Q hQ => ?_⟩
   -- coherators of `X` and `Y`
   let adjX := coheratorAdj hZ X hXqc hf.tgtQs
@@ -173,7 +171,7 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf {Y X : AlgebraicSpaces B S
     tensorQcRightAdjointObjIsoSheafHomObjOfDqc adjX K (tensorQcRightQcHomAdj adjX K) P
       (sheafHomObj_mem_Dqc_of_perfect hK P.property)
   have hfin : Perf X (sheafHomObj K.obj P.obj) :=
-    RingedSite.IsPerfect.of_iso _ (perf_tensorObj h09JB hP (perf_dual hK))
+    RingedSite.IsPerfect.of_iso _ (perf_tensorObj hP (perf_dual hK))
       ((sheafHomIsoTensorDualRight K.obj hK).app P.obj).symm
   exact RingedSite.IsPerfect.of_iso _ hfin
     (e₄.symm ≪≫ e₃.symm ≪≫ (push f).mapIso e₂ ≪≫ e₁.symm)

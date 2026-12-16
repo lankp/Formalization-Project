@@ -168,20 +168,18 @@ theorem hasFiniteFlatDimension_of_perf
 
 /-- **Proposition 3.12, (2) ⇒ (3)** (`prop:perfectness2` ⇒ `prop:perfectness3`), by Lemma 3.1:
 `Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`. -/
-theorem tensorPointBounded_of_hasFiniteFlatDimension
-    (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem tensorPointBounded_of_hasFiniteFlatDimension (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (h : HasFiniteFlatDimension X E) :
     TensorPointBounded X E := fun x =>
-  h.2 _ (dbqc_push_representative_unitD hO hZ hXqs x)
+  h.2 _ (dbqc_push_representative_unitD hZ hXqs x)
 
 /-- **Proposition 3.12, (3) ⇒ (4)** (`prop:perfectness3` ⇒ `prop:perfectness4`), by
 Lemma 3.3. -/
-theorem fibreBounded_of_tensorPointBounded
-    (h08IN : BaseChange.Tag08INInput B S hS)
-    (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem fibreBounded_of_tensorPointBounded (h08IN : BaseChange.Tag08INInput B S hS)
+    (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hE : Dqc X E)
     (h : TensorPointBounded X E) : FibreBounded X E := fun x =>
-  dbqc_pull_representative_of_dbqc_tensorObj_push h08IN hO hZ hXqs x hE (h x)
+  dbqc_pull_representative_of_dbqc_tensorObj_push h08IN hZ hXqs x hE (h x)
 
 /-- **Proposition 3.12, (4) ⇒ (4')** (`prop:perfectness4` ⇒ `prop:perfectness4_some`). -/
 theorem fibreBoundedSome_of_fibreBounded (h : FibreBounded X E) : FibreBoundedSome X E := fun p =>
@@ -213,19 +211,16 @@ theorem homBounded_of_perf
     ((hasFiniteFlatDimension_of_perf hXqc (perf_dual hE)).2 A hA)
 
 /-- **Proposition 3.12, (5) ⇒ (6)** (`prop:perfectness5` ⇒ `prop:perfectness6`), by Lemma 3.1. -/
-theorem homPointBounded_of_homBounded
-    (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem homPointBounded_of_homBounded (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (h : HomBounded X E) :
     HomPointBounded X E := fun x =>
-  h _ (dbqc_push_representative_unitD hO hZ hXqs x)
+  h _ (dbqc_push_representative_unitD hZ hXqs x)
 
 /-- **A perfect object has uniformly bounded derived fibres**: on a quasi-compact
 quasi-separated `X`, a perfect `E` has a lower bound for `Li^*E` independent of the
 representative `i` (the uniform bound `c` of `P ⊗^L -`, the projection formula, and the
 reflection of lower bounds by `Ri_*`). -/
-theorem fibreUniformlyBoundedBelow_of_perf
-    (h08IN : BaseChange.Tag08INInput B S hS)
-    (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
+theorem fibreUniformlyBoundedBelow_of_perf (h08IN : BaseChange.Tag08INInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hE : Perf X E) :
     FibreUniformlyBoundedBelow X E := by
@@ -236,7 +231,7 @@ theorem fibreUniformlyBoundedBelow_of_perf
   have h0 : ((push x.hom).obj (unitD x.space)).IsGE 0 := isGE_push x.hom _ 0 inferInstance
   have h1 : (tensorObj E ((push x.hom).obj (unitD x.space))).IsGE (0 + c) := hc _ 0 h0
   have h2 : ((push x.hom).obj ((pull x.hom).obj E)).IsGE (0 + c) :=
-    DerivedCategory.TStructure.t.isGE_of_iso (projectionIso h08IN hO hZ hXqs x E hEq) (0 + c)
+    DerivedCategory.TStructure.t.isGE_of_iso (projectionIso h08IN hZ hXqs x E hEq) (0 + c)
   exact isGE_of_isGE_push x.hom (isAffineHom_representative hZ hXqs x)
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E
       hEq) (0 + c) h2
@@ -262,14 +257,12 @@ theorem perf_of_fibreUniformlyBoundedBelow
 representatives of all points are bounded below by a common bound.  This is GL26's (1) ⟺ (4)
 with the bound in (4) taken uniform in the point; that the pointwise bounds of GL26's (4) can be
 made uniform is the open step (module docstring). -/
-theorem isPerfect_iff_fibreUniformlyBoundedBelow
-    (h08IN : BaseChange.Tag08INInput B S hS)
-    (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
+theorem isPerfect_iff_fibreUniformlyBoundedBelow (h08IN : BaseChange.Tag08INInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hE : Dbqc X E) (hpc : IsPseudoCoherent X E) :
     Perf X E ↔ FibreUniformlyBoundedBelow X E :=
-  ⟨fibreUniformlyBoundedBelow_of_perf h08IN hO hZ hXqc hXqs,
+  ⟨fibreUniformlyBoundedBelow_of_perf h08IN hZ hXqc hXqs,
     perf_of_fibreUniformlyBoundedBelow hXqc hE hpc⟩
 
 /-- **Lemma 3.4** (`lem:45`) **with a uniform bound**: on a quasi-compact `X`, a pseudo-coherent

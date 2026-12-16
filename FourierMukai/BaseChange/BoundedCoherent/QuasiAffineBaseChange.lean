@@ -7,7 +7,12 @@ import FourierMukai.BaseChange.BoundedCoherent.TorIndependent
 import FourierMukai.RelativelyPerfect.Locality
 import FourierMukai.BaseChange.Properness.PerfectnessCoincide
 import FourierMukai.RelativelyQuasiPerfect.Preservation
-import FourierMukai.Mates.TensorBraiding
+import FourierMukai.BaseChange.Inputs
+import FourierMukai.BaseChange.TorIndependence
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
+import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
 import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
@@ -59,9 +64,9 @@ on `D^b_coh` (resp. on `Perf`).
 
 ## Hypotheses
 
-* `h44 : RelPerfect.QuasiAffinePushReflectsBoundedStatement` (GL26 Lemma 4.4 for quasi-affine
-  morphisms) and `h312 : Properness.PerfOfTensorPointBoundedStatement` (GL26 Proposition 3.12, (3) ⇒
-  (1)) are proved in `FourierMukaiFull`; in `FourierMukaiSpaces` they are hypotheses.
+* `h312 : Properness.PerfOfTensorPointBoundedStatement` (GL26 Proposition 3.12, (3) ⇒ (1)) is
+  proved in `FourierMukaiFull`; here it is a hypothesis.  GL26 Lemma 4.4 for quasi-affine
+  morphisms is `RelPerfect.pushReflectsBounded_of_isQuasiAffineHom`.
 * Over `Y₁` only `f₂` flat is used, over `Y₂` only `f₁` flat;
   `fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom` is stated in Setup 2.20.
 * AxiomMath inputs: those of `RelPerfect.isRelativelyPerfect_pull_of_isQuasiAffineHom`, with Stacks
@@ -123,7 +128,7 @@ variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
 include h08IR hIN in
 /-- **Proposition 4.5** (`prop:relative_perfect_smooth_locality_ascent`) **for a tor-independent
-square, from Lemma 4.4** (`RelPerfect.QuasiAffinePushReflectsBoundedStatement`): let `f : Y ⟶ X` be
+square, from Lemma 4.4** (`RelPerfect.pushReflectsBounded_of_isQuasiAffineHom`): let `f : Y ⟶ X` be
 a morphism of quasi-compact quasi-separated algebraic spaces, `s : U ⟶ X` a quasi-affine morphism
 from a quasi-compact quasi-separated algebraic space, Tor independent of `f`, and `s' : W ⟶ Y`,
 `f' : W ⟶ U` the fibered square.  If `E` is `f`-perfect, then `L(s')^*E` is `f'`-perfect.
@@ -131,8 +136,6 @@ from a quasi-compact quasi-separated algebraic space, Tor independent of `f`, an
 GL26 states Proposition 4.5 for `s` flat (then `s`, `f` are Tor independent); flatness is not
 needed (module docstring). -/
 theorem isRelativelyPerfect_pull_of_torIndependent_of_isQuasiAffineHom
-    (h44 : QuasiAffinePushReflectsBoundedStatement B S
-    hS hZ)
     {Y X U W : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (s : U ⟶ X) {s' : W ⟶ Y} {f' : W ⟶ U} (sq : IsPullback s' f' f s)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
@@ -151,7 +154,8 @@ theorem isRelativelyPerfect_pull_of_torIndependent_of_isQuasiAffineHom
   have hs'qa : Statements.IsQuasiAffineHom s' := IsQuasiAffineHom.of_isPullback sq' hsqa
   exact isRelativelyPerfect_pull_of_torIndependent h08IR hIN f s sq
     hsqc hsqs hXqc hTor
-    (h44 s' ⟨(AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) Y.2 hYqc _
+    (RelPerfect.pushReflectsBounded_of_isQuasiAffineHom hZ s'
+      ⟨(AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) Y.2 hYqc _
       hs'qc,
       isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ W.2 hYqs hs'qs, hYqs, hs'qc,
       hs'qs⟩ hYqc hs'qa) hE
@@ -167,12 +171,11 @@ open RelativeFM.Spaces.Perfectness RelativeFM.Spaces.Properness
 variable
   (h08IR : Mates.Tag08IRInput B S hS) (hIN : BaseChange.Tag08INInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h44 : QuasiAffinePushReflectsBoundedStatement B S hS hZ)
   (htor : Mates.TorIndependentOfFlatInput B S hS) (hsymm : Mates.TorIndependentSymmInput B S hS)
   (hN : ProperNoetherianInput B S hS)
   {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
-include h08IR hIN h44 htor hsymm hN in
+include hZ h08IR hIN htor hsymm hN in
 /-- **Quasi-affine base change of relative perfectness, over `Y₁`** (GL26 Theorem 6.16,
 `thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine`, (1) ⇒ (2); the first step of
 Lemma 6.14).  Let `t : T ⟶ S'` be a quasi-affine morphism of Noetherian algebraic spaces,
@@ -194,13 +197,13 @@ theorem isRelPerfOverFst_baseChangeKernel (hS' : IsNoetherianSpace hZ S')
   have hfl : IsFlatHom (pullback.fst f₁ f₂) :=
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂).flip hfl₂
   exact isRelativelyPerfect_pull_of_torIndependent_of_isQuasiAffineHom
-      h08IR hIN hZ h44
+      h08IR hIN hZ
     (pullback.fst f₁ f₂) (pullback.fst f₁ t) (isPullback_cubeMap_fst f₁ f₂ t) hW.1 hW.2.1 hY₁.1
     hY₁.2.1 hU.1 hU.2.1 (hsymm (htor (pullback.fst f₁ f₂) (pullback.fst f₁ t) hfl))
     (IsQuasiAffineHom.of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f₁ t).flip) ht) hK
 
-include h08IR hIN h44 htor hsymm hN in
+include hZ h08IR hIN htor hsymm hN in
 /-- **Quasi-affine base change of relative perfectness, over `Y₂`**: let `t : T ⟶ S'` be a
 quasi-affine morphism of Noetherian algebraic spaces, `f₁ : Y₁ ⟶ S'` proper and flat and
 `f₂ : Y₂ ⟶ S'` proper.  If `K` is relatively perfect over `Y₂`, then `L(t')^*K` is relatively
@@ -217,7 +220,7 @@ theorem isRelPerfOverSnd_baseChangeKernel (hS' : IsNoetherianSpace hZ S')
   have hfl : IsFlatHom (pullback.snd f₁ f₂) :=
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂) hfl₁
   exact isRelativelyPerfect_pull_of_torIndependent_of_isQuasiAffineHom
-      h08IR hIN hZ h44
+      h08IR hIN hZ
     (pullback.snd f₁ f₂) (pullback.fst f₂ t) (isPullback_cubeMap_snd f₁ f₂ t) hW.1 hW.2.1 hY₂.1
     hY₂.2.1 hU.1 hU.2.1 (hsymm (htor (pullback.snd f₁ f₂) (pullback.fst f₂ t) hfl))
     (IsQuasiAffineHom.of_isPullback
@@ -231,10 +234,9 @@ variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (hpt : PerfectTensorPseudoCoherentInput B S hS)
   (h08GK : Tag08GKInput B S hS) (hps : ProperFiniteTypeSupportInput B S hS)
   (hft : CoherentFiniteTypeInput B S hS)
-  (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
 
-include h08IR hIN h44 htor hsymm hN h312
-  h08IKp hle hpt h08GK hps hft hO in
+include hZ h08IR hIN htor hsymm hN h312
+  h08IKp hle hpt h08GK hps hft in
 /-- **Lemma 6.14** (`lem:induced_dbcoh_perf_preservation_upon_pullback_with_t_affine`).  In
 Setup 2.20 (`setup:fm_cube_pullback`: `t : T ⟶ S'` a morphism of Noetherian algebraic spaces,
 `f_i : Y_i ⟶ S'` proper and flat) with `t` quasi-affine, let `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`.  If `K`
@@ -244,8 +246,8 @@ is relatively perfect over `Y₁` (resp. over `Y₂`), then `Φ_{L(t')^*K}` rest
 
 As stated in GL26, with GL26's proof (module docstring): `L(t')^*K` is relatively perfect over
 `Y_i ×_{S'} T` (`isRelPerfOverFst_baseChangeKernel`, `isRelPerfOverSnd_baseChangeKernel`), then
-Proposition 6.8 (1) ⇒ (2), resp. Lemma 5.7 and Proposition 5.6 (1) ⇒ (2).  `h44` (Lemma 4.4) and
-`h312` (Proposition 3.12 (3) ⇒ (1)) are proved in `FourierMukaiFull`. -/
+Proposition 6.8 (1) ⇒ (2), resp. Lemma 5.7 and Proposition 5.6 (1) ⇒ (2).  `h312`
+(Proposition 3.12 (3) ⇒ (1)) is proved in `FourierMukaiFull`. -/
 theorem fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom (hS' : IsNoetherianSpace hZ S')
     (hT : IsNoetherianSpace hZ T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
@@ -268,7 +270,7 @@ theorem fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom (hS' : IsNoe
       h08GK hps hft hZ (pullback.snd f₁ t) (pullback.snd f₂ t) hT (isProperHom_snd hf₁)
       (isProperHom_snd hf₂) hK'q hK'pc
       (isRelPerfOverFst_baseChangeKernel h08IR hIN hZ
-        h44 htor hsymm hN f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h)
+        htor hsymm hN f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h)
       A hA
   · have hX := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₂ t) hT (isProperHom_snd hf₂)
     have hp : IsProperHom (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) :=
@@ -276,9 +278,9 @@ theorem fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom (hS' : IsNoe
     have hY := isNoetherianSpace_of_isProperHom hN hZ _ hX hp
     have hq := isQuasiPerfect_of_isRelativelyPerfect_of_perfOfTensorPointBounded h312 h08IKp h08GK
         hps hft hpt
-      hIN hO hZ _ hX hY hp hK'pc
+      hIN hZ _ hX hY hp hK'pc
       (isRelPerfOverSnd_baseChangeKernel h08IR hIN hZ
-        h44 htor hsymm hN f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h)
+        htor hsymm hN f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h)
     exact QuasiPerfectRest.perf_transformOver_obj_of_isQuasiPerfect_snd (pullback.snd f₁ t)
         (pullback.snd f₂ t) hq A hA
 

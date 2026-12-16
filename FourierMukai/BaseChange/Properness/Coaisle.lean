@@ -10,6 +10,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.Limits.DescendingFiniteTypeLimitI
 import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullbackBounded
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DetectingBoundedAbove
 
 /-!
 # GL26 Lemma 6.1 (`lem:boundedness_via_coaisle`) over algebraic spaces
@@ -47,8 +48,9 @@ This is GL26's argument (which uses Lemma A.9 in the same way).
 
 *(2) ⇒ (1)*, `D^-`: the objects `H` with `Hom(H[-t], E) = 0` for `t ≫ 0` form a triangulated
 subcategory (`highHomVanishing`), so it contains the thick envelope of `G`, which is every compact
-object (Stacks 0GFD with 0AED); then Stacks 0GFH ((7) ⇒ (1), `QuasiPerfect.Tag0GFHInput`) gives
-`E ∈ D^-`.  GL26 says only "similarly"; this is the argument via 0GFH which GL26 cites.
+object (Stacks 0GFD with 0AED); then Stacks 0GFH ((7) ⇒ (1),
+`AlgebraicGeometry.Space.exists_isLE_of_highHomVanishingOnCompact`) gives `E ∈ D^-`.  GL26 says only
+"similarly"; this is the argument via 0GFH which GL26 cites.
 
 ## Rendering
 
@@ -62,7 +64,8 @@ object (Stacks 0GFD with 0AED); then Stacks 0GFH ((7) ⇒ (1), `QuasiPerfect.Tag
 
 Tagged AxiomMath inputs only: those of Lemma A.9
 (`Supported.detectsBelowUniformly_standardTStructure`: 08F3, the direct-sum remark before 0AED,
-0GFD, and the supported 0GFI) and, for the `D^-` clause, `QuasiPerfect.Tag0GFHInput` (Stacks 0GFH),
+0GFD, and the supported 0GFI) and, for the `D^-` clause,
+`AlgebraicGeometry.Space.exists_isLE_of_highHomVanishingOnCompact` (Stacks 0GFH),
 `AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject` (Stacks 09MB), and 0AED, 0GFD.
 -/
 
@@ -242,7 +245,6 @@ theorem homShiftNeg_eq_zero_of_isLE
 `D_{qc,|X|}(X)`) and `E ∈ D_qc(X)`: `E ∈ D^-_qc(X)` iff there is `i ≥ 0` with `Hom(G[-t], E) = 0`
 for every `t ≥ i`.  Proof: module docstring (Stacks 09MB, and 0GFH for the converse). -/
 theorem exists_isLE_iff_hom_shift_neg_eq_zero
-    (h0GFH : QuasiPerfect.Tag0GFHInput B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (G : DqcZ X Set.univ) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G)
@@ -262,7 +264,8 @@ theorem exists_isLE_iff_hom_shift_neg_eq_zero
     have hle := triangEnvelope_le_highHomVanishing E (G := G) ⟨i, hi⟩
     let ι := ιZ X Set.univ
     have hι := fullyFaithfulιZ X Set.univ
-    obtain ⟨b, hb⟩ := h0GFH hZ X hXqc hXqs E.obj fun P hP => by
+    obtain ⟨b, hb⟩ := Space.exists_isLE_of_highHomVanishingOnCompact X hXqc hXqs E.obj fun P hP =>
+      by
       let P' : DqcZ X Set.univ := ⟨P, fun _ => Set.subset_univ _⟩
       have hP' : IsCompactObject.{u} P' :=
         (isCompactObject_iff_isCompactObject_obj (quasicoherentDerivedSupportedOn X Set.univ).ι

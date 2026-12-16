@@ -79,7 +79,6 @@ def pushTensorQcHomDualizingAdjPullTensor_unconditional {Y X : AlgebraicSpaces B
       Spaces.pullQc f ⋙ Spaces.tensorQc E :=
   QuasiPerfectRest.pushTensorQcHomDualizingAdjPullTensor
     (h08IN := tag08IN B S hS)
-    (htr := qcohTruncLE B S hS) (h09JB := tag09JB B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS)
     f hf hXqc adjY E hE hEpc
 

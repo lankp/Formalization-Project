@@ -47,9 +47,9 @@ A.7 is proved here for a quasi-affine `f` given with a factorization `f = j ≫ 
 conservative on `D_qc`
 (`isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative`): GL26's Lemma 3.2 is
 unconditional only in `FourierMukaiFull`
-(`isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`, Stacks 081X and 086S, whose modules are
-outside the `FourierMukaiSpaces` import
-closure), where the unconditional form is assembled.
+(`Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`, Stacks 081X and 086S, whose
+modules are outside the `FourierMukaiSpaces` import closure), where the unconditional form is
+assembled.
 
 ## Assumptions
 

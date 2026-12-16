@@ -91,8 +91,8 @@ satisfiable.
 * `fFOrEquivOn_conj`: identity functors and `𝟭 ⋙ F ⋙ 𝟭 ≅ F`.
 
 The premises `Properness.PerfOfTensorPointBoundedStatement`,
-`RelPerfect.QuasiAffinePushReflectsBoundedStatement`,
-`RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional` are GL26 results
+`RelPerfect.pushReflectsBounded_of_isQuasiAffineHom`,
+`RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom` are GL26 results
 proved in `FourierMukaiFull`.
 -/
 

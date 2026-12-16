@@ -9,6 +9,7 @@ import FourierMukai.Perfectness.Characterization
 import FourierMukai.Statements.Main
 import FourierMukai.BaseChange.Properness.Coaisle
 import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
+import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
 
 /-!
 # GL26 Proposition 6.8, (2) ⇒ (1), from Theorem 1.3 and Lemmas 5.4 and 6.1
@@ -28,8 +29,8 @@ of the paper**, each taken as a hypothesis in the form of its statement:
 * `h13 : Statements.IsRelativelyPerfectTFAEStatement` — Theorem 1.3 (`thm:stacky_all_coincide`),
   used for
   (2) ⇒ (1): `p₁`-perfectness may be tested on `A ∈ D^b_coh(Y₁)`;
-* `h54 : BoxGeneration.BoxObjIsCompactGeneratorQcStatement` — Lemma 5.4 (`lem:neeman2023cor5_10`):
-  the box product of compact generators is a compact generator.
+* Lemma 5.4 (`lem:neeman2023cor5_10`, `BoxGeneration.isCompactGeneratorQc_boxObj`): the box
+  product of compact generators is a compact generator.
 
 Lemma 5.4 as stated is proved in `FourierMukaiFull`.  Lemma 6.1 (`lem:boundedness_via_coaisle`) for
 `Z = |X|`, used on `Y₂` and on `Y₁ ×_S Y₂`, is not a hypothesis: its statement
@@ -220,13 +221,12 @@ end Box
 /-! ### Proposition 6.8, (2) ⇒ (1) -/
 
 /-- **Proposition 6.8, (2) ⇒ (1)** (`prop:preservation_of_dbcoh`), **GL26's proof, conditional on
-Theorem 1.3 and Lemma 5.4** (hypotheses `h13`, `h54`; module docstring); Lemma 6.1 is
+Theorem 1.3** (hypothesis `h13`; module docstring); Lemma 6.1 is
 `exists_isGE_iff_forall_shift_hom_eq_zero`.  Let `S'` be a Noetherian algebraic space,
 `f_i : Y_i ⟶ S'` proper and `E ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent.  If
 `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`, then `E` is `p₁`-perfect. -/
 theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh (hZ : B.Contains (⊤_ Scheme.{u}))
     (h13 : IsRelativelyPerfectTFAEStatement B S hS)
-    (h54 : BoxObjIsCompactGeneratorQcStatement (S := S) (hS := hS) hZ)
     (hle : TensorIsLEInput B S hS)
     (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
@@ -257,7 +257,8 @@ theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh (hZ : B.Contains (�
   -- compact generators
   obtain ⟨G₁, hG₁⟩ := exists_isCompactGeneratorQc Y₁ hY₁.1 hZ hY₁.2.1
   obtain ⟨G₂, hG₂⟩ := exists_isCompactGeneratorQc Y₂ hY₂.1 hZ hY₂.2.1
-  obtain ⟨hGq, hG⟩ := h54 f₁ f₂ hS'.1 hS'.2.1 hY₁.1 hY₁.2.1 hY₂.1 hY₂.2.1 G₁ G₂ hG₁ hG₂
+  obtain ⟨hGq, hG⟩ := BoxGeneration.isCompactGeneratorQc_boxObj hZ f₁ f₂ hS'.1 hS'.2.1 hY₁.1 hY₁.2.1
+      hY₂.1 hY₂.2.1 G₁ G₂ hG₁ hG₂
   have hG₁p : Perf Y₁ (qcObj G₁) := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₁ hY₁.1
     hY₁.2.1 G₁).1 hG₁.1
   -- `G₁^∨ ⊗^L A ∈ D^b_coh(Y₁)`, hence `Φ_E(G₁^∨ ⊗^L A) ∈ D^b_coh(Y₂)`
@@ -288,8 +289,6 @@ Theorem 1.3 and Lemma 5.4** for the implication (2) ⇒ (1)
 `transformOver_preserves_dbCoh_of_isRelativelyPerfect`. -/
 theorem isRelativelyPerfect_iff_transformOver_preserves_dbCoh
     (h13 : IsRelativelyPerfectTFAEStatement B S hS)
-    (h54 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
-      BoxObjIsCompactGeneratorQcStatement (S := S) (hS := hS) hZ)
     (hle : TensorIsLEInput B S hS)
     (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
     (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
@@ -299,7 +298,7 @@ theorem isRelativelyPerfect_iff_transformOver_preserves_dbCoh
   intro hZ S' Y₁ Y₂ f₁ f₂ hS' hf₁ hf₂ E hEq hEpc
   exact ⟨fun hrel => transformOver_preserves_dbCoh_of_isRelativelyPerfect
       hle hpt hN h08GK hps hft hZ f₁ f₂ hS' hf₁ hf₂ hEq hEpc hrel,
-    isRelativelyPerfect_of_transformOver_preserves_dbCoh hZ h13 (h54 hZ)
+    isRelativelyPerfect_of_transformOver_preserves_dbCoh hZ h13
       hle hpt hN f₁ f₂ hS' hf₁ hf₂
       hEq hEpc⟩
 

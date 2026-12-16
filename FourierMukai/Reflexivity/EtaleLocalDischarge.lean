@@ -9,19 +9,19 @@ import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartDerivedSections
 import StacksFrontier.Homology.DerivedCategory.IsZero
 
 /-!
-# GL26 Lemma 8.3, (2) ⇒ (1), and the full Lemma 8.3, unconditional
+# GL26 Lemma 8.3, (2) ⇒ (1), and the full Lemma 8.3
 
 Guisado Villalgordo–Lank (GL26), **Lemma 8.3** (`lem:derived_reflexive_by_covers`): for `X`
 Noetherian and `E, A ∈ D^b_coh(X)` with `E` and `R𝓗om(E, A)` bounded pseudo-coherent, an
 isomorphism `E ≅ R𝓗om(R𝓗om(E, A), A)` makes `E` derived `A`-reflexive
-(`isDerivedReflexive_of_nonempty_iso_bidual`); with the implications already proved
-(`Spaces.Reflexive.tfae_isDerivedReflexive_nonempty_iso_pull`) all four conditions of the lemma
-are equivalent (`tfae_isDerivedReflexive_nonempty_iso_pull_unconditional`).
+(`isDerivedReflexive_of_nonempty_iso_bidual`); with the other implications
+(`Spaces.Reflexive.tfae_isDerivedReflexive_pull`) all four conditions of the lemma are equivalent
+(`tfae_isDerivedReflexive_nonempty_iso_pull`).
 
 ## Main results
 
 * `isDerivedReflexive_of_nonempty_iso_bidual`: **Lemma 8.3**, (2) ⇒ (1).
-* `tfae_isDerivedReflexive_nonempty_iso_pull_unconditional`: **Lemma 8.3**, the four conditions
+* `tfae_isDerivedReflexive_nonempty_iso_pull`: **Lemma 8.3**, the four conditions
   are equivalent.
 * `reflexMap_comp_map_reflexMap`: the triangle identity of biduality (Stacks 0A89).
 * `comp_reflexMap`: the naturality of the canonical morphism `δ`.
@@ -62,7 +62,7 @@ presentation by the finiteness of `H^n(R𝓗om(E, A))` on `X` itself; the statem
 ### Non-vacuity
 
 `Spaces.Reflexive.tfae_isDerivedReflexive_pull_hypotheses_satisfiable` with its input proved
-(`tfae_isDerivedReflexive_nonempty_iso_pull_unconditional_nonVacuity`).
+(`tfae_isDerivedReflexive_nonempty_iso_pull_nonVacuity`).
 
 ## References
 
@@ -230,12 +230,15 @@ theorem isIso_of_isSplitMono_of_iso {P Q : D B S hS X} (i : P ⟶ Q) [IsSplitMon
 /-! ### Lemma 8.3, (2) ⇒ (1) -/
 
 variable (B S hS) in
-/-- **Lemma 8.3, (2) ⇒ (1)** (`lem:derived_reflexive_by_covers`), proved: for `X` Noetherian and
-`E, A ∈ D^b_coh(X)` with `E`, `R𝓗om(E, A)` bounded pseudo-coherent, an isomorphism
+/-- **Lemma 8.3, (2) ⇒ (1)** (`lem:derived_reflexive_by_covers`), proved: for `X` Noetherian,
+`A ∈ D^b_coh(X)` and `E`, `R𝓗om(E, A)` bounded pseudo-coherent, an isomorphism
 `E ≅ R𝓗om(R𝓗om(E, A), A)` makes `E` derived `A`-reflexive.  Proof in the module docstring. -/
-theorem isDerivedReflexive_of_nonempty_iso_bidual (hZ : B.Contains (⊤_ Scheme.{u})) :
-    IsDerivedReflexiveOfNonemptyIsoBidualStatement hZ (B := B) (S := S) (hS := hS) := by
-  intro X hX E A hE hA hEb hDb ⟨α⟩
+theorem isDerivedReflexive_of_nonempty_iso_bidual (hZ : B.Contains (⊤_ Scheme.{u}))
+    (X : AlgebraicSpaces B S hS) (hX : Statements.IsNoetherianSpace hZ X) (E A : D B S hS X)
+    (hA : DbCoh X A) (hEb : IsBoundedPseudoCoherent E)
+    (hDb : IsBoundedPseudoCoherent (sheafHomObj E A))
+    (hα : Nonempty (E ≅ sheafHomObj (sheafHomObj E A) A)) : IsDerivedReflexive E A := by
+  obtain ⟨α⟩ := hα
   -- `F = R𝓗om(E, A)` has quasi-coherent cohomology sheaves of finite type
   have hFqc : Spaces.Dqc X (sheafHomObj E A) :=
     sheafHomObj_mem_Dqc_of_isPseudoCoherent hEb.2
@@ -269,15 +272,14 @@ theorem isDerivedReflexive_of_nonempty_iso_bidual (hZ : B.Contains (⊤_ Scheme.
   exact ⟨IsIso.of_isIso_comp_right _
     (((sheafHom X).map (((sheafHom X).map α.hom.op).app A).op).app A), hEb, hDb⟩
 
-/-- **Lemma 8.3** (`lem:derived_reflexive_by_covers`), unconditional, all four conditions: for `X`
-Noetherian and `E, A ∈ D^b_coh(X)` with `E`, `R𝓗om(E, A)` bounded pseudo-coherent, the following
-are equivalent: (1) `E` is derived `A`-reflexive; (2) there is an isomorphism
-`E ≅ R𝓗om(R𝓗om(E, A), A)`; (3) `Ls^*E` is derived `Ls^*A`-reflexive for every étale `s : Y ⟶ X`
-from a scheme; (4) this holds for some étale presentation `s`.
-(`Reflexive.tfae_isDerivedReflexive_nonempty_iso_pull`
-with (2) ⇒ (1), `isDerivedReflexive_of_nonempty_iso_bidual`, and every input proved.) -/
+/-- **Lemma 8.3** (`lem:derived_reflexive_by_covers`), all four conditions: for `X` Noetherian and
+`E, A ∈ D^b_coh(X)` with `E`, `R𝓗om(E, A)` bounded pseudo-coherent, the following are equivalent:
+(1) `E` is derived `A`-reflexive; (2) there is an isomorphism `E ≅ R𝓗om(R𝓗om(E, A), A)`;
+(3) `Ls^*E` is derived `Ls^*A`-reflexive for every étale `s : Y ⟶ X` from a scheme; (4) this holds
+for some étale presentation `s`.  (2) ⇒ (1) is `isDerivedReflexive_of_nonempty_iso_bidual`; (1),
+(3), (4) are compared as in `Reflexive.tfae_isDerivedReflexive_pull`. -/
 @[paper GL26 "lem:derived_reflexive_by_covers" "(equivalences)"]
-theorem tfae_isDerivedReflexive_nonempty_iso_pull_unconditional (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem tfae_isDerivedReflexive_nonempty_iso_pull (hZ : B.Contains (⊤_ Scheme.{u}))
     {X : AlgebraicSpaces B S hS} (hX : Statements.IsNoetherianSpace hZ X) {E A : D B S hS X}
     (hE : DbCoh X E) (hA : DbCoh X A) (hEb : IsBoundedPseudoCoherent E)
     (hDb : IsBoundedPseudoCoherent (sheafHomObj E A)) :
@@ -288,16 +290,23 @@ theorem tfae_isDerivedReflexive_nonempty_iso_pull_unconditional (hZ : B.Contains
           IsEtale B S hS s.hom → IsDerivedReflexive ((pull s).obj E) ((pull s).obj A),
         ∃ (U : BigFppfOver B S hS) (s : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X),
           IsEtale B S hS s.hom ∧ IsSurjective B S hS s.hom ∧
-            IsDerivedReflexive ((pull s).obj E) ((pull s).obj A)] :=
-  Reflexive.tfae_isDerivedReflexive_nonempty_iso_pull
-    (het := Section6.etalePullbackSheafHom B S hS)
-    (hZ := hZ) (isDerivedReflexive_of_nonempty_iso_bidual B S hS hZ) hX hE hA hEb hDb
+            IsDerivedReflexive ((pull s).obj E) ((pull s).obj A)] := by
+  tfae_have 1 → 2 := IsDerivedReflexive.nonempty_iso
+  tfae_have 2 → 1 := isDerivedReflexive_of_nonempty_iso_bidual B S hS hZ X hX E A hA hEb hDb
+  tfae_have 1 → 3 := fun h U s hs => h.pull s hs
+  tfae_have 3 → 4 := fun h => by
+    obtain ⟨U, s, -, hs, hsurj⟩ := RelPerfect.exists_affine_etale_chart X hX.1
+    exact ⟨U, s, hs, hsurj, h U s hs⟩
+  tfae_have 4 → 1 := fun ⟨U, s, hs, hsurj, h⟩ =>
+    Reflexive.isDerivedReflexive_of_pull s hs hsurj
+      (fun n => hE.1.2 n) ⟨hA.1.1.1, fun n => hA.1.2 n⟩ hEb hDb h
+  tfae_finish
 
 variable (B S hS) in
 /-- **Non-vacuity of Lemma 8.3**, unconditional: over an affine, locally Noetherian base scheme,
 the base space is Noetherian and `E = A = 0` satisfy the hypotheses
 (`Spaces.Reflexive.tfae_isDerivedReflexive_pull_hypotheses_satisfiable` with its input proved). -/
-theorem tfae_isDerivedReflexive_nonempty_iso_pull_unconditional_nonVacuity (hZ : B.Contains (⊤_
+theorem tfae_isDerivedReflexive_nonempty_iso_pull_nonVacuity (hZ : B.Contains (⊤_
     Scheme.{u}))
     [IsAffine S] [IsLocallyNoetherian S] :
     Statements.IsNoetherianSpace hZ (baseSpace B S hS) ∧ DbCoh (baseSpace B S hS) 0 ∧

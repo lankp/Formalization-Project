@@ -40,7 +40,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## What is used
 
-Tagged AxiomMath inputs; the premises `h312`, `h44`, `h62`, `h32` (proved in
+Tagged AxiomMath inputs; the premises `h312`, `h62`, `h32` (proved in
 `FourierMukaiFull`), `h92` (Lemma 9.2) and `h94` (Corollary 9.4); Lemma 2.9
 (`RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport`) and the finite-type
 representatives of closed points
@@ -67,21 +67,19 @@ variable
   (hTS : Mates.TorIndependentSymmInput B S hS)
   (h08IKp : Properness.Tag08IKInput B S hS)
   (h62 : Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS))
-  (h44 : ∀ hZ, RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
   (h92 : BaseChangeAdjoints.RelativeDualBaseChangeStatement (B := B) (S := S) (hS := hS))
   (h312 : Properness.PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (hle : TensorIsLEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS)
-  (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (hfl : IsFlatIdInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
 include hIN hN
-  hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312
-  hle hpt h08GK hps hft hO hfl in
+  hF hA h08IR hTF hTS h08IKp h62 h92 h312
+  hle hpt h08GK hps hft hfl in
 /-- **Theorem 10.13** (`thm:descent_ascent`), **(1) ⇔ (2), fully faithful case**: in Setup 2.20,
 for `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, `Φ_K` is
 fully faithful on `D^b_coh` iff `Φ_{L(t')^*K}` is, for every quasi-affine `t : T ⟶ S'` from a
@@ -95,18 +93,18 @@ theorem fFOrEquivOn_dbCoh_iff_forall_quasiAffine_fullyFaithful (hS' : IsNoetheri
         IsQuasiAffineHom t → FullyFaithfulOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K) :=
   ⟨fun h _ t hT ht => ascent_dbCoh_quasiAffine_fullyFaithful
       h312 h08IKp hle hpt hN h08GK
-      hps hft hIN hO hF hA h08IR hTF hTS h44 hZ f₁
+      hps hft hIN hF hA h08IR hTF hTS hZ f₁
       f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht hKq hKpc h1 h2 h,
     fun h => descent_dbCoh_quasiAffine_faithfullyFlat_fullyFaithful
       hIN hN hF hA h08IR hTF hTS
-      h08IKp h62 h44 h92 h312 hle hpt h08GK hps
-      hft hO hZ f₁ f₂ (𝟙 S') hS' hS' hf₁ hfl₁ hf₂ hfl₂
+      h08IKp h62 h92 h312 hle hpt h08GK hps
+      hft hZ f₁ f₂ (𝟙 S') hS' hS' hf₁ hfl₁ hf₂ hfl₂
       (isQuasiAffineHom_id S') (isFlatHom_id B S hS hfl S') (Conservative.isSurjective_id S') hKq
       hKpc h1 h2 (h S' (𝟙 S') hS' (isQuasiAffineHom_id S'))⟩
 
 include hIN hN
-  hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312
-  hle hpt h08GK hps hft hO hfl in
+  hF hA h08IR hTF hTS h08IKp h62 h92 h312
+  hle hpt h08GK hps hft hfl in
 /-- **Theorem 10.13** (`thm:descent_ascent`), **(1) ⇔ (2)**, for "fully faithful" (`equiv = false`)
 and "an equivalence" (`equiv = true`), from Corollary 9.4 (`h94`, used only for equivalences; proved
 in `FourierMukaiFull`, `rightAdjointPreservesDbCoh_unconditional`): the first two entries of the
@@ -122,18 +120,18 @@ theorem fFOrEquivOn_dbCoh_iff_forall_quasiAffine_of_rightAdjoint_dbCoh
         IsQuasiAffineHom t → FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K) :=
   ⟨fun h _ t hT ht => ascent_dbCoh_quasiAffine_of_rightAdjoint_dbCoh
       h312 h08IKp hle hpt hN h08GK
-      hps hft hIN hO hF hA h08IR hTF hTS h44 h94 hZ
+      hps hft hIN hF hA h08IR hTF hTS h94 hZ
       f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht K hKq hKpc h1 h2 equiv h,
     fun h => descent_dbCoh_quasiAffine_faithfullyFlat_of_rightAdjoint_dbCoh
       hIN hN hF hA h08IR hTF hTS
-      h08IKp h62 h44 h92 h312 hle hpt h08GK hps
-      hft hO h94 hZ f₁ f₂ (𝟙 S') hS' hS' hf₁ hfl₁ hf₂ hfl₂
+      h08IKp h62 h92 h312 hle hpt h08GK hps
+      hft h94 hZ f₁ f₂ (𝟙 S') hS' hS' hf₁ hfl₁ hf₂ hfl₂
       (isQuasiAffineHom_id S') (isFlatHom_id B S hS hfl S') (Conservative.isSurjective_id S') K hKq
       hKpc h1 h2 equiv (h S' (𝟙 S') hS' (isQuasiAffineHom_id S'))⟩
 
 include hIN hN
-  hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312
-  hle hpt h08GK hps hft hO in
+  hF hA h08IR hTF hTS h08IKp h62 h92 h312
+  hle hpt h08GK hps hft in
 /-- **Theorem 10.13** (`thm:descent_ascent`), **the step (4) ⇒ (3)**: in Setup 2.20, for
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i` and two
 representatives `t : Spec k ⟶ S'`, `h : Spec k' ⟶ S'` of one point of `|S'|`, if `Φ_{L(t')^*K}` is
@@ -169,17 +167,17 @@ theorem fFOrEquivOn_dbCoh_fibreTransform_of_point_eq
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₂ y.hom) hfl₂
   -- the kernels `L(t')^*K` over `Spec k` and `L(h')^*K` over `Spec k'`
   have hKx₁ := isRelPerfOverFst_baseChangeKernel h08IR hIN hZ
-    (h44 hZ) hTF hTS hN f₁ f₂ x.hom hS' hx hf₁ hf₂ hfl₂ hxqa h1
+    hTF hTS hN f₁ f₂ x.hom hS' hx hf₁ hf₂ hfl₂ hxqa h1
   have hKx₂ := isRelPerfOverSnd_baseChangeKernel h08IR hIN hZ
-    (h44 hZ) hTF hTS hN f₁ f₂ x.hom hS' hx hf₁ hfl₁ hf₂ hxqa h2
+    hTF hTS hN f₁ f₂ x.hom hS' hx hf₁ hfl₁ hf₂ hxqa h2
   have hKy₁ := isRelPerfOverFst_baseChangeKernel h08IR hIN hZ
-    (h44 hZ) hTF hTS hN f₁ f₂ y.hom hS' hy hf₁ hf₂ hfl₂ hyqa h1
+    hTF hTS hN f₁ f₂ y.hom hS' hy hf₁ hf₂ hfl₂ hyqa h1
   have hKy₂ := isRelPerfOverSnd_baseChangeKernel h08IR hIN hZ
-    (h44 hZ) hTF hTS hN f₁ f₂ y.hom hS' hy hf₁ hfl₁ hf₂ hyqa h2
+    hTF hTS hN f₁ f₂ y.hom hS' hy hf₁ hfl₁ hf₂ hyqa h2
   -- 1. ascent from `Spec k` to `Spec ℓ` along `b` (Proposition 10.12)
   have h₁ := ascent_dbCoh_quasiAffine_of_rightAdjoint_dbCoh
     h312 h08IKp hle hpt hN h08GK hps hft
-    hIN hO hF hA h08IR hTF hTS h44 h94 hZ
+    hIN hF hA h08IR hTF hTS h94 hZ
     (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom) (Points.fieldMap b) hx hr
     (isProperHom_snd hf₁) hflx₁ (isProperHom_snd hf₂) hflx₂
     (Points.isQuasiAffineHom_fieldMap hZ b) (baseChangeKernel f₁ f₂ x.hom K)
@@ -199,7 +197,7 @@ theorem fFOrEquivOn_dbCoh_fibreTransform_of_point_eq
   -- 3. descent from `Spec ℓ` to `Spec k'` along `a` (Proposition 10.11 (1))
   exact descent_dbCoh_quasiAffine_faithfullyFlat_of_rightAdjoint_dbCoh
     hIN hN hF hA h08IR hTF hTS
-    h08IKp h62 h44 h92 h312 hle hpt h08GK hps hft hO
+    h08IKp h62 h92 h312 hle hpt h08GK hps hft
     h94 hZ (pullback.snd f₁ y.hom) (pullback.snd f₂ y.hom)
     (Points.fieldMap a) hy hr (isProperHom_snd hf₁) hfly₁ (isProperHom_snd hf₂) hfly₂
     (Points.isQuasiAffineHom_fieldMap hZ a) (Points.isFlatHom_fieldMap a)
@@ -210,8 +208,8 @@ theorem fFOrEquivOn_dbCoh_fibreTransform_of_point_eq
       (cubeMap f₁ f₂ y.hom) K hKpc) hKy₁ hKy₂ equiv h₂
 
 include hIN hN
-  hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312
-  hle hpt h08GK hps hft hO hfl
+  hF hA h08IR hTF hTS h08IKp h62 h92 h312
+  hle hpt h08GK hps hft hfl
   in
 /-- **Theorem 10.13** (`thm:descent_ascent`), as stated (`Statements.DescentAscentTFAEStatement`),
 for "fully faithful" and "an equivalence", from Corollary 9.4 (`h94`, proved in `FourierMukaiFull`)
@@ -223,15 +221,15 @@ theorem tfae_descentAscent_of_rightAdjoint_dbCoh (h94 :
   fun hZ _ _ _ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1 h2 equiv => by
     tfae_have 1 ↔ 2 := fFOrEquivOn_dbCoh_iff_forall_quasiAffine_of_rightAdjoint_dbCoh
       hIN hN hF hA
-      h08IR hTF hTS h08IKp h62 h44 h92 h312
-      hle hpt h08GK hps hft hO hfl hZ f₁ f₂ h94 hS' hf₁ hfl₁ hf₂ hfl₂ hKq
+      h08IR hTF hTS h08IKp h62 h92 h312
+      hle hpt h08GK hps hft hfl hZ f₁ f₂ h94 hS' hf₁ hfl₁ hf₂ hfl₂ hKq
       hKpc h1 h2 equiv
     tfae_have 2 → 3 := fun h x _ _ => h x.space x.hom (isNoetherianSpace_space hZ x)
       (Points.Representative.isQuasiAffineHom_hom hS'.2.1 x)
     tfae_have 3 → 1 := descent_dbCoh_closedFibres
       hIN hN hF hA h08IR hTF hTS
-      h08IKp h62 h44 h92 h312 hle hpt h08GK hps hft
-      hO h94 hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1
+      h08IKp h62 h92 h312 hle hpt h08GK hps hft
+      h94 hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1
       h2 equiv
     tfae_have 3 → 4 := fun h p hp => by
       obtain ⟨x, hx, hxft⟩ :=
@@ -242,14 +240,14 @@ theorem tfae_descentAscent_of_rightAdjoint_dbCoh (h94 :
       obtain ⟨y, hy, hyf⟩ := h x.point hx
       exact fFOrEquivOn_dbCoh_fibreTransform_of_point_eq
         hIN hN hF hA h08IR
-        hTF hTS h08IKp h62 h44 h92 h312 hle hpt h08GK
-        hps hft hO hZ f₁ f₂ h94 hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
+        hTF hTS h08IKp h62 h92 h312 hle hpt h08GK
+        hps hft hZ f₁ f₂ h94 hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
         equiv y x hy hyf
     tfae_finish
 
 include hIN hN
-  hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312
-  hle hpt h08GK hps hft hO hfl
+  hF hA h08IR hTF hTS h08IKp h62 h92 h312
+  hle hpt h08GK hps hft hfl
   in
 /-- **Theorem 1.6** (`introthm:descent_ascent`), as stated
 (`Statements.DescentAscentClosedFibresTFAEStatement`):
@@ -261,7 +259,7 @@ theorem tfae_descentAscent_closedFibres_of_rightAdjoint_dbCoh (h94 :
   fun hZ _ _ _ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK h1 h2 equiv => by
     have h := tfae_descentAscent_of_rightAdjoint_dbCoh
       hIN hN hF hA h08IR hTF hTS h08IKp
-      h62 h44 h92 h312 hle hpt h08GK hps hft hO
+      h62 h92 h312 hle hpt h08GK hps hft
       hfl h94 hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK.1.2 hK.2 h1
       h2 equiv
     tfae_have 1 ↔ 2 := h.out 1 3

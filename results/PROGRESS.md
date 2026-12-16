@@ -60,16 +60,16 @@ What separates the code from `AGENTS.md`, counted from the Lean sources of `Four
 | measure | count |
 |---|---:|
 | files of the older layer `FourierMukai/Scheme/` | 63 |
-| lines of the older layer | 11043 |
+| lines of the older layer | 11040 |
 | files outside it that import it | 10 |
-| modules `…Inputs.lean` and `…Discharge.lean` | 64 |
-| definitions `…Input`, `…Inputs` and `…Statement` | 95 |
-| declarations `…_unconditional` | 158 |
+| modules `…Inputs.lean` and `…Discharge.lean` | 60 |
+| definitions `…Input`, `…Inputs` and `…Statement` | 79 |
+| declarations `…_unconditional` | 143 |
 | `erw` | 28 |
-| `abbrev` | 228 |
+| `abbrev` | 227 |
 | `scripts/gates-baseline.txt`: `allowUnsafeReducibility` (files, findings) | 7, 11 |
 | `scripts/gates-baseline.txt`: `backward-option` (files, findings) | 21, 61 |
-| `scripts/gates-baseline.txt`: `header` (files, findings) | 498, 498 |
+| `scripts/gates-baseline.txt`: `header` (files, findings) | 494, 494 |
 | `scripts/gates-baseline.txt`: `maxHeartbeats` (files, findings) | 10, 20 |
 | `scripts/gates-baseline.txt`: `module-docstring` (files, findings) | 15, 15 |
 | `scripts/gates-baseline.txt`: `warning:linter.unusedVariables` (files, findings) | 2, 2 |
@@ -83,4 +83,4 @@ The end-to-end verification of the whole tree is reported in [`VERIFICATION_RUN.
 
 ## Size and `sorry`s
 
-530 Lean modules, 114,568 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).
+527 Lean modules, 113,534 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).

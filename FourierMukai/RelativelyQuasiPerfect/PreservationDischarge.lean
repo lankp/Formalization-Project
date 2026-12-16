@@ -12,7 +12,7 @@ import FourierMukai.RelativelyQuasiPerfect.PreservationNonVacuity
 import FourierMukai.RelativelyQuasiPerfect.Shriek
 import FourierMukai.RelativelyQuasiPerfect.SmallCoproducts
 import FourierMukai.BaseChange.Discharge
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.Discharge
+import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
 import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
 import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukai.BaseChange.BoundedCoherent.Discharge
@@ -35,8 +35,8 @@ import FourierMukai.AlgebraicSpace.Supported.Discharge
 Guisado Villalgordo–Lank (GL26), §5 (`sec:quasi-perfect`) and §6.  The results of
 `FourierMukai/RelativelyQuasiPerfect/` and `FourierMukai/BaseChange/BoundedCoherent/Converse.lean`
 use only tagged inputs proved in `FourierMukaiFull` and GL26 Lemma 5.4
-(`boxObjIsCompactGeneratorQcStatement_holds_unconditional`,
-`FourierMukai/RelativelyQuasiPerfect/BoxGeneration/Discharge.lean`).
+(`BoxGeneration.isCompactGeneratorQc_boxObj`,
+`FourierMukai/RelativelyQuasiPerfect/BoxGeneration/CompactGenerator.lean`).
 
 ## Main results
 
@@ -48,7 +48,7 @@ use only tagged inputs proved in `FourierMukaiFull` and GL26 Lemma 5.4
 * **Lemma 5.13** (`lem:zero_iff_pushforward_zero`):
   `Spaces.QuasiPerfectRest.isZero_iff_isZero_push_tensorObj`;
 * **Lemma 5.14** (`lem:upper_shriek_preserves_Dplusqc`):
-  `exists_isGE_upperShriek_obj_unconditional`;
+  `Spaces.QuasiPerfectRest.exists_isGE_upperShriek_obj`;
 * **Proposition 5.6** (`prop:preservation_of_perfect`):
   `isQuasiPerfect_snd_iff_perf_transformOver_obj_unconditional`;
 * **Proposition 6.8, (2) ⇒ (1)** (`prop:preservation_of_dbcoh`):
@@ -110,8 +110,6 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf_unconditional {hZ : B.Cont
       (sheafHomObj E ((upperTimes f hf).obj P).obj) :=
   isQuasiPerfect_sheafHomObj_upperTimes_of_perf
     (h08IN := tag08IN B S hS)
-    (htr := qcohTruncLE B S hS)
-    (h09JB := tag09JB B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) f hf hXqc hE hpc P hP
 
 /-- **Lemma 5.10** (`lem:Ballard_relative_perf_implies_dual_is_such`), unconditional, as stated:
@@ -172,20 +170,6 @@ theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_uncondition
       (isQuasiCompactOfIsIso B S hS)
     hZ T₀ hT₀
 
-/-- **Lemma 5.14** (`lem:upper_shriek_preserves_Dplusqc`), unconditional: for `f : Y ⟶ X`
-separated of finite presentation between Noetherian algebraic spaces and a Nagata
-compactification `c : f = p ∘ j`, `f^! = Lj^* ∘ p^×` preserves `D^+_qc`
-(`Spaces.QuasiPerfectRest.exists_isGE_upperShriek_obj` with its inputs proved). -/
-@[paper GL26 "lem:upper_shriek_preserves_Dplusqc"]
-theorem exists_isGE_upperShriek_obj_unconditional {hZ : B.Contains (⊤_ Scheme.{u})}
-    {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom hZ f)
-    (c : Compactification f) (E : (Spaces.Dqc X).FullSubcategory) (hE : ∃ a : ℤ, E.obj.IsGE a) :
-    ∃ b : ℤ, ((upperShriek
-      c hf.noetherian_target.1
-      hf.noetherian_target.2.1).obj E).obj.IsGE b :=
-  exists_isGE_upperShriek_obj
-    (qcohTruncLE B S hS) hf c E hE
-
 /-- **Proposition 5.6** (`prop:preservation_of_perfect`), unconditional: for `S'` quasi-compact
 quasi-separated, `f_i : Y_i ⟶ S'` from quasi-compact quasi-separated spaces and
 `E ∈ D_qc(Y₁ ×_{S'} Y₂)`, `E` is `p₂`-quasi-perfect iff `Φ_E(Perf(Y₁)) ⊆ Perf(Y₂)`
@@ -202,8 +186,7 @@ theorem isQuasiPerfect_snd_iff_perf_transformOver_obj_unconditional (hZ : B.Cont
     IsQuasiPerfect (pullback.snd f₁ f₂) E ↔
       ∀ A : D B S hS Y₁, Spaces.Perf Y₁ A → Spaces.Perf Y₂ ((transformOver f₁ f₂ E).obj A) :=
   isQuasiPerfect_snd_iff_perf_transformOver_obj f₁ f₂ hZ
-    (h08IN := tag08IN B S hS) (h09JB := tag09JB B S hS)
-        (boxObjIsCompactGeneratorQcStatement_holds_unconditional hZ)
+    (h08IN := tag08IN B S hS)
     hS'qc hS'qs hY₁qc hY₁qs hY₂qc hY₂qs E hE
 
 /-- **Proposition 6.8, (2) ⇒ (1)** (`prop:preservation_of_dbcoh`), from GL26 Theorem 1.3
@@ -223,7 +206,6 @@ theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh_of_isRelativelyPerf
     (h2 : ∀ A : D B S hS Y₁, DbCoh Y₁ A → DbCoh Y₂ ((transformOver f₁ f₂ E).obj A)) :
     Spaces.IsRelativelyPerfect (pullback.fst f₁ f₂) E :=
   Dbcoh.isRelativelyPerfect_of_transformOver_preserves_dbCoh hZ h13
-        (boxObjIsCompactGeneratorQcStatement_holds_unconditional hZ)
     (tensorIsLE B S hS)
     (perfectTensorPseudoCoherent B S hS) (properNoetherian B S hS)
     f₁ f₂ hS'

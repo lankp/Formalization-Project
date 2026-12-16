@@ -81,7 +81,6 @@ theorem isEquivalenceOn_tfae (h61 : ExistsIsGEIffHomShiftEqZeroStatement B S hS)
     (h312c : PerfOfFibreBoundedSomeClosedStatement B S hS)
     (hR : Properness.ClosedPointResidueStatement B S hS) (hF : FieldDualStatement B S hS)
     (h08IK : Properness.Tag08IKInput B S hS)
-    (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
     : IsEquivalenceOnTFAEStatement (B := B) (S := S) (hS := hS)
         := by
   intro hZ Y₁ Y₂ hY₁ hY₂ _ _ Φ _ _ hΦ
@@ -89,10 +88,10 @@ theorem isEquivalenceOn_tfae (h61 : ExistsIsGEIffHomShiftEqZeroStatement B S hS)
     isEquivalenceOn_dminusCoh_of_isEquivalence
       h08IK hZ Φ hY₁ hY₂
   tfae_have 2 → 3 :=
-    isEquivalenceOn_dbCoh_of_dminusCoh h61 hO
+    isEquivalenceOn_dbCoh_of_dminusCoh h61
       h08IK hZ Φ hY₁ hY₂
   tfae_have 3 → 4 :=
-    isEquivalenceOn_perf_of_dbCoh h312c hR hF hO
+    isEquivalenceOn_perf_of_dbCoh h312c hR hF
       hZ Φ hY₁ hY₂
   tfae_have 4 → 1 :=
     isEquivalence_of_isEquivalenceOn_perf Φ hY₁.1

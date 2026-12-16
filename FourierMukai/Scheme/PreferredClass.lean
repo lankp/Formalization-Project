@@ -164,8 +164,7 @@ lemma coprod_shiftTail_le_le (t : TStructure C) (G : C) (n : ℤ)
 
 /-- Neeman's Lemma 2.7 in generated-aisle form: finite thick generation of a
 compact object gives a uniform bound for the other generated aisle. -/
-lemma exists_positive_generated_aisle_bound
-    (tG : TStructure C) (tH : TStructure C) (G H : C)
+lemma exists_positive_generated_aisle_bound (tG : TStructure C) (tH : TStructure C) (G H : C)
     (hgenG : tG.le 0 = Coprod (shiftTail G 0))
     (hgenH : tH.le 0 = Coprod (shiftTail H 0))
     (hG : IsClassicalGeneratorOnCompacts G) (hH : IsCompactAb H) :
@@ -177,8 +176,7 @@ lemma exists_positive_generated_aisle_bound
 /-- Neeman's Corollary 2.8, with Ravenel--Neeman finite generation on compacts
 kept as the explicit `IsClassicalGeneratorOnCompacts` input rather than
 silently assumed. -/
-theorem tStructureEquivalent_of_isClassicalGeneratorOnCompacts
-    (tG tH : TStructure C) (G H : C)
+theorem tStructureEquivalent_of_isClassicalGeneratorOnCompacts (tG tH : TStructure C) (G H : C)
     (hgenG : tG.le 0 = Coprod (shiftTail G 0))
     (hgenH : tH.le 0 = Coprod (shiftTail H 0))
     (hG : IsClassicalGeneratorOnCompacts G) (hHgen : IsClassicalGeneratorOnCompacts H)
@@ -193,7 +191,6 @@ theorem tStructureEquivalent_of_isClassicalGeneratorOnCompacts
   refine ⟨N, by dsimp [N]; omega, ?_, hH_bound.trans
     (tG.le_monotone (by dsimp [N]; omega))⟩
   exact (tG.le_monotone (show -N ≤ -m by dsimp [N]; omega)).trans hleft
-
 
 end RelativeFM.NeemanPreferredM6
 

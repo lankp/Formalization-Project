@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.RelativelyPerfect.Locality
 import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
 import FourierMukai.AlgebraicSpace.NonVacuity
+import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Affine
 
 /-!
 # Non-vacuity of the hypotheses of `FourierMukai/RelativelyPerfect/`
@@ -25,7 +26,7 @@ with `f = 𝟙 X`:
   for `j = p = 𝟙 X`;
 * `T₀` is a quasi-compact quasi-separated scheme of the site (`isQcqsScheme_of_isAffine`), and the
   conditions `FlatLocallyRelativelyPerfect`, `EtaleLocallyRelativelyPerfect` hold for `E = 0`;
-* `X` is separated (`AffineSeparatedInput`), so
+* `X` is separated (`AlgebraicGeometry.Space.isAbsolutelySeparated_of_isAffineSpace`), so
   `isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated` applies; in particular the
   hypothesis `haffu` of `isRelativelyPerfect_iff_etaleLocally_of_affine_charts` and `hrefl` of
   `isRelativelyPerfect_iff_etaleLocally_of_pushReflectsBounded` are satisfiable (every morphism from
@@ -33,12 +34,13 @@ with `f = 𝟙 X`:
 
 So Lemmas 4.3, 4.4 (factorized), Propositions 4.5, 4.6, Corollary 4.7 and Theorem 4.8 apply
 (`nonVacuity_section_4`).  Inputs used beyond those of the statements:
-`AffineSeparatedInput`; an AxiomMath theorem.
+`AlgebraicGeometry.Space.isAbsolutelySeparated_of_isAffineSpace`; an AxiomMath theorem.
 -/
 
 noncomputable section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space ZeroObject
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry ZeroObject
+open AlgebraicGeometry.Space hiding yonedaSpace
 
 namespace RelativeFM.Spaces.RelPerfect
 
@@ -56,9 +58,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **`𝒪_X` is `𝟙_X`-perfect** (when `𝒪_X[0] ∈ D_qc(X)`): `𝒪_X ⊗^L L𝟙^*A ≅ L𝟙^*A ≅ A`.  A nonzero
 relatively perfect object (on a nonzero space). -/
-theorem isRelativelyPerfect_id_unitD (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
+theorem isRelativelyPerfect_id_unitD
     (X : AlgebraicSpaces B S hS) : IsRelativelyPerfect (𝟙 X) (BoxGeneration.unitD X) :=
-  ⟨(QuasiPerfect.structureSheafQc hO X).property, fun A hA =>
+  ⟨(QuasiPerfect.structureSheafQc X).property, fun A hA =>
     Perfectness.dbqc_of_iso
       ((((BaseChange.pullPseudofunctor B S hS).pullId X).app A).symm ≪≫
         (BoxGeneration.leftUnitIso ((pull (𝟙 X)).obj A)).symm) hA⟩
@@ -76,12 +78,10 @@ theorem id_properties (X : AlgebraicSpaces B S hS) :
     isFlat_of_isEtale B S hS hét, Conservative.isSurjective_id X, hoi, haff⟩
 
 variable
-  (hle : AffinePushIsLEInput B S hS) (htr : QuasiPerfect.QcohTruncLEInput B S hS)
   (hF : BaseChange.FlatBaseChangeInput B S hS) (hIN : BaseChange.Tag08INInput B S hS)
-  (h08GB : Tag08GBFourInput B S hS) (hsep : AffineSeparatedInput B S hS)
 
-include hle htr hF hIN
-  h08GB hsep in
+include hF hIN
+  in
 /-- **Non-vacuity of GL26 §4 as rendered in `FourierMukai/RelativelyPerfect/`**: on the affine space
 `X = h_{T₀}` with `f = 𝟙 X` and `E = 0`, every hypothesis of
 `dbqc_push_of_isQuasiCompact_of_isQuasiSeparated`, `pushReflectsBounded_comp_of_factorization`,
@@ -127,10 +127,10 @@ theorem nonVacuity_section_4 (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigFppf
   refine ⟨hXqc, hXqs, isQcqsScheme_of_isAffine hT₀,
     dbqc_push_of_isQuasiCompact_of_isQuasiSeparated (𝟙 X) hqc hqs hXqc (Dbqc_of_isZero
         (isZero_zero _)),
-    pushReflectsBounded_comp_of_factorization htr hle (𝟙 X) (𝟙 X) hoi
+    pushReflectsBounded_comp_of_factorization (𝟙 X) (𝟙 X) hoi
         hqc
       hafi,
-    isRelativelyPerfect_pull_of_factorization hF hIN htr hle
+    isRelativelyPerfect_pull_of_factorization hF hIN
       (𝟙 X) (𝟙 X) (𝟙 X) hoi hqc hafi (IsPullback.of_hasPullback _ _) (hcomp ▸ hqc)
       (hcomp ▸ hqs) hXqc (hcomp ▸ hfl) h0,
     isRelativelyPerfect_of_pull_of_isPullback (𝟙 X) (𝟙 X)
@@ -140,7 +140,7 @@ theorem nonVacuity_section_4 (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigFppf
   -- Theorem 4.8: the affine `X` is separated
   exact isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated hZ
       hF
-    hIN htr hle h08GB (𝟙 X) hXqc
-    (hsep hZ ⟨T₀, hT₀, ⟨Iso.refl _⟩⟩) hqc hD0
+    hIN (𝟙 X) hXqc
+    (Space.isAbsolutelySeparated_of_isAffineSpace B S hS hZ ⟨T₀, hT₀, ⟨Iso.refl _⟩⟩) hqc hD0
 
 end RelativeFM.Spaces.RelPerfect

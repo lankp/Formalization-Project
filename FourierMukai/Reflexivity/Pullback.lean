@@ -2,10 +2,11 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Reflexivity.Inputs
+import FourierMukai.Reflexivity.Basic
 import FourierMukai.AlgebraicSpace.InternalHom.Pullback
 import FourierMukai.Mates.MonoidalPull
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartwiseBaseChangeTensorRight
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackSheafHomMapEtaleIso
 
 /-!
 # The canonical morphism of GL26 Definition 8.1 commutes with derived pullback
@@ -38,13 +39,14 @@ symmetry reduce the claim to the compatibility of `μ` with the symmetries, the 
 
 ## Consequence
 
-For `f` étale, `ρ_f` is invertible (`EtalePullbackSheafHomInput`, Stacks 08JB via 04LX), so
-`Lf^*δ_E` is invertible iff `δ_{Lf^*E}` is (`isIso_pull_map_reflexMap_iff`).
+For `f` étale, `ρ_f` is invertible
+(`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`, Stacks 08JB via
+04LX), so `Lf^*δ_E` is invertible iff `δ_{Lf^*E}` is (`isIso_pull_map_reflexMap_iff`).
 
 ## Assumptions
 
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding` (AxiomMath); for the
-consequence, `EtalePullbackSheafHomInput` (`FourierMukai/Reflexivity/Inputs.lean`).
+consequence, `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`.
 -/
 
 noncomputable section
@@ -113,12 +115,10 @@ theorem transpose_pull_map_comp (f : Y ⟶ X) {M K L : D B S hS X}
   rw [← Category.assoc, h2, Category.assoc, ← Functor.map_comp]
   congr 2
 
-/-- AxiomMath's commutativity constraint (`Mates.derivedTensorBraiding`, the body of
-`DerivedTensorProduct.braiding`) is the symmetry `braid`. -/
-theorem derivedTensorBraiding_hom (K L : D B S hS X) :
-    (Mates.derivedTensorBraiding B S hS X K L).hom = (braid K L).hom :=
+/-- AxiomMath's commutativity constraint `DerivedTensorProduct.braiding` is the symmetry `braid`. -/
+theorem braiding_hom_eq_braid_hom (K L : D B S hS X) :
+    ((smallEtaleDerivedTensorProduct B S hS X).braiding K L).hom = (braid K L).hom :=
   rfl
-
 
 /-- **The canonical morphism commutes with derived pullback** (module docstring): for
 `f : Y ⟶ X` and `E, A ∈ D(X)`,
@@ -140,24 +140,22 @@ theorem pull_map_reflexMap_comp (f : Y ⟶ X) (E A : D B S hS X) :
   -- the symmetries and `μ`
   have h := AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding f E
     (sheafHomObj E A)
-  simp only [Mates.braiding_eq_derivedTensorBraiding] at h
-  rw [derivedTensorBraiding_hom, derivedTensorBraiding_hom] at h
+  rw [braiding_hom_eq_braid_hom, braiding_hom_eq_braid_hom] at h
   rw [Iso.inv_comp_eq, ← Category.assoc]
   erw [← h]
   rw [Category.assoc, Iso.app_inv, Iso.hom_inv_id_app]
   exact (Category.comp_id _).symm
 
-variable (het : EtalePullbackSheafHomInput B S hS)
-
-include het in
 /-- For `f` étale, `Lf^*δ_E` is an isomorphism iff `δ_{Lf^*E}` is (Stacks 08JB via 04LX:
 `ρ_f` is invertible). -/
 theorem isIso_pull_map_reflexMap_iff (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
     (E A : D B S hS X) :
     IsIso ((pull f).map (reflexMap E A)) ↔ IsIso (reflexMap ((pull f).obj E) ((pull f).obj A)) := by
-  have h₁ : IsIso (sheafHomPullbackMap f (sheafHomObj E A) A) := het f hf _ _
+  have h₁ : IsIso (sheafHomPullbackMap f (sheafHomObj E A) A) :=
+    Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale f hf _ _
   have h₂ : IsIso (((sheafHom Y).map (sheafHomPullbackMap f E A).op).app ((pull f).obj A)) := by
-    have : IsIso (sheafHomPullbackMap f E A) := het f hf _ _
+    have : IsIso (sheafHomPullbackMap f E A) :=
+      Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale f hf _ _
     infer_instance
   have key := pull_map_reflexMap_comp f E A
   constructor

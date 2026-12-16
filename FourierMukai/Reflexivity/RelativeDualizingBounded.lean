@@ -95,7 +95,7 @@ theorem dbCoh_upperShriek_structureQcObj_of_isFlatHom (hZ : B.Contains (⊤_ Sch
   let O := QuasiPerfectRest.structureQcObj X
   have hω : Coherence.DplusCoh Y ((Duality.upperTimes f hp).obj O).obj :=
     dplusCoh_of_iso ((Dqc _).ι.mapIso (e.app O)).symm
-      (SpacesVerified.Duality.upperShriekPreservesDplusCohStatement_holds hZ hpN c O
+      (SpacesVerified.Duality.dplusCoh_upperShriek_obj hZ hpN c O
         (structureQcObj_mem_dplusCoh hZ hX))
   have hpc : IsPseudoCoherent Y (Kernels.structureObj Y) :=
     RingedSite.isPseudoCoherent_of_isPerfect_general _ (QuasiPerfectRest.perf_structureObj Y)

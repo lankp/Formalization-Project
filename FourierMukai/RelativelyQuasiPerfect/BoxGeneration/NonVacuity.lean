@@ -83,8 +83,6 @@ theorem exists_isCompactGeneratorQc
 hold (`X` is qcqs, `𝟙` is affine, compact generators exist by `exists_isCompactGeneratorQc`), and
 the lemma gives a compact generator `Lg₁^*P ⊗^L Lg₂^*P` of `D_qc(X ×_X X)`. -/
 theorem isCompactGeneratorQc_boxObj_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hbc : EtaleBaseChangeInput B S hS)
-    (h09JB : QuasiPerfect.Tag09JBInput B S hS)
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ P : Space.QuasicoherentDerivedCategory.{u, u} B S hS (Space.representedSpace T₀).1
         (Space.representedSpace T₀).2, IsCompactGeneratorQc P ∧
@@ -97,16 +95,14 @@ theorem isCompactGeneratorQc_boxObj_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}
   set X := Space.representedSpace T₀
   obtain ⟨hXqc, hXqs, -, -⟩ := nonVacuity_affine_univ hZ T₀ hT₀
   obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc X hXqc hZ hXqs
-  exact ⟨P, hP, isCompactGeneratorQc_boxObj_of_isAffineHom hZ hbc
-    h09JB (𝟙 X) (𝟙 X) (isAffineHom_id X.1) hXqs hXqc hXqs hXqc
+  exact ⟨P, hP, isCompactGeneratorQc_boxObj_of_isAffineHom hZ
+    (𝟙 X) (𝟙 X) (isAffineHom_id X.1) hXqs hXqc hXqs hXqc
     hXqs P P hP hP⟩
 
 /-- **Non-vacuity of `isCompactGeneratorQc_boxObj_of_factorization`**: at an affine `X = h_{T₀}`,
 with `T = Y₁ = Y₂ = U = P = X` and `f₁ = f₂ = s = j = p = 𝟙`, every hypothesis is met (`𝟙` is étale,
 surjective, a quasi-compact open immersion and affine), and the lemma applies. -/
 theorem isCompactGeneratorQc_boxObj_of_factorization_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hbc : EtaleBaseChangeInput B S hS)
-    (h09JB : QuasiPerfect.Tag09JBInput B S hS)
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ P : Space.QuasicoherentDerivedCategory.{u, u} B S hS (Space.representedSpace T₀).1
         (Space.representedSpace T₀).2, IsCompactGeneratorQc P ∧
@@ -123,8 +119,8 @@ theorem isCompactGeneratorQc_boxObj_of_factorization_nonVacuity (hZ : B.Contains
     change Function.Surjective (pointsMap B S hS X.1 (𝟙 X.1))
     rw [pointsMap_id]
     exact Function.surjective_id
-  exact ⟨P, hP, isCompactGeneratorQc_boxObj_of_factorization hZ hbc
-    h09JB (𝟙 X) (𝟙 X) hXqs hXqc hXqs hXqc hXqs P P hP hP
+  exact ⟨P, hP, isCompactGeneratorQc_boxObj_of_factorization hZ
+    (𝟙 X) (𝟙 X) hXqs hXqc hXqs hXqc hXqs P P hP hP
     (𝟙 X) (isEtale_id B S hS X.1) hsurj hXqc hXqs (𝟙 X) (𝟙 X)
     (isOpenImmersion_of_isIso B S hS (𝟙 X.1))
       ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ X.2 hXqs hXqc _)

@@ -78,7 +78,7 @@ theorem perf_of_homBounded (hZ : B.Contains (⊤_ Scheme.{u}))
     {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) {E : D B S hS X} (hE : Dbqc X E)
     (hpc : IsPseudoCoherent X E) (h : HomBounded X E) : Spaces.Perf X E :=
-  perf_of_homPointBounded hZ hXqc hXqs hE hpc (homPointBounded_of_homBounded_unconditional hZ hXqs
-      h)
+  perf_of_homPointBounded hZ hXqc hXqs hE hpc
+    (Spaces.Perfectness.homPointBounded_of_homBounded hZ hXqs h)
 
 end RelativeFM.SpacesVerified

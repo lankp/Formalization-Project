@@ -19,8 +19,8 @@ CLAUDE.md, verification step 5, over an affine Noetherian base `S`:
   satisfy every hypothesis of `dplusCoh_representedRightAdjoint`;
 * `exists_compactification_dplusCoh_upperShriek_nonVacuity`: likewise for
   `exists_compactification_dplusCoh_upperShriek`;
-* `upperShriekPreservesDplusCohStatement_holds_nonVacuity`: for **Lemma 5.15**
-  (`upperShriekPreservesDplusCohStatement_holds`), `f = 𝟙_{h_S}` is a 1-morphism of
+* `dplusCoh_upperShriek_obj_nonVacuity`: for **Lemma 5.15**
+  (`dplusCoh_upperShriek_obj`), `f = 𝟙_{h_S}` is a 1-morphism of
   `(Sp/S)_{Noeth,sep,fp}` with a compactification, and `E = 0 ∈ D^+_coh`.
 
 A separate file: the imports of `RepresentedCoherent.lean` disturb instance resolution in
@@ -32,7 +32,7 @@ A separate file: the imports of `RepresentedCoherent.lean` disturb instance reso
   (a step of GL26 `lem:upper_shriek_coherent_cohomology`).
 * `exists_compactification_dplusCoh_upperShriek_nonVacuity`: Non-vacuity of
   `exists_compactification_dplusCoh_upperShriek`.
-* `upperShriekPreservesDplusCohStatement_holds_nonVacuity`: Non-vacuity of Lemma 5.15
+* `dplusCoh_upperShriek_obj_nonVacuity`: Non-vacuity of Lemma 5.15
   (`lem:upper_shriek_coherent_cohomology` …
 -/
 
@@ -104,11 +104,11 @@ theorem exists_compactification_dplusCoh_upperShriek_nonVacuity (hZ : B.Contains
     (𝟙 (baseObj B S hS)) hN.1 hN.2.1 (zeroQc _) h0⟩
 
 /-- **Non-vacuity of Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`,
-`upperShriekPreservesDplusCohStatement_holds`),
+`dplusCoh_upperShriek_obj`),
 unconditionally: over an affine Noetherian base `S`, `f = 𝟙_{h_S}` is a 1-morphism of
 `(Sp/S)_{Noeth,sep,fp}` with a compactification `c`, `E = 0 ∈ D^+_coh(h_S)`, and the conclusion
 `f^!E ∈ D^+_coh` holds. -/
-theorem upperShriekPreservesDplusCohStatement_holds_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem dplusCoh_upperShriek_obj_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
     [IsAffine S] [IsNoetherian S] :
     ∃ (hf : IsNoethSepFpHom hZ (𝟙 (baseSpace B S hS)))
       (c : Compactification (𝟙 (baseSpace B S hS))),
@@ -122,7 +122,7 @@ theorem upperShriekPreservesDplusCohStatement_holds_nonVacuity (hZ : B.Contains 
     (affineQuasiSeparated B S hS) hZ
   have h0 : Spaces.Coherence.DplusCoh (baseSpace B S hS) (zeroQc (baseSpace B S hS)).obj :=
     Spaces.Coherence.dplusCoh_of_isZero (isZero_zero _)
-  exact ⟨hf, c, h0, upperShriekPreservesDplusCohStatement_holds hZ hf c (zeroQc _) h0⟩
+  exact ⟨hf, c, h0, dplusCoh_upperShriek_obj hZ hf c (zeroQc _) h0⟩
 
 end RelativeFM.SpacesVerified.Duality
 
@@ -130,4 +130,4 @@ end RelativeFM.SpacesVerified.Duality
 #print axioms
     RelativeFM.SpacesVerified.Duality.exists_compactification_dplusCoh_upperShriek_nonVacuity
 #print axioms
-    RelativeFM.SpacesVerified.Duality.upperShriekPreservesDplusCohStatement_holds_nonVacuity
+    RelativeFM.SpacesVerified.Duality.dplusCoh_upperShriek_obj_nonVacuity

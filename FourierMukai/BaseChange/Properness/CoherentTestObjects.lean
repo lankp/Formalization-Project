@@ -112,7 +112,7 @@ variable (h62 : IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) 
   (h08IK : Tag08IKInput B S hS)
   (h08GK : Tag08GKInput B S hS) (hps : ProperFiniteTypeSupportInput B S hS)
   (hft : CoherentFiniteTypeInput B S hS) (hpt : PerfectTensorPseudoCoherentInput B S hS)
-  (h08IN : BaseChange.Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
+  (h08IN : BaseChange.Tag08INInput B S hS)
   (hle : Dbcoh.TensorIsLEInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 
@@ -142,7 +142,7 @@ theorem dbCoh_tensorObj_pull_of_isRelativelyPerfect (hY : IsNoetherianSpace hZ Y
       S hS f A hA.1.2) (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback f A
         hA.2)⟩
 
-include h312c hR h08IK h08GK hps hft hpt h08IN hO
+include h312c hR h08IK h08GK hps hft hpt h08IN
   in
 /-- **Theorem 1.3, (2) ⇒ (3)** (`thm:stacky_all_coincide`), **conditional on
 `ClosedPointResidueStatement`** (`hR`; `h312c`, GL26 Proposition 3.12, is proved in
@@ -159,7 +159,7 @@ theorem isQuasiPerfect_of_dbCoh_tensor (hX : IsNoetherianSpace hZ X)
   have hfqs : IsQuasiSeparated B S hS f.hom := isQuasiSeparated_of_isSeparated B S hS hf.1
   -- `E ∈ D^b_qc(Y)`: take `A = 𝒪_X`
   have hOc : DbCoh X (unitD X) :=
-    ⟨Perfectness.dbqc_unitD hO X,
+    ⟨Perfectness.dbqc_unitD X,
       AlgebraicGeometry.RingedSite.isPseudoCoherent_of_isPerfect_general (smallEtaleRingedSite B S
         hS X.1 X.2) (QuasiPerfectRest.perf_structureObj X)⟩
   have hEb : Dbqc Y E :=
@@ -178,7 +178,7 @@ theorem isQuasiPerfect_of_dbCoh_tensor (hX : IsNoetherianSpace hZ X)
   refine ⟨x, hx, ?_⟩
   -- condition (3) of Proposition 3.12 for `M` at `x`, then Lemma 3.3
   have hA : Dbqc X ((push x.hom).obj (unitD x.space)) :=
-    dbqc_push_representative_unitD hO hZ hX.2.1 x
+    dbqc_push_representative_unitD hZ hX.2.1 x
   let L := (pull f).obj ((push x.hom).obj (unitD x.space))
   have h₁ : Dbqc Y (tensorObj E L) := (h2 _ ⟨hA, hxc⟩).1
   have h₂ : Dbqc Y (tensorObj Q (tensorObj E L)) := hQf.2 _ h₁
@@ -188,11 +188,11 @@ theorem isQuasiPerfect_of_dbCoh_tensor (hX : IsNoetherianSpace hZ X)
   have h₃ : Dbqc Y (tensorObj (tensorObj E Q) L) := Perfectness.dbqc_of_iso e₁.symm h₂
   have h₄ := dbqc_push_of_isQuasiCompact_of_isQuasiSeparated f hfqc hfqs hX.1 h₃
   have := h08IN f hfqc hfqs (tensorObj E Q) hMY.1.2 _ hA.2
-  exact dbqc_pull_representative_of_dbqc_tensorObj_push h08IN hO hZ hX.2.1 x
+  exact dbqc_pull_representative_of_dbqc_tensorObj_push h08IN hZ hX.2.1 x
       hM.1.2
     (Perfectness.dbqc_of_iso (asIso (BaseChange.projectionFormulaMap f (tensorObj E Q) _)).symm h₄)
 
-include h62 h312c hR h08IK h08GK hps hft hpt h08IN hO
+include h62 h312c hR h08IK h08GK hps hft hpt h08IN
   hle in
 /-- **Theorem 1.3** (`thm:stacky_all_coincide`), the statement of the paper
 (`Statements.IsRelativelyPerfectTFAEStatement`), **conditional on `ClosedPointResidueStatement`**
@@ -212,7 +212,7 @@ theorem isRelativelyPerfect_tfae_of_closedPointResidue : IsRelativelyPerfectTFAE
         hle hZ f
       hY hEq hEpc h A hA
   tfae_have 2 → 3 := isQuasiPerfect_of_dbCoh_tensor h312c hR h08IK h08GK hps hft hpt
-    h08IN hO hZ f hX hY hf hEq hEpc
+    h08IN hZ f hX hY hf hEq hEpc
   tfae_finish
 
 end Theorem

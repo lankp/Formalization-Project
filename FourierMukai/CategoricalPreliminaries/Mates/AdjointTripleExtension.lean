@@ -88,8 +88,7 @@ lemma conjugateEquiv_inv_eq_hom {X Y Z : S} {f : X ⟶ Y} {g : Y ⟶ Z}
 
 /-- The associativity of a covariant pseudofunctor `_*` passes to the conjugate composition
 isomorphisms of the left adjoints `^*`. -/
-theorem pull_assoc_of_push_assoc
-    (hconj : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z),
+theorem pull_assoc_of_push_assoc (hconj : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z),
       conjugateEquiv ((adj g).comp (adj f)) (adj (f ≫ g)) (pullComp f g).hom = (pushComp f g).inv)
     {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z)
     (h : (pushComp (a ≫ b) c).hom ≫ whiskerRight (pushComp a b).hom (push c) ≫
@@ -126,8 +125,7 @@ lemma conjugateEquiv_inv_eq_hom_id {X : S}
 
 /-- The left unitality of a covariant pseudofunctor `_*` passes to the conjugate structure
 isomorphisms of the left adjoints `^*`. -/
-theorem pull_id_comp_of_push_id_comp
-    (hconj : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z),
+theorem pull_id_comp_of_push_id_comp (hconj : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z),
       conjugateEquiv ((adj g).comp (adj f)) (adj (f ≫ g)) (pullComp f g).hom = (pushComp f g).inv)
     (hconjId : ∀ X : S, conjugateEquiv Adjunction.id (adj (𝟙 X)) (pullId X).hom = (pushId X).inv)
     {X Y : S} (f : X ⟶ Y)
@@ -149,8 +147,7 @@ theorem pull_id_comp_of_push_id_comp
 
 /-- The right unitality of a covariant pseudofunctor `_*` passes to the conjugate structure
 isomorphisms of the left adjoints `^*`. -/
-theorem pull_comp_id_of_push_comp_id
-    (hconj : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z),
+theorem pull_comp_id_of_push_comp_id (hconj : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z),
       conjugateEquiv ((adj g).comp (adj f)) (adj (f ≫ g)) (pullComp f g).hom = (pushComp f g).inv)
     (hconjId : ∀ X : S, conjugateEquiv Adjunction.id (adj (𝟙 X)) (pullId X).hom = (pushId X).inv)
     {X Y : S} (f : X ⟶ Y)
@@ -468,7 +465,6 @@ def ofIsAdjointTriple {obj : S → Type u₁} [∀ X, Category.{v₁} (obj X)]
   conjCross_comp := h.conjCross_comp
   conjCross_id := h.conjCross_id
 
-
 set_option linter.checkUnivs false in
 /-- **Remark 7.23 (3)** (`rem:abstract_nonsense_for_base_change3`), existence and uniqueness from
 `^*`: a contravariant pseudofunctor `^*` on `S` (`P`, with its axioms) and adjoint triples
@@ -513,7 +509,6 @@ theorem existsUnique_isAdjointTriple_of_pull
     exact (T'.crossComp_eq f g).trans ((congrArg (fun i ↦ (conjugateIsoEquiv
       ((adjCross f).comp (adjCross g)) (adjCross (f ≫ g)) i).symm) (hComp f g)).trans
         (T.crossComp_eq f g).symm)
-
 
 set_option linter.checkUnivs false in
 /-- **Remark 7.23 (3)** (`rem:abstract_nonsense_for_base_change3`), existence and uniqueness from

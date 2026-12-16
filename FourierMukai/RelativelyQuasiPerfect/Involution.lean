@@ -6,6 +6,7 @@ import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
 import FourierMukai.RelativelyQuasiPerfect.StructureQc
 import FourierMukai.RelativelyQuasiPerfect.Zero
 import FourierMukai.RelativelyQuasiPerfect.BidualityPush
+import FourierMukai.BaseChange.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedDualExactPairing
 
 /-!
@@ -17,8 +18,7 @@ for `f : Y ⟶ X` a morphism of quasi-compact quasi-separated algebraic spaces a
 
 `ν : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, f^×𝒪_X), f^×𝒪_X)`
 
-is an isomorphism.  **Proved** (`isIso_bidualNu_of_isQuasiPerfect`; the special case with `f`
-proper, the spaces Noetherian and `E` pseudo-coherent, is `isIsoBidualNuStatement_holds`).
+is an isomorphism.  **Proved** (`isIso_bidualNu_of_isQuasiPerfect`).
 
 ## The canonical morphism
 
@@ -34,12 +34,13 @@ definition: tensor/hom, the switch, tensor/hom).  `𝐑𝓗om` is the internal H
 * `Rf_*(- ⊗^L P)` reflects isomorphisms of `D_qc(Y)` for a compact generator `P`
   (`isIso_of_isIso_pushTensor`: the cone of a morphism whose image is invertible is sent to zero,
   hence is zero by Lemma 5.13).  So `ν` is invertible as soon as `Rf_*(ν ⊗^L P)` is
-  (`isIso_bidualNu_of_isQuasiPerfect_of_isIso_pushTensor`).
-* `Rf_*(ν ⊗^L P)` is invertible for `P` perfect (`prop516PushStatement`): the categorical theorem
-  `isIso_map_whiskerLeft_of_biduality` (`BidualityPush.lean`) for `Lf^* ⊣ Rf_* ⊣ f^×` on `D_qc`,
-  with `P` and `Rf_*(P ⊗^L E)` dualizable because perfect (Stacks 0FPV; `E` is `f`-quasi-perfect).
-  It replaces GL26's two identifications (`ν_E ⊗ P ≅ ν_{E ⊗ P}`, and `Rf_*ν_{E ⊗ P}` as the
-  biduality morphism of `Rf_*(E ⊗ P)` up to Lemma 5.9) by the universal property of internal Homs.
+  (`isIso_bidualNu_of_isQuasiPerfect`).
+* `Rf_*(ν ⊗^L P)` is invertible for `P` perfect (`isIso_pushQc_map_tensorQcRight_bidualNu`): the
+  categorical theorem `isIso_map_whiskerLeft_of_biduality` (`BidualityPush.lean`) for
+  `Lf^* ⊣ Rf_* ⊣ f^×` on `D_qc`, with `P` and `Rf_*(P ⊗^L E)` dualizable because perfect
+  (Stacks 0FPV; `E` is `f`-quasi-perfect).  It replaces GL26's two identifications
+  (`ν_E ⊗ P ≅ ν_{E ⊗ P}`, and `Rf_*ν_{E ⊗ P}` as the biduality morphism of `Rf_*(E ⊗ P)` up to
+  Lemma 5.9) by the universal property of internal Homs.
 
 ## Implementation notes
 
@@ -64,7 +65,7 @@ those of `isIso_tensorComparisonQc_of_perf`
 `AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`BaseChange.Tag08INInput`), `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`SpacesVerified.tag08IN`), `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`.
 
@@ -91,7 +92,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
 
 /-! ### The canonical morphism `ν` -/
 
@@ -147,84 +147,11 @@ theorem isIso_of_isIso_pushTensor (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : Alg
 
 end Conservative
 
-/-! ### Proposition 5.16 from the pushed-forward step -/
-
-section Main
-
-variable (hZ : B.Contains (⊤_ Scheme.{u})) in
-/-- **The pushed-forward step of Proposition 5.16** (`prop:ballard_quasi_perfect_involution`;
-proved as `prop516PushStatement`): for `f : Y ⟶ X` a morphism of quasi-compact quasi-separated
-algebraic spaces, `E ∈ D_qc(Y)` `f`-quasi-perfect and `P ∈ D_qc(Y)` perfect, `Rf_*(ν_E ⊗^L P)` is an
-isomorphism.  GL26: `ν_E ⊗ P ≅ ν_{E ⊗ P}`, and `Rf_*(ν_{E ⊗ P})` is, up to the isomorphisms of
-Lemma 5.9, the biduality morphism of the perfect object `Rf_*(E ⊗ P)`. -/
-def IsIsoPushTensorBidualNuStatement : Prop :=
-  ∀ {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
-    {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
-    (E : (Dqc Y).FullSubcategory) (_hE : IsQuasiPerfect f E.obj)
-    (P : (Dqc Y).FullSubcategory) (_hP : Perf Y P.obj),
-    IsIso ((tensorQcRight P ⋙ pushQc f hf.qc hf.qs).map
-      (bidualNu f hf adjY E))
-
-variable {hZ : B.Contains (⊤_ Scheme.{u})} in
-/-- **Proposition 5.16** (`prop:ballard_quasi_perfect_involution`) **from its pushed-forward step**
-`IsIsoPushTensorBidualNuStatement` (proved, `prop516PushStatement`;
-`isIso_bidualNu_of_isQuasiPerfect`): for `f : Y ⟶ X` a morphism of quasi-compact quasi-separated
-algebraic spaces and `E ∈ D_qc(Y)` `f`-quasi-perfect, the canonical morphism
-`ν : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, f^×𝒪_X), f^×𝒪_X)` is an isomorphism. -/
-theorem isIso_bidualNu_of_isQuasiPerfect_of_isIso_pushTensor
-    (hpush : IsIsoPushTensorBidualNuStatement (S := S) (hS := hS)
-    hZ)
-    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
-    {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
-    (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj) :
-    IsIso (bidualNu f hf adjY E) := by
-  obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc Y hf.srcQc hZ
-    hf.srcQs
-  exact isIso_of_isIso_pushTensor hZ f hf
-    (P : (Dqc Y).FullSubcategory) hP _
-    (hpush f hf adjY E hE P ((isCompactAb_iff_perf hf.srcQc hf.srcQs P).1
-      ((Stacks.isCompactObject_iff_sumUniverse_isCompactAb (P : (Dqc Y).FullSubcategory)).1 hP.1)))
-
-variable (hZ : B.Contains (⊤_ Scheme.{u})) in
-/-- **Proposition 5.16** (`prop:ballard_quasi_perfect_involution`), special case (proper,
-Noetherian, pseudo-coherent; statement): let `f : Y ⟶ X` be a proper morphism of Noetherian
-algebraic spaces and `E ∈ D_qc(Y)` `f`-quasi-perfect and pseudo-coherent.  Then the canonical
-morphism `ν : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, f^×𝒪_X), f^×𝒪_X)` (`bidualNu`, with the internal Hom of `D_qc(Y)` for
-any coherator `adjY`) is an isomorphism.  `hf : IsQcqsHom hZ f` is the argument through which `f^×`
-is defined (Stacks 0E55); it follows from the other hypotheses.  GL26's statement is
-`isIso_bidualNu_of_isQuasiPerfect`. -/
-def IsIsoBidualNuStatement : Prop :=
-  ∀ {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
-    (_hfp : Statements.IsProperHom f) (_hY : Statements.IsNoetherianSpace hZ Y)
-    (_hX : Statements.IsNoetherianSpace hZ X) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory}
-    (adjY : (Dqc Y).ι ⊣ Q) (E : (Dqc Y).FullSubcategory) (_hE : IsQuasiPerfect f E.obj)
-    (_hEpc : IsPseudoCoherent Y E.obj),
-    IsIso (bidualNu f hf adjY E)
-
-variable {hZ : B.Contains (⊤_ Scheme.{u})} in
-/-- **Proposition 5.16** (`prop:ballard_quasi_perfect_involution`), special case (proper,
-Noetherian, pseudo-coherent; `IsIsoBidualNuStatement`) from `IsIsoPushTensorBidualNuStatement`
-(proved, `prop516PushStatement`): the specialization of
-`isIso_bidualNu_of_isQuasiPerfect_of_isIso_pushTensor`, which does not use properness, Noetherianity
-or pseudo-coherence. -/
-theorem isIsoBidualNuStatement_of_isIso_pushTensor
-    (hpush : IsIsoPushTensorBidualNuStatement (S := S) (hS := hS)
-    hZ) :
-    IsIsoBidualNuStatement (S := S) (hS := hS) hZ :=
-  fun f hf _ _ _ _ adjY E hE _ =>
-    isIso_bidualNu_of_isQuasiPerfect_of_isIso_pushTensor
-        hpush f hf adjY E
-      hE
-
-end Main
-
 /-! ### The pushed-forward step -/
 
 section Push
 
 open CategoryTheory.MonoidalCategory
-
-variable (h08IN : BaseChange.Tag08INInput B S hS)
 
 /-- The symmetry `braidQc` of `⊗^L` on `D_qc` is the braiding of the symmetric monoidal structure
 `symmetricDqc` (both are the commutativity constraint of Stacks 0FPT). -/
@@ -266,17 +193,22 @@ theorem bidualNu_whiskerRight_counit {hZ : B.Contains (⊤_ Scheme.{u})}
   exact h
 
 set_option maxRecDepth 8000 in
-variable (hZ : B.Contains (⊤_ Scheme.{u})) in
-include h08IN in
-/-- **The pushed-forward step of Proposition 5.16** (`prop:ballard_quasi_perfect_involution`):
-`Rf_*(ν_E ⊗^L P)` is an isomorphism for `E` `f`-quasi-perfect and `P` perfect.  The categorical
-theorem `isIso_map_whiskerLeft_of_biduality` (`BidualityPush.lean`) for the monoidal adjunctions
-`Lf^* ⊣ Rf_* ⊣ f^×` on `D_qc` (Stacks 08IN for the projection maps), with `P` and
-`Rf_*(P ⊗^L E)` dualizable because perfect (Stacks 0FPV, `exactPairingDqc`; `Rf_*(E ⊗^L P)` is
-perfect because `E` is `f`-quasi-perfect), and the symmetry of `⊗^L` to pass from `P ⊗^L ν` to
-`ν ⊗^L P`. -/
-theorem prop516PushStatement : IsIsoPushTensorBidualNuStatement (S := S) (hS := hS) hZ := by
-  intro Y X f hf Q adjY E hE P hP
+/-- **The pushed-forward step of Proposition 5.16** (`prop:ballard_quasi_perfect_involution`): for
+`f : Y ⟶ X` a morphism of quasi-compact quasi-separated algebraic spaces, `E ∈ D_qc(Y)`
+`f`-quasi-perfect and `P ∈ D_qc(Y)` perfect, `Rf_*(ν_E ⊗^L P)` is an isomorphism.  GL26:
+`ν_E ⊗ P ≅ ν_{E ⊗ P}`, and `Rf_*(ν_{E ⊗ P})` is, up to the isomorphisms of Lemma 5.9, the
+biduality morphism of the perfect object `Rf_*(E ⊗ P)`.  Here: the categorical theorem
+`isIso_map_whiskerLeft_of_biduality` (`BidualityPush.lean`) for the monoidal adjunctions
+`Lf^* ⊣ Rf_* ⊣ f^×` on `D_qc` (Stacks 08IN for the projection maps, `SpacesVerified.tag08IN`), with
+`P` and `Rf_*(P ⊗^L E)` dualizable because perfect (Stacks 0FPV, `exactPairingDqc`;
+`Rf_*(E ⊗^L P)` is perfect because `E` is `f`-quasi-perfect), and the symmetry of `⊗^L` to pass
+from `P ⊗^L ν` to `ν ⊗^L P`. -/
+theorem isIso_pushQc_map_tensorQcRight_bidualNu {hZ : B.Contains (⊤_ Scheme.{u})}
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
+    {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
+    (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj)
+    (P : (Dqc Y).FullSubcategory) (hP : Perf Y P.obj) :
+    IsIso ((tensorQcRight P ⋙ pushQc f hf.qc hf.qs).map (bidualNu f hf adjY E)) := by
   let _ := Mates.monoidalDqc X
   let _ := Mates.monoidalDqc Y
   let _ := (Mates.symmetricDqc X).toBraidedCategory
@@ -285,7 +217,7 @@ theorem prop516PushStatement : IsIsoPushTensorBidualNuStatement (S := S) (hS := 
   let _ : (pullQc f).Monoidal := hbr.toMonoidal
   have : ∀ (I : (Dqc Y).FullSubcategory) (L : (Dqc X).FullSubcategory),
       IsIso (projectionMapRight (QuasiPerfect.pullQcPushQcAdj f hf.qc hf.qs) I L) :=
-    isIso_projectionMapRight h08IN f hf.qc hf.qs
+    isIso_projectionMapRight (SpacesVerified.tag08IN B S hS) f hf.qc hf.qs
   have : ∀ (K : (Dqc Y).FullSubcategory) (Z : (Dqc X).FullSubcategory),
       IsIso (MonoidalProjectionFormula.projectionFormulaMap
         (QuasiPerfect.pullQcPushQcAdj f hf.qc hf.qs) K Z) :=
@@ -321,36 +253,34 @@ end Push
 
 section Final
 
-variable (h08IN : BaseChange.Tag08INInput B S hS)
+variable {hZ : B.Contains (⊤_ Scheme.{u})}
 
-variable {hZ : B.Contains (⊤_ Scheme.{u})} in
-include h08IN in
 /-- **Proposition 5.16** (`prop:ballard_quasi_perfect_involution`).  Let `f : Y ⟶ X` be a morphism
-of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)` `f`-quasi-perfect.  Then the
-canonical morphism `ν : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, f^×𝒪_X), f^×𝒪_X)` (`bidualNu`, with the internal Hom of
-`D_qc(Y)` for any coherator `adjY`) is an isomorphism.  As stated in GL26, with `X` not assumed
-quasi-compact (module docstring); the special case (proper, Noetherian, pseudo-coherent)
-is `isIsoBidualNuStatement_holds`. -/
-theorem isIso_bidualNu_of_isQuasiPerfect {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom
-    hZ f)
-    {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
-    (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj) :
-    IsIso (bidualNu f hf adjY E) :=
-  isIso_bidualNu_of_isQuasiPerfect_of_isIso_pushTensor
-    (prop516PushStatement h08IN hZ) f hf adjY E hE
+satisfying the hypotheses of Stacks 0E55 (`IsQcqsHom`: `Y` quasi-compact quasi-separated, `X`
+quasi-separated) and `E ∈ D_qc(Y)` `f`-quasi-perfect.  Then the canonical morphism
+`ν : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, f^×𝒪_X), f^×𝒪_X)` (`bidualNu`, with the internal Hom of `D_qc(Y)` for any
+coherator `adjY`) is an isomorphism.
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) in
-include h08IN in
-/-- **Proposition 5.16** (`prop:ballard_quasi_perfect_involution`), special case
-(`IsIsoBidualNuStatement`: `f` proper, `X` and `Y` Noetherian, `E` `f`-quasi-perfect and
-pseudo-coherent). -/
-theorem isIsoBidualNuStatement_holds : IsIsoBidualNuStatement (S := S) (hS := hS) hZ :=
-  isIsoBidualNuStatement_of_isIso_pushTensor
-    (prop516PushStatement h08IN hZ)
+Source statement: Let $f\colon Y\to X$ be a morphism of quasi-compact quasi-separated algebraic
+spaces. If $E\in D_{\operatorname{qc}}(Y)$ is $f$-quasi-perfect, then the canonical morphism
+$\nu\colon E \to \mathbf{R}\mathcal{H}om(\mathbf{R}\mathcal{H}om(E,f^\times \mathcal{O}_{X}),
+f^\times \mathcal{O}_{X})$ is an isomorphism.
+
+The printed statement is the case of a morphism of quasi-compact quasi-separated spaces, for which
+`hf` is `Duality.isQcqsHom_of_qcqs`; `X` need not be quasi-compact (module docstring). -/
+@[paper GL26 "prop:ballard_quasi_perfect_involution"]
+theorem isIso_bidualNu_of_isQuasiPerfect {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hf : IsQcqsHom hZ f) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
+    (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj) :
+    IsIso (bidualNu f hf adjY E) := by
+  obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc Y hf.srcQc hZ hf.srcQs
+  exact isIso_of_isIso_pushTensor hZ f hf (P : (Dqc Y).FullSubcategory) hP _
+    (isIso_pushQc_map_tensorQcRight_bidualNu f hf adjY E hE P
+      ((isCompactAb_iff_perf hf.srcQc hf.srcQs P).1
+        ((Stacks.isCompactObject_iff_sumUniverse_isCompactAb (P : (Dqc Y).FullSubcategory)).1
+          hP.1)))
 
 open ZeroObject in
-variable {hZ : B.Contains (⊤_ Scheme.{u})} in
-include h08IN in
 /-- **Non-vacuity of Proposition 5.16** (CLAUDE.md, step 5): the zero object is `f`-quasi-perfect,
 so `isIso_bidualNu_of_isQuasiPerfect` applies to it; together with
 `isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity` (a morphism `𝟙` of a
@@ -359,8 +289,7 @@ hypotheses are met. -/
 theorem isIso_bidualNu_zero {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q) :
     IsIso (bidualNu f hf adjY ⟨0, Dqc_of_isZero (isZero_zero _)⟩) :=
-  isIso_bidualNu_of_isQuasiPerfect h08IN
-    f hf adjY _ (isQuasiPerfect_of_isZero f (isZero_zero _))
+  isIso_bidualNu_of_isQuasiPerfect f hf adjY _ (isQuasiPerfect_of_isZero f (isZero_zero _))
 
 end Final
 

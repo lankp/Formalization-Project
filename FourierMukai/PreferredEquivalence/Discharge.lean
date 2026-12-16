@@ -28,7 +28,7 @@ filled in:
 * **Lemma A.7** (`lem:pullback_compact_generator`) **for every quasi-affine `f`**:
   `isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom_unconditional`, from
   `Spaces.AppendixA.isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative` and GL26
-  Lemma 3.2 (`isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`,
+  Lemma 3.2 (`Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`,
   `FourierMukai/AlgebraicSpace/Conservative/Discharge.lean`);
 * **Lemma A.8** (`lem:etale_nbhd_preferred_class`):
   `pec_of_isElementaryDistinguishedSquare_unconditional`;
@@ -118,7 +118,7 @@ theorem push_mem_dqc_supportedOn {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 then `Lf^*G` is a compact generator of `D_{qc,f⁻¹(W)}(Y)`.
 (`Spaces.AppendixA.isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative`, with
 conservativity of `Rf_*` on `D_qc(Y)` from
-GL26 Lemma 3.2, `isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`.) -/
+GL26 Lemma 3.2, `Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`.) -/
 @[paper GL26 "lem:pullback_compact_generator"]
 theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom_unconditional (hZ :
     B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B S hS}
@@ -131,8 +131,8 @@ theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom_uncon
       IsPaperGenerator ((pullZ f W).obj G) :=
   isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative
     hZ hYqc hYqs hXqc hXqs f
-    (fun E hE h => isZero_of_isZero_push_of_isQuasiAffineHom_unconditional hZ f hf hYqc hYqs hXqs E
-        hE h) W hW hWc G hGc hGg
+    (fun E hE h => Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom hZ f hf hYqc hYqs
+      hXqs E hE h) W hW hWc G hGc hGg
 
 /-- **Lemma A.8** (`lem:etale_nbhd_preferred_class`), unconditional: for an elementary
 distinguished square of quasi-compact quasi-separated algebraic spaces, if `U` and `Y` satisfy

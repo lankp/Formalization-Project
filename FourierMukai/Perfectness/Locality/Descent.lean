@@ -21,7 +21,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 What is proved here:
 
-* `isPseudoCoherent_pull_of_tag08H4`, `perf_pull_of_tag08H6`: the first claim, both readings, for
+* `isPseudoCoherent_pull`, `perf_pull_of_tag08H6`: the first claim, both readings, for
   every morphism `f` of algebraic spaces and every `E ∈ D(X)` (Stacks 08H4 for spaces, 08H6).
 * `isPseudoCoherent_of_isPseudoCoherent_pull`: the second claim, descent of pseudo-coherence
   for `E ∈ D_qc(X)` and `f` flat, surjective and quasi-compact, as in GL26.
@@ -82,7 +82,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 every morphism `f : Y ⟶ X` of algebraic spaces (Stacks 08H4 for spaces). -/
 @[paper GL26
   "lem:pseudocoherence_affine_faithfully_flat_cover" "(first claim, pseudo-coherence)"]
-theorem isPseudoCoherent_pull_of_tag08H4
+theorem isPseudoCoherent_pull
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS X} (hE : IsPseudoCoherent X E) :
     IsPseudoCoherent Y ((pull f).obj E) :=
   AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback f E hE
@@ -94,7 +94,6 @@ theorem perf_pull_of_tag08H6
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS X} (hE : Perf X E) :
     Perf Y ((pull f).obj E) :=
   AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f E hE
-
 
 /-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), second claim: for
 `f : Y ⟶ X` flat, surjective and quasi-compact, and `E ∈ D_qc(X)`, if `Lf^*E` is
@@ -113,7 +112,6 @@ theorem isPseudoCoherent_of_isPseudoCoherent_pull {X Y : AlgebraicSpaces B S hS}
     B S hS (fun _ : Unit => f) hcov E hE m).2 fun _ =>
     (AlgebraicGeometry.RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom
     (smallEtaleRingedSite B S hS Y.1 Y.2) _).1 h m
-
 
 /-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), second claim, the
 Noetherian case: for a faithfully flat (flat and surjective) morphism `f : Y ⟶ X` of Noetherian
@@ -137,7 +135,7 @@ theorem isPseudoCoherent_iff_isPseudoCoherent_pull (hZ : B.Contains (⊤_ Scheme
     (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y) (f : Y ⟶ X) (hf : IsFlatHom f)
     (hs : IsSurjective B S hS f.hom) (E : D B S hS X) (hE : Dqc X E) :
     IsPseudoCoherent X E ↔ IsPseudoCoherent Y ((pull f).obj E) :=
-  ⟨isPseudoCoherent_pull_of_tag08H4 f,
+  ⟨isPseudoCoherent_pull f,
     isPseudoCoherent_of_isPseudoCoherent_pull_of_isNoetherianSpace hZ hX hY f hf
         hs E hE⟩
 

@@ -4,34 +4,32 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Openness.Locus.RelativelyPerfect
 import FourierMukai.Reflexivity.EtaleLocal
-import FourierMukai.Reflexivity.Inputs
+import FourierMukai.Reflexivity.Basic
 import FourierMukai.BaseChange.BoundedCoherent.BaseChangeCoherentDischarge
 import FourierMukai.Perfectness.Locus.IsOpen
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.Discharge
+import FourierMukaiSpaces
+import FourierMukai.BaseChange.Discharge
+import FourierMukai.AlgebraicSpace.Conservative.Discharge
+import FourierMukai.AlgebraicSpace.DqcFunctors
+import FourierMukai.AlgebraicSpace.InternalHom.Discharge
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
+import FourierMukai.RelativelyQuasiPerfect.Discharge
+import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackSheafHomMapEtaleIso
 
 /-!
-# GL26 Lemma 8.3 and Proposition 12.8, unconditional (item 17 (a))
+# GL26 Proposition 12.8, unconditional (item 17 (a))
 
-Guisado Villalgordo–Lank (GL26): the inputs of `Spaces/Reflexive` and `Spaces/Locus` are proved,
-and with them **Lemma 8.3** (`lem:derived_reflexive_by_covers`), (1) ⟺ (3) ⟺ (4), and
-**Proposition 12.8** (`prop:relatively_perfect_locus`) hold unconditionally.
+Guisado Villalgordo–Lank (GL26): the inputs of `Spaces/Locus` are proved, and with them
+**Proposition 12.8** (`prop:relatively_perfect_locus`) holds unconditionally.
 
 ## Main results
 
-* `etalePullbackSheafHom : Reflexive.EtalePullbackSheafHomInput` (étale pullback commutes with
-  `R𝓗om`), proved: AxiomMath's `isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`;
 * `perfectLocusIsOpenStatement_unconditional : Locus.PerfectLocusIsOpenStatement` (GL26
   Lemma 6.7), proved: `isOpen_setOf_exists_represents_perf_pull`
   (`FourierMukai/Perfectness/Locus/IsOpen.lean`);
-* `quasiAffinePushConservativeStatement_unconditional`
-  (`RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`) (GL26 Lemma
-  3.2), proved:
-  `isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`
-  (`FourierMukai/AlgebraicSpace/Conservative/Discharge.lean`);
-* **Lemma 8.3** (`lem:derived_reflexive_by_covers`), (1) ⟺ (3) ⟺ (4):
-  `tfae_isDerivedReflexive_pull_unconditional`
-  ((2) ⟹ (1) and all four conditions: `FourierMukai/Reflexivity/EtaleLocalDischarge.lean`);
 * **Proposition 12.8** (`prop:relatively_perfect_locus`): `isOpen_relPerfLocusFst` (over `Y₁`,
   `f₂` flat) and `isOpen_relPerfLocusSnd` (over `Y₂`, `f₁` flat).
 
@@ -44,7 +42,7 @@ hypotheses on spaces are met by `setup_hypotheses_satisfiable_unconditional`.
 
 ## References
 
-* GL26 Lemmas 3.2, 6.7, 8.3, Proposition 12.8.
+* GL26 Lemmas 3.2, 6.7, Proposition 12.8.
 
 ## Tags
 
@@ -73,11 +71,6 @@ section Inputs
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- Étale pullback commutes with `R𝓗om`, proved: AxiomMath's
-`isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`. -/
-theorem etalePullbackSheafHom : Reflexive.EtalePullbackSheafHomInput B S hS :=
-  fun a ha M K => isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale a ha M K
-
 /-- **Lemma 6.7** (`lem:perfect_locus_open`) as the statement-input of `Spaces/Locus`, proved
 (`isOpen_setOf_exists_represents_perf_pull`). -/
 theorem perfectLocusIsOpenStatement_unconditional : Locus.PerfectLocusIsOpenStatement B S hS :=
@@ -86,24 +79,6 @@ theorem perfectLocusIsOpenStatement_unconditional : Locus.PerfectLocusIsOpenStat
 end Inputs
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- **Lemma 8.3** (`lem:derived_reflexive_by_covers`), (1) ⟺ (3) ⟺ (4), unconditional
-(`Reflexive.tfae_isDerivedReflexive_pull` with its inputs proved). -/
-theorem tfae_isDerivedReflexive_pull_unconditional (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) {E A : D B S hS X}
-    (hE : DbCoh X E) (hA : DbCoh X A) (hEb : IsBoundedPseudoCoherent E)
-    (hDb : IsBoundedPseudoCoherent (sheafHomObj E A)) :
-    List.TFAE
-      [IsDerivedReflexive E A,
-        ∀ (U : BigFppfOver B S hS)
-          (s : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X), IsEtale B S hS s.hom →
-          IsDerivedReflexive ((pull s).obj E) ((pull s).obj A),
-        ∃ (U : BigFppfOver B S hS) (s : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X),
-          IsEtale B S hS s.hom ∧ IsSurjective B S hS s.hom ∧
-            IsDerivedReflexive ((pull s).obj E) ((pull s).obj A)] :=
-  Reflexive.tfae_isDerivedReflexive_pull (het :=
-      etalePullbackSheafHom B S hS)
-    (hZ := hZ) (X := X) (hX := hX) (E := E) (A := A) (hE := hE) (hA := hA) (hEb := hEb) (hDb := hDb)
 
 /-- **Proposition 12.8** (`prop:relatively_perfect_locus`), over `Y₁`, unconditional: let `S'` be
 a Noetherian algebraic space, `f₁ : Y₁ ⟶ S'` proper, `f₂ : Y₂ ⟶ S'` proper and flat and
@@ -124,10 +99,8 @@ theorem isOpen_relPerfLocusFst (hZ : B.Contains (⊤_ Scheme.{u}))
         hS)
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-    (hO := structureSheafQcoh B S hS)
     (hF := flatBaseChange B S hS)
     (hN := properNoetherian B S hS)
-    (h54 := boxObjIsCompactGeneratorQcStatement_holds_unconditional hZ) (h09JB := tag09JB B S hS)
     (hZ := hZ) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁) (hf₂ := hf₂) (hfl₂ := hfl₂)
     (hK := hK)
 
@@ -150,10 +123,8 @@ theorem isOpen_relPerfLocusSnd (hZ : B.Contains (⊤_ Scheme.{u}))
         hS)
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-    (hO := structureSheafQcoh B S hS)
     (hF := flatBaseChange B S hS)
     (hN := properNoetherian B S hS)
-    (h54 := boxObjIsCompactGeneratorQcStatement_holds_unconditional hZ) (h09JB := tag09JB B S hS)
     (hZ := hZ) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁) (hfl₁ := hfl₁) (hf₂ := hf₂)
     (hK := hK)
 

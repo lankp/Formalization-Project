@@ -4,6 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.RelativelyPerfect.Bounded
 import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
+import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
+import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPushforwardAffine
+import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
+import StacksFrontier.AlgebraicGeometry.Spaces.DirectImageSpecFactorization
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
+import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineCanonicalFactorization
+import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedVariants
 
 /-!
 # GL26 Lemma 4.4 (`lem:quasi_affine_reflects_boundedness`) over algebraic spaces
@@ -23,30 +30,25 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * `pushReflectsBounded_comp_of_factorization`: **Lemma 4.4 for a morphism given with a
   factorization** `f = j ≫ p`, `j` a quasi-compact open immersion and `p` affine.  This is GL26's
   proof after Stacks 081X.
-* `QuasiAffinePushReflectsBoundedStatement`: the paper's statement, proved in `FourierMukaiFull`
-  (`quasiAffinePushReflectsBoundedStatement_unconditional`; see "Lemma 4.4 as stated").
+* `pushReflectsBounded_of_isQuasiAffineHom`: **Lemma 4.4** as stated (see "Lemma 4.4 as
+  stated").
 
 ## Lemma 4.4 as stated
 
-As for Lemma 3.2 (`FourierMukai/AlgebraicSpace/Conservative/QuasiAffine.lean`, "Lemma 3.2 as
-stated"): the canonical factorization `Y ⟶ \underline{Spec}_X(f_*𝒪_Y) ⟶ X` of a quasi-affine
-morphism (Stacks 081X, 086S; AxiomMath's `directImageSpec`, `toDirectImageSpec`,
-`isQuasiAffineHom_iff_isOpenImmersion_toDirectImageSpec`) lives in AxiomMath modules whose import
-closure contains `StacksFrontier.RingTheory.MilnorPatching.Relative`, outside the
-`FourierMukaiSpaces` closure. In `FourierMukaiFull`: for `f` quasi-affine and qcqs take `j =
-(toDirectImageSpec f).left` and `p` the
-structure morphism of `directImageSpec f`, and apply `pushReflectsBounded_comp_of_factorization`;
-this proves `QuasiAffinePushReflectsBoundedStatement`
-(`SpacesVerified.quasiAffinePushReflectsBoundedStatement_unconditional`).
+The canonical factorization `Y ⟶ \underline{Spec}_X(f_*𝒪_Y) ⟶ X` of a quasi-affine morphism
+(Stacks 081X, 086S; AxiomMath's `directImageSpec`, `toDirectImageSpec`,
+`isQuasiAffineHom_iff_isOpenImmersion_toDirectImageSpec`): for `f` quasi-affine and qcqs take
+`j = (toDirectImageSpec f).left` and `p` the structure morphism of `directImageSpec f`, and apply
+`pushReflectsBounded_comp_of_factorization` (`pushReflectsBounded_of_isQuasiAffineHom`).
 
 ## Proof
 
-*Affine `p`.*  On `D_qc(P)`, `Rp_*` preserves `D^{≤ n}` (Stacks 08F7/073H, `AffinePushIsLEInput`,
-applied to `Rp_*` as a right derived functor of `p_*`: `pushUnit`) and `D^{≥ n}`
-(`isGE_push`), and it reflects zero objects (Stacks 0E4R,
+*Affine `p`.*  On `D_qc(P)`, `Rp_*` preserves `D^{≤ n}` (Stacks 08F7/073H,
+`AlgebraicGeometry.Space.isLE_rightDerived_modulePushforward_of_isAffineHom`, applied to `Rp_*` as a
+right derived functor of `p_*`: `pushUnit`) and `D^{≥ n}` (`isGE_push`), and it reflects zero
+objects (Stacks 0E4R,
 `AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`); `D_qc(P)` is
-stable under the truncations
-(Stacks 06UQ: `QuasiPerfect.QcohTruncLEInput`,
+stable under the truncations (Stacks 06UQ: `AlgebraicGeometry.Space.qcohDerived_truncLE`,
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`).  By `isLE_of_isLE_obj` and
 `isGE_of_isGE_obj` (`FourierMukai/RelativelyPerfect/Bounded.lean`), `Rp_*` reflects `D^{≤ n}` and
 `D^{≥ n}` on `D_qc(P)`.  GL26 says: "`Rf'_*` is conservative and `t`-exact".
@@ -69,7 +71,8 @@ AxiomMath theorems only, as tagged inputs:
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`QuasiPerfect.QcohTruncLEInput`, `AffinePushIsLEInput`,
+`AlgebraicGeometry.Space.qcohDerived_truncLE`,
+`AlgebraicGeometry.Space.isLE_rightDerived_modulePushforward_of_isAffineHom`,
 `AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`,
 `AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`.
 -/
@@ -98,18 +101,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 in `D^b_qc(Y)` (the conclusion of GL26 Lemma 4.4, `lem:quasi_affine_reflects_boundedness`). -/
 def PushReflectsBounded {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) : Prop :=
   ∀ E : D B S hS Y, Dqc Y E → Dbqc X ((push f).obj E) → Dbqc Y E
-
-/-- **Lemma 4.4** (`lem:quasi_affine_reflects_boundedness`), as stated in GL26: for a quasi-affine
-morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces, `Rf_*` reflects boundedness
-on `D_qc(Y)`.  Proved in `FourierMukaiFull`
-(`quasiAffinePushReflectsBoundedStatement_unconditional`; module docstring, "Lemma 4.4
-as stated"); `pushReflectsBounded_comp_of_factorization` is the case of a morphism given with its
-factorization. -/
-def QuasiAffinePushReflectsBoundedStatement (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S)
-    (hZ : B.Contains (⊤_ Scheme.{u})) : Prop :=
-  ∀ {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X), Duality.IsQcqsHom hZ f →
-    IsQuasiCompactSpace B S hS X.1 → Statements.IsQuasiAffineHom f → PushReflectsBounded f
 
 /-! ### `Rg_*` as a right derived functor of `g_*` -/
 
@@ -156,11 +147,13 @@ instance pushUnit_isRightDerivedFunctor (g : W ⟶ Y) :
     (smallEtaleDerivedModulePushforwardIso B S hS g).symm _ _ rfl).1 h
 
 /-- **`Rg_*` preserves `D_qc ∩ D^{≤ c}` for `g` affine** (Stacks 08F7, 073H;
-`AffinePushIsLEInput` at `Rg_* = Spaces.push g`). -/
-theorem isLE_push_of_isAffineHom (hle : AffinePushIsLEInput B S hS) (g : W ⟶ Y)
+`AlgebraicGeometry.Space.isLE_rightDerived_modulePushforward_of_isAffineHom` at `Rg_* = Spaces.push
+g`). -/
+theorem isLE_push_of_isAffineHom (g : W ⟶ Y)
     (hg : IsAffineHom B S hS g.hom) (E : D B S hS W) (hE : Dqc W E) (c : ℤ) (hc : E.IsLE c) :
     ((push g).obj E).IsLE c :=
-  hle g (pushM g) (pushUnit g) hg E hE c hc
+  AlgebraicGeometry.Space.isLE_rightDerived_modulePushforward_of_isAffineHom B S hS g (pushM g)
+    (pushUnit g) hg E hE c hc
 
 end RightDerived
 
@@ -169,7 +162,6 @@ end RightDerived
 /-- **`Rp_*` reflects boundedness on `D_qc` for `p` affine** (GL26, proof of Lemma 4.4: "`Rf'_*` is
 conservative and `t`-exact", Stacks 0E4R and 073H). -/
 theorem pushReflectsBounded_of_isAffineHom
-    (htr : QuasiPerfect.QcohTruncLEInput B S hS) (hle : AffinePushIsLEInput B S hS)
     {P X : AlgebraicSpaces B S hS} (p : P ⟶ X) (hp : IsAffineHom B S hS p.hom) :
     PushReflectsBounded p := by
   intro E hE h
@@ -179,12 +171,12 @@ theorem pushReflectsBounded_of_isAffineHom
   have htr' : ∀ (K : D B S hS P) (n : ℤ), Dqc P K →
       Dqc P ((DerivedCategory.TStructure.t.truncLE n).obj K) ∧
         Dqc P ((DerivedCategory.TStructure.t.truncGT n).obj K) := fun K n hK =>
-    have h₁ := htr (X := P.1) (hX := P.2) K n hK
+    have h₁ := AlgebraicGeometry.Space.qcohDerived_truncLE (X := P.1) (hX := P.2) K n hK
     ⟨h₁, (Dqc P).ext_of_isTriangulatedClosed₃
       ((DerivedCategory.TStructure.t.triangleLEGT n).obj K)
       (DerivedCategory.TStructure.t.triangleLEGT_distinguished n K) h₁ hK⟩
   have hle' : ∀ (K : D B S hS P) (n : ℤ), Dqc P K → K.IsLE n → ((push p).obj K).IsLE n :=
-    fun K n hK hn => isLE_push_of_isAffineHom hle p hp K hK n hn
+    fun K n hK hn => isLE_push_of_isAffineHom p hp K hK n hn
   have hge' : ∀ (K : D B S hS P) (n : ℤ), Dqc P K → K.IsGE n → ((push p).obj K).IsGE n :=
     fun K n _ hn => isGE_push p K n hn
   have hzero : ∀ K : D B S hS P, Dqc P K → IsZero ((push p).obj K) → IsZero K :=
@@ -201,8 +193,7 @@ theorem pushReflectsBounded_of_isAffineHom
 /-- **`Rj_*` reflects boundedness for `j` an open immersion**: `E ≅ Lj^* Rj_* E`
 (`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`) and `Lj^*` preserves
 `D^b_qc` (`j` is étale).  For every `E ∈ D(𝒪_Y)`. -/
-theorem pushReflectsBounded_of_isOpenImmersion
-    {Y P : AlgebraicSpaces B S hS} (j : Y ⟶ P)
+theorem pushReflectsBounded_of_isOpenImmersion {Y P : AlgebraicSpaces B S hS} (j : Y ⟶ P)
     (hj : IsOpenImmersion B S hS j.hom) : PushReflectsBounded j := by
   intro E _ h
   have hét := isEtale_of_isOpenImmersion B S hS hj
@@ -223,14 +214,9 @@ theorem pushReflectsBounded_of_isOpenImmersion
 /-- **Lemma 4.4** (`lem:quasi_affine_reflects_boundedness`), **for a morphism given with its
 factorization** `f = j ≫ p` through a quasi-compact open immersion `j : Y ⟶ P` and an affine
 morphism `p : P ⟶ X`: for `E ∈ D_qc(Y)`, `R(j ≫ p)_*E ∈ D^b_qc(X)` implies `E ∈ D^b_qc(Y)`.  This is
-GL26's proof after Stacks 081X; that every quasi-affine morphism of qcqs spaces has such a
-factorization is proved in `FourierMukaiFull`, which gives GL26's Lemma 4.4
-(`QuasiAffinePushReflectsBoundedStatement`,
-`quasiAffinePushReflectsBoundedStatement_unconditional`). -/
-theorem pushReflectsBounded_comp_of_factorization
-    (htr : QuasiPerfect.QcohTruncLEInput B S hS)
-    (hle : AffinePushIsLEInput B S hS)
-    {Y P X : AlgebraicSpaces B S hS}
+GL26's proof after Stacks 081X; every quasi-affine morphism of qcqs spaces has such a
+factorization, which gives GL26's Lemma 4.4 (`pushReflectsBounded_of_isQuasiAffineHom`). -/
+theorem pushReflectsBounded_comp_of_factorization {Y P X : AlgebraicSpaces B S hS}
     (j : Y ⟶ P) (p : P ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
     (hjqc : IsQuasiCompact B S hS j.hom) (hp : IsAffineHom B S hS p.hom) :
     PushReflectsBounded (j ≫ p) := by
@@ -241,6 +227,38 @@ theorem pushReflectsBounded_comp_of_factorization
   have h₁ : Dbqc X ((push p).obj ((push j).obj E)) :=
     Perfectness.dbqc_of_iso ((smallEtaleDerivedPushforwardCompIso B S hS j p).app E).symm h
   exact pushReflectsBounded_of_isOpenImmersion j hj E hE
-    (pushReflectsBounded_of_isAffineHom htr hle p hp _ hqc h₁)
+    (pushReflectsBounded_of_isAffineHom p hp _ hqc h₁)
+
+/-- **Lemma 4.4** (`lem:quasi_affine_reflects_boundedness`), as stated in GL26: for a quasi-affine
+morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces, `Rf_*` reflects boundedness
+on `D_qc(Y)`.  Proof: the canonical factorization of Stacks 081X, the first map an open immersion
+(086S) and quasi-compact (03KS), the second affine; then
+`pushReflectsBounded_comp_of_factorization`. -/
+@[paper GL26 "lem:quasi_affine_reflects_boundedness"]
+theorem pushReflectsBounded_of_isQuasiAffineHom (hZ : B.Contains (⊤_ Scheme.{u}))
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : Duality.IsQcqsHom hZ f)
+    (_hXqc : IsQuasiCompactSpace B S hS X.1) (hfqa : Statements.IsQuasiAffineHom f) :
+    PushReflectsBounded f := by
+  have hfqc : IsQuasiCompact B S hS f.hom := hf.qc
+  have hfqs : IsQuasiSeparated B S hS f.hom := hf.qs
+  let P := directImageSpec B S hS f hfqc hfqs
+  let j : Y ⟶ P.obj.left := (toDirectImageSpec B S hS f hfqc hfqs).left
+  have hw : j ≫ P.obj.hom = f := Over.w (toDirectImageSpec B S hS f hfqc hfqs)
+  have hp : IsAffineHom B S hS P.obj.hom.hom := P.property
+  have hj : IsOpenImmersion B S hS j.hom :=
+    (isQuasiAffineHom_iff_isOpenImmersion_toDirectImageSpec B S hS f hfqc hfqs).1 hfqa
+  have hpqs : IsQuasiSeparated B S hS P.obj.hom.hom :=
+    isQuasiSeparated_of_isSeparated B S hS
+      (isSeparated_of_isAffineHom B S hS P.obj.hom.hom P.obj.left.2 X.2 hp)
+  have hcomp : IsQuasiCompact B S hS (j.hom ≫ P.obj.hom.hom) := by
+    change IsQuasiCompact B S hS (j ≫ P.obj.hom).hom
+    rw [hw]
+    exact hfqc
+  have hjqc : IsQuasiCompact B S hS j.hom :=
+    isQuasiCompact_of_comp_of_isQuasiSeparated B S hS j.hom P.obj.hom.hom Y.2 X.2 hcomp hpqs
+  have h := RelPerfect.pushReflectsBounded_comp_of_factorization
+    j P.obj.hom hj hjqc hp
+  rw [hw] at h
+  exact h
 
 end RelativeFM.Spaces.RelPerfect

@@ -18,14 +18,10 @@ GL26 **Lemma 8.5** (`lem:involution_for_f_perfect`) with every input proved:
 `isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional`.  It is
 `Spaces.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek` with
 
-* its premises discharged: Lemma 5.15 by `Duality.upperShriekPreservesDplusCohStatement_holds`
-  (`FourierMukai/Duality/ShriekCoherent.lean`), Lemma 5.7 by
-  `isQuasiPerfect_of_isRelativelyPerfect_unconditional`
-  (`FourierMukai/BaseChange/Properness/Discharge.lean`) and Lemma 5.3 (3) by
-  `isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`
-  (`FourierMukai/RelativelyQuasiPerfect/Discharge.lean`);
-* its tagged inputs (those of Lemma 2.22, Lemma 5.3 (2) and Proposition 5.16) discharged by the
-  AxiomMath theorems recorded in `FourierMukaiFull`.
+* its premise discharged: Lemma 5.7 by `isQuasiPerfect_of_isRelativelyPerfect_unconditional`
+  (`FourierMukai/BaseChange/Properness/Discharge.lean`);
+* its tagged input (that of Lemma 5.3 (2)) discharged by the AxiomMath theorem recorded in
+  `FourierMukaiFull`.
 
 ## Main results
 
@@ -35,8 +31,6 @@ GL26 **Lemma 8.5** (`lem:involution_for_f_perfect`) with every input proved:
   `f^!𝒪_X`-reflexive.
 * `isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect`: **Lemma 8.5**, as stated, for `f`
   proper between Noetherian algebraic spaces and the internal Hom `𝐑𝓗om` of `D_qc(Y)`.
-* `isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional`: Lemma 5.3 (3) in the statement
-  form taken by Lemma 8.5 and Proposition 9.3.
 
 ## Implementation notes
 
@@ -73,24 +67,14 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Lemma 5.3** (`lem:quasi-perfect_bounded`), claim (3), in the statement form taken by
-Lemma 8.5 and Proposition 9.3 (`Spaces.Reflexive.IsPseudoCoherentSheafHomObjUpperTimesStatement`):
-`isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`. -/
-theorem isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional (hZ : B.Contains (⊤_
-    Scheme.{u})) :
-    IsPseudoCoherentSheafHomObjUpperTimesStatement (S := S) (hS := hS) hZ
-      (structureSheafQcoh B S hS) :=
-  fun f hf hXqc _ hE hpc hY hω => isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc f hf hXqc
-      hE hpc hY hω
-
 /-- **Lemma 8.5** (`lem:involution_for_f_perfect`), unconditional.  Let `f : Y ⟶ X` be a proper
 morphism of Noetherian algebraic spaces, taken separated of finite presentation (which follows),
 and `f = p ∘ j` a Nagata compactification defining `f^!`.  If `E` is an
 `f`-perfect pseudo-coherent complex on `Y`, then the canonical morphism
 `E ⟶ ℝ𝓗om(ℝ𝓗om(E, f^!𝒪_X), f^!𝒪_X)` is an isomorphism; in fact `E` is derived
 `f^!𝒪_X`-reflexive.  As stated in GL26.  This is
-`Spaces.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek` with its premises
-(Lemmas 5.15, 5.7 and 5.3 (3)) and inputs proved. -/
+`Spaces.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek` with its premise
+(Lemma 5.7) and input proved. -/
 @[paper GL26
   "lem:involution_for_f_perfect" "for f separated of finite presentation, with the sheaf Hom"]
 theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional {hZ : B.Contains (⊤_
@@ -106,13 +90,8 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional {hZ : B
           (QuasiPerfectRest.structureQcObj X)).obj :=
   Spaces.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek
     (hZ := hZ)
-    (hO := structureSheafQcoh B S hS)
-    (htr := qcohTruncLE B S hS)
-    (h0GFH := tag0GFH B S hS) (h0GFI := tag0GFIQuasiPerfect B S hS)
-    (h08IN := tag08IN B S hS)
-    (h57 := isQuasiPerfect_of_isRelativelyPerfect_unconditional) (h515 :=
-        upperShriekPreservesDplusCohStatement_holds hZ)
-    (h53 := isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional hZ) hf hfp c hrp hpc
+    (h0GFI := tag0GFIQuasiPerfect B S hS)
+    (h57 := isQuasiPerfect_of_isRelativelyPerfect_unconditional) hf hfp c hrp hpc
 
 /-- **Lemma 8.5** (`lem:involution_for_f_perfect`), unconditional, as stated: let `f : Y ⟶ X`
 be a proper morphism of Noetherian algebraic spaces, `f^!` defined by a Nagata compactification
@@ -150,7 +129,7 @@ theorem isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect
   refine ⟨?_, hrefl⟩
   set A := (upperShriek
     c hX.1 hX.2.1).obj (QuasiPerfectRest.structureQcObj X)
-  have hA : Coherence.DplusCoh Y A.obj := Duality.upperShriekPreservesDplusCohStatement_holds hZ hf
+  have hA : Coherence.DplusCoh Y A.obj := Duality.dplusCoh_upperShriek_obj hZ hf
       c _
     (structureQcObj_mem_dplusCoh
       hZ hX)
@@ -192,8 +171,6 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional_nonVacu
 
 end RelativeFM.SpacesVerified.Reflexive
 
-open RelativeFM.SpacesVerified.Reflexive in
-#print axioms isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional
 open RelativeFM.SpacesVerified.Reflexive in
 #print axioms isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional
 open RelativeFM.SpacesVerified.Reflexive in

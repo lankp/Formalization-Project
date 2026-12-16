@@ -149,13 +149,12 @@ theorem isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional :
     Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS) :=
   Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh
     (h08IN := tag08IN B S hS)
-    (htr := qcohTruncLE B S hS) (h09JB := tag09JB B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS)
     (hle := tensorIsLE B S hS)
     (h08IK := properness08IK B S hS) (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S
         hS)
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
-    (hft := coherentFiniteType B S hS) (hO := structureSheafQcoh B S hS)
+    (hft := coherentFiniteType B S hS)
 
 /-- **Proposition 6.2** (`prop:stacky_all_coincide`), last claim, unconditional: let `f : Y ⟶ X`
 be a morphism of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)` pseudo-coherent,
@@ -171,7 +170,6 @@ theorem isRelativelyPerfect_of_isQuasiPerfect (hZ : B.Contains (⊤_ Scheme.{u})
     {b : ℤ} (hEb : E.IsLE b) (hQ : Spaces.IsQuasiPerfect f E) : Spaces.IsRelativelyPerfect f E :=
   Properness.isRelativelyPerfect_of_isQuasiPerfect
     (h08IN := tag08IN B S hS)
-    (htr := qcohTruncLE B S hS) (h09JB := tag09JB B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS)
     (hle := tensorIsLE B S hS) f
     ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom,
@@ -198,7 +196,6 @@ theorem isRelativelyPerfect_tfae_unconditional : IsRelativelyPerfectTFAEStatemen
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
     (h08IN := tag08IN B S hS)
-    (hO := structureSheafQcoh B S hS)
     (hle := tensorIsLE B S hS)
 
 end RelativeFM.SpacesVerified

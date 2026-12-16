@@ -40,7 +40,7 @@ The premises discharged here include Lemma 9.2, Corollary 9.4
 (`exists_representative_isFiniteTypeHom_of_isClosedPt`), Lemma 2.9
 (`PointsSupport.supp_eq_derivedFibreSupport`),
 Lemmas 3.2, 6.7
-(`Section6.quasiAffinePushConservativeStatement_unconditional`,
+(`Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`,
 `Section6.perfectLocusIsOpenStatement_unconditional`), Lemma 6.1
 (`existsIsGEIffHomShiftEqZeroStatement_unconditional`),
 Corollary 1.4 and Propositions 3.12, 6.2.  The statements are those of `FourierMukai/Equivalence/`
@@ -96,15 +96,13 @@ theorem fFOrEquivOn_fibreTransform_iff_of_point_eq_unconditional :
     (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
     (hTS := torIndependentSymm B S hS)
     (h08IKp := properness08IK B S hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (h44 := fun hZ =>
-        quasiAffinePushReflectsBoundedStatement_unconditional hZ)
+    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
     (h92 := isIso_relativeDualBaseChange_unconditional B S hS) (h312 :=
         Section6.perfOfTensorPointBoundedStatement_holds
         B S hS)
     (hle := tensorIsLE B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (hO := structureSheafQcoh B S hS)
     (h94 := BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional B S hS)
 
 /-- **Theorem 1.2** (`thm:fm_locus`), unconditional:
@@ -119,21 +117,16 @@ theorem isOpen_FMLocus_fmLocus_and_preimage_eq_unconditional :
     (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
     (hTS := torIndependentSymm B S hS)
     (h08IKp := properness08IK B S hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (h44 := fun hZ =>
-        quasiAffinePushReflectsBoundedStatement_unconditional hZ)
+    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
     (h92 := isIso_relativeDualBaseChange_unconditional B S hS) (h312 :=
         Section6.perfOfTensorPointBoundedStatement_holds
         B S hS)
     (hle := tensorIsLE B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (hO := structureSheafQcoh B S hS)
     (h94 := BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional B S hS)
     (h312c := Section6.perfOfFibreBoundedSomeClosedStatement_holds B S hS) (h67 :=
         Section6.perfectLocusIsOpenStatement_unconditional B S hS)
-    (h54 := fun hZ =>
-        boxObjIsCompactGeneratorQcStatement_holds_unconditional hZ)
-    (h09JB := tag09JB B S hS)
     (h14 := Section6.isRelativelyPerfect_iff_transformOver_preserves_unconditional (B := B) (S := S)
         (hS := hS))
     (h61 := existsIsGEIffHomShiftEqZeroStatement_unconditional B S hS) (hpush :=
@@ -152,13 +145,12 @@ theorem isOpen_FMLocus_and_isOpen_fmLocus_unconditional :
     (hTS := torIndependentSymm B S hS) (h08IKp := properness08IK B S hS)
     (h62 :=
         isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
-    (h44 := fun hZ => quasiAffinePushReflectsBoundedStatement_unconditional hZ) (h92 :=
+    (h92 :=
         isIso_relativeDualBaseChange_unconditional
         B S hS)
     (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (hO := structureSheafQcoh B S hS)
     (h94 := BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional B S hS)
     (hle := tensorIsLE B S hS)
 
@@ -189,12 +181,10 @@ theorem isOpen_FMLocus_and_preimage_FMLocus_eq (hZ : B.Contains (⊤_ Scheme.{u}
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
     (h08IN := tag08IN B S hS)
-    (hO := structureSheafQcoh B S hS)
     (hF := flatBaseChange B S hS)
     (hZ := hZ) (hN := properNoetherian B S hS)
-    (h54 := boxObjIsCompactGeneratorQcStatement_holds_unconditional hZ) (h09JB := tag09JB B S hS)
     (h08IR := tag08IR B S hS)
-    (h44 := quasiAffinePushReflectsBoundedStatement_unconditional hZ) (htor := torIndependentOfFlat
+    (htor := torIndependentOfFlat
         B S hS)
     (hsymm := torIndependentSymm B S hS)
     (h14 := Section6.isRelativelyPerfect_iff_transformOver_preserves_unconditional (B := B) (S := S)
@@ -220,15 +210,13 @@ theorem descent_dbCoh_closedFibres_unconditional :
     (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
     (hTS := torIndependentSymm B S hS)
     (h08IKp := properness08IK B S hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (h44 := fun hZ =>
-        quasiAffinePushReflectsBoundedStatement_unconditional hZ)
+    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
     (h92 := isIso_relativeDualBaseChange_unconditional B S hS) (h312 :=
         Section6.perfOfTensorPointBoundedStatement_holds
         B S hS)
     (hle := tensorIsLE B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (hO := structureSheafQcoh B S hS)
     (h94 := BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional B S hS)
 
 /-- **Theorem 10.13** (`thm:descent_ascent`), unconditional:
@@ -243,15 +231,13 @@ theorem tfae_descentAscent_unconditional :
     (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
     (hTS := torIndependentSymm B S hS)
     (h08IKp := properness08IK B S hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (h44 := fun hZ =>
-        quasiAffinePushReflectsBoundedStatement_unconditional hZ)
+    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
     (h92 := isIso_relativeDualBaseChange_unconditional B S hS) (h312 :=
         Section6.perfOfTensorPointBoundedStatement_holds
         B S hS)
     (hle := tensorIsLE B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (hO := structureSheafQcoh B S hS)
     (hfl := isFlatId B S hS)
     (h94 := BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional B S hS)
 
@@ -267,15 +253,13 @@ theorem tfae_descentAscent_closedFibres_unconditional :
     (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
     (hTS := torIndependentSymm B S hS)
     (h08IKp := properness08IK B S hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (h44 := fun hZ =>
-        quasiAffinePushReflectsBoundedStatement_unconditional hZ)
+    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
     (h92 := isIso_relativeDualBaseChange_unconditional B S hS) (h312 :=
         Section6.perfOfTensorPointBoundedStatement_holds
         B S hS)
     (hle := tensorIsLE B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (hO := structureSheafQcoh B S hS)
     (hfl := isFlatId B S hS)
     (h94 := BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional B S hS)
 
@@ -322,10 +306,9 @@ theorem fFOrEquivOn_dbCoh_baseChange_and_surjective_descent_unconditional (hZ : 
     (hpt := perfectTensorPseudoCoherent B S hS) (hN := properNoetherian B S hS)
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS)
-    (hIN := tag08IN B S hS) (hO := structureSheafQcoh B S hS)
+    (hIN := tag08IN B S hS)
     (h08IR := tag08IR B S hS)
     (hTF := torIndependentOfFlat B S hS) (hTS := torIndependentSymm B S hS)
-    (h44 := fun hZ => quasiAffinePushReflectsBoundedStatement_unconditional hZ)
     (hZ := hZ)
     f₁ f₂ t (DescentAscent.ascent_dbCoh_quasiAffine_unconditional B S hS)
     (tfae_descentAscent_unconditional B S hS)
@@ -352,10 +335,9 @@ theorem areFourierMukaiPartners_baseChange_unconditional (hZ : B.Contains (⊤_ 
     (hpt := perfectTensorPseudoCoherent B S hS) (hN := properNoetherian B S hS)
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS)
-    (hIN := tag08IN B S hS) (hO := structureSheafQcoh B S hS)
+    (hIN := tag08IN B S hS)
     (h08IR := tag08IR B S hS)
     (hTF := torIndependentOfFlat B S hS) (hTS := torIndependentSymm B S hS)
-    (h44 := fun hZ => quasiAffinePushReflectsBoundedStatement_unconditional hZ)
     (hZ := hZ)
     f₁ f₂ t (Section6.isRelativelyPerfect_iff_transformOver_preserves_unconditional (B := B) (S :=
         S) (hS := hS))

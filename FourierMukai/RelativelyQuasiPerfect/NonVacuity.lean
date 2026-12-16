@@ -75,11 +75,9 @@ theorem pushQcQcHomUpperTimesIso_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) 
     (coheratorAdj hZ _ hqc hqs) (coheratorAdj hZ _ hqc hqs) (zeroQc _)⟩⟩
 
 variable
-  (htr : QcohTruncLEInput B S hS)
-  (h0GFH : Tag0GFHInput B S hS) (h0GFI : Tag0GFIInput B S hS) (hO : StructureSheafQcohInput B S hS)
-  (h09JB : Tag09JBInput B S hS)
+  (h0GFI : Tag0GFIInput B S hS)
 
-include htr h0GFH h0GFI hqcI h09JB in
+include h0GFI hqcI in
 /-- **Non-vacuity of Lemma 5.3** (`lem:quasi-perfect_bounded`), first two claims: on the affine
 space `X = h_{T₀}`, with `f = 𝟙` and `E = Q = 0`, `E` is `𝟙`-quasi-perfect and pseudo-coherent, `Q`
 is perfect, and the conclusions of `isQuasiPerfect_tensorObj_of_perf` and
@@ -95,14 +93,14 @@ theorem isQuasiPerfect_tensorObj_and_dbqc_sheafHomObj_nonVacuity (hZ : B.Contain
         IsQuasiPerfect (𝟙 (Space.representedSpace T₀)) (tensorObj 0 0) ∧
         Dbqc (Space.representedSpace T₀)
           (sheafHomObj 0 ((upperTimes _ (isQcqsHom_id hZ hqcI hqc hqs)).obj
-            (structureSheafQc hO _)).obj) := by
+            (structureSheafQc _)).obj) := by
   obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ hZ T₀ hT₀
   have hE := isQuasiPerfect_of_isZero (𝟙 (Space.representedSpace T₀)) (isZero_zero _)
   have hpc := IsPseudoCoherent_of_isZero (X := Space.representedSpace T₀) (isZero_zero _)
   exact ⟨hqc, hqs, hE, hpc, Perf_of_isZero (isZero_zero _),
-    isQuasiPerfect_tensorObj_of_perf h09JB _ hE (Perf_of_isZero (isZero_zero _)),
-    dbqc_sheafHomObj_upperTimes_structureSheafQc htr
-        h0GFH h0GFI hO _
+    isQuasiPerfect_tensorObj_of_perf _ hE (Perf_of_isZero (isZero_zero _)),
+    dbqc_sheafHomObj_upperTimes_structureSheafQc
+        h0GFI _
       (isQcqsHom_id hZ hqcI hqc hqs) hqc hE hpc⟩
 
 end RelativeFM.Spaces.QuasiPerfect

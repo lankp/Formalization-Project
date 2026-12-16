@@ -23,9 +23,9 @@ import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DetectingBoundedBelow
 /-!
 # Quasi-perfect objects over algebraic spaces, unconditional: GL26 Lemmas 5.3 and 5.9
 
-Guisado Villalgordo–Lank (GL26), §5.  The five tagged inputs of
-`FourierMukai/RelativelyQuasiPerfect/Inputs.lean` are proved here by the AxiomMath/Stacks
-declarations they name (commit `f56a316`).  Then, with every input proved (the other inputs from
+Guisado Villalgordo–Lank (GL26), §5.  The tagged input `Tag0GFIInput` of
+`FourierMukai/RelativelyQuasiPerfect/Inputs.lean` is proved here by the AxiomMath/Stacks
+declaration it names (commit `f56a316`).  Then, with every input proved (the other inputs from
 `FourierMukai/AlgebraicSpace/DqcFunctors.lean`, `BaseChange.lean`, `LP26Inputs.lean`,
 `Duality.lean`,
 `InternalHom.lean`), Lemmas 5.9 and 5.3 hold.
@@ -38,10 +38,9 @@ declarations they name (commit `f56a316`).  Then, with every input proved (the o
 
 ## Main results
 
-* `tag09JB`, `tag0GFH`, `tag0GFIQuasiPerfect`, `qcohTruncLE`, `structureSheafQcoh`: the five
-  tagged inputs, proved.
+* `tag0GFIQuasiPerfect`: the tagged input, proved.
 * **Lemma 5.3** (`lem:quasi-perfect_bounded`), claim (1):
-  `isQuasiPerfect_tensorObj_of_perf_unconditional`;
+  `Spaces.QuasiPerfect.isQuasiPerfect_tensorObj_of_perf`;
   claim (2): `dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE_unconditional` (GL26's statement, any
   `P ∈ D^b_qc(X)`) and `dbqc_sheafHomObj_upperTimes_structureSheafQc_unconditional` (the case
   `P = 𝒪_X`);
@@ -52,17 +51,9 @@ declarations they name (commit `f56a316`).  Then, with every input proved (the o
 
 ## Implementation notes
 
-The inputs and the declarations that prove them (in `AlgebraicGeometry.Space.`):
-
-* `Tag09JBInput` (Stacks 09JB): `isPerfect_derivedTensorProductFunctor_obj_obj`;
-* `Tag0GFHInput` (Stacks 0GFH): `exists_isLE_of_highHomVanishingOnCompact`;
-* `Tag0GFIInput` (Stacks 0GFI): `exists_isGE_of_lowHomVanishingOnCompact`;
-* `QcohTruncLEInput` (Stacks 06UQ): `qcohDerived_truncLE`;
-* `StructureSheafQcohInput` (Stacks 06UQ): `qcohDerived_singleFunctor_structureModule`.
-
-The inputs `Tag0GFHInput`, `Tag0GFIInput` bind `hZ` where AxiomMath writes
-`B.contains_terminal`; the two proofs are equal by proof irrelevance.  `StructureSheafQcohInput`
-writes AxiomMath's `structureModule ⟨X, hX⟩` as `SheafOfModules.unit _` (same term).
+The input `Tag0GFIInput` (Stacks 0GFI) is proved by
+`AlgebraicGeometry.Space.exists_isGE_of_lowHomVanishingOnCompact`; it binds `hZ` where AxiomMath
+writes `B.contains_terminal`, and the two proofs are equal by proof irrelevance.
 
 The statements are those of `FourierMukai/RelativelyQuasiPerfect/` with the inputs filled in.
 
@@ -94,26 +85,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The inputs of `FourierMukai/RelativelyQuasiPerfect/Inputs.lean` -/
 
-/-- **Stacks 09JB**, proved: the derived tensor product of two perfect objects is perfect. -/
-theorem tag09JB : QuasiPerfect.Tag09JBInput B S hS := fun E E' hE hE' =>
-  AlgebraicGeometry.Space.isPerfect_derivedTensorProductFunctor_obj_obj E E' hE hE'
-
-/-- **Stacks 0GFH, (7) ⇒ (1)**, proved: high Hom-vanishing against compact objects bounds above. -/
-theorem tag0GFH : QuasiPerfect.Tag0GFHInput B S hS := fun _ X hqc hqs E hE =>
-  AlgebraicGeometry.Space.exists_isLE_of_highHomVanishingOnCompact X hqc hqs E hE
-
 /-- **Stacks 0GFI, (7) ⇒ (1)**, proved (the input of
 `FourierMukai/RelativelyQuasiPerfect/Inputs.lean`). -/
 theorem tag0GFIQuasiPerfect : QuasiPerfect.Tag0GFIInput B S hS := fun _ X hqc hqs E hE =>
   AlgebraicGeometry.Space.exists_isGE_of_lowHomVanishingOnCompact X hqc hqs E hE
-
-/-- **The truncations `τ_{≤ n}` preserve `D_qc`** (Stacks 06UQ), proved. -/
-theorem qcohTruncLE : QuasiPerfect.QcohTruncLEInput B S hS := fun E n hE =>
-  AlgebraicGeometry.Space.qcohDerived_truncLE E n hE
-
-/-- **`𝒪_X[0]` lies in `D_qc(X)`**, proved. -/
-theorem structureSheafQcoh : QuasiPerfect.StructureSheafQcohInput B S hS := fun {X hX} =>
-  AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule (X := X) (hX := hX)
 
 variable {B S hS}
 
@@ -151,16 +126,6 @@ def pushQcQcHomUpperTimesIsoApp_unconditional {hZ : B.Contains (⊤_ Scheme.{u})
 
 /-! ### Lemma 5.3 -/
 
-/-- **Lemma 5.3**, claim (1) (`lem:quasi-perfect_bounded`), unconditional: for `E`
-`f`-quasi-perfect and `Q` perfect, `E ⊗^L Q` is `f`-quasi-perfect
-(`Spaces.QuasiPerfect.isQuasiPerfect_tensorObj_of_perf` with 08F5, 08G8 and 09JB proved). -/
-@[paper GL26 "lem:quasi-perfect_bounded" "(first claim)"]
-theorem isQuasiPerfect_tensorObj_of_perf_unconditional {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    {E Q : D B S hS Y} (hE : IsQuasiPerfect f E) (hQ : Spaces.Perf Y Q) :
-    IsQuasiPerfect f (tensorObj E Q) :=
-  QuasiPerfect.isQuasiPerfect_tensorObj_of_perf (tag09JB B S
-      hS) f hE hQ
-
 /-- **Lemma 5.3**, claim (2) (`lem:quasi-perfect_bounded`), as stated in GL26 (any `P ∈ D^b_qc(X)`),
 unconditional (`Spaces.QuasiPerfect.dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE` with its inputs
 proved). -/
@@ -172,8 +137,6 @@ theorem dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE_unconditional {hZ : B.Contai
     (haP : P.obj.IsGE a) (hbP : P.obj.IsLE b) :
     Dbqc Y (sheafHomObj E ((upperTimes f hf).obj P).obj) :=
   QuasiPerfect.dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE
-    (qcohTruncLE B S hS)
-    (tag0GFH B S hS)
     (tag0GFIQuasiPerfect B S hS) f hf hXqc hE hpc P haP hbP
 
 /-- **Lemma 5.3**, claim (2) (`lem:quasi-perfect_bounded`), the case `P = 𝒪_X`, unconditional: for
@@ -186,11 +149,9 @@ theorem dbqc_sheafHomObj_upperTimes_structureSheafQc_unconditional {hZ : B.Conta
     (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y} (hE : IsQuasiPerfect f E)
     (hpc : IsPseudoCoherent Y E) :
     Dbqc Y (sheafHomObj E ((upperTimes f hf).obj
-      (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj) :=
+      (QuasiPerfect.structureSheafQc X)).obj) :=
   QuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc
-    (qcohTruncLE B S hS)
-    (tag0GFH B S hS)
-    (tag0GFIQuasiPerfect B S hS) (structureSheafQcoh B S hS) f hf hXqc hE hpc
+    (tag0GFIQuasiPerfect B S hS) f hf hXqc hE hpc
 
 /-- **Lemma 5.3** (`lem:quasi-perfect_bounded`), third claim, unconditional: let `f : Y ⟶ X` be
 a morphism of quasi-compact quasi-separated algebraic spaces (`IsQcqsHom hZ f`, `X` quasi-compact)
@@ -207,12 +168,12 @@ theorem isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc {hZ : B.Contain
     (hpc : IsPseudoCoherent Y E) (hY : Statements.IsNoetherianSpace hZ Y)
     (hω : DerivedCategoryB.derivedCategoryB (coh Y)
       ((upperTimes f hf).obj
-        (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj) :
+        (QuasiPerfect.structureSheafQc X)).obj) :
     IsPseudoCoherent Y (sheafHomObj E ((upperTimes f hf).obj
-      (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj) := by
+      (QuasiPerfect.structureSheafQc X)).obj) := by
   obtain ⟨N, hN⟩ := QuasiPerfect.upperTimes_isGE
-    (qcohTruncLE B S hS) f hf hXqc
-  have hge := hN (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X) 0
+    f hf hXqc
+  have hge := hN (QuasiPerfect.structureSheafQc X) 0
     (DerivedCategory.instIsGEObjSingleFunctor _ _)
   obtain ⟨⟨-, hba⟩, -⟩ := dbqc_sheafHomObj_upperTimes_structureSheafQc_unconditional f hf hXqc hE
       hpc
@@ -229,9 +190,9 @@ theorem dbCoh_sheafHomObj_upperTimes_structureSheafQc {hZ : B.Contains (⊤_ Sch
     (hpc : IsPseudoCoherent Y E) (hY : Statements.IsNoetherianSpace hZ Y)
     (hω : DerivedCategoryB.derivedCategoryB (coh Y)
       ((upperTimes f hf).obj
-        (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj) :
+        (QuasiPerfect.structureSheafQc X)).obj) :
     DbCoh Y (sheafHomObj E ((upperTimes f hf).obj
-      (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj) :=
+      (QuasiPerfect.structureSheafQc X)).obj) :=
   ⟨dbqc_sheafHomObj_upperTimes_structureSheafQc_unconditional f hf hXqc hE hpc,
     isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc f hf hXqc hE hpc hY hω⟩
 

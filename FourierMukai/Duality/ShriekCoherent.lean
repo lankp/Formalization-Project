@@ -11,7 +11,12 @@ import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartFppfDescent
 import StacksFrontier.AlgebraicGeometry.Spaces.EtaleMorphisms
 import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
 import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeProperties
-import FourierMukai.Reflexivity.Involution
+import FourierMukai.Reflexivity.QcBridge
+import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
+import FourierMukai.Duality.ProperShriek
+import FourierMukai.RelativelyQuasiPerfect.Bounded
+import FourierMukai.BaseChange.Properness.PreservesPerfect
+import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStructureSheaf
 import FourierMukai.RelativelyQuasiPerfect.PreservationDischarge
 import FourierMukaiSpaces
 import FourierMukai.BaseChange.Properness.Inputs
@@ -27,8 +32,7 @@ Guisado Villalgordo–Lank (GL26), **Lemma 5.15** (`lem:upper_shriek_coherent_co
 `f : Y ⟶ X` a separated morphism of finite presentation between Noetherian algebraic spaces,
 `f^! D^+_coh(X) ⊆ D^+_coh(Y)`.
 
-`upperShriekPreservesDplusCohStatement_holds` proves
-`Reflexive.UpperShriekPreservesDplusCohStatement` (the form consumed by GL26 Lemma 8.5): for every
+`dplusCoh_upperShriek_obj` proves it in the form consumed by GL26 Lemma 8.5: for every
 compactification `c` of `f` (`f^! = Lj^*p^×`) and `E ∈ D^+_coh(X)`, `f^!E ∈ D^+_coh(Y)`, with
 `D^+_coh` stated through the cohomology sheaves (`Spaces.Coherence.DplusCoh`).
 
@@ -53,7 +57,7 @@ Nothing is assumed: every input is an AxiomMath theorem.
 * `nonempty_compactification_p_comp_j`: The third compactification in the data defining `ρ`: for
   compactifications `c₁` of `f` and `c₂` of `g` with …
 * `dplusCoh_pull_chart_upperShriek`: The chart step of Lemma 5.15.
-* `upperShriekPreservesDplusCohStatement_holds`: GL26 Lemma 5.15
+* `dplusCoh_upperShriek_obj`: GL26 Lemma 5.15
   (`lem:upper_shriek_coherent_cohomology`).
 -/
 noncomputable section
@@ -187,9 +191,8 @@ theorem dplusCoh_pull_chart_upperShriek {Y' : AlgebraicSpaces B S hS} {TU : BigF
 
 /-- **GL26 Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`), over algebraic spaces: for a
 separated morphism of finite presentation `f : Y ⟶ X` of Noetherian algebraic spaces and any
-compactification `c` of `f`, `f^! = Lj^*p^×` maps `D^+_coh(X)` into `D^+_coh(Y)`.  This is
-exactly `Reflexive.UpperShriekPreservesDplusCohStatement` (the premise of GL26 Lemma 8.5,
-`isIso_reflexMap_and_isDerivedReflexive_upperShriek`).
+compactification `c` of `f`, `f^! = Lj^*p^×` maps `D^+_coh(X)` into `D^+_coh(Y)` (used by GL26
+Lemma 8.5, `Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek`).
 
 Proof (the paper's): `s : U ⟶ X` an affine étale chart, surjective; `Y' = Y ×_X U`; `t : V ⟶ Y'`
 an affine étale chart, surjective.  `Ls'^*f^!E ≅ f'^!Ls^*E` (Lemma 2.23,
@@ -199,10 +202,11 @@ Stacks 0FWI, Lemma 2.21 case (4), Stacks 0E6E and 0AU1 on the affine chart, the 
 the compactification), and `s' ∘ t` is an étale chart of `Y`, surjective, along which `D^+_coh`
 descends (Stacks 07UB). -/
 @[paper GL26 "lem:upper_shriek_coherent_cohomology"]
-theorem upperShriekPreservesDplusCohStatement_holds :
-    Reflexive.UpperShriekPreservesDplusCohStatement (S := S) (hS := hS) hZ
-    := by
-  intro Y X f hf c E hE
+theorem dplusCoh_upperShriek_obj {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
+    (hf : IsNoethSepFpHom hZ f) (c : Compactification f) (E : (Dqc X).FullSubcategory)
+    (hE : Coherence.DplusCoh X E.obj) :
+    Coherence.DplusCoh Y ((upperShriek c hf.noetherian_target.1
+      hf.noetherian_target.2.1).obj E).obj := by
   have hXN : IsNoetherian B S hS hZ X.1 := hf.noetherian_target
   have hYN : IsNoetherian B S hS hZ Y.1 := hf.noetherian_source
   obtain ⟨Us, hUsurj, hUaff, hUN0, hUN, hsqa⟩ := exists_noetherian_chart hZ X hXN
@@ -264,9 +268,3 @@ theorem upperShriekPreservesDplusCohStatement_holds :
     ((upperShriek c hXN.1 hXN.2.1).obj E).property h3
 
 end RelativeFM.SpacesVerified.Duality
-
-#print axioms RelativeFM.SpacesVerified.Duality.exists_affine_surjective_chart
-#print axioms RelativeFM.SpacesVerified.Duality.exists_noetherian_chart
-#print axioms RelativeFM.SpacesVerified.Duality.nonempty_compactification_p_comp_j
-#print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_pull_chart_upperShriek
-#print axioms RelativeFM.SpacesVerified.Duality.upperShriekPreservesDplusCohStatement_holds

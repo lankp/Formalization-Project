@@ -113,7 +113,7 @@ theorem isRelPerfOver_of_isEquivalenceOn_dqc_unconditional (hZ : B.Contains (⊤
     (h08IKp := properness08IK B S hS)
     (hle := tensorIsLE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
     (hN := properNoetherian B S hS)
-    (hO := structureSheafQcoh B S hS) (hZ := hZ) f₁ f₂ hS' hf₁ hf₂
+    (hZ := hZ) f₁ f₂ hS' hf₁ hf₂
     hK hKe
 
 end RelativeFM.SpacesVerified

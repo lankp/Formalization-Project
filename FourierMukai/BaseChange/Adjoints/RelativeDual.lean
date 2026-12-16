@@ -79,7 +79,6 @@ def pullStructureQcIso {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X) :
     (pullQc g).obj (structureQcObj X) ≅ structureQcObj X' :=
   ObjectProperty.isoMk _ (pullUnitIso g)
 
-
 variable {Y X X' Y' : Sp B S hS hZ} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y}
   (sq : IsPullback g'.hom f'.hom f.hom g.hom)
   (hθ : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq)))

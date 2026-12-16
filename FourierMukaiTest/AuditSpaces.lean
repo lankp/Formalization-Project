@@ -363,7 +363,6 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Mates.commShift_res_unit
 #print axioms RelativeFM.Spaces.Mates.liftMonoidal
 #print axioms RelativeFM.Spaces.Mates.liftMonoidal_μ_hom
-#print axioms RelativeFM.Spaces.Mates.derivedTensorBraiding
 #print axioms RelativeFM.Spaces.Mates.liftBraided
 -- AxiomMath, the derived tensor data: the compatibility with shifts and its transports
 #print axioms CategoryTheory.Localization.commShift₂Int_of_lifting₂

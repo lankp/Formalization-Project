@@ -180,7 +180,6 @@ end Bounded
 
 /-! ### Lemma 3.8 -/
 
-
 /-- For `E` pseudo-coherent, `Lx^*E ∈ D^b_coh` iff `Lx^*E` is bounded: pseudo-coherence and
 quasi-coherence of `Lx^*E` are automatic (Stacks 08H4, 08JL, 08F4). -/
 theorem dbCoh_pull_iff_isBounded {X : AlgebraicSpaces B S hS} (x : Representative X)

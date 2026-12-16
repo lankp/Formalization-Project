@@ -110,7 +110,6 @@ theorem exists_isEtalePresentation (hZ : B.Contains (⊤_ Scheme.{u}))
       (isAlgebraicSpace_yoneda B S hS T) hTqs c⟩, ?_⟩⟩
   exact (surjective_iff_surjective_pointsMap B S hS X.1 X.2 T c).1 hsurj
 
-
 /-- **Lemma 3.5** (`lem:perf_pullback_characterize`), second claim ("Moreover"): for any
 algebraic space `X`, any étale surjective morphism `s : U ⟶ X` of algebraic spaces and any
 `E ∈ D(X)`, if `Ls^*E` is perfect, then `E` is perfect.  It contains the converse half of the

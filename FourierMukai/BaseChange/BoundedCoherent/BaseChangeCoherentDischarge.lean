@@ -102,7 +102,7 @@ theorem isRelPerfOver_baseChangeKernel_tfae_unconditional (hZ : B.Contains (⊤_
             (baseChangeKernel f₁ f₂ t K)] :=
   Dbcoh.isRelPerfOver_baseChangeKernel_tfae
       (h08IR := tag08IR B S hS) (h08IN := tag08IN B S hS)
-      (h44 := quasiAffinePushReflectsBoundedStatement_unconditional hZ) (htor :=
+      (htor :=
           torIndependentOfFlat B S hS)
       (hsymm := torIndependentSymm B S hS) (hN := properNoetherian B S hS)
       (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
@@ -111,7 +111,6 @@ theorem isRelPerfOver_baseChangeKernel_tfae_unconditional (hZ : B.Contains (⊤_
           properness08IK B S hS)
       (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
       (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-      (hO := structureSheafQcoh B S hS)
       (hF := flatBaseChange B S hS)
     (hZ := hZ) (S' := S') (Y₁ := Y₁) (Y₂ := Y₂) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁)
         (hfl₁ := hfl₁) (hf₂ := hf₂) (hfl₂ := hfl₂) (K := K) (hK := hK)
@@ -123,7 +122,7 @@ theorem isRelPerfOver_baseChangeKernel_of_isNoetherianSpace_unconditional :
     IsRelPerfOverBaseChangeKernelStatement B S hS :=
   Dbcoh.isRelPerfOver_baseChangeKernel_of_isNoetherianSpace
       (h08IR := tag08IR B S hS) (hIN := tag08IN B S hS)
-      (h44 := quasiAffinePushReflectsBoundedStatement_unconditional B.contains_terminal) (htor :=
+      (htor :=
           torIndependentOfFlat B S hS)
       (hsymm := torIndependentSymm B S hS) (hN := properNoetherian B S hS)
     (hZ := B.contains_terminal)
@@ -141,11 +140,7 @@ theorem isRelativelyPerfect_iff_transformOver_preserves_unconditional :
       (hN := properNoetherian B S hS) (h08GK := properness08GK B S hS)
       (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
       (h08IN := tag08IN B S hS)
-      (hO := structureSheafQcoh B S hS)
       (h13 := isRelativelyPerfect_tfae_unconditional B S hS)
-      (h54 :=
-          boxObjIsCompactGeneratorQcStatement_holds_unconditional)
-      (h09JB := tag09JB B S hS)
 
 /-- **Proposition 6.8, (2) ⟹ (1)** (`prop:preservation_of_dbcoh`), unconditional:
 `isRelativelyPerfect_of_transformOver_preserves_dbCoh_of_isRelativelyPerfectTFAE` with Theorem 1.3
@@ -207,7 +202,7 @@ theorem isRelPerfOverFst_of_closedPoints (hZ : B.Contains (⊤_ Scheme.{u}))
           properness08IK B S hS)
       (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
       (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-      (h08IN := tag08IN B S hS) (hO := structureSheafQcoh B S hS)
+      (h08IN := tag08IN B S hS)
       (hF := flatBaseChange B S hS)
       (hN := properNoetherian B S hS)
     (hZ := hZ) (S' := S') (Y₁ := Y₁) (Y₂ := Y₂) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁)
@@ -234,7 +229,7 @@ theorem isRelPerfOverSnd_of_closedPoints (hZ : B.Contains (⊤_ Scheme.{u}))
           properness08IK B S hS)
       (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
       (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-      (h08IN := tag08IN B S hS) (hO := structureSheafQcoh B S hS)
+      (h08IN := tag08IN B S hS)
       (hF := flatBaseChange B S hS)
       (hN := properNoetherian B S hS)
     (hZ := hZ) (S' := S') (Y₁ := Y₁) (Y₂ := Y₂) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁)
@@ -302,7 +297,7 @@ theorem tfae_isRelPerfOverFst (hZ : B.Contains (⊤_ Scheme.{u}))
           IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K)] :=
   Dbcoh.isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae
       (h08IR := tag08IR B S hS) (h08IN := tag08IN B S hS)
-      (h44 := quasiAffinePushReflectsBoundedStatement_unconditional hZ) (htor :=
+      (htor :=
           torIndependentOfFlat B S hS)
       (hsymm := torIndependentSymm B S hS) (hN := properNoetherian B S hS)
       (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
@@ -311,7 +306,6 @@ theorem tfae_isRelPerfOverFst (hZ : B.Contains (⊤_ Scheme.{u}))
           properness08IK B S hS)
       (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
       (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-      (hO := structureSheafQcoh B S hS)
       (hF := flatBaseChange B S hS)
     (hZ := hZ) (S' := S') (Y₁ := Y₁) (Y₂ := Y₂) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁)
       (hf₂ := hf₂) (hfl₂ := hfl₂) (K := K) (hK := hK)
@@ -343,7 +337,7 @@ theorem tfae_isRelPerfOverSnd (hZ : B.Contains (⊤_ Scheme.{u}))
           IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K)] :=
   Dbcoh.isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae
       (h08IR := tag08IR B S hS) (h08IN := tag08IN B S hS)
-      (h44 := quasiAffinePushReflectsBoundedStatement_unconditional hZ) (htor :=
+      (htor :=
           torIndependentOfFlat B S hS)
       (hsymm := torIndependentSymm B S hS) (hN := properNoetherian B S hS)
       (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
@@ -352,7 +346,6 @@ theorem tfae_isRelPerfOverSnd (hZ : B.Contains (⊤_ Scheme.{u}))
           properness08IK B S hS)
       (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
       (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-      (hO := structureSheafQcoh B S hS)
       (hF := flatBaseChange B S hS)
     (hZ := hZ) (S' := S') (Y₁ := Y₁) (Y₂ := Y₂) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁)
       (hfl₁ := hfl₁) (hf₂ := hf₂) (K := K) (hK := hK)

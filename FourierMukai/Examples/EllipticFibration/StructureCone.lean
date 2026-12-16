@@ -3,7 +3,12 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.IntegralTransform.Kernels.Basic
-import FourierMukai.Mates.TensorBraiding
+import FourierMukai.BaseChange.Inputs
+import FourierMukai.BaseChange.TorIndependence
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
+import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
 import FourierMukai.Examples.EllipticFibration.Inputs
 
 /-!

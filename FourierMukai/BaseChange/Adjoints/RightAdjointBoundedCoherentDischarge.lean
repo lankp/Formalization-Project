@@ -29,10 +29,9 @@ The "in particular" clause of GL26 Proposition 9.3 and Corollary 9.4, with every
 
 `rightAdjointKernelBoundedPseudoCoherentStatement_unconditional` is
 `BaseChangeAdjoints.rightAdjointKernelBoundedPseudoCoherentStatement_of_upperShriekCoherent`
-with Lemma 5.15 (`Duality.upperShriekPreservesDplusCohStatement_holds`) and Lemma 5.3 (3)
-(`isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional`) proved, and its tagged inputs
-and Proposition 6.2 (`isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional`)
-discharged.  `rightAdjointPreservesDbCoh_unconditional` is
+with its tagged inputs and Proposition 6.2
+(`isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional`) discharged.
+`rightAdjointPreservesDbCoh_unconditional` is
 `rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel` applied to the above.
 
 The statements are those of `FourierMukaiSpaces`; their deviations are recorded there.  Non-vacuity:
@@ -75,12 +74,7 @@ theorem rightAdjointKernelBoundedPseudoCoherentStatement_unconditional :
   Spaces.BaseChangeAdjoints.rightAdjointKernelBoundedPseudoCoherentStatement_of_upperShriekCoherent
     (hN := properNoetherian B S hS) (h08IKp := properness08IK B S hS)
     (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
-    (hO := structureSheafQcoh B S hS)
-    (htr := qcohTruncLE B S hS)
-    (h0GFH := tag0GFH B S hS)
     (h0GFI := tag0GFIQuasiPerfect B S hS)
-    (fun hZ => upperShriekPreservesDplusCohStatement_holds hZ)
-        isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional
 
 variable (B S hS) in
 /-- **Corollary 9.4** (`cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`),
@@ -93,8 +87,6 @@ theorem rightAdjointPreservesDbCoh_unconditional :
     Spaces.BaseChangeAdjoints.RightAdjointPreservesDbCohStatement B S hS :=
   Spaces.BaseChangeAdjoints.rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel
     (h08IN := tag08IN B S hS)
-    (htr := qcohTruncLE B S hS)
-    (h09JB := tag09JB B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS)
     (h08IKp := properness08IK B S hS)
     (hle := tensorIsLE B S hS) (h08GK := properness08GK B S hS)

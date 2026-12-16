@@ -83,7 +83,7 @@ theorem isEquivalenceOn_transformOver_diagIdeal_unconditional :
     Spaces.Statements.EllipticFibrationAutoequivalenceStatement B S hS :=
   Spaces.Elliptic.isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibre
     (hIN := tag08IN B S hS)
-    (hle := affinePushIsLE B S hS) (h08GK := properness08GK B S hS)
+    (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
     (hN := properNoetherian B S hS)
     (hleT := tensorIsLE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)

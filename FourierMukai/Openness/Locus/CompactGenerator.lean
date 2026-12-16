@@ -23,7 +23,7 @@ receives only zero maps from the shifts of `G`, so `Rf_*E ≅ 0`, and `E ≅ 0` 
 (`lem:quasi-affine_is_conservative`).
 
 Lemma 3.2 is the premise
-`RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional` (proved in
+`RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom` (proved in
 `FourierMukaiFull`).  AxiomMath inputs:
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
@@ -71,7 +71,7 @@ theorem isCompactGeneratorQc_pull
     ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs G).1 hG.1)
   refine ⟨hq, (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hYqc hYqs ⟨_, hq⟩).2 hp, fun
     E hE horth => ?_⟩
-  refine RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional hZ f hf
+  refine RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom hZ f hf
     hYqc hYqs hXqs E hE (hG.2 _
     (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f
       ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ X.2 hXqs

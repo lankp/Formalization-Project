@@ -127,7 +127,7 @@ theorem isIso_upperTimesBaseChange_app_of_isEtale_of_isPerfect (sq : IsPullback 
     (isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale v hv _ _)
     (isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale u hu _ _)
     (fun E' hE' => (isZero_iff_isZero_obj _).2
-        (isZero_of_isZero_push_of_isQuasiAffineHom_unconditional hZ u huqa hWN.1 hWN.2.1
+        (Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom hZ u huqa hWN.1 hWN.2.1
       hXN.2.1 E'.obj E'.property ((isZero_iff_isZero_obj _).1 hE')))
 
 /-- **The perfectness hypothesis of `isIso_upperTimesBaseChange_app_of_isPerfect_pull` when `f` is

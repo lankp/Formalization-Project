@@ -190,7 +190,6 @@ theorem isIso_alphaQc_betaQc_and_mateEquiv_eq_of_setup (hS' : IsNoetherianSpace 
     (isQuasiCompact_setupCube_t' hN hZ f₁ f₂ t hS' hT hf₁ hf₂)
     (isQuasiSeparated_setupCube_t' hN hZ f₁ f₂ t hT hf₁ hf₂)
 
-
 include hF hA h08IR hTF hTS hIN in
 /-- **Proposition 10.5** (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`).
 Consider Setup 2.20 (`t : T ⟶ S'` a morphism of Noetherian algebraic spaces, `f_i : Y_i ⟶ S'`

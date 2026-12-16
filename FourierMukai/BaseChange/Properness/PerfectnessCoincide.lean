@@ -106,9 +106,9 @@ variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (h08IK : Tag08IKInput B S hS) (h08GK : Tag08GKInput B S hS)
   (hsupp : ProperFiniteTypeSupportInput B S hS) (hft : CoherentFiniteTypeInput B S hS)
   (hpct : PerfectTensorPseudoCoherentInput B S hS)
-  (h08IN : BaseChange.Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
+  (h08IN : BaseChange.Tag08INInput B S hS)
 
-include h312 h08IK h08GK hsupp hft hpct h08IN hO in
+include h312 h08IK h08GK hsupp hft hpct h08IN in
 /-- **Proposition 6.2** (`prop:stacky_all_coincide`), **forward implication and boundedness**, from
 Proposition 3.12, (3) ⇒ (1): for a proper morphism `f : Y ⟶ X` of Noetherian algebraic spaces and an
 `f`-perfect `E ∈ D^-_coh(Y)`, `E` is `f`-quasi-perfect and has bounded cohomology
@@ -124,7 +124,7 @@ theorem isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect_of_perfOfTensorPointBoun
   have hpc := isPseudoCoherent_of_dminusCoh h08IK hZ hY hE
   exact ⟨isQuasiPerfect_of_isRelativelyPerfect_of_perfOfTensorPointBounded h312 h08IK h08GK hsupp
       hft hpct
-      h08IN hO hZ f hX hY hf hpc hrp,
-    dbqc_of_isRelativelyPerfect hO f hrp, hpc⟩
+      h08IN hZ f hX hY hf hpc hrp,
+    dbqc_of_isRelativelyPerfect f hrp, hpc⟩
 
 end RelativeFM.Spaces.Properness

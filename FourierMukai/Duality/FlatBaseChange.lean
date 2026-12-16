@@ -195,7 +195,7 @@ The hypotheses of `isIso_upperTimesBaseChangeMap_app_of_isIso_of_reflects`: the 
 `isIso_smallEtalePushforwardTrace_of_isProper`); `R𝓗om` commutes with the étale pullbacks `Lv^*`,
 `Lu^*` (AxiomMath's `isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`); `Ru_*` reflects zero
 objects, `u` being quasi-affine (Stacks 03WO; GL26 Lemma 3.2,
-`isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`). -/
+`Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`). -/
 @[paper GL26 "lem:neeman188" "second part (2), v étale quasi-affine"]
 theorem isIso_upperTimesBaseChange_app_of_isEtale (sq : IsPullback u f g v)
     (hg : IsQcqsHom hZ g) (hgp : IsProper B S hS g.hom) (hXN : IsNoetherian B S hS hZ X.1)
@@ -234,7 +234,7 @@ theorem isIso_upperTimesBaseChange_app_of_isEtale (sq : IsPullback u f g v)
     (isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale v hv _ _)
     (isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale u hu _ _)
     (fun E' hE' => (isZero_iff_isZero_obj _).2
-        (isZero_of_isZero_push_of_isQuasiAffineHom_unconditional hZ u huqa hWN.1 hWN.2.1
+        (Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom hZ u huqa hWN.1 hWN.2.1
       hXN.2.1 E'.obj E'.property ((isZero_iff_isZero_obj _).1 hE')))
 
 end Etale

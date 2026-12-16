@@ -32,10 +32,7 @@ They are the theorems of the same names in
 (`isIso_relativeDualBaseChange_unconditional`), Proposition 6.2
 (`isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional`),
 Lemma 4.4
-(`quasiAffinePushReflectsBoundedStatement_unconditional`), Lemma 5.15
-(`Duality.upperShriekPreservesDplusCohStatement_holds`),
-Lemma 5.3 (3)
-(`isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional`), and every tagged input.
+(`RelPerfect.pushReflectsBounded_of_isQuasiAffineHom`), and every tagged input.
 Non-vacuity: Setup
 2.20 with `S' = T = h_S` affine Noetherian, `f₁ = f₂ = t = 𝟙` and `K = 0`
 (`setup_hypotheses_satisfiable_unconditional`).
@@ -75,13 +72,9 @@ theorem exists_adjunction_rightAdjointKernel :
   Spaces.BaseChangeAdjoints.exists_adjunction_rightAdjointKernel
     (h08IN := tag08IN B S hS)
     (hN := properNoetherian B S hS) (h08IKp := properness08IK B S hS)
-    (hO := structureSheafQcoh B S hS) (htr := qcohTruncLE B S hS)
-    (h0GFH := tag0GFH B S hS)
     (h0GFI := tag0GFIQuasiPerfect B S hS)
     (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional
         B S hS)
-    (h515 := fun hZ => upperShriekPreservesDplusCohStatement_holds hZ) (h53 :=
-        isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional)
 
 /-- **Proposition 9.3 (2)** (`prop:right_adjoint_pullback2`), unconditional: for `t` quasi-affine,
 `(K^r)_T ≅ (K_T)^r`, this complex is bounded pseudo-coherent, and `Φ_{K_T} ⊣ Φ_{K_T^r}` on `D_qc`
@@ -94,8 +87,6 @@ theorem rightAdjointKernel_baseChange :
   Spaces.BaseChangeAdjoints.rightAdjointKernel_baseChange
     (h08IN := tag08IN B S hS)
     (hN := properNoetherian B S hS) (h08IKp := properness08IK B S hS)
-    (hO := structureSheafQcoh B S hS) (htr := qcohTruncLE B S hS)
-    (h0GFH := tag0GFH B S hS)
     (h0GFI := tag0GFIQuasiPerfect B S hS)
     (h08IR := tag08IR B S hS) (hA := compIsoAgree B S hS)
     (htor := torIndependentOfFlat B S hS)
@@ -103,9 +94,6 @@ theorem rightAdjointKernel_baseChange :
     (h92 := isIso_relativeDualBaseChange_unconditional B S hS) (h62 :=
         isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional
         B S hS)
-    (h44 := fun hZ => quasiAffinePushReflectsBoundedStatement_unconditional hZ) (h515 := fun hZ =>
-        upperShriekPreservesDplusCohStatement_holds hZ)
-    (h53 := isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional)
 
 /-- **Corollary 9.4** (`cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`), the
 restriction: let `f_i : Y_i ⟶ S'` be proper flat with `S'` Noetherian and
@@ -190,14 +178,9 @@ theorem exists_adjunction_leftAdjointKernel :
   Spaces.BaseChangeAdjoints.exists_adjunction_leftAdjointKernel
     (h08IN := tag08IN B S hS)
     (hN := properNoetherian B S hS) (h08IKp := properness08IK B S hS)
-    (hO := structureSheafQcoh B S hS) (htr := qcohTruncLE B S hS)
-    (h0GFH := tag0GFH B S hS)
     (h0GFI := tag0GFIQuasiPerfect B S hS)
-    (h09JB := tag09JB B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (h515 := fun hZ
-        => upperShriekPreservesDplusCohStatement_holds hZ)
-    (h53 := isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional)
+    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
 
 /-- **Proposition 9.6** (`prop:left_adjoint_pullback`), unconditional: for `t` quasi-affine,
 `(K^ℓ)_T ≅ (K_T)^ℓ`, this complex is bounded pseudo-coherent, and `Φ_{K_T^ℓ} ⊣ Φ_{K_T}` on `D_qc`
@@ -209,18 +192,12 @@ theorem leftAdjointKernel_baseChange :
   Spaces.BaseChangeAdjoints.leftAdjointKernel_baseChange
     (h08IN := tag08IN B S hS)
     (hN := properNoetherian B S hS) (h08IKp := properness08IK B S hS)
-    (hO := structureSheafQcoh B S hS) (htr := qcohTruncLE B S hS)
-    (h0GFH := tag0GFH B S hS)
     (h0GFI := tag0GFIQuasiPerfect B S hS)
-    (h09JB := tag09JB B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (h08IR := tag08IR B S hS)
     (hA := compIsoAgree B S hS) (htor := torIndependentOfFlat B S hS)
     (hsymm := torIndependentSymm B S hS)
     (h92 := isIso_relativeDualBaseChange_unconditional B S hS) (h62 :=
         isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional
         B S hS)
-    (h44 := fun hZ => quasiAffinePushReflectsBoundedStatement_unconditional hZ) (h515 := fun hZ =>
-        upperShriekPreservesDplusCohStatement_holds hZ)
-    (h53 := isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional)
 
 end RelativeFM.SpacesVerified.BaseChangeAdjoints

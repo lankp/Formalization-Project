@@ -30,13 +30,13 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   left mate `λ^K` of `α^{K'}` is an isomorphism.  From Lemma 10.2 for `K'` and the categorical
   `isIso_mateEquiv_symm_of_isIso`.
 * GL26 Lemma 3.2 (`lem:quasi-affine_is_conservative`) is the premise
-  `RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional` (proved in
+  `RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom` (proved in
   `FourierMukaiFull`,
-  `isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`).
+  `Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`).
 * `ascent_dqc`: if `Φ_K` is fully faithful (an equivalence) on `D_qc`, so is `Φ_{L(t')^*K}`.
 * **`AscentDbCohQuasiAffineStatement`, `ascent_dbCoh_quasiAffine_fullyFaithful`,
   `ascent_dbCoh_quasiAffine_of_rightAdjoint_dbCoh`: Proposition 10.12** (`prop:ascending`): the
-  fully faithful case from the premises `h312`, `h44`, `h32`, and both cases from Corollary 9.4
+  fully faithful case from the premises `h312`, `h32`, and both cases from Corollary 9.4
   in addition (used only for equivalences).  All four premises are proved in `FourierMukaiFull`
   (Corollary 9.4: `rightAdjointPreservesDbCoh_unconditional`); the statement as printed is
   `SpacesVerified.ascent_dbCoh_quasiAffine_unconditional`.
@@ -63,15 +63,15 @@ right adjoint of `Φ_{L(t')^*K}` is invertible when `Φ_K` is fully faithful (re
 * Proposition 10.12 takes GL26's hypotheses (`K ∈ D_qc` pseudo-coherent, relatively perfect over
   each `Y_i`, `t` quasi-affine, Setup 2.20).
 * Lemma 3.2 is a premise
-`RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`, stated as
-  `SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional` proves it (no
+`RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`, stated as
+  `Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom` proves it (no
   quasi-compactness of `X`).
 
 ## Inputs
 
 Tagged AxiomMath inputs of Lemma 10.9 (`Lemma109.lean`), of
 `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat` and of
-`Dbcoh.isRelPerfOverFst_baseChangeKernel`; premises `h312`, `h44`, `h32` (proved in
+`Dbcoh.isRelPerfOverFst_baseChangeKernel`; premises `h312`, `h32` (proved in
 `FourierMukaiFull`) and, for equivalences, `BaseChangeAdjoints.RightAdjointPreservesDbCohStatement`.
 
 ## Non-vacuity
@@ -282,11 +282,10 @@ variable
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS)
-  (hIN : Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
+  (hIN : Tag08INInput B S hS)
   (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS)
-  (h44 : ∀ hZ, RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
   (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ T : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
@@ -353,12 +352,12 @@ theorem ascent_dqc (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
   have hcons₁ : ∀ Y : (Dqc (pullback f₁ t)).FullSubcategory,
       IsZero ((pushQcP (setupCube f₁ f₂ t).t₁ hC.qc_t₁ hC.qs_t₁).obj Y) → IsZero Y :=
     fun Y hY => IsZero.of_full_of_faithful_of_isZero (Dqc _).ι Y
-      (RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional hZ _ hqa₁
+      (RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom hZ _ hqa₁
         hY₁T.1 hY₁T.2.1 hY₁.2.1 Y.obj Y.property ((Dqc _).ι.map_isZero hY))
   have hcons₂ : ∀ Y : (Dqc (pullback f₂ t)).FullSubcategory,
       IsZero ((pushQcP (setupCube f₁ f₂ t).t₂ hC.qc_t₂ hC.qs_t₂).obj Y) → IsZero Y :=
     fun Y hY => IsZero.of_full_of_faithful_of_isZero (Dqc _).ι Y
-      (RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional hZ _ hqa₂
+      (RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom hZ _ hqa₂
         hY₂T.1 hY₂T.2.1 hY₂.2.1 Y.obj Y.property ((Dqc _).ι.map_isZero hY))
   have hp₁T := BaseChangeAdjoints.isQcqsHom_fst hZ (pullback.snd f₁ t) (pullback.snd f₂ t) hY₁T hWT
     (isProperHom_snd hf₂)
@@ -402,8 +401,8 @@ theorem ascent_dqc (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
 set_option synthInstance.maxHeartbeats 400000 in
 -- instances on the triangulated subcategories `D_qc` of the fibre products
 include h312 h08IKp
-  hle hpt hN h08GK hps hft hIN hO hF hA
-  h08IR hTF hTS h44 in
+  hle hpt hN h08GK hps hft hIN hF hA
+  h08IR hTF hTS in
 /-- **Proposition 10.12** (`prop:ascending`), both cases: the fully faithful case, and the
 equivalence case from Corollary 9.4.  Proof: Lemma 10.9 over `S'` (`D^b_coh` ⇒ `D_qc`, which
 needs no Corollary 9.4), the ascent on `D_qc` (`ascent_dqc`), and Lemma 10.9 over `T` for
@@ -426,19 +425,19 @@ theorem ascent_dbCoh_quasiAffine_core (hS' : IsNoetherianSpace hZ S') (hT : IsNo
   have hY₂T := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₂ t) hT (isProperHom_snd hf₂)
   have hbase := tfae_fFOrEquivOn_dqc_dbCoh_perf_core
       h312
-    h08IKp hle hpt hN h08GK hps hft hIN hO
+    h08IKp hle hpt hN h08GK hps hft hIN
     hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
   have hfl₁T : IsFlatHom (pullback.snd f₁ t) :=
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t) hfl₁
   have hfl₂T : IsFlatHom (pullback.snd f₂ t) :=
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₂ t) hfl₂
   have h1T := isRelPerfOverFst_baseChangeKernel h08IR hIN hZ
-    (h44 hZ) hTF hTS hN f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h1
+    hTF hTS hN f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht h1
   have h2T := isRelPerfOverSnd_baseChangeKernel h08IR hIN hZ
-    (h44 hZ) hTF hTS hN f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h2
+    hTF hTS hN f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h2
   have hTl := tfae_fFOrEquivOn_dqc_dbCoh_perf_core
       h312
-    h08IKp hle hpt hN h08GK hps hft hIN hO
+    h08IKp hle hpt hN h08GK hps hft hIN
     hZ (pullback.snd f₁ t) (pullback.snd f₂ t) hT hY₁T hY₂T
     (isProperHom_snd hf₁) hfl₁T (isProperHom_snd hf₂) hfl₂T
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hKq)
@@ -449,13 +448,13 @@ theorem ascent_dbCoh_quasiAffine_core (hS' : IsNoetherianSpace hZ S') (hT : IsNo
     fun h94 h => ((hTl.2.2 h94).out 1 2).1 (hasc.2 (hbase.2.1 h))⟩
 
 include h312 h08IKp
-  hle hpt hN h08GK hps hft hIN hO hF hA
-  h08IR hTF hTS h44 in
+  hle hpt hN h08GK hps hft hIN hF hA
+  h08IR hTF hTS in
 /-- **Proposition 10.12** (`prop:ascending`), **fully faithful case**: in Setup 2.20 with `t`
 quasi-affine, for `K ∈ D_qc` pseudo-coherent and relatively perfect over each `Y_i`, if `Φ_K` is
 fully faithful on `D^b_coh` then so is `Φ_{L(t')^*K}`.  From tagged AxiomMath inputs and the
-premises `h312` (Proposition 3.12 (3) ⇒ (1)), `h44` (Lemma 4.4) and `h32` (Lemma 3.2), all three
-proved in `FourierMukaiFull`. -/
+premises `h312` (Proposition 3.12 (3) ⇒ (1)) and `h32` (Lemma 3.2), both proved in
+`FourierMukaiFull`. -/
 theorem ascent_dbCoh_quasiAffine_fullyFaithful (hS' : IsNoetherianSpace hZ S')
     (hT : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) (ht : IsQuasiAffineHom t)
@@ -464,8 +463,8 @@ theorem ascent_dbCoh_quasiAffine_fullyFaithful (hS' : IsNoetherianSpace hZ S')
     (h : FullyFaithfulOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K)) :
     FullyFaithfulOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K) :=
   (ascent_dbCoh_quasiAffine_core h312
-    h08IKp hle hpt hN h08GK hps hft hIN hO
-    hF hA h08IR hTF hTS h44 hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht hKq
+    h08IKp hle hpt hN h08GK hps hft hIN
+    hF hA h08IR hTF hTS hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht hKq
     hKpc h1 h2).1 h
 
 end Proposition1012
@@ -479,15 +478,14 @@ variable
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS)
-  (hIN : Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
+  (hIN : Tag08INInput B S hS)
   (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS)
-  (h44 : ∀ hZ, RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
 
 include h312 h08IKp
-  hle hpt hN h08GK hps hft hIN hO hF hA
-  h08IR hTF hTS h44 in
+  hle hpt hN h08GK hps hft hIN hF hA
+  h08IR hTF hTS in
 /-- **Proposition 10.12** (`prop:ascending`), as stated, from Corollary 9.4 (`h94`, used only for
 "an equivalence"; proved in `FourierMukaiFull`, `rightAdjointPreservesDbCoh_unconditional`, which
 gives the statement as printed, `ascent_dbCoh_quasiAffine_unconditional`); the fully faithful
@@ -498,7 +496,7 @@ theorem ascent_dbCoh_quasiAffine_of_rightAdjoint_dbCoh (h94 :
   fun hZ _ _ _ _ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht _ hKq hKpc h1 h2 equiv h => by
     have hc := ascent_dbCoh_quasiAffine_core h312
       h08IKp hle hpt hN h08GK hps hft hIN
-      hO hF hA h08IR hTF hTS h44 hZ f₁ f₂ t hS' hT hf₁ hfl₁
+      hF hA h08IR hTF hTS hZ f₁ f₂ t hS' hT hf₁ hfl₁
       hf₂ hfl₂ ht hKq hKpc h1 h2
     cases equiv
     · exact hc.1 h

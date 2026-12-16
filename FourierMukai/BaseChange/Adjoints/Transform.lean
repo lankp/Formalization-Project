@@ -204,8 +204,7 @@ def transformLeftAdjOfPushTensorAdj (hp₁ : IsQcqsHom hZ p₁) (hp₂qc : IsQua
 
 /-! ### Lemma 9.5 with Theorem 5.18 -/
 
-variable (htr : QcohTruncLEInput B S hS)
-  (h09JB : Tag09JBInput B S hS)
+variable
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
 
 /-- **Lemma 9.5** (`lem:left_adjoint`), from tagged AxiomMath inputs: for a span `p₁ : Z ⟶ Y₁`,
@@ -233,7 +232,6 @@ def transformLeftAdj (hp₁ : IsQcqsHom hZ p₁) (hY₁qc : IsQuasiCompactSpace 
       pullQc p₁ ⋙ tensorQc K ⋙ pushQc p₂ hp₂qc hp₂qs :=
   transformLeftAdjOfPushTensorAdj p₁ p₂ adjZ K hp₁ hp₂qc hp₂qs
     (pushTensorQcHomDualizingAdjPullTensor h08IN
-        htr h09JB
       hpt p₁ hp₁ hY₁qc adjZ K hK hKpc)
 
 /-! ### Proposition 9.3, Lemma 9.5, Proposition 9.6 -/
@@ -259,8 +257,7 @@ Proposition 5.12 for `(f', L(g')^*K)` at `G = 𝒪` is invertible at every `A` (
 on `D_qc`.  GL26 assumes Noetherian spaces, `f₁`, `f₂` proper flat, `t` quasi-affine and `K`
 pseudo-coherent and relatively perfect over `Y₂`; these give `h92` and `h512` (module
 docstring). -/
-def baseChangeTransformAdjOfIsIso
-    (h92 : IsIso (relativeDualBaseChange sq hθ adjY adjY' K))
+def baseChangeTransformAdjOfIsIso (h92 : IsIso (relativeDualBaseChange sq hθ adjY adjY' K))
     (h512 : ∀ A : (Dqc X'.obj).FullSubcategory, IsIso (tensorComparisonQc
       h08IN f'.hom (isQcqsHom f') adjY' ((pullQc g'.hom).obj K)
       (structureQcObj X'.obj) A)) :
@@ -302,8 +299,7 @@ in the situation of `baseChangeTransformLeftAdjOfPushTensorAdj`, if `θ_K` is in
 In GL26's setting (`t` quasi-affine, `K` pseudo-coherent and relatively perfect over `Y₁`)
 `L(t')^*K` is pseudo-coherent (Stacks 08H4) and relatively perfect over `Y₁ ×_S T`
 (`Dbcoh.isRelPerfOverFst_baseChangeKernel`), hence `f'`-quasi-perfect (GL26 Lemma 5.7). -/
-def baseChangeTransformLeftAdjOfIsIso
-    (h92 : IsIso (relativeDualBaseChange sq hθ adjY adjY' K))
+def baseChangeTransformLeftAdjOfIsIso (h92 : IsIso (relativeDualBaseChange sq hθ adjY adjY' K))
     (hK' : IsQuasiPerfect f'.hom ((pullQc g'.hom).obj K).obj)
     (hKpc' : IsPseudoCoherent Y'.obj ((pullQc g'.hom).obj K).obj) :
     transform q.hom f'.hom (isQcqsHom f').qc (isQcqsHom f').qs
@@ -313,7 +309,6 @@ def baseChangeTransformLeftAdjOfIsIso
         pushQc q.hom (isQcqsHom q).qc (isQcqsHom q).qs :=
   baseChangeTransformLeftAdjOfPushTensorAdj sq hθ adjY adjY' q K h92
     (pushTensorQcHomDualizingAdjPullTensor h08IN
-        htr h09JB
       hpt f'.hom (isQcqsHom f') X'.property.1
       adjY' ((pullQc g'.hom).obj K) hK' hKpc')
 

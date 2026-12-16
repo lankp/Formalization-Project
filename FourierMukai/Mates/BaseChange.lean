@@ -4,7 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.BaseChange.Cube
 import FourierMukai.Mates.BetaPasting
-import FourierMukai.Mates.TensorBraiding
+import FourierMukai.BaseChange.Inputs
+import FourierMukai.BaseChange.TorIndependence
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
+import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
 import FourierMukai.Mates.Qcqs
 
 /-!
@@ -195,7 +200,6 @@ theorem isIso_theta_of_isFlat (h08IR : Tag08IRInput B S hS) (hA : CompIsoAgreeIn
     IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq)) :=
   isIso_theta_of_torIndep h08IR hA sq (hTS (hTF q.hom p.hom hq))
 
-
 /-- **Lemma 7.20, (1) ⟺ (2)** (`lem:characterize_tor-independence`): for a commutative square of
 quasi-compact quasi-separated algebraic spaces, the `^*`-`_*` base change map
 `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` is an isomorphism if and only if the `_*`-`^×` base change map
@@ -231,7 +235,6 @@ section Pasting
 
 variable {X'' X' X Y'' Y' Y : Sp B S hS hZ} {g' : X'' ⟶ X'} {g : X' ⟶ X} {h' : Y'' ⟶ Y'}
   {h : Y' ⟶ Y} {f'' : X'' ⟶ Y''} {f' : X' ⟶ Y'} {f : X ⟶ Y}
-
 
 /-- **Lemma 7.21 (2)** (`lem:upper_star_upper_cross_pastes_horizontally`), for commutative
 squares of quasi-compact quasi-separated algebraic spaces with invertible `^*`-`_*` base change

@@ -75,7 +75,7 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_unconditional :
     (hpt := perfectTensorPseudoCoherent B S hS) (hN := properNoetherian B S hS)
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS)
-    (h08IN := tag08IN B S hS) (hO := structureSheafQcoh B S hS)
+    (h08IN := tag08IN B S hS)
     (rightAdjointPreservesDbCoh_unconditional B S hS)
 
 /-- **Proposition 10.12** (`prop:ascending`), unconditional: in Setup 2.20 with `S'`, `T`
@@ -91,11 +91,10 @@ theorem ascent_dbCoh_quasiAffine_unconditional :
     (hpt := perfectTensorPseudoCoherent B S hS) (hN := properNoetherian B S hS)
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS)
-    (hIN := tag08IN B S hS) (hO := structureSheafQcoh B S hS)
+    (hIN := tag08IN B S hS)
     (hF := flatBaseChange B S hS)
     (hA := compIsoAgree B S hS) (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
     (hTS := torIndependentSymm B S hS)
-    (h44 := quasiAffinePushReflectsBoundedStatement_unconditional)
         (rightAdjointPreservesDbCoh_unconditional B S hS)
 
 /-- **Proposition 10.11 (1)** (`prop:descent`, `prop:descent1`), unconditional (Lemma 9.2,
@@ -114,13 +113,12 @@ theorem descent_dbCoh_quasiAffine_faithfullyFlat_unconditional :
     (h08IKp := properness08IK B S hS)
     (h62 :=
         isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
-    (h44 := quasiAffinePushReflectsBoundedStatement_unconditional) (h92 :=
+    (h92 :=
         isIso_relativeDualBaseChange_unconditional B S hS)
     (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
     (hle := tensorIsLE B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (hO := structureSheafQcoh B S hS)
     (rightAdjointPreservesDbCoh_unconditional B S hS)
 
 /-- **Theorem 10.13** (`thm:descent_ascent`), **(1) ⇔ (2)**, unconditional (Lemma 9.2,
@@ -148,13 +146,12 @@ theorem fFOrEquivOn_dbCoh_iff_forall_quasiAffine_unconditional
     (h08IKp := properness08IK B S hS)
     (h62 :=
         isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
-    (h44 := quasiAffinePushReflectsBoundedStatement_unconditional) (h92 :=
+    (h92 :=
         isIso_relativeDualBaseChange_unconditional B S hS)
     (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
     (hle := tensorIsLE B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (hO := structureSheafQcoh B S hS)
     (hfl := isFlatId B S
         hS) (hZ := hZ) (f₁ := f₁)
     (f₂ := f₂) (rightAdjointPreservesDbCoh_unconditional B S hS) hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1

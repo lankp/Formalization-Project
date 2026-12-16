@@ -69,7 +69,6 @@ theorem isIso_of_isPullback_of_isIso {Y X T YT : Sp B S hS hZ} {f : Y ⟶ X} {t 
   have : IsIso ((ObjectProperty.ι (IsQcqs hZ)).map fT) := sq.isIso_snd_of_isIso
   exact (ObjectProperty.fullyFaithfulι (IsQcqs hZ)).isIso_of_isIso_map fT
 
-
 /-- The premise `EtaleChartBaseChange` of `isIso_upperTimesBeta_app_of_etaleChartBaseChange` holds
 for an isomorphism. -/
 theorem etaleChartBaseChange_of_isIso {Y X : Sp B S hS hZ} (f : Y ⟶ X) [IsIso f] :

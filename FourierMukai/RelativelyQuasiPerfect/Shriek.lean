@@ -40,9 +40,9 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
 `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact` (the functors),
-`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`, `QuasiPerfect.QcohTruncLEInput`
-(Stacks 0E56) and `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`
-(exactness of `Lj^*`).
+`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.qcohDerived_truncLE` (Stacks 0E56) and
+`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom` (exactness of `Lj^*`).
 -/
 
 noncomputable section
@@ -75,9 +75,7 @@ theorem isGE_pull_of_isFlat
     (Conservative.homologyPullIsoOfIsFlat j hj i M)
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (htr : QcohTruncLEInput B S hS)
 
-include htr in
 variable {hZ} in
 /-- **Lemma 5.14, uniform form**: for a compactification `c : f = p ∘ j` with `X` quasi-compact
 and quasi-separated, there is `N` such that `f^! = Lj^* ∘ p^×` sends `D_qc(X) ∩ D^{≥ c}` into
@@ -87,24 +85,24 @@ theorem exists_isGE_upperShriek_obj_uniform {Y X : AlgebraicSpaces B S hS} {f : 
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     ∃ N : ℤ, ∀ (E : (Dqc X).FullSubcategory) (a : ℤ), E.obj.IsGE a →
       ((upperShriek c hXqc hXqs).obj E).obj.IsGE (a - N) := by
-  obtain ⟨N, hN⟩ := upperTimes_isGE htr c.p (c.isQcqsHom_p hXqc hXqs) hXqc
+  obtain ⟨N, hN⟩ := upperTimes_isGE c.p (c.isQcqsHom_p hXqc hXqs) hXqc
   refine ⟨N, fun E a hE => ?_⟩
   exact isGE_pull_of_isFlat c.j
     (isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS c.isOpenImmersion_j)) _ _
     (hN E a hE)
 
-include htr in
 variable {hZ} in
 /-- **Lemma 5.14** (`lem:upper_shriek_preserves_Dplusqc`): let `f : Y ⟶ X` be a separated
 morphism of finite presentation between Noetherian algebraic spaces.  Then
 `f^!(D^+_qc(X)) ⊆ D^+_qc(Y)`, for `f^! = Lj^* ∘ p^×` defined by any Nagata compactification
 `c : f = p ∘ j`. -/
+@[paper GL26 "lem:upper_shriek_preserves_Dplusqc"]
 theorem exists_isGE_upperShriek_obj {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom
     hZ f)
     (c : Compactification f) (E : (Dqc X).FullSubcategory) (hE : ∃ a : ℤ, E.obj.IsGE a) :
     ∃ b : ℤ, ((upperShriek c hf.noetherian_target.1
       hf.noetherian_target.2.1).obj E).obj.IsGE b := by
-  obtain ⟨N, hN⟩ := exists_isGE_upperShriek_obj_uniform htr c
+  obtain ⟨N, hN⟩ := exists_isGE_upperShriek_obj_uniform c
     hf.noetherian_target.1 hf.noetherian_target.2.1
   obtain ⟨a, ha⟩ := hE
   exact ⟨a - N, hN E a ha⟩

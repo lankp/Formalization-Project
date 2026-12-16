@@ -54,8 +54,8 @@ The step "`Φ_E(D^b_coh) ⊆ D^b_coh` ⇒ `p₁`-perfect" (Proposition 6.8, "⇐
 
 ## Hypotheses
 
-`h13` (see above); `h54 : BoxGeneration.BoxObjIsCompactGeneratorQcStatement` and
-`h312 : Properness.PerfOfTensorPointBoundedStatement` (proved in `FourierMukaiFull`); the AxiomMath
+`h13` (see above); `h312 : Properness.PerfOfTensorPointBoundedStatement` (proved in
+`FourierMukaiFull`); the AxiomMath
 inputs of `isRelativelyPerfect_iff_transformOver_preserves_dbCoh`, of Lemma 5.7 and of
 `QuasiPerfectRest.isQuasiPerfect_snd_iff_perf_transformOver_obj`.
 
@@ -108,10 +108,10 @@ variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (hpt : PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
   (h08GK : Tag08GKInput B S hS) (hps : ProperFiniteTypeSupportInput B S hS)
   (hft : CoherentFiniteTypeInput B S hS)
-  (h08IN : BaseChange.Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
+  (h08IN : BaseChange.Tag08INInput B S hS)
 
 include h312 h08IKp hle hpt hN h08GK hps
-  hft h08IN hO in
+  hft h08IN in
 /-- **Corollary 1.4, (1) ⇒ (2)** (`cor:preservation`), without Theorem 1.3: for a Noetherian
 algebraic space `S'`, proper `f_i : Y_i ⟶ S'` and `E ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, if `E` is
 `p₁`-perfect then `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`, and if `E` is `p₂`-perfect then
@@ -132,22 +132,19 @@ theorem transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect (hZ : B.Contai
       hle hpt hN h08GK hps hft hZ f₁ f₂ hS' hf₁ hf₂ (dqc_of_dminusCoh hE) hEpc hrel,
     fun hrel => QuasiPerfectRest.perf_transformOver_obj_of_isQuasiPerfect_snd f₁ f₂
       (isQuasiPerfect_of_isRelativelyPerfect_of_perfOfTensorPointBounded h312 h08IKp h08GK hps hft
-          hpt h08IN hO
+          hpt h08IN
         hZ (pullback.snd f₁ f₂) hY₂ hP (isProperHom_snd hf₁) hEpc hrel)⟩
 
 variable (h62 : IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS))
-  (h54 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
-    BoxObjIsCompactGeneratorQcStatement (S := S) (hS := hS) hZ)
-  (h09JB : QuasiPerfect.Tag09JBInput B S hS)
 
-include h62 h54 h09JB h08IN
+include h62 h08IN
   hN in
 /-- **Corollary 1.4, the `p₂` half** (`cor:preservation`): for a Noetherian algebraic space `S'`,
 proper `f_i : Y_i ⟶ S'` and `E ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, `E` is `p₂`-perfect iff
 `Φ_E(Perf(Y₁)) ⊆ Perf(Y₂)`.  From Proposition 6.2
 (`h62 : Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement`, proved by
-`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) and Proposition 5.6 (`h54`, Lemma
-5.4, is proved in `FourierMukaiFull`): `p₂`-perfect ⇔ `p₂`-quasi-perfect ⇔ `Φ_E(Perf) ⊆ Perf`. -/
+`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) and Proposition 5.6: `p₂`-perfect ⇔
+`p₂`-quasi-perfect ⇔ `Φ_E(Perf) ⊆ Perf`. -/
 theorem isRelativelyPerfect_snd_iff_transformOver_preserves_perf (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
     (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
@@ -159,17 +156,16 @@ theorem isRelativelyPerfect_snd_iff_transformOver_preserves_perf (hZ : B.Contain
   have hP := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   exact ((h62 hZ (pullback.snd f₁ f₂) hY₂ hP (isProperHom_snd hf₁) E hE).1).trans
     (QuasiPerfectRest.isQuasiPerfect_snd_iff_perf_transformOver_obj f₁ f₂ hZ h08IN
-        h09JB
-      (h54 hZ) hS'.1 hS'.2.1 hY₁.1 hY₁.2.1 hY₂.1
+      hS'.1 hS'.2.1 hY₁.1 hY₁.2.1 hY₂.1
       hY₂.2.1 E (dqc_of_dminusCoh hE))
 
 variable (h13 : IsRelativelyPerfectTFAEStatement B S hS)
 
 include h312 h08IKp hle hpt hN h08GK hps
-  hft h08IN hO h13 h54
-  h09JB in
+  hft h08IN h13
+  in
 /-- **Corollary 1.4** (`cor:preservation`), the statement of the paper, **conditional on
-Theorem 1.3** (`h13 : Statements.IsRelativelyPerfectTFAEStatement`; `h54`, `h312` are proved in
+Theorem 1.3** (`h13 : Statements.IsRelativelyPerfectTFAEStatement`; `h312` is proved in
 `FourierMukaiFull`).  GL26's proof: Proposition 6.8 for `p₁`; for `p₂`, Proposition 5.6 and
 Proposition 6.2 (Lemma 5.7 for "⇒", Theorem 1.3 (3) ⇒ (1) for "⇐"). -/
 theorem isRelativelyPerfect_iff_transformOver_preserves_of_isRelativelyPerfect_tfae :
@@ -182,15 +178,15 @@ theorem isRelativelyPerfect_iff_transformOver_preserves_of_isRelativelyPerfect_t
   have hEpc : IsPseudoCoherent _ E := isPseudoCoherent_of_dminusCoh h08IKp hZ hP hE
   have hmp := transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect h312
       h08IKp
-    hle hpt hN h08GK hps hft h08IN hO hZ f₁ f₂ hS' hf₁
+    hle hpt hN h08GK hps hft h08IN hZ f₁ f₂ hS' hf₁
     hf₂ hE
-  refine ⟨isRelativelyPerfect_iff_transformOver_preserves_dbCoh h13 h54
+  refine ⟨isRelativelyPerfect_iff_transformOver_preserves_dbCoh h13
     hle hpt hN h08GK hps hft
     hZ f₁ f₂ hS' hf₁ hf₂ E hEq hEpc, hmp.2, fun h => ?_⟩
   refine ((h13 hZ (pullback.snd f₁ f₂) hY₂ hP (isProperHom_snd hf₁) E hEq hEpc).out 3 1).1 ?_
   exact (QuasiPerfectRest.isQuasiPerfect_snd_iff_perf_transformOver_obj f₁ f₂ hZ
-      h08IN h09JB
-    (h54 hZ) hS'.1 hS'.2.1 hY₁.1 hY₁.2.1 hY₂.1
+      h08IN
+    hS'.1 hS'.2.1 hY₁.1 hY₁.2.1 hY₂.1
     hY₂.2.1 E hEq).2 h
 
 end

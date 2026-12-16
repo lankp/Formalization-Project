@@ -61,9 +61,8 @@ theorem isRelativelyPerfect_of_iso {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (((tensor Y).flip.obj ((pull f).obj A)).mapIso e) (hE.2 A hA)⟩
 
 variable (hIN : BaseChange.Tag08INInput B S hS)
-  (hle : RelPerfect.AffinePushIsLEInput B S hS)
 
-include hIN hle in
+include hIN in
 /-- **Lemma 11.1** (`lem:ideal_sheaf_relatively_perfect`) for the ideal sheaf: for `f : Y ⟶ X`
 proper and flat, `𝓘_{Δ_f}` is relatively perfect for both projections `Y ×_X Y ⟶ Y`.  From
 `isRelativelyPerfect_fst_snd_diagCone` (for `C_f`), the shift `𝓘 ≅ C_f[-1]` and
@@ -78,7 +77,7 @@ theorem isRelativelyPerfect_fst_snd_idealSheaf {X Y : AlgebraicSpaces B S hS} (f
     IsRelativelyPerfect (pullback.fst f f) (idealSheaf f) ∧
       IsRelativelyPerfect (pullback.snd f f) (idealSheaf f) := by
   obtain ⟨e⟩ := nonempty_diagIdeal_iso f hf
-  have h := isRelativelyPerfect_fst_snd_diagCone f hIN hle hf hfl
+  have h := isRelativelyPerfect_fst_snd_diagCone f hIN hf hfl
   exact ⟨isRelativelyPerfect_of_iso _ e (isRelativelyPerfect_shift _ h.1 (-1)),
     isRelativelyPerfect_of_iso _ e (isRelativelyPerfect_shift _ h.2 (-1))⟩
 

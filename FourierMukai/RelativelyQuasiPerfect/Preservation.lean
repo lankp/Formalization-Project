@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.RelativelyQuasiPerfect.Zero
 import FourierMukai.BaseChange.Inputs
 import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DistinguishedTrianglesGeneral
+import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
 
 /-!
 # GL26 Proposition 5.6: `p₂`-quasi-perfect kernels are those preserving perfect objects
@@ -19,13 +20,10 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## What is proved
 
-`isQuasiPerfect_snd_iff_perf_transformOver_obj`, GL26's statement, **conditional on GL26 Lemma 5.4**
-(`lem:neeman2023cor5_10`, the box product of compact generators is a compact generator) in the form
-of its statement `BoxGeneration.BoxObjIsCompactGeneratorQcStatement`, which is proved
-unconditionally in `FourierMukaiFull`
-(`SpacesVerified.boxObjIsCompactGeneratorQcStatement_holds_unconditional`); in `FourierMukaiSpaces`
-it is a hypothesis.  The implication (1) ⇒ (2) (`perf_transformOver_obj_of_isQuasiPerfect_snd`) does
-not use it.
+`isQuasiPerfect_snd_iff_perf_transformOver_obj`, GL26's statement, from GL26 Lemma 5.4
+(`lem:neeman2023cor5_10`, the box product of compact generators is a compact generator,
+`BoxGeneration.isCompactGeneratorQc_boxObj`).  The implication (1) ⇒ (2)
+(`perf_transformOver_obj_of_isQuasiPerfect_snd`) does not use it.
 
 `isQuasiPerfect_of_compactGenerator`: for a quasi-compact quasi-separated morphism `f : Y ⟶ X` of
 quasi-compact quasi-separated spaces, `E ∈ D_qc(Y)` is `f`-quasi-perfect as soon as
@@ -53,11 +51,11 @@ GL26 cites 09SR and 09M8), and the property holds for every perfect object.
 
 ## Inputs
 
-`BoxGeneration.BoxObjIsCompactGeneratorQcStatement` (hypothesis, proved in `FourierMukaiFull`);
+`BoxGeneration.isCompactGeneratorQc_boxObj` (Lemma 5.4);
 AxiomMath inputs: `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`BaseChange.Tag08INInput`, `QuasiPerfect.Tag09JBInput`,
+`BaseChange.Tag08INInput`, `AlgebraicGeometry.Space.isPerfect_derivedTensorProductFunctor_obj_obj`,
 `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
 `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
 `AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`,
@@ -255,18 +253,15 @@ theorem perf_transformOver_obj_of_isQuasiPerfect_snd
     (transformObjIso f₁ f₂ E A).symm
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h08IN : BaseChange.Tag08INInput B S hS) (h09JB : QuasiPerfect.Tag09JBInput B S hS)
+  (h08IN : BaseChange.Tag08INInput B S hS)
 
-include h08IN h09JB
+include h08IN
   in
-/-- **Proposition 5.6** (`prop:preservation_of_perfect`), **conditional on Lemma 5.4**
-(`h54 : BoxGeneration.BoxObjIsCompactGeneratorQcStatement`, proved in `FourierMukaiFull`; module
-docstring).  Let `S'` be a quasi-compact quasi-separated algebraic space and `f_i : Y_i ⟶ S'`
-morphisms from quasi-compact quasi-separated spaces.  For `E ∈ D_qc(Y₁ ×_{S'} Y₂)`, `E` is
-`p₂`-quasi-perfect iff `Φ_E(Perf(Y₁)) ⊆ Perf(Y₂)`. -/
+/-- **Proposition 5.6** (`prop:preservation_of_perfect`), from Lemma 5.4
+(`BoxGeneration.isCompactGeneratorQc_boxObj`; module docstring).  Let `S'` be a quasi-compact
+quasi-separated algebraic space and `f_i : Y_i ⟶ S'` morphisms from quasi-compact quasi-separated
+spaces.  For `E ∈ D_qc(Y₁ ×_{S'} Y₂)`, `E` is `p₂`-quasi-perfect iff `Φ_E(Perf(Y₁)) ⊆ Perf(Y₂)`. -/
 theorem isQuasiPerfect_snd_iff_perf_transformOver_obj
-    (h54 : BoxObjIsCompactGeneratorQcStatement (S := S) (hS := hS)
-    hZ)
     (hS'qc : IsQuasiCompactSpace B S hS S'.1) (hS'qs : IsAbsolutelyQuasiSeparated B S hS hZ S'.1)
     (hY₁qc : IsQuasiCompactSpace B S hS Y₁.1) (hY₁qs : IsAbsolutelyQuasiSeparated B S hS hZ Y₁.1)
     (hY₂qc : IsQuasiCompactSpace B S hS Y₂.1) (hY₂qs : IsAbsolutelyQuasiSeparated B S hS hZ Y₂.1)
@@ -284,7 +279,8 @@ theorem isQuasiPerfect_snd_iff_perf_transformOver_obj
   -- compact generators and the box product
   obtain ⟨G₁, hG₁⟩ := exists_isCompactGeneratorQc Y₁ hY₁qc hZ hY₁qs
   obtain ⟨G₂, hG₂⟩ := exists_isCompactGeneratorQc Y₂ hY₂qc hZ hY₂qs
-  obtain ⟨hGq, hG⟩ := h54 f₁ f₂ hS'qc hS'qs hY₁qc hY₁qs hY₂qc hY₂qs G₁ G₂ hG₁ hG₂
+  obtain ⟨hGq, hG⟩ := BoxGeneration.isCompactGeneratorQc_boxObj hZ f₁ f₂ hS'qc hS'qs hY₁qc hY₁qs
+      hY₂qc hY₂qs G₁ G₂ hG₁ hG₂
   have hG₁p : Perf Y₁ (qcObj G₁) := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₁ hY₁qc
     hY₁qs G₁).1 hG₁.1
   have hG₂p : Perf Y₂ (qcObj G₂) := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₂ hY₂qc
@@ -302,7 +298,7 @@ theorem isQuasiPerfect_snd_iff_perf_transformOver_obj
     (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB Y₂ _ hG₂p)
   have hbox : Perf Y₂ ((push (pullback.snd f₁ f₂)).obj
       (tensorObj E (boxObj f₁ f₂ (qcObj G₁) (qcObj G₂)))) := by
-    refine RingedSite.IsPerfect.of_iso _ (QuasiPerfect.perf_tensorObj h09JB hΦ hG₂p)
+    refine RingedSite.IsPerfect.of_iso _ (QuasiPerfect.perf_tensorObj hΦ hG₂p)
       (@asIso _ _ _ _ _ hproj ≪≫ (push (pullback.snd f₁ f₂)).mapIso ?_)
     exact QuasiPerfect.tensorAssocIso E _ _
   -- hence every perfect object of `D_qc(Y₁ ×_{S'} Y₂)` (`isQuasiPerfect_of_compactGenerator`)

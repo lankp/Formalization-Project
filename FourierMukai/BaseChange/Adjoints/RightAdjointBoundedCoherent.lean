@@ -37,9 +37,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * `RightAdjointKernelBoundedPseudoCoherentStatement`: the "in particular" clause of **Proposition
   9.3**
   (`prop:right_adjoint_pullback`) at `t = 1`: `K' = 𝐑𝓗om(K, (f'₁)^×𝒪_{Y₂})` is bounded and
-  pseudo-coherent.  GL26 derives it from Lemma 5.15 (`lem:upper_shriek_coherent_cohomology`,
-  open here) and `lem:quasi-perfect_bounded`; it is a premise here, and is derived from
-  `Reflexive.UpperShriekPreservesDplusCohStatement` in `Proposition93.lean`
+  pseudo-coherent.  GL26 derives it from Lemma 5.15 (`lem:upper_shriek_coherent_cohomology`)
+  and `lem:quasi-perfect_bounded`; it is a premise here, proved in `RightAdjointPullback.lean`
   (`rightAdjointKernelBoundedPseudoCoherentStatement_of_upperShriekCoherent`).
 * **`rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel`: Corollary 9.4**, from
   `RightAdjointKernelBoundedPseudoCoherentStatement` (open: it rests on Lemma 5.15) and Proposition
@@ -171,8 +170,6 @@ section Proof
 
 variable
   (h08IN : BaseChange.Tag08INInput B S hS)
-  (htr : QcohTruncLEInput B S hS)
-  (h09JB : Tag09JBInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
   (h08IKp : Properness.Tag08IKInput B S hS)
   (hle : TensorIsLEInput B S hS)
@@ -184,7 +181,7 @@ set_option maxHeartbeats 800000 in
 -- Elaborating this proof (large instance terms) exceeds the default limits.
 set_option maxRecDepth 8000 in
 include h08IN
-  htr h09JB hpt h08IKp hle h08GK hps hft
+  hpt h08IKp hle h08GK hps hft
   hN h62 in
 /-- **Corollary 9.4** (`cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`), **from
 the "in particular" clause of Proposition 9.3** (`h93`, which rests on Lemma 5.15; both are proved
@@ -231,8 +228,8 @@ theorem rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel (h93 :
   -- `K'` is `f'₁`-perfect: Lemma 5.10 and Proposition 6.2
   obtain ⟨-, hK'pc⟩ := h93 hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ Kq hKpc h2 hp₂ adjZ
   have hB := isQuasiPerfect_sheafHomObj_upperTimes_of_perf
-    (h08IN := h08IN) (htr := htr)
-    (h09JB := h09JB) (hpt := hpt) (pullback.snd f₁ f₂) hp₂ hY₂.1 hqp hKpc
+    (h08IN := h08IN)
+    (hpt := hpt) (pullback.snd f₁ f₂) hp₂ hY₂.1 hqp hKpc
     (QuasiPerfectRest.structureQcObj Y₂) (perf_structureObj Y₂)
   have hK'qp : IsQuasiPerfect (pullback.snd f₁ f₂) K'.obj :=
     isQuasiPerfect_of_iso

@@ -3,7 +3,12 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Mates.Monoidal
-import FourierMukai.Mates.TensorBraiding
+import FourierMukai.BaseChange.Inputs
+import FourierMukai.BaseChange.TorIndependence
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
+import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
 import StacksFrontier.CategoryTheory.Monoidal.ExactPairingOfTensorHomDiagonal
 import Mathlib.CategoryTheory.Monoidal.Rigid.OfEquivalence
@@ -89,7 +94,6 @@ variable {X : AlgebraicSpaces B S hS}
 
 section D
 
-
 /-- **A perfect object of `D(𝒪_X)` is dualizable, with dual `E^∨ = R𝓗om(E, 𝒪_X)`**
 (Stacks 0FPV): the exact pairing `(E, E^∨)` in the monoidal category `D(𝒪_X)` (`monoidalD`).
 The evaluation `E^∨ ⊗^L E ⟶ 𝒪_X` is the counit of `- ⊗^L E ⊣ R𝓗om(E, -)`
@@ -121,7 +125,6 @@ end D
 /-! ### `D_qc(X)` -/
 
 section Dqc
-
 
 /-- **The dual `E^∨ = R𝓗om(E, 𝒪_X)` of a perfect object of `D_qc(X)`**, as an object of
 `D_qc(X)` (Stacks 0A8A). -/

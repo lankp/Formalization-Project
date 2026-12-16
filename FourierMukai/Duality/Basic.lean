@@ -144,7 +144,6 @@ theorem Compactification.isQcqsHom_p
 
 section UpperTimes
 
-
 variable {hZ} in
 /-- `Rf_* : D_qc(X) ⥤ D_qc(Y)` is a left adjoint (Stacks 0E55, AxiomMath's
 `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`). -/
@@ -195,7 +194,6 @@ def upperTimesCompIso {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ 
 end UpperTimes
 
 /-! ### `f^!` -/
-
 
 variable {hZ} in
 /-- **`f^! := Lj^* ∘ p^×`** (GL26 `sec:duality_functors`, Neeman's Construction 9.4) for a

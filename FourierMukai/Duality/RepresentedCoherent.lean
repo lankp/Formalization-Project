@@ -4,7 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
 import FourierMukai.Reflexivity.Basic
-import FourierMukai.Reflexivity.Involution
+import FourierMukai.Reflexivity.QcBridge
+import FourierMukai.Duality.ProperShriek
+import FourierMukai.RelativelyQuasiPerfect.Bounded
+import FourierMukai.BaseChange.Properness.PreservesPerfect
+import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStructureSheaf
 import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
 import FourierMukai.Duality.EtaleShriek
 import StacksFrontier.AlgebraicGeometry.Duality.CompactlySupportedCohomology.LowerShriekAdjunction
@@ -269,12 +273,3 @@ theorem dplusCoh_representedRightAdjoint (hZ : B.Contains (⊤_ Scheme.{u}))
 end Transfer
 
 end RelativeFM.SpacesVerified.Duality
-
-#print axioms RelativeFM.SpacesVerified.Duality.derivedCategoryBPlus_twistedInverseImage_of_isProper
-#print axioms RelativeFM.SpacesVerified.Duality.isZero_representedZariskiPullback_iff
-#print axioms RelativeFM.SpacesVerified.Duality.coh_iff_isCoherent
-#print axioms RelativeFM.SpacesVerified.Duality.coh_representedZariskiPullback_iff
-#print axioms RelativeFM.SpacesVerified.Duality.coh_of_iso
-#print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_of_iso
-#print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_representedDuality_iff
-#print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_representedRightAdjoint

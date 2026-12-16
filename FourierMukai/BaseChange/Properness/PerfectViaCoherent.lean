@@ -151,7 +151,7 @@ theorem perf_iff_forall_dbCoh_tensorObj_push_residueRep (hZ : B.Contains (⊤_ S
   have hN := isNoetherianSpace_representedSpace hZ T₀
   constructor
   · intro hP p hp
-    refine ⟨tensorPointBounded_of_hasFiniteFlatDimension_unconditional hZ hN.2.1
+    refine ⟨Spaces.Perfectness.tensorPointBounded_of_hasFiniteFlatDimension hZ hN.2.1
       (Spaces.Perfectness.hasFiniteFlatDimension_of_perf hN.1 hP) (residueRep T₀ p), ?_⟩
     exact perfectTensorPseudoCoherent B S hS _ _ hP
       (isPseudoCoherent_push_unit hZ T₀ p hp)

@@ -113,7 +113,8 @@ AxiomMath theorems: `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDeri
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
-  AlgebraicGeometry.Space RelativeFM.BaseChangeMates
+  RelativeFM.BaseChangeMates
+open AlgebraicGeometry.Space hiding yonedaSpace
 
 namespace RelativeFM.Spaces.BaseChangeAdjoints
 
@@ -129,7 +130,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})}
-
 
 /-- **The `^*`-`^×` base change map** `β_□ : L(q')^* p^× ⟶ (p')^× Lq^*` (Stacks 0E5D; GL26
 Lemma-Definition 7.15, `def:upper_star_upper_cross_bc`) of a fibered square of quasi-compact

@@ -3,7 +3,12 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Mates.Monoidal
-import FourierMukai.Mates.TensorBraiding
+import FourierMukai.BaseChange.Inputs
+import FourierMukai.BaseChange.TorIndependence
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
+import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
 import FourierMukai.Mates.MonoidalRestrict
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
 import StacksFrontier.CategoryTheory.Monoidal.OplaxOfAssociativity
@@ -83,12 +88,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X X' : AlgebraicSpaces B S hS}
 
-/-- AxiomMath's commutativity constraint `DerivedTensorProduct.braiding` of `⊗^L` on `D(𝒪_X)` is
-`derivedTensorBraiding`, whose body it is. -/
-theorem braiding_eq_derivedTensorBraiding (K L : D B S hS X) :
-    (smallEtaleDerivedTensorProduct B S hS X).braiding K L = derivedTensorBraiding B S hS X K L :=
-  rfl
-
 /-- Naturality of Stacks 07A4 in the first variable. -/
 theorem pullTensorIso_naturality_left (g : X' ⟶ X) {K K' : D B S hS X} (f : K ⟶ K')
     (L : D B S hS X) :
@@ -119,7 +118,6 @@ theorem pullTensorIso_naturality_right (g : X' ⟶ X) (K : D B S hS X) {L L' : D
   refine (Category.id_comp _).symm.trans (congrArg (fun t => t ≫ _) ?_)
   exact ((congrArg (fun t => NatTrans.app t _)
     (CategoryTheory.Functor.map_id (tensor X') _)).trans rfl).symm
-
 
 /-- The oplax monoidal structure of `Lg^*` on `D(𝒪)`: cotensorator Stacks 07A4, and the counit
 that the cotensorator and `Lg^*𝒪_X ≅ 𝒪_{X'}` determine (AxiomMath's `OplaxOfAssoc`). -/

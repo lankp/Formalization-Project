@@ -8,7 +8,12 @@ import FourierMukai.AlgebraicSpace.Conservative.Flat
 import FourierMukai.BaseChange.PullPush
 import FourierMukai.RelativelyQuasiPerfect.Inputs
 import FourierMukai.BaseChange.Properness.Inputs
-import FourierMukai.Mates.TensorBraiding
+import FourierMukai.BaseChange.Inputs
+import FourierMukai.BaseChange.TorIndependence
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
+import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentModules
 import StacksFrontier.AlgebraicGeometry.Spaces.Properness.ProperSupport
 import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence

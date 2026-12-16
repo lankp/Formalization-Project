@@ -204,14 +204,13 @@ section Main
 
 variable
   (hIN : Tag08INInput B S hS)
-  (hle : RelPerfect.AffinePushIsLEInput B S hS)
   (h08GK : Tag08GKInput B S hS) (hps : ProperFiniteTypeSupportInput B S hS)
   (hft : CoherentFiniteTypeInput B S hS) (hN : ProperNoetherianInput B S hS)
   (hleT : TensorIsLEInput B S hS)
   (hpt : PerfectTensorPseudoCoherentInput B S hS) (hF : FlatBaseChangeInput B S hS)
   (h94 : RightAdjointPreservesDbCohStatement B S hS)
 
-include hIN hle h08GK hps hft hN
+include hIN h08GK hps hft hN
   hleT hpt hF h94 in
 /-- **The fibre statement of GL26 Theorem 1.7 for the cone `C_π`**
 (`thm:elliptic_fibration_autoequivalence`; in GL26 by Hernández Ruipérez–López Martín–Sancho de
@@ -236,7 +235,7 @@ theorem isEquivalenceOn_transform_diagCone_of (hZ : B.Contains (⊤_ Scheme.{u})
   have hC := isNoetherianSpace_of_isProperHom hN hZ π hP hπ
   have hW := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd π π) hC (isProperHom_snd hπ)
   have hK := dbCoh_diagCone h08GK hps hft hN hZ π hP hπ
-  obtain ⟨h1, h2⟩ := isRelativelyPerfect_fst_snd_diagCone π hIN hle hπ hfl
+  obtain ⟨h1, h2⟩ := isRelativelyPerfect_fst_snd_diagCone π hIN hπ hfl
   have hpull : ∀ V, DbCoh P V → DbCoh C ((pull π).obj V) := fun V hV =>
     ⟨RelPerfect.dbqc_pull_of_isFlat π hfl hV.1,
       AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback π V hV.2⟩
@@ -266,7 +265,7 @@ theorem isEquivalenceOn_transform_diagCone_of (hZ : B.Contains (⊤_ Scheme.{u})
 
 variable (hext : FieldPointExtStatement B S hS) (hsplit : FieldPointSplitStatement B S hS)
 
-include hIN hle h08GK hps hft hN
+include hIN h08GK hps hft hN
   hleT hpt hF h94 hext hsplit in
 /-- **The fibre statement of GL26 Theorem 1.7** (`SphericalFibreTwistStatement`;
 `thm:elliptic_fibration_autoequivalence`): for a proper flat `π : C ⟶ Spec k` to a field-valued
@@ -276,7 +275,7 @@ point with `IsSphericalFibre π`, `Φ_{𝓘_{Δ_π}}` induces an autoequivalence
 theorem sphericalFibreTwist_of : SphericalFibreTwistStatement B S hS := by
   intro hZ X x C π hπ hfl hs
   exact isEquivalenceOn_transformOver_shift π π (diagCone π) (-1)
-    (isEquivalenceOn_transform_diagCone_of hIN hle
+    (isEquivalenceOn_transform_diagCone_of hIN
       h08GK hps hft hN hleT hpt hF h94 hZ π
       (isNoetherianSpace_space hZ x) hπ hfl hs (hext x) (hsplit hZ x))
 
@@ -284,7 +283,7 @@ variable (hIR : Mates.Tag08IRInput B S hS) (hU : PullUnitCompInput B S hS)
   (hsymm : Mates.TorIndependentSymmInput B S hS) (hid : IsFlatIdInput B S hS)
   (hTF : Mates.TorIndependentOfFlatInput B S hS)
 
-include hIN hle h08GK hps hft hN
+include hIN h08GK hps hft hN
   hleT hpt hF h94 hext hsplit hIR hU hsymm hid hTF in
 /-- **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), as stated
 (`Statements.EllipticFibrationAutoequivalenceStatement`): for an elliptic `X`-fibration `f : Y ⟶ X`,
@@ -311,7 +310,7 @@ theorem isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibr
     (isFlat_iff_forall_isFlatAt B S hS f.hom).2 fun y => (hf.isGorenstein y).1
   have hK := dbCoh_diagCone h08GK hps hft hN hZ f hf.isNoetherian_base hf.isProper
   have hI : DbCoh _ (diagIdeal f) := dbCoh_shift hK (-1)
-  obtain ⟨h1, h2⟩ := isRelativelyPerfect_fst_snd_diagCone f hIN hle hf.isProper
+  obtain ⟨h1, h2⟩ := isRelativelyPerfect_fst_snd_diagCone f hIN hf.isProper
       hfl
   have h := h1013 hZ f f hf.isNoetherian_base hf.isProper hfl hf.isProper hfl (diagIdeal f)
     hI.1.2 hI.2 (isRelativelyPerfect_shift _ h1 (-1)) (isRelativelyPerfect_shift _ h2 (-1))
@@ -329,7 +328,7 @@ theorem isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibr
     (isEquivalenceOn_transformOver_shift _ _ (diagCone (pullback.snd f x.hom)) (-1)
       (isEquivalenceOn_transform_diagCone_of_iso hIR hU hsymm hTF
         (pullback.snd f x.hom) e hπ'
-        (isEquivalenceOn_transform_diagCone_of hIN hle
+        (isEquivalenceOn_transform_diagCone_of hIN
           h08GK hps hft hN hleT hpt hF h94 hZ
           (e.hom ≫ pullback.snd f x.hom) (isNoetherianSpace_space hZ x) hπ'
           (isFlat_of_isPullback' sq hfl) hs (hext x) (hsplit hZ x))))⟩

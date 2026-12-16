@@ -57,7 +57,7 @@ CLAUDE.md, verification step 5: every hypothesis-carrying notion the headline st
   hold for it (`nonVacuity_isRelPerfOver_of_baseChangeKernel`, `nonVacuity_faithfullyFlat`; every
   point has a representative, and a morphism from a field to a quasi-separated space is
   quasi-affine, `Points.Representative.isQuasiAffineHom_hom`).  The statement hypothesis
-  `RelPerfect.QuasiAffinePushReflectsBoundedStatement` is proved in `FourierMukaiFull`.
+  `RelPerfect.pushReflectsBounded_of_isQuasiAffineHom` is proved in `FourierMukaiFull`.
 * **Corollary 1.4** (`RelativelyPerfectIffPreservesStatement`,
   `FourierMukai/BaseChange/BoundedCoherent/PreservationCriterion.lean`): the base space is
   Noetherian and its identity proper

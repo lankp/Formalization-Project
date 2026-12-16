@@ -33,7 +33,7 @@ is satisfiable.
 
 The statements `Properness.PerfOfTensorPointBoundedStatement`,
 `Dbcoh.PerfOfFibreBoundedSomeClosedStatement`,
-`RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`,
+`RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`,
 `PerfectLocusIsOpenStatement` are GL26 results proved in `FourierMukaiFull`.
 -/
 

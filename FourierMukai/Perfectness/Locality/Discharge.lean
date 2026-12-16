@@ -44,7 +44,7 @@ Lemmas 3.7 and 2.15 and Proposition 3.12, (5) ⇒ (1).
   `Ls^*E` is perfect for some (every) étale presentation `s : U ⟶ X`.
 * `perf_of_perf_pull_of_etale_surjective`: Lemma 3.5, second claim.
 * `perf_pull`: Lemma 3.7, first claim, for perfectness (`Lf^*` preserves perfectness); the
-  claim for pseudo-coherence is `Spaces.PerfectLocality.isPseudoCoherent_pull_of_tag08H4`.
+  claim for pseudo-coherence is `Spaces.PerfectLocality.isPseudoCoherent_pull`.
 * `isPseudoCoherent_iff_isPseudoCoherent_pull_unconditional`: Lemma 3.7, the Noetherian case, as
   an equivalence.
 * `isPseudoCoherent_of_pull_of_flat_surjective`: Lemma 3.7, second claim.
@@ -232,7 +232,7 @@ theorem perf_of_perf_pull_of_flat_surjective (hZ : B.Contains (⊤_ Scheme.{u}))
   have hbY : Dbqc Y ((pull f).obj E) :=
     Perfectness.dbqc_of_iso ((smallEtaleDerivedTensorProduct B S hS Y).unitIso _)
       ((Spaces.Perfectness.hasFiniteFlatDimension_of_perf hY.1 h).2 _
-        (Perfectness.dbqc_unitD (structureSheafQcoh B S hS) Y))
+        (Perfectness.dbqc_unitD Y))
   have hb : Dbqc X E := RelPerfect.dbqc_of_dbqc_pull
     f hf hs hE hbY
   have hfibY : Perfectness.FibreBounded Y ((pull f).obj E) :=

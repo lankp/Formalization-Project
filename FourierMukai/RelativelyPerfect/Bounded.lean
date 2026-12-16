@@ -2,13 +2,21 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.RelativelyPerfect.Inputs
+import FourierMukai.BaseChange.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
+import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
+import FourierMukai.Statements.Notions
+import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineComposition
+import FourierMukai.RelativelyQuasiPerfect.Inputs
+import StacksFrontier.AlgebraicGeometry.Spaces.Affine
+import StacksFrontier.AlgebraicGeometry.Spaces.Separated
 import FourierMukai.Perfectness.Affine
 import FourierMukai.BaseChange.PullPush
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 import FourierMukai.AlgebraicSpace.Conservative.Flat
 import FourierMukai.RelativelyQuasiPerfect.Bounded
 import FourierMukai.RelativelyPerfect.Basic
+import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
 
 /-!
 # GL26 §4: boundedness in `D_qc`, Lemma 4.3 and Remark 4.2 (1), over algebraic spaces
@@ -63,7 +71,7 @@ AxiomMath theorems only, as tagged inputs:
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero` (flat pullback);
-`QuasiPerfect.StructureSheafQcohInput` (4.2 (1)).
+`AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule` (4.2 (1)).
 -/
 
 noncomputable section
@@ -178,8 +186,7 @@ end LeftTExact
 `Rf_* D^b_qc(Y) ⊆ D^b_qc(X)` for `f : Y ⟶ X` quasi-compact and quasi-separated with `X`
 quasi-compact. -/
 @[paper GL26 "lem:finite_coh_dim_implies_restriction_to_bounded"]
-theorem dbqc_push_of_isQuasiCompact_of_isQuasiSeparated
-    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+theorem dbqc_push_of_isQuasiCompact_of_isQuasiSeparated {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y} (hE : Dbqc Y E) :
     Dbqc X ((push f).obj E) := by
@@ -260,21 +267,24 @@ def pullTensorSquareIso {V U Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} {p : U 
 
 /-- **Remark 4.2 (1)** (`rmk:relative_perfects1`): an `f`-perfect object of `D_qc(Y)` lies in
 `D^b_qc(Y)` (take `A = 𝒪_X`: `E ⊗^L Lf^*𝒪_X ≅ E ⊗^L 𝒪_Y ≅ E`).  For every morphism `f`
-(Definition 4.1). -/
-theorem dbqc_of_isRelativelyPerfect (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS Y}
+(Definition 4.1).
+
+Source statement: Any object $E\in D_{\operatorname{qc}}(Y)$ which is $f$-perfect belongs to
+$D^b_{\operatorname{qc}}(Y)$. -/
+@[paper GL26 "rmk:relative_perfects1"]
+theorem dbqc_of_isRelativelyPerfect {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS Y}
     (hE : IsRelativelyPerfect f E) : Dbqc Y E :=
   Perfectness.dbqc_of_iso
     (((tensor Y).obj E).mapIso (BoxGeneration.pullUnitIso f) ≪≫
       (smallEtaleDerivedTensorProduct B S hS Y).unitIso E)
-    (hE.2 _ (Perfectness.dbqc_unitD hO X))
+    (hE.2 _ (Perfectness.dbqc_unitD X))
 
 /-- **Remark 5.2**, with the input that `𝒪_Y ∈ D_qc(Y)`: `f` is quasi-perfect iff `𝒪_Y` is
 `f`-quasi-perfect, since `𝒪_Y ⊗^L P ≅ P` (`BoxGeneration.leftUnitIso`). -/
-theorem isQuasiPerfectHom_iff_isQuasiPerfect_unitD
-    (hO : QuasiPerfect.StructureSheafQcohInput B S hS) {Y X : AlgebraicSpaces B S hS}
+theorem isQuasiPerfectHom_iff_isQuasiPerfect_unitD {Y X : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) : IsQuasiPerfectHom f ↔ IsQuasiPerfect f (BoxGeneration.unitD Y) :=
-  ⟨fun h ↦ ⟨hO (X := Y.1) (hX := Y.2), fun P hP ↦
+  ⟨fun h ↦ ⟨AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule (X := Y.1) (hX :=
+    Y.2), fun P hP ↦
       RingedSite.IsPerfect.of_iso _ (h P hP) ((push f).mapIso (BoxGeneration.leftUnitIso P).symm)⟩,
     fun h P hP ↦
       RingedSite.IsPerfect.of_iso _ (h.2 P hP) ((push f).mapIso (BoxGeneration.leftUnitIso P))⟩

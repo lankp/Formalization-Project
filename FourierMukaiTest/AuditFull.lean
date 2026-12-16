@@ -75,7 +75,6 @@ moved there from `FourierMukaiSpaces.lean` in wave A; each must report only `pro
 #print axioms RelativeFM.Spaces.Points.ofHom_represents_of_mem_range_nonVacuity
 #print axioms RelativeFM.Spaces.Points.isQuasiAffineHom_of_isQuasiAffine_nonVacuity
 #print axioms RelativeFM.Spaces.Points.isZero_pull_iff_of_point_eq_nonVacuity
-#print axioms RelativeFM.Spaces.BoxGeneration.EtaleBaseChangeInput
 #print axioms RelativeFM.Spaces.BoxGeneration.IsCompactGeneratorQc
 #print axioms RelativeFM.Spaces.BoxGeneration.boxObj
 #print axioms RelativeFM.Spaces.BoxGeneration.perf_boxObj
@@ -90,7 +89,7 @@ moved there from `FourierMukaiSpaces.lean` in wave A; each must report only `pro
 #print axioms RelativeFM.Spaces.BoxGeneration.isPullback_coverMap
 #print axioms RelativeFM.Spaces.BoxGeneration.subsingleton_hom_coverMap
 #print axioms RelativeFM.Spaces.BoxGeneration.isZero_of_orthogonal_box
-#print axioms RelativeFM.Spaces.BoxGeneration.BoxObjIsCompactGeneratorQcStatement
+#print axioms RelativeFM.Spaces.BoxGeneration.isCompactGeneratorQc_boxObj
 #print axioms RelativeFM.Spaces.BoxGeneration.isCompactGeneratorQc_boxObj_of_conservative
 #print axioms RelativeFM.Spaces.BoxGeneration.isCompactGeneratorQc_boxObj_of_isAffineHom
 #print axioms RelativeFM.Spaces.BoxGeneration.isCompactGeneratorQc_boxObj_of_factorization
@@ -136,7 +135,7 @@ moved there from `FourierMukaiSpaces.lean` in wave A; each must report only `pro
 #print axioms RelativeFM.Spaces.PerfectLocality.perf_of_perf_pull_of_isEtale_of_isSurjective
 #print axioms RelativeFM.Spaces.PerfectLocality.perf_iff_exists_isEtalePresentation_perf_pull
 #print axioms RelativeFM.Spaces.PerfectLocality.perf_iff_forall_isEtalePresentation_perf_pull
-#print axioms RelativeFM.Spaces.PerfectLocality.isPseudoCoherent_pull_of_tag08H4
+#print axioms RelativeFM.Spaces.PerfectLocality.isPseudoCoherent_pull
 #print axioms RelativeFM.Spaces.PerfectLocality.perf_pull_of_tag08H6
 #print axioms RelativeFM.Spaces.PerfectLocality.isPseudoCoherent_of_isPseudoCoherent_pull
 #print axioms
@@ -154,9 +153,6 @@ moved there from `FourierMukaiSpaces.lean` in wave A; each must report only `pro
 #print axioms
   RelativeFM.Spaces.PerfectLocality.nonVacuity_isPseudoCoherent_iff_isPseudoCoherent_pull
 #print axioms RelativeFM.Spaces.PerfectLocality.nonVacuity_exists_dbCoh_pull_iff_forall_dbCoh_pull
-#print axioms RelativeFM.Spaces.RelPerfect.AffinePushIsLEInput
-#print axioms RelativeFM.Spaces.RelPerfect.Tag08GBFourInput
-#print axioms RelativeFM.Spaces.RelPerfect.AffineSeparatedInput
 #print axioms RelativeFM.Spaces.RelPerfect.isLE_of_isLE_obj
 #print axioms RelativeFM.Spaces.RelPerfect.isGE_of_isGE_obj
 #print axioms RelativeFM.Spaces.Perfectness.dbqc_iff
@@ -172,7 +168,7 @@ moved there from `FourierMukaiSpaces.lean` in wave A; each must report only `pro
 #print axioms RelativeFM.Spaces.Perfectness.dbqc_unitD
 #print axioms RelativeFM.Spaces.RelPerfect.dbqc_of_isRelativelyPerfect
 #print axioms RelativeFM.Spaces.RelPerfect.PushReflectsBounded
-#print axioms RelativeFM.Spaces.RelPerfect.QuasiAffinePushReflectsBoundedStatement
+#print axioms RelativeFM.Spaces.RelPerfect.pushReflectsBounded_of_isQuasiAffineHom
 #print axioms RelativeFM.Spaces.RelPerfect.pushM
 #print axioms RelativeFM.Spaces.RelPerfect.pushUnit
 #print axioms RelativeFM.Spaces.RelPerfect.pushUnit_isRightDerivedFunctor
@@ -513,16 +509,10 @@ open RelativeFM.Spaces.AppendixA in
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.bidualNu
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.isIso_of_isIso_pushTensor
-#print axioms RelativeFM.Spaces.QuasiPerfectRest.IsIsoPushTensorBidualNuStatement
-#print axioms
-  RelativeFM.Spaces.QuasiPerfectRest.isIso_bidualNu_of_isQuasiPerfect_of_isIso_pushTensor
-#print axioms RelativeFM.Spaces.QuasiPerfectRest.IsIsoBidualNuStatement
-#print axioms RelativeFM.Spaces.QuasiPerfectRest.isIsoBidualNuStatement_of_isIso_pushTensor
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.braidQc_hom_app
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.bidualNu_whiskerRight_counit
-#print axioms RelativeFM.Spaces.QuasiPerfectRest.prop516PushStatement
+#print axioms RelativeFM.Spaces.QuasiPerfectRest.isIso_pushQc_map_tensorQcRight_bidualNu
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.isIso_bidualNu_of_isQuasiPerfect
-#print axioms RelativeFM.Spaces.QuasiPerfectRest.isIsoBidualNuStatement_holds
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.isIso_bidualNu_zero
 open RelativeFM.Spaces.QuasiPerfectRest in
 #print axioms isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity
@@ -557,14 +547,13 @@ open RelativeFM.Spaces.QuasiPerfectRest in
 #print axioms RelativeFM.Spaces.Reflexive.reflexMap_comp_doubleDualIsoOfIso
 #print axioms RelativeFM.Spaces.Reflexive.isDerivedReflexive_iff_of_iso
 #print axioms RelativeFM.Spaces.Reflexive.IsDerivedReflexive.nonempty_iso
-#print axioms RelativeFM.Spaces.Reflexive.derivedTensorBraiding_hom
+#print axioms RelativeFM.Spaces.Reflexive.braiding_hom_eq_braid_hom
 #print axioms RelativeFM.Spaces.Reflexive.transpose_sheafHomPullbackMap
 #print axioms RelativeFM.Spaces.Reflexive.pull_map_reflexMap_comp
 #print axioms RelativeFM.Spaces.Reflexive.isIso_pull_map_reflexMap_iff
 #print axioms RelativeFM.Spaces.Reflexive.IsDerivedReflexive.pull
 #print axioms RelativeFM.Spaces.Reflexive.isDerivedReflexive_of_pull
 #print axioms RelativeFM.Spaces.Reflexive.tfae_isDerivedReflexive_pull
-#print axioms RelativeFM.Spaces.Reflexive.tfae_isDerivedReflexive_nonempty_iso_pull
 #print axioms RelativeFM.Spaces.Reflexive.bidualNu_eq_qcReflexMap
 #print axioms RelativeFM.Spaces.Reflexive.qcReflexMap_comp
 #print axioms RelativeFM.Spaces.Reflexive.isIso_qcReflexMap_iff
@@ -1079,11 +1068,7 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.tensorSheafHomIso_nonVacuity
 #print axioms RelativeFM.Spaces.isIso_qcHomPullbackMap_coheratorAdj_of_perf_nonVacuity
 #print axioms RelativeFM.Spaces.isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso_nonVacuity
-#print axioms RelativeFM.Spaces.QuasiPerfect.Tag09JBInput
-#print axioms RelativeFM.Spaces.QuasiPerfect.Tag0GFHInput
 #print axioms RelativeFM.Spaces.QuasiPerfect.Tag0GFIInput
-#print axioms RelativeFM.Spaces.QuasiPerfect.QcohTruncLEInput
-#print axioms RelativeFM.Spaces.QuasiPerfect.StructureSheafQcohInput
 #print axioms RelativeFM.Spaces.QuasiPerfect.perf_tensorObj
 #print axioms RelativeFM.Spaces.QuasiPerfect.pullQcPushQcAdj
 #print axioms RelativeFM.Spaces.QuasiPerfect.projectionFormulaMap_naturality
@@ -1272,8 +1257,19 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.SpacesVerified.dbCoh_of_isEquivalenceOn_transformOver
 #print axioms RelativeFM.Spaces.Equivalences.isEquivalenceOn_transformOver_tfae
 #print axioms RelativeFM.SpacesVerified.isEquivalenceOn_transformOver_tfae
--- Parts of an elementary distinguished square
--- (`FourierMukai/WeakApproximability/AlgebraicSpace/ElementaryDistinguishedSquare.lean`)
+#print axioms RelativeFM.SpacesVerified.Duality.derivedCategoryBPlus_twistedInverseImage_of_isProper
+#print axioms RelativeFM.SpacesVerified.Duality.isZero_representedZariskiPullback_iff
+#print axioms RelativeFM.SpacesVerified.Duality.coh_iff_isCoherent
+#print axioms RelativeFM.SpacesVerified.Duality.coh_representedZariskiPullback_iff
+#print axioms RelativeFM.SpacesVerified.Duality.coh_of_iso
+#print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_of_iso
+#print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_representedDuality_iff
+#print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_representedRightAdjoint
+#print axioms RelativeFM.SpacesVerified.Duality.exists_affine_surjective_chart
+#print axioms RelativeFM.SpacesVerified.Duality.exists_noetherian_chart
+#print axioms RelativeFM.SpacesVerified.Duality.nonempty_compactification_p_comp_j
+#print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_pull_chart_upperShriek
+#print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_upperShriek_obj
 #print axioms RelativeFM.Spaces.Reflexive.sheafHomStructureObjIso
 #print axioms RelativeFM.Spaces.Reflexive.isRelativelyPerfect_structureObj_of_isFlatHom
 #print axioms RelativeFM.Spaces.Reflexive.dbCoh_upperShriek_structureQcObj_of_isFlatHom

@@ -35,13 +35,13 @@ Then, by Stacks 068W on `X` (`FourierMukai/Perfectness/FibreBounds.lean`), Propo
 
 ## Main results
 
-* `Spaces.Perfectness.dbqc_push_representative` (and `dbqc_push_representative_unitD_unconditional`
-  at `𝒪_{Spec k}`): **Lemma 3.1**.
+* `Spaces.Perfectness.dbqc_push_representative` (and
+  `Spaces.Perfectness.dbqc_push_representative_unitD` at `𝒪_{Spec k}`): **Lemma 3.1**.
 * `dbqc_pull_representative_of_dbqc_tensorObj_push_unconditional`: **Lemma 3.3**.
 * `Spaces.Perfectness.hasFiniteFlatDimension_of_perf`,
-  `tensorPointBounded_of_hasFiniteFlatDimension_unconditional`,
+  `Spaces.Perfectness.tensorPointBounded_of_hasFiniteFlatDimension`,
   `fibreBounded_of_tensorPointBounded_unconditional`: Proposition 3.12, (1) ⇒ (2) ⇒ (3) ⇒ (4).
-* `Spaces.Perfectness.homBounded_of_perf`, `homPointBounded_of_homBounded_unconditional`:
+* `Spaces.Perfectness.homBounded_of_perf`, `Spaces.Perfectness.homPointBounded_of_homBounded`:
   Proposition 3.12, (1) ⇒ (8) ⇒ (9).
 * `isPerfect_iff_fibreUniformlyBoundedBelow_unconditional`: Proposition 3.12, (1) ⟺ (4u).
 * `Spaces.Perfectness.homBounded_of_fibreUniformlyBoundedBelow`: Lemma 3.4 for a uniform bound.
@@ -91,13 +91,6 @@ variable {B S hS} {X : AlgebraicSpaces B S hS} {E : D B S hS X}
 
 /-! ### Lemmas 3.1 and 3.3 -/
 
-/-- **Lemma 3.1** (`lem:23`) at `𝒪_{Spec k}`, unconditional. -/
-theorem dbqc_push_representative_unitD_unconditional (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X) :
-    Dbqc X ((push x.hom).obj (BoxGeneration.unitD x.space)) :=
-  Perfectness.dbqc_push_representative_unitD
-    (structureSheafQcoh B S hS) hZ hXqs x
-
 /-- **Lemma 3.3** (`lem:34`), unconditional: for `E ∈ D_qc(X)` and a
 representative `x : Spec k ⟶ X`, if `E ⊗^L Rx_*𝒪_{Spec k} ∈ D^b_qc(X)` then `Lx^*E ∈ D^b_qc(Spec k)`
 (`Spaces.Perfectness.dbqc_pull_representative_of_dbqc_tensorObj_push` with its inputs proved). -/
@@ -109,30 +102,16 @@ theorem dbqc_pull_representative_of_dbqc_tensorObj_push_unconditional (hZ : B.Co
     (h : Dbqc X (tensorObj E ((push x.hom).obj (BoxGeneration.unitD x.space)))) :
     Dbqc x.space ((pull x.hom).obj E) :=
   Perfectness.dbqc_pull_representative_of_dbqc_tensorObj_push (tag08IN B S hS)
-    (structureSheafQcoh B S hS) hZ hXqs x hE h
+    hZ hXqs x hE h
 
 /-! ### Proposition 3.12 -/
-
-/-- **Proposition 3.12**, (2) ⇒ (3) (`prop:perfectness2` ⇒ `prop:perfectness3`), unconditional. -/
-theorem tensorPointBounded_of_hasFiniteFlatDimension_unconditional (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (h : HasFiniteFlatDimension X E) :
-    TensorPointBounded X E :=
-  Perfectness.tensorPointBounded_of_hasFiniteFlatDimension
-    (structureSheafQcoh B S hS) hZ hXqs h
 
 /-- **Proposition 3.12**, (3) ⇒ (4) (`prop:perfectness3` ⇒ `prop:perfectness4`), unconditional. -/
 theorem fibreBounded_of_tensorPointBounded_unconditional (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hE : Spaces.Dqc X E)
     (h : TensorPointBounded X E) : FibreBounded X E :=
   Perfectness.fibreBounded_of_tensorPointBounded (tag08IN B S hS)
-    (structureSheafQcoh B S hS) hZ hXqs hE h
-
-/-- **Proposition 3.12**, (8) ⇒ (9) (`prop:perfectness5` ⇒ `prop:perfectness6`), unconditional. -/
-theorem homPointBounded_of_homBounded_unconditional (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (h : HomBounded X E) :
-    HomPointBounded X E :=
-  Perfectness.homPointBounded_of_homBounded
-    (structureSheafQcoh B S hS) hZ hXqs h
+    hZ hXqs hE h
 
 /-- **Proposition 3.12** (`prop:perfectness`), (1) ⟺ (4u), unconditional: for `X` quasi-compact
 quasi-separated and `E ∈ D^b_qc(X)` pseudo-coherent, `E` is perfect iff the derived fibres `Lx^*E`
@@ -145,7 +124,6 @@ theorem isPerfect_iff_fibreUniformlyBoundedBelow_unconditional
     (hpc : IsPseudoCoherent X E) : Spaces.Perf X E ↔ FibreUniformlyBoundedBelow X E :=
   Perfectness.isPerfect_iff_fibreUniformlyBoundedBelow
     (tag08IN B S hS)
-    (structureSheafQcoh B S hS)
     hZ hXqc hXqs hE hpc
 
 /-! ### Proposition 3.12, (4) ⇒ (1), and Lemma 3.4 as stated -/
@@ -173,7 +151,7 @@ theorem perf_iff_fibreBounded (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hE : Dbqc X E) (hpc : IsPseudoCoherent X E) : Spaces.Perf X E ↔ FibreBounded X E :=
   ⟨fun hP => fibreBounded_of_tensorPointBounded_unconditional hZ hXqs ((dbqc_iff E).1 hE).2
-      (tensorPointBounded_of_hasFiniteFlatDimension_unconditional hZ hXqs
+      (Perfectness.tensorPointBounded_of_hasFiniteFlatDimension hZ hXqs
           (Spaces.Perfectness.hasFiniteFlatDimension_of_perf hXqc hP)),
     perf_of_fibreBounded hXqc hE hpc⟩
 

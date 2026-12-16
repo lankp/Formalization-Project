@@ -61,7 +61,7 @@ theorem exists_subsingleton_hom_pull_shift_unitD (hZ : B.Contains (⊤_ Scheme.{
   have hKpc : IsPseudoCoherent x.space K :=
     AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback x.hom E hpc
   have hOq : Spaces.Dqc x.space O :=
-    (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) x.space).property
+    (QuasiPerfect.structureSheafQc x.space).property
   have hMq : Spaces.Dqc x.space M :=
     AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom x.space K O
     (Or.inl ⟨hKpc, ⟨⟨0, fun i hi => DerivedCategory.isZero_of_isGE _ 0 i hi

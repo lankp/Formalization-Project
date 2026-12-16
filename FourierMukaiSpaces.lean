@@ -46,7 +46,6 @@ import FourierMukai.IntegralTransform.Basic
 import FourierMukai.IntegralTransform.Transport
 import FourierMukai.Invariance.Intrinsic
 import FourierMukai.Mates.CommShiftTwoRestriction
-import FourierMukai.Mates.TensorBraiding
 import FourierMukai.Mates.MateRestrict
 import FourierMukai.Mates.MonoidalRestrict
 import FourierMukai.Mates.Restrict
@@ -60,7 +59,6 @@ import FourierMukai.PreferredEquivalence.Gluing
 import FourierMukai.PreferredEquivalence.GluingStandard
 import FourierMukai.RelativelyPerfect.Basic
 import FourierMukai.RelativelyQuasiPerfect.BidualityPush
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.Inputs
 import FourierMukai.RelativelyQuasiPerfect.TensorComparison
 import FourierMukai.Scheme.AffineKoszulGenerator
 import FourierMukai.Scheme.AffineSupportedAisle

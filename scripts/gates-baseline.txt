@@ -355,7 +355,6 @@ header	FourierMukai/PreferredEquivalence/Support.lean	1
 header	FourierMukai/Reflexivity/Basic.lean	1
 header	FourierMukai/Reflexivity/EtaleLocal.lean	1
 header	FourierMukai/Reflexivity/EtaleLocalDischarge.lean	1
-header	FourierMukai/Reflexivity/Inputs.lean	1
 header	FourierMukai/Reflexivity/Involution.lean	1
 header	FourierMukai/Reflexivity/InvolutionDischarge.lean	1
 header	FourierMukai/Reflexivity/NonVacuity.lean	1
@@ -364,7 +363,6 @@ header	FourierMukai/Reflexivity/QcBridge.lean	1
 header	FourierMukai/RelativelyPerfect/Basic.lean	1
 header	FourierMukai/RelativelyPerfect/Bounded.lean	1
 header	FourierMukai/RelativelyPerfect/Discharge.lean	1
-header	FourierMukai/RelativelyPerfect/Inputs.lean	1
 header	FourierMukai/RelativelyPerfect/Locality.lean	1
 header	FourierMukai/RelativelyPerfect/NonVacuity.lean	1
 header	FourierMukai/RelativelyPerfect/QuasiAffine.lean	1
@@ -374,8 +372,6 @@ header	FourierMukai/RelativelyQuasiPerfect/BidualityPush.lean	1
 header	FourierMukai/RelativelyQuasiPerfect/Bounded.lean	1
 header	FourierMukai/RelativelyQuasiPerfect/BoundedNonVacuity.lean	1
 header	FourierMukai/RelativelyQuasiPerfect/BoxGeneration/BoxProduct.lean	1
-header	FourierMukai/RelativelyQuasiPerfect/BoxGeneration/Discharge.lean	1
-header	FourierMukai/RelativelyQuasiPerfect/BoxGeneration/Inputs.lean	1
 header	FourierMukai/RelativelyQuasiPerfect/BoxGeneration/NonVacuity.lean	1
 header	FourierMukai/RelativelyQuasiPerfect/Discharge.lean	1
 header	FourierMukai/RelativelyQuasiPerfect/DualRelativelyPerfect.lean	1
