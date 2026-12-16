@@ -50,7 +50,7 @@ Tagged AxiomMath inputs only, all already in the tree: `Tag08IRInput`, `CompIsoA
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
-`LP26.SupportEmptyInput`.
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`.
 
 ## Non-vacuity
 
@@ -88,24 +88,19 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Empty
 
-variable (hempty : LP26.SupportEmptyInput B S hS)
-
-include hempty in
 /-- On an algebraic space without points, every object of `D(𝒪)` is zero. -/
 theorem isZero_of_isEmpty_points (P : AlgebraicSpaces B S hS)
     (hP : IsEmpty (points B S hS P.1)) (E : D B S hS P) : IsZero E :=
   Conservative.isZero_of_isZero_homology E fun _ =>
-    (hempty P _).1 (Set.eq_empty_of_isEmpty _)
+    ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) P _).1
+      (Set.eq_empty_of_isEmpty _)
 
 end Empty
 
 section Pair
 
-variable (hempty : LP26.SupportEmptyInput B S hS)
-
 variable {W U V : AlgebraicSpaces B S hS} (i : U ⟶ W) (j : V ⟶ W)
 
-include hempty in
 /-- Two flat morphisms that are jointly surjective on points detect zero objects of `D_qc(W)`
 (GL26 Lemma 2.14, `lem:faithfully_flat_is_conservative`, for a pair). -/
 theorem isZero_of_isZero_pull_pair (hi : IsFlatHom i) (hj : IsFlatHom j)
@@ -113,10 +108,13 @@ theorem isZero_of_isZero_pull_pair (hi : IsFlatHom i) (hj : IsFlatHom j)
       x ∈ Set.range (pointsMap B S hS V.1 j.hom))
     (E : D B S hS W) (hE : Dqc W E) (h₁ : IsZero ((pull i).obj E))
     (h₂ : IsZero ((pull j).obj E)) : IsZero E := by
-  refine Conservative.isZero_of_isZero_homology E fun n => (hempty W _).1 ?_
-  have e₁ := (hempty U _).2 (((DerivedCategory.homologyFunctor _ n).map_isZero h₁).of_iso
+  refine Conservative.isZero_of_isZero_homology E fun n =>
+    ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) W _).1 ?_
+  have e₁ := ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) U _).2
+    (((DerivedCategory.homologyFunctor _ n).map_isZero h₁).of_iso
     (Conservative.homologyPullIsoOfIsFlat i hi n E).symm)
-  have e₂ := (hempty V _).2 (((DerivedCategory.homologyFunctor _ n).map_isZero h₂).of_iso
+  have e₂ := ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) V _).2
+    (((DerivedCategory.homologyFunctor _ n).map_isZero h₂).of_iso
     (Conservative.homologyPullIsoOfIsFlat j hj n E).symm)
   have e₁' := (AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat B S hS i hi _ (hE
     n)).symm.trans e₁
@@ -127,7 +125,6 @@ theorem isZero_of_isZero_pull_pair (hi : IsFlatHom i) (hj : IsFlatHom j)
   · exact (Set.eq_empty_iff_forall_notMem.1 e₁') y hx
   · exact (Set.eq_empty_iff_forall_notMem.1 e₂') y hx
 
-include hempty in
 /-- Two flat morphisms that are jointly surjective on points jointly reflect isomorphisms between
 objects of `D_qc(W)`. -/
 theorem isIso_of_isIso_pull_pair (hi : IsFlatHom i)
@@ -145,7 +142,7 @@ theorem isIso_of_isIso_pull_pair (hi : IsFlatHom i)
   have z₂ : IsZero ((pull j).obj G) :=
     (Triangle.isZero₃_iff_isIso₁ _ ((pull j).map_distinguished _ hT)).2 h₂
   exact (Triangle.isZero₃_iff_isIso₁ _ hT).1
-    (isZero_of_isZero_pull_pair hempty i j hi hj hcov G hG z₁ z₂)
+    (isZero_of_isZero_pull_pair i j hi hj hcov G hG z₁ z₂)
 
 end Pair
 
@@ -167,9 +164,7 @@ theorem isIso_counit_app_of_mono [Mono i] (hfl : IsFlatHom i)
   exact (tensorPullPushData B S hS).toPullPushData.isIso_counit_app_of_isIso_theta_app i
     sq.toCommSq.flip E h
 
-variable (hempty : LP26.SupportEmptyInput B S hS)
-
-include h08IR hA hTF hTS hempty in
+include h08IR hA hTF hTS in
 /-- If the images of `i` and `j` in `|W|` are disjoint, `Li^* Rj_* N = 0` for `N ∈ D_qc(V)`: flat
 base change over `U ×_W V`, which has no points. -/
 theorem isZero_pull_push_of_disjoint (hfl : IsFlatHom i)
@@ -187,12 +182,12 @@ theorem isZero_pull_push_of_disjoint (hfl : IsFlatHom i)
           (pullback.condition (f := i) (g := j))
         simpa only [ObjectProperty.FullSubcategory.comp_hom, pointsMap_comp,
           Function.comp_apply] using hw)⟩
-  have z : IsZero ((pull (pullback.snd i j)).obj N) := isZero_of_isEmpty_points hempty _ hP _
+  have z : IsZero ((pull (pullback.snd i j)).obj N) := isZero_of_isEmpty_points _ hP _
   have := delta_push (pullback.fst i j)
   exact ((push (pullback.fst i j)).map_isZero z).of_iso
     (asIso (((tensorPullPushData B S hS).theta sq.toCommSq.flip).app N))
 
-include h08IR hA hTF hTS hempty in
+include h08IR hA hTF hTS in
 /-- For flat, quasi-compact, quasi-separated monomorphisms `i : U ⟶ W`, `j : V ⟶ W` with
 disjoint images covering `|W|`, the pair of units `G ⟶ Ri_* Li^* G ⊞ Rj_* Lj^* G` is invertible,
 for every `G ∈ D_qc(W)`. -/
@@ -215,9 +210,9 @@ theorem isIso_unitPair_of_clopen_pair [Mono i] [Mono j] (hi : IsFlatHom i)
   have hci := isIso_counit_app_of_mono h08IR hA hTF hTS i hi hiqc hiqs _ hGi
   have hcj := isIso_counit_app_of_mono h08IR hA hTF hTS j hj hjqc hjqs _ hGj
   have z₁ : IsZero ((pull i).obj ((push j).obj ((pull j).obj G))) :=
-    isZero_pull_push_of_disjoint h08IR hA hTF hTS i j hempty hi hjqc hjqs hdisj _ hGj
+    isZero_pull_push_of_disjoint h08IR hA hTF hTS i j hi hjqc hjqs hdisj _ hGj
   have z₂ : IsZero ((pull j).obj ((push i).obj ((pull i).obj G))) :=
-    isZero_pull_push_of_disjoint h08IR hA hTF hTS j i hempty hj hiqc hiqs
+    isZero_pull_push_of_disjoint h08IR hA hTF hTS j i hj hiqc hiqs
       (fun y x h => hdisj x y h.symm) _ hGi
   have e₁ := isIso_map_unitPair (pullPushAdj i) (pullPushAdj j) G z₁
   have e₂ := isIso_map_unitPair' (pullPushAdj i) (pullPushAdj j) G z₂
@@ -228,10 +223,10 @@ theorem isIso_unitPair_of_clopen_pair [Mono i] [Mono j] (hi : IsFlatHom i)
       ((Dqc W).prop_prod _ _ (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S
         hS i hiqc hiqs _ hGi) (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S
         hS j hjqc hjqs _ hGj))
-  exact isIso_of_isIso_pull_pair hempty i j hi hj hcov
+  exact isIso_of_isIso_pull_pair i j hi hj hcov
     (unitPair (pullPushAdj i) (pullPushAdj j) G) hG hT e₁ e₂
 
-include h08IR hA hTF hTS hempty in
+include h08IR hA hTF hTS in
 /-- **Two complementary open and closed subspaces split `D_qc`**: for flat, quasi-compact,
 quasi-separated monomorphisms `i : U ⟶ W`, `j : V ⟶ W` with disjoint images covering `|W|`, the
 unit `G ⟶ Ri_* Li^* G` has a section, for every `G ∈ D_qc(W)`. -/
@@ -245,7 +240,7 @@ theorem exists_section_unit_of_clopen_pair [Mono i] [Mono j] (hi : IsFlatHom i)
       pointsMap B S hS U.1 i.hom x ≠ pointsMap B S hS V.1 j.hom y)
     (G : D B S hS W) (hG : Dqc W G) :
     ∃ τ : (push i).obj ((pull i).obj G) ⟶ G, τ ≫ (pullPushAdj i).unit.app G = 𝟙 _ := by
-  have := isIso_unitPair_of_clopen_pair h08IR hA hTF hTS i j hempty
+  have := isIso_unitPair_of_clopen_pair h08IR hA hTF hTS i j
     hi hiqc hiqs hj hjqc hjqs hcov hdisj G hG
   exact exists_section_unit_of_isIso_unitPair (pullPushAdj i) (pullPushAdj j) G
 

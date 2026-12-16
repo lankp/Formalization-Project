@@ -6,7 +6,9 @@ import FourierMukaiSpaces
 import FourierMukai.BaseChange.Discharge
 import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.FibreBounds
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 import FourierMukai.Statements.Discharge
@@ -165,7 +167,7 @@ theorem dbqc_pull_representative_of_dbqc_tensorObj_push_unconditional (hZ : B.Co
 a perfect object on a quasi-compact space has finite flat dimension. -/
 theorem hasFiniteFlatDimension_of_perf_unconditional (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hE : Spaces.Perf X E) : HasFiniteFlatDimension X E :=
-  Perfectness.hasFiniteFlatDimension_of_perf (perfectQcoh B S hS) (perfectTensorGE
+  Perfectness.hasFiniteFlatDimension_of_perf (perfectTensorGE
       B S hS)
     (perfectTensorLE B S hS) hXqc hE
 
@@ -189,7 +191,7 @@ theorem fibreBounded_of_tensorPointBounded_unconditional (hZ : B.Contains (⊤_ 
 for `E` perfect, `R𝓗om(E, A) ∈ D^b_qc(X)` for every `A ∈ D^b_qc(X)`. -/
 theorem homBounded_of_perf_unconditional (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hE : Spaces.Perf X E) : HomBounded X E :=
-  Perfectness.homBounded_of_perf (perfectQcoh B S hS) (perfectTensorGE B S hS)
+  Perfectness.homBounded_of_perf (perfectTensorGE B S hS)
     (perfectTensorLE B S hS) hXqc hE
 
 /-- **Proposition 3.12**, (8) ⇒ (9) (`prop:perfectness5` ⇒ `prop:perfectness6`), unconditional. -/
@@ -208,7 +210,7 @@ theorem isPerfect_iff_fibreUniformlyBoundedBelow_unconditional
     (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hE : Dbqc X E)
     (hpc : IsPseudoCoherent X E) : Spaces.Perf X E ↔ FibreUniformlyBoundedBelow X E :=
-  Perfectness.isPerfect_iff_fibreUniformlyBoundedBelow (perfectQcoh B S hS)
+  Perfectness.isPerfect_iff_fibreUniformlyBoundedBelow
     (tag08IN B S hS) (affinePushforwardLE B S hS)
     (pushforwardGE B S hS) (structureSheafQcoh B S hS) (perfectTensorGE B S hS) (tag068V B S hS)
     hZ hXqc hXqs hE hpc
@@ -218,7 +220,7 @@ theorem isPerfect_iff_fibreUniformlyBoundedBelow_unconditional
 theorem homBounded_of_fibreUniformlyBoundedBelow_unconditional
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Dbqc X E) (hpc : IsPseudoCoherent X E)
     (h : FibreUniformlyBoundedBelow X E) : HomBounded X E :=
-  Perfectness.homBounded_of_fibreUniformlyBoundedBelow (tag068V B S hS) (perfectQcoh B S hS)
+  Perfectness.homBounded_of_fibreUniformlyBoundedBelow (tag068V B S hS)
     (perfectTensorGE B S hS) (perfectTensorLE B S hS) hXqc hE hpc h
 
 /-! ### Proposition 3.12, (4) ⇒ (1), and Lemma 3.4 as stated -/

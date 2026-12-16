@@ -7,6 +7,7 @@ import FourierMukai.Equivalence.DescentFaithfullyFlat
 import FourierMukai.Openness.Locus.CompactGenerator
 import FourierMukai.Examples.EllipticFibration.Coherence
 import FourierMukai.AlgebraicSpace.Points.ClosedPoints
+import FourierMukai.AlgebraicSpace.Points.DerivedNakayamaDischarge
 
 /-!
 # GL26 Theorem 12.3: openness of the loci `FM(K)` and `fm(K)`
@@ -55,9 +56,10 @@ and the independence of the representative is that of `Lt_i^*C_i ≅ 0` (`isZero
 
 ## Assumptions
 
-Premises (GL26 results): `h29` (Lemma 2.9), `h32` (Lemma 3.2), `h44` (Lemma 4.4), `h62`
+Premises (GL26 results): `h32` (Lemma 3.2), `h44` (Lemma 4.4), `h62`
 (Proposition 6.2), `h312` (Proposition 3.12 (3) ⇒ (1)), `h92` (Lemma 9.2), `h94` (Corollary 9.4).
-The remaining hypotheses are tagged AxiomMath inputs.
+The remaining hypotheses are tagged AxiomMath inputs.  Lemma 2.9 is used by name
+(`RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport`).
 -/
 
 noncomputable section
@@ -82,16 +84,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Theorem
 
-variable (h08F3 : Supported.Tag08F3Input B S hS)
-  (h09M8 : LP26.Tag09M8Input B S hS) (hsuppT : Supported.SupportTriangulatedInput B S hS)
-  (h0AEC : Supported.Tag0AECInput B S hS) (h0AED : Supported.Tag0AEDInput B S hS)
-  (hPq : LP26.PerfectQcohInput B S hS) (h0E55 : Duality.Tag0E55Input B S hS)
-  (h0CR4 : Tag0CR4Input B S hS) (hassoc : PullTensorAssocInput B S hS)
+variable
+  (h0E55 : Duality.Tag0E55Input B S hS)
+  (hassoc : PullTensorAssocInput B S hS)
   (hbraid : PullTensorBraidingInput B S hS) (hT : TensorHomDiagonalPerfectInput B S hS)
-  (h0A8A : Tag0A8AInput B S hS)
   (hIN : Tag08INInput B S hS) (hN : ProperNoetherianInput B S hS)
-  (h073B : LP26.Tag073BInput B S hS) (h073B2 : LP26.Tag073BTwoInput B S hS)
-  (hsrc : LP26.QuasiCompactSourceInput B S hS) (h08FAb : LP26.Tag08FABoundInput B S hS)
   (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS)
@@ -107,7 +104,6 @@ variable (h08F3 : Supported.Tag08F3Input B S hS)
   (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (hLE : Perfectness.AffinePushforwardLEInput B S hS) (hGE : Perfectness.PushforwardGEInput B S hS)
   (hGEt : Perfectness.PerfectTensorGEInput B S hS) (hLEt : Perfectness.PerfectTensorLEInput B S hS)
-  (hpp : LP26.PerfectPullbackInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ T : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
@@ -115,9 +111,9 @@ set_option maxHeartbeats 1600000 in
 -- the adjunctions of Proposition 9.3 on the cube of Setup 2.20 are large terms
 set_option maxRecDepth 8000 in
 set_option synthInstance.maxHeartbeats 400000 in
-include h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A hIN hN
-  h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92 h312 hpt h08GK hps hft
-  hO hLE hGE hGEt hLEt hpp in
+include h0E55 hassoc hbraid hT hIN hN
+  hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92 h312 hpt h08GK hps hft
+  hO hLE hGE hGEt hLEt in
 /-- **The fibre transform at a quasi-affine `t`, through the unit and counit over `S'`** (GL26,
 proof of Theorem 12.3): in Setup 2.20 with `t : T ⟶ S'` quasi-affine (not necessarily flat) and
 `T` Noetherian, let `K` be pseudo-coherent and relatively perfect over `Y₂`, `η`, `ε` the unit and
@@ -136,8 +132,8 @@ theorem fibre_iff_isIso_pull_unit (hS' : IsNoetherianSpace hZ S') (hT' : IsNoeth
     (hqp : IsQuasiPerfect (pullback.snd f₁ f₂) Kq.obj) (hKdb : DbCoh _ Kq.obj)
     {G₁ : (Dqc Y₁).FullSubcategory} (hG₁ : IsCompactGeneratorQc G₁)
     {G₂ : (Dqc Y₂).FullSubcategory} (hG₂ : IsCompactGeneratorQc G₂) :
-    let adj := descentAdj h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
-      h0A8A hIN hZ f₁ f₂ hY₂ hW hf₁ hf₂ Kq hqp
+    let adj := descentAdj h0E55 hassoc hbraid hT
+      hIN hZ f₁ f₂ hY₂ hW hf₁ hf₂ Kq hqp
     (FullyFaithfulOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ t Kq.obj) ↔
         IsIso ((pull (pullback.fst f₁ t)).map (adj.unit.app G₁).hom)) ∧
       (IsEquivalenceOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ t Kq.obj) ↔
@@ -155,12 +151,14 @@ theorem fibre_iff_isIso_pull_unit (hS' : IsNoetherianSpace hZ S') (hT' : IsNoeth
   have := Dqc_isTriangulated (pullback f₁ t)
   have := Dqc_isTriangulated (pullback f₂ t)
   have := Dqc_isTriangulated (pullback (pullback.snd f₁ t) (pullback.snd f₂ t))
-  have : HasCoproducts.{u} (Dqc (pullback f₁ t)).FullSubcategory := h08F3 _ _
-  have : HasCoproducts.{u} (Dqc (pullback f₂ t)).FullSubcategory := h08F3 _ _
+  have : HasCoproducts.{u} (Dqc (pullback f₁ t)).FullSubcategory :=
+    (AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS) _ _
+  have : HasCoproducts.{u} (Dqc (pullback f₂ t)).FullSubcategory :=
+    (AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS) _ _
   have : (Dqc (pullback f₂ t)).IsClosedUnderIsomorphisms :=
     Supported.isClosedUnderIsomorphisms_qcohDerived _
   -- `L(t')^*K` is quasi-perfect over `Y₂ ×_{S'} T` (Proposition 6.2)
-  have h2T := isRelPerfOverSnd_baseChangeKernel h08FAb h08IR hIN hZ h073B h073B2 hsrc
+  have h2T := isRelPerfOverSnd_baseChangeKernel h08IR hIN hZ
     (h44 hZ) hTF hTS hN f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ ht h2
   have hKTm : DminusCoh _ (baseChangeKernel f₁ f₂ t Kq.obj) :=
     Properness.dminusCoh_of_isPseudoCoherent h08IKp hZ hWT
@@ -170,8 +168,8 @@ theorem fibre_iff_isIso_pull_unit (hS' : IsNoetherianSpace hZ S') (hT' : IsNoeth
   have hqpT : IsQuasiPerfect (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t))
       (baseChangeKernel f₁ f₂ t Kq.obj) :=
     (h62 hZ _ hY₂T hWT (isProperHom_snd (isProperHom_snd hf₁)) _ hKTm).1.1 h2T
-  have hdesc := eq_ff_descent h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
-    h0A8A hIN h073B h073B2 hF hA h08IR hTF hTS h92 hZ f₁ f₂ t hY₁ hY₂ hW hY₁T hY₂T hWT hf₁
+  have hdesc := eq_ff_descent h0E55 hassoc hbraid hT
+    hIN hF hA h08IR hTF hTS h92 hZ f₁ f₂ t hY₁ hY₂ hW hY₁T hY₂T hWT hf₁
     hfl₁ hf₂ hfl₂ ht Kq hqp hKdb h2 hqpT
   intro adj
   let KT : (Dqc (pullback (pullback.snd f₁ t) (pullback.snd f₂ t))).FullSubcategory :=
@@ -181,8 +179,8 @@ theorem fibre_iff_isIso_pull_unit (hS' : IsNoetherianSpace hZ S') (hT' : IsNoeth
       pushQc (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t))
         (Kernels.isQuasiCompact_of_isProper (isProperHom_snd (isProperHom_snd hf₁)))
         (Kernels.isQuasiSeparated_of_isProper (isProperHom_snd (isProperHom_snd hf₁)))
-  let adj' : F' ⊣ _ := descentAdj' h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc
-    hbraid hT h0A8A hIN hA h08IR hTF h92 hZ f₁ f₂ t hY₂ hW hY₁T hY₂T hWT hf₁ hf₂ hfl₁ ht
+  let adj' : F' ⊣ _ := descentAdj' h0E55 hassoc
+    hbraid hT hIN hA h08IR hTF h92 hZ f₁ f₂ t hY₂ hW hY₁T hY₂T hWT hf₁ hf₂ hfl₁ ht
     Kq hKdb h2 hqpT
   let e' := fibreTransformDqcIso f₁ f₂ t
     (Kernels.isQuasiCompact_of_isProper (isProperHom_snd (isProperHom_snd hf₁)))
@@ -190,16 +188,16 @@ theorem fibre_iff_isIso_pull_unit (hS' : IsNoetherianSpace hZ S') (hT' : IsNoeth
   -- `Φ_{L(t')^*K}` preserves compact objects, and `Lt_i^*G_i` are compact generators
   have hFc' : ∀ A : (Dqc (pullback f₁ t)).FullSubcategory, SumUniverse.IsCompactAb.{u} A →
       SumUniverse.IsCompactAb.{u} (F'.obj A) :=
-    transform_isCompactAb h09M8 h312 h08IKp hPq hpt h08GK hps hft h08FAb hIN hO hLE hGE
-      hGEt hLEt hpp hZ (pullback.snd f₁ t) (pullback.snd f₂ t) hY₁T hY₂T hWT (isProperHom_snd hf₁)
+    transform_isCompactAb h312 h08IKp hpt h08GK hps hft hIN hO hLE hGE
+      hGEt hLEt hZ (pullback.snd f₁ t) (pullback.snd f₂ t) hY₁T hY₂T hWT (isProperHom_snd hf₁)
       (Kernels.isQuasiCompact_of_isProper (isProperHom_snd (isProperHom_snd hf₁)))
       (Kernels.isQuasiSeparated_of_isProper (isProperHom_snd (isProperHom_snd hf₁))) KT
       (h08H4 _ Kq.obj hKpc) h2T
-  obtain ⟨hq₁, hG₁T⟩ := Locus.isCompactGeneratorQc_pull hZ h09M8 hpp h073B h073B2
+  obtain ⟨hq₁, hG₁T⟩ := Locus.isCompactGeneratorQc_pull hZ
     (pullback.fst f₁ t) (IsQuasiAffineHom.of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f₁ t).flip) ht)
     hY₁T.1 hY₁T.2.1 hY₁.1 hY₁.2.1 G₁ hG₁
-  obtain ⟨hq₂, hG₂T⟩ := Locus.isCompactGeneratorQc_pull hZ h09M8 hpp h073B h073B2
+  obtain ⟨hq₂, hG₂T⟩ := Locus.isCompactGeneratorQc_pull hZ
     (pullback.fst f₂ t) (IsQuasiAffineHom.of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f₂ t).flip) ht)
     hY₂T.1 hY₂T.2.1 hY₂.1 hY₂.2.1 G₂ hG₂
@@ -244,22 +242,16 @@ theorem fibre_iff_isIso_pull_unit (hS' : IsNoetherianSpace hZ S') (hT' : IsNoeth
       (isEquivalenceOn_iff_of_forall (fun X => X.property) (fun Y => Y.property))).trans
         (heq.trans (and_congr hu hc))⟩
 
-variable (h29 : Points.SuppEqDerivedFibreSupportStatement B S hS)
-  (h94 : BaseChangeAdjoints.RightAdjointPreservesDbCohStatement B S hS)
-  (hqs : Supported.AffineQuasiSeparatedInput B S hS)
-  (hempty : LP26.SupportEmptyInput B S hS)
-  (h08IK : LP26.Tag08IKInput B S hS)
-  (h08HP : LP26.Tag08HPInput B S hS)
-  (hqcs : LP26.OpenSubspaceQuasiCompactInput B S hS) (hiso : LP26.CoherentOfIsoInput B S hS)
+variable (h94 : BaseChangeAdjoints.RightAdjointPreservesDbCohStatement B S hS)
   (hle : TensorIsLEInput B S hS)
 
 set_option maxHeartbeats 800000 in
 -- the adjunction of Proposition 9.3 and its unit and counit are large terms
 set_option maxRecDepth 8000 in
 set_option synthInstance.maxHeartbeats 400000 in
-include h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A hIN hN
-  h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92 h312 hpt h08GK hps hft
-  hO hLE hGE hGEt hLEt hpp h29 h94 hqs hempty h08IK h08HP hqcs hiso hle in
+include h0E55 hassoc hbraid hT hIN hN
+  hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92 h312 hpt h08GK hps hft
+  hO hLE hGE hGEt hLEt h94 hle in
 /-- **Theorem 12.3** (`thm:openness_for_equivalence_fullfaithful_dbcoh`): in Setup 2.20, for
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, `FM(K)` and
 `fm(K)` are open in `|S'|`.  GL26's proof (module docstring): with `η`, `ε` the unit and counit of
@@ -279,36 +271,36 @@ theorem isOpen_FMLocus_and_isOpen_fmLocus : FMLociIsOpenStatement (B := B) (S :=
   have hqp : IsQuasiPerfect (pullback.snd f₁ f₂) K :=
     (h62 hZ _ hY₂ hW (isProperHom_snd hf₁) K hKm).1.1 h2
   have hKdb : DbCoh _ K := (h62 hZ _ hY₂ hW (isProperHom_snd hf₁) K hKm).2 h2
-  obtain ⟨G₁, hG₁⟩ := exists_isCompactGeneratorQc hsuppT h0AEC h0AED h09M8 Y₁ hY₁.1 hZ hY₁.2.1
-  obtain ⟨G₂, hG₂⟩ := exists_isCompactGeneratorQc hsuppT h0AEC h0AED h09M8 Y₂ hY₂.1 hZ hY₂.2.1
+  obtain ⟨G₁, hG₁⟩ := exists_isCompactGeneratorQc Y₁ hY₁.1 hZ hY₁.2.1
+  obtain ⟨G₂, hG₂⟩ := exists_isCompactGeneratorQc Y₂ hY₂.1 hZ hY₂.2.1
   let G₁' : (Dqc Y₁).FullSubcategory := G₁
   let G₂' : (Dqc Y₂).FullSubcategory := G₂
-  let adj := descentAdj h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A
+  let adj := descentAdj h0E55 hassoc hbraid hT
     hIN hZ f₁ f₂ hY₂ hW hf₁ hf₂ Kq hqp
   let e := transformDqcIso f₁ f₂
     (Kernels.isQuasiCompact_of_isProper (isProperHom_snd hf₁))
     (Kernels.isQuasiSeparated_of_isProper (isProperHom_snd hf₁)) Kq
   -- `Φ_K` and `Φ_{K'}` preserve `D^b_coh` (Proposition 6.8, Corollary 9.4)
   have hDb : ∀ A, DbCoh Y₁ A → DbCoh Y₂ ((transformOver f₁ f₂ K).obj A) :=
-    transformOver_preserves_dbCoh_of_isRelativelyPerfect h08H4 h08IK hPq h08HP h073B hqcs hiso
+    transformOver_preserves_dbCoh_of_isRelativelyPerfect h08H4
         hle hpt hN h08GK hps hft
       hZ f₁ f₂ hS' hf₁ hf₂ hKq hKpc h1
   have hR := fun A hA => h94 hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1 h2 _ e _ adj A hA
   -- the cones of `η_{G₁}`, `ε_{G₂}` lie in `D^b_coh`
-  have hG₁db : DbCoh Y₁ G₁'.obj := perf_le_dbCoh hPq hGEt hLEt hO hY₁.1 _
-    ((h09M8 hZ Y₁ hY₁.1 hY₁.2.1 G₁).1 hG₁.1)
-  have hG₂db : DbCoh Y₂ G₂'.obj := perf_le_dbCoh hPq hGEt hLEt hO hY₂.1 _
-    ((h09M8 hZ Y₂ hY₂.1 hY₂.2.1 G₂).1 hG₂.1)
+  have hG₁db : DbCoh Y₁ G₁'.obj := perf_le_dbCoh hGEt hLEt hO hY₁.1 _
+    ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₁ hY₁.1 hY₁.2.1 G₁).1 hG₁.1)
+  have hG₂db : DbCoh Y₂ G₂'.obj := perf_le_dbCoh hGEt hLEt hO hY₂.1 _
+    ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₂ hY₂.1 hY₂.2.1 G₂).1 hG₂.1)
   obtain ⟨C₁, g₁, k₁, hT₁⟩ := distinguished_cocone_triangle (adj.unit.app G₁').hom
   obtain ⟨C₂, g₂, k₂, hT₂⟩ := distinguished_cocone_triangle (adj.counit.app G₂').hom
   have hC₁ : DbCoh Y₁ C₁ := Dbcoh.dbCoh_obj₃ hT₁ hG₁db (hR _ (hDb _ hG₁db))
   have hC₂ : DbCoh Y₂ C₂ := Dbcoh.dbCoh_obj₃ hT₂ (hDb _ (hR _ hG₂db)) hG₂db
   -- the fibres, through `Lt_i^*` of the two triangles
   have key := fun x : Representative S' =>
-    fibre_iff_isIso_pull_unit h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
-      h0A8A hIN hN h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92
-      h312 hpt h08GK hps hft hO hLE hGE hGEt hLEt hpp hZ f₁ f₂ x.hom hS'
-      (isNoetherianSpace_space hqs hZ x) hf₁ hfl₁ hf₂ hfl₂
+    fibre_iff_isIso_pull_unit h0E55 hassoc hbraid hT
+      hIN hN hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92
+      h312 hpt h08GK hps hft hO hLE hGE hGEt hLEt hZ f₁ f₂ x.hom hS'
+      (isNoetherianSpace_space hZ x) hf₁ hfl₁ hf₂ hfl₂
       (Points.Representative.isQuasiAffineHom_hom hS'.2.1 x) hY₁ hY₂ hW Kq hKpc h2 hqp hKdb hG₁ hG₂
   have hz₁ : ∀ x : Representative S',
       IsIso ((pull (pullback.fst f₁ x.hom)).map (adj.unit.app G₁').hom) ↔
@@ -318,7 +310,7 @@ theorem isOpen_FMLocus_and_isOpen_fmLocus : FMLociIsOpenStatement (B := B) (S :=
       IsIso ((pull (pullback.fst f₂ x.hom)).map (adj.counit.app G₂').hom) ↔
         IsZero ((pull (pullback.fst f₂ x.hom)).obj C₂) := fun x =>
     (Triangle.isZero₃_iff_isIso₁ _ ((pull (pullback.fst f₂ x.hom)).map_distinguished _ hT₂)).symm
-  have r := loci_eq_compl_of_cones h29 h08IKp hft hempty h08H4 hN hqs hZ f₁ f₂ hS'
+  have r := loci_eq_compl_of_cones h08IKp hft h08H4 hN hZ f₁ f₂ hS'
     hf₁ hf₂ K hC₁ hC₂ (fun x => (key x).1.trans (hz₁ x))
     (fun x => (key x).2.trans (and_congr (hz₁ x) (hz₂ x)))
   exact ⟨r.2.2.1, r.2.2.2⟩

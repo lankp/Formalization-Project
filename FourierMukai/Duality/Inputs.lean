@@ -24,9 +24,9 @@ the declaration it names.
 The other inputs used by `FourierMukai/Duality/` are already in the tree:
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`
-(`results/STACKS_POLICY.md`), the recollement and support inputs of
-`FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean` and `SupportTriangulatedInput`
-(`FourierMukai/AlgebraicSpace/Supported/Inputs.lean`).
+(`results/STACKS_POLICY.md`), the recollement and support theorems of AxiomMath and
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`
+(`FourierMukai/AlgebraicSpace/Supported/Basic.lean`).
 -/
 
 noncomputable section

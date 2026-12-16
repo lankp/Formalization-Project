@@ -389,7 +389,8 @@ theorem isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect (sq : IsPullback u
   let φ := (upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E
   have hφ : IsIso ((pull t').map φ.hom) :=
     Iso.isIso_hom ((ObjectProperty.ι _).mapIso (@asIso _ _ _ _ _ hB))
-  have := isIso_of_isIso_pull_map_of_isFlat_of_isSurjective_unconditional t' ht'f ht's φ.hom
+  have := RelativeFM.Spaces.Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective t' ht'f
+    ht's φ.hom
     ((upperTimes g hg ⋙ pullQc u).obj E).property
     ((pullQc v ⋙ upperTimes f (isQcqsHom_of_isPullback sq hg hYN.1 hYN.2.1)).obj E).property hφ
   have : IsIso ((ObjectProperty.ι (Spaces.Dqc W)).map φ) := this

@@ -4,8 +4,8 @@ full generality, from results/COVERAGE.md.
 
     python3 scripts/todo.py
 
-A row is a to-do unless its status is P (proved with the paper's hypotheses) or D (a
-definition), and not qualified as abstract, categorical, affine or interface-only.  Rows
+A row is a to-do unless its status is P (proved with the paper's hypotheses), D (a
+definition) or N (a remark with nothing to state), and not qualified as abstract, categorical, affine or interface-only.  Rows
 proved only in such a restricted form are listed separately: they still need the version
 over algebraic spaces.  Order: LP26 before GL26 (maintainer, 26 November 2026); within a
 paper, conditional results first (closest to done), then hypotheses, targets, absent.
@@ -34,7 +34,7 @@ def rows():
 def classify(status):
     code = status.split(' ')[0].strip('*') if status else ''
     restricted = any(k in status for k in RESTRICTED)
-    if code in ('P', 'D') and not restricted:
+    if code == 'N' or (code in ('P', 'D') and not restricted):
         return None
     if code in ('P', 'D'):
         return 'restricted'

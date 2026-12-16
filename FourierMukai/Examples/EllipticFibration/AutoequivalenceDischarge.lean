@@ -83,19 +83,16 @@ theorem isEquivalenceOn_transformOver_diagIdeal_unconditional :
     Spaces.Statements.EllipticFibrationAutoequivalenceStatement B S hS :=
   Spaces.Elliptic.isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibre
     (h0E55 := tag0E55 B S hS)
-    (h0CR4 := tag0CR4 B S hS) (hIN := tag08IN B S hS)
-    (hle := affinePushIsLE B S hS) (h08IK := tag08IK B S hS) (h08GK := properness08GK B S hS)
+    (hIN := tag08IN B S hS)
+    (hle := affinePushIsLE B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
     (hN := properNoetherian B S hS) (h08H4 := pseudoCoherentPullback B S hS)
-    (hPq := perfectQcoh B S hS) (h08HP := tag08HP B S hS) (h073B := tag073B B S hS)
-    (hqcs := openSubspaceQuasiCompact B S hS) (hiso := coherentOfIso B S hS)
     (hleT := tensorIsLE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
     (hF := flatBaseChange B S hS) (h94 :=
         BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional B S hS)
-    (hqsA := affineQuasiSeparatedYoneda B S hS)
     (hext := Spaces.Elliptic.fieldPointExt_of (affineEtaleVanishing B S hS))
     (hsplit := Spaces.Elliptic.fieldPointSplit_of (affineEtaleVanishing B S hS)
-      (affineQuasiSeparatedYoneda B S hS) (tag08IK B S hS) (fieldPointCoherentFree B S hS))
+      (fieldPointCoherentFree B S hS))
     (hIR := tag08IR B S hS) (hU := pullUnitComp B S hS) (hsymm := torIndependentSymm B S hS)
     (hid := isFlatId B S hS) (hTF := torIndependentOfFlat B S hS)
     (tfae_descentAscent_unconditional B S hS) (ellipticFibreStatement B S hS)

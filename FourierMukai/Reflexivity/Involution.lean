@@ -64,7 +64,8 @@ invertible; under Lemma 2.11 it corresponds to the canonical morphism of `D(Y)`
 ## Assumptions
 
 The premises above; tagged AxiomMath inputs otherwise (those of Lemmas 2.11, 2.22, 5.3, 5.16, of
-Stacks 0A8A and 0CR4, and `LP26.CoherentOfIsoInput`, `LP26.CoherentOfIsZeroInput`).
+Stacks 0A8A and 0CR4, and `Stacks.SheafOfModules.isCoherentOnSite_of_iso`,
+`Stacks.SheafOfModules.isCoherentOnSite_zero`).
 -/
 
 noncomputable section
@@ -87,7 +88,7 @@ section Statements
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
   (h0E55 : Tag0E55Input B S hS)
-  (hqcs : LP26.QuasiCompactSourceInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
+  (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
 
 /-- **Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`), the statement: for a separated
 morphism of finite presentation `f : Y ⟶ X` of Noetherian algebraic spaces,
@@ -98,7 +99,7 @@ morphism of finite presentation `f : Y ⟶ X` of Noetherian algebraic spaces,
 def UpperShriekPreservesDplusCohStatement : Prop :=
   ∀ {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom hZ f)
     (c : Compactification f) (E : (Dqc X).FullSubcategory), DplusCoh X E.obj →
-      DplusCoh Y ((upperShriek h0E55 hqcs c hf.noetherian_target.1
+      DplusCoh Y ((upperShriek h0E55 c hf.noetherian_target.1
         hf.noetherian_target.2.1).obj E).obj
 
 /-- **Lemma 5.3, claim (3)** (`lem:quasi-perfect_bounded`), the statement: for a morphism
@@ -118,9 +119,6 @@ def IsPseudoCoherentSheafHomObjUpperTimesStatement : Prop :=
 
 end Statements
 
-variable (hcoi : LP26.CoherentOfIsoInput B S hS) (hcoz : LP26.CoherentOfIsZeroInput B S hS)
-
-include hcoi in
 /-- `D^+_coh(X)` is closed under isomorphism. -/
 theorem dplusCoh_of_iso {X : AlgebraicSpaces B S hS} {E F : D B S hS X} (e : E ≅ F)
     (h : DplusCoh X E) : DplusCoh X F := by
@@ -128,9 +126,9 @@ theorem dplusCoh_of_iso {X : AlgebraicSpaces B S hS} {E F : D B S hS X} (e : E �
   refine ⟨⟨a, fun i hi => (ha i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩,
     fun n => ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso
       ((DerivedCategory.homologyFunctor _ n).mapIso e) (hc n).1,
-      hcoi X ((DerivedCategory.homologyFunctor _ n).mapIso e) (hc n).2⟩⟩
+      Stacks.SheafOfModules.isCoherentOnSite_of_iso ((DerivedCategory.homologyFunctor _ n).mapIso e)
+        (hc n).2⟩⟩
 
-include hcoi hcoz in
 /-- `𝒪_X[0]` lies in `D^+_coh(X)` on a Noetherian algebraic space (AxiomMath's
 `isCoherent_structureSheaf`, Stacks 07UB, for `H⁰`; the other cohomology sheaves vanish). -/
 theorem structureQcObj_mem_dplusCoh (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -143,12 +141,13 @@ theorem structureQcObj_mem_dplusCoh (hZ : B.Contains (⊤_ Scheme.{u}))
     fun n => ⟨(QuasiPerfectRest.structureQcObj X).property n, ?_⟩⟩
   by_cases hn : n = 0
   · subst hn
-    exact hcoi X ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app _).symm
+    exact Stacks.SheafOfModules.isCoherentOnSite_of_iso
+      ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app _).symm
       (isCoherent_structureSheaf B S hS X.1 X.2).toIsCoherentOnSite
   · rcases lt_or_gt_of_ne hn with h | h
-    · exact hcoz X (DerivedCategory.isZero_of_isGE _ 0 n h
+    · exact Stacks.SheafOfModules.isCoherentOnSite_zero (DerivedCategory.isZero_of_isGE _ 0 n h
         (hX := DerivedCategory.instIsGEObjSingleFunctor _ _))
-    · exact hcoz X (DerivedCategory.isZero_of_isLE _ 0 n h
+    · exact Stacks.SheafOfModules.isCoherentOnSite_zero (DerivedCategory.isZero_of_isLE _ 0 n h
         (hX := DerivedCategory.instIsLEObjSingleFunctor _ _))
 
 /-! ### Lemma 8.5 -/
@@ -157,29 +156,18 @@ section Lemma85
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
   (h0E55 : Tag0E55Input B S hS)
-  (hqcs : LP26.QuasiCompactSourceInput B S hS)
   (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-  (h0A8A : Tag0A8AInput B S hS) (h0CR4 : Tag0CR4Input B S hS)
   -- Lemma 5.3 (2)
-  (h08FAb : LP26.Tag08FABoundInput B S hS) (htr : QuasiPerfect.QcohTruncLEInput B S hS)
-  (hPq : LP26.PerfectQcohInput B S hS) (h09M8 : LP26.Tag09M8Input B S hS)
-  (h09MB : LP26.Tag09MBInput B S hS) (hbd : LP26.PerfectBoundedAboveInput B S hS)
+  (htr : QuasiPerfect.QcohTruncLEInput B S hS)
   (h0GFH : QuasiPerfect.Tag0GFHInput B S hS) (h0GFI : QuasiPerfect.Tag0GFIInput B S hS)
   -- Lemma 2.22
-  (h04NX : Duality.Tag04NXInput B S hS) (h073B : LP26.Tag073BInput B S hS)
-  (hcounit : LP26.OpenImmersionCounitInput B S hS)
-  (hres : LP26.EtaleRestrictionSupportInput B S hS)
-  (hsuppT : Supported.SupportTriangulatedInput B S hS)
-  (hEDS : LP26.EDSOfComplSubsetInput B S hS) (h08GGu : LP26.Tag08GGUnitInput B S hS)
-  (hdisj : LP26.PullbackDisjointInput B S hS) (h0AFJ : LP26.Tag0AFJInput B S hS)
+  (h04NX : Duality.Tag04NXInput B S hS)
   -- Proposition 5.16
   (h08IN : BaseChange.Tag08INInput B S hS) (hassoc : Mates.PullTensorAssocInput B S hS)
   (hbraid : Mates.PullTensorBraidingInput B S hS) (hT : Mates.TensorHomDiagonalPerfectInput B S hS)
-  (h0AEC : Supported.Tag0AECInput B S hS)
-  (h0AED : Supported.Tag0AEDInput B S hS) (h0GFD : Supported.Tag0GFDInput B S hS)
 
-include hcoi hcoz h0A8A h0CR4 h08FAb htr hPq h09M8 h09MB hbd h0GFH h0GFI h04NX h073B hcounit
-  hres hsuppT hEDS h08GGu hdisj h0AFJ h08IN hassoc hbraid hT h0AEC h0AED h0GFD in
+include htr h0GFH h0GFI h04NX
+  h08IN hassoc hbraid hT in
 /-- **Lemma 8.5** (`lem:involution_for_f_perfect`).  Let `f : Y ⟶ X` be a proper morphism of
 Noetherian algebraic spaces, taken separated of finite presentation (`IsNoethSepFpHom`, which
 follows; module docstring, "Rendering"), and `f = p ∘ j` a Nagata compactification defining `f^!`.
@@ -191,48 +179,47 @@ docstring. -/
 theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek
     (h57 : Properness.IsQuasiPerfectOfIsRelativelyPerfectStatement (B :=
     B) (S := S) (hS := hS))
-    (h515 : UpperShriekPreservesDplusCohStatement hZ h0E55 hqcs)
+    (h515 : UpperShriekPreservesDplusCohStatement hZ h0E55)
     (h53 : IsPseudoCoherentSheafHomObjUpperTimesStatement hZ h0E55 hO)
     {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom hZ f)
     (hfp : IsProperHom f) (c : Compactification f) {E : D B S hS Y}
     (hrp : IsRelativelyPerfect f E) (hpc : IsPseudoCoherent Y E) :
-    IsIso (reflexMap E ((upperShriek h0E55 hqcs c hf.noetherian_target.1
+    IsIso (reflexMap E ((upperShriek h0E55 c hf.noetherian_target.1
         hf.noetherian_target.2.1).obj (QuasiPerfectRest.structureQcObj X)).obj) ∧
-      IsDerivedReflexive E ((upperShriek h0E55 hqcs c hf.noetherian_target.1
+      IsDerivedReflexive E ((upperShriek h0E55 c hf.noetherian_target.1
         hf.noetherian_target.2.1).obj (QuasiPerfectRest.structureQcObj X)).obj := by
   have hX := hf.noetherian_target
   have hY := hf.noetherian_source
   -- `f^× ≅ f^!` (Lemma 2.22)
-  obtain ⟨e⟩ := nonempty_upperTimes_iso_upperShriek_of_isProperHom h0E55 hqcs h04NX
-      h073B hcounit hres hsuppT hEDS h08GGu
-    hdisj h0AFJ hf hfp c
+  obtain ⟨e⟩ := nonempty_upperTimes_iso_upperShriek_of_isProperHom h0E55 h04NX
+    hf hfp c
   let ωt := QuasiPerfectRest.dualizingQc h0E55 f hf.isQcqsHom
-  let α : ωt.obj ≅ ((upperShriek h0E55 hqcs c hX.1 hX.2.1).obj
+  let α : ωt.obj ≅ ((upperShriek h0E55 c hX.1 hX.2.1).obj
       (QuasiPerfectRest.structureQcObj X)).obj :=
     (Dqc Y).ι.mapIso (e.app (QuasiPerfectRest.structureQcObj X))
   -- `E` (Lemma 5.7, Remark 4.2 (1))
   have hqp : IsQuasiPerfect f E := h57 hZ f hX hY hfp E hpc hrp
   have hEb : IsBoundedPseudoCoherent E := ⟨(RelPerfect.dbqc_of_isRelativelyPerfect hO f hrp).1, hpc⟩
   -- `f^×𝒪_X ∈ D^+_coh(Y)` (Lemma 5.15)
-  have hωt : DplusCoh Y ωt.obj := dplusCoh_of_iso hcoi α.symm
-    (h515 hf c _ (structureQcObj_mem_dplusCoh hcoi hcoz hZ hX))
+  have hωt : DplusCoh Y ωt.obj := dplusCoh_of_iso α.symm
+    (h515 hf c _ (structureQcObj_mem_dplusCoh hZ hX))
   have hωqc : DplusQc Y ωt.obj := ⟨hωt.1, fun n => (hωt.2 n).1⟩
   -- `R𝓗om(E, f^×𝒪_X) ∈ D^b_coh(Y)` (Lemma 5.3)
   have hDb : Dbqc Y (sheafHomObj E ωt.obj) :=
-    QuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc h0E55 h0A8A h08FAb htr hPq
-        h09M8 h09MB hbd h0GFH
+    QuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc h0E55 htr
+        h0GFH
       h0GFI hO f hf.isQcqsHom hX.1 hqp hpc
   have hDpc : IsPseudoCoherent Y (sheafHomObj E ωt.obj) :=
     h53 f hf.isQcqsHom hX.1 hqp hpc hY hωt.2
   -- Proposition 5.16 and Lemma 2.11
-  let adj := coheratorAdj h0CR4 hZ Y hY.1 hY.2.1
+  let adj := coheratorAdj hZ Y hY.1 hY.2.1
   have hν := QuasiPerfectRest.isIso_bidualNu_of_isQuasiPerfect h0E55 h08IN hassoc
-      hbraid hT h0A8A
-    hsuppT h0AEC h0AED h0GFD h09M8 hPq f hf.isQcqsHom adj ⟨E, hqp.1⟩ hqp
+      hbraid hT
+    f hf.isQcqsHom adj ⟨E, hqp.1⟩ hqp
   rw [bidualNu_eq_qcReflexMap] at hν
   have := isIso_counit_app_of_mem adj hDb.2
   have hDD : Dqc Y (sheafHomObj ((Dqc Y).ι.obj ((qcHom adj ⟨E, hqp.1⟩).obj ωt)) ωt.obj) :=
-    sheafHomObj_mem_Dqc_of_isPseudoCoherent h0A8A
+    sheafHomObj_mem_Dqc_of_isPseudoCoherent
       (Properness.isPseudoCoherent_of_iso (asIso (adj.counit.app (sheafHomObj E ωt.obj))).symm
         hDpc) hωqc
   have hδ : IsIso (reflexMap E ωt.obj) :=

@@ -5,7 +5,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukaiSpaces
 import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.WeakApproximability.AlgebraicSpace.Discharge
 
 /-!
@@ -16,12 +17,12 @@ AxiomMath's derived category `D(𝒪_X)` of an algebraic space (`Spaces.D`) has 
 in the form that fits it, `Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ`
 at `w = u`, asks the three categories
 of the recollement to be locally `u`-small ("Hom sets are sets").  This is Stacks 079Q
-(`Tag079QInput`, proved in `FourierMukai/WeakApproximability/AlgebraicSpace/InputsDischarge.lean` by
+(`Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`, proved by
 AxiomMath's `Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`):
 
 * `locallySmall_D`: `LocallySmall.{u} (Spaces.D B S hS X)`, an instance;
 * `locallySmall_qcohDerived`: `LocallySmall.{u}` for `D_qc(X)`, an instance;
-* `locallySmall_dqcZ_unconditional`: `LocallySmall.{u}` for `D_{qc,T}(X)`, an instance.
+* `Spaces.LP26.locallySmall_dqcZ` is made an instance: `LocallySmall.{u}` for `D_{qc,T}(X)`.
 
 With these and the direct sums of `D_{qc,T}(X)` for `T` closed (Stacks 08F3 and the remark
 preceding 0AED, proved in `FourierMukai/AlgebraicSpace/Supported/Discharge.lean`),
@@ -46,11 +47,14 @@ at `w = u` with compactness written `IsCompactObject.{u}` (AxiomMath's, equivale
 
 ## Main results
 
-* `locallySmall_D`: `D(𝒪_X)` is locally `u`-small (Stacks 079Q, `tag079Q`).
-* `locallySmall_dqcZ_unconditional`: `D_{qc,T}(X)` is locally `u`-small (Stacks 079Q,
-  `Spaces.LP26.locallySmall_dqcZ` with `tag079Q`).
-* `locallySmall_qcohDerived`: `D_qc(X)` is locally `u`-small (Stacks 079Q, `tag079Q`; a full
-  subcategory of `D(𝒪_X)`).
+* `locallySmall_D`: `D(𝒪_X)` is locally `u`-small (Stacks 079Q,
+  `Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`).
+* `Spaces.LP26.locallySmall_dqcZ`: `D_{qc,T}(X)` is locally `u`-small (Stacks 079Q,
+  `Spaces.LP26.locallySmall_dqcZ` with
+  `Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`).
+* `locallySmall_qcohDerived`: `D_qc(X)` is locally `u`-small (Stacks 079Q,
+  `Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`; a full subcategory
+  of `D(𝒪_X)`).
 * `exists_hom_shift_eq_zero_of_recollement_dqcZ`: LP26 Theorem 1.1 (`thm:glueing_weak_approx`).
 * `exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity`: Non-vacuity of
   `exists_hom_shift_eq_zero_of_recollement_dqcZ`.
@@ -78,11 +82,13 @@ section D
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-/-- **`D(𝒪_X)` is locally `u`-small** (Stacks 079Q, `tag079Q`): AxiomMath's derived category of
-an algebraic space, whose morphisms are in `Type (u + 1)`, has `u`-small morphism types. -/
+/-- **`D(𝒪_X)` is locally `u`-small** (Stacks 079Q,
+`Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`): AxiomMath's derived
+category of an algebraic space, whose morphisms are in `Type (u + 1)`, has `u`-small morphism types.
+-/
 instance locallySmall_D (X : AlgebraicSpaces B S hS) : LocallySmall.{u} (Spaces.D B S hS X) :=
   have := isGrothendieckAbelian_modules B S hS X.1 X.2
-  tag079Q _
+  Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory _
 
 end D
 
@@ -99,18 +105,16 @@ attribute [local instance] isTriangulated_qcohDerived_represented
 
 open RelativeFM.Spaces RelativeFM.Spaces.Supported RelativeFM.Spaces.LP26
 
-/-- **`D_{qc,T}(X)` is locally `u`-small** (Stacks 079Q, `Spaces.LP26.locallySmall_dqcZ` with
-`tag079Q`). -/
-instance locallySmall_dqcZ_unconditional (X : AlgebraicSpaces B S hS)
-    (T : Set (points B S hS X.1)) : LocallySmall.{u} (DqcZ X T) :=
-  locallySmall_dqcZ tag079Q X T
+attribute [instance] RelativeFM.Spaces.LP26.locallySmall_dqcZ
 
-/-- **`D_qc(X)` is locally `u`-small** (Stacks 079Q, `tag079Q`; a full subcategory of
+/-- **`D_qc(X)` is locally `u`-small** (Stacks 079Q,
+`Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory`; a full subcategory of
 `D(𝒪_X)`). -/
 instance locallySmall_qcohDerived (X : AlgebraicSpaces B S hS) :
     LocallySmall.{u} (AlgebraicGeometry.Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :=
   have := isGrothendieckAbelian_modules B S hS X.1 X.2
-  have : LocallySmall.{u} (DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)) := tag079Q _
+  have : LocallySmall.{u} (DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)) :=
+    Stacks.ModulesOnACategory.CartesianSubcategory.locallySmall_derivedCategory _
   inferInstance
 
 /-- **LP26 Theorem 1.1** (`thm:glueing_weak_approx`) on algebraic spaces, unconditional.  Let
@@ -119,9 +123,9 @@ of algebraic spaces, `T₁, T, T₂` closed, with the outer terms weakly approxi
 be a compact generator of `D_{qc,T}(X)`.  Then `D_{qc,T}(X)` is weakly approximable if and only
 if `Hom(G', G'[n]) = 0` for `n ≫ 0`.
 `Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ` at `w = u`, with local
-smallness (Stacks 079Q, `locallySmall_dqcZ_unconditional`), direct sums (Stacks 08F3 and the
+smallness (Stacks 079Q, `Spaces.LP26.locallySmall_dqcZ`), direct sums (Stacks 08F3 and the
 remark preceding 0AED) and the triangulated structures (Stacks 06UQ,
-`SupportTriangulatedInput`) proved. -/
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`) proved. -/
 theorem exists_hom_shift_eq_zero_of_recollement_dqcZ {X₁ X X₂ : AlgebraicSpaces B S hS}
     {T₁ : Set (points B S hS X₁.1)} {T : Set (points B S hS X.1)}
     {T₂ : Set (points B S hS X₂.1)} (hT₁ : IsClosed T₁) (hT : IsClosed T) (hT₂ : IsClosed T₂)
@@ -132,11 +136,11 @@ theorem exists_hom_shift_eq_zero_of_recollement_dqcZ {X₁ X X₂ : AlgebraicSpa
     SumUniverse.SatisfiesPaperWA.{u} (DqcZ X T) ↔
       ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : G' ⟶ G'⟦n⟧, f = 0 := by
   have : HasCoproducts.{u} (DqcZ X₁ T₁) :=
-    hasCoproducts (tag08F3 B S hS) (supportedDirectSums B S hS) X₁ T₁ hT₁
+    hasCoproducts X₁ T₁ hT₁
   have : HasCoproducts.{u} (DqcZ X T) :=
-    hasCoproducts (tag08F3 B S hS) (supportedDirectSums B S hS) X T hT
+    hasCoproducts X T hT
   have : HasCoproducts.{u} (DqcZ X₂ T₂) :=
-    hasCoproducts (tag08F3 B S hS) (supportedDirectSums B S hS) X₂ T₂ hT₂
+    hasCoproducts X₂ T₂ hT₂
   exact Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ.{u} R hZ hU G'
     ((Stacks.isCompactObject_iff_sumUniverse_isCompactAb G').1 hG'c) hG'g
 
@@ -199,14 +203,14 @@ theorem exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity_affine
       SumUniverse.SatisfiesPaperWA.{u} (DqcZ X T₂) ∧
       ∃ G' : DqcZ X Set.univ, IsCompactObject.{u} G' ∧ IsPaperGenerator G' := by
   obtain ⟨hqc, hqs, -, -⟩ :=
-    nonVacuity_affine_univ (affineQuasiSeparatedYoneda B S hS) (containsTerminal B) T₀ hT₀
+    nonVacuity_affine_univ B.contains_terminal T₀ hT₀
   rw [← hX] at hqc hqs
-  exact exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity (containsTerminal B) X hqc hqs
+  exact exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity B.contains_terminal X hqc hqs
 
 end RelativeFM.SpacesVerified
 
 #print axioms RelativeFM.SpacesVerified.locallySmall_D
-#print axioms RelativeFM.SpacesVerified.locallySmall_dqcZ_unconditional
+#print axioms RelativeFM.Spaces.LP26.locallySmall_dqcZ
 #print axioms RelativeFM.SpacesVerified.locallySmall_qcohDerived
 #print axioms RelativeFM.SpacesVerified.exists_hom_shift_eq_zero_of_recollement_dqcZ
 #print axioms RelativeFM.SpacesVerified.exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity

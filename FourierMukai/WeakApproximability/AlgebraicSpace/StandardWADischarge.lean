@@ -9,7 +9,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleSuppor
 import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
 import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.WeakApproximability.AlgebraicSpace.Discharge
 
 /-!
@@ -35,13 +36,13 @@ Non-vacuity: `satisfiesStandardWA_of_isElementaryDistinguishedSquare_uncondition
 
 `FourierMukai/WeakApproximability/AlgebraicSpace/StandardWA.lean` adds no tagged input: its inputs
 are those of `Spaces.LP26.satisfiesWA_of_isElementaryDistinguishedSquare` and `satisfiesWA_of_qcqs`,
-and Stacks 08FA (2) (`Tag08FABoundInput`,
-`tag08FABound`), all proved in
-`FourierMukai/WeakApproximability/AlgebraicSpace/InputsDischarge.lean`.  The instance hypotheses
-that `D_QCoh(𝒪_X)` and `D_T(𝒪_X)` are triangulated (Stacks 06UQ and `SupportTriangulatedInput`, both
-proved) are supplied by the local instances `isTriangulated_qcohDerived'`,
-`isTriangulated_support'`.  The statements are otherwise those of the `FourierMukaiSpaces` theorems
-cited in each docstring, with the differences from the paper recorded there.
+and Stacks 08FA (2) (`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`), all proved.  The instance
+hypotheses that `D_QCoh(𝒪_X)` and `D_T(𝒪_X)` are triangulated (Stacks 06UQ and
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`, both proved) are supplied by the
+local instances `isTriangulated_qcohDerived'`, `isTriangulated_support'`.  The statements are
+otherwise those of the `FourierMukaiSpaces` theorems cited in each docstring, with the differences
+from the paper recorded there.
 
 ## References
 
@@ -102,15 +103,8 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_unconditional {X 
     (hU : SatisfiesStandardWA (edsOpenSpace hsq))
     (hY : SatisfiesStandardWA (edsEtaleSpace hsq)) :
     SatisfiesStandardWA X :=
-  satisfiesStandardWA_of_isElementaryDistinguishedSquare (tag0AFJ
-      B S hS)
-    (pullbackSupport B S hS) (pullbackDisjoint B S hS) (etaleRestrictionSupport B S hS)
-    (openImmersionCounit B S hS) (perfectPullback B S hS) (tag08F3 B S hS)
-    (supportedDirectSums B S hS) (tag0AEC B S hS) (tag0AED B S hS) tag079Q tag0A8G
-    rightAdjointCoproducts (quasiCompactSource B S hS) (compactComplPreimage B S hS)
-    (tag08GGUnit B S hS) (tag08GGCounit B S hS) (tag073B B S hS) (tag073BTwo B S hS)
-    (tag09M8 B S hS) (perfectBoundedAbove B S hS) (tag09MB B S hS) (tag08FABound B S hS)
-    (openSubspaceQuasiCompact B S hS) hsq hZ hXqc hXqs hUqc hVqc hVqs hU hY
+  satisfiesStandardWA_of_isElementaryDistinguishedSquare
+    hsq hZ hXqc hXqs hUqc hVqc hVqs hU hY
 
 /-- **LP26 Corollary 1.2** (`cor:weak_approx_spaces`), first claim in LP26's stronger form,
 unconditional: a quasi-compact quasi-separated algebraic space `X` satisfies **standard W.A.**
@@ -121,15 +115,7 @@ theorem satisfiesStandardWA_of_qcqs_unconditional (hZ : B.Contains (⊤_ Scheme.
     (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     SatisfiesStandardWA X :=
-  satisfiesStandardWA_of_qcqs (tag0AFJ B S hS)
-    (pullbackSupport B S hS) (pullbackDisjoint B S hS) (etaleRestrictionSupport B S hS)
-    (openImmersionCounit B S hS) (perfectPullback B S hS) (tag08F3 B S hS)
-    (supportedDirectSums B S hS) (tag0AEC B S hS) (tag0AED B S hS) tag079Q tag0A8G
-    rightAdjointCoproducts (quasiCompactSource B S hS) (compactComplPreimage B S hS)
-    (tag08GGUnit B S hS) (tag08GGCounit B S hS) (tag073B B S hS) (tag073BTwo B S hS)
-    (tag09M8 B S hS) (perfectBoundedAbove B S hS) (tag09MB B S hS) (tag08FABound B S hS)
-    (edsOfComplSubset B S hS) (supportEmpty B S hS) (openSubspaceQuasiCompact B S hS)
-    (tag09IT B S hS) (affineQuasiSeparatedYoneda B S hS)
+  satisfiesStandardWA_of_qcqs
     hZ X hXqc hXqs
 
 /-- Non-vacuity of `satisfiesStandardWA_of_isElementaryDistinguishedSquare_unconditional`
@@ -145,9 +131,8 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_unconditional_non
       IsQuasiCompactSpace B S hS (⊤ : Subfunctor X.1).toFunctor ∧
       IsAbsolutelyQuasiSeparated B S hS hZ (⊤ : Subfunctor X.1).toFunctor ∧
       SatisfiesStandardWA (edsOpenSpace hsq) ∧ SatisfiesStandardWA (edsEtaleSpace hsq) :=
-  satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity (supportEmpty B S hS) (edsTop B
-      S hS)
-    (openSubspaceQuasiCompact B S hS) hZ X₀ hX₀qs
+  satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity
+    hZ X₀ hX₀qs
 
 /-- Non-vacuity of `satisfiesStandardWA_of_qcqs_unconditional`
 (`Spaces.LP26.satisfiesStandardWA_of_qcqs_nonVacuity`): a non-empty affine object `T₀` of the site
@@ -158,18 +143,9 @@ theorem satisfiesStandardWA_of_qcqs_unconditional_nonVacuity
     (hne : Nonempty ((BigFppfOver.toScheme B S hS).obj T₀)) :
     Nonempty (points B S hS (Affine.space T₀).1) ∧
       IsQuasiCompactSpace B S hS (Affine.space T₀).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS (containsTerminal B) (Affine.space T₀).1 ∧
+      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Affine.space T₀).1 ∧
       SatisfiesStandardWA (Affine.space T₀) :=
-  satisfiesStandardWA_of_qcqs_nonVacuity (supportTriangulated B S hS)
-      containsTerminal
-    (tag0AFJ B S hS) (pullbackSupport B S hS)
-    (pullbackDisjoint B S hS) (etaleRestrictionSupport B S hS) (openImmersionCounit B S hS)
-    (perfectPullback B S hS) (tag08F3 B S hS) (supportedDirectSums B S hS) (tag0AEC B S hS)
-    (tag0AED B S hS) tag079Q tag0A8G rightAdjointCoproducts (quasiCompactSource B S hS)
-    (compactComplPreimage B S hS) (tag08GGUnit B S hS) (tag08GGCounit B S hS) (tag073B B S hS)
-    (tag073BTwo B S hS) (tag09M8 B S hS) (perfectBoundedAbove B S hS) (tag09MB B S hS)
-    (tag08FABound B S hS) (edsOfComplSubset B S hS) (supportEmpty B S hS)
-    (openSubspaceQuasiCompact B S hS) (tag09IT B S hS) (affineQuasiSeparatedYoneda B S hS)
+  satisfiesStandardWA_of_qcqs_nonVacuity
     T₀ hT₀ hne
 
 end RelativeFM.SpacesVerified

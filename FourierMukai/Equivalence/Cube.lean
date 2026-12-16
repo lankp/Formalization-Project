@@ -41,7 +41,8 @@ those under which Proposition 9.3 provides the adjunctions; the proof does not u
 Tagged inputs: Stacks 08F4, 08F5, 08FA (1), 0A1K/08IR, 0D6D, "flat ⟹ Tor independent" and its
 symmetry, 08IN (as for the general forms), and for the cube hypotheses
 `Dbcoh.ProperNoetherianInput` (a space proper over a Noetherian space is Noetherian),
-`LP26.Tag073BInput`, `LP26.Tag073BTwoInput` (Stacks 073B, 03KR).
+`AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
+`AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source` (Stacks 073B, 03KR).
 
 ## Tags
 
@@ -69,11 +70,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Hypotheses
 
-variable (hN : ProperNoetherianInput B S hS) (h073B : LP26.Tag073BInput B S hS)
-  (h073B2 : LP26.Tag073BTwoInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+variable (hN : ProperNoetherianInput B S hS)
+  (hZ : B.Contains (⊤_ Scheme.{u}))
   {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
-include hN h073B h073B2 in
+include hN in
 /-- In Setup 2.20 (`setup:fm_cube_pullback`), the pushforwards along `f'₁`, `g'₁`, `t₁`, `t₂` of
 `setupCube f₁ f₂ t` are taken along quasi-compact quasi-separated morphisms: `f'₁`, `g'₁` are base
 changes of the proper `f₁`, and `Y_i ×_{S'} T` is Noetherian (proper over `T`), so `t_i` is
@@ -88,10 +89,14 @@ theorem pushQcqs_setupCube (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpa
     Kernels.isQuasiSeparated_of_isProper (isProperHom_snd hf₁),
     Kernels.isQuasiCompact_of_isProper (isProperHom_snd (isProperHom_snd hf₁)),
     Kernels.isQuasiSeparated_of_isProper (isProperHom_snd (isProperHom_snd hf₁)),
-    h073B hZ Y₁.2 hY₁.2.1 hY₁T.1 _, h073B2 hZ (pullback f₁ t).2 hY₁T.2.1 _,
-    h073B hZ Y₂.2 hY₂.2.1 hY₂T.1 _, h073B2 hZ (pullback f₂ t).2 hY₂T.2.1 _⟩
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ Y₁.2 hY₁.2.1 hY₁T.1 _,
+      (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS) hZ
+      (pullback f₁ t).2 hY₁T.2.1 _,
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ Y₂.2 hY₂.2.1 hY₂T.1 _,
+      (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS) hZ
+      (pullback f₂ t).2 hY₂T.2.1 _⟩
 
-include hN h073B h073B2 in
+include hN in
 /-- `pushQcqs_setupCube` for the cube with `Y₁` and `Y₂` exchanged. -/
 theorem pushQcqs_swapCube_setupCube (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) :
@@ -104,8 +109,12 @@ theorem pushQcqs_swapCube_setupCube (hS' : IsNoetherianSpace hZ S') (hT : IsNoet
     Kernels.isQuasiSeparated_of_isProper (isProperHom_fst hf₂),
     Kernels.isQuasiCompact_of_isProper (isProperHom_fst (isProperHom_snd hf₂)),
     Kernels.isQuasiSeparated_of_isProper (isProperHom_fst (isProperHom_snd hf₂)),
-    h073B hZ Y₂.2 hY₂.2.1 hY₂T.1 _, h073B2 hZ (pullback f₂ t).2 hY₂T.2.1 _,
-    h073B hZ Y₁.2 hY₁.2.1 hY₁T.1 _, h073B2 hZ (pullback f₁ t).2 hY₁T.2.1 _⟩
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ Y₂.2 hY₂.2.1 hY₂T.1 _,
+      (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS) hZ
+      (pullback f₂ t).2 hY₂T.2.1 _,
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ Y₁.2 hY₁.2.1 hY₁T.1 _,
+      (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS) hZ
+      (pullback f₁ t).2 hY₁T.2.1 _⟩
 
 /-- In Setup 2.20, `f'₁ : Y₁ ×_{S'} Y₂ ⟶ Y₂` is flat, as a base change of the flat `f₁`. -/
 theorem isFlat_setupCube_f'₁ (hfl₁ : IsFlatHom f₁) :
@@ -117,7 +126,7 @@ theorem isFlat_setupCube_f'₂ (hfl₂ : IsFlatHom f₂) :
     IsFlat B S hS (setupCube f₁ f₂ t).f'₂.hom :=
   Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂).flip hfl₂
 
-include hN h073B in
+include hN in
 /-- In Setup 2.20, `t' : Y₁ ×_{S'} Y₂ ×_{S'} T ⟶ Y₁ ×_{S'} Y₂` is quasi-compact: its source is
 Noetherian (proper over `Y₂ ×_{S'} T`) and its target quasi-separated (Stacks 073B). -/
 theorem isQuasiCompact_setupCube_t' (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
@@ -129,9 +138,10 @@ theorem isQuasiCompact_setupCube_t' (hS' : IsNoetherianSpace hZ S') (hT : IsNoet
   have hWT := isNoetherianSpace_of_isProperHom hN hZ
     (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) hY₂T
     (isProperHom_snd (isProperHom_snd hf₁))
-  exact h073B hZ (pullback f₁ f₂).2 hW.2.1 hWT.1 (cubeMap f₁ f₂ t).hom
+  exact (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ (pullback f₁ f₂).2
+    hW.2.1 hWT.1 (cubeMap f₁ f₂ t).hom
 
-include hN h073B2 in
+include hN in
 /-- In Setup 2.20, `t'` is quasi-separated: its source is quasi-separated (Stacks 03KR). -/
 theorem isQuasiSeparated_setupCube_t' (hT : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) :
@@ -140,7 +150,8 @@ theorem isQuasiSeparated_setupCube_t' (hT : IsNoetherianSpace hZ T) (hf₁ : IsP
   have hWT := isNoetherianSpace_of_isProperHom hN hZ
     (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) hY₂T
     (isProperHom_snd (isProperHom_snd hf₁))
-  exact h073B2 hZ (pullback (pullback.snd f₁ t) (pullback.snd f₂ t)).2 hWT.2.1
+  exact (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS) hZ
+    (pullback (pullback.snd f₁ t) (pullback.snd f₂ t)).2 hWT.2.1
     (cubeMap f₁ f₂ t).hom
 
 end Hypotheses
@@ -152,8 +163,8 @@ section AsPrinted
 variable (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS) (hIN : Tag08INInput B S hS)
-  (hN : ProperNoetherianInput B S hS) (h073B : LP26.Tag073BInput B S hS)
-  (h073B2 : LP26.Tag073BTwoInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+  (hN : ProperNoetherianInput B S hS)
+  (hZ : B.Contains (⊤_ Scheme.{u}))
   {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
 include hF hA h08IR hTF hTS hIN in
@@ -168,16 +179,16 @@ theorem isIso_alphaQc_betaQc_and_mateEquiv_eq_of_setup (hS' : IsNoetherianSpace 
     (hT : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {K : D B S hS (pullback f₁ f₂)}
     (hK : Dqc (pullback f₁ f₂) K) :
-    let hC := pushQcqs_setupCube hN h073B h073B2 hZ f₁ f₂ t hS' hT hf₁ hf₂
+    let hC := pushQcqs_setupCube hN hZ f₁ f₂ t hS' hT hf₁ hf₂
     IsIso (alphaQc hC hK) ∧ IsIso (betaQc hC hK) ∧
       mateEquiv (adjQc (setupCube f₁ f₂ t).t₁ hC.qc_t₁ hC.qs_t₁)
           (adjQc (setupCube f₁ f₂ t).t₂ hC.qc_t₂ hC.qs_t₂) (alphaQc hC hK) =
         betaQc hC hK :=
   isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat
-    (pushQcqs_setupCube hN h073B h073B2 hZ f₁ f₂ t hS' hT hf₁ hf₂) hK hF hA h08IR hTF hTS hIN
+    (pushQcqs_setupCube hN hZ f₁ f₂ t hS' hT hf₁ hf₂) hK hF hA h08IR hTF hTS hIN
     (isFlat_setupCube_f'₁ f₁ f₂ t hfl₁) (isFlat_setupCube_f'₂ f₁ f₂ t hfl₂)
-    (isQuasiCompact_setupCube_t' hN h073B hZ f₁ f₂ t hS' hT hf₁ hf₂)
-    (isQuasiSeparated_setupCube_t' hN h073B2 hZ f₁ f₂ t hT hf₁ hf₂)
+    (isQuasiCompact_setupCube_t' hN hZ f₁ f₂ t hS' hT hf₁ hf₂)
+    (isQuasiSeparated_setupCube_t' hN hZ f₁ f₂ t hT hf₁ hf₂)
 
 variable (h0E55 : Duality.Tag0E55Input B S hS)
 
@@ -198,20 +209,20 @@ theorem isIso_leftMate_alphaQc_rightAdjointKernel (hS' : IsNoetherianSpace hZ S'
     (_h2 : IsRelPerfOverSnd f₁ f₂ K.obj) (hp : Duality.IsQcqsHom hZ (pullback.snd f₁ f₂))
     {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q) :
-    let hC := pushQcqs_setupCube hN h073B h073B2 hZ f₁ f₂ t hS' hT hf₁ hf₂
-    let hC' := pushQcqs_swapCube_setupCube hN h073B h073B2 hZ f₁ f₂ t hS' hT hf₁ hf₂
+    let hC := pushQcqs_setupCube hN hZ f₁ f₂ t hS' hT hf₁ hf₂
+    let hC' := pushQcqs_swapCube_setupCube hN hZ f₁ f₂ t hS' hT hf₁ hf₂
     let Kr := BaseChangeAdjoints.rightAdjointKernel h0E55 f₁ f₂ hp adjZ K
     ∀ (adj : PhiQc hC K.property ⊣ PhiQc hC' Kr.property)
       (adj' : PhiTQc hC K.property ⊣ PhiTQc hC' Kr.property),
       IsIso ((mateEquiv adj adj').symm (alphaQc hC' Kr.property)) := by
   intro _ _ _ adj adj'
   exact isIso_mateEquiv_symm_alphaQc hF hA h08IR hTF hTS hIN (setupCube f₁ f₂ t)
-      (pushQcqs_setupCube hN h073B h073B2 hZ f₁ f₂ t hS' hT hf₁ hf₂)
-      (pushQcqs_swapCube_setupCube hN h073B h073B2 hZ f₁ f₂ t hS' hT hf₁ hf₂) K.property
+      (pushQcqs_setupCube hN hZ f₁ f₂ t hS' hT hf₁ hf₂)
+      (pushQcqs_swapCube_setupCube hN hZ f₁ f₂ t hS' hT hf₁ hf₂) K.property
       (BaseChangeAdjoints.rightAdjointKernel h0E55 f₁ f₂ hp adjZ K).property
       (isFlat_setupCube_f'₁ f₁ f₂ t hfl₁) (isFlat_setupCube_f'₂ f₁ f₂ t hfl₂)
-      (isQuasiCompact_setupCube_t' hN h073B hZ f₁ f₂ t hS' hT hf₁ hf₂)
-      (isQuasiSeparated_setupCube_t' hN h073B2 hZ f₁ f₂ t hT hf₁ hf₂) adj adj'
+      (isQuasiCompact_setupCube_t' hN hZ f₁ f₂ t hS' hT hf₁ hf₂)
+      (isQuasiSeparated_setupCube_t' hN hZ f₁ f₂ t hT hf₁ hf₂) adj adj'
 
 end AsPrinted
 

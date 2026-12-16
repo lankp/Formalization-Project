@@ -103,27 +103,37 @@ def B : ℤ := 3 * S.A
 /-- The class `P = ⟨G⟩^[-B,B] ∩ D^{≤K}`. -/
 def P : ObjectProperty D := envelope S.G (-S.B) S.B ⊓ S.tD.le S.K
 
-/-- `GU` is coproduct-compact, transported from the supplied data on `D_U`. -/
-theorem GU_compact : IsCompactAb S.GU := by
-  rw [← S.approxU_G]
-  exact S.approxU.G_compact
+/-- The common bound `A` of Setup 4.4 is positive. -/
+theorem A_pos : 0 < S.A := S.approxU.A_pos
 
-/-- `GU` generates, transported from the supplied data on `D_U`. -/
-theorem GU_paperGenerates : IsPaperGenerator S.GU := by
-  rw [← S.approxU_G]
-  exact S.approxU.G_paperGenerates
+/-- The weak approximation data `(i^*G, D_Z^{≤0}, A)` of condition (a1). -/
+@[simps]
+noncomputable def dataZ : PaperWeakApproximationData DZ where
+  G := S.R.iStar.obj S.G
+  t := S.tZ
+  A := S.A
+  isWeakApproximationData := S.approxZ
 
-/-- `i^*G` is coproduct-compact, transported from the supplied data on `D_Z`. -/
-theorem iStar_G_compact : IsCompactAb (S.R.iStar.obj S.G) := by
-  dsimp only [G]
-  rw [← S.approxZ_G]
-  exact S.approxZ.G_compact
+/-- The weak approximation data `(G_U, D_U^{≤0}, A)` of condition (a2). -/
+@[simps]
+def dataU : PaperWeakApproximationData DU where
+  G := S.GU
+  t := S.tU
+  A := S.A
+  isWeakApproximationData := S.approxU
 
-/-- `i^*G` generates, transported from the supplied data on `D_Z`. -/
-theorem iStar_G_paperGenerates : IsPaperGenerator (S.R.iStar.obj S.G) := by
-  dsimp only [G]
-  rw [← S.approxZ_G]
-  exact S.approxZ.G_paperGenerates
+/-- `GU` is compact. -/
+theorem GU_compact : IsCompactAb S.GU := S.approxU.G_compact
+
+/-- `GU` generates. -/
+theorem GU_paperGenerates : IsPaperGenerator S.GU := S.approxU.G_paperGenerates
+
+/-- `i^*G` is compact. -/
+theorem iStar_G_compact : IsCompactAb (S.R.iStar.obj S.G) := S.approxZ.G_compact
+
+/-- `i^*G` generates. -/
+theorem iStar_G_paperGenerates : IsPaperGenerator (S.R.iStar.obj S.G) :=
+  S.approxZ.G_paperGenerates
 
 /-- Compact generation of the degree-zero aisle on `D_Z`. -/
 theorem tZ_le_zero_eq_coprod :

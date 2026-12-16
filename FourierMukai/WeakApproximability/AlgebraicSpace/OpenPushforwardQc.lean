@@ -26,12 +26,14 @@ holds for the restricted functor `Rj_* : D_{qc,|U| ∖ V}(U) ⥤ D_{qc,|X| ∖ V
 ## Implementation notes
 
 The proof is LP26's.  `Rj_*` lands in `D_qc(X)` by Stacks 08FA (`pushQc`) and preserves small
-coproducts by Stacks 08FB, in AxiomMath's form for `D_QCoh` (`Tag08FBQcohInput`); the bound is that
-of `push_of_isOpenImmersion` (Lipman's Proposition 3.9.2 on an affine étale presentation).  For
-the restriction, `D_{qc,|U| ∖ V}(U)` has the coproducts of `D_qc(U)` (Stacks 08F3 and the remark
-before 0AED, `Supported.Tag08F3Input`, `Supported.SupportedDirectSumsInput`; `|U| ∖ V` is closed),
-`Rj_*` sends them to coproducts of `D_qc(X)`, and the inclusion of `D_{qc,|X| ∖ j(V)}(X)` in
-`D_qc(X)`, being fully faithful, reflects them.  `|X| ∖ V` is `(j '' V)ᶜ`, the complement of the
+coproducts by Stacks 08FB, in AxiomMath's form for `D_QCoh`
+(`AlgebraicGeometry.Space.preservesCoproducts_quasicoherentDerivedPushforward`); the bound is that
+of `push_of_isOpenImmersion` (Lipman's Proposition 3.9.2 on an affine étale presentation).  For the
+restriction, `D_{qc,|U| ∖ V}(U)` has the coproducts of `D_qc(U)` (Stacks 08F3 and the remark before
+0AED, `AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse`,
+`AlgebraicGeometry.Space.isClosedUnderColimitsOfShape_quasicoherentDerivedSupportedOn`; `|U| ∖ V` is
+closed), `Rj_*` sends them to coproducts of `D_qc(X)`, and the inclusion of `D_{qc,|X| ∖ j(V)}(X)`
+in `D_qc(X)`, being fully faithful, reflects them.  `|X| ∖ V` is `(j '' V)ᶜ`, the complement of the
 image of `V` under the points map of `j`.
 
 The `D(𝒪)` forms (`push_of_isOpenImmersion`, `push_of_isOpenImmersion_supported`) are variants.
@@ -48,8 +50,9 @@ universe u
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+-- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
@@ -64,13 +67,13 @@ for `j` a quasi-compact open immersion and `V ⊆ |U|` open: it lands in `D_{qc,
 `push_dqcSupported`. -/
 def pushQcSupported (h08IR : Mates.Tag08IRInput B S hS)
     (hTorFlat : Mates.TorIndependentOfFlatInput B S hS)
-    (hTorSymm : Mates.TorIndependentSymmInput B S hS) (hdisj : PullbackDisjointInput B S hS)
-    (hres : EtaleRestrictionSupportInput B S hS) (hj : IsOpenImmersion B S hS j.hom)
+    (hTorSymm : Mates.TorIndependentSymmInput B S hS)
+    (hj : IsOpenImmersion B S hS j.hom)
     (hjqc : IsQuasiCompact B S hS j.hom) (V : Set (points B S hS U.1)) (hV : IsOpen V) :
     DqcZ U Vᶜ ⥤ DqcZ X (pointsMap B S hS U.1 j.hom '' V)ᶜ :=
   (qcSupportedOn X _).lift
     ((qcSupportedOn U Vᶜ).ι ⋙ pushQc j hjqc (isQuasiSeparated_of_isOpenImmersion j hj))
-    fun E => (push_dqcSupported j h08IR hTorFlat hTorSymm hdisj hres hj hjqc V hV
+    fun E => (push_dqcSupported j h08IR hTorFlat hTorSymm hj hjqc V hV
       ⟨E.obj.property, E.property⟩).2
 
 /-- **Lemma 5.7** (`lem:qcqs_open_pushforward`).  Let `j : U ⟶ X` be a quasi-compact open
@@ -81,17 +84,15 @@ immersion of algebraic spaces with `X` quasi-compact.  Then
 3. for every open `V ⊆ |U|`, the same statements hold for the restricted functor
    `Rj_* : D_{qc,|U| ∖ V}(U) ⥤ D_{qc,|X| ∖ j(V)}(X)` (`pushQcSupported`).
 
-As in LP26: 1 is Stacks 08FB (`Tag08FBQcohInput`), 2 is `push_of_isOpenImmersion` (Lipman's
-Proposition 3.9.2 on an affine étale presentation of `X`), and 3 follows, the coproducts of
-`D_{qc,|U| ∖ V}(U)` being those of `D_qc(U)` (Stacks 08F3, the remark before 0AED). -/
+As in LP26: 1 is Stacks 08FB
+(`AlgebraicGeometry.Space.preservesCoproducts_quasicoherentDerivedPushforward`), 2 is
+`push_of_isOpenImmersion` (Lipman's Proposition 3.9.2 on an affine étale presentation of `X`), and 3
+follows, the coproducts of `D_{qc,|U| ∖ V}(U)` being those of `D_qc(U)` (Stacks 08F3, the remark
+before 0AED). -/
 @[paper LP26 "lem:qcqs_open_pushforward"]
 theorem preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion
-    (h08FB : Tag08FBInput B S hS) (h08FBq : Tag08FBQcohInput B S hS)
-    (h08FAb : Tag08FABoundInput B S hS)
-    (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
     (h08IR : Mates.Tag08IRInput B S hS) (hTorFlat : Mates.TorIndependentOfFlatInput B S hS)
-    (hTorSymm : Mates.TorIndependentSymmInput B S hS) (hempty : SupportEmptyInput B S hS)
-    (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
+    (hTorSymm : Mates.TorIndependentSymmInput B S hS)
     (hj : IsOpenImmersion B S hS j.hom) (hjqc : IsQuasiCompact B S hS j.hom)
     (hX : IsQuasiCompactSpace B S hS X.1) :
     ((∀ I : Type u, PreservesColimitsOfShape (Discrete I)
@@ -100,26 +101,30 @@ theorem preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion
         ((pushQc j hjqc (isQuasiSeparated_of_isOpenImmersion j hj)).obj E).obj.IsLE r) ∧
     ∀ (V : Set (points B S hS U.1)) (hV : IsOpen V),
       (∀ I : Type u, PreservesColimitsOfShape (Discrete I)
-        (pushQcSupported j h08IR hTorFlat hTorSymm hdisj hres hj hjqc V hV)) ∧
+        (pushQcSupported j h08IR hTorFlat hTorSymm hj hjqc V hV)) ∧
       ∃ r : ℤ, 0 ≤ r ∧ ∀ E : DqcZ U Vᶜ, E.obj.obj.IsLE 0 →
-        ((pushQcSupported j h08IR hTorFlat hTorSymm hdisj hres hj hjqc V hV).obj
+        ((pushQcSupported j h08IR hTorFlat hTorSymm hj hjqc V hV).obj
           E).obj.obj.IsLE r := by
   have hjqs := isQuasiSeparated_of_isOpenImmersion j hj
   obtain ⟨-, -, ⟨r, hr, hb⟩, -⟩ :=
-    push_of_isOpenImmersion h08FB h08FAb h08IR hTorFlat hTorSymm hempty hdisj hres j
+    push_of_isOpenImmersion h08IR hTorFlat hTorSymm j
       hj hjqc hX
   have hcop : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) (pushQc j hjqc hjqs) :=
-    fun I => h08FBq j hjqc hjqs I _
+    fun I => AlgebraicGeometry.Space.preservesCoproducts_quasicoherentDerivedPushforward B S hS j
+      hjqc
+      hjqs I
   refine ⟨⟨hcop, r, hr, fun E h0 => hb E.obj E.property h0⟩, fun V hV => ⟨fun I => ?_,
     r, hr, fun E h0 => hb E.obj.obj E.obj.property h0⟩⟩
-  have := h08F3 U.1 U.2
-  have := hsum U Vᶜ hV.isClosed_compl I
+  have := (AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS)
+    U.1 U.2
+  have := AlgebraicGeometry.Space.isClosedUnderColimitsOfShape_quasicoherentDerivedSupportedOn U Vᶜ
+    hV.isClosed_compl I
   have h₁ : PreservesColimitsOfShape (Discrete I) (qcSupportedOn U Vᶜ).ι := inferInstance
   have h₂ : PreservesColimitsOfShape (Discrete I)
       ((qcSupportedOn U Vᶜ).ι ⋙ pushQc j hjqc hjqs) :=
     @comp_preservesColimitsOfShape _ _ _ _ _ _ _ _ _ _ h₁ (hcop I)
   have : PreservesColimitsOfShape (Discrete I)
-      (pushQcSupported j h08IR hTorFlat hTorSymm hdisj hres hj hjqc V hV ⋙
+      (pushQcSupported j h08IR hTorFlat hTorSymm hj hjqc V hV ⋙
         (qcSupportedOn X _).ι) :=
     @preservesColimitsOfShape_of_natIso _ _ _ _ _ _ _ _
       (ObjectProperty.liftCompιIso (qcSupportedOn X (pointsMap B S hS U.1 j.hom '' V)ᶜ)

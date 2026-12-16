@@ -139,7 +139,7 @@ theorem exists_compactification_dplusCoh_upperShriek (hZ : B.Contains (⊤_ Sche
       (fun W : Scheme.{u} => IsLocallyNoetherian W) :=
     hasEtaleLocalProperty_of_representable B S hS _ _ TV (Iso.refl _) inferInstance
   exact ⟨c, Spaces.Coherence.dplusCoh_pull_of_isFlat
-    (coherentOfIso B S hS) c.j
+    c.j
     (isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS c.isOpenImmersion_j)) hVLN h1⟩
 
 end Site

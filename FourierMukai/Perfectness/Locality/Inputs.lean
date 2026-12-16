@@ -36,8 +36,10 @@ AxiomMath declaration named in its docstring.
 (paths relative to `StacksFrontier/AlgebraicGeometry/`, AxiomMath commit `f56a316`.)
 
 Also used, from earlier waves (already discharged in `FourierMukaiFull`):
-`LP26.PerfectPullbackInput` (08H6), `LP26.Tag073BInput`, `LP26.Tag073BTwoInput` (073B),
-`LP26.SupportEmptyInput` (04K5),
+`AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback` (08H6),
+`AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
+`AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source` (073B),
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero` (04K5),
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
 `AlgebraicGeometry.Space.isFlat_of_isSmooth` (GL26 Lemma 2.15) and

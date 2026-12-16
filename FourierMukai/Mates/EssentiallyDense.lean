@@ -67,9 +67,9 @@ Tagged AxiomMath inputs only, all already in the tree (no new input): `Tag08IRIn
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
-`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`, `LP26.SupportEmptyInput`.
-AxiomMath theorems used
-directly lie inside the import closure of `FourierMukaiSpaces`.
+`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`. AxiomMath theorems used directly lie
+inside the import closure of `FourierMukaiSpaces`.
 
 ## Non-vacuity
 
@@ -187,9 +187,8 @@ def diagIso (F : D B S hS Y) :
 
 variable (h08IR : Tag08IRInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (hTF : TorIndependentOfFlatInput B S hS) (hTS : TorIndependentSymmInput B S hS)
-  (hempty : LP26.SupportEmptyInput B S hS)
 
-include h08IR hA hTF hTS hempty in
+include h08IR hA hTF hTS in
 /-- **Lank 2026c, Proposition 1.4** on `D(𝒪)`: for `s : Y ⟶ X` étale, separated, quasi-compact
 and quasi-separated, every `F ∈ D_qc(Y)` is a retract of `Ls^* Rs_* F`. -/
 theorem exists_retract_pull_push (het : IsEtale B S hS s.hom)
@@ -202,7 +201,7 @@ theorem exists_retract_pull_push (het : IsEtale B S hS s.hom)
     (isFlat_of_isEtale B S hS het) F hF
   have hG : Dqc (sq s) ((pull (p₁ s)).obj F) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (p₁ s) F hF
-  obtain ⟨τ, hτ⟩ := exists_section_unit_of_clopen_pair h08IR hA hTF hTS (diag s) j hempty
+  obtain ⟨τ, hτ⟩ := exists_section_unit_of_clopen_pair h08IR hA hTF hTS (diag s) j
     (isFlat_diag s het) (isQuasiCompact_diag s hsep)
     (isQuasiSeparated_diag s) hjfl hjqc hjqs
     (fun x => by
@@ -216,7 +215,7 @@ theorem exists_retract_pull_push (het : IsEtale B S hS s.hom)
     ((pull (p₁ s)).obj F) hG
   exact exists_retract_of_section hθ (diagIso s F) τ _ hτ
 
-include h08IR hA hTF hTS hempty in
+include h08IR hA hTF hTS in
 /-- **Lank 2026c, Proposition 1.4**, direct summand form: for `s : Y ⟶ X` étale, separated,
 quasi-compact and quasi-separated and `F ∈ D_qc(Y)`, `Ls^* Rs_* F ≅ F ⊕ G'` for some
 `G' ∈ D_qc(Y)`. -/
@@ -230,7 +229,7 @@ theorem exists_iso_biprod_pull_push (het : IsEtale B S hS s.hom)
     (isFlat_of_isEtale B S hS het) F hF
   have hG : Dqc (sq s) ((pull (p₁ s)).obj F) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (p₁ s) F hF
-  have hiso := isIso_unitPair_of_clopen_pair h08IR hA hTF hTS (diag s) j hempty
+  have hiso := isIso_unitPair_of_clopen_pair h08IR hA hTF hTS (diag s) j
     (isFlat_diag s het) (isQuasiCompact_diag s hsep)
     (isQuasiSeparated_diag s) hjfl hjqc hjqs
     (fun x => by
@@ -261,15 +260,14 @@ section Statement
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
   (h08IR : Tag08IRInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (hTF : TorIndependentOfFlatInput B S hS) (hTS : TorIndependentSymmInput B S hS)
-  (hempty : LP26.SupportEmptyInput B S hS)
 
-include h08IR hA hTF hTS hempty in
+include h08IR hA hTF hTS in
 /-- **Lank 2026c, Proposition 1.4** (`EssentialDensityStatement`, GL26 Lemma 7.20 (1) ⟹ (3)):
 for a separated étale morphism `s : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces,
 every `F ∈ D_qc(Y)` is a retract of `Ls^*E` for some `E ∈ D_qc(X)` (namely `E = Rs_*F`). -/
 theorem essentialDensity : EssentialDensityStatement (S := S) (hS := hS) hZ := by
   intro Y X s het hsep F
-  obtain ⟨i, r, hir⟩ := SepEtale.exists_retract_pull_push s.hom h08IR hA hTF hTS hempty
+  obtain ⟨i, r, hir⟩ := SepEtale.exists_retract_pull_push s.hom h08IR hA hTF hTS
     het hsep (isQcqsHom s).qc (isQcqsHom s).qs F.obj F.property
   exact ⟨⟨(push s.hom).obj F.obj, AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B
     S hS s.hom (isQcqsHom s).qc (isQcqsHom s).qs F.obj F.property⟩,
@@ -277,7 +275,7 @@ theorem essentialDensity : EssentialDensityStatement (S := S) (hS := hS) hZ := b
        r := ObjectProperty.homMk r
        retract := ObjectProperty.hom_ext _ hir }⟩⟩
 
-include h08IR hA hTF hTS hempty in
+include h08IR hA hTF hTS in
 /-- **Lank 2026c, Proposition 1.4**, in the terminology of GL26 §2.1: for a separated étale
 morphism `s : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces,
 `Ls^* : D_qc(X) ⥤ D_qc(Y)` is essentially dense (`RelativeFM.EssentiallyDense₀`: every object
@@ -289,7 +287,7 @@ theorem essentiallyDense₀_pull {Y X : Sp B S hS hZ} (s : Y ⟶ X)
     EssentiallyDense₀ ((dqcRestriction hZ).pull s) :=
   haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
   essentiallyDense₀_of_retract _ fun F =>
-    essentialDensity hZ h08IR hA hTF hTS hempty s het hsep F
+    essentialDensity hZ h08IR hA hTF hTS s het hsep F
 
 /-- Non-vacuity: the identity of an algebraic space is étale and separated. -/
 theorem isEtale_isSeparated_id (X : AlgebraicSpaces B S hS) :

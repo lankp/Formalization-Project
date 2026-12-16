@@ -40,9 +40,11 @@ proofs use the same facts.
 ## Inputs
 
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
-`Supported.SupportTriangulatedInput` (the triangulated structures),
-`Supported.Tag0AEDInput`, `Supported.Tag0GFDInput` (Lemma A.9), `LP26.Tag09M8Input` (compact
-objects are perfect) and `LP26.PerfectQcohInput` (perfect objects are in `D_qc`).
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn` (the triangulated structures),
+`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`,
+`AlgebraicGeometry.Space.triangEnvelope_singleton_eq_isPerfect_of_supported` (Lemma A.9),
+`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect` (compact objects are perfect) and
+`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB` (perfect objects are in `D_qc`).
 -/
 
 noncomputable section
@@ -142,14 +144,10 @@ instance : (pushTensorKernelZ f E).IsTriangulated where
 
 end Kernel
 
-variable (hsuppT : SupportTriangulatedInput B S hS)
-  (h0AED : Tag0AEDInput B S hS) (h0GFD : Tag0GFDInput B S hS)
-  (h09M8 : LP26.Tag09M8Input B S hS) (hPq : LP26.PerfectQcohInput B S hS)
-
-include hsuppT h0AED h0GFD h09M8 hPq in
 /-- **Lemma 5.13** (`lem:zero_iff_pushforward_zero`): let `f : Y ⟶ X` be a morphism of
 quasi-compact quasi-separated algebraic spaces and `P` a compact generator of `D_qc(Y)`.  Then
 `E ∈ D_qc(Y)` is zero iff `Rf_*(E ⊗^L P) ≅ 0`. -/
+@[paper GL26 "lem:zero_iff_pushforward_zero"]
 theorem isZero_iff_isZero_push_tensorObj (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B
     S hS}
     (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
@@ -161,13 +159,14 @@ theorem isZero_iff_isZero_push_tensorObj (hZ : B.Contains (⊤_ Scheme.{u})) {Y 
     exact isZero_push_obj f (isZero_tensorObj_left h _)
   intro h
   have := isTriangulated_qcohDerived Y
-  have := isTriangulated_support hsuppT Y Set.univ
+  have := isTriangulated_support Y Set.univ
   have hT : IsClosed (Set.univ : Set (points B S hS Y.1)) := isClosed_univ
   have hTc : _root_.IsCompact (Set.univ : Set (points B S hS Y.1))ᶜ := by
     rw [Set.compl_univ]; exact isCompact_empty
   -- `P` as an object of `D_{qc,|Y|}(Y)`, a perfect generator
   let P' : DqcZ Y Set.univ := ⟨P, fun _ => Set.subset_univ _⟩
-  have hPp : Perf Y (qcObj P) := (h09M8 hZ Y hf.srcQc hf.srcQs P).1 hP.1
+  have hPp : Perf Y (qcObj P) := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hf.srcQc
+    hf.srcQs P).1 hP.1
   have hPg : IsPaperGenerator P' := by
     intro F hF
     have h0 : IsZero ((ιZ Y Set.univ).obj F) :=
@@ -175,16 +174,17 @@ theorem isZero_iff_isZero_push_tensorObj (hZ : B.Contains (⊤_ Scheme.{u})) {Y 
         (Dbcoh.forall_shift_hom_eq_zero_iff Y Set.univ P' F n).1 (hF n) g
     exact IsZero.of_full_of_faithful_of_isZero (ιZ Y Set.univ) F h0
   -- the kernel of `Rf_*(E ⊗^L -)` contains the thick envelope of `P`, hence `P^∨`
-  have henv := triangEnvelope_singleton_eq_isCompactObject h0AED h0GFD Y hf.srcQc hZ hf.srcQs
+  have henv := triangEnvelope_singleton_eq_isCompactObject Y hf.srcQc hZ hf.srcQs
     Set.univ hT hTc P' hPp hPg
   have hle : (ObjectProperty.singleton P').triangEnvelope ≤
       pushTensorKernelZ f E := by
     rw [ObjectProperty.triangEnvelope_le_iff, ObjectProperty.singleton_le_iff]
     exact h
   let Pd : DqcZ Y Set.univ :=
-    ⟨⟨dual (qcObj P), hPq Y _ (perf_dual hPp)⟩, fun _ => Set.subset_univ _⟩
+    ⟨⟨dual (qcObj P), AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB Y _
+      (perf_dual hPp)⟩, fun _ => Set.subset_univ _⟩
   have hPd : IsCompactObject.{u} Pd :=
-    (isCompactObject_iff_isPerfect h0AED Y hf.srcQc hZ hf.srcQs Set.univ hT hTc Pd).2
+    (isCompactObject_iff_isPerfect Y hf.srcQc hZ hf.srcQs Set.univ hT hTc Pd).2
       (perf_dual hPp)
   have hzd : IsZero ((push f).obj (tensorObj E (dual (qcObj P)))) :=
     hle Pd (by rw [henv]; exact hPd)

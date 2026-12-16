@@ -9,7 +9,8 @@ import FourierMukai.Duality.ProperShriek
 import FourierMukai.Mates.Qcqs
 import FourierMukaiSpaces
 import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Statements.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsCompactGeneration
@@ -90,13 +91,12 @@ theorem nonempty_upperTimes_iso_upperShriek_of_isProperHom_unconditional {hZ : B
     {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom hZ f)
     (hfp : Statements.IsProperHom f) (c : Compactification f) :
     Nonempty (upperTimes (tag0E55 B S hS) f hf.isQcqsHom ≅
-      upperShriek (tag0E55 B S hS) (quasiCompactSource B S hS)
+      upperShriek (tag0E55 B S hS)
         c hf.noetherian_target.1 hf.noetherian_target.2.1) :=
   Duality.nonempty_upperTimes_iso_upperShriek_of_isProperHom
       (tag0E55 B S hS)
-    (quasiCompactSource B S hS) (tag04NX B S hS) (tag073B B S hS) (openImmersionCounit B S hS)
-    (etaleRestrictionSupport B S hS) (supportTriangulated B S hS) (edsOfComplSubset B S hS)
-    (tag08GGUnit B S hS) (pullbackDisjoint B S hS) (tag0AFJ B S hS) hf hfp c
+    (tag04NX B S hS)
+    hf hfp c
 
 variable (B S hS) in
 /-- **Non-vacuity of Lemma 2.22**, unconditional: over an affine, locally Noetherian base scheme

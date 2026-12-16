@@ -67,11 +67,12 @@ step explicit.  The order `E ⊗^L P` of GL26's Definition 5.1 is kept.
 `Tag08IKInput`, `Tag08GKInput`, `ProperFiniteTypeSupportInput`, `CoherentFiniteTypeInput`,
 `PerfectTensorPseudoCoherentInput` (`FourierMukai/BaseChange/Properness/Inputs.lean`);
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`, `LP26.Tag08FABoundInput`,
-`LP26.PerfectQcohInput`,
-`BaseChange.Tag08INInput`, `QuasiPerfect.StructureSheafQcohInput`, and
-`Perfectness.AffinePushforwardLEInput`, `Perfectness.PushforwardGEInput`,
-`Perfectness.PerfectTensorGEInput`, `Perfectness.PerfectTensorLEInput` (Lemma 3.1 and Proposition
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`, `BaseChange.Tag08INInput`,
+`QuasiPerfect.StructureSheafQcohInput`, and `Perfectness.AffinePushforwardLEInput`,
+`Perfectness.PushforwardGEInput`, `Perfectness.PerfectTensorGEInput`,
+`Perfectness.PerfectTensorLEInput` (Lemma 3.1 and Proposition
 3.12 (1) ⇒ (2)).
 -/
 
@@ -182,12 +183,11 @@ variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (h08IK : Tag08IKInput B S hS) (h08GK : Tag08GKInput B S hS)
   (hsupp : ProperFiniteTypeSupportInput B S hS) (hft : CoherentFiniteTypeInput B S hS)
   (hpct : PerfectTensorPseudoCoherentInput B S hS)
-  (h08FAb : LP26.Tag08FABoundInput B S hS) (hPq : LP26.PerfectQcohInput B S hS)
   (h08IN : BaseChange.Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
   (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
 
-include h08IK h08GK hsupp hft hpct h08FAb hPq h08IN hO hLE hGE hGEt hLEt in
+include h08IK h08GK hsupp hft hpct h08IN hO hLE hGE hGEt hLEt in
 /-- **The core of Lemma 5.7**: under its hypotheses, for every `P ∈ Perf(Y)`, `Rf_*(E ⊗^L P)`
 lies in `D^b_qc(X)`, is pseudo-coherent, and satisfies condition (3) of Proposition 3.12
 (`TensorPointBounded`).  Unconditional (tagged inputs only). -/
@@ -202,7 +202,7 @@ theorem dbCoh_push_tensorObj_and_tensorPointBounded (hZ : B.Contains (⊤_ Schem
   have hfqs : IsQuasiSeparated B S hS f.hom := isQuasiSeparated_of_isSeparated B S hS hf.1
   -- Step 1: `M = E ⊗^L P` is bounded and pseudo-coherent.
   have hEb : Dbqc Y E := dbqc_of_isRelativelyPerfect hO f hE
-  have hPf := hasFiniteFlatDimension_of_perf hPq hGEt hLEt hY.1 hP
+  have hPf := hasFiniteFlatDimension_of_perf hGEt hLEt hY.1 hP
   let bE : tensorObj P E ≅ tensorObj E P := ((tensorBraiding Y).app E).app P |>.symm
   have hMb : Dbqc Y (tensorObj E P) := Perfectness.dbqc_of_iso bE (hPf.2 E hEb)
   have hMpc : IsPseudoCoherent Y (tensorObj E P) :=
@@ -219,12 +219,12 @@ theorem dbCoh_push_tensorObj_and_tensorPointBounded (hZ : B.Contains (⊤_ Schem
     ((tensor Y).flip.obj L).mapIso (((tensorBraiding Y).app E).app P) ≪≫
       (tensorAssoc E L).app P
   have h3 : Dbqc Y (tensorObj (tensorObj E P) L) := Perfectness.dbqc_of_iso e1.symm h2
-  have h4 := dbqc_push_of_isQuasiCompact_of_isQuasiSeparated h08FAb f hfqc hfqs hX.1 h3
+  have h4 := dbqc_push_of_isQuasiCompact_of_isQuasiSeparated f hfqc hfqs hX.1 h3
   have := h08IN f hfqc hfqs (tensorObj E P) hMb.2 _ hA.2
   exact Perfectness.dbqc_of_iso
       (asIso (BaseChange.projectionFormulaMap f (tensorObj E P) _)).symm h4
 
-include h312 h08IK h08GK hsupp hft hpct h08FAb hPq h08IN hO hLE hGE hGEt hLEt in
+include h312 h08IK h08GK hsupp hft hpct h08IN hO hLE hGE hGEt hLEt in
 /-- **Lemma 5.7** (`lem:f_perf_implies_perf_preserved`) **from Proposition 3.12, (3) ⇒ (1)**:
 for a proper morphism `f : Y ⟶ X` of Noetherian algebraic spaces and a pseudo-coherent
 `E ∈ D_qc(Y)`, if `E` is `f`-perfect then `E` is `f`-quasi-perfect.  Conditional on
@@ -237,11 +237,10 @@ theorem isQuasiPerfect_of_isRelativelyPerfect_of_perfOfTensorPointBounded (hZ : 
     (hpc : IsPseudoCoherent Y E) (hE : IsRelativelyPerfect f E) : IsQuasiPerfect f E := by
   refine ⟨hE.1, fun P hP => ?_⟩
   obtain ⟨⟨hb, hpcM⟩, ht⟩ := dbCoh_push_tensorObj_and_tensorPointBounded h08IK h08GK hsupp hft hpct
-      h08FAb hPq
     h08IN hO hLE hGE hGEt hLEt hZ f hX hY hf hpc hE hP
   exact h312 hZ hX.1 hX.2.1 hb hpcM ht
 
-include h312 h08IK h08GK hsupp hft hpct h08FAb hPq h08IN hO hLE hGE hGEt hLEt in
+include h312 h08IK h08GK hsupp hft hpct h08IN hO hLE hGE hGEt hLEt in
 /-- **Lemma 5.7** (`lem:f_perf_implies_perf_preserved`), the paper's statement
 (`IsQuasiPerfectOfIsRelativelyPerfectStatement`), from Proposition 3.12, (3) ⇒ (1) and tagged
 AxiomMath inputs. -/
@@ -249,7 +248,7 @@ theorem isQuasiPerfect_of_isRelativelyPerfect : IsQuasiPerfectOfIsRelativelyPerf
     (B := B) (S := S) (hS := hS) := by
   intro hZ Y X f hX hY hf E hpc hE
   exact isQuasiPerfect_of_isRelativelyPerfect_of_perfOfTensorPointBounded h312 h08IK h08GK hsupp hft
-      hpct h08FAb hPq h08IN hO
+      hpct h08IN hO
       hLE hGE hGEt hLEt hZ f hX hY hf hpc hE
 
 end RelativeFM.Spaces.Properness

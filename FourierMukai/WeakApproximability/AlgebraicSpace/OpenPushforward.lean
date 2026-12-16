@@ -2,7 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.WeakApproximability.AlgebraicSpace.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.BaseChange.TorIndependence
 import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 import StacksFrontier.AlgebraicGeometry.Spaces.EtaleSupportInvariance
@@ -31,7 +31,7 @@ LP26's proof, step by step.  An open immersion is a monomorphism, hence quasi-se
 
 * `Rj_*` maps `D_qc(U)` into `D_qc(X)` (Stacks 08FA,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`) and preserves
-  coproducts (Stacks 08FB, `Tag08FBInput`).
+  coproducts (Stacks 08FB, `AlgebraicGeometry.Space.preservesColimit_derivedModulePushforward`).
 * The bound.  `X` being quasi-compact, it has an étale surjective presentation `s : W ⟶ X` by an
   affine scheme (Stacks 03H6; AxiomMath's
   `isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover`).  In the fibered square
@@ -50,15 +50,17 @@ LP26's proof, step by step.  An open immersion is a monomorphism, hence quasi-se
   `Functor.mapDerivedCategoryHomologyIso`); its support
   is the preimage of that of `Hⁱ(Rj_* E)` (AxiomMath's
   `supportOfSheaf_toSheaf_etaleModulePullback`), so, `s` being surjective, a sheaf on `X` whose
-  restriction to `W` vanishes has empty support and is zero (Stacks 04K5, `SupportEmptyInput`).
-  Hence `Hⁱ(Rj_* E) = 0` for `i > r`.
+  restriction to `W` vanishes has empty support and is zero (Stacks 04K5,
+  `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`). Hence `Hⁱ(Rj_* E) = 0` for `i > r`.
 * The support (`push_dqcSupported`).  For `E ∈ D_{qc,|U| ∖ V}(U)`, let `ι : V ⟶ U` be the open
   subspace with points `V` (Stacks 03BZ, AxiomMath's `openSubspaceOfPoints`) and `v = ι ≫ j`, the
   open immersion of the open subspace of `X` with points `j(V)`.  As `v` factors through the
   monomorphism `j`, the base change of `j` along `v` is the identity of `V`; `v` being flat (étale),
   by Stacks 08IR `Lv^* Rj_* E ≅ R(𝟙)_* Lι^* E`, and `Lι^* E`, the restriction of `E` to `V`, is
-  zero (Stacks 08GF, 04K5, `PullbackDisjointInput`).  An object whose restriction along the étale
-  `v` vanishes is supported off `|v|(|V|) = j(V)` (`EtaleRestrictionSupportInput`).
+  zero (Stacks 08GF, 04K5,
+  `AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint`).  An object whose
+  restriction along the étale `v` vanishes is supported off `|v|(|V|) = j(V)`
+  (`AlgebraicGeometry.Space.cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback`).
 * The restricted statements of `push_of_isOpenImmersion_supported` follow, since coproducts and the
   bound are computed in `D(𝒪)`.
 
@@ -84,9 +86,11 @@ LP26's proof, step by step.  An open immersion is a monomorphism, hence quasi-se
 
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`, the tagged AxiomMath
-inputs `Tag08FBInput`,
-`Tag08FABoundInput`, `SupportEmptyInput`, `PullbackDisjointInput`,
-`EtaleRestrictionSupportInput` (`FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`) and
+inputs `AlgebraicGeometry.Space.preservesColimit_derivedModulePushforward`,
+`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`,
+`AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint`,
+`AlgebraicGeometry.Space.cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback` and
 `Mates.Tag08IRInput`, `Mates.TorIndependentOfFlatInput`, `Mates.TorIndependentSymmInput`
 (`FourierMukai/BaseChange/TorIndependence.lean`); nothing else.
 -/
@@ -102,8 +106,9 @@ universe u
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+-- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
@@ -144,15 +149,15 @@ Lemma 5.7 (`lem:qcqs_open_pushforward`): for a quasi-compact quasi-separated mor
 
 Source: J. Lipman, *Notes on derived functors and Grothendieck duality* (2009), Proposition
 3.9.2, stated there for schemes.  Proved from the uniform bound of Stacks 08FA (2)
-(`Tag08FABoundInput`). -/
+(`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`). -/
 @[paper Lip09 "3.9.2" "(3.9.2.3), for algebraic spaces"]
-theorem exists_nonneg_forall_isLE_push_obj (h08FAb : Tag08FABoundInput B S hS)
+theorem exists_nonneg_forall_isLE_push_obj
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom) (hY : IsQuasiCompactSpace B S hS Y.1) :
     ∃ r : ℤ, 0 ≤ r ∧ ∀ E : D B S hS X, Dqc X E → E.IsLE 0 → ((push f).obj E).IsLE r := by
-  obtain ⟨N, hN⟩ := h08FAb f hfqc hfqs hY
+  obtain ⟨N, hN⟩ := AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj f hfqc hfqs hY
   refine ⟨max N 0, le_max_right _ _, fun E hE h0 => ?_⟩
-  have := hN E hE 0 h0
+  have : ((push f).obj E).IsLE (0 + N) := hN E hE 0 h0
   rw [zero_add] at this
   exact DerivedCategory.TStructure.t.isLE_of_le _ N (max N 0) (le_max_left _ _)
 
@@ -180,8 +185,7 @@ the base change of `j` along `v` is the identity of `V`, and `v` is flat, so by 
 `|X| ∖ j(V)`.  `Rj_* E ∈ D_qc(X)` is Stacks 08FA (1). -/
 theorem push_dqcSupported (h08IR : Mates.Tag08IRInput B S hS)
     (hTorFlat : Mates.TorIndependentOfFlatInput B S hS)
-    (hTorSymm : Mates.TorIndependentSymmInput B S hS) (hdisj : PullbackDisjointInput B S hS)
-    (hres : EtaleRestrictionSupportInput B S hS)
+    (hTorSymm : Mates.TorIndependentSymmInput B S hS)
     (hj : IsOpenImmersion B S hS j.hom) (hjqc : IsQuasiCompact B S hS j.hom)
     (V : Set (points B S hS U.1)) (hV : IsOpen V) {E : D B S hS U}
     (hE : DqcSupported U Vᶜ E) :
@@ -212,11 +216,14 @@ theorem push_dqcSupported (h08IR : Mates.Tag08IRInput B S hS)
       (BaseChange.moduleCompIso ι j ≪≫ eqToIso (congrArg (fun f ↦ pull f) sq.w)) E)
   -- the restriction `Lι^* E` of `E` to `V` is zero, as `E` is supported on `|U| ∖ V`
   have h0 : IsZero ((pull ι).obj E) :=
-    hdisj ι Vᶜ E hE.2 (by rw [hrange]; exact disjoint_compl_right)
+    AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint ι Vᶜ E hE.2
+      (by rw [hrange]; exact disjoint_compl_right)
   have h1 : IsZero ((pull (ι ≫ j)).obj ((push j).obj E)) :=
     (isZero_push_obj (𝟙 V') h0).of_iso e
   -- hence `Rj_* E` is supported off `|v|(|V|) = j(V)`
-  have h2 := hres (ι ≫ j) hv _
+  have h2 :=
+    (AlgebraicGeometry.Space.cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback B S hS)
+    (ι ≫ j) hv _
     (h1.of_iso ((smallEtaleDerivedModulePullbackIsoEtale B S hS _ hv).app _).symm)
   have hrange' : Set.range (pointsMap B S hS V'.1 (ι ≫ j).hom) =
       pointsMap B S hS U.1 j.hom '' V := by
@@ -241,11 +248,9 @@ LP26's (module docstring, "Proof"): 1 and 2 are Stacks 08FA and 08FB; 3 is Lipma
 transported by Stacks 08IR along the flat `s` and detected on cohomology sheaves along `s`; 4 is
 `push_dqcSupported`. -/
 @[paper LP26 "lem:qcqs_open_pushforward" "D(𝒪) form"]
-theorem push_of_isOpenImmersion (h08FB : Tag08FBInput B S hS)
-    (h08FAb : Tag08FABoundInput B S hS)
+theorem push_of_isOpenImmersion
     (h08IR : Mates.Tag08IRInput B S hS) (hTorFlat : Mates.TorIndependentOfFlatInput B S hS)
-    (hTorSymm : Mates.TorIndependentSymmInput B S hS) (hempty : SupportEmptyInput B S hS)
-    (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
+    (hTorSymm : Mates.TorIndependentSymmInput B S hS)
     {U X : AlgebraicSpaces B S hS} (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
     (hjqc : IsQuasiCompact B S hS j.hom) (hX : IsQuasiCompactSpace B S hS X.1) :
     (∀ E : D B S hS U, Dqc U E → Dqc X ((push j).obj E)) ∧
@@ -256,8 +261,9 @@ theorem push_of_isOpenImmersion (h08FB : Tag08FBInput B S hS)
         DqcSupported X (pointsMap B S hS U.1 j.hom '' V)ᶜ ((push j).obj E)) := by
   have hjqs := isQuasiSeparated_of_isOpenImmersion j hj
   refine ⟨fun E hE => AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS j hjqc
-    hjqs E hE, fun E hE => h08FB j hjqc hjqs E hE, ?_,
-    fun V hV E hE => push_dqcSupported j h08IR hTorFlat hTorSymm hdisj hres hj hjqc V hV hE⟩
+    hjqs E hE, fun E hE => (AlgebraicGeometry.Space.preservesColimit_derivedModulePushforward B S
+      hS) j hjqc hjqs E hE, ?_,
+    fun V hV E hE => push_dqcSupported j h08IR hTorFlat hTorSymm hj hjqc V hV hE⟩
   -- an étale surjective presentation `s : W ⟶ X` by an affine scheme (Stacks 03H6)
   obtain ⟨W₀, s₀, hW₀, hs₀surj, hs₀⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hX
@@ -282,7 +288,7 @@ theorem push_of_isOpenImmersion (h08FB : Tag08FBInput B S hS)
       MorphismProperty.relative_isStableUnderBaseChange _
     exact MorphismProperty.of_isPullback hsq hj
   -- Lipman, Proposition 3.9.2: `Rj'_* D^{≤ 0}_qc(U ×_X W) ⊆ D^{≤ r}(W)`
-  obtain ⟨r, hr, hb⟩ := exists_nonneg_forall_isLE_push_obj h08FAb (pullback.snd j s) hj'qc
+  obtain ⟨r, hr, hb⟩ := exists_nonneg_forall_isLE_push_obj (pullback.snd j s) hj'qc
     (isQuasiSeparated_of_isOpenImmersion _ hj') hWqc
   refine ⟨r, hr, fun E hE h0 => ?_⟩
   -- `L(s')^* E ∈ D^{≤ 0}_qc(U ×_X W)`
@@ -313,9 +319,10 @@ theorem push_of_isOpenImmersion (h08FB : Tag08FBInput B S hS)
         ((push j).obj E)).symm ≪≫
         ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS W.1 W.2) i).mapIso
           ((smallEtaleDerivedModulePullbackIsoEtale B S hS s hs).app ((push j).obj E))).symm)
-  have h3 := (hempty W _).2 h2
+  have h3 := ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) W _).2 h2
   rw [supportOfSheaf_toSheaf_etaleModulePullback B S hS s hs] at h3
-  refine (hempty X H).1 (Set.eq_empty_of_forall_notMem fun x hx => ?_)
+  refine ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) X H).1
+    (Set.eq_empty_of_forall_notMem fun x hx => ?_)
   obtain ⟨w, rfl⟩ := hssurj x
   exact Set.eq_empty_iff_forall_notMem.1 h3 w hx
 
@@ -326,11 +333,8 @@ coproducts of families of objects of `D_{qc,|U| ∖ V}(U)`, and there is `r ≥ 
 `Rj_* D^{≤ 0}_{qc,|U| ∖ V}(U) ⊆ D^{≤ r}_{qc,|X| ∖ j(V)}(X)`. -/
 @[paper LP26 "lem:qcqs_open_pushforward" "D(𝒪) form, restricted functor"]
 theorem push_of_isOpenImmersion_supported
-    (h08FB : Tag08FBInput B S hS)
-    (h08FAb : Tag08FABoundInput B S hS)
     (h08IR : Mates.Tag08IRInput B S hS) (hTorFlat : Mates.TorIndependentOfFlatInput B S hS)
-    (hTorSymm : Mates.TorIndependentSymmInput B S hS) (hempty : SupportEmptyInput B S hS)
-    (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
+    (hTorSymm : Mates.TorIndependentSymmInput B S hS)
     {U X : AlgebraicSpaces B S hS} (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
     (hjqc : IsQuasiCompact B S hS j.hom) (hX : IsQuasiCompactSpace B S hS X.1)
     (V : Set (points B S hS U.1)) (hV : IsOpen V) :
@@ -342,7 +346,7 @@ theorem push_of_isOpenImmersion_supported
         DqcSupported X (pointsMap B S hS U.1 j.hom '' V)ᶜ ((push j).obj E) ∧
           ((push j).obj E).IsLE r) := by
   obtain ⟨-, hcop, ⟨r, hr, hb⟩, hsupp⟩ :=
-    push_of_isOpenImmersion h08FB h08FAb h08IR hTorFlat hTorSymm hempty hdisj hres j
+    push_of_isOpenImmersion h08IR hTorFlat hTorSymm j
       hj hjqc hX
   exact ⟨hsupp V hV, fun E hE => hcop E fun i => (hE i).1,
     ⟨r, hr, fun E hE h0 => ⟨hsupp V hV E hE, hb E hE.1 h0⟩⟩⟩

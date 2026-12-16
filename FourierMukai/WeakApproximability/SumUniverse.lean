@@ -364,12 +364,12 @@ def SatisfiesPaperWA : Prop :=
 def paperDataEquiv :
     PaperWeakApproximationData.{v} C ≃ PaperM2.PaperWeakApproximationData C where
   toFun W :=
-    { G := W.G, t := W.t, A := W.A, A_pos := W.A_pos
-      G_compact := (isCompactAb_iff W.G).1 W.G_compact
-      G_paperGenerates := W.G_paperGenerates
-      G_mem_le := W.G_mem_le
-      hom_vanishing := W.hom_vanishing
-      exists_triangle := fun F hF => by
+    { G := W.G, t := W.t, A := W.A, isWeakApproximationData.A_pos := W.A_pos
+      isWeakApproximationData.G_compact := (isCompactAb_iff W.G).1 W.G_compact
+      isWeakApproximationData.G_paperGenerates := W.G_paperGenerates
+      isWeakApproximationData.G_mem_le := W.G_mem_le
+      isWeakApproximationData.hom_vanishing := W.hom_vanishing
+      isWeakApproximationData.exists_triangle := fun F hF => by
         obtain ⟨E, D, f, g, h, hT, hE, hD⟩ := W.exists_triangle F hF
         exact ⟨E, D, f, g, h, hT, by rwa [← envelope_eq], hD⟩ }
   invFun W :=

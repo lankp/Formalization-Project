@@ -289,11 +289,9 @@ theorem conjugateEquiv_inv_eq_inv (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r�
     conjugateEquiv adj₂ adj₁ (inv α) = inv (conjugateEquiv adj₁ adj₂ α) :=
   IsIso.eq_inv_of_hom_inv_id (conjugateEquiv_comm adj₁ adj₂ (IsIso.inv_hom_id α))
 
-/-- **Remark after Lemma C.1** (`cmp:lem:units`): taking conjugates gives an anti-isomorphism
-`Aut(F) ≅ Aut(G)^op` for an adjunction `F ⊣ G` in a 2-category (Lemma 7.11(1),
-`lem:when_mate_correspondence_preserves_isos`: Mathlib's `Bicategory.conjugateIsoEquiv`, which
-reverses composition by Lemma 7.9). -/
-@[paper GL26 "cmp:lem:units" "remark after it: anti-isomorphism by conjugates"]
+/-- The anti-isomorphism `Aut(F) ≅ Aut(G)^op` given by taking conjugates, for an adjunction
+`F ⊣ G` in a 2-category (Remark C.2; Lemma 7.11(1), `lem:when_mate_correspondence_preserves_isos`:
+Mathlib's `Bicategory.conjugateIsoEquiv`, which reverses composition by Lemma 7.9). -/
 def conjugateAutMulEquiv {a b : B} {f : a ⟶ b} {g : b ⟶ a}
     (adj : CategoryTheory.Bicategory.Adjunction f g) : Aut f ≃* (Aut g)ᵐᵒᵖ where
   toFun α := MulOpposite.op (.of (Bicategory.conjugateIsoEquiv adj adj α.asIso))
@@ -309,6 +307,26 @@ def conjugateAutMulEquiv {a b : B} {f : a ⟶ b} {g : b ⟶ a}
     apply MulOpposite.unop_injective
     ext : 2
     simp
+
+@[simp]
+theorem conjugateAutMulEquiv_apply_unop_asIso_hom {a b : B} {f : a ⟶ b} {g : b ⟶ a}
+    (adj : CategoryTheory.Bicategory.Adjunction f g) (α : Aut f) :
+    (conjugateAutMulEquiv adj α).unop.asIso.hom = Bicategory.conjugateEquiv adj adj α.asIso.hom :=
+  rfl
+
+/-- **Remark C.2**, last claim (the remark after Lemma C.1, `cmp:lem:units`), in an arbitrary
+bicategory: for an adjunction `f ⊣ g`, taking conjugates is an anti-isomorphism
+`Aut(F) ≅ Aut(G)^op`, the multiplicative equivalence `conjugateAutMulEquiv adj`.
+
+Source statement: In particular, taking conjugates gives an anti-isomorphism
+$\operatorname{Aut}_\mathcal{T}(F)\cong \operatorname{Aut}_\mathcal{T}(G)^{\operatorname{op}}$
+(\Cref{lem:when_mate_correspondence_preserves_isos1}). -/
+@[paper GL26 "C.2" "(anti-isomorphism by conjugates)"]
+theorem exists_mulEquiv_aut_conjugateEquiv {a b : B} {f : a ⟶ b} {g : b ⟶ a}
+    (adj : CategoryTheory.Bicategory.Adjunction f g) :
+    ∃ e : Aut f ≃* (Aut g)ᵐᵒᵖ, ∀ α : Aut f,
+      (e α).unop.asIso.hom = Bicategory.conjugateEquiv adj adj α.asIso.hom :=
+  ⟨conjugateAutMulEquiv adj, conjugateAutMulEquiv_apply_unop_asIso_hom adj⟩
 
 end Conjugacy
 

@@ -101,23 +101,20 @@ theorem isRelPerfOver_baseChangeKernel_tfae_unconditional (hZ : B.Contains (⊤_
           IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
             (baseChangeKernel f₁ f₂ t K)] :=
   Dbcoh.isRelPerfOver_baseChangeKernel_tfae
-      (hempty := supportEmpty B S hS) (h08FAb := tag08FABound B S hS)
-      (h08IR := tag08IR B S hS) (h08IN := tag08IN B S hS) (h073B := tag073B B S hS)
-      (h073B2 := tag073BTwo B S hS) (hsrc := quasiCompactSource B S hS)
+      (h08IR := tag08IR B S hS) (h08IN := tag08IN B S hS)
       (h44 := quasiAffinePushReflectsBoundedStatement_unconditional hZ) (htor :=
           torIndependentOfFlat B S hS)
       (hsymm := torIndependentSymm B S hS) (hN := properNoetherian B S hS)
-      (hqs := affineQuasiSeparatedYoneda B S hS)
       (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
       (h312c := Section6.perfOfFibreBoundedSomeClosedStatement_holds B S hS)
       (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (h08IK :=
           properness08IK B S hS)
       (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
       (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-      (hPq := perfectQcoh B S hS) (hO := structureSheafQcoh B S hS)
+      (hO := structureSheafQcoh B S hS)
       (hLE := affinePushforwardLE B S hS) (hGE := pushforwardGE B S hS)
       (hGEt := perfectTensorGE B S hS) (hLEt := perfectTensorLE B S hS)
-      (hF := flatBaseChange B S hS) (hpp := perfectPullback B S hS)
+      (hF := flatBaseChange B S hS)
       (h08H4 := pseudoCoherentPullback B S hS)
     (hZ := hZ) (S' := S') (Y₁ := Y₁) (Y₂ := Y₂) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁)
         (hfl₁ := hfl₁) (hf₂ := hf₂) (hfl₂ := hfl₂) (K := K) (hK := hK)
@@ -128,13 +125,10 @@ theorem isRelPerfOver_baseChangeKernel_tfae_unconditional (hZ : B.Contains (⊤_
 theorem isRelPerfOver_baseChangeKernel_of_isNoetherianSpace_unconditional :
     IsRelPerfOverBaseChangeKernelStatement B S hS :=
   Dbcoh.isRelPerfOver_baseChangeKernel_of_isNoetherianSpace
-      (h08FAb := tag08FABound B S hS) (h08IR := tag08IR B S hS) (hIN := tag08IN B S hS)
-      (h073B := tag073B B S hS) (h073B2 := tag073BTwo B S hS) (hsrc := quasiCompactSource B S hS)
+      (h08IR := tag08IR B S hS) (hIN := tag08IN B S hS)
       (h44 := quasiAffinePushReflectsBoundedStatement_unconditional B.contains_terminal) (htor :=
           torIndependentOfFlat B S hS)
       (hsymm := torIndependentSymm B S hS) (hN := properNoetherian B S hS)
-      (hempty := supportEmpty B S hS)
-      (hqs := affineQuasiSeparatedYoneda B S hS)
     (hZ := B.contains_terminal)
 
 /-- **Corollary 1.4** (`cor:preservation`) , both equivalences, unconditional
@@ -146,24 +140,18 @@ theorem isRelativelyPerfect_iff_transformOver_preserves_unconditional :
   Dbcoh.isRelativelyPerfect_iff_transformOver_preserves_of_isRelativelyPerfect_tfae (h312 :=
       Section6.perfOfTensorPointBoundedStatement_holds B S hS)
       (h08H4 := pseudoCoherentPullback B S hS)
-      (h08IK := tag08IK B S hS) (h08IKp := properness08IK B S hS) (hPq := perfectQcoh B S hS)
-      (h08HP := tag08HP B S hS) (h073B := tag073B B S hS)
-      (hqcs := openSubspaceQuasiCompact B S hS) (hiso := coherentOfIso B S hS)
+      (h08IKp := properness08IK B S hS)
       (hle := tensorIsLE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
       (hN := properNoetherian B S hS) (h08GK := properness08GK B S hS)
       (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-      (h08FAb := tag08FABound B S hS) (h08IN := tag08IN B S hS)
+      (h08IN := tag08IN B S hS)
       (hO := structureSheafQcoh B S hS) (hLE := affinePushforwardLE B S hS)
       (hGE := pushforwardGE B S hS) (hGEt := perfectTensorGE B S hS)
-      (hLEt := perfectTensorLE B S hS) (hpp := perfectPullback B S hS)
-      (h13 := isRelativelyPerfect_tfae_unconditional B S hS) (h08F3 := tag08F3 B S hS)
-      (hsum := supportedDirectSums B S hS) (h0GFD := tag0GFD B S hS) (I := stepInputs B S hS)
-      (hPQs := perfectQcohSupported B S hS) (h54 :=
+      (hLEt := perfectTensorLE B S hS)
+      (h13 := isRelativelyPerfect_tfae_unconditional B S hS)
+      (h54 :=
           boxObjIsCompactGeneratorQcStatement_holds_unconditional)
-      (h08I3 := tag08I3Perfect B S hS)
-      (hsuppT := supportTriangulated B S hS) (h0AEC := tag0AEC B S hS) (h0AED := tag0AED B S hS)
-      (h09M8 := tag09M8 B S hS) (h09JB := tag09JB B S hS) (h073B2 := tag073BTwo B S hS)
-      (hsrc := quasiCompactSource B S hS)
+      (h09JB := tag09JB B S hS)
 
 /-- **Proposition 6.8, (2) ⟹ (1)** (`prop:preservation_of_dbcoh`), unconditional:
 `isRelativelyPerfect_of_transformOver_preserves_dbCoh_of_isRelativelyPerfectTFAE` with Theorem 1.3
@@ -225,13 +213,11 @@ theorem isRelPerfOverFst_of_closedPoints (hZ : B.Contains (⊤_ Scheme.{u}))
           properness08IK B S hS)
       (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
       (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-      (h08FAb := tag08FABound B S hS)
-      (hPq := perfectQcoh B S hS) (h08IN := tag08IN B S hS) (hO := structureSheafQcoh B S hS)
+      (h08IN := tag08IN B S hS) (hO := structureSheafQcoh B S hS)
       (hLE := affinePushforwardLE B S hS) (hGE := pushforwardGE B S hS)
       (hGEt := perfectTensorGE B S hS) (hLEt := perfectTensorLE B S hS)
-      (hF := flatBaseChange B S hS) (hpp := perfectPullback B S hS)
+      (hF := flatBaseChange B S hS)
       (h08H4 := pseudoCoherentPullback B S hS) (hN := properNoetherian B S hS)
-      (hqs := affineQuasiSeparatedYoneda B S hS)
     (hZ := hZ) (S' := S') (Y₁ := Y₁) (Y₂ := Y₂) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁)
       (hf₂ := hf₂) (hfl₂ := hfl₂) (K := K) (hK := hK) (h := h)
 
@@ -256,13 +242,11 @@ theorem isRelPerfOverSnd_of_closedPoints (hZ : B.Contains (⊤_ Scheme.{u}))
           properness08IK B S hS)
       (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
       (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-      (h08FAb := tag08FABound B S hS)
-      (hPq := perfectQcoh B S hS) (h08IN := tag08IN B S hS) (hO := structureSheafQcoh B S hS)
+      (h08IN := tag08IN B S hS) (hO := structureSheafQcoh B S hS)
       (hLE := affinePushforwardLE B S hS) (hGE := pushforwardGE B S hS)
       (hGEt := perfectTensorGE B S hS) (hLEt := perfectTensorLE B S hS)
-      (hF := flatBaseChange B S hS) (hpp := perfectPullback B S hS)
+      (hF := flatBaseChange B S hS)
       (h08H4 := pseudoCoherentPullback B S hS) (hN := properNoetherian B S hS)
-      (hqs := affineQuasiSeparatedYoneda B S hS)
     (hZ := hZ) (S' := S') (Y₁ := Y₁) (Y₂ := Y₂) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁)
       (hfl₁ := hfl₁) (hf₂ := hf₂) (K := K) (hK := hK) (h := h)
 
@@ -327,23 +311,20 @@ theorem tfae_isRelPerfOverFst (hZ : B.Contains (⊤_ Scheme.{u}))
           IsSurjective B S hS t.hom ∧
           IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K)] :=
   Dbcoh.isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae
-      (hempty := supportEmpty B S hS) (h08FAb := tag08FABound B S hS)
-      (h08IR := tag08IR B S hS) (h08IN := tag08IN B S hS) (h073B := tag073B B S hS)
-      (h073B2 := tag073BTwo B S hS) (hsrc := quasiCompactSource B S hS)
+      (h08IR := tag08IR B S hS) (h08IN := tag08IN B S hS)
       (h44 := quasiAffinePushReflectsBoundedStatement_unconditional hZ) (htor :=
           torIndependentOfFlat B S hS)
       (hsymm := torIndependentSymm B S hS) (hN := properNoetherian B S hS)
-      (hqs := affineQuasiSeparatedYoneda B S hS)
       (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
       (h312c := Section6.perfOfFibreBoundedSomeClosedStatement_holds B S hS)
       (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (h08IK :=
           properness08IK B S hS)
       (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
       (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-      (hPq := perfectQcoh B S hS) (hO := structureSheafQcoh B S hS)
+      (hO := structureSheafQcoh B S hS)
       (hLE := affinePushforwardLE B S hS) (hGE := pushforwardGE B S hS)
       (hGEt := perfectTensorGE B S hS) (hLEt := perfectTensorLE B S hS)
-      (hF := flatBaseChange B S hS) (hpp := perfectPullback B S hS)
+      (hF := flatBaseChange B S hS)
       (h08H4 := pseudoCoherentPullback B S hS)
     (hZ := hZ) (S' := S') (Y₁ := Y₁) (Y₂ := Y₂) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁)
       (hf₂ := hf₂) (hfl₂ := hfl₂) (K := K) (hK := hK)
@@ -374,23 +355,20 @@ theorem tfae_isRelPerfOverSnd (hZ : B.Contains (⊤_ Scheme.{u}))
           IsSurjective B S hS t.hom ∧
           IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K)] :=
   Dbcoh.isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae
-      (hempty := supportEmpty B S hS) (h08FAb := tag08FABound B S hS)
-      (h08IR := tag08IR B S hS) (h08IN := tag08IN B S hS) (h073B := tag073B B S hS)
-      (h073B2 := tag073BTwo B S hS) (hsrc := quasiCompactSource B S hS)
+      (h08IR := tag08IR B S hS) (h08IN := tag08IN B S hS)
       (h44 := quasiAffinePushReflectsBoundedStatement_unconditional hZ) (htor :=
           torIndependentOfFlat B S hS)
       (hsymm := torIndependentSymm B S hS) (hN := properNoetherian B S hS)
-      (hqs := affineQuasiSeparatedYoneda B S hS)
       (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
       (h312c := Section6.perfOfFibreBoundedSomeClosedStatement_holds B S hS)
       (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (h08IK :=
           properness08IK B S hS)
       (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
       (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-      (hPq := perfectQcoh B S hS) (hO := structureSheafQcoh B S hS)
+      (hO := structureSheafQcoh B S hS)
       (hLE := affinePushforwardLE B S hS) (hGE := pushforwardGE B S hS)
       (hGEt := perfectTensorGE B S hS) (hLEt := perfectTensorLE B S hS)
-      (hF := flatBaseChange B S hS) (hpp := perfectPullback B S hS)
+      (hF := flatBaseChange B S hS)
       (h08H4 := pseudoCoherentPullback B S hS)
     (hZ := hZ) (S' := S') (Y₁ := Y₁) (Y₂ := Y₂) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁)
       (hfl₁ := hfl₁) (hf₂ := hf₂) (K := K) (hK := hK)

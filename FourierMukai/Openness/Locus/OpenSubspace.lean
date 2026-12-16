@@ -23,7 +23,8 @@ For an algebraic space `X` and an open subset `W ⊆ |X|` (Stacks 03BZ):
   `|openSubspace W hW| = W` (`range_ptsMap_openSubspaceι`), an open immersion, hence flat;
 * `openSubspaceLift`: a morphism `t : Z ⟶ X` with `|t|(|Z|) ⊆ W` factors through it;
 * `isQuasiCompactSpace_openSubspace`: for `X` Noetherian it is quasi-compact (Stacks 04ZF: `|X|`
-  is a Noetherian topological space, so `W` is compact; `LP26.OpenSubspaceQuasiCompactInput`);
+  is a Noetherian topological space, so `W` is compact;
+  `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`);
 * `isAbsolutelyQuasiSeparated_openSubspace`: for `X` quasi-separated it is quasi-separated;
 * `isNoetherianSpace_openSubspace`: for `X` Noetherian it is Noetherian (Stacks 03E8, 0465);
 * `isOpenEmbedding_ptsMap_openSubspaceι`: `|openSubspace W hW| ⟶ |X|` is an open embedding
@@ -95,13 +96,15 @@ theorem openSubspaceLift_ι {Z : AlgebraicSpaces B S hS} (t : Z ⟶ X)
     (Subfunctor.lift_ι t.hom (range_le_openSubspaceOfPoints W t h))
 
 /-- An open subspace of a Noetherian algebraic space is quasi-compact (Stacks 04ZF: `|X|` is a
-Noetherian topological space; Stacks 06RV, `LP26.OpenSubspaceQuasiCompactInput`). -/
-theorem isQuasiCompactSpace_openSubspace (hqcO : LP26.OpenSubspaceQuasiCompactInput B S hS)
+Noetherian topological space; Stacks 06RV,
+`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`). -/
+theorem isQuasiCompactSpace_openSubspace
     (hZ : B.Contains (⊤_ Scheme.{u})) (hX : IsNoetherianSpace hZ X) :
     IsQuasiCompactSpace B S hS (openSubspace W hW).1 := by
   have : TopologicalSpace.NoetherianSpace (points B S hS X.1) :=
     noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B S hS X.1 X.2 hX.1 hX.2.2
-  refine hqcO X.2 (isOpenSubspace_openSubspaceOfPoints B S hS X.2 W hW) ?_
+  refine (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range B S hS) X.2
+    (isOpenSubspace_openSubspaceOfPoints B S hS X.2 W hW) ?_
   exact TopologicalSpace.NoetherianSpace.isCompact _
 
 /-- An open subspace of a quasi-separated algebraic space is quasi-separated. -/
@@ -114,10 +117,10 @@ theorem isAbsolutelyQuasiSeparated_openSubspace (hZ : B.Contains (⊤_ Scheme.{u
 /-- **An open subspace of a Noetherian algebraic space is Noetherian**: it is quasi-compact
 (`isQuasiCompactSpace_openSubspace`), quasi-separated, and locally Noetherian because every
 scheme étale over it is étale over `X` (Stacks 03E8, 0465; an open immersion is étale). -/
-theorem isNoetherianSpace_openSubspace (hqcO : LP26.OpenSubspaceQuasiCompactInput B S hS)
+theorem isNoetherianSpace_openSubspace
     (hZ : B.Contains (⊤_ Scheme.{u})) (hX : IsNoetherianSpace hZ X) :
     IsNoetherianSpace hZ (openSubspace W hW) :=
-  ⟨isQuasiCompactSpace_openSubspace W hW hqcO hZ hX,
+  ⟨isQuasiCompactSpace_openSubspace W hW hZ hX,
     isAbsolutelyQuasiSeparated_openSubspace W hW hZ hX.2.1,
     (exists_atlas_iff_forall_etale B S hS _ (fun V : Scheme.{u} => IsLocallyNoetherian V)
       (openSubspace W hW).2).2 fun V g hg =>

@@ -38,8 +38,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 (`isGE_push`, proved here from AxiomMath's left `t`-exactness of total right derived functors,
 `Stacks.DerivedFunctor.isGE_totalRightDerived_obj`, and `smallEtaleDerivedModulePushforwardIso`,
 both in the import closure), and Stacks 08FA (2) gives `N` with `Rf_*(D_qc ∩ D^{≤ c}) ⊆ D^{≤ c + N}`
-(`LP26.Tag08FABoundInput`; this is where `f` quasi-compact quasi-separated and `X` quasi-compact are
-used); `Rf_* D_qc ⊆ D_qc` is Stacks 08FA (1)
+(`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`; this is where `f` quasi-compact
+quasi-separated and `X` quasi-compact are used); `Rf_* D_qc ⊆ D_qc` is Stacks 08FA (1)
 (`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`).
 
 *Remark 4.2 (1).*  Take `A = 𝒪_X ∈ D^b_qc(X)`: `E ⊗^L Lf^*𝒪_X ≅ E ⊗^L 𝒪_Y ≅ E`.
@@ -57,11 +57,12 @@ finite Tor dimension) are not used in §4 and are not proved here.
 ## Assumptions
 
 AxiomMath theorems only, as tagged inputs:
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `LP26.Tag08FABoundInput` (4.3);
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj` (4.3);
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
-`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`, `LP26.SupportEmptyInput` (flat
-pullback);
+`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero` (flat pullback);
 `QuasiPerfect.StructureSheafQcohInput` (4.2 (1)).
 -/
 
@@ -176,14 +177,15 @@ end LeftTExact
 /-- **Lemma 4.3** (`lem:finite_coh_dim_implies_restriction_to_bounded`):
 `Rf_* D^b_qc(Y) ⊆ D^b_qc(X)` for `f : Y ⟶ X` quasi-compact and quasi-separated with `X`
 quasi-compact. -/
-theorem dbqc_push_of_isQuasiCompact_of_isQuasiSeparated (h08FAb :
-    LP26.Tag08FABoundInput B S hS)
+@[paper GL26 "lem:finite_coh_dim_implies_restriction_to_bounded"]
+theorem dbqc_push_of_isQuasiCompact_of_isQuasiSeparated
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y} (hE : Dbqc Y E) :
     Dbqc X ((push f).obj E) := by
   obtain ⟨⟨a, b, ha, hb⟩, hq⟩ := (Perfectness.dbqc_iff E).1 hE
-  obtain ⟨N, hN⟩ := h08FAb f hfqc hfqs hXqc
+  obtain ⟨N, hN⟩ := AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj f hfqc hfqs
+    hXqc
   exact (Perfectness.dbqc_iff _).2
     ⟨⟨a, b + N, isGE_push f E a ha, hN E hq b hb⟩,
       AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs E hq⟩
@@ -192,11 +194,10 @@ theorem dbqc_push_of_isQuasiCompact_of_isQuasiSeparated (h08FAb :
 morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces
 (`Duality.IsQcqsHom hZ f` and `X` quasi-compact): `Rf_* D^b_qc(Y) ⊆ D^b_qc(X)`. -/
 theorem dbqc_push_of_isQcqsHom
-    (h08FAb : LP26.Tag08FABoundInput B S hS)
     {hZ : B.Contains (⊤_ Scheme.{u})} {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : Duality.IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y}
     (hE : Dbqc Y E) : Dbqc X ((push f).obj E) :=
-  dbqc_push_of_isQuasiCompact_of_isQuasiSeparated h08FAb f hf.qc hf.qs hXqc hE
+  dbqc_push_of_isQuasiCompact_of_isQuasiSeparated f hf.qc hf.qs hXqc hE
 
 /-! ### Flat pullback and boundedness -/
 
@@ -214,9 +215,6 @@ theorem dbqc_pull_of_isFlat {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : I
       (Conservative.homologyPullIsoOfIsFlat f hf i E)⟩⟩,
         AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f E hq⟩
 
-variable (hempty : LP26.SupportEmptyInput B S hS)
-
-include hempty in
 /-- **Faithfully flat pullback reflects boundedness on `D_qc`** (GL26 Lemma 2.15,
 `lem:zero_object_via_covers`, last clause): for `f : Y ⟶ X` flat and surjective and
 `E ∈ D_qc(X)`, `Lf^*E ∈ D^b_qc(Y)` implies `E ∈ D^b_qc(X)`. -/
@@ -226,10 +224,10 @@ theorem dbqc_of_dbqc_pull {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsF
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, -⟩ := h
   exact ⟨⟨⟨a, fun i hi =>
       Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
-          hempty f hf hs E i (hE i) (ha i hi)⟩,
+          f hf hs E i (hE i) (ha i hi)⟩,
     ⟨b, fun i hi =>
       Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
-          hempty f hf hs E i (hE i) (hb i hi)⟩⟩, hE⟩
+          f hf hs E i (hE i) (hb i hi)⟩⟩, hE⟩
 
 end Flat
 

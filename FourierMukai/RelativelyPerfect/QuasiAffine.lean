@@ -51,9 +51,10 @@ stable under the truncations
 `isGE_of_isGE_obj` (`FourierMukai/RelativelyPerfect/Bounded.lean`), `Rp_*` reflects `D^{≤ n}` and
 `D^{≥ n}` on `D_qc(P)`.  GL26 says: "`Rf'_*` is conservative and `t`-exact".
 
-*Open immersion `j`.*  The counit `Lj^* Rj_* E ⟶ E` is invertible (`LP26.OpenImmersionCounitInput`)
-and `Lj^*` commutes with cohomology sheaves (`j` is étale), so `Rj_*E ∈ D^b_qc` gives
-`E ≅ Lj^*Rj_*E ∈ D^b_qc` (Stacks 08F4).  No hypothesis on `E`.
+*Open immersion `j`.*  The counit `Lj^* Rj_* E ⟶ E` is invertible
+(`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`) and `Lj^*` commutes
+with cohomology sheaves (`j` is étale), so `Rj_*E ∈ D^b_qc` gives `E ≅ Lj^*Rj_*E ∈ D^b_qc` (Stacks
+08F4).  No hypothesis on `E`.
 
 *Factorization.*  `R(j ≫ p)_* ≅ Rp_* Rj_*` (Stacks 0D6E) and `Rj_*E ∈ D_qc(P)` (Stacks 08FA).
 
@@ -70,7 +71,7 @@ AxiomMath theorems only, as tagged inputs:
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `QuasiPerfect.QcohTruncLEInput`, `AffinePushIsLEInput`,
 `AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`,
-`LP26.OpenImmersionCounitInput`.
+`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`.
 -/
 
 noncomputable section
@@ -198,17 +199,19 @@ theorem pushReflectsBounded_of_isAffineHom
 /-! ### Open immersions -/
 
 /-- **`Rj_*` reflects boundedness for `j` an open immersion**: `E ≅ Lj^* Rj_* E`
-(`LP26.OpenImmersionCounitInput`) and `Lj^*` preserves `D^b_qc` (`j` is étale).  For every
-`E ∈ D(𝒪_Y)`. -/
+(`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`) and `Lj^*` preserves
+`D^b_qc` (`j` is étale).  For every `E ∈ D(𝒪_Y)`. -/
 theorem pushReflectsBounded_of_isOpenImmersion
-    (hcounit : LP26.OpenImmersionCounitInput B S hS) {Y P : AlgebraicSpaces B S hS} (j : Y ⟶ P)
+    {Y P : AlgebraicSpaces B S hS} (j : Y ⟶ P)
     (hj : IsOpenImmersion B S hS j.hom) : PushReflectsBounded j := by
   intro E _ h
   have hét := isEtale_of_isOpenImmersion B S hS hj
   have := LP26.mono_of_isOpenImmersion j hj
   have : IsIso ((pullPushAdj j).counit.app E) :=
     LP26.isIso_pullPushAdj_counit_app j hét E
-      (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (hcounit j hét) E)
+      (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _
+        ((AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono B S hS) j hét)
+        E)
   refine Perfectness.dbqc_of_iso (asIso ((pullPushAdj j).counit.app E)) ?_
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hq⟩ := h
   exact ⟨⟨⟨a, fun i hi => LP26.isZero_homology_pull_of_isEtale j hét _ i (ha i hi)⟩,
@@ -227,7 +230,7 @@ factorization is proved in `FourierMukaiFull`, which gives GL26's Lemma 4.4
 theorem pushReflectsBounded_comp_of_factorization
     (htr : QuasiPerfect.QcohTruncLEInput B S hS)
     (hle : AffinePushIsLEInput B S hS)
-    (hcounit : LP26.OpenImmersionCounitInput B S hS) {Y P X : AlgebraicSpaces B S hS}
+    {Y P X : AlgebraicSpaces B S hS}
     (j : Y ⟶ P) (p : P ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
     (hjqc : IsQuasiCompact B S hS j.hom) (hp : IsAffineHom B S hS p.hom) :
     PushReflectsBounded (j ≫ p) := by
@@ -237,7 +240,7 @@ theorem pushReflectsBounded_comp_of_factorization
       (LP26.isQuasiSeparated_of_isOpenImmersion j hj) E hE
   have h₁ : Dbqc X ((push p).obj ((push j).obj E)) :=
     Perfectness.dbqc_of_iso ((smallEtaleDerivedPushforwardCompIso B S hS j p).app E).symm h
-  exact pushReflectsBounded_of_isOpenImmersion hcounit j hj E hE
+  exact pushReflectsBounded_of_isOpenImmersion j hj E hE
     (pushReflectsBounded_of_isAffineHom htr hle p hp _ hqc h₁)
 
 end RelativeFM.Spaces.RelPerfect

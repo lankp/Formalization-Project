@@ -10,7 +10,9 @@ import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 import FourierMukai.Mates.TorConverse
 import FourierMukai.RelativelyPerfect.Locality
 import FourierMukai.AlgebraicSpace.Conservative.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukaiSpaces
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Mates.EssentiallyDenseAffine
 import FourierMukai.Mates.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
@@ -103,8 +105,8 @@ abbrev spMk (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
 quasi-separated (Stacks 073B, `BoxGeneration.pullback_isQcqs` with its inputs discharged). -/
 theorem isQcqs_pullback {Y₁ Y₂ T : Sp B S hS hZ} (f₁ : Y₁ ⟶ T) (f₂ : Y₂ ⟶ T) :
     IsQcqs hZ (pullback f₁.hom f₂.hom) :=
-  BoxGeneration.pullback_isQcqs f₁.hom f₂.hom hZ (tag073B B S hS) (tag073BTwo B S hS)
-    (quasiCompactSource B S hS) T.property.2 Y₁.property.1 Y₁.property.2 Y₂.property.1
+  BoxGeneration.pullback_isQcqs f₁.hom f₂.hom hZ
+    T.property.2 Y₁.property.1 Y₁.property.2 Y₂.property.1
     Y₂.property.2
 
 /-- The fibre product of two morphisms of `Sp`, as an object of `Sp`. -/
@@ -115,7 +117,7 @@ abbrev spPullback {Y₁ Y₂ T : Sp B S hS hZ} (f₁ : Y₁ ⟶ T) (f₂ : Y₂ 
 theorem isQcqs_representedSpace (T₀ : BigFppfOver B S hS)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     IsQcqs hZ (Supported.representedSpace T₀) :=
-  have h := Supported.nonVacuity_affine_univ (affineQuasiSeparatedYoneda B S hS) hZ T₀ hT₀
+  have h := Supported.nonVacuity_affine_univ hZ T₀ hT₀
   ⟨h.1, h.2.1⟩
 
 /-- A base change of a separated morphism of algebraic spaces is separated (Stacks 03KL (1)):
@@ -228,7 +230,7 @@ unconditional: `Spaces.Mates.essentialDensity` with its inputs proved. -/
 theorem essentialDensity_unconditional :
     EssentialDensityStatement (S := S) (hS := hS) hZ :=
   essentialDensity hZ (tag08IR B S hS) (compIsoAgree B S hS) (torIndependentOfFlat B S hS)
-    (torIndependentSymm B S hS) (supportEmpty B S hS)
+    (torIndependentSymm B S hS)
 
 section Square
 

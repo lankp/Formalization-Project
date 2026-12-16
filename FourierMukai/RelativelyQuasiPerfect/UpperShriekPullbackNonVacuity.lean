@@ -43,9 +43,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `f = 𝟙`, the morphism satisfies `IsQcqsHom`, a coherator of `X` exists, and `B = 0 ∈ D_qc(X)` is
 perfect; so all hypotheses of `isIso_tensorComparisonQc_of_perf` (and of `Mates.exactPairingDqc`)
 hold. -/
-theorem isIso_tensorComparisonQc_of_perf_nonVacuity (hqsA : Supported.AffineQuasiSeparatedInput B S
-    hS)
-    (hqcI : Statements.IsQuasiCompactOfIsIsoInput B S hS) (h0CR4 : Tag0CR4Input B S hS)
+theorem isIso_tensorComparisonQc_of_perf_nonVacuity
+    (hqcI : Statements.IsQuasiCompactOfIsIsoInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     IsQcqsHom hZ (𝟙 (Supported.representedSpace T₀)) ∧
@@ -54,7 +53,7 @@ theorem isIso_tensorComparisonQc_of_perf_nonVacuity (hqsA : Supported.AffineQuas
         Nonempty ((Dqc (Supported.representedSpace T₀)).ι ⊣ Q)) ∧
       Perf (Supported.representedSpace T₀) (zeroQc (Supported.representedSpace T₀)).obj := by
   obtain ⟨hqc, hqs, h1, h2, -⟩ :=
-      isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity hqsA hqcI h0CR4 hZ T₀
+      isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity hqcI hZ T₀
       hT₀
   exact ⟨h1, h2, Perf_of_isZero (isZero_zero _)⟩
 

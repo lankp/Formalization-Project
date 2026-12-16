@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Duality.Inputs
 import FourierMukai.Statements.Notions
-import FourierMukai.WeakApproximability.AlgebraicSpace.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 
 /-!
 # The functors of GL26 §2.4 over algebraic spaces: `(Sp/S)_{Noeth,sep,fp}`, `f^×`, `f^!`
@@ -51,7 +51,7 @@ Guisado Villalgordo–Lank (GL26), §2.4 (`sec:duality`), subsections `sec:duali
 
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`, `Tag0E55Input` and
-`LP26.QuasiCompactSourceInput`
+`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`
 (the source of a quasi-compact morphism to a quasi-compact space is quasi-compact), each an
 AxiomMath theorem.  Separated morphisms are quasi-separated and a quasi-separated morphism into a
 quasi-separated space has quasi-separated source: AxiomMath theorems in the import closure
@@ -125,14 +125,15 @@ variable {hZ} in
 /-- The proper part `p : Y' ⟶ X` of a compactification satisfies the hypotheses of Stacks 0E55
 when `X` is quasi-compact and quasi-separated: `p` is quasi-compact (it is of finite type) and
 quasi-separated (it is separated, Stacks 03KK), so `Y'` is quasi-compact
-(`QuasiCompactSourceInput`) and quasi-separated. -/
-theorem Compactification.isQcqsHom_p (hqcs : LP26.QuasiCompactSourceInput B S hS)
+(`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`) and quasi-separated. -/
+theorem Compactification.isQcqsHom_p
     {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     IsQcqsHom hZ c.p :=
   have hpqs : IsQuasiSeparated B S hS c.p.hom :=
     isQuasiSeparated_of_isSeparated B S hS c.isProper_p.1
-  ⟨hqcs X.2 hXqc c.p.hom c.isProper_p.2.1.2,
+  ⟨(AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) X.2 hXqc c.p.hom
+    c.isProper_p.2.1.2,
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ c.space.2 hXqs hpqs, hXqs,
     c.isProper_p.2.1.2, hpqs⟩
 
@@ -192,7 +193,7 @@ end UpperTimes
 
 /-! ### `f^!` -/
 
-variable (h0E55 : Tag0E55Input B S hS) (hqcs : LP26.QuasiCompactSourceInput B S hS)
+variable (h0E55 : Tag0E55Input B S hS)
 
 variable {hZ} in
 /-- **`f^! := Lj^* ∘ p^×`** (GL26 `sec:duality_functors`, Neeman's Construction 9.4) for a
@@ -201,6 +202,6 @@ the functor `D_qc(X) ⥤ D_qc(Y)`, `E ↦ Lj^*(p^× E)`. -/
 def upperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     (Dqc X).FullSubcategory ⥤ (Dqc Y).FullSubcategory :=
-  upperTimes h0E55 c.p (c.isQcqsHom_p hqcs hXqc hXqs) ⋙ pullQc c.j
+  upperTimes h0E55 c.p (c.isQcqsHom_p hXqc hXqs) ⋙ pullQc c.j
 
 end RelativeFM.Spaces.Duality

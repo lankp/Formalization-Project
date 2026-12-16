@@ -32,8 +32,9 @@ CLAUDE.md, verification step 5: every hypothesis-carrying notion the headline st
   closed and the zero object lies in `D^b_{coh,Z}` (`dbCohSupported_of_isZero`).
   `nonVacuity_dbCohSupported_push_of_isProper`.
 * **Lemma 6.13** (`isRelPerfOver_and_isZero_fibreTransform_of_notMem`): for the zero kernel,
-  `Supp(K) = ∅` (`supp_eq_empty_of_isZero`, from `LP26.SupportEmptyInput`), so every point `p` of
-  the base and every representative of it satisfy the hypothesis.
+  `Supp(K) = ∅` (`supp_eq_empty_of_isZero`, from
+  `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`), so every point `p` of the base and
+  every representative of it satisfy the hypothesis.
   `nonVacuity_isRelPerfOver_and_isZero_fibreTransform_of_notMem`.  (Points of `|S'|` have
   representatives: `Statements.Representative.exists_represents`.)
 
@@ -75,7 +76,8 @@ CLAUDE.md, verification step 5: every hypothesis-carrying notion the headline st
 
 The inputs `Statements.Tag06LTInput`, `IsQuasiCompactOfIsIsoInput`,
 `UniversallyClosedOfIsIsoInput`, `IsFlatIdInput`, `AffineQuasiSeparatedInput`
-(`FourierMukai/Statements/Inputs.lean`) and `LP26.SupportEmptyInput` are used only here.
+(`FourierMukai/Statements/Inputs.lean`) and
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero` are used only here.
 -/
 
 noncomputable section
@@ -93,10 +95,12 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- The support of a zero object is empty (Stacks 04K5, `LP26.SupportEmptyInput`). -/
-theorem supp_eq_empty_of_isZero (hempty : LP26.SupportEmptyInput B S hS)
+/-- The support of a zero object is empty (Stacks 04K5,
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`). -/
+theorem supp_eq_empty_of_isZero
     {X : AlgebraicSpaces B S hS} {E : D B S hS X} (hE : IsZero E) : supp X E = ∅ :=
-  Set.iUnion_eq_empty.2 fun j => (hempty X _).2 (isZero_homology_of_isZero hE j)
+  Set.iUnion_eq_empty.2 fun j => ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S
+    hS) X _).2 (isZero_homology_of_isZero hE j)
 
 /-- A zero object lies in `D^b_{coh,Z}(X)` for `Z = |X|`. -/
 theorem dbCohSupported_of_isZero {X : AlgebraicSpaces B S hS} {E : D B S hS X} (hE : IsZero E) :
@@ -163,12 +167,11 @@ theorem nonVacuity_transformOver_preserves_dbCoh_of_isZero {S' Y₁ Y₂ : Algeb
 /-- **Non-vacuity of Lemma 6.13**: for a zero kernel `K`, every representative `x` of every point
 satisfies the hypothesis `[x] ∉ (f₁ ∘ p₁)(Supp(K))` (`p₁ = pullback.fst f₁ f₂`), since
 `Supp(K) = ∅`. -/
-theorem nonVacuity_isRelPerfOver_and_isZero_fibreTransform_of_notMem (hempty :
-    LP26.SupportEmptyInput B S hS)
+theorem nonVacuity_isRelPerfOver_and_isZero_fibreTransform_of_notMem
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     {K : D B S hS (pullback f₁ f₂)} (hK : IsZero K) (x : Representative S') :
     x.point ∉ ptsMap (pullback.fst f₁ f₂ ≫ f₁) '' supp _ K := by
-  rw [supp_eq_empty_of_isZero hempty hK, Set.image_empty]
+  rw [supp_eq_empty_of_isZero hK, Set.image_empty]
   exact Set.notMem_empty _
 
 /-- **A faithfully flat morphism exists**: the identity of an algebraic space is flat

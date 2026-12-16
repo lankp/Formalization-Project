@@ -3,7 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.AlgebraicSpace.Conservative.Flat
-import FourierMukai.WeakApproximability.AlgebraicSpace.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentModulePullback
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentSectionApproximation
 
@@ -63,7 +63,8 @@ chart, AxiomMath's `SmallEtale`), the form of AxiomMath's 07UB.  A morphism
 
 AxiomMath theorems: `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
-`LP26.SupportEmptyInput`, `LP26.CoherentOfIsoInput`.
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`,
+`Stacks.SheafOfModules.isCoherentOnSite_of_iso`.
 
 ## Non-vacuity
 
@@ -93,8 +94,6 @@ cohomology sheaves. -/
 abbrev DbCohH (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
   DerivedCategoryB.derivedCategoryBBounded (coh X)
 
-variable (hiso : LP26.CoherentOfIsoInput B S hS)
-
 section Pull
 
 variable {V Y : AlgebraicSpaces B S hS} (t : V ⟶ Y)
@@ -113,7 +112,7 @@ theorem isZero_homology_pull_of_isFlat (E : D B S hS Y) (n : ℤ)
   exact ((modulePullback B S hS t).map_isZero h).of_iso
     (Conservative.homologyPullIsoOfIsFlat t ht n E)
 
-include hiso ht in
+include ht in
 /-- For `t : V ⟶ Y` flat with `V` locally Noetherian, if `Hⁿ(E)` is coherent then `Hⁿ(Lt^*E)` is
 coherent (Stacks 07UB; AxiomMath's `isCoherent_modulePullback_of_hasEtaleLocalProperty`). -/
 theorem coh_homology_pull_of_isFlat
@@ -128,9 +127,9 @@ theorem coh_homology_pull_of_isFlat
       { toIsQuasicoherentOnSite := h.1, toIsCoherentOnSite := h.2 }
   let e := (Conservative.homologyPullIsoOfIsFlat t ht n E).symm
   exact ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso e hc.toIsQuasicoherentOnSite,
-    hiso V e hc.toIsCoherentOnSite⟩
+    Stacks.SheafOfModules.isCoherentOnSite_of_iso e hc.toIsCoherentOnSite⟩
 
-include hiso ht in
+include ht in
 /-- **Stacks 07UB for `D^+_coh`, pullback**: for `t : V ⟶ Y` flat with `V` locally Noetherian,
 `Lt^*` maps `D^+_coh(Y)` into `D^+_coh(V)`. -/
 theorem dplusCoh_pull_of_isFlat
@@ -138,9 +137,9 @@ theorem dplusCoh_pull_of_isFlat
     {E : D B S hS Y} (hE : DplusCoh Y E) : DplusCoh V ((pull t).obj E) := by
   obtain ⟨⟨n₀, h₀⟩, hc⟩ := hE
   exact ⟨⟨n₀, fun n hn => isZero_homology_pull_of_isFlat t ht E n (h₀ n hn)⟩,
-    fun n => coh_homology_pull_of_isFlat hiso t ht hV E n (hc n)⟩
+    fun n => coh_homology_pull_of_isFlat t ht hV E n (hc n)⟩
 
-include hiso ht in
+include ht in
 /-- **Stacks 07UB for `D^b_coh`, pullback**: for `t : V ⟶ Y` flat with `V` locally Noetherian,
 `Lt^*` maps `D^b_coh(Y)` into `D^b_coh(V)`. -/
 theorem dbCohH_pull_of_isFlat
@@ -149,17 +148,17 @@ theorem dbCohH_pull_of_isFlat
   obtain ⟨⟨⟨n₀, h₀⟩, ⟨n₁, h₁⟩⟩, hc⟩ := hE
   exact ⟨⟨⟨n₀, fun n hn => isZero_homology_pull_of_isFlat t ht E n (h₀ n hn)⟩,
       ⟨n₁, fun n hn => isZero_homology_pull_of_isFlat t ht E n (h₁ n hn)⟩⟩,
-    fun n => coh_homology_pull_of_isFlat hiso t ht hV E n (hc n)⟩
+    fun n => coh_homology_pull_of_isFlat t ht hV E n (hc n)⟩
 
 end Pull
 
 section Descent
 
-variable (hempty : LP26.SupportEmptyInput B S hS)
+variable
   (Y : AlgebraicSpaces B S hS) (U : SmallEtale B S hS Y.1)
   (hsurj : IsSurjective B S hS U.1.hom)
 
-include hempty hsurj in
+include hsurj in
 /-- For an étale scheme chart `t : U ⟶ Y` surjective on points and `E ∈ D_qc(Y)`,
 `Hⁿ(Lt^*E) = 0` implies `Hⁿ(E) = 0` (Lemma 2.15). -/
 theorem isZero_homology_of_pull_chart (E : D B S hS Y) (hE : Dqc Y E) (n : ℤ)
@@ -167,11 +166,11 @@ theorem isZero_homology_of_pull_chart (E : D B S hS Y) (hE : Dqc Y E) (n : ℤ)
       (Space.Modules.{u, u} B S hS (chartSpace B S hS Y U).1 (chartSpace B S hS Y U).2) n).obj
         ((pull (chartToSpace B S hS Y U)).obj E))) :
     IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) n).obj E) :=
-  Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective hempty
+  Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
       (chartToSpace B S hS Y U)
     (isFlat_of_isEtale B S hS (isEtale_chartToSpace B S hS Y U)) hsurj E n (hE n) h
 
-include hiso hsurj in
+include hsurj in
 /-- For `Y` locally Noetherian, an étale scheme chart `t : U ⟶ Y` surjective on points and
 `E ∈ D_qc(Y)`, if `Hⁿ(Lt^*E)` is coherent then `Hⁿ(E)` is coherent (Stacks 07UB (5); AxiomMath's
 `isCoherent_of_isCoherent_etaleModulePullback_chartToSpace`). -/
@@ -191,10 +190,10 @@ theorem coh_homology_of_pull_chart
       ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) n).obj E)
   have hc := isCoherent_of_isCoherent_etaleModulePullback_chartToSpace B S hS Y U hsurj _ (hE n)
     { toIsQuasicoherentOnSite := SheafOfModules.IsQuasicoherentOnSite.of_iso e h.1
-      toIsCoherentOnSite := hiso _ e h.2 }
+      toIsCoherentOnSite := Stacks.SheafOfModules.isCoherentOnSite_of_iso e h.2 }
   exact ⟨hc.toIsQuasicoherentOnSite, hc.toIsCoherentOnSite⟩
 
-include hiso hsurj hempty in
+include hsurj in
 /-- **Stacks 07UB for `D^+_coh`, descent**: for `Y` locally Noetherian, an étale scheme chart
 `t : U ⟶ Y` surjective on points and `E ∈ D_qc(Y)`, if `Lt^*E ∈ D^+_coh(U)` then
 `E ∈ D^+_coh(Y)`. -/
@@ -204,11 +203,11 @@ theorem dplusCoh_of_pull_chart
     (h : DplusCoh (chartSpace B S hS Y U) ((pull (chartToSpace B S hS Y U)).obj E)) :
     DplusCoh Y E := by
   obtain ⟨⟨n₀, h₀⟩, hc⟩ := h
-  exact ⟨⟨n₀, fun n hn => isZero_homology_of_pull_chart hempty Y U hsurj E hE n
+  exact ⟨⟨n₀, fun n hn => isZero_homology_of_pull_chart Y U hsurj E hE n
       (h₀ n hn)⟩,
-    fun n => coh_homology_of_pull_chart hiso Y U hsurj hY E hE n (hc n)⟩
+    fun n => coh_homology_of_pull_chart Y U hsurj hY E hE n (hc n)⟩
 
-include hiso hsurj hempty in
+include hsurj in
 /-- **Stacks 07UB for `D^b_coh`, descent**: for `Y` locally Noetherian, an étale scheme chart
 `t : U ⟶ Y` surjective on points and `E ∈ D_qc(Y)`, if `Lt^*E ∈ D^b_coh(U)` then
 `E ∈ D^b_coh(Y)`. -/
@@ -218,11 +217,11 @@ theorem dbCohH_of_pull_chart
     (h : DbCohH (chartSpace B S hS Y U) ((pull (chartToSpace B S hS Y U)).obj E)) :
     DbCohH Y E := by
   obtain ⟨⟨⟨n₀, h₀⟩, ⟨n₁, h₁⟩⟩, hc⟩ := h
-  exact ⟨⟨⟨n₀, fun n hn => isZero_homology_of_pull_chart hempty Y U hsurj E hE n
+  exact ⟨⟨⟨n₀, fun n hn => isZero_homology_of_pull_chart Y U hsurj E hE n
         (h₀ n hn)⟩,
-      ⟨n₁, fun n hn => isZero_homology_of_pull_chart hempty Y U hsurj E hE n
+      ⟨n₁, fun n hn => isZero_homology_of_pull_chart Y U hsurj E hE n
         (h₁ n hn)⟩⟩,
-    fun n => coh_homology_of_pull_chart hiso Y U hsurj hY E hE n (hc n)⟩
+    fun n => coh_homology_of_pull_chart Y U hsurj hY E hE n (hc n)⟩
 
 end Descent
 

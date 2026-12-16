@@ -3,6 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
+import FourierMukai.Mates.ThetaPasting
 
 /-!
 # GL26 Lemma 7.21 (2), abstractly: the `^*`-`^×` base change map of a horizontal pasting
@@ -25,8 +26,16 @@ respect to `Rf_* ⊣ f^×`; by Lemma 7.17 (1), `θ_rect⁻¹` is the pasting of 
 mates commute with pasting (the part of Lemma 7.8 used: Mathlib's `mateEquiv_vcomp`, together with
 `mateEquiv_whisker`).
 
-Nothing is assumed.  The geometric form, for `D_qc` of quasi-compact quasi-separated algebraic
-spaces, is in `FourierMukai/Mates/BaseChange.lean`.
+The analogue for vertical pasting, **Remark 7.22 (2)** (`rem:hor_pasting_beta2`, Stacks 0E5E), in
+the same setting: for squares `s`, `t` composed along `p₁ ≫ p₂` and `p'₁ ≫ p'₂`, with right
+adjoints of the four `R(-)_*` and of the two composites, `β` of the composite is the pasting of
+`β_t` and `β_s` under `(p₁ ≫ p₂)^× ≅ p₁^× p₂^×`, the conjugate of `R(p₁ ≫ p₂)_* ≅ Rp₂_* Rp₁_*`
+(`beta_horiz_comp`).  Proof: Mathlib's `mateEquiv_hcomp` (mates of composite adjunctions), with
+`conjugateEquiv_mateEquiv_vcomp` and `mateEquiv_conjugateEquiv_vcomp` for the composition
+isomorphisms, and Remark 7.18 (2) inverted (`inv_theta_horiz_comp`).
+
+Nothing is assumed.  The geometric form of Lemma 7.21 (2), for `D_qc` of quasi-compact
+quasi-separated algebraic spaces, is in `FourierMukai/Mates/BaseChange.lean`.
 
 ## Non-vacuity
 
@@ -97,6 +106,62 @@ theorem beta_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
   rw [hV]
   ext x
   simp [TwoSquare.vComp]
+
+section PushPasting
+
+variable {X₁' X₁ Z₁' Z₁ Z₂' Z₂ : S} {p'₁ : X₁' ⟶ Z₁'} {q'₁ : X₁' ⟶ X₁} {q₁ : Z₁' ⟶ Z₁}
+  {p₁ : X₁ ⟶ Z₁} {p'₂ : Z₁' ⟶ Z₂'} {q₂ : Z₂' ⟶ Z₂} {p₂ : Z₁ ⟶ Z₂}
+
+/-- The inverse of the base change map of a pasting in the `p`-direction is the pasting of the
+inverses, up to the composition isomorphisms of `R(-)_*` (Remark 7.18 (2), inverted). -/
+lemma inv_theta_horiz_comp (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q₁ q₂ p₂)
+    [IsIso (P.theta s)] [IsIso (P.theta t)] [IsIso (P.theta (s.horiz_comp t))] :
+    inv (P.theta (s.horiz_comp t)) =
+      (TwoSquare.whiskerRight
+        (TwoSquare.vComp
+          (inv (P.theta s) : TwoSquare (P.pull q'₁) (P.push p₁) (P.push p'₁) (P.pull q₁))
+          (inv (P.theta t) : TwoSquare (P.pull q₁) (P.push p₂) (P.push p'₂) (P.pull q₂)))
+        (P.pushComp p'₁ p'₂).hom).whiskerLeft (P.pushComp p₁ p₂).inv := by
+  apply IsIso.inv_eq_of_hom_inv_id
+  rw [P.theta_horiz_comp s t]
+  ext x
+  simp [TwoSquare.hComp, TwoSquare.vComp]
+
+variable {Cp₁ : P.obj Z₁ ⥤ P.obj X₁} {Cp₂ : P.obj Z₂ ⥤ P.obj Z₁}
+  {Cp'₁ : P.obj Z₁' ⥤ P.obj X₁'} {Cp'₂ : P.obj Z₂' ⥤ P.obj Z₁'}
+  {Cpp : P.obj Z₂ ⥤ P.obj X₁} {Cpp' : P.obj Z₂' ⥤ P.obj X₁'}
+
+/-- **Remark 7.22 (2)** (`rem:hor_pasting_beta2`), abstractly: the analogue of Lemma 7.21 (2) for
+vertical pasting.  For squares `s` (`X₁' ⟶ X₁` over `Z₁' ⟶ Z₁`) and `t` (`Z₁' ⟶ Z₁` over
+`Z₂' ⟶ Z₂`) with invertible `θ_s`, `θ_t`, `θ_{s ⊞ t}`, composed along `p₁ ≫ p₂` and `p'₁ ≫ p'₂`,
+and right adjoints `Rp₁_* ⊣ p₁^×`, `Rp₂_* ⊣ p₂^×`, `Rp'₁_* ⊣ (p'₁)^×`, `Rp'₂_* ⊣ (p'₂)^×`,
+`R(p₁ ≫ p₂)_* ⊣ (p₁ ≫ p₂)^×`, `R(p'₁ ≫ p'₂)_* ⊣ (p'₁ ≫ p'₂)^×`: under
+`(p₁ ≫ p₂)^× ≅ p₁^× p₂^×` and `(p'₁ ≫ p'₂)^× ≅ (p'₁)^× (p'₂)^×`, the conjugates of
+`R(p₁ ≫ p₂)_* ≅ Rp₂_* Rp₁_*` and `R(p'₁ ≫ p'₂)_* ≅ Rp'₂_* Rp'₁_*`, the `^*`-`^×` base change map of
+the composite is the pasting `((p'₁)^× β_t) ∘ (β_s p₂^×)` of the two.  The geometric statement
+is this one for `D_qc` of quasi-compact quasi-separated algebraic spaces.
+
+Source statement: The analogous statement to \Cref{lem:upper_star_upper_cross_pastes_horizontally}
+for vertical pasting of fibered squares holds
+\cite[\href{https://stacks.math.columbia.edu/tag/0E5E}{Tag 0E5E}]{StacksProject}. -/
+@[paper GL26 "rem:hor_pasting_beta2" "abstract setting"]
+theorem beta_horiz_comp (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q₁ q₂ p₂)
+    (cp₁ : P.push p₁ ⊣ Cp₁) (cp₂ : P.push p₂ ⊣ Cp₂) (cp'₁ : P.push p'₁ ⊣ Cp'₁)
+    (cp'₂ : P.push p'₂ ⊣ Cp'₂) (cpp : P.push (p₁ ≫ p₂) ⊣ Cpp)
+    (cpp' : P.push (p'₁ ≫ p'₂) ⊣ Cpp')
+    [IsIso (P.theta s)] [IsIso (P.theta t)] [IsIso (P.theta (s.horiz_comp t))] :
+    P.beta (s.horiz_comp t) cpp cpp' =
+      whiskerRight (conjugateIsoEquiv (cp₁.comp cp₂) cpp (P.pushComp p₁ p₂)).inv (P.pull q'₁) ≫
+        TwoSquare.hComp (P.beta t cp₂ cp'₂) (P.beta s cp₁ cp'₁) ≫
+          whiskerLeft (P.pull q₂)
+            (conjugateIsoEquiv (cp'₁.comp cp'₂) cpp' (P.pushComp p'₁ p'₂)).hom := by
+  unfold beta
+  rw [P.inv_theta_horiz_comp s t, conjugateEquiv_mateEquiv_vcomp cpp (cp₁.comp cp₂) cpp',
+    mateEquiv_conjugateEquiv_vcomp (cp₁.comp cp₂) (cp'₁.comp cp'₂) cpp', mateEquiv_hcomp]
+  ext x
+  simp
+
+end PushPasting
 
 end RelativeFM.BaseChangeMates.PullPushData
 

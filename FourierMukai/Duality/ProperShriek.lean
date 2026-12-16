@@ -44,10 +44,16 @@ Let `f = p ∘ j`, `j : Y ⟶ Y'` an open immersion and `p : Y' ⟶ X` proper.
 AxiomMath theorems only, as tagged inputs:
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`, `Tag0E55Input`,
-`Tag04NXInput`, and from `FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`
-`QuasiCompactSourceInput`, `Tag073BInput`, `OpenImmersionCounitInput`, `EDSOfComplSubsetInput`,
-`Tag08GGUnitInput`, `PullbackDisjointInput`, `Tag0AFJInput`, `EtaleRestrictionSupportInput`, and
-`Supported.SupportTriangulatedInput`.
+`Tag04NXInput`, and
+`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`,
+`AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
+`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`,
+`AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset`,
+`AlgebraicGeometry.Space.isIso_unit_derivedRestrict_of_cohomologySupportedOn`,
+`AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint`,
+`AlgebraicGeometry.Space.derivedCategoryB_supportedModules_derivedPushforward`,
+`AlgebraicGeometry.Space.cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback`, and
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`.
 -/
 
 noncomputable section
@@ -88,8 +94,7 @@ private theorem homEquiv_map_eq {C D : Type*} [Category* C] [Category* D] {L : C
 
 /-- **Morphisms from `Rj_*M` to an object supported off the image of `j` vanish**, for `j` an
 open immersion with closed image (Stacks 08GG (1)(a), 0AFJ, 08GF). -/
-theorem hom_push_eq_zero (hEDS : EDSOfComplSubsetInput B S hS) (h08GGu : Tag08GGUnitInput B S hS)
-    (hdisj : PullbackDisjointInput B S hS) (h0AFJ : Tag0AFJInput B S hS)
+theorem hom_push_eq_zero
     (hj : IsOpenImmersion B S hS j.hom)
     (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom)))
     (M : D B S hS U)
@@ -102,18 +107,21 @@ theorem hom_push_eq_zero (hEDS : EDSOfComplSubsetInput B S hS) (h08GGu : Tag08GG
   have hVo := isOpenSubspace_openSubspaceOfPoints B S hS X.2 Wᶜ hcl.isOpen_compl
   have hrU := range_pointsMap_ι_openSubspaceOfPoints B S hS (F := X.1) W
   have hrV := range_pointsMap_ι_openSubspaceOfPoints B S hS (F := X.1) Wᶜ
-  have hsq := hEDS X.2 (openSubspaceOfPoints B S hS X.1 W) hUo hVo.1
+  have hsq := (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset B S hS) X.2
+    (openSubspaceOfPoints B S hS X.1 W) hUo hVo.1
     (openSubspaceOfPoints B S hS X.1 Wᶜ).ι hVo.2 (by rw [hrU, hrV])
   let v := edsEtaleMap hsq
   let adjv := etaleDerivedModuleAdjunction B S hS v (isEtale_edsEtaleMap hsq)
-  have hη : IsIso (adjv.unit.app N) := h08GGu hsq adjv N (by rwa [hrU])
+  have hη : IsIso (adjv.unit.app N) :=
+    AlgebraicGeometry.Space.isIso_unit_derivedRestrict_of_cohomologySupportedOn B S hS hsq adjv N
+      (by rwa [edsComplementPoints, hrU])
   -- `Rj_*M` is supported on the closed set `W`, which `|V|` misses.
   have hsupp : CohomologySupportedOn B S hS X.1 X.2 W ((push j).obj M) :=
-    push_supported h0AFJ W j hcl (fun i => by
+    push_supported W j hcl (fun i => by
       rw [hWdef, Set.preimage_range]
       exact Set.subset_univ _)
   have h0 : IsZero ((smallEtaleDerivedModulePullback B S hS v).obj ((push j).obj M)) :=
-    hdisj v W _ hsupp (by
+    AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint v W _ hsupp (by
       change Disjoint (Set.range (pointsMap B S hS _ (openSubspaceOfPoints B S hS X.1 Wᶜ).ι)) W
       rw [hrV]
       exact disjoint_compl_left)
@@ -130,17 +138,14 @@ theorem hom_push_eq_zero (hEDS : EDSOfComplSubsetInput B S hS) (h08GGu : Tag08GG
     exact e1.symm.trans e2
   exact (Iso.cancel_iso_hom_right φ 0 (@asIso _ _ _ _ _ hη)).1 hcomp
 
-variable (hcounit : OpenImmersionCounitInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
-  (hsuppT : SupportTriangulatedInput B S hS)
-
 /-- The adjunction `Lj^* ⊣ Rj_*` on `D(𝒪)` (`Spaces.pullPushAdj`, Stacks 07A6). -/
 abbrev pullPushModAdj : pull j ⊣ push j := pullPushAdj j
 
-include hcounit hres in
 /-- **The cone of the unit `E ⟶ Rj_*Lj^*E` is supported off the image of `j`**, for `j` an open
 immersion: its restriction to `U` vanishes, the counit `Lj^*Rj_* ⟶ 1` being invertible (`Rj_*`
-is fully faithful, `OpenImmersionCounitInput`), and an object whose restriction to `U` vanishes
-is supported off `|U|` (Stacks 08GF, `EtaleRestrictionSupportInput`). -/
+is fully faithful, `AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`), and
+an object whose restriction to `U` vanishes is supported off `|U|` (Stacks 08GF,
+`AlgebraicGeometry.Space.cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback`). -/
 theorem exists_triangle_unit (hj : IsOpenImmersion B S hS j.hom)
     (E : D B S hS X) :
     ∃ (C : D B S hS X)
@@ -150,7 +155,7 @@ theorem exists_triangle_unit (hj : IsOpenImmersion B S hS j.hom)
   obtain ⟨C, g, h, hT⟩ := Pretriangulated.distinguished_cocone_triangle
     ((pullPushModAdj j).unit.app E)
   refine ⟨C, g, h, hT, ?_⟩
-  have hff := pushFullyFaithful hcounit j hj
+  have hff := pushFullyFaithful j hj
   have := hff.full
   have := hff.faithful
   have hiso : IsIso ((pull j).map ((pullPushModAdj j).unit.app E)) := by
@@ -162,12 +167,9 @@ theorem exists_triangle_unit (hj : IsOpenImmersion B S hS j.hom)
   have hz : IsZero ((pull j).obj C) :=
     (Pretriangulated.Triangle.isZero₃_iff_isIso₁ _ ((pull j).map_distinguished _ hT)).2 hiso
   have hét := isEtale_of_isOpenImmersion B S hS hj
-  exact hres j hét C (hz.of_iso ((smallEtaleDerivedModulePullbackIsoEtale B S hS j hét).app C).symm)
+  exact (AlgebraicGeometry.Space.cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback B S
+    hS) j hét C (hz.of_iso ((smallEtaleDerivedModulePullbackIsoEtale B S hS j hét).app C).symm)
 
-variable (hEDS : EDSOfComplSubsetInput B S hS) (h08GGu : Tag08GGUnitInput B S hS)
-  (hdisj : PullbackDisjointInput B S hS) (h0AFJ : Tag0AFJInput B S hS)
-
-include hcounit hres hsuppT hEDS h08GGu hdisj h0AFJ in
 /-- **Composing with the unit `E ⟶ Rj_*Lj^*E` is a bijection on morphisms out of `Rj_*M`**, for
 `j` an open immersion with closed image: the cone of the unit and its desuspension are supported
 off the image of `j` (`exists_triangle_unit`), so morphisms from `Rj_*M` into them vanish
@@ -177,10 +179,10 @@ theorem bijective_comp_unit (hj : IsOpenImmersion B S hS j.hom)
     (M : D B S hS U)
     (E : D B S hS X) :
     Function.Bijective (fun φ : (push j).obj M ⟶ E => φ ≫ (pullPushModAdj j).unit.app E) := by
-  obtain ⟨C, g, h, hT, hC⟩ := exists_triangle_unit j hcounit hres hj E
+  obtain ⟨C, g, h, hT, hC⟩ := exists_triangle_unit j hj E
   have hC' : CohomologySupportedOn B S hS X.1 X.2 (Set.range (pointsMap B S hS U.1 j.hom))ᶜ
       (C⟦(-1 : ℤ)⟧) :=
-    ((isTriangulated_support hsuppT X
+    ((isTriangulated_support X
       (Set.range (pointsMap B S hS U.1 j.hom))ᶜ).toIsStableUnderShift.isStableUnderShiftBy
         (-1 : ℤ)).le_shift C hC
   constructor
@@ -192,12 +194,12 @@ theorem bijective_comp_unit (hj : IsOpenImmersion B S hS j.hom)
       rw [Preadditive.sub_comp, h12, sub_self]
     obtain ⟨k, hk⟩ := Pretriangulated.Triangle.coyoneda_exact₂ _
       (Pretriangulated.inv_rot_of_distTriang _ hT) (φ₁ - φ₂) h0
-    have hk0 : k = 0 := hom_push_eq_zero j hEDS h08GGu hdisj h0AFJ hj hcl M hC' k
+    have hk0 : k = 0 := hom_push_eq_zero j hj hcl M hC' k
     rw [hk0, zero_comp] at hk
     exact sub_eq_zero.1 hk
   · intro ψ
     obtain ⟨φ, hφ⟩ := Pretriangulated.Triangle.coyoneda_exact₂ _ hT ψ
-      (hom_push_eq_zero j hEDS h08GGu hdisj h0AFJ hj hcl M hC (ψ ≫ g))
+      (hom_push_eq_zero j hj hcl M hC (ψ ≫ g))
     exact ⟨φ, hφ.symm⟩
 
 /-- **`Rj_* ⊣ Lj^*` on `D(𝒪)`** for `j : U ⟶ X` an open immersion with closed image: the
@@ -205,9 +207,9 @@ bijection `Hom(Rj_*M, E) ≃ Hom(Rj_*M, Rj_*Lj^*E) ≃ Hom(M, Lj^*E)` (`bijectiv
 full faithfulness of `Rj_*`). -/
 def pushPullAdj (hj : IsOpenImmersion B S hS j.hom)
     (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom))) : push j ⊣ pull j :=
-  let hff := pushFullyFaithful hcounit j hj
+  let hff := pushFullyFaithful j hj
   let e := fun M E => Equiv.ofBijective _
-    (bijective_comp_unit j hcounit hres hsuppT hEDS h08GGu hdisj h0AFJ hj hcl M E)
+    (bijective_comp_unit j hj hcl M E)
   have he : ∀ M E (x : (push j).obj M ⟶ (push j).obj ((pull j).obj E)),
       (e M E).symm x ≫ (pullPushModAdj j).unit.app E = x := fun M E x =>
     Equiv.ofBijective_apply_symm_apply _ _ x
@@ -233,7 +235,7 @@ def pushQcPullQcAdj (hj : IsOpenImmersion B S hS j.hom)
     (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom)))
     (hjqc : IsQuasiCompact B S hS j.hom) (hjqs : IsQuasiSeparated B S hS j.hom) :
     pushQc j hjqc hjqs ⊣ pullQc j :=
-  (pushPullAdj j hcounit hres hsuppT hEDS h08GGu hdisj h0AFJ hj hcl).restrictFullyFaithful
+  (pushPullAdj j hj hcl).restrictFullyFaithful
     (Dqc U).fullyFaithfulι (Dqc X).fullyFaithfulι
     (ObjectProperty.liftCompιIso _ _ _).symm (ObjectProperty.liftCompιIso _ _ _).symm
 
@@ -246,7 +248,7 @@ def upperTimesIsoPullQc (hjq : IsQcqsHom hZ j) (hj : IsOpenImmersion B S hS j.ho
     (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom))) :
     upperTimes h0E55 j hjq ≅ pullQc j :=
   (upperTimesAdj h0E55 j hjq).rightAdjointUniq
-    (pushQcPullQcAdj j hcounit hres hsuppT hEDS h08GGu hdisj h0AFJ hj hcl hjq.qc hjq.qs)
+    (pushQcPullQcAdj j hj hcl hjq.qc hjq.qs)
 
 end OpenClosed
 
@@ -254,12 +256,8 @@ end OpenClosed
 
 section Lemma222
 
-variable (h0E55 : Tag0E55Input B S hS) (hqcs : QuasiCompactSourceInput B S hS)
-  (h04NX : Tag04NXInput B S hS) (h073B : Tag073BInput B S hS)
-  (hcounit : OpenImmersionCounitInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
-  (hsuppT : SupportTriangulatedInput B S hS) (hEDS : EDSOfComplSubsetInput B S hS)
-  (h08GGu : Tag08GGUnitInput B S hS) (hdisj : PullbackDisjointInput B S hS)
-  (h0AFJ : Tag0AFJInput B S hS)
+variable (h0E55 : Tag0E55Input B S hS)
+  (h04NX : Tag04NXInput B S hS)
 
 variable {hZ : B.Contains (⊤_ Scheme.{u})}
 
@@ -277,8 +275,8 @@ proper by Stacks 04NX (2), so its image is closed). -/
 def upperTimesIsoUpperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsQcqsHom hZ f)
     (hfp : IsProper B S hS f.hom) (c : Compactification f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) :
-    upperTimes h0E55 f hf ≅ upperShriek h0E55 hqcs c hXqc hf.tgtQs :=
-  have hpq := c.isQcqsHom_p hqcs hXqc hf.tgtQs
+    upperTimes h0E55 f hf ≅ upperShriek h0E55 c hXqc hf.tgtQs :=
+  have hpq := c.isQcqsHom_p hXqc hf.tgtQs
   have hjp : IsProper B S hS (c.j.hom ≫ c.p.hom) := by
     have := c.fac
     rw [← this] at hfp
@@ -289,16 +287,17 @@ def upperTimesIsoUpperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : 
     (isClosedMap_pointsMap_of_pullback_fst_id B S hS c.j.hom
       (hjprop.2.2 _ c.space.2 (𝟙 _))).isClosed_range
   have hjq : IsQcqsHom hZ c.j :=
-    ⟨hf.srcQc, hf.srcQs, hpq.srcQs, h073B hZ c.space.2 hpq.srcQs hf.srcQc c.j.hom,
+    ⟨hf.srcQc, hf.srcQs, hpq.srcQs, (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B
+      S hS) hZ c.space.2 hpq.srcQs hf.srcQc c.j.hom,
       isQuasiSeparated_of_isOpenImmersion c.j c.isOpenImmersion_j⟩
   have hjpq : IsQcqsHom hZ (c.j ≫ c.p) := by rw [c.fac]; exact hf
   upperTimesCongr h0E55 c.fac.symm hf hjpq ≪≫
     upperTimesCompIso h0E55 c.j c.p hjq hpq hjpq ≪≫
     Functor.isoWhiskerLeft (upperTimes h0E55 c.p hpq)
-      (upperTimesIsoPullQc c.j hcounit hres hsuppT hEDS h08GGu hdisj h0AFJ h0E55 hjq
+      (upperTimesIsoPullQc c.j h0E55 hjq
         c.isOpenImmersion_j hcl)
 
-include h04NX h073B hcounit hres hsuppT hEDS h08GGu hdisj h0AFJ in
+include h04NX in
 /-- **Lemma 2.22** (`lem:neeman187`): let `f : Y ⟶ X` be a 1-morphism of `(Sp/S)_{Noeth,sep,fp}`.
 If `f` is proper, there is a natural isomorphism `f^× ≅ f^!` on `D_qc`, for `f^! = Lj^* ∘ p^×`
 defined by any Nagata compactification `f = p ∘ j`. -/
@@ -306,9 +305,9 @@ theorem nonempty_upperTimes_iso_upperShriek_of_isProperHom {Y X : AlgebraicSpace
     X} (hf : IsNoethSepFpHom hZ f)
     (hfp : Statements.IsProperHom f) (c : Compactification f) :
     Nonempty (upperTimes h0E55 f hf.isQcqsHom ≅
-      upperShriek h0E55 hqcs c hf.noetherian_target.1 hf.noetherian_target.2.1) :=
-  ⟨upperTimesIsoUpperShriek h0E55 hqcs h04NX h073B hcounit hres hsuppT hEDS h08GGu
-    hdisj h0AFJ hf.isQcqsHom hfp c hf.noetherian_target.1⟩
+      upperShriek h0E55 c hf.noetherian_target.1 hf.noetherian_target.2.1) :=
+  ⟨upperTimesIsoUpperShriek h0E55 h04NX
+    hf.isQcqsHom hfp c hf.noetherian_target.1⟩
 
 end Lemma222
 

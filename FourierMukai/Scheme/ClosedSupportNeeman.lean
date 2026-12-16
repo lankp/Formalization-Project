@@ -280,12 +280,12 @@ noncomputable def idealSupportedPaperDataOfH0Cover
   G := G
   t := affineDZIdealStandardTStructure A I
   A := N
-  A_pos := hN
-  G_compact := hGc
-  G_paperGenerates := hGg
-  G_mem_le := hGle
-  hom_vanishing := hvan
-  exists_triangle := by
+  isWeakApproximationData.A_pos := hN
+  isWeakApproximationData.G_compact := hGc
+  isWeakApproximationData.G_paperGenerates := hGg
+  isWeakApproximationData.G_mem_le := hGle
+  isWeakApproximationData.hom_vanishing := hvan
+  isWeakApproximationData.exists_triangle := by
     intro F hF
     obtain ⟨E, f, hE, hEb, hEpi⟩ := hcover F hF
     let := hEpi
@@ -344,12 +344,12 @@ noncomputable def principalSupportedPaperDataOfH0Cover
   G := G
   t := Recollement.AssemblyM6.affineDZStandardTStructure A f
   A := N
-  A_pos := hN
-  G_compact := hGc
-  G_paperGenerates := hGg
-  G_mem_le := hGle
-  hom_vanishing := hvan
-  exists_triangle := by
+  isWeakApproximationData.A_pos := hN
+  isWeakApproximationData.G_compact := hGc
+  isWeakApproximationData.G_paperGenerates := hGg
+  isWeakApproximationData.G_mem_le := hGle
+  isWeakApproximationData.hom_vanishing := hvan
+  isWeakApproximationData.exists_triangle := by
     intro F hF
     obtain ⟨E, q, hE, hEb, hEpi⟩ := hcover F hF
     let := hEpi

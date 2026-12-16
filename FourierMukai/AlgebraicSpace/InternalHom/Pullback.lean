@@ -36,9 +36,9 @@ the isomorphisms of Lemma 2.11 and `ρ_f`.
 * `isIso_qcHomPullbackMap_of_isIso`: the reduction of GL26's proof ("it suffices to prove that
   `ρ_f` is an isomorphism"): if `R𝓗om(E, G)` has quasi-coherent cohomology and `ρ_f` is
   invertible at `(E, G)`, the canonical morphism is an isomorphism.
-* **`isIso_qcHomPullbackMap_of_perf`: case (1)**, from Stacks 0A8A (`Tag0A8AInput`) and Stacks 08I3
-  out of a perfect object (`Tag08I3PerfectInput`, AxiomMath's
-  `isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`).
+* **`isIso_qcHomPullbackMap_of_perf`: case (1)**, from Stacks 0A8A
+  (`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`) and Stacks 08I3 out of a perfect
+  object (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`).
 * `isIso_qcHomPullbackMap_coheratorAdj_of_perf`: case (1) with the coherators of Stacks 0CR4 for
   qcqs `X, Y`.
 * `isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso`: case (2) given the invertibility of `ρ_f`
@@ -143,29 +143,29 @@ theorem isIso_qcHomPullbackMap_of_isIso (f : Y ⟶ X)
 `Y` quasi-compact and quasi-separated, Stacks 0CR4; `isIso_qcHomPullbackMap_coheratorAdj_of_perf`).
 For `E ∈ Perf(X)` and `G ∈ D_qc(X)`, the canonical morphism `Lf^*𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lf^*E, Lf^*G)` is
 an isomorphism. -/
-theorem isIso_qcHomPullbackMap_of_perf (h0A8A : Tag0A8AInput B S hS)
-    (h08I3 : Tag08I3PerfectInput B S hS) (f : Y ⟶ X)
+theorem isIso_qcHomPullbackMap_of_perf
+    (f : Y ⟶ X)
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
     (E G : (Dqc X).FullSubcategory) (hE : Perf X E.obj) :
     IsIso (qcHomPullbackMap f adjX adjY E G) :=
   isIso_qcHomPullbackMap_of_isIso f adjX adjY E G
-    (sheafHomObj_mem_Dqc_of_perfect h0A8A hE G.property) (h08I3 f E.obj hE G.obj)
+    (sheafHomObj_mem_Dqc_of_perfect hE G.property)
+      (AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect f E.obj hE
+      G.obj)
 
 /-- **Lemma 2.16 (1)** (`lem:gortz_wedhorn_internal_hom1`) in GL26's setting: for
 `f : Y ⟶ X` a morphism of quasi-compact quasi-separated algebraic spaces, with the coherators of
 Stacks 0CR4 (`coheratorAdj`), `E ∈ Perf(X)` and `G ∈ D_qc(X)`, the canonical morphism
 `Lf^*𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lf^*E, Lf^*G)` is an isomorphism. -/
-theorem isIso_qcHomPullbackMap_coheratorAdj_of_perf (h0A8A : Tag0A8AInput
-    B S hS)
-    (h08I3 : Tag08I3PerfectInput B S hS) (h0CR4 : Tag0CR4Input B S hS)
+theorem isIso_qcHomPullbackMap_coheratorAdj_of_perf
     (hZ : B.Contains (⊤_ Scheme.{u})) (f : Y ⟶ X)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
     (E G : (Dqc X).FullSubcategory) (hE : Perf X E.obj) :
-    IsIso (qcHomPullbackMap f (coheratorAdj h0CR4 hZ X hXqc hXqs)
-      (coheratorAdj h0CR4 hZ Y hYqc hYqs) E G) :=
-  isIso_qcHomPullbackMap_of_perf h0A8A h08I3 f _ _ E G hE
+    IsIso (qcHomPullbackMap f (coheratorAdj hZ X hXqc hXqs)
+      (coheratorAdj hZ Y hYqc hYqs) E G) :=
+  isIso_qcHomPullbackMap_of_perf f _ _ E G hE
 
 /-- **Lemma 2.16 (2)** (`lem:gortz_wedhorn_internal_hom2`), conditional on `ρ_f`: for `E`
 pseudo-coherent and `G ∈ D^+_qc(X)` (Stacks 0A8A puts `R𝓗om(E, G)` in `D_qc(X)`), the canonical
@@ -173,13 +173,13 @@ morphism is an isomorphism as soon as `ρ_f` is invertible at `(E, G)`.  GL26 de
 invertibility from `f` having finite Tor dimension (Görtz–Wedhorn, Prop. 22.70, after reduction to
 schemes); that step is not formalized (module docstring), so this is **not** case (2). -/
 theorem isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso
-    (h0A8A : Tag0A8AInput B S hS) (f : Y ⟶ X)
+    (f : Y ⟶ X)
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
     (E G : (Dqc X).FullSubcategory) (hE : IsPseudoCoherent X E.obj) (hG : DplusQc X G.obj)
     (hρ : IsIso (sheafHomPullbackMap f E.obj G.obj)) :
     IsIso (qcHomPullbackMap f adjX adjY E G) :=
   isIso_qcHomPullbackMap_of_isIso f adjX adjY E G
-    (sheafHomObj_mem_Dqc_of_isPseudoCoherent h0A8A hE hG) hρ
+    (sheafHomObj_mem_Dqc_of_isPseudoCoherent hE hG) hρ
 
 end RelativeFM.Spaces

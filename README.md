@@ -8,32 +8,27 @@ where each subject lives in [`FourierMukai/`](FourierMukai/).
 
 ## Documentation
 
-- [`results/COVERAGE.md`](results/COVERAGE.md): every numbered result of the formalized
-  preprints, with its Lean declaration and how the two statements relate.
-- [`results/VERIFICATION.md`](results/VERIFICATION.md): what is checked, and how.
-- [`results/AXIOMMATH_MAP.md`](results/AXIOMMATH_MAP.md): AxiomMath's definitions that the
-  statements depend on, compared with the notions of the preprints.
-- [`results/AXIOMMATH_USED.md`](results/AXIOMMATH_USED.md): the modules of AxiomMath that the
-  library uses, and what is checked for them; the rest of `StacksProject/` is not used.
-- [`AGENTS.md`](AGENTS.md): the rules and style every contribution follows.
-
-The root imports are [`FourierMukai.lean`](FourierMukai.lean) (Mathlib only),
-[`FourierMukaiSpaces.lean`](FourierMukaiSpaces.lean) (algebraic spaces) and
-[`FourierMukaiFull.lean`](FourierMukaiFull.lean) (the whole library).
+| file | holds |
+|---|---|
+| [`results/COVERAGE.md`](results/COVERAGE.md) | every numbered result of the formalized preprints, its declaration, and how the two statements relate |
+| [`results/PROGRESS.md`](results/PROGRESS.md) | the counts, generated: results proved, pinned statements and their axioms, distance to the standard |
+| [`results/VERIFICATION.md`](results/VERIFICATION.md) | what is checked, where, and how to run it |
+| [`results/STACKS_POLICY.md`](results/STACKS_POLICY.md) | how AxiomMath is used and reviewed |
+| [`AGENTS.md`](AGENTS.md) | the rules every contribution follows |
 
 ## Building
 
 ```bash
-lake exe cache get                # Mathlib
+scripts/setup.sh                  # toolchain, swap, Mathlib's cache
 lake build                        # the modules on Mathlib alone
-lake build FourierMukaiSpaces     # algebraic spaces: ~6 700 AxiomMath modules, about an hour
+lake build FourierMukaiSpaces     # algebraic spaces: ~6 700 AxiomMath modules, more than an hour
 lake build FourierMukaiFull       # everything: ~19 000 AxiomMath modules, ~17 h, 16 GB + 16 GB swap
-scripts/verify_all.sh             # builds, axiom audits, pinned statements, tags against the TeX
+scripts/verify_all.sh             # the mechanical checks, end to end
 ```
 
-AxiomMath/Stacks is in [`StacksProject/`](StacksProject/) as a Lake path dependency, at upstream's
-commit `f56a316` with the corrections listed in
-[`results/AXIOMMATH_EDITS.md`](results/AXIOMMATH_EDITS.md); nothing but Mathlib is fetched.
+AxiomMath/Stacks is [`StacksProject/`](StacksProject/), a Lake path dependency at upstream's
+commit `f56a316` with the corrections of [`results/AXIOMMATH_EDITS.md`](results/AXIOMMATH_EDITS.md);
+nothing but Mathlib is fetched.
 
 ## Project charter
 

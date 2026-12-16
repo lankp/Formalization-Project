@@ -36,20 +36,23 @@ The other inputs used by `FourierMukai/RelativelyQuasiPerfect/` are already in t
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` (`results/STACKS_POLICY.md`),
-`Tag0E55Input` (`FourierMukai/Duality/Inputs.lean`), `Tag0A8AInput`
-(`FourierMukai/AlgebraicSpace/InternalHom/Inputs.lean`), `BaseChange.Tag08INInput` (the projection
-formula, `FourierMukai/BaseChange/Inputs.lean`) and, from
-`FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`, `PerfectQcohInput`, `Tag09M8Input`,
-`Tag09MBInput`, `Tag08FABoundInput`.
+`Tag0E55Input` (`FourierMukai/Duality/Inputs.lean`),
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`
+(`FourierMukai/AlgebraicSpace/DqcFunctors.lean`), `BaseChange.Tag08INInput` (the projection formula,
+`FourierMukai/BaseChange/Inputs.lean`) and,,
+`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
+`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
+`AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`,
+`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`.
 
-**Spelling.**  As in `FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`, AxiomMath's
+**Spelling.**  As, AxiomMath's
 `B.contains_terminal` is bound as `hZ`, and the bodies of AxiomMath definitions of modules outside
 the import list are written out: `QcohDerived B S hS X` is `Spaces.Dqc X`;
 `HighHomVanishingOnCompact X hX E` is `∀ P : QuasicoherentDerivedCategory B S hS X hX,
 IsCompactObject.{u} P → highHomVanishing E P.obj` with `highHomVanishing M P = ∃ N, ∀ i, N ≤ i →
 Subsingleton (P⟦-i⟧ ⟶ M)`; `LowHomVanishingOnCompact` likewise, with `lowHomVanishing M P = ∃ N, ∀
 i, i ≤ N → Subsingleton (P⟦-i⟧ ⟶ M)`; `structureModule ⟨X, hX⟩` is `SheafOfModules.unit _` (as in
-`FourierMukai/AlgebraicSpace/Supported/DetectingInputs.lean`).
+`FourierMukai/AlgebraicSpace/Supported/Koszul.lean`).
 `Stacks.SheafOfModules.derivedTensorProductFunctor (smallEtaleRingedSite B S hS F hF)` is, by
 `abbrev`, `(Stacks.SheafOfModules.canonicalDerivedTensorProduct _).tensor`, the body of AxiomMath's
 `smallEtaleDerivedTensor B S hS ⟨F, hF⟩` (= `Spaces.tensor`); `tensorObj_eq` below checks this by
@@ -92,8 +95,8 @@ as `hZ`. -/
 def Tag0GFHInput : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (_hqc : IsQuasiCompactSpace B S hS X.1) (_hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (_hE : ∀ P : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2, IsCompactObject.{u} P →
+    (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    (_hE : ∀ P : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2, IsCompactObject.{u} P →
       ∃ N : ℤ, ∀ i : ℤ, N ≤ i → Subsingleton (P.obj⟦-i⟧ ⟶ E.obj)),
     ∃ a : ℤ, E.obj.IsLE a
 
@@ -106,8 +109,8 @@ object `E` of `D_qc(X)` such that `Hom(P[-i], E) = 0` for `i ≪ 0` for every co
 def Tag0GFIInput : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (_hqc : IsQuasiCompactSpace B S hS X.1) (_hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (_hE : ∀ P : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2, IsCompactObject.{u} P →
+    (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    (_hE : ∀ P : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2, IsCompactObject.{u} P →
       ∃ N : ℤ, ∀ i : ℤ, i ≤ N → Subsingleton (P.obj⟦-i⟧ ⟶ E.obj)),
     ∃ a : ℤ, E.obj.IsGE a
 

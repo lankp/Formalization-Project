@@ -51,15 +51,17 @@ noncomputable def regularModulePaperData (A : Type u) [CommRing A]
   G := ringObject A
   t := AffineD.standardTStructure A
   A := 1
-  A_pos := by omega
-  G_compact := hAc
-  G_paperGenerates := NeemanGeneratorM5.Paper.Modules.ringObject_isPaperGenerator A
-  G_mem_le := NeemanGeneratorM5.ringObject_mem_standard_le_of_nonneg A (by omega)
-  hom_vanishing := by
+  isWeakApproximationData.A_pos := by omega
+  isWeakApproximationData.G_compact := hAc
+  isWeakApproximationData.G_paperGenerates :=
+    NeemanGeneratorM5.Paper.Modules.ringObject_isPaperGenerator A
+  isWeakApproximationData.G_mem_le :=
+    NeemanGeneratorM5.ringObject_mem_standard_le_of_nonneg A (by omega)
+  isWeakApproximationData.hom_vanishing := by
     intro Y hY f
     exact NeemanGeneratorM5.ringObject_hom_zero_of_standard_le_neg_of_pos A
       (by omega) hY f
-  exists_triangle := NeemanApproximation.M3.exists_approximation_triangle A
+  isWeakApproximationData.exists_triangle := NeemanApproximation.M3.exists_approximation_triangle A
 
 end LargeAffine
 
@@ -72,15 +74,18 @@ noncomputable def smallRegularModulePaperData (A : Type u) [CommRing A]
   G := smallRingObject A H
   t := NeemanGeneratorM5.smallStandardTStructure A H
   A := 1
-  A_pos := by omega
-  G_compact := NeemanM1.smallRingObject_isCompactAb A H
-  G_paperGenerates := NeemanGeneratorM5.Paper.smallRingObject_isPaperGenerator A H
-  G_mem_le := NeemanGeneratorM5.smallRingObject_mem_standard_le_of_nonneg A H (by omega)
-  hom_vanishing := by
+  isWeakApproximationData.A_pos := by omega
+  isWeakApproximationData.G_compact := NeemanM1.smallRingObject_isCompactAb A H
+  isWeakApproximationData.G_paperGenerates :=
+    NeemanGeneratorM5.Paper.smallRingObject_isPaperGenerator A H
+  isWeakApproximationData.G_mem_le :=
+    NeemanGeneratorM5.smallRingObject_mem_standard_le_of_nonneg A H (by omega)
+  isWeakApproximationData.hom_vanishing := by
     intro Y hY f
     exact NeemanGeneratorM5.smallRingObject_hom_zero_of_standard_le_neg_of_pos A H
       (by omega) hY f
-  exists_triangle := NeemanApproximation.SmallM3.exists_approximation_triangle A H
+  isWeakApproximationData.exists_triangle :=
+    NeemanApproximation.SmallM3.exists_approximation_triangle A H
 
 /-- Unconditional small-Hom affine weak approximability with the standard
 `t`-structure, regular zero-detecting generator and bound one. -/

@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukaiSpaces
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.Locality.Discharge
 import FourierMukai.Perfectness.Discharge
 import FourierMukai.RelativelyQuasiPerfect.Discharge
@@ -59,7 +60,8 @@ theorem exists_subsingleton_hom_pull_shift_unitD (hZ : B.Contains (⊤_ Scheme.{
   have hKpc : IsPseudoCoherent x.space K := pseudoCoherentPullback B S hS x.hom E hpc
   have hOq : Spaces.Dqc x.space O :=
     (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) x.space).property
-  have hMq : Spaces.Dqc x.space M := tag0A8A B S hS x.space K O
+  have hMq : Spaces.Dqc x.space M :=
+    AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom x.space K O
     (Or.inl ⟨hKpc, ⟨⟨0, fun i hi => DerivedCategory.isZero_of_isGE _ 0 i hi
       (hX := DerivedCategory.instIsGEObjSingleFunctor _ _)⟩, hOq⟩⟩)
   let eP := (derivedModulePushforwardSheafHomIso x.hom E).app O
@@ -70,11 +72,13 @@ theorem exists_subsingleton_hom_pull_shift_unitD (hZ : B.Contains (⊤_ Scheme.{
       (isAffineHom_representative hZ hXqs x) hMq hpM
   obtain ⟨⟨-, b, -, hb⟩, -⟩ := (Perfectness.dbqc_iff M).1 hMb
   obtain ⟨hsqc, hsqs, -, -⟩ := Supported.nonVacuity_affine_univ
-    (affineQuasiSeparatedYoneda B S hS) hZ (x.siteObject B S hS X.1)
+    hZ (x.siteObject B S hS X.1)
     (inferInstanceAs (IsAffine (Spec (.of x.carrier))))
   have hOc : IsCompactObject.{u} (⟨O, hOq⟩ : (Spaces.Dqc x.space).FullSubcategory) :=
-    (tag09M8 B S hS hZ x.space hsqc hsqs ⟨O, hOq⟩).2 (isPerfect_unit x.space)
-  obtain ⟨N, hN⟩ := tag09MB B S hS hZ x.space hsqc hsqs ⟨O, hOq⟩ hOc
+    (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect x.space hsqc hsqs ⟨O, hOq⟩).2
+      (isPerfect_unit x.space)
+  obtain ⟨N, hN⟩ := AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject x.space hsqc hsqs
+    ⟨O, hOq⟩ hOc
   refine ⟨b + N, fun m hm => ?_⟩
   -- `Hom(𝒪, M[m]) = 0`
   have := hb

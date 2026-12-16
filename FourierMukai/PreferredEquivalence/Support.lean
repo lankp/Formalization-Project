@@ -29,8 +29,9 @@ Appendix A, over algebraic spaces.
 
 ## Proofs
 
-* A.2: AxiomMath's Stacks 08F4 (`Lf^*` preserves `D_qc`) and 08GF/04K5 (`PullbackSupportInput`:
-  `Supp Lf^*E ⊆ |f|⁻¹ Supp E`), instead of GL26's base-change argument.
+* A.2: AxiomMath's Stacks 08F4 (`Lf^*` preserves `D_qc`) and 08GF/04K5
+  (`AlgebraicGeometry.Space.cohomologySupportedOn_smallEtaleDerivedModulePullback`: `Supp Lf^*E ⊆
+  |f|⁻¹ Supp E`), instead of GL26's base-change argument.
 * A.3: Stacks 08FA (1) (`Rf_*` preserves `D_qc`) and 0AFJ (`Rf_*` preserves support in a closed
   subset, `LP26.push_supported`), instead of GL26's argument by 0AEC, 09SN and flat base change.
 * A.7, as in GL26 (Lank 2026a, Corollary 3.6): `Lf^* G` is perfect (Stacks 08H6) and supported on
@@ -55,8 +56,13 @@ closure), where the unconditional form is assembled.
 Tagged AxiomMath inputs only:
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`LP26.PullbackSupportInput`, `LP26.Tag0AFJInput`, `LP26.Tag073BInput`, `LP26.Tag073BTwoInput`,
-`LP26.PerfectPullbackInput`, `LP26.CompactComplPreimageInput`, `Supported.Tag0AEDInput`, and for
+`AlgebraicGeometry.Space.cohomologySupportedOn_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.derivedCategoryB_supportedModules_derivedPushforward`,
+`AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
+`AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source`,
+`AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.isCompact_compl_preimage_of_isQuasiCompact`,
+`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`, and for
 `isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization` those of
 `Conservative.isZero_of_isZero_push_of_factorization`.
 -/
@@ -91,12 +97,13 @@ spaces and `Z ⊆ |X|` any subset (GL26 takes `Z` closed).  Then
 `SpacesVerified.pull_mem_dqc_supportedOn_preimage_of_isClosed`. -/
 @[paper GL26 "lem:support_for_pullback" "any subset Z"]
 theorem pull_mem_dqc_supportedOn_preimage
-    (hpb : PullbackSupportInput B S hS) {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (Z : Set (points B S hS X.1)) (E : D B S hS X) (hE : Dqc X E)
     (hEZ : CohomologySupportedOn B S hS X.1 X.2 Z E) :
     Dqc Y ((pull f).obj E) ∧
       CohomologySupportedOn B S hS Y.1 Y.2 (pointsMap B S hS Y.1 f.hom ⁻¹' Z) ((pull f).obj E) :=
-  ⟨AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f E hE, hpb f
+  ⟨AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f E hE,
+    AlgebraicGeometry.Space.cohomologySupportedOn_smallEtaleDerivedModulePullback f
     E hEZ⟩
 
 /-! ### Lemma A.3 -/
@@ -104,14 +111,14 @@ theorem pull_mem_dqc_supportedOn_preimage
 /-- **Lemma A.3** (`lem:support_for_pushforward`).  Let `f : Y ⟶ X` be a quasi-compact
 quasi-separated morphism of algebraic spaces and `Z ⊆ |X|` a closed subset.  Then
 `Rf_*(D_{qc,f⁻¹(Z)}(Y)) ⊆ D_{qc,Z}(X)` (Stacks 08FA (1), 0AFJ). -/
-theorem push_mem_dqc_supportedOn (h0AFJ : Tag0AFJInput B S hS)
+theorem push_mem_dqc_supportedOn
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom) (Z : Set (points B S hS X.1)) (hZ : IsClosed Z)
     (E : D B S hS Y) (hE : Dqc Y E)
     (hEZ : CohomologySupportedOn B S hS Y.1 Y.2 (pointsMap B S hS Y.1 f.hom ⁻¹' Z) E) :
     Dqc X ((push f).obj E) ∧ CohomologySupportedOn B S hS X.1 X.2 Z ((push f).obj E) :=
   ⟨(AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S
-    hS) f hfqc hfqs E hE, push_supported h0AFJ Z f hZ hEZ⟩
+    hS) f hfqc hfqs E hE, push_supported Z f hZ hEZ⟩
 
 /-! ### Lemma A.7 -/
 
@@ -125,10 +132,7 @@ of `D_{qc,W}(X)`, then `Lf^* G` is a compact generator of `D_{qc,f⁻¹(W)}(Y)`.
 proof; for quasi-affine `f` see the module docstring. -/
 @[paper GL26 "lem:pullback_compact_generator" "given the conservativity of Rf_*"]
 theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative
-    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
-    (h073B : Tag073BInput B S hS) (h073B2 : Tag073BTwoInput B S hS)
-    (hperf : PerfectPullbackInput B S hS) (hcpt : CompactComplPreimageInput B S hS)
-    (h0AED : Tag0AEDInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+    (hZ : B.Contains (⊤_ Scheme.{u}))
     {Y X : AlgebraicSpaces B S hS} [(qcohDerived Y).IsTriangulated]
     [(qcohDerived X).IsTriangulated]
     [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
@@ -138,19 +142,24 @@ theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative
     (f : Y ⟶ X) (hcons : ∀ E : D B S hS Y, Dqc Y E → IsZero ((push f).obj E) → IsZero E)
     (W : Set (points B S hS X.1)) (hW : IsClosed W) (hWc : _root_.IsCompact Wᶜ)
     (G : DqcZ X W) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G) :
-    IsCompactObject.{u} ((pullZ hpb f W).obj G) ∧
-      IsPaperGenerator ((pullZ hpb f W).obj G) := by
-  have hfqc : IsQuasiCompact B S hS f.hom := h073B hZ X.2 hXqs hYqc f.hom
-  have hfqs : IsQuasiSeparated B S hS f.hom := h073B2 hZ Y.2 hYqs f.hom
+    IsCompactObject.{u} ((pullZ f W).obj G) ∧
+      IsPaperGenerator ((pullZ f W).obj G) := by
+  have hfqc : IsQuasiCompact B S hS f.hom :=
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ X.2 hXqs hYqc f.hom
+  have hfqs : IsQuasiSeparated B S hS f.hom :=
+    (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS) hZ Y.2
+    hYqs f.hom
   have hWY : IsClosed (pointsMap B S hS Y.1 f.hom ⁻¹' W) :=
     hW.preimage (continuous_pointsMap B S hS f.hom)
   have hWYc : _root_.IsCompact (pointsMap B S hS Y.1 f.hom ⁻¹' W)ᶜ :=
-    hcpt hZ f hYqc hXqs W hW hWc
-  have hGp := (h0AED hZ X hXqc hXqs W hW hWc G).1 hGc
-  refine ⟨(h0AED hZ Y hYqc hYqs _ hWY hWYc _).2 (hperf f _ hGp), ?_⟩
-  let adj := pullPushZAdj h0AFJ hpb f W hfqc hfqs hW
-  have : (pushZ h0AFJ f W hfqc hfqs hW).Additive := Functor.IsTriangulated.instAdditive _
-  have key : ∀ A, IsZero ((pushZ h0AFJ f W hfqc hfqs hW).obj A) → IsZero A := fun A hA =>
+    AlgebraicGeometry.Space.isCompact_compl_preimage_of_isQuasiCompact f hYqc hXqs W hW hWc
+  have hGp := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported X hXqc hXqs W hW
+    hWc G).1 hGc
+  refine ⟨(AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported Y hYqc hYqs _ hWY hWYc
+    _).2 (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f _ hGp), ?_⟩
+  let adj := pullPushZAdj f W hfqc hfqs hW
+  have : (pushZ f W hfqc hfqs hW).Additive := Functor.IsTriangulated.instAdditive _
+  have key : ∀ A, IsZero ((pushZ f W hfqc hfqs hW).obj A) → IsZero A := fun A hA =>
     IsZero.of_full_of_faithful_of_isZero (ιZ Y _) A
       (hcons _ A.obj.property ((ιZ X W).map_isZero hA))
   exact @PaperM2.isPaperGenerator_leftAdjoint_obj _ _ _ _ _ _ _ _ _ _ adj _ _ key G hGg
@@ -163,10 +172,6 @@ compactly generates `D_{qc,(j ≫ p)⁻¹(W)}(Y)` whenever `G` compactly generat
 Conservativity: `Conservative.isZero_of_isZero_push_of_factorization`. -/
 @[paper GL26 "lem:pullback_compact_generator" "given a factorization"]
 theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization
-    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
-    (h073B : Tag073BInput B S hS) (h073B2 : Tag073BTwoInput B S hS)
-    (hperf : PerfectPullbackInput B S hS) (hcpt : CompactComplPreimageInput B S hS)
-    (h0AED : Tag0AEDInput B S hS) (hcounit : OpenImmersionCounitInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u}))
     {Y P X : AlgebraicSpaces B S hS} [(qcohDerived Y).IsTriangulated]
     [(qcohDerived X).IsTriangulated]
@@ -178,12 +183,12 @@ theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization
     (hjqc : IsQuasiCompact B S hS j.hom) (hp : IsAffineHom B S hS p.hom)
     (W : Set (points B S hS X.1)) (hW : IsClosed W) (hWc : _root_.IsCompact Wᶜ)
     (G : DqcZ X W) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G) :
-    IsCompactObject.{u} ((pullZ hpb (j ≫ p) W).obj G) ∧
-      IsPaperGenerator ((pullZ hpb (j ≫ p) W).obj G) :=
-  isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative h0AFJ hpb h073B h073B2
-      hperf hcpt h0AED hZ hYqc hYqs
+    IsCompactObject.{u} ((pullZ (j ≫ p) W).obj G) ∧
+      IsPaperGenerator ((pullZ (j ≫ p) W).obj G) :=
+  isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative
+      hZ hYqc hYqs
     hXqc hXqs (j ≫ p)
-    (fun E hE h => Conservative.isZero_of_isZero_push_of_factorization hcounit j p hj
+    (fun E hE h => Conservative.isZero_of_isZero_push_of_factorization j p hj
         hjqc hp E hE h)
     W hW hWc G hGc hGg
 

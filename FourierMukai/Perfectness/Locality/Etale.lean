@@ -21,14 +21,17 @@ presented, surjective morphism to `X` from a scheme (`IsEtalePresentation`).
 
 ## Proof
 
-* `E` perfect ⇒ `Ls^*E` perfect for every morphism `s` (Stacks 08H6, `LP26.PerfectPullbackInput`).
+* `E` perfect ⇒ `Ls^*E` perfect for every morphism `s` (Stacks 08H6,
+  `AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`).
 * A quasi-compact quasi-separated `X` has an étale presentation, even one from an affine scheme
   (`exists_isEtalePresentation`): AxiomMath's affine étale surjective chart of a quasi-compact
   space (Stacks 03H6, `isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover`), surjective
   on points (03H5, `surjective_iff_surjective_pointsMap`), locally of finite presentation since
   étale, quasi-compact and quasi-separated since its source is affine and `X` is quasi-separated
-  (Stacks 073B, `LP26.Tag073BInput`, `LP26.Tag073BTwoInput`; an affine scheme is absolutely
-  quasi-separated, AxiomMath's `isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme`).
+  (Stacks 073B, `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
+  `AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source`; an affine scheme
+  is absolutely quasi-separated, AxiomMath's
+  `isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme`).
 * Conversely, if `s : U ⟶ X` is étale and surjective and `Ls^*E` is perfect, `{s}` is an étale
   covering of `X`, `Ls^*E ≅ (s^*)_D E` (AxiomMath's `smallEtaleDerivedModulePullbackIsoEtale`),
   and perfectness descends along étale coverings (`PerfectEtaleCoveringInput`, AxiomMath's
@@ -49,7 +52,9 @@ presented, surjective morphism to `X` from a scheme (`IsEtalePresentation`).
 ## Assumptions
 
 The tagged AxiomMath inputs `PerfectEtaleCoveringInput` (this directory),
-`LP26.PerfectPullbackInput`, `LP26.Tag073BInput`, `LP26.Tag073BTwoInput`; nothing else.
+`AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
+`AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source`; nothing else.
 -/
 
 noncomputable section
@@ -84,7 +89,6 @@ structure IsEtalePresentation {U X : AlgebraicSpaces B S hS} (s : U ⟶ X) : Pro
 scheme** (Stacks 03H6 for the affine étale surjective chart, 073B for quasi-compactness and
 quasi-separatedness of the chart). -/
 theorem exists_isEtalePresentation (hZ : B.Contains (⊤_ Scheme.{u}))
-    (h073B : LP26.Tag073BInput B S hS) (h073B2 : LP26.Tag073BTwoInput B S hS)
     (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     ∃ (T : BigFppfOver B S hS) (s : yonedaSpace B S hS T ⟶ X),
@@ -98,7 +102,9 @@ theorem exists_isEtalePresentation (hZ : B.Contains (⊤_ Scheme.{u}))
     isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS (yoneda.obj T) hZ
       ⟨T, inferInstance, ⟨Functor.representableByEquiv.symm (Iso.refl _)⟩⟩
   refine ⟨T, s, haff, ⟨⟨T, ⟨Iso.refl _⟩⟩, het, ⟨isLocallyOfFinitePresentation_of_isEtale B S hS het,
-    h073B hZ X.2 hXqs hTqc c, h073B2 hZ (isAlgebraicSpace_yoneda B S hS T) hTqs c⟩, ?_⟩⟩
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ X.2 hXqs hTqc c,
+      (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS) hZ
+      (isAlgebraicSpace_yoneda B S hS T) hTqs c⟩, ?_⟩⟩
   exact (surjective_iff_surjective_pointsMap B S hS X.1 X.2 T c).1 hsurj
 
 variable (hP : PerfectEtaleCoveringInput B S hS)
@@ -116,37 +122,34 @@ theorem perf_of_perf_pull_of_isEtale_of_isSurjective {U X : AlgebraicSpaces B S 
   exact hP (fun _ : Unit => U) (fun _ => s) hcov E fun _ =>
     RingedSite.IsPerfect.of_iso _ h ((smallEtaleDerivedModulePullbackIsoEtale B S hS s hs).app E)
 
-variable (h08H6 : LP26.PerfectPullbackInput B S hS)
-
-include hP h08H6 in
+include hP in
 /-- **Lemma 3.5** (`lem:perf_pullback_characterize`): for `X` quasi-compact and quasi-separated,
 `E ∈ D(X)` is perfect iff there is an étale presentation `s : U ⟶ X` with `Ls^*E` perfect in
 `D(U)`. -/
-theorem perf_iff_exists_isEtalePresentation_perf_pull (hZ : B.Contains (⊤_ Scheme.{u})) (h073B :
-    LP26.Tag073BInput B S hS)
-    (h073B2 : LP26.Tag073BTwoInput B S hS) {X : AlgebraicSpaces B S hS}
+theorem perf_iff_exists_isEtalePresentation_perf_pull (hZ : B.Contains (⊤_ Scheme.{u}))
+    {X : AlgebraicSpaces B S hS}
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (E : D B S hS X) :
     Perf X E ↔ ∃ (U : AlgebraicSpaces B S hS) (s : U ⟶ X),
       IsEtalePresentation s ∧ Perf U ((pull s).obj E) := by
   refine ⟨fun h => ?_, fun ⟨U, s, hs, h⟩ =>
     perf_of_perf_pull_of_isEtale_of_isSurjective hP s hs.etale hs.surjective E h⟩
-  obtain ⟨T, s, -, hs⟩ := exists_isEtalePresentation hZ h073B h073B2 X hXqc hXqs
-  exact ⟨_, s, hs, h08H6 s E h⟩
+  obtain ⟨T, s, -, hs⟩ := exists_isEtalePresentation hZ X hXqc hXqs
+  exact ⟨_, s, hs, AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback s E h⟩
 
-include hP h08H6 in
+include hP in
 /-- **Lemma 3.5** (`lem:perf_pullback_characterize`), the "for every" form: for `X`
 quasi-compact and quasi-separated, `E ∈ D(X)` is perfect iff `Ls^*E` is perfect for every étale
 presentation `s : U ⟶ X` (GL26's proof: "Choose any étale presentation"). -/
-theorem perf_iff_forall_isEtalePresentation_perf_pull (hZ : B.Contains (⊤_ Scheme.{u})) (h073B :
-    LP26.Tag073BInput B S hS)
-    (h073B2 : LP26.Tag073BTwoInput B S hS) {X : AlgebraicSpaces B S hS}
+theorem perf_iff_forall_isEtalePresentation_perf_pull (hZ : B.Contains (⊤_ Scheme.{u}))
+    {X : AlgebraicSpaces B S hS}
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (E : D B S hS X) :
     Perf X E ↔ ∀ (U : AlgebraicSpaces B S hS) (s : U ⟶ X),
       IsEtalePresentation s → Perf U ((pull s).obj E) := by
-  refine ⟨fun h U s _ => h08H6 s E h, fun h => ?_⟩
-  obtain ⟨T, s, -, hs⟩ := exists_isEtalePresentation hZ h073B h073B2 X hXqc hXqs
+  refine ⟨fun h U s _ => AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback s E h,
+    fun h => ?_⟩
+  obtain ⟨T, s, -, hs⟩ := exists_isEtalePresentation hZ X hXqc hXqs
   exact perf_of_perf_pull_of_isEtale_of_isSurjective hP s hs.etale hs.surjective E (h _ s hs)
 
 end RelativeFM.Spaces.PerfectLocality

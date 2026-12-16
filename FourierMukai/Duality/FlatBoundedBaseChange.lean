@@ -166,7 +166,8 @@ theorem isIso_upperTimesBaseChange_app_of_comp (ht' : Statements.IsFlatHom t')
   let φ := (upperTimesBaseChange sq hg hYqc hYqs hv).app E
   have hφ : IsIso ((pull t').map φ.hom) :=
     Iso.isIso_hom ((ObjectProperty.ι _).mapIso (@asIso _ _ _ _ _ h₂))
-  have := isIso_of_isIso_pull_map_of_isFlat_of_isSurjective_unconditional t' ht' ht's φ.hom
+  have := RelativeFM.Spaces.Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective t' ht'
+    ht's φ.hom
     ((upperTimes g hg ⋙ pullQc u).obj E).property
     ((pullQc v ⋙ upperTimes f (isQcqsHom_of_isPullback sq hg hYqc hYqs)).obj E).property hφ
   have : IsIso ((ObjectProperty.ι (Spaces.Dqc W)).map φ) := this

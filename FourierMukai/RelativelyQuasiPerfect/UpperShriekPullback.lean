@@ -55,15 +55,19 @@ that `G ⊗^L -` preserves coproducts).
 
 AxiomMath theorems only, as tagged inputs already in the tree: those of Lemma 5.11
 (`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
-`Tag08F3Input`, `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `Tag0E55Input`,
-`LP26.Tag09M8Input`,
-`SupportTriangulatedInput`, `Tag0AECInput`, `Tag0AEDInput`, `LP26.PerfectQcohInput`) and of
+`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`,
+`AlgebraicGeometry.Space.exists_isPerfect_generator_of_supported`,
+`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`,
+`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`) and of
 `isIso_tensorComparisonQc_of_perf` (`Mates.PullTensorAssocInput`, `Mates.PullTensorBraidingInput`,
 `Mates.TensorHomDiagonalPerfectInput`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`BaseChange.Tag08INInput`, `Tag0A8AInput`).
-The dévissage is an AxiomMath theorem of the `FourierMukaiSpaces` closure
+`BaseChange.Tag08INInput`, `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`). The
+dévissage is an AxiomMath theorem of the `FourierMukaiSpaces` closure
 (`scripts/axiommath/spaces-imports.txt`).
 
 ## Non-vacuity
@@ -265,14 +269,10 @@ open RelativeFM.Spaces.BoxGeneration RelativeFM.Spaces.Supported RelativeWeakApp
 variable (hassoc : Mates.PullTensorAssocInput B S hS)
   (hbraid : Mates.PullTensorBraidingInput B S hS)
   (h08IN : BaseChange.Tag08INInput B S hS) (hT : Mates.TensorHomDiagonalPerfectInput B S hS)
-  (h0A8A : Tag0A8AInput B S hS)
-  (h08F3 : Tag08F3Input B S hS)
-  (h09M8 : LP26.Tag09M8Input B S hS) (hsuppT : SupportTriangulatedInput B S hS)
-  (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (hPq : LP26.PerfectQcohInput B S hS)
 
 set_option maxRecDepth 8000 in
 variable {hZ} in
-include hT h0A8A h08F3 h09M8 hsuppT h0AEC h0AED hPq in
+include hT in
 /-- **Proposition 5.12**
 (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`).  Let
 `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces (`IsQcqsHom`, `X`
@@ -290,13 +290,14 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect {Y X : AlgebraicSpace
       G) := by
   have := Dqc_isTriangulated X
   have := Dqc_isTriangulated Y
-  have : HasCoproducts.{u} (Dqc X).FullSubcategory := h08F3 X.1 X.2
-  have : HasCoproducts.{u} (Dqc Y).FullSubcategory := h08F3 Y.1 Y.2
+  have : HasCoproducts.{u} (Dqc X).FullSubcategory :=
+    (AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS) X.1 X.2
+  have : HasCoproducts.{u} (Dqc Y).FullSubcategory :=
+    (AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS) Y.1 Y.2
   -- small coproducts
-  have hR := (isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom (h08F3 :=
-      h08F3)
-    (h0E55 := h0E55) (h09M8 := h09M8) (hsuppT := hsuppT) (h0AEC := h0AEC) (h0AED := h0AED)
-    (hPq := hPq) f hf adjY E hXqc).1 hE
+  have hR := (isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom
+    (h0E55 := h0E55)
+    f hf adjY E hXqc).1 hE
   have : PreservesColimitsOfSize.{u, u} (pullQc f) :=
     (pullQcPushQcAdj f hf.qc hf.qs).leftAdjoint_preservesColimits
   have : PreservesColimitsOfSize.{u, u}
@@ -319,7 +320,7 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect {Y X : AlgebraicSpace
     have := hR J
     inferInstance
   -- a compact generator of `D_qc(X)` (Stacks 09IY), perfect with its shifts (Stacks 09M8)
-  obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc hsuppT h0AEC h0AED h09M8 X hXqc hZ hf.tgtQs
+  obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc X hXqc hZ hf.tgtQs
   let P' : (Dqc X).FullSubcategory := P
   have hpaper : IsPaperGenerator P' := by
     intro K hK
@@ -336,8 +337,8 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect {Y X : AlgebraicSpace
     intro n
     have hc : SumUniverse.IsCompactAb.{u} (P'⟦n⟧) := sumUniverse_isCompactAb_shift
       ((Stacks.isCompactObject_iff_sumUniverse_isCompactAb P').1 hP.1) n
-    have hp : Perf X (P'⟦n⟧).obj := (isCompactAb_iff_perf h09M8 hXqc hf.tgtQs (P'⟦n⟧)).1 hc
-    exact isIso_tensorComparisonQc_of_perf hassoc hbraid h08IN f h0E55 hT h0A8A hf
+    have hp : Perf X (P'⟦n⟧).obj := (isCompactAb_iff_perf hXqc hf.tgtQs (P'⟦n⟧)).1 hc
+    exact isIso_tensorComparisonQc_of_perf hassoc hbraid h08IN f h0E55 hT hf
         adjY E G
       (P'⟦n⟧) hp
   exact isIso_tensorComparisonQcNatTrans_of_generator h0E55 hassoc hbraid h08IN

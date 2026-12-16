@@ -75,18 +75,13 @@ theorem id_properties (X : AlgebraicSpaces B S hS) :
   exact ⟨hqc, LP26.isQuasiSeparated_of_isOpenImmersion (𝟙 X) hoi, hét,
     isFlat_of_isEtale B S hS hét, Conservative.isSurjective_id X, hoi, haff⟩
 
-variable (h08FAb : LP26.Tag08FABoundInput B S hS)
+variable
   (hle : AffinePushIsLEInput B S hS) (htr : QuasiPerfect.QcohTruncLEInput B S hS)
-  (hcounit : LP26.OpenImmersionCounitInput B S hS)
   (hF : BaseChange.FlatBaseChangeInput B S hS) (hIN : BaseChange.Tag08INInput B S hS)
-  (hempty : LP26.SupportEmptyInput B S hS)
-  (h073B : LP26.Tag073BInput B S hS) (h073B2 : LP26.Tag073BTwoInput B S hS)
-  (hsrc : LP26.QuasiCompactSourceInput B S hS)
-  (haffqs : Supported.AffineQuasiSeparatedInput B S hS)
   (h08GB : Tag08GBFourInput B S hS) (hsep : AffineSeparatedInput B S hS)
 
-include h08FAb hle htr hcounit hF hIN hempty h073B
-  h073B2 hsrc haffqs h08GB hsep in
+include hle htr hF hIN
+  h08GB hsep in
 /-- **Non-vacuity of GL26 §4 as rendered in `FourierMukai/RelativelyPerfect/`**: on the affine space
 `X = h_{T₀}` with `f = 𝟙 X` and `E = 0`, every hypothesis of
 `dbqc_push_of_isQuasiCompact_of_isQuasiSeparated`, `pushReflectsBounded_comp_of_factorization`,
@@ -119,7 +114,8 @@ theorem nonVacuity_section_4 (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigFppf
   set X := yonedaSpace B S hS T₀ with hX
   have hXqc : IsQuasiCompactSpace B S hS X.1 :=
     isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hT₀).1
-  have hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1 := haffqs hZ T₀ hT₀
+  have hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1 :=
+    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS) hZ T₀ hT₀
   obtain ⟨hqc, hqs, hét, hfl, hsurj, hoi, hafi⟩ := id_properties X
   have h0 : IsRelativelyPerfect (𝟙 X) (0 : D B S hS X) :=
     isRelativelyPerfect_of_isZero _ (isZero_zero _)
@@ -129,23 +125,22 @@ theorem nonVacuity_section_4 (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigFppf
     fun U V p q g _ _ _ _ _ _ _ =>
       isRelativelyPerfect_of_isZero g (isZero_pull_obj q (isZero_zero _))
   refine ⟨hXqc, hXqs, isQcqsScheme_of_isAffine hT₀,
-    dbqc_push_of_isQuasiCompact_of_isQuasiSeparated h08FAb (𝟙 X) hqc hqs hXqc (Dbqc_of_isZero
+    dbqc_push_of_isQuasiCompact_of_isQuasiSeparated (𝟙 X) hqc hqs hXqc (Dbqc_of_isZero
         (isZero_zero _)),
-    pushReflectsBounded_comp_of_factorization htr hle hcounit (𝟙 X) (𝟙 X) hoi
+    pushReflectsBounded_comp_of_factorization htr hle (𝟙 X) (𝟙 X) hoi
         hqc
       hafi,
-    isRelativelyPerfect_pull_of_factorization h08FAb hF hIN htr hle
-        hcounit
+    isRelativelyPerfect_pull_of_factorization hF hIN htr hle
       (𝟙 X) (𝟙 X) (𝟙 X) hoi hqc hafi (IsPullback.of_hasPullback _ _) (hcomp ▸ hqc)
       (hcomp ▸ hqs) hXqc (hcomp ▸ hfl) h0,
-    isRelativelyPerfect_of_pull_of_isPullback hempty (𝟙 X) (𝟙 X)
+    isRelativelyPerfect_of_pull_of_isPullback (𝟙 X) (𝟙 X)
         (IsPullback.of_hasPullback _ _) hfl
       hsurj hD0 (isRelativelyPerfect_of_isZero _ (isZero_pull_obj _ (isZero_zero _))),
     hflat, ?_⟩
   -- Theorem 4.8: the affine `X` is separated
   exact isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated hZ
-      hempty h073B h08FAb hF
-    hIN h073B2 haffqs htr hle h08GB hsrc (𝟙 X) hXqc
+      hF
+    hIN htr hle h08GB (𝟙 X) hXqc
     (hsep hZ ⟨T₀, hT₀, ⟨Iso.refl _⟩⟩) hqc hD0
 
 end RelativeFM.Spaces.RelPerfect

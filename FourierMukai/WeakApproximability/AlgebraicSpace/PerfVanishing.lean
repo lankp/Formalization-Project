@@ -51,8 +51,9 @@ space, since Lemma A.4 is applied to an open subspace of `X`.
 
 The tagged AxiomMath inputs of `exists_recollement_dqcZ_of_isOpenImmersion` and of
 `exists_hom_obj_shift_eq_zero_of_isCompactObject`,
-and `OpenSubspaceQuasiCompactInput`, `Tag073BInput` (the open immersion with image `|X| ∖ T` is
-quasi-compact, `isQuasiCompact_ι_compl`); nothing else.
+and `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`,
+`AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace` (the open immersion with image `|X|
+∖ T` is quasi-compact, `isQuasiCompact_ι_compl`); nothing else.
 -/
 
 noncomputable section
@@ -140,13 +141,6 @@ for `j` and `W = |X|` has `D_{qc,T}(X)` as its closed part and the inclusion as 
 (GL26's `i_*`), which preserves compact objects (`Recollement.isCompactObject_jShriek_obj`);
 `D_{qc,|X|}(X) ≃ D_qc(X)`. -/
 theorem isCompactObject_obj_of_isCompactObject_dqcZ_of_openImmersion
-    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
-    (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
-    (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
-    (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
-    (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h079Q : Tag079QInput.{u})
-    (h0A8G : Tag0A8GInput.{u}) (hRAC : RightAdjointCoproductsInput.{u})
-    (hqcs : QuasiCompactSourceInput B S hS) (hcpt : CompactComplPreimageInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) {U X : AlgebraicSpaces B S hS}
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) (hjqc : IsQuasiCompact B S hS j.hom)
@@ -154,9 +148,8 @@ theorem isCompactObject_obj_of_isCompactObject_dqcZ_of_openImmersion
     (G' : DqcZ X T) (hG' : IsCompactObject.{u} G') : IsCompactObject.{u} G'.obj := by
   have hset : T = Set.univ ∩ (Set.range (pointsMap B S hS U.1 j.hom))ᶜ := by
     rw [hrange, compl_compl, Set.univ_inter]
-  obtain ⟨R, -, -, ⟨e⟩⟩ := exists_recollement_dqcZ_of_isOpenImmersion h0AFJ hpb hdisj
-      hres hcounit hperf h08F3 hsum
-    h0AEC h0AED h079Q h0A8G hRAC hqcs hcpt hZ hXqc hXqs j hj hjqc Set.univ isClosed_univ
+  obtain ⟨R, -, -, ⟨e⟩⟩ := exists_recollement_dqcZ_of_isOpenImmersion
+    hZ hXqc hXqs j hj hjqc Set.univ isClosed_univ
     (by rw [Set.compl_univ]; exact isCompact_empty)
   let G'' : DqcZ X (Set.univ ∩ (Set.range (pointsMap B S hS U.1 j.hom))ᶜ) :=
     ⟨G'.obj, hset ▸ G'.property⟩
@@ -175,14 +168,6 @@ in the proof of LP26 Lemma 5.6: for `X` a quasi-compact quasi-separated algebrai
 applies to its inclusion. -/
 @[paper GL26 "rmk:stacky_recollement_compacts_preserved_by_ishriek" "case of LP26 Lemma 5.6"]
 theorem isCompactObject_obj_of_isCompactObject_dqcZ
-    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
-    (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
-    (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
-    (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
-    (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h079Q : Tag079QInput.{u})
-    (h0A8G : Tag0A8GInput.{u}) (hRAC : RightAdjointCoproductsInput.{u})
-    (hqcs : QuasiCompactSourceInput B S hS) (hcpt : CompactComplPreimageInput B S hS)
-    (hqcO : OpenSubspaceQuasiCompactInput B S hS) (h073B : Tag073BInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
@@ -190,10 +175,10 @@ theorem isCompactObject_obj_of_isCompactObject_dqcZ
   set Uo := (openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩ with hUo
   have hrange : Set.range (pointsMap B S hS Uo.1.toFunctor Uo.1.ι) = Tᶜ := by
     rw [hUo, ← openSubspacesOrderIso_apply B S hS X.1 X.2, OrderIso.apply_symm_apply]
-  exact isCompactObject_obj_of_isCompactObject_dqcZ_of_openImmersion h0AFJ hpb hdisj
-    hres hcounit hperf h08F3 hsum h0AEC h0AED h079Q h0A8G hRAC hqcs hcpt hZ hXqc hXqs
+  exact isCompactObject_obj_of_isCompactObject_dqcZ_of_openImmersion
+    hZ hXqc hXqs
     (U := ⟨Uo.1.toFunctor, Uo.2.1⟩) (ObjectProperty.homMk Uo.1.ι) Uo.2.2
-    (isQuasiCompact_ι_compl hqcO h073B hZ X hXqs T hT hTc) T hrange G' hG'
+    (isQuasiCompact_ι_compl hZ X hXqs T hT hTc) T hrange G' hG'
 
 /-- **Remark A.5** (`rmk:stacky_recollement_compacts_preserved_by_ishriek`).  In Lemma A.4
 (`lem:spacey_recollement`): for a quasi-compact open immersion `j : U ⟶ X` and `W ⊆ |X|` closed
@@ -223,23 +208,14 @@ Remark A.5, `isCompactObject_obj_of_isCompactObject_dqcZ`), and Lemma 5.5
 (`exists_hom_obj_shift_eq_zero_of_isCompactObject`, which uses Stacks 09M8) applies. -/
 @[paper LP26 "lem:perf_vanishing"]
 theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ
-    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
-    (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
-    (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
-    (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
-    (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h079Q : Tag079QInput.{u})
-    (h0A8G : Tag0A8GInput.{u}) (hRAC : RightAdjointCoproductsInput.{u})
-    (hqcs : QuasiCompactSourceInput B S hS) (hcpt : CompactComplPreimageInput B S hS)
-    (hqcO : OpenSubspaceQuasiCompactInput B S hS) (h073B : Tag073BInput B S hS)
-    (h09M8 : Tag09M8Input B S hS) (hbd : PerfectBoundedAboveInput B S hS)
-    (h09MB : Tag09MBInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
+    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (G' : DqcZ X T) (hG' : IsCompactObject.{u} G') :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G'.obj.obj ⟶ G'.obj.obj⟦n⟧, f = 0 :=
-  exists_hom_obj_shift_eq_zero_of_isCompactObject h09M8 hbd h09MB hZ X hXqc hXqs G'.obj
-    (isCompactObject_obj_of_isCompactObject_dqcZ h0AFJ hpb hdisj hres hcounit hperf
-      h08F3 hsum h0AEC h0AED h079Q h0A8G hRAC hqcs hcpt hqcO h073B hZ X hXqc hXqs T hT hTc G' hG')
+  exists_hom_obj_shift_eq_zero_of_isCompactObject hZ X hXqc hXqs G'.obj
+    (isCompactObject_obj_of_isCompactObject_dqcZ
+      hZ X hXqc hXqs T hT hTc G' hG')
 
 /-- **Lemma 5.6** (`lem:perf_vanishing`), with the morphisms and the shift of `D_{qc,T}(X)`:
 for `G'` a compact object of `D_{qc,T}(X)`, `Hom_{D_{qc,T}(X)}(G', G'[n]) = 0` for `n ≫ 0`
@@ -247,23 +223,13 @@ for `G'` a compact object of `D_{qc,T}(X)`, `Hom_{D_{qc,T}(X)}(G', G'[n]) = 0` f
 fully faithful and exact). -/
 @[paper LP26 "lem:perf_vanishing" "morphisms in D_qc,S(X)"]
 theorem exists_hom_shift_eq_zero_of_isCompactObject_dqcZ
-    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
-    (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
-    (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
-    (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
-    (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h079Q : Tag079QInput.{u})
-    (h0A8G : Tag0A8GInput.{u}) (hRAC : RightAdjointCoproductsInput.{u})
-    (hqcs : QuasiCompactSourceInput B S hS) (hcpt : CompactComplPreimageInput B S hS)
-    (hqcO : OpenSubspaceQuasiCompactInput B S hS) (h073B : Tag073BInput B S hS)
-    (h09M8 : Tag09M8Input B S hS) (hbd : PerfectBoundedAboveInput B S hS)
-    (h09MB : Tag09MBInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
+    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (G' : DqcZ X T) (hG' : IsCompactObject.{u} G') :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G' ⟶ G'⟦n⟧, f = 0 := by
-  obtain ⟨N, hN⟩ := exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ h0AFJ hpb hdisj
-    hres hcounit hperf h08F3 hsum h0AEC
-    h0AED h079Q h0A8G hRAC hqcs hcpt hqcO h073B h09M8 hbd h09MB hZ X hXqc hXqs T hT hTc G' hG'
+  obtain ⟨N, hN⟩ := exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ
+    hZ X hXqc hXqs T hT hTc G' hG'
   exact ⟨N, fun n hn f => eq_zero_of_ambient (ιZ X T) G' n (hN n hn) f⟩
 
 /-- **Non-vacuity of Lemma 5.6**: for every quasi-compact quasi-separated algebraic space `X`
@@ -273,16 +239,6 @@ theorem exists_hom_shift_eq_zero_of_isCompactObject_dqcZ
 `exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ` gives `Hom(G', G'[n]) = 0` for `n ≫ 0`.  The
 instance arguments hold for every space (`isTriangulated_qcohDerived_and_cohomologySupportedOn`). -/
 theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity
-    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
-    (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
-    (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
-    (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
-    (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h079Q : Tag079QInput.{u})
-    (h0A8G : Tag0A8GInput.{u}) (hRAC : RightAdjointCoproductsInput.{u})
-    (hqcs : QuasiCompactSourceInput B S hS) (hcpt : CompactComplPreimageInput B S hS)
-    (hqcO : OpenSubspaceQuasiCompactInput B S hS) (h073B : Tag073BInput B S hS)
-    (h0GFD : Tag0GFDInput B S hS) (h09M8 : Tag09M8Input B S hS)
-    (hbd : PerfectBoundedAboveInput B S hS) (h09MB : Tag09MBInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     _root_.IsClosed (Set.univ : Set (points B S hS X.1)) ∧
@@ -293,10 +249,9 @@ theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity
   have hco : _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ := by
     rw [Set.compl_univ]; exact isCompact_empty
   obtain ⟨-, ⟨P, -, hPc, hPg, -⟩, -⟩ :=
-    dqcZ_compactlyGenerated h08F3 hsum h0AEC h0AED h0GFD X hXqc hZ hXqs Set.univ hcl hco
+    dqcZ_compactlyGenerated X hXqc hZ hXqs Set.univ hcl hco
   exact ⟨hcl, hco, P, hPc, hPg,
-    exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ h0AFJ hpb hdisj hres hcounit
-    hperf h08F3 hsum h0AEC h0AED h079Q h0A8G
-      hRAC hqcs hcpt hqcO h073B h09M8 hbd h09MB hZ X hXqc hXqs Set.univ hcl hco P hPc⟩
+    exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ
+      hZ X hXqc hXqs Set.univ hcl hco P hPc⟩
 
 end RelativeFM.Spaces.LP26

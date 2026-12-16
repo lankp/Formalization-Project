@@ -113,13 +113,12 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Affine.associated
 #print axioms RelativeFM.Spaces.Affine.zeroLocusPoints
 -- GL26 Lemma A.9 (`lem:preferred_eq_class`), compact generation of `D_{qc,Z}(X)`
--- (`FourierMukai/AlgebraicSpace/Supported/`); tagged inputs in
--- `FourierMukai/AlgebraicSpace/Supported/Inputs.lean`
+-- (`FourierMukai/AlgebraicSpace/Supported/`)
 -- GL26 Lemma A.9, preferred-class clause
 -- (`FourierMukai/AlgebraicSpace/Supported/NeemanAbstract.lean`,
 -- `StandardTStructure.lean`, `Preferred.lean`)
 -- The supported Stacks 0GFI and GL26 Lemma A.9's preferred-class clause for general supports
--- (`FourierMukai/AlgebraicSpace/Supported/DetectingInputs.lean`, `Detecting.lean`,
+-- (`FourierMukai/AlgebraicSpace/Supported/Koszul.lean`, `Detecting.lean`,
 -- `Preferred.lean`)
 -- Base change over algebraic spaces (`FourierMukai/BaseChange/`)
 #print axioms RelativeFM.Spaces.BaseChange.PullPseudofunctor.toPullPushData
@@ -255,7 +254,6 @@ open RelativeFM.Spaces
 
 -- Closed points and field-valued points (`FourierMukai/AlgebraicSpace/Points/ClosedPoints.lean`)
 #print axioms RelativeFM.Spaces.Points.exists_isClosedPt_of_isClosed
-#print axioms RelativeFM.Spaces.Points.ClosedPointFiniteTypeStatement
 #print axioms RelativeFM.Spaces.Points.isQuasiAffineHom_of_isAffineHom
 #print axioms RelativeFM.Spaces.Points.Representative.isQuasiAffineHom_hom
 
@@ -343,6 +341,8 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement
 #print axioms RelativeFM.BaseChangeMates.PullPushData.isIso_theta_vert_comp
 #print axioms RelativeFM.BaseChangeMates.PullPushData.beta_vert_comp
+#print axioms RelativeFM.BaseChangeMates.PullPushData.inv_theta_horiz_comp
+#print axioms RelativeFM.BaseChangeMates.PullPushData.beta_horiz_comp
 #print axioms RelativeFM.BaseChangeMates.beta_vert_comp_const
 #print axioms RelativeFM.Spaces.Mates.Tag08IRInput
 #print axioms RelativeFM.Spaces.Mates.TorIndependentOfFlatInput

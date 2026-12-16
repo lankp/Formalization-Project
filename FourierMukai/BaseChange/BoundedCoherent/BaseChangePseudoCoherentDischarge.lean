@@ -31,7 +31,7 @@ not use GL26 Theorem 1.3, with every input proved.
   `QuasiAffinePushReflectsBoundedStatement` is
   `quasiAffinePushReflectsBoundedStatement_unconditional`;
 * **Proposition 6.15 (1)** (`prop:reflecting_bounded_pseudocoherence_perfectness1`):
-  `isRelPerfOver_of_faithfullyFlat_baseChangeKernel_unconditional`;
+  `Spaces.Dbcoh.isRelPerfOver_of_faithfullyFlat_baseChangeKernel`;
 * **Lemma 6.14** (`lem:induced_dbcoh_perf_preservation_upon_pullback_with_t_affine`):
   `fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom_unconditional`;
 * **Theorem 6.16** (`thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine`),
@@ -102,22 +102,6 @@ section Cube
 
 variable {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
-/-- **Proposition 6.15 (1)** (`prop:reflecting_bounded_pseudocoherence_perfectness1`),
-unconditional (`Dbcoh.isRelPerfOver_of_faithfullyFlat_baseChangeKernel` with its inputs proved): for
-`t : T ⟶ S'` flat and surjective
-and `K ∈ D_qc(Y₁ ×_{S'} Y₂)`, if `L(t')^*K` is relatively perfect over `Y₁ ×_{S'} T` (resp.
-`Y₂ ×_{S'} T`), then `K` is relatively perfect over `Y₁` (resp. `Y₂`). -/
-@[paper GL26 "prop:reflecting_bounded_pseudocoherence_perfectness" "(1)"]
-theorem isRelPerfOver_of_faithfullyFlat_baseChangeKernel_unconditional (ht : IsFlatHom t) (hts :
-    IsSurjective B S hS t.hom)
-    {K : D B S hS (pullback f₁ f₂)} (hK : Spaces.Dqc _ K) :
-    (IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) →
-        IsRelPerfOverFst f₁ f₂ K) ∧
-      (IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) →
-        IsRelPerfOverSnd f₁ f₂ K) :=
-  Dbcoh.isRelPerfOver_of_faithfullyFlat_baseChangeKernel
-    (hempty := supportEmpty B S hS) f₁ f₂ t ht hts hK
-
 /-- **Lemma 6.14** (`lem:induced_dbcoh_perf_preservation_upon_pullback_with_t_affine`),
 unconditional (`Dbcoh.fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom` with its inputs
 proved). -/
@@ -132,21 +116,20 @@ theorem fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom_unconditiona
       (IsRelPerfOverSnd f₁ f₂ K → ∀ A : D B S hS (pullback f₁ t), Spaces.Perf _ A →
         Spaces.Perf (pullback f₂ t) ((fibreTransform f₁ f₂ t K).obj A)) :=
   Dbcoh.fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom
-    (h08FAb := tag08FABound B S hS) (h08IR := tag08IR B S hS)
-    (hIN := tag08IN B S hS) (hZ := hZ) (h073B := tag073B B S hS) (h073B2 := tag073BTwo B S hS)
-    (hsrc := quasiCompactSource B S hS) (h44 :=
+    (h08IR := tag08IR B S hS)
+    (hIN := tag08IN B S hS) (hZ := hZ)
+    (h44 :=
         quasiAffinePushReflectsBoundedStatement_unconditional hZ)
     (htor := torIndependentOfFlat B S hS) (hsymm := torIndependentSymm B S hS)
     (hN := properNoetherian B S hS) (h312 := perfOfTensorPointBoundedStatement_holds B S hS)
-    (h08H4 := pseudoCoherentPullback B S hS) (h08IK := tag08IK B S hS)
-    (h08IKp := properness08IK B S hS) (hPq := perfectQcoh B S hS) (h08HP := tag08HP B S hS)
-    (hqcs := openSubspaceQuasiCompact B S hS)
-    (hiso := coherentOfIso B S hS) (hle := tensorIsLE B S hS)
+    (h08H4 := pseudoCoherentPullback B S hS)
+    (h08IKp := properness08IK B S hS)
+    (hle := tensorIsLE B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
     (hO := structureSheafQcoh B S hS) (hLE := affinePushforwardLE B S hS)
     (hGE := pushforwardGE B S hS) (hGEt := perfectTensorGE B S hS)
-    (hLEt := perfectTensorLE B S hS) (hpp := perfectPullback B S hS)
+    (hLEt := perfectTensorLE B S hS)
     f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht hK
 
 end Cube
@@ -168,13 +151,13 @@ theorem isRelPerfOverFst_baseChangeKernel_quasiAffine_and_fibres_unconditional (
       ∀ x : Representative S', IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
         (baseChangeKernel f₁ f₂ x.hom K) :=
   Dbcoh.isRelPerfOverFst_baseChangeKernel_quasiAffine_and_fibres (hZ := hZ)
-    (h08FAb := tag08FABound B S hS) (h08IR := tag08IR B S hS)
-    (h08IN := tag08IN B S hS) (h073B := tag073B B S hS) (h073B2 := tag073BTwo B S hS)
-    (hsrc := quasiCompactSource B S hS) (h44 :=
+    (h08IR := tag08IR B S hS)
+    (h08IN := tag08IN B S hS)
+    (h44 :=
         quasiAffinePushReflectsBoundedStatement_unconditional hZ)
     (htor := torIndependentOfFlat B S hS) (hsymm := torIndependentSymm B S hS)
     (hN := properNoetherian B S hS)
-    (hqs := affineQuasiSeparatedYoneda B S hS) f₁ f₂ hS' hf₁ hf₂ hfl₂ hK
+    f₁ f₂ hS' hf₁ hf₂ hfl₂ hK
 
 /-- **Theorem 6.16, (1) ⟹ (2) ⟹ (3) ⟹ (4) ⟹ (5), over `Y₂`**, unconditional
 (`Dbcoh.isRelPerfOverSnd_baseChangeKernel_quasiAffine_and_fibres` with its inputs proved). -/
@@ -188,13 +171,13 @@ theorem isRelPerfOverSnd_baseChangeKernel_quasiAffine_and_fibres_unconditional (
       ∀ x : Representative S', IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
         (baseChangeKernel f₁ f₂ x.hom K) :=
   Dbcoh.isRelPerfOverSnd_baseChangeKernel_quasiAffine_and_fibres (hZ := hZ)
-    (h08FAb := tag08FABound B S hS) (h08IR := tag08IR B S hS)
-    (h08IN := tag08IN B S hS) (h073B := tag073B B S hS) (h073B2 := tag073BTwo B S hS)
-    (hsrc := quasiCompactSource B S hS) (h44 :=
+    (h08IR := tag08IR B S hS)
+    (h08IN := tag08IN B S hS)
+    (h44 :=
         quasiAffinePushReflectsBoundedStatement_unconditional hZ)
     (htor := torIndependentOfFlat B S hS) (hsymm := torIndependentSymm B S hS)
     (hN := properNoetherian B S hS)
-    (hqs := affineQuasiSeparatedYoneda B S hS) f₁ f₂ hS' hf₁ hfl₁ hf₂ hK
+    f₁ f₂ hS' hf₁ hfl₁ hf₂ hK
 
 /-- **Theorem 6.16, (1) ⟺ (6), over `Y₁`**, unconditional
 (`Dbcoh.isRelPerfOverFst_iff_exists_faithfullyFlat_baseChangeKernel` with
@@ -209,10 +192,9 @@ theorem isRelPerfOverFst_iff_exists_faithfullyFlat_baseChangeKernel_unconditiona
         IsSurjective B S hS t.hom ∧
         IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) :=
   Dbcoh.isRelPerfOverFst_iff_exists_faithfullyFlat_baseChangeKernel (hZ := hZ)
-    (hempty := supportEmpty B S hS)
-    (h08FAb := tag08FABound B S hS) (h08IR := tag08IR B S hS)
-    (h08IN := tag08IN B S hS) (h073B := tag073B B S hS) (h073B2 := tag073BTwo B S hS)
-    (hsrc := quasiCompactSource B S hS) (h44 :=
+    (h08IR := tag08IR B S hS)
+    (h08IN := tag08IN B S hS)
+    (h44 :=
         quasiAffinePushReflectsBoundedStatement_unconditional hZ)
     (htor := torIndependentOfFlat B S hS) (hsymm := torIndependentSymm B S hS)
     (hN := properNoetherian B S hS) f₁ f₂ hS' hf₁ hf₂ hfl₂ hK
@@ -230,10 +212,9 @@ theorem isRelPerfOverSnd_iff_exists_faithfullyFlat_baseChangeKernel_unconditiona
         IsSurjective B S hS t.hom ∧
         IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) :=
   Dbcoh.isRelPerfOverSnd_iff_exists_faithfullyFlat_baseChangeKernel (hZ := hZ)
-    (hempty := supportEmpty B S hS)
-    (h08FAb := tag08FABound B S hS) (h08IR := tag08IR B S hS)
-    (h08IN := tag08IN B S hS) (h073B := tag073B B S hS) (h073B2 := tag073BTwo B S hS)
-    (hsrc := quasiCompactSource B S hS) (h44 :=
+    (h08IR := tag08IR B S hS)
+    (h08IN := tag08IN B S hS)
+    (h44 :=
         quasiAffinePushReflectsBoundedStatement_unconditional hZ)
     (htor := torIndependentOfFlat B S hS) (hsymm := torIndependentSymm B S hS)
     (hN := properNoetherian B S hS) f₁ f₂ hS' hf₁ hfl₁ hf₂ hK
@@ -258,16 +239,14 @@ theorem transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect_unconditional 
       perfOfTensorPointBoundedStatement_holds B S
       hS)
     (h08H4 := pseudoCoherentPullback B S hS)
-    (h08IK := tag08IK B S hS) (h08IKp := properness08IK B S hS) (hPq := perfectQcoh B S hS)
-    (h08HP := tag08HP B S hS) (h073B := tag073B B S hS)
-    (hqcs := openSubspaceQuasiCompact B S hS) (hiso := coherentOfIso B S hS)
+    (h08IKp := properness08IK B S hS)
     (hle := tensorIsLE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
     (hN := properNoetherian B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (h08FAb := tag08FABound B S hS) (h08IN := tag08IN B S hS)
+    (h08IN := tag08IN B S hS)
     (hO := structureSheafQcoh B S hS) (hLE := affinePushforwardLE B S hS)
     (hGE := pushforwardGE B S hS) (hGEt := perfectTensorGE B S hS)
-    (hLEt := perfectTensorLE B S hS) (hpp := perfectPullback B S hS)
+    (hLEt := perfectTensorLE B S hS)
     hZ f₁ f₂ hS' hf₁ hf₂ hE
 
 end RelativeFM.SpacesVerified.Section6

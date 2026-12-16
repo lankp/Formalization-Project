@@ -203,16 +203,11 @@ def transformLeftAdjOfPushTensorAdj (hp₁ : IsQcqsHom hZ p₁) (hp₂qc : IsQua
 
 /-! ### Lemma 9.5 with Theorem 5.18 -/
 
-variable (h0CR4 : Tag0CR4Input B S hS) (h0A8A : Tag0A8AInput B S hS)
-  (h08FAb : LP26.Tag08FABoundInput B S hS) (htr : QcohTruncLEInput B S hS)
-  (hPq : LP26.PerfectQcohInput B S hS) (h09JB : Tag09JBInput B S hS)
+variable (htr : QcohTruncLEInput B S hS)
+  (h09JB : Tag09JBInput B S hS)
   (hGEt : Perfectness.PerfectTensorGEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
   (hT : TensorHomDiagonalPerfectInput B S hS)
-  (h08F3 : Supported.Tag08F3Input B S hS)
-  (h09M8 : LP26.Tag09M8Input B S hS) (hsuppT : Supported.SupportTriangulatedInput B S hS)
-  (h0AEC : Supported.Tag0AECInput B S hS) (h0AED : Supported.Tag0AEDInput B S hS)
-  (h0GFD : Supported.Tag0GFDInput B S hS)
 
 /-- **Lemma 9.5** (`lem:left_adjoint`), from tagged AxiomMath inputs: for a span `p₁ : Z ⟶ Y₁`,
 `p₂ : Z ⟶ Y₂` of algebraic spaces with `p₁` as in Stacks 0E55 and `Y₁` quasi-compact
@@ -238,9 +233,9 @@ def transformLeftAdj (hp₁ : IsQcqsHom hZ p₁) (hY₁qc : IsQuasiCompactSpace 
         ((qcHom adjZ K).obj ((upperTimes h0E55 p₁ hp₁).obj (structureQcObj Y₁))) ⊣
       pullQc p₁ ⋙ tensorQc K ⋙ pushQc p₂ hp₂qc hp₂qs :=
   transformLeftAdjOfPushTensorAdj h0E55 p₁ p₂ adjZ K hp₁ hp₂qc hp₂qs
-    (pushTensorQcHomDualizingAdjPullTensor hassoc hbraid h0E55 h08IN h0CR4 h0A8A
-        h08FAb htr hPq h09JB
-      hGEt hpt hT h08F3 h09M8 hsuppT h0AEC h0AED h0GFD p₁ hp₁ hY₁qc adjZ K hK hKpc)
+    (pushTensorQcHomDualizingAdjPullTensor hassoc hbraid h0E55 h08IN
+        htr h09JB
+      hGEt hpt hT p₁ hp₁ hY₁qc adjZ K hK hKpc)
 
 /-! ### Proposition 9.3, Lemma 9.5, Proposition 9.6 -/
 
@@ -318,9 +313,9 @@ def baseChangeTransformLeftAdjOfIsIso
       pullQc f'.hom ⋙ tensorQc ((pullQc g'.hom).obj K) ⋙
         pushQc q.hom (isQcqsHom q).qc (isQcqsHom q).qs :=
   baseChangeTransformLeftAdjOfPushTensorAdj h0E55 sq hθ adjY adjY' q K h92
-    (pushTensorQcHomDualizingAdjPullTensor hassoc hbraid h0E55 h08IN h0CR4 h0A8A
-        h08FAb htr hPq h09JB
-      hGEt hpt hT h08F3 h09M8 hsuppT h0AEC h0AED h0GFD f'.hom (isQcqsHom f') X'.property.1
+    (pushTensorQcHomDualizingAdjPullTensor hassoc hbraid h0E55 h08IN
+        htr h09JB
+      hGEt hpt hT f'.hom (isQcqsHom f') X'.property.1
       adjY' ((pullQc g'.hom).obj K) hK' hKpc')
 
 end Cube

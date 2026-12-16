@@ -72,18 +72,13 @@ theorem rightAdjointKernelBoundedPseudoCoherentStatement_unconditional :
     Spaces.BaseChangeAdjoints.RightAdjointKernelBoundedPseudoCoherentStatement
         (tag0E55 B S hS) :=
   Spaces.BaseChangeAdjoints.rightAdjointKernelBoundedPseudoCoherentStatement_of_upperShriekCoherent
-    (h0E55 := tag0E55 B S hS) (hqcs := quasiCompactSource B S hS)
+    (h0E55 := tag0E55 B S hS)
     (hN := properNoetherian B S hS) (h08IKp := properness08IK B S hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (hcoi :=
-        coherentOfIso B S hS)
-    (hcoz := coherentOfIsZero B S hS) (hO := structureSheafQcoh B S hS)
-    (h0A8A := tag0A8A B S hS) (h08FAb := tag08FABound B S hS) (htr := qcohTruncLE B S hS)
-    (hPq := perfectQcoh B S hS) (h09M8 := tag09M8 B S hS) (h09MB := tag09MB B S hS)
-    (hbd := perfectBoundedAbove B S hS) (h0GFH := tag0GFH B S hS)
-    (h0GFI := tag0GFIQuasiPerfect B S hS) (h04NX := tag04NX B S hS) (h073B := tag073B B S hS)
-    (hcounit := openImmersionCounit B S hS) (hres := etaleRestrictionSupport B S hS)
-    (hsuppT := supportTriangulated B S hS) (hEDS := edsOfComplSubset B S hS)
-    (h08GGu := tag08GGUnit B S hS) (hdisj := pullbackDisjoint B S hS) (h0AFJ := tag0AFJ B S hS)
+    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
+    (hO := structureSheafQcoh B S hS)
+    (htr := qcohTruncLE B S hS)
+    (h0GFH := tag0GFH B S hS)
+    (h0GFI := tag0GFIQuasiPerfect B S hS) (h04NX := tag04NX B S hS)
     (fun hZ => upperShriekPreservesDplusCohStatement_holds hZ)
         isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional
 
@@ -100,15 +95,11 @@ theorem rightAdjointPreservesDbCoh_unconditional :
       pullTensorAssoc B S hS)
     (hbraid := pullTensorBraiding B S hS)
     (h08IN := tag08IN B S hS) (h0E55 := tag0E55 B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS) (h0A8A := tag0A8A B S hS)
-    (h08F3 := tag08F3 B S hS) (h09M8 := tag09M8 B S hS) (hsuppT := supportTriangulated B S hS)
-    (h0AEC := tag0AEC B S hS) (h0AED := tag0AED B S hS) (hPq := perfectQcoh B S hS)
-    (h0CR4 := tag0CR4 B S hS) (h08FAb := tag08FABound B S hS) (htr := qcohTruncLE B S hS)
+    (hT := tensorHomDiagonalPerfect B S hS)
+    (htr := qcohTruncLE B S hS)
     (h09JB := tag09JB B S hS) (hGEt := perfectTensorGE B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS) (h08IK := tag08IK B S hS)
+    (hpt := perfectTensorPseudoCoherent B S hS)
     (h08IKp := properness08IK B S hS) (h08H4 := pseudoCoherentPullback B S hS)
-    (h08HP := tag08HP B S hS) (h073B := tag073B B S hS)
-    (hqcs := openSubspaceQuasiCompact B S hS) (hiso := coherentOfIso B S hS)
     (hle := tensorIsLE B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
     (hN := properNoetherian B S hS) (h62 :=

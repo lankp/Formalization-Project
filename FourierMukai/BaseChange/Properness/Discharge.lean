@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukaiSpaces
 import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.Discharge
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
@@ -133,7 +134,7 @@ theorem isQuasiPerfect_of_isRelativelyPerfect_unconditional :
       B S hS)
     (properness08GK B S hS) (properFiniteTypeSupport B S hS) (coherentFiniteType B S hS)
     (perfectTensorPseudoCoherent B S hS)
-    (tag08FABound B S hS) (perfectQcoh B S hS) (tag08IN B S hS) (structureSheafQcoh B S hS)
+    (tag08IN B S hS) (structureSheafQcoh B S hS)
     (affinePushforwardLE B S hS) (pushforwardGE B S hS) (perfectTensorGE B S hS)
     (perfectTensorLE B S hS)
 
@@ -159,9 +160,8 @@ theorem exists_isGE_iff_hom_shift_eq_zero_unconditional (X : AlgebraicSpaces B S
     (G : DqcZ X T) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G) (E : DqcZ X T) :
     (∃ a : ℤ, (stdT X T).IsGE E a) ↔
       ∃ i : ℤ, 0 ≤ i ∧ ∀ t : ℤ, i ≤ t → ∀ f : G⟦t⟧ ⟶ E, f = 0 :=
-  exists_isGE_iff_hom_shift_eq_zero X T (tag08F3 B S hS) (supportedDirectSums B S hS) (tag0GFD B S
-      hS) (stepInputs B S hS)
-    (perfectQcohSupported B S hS) hXqc hZ hXqs hT hTc G hGc hGg E
+  exists_isGE_iff_hom_shift_eq_zero X T
+    hXqc hZ hXqs hT hTc G hGc hGg E
 
 /-- **Lemma 6.1** (`lem:boundedness_via_coaisle`), the `D^-` clause, unconditional: for `X`
 quasi-compact quasi-separated, `G` a compact generator of `D_qc(X)` and `E ∈ D_qc(X)`, `E` is
@@ -176,8 +176,8 @@ theorem exists_isLE_iff_hom_shift_neg_eq_zero_unconditional (X : AlgebraicSpaces
     (E : DqcZ X Set.univ) :
     (∃ b : ℤ, (stdT X Set.univ).IsLE E b) ↔
       ∃ i : ℤ, 0 ≤ i ∧ ∀ t : ℤ, i ≤ t → ∀ f : G⟦-t⟧ ⟶ E, f = 0 :=
-  exists_isLE_iff_hom_shift_neg_eq_zero X (tag0AED B S hS) (tag0GFD B S hS) (tag0GFH B S hS)
-      (tag09MB B S hS) hXqc hZ
+  exists_isLE_iff_hom_shift_neg_eq_zero X (tag0GFH B S hS)
+      hXqc hZ
     hXqs G hGc hGg E
 
 end Lemma61
@@ -198,7 +198,7 @@ theorem isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect_unconditional (hZ : B.Co
       (@perf_of_tensorPointBounded B S hS)
     (properness08IK B S hS) (properness08GK B S hS) (properFiniteTypeSupport B S hS)
     (coherentFiniteType B S hS) (perfectTensorPseudoCoherent B S hS)
-    (tag08FABound B S hS) (perfectQcoh B S hS) (tag08IN B S hS)
+    (tag08IN B S hS)
     (structureSheafQcoh B S hS) (affinePushforwardLE B S hS) (pushforwardGE B S hS)
     (perfectTensorGE B S hS) (perfectTensorLE B S hS) hZ f hX hY hf hE hrp
 

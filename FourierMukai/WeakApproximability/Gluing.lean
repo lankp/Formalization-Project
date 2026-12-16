@@ -3,7 +3,8 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.WeakApproximability.Bounds
-import FourierMukai.Scheme.OpenClosedCompletion
+import FourierMukai.Scheme.GeneratorChange
+import FourierMukai.Scheme.TStructureRebase
 import FourierMukai.Tags.Attribute
 
 /-!

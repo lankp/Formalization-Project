@@ -118,7 +118,6 @@ import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackDischarge
 import FourierMukai.Statements.Discharge
 import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
 import FourierMukai.WeakApproximability.AlgebraicSpace.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
 import FourierMukai.WeakApproximability.AlgebraicSpace.LocallySmall
 import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWADischarge
 import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
@@ -251,16 +250,17 @@ import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
 import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWA
 import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.InternalHom.Basic
-import FourierMukai.AlgebraicSpace.InternalHom.Inputs
 import FourierMukai.AlgebraicSpace.InternalHom.NonVacuity
 import FourierMukai.AlgebraicSpace.InternalHom.Pullback
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHomNatural
 import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 import FourierMukai.AlgebraicSpace.Supported.Detecting
-import FourierMukai.AlgebraicSpace.Supported.DetectingInputs
-import FourierMukai.AlgebraicSpace.Supported.Inputs
+import FourierMukai.AlgebraicSpace.Supported.Koszul
+import FourierMukai.AlgebraicSpace.Supported.Basic
 import FourierMukai.AlgebraicSpace.Supported.Preferred
+import FourierMukai.AlgebraicSpace.Supported.SchemeCompactGeneration
+import FourierMukai.AlgebraicSpace.Supported.SchemeComparison
 import FourierMukai.AlgebraicSpace.Supported.StandardTStructure
 import FourierMukai.BaseChange.Adjoints.MonoidalBaseChange
 import FourierMukai.BaseChange.Cube
@@ -283,6 +283,7 @@ import FourierMukai.Examples.EllipticFibration.FibreGlobalFunctions
 import FourierMukai.Examples.EllipticFibration.IdealSheafPullback
 import FourierMukai.Examples.EllipticFibration.SphericalFibre
 import FourierMukai.Examples.EllipticFibration.StructureCone
+import FourierMukai.ForStacks.CategoryTheory.Triangulated.CompactGenerationAdjunction
 import FourierMukai.IntegralTransform.Kernels.Basic
 import FourierMukai.IntegralTransform.Kernels.Convolution
 import FourierMukai.IntegralTransform.Kernels.Diagonal
@@ -312,7 +313,7 @@ import FourierMukai.RelativelyQuasiPerfect.StructureQc
 import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackPerfect
 import FourierMukai.WeakApproximability.AlgebraicSpace.Basic
 import FourierMukai.WeakApproximability.AlgebraicSpace.HomVanishing
-import FourierMukai.WeakApproximability.AlgebraicSpace.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.WeakApproximability.AlgebraicSpace.NonVacuity
 import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
 import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforwardQc

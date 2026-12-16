@@ -123,7 +123,6 @@ noncomputable def toGluingSetup
       hGU hG'
       hgen S.tD_compactlyGenerated).imp fun A hA => ⟨hA.1, hA.2.2⟩
   let A₀ : ℤ := hex.choose
-  have hA₀pos : 0 < A₀ := hex.choose_spec.1
   have hvan₀ : ∀ {Y : D}, S.tD.le (-A₀) Y →
       ∀ f : (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) ⟶ Y, f = 0 :=
     hex.choose_spec.2
@@ -131,14 +130,11 @@ noncomputable def toGluingSetup
   have hA₀ : A₀ ≤ A := le_max_left _ _
   have hAZ : S.approxZ.A ≤ A := le_trans (le_max_left _ _) (le_max_right _ _)
   have hAU : S.approxU.A ≤ A := le_trans (le_max_right _ _) (le_max_right _ _)
-  have hpos : 0 < A := lt_of_lt_of_le hA₀pos hA₀
   exact
     { R := S.R
       tD := S.tD
       tZ := S.tZ
       tU := S.tU
-      approxZ := S.approxZ.monoBound hAZ
-      approxU := S.approxU.monoBound hAU
       GU := S.GU
       G' := S.G'
       G'_compact := S.G'_compact
@@ -151,14 +147,9 @@ noncomputable def toGluingSetup
       tD_glued := le_zero_eq_gluedLe_of_le_zero_eq_coprod S.R S.tD S.tZ S.tU S.G' S.GU S.m
         S.jStar_G'_mem S.tD_compactlyGenerated S.tZ_compactlyGenerated
         S.tU_compactlyGenerated
-      approxZ_t := S.approxZ_t
-      approxU_t := S.approxU_t
-      approxZ_G := S.approxZ_G
-      approxU_G := S.approxU_G
       A := A
-      A_pos := hpos
-      approxZ_A := rfl
-      approxU_A := rfl
+      approxZ := S.approxZ.isWeakApproximationData_of_eq S.approxZ_G S.approxZ_t hAZ
+      approxU := S.approxU.isWeakApproximationData_of_eq S.approxU_G S.approxU_t hAU
       G_hom_vanishing := fun {Y} hY f =>
         hvan₀ (S.tD.le_monotone (by omega) Y hY) f }
 

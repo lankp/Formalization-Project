@@ -36,8 +36,8 @@ ones that fit it. This file checks CLAUDE.md verification step 5 for them at `w 
   `IsCompactAb.{u}` object (the perfect generator).
 * `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_zero`,
   `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero`: every hypothesis of LP26
-  Theorem 1.1 holds for the trivial recollement `0 → ZeroSub C → ZeroSub C`, for every
-  triangulated `C` (any Hom universe `v`, any coproduct universe `w`).
+  Theorem 1.1 holds for the trivial recollement `0 → ZeroSubcategory C → ZeroSubcategory C`, for
+  every triangulated `C` (any Hom universe `v`, any coproduct universe `w`).
 * `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_affine`: the same for the trivial
   recollement `0 → D(A) → D(A)` of the small-Hom derived category of a commutative ring `A`, with
   `G'` the regular module; an example at `A = ℤ`.
@@ -46,7 +46,7 @@ ones that fit it. This file checks CLAUDE.md verification step 5 for them at `w 
 
 `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero_D` and `isCompactAb_zero_D`: none.
 `lemma_A_9_sumUniverse` and `lemma_A_9_sumUniverse_affine`: the tagged AxiomMath inputs of
-`FourierMukai/AlgebraicSpace/Supported/Inputs.lean` and
+`FourierMukai/AlgebraicSpace/Supported/Basic.lean` and
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory` already used by
 `Spaces.Supported.dqcZ_compactlyGenerated` (08F3, 0AEC, 0AED, 0GFD, the two remarks preceding 0AED,
 03JX, `BigFppfSite.contains_terminal`), all AxiomMath theorems discharged in `FourierMukaiFull` or
@@ -70,40 +70,41 @@ section TrivialRecollement
 open RelativeWeakApprox.PaperM2
 
 /-- **LP26 Theorem 1.1** (`thm:glueing_weak_approx`), non-vacuity: for every triangulated `C`, the
-trivial recollement `0 → ZeroSub C → ZeroSub C` meets every hypothesis of
+trivial recollement `0 → ZeroSubcategory C → ZeroSubcategory C` meets every hypothesis of
 `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement`
 (`PaperHypothesesW6.NonVacuity.satisfiesPaperWA_iff_zeroSub`). -/
 theorem satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_zero (C : Type u) [Category.{v} C]
     [Preadditive C]
     [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
     [Pretriangulated C] [IsTriangulated C] :
-    SatisfiesPaperWA (PaperHypothesesW6.NonVacuity.ZeroSub C) ↔ ∃ N : ℤ, ∀ n : ℤ, N ≤ n →
-      ∀ f : (⟨0, isZero_zero C⟩ : PaperHypothesesW6.NonVacuity.ZeroSub C) ⟶
-        (⟨0, isZero_zero C⟩ : PaperHypothesesW6.NonVacuity.ZeroSub C)⟦n⟧, f = 0 :=
+    SatisfiesPaperWA (ZeroSubcategory C) ↔ ∃ N : ℤ, ∀ n : ℤ, N ≤ n →
+      ∀ f : (⟨0, isZero_zero C⟩ : ZeroSubcategory C) ⟶
+        (⟨0, isZero_zero C⟩ : ZeroSubcategory C)⟦n⟧, f = 0 :=
   PaperHypothesesW6.NonVacuity.satisfiesPaperWA_iff_zeroSub C
 
 /-- **LP26 Theorem 1.1** for a coproduct universe `w`
 (`satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ`), non-vacuity: for every triangulated
 `C`, with **any** Hom universe `v` and any coproduct universe `w`, the trivial recollement
-`0 → ZeroSub C → ZeroSub C` meets every hypothesis of
-`satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ` at `w` (`ZeroSub C` has `w`-small
-morphism types, `Type w`-indexed coproducts, and is weakly approximable for `w`).  At `C = D(𝒪_X)`,
-`v = u + 1`, `w = u`: `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero_D`
+`0 → ZeroSubcategory C → ZeroSubcategory C` meets every hypothesis of
+`satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ` at `w` (`ZeroSubcategory C` has
+`w`-small morphism types, `Type w`-indexed coproducts, and is weakly approximable for `w`).  At
+`C = D(𝒪_X)`, `v = u + 1`, `w = u`:
+`satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero_D`
 (`FourierMukai/CategoricalPreliminaries/UniverseNonVacuity.lean`). -/
 theorem satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero (C : Type u) [Category.{v}
     C] [Preadditive C]
     [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
     [Pretriangulated C] [IsTriangulated C] :
-    SumUniverse.SatisfiesPaperWA.{w} (PaperHypothesesW6.NonVacuity.ZeroSub C) ↔
+    SumUniverse.SatisfiesPaperWA.{w} (ZeroSubcategory C) ↔
       ∃ N : ℤ, ∀ n : ℤ, N ≤ n →
-        ∀ f : (⟨0, isZero_zero C⟩ : PaperHypothesesW6.NonVacuity.ZeroSub C) ⟶
-          (⟨0, isZero_zero C⟩ : PaperHypothesesW6.NonVacuity.ZeroSub C)⟦n⟧, f = 0 :=
+        ∀ f : (⟨0, isZero_zero C⟩ : ZeroSubcategory C) ⟶
+          (⟨0, isZero_zero C⟩ : ZeroSubcategory C)⟦n⟧, f = 0 :=
   satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ.{w}
-    (PaperHypothesesW6.NonVacuity.trivialRecollement (PaperHypothesesW6.NonVacuity.ZeroSub C))
-    (PaperHypothesesW6.NonVacuity.zeroSub_satisfiesPaperWA_univ _)
-    (PaperHypothesesW6.NonVacuity.zeroSub_satisfiesPaperWA_univ C) _
-    (SumUniverse.isCompactAb_of_isZero (PaperHypothesesW6.NonVacuity.zeroSub_isZero _))
-    (fun {E} _ => PaperHypothesesW6.NonVacuity.zeroSub_isZero E)
+    (PaperHypothesesW6.NonVacuity.trivialRecollement (ZeroSubcategory C))
+    (ZeroSubcategory.satisfiesPaperWA_sumUniverse _)
+    (ZeroSubcategory.satisfiesPaperWA_sumUniverse C) _
+    (SumUniverse.isCompactAb_of_isZero (ZeroSubcategory.isZero _))
+    (fun {E} _ => ZeroSubcategory.isZero E)
 
 /-- **LP26 Theorem 1.1** (`thm:glueing_weak_approx`), non-vacuity with a nonzero middle term: for
 every commutative ring `A`, the trivial recollement `0 → D(A) → D(A)` of the small-Hom derived
@@ -147,15 +148,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **LP26 Theorem 1.1** for a coproduct universe `w`
 (`satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ`), non-vacuity at `w = u` on
 AxiomMath's `D(𝒪_X)`, whose morphisms are in `Type (u + 1)`: the trivial recollement
-`0 → ZeroSub D(𝒪_X) → ZeroSub D(𝒪_X)` meets every hypothesis
+`0 → ZeroSubcategory D(𝒪_X) → ZeroSubcategory D(𝒪_X)` meets every hypothesis
 (`satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero`). -/
 theorem satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero_D (X : AlgebraicSpaces B S
     hS) :
     SumUniverse.SatisfiesPaperWA.{u}
-        (PaperHypothesesW6.NonVacuity.ZeroSub (Spaces.D B S hS X)) ↔
+        (ZeroSubcategory (Spaces.D B S hS X)) ↔
       ∃ N : ℤ, ∀ n : ℤ, N ≤ n →
-        ∀ f : (⟨0, isZero_zero _⟩ : PaperHypothesesW6.NonVacuity.ZeroSub (Spaces.D B S hS X)) ⟶
-          (⟨0, isZero_zero _⟩ : PaperHypothesesW6.NonVacuity.ZeroSub (Spaces.D B S hS X))⟦n⟧,
+        ∀ f : (⟨0, isZero_zero _⟩ : ZeroSubcategory (Spaces.D B S hS X)) ⟶
+          (⟨0, isZero_zero _⟩ : ZeroSubcategory (Spaces.D B S hS X))⟦n⟧,
           f = 0 :=
   satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero.{u} (Spaces.D B S hS X)
 
@@ -195,9 +196,7 @@ generates the compact objects (`SumUniverse.IsClassicalGeneratorOnCompacts.{u}`)
 `isCompactObject_iff_sumUniverse_isCompactAb`,
 `isClassicalGeneratorOnCompacts_iff_triangEnvelope_eq_univ`.  The preferred-class clause of
 Lemma A.9 is not included (`FourierMukai/AlgebraicSpace/Supported/CompactGeneration.lean`). -/
-theorem lemma_A_9_sumUniverse (h08F3 : Tag08F3Input B S hS)
-    (hsum : SupportedDirectSumsInput B S hS)
-    (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h0GFD : Tag0GFDInput B S hS)
+theorem lemma_A_9_sumUniverse
     (X : AlgebraicSpaces B S hS) [(qcohDerived X).IsTriangulated]
     (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -209,7 +208,7 @@ theorem lemma_A_9_sumUniverse (h08F3 : Tag08F3Input B S hS)
       ∃ P : DqcZ X T, SumUniverse.IsCompactAb.{u} P ∧ IsPaperGenerator P ∧
         SumUniverse.IsClassicalGeneratorOnCompacts.{u} P := by
   obtain ⟨hcop, ⟨P, -, hPc, hPg, htri⟩, -⟩ :=
-    dqcZ_compactlyGenerated h08F3 hsum h0AEC h0AED h0GFD X hXqc hZ hXqs T hT hTc
+    dqcZ_compactlyGenerated X hXqc hZ hXqs T hT hTc
   have := hcop
   have hPc' := (isCompactObject_iff_sumUniverse_isCompactAb P).1 hPc
   exact ⟨hcop, P, hPc', hPg,
@@ -217,24 +216,20 @@ theorem lemma_A_9_sumUniverse (h08F3 : Tag08F3Input B S hS)
 
 /-- Non-vacuity of `lemma_A_9_sumUniverse`: at an affine `X = h_{T₀}` and `T = |X|`, every
 hypothesis is discharged (from the inputs only, the two instance arguments by 06UQ and
-`SupportTriangulatedInput`), so `D_{qc}(X)`, a category with morphisms in `Type (u + 1)`, has
-`Type u`-indexed direct sums and a `SumUniverse.IsCompactAb.{u}` object, the perfect generator
-of `lemma_A_9_sumUniverse` (its generation clauses need the triangulated structure in the
-statement, which the inputs only supply inside the proof; they are those of
-`lemma_A_9_sumUniverse`). -/
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`), so `D_{qc}(X)`, a category with
+morphisms in `Type (u + 1)`, has `Type u`-indexed direct sums and a `SumUniverse.IsCompactAb.{u}`
+object, the perfect generator of `lemma_A_9_sumUniverse` (its generation clauses need the
+triangulated structure in the statement, which the inputs only supply inside the proof; they are
+those of `lemma_A_9_sumUniverse`). -/
 theorem lemma_A_9_sumUniverse_affine
-    (hsupp : SupportTriangulatedInput B S hS)
-    (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
-    (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h0GFD : Tag0GFDInput B S hS)
-    (hqs : AffineQuasiSeparatedInput B S hS) (hterm : ContainsTerminalInput.{u})
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    HasCoproducts.{u} (DqcZ (representedSpace T₀) Set.univ) ∧
-      ∃ P : DqcZ (representedSpace T₀) Set.univ, SumUniverse.IsCompactAb.{u} P := by
-  have := isTriangulated_qcohDerived (representedSpace T₀)
-  have := isTriangulated_support hsupp (representedSpace T₀) Set.univ
-  obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ hqs (hterm B) T₀ hT₀
-  obtain ⟨hcop, P, hP, -⟩ := lemma_A_9_sumUniverse h08F3 hsum h0AEC h0AED h0GFD
-    (representedSpace T₀) hqc (hterm B) hqs' Set.univ hcl hco
+    HasCoproducts.{u} (DqcZ (Supported.representedSpace T₀) Set.univ) ∧
+      ∃ P : DqcZ (Supported.representedSpace T₀) Set.univ, SumUniverse.IsCompactAb.{u} P := by
+  have := isTriangulated_qcohDerived (Supported.representedSpace T₀)
+  have := isTriangulated_support (Supported.representedSpace T₀) Set.univ
+  obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
+  obtain ⟨hcop, P, hP, -⟩ := lemma_A_9_sumUniverse
+    (Supported.representedSpace T₀) hqc B.contains_terminal hqs' Set.univ hcl hco
   exact ⟨hcop, P, hP⟩
 
 end Supported

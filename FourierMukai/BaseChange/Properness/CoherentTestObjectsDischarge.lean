@@ -31,8 +31,8 @@ morphism `f : Y ⟶ X` of Noetherian algebraic spaces and `E ∈ D_qc(Y)` pseudo
   `FourierMukai/BaseChange/Properness/CoherentTestObjects.lean` (below).
 * `exists_representative_isClosedImmersion`: a closed point of a Noetherian algebraic space has a
   representative that is a closed immersion.
-* `closedPointFiniteType : Points.ClosedPointFiniteTypeStatement`: closed points have
-  representatives of finite type.
+* `exists_representative_isFiniteTypeHom_of_isClosedPt`: a closed point of a Noetherian algebraic
+  space has a representative of finite type.
 
 ## Implementation notes
 
@@ -56,8 +56,8 @@ pseudo-coherent.  GL26's argument:
 Then `isRelativelyPerfect_tfae_unconditional` is
 `Properness.isRelativelyPerfect_tfae_of_closedPointResidue` with every input proved.  The same
 closed-immersion representative (`exists_representative_isClosedImmersion`) proves
-`Points.ClosedPointFiniteTypeStatement` (`closedPointFiniteType`, a closed immersion being of
-finite type).
+`exists_representative_isFiniteTypeHom_of_isClosedPt` (a closed immersion being of finite
+type).
 
 ### Non-vacuity
 
@@ -123,10 +123,13 @@ theorem closedPointResidue : Properness.ClosedPointResidueStatement B S hS := by
     (isPseudoCoherent_single_structureSheafPushforward B S hS hZ hN x.hom hci)
 
 /-- **Closed points have representatives of finite type**, proved
-(`Points.ClosedPointFiniteTypeStatement`): the closed-immersion representative of
-`exists_representative_isClosedImmersion` is of finite type (AxiomMath's
-`isFiniteType_of_isClosedImmersion`). -/
-theorem closedPointFiniteType : Points.ClosedPointFiniteTypeStatement B S hS := by
+(`RelativeFM.SpacesVerified.exists_representative_isFiniteTypeHom_of_isClosedPt`): the
+closed-immersion representative of `exists_representative_isClosedImmersion` is of finite type
+(AxiomMath's `isFiniteType_of_isClosedImmersion`). -/
+theorem exists_representative_isFiniteTypeHom_of_isClosedPt :
+    ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}, IsNoetherianSpace hZ X →
+      ∀ p : Pts X, IsClosedPt p → ∃ x : Representative X, x.Represents p ∧ IsFiniteTypeHom x.hom :=
+        by
   intro hZ X hN p hp
   obtain ⟨x, hpx, hci⟩ := exists_representative_isClosedImmersion B S hS hN p hp
   exact ⟨x, hpx, isFiniteType_of_isClosedImmersion B S hS _ hci⟩
@@ -141,13 +144,10 @@ theorem isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional :
   Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh (hassoc := pullTensorAssoc B S hS)
     (hbraid := pullTensorBraiding B S hS)
     (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS)
-    (h0CR4 := tag0CR4 B S hS) (h0A8A := tag0A8A B S hS) (h08FAb := tag08FABound B S hS)
-    (htr := qcohTruncLE B S hS) (hPq := perfectQcoh B S hS) (h09JB := tag09JB B S hS)
+    (htr := qcohTruncLE B S hS) (h09JB := tag09JB B S hS)
     (hGEt := perfectTensorGE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS) (h08F3 := tag08F3 B S hS)
-    (h09M8 := tag09M8 B S hS) (hsuppT := supportTriangulated B S hS) (h0AEC := tag0AEC B S hS)
-    (h0GFD := tag0GFD B S hS) (hsum := supportedDirectSums B S hS) (I := stepInputs B S hS)
-    (hPQs := perfectQcohSupported B S hS) (hle := tensorIsLE B S hS)
+    (hT := tensorHomDiagonalPerfect B S hS)
+    (hle := tensorIsLE B S hS)
     (h08IK := properness08IK B S hS) (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S
         hS)
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
@@ -170,13 +170,10 @@ theorem isRelativelyPerfect_of_isQuasiPerfect (hZ : B.Contains (⊤_ Scheme.{u})
   Properness.isRelativelyPerfect_of_isQuasiPerfect (hassoc := pullTensorAssoc B S hS)
     (hbraid := pullTensorBraiding B S hS)
     (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS)
-    (h0CR4 := tag0CR4 B S hS) (h0A8A := tag0A8A B S hS) (h08FAb := tag08FABound B S hS)
-    (htr := qcohTruncLE B S hS) (hPq := perfectQcoh B S hS) (h09JB := tag09JB B S hS)
+    (htr := qcohTruncLE B S hS) (h09JB := tag09JB B S hS)
     (hGEt := perfectTensorGE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS) (h08F3 := tag08F3 B S hS)
-    (h09M8 := tag09M8 B S hS) (hsuppT := supportTriangulated B S hS) (h0AEC := tag0AEC B S hS)
-    (h0GFD := tag0GFD B S hS) (hsum := supportedDirectSums B S hS) (I := stepInputs B S hS)
-    (hPQs := perfectQcohSupported B S hS) (hle := tensorIsLE B S hS) f
+    (hT := tensorHomDiagonalPerfect B S hS)
+    (hle := tensorIsLE B S hS) f
     ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom,
         isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs f.hom⟩ hXqc hEpc
             hEb hQ
@@ -197,16 +194,14 @@ theorem isRelativelyPerfect_tfae_unconditional : IsRelativelyPerfectTFAEStatemen
       S hS)
     (h312c := Section6.perfOfFibreBoundedSomeClosedStatement_holds B S hS) (hR := closedPointResidue
         B S hS)
-    (h08IK := properness08IK B S hS) (h08IKl := tag08IK B S hS)
+    (h08IK := properness08IK B S hS)
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
-    (h08FAb := tag08FABound B S hS) (hPq := perfectQcoh B S hS) (h08IN := tag08IN B S hS)
+    (h08IN := tag08IN B S hS)
     (hO := structureSheafQcoh B S hS) (hLE := affinePushforwardLE B S hS)
     (hGE := pushforwardGE B S hS) (hGEt := perfectTensorGE B S hS)
     (hLEt := perfectTensorLE B S hS)
     (h08H4 := pseudoCoherentPullback B S hS)
-    (h08HP := tag08HP B S hS) (h073B := tag073B B S hS)
-    (hqcs := openSubspaceQuasiCompact B S hS) (hiso := coherentOfIso B S hS)
     (hle := tensorIsLE B S hS)
 
 end RelativeFM.SpacesVerified

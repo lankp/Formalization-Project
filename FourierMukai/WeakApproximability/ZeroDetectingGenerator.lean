@@ -57,25 +57,36 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C]
 
-/-- Bounds may be enlarged exactly as for the original structure. -/
+/-- **Weak approximation data at a larger bound.**  If `(G, T^{≤0}, A)` is weak approximation data
+and `A ≤ A'`, then so is `(G, T^{≤0}, A')`. -/
+theorem IsWeakApproximationData.mono {G : C} {t : TStructure C} {A A' : ℤ}
+    (h : IsWeakApproximationData G t A) (hA : A ≤ A') : IsWeakApproximationData G t A' where
+  A_pos := lt_of_lt_of_le h.A_pos hA
+  G_compact := h.G_compact
+  G_paperGenerates := h.G_paperGenerates
+  G_mem_le := t.le_monotone hA G h.G_mem_le
+  hom_vanishing := fun {Y} hY f => h.hom_vanishing (t.le_monotone (by lia) Y hY) f
+  exists_triangle := by
+    intro F hF
+    obtain ⟨E, D, f, g, k, hT, hE, hD⟩ := h.exists_triangle F hF
+    exact ⟨E, D, f, g, k, hT,
+      envelope_mono G (a := -A) (b := A) (a' := -A') (b' := A') (by lia) hA E hE, hD⟩
+
+/-- The triple of weak approximation data `W` satisfies the conditions of Definition 2.1 for every
+larger bound, written with any `G`, `t` equal to `W`'s. -/
+theorem PaperWeakApproximationData.isWeakApproximationData_of_eq (W : PaperWeakApproximationData C)
+    {G : C} {t : TStructure C} {A : ℤ} (hG : W.G = G) (ht : W.t = t) (hA : W.A ≤ A) :
+    IsWeakApproximationData G t A := by
+  subst hG ht
+  exact W.isWeakApproximationData.mono hA
+
+/-- Weak approximation data at a larger bound (`IsWeakApproximationData.mono`). -/
 def PaperWeakApproximationData.monoBound (W : PaperWeakApproximationData C)
     {A' : ℤ} (hA : W.A ≤ A') : PaperWeakApproximationData C where
   G := W.G
   t := W.t
   A := A'
-  A_pos := lt_of_lt_of_le W.A_pos hA
-  G_compact := W.G_compact
-  G_paperGenerates := W.G_paperGenerates
-  G_mem_le := W.t.le_monotone hA W.G W.G_mem_le
-  hom_vanishing := by
-    intro Y hY f
-    exact W.hom_vanishing (W.t.le_monotone (by omega) Y hY) f
-  exists_triangle := by
-    intro F hF
-    obtain ⟨E, D, f, g, h, hT, hE, hD⟩ := W.exists_triangle F hF
-    exact ⟨E, D, f, g, h, hT,
-      envelope_mono W.G (a := -W.A) (b := W.A) (a' := -A') (b' := A')
-        (by omega) hA E hE, hD⟩
+  isWeakApproximationData := W.isWeakApproximationData.mono hA
 
 @[simp] lemma PaperWeakApproximationData.monoBound_G
     (W : PaperWeakApproximationData C) {A' : ℤ} (hA : W.A ≤ A') :

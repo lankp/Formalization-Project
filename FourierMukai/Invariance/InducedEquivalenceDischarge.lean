@@ -70,8 +70,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero` with its inputs proved. -/
 theorem existsIsGEIffHomShiftEqZeroStatement_unconditional :
     Dbcoh.ExistsIsGEIffHomShiftEqZeroStatement B S hS :=
-  Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero (tag08F3 B S hS) (supportedDirectSums B S hS)
-    (tag0GFD B S hS) (stepInputs B S hS) (perfectQcohSupported B S hS) (supportTriangulated B S hS)
+  Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero
 
 /-- **Remark 2.6** (`rmk:equivalences_induced`), unconditional: for Noetherian algebraic spaces
 `Y₁`, `Y₂` and an exact functor `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` that preserves coproducts, `Φ` is an
@@ -83,13 +82,8 @@ theorem isEquivalenceOn_tfae_unconditional : IsEquivalenceOnTFAEStatement (B := 
       hS)
     (h312c := Section6.perfOfFibreBoundedSomeClosedStatement_holds B S hS) (hR := closedPointResidue
         B S hS)
-    (hF := fieldDual B S hS) (h0A8G := tag0A8G) (h08F3 := tag08F3 B S hS)
-    (hsum := supportedDirectSums B S hS) (h0AED := tag0AED B S hS) (h0GFD := tag0GFD B S hS)
-    (h0GFI := tag0GFI B S hS) (hbdd := perfectBoundedAboveSupported B S hS)
-    (hPq := perfectQcoh B S hS) (h08HP := tag08HP B S hS) (h073B := tag073B B S hS)
-    (hqcs := openSubspaceQuasiCompact B S hS) (hsuppT := supportTriangulated B S hS)
-    (h0AEC := tag0AEC B S hS) (h09M8 := tag09M8 B S hS)
-    (h09MB := tag09MB B S hS) (h08IK := properness08IK B S hS) (hiso := coherentOfIso B S hS)
+    (hF := fieldDual B S hS)
+    (h08IK := properness08IK B S hS)
     (hLE := affinePushforwardLE B S hS) (hGE := pushforwardGE B S hS)
     (hO := structureSheafQcoh B S hS) (hGEt := perfectTensorGE B S hS)
     (hLEt := perfectTensorLE B S hS)
@@ -105,7 +99,6 @@ theorem isRelPerfOver_of_isEquivalenceOn_unconditional : IsRelPerfOverOfIsEquiva
   Equivalences.isRelPerfOver_of_isEquivalenceOn (h26 := isEquivalenceOn_tfae_unconditional B S hS)
     (h14 := Section6.isRelativelyPerfect_iff_transformOver_preserves_unconditional (B := B) (S := S)
         (hS := hS))
-    (hPq := perfectQcoh B S hS) (hiso := coherentOfIso B S hS)
-    (hN := properNoetherian B S hS) (h0E55 := tag0E55 B S hS) (h0CR4 := tag0CR4 B S hS)
+    (hN := properNoetherian B S hS) (h0E55 := tag0E55 B S hS)
 
 end RelativeFM.SpacesVerified

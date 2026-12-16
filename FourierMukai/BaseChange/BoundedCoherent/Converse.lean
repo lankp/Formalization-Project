@@ -126,14 +126,13 @@ theorem forall_shift_hom_eq_zero_iff (X : AlgebraicSpaces B S hS) [(qcohDerived 
 `Properness.exists_isGE_iff_hom_shift_eq_zero` (GL26 Lemma 6.1, `lem:boundedness_via_coaisle`,
 proved for every closed `Z` with quasi-compact complement) at `Z = |X|`, read through the
 equivalence `D_{qc,|X|}(X) ≃ D_qc(X)`.  Inputs: those of
-`Properness.exists_isGE_iff_hom_shift_eq_zero` and `Supported.SupportTriangulatedInput`. -/
-theorem exists_isGE_iff_forall_shift_hom_eq_zero (h08F3 : Tag08F3Input B S hS)
-    (hsum : SupportedDirectSumsInput B S hS) (h0GFD : Tag0GFDInput B S hS)
-    (I : StepInputs B S hS) (hPQ : Supported.PerfectQcohInput B S hS)
-    (hsuppT : SupportTriangulatedInput B S hS) : ExistsIsGEIffHomShiftEqZeroStatement B S hS := by
+`Properness.exists_isGE_iff_hom_shift_eq_zero` and
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`. -/
+theorem exists_isGE_iff_forall_shift_hom_eq_zero :
+    ExistsIsGEIffHomShiftEqZeroStatement B S hS := by
   intro hZ X hXqc hXqs G hG E hE
   have := isTriangulated_qcohDerived X
-  have := isTriangulated_support hsuppT X Set.univ
+  have := isTriangulated_support X Set.univ
   let G' : DqcZ X Set.univ := ⟨G, fun _ => Set.subset_univ _⟩
   let E' : DqcZ X Set.univ := ⟨⟨E, hE⟩, fun _ => Set.subset_univ _⟩
   have hGc : IsCompactObject.{u} G' :=
@@ -143,7 +142,7 @@ theorem exists_isGE_iff_forall_shift_hom_eq_zero (h08F3 : Tag08F3Input B S hS)
     have h0 : IsZero ((ιZ X Set.univ).obj F) :=
       hG.2 _ F.obj.property fun n g => (forall_shift_hom_eq_zero_iff X Set.univ G' F n).1 (hF n) g
     exact IsZero.of_full_of_faithful_of_isZero (ιZ X Set.univ) F h0
-  have key := Properness.exists_isGE_iff_hom_shift_eq_zero X Set.univ h08F3 hsum h0GFD I hPQ hXqc hZ
+  have key := Properness.exists_isGE_iff_hom_shift_eq_zero X Set.univ hXqc hZ
       hXqs isClosed_univ
     (by rw [Set.compl_univ]; exact isCompact_empty) G' hGc hGg E'
   have hge : (∃ a : ℤ, E.IsGE a) ↔ ∃ a : ℤ, (stdT X Set.univ).IsGE E' a :=
@@ -167,28 +166,31 @@ def sheafHomUnitIsoDual (G : D B S hS X) (hG : Perf X G) : sheafHomObj G (unitD 
 /-- **`Lf^*(G^∨) ≅ (Lf^*G)^∨`** for `G` perfect: Lemma 2.16 (1)
 (`lem:gortz_wedhorn_internal_hom`, Stacks 08I3 for a perfect first argument) at `𝒪`, with
 `Lf^*𝒪 ≅ 𝒪`. -/
-def dualPullIso (h08I3 : Tag08I3PerfectInput B S hS) (hpp : LP26.PerfectPullbackInput B S hS)
+def dualPullIso
     (f : Y ⟶ X) (G : D B S hS X) (hG : Perf X G) :
     (pull f).obj (dual G) ≅ dual ((pull f).obj G) :=
-  haveI : IsIso (sheafHomPullbackMap f G (unitD X)) := h08I3 f G hG (unitD X)
+  haveI : IsIso (sheafHomPullbackMap f G (unitD X)) :=
+    AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect f G hG (unitD X)
   (pull f).mapIso (sheafHomUnitIsoDual G hG).symm ≪≫
     asIso (sheafHomPullbackMap f G (unitD X)) ≪≫
     ((sheafHom Y).obj (op ((pull f).obj G))).mapIso (pullUnitIso f) ≪≫
-    sheafHomUnitIsoDual ((pull f).obj G) (hpp f G hG)
+    sheafHomUnitIsoDual ((pull f).obj G)
+      (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f G hG)
 
 /-- **`R𝓗om(Lf^*G, E ⊗^L Lf^*A) ≅ Lf^*(G^∨ ⊗^L A) ⊗^L E`** for `G` perfect: Stacks 08JJ,
 associativity and symmetry of `⊗^L`, `dualPullIso` and Stacks 07A4. -/
-def sheafHomPullIso (h08I3 : Tag08I3PerfectInput B S hS) (hpp : LP26.PerfectPullbackInput B S hS)
+def sheafHomPullIso
     (f : Y ⟶ X) (G A : D B S hS X) (hG : Perf X G) (E : D B S hS Y) :
     sheafHomObj ((pull f).obj G) (tensorObj E ((pull f).obj A)) ≅
       tensorObj ((pull f).obj (tensorObj (dual G) A)) E :=
-  (sheafHomIsoTensorDualRight ((pull f).obj G) (hpp f G hG)).app
+  (sheafHomIsoTensorDualRight ((pull f).obj G)
+    (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f G hG)).app
       (tensorObj E ((pull f).obj A)) ≪≫
     QuasiPerfect.tensorAssocIso E ((pull f).obj A) (dual ((pull f).obj G)) ≪≫
     ((tensorBraiding Y).app E).app _ ≪≫
     ((tensor Y).flip.obj E).mapIso
       (((tensorBraiding Y).app ((pull f).obj A)).app (dual ((pull f).obj G)) ≪≫
-        ((tensor Y).flip.obj ((pull f).obj A)).mapIso (dualPullIso h08I3 hpp f G hG).symm ≪≫
+        ((tensor Y).flip.obj ((pull f).obj A)).mapIso (dualPullIso f G hG).symm ≪≫
         (RelPerfect.pullTensorIso f (dual G) A).symm)
 
 end Dual
@@ -220,28 +222,19 @@ Theorem 1.3 and Lemma 5.4** (hypotheses `h13`, `h54`; module docstring); Lemma 6
 `f_i : Y_i ⟶ S'` proper and `E ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent.  If
 `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`, then `E` is `p₁`-perfect. -/
 theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh (hZ : B.Contains (⊤_ Scheme.{u}))
-    (h13 : IsRelativelyPerfectTFAEStatement B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
-    (hsum : Supported.SupportedDirectSumsInput B S hS) (h0GFD : Supported.Tag0GFDInput B S hS)
-    (I : Supported.StepInputs B S hS) (hPQs : Supported.PerfectQcohInput B S hS)
+    (h13 : IsRelativelyPerfectTFAEStatement B S hS)
     (h54 : BoxObjIsCompactGeneratorQcStatement (S := S) (hS := hS) hZ)
     (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
-    (h08IK : LP26.Tag08IKInput B S hS) (hPq : LP26.PerfectQcohInput B S hS)
-    (h08HP : LP26.Tag08HPInput B S hS)
-    (h073B : LP26.Tag073BInput B S hS) (hqcs : LP26.OpenSubspaceQuasiCompactInput B S hS)
-    (hiso : LP26.CoherentOfIsoInput B S hS) (hle : TensorIsLEInput B S hS)
+    (hle : TensorIsLEInput B S hS)
     (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
-    (h08I3 : Tag08I3PerfectInput B S hS) (hpp : LP26.PerfectPullbackInput B S hS)
     (hGEt : Perfectness.PerfectTensorGEInput B S hS)
     (hLEt : Perfectness.PerfectTensorLEInput B S hS)
-    (hsuppT : Supported.SupportTriangulatedInput B S hS)
-    (h0AEC : Supported.Tag0AECInput B S hS) (h0AED : Supported.Tag0AEDInput B S hS)
-    (h09M8 : LP26.Tag09M8Input B S hS)
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     {E : D B S hS (pullback f₁ f₂)} (hEq : Dqc _ E) (hEpc : IsPseudoCoherent _ E)
     (h2 : ∀ A : D B S hS Y₁, DbCoh Y₁ A → DbCoh Y₂ ((transformOver f₁ f₂ E).obj A)) :
     IsRelativelyPerfect (pullback.fst f₁ f₂) E := by
-  have h61 := exists_isGE_iff_forall_shift_hom_eq_zero h08F3 hsum h0GFD I hPQs hsuppT
+  have h61 := exists_isGE_iff_forall_shift_hom_eq_zero (B := B) (S := S) (hS := hS)
   have hY₁ : IsNoetherianSpace hZ Y₁ := isNoetherianSpace_of_isProperHom hN hZ f₁ hS' hf₁
   have hY₂ : IsNoetherianSpace hZ Y₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
   have hP : IsNoetherianSpace hZ (pullback f₁ f₂) :=
@@ -257,17 +250,19 @@ theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh (hZ : B.Contains (�
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ A hA.1.2
   have hMq : Dqc _ M := AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor _ E _ hEq hpA
   have hMpc : IsPseudoCoherent _ M :=
-    isPseudoCoherent_tensorObj h08IK hZ hP hPq h08HP h073B hqcs hiso hle hpt hEq hEpc
+    isPseudoCoherent_tensorObj hZ hP hle hpt hEq hEpc
       hpA (h08H4 _ A hA.2)
-  obtain ⟨b, hb⟩ := ((h08IK _ _ hZ hP M hMq).1 hMpc).1
+  obtain ⟨b, hb⟩ := (((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) _ _ hZ
+    hP M hMq).1 hMpc).1
   -- compact generators
-  obtain ⟨G₁, hG₁⟩ := exists_isCompactGeneratorQc hsuppT h0AEC h0AED h09M8 Y₁ hY₁.1 hZ hY₁.2.1
-  obtain ⟨G₂, hG₂⟩ := exists_isCompactGeneratorQc hsuppT h0AEC h0AED h09M8 Y₂ hY₂.1 hZ hY₂.2.1
+  obtain ⟨G₁, hG₁⟩ := exists_isCompactGeneratorQc Y₁ hY₁.1 hZ hY₁.2.1
+  obtain ⟨G₂, hG₂⟩ := exists_isCompactGeneratorQc Y₂ hY₂.1 hZ hY₂.2.1
   obtain ⟨hGq, hG⟩ := h54 f₁ f₂ hS'.1 hS'.2.1 hY₁.1 hY₁.2.1 hY₂.1 hY₂.2.1 G₁ G₂ hG₁ hG₂
-  have hG₁p : Perf Y₁ (qcObj G₁) := (h09M8 hZ Y₁ hY₁.1 hY₁.2.1 G₁).1 hG₁.1
+  have hG₁p : Perf Y₁ (qcObj G₁) := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₁ hY₁.1
+    hY₁.2.1 G₁).1 hG₁.1
   -- `G₁^∨ ⊗^L A ∈ D^b_coh(Y₁)`, hence `Φ_E(G₁^∨ ⊗^L A) ∈ D^b_coh(Y₂)`
   have hA' : DbCoh Y₁ (tensorObj (dual (qcObj G₁)) A) :=
-    ⟨(Perfectness.hasFiniteFlatDimension_of_perf hPq hGEt hLEt hY₁.1 (perf_dual hG₁p)).2 A
+    ⟨(Perfectness.hasFiniteFlatDimension_of_perf hGEt hLEt hY₁.1 (perf_dual hG₁p)).2 A
         hA.1,
       hpt _ A (perf_dual hG₁p) hA.2⟩
   have hΦ := h2 _ hA'
@@ -275,7 +270,7 @@ theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh (hZ : B.Contains (�
   have hN' : Dbqc Y₂ ((push (pullback.snd f₁ f₂)).obj
       (sheafHomObj ((pull (pullback.fst f₁ f₂)).obj (qcObj G₁)) M)) :=
     Perfectness.dbqc_of_iso ((push (pullback.snd f₁ f₂)).mapIso
-      (sheafHomPullIso h08I3 hpp (pullback.fst f₁ f₂) (qcObj G₁) A hG₁p E)).symm hΦ.1
+      (sheafHomPullIso (pullback.fst f₁ f₂) (qcObj G₁) A hG₁p E)).symm hΦ.1
   obtain ⟨⟨a', -, ha', -⟩, hN'q⟩ := (Perfectness.dbqc_iff _).1 hN'
   -- Lemma 6.1 on `Y₂`, then on `Y₁ ×_S Y₂`
   obtain ⟨i, hi, hvan⟩ := (h61 hZ Y₂ hY₂.1 hY₂.2.1 G₂ hG₂ _ hN'q).1 ⟨a', ha'⟩
@@ -292,33 +287,24 @@ Theorem 1.3 and Lemma 5.4** for the implication (2) ⇒ (1)
 (`isRelativelyPerfect_of_transformOver_preserves_dbCoh`); (1) ⇒ (2) is
 `transformOver_preserves_dbCoh_of_isRelativelyPerfect`. -/
 theorem isRelativelyPerfect_iff_transformOver_preserves_dbCoh
-    (h13 : IsRelativelyPerfectTFAEStatement B S hS) (h08F3 : Supported.Tag08F3Input B S hS)
-    (hsum : Supported.SupportedDirectSumsInput B S hS) (h0GFD : Supported.Tag0GFDInput B S hS)
-    (I : Supported.StepInputs B S hS) (hPQs : Supported.PerfectQcohInput B S hS)
+    (h13 : IsRelativelyPerfectTFAEStatement B S hS)
     (h54 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
       BoxObjIsCompactGeneratorQcStatement (S := S) (hS := hS) hZ)
     (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
-    (h08IK : LP26.Tag08IKInput B S hS) (hPq : LP26.PerfectQcohInput B S hS)
-    (h08HP : LP26.Tag08HPInput B S hS)
-    (h073B : LP26.Tag073BInput B S hS) (hqcs : LP26.OpenSubspaceQuasiCompactInput B S hS)
-    (hiso : LP26.CoherentOfIsoInput B S hS) (hle : TensorIsLEInput B S hS)
+    (hle : TensorIsLEInput B S hS)
     (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
     (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
     (hft : Properness.CoherentFiniteTypeInput B S hS)
-    (h08I3 : Tag08I3PerfectInput B S hS) (hpp : LP26.PerfectPullbackInput B S hS)
     (hGEt : Perfectness.PerfectTensorGEInput B S hS)
     (hLEt : Perfectness.PerfectTensorLEInput B S hS)
-    (hsuppT : Supported.SupportTriangulatedInput B S hS)
-    (h0AEC : Supported.Tag0AECInput B S hS) (h0AED : Supported.Tag0AEDInput B S hS)
-    (h09M8 : LP26.Tag09M8Input B S hS) :
+    :
     IsRelativelyPerfectFstIffPreservesDbCohStatement B S hS := by
   intro hZ S' Y₁ Y₂ f₁ f₂ hS' hf₁ hf₂ E hEq hEpc
-  exact ⟨fun hrel => transformOver_preserves_dbCoh_of_isRelativelyPerfect h08H4 h08IK
-      hPq h08HP h073B hqcs hiso
+  exact ⟨fun hrel => transformOver_preserves_dbCoh_of_isRelativelyPerfect h08H4
       hle hpt hN h08GK hps hft hZ f₁ f₂ hS' hf₁ hf₂ hEq hEpc hrel,
-    isRelativelyPerfect_of_transformOver_preserves_dbCoh hZ h13 h08F3 hsum h0GFD I hPQs (h54 hZ)
-        h08H4 h08IK hPq h08HP
-      h073B hqcs hiso hle hpt hN h08I3 hpp hGEt hLEt hsuppT h0AEC h0AED h09M8 f₁ f₂ hS' hf₁ hf₂
+    isRelativelyPerfect_of_transformOver_preserves_dbCoh hZ h13 (h54 hZ)
+        h08H4
+      hle hpt hN hGEt hLEt f₁ f₂ hS' hf₁ hf₂
       hEq hEpc⟩
 
 end RelativeFM.Spaces.Dbcoh

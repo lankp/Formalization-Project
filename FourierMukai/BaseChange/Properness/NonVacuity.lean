@@ -78,8 +78,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 with quasi-compact complement, a compact generator `G` of `D_{qc,T}(X)` exists (Stacks 0AEC,
 `exists_perfect_compact_generator`), and the zero object of `D_{qc,T}(X)` satisfies both sides of
 `exists_isGE_iff_hom_shift_eq_zero`. -/
-theorem exists_isGE_iff_hom_shift_eq_zero_nonVacuity (h0AEC : Tag0AECInput B S hS) (h0AED :
-    Tag0AEDInput B S hS)
+theorem exists_isGE_iff_hom_shift_eq_zero_nonVacuity
     (X : AlgebraicSpaces B S hS) [(qcohDerived X).IsTriangulated]
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
@@ -89,25 +88,23 @@ theorem exists_isGE_iff_hom_shift_eq_zero_nonVacuity (h0AEC : Tag0AECInput B S h
     ∃ G : DqcZ X T, IsCompactObject.{u} G ∧ IsPaperGenerator G ∧
       (∃ a : ℤ, (stdT X T).IsGE (0 : DqcZ X T) a) ∧
       ∃ i : ℤ, 0 ≤ i ∧ ∀ t : ℤ, i ≤ t → ∀ f : G⟦t⟧ ⟶ (0 : DqcZ X T), f = 0 := by
-  obtain ⟨G, -, hGc, hGg⟩ := exists_perfect_compact_generator h0AEC h0AED X hXqc hZ hXqs T hT hTc
+  obtain ⟨G, -, hGc, hGg⟩ := exists_perfect_compact_generator X hXqc hZ hXqs T hT hTc
   exact ⟨G, hGc, hGg, ⟨0, (stdT X T).isGE_of_isZero (isZero_zero _) 0⟩,
     ⟨0, le_rfl, fun _ _ f => (isZero_zero _).eq_of_tgt f 0⟩⟩
 
 /-- **Lemma 6.1, non-vacuity, an instance**: at `X = h_{T₀}` with `T₀` affine and `T = |X|`, `X` is
 quasi-compact and quasi-separated and `|X| ∖ T = ∅` is quasi-compact (`nonVacuity_affine_univ`), so
 `exists_isGE_iff_hom_shift_eq_zero_nonVacuity` applies. -/
-theorem exists_isGE_iff_hom_shift_eq_zero_nonVacuity_affine (h0AEC : Tag0AECInput B S hS) (h0AED :
-    Tag0AEDInput B S hS)
-    (hqs : Supported.AffineQuasiSeparatedInput B S hS) (hterm : ContainsTerminalInput.{u})
+theorem exists_isGE_iff_hom_shift_eq_zero_nonVacuity_affine
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
-    (X : AlgebraicSpaces B S hS) (hX : X = representedSpace T₀)
+    (X : AlgebraicSpaces B S hS) (hX : X = Supported.representedSpace T₀)
     [(qcohDerived X).IsTriangulated]
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 Set.univ)] :
     ∃ G : DqcZ X Set.univ, IsCompactObject.{u} G ∧ IsPaperGenerator G := by
-  obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ hqs (hterm B) T₀ hT₀
+  obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
   rw [← hX] at hqc hqs' hcl hco
   obtain ⟨G, hGc, hGg, -⟩ :=
-    exists_isGE_iff_hom_shift_eq_zero_nonVacuity h0AEC h0AED X hqc (hterm B) hqs' Set.univ hcl hco
+    exists_isGE_iff_hom_shift_eq_zero_nonVacuity X hqc B.contains_terminal hqs' Set.univ hcl hco
   exact ⟨G, hGc, hGg⟩
 
 end RelativeFM.Spaces.Properness

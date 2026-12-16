@@ -8,7 +8,9 @@ import FourierMukai.BaseChange.Adjoints.UpperTimes
 import FourierMukai.BaseChange.Adjoints.UpperShriekBaseChange
 import FourierMukai.Mates.Discharge
 import FourierMukai.AlgebraicSpace.Conservative.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukaiSpaces
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 
 /-!
@@ -227,9 +229,8 @@ theorem isIso_upperTimesBeta_app_of_isProper_unconditional {Y X X' Y' : Sp B S h
     IsIso ((upperTimesBeta (tag0E55 B S hS) sq hθ).app E) :=
   isIso_upperTimesBeta_app_of_etaleChartBaseChange (tag0E55 B S
       hS) (tag08IR B S hS)
-    (compIsoAgree B S hS) (torIndependentOfFlat B S hS) (quasiCompactSource B S hS)
-    (affineQuasiSeparatedYoneda B S hS)
-    (supportEmpty B S hS) sq hXN hX'N hfl
+    (compIsoAgree B S hS) (torIndependentOfFlat B S hS)
+    sq hXN hX'N hfl
     (etaleChartBaseChange_of_isProper f hf hfl hfp) (affineBaseChange_of_isProper f hf hfl hfp)
     hθ E
 

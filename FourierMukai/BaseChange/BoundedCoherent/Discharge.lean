@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukaiSpaces
 import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Mates.Discharge
 import FourierMukai.Perfectness.Locality.Discharge
 import FourierMukai.BaseChange.Properness.Discharge
@@ -42,7 +44,7 @@ Then, with every input proved: **Lemma 6.10** (`lem:fm_cube_locally_finite_tor_d
   (`lem:fm_cube_locally_finite_tor_dimension`).
 * `dbCohSupported_push_of_isProper_unconditional`: Lemma 6.12
   (`lem:pushforward_coherent_support_is_image`).
-* `isRelPerfOver_and_isZero_fibreTransform_of_notMem_unconditional`: Lemma 6.13
+* `Spaces.Dbcoh.isRelPerfOver_and_isZero_fibreTransform_of_notMem`: Lemma 6.13
   (`lem:reflecting_bounded_pseudocoherence_perfectness_trivial_case`).
 * `baseChangeKernel_trivial_of_not_mem_image_supp`: Lemma 6.13
   (`lem:reflecting_bounded_pseudocoherence_perfectness_trivial_case`).
@@ -118,37 +120,19 @@ theorem dbCohSupported_push_of_isProper_unconditional (hZ : B.Contains (⊤_ Sch
     (f : Y ⟶ X) (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f) {Z : Set (Pts Y)}
     (hZc : IsClosed Z) {E : D B S hS Y} (hE : DbCohSupported Y Z E) :
     DbCohSupported X (ptsMap f '' Z) ((push f).obj E) :=
-  dbCohSupported_push_of_isProper (tag08IK B S hS) (properness08GK B S hS) (properFiniteTypeSupport
+  dbCohSupported_push_of_isProper (properness08GK B S hS) (properFiniteTypeSupport
       B S hS)
     (coherentFiniteType B S hS) (properNoetherian B S hS) hZ f hX hf
-    (tag0AFJ B S hS) hZc hE
+    hZc hE
 
 /-! ### Lemma 6.13 -/
-
-/-- **Lemma 6.13** (`lem:reflecting_bounded_pseudocoherence_perfectness_trivial_case`),
-unconditional: for `K ∈ D(Y₁ ×_{S'} Y₂)`, `p ∉ (f₁ ∘ p₁)(Supp(K))` (`p₁ = pullback.fst f₁ f₂`) and a
-representative `x` of `p`, `L(t')^*K` is relatively perfect over both factors of the fibre and its
-integral transform vanishes (`Spaces.Dbcoh.isRelPerfOver_and_isZero_fibreTransform_of_notMem` with
-Stacks 08GF, 04K5 proved). -/
-@[paper GL26 "lem:reflecting_bounded_pseudocoherence_perfectness_trivial_case" "for K in D(𝒪)"]
-theorem isRelPerfOver_and_isZero_fibreTransform_of_notMem_unconditional {S' Y₁ Y₂ : AlgebraicSpaces
-    B S hS} (f₁ : Y₁ ⟶ S')
-    (f₂ : Y₂ ⟶ S') (K : D B S hS (pullback f₁ f₂)) (p : Pts S')
-    (hp : p ∉ ptsMap (pullback.fst f₁ f₂ ≫ f₁) '' supp _ K) (x : Representative S')
-    (hx : x.Represents p) :
-    IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-        (baseChangeKernel f₁ f₂ x.hom K) ∧
-      IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-        (baseChangeKernel f₁ f₂ x.hom K) ∧
-      ∀ E : D B S hS (pullback f₁ x.hom), IsZero ((fibreTransform f₁ f₂ x.hom K).obj E) :=
-  isRelPerfOver_and_isZero_fibreTransform_of_notMem f₁ f₂ (pullbackDisjoint B S hS) K p hp x hx
 
 /-- **Lemma 6.13** (`lem:reflecting_bounded_pseudocoherence_perfectness_trivial_case`),
 unconditional, as stated: let `f₁ : Y₁ ⟶ S'`, `f₂ : Y₂ ⟶ S'` be morphisms of algebraic spaces and
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)`.  For `p ∉ (f₁ ∘ p₁)(Supp(K))` and a representative `t` of `p`,
 `L(t')^*K` is relatively perfect over `Y₁ ×_{S'} Spec k` and over `Y₂ ×_{S'} Spec k`;
 moreover `L(t')^*K ≅ 0`, and `Φ_{L(t')^*K}(E) ≅ 0` for every `E ∈ D_qc(Y₁ ×_{S'} Spec k)`.  A
-corollary of `isRelPerfOver_and_isZero_fibreTransform_of_notMem_unconditional`, which holds for
+corollary of `Spaces.Dbcoh.isRelPerfOver_and_isZero_fibreTransform_of_notMem`, which holds for
 every `K` and `E` in `D(𝒪)`. -/
 @[paper GL26 "lem:reflecting_bounded_pseudocoherence_perfectness_trivial_case"]
 theorem baseChangeKernel_trivial_of_not_mem_image_supp {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
@@ -162,9 +146,10 @@ theorem baseChangeKernel_trivial_of_not_mem_image_supp {S' Y₁ Y₂ : Algebraic
       IsZero (baseChangeKernel f₁ f₂ x.hom K) ∧
       ∀ E : D B S hS (pullback f₁ x.hom), Spaces.Dqc _ E →
         IsZero ((fibreTransform f₁ f₂ x.hom K).obj E) := by
-  obtain ⟨h₁, h₂, h₃⟩ := isRelPerfOver_and_isZero_fibreTransform_of_notMem_unconditional f₁ f₂ K p
+  obtain ⟨h₁, h₂, h₃⟩ := RelativeFM.Spaces.Dbcoh.isRelPerfOver_and_isZero_fibreTransform_of_notMem
+    f₁ f₂ K p
       hp x hx
-  exact ⟨h₁, h₂, isZero_baseChangeKernel f₁ f₂ (pullbackDisjoint B S hS) K x (hx ▸ hp),
+  exact ⟨h₁, h₂, isZero_baseChangeKernel f₁ f₂ K x (hx ▸ hp),
     fun E _ => h₃ E⟩
 
 /-! ### Proposition 6.8, (1) ⇒ (2) -/
@@ -183,8 +168,7 @@ theorem transformOver_preserves_dbCoh_of_isRelativelyPerfect_unconditional (hZ :
     (hA : DbCoh Y₁ A) : DbCoh Y₂ ((transformOver f₁ f₂ E).obj A) :=
   transformOver_preserves_dbCoh_of_isRelativelyPerfect
       (pseudoCoherentPullback B S hS)
-    (tag08IK B S hS) (perfectQcoh B S hS) (tag08HP B S hS) (tag073B B S hS)
-    (openSubspaceQuasiCompact B S hS) (coherentOfIso B S hS) (tensorIsLE B S hS)
+    (tensorIsLE B S hS)
     (perfectTensorPseudoCoherent B S hS) (properNoetherian B S hS) (properness08GK B S hS)
     (properFiniteTypeSupport B S hS) (coherentFiniteType B S hS) hZ f₁ f₂ hS' hf₁ hf₂ hEq
     hEpc hrel A hA

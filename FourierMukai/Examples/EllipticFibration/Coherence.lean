@@ -117,13 +117,13 @@ end DbCoh
 
 section Kernel
 
-variable (h08IK : LP26.Tag08IKInput B S hS)
+variable
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS) (hN : Dbcoh.ProperNoetherianInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f)
 
-include h08IK h08GK hps hft hN hX hf in
+include h08GK hps hft hN hX hf in
 /-- **`C_f ∈ D^b_coh(Y ×_X Y)`** for `f : Y ⟶ X` proper with `X` Noetherian. -/
 theorem dbCoh_diagCone : DbCoh (pullback f f) (diagCone f) := by
   have hY := Dbcoh.isNoetherianSpace_of_isProperHom hN hZ f hX hf
@@ -131,14 +131,14 @@ theorem dbCoh_diagCone : DbCoh (pullback f f) (diagCone f) := by
     (Dbcoh.isProperHom_fst hf)
   exact Dbcoh.dbCoh_obj₃ (structureConeTriangle_distinguished (pullback.diagonal f))
     (dbCoh_structureObj _)
-    (Dbcoh.dbCoh_push_of_isProper h08IK h08GK hps hft hN hZ (pullback.diagonal f) hP
+    (Dbcoh.dbCoh_push_of_isProper h08GK hps hft hN hZ (pullback.diagonal f) hP
       (isProperHom_diagonal f hf) (dbCoh_structureObj Y))
 
-include h08IK h08GK hps hft hN hX hf in
+include h08GK hps hft hN hX hf in
 /-- **`𝓘_{Δ_f} ∈ D^b_coh(Y ×_X Y)`** (bounded, quasi-coherent and pseudo-coherent) for
 `f : Y ⟶ X` proper with `X` Noetherian. -/
 theorem dbCoh_diagIdeal : DbCoh (pullback f f) (diagIdeal f) :=
-  Dbcoh.dbCoh_shift (dbCoh_diagCone h08IK h08GK hps hft hN hZ f hX hf) (-1)
+  Dbcoh.dbCoh_shift (dbCoh_diagCone h08GK hps hft hN hZ f hX hf) (-1)
 
 end Kernel
 

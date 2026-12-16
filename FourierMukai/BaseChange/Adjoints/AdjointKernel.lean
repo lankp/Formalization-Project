@@ -250,44 +250,32 @@ def LeftAdjointKernelBaseChangeStatement
 variable (hassoc : Mates.PullTensorAssocInput B S hS)
   (hbraid : Mates.PullTensorBraidingInput B S hS)
   (h08IN : BaseChange.Tag08INInput B S hS) (hT : Mates.TensorHomDiagonalPerfectInput B S hS)
-  (h08F3 : Supported.Tag08F3Input B S hS)
-  (h0AEC : Supported.Tag0AECInput B S hS) (h0AED : Supported.Tag0AEDInput B S hS)
-  (h0CR4 : Tag0CR4Input B S hS)
-  (h0E55 : Tag0E55Input B S hS) (h0A8A : Tag0A8AInput B S hS)
-  (hPq : LP26.PerfectQcohInput B S hS) (h09M8 : LP26.Tag09M8Input B S hS)
-  (hsuppT : Supported.SupportTriangulatedInput B S hS)
-  (h08FAb : LP26.Tag08FABoundInput B S hS) (h08IR : Mates.Tag08IRInput B S hS)
+  (h0E55 : Tag0E55Input B S hS)
+  (h08IR : Mates.Tag08IRInput B S hS)
   (hA : BaseChange.CompIsoAgreeInput B S hS)
-  (h073B : LP26.Tag073BInput B S hS) (h073B2 : LP26.Tag073BTwoInput B S hS)
-  (hsrc : LP26.QuasiCompactSourceInput B S hS)
   (htor : Mates.TorIndependentOfFlatInput B S hS) (hsymm : Mates.TorIndependentSymmInput B S hS)
   (hN : ProperNoetherianInput B S hS) (h08IKp : Properness.Tag08IKInput B S hS)
   (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
-  (hcoi : LP26.CoherentOfIsoInput B S hS) (hcoz : LP26.CoherentOfIsZeroInput B S hS)
   (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (htr : QuasiPerfect.QcohTruncLEInput B S hS)
-  (h09MB : LP26.Tag09MBInput B S hS) (hbd : LP26.PerfectBoundedAboveInput B S hS)
   (h0GFH : QuasiPerfect.Tag0GFHInput B S hS) (h0GFI : QuasiPerfect.Tag0GFIInput B S hS)
-  (h04NX : Duality.Tag04NXInput B S hS) (hcounit : LP26.OpenImmersionCounitInput B S hS)
-  (hres : LP26.EtaleRestrictionSupportInput B S hS) (hEDS : LP26.EDSOfComplSubsetInput B S hS)
-  (h08GGu : LP26.Tag08GGUnitInput B S hS) (hdisj : LP26.PullbackDisjointInput B S hS)
-  (h0AFJ : LP26.Tag0AFJInput B S hS) (h09JB : QuasiPerfect.Tag09JBInput B S hS)
+  (h04NX : Duality.Tag04NXInput B S hS)
+  (h09JB : QuasiPerfect.Tag09JBInput B S hS)
   (hGEt : Perfectness.PerfectTensorGEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
-  (h0GFD : Supported.Tag0GFDInput B S hS)
   (h92 : RelativeDualBaseChangeStatement h0E55)
   (h62 : Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS))
   (h44 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
     RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
   (h515 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
-    Reflexive.UpperShriekPreservesDplusCohStatement hZ h0E55 hsrc)
+    Reflexive.UpperShriekPreservesDplusCohStatement hZ h0E55)
   (h53 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
     Reflexive.IsPseudoCoherentSheafHomObjUpperTimesStatement hZ h0E55 hO)
 
 set_option maxHeartbeats 1000000 in
 -- the statements unfold to large terms; their elaboration needs more heartbeats
-include hassoc hbraid h08IN hT h08F3 h0AEC h0AED h0CR4 h0A8A hPq h09M8 hsuppT h08FAb
-  hsrc hN h08IKp hcoi hcoz hO htr h09MB hbd h0GFH h0GFI h04NX h073B hcounit hres hEDS
-  h08GGu hdisj h0AFJ h62 h515 h53 in
+include hassoc hbraid h08IN hT
+  hN h08IKp hO htr h0GFH h0GFI h04NX
+  h62 h515 h53 in
 /-- **Proposition 9.3 (1)** (`prop:right_adjoint_pullback1`), `RightAdjointStatement`: GL26's
 proof (module docstring). -/
 theorem exists_adjunction_rightAdjointKernel : RightAdjointStatement h0E55 := by
@@ -300,10 +288,10 @@ theorem exists_adjunction_rightAdjointKernel : RightAdjointStatement h0E55 := by
   have hKq : IsQuasiPerfect (pullback.snd f₁ f₂) K.obj :=
     (h62 hZ (pullback.snd f₁ f₂) hY₂ hW (isProperHom_snd hf₁) K.obj
       (dminusCoh_of_isPseudoCoherent h08IKp hZ hW K.property hKpc)).1.1 hKrp
-  let adjY₂ := coheratorAdj h0CR4 hZ Y₂ hY₂.1 hY₂.2.1
-  refine ⟨fun F G eF eG => ?_, dbCoh_qcHom_upperTimes_structure h0E55 hsrc
-      h08IKp h62 hcoi hcoz hO h0A8A h08FAb htr hPq h09M8 h09MB hbd h0GFH h0GFI h04NX h073B
-      hcounit hres hsuppT hEDS h08GGu hdisj h0AFJ h515 h53 (pullback.snd f₁ f₂) hY₂ hW
+  let adjY₂ := coheratorAdj hZ Y₂ hY₂.1 hY₂.2.1
+  refine ⟨fun F G eF eG => ?_, dbCoh_qcHom_upperTimes_structure h0E55
+      h08IKp h62 hO htr h0GFH h0GFI h04NX
+      h515 h53 (pullback.snd f₁ f₂) hY₂ hW
       (isProperHom_snd hf₁) hp adjZ K hKpc hKrp⟩
   -- Proposition 5.12 at `G = 𝒪`
   have h512 : ∀ A : (Dqc Y₂).FullSubcategory, IsIso (QuasiPerfectRest.tensorComparisonQc hassoc
@@ -312,8 +300,8 @@ theorem exists_adjunction_rightAdjointKernel : RightAdjointStatement h0E55 := by
     have := QuasiPerfectRest.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect (hassoc := hassoc)
         (hbraid := hbraid)
       (h0E55 := h0E55) (h08IN := h08IN)
-      (hT := hT) (h0A8A := h0A8A) (h08F3 := h08F3) (h09M8 := h09M8)
-      (hsuppT := hsuppT) (h0AEC := h0AEC) (h0AED := h0AED) (hPq := hPq) (pullback.snd f₁ f₂) hp
+      (hT := hT)
+      (pullback.snd f₁ f₂) hp
       hY₂.1 adjZ adjY₂ K hKq (QuasiPerfectRest.structureQcObj Y₂)
     exact NatIso.isIso_app_of_isIso (QuasiPerfectRest.tensorComparisonQcNatTrans hassoc hbraid
       h08IN (pullback.snd f₁ f₂) h0E55 hp adjZ K
@@ -327,9 +315,9 @@ theorem exists_adjunction_rightAdjointKernel : RightAdjointStatement h0E55 := by
 
 set_option maxHeartbeats 1000000 in
 -- the statements unfold to large terms; their elaboration needs more heartbeats
-include hassoc hbraid h08IN hT h08F3 h0AEC h0AED h0CR4 h0A8A hPq h09M8 hsuppT h08FAb
-  hsrc hN h08IKp hcoi hcoz hO htr h09MB hbd h0GFH h0GFI h04NX h073B hcounit hres hEDS
-  h08GGu hdisj h0AFJ h09JB hGEt hpt h0GFD h62 h515 h53 in
+include hassoc hbraid h08IN hT
+  hN h08IKp hO htr h0GFH h0GFI h04NX
+  h09JB hGEt hpt h62 h515 h53 in
 /-- **Lemma 9.5** (`lem:left_adjoint`), `LeftAdjointStatement`: GL26's proof (module
 docstring). -/
 theorem exists_adjunction_leftAdjointKernel : LeftAdjointStatement h0E55 := by
@@ -342,15 +330,15 @@ theorem exists_adjunction_leftAdjointKernel : LeftAdjointStatement h0E55 := by
   have hKq : IsQuasiPerfect (pullback.fst f₁ f₂) K.obj :=
     (h62 hZ (pullback.fst f₁ f₂) hY₁ hW (isProperHom_fst hf₂) K.obj
       (dminusCoh_of_isPseudoCoherent h08IKp hZ hW K.property hKpc)).1.1 hKrp
-  refine ⟨fun F G eF eG => ?_, dbCoh_qcHom_upperTimes_structure h0E55 hsrc
-      h08IKp h62 hcoi hcoz hO h0A8A h08FAb htr hPq h09M8 h09MB hbd h0GFH h0GFI h04NX h073B
-      hcounit hres hsuppT hEDS h08GGu hdisj h0AFJ h515 h53 (pullback.fst f₁ f₂) hY₁ hW
+  refine ⟨fun F G eF eG => ?_, dbCoh_qcHom_upperTimes_structure h0E55
+      h08IKp h62 hO htr h0GFH h0GFI h04NX
+      h515 h53 (pullback.fst f₁ f₂) hY₁ hW
       (isProperHom_fst hf₂) hp adjZ K hKpc hKrp⟩
   let adj₀ := transformLeftAdj (hassoc := hassoc) (hbraid := hbraid)
-    (h08IN := h08IN) (h0E55 := h0E55) (h0CR4 := h0CR4) (h0A8A := h0A8A)
-    (h08FAb := h08FAb) (htr := htr) (hPq := hPq) (h09JB := h09JB) (hGEt := hGEt) (hpt := hpt)
-    (hT := hT) (h08F3 := h08F3) (h09M8 := h09M8) (hsuppT := hsuppT) (h0AEC := h0AEC)
-    (h0AED := h0AED) (h0GFD := h0GFD) (pullback.fst f₁ f₂) (pullback.snd f₁ f₂) adjZ K hp hY₁.1
+    (h08IN := h08IN) (h0E55 := h0E55)
+    (htr := htr) (h09JB := h09JB) (hGEt := hGEt) (hpt := hpt)
+    (hT := hT)
+    (pullback.fst f₁ f₂) (pullback.snd f₁ f₂) adjZ K hp hY₁.1
     hp₂.qc hp₂.qs hKq hKpc
   -- identify `F`, `G` with the functors of `adj₀`; `Φ_K` up to the symmetry of `⊗^L`
   exact nonempty_adjunction_of_isos (Dqc _).fullyFaithfulι (Dqc _).fullyFaithfulι adj₀ eF
@@ -359,10 +347,10 @@ theorem exists_adjunction_leftAdjointKernel : LeftAdjointStatement h0E55 := by
 
 set_option maxHeartbeats 1000000 in
 -- the statements unfold to large terms; their elaboration needs more heartbeats
-include hassoc hbraid h08IN hT h08F3 h0AEC h0AED h0CR4 h0A8A hPq h09M8 hsuppT h08FAb
-  hsrc hN h08IKp hcoi hcoz hO htr h09MB hbd h0GFH h0GFI h04NX h073B hcounit hres hEDS
-  h08GGu hdisj h0AFJ h62 h515 h53
-  h08IR hA h073B2 htor hsymm h08H4 h44 h92 in
+include hassoc hbraid h08IN hT
+  hN h08IKp hO htr h0GFH h0GFI h04NX
+  h62 h515 h53
+  h08IR hA htor hsymm h08H4 h44 h92 in
 /-- **Proposition 9.3 (2)** (`prop:right_adjoint_pullback2`),
 `RightAdjointKernelBaseChangeStatement`: Lemma 9.2 on the face `(t', q₂, p₂, t₂)` of the cube
 for the isomorphism, and Proposition 9.3 (1) for `K_T` over `T` (module docstring). -/
@@ -397,17 +385,16 @@ theorem rightAdjointKernel_baseChange :
   -- `K_T` is relatively perfect over `Y₂ ×_{S'} T` (Theorem 6.16) and pseudo-coherent (08H4)
   have hKt : IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
       (baseChangeKernel f₁ f₂ t K.obj) :=
-    isRelPerfOverSnd_baseChangeKernel h08FAb h08IR h08IN hZ h073B h073B2 hsrc
+    isRelPerfOverSnd_baseChangeKernel h08IR h08IN hZ
       (h44 hZ) htor hsymm hN f₁ f₂ t hS' hTN hf₁ hfl₁ hf₂ ht hKrp
   have hKtpc : IsPseudoCoherent _ (baseChangeKernel f₁ f₂ t K.obj) := h08H4 _ K.obj hKpc
   have h1 := exists_adjunction_rightAdjointKernel (hassoc := hassoc) (hbraid := hbraid)
-    (h08IN := h08IN) (hT := hT) (h08F3 := h08F3) (h0AEC := h0AEC) (h0AED := h0AED)
-    (h0CR4 := h0CR4) (h0E55 := h0E55)
-    (h0A8A := h0A8A) (hPq := hPq) (h09M8 := h09M8) (hsuppT := hsuppT) (h08FAb := h08FAb)
-    (h073B := h073B) (hsrc := hsrc) (hN := hN) (h08IKp := h08IKp) (hcoi := hcoi) (hcoz := hcoz)
-    (hO := hO) (htr := htr) (h09MB := h09MB) (hbd := hbd) (h0GFH := h0GFH) (h0GFI := h0GFI)
-    (h04NX := h04NX) (hcounit := hcounit) (hres := hres) (hEDS := hEDS) (h08GGu := h08GGu)
-    (hdisj := hdisj) (h0AFJ := h0AFJ) (h62 := h62) (h515 := h515) (h53 := h53) hZ
+    (h08IN := h08IN) (hT := hT)
+    (h0E55 := h0E55)
+    (hN := hN) (h08IKp := h08IKp)
+    (hO := hO) (htr := htr) (h0GFH := h0GFH) (h0GFI := h0GFI)
+    (h04NX := h04NX)
+    (h62 := h62) (h515 := h515) (h53 := h53) hZ
     (pullback.snd f₁ t) (pullback.snd f₂ t) hTN (isProperHom_snd hf₁)
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t) hfl₁) (isProperHom_snd hf₂)
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₂ t) hfl₂)
@@ -418,10 +405,10 @@ theorem rightAdjointKernel_baseChange :
 
 set_option maxHeartbeats 1000000 in
 -- the statements unfold to large terms; their elaboration needs more heartbeats
-include hassoc hbraid h08IN hT h08F3 h0AEC h0AED h0CR4 h0A8A hPq h09M8 hsuppT h08FAb
-  hsrc hN h08IKp hcoi hcoz hO htr h09MB hbd h0GFH h0GFI h04NX h073B hcounit hres hEDS
-  h08GGu hdisj h0AFJ h09JB hGEt hpt h0GFD h62 h515 h53
-  h08IR hA h073B2 htor hsymm h08H4 h44 h92 in
+include hassoc hbraid h08IN hT
+  hN h08IKp hO htr h0GFH h0GFI h04NX
+  h09JB hGEt hpt h62 h515 h53
+  h08IR hA htor hsymm h08H4 h44 h92 in
 /-- **Proposition 9.6** (`prop:left_adjoint_pullback`), `LeftAdjointKernelBaseChangeStatement`:
 Lemma 9.2 on the face `(t', q₁, p₁, t₁)` of the cube for the isomorphism, and Lemma 9.5 for `K_T`
 over `T` (module docstring). -/
@@ -456,18 +443,17 @@ theorem leftAdjointKernel_baseChange :
   -- `K_T` is relatively perfect over `Y₁ ×_{S'} T` (Theorem 6.16) and pseudo-coherent (08H4)
   have hKt : IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
       (baseChangeKernel f₁ f₂ t K.obj) :=
-    isRelPerfOverFst_baseChangeKernel h08FAb h08IR h08IN hZ h073B h073B2 hsrc
+    isRelPerfOverFst_baseChangeKernel h08IR h08IN hZ
       (h44 hZ) htor hsymm hN f₁ f₂ t hS' hTN hf₁ hf₂ hfl₂ ht hKrp
   have hKtpc : IsPseudoCoherent _ (baseChangeKernel f₁ f₂ t K.obj) := h08H4 _ K.obj hKpc
   have h1 := exists_adjunction_leftAdjointKernel (hassoc := hassoc) (hbraid := hbraid)
-    (h08IN := h08IN) (hT := hT) (h08F3 := h08F3) (h0AEC := h0AEC) (h0AED := h0AED)
-    (h0CR4 := h0CR4) (h0E55 := h0E55)
-    (h0A8A := h0A8A) (hPq := hPq) (h09M8 := h09M8) (hsuppT := hsuppT) (h08FAb := h08FAb)
-    (h073B := h073B) (hsrc := hsrc) (hN := hN) (h08IKp := h08IKp) (hcoi := hcoi) (hcoz := hcoz)
-    (hO := hO) (htr := htr) (h09MB := h09MB) (hbd := hbd) (h0GFH := h0GFH) (h0GFI := h0GFI)
-    (h04NX := h04NX) (hcounit := hcounit) (hres := hres) (hEDS := hEDS) (h08GGu := h08GGu)
-    (hdisj := hdisj) (h0AFJ := h0AFJ) (h09JB := h09JB) (hGEt := hGEt) (hpt := hpt)
-    (h0GFD := h0GFD) (h62 := h62) (h515 := h515) (h53 := h53) hZ
+    (h08IN := h08IN) (hT := hT)
+    (h0E55 := h0E55)
+    (hN := hN) (h08IKp := h08IKp)
+    (hO := hO) (htr := htr) (h0GFH := h0GFH) (h0GFI := h0GFI)
+    (h04NX := h04NX)
+    (h09JB := h09JB) (hGEt := hGEt) (hpt := hpt)
+    (h62 := h62) (h515 := h515) (h53 := h53) hZ
     (pullback.snd f₁ t) (pullback.snd f₂ t) hTN (isProperHom_snd hf₁)
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t) hfl₁) (isProperHom_snd hf₂)
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₂ t) hfl₂)

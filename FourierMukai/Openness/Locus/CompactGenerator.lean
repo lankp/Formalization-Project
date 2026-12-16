@@ -26,8 +26,11 @@ Lemma 3.2 is the premise
 `RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional` (proved in
 `FourierMukaiFull`).  AxiomMath inputs:
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `LP26.Tag09M8Input`,
-`LP26.PerfectPullbackInput`, `LP26.Tag073BInput`, `LP26.Tag073BTwoInput`.
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
+`AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
+`AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source`.
 -/
 
 noncomputable section
@@ -51,9 +54,7 @@ compact generator of `D_qc(X)`, `Lf^*G` is a compact generator of `D_qc(Y)` (GL2
 `lem:quasi-affine_is_conservative`, and `Lf^* ⊣ Rf_*`). -/
 theorem isCompactGeneratorQc_pull
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    (h09M8 : LP26.Tag09M8Input B S hS)
-    (hpp : LP26.PerfectPullbackInput B S hS) (h073B : LP26.Tag073BInput B S hS)
-    (h073B2 : LP26.Tag073BTwoInput B S hS) {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsQuasiAffineHom f) (hYqc : IsQuasiCompactSpace B S hS Y.1)
     (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
@@ -65,12 +66,17 @@ theorem isCompactGeneratorQc_pull
   have hq : Dqc Y ((pull f).obj (qcObj G)) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f _
     G.property
-  have hp : Perf Y ((pull f).obj (qcObj G)) := hpp f _ ((h09M8 hZ X hXqc hXqs G).1 hG.1)
-  refine ⟨hq, (h09M8 hZ Y hYqc hYqs ⟨_, hq⟩).2 hp, fun E hE horth => ?_⟩
+  have hp : Perf Y ((pull f).obj (qcObj G)) :=
+    AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f _
+    ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs G).1 hG.1)
+  refine ⟨hq, (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hYqc hYqs ⟨_, hq⟩).2 hp, fun
+    E hE horth => ?_⟩
   refine RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_unconditional hZ f hf
     hYqc hYqs hXqs E hE (hG.2 _
-    (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f (h073B hZ X.2 hXqs
-      hYqc f.hom) (h073B2 hZ Y.2 hYqs f.hom) E hE) fun n g => ?_)
+    (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f
+      ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ X.2 hXqs
+      hYqc f.hom) ((AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B
+        S hS) hZ Y.2 hYqs f.hom) E hE) fun n g => ?_)
   have : Subsingleton (((pull f).obj (qcObj G))⟦n⟧ ⟶ E) :=
     ⟨fun a b => (horth n a).trans (horth n b).symm⟩
   have := (homEquivPushShift f (qcObj G) E n).subsingleton

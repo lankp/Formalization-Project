@@ -39,8 +39,9 @@ in the import closure); `Rj_*E ∈ D_qc` (Stacks 08FA,
 and quasi-separated as a monomorphism); `Rp_*` is conservative on `D_qc` for affine `p`
 (Stacks 0E4R, `AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`);
 and `Rj_*` is fully faithful for an open
-immersion (`Lj^* Rj_* ≅ id`, `LP26.pushFullyFaithful` from `LP26.OpenImmersionCounitInput`), so
-it reflects zero objects.
+immersion (`Lj^* Rj_* ≅ id`, `LP26.pushFullyFaithful` from
+`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`), so it reflects zero
+objects.
 
 ## Lemma 3.2 as stated
 
@@ -71,7 +72,8 @@ is separated, and `p` is affine; then apply `isZero_of_isZero_push_of_factorizat
 
 ## Assumptions
 
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `LP26.OpenImmersionCounitInput`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`,
 `AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom` (3.2).  Nothing
 else; Lemma 2.18 assumes nothing.
 -/
@@ -137,7 +139,6 @@ factorization is proved in `FourierMukaiFull`, which gives GL26's Lemma 3.2 as p
 (`isZero_of_isZero_push_of_isQuasiAffineHom_unconditional`; module docstring, "Lemma 3.2 as
 stated"). -/
 theorem isZero_of_isZero_push_of_factorization
-    (hcounit : LP26.OpenImmersionCounitInput B S hS)
     {Y P X : AlgebraicSpaces B S hS}
     (j : Y ⟶ P) (p : P ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
     (hjqc : IsQuasiCompact B S hS j.hom) (hp : IsAffineHom B S hS p.hom) (E : D B S hS Y)
@@ -150,6 +151,6 @@ theorem isZero_of_isZero_push_of_factorization
   have h₂ : IsZero ((push j).obj E) :=
     AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom B S hS p hp _
     hqc h₁
-  exact isZero_of_fullyFaithful (LP26.pushFullyFaithful hcounit j hj) h₂
+  exact isZero_of_fullyFaithful (LP26.pushFullyFaithful j hj) h₂
 
 end RelativeFM.Spaces.Conservative

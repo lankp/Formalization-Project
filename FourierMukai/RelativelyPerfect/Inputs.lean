@@ -41,17 +41,20 @@ The other inputs used by `FourierMukai/RelativelyPerfect/` are already in the tr
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` (`results/STACKS_POLICY.md`);
-`LP26.Tag08FABoundInput`, `LP26.OpenImmersionCounitInput`, `LP26.SupportEmptyInput`,
-`LP26.Tag073BInput`, `LP26.Tag073BTwoInput`, `LP26.QuasiCompactSourceInput`
-(`FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`);
-`Supported.AffineQuasiSeparatedInput` (`FourierMukai/AlgebraicSpace/Supported/Inputs.lean`);
-the AxiomMath theorems
+`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`,
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`,
+`AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
+`AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source`,
+`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`;
+`AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`
+(`FourierMukai/AlgebraicSpace/Supported/Basic.lean`); the AxiomMath theorems
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
 `AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`;
-`QuasiPerfect.QcohTruncLEInput`,
-`QuasiPerfect.StructureSheafQcohInput` (`FourierMukai/RelativelyQuasiPerfect/Inputs.lean`);
-`BaseChange.FlatBaseChangeInput`, `BaseChange.Tag08INInput` (`FourierMukai/BaseChange/Inputs.lean`).
+`QuasiPerfect.QcohTruncLEInput`, `QuasiPerfect.StructureSheafQcohInput`
+(`FourierMukai/RelativelyQuasiPerfect/Inputs.lean`); `BaseChange.FlatBaseChangeInput`,
+`BaseChange.Tag08INInput` (`FourierMukai/BaseChange/Inputs.lean`).
 
 ## Spelling
 

@@ -36,8 +36,10 @@ nothing else.  Their API is in the files of their subjects, which import this on
   (Definition 4.5).
 * `RelativeWeakApprox.Recollement`, `RelativeWeakApprox.gluedLe`: recollements (Setup 4.1) and
   the glued aisles.
-* `RelativeWeakApprox.PaperM2.PaperWeakApproximationData`,
-  `RelativeWeakApprox.PaperM2.SatisfiesPaperWA`: weak approximability (Definition 2.1).
+* `RelativeWeakApprox.PaperM2.IsWeakApproximationData`,
+  `RelativeWeakApprox.PaperM2.PaperWeakApproximationData`,
+  `RelativeWeakApprox.PaperM2.SatisfiesPaperWA`: weak approximation data and weak approximability
+  (Definition 2.1).
 * `RelativeWeakApprox.PaperM2.GluingSetup`, `RelativeWeakApprox.PaperM2.envelopeAndLe`: the
   standing setup of Section 4 (Setup 4.4).
 
@@ -310,17 +312,50 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C]
 
-/-- **Definition 2.1** (`def:weak_approx`), weak approximation data `(G, T^{≤0}, A)`, with the
-paper's zero-detection condition on the generator `G` (`IsPaperGenerator`).
-The approximation, compactness, aisle-bound and Hom-vanishing fields are
-literally those of `WeakApproximationData`.
+/-- **Definition 2.1** (`def:weak_approx`), the conditions on a triple: `(G, T^{≤0}, A)` is
+**weak approximation data** for `C` if `A > 0`, `G` is a compact generator, and
+1. `G ∈ T^{≤A}` and `Hom(G, T^{≤-A}) = 0`;
+2. every `F ∈ T^{≤0}` admits a distinguished triangle `E → F → D → E[1]` with
+   `E ∈ ⟨G⟩^[-A,A]` and `D ∈ T^{≤-1}`.
 
-The `t`-structure is Mathlib's `TStructure`, read with the paper's shift `[n]` as Mathlib's
-`⟦n⟧`: then `t.le n = (t.le 0)⟦-n⟧` and `t.ge n = (t.ge 0)⟦-n⟧` are the paper's
-`T^{≤ n} := T^{≤ 0}[-n]`, `T^{≥ n} := T^{≥ 0}[-n]` (§2.1.3); Mathlib's rotation of triangles
-(third map `-f⟦1⟧`) is the paper's TR2, its truncation triangle `τ^{≤ 0}A ⟶ A ⟶ τ^{≥ 1}A ⟶` is
-the paper's, and `truncLE n = truncLT (n + 1)`.  So the statements in `le`/`ge` and in shifts are
-the paper's under the single identification `[n] = ⟦n⟧`. -/
+A compact generator is a compact object (`IsCompactAb`) whose shifts detect zero objects
+(`IsPaperGenerator`), as in [LP26, §2.1.2].  The `t`-structure is Mathlib's `TStructure`, read
+with the paper's shift `[n]` as Mathlib's `⟦n⟧`: then `t.le n = (t.le 0)⟦-n⟧` and
+`t.ge n = (t.ge 0)⟦-n⟧` are the paper's `T^{≤ n} := T^{≤ 0}[-n]`, `T^{≥ n} := T^{≥ 0}[-n]`
+(§2.1.3); Mathlib's rotation of triangles (third map `-f⟦1⟧`) is the paper's TR2, its truncation
+triangle `τ^{≤ 0}A ⟶ A ⟶ τ^{≥ 1}A ⟶` is the paper's, and `truncLE n = truncLT (n + 1)`.  So the
+statements in `le`/`ge` and in shifts are the paper's under the single identification `[n] = ⟦n⟧`.
+
+Source statement: A triangulated category $\mathcal{T}$ is weakly approximable if there exist a
+compact generator $G$, a $t$-structure $(\mathcal{T}^{\leq 0},\mathcal{T}^{\geq 0})$ and an
+integer $A>0$ such that: (1) $G\in \mathcal{T}^{\leq A}$ and
+$\operatorname{Hom}(G,\mathcal{T}^{\leq -A})=0$; (2) every $F\in \mathcal{T}^{\leq 0}$ admits a
+distinguished triangle $E\to F\to D\to E[1]$ with $E\in \overline{\langle G\rangle}^{[-A,A]}$
+and $D\in \mathcal{T}^{\leq -1}$.  We call $(G,\mathcal{T}^{\leq 0},A)$ weak approximation
+data. -/
+@[paper LP26 "def:weak_approx" "(the conditions on (G, T^{≤0}, A))"]
+structure IsWeakApproximationData (G : C) (t : TStructure C) (A : ℤ) : Prop where
+  /-- The integer `A` is positive. -/
+  A_pos : 0 < A
+  /-- `G` is compact. -/
+  G_compact : IsCompactAb G
+  /-- The shifts of `G` detect zero objects: `G` is a generator. -/
+  G_paperGenerates : IsPaperGenerator G
+  /-- Condition (1), first half: `G ∈ T^{≤A}`. -/
+  G_mem_le : t.le A G
+  /-- Condition (1), second half: `Hom(G, T^{≤-A}) = 0`. -/
+  hom_vanishing : ∀ {Y : C}, t.le (-A) Y → ∀ f : G ⟶ Y, f = 0
+  /-- Condition (2): every `F ∈ T^{≤0}` admits a distinguished triangle `E → F → D → E[1]` with
+  `E ∈ ⟨G⟩^[-A,A]` and `D ∈ T^{≤-1}`. -/
+  exists_triangle : ∀ F : C, t.le 0 F →
+    ∃ (E D : C) (f : E ⟶ F) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧),
+      Triangle.mk f g h ∈ distTriang C ∧ envelope G (-A) A E ∧ t.le (-1) D
+
+/-- **Definition 2.1** (`def:weak_approx`), weak approximation data `(G, T^{≤0}, A)`: a compact
+generator `G`, a `t`-structure and an integer `A` satisfying the conditions
+`IsWeakApproximationData G t A`.  Its conditions are reached by the projections
+`PaperWeakApproximationData.A_pos`, `G_compact`, `G_paperGenerates`, `G_mem_le`,
+`hom_vanishing` and `exists_triangle`. -/
 @[paper LP26 "def:weak_approx" "(weak approximation data)"]
 structure PaperWeakApproximationData (C : Type u) [Category.{v} C] [Preadditive C]
     [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
@@ -331,14 +366,8 @@ structure PaperWeakApproximationData (C : Type u) [Category.{v} C] [Preadditive 
   t : TStructure C
   /-- The integer `A > 0` of the approximation. -/
   A : ℤ
-  A_pos : 0 < A
-  G_compact : IsCompactAb G
-  G_paperGenerates : IsPaperGenerator G
-  G_mem_le : t.le A G
-  hom_vanishing : ∀ {Y : C}, t.le (-A) Y → ∀ f : G ⟶ Y, f = 0
-  exists_triangle : ∀ F : C, t.le 0 F →
-    ∃ (E D : C) (f : E ⟶ F) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧),
-      Triangle.mk f g h ∈ distTriang C ∧ envelope G (-A) A E ∧ t.le (-1) D
+  /-- The triple `(G, t, A)` satisfies the conditions of Definition 2.1. -/
+  isWeakApproximationData : IsWeakApproximationData G t A
 
 /-- **Definition 2.1** (`def:weak_approx`): `C` is **weakly approximable** if it has weak
 approximation data (with the paper's zero-detection condition, rather than ghost-freeness). -/
@@ -397,11 +426,11 @@ compactly generated by `G_U`, `D_Z^{≤0}` compactly generated by `i^*G`, and `D
 `t`-structure; weak approximation data `(i^*G, D_Z^{≤0}, A)` and `(G_U, D_U^{≤0}, A)` and the
 vanishing `Hom(G, D^{≤-A}) = 0`, with a common bound `A`.
 
-The weak approximation data are fields `approxZ`, `approxU`, identified with the displayed triples
-by `approxZ_t`, `approxU_t`, `approxZ_G`, `approxU_G`, `approxZ_A`, `approxU_A`.  The
-conclusions of Lemma 4.3(2)--(3) that Setup 4.4 records (`G` is a compact generator, `D^{≤0}` is
-compactly generated by `G`) are theorems: `GluingSetup.G_compact`,
-`GluingSetup.G_paperGenerates`, `GluingSetup.tD_compactlyGenerated`. -/
+Conditions (a1)–(a3) are the fields `approxZ`, `approxU` (the conditions of Definition 2.1 for the
+displayed triples, `IsWeakApproximationData`) and `G_hom_vanishing`; `A > 0` follows
+(`GluingSetup.A_pos`).  The conclusions of Lemma 4.3(2)--(3) that Setup 4.4 records (`G` is a
+compact generator, `D^{≤0}` is compactly generated by `G`) are theorems: `GluingSetup.G_compact`,
+`GluingSetup.G_paperGenerates`, `GluingSetup.tD_le_zero_eq_coprod`. -/
 @[paper LP26 "setup:standing"]
 structure GluingSetup where
   /-- The recollement. -/
@@ -412,10 +441,6 @@ structure GluingSetup where
   tZ : TStructure DZ
   /-- The t-structure on `D_U`. -/
   tU : TStructure DU
-  /-- Weak approximation data on `D_Z`. -/
-  approxZ : PaperWeakApproximationData DZ
-  /-- Weak approximation data on `D_U`. -/
-  approxU : PaperWeakApproximationData DU
   /-- The chosen compact generator of `D_U`. -/
   GU : DU
   /-- The chosen compact generator of `D`. -/
@@ -437,23 +462,13 @@ structure GluingSetup where
   tU_compactlyGenerated : tU.le 0 = Coprod (shiftTail GU 0)
   /-- The degree-zero aisle on `D` is the glued aisle. -/
   tD_glued : tD.le 0 = gluedLe R.iStar R.jStar tZ tU 0
-  /-- The weak approximation data on `D_Z` has the displayed t-structure. -/
-  approxZ_t : approxZ.t = tZ
-  /-- The weak approximation data on `D_U` has the displayed t-structure. -/
-  approxU_t : approxU.t = tU
-  /-- The generator of the data on `D_Z` is `i^*G`. -/
-  approxZ_G : approxZ.G = R.iStar.obj (G'⟦m⟧ ⊞ R.jShriek.obj GU)
-  /-- The generator of the data on `D_U` is `GU`. -/
-  approxU_G : approxU.G = GU
-  /-- The common strictly positive bound. -/
+  /-- The common bound `A` of Setup 4.4. -/
   A : ℤ
-  /-- Positivity of the common bound. -/
-  A_pos : 0 < A
-  /-- The data on `D_Z` uses the common bound. -/
-  approxZ_A : approxZ.A = A
-  /-- The data on `D_U` uses the common bound. -/
-  approxU_A : approxU.A = A
-  /-- The remaining Hom-vanishing condition of Setup 4.4. -/
+  /-- Condition (a1): `(i^*G, D_Z^{≤0}, A)` is weak approximation data for `D_Z`. -/
+  approxZ : IsWeakApproximationData (R.iStar.obj (G'⟦m⟧ ⊞ R.jShriek.obj GU)) tZ A
+  /-- Condition (a2): `(G_U, D_U^{≤0}, A)` is weak approximation data for `D_U`. -/
+  approxU : IsWeakApproximationData GU tU A
+  /-- Condition (a3): `Hom(G, D^{≤-A}) = 0`. -/
   G_hom_vanishing : ∀ {Y : D}, tD.le (-A) Y →
     ∀ f : (G'⟦m⟧ ⊞ R.jShriek.obj GU) ⟶ Y, f = 0
 

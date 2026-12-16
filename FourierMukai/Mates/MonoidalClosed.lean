@@ -36,7 +36,7 @@ deviation.  The internal Hom depends on the coherator only up to unique isomorph
 ## Inputs
 
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5); for
-`monoidalClosedDqcOfQcqs` also `Tag0CR4Input`
+`monoidalClosedDqcOfQcqs` also `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`
 (Stacks 0CR4).
 
 ## Non-vacuity
@@ -93,10 +93,10 @@ theorem ihom_monoidalClosedDqc {X : AlgebraicSpaces B S hS}
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), "closed", for a quasi-compact quasi-separated
 algebraic space `X`: `monoidalClosedDqc` with the coherator of Stacks 0CR4 (`coheratorAdj`). -/
 @[instance_reducible]
-def monoidalClosedDqcOfQcqs (h0CR4 : Tag0CR4Input B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+def monoidalClosedDqcOfQcqs (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
     (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     @MonoidalClosed (Dqc X).FullSubcategory _ (monoidalDqc X) :=
-  monoidalClosedDqc (coheratorAdj h0CR4 hZ X hqc hqs)
+  monoidalClosedDqc (coheratorAdj hZ X hqc hqs)
 
 end RelativeFM.Spaces.Mates

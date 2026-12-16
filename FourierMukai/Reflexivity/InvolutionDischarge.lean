@@ -99,26 +99,19 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional {hZ : B
     (hfp : IsProperHom f) (c : Compactification f) {E : D B S hS Y}
     (hrp : IsRelativelyPerfect f E) (hpc : IsPseudoCoherent Y E) :
     IsIso (reflexMap E ((upperShriek (tag0E55 B S hS)
-        (quasiCompactSource B S hS) c hf.noetherian_target.1 hf.noetherian_target.2.1).obj
+        c hf.noetherian_target.1 hf.noetherian_target.2.1).obj
           (QuasiPerfectRest.structureQcObj X)).obj) ∧
       IsDerivedReflexive E ((upperShriek (tag0E55 B S hS)
-        (quasiCompactSource B S hS) c hf.noetherian_target.1 hf.noetherian_target.2.1).obj
+        c hf.noetherian_target.1 hf.noetherian_target.2.1).obj
           (QuasiPerfectRest.structureQcObj X)).obj :=
-  Spaces.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek (hcoi := coherentOfIso B S hS)
-      (hcoz := coherentOfIsZero B S hS)
+  Spaces.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek
     (hZ := hZ) (h0E55 := tag0E55 B S hS)
-    (hqcs := quasiCompactSource B S hS)
-    (hO := structureSheafQcoh B S hS) (h0A8A := tag0A8A B S hS) (h0CR4 := tag0CR4 B S hS)
-    (h08FAb := tag08FABound B S hS) (htr := qcohTruncLE B S hS) (hPq := perfectQcoh B S hS)
-    (h09M8 := tag09M8 B S hS) (h09MB := tag09MB B S hS) (hbd := perfectBoundedAbove B S hS)
+    (hO := structureSheafQcoh B S hS)
+    (htr := qcohTruncLE B S hS)
     (h0GFH := tag0GFH B S hS) (h0GFI := tag0GFIQuasiPerfect B S hS) (h04NX := tag04NX B S hS)
-    (h073B := tag073B B S hS) (hcounit := openImmersionCounit B S hS)
-    (hres := etaleRestrictionSupport B S hS) (hsuppT := supportTriangulated B S hS)
-    (hEDS := edsOfComplSubset B S hS) (h08GGu := tag08GGUnit B S hS)
-    (hdisj := pullbackDisjoint B S hS) (h0AFJ := tag0AFJ B S hS) (h08IN := tag08IN B S hS)
+    (h08IN := tag08IN B S hS)
     (hassoc := pullTensorAssoc B S hS) (hbraid := pullTensorBraiding B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS) (h0AEC := tag0AEC B S hS)
-    (h0AED := tag0AED B S hS) (h0GFD := tag0GFD B S hS)
+    (hT := tensorHomDiagonalPerfect B S hS)
     (h57 := isQuasiPerfect_of_isRelativelyPerfect_unconditional) (h515 :=
         upperShriekPreservesDplusCohStatement_holds hZ)
     (h53 := isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional hZ) hf hfp c hrp hpc
@@ -144,27 +137,27 @@ theorem isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect
     (hpc : IsPseudoCoherent Y E) :
     IsIso (qcReflexMap adj ⟨E, hrp.1⟩
         ((upperShriek (tag0E55 B S hS)
-          (quasiCompactSource B S hS) c hX.1 hX.2.1).obj (QuasiPerfectRest.structureQcObj X))) ∧
+          c hX.1 hX.2.1).obj (QuasiPerfectRest.structureQcObj X))) ∧
       IsDerivedReflexive E ((upperShriek (tag0E55 B S hS)
-        (quasiCompactSource B S hS) c hX.1 hX.2.1).obj
+        c hX.1 hX.2.1).obj
           (QuasiPerfectRest.structureQcObj X)).obj := by
   have hf := BaseChangeAdjoints.isNoethSepFpHom_of_isProperHom hZ hY hX hfp
   obtain ⟨hδ, hrefl⟩ := isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional hf hfp c
       hrp hpc
   refine ⟨?_, hrefl⟩
   set A := (upperShriek (tag0E55 B S hS)
-    (quasiCompactSource B S hS) c hX.1 hX.2.1).obj (QuasiPerfectRest.structureQcObj X)
+    c hX.1 hX.2.1).obj (QuasiPerfectRest.structureQcObj X)
   have hA : Coherence.DplusCoh Y A.obj := Duality.upperShriekPreservesDplusCohStatement_holds hZ hf
       c _
-    (structureQcObj_mem_dplusCoh (hcoi := coherentOfIso B S hS) (hcoz := coherentOfIsZero B S hS)
+    (structureQcObj_mem_dplusCoh
       hZ hX)
   have hAqc : DplusQc Y A.obj := ⟨hA.1, fun n => (hA.2 n).1⟩
   have hD : Spaces.Dqc Y (sheafHomObj E A.obj) :=
-    sheafHomObj_mem_Dqc_of_isPseudoCoherent (tag0A8A B S hS) hpc hAqc
+    sheafHomObj_mem_Dqc_of_isPseudoCoherent hpc hAqc
   have := isIso_counit_app_of_mem adj hD
   have hDD : Spaces.Dqc Y (sheafHomObj ((Spaces.Dqc Y).ι.obj ((qcHom adj ⟨E, hrp.1⟩).obj A))
       A.obj) :=
-    sheafHomObj_mem_Dqc_of_isPseudoCoherent (tag0A8A B S hS)
+    sheafHomObj_mem_Dqc_of_isPseudoCoherent
       (Properness.isPseudoCoherent_of_iso (asIso (adj.counit.app (sheafHomObj E A.obj))).symm
         hrefl.boundedPseudoCoherent_sheafHom.2) hAqc
   exact (isIso_qcReflexMap_iff adj ⟨E, hrp.1⟩ A hD hDD).2 hδ
@@ -182,7 +175,7 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional_nonVacu
       IsPseudoCoherent (baseSpace B S hS) (0 : D B S hS (baseSpace B S hS)) ∧
       IsIso (reflexMap (0 : D B S hS (baseSpace B S hS))
         ((upperShriek (tag0E55 B S hS)
-          (quasiCompactSource B S hS) c hf.noetherian_target.1 hf.noetherian_target.2.1).obj
+          c hf.noetherian_target.1 hf.noetherian_target.2.1).obj
             (QuasiPerfectRest.structureQcObj (baseSpace B S hS))).obj) := by
   obtain ⟨hf, hfp, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
       (tag06LT B S hS)

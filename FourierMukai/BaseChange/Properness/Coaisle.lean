@@ -57,9 +57,9 @@ object (Stacks 0GFD with 0AED); then Stacks 0GFH ((7) ⇒ (1), `QuasiPerfect.Tag
 ## Assumptions
 
 Tagged AxiomMath inputs only: those of Lemma A.9 (`Supported.detectsBelowUniformly_stdT`:
-08F3, the direct-sum remark before 0AED, 0GFD, and the `StepInputs` of the supported 0GFI) and,
-for the `D^-` clause, `QuasiPerfect.Tag0GFHInput` (Stacks 0GFH), `LP26.Tag09MBInput` (Stacks
-09MB), and 0AED, 0GFD.
+08F3, the direct-sum remark before 0AED, 0GFD, and the supported 0GFI) and,
+for the `D^-` clause, `QuasiPerfect.Tag0GFHInput` (Stacks 0GFH),
+`AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject` (Stacks 09MB), and 0AED, 0GFD.
 -/
 
 noncomputable section
@@ -143,8 +143,9 @@ end Abstract
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+-- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
@@ -171,9 +172,7 @@ quasi-compact quasi-separated algebraic space, `Z ⊆ |X|` closed with quasi-com
 `G` a compact generator of `D_{qc,Z}(X)`.  For `E ∈ D_{qc,Z}(X)`: `E ∈ D^+_{qc,Z}(X)` iff there is
 `i ≥ 0` with `Hom(G[t], E) = 0` for every `t ≥ i`.  GL26's statement, for every such `Z`; the
 proof is GL26's (module docstring), through GL26 Lemma A.9. -/
-theorem exists_isGE_iff_hom_shift_eq_zero (h08F3 : Tag08F3Input B S hS) (hsum :
-    SupportedDirectSumsInput B S hS)
-    (h0GFD : Tag0GFDInput B S hS) (I : StepInputs B S hS) (hPQ : PerfectQcohInput B S hS)
+theorem exists_isGE_iff_hom_shift_eq_zero
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
@@ -182,11 +181,11 @@ theorem exists_isGE_iff_hom_shift_eq_zero (h08F3 : Tag08F3Input B S hS) (hsum :
       ∃ i : ℤ, 0 ≤ i ∧ ∀ t : ℤ, i ≤ t → ∀ f : G⟦t⟧ ⟶ E, f = 0 := by
   constructor
   · rintro ⟨a, ha⟩
-    have hGp := (isCompactObject_iff_isPerfect I.h0AED X hXqc hZ hXqs T hT hTc G).1 hGc
-    obtain ⟨b, hb⟩ := I.hbdd hXqc _ hGp
+    have hGp := (isCompactObject_iff_isPerfect X hXqc hZ hXqs T hT hTc G).1 hGc
+    obtain ⟨b, hb⟩ := AlgebraicGeometry.Space.exists_isLE_of_isPerfect hXqc _ hGp
     exact homShift_eq_zero_of_isGE X T G E a b ((stdT_isLE_iff X T G b).2 hb) ha
   · rintro ⟨i, -, hi⟩
-    obtain ⟨A, hA⟩ := detectsBelowUniformly_stdT h08F3 hsum h0GFD I hPQ X hXqc hZ hXqs T
+    obtain ⟨A, hA⟩ := detectsBelowUniformly_stdT X hXqc hZ hXqs T
       hT hTc G hGc hGg
     have hY : genCoaisle G (E⟦-i⟧) := fun n hn f =>
       eq_zero_of_shift G E n (-i) (fun g => hi (n - -i) (by omega) g) f
@@ -201,9 +200,9 @@ variable [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 Se
 
 /-- **(1) ⇒ (2) of the `D^-` clause**, from Stacks 09MB: for `G` compact in `D_qc(X)` (as
 `D_{qc,|X|}(X)`) there is `N` with `Hom(G, L) = 0` for every `L ∈ D_qc(X) ∩ D^{≤ -N}`
-(`LP26.Tag09MBInput`); if `E ∈ D^{≤ b}` then `Hom(G[-t], E) ≅ Hom(G, E[t]) = 0` for
-`t ≥ max 0 (b + N)`, since `E[t] ∈ D^{≤ b - t}`. -/
-theorem homShiftNeg_eq_zero_of_isLE (h09MB : LP26.Tag09MBInput B S hS)
+(`AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`); if `E ∈ D^{≤ b}` then `Hom(G[-t],
+E) ≅ Hom(G, E[t]) = 0` for `t ≥ max 0 (b + N)`, since `E[t] ∈ D^{≤ b - t}`. -/
+theorem homShiftNeg_eq_zero_of_isLE
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (G E : DqcZ X Set.univ) (hGc : IsCompactObject.{u} G) (b : ℤ)
@@ -211,7 +210,8 @@ theorem homShiftNeg_eq_zero_of_isLE (h09MB : LP26.Tag09MBInput B S hS)
     ∃ i : ℤ, 0 ≤ i ∧ ∀ t : ℤ, i ≤ t → ∀ f : G⟦-t⟧ ⟶ E, f = 0 := by
   have hGc' : IsCompactObject.{u} G.obj :=
     (isCompactObject_iff_isCompactObject_obj (qcSupportedOn X Set.univ).ι G).1 hGc
-  obtain ⟨N, hN⟩ := h09MB hZ X hXqc hXqs G.obj hGc'
+  obtain ⟨N, hN⟩ := AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject X hXqc hXqs G.obj
+    hGc'
   refine ⟨max 0 (b + N), le_max_left _ _, fun t ht f => ?_⟩
   have h1 : (stdT X Set.univ).IsLE (E⟦t⟧) (b - t) :=
     (stdT X Set.univ).isLE_shift E b t (b - t) (by omega)
@@ -232,9 +232,8 @@ theorem homShiftNeg_eq_zero_of_isLE (h09MB : LP26.Tag09MBInput B S hS)
 0GFH): for `X` quasi-compact quasi-separated, `G` a compact generator of `D_qc(X)` (as
 `D_{qc,|X|}(X)`) and `E ∈ D_qc(X)`: `E ∈ D^-_qc(X)` iff there is `i ≥ 0` with `Hom(G[-t], E) = 0`
 for every `t ≥ i`.  Proof: module docstring (Stacks 09MB, and 0GFH for the converse). -/
-theorem exists_isLE_iff_hom_shift_neg_eq_zero (h0AED : Tag0AEDInput B S hS) (h0GFD : Tag0GFDInput B
-    S hS)
-    (h0GFH : QuasiPerfect.Tag0GFHInput B S hS) (h09MB : LP26.Tag09MBInput B S hS)
+theorem exists_isLE_iff_hom_shift_neg_eq_zero
+    (h0GFH : QuasiPerfect.Tag0GFHInput B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (G : DqcZ X Set.univ) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G)
@@ -244,12 +243,12 @@ theorem exists_isLE_iff_hom_shift_neg_eq_zero (h0AED : Tag0AEDInput B S hS) (h0G
   have hT : IsClosed (Set.univ : Set (points B S hS X.1)) := isClosed_univ
   have hTc : _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ := by
     rw [Set.compl_univ]; exact isCompact_empty
-  have hGp := (isCompactObject_iff_isPerfect h0AED X hXqc hZ hXqs Set.univ hT hTc G).1 hGc
+  have hGp := (isCompactObject_iff_isPerfect X hXqc hZ hXqs Set.univ hT hTc G).1 hGc
   constructor
   · rintro ⟨b, hb⟩
-    exact homShiftNeg_eq_zero_of_isLE X h09MB hXqc hZ hXqs G E hGc b hb
+    exact homShiftNeg_eq_zero_of_isLE X hXqc hZ hXqs G E hGc b hb
   · rintro ⟨i, -, hi⟩
-    have henv := triangEnvelope_singleton_eq_isCompactObject h0AED h0GFD X hXqc hZ hXqs
+    have henv := triangEnvelope_singleton_eq_isCompactObject X hXqc hZ hXqs
       Set.univ hT hTc G hGp hGg
     have hle := triangEnvelope_le_highHomVanishing E (G := G) ⟨i, hi⟩
     let ι := ιZ X Set.univ

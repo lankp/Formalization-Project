@@ -25,7 +25,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * `isZero_baseChangeKernel`: the claim "`L(t')^*K ≅ 0`": the image of `|t'|` is disjoint from
   `Supp(K)`, since `f₁ ∘ p₁ ∘ t'` factors through `t`, whose image is `{p}`; then Stacks 08GF and
   04K5 (AxiomMath's `isZero_smallEtaleDerivedModulePullback_of_disjoint`, the tagged input
-  `LP26.PullbackDisjointInput`), as in GL26's proof.
+  `AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint`), as in GL26's proof.
 * `isRelPerfOver_and_isZero_fibreTransform_of_notMem`: the relative perfectness over both factors
   and the vanishing of `Φ_{L(t')^*K}`.
 
@@ -76,11 +76,12 @@ variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y�
 /-- **`L(t')^*K ≅ 0`** for a representative `t = x.hom` of a point `p ∉ (f₁ ∘ p₁)(Supp(K))`:
 the second sentence of Lemma 6.13
 (`lem:reflecting_bounded_pseudocoherence_perfectness_trivial_case`). -/
-theorem isZero_baseChangeKernel (hdisj : LP26.PullbackDisjointInput B S hS)
+theorem isZero_baseChangeKernel
     (K : D B S hS (pullback f₁ f₂)) (x : Representative S')
     (hx : x.point ∉ ptsMap (pullback.fst f₁ f₂ ≫ f₁) '' supp _ K) :
     IsZero (baseChangeKernel f₁ f₂ x.hom K) := by
-  refine hdisj (cubeMap f₁ f₂ x.hom) (supp _ K) K
+  refine AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint (cubeMap f₁ f₂
+    x.hom) (supp _ K) K
     ((cohomologySupportedOn_iff_supp_subset _ _ K).2 subset_rfl)
     (Set.disjoint_left.2 ?_)
   rintro _ ⟨q, rfl⟩ hq
@@ -101,9 +102,9 @@ and `x` a representative of `p`, `t = x.hom`.  Then `L(t')^*K` is relatively per
 
 More general than the manuscript: `K` and `E` range over `D(𝒪)`, not only `D_qc` (module
 docstring, "Implementation notes").  Input:
-`LP26.PullbackDisjointInput` (Stacks 08GF, 04K5). -/
-theorem isRelPerfOver_and_isZero_fibreTransform_of_notMem (hdisj : LP26.PullbackDisjointInput B S
-    hS)
+`AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint` (Stacks 08GF, 04K5). -/
+@[paper GL26 "lem:reflecting_bounded_pseudocoherence_perfectness_trivial_case" "for K in D(𝒪)"]
+theorem isRelPerfOver_and_isZero_fibreTransform_of_notMem
     (K : D B S hS (pullback f₁ f₂)) (p : Pts S')
     (hp : p ∉ ptsMap (pullback.fst f₁ f₂ ≫ f₁) '' supp _ K) (x : Representative S')
     (hx : x.Represents p) :
@@ -112,7 +113,7 @@ theorem isRelPerfOver_and_isZero_fibreTransform_of_notMem (hdisj : LP26.Pullback
       IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
         (baseChangeKernel f₁ f₂ x.hom K) ∧
       ∀ E : D B S hS (pullback f₁ x.hom), IsZero ((fibreTransform f₁ f₂ x.hom K).obj E) := by
-  have hz := isZero_baseChangeKernel f₁ f₂ hdisj K x (hx ▸ hp)
+  have hz := isZero_baseChangeKernel f₁ f₂ K x (hx ▸ hp)
   exact ⟨isRelativelyPerfect_of_isZero _ hz, isRelativelyPerfect_of_isZero _ hz,
     fun E => isZero_spanTransform_obj _ _ hz E⟩
 

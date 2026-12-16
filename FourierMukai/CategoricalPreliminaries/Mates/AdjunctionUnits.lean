@@ -17,7 +17,7 @@ This file formalizes two categorical statements of
 E. Guisado Villalgordo and P. Lank, *Relative Fourier--Mukai theory for algebraic spaces*
 (GL26):
 
-* **Lemma C.1** (`cmp:lem:units`) and the torsor remark after it;
+* **Lemma C.1** (`cmp:lem:units`) and **Remark C.2**, the torsor remark after it;
 * **Lemma-Definition 7.10** (`def:adj_equiv`), the equivalence of the four conditions
   defining an adjoint equivalence.
 
@@ -37,7 +37,7 @@ For Lemma C.1, with `adj : F ⊣ G` (in `Cat`, except where stated):
   (`unit_eq_iff`, `counit_eq_iff`), so they are equivalent to each other
   and `β` is the unique automorphism satisfying them.  The headline statement is
   `RelativeFM.unitsComparisonIso_spec`.
-* The torsor remark after Lemma C.1: `twist` is an action of `Aut(G)` (`twist_refl`,
+* Remark C.2, the torsor remark after Lemma C.1: `twist` is an action of `Aut(G)` (`twist_refl`,
   `twist_trans`), and it is simply transitive (`existsUnique_twist_eq`); dually `twistLeft`
   is a simply transitive action of `Aut(F)` (`twistLeft_trans`, `existsUnique_twistLeft_eq`);
   the two actions commute (`twist_twistLeft`, and `Bicategorical.twist_twistLeft` in a
@@ -216,7 +216,7 @@ theorem twist_unitsComparisonIso (adj adj' : F ⊣ G) :
   rw [twist_unit, eq_comm, unit_eq_iff]
   rfl
 
-/-! ### The torsor remark after Lemma C.1 (the `Aut(G)` half) -/
+/-! ### Remark C.2, the torsor remark after Lemma C.1 (the `Aut(G)` half) -/
 
 /-- Twisting by the identity does nothing. -/
 theorem twist_refl (adj : F ⊣ G) : twist adj (Iso.refl G) = adj := by
@@ -230,10 +230,10 @@ theorem twist_trans (adj : F ⊣ G) (γ δ : G ≅ G) :
   apply Adjunction.ext
   ext X; simp
 
-/-- **Remark after Lemma C.1** (`cmp:lem:units`), `Aut(G)` half: the adjunction structures
-on `F ⊣ G` form a torsor under `Aut(G)`; given `adj` and `adj'`, exactly one `γ : G ≅ G`
-twists `adj` into `adj'`. -/
-@[paper GL26 "cmp:lem:units" "remark after it, for functors: torsor under Aut(G)"]
+/-- **Remark C.2** (the remark after Lemma C.1), `Aut(G)` half, for functors: the adjunction
+structures on `F ⊣ G` form a torsor under `Aut(G)`; given `adj` and `adj'`, exactly one
+`γ : G ≅ G` twists `adj` into `adj'`. -/
+@[paper GL26 "C.2" "for functors: torsor under Aut(G)"]
 theorem existsUnique_twist_eq (adj adj' : F ⊣ G) :
     ∃! γ : G ≅ G, twist adj γ = adj' := by
   refine ⟨unitsComparisonIso adj adj', twist_unitsComparisonIso adj adj', ?_⟩
@@ -243,7 +243,7 @@ theorem existsUnique_twist_eq (adj adj' : F ⊣ G) :
 
 /-! ### The remark after Lemma C.1: the action of `Aut(F)` -/
 
-/-- **Remark after Lemma C.1** (`cmp:lem:units`), the action of `Aut(F)`: if `F ⊣ G` with unit
+/-- **Remark C.2** (the remark after Lemma C.1), the action of `Aut(F)`: if `F ⊣ G` with unit
 `η` and counit `ε`, and `α : F ≅ F`, then `F ⊣ G` with unit `(Gα⁻¹) ∘ η` and counit `ε ∘ (αG)`.
 In Mathlib's diagrammatic notation the unit is `η ≫ whiskerRight α.inv G` and the counit is
 `whiskerLeft G α.hom ≫ ε`. -/
@@ -272,10 +272,10 @@ theorem twistLeft_trans (adj : F ⊣ G) (α α' : F ≅ F) :
   apply Adjunction.ext
   ext X; simp
 
-/-- **Remark after Lemma C.1** (`cmp:lem:units`), `Aut(F)` half: the adjunction structures on
-`F ⊣ G` form a torsor under `Aut(F)`; given `adj` and `adj'`, exactly one `α : F ≅ F` twists
-`adj` into `adj'` (Mathlib's `Adjunction.leftAdjointUniq`). -/
-@[paper GL26 "cmp:lem:units" "remark after it, for functors: torsor under Aut(F)"]
+/-- **Remark C.2** (the remark after Lemma C.1), `Aut(F)` half, for functors: the adjunction
+structures on `F ⊣ G` form a torsor under `Aut(F)`; given `adj` and `adj'`, exactly one
+`α : F ≅ F` twists `adj` into `adj'` (Mathlib's `Adjunction.leftAdjointUniq`). -/
+@[paper GL26 "C.2" "for functors: torsor under Aut(F)"]
 theorem existsUnique_twistLeft_eq (adj adj' : F ⊣ G) :
     ∃! α : F ≅ F, twistLeft adj α = adj' := by
   have h₀ : twistLeft adj (adj.leftAdjointUniq adj').symm = adj' := by
@@ -290,7 +290,7 @@ theorem existsUnique_twistLeft_eq (adj adj' : F ⊣ G) :
   have := congrArg (fun a : F ⊣ G => a.unit.app X) (hα.trans h₀.symm)
   simpa [Adjunction.homEquiv_unit] using this
 
-/-- **Remark after Lemma C.1** (`cmp:lem:units`): the actions of `Aut(G)` and of `Aut(F)` on the
+/-- **Remark C.2** (the remark after Lemma C.1): the actions of `Aut(G)` and of `Aut(F)` on the
 adjunction structures on `F ⊣ G` commute, by the naturality of `β` (the interchange law).  See
 `Bicategorical.twist_twistLeft` for the statement in a 2-category. -/
 theorem twist_twistLeft (adj : F ⊣ G) (β : G ≅ G) (α : F ≅ F) :
@@ -358,7 +358,7 @@ theorem exists_adjunction_unit_eq_and_counit_eq (adj : CategoryTheory.Bicategory
       adj'.unit = adj.unit ≫ f ◁ β.hom ∧ adj'.counit = β.inv ▷ f ≫ adj.counit :=
   ⟨twist adj β, twist_unit adj β, twist_counit adj β⟩
 
-/-- **Remark after Lemma C.1** (`cmp:lem:units`), the action of `Aut(F)`, in an arbitrary
+/-- **Remark C.2** (the remark after Lemma C.1), the action of `Aut(F)`, in an arbitrary
 bicategory: if `f ⊣ g` with unit `η` and counit `ε`, and `α : f ≅ f`, then `f ⊣ g` with unit
 `η ≫ α.inv ▷ g` (the paper's `(Gα⁻¹) ∘ η`) and counit `g ◁ α.hom ≫ ε` (the paper's
 `ε ∘ (αG)`). -/
@@ -390,11 +390,11 @@ def twistLeft (adj : CategoryTheory.Bicategory.Adjunction f g) (α : f ≅ f) :
           rw [Iso.inv_hom_id, Bicategory.id_whiskerRight, Bicategory.whiskerLeft_id]; bicategory
       _ = _ := adj.right_triangle
 
-/-- **Remark after Lemma C.1** (`cmp:lem:units`), in an arbitrary bicategory: the actions of
+/-- **Remark C.2** (the remark after Lemma C.1), in an arbitrary bicategory: the actions of
 `Aut(G)` (`twist`) and of `Aut(F)` (`twistLeft`) on the pairs (unit, counit) of adjunction
 structures on `f ⊣ g` commute.  Both sides have unit `(βF) ∘ (Gα⁻¹) ∘ η = (Gα⁻¹) ∘ (βF) ∘ η` and
 counit `ε ∘ (αG) ∘ (Fβ⁻¹) = ε ∘ (Fβ⁻¹) ∘ (αG)`, by the interchange law (`whisker_exchange`). -/
-@[paper GL26 "cmp:lem:units" "remark after it: the two actions commute"]
+@[paper GL26 "C.2" "the actions commute, as an equation of adjunctions"]
 theorem twist_twistLeft (adj : CategoryTheory.Bicategory.Adjunction f g) (β : g ≅ g)
     (α : f ≅ f) : twist (twistLeft adj α) β = twistLeft (twist adj β) α :=
   CategoryTheory.Bicategory.Adjunction.ext

@@ -80,15 +80,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section
 
 variable (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
-  (h08IK : LP26.Tag08IKInput B S hS) (hPq : LP26.PerfectQcohInput B S hS)
-  (h08HP : LP26.Tag08HPInput B S hS)
-  (h073B : LP26.Tag073BInput B S hS) (hqcs : LP26.OpenSubspaceQuasiCompactInput B S hS)
-  (hiso : LP26.CoherentOfIsoInput B S hS) (hle : TensorIsLEInput B S hS)
+  (hle : TensorIsLEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (hY₁ : IsNoetherianSpace hZ Y₁) (hf₂ : IsProperHom f₂)
 
-include h08H4 h08IK hPq h08HP h073B hqcs hiso hle hpt hN hY₁ hf₂ in
+include h08H4 hle hpt hN hY₁ hf₂ in
 /-- **`Lp₁^*A ⊗^L E ∈ D^b_coh(Y₁ ×_S Y₂)`** for `A ∈ D^b_coh(Y₁)` and a pseudo-coherent,
 `p₁`-perfect `E ∈ D_qc(Y₁ ×_S Y₂)`, when `Y₁` is Noetherian and `f₂` is proper (so that
 `Y₁ ×_S Y₂` is Noetherian).  First step of GL26's proof of Proposition 6.8, (1) ⇒ (2). -/
@@ -99,7 +96,7 @@ theorem dbCoh_tensorObj_pull {E : D B S hS (pullback f₁ f₂)} (hEq : Dqc _ E)
   have hP : IsNoetherianSpace hZ (pullback f₁ f₂) :=
     isNoetherianSpace_of_isProperHom hN hZ (pullback.fst f₁ f₂) hY₁ (isProperHom_fst hf₂)
   refine ⟨Perfectness.dbqc_of_iso (((tensorBraiding _).app E).app _) (hrel.2 A hA.1), ?_⟩
-  exact isPseudoCoherent_tensorObj h08IK hZ hP hPq h08HP h073B hqcs hiso hle hpt
+  exact isPseudoCoherent_tensorObj hZ hP hle hpt
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ A hA.1.2)
       (h08H4 _ A hA.2) hEq hEpc
 
@@ -111,10 +108,7 @@ is `p₁`-perfect, then `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`.  From tagged Ax
 (module docstring). -/
 theorem transformOver_preserves_dbCoh_of_isRelativelyPerfect
     (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
-    (h08IK : LP26.Tag08IKInput B S hS) (hPq : LP26.PerfectQcohInput B S hS)
-    (h08HP : LP26.Tag08HPInput B S hS)
-    (h073B : LP26.Tag073BInput B S hS) (hqcs : LP26.OpenSubspaceQuasiCompactInput B S hS)
-    (hiso : LP26.CoherentOfIsoInput B S hS) (hle : TensorIsLEInput B S hS)
+    (hle : TensorIsLEInput B S hS)
     (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
     (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
     (hft : Properness.CoherentFiniteTypeInput B S hS)
@@ -125,9 +119,9 @@ theorem transformOver_preserves_dbCoh_of_isRelativelyPerfect
     (A : D B S hS Y₁) (hA : DbCoh Y₁ A) : DbCoh Y₂ ((transformOver f₁ f₂ E).obj A) := by
   have hY₁ : IsNoetherianSpace hZ Y₁ := isNoetherianSpace_of_isProperHom hN hZ f₁ hS' hf₁
   have hY₂ : IsNoetherianSpace hZ Y₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
-  exact dbCoh_push_of_isProper h08IK h08GK hps hft hN hZ (pullback.snd f₁ f₂) hY₂
+  exact dbCoh_push_of_isProper h08GK hps hft hN hZ (pullback.snd f₁ f₂) hY₂
     (isProperHom_snd hf₁)
-    (dbCoh_tensorObj_pull h08H4 h08IK hPq h08HP h073B hqcs hiso hle hpt hN hZ
+    (dbCoh_tensorObj_pull h08H4 hle hpt hN hZ
       f₁ f₂ hY₁ hf₂ hEq hEpc hrel hA)
 
 end RelativeFM.Spaces.Dbcoh

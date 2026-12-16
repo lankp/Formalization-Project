@@ -26,7 +26,8 @@ arbitrary universes.  The 2-categories `Trans` (Lemma B.2) and `Triang` (Definit
   `RelativeFM.Trans.compIso`, `RelativeFM.Trans.idIso`: composition and identity of 1-morphisms.
 * `RelativeFM.Trans.AreMates`, `RelativeFM.Trans.CounitTransnatural`,
   `RelativeFM.Trans.UnitTransnatural`, `RelativeFM.Trans.HomSquare`,
-  `RelativeFM.Trans.IsTransAdjunction`: the five conditions of Lemma B.4.
+  `RelativeFM.Trans.IsTransAdjunction`: the five conditions of Lemma B.4 (defined in
+  `FourierMukai.CategoricalPreliminaries.Defs`).
 * `RelativeFM.Trans.rightAdjointIso`: the translation isomorphism of the right adjoint
   (Lemma B.5(1)).
 * `RelativeFM.IsTrinaturalTriangulated`: trinatural transformations (**Definition B.6**,
@@ -120,19 +121,6 @@ section B4
 
 variable {T : C ⥤ C} {T' : C' ⥤ C'} {F : C ⥤ C'} {G : C' ⥤ C} (adj : F ⊣ G)
   (ξ : T ⋙ F ≅ F ⋙ T') (ζ : T' ⋙ G ≅ G ⋙ T)
-
-/-- Condition (1) of Lemma B.4: `(ξ, ζ⁻¹)` are mates for the square with `T`, `T'` as
-horizontal edges and `F ⊣ G` on both vertical sides.  `RelativeFM.mate` is Mathlib's
-`mateEquiv` (`mate_eq_mateEquiv`). -/
-def AreMates : Prop := mate adj adj ξ.hom = ζ.inv
-
-/-- Condition (4) of Lemma B.4: the square of Hom-sets
-`C'(Fc, d) ≅ C(c, Gd)`, `C'(FTc, T'd) ≅ C(Tc, GT'd)` with vertical maps `ξ_c^* ∘ T'` and
-`ζ⁻¹_{d,*} ∘ T` commutes. -/
-def HomSquare : Prop :=
-  ∀ (c : C) (d : C') (f : F.obj c ⟶ d),
-    T.map (adj.homEquiv c d f) ≫ ζ.inv.app d =
-      adj.homEquiv (T.obj c) (T'.obj d) (ξ.hom.app c ≫ T'.map f)
 
 /-- Condition (2) of Lemma B.4 is condition (2) of Lemma 7.4 (`lem:morph_adj`) for the pair
 `(ξ, ζ⁻¹)`: the square `ε T' ∘ F ζ⁻¹ = T' ε ∘ ξ G`. -/

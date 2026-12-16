@@ -286,7 +286,7 @@ theorem affineLipman_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigF
           (⟨Supported.representedSpace T₀, hT⟩ : Sp B S hS hZ) ⟶ ⟨Supported.representedSpace T₀,
               hT⟩))
         (commSq_of_isPullback sq)).app (structureQc hZ _)) := by
-  obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ (affineQuasiSeparatedYoneda B S hS)
+  obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ
     hZ T₀ inferInstance
   have hp : (ObjectProperty.homMk (yoneda.map (𝟙 T₀)) :
       Supported.representedSpace T₀ ⟶ Supported.representedSpace T₀) = 𝟙 _ :=

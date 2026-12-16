@@ -103,8 +103,8 @@ variable {B S hS}
 def exactPairingDqc_unconditional {X : AlgebraicSpaces B S hS} (E : (Spaces.Dqc X).FullSubcategory)
     (hE : Spaces.Perf X E.obj) :
     @ExactPairing (Spaces.Dqc X).FullSubcategory _ (monoidalDqc X) E
-      (dualQc (tag0A8A B S hS) E hE) :=
-  exactPairingDqc (tensorHomDiagonalPerfect B S hS) (tag0A8A B S hS) E hE
+      (dualQc E hE) :=
+  exactPairingDqc (tensorHomDiagonalPerfect B S hS) E hE
 
 /-- **`Lg^* : D_qc(X) ⥤ D_qc(X')` is braided**, unconditional: `Mates.pullQcBraided` with its
 inputs proved. -/
@@ -134,7 +134,7 @@ theorem isIso_tensorComparisonQc_of_perf_unconditional {hZ : B.Contains (⊤_ Sc
   QuasiPerfectRest.isIso_tensorComparisonQc_of_perf (pullTensorAssoc B S hS) (pullTensorBraiding B S
       hS)
     (tag08IN B S hS) f (tag0E55 B S hS)
-    (tensorHomDiagonalPerfect B S hS) (tag0A8A B S hS) hf adjY E G₀ K hK
+    (tensorHomDiagonalPerfect B S hS) hf adjY E G₀ K hK
 
 /-- **Non-vacuity of Proposition 5.12 for perfect `B`** (and of `exactPairingDqc_unconditional`),
 unconditional: on an affine `X = h_{T₀}` with `f = 𝟙`, `IsQcqsHom` holds, a coherator exists and
@@ -149,8 +149,8 @@ theorem isIso_tensorComparisonQc_of_perf_nonVacuity_unconditional (hZ : B.Contai
         Nonempty ((Spaces.Dqc (Supported.representedSpace T₀)).ι ⊣ Q)) ∧
       Spaces.Perf (Supported.representedSpace T₀)
         (RelativeFM.Spaces.zeroQc (Supported.representedSpace T₀)).obj :=
-  QuasiPerfectRest.isIso_tensorComparisonQc_of_perf_nonVacuity (affineQuasiSeparatedYoneda B S hS)
-    (isQuasiCompactOfIsIso B S hS) (tag0CR4 B S hS) hZ T₀ hT₀
+  QuasiPerfectRest.isIso_tensorComparisonQc_of_perf_nonVacuity
+    (isQuasiCompactOfIsIso B S hS) hZ T₀ hT₀
 
 /-- **Proposition 5.12**
 (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`), unconditional:
@@ -181,9 +181,7 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_unconditional {hZ : B
       hS)
     (hbraid := pullTensorBraiding B S hS)
     (h08IN := tag08IN B S hS) (h0E55 := tag0E55 B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS) (h0A8A := tag0A8A B S hS)
-    (h08F3 := tag08F3 B S hS) (h09M8 := tag09M8 B S hS) (hsuppT := supportTriangulated B S hS)
-    (h0AEC := tag0AEC B S hS) (h0AED := tag0AED B S hS) (hPq := perfectQcoh B S hS)
+    (hT := tensorHomDiagonalPerfect B S hS)
     f hf hXqc adjY adjX E hE G
 
 open MonoidalCategory in
@@ -232,9 +230,8 @@ theorem isIso_bidualNu_of_isQuasiPerfect_unconditional {hZ : B.Contains (⊤_ Sc
   QuasiPerfectRest.isIso_bidualNu_of_isQuasiPerfect
     (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS)
     (hassoc := pullTensorAssoc B S hS) (hbraid := pullTensorBraiding B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS) (h0A8A := tag0A8A B S hS)
-    (hsuppT := supportTriangulated B S hS) (h0AEC := tag0AEC B S hS) (h0AED := tag0AED B S hS)
-    (h0GFD := tag0GFD B S hS) (h09M8 := tag09M8 B S hS) (hPq := perfectQcoh B S hS) f hf adjY E hE
+    (hT := tensorHomDiagonalPerfect B S hS)
+    f hf adjY E hE
 
 /-- **Proposition 5.16** (`prop:ballard_quasi_perfect_involution`), unconditional, as stated: let
 `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)`
@@ -263,9 +260,7 @@ theorem isIsoBidualNuStatement_holds_unconditional (hZ : B.Contains (⊤_ Scheme
     (h0E55 := tag0E55 B S hS)
     (h08IN := tag08IN B S hS) (hassoc := pullTensorAssoc B S hS)
     (hbraid := pullTensorBraiding B S hS) (hT := tensorHomDiagonalPerfect B S hS)
-    (h0A8A := tag0A8A B S hS) (hsuppT := supportTriangulated B S hS)
-    (h0AEC := tag0AEC B S hS) (h0AED := tag0AED B S hS) (h0GFD := tag0GFD B S hS)
-    (h09M8 := tag09M8 B S hS) (hPq := perfectQcoh B S hS) hZ
+    hZ
 
 open ZeroObject in
 /-- **Non-vacuity of Proposition 5.16**, unconditional:

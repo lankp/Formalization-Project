@@ -7,7 +7,9 @@ import FourierMukai.Reflexivity.Basic
 import FourierMukai.Examples.EllipticFibration.FieldPointDischarge
 import FourierMukai.BaseChange.Properness.Discharge
 import FourierMukai.BaseChange.BoundedCoherent.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukaiSpaces
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Statements.Discharge
 import FourierMukai.Examples.EllipticFibration.FibreField
 import FourierMukai.Examples.EllipticFibration.FibreCohomology
@@ -176,11 +178,11 @@ theorem isZero_push_of_forall_hom_eq_zero (hZ : B.Contains (⊤_ Scheme.{u}))
     (h : ∀ (n : ℤ) (a : (structureObj C)⟦n⟧ ⟶ F), a = 0) :
     IsZero ((push g).obj F) := by
   have hD : DbCoh x.space ((push g).obj F) :=
-    Dbcoh.dbCoh_push_of_isProper (tag08IK B S hS) (properness08GK B S hS)
+    Dbcoh.dbCoh_push_of_isProper (properness08GK B S hS)
       (properFiniteTypeSupport B S hS) (coherentFiniteType B S hS) (properNoetherian B S hS) hZ g
-      (Dbcoh.isNoetherianSpace_space (affineQuasiSeparatedYoneda B S hS) hZ x) hg hF
+      (Dbcoh.isNoetherianSpace_space hZ x) hg hF
   obtain ⟨ι, _, n, a, ⟨hc⟩⟩ := Elliptic.exists_isColimit_cofan_of_dbCoh
-    (affineEtaleVanishing B S hS) (affineQuasiSeparatedYoneda B S hS) (tag08IK B S hS)
+    (affineEtaleVanishing B S hS)
     (fieldPointCoherentFree B S hS) hZ x _ hD
   have := (pullPushAdj g).isRightAdjoint
   let : (pull g).CommShift ℤ := commShift_smallEtaleDerivedModulePullback B S hS g

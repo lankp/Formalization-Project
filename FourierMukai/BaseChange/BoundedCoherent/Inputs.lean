@@ -3,7 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Statements.Notions
-import FourierMukai.WeakApproximability.AlgebraicSpace.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.Locality.Inputs
 import FourierMukai.RelativelyQuasiPerfect.Inputs
 import FourierMukai.BaseChange.Properness.Inputs
@@ -39,17 +39,26 @@ The other inputs used by `FourierMukai/BaseChange/BoundedCoherent/` are already 
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (`results/STACKS_POLICY.md`);
-`LP26.Tag08IKInput`,
-`LP26.Tag08HPInput`, `LP26.Tag073BInput`, `LP26.Tag0AFJInput`, `LP26.Tag09M8Input`,
-`LP26.PerfectQcohInput`, `LP26.PerfectPullbackInput`, `LP26.CoherentOfIsoInput`,
-`LP26.OpenSubspaceQuasiCompactInput`, `LP26.PullbackDisjointInput`, `LP26.SupportEmptyInput`
-(`FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`);
+`AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian`,
+`AlgebraicGeometry.Space.approximationByPerfectComplexes_of_qcqs`,
+`AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
+`AlgebraicGeometry.Space.derivedCategoryB_supportedModules_derivedPushforward`,
+`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
+`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
+`AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`,
+`Stacks.SheafOfModules.isCoherentOnSite_of_iso`,
+`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`,
+`AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint`,
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`;
 `PerfectLocality.PseudoCoherentPullbackInput` (`FourierMukai/Perfectness/Locality/Inputs.lean`);
-`Tag08I3PerfectInput` (`FourierMukai/AlgebraicSpace/InternalHom/Inputs.lean`);
-`Perfectness.PerfectTensorGEInput`, `Perfectness.PerfectTensorLEInput`
-(`FourierMukai/Perfectness/Inputs.lean`); `Supported.SupportTriangulatedInput`,
-`Supported.Tag0AECInput`, `Supported.Tag0AEDInput` (`FourierMukai/AlgebraicSpace/Supported/`); and,
-for non-vacuity only, the inputs of `FourierMukai/Statements/Inputs.lean`.
+`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`
+(`FourierMukai/AlgebraicSpace/DqcFunctors.lean`); `Perfectness.PerfectTensorGEInput`,
+`Perfectness.PerfectTensorLEInput` (`FourierMukai/Perfectness/Inputs.lean`);
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`,
+`AlgebraicGeometry.Space.exists_isPerfect_generator_of_supported`,
+`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`
+(`FourierMukai/AlgebraicSpace/Supported/`); and, for non-vacuity only, the inputs of
+`FourierMukai/Statements/Inputs.lean`.
 
 ## Modules added to the import list
 

@@ -35,6 +35,18 @@ instance
     among all
     automorphisms of `G` in `Cat` is `RelativeFM.unitsComparisonIso_spec`).
 
+* **Remark C.2**, the remark after Lemma C.1, in an arbitrary bicategory: the adjunction
+  structures on `f ⊣ g` are a torsor under `Aut(G)` (`instMulActionAutAdjunction`,
+  `existsUnique_aut_smul_eq`, `exists_mulAction_aut_existsUnique_smul_eq`) and under `Aut(F)`,
+  whose action composes as a right action (`instMulActionAutOpAdjunction`,
+  `existsUnique_autOp_smul_eq`, `exists_mulAction_autOp_existsUnique_smul_eq`), and the two
+  actions commute (`exists_mulAction_aut_autOp_smulCommClass`); the anti-isomorphism by
+  conjugates is `Bicategorical.exists_mulEquiv_aut_conjugateEquiv`
+  (`Mates/AdjointEquivalenceBicategory.lean`).
+* **Remark C.5** (`cmp:rem:enhanced`), the consequence of Lemma C.1 (2) it states: the cones of
+  the unit and of the counit do not depend on the adjunction data
+  (`Adjunction.nonempty_iso_triangle_unit_and_counit`).
+
 Nothing is assumed.
 
 ## Implementation notes
@@ -198,6 +210,182 @@ theorem exists_iso_hom_eq_unitsComparison (adj adj' : CategoryTheory.Bicategory.
       (counit_eq_iff adj adj' _).2 rfl⟩,
     fun γ => ⟨unit_eq_iff adj adj' γ, counit_eq_iff adj adj' γ⟩⟩
 
+/-! ### Remark C.2: the adjunction structures on `f ⊣ g` are a torsor -/
+
+/-- Twisting by the identity of `g` does nothing. -/
+@[simp]
+theorem twist_refl (adj : CategoryTheory.Bicategory.Adjunction f g) :
+    twist adj (Iso.refl g) = adj :=
+  CategoryTheory.Bicategory.Adjunction.ext (by simp) (by simp)
+
+/-- Twisting by `β` and then by `γ` is twisting by the composite `β ≪≫ γ`. -/
+theorem twist_twist (adj : CategoryTheory.Bicategory.Adjunction f g) (β γ : g ≅ g) :
+    twist (twist adj β) γ = twist adj (β ≪≫ γ) :=
+  CategoryTheory.Bicategory.Adjunction.ext (by simp) (by simp)
+
+/-- Twisting on the left by the identity of `f` does nothing. -/
+@[simp]
+theorem twistLeft_refl (adj : CategoryTheory.Bicategory.Adjunction f g) :
+    twistLeft adj (Iso.refl f) = adj :=
+  CategoryTheory.Bicategory.Adjunction.ext (by simp) (by simp)
+
+/-- Twisting on the left by `α` and then by `α'` is twisting by the composite `α' ≪≫ α` (the
+paper's `α ∘ α'`): the formula of the action of `Aut(F)` composes as a right action. -/
+theorem twistLeft_twistLeft (adj : CategoryTheory.Bicategory.Adjunction f g) (α α' : f ≅ f) :
+    twistLeft (twistLeft adj α) α' = twistLeft adj (α' ≪≫ α) :=
+  CategoryTheory.Bicategory.Adjunction.ext (by simp) (by simp)
+
+/-- The action of `Aut(G)` on the adjunction structures on `f ⊣ g` (Remark C.2):
+`β • (η, ε) = ((βF) ∘ η, ε ∘ (Fβ⁻¹))`, the adjunction `twist adj β`. -/
+instance instMulActionAutAdjunction :
+    MulAction (Aut g) (CategoryTheory.Bicategory.Adjunction f g) where
+  smul β adj := twist adj β.asIso
+  one_smul := twist_refl
+  mul_smul β γ adj := (twist_twist adj γ.asIso β.asIso).symm
+
+theorem aut_smul_eq_twist (β : Aut g) (adj : CategoryTheory.Bicategory.Adjunction f g) :
+    β • adj = twist adj β.asIso :=
+  rfl
+
+/-- The action of `Aut(F)` on the adjunction structures on `f ⊣ g` (Remark C.2):
+`α • (η, ε) = ((Gα⁻¹) ∘ η, ε ∘ (αG))`, the adjunction `twistLeft adj α`.  The formula composes as
+a right action of `Aut(F)` (`twistLeft_twistLeft`), that is, as an action of `Aut(F)ᵐᵒᵖ`. -/
+instance instMulActionAutOpAdjunction :
+    MulAction (Aut f)ᵐᵒᵖ (CategoryTheory.Bicategory.Adjunction f g) where
+  smul α adj := twistLeft adj α.unop.asIso
+  one_smul := twistLeft_refl
+  mul_smul α α' adj := (twistLeft_twistLeft adj α'.unop.asIso α.unop.asIso).symm
+
+theorem autOp_smul_eq_twistLeft (α : (Aut f)ᵐᵒᵖ)
+    (adj : CategoryTheory.Bicategory.Adjunction f g) :
+    α • adj = twistLeft adj α.unop.asIso :=
+  rfl
+
+/-- The actions of `Aut(G)` and of `Aut(F)` on the adjunction structures on `f ⊣ g` commute
+(`twist_twistLeft`, by the interchange law). -/
+instance : SMulCommClass (Aut g) (Aut f)ᵐᵒᵖ (CategoryTheory.Bicategory.Adjunction f g) where
+  smul_comm β α adj := twist_twistLeft adj β.asIso α.unop.asIso
+
+/-- `Aut(G)` acts simply transitively on the adjunction structures on `f ⊣ g`: exactly one
+automorphism of `g` carries `adj` to `adj'`, the comparison `β = (Gε) ∘ (η'G)` of Lemma C.1 (2). -/
+theorem existsUnique_aut_smul_eq (adj adj' : CategoryTheory.Bicategory.Adjunction f g) :
+    ∃! β : Aut g, β • adj = adj' := by
+  refine ⟨.of (unitsComparisonIso adj adj'), ?_, fun β hβ ↦ ?_⟩
+  · exact CategoryTheory.Bicategory.Adjunction.ext
+      ((unit_eq_iff adj adj' _).2 rfl).symm ((counit_eq_iff adj adj' _).2 rfl).symm
+  · ext : 1
+    apply Iso.ext
+    rw [unitsComparisonIso_hom, ← unit_eq_iff, ← hβ, aut_smul_eq_twist, twist_unit]
+
+/-- The unit of `l₁ ⊣ r₁` followed by the conjugate of `α : l₂ ⟶ l₁` is the unit of `l₂ ⊣ r₂`
+followed by `α`: `η₁ ≫ l₁ ◁ conj(α) = η₂ ≫ α ▷ r₂`. -/
+theorem unit_comp_whiskerLeft_conjugateEquiv {c d : B} {l₁ l₂ : c ⟶ d} {r₁ r₂ : d ⟶ c}
+    (adj₁ : CategoryTheory.Bicategory.Adjunction l₁ r₁)
+    (adj₂ : CategoryTheory.Bicategory.Adjunction l₂ r₂) (α : l₂ ⟶ l₁) :
+    adj₁.unit ≫ l₁ ◁ conjugateEquiv adj₁ adj₂ α = adj₂.unit ≫ α ▷ r₂ :=
+  calc adj₁.unit ≫ l₁ ◁ conjugateEquiv adj₁ adj₂ α
+      = 𝟙 _ ⊗≫ (adj₁.unit ▷ 𝟙 c ≫ (l₁ ≫ r₁) ◁ (adj₂.unit ≫ α ▷ r₂)) ⊗≫
+          l₁ ◁ adj₁.counit ▷ r₂ ⊗≫ 𝟙 _ := by
+        rw [conjugateEquiv_apply']; bicategory
+    _ = 𝟙 _ ⊗≫ (𝟙 c ◁ (adj₂.unit ≫ α ▷ r₂) ≫ adj₁.unit ▷ (l₁ ≫ r₂)) ⊗≫
+          l₁ ◁ adj₁.counit ▷ r₂ ⊗≫ 𝟙 _ := by
+        rw [whisker_exchange]
+    _ = (adj₂.unit ≫ α ▷ r₂) ⊗≫ leftZigzag adj₁.unit adj₁.counit ▷ r₂ ⊗≫ 𝟙 _ := by
+        bicategory
+    _ = adj₂.unit ≫ α ▷ r₂ := by
+        rw [adj₁.left_triangle]; bicategory
+
+/-- Twisting on the left by `α` is twisting by the conjugate of `α⁻¹`. -/
+theorem twistLeft_eq_twist (adj : CategoryTheory.Bicategory.Adjunction f g) (α : f ≅ f) :
+    twistLeft adj α = twist adj (conjugateIsoEquiv adj adj α.symm) := by
+  set β := conjugateIsoEquiv adj adj α.symm
+  have hunit : (twistLeft adj α).unit = adj.unit ≫ f ◁ β.hom := by
+    rw [twistLeft_unit, Bicategory.conjugateIsoEquiv_apply_hom, Iso.symm_hom,
+      unit_comp_whiskerLeft_conjugateEquiv]
+  have hβ := (unit_eq_iff adj (twistLeft adj α) β).1 hunit
+  exact CategoryTheory.Bicategory.Adjunction.ext (hunit.trans (twist_unit adj β).symm)
+    (((counit_eq_iff adj _ β).2 hβ).trans (twist_counit adj β).symm)
+
+/-- `Aut(F)` acts simply transitively on the adjunction structures on `f ⊣ g` (through
+`Aut(F)ᵐᵒᵖ`): exactly one automorphism of `f` carries `adj` to `adj'`. -/
+theorem existsUnique_autOp_smul_eq (adj adj' : CategoryTheory.Bicategory.Adjunction f g) :
+    ∃! α : (Aut f)ᵐᵒᵖ, α • adj = adj' := by
+  have key (α : (Aut f)ᵐᵒᵖ) :
+      α • adj = (Aut.of (conjugateIsoEquiv adj adj α.unop.asIso.symm)) • adj := by
+    rw [autOp_smul_eq_twistLeft, twistLeft_eq_twist, aut_smul_eq_twist]
+  obtain ⟨β, hβ, huniq⟩ := existsUnique_aut_smul_eq adj adj'
+  refine ⟨.op (.of ((conjugateIsoEquiv adj adj).symm β.asIso).symm), ?_, fun α hα ↦ ?_⟩
+  · change _ • adj = adj'
+    rw [key]
+    simpa using hβ
+  · have h := huniq _ ((key α).symm.trans hα)
+    apply MulOpposite.unop_injective
+    ext : 1
+    simp [← h]
+
+/-- **Remark C.2**, first claim (the remark after Lemma C.1, `cmp:lem:units`), in an arbitrary
+bicategory: the adjunction structures `(η, ε)` on `f ⊣ g` form a torsor under `Aut(G)`, with
+action `β · (η, ε) = ((βF) ∘ η, ε ∘ (Fβ⁻¹))`.  (Mathlib writes `η ≫ f ◁ β` for `(βF) ∘ η` and
+`β⁻¹ ▷ f ≫ ε` for `ε ∘ (Fβ⁻¹)`.)
+
+Source statement: Let $F\colon \mathcal{C}\leftrightarrows \mathcal{D}\colon G$ be opposing
+$1$-morphisms in a $2$-category $\mathcal{T}$. \Cref{cmp:lem:units} says that the collection of
+pairs of $2$-morphisms $\{(\eta\colon \operatorname{id}_\mathcal{C}\Rightarrow
+GF,\epsilon\colon FG\Rightarrow \operatorname{id}_\mathcal{D}) : (F,G,\eta,\epsilon)\textrm{ is
+an adjunction in } \mathcal{T}\}$ is a torsor over $\operatorname{Aut}_\mathcal{T}(G)$, the family
+of $2$-automorphisms of $G$, with action given by $\beta\cdot(\eta,\epsilon)=(\beta
+F\circ\eta,\epsilon\circ(F\beta^{-1}))$, $\beta\in\operatorname{Aut}_\mathcal{T}(G)$. -/
+@[paper GL26 "C.2" "(torsor under Aut(G))"]
+theorem exists_mulAction_aut_existsUnique_smul_eq :
+    ∃ _ : MulAction (Aut g) (CategoryTheory.Bicategory.Adjunction f g),
+      (∀ (β : Aut g) (adj : CategoryTheory.Bicategory.Adjunction f g),
+        (β • adj).unit = adj.unit ≫ f ◁ β.asIso.hom ∧
+          (β • adj).counit = β.asIso.inv ▷ f ≫ adj.counit) ∧
+      ∀ adj adj' : CategoryTheory.Bicategory.Adjunction f g, ∃! β : Aut g, β • adj = adj' :=
+  ⟨instMulActionAutAdjunction, fun _ _ ↦ ⟨twist_unit _ _, twist_counit _ _⟩,
+    existsUnique_aut_smul_eq⟩
+
+/-- **Remark C.2**, second claim, in an arbitrary bicategory: the adjunction structures on
+`f ⊣ g` also form a torsor under `Aut(F)`, with `α · (η, ε) = ((Gα⁻¹) ∘ η, ε ∘ (αG))`.  This
+formula composes as a right action (`α' · (α · (η, ε)) = (α ∘ α') · (η, ε)`), so the torsor is
+one under `Aut(F)ᵐᵒᵖ`; Mathlib writes `η ≫ α⁻¹ ▷ g` for `(Gα⁻¹) ∘ η` and `g ◁ α ≫ ε` for
+`ε ∘ (αG)`.
+
+Source statement: By duality, \eqref{eq:torsor_adj} is also a torsor over
+$\operatorname{Aut}_\mathcal{T}(F)$, with action given by
+$\alpha\cdot(\eta,\epsilon)=((G\alpha^{-1})\circ\eta,\epsilon\circ\alpha G)$,
+$\alpha\in\operatorname{Aut}_\mathcal{T}(F)$. -/
+@[paper GL26 "C.2" "(torsor under Aut(F))"]
+theorem exists_mulAction_autOp_existsUnique_smul_eq :
+    ∃ _ : MulAction (Aut f)ᵐᵒᵖ (CategoryTheory.Bicategory.Adjunction f g),
+      (∀ (α : (Aut f)ᵐᵒᵖ) (adj : CategoryTheory.Bicategory.Adjunction f g),
+        (α • adj).unit = adj.unit ≫ α.unop.asIso.inv ▷ g ∧
+          (α • adj).counit = g ◁ α.unop.asIso.hom ≫ adj.counit) ∧
+      ∀ adj adj' : CategoryTheory.Bicategory.Adjunction f g,
+        ∃! α : (Aut f)ᵐᵒᵖ, α • adj = adj' :=
+  ⟨instMulActionAutOpAdjunction, fun _ _ ↦ ⟨twistLeft_unit _ _, twistLeft_counit _ _⟩,
+    existsUnique_autOp_smul_eq⟩
+
+/-- **Remark C.2**, third claim, in an arbitrary bicategory: the actions of `Aut(G)` and of
+`Aut(F)` on the adjunction structures on `f ⊣ g`, given by the formulas of the first two claims,
+commute.
+
+Source statement: These two actions commute, by the interchange law. -/
+@[paper GL26 "C.2" "(the actions commute)"]
+theorem exists_mulAction_aut_autOp_smulCommClass :
+    ∃ (_ : MulAction (Aut g) (CategoryTheory.Bicategory.Adjunction f g))
+      (_ : MulAction (Aut f)ᵐᵒᵖ (CategoryTheory.Bicategory.Adjunction f g)),
+      (∀ (β : Aut g) (adj : CategoryTheory.Bicategory.Adjunction f g),
+        (β • adj).unit = adj.unit ≫ f ◁ β.asIso.hom ∧
+          (β • adj).counit = β.asIso.inv ▷ f ≫ adj.counit) ∧
+      (∀ (α : (Aut f)ᵐᵒᵖ) (adj : CategoryTheory.Bicategory.Adjunction f g),
+        (α • adj).unit = adj.unit ≫ α.unop.asIso.inv ▷ g ∧
+          (α • adj).counit = g ◁ α.unop.asIso.hom ≫ adj.counit) ∧
+      SMulCommClass (Aut g) (Aut f)ᵐᵒᵖ (CategoryTheory.Bicategory.Adjunction f g) :=
+  ⟨instMulActionAutAdjunction, instMulActionAutOpAdjunction,
+    fun _ _ ↦ ⟨twist_unit _ _, twist_counit _ _⟩,
+    fun _ _ ↦ ⟨twistLeft_unit _ _, twistLeft_counit _ _⟩, inferInstance⟩
+
 end Bicategorical
 
 /-! ### Lemma C.1 in `Triang` -/
@@ -269,6 +457,88 @@ the shifts, i.e. is a (trinatural) 2-morphism of `Triang`. -/
 instance unitsComparison_commShift (adj adj' : F ⊣ G) [adj.CommShift ℤ] [adj'.CommShift ℤ] :
     NatTrans.CommShift (unitsComparison adj adj') ℤ := by
   rw [unitsComparison_eq]; infer_instance
+
+end Adjunction
+
+/-! ### Remark C.5: the cones of the unit and counit do not depend on the adjunction data -/
+
+namespace Adjunction
+
+open Pretriangulated
+
+universe v₁ v₂ u₁ u₂
+
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+  {F : C ⥤ D} {G : D ⥤ C}
+
+section Unit
+
+variable [Limits.HasZeroObject C] [HasShift C ℤ] [Preadditive C]
+  [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
+
+/-- For two adjunction structures on `F ⊣ G` with `C` pretriangulated, distinguished triangles on
+the units `η_X` and `η'_X` are isomorphic: the two units differ by the automorphism
+`β = (Gε) ∘ (η'G)` of `G` (Lemma C.1 (2)). -/
+theorem nonempty_iso_triangle_unit (adj adj' : F ⊣ G) (X : C) {Z Z' : C}
+    {v : G.obj (F.obj X) ⟶ Z} {w : Z ⟶ X⟦(1 : ℤ)⟧} {v' : G.obj (F.obj X) ⟶ Z'}
+    {w' : Z' ⟶ X⟦(1 : ℤ)⟧} (hT : Triangle.mk (adj.unit.app X) v w ∈ distTriang C)
+    (hT' : Triangle.mk (adj'.unit.app X) v' w' ∈ distTriang C) :
+    Nonempty (Triangle.mk (adj.unit.app X) v w ≅ Triangle.mk (adj'.unit.app X) v' w') := by
+  have h := congrArg (fun η ↦ η.app X) (unitsComparisonIso_spec adj adj').2.1
+  obtain ⟨e, -, -⟩ := exists_iso_of_arrow_iso _ _ hT hT'
+    (Arrow.isoMk (Iso.refl X) ((unitsComparisonIso adj adj').app (F.obj X))
+      (by simpa using h))
+  exact ⟨e⟩
+
+end Unit
+
+section Counit
+
+variable [Limits.HasZeroObject D] [HasShift D ℤ] [Preadditive D]
+  [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
+
+/-- For two adjunction structures on `F ⊣ G` with `D` pretriangulated, distinguished triangles on
+the counits `ε_Y` and `ε'_Y` are isomorphic: `ε' = ε ∘ (Fβ⁻¹)` for the automorphism `β` of `G` of
+Lemma C.1 (2). -/
+theorem nonempty_iso_triangle_counit (adj adj' : F ⊣ G) (Y : D) {Z Z' : D}
+    {v : Y ⟶ Z} {w : Z ⟶ (F.obj (G.obj Y))⟦(1 : ℤ)⟧} {v' : Y ⟶ Z'}
+    {w' : Z' ⟶ (F.obj (G.obj Y))⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk (adj.counit.app Y) v w ∈ distTriang D)
+    (hT' : Triangle.mk (adj'.counit.app Y) v' w' ∈ distTriang D) :
+    Nonempty (Triangle.mk (adj.counit.app Y) v w ≅ Triangle.mk (adj'.counit.app Y) v' w') := by
+  obtain ⟨e, -, -⟩ := exists_iso_of_arrow_iso _ _ hT hT'
+    (Arrow.isoMk (F.mapIso ((unitsComparisonIso adj adj').app Y)) (Iso.refl Y) (by simp))
+  exact ⟨e⟩
+
+end Counit
+
+variable [Limits.HasZeroObject C] [HasShift C ℤ] [Preadditive C]
+  [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
+  [Limits.HasZeroObject D] [HasShift D ℤ] [Preadditive D]
+  [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
+
+/-- **Remark C.5** (`cmp:rem:enhanced`), the consequence of Lemma C.1 (2) it states: changing the
+adjunction data of `F ⊣ G` preserves the cones of its unit and counit up to isomorphism.  For two
+adjunction structures `(η, ε)` and `(η', ε')` on `F ⊣ G` between pretriangulated categories,
+distinguished triangles on `η_X` and `η'_X` are isomorphic, and so are distinguished triangles on
+`ε_Y` and `ε'_Y`.
+
+Source statement: By \Cref{cmp:lem:units}\eqref{cmp:lem:units2}, changing the adjunction data
+preserves the cones of its unit and counit up to isomorphism. -/
+@[paper GL26 "cmp:rem:enhanced" "(cones of the unit and counit)"]
+theorem nonempty_iso_triangle_unit_and_counit (adj adj' : F ⊣ G) :
+    (∀ (X : C) (Z Z' : C) (v : G.obj (F.obj X) ⟶ Z) (w : Z ⟶ X⟦(1 : ℤ)⟧)
+      (v' : G.obj (F.obj X) ⟶ Z') (w' : Z' ⟶ X⟦(1 : ℤ)⟧),
+      Triangle.mk (adj.unit.app X) v w ∈ distTriang C →
+      Triangle.mk (adj'.unit.app X) v' w' ∈ distTriang C →
+      Nonempty (Triangle.mk (adj.unit.app X) v w ≅ Triangle.mk (adj'.unit.app X) v' w')) ∧
+    ∀ (Y : D) (Z Z' : D) (v : Y ⟶ Z) (w : Z ⟶ (F.obj (G.obj Y))⟦(1 : ℤ)⟧)
+      (v' : Y ⟶ Z') (w' : Z' ⟶ (F.obj (G.obj Y))⟦(1 : ℤ)⟧),
+      Triangle.mk (adj.counit.app Y) v w ∈ distTriang D →
+      Triangle.mk (adj'.counit.app Y) v' w' ∈ distTriang D →
+      Nonempty (Triangle.mk (adj.counit.app Y) v w ≅ Triangle.mk (adj'.counit.app Y) v' w') :=
+  ⟨fun X _ _ _ _ _ _ hT hT' ↦ nonempty_iso_triangle_unit adj adj' X hT hT',
+    fun Y _ _ _ _ _ _ hT hT' ↦ nonempty_iso_triangle_counit adj adj' Y hT hT'⟩
 
 end Adjunction
 

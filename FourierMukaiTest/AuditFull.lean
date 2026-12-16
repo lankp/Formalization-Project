@@ -898,15 +898,6 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.pullQc
 #print axioms RelativeFM.Spaces.tensorQc
 #print axioms RelativeFM.Spaces.pushQc
-#print axioms RelativeFM.Spaces.Supported.Tag08F3Input
-#print axioms RelativeFM.Spaces.Supported.SupportTriangulatedInput
-#print axioms RelativeFM.Spaces.Supported.SupportedDirectSumsInput
-#print axioms RelativeFM.Spaces.Supported.Tag0AECInput
-#print axioms RelativeFM.Spaces.Supported.Tag0AEDInput
-#print axioms RelativeFM.Spaces.Supported.Tag0GFDInput
-#print axioms RelativeFM.Spaces.Supported.AffineQuasiSeparatedInput
-#print axioms RelativeFM.Spaces.Supported.ContainsTerminalInput
-#print axioms RelativeFM.Spaces.Supported.isClosedUnderIsomorphisms_cohomologySupportedOn'
 #print axioms RelativeFM.Spaces.Supported.dqcSupported_iff_exists
 #print axioms RelativeFM.Spaces.Supported.perf_iff
 #print axioms RelativeFM.Spaces.Supported.isTriangulated_qcohDerived
@@ -922,8 +913,15 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.Supported.nonVacuity_base
 #print axioms RelativeFM.Spaces.Supported.isAffine_terminal
 #print axioms RelativeFM.Spaces.Supported.dqcZ_compactlyGenerated_nonVacuity
-#print axioms RelativeFM.Spaces.Supported.Tag0GFIInput
-#print axioms RelativeFM.Spaces.Supported.PerfectBoundedAboveInput
+#print axioms CategoryTheory.Equivalence.isCompactObject_functor_obj_iff
+#print axioms RelativeFM.Spaces.Supported.isCompactObject_iff_perfectSupported
+#print axioms RelativeFM.Spaces.Supported.quasiCoherentSupported_compactlyGenerated
+#print axioms RelativeFM.Spaces.Supported.quasiCoherent_compactlyGenerated
+#print axioms RelativeFM.Spaces.Supported.quasiCoherentSupported_compactlyGenerated_nonVacuity
+#print axioms RelativeFM.Spaces.Supported.quasiCoherentSupportedEquivalence
+#print axioms RelativeFM.Spaces.Supported.quasiCoherentSupportedEquivalenceFunctorCompιZIso
+#print axioms RelativeFM.Spaces.Supported.isPerfect_quasiCoherentSupportedEquivalence_functor_obj_iff
+#print axioms RelativeFM.Spaces.Supported.isCompactObject_quasiCoherentSupportedEquivalence_functor_obj_iff
 #print axioms RelativeFM.Spaces.Supported.isIso_homologyMap_mor₁
 #print axioms RelativeFM.Spaces.Supported.isIso_homologyMap_mor₂
 #print axioms RelativeFM.Spaces.Supported.homologyProp_obj₁_of_triangle
@@ -937,9 +935,6 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.Supported.stdT
 #print axioms RelativeFM.Spaces.Supported.stdT_isLE_iff
 #print axioms RelativeFM.Spaces.Supported.stdT_isGE_iff
-#print axioms RelativeFM.Spaces.Supported.SupportedDetectsBelowStatement
-#print axioms RelativeFM.Spaces.Supported.detectsBelowUniformly_of_statement
-#print axioms RelativeFM.Spaces.Supported.tStructureEquivalent_of_statement
 #print axioms RelativeFM.Spaces.Supported.supportedDetectsBelowStatement_univ
 #print axioms RelativeFM.Spaces.Supported.tStructureEquivalent_stdT_univ
 #print axioms RelativeFM.Spaces.Supported.detectsBelowUniformly_stdT_univ
@@ -948,25 +943,14 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.Supported.koszulSp
 #print axioms RelativeFM.Spaces.Supported.VanishesWhereUnitSp
 #print axioms RelativeFM.Spaces.Supported.unitLocusSieveSp
-#print axioms RelativeFM.Spaces.Supported.KoszulTorsionInput
-#print axioms RelativeFM.Spaces.Supported.KoszulDetectionInput
-#print axioms RelativeFM.Spaces.Supported.KoszulQcohInput
-#print axioms RelativeFM.Spaces.Supported.KoszulCompactInput
-#print axioms RelativeFM.Spaces.Supported.UnitLocusInput
-#print axioms RelativeFM.Spaces.Supported.KoszulRestrictInput
-#print axioms RelativeFM.Spaces.Supported.VanishesWhereUnitInput
-#print axioms RelativeFM.Spaces.Supported.EdsOpenQcInput
-#print axioms RelativeFM.Spaces.Supported.EdsOpenQsInput
-#print axioms RelativeFM.Spaces.Supported.OpenCounitInput
-#print axioms RelativeFM.Spaces.Supported.PushforwardQcohInput
-#print axioms RelativeFM.Spaces.Supported.PerfectQcohInput
-#print axioms RelativeFM.Spaces.Supported.RangeOpenInput
-#print axioms RelativeFM.Spaces.Supported.PreimageQcInput
-#print axioms RelativeFM.Spaces.Supported.ShriekSupportInput
-#print axioms RelativeFM.Spaces.Supported.ShriekPerfectInput
-#print axioms RelativeFM.Spaces.Supported.ShriekRestrictOpenInput
-#print axioms RelativeFM.Spaces.Supported.Tag09IVInput
-#print axioms RelativeFM.Spaces.Supported.SupportPullbackInput
+#print axioms RelativeFM.Spaces.Supported.koszulSp_eq_koszul
+#print axioms RelativeFM.Spaces.Supported.vanishesWhereUnitSp_eq
+#print axioms RelativeFM.Spaces.Supported.unitLocusSieveSp_eq
+#print axioms RelativeFM.Spaces.Supported.exists_pow_smul_eq_zero_of_koszulSp
+#print axioms RelativeFM.Spaces.Supported.isZero_homology_of_hom_koszulSp_eq_zero
+#print axioms RelativeFM.Spaces.Supported.qcohDerived_koszulSp
+#print axioms RelativeFM.Spaces.Supported.isCompactObject_koszulSp
+#print axioms RelativeFM.Spaces.Supported.isZero_restrictSnd_koszulSp
 #print axioms RelativeFM.Spaces.Supported.modules_eq_ringedToposModules
 #print axioms RelativeFM.Spaces.Supported.exists_distTriang_koszulSp_cons
 #print axioms RelativeFM.Spaces.Supported.suppDetectsBelow_of_isAffineSpace
@@ -1312,3 +1296,10 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.Mates.pullQcMonoidal_δ_hom
 #print axioms
   RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero
+-- Parts of an elementary distinguished square
+-- (`FourierMukai/WeakApproximability/AlgebraicSpace/ElementaryDistinguishedSquare.lean`)
+#print axioms RelativeFM.Spaces.LP26.edsEtaleSpace
+#print axioms RelativeFM.Spaces.LP26.edsEtaleMap
+#print axioms RelativeFM.Spaces.LP26.isEtale_edsEtaleMap
+#print axioms RelativeFM.Spaces.LP26.edsOpenSpace
+#print axioms RelativeFM.Spaces.LP26.edsOpenMap

@@ -9,7 +9,9 @@ import FourierMukai.Perfectness.Locality.NonVacuity
 import FourierMukai.Perfectness.Locality.Representatives
 import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.Discharge
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 import FourierMukai.Statements.Discharge
@@ -148,8 +150,8 @@ theorem perf_iff_exists_isEtalePresentation_perf_pull_unconditional (hZ : B.Cont
     Spaces.Perf X E ↔ ∃ (U : AlgebraicSpaces B S hS) (s : U ⟶ X),
       IsEtalePresentation s ∧ Spaces.Perf U ((pull s).obj E) :=
   PerfectLocality.perf_iff_exists_isEtalePresentation_perf_pull (perfectEtaleCovering B S hS)
-      (perfectPullback B S hS) hZ
-    (tag073B B S hS) (tag073BTwo B S hS) hXqc hXqs E
+      hZ
+    hXqc hXqs E
 
 /-- **Lemma 3.5** (`lem:perf_pullback_characterize`), the "every presentation" form,
 unconditional. -/
@@ -160,8 +162,8 @@ theorem perf_iff_forall_isEtalePresentation_perf_pull_unconditional (hZ : B.Cont
     Spaces.Perf X E ↔ ∀ (U : AlgebraicSpaces B S hS) (s : U ⟶ X),
       IsEtalePresentation s → Spaces.Perf U ((pull s).obj E) :=
   PerfectLocality.perf_iff_forall_isEtalePresentation_perf_pull (perfectEtaleCovering B S hS)
-      (perfectPullback B S hS) hZ
-    (tag073B B S hS) (tag073BTwo B S hS) hXqc hXqs E
+      hZ
+    hXqc hXqs E
 
 /-- **Lemma 3.5** (`lem:perf_pullback_characterize`), second claim ("Moreover"), unconditional:
 for any algebraic space `X`, any étale surjective morphism `s : U ⟶ X` and any `E ∈ D(X)`, if
@@ -189,11 +191,12 @@ theorem isPseudoCoherent_pull {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : 
 
 /-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), first claim,
 perfectness, unconditional: for every morphism `f : Y ⟶ X` of algebraic spaces and every perfect
-`E ∈ D(X)`, `Lf^*E` is perfect (Stacks 08H6, `perfectPullback`). -/
+`E ∈ D(X)`, `Lf^*E` is perfect (Stacks 08H6,
+`AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`). -/
 @[paper GL26 "lem:pseudocoherence_affine_faithfully_flat_cover" "(first claim, perfectness)"]
 theorem perf_pull {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS X}
     (hE : Spaces.Perf X E) : Spaces.Perf Y ((pull f).obj E) :=
-  perfectPullback B S hS f E hE
+  AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f E hE
 
 /-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), pseudo-coherence, the
 Noetherian case, unconditional: for `f : Y ⟶ X` a flat surjective morphism of Noetherian
@@ -210,7 +213,7 @@ theorem isPseudoCoherent_iff_isPseudoCoherent_pull_unconditional (hZ : B.Contain
     IsPseudoCoherent X E ↔ IsPseudoCoherent Y ((pull f).obj E) :=
   PerfectLocality.isPseudoCoherent_iff_isPseudoCoherent_pull (tag0DL1 B S hS) (fpqcOfFlatSurjective
       B S hS)
-    (pseudoCoherentPullback B S hS) (tag073B B S hS) hZ hX hY f hf hs E hE
+    (pseudoCoherentPullback B S hS) hZ hX hY f hf hs E hE
 
 /-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), second claim,
 unconditional: for `f : Y ⟶ X` flat, surjective and quasi-compact and `E ∈ D_qc(X)`, if `Lf^*E` is
@@ -238,7 +241,7 @@ theorem exists_dbCoh_pull_iff_forall_dbCoh_pull_unconditional {X : AlgebraicSpac
     (∃ i : Representative X, i.Represents p ∧ DbCoh i.space ((pull i.hom).obj E)) ↔
       ∀ t : Representative X, t.Represents p → DbCoh t.space ((pull t.hom).obj E) :=
   PerfectLocality.exists_dbCoh_pull_iff_forall_dbCoh_pull
-    (supportEmpty B S hS) (pseudoCoherentPullback B S hS)
+    (pseudoCoherentPullback B S hS)
     (tag08JL B S hS) p E hE
 
 /-! ### Proposition 3.12, (5) ⇒ (1), and its last claim -/
@@ -282,7 +285,7 @@ theorem perf_of_perf_pull_of_flat_surjective (hZ : B.Contains (⊤_ Scheme.{u}))
       ((hasFiniteFlatDimension_of_perf_unconditional hY.1 h).2 _
         (Perfectness.dbqc_unitD (structureSheafQcoh B S hS) Y))
   have hb : Dbqc X E := RelPerfect.dbqc_of_dbqc_pull
-    (supportEmpty B S hS) f hf hs hE hbY
+    f hf hs hE hbY
   have hfibY : Perfectness.FibreBounded Y ((pull f).obj E) :=
     (perf_iff_fibreBounded hZ hY.1 hY.2.1 hbY hpcY).1 h
   refine perf_of_fibreBoundedSome hX.1 hb hpc fun p => ?_
@@ -306,8 +309,8 @@ theorem perf_iff_exists_isEtalePresentation_perf_pull_unconditional_nonVacuity (
       (∃ (U : AlgebraicSpaces B S hS) (s : U ⟶ baseSpace B S hS), IsEtalePresentation s) ∧
       Spaces.Perf (baseSpace B S hS) (0 : D B S hS (baseSpace B S hS)) :=
   PerfectLocality.nonVacuity_perf_iff_exists_isEtalePresentation_perf_pull B S hS
-      (affineQuasiSeparated B S hS) (tag073B B S hS)
-    (tag073BTwo B S hS) hZ
+      (affineQuasiSeparated B S hS)
+    hZ
 
 variable (B S hS) in
 /-- **Non-vacuity of Lemma 3.7**, unconditional

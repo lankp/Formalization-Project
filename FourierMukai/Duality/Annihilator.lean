@@ -64,7 +64,7 @@ theorem exists_annihilator {P E : D B S hS X} (hP : IsPseudoCoherent X P) (hE : 
       ((tensor X).map s).app P ≫ (tensorLeftUnitor X).hom.app P ≫ α = 0 := by
   let adj := tensorSheafHomAdj P
   let R : D B S hS X := sheafHomObj P E
-  have hRqc : Spaces.Dqc X R := sheafHomObj_mem_Dqc_of_isPseudoCoherent (tag0A8A B S hS) hP hE
+  have hRqc : Spaces.Dqc X R := sheafHomObj_mem_Dqc_of_isPseudoCoherent hP hE
   have hét := isEtale_of_isOpenImmersion B S hS hv
   have hRV : IsZero ((pull v).obj R) := by
     have := isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale v hét P E

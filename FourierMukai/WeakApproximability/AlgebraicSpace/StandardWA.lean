@@ -64,9 +64,10 @@ standard `t`-structure of `D_{qc,f⁻¹(S ∩ T)}(Y)` along the `t`-exact equiva
 Lemma A.6, `isIso_edsAdj_unit_counit_and_preserves_isLE_isGE`), which is the standard `t`-structure
 of `D_U`.  The comparison of LP26:
 there is `r ≥ 0` with `Rj_* D^{≤ n}_qc(U) ⊆ D^{≤ n + r}_qc(X)` (Lipman's Proposition 3.9.2,
-`exists_nonneg_forall_isLE_push_obj`, from Stacks 08FA (2), `Tag08FABoundInput`; the bounds are
-`standardTStructure_le_iLower_of_le` and its companions); from the first gluing triangle
-`j_! j^* E → E → i_* i^* E → (j_! j^* E)[1]`:
+`exists_nonneg_forall_isLE_push_obj`, from Stacks 08FA (2),
+`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`; the bounds are
+`standardTStructure_le_iLower_of_le` and its companions); from the first gluing triangle `j_! j^* E
+→ E → i_* i^* E → (j_! j^* E)[1]`:
 * `E ∈ D_gl^{≤ n}` gives `E ∈ D^{≤ n + r}` (extension of `D^{≤ n}` by `D^{≤ n + r}`);
 * `E ∈ D^{≤ n}` gives `Lj^* E ∈ D^{≤ n}(U)` (`j` is étale, `isZero_homology_pull_of_isEtale`) and
   `j_! j^* E ∈ D^{≤ n + r + 1}` (rotated triangle), so `E ∈ D_gl^{≤ n + r + 1}`;
@@ -96,9 +97,9 @@ roles of LP26's proof: `D_U = D_{qc,S ∩ T}(X)` with `j_!` the inclusion).
 ## Assumptions
 
 The tagged AxiomMath inputs of `satisfiesWA_of_isElementaryDistinguishedSquare` and
-`Tag08FABoundInput` (Stacks 08FA (2)), all named in the hypotheses; for Corollary 1.2 also those of
-`satisfiesWA_of_qcqs`.  Stacks 09SR is AxiomMath's theorem (`tag09SR_paperForm`).  No new tagged
-input; nothing else.
+`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj` (Stacks 08FA (2)), all named in
+the hypotheses; for Corollary 1.2 also those of `satisfiesWA_of_qcqs`.  Stacks 09SR is AxiomMath's
+theorem (`tag09SR_paperForm`).  No new tagged input; nothing else.
 -/
 
 noncomputable section
@@ -397,8 +398,9 @@ open AlgebraicGeometry AlgebraicGeometry.Space
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+-- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
@@ -410,7 +412,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **An algebraic space with no points satisfies standard W.A.** (Definition 5.3): every
 `D_{qc,T}` is zero (Stacks 04K5), and in a zero category every `t`-structure, in particular the
 standard one, carries weak approximation data. -/
-theorem satisfiesStandardWA_of_isEmpty (hempty : SupportEmptyInput B S hS)
+theorem satisfiesStandardWA_of_isEmpty
     (Y : AlgebraicSpaces B S hS) [(qcohDerived Y).IsTriangulated]
     [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
     (h : IsEmpty (points B S hS Y.1)) : SatisfiesStandardWA Y := fun T _ _ =>
@@ -418,7 +420,8 @@ theorem satisfiesStandardWA_of_isEmpty (hempty : SupportEmptyInput B S hS)
     refine IsZero.of_full_of_faithful_of_isZero (ιZ Y T) E ?_
     have hH : ∀ i : ℤ, IsZero ((DerivedCategory.homologyFunctor
         (Space.Modules.{u, u} B S hS Y.1 Y.2) i).obj E.obj.obj) := fun i =>
-      (hempty Y _).1 (Set.eq_empty_of_isEmpty _)
+      ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) Y _).1
+        (Set.eq_empty_of_isEmpty _)
     have : E.obj.obj.IsLE 0 := (DerivedCategory.isLE_iff _ _).2 fun i _ => hH i
     have : E.obj.obj.IsGE 1 := (DerivedCategory.isGE_iff _ _).2 fun i _ => hH i
     exact DerivedCategory.TStructure.t.isZero E.obj.obj 0 1) _
@@ -437,21 +440,10 @@ quasi-separated algebraic spaces.  If `U` and `Y` satisfy standard W.A. (Definit
 on `D_{qc,S}(X)` whose `t`-structure is the standard one.
 
 Hypotheses as in `satisfiesWA_of_isElementaryDistinguishedSquare` (the W.A. part), and Stacks 08FA
-(2) (`Tag08FABoundInput`, the bound of LP26 Lemma 5.7).  Proof: module docstring. -/
+(2) (`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`, the bound of LP26 Lemma
+5.7).  Proof: module docstring. -/
 @[paper LP26 "prop:A8" "(standard W.A.)"]
 theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
-    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
-    (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
-    (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
-    (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
-    (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h079Q : Tag079QInput.{u})
-    (h0A8G : Tag0A8GInput.{u}) (hRAC : RightAdjointCoproductsInput.{u})
-    (hqcs : QuasiCompactSourceInput B S hS) (hcpt : CompactComplPreimageInput B S hS)
-    (h08GGu : Tag08GGUnitInput B S hS) (h08GGc : Tag08GGCounitInput B S hS)
-    (h073B : Tag073BInput B S hS) (h073B2 : Tag073BTwoInput B S hS)
-    (h09M8 : Tag09M8Input B S hS) (hbd : PerfectBoundedAboveInput B S hS)
-    (h09MB : Tag09MBInput B S hS) (h08FAb : Tag08FABoundInput B S hS)
-    (hqcO : OpenSubspaceQuasiCompactInput B S hS)
     {X : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {Uo : Subfunctor X.1} {fV : V ⟶ X.1}
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
@@ -467,19 +459,20 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
   intro W hW hWc
   let j := edsOpenMap hsq
   have hj : IsOpenImmersion B S hS j.hom := hsq.isOpenSubspace.2
-  have hjqc : IsQuasiCompact B S hS j.hom := h073B hZ X.2 hXqs hUqc j.hom
+  have hjqc : IsQuasiCompact B S hS j.hom :=
+    (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ X.2 hXqs hUqc j.hom
   have hjqs := isQuasiSeparated_of_isOpenImmersion j hj
   let T := (Set.range (pointsMap B S hS (edsOpenSpace hsq).1 j.hom))ᶜ
   -- the recollement (GL26 Lemma A.4)
-  have hR := exists_recollement_dqcZ_of_isOpenImmersion h0AFJ hpb hdisj hres hcounit
-      hperf h08F3 hsum h0AEC h0AED
-    h079Q h0A8G hRAC hqcs hcpt hZ hXqc hXqs j hj hjqc W hW hWc
+  have hR := exists_recollement_dqcZ_of_isOpenImmersion
+    hZ hXqc hXqs j hj hjqc W hW hWc
   let R := hR.choose
   obtain ⟨⟨eL⟩, ⟨eS⟩, ⟨eJ⟩⟩ := hR.choose_spec
   -- the left term: the standard `t`-structure carries weak approximation data
   have hWU : IsClosed (pointsMap B S hS _ j.hom ⁻¹' W) :=
     hW.preimage (continuous_pointsMap B S hS j.hom)
-  obtain ⟨WZ, hWZ⟩ := hU _ hWU (hcpt hZ j hUqc hXqs W hW hWc)
+  obtain ⟨WZ, hWZ⟩ := hU _ hWU (AlgebraicGeometry.Space.isCompact_compl_preimage_of_isQuasiCompact j
+    hUqc hXqs W hW hWc)
   -- the right term, through the `t`-exact equivalence of GL26 Lemma A.6
   have hUqc' : IsQuasiCompactSpace B S hS (edsOpenSpace hsq).1 := hUqc
   have hT : IsClosed T :=
@@ -490,22 +483,23 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
     have := compactSpace_points_of_isQuasiCompactSpace B S hS (edsOpenSpace hsq).2 hUqc'
     exact hWc.union (isCompact_range (continuous_pointsMap B S hS j.hom))
   obtain ⟨WY, hWY⟩ := hY _ (hWT.preimage (continuous_pointsMap B S hS (edsEtaleMap hsq).hom))
-    (hcpt hZ (edsEtaleMap hsq) hVqc hXqs (W ∩ T) hWT hWTc)
-  have hA6 := isIso_edsAdj_unit_counit_and_preserves_isLE_isGE h0AFJ hpb h08GGu h08GGc
-      h073B h073B2 hsq hZ hXqs hVqc hVqs
+    (AlgebraicGeometry.Space.isCompact_compl_preimage_of_isQuasiCompact (edsEtaleMap hsq) hVqc hXqs
+      (W ∩ T) hWT hWTc)
+  have hA6 := isIso_edsAdj_unit_counit_and_preserves_isLE_isGE
+      hsq hZ hXqs hVqc hVqs
     (W ∩ T) hWT Set.inter_subset_right
-  let adj := edsAdj h0AFJ hpb h073B h073B2 hsq hZ hXqs hVqc hVqs (W ∩ T) hWT
+  let adj := edsAdj hsq hZ hXqs hVqc hVqs (W ∩ T) hWT
   have := hA6.1
   have := hA6.2.1
   let e := adj.toEquivalence
-  let : e.functor.CommShift ℤ := pullZ_commShift hpb (edsEtaleMap hsq) (W ∩ T)
-  let : e.inverse.CommShift ℤ := pushZ_commShift h0AFJ (edsEtaleMap hsq) (W ∩ T)
-    (isQuasiCompact_edsEtaleMap h073B hsq hZ hXqs hVqc)
-    (isQuasiSeparated_edsEtaleMap h073B2 hsq hZ hVqs) hWT
-  have : e.functor.IsTriangulated := pullZ_isTriangulated hpb (edsEtaleMap hsq) (W ∩ T)
-  have : e.inverse.IsTriangulated := pushZ_isTriangulated h0AFJ (edsEtaleMap hsq) (W ∩ T)
-    (isQuasiCompact_edsEtaleMap h073B hsq hZ hXqs hVqc)
-    (isQuasiSeparated_edsEtaleMap h073B2 hsq hZ hVqs) hWT
+  let : e.functor.CommShift ℤ := pullZ_commShift (edsEtaleMap hsq) (W ∩ T)
+  let : e.inverse.CommShift ℤ := pushZ_commShift (edsEtaleMap hsq) (W ∩ T)
+    (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
+    (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hWT
+  have : e.functor.IsTriangulated := pullZ_isTriangulated (edsEtaleMap hsq) (W ∩ T)
+  have : e.inverse.IsTriangulated := pushZ_isTriangulated (edsEtaleMap hsq) (W ∩ T)
+    (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
+    (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hWT
   have : e.functor.Additive := Functor.IsTriangulated.instAdditive _
   have : e.inverse.Additive := Functor.IsTriangulated.instAdditive _
   obtain ⟨WU, hWUle⟩ := GluedPreferred.exists_paperData_of_equivalence e WY
@@ -516,7 +510,7 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
       apply propext
       rw [hWUle, hWY]
       change (standardTStructure (edsEtaleSpace hsq) (edsW hsq (W ∩ T))).le 0
-        ((pullZ hpb (edsEtaleMap hsq) (W ∩ T)).obj M) ↔ _
+        ((pullZ (edsEtaleMap hsq) (W ∩ T)).obj M) ↔ _
       constructor
       · intro hM
         rw [TStructure.le_iff_isLE] at hM
@@ -529,24 +523,23 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
     rw [heq]
     exact tStructureEquivalent_refl _
   -- the middle term: a compact generator with eventually vanishing self-extensions
-  have hgen := exists_perfect_compact_generator h0AEC h0AED X hXqc hZ hXqs W hW hWc
+  have hgen := exists_perfect_compact_generator X hXqc hZ hXqs W hW hWc
   let G' := hgen.choose
   have hG'c : IsCompactObject.{u} G' := hgen.choose_spec.2.1
   have hG'g : IsPaperGenerator G' := hgen.choose_spec.2.2
-  obtain ⟨N, hN⟩ := exists_hom_shift_eq_zero_of_isCompactObject_dqcZ h0AFJ hpb hdisj
-    hres hcounit hperf h08F3 hsum
-    h0AEC h0AED h079Q h0A8G hRAC hqcs hcpt hqcO h073B h09M8 hbd h09MB hZ X hXqc hXqs W hW hWc G'
+  obtain ⟨N, hN⟩ := exists_hom_shift_eq_zero_of_isCompactObject_dqcZ
+    hZ X hXqc hXqs W hW hWc G'
     hG'c
   have : LocallySmall.{u} (DqcZ (edsOpenSpace hsq) (pointsMap B S hS _ j.hom ⁻¹' W)) :=
-    locallySmall_dqcZ h079Q _ _
-  have : LocallySmall.{u} (DqcZ X W) := locallySmall_dqcZ h079Q X W
-  have : LocallySmall.{u} (DqcZ X (W ∩ T)) := locallySmall_dqcZ h079Q X (W ∩ T)
+    locallySmall_dqcZ _ _
+  have : LocallySmall.{u} (DqcZ X W) := locallySmall_dqcZ X W
+  have : LocallySmall.{u} (DqcZ X (W ∩ T)) := locallySmall_dqcZ X (W ∩ T)
   have : HasCoproducts.{u} (DqcZ (edsOpenSpace hsq) (pointsMap B S hS _ j.hom ⁻¹' W)) :=
-    hasCoproducts h08F3 hsum _ _ hWU
-  have : HasCoproducts.{u} (DqcZ X W) := hasCoproducts h08F3 hsum X W hW
-  have : HasCoproducts.{u} (DqcZ X (W ∩ T)) := hasCoproducts h08F3 hsum X (W ∩ T) hWT
+    hasCoproducts _ _ hWU
+  have : HasCoproducts.{u} (DqcZ X W) := hasCoproducts X W hW
+  have : HasCoproducts.{u} (DqcZ X (W ∩ T)) := hasCoproducts X (W ∩ T) hWT
   -- the bound of Lemma 5.7: `Rj_* D^{≤ 0}_qc(U) ⊆ D^{≤ r}(X)` (Lipman, Proposition 3.9.2)
-  obtain ⟨r, hr1, hrb⟩ := exists_nonneg_forall_isLE_push_obj h08FAb j hjqc hjqs hXqc
+  obtain ⟨r, hr1, hrb⟩ := exists_nonneg_forall_isLE_push_obj j hjqc hjqs hXqc
   -- abbreviations
   let tD := standardTStructure X W
   let tZ := standardTStructure (edsOpenSpace hsq) (pointsMap B S hS _ j.hom ⁻¹' W)
@@ -601,8 +594,6 @@ section NonVacuity
 open subspace `X` of a quasi-separated `X₀` meets every hypothesis, its open and étale parts
 satisfying standard W.A. (`satisfiesStandardWA_of_isEmpty`). -/
 theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity
-    (hempty : SupportEmptyInput B S hS)
-    (hEDS : EDSTopInput B S hS) (hqcO : OpenSubspaceQuasiCompactInput B S hS)
     [∀ Y : AlgebraicSpaces B S hS, (qcohDerived Y).IsTriangulated]
     [∀ (Y : AlgebraicSpaces B S hS) T, ObjectProperty.IsTriangulated
       (CohomologySupportedOn B S hS Y.1 Y.2 T)]
@@ -617,7 +608,8 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity
   let X := emptySpace X₀
   have hXe := isEmpty_points_emptySpace X₀
   have hXqc : IsQuasiCompactSpace B S hS X.1 :=
-    hqcO X₀.2 (emptySubspace X₀).2 (by
+    (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range B S hS) X₀.2 (emptySubspace
+      X₀).2 (by
       have hr : Set.range (pointsMap B S hS (emptySubspace X₀).1.toFunctor
           (emptySubspace X₀).1.ι) = ∅ :=
         Set.eq_empty_iff_forall_notMem.2 fun _ ⟨p, _⟩ => hXe.elim p
@@ -626,14 +618,15 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity
   have hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1 :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X.2 hX₀qs
       (isQuasiSeparated_of_mono' (emptySubspace X₀).1.ι)
-  have hsq := hEDS X.2 (isOpenSubspace_top X.2)
+  have hsq := (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_top B S hS) X.2
+    (isOpenSubspace_top X.2)
   have e : (⊤ : Subfunctor X.1).toFunctor ≅ X.1 := asIso (⊤ : Subfunctor X.1).ι
   have hTe : IsEmpty (points B S hS (⊤ : Subfunctor X.1).toFunctor) :=
     (pointsMap B S hS _ (⊤ : Subfunctor X.1).ι).isEmpty
   refine ⟨X, hsq, hXqc, hXqs, IsQuasiCompactSpace.of_iso B S hS hXqc e.symm,
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hsq.isAlgebraicSpace hXqs
       (isQuasiSeparated_of_mono' (⊤ : Subfunctor X.1).ι),
-    satisfiesStandardWA_of_isEmpty hempty _ hTe, satisfiesStandardWA_of_isEmpty hempty _ hTe⟩
+    satisfiesStandardWA_of_isEmpty _ hTe, satisfiesStandardWA_of_isEmpty _ hTe⟩
 
 end NonVacuity
 
@@ -698,8 +691,8 @@ whose `t`-structure is the standard one (`Y ∈ t^{≤ 0}` iff `Y ∈ D^{≤ 0}(
 indexed by the Hom universe `Type (u + 1)`, give weak approximation data on `D_{qc,T}(X)` with the
 standard `t`-structure for `Type u`-indexed direct sums (along `toDqcSupported`, then
 `exists_paperData_of_max` with Stacks 079Q and 08F3). -/
-theorem exists_paperData_dqcZ_standard (h079Q : Tag079QInput.{u}) (h08F3 : Tag08F3Input B S hS)
-    (hsum : SupportedDirectSumsInput B S hS) (X : AlgebraicSpaces B S hS)
+theorem exists_paperData_dqcZ_standard
+    (X : AlgebraicSpaces B S hS)
     [(qcohDerived X).IsTriangulated] (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     [(DqcSupported X T).IsTriangulated] (hT : IsClosed T)
@@ -721,8 +714,8 @@ theorem exists_paperData_dqcZ_standard (h079Q : Tag079QInput.{u}) (h08F3 : Tag08
   have : ∀ n : ℤ, (shiftFunctor (DqcSupported X T).FullSubcategory n).Additive :=
     fun n => inferInstance
   obtain ⟨W₁, hW₁⟩ := GluedPreferred.exists_paperData_of_equivalence e W
-  have : LocallySmall.{u} (DqcZ X T) := locallySmall_dqcZ h079Q _ _
-  have : HasCoproducts.{u} (DqcZ X T) := hasCoproducts h08F3 hsum _ _ hT
+  have : LocallySmall.{u} (DqcZ X T) := locallySmall_dqcZ _ _
+  have : HasCoproducts.{u} (DqcZ X T) := hasCoproducts _ _ hT
   obtain ⟨W', hW'⟩ := exists_paperData_of_max.{u, u + 1, u + 1, u + 1} W₁
   refine ⟨W', hW'.trans ?_⟩
   apply RelativeWeakApprox.TStructure.ext_le_zero
@@ -780,8 +773,6 @@ the standard `t`-structure (`exists_affineData_standard`); they are transported 
 transported `t`-structure is the standard one (`isLE_derivedAssociated_iff`), and descended to
 `Type u`-indexed direct sums (`exists_paperData_of_max`, Stacks 079Q and 08F3). -/
 theorem satisfiesStandardWA_space
-    (h079Q : Tag079QInput.{u})
-    (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
     [(qcohDerived (Affine.space U)).IsTriangulated]
     [∀ T, ObjectProperty.IsTriangulated
       (CohomologySupportedOn B S hS (Affine.space U).1 (Affine.space U).2 T)] :
@@ -810,7 +801,7 @@ theorem satisfiesStandardWA_space
     fun n => inferInstance
   let W₁ := (SumUniverse.paperDataEquiv.symm W₀).transport e₁
   -- the transported `t`-structure is the standard one
-  refine exists_paperData_dqcZ_standard h079Q h08F3 hsum (Affine.space U) _ hT W₁ fun Y => ?_
+  refine exists_paperData_dqcZ_standard (Affine.space U) _ hT W₁ fun Y => ?_
   change W₀.t.le 0 (e₁.inverse.obj Y) ↔ _
   rw [hW₀]
   change DerivedCategory.TStructure.t.le 0 (e₁.inverse.obj Y).obj ↔ _
@@ -845,19 +836,6 @@ quasi-separated algebraic spaces: Proposition 5.8, standard part
 (`satisfiesStandardWA_of_isElementaryDistinguishedSquare`), applied to the elementary distinguished
 square `(∅ ⊆ Y, e : X ≅ Y)`, as in `satisfiesWA_of_iso`. -/
 theorem satisfiesStandardWA_of_iso
-    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
-    (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
-    (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
-    (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
-    (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h079Q : Tag079QInput.{u})
-    (h0A8G : Tag0A8GInput.{u}) (hRAC : RightAdjointCoproductsInput.{u})
-    (hqcs : QuasiCompactSourceInput B S hS) (hcpt : CompactComplPreimageInput B S hS)
-    (h08GGu : Tag08GGUnitInput B S hS) (h08GGc : Tag08GGCounitInput B S hS)
-    (h073B : Tag073BInput B S hS) (h073B2 : Tag073BTwoInput B S hS)
-    (h09M8 : Tag09M8Input B S hS) (hbd : PerfectBoundedAboveInput B S hS)
-    (h09MB : Tag09MBInput B S hS) (h08FAb : Tag08FABoundInput B S hS)
-    (hEDSc : EDSOfComplSubsetInput B S hS) (hempty : SupportEmptyInput B S hS)
-    (hqcO : OpenSubspaceQuasiCompactInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (e : X.1 ≅ Y.1)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
@@ -865,17 +843,17 @@ theorem satisfiesStandardWA_of_iso
   let U := emptySubspace Y
   have hUe : IsEmpty (points B S hS U.1.toFunctor) := isEmpty_points_emptySpace Y
   have hsq : IsElementaryDistinguishedSquare B S hS Y.2 U.1 e.hom :=
-    hEDSc Y.2 U.1 U.2 X.2 e.hom (isOpenImmersion_of_isIso' e.hom)
+    (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset B S hS) Y.2 U.1 U.2 X.2
+      e.hom (isOpenImmersion_of_isIso' e.hom)
       (fun y _ => pointsMap_surjective_of_isIso B S hS e.hom y)
-  have hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor := hqcO Y.2 U.2 (by
+  have hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor :=
+    (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range B S hS) Y.2 U.2 (by
     have hr : Set.range (pointsMap B S hS U.1.toFunctor U.1.ι) = ∅ :=
       Set.eq_empty_iff_forall_notMem.2 fun _ ⟨p, _⟩ => hUe.elim p
     rw [hr]
     exact isCompact_empty)
-  exact satisfiesStandardWA_of_isElementaryDistinguishedSquare h0AFJ hpb hdisj hres
-    hcounit hperf h08F3 hsum h0AEC
-    h0AED h079Q h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h09M8 hbd h09MB h08FAb
-    hqcO hsq hZ hYqc hYqs hUqc hXqc hXqs (satisfiesStandardWA_of_isEmpty hempty _ hUe) h
+  exact satisfiesStandardWA_of_isElementaryDistinguishedSquare
+    hsq hZ hYqc hYqs hUqc hXqc hXqs (satisfiesStandardWA_of_isEmpty _ hUe) h
 
 /-- **Corollary 1.2** (`cor:weak_approx_spaces`), first claim in LP26's stronger form, over
 algebraic spaces: a quasi-compact quasi-separated algebraic space `X` satisfies **standard W.A.**
@@ -888,20 +866,6 @@ standard form (`satisfiesStandardWA_of_isElementaryDistinguishedSquare`), the af
 `satisfiesStandardWA_space` and `satisfiesStandardWA_of_iso`. -/
 @[paper LP26 "cor:weak_approx_spaces" "standard W.A., as in the proof"]
 theorem satisfiesStandardWA_of_qcqs
-    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
-    (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
-    (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
-    (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
-    (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h079Q : Tag079QInput.{u})
-    (h0A8G : Tag0A8GInput.{u}) (hRAC : RightAdjointCoproductsInput.{u})
-    (hqcs : QuasiCompactSourceInput B S hS) (hcpt : CompactComplPreimageInput B S hS)
-    (h08GGu : Tag08GGUnitInput B S hS) (h08GGc : Tag08GGCounitInput B S hS)
-    (h073B : Tag073BInput B S hS) (h073B2 : Tag073BTwoInput B S hS)
-    (h09M8 : Tag09M8Input B S hS) (hbd : PerfectBoundedAboveInput B S hS)
-    (h09MB : Tag09MBInput B S hS) (h08FAb : Tag08FABoundInput B S hS)
-    (hEDSc : EDSOfComplSubsetInput B S hS) (hempty : SupportEmptyInput B S hS)
-    (hqcO : OpenSubspaceQuasiCompactInput B S hS) (h09IT : Tag09ITInput B S hS)
-    (hqsAff : AffineQuasiSeparatedInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     SatisfiesStandardWA X := by
@@ -912,12 +876,13 @@ theorem satisfiesStandardWA_of_qcqs
     IsQuasiCompactSpace B S hS W.toFunctor → SatisfiesStandardWA ⟨W.toFunctor, hW.1⟩
   have hE : IsEmpty (points B S hS (emptySubspace X).1.toFunctor) := isEmpty_points_emptySpace X
   have hEqc : IsQuasiCompactSpace B S hS (emptySubspace X).1.toFunctor :=
-    hqcO X.2 (emptySubspace X).2 (by
+    (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range B S hS) X.2 (emptySubspace X).2
+      (by
       have hr : Set.range (pointsMap B S hS _ (emptySubspace X).1.ι) = ∅ :=
         Set.eq_empty_iff_forall_notMem.2 fun _ ⟨p, _⟩ => hE.elim p
       rw [hr]
       exact isCompact_empty)
-  have hPE : P (emptySubspace X).1 := fun _ _ => satisfiesStandardWA_of_isEmpty hempty _ hE
+  have hPE : P (emptySubspace X).1 := fun _ _ => satisfiesStandardWA_of_isEmpty _ hE
   have hstep : ∀ (W₁ W₂ : Subfunctor X.1), IsOpenSubspace B S hS W₁ →
       ∀ (hW₂ : IsOpenSubspace B S hS W₂),
       IsQuasiCompactSpace B S hS W₁.toFunctor →
@@ -941,35 +906,32 @@ theorem satisfiesStandardWA_of_qcqs
       isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hsq.isOpenSubspace.1
         (qsSub W₂ hW₂.1) (isQuasiSeparated_of_mono' (Subfunctor.range (Subfunctor.homOfLe hle)).ι)
     have hU : SatisfiesStandardWA (edsOpenSpace hsq) :=
-      satisfiesStandardWA_of_iso h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC
-        h0AED h079Q h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h09M8 hbd h09MB h08FAb
-        hEDSc hempty hqcO hZ (X := ⟨W₁.toFunctor, hW₁.1⟩) (Y := edsOpenSpace hsq) eU hqc₁
+      satisfiesStandardWA_of_iso
+        hZ (X := ⟨W₁.toFunctor, hW₁.1⟩) (Y := edsOpenSpace hsq) eU hqc₁
         (qsSub W₁ hW₁.1) hUqc hUqs (hP₁ hW₁ hqc₁)
     obtain ⟨T, hT, ⟨eV⟩⟩ := hVaff
     have hTqc : IsQuasiCompactSpace B S hS (yoneda.obj T) :=
       isQuasiCompact_yoneda_of_compact B S hS T inferInstance
-    have hTqs := hqsAff hZ T hT
+    have hTqs := (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS) hZ T
+      hT
     have hVqc : IsQuasiCompactSpace B S hS V := IsQuasiCompactSpace.of_iso B S hS hTqc eV.symm
     have : Mono eV.hom := IsIso.mono_of_iso _
     have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V :=
       isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hsq.isAlgebraicSpace hTqs
         (isQuasiSeparated_of_mono' eV.hom)
     have hY : SatisfiesStandardWA (edsEtaleSpace hsq) :=
-      satisfiesStandardWA_of_iso h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC
-        h0AED h079Q h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h09M8 hbd h09MB h08FAb
-        hEDSc hempty hqcO hZ (X := Affine.space T) (Y := edsEtaleSpace hsq) eV.symm
+      satisfiesStandardWA_of_iso
+        hZ (X := Affine.space T) (Y := edsEtaleSpace hsq) eV.symm
         hTqc hTqs hVqc hVqs
-        (satisfiesStandardWA_space T h079Q h08F3 hsum)
-    exact satisfiesStandardWA_of_isElementaryDistinguishedSquare h0AFJ hpb hdisj hres
-      hcounit hperf h08F3 hsum h0AEC
-      h0AED h079Q h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h09M8 hbd h09MB h08FAb
-      hqcO (X := X₂) hsq hZ hqc₂ (qsSub W₂ hW₂.1) hUqc hVqc hVqs hU hY
-  have hTop := h09IT hZ X hXqc hXqs (emptySubspace X).1 (emptySubspace X).2 hEqc P hPE hstep
+        (satisfiesStandardWA_space T)
+    exact satisfiesStandardWA_of_isElementaryDistinguishedSquare
+      (X := X₂) hsq hZ hqc₂ (qsSub W₂ hW₂.1) hUqc hVqc hVqs hU hY
+  have hTop := (AlgebraicGeometry.Space.qcqs_induction_on_enlargement B S hS) hZ X hXqc hXqs
+    (emptySubspace X).1 (emptySubspace X).2 hEqc P hPE hstep
   have hTqc : IsQuasiCompactSpace B S hS (⊤ : Subfunctor X.1).toFunctor :=
     IsQuasiCompactSpace.of_iso B S hS hXqc (asIso (⊤ : Subfunctor X.1).ι).symm
-  exact satisfiesStandardWA_of_iso h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC
-    h0AED h079Q h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h09M8 hbd h09MB h08FAb
-    hEDSc hempty hqcO hZ (X := ⟨(⊤ : Subfunctor X.1).toFunctor, (isOpenSubspace_top X.2).1⟩)
+  exact satisfiesStandardWA_of_iso
+    hZ (X := ⟨(⊤ : Subfunctor X.1).toFunctor, (isOpenSubspace_top X.2).1⟩)
     (Y := X) (asIso (⊤ : Subfunctor X.1).ι) hTqc (qsSub ⊤ (isOpenSubspace_top X.2).1)
     hXqc hXqs (hTop (isOpenSubspace_top X.2) hTqc)
 
@@ -979,42 +941,27 @@ section CorollaryNonVacuity
 
 /-- **Non-vacuity of `satisfiesStandardWA_of_qcqs`**: for an object `T₀` of the site with affine,
 non-empty underlying scheme, `X = h_{T₀}` has a point, is quasi-compact and quasi-separated, the
-instance arguments hold (Stacks 06UQ, `SupportTriangulatedInput`), and `X` satisfies standard
-W.A.  Such a `T₀` exists (`exists_site_intObject_isAffine_nonempty`, `Spec ℤ`). -/
+instance arguments hold (Stacks 06UQ,
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`), and `X` satisfies standard W.A.
+Such a `T₀` exists (`exists_site_intObject_isAffine_nonempty`, `Spec ℤ`). -/
 theorem satisfiesStandardWA_of_qcqs_nonVacuity
-    (hsuppT : SupportTriangulatedInput B S hS) (hterm : ContainsTerminalInput.{u})
-    (h0AFJ : Tag0AFJInput B S hS) (hpb : PullbackSupportInput B S hS)
-    (hdisj : PullbackDisjointInput B S hS) (hres : EtaleRestrictionSupportInput B S hS)
-    (hcounit : OpenImmersionCounitInput B S hS) (hperf : PerfectPullbackInput B S hS)
-    (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
-    (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h079Q : Tag079QInput.{u})
-    (h0A8G : Tag0A8GInput.{u}) (hRAC : RightAdjointCoproductsInput.{u})
-    (hqcs : QuasiCompactSourceInput B S hS) (hcpt : CompactComplPreimageInput B S hS)
-    (h08GGu : Tag08GGUnitInput B S hS) (h08GGc : Tag08GGCounitInput B S hS)
-    (h073B : Tag073BInput B S hS) (h073B2 : Tag073BTwoInput B S hS)
-    (h09M8 : Tag09M8Input B S hS) (hbd : PerfectBoundedAboveInput B S hS)
-    (h09MB : Tag09MBInput B S hS) (h08FAb : Tag08FABoundInput B S hS)
-    (hEDSc : EDSOfComplSubsetInput B S hS) (hempty : SupportEmptyInput B S hS)
-    (hqcO : OpenSubspaceQuasiCompactInput B S hS) (h09IT : Tag09ITInput B S hS)
-    (hqsAff : AffineQuasiSeparatedInput B S hS)
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
     (hne : Nonempty ((BigFppfOver.toScheme B S hS).obj T₀)) :
     Nonempty (points B S hS (Affine.space T₀).1) ∧
       IsQuasiCompactSpace B S hS (Affine.space T₀).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS (hterm B) (Affine.space T₀).1 ∧
+      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Affine.space T₀).1 ∧
       haveI := isTriangulated_qcohDerived (Affine.space T₀)
-      haveI := isTriangulated_support hsuppT (Affine.space T₀)
+      haveI := isTriangulated_support (Affine.space T₀)
       SatisfiesStandardWA (Affine.space T₀) := by
-  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ hqsAff (hterm B) T₀ hT₀
+  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
   have : ∀ Y : AlgebraicSpaces B S hS, (qcohDerived Y).IsTriangulated :=
     fun Y => isTriangulated_qcohDerived Y
   have : ∀ (Y : AlgebraicSpaces B S hS) T,
       ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T) :=
-    fun Y => isTriangulated_support hsuppT Y
+    fun Y => isTriangulated_support Y
   refine ⟨⟨(schemePointsHomeomorph B S hS T₀).symm hne.some⟩, hqc, hqs', ?_⟩
-  exact satisfiesStandardWA_of_qcqs h0AFJ hpb hdisj hres hcounit hperf h08F3 hsum h0AEC
-    h0AED h079Q h0A8G hRAC hqcs hcpt h08GGu h08GGc h073B h073B2 h09M8 hbd h09MB h08FAb hEDSc
-    hempty hqcO h09IT hqsAff (hterm B) (Affine.space T₀) hqc hqs'
+  exact satisfiesStandardWA_of_qcqs
+    B.contains_terminal (Affine.space T₀) hqc hqs'
 
 end CorollaryNonVacuity
 

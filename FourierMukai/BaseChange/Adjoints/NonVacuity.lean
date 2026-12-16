@@ -116,7 +116,7 @@ quasi-affine between Noetherian objects of `Sp`, the base space has a coherator,
 in `D^b_coh`, relatively perfect, quasi-perfect and pseudo-coherent. -/
 theorem isIso_relativeDualBaseChange_nonVacuity (hqs : AffineQuasiSeparatedInput B S hS)
     (h06LT : Tag06LTInput B S hS) (hqc : IsQuasiCompactOfIsIsoInput B S hS)
-    (huc : UniversallyClosedOfIsIsoInput B S hS) (h0CR4 : Tag0CR4Input B S hS)
+    (huc : UniversallyClosedOfIsIsoInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
     ∃ (X : Sp B S hS hZ), IsNoetherian B S hS hZ X.obj.1 ∧
       IsProper B S hS (𝟙 X : X ⟶ X).hom.hom ∧ IsFlat B S hS (𝟙 X : X ⟶ X).hom.hom ∧
@@ -128,7 +128,7 @@ theorem isIso_relativeDualBaseChange_nonVacuity (hqs : AffineQuasiSeparatedInput
   have hN := isNoetherianSpace_baseSpace B S hS hqs hZ
   exact ⟨⟨baseSpace B S hS, hN.1, hN.2.1⟩, hN, isProperHom_id B S hS h06LT hqc huc _,
     isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS _), isQuasiAffineHom_id _,
-    ⟨_, ⟨coheratorAdj h0CR4 hZ _ hN.1 hN.2.1⟩⟩, DbCoh_of_isZero (Limits.isZero_zero _),
+    ⟨_, ⟨coheratorAdj hZ _ hN.1 hN.2.1⟩⟩, DbCoh_of_isZero (Limits.isZero_zero _),
     isRelativelyPerfect_of_isZero _ (Limits.isZero_zero _),
     isQuasiPerfect_of_isZero _ (Limits.isZero_zero _),
     IsPseudoCoherent_of_isZero (Limits.isZero_zero _)⟩

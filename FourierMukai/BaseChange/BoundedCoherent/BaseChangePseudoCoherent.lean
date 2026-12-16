@@ -105,20 +105,15 @@ section Theorem
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
   -- Proposition 6.15 (1)
-  (hempty : LP26.SupportEmptyInput B S hS)
   -- (1) ⇒ (2)
-  (h08FAb : LP26.Tag08FABoundInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (h08IN : BaseChange.Tag08INInput B S hS)
-  (h073B : LP26.Tag073BInput B S hS) (h073B2 : LP26.Tag073BTwoInput B S hS)
-  (hsrc : LP26.QuasiCompactSourceInput B S hS)
   (h44 : QuasiAffinePushReflectsBoundedStatement B S hS hZ)
   (htor : Mates.TorIndependentOfFlatInput B S hS) (hsymm : Mates.TorIndependentSymmInput B S hS)
   (hN : ProperNoetherianInput B S hS)
   -- (2) ⇒ (3)
-  (hqs : Supported.AffineQuasiSeparatedInput B S hS)
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-include h08FAb h08IR h08IN h073B h073B2 hsrc h44 htor hsymm hN hqs in
+include h08IR h08IN h44 htor hsymm hN in
 /-- **Theorem 6.16, (1) ⇒ (2) ⇒ (3) ⇒ (4) ⇒ (5), over `Y₁`**
 (`thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine`), without Proposition 6.2: for
 `S'` Noetherian, `f₁` proper, `f₂` proper and flat, if `K` is relatively perfect over `Y₁`, then
@@ -135,12 +130,12 @@ theorem isRelPerfOverFst_baseChangeKernel_quasiAffine_and_fibres (hS' : IsNoethe
   have h₂ : ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
       IsQuasiAffineHom t →
       IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) :=
-    fun _ t hT ht => isRelPerfOverFst_baseChangeKernel h08FAb h08IR h08IN hZ h073B
-      h073B2 hsrc h44 htor hsymm hN f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht hK
-  exact ⟨h₂, fun x => h₂ _ x.hom (isNoetherianSpace_space hqs hZ x)
+    fun _ t hT ht => isRelPerfOverFst_baseChangeKernel h08IR h08IN hZ
+      h44 htor hsymm hN f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ ht hK
+  exact ⟨h₂, fun x => h₂ _ x.hom (isNoetherianSpace_space hZ x)
     (Points.Representative.isQuasiAffineHom_hom hS'.2.1 x)⟩
 
-include h08FAb h08IR h08IN h073B h073B2 hsrc h44 htor hsymm hN hqs in
+include h08IR h08IN h44 htor hsymm hN in
 /-- **Theorem 6.16, (1) ⇒ (2) ⇒ (3) ⇒ (4) ⇒ (5), over `Y₂`**, without Proposition 6.2: as
 `isRelPerfOverFst_baseChangeKernel_quasiAffine_and_fibres`, for `f₁` proper and flat and `f₂`
 proper. -/
@@ -155,12 +150,12 @@ theorem isRelPerfOverSnd_baseChangeKernel_quasiAffine_and_fibres (hS' : IsNoethe
   have h₂ : ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
       IsQuasiAffineHom t →
       IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) :=
-    fun _ t hT ht => isRelPerfOverSnd_baseChangeKernel h08FAb h08IR h08IN hZ h073B
-      h073B2 hsrc h44 htor hsymm hN f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht hK
-  exact ⟨h₂, fun x => h₂ _ x.hom (isNoetherianSpace_space hqs hZ x)
+    fun _ t hT ht => isRelPerfOverSnd_baseChangeKernel h08IR h08IN hZ
+      h44 htor hsymm hN f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht hK
+  exact ⟨h₂, fun x => h₂ _ x.hom (isNoetherianSpace_space hZ x)
     (Points.Representative.isQuasiAffineHom_hom hS'.2.1 x)⟩
 
-include hempty h08FAb h08IR h08IN h073B h073B2 hsrc h44 htor hsymm
+include h08IR h08IN h44 htor hsymm
   hN in
 /-- **Theorem 6.16, (1) ⇔ (6), over `Y₁`**
 (`thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine`), without Proposition 6.2: for
@@ -177,13 +172,13 @@ theorem isRelPerfOverFst_iff_exists_faithfullyFlat_baseChangeKernel (hS' : IsNoe
         IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) :=
   ⟨fun h => ⟨S', 𝟙 S', hS', isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS _),
       Conservative.isSurjective_id S',
-      isRelPerfOverFst_baseChangeKernel h08FAb h08IR h08IN hZ h073B h073B2 hsrc
+      isRelPerfOverFst_baseChangeKernel h08IR h08IN hZ
         h44 htor hsymm hN f₁ f₂ (𝟙 S') hS' hS' hf₁ hf₂ hfl₂ (isQuasiAffineHom_id S') h⟩,
     fun ⟨_, t, _, ht, hts, h⟩ =>
-      isRelPerfOverFst_of_faithfullyFlat_baseChangeKernel hempty f₁ f₂ t ht
+      isRelPerfOverFst_of_faithfullyFlat_baseChangeKernel f₁ f₂ t ht
           hts hK h⟩
 
-include hempty h08FAb h08IR h08IN h073B h073B2 hsrc h44 htor hsymm
+include h08IR h08IN h44 htor hsymm
   hN in
 /-- **Theorem 6.16, (1) ⇔ (6), over `Y₂`**, without Proposition 6.2: as
 `isRelPerfOverFst_iff_exists_faithfullyFlat_baseChangeKernel`, for `f₁` proper and flat and `f₂`
@@ -198,10 +193,10 @@ theorem isRelPerfOverSnd_iff_exists_faithfullyFlat_baseChangeKernel (hS' : IsNoe
         IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) :=
   ⟨fun h => ⟨S', 𝟙 S', hS', isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS _),
       Conservative.isSurjective_id S',
-      isRelPerfOverSnd_baseChangeKernel h08FAb h08IR h08IN hZ h073B h073B2 hsrc
+      isRelPerfOverSnd_baseChangeKernel h08IR h08IN hZ
         h44 htor hsymm hN f₁ f₂ (𝟙 S') hS' hS' hf₁ hfl₁ hf₂ (isQuasiAffineHom_id S') h⟩,
     fun ⟨_, t, _, ht, hts, h⟩ =>
-      isRelPerfOverSnd_of_faithfullyFlat_baseChangeKernel hempty f₁ f₂ t ht
+      isRelPerfOverSnd_of_faithfullyFlat_baseChangeKernel f₁ f₂ t ht
           hts hK h⟩
 
 /-! ### The equivalence of the six conditions -/
@@ -211,15 +206,15 @@ variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (h62 : IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS))
   (h08IK : Tag08IKInput B S hS) (h08GK : Tag08GKInput B S hS)
   (hps : ProperFiniteTypeSupportInput B S hS) (hft : CoherentFiniteTypeInput B S hS)
-  (hpct : PerfectTensorPseudoCoherentInput B S hS) (hPq : LP26.PerfectQcohInput B S hS)
+  (hpct : PerfectTensorPseudoCoherentInput B S hS)
   (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
   (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
-  (hF : BaseChange.FlatBaseChangeInput B S hS) (hpp : LP26.PerfectPullbackInput B S hS)
+  (hF : BaseChange.FlatBaseChangeInput B S hS)
   (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
 
-include hempty h08FAb h08IR h08IN h073B h073B2 hsrc h44 htor hsymm hN
-  hqs h312 h312c h62 h08IK h08GK hps hft hpct hPq hO hLE hGE hGEt hLEt hF hpp h08H4 in
+include h08IR h08IN h44 htor hsymm hN
+  h312 h312c h62 h08IK h08GK hps hft hpct hO hLE hGE hGEt hLEt hF h08H4 in
 /-- **Theorem 6.16** (`thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine`), over
 `Y₁`, from Proposition 6.2 (`h62`, proved; used only for (5) ⇒ (1); `h44`, `h312`, `h312c` are
 proved in `FourierMukaiFull`).  Let `S'` be a Noetherian algebraic space, `f₁ : Y₁ ⟶ S'` proper,
@@ -246,25 +241,24 @@ theorem isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae (hS' : IsNoetherianSp
           IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
             (baseChangeKernel f₁ f₂ t K)] := by
   tfae_have 1 → 2 := fun h =>
-    (isRelPerfOverFst_baseChangeKernel_quasiAffine_and_fibres hZ h08FAb h08IR
-        h08IN h073B h073B2 hsrc h44 htor hsymm hN
-      hqs f₁ f₂ hS' hf₁ hf₂ hfl₂ h).1
+    (isRelPerfOverFst_baseChangeKernel_quasiAffine_and_fibres hZ h08IR
+        h08IN h44 htor hsymm hN
+      f₁ f₂ hS' hf₁ hf₂ hfl₂ h).1
   tfae_have 2 → 3 := fun h x =>
-    h _ x.hom (isNoetherianSpace_space hqs hZ x)
+    h _ x.hom (isNoetherianSpace_space hZ x)
       (Points.Representative.isQuasiAffineHom_hom hS'.2.1 x)
   tfae_have 3 → 4 := fun h _ _ x _ => h x
   tfae_have 4 → 5 := fun h p hp => (exists_represents p).imp fun x hx => ⟨hx, h p hp x hx⟩
   tfae_have 5 → 1 := isRelPerfOverFst_of_closedFibres h312 h312c h62 h08IK h08GK hps hft hpct
-      h08FAb hPq
-    h08IN hO hLE hGE hGEt hLEt hF hpp h08H4 hZ hN hqs f₁ f₂ hS' hf₁ hf₂ hfl₂ hK
+    h08IN hO hLE hGE hGEt hLEt hF h08H4 hZ hN f₁ f₂ hS' hf₁ hf₂ hfl₂ hK
   tfae_have 1 ↔ 6 :=
-    isRelPerfOverFst_iff_exists_faithfullyFlat_baseChangeKernel hZ hempty
-        h08FAb h08IR h08IN h073B
-      h073B2 hsrc h44 htor hsymm hN f₁ f₂ hS' hf₁ hf₂ hfl₂ hK.1.2
+    isRelPerfOverFst_iff_exists_faithfullyFlat_baseChangeKernel hZ
+        h08IR h08IN
+      h44 htor hsymm hN f₁ f₂ hS' hf₁ hf₂ hfl₂ hK.1.2
   tfae_finish
 
-include hempty h08FAb h08IR h08IN h073B h073B2 hsrc h44 htor hsymm hN
-  hqs h312 h312c h62 h08IK h08GK hps hft hpct hPq hO hLE hGE hGEt hLEt hF hpp h08H4 in
+include h08IR h08IN h44 htor hsymm hN
+  h312 h312c h62 h08IK h08GK hps hft hpct hO hLE hGE hGEt hLEt hF h08H4 in
 /-- **Theorem 6.16** (`thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine`), over
 `Y₂`, from Proposition 6.2 (`h62`, proved; used only for (5) ⇒ (1)).  Let `S'` be a Noetherian
 algebraic space, `f₁ : Y₁ ⟶ S'` proper and flat, `f₂ : Y₂ ⟶ S'` proper and
@@ -291,21 +285,20 @@ theorem isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae (hS' : IsNoetherianSp
           IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
             (baseChangeKernel f₁ f₂ t K)] := by
   tfae_have 1 → 2 := fun h =>
-    (isRelPerfOverSnd_baseChangeKernel_quasiAffine_and_fibres hZ h08FAb h08IR
-        h08IN h073B h073B2 hsrc h44 htor hsymm hN
-      hqs f₁ f₂ hS' hf₁ hfl₁ hf₂ h).1
+    (isRelPerfOverSnd_baseChangeKernel_quasiAffine_and_fibres hZ h08IR
+        h08IN h44 htor hsymm hN
+      f₁ f₂ hS' hf₁ hfl₁ hf₂ h).1
   tfae_have 2 → 3 := fun h x =>
-    h _ x.hom (isNoetherianSpace_space hqs hZ x)
+    h _ x.hom (isNoetherianSpace_space hZ x)
       (Points.Representative.isQuasiAffineHom_hom hS'.2.1 x)
   tfae_have 3 → 4 := fun h _ _ x _ => h x
   tfae_have 4 → 5 := fun h p hp => (exists_represents p).imp fun x hx => ⟨hx, h p hp x hx⟩
   tfae_have 5 → 1 := isRelPerfOverSnd_of_closedFibres h312 h312c h62 h08IK h08GK hps hft hpct
-      h08FAb hPq
-    h08IN hO hLE hGE hGEt hLEt hF hpp h08H4 hZ hN hqs f₁ f₂ hS' hf₁ hfl₁ hf₂ hK
+    h08IN hO hLE hGE hGEt hLEt hF h08H4 hZ hN f₁ f₂ hS' hf₁ hfl₁ hf₂ hK
   tfae_have 1 ↔ 6 :=
-    isRelPerfOverSnd_iff_exists_faithfullyFlat_baseChangeKernel hZ hempty
-        h08FAb h08IR h08IN h073B
-      h073B2 hsrc h44 htor hsymm hN f₁ f₂ hS' hf₁ hfl₁ hf₂ hK.1.2
+    isRelPerfOverSnd_iff_exists_faithfullyFlat_baseChangeKernel hZ
+        h08IR h08IN
+      h44 htor hsymm hN f₁ f₂ hS' hf₁ hfl₁ hf₂ hK.1.2
   tfae_finish
 
 end Theorem

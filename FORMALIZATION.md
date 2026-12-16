@@ -9,7 +9,7 @@ authors' current version, is in [`manuscripts/`](manuscripts/); every source is 
 
 | Key | Preprint | State |
 |---|---|---|
-| GL26 | Elías Guisado Villalgordo and Pat Lank, *Relative Fourier–Mukai theory for algebraic spaces*, [arXiv:2609.01298](https://arxiv.org/abs/2609.01298) | formalized |
+| GL26 | Elías Guisado Villalgordo and Pat Lank, *Relative Fourier–Mukai theory for algebraic spaces*, [arXiv:2609.01298](https://arxiv.org/abs/2609.01298) | formalized, except the remarks and examples of [`results/TODO.md`](results/TODO.md) |
 | LP26 | Pat Lank and Bregje Pauwels, *Gluing weak approximability along recollements*, [arXiv:2610.22161](https://arxiv.org/abs/2610.22161) | formalized |
 | GL26b | Elías Guisado Villalgordo and Pat Lank, *Remarks on Fourier–Mukai invariances*, [arXiv:2611.21703](https://arxiv.org/abs/2611.21703) | planned |
 | Lan26g | Pat Lank, *Germwise singular Fourier–Mukai partnerships*, [arXiv:2610.29944](https://arxiv.org/abs/2610.29944) | planned |
@@ -17,8 +17,10 @@ authors' current version, is in [`manuscripts/`](manuscripts/); every source is 
 | Lan26l | Pat Lank, *Local complete intersections are derived invariant*, [arXiv:2612.01393](https://arxiv.org/abs/2612.01393) | planned |
 
 **Formalized** means that every numbered result has a tagged declaration whose statement implies
-the printed one (the questions the preprints raise aside), with no `sorry` and no axiom
-beyond `propext`, `Classical.choice` and `Quot.sound`.
+the printed one, with no `sorry` and no axiom beyond `propext`, `Classical.choice` and
+`Quot.sound`.  The only results left out are the remarks with nothing to state (commentary,
+citations, announcements; status **N** in `results/COVERAGE.md`) and the open questions the
+preprints raise.
 [`results/COVERAGE.md`](results/COVERAGE.md) lists each result with its declaration and how the
 two statements relate; [`results/TODO.md`](results/TODO.md) lists what remains to bring them to
 the form of [`AGENTS.md`](AGENTS.md).  **Planned** means that the TeX is here and no Lean is
@@ -49,16 +51,14 @@ written yet.
 
 ## Other works
 
-The results of other works that the proofs need and that Mathlib and AxiomMath lack (Neeman,
-Lipman, Avramov–Iyengar–Lipman, Iyengar–Lipman–Neeman, Canonaco–Haesemeyer–Neeman–Stellari,
-Seidel–Thomas, Kelly–Street, Kelly, Stacks Project tags) are listed with their declarations in
-[`results/LITERATURE.md`](results/LITERATURE.md).  What AxiomMath provides for each Stacks tag
-the preprints cite is in [`results/AXIOMMATH_TAGS.md`](results/AXIOMMATH_TAGS.md).
+[`results/LITERATURE.md`](results/LITERATURE.md) lists the results of other works that the
+proofs need and Mathlib and AxiomMath lack, with their declarations;
+[`results/AXIOMMATH_TAGS.md`](results/AXIOMMATH_TAGS.md) gives what AxiomMath provides for each
+Stacks tag the preprints cite.
 
 ## Where the subjects are
 
-One folder per subject; the sources column names the sections of the
-preprints a folder formalizes.
+One folder per subject, with the sections of the preprints it formalizes.
 
 | Folder | Subject | Sources |
 |---|---|---|
@@ -83,16 +83,5 @@ preprints a folder formalizes.
 | `Scheme/` | an older layer on Mathlib's schemes, which the library is replacing | — |
 | `Tags/` | the attribute `@[paper KEY "label"]` | — |
 
-## The three libraries
-
-The folders are shared by three root files, by what a module imports:
-
-- [`FourierMukai.lean`](FourierMukai.lean): the modules on Mathlib alone (`lake build`);
-- [`FourierMukaiSpaces.lean`](FourierMukaiSpaces.lean): the modules on AxiomMath's algebraic
-  spaces, about 6 700 AxiomMath modules (`lake build FourierMukaiSpaces`); an AxiomMath theorem
-  beyond those is a hypothesis of the module that uses it, in a file `…Inputs.lean`;
-- [`FourierMukaiFull.lean`](FourierMukaiFull.lean): the whole library, with the `…Discharge.lean`
-  modules that prove those hypotheses from AxiomMath (`lake build FourierMukaiFull`, about
-  19 000 AxiomMath modules).
-
-The results of the preprints are stated without hypotheses of this kind in `FourierMukaiFull`.
+The tiers of the library, and what is checked in each, are in
+[`results/VERIFICATION.md`](results/VERIFICATION.md).

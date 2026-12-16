@@ -61,7 +61,8 @@ theorem isIso_of_isIso_app_of_isCompactObject {Z W : AlgebraicSpaces B S hS}
     [∀ J : Type u, PreservesColimitsOfShape (Discrete J) F]
     [∀ J : Type u, PreservesColimitsOfShape (Discrete J) G] (τ : F ⟶ G)
     (hτ : ∀ E, IsCompactObject.{u} E → IsIso (τ.app E)) : IsIso τ := by
-  have := tag08F3 B S hS Z.1 Z.2
+  have := AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS Z.1
+    Z.2
   have := locallySmall_qcohDerived Z
   obtain ⟨M, hMc, hMgen⟩ :=
     exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS hZ Z hZqc hZqs

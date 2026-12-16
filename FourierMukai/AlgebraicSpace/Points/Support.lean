@@ -23,9 +23,9 @@ same point, `Lx^*E ≅ 0` iff `Ly^*E ≅ 0`.  Hence the set of `p` with `Li^*E �
 representative `i` of `p` is the set of `p` with `Li^*E ≇ 0` for *every* representative
 (`derivedFibreSupport_eq`), the set GL26's statement refers to.
 
-**The equality** `Supp(E) = {p : Li^*E ≇ 0}` itself is stated here
-(`SuppEqDerivedFibreSupportStatement`) and proved, by GL26's argument on an affine étale chart, in
-`FourierMukaiFull` (`supp_eq_derivedFibreSupport_unconditional`): GL26's proof uses
+**The equality** `Supp(E) = {p : Li^*E ≇ 0}` itself is proved, by GL26's argument on an affine
+étale chart, in `FourierMukai/AlgebraicSpace/Points/DerivedNakayamaDischarge.lean`
+(`RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport`): GL26's proof uses
 Iyengar–Lipman–Neeman, Lemma A.1 (on
 a Noetherian ring, a prime lies in the support of a complex with finitely generated cohomology iff
 the derived fibre there is nonzero), which is formalized in
@@ -55,7 +55,7 @@ argues the same way, citing its Lemma 2.15 (`lem:zero_object_via_covers`).
 
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
-`LP26.SupportEmptyInput` (through Lemma 2.14) and
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero` (through Lemma 2.14) and
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`.
 -/
 
@@ -113,9 +113,6 @@ end FieldMaps
 
 section Independence
 
-variable (hempty : LP26.SupportEmptyInput B S hS)
-
-include hempty in
 /-- If `r` dominates `x`, then `Lx^*E ≅ 0` iff `Lr^*E ≅ 0`, for `E ∈ D_qc(X)`. -/
 theorem isZero_pull_iff_of_dominates {X : AlgebraicSpaces B S hS} (E : D B S hS X)
     (hE : Dqc X E) {x r : Representative X}
@@ -129,23 +126,23 @@ theorem isZero_pull_iff_of_dominates {X : AlgebraicSpaces B S hS} (E : D B S hS 
   · intro hx
     exact (isZero_pull_obj (siteMap a) hx).of_iso e
   · intro hr
-    exact Conservative.isZero_of_isZero_pull_of_isFlat_of_isSurjective hempty (siteMap a)
+    exact Conservative.isZero_of_isZero_pull_of_isFlat_of_isSurjective (siteMap a)
         (isFlatHom_siteMap a)
       (isSurjective_siteMap a) _
         (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E
         hE) (hr.of_iso e.symm)
 
-include hempty in
 /-- **Lemma 2.9, independence of the representative**
 (`lem:support_is_cohomological_for_finite_type_cohomology`, last clause): if `x` and `y`
 represent the same point of `|X|`, then `Lx^*E ≅ 0` iff `Ly^*E ≅ 0`, for every `E ∈ D_qc(X)`.
 GL26 states it for `X` Noetherian and `E` with coherent cohomology; neither is needed. -/
+@[paper GL26 "lem:support_is_cohomological_for_finite_type_cohomology" "(last claim)"]
 theorem isZero_pull_iff_of_point_eq {X : AlgebraicSpaces B S hS} (E : D B S hS X) (hE : Dqc X E)
     {x y : Representative X} (hxy : x.point = y.point) :
     IsZero ((pull x.hom).obj E) ↔ IsZero ((pull y.hom).obj E) := by
   obtain ⟨r, hrx, hry⟩ := (FieldValuedPoint.class_eq_class_iff B S hS X.1 x y).1 hxy
-  exact (isZero_pull_iff_of_dominates hempty E hE hrx).trans
-    (isZero_pull_iff_of_dominates hempty E hE hry).symm
+  exact (isZero_pull_iff_of_dominates E hE hrx).trans
+    (isZero_pull_iff_of_dominates E hE hry).symm
 
 /-! ### The derived-fibre support -/
 
@@ -158,7 +155,6 @@ theorem exists_represents {X : AlgebraicSpaces B S hS} (p : Pts X) :
     ∃ x : Representative X, x.Represents p :=
   Quot.exists_rep p
 
-include hempty in
 /-- For `E ∈ D_qc(X)`, "`Li^*E ≇ 0` for some representative" and "for every representative" of `p`
 agree (from `isZero_pull_iff_of_point_eq`). -/
 theorem derivedFibreSupport_eq {X : AlgebraicSpaces B S hS} (E : D B S hS X) (hE : Dqc X E) :
@@ -167,25 +163,11 @@ theorem derivedFibreSupport_eq {X : AlgebraicSpaces B S hS} (E : D B S hS X) (hE
   ext p
   constructor
   · rintro ⟨x, hx, hne⟩ y hy hz
-    exact hne ((isZero_pull_iff_of_point_eq hempty E hE (hx.trans hy.symm)).2 hz)
+    exact hne ((isZero_pull_iff_of_point_eq E hE (hx.trans hy.symm)).2 hz)
   · intro h
     obtain ⟨x, hx⟩ := exists_represents p
     exact ⟨x, hx, h x hx⟩
 
 end Independence
-
-/-- **Lemma 2.9** (`lem:support_is_cohomological_for_finite_type_cohomology`), the statement (proved
-in `FourierMukaiFull`, `supp_eq_derivedFibreSupport_unconditional`; module docstring): for a
-Noetherian algebraic space
-`X` and `E ∈ D_qc(X)` all of whose cohomology sheaves are coherent, `Supp(E)` is the set of points
-`p` with `Li^*E ≇ 0` for a representative `i` of `p`. The independence of the representative is
-`isZero_pull_iff_of_point_eq` / `derivedFibreSupport_eq`. -/
-def SuppEqDerivedFibreSupportStatement (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    Prop :=
-  ∀ (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS), IsNoetherianSpace hZ X →
-    ∀ E : D B S hS X, Dqc X E →
-      (∀ j : ℤ,
-        coh X ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) j).obj E)) →
-      supp X E = derivedFibreSupport X E
 
 end RelativeFM.Spaces.Points

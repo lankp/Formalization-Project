@@ -2,6 +2,11 @@
   "challenge_module": "Preprints.GL26",
   "solution_module": "FourierMukaiTest.Comparator.GL26",
   "theorem_names": [
+    "GL26.lem_trans_is_2_cat",
+    "GL26.lem_equiv_transadj",
+    "GL26.lem_subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts_strictly_full",
+    "GL26.lem_subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts_coproducts",
+    "GL26.lem_subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts_cofactors",
     "GL26.lem_subcat_where_trinat_is_iso_is_localizing_coproducts",
     "GL26.lem_subcat_where_trinat_is_iso_is_localizing_direct_summands",
     "GL26.lem_subcat_where_trinat_is_iso_is_localizing_triangulated",
@@ -12,6 +17,7 @@
     "GL26.lem_morph_adj4",
     "GL26.rem_unit_counit_is_mate_unit",
     "GL26.rem_unit_counit_is_mate_counit",
+    "GL26.rem_mate_of_iso_needs_not_be_iso",
     "GL26.lem_taking_conjugates_is_taking_mates_twice",
     "GL26.lem_mates_double_cat_iso_identity_squares_of_horizontal_morphisms",
     "GL26.lem_mates_double_cat_iso_identity_squares_of_vertical_morphisms",
@@ -24,6 +30,7 @@
     "GL26.lem_when_mate_correspondence_preserves_isos1_inverse",
     "GL26.lem_when_mate_correspondence_preserves_isos2",
     "GL26.lem_when_mate_correspondence_preserves_isos3",
+    "GL26.remark_10_6_mate_need_not_preserve_isos",
     "GL26.lem_adj_in_trans",
     "GL26.lem_adj_in_trans_uniqueness",
     "GL26.lem_adj_in_trans_left_adjoints",
@@ -38,7 +45,12 @@
     "GL26.lem_triadjoint_iff_adjoint_left_adjoints_translation_isomorphism",
     "GL26.lem_triequiv_iff_equiv",
     "GL26.cmp_lem_units1",
-    "GL26.cmp_lem_units2"
+    "GL26.cmp_lem_units2",
+    "GL26.remark_C_2_torsor_aut_right_adjoint",
+    "GL26.remark_C_2_torsor_aut_left_adjoint",
+    "GL26.remark_C_2_actions_commute",
+    "GL26.remark_C_2_conjugates",
+    "GL26.cmp_rem_enhanced_cones"
   ],
   "permitted_axioms": [
     "propext",

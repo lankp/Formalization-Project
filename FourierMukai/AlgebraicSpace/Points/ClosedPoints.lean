@@ -23,10 +23,10 @@ spaces*:
   a quasi-separated algebraic space is affine (**Stacks 09TF**, AxiomMath's
   `isAffineHom_of_isArtinianRing`), hence quasi-affine.  GL26 uses this in the proof of
   Proposition 10.11 (2) and of Theorem 10.13, (2) ⇒ (3).
-* `ClosedPointFiniteTypeStatement` (stated here, proved in `FourierMukaiFull`,
-  `closedPointFiniteType`): every closed point of a Noetherian algebraic
-  space has a representative of finite type.  GL26 uses it in the proof of Proposition 10.11 (2)
-  ("suppose `s : Spec k ⟶ Y₁` represents `p` and is of finite type").
+* `RelativeFM.SpacesVerified.exists_representative_isFiniteTypeHom_of_isClosedPt`
+  (`FourierMukai/BaseChange/Properness/CoherentTestObjectsDischarge.lean`): every closed point of a
+  Noetherian algebraic space has a representative of finite type.  GL26 uses it in the proof of
+  Proposition 10.11 (2) ("suppose `s : Spec k ⟶ Y₁` represents `p` and is of finite type").
 
 ## Assumptions
 
@@ -56,18 +56,6 @@ theorem exists_isClosedPt_of_isClosed {hZ : B.Contains (⊤_ Scheme.{u})}
     spectralSpace_points_of_isQuasiCompactSpace_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hX.1
       hX.2.1
   exact hZc.exists_closed_singleton hne
-
-/-- **Closed points have representatives of finite type** (proved in `FourierMukaiFull`,
-`closedPointFiniteType`): every closed point
-`p` of a Noetherian algebraic space `X` has a representative `Spec k ⟶ X` of finite type.  GL26
-uses it in the proof of Proposition 10.11 (2) (`prop:descent2_closed`).  It follows from the
-closed-immersion representative of a closed point (the residual space, Stacks 06QZ, 0H1R, 0H1U),
-as in the proof of `Properness.ClosedPointResidueStatement`, a closed immersion being of finite
-type. -/
-def ClosedPointFiniteTypeStatement (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    Prop :=
-  ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}, IsNoetherianSpace hZ X →
-    ∀ p : Pts X, IsClosedPt p → ∃ x : Representative X, x.Represents p ∧ IsFiniteTypeHom x.hom
 
 /-! ### Field-valued points are quasi-affine (Stacks 09TF) -/
 

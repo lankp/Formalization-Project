@@ -21,14 +21,15 @@ CLAUDE.md, verification step 5: every hypothesis-carrying notion of the statemen
 * **`Perf`, `IsPseudoCoherent`, `D_qc`, `D^+_qc`**: the zero object has all four
   (`Perf_of_isZero`, `IsPseudoCoherent_of_isZero`, `Dqc_of_isZero`, `DplusQc_of_isZero`).
 * **Invertibility of `ρ_f`** (hypothesis of `isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso`):
-  it holds at a perfect, for instance zero, first argument (`Tag08I3PerfectInput`).
+  it holds at a perfect, for instance zero, first argument
+  (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`).
 
 The theorems below exhibit every hypothesis of
 `tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent`, `tensorSheafHomIso`,
 `isIso_qcHomPullbackMap_coheratorAdj_of_perf` and
 `isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso` at once.  Inputs used: the tagged inputs of
-the statements themselves, and `AffineQuasiSeparatedInput` (affine schemes are quasi-separated,
-`FourierMukai/AlgebraicSpace/Supported/Inputs.lean`) for the affine witness.
+the statements themselves, and Stacks 03JX (affine schemes are quasi-separated,
+`AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`) for the affine witness.
 -/
 
 noncomputable section
@@ -55,21 +56,20 @@ def zeroQc (X : AlgebraicSpaces B S hS) : (Dqc X).FullSubcategory :=
   ⟨0, Dqc_of_isZero (isZero_zero _)⟩
 
 /-- **A coherator exists on the affine space `h_{T₀}`** (quasi-compact and quasi-separated),
-from Stacks 0CR4 (`Tag0CR4Input`). -/
-theorem exists_coherator_affine (h0CR4 : Tag0CR4Input B S hS)
-    (hqs : Supported.AffineQuasiSeparatedInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+from Stacks 0CR4 (`AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`). -/
+theorem exists_coherator_affine
+    (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ Q : D B S hS (Supported.representedSpace T₀) ⥤
         (Dqc (Supported.representedSpace T₀)).FullSubcategory,
       Nonempty ((Dqc (Supported.representedSpace T₀)).ι ⊣ Q) := by
-  obtain ⟨hqc, hqs', -, -⟩ := Supported.nonVacuity_affine_univ hqs hZ T₀ hT₀
-  exact ⟨_, ⟨coheratorAdj h0CR4 hZ _ hqc hqs'⟩⟩
+  obtain ⟨hqc, hqs', -, -⟩ := Supported.nonVacuity_affine_univ hZ T₀ hT₀
+  exact ⟨_, ⟨coheratorAdj hZ _ hqc hqs'⟩⟩
 
 /-- **Non-vacuity of Lemma 2.11** (`lem:internal_hom`) with its last sentence: on every space `X`
 with a coherator, `E = L = 0` meets every hypothesis of
 `tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent`, with `R = qcHom adj E`. -/
 theorem tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity
-    (h0A8A : Tag0A8AInput B S hS)
     {Q : D B S hS X ⥤ (Dqc X).FullSubcategory} (adj : (Dqc X).ι ⊣ Q) :
     Nonempty (tensorQcRight (zeroQc X) ⊣ qcHom adj (zeroQc X)) ∧
       IsPseudoCoherent X (zeroQc X).obj ∧ DplusQc X (zeroQc X).obj ∧
@@ -77,7 +77,7 @@ theorem tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity
         sheafHomObj (zeroQc X).obj (zeroQc X).obj) :=
   ⟨⟨tensorQcRightQcHomAdj adj _⟩, IsPseudoCoherent_of_isZero (isZero_zero _),
     DplusQc_of_isZero (isZero_zero _),
-    ⟨tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent h0A8A adj _ (tensorQcRightQcHomAdj
+    ⟨tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent adj _ (tensorQcRightQcHomAdj
         adj _)
       (IsPseudoCoherent_of_isZero (isZero_zero _)) _ (DplusQc_of_isZero (isZero_zero _))⟩⟩
 
@@ -93,30 +93,28 @@ theorem tensorSheafHomIso_nonVacuity (X : AlgebraicSpaces B S hS) (M : D B S hS 
 affine (quasi-compact, quasi-separated) space `X = h_{T₀}`, with `f = 𝟙`, `E = 0` perfect and
 `G = 0`, every hypothesis of `isIso_qcHomPullbackMap_coheratorAdj_of_perf` holds and the canonical
 morphism is an isomorphism. -/
-theorem isIso_qcHomPullbackMap_coheratorAdj_of_perf_nonVacuity (h0A8A :
-    Tag0A8AInput B S hS)
-    (h08I3 : Tag08I3PerfectInput B S hS) (h0CR4 : Tag0CR4Input B S hS)
-    (hqs : Supported.AffineQuasiSeparatedInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isIso_qcHomPullbackMap_coheratorAdj_of_perf_nonVacuity
+    (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ (hqc : IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1)
       (hqs' : IsAbsolutelyQuasiSeparated B S hS hZ (Supported.representedSpace T₀).1),
       Perf (Supported.representedSpace T₀) (zeroQc _).obj ∧
-        IsIso (qcHomPullbackMap (𝟙 _) (coheratorAdj h0CR4 hZ _ hqc hqs')
-          (coheratorAdj h0CR4 hZ _ hqc hqs') (zeroQc _) (zeroQc _)) := by
-  obtain ⟨hqc, hqs', -, -⟩ := Supported.nonVacuity_affine_univ hqs hZ T₀ hT₀
+        IsIso (qcHomPullbackMap (𝟙 _) (coheratorAdj hZ _ hqc hqs')
+          (coheratorAdj hZ _ hqc hqs') (zeroQc _) (zeroQc _)) := by
+  obtain ⟨hqc, hqs', -, -⟩ := Supported.nonVacuity_affine_univ hZ T₀ hT₀
   exact ⟨hqc, hqs', Perf_of_isZero (isZero_zero _),
-    isIso_qcHomPullbackMap_coheratorAdj_of_perf h0A8A h08I3 h0CR4 hZ _ hqc hqs' hqc hqs' _ _
+    isIso_qcHomPullbackMap_coheratorAdj_of_perf hZ _ hqc hqs' hqc hqs' _ _
       (Perf_of_isZero (isZero_zero _))⟩
 
 /-- **Non-vacuity of the conditional case (2)**
 (`isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso`): for every `f` and coherators, `E = G = 0`
 is pseudo-coherent, resp. in `D^+_qc`, and `ρ_f` is invertible at `(0, 0)` (`0` is perfect,
-`Tag08I3PerfectInput`). -/
-theorem isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso_nonVacuity (h08I3 : Tag08I3PerfectInput
-    B S hS) (f : Y ⟶ X) :
+`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`). -/
+theorem isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso_nonVacuity (f : Y ⟶ X) :
     IsPseudoCoherent X (zeroQc X).obj ∧ DplusQc X (zeroQc X).obj ∧
       IsIso (sheafHomPullbackMap f (zeroQc X).obj (zeroQc X).obj) :=
   ⟨IsPseudoCoherent_of_isZero (isZero_zero _), DplusQc_of_isZero (isZero_zero _),
-    h08I3 f _ (Perf_of_isZero (isZero_zero _)) _⟩
+    AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect f _
+      (Perf_of_isZero (isZero_zero _)) _⟩
 
 end RelativeFM.Spaces

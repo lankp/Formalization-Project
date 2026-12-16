@@ -1,17 +1,29 @@
-import FourierMukai.Scheme.SchemeNeemanFiniteCoverAssembly
-import FourierMukai.Scheme.PaperTwoOpenGluing
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.Scheme.PreferredClass
+import FourierMukai.WeakApproximability.IteratedApproximation
+import FourierMukai.WeakApproximability.Shift
 
 /-!
-# Preferred-normalized supported open/closed gluing
+# Weak-approximation data along an equivalence of `t`-structures
 
-This module weakens the generator-normalization hypotheses of LP gluing from
-object equalities to isomorphisms, and the three `t`-structure equalities to
-bounded equivalences. It uses only zero-detection generation
-(`IsPaperGenerator`), never the stronger `IsGenerator` field.
+Weak-approximation data at a `t`-structure `t` induce weak-approximation data at any
+`t`-structure `t'` equivalent to `t` in Neeman's sense: the generator is unchanged and the
+approximation bound grows by the interposition bound.
 
-It rebases weak approximation data along an isomorphism of its generator and along a
-bounded equivalence of `t`-structures, and replaces the endpoint approximation packages of an
-open-endpoint setup accordingly.
+## Main definitions
+
+* `RelativeFM.SchemeOpenClosedGlueM3Smww27cuj.rebasePaperWeakApproximationDataTStructure`: the
+  rebased data.
+
+## Implementation notes
+
+The namespace is that of the older layer `FourierMukai/Scheme/`.  The target of this module is
+`FourierMukai/WeakApproximability/TStructureEquivalence.lean`, where the names follow the naming
+rules (`artifacts/scheme-usage/targets.tsv`).
 -/
 
 @[expose] public section
@@ -22,21 +34,10 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-open AlgebraicGeometry TopologicalSpace
 open RelativeFM RelativeWeakApprox RelativeWeakApprox.PaperM2
-open RelativeFM.SchemeWeakApproxStatementM1
 open RelativeFM.NeemanPreferredM6
-open RelativeWeakApprox.SchemeTwoOpenM3
 
-universe v u uZ uD uU
-
-section Rebase
-
-variable {C : Type u} [Category.{v} C] [Preadditive C]
-  [HasZeroObject C] [HasShift C ℤ]
-  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
-
-end Rebase
+universe v u
 
 section TStructureChange
 
@@ -59,21 +60,21 @@ def rebasePaperWeakApproximationDataTStructure
     { G := W.G
       t := t'
       A := W.A + N
-      A_pos := add_pos W.A_pos hN
-      G_compact := W.G_compact
-      G_paperGenerates := W.G_paperGenerates
-      G_mem_le := by
+      isWeakApproximationData.A_pos := add_pos W.A_pos hN
+      isWeakApproximationData.G_compact := W.G_compact
+      isWeakApproximationData.G_paperGenerates := W.G_paperGenerates
+      isWeakApproximationData.G_mem_le := by
         have hle := shift_aisle_inclusion h₁ (-(W.A + N))
         rw [show -N - -(W.A + N) = W.A by ring,
           show 0 - -(W.A + N) = W.A + N by ring] at hle
         exact hle W.G W.G_mem_le
-      hom_vanishing := by
+      isWeakApproximationData.hom_vanishing := by
         intro Y hY f
         have hle := shift_aisle_inclusion h₂ (W.A + N)
         rw [show 0 - (W.A + N) = -(W.A + N) by ring,
           show N - (W.A + N) = -W.A by ring] at hle
         exact W.hom_vanishing (hle Y hY) f
-      exists_triangle := by
+      isWeakApproximationData.exists_triangle := by
         intro F hF
         have hFN : W.t.le N F := h₂ F hF
         have hF0 : W.t.le 0 (F⟦N⟧) :=
@@ -116,23 +117,8 @@ def rebasePaperWeakApproximationDataTStructure
 
 end TStructureChange
 
-section EndpointReplacement
-
-variable {DZ : Type uZ} {DX : Type uD} {DU : Type uU}
-  [Category.{v} DZ] [Category.{v} DX] [Category.{v} DU]
-  [Preadditive DZ] [Preadditive DX] [Preadditive DU]
-  [HasZeroObject DZ] [HasZeroObject DX] [HasZeroObject DU]
-  [HasShift DZ ℤ] [HasShift DX ℤ] [HasShift DU ℤ]
-  [∀ (n : ℤ), (shiftFunctor DZ n).Additive]
-  [∀ (n : ℤ), (shiftFunctor DX n).Additive]
-  [∀ (n : ℤ), (shiftFunctor DU n).Additive]
-  [Pretriangulated DZ] [Pretriangulated DX] [Pretriangulated DU]
-  [CategoryTheory.IsTriangulated DZ] [CategoryTheory.IsTriangulated DX]
-  [CategoryTheory.IsTriangulated DU]
-
-end EndpointReplacement
-
 end
+
 end RelativeFM.SchemeOpenClosedGlueM3Smww27cuj
 
 #print axioms RelativeFM.SchemeOpenClosedGlueM3Smww27cuj.rebasePaperWeakApproximationDataTStructure

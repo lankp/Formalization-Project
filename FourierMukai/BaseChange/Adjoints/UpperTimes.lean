@@ -97,11 +97,12 @@ Noetherian.
 AxiomMath theorems: `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `Duality.Tag0E55Input`,
 `Mates.Tag08IRInput`, `BaseChange.CompIsoAgreeInput`, `Mates.TorIndependentOfFlatInput`,
-`LP26.QuasiCompactSourceInput`, `Supported.AffineQuasiSeparatedInput`,
+`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`,
+`AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`,
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
-`LP26.SupportEmptyInput`, `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`.  No
-new input.
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`,
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`.  No new input.
 
 ## Non-vacuity
 
@@ -172,14 +173,11 @@ def AffineBaseChange {Y X : Sp B S hS hZ} (f : Y ⟶ X) : Prop :=
 
 section Pullback
 
-variable (hsrc : LP26.QuasiCompactSourceInput B S hS)
-
-include hsrc in
 /-- The fibre product of two morphisms of `Sp` is quasi-compact and quasi-separated: its
 projection to the second factor is a base change of a quasi-compact quasi-separated morphism. -/
 theorem isQcqs_pullback {Y X U : Sp B S hS hZ} (f : Y ⟶ X) (s : U ⟶ X) :
     IsQcqs hZ (pullback f.hom s.hom) :=
-  ⟨hsrc U.obj.2 U.property.1 _
+  ⟨(AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) U.obj.2 U.property.1 _
       (isQuasiCompact_of_isPullback' (IsPullback.of_hasPullback f.hom s.hom) (isQcqsHom f).qc),
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ (pullback f.hom s.hom).2
       U.property.2
@@ -187,19 +185,19 @@ theorem isQcqs_pullback {Y X U : Sp B S hS hZ} (f : Y ⟶ X) (s : U ⟶ X) :
 
 /-- The fibre product `Y ×_X U` of two morphisms of `Sp`, as an object of `Sp`. -/
 def pullbackSp {Y X U : Sp B S hS hZ} (f : Y ⟶ X) (s : U ⟶ X) : Sp B S hS hZ :=
-  ⟨pullback f.hom s.hom, isQcqs_pullback hsrc f s⟩
+  ⟨pullback f.hom s.hom, isQcqs_pullback f s⟩
 
 /-- The first projection `Y ×_X U ⟶ Y`. -/
-def pullbackSp.fst {Y X U : Sp B S hS hZ} (f : Y ⟶ X) (s : U ⟶ X) : pullbackSp hsrc f s ⟶ Y :=
+def pullbackSp.fst {Y X U : Sp B S hS hZ} (f : Y ⟶ X) (s : U ⟶ X) : pullbackSp f s ⟶ Y :=
   ObjectProperty.homMk (pullback.fst f.hom s.hom)
 
 /-- The second projection `Y ×_X U ⟶ U`. -/
-def pullbackSp.snd {Y X U : Sp B S hS hZ} (f : Y ⟶ X) (s : U ⟶ X) : pullbackSp hsrc f s ⟶ U :=
+def pullbackSp.snd {Y X U : Sp B S hS hZ} (f : Y ⟶ X) (s : U ⟶ X) : pullbackSp f s ⟶ U :=
   ObjectProperty.homMk (pullback.snd f.hom s.hom)
 
 /-- The square of `pullbackSp` is fibered. -/
 theorem pullbackSp.isPullback {Y X U : Sp B S hS hZ} (f : Y ⟶ X) (s : U ⟶ X) :
-    IsPullback (pullbackSp.fst hsrc f s).hom (pullbackSp.snd hsrc f s).hom f.hom s.hom :=
+    IsPullback (pullbackSp.fst f s).hom (pullbackSp.snd f s).hom f.hom s.hom :=
   IsPullback.of_hasPullback f.hom s.hom
 
 end Pullback
@@ -209,11 +207,8 @@ end Pullback
 section Lemma91
 
 variable (h08IR : Tag08IRInput B S hS) (hA : CompIsoAgreeInput B S hS)
-  (hTF : TorIndependentOfFlatInput B S hS) (hsrc : LP26.QuasiCompactSourceInput B S hS)
-  (haffqs : Supported.AffineQuasiSeparatedInput B S hS)
-  (hempty : LP26.SupportEmptyInput B S hS)
+  (hTF : TorIndependentOfFlatInput B S hS)
 
-include hempty in
 /-- `Lq^*` reflects isomorphisms of `D_qc` for `q` flat and surjective (Lemma 2.14,
 `Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`), in the form used for the functors
 of `dqcPullPushData`. -/
@@ -226,12 +221,12 @@ theorem isIso_of_isIso_pull_map {X' X : Sp B S hS hZ} (q : X' ⟶ X)
     exact ⟨e.inv.hom, congrArg (fun ψ => ψ.hom) e.hom_inv_id,
       congrArg (fun ψ => ψ.hom) e.inv_hom_id⟩
   have h'' : IsIso ((Dqc X.obj).ι.map φ) :=
-    Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective hempty q.hom hq
+    Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective q.hom hq
         hqs φ.hom E.property F.property
       h'
   exact (ObjectProperty.fullyFaithfulι (Dqc X.obj)).isIso_of_isIso_map φ
 
-include h08IR hA hTF hsrc haffqs hempty in
+include h08IR hA hTF in
 /-- **Lemma 9.1** (`lem:base_change_relative_formula`, upper shriek base change), from GL26
 Lemma 2.23 and Stacks 0E5I as explicit premises.  Consider a fibered square of quasi-compact
 quasi-separated algebraic spaces `g' : Y' ⟶ Y`, `f' : Y' ⟶ S'`, `f : Y ⟶ S`, `g : S' ⟶ S` (here
@@ -254,7 +249,8 @@ theorem isIso_upperTimesBeta_app_of_etaleChartBaseChange {Y X X' Y' : Sp B S hS 
   -- an affine étale chart `s : U ⟶ X`
   obtain ⟨U₀, s₀, hU₀, hs₀, hs₀surj⟩ := exists_affine_etale_chart X.obj X.property.1
   let U : Sp B S hS hZ := ⟨yonedaSpace B S hS U₀,
-    isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hU₀).1, haffqs hZ U₀ hU₀⟩
+    isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hU₀).1,
+      (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS) hZ U₀ hU₀⟩
   let s : U ⟶ X := ObjectProperty.homMk s₀
   -- `X' ×_X U` is quasi-compact; an affine étale chart `r₀ : W ⟶ X' ×_X U`
   have sqV := IsPullback.of_hasPullback g.hom s₀
@@ -263,10 +259,12 @@ theorem isIso_upperTimesBeta_app_of_etaleChartBaseChange {Y X X' Y' : Sp B S hS 
   have hfstsurj : IsSurjective B S hS (pullback.fst g.hom s₀).hom :=
     isSurjective_of_isPullback B S hS sqV.flip hs₀surj
   have hVqc : IsQuasiCompactSpace B S hS (pullback g.hom s₀).1 :=
-    hsrc X'.obj.2 X'.property.1 _ (isQuasiCompact_of_isPullback' sqV.flip (isQcqsHom s).qc)
+    (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) X'.obj.2 X'.property.1 _
+      (isQuasiCompact_of_isPullback' sqV.flip (isQcqsHom s).qc)
   obtain ⟨W₀, r₀, hW₀, hr₀, hr₀surj⟩ := exists_affine_etale_chart (pullback g.hom s₀) hVqc
   let W : Sp B S hS hZ := ⟨yonedaSpace B S hS W₀,
-    isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hW₀).1, haffqs hZ W₀ hW₀⟩
+    isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hW₀).1,
+      (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS) hZ W₀ hW₀⟩
   let t : W ⟶ X' := ObjectProperty.homMk (r₀ ≫ pullback.fst g.hom s₀)
   let c : W ⟶ U := ObjectProperty.homMk (r₀ ≫ pullback.snd g.hom s₀)
   have htét : IsEtale B S hS t.hom.hom := isEtale_comp B S hS hr₀ hfst
@@ -275,16 +273,16 @@ theorem isIso_upperTimesBeta_app_of_etaleChartBaseChange {Y X X' Y' : Sp B S hS 
     change (r₀ ≫ pullback.fst g.hom s₀) ≫ g.hom = (r₀ ≫ pullback.snd g.hom s₀) ≫ s₀
     rw [Category.assoc, Category.assoc, pullback.condition])
   -- the base changes of `f` to `U` and of `f'` to `W`
-  let s₁ := pullbackSp.fst hsrc f s
-  let b := pullbackSp.snd hsrc f s
-  have sq₂ : IsPullback s₁.hom b.hom f.hom s.hom := pullbackSp.isPullback hsrc f s
-  let t' := pullbackSp.fst hsrc f' t
-  let fW := pullbackSp.snd hsrc f' t
-  have sq₁ : IsPullback t'.hom fW.hom f'.hom t.hom := pullbackSp.isPullback hsrc f' t
+  let s₁ := pullbackSp.fst f s
+  let b := pullbackSp.snd f s
+  have sq₂ : IsPullback s₁.hom b.hom f.hom s.hom := pullbackSp.isPullback f s
+  let t' := pullbackSp.fst f' t
+  let fW := pullbackSp.snd f' t
+  have sq₁ : IsPullback t'.hom fW.hom f'.hom t.hom := pullbackSp.isPullback f' t
   have w : (t'.hom ≫ g'.hom) ≫ f.hom = (fW.hom ≫ c.hom) ≫ s.hom := by
     have h1 : t.hom ≫ g.hom = c.hom ≫ s.hom := congrArg (fun φ => φ.hom) hbot
     rw [Category.assoc, sq.w, ← Category.assoc, sq₁.w, Category.assoc, h1, Category.assoc]
-  let a' : pullbackSp hsrc f' t ⟶ pullbackSp hsrc f s :=
+  let a' : pullbackSp f' t ⟶ pullbackSp f s :=
     ObjectProperty.homMk (pullback.lift (t'.hom ≫ g'.hom) (fW.hom ≫ c.hom) w)
   have ha'₁ : a'.hom ≫ s₁.hom = t'.hom ≫ g'.hom := pullback.lift_fst _ _ _
   have ha'₂ : a'.hom ≫ b.hom = fW.hom ≫ c.hom := pullback.lift_snd _ _ _
@@ -319,9 +317,9 @@ theorem isIso_upperTimesBeta_app_of_etaleChartBaseChange {Y X X' Y' : Sp B S hS 
     (hét g g' f' t t' fW sq hX'N (isAffineSpace_yoneda B S hS W₀ hW₀) htét sq₁ hθ₁ _)
     (haff s s₁ b c a' fW sq₂ (isAffineSpace_yoneda B S hS U₀ hU₀)
       (isAffineSpace_yoneda B S hS W₀ hW₀) sq₃ hθ₃ _)
-    (isIso_of_isIso_pull_map hempty t' ht'fl ht'surj _)
+    (isIso_of_isIso_pull_map t' ht'fl ht'surj _)
 
-include h08IR hA hTF hsrc haffqs hempty in
+include h08IR hA hTF in
 /-- **Lemma 9.1** (`lem:base_change_relative_formula`) for functors isomorphic to `f^×` and
 `(f')^×`, e.g. `f^!` and `(f')^!` for proper `f` (Lemma 2.22,
 `Duality.nonempty_upperTimes_iso_upperShriek_of_isProperHom`): the base change morphism
@@ -341,8 +339,8 @@ theorem isIso_upperTimesBeta_app_of_etaleChartBaseChange_of_iso {Y X X' Y' : Sp 
     IsIso (((dqcPullPushData hZ).pull g').map (e.inv.app E) ≫
       (upperTimesBeta h0E55 sq hθ).app E ≫
         e'.hom.app (((dqcPullPushData hZ).pull g).obj E)) := by
-  have h := isIso_upperTimesBeta_app_of_etaleChartBaseChange h0E55 h08IR hA hTF hsrc
-      haffqs hempty sq hXN
+  have h := isIso_upperTimesBeta_app_of_etaleChartBaseChange h0E55 h08IR hA hTF
+      sq hXN
     hX'N hfl hét haff hθ E
   exact @IsIso.comp_isIso _ _ _ _ _ _ _
     (Iso.isIso_hom (((dqcPullPushData hZ).pull g').mapIso (e.symm.app E)))

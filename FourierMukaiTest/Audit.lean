@@ -111,6 +111,9 @@ open RelativeFM
 #print axioms RelativeFM.Trans.forget_map₂_injective
 #print axioms RelativeFM.Trans.TwoCellData.eq_ofBicategory
 #print axioms RelativeFM.Trans.TwoCellData.ofBicategory_isOverCat
+#print axioms RelativeFM.Trans.TwoCellData.isBicategory_ofBicategory
+#print axioms RelativeFM.Trans.TwoCellData.isBicategory_of_isOverCat
+#print axioms RelativeFM.Trans.TwoCellData.existsUnique_isBicategory_isOverCat
 #print axioms RelativeFM.Trans.IsTransnatural.hcomp
 #print axioms RelativeFM.Trans.isTransAdjunction_iff
 #print axioms RelativeFM.Trans.areMates_tfae
@@ -201,6 +204,15 @@ open RelativeFM
 #print axioms RelativeFM.Bicategorical.twistLeft
 #print axioms RelativeFM.Bicategorical.twist_twistLeft
 #print axioms RelativeFM.Bicategorical.conjugateAutMulEquiv
+#print axioms RelativeFM.Bicategorical.exists_mulEquiv_aut_conjugateEquiv
+#print axioms RelativeFM.Bicategorical.existsUnique_aut_smul_eq
+#print axioms RelativeFM.Bicategorical.existsUnique_autOp_smul_eq
+#print axioms RelativeFM.Bicategorical.exists_mulAction_aut_existsUnique_smul_eq
+#print axioms RelativeFM.Bicategorical.exists_mulAction_autOp_existsUnique_smul_eq
+#print axioms RelativeFM.Bicategorical.exists_mulAction_aut_autOp_smulCommClass
+#print axioms RelativeFM.Adjunction.nonempty_iso_triangle_unit_and_counit
+#print axioms RelativeFM.not_isIso_grpCatAdj_unit_app_pEmpty
+#print axioms RelativeFM.exists_isIso_not_isIso_mate
 -- GL26 Definition B.8: `Triang` is strict and a 2-subcategory of `Trans`
 -- (`Prelim/TriangTwoCategory.lean`):
 #print axioms RelativeFM.Triang.instStrict
@@ -211,7 +223,7 @@ open RelativeFM
 #print axioms RelativeFM.Trans.CatWithTranslation.instStrict
 #print axioms RelativeFM.Trans.CatWithTranslation.forget
 #print axioms RelativeFM.Trans.CatWithTranslation.forget_map₂_injective
-#print axioms RelativeFM.Trans.CatWithTranslation.twoCellData_eq_ofBicategory
+#print axioms RelativeFM.Trans.CatWithTranslation.existsUnique_twoCellData
 #print axioms RelativeFM.Trans.CatWithTranslation.adjunctionMk
 #print axioms RelativeFM.Trans.CatWithTranslation.adjunctionHom
 #print axioms RelativeFM.Trans.CatWithTranslation.isAdjunctionInTrans_iff
@@ -275,10 +287,10 @@ open RelativeFM
 #print axioms RelativeWeakApprox.SumUniverse.Recollement.transport
 #print axioms RelativeWeakApprox.SumUniverse.inPreferredClass_iff
 #print axioms RelativeWeakApprox.SumUniverse.inPreferredClass_transport
-#print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.zeroSub_satisfiesPaperWA_univ
-#print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.zeroSub_isZero
-#print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.zeroSub_distinguished
-#print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.zeroSub_satisfiesPaperWA
+#print axioms RelativeWeakApprox.ZeroSubcategory.satisfiesPaperWA_sumUniverse
+#print axioms RelativeWeakApprox.ZeroSubcategory.isZero
+#print axioms RelativeWeakApprox.ZeroSubcategory.mem_distTriang
+#print axioms RelativeWeakApprox.ZeroSubcategory.satisfiesPaperWA
 -- Seidel–Thomas, Proposition 2.10 (the twist along a spherical object),
 -- `FourierMukai/Examples/SphericalTwist/`
 #print axioms RelativeFM.SphericalTwist.moduleEndLeft
@@ -313,6 +325,7 @@ open RelativeFM
 #print axioms DerivedCategory.hasCoproduct_of_kProjectiveResolution
 #print axioms CategoryTheory.Limits.Telescope.splitting
 #print axioms CochainComplex.isKProjective_colimit_of_splitMono
+#print axioms CategoryTheory.ObjectProperty.inverseImageιEquivalence
 -- Stacks 09SR and 09SN are discharged from AxiomMath/Stacks in the `FourierMukaiSpaces` library
 -- (not a default target, so not imported here): the `#print axioms` lines for
 -- `RelativeFM.Spaces.Stacks.{tag09SRPaper, tag09SN,
@@ -334,3 +347,10 @@ open RelativeFM
 #print axioms RelativeWeakApprox.PaperM2.GluingSetup.G_paperGenerates
 #print axioms RelativeWeakApprox.PaperM2.GluingSetup.tD_le_zero_eq_coprod
 #print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.nonempty_gluingSetup_zeroSub
+
+-- LP26 Definition 2.1 as a predicate on the triple, its monotonicity in the bound, and its
+-- non-vacuity; Setup 4.4's positive bound.
+#print axioms RelativeWeakApprox.PaperM2.IsWeakApproximationData.mono
+#print axioms RelativeWeakApprox.PaperM2.PaperWeakApproximationData.isWeakApproximationData_of_eq
+#print axioms RelativeWeakApprox.ZeroSubcategory.isWeakApproximationData
+#print axioms RelativeWeakApprox.PaperM2.GluingSetup.A_pos

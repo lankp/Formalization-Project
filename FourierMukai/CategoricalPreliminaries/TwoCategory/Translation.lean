@@ -27,10 +27,12 @@ This file formalizes, from
   - `Trans.forget : StrictPseudofunctor TransCat Cat` is the forgetful 2-functor (a strict
     pseudofunctor in Mathlib's terms);
   - `Trans.forget_map₂_injective`: it is faithful on 2-morphisms;
-  - `Trans.TwoCellData.eq_ofBicategory`: any choice of identity 2-cells, vertical composition,
-    whiskerings, associators and unitors on these 1- and 2-cells which the forgetful map
-    sends to those of `Cat` is the one of `Trans.instBicategory` (for any family of objects;
-    `Trans.CatWithTranslation.twoCellData_eq_ofBicategory` for the categories with translation).
+  - `Trans.CatWithTranslation.existsUnique_twoCellData`: there is exactly one choice of
+    identity 2-cells, vertical composition, whiskerings, associators and unitors on these 1-
+    and 2-cells which satisfies the axioms of a bicategory (`Trans.TwoCellData.IsBicategory`)
+    and which the forgetful map sends to those of `Cat` (`Trans.TwoCellData.IsOverCat`), the
+    one of `Trans.instBicategory` (`Trans.TwoCellData.existsUnique_isBicategory_isOverCat` for
+    any family of objects).
   The horizontal composite of two transnatural transformations, computed in `Cat`, is
   transnatural (`Trans.IsTransnatural.hcomp`), as in the paper's proof.
 * **Lemma B.4** (`lem:equiv_transadj`), with condition (5) stated as "`(F, ξ) ⊣ (G, ζ)` is an
@@ -51,15 +53,21 @@ This file formalizes, from
   `forget_map₂_injective`; it is the full sub-bicategory of `Trans.instBicategory`.
 
 ## Implementation notes
+* The objects, 1- and 2-morphisms of `Trans`, its bicategory structure, `CatWithTranslation`,
+  `Transadjunction` and `IsAdjunctionInTrans` are defined in
+  `FourierMukai.CategoricalPreliminaries.Defs`, since the statements of [GL26] use them; this
+  file proves their properties.
 * Objects are bundled at fixed universe levels: `TransCat.{v, u}` has underlying category in
   `Cat.{v, u}`.  Accordingly `Trans.areMates_tfae` is stated for categories `C C' : Type u` with
   morphisms in `Type v`; the universe-polymorphic form of conditions (1)–(4) and of the
   unit/counit rendering of (5) is `Trans.areMates_tfae_isTransAdjunction` (`Prelim/AppendixB.lean`).
-* "Uniquely" is stated as `Trans.TwoCellData.eq_ofBicategory`: the 1-cells, their composition and
-  identities, and the 2-cells are fixed by Definition B.1; we show that the remaining data
-  of a bicategory (identity 2-cells, vertical composition, whiskerings, associators,
-  unitors) is determined by asking the forgetful map to send it to the corresponding data
-  of `Cat`, which is the paper's argument (faithfulness on 2-morphisms).
+* "Uniquely" is stated with `Trans.TwoCellData`: the 1-cells, their composition and
+  identities, and the 2-cells are fixed by Definition B.1, and the remaining data of a
+  bicategory (identity 2-cells, vertical composition, whiskerings, associators, unitors) is
+  unique among the data satisfying the axioms of a bicategory which the forgetful map sends to
+  the corresponding data of `Cat`.  Uniqueness is the paper's argument, faithfulness on
+  2-morphisms (`Trans.TwoCellData.eq_ofBicategory`); by the same argument such data satisfies
+  the axioms (`Trans.TwoCellData.isBicategory_of_isOverCat`).
 -/
 
 @[expose] public section
@@ -71,35 +79,6 @@ namespace RelativeFM
 namespace Trans
 
 open CategoryTheory Category Functor Bicategory
-
-set_option linter.checkUnivs false in
-/-- An object of the 2-category `Trans` (GL26, Definition B.1(1), `def:cat_with_trans`): a
-category `base` with a translation endofunctor `T`, in the generality of the remark after
-Lemma B.5.  The objects of the paper, with `T` an autoequivalence, are
-`CatWithTranslation`. -/
-@[paper GL26 "def:cat_with_trans" "(1), with an arbitrary endofunctor"]
-structure TransCat where
-  /-- The underlying category. -/
-  base : Cat.{v, u}
-  /-- The translation. -/
-  T : base ⥤ base
-
-/-- **Definition B.1(2)** (`def:cat_with_trans`): a 1-morphism `(F, ξ) : (C, T) → (C', T')` of
-categories with translation is a functor `F` with `ξ : T ⋙ F ≅ F ⋙ T'` (the paper's
-`ξ : FT ≅ T'F`). -/
-@[ext, paper GL26 "def:cat_with_trans" "(2)"]
-structure Hom (X Y : TransCat.{v, u}) : Type (max u v) where
-  /-- The underlying functor. -/
-  F : X.base ⥤ Y.base
-  /-- The translation compatibility isomorphism. -/
-  ξ : X.T ⋙ F ≅ F ⋙ Y.T
-
-/-- A 2-morphism of `Trans` (GL26, Definition B.1(5)): a transnatural transformation. -/
-@[ext]
-structure Hom₂ {X Y : TransCat.{v, u}} (f g : Hom X Y) : Type (max u v) where
-  /-- The underlying natural transformation. -/
-  τ : f.F ⟶ g.F
-  transnat : IsTransnatural f.ξ g.ξ τ
 
 /-! ### Transnaturality of the operations of `Cat` -/
 
@@ -156,46 +135,10 @@ end transnat
 
 /-! ### The bicategory -/
 
-/-- The identity 1-morphism `1_{(C,T)} = (1_C, 1_T)` (GL26, Definition B.1(3)). -/
-def Hom.id (X : TransCat.{v, u}) : Hom X X := ⟨𝟭 _, idIso X.T⟩
-
-/-- The composite `(G, ζ)(F, ξ) = (GF, ζ_F · Gξ)` (GL26, Definition B.1(4)). -/
-def Hom.comp {X Y Z : TransCat.{v, u}} (f : Hom X Y) (g : Hom Y Z) : Hom X Z :=
-  ⟨f.F ⋙ g.F, compIso f.ξ g.ξ⟩
-
-instance : CategoryStruct.{max u v} TransCat.{v, u} where
-  Hom := Hom
-  id := Hom.id
-  comp := Hom.comp
-
-@[simp] lemma id_F (X : TransCat.{v, u}) : (𝟙 X : X ⟶ X).F = 𝟭 _ := rfl
-@[simp] lemma id_ξ (X : TransCat.{v, u}) : (𝟙 X : X ⟶ X).ξ = idIso X.T := rfl
-@[simp] lemma comp_F {X Y Z : TransCat.{v, u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (f ≫ g).F = f.F ⋙ g.F := rfl
-@[simp] lemma comp_ξ {X Y Z : TransCat.{v, u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (f ≫ g).ξ = compIso f.ξ g.ξ := rfl
-
-/-- 2-morphisms compose vertically as in `Cat`. -/
-instance homCategory (X Y : TransCat.{v, u}) : Category.{max u v} (X ⟶ Y) where
-  Hom f g := Hom₂ f g
-  id f := ⟨𝟙 f.F, IsTransnatural.id f.ξ⟩
-  comp α β := ⟨α.τ ≫ β.τ, α.transnat.comp β.transnat⟩
-
 @[ext]
 lemma hom₂_ext {X Y : TransCat.{v, u}} {f g : X ⟶ Y} {α β : f ⟶ g} (h : α.τ = β.τ) :
     α = β :=
   Hom₂.ext h
-
-@[simp] lemma id_τ {X Y : TransCat.{v, u}} (f : X ⟶ Y) : (𝟙 f : f ⟶ f).τ = 𝟙 f.F := rfl
-@[simp] lemma comp_τ {X Y : TransCat.{v, u}} {f g h : X ⟶ Y} (α : f ⟶ g) (β : g ⟶ h) :
-    (α ≫ β).τ = α.τ ≫ β.τ := rfl
-
-/-- Build an isomorphism of 1-morphisms of `Trans` from a natural isomorphism with
-transnatural `hom`. -/
-def isoMk {X Y : TransCat.{v, u}} {f g : X ⟶ Y} (e : f.F ≅ g.F)
-    (he : IsTransnatural f.ξ g.ξ e.hom) : f ≅ g where
-  hom := ⟨e.hom, he⟩
-  inv := ⟨e.inv, he.inv⟩
 
 @[simp] lemma isoMk_hom_τ {X Y : TransCat.{v, u}} {f g : X ⟶ Y} (e : f.F ≅ g.F)
     (he : IsTransnatural f.ξ g.ξ e.hom) : (isoMk e he).hom.τ = e.hom := rfl
@@ -214,35 +157,6 @@ lemma leftUnitor_transnat {X Y : TransCat.{v, u}} (f : X ⟶ Y) :
 lemma rightUnitor_transnat {X Y : TransCat.{v, u}} (f : X ⟶ Y) :
     IsTransnatural (f ≫ 𝟙 Y).ξ f.ξ (Functor.rightUnitor f.F).hom := by
   intro c; simp
-
-/-- **Lemma B.2** (`lem:trans_is_2-cat`), existence: the bicategory `Trans`.  1-cells and
-their composition are those of Definition B.1; 2-cells are transnatural transformations,
-and all 2-cell operations (identities, vertical composition, whiskerings, associators,
-unitors) are computed in `Cat`.
-
-This is the form for arbitrary endofunctors `T` (GL26, the remark after Lemma B.5); the
-2-category of the statement, on the objects with `T` an autoequivalence, is the full
-sub-bicategory `CatWithTranslation.instBicategory`. -/
-@[paper GL26 "lem:trans_is_2-cat" "arbitrary endofunctors"]
-instance instBicategory : Bicategory.{max u v, max u v} TransCat.{v, u} where
-  homCategory := homCategory
-  whiskerLeft f _ _ η := ⟨Functor.whiskerLeft f.F η.τ, IsTransnatural.whiskerLeft f.ξ η.transnat⟩
-  whiskerRight η h := ⟨Functor.whiskerRight η.τ h.F, η.transnat.whiskerRight h.ξ⟩
-  associator f g h := isoMk (Functor.associator f.F g.F h.F) (associator_transnat f g h)
-  leftUnitor f := isoMk (Functor.leftUnitor f.F) (leftUnitor_transnat f)
-  rightUnitor f := isoMk (Functor.rightUnitor f.F) (rightUnitor_transnat f)
-  whiskerLeft_id := by intros; apply Hom₂.ext; ext; simp
-  whiskerLeft_comp := by intros; apply Hom₂.ext; ext; simp
-  id_whiskerLeft := by intros; apply Hom₂.ext; ext; simp [isoMk]
-  comp_whiskerLeft := by intros; apply Hom₂.ext; ext; simp [isoMk]
-  id_whiskerRight := by intros; apply Hom₂.ext; ext; simp
-  comp_whiskerRight := by intros; apply Hom₂.ext; ext; simp
-  whiskerRight_id := by intros; apply Hom₂.ext; ext; simp [isoMk]
-  whiskerRight_comp := by intros; apply Hom₂.ext; ext; simp [isoMk]
-  whisker_assoc := by intros; apply Hom₂.ext; ext; simp [isoMk]
-  whisker_exchange := by intros; apply Hom₂.ext; ext; simp
-  pentagon := by intros; apply Hom₂.ext; ext; simp [isoMk]
-  triangle := by intros; apply Hom₂.ext; ext; simp [isoMk]
 
 @[simp] lemma whiskerLeft_τ {X Y Z : TransCat.{v, u}} (f : X ⟶ Y) {g h : Y ⟶ Z} (η : g ⟶ h) :
     (f ◁ η).τ = Functor.whiskerLeft f.F η.τ := rfl
@@ -334,61 +248,7 @@ theorem forget_map₂_injective {X Y : TransCat.{v, u}} (f g : X ⟶ Y) :
 
 section Uniqueness
 
-variable {ι : Type*} (F : ι → TransCat.{v, u})
-
-/-- The data of a bicategory on a family `F : ι → TransCat` of objects of `Trans` beyond its
-1-cells (with their composition and identities, Definition B.1(2)–(4)) and its 2-cells
-(transnatural transformations, Definition B.1(5)): identity 2-cells, vertical composition,
-whiskerings, associators and unitors (with their inverses). -/
-@[ext]
-structure TwoCellData where
-  /-- identity 2-cells -/
-  id₂ : ∀ {X Y : ι} (f : F X ⟶ F Y), Hom₂ f f
-  /-- vertical composition -/
-  vcomp : ∀ {X Y : ι} {f g h : F X ⟶ F Y}, Hom₂ f g → Hom₂ g h → Hom₂ f h
-  /-- left whiskering -/
-  whiskerLeft : ∀ {X Y Z : ι} (f : F X ⟶ F Y) {g h : F Y ⟶ F Z},
-    Hom₂ g h → Hom₂ (f ≫ g) (f ≫ h)
-  /-- right whiskering -/
-  whiskerRight : ∀ {X Y Z : ι} {f g : F X ⟶ F Y}, Hom₂ f g → ∀ h : F Y ⟶ F Z,
-    Hom₂ (f ≫ h) (g ≫ h)
-  /-- associator -/
-  assocHom : ∀ {W X Y Z : ι} (f : F W ⟶ F X) (g : F X ⟶ F Y) (h : F Y ⟶ F Z),
-    Hom₂ ((f ≫ g) ≫ h) (f ≫ g ≫ h)
-  /-- inverse associator -/
-  assocInv : ∀ {W X Y Z : ι} (f : F W ⟶ F X) (g : F X ⟶ F Y) (h : F Y ⟶ F Z),
-    Hom₂ (f ≫ g ≫ h) ((f ≫ g) ≫ h)
-  /-- left unitor -/
-  leftUnitorHom : ∀ {X Y : ι} (f : F X ⟶ F Y), Hom₂ (𝟙 (F X) ≫ f) f
-  /-- inverse left unitor -/
-  leftUnitorInv : ∀ {X Y : ι} (f : F X ⟶ F Y), Hom₂ f (𝟙 (F X) ≫ f)
-  /-- right unitor -/
-  rightUnitorHom : ∀ {X Y : ι} (f : F X ⟶ F Y), Hom₂ (f ≫ 𝟙 (F Y)) f
-  /-- inverse right unitor -/
-  rightUnitorInv : ∀ {X Y : ι} (f : F X ⟶ F Y), Hom₂ f (f ≫ 𝟙 (F Y))
-
-variable {F}
-
-/-- The 2-cell data of `TwoCellData` is sent by the forgetful assignment to the
-corresponding data of `Cat` (`Cat.bicategory`: identities, vertical composition and
-whiskerings of natural transformations, and `Functor.associator`, `Functor.leftUnitor`,
-`Functor.rightUnitor`). -/
-def TwoCellData.IsOverCat (D : TwoCellData F) : Prop :=
-  (∀ {X Y : ι} (f : F X ⟶ F Y), (D.id₂ f).τ = 𝟙 f.F) ∧
-  (∀ {X Y : ι} {f g h : F X ⟶ F Y} (α : Hom₂ f g) (β : Hom₂ g h),
-    (D.vcomp α β).τ = α.τ ≫ β.τ) ∧
-  (∀ {X Y Z : ι} (f : F X ⟶ F Y) {g h : F Y ⟶ F Z} (β : Hom₂ g h),
-    (D.whiskerLeft f β).τ = Functor.whiskerLeft f.F β.τ) ∧
-  (∀ {X Y Z : ι} {f g : F X ⟶ F Y} (α : Hom₂ f g) (h : F Y ⟶ F Z),
-    (D.whiskerRight α h).τ = Functor.whiskerRight α.τ h.F) ∧
-  (∀ {W X Y Z : ι} (f : F W ⟶ F X) (g : F X ⟶ F Y) (h : F Y ⟶ F Z),
-    (D.assocHom f g h).τ = (Functor.associator f.F g.F h.F).hom ∧
-      (D.assocInv f g h).τ = (Functor.associator f.F g.F h.F).inv) ∧
-  (∀ {X Y : ι} (f : F X ⟶ F Y),
-    (D.leftUnitorHom f).τ = (Functor.leftUnitor f.F).hom ∧
-      (D.leftUnitorInv f).τ = (Functor.leftUnitor f.F).inv ∧
-      (D.rightUnitorHom f).τ = (Functor.rightUnitor f.F).hom ∧
-      (D.rightUnitorInv f).τ = (Functor.rightUnitor f.F).inv)
+variable {ι : Type*} {F : ι → TransCat.{v, u}}
 
 variable (F) in
 /-- The 2-cell data of the bicategory `Trans.instBicategory`, on the family `F`. -/
@@ -409,15 +269,9 @@ lemma TwoCellData.ofBicategory_isOverCat : (TwoCellData.ofBicategory F).IsOverCa
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intros <;> (try refine ⟨?_, ?_, ?_, ?_⟩) <;>
     (try refine ⟨?_, ?_⟩) <;> rfl
 
-/-- **Lemma B.2** (`lem:trans_is_2-cat`), uniqueness, for a family `F : ι → TransCat` of
-categories with an endofunctor: the 1-cells, their composition and identities, and the 2-cells
-being those of Definition B.1, there is exactly one choice of the remaining data of a
-2-category (identity 2-cells, vertical composition, whiskerings, associators, unitors) which
-the forgetful assignment to `Cat` sends to the data of `Cat`, namely that of
-`Trans.instBicategory`.  As in the paper, this is faithfulness of the forgetful assignment on
-2-morphisms.  The statement of the paper is the case of the family of categories with
-translation, `CatWithTranslation.twoCellData_eq_ofBicategory`. -/
-@[paper GL26 "lem:trans_is_2-cat" "uniqueness, arbitrary endofunctors"]
+/-- 2-cell data on a family `F : ι → TransCat` which the forgetful assignment sends to the data
+of `Cat` is the data of `Trans.instBicategory`: the forgetful assignment is faithful on
+2-morphisms. -/
 theorem TwoCellData.eq_ofBicategory (D : TwoCellData F) (hD : D.IsOverCat) :
     D = TwoCellData.ofBicategory F := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hD
@@ -432,6 +286,54 @@ theorem TwoCellData.eq_ofBicategory (D : TwoCellData F) (hD : D.IsOverCat) :
   · funext X Y f; exact Hom₂.ext (h6 f).2.1
   · funext X Y f; exact Hom₂.ext (h6 f).2.2.1
   · funext X Y f; exact Hom₂.ext (h6 f).2.2.2
+
+variable (F) in
+/-- The 2-cell data of `Trans.instBicategory` satisfies the axioms of a bicategory. -/
+theorem TwoCellData.isBicategory_ofBicategory : (TwoCellData.ofBicategory F).IsBicategory where
+  id_vcomp := by intros; apply id_comp
+  vcomp_id := by intros; apply comp_id
+  vcomp_assoc := by intros; apply assoc
+  whiskerLeft_id := by intros; apply Bicategory.whiskerLeft_id
+  whiskerLeft_comp := by intros; apply Bicategory.whiskerLeft_comp
+  id_whiskerLeft := by intros; apply Bicategory.id_whiskerLeft
+  comp_whiskerLeft := by intros; apply Bicategory.comp_whiskerLeft
+  id_whiskerRight := by intros; apply Bicategory.id_whiskerRight
+  comp_whiskerRight := by intros; apply Bicategory.comp_whiskerRight
+  whiskerRight_id := by intros; apply Bicategory.whiskerRight_id
+  whiskerRight_comp := by intros; apply Bicategory.whiskerRight_comp
+  whisker_assoc := by intros; apply Bicategory.whisker_assoc
+  whisker_exchange := by intros; apply Bicategory.whisker_exchange
+  pentagon := by intros; apply Bicategory.pentagon
+  triangle := by intros; apply Bicategory.triangle
+  assocHom_assocInv := by intros; apply Iso.hom_inv_id
+  assocInv_assocHom := by intros; apply Iso.inv_hom_id
+  leftUnitorHom_leftUnitorInv := by intros; apply Iso.hom_inv_id
+  leftUnitorInv_leftUnitorHom := by intros; apply Iso.inv_hom_id
+  rightUnitorHom_rightUnitorInv := by intros; apply Iso.hom_inv_id
+  rightUnitorInv_rightUnitorHom := by intros; apply Iso.inv_hom_id
+
+/-- 2-cell data on objects of `Trans` which the forgetful assignment sends to the data of `Cat`
+satisfies the axioms of a bicategory: by faithfulness on 2-morphisms, it is the data of
+`Trans.instBicategory`. -/
+theorem TwoCellData.isBicategory_of_isOverCat (D : TwoCellData F) (hD : D.IsOverCat) :
+    D.IsBicategory :=
+  D.eq_ofBicategory hD ▸ TwoCellData.isBicategory_ofBicategory F
+
+variable (F) in
+/-- **Lemma B.2** (`lem:trans_is_2-cat`), for a family `F : ι → TransCat` of categories with an
+endofunctor: the 1-cells, their composition and identities, and the 2-cells being those of
+Definition B.1, there is exactly one choice of the remaining data of a 2-category (identity
+2-cells, vertical composition, whiskerings, associators, unitors) which satisfies the axioms of
+a bicategory and which the forgetful assignment to `Cat` sends to the data of `Cat`, namely that
+of `Trans.instBicategory`.  As in the paper, uniqueness is faithfulness of the forgetful
+assignment on 2-morphisms.  The statement of the paper is the case of the family of categories
+with translation, `CatWithTranslation.existsUnique_twoCellData`. -/
+@[paper GL26 "lem:trans_is_2-cat" "uniqueness, arbitrary endofunctors"]
+theorem TwoCellData.existsUnique_isBicategory_isOverCat :
+    ∃! D : TwoCellData F, D.IsBicategory ∧ D.IsOverCat :=
+  ⟨TwoCellData.ofBicategory F,
+    ⟨TwoCellData.isBicategory_ofBicategory F, TwoCellData.ofBicategory_isOverCat F⟩,
+    fun D hD ↦ D.eq_ofBicategory hD.2⟩
 
 end Uniqueness
 
@@ -487,15 +389,6 @@ theorem isTransAdjunction_iff (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.F ⊣ g.F) :
       rw [hc] at this
       exact this
 
-/-- The category with translation `(C, T)` as an object of `Trans`. -/
-abbrev TransCat.of (C : Type u) [Category.{v} C] (T : C ⥤ C) : TransCat.{v, u} :=
-  ⟨Cat.of C, T⟩
-
-/-- The 1-morphism `(F, ξ) : (C, T) → (C', T')` of `Trans`. -/
-abbrev Hom.of {C C' : Type u} [Category.{v} C] [Category.{v} C'] {T : C ⥤ C} {T' : C' ⥤ C'}
-    (F : C ⥤ C') (ξ : T ⋙ F ≅ F ⋙ T') : TransCat.of C T ⟶ TransCat.of C' T' :=
-  ⟨F, ξ⟩
-
 section B4
 
 variable {C C' : Type u} [Category.{v} C] [Category.{v} C'] {T : C ⥤ C} {T' : C' ⥤ C'}
@@ -532,26 +425,7 @@ end B4
 
 /-! ### The 2-category of the paper: translations are autoequivalences -/
 
-set_option linter.checkUnivs false in
-/-- **Definition B.1(1)** (`def:cat_with_trans`): a **category with translation** is a category
-equipped with an autoequivalence `T`. -/
-@[paper GL26 "def:cat_with_trans" "(1)"]
-structure CatWithTranslation where
-  /-- The underlying category with its translation. -/
-  toTransCat : TransCat.{v, u}
-  [isEquivalence : toTransCat.T.IsEquivalence]
-
-attribute [instance] CatWithTranslation.isEquivalence
-
 namespace CatWithTranslation
-
-/-- **Lemma B.2** (`lem:trans_is_2-cat`): categories with translation, their 1-morphisms and the
-transnatural transformations form a 2-category `Trans`: the full sub-bicategory (Mathlib's
-`InducedBicategory`) of `Trans.instBicategory` on the objects whose translation is an
-autoequivalence. -/
-@[paper GL26 "lem:trans_is_2-cat"]
-instance instBicategory : Bicategory.{max u v, max u v} CatWithTranslation.{v, u} :=
-  inferInstanceAs (Bicategory (InducedBicategory TransCat.{v, u} toTransCat))
 
 /-- **Lemma B.2** (`lem:trans_is_2-cat`): `Trans` is a strict 2-category. -/
 @[paper GL26 "lem:trans_is_2-cat" "(strict)"]
@@ -575,26 +449,24 @@ theorem forget_map₂_injective {X Y : CatWithTranslation.{v, u}} (f g : X ⟶ Y
   apply InducedBicategory.hom₂_ext
   exact Trans.forget_map₂_injective _ _ h
 
-/-- **Lemma B.2** (`lem:trans_is_2-cat`), uniqueness: categories with translation, their
-1-morphisms with their composition and identities, and the transnatural transformations being
-those of Definition B.1, there is exactly one choice of the remaining data of a 2-category
-(identity 2-cells, vertical composition, whiskerings, associators, unitors) which the forgetful
-assignment `Trans → Cat` sends to the data of `Cat`: that of `Trans.instBicategory` on the
-categories with translation, which is the data of `CatWithTranslation.instBicategory`
-(`InducedBicategory`). -/
+/-- **Lemma B.2** (`lem:trans_is_2-cat`): categories with translation, their 1-morphisms with
+their composition and identities, and the transnatural transformations being those of
+Definition B.1, there is exactly one choice of the remaining data of a 2-category (identity
+2-cells, vertical composition, whiskerings, associators, unitors) which satisfies the axioms of
+a bicategory and which the forgetful assignment `Trans → Cat` sends to the data of `Cat`: that of
+`Trans.instBicategory` on the categories with translation, which is the data of
+`CatWithTranslation.instBicategory` (`InducedBicategory`).
+
+Source statement: "Categories with translation along with the data from
+Definition B.1 assemble uniquely into a $2$-category $\mathbf{Trans}$ such that
+$\mathbf{Trans}\to \mathbf{Cat}$ is a $2$-functor."  The 2-functor is strict
+(`CatWithTranslation.forget`), as the paper's proof takes the operations of `Cat`. -/
 @[paper GL26 "lem:trans_is_2-cat" "(uniqueness)"]
-theorem twoCellData_eq_ofBicategory (D : TwoCellData toTransCat.{v, u}) (hD : D.IsOverCat) :
-    D = TwoCellData.ofBicategory toTransCat :=
-  D.eq_ofBicategory hD
+theorem existsUnique_twoCellData :
+    ∃! D : TwoCellData toTransCat.{v, u}, D.IsBicategory ∧ D.IsOverCat :=
+  TwoCellData.existsUnique_isBicategory_isOverCat toTransCat
 
 variable {X Y : CatWithTranslation.{v, u}}
-
-/-- **Definition B.3(1)** (`def:transadjunction`): a **transadjunction** `f ⊣ g` is an
-adjunction in the 2-category `Trans` (Mathlib's `Bicategory.Adjunction` in
-`CatWithTranslation.instBicategory`). -/
-@[paper GL26 "def:transadjunction" "(1)"]
-abbrev Transadjunction (f : X ⟶ Y) (g : Y ⟶ X) :=
-  Bicategory.Adjunction f g
 
 /-- **Definition B.3(2)** (`def:transadjunction`): a **transequivalence** between `X` and `Y` is
 an equivalence in the 2-category `Trans` (Mathlib's `Bicategory.Equivalence` in
@@ -621,32 +493,17 @@ def adjunctionHom {f : X ⟶ Y} {g : Y ⟶ X} (A : Transadjunction f g) :
   left_triangle := congrArg InducedBicategory.Hom₂.hom A.left_triangle
   right_triangle := congrArg InducedBicategory.Hom₂.hom A.right_triangle
 
-/-- Condition (5) of **Lemma B.4** (`lem:equiv_transadj`): `(F, ξ) ⊣ (G, ζ)` is an adjunction in
-the 2-category `Trans` whose unit and counit are the unit `η` and counit `ε` of the given
-adjunction `adj : F ⊣ G` in `Cat`. -/
-def IsAdjunctionInTrans (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.hom.F ⊣ g.hom.F) : Prop :=
-  ∃ A : Transadjunction f g, A.unit.hom.τ = adj.unit ∧ A.counit.hom.τ = adj.counit
-
 /-- Being an adjunction in the 2-category `Trans` of the paper with given unit and counit is the
 same as being one in `Trans.instBicategory`, of which it is a full sub-2-category. -/
 theorem isAdjunctionInTrans_iff (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.hom.F ⊣ g.hom.F) :
     IsAdjunctionInTrans f g adj ↔ Trans.IsAdjunctionInTrans f.hom g.hom adj :=
   ⟨fun ⟨A, hu, hc⟩ => ⟨adjunctionHom A, hu, hc⟩, fun ⟨A, hu, hc⟩ => ⟨adjunctionMk A, hu, hc⟩⟩
 
-/-- The category with translation `(C, T)`. -/
-abbrev of (C : Type u) [Category.{v} C] (T : C ⥤ C) [T.IsEquivalence] :
-    CatWithTranslation.{v, u} where
-  toTransCat := TransCat.of C T
-
 section B4
 
 variable {C C' : Type u} [Category.{v} C] [Category.{v} C'] {T : C ⥤ C} {T' : C' ⥤ C'}
   [T.IsEquivalence] [T'.IsEquivalence] {F : C ⥤ C'} {G : C' ⥤ C} (adj : F ⊣ G)
   (ξ : T ⋙ F ≅ F ⋙ T') (ζ : T' ⋙ G ≅ G ⋙ T)
-
-/-- The 1-morphism `(F, ξ) : (C, T) → (C', T')` of categories with translation. -/
-abbrev homOf (F : C ⥤ C') (ξ : T ⋙ F ≅ F ⋙ T') : of C T ⟶ of C' T' :=
-  InducedBicategory.mkHom (Trans.Hom.of F ξ)
 
 /-- **Lemma B.4** (`lem:equiv_transadj`).  Let `(F, ξ) : (C, T) → (C', T')` and
 `(G, ζ) : (C', T') → (C, T)` be functors of categories with translation and `adj : F ⊣ G` an

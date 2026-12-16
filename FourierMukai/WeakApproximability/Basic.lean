@@ -168,4 +168,35 @@ structure WeakApproximationData (C : Type u) [Category.{v} C] [Preadditive C]
     ∃ (E D : C) (f : E ⟶ F) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧),
       Triangle.mk f g h ∈ distTriang C ∧ envelope G (-A) A E ∧ t.le (-1) D
 
+namespace PaperM2.PaperWeakApproximationData
+
+/-! ### The conditions of weak approximation data, as projections -/
+
+variable (W : PaperWeakApproximationData C)
+
+/-- The bound `A` of weak approximation data is positive. -/
+theorem A_pos : 0 < W.A := W.isWeakApproximationData.A_pos
+
+/-- The generator of weak approximation data is compact. -/
+theorem G_compact : IsCompactAb W.G := W.isWeakApproximationData.G_compact
+
+/-- The shifts of the generator of weak approximation data detect zero objects. -/
+theorem G_paperGenerates : IsPaperGenerator W.G := W.isWeakApproximationData.G_paperGenerates
+
+/-- Condition (1) of Definition 2.1, first half: `G ∈ T^{≤A}`. -/
+theorem G_mem_le : W.t.le W.A W.G := W.isWeakApproximationData.G_mem_le
+
+/-- Condition (1) of Definition 2.1, second half: `Hom(G, T^{≤-A}) = 0`. -/
+theorem hom_vanishing {Y : C} (hY : W.t.le (-W.A) Y) (f : W.G ⟶ Y) : f = 0 :=
+  W.isWeakApproximationData.hom_vanishing hY f
+
+/-- Condition (2) of Definition 2.1: every `F ∈ T^{≤0}` admits a distinguished triangle
+`E → F → D → E[1]` with `E ∈ ⟨G⟩^[-A,A]` and `D ∈ T^{≤-1}`. -/
+theorem exists_triangle (F : C) (hF : W.t.le 0 F) :
+    ∃ (E D : C) (f : E ⟶ F) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧),
+      Triangle.mk f g h ∈ distTriang C ∧ envelope W.G (-W.A) W.A E ∧ W.t.le (-1) D :=
+  W.isWeakApproximationData.exists_triangle F hF
+
+end PaperM2.PaperWeakApproximationData
+
 end RelativeWeakApprox

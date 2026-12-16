@@ -108,16 +108,10 @@ theorem isRelPerfOver_of_isEquivalenceOn_dqc_unconditional (hZ : B.Contains (⊤
   Openness.isRelPerfOver_of_isEquivalenceOn_dqc (h14 :=
       Section6.isRelativelyPerfect_iff_transformOver_preserves_unconditional (B := B) (S := S) (hS
           := hS))
-    (h61 := Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero (tag08F3 B S hS) (supportedDirectSums B S
-        hS)
-      (tag0GFD B S hS) (stepInputs B S hS) (perfectQcohSupported B S hS)
-      (supportTriangulated B S hS))
-    (hpush := properPushforwardMinusCoh B S hS) (h09M8 := tag09M8 B S hS)
-    (hsuppT := supportTriangulated B S hS) (h0AEC := tag0AEC B S hS) (h0AED := tag0AED B S hS)
-    (h08H4 := pseudoCoherentPullback B S hS) (h08IK := tag08IK B S hS)
-    (h08IKp := properness08IK B S hS) (hPq := perfectQcoh B S hS) (h08HP := tag08HP B S hS)
-    (h073B := tag073B B S hS)
-    (hqcs := openSubspaceQuasiCompact B S hS) (hiso := coherentOfIso B S hS)
+    (h61 := Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero)
+    (hpush := properPushforwardMinusCoh B S hS)
+    (h08H4 := pseudoCoherentPullback B S hS)
+    (h08IKp := properness08IK B S hS)
     (hle := tensorIsLE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
     (hN := properNoetherian B S hS) (hGEt := perfectTensorGE B S hS)
     (hLEt := perfectTensorLE B S hS) (hO := structureSheafQcoh B S hS) (hZ := hZ) f₁ f₂ hS' hf₁ hf₂

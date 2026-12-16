@@ -66,10 +66,10 @@ include hZ in
 /-- A morphism `Spec ℓ ⟶ Spec k` of field spectra is quasi-affine: it is a representative of a
 point of the quasi-separated space `Spec k`, hence affine (Stacks 09TF,
 `Representative.isQuasiAffineHom_hom`). -/
-theorem isQuasiAffineHom_fieldMap (hqs : Supported.AffineQuasiSeparatedInput B S hS)
+theorem isQuasiAffineHom_fieldMap
     {x r : Representative X} (a : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1) :
     IsQuasiAffineHom (fieldMap a) := by
-  have h := Representative.isQuasiAffineHom_hom (isNoetherianSpace_space hqs hZ x).2.1
+  have h := Representative.isQuasiAffineHom_hom (isNoetherianSpace_space hZ x).2.1
     (ofHom (hk := r.contained) (σ := r.toBase) (fieldMap a))
   rwa [hom_ofHom] at h
 

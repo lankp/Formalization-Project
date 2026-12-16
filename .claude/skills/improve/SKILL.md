@@ -132,4 +132,4 @@ Check for "unused variable" warnings and remove the parameter + all caller argum
 
 - **Semicolon joins in multiline proofs** — banned antipattern.
 - **`grind`** — rarely closes goals with `zpow`, `Even`/`Odd`, or cast arithmetic.
-- **Category-theoretic boilerplate** — naturality squares, mates and shifts resist compression without new API (AGENTS.md, "Repetition Means Missing API"): add the lemma instead of golfing each proof.
+- **Category-theoretic boilerplate** — naturality squares, mates and shifts resist compression without new API (AGENTS.md, "Statements and definitions"): add the lemma instead of golfing each proof.

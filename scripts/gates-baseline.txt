@@ -47,7 +47,6 @@ header	FourierMukai/AlgebraicSpace/Functors.lean	1
 header	FourierMukai/AlgebraicSpace/InternalHom/Basic.lean	1
 header	FourierMukai/AlgebraicSpace/InternalHom/Coherence.lean	1
 header	FourierMukai/AlgebraicSpace/InternalHom/Discharge.lean	1
-header	FourierMukai/AlgebraicSpace/InternalHom/Inputs.lean	1
 header	FourierMukai/AlgebraicSpace/InternalHom/NonVacuity.lean	1
 header	FourierMukai/AlgebraicSpace/InternalHom/Pullback.lean	1
 header	FourierMukai/AlgebraicSpace/InternalHom/PullbackDischarge.lean	1
@@ -66,9 +65,7 @@ header	FourierMukai/AlgebraicSpace/Points/Support.lean	1
 header	FourierMukai/AlgebraicSpace/Supported/CompactGeneration.lean	1
 header	FourierMukai/AlgebraicSpace/Supported/Detecting.lean	1
 header	FourierMukai/AlgebraicSpace/Supported/DetectingDischarge.lean	1
-header	FourierMukai/AlgebraicSpace/Supported/DetectingInputs.lean	1
 header	FourierMukai/AlgebraicSpace/Supported/Discharge.lean	1
-header	FourierMukai/AlgebraicSpace/Supported/Inputs.lean	1
 header	FourierMukai/AlgebraicSpace/Supported/NeemanAbstract.lean	1
 header	FourierMukai/AlgebraicSpace/Supported/Preferred.lean	1
 header	FourierMukai/AlgebraicSpace/Supported/StandardTStructure.lean	1
@@ -451,7 +448,6 @@ header	FourierMukai/Scheme/NeemanPreferred.lean	1
 header	FourierMukai/Scheme/NeemanSmallAisleGenerationM3.lean	1
 header	FourierMukai/Scheme/NeemanSmallApproximationM3.lean	1
 header	FourierMukai/Scheme/OpenClosedCompletion.lean	1
-header	FourierMukai/Scheme/OpenClosedGlue.lean	1
 header	FourierMukai/Scheme/OpenImmersion.lean	1
 header	FourierMukai/Scheme/PaperGeneratorM5.lean	1
 header	FourierMukai/Scheme/PaperTwoOpenGluing.lean	1
@@ -500,8 +496,6 @@ header	FourierMukai/WeakApproximability/AlgebraicSpace/Coherence.lean	1
 header	FourierMukai/WeakApproximability/AlgebraicSpace/CoherenceDischarge.lean	1
 header	FourierMukai/WeakApproximability/AlgebraicSpace/Discharge.lean	1
 header	FourierMukai/WeakApproximability/AlgebraicSpace/HomVanishing.lean	1
-header	FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean	1
-header	FourierMukai/WeakApproximability/AlgebraicSpace/InputsDischarge.lean	1
 header	FourierMukai/WeakApproximability/AlgebraicSpace/LocallySmall.lean	1
 header	FourierMukai/WeakApproximability/AlgebraicSpace/NonVacuity.lean	1
 header	FourierMukai/WeakApproximability/AlgebraicSpace/OpenPushforward.lean	1
@@ -593,7 +587,7 @@ warning:module-system-import	FourierMukai/BaseChange/Adjoints/MonoidalMate.lean	
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/CellApproximation.lean	1
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/CompactObjects.lean	6
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Coproduct.lean	2
-warning:module-system-import	FourierMukai/CategoricalPreliminaries/Defs.lean	9
+warning:module-system-import	FourierMukai/CategoricalPreliminaries/Defs.lean	10
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnits.lean	6
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnitsBicategory.lean	1
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Mates/BaseChange.lean	1
@@ -601,6 +595,7 @@ warning:module-system-import	FourierMukai/CategoricalPreliminaries/Mates/Basic.l
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Mates/Bicategory.lean	1
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Mates/Calculus.lean	2
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Mates/Double.lean	4
+warning:module-system-import	FourierMukai/CategoricalPreliminaries/Mates/NonInvertibleMate.lean	1
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Thickness.lean	2
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Triangulated.lean	2
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/TwoCategory/Transadjunction.lean	2
@@ -625,6 +620,7 @@ warning:module-system-import	FourierMukai/ForMathlib/Algebra/Homology/Embedding/
 warning:module-system-import	FourierMukai/ForMathlib/Algebra/Homology/HomotopyCategory/KProjective.lean	3
 warning:module-system-import	FourierMukai/ForMathlib/Algebra/Homology/HomotopyCategory/MappingCone.lean	2
 warning:module-system-import	FourierMukai/ForMathlib/Algebra/Homology/HomotopyCategory/Telescope.lean	2
+warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/ObjectProperty/Equivalence.lean	2
 warning:module-system-import	FourierMukai/IntegralTransform/Kernels/Basic.lean	1
 warning:module-system-import	FourierMukai/Mates/CommShiftTwoRestriction.lean	2
 warning:module-system-import	FourierMukai/Mates/Dualizable.lean	1

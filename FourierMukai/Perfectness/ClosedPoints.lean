@@ -558,7 +558,7 @@ theorem exists_dbCoh_pull_iff_forall_generalization_nonVacuity (hZ : B.Contains 
       IsPseudoCoherent (Supported.representedSpace T₀)
         (0 : D B S hS (Supported.representedSpace T₀)) := by
   obtain ⟨hqc, hqs, -, -⟩ :=
-    Supported.nonVacuity_affine_univ (affineQuasiSeparatedYoneda B S hS) hZ T₀ hT₀
+    Supported.nonVacuity_affine_univ hZ T₀ hT₀
   obtain ⟨p, hp, -⟩ := exists_isClosedPt_mem_closure hZ hqc hqs
     ((pointsEquivScheme B S hS T₀).symm z)
   exact ⟨hqc, hqs, ⟨p, hp⟩, Dbqc_of_isZero (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero

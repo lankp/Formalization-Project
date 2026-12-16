@@ -77,14 +77,10 @@ theorem isIso_upperTimesBaseChange_app_of_isClosed (sq : IsPullback u f g v)
   refine isIso_upperTimesBaseChange_app_of_isZero hZ sq hg hv hvqc hYqc hYqs hvf E
     (fun C hC _ => ?_)
   let eU : upperTimes u hu' ≅ pullQc u :=
-    Spaces.Duality.upperTimesIsoPullQc u (openImmersionCounit B S hS)
-      (etaleRestrictionSupport B S hS) (supportTriangulated B S hS) (edsOfComplSubset B S hS)
-      (tag08GGUnit B S hS) (pullbackDisjoint B S hS) (tag0AFJ B S hS)
+    Spaces.Duality.upperTimesIsoPullQc u
       (tag0E55 B S hS) hu' hu hucl
   let eV : upperTimes v hv' ≅ pullQc v :=
-    Spaces.Duality.upperTimesIsoPullQc v (openImmersionCounit B S hS)
-      (etaleRestrictionSupport B S hS) (supportTriangulated B S hS) (edsOfComplSubset B S hS)
-      (tag08GGUnit B S hS) (pullbackDisjoint B S hS) (tag0AFJ B S hS)
+    Spaces.Duality.upperTimesIsoPullQc v
       (tag0E55 B S hS) hv' hv hvcl
   let e : (pullQc u).obj ((upperTimes g hg).obj C) ≅
       (upperTimes f hf').obj ((pullQc v).obj C) :=

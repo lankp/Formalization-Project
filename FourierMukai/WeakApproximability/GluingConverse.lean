@@ -52,22 +52,22 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
 /-- The glued-aisle identity with the `t`-structure of the supplied data on
 `D_U`.  This is only a repackaging of `GluingSetup.tD_glued`. -/
 theorem tD_glued_approxU (S : GluingSetup DZ D DU) :
-    S.tD.le 0 = gluedLe S.R.iStar S.R.jStar S.tZ S.approxU.t 0 := by
-  rw [S.approxU_t]
+    S.tD.le 0 = gluedLe S.R.iStar S.R.jStar S.tZ S.dataU.t 0 := by
+  rw [S.dataU_t]
   exact S.tD_glued
 
 /-- The `j_!G_U` envelope hypothesis with the generator of the supplied data
 on `D_U`. -/
 theorem jShriek_approxU_G_mem_envelope_zero (S : GluingSetup DZ D DU) :
-    envelope S.G 0 0 (S.R.jShriek.obj S.approxU.G) := by
-  rw [S.approxU_G]
+    envelope S.G 0 0 (S.R.jShriek.obj S.dataU.G) := by
+  rw [S.dataU_G]
   exact S.jShriek_GU_mem_envelope_zero
 
 /-- The Hom-vanishing hypothesis with the bound of the supplied data on
 `D_U`. -/
 theorem hom_vanishing_approxU (S : GluingSetup DZ D DU) {Y : D}
-    (hY : S.tD.le (-S.approxU.A) Y) (f : S.G ⟶ Y) : f = 0 := by
-  rw [S.approxU_A] at hY
+    (hY : S.tD.le (-S.dataU.A) Y) (f : S.G ⟶ Y) : f = 0 := by
+  rw [S.dataU_A] at hY
   exact S.G_hom_vanishing hY f
 
 /-- Lemma 4.6, specialized to `GluingSetup` and its class `P`. -/
@@ -76,15 +76,15 @@ theorem exists_PLift (S : GluingSetup DZ D DU) [HasCoproducts.{v} D] [HasCoprodu
     (hn₁ : -S.A - 1 ≤ n) (hn₂ : n ≤ S.A)
     (f' : (S.R.iStar.obj S.G)⟦n⟧ ⟶ S.R.iStar.obj Y) :
     Nonempty (PLift S.R.iStar S.P f') := by
-  have hY' : S.tD.le (S.approxU.A + 1) Y := by
-    simpa only [K, S.approxU_A] using hY
-  have hn₁' : -S.approxU.A - 1 ≤ n := by simpa only [S.approxU_A] using hn₁
-  have hn₂' : n ≤ S.approxU.A := by simpa only [S.approxU_A] using hn₂
-  have hP : S.P = envelopeAndLe S.G S.tD S.approxU.A := by
+  have hY' : S.tD.le (S.dataU.A + 1) Y := by
+    simpa only [K, S.dataU_A] using hY
+  have hn₁' : -S.dataU.A - 1 ≤ n := by simpa only [S.dataU_A] using hn₁
+  have hn₂' : n ≤ S.dataU.A := by simpa only [S.dataU_A] using hn₂
+  have hP : S.P = envelopeAndLe S.G S.tD S.dataU.A := by
     ext Z
-    simp only [P, B, K, envelopeAndLe, S.approxU_A, ObjectProperty.prop_inf_iff, neg_mul]
+    simp only [P, B, K, envelopeAndLe, S.dataU_A, ObjectProperty.prop_inf_iff, neg_mul]
   rw [hP]
-  exact nonempty_pLift_shift_iStar_obj S.R S.approxU S.tD S.tZ S.tD_glued_approxU S.G
+  exact nonempty_pLift_shift_iStar_obj S.R S.dataU S.tD S.tZ S.tD_glued_approxU S.G
     S.G_mem_le_zero
     S.jShriek_approxU_G_mem_envelope_zero (fun hY f => S.hom_vanishing_approxU hY f)
     hY' hn₁' hn₂' f'
@@ -144,14 +144,14 @@ theorem exists_firstApproximation (S : GluingSetup DZ D DU)
       Triangle.mk q r s ∈ distTriang D ∧
       envelope S.G (-S.B) S.B E ∧ S.tD.le S.K E ∧
       S.tZ.le (-1) (S.R.iStar.obj N) := by
-  have hiF : S.approxZ.t.le 0 (S.R.iStar.obj F) := by
-    rw [S.approxZ_t]
+  have hiF : S.dataZ.t.le 0 (S.R.iStar.obj F) := by
+    rw [S.dataZ_t]
     exact le_iStar_obj_of_le S.R.iStar S.R.jStar S.tD S.tZ S.tU S.tD_glued 0 hF
-  obtain ⟨E', Z, f', g', h', hT', hE', hZ⟩ := S.approxZ.exists_triangle _ hiF
+  obtain ⟨E', Z, f', g', h', hT', hE', hZ⟩ := S.dataZ.exists_triangle _ hiF
   have hE'' : envelope (S.R.iStar.obj S.G) (-S.A) S.A E' := by
-    simpa only [S.approxZ_G, S.approxZ_A, G] using hE'
+    simpa only [S.dataZ_G, S.dataZ_A, G] using hE'
   have hZ' : S.tZ.le (-1) Z := by
-    rw [← S.approxZ_t]
+    rw [← S.dataZ_t]
     exact hZ
   have hFK : S.tD.le S.K F := by
     apply S.tD.le_monotone (show 0 ≤ S.K by dsimp [K]; have := S.A_pos; omega) F hF
@@ -299,12 +299,12 @@ theorem exists_paperWeakApproximationData_of_setup (S : GluingSetup DZ D DU)
     G := S.G
     t := S.tD
     A := S.B
-    A_pos := hBpos
-    G_compact := S.G_compact
-    G_paperGenerates := S.G_paperGenerates
-    G_mem_le := hGmem
-    hom_vanishing := hvan
-    exists_triangle := ?_ }, rfl, rfl, rfl⟩
+    isWeakApproximationData.A_pos := hBpos
+    isWeakApproximationData.G_compact := S.G_compact
+    isWeakApproximationData.G_paperGenerates := S.G_paperGenerates
+    isWeakApproximationData.G_mem_le := hGmem
+    isWeakApproximationData.hom_vanishing := hvan
+    isWeakApproximationData.exists_triangle := ?_ }, rfl, rfl, rfl⟩
   intro F hF
   obtain ⟨E, N, q, r, s, hN, hE, hEK, hiN⟩ := S.exists_firstApproximation hF
   have hFK : S.tD.le S.K F := by
@@ -315,18 +315,18 @@ theorem exists_paperWeakApproximationData_of_setup (S : GluingSetup DZ D DU)
   have hNK : S.tD.le S.K N := by
     exact (S.tD.isLE₂ (Triangle.mk q r s).rotate (rot_of_distTriang _ hN) S.K
       ⟨hFK⟩ ⟨hEKshift⟩).le
-  have hNK' : S.tD.le (S.approxU.A + 1) N := by
-    simpa only [GluingSetup.K, S.approxU_A] using hNK
+  have hNK' : S.tD.le (S.dataU.A + 1) N := by
+    simpa only [GluingSetup.K, S.dataU_A] using hNK
   obtain ⟨X, V, w, c, d, hXV, hX, hXK, hV⟩ :=
-    exists_distTriang_jStar_obj_envelope S.R S.approxU S.tD S.tZ S.tD_glued_approxU hNK'
+    exists_distTriang_jStar_obj_envelope S.R S.dataU S.tD S.tZ S.tD_glued_approxU hNK'
   have hXB : envelope S.GU (-S.B) S.B X := by
     have hA := S.A_pos
-    rw [← S.approxU_G]
-    exact envelope_mono S.approxU.G (by dsimp only [GluingSetup.B]; rw [S.approxU_A]; omega)
-      (by dsimp only [GluingSetup.B]; rw [S.approxU_A]; omega) X hX
+    rw [← S.dataU_G]
+    exact envelope_mono S.dataU.G (by dsimp only [GluingSetup.B]; rw [S.dataU_A]; omega)
+      (by dsimp only [GluingSetup.B]; rw [S.dataU_A]; omega) X hX
   have hV' : S.tU.le (-1) V := by
-    rw [← S.approxU_t]
-    exact S.approxU.t.le_monotone (show -2 * S.approxU.A ≤ -1 by have := S.approxU.A_pos; omega)
+    rw [← S.dataU_t]
+    exact S.dataU.t.le_monotone (show -2 * S.dataU.A ≤ -1 by have := S.dataU.A_pos; omega)
       V hV
   obtain ⟨D'', E', ρ, -, f, h, -, hE', hE'env, hCle⟩ :=
     S.exists_distTriang_of_stages q r s hN hE hiN w c d hXV hXB hV'

@@ -65,9 +65,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `P` of `D_qc(X)` exists and `0 ∈ D_qc(X)`, so all hypotheses of `isZero_iff_isZero_push_tensorObj`
 hold. -/
 theorem isZero_iff_isZero_push_tensorObj_nonVacuity
-    (hsuppT : Supported.SupportTriangulatedInput B S hS) (h0AEC : Supported.Tag0AECInput B S hS)
-    (h0AED : Supported.Tag0AEDInput B S hS) (h09M8 : LP26.Tag09M8Input B S hS)
-    (hqsA : Supported.AffineQuasiSeparatedInput B S hS)
     (hqcI : Statements.IsQuasiCompactOfIsIsoInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ (_ : IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1)
@@ -76,9 +73,9 @@ theorem isZero_iff_isZero_push_tensorObj_nonVacuity
       (∃ P : Space.QuasicoherentDerivedCategory.{u, u} B S hS (Supported.representedSpace T₀).1
           (Supported.representedSpace T₀).2, IsCompactGeneratorQc P) ∧
       Dqc (Supported.representedSpace T₀) 0 := by
-  obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ hqsA hZ T₀ hT₀
+  obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ hZ T₀ hT₀
   exact ⟨hqc, hqs, QuasiPerfect.isQcqsHom_id hZ hqcI hqc hqs,
-    exists_isCompactGeneratorQc hsuppT h0AEC h0AED h09M8 _ hqc hZ hqs,
+    exists_isCompactGeneratorQc _ hqc hZ hqs,
     Dqc_of_isZero (isZero_zero _)⟩
 
 /-- **Lemma 5.14, non-vacuity**: over an affine locally Noetherian base `S`, `𝟙` of the base space
@@ -100,20 +97,18 @@ theorem exists_isGE_upperShriek_obj_nonVacuity (h06LT : Statements.Tag06LTInput 
 `f₁ = f₂ = 𝟙`, all spaces are quasi-compact and quasi-separated and `0 ∈ D_qc(X ×_X X)`, so all
 hypotheses of `isQuasiPerfect_snd_iff_perf_transformOver_obj` other than
 `BoxObjIsCompactGeneratorQcStatement` (proved in `FourierMukaiFull`) hold. -/
-theorem isQuasiPerfect_snd_iff_perf_transformOver_obj_nonVacuity (hqsA :
-    Supported.AffineQuasiSeparatedInput B S hS)
+theorem isQuasiPerfect_snd_iff_perf_transformOver_obj_nonVacuity
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1 ∧
       IsAbsolutelyQuasiSeparated B S hS hZ (Supported.representedSpace T₀).1 ∧
       Dqc (pullback (𝟙 (Supported.representedSpace T₀)) (𝟙 (Supported.representedSpace T₀))) 0 :=
-  let h := Supported.nonVacuity_affine_univ hqsA hZ T₀ hT₀
+  let h := Supported.nonVacuity_affine_univ hZ T₀ hT₀
   ⟨h.1, h.2.1, Dqc_of_isZero (isZero_zero _)⟩
 
 /-- **Lemma 5.10, non-vacuity**: on an affine space `X = h_{T₀}`, with `f = 𝟙`, `E = 0` and
 `P = 0`, all hypotheses of `isQuasiPerfect_sheafHomObj_upperTimes_of_perf` hold. -/
-theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity (hqsA :
-    Supported.AffineQuasiSeparatedInput B S hS)
+theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity
     (hqcI : Statements.IsQuasiCompactOfIsIsoInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ (_ : IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1)
@@ -122,7 +117,7 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity (hqsA :
       IsQuasiPerfect (𝟙 (Supported.representedSpace T₀)) 0 ∧
       IsPseudoCoherent (Supported.representedSpace T₀) 0 ∧
       Perf (Supported.representedSpace T₀) (zeroQc (Supported.representedSpace T₀)).obj := by
-  obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ hqsA hZ T₀ hT₀
+  obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ hZ T₀ hT₀
   exact ⟨hqc, hqs, QuasiPerfect.isQcqsHom_id hZ hqcI hqc hqs,
     isQuasiPerfect_of_isZero _ (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _),
     Perf_of_isZero (isZero_zero _)⟩
@@ -130,9 +125,8 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity (hqsA :
 /-- **Lemma 5.11, non-vacuity**: on an affine space `X = h_{T₀}`, with `f = 𝟙`, a coherator
 `adjY : i ⊣ Q` of `X` exists and `0 ∈ D_qc(X)`, so all hypotheses of
 `isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom` hold. -/
-theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity (hqsA :
-    Supported.AffineQuasiSeparatedInput B S hS)
-    (hqcI : Statements.IsQuasiCompactOfIsIsoInput B S hS) (h0CR4 : Tag0CR4Input B S hS)
+theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity
+    (hqcI : Statements.IsQuasiCompactOfIsIsoInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ (_ : IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1)
@@ -142,8 +136,8 @@ theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity 
           (Dqc (Supported.representedSpace T₀)).FullSubcategory,
         Nonempty ((Dqc (Supported.representedSpace T₀)).ι ⊣ Q)) ∧
       Dqc (Supported.representedSpace T₀) 0 := by
-  obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ hqsA hZ T₀ hT₀
+  obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ hZ T₀ hT₀
   exact ⟨hqc, hqs, QuasiPerfect.isQcqsHom_id hZ hqcI hqc hqs,
-    ⟨_, ⟨coheratorAdj h0CR4 hZ _ hqc hqs⟩⟩, Dqc_of_isZero (isZero_zero _)⟩
+    ⟨_, ⟨coheratorAdj hZ _ hqc hqs⟩⟩, Dqc_of_isZero (isZero_zero _)⟩
 
 end RelativeFM.Spaces.QuasiPerfectRest

@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Mates.DeltaQc
 import FourierMukai.Perfectness.ClosedPoints
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukaiSpaces
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.EtaleOpenOnPoints
@@ -102,9 +104,10 @@ pseudo-coherent `F ∈ D(𝒪_{Spec k})`, `F` is perfect iff `F ∈ D^b_qc(Spec 
 theorem perf_iff_dbqc_of_representative (hZ : B.Contains (⊤_ Scheme.{u}))
     {X : AlgebraicSpaces B S hS} (x : Representative X) {F : D B S hS x.space}
     (hpc : IsPseudoCoherent x.space F) : Spaces.Perf x.space F ↔ Dbqc x.space F := by
-  obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ (affineQuasiSeparatedYoneda B S hS)
+  obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ
     hZ (x.siteObject B S hS X.1) (inferInstanceAs (IsAffine (Spec (.of x.carrier))))
-  refine ⟨fun h => ⟨isBounded_of_perf hqc h, perfectQcoh B S hS x.space F h⟩, fun hF => ?_⟩
+  refine ⟨fun h => ⟨isBounded_of_perf hqc h,
+    AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB x.space F h⟩, fun hF => ?_⟩
   refine perf_of_fibreBounded hqc hF hpc fun y => ?_
   let t := Points.tautological hS x.contained x.toBase
   have ht : DbCoh t.space ((pull t.hom).obj F) := by

@@ -153,12 +153,19 @@ lemma rho_horiz_comp_app (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q�
     Iso.hom_inv_id_app, CategoryTheory.Functor.map_id, Category.id_comp, reassoc_of% A2,
     Iso.hom_inv_id_app_assoc, A3']
 
-/-- **Pasting of `θ` in the `p`-direction** (GL26 Remark `rem:hor_pasting_bc2`, the vertical
-analogue of Lemma 7.17): for squares `s` (`X₁' ⟶ X₁` over `Z₁' ⟶ Z₁`) and `t` (`Z₁' ⟶ Z₁` over
+/-- **Remark 7.18 (2)** (`rem:hor_pasting_bc2`), abstractly: the analogue of Lemma 7.17 (1) for
+vertical pasting.  For squares `s` (`X₁' ⟶ X₁` over `Z₁' ⟶ Z₁`) and `t` (`Z₁' ⟶ Z₁` over
 `Z₂' ⟶ Z₂`) composed along `p₁ ≫ p₂` and `p'₁ ≫ p'₂`, under `R(p₁ ≫ p₂)_* ≅ Rp₂_* Rp₁_*` and
-`R(p'₁ ≫ p'₂)_* ≅ Rp'₂_* Rp'₁_*` the base change map of the composite is
+`R(p'₁ ≫ p'₂)_* ≅ Rp'₂_* Rp'₁_*` the `^*`-`_*` base change map of the composite is
 `(Rp'₂_* θ_s) ∘ (θ_t Rp₁_*)`.  Proof: description 7.13(1) (left mates of `ρ`), Mathlib's
-`mateEquiv_vcomp`, naturality of mates (`mateEquiv_whisker`) and `rho_horiz_comp_app`. -/
+`mateEquiv_vcomp`, naturality of mates (`mateEquiv_whisker`) and `rho_horiz_comp_app`.  The
+geometric statement is this one for `D_qc` of quasi-compact quasi-separated algebraic spaces.
+
+Source statement: The analogous statement to
+\Cref{lem:upper_star_lower_star_pastes_horizontally} for vertical pasting of fibered squares
+holds, see \cite[\href{https://stacks.math.columbia.edu/tag/0E46}{Tag 0E46}]{StacksProject} or
+\cite[(3.7.2) (ii)]{Lipman:2009}. -/
+@[paper GL26 "rem:hor_pasting_bc2" "abstract setting"]
 theorem theta_horiz_comp (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q₁ q₂ p₂) :
     P.theta (s.horiz_comp t) =
       whiskerRight (P.pushComp p₁ p₂).hom (P.pull q₂) ≫ (TwoSquare.hComp (P.theta s) (P.theta t)) ≫

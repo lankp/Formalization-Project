@@ -80,12 +80,10 @@ def pushTensorQcHomDualizingAdjPullTensor_unconditional {Y X : AlgebraicSpaces B
   QuasiPerfectRest.pushTensorQcHomDualizingAdjPullTensor (hassoc := pullTensorAssoc B S hS)
     (hbraid := pullTensorBraiding B S hS)
     (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS)
-    (h0CR4 := tag0CR4 B S hS) (h0A8A := tag0A8A B S hS) (h08FAb := tag08FABound B S hS)
-    (htr := qcohTruncLE B S hS) (hPq := perfectQcoh B S hS) (h09JB := tag09JB B S hS)
+    (htr := qcohTruncLE B S hS) (h09JB := tag09JB B S hS)
     (hGEt := perfectTensorGE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS) (h08F3 := tag08F3 B S hS)
-    (h09M8 := tag09M8 B S hS) (hsuppT := supportTriangulated B S hS) (h0AEC := tag0AEC B S hS)
-    (h0AED := tag0AED B S hS) (h0GFD := tag0GFD B S hS) f hf hXqc adjY E hE hEpc
+    (hT := tensorHomDiagonalPerfect B S hS)
+    f hf hXqc adjY E hE hEpc
 
 open ZeroObject in
 /-- **Non-vacuity of Theorem 5.18**: for every morphism `f : Y ⟶ X`, the zero object of `D(Y)` is

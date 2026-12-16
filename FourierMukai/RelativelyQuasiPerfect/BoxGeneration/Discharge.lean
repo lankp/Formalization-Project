@@ -7,7 +7,8 @@ import FourierMukai.BaseChange.Discharge
 import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.Affine
@@ -40,14 +41,14 @@ of `D_qc(Y_i)`, `Lg₁^*P₁ ⊗^L Lg₂^*P₂` is a compact generator of `D_qc(
 * `boxObjIsCompactGeneratorQcStatement_holds_unconditional`: **the paper's statement**
   (`Spaces.BoxGeneration.BoxObjIsCompactGeneratorQcStatement`),
   proved by GL26's argument.
-* Non-vacuity: `exists_isCompactGeneratorQc_unconditional` (every qcqs space has a compact
+* Non-vacuity: `Spaces.BoxGeneration.exists_isCompactGeneratorQc` (every qcqs space has a compact
   generator of `D_qc`).
 
 ## Main results
 
 * `etaleBaseChange`: Stacks 08GE (étale base change for `Rf_*`).
 * `boxObjIsCompactGeneratorQcStatement_holds_unconditional`: Lemma 5.4 (`lem:neeman2023cor5_10`).
-* `exists_isCompactGeneratorQc_unconditional`: Non-vacuity of Lemma 5.4.
+* `Spaces.BoxGeneration.exists_isCompactGeneratorQc`: Non-vacuity of Lemma 5.4.
 
 ## Proof of `boxObjIsCompactGeneratorQcStatement_holds_unconditional`
 
@@ -108,12 +109,13 @@ theorem boxObjIsCompactGeneratorQcStatement_holds_unconditional (hZ : B.Contains
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS T.1 T.2).1 hTqc
   let v : Supported.representedSpace V ⟶ T := ObjectProperty.homMk v₀
   have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ (Supported.representedSpace V).1 :=
-    (Supported.nonVacuity_affine_univ (affineQuasiSeparatedYoneda B S hS) hZ V hVaff).2.1
+    (Supported.nonVacuity_affine_univ hZ V hVaff).2.1
   have hVqc : IsQuasiCompactSpace B S hS (Supported.representedSpace V).1 :=
-    (Supported.nonVacuity_affine_univ (affineQuasiSeparatedYoneda B S hS) hZ V hVaff).1
+    (Supported.nonVacuity_affine_univ hZ V hVaff).1
   have hvsurj : IsSurjective B S hS v.hom :=
     (surjective_iff_surjective_pointsMap B S hS T.1 T.2 V v₀).1 hvs
-  have hvqc : IsQuasiCompact B S hS v.hom := tag073B B S hS hZ T.2 hTqs hVqc v.hom
+  have hvqc : IsQuasiCompact B S hS v.hom :=
+    AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS hZ T.2 hTqs hVqc v.hom
   have hvqa : Space.IsQuasiAffineHom B S hS v.hom :=
     isQuasiAffineHom_of_isQuasiFinite_isSeparated (Supported.representedSpace V).2 T.2
       ⟨isLocallyQuasiFinite_of_isEtale B S hS T.2 hvet, hvqc⟩
@@ -122,14 +124,15 @@ theorem boxObjIsCompactGeneratorQcStatement_holds_unconditional (hZ : B.Contains
   have sqW : IsPullback (pullback.snd f₁ v) (pullback.fst f₁ v) v f₁ :=
     (IsPullback.of_hasPullback f₁ v).flip
   have hWqc : IsQuasiCompactSpace B S hS (pullback f₁ v).1 :=
-    quasiCompactSource B S hS Y₁.2 hY₁qc (pullback.fst f₁ v).hom
+    AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS Y₁.2 hY₁qc (pullback.fst f₁
+      v).hom
       (isQuasiCompact_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sqW) hvqc)
   obtain ⟨U, u₀, hUaff, hus, huet⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS (pullback f₁ v).1
       (pullback f₁ v).2).1 hWqc
   let u : Supported.representedSpace U ⟶ pullback f₁ v := ObjectProperty.homMk u₀
   obtain ⟨hUqc, hUqs, -, -⟩ :=
-    Supported.nonVacuity_affine_univ (affineQuasiSeparatedYoneda B S hS) hZ U hUaff
+    Supported.nonVacuity_affine_univ hZ U hUaff
   let s : Supported.representedSpace U ⟶ Y₁ := u ≫ pullback.fst f₁ v
   have hs : IsEtale B S hS s.hom :=
     isEtale_comp B S hS huet
@@ -152,35 +155,24 @@ theorem boxObjIsCompactGeneratorQcStatement_holds_unconditional (hZ : B.Contains
   -- Step 4: the base change `h₂ : U ×_T Y₂ ⟶ Y₂` of `s ≫ f₁` is quasi-affine (Stacks 03WO), so
   -- `Rh₂_*` is conservative on `D_qc` (Lemma 3.2).
   have sq := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback (s ≫ f₁) f₂)
-  have hgqc : IsQuasiCompact B S hS (s ≫ f₁).hom := tag073B B S hS hZ T.2 hTqs hUqc _
+  have hgqc : IsQuasiCompact B S hS (s ≫ f₁).hom :=
+    AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS hZ T.2 hTqs hUqc _
   have hgqs : IsQuasiSeparated B S hS (s ≫ f₁).hom :=
-    tag073BTwo B S hS hZ (Supported.representedSpace U).2 hUqs _
+    AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ
+      (Supported.representedSpace U).2 hUqs _
   have hh₂ : Space.IsQuasiAffineHom B S hS (pullback.snd (s ≫ f₁) f₂).hom :=
     IsQuasiAffineHom.of_isPullback sq hqa
   have hWqc : IsQuasiCompactSpace B S hS (pullback (s ≫ f₁) f₂).1 :=
-    quasiCompactSource B S hS Y₂.2 hY₂qc _ (isQuasiCompact_of_isPullback B S hS sq hgqc)
+    AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS Y₂.2 hY₂qc _
+      (isQuasiCompact_of_isPullback B S hS sq hgqc)
   have hWqs : IsAbsolutelyQuasiSeparated B S hS hZ (pullback (s ≫ f₁) f₂).1 :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ (pullback (s ≫ f₁) f₂).2 hY₂qs
       (isQuasiSeparated_of_isPullback B S hS sq hgqs)
   exact BoxGeneration.isCompactGeneratorQc_boxObj_of_conservative hZ
-    (tag0A8A B S hS) (tag08I3Perfect B S hS) (perfectPullback B S hS) (etaleBaseChange B S hS)
-    (supportEmpty B S hS)
-    (tag073B B S hS) (tag073BTwo B S hS) (quasiCompactSource B S hS) (tag09M8 B S hS)
-    (tag09JB B S hS) (perfectQcoh B S hS) f₁ f₂ hTqs hY₁qc hY₁qs hY₂qc hY₂qs P₁ P₂ hP₁ hP₂ s hs
+    (etaleBaseChange B S hS)
+    (tag09JB B S hS) f₁ f₂ hTqs hY₁qc hY₁qs hY₂qc hY₂qs P₁ P₂ hP₁ hP₂ s hs
     hssurj hUqc hUqs fun N hN h =>
       isZero_of_isZero_push_of_isQuasiAffineHom_unconditional hZ (pullback.snd (s ≫ f₁) f₂) hh₂ hWqc
           hWqs hY₂qs N hN h
-
-/-- **Non-vacuity of Lemma 5.4**, unconditional: every quasi-compact quasi-separated algebraic
-space has a compact generator of `D_qc` (`Spaces.BoxGeneration.exists_isCompactGeneratorQc` with
-06UQ, the support input, 0AEC, 0AED and 09M8 proved), so the hypotheses of
-`boxObjIsCompactGeneratorQcStatement_holds_unconditional` are met, for instance, by `f₁ = f₂ = 𝟙` of
-a qcqs space. -/
-theorem exists_isCompactGeneratorQc_unconditional (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    ∃ P : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2, IsCompactGeneratorQc P :=
-  BoxGeneration.exists_isCompactGeneratorQc (supportTriangulated B S hS)
-    (tag0AEC B S hS) (tag0AED B S hS) (tag09M8 B S hS) X hXqc hZ hXqs
 
 end RelativeFM.SpacesVerified

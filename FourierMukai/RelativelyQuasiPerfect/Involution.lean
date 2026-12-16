@@ -51,10 +51,15 @@ uses compact generators of `D_qc(Y)` only.
 
 AxiomMath theorems only, as tagged inputs already in the tree: those of Lemma 5.13
 (`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
-`SupportTriangulatedInput`, `Tag0AEDInput`, `Tag0GFDInput`, `LP26.Tag09M8Input`,
-`LP26.PerfectQcohInput`), Stacks 09IY through `exists_isCompactGeneratorQc` (`Tag0AECInput`), those
-of `isIso_tensorComparisonQc_of_perf` (`Mates.PullTensorAssocInput`,
-`Mates.PullTensorBraidingInput`, `Mates.TensorHomDiagonalPerfectInput`, `Tag0A8AInput`,
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`,
+`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`,
+`AlgebraicGeometry.Space.triangEnvelope_singleton_eq_isPerfect_of_supported`,
+`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
+`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`), Stacks 09IY through
+`exists_isCompactGeneratorQc` (`AlgebraicGeometry.Space.exists_isPerfect_generator_of_supported`),
+those of `isIso_tensorComparisonQc_of_perf` (`Mates.PullTensorAssocInput`,
+`Mates.PullTensorBraidingInput`, `Mates.TensorHomDiagonalPerfectInput`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `BaseChange.Tag08INInput`), `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `Duality.Tag0E55Input`.
@@ -115,11 +120,6 @@ end Nu
 
 section Conservative
 
-variable (hsuppT : SupportTriangulatedInput B S hS)
-  (h0AED : Tag0AEDInput B S hS) (h0GFD : Tag0GFDInput B S hS)
-  (h09M8 : LP26.Tag09M8Input B S hS) (hPq : LP26.PerfectQcohInput B S hS)
-
-include hsuppT h0AED h0GFD h09M8 hPq in
 /-- **`Rf_*(- ⊗^L P)` reflects isomorphisms** (GL26, proof of Proposition 5.16, from Lemma 5.13
 `lem:zero_iff_pushforward_zero`): for `f : Y ⟶ X` a morphism of quasi-compact quasi-separated
 algebraic spaces and `P` a compact generator of `D_qc(Y)`, a morphism `g` of `D_qc(Y)` is invertible
@@ -138,7 +138,7 @@ theorem isIso_of_isIso_pushTensor (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : Alg
     (Triangle.isZero₃_iff_isIso₁ _ hΦ).2 h
   have hD : IsZero ((push f).obj (tensorObj Z.obj (qcObj P))) := (Dqc X).ι.map_isZero h₀
   have hZ₀ : IsZero Z := IsZero.of_full_of_faithful_of_isZero (Dqc Y).ι Z
-    ((isZero_iff_isZero_push_tensorObj hsuppT h0AED h0GFD h09M8 hPq hZ f hf P hP Z.obj
+    ((isZero_iff_isZero_push_tensorObj hZ f hf P hP Z.obj
         Z.property).2 hD)
   exact (Triangle.isZero₃_iff_isIso₁ _ hT).1 hZ₀
 
@@ -147,10 +147,6 @@ end Conservative
 /-! ### Proposition 5.16 from the pushed-forward step -/
 
 section Main
-
-variable (hsuppT : SupportTriangulatedInput B S hS)
-  (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h0GFD : Tag0GFDInput B S hS)
-  (h09M8 : LP26.Tag09M8Input B S hS) (hPq : LP26.PerfectQcohInput B S hS)
 
 variable (hZ : B.Contains (⊤_ Scheme.{u})) in
 /-- **The pushed-forward step of Proposition 5.16** (`prop:ballard_quasi_perfect_involution`;
@@ -167,7 +163,6 @@ def IsIsoPushTensorBidualNuStatement : Prop :=
       (bidualNu h0E55 f hf adjY E))
 
 variable {hZ : B.Contains (⊤_ Scheme.{u})} in
-include hsuppT h0AEC h0AED h0GFD h09M8 hPq in
 /-- **Proposition 5.16** (`prop:ballard_quasi_perfect_involution`) **from its pushed-forward step**
 `IsIsoPushTensorBidualNuStatement` (proved, `prop516PushStatement`;
 `isIso_bidualNu_of_isQuasiPerfect`): for `f : Y ⟶ X` a morphism of quasi-compact quasi-separated
@@ -180,11 +175,11 @@ theorem isIso_bidualNu_of_isQuasiPerfect_of_isIso_pushTensor
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj) :
     IsIso (bidualNu h0E55 f hf adjY E) := by
-  obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc hsuppT h0AEC h0AED h09M8 Y hf.srcQc hZ
+  obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc Y hf.srcQc hZ
     hf.srcQs
-  exact isIso_of_isIso_pushTensor hsuppT h0AED h0GFD h09M8 hPq hZ f hf
+  exact isIso_of_isIso_pushTensor hZ f hf
     (P : (Dqc Y).FullSubcategory) hP _
-    (hpush f hf adjY E hE P ((isCompactAb_iff_perf h09M8 hf.srcQc hf.srcQs P).1
+    (hpush f hf adjY E hE P ((isCompactAb_iff_perf hf.srcQc hf.srcQs P).1
       ((Stacks.isCompactObject_iff_sumUniverse_isCompactAb (P : (Dqc Y).FullSubcategory)).1 hP.1)))
 
 variable (hZ : B.Contains (⊤_ Scheme.{u})) in
@@ -204,7 +199,6 @@ def IsIsoBidualNuStatement : Prop :=
     IsIso (bidualNu h0E55 f hf adjY E)
 
 variable {hZ : B.Contains (⊤_ Scheme.{u})} in
-include hsuppT h0AEC h0AED h0GFD h09M8 hPq in
 /-- **Proposition 5.16** (`prop:ballard_quasi_perfect_involution`), special case (proper,
 Noetherian, pseudo-coherent; `IsIsoBidualNuStatement`) from `IsIsoPushTensorBidualNuStatement`
 (proved, `prop516PushStatement`): the specialization of
@@ -214,8 +208,8 @@ theorem isIsoBidualNuStatement_of_isIso_pushTensor (hpush : IsIsoPushTensorBidua
     h0E55 hZ) :
     IsIsoBidualNuStatement h0E55 hZ :=
   fun f hf _ _ _ _ adjY E hE _ =>
-    isIso_bidualNu_of_isQuasiPerfect_of_isIso_pushTensor h0E55 hsuppT h0AEC h0AED
-        h0GFD h09M8 hPq hpush f hf adjY E
+    isIso_bidualNu_of_isQuasiPerfect_of_isIso_pushTensor h0E55
+        hpush f hf adjY E
       hE
 
 end Main
@@ -228,7 +222,7 @@ open CategoryTheory.MonoidalCategory
 
 variable (h08IN : BaseChange.Tag08INInput B S hS)
   (hassoc : Mates.PullTensorAssocInput B S hS) (hbraid : Mates.PullTensorBraidingInput B S hS)
-  (hT : Mates.TensorHomDiagonalPerfectInput B S hS) (h0A8A : Tag0A8AInput B S hS)
+  (hT : Mates.TensorHomDiagonalPerfectInput B S hS)
 
 /-- The symmetry `braidQc` of `⊗^L` on `D_qc` is the braiding of the symmetric monoidal structure
 `symmetricDqc` (both are the commutativity constraint of Stacks 0FPT). -/
@@ -271,7 +265,7 @@ theorem bidualNu_whiskerRight_counit {hZ : B.Contains (⊤_ Scheme.{u})}
 
 set_option maxRecDepth 8000 in
 variable (hZ : B.Contains (⊤_ Scheme.{u})) in
-include h08IN hassoc hbraid hT h0A8A in
+include h08IN hassoc hbraid hT in
 /-- **The pushed-forward step of Proposition 5.16** (`prop:ballard_quasi_perfect_involution`):
 `Rf_*(ν_E ⊗^L P)` is an isomorphism for `E` `f`-quasi-perfect and `P` perfect.  The categorical
 theorem `isIso_map_whiskerLeft_of_biduality` (`BidualityPush.lean`) for the monoidal adjunctions
@@ -294,19 +288,19 @@ theorem prop516PushStatement : IsIsoPushTensorBidualNuStatement h0E55 hZ := by
       IsIso (MonoidalProjectionFormula.projectionFormulaMap
         (QuasiPerfect.pullQcPushQcAdj f hf.qc hf.qs) K Z) :=
     isIso_projectionFormulaMap _
-  let _ := Mates.exactPairingDqc hT h0A8A P hP
+  let _ := Mates.exactPairingDqc hT P hP
   have hK : Perf X ((pushQc f hf.qc hf.qs).obj ((tensorQc P).obj E)).obj :=
     RingedSite.IsPerfect.of_iso _ (hE.2 P.obj hP)
       ((push f).mapIso (((tensorBraiding Y).app E.obj).app P.obj))
-  let _ : ExactPairing ((pushQc f hf.qc hf.qs).obj (P ⊗ E)) (Mates.dualQc h0A8A _ hK) :=
-    Mates.exactPairingDqc hT h0A8A _ hK
+  let _ : ExactPairing ((pushQc f hf.qc hf.qs).obj (P ⊗ E)) (Mates.dualQc _ hK) :=
+    Mates.exactPairingDqc hT _ hK
   have key := isIso_map_whiskerLeft_of_biduality
     (QuasiPerfect.pullQcPushQcAdj f hf.qc hf.qs)
-    (upperTimesAdj h0E55 f hf) P (Mates.dualQc h0A8A P hP)
+    (upperTimesAdj h0E55 f hf) P (Mates.dualQc P hP)
     (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj adjY E) _)
     (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj adjY _) _)
     (bidualNu h0E55 f hf adjY E)
-    (bidualNu_whiskerRight_counit h0E55 f hf adjY E) (Mates.dualQc h0A8A _ hK)
+    (bidualNu_whiskerRight_counit h0E55 f hf adjY E) (Mates.dualQc _ hK)
   have hnat := (braidQc P).hom.naturality (bidualNu h0E55 f hf adjY E)
   have : (tensorQcRight P).map (bidualNu h0E55 f hf adjY E) =
       inv ((braidQc P).hom.app E) ≫ (tensorQc P).map
@@ -327,13 +321,10 @@ section Final
 
 variable (h08IN : BaseChange.Tag08INInput B S hS)
   (hassoc : Mates.PullTensorAssocInput B S hS) (hbraid : Mates.PullTensorBraidingInput B S hS)
-  (hT : Mates.TensorHomDiagonalPerfectInput B S hS) (h0A8A : Tag0A8AInput B S hS)
-  (hsuppT : SupportTriangulatedInput B S hS)
-  (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS) (h0GFD : Tag0GFDInput B S hS)
-  (h09M8 : LP26.Tag09M8Input B S hS) (hPq : LP26.PerfectQcohInput B S hS)
+  (hT : Mates.TensorHomDiagonalPerfectInput B S hS)
 
 variable {hZ : B.Contains (⊤_ Scheme.{u})} in
-include h08IN hassoc hbraid hT h0A8A hsuppT h0AEC h0AED h0GFD h09M8 hPq in
+include h08IN hassoc hbraid hT in
 /-- **Proposition 5.16** (`prop:ballard_quasi_perfect_involution`).  Let `f : Y ⟶ X` be a morphism
 of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)` `f`-quasi-perfect.  Then the
 canonical morphism `ν : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, f^×𝒪_X), f^×𝒪_X)` (`bidualNu`, with the internal Hom of
@@ -345,23 +336,21 @@ theorem isIso_bidualNu_of_isQuasiPerfect {Y X : AlgebraicSpaces B S hS} (f : Y �
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj) :
     IsIso (bidualNu h0E55 f hf adjY E) :=
-  isIso_bidualNu_of_isQuasiPerfect_of_isIso_pushTensor h0E55 hsuppT h0AEC h0AED
-      h0GFD h09M8 hPq
-    (prop516PushStatement h0E55 h08IN hassoc hbraid hT h0A8A hZ) f hf adjY E hE
+  isIso_bidualNu_of_isQuasiPerfect_of_isIso_pushTensor h0E55
+    (prop516PushStatement h0E55 h08IN hassoc hbraid hT hZ) f hf adjY E hE
 
 variable (hZ : B.Contains (⊤_ Scheme.{u})) in
-include h08IN hassoc hbraid hT h0A8A hsuppT h0AEC h0AED h0GFD h09M8 hPq in
+include h08IN hassoc hbraid hT in
 /-- **Proposition 5.16** (`prop:ballard_quasi_perfect_involution`), special case
 (`IsIsoBidualNuStatement`: `f` proper, `X` and `Y` Noetherian, `E` `f`-quasi-perfect and
 pseudo-coherent). -/
 theorem isIsoBidualNuStatement_holds : IsIsoBidualNuStatement h0E55 hZ :=
-  isIsoBidualNuStatement_of_isIso_pushTensor h0E55 hsuppT h0AEC h0AED h0GFD h09M8
-      hPq
-    (prop516PushStatement h0E55 h08IN hassoc hbraid hT h0A8A hZ)
+  isIsoBidualNuStatement_of_isIso_pushTensor h0E55
+    (prop516PushStatement h0E55 h08IN hassoc hbraid hT hZ)
 
 open ZeroObject in
 variable {hZ : B.Contains (⊤_ Scheme.{u})} in
-include h08IN hassoc hbraid hT h0A8A hsuppT h0AEC h0AED h0GFD h09M8 hPq in
+include h08IN hassoc hbraid hT in
 /-- **Non-vacuity of Proposition 5.16** (CLAUDE.md, step 5): the zero object is `f`-quasi-perfect,
 so `isIso_bidualNu_of_isQuasiPerfect` applies to it; together with
 `isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity` (a morphism `𝟙` of a
@@ -370,9 +359,8 @@ hypotheses are met. -/
 theorem isIso_bidualNu_zero {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q) :
     IsIso (bidualNu h0E55 f hf adjY ⟨0, Dqc_of_isZero (isZero_zero _)⟩) :=
-  isIso_bidualNu_of_isQuasiPerfect h0E55 h08IN hassoc hbraid hT h0A8A hsuppT
-      h0AEC h0AED
-    h0GFD h09M8 hPq f hf adjY _ (isQuasiPerfect_of_isZero f (isZero_zero _))
+  isIso_bidualNu_of_isQuasiPerfect h0E55 h08IN hassoc hbraid hT
+    f hf adjY _ (isQuasiPerfect_of_isZero f (isZero_zero _))
 
 end Final
 

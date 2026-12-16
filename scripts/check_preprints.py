@@ -39,7 +39,10 @@ instead: `Preprints/Spaces/<KEY>.lean` (the modules of `FourierMukaiSpaces`), wi
    * `ready`: the declaration that carries it is in a module that takes no premise, and the
      result only waits for its turn to be stated;
    * `after stage n` (`n` a stage of wave A: 1 to 8, or `S`): the declaration that carries it is
-     stated in `Preprints/` after that stage.
+     stated in `Preprints/` after that stage;
+   * `nothing to state`: a remark, or a part of one, that asserts no mathematical statement
+     (commentary, a citation, an announcement), by the maintainer's decision;
+   * `definition`: an environment that only recalls a definition.
 
 Exit 1 if anything is reported.
 """
@@ -59,7 +62,7 @@ AXIOMS = ['propext', 'Classical.choice', 'Quot.sound']
 IMPORT_OK = re.compile(r'(?:Mathlib|Stacks|StacksCore|StacksFrontier)(?:\..+)?|FourierMukai(?:\.\w+)*\.Defs')
 TIERS = ('', 'Spaces/', 'Full/')
 NOT_COUNTED = {'definition', 'setup', 'notation', 'equation', 'question'}
-REASON = re.compile(r'open|ready|after stage (?:[1-8]|S)')
+REASON = re.compile(r'open|ready|after stage (?:[1-8]|S)|nothing to state|definition')
 THEOREM = re.compile(r"^[ \t]*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+)?(theorem|lemma)\s+([\w.'«»]+)",
                      re.M)
 
@@ -230,7 +233,7 @@ def check_coverage(root):
                 fields = line.split('\t')
                 if len(fields) < 2 or not REASON.fullmatch(fields[1]):
                     problems.append(f'{todo_path}:{k}: not "label, tab, reason" with the reason '
-                                    '`open`, `ready` or `after stage n`')
+                                    '`open`, `ready`, `after stage n`, `nothing to state` or `definition`')
                     continue
                 if fields[0] not in known:
                     if not any(fields[0].startswith(n + '_') for n in unit_names):

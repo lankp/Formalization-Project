@@ -57,7 +57,7 @@ the shift by `1`) and triangulated (`Functor.IsTriangulated`).
 
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5),
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory` (Stacks 06UQ),
-`Spaces.Tag0CR4Input` (Stacks 0CR4, the coherator of Lemma 2.11).
+`AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived` (Stacks 0CR4, the coherator of Lemma 2.11).
 
 ## Non-vacuity
 
@@ -153,9 +153,6 @@ end Dqc
 
 /-! ### Lemma 2.13, "closed `Δ`-category" -/
 
-variable (h0CR4 : Tag0CR4Input B S hS)
-
-include h0CR4 in
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), "closed `Δ`-category": for a quasi-compact
 quasi-separated algebraic space `X` (`X ∈ Sp`), `D_qc(X)` is a closed `Δ`-category in the sense of
 Lipman (3.6.7)(c) and Definition 3.5.1, with product `⊗^L` and internal Hom `𝐑𝓗om(E, -)`:
@@ -178,6 +175,6 @@ theorem closedDeltaCategory_dqc {hZ : B.Contains (⊤_ Scheme.{u})} (X : Sp B S 
   letI := Dqc_isTriangulated X.obj
   ⟨⟨symmetricDqc X.obj⟩, fun A ↦ tensorQc_isTriangulated A,
     fun B' ↦ tensorQcRight_isTriangulated B',
-    ⟨monoidalClosedDqcOfQcqs h0CR4 hZ X.obj X.property.1 X.property.2⟩⟩
+    ⟨monoidalClosedDqcOfQcqs hZ X.obj X.property.1 X.property.2⟩⟩
 
 end RelativeFM.Spaces.Mates

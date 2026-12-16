@@ -70,9 +70,8 @@ Corollary 1.4 applies. -/
 theorem isRelPerfOver_of_isEquivalenceOn (h26 : IsEquivalenceOnTFAEStatement (B := B) (S := S) (hS
     := hS))
     (h14 : RelativelyPerfectIffPreservesStatement B S hS)
-    (hPq : LP26.PerfectQcohInput B S hS) (hiso : LP26.CoherentOfIsoInput B S hS)
     (hN : ProperNoetherianInput B S hS) (h0E55 : Duality.Tag0E55Input B S hS)
-    (h0CR4 : Tag0CR4Input B S hS) :
+    :
     IsRelPerfOverOfIsEquivalenceOnStatement (B := B) (S := S) (hS := hS) := by
   intro hZ S' Y₁ Y₂ f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hK h
   have hW := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
@@ -80,7 +79,7 @@ theorem isRelPerfOver_of_isEquivalenceOn (h26 : IsEquivalenceOnTFAEStatement (B 
   have := Dqc_isTriangulated Y₂
   have := Dqc_isTriangulated (pullback f₁ f₂)
   have : (Dqc Y₂).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived Y₂
-  have : (DminusCoh Y₂).IsClosedUnderIsomorphisms := ⟨fun e h => dminusCoh_of_iso hiso e h⟩
+  have : (DminusCoh Y₂).IsClosedUnderIsomorphisms := ⟨fun e h => dminusCoh_of_iso e h⟩
   have hKq : Dqc _ K := Properness.dqc_of_dminusCoh hK
   have hp₁ := isQcqsHom_fst hZ f₁ f₂ hY₁ hW hf₂
   have hp₂ := isQcqsHom_snd hZ f₁ f₂ hY₂ hW hf₁
@@ -89,7 +88,7 @@ theorem isRelPerfOver_of_isEquivalenceOn (h26 : IsEquivalenceOnTFAEStatement (B 
   let F := pullQc (pullback.fst f₁ f₂) ⋙ tensorQcRight Kq ⋙
     pushQc (pullback.snd f₁ f₂) hp₂.qc hp₂.qs
   let adj : F ⊣ _ := transformAdj h0E55 (pullback.fst f₁ f₂)
-    (pullback.snd f₁ f₂) hp₁.qc hp₁.qs hp₂ (coheratorAdj h0CR4 hZ _ hW.1 hW.2.1) Kq
+    (pullback.snd f₁ f₂) hp₁.qc hp₁.qs hp₂ (coheratorAdj hZ _ hW.1 hW.2.1) Kq
   have hcop : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) F := fun I =>
     adj.leftAdjoint_preservesColimits.preservesColimitsOfShape
   let e := transformDqcIso f₁ f₂ hp₂.qc hp₂.qs Kq
@@ -104,12 +103,12 @@ theorem isRelPerfOver_of_isEquivalenceOn (h26 : IsEquivalenceOnTFAEStatement (B 
         (fun _ h => Properness.dqc_of_dminusCoh h) (fun _ h => Properness.dqc_of_dminusCoh h)).1 h)
     · exact (h26'.out 1 3).2 ((isEquivalenceOn_iff_of_iso e dbCoh_le_dqc dbCoh_le_dqc).1 h)
     · exact (h26'.out 1 4).2
-        ((isEquivalenceOn_iff_of_iso e (perf_le_dqc hPq) (perf_le_dqc hPq)).1 h)
+        ((isEquivalenceOn_iff_of_iso e (perf_le_dqc) (perf_le_dqc)).1 h)
   -- by Remark 2.6, `Φ_K` induces equivalences on `D^b_coh` and on `Perf`; Corollary 1.4
   have hb : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) :=
     (isEquivalenceOn_iff_of_iso e dbCoh_le_dqc dbCoh_le_dqc).2 ((h26'.out 1 3).1 hFe)
   have hp : IsEquivalenceOn (Perf Y₁) (Perf Y₂) (transformOver f₁ f₂ K) :=
-    (isEquivalenceOn_iff_of_iso e (perf_le_dqc hPq) (perf_le_dqc hPq)).2 ((h26'.out 1 4).1 hFe)
+    (isEquivalenceOn_iff_of_iso e (perf_le_dqc) (perf_le_dqc)).2 ((h26'.out 1 4).1 hFe)
   obtain ⟨h14a, h14b⟩ := h14 hZ f₁ f₂ hS' hf₁ hf₂ K hK
   exact ⟨h14a.2 hb.1, h14b.2 hp.1⟩
 

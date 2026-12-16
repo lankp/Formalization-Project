@@ -238,9 +238,11 @@ theorem isDerivedReflexive_of_nonempty_iso_bidual (hZ : B.Contains (⊤_ Scheme.
   intro X hX E A hE hA hEb hDb ⟨α⟩
   -- `F = R𝓗om(E, A)` has quasi-coherent cohomology sheaves of finite type
   have hFqc : Spaces.Dqc X (sheafHomObj E A) :=
-    sheafHomObj_mem_Dqc_of_isPseudoCoherent (tag0A8A B S hS) hEb.2
+    sheafHomObj_mem_Dqc_of_isPseudoCoherent hEb.2
       ⟨hA.1.1.1, fun n => hA.1.2 n⟩
-  have hcoh := (((tag08IK B S hS) X.1 X.2 hZ hX (sheafHomObj E A) hFqc).1 hDb.2).2
+  have hcoh :=
+    ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS X.1 X.2 hZ hX
+      (sheafHomObj E A) hFqc).1 hDb.2).2
   have hP : ∀ n : ℤ,
       ((DerivedCategory.homologyFunctor _ n).obj (sheafHomObj E A)).IsQuasicoherentOnSite ∧
         SheafOfModules.IsFiniteTypeOnSite
@@ -290,7 +292,6 @@ theorem tfae_isDerivedReflexive_nonempty_iso_pull_unconditional (hZ : B.Contains
   Reflexive.tfae_isDerivedReflexive_nonempty_iso_pull (hbr := pullTensorBraiding B S hS)
     (het := Section6.etalePullbackSheafHom B S hS)
     (hpc := pseudoCoherentPullback B S hS)
-    (hempty := supportEmpty B S hS) (h0A8A := tag0A8A B S hS)
     (hZ := hZ) (isDerivedReflexive_of_nonempty_iso_bidual B S hS hZ) hX hE hA hEb hDb
 
 variable (B S hS) in

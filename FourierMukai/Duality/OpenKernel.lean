@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Reflexivity.Basic
 import FourierMukai.Duality.Kill
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukaiSpaces
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.WeakApproximability.AlgebraicSpace.LocallySmall
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import FourierMukai.Duality.ProperShriek
@@ -105,7 +107,7 @@ abbrev openAdj :=
 theorem isIso_openAdj_counit : IsIso (openAdj v hv hvqc).counit := by
   have : Mono v := mono_of_isOpenImmersion v hv
   have hét := isEtale_of_isOpenImmersion B S hS hv
-  have hc := openImmersionCounit B S hS v hét
+  have hc := AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono B S hS v hét
   have : ∀ F, IsIso ((openAdj v hv hvqc).counit.app F) := fun F => by
     have h := isIso_pullPushAdj_counit_app v hét F.obj inferInstance
     refine (ObjectProperty.isIso_hom_iff _).1 ?_
@@ -125,7 +127,8 @@ include hvqc hXqc in
 /-- `|X| ∖ T = |V|` is quasi-compact (`V` is quasi-compact, `v` being quasi-compact). -/
 theorem isCompact_compl_offOpen : _root_.IsCompact (offOpen v)ᶜ := by
   rw [compl_compl]
-  have hVqc : IsQuasiCompactSpace B S hS V.1 := quasiCompactSource B S hS X.2 hXqc v.hom hvqc
+  have hVqc : IsQuasiCompactSpace B S hS V.1 :=
+    AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS X.2 hXqc v.hom hvqc
   have : CompactSpace (points B S hS V.1) :=
     compactSpace_points_of_isQuasiCompactSpace B S hS V.2 hVqc
   exact isCompact_range (continuous_pointsMap B S hS v.hom)
@@ -139,11 +142,13 @@ theorem openKernel :
     ∃ K : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2, IsCompactObject.{u} K ∧
       IsZero ((quasicoherentDerivedModulePullback v).obj K) ∧
       ∀ E, (∀ (n : ℤ) (g : K⟦n⟧ ⟶ E), g = 0) → IsIso ((openAdj v hv hvqc).unit.app E) := by
-  obtain ⟨P, hPperf, hPqc, hPT, hPgen⟩ := tag0AEC B S hS hZ X hXqc hXqs (offOpen v)
+  obtain ⟨P, hPperf, hPqc, hPT, hPgen⟩ :=
+    AlgebraicGeometry.Space.exists_isPerfect_generator_of_supported B S hS X hXqc hXqs (offOpen v)
     (isClosed_offOpen v hv) (isCompact_compl_offOpen v hvqc hXqc)
   let K : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 := ⟨P, hPqc⟩
   have hLP : IsZero ((pull v).obj P) :=
-    pullbackDisjoint B S hS v (offOpen v) P hPT disjoint_compl_right
+    AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint v (offOpen v) P hPT
+      disjoint_compl_right
   refine ⟨K, (isCompactObject_iff_isPerfect X hXqc hXqs K).2 hPperf,
     (isZero_iff_isZero_obj _).2 hLP, ?_⟩
   intro E hE
@@ -155,8 +160,8 @@ theorem openKernel :
     let g' : K⟦n⟧ ⟶ E := ObjectProperty.homMk (e.hom ≫ g)
     have h2 : e.hom ≫ g = 0 := congrArg (fun f => f.hom) (hE n g')
     exact (cancel_epi e.hom).1 (h2.trans comp_zero.symm)
-  obtain ⟨C, a, b, hT, hCT⟩ := exists_triangle_unit v (openImmersionCounit B S hS)
-    (etaleRestrictionSupport B S hS) hv Eo
+  obtain ⟨C, a, b, hT, hCT⟩ := exists_triangle_unit v
+    hv Eo
   have hPC : ∀ (n : ℤ) (g : P'⟦n⟧ ⟶ C), g = 0 := by
     intro n g
     have hδ : g ≫ b = 0 := by

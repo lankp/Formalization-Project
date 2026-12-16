@@ -86,14 +86,17 @@ theorem hom_eq_zero_of_supported {X : AlgebraicSpaces B S hS} (T W₀ : Set (poi
   have hVo := isOpenSubspace_openSubspaceOfPoints B S hS X.2 Tᶜ hT.isOpen_compl
   have hrU := range_pointsMap_ι_openSubspaceOfPoints B S hS (F := X.1) W₀
   have hrV := range_pointsMap_ι_openSubspaceOfPoints B S hS (F := X.1) Tᶜ
-  have hsq := edsOfComplSubset B S hS X.2 (openSubspaceOfPoints B S hS X.1 W₀) hUo hVo.1
+  have hsq := AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset B S hS X.2
+    (openSubspaceOfPoints B S hS X.1 W₀) hUo hVo.1
     (openSubspaceOfPoints B S hS X.1 Tᶜ).ι hVo.2 (by
       rw [hrU, hrV]; exact Set.compl_subset_compl.2 hTW)
   let v := edsEtaleMap hsq
   let adjv := etaleDerivedModuleAdjunction B S hS v (isEtale_edsEtaleMap hsq)
-  have hη : IsIso (adjv.unit.app N) := tag08GGUnit B S hS hsq adjv N (by rwa [hrU])
+  have hη : IsIso (adjv.unit.app N) :=
+    AlgebraicGeometry.Space.isIso_unit_derivedRestrict_of_cohomologySupportedOn B S hS hsq adjv N
+      (by rwa [edsComplementPoints, hrU])
   have h0 : IsZero ((smallEtaleDerivedModulePullback B S hS v).obj A) :=
-    pullbackDisjoint B S hS v T _ hA (by
+    AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint v T _ hA (by
       change Disjoint (Set.range (pointsMap B S hS _ (openSubspaceOfPoints B S hS X.1 Tᶜ).ι)) T
       rw [hrV]
       exact disjoint_compl_left)
@@ -124,12 +127,13 @@ theorem isZero_upperTimes_of_range_subset {Z Y X : AlgebraicSpaces B S hS} (h : 
   have hét := isEtale_of_isOpenImmersion B S hS hj
   have hCs : CohomologySupportedOn B S hS X.1 X.2
       (Set.range (pointsMap B S hS Y.1 j.hom))ᶜ C.obj :=
-    etaleRestrictionSupport B S hS j hét C.obj
+    AlgebraicGeometry.Space.cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback B S hS j
+      hét C.obj
       (hC.of_iso ((smallEtaleDerivedModulePullbackIsoEtale B S hS j hét).app C.obj).symm)
   let adj := upperTimesAdj h hh
   have hA : CohomologySupportedOn B S hS X.1 X.2 (Set.range (pointsMap B S hS Z.1 h.hom))
       ((pushQc h hh.qc hh.qs).obj ((upperTimes h hh).obj C)).obj :=
-    push_supported (tag0AFJ B S hS) _ h hcl (fun i => by
+    push_supported _ h hcl (fun i => by
       rw [Set.preimage_range]
       exact Set.subset_univ _)
   have h1 : (adj.counit.app C).hom = 0 :=
@@ -289,9 +293,7 @@ theorem isIso_rho_app_of_isProper_comp (hgf : IsProper B S hS (f ≫ g).hom)
     have h0 := isZero_upperTimes_of_range_subset hZ (m ≫ D.c₃.p) hmp₃ hhcl D.c₂.j
       D.c₂.isOpenImmersion_j hsub C hC
     let eM : upperTimes m hm ≅ pullQc m :=
-      Spaces.Duality.upperTimesIsoPullQc m (openImmersionCounit B S hS)
-        (etaleRestrictionSupport B S hS) (supportTriangulated B S hS) (edsOfComplSubset B S hS)
-        (tag08GGUnit B S hS) (pullbackDisjoint B S hS) (tag0AFJ B S hS)
+      Spaces.Duality.upperTimesIsoPullQc m
         (tag0E55 B S hS) hm hmo hmcl
     let eF : pullQc (pullback.fst D.c₃.p D.c₂.j) ⋙ pullQc k ≅ pullQc m :=
       quasicoherentDerivedModulePullbackCompIso k (pullback.fst D.c₃.p D.c₂.j) ≪≫

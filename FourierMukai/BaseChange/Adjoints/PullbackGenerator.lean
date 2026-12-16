@@ -23,11 +23,13 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Inputs
 
-`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`, `SupportTriangulatedInput`
-(the triangulated-subcategory instances),
-`Tag0AEDInput`, `Tag09M8Input` (compact = perfect), `PerfectPullbackInput` (Stacks 08H6),
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn` (the triangulated-subcategory
+instances), `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`,
+`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect` (compact = perfect),
+`AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback` (Stacks 08H6),
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`PullbackSupportInput` (for `pullZ`).
+`AlgebraicGeometry.Space.cohomologySupportedOn_smallEtaleDerivedModulePullback` (for `pullZ`).
 
 ## Non-vacuity
 
@@ -53,7 +55,6 @@ attribute [local instance] pointTopology
 open Supported LP26 AppendixA BoxGeneration
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-variable (hpb : PullbackSupportInput B S hS)
 
 /-- **Lemma A.7** (`lem:pullback_compact_generator`), as a statement: for `f : Y ⟶ X` quasi-affine
 between quasi-compact quasi-separated algebraic spaces and `W ⊆ |X|` closed with quasi-compact
@@ -62,10 +63,10 @@ complement, if `G` is a compact generator of `D_{qc,W}(X)` then `Lf^*G` is a com
 `SpacesVerified.isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom_unconditional`,
 with the
 inputs `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`PullbackSupportInput` of `pullZ` and the triangulated-subcategory instances
-as arguments (as in `AppendixA.isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative`);
-`FourierMukaiFull` proves it
-(`isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom_unconditional`). -/
+`AlgebraicGeometry.Space.cohomologySupportedOn_smallEtaleDerivedModulePullback` of `pullZ` and the
+triangulated-subcategory instances as arguments (as in
+`AppendixA.isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative`); `FourierMukaiFull`
+proves it (`isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom_unconditional`). -/
 def PullbackCompactGeneratorStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B S hS}
     [(qcohDerived Y).IsTriangulated] [(qcohDerived X).IsTriangulated]
@@ -76,18 +77,15 @@ def PullbackCompactGeneratorStatement : Prop :=
     ∀ (f : Y ⟶ X), Statements.IsQuasiAffineHom f →
     ∀ (W : Set (points B S hS X.1)), IsClosed W → _root_.IsCompact Wᶜ →
     ∀ (G : DqcZ X W), IsCompactObject.{u} G → IsPaperGenerator G →
-      IsCompactObject.{u} ((pullZ hpb f W).obj G) ∧
-        IsPaperGenerator ((pullZ hpb f W).obj G)
+      IsCompactObject.{u} ((pullZ f W).obj G) ∧
+        IsPaperGenerator ((pullZ f W).obj G)
 
-variable (hsuppT : SupportTriangulatedInput B S hS)
-  (h0AED : Tag0AEDInput B S hS) (h09M8 : Tag09M8Input B S hS) (hpp : PerfectPullbackInput B S hS)
-
-include hsuppT h0AED h09M8 hpp in
 /-- **Lemma A.7 at `W = |X|`**: for `f : Y ⟶ X` quasi-affine between quasi-compact quasi-separated
 algebraic spaces, `Lf^*P` is a compact generator of `D_qc(Y)` (`IsCompactGeneratorQc`) whenever `P`
 is one of `D_qc(X)`.  Compactness: `Lf^*P` is perfect (Stacks 08H6) and Stacks 09M8; generation:
 `PullbackCompactGeneratorStatement` at `W = |X|` (`D_{qc,|X|}(X) = D_qc(X)`). -/
-theorem isCompactGeneratorQc_pullQc (hA7 : PullbackCompactGeneratorStatement hpb)
+theorem isCompactGeneratorQc_pullQc
+    (hA7 : PullbackCompactGeneratorStatement (B := B) (S := S) (hS := hS))
     (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B S hS}
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
@@ -96,14 +94,16 @@ theorem isCompactGeneratorQc_pullQc (hA7 : PullbackCompactGeneratorStatement hpb
     IsCompactGeneratorQc ((pullQc f).obj P) := by
   have := isTriangulated_qcohDerived X
   have := isTriangulated_qcohDerived Y
-  have := fun T => isTriangulated_support hsuppT X T
-  have := fun T => isTriangulated_support hsuppT Y T
+  have := fun T => isTriangulated_support X T
+  have := fun T => isTriangulated_support Y T
   have hTc : _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ := by
     rw [Set.compl_univ]; exact isCompact_empty
   let G : DqcZ X Set.univ := ⟨P, fun _ => Set.subset_univ _⟩
-  have hPp : Perf X (qcObj P) := (h09M8 hZ X hXqc hXqs P).1 hP.1
+  have hPp : Perf X (qcObj P) := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs
+    P).1 hP.1
   have hGc : IsCompactObject.{u} G :=
-    (h0AED hZ X hXqc hXqs Set.univ isClosed_univ hTc G).2 hPp
+    (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported X hXqc hXqs Set.univ
+      isClosed_univ hTc G).2 hPp
   have hGg : IsPaperGenerator G := by
     intro F hF
     have h0 : IsZero ((ιZ X Set.univ).obj F) :=
@@ -111,7 +111,9 @@ theorem isCompactGeneratorQc_pullQc (hA7 : PullbackCompactGeneratorStatement hpb
         (Dbcoh.forall_shift_hom_eq_zero_iff X Set.univ G F n).1 (hF n) g
     exact IsZero.of_full_of_faithful_of_isZero (ιZ X Set.univ) F h0
   obtain ⟨-, hgen⟩ := hA7 hZ hYqc hYqs hXqc hXqs f hf Set.univ isClosed_univ hTc G hGc hGg
-  refine ⟨(h09M8 hZ Y hYqc hYqs _).2 (hpp f _ hPp), fun E hE horth => ?_⟩
+  refine ⟨(AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hYqc hYqs _).2
+    (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f _ hPp), fun E hE horth =>
+    ?_⟩
   let T := pointsMap B S hS Y.1 f.hom ⁻¹' (Set.univ : Set (points B S hS X.1))
   let E' : DqcZ Y T :=
     ⟨⟨E, hE⟩, (cohomologySupportedOn_iff_supp_subset Y T E).2 (by simp [T])⟩

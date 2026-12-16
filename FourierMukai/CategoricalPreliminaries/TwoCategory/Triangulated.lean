@@ -303,23 +303,23 @@ def toTrans : StrictPseudofunctor TriangCat.{v, u} Trans.TransCat.{v, u} :=
         exact (Functor.commShiftIso_comp_hom_app f.F g.F (1 : ℤ) c).trans (by simp)))
       map₂_whisker_left f g g' η := by
         apply Trans.Hom₂.ext; ext x
-        simp only [Trans.comp_τ, Trans.eqToHom_τ]
+        simp only [Trans.homCategory_comp_τ, Trans.eqToHom_τ]
         exact ((Category.id_comp _).trans (Category.comp_id _)).symm
       map₂_whisker_right η g := by
         apply Trans.Hom₂.ext; ext x
-        simp only [Trans.comp_τ, Trans.eqToHom_τ]
+        simp only [Trans.homCategory_comp_τ, Trans.eqToHom_τ]
         exact ((Category.id_comp _).trans (Category.comp_id _)).symm
       map₂_left_unitor f := by
         apply Trans.Hom₂.ext; ext x
-        simp only [Trans.comp_τ, Trans.eqToHom_τ]
+        simp only [Trans.homCategory_comp_τ, Trans.eqToHom_τ]
         exact (Category.comp_id _).symm
       map₂_right_unitor f := by
         apply Trans.Hom₂.ext; ext x
-        simp only [Trans.comp_τ, Trans.eqToHom_τ]
+        simp only [Trans.homCategory_comp_τ, Trans.eqToHom_τ]
         exact (Category.comp_id _).symm
       map₂_associator f g h := by
         apply Trans.Hom₂.ext; ext x
-        simp only [Trans.comp_τ, Trans.eqToHom_τ]
+        simp only [Trans.homCategory_comp_τ, Trans.eqToHom_τ]
         exact ((Category.id_comp _).trans (Category.comp_id _)).symm }
 
 /-- The 2-functor `Triang → Trans` is faithful on 2-morphisms. -/

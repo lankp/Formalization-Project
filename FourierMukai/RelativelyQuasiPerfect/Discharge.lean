@@ -12,7 +12,9 @@ import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.Duality.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.Coherence
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedTensorPowersPerfect
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DetectingBoundedAbove
@@ -156,7 +158,7 @@ def pushQcQcHomUpperTimesIsoApp_unconditional {hZ : B.Contains (⊤_ Scheme.{u})
 theorem isQuasiPerfect_tensorObj_of_perf_unconditional {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     {E Q : D B S hS Y} (hE : IsQuasiPerfect f E) (hQ : Spaces.Perf Y Q) :
     IsQuasiPerfect f (tensorObj E Q) :=
-  QuasiPerfect.isQuasiPerfect_tensorObj_of_perf (perfectQcoh B S hS) (tag09JB B S
+  QuasiPerfect.isQuasiPerfect_tensorObj_of_perf (tag09JB B S
       hS) f hE hQ
 
 /-- **Lemma 5.3**, claim (2) (`lem:quasi-perfect_bounded`), as stated in GL26 (any `P ∈ D^b_qc(X)`),
@@ -170,8 +172,8 @@ theorem dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE_unconditional {hZ : B.Contai
     (haP : P.obj.IsGE a) (hbP : P.obj.IsLE b) :
     Dbqc Y (sheafHomObj E ((upperTimes (tag0E55 B S hS) f hf).obj P).obj) :=
   QuasiPerfect.dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE (tag0E55 B S hS)
-    (tag0A8A B S hS) (tag08FABound B S hS) (qcohTruncLE B S hS) (perfectQcoh B S hS)
-    (tag09M8 B S hS) (tag09MB B S hS) (perfectBoundedAbove B S hS) (tag0GFH B S hS)
+    (qcohTruncLE B S hS)
+    (tag0GFH B S hS)
     (tag0GFIQuasiPerfect B S hS) f hf hXqc hE hpc P haP hbP
 
 /-- **Lemma 5.3**, claim (2) (`lem:quasi-perfect_bounded`), the case `P = 𝒪_X`, unconditional: for
@@ -186,8 +188,8 @@ theorem dbqc_sheafHomObj_upperTimes_structureSheafQc_unconditional {hZ : B.Conta
     Dbqc Y (sheafHomObj E ((upperTimes (tag0E55 B S hS) f hf).obj
       (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj) :=
   QuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc (tag0E55 B S hS)
-    (tag0A8A B S hS) (tag08FABound B S hS) (qcohTruncLE B S hS) (perfectQcoh B S hS)
-    (tag09M8 B S hS) (tag09MB B S hS) (perfectBoundedAbove B S hS) (tag0GFH B S hS)
+    (qcohTruncLE B S hS)
+    (tag0GFH B S hS)
     (tag0GFIQuasiPerfect B S hS) (structureSheafQcoh B S hS) f hf hXqc hE hpc
 
 /-- **Lemma 5.3** (`lem:quasi-perfect_bounded`), third claim, unconditional: let `f : Y ⟶ X` be
@@ -209,7 +211,7 @@ theorem isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc {hZ : B.Contain
     IsPseudoCoherent Y (sheafHomObj E ((upperTimes (tag0E55 B S hS) f hf).obj
       (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj) := by
   obtain ⟨N, hN⟩ := QuasiPerfect.upperTimes_isGE (tag0E55 B S hS)
-    (tag08FABound B S hS) (qcohTruncLE B S hS) f hf hXqc
+    (qcohTruncLE B S hS) f hf hXqc
   have hge := hN (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X) 0
     (DerivedCategory.instIsGEObjSingleFunctor _ _)
   obtain ⟨⟨-, hba⟩, -⟩ := dbqc_sheafHomObj_upperTimes_structureSheafQc_unconditional f hf hXqc hE

@@ -20,7 +20,8 @@ import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
 import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.Duality.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.Locality.Discharge
 import FourierMukai.Perfectness.Discharge
 import FourierMukai.BaseChange.Properness.Discharge
@@ -45,7 +46,7 @@ use only tagged inputs proved in `FourierMukaiFull` and GL26 Lemma 5.4
 * **Lemma 5.11** (`lem:f-quasi-perfect_via_small_coproducts`):
   `isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_unconditional`;
 * **Lemma 5.13** (`lem:zero_iff_pushforward_zero`):
-  `isZero_iff_isZero_push_tensorObj_unconditional`;
+  `Spaces.QuasiPerfectRest.isZero_iff_isZero_push_tensorObj`;
 * **Lemma 5.14** (`lem:upper_shriek_preserves_Dplusqc`):
   `exists_isGE_upperShriek_obj_unconditional`;
 * **Proposition 5.6** (`prop:preservation_of_perfect`):
@@ -108,9 +109,9 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf_unconditional {hZ : B.Cont
     IsQuasiPerfect f
       (sheafHomObj E ((upperTimes (tag0E55 B S hS) f hf).obj P).obj) :=
   isQuasiPerfect_sheafHomObj_upperTimes_of_perf
-    (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS) (h0CR4 := tag0CR4 B S hS)
-    (h0A8A := tag0A8A B S hS) (h08FAb := tag08FABound B S hS) (htr := qcohTruncLE B S hS)
-    (hPq := perfectQcoh B S hS) (h09JB := tag09JB B S hS) (hGEt := perfectTensorGE B S hS)
+    (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS)
+    (htr := qcohTruncLE B S hS)
+    (h09JB := tag09JB B S hS) (hGEt := perfectTensorGE B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) f hf hXqc hE hpc P hP
 
 /-- **Lemma 5.10** (`lem:Ballard_relative_perf_implies_dual_is_such`), unconditional, as stated:
@@ -148,11 +149,9 @@ theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_uncondition
     IsQuasiPerfect f E.obj ↔ ∀ J : Type u,
       PreservesColimitsOfShape (Discrete J)
         (upperTimes (tag0E55 B S hS) f hf ⋙ qcHom adjY E) :=
-  isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom (h08F3 :=
-      tag08F3 B S hS)
-    (h0E55 := tag0E55 B S hS) (h09M8 := tag09M8 B S hS)
-    (hsuppT := supportTriangulated B S hS) (h0AEC := tag0AEC B S hS) (h0AED := tag0AED B S hS)
-    (hPq := perfectQcoh B S hS) f hf adjY E hXqc
+  isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom
+    (h0E55 := tag0E55 B S hS)
+    f hf adjY E hXqc
 
 /-- **Lemma 5.10, non-vacuity**, unconditional: on an affine space `X = h_{T₀}`, with `f = 𝟙`,
 `E = 0` and `P = 0`, all hypotheses of `isQuasiPerfect_sheafHomObj_upperTimes_of_perf_unconditional`
@@ -168,7 +167,7 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf_unconditional_nonVacuity (
       IsQuasiPerfect (𝟙 (Supported.representedSpace T₀)) 0 ∧
       IsPseudoCoherent (Supported.representedSpace T₀) 0 ∧
       Spaces.Perf (Supported.representedSpace T₀) (zeroQc (Supported.representedSpace T₀)).obj :=
-  isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity (affineQuasiSeparatedYoneda B S hS)
+  isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity
       (isQuasiCompactOfIsIso B S hS) hZ T₀
     hT₀
 
@@ -188,23 +187,8 @@ theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_uncondition
         Nonempty ((Spaces.Dqc (Supported.representedSpace T₀)).ι ⊣ Q)) ∧
       Spaces.Dqc (Supported.representedSpace T₀) 0 :=
   isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity
-      (affineQuasiSeparatedYoneda B S hS) (isQuasiCompactOfIsIso B S hS)
-    (tag0CR4 B S hS) hZ T₀ hT₀
-
-/-- **Lemma 5.13** (`lem:zero_iff_pushforward_zero`), unconditional: for `f : Y ⟶ X` a morphism of
-quasi-compact quasi-separated algebraic spaces and `P` a compact generator of `D_qc(Y)`,
-`E ∈ D_qc(Y)` is zero iff `Rf_*(E ⊗^L P) ≅ 0`
-(`Spaces.QuasiPerfectRest.isZero_iff_isZero_push_tensorObj` with its
-inputs proved). -/
-@[paper GL26 "lem:zero_iff_pushforward_zero"]
-theorem isZero_iff_isZero_push_tensorObj_unconditional (hZ : B.Contains (⊤_ Scheme.{u}))
-    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
-    (P : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) (hP : IsCompactGeneratorQc P)
-    (E : D B S hS Y) (hE : Spaces.Dqc Y E) :
-    IsZero E ↔ IsZero ((push f).obj (tensorObj E (qcObj P))) :=
-  isZero_iff_isZero_push_tensorObj (supportTriangulated B S hS) (tag0AED B S hS)
-      (tag0GFD B S hS)
-    (tag09M8 B S hS) (perfectQcoh B S hS) hZ f hf P hP E hE
+      (isQuasiCompactOfIsIso B S hS)
+    hZ T₀ hT₀
 
 /-- **Lemma 5.14** (`lem:upper_shriek_preserves_Dplusqc`), unconditional: for `f : Y ⟶ X`
 separated of finite presentation between Noetherian algebraic spaces and a Nagata
@@ -215,11 +199,10 @@ theorem exists_isGE_upperShriek_obj_unconditional {hZ : B.Contains (⊤_ Scheme.
     {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom hZ f)
     (c : Compactification f) (E : (Spaces.Dqc X).FullSubcategory) (hE : ∃ a : ℤ, E.obj.IsGE a) :
     ∃ b : ℤ, ((upperShriek (tag0E55 B S hS)
-      (quasiCompactSource B S hS) c hf.noetherian_target.1
+      c hf.noetherian_target.1
       hf.noetherian_target.2.1).obj E).obj.IsGE b :=
-  exists_isGE_upperShriek_obj (tag0E55 B S hS) (quasiCompactSource
-      B S hS)
-    (tag08FABound B S hS) (qcohTruncLE B S hS) hf c E hE
+  exists_isGE_upperShriek_obj (tag0E55 B S hS)
+    (qcohTruncLE B S hS) hf c E hE
 
 /-- **Proposition 5.6** (`prop:preservation_of_perfect`), unconditional: for `S'` quasi-compact
 quasi-separated, `f_i : Y_i ⟶ S'` from quasi-compact quasi-separated spaces and
@@ -238,10 +221,6 @@ theorem isQuasiPerfect_snd_iff_perf_transformOver_obj_unconditional (hZ : B.Cont
       ∀ A : D B S hS Y₁, Spaces.Perf Y₁ A → Spaces.Perf Y₂ ((transformOver f₁ f₂ E).obj A) :=
   isQuasiPerfect_snd_iff_perf_transformOver_obj f₁ f₂ hZ
     (h08IN := tag08IN B S hS) (h09JB := tag09JB B S hS)
-    (h09M8 := tag09M8 B S hS) (hPq := perfectQcoh B S hS) (hpp := perfectPullback B S hS)
-    (h073B := tag073B B S hS) (h073B2 := tag073BTwo B S hS) (hsrc := quasiCompactSource B S hS)
-    (hsuppT := supportTriangulated B S hS) (h08F3 := tag08F3 B S hS) (h0AEC := tag0AEC B S hS)
-    (h0AED := tag0AED B S hS) (h0GFD := tag0GFD B S hS)
         (boxObjIsCompactGeneratorQcStatement_holds_unconditional hZ)
     hS'qc hS'qs hY₁qc hY₁qs hY₂qc hY₂qs E hE
 
@@ -261,16 +240,13 @@ theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh_of_isRelativelyPerf
     {E : D B S hS (pullback f₁ f₂)} (hEq : Spaces.Dqc _ E) (hEpc : IsPseudoCoherent _ E)
     (h2 : ∀ A : D B S hS Y₁, DbCoh Y₁ A → DbCoh Y₂ ((transformOver f₁ f₂ E).obj A)) :
     Spaces.IsRelativelyPerfect (pullback.fst f₁ f₂) E :=
-  Dbcoh.isRelativelyPerfect_of_transformOver_preserves_dbCoh hZ h13 (tag08F3 B S hS)
-      (supportedDirectSums B S hS) (tag0GFD B S hS)
-    (stepInputs B S hS) (perfectQcohSupported B S hS)
+  Dbcoh.isRelativelyPerfect_of_transformOver_preserves_dbCoh hZ h13
         (boxObjIsCompactGeneratorQcStatement_holds_unconditional hZ)
-    (pseudoCoherentPullback B S hS) (tag08IK B S hS)
-    (perfectQcoh B S hS) (tag08HP B S hS) (tag073B B S hS)
-    (openSubspaceQuasiCompact B S hS) (coherentOfIso B S hS) (tensorIsLE B S hS)
-    (perfectTensorPseudoCoherent B S hS) (properNoetherian B S hS) (tag08I3Perfect B S hS)
-    (perfectPullback B S hS) (perfectTensorGE B S hS) (perfectTensorLE B S hS)
-    (supportTriangulated B S hS) (tag0AEC B S hS) (tag0AED B S hS) (tag09M8 B S hS) f₁ f₂ hS'
+    (pseudoCoherentPullback B S hS)
+    (tensorIsLE B S hS)
+    (perfectTensorPseudoCoherent B S hS) (properNoetherian B S hS)
+    (perfectTensorGE B S hS) (perfectTensorLE B S hS)
+    f₁ f₂ hS'
     hf₁ hf₂ hEq hEpc h2
 
 end RelativeFM.SpacesVerified

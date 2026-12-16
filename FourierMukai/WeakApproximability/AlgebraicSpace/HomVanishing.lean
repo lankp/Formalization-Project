@@ -2,7 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.WeakApproximability.AlgebraicSpace.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 import FourierMukai.WeakApproximability.AlgebraicSpace.StandardTStructure
 import FourierMukai.Tags.Attribute
@@ -23,16 +23,18 @@ Lemma 5.6 (`lem:perf_vanishing`), which needs GL26 Lemma A.4, is in
 
 ## Proof
 
-LP26's: `G` is perfect (Stacks 09M8, `Tag09M8Input`), so it has bounded cohomology, and
-`G ∈ D^{≤ m}_qc(X)` for some `m` (`PerfectBoundedAboveInput`).  By Stacks 09MB (1) there are
-integers `a ≤ b` such that `Hom(G, L) = 0` for every `L ∈ D_qc(X)` whose cohomology sheaves vanish
-in degrees `a, …, b` (`exists_window_hom_eq_zero`).  With `N := m - a` and `n > N`, the
-cohomology sheaves of `G[n] ∈ D^{≤ m - n}` vanish in all degrees `≥ a`, so `Hom(G, G[n]) = 0`.
+LP26's: `G` is perfect (Stacks 09M8, `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`), so it
+has bounded cohomology, and `G ∈ D^{≤ m}_qc(X)` for some `m`
+(`AlgebraicGeometry.Space.exists_isLE_of_isPerfect`).  By Stacks 09MB (1) there are integers `a ≤ b`
+such that `Hom(G, L) = 0` for every `L ∈ D_qc(X)` whose cohomology sheaves vanish in degrees `a, …,
+b` (`exists_window_hom_eq_zero`).  With `N := m - a` and `n > N`, the cohomology sheaves of `G[n] ∈
+D^{≤ m - n}` vanish in all degrees `≥ a`, so `Hom(G, G[n]) = 0`.
 
-Stacks 09MB (1) is proved here from the half that AxiomMath states as a lemma (`Tag09MBInput`:
-`Hom(G, L) = 0` for `L ∈ D_qc(X) ∩ D^{≤ -N₀}`) and the boundedness of `G`: an `L` whose cohomology
-vanishes in degrees `1 - N₀, …, max(m, 1 - N₀)` is an extension of `τ^{≥ 1 - N₀} L ∈ D^{≥ m + 1}`,
-which receives no nonzero morphism from `G ∈ D^{≤ m}`, by `τ^{≤ -N₀} L ∈ D_qc(X) ∩ D^{≤ -N₀}`.
+Stacks 09MB (1) is proved here from the half that AxiomMath states as a lemma
+(`AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`: `Hom(G, L) = 0` for `L ∈ D_qc(X) ∩
+D^{≤ -N₀}`) and the boundedness of `G`: an `L` whose cohomology vanishes in degrees `1 - N₀, …,
+max(m, 1 - N₀)` is an extension of `τ^{≥ 1 - N₀} L ∈ D^{≥ m + 1}`, which receives no nonzero
+morphism from `G ∈ D^{≤ m}`, by `τ^{≤ -N₀} L ∈ D_qc(X) ∩ D^{≤ -N₀}`.
 
 ## Rendering
 
@@ -48,8 +50,9 @@ which receives no nonzero morphism from `G ∈ D^{≤ m}`, by `τ^{≤ -N₀} L 
 
 ## Assumptions
 
-The tagged AxiomMath inputs `Tag09M8Input`, `PerfectBoundedAboveInput`, `Tag09MBInput`
-(`FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`); nothing else.
+The tagged AxiomMath inputs `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
+`AlgebraicGeometry.Space.exists_isLE_of_isPerfect`,
+`AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`; nothing else.
 -/
 
 noncomputable section
@@ -63,8 +66,9 @@ universe u
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+-- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
@@ -84,21 +88,22 @@ theorem qcohDerived_shift (X : AlgebraicSpaces B S hS)
 /-- **Stacks 09MB (1)** for a compact object of `D_qc(X)`: for `X` a quasi-compact
 quasi-separated algebraic space and `G` a compact object of `D_qc(X)`, there are integers `a ≤ b`
 such that `Hom(G, L) = 0` for every `L ∈ D_qc(X)` whose cohomology sheaves vanish in degrees
-`a, …, b`.  From the half of 09MB (1) that AxiomMath states (`Tag09MBInput`) and the
-boundedness of the perfect object `G` (Stacks 09M8, `PerfectBoundedAboveInput`): with
-`a = 1 - N₀`, `L` is an extension of `τ^{≥ a} L ∈ D^{≥ b + 1}` by `τ^{≤ a - 1} L`. -/
-theorem exists_window_hom_eq_zero (h09M8 : Tag09M8Input B S hS)
-    (hbd : PerfectBoundedAboveInput B S hS) (h09MB : Tag09MBInput B S hS)
+`a, …, b`.  From the half of 09MB (1) that AxiomMath states
+(`AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`) and the boundedness of the perfect
+object `G` (Stacks 09M8, `AlgebraicGeometry.Space.exists_isLE_of_isPerfect`): with `a = 1 - N₀`, `L`
+is an extension of `τ^{≥ a} L ∈ D^{≥ b + 1}` by `τ^{≤ a - 1} L`. -/
+theorem exists_window_hom_eq_zero
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (G : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hG : IsCompactObject.{u} G) :
+    (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hG : IsCompactObject.{u} G) :
     ∃ a b : ℤ, a ≤ b ∧ ∀ L : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2), qcohDerived X L
       →
       (∀ i : ℤ, a ≤ i → i ≤ b →
         IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj L)) →
       ∀ f : G.obj ⟶ L, f = 0 := by
-  obtain ⟨m, hm⟩ := hbd hqc G.obj ((h09M8 hZ X hqc hqs G).1 hG)
-  obtain ⟨N₀, hN₀⟩ := h09MB hZ X hqc hqs G hG
+  obtain ⟨m, hm⟩ := AlgebraicGeometry.Space.exists_isLE_of_isPerfect hqc G.obj
+    ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hqc hqs G).1 hG)
+  obtain ⟨N₀, hN₀⟩ := AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject X hqc hqs G hG
   refine ⟨1 - N₀, max m (1 - N₀), le_max_right _ _, fun L hL hab f => ?_⟩
   let t := DerivedCategory.TStructure.t (C := Space.Modules.{u, u} B S hS X.1 X.2)
   have hT := t.triangleLEGE_distinguished (-N₀) (1 - N₀) (by omega) L
@@ -126,15 +131,15 @@ integer `N` such that every morphism `G ⟶ G[n]` with `n > N` is zero.  LP26's 
 perfect (Stacks 09M8) with bounded cohomology, `G ∈ D^{≤ m}`; Stacks 09MB (1) gives `a ≤ b`
 (`exists_window_hom_eq_zero`); `N := m - a`. -/
 @[paper LP26 "lem:compact_ext_vanishing"]
-theorem exists_hom_obj_shift_eq_zero_of_isCompactObject (h09M8 : Tag09M8Input B S hS)
-    (hbd : PerfectBoundedAboveInput B S hS)
-    (h09MB : Tag09MBInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem exists_hom_obj_shift_eq_zero_of_isCompactObject
+    (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
     (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (G : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hG : IsCompactObject.{u} G) :
+    (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hG : IsCompactObject.{u} G) :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G.obj ⟶ G.obj⟦n⟧, f = 0 := by
-  obtain ⟨m, hm⟩ := hbd hqc G.obj ((h09M8 hZ X hqc hqs G).1 hG)
-  obtain ⟨a, b, -, hab⟩ := exists_window_hom_eq_zero h09M8 hbd h09MB hZ X hqc hqs G hG
+  obtain ⟨m, hm⟩ := AlgebraicGeometry.Space.exists_isLE_of_isPerfect hqc G.obj
+    ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hqc hqs G).1 hG)
+  obtain ⟨a, b, -, hab⟩ := exists_window_hom_eq_zero hZ X hqc hqs G hG
   refine ⟨m - a, fun n hn f => hab _ (qcohDerived_shift X G.property n) (fun i hai _ => ?_) f⟩
   have := DerivedCategory.TStructure.t.isLE_shift G.obj m n (m - n) (by omega)
   exact DerivedCategory.isZero_of_isLE _ (m - n) i (by omega)
@@ -154,15 +159,14 @@ for `X` a quasi-compact quasi-separated algebraic space and `G` a compact object
 `Hom_{D_qc(X)}(G, G[n]) = 0` for all `n > N`.  The triangulated structure of `D_qc(X)` is the
 `Prop` instance of Stacks 06UQ (`Supported.isTriangulated_qcohDerived`). -/
 @[paper LP26 "lem:compact_ext_vanishing" "morphisms in D_qc(X)"]
-theorem exists_hom_shift_eq_zero_of_isCompactObject (h09M8 : Tag09M8Input B S hS)
-    (hbd : PerfectBoundedAboveInput B S hS)
-    (h09MB : Tag09MBInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem exists_hom_shift_eq_zero_of_isCompactObject
+    (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS) [(qcohDerived X).IsTriangulated]
     (hqc : IsQuasiCompactSpace B S hS X.1)
     (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (G : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hG : IsCompactObject.{u} G) :
+    (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hG : IsCompactObject.{u} G) :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G ⟶ G⟦n⟧, f = 0 := by
-  obtain ⟨N, hN⟩ := exists_hom_obj_shift_eq_zero_of_isCompactObject h09M8 hbd h09MB hZ X hqc hqs G
+  obtain ⟨N, hN⟩ := exists_hom_obj_shift_eq_zero_of_isCompactObject hZ X hqc hqs G
     hG
   exact ⟨N, fun n hn f => eq_zero_of_ambient (qcohDerived X).ι G n (hN n hn) f⟩
 

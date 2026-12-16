@@ -226,36 +226,27 @@ def DescentDbCohQuasiAffineFaithfullyFlatStatement (B : BigFppfSite.{u}) (S : Sc
 
 section Descent
 
-variable (h08F3 : Supported.Tag08F3Input B S hS)
-  (h09M8 : LP26.Tag09M8Input B S hS) (hsuppT : Supported.SupportTriangulatedInput B S hS)
-  (h0AEC : Supported.Tag0AECInput B S hS) (h0AED : Supported.Tag0AEDInput B S hS)
-  (hPq : LP26.PerfectQcohInput B S hS) (h0E55 : Duality.Tag0E55Input B S hS)
-  (h0CR4 : Tag0CR4Input B S hS) (hassoc : PullTensorAssocInput B S hS)
+variable
+  (h0E55 : Duality.Tag0E55Input B S hS)
+  (hassoc : PullTensorAssocInput B S hS)
   (hbraid : PullTensorBraidingInput B S hS) (hT : TensorHomDiagonalPerfectInput B S hS)
-  (h0A8A : Tag0A8AInput B S hS)
   (hIN : Tag08INInput B S hS) (hN : ProperNoetherianInput B S hS)
-  (h073B : LP26.Tag073BInput B S hS) (h073B2 : LP26.Tag073BTwoInput B S hS)
-  (hsrc : LP26.QuasiCompactSourceInput B S hS) (h08FAb : LP26.Tag08FABoundInput B S hS)
   (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS)
-  (hempty : LP26.SupportEmptyInput B S hS)
   (h08IKp : Properness.Tag08IKInput B S hS)
   (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (h62 : Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS))
   (h44 : ∀ hZ, RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
   (h92 : BaseChangeAdjoints.RelativeDualBaseChangeStatement h0E55)
   (h312 : Properness.PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
-  (h08IK : LP26.Tag08IKInput B S hS) (h08HP : LP26.Tag08HPInput B S hS)
-  (hqcs : LP26.OpenSubspaceQuasiCompactInput B S hS)
-  (hiso : LP26.CoherentOfIsoInput B S hS) (hle : TensorIsLEInput B S hS)
+  (hle : TensorIsLEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS)
   (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (hLE : Perfectness.AffinePushforwardLEInput B S hS) (hGE : Perfectness.PushforwardGEInput B S hS)
   (hGEt : Perfectness.PerfectTensorGEInput B S hS) (hLEt : Perfectness.PerfectTensorLEInput B S hS)
-  (hpp : LP26.PerfectPullbackInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ T : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
@@ -264,7 +255,7 @@ variable (h08F3 : Supported.Tag08F3Input B S hS)
 of Lemma 2.11 on `Y₁ ×_{S'} Y₂`. -/
 def descentKernel (hY₂ : IsNoetherianSpace hZ Y₂) (hW : IsNoetherianSpace hZ (pullback f₁ f₂))
     (K : (Dqc (pullback f₁ f₂)).FullSubcategory) : (Dqc (pullback f₁ f₂)).FullSubcategory :=
-  (qcHom (coheratorAdj h0CR4 hZ _ hW.1 hW.2.1) K).obj
+  (qcHom (coheratorAdj hZ _ hW.1 hW.2.1) K).obj
     ((upperTimes h0E55 (ObjectProperty.homMk (pullback.snd f₁ f₂) :
         (⟨pullback f₁ f₂, hW.1, hW.2.1⟩ : Sp B S hS hZ) ⟶ ⟨Y₂, hY₂.1, hY₂.2.1⟩)).obj
       (QuasiPerfectRest.structureQcObj Y₂))
@@ -285,26 +276,25 @@ def descentAdj (hY₂ : IsNoetherianSpace hZ Y₂) (hW : IsNoetherianSpace hZ (p
         (Kernels.isQuasiCompact_of_isProper (isProperHom_snd hf₁))
         (Kernels.isQuasiSeparated_of_isProper (isProperHom_snd hf₁)) K ⊣
       pullQc (pullback.snd f₁ f₂) ⋙
-        tensorQc (descentKernel h0E55 h0CR4 hZ f₁ f₂ hY₂ hW K) ⋙
+        tensorQc (descentKernel h0E55 hZ f₁ f₂ hY₂ hW K) ⋙
           pushQc (pullback.fst f₁ f₂)
             (Kernels.isQuasiCompact_of_isProper (isProperHom_fst hf₂))
             (Kernels.isQuasiSeparated_of_isProper (isProperHom_fst hf₂)) :=
   let fsp : (⟨pullback f₁ f₂, hW.1, hW.2.1⟩ : Sp B S hS hZ) ⟶ ⟨Y₂, hY₂.1, hY₂.2.1⟩ :=
     ObjectProperty.homMk (pullback.snd f₁ f₂)
   haveI := isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect (hassoc := hassoc) (hbraid := hbraid)
-    (h0E55 := h0E55) (h08IN := hIN) (hT := hT) (h0A8A := h0A8A)
-    (h08F3 := h08F3) (h09M8 := h09M8) (hsuppT := hsuppT) (h0AEC := h0AEC)
-    (h0AED := h0AED) (hPq := hPq) fsp.hom (isQcqsHom fsp) hY₂.1
-    (coheratorAdj h0CR4 hZ _ hW.1 hW.2.1) (coheratorAdj h0CR4 hZ Y₂ hY₂.1 hY₂.2.1) K hqp
+    (h0E55 := h0E55) (h08IN := hIN) (hT := hT)
+    fsp.hom (isQcqsHom fsp) hY₂.1
+    (coheratorAdj hZ _ hW.1 hW.2.1) (coheratorAdj hZ Y₂ hY₂.1 hY₂.2.1) K hqp
     (QuasiPerfectRest.structureQcObj Y₂)
   BaseChangeAdjoints.transformAdjOfIso hassoc hbraid hIN h0E55 (pullback.fst f₁ f₂)
-    fsp.hom (hp₂ := isQcqsHom fsp) (coheratorAdj h0CR4 hZ _ hW.1 hW.2.1) K
+    fsp.hom (hp₂ := isQcqsHom fsp) (coheratorAdj hZ _ hW.1 hW.2.1) K
     (Kernels.isQuasiCompact_of_isProper (isProperHom_fst hf₂))
     (Kernels.isQuasiSeparated_of_isProper (isProperHom_fst hf₂))
     (fun A => NatIso.isIso_app_of_isIso (tensorComparisonQcNatTrans hassoc hbraid hIN
-      fsp.hom h0E55 (isQcqsHom fsp) (coheratorAdj h0CR4 hZ _ hW.1 hW.2.1) K
+      fsp.hom h0E55 (isQcqsHom fsp) (coheratorAdj hZ _ hW.1 hW.2.1) K
       (QuasiPerfectRest.structureQcObj Y₂)) A)
-    (descentKernel h0E55 h0CR4 hZ f₁ f₂ hY₂ hW K)
+    (descentKernel h0E55 hZ f₁ f₂ hY₂ hW K)
     (Iso.refl _)
 
 set_option maxHeartbeats 800000 in
@@ -330,7 +320,7 @@ def descentAdj' (hY₂ : IsNoetherianSpace hZ Y₂) (hW : IsNoetherianSpace hZ (
         ((pullQc (cubeMap f₁ f₂ t)).obj K) ⊣
       pullQc (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) ⋙
         tensorQc ((pullQc (cubeMap f₁ f₂ t)).obj
-          (descentKernel h0E55 h0CR4 hZ f₁ f₂ hY₂ hW K)) ⋙
+          (descentKernel h0E55 hZ f₁ f₂ hY₂ hW K)) ⋙
         pushQc (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
           (Kernels.isQuasiCompact_of_isProper (isProperHom_fst (isProperHom_snd hf₂)))
           (Kernels.isQuasiSeparated_of_isProper (isProperHom_fst (isProperHom_snd hf₂))) :=
@@ -351,17 +341,16 @@ def descentAdj' (hY₂ : IsNoetherianSpace hZ Y₂) (hW : IsNoetherianSpace hZ (
   have h92' := h92 hZ sq hY₂ hW hY₂T hWT (isProperHom_snd hf₁) hfl'
     (IsQuasiAffineHom.of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f₂ t).flip) ht)
-    hθ (coheratorAdj h0CR4 hZ _ hW.1 hW.2.1) (coheratorAdj h0CR4 hZ _ hWT.1 hWT.2.1) K hKdb h2
+    hθ (coheratorAdj hZ _ hW.1 hW.2.1) (coheratorAdj hZ _ hWT.1 hWT.2.1) K hKdb h2
   haveI := isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect (hassoc := hassoc) (hbraid := hbraid)
-    (h0E55 := h0E55) (h08IN := hIN) (hT := hT) (h0A8A := h0A8A)
-    (h08F3 := h08F3) (h09M8 := h09M8) (hsuppT := hsuppT) (h0AEC := h0AEC)
-    (h0AED := h0AED) (hPq := hPq) f'sp.hom (isQcqsHom f'sp) hY₂T.1
-    (coheratorAdj h0CR4 hZ _ hWT.1 hWT.2.1) (coheratorAdj h0CR4 hZ _ hY₂T.1 hY₂T.2.1)
+    (h0E55 := h0E55) (h08IN := hIN) (hT := hT)
+    f'sp.hom (isQcqsHom f'sp) hY₂T.1
+    (coheratorAdj hZ _ hWT.1 hWT.2.1) (coheratorAdj hZ _ hY₂T.1 hY₂T.2.1)
     ((pullQc g'sp.hom).obj K) hqpT (QuasiPerfectRest.structureQcObj X'sp.obj)
   BaseChangeAdjoints.baseChangeTransformAdjOfIsIso hassoc hbraid hIN h0E55 sq hθ
-    (coheratorAdj h0CR4 hZ _ hW.1 hW.2.1) (coheratorAdj h0CR4 hZ _ hWT.1 hWT.2.1) qsp K h92'
+    (coheratorAdj hZ _ hW.1 hW.2.1) (coheratorAdj hZ _ hWT.1 hWT.2.1) qsp K h92'
     (fun A => NatIso.isIso_app_of_isIso (tensorComparisonQcNatTrans hassoc hbraid hIN
-      f'sp.hom h0E55 (isQcqsHom f'sp) (coheratorAdj h0CR4 hZ _ hWT.1 hWT.2.1)
+      f'sp.hom h0E55 (isQcqsHom f'sp) (coheratorAdj hZ _ hWT.1 hWT.2.1)
       ((pullQc g'sp.hom).obj K) (QuasiPerfectRest.structureQcObj X'sp.obj)) A)
 
 /-- The left adjoint of `descentAdj'` is `fibreTransform f₁ f₂ t K` restricted to `D_qc`
@@ -380,7 +369,7 @@ set_option maxHeartbeats 1600000 in
 -- the two adjunctions of Proposition 9.3 on the cube of Setup 2.20 are large terms
 set_option maxRecDepth 8000 in
 set_option synthInstance.maxHeartbeats 400000 in
-include hF hA h08IR hTF hTS h073B h073B2 h92 in
+include hF hA h08IR hTF hTS h92 in
 /-- **`eq:ff_descent1`, `eq:ff_descent2`** (GL26, proof of Proposition 10.11 (`prop:descent`)):
 in Setup 2.20 with `t` quasi-affine (not necessarily flat), for the adjunctions
 `Φ_K ⊣ Φ_{K'}` (`descentAdj`) and `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` (`descentAdj'`) on `D_qc`:
@@ -398,10 +387,10 @@ theorem eq_ff_descent (hY₁ : IsNoetherianSpace hZ Y₁) (hY₂ : IsNoetherianS
     (h2 : IsRelPerfOverSnd f₁ f₂ K.obj)
     (hqpT : IsQuasiPerfect (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t))
       (baseChangeKernel f₁ f₂ t K.obj)) :
-    let adj := descentAdj h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
-      h0A8A hIN hZ f₁ f₂ hY₂ hW hf₁ hf₂ K hqp
-    let adj' := descentAdj' h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
-      h0A8A hIN hA h08IR hTF h92 hZ f₁ f₂ t hY₂ hW hY₁T hY₂T hWT hf₁ hf₂ hfl₁ ht K hKdb h2
+    let adj := descentAdj h0E55 hassoc hbraid hT
+      hIN hZ f₁ f₂ hY₂ hW hf₁ hf₂ K hqp
+    let adj' := descentAdj' h0E55 hassoc hbraid hT
+      hIN hA h08IR hTF h92 hZ f₁ f₂ t hY₂ hW hY₁T hY₂T hWT hf₁ hf₂ hfl₁ ht K hKdb h2
       hqpT
     (∀ E : (Dqc Y₁).FullSubcategory,
       IsIso ((pullQcP (pullback.fst f₁ t)).map (adj.unit.app E)) ↔
@@ -414,23 +403,33 @@ theorem eq_ff_descent (hY₁ : IsNoetherianSpace hZ Y₁) (hY₂ : IsNoetherianS
       Kernels.isQuasiSeparated_of_isProper (isProperHom_snd hf₁),
       Kernels.isQuasiCompact_of_isProper (isProperHom_snd (isProperHom_snd hf₁)),
       Kernels.isQuasiSeparated_of_isProper (isProperHom_snd (isProperHom_snd hf₁)),
-      h073B hZ Y₁.2 hY₁.2.1 hY₁T.1 _, h073B2 hZ (pullback f₁ t).2 hY₁T.2.1 _,
-      h073B hZ Y₂.2 hY₂.2.1 hY₂T.1 _, h073B2 hZ (pullback f₂ t).2 hY₂T.2.1 _⟩
+      (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ Y₁.2 hY₁.2.1 hY₁T.1
+        _, (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS) hZ
+        (pullback f₁ t).2 hY₁T.2.1 _,
+      (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ Y₂.2 hY₂.2.1 hY₂T.1
+        _, (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS) hZ
+        (pullback f₂ t).2 hY₂T.2.1 _⟩
   have hC' : PushQcqs (swapCube (setupCube f₁ f₂ t)) :=
     ⟨Kernels.isQuasiCompact_of_isProper (isProperHom_fst hf₂),
       Kernels.isQuasiSeparated_of_isProper (isProperHom_fst hf₂),
       Kernels.isQuasiCompact_of_isProper (isProperHom_fst (isProperHom_snd hf₂)),
       Kernels.isQuasiSeparated_of_isProper (isProperHom_fst (isProperHom_snd hf₂)),
-      h073B hZ Y₂.2 hY₂.2.1 hY₂T.1 _, h073B2 hZ (pullback f₂ t).2 hY₂T.2.1 _,
-      h073B hZ Y₁.2 hY₁.2.1 hY₁T.1 _, h073B2 hZ (pullback f₁ t).2 hY₁T.2.1 _⟩
+      (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ Y₂.2 hY₂.2.1 hY₂T.1
+        _, (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS) hZ
+        (pullback f₂ t).2 hY₂T.2.1 _,
+      (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ Y₁.2 hY₁.2.1 hY₁T.1
+        _, (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS) hZ
+        (pullback f₁ t).2 hY₁T.2.1 _⟩
   have hfl'₁ : IsFlatHom (pullback.snd f₁ f₂) :=
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂) hfl₁
   have hfl'₂ : IsFlatHom (pullback.fst f₁ f₂) :=
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂).flip hfl₂
-  have ht'qc := h073B hZ (pullback f₁ f₂).2 hW.2.1 hWT.1 (cubeMap f₁ f₂ t).hom
-  have ht'qs := h073B2 hZ (pullback (pullback.snd f₁ t) (pullback.snd f₂ t)).2 hWT.2.1
+  have ht'qc := (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ (pullback
+    f₁ f₂).2 hW.2.1 hWT.1 (cubeMap f₁ f₂ t).hom
+  have ht'qs := (AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S
+    hS) hZ (pullback (pullback.snd f₁ t) (pullback.snd f₂ t)).2 hWT.2.1
     (cubeMap f₁ f₂ t).hom
-  let K' := descentKernel h0E55 h0CR4 hZ f₁ f₂ hY₂ hW K
+  let K' := descentKernel h0E55 hZ f₁ f₂ hY₂ hW K
   intro adj₀ adj'₀
   let adj : PhiQc hC K.property ⊣ PhiQc hC' K'.property :=
     (adj₀.ofNatIsoLeft (phiQcIso hC K.property).symm).ofNatIsoRight
@@ -463,8 +462,8 @@ set_option maxHeartbeats 1600000 in
 -- the adjunctions of Proposition 9.3 and their (co)units are large terms
 set_option maxRecDepth 8000 in
 set_option synthInstance.maxHeartbeats 400000 in
-include h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A hIN hN
-  h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hempty h08IKp h08H4 h62 h44 h92 in
+include h0E55 hassoc hbraid hT hIN hN
+  hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92 in
 /-- **Descent of full faithfulness on `D_qc`** (GL26, proof of Proposition 10.11 (1)): in Setup 2.20
 with `t` quasi-affine and faithfully flat, for `K ∈ D_qc` pseudo-coherent and relatively perfect
 over `Y₂`, if `Φ_{L(t')^*K}` is fully faithful (resp. an equivalence) on `D_qc` so is `Φ_K`.
@@ -505,7 +504,7 @@ theorem descent_dqc (hS' : IsNoetherianSpace hZ S') (hT' : IsNoetherianSpace hZ 
   have hqp : IsQuasiPerfect (pullback.snd f₁ f₂) K :=
     (h62 hZ _ hY₂ hW (isProperHom_snd hf₁) K hKm).1.1 h2
   have hKdb : DbCoh _ K := (h62 hZ _ hY₂ hW (isProperHom_snd hf₁) K hKm).2 h2
-  have h2T := isRelPerfOverSnd_baseChangeKernel h08FAb h08IR hIN hZ h073B h073B2 hsrc
+  have h2T := isRelPerfOverSnd_baseChangeKernel h08IR hIN hZ
     (h44 hZ) hTF hTS hN f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ ht h2
   have hKTm : DminusCoh _ (baseChangeKernel f₁ f₂ t K) :=
     Properness.dminusCoh_of_isPseudoCoherent h08IKp hZ hWT
@@ -514,13 +513,13 @@ theorem descent_dqc (hS' : IsNoetherianSpace hZ S') (hT' : IsNoetherianSpace hZ 
   have hqpT : IsQuasiPerfect (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t))
       (baseChangeKernel f₁ f₂ t K) :=
     (h62 hZ _ hY₂T hWT (isProperHom_snd (isProperHom_snd hf₁)) _ hKTm).1.1 h2T
-  have hdesc := eq_ff_descent h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
-    h0A8A hIN h073B h073B2 hF hA h08IR hTF hTS h92 hZ f₁ f₂ t hY₁ hY₂ hW hY₁T hY₂T hWT hf₁
+  have hdesc := eq_ff_descent h0E55 hassoc hbraid hT
+    hIN hF hA h08IR hTF hTS h92 hZ f₁ f₂ t hY₁ hY₂ hW hY₁T hY₂T hWT hf₁
     hfl₁ hf₂ hfl₂ ht Kq hqp hKdb h2 hqpT
-  let adj := descentAdj h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A
+  let adj := descentAdj h0E55 hassoc hbraid hT
     hIN hZ f₁ f₂ hY₂ hW hf₁ hf₂ Kq hqp
-  let adj' := descentAdj' h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
-    h0A8A hIN hA h08IR hTF h92 hZ f₁ f₂ t hY₂ hW hY₁T hY₂T hWT hf₁ hf₂ hfl₁ ht Kq hKdb h2
+  let adj' := descentAdj' h0E55 hassoc hbraid hT
+    hIN hA h08IR hTF h92 hZ f₁ f₂ t hY₂ hW hY₁T hY₂T hWT hf₁ hf₂ hfl₁ ht Kq hKdb h2
     hqpT
   let e := transformDqcIso f₁ f₂
     (Kernels.isQuasiCompact_of_isProper (isProperHom_snd hf₁))
@@ -542,7 +541,7 @@ theorem descent_dqc (hS' : IsNoetherianSpace hZ S') (hT' : IsNoetherianSpace hZ 
     have h₃ : IsIso ((pull (pullback.fst f₁ t)).map φ.hom) :=
       @Functor.map_isIso _ _ _ _ _ _ (Dqc (pullback f₁ t)).ι _ h
     have : IsIso ((Dqc Y₁).ι.map φ) :=
-        Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective hempty
+        Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective
       (pullback.fst f₁ t) hflt₁ hst₁ φ.hom E.property F.property h₃
     exact isIso_of_reflects_iso _ (Dqc Y₁).ι
   have hcons₂ : ∀ {E F : (Dqc Y₂).FullSubcategory} (φ : E ⟶ F),
@@ -550,7 +549,7 @@ theorem descent_dqc (hS' : IsNoetherianSpace hZ S') (hT' : IsNoetherianSpace hZ 
     have h₃ : IsIso ((pull (pullback.fst f₂ t)).map φ.hom) :=
       @Functor.map_isIso _ _ _ _ _ _ (Dqc (pullback f₂ t)).ι _ h
     have : IsIso ((Dqc Y₂).ι.map φ) :=
-        Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective hempty
+        Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective
       (pullback.fst f₂ t) hflt₂ hst₂ φ.hom E.property F.property h₃
     exact isIso_of_reflects_iso _ (Dqc Y₂).ι
   -- `eq:ff_descent1`: `η'` invertible ⇒ `η` invertible
@@ -576,9 +575,9 @@ theorem descent_dqc (hS' : IsNoetherianSpace hZ S') (hT' : IsNoetherianSpace hZ 
 
 set_option synthInstance.maxHeartbeats 400000 in
 -- instances on the triangulated subcategories `D_qc` of the fibre products
-include h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A hIN hN
-  h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hempty h08IKp h08H4 h62 h44 h92 h312
-  h08IK h08HP hqcs hiso hle hpt h08GK hps hft hO hLE hGE hGEt hLEt hpp in
+include h0E55 hassoc hbraid hT hIN hN
+  hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92 h312
+  hle hpt h08GK hps hft hO hLE hGE hGEt hLEt in
 /-- **Proposition 10.11 (1)** (`prop:descent`, `prop:descent1`), both cases: the fully faithful
 case, and the equivalence case from Corollary 9.4.  Proof: Lemma 10.9 over `T` for `L(t')^*K`
 (`D^b_coh` ⇒ `D_qc`, which needs no Corollary 9.4), the descent on `D_qc` (`descent_dqc`), and
@@ -600,34 +599,34 @@ theorem descent_dbCoh_quasiAffine_faithfullyFlat_core (hS' : IsNoetherianSpace h
   have hY₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
   have hY₁T := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ t) hT' (isProperHom_snd hf₁)
   have hY₂T := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₂ t) hT' (isProperHom_snd hf₂)
-  have hbase := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
+  have hbase := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h0E55
       h312
-    h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN hO
-    hLE hGE hGEt hLEt hpp hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
+    h08H4 h08IKp hle hpt hN h08GK hps hft hIN hO
+    hLE hGE hGEt hLEt hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
   have hfl₁T : IsFlatHom (pullback.snd f₁ t) :=
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t) hfl₁
   have hfl₂T : IsFlatHom (pullback.snd f₂ t) :=
     Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₂ t) hfl₂
-  have h1T := isRelPerfOverFst_baseChangeKernel h08FAb h08IR hIN hZ h073B h073B2 hsrc
+  have h1T := isRelPerfOverFst_baseChangeKernel h08IR hIN hZ
     (h44 hZ) hTF hTS hN f₁ f₂ t hS' hT' hf₁ hf₂ hfl₂ ht h1
-  have h2T := isRelPerfOverSnd_baseChangeKernel h08FAb h08IR hIN hZ h073B h073B2 hsrc
+  have h2T := isRelPerfOverSnd_baseChangeKernel h08IR hIN hZ
     (h44 hZ) hTF hTS hN f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ ht h2
-  have hTl := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h08F3 h09M8 hsuppT h0AEC h0AED h0E55 h0CR4
+  have hTl := tfae_fFOrEquivOn_dqc_dbCoh_perf_core h0E55
       h312
-    h08H4 h08IK h08IKp hPq h08HP h073B hqcs hiso hle hpt hN h08GK hps hft h08FAb hIN hO
-    hLE hGE hGEt hLEt hpp hZ (pullback.snd f₁ t) (pullback.snd f₂ t) hT' hY₁T hY₂T
+    h08H4 h08IKp hle hpt hN h08GK hps hft hIN hO
+    hLE hGE hGEt hLEt hZ (pullback.snd f₁ t) (pullback.snd f₂ t) hT' hY₁T hY₂T
     (isProperHom_snd hf₁) hfl₁T (isProperHom_snd hf₂) hfl₂T
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hKq)
       (h08H4 _ K hKpc) h1T h2T
-  have hdesc := descent_dqc h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT
-    h0A8A hIN hN h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hempty h08IKp
+  have hdesc := descent_dqc h0E55 hassoc hbraid hT
+    hIN hN hF hA h08IR hTF hTS h08IKp
     h08H4 h62 h44 h92 hZ f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts hKq hKpc h2
   exact ⟨fun h => (hbase.1.out 1 2).1 (hdesc.1 ((hTl.1.out 1 2).2 h)),
     fun h94 h => ((hbase.2.2 h94).out 1 2).1 (hdesc.2 (hTl.2.1 h))⟩
 
-include h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A hIN hN
-  h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hempty h08IKp h08H4 h62 h44 h92 h312
-  h08IK h08HP hqcs hiso hle hpt h08GK hps hft hO hLE hGE hGEt hLEt hpp in
+include h0E55 hassoc hbraid hT hIN hN
+  hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92 h312
+  hle hpt h08GK hps hft hO hLE hGE hGEt hLEt in
 /-- **Proposition 10.11 (1)** (`prop:descent`, `prop:descent1`), **fully faithful case**: in
 Setup 2.20 with `t` quasi-affine and faithfully flat, for `K ∈ D_qc` pseudo-coherent and
 relatively perfect over each `Y_i`, if `Φ_{L(t')^*K}` is fully faithful on `D^b_coh` then so is
@@ -640,15 +639,15 @@ theorem descent_dbCoh_quasiAffine_faithfullyFlat_fullyFaithful (hS' : IsNoetheri
     (hKpc : IsPseudoCoherent _ K) (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K)
     (h : FullyFaithfulOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K)) :
     FullyFaithfulOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) :=
-  (descent_dbCoh_quasiAffine_faithfullyFlat_core h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4
+  (descent_dbCoh_quasiAffine_faithfullyFlat_core h0E55
       hassoc hbraid hT
-      h0A8A hIN hN h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hempty h08IKp
-      h08H4 h62 h44 h92 h312 h08IK h08HP hqcs hiso hle hpt h08GK hps hft hO hLE hGE hGEt
-      hLEt hpp hZ f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts hKq hKpc h1 h2).1 h
+      hIN hN hF hA h08IR hTF hTS h08IKp
+      h08H4 h62 h44 h92 h312 hle hpt h08GK hps hft hO hLE hGE hGEt
+      hLEt hZ f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts hKq hKpc h1 h2).1 h
 
-include h08F3 h09M8 hsuppT h0AEC h0AED hPq h0E55 h0CR4 hassoc hbraid hT h0A8A hIN hN
-  h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hempty h08IKp h08H4 h62 h44 h92 h312
-  h08IK h08HP hqcs hiso hle hpt h08GK hps hft hO hLE hGE hGEt hLEt hpp in
+include h0E55 hassoc hbraid hT hIN hN
+  hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92 h312
+  hle hpt h08GK hps hft hO hLE hGE hGEt hLEt in
 /-- **Proposition 10.11 (1)** (`prop:descent`, `prop:descent1`), as stated, **conditional on
 Corollary 9.4** (used only for "an equivalence"); the fully faithful case is
 `descent_dbCoh_quasiAffine_faithfullyFlat_fullyFaithful`. -/
@@ -656,11 +655,11 @@ theorem descent_dbCoh_quasiAffine_faithfullyFlat_of_rightAdjoint_dbCoh
     (h94 : BaseChangeAdjoints.RightAdjointPreservesDbCohStatement B S hS) :
         DescentDbCohQuasiAffineFaithfullyFlatStatement B S hS :=
   fun hZ _ _ _ _ f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts _ hKq hKpc h1 h2 equiv h => by
-    have hc := descent_dbCoh_quasiAffine_faithfullyFlat_core h08F3 h09M8 hsuppT h0AEC h0AED hPq
-        h0E55 h0CR4 hassoc
-      hbraid hT h0A8A hIN hN h073B h073B2 hsrc h08FAb hF hA h08IR hTF hTS hempty
-      h08IKp h08H4 h62 h44 h92 h312 h08IK h08HP hqcs hiso hle hpt h08GK hps hft hO hLE
-      hGE hGEt hLEt hpp hZ f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts hKq hKpc h1 h2
+    have hc := descent_dbCoh_quasiAffine_faithfullyFlat_core
+        h0E55 hassoc
+      hbraid hT hIN hN hF hA h08IR hTF hTS
+      h08IKp h08H4 h62 h44 h92 h312 hle hpt h08GK hps hft hO hLE
+      hGE hGEt hLEt hZ f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts hKq hKpc h1 h2
     cases equiv
     · exact hc.1 h
     · exact hc.2 h94 h

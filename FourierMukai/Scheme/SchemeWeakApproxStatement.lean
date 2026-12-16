@@ -196,12 +196,12 @@ noncomputable def transportPaperWeakApproximationData (F : C ⥤ D)
     { G := F.obj W.G
       t := transportTStructure F W.t
       A := h.choose
-      A_pos := h.choose_spec.1
-      G_compact := h.choose_spec.2.1
-      G_paperGenerates := h.choose_spec.2.2.1
-      G_mem_le := h.choose_spec.2.2.2.1
-      hom_vanishing := h.choose_spec.2.2.2.2.1
-      exists_triangle := h.choose_spec.2.2.2.2.2 }
+      isWeakApproximationData.A_pos := h.choose_spec.1
+      isWeakApproximationData.G_compact := h.choose_spec.2.1
+      isWeakApproximationData.G_paperGenerates := h.choose_spec.2.2.1
+      isWeakApproximationData.G_mem_le := h.choose_spec.2.2.2.1
+      isWeakApproximationData.hom_vanishing := h.choose_spec.2.2.2.2.1
+      isWeakApproximationData.exists_triangle := h.choose_spec.2.2.2.2.2 }
 
 @[simp] lemma transportPaperWeakApproximationData_t (F : C ⥤ D)
     [F.IsEquivalence] [F.CommShift ℤ] [F.Additive] [F.IsTriangulated]
@@ -298,18 +298,18 @@ noncomputable def regularModuleDqcStandardPaperData (A : CommRingCat.{u})
     { G := W.G
       t := dqcStandardTStructure (Spec A)
       A := W.A
-      A_pos := W.A_pos
-      G_compact := W.G_compact
-      G_paperGenerates := W.G_paperGenerates
-      G_mem_le := by
+      isWeakApproximationData.A_pos := W.A_pos
+      isWeakApproximationData.G_compact := W.G_compact
+      isWeakApproximationData.G_paperGenerates := W.G_paperGenerates
+      isWeakApproximationData.G_mem_le := by
         rw [← transportedStandardTStructure_eq_dqcStandard A I]
         exact W.G_mem_le
-      hom_vanishing := by
+      isWeakApproximationData.hom_vanishing := by
         intro Y hY f
         have hY' := hY
         rw [← transportedStandardTStructure_eq_dqcStandard A I] at hY'
         exact W.hom_vanishing hY' f
-      exists_triangle := by
+      isWeakApproximationData.exists_triangle := by
         intro Y hY
         have hY' := hY
         rw [← transportedStandardTStructure_eq_dqcStandard A I] at hY'

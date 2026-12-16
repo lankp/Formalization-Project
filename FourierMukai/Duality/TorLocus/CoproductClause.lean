@@ -47,14 +47,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- `Lt^* : D_qc(V) ⥤ D_qc(V')` reflects isomorphisms for `t` flat and surjective (GL26
-Lemma 2.14, `isIso_of_isIso_pull_map_of_isFlat_of_isSurjective_unconditional`). -/
+Lemma 2.14, `Spaces.Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`). -/
 theorem reflectsIsomorphisms_pullQc {V V' : AlgebraicSpaces B S hS} (t : V' ⟶ V)
     (htf : IsFlat B S hS t.hom) (hts : IsSurjective B S hS t.hom) :
     (pullQc t).ReflectsIsomorphisms := by
   refine ⟨fun {E F} φ hφ => ?_⟩
   have h : IsIso ((pull t).map φ.hom) :=
     (inferInstance : IsIso ((ObjectProperty.ι _).map ((pullQc t).map φ)))
-  have := isIso_of_isIso_pull_map_of_isFlat_of_isSurjective_unconditional t htf hts φ.hom E.property
+  have := RelativeFM.Spaces.Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective t htf hts
+    φ.hom E.property
       F.property h
   exact (isIso_iff_of_reflects_iso _ (ObjectProperty.ι _)).1 this
 
@@ -69,7 +70,8 @@ theorem preservesCoproducts_of_comp_pullQc {𝒯 : Type*} [Category 𝒯]
     PreservesColimitsOfShape (Discrete J) F := by
   have := reflectsIsomorphisms_pullQc t htf hts
   have : HasColimitsOfShape (Discrete J) (Spaces.Dqc V).FullSubcategory :=
-    (tag08F3 B S hS V.1 V.2 : HasCoproducts.{u} _) J
+    (AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS V.1
+      V.2 : HasCoproducts.{u} _) J
   have := preservesCoproducts_pullQc t htqc htqs J
   have : ReflectsColimitsOfShape (Discrete J) (pullQc t) :=
     reflectsColimitsOfShape_of_reflectsIsomorphisms

@@ -21,7 +21,7 @@ is outside the `FourierMukaiSpaces` import list; the statement only uses names o
 The compatibility of Stacks 07A4 with the symmetries, which `FourierMukai/Reflexivity/` also uses,
 is the existing input `Mates.PullTensorBraidingInput` (`FourierMukai/Mates/Inputs.lean`).
 
-**Spelling.**  As in `FourierMukai/AlgebraicSpace/InternalHom/Inputs.lean`, the statements are
+**Spelling.**  As in `FourierMukai/AlgebraicSpace/DqcFunctors.lean`, the statements are
 elaborated in the
 instance environment of `FourierMukaiSpaces`.
 -/

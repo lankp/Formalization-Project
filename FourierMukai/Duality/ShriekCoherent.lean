@@ -13,7 +13,10 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
 import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeProperties
 import FourierMukai.Reflexivity.Involution
 import FourierMukai.RelativelyQuasiPerfect.PreservationDischarge
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukaiSpaces
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentSectionApproximation
 import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.SpecialCoverings
 
@@ -198,7 +201,7 @@ descends (Stacks 07UB). -/
 @[paper GL26 "lem:upper_shriek_coherent_cohomology"]
 theorem upperShriekPreservesDplusCohStatement_holds :
     Reflexive.UpperShriekPreservesDplusCohStatement hZ
-    (tag0E55 B S hS) (quasiCompactSource B S hS) := by
+    (tag0E55 B S hS) := by
   intro Y X f hf c E hE
   have hXN : IsNoetherian B S hS hZ X.1 := hf.noetherian_target
   have hYN : IsNoetherian B S hS hZ Y.1 := hf.noetherian_source
@@ -215,7 +218,7 @@ theorem upperShriekPreservesDplusCohStatement_holds :
   let cB := compactificationBaseChange sq c
   let F := (pullQc s).obj E
   have hF : Spaces.Coherence.DplusCoh (chartSpace B S hS X Us) F.obj :=
-    Spaces.Coherence.dplusCoh_pull_of_isFlat (coherentOfIso B S hS)
+    Spaces.Coherence.dplusCoh_pull_of_isFlat
       s hsf hUN.2.2 hE
   have h23 := isIso_shriekBaseChange_app_of_isEtale sq c hXN hUN hsf hsét hsqa E ⟨hE.1, E.property⟩
   -- `Y' = Y ×_X U` is Noetherian and `f' : Y' ⟶ U` is locally of finite type
@@ -257,7 +260,6 @@ theorem upperShriekPreservesDplusCohStatement_holds :
     dplusCoh_of_iso ((ObjectProperty.ι _).mapIso
       ((quasicoherentDerivedModulePullbackCompIso tV (pullback.fst f s)).app _)) h2
   exact Spaces.Coherence.dplusCoh_of_pull_chart
-    (coherentOfIso B S hS) (supportEmpty B S hS)
     Y Uy hwsurj hYN.2.2
     ((upperShriek c hXN.1 hXN.2.1).obj E).property h3
 

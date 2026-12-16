@@ -245,11 +245,11 @@ theorem chartData_id (T₀ : BigFppfOver B S hS)
 
 /-- `chartData_id` at an affine object, with quasi-compactness and quasi-separatedness from
 `Supported.nonVacuity_affine_univ` (input `AffineQuasiSeparatedInput`). -/
-theorem chartData_id_affine (hqs : Supported.AffineQuasiSeparatedInput B S hS)
+theorem chartData_id_affine
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ hT : IsQcqs hZ (Supported.representedSpace T₀),
       Nonempty (ChartData hZ (isPullback_id_sp hZ ⟨Supported.representedSpace T₀, hT⟩)) :=
-  have h := Supported.nonVacuity_affine_univ hqs hZ T₀ hT₀
+  have h := Supported.nonVacuity_affine_univ hZ T₀ hT₀
   ⟨⟨h.1, h.2.1⟩, chartData_id hZ T₀ hT₀ _⟩
 
 variable (B S hS) in

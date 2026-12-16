@@ -11,8 +11,10 @@ import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnitsBicategory
 import FourierMukai.CategoricalPreliminaries.Mates.Bicategory
 import FourierMukai.CategoricalPreliminaries.Mates.Calculus
 import FourierMukai.CategoricalPreliminaries.Mates.Double
+import FourierMukai.CategoricalPreliminaries.Mates.NonInvertibleMate
 import FourierMukai.CategoricalPreliminaries.Thickness
 import FourierMukai.CategoricalPreliminaries.Triangulated
+import FourierMukai.CategoricalPreliminaries.TwoCategory.Translation
 import FourierMukai.CategoricalPreliminaries.TwoCategory.Transadjunction
 
 /-!
@@ -24,6 +26,35 @@ agree and that the proofs use the three standard axioms only.
 -/
 
 namespace GL26
+
+section
+
+open RelativeFM
+open CategoryTheory CategoryTheory.Limits
+universe w v₁ v₂ u₁ u₂
+variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
+
+/-- **Lemma 2.3(1)**, strict fullness, by `RelativeFM.NatTrans.isClosedUnderIsomorphisms_isIso_app`. -/
+theorem lem_subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts_strictly_full
+    {F G : C ⥤ D} (η : F ⟶ G) :
+    ObjectProperty.IsClosedUnderIsomorphisms (fun X : C ↦ IsIso (η.app X)) :=
+  RelativeFM.NatTrans.isClosedUnderIsomorphisms_isIso_app η
+
+/-- **Lemma 2.3(1)**, coproducts, by `RelativeFM.isIso_app_coproduct`. -/
+theorem lem_subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts_coproducts
+    {F G : C ⥤ D} (η : F ⟶ G) {I : Type w} (A : I → C) [HasCoproduct A]
+    [PreservesColimit (Discrete.functor A) F] [PreservesColimit (Discrete.functor A) G]
+    [∀ i, IsIso (η.app (A i))] : IsIso (η.app (∐ A)) :=
+  RelativeFM.isIso_app_coproduct η A
+
+/-- **Lemma 2.3(1)**, cofactors, by `RelativeFM.NatTrans.isIso_app_of_isIso_coproduct`. -/
+theorem lem_subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts_cofactors
+    [HasZeroMorphisms D] {F G : C ⥤ D} (η : F ⟶ G) {I : Type w} (A : I → C) [HasCoproduct A]
+    [PreservesColimit (Discrete.functor A) F] [PreservesColimit (Discrete.functor A) G]
+    [IsIso (η.app (∐ A))] (i : I) : IsIso (η.app (A i)) :=
+  RelativeFM.NatTrans.isIso_app_of_isIso_coproduct η A i
+
+end
 
 section
 
@@ -234,6 +265,20 @@ theorem rem_unit_counit_is_mate_counit (adj : l ⊣ r) :
     mateEquiv (Bicategory.Adjunction.id d) adj (adj.counit ≫ (λ_ (𝟙 d)).inv) = 𝟙 (𝟙 d ≫ r) :=
   RelativeFM.Bicategorical.mateEquiv_counit_eq_id
     (B := B) (c := c) (d := d) (l := l) (r := r) (adj := adj)
+
+end
+
+section
+
+open RelativeFM
+open CategoryTheory CategoryTheory.Functor
+universe u
+
+theorem rem_mate_of_iso_needs_not_be_iso :
+    ∃ (C D : Type (u + 1)) (_ : Category.{u} C) (_ : Category.{u} D) (F : C ⥤ D) (G : D ⥤ C)
+      (adj : F ⊣ G) (α : 𝟭 C ⋙ F ⟶ 𝟭 C ⋙ F),
+      IsIso α ∧ ¬ IsIso (mate Adjunction.id adj α) :=
+  RelativeFM.exists_isIso_not_isIso_mate
 
 end
 
@@ -456,6 +501,20 @@ theorem lem_when_mate_correspondence_preserves_isos3 (adj₁ : l₁ ⊣ r₁) (a
   RelativeFM.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence
     (B := B) (c := c) (d := d) (e := e) (f := f) (g := g) (h := h) (l₁ := l₁) (r₁ := r₁) (l₂ :=
     l₂) (r₂ := r₂) (adj₁ := adj₁) (adj₂ := adj₂) (α := α) (hg := hg) (hh := hh)
+
+end
+
+section
+
+open RelativeFM
+open CategoryTheory CategoryTheory.Functor
+universe u
+
+theorem remark_10_6_mate_need_not_preserve_isos :
+    ∃ (C D : Type (u + 1)) (_ : Category.{u} C) (_ : Category.{u} D) (F : C ⥤ D) (G : D ⥤ C)
+      (adj : F ⊣ G) (α : 𝟭 C ⋙ F ⟶ 𝟭 C ⋙ F),
+      IsIso α ∧ ¬ IsIso (mate Adjunction.id adj α) :=
+  RelativeFM.exists_isIso_not_isIso_mate
 
 end
 
@@ -774,6 +833,103 @@ theorem cmp_lem_units2 (adj adj' : CategoryTheory.Bicategory.Adjunction f g) :
       (adj'.counit = γ.inv ▷ f ≫ adj.counit ↔ γ.hom = unitsComparison adj adj') :=
   RelativeFM.Bicategorical.exists_iso_hom_eq_unitsComparison
     (B := B) (a := a) (b := b) (f := f) (g := g) (adj := adj) (adj' := adj')
+
+end
+
+section
+
+open RelativeFM.Trans
+universe v u
+
+/-- **Lemma B.2**, by `RelativeFM.Trans.CatWithTranslation.existsUnique_twoCellData`. -/
+theorem lem_trans_is_2_cat :
+    ∃! D : TwoCellData CatWithTranslation.toTransCat.{v, u}, D.IsBicategory ∧ D.IsOverCat :=
+  CatWithTranslation.existsUnique_twoCellData
+
+end
+
+section
+
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [CategoryTheory.Bicategory.{w, v} B] {a b : B} {f : a ⟶ b} {g : b ⟶ a}
+
+theorem remark_C_2_torsor_aut_right_adjoint :
+    ∃ _ : MulAction (Aut g) (CategoryTheory.Bicategory.Adjunction f g),
+      (∀ (β : Aut g) (adj : CategoryTheory.Bicategory.Adjunction f g),
+        (β • adj).unit = adj.unit ≫ f ◁ β.asIso.hom ∧
+          (β • adj).counit = β.asIso.inv ▷ f ≫ adj.counit) ∧
+      ∀ adj adj' : CategoryTheory.Bicategory.Adjunction f g, ∃! β : Aut g, β • adj = adj' :=
+  RelativeFM.Bicategorical.exists_mulAction_aut_existsUnique_smul_eq
+
+theorem remark_C_2_torsor_aut_left_adjoint :
+    ∃ _ : MulAction (Aut f)ᵐᵒᵖ (CategoryTheory.Bicategory.Adjunction f g),
+      (∀ (α : (Aut f)ᵐᵒᵖ) (adj : CategoryTheory.Bicategory.Adjunction f g),
+        (α • adj).unit = adj.unit ≫ α.unop.asIso.inv ▷ g ∧
+          (α • adj).counit = g ◁ α.unop.asIso.hom ≫ adj.counit) ∧
+      ∀ adj adj' : CategoryTheory.Bicategory.Adjunction f g,
+        ∃! α : (Aut f)ᵐᵒᵖ, α • adj = adj' :=
+  RelativeFM.Bicategorical.exists_mulAction_autOp_existsUnique_smul_eq
+
+theorem remark_C_2_actions_commute :
+    ∃ (_ : MulAction (Aut g) (CategoryTheory.Bicategory.Adjunction f g))
+      (_ : MulAction (Aut f)ᵐᵒᵖ (CategoryTheory.Bicategory.Adjunction f g)),
+      (∀ (β : Aut g) (adj : CategoryTheory.Bicategory.Adjunction f g),
+        (β • adj).unit = adj.unit ≫ f ◁ β.asIso.hom ∧
+          (β • adj).counit = β.asIso.inv ▷ f ≫ adj.counit) ∧
+      (∀ (α : (Aut f)ᵐᵒᵖ) (adj : CategoryTheory.Bicategory.Adjunction f g),
+        (α • adj).unit = adj.unit ≫ α.unop.asIso.inv ▷ g ∧
+          (α • adj).counit = g ◁ α.unop.asIso.hom ≫ adj.counit) ∧
+      SMulCommClass (Aut g) (Aut f)ᵐᵒᵖ (CategoryTheory.Bicategory.Adjunction f g) :=
+  RelativeFM.Bicategorical.exists_mulAction_aut_autOp_smulCommClass
+
+theorem remark_C_2_conjugates (adj : CategoryTheory.Bicategory.Adjunction f g) :
+    ∃ e : Aut f ≃* (Aut g)ᵐᵒᵖ, ∀ α : Aut f,
+      (e α).unop.asIso.hom = Bicategory.conjugateEquiv adj adj α.asIso.hom :=
+  RelativeFM.Bicategorical.exists_mulEquiv_aut_conjugateEquiv adj
+
+end
+
+section
+
+open RelativeFM.Trans
+open CategoryTheory
+universe v u
+variable {C C' : Type u} [Category.{v} C] [Category.{v} C'] {T : C ⥤ C} {T' : C' ⥤ C'}
+  [T.IsEquivalence] [T'.IsEquivalence] {F : C ⥤ C'} {G : C' ⥤ C}
+
+/-- **Lemma B.4**, by `RelativeFM.Trans.CatWithTranslation.areMates_tfae`. -/
+theorem lem_equiv_transadj (adj : F ⊣ G) (ξ : T ⋙ F ≅ F ⋙ T') (ζ : T' ⋙ G ≅ G ⋙ T) :
+    List.TFAE [AreMates adj ξ ζ, CounitTransnatural adj ξ ζ, UnitTransnatural adj ξ ζ,
+      HomSquare adj ξ ζ,
+      CatWithTranslation.IsAdjunctionInTrans (CatWithTranslation.homOf F ξ)
+        (CatWithTranslation.homOf G ζ) adj] :=
+  CatWithTranslation.areMates_tfae adj ξ ζ
+
+end
+
+section
+
+open CategoryTheory CategoryTheory.Pretriangulated
+universe v₁ v₂ u₁ u₂
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D] {F : C ⥤ D} {G : D ⥤ C}
+  [Limits.HasZeroObject C] [HasShift C ℤ] [Preadditive C]
+  [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
+  [Limits.HasZeroObject D] [HasShift D ℤ] [Preadditive D]
+  [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
+
+theorem cmp_rem_enhanced_cones (adj adj' : F ⊣ G) :
+    (∀ (X : C) (Z Z' : C) (v : G.obj (F.obj X) ⟶ Z) (w : Z ⟶ X⟦(1 : ℤ)⟧)
+      (v' : G.obj (F.obj X) ⟶ Z') (w' : Z' ⟶ X⟦(1 : ℤ)⟧),
+      Triangle.mk (adj.unit.app X) v w ∈ distTriang C →
+      Triangle.mk (adj'.unit.app X) v' w' ∈ distTriang C →
+      Nonempty (Triangle.mk (adj.unit.app X) v w ≅ Triangle.mk (adj'.unit.app X) v' w')) ∧
+    ∀ (Y : D) (Z Z' : D) (v : Y ⟶ Z) (w : Z ⟶ (F.obj (G.obj Y))⟦(1 : ℤ)⟧)
+      (v' : Y ⟶ Z') (w' : Z' ⟶ (F.obj (G.obj Y))⟦(1 : ℤ)⟧),
+      Triangle.mk (adj.counit.app Y) v w ∈ distTriang D →
+      Triangle.mk (adj'.counit.app Y) v' w' ∈ distTriang D →
+      Nonempty (Triangle.mk (adj.counit.app Y) v w ≅ Triangle.mk (adj'.counit.app Y) v' w') :=
+  RelativeFM.Adjunction.nonempty_iso_triangle_unit_and_counit adj adj'
 
 end
 

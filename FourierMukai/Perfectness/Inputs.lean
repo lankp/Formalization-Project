@@ -63,7 +63,9 @@ Also used, from earlier waves:
 `BaseChange.Tag08INInput` (the
 projection formula, Stacks 08IN),
 `AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`,
-`QuasiPerfect.StructureSheafQcohInput`, `LP26.PerfectQcohInput`, `InternalHom.Tag0A8AInput`.
+`QuasiPerfect.StructureSheafQcohInput`,
+`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`.
 
 ## Spelling
 

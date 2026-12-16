@@ -166,6 +166,94 @@ doi = "10.1007/bfb0063105"
 zbmath = "0334.18004"
 version = "Category Sem., Proc., Sydney 1972/1973, Lect. Notes Math. 420, 257-280 (1974)"
 
+[Nee92]
+authors = ["Amnon Neeman"]
+title = "The chromatic tower for D(R). With an appendix by Marcel Bökstedt"
+arxiv = ""
+doi = "10.1016/0040-9383(92)90047-L"
+zbmath = "0793.18008"
+version = "Topology 31(3), 519-532 (1992)"
+
+[BvdB03]
+authors = ["Alexei Bondal", "Michel Van den Bergh"]
+title = "Generators and representability of functors in commutative and noncommutative geometry"
+arxiv = ""
+doi = ""
+zbmath = "1135.18302"
+version = "Mosc. Math. J. 3(1), 1-36 (2003)"
+
+[Rou08]
+authors = ["Raphaël Rouquier"]
+title = "Dimensions of triangulated categories"
+arxiv = ""
+doi = "10.1017/is007011012jkt010"
+zbmath = ""
+version = "J. K-Theory 1, 193-256 (2008)"
+
+[Liu02]
+authors = ["Qing Liu"]
+title = "Algebraic geometry and arithmetic curves"
+arxiv = ""
+doi = ""
+zbmath = "0996.14005"
+version = "Oxford Graduate Texts in Mathematics 6, Oxford University Press (2002)"
+
+[LN07]
+authors = ["Joseph Lipman", "Amnon Neeman"]
+title = "Quasi-perfect scheme-maps and boundedness of the twisted inverse image functor"
+arxiv = ""
+doi = ""
+zbmath = "1124.14003"
+version = "Ill. J. Math. 51(1), 209-236 (2007)"
+
+[BS20]
+authors = ["Daniel Bergh", "Olaf M. Schnürer"]
+title = "Conservative descent for semi-orthogonal decompositions"
+arxiv = ""
+doi = "10.1016/j.aim.2019.106882"
+zbmath = "1453.14048"
+version = "Adv. Math. 360, 106882 (2020)"
+
+[BZFN10]
+authors = ["David Ben-Zvi", "John Francis", "David Nadler"]
+title = "Integral transforms and Drinfeld centers in derived algebraic geometry"
+arxiv = ""
+doi = "10.1090/S0894-0347-10-00669-7"
+zbmath = "1202.14015"
+version = "J. Amer. Math. Soc. 23(4), 909-966 (2010)"
+
+[AL12]
+authors = ["Rina Anno", "Timothy Logvinenko"]
+title = "On adjunctions for Fourier–Mukai transforms"
+arxiv = ""
+doi = "10.1016/j.aim.2012.06.007"
+zbmath = "1316.14033"
+version = "Adv. Math. 231(3-4), 2069-2115 (2012)"
+
+[HP24]
+authors = ["Jack Hall", "Kyle Priver"]
+title = "A generalized Bondal–Orlov full faithfulness criterion for Deligne–Mumford stacks"
+arxiv = ""
+doi = "10.1007/s00029-026-01155-9"
+zbmath = "8211357"
+version = "Sel. Math. New Ser. 32(3), Id 51 (2026)"
+
+[DLMR25b]
+authors = ["Timothy De Deyn", "Pat Lank", "Kabeer Manali Rahul"]
+title = "A note on quasi-perfect morphisms"
+arxiv = "2508.10845"
+doi = ""
+zbmath = ""
+version = "arXiv:2508.10845 (2025)"
+
+[GVLMRP25]
+authors = ["Elías Guisado Villalgordo", "Pat Lank", "Kabeer Manali Rahul", "Nebojsa Pavic"]
+title = "Fiberwise criteria for Fourier–Mukai equivalences"
+arxiv = "2512.16503"
+doi = ""
+zbmath = ""
+version = "arXiv:2512.16503 (2025)"
+
 [Stacks]
 authors = ["The Stacks Project Authors"]
 title = "The Stacks Project"

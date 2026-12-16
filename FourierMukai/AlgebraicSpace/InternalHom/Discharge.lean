@@ -3,7 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.AlgebraicSpace.InternalHom.Basic
-import FourierMukai.AlgebraicSpace.InternalHom.Inputs
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackSheafHomMap
 import FourierMukai.AlgebraicSpace.InternalHom.NonVacuity
 import FourierMukai.AlgebraicSpace.InternalHom.Pullback
 import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
@@ -18,14 +18,16 @@ import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullback
 # The internal Hom over algebraic spaces, unconditional: GL26 Lemmas 2.11 and 2.16 (1)
 
 Guisado Villalgordo–Lank (GL26), §2.2 (`sec:prelim_stacks_internal_homs`).  The three tagged
-inputs of `FourierMukai/AlgebraicSpace/InternalHom/Inputs.lean` are proved here by the
+inputs of `FourierMukai/AlgebraicSpace/DqcFunctors.lean` are proved here by the
 AxiomMath/Stacks declarations they name (commit `f56a316`):
 
 | input | Stacks | proved by (`AlgebraicGeometry.Space.`) |
 |---|---|---|
-| `Tag0CR4Input` | 0CR4 | `isLeftAdjoint_ι_qcohDerived` |
-| `Tag0A8AInput` | 0A8A | `qcohDerived_smallEtaleDerivedSheafHom` |
-| `Tag08I3PerfectInput` | 08I3 / 08JP, perfect source |
+| `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived` | 0CR4 | `isLeftAdjoint_ι_qcohDerived` |
+| `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom` | 0A8A |
+`qcohDerived_smallEtaleDerivedSheafHom` |
+| `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect` | 08I3 / 08JP,
+perfect source |
 `isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect` |
 
 Then, with every input proved:
@@ -50,7 +52,7 @@ As in GL26, Lemma 2.11 is stated (`Spaces.tensorQcRightAdjointIsoQcHom`) for eve
 `X` with a right adjoint `Q` of
 `i : D_qc(X) ⟶ D(X)`; here `Q` is the coherator of a qcqs `X` (Stacks 0CR4).  Non-vacuity:
 `exists_coherator_affine_unconditional`,
-`tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity_unconditional`.
+`Spaces.tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity`.
 
 ## Main results
 
@@ -67,7 +69,7 @@ As in GL26, Lemma 2.11 is stated (`Spaces.tensorQcRightAdjointIsoQcHom`) for eve
 * `isIso_qcHomPullbackMap_coheratorAdj_of_perf_unconditional`: Lemma 2.16 (1)
   (`lem:gortz_wedhorn_internal_hom1`).
 * `exists_coherator_affine_unconditional`: A coherator exists on every affine space.
-* `tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity_unconditional`: Non-vacuity of
+* `Spaces.tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity`: Non-vacuity of
   Lemma 2.11.
 -/
 
@@ -86,22 +88,7 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### The inputs of `FourierMukai/AlgebraicSpace/InternalHom/Inputs.lean` -/
-
-/-- **Stacks 0CR4**, proved: for `X` quasi-compact and quasi-separated, `D_qc(X) ⥤ D(X)` has a
-right adjoint (the coherator). -/
-theorem tag0CR4 : Spaces.Tag0CR4Input B S hS := fun hZ X hqc hqs =>
-  AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived hZ X hqc hqs
-
-/-- **Stacks 0A8A**, proved: `R𝓗om(K, L) ∈ D_qc` for `K` pseudo-coherent and `L ∈ D^+_qc`, or
-`K` perfect and `L ∈ D_qc`. -/
-theorem tag0A8A : Spaces.Tag0A8AInput B S hS := fun X K L h =>
-  AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom X K L h
-
-/-- **Stacks 08I3 / 08JP out of a perfect object**, proved: `Lf^*R𝓗om(K, L) ⟶ R𝓗om(Lf^*K, Lf^*L)`
-is an isomorphism for `K` perfect. -/
-theorem tag08I3Perfect : Spaces.Tag08I3PerfectInput B S hS := fun f K hK L =>
-  AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect f K hK L
+/-! ### The inputs of `FourierMukai/AlgebraicSpace/DqcFunctors.lean` -/
 
 variable {B S hS}
 
@@ -114,7 +101,7 @@ variable {B S hS}
 def internalHomAdj_unconditional (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (E : (Spaces.Dqc X).FullSubcategory) :
-    tensorQcRight E ⊣ qcHom (coheratorAdj (tag0CR4 B S hS) hZ X hqc hqs) E :=
+    tensorQcRight E ⊣ qcHom (coheratorAdj hZ X hqc hqs) E :=
   tensorQcRightQcHomAdj _ E
 
 /-- **Lemma 2.11** (`lem:internal_hom`), main claim, unconditional, as stated: for an algebraic
@@ -155,7 +142,7 @@ def qcHomIsoSheafHomObjOfIsPseudoCoherent {X : AlgebraicSpaces B S hS}
     (adjR : tensorQcRight E ⊣ R) (hE : IsPseudoCoherent X E.obj)
     (L : (Spaces.Dqc X).FullSubcategory) (hL : DplusQc X L.obj) :
     (Spaces.Dqc X).ι.obj (R.obj L) ≅ sheafHomObj E.obj L.obj :=
-  tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent (tag0A8A B S hS) adj E
+  tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent adj E
       adjR hE L hL
 
 /-- **Lemma 2.11** (`lem:internal_hom`), unconditional, for `X` quasi-compact and
@@ -170,7 +157,7 @@ def tensorQcRightAdjointIsoQcHomUnconditional (hZ : B.Contains (⊤_ Scheme.{u})
     (E : (Spaces.Dqc X).FullSubcategory)
     {R : (Spaces.Dqc X).FullSubcategory ⥤ (Spaces.Dqc X).FullSubcategory}
     (adjR : tensorQcRight E ⊣ R) :
-    R ≅ qcHom (coheratorAdj (tag0CR4 B S hS) hZ X hqc hqs) E :=
+    R ≅ qcHom (coheratorAdj hZ X hqc hqs) E :=
   tensorQcRightAdjointIsoQcHom _ E adjR
 
 /-- **Lemma 2.11** (`lem:internal_hom`) with its last sentence, unconditional, for `X`
@@ -187,8 +174,8 @@ def tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherentUnconditional (hZ : B
     (adjR : tensorQcRight E ⊣ R) (hE : IsPseudoCoherent X E.obj)
     (L : (Spaces.Dqc X).FullSubcategory) (hL : DplusQc X L.obj) :
     (Spaces.Dqc X).ι.obj (R.obj L) ≅ sheafHomObj E.obj L.obj :=
-  tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent (tag0A8A B S hS)
-    (coheratorAdj (tag0CR4 B S hS) hZ X hqc hqs) E adjR hE L hL
+  tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent
+    (coheratorAdj hZ X hqc hqs) E adjR hE L hL
 
 /-! ### Lemma 2.16 (1) -/
 
@@ -203,11 +190,10 @@ theorem isIso_qcHomPullbackMap_coheratorAdj_of_perf_unconditional (hZ : B.Contai
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
     (E G : (Spaces.Dqc X).FullSubcategory) (hE : Spaces.Perf X E.obj) :
-    IsIso (qcHomPullbackMap f (coheratorAdj (tag0CR4 B S hS) hZ X hXqc hXqs)
-      (coheratorAdj (tag0CR4 B S hS) hZ Y hYqc hYqs) E G) :=
-  isIso_qcHomPullbackMap_coheratorAdj_of_perf (tag0A8A B S hS) (tag08I3Perfect B S
-      hS)
-    (tag0CR4 B S hS) hZ f hXqc hXqs hYqc hYqs E G hE
+    IsIso (qcHomPullbackMap f (coheratorAdj hZ X hXqc hXqs)
+      (coheratorAdj hZ Y hYqc hYqs) E G) :=
+  isIso_qcHomPullbackMap_coheratorAdj_of_perf
+    hZ f hXqc hXqs hYqc hYqs E G hE
 
 /-! ### Non-vacuity -/
 
@@ -220,20 +206,7 @@ theorem exists_coherator_affine_unconditional (T₀ : BigFppfOver B S hS)
     ∃ Q : D B S hS (Supported.representedSpace T₀) ⥤
         (Spaces.Dqc (Supported.representedSpace T₀)).FullSubcategory,
       Nonempty ((Spaces.Dqc (Supported.representedSpace T₀)).ι ⊣ Q) :=
-  exists_coherator_affine (tag0CR4 B S hS) (affineQuasiSeparatedYoneda B S hS)
-    (containsTerminal B) T₀ hT₀
-
-/-- **Non-vacuity of Lemma 2.11**, unconditional
-(`Spaces.tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity` with 08F5 and
-0A8A proved): on every space with a coherator, `E = L = 0` meets every hypothesis. -/
-theorem tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity_unconditional {X :
-    AlgebraicSpaces B S hS}
-    {Q : D B S hS X ⥤ (Spaces.Dqc X).FullSubcategory} (adj : (Spaces.Dqc X).ι ⊣ Q) :
-    Nonempty (tensorQcRight (zeroQc X) ⊣ qcHom adj (zeroQc X)) ∧
-      IsPseudoCoherent X (zeroQc X).obj ∧ DplusQc X (zeroQc X).obj ∧
-      Nonempty ((Spaces.Dqc X).ι.obj ((qcHom adj (zeroQc X)).obj (zeroQc X)) ≅
-        sheafHomObj (zeroQc X).obj (zeroQc X).obj) :=
-  tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity (tag0A8A B S
-      hS) adj
+  exists_coherator_affine
+    B.contains_terminal T₀ hT₀
 
 end RelativeFM.SpacesVerified

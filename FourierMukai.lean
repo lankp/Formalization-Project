@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 
 import FourierMukai.CategoricalPreliminaries.Defs
+import FourierMukai.BaseChange.OfPull
 import FourierMukai.CategoricalPreliminaries.CellApproximation
 import FourierMukai.CategoricalPreliminaries.CompactAdjunction
 import FourierMukai.CategoricalPreliminaries.CompactGeneration
@@ -20,6 +21,7 @@ import FourierMukai.CategoricalPreliminaries.Mates.Basic
 import FourierMukai.CategoricalPreliminaries.Mates.Bicategory
 import FourierMukai.CategoricalPreliminaries.Mates.Calculus
 import FourierMukai.CategoricalPreliminaries.Mates.Double
+import FourierMukai.CategoricalPreliminaries.Mates.NonInvertibleMate
 import FourierMukai.CategoricalPreliminaries.Thickness
 import FourierMukai.CategoricalPreliminaries.Triangulated
 import FourierMukai.CategoricalPreliminaries.TwoCategory.Transadjunction
@@ -37,6 +39,9 @@ import FourierMukai.ForMathlib.Algebra.Homology.Embedding.RestrictionHomology
 import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.KProjective
 import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.MappingCone
 import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.Telescope
+import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Equivalence
+import FourierMukai.Mates.BetaPasting
+import FourierMukai.Mates.ThetaPasting
 import FourierMukai.Scheme.Affine
 import FourierMukai.Scheme.AffineCompactness
 import FourierMukai.Scheme.AffineCoproducts
@@ -68,6 +73,7 @@ import FourierMukai.Scheme.DerivedSingleM4
 import FourierMukai.Scheme.FMCube
 import FourierMukai.Scheme.FiniteKoszulM1
 import FourierMukai.Scheme.FreeDerivedCoverM1
+import FourierMukai.Scheme.GeneratorChange
 import FourierMukai.Scheme.IdealNeemanM1
 import FourierMukai.Scheme.Inputs
 import FourierMukai.Scheme.KoszulFiniteInputs
@@ -81,7 +87,6 @@ import FourierMukai.Scheme.NeemanPreferred
 import FourierMukai.Scheme.NeemanSmallAisleGenerationM3
 import FourierMukai.Scheme.NeemanSmallApproximationM3
 import FourierMukai.Scheme.OpenClosedCompletion
-import FourierMukai.Scheme.OpenClosedGlue
 import FourierMukai.Scheme.OpenImmersion
 import FourierMukai.Scheme.PaperGeneratorM5
 import FourierMukai.Scheme.PaperTwoOpenGluing
@@ -90,6 +95,7 @@ import FourierMukai.Scheme.PerfectCompactThick
 import FourierMukai.Scheme.PerfectModel
 import FourierMukai.Scheme.PerfectPowerTorsionM1
 import FourierMukai.Scheme.PerfectRing
+import FourierMukai.Scheme.PreferredClass
 import FourierMukai.Scheme.PrincipalChainM4
 import FourierMukai.Scheme.PrincipalH0CoverM1
 import FourierMukai.Scheme.PrincipalKoszulM4
@@ -111,6 +117,7 @@ import FourierMukai.Scheme.SpaltensteinSequentialComparisons
 import FourierMukai.Scheme.SpaltensteinStage
 import FourierMukai.Scheme.SpaltensteinTheoremC
 import FourierMukai.Scheme.SupportedCoproductM1
+import FourierMukai.Scheme.TStructureRebase
 import FourierMukai.Tags.Attribute
 import FourierMukai.WeakApproximability.Aisle
 import FourierMukai.WeakApproximability.AisleClosure
@@ -119,7 +126,6 @@ import FourierMukai.WeakApproximability.AisleLiftSetup
 import FourierMukai.WeakApproximability.AisleLiftVanishing
 import FourierMukai.WeakApproximability.AisleVanishing
 import FourierMukai.WeakApproximability.Basic
-import FourierMukai.WeakApproximability.Defs
 import FourierMukai.WeakApproximability.Bounds
 import FourierMukai.WeakApproximability.Closure
 import FourierMukai.WeakApproximability.CompactAb
@@ -127,6 +133,7 @@ import FourierMukai.WeakApproximability.CompactThick
 import FourierMukai.WeakApproximability.CompactVanishing
 import FourierMukai.WeakApproximability.CompactlyGeneratedTStructure
 import FourierMukai.WeakApproximability.CoprodRetract
+import FourierMukai.WeakApproximability.Defs
 import FourierMukai.WeakApproximability.EquivalenceInvariance
 import FourierMukai.WeakApproximability.Functoriality
 import FourierMukai.WeakApproximability.GeneratorBridge
@@ -136,7 +143,6 @@ import FourierMukai.WeakApproximability.GluedTExact
 import FourierMukai.WeakApproximability.Gluing
 import FourierMukai.WeakApproximability.GluingConverse
 import FourierMukai.WeakApproximability.GluingNonVacuity
-import FourierMukai.WeakApproximability.ZeroSubcategory
 import FourierMukai.WeakApproximability.GluingZeroDetecting
 import FourierMukai.WeakApproximability.HomVanishing
 import FourierMukai.WeakApproximability.IteratedApproximation
@@ -151,6 +157,7 @@ import FourierMukai.WeakApproximability.SumUniversePreferred
 import FourierMukai.WeakApproximability.SumUniverseTransport
 import FourierMukai.WeakApproximability.TStructureExt
 import FourierMukai.WeakApproximability.ZeroDetectingGenerator
+import FourierMukai.WeakApproximability.ZeroSubcategory
 
 /-!
 # FourierMukai

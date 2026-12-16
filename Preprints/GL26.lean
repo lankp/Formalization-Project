@@ -43,6 +43,64 @@ namespace GL26
 
 section
 
+open RelativeFM
+open CategoryTheory CategoryTheory.Limits
+universe w v₁ v₂ u₁ u₂
+variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
+
+/-- **Lemma 2.3(1)** (`lem:subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts`), strict
+fullness: `A_η = {A : η_A is an isomorphism}` is closed under isomorphisms.
+
+Source statement: Let $\eta\colon F\Rightarrow G$ be a natural transformation of functors
+$\mathcal{A}\overset{F}{\underset{G}{\rightrightarrows}}\mathcal{B}$ of categories, where
+$\mathcal{B}$ has zero morphisms (e.g.\ $\mathcal{B}$ is preadditive).  Let $I$ be a set.  Assume
+$\mathcal{A}$ has $I$-coproducts and that $F,G$ preserve them.  Then the full subcategory
+$\mathcal{A}_\eta := \{ A\in \mathcal{A} : \eta_A\textrm{ is an isomorphism} \}$ is strictly
+full and is closed under $I$-coproducts and $I$-cofactors.  (This last thing means if
+$\coprod_{i\in I}A_i$ lies in $\mathcal{A}_\eta$, then so does each $A_i$.) -/
+theorem lem_subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts_strictly_full
+    {F G : C ⥤ D} (η : F ⟶ G) :
+    ObjectProperty.IsClosedUnderIsomorphisms (fun X : C ↦ IsIso (η.app X)) := by
+  sorry
+
+/-- **Lemma 2.3(1)** (`lem:subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts`),
+coproducts: if `η` is an isomorphism at every `A i`, and `F`, `G` preserve `∐ A`, it is one at
+`∐ A`.
+
+Source statement: Let $\eta\colon F\Rightarrow G$ be a natural transformation of functors
+$\mathcal{A}\overset{F}{\underset{G}{\rightrightarrows}}\mathcal{B}$ of categories, where
+$\mathcal{B}$ has zero morphisms (e.g.\ $\mathcal{B}$ is preadditive).  Let $I$ be a set.  Assume
+$\mathcal{A}$ has $I$-coproducts and that $F,G$ preserve them.  Then the full subcategory
+$\mathcal{A}_\eta := \{ A\in \mathcal{A} : \eta_A\textrm{ is an isomorphism} \}$ is strictly
+full and is closed under $I$-coproducts and $I$-cofactors.  (This last thing means if
+$\coprod_{i\in I}A_i$ lies in $\mathcal{A}_\eta$, then so does each $A_i$.) -/
+theorem lem_subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts_coproducts
+    {F G : C ⥤ D} (η : F ⟶ G) {I : Type w} (A : I → C) [HasCoproduct A]
+    [PreservesColimit (Discrete.functor A) F] [PreservesColimit (Discrete.functor A) G]
+    [∀ i, IsIso (η.app (A i))] : IsIso (η.app (∐ A)) := by
+  sorry
+
+/-- **Lemma 2.3(1)** (`lem:subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts`),
+cofactors: if `η` is an isomorphism at `∐ A`, preserved by `F` and `G`, and the target has zero
+morphisms, it is one at every `A i`.
+
+Source statement: Let $\eta\colon F\Rightarrow G$ be a natural transformation of functors
+$\mathcal{A}\overset{F}{\underset{G}{\rightrightarrows}}\mathcal{B}$ of categories, where
+$\mathcal{B}$ has zero morphisms (e.g.\ $\mathcal{B}$ is preadditive).  Let $I$ be a set.  Assume
+$\mathcal{A}$ has $I$-coproducts and that $F,G$ preserve them.  Then the full subcategory
+$\mathcal{A}_\eta := \{ A\in \mathcal{A} : \eta_A\textrm{ is an isomorphism} \}$ is strictly
+full and is closed under $I$-coproducts and $I$-cofactors.  (This last thing means if
+$\coprod_{i\in I}A_i$ lies in $\mathcal{A}_\eta$, then so does each $A_i$.) -/
+theorem lem_subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts_cofactors
+    [HasZeroMorphisms D] {F G : C ⥤ D} (η : F ⟶ G) {I : Type w} (A : I → C) [HasCoproduct A]
+    [PreservesColimit (Discrete.functor A) F] [PreservesColimit (Discrete.functor A) G]
+    [IsIso (η.app (∐ A))] (i : I) : IsIso (η.app (A i)) := by
+  sorry
+
+end
+
+section
+
 open RelativeFM RelativeFM.Trinatural
 open CategoryTheory CategoryTheory.Limits
 universe w v₁ v₂ u₁ u₂
@@ -396,6 +454,28 @@ end
 
 section
 
+open RelativeFM
+open CategoryTheory CategoryTheory.Functor
+universe u
+
+/-- **Remark 7.5(2)** (`rem:mate_of_iso_needs_not_be_iso`): the mate of an isomorphism need not
+be an isomorphism.  There are categories `C`, `D`, an adjunction `F ⊣ G` and an isomorphism `α`
+(the identity of `F`) whose right mate under the square with left `1 ⊣ 1` and right `F ⊣ G` is not
+an isomorphism.
+
+Source statement: It is not true in general that the mate of an isomorphism is an isomorphism.
+By \ref{rem:unit_counit_is_mate}, any adjunction whose unit or counit is not an isomorphism is an
+example of such behaviour (consider e.g. the free-forgetful adjunction of sets and groups). -/
+theorem rem_mate_of_iso_needs_not_be_iso :
+    ∃ (C D : Type (u + 1)) (_ : Category.{u} C) (_ : Category.{u} D) (F : C ⥤ D) (G : D ⥤ C)
+      (adj : F ⊣ G) (α : 𝟭 C ⋙ F ⟶ 𝟭 C ⋙ F),
+      IsIso α ∧ ¬ IsIso (mate Adjunction.id adj α) := by
+  sorry
+
+end
+
+section
+
 open RelativeFM RelativeFM.Bicategorical
 open CategoryTheory CategoryTheory.Bicategory
 universe w v u
@@ -733,6 +813,27 @@ Source statement: $H$ and $K$ are equivalences. -/
 theorem lem_when_mate_correspondence_preserves_isos3 (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂)
     (α : g ≫ l₂ ⟶ l₁ ≫ h) (hg : IsEquivalence g) (hh : IsEquivalence h) :
     IsIso (mateEquiv adj₁ adj₂ α) ↔ IsIso α := by
+  sorry
+
+end
+
+section
+
+open RelativeFM
+open CategoryTheory CategoryTheory.Functor
+universe u
+
+/-- **Remark 10.6**, first sentence: a mate correspondence need not preserve invertibility (the
+reason why Proposition 10.5 does not follow formally from `α^{K^r}` being an isomorphism; Remark
+7.5(2)).
+
+Source statement: \Cref{prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms} does not
+follow formally merely because $\alpha^{K^r}$ is an isomorphism. Indeed, a mate correspondence
+need not preserve invertibility, see \Cref{rem:mate_of_iso_needs_not_be_iso}. -/
+theorem remark_10_6_mate_need_not_preserve_isos :
+    ∃ (C D : Type (u + 1)) (_ : Category.{u} C) (_ : Category.{u} D) (F : C ⥤ D) (G : D ⥤ C)
+      (adj : F ⊣ G) (α : 𝟭 C ⋙ F ⟶ 𝟭 C ⋙ F),
+      IsIso α ∧ ¬ IsIso (mate Adjunction.id adj α) := by
   sorry
 
 end
@@ -1217,6 +1318,161 @@ theorem cmp_lem_units2 (adj adj' : CategoryTheory.Bicategory.Adjunction f g) :
     ∀ γ : g ≅ g,
       (adj'.unit = adj.unit ≫ f ◁ γ.hom ↔ γ.hom = unitsComparison adj adj') ∧
       (adj'.counit = γ.inv ▷ f ≫ adj.counit ↔ γ.hom = unitsComparison adj adj') := by
+  sorry
+
+end
+
+section
+
+open RelativeFM.Trans
+universe v u
+
+/-- **Lemma B.2** (`lem:trans_is_2-cat`).  Categories with translation, with the 1-morphisms,
+their identities and composites, and the transnatural transformations of Definition B.1, assemble
+uniquely into a 2-category such that the forgetful assignment to `Cat` is a 2-functor: there is
+exactly one choice of identity 2-cells, vertical composition, whiskerings, associators and
+unitors which satisfies the axioms of a bicategory and which the forgetful assignment sends to
+the corresponding data of `Cat`.
+
+Source statement: "Categories with translation along with the data from
+Definition B.1 assemble uniquely into a $2$-category $\mathbf{Trans}$ such that
+$\mathbf{Trans}\to \mathbf{Cat}$ is a $2$-functor." -/
+theorem lem_trans_is_2_cat :
+    ∃! D : TwoCellData CatWithTranslation.toTransCat.{v, u}, D.IsBicategory ∧ D.IsOverCat := by
+  sorry
+
+end
+
+section
+
+open CategoryTheory CategoryTheory.Bicategory
+universe w v u
+variable {B : Type u} [CategoryTheory.Bicategory.{w, v} B] {a b : B} {f : a ⟶ b} {g : b ⟶ a}
+
+/-- **Remark C.2**, first claim, in an arbitrary bicategory: the adjunction structures `(η, ε)` on
+`f ⊣ g` form a torsor under `Aut(G)`, with action `β · (η, ε) = ((βF) ∘ η, ε ∘ (Fβ⁻¹))` (Mathlib
+writes `η ≫ f ◁ β` and `β⁻¹ ▷ f ≫ ε`).
+
+Source statement: Let $F\colon \mathcal{C}\leftrightarrows \mathcal{D}\colon G$ be opposing
+$1$-morphisms in a $2$-category $\mathcal{T}$. \Cref{cmp:lem:units} says that the collection of
+pairs of $2$-morphisms $\{(\eta\colon \operatorname{id}_\mathcal{C}\Rightarrow GF,\epsilon\colon
+FG\Rightarrow \operatorname{id}_\mathcal{D}) : (F,G,\eta,\epsilon)\textrm{ is an adjunction in }
+\mathcal{T}\}$ is a torsor over $\operatorname{Aut}_\mathcal{T}(G)$, the family of
+$2$-automorphisms of $G$, with action given by $\beta\cdot(\eta,\epsilon)=(\beta
+F\circ\eta,\epsilon\circ(F\beta^{-1}))$, $\beta\in\operatorname{Aut}_\mathcal{T}(G)$. -/
+theorem remark_C_2_torsor_aut_right_adjoint :
+    ∃ _ : MulAction (Aut g) (CategoryTheory.Bicategory.Adjunction f g),
+      (∀ (β : Aut g) (adj : CategoryTheory.Bicategory.Adjunction f g),
+        (β • adj).unit = adj.unit ≫ f ◁ β.asIso.hom ∧
+          (β • adj).counit = β.asIso.inv ▷ f ≫ adj.counit) ∧
+      ∀ adj adj' : CategoryTheory.Bicategory.Adjunction f g, ∃! β : Aut g, β • adj = adj' := by
+  sorry
+
+/-- **Remark C.2**, second claim, in an arbitrary bicategory: the adjunction structures on
+`f ⊣ g` form a torsor under `Aut(F)`, with `α · (η, ε) = ((Gα⁻¹) ∘ η, ε ∘ (αG))`; the formula
+composes as a right action, so the torsor is one under `Aut(F)ᵐᵒᵖ`.
+
+Source statement: By duality, \eqref{eq:torsor_adj} is also a torsor over
+$\operatorname{Aut}_\mathcal{T}(F)$, with action given by
+$\alpha\cdot(\eta,\epsilon)=((G\alpha^{-1})\circ\eta,\epsilon\circ\alpha G)$,
+$\alpha\in\operatorname{Aut}_\mathcal{T}(F)$. -/
+theorem remark_C_2_torsor_aut_left_adjoint :
+    ∃ _ : MulAction (Aut f)ᵐᵒᵖ (CategoryTheory.Bicategory.Adjunction f g),
+      (∀ (α : (Aut f)ᵐᵒᵖ) (adj : CategoryTheory.Bicategory.Adjunction f g),
+        (α • adj).unit = adj.unit ≫ α.unop.asIso.inv ▷ g ∧
+          (α • adj).counit = g ◁ α.unop.asIso.hom ≫ adj.counit) ∧
+      ∀ adj adj' : CategoryTheory.Bicategory.Adjunction f g,
+        ∃! α : (Aut f)ᵐᵒᵖ, α • adj = adj' := by
+  sorry
+
+/-- **Remark C.2**, third claim, in an arbitrary bicategory: the two actions commute.
+
+Source statement: These two actions commute, by the interchange law. -/
+theorem remark_C_2_actions_commute :
+    ∃ (_ : MulAction (Aut g) (CategoryTheory.Bicategory.Adjunction f g))
+      (_ : MulAction (Aut f)ᵐᵒᵖ (CategoryTheory.Bicategory.Adjunction f g)),
+      (∀ (β : Aut g) (adj : CategoryTheory.Bicategory.Adjunction f g),
+        (β • adj).unit = adj.unit ≫ f ◁ β.asIso.hom ∧
+          (β • adj).counit = β.asIso.inv ▷ f ≫ adj.counit) ∧
+      (∀ (α : (Aut f)ᵐᵒᵖ) (adj : CategoryTheory.Bicategory.Adjunction f g),
+        (α • adj).unit = adj.unit ≫ α.unop.asIso.inv ▷ g ∧
+          (α • adj).counit = g ◁ α.unop.asIso.hom ≫ adj.counit) ∧
+      SMulCommClass (Aut g) (Aut f)ᵐᵒᵖ (CategoryTheory.Bicategory.Adjunction f g) := by
+  sorry
+
+/-- **Remark C.2**, last claim, in an arbitrary bicategory: for an adjunction `f ⊣ g`, taking
+conjugates is an anti-isomorphism `Aut(F) ≅ Aut(G)^op`.
+
+Source statement: In particular, taking conjugates gives an anti-isomorphism
+$\operatorname{Aut}_\mathcal{T}(F)\cong \operatorname{Aut}_\mathcal{T}(G)^{\operatorname{op}}$
+(\Cref{lem:when_mate_correspondence_preserves_isos1}). -/
+theorem remark_C_2_conjugates (adj : CategoryTheory.Bicategory.Adjunction f g) :
+    ∃ e : Aut f ≃* (Aut g)ᵐᵒᵖ, ∀ α : Aut f,
+      (e α).unop.asIso.hom = Bicategory.conjugateEquiv adj adj α.asIso.hom := by
+  sorry
+
+end
+
+section
+
+open RelativeFM.Trans
+open CategoryTheory
+universe v u
+variable {C C' : Type u} [Category.{v} C] [Category.{v} C'] {T : C ⥤ C} {T' : C' ⥤ C'}
+  [T.IsEquivalence] [T'.IsEquivalence] {F : C ⥤ C'} {G : C' ⥤ C}
+
+/-- **Lemma B.4** (`lem:equiv_transadj`).  Let `(F, ξ) : (C, T) → (C', T')` and
+`(G, ζ) : (C', T') → (C, T)` be functors of categories with translation, and `adj : F ⊣ G` an
+adjunction in `Cat` with unit `η` and counit `ε`.  The following are equivalent: (1) `(ξ, ζ⁻¹)`
+are mates; (2) `ε` is transnatural; (3) `η` is transnatural; (4) the square of Hom-sets
+commutes; (5) `(F, ξ) ⊣ (G, ζ)` is an adjunction in the 2-category `Trans` with unit `η` and
+counit `ε`.
+
+Source statement: Let $(F,\xi)\colon (\mathcal{C},T)\to(\mathcal{C}^\prime,T^\prime)$ and
+$(G,\zeta)\colon (\mathcal{C}^\prime,T^\prime)\to(\mathcal{C},T)$ be functors of categories with
+translation.  Suppose $F\dashv G$ in $\mathbf{Cat}$ with unit and counit $\eta$ and $\epsilon$,
+respectively.  The following are equivalent: (1) $(\xi,\zeta^{-1})$ are mates under the diagram
+[diagram]; (2) $\epsilon$ is transnatural; (3) $\eta$ is transnatural; (4) For all objects
+$c\in\mathcal{C}$ and $d\in\mathcal{C}^\prime$, the following diagram commutes: [diagram];
+(5) $\eta$ and $\epsilon$ are transnatural and $(F,G,\eta,\epsilon)$ is an adjunction in
+$\mathbf{Trans}$. -/
+theorem lem_equiv_transadj (adj : F ⊣ G) (ξ : T ⋙ F ≅ F ⋙ T') (ζ : T' ⋙ G ≅ G ⋙ T) :
+    List.TFAE [AreMates adj ξ ζ, CounitTransnatural adj ξ ζ, UnitTransnatural adj ξ ζ,
+      HomSquare adj ξ ζ,
+      CatWithTranslation.IsAdjunctionInTrans (CatWithTranslation.homOf F ξ)
+        (CatWithTranslation.homOf G ζ) adj] := by
+  sorry
+
+end
+
+section
+
+open CategoryTheory CategoryTheory.Pretriangulated
+universe v₁ v₂ u₁ u₂
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D] {F : C ⥤ D} {G : D ⥤ C}
+  [Limits.HasZeroObject C] [HasShift C ℤ] [Preadditive C]
+  [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
+  [Limits.HasZeroObject D] [HasShift D ℤ] [Preadditive D]
+  [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
+
+/-- **Remark C.5** (`cmp:rem:enhanced`), the consequence of Lemma C.1 (2) it states: changing the
+adjunction data of `F ⊣ G` preserves the cones of its unit and counit up to isomorphism.  For two
+adjunction structures on `F ⊣ G` between pretriangulated categories, distinguished triangles on
+`η_X` and `η'_X` are isomorphic, and so are distinguished triangles on `ε_Y` and `ε'_Y`.
+
+Source statement: By \Cref{cmp:lem:units}\eqref{cmp:lem:units2}, changing the adjunction data
+preserves the cones of its unit and counit up to isomorphism. -/
+theorem cmp_rem_enhanced_cones (adj adj' : F ⊣ G) :
+    (∀ (X : C) (Z Z' : C) (v : G.obj (F.obj X) ⟶ Z) (w : Z ⟶ X⟦(1 : ℤ)⟧)
+      (v' : G.obj (F.obj X) ⟶ Z') (w' : Z' ⟶ X⟦(1 : ℤ)⟧),
+      Triangle.mk (adj.unit.app X) v w ∈ distTriang C →
+      Triangle.mk (adj'.unit.app X) v' w' ∈ distTriang C →
+      Nonempty (Triangle.mk (adj.unit.app X) v w ≅ Triangle.mk (adj'.unit.app X) v' w')) ∧
+    ∀ (Y : D) (Z Z' : D) (v : Y ⟶ Z) (w : Z ⟶ (F.obj (G.obj Y))⟦(1 : ℤ)⟧)
+      (v' : Y ⟶ Z') (w' : Z' ⟶ (F.obj (G.obj Y))⟦(1 : ℤ)⟧),
+      Triangle.mk (adj.counit.app Y) v w ∈ distTriang D →
+      Triangle.mk (adj'.counit.app Y) v' w' ∈ distTriang D →
+      Nonempty (Triangle.mk (adj.counit.app Y) v w ≅ Triangle.mk (adj'.counit.app Y) v' w') := by
   sorry
 
 end

@@ -25,7 +25,7 @@ cohomology sequence).
 None beyond those of `FourierMukai/AlgebraicSpace/Supported/CompactGeneration.lean`: `D_qc(X)` and
 `D_Z(X)` are triangulated subcategories (instance arguments, from
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory` and
-`SupportTriangulatedInput`).
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`).
 -/
 
 noncomputable section
@@ -177,7 +177,7 @@ instance hasInducedTStructure_qcohDerived (X : AlgebraicSpaces B S hS)
 /-- **The standard `t`-structure on `D_qc(X)`**, induced by the canonical `t`-structure of
 `D(𝒪_X)`. -/
 abbrev stdQc (X : AlgebraicSpaces B S hS) [(qcohDerived X).IsTriangulated] :
-    TStructure (QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :=
+    TStructure (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :=
   (qcohDerived X).tStructure DerivedCategory.TStructure.t
 
 instance hasInducedTStructure_qcSupportedOn (X : AlgebraicSpaces B S hS)

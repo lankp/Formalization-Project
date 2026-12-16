@@ -54,7 +54,8 @@ contains `MilnorPatching.Relative`; its monoidal structure `smallEtaleDerivedMon
 
 `Mates.TensorHomDiagonalPerfectInput` (Stacks 0E4Q (1)); for `D_qc`:
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`
-(Stacks 08F5) and `Spaces.Tag0A8AInput` (Stacks 0A8A).  All are AxiomMath theorems.
+(Stacks 08F5) and `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom` (Stacks 0A8A).
+All are AxiomMath theorems.
 
 ## Non-vacuity
 
@@ -119,25 +120,24 @@ end D
 section Dqc
 
 variable (hT : TensorHomDiagonalPerfectInput B S hS)
-  (h0A8A : Tag0A8AInput B S hS)
 
 /-- **The dual `E^∨ = R𝓗om(E, 𝒪_X)` of a perfect object of `D_qc(X)`**, as an object of
 `D_qc(X)` (Stacks 0A8A). -/
 def dualQc (E : (Dqc X).FullSubcategory) (hE : Perf X E.obj) : (Dqc X).FullSubcategory :=
-  ⟨dual E.obj, sheafHomObj_mem_Dqc_of_perfect h0A8A hE (Dqc_structureObj X)⟩
+  ⟨dual E.obj, sheafHomObj_mem_Dqc_of_perfect hE (Dqc_structureObj X)⟩
 
 /-- **A perfect object of `D_qc(X)` is dualizable, with dual `E^∨ = R𝓗om(E, 𝒪_X)`**
 (Stacks 0FPV): the exact pairing `(E, E^∨)` in the monoidal category `D_qc(X)` (`monoidalDqc`),
 reflected from `exactPairingD` along the fully faithful monoidal inclusion `D_qc(X) ⥤ D(𝒪_X)`. -/
 @[instance_reducible]
 def exactPairingDqc (E : (Dqc X).FullSubcategory) (hE : Perf X E.obj) :
-    @ExactPairing (Dqc X).FullSubcategory _ (monoidalDqc X) E (dualQc h0A8A E hE) :=
+    @ExactPairing (Dqc X).FullSubcategory _ (monoidalDqc X) E (dualQc E hE) :=
   letI := monoidalD X
   letI := monoidalDqc X
   letI := ιMonoidalDqc X
-  letI : ExactPairing ((Dqc X).ι.obj E) ((Dqc X).ι.obj (dualQc h0A8A E hE)) :=
+  letI : ExactPairing ((Dqc X).ι.obj E) ((Dqc X).ι.obj (dualQc E hE)) :=
     exactPairingD hT E.obj hE
-  ExactPairing.ofFullyFaithful (Dqc X).ι E (dualQc h0A8A E hE)
+  ExactPairing.ofFullyFaithful (Dqc X).ι E (dualQc E hE)
 
 end Dqc
 

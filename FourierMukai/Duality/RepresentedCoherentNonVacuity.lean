@@ -73,7 +73,7 @@ theorem dplusCoh_representedRightAdjoint_nonVacuity (hZ : B.Contains (⊤_ Schem
   have hp : IsProper ((BigFppfOver.toScheme B S hS).map (𝟙 (baseObj B S hS))) := by
     rw [CategoryTheory.Functor.map_id]; infer_instance
   have h0 : Spaces.Coherence.DplusCoh (baseSpace B S hS) (zeroQc (baseSpace B S hS)).obj :=
-    Spaces.Coherence.dplusCoh_of_isZero (coherentOfIsZero B S hS) (isZero_zero _)
+    Spaces.Coherence.dplusCoh_of_isZero (isZero_zero _)
   exact ⟨hN, hS₀, hp, h0, dplusCoh_representedRightAdjoint hZ (𝟙 (baseObj B S hS)) hN.1 hN.2.1
     hN.1 hN.2.1 (zeroQc _) h0⟩
 
@@ -98,7 +98,7 @@ theorem exists_compactification_dplusCoh_upperShriek_nonVacuity (hZ : B.Contains
   have hft : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map (𝟙 (baseObj B S hS))) := by
     rw [CategoryTheory.Functor.map_id]; infer_instance
   have h0 : Spaces.Coherence.DplusCoh (baseSpace B S hS) (zeroQc (baseSpace B S hS)).obj :=
-    Spaces.Coherence.dplusCoh_of_isZero (coherentOfIsZero B S hS) (isZero_zero _)
+    Spaces.Coherence.dplusCoh_of_isZero (isZero_zero _)
   exact ⟨hN, hA, hS₀, hft, h0, exists_compactification_dplusCoh_upperShriek hZ
     (𝟙 (baseObj B S hS)) hN.1 hN.2.1 (zeroQc _) h0⟩
 
@@ -120,7 +120,7 @@ theorem upperShriekPreservesDplusCohStatement_holds_nonVacuity (hZ : B.Contains 
     (isQuasiCompactOfIsIso B S hS) (universallyClosedOfIsIso B S hS)
     (affineQuasiSeparated B S hS) hZ
   have h0 : Spaces.Coherence.DplusCoh (baseSpace B S hS) (zeroQc (baseSpace B S hS)).obj :=
-    Spaces.Coherence.dplusCoh_of_isZero (coherentOfIsZero B S hS) (isZero_zero _)
+    Spaces.Coherence.dplusCoh_of_isZero (isZero_zero _)
   exact ⟨hf, c, h0, upperShriekPreservesDplusCohStatement_holds hZ hf c (zeroQc _) h0⟩
 
 end RelativeFM.SpacesVerified.Duality

@@ -8,8 +8,12 @@ Reports, for every tracked `.md` file outside AxiomMath's `StacksProject/`:
 * backticked repository paths (`FourierMukai/Foo.lean`, `results/BAR.md`, `scripts/x.py`, ...) that
   do not exist (except files a script writes when it runs, such as `results/VERIFICATION_RUN.md`);
 * generated files that are out of date (`results/TODO.md`, `results/PROGRESS.md`,
-  `results/AXIOMMATH_USED.md` with its table).
-Exit 1 if anything is reported.
+  `results/AXIOMMATH_USED.md` with its table);
+* a preprint of `sources.toml` (a source with `tex`) whose key, title or arXiv identifier is
+  not in a row of the table of `FORMALIZATION.md`, and a row of that table for no such source.
+Exit 1 if anything is reported.  A difference between `ci/ci.yml` and the installed
+`.github/workflows/ci.yml` is printed as a note for the maintainer, who installs it; it does
+not fail the check.
 """
 import os, re, subprocess, sys
 
@@ -39,8 +43,38 @@ def regenerated(script, target):
     return []
 
 
+def sources():
+    """`sources.toml` is the registry of the sources; the table of `FORMALIZATION.md` repeats
+    its preprints for the reader and must agree with it."""
+    import tomllib
+    with open(os.path.join(ROOT, 'sources.toml'), 'rb') as f:
+        preprints = {k: v for k, v in tomllib.load(f).items() if v.get('tex')}
+    rows = {}
+    for line in open(os.path.join(ROOT, 'FORMALIZATION.md'), encoding='utf8'):
+        m = re.match(r'\| ([A-Za-z0-9]+) \| (.*arXiv:.*) \|[^|]*\|$', line.strip())
+        if m: rows[m.group(1)] = m.group(2)
+    out = [f'FORMALIZATION.md: no row for the preprint {k} of sources.toml'
+           for k in preprints if k not in rows]
+    out += [f'FORMALIZATION.md: the row {k} is no preprint of sources.toml'
+            for k in rows if k not in preprints]
+    for k, row in rows.items():
+        for field in ('title', 'arxiv'):
+            v = preprints.get(k, {}).get(field, '')
+            if v and v not in row:
+                out.append(f'FORMALIZATION.md: the row {k} lacks the {field} of sources.toml ({v})')
+    return out
+
+
+def workflow_note():
+    a, b = (os.path.join(ROOT, p) for p in ('ci/ci.yml', '.github/workflows/ci.yml'))
+    if os.path.exists(a) and os.path.exists(b) and open(a, 'rb').read() != open(b, 'rb').read():
+        print('note: ci/ci.yml differs from the installed .github/workflows/ci.yml '
+              '(the maintainer installs it)')
+
+
 def main():
-    problems = []
+    problems = sources()
+    workflow_note()
     for md in tracked():
         base = os.path.dirname(md)
         for n, line in enumerate(open(os.path.join(ROOT, md), encoding='utf8'), 1):

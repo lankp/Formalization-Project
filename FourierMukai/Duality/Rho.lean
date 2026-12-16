@@ -166,9 +166,7 @@ def rho : upperShriek D.comp hXN.1 hXN.2.1 ⟶
     isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS D.c₂.isOpenImmersion_j)
   let γ := upperTimesBaseChange (IsPullback.of_hasPullback D.c₃.p D.c₂.j) hp₃ hYN.1 hYN.2.1 hj₂f
   let eI : upperTimes D.i hi ≅ pullQc D.i :=
-    Spaces.Duality.upperTimesIsoPullQc D.i (openImmersionCounit B S hS)
-      (etaleRestrictionSupport B S hS) (supportTriangulated B S hS) (edsOfComplSubset B S hS)
-      (tag08GGUnit B S hS) (pullbackDisjoint B S hS) (tag0AFJ B S hS)
+    Spaces.Duality.upperTimesIsoPullQc D.i
       (tag0E55 B S hS) hi hF.2.2.2.2.2.2.1 hF.2.2.2.2.2.2.2
   let e₃ : pullQc D.c₃.j ≅ pullQc (pullback.fst D.c₃.p D.c₂.j) ⋙ pullQc D.i :=
     eqToIso (by rw [pullback.lift_fst]; rfl) ≪≫

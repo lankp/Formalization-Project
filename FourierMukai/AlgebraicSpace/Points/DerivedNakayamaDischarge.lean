@@ -8,7 +8,9 @@ import FourierMukai.Reflexivity.Basic
 import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
 import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.WeakApproximability.AlgebraicSpace.InputsDischarge
+import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartAtPoint
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartDerivedSectionsHomology
@@ -37,10 +39,8 @@ and `E ∈ D_qc(X)` with coherent cohomology sheaves, `Supp(E)` is the set of po
 
 ## Main results
 
-* `supp_eq_derivedFibreSupport_unconditional`
-  (`Spaces.Points.SuppEqDerivedFibreSupportStatement B S hS`): the statement as written in GL26
-  (`FourierMukai/AlgebraicSpace/Points/Support.lean`);
-* `isZero_pull_iff_of_point_eq_unconditional`, `derivedFibreSupport_eq_unconditional`: the
+* `supp_eq_derivedFibreSupport`: **GL26 Lemma 2.9**, as written in GL26;
+* `Spaces.Points.isZero_pull_iff_of_point_eq`, `Spaces.Points.derivedFibreSupport_eq`: the
   independence of the representative (`Spaces.Points.isZero_pull_iff_of_point_eq`) with its
   inputs proved;
 * `supp_eq_derivedFibreSupport_unconditional_nonVacuity`: `𝒪_X[0]` satisfies the hypotheses on
@@ -418,6 +418,7 @@ section Main
 
 open CochainComplex.DerivedExtensionScalars RelativeFM.Spaces.Points.DerivedNakayama
 
+open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.Points in
 /-- **Lemma 2.9** (`lem:support_is_cohomological_for_finite_type_cohomology`), unconditional, as
 stated: for a Noetherian algebraic space `X` and `E ∈ D_qc(X)` with coherent cohomology sheaves,
 `Supp(E)` is the set of points `p ∈ |X|` with `Li^*E ≇ 0` for a representative `i` of `p` (and,
@@ -433,8 +434,12 @@ Nakayama lemma for complexes with finitely generated cohomology
 (`Points.DerivedNakayama.isZero_extendScalars_residueField_iff`, after Iyengar–Lipman–Neeman,
 Lemma A.1, as in GL26) says `K ⊗ᴸ_R κ(𝔮) ≅ 0` iff every `Hⁱ(K)` vanishes at `𝔮`. -/
 @[paper GL26 "lem:support_is_cohomological_for_finite_type_cohomology" "(main claim)"]
-theorem supp_eq_derivedFibreSupport_unconditional : Spaces.Points.SuppEqDerivedFibreSupportStatement
-    B S hS := by
+theorem supp_eq_derivedFibreSupport :
+    ∀ (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS), IsNoetherianSpace hZ X →
+      ∀ E : D B S hS X, Spaces.Dqc X E →
+        (∀ j : ℤ,
+          coh X ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) j).obj E)) →
+        supp X E = derivedFibreSupport X E := by
   intro hZ X hN E hE hcoh
   ext p
   obtain ⟨U, hU, z, hz⟩ := exists_chart_at X p
@@ -465,40 +470,18 @@ theorem supp_eq_derivedFibreSupport_unconditional : Spaces.Points.SuppEqDerivedF
   have hrep := chartRepresentative_represents U z
   rw [hz] at hrep
   rw [Spaces.Points.derivedFibreSupport_eq
-    (supportEmpty B S hS) E hE]
+    E hE]
   constructor
   · intro hp x hx hzero
     exact hfib.2 (hsupp.1 hp) ((Spaces.Points.isZero_pull_iff_of_point_eq
-      (supportEmpty B S hS) E hE
+      E hE
       (hx.trans hrep.symm)).1 hzero)
   · intro h
     exact hsupp.2 (hfib.1 (h _ hrep))
 
-/-- **Lemma 2.9** (`lem:support_is_cohomological_for_finite_type_cohomology`), last claim,
-unconditional: for `E ∈ D_qc(X)` and two representatives `x`, `y` of the same point,
-`Lx^*E ≅ 0` if and only if `Ly^*E ≅ 0` (`Spaces.Points.isZero_pull_iff_of_point_eq`, with its
-inputs, flat pullback exact, flat pullback and supports, empty support, proved in
-`FourierMukaiFull`). -/
-@[paper GL26 "lem:support_is_cohomological_for_finite_type_cohomology" "(last claim)"]
-theorem isZero_pull_iff_of_point_eq_unconditional {X : AlgebraicSpaces B S hS} (E : Spaces.D B S hS
-    X)
-    (hE : Spaces.Dqc X E) {x y : Spaces.Statements.Representative X} (hxy : x.point = y.point) :
-    IsZero ((Spaces.pull x.hom).obj E) ↔ IsZero ((Spaces.pull y.hom).obj E) :=
-  Spaces.Points.isZero_pull_iff_of_point_eq
-    (supportEmpty B S hS) E hE hxy
-
-/-- `Spaces.Points.derivedFibreSupport_eq`, unconditional. -/
-theorem derivedFibreSupport_eq_unconditional {X : AlgebraicSpaces B S hS} (E : Spaces.D B S hS X)
-    (hE : Spaces.Dqc X E) :
-    Spaces.Points.derivedFibreSupport X E =
-      {p | ∀ x : Spaces.Statements.Representative X, x.Represents p →
-        ¬ IsZero ((Spaces.pull x.hom).obj E)} :=
-  Spaces.Points.derivedFibreSupport_eq
-    (supportEmpty B S hS) E hE
-
 /-- **Non-vacuity of Lemma 2.9** (`lem:support_is_cohomological_for_finite_type_cohomology`): on
 every Noetherian algebraic space `X`, the structure sheaf `𝒪_X[0]` satisfies the hypotheses of
-`supp_eq_derivedFibreSupport_unconditional`: it lies in `D_qc(X)`, and its cohomology sheaves (`𝒪_X`
+`supp_eq_derivedFibreSupport`: it lies in `D_qc(X)`, and its cohomology sheaves (`𝒪_X`
 in degree `0`,
 `0` elsewhere) are coherent (Stacks 07UB, AxiomMath's `isCoherent_structureSheaf`).  A Noetherian
 algebraic space exists: the base space of an affine Noetherian `S`
@@ -517,12 +500,12 @@ theorem supp_eq_derivedFibreSupport_unconditional_nonVacuity {hZ : B.Contains (�
   by_cases hn : n = 0
   · subst hn
     have hU := (isCoherent_structureSheaf B S hS X.1 X.2).toIsCoherentOnSite
-    exact coherentOfIso B S hS X
+    exact Stacks.SheafOfModules.isCoherentOnSite_of_iso
       ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app _).symm hU
   · rcases lt_or_gt_of_ne hn with h | h
-    · exact coherentOfIsZero B S hS X (DerivedCategory.isZero_of_isGE _ 0 n h
+    · exact Stacks.SheafOfModules.isCoherentOnSite_zero (DerivedCategory.isZero_of_isGE _ 0 n h
         (hX := DerivedCategory.instIsGEObjSingleFunctor _ _))
-    · exact coherentOfIsZero B S hS X (DerivedCategory.isZero_of_isLE _ 0 n h
+    · exact Stacks.SheafOfModules.isCoherentOnSite_zero (DerivedCategory.isZero_of_isLE _ 0 n h
         (hX := DerivedCategory.instIsLEObjSingleFunctor _ _))
 
 end Main

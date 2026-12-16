@@ -2,7 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.WeakApproximability.AlgebraicSpace.Inputs
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.WeakApproximability.AlgebraicSpace.StandardTStructure
 import FourierMukai.Statements.Inputs
 import FourierMukai.Tags.Attribute
@@ -76,21 +76,26 @@ Noetherian, Stacks 08IK identifies the pseudo-coherent objects of `D_qc(X)` with
   the body of `Spaces.DminusCoh`) supported on `T`, and `D^b_{coh,T}(X)` the same with
   `derivedCategoryBBounded`; they are written out because `Spaces.DminusCoh` is elaborated in the
   instance context of `FourierMukai/AlgebraicSpace/Categories.lean`, not AxiomMath's
-  (`FourierMukai/AlgebraicSpace/Supported/Inputs.lean`).
+  (`FourierMukai/AlgebraicSpace/Supported/Basic.lean`).
 * `X` quasi-separated is `IsAbsolutelyQuasiSeparated B S hS hZ X.1`, as in
   `FourierMukai/AlgebraicSpace/Supported/CompactGeneration.lean`; the two `Prop` instances making
   `D_qc(X)` and `D_{qc,T}(X)` triangulated are instance arguments, as there.
 
 ## Assumptions
 
-The tagged AxiomMath inputs `Supported.Tag0AEDInput` (0AED) and, from
-`FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`, `PerfectQcohInput`, `Tag08HPInput`
-(08HP), `Tag073BInput` (073B (1)), `OpenSubspaceQuasiCompactInput` (06RV, 03IR, 03E4) and, for the
-Noetherian clauses, `Tag08IKInput` (08IK); nothing else.  Non-vacuity also uses the inputs of
-`Supported.dqcZ_compactlyGenerated` and `Supported.AffineQuasiSeparatedInput`.  Stacks 08G8, 08FV
-(2), 08FU (2) and the `t`-pseudo-coherence of objects of `D^{≤ t - 1}` are used through their proofs
-`perfectPseudoCoherent`, `tag08FVTwo`, `tag08FU2` and `pseudoCoherentFromOfIsLE`
-(`FourierMukai/WeakApproximability/AlgebraicSpace/Inputs.lean`, AxiomMath theorems in the
+The tagged AxiomMath inputs `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`
+(0AED) and,, `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
+`AlgebraicGeometry.Space.approximationByPerfectComplexes_of_qcqs` (08HP),
+`AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace` (073B (1)),
+`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range` (06RV, 03IR, 03E4) and, for the
+Noetherian clauses, `AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian` (08IK); nothing
+else.  Non-vacuity also uses the inputs of `Supported.dqcZ_compactlyGenerated` and
+`AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`.  Stacks 08G8, 08FV (2),
+08FU (2) and the `t`-pseudo-coherence of objects of `D^{≤ t - 1}` are used through their proofs
+`AlgebraicGeometry.RingedSite.isPseudoCoherent_of_isPerfect_general`,
+`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_distinguished_two_general`,
+`AlgebraicGeometry.RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom` and
+`AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_isLE_sub_one` (AxiomMath theorems in the
 `FourierMukaiSpaces` import closure).
 -/
 
@@ -146,8 +151,9 @@ end Homology
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-attribute [local instance] HasDerivedCategory.standard
-  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+-- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
   AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 attribute [local instance] pointTopology
@@ -188,8 +194,8 @@ theorem isPseudoCoherentFrom_of_le {X : AlgebraicSpaces B S hS}
 `|X| ∖ T` is compact (LP26's appeal to Stacks 073B in the proof of Lemma 5.9): the open subspace
 is quasi-compact (Stacks 06RV, 03IR, 03E4), and a morphism from a quasi-compact space into a
 quasi-separated one is quasi-compact (073B (1)). -/
-theorem isQuasiCompact_ι_compl (hqcs : OpenSubspaceQuasiCompactInput B S hS)
-    (h073B : Tag073BInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem isQuasiCompact_ι_compl
+    (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) :
     IsQuasiCompact B S hS
@@ -197,7 +203,9 @@ theorem isQuasiCompact_ι_compl (hqcs : OpenSubspaceQuasiCompactInput B S hS)
   set G := (openSubspacesOrderIso B S hS X.1 X.2).symm ⟨Tᶜ, hT.isOpen_compl⟩
   have hrange : Set.range (pointsMap B S hS G.1.toFunctor G.1.ι) = Tᶜ := by
     rw [← openSubspacesOrderIso_apply B S hS X.1 X.2, OrderIso.apply_symm_apply]
-  exact h073B hZ X.2 hqs (hqcs X.2 G.2 (hrange ▸ hTc)) G.1.ι
+  exact (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ X.2 hqs
+    ((AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range B S hS) X.2 G.2 (hrange ▸ hTc))
+    G.1.ι
 
 /-! ### Lemma 5.9 -/
 
@@ -243,9 +251,7 @@ in the preferred class.  The statement as printed is
 `minusC_iff_isPseudoCoherent_of_inPreferredClass`
 (`FourierMukai/WeakApproximability/AlgebraicSpace/Coherence.lean`). -/
 @[paper LP26 "lem:characterize_T-_c" "general form: standard t-structure, first claim"]
-theorem standardMinusC_iff_isPseudoCoherent (h0AED : Tag0AEDInput B S hS)
-    (hpqc : PerfectQcohInput B S hS) (h08HP : Tag08HPInput B S hS)
-    (h073B : Tag073BInput B S hS) (hqcs : OpenSubspaceQuasiCompactInput B S hS)
+theorem standardMinusC_iff_isPseudoCoherent
     (hZ : B.Contains (⊤_ Scheme.{u})) [(qcohDerived X).IsTriangulated]
     (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (T : Set (points B S hS X.1))
@@ -254,27 +260,39 @@ theorem standardMinusC_iff_isPseudoCoherent (h0AED : Tag0AEDInput B S hS)
     standardMinusC X T E ↔ (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E.obj.obj := by
   constructor
   · intro hE
-    refine (tag08FU2 X _).2 fun m => ?_
+    refine (AlgebraicGeometry.RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom
+      (smallEtaleRingedSite B S hS X.1 X.2) _).2 fun m => ?_
     obtain ⟨D, F, f, g, k, hdist, hD, hF⟩ := hE (max 1 (1 - m)) (by omega)
     have hdist' := (ιZ X T).map_distinguished _ hdist
-    have hDpc := (tag08FU2 X _).1
-      (perfectPseudoCoherent X ((h0AED hZ X hqc hqs T hT hTc D).1 hD)) (1 - max 1 (1 - m))
+    have hDpc := (AlgebraicGeometry.RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom
+      (smallEtaleRingedSite B S hS X.1 X.2) _).1
+      (AlgebraicGeometry.RingedSite.isPseudoCoherent_of_isPerfect_general (smallEtaleRingedSite B S
+        hS X.1 X.2) ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported
+        X hqc hqs T hT hTc D).1 hD)) (1 - max 1 (1 - m))
     have hFle : F.obj.obj.IsLE (1 - max 1 (1 - m) - 1) := by
       rw [TStructure.le_iff_isLE, standardTStructure_isLE_iff] at hF
       convert hF using 2
       omega
-    have hEpc := tag08FVTwo X (1 - max 1 (1 - m)) _ hdist' hDpc
-      (pseudoCoherentFromOfIsLE X F.obj.obj _ hFle)
+    have hEpc := AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_distinguished_two_general
+      (smallEtaleRingedSite B S hS X.1 X.2) (1 - max 1 (1 - m)) _ hdist' hDpc
+      (AlgebraicGeometry.RingedSite.isPseudoCoherentFrom_of_isLE_sub_one (smallEtaleRingedSite B S
+        hS X.1 X.2) F.obj.obj _ hFle)
     exact isPseudoCoherentFrom_of_le hEpc (by omega)
   · intro hE n hn
-    obtain ⟨r, hr⟩ := h08HP hZ X.1 X.2 hqc hqs T hT
-      (isQuasiCompact_ι_compl hqcs h073B hZ X hqs T hT hTc)
+    obtain ⟨r, hr⟩ := (AlgebraicGeometry.Space.approximationByPerfectComplexes_of_qcqs B S hS) hZ
+      X.1 X.2 hqc hqs T hT
+      (isQuasiCompact_ι_compl hZ X hqs T hT hTc)
     obtain ⟨P, hPperf, hPsupp, α, hiso, hepi⟩ :=
-      hr E.obj (1 - n) ((tag08FU2 X _).1 hE _) fun i _ => E.property i
-    let P' : DqcZ X T := ⟨⟨P, hpqc X P hPperf⟩, hPsupp⟩
+      hr E.obj (1 - n)
+        ((AlgebraicGeometry.RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom
+        (smallEtaleRingedSite B S hS X.1 X.2) _).1 hE _) fun i _ => E.property i
+    let P' : DqcZ X T := ⟨⟨P, AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB X P
+      hPperf⟩, hPsupp⟩
     let α' : P' ⟶ E := (ιZ X T).preimage α
     obtain ⟨F, g, k, hdist⟩ := distinguished_cocone_triangle α'
-    refine ⟨P', F, α', g, k, hdist, (h0AED hZ X hqc hqs T hT hTc P').2 hPperf, ?_⟩
+    refine ⟨P', F, α', g, k, hdist,
+      (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported X hqc hqs T hT hTc P').2
+      hPperf, ?_⟩
     have hdist' := (ιZ X T).map_distinguished _ hdist
     have hmor : ((ιZ X T).mapTriangle.obj (Triangle.mk α' g k)).mor₁ = α :=
       (ιZ X T).map_preimage (X := P') (Y := E) α
@@ -314,9 +332,7 @@ without standard W.A., as
 `standardMinusC_iff_isPseudoCoherent`; LP26's form is
 `minusC_boundedC_iff_coherent_of_inPreferredClass`. -/
 @[paper LP26 "lem:characterize_T-_c" "general form: standard t-structure, ? = -"]
-theorem standardMinusC_iff_of_isNoetherian (h0AED : Tag0AEDInput B S hS)
-    (hpqc : PerfectQcohInput B S hS) (h08HP : Tag08HPInput B S hS) (h073B : Tag073BInput B S hS)
-    (hqcs : OpenSubspaceQuasiCompactInput B S hS) (h08IK : Tag08IKInput B S hS)
+theorem standardMinusC_iff_of_isNoetherian
     (hZ : B.Contains (⊤_ Scheme.{u})) [(qcohDerived X).IsTriangulated]
     (hN : IsNoetherian B S hS hZ X.1) (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
@@ -326,17 +342,16 @@ theorem standardMinusC_iff_of_isNoetherian (h0AED : Tag0AEDInput B S hS)
         ∀ i : ℤ, SheafOfModules.IsCoherentOnSite
           ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj
             E.obj.obj) :=
-  (standardMinusC_iff_isPseudoCoherent X h0AED hpqc h08HP h073B hqcs hZ hN.1 hN.2.1 T hT hTc
+  (standardMinusC_iff_isPseudoCoherent X hZ hN.1 hN.2.1 T hT hTc
     E).trans
-    (h08IK X.1 X.2 hZ hN E.obj.obj E.obj.property)
+    ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) X.1 X.2 hZ hN E.obj.obj
+      E.obj.property)
 
 /-- **Lemma 5.9** (`lem:characterize_T-_c`), second claim, `? = b`: for `X` Noetherian, an object
 `E` of `𝒯 = D_{qc,T}(X)` lies in `𝒯^b_c = 𝒯^b ∩ 𝒯^-_c` iff it is bounded with coherent cohomology
 sheaves, i.e. `E ∈ D^b_{coh,T}(X)`. -/
 @[paper LP26 "lem:characterize_T-_c" "general form: standard t-structure, ? = b"]
-theorem standardBoundedC_iff_of_isNoetherian (h0AED : Tag0AEDInput B S hS)
-    (hpqc : PerfectQcohInput B S hS) (h08HP : Tag08HPInput B S hS) (h073B : Tag073BInput B S hS)
-    (hqcs : OpenSubspaceQuasiCompactInput B S hS) (h08IK : Tag08IKInput B S hS)
+theorem standardBoundedC_iff_of_isNoetherian
     (hZ : B.Contains (⊤_ Scheme.{u})) [(qcohDerived X).IsTriangulated]
     (hN : IsNoetherian B S hS hZ X.1) (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
@@ -346,7 +361,7 @@ theorem standardBoundedC_iff_of_isNoetherian (h0AED : Tag0AEDInput B S hS)
         ∀ i : ℤ, SheafOfModules.IsCoherentOnSite
           ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj
             E.obj.obj) := by
-  have h := standardMinusC_iff_of_isNoetherian X h0AED hpqc h08HP h073B hqcs h08IK
+  have h := standardMinusC_iff_of_isNoetherian X
     hZ hN T hT hTc E
   have hp := standardTStructure_plus_iff X T E
   have hm := standardTStructure_minus_iff X T E
@@ -359,9 +374,7 @@ theorem standardBoundedC_iff_of_isNoetherian (h0AED : Tag0AEDInput B S hS)
 `D(𝒪_X)`: for `X` Noetherian, `E ∈ D(𝒪_X)` is (the image of) an object of `𝒯^-_c` iff it is
 bounded above with coherent (and quasi-coherent) cohomology sheaves (`derivedCategoryBMinus` of
 `Spaces.coh X`, the body of `Spaces.DminusCoh X`) supported on `T`. -/
-theorem exists_standardMinusC_iff_derivedCategoryBMinus_coh (h0AED : Tag0AEDInput B S hS)
-    (hpqc : PerfectQcohInput B S hS) (h08HP : Tag08HPInput B S hS) (h073B : Tag073BInput B S hS)
-    (hqcs : OpenSubspaceQuasiCompactInput B S hS) (h08IK : Tag08IKInput B S hS)
+theorem exists_standardMinusC_iff_derivedCategoryBMinus_coh
     (hZ : B.Contains (⊤_ Scheme.{u})) [(qcohDerived X).IsTriangulated]
     (hN : IsNoetherian B S hS hZ X.1) (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
@@ -370,7 +383,7 @@ theorem exists_standardMinusC_iff_derivedCategoryBMinus_coh (h0AED : Tag0AEDInpu
     (∃ E' : DqcZ X T, (ιZ X T).obj E' = E ∧ standardMinusC X T E') ↔
       DerivedCategoryB.derivedCategoryBMinus (coh X) E ∧
         CohomologySupportedOn B S hS X.1 X.2 T E := by
-  have h := standardMinusC_iff_of_isNoetherian X h0AED hpqc h08HP h073B hqcs h08IK
+  have h := standardMinusC_iff_of_isNoetherian X
     hZ hN T hT hTc
   constructor
   · rintro ⟨E', rfl, hE'⟩
@@ -383,9 +396,7 @@ theorem exists_standardMinusC_iff_derivedCategoryBMinus_coh (h0AED : Tag0AEDInpu
 `D(𝒪_X)`: for `X` Noetherian, `E ∈ D(𝒪_X)` is (the image of) an object of `𝒯^b_c` iff it is
 bounded with coherent (and quasi-coherent) cohomology sheaves (`derivedCategoryBBounded` of
 `Spaces.coh X`) supported on `T`. -/
-theorem exists_standardBoundedC_iff_derivedCategoryBBounded_coh (h0AED : Tag0AEDInput B S hS)
-    (hpqc : PerfectQcohInput B S hS) (h08HP : Tag08HPInput B S hS) (h073B : Tag073BInput B S hS)
-    (hqcs : OpenSubspaceQuasiCompactInput B S hS) (h08IK : Tag08IKInput B S hS)
+theorem exists_standardBoundedC_iff_derivedCategoryBBounded_coh
     (hZ : B.Contains (⊤_ Scheme.{u})) [(qcohDerived X).IsTriangulated]
     (hN : IsNoetherian B S hS hZ X.1) (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
@@ -394,7 +405,7 @@ theorem exists_standardBoundedC_iff_derivedCategoryBBounded_coh (h0AED : Tag0AED
     (∃ E' : DqcZ X T, (ιZ X T).obj E' = E ∧ standardBoundedC X T E') ↔
       DerivedCategoryB.derivedCategoryBBounded (coh X) E ∧
         CohomologySupportedOn B S hS X.1 X.2 T E := by
-  have h := standardBoundedC_iff_of_isNoetherian X h0AED hpqc h08HP h073B hqcs h08IK
+  have h := standardBoundedC_iff_of_isNoetherian X
     hZ hN T hT hTc
   constructor
   · rintro ⟨E', rfl, hE'⟩
@@ -412,10 +423,7 @@ space `X` (for instance `X = h_{T₀}` with `T₀` affine, `Supported.nonVacuity
 `P` is pseudo-coherent.
 The two instance arguments hold for every `X`
 (`isTriangulated_qcohDerived_and_cohomologySupportedOn`). -/
-theorem standardMinusC_iff_isPseudoCoherent_nonVacuity (h0AEC : Tag0AECInput B S hS)
-    (h0AED : Tag0AEDInput B S hS)
-    (hpqc : PerfectQcohInput B S hS) (h08HP : Tag08HPInput B S hS) (h073B : Tag073BInput B S hS)
-    (hqcs : OpenSubspaceQuasiCompactInput B S hS)
+theorem standardMinusC_iff_isPseudoCoherent_nonVacuity
     (hZ : B.Contains (⊤_ Scheme.{u})) [(qcohDerived X).IsTriangulated]
     (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 Set.univ)] :
@@ -426,11 +434,11 @@ theorem standardMinusC_iff_isPseudoCoherent_nonVacuity (h0AEC : Tag0AECInput B S
   have hcl : _root_.IsClosed (Set.univ : Set (points B S hS X.1)) := isClosed_univ
   have hco : _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ := by
     rw [Set.compl_univ]; exact isCompact_empty
-  obtain ⟨P, -, hPc, -⟩ := exists_perfect_compact_generator h0AEC h0AED X hqc hZ
+  obtain ⟨P, -, hPc, -⟩ := exists_perfect_compact_generator X hqc hZ
     hqs Set.univ hcl hco
   have hP := standardMinusC_of_isCompactObject X Set.univ P hPc
   exact ⟨hcl, hco, P, hP,
-    (standardMinusC_iff_isPseudoCoherent X h0AED hpqc h08HP h073B hqcs hZ hqc hqs Set.univ hcl hco
+    (standardMinusC_iff_isPseudoCoherent X hZ hqc hqs Set.univ hcl hco
       P).1 hP⟩
 
 /-- **Non-vacuity of the Noetherian clauses of Lemma 5.9**: over an affine, locally Noetherian base
@@ -440,9 +448,6 @@ generator `P` of `D_{qc,T}(S)`, which `standardMinusC_iff_of_isNoetherian` place
 `D^-_{coh,T}(S)`. -/
 theorem standardMinusC_iff_of_isNoetherian_nonVacuity
     (hqsA : Statements.AffineQuasiSeparatedInput B S hS)
-    (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS)
-    (hpqc : PerfectQcohInput B S hS) (h08HP : Tag08HPInput B S hS) (h073B : Tag073BInput B S hS)
-    (hqcs : OpenSubspaceQuasiCompactInput B S hS) (h08IK : Tag08IKInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S]
     [(qcohDerived (baseSpace B S hS)).IsTriangulated]
     [ObjectProperty.IsTriangulated
@@ -457,9 +462,8 @@ theorem standardMinusC_iff_of_isNoetherian_nonVacuity
   have hN : IsNoetherian B S hS hZ (baseSpace B S hS).1 :=
     Statements.isNoetherianSpace_baseSpace B S hS hqsA hZ
   obtain ⟨hcl, hco, P, hP, -⟩ := standardMinusC_iff_isPseudoCoherent_nonVacuity (baseSpace B S hS)
-    h0AEC h0AED
-    hpqc h08HP h073B hqcs hZ hN.1 hN.2.1
-  exact ⟨hN, P, hP, (standardMinusC_iff_of_isNoetherian (baseSpace B S hS) h0AED
-    hpqc h08HP h073B hqcs h08IK hZ hN Set.univ hcl hco P).1 hP⟩
+    hZ hN.1 hN.2.1
+  exact ⟨hN, P, hP, (standardMinusC_iff_of_isNoetherian (baseSpace B S hS)
+    hZ hN Set.univ hcl hco P).1 hP⟩
 
 end RelativeFM.Spaces.LP26

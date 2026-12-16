@@ -20,7 +20,6 @@ import FourierMukai.BaseChange.Adjoints.BetaIso
 import FourierMukai.BaseChange.Adjoints.InternalHomBaseChange
 import FourierMukai.BaseChange.Adjoints.MonoidalMate
 import FourierMukai.BaseChange.Inputs
-import FourierMukai.BaseChange.OfPull
 import FourierMukai.BaseChange.PullPush
 import FourierMukai.BaseChange.TorIndependence
 import FourierMukai.CategoricalPreliminaries.CellApproximationDischarge
@@ -41,7 +40,6 @@ import FourierMukai.Examples.EllipticFibration.RepresentativeExtension
 import FourierMukai.Examples.EllipticFibration.TwistRestriction
 import FourierMukai.IntegralTransform.Basic
 import FourierMukai.Invariance.Intrinsic
-import FourierMukai.Mates.BetaPasting
 import FourierMukai.Mates.CommShiftTwoRestriction
 import FourierMukai.Mates.Inputs
 import FourierMukai.Mates.MateRestrict
@@ -51,7 +49,6 @@ import FourierMukai.Mates.RestrictTheta
 import FourierMukai.Mates.ShiftLemmas
 import FourierMukai.Mates.ShiftRestrict
 import FourierMukai.Mates.SplitUnit
-import FourierMukai.Mates.ThetaPasting
 import FourierMukai.Openness.Restriction
 import FourierMukai.Perfectness.Inputs
 import FourierMukai.PreferredEquivalence.CompactTStructure

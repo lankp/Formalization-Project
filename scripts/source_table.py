@@ -19,8 +19,11 @@ it to check the tags against the manuscripts in `manuscripts/`.  A row of the ta
   statement's wording does, not with renumbering, comments or layout.
 
 With two versions (`git show <commit>:manuscripts/<KEY>/main.tex` gives an older
-one), the script lists, by label, the results added, removed, renumbered and reworded: a reworded
-result is one whose Lean statement is read again against the new text (`ORCHESTRATOR.md`, item 7).
+one), the script lists the results added, removed, renumbered and reworded, by label, and those
+without a label by their statement: a reworded result is one whose Lean statement is read again
+against the new text (`ORCHESTRATOR.md`, "Manuscripts").  It reads the numbered results only: a
+change of the text between them (a standing hypothesis, a definition in running text) is found
+with `diff`.
 """
 import hashlib
 import re
@@ -192,6 +195,27 @@ def compare(old, new):
                 lines.append(f"renumbered {before[k].name()} -> {after[k].name()}: {k}")
             if before[k].fingerprint != after[k].fingerprint:
                 lines.append(f"reworded {after[k].name()}: {k}")
+    # A result without a label is followed by its statement: the same fingerprint is the same
+    # result (renumbered if its number moved); what is left is reworded if its number is on both
+    # sides, and added or removed otherwise.
+    old_plain = [r for r in old if not r.label]
+    new_plain = [r for r in new if not r.label]
+    pool = {}
+    for r in old_plain:
+        pool.setdefault(r.fingerprint, []).append(r)
+    left = []
+    for r in new_plain:
+        if pool.get(r.fingerprint):
+            was = pool[r.fingerprint].pop(0)
+            if was.name() != r.name():
+                lines.append(f"renumbered {was.name()} -> {r.name()}: (no label)")
+        else:
+            left.append(r)
+    gone = {r.name(): r for rs in pool.values() for r in rs}
+    for r in left:
+        kind = "reworded" if gone.pop(r.name(), None) else "added"
+        lines.append(f"{kind} {r.name()}: (no label)")
+    lines += [f"removed {name}: (no label)" for name in gone]
     return lines
 
 
@@ -260,8 +284,14 @@ def self_test():
     moved = tex_results(inserted)
     expect("renumbered", [(r.number, r.fingerprint) for r in moved if r.label == "lem:c"],
            [("2.3", results[3].fingerprint)])
-    expect("compare", compare(results, moved), ["renumbered Lemma 2.2 -> Lemma 2.3: lem:c"])
-    cases = 8
+    expect("compare", compare(results, moved),
+           ["renumbered Lemma 2.2 -> Lemma 2.3: lem:c",
+            "renumbered Lemma 2.1 -> Lemma 2.2: (no label)",
+            "renumbered Lemma 2.3 -> Lemma 2.4: (no label)", "added Lemma 2.1: (no label)"])
+    plain = SELF_TEX.replace("no label", "no label, reworded")
+    expect("compare without labels", compare(results, tex_results(plain)),
+           ["reworded Lemma 2.3: (no label)"])
+    cases = 9
     print(f"source_table --self-test: {cases - failures}/{cases} cases pass")
     return 1 if failures else 0
 

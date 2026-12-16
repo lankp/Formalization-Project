@@ -273,7 +273,8 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper {X Y
     hX'N.2.1 hTg).app E
   have hφ : IsIso ((pull t').map φ.hom) :=
     Iso.isIso_hom ((ObjectProperty.ι _).mapIso (@asIso _ _ _ _ _ hB))
-  have := isIso_of_isIso_pull_map_of_isFlat_of_isSurjective_unconditional t' ht'f ht's φ.hom
+  have := RelativeFM.Spaces.Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective t' ht'f
+    ht's φ.hom
     (by exact ((quasicoherentDerivedRightAdjoint hZ f hYN.1 hYN.2.1 hXN.2.1 ⋙
       quasicoherentDerivedModulePullback g').obj E).property)
     (by exact ((quasicoherentDerivedModulePullback g ⋙ quasicoherentDerivedRightAdjoint hZ f'

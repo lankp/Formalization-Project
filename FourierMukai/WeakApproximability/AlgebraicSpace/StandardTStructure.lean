@@ -172,10 +172,24 @@ instance hasInducedTStructure_qcohDerived [(qcohDerived X).IsTriangulated] :
 /-- **The standard `t`-structure on `D_qc(X)`**, induced by the canonical `t`-structure of
 `D(𝒪_X)`. -/
 abbrev standardTStructureQc [(qcohDerived X).IsTriangulated] :
-    TStructure (QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :=
+    TStructure (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :=
   (qcohDerived X).tStructure DerivedCategory.TStructure.t
 
-/-- `D_{qc,T}(X)` is stable under the truncations of the standard `t`-structure of `D_qc(X)`. -/
+/-- **Remark 5.2** (unlabelled): `D_{qc,T}(X)` is stable under the truncations of the standard
+`t`-structure of `D_qc(X)`, so that the standard `t`-structure induces one on `D_{qc,T}(X)`
+(`standardTStructure`).  The statement here holds for every algebraic space `X` and every
+`T ⊆ |X|`.  The two instance arguments are AxiomMath's theorems
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory` (Stacks 06UQ) and
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn` (Stacks 08GF).
+
+Source statement: "Let $X$ be a quasi-compact quasi-separated algebraic space.  Pick a closed
+subset $S\subseteq |X|$ with quasi-compact complement. […] The standard truncations of an
+object $E\in D_{\operatorname{qc}}(X)$ have quasi-coherent cohomology.  Moreover, the support is
+defined via cohomology sheaves, so the truncations of an object supported on $S$ are supported on
+$S$. […] Hence, the standard $t$-structure induces a $t$-structure on
+$D_{\operatorname{qc},S}(X)$, which is denoted by $(D^{\leq 0}_{\operatorname{qc},S}(X),
+D^{\geq 0}_{\operatorname{qc},S}(X))$." -/
+@[paper LP26 "5.2"]
 instance hasInducedTStructure_qcSupportedOn [(qcohDerived X).IsTriangulated]
     (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)] :

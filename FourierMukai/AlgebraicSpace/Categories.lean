@@ -109,7 +109,7 @@ abbrev Dqc (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
 
 /-- The full subcategory of `Dqc X` is AxiomMath's `QuasicoherentDerivedCategory`. -/
 theorem Dqc_fullSubcategory_eq (X : AlgebraicSpaces B S hS) :
-    (Dqc X).FullSubcategory = QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 := rfl
+    (Dqc X).FullSubcategory = Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 := rfl
 
 /-- **`D^b_qc(X)`**: cohomologically bounded objects of `D_qc(X)`. -/
 abbrev Dbqc (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=

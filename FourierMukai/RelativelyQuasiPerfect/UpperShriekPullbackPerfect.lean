@@ -65,7 +65,7 @@ constraints of 0FPT), `Mates.TensorHomDiagonalPerfectInput` (0E4Q (1)),
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `BaseChange.Tag08INInput`,
 `Duality.Tag0E55Input`,
-`Spaces.Tag0A8AInput`.
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`.
 
 ## Non-vacuity
 
@@ -267,10 +267,10 @@ theorem tensorComparisonQc_naturality_left (hf : IsQcqsHom hZ f)
   tensorComparison_naturality_left (pullQcPushQcAdj f hf.qc hf.qs)
     (upperTimesAdj h0E55 f hf) (tensorQcRightQcHomAdj adjY E) g K
 
-variable (hT : TensorHomDiagonalPerfectInput B S hS) (h0A8A : Tag0A8AInput B S hS)
+variable (hT : TensorHomDiagonalPerfectInput B S hS)
 
 variable {hZ} in
-include hT h0A8A in
+include hT in
 /-- **Proposition 5.12 for perfect `B`**
 (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`, part (I) of its
 proof).  Let `f : Y ⟶ X` be a morphism of algebraic spaces satisfying the hypotheses of
@@ -291,10 +291,10 @@ theorem isIso_tensorComparisonQc_of_perf (hf : IsQcqsHom hZ f) {Q : D B S hS Y �
   have : ∀ (E : (Dqc Y).FullSubcategory) (K : (Dqc X).FullSubcategory),
       IsIso (projectionMapRight (pullQcPushQcAdj f hf.qc hf.qs) E K) :=
     isIso_projectionMapRight hassoc hbraid h08IN f hf.qc hf.qs
-  let _ := exactPairingDqc hT h0A8A K hK
+  let _ := exactPairingDqc hT K hK
   exact isIso_tensorComparison (pullQcPushQcAdj f hf.qc hf.qs)
     (upperTimesAdj h0E55 f hf) (tensorQcRightQcHomAdj adjY E) G₀ K
-    (dualQc h0A8A K hK)
+    (dualQc K hK)
 
 variable {hZ} in
 /-- **Proposition 5.12 for perfect `B`**
@@ -308,7 +308,7 @@ def tensorComparisonQcIsoOfPerf (hf : IsQcqsHom hZ f) {Q : D B S hS Y ⥤ (Dqc Y
         ((pullQc f).obj K) ≅
       (qcHom adjY E).obj ((upperTimes h0E55 f hf).obj ((tensorQc G₀).obj K)) :=
   @asIso _ _ _ _ (tensorComparisonQc hassoc hbraid h08IN f h0E55 hf adjY E G₀ K)
-    (isIso_tensorComparisonQc_of_perf hassoc hbraid h08IN f h0E55 hT h0A8A hf adjY
+    (isIso_tensorComparisonQc_of_perf hassoc hbraid h08IN f h0E55 hT hf adjY
         E G₀ K hK)
 
 end RelativeFM.Spaces.QuasiPerfectRest

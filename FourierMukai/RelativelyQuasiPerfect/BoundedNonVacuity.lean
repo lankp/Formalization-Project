@@ -103,14 +103,15 @@ theorem upperTimes_id_structureSheaf_coh {hZ : B.Contains (⊤_ Scheme.{u})}
     by_cases hn : n = 0
     · subst hn
       have hU := (isCoherent_structureSheaf B S hS X.1 X.2).toIsCoherentOnSite
-      exact coherentOfIso B S hS X
+      exact Stacks.SheafOfModules.isCoherentOnSite_of_iso
         ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app _).symm hU
     · rcases lt_or_gt_of_ne hn with h | h
-      · exact coherentOfIsZero B S hS X (DerivedCategory.isZero_of_isGE _ 0 n h
+      · exact Stacks.SheafOfModules.isCoherentOnSite_zero (DerivedCategory.isZero_of_isGE _ 0 n h
           (hX := DerivedCategory.instIsGEObjSingleFunctor _ _))
-      · exact coherentOfIsZero B S hS X (DerivedCategory.isZero_of_isLE _ 0 n h
+      · exact Stacks.SheafOfModules.isCoherentOnSite_zero (DerivedCategory.isZero_of_isLE _ 0 n h
           (hX := DerivedCategory.instIsLEObjSingleFunctor _ _))
-  exact coherentOfIso B S hS X ((DerivedCategory.homologyFunctor _ n).mapIso e.symm) hc
+  exact Stacks.SheafOfModules.isCoherentOnSite_of_iso ((DerivedCategory.homologyFunctor _ n).mapIso
+    e.symm) hc
 
 /-- **Non-vacuity of Lemma 5.3, claim (3)** (`lem:quasi-perfect_bounded`): on every Noetherian
 algebraic space `X`, `f = 𝟙 X` and `E = 0` satisfy every hypothesis of

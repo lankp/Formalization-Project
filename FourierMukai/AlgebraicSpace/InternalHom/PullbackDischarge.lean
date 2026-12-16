@@ -199,7 +199,7 @@ theorem isIso_qcHomPullbackMap_of_isPseudoCoherent_unconditional {X Y : Algebrai
     (E G : (Spaces.Dqc X).FullSubcategory) (hE : IsPseudoCoherent X E.obj)
     (hG : DplusQc X G.obj) :
     IsIso (qcHomPullbackMap f adjX adjY E G) :=
-  isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso (tag0A8A B S hS) f adjX adjY
+  isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso f adjX adjY
       E G hE hG
     (isIso_sheafHomPullbackMap_of_hasFiniteTorDimension f hf E.obj hE G.obj hG)
 
@@ -215,8 +215,8 @@ theorem isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent_unconditional (h
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
     (E G : (Spaces.Dqc X).FullSubcategory) (hE : IsPseudoCoherent X E.obj)
     (hG : DplusQc X G.obj) :
-    IsIso (qcHomPullbackMap f (coheratorAdj (tag0CR4 B S hS) hZ X hXqc hXqs)
-      (coheratorAdj (tag0CR4 B S hS) hZ Y hYqc hYqs) E G) :=
+    IsIso (qcHomPullbackMap f (coheratorAdj hZ X hXqc hXqs)
+      (coheratorAdj hZ Y hYqc hYqs) E G) :=
   isIso_qcHomPullbackMap_of_isPseudoCoherent_unconditional f hf _ _ E G hE hG
 
 /-- **Non-vacuity of Lemma 2.16 (2)**, unconditional: on every algebraic space `X`, the identity

@@ -62,7 +62,7 @@ satisfiable.
   (`Statements.isEquivalenceOn_id`).  The two hypotheses of `loci_eq_compl_of_cones` on the fibre
   transforms are what the first half of GL26's proof of Theorem 12.3 establishes for the cones of
   the unit and the counit; no instance of them is constructed here.  The premise
-  `Points.SuppEqDerivedFibreSupportStatement` is GL26 Lemma 2.9.
+  `RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport` is GL26 Lemma 2.9.
 * **Theorem 12.3** (`isOpen_FMLocus_and_isOpen_fmLocus`, `fibre_iff_isIso_pull_unit`): Setup 2.20 is
   satisfiable; the
   zero kernel lies in `D_qc`, is pseudo-coherent, relatively perfect over each `Y_i`

@@ -1,12 +1,10 @@
 # Manuscripts
 
-The TeX of the preprints the library formalizes, in the authors' current versions (newer than
-their arXiv postings); [`FORMALIZATION.md`](../FORMALIZATION.md) says which are formalized and
-which are planned.  `sources.toml` names each one (`tex`); `scripts/tags.py` checks the
-library's tags against its numbered results, and `scripts/source_table.py <KEY>/main.tex` prints
-them (numbers as LaTeX prints them, labels, the labels of items, a fingerprint of each
-statement).  The docstring of each paper result quotes its printed statement, and a worker's
-brief points to the TeX of its targets.
+The TeX of the preprints, in the authors' current versions (newer than their arXiv postings);
+[`FORMALIZATION.md`](../FORMALIZATION.md) says which are formalized and which are planned, and
+`sources.toml` registers each.  `scripts/source_table.py <KEY>/main.tex` lists the numbered
+results (number, label, item labels, a fingerprint of the statement), against which
+`scripts/tags.py` checks the library's tags.
 
 | paper | files |
 |---|---|
@@ -17,9 +15,6 @@ brief points to the TeX of its targets.
 | **Lan26k**: P. Lank, *Krull dimension is a Fourier–Mukai invariant* (arXiv:2611.41136) | `Lan26k/main.tex`, `Lan26k/mainbib.bib` |
 | **Lan26l**: P. Lank, *Local complete intersections are derived invariant* (arXiv:2612.01393) | `Lan26l/main.tex`, `Lan26l/mainbib.bib` |
 
-The maintainer supplies new versions, and only the orchestrator writes here.  When a version changes,
-`scripts/source_table.py OLD.tex NEW.tex` lists the results added, removed, renumbered and
-reworded (an older version is `git show <commit>:manuscripts/<KEY>/main.tex`).  A
-new preprint gets its directory here and its entry in `sources.toml`.  A point where the Lean
-cannot follow the text is put to the maintainer, who may change the manuscript.  LaTeX written
-for the papers follows [`LATEX_CONVENTIONS.md`](LATEX_CONVENTIONS.md).
+Only the orchestrator writes here, with a version the maintainer supplies
+(`coordination/ORCHESTRATOR.md`, "Manuscripts").  LaTeX written for the papers follows
+[`LATEX_CONVENTIONS.md`](LATEX_CONVENTIONS.md).

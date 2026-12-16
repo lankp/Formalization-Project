@@ -45,9 +45,13 @@ of `D_qc` are the perfect ones (Stacks 09M8), and `Rf_*(P ⊗^L E) ≅ Rf_*(E �
 AxiomMath inputs: `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`Duality.Tag0E55Input`, `Supported.Tag08F3Input`, `LP26.Tag09M8Input`,
-`Supported.SupportTriangulatedInput`, `Supported.Tag0AECInput`, `Supported.Tag0AEDInput`,
-`LP26.PerfectQcohInput`.  Neeman's theorem is proved in
+`Duality.Tag0E55Input`,
+`AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse`,
+`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`,
+`AlgebraicGeometry.Space.exists_isPerfect_generator_of_supported`,
+`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`,
+`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`. Neeman's theorem is proved in
 `FourierMukai/CategoricalPreliminaries/CompactAdjunction.lean`, not assumed.
 -/
 
@@ -69,10 +73,7 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h08F3 : Tag08F3Input B S hS)
-  (h0E55 : Tag0E55Input B S hS) (h09M8 : LP26.Tag09M8Input B S hS)
-  (hsuppT : SupportTriangulatedInput B S hS) (h0AEC : Tag0AECInput B S hS)
-  (h0AED : Tag0AEDInput B S hS) (hPq : LP26.PerfectQcohInput B S hS)
+  (h0E55 : Tag0E55Input B S hS)
 
 /-! ### The adjunction `Rf_*(- ⊗^L E) ⊣ 𝐑𝓗om(E, f^×(-))` -/
 
@@ -90,7 +91,6 @@ def pushTensorQcHomAdj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqs
 /-! ### Compact objects of `D_qc` -/
 
 variable {hZ} in
-include h09M8 in
 /-- **Stacks 09M8**, in the form used here: for `X` quasi-compact and quasi-separated, an object
 of `D_qc(X)` is compact against `Type u`-indexed direct sums iff it is perfect.  AxiomMath's
 compactness `IsCompactObject.{u}` is `SumUniverse.IsCompactAb.{u}` (Stacks 07LS,
@@ -98,12 +98,12 @@ compactness `IsCompactObject.{u}` is `SumUniverse.IsCompactAb.{u}` (Stacks 07LS,
 theorem isCompactAb_iff_perf {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (P : (Dqc X).FullSubcategory) :
     SumUniverse.IsCompactAb.{u} P ↔ Perf X P.obj :=
-  (Stacks.isCompactObject_iff_sumUniverse_isCompactAb P).symm.trans (h09M8 hZ X hXqc hXqs P)
+  (Stacks.isCompactObject_iff_sumUniverse_isCompactAb P).symm.trans
+    (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs P)
 
 /-! ### Lemma 5.11 -/
 
 variable {hZ} in
-include h08F3 h09M8 hsuppT h0AEC h0AED hPq in
 /-- **Lemma 5.11** (`lem:f-quasi-perfect_via_small_coproducts`): let `f : Y ⟶ X` be a morphism of
 quasi-compact quasi-separated algebraic spaces (`IsQcqsHom hZ f`, `X` quasi-compact) and
 `E ∈ D_qc(Y)`.  Then `E` is `f`-quasi-perfect
@@ -117,11 +117,13 @@ theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom {Y X : Alge
       PreservesColimitsOfShape (Discrete J) (upperTimes h0E55 f hf ⋙ qcHom adjY E) := by
   have := Dqc_isTriangulated Y
   have := Dqc_isTriangulated X
-  have : HasCoproducts.{u} (Dqc Y).FullSubcategory := h08F3 Y.1 Y.2
-  have : HasCoproducts.{u} (Dqc X).FullSubcategory := h08F3 X.1 X.2
+  have : HasCoproducts.{u} (Dqc Y).FullSubcategory :=
+    (AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS) Y.1 Y.2
+  have : HasCoproducts.{u} (Dqc X).FullSubcategory :=
+    (AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS) X.1 X.2
   let adj := pushTensorQcHomAdj h0E55 f hf adjY E
   -- `D_qc(Y)` is compactly generated (Stacks 09IY).
-  obtain ⟨G, hG⟩ := exists_isCompactGeneratorQc hsuppT h0AEC h0AED h09M8 Y hf.srcQc hZ
+  obtain ⟨G, hG⟩ := exists_isCompactGeneratorQc Y hf.srcQc hZ
     hf.srcQs
   let G' : (Dqc Y).FullSubcategory := G
   have hGc : ∀ n : ℤ, SumUniverse.IsCompactAb.{u} (G'⟦n⟧) := fun n =>
@@ -141,15 +143,16 @@ theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom {Y X : Alge
   refine Iff.trans ?_ (RelativeFM.Adjunction.preservesColimitsOfShape_iff.{u} adj hgen).symm
   constructor
   · intro hE A hA
-    rw [isCompactAb_iff_perf h09M8 hf.srcQc hf.srcQs] at hA
-    rw [isCompactAb_iff_perf h09M8 hXqc hf.tgtQs]
+    rw [isCompactAb_iff_perf hf.srcQc hf.srcQs] at hA
+    rw [isCompactAb_iff_perf hXqc hf.tgtQs]
     exact RingedSite.IsPerfect.of_iso _ (hE.2 A.obj hA)
       ((push f).mapIso (((tensorBraiding Y).app E.obj).app A.obj))
   · intro hF
     refine ⟨E.property, fun P hP => ?_⟩
-    let P' : (Dqc Y).FullSubcategory := ⟨P, hPq Y P hP⟩
-    have h := (isCompactAb_iff_perf h09M8 hXqc hf.tgtQs _).1
-      (hF P' ((isCompactAb_iff_perf h09M8 hf.srcQc hf.srcQs P').2 hP))
+    let P' : (Dqc Y).FullSubcategory := ⟨P,
+      AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB Y P hP⟩
+    have h := (isCompactAb_iff_perf hXqc hf.tgtQs _).1
+      (hF P' ((isCompactAb_iff_perf hf.srcQc hf.srcQs P').2 hP))
     exact RingedSite.IsPerfect.of_iso _ h
       ((push f).mapIso (((tensorBraiding Y).app E.obj).app P).symm)
 

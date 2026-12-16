@@ -8,13 +8,14 @@ project:
   description: >-
     An open-source repository of Lean 4 formalizations in Fourier–Mukai theory and
     related subjects (derived categories of algebraic spaces, relative integral
-    transforms, base change and duality, triangulated categories).  It formalizes in
-    full *Relative Fourier–Mukai theory for algebraic spaces* (Guisado Villalgordo–Lank,
-    arXiv:2609.01298) and *Gluing weak approximability along recollements*
+    transforms, base change and duality, triangulated categories).  It formalizes
+    *Relative Fourier–Mukai theory for algebraic spaces* (Guisado Villalgordo–Lank,
+    arXiv:2609.01298; the remarks and examples of results/TODO.md are in progress) and in full *Gluing weak approximability along recollements*
     (Lank–Pauwels, arXiv:2610.22161), with what their proofs need from other works
     (results/LITERATURE.md); FORMALIZATION.md lists the preprints and where each subject
     is.  It depends on Mathlib and on AxiomMath/Stacks, whose code is
-    in StacksProject/, unchanged, with attribution.
+    in StacksProject/ with the corrections listed in results/AXIOMMATH_EDITS.md, with
+    attribution.
   responsible_maintainers: [Pat Lank]
   license: "Apache-2.0"
 
@@ -25,7 +26,8 @@ sources:
     type: "article"
     relationship: "formalizes"
     note: >-
-      Every numbered result, over algebraic spaces; the reference is the authors'
+      Every theorem, proposition, corollary and lemma, over algebraic spaces; the remarks
+      and examples of results/TODO.md are in progress.  The reference is the authors'
       current version, newer than the arXiv posting (manuscripts/GL26/main.tex).  Per-result
       map: results/COVERAGE.md.
   - title: "Gluing weak approximability along recollements"
@@ -51,7 +53,7 @@ classification:
 
 status:
   scope: >-
-    GL26 and LP26 in full, and the parts of other works listed in results/LITERATURE.md;
+    LP26 in full, GL26 except the remarks and examples of results/TODO.md, and the parts of other works listed in results/LITERATURE.md;
     four further preprints of the maintainer are planned (FORMALIZATION.md).  The code is
     being refactored to Mathlib's standard (AGENTS.md).
   sorry_count: 0

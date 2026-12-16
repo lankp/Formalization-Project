@@ -30,6 +30,7 @@ assumption on the index type is needed.
 
 * `RelativeFM.sigmaComparison_naturality`
 * `RelativeFM.isIso_sigmaMap`
+* `RelativeFM.NatTrans.isClosedUnderIsomorphisms_isIso_app`
 * `RelativeFM.isIso_app_coproduct`
 * `RelativeFM.isIso_of_isIso_sigmaMap`
 * `RelativeFM.NatTrans.isIso_app_of_isIso_coproduct`
@@ -96,6 +97,26 @@ theorem isIso_app_coproduct {F G : C ⥤ D} (η : F ⟶ G)
         Limits.Sigma.map (fun i => η.app (A i)) ≫ sigmaComparison G A by
     rw [IsIso.eq_inv_comp, sigmaComparison_naturality]]
   infer_instance
+
+/-- **Lemma 2.3(1)** (`lem:subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts`), strict
+fullness.  For a natural transformation `η : F ⟶ G`, the full subcategory
+`A_η = {A : η_A is an isomorphism}` is closed under isomorphisms, so strictly full.
+
+Source statement: Let $\eta\colon F\Rightarrow G$ be a natural transformation of functors
+$\mathcal{A}\overset{F}{\underset{G}{\rightrightarrows}}\mathcal{B}$ of categories, where
+$\mathcal{B}$ has zero morphisms (e.g.\ $\mathcal{B}$ is preadditive).  Let $I$ be a set.  Assume
+$\mathcal{A}$ has $I$-coproducts and that $F,G$ preserve them.  Then the full subcategory
+$\mathcal{A}_\eta := \{ A\in \mathcal{A} : \eta_A\textrm{ is an isomorphism} \}$ is strictly
+full and is closed under $I$-coproducts and $I$-cofactors.  (This last thing means if
+$\coprod_{i\in I}A_i$ lies in $\mathcal{A}_\eta$, then so does each $A_i$.)
+
+This part needs none of the hypotheses on `B`, `I` and coproducts; it is Mathlib's
+`NatTrans.isIso_app_iff_of_iso`.  The other parts are `isIso_app_coproduct` and
+`NatTrans.isIso_app_of_isIso_coproduct`. -/
+@[paper GL26 "lem:subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts" "(strictly full)"]
+theorem NatTrans.isClosedUnderIsomorphisms_isIso_app {F G : C ⥤ D} (η : F ⟶ G) :
+    ObjectProperty.IsClosedUnderIsomorphisms (fun X : C ↦ IsIso (η.app X)) :=
+  ⟨fun e h ↦ (NatTrans.isIso_app_iff_of_iso η e).1 h⟩
 
 /-! ### The cofactor half of Lemma 2.3(1) -/
 

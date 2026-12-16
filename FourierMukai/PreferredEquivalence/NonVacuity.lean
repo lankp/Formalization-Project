@@ -14,7 +14,7 @@ CLAUDE.md verification step 5 for `FourierMukai/PreferredEquivalence/`: every hy
 notion of the headline statements is satisfiable.
 
 * `glued_tStructure_of_recollement_nonVacuity_zero`: the trivial recollement
-  `0 → ZeroSub C → ZeroSub C`
+  `0 → ZeroSubcategory C → ZeroSubcategory C`
   (`PaperHypothesesW6.NonVacuity.trivialRecollement`, for any coproduct universe `w`) meets every
   hypothesis of Lemma A.1 (`glued_tStructure_of_recollement`), with `G_U = G' = 0`, `m = 1` and
   the trivial `t`-structures; the conclusion's `t`-structures exist and the glued one is in the
@@ -33,12 +33,13 @@ notion of the headline statements is satisfiable.
   and quasi-separated) and `E = 0`, for every `X`.
 * `pec_of_isElementaryDistinguishedSquare_nonVacuity`: an elementary distinguished square
   `(⊤ ⊆ X, ⊤.ι)` with `X = h_{T₀}`
-  exists (`EDSTopInput`), and every hypothesis of `pec_of_isElementaryDistinguishedSquare` holds for
-  it, including P.E.C. for
-  `U` and `Y`, which are affine (`pec_of_isAffineSpace`).  The hypotheses of `pec_of_qcqs`
-  (GL26 Lemma A.9) are those on `X` in this statement.
+  exists (`AlgebraicGeometry.Space.isElementaryDistinguishedSquare_top`), and every hypothesis of
+  `pec_of_isElementaryDistinguishedSquare` holds for it, including P.E.C. for `U` and `Y`, which are
+  affine (`pec_of_isAffineSpace`).  The hypotheses of `pec_of_qcqs` (GL26 Lemma A.9) are those on
+  `X` in this statement.
 * `nonVacuity_instances_all`: the instance arguments (`D_qc(X)` and `D_{qc,T}(X)` triangulated)
-  hold for every algebraic space (Stacks 06UQ, `SupportTriangulatedInput`).
+  hold for every algebraic space (Stacks 06UQ,
+  `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`).
 -/
 
 noncomputable section
@@ -64,33 +65,35 @@ omit [CategoryTheory.IsTriangulated C] in
 /-- In a zero category every object property containing one object and closed under
 isomorphisms is everything; in particular `Coprod.{w}({0[n] : n ≥ 0}) = ⊤` is the aisle of the
 trivial `t`-structure. -/
-lemma zeroSub_coprod_eq (G : ZeroSub C) :
-    (zeroSubTStructure C).le 0 = SumUniverse.Coprod.{w} (shiftTail G 0) := by
+lemma zeroSub_coprod_eq (G : ZeroSubcategory C) :
+    (ZeroSubcategory.tStructure C).le 0 = SumUniverse.Coprod.{w} (shiftTail G 0) := by
   funext X
   apply propext
   refine ⟨fun _ => ?_, fun _ => trivial⟩
-  exact .of_mem _ ⟨0, le_rfl, ⟨(zeroSub_isZero X).iso (zeroSub_isZero _)⟩⟩
+  exact .of_mem _ ⟨0, le_rfl, ⟨(ZeroSubcategory.isZero X).iso (ZeroSubcategory.isZero _)⟩⟩
 
 /-- **Non-vacuity of `glued_tStructure_of_recollement`** (Lemma A.1), zero instance: for the
-trivial recollement `0 → ZeroSub C → ZeroSub C`, `G_U = G' = 0`, `m = 1` and the trivial
-`t`-structures, every hypothesis of Lemma A.1 holds, and its conclusion applies: the glued
+trivial recollement `0 → ZeroSubcategory C → ZeroSubcategory C`, `G_U = G' = 0`, `m = 1` and the
+trivial `t`-structures, every hypothesis of Lemma A.1 holds, and its conclusion applies: the glued
 `t`-structure (the trivial one) is in the preferred equivalence class. -/
 theorem glued_tStructure_of_recollement_nonVacuity_zero :
-    let R := trivialRecollement (ZeroSub C)
-    let O : ZeroSub C := ⟨0, isZero_zero C⟩
+    let R := trivialRecollement (ZeroSubcategory C)
+    let O : ZeroSubcategory C := ⟨0, isZero_zero C⟩
     SumUniverse.IsCompactAb.{w} O ∧ IsPaperGenerator O ∧
-      (zeroSubTStructure C).le 0 = SumUniverse.Coprod.{w} (shiftTail O 0) ∧
-      (zeroSubTStructure C).le 1 (R.jStar.obj O) ∧
-      (zeroSubTStructure (ZeroSub C)).le 0 =
+      (ZeroSubcategory.tStructure C).le 0 = SumUniverse.Coprod.{w} (shiftTail O 0) ∧
+      (ZeroSubcategory.tStructure C).le 1 (R.jStar.obj O) ∧
+      (ZeroSubcategory.tStructure (ZeroSubcategory C)).le 0 =
         SumUniverse.Coprod.{w} (shiftTail (R.iStar.obj (O⟦(1 : ℤ)⟧ ⊞ R.jShriek.obj O)) 0) ∧
-      SumUniverse.InPreferredClass.{w} (zeroSubTStructure C) := by
+      SumUniverse.InPreferredClass.{w} (ZeroSubcategory.tStructure C) := by
   intro R O
-  have hc : SumUniverse.IsCompactAb.{w} O := SumUniverse.isCompactAb_of_isZero (zeroSub_isZero _)
-  have hg : IsPaperGenerator O := fun {E} _ => zeroSub_isZero E
+  have hc : SumUniverse.IsCompactAb.{w} O := SumUniverse.isCompactAb_of_isZero
+    (ZeroSubcategory.isZero _)
+  have hg : IsPaperGenerator O := fun {E} _ => ZeroSubcategory.isZero E
   have htU := zeroSub_coprod_eq.{w} C O
-  have htZ := zeroSub_coprod_eq.{w} (ZeroSub C) (R.iStar.obj (O⟦(1 : ℤ)⟧ ⊞ R.jShriek.obj O))
+  have htZ := zeroSub_coprod_eq.{w} (ZeroSubcategory C) (R.iStar.obj (O⟦(1 : ℤ)⟧ ⊞ R.jShriek.obj O))
   refine ⟨hc, hg, htU, trivial, htZ, ?_⟩
-  obtain ⟨-, -, -, -, h⟩ := glued_tStructure_of_recollement R O hc O hc hg (zeroSubTStructure C)
+  obtain ⟨-, -, -, -, h⟩ := glued_tStructure_of_recollement R O hc O hc hg
+      (ZeroSubcategory.tStructure C)
     htU 1 trivial
   refine (h _ htZ).2 _ ?_
   funext X
@@ -111,7 +114,7 @@ theorem glued_tStructure_of_recollement_nonVacuity_affine (A : Type u) [CommRing
     ∃ tU : TStructure (RelativeFM.SmallAffineD A H),
       tU.le 0 = SumUniverse.Coprod.{u} (shiftTail W.G 0) ∧ tU.le 1 (R.jStar.obj W.G) ∧
       SumUniverse.Coprod.{u} (shiftTail (W.G⟦(1 : ℤ)⟧ ⊞ R.jShriek.obj W.G) 0) =
-        gluedLe R.iStar R.jStar (zeroSubTStructure _) tU 0 := by
+        gluedLe R.iStar R.jStar (ZeroSubcategory.tStructure _) tU 0 := by
   intro H W R
   have : HasCoproducts.{u} (RelativeFM.SmallAffineD A H) :=
     RelativeFM.smallAffineHasCoproductsOfUnivLE A H
@@ -151,25 +154,23 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **Non-vacuity of `isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization`**: at the
 algebraic space `X = h_{T₀}`
 represented by an affine object `T₀` of the site, with `j = p = 𝟙_X` and `W = |X|`, the instance
-arguments hold (Stacks 06UQ, `SupportTriangulatedInput`), `X` is quasi-compact and
-quasi-separated, `𝟙_X` is a quasi-compact open immersion and affine, `W` is closed with empty
-complement, and `D_{qc,W}(X)` has a compact generator (Stacks 0AEC, 0AED). -/
-theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization_nonVacuity (hqs :
-    AffineQuasiSeparatedInput B S hS)
-    (hterm : ContainsTerminalInput.{u}) (h0AEC : Tag0AECInput B S hS) (h0AED : Tag0AEDInput B S hS)
+arguments hold (Stacks 06UQ, `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`), `X` is
+quasi-compact and quasi-separated, `𝟙_X` is a quasi-compact open immersion and affine, `W` is closed
+with empty complement, and `D_{qc,W}(X)` has a compact generator (Stacks 0AEC, 0AED). -/
+theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization_nonVacuity
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
-    (X : AlgebraicSpaces B S hS) (hX : X = representedSpace T₀)
+    (X : AlgebraicSpaces B S hS) (hX : X = Supported.representedSpace T₀)
     [(qcohDerived X).IsTriangulated]
     [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)] :
-    IsQuasiCompactSpace B S hS X.1 ∧ IsAbsolutelyQuasiSeparated B S hS (hterm B) X.1 ∧
+    IsQuasiCompactSpace B S hS X.1 ∧ IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1 ∧
       IsOpenImmersion B S hS (𝟙 X : X ⟶ X).hom ∧ IsQuasiCompact B S hS (𝟙 X : X ⟶ X).hom ∧
       IsAffineHom B S hS (𝟙 X : X ⟶ X).hom ∧ IsClosed (Set.univ : Set (points B S hS X.1)) ∧
       _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ ∧
       ∃ G : DqcZ X Set.univ, IsCompactObject.{u} G ∧ IsPaperGenerator G := by
-  obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ hqs (hterm B) T₀ hT₀
+  obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
   rw [← hX] at hqc hqs' hcl hco
   obtain ⟨hj, hjqc, hp, -⟩ := Conservative.nonVacuity_isZero_of_isZero_push_of_factorization X
-  obtain ⟨G, -, hGc, hGg⟩ := exists_perfect_compact_generator h0AEC h0AED X hqc (hterm B) hqs'
+  obtain ⟨G, -, hGc, hGg⟩ := exists_perfect_compact_generator X hqc B.contains_terminal hqs'
     Set.univ hcl hco
   exact ⟨hqc, hqs', hj, hjqc, hp, hcl, hco, G, hGc, hGg⟩
 
@@ -177,12 +178,12 @@ theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization_nonVacui
 `isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization_nonVacuity`,
 `isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization` and
 `pec_of_isElementaryDistinguishedSquare` are satisfied, for every algebraic space (Stacks 06UQ,
-`SupportTriangulatedInput`). -/
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`). -/
 theorem nonVacuity_instances_all
-    (hsuppT : SupportTriangulatedInput B S hS) (X : AlgebraicSpaces B S hS) :
+    (X : AlgebraicSpaces B S hS) :
     (qcohDerived X).IsTriangulated ∧
       ∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T) :=
-  ⟨isTriangulated_qcohDerived X, fun T => isTriangulated_support hsuppT X T⟩
+  ⟨isTriangulated_qcohDerived X, fun T => isTriangulated_support X T⟩
 
 /-- **Non-vacuity of Lemmas A.2 and A.3** (`pull_mem_dqc_supportedOn_preimage`,
 `push_mem_dqc_supportedOn`): for every algebraic space `X`, `𝟙_X` is quasi-compact and
@@ -195,24 +196,21 @@ theorem push_mem_dqc_supportedOn_nonVacuity (X : AlgebraicSpaces B S hS) :
 
 /-- **Non-vacuity of `pec_of_isElementaryDistinguishedSquare`**: at `X = h_{T₀}`, `T₀` affine,
 `(⊤ ⊆ X, ⊤.ι)` is an elementary
-distinguished square (`EDSTopInput`), and every hypothesis of
-`pec_of_isElementaryDistinguishedSquare` holds for it: the
-instance arguments (06UQ, `SupportTriangulatedInput`), `X`, `U = ⊤` and `Y = ⊤` quasi-compact and
-quasi-separated, and P.E.C. for `U` and `Y`, which are affine (`pec_of_isAffineSpace`). -/
-theorem pec_of_isElementaryDistinguishedSquare_nonVacuity (hqs : AffineQuasiSeparatedInput B S hS)
-    (hterm : ContainsTerminalInput.{u}) (hEDS : EDSTopInput B S hS)
-    (hsuppT : SupportTriangulatedInput B S hS)
-    (h08F3 : Tag08F3Input B S hS) (hsum : SupportedDirectSumsInput B S hS)
-    (h0GFD : Tag0GFDInput B S hS) (I : StepInputs B S hS) (hPQ : Supported.PerfectQcohInput B S hS)
-    (hqcs : QuasiCompactSourceInput B S hS)
+distinguished square (`AlgebraicGeometry.Space.isElementaryDistinguishedSquare_top`), and every
+hypothesis of `pec_of_isElementaryDistinguishedSquare` holds for it: the instance arguments (06UQ,
+`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`), `X`, `U = ⊤` and `Y = ⊤`
+quasi-compact and quasi-separated, and P.E.C. for `U` and `Y`, which are affine
+(`pec_of_isAffineSpace`). -/
+theorem pec_of_isElementaryDistinguishedSquare_nonVacuity
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    ∃ hsq : IsElementaryDistinguishedSquare B S hS (representedSpace T₀).2
-        (⊤ : Subfunctor (representedSpace T₀).1) (⊤ : Subfunctor (representedSpace T₀).1).ι,
-      IsQuasiCompactSpace B S hS (representedSpace T₀).1 ∧
-        IsAbsolutelyQuasiSeparated B S hS (hterm B) (representedSpace T₀).1 ∧
-        IsQuasiCompactSpace B S hS (⊤ : Subfunctor (representedSpace T₀).1).toFunctor ∧
-        IsAbsolutelyQuasiSeparated B S hS (hterm B)
-          (⊤ : Subfunctor (representedSpace T₀).1).toFunctor ∧
+    ∃ hsq : IsElementaryDistinguishedSquare B S hS (Supported.representedSpace T₀).2
+        (⊤ : Subfunctor (Supported.representedSpace T₀).1) (⊤ : Subfunctor
+          (Supported.representedSpace T₀).1).ι,
+      IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1 ∧
+        IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Supported.representedSpace T₀).1 ∧
+        IsQuasiCompactSpace B S hS (⊤ : Subfunctor (Supported.representedSpace T₀).1).toFunctor ∧
+        IsAbsolutelyQuasiSeparated B S hS B.contains_terminal
+          (⊤ : Subfunctor (Supported.representedSpace T₀).1).toFunctor ∧
         ∀ [(qcohDerived (edsOpenSpace hsq)).IsTriangulated]
           [∀ T, ObjectProperty.IsTriangulated
             (CohomologySupportedOn B S hS (edsOpenSpace hsq).1 (edsOpenSpace hsq).2 T)]
@@ -221,15 +219,13 @@ theorem pec_of_isElementaryDistinguishedSquare_nonVacuity (hqs : AffineQuasiSepa
             (CohomologySupportedOn B S hS (edsEtaleSpace hsq).1 (edsEtaleSpace hsq).2 T)],
           PEC (edsOpenSpace hsq) ∧ PEC (edsEtaleSpace hsq) := by
   obtain ⟨hsq, -, -, -, -, hXqs, hUqc, hUqs, -, -⟩ :=
-    isIso_edsAdj_unit_counit_and_tExact_nonVacuity hsuppT hqs hterm hEDS T₀ hT₀
-  obtain ⟨hXqc, -, -, -⟩ := nonVacuity_affine_univ hqs (hterm B) T₀ hT₀
-  have hTa : IsAffineSpace B S hS (⊤ : Subfunctor (representedSpace T₀).1).toFunctor :=
-    ⟨T₀, hT₀, ⟨asIso (⊤ : Subfunctor (representedSpace T₀).1).ι⟩⟩
+    isIso_edsAdj_unit_counit_and_tExact_nonVacuity T₀ hT₀
+  obtain ⟨hXqc, -, -, -⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
+  have hTa : IsAffineSpace B S hS (⊤ : Subfunctor (Supported.representedSpace T₀).1).toFunctor :=
+    ⟨T₀, hT₀, ⟨asIso (⊤ : Subfunctor (Supported.representedSpace T₀).1).ι⟩⟩
   refine ⟨hsq, hXqc, hXqs, hUqc, hUqs, fun {_ _ _ _} => ⟨?_, ?_⟩⟩
-  · exact pec_of_isAffineSpace I.hrange I.hUL I.hKR I.hVW I.hKC I.hKQ I.hKD hPQ h08F3 hsum
-      I.h0AED h0GFD I.hbdd hqcs (hterm B) (edsOpenSpace hsq) hTa
-  · exact pec_of_isAffineSpace I.hrange I.hUL I.hKR I.hVW I.hKC I.hKQ I.hKD hPQ h08F3 hsum
-      I.h0AED h0GFD I.hbdd hqcs (hterm B) (edsEtaleSpace hsq) hTa
+  · exact pec_of_isAffineSpace B.contains_terminal (edsOpenSpace hsq) hTa
+  · exact pec_of_isAffineSpace B.contains_terminal (edsEtaleSpace hsq) hTa
 
 end Spaces
 

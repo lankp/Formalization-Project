@@ -141,14 +141,10 @@ def selfFibreSndIso (hét : IsEtale B S hS t.hom) :
     rw [ObjectProperty.FullSubcategory.id_hom, pointsMap_id, Set.range_id]
     exact isClosed_univ
   let eM : upperTimes m hm ≅ pullQc m :=
-    Spaces.Duality.upperTimesIsoPullQc m (openImmersionCounit B S hS)
-      (etaleRestrictionSupport B S hS) (supportTriangulated B S hS) (edsOfComplSubset B S hS)
-      (tag08GGUnit B S hS) (pullbackDisjoint B S hS) (tag0AFJ B S hS)
+    Spaces.Duality.upperTimesIsoPullQc m
       (tag0E55 B S hS) hm hmo hmcl
   let eId : upperTimes (𝟙 V) hidq ≅ pullQc (𝟙 V) :=
-    Spaces.Duality.upperTimesIsoPullQc (𝟙 V) (openImmersionCounit B S hS)
-      (etaleRestrictionSupport B S hS) (supportTriangulated B S hS) (edsOfComplSubset B S hS)
-      (tag08GGUnit B S hS) (pullbackDisjoint B S hS) (tag0AFJ B S hS)
+    Spaces.Duality.upperTimesIsoPullQc (𝟙 V)
       (tag0E55 B S hS) hidq (LP26.isOpenImmersion_id V) hcl1
   exact Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft (upperTimes cB.p hp')
