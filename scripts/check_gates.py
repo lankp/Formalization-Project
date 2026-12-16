@@ -9,7 +9,8 @@ orchestrator then shrinks the baseline with `--update` (AGENTS.md, hard rule 4).
 
 * `header`: the file does not begin with the header of AGENTS.md, "Files and Documentation";
 * `module-docstring`: no module docstring (`/-! … -/`) right after the imports;
-* `file-length`: more than 1 500 lines;
+* `file-length`: more than 1 500 lines (not for `Preprints/`: the comparator takes one
+  challenge module for a source and a tier);
 * `backward-option`, `allowUnsafeReducibility`, `maxHeartbeats`: occurrences of
   `set_option backward.…`, of `allowUnsafeReducibility` and of `set_option maxHeartbeats`;
 * `warning:<kind>`: build warnings, read from the Lake logs given with `--log` (Lake replays the
@@ -90,7 +91,7 @@ def source_findings(files):
             found['header', f] += 1
         if not after_imports(t).startswith('/-!'):
             found['module-docstring', f] += 1
-        if t.count('\n') > 1500:
+        if t.count('\n') > 1500 and not f.startswith('Preprints/'):
             found['file-length', f] += 1
         for kind, pat in [('backward-option', r'set_option\s+backward\.'),
                           ('allowUnsafeReducibility', r'allowUnsafeReducibility'),

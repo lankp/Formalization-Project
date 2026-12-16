@@ -8,7 +8,7 @@ Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result 
 
 | manuscript | P | C | H | T | D | N | — | total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| GL26 | 121 | 0 | 0 | 0 | 18 | 5 | 41 | 185 |
+| GL26 | 129 | 0 | 0 | 0 | 21 | 5 | 35 | 190 |
 | LP26 | 20 | 0 | 0 | 0 | 5 | 0 | 0 | 25 |
 
 | code | meaning |
@@ -73,7 +73,7 @@ What separates the code from `AGENTS.md`, counted from the Lean sources of `Four
 | `scripts/gates-baseline.txt`: `maxHeartbeats` (files, findings) | 11, 22 |
 | `scripts/gates-baseline.txt`: `module-docstring` (files, findings) | 22, 22 |
 | `scripts/gates-baseline.txt`: `warning:linter.unusedVariables` (files, findings) | 2, 2 |
-| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 120, 314 |
+| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 122, 317 |
 | `scripts/nolints.json`: findings of `runLinter` | 65 |
 | `scripts/nolints-style.txt`: exceptions of `lint-style` | 37 |
 
@@ -83,4 +83,4 @@ The end-to-end verification of the whole tree is reported in [`VERIFICATION_RUN.
 
 ## Size and `sorry`s
 
-527 Lean modules, 117,810 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).
+530 Lean modules, 118,471 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).

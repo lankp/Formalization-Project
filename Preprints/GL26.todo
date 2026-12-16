@@ -144,11 +144,11 @@ lem:tor-independence_pastes	after stage 4	Lemma 7.21: tagged in Mates
 lem:upper_star_upper_cross_pastes_horizontally	after stage 4	Lemma 7.21: tagged in Mates
 rem:hor_pasting_beta1	open	Remark 7.22: no declaration carries the statement as printed
 rem:hor_pasting_beta2	open	Remark 7.22: the abstract setting is tagged (PullPushData.beta_horiz_comp, Mates/BetaPasting.lean); the instance on D_qc needs the third tier, and the vocabulary follows stage 4
-rem:abstract_nonsense_for_base_change1	open	Remark 7.23: no declaration carries the statement as printed
-rem:abstract_nonsense_for_base_change2	open	Remark 7.23: no declaration carries the statement as printed
-rem:abstract_nonsense_for_base_change3	open	Remark 7.23: no declaration carries the statement as printed
-rem:abstract_nonsense_for_base_change4	open	Remark 7.23: no declaration carries the statement as printed
-rem:abstract_nonsense_for_base_change6	open	Remark 7.23: no declaration carries the statement as printed
+rem:abstract_nonsense_for_base_change1	after stage 4	Remark 7.23 (1): PullPushData.tfae_conj, stated once PullPushData is in Defs.lean
+rem:abstract_nonsense_for_base_change2	definition	Remark 7.23 (2): the structure AdjointTriple
+rem:abstract_nonsense_for_base_change3	definition	Remark 7.23 (3): the structure AdjointTriple	existence and uniqueness of the triple stay open
+rem:abstract_nonsense_for_base_change4	definition	Remark 7.23 (4): AdjointTriple.dual
+rem:abstract_nonsense_for_base_change6	after stage 4	Remark 7.23 (6): AdjointTriple.dual_theta, dual_xi, dual_beta, stated once PullPushData and θ, ξ, β are in Defs.lean
 8.2	open	Remark 8.2: no declaration carries the statement as printed
 lem:derived_reflexive_by_covers1	after stage 5	Lemma 8.3: tagged in Reflexivity
 lem:derived_reflexive_by_covers2	after stage 5	Lemma 8.3: tagged in Reflexivity
@@ -211,5 +211,5 @@ cmp_rem_enhanced_no_enhanced_lift	nothing to state	Remark C.5 (a): the compariso
 cmp_rem_enhanced_counit_not_from_kernels	open	Remark C.5: the counit of Example-Claim C.4 is not induced by a morphism of kernels; after Example-Claim C.4 (third tier)
 cmp_rem_enhanced_anno_logvinenko	nothing to state	Remark C.5: the comparison with [Anno–Logvinenko 2012, Theorems 3.1 and 3.2]: commentary
 cmp_rem_enhanced_tau_not_from_kernels	open	Remark C.5: the automorphism τ of Example-Claim C.4 is not induced by a morphism of kernels; after Example-Claim C.4 (third tier)
-cmp_rem_enhanced_criteria_independent	open	Remark C.5: the criteria for full faithfulness and equivalence, and Theorem 12.3, do not depend on the adjunction data (third tier)
+cmp_rem_enhanced_theorem_12_3_independent	open	Remark C.5: Theorem 12.3 does not depend on the adjunction data (third tier); the independence of the criteria is stated
 cmp_rem_enhanced_kernels_do_not_determine	open	Remark C.5: kernels do not determine units, counits or mates in Triang; after Example-Claim C.4 (third tier)

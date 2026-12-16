@@ -14,6 +14,7 @@ import FourierMukai.CategoricalPreliminaries.CompactnessRefutation
 import FourierMukai.CategoricalPreliminaries.Coproduct
 import FourierMukai.CategoricalPreliminaries.EssentiallyDense
 import FourierMukai.CategoricalPreliminaries.Mates.AdjointEquivalenceBicategory
+import FourierMukai.CategoricalPreliminaries.Mates.AdjointTriple
 import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnits
 import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnitsBicategory
 import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
@@ -39,6 +40,8 @@ import FourierMukai.ForMathlib.Algebra.Homology.Embedding.RestrictionHomology
 import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.KProjective
 import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.MappingCone
 import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.Telescope
+import FourierMukai.ForMathlib.CategoryTheory.Adjunction.FullyFaithful
+import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Opposites
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Equivalence
 import FourierMukai.Mates.BetaPasting
 import FourierMukai.Mates.ThetaPasting

@@ -81,6 +81,24 @@ open RelativeFM
 #print axioms RelativeFM.BaseChangeMates.PullPushData.xi_vert_comp
 #print axioms RelativeFM.BaseChangeMates.constPullPushData
 #print axioms RelativeFM.BaseChangeMates.constPullPushData_isIso_theta
+-- GL26 Remark 7.23 (`CategoricalPreliminaries/Mates/BaseChange.lean`, `…/Mates/AdjointTriple.lean`):
+#print axioms RelativeFM.BaseChangeMates.PullPushData.tfae_conj
+#print axioms RelativeFM.BaseChangeMates.PullPushData.unitSquare_pullComp
+#print axioms RelativeFM.BaseChangeMates.PullPushData.counitSquare_pullComp
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.cross_assoc
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.cross_id_comp
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.cross_comp_id
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.dual
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.dual_theta
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.dual_xi
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.dual_beta
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.isIso_dual_theta_iff
+#print axioms RelativeFM.BaseChangeMates.constAdjointTriple
+-- GL26 Remark C.5 (e) (`ForMathlib/CategoryTheory/Adjunction/FullyFaithful.lean`):
+#print axioms CategoryTheory.Adjunction.isIso_unit_iff_of_adjunction
+#print axioms CategoryTheory.Adjunction.isIso_counit_iff_of_adjunction
+#print axioms CategoryTheory.mateEquiv_op
+#print axioms CategoryTheory.conjugateEquiv_op
 -- GL26 Lemmas 6.11, 10.1, 10.2 in the cube of Setup 2.20 (`Scheme/FMCube.lean`):
 #print axioms RelativeFM.FMCube.nonempty_alphaIso
 #print axioms RelativeFM.FMCube.nonempty_betaIso

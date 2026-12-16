@@ -120,7 +120,18 @@ supplied by Lemma 2.13, `lem:spacey_Lipman_Hashimoto`).
 
 Mathlib's `Pseudofunctor (LocallyDiscrete S) Cat` is not used because the morphisms and
 2-morphisms of Mathlib's `Cat` are wrapped in structures (`Cat.Hom`, `Cat.Hom₂`), which would
-put a coercion between every statement here and the functors it is applied to. -/
+put a coercion between every statement here and the functors it is applied to.
+
+This is **Remark 7.23 (1)** (`rem:abstract_nonsense_for_base_change1`): an adjoint pair of
+pseudofunctors `(^*, _*)` on `S` in the sense of [Lipman, (3.6.7) (d)].  Mathlib's form of such a
+pair is a pseudofunctor `LocallyDiscrete Sᵒᵖ ⥤ᵖ Adj Cat` into the bicategory of adjunctions, in
+which the conjugacy (iii) is part of the 2-morphisms; this structure is used instead for the
+reason above.  The sentence of the remark on (iii) is `PullPushData.tfae_conj`.
+
+Source statement: "A pair $(^{\ast},\, _{\ast})$ with $^{\ast}$ and $_{\ast}$ respectively a
+contravariant and covariant pseudofunctor on $\mathbf{S}$ is said to be adjoint if
+[Lipman, (3.6.7) (d)] holds." -/
+@[paper GL26 "rem:abstract_nonsense_for_base_change1"]
 structure PullPushData (S : Type u) [Category.{v} S] where
   /-- The category attached to a space (in GL26, `D_qc(X)`). -/
   obj : S → Type u₁
@@ -198,6 +209,68 @@ lemma conj_comp_inv {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
   rw [← cancel_epi (P.pushComp f g).inv, Iso.inv_hom_id, ← P.conj_comp, conjugateEquiv_comp,
     Iso.inv_hom_id, conjugateEquiv_id]
 
+section Conjugacy
+
+variable {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z)
+
+/-- **Remark 7.23 (1)** (`rem:abstract_nonsense_for_base_change1`), the sentence on (iii): for an
+adjoint pair `(^*, _*)`, isomorphisms `α : (f ≫ g)^* ≅ f^* g^*` and `β : (f ≫ g)_* ≅ g_* f_*` are
+conjugate if and only if the units are compatible ([Lipman, (3.6.2)], condition (3) of Lemma 7.4)
+if and only if the counits are ([Lipman, (3.6.2)ᵒᵖ], condition (2) of Lemma 7.4).  This is
+Lemma 7.4 (`RelativeFM.mate_eq_tfae`) for the composite adjunction `f^* g^* ⊣ g_* f_*` and
+`(f ≫ g)^* ⊣ (f ≫ g)_*`, with the identity functors on both sides of the square.
+
+Source statement: "Note that [Lipman, (3.6.7) (d) (iii)] just means that the isomorphisms
+$f^\ast g^\ast \to (gf)^\ast$ and $(gf)_\ast\to g_\ast f_\ast$ are conjugate to each other, for
+[Lipman, (3.6.2) and (3.6.2)^op] corresponds to Lemma 7.4 (3) and Lemma 7.4 (2), respectively." -/
+@[paper GL26 "rem:abstract_nonsense_for_base_change1" "conjugacy"]
+theorem tfae_conj (α : P.pull (f ≫ g) ≅ P.pull g ⋙ P.pull f)
+    (β : P.push (f ≫ g) ≅ P.push f ⋙ P.push g) :
+    List.TFAE [conjugateEquiv ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g)) α.hom = β.inv,
+      RelativeFM.UnitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+        ((leftUnitor _).hom ≫ α.hom ≫ (rightUnitor _).inv)
+        ((rightUnitor _).hom ≫ β.inv ≫ (leftUnitor _).inv),
+      RelativeFM.CounitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+        ((leftUnitor _).hom ≫ α.hom ≫ (rightUnitor _).inv)
+        ((rightUnitor _).hom ≫ β.inv ≫ (leftUnitor _).inv)] := by
+  have key : conjugateEquiv ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g)) α.hom = β.inv ↔
+      RelativeFM.mate ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+        ((leftUnitor _).hom ≫ α.hom ≫ (rightUnitor _).inv) =
+        (rightUnitor _).hom ≫ β.inv ≫ (leftUnitor _).inv := by
+    rw [RelativeFM.mate_eq_mateEquiv]
+    constructor
+    · intro h
+      rw [← h]
+      ext
+      simp [conjugateEquiv]
+    · intro h
+      ext
+      simp [conjugateEquiv, h]
+  have h := RelativeFM.mate_eq_tfae ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+    ((leftUnitor _).hom ≫ α.hom ≫ (rightUnitor _).inv)
+    ((rightUnitor _).hom ≫ β.inv ≫ (leftUnitor _).inv)
+  tfae_have 1 ↔ 2 := key.trans (h.out 1 3)
+  tfae_have 1 ↔ 3 := key.trans (h.out 1 2)
+  tfae_finish
+
+/-- Remark 7.23 (1), the compatibility of the units of an adjoint pair ([Lipman, (3.6.2)]):
+the conjugacy `conj_comp` in the form of Lemma 7.4 (3). -/
+theorem unitSquare_pullComp :
+    RelativeFM.UnitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+      ((leftUnitor _).hom ≫ (P.pullComp f g).hom ≫ (rightUnitor _).inv)
+      ((rightUnitor _).hom ≫ (P.pushComp f g).inv ≫ (leftUnitor _).inv) :=
+  ((P.tfae_conj f g (P.pullComp f g) (P.pushComp f g)).out 1 2).1 (P.conj_comp f g)
+
+/-- Remark 7.23 (1), the compatibility of the counits of an adjoint pair
+([Lipman, (3.6.2)ᵒᵖ]): the conjugacy `conj_comp` in the form of Lemma 7.4 (2). -/
+theorem counitSquare_pullComp :
+    RelativeFM.CounitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+      ((leftUnitor _).hom ≫ (P.pullComp f g).hom ≫ (rightUnitor _).inv)
+      ((rightUnitor _).hom ≫ (P.pushComp f g).inv ≫ (leftUnitor _).inv) :=
+  ((P.tfae_conj f g (P.pullComp f g) (P.pushComp f g)).out 1 3).1 (P.conj_comp f g)
+
+end Conjugacy
+
 section Square
 
 variable {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
@@ -211,6 +284,16 @@ def lam (sq : CommSq p' q' q p) : P.pull q ⋙ P.pull p' ≅ P.pull p ⋙ P.pull
 (Mathlib order `push q' ⋙ push p ≅ push p' ⋙ push q`). -/
 def rho (sq : CommSq p' q' q p) : P.push q' ⋙ P.push p ≅ P.push p' ⋙ P.push q :=
   (P.pushComp q' p).symm ≪≫ eqToIso (by rw [sq.w]) ≪≫ P.pushComp p' q
+
+/-- The components of `λ_□` (`lam`). -/
+theorem lam_hom (sq : CommSq p' q' q p) :
+    (P.lam sq).hom = (P.pullComp p' q).inv ≫ eqToHom (by rw [sq.w]) ≫ (P.pullComp q' p).hom := by
+  simp [lam]
+
+/-- The components of `ρ_□` (`rho`). -/
+theorem rho_hom (sq : CommSq p' q' q p) :
+    (P.rho sq).hom = (P.pushComp q' p).inv ≫ eqToHom (by rw [sq.w]) ≫ (P.pushComp p' q).hom := by
+  simp [rho]
 
 /-- **Lemma 7.12** (`lem:pseudofunctoriality_isos_are_conjugate`).  `λ_□` and `ρ_□` are conjugate
 with respect to the composite adjunctions `L(q')^*Lp^* ⊣ Rp_*Rq'_*` and `L(p')^*Lq^* ⊣ Rq_*Rp'_*`.
@@ -276,6 +359,13 @@ lemma isIso_theta_of_isIso_xi (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp)
   have : IsIso (conjugateEquiv ((P.adj q').comp cp') (cp.comp (P.adj q)) (P.theta sq)) :=
     inferInstanceAs (IsIso (P.xi sq cp cp'))
   exact conjugateEquiv_of_iso ((P.adj q').comp cp') (cp.comp (P.adj q)) _
+
+/-- `ξ_□` is the mate of `ρ_□` with respect to the right adjoints `Cp`, `Cp'` of the
+pushforwards (Lemma-Definition 7.13 (1) and Mathlib's `iterated_mateEquiv_conjugateEquiv`). -/
+theorem xi_eq_mateEquiv_rho (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp)
+    (cp' : P.push p' ⊣ Cp') : P.xi sq cp cp' = mateEquiv cp' cp (P.rho sq).hom := by
+  rw [xi, ← P.thetaLeftMate_eq_theta, thetaLeftMate,
+    ← iterated_mateEquiv_conjugateEquiv (P.adj q') (P.adj q) cp cp', Equiv.apply_symm_apply]
 
 /-- **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`), description (1): for invertible
 `θ_□`, the `^*`-`^×` base change morphism `β_□ : L(q')^* p^× ⟶ (p')^× Lq^*` is the right mate of

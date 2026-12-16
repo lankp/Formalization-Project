@@ -193,7 +193,8 @@ requirements (<https://mathlib.org/contribute/doc.html>) apply where this file i
   definitions`, `## Main results`, `## Notation`, `## Implementation notes`, `## References`,
   `## Tags` that apply, in that order.
 - **File names** are `UpperCamelCase` and name the subject, never a number, section, paper or task
-  (`Preprints/<KEY>.lean` excepted).  One subject per file, split before 1 500 lines.  A new
+  (`Preprints/<KEY>.lean` excepted).  One subject per file, split before 1 500 lines (the
+  challenge files of `Preprints/` excepted: one per source and tier).  A new
   module goes into its root import file with a `#print axioms` line in the audit file; headline
   results are pinned in the statement checks.
 - **Proof layout.**  `:= by` ends the statement line; statement continuations indented 4, proofs

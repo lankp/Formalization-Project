@@ -620,6 +620,8 @@ warning:module-system-import	FourierMukai/ForMathlib/Algebra/Homology/Embedding/
 warning:module-system-import	FourierMukai/ForMathlib/Algebra/Homology/HomotopyCategory/KProjective.lean	3
 warning:module-system-import	FourierMukai/ForMathlib/Algebra/Homology/HomotopyCategory/MappingCone.lean	2
 warning:module-system-import	FourierMukai/ForMathlib/Algebra/Homology/HomotopyCategory/Telescope.lean	2
+warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Adjunction/FullyFaithful.lean	1
+warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Adjunction/Opposites.lean	2
 warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/ObjectProperty/Equivalence.lean	2
 warning:module-system-import	FourierMukai/IntegralTransform/Kernels/Basic.lean	1
 warning:module-system-import	FourierMukai/Mates/CommShiftTwoRestriction.lean	2

@@ -50,7 +50,9 @@
     "GL26.remark_C_2_torsor_aut_left_adjoint",
     "GL26.remark_C_2_actions_commute",
     "GL26.remark_C_2_conjugates",
-    "GL26.cmp_rem_enhanced_cones"
+    "GL26.cmp_rem_enhanced_cones",
+    "GL26.cmp_rem_enhanced_criteria_independent_unit",
+    "GL26.cmp_rem_enhanced_criteria_independent_counit"
   ],
   "permitted_axioms": [
     "propext",

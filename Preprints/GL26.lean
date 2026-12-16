@@ -1477,4 +1477,28 @@ theorem cmp_rem_enhanced_cones (adj adj' : F ⊣ G) :
 
 end
 
+section
+
+open CategoryTheory
+variable {C D : Type*} [Category C] [Category D] {L : C ⥤ D} {R : D ⥤ C}
+
+/-- **Remark C.5** (`cmp:rem:enhanced`), the independence of the criterion for full faithfulness
+of the adjunction data: for two adjunctions `h h' : L ⊣ R`, the unit of `h` is an isomorphism if
+and only if the unit of `h'` is.
+
+Source statement: Hence, the criteria for full faithfulness and equivalence, as well as
+\Cref{thm:openness_for_equivalence_fullfaithful_dbcoh}, are independent of this choice.  (The part
+on Theorem 12.3 is not stated here.) -/
+theorem cmp_rem_enhanced_criteria_independent_unit (h h' : L ⊣ R) :
+    IsIso h.unit ↔ IsIso h'.unit := by
+  sorry
+
+/-- **Remark C.5** (`cmp:rem:enhanced`), the same for the counits: for two adjunctions
+`h h' : L ⊣ R`, the counit of `h` is an isomorphism if and only if the counit of `h'` is. -/
+theorem cmp_rem_enhanced_criteria_independent_counit (h h' : L ⊣ R) :
+    IsIso h.counit ↔ IsIso h'.counit := by
+  sorry
+
+end
+
 end GL26

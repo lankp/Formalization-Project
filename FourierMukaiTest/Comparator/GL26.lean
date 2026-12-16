@@ -16,6 +16,7 @@ import FourierMukai.CategoricalPreliminaries.Thickness
 import FourierMukai.CategoricalPreliminaries.Triangulated
 import FourierMukai.CategoricalPreliminaries.TwoCategory.Translation
 import FourierMukai.CategoricalPreliminaries.TwoCategory.Transadjunction
+import FourierMukai.ForMathlib.CategoryTheory.Adjunction.FullyFaithful
 
 /-!
 # The solution of the comparator for [GL26]
@@ -930,6 +931,21 @@ theorem cmp_rem_enhanced_cones (adj adj' : F ⊣ G) :
       Triangle.mk (adj'.counit.app Y) v' w' ∈ distTriang D →
       Nonempty (Triangle.mk (adj.counit.app Y) v w ≅ Triangle.mk (adj'.counit.app Y) v' w') :=
   RelativeFM.Adjunction.nonempty_iso_triangle_unit_and_counit adj adj'
+
+end
+
+section
+
+open CategoryTheory
+variable {C D : Type*} [Category C] [Category D] {L : C ⥤ D} {R : D ⥤ C}
+
+theorem cmp_rem_enhanced_criteria_independent_unit (h h' : L ⊣ R) :
+    IsIso h.unit ↔ IsIso h'.unit :=
+  Adjunction.isIso_unit_iff_of_adjunction h h'
+
+theorem cmp_rem_enhanced_criteria_independent_counit (h h' : L ⊣ R) :
+    IsIso h.counit ↔ IsIso h'.counit :=
+  Adjunction.isIso_counit_iff_of_adjunction h h'
 
 end
 
