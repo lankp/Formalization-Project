@@ -3,25 +3,27 @@
 Written by `scripts/verify_all.sh --full`; do not edit by hand.
 Procedure: [`VERIFICATION.md`](VERIFICATION.md), "End-to-end run".
 
-Commit `ecc0806a64c965892f81332811d42c13c1b78ee3`, 2026-12-09T09:05:55Z.
+Commit `29bbcf1ea85ac1f60b1cfc9afeec54cb16c73762`, 2026-12-16T00:38:39Z.
 
 | step | check | result | counts |
 |---|---|---|---|
-| 1 | build | PASS | lake build: exit 0, 3989 jobs; lake build FourierMukaiSpaces: exit 0, 16259 jobs; lake build FourierMukaiFull: exit 0, 28595 jobs |
-| 2 | errors | PASS | 0 error line(s) in 8 log(s) |
-| 2 | gates | PASS | check_gates: 0 new finding(s), 0 count(s) below the baseline, 1041 finding(s) in all; runLinter: pass; lint-style: pass |
-| 3 | axioms | PASS | audit-Audit: 250 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditSpaces: 1500 declarations, 0 outside the three axioms, 0 sorryAx; statement-check-StatementCheck: 18 declarations, 0 outside the three axioms, 0 sorryAx; statement-check-StatementCheckFull: 668 declarations, 0 outside the three axioms, 0 sorryAx; statement-check-StatementCheckSpaces: 15 declarations, 0 outside the three axioms, 0 sorryAx |
+| 1 | build | PASS | lake build: exit 0, 3976 jobs; lake build FourierMukaiSpaces: exit 0, 15472 jobs; lake build FourierMukaiFull: exit 0, 28616 jobs |
+| 2 | errors | PASS | 0 error line(s) in 9 log(s) |
+| 2 | gates | PASS | check_gates: 0 new finding(s), 0 count(s) below the baseline, 971 finding(s) in all; runLinter: pass; lint-style: pass |
+| 3 | axioms | PASS | audit-Audit: 289 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditFull: 1245 declarations, 0 outside the three axioms, 0 sorryAx; audit-AuditSpaces: 251 declarations, 0 outside the three axioms, 0 sorryAx; statement-check-StatementCheck: 18 declarations, 0 outside the three axioms, 0 sorryAx; statement-check-StatementCheckFull: 596 declarations, 0 outside the three axioms, 0 sorryAx; statement-check-StatementCheckSpaces: 7 declarations, 0 outside the three axioms, 0 sorryAx |
 | 3 | sources | PASS | scan: 0 forbidden construct(s) |
 | 4 | statements | PASS | default: identical; --spaces: identical; --full: identical |
-| 5 | tags | PASS | 406 tag(s) from FourierMukai, FourierMukaiSpaces, FourierMukaiFull; 18 source(s), 344 numbered result(s) in 6 TeX source(s); 0 unknown key, 0 bad label, 0 duplicate, 0 untagged, 0 unlabelled |
-| 5 | inputs | PASS | inputs: 189 propositions, 189 proved, 0 open, 0 unaccounted |
-| 5 | docs | PASS | check_docs: 0 problem(s) in 31 Markdown files |
+| 4 | comparator | PASS | lake build Preprints FourierMukaiComparator: 0 error line(s); lake build PreprintsSpaces FourierMukaiComparatorSpaces: 0 error line(s); comparator/GL26.json: accepted; comparator/LP26.json: accepted; comparator/Spaces/LP26.json: accepted |
+| 4 | vocabulary | PASS | check_preprints self-test: ok; check_preprints: 0 problem(s) |
+| 5 | tags | PASS | 434 tag(s) from FourierMukai, FourierMukaiSpaces, FourierMukaiFull; 29 source(s), 344 numbered result(s) in 6 TeX source(s); 0 unknown key, 0 bad label, 0 duplicate, 0 untagged, 0 unlabelled |
+| 5 | inputs | PASS | inputs: 102 propositions, 102 proved, 0 open, 0 unaccounted |
+| 5 | docs | PASS | check_docs: 0 problem(s) in 40 Markdown files |
 
 ## Versions
 
 ```
-commit ecc0806a64c965892f81332811d42c13c1b78ee3 (tracked files modified: 0)
-date 2026-12-09T09:05:55Z
+commit 29bbcf1ea85ac1f60b1cfc9afeec54cb16c73762 (tracked files modified: 0)
+date 2026-12-16T00:38:39Z
 lean-toolchain leanprover/lean4:v4.35.0
 Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
 Lake version 5.0.0-src+eb6cafb (Lean version 4.35.0)
@@ -42,5 +44,5 @@ Stacks path StacksProject
 ```
 ## open: 0
 ## unaccounted: 0
-inputs: 189 propositions, 189 proved, 0 open, 0 unaccounted
+inputs: 102 propositions, 102 proved, 0 open, 0 unaccounted
 ```
