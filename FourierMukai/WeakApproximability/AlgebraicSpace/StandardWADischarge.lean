@@ -100,8 +100,8 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_unconditional {X 
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
     (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V)
-    (hU : SatisfiesStandardWA (edsOpenSpace hsq))
-    (hY : SatisfiesStandardWA (edsEtaleSpace hsq)) :
+    (hU : SatisfiesStandardWA (edsOpen B S hS hsq))
+    (hY : SatisfiesStandardWA (edsEtale B S hS hsq)) :
     SatisfiesStandardWA X :=
   satisfiesStandardWA_of_isElementaryDistinguishedSquare
     hsq hZ hXqc hXqs hUqc hVqc hVqs hU hY
@@ -130,7 +130,7 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_unconditional_non
       IsQuasiCompactSpace B S hS X.1 ∧ IsAbsolutelyQuasiSeparated B S hS hZ X.1 ∧
       IsQuasiCompactSpace B S hS (⊤ : Subfunctor X.1).toFunctor ∧
       IsAbsolutelyQuasiSeparated B S hS hZ (⊤ : Subfunctor X.1).toFunctor ∧
-      SatisfiesStandardWA (edsOpenSpace hsq) ∧ SatisfiesStandardWA (edsEtaleSpace hsq) :=
+      SatisfiesStandardWA (edsOpen B S hS hsq) ∧ SatisfiesStandardWA (edsEtale B S hS hsq) :=
   satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity
     hZ X₀ hX₀qs
 

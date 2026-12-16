@@ -79,8 +79,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Quasi-coherent cohomology is stable under shifts: `H^i(E[n]) ≅ H^{i+n}(E)`. -/
 theorem qcohDerived_shift (X : AlgebraicSpaces B S hS)
-    {E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)} (hE : qcohDerived X E) (n : ℤ) :
-    qcohDerived X (E⟦n⟧) := fun i =>
+    {E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)}
+    (hE : QcohDerived B S hS X E) (n : ℤ) :
+    QcohDerived B S hS X (E⟦n⟧) := fun i =>
   SheafOfModules.IsQuasicoherentOnSite.of_iso
     (((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).shiftIso n i (n + i)
       rfl).app E).symm (hE (n + i))
@@ -96,8 +97,8 @@ theorem exists_window_hom_eq_zero
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hG : IsCompactObject.{u} G) :
-    ∃ a b : ℤ, a ≤ b ∧ ∀ L : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2), qcohDerived X L
-      →
+    ∃ a b : ℤ, a ≤ b ∧ ∀ L : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2),
+      QcohDerived B S hS X L →
       (∀ i : ℤ, a ≤ i → i ≤ b →
         IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj L)) →
       ∀ f : G.obj ⟶ L, f = 0 := by
@@ -116,7 +117,7 @@ theorem exists_window_hom_eq_zero
     · exact DerivedCategory.isZero_of_isGE _ (1 - N₀) i (by omega)
   have h₂ : f ≫ (t.truncGEπ (1 - N₀)).app L = 0 := t.zero _ m (m + 1) (by omega)
   obtain ⟨g, rfl⟩ := Pretriangulated.Triangle.coyoneda_exact₂ _ hT f h₂
-  have hqcA : qcohDerived X ((t.truncLE (-N₀)).obj L) :=
+  have hqcA : QcohDerived B S hS X ((t.truncLE (-N₀)).obj L) :=
     (forall_homology_truncLE_truncGE
       (fun M : Space.Modules.{u, u} B S hS X.1 X.2 => SheafOfModules.IsQuasicoherentOnSite M)
       (fun e h => SheafOfModules.IsQuasicoherentOnSite.of_iso e h)
@@ -161,13 +162,13 @@ for `X` a quasi-compact quasi-separated algebraic space and `G` a compact object
 @[paper LP26 "lem:compact_ext_vanishing" "morphisms in D_qc(X)"]
 theorem exists_hom_shift_eq_zero_of_isCompactObject
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) [(qcohDerived X).IsTriangulated]
+    (X : AlgebraicSpaces B S hS) [(QcohDerived B S hS X).IsTriangulated]
     (hqc : IsQuasiCompactSpace B S hS X.1)
     (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hG : IsCompactObject.{u} G) :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G ⟶ G⟦n⟧, f = 0 := by
   obtain ⟨N, hN⟩ := exists_hom_obj_shift_eq_zero_of_isCompactObject hZ X hqc hqs G
     hG
-  exact ⟨N, fun n hn f => eq_zero_of_ambient (qcohDerived X).ι G n (hN n hn) f⟩
+  exact ⟨N, fun n hn f => eq_zero_of_ambient (QcohDerived B S hS X).ι G n (hN n hn) f⟩
 
 end RelativeFM.Spaces.LP26

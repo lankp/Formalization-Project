@@ -119,9 +119,9 @@ theorem isCoherent_dqcZ_of_isNoetherianSpace_nonVacuity_unconditional (hZ : B.Co
     ∃ X : AlgebraicSpaces B S hS, X = baseSpace B S hS ∧ IsNoetherian B S hS hZ X.1 ∧
       IsClosed (Set.univ : Set (points B S hS X.1)) ∧
       _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ ∧
-      (qcohDerived X).IsTriangulated ∧
+      (QcohDerived B S hS X).IsTriangulated ∧
       ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 Set.univ) ∧
-      ∀ [(qcohDerived X).IsTriangulated]
+      ∀ [(QcohDerived B S hS X).IsTriangulated]
         [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 Set.univ)],
         IsCoherent.{u} (DqcZ X Set.univ) ∧
           SumUniverse.InPreferredClass.{u} (standardTStructure X Set.univ) :=

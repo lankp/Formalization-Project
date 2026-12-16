@@ -34,7 +34,8 @@ For a Noetherian algebraic space `X`:
 GL26 cites Canonaco–Haesemeyer–Neeman–Stellari, Theorem B (the passage from `𝒯^-_c` to
 `𝒯^b_c`), and gives the direct argument above, which is the one formalized.  It uses only GL26
 Lemma 6.1, that is, Neeman's theorem that the standard `t`-structure of `D_qc(X)` is in
-the preferred equivalence class (GL26 Lemma A.9, `Supported.tStructureEquivalent_stdT`). -/
+the preferred equivalence class (GL26 Lemma A.9,
+`Supported.tStructureEquivalent_standardTStructure`). -/
 
 noncomputable section
 

@@ -108,17 +108,17 @@ theorem boxObjIsCompactGeneratorQcStatement_holds_unconditional (hZ : B.Contains
   -- Step 1: an affine étale surjection `v : V ⟶ T`; it is quasi-affine (082J).
   obtain ⟨V, v₀, hVaff, hvs, hvet⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS T.1 T.2).1 hTqc
-  let v : Supported.representedSpace V ⟶ T := ObjectProperty.homMk v₀
-  have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ (Supported.representedSpace V).1 :=
+  let v : Space.representedSpace V ⟶ T := ObjectProperty.homMk v₀
+  have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ (Space.representedSpace V).1 :=
     (Supported.nonVacuity_affine_univ hZ V hVaff).2.1
-  have hVqc : IsQuasiCompactSpace B S hS (Supported.representedSpace V).1 :=
+  have hVqc : IsQuasiCompactSpace B S hS (Space.representedSpace V).1 :=
     (Supported.nonVacuity_affine_univ hZ V hVaff).1
   have hvsurj : IsSurjective B S hS v.hom :=
     (surjective_iff_surjective_pointsMap B S hS T.1 T.2 V v₀).1 hvs
   have hvqc : IsQuasiCompact B S hS v.hom :=
     AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS hZ T.2 hTqs hVqc v.hom
   have hvqa : Space.IsQuasiAffineHom B S hS v.hom :=
-    isQuasiAffineHom_of_isQuasiFinite_isSeparated (Supported.representedSpace V).2 T.2
+    isQuasiAffineHom_of_isQuasiFinite_isSeparated (Space.representedSpace V).2 T.2
       ⟨isLocallyQuasiFinite_of_isEtale B S hS T.2 hvet, hvqc⟩
       (isSeparated_of_isEtale_of_isAffine B S hS T.2 V hVaff v₀ hvet)
   -- Step 2: `W = Y₁ ×_T V` is quasi-compact; an affine étale surjection `u : U ⟶ W`.
@@ -131,10 +131,10 @@ theorem boxObjIsCompactGeneratorQcStatement_holds_unconditional (hZ : B.Contains
   obtain ⟨U, u₀, hUaff, hus, huet⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS (pullback f₁ v).1
       (pullback f₁ v).2).1 hWqc
-  let u : Supported.representedSpace U ⟶ pullback f₁ v := ObjectProperty.homMk u₀
+  let u : Space.representedSpace U ⟶ pullback f₁ v := ObjectProperty.homMk u₀
   obtain ⟨hUqc, hUqs, -, -⟩ :=
     Supported.nonVacuity_affine_univ hZ U hUaff
-  let s : Supported.representedSpace U ⟶ Y₁ := u ≫ pullback.fst f₁ v
+  let s : Space.representedSpace U ⟶ Y₁ := u ≫ pullback.fst f₁ v
   have hs : IsEtale B S hS s.hom :=
     isEtale_comp B S hS huet
       (isEtale_of_isPullback B S hS (pullback.snd f₁ v) (pullback.fst f₁ v) v f₁ sqW hvet)
@@ -150,8 +150,8 @@ theorem boxObjIsCompactGeneratorQcStatement_holds_unconditional (hZ : B.Contains
       (isAffineSpace_yoneda B S hS U hUaff) (isAffineSpace_yoneda B S hS V hVaff)
   have hqa : Space.IsQuasiAffineHom B S hS (s ≫ f₁).hom := by
     rw [hw]
-    exact IsQuasiAffineHom.comp (Supported.representedSpace U).2
-        (Supported.representedSpace V).2
+    exact IsQuasiAffineHom.comp (Space.representedSpace U).2
+        (Space.representedSpace V).2
       T.2 (isQuasiAffineHom_of_isAffineHom hUV) hvqa
   -- Step 4: the base change `h₂ : U ×_T Y₂ ⟶ Y₂` of `s ≫ f₁` is quasi-affine (Stacks 03WO), so
   -- `Rh₂_*` is conservative on `D_qc` (Lemma 3.2).
@@ -160,7 +160,7 @@ theorem boxObjIsCompactGeneratorQcStatement_holds_unconditional (hZ : B.Contains
     AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS hZ T.2 hTqs hUqc _
   have hgqs : IsQuasiSeparated B S hS (s ≫ f₁).hom :=
     AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ
-      (Supported.representedSpace U).2 hUqs _
+      (Space.representedSpace U).2 hUqs _
   have hh₂ : Space.IsQuasiAffineHom B S hS (pullback.snd (s ≫ f₁) f₂).hom :=
     IsQuasiAffineHom.of_isPullback sq hqa
   have hWqc : IsQuasiCompactSpace B S hS (pullback (s ≫ f₁) f₂).1 :=

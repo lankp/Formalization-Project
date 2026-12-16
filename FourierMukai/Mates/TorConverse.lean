@@ -104,19 +104,19 @@ quasi-compact quasi-separated.  Existence: `Lemma720Charts.charts_unconditional`
 structure ChartData (sq : IsPullback q'.hom p'.hom p.hom q.hom) where
   W₀ : BigFppfOver B S hS
   affW : IsAffine ((BigFppfOver.toScheme B S hS).obj W₀)
-  hW : IsQcqs hZ (Supported.representedSpace W₀)
-  c : (⟨Supported.representedSpace W₀, hW⟩ : Sp B S hS hZ) ⟶ Z
+  hW : IsQcqs hZ (Space.representedSpace W₀)
+  c : (⟨Space.representedSpace W₀, hW⟩ : Sp B S hS hZ) ⟶ Z
   c_etale : IsEtale B S hS c.hom.hom
   c_surj : IsSurjective B S hS c.hom.hom
   PX : Sp B S hS hZ
   s : PX ⟶ X
-  pW : PX ⟶ ⟨Supported.representedSpace W₀, hW⟩
+  pW : PX ⟶ ⟨Space.representedSpace W₀, hW⟩
   sqX : IsPullback s.hom pW.hom p.hom c.hom
   s_etale : IsEtale B S hS s.hom.hom
   s_sep : IsSeparated B S hS s.hom.hom
   PY : Sp B S hS hZ
   t : PY ⟶ Z'
-  qW : PY ⟶ ⟨Supported.representedSpace W₀, hW⟩
+  qW : PY ⟶ ⟨Space.representedSpace W₀, hW⟩
   sqY : IsPullback t.hom qW.hom q.hom c.hom
   t_etale : IsEtale B S hS t.hom.hom
   XW : Sp B S hS hZ
@@ -128,28 +128,28 @@ structure ChartData (sq : IsPullback q'.hom p'.hom p.hom q.hom) where
   cube : g₁ ≫ q' = g₂ ≫ s
   U₀ : BigFppfOver B S hS
   affU : IsAffine ((BigFppfOver.toScheme B S hS).obj U₀)
-  hU : IsQcqs hZ (Supported.representedSpace U₀)
+  hU : IsQcqs hZ (Space.representedSpace U₀)
   uw : U₀ ⟶ W₀
-  u : (⟨Supported.representedSpace U₀, hU⟩ : Sp B S hS hZ) ⟶ PX
+  u : (⟨Space.representedSpace U₀, hU⟩ : Sp B S hS hZ) ⟶ PX
   u_etale : IsEtale B S hS u.hom.hom
   u_surj : IsSurjective B S hS u.hom.hom
   us_etale : IsEtale B S hS (u ≫ s).hom.hom
   hu : (u ≫ pW).hom.hom = yoneda.map uw
   V₀ : BigFppfOver B S hS
   affV : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀)
-  hV : IsQcqs hZ (Supported.representedSpace V₀)
+  hV : IsQcqs hZ (Space.representedSpace V₀)
   vw : V₀ ⟶ W₀
-  v : (⟨Supported.representedSpace V₀, hV⟩ : Sp B S hS hZ) ⟶ PY
+  v : (⟨Space.representedSpace V₀, hV⟩ : Sp B S hS hZ) ⟶ PY
   v_etale : IsEtale B S hS v.hom.hom
   v_surj : IsSurjective B S hS v.hom.hom
   vt_etale : IsEtale B S hS (v ≫ t).hom.hom
   hv : (v ≫ qW).hom.hom = yoneda.map vw
   XV : Sp B S hS hZ
   gV : XV ⟶ XW
-  pV : XV ⟶ ⟨Supported.representedSpace V₀, hV⟩
+  pV : XV ⟶ ⟨Space.representedSpace V₀, hV⟩
   sqV : IsPullback gV.hom pV.hom f₀.hom v.hom
   U' : Sp B S hS hZ
-  q₀ : U' ⟶ ⟨Supported.representedSpace U₀, hU⟩
+  q₀ : U' ⟶ ⟨Space.representedSpace U₀, hU⟩
   pU : U' ⟶ XV
   sqT : IsPullback q₀.hom pU.hom u.hom (gV ≫ g₂).hom
   sqD : IsPullback q₀.hom (pU ≫ pV).hom (u ≫ pW).hom (v ≫ qW).hom
@@ -165,9 +165,9 @@ theorem isPullback_id_sp (X : Sp B S hS hZ) :
 (`chartData_id_affine`). -/
 theorem chartData_id (T₀ : BigFppfOver B S hS)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
-    (hT : IsQcqs hZ (Supported.representedSpace T₀)) :
-    Nonempty (ChartData hZ (isPullback_id_sp hZ ⟨Supported.representedSpace T₀, hT⟩)) := by
-  let T : Sp B S hS hZ := ⟨Supported.representedSpace T₀, hT⟩
+    (hT : IsQcqs hZ (Space.representedSpace T₀)) :
+    Nonempty (ChartData hZ (isPullback_id_sp hZ ⟨Space.representedSpace T₀, hT⟩)) := by
+  let T : Sp B S hS hZ := ⟨Space.representedSpace T₀, hT⟩
   have het : IsEtale B S hS (𝟙 T : T ⟶ T).hom.hom := isEtale_of_isIso B S hS (𝟙 T.obj.1)
   have hsurj : IsSurjective B S hS (𝟙 T : T ⟶ T).hom.hom := by
     change Function.Surjective (pointsMap B S hS T.obj.1 (𝟙 T.obj.1))
@@ -197,8 +197,8 @@ theorem chartData_id (T₀ : BigFppfOver B S hS)
 `Supported.nonVacuity_affine_univ` (input `AffineQuasiSeparatedInput`). -/
 theorem chartData_id_affine
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    ∃ hT : IsQcqs hZ (Supported.representedSpace T₀),
-      Nonempty (ChartData hZ (isPullback_id_sp hZ ⟨Supported.representedSpace T₀, hT⟩)) :=
+    ∃ hT : IsQcqs hZ (Space.representedSpace T₀),
+      Nonempty (ChartData hZ (isPullback_id_sp hZ ⟨Space.representedSpace T₀, hT⟩)) :=
   have h := Supported.nonVacuity_affine_univ hZ T₀ hT₀
   ⟨⟨h.1, h.2.1⟩, chartData_id hZ T₀ hT₀ _⟩
 

@@ -122,8 +122,9 @@ section Comparison
 variable (T : BigFppfOver B S hS) (Z : Set ((BigFppfOver.toScheme B S hS).obj T))
 
 /-- `D_{qc,T}(X)` is strictly full in `D_QCoh(𝒪_X)`. -/
-theorem isClosedUnderIsomorphisms_qcSupportedOn (X : AlgebraicSpaces B S hS)
-    (W : Set (points B S hS X.1)) : (qcSupportedOn X W).IsClosedUnderIsomorphisms :=
+theorem isClosedUnderIsomorphisms_quasicoherentDerivedSupportedOn (X : AlgebraicSpaces B S hS)
+    (W : Set (points B S hS X.1)) :
+    (quasicoherentDerivedSupportedOn X W).IsClosedUnderIsomorphisms :=
   ⟨fun e h ↦ ObjectProperty.prop_of_iso (CohomologySupportedOn B S hS X.1 X.2 W)
     ((ObjectProperty.ι _).mapIso e) h⟩
 
@@ -131,8 +132,9 @@ theorem isClosedUnderIsomorphisms_qcSupportedOn (X : AlgebraicSpaces B S hS)
 `D_QCoh` of `h_T` has cohomology supported over `Z`: AxiomMath's
 `cohomologySupportedOn_representedDerivedAssociatedModule` and its converse
 `cohomologySupportedOn_of_representedDerivedAssociatedModule` (Stacks 08GF). -/
-theorem inverseImage_qcSupportedOn_representedQuasicoherentDerivedEquivalence :
-    (qcSupportedOn (representedSpace T) (schemePointsHomeomorph B S hS T ⁻¹' Z)).inverseImage
+theorem inverseImage_quasicoherentDerivedSupportedOn_representedQuasicoherentDerivedEquivalence :
+    (quasicoherentDerivedSupportedOn (representedSpace T)
+        (schemePointsHomeomorph B S hS T ⁻¹' Z)).inverseImage
         (representedQuasicoherentDerivedEquivalence B S hS T).functor =
       (Stacks.Duality.derivedSupported ((BigFppfOver.toScheme B S hS).obj T).ringCatSheaf
         Z).inverseImage
@@ -155,11 +157,11 @@ objects. -/
 noncomputable def quasiCoherentSupportedEquivalence :
     Stacks.Duality.QuasiCoherentSupportedDerivedCategory ((BigFppfOver.toScheme B S hS).obj T) Z ≌
       DqcZ (representedSpace T) (schemePointsHomeomorph B S hS T ⁻¹' Z) :=
-  have := isClosedUnderIsomorphisms_qcSupportedOn (representedSpace T)
+  have := isClosedUnderIsomorphisms_quasicoherentDerivedSupportedOn (representedSpace T)
     (schemePointsHomeomorph B S hS T ⁻¹' Z)
   (ObjectProperty.inverseImageιEquivalence _ _).symm.trans
     ((representedQuasicoherentDerivedEquivalence B S hS T).congrFullSubcategory
-      (inverseImage_qcSupportedOn_representedQuasicoherentDerivedEquivalence T Z))
+      (inverseImage_quasicoherentDerivedSupportedOn_representedQuasicoherentDerivedEquivalence T Z))
 
 /-- The functor of `quasiCoherentSupportedEquivalence` is, on underlying objects of the derived
 categories, the derived associated-module functor `ε^*` of the represented algebraic space

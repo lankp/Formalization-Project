@@ -280,18 +280,19 @@ def toDqcSupported (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
 
 section
 
-variable (X : AlgebraicSpaces B S hS) [(qcohDerived X).IsTriangulated]
+variable (X : AlgebraicSpaces B S hS) [(QcohDerived B S hS X).IsTriangulated]
     (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     [(DqcSupported X T).IsTriangulated]
 
 /-- `ιZD` commutes with shifts (that of the composite of the two inclusions). -/
 instance : (ιZD X T).CommShift ℤ :=
-  (inferInstance : ((qcSupportedOn X T).ι ⋙ (qcohDerived X).ι).CommShift ℤ)
+  (inferInstance : ((quasicoherentDerivedSupportedOn X T).ι ⋙ (QcohDerived B S hS X).ι).CommShift ℤ)
 
 /-- `ιZD` is triangulated (the composite of the two inclusions is). -/
 instance : (ιZD X T).IsTriangulated :=
-  (inferInstance : ((qcSupportedOn X T).ι ⋙ (qcohDerived X).ι).IsTriangulated)
+  (inferInstance : ((quasicoherentDerivedSupportedOn X T).ι ⋙
+    (QcohDerived B S hS X).ι).IsTriangulated)
 
 /-- `toDqcSupported` commutes with shifts (Mathlib's `ObjectProperty.commShiftLift`). -/
 instance : (toDqcSupported X T).CommShift ℤ := ObjectProperty.commShiftLift _ _ _
@@ -382,7 +383,7 @@ Stacks 079Q and 08F3). -/
 @[paper Nee24 "3.2" "(iii, iv), affine, weak approximability of D_qc,T over spaces"]
 theorem satisfiesWA_space
     (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
-    [(qcohDerived (Affine.space U)).IsTriangulated]
+    [(QcohDerived B S hS (Affine.space U)).IsTriangulated]
     [∀ T, ObjectProperty.IsTriangulated
       (CohomologySupportedOn B S hS (Affine.space U).1 (Affine.space U).2 T)] :
     SatisfiesWA (Affine.space U) := by
@@ -411,7 +412,7 @@ theorem isOpenImmersion_of_isIso' {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} 
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
 
-variable [∀ Y : AlgebraicSpaces B S hS, (qcohDerived Y).IsTriangulated]
+variable [∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated]
   [∀ (Y : AlgebraicSpaces B S hS) T,
     ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
 
@@ -451,7 +452,7 @@ section Corollary
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
 
-variable [∀ Y : AlgebraicSpaces B S hS, (qcohDerived Y).IsTriangulated]
+variable [∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated]
   [∀ (Y : AlgebraicSpaces B S hS) T,
     ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
 
@@ -514,9 +515,9 @@ theorem satisfiesWA_of_qcqs
         (Subfunctor.range (Subfunctor.homOfLe hle)).toFunctor :=
       isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hsq.isOpenSubspace.1
         (qsSub W₂ hW₂.1) (isQuasiSeparated_of_mono' (Subfunctor.range (Subfunctor.homOfLe hle)).ι)
-    have hU : SatisfiesWA (edsOpenSpace hsq) :=
+    have hU : SatisfiesWA (edsOpen B S hS hsq) :=
       satisfiesWA_of_iso
-        hZ (X := ⟨W₁.toFunctor, hW₁.1⟩) (Y := edsOpenSpace hsq) eU hqc₁
+        hZ (X := ⟨W₁.toFunctor, hW₁.1⟩) (Y := edsOpen B S hS hsq) eU hqc₁
         (qsSub W₁ hW₁.1) hUqc hUqs (hP₁ hW₁ hqc₁)
     -- the étale part, isomorphic to an affine `h_T`
     obtain ⟨T, hT, ⟨eV⟩⟩ := hVaff
@@ -529,9 +530,9 @@ theorem satisfiesWA_of_qcqs
     have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V :=
       isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hsq.isAlgebraicSpace hTqs
         (isQuasiSeparated_of_mono' eV.hom)
-    have hY : SatisfiesWA (edsEtaleSpace hsq) :=
+    have hY : SatisfiesWA (edsEtale B S hS hsq) :=
       satisfiesWA_of_iso
-        hZ (X := Affine.space T) (Y := edsEtaleSpace hsq) eV.symm
+        hZ (X := Affine.space T) (Y := edsEtale B S hS hsq) eV.symm
         hTqc hTqs hVqc hVqs
         (satisfiesWA_space T)
     exact satisfiesWA_of_isElementaryDistinguishedSquare
@@ -560,13 +561,16 @@ theorem satisfiesPaperWA_dqc_of_qcqs
   have h := satisfiesWA_of_qcqs
     hZ X hXqc hXqs Set.univ isClosed_univ
     (by rw [Set.compl_univ]; exact isCompact_empty)
-  let e := (qcSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.asEquivalence
+  let e := (quasicoherentDerivedSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.asEquivalence
   let : e.functor.CommShift ℤ :=
-    (inferInstance : (qcSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.CommShift ℤ)
+    (inferInstance :
+      (quasicoherentDerivedSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.CommShift ℤ)
   have : e.functor.IsTriangulated :=
-    (inferInstance : (qcSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.IsTriangulated)
+    (inferInstance :
+      (quasicoherentDerivedSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.IsTriangulated)
   have : e.functor.Additive :=
-    (inferInstance : (qcSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.Additive)
+    (inferInstance :
+      (quasicoherentDerivedSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.Additive)
   let := e.commShiftInverse ℤ
   have := e.commShift_of_functor ℤ
   have : e.inverse.IsTriangulated := e.toAdjunction.isTriangulated_rightAdjoint
@@ -594,7 +598,7 @@ theorem satisfiesWA_of_qcqs_nonVacuity
       haveI := isTriangulated_support (Affine.space T₀)
       SatisfiesWA (Affine.space T₀) := by
   obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
-  have : ∀ Y : AlgebraicSpaces B S hS, (qcohDerived Y).IsTriangulated :=
+  have : ∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated :=
     fun Y => isTriangulated_qcohDerived Y
   have : ∀ (Y : AlgebraicSpaces B S hS) T,
       ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T) :=

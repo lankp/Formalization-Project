@@ -113,12 +113,12 @@ instance : (pushTensorKernel f E).IsStableUnderRetracts where
 instance : (pushTensorKernel f E).IsTriangulated where
 
 /-- The objects `Q` of `D_{qc,|Y|}(Y)` with `Rf_*(E ⊗^L Q) ≅ 0`. -/
-def pushTensorKernelZ [(qcohDerived Y).IsTriangulated]
+def pushTensorKernelZ [(QcohDerived B S hS Y).IsTriangulated]
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 Set.univ)] :
     ObjectProperty (DqcZ Y Set.univ) :=
   fun Q => pushTensorKernel f E ((ιZ Y Set.univ).obj Q)
 
-variable [(qcohDerived Y).IsTriangulated]
+variable [(QcohDerived B S hS Y).IsTriangulated]
   [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 Set.univ)]
 
 instance : (pushTensorKernelZ f E).IsClosedUnderIsomorphisms where

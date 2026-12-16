@@ -34,7 +34,7 @@ filled in:
   `pec_of_isElementaryDistinguishedSquare_unconditional`;
 * **Lemma A.9** (`lem:preferred_eq_class`): `pec_of_qcqs_unconditional`.
 
-The triangulated-subcategory instances `(qcohDerived X).IsTriangulated` and
+The triangulated-subcategory instances `(QcohDerived B S hS X).IsTriangulated` and
 `(CohomologySupportedOn â€¦ T).IsTriangulated`, which the `FourierMukaiSpaces` statements take as
 instance arguments, are the local instances `isTriangulated_qcohDerived'`, `isTriangulated_support'`
 (`FourierMukai/AlgebraicSpace/Supported/Discharge.lean`, Stacks 06UQ).  The statements are otherwise
@@ -147,7 +147,7 @@ theorem pec_of_isElementaryDistinguishedSquare_unconditional (hZ : B.Contains (â
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
     (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ Uo.toFunctor)
     (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V)
-    (hU : PEC (edsOpenSpace hsq)) (hV : PEC (edsEtaleSpace hsq)) : PEC X :=
+    (hU : PEC (edsOpen B S hS hsq)) (hV : PEC (edsEtale B S hS hsq)) : PEC X :=
   pec_of_isElementaryDistinguishedSquare
     (tag08IR B S hS)
     (torIndependentOfFlat B S hS) (torIndependentSymm B S hS)

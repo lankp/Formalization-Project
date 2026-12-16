@@ -92,11 +92,11 @@ RelativeFM.Spaces.Affine.exists_satisfiesPaperWA_dqcSupported_int : ∀ (p : ℕ
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (T₀ : AlgebraicGeometry.BigFppfOver B S hS),
   AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) →
     CategoryTheory.Limits.HasCoproducts
-        (RelativeFM.Spaces.Supported.DqcZ (RelativeFM.Spaces.Supported.representedSpace T₀) Set.univ) ∧
+        (RelativeFM.Spaces.Supported.DqcZ (AlgebraicGeometry.Space.representedSpace T₀) Set.univ) ∧
       ∃ P,
-        (AlgebraicGeometry.Space.smallEtaleRingedSite B S hS (RelativeFM.Spaces.Supported.representedSpace T₀).obj
+        (AlgebraicGeometry.Space.smallEtaleRingedSite B S hS (AlgebraicGeometry.Space.representedSpace T₀).obj
                 ⋯).IsPerfect
-            ((RelativeFM.Spaces.Supported.ιZ (RelativeFM.Spaces.Supported.representedSpace T₀) Set.univ).obj P) ∧
+            ((RelativeFM.Spaces.Supported.ιZ (AlgebraicGeometry.Space.representedSpace T₀) Set.univ).obj P) ∧
           CategoryTheory.IsCompactObject P
 RelativeFM.SpacesVerified.compIsoAgree : ∀ (B : AlgebraicGeometry.BigFppfSite) (S : AlgebraicGeometry.Scheme)
   (hS : B.Contains S), RelativeFM.Spaces.BaseChange.CompIsoAgreeInput B S hS
@@ -402,8 +402,8 @@ RelativeFM.SpacesVerified.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigF
       AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS Uo.toFunctor →
         AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS V →
           AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ V →
-            RelativeFM.Spaces.LP26.SatisfiesWA (RelativeFM.Spaces.LP26.edsOpenSpace hsq) →
-              RelativeFM.Spaces.LP26.SatisfiesWA (RelativeFM.Spaces.LP26.edsEtaleSpace hsq) →
+            RelativeFM.Spaces.LP26.SatisfiesWA (AlgebraicGeometry.Space.edsOpen B S hS hsq) →
+              RelativeFM.Spaces.LP26.SatisfiesWA (AlgebraicGeometry.Space.edsEtale B S hS hsq) →
                 RelativeFM.Spaces.LP26.SatisfiesWA X
 @RelativeFM.SpacesVerified.satisfiesWA_of_qcqs_unconditional : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (hZ : B.Contains (⊤_ AlgebraicGeometry.Scheme))
@@ -456,12 +456,12 @@ RelativeFM.SpacesVerified.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigF
   W ⊆ (Set.range (AlgebraicGeometry.Space.pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ →
     CategoryTheory.IsIso (RelativeFM.Spaces.LP26.edsAdj hsq hZ hXqs hVqc hVqs W hW).unit ∧
       CategoryTheory.IsIso (RelativeFM.Spaces.LP26.edsAdj hsq hZ hXqs hVqc hVqs W hW).counit ∧
-        (RelativeFM.Spaces.LP26.pullZ (RelativeFM.Spaces.LP26.edsEtaleMap hsq) W).TExact
+        (RelativeFM.Spaces.LP26.pullZ (AlgebraicGeometry.Space.edsEtaleHom B S hS hsq) W).TExact
             (RelativeFM.Spaces.LP26.standardTStructure X W)
-            (RelativeFM.Spaces.LP26.standardTStructure (RelativeFM.Spaces.LP26.edsEtaleSpace hsq)
+            (RelativeFM.Spaces.LP26.standardTStructure (AlgebraicGeometry.Space.edsEtale B S hS hsq)
               (RelativeFM.Spaces.LP26.edsW hsq W)) ∧
-          (RelativeFM.Spaces.LP26.pushZ (RelativeFM.Spaces.LP26.edsEtaleMap hsq) W ⋯ ⋯ hW).TExact
-            (RelativeFM.Spaces.LP26.standardTStructure (RelativeFM.Spaces.LP26.edsEtaleSpace hsq)
+          (RelativeFM.Spaces.LP26.pushZ (AlgebraicGeometry.Space.edsEtaleHom B S hS hsq) W ⋯ ⋯ hW).TExact
+            (RelativeFM.Spaces.LP26.standardTStructure (AlgebraicGeometry.Space.edsEtale B S hS hsq)
               (RelativeFM.Spaces.LP26.edsW hsq W))
             (RelativeFM.Spaces.LP26.standardTStructure X W)
 @RelativeFM.SpacesVerified.isBounded_pullZ_iff_and_isBounded_pushZ_edsEtaleMap_unconditional : ∀
@@ -481,28 +481,28 @@ RelativeFM.SpacesVerified.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigF
             (RelativeFM.Spaces.LP26.standardTStructure X W).IsGE E a ∧
               (RelativeFM.Spaces.LP26.standardTStructure X W).IsLE E b) ↔
           ∃ a b,
-            (RelativeFM.Spaces.LP26.standardTStructure (RelativeFM.Spaces.LP26.edsEtaleSpace hsq)
+            (RelativeFM.Spaces.LP26.standardTStructure (AlgebraicGeometry.Space.edsEtale B S hS hsq)
                     (RelativeFM.Spaces.LP26.edsW hsq W)).IsGE
-                ((RelativeFM.Spaces.LP26.pullZ (RelativeFM.Spaces.LP26.edsEtaleMap hsq) W).obj E) a ∧
-              (RelativeFM.Spaces.LP26.standardTStructure (RelativeFM.Spaces.LP26.edsEtaleSpace hsq)
+                ((RelativeFM.Spaces.LP26.pullZ (AlgebraicGeometry.Space.edsEtaleHom B S hS hsq) W).obj E) a ∧
+              (RelativeFM.Spaces.LP26.standardTStructure (AlgebraicGeometry.Space.edsEtale B S hS hsq)
                     (RelativeFM.Spaces.LP26.edsW hsq W)).IsLE
-                ((RelativeFM.Spaces.LP26.pullZ (RelativeFM.Spaces.LP26.edsEtaleMap hsq) W).obj E) b) ∧
+                ((RelativeFM.Spaces.LP26.pullZ (AlgebraicGeometry.Space.edsEtaleHom B S hS hsq) W).obj E) b) ∧
       ∀
         (F :
-          RelativeFM.Spaces.Supported.DqcZ (RelativeFM.Spaces.LP26.edsEtaleSpace hsq)
+          RelativeFM.Spaces.Supported.DqcZ (AlgebraicGeometry.Space.edsEtale B S hS hsq)
             (RelativeFM.Spaces.LP26.edsW hsq W)),
         (∃ a b,
-            (RelativeFM.Spaces.LP26.standardTStructure (RelativeFM.Spaces.LP26.edsEtaleSpace hsq)
+            (RelativeFM.Spaces.LP26.standardTStructure (AlgebraicGeometry.Space.edsEtale B S hS hsq)
                     (RelativeFM.Spaces.LP26.edsW hsq W)).IsGE
                 F a ∧
-              (RelativeFM.Spaces.LP26.standardTStructure (RelativeFM.Spaces.LP26.edsEtaleSpace hsq)
+              (RelativeFM.Spaces.LP26.standardTStructure (AlgebraicGeometry.Space.edsEtale B S hS hsq)
                     (RelativeFM.Spaces.LP26.edsW hsq W)).IsLE
                 F b) →
           ∃ a b,
             (RelativeFM.Spaces.LP26.standardTStructure X W).IsGE
-                ((RelativeFM.Spaces.LP26.pushZ (RelativeFM.Spaces.LP26.edsEtaleMap hsq) W ⋯ ⋯ hW).obj F) a ∧
+                ((RelativeFM.Spaces.LP26.pushZ (AlgebraicGeometry.Space.edsEtaleHom B S hS hsq) W ⋯ ⋯ hW).obj F) a ∧
               (RelativeFM.Spaces.LP26.standardTStructure X W).IsLE
-                ((RelativeFM.Spaces.LP26.pushZ (RelativeFM.Spaces.LP26.edsEtaleMap hsq) W ⋯ ⋯ hW).obj F) b
+                ((RelativeFM.Spaces.LP26.pushZ (AlgebraicGeometry.Space.edsEtaleHom B S hS hsq) W ⋯ ⋯ hW).obj F) b
 @RelativeFM.SpacesVerified.tStructureEquivalent_stdT_univ_unconditional : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
   AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS X.obj →
@@ -514,14 +514,14 @@ RelativeFM.SpacesVerified.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigF
               ∀ (tG : CategoryTheory.Triangulated.TStructure (RelativeFM.Spaces.Supported.DqcZ X Set.univ)),
                 (∀ (Y : RelativeFM.Spaces.Supported.DqcZ X Set.univ),
                     tG.ge 1 Y ↔ RelativeFM.Spaces.Supported.genCoaisle G Y) →
-                  RelativeFM.NeemanPreferredM6.TStructureEquivalent (RelativeFM.Spaces.Supported.stdT X Set.univ) tG
+                  RelativeFM.NeemanPreferredM6.TStructureEquivalent
+                    (RelativeFM.Spaces.LP26.standardTStructure X Set.univ) tG
 @RelativeFM.Spaces.LP26.exists_hom_obj_shift_eq_zero_of_isCompactObject_nonVacuity : ∀
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
   (T₀ : AlgebraicGeometry.BigFppfOver B S hS),
   AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) →
-    AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (RelativeFM.Spaces.Supported.representedSpace T₀).obj ∧
-      AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯
-          (RelativeFM.Spaces.Supported.representedSpace T₀).obj ∧
+    AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (AlgebraicGeometry.Space.representedSpace T₀).obj ∧
+      AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯ (AlgebraicGeometry.Space.representedSpace T₀).obj ∧
         ∃ G,
           CategoryTheory.IsCompactObject G ∧
             ∃ N,
@@ -535,7 +535,7 @@ RelativeFM.SpacesVerified.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigF
                                 (SheafOfModules
                                   (Stacks.SheafOfModules.Tensor.ringSheaf
                                     (AlgebraicGeometry.Space.smallEtaleRingedSite B S hS
-                                        (RelativeFM.Spaces.Supported.representedSpace T₀).obj ⋯).O)))
+                                        (AlgebraicGeometry.Space.representedSpace T₀).obj ⋯).O)))
                               n).obj
                           G.obj),
                     f = 0
@@ -569,11 +569,11 @@ RelativeFM.SpacesVerified.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigF
     ∃ j,
       AlgebraicGeometry.Space.IsOpenImmersion B S hS j.hom ∧
         AlgebraicGeometry.Space.IsQuasiCompact B S hS j.hom ∧
-          AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (RelativeFM.Spaces.Supported.representedSpace T₀).obj ∧
+          AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (AlgebraicGeometry.Space.representedSpace T₀).obj ∧
             ∃ r,
               0 ≤ r ∧
-                ∀ (E : RelativeFM.Spaces.D B S hS (RelativeFM.Spaces.Supported.representedSpace T₀)),
-                  RelativeFM.Spaces.Dqc (RelativeFM.Spaces.Supported.representedSpace T₀) E →
+                ∀ (E : RelativeFM.Spaces.D B S hS (AlgebraicGeometry.Space.representedSpace T₀)),
+                  RelativeFM.Spaces.Dqc (AlgebraicGeometry.Space.representedSpace T₀) E →
                     DerivedCategory.IsLE E 0 → DerivedCategory.IsLE ((RelativeFM.Spaces.push j).obj E) r
 @RelativeFM.SpacesVerified.standardMinusC_iff_isPseudoCoherent_nonVacuity_unconditional : ∀
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
@@ -608,8 +608,8 @@ RelativeFM.SpacesVerified.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigF
           AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ X.obj ∧
             AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS ⊤.toFunctor ∧
               AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ ⊤.toFunctor ∧
-                RelativeFM.Spaces.LP26.SatisfiesWA (RelativeFM.Spaces.LP26.edsOpenSpace hsq) ∧
-                  RelativeFM.Spaces.LP26.SatisfiesWA (RelativeFM.Spaces.LP26.edsEtaleSpace hsq)
+                RelativeFM.Spaces.LP26.SatisfiesWA (AlgebraicGeometry.Space.edsOpen B S hS hsq) ∧
+                  RelativeFM.Spaces.LP26.SatisfiesWA (AlgebraicGeometry.Space.edsEtale B S hS hsq)
 @RelativeFM.Spaces.LP26.satisfiesWA_of_qcqs_nonVacuity : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (T₀ : AlgebraicGeometry.BigFppfOver B S hS),
   AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) →
@@ -629,26 +629,25 @@ RelativeFM.Spaces.LP26.exists_site_intObject_isAffine_nonempty : ∃ B,
 @RelativeFM.Spaces.LP26.exists_recollement_dqcZ_of_isOpenImmersion_nonVacuity : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (T₀ : AlgebraicGeometry.BigFppfOver B S hS),
   AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) →
-    (RelativeFM.Spaces.Supported.qcohDerived (RelativeFM.Spaces.Supported.representedSpace T₀)).IsTriangulated ∧
-      (∀ (T : Set (AlgebraicGeometry.Space.points B S hS (RelativeFM.Spaces.Supported.representedSpace T₀).obj)),
+    (AlgebraicGeometry.Space.QcohDerived B S hS (AlgebraicGeometry.Space.representedSpace T₀)).IsTriangulated ∧
+      (∀ (T : Set (AlgebraicGeometry.Space.points B S hS (AlgebraicGeometry.Space.representedSpace T₀).obj)),
           CategoryTheory.ObjectProperty.IsTriangulated
-            (AlgebraicGeometry.Space.CohomologySupportedOn B S hS (RelativeFM.Spaces.Supported.representedSpace T₀).obj
-              ⋯ T)) ∧
-        AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (RelativeFM.Spaces.Supported.representedSpace T₀).obj ∧
+            (AlgebraicGeometry.Space.CohomologySupportedOn B S hS (AlgebraicGeometry.Space.representedSpace T₀).obj ⋯
+              T)) ∧
+        AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (AlgebraicGeometry.Space.representedSpace T₀).obj ∧
           AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯
-              (RelativeFM.Spaces.Supported.representedSpace T₀).obj ∧
+              (AlgebraicGeometry.Space.representedSpace T₀).obj ∧
             AlgebraicGeometry.Space.IsOpenImmersion B S hS
-                (CategoryTheory.CategoryStruct.id (RelativeFM.Spaces.Supported.representedSpace T₀)).hom ∧
+                (CategoryTheory.CategoryStruct.id (AlgebraicGeometry.Space.representedSpace T₀)).hom ∧
               AlgebraicGeometry.Space.IsQuasiCompact B S hS
-                  (CategoryTheory.CategoryStruct.id (RelativeFM.Spaces.Supported.representedSpace T₀)).hom ∧
+                  (CategoryTheory.CategoryStruct.id (AlgebraicGeometry.Space.representedSpace T₀)).hom ∧
                 IsClosed Set.univ ∧ IsCompact Set.univᶜ
 @RelativeFM.SpacesVerified.isIso_edsAdj_unit_counit_and_tExact_nonVacuity_unconditional : ∀
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
   (T₀ : AlgebraicGeometry.BigFppfOver B S hS),
   AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) →
     ∃ (_ : AlgebraicGeometry.Space.IsElementaryDistinguishedSquare B S hS ⋯ ⊤ ⊤.ι),
-      AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯
-          (RelativeFM.Spaces.Supported.representedSpace T₀).obj ∧
+      AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯ (AlgebraicGeometry.Space.representedSpace T₀).obj ∧
         AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS ⊤.toFunctor ∧
           AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯ ⊤.toFunctor ∧
             IsClosed ∅ ∧ ∅ ⊆ (Set.range (AlgebraicGeometry.Space.pointsMap B S hS ⊤.toFunctor ⊤.ι))ᶜ
@@ -656,93 +655,11 @@ RelativeFM.Spaces.LP26.exists_site_intObject_isAffine_nonempty : ∃ B,
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (T₀ : AlgebraicGeometry.BigFppfOver B S hS),
   AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) →
     ∀ (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
-      X = RelativeFM.Spaces.Supported.representedSpace T₀ →
+      X = AlgebraicGeometry.Space.representedSpace T₀ →
         ∃ G,
           CategoryTheory.IsCompactObject G ∧
             RelativeWeakApprox.IsPaperGenerator G ∧
-              RelativeFM.Spaces.Supported.DetectsBelowUniformly (RelativeFM.Spaces.Supported.stdT X Set.univ) G
-@RelativeFM.Spaces.Supported.koszulSp_eq_koszul : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
-  {hS : B.Contains S} {X : CategoryTheory.Functor (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ (Type u_1)}
-  (hX : AlgebraicGeometry.IsAlgebraicSpace B S hS X) (l : List ↥(RelativeFM.Spaces.Supported.globalRingSp hX)),
-  RelativeFM.Spaces.Supported.koszulSp hX l = AlgebraicGeometry.Space.koszul hX l
-@RelativeFM.Spaces.Supported.vanishesWhereUnitSp_eq : ∀ {B : AlgebraicGeometry.BigFppfSite}
-  {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
-  {X : CategoryTheory.Functor (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ (Type u_1)}
-  {hX : AlgebraicGeometry.IsAlgebraicSpace B S hS X} (a : ↥(RelativeFM.Spaces.Supported.globalRingSp hX)),
-  RelativeFM.Spaces.Supported.VanishesWhereUnitSp a = AlgebraicGeometry.Space.VanishesWhereUnit a
-RelativeFM.Spaces.Supported.unitLocusSieveSp_eq : ∀ (B : AlgebraicGeometry.BigFppfSite) (S : AlgebraicGeometry.Scheme)
-  (hS : B.Contains S) {W : AlgebraicGeometry.AlgebraicSpaces B S hS}
-  {V : CategoryTheory.Functor (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ (Type u_1)}
-  {Uo : CategoryTheory.Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : AlgebraicGeometry.Space.IsElementaryDistinguishedSquare B S hS ⋯ Uo fV)
-  (l : List ↥(RelativeFM.Spaces.Supported.globalRingSp ⋯))
-  (U' : AlgebraicGeometry.Space.SmallEtale B S hS (AlgebraicGeometry.Space.edsInter B S hS hsq).obj),
-  RelativeFM.Spaces.Supported.unitLocusSieveSp B S hS hsq l U' = AlgebraicGeometry.Space.unitLocusSieve B S hS hsq l U'
-RelativeFM.Spaces.Supported.exists_pow_smul_eq_zero_of_koszulSp : ∀ (B : AlgebraicGeometry.BigFppfSite)
-  (S : AlgebraicGeometry.Scheme) (hS : B.Contains S)
-  (X : CategoryTheory.Functor (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ (Type u_1))
-  (hX : AlgebraicGeometry.IsAlgebraicSpace B S hS X) (T : AlgebraicGeometry.Space.SmallEtale B S hS X)
-  (_hT : CategoryTheory.Limits.IsTerminal T),
-  AlgebraicGeometry.Space.IsAffineChart B S hS X T →
-    ∀ (a : ↥(RelativeFM.Spaces.Supported.globalRingSp hX)) (l : List ↥(RelativeFM.Spaces.Supported.globalRingSp hX))
-      (M : DerivedCategory (AlgebraicGeometry.Space.Modules B S hS X hX)),
-      RelativeFM.Spaces.Supported.qcohDerived { obj := X, property := hX } M →
-        RelativeFM.Spaces.Supported.VanishesWhereUnitSp a M →
-          ∀ (x : RelativeFM.Spaces.Supported.koszulSp hX l ⟶ M), ∃ N, a ^ N • x = 0
-RelativeFM.Spaces.Supported.isZero_homology_of_hom_koszulSp_eq_zero : ∀ (B : AlgebraicGeometry.BigFppfSite)
-  (S : AlgebraicGeometry.Scheme) (hS : B.Contains S)
-  (X : CategoryTheory.Functor (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ (Type u_1))
-  (hX : AlgebraicGeometry.IsAlgebraicSpace B S hS X) (T : AlgebraicGeometry.Space.SmallEtale B S hS X)
-  (_hT : CategoryTheory.Limits.IsTerminal T),
-  AlgebraicGeometry.Space.IsAffineChart B S hS X T →
-    ∀ (D : ℤ → Prop) (l : List ↥(RelativeFM.Spaces.Supported.globalRingSp hX))
-      (M : DerivedCategory (AlgebraicGeometry.Space.Modules B S hS X hX)),
-      RelativeFM.Spaces.Supported.qcohDerived { obj := X, property := hX } M →
-        (∀ b ∈ l, RelativeFM.Spaces.Supported.VanishesWhereUnitSp b M) →
-          (∀ (n : ℤ),
-              D n →
-                ∀
-                  (x :
-                    RelativeFM.Spaces.Supported.koszulSp hX l ⟶
-                      (CategoryTheory.shiftFunctor (DerivedCategory (AlgebraicGeometry.Space.Modules B S hS X hX))
-                            n).obj
-                        M),
-                  x = 0) →
-            ∀ (q : ℤ),
-              D q →
-                CategoryTheory.Limits.IsZero
-                  ((DerivedCategory.homologyFunctor (AlgebraicGeometry.Space.Modules B S hS X hX) q).obj M)
-RelativeFM.Spaces.Supported.qcohDerived_koszulSp : ∀ (B : AlgebraicGeometry.BigFppfSite) (S : AlgebraicGeometry.Scheme)
-  (hS : B.Contains S) (X : CategoryTheory.Functor (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ (Type u_1))
-  (hX : AlgebraicGeometry.IsAlgebraicSpace B S hS X) (l : List ↥(RelativeFM.Spaces.Supported.globalRingSp hX)),
-  RelativeFM.Spaces.Supported.qcohDerived { obj := X, property := hX } (RelativeFM.Spaces.Supported.koszulSp hX l)
-RelativeFM.Spaces.Supported.isCompactObject_koszulSp : ∀ (B : AlgebraicGeometry.BigFppfSite)
-  (S : AlgebraicGeometry.Scheme) (hS : B.Contains S)
-  (X : CategoryTheory.Functor (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ (Type u_1))
-  (hX : AlgebraicGeometry.IsAlgebraicSpace B S hS X) (T : AlgebraicGeometry.Space.SmallEtale B S hS X)
-  (_hT : CategoryTheory.Limits.IsTerminal T),
-  AlgebraicGeometry.Space.IsAffineChart B S hS X T →
-    ∀ (l : List ↥(RelativeFM.Spaces.Supported.globalRingSp hX))
-      (h :
-        RelativeFM.Spaces.Supported.qcohDerived { obj := X, property := hX }
-          (RelativeFM.Spaces.Supported.koszulSp hX l)),
-      CategoryTheory.IsCompactObject { obj := RelativeFM.Spaces.Supported.koszulSp hX l, property := h }
-RelativeFM.Spaces.Supported.isZero_restrictSnd_koszulSp : ∀ (B : AlgebraicGeometry.BigFppfSite)
-  (S : AlgebraicGeometry.Scheme) (hS : B.Contains S) {W : AlgebraicGeometry.AlgebraicSpaces B S hS}
-  {V : CategoryTheory.Functor (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ (Type u_1)}
-  {Uo : CategoryTheory.Subfunctor W.obj} {fV : V ⟶ W.obj}
-  (hsq : AlgebraicGeometry.Space.IsElementaryDistinguishedSquare B S hS ⋯ Uo fV)
-  (l :
-    List
-      ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing
-          (Stacks.SheafOfModules.Tensor.ringSheaf (AlgebraicGeometry.Space.smallEtaleRingedSite B S hS V ⋯).O))),
-  (∀ (U' : AlgebraicGeometry.Space.SmallEtale B S hS (AlgebraicGeometry.Space.edsInter B S hS hsq).obj),
-      RelativeFM.Spaces.Supported.unitLocusSieveSp B S hS hsq l U' ∈
-        (AlgebraicGeometry.Space.SmallEtale.topology B S hS (AlgebraicGeometry.Space.edsInter B S hS hsq).obj) U') →
-    CategoryTheory.Limits.IsZero
-      ((AlgebraicGeometry.Space.etaleModulePullback B S hS (AlgebraicGeometry.Space.edsSnd B S hS hsq)
-              ⋯).mapDerivedCategory.obj
-        (RelativeFM.Spaces.Supported.koszulSp ⋯ l))
+              RelativeFM.Spaces.Supported.DetectsBelowUniformly (RelativeFM.Spaces.LP26.standardTStructure X Set.univ) G
 @RelativeFM.SpacesVerified.supportedDetectsBelowStatement_unconditional : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
   AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS X.obj →
@@ -758,7 +675,7 @@ RelativeFM.Spaces.Supported.isZero_restrictSnd_koszulSp : ∀ (B : AlgebraicGeom
                         ∀ i ≤ N,
                           ∀ (f : (CategoryTheory.shiftFunctor (RelativeFM.Spaces.Supported.DqcZ X T) (-i)).obj P ⟶ F),
                             f = 0) →
-                  ∃ a, (RelativeFM.Spaces.Supported.stdT X T).IsGE F a
+                  ∃ a, (RelativeFM.Spaces.LP26.standardTStructure X T).IsGE F a
 @RelativeFM.SpacesVerified.tStructureEquivalent_stdT_unconditional : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
   AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS X.obj →
@@ -773,7 +690,8 @@ RelativeFM.Spaces.Supported.isZero_restrictSnd_koszulSp : ∀ (B : AlgebraicGeom
                     ∀ (tG : CategoryTheory.Triangulated.TStructure (RelativeFM.Spaces.Supported.DqcZ X T)),
                       (∀ (Y : RelativeFM.Spaces.Supported.DqcZ X T),
                           tG.ge 1 Y ↔ RelativeFM.Spaces.Supported.genCoaisle G Y) →
-                        RelativeFM.NeemanPreferredM6.TStructureEquivalent (RelativeFM.Spaces.Supported.stdT X T) tG
+                        RelativeFM.NeemanPreferredM6.TStructureEquivalent
+                          (RelativeFM.Spaces.LP26.standardTStructure X T) tG
 @RelativeFM.SpacesVerified.detectsBelowUniformly_stdT_unconditional : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
   AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS X.obj →
@@ -785,7 +703,7 @@ RelativeFM.Spaces.Supported.isZero_restrictSnd_koszulSp : ∀ (B : AlgebraicGeom
               ∀ (G : RelativeFM.Spaces.Supported.DqcZ X T),
                 CategoryTheory.IsCompactObject G →
                   RelativeWeakApprox.IsPaperGenerator G →
-                    RelativeFM.Spaces.Supported.DetectsBelowUniformly (RelativeFM.Spaces.Supported.stdT X T) G
+                    RelativeFM.Spaces.Supported.DetectsBelowUniformly (RelativeFM.Spaces.LP26.standardTStructure X T) G
 @RelativeFM.SpacesVerified.nonVacuity_detectsBelowUniformly_unconditional : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
   AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS X.obj →
@@ -797,17 +715,17 @@ RelativeFM.Spaces.Supported.isZero_restrictSnd_koszulSp : ∀ (B : AlgebraicGeom
               ∃ G,
                 CategoryTheory.IsCompactObject G ∧
                   RelativeWeakApprox.IsPaperGenerator G ∧
-                    RelativeFM.Spaces.Supported.DetectsBelowUniformly (RelativeFM.Spaces.Supported.stdT X T) G
+                    RelativeFM.Spaces.Supported.DetectsBelowUniformly (RelativeFM.Spaces.LP26.standardTStructure X T) G
 @RelativeFM.SpacesVerified.nonVacuity_detectsBelowUniformly_affine_general_unconditional : ∀
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
   (T₀ : AlgebraicGeometry.BigFppfOver B S hS),
   AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) →
     ∀ (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
-      X = RelativeFM.Spaces.Supported.representedSpace T₀ →
+      X = AlgebraicGeometry.Space.representedSpace T₀ →
         ∃ G,
           CategoryTheory.IsCompactObject G ∧
             RelativeWeakApprox.IsPaperGenerator G ∧
-              RelativeFM.Spaces.Supported.DetectsBelowUniformly (RelativeFM.Spaces.Supported.stdT X Set.univ) G
+              RelativeFM.Spaces.Supported.DetectsBelowUniformly (RelativeFM.Spaces.LP26.standardTStructure X Set.univ) G
 @RelativeFM.SpacesVerified.satisfiesStandardWA_of_isElementaryDistinguishedSquare_unconditional : ∀
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
   {X : AlgebraicGeometry.AlgebraicSpaces B S hS}
@@ -820,8 +738,8 @@ RelativeFM.Spaces.Supported.isZero_restrictSnd_koszulSp : ∀ (B : AlgebraicGeom
       AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS Uo.toFunctor →
         AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS V →
           AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ V →
-            RelativeFM.Spaces.LP26.SatisfiesStandardWA (RelativeFM.Spaces.LP26.edsOpenSpace hsq) →
-              RelativeFM.Spaces.LP26.SatisfiesStandardWA (RelativeFM.Spaces.LP26.edsEtaleSpace hsq) →
+            RelativeFM.Spaces.LP26.SatisfiesStandardWA (AlgebraicGeometry.Space.edsOpen B S hS hsq) →
+              RelativeFM.Spaces.LP26.SatisfiesStandardWA (AlgebraicGeometry.Space.edsEtale B S hS hsq) →
                 RelativeFM.Spaces.LP26.SatisfiesStandardWA X
 @RelativeFM.SpacesVerified.satisfiesStandardWA_of_qcqs_unconditional : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (hZ : B.Contains (⊤_ AlgebraicGeometry.Scheme))
@@ -838,8 +756,8 @@ RelativeFM.Spaces.Supported.isZero_restrictSnd_koszulSp : ∀ (B : AlgebraicGeom
           AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ X.obj ∧
             AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS ⊤.toFunctor ∧
               AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ ⊤.toFunctor ∧
-                RelativeFM.Spaces.LP26.SatisfiesStandardWA (RelativeFM.Spaces.LP26.edsOpenSpace hsq) ∧
-                  RelativeFM.Spaces.LP26.SatisfiesStandardWA (RelativeFM.Spaces.LP26.edsEtaleSpace hsq)
+                RelativeFM.Spaces.LP26.SatisfiesStandardWA (AlgebraicGeometry.Space.edsOpen B S hS hsq) ∧
+                  RelativeFM.Spaces.LP26.SatisfiesStandardWA (AlgebraicGeometry.Space.edsEtale B S hS hsq)
 @RelativeFM.SpacesVerified.satisfiesStandardWA_of_qcqs_unconditional_nonVacuity : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (T₀ : AlgebraicGeometry.BigFppfOver B S hS),
   AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) →
@@ -897,7 +815,7 @@ RelativeFM.Spaces.Supported.isZero_restrictSnd_koszulSp : ∀ (B : AlgebraicGeom
   (T₀ : AlgebraicGeometry.BigFppfOver B S hS),
   AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) →
     ∀ (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
-      X = RelativeFM.Spaces.Supported.representedSpace T₀ →
+      X = AlgebraicGeometry.Space.representedSpace T₀ →
         ∃ T₁ T₂ x,
           IsClosed T₁ ∧
             IsClosed T₂ ∧
@@ -919,10 +837,10 @@ RelativeFM.Spaces.Supported.isZero_restrictSnd_koszulSp : ∀ (B : AlgebraicGeom
       AlgebraicGeometry.Space.IsNoetherian B S hS hZ X.obj ∧
         IsClosed Set.univ ∧
           IsCompact Set.univᶜ ∧
-            (RelativeFM.Spaces.Supported.qcohDerived X).IsTriangulated ∧
+            (AlgebraicGeometry.Space.QcohDerived B S hS X).IsTriangulated ∧
               CategoryTheory.ObjectProperty.IsTriangulated
                   (AlgebraicGeometry.Space.CohomologySupportedOn B S hS X.obj ⋯ Set.univ) ∧
-                ∀ [inst : (RelativeFM.Spaces.Supported.qcohDerived X).IsTriangulated]
+                ∀ [inst : (AlgebraicGeometry.Space.QcohDerived B S hS X).IsTriangulated]
                   [inst_1 :
                     CategoryTheory.ObjectProperty.IsTriangulated
                       (AlgebraicGeometry.Space.CohomologySupportedOn B S hS X.obj ⋯ Set.univ)],
@@ -1051,11 +969,10 @@ RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_nonVacuity :
   (S : AlgebraicGeometry.Scheme) (hS : B.Contains S) (T₀ : AlgebraicGeometry.BigFppfOver B S hS),
   AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) →
     RelativeFM.Spaces.Statements.IsQuasiAffineHom
-        (CategoryTheory.CategoryStruct.id (RelativeFM.Spaces.Supported.representedSpace T₀)) ∧
-      AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (RelativeFM.Spaces.Supported.representedSpace T₀).obj ∧
-        AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯
-            (RelativeFM.Spaces.Supported.representedSpace T₀).obj ∧
-          RelativeFM.Spaces.Dqc (RelativeFM.Spaces.Supported.representedSpace T₀) 0
+        (CategoryTheory.CategoryStruct.id (AlgebraicGeometry.Space.representedSpace T₀)) ∧
+      AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (AlgebraicGeometry.Space.representedSpace T₀).obj ∧
+        AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS ⋯ (AlgebraicGeometry.Space.representedSpace T₀).obj ∧
+          RelativeFM.Spaces.Dqc (AlgebraicGeometry.Space.representedSpace T₀) 0
 @RelativeFM.Spaces.Duality.nonempty_upperTimes_iso_upperShriek_of_isProperHom : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {hZ : B.Contains (⊤_ AlgebraicGeometry.Scheme)}
   {Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : RelativeFM.Spaces.Duality.IsNoethSepFpHom hZ f),
@@ -1126,7 +1043,7 @@ RelativeFM.SpacesVerified.nonempty_upperTimes_iso_upperShriek_hypotheses_satisfi
 @RelativeFM.SpacesVerified.exists_coherator_affine_unconditional : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (T₀ : AlgebraicGeometry.BigFppfOver B S hS),
   AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) →
-    ∃ Q, Nonempty ((RelativeFM.Spaces.Dqc (RelativeFM.Spaces.Supported.representedSpace T₀)).ι ⊣ Q)
+    ∃ Q, Nonempty ((RelativeFM.Spaces.Dqc (AlgebraicGeometry.Space.representedSpace T₀)).ι ⊣ Q)
 @RelativeFM.Spaces.tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent_nonVacuity : ∀
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
   {X : AlgebraicGeometry.AlgebraicSpaces B S hS}
@@ -1371,7 +1288,7 @@ RelativeFM.SpacesVerified.perfectTensorPseudoCoherent : ∀ (B : AlgebraicGeomet
                 CategoryTheory.IsCompactObject G →
                   RelativeWeakApprox.IsPaperGenerator G →
                     ∀ (E : RelativeFM.Spaces.Supported.DqcZ X T),
-                      (∃ a, (RelativeFM.Spaces.Supported.stdT X T).IsGE E a) ↔
+                      (∃ a, (RelativeFM.Spaces.LP26.standardTStructure X T).IsGE E a) ↔
                         ∃ i,
                           0 ≤ i ∧
                             ∀ (t : ℤ),
@@ -1389,7 +1306,7 @@ RelativeFM.SpacesVerified.perfectTensorPseudoCoherent : ∀ (B : AlgebraicGeomet
           CategoryTheory.IsCompactObject G →
             RelativeWeakApprox.IsPaperGenerator G →
               ∀ (E : RelativeFM.Spaces.Supported.DqcZ X Set.univ),
-                (∃ b, (RelativeFM.Spaces.Supported.stdT X Set.univ).IsLE E b) ↔
+                (∃ b, (RelativeFM.Spaces.LP26.standardTStructure X Set.univ).IsLE E b) ↔
                   ∃ i,
                     0 ≤ i ∧
                       ∀ (t : ℤ),
@@ -1541,8 +1458,8 @@ RelativeFM.SpacesVerified.tensorIsLE : ∀ (B : AlgebraicGeometry.BigFppfSite) (
         AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ Uo.toFunctor →
           AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS V →
             AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ V →
-              RelativeFM.Spaces.AppendixA.PEC (RelativeFM.Spaces.LP26.edsOpenSpace hsq) →
-                RelativeFM.Spaces.AppendixA.PEC (RelativeFM.Spaces.LP26.edsEtaleSpace hsq) →
+              RelativeFM.Spaces.AppendixA.PEC (AlgebraicGeometry.Space.edsOpen B S hS hsq) →
+                RelativeFM.Spaces.AppendixA.PEC (AlgebraicGeometry.Space.edsEtale B S hS hsq) →
                   RelativeFM.Spaces.AppendixA.PEC X
 @RelativeFM.SpacesVerified.pec_of_qcqs_unconditional : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (hZ : B.Contains (⊤_ AlgebraicGeometry.Scheme))
@@ -2302,29 +2219,25 @@ RelativeFM.SpacesVerified.torIndependentSymm : ∀ (B : AlgebraicGeometry.BigFpp
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
   (hZ : B.Contains (⊤_ AlgebraicGeometry.Scheme)) (T₀ : AlgebraicGeometry.BigFppfOver B S hS),
   AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) →
-    ∃ (_ : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (RelativeFM.Spaces.Supported.representedSpace T₀).obj) (_
-      :
-      AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ
-        (RelativeFM.Spaces.Supported.representedSpace T₀).obj),
+    ∃ (_ : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (AlgebraicGeometry.Space.representedSpace T₀).obj) (_ :
+      AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ (AlgebraicGeometry.Space.representedSpace T₀).obj),
       RelativeFM.Spaces.Duality.IsQcqsHom hZ
-          (CategoryTheory.CategoryStruct.id (RelativeFM.Spaces.Supported.representedSpace T₀)) ∧
+          (CategoryTheory.CategoryStruct.id (AlgebraicGeometry.Space.representedSpace T₀)) ∧
         RelativeFM.Spaces.IsQuasiPerfect
-            (CategoryTheory.CategoryStruct.id (RelativeFM.Spaces.Supported.representedSpace T₀)) 0 ∧
-          RelativeFM.Spaces.IsPseudoCoherent (RelativeFM.Spaces.Supported.representedSpace T₀) 0 ∧
-            RelativeFM.Spaces.Perf (RelativeFM.Spaces.Supported.representedSpace T₀)
-              (RelativeFM.Spaces.zeroQc (RelativeFM.Spaces.Supported.representedSpace T₀)).obj
+            (CategoryTheory.CategoryStruct.id (AlgebraicGeometry.Space.representedSpace T₀)) 0 ∧
+          RelativeFM.Spaces.IsPseudoCoherent (AlgebraicGeometry.Space.representedSpace T₀) 0 ∧
+            RelativeFM.Spaces.Perf (AlgebraicGeometry.Space.representedSpace T₀)
+              (RelativeFM.Spaces.zeroQc (AlgebraicGeometry.Space.representedSpace T₀)).obj
 @RelativeFM.SpacesVerified.isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_unconditional_nonVacuity : ∀
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
   (hZ : B.Contains (⊤_ AlgebraicGeometry.Scheme)) (T₀ : AlgebraicGeometry.BigFppfOver B S hS),
   AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) →
-    ∃ (_ : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (RelativeFM.Spaces.Supported.representedSpace T₀).obj) (_
-      :
-      AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ
-        (RelativeFM.Spaces.Supported.representedSpace T₀).obj),
+    ∃ (_ : AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (AlgebraicGeometry.Space.representedSpace T₀).obj) (_ :
+      AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ (AlgebraicGeometry.Space.representedSpace T₀).obj),
       RelativeFM.Spaces.Duality.IsQcqsHom hZ
-          (CategoryTheory.CategoryStruct.id (RelativeFM.Spaces.Supported.representedSpace T₀)) ∧
-        (∃ Q, Nonempty ((RelativeFM.Spaces.Dqc (RelativeFM.Spaces.Supported.representedSpace T₀)).ι ⊣ Q)) ∧
-          RelativeFM.Spaces.Dqc (RelativeFM.Spaces.Supported.representedSpace T₀) 0
+          (CategoryTheory.CategoryStruct.id (AlgebraicGeometry.Space.representedSpace T₀)) ∧
+        (∃ Q, Nonempty ((RelativeFM.Spaces.Dqc (AlgebraicGeometry.Space.representedSpace T₀)).ι ⊣ Q)) ∧
+          RelativeFM.Spaces.Dqc (AlgebraicGeometry.Space.representedSpace T₀) 0
 @RelativeFM.SpacesVerified.PointsSupport.mem_supportOfSheaf_iff_mem_support_sections : ∀
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
   (X : AlgebraicGeometry.AlgebraicSpaces B S hS) (U : AlgebraicGeometry.Space.SmallEtale B S hS X.obj)
@@ -2533,12 +2446,11 @@ RelativeFM.SpacesVerified.torIndependentSymm : ∀ (B : AlgebraicGeometry.BigFpp
   (hZ : B.Contains (⊤_ AlgebraicGeometry.Scheme)) (T₀ : AlgebraicGeometry.BigFppfOver B S hS),
   AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) →
     ∀ (z : ↥((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀)),
-      AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (RelativeFM.Spaces.Supported.representedSpace T₀).obj ∧
-        AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ
-            (RelativeFM.Spaces.Supported.representedSpace T₀).obj ∧
+      AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS (AlgebraicGeometry.Space.representedSpace T₀).obj ∧
+        AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ (AlgebraicGeometry.Space.representedSpace T₀).obj ∧
           (∃ p, RelativeFM.Spaces.Statements.IsClosedPt p) ∧
-            RelativeFM.Spaces.Dbqc (RelativeFM.Spaces.Supported.representedSpace T₀) 0 ∧
-              RelativeFM.Spaces.IsPseudoCoherent (RelativeFM.Spaces.Supported.representedSpace T₀) 0
+            RelativeFM.Spaces.Dbqc (AlgebraicGeometry.Space.representedSpace T₀) 0 ∧
+              RelativeFM.Spaces.IsPseudoCoherent (AlgebraicGeometry.Space.representedSpace T₀) 0
 @RelativeFM.Spaces.Mates.pullMonoidal : {B : AlgebraicGeometry.BigFppfSite} →
   {S : AlgebraicGeometry.Scheme} →
     {hS : B.Contains S} →
@@ -3044,8 +2956,8 @@ RelativeFM.SpacesVerified.Duality.isIso_rho_app_of_isProper_nonVacuity : ∀ (B 
   [AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj W₀)]
   [AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj U₀)]
   [AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj V₀)] (uw : U₀ ⟶ W₀) (vw : V₀ ⟶ W₀)
-  {X' : AlgebraicGeometry.AlgebraicSpaces B S hS} (p' : X' ⟶ RelativeFM.Spaces.Supported.representedSpace V₀)
-  (q' : X' ⟶ RelativeFM.Spaces.Supported.representedSpace U₀)
+  {X' : AlgebraicGeometry.AlgebraicSpaces B S hS} (p' : X' ⟶ AlgebraicGeometry.Space.representedSpace V₀)
+  (q' : X' ⟶ AlgebraicGeometry.Space.representedSpace U₀)
   (e :
     (RelativeFM.Spaces.pull (AlgebraicGeometry.Space.representedSpaceMap B S hS vw)).obj
         ((RelativeFM.Spaces.push (AlgebraicGeometry.Space.representedSpaceMap B S hS uw)).obj
@@ -3057,7 +2969,7 @@ RelativeFM.SpacesVerified.Duality.isIso_rho_app_of_isProper_nonVacuity : ∀ (B 
             (AlgebraicGeometry.Space.structureModule { obj := CategoryTheory.yoneda.obj U₀, property := ⋯ }))) ≅
       (RelativeFM.Spaces.push p').obj
         ((RelativeFM.Spaces.pull q').obj
-          (RelativeFM.Spaces.Kernels.structureObj (RelativeFM.Spaces.Supported.representedSpace U₀))))
+          (RelativeFM.Spaces.Kernels.structureObj (AlgebraicGeometry.Space.representedSpace U₀))))
   (i : ℕ),
   0 < i →
     CategoryTheory.Limits.IsZero
@@ -3073,20 +2985,20 @@ RelativeFM.SpacesVerified.Duality.isIso_rho_app_of_isProper_nonVacuity : ∀ (B 
   [AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj W₀)]
   [AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj U₀)]
   [AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj V₀)] (uw : U₀ ⟶ W₀) (vw : V₀ ⟶ W₀)
-  (hU : RelativeFM.Spaces.Mates.IsQcqs hZ (RelativeFM.Spaces.Supported.representedSpace U₀))
-  (hV : RelativeFM.Spaces.Mates.IsQcqs hZ (RelativeFM.Spaces.Supported.representedSpace V₀))
-  (hW : RelativeFM.Spaces.Mates.IsQcqs hZ (RelativeFM.Spaces.Supported.representedSpace W₀))
+  (hU : RelativeFM.Spaces.Mates.IsQcqs hZ (AlgebraicGeometry.Space.representedSpace U₀))
+  (hV : RelativeFM.Spaces.Mates.IsQcqs hZ (AlgebraicGeometry.Space.representedSpace V₀))
+  (hW : RelativeFM.Spaces.Mates.IsQcqs hZ (AlgebraicGeometry.Space.representedSpace W₀))
   (pu :
-    { obj := RelativeFM.Spaces.Supported.representedSpace U₀, property := hU } ⟶
-      { obj := RelativeFM.Spaces.Supported.representedSpace W₀, property := hW })
+    { obj := AlgebraicGeometry.Space.representedSpace U₀, property := hU } ⟶
+      { obj := AlgebraicGeometry.Space.representedSpace W₀, property := hW })
   (qv :
-    { obj := RelativeFM.Spaces.Supported.representedSpace V₀, property := hV } ⟶
-      { obj := RelativeFM.Spaces.Supported.representedSpace W₀, property := hW }),
+    { obj := AlgebraicGeometry.Space.representedSpace V₀, property := hV } ⟶
+      { obj := AlgebraicGeometry.Space.representedSpace W₀, property := hW }),
   pu.hom.hom = CategoryTheory.yoneda.map uw →
     qv.hom.hom = CategoryTheory.yoneda.map vw →
       ∀ {X' : RelativeFM.Spaces.Mates.Sp B S hS hZ}
-        (p' : X' ⟶ { obj := RelativeFM.Spaces.Supported.representedSpace V₀, property := hV })
-        (q' : X' ⟶ { obj := RelativeFM.Spaces.Supported.representedSpace U₀, property := hU })
+        (p' : X' ⟶ { obj := AlgebraicGeometry.Space.representedSpace V₀, property := hV })
+        (q' : X' ⟶ { obj := AlgebraicGeometry.Space.representedSpace U₀, property := hU })
         (sq : CategoryTheory.IsPullback q'.hom p'.hom pu.hom qv.hom),
         RelativeFM.Spaces.Mates.ThetaIsoAtStructure hZ sq →
           Algebra.TorIndependent
@@ -3097,16 +3009,15 @@ RelativeFM.SpacesVerified.Duality.isIso_rho_app_of_isProper_nonVacuity : ∀ (B 
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (hZ : B.Contains (⊤_ AlgebraicGeometry.Scheme))
   (T₀ : AlgebraicGeometry.BigFppfOver B S hS)
   [AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀)],
-  ∃ (hT : RelativeFM.Spaces.Mates.IsQcqs hZ (RelativeFM.Spaces.Supported.representedSpace T₀)) (sq :
+  ∃ (hT : RelativeFM.Spaces.Mates.IsQcqs hZ (AlgebraicGeometry.Space.representedSpace T₀)) (sq :
     CategoryTheory.IsPullback
-      (CategoryTheory.CategoryStruct.id { obj := RelativeFM.Spaces.Supported.representedSpace T₀, property := hT }).hom
-      (CategoryTheory.CategoryStruct.id { obj := RelativeFM.Spaces.Supported.representedSpace T₀, property := hT }).hom
+      (CategoryTheory.CategoryStruct.id { obj := AlgebraicGeometry.Space.representedSpace T₀, property := hT }).hom
+      (CategoryTheory.CategoryStruct.id { obj := AlgebraicGeometry.Space.representedSpace T₀, property := hT }).hom
       (CategoryTheory.ObjectProperty.homMk (CategoryTheory.yoneda.map (CategoryTheory.CategoryStruct.id T₀)))
       (CategoryTheory.ObjectProperty.homMk (CategoryTheory.yoneda.map (CategoryTheory.CategoryStruct.id T₀)))),
     CategoryTheory.IsIso
       (((RelativeFM.Spaces.Mates.dqcPullPushData hZ).theta ⋯).app
-        (RelativeFM.Spaces.Mates.structureQc hZ
-          { obj := RelativeFM.Spaces.Supported.representedSpace T₀, property := hT }))
+        (RelativeFM.Spaces.Mates.structureQc hZ { obj := AlgebraicGeometry.Space.representedSpace T₀, property := hT }))
 @RelativeFM.SpacesVerified.Lemma67.isBounded_of_perf : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {X : AlgebraicGeometry.AlgebraicSpaces B S hS},
   AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS X.obj →
@@ -3222,7 +3133,7 @@ RelativeFM.SpacesVerified.Duality.isIso_rho_app_of_isProper_comp_nonVacuity : �
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (hZ : B.Contains (⊤_ AlgebraicGeometry.Scheme))
   (T₀ : AlgebraicGeometry.BigFppfOver B S hS)
   [AlgebraicGeometry.IsNoetherian ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀)],
-  RelativeFM.Spaces.Statements.IsNoetherianSpace hZ (RelativeFM.Spaces.Supported.representedSpace T₀)
+  RelativeFM.Spaces.Statements.IsNoetherianSpace hZ (AlgebraicGeometry.Space.representedSpace T₀)
 @RelativeFM.SpacesVerified.Lemma65.isClosedImmersion_residueRep : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (T₀ : AlgebraicGeometry.BigFppfOver B S hS)
   (p : ↥((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀)),
@@ -3235,7 +3146,7 @@ RelativeFM.SpacesVerified.Duality.isIso_rho_app_of_isProper_comp_nonVacuity : �
       [AlgebraicGeometry.IsNoetherian ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀)]
       (p : ↥((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀)),
       IsClosed {p} →
-        RelativeFM.Spaces.IsPseudoCoherent (RelativeFM.Spaces.Supported.representedSpace T₀)
+        RelativeFM.Spaces.IsPseudoCoherent (AlgebraicGeometry.Space.representedSpace T₀)
           ((RelativeFM.Spaces.push (RelativeFM.SpacesVerified.Lemma65.residueRep T₀ p).hom).obj
             (RelativeFM.Spaces.BoxGeneration.unitD (RelativeFM.SpacesVerified.Lemma65.residueRep T₀ p).space))
 @RelativeFM.SpacesVerified.Lemma65.perf_iff_forall_dbCoh_tensorObj_push_residueRep : ∀
@@ -3243,12 +3154,12 @@ RelativeFM.SpacesVerified.Duality.isIso_rho_app_of_isProper_comp_nonVacuity : �
   B.Contains (⊤_ AlgebraicGeometry.Scheme) →
     ∀ (T₀ : AlgebraicGeometry.BigFppfOver B S hS)
       [AlgebraicGeometry.IsNoetherian ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀)]
-      {E : RelativeFM.Spaces.D B S hS (RelativeFM.Spaces.Supported.representedSpace T₀)},
-      RelativeFM.Spaces.DbCoh (RelativeFM.Spaces.Supported.representedSpace T₀) E →
-        (RelativeFM.Spaces.Perf (RelativeFM.Spaces.Supported.representedSpace T₀) E ↔
+      {E : RelativeFM.Spaces.D B S hS (AlgebraicGeometry.Space.representedSpace T₀)},
+      RelativeFM.Spaces.DbCoh (AlgebraicGeometry.Space.representedSpace T₀) E →
+        (RelativeFM.Spaces.Perf (AlgebraicGeometry.Space.representedSpace T₀) E ↔
           ∀ (p : ↥((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀)),
             IsClosed {p} →
-              RelativeFM.Spaces.DbCoh (RelativeFM.Spaces.Supported.representedSpace T₀)
+              RelativeFM.Spaces.DbCoh (AlgebraicGeometry.Space.representedSpace T₀)
                 (RelativeFM.Spaces.tensorObj E
                   ((RelativeFM.Spaces.push (RelativeFM.SpacesVerified.Lemma65.residueRep T₀ p).hom).obj
                     (RelativeFM.Spaces.BoxGeneration.unitD (RelativeFM.SpacesVerified.Lemma65.residueRep T₀ p).space))))
@@ -3257,7 +3168,7 @@ RelativeFM.SpacesVerified.Duality.isIso_rho_app_of_isProper_comp_nonVacuity : �
   [AlgebraicGeometry.IsNoetherian S],
   ∃ T₀,
     AlgebraicGeometry.IsNoetherian ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) ∧
-      RelativeFM.Spaces.DbCoh (RelativeFM.Spaces.Supported.representedSpace T₀) 0
+      RelativeFM.Spaces.DbCoh (AlgebraicGeometry.Space.representedSpace T₀) 0
 @RelativeFM.Spaces.Mates.exactPairingDqc : {B : AlgebraicGeometry.BigFppfSite} →
   {S : AlgebraicGeometry.Scheme} →
     {hS : B.Contains S} →
@@ -3281,10 +3192,10 @@ RelativeFM.SpacesVerified.Duality.isIso_rho_app_of_isProper_comp_nonVacuity : �
   (hZ : B.Contains (⊤_ AlgebraicGeometry.Scheme)) (T₀ : AlgebraicGeometry.BigFppfOver B S hS),
   AlgebraicGeometry.IsAffine ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T₀) →
     RelativeFM.Spaces.Duality.IsQcqsHom hZ
-        (CategoryTheory.CategoryStruct.id (RelativeFM.Spaces.Supported.representedSpace T₀)) ∧
-      (∃ Q, Nonempty ((RelativeFM.Spaces.Dqc (RelativeFM.Spaces.Supported.representedSpace T₀)).ι ⊣ Q)) ∧
-        RelativeFM.Spaces.Perf (RelativeFM.Spaces.Supported.representedSpace T₀)
-          (RelativeFM.Spaces.zeroQc (RelativeFM.Spaces.Supported.representedSpace T₀)).obj
+        (CategoryTheory.CategoryStruct.id (AlgebraicGeometry.Space.representedSpace T₀)) ∧
+      (∃ Q, Nonempty ((RelativeFM.Spaces.Dqc (AlgebraicGeometry.Space.representedSpace T₀)).ι ⊣ Q)) ∧
+        RelativeFM.Spaces.Perf (AlgebraicGeometry.Space.representedSpace T₀)
+          (RelativeFM.Spaces.zeroQc (AlgebraicGeometry.Space.representedSpace T₀)).obj
 @RelativeFM.SpacesVerified.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_unconditional : ∀
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ AlgebraicGeometry.Scheme)} {Y X : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X)
@@ -6211,7 +6122,8 @@ RelativeFM.SpacesVerified.isRelativelyPerfect_of_isQuasiPerfect : ∀ (B : Algeb
                                         RelativeFM.Spaces.Statements.EllipticFibrationAutoequivalenceStatement B S hS
 @RelativeFM.Spaces.LP26.satisfiesWA_of_qcqs : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S}
-  [inst : ∀ (Y : AlgebraicGeometry.AlgebraicSpaces B S hS), (RelativeFM.Spaces.Supported.qcohDerived Y).IsTriangulated]
+  [inst :
+    ∀ (Y : AlgebraicGeometry.AlgebraicSpaces B S hS), (AlgebraicGeometry.Space.QcohDerived B S hS Y).IsTriangulated]
   [inst_1 :
     ∀ (Y : AlgebraicGeometry.AlgebraicSpaces B S hS) (T : Set (AlgebraicGeometry.Space.points B S hS Y.obj)),
       CategoryTheory.ObjectProperty.IsTriangulated (AlgebraicGeometry.Space.CohomologySupportedOn B S hS Y.obj ⋯ T)]
@@ -6220,7 +6132,8 @@ RelativeFM.SpacesVerified.isRelativelyPerfect_of_isQuasiPerfect : ∀ (B : Algeb
     AlgebraicGeometry.Space.IsAbsolutelyQuasiSeparated B S hS hZ X.obj → RelativeFM.Spaces.LP26.SatisfiesWA X
 @RelativeFM.Spaces.LP26.satisfiesPaperWA_dqc_of_qcqs : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
-  [inst : ∀ (Y : AlgebraicGeometry.AlgebraicSpaces B S hS), (RelativeFM.Spaces.Supported.qcohDerived Y).IsTriangulated]
+  [inst :
+    ∀ (Y : AlgebraicGeometry.AlgebraicSpaces B S hS), (AlgebraicGeometry.Space.QcohDerived B S hS Y).IsTriangulated]
   [∀ (Y : AlgebraicGeometry.AlgebraicSpaces B S hS) (T : Set (AlgebraicGeometry.Space.points B S hS Y.obj)),
       CategoryTheory.ObjectProperty.IsTriangulated (AlgebraicGeometry.Space.CohomologySupportedOn B S hS Y.obj ⋯ T)]
   (hZ : B.Contains (⊤_ AlgebraicGeometry.Scheme)) (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
@@ -6352,18 +6265,6 @@ RelativeFM.SpacesVerified.isRelativelyPerfect_of_isQuasiPerfect : ∀ (B : Algeb
 'RelativeFM.SpacesVerified.nonVacuity_detectsBelowUniformly_affine_unconditional' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-'RelativeFM.Spaces.Supported.koszulSp_eq_koszul' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.Spaces.Supported.vanishesWhereUnitSp_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.Spaces.Supported.unitLocusSieveSp_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.Spaces.Supported.exists_pow_smul_eq_zero_of_koszulSp' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
-'RelativeFM.Spaces.Supported.isZero_homology_of_hom_koszulSp_eq_zero' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
-'RelativeFM.Spaces.Supported.qcohDerived_koszulSp' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.Spaces.Supported.isCompactObject_koszulSp' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.Spaces.Supported.isZero_restrictSnd_koszulSp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RelativeFM.SpacesVerified.supportedDetectsBelowStatement_unconditional' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]

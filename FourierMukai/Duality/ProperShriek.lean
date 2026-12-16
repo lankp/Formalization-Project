@@ -112,8 +112,8 @@ theorem hom_push_eq_zero
   have hsq := (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset B S hS) X.2
     (openSubspaceOfPoints B S hS X.1 W) hUo hVo.1
     (openSubspaceOfPoints B S hS X.1 Wᶜ).ι hVo.2 (by rw [hrU, hrV])
-  let v := edsEtaleMap hsq
-  let adjv := etaleDerivedModuleAdjunction B S hS v (isEtale_edsEtaleMap hsq)
+  let v := edsEtaleHom B S hS hsq
+  let adjv := etaleDerivedModuleAdjunction B S hS v (isEtale_edsEtaleHom B S hS hsq)
   have hη : IsIso (adjv.unit.app N) :=
     AlgebraicGeometry.Space.isIso_unit_derivedRestrict_of_cohomologySupportedOn B S hS hsq adjv N
       (by rwa [edsComplementPoints, hrU])
@@ -128,14 +128,17 @@ theorem hom_push_eq_zero
       rw [hrV]
       exact disjoint_compl_left)
   have h0' : IsZero ((etaleModulePullback.{u, u} B S hS v
-      (isEtale_edsEtaleMap hsq)).mapDerivedCategory.obj ((push j).obj M)) :=
+      (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory.obj ((push j).obj M)) :=
     h0.of_iso ((smallEtaleDerivedModulePullbackIsoEtale B S hS v _).app _).symm
   have hcomp : φ ≫ adjv.unit.app N = 0 ≫ adjv.unit.app N := by
     have e1 := homEquiv_map_eq adjv φ
     have e2 := homEquiv_map_eq adjv (0 : (push j).obj M ⟶ N)
-    have e3 : (etaleModulePullback.{u, u} B S hS v (isEtale_edsEtaleMap hsq)).mapDerivedCategory.map
-        φ = (etaleModulePullback.{u, u} B S hS v (isEtale_edsEtaleMap hsq)).mapDerivedCategory.map
-          (0 : (push j).obj M ⟶ N) := h0'.eq_of_src _ _
+    have e3 : (etaleModulePullback.{u, u} B S hS v
+        (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory.map φ =
+      (etaleModulePullback.{u, u} B S hS v
+        (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory.map
+        (0 : (push j).obj M ⟶ N) :=
+      h0'.eq_of_src _ _
     rw [e3] at e1
     exact e1.symm.trans e2
   exact (Iso.cancel_iso_hom_right φ 0 (@asIso _ _ _ _ _ hη)).1 hcomp

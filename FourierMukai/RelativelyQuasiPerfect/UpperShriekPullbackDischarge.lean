@@ -103,12 +103,12 @@ inputs
 proved). -/
 theorem isIso_tensorComparisonQc_of_perf_nonVacuity_unconditional (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    IsQcqsHom hZ (𝟙 (Supported.representedSpace T₀)) ∧
-      (∃ Q : D B S hS (Supported.representedSpace T₀) ⥤
-          (Spaces.Dqc (Supported.representedSpace T₀)).FullSubcategory,
-        Nonempty ((Spaces.Dqc (Supported.representedSpace T₀)).ι ⊣ Q)) ∧
-      Spaces.Perf (Supported.representedSpace T₀)
-        (RelativeFM.Spaces.zeroQc (Supported.representedSpace T₀)).obj :=
+    IsQcqsHom hZ (𝟙 (Space.representedSpace T₀)) ∧
+      (∃ Q : D B S hS (Space.representedSpace T₀) ⥤
+          (Spaces.Dqc (Space.representedSpace T₀)).FullSubcategory,
+        Nonempty ((Spaces.Dqc (Space.representedSpace T₀)).ι ⊣ Q)) ∧
+      Spaces.Perf (Space.representedSpace T₀)
+        (RelativeFM.Spaces.zeroQc (Space.representedSpace T₀)).obj :=
   QuasiPerfectRest.isIso_tensorComparisonQc_of_perf_nonVacuity
     (isQuasiCompactOfIsIso B S hS) hZ T₀ hT₀
 

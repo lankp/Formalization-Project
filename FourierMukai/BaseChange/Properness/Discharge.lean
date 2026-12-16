@@ -156,7 +156,7 @@ theorem exists_isGE_iff_hom_shift_eq_zero_unconditional (X : AlgebraicSpaces B S
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) {T : Set (points B S hS X.1)}
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (G : DqcZ X T) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G) (E : DqcZ X T) :
-    (∃ a : ℤ, (stdT X T).IsGE E a) ↔
+    (∃ a : ℤ, (LP26.standardTStructure X T).IsGE E a) ↔
       ∃ i : ℤ, 0 ≤ i ∧ ∀ t : ℤ, i ≤ t → ∀ f : G⟦t⟧ ⟶ E, f = 0 :=
   exists_isGE_iff_hom_shift_eq_zero X T
     hXqc hZ hXqs hT hTc G hGc hGg E
@@ -172,7 +172,7 @@ theorem exists_isLE_iff_hom_shift_neg_eq_zero_unconditional (X : AlgebraicSpaces
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (G : DqcZ X Set.univ) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G)
     (E : DqcZ X Set.univ) :
-    (∃ b : ℤ, (stdT X Set.univ).IsLE E b) ↔
+    (∃ b : ℤ, (LP26.standardTStructure X Set.univ).IsLE E b) ↔
       ∃ i : ℤ, 0 ≤ i ∧ ∀ t : ℤ, i ≤ t → ∀ f : G⟦-t⟧ ⟶ E, f = 0 :=
   exists_isLE_iff_hom_shift_neg_eq_zero X (tag0GFH B S hS)
       hXqc hZ

@@ -83,7 +83,7 @@ equivalence class.  Proof: the Koszul argument (module docstring), not Neeman's.
 @[paper Nee24 "3.2" "(iii), affine, by Koszul complexes"]
 theorem stdInPreferredClass_of_isAffineSpace
     (hZ : B.Contains (⊤_ Scheme.{u})) (Y : AlgebraicSpaces B S hS)
-    [(qcohDerived Y).IsTriangulated] (hYa : IsAffineSpace B S hS Y.1)
+    [(QcohDerived B S hS Y).IsTriangulated] (hYa : IsAffineSpace B S hS Y.1)
     (T : Set (points B S hS Y.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) : StdInPreferredClass Y T := by
@@ -97,13 +97,13 @@ theorem stdInPreferredClass_of_isAffineSpace
       exact hTc)
   have hTqc : IsQuasiCompact B S hS O.1.ι :=
     isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hOqc O.1.ι
-  exact tStructureEquivalent_stdT Y hYqc hZ hYqs T hT hTc G hGc hGg tG htG
+  exact tStructureEquivalent_standardTStructure Y hYqc hZ hYqs T hT hTc G hGc hGg tG htG
 
 /-- An affine algebraic space satisfies P.E.C. (Neeman 2024, Theorem 3.2 (iii);
 `stdInPreferredClass_of_isAffineSpace`). -/
 theorem pec_of_isAffineSpace
     (hZ : B.Contains (⊤_ Scheme.{u})) (Y : AlgebraicSpaces B S hS)
-    [(qcohDerived Y).IsTriangulated]
+    [(QcohDerived B S hS Y).IsTriangulated]
     [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
     (hYa : IsAffineSpace B S hS Y.1) : PEC Y :=
   pec_of_forall_isClosed hYa.isQuasiCompactSpace fun T hT hTc =>
@@ -116,7 +116,7 @@ theorem pec_of_isAffineSpace
 object of `D_{qc,T}(Y)` has cohomology sheaves with empty support (Stacks 04K5,
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`). -/
 theorem pec_of_isEmpty (Y : AlgebraicSpaces B S hS)
-    [(qcohDerived Y).IsTriangulated]
+    [(QcohDerived B S hS Y).IsTriangulated]
     [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
     (h : IsEmpty (points B S hS Y.1)) : PEC Y := by
   intro U j _ _ G _ _ tG _
@@ -130,7 +130,7 @@ theorem pec_of_isEmpty (Y : AlgebraicSpaces B S hS)
     have : E.obj.obj.IsGE 1 := (DerivedCategory.isGE_iff _ _).2 fun i _ => hH i
     exact DerivedCategory.TStructure.t.isZero E.obj.obj 0 1
   exact ⟨1, one_pos, fun E _ => (tG.isLE_of_isZero (hz E) 0).le,
-    fun E _ => ((stdT Y _).isLE_of_isZero (hz E) 1).le⟩
+    fun E _ => ((LP26.standardTStructure Y _).isLE_of_isZero (hz E) 1).le⟩
 
 /-! ### Lemma A.9 -/
 
@@ -139,7 +139,7 @@ section LemmaA9
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
 
-variable [∀ Y : AlgebraicSpaces B S hS, (qcohDerived Y).IsTriangulated]
+variable [∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated]
   [∀ (Y : AlgebraicSpaces B S hS) T,
     ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
 
@@ -231,16 +231,16 @@ theorem pec_of_qcqs
         (Subfunctor.range (Subfunctor.homOfLe hle)).toFunctor :=
       isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hsq.isOpenSubspace.1
         (qsSub W₂ hW₂.1) (isQuasiSeparated_of_mono' (Subfunctor.range (Subfunctor.homOfLe hle)).ι)
-    have hU : PEC (edsOpenSpace hsq) :=
+    have hU : PEC (edsOpen B S hS hsq) :=
       pec_of_iso
         h08IR hTorFlat hTorSymm
-        hZ (X := ⟨W₁.toFunctor, hW₁.1⟩) (Y := edsOpenSpace hsq) eU hqc₁
+        hZ (X := ⟨W₁.toFunctor, hW₁.1⟩) (Y := edsOpen B S hS hsq) eU hqc₁
         (qsSub W₁ hW₁.1) hUqc hUqs (hP₁ hW₁ hqc₁)
     -- the affine étale part (Neeman 2024, Theorem 3.2 (iii))
-    have hVa : IsAffineSpace B S hS (edsEtaleSpace hsq).1 := hVaff
-    have hY : PEC (edsEtaleSpace hsq) :=
+    have hVa : IsAffineSpace B S hS (edsEtale B S hS hsq).1 := hVaff
+    have hY : PEC (edsEtale B S hS hsq) :=
       pec_of_isAffineSpace hZ
-        (edsEtaleSpace hsq) hVa
+        (edsEtale B S hS hsq) hVa
     exact pec_of_isElementaryDistinguishedSquare
       h08IR hTorFlat hTorSymm
       hZ (X := X₂) hsq hqc₂ (qsSub W₂ hW₂.1) hUqc hUqs hVa.isQuasiCompactSpace

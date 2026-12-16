@@ -159,8 +159,8 @@ quasi-compact and quasi-separated, `𝟙_X` is a quasi-compact open immersion an
 with empty complement, and `D_{qc,W}(X)` has a compact generator (Stacks 0AEC, 0AED). -/
 theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization_nonVacuity
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
-    (X : AlgebraicSpaces B S hS) (hX : X = Supported.representedSpace T₀)
-    [(qcohDerived X).IsTriangulated]
+    (X : AlgebraicSpaces B S hS) (hX : X = Space.representedSpace T₀)
+    [(QcohDerived B S hS X).IsTriangulated]
     [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)] :
     IsQuasiCompactSpace B S hS X.1 ∧ IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1 ∧
       IsOpenImmersion B S hS (𝟙 X : X ⟶ X).hom ∧ IsQuasiCompact B S hS (𝟙 X : X ⟶ X).hom ∧
@@ -181,7 +181,7 @@ theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization_nonVacui
 `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`). -/
 theorem nonVacuity_instances_all
     (X : AlgebraicSpaces B S hS) :
-    (qcohDerived X).IsTriangulated ∧
+    (QcohDerived B S hS X).IsTriangulated ∧
       ∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T) :=
   ⟨isTriangulated_qcohDerived X, fun T => isTriangulated_support X T⟩
 
@@ -203,29 +203,29 @@ quasi-compact and quasi-separated, and P.E.C. for `U` and `Y`, which are affine
 (`pec_of_isAffineSpace`). -/
 theorem pec_of_isElementaryDistinguishedSquare_nonVacuity
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    ∃ hsq : IsElementaryDistinguishedSquare B S hS (Supported.representedSpace T₀).2
-        (⊤ : Subfunctor (Supported.representedSpace T₀).1) (⊤ : Subfunctor
-          (Supported.representedSpace T₀).1).ι,
-      IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1 ∧
-        IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Supported.representedSpace T₀).1 ∧
-        IsQuasiCompactSpace B S hS (⊤ : Subfunctor (Supported.representedSpace T₀).1).toFunctor ∧
+    ∃ hsq : IsElementaryDistinguishedSquare B S hS (Space.representedSpace T₀).2
+        (⊤ : Subfunctor (Space.representedSpace T₀).1) (⊤ : Subfunctor
+          (Space.representedSpace T₀).1).ι,
+      IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1 ∧
+        IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Space.representedSpace T₀).1 ∧
+        IsQuasiCompactSpace B S hS (⊤ : Subfunctor (Space.representedSpace T₀).1).toFunctor ∧
         IsAbsolutelyQuasiSeparated B S hS B.contains_terminal
-          (⊤ : Subfunctor (Supported.representedSpace T₀).1).toFunctor ∧
-        ∀ [(qcohDerived (edsOpenSpace hsq)).IsTriangulated]
+          (⊤ : Subfunctor (Space.representedSpace T₀).1).toFunctor ∧
+        ∀ [(QcohDerived B S hS (edsOpen B S hS hsq)).IsTriangulated]
           [∀ T, ObjectProperty.IsTriangulated
-            (CohomologySupportedOn B S hS (edsOpenSpace hsq).1 (edsOpenSpace hsq).2 T)]
-          [(qcohDerived (edsEtaleSpace hsq)).IsTriangulated]
+            (CohomologySupportedOn B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2 T)]
+          [(QcohDerived B S hS (edsEtale B S hS hsq)).IsTriangulated]
           [∀ T, ObjectProperty.IsTriangulated
-            (CohomologySupportedOn B S hS (edsEtaleSpace hsq).1 (edsEtaleSpace hsq).2 T)],
-          PEC (edsOpenSpace hsq) ∧ PEC (edsEtaleSpace hsq) := by
+            (CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 T)],
+          PEC (edsOpen B S hS hsq) ∧ PEC (edsEtale B S hS hsq) := by
   obtain ⟨hsq, -, -, -, -, hXqs, hUqc, hUqs, -, -⟩ :=
     isIso_edsAdj_unit_counit_and_tExact_nonVacuity T₀ hT₀
   obtain ⟨hXqc, -, -, -⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
-  have hTa : IsAffineSpace B S hS (⊤ : Subfunctor (Supported.representedSpace T₀).1).toFunctor :=
-    ⟨T₀, hT₀, ⟨asIso (⊤ : Subfunctor (Supported.representedSpace T₀).1).ι⟩⟩
+  have hTa : IsAffineSpace B S hS (⊤ : Subfunctor (Space.representedSpace T₀).1).toFunctor :=
+    ⟨T₀, hT₀, ⟨asIso (⊤ : Subfunctor (Space.representedSpace T₀).1).ι⟩⟩
   refine ⟨hsq, hXqc, hXqs, hUqc, hUqs, fun {_ _ _ _} => ⟨?_, ?_⟩⟩
-  · exact pec_of_isAffineSpace B.contains_terminal (edsOpenSpace hsq) hTa
-  · exact pec_of_isAffineSpace B.contains_terminal (edsEtaleSpace hsq) hTa
+  · exact pec_of_isAffineSpace B.contains_terminal (edsOpen B S hS hsq) hTa
+  · exact pec_of_isAffineSpace B.contains_terminal (edsEtale B S hS hsq) hTa
 
 end Spaces
 

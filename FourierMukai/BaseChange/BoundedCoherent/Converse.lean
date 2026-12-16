@@ -106,7 +106,8 @@ open RelativeFM.Spaces.Supported RelativeWeakApprox
 
 /-- Maps out of a shift, read through the inclusion `ιZ : D_{qc,T}(X) ⥤ D(𝒪_X)`: every map
 `H[n] ⟶ Y` in `D_{qc,T}(X)` is zero iff every map `(ιZ H)[n] ⟶ ιZ Y` in `D(𝒪_X)` is zero. -/
-theorem forall_shift_hom_eq_zero_iff (X : AlgebraicSpaces B S hS) [(qcohDerived X).IsTriangulated]
+theorem forall_shift_hom_eq_zero_iff (X : AlgebraicSpaces B S hS)
+    [(QcohDerived B S hS X).IsTriangulated]
     (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (H Y : DqcZ X T) (n : ℤ) :
@@ -137,7 +138,8 @@ theorem exists_isGE_iff_forall_shift_hom_eq_zero :
   let G' : DqcZ X Set.univ := ⟨G, fun _ => Set.subset_univ _⟩
   let E' : DqcZ X Set.univ := ⟨⟨E, hE⟩, fun _ => Set.subset_univ _⟩
   have hGc : IsCompactObject.{u} G' :=
-    (isCompactObject_iff_isCompactObject_obj (qcSupportedOn X Set.univ).ι G').2 hG.1
+    (isCompactObject_iff_isCompactObject_obj (quasicoherentDerivedSupportedOn X Set.univ).ι
+      G').2 hG.1
   have hGg : IsPaperGenerator G' := by
     intro F hF
     have h0 : IsZero ((ιZ X Set.univ).obj F) :=
@@ -146,8 +148,8 @@ theorem exists_isGE_iff_forall_shift_hom_eq_zero :
   have key := Properness.exists_isGE_iff_hom_shift_eq_zero X Set.univ hXqc hZ
       hXqs isClosed_univ
     (by rw [Set.compl_univ]; exact isCompact_empty) G' hGc hGg E'
-  have hge : (∃ a : ℤ, E.IsGE a) ↔ ∃ a : ℤ, (stdT X Set.univ).IsGE E' a :=
-    exists_congr fun a => (stdT_isGE_iff X Set.univ E' a).symm
+  have hge : (∃ a : ℤ, E.IsGE a) ↔ ∃ a : ℤ, (LP26.standardTStructure X Set.univ).IsGE E' a :=
+    exists_congr fun a => (LP26.standardTStructure_isGE_iff X Set.univ E' a).symm
   rw [hge, key]
   exact exists_congr fun i => and_congr Iff.rfl (forall_congr' fun t =>
     imp_congr Iff.rfl (forall_shift_hom_eq_zero_iff X Set.univ G' E' t))

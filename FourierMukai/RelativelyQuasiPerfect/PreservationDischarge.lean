@@ -143,12 +143,12 @@ proved). -/
 theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf_unconditional_nonVacuity (hZ : B.Contains (⊤_
     Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    ∃ (_ : IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1)
-      (_ : IsAbsolutelyQuasiSeparated B S hS hZ (Supported.representedSpace T₀).1),
-      IsQcqsHom hZ (𝟙 (Supported.representedSpace T₀)) ∧
-      IsQuasiPerfect (𝟙 (Supported.representedSpace T₀)) 0 ∧
-      IsPseudoCoherent (Supported.representedSpace T₀) 0 ∧
-      Spaces.Perf (Supported.representedSpace T₀) (zeroQc (Supported.representedSpace T₀)).obj :=
+    ∃ (_ : IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1)
+      (_ : IsAbsolutelyQuasiSeparated B S hS hZ (Space.representedSpace T₀).1),
+      IsQcqsHom hZ (𝟙 (Space.representedSpace T₀)) ∧
+      IsQuasiPerfect (𝟙 (Space.representedSpace T₀)) 0 ∧
+      IsPseudoCoherent (Space.representedSpace T₀) 0 ∧
+      Spaces.Perf (Space.representedSpace T₀) (zeroQc (Space.representedSpace T₀)).obj :=
   isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity
       (isQuasiCompactOfIsIso B S hS) hZ T₀
     hT₀
@@ -161,13 +161,13 @@ with its inputs proved). -/
 theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_unconditional_nonVacuity (hZ :
     B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    ∃ (_ : IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1)
-      (_ : IsAbsolutelyQuasiSeparated B S hS hZ (Supported.representedSpace T₀).1),
-      IsQcqsHom hZ (𝟙 (Supported.representedSpace T₀)) ∧
-      (∃ Q : D B S hS (Supported.representedSpace T₀) ⥤
-          (Spaces.Dqc (Supported.representedSpace T₀)).FullSubcategory,
-        Nonempty ((Spaces.Dqc (Supported.representedSpace T₀)).ι ⊣ Q)) ∧
-      Spaces.Dqc (Supported.representedSpace T₀) 0 :=
+    ∃ (_ : IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1)
+      (_ : IsAbsolutelyQuasiSeparated B S hS hZ (Space.representedSpace T₀).1),
+      IsQcqsHom hZ (𝟙 (Space.representedSpace T₀)) ∧
+      (∃ Q : D B S hS (Space.representedSpace T₀) ⥤
+          (Spaces.Dqc (Space.representedSpace T₀)).FullSubcategory,
+        Nonempty ((Spaces.Dqc (Space.representedSpace T₀)).ι ⊣ Q)) ∧
+      Spaces.Dqc (Space.representedSpace T₀) 0 :=
   isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity
       (isQuasiCompactOfIsIso B S hS)
     hZ T₀ hT₀

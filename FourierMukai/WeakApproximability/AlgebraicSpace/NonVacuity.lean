@@ -69,10 +69,10 @@ quasi-separated), `D_qc(X)` has a compact object `G`, and
 `exists_hom_obj_shift_eq_zero_of_isCompactObject` gives `Hom(G, G[n]) = 0` for `n ≫ 0`. -/
 theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_nonVacuity
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Supported.representedSpace T₀).1 ∧
-      ∃ G : Space.QuasicoherentDerivedCategory.{u, u} B S hS (Supported.representedSpace T₀).1
-          (Supported.representedSpace T₀).2,
+    IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1 ∧
+      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Space.representedSpace T₀).1 ∧
+      ∃ G : Space.QuasicoherentDerivedCategory.{u, u} B S hS (Space.representedSpace T₀).1
+          (Space.representedSpace T₀).2,
         IsCompactObject.{u} G ∧
           ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G.obj ⟶ G.obj⟦n⟧, f = 0 := by
   obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
@@ -88,7 +88,7 @@ Stacks 06UQ and `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`. 
 theorem isTriangulated_qcohDerived_and_cohomologySupportedOn
     (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1)) :
-    (qcohDerived X).IsTriangulated ∧
+    (QcohDerived B S hS X).IsTriangulated ∧
       ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T) :=
   ⟨isTriangulated_qcohDerived _, isTriangulated_support _ _⟩
 
@@ -98,14 +98,14 @@ theorem push_of_isOpenImmersion_nonVacuity
     (h08IR : Mates.Tag08IRInput B S hS) (hTorFlat : Mates.TorIndependentOfFlatInput B S hS)
     (hTorSymm : Mates.TorIndependentSymmInput B S hS)
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    ∃ j : Supported.representedSpace T₀ ⟶ Supported.representedSpace T₀,
+    ∃ j : Space.representedSpace T₀ ⟶ Space.representedSpace T₀,
       IsOpenImmersion B S hS j.hom ∧ IsQuasiCompact B S hS j.hom ∧
-      IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1 ∧
-      ∃ r : ℤ, 0 ≤ r ∧ ∀ E : D B S hS (Supported.representedSpace T₀), Dqc _ E → E.IsLE 0 →
+      IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1 ∧
+      ∃ r : ℤ, 0 ≤ r ∧ ∀ E : D B S hS (Space.representedSpace T₀), Dqc _ E → E.IsLE 0 →
         ((push j).obj E).IsLE r := by
-  let j : Supported.representedSpace T₀ ⟶ Supported.representedSpace T₀ := 𝟙 _
-  have hj : IsOpenImmersion B S hS j.hom := isOpenImmersion_id (Supported.representedSpace T₀)
-  have hjqc : IsQuasiCompact B S hS j.hom := isQuasiCompact_of_isIso' (𝟙 (Supported.representedSpace
+  let j : Space.representedSpace T₀ ⟶ Space.representedSpace T₀ := 𝟙 _
+  have hj : IsOpenImmersion B S hS j.hom := isOpenImmersion_id (Space.representedSpace T₀)
+  have hjqc : IsQuasiCompact B S hS j.hom := isQuasiCompact_of_isIso' (𝟙 (Space.representedSpace
     T₀).1)
   have hX := isQuasiCompact_yoneda_of_compact B S hS T₀ inferInstance
   exact ⟨j, hj, hjqc, hX,

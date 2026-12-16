@@ -120,7 +120,7 @@ abbrev spPullback {Y₁ Y₂ T : Sp B S hS hZ} (f₁ : Y₁ ⟶ T) (f₂ : Y₂ 
 /-- An affine object of the site represents an object of `Sp`. -/
 theorem isQcqs_representedSpace (T₀ : BigFppfOver B S hS)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    IsQcqs hZ (Supported.representedSpace T₀) :=
+    IsQcqs hZ (Space.representedSpace T₀) :=
   have h := Supported.nonVacuity_affine_univ hZ T₀ hT₀
   ⟨h.1, h.2.1⟩
 
@@ -142,18 +142,18 @@ theorem isSeparated_of_isPullback {P X Y Z : AlgebraicSpaces B S hS}
 /-- An affine étale surjective chart of an object of `Sp` (Stacks 03H0), as a morphism of `Sp`. -/
 theorem exists_chart (X : Sp B S hS hZ) :
     ∃ (U₀ : BigFppfOver B S hS) (hU₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj U₀))
-      (u : (⟨Supported.representedSpace U₀, isQcqs_representedSpace hZ U₀ hU₀⟩ :
+      (u : (⟨Space.representedSpace U₀, isQcqs_representedSpace hZ U₀ hU₀⟩ :
         Sp B S hS hZ) ⟶ X),
       IsEtale B S hS u.hom.hom ∧ IsSurjective B S hS u.hom.hom := by
   obtain ⟨U₀, u, hU₀, het, hsurj⟩ := RelPerfect.exists_affine_etale_chart X.obj X.property.1
   exact ⟨U₀, hU₀, ObjectProperty.homMk u, het, hsurj⟩
 
 /-- A morphism of `Sp` between represented spaces comes from a morphism of the site (Yoneda). -/
-theorem exists_yoneda_map {U₀ W₀ : BigFppfOver B S hS} {hU : IsQcqs hZ (Supported.representedSpace
+theorem exists_yoneda_map {U₀ W₀ : BigFppfOver B S hS} {hU : IsQcqs hZ (Space.representedSpace
   U₀)}
-    {hW : IsQcqs hZ (Supported.representedSpace W₀)}
-    (f : (⟨Supported.representedSpace U₀, hU⟩ : Sp B S hS hZ) ⟶
-      ⟨Supported.representedSpace W₀, hW⟩) :
+    {hW : IsQcqs hZ (Space.representedSpace W₀)}
+    (f : (⟨Space.representedSpace U₀, hU⟩ : Sp B S hS hZ) ⟶
+      ⟨Space.representedSpace W₀, hW⟩) :
     ∃ uw : U₀ ⟶ W₀, f.hom.hom = yoneda.map uw :=
   ⟨Yoneda.fullyFaithful.preimage f.hom.hom, (Yoneda.fullyFaithful.map_preimage _).symm⟩
 
@@ -172,12 +172,12 @@ theorem charts_unconditional :
   -- 2. `PX = X ×_Z W`, `PY = Z' ×_Z W`
   let PX := spPullback hZ p c
   let s : PX ⟶ X := ObjectProperty.homMk (pullback.fst p.hom c.hom)
-  let pW : PX ⟶ ⟨Supported.representedSpace W₀, hW⟩ :=
+  let pW : PX ⟶ ⟨Space.representedSpace W₀, hW⟩ :=
     ObjectProperty.homMk (pullback.snd p.hom c.hom)
   have sqX : IsPullback s.hom pW.hom p.hom c.hom := IsPullback.of_hasPullback p.hom c.hom
   let PY := spPullback hZ q c
   let t : PY ⟶ Z' := ObjectProperty.homMk (pullback.fst q.hom c.hom)
-  let qW : PY ⟶ ⟨Supported.representedSpace W₀, hW⟩ :=
+  let qW : PY ⟶ ⟨Space.representedSpace W₀, hW⟩ :=
     ObjectProperty.homMk (pullback.snd q.hom c.hom)
   have sqY : IsPullback t.hom qW.hom q.hom c.hom := IsPullback.of_hasPullback q.hom c.hom
   -- `XW = X' ×_{Z'} PY`

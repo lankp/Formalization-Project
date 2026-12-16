@@ -8,7 +8,7 @@ Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result 
 
 | manuscript | P | C | H | T | D | N | — | total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| GL26 | 142 | 0 | 0 | 0 | 21 | 6 | 22 | 191 |
+| GL26 | 146 | 0 | 0 | 0 | 21 | 6 | 18 | 191 |
 | LP26 | 20 | 0 | 0 | 0 | 5 | 0 | 0 | 25 |
 
 | code | meaning |
@@ -66,14 +66,14 @@ What separates the code from `AGENTS.md`, counted from the Lean sources of `Four
 | definitions `…Input`, `…Inputs` and `…Statement` | 95 |
 | declarations `…_unconditional` | 158 |
 | `erw` | 28 |
-| `abbrev` | 233 |
+| `abbrev` | 227 |
 | `scripts/gates-baseline.txt`: `allowUnsafeReducibility` (files, findings) | 7, 11 |
 | `scripts/gates-baseline.txt`: `backward-option` (files, findings) | 21, 61 |
-| `scripts/gates-baseline.txt`: `header` (files, findings) | 499, 499 |
+| `scripts/gates-baseline.txt`: `header` (files, findings) | 498, 498 |
 | `scripts/gates-baseline.txt`: `maxHeartbeats` (files, findings) | 10, 20 |
 | `scripts/gates-baseline.txt`: `module-docstring` (files, findings) | 15, 15 |
 | `scripts/gates-baseline.txt`: `warning:linter.unusedVariables` (files, findings) | 2, 2 |
-| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 114, 268 |
+| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 115, 269 |
 | `scripts/nolints.json`: findings of `runLinter` | 65 |
 | `scripts/nolints-style.txt`: exceptions of `lint-style` | 37 |
 
@@ -83,4 +83,4 @@ The end-to-end verification of the whole tree is reported in [`VERIFICATION_RUN.
 
 ## Size and `sorry`s
 
-520 Lean modules, 113,380 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).
+521 Lean modules, 113,183 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).

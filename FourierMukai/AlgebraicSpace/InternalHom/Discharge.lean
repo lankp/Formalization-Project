@@ -203,9 +203,9 @@ with 0CR4 and the quasi-separatedness of affine spaces proved): the spaces of
 `isIso_qcHomPullbackMap_coheratorAdj_of_perf_unconditional` exist. -/
 theorem exists_coherator_affine_unconditional (T₀ : BigFppfOver B S hS)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    ∃ Q : D B S hS (Supported.representedSpace T₀) ⥤
-        (Spaces.Dqc (Supported.representedSpace T₀)).FullSubcategory,
-      Nonempty ((Spaces.Dqc (Supported.representedSpace T₀)).ι ⊣ Q) :=
+    ∃ Q : D B S hS (Space.representedSpace T₀) ⥤
+        (Spaces.Dqc (Space.representedSpace T₀)).FullSubcategory,
+      Nonempty ((Spaces.Dqc (Space.representedSpace T₀)).ι ⊣ Q) :=
   exists_coherator_affine
     B.contains_terminal T₀ hT₀
 

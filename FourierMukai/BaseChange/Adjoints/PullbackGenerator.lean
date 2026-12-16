@@ -69,7 +69,7 @@ triangulated-subcategory instances as arguments (as in
 proves it (`isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom_unconditional`). -/
 def PullbackCompactGeneratorStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B S hS}
-    [(qcohDerived Y).IsTriangulated] [(qcohDerived X).IsTriangulated]
+    [(QcohDerived B S hS Y).IsTriangulated] [(QcohDerived B S hS X).IsTriangulated]
     [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
     [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)],
     IsQuasiCompactSpace B S hS Y.1 → IsAbsolutelyQuasiSeparated B S hS hZ Y.1 →

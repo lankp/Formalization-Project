@@ -40,7 +40,7 @@ groups (`approximable_iff_minusC`).  The replacement uses two bounds for the sta
   quasi-compact, is bounded above (`AlgebraicGeometry.Space.exists_isLE_of_isPerfect`);
 * there is `A` such that every `Y ∈ D_qc(X)` with `Hom(G[i], Y) = 0` for all `i ≥ 0` lies in
   `D^{≥ A}`: GL26 Lemma A.9 (`lem:preferred_eq_class`), in the uniform form
-  `Supported.detectsBelowUniformly_stdT_univ`.
+  `Supported.detectsBelowUniformly_standardTStructure_univ`.
 
 In `LP26.standardMinusC_iff_isPseudoCoherent`, Stacks 08HP (approximation by perfect complexes) is
 applied to `E` pseudo-coherent, as its statement requires; no object is assumed bounded below.  The
@@ -62,9 +62,10 @@ is the content of `approximable_iff_minusC`.
 ## Assumptions
 
 The tagged AxiomMath inputs of `LP26.standardMinusC_iff_isPseudoCoherent`, of
-`Supported.detectsBelowUniformly_stdT_univ` and of `BoxGeneration.exists_isCompactGeneratorQc`,
-together with `AlgebraicGeometry.Space.exists_isLE_of_isPerfect`, `Properness.Tag08IKInput` (08IK)
-and `Stacks.SheafOfModules.isCoherentOnSite_of_iso`; nothing else.
+`Supported.detectsBelowUniformly_standardTStructure_univ` and of
+`BoxGeneration.exists_isCompactGeneratorQc`, together with
+`AlgebraicGeometry.Space.exists_isLE_of_isPerfect`, `Properness.Tag08IKInput` (08IK) and
+`Stacks.SheafOfModules.isCoherentOnSite_of_iso`; nothing else.
 -/
 
 noncomputable section
@@ -97,7 +98,7 @@ is pseudo-coherent iff for every `n` there is a distinguished triangle `D → E 
 compact and `F[-n]` left orthogonal to `{Y | Hom(G[i], Y) = 0, i ≥ 0}`.  LP26 Lemma 5.9
 (`lem:characterize_T-_c`) and GL26 Lemma A.9 (`lem:preferred_eq_class`); the bounds used are
 `G ∈ D^{≤ b}` (`G` is perfect) and the uniform lower bound of Lemma A.9. -/
-theorem approximable_iff_isPseudoCoherent_univ [(qcohDerived X).IsTriangulated]
+theorem approximable_iff_isPseudoCoherent_univ [(QcohDerived B S hS X).IsTriangulated]
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 Set.univ)]
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (G : DqcZ X Set.univ) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G)
@@ -112,12 +113,12 @@ theorem approximable_iff_isPseudoCoherent_univ [(qcohDerived X).IsTriangulated]
   obtain ⟨b, hb⟩ := AlgebraicGeometry.Space.exists_isLE_of_isPerfect hXqc _ hGp
   have : (LP26.standardTStructure X Set.univ).IsLE G b :=
     (LP26.standardTStructure_isLE_iff X Set.univ G b).2 hb
-  obtain ⟨A, hA⟩ := detectsBelowUniformly_stdT_univ X hXqc hZ
+  obtain ⟨A, hA⟩ := detectsBelowUniformly_standardTStructure_univ X hXqc hZ
     hXqs G hGc hGg
   have hU : ∀ Y : DqcZ X Set.univ, genCoaisle G Y →
       (LP26.standardTStructure X Set.univ).IsGE Y A := fun Y hY =>
     (LP26.standardTStructure_isGE_iff X Set.univ Y A).2
-      ((stdT_isGE_iff X Set.univ Y A).1 (hA Y hY))
+      ((LP26.standardTStructure_isGE_iff X Set.univ Y A).1 (hA Y hY))
   exact (approximable_iff_minusC (LP26.standardTStructure X Set.univ) (b := b) hU _ E).trans
     (LP26.standardMinusC_iff_isPseudoCoherent X hZ hXqc hXqs Set.univ
       isClosed_univ hT E)
@@ -131,23 +132,25 @@ theorem approximable_iff_isPseudoCoherent [(Dqc X).IsTriangulated]
     (G : (Dqc X).FullSubcategory) (hG : IsCompactGeneratorQc G) (E : (Dqc X).FullSubcategory) :
     approximable G (fun D : (Dqc X).FullSubcategory => IsCompactObject.{u} D) E ↔
       IsPseudoCoherent X E.obj := by
-  have : (qcohDerived X).IsTriangulated := ‹(Dqc X).IsTriangulated›
+  have : (QcohDerived B S hS X).IsTriangulated := ‹(Dqc X).IsTriangulated›
   have := isTriangulated_support X Set.univ
   let G' : DqcZ X Set.univ := ⟨G, fun _ => Set.subset_univ _⟩
   let E' : DqcZ X Set.univ := ⟨E, fun _ => Set.subset_univ _⟩
   have hGc : IsCompactObject.{u} G' :=
-    (isCompactObject_iff_isCompactObject_obj (qcSupportedOn X Set.univ).ι G').2 hG.1
+    (isCompactObject_iff_isCompactObject_obj (quasicoherentDerivedSupportedOn X Set.univ).ι
+      G').2 hG.1
   have hGg : IsPaperGenerator G' := by
     intro F hF
     have h0 : IsZero ((ιZ X Set.univ).obj F) :=
       hG.2 _ F.obj.property fun n g =>
         (Dbcoh.forall_shift_hom_eq_zero_iff X Set.univ G' F n).1 (hF n) g
     exact IsZero.of_full_of_faithful_of_isZero (ιZ X Set.univ) F h0
-  have key := approximable_map_iff (qcSupportedOn X Set.univ).ι
+  have key := approximable_map_iff (quasicoherentDerivedSupportedOn X Set.univ).ι
     (P := fun D : DqcZ X Set.univ => IsCompactObject.{u} D)
     (Q := fun D : (Dqc X).FullSubcategory => IsCompactObject.{u} D)
     (fun e h => isCompactObject_of_iso e.symm h)
-    (fun D => isCompactObject_iff_isCompactObject_obj (qcSupportedOn X Set.univ).ι D) G' E'
+    (fun D => isCompactObject_iff_isCompactObject_obj
+      (quasicoherentDerivedSupportedOn X Set.univ).ι D) G' E'
   exact key.trans (approximable_iff_isPseudoCoherent_univ
     hZ X hXqc hXqs G' hGc hGg E')
 

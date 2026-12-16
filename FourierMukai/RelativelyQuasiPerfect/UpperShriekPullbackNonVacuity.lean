@@ -47,11 +47,11 @@ theorem isIso_tensorComparisonQc_of_perf_nonVacuity
     (hqcI : Statements.IsQuasiCompactOfIsIsoInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    IsQcqsHom hZ (𝟙 (Supported.representedSpace T₀)) ∧
-      (∃ Q : D B S hS (Supported.representedSpace T₀) ⥤
-          (Dqc (Supported.representedSpace T₀)).FullSubcategory,
-        Nonempty ((Dqc (Supported.representedSpace T₀)).ι ⊣ Q)) ∧
-      Perf (Supported.representedSpace T₀) (zeroQc (Supported.representedSpace T₀)).obj := by
+    IsQcqsHom hZ (𝟙 (Space.representedSpace T₀)) ∧
+      (∃ Q : D B S hS (Space.representedSpace T₀) ⥤
+          (Dqc (Space.representedSpace T₀)).FullSubcategory,
+        Nonempty ((Dqc (Space.representedSpace T₀)).ι ⊣ Q)) ∧
+      Perf (Space.representedSpace T₀) (zeroQc (Space.representedSpace T₀)).obj := by
   obtain ⟨hqc, hqs, h1, h2, -⟩ :=
       isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity hqcI hZ T₀
       hT₀

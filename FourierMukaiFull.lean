@@ -224,6 +224,7 @@ import FourierMukai.Reflexivity.EtaleLocal
 import FourierMukai.Reflexivity.Inputs
 import FourierMukai.Reflexivity.Pullback
 import FourierMukai.Reflexivity.QcBridge
+import FourierMukai.Reflexivity.RelativeDualizingBounded
 import FourierMukai.RelativelyPerfect.Bounded
 import FourierMukai.RelativelyPerfect.Inputs
 import FourierMukai.RelativelyPerfect.Locality
@@ -260,7 +261,6 @@ import FourierMukai.AlgebraicSpace.Supported.Basic
 import FourierMukai.AlgebraicSpace.Supported.Preferred
 import FourierMukai.AlgebraicSpace.Supported.SchemeCompactGeneration
 import FourierMukai.AlgebraicSpace.Supported.SchemeComparison
-import FourierMukai.AlgebraicSpace.Supported.StandardTStructure
 import FourierMukai.BaseChange.Adjoints.MonoidalBaseChange
 import FourierMukai.BaseChange.Cube
 import FourierMukai.BaseChange.MorphismOfAdjoints

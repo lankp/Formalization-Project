@@ -212,7 +212,8 @@ theorem isQuasiCompact_ι_compl
 variable (X : AlgebraicSpaces B S hS)
 
 /-- The cohomology of a zero object of `D_{qc,T}(X)` vanishes. -/
-theorem isZero_homology_of_isZero [(qcohDerived X).IsTriangulated] (T : Set (points B S hS X.1))
+theorem isZero_homology_of_isZero [(QcohDerived B S hS X).IsTriangulated]
+    (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     {E : DqcZ X T} (hE : IsZero E) (j : ℤ) :
     IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) j).obj
@@ -220,19 +221,19 @@ theorem isZero_homology_of_isZero [(qcohDerived X).IsTriangulated] (T : Set (poi
   (DerivedCategory.homologyFunctor _ j).map_isZero ((ιZ X T).map_isZero hE)
 
 /-- `𝒯^-_c` for the standard `t`-structure of `D_{qc,T}(X)` and the compact objects. -/
-abbrev standardMinusC [(qcohDerived X).IsTriangulated] (T : Set (points B S hS X.1))
+abbrev standardMinusC [(QcohDerived B S hS X).IsTriangulated] (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)] :
     ObjectProperty (DqcZ X T) :=
   minusC (standardTStructure X T) (fun D => IsCompactObject.{u} D)
 
 /-- `𝒯^b_c` for the standard `t`-structure of `D_{qc,T}(X)` and the compact objects. -/
-abbrev standardBoundedC [(qcohDerived X).IsTriangulated] (T : Set (points B S hS X.1))
+abbrev standardBoundedC [(QcohDerived B S hS X).IsTriangulated] (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)] :
     ObjectProperty (DqcZ X T) :=
   boundedC (standardTStructure X T) (fun D => IsCompactObject.{u} D)
 
 /-- A compact object of `D_{qc,T}(X)` lies in `𝒯^-_c` (the triangle `D → D → 0 → D[1]`). -/
-theorem standardMinusC_of_isCompactObject [(qcohDerived X).IsTriangulated]
+theorem standardMinusC_of_isCompactObject [(QcohDerived B S hS X).IsTriangulated]
     (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (D : DqcZ X T) (hD : IsCompactObject.{u} D) : standardMinusC X T D := fun n _ =>
@@ -252,7 +253,7 @@ in the preferred class.  The statement as printed is
 (`FourierMukai/WeakApproximability/AlgebraicSpace/Coherence.lean`). -/
 @[paper LP26 "lem:characterize_T-_c" "general form: standard t-structure, first claim"]
 theorem standardMinusC_iff_isPseudoCoherent
-    (hZ : B.Contains (⊤_ Scheme.{u})) [(qcohDerived X).IsTriangulated]
+    (hZ : B.Contains (⊤_ Scheme.{u})) [(QcohDerived B S hS X).IsTriangulated]
     (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
@@ -312,14 +313,16 @@ theorem standardMinusC_iff_isPseudoCoherent
 
 /-- `E ∈ 𝒯^+` for the standard `t`-structure of `D_{qc,T}(X)` iff `E` is bounded below in
 `D(𝒪_X)`. -/
-theorem standardTStructure_plus_iff [(qcohDerived X).IsTriangulated] (T : Set (points B S hS X.1))
+theorem standardTStructure_plus_iff [(QcohDerived B S hS X).IsTriangulated]
+    (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)] (E : DqcZ X T) :
     (standardTStructure X T).plus E ↔ DerivedCategoryB.IsBoundedBelow E.obj.obj :=
   exists_congr fun n => by rw [standardTStructure_isGE_iff, DerivedCategory.isGE_iff]
 
 /-- `E ∈ 𝒯^-` for the standard `t`-structure of `D_{qc,T}(X)` iff `E` is bounded above in
 `D(𝒪_X)`. -/
-theorem standardTStructure_minus_iff [(qcohDerived X).IsTriangulated] (T : Set (points B S hS X.1))
+theorem standardTStructure_minus_iff [(QcohDerived B S hS X).IsTriangulated]
+    (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)] (E : DqcZ X T) :
     (standardTStructure X T).minus E ↔ DerivedCategoryB.IsBoundedAbove E.obj.obj :=
   exists_congr fun n => by rw [standardTStructure_isLE_iff, DerivedCategory.isLE_iff]
@@ -333,7 +336,7 @@ without standard W.A., as
 `minusC_boundedC_iff_coherent_of_inPreferredClass`. -/
 @[paper LP26 "lem:characterize_T-_c" "general form: standard t-structure, ? = -"]
 theorem standardMinusC_iff_of_isNoetherian
-    (hZ : B.Contains (⊤_ Scheme.{u})) [(qcohDerived X).IsTriangulated]
+    (hZ : B.Contains (⊤_ Scheme.{u})) [(QcohDerived B S hS X).IsTriangulated]
     (hN : IsNoetherian B S hS hZ X.1) (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) (E : DqcZ X T) :
@@ -352,7 +355,7 @@ theorem standardMinusC_iff_of_isNoetherian
 sheaves, i.e. `E ∈ D^b_{coh,T}(X)`. -/
 @[paper LP26 "lem:characterize_T-_c" "general form: standard t-structure, ? = b"]
 theorem standardBoundedC_iff_of_isNoetherian
-    (hZ : B.Contains (⊤_ Scheme.{u})) [(qcohDerived X).IsTriangulated]
+    (hZ : B.Contains (⊤_ Scheme.{u})) [(QcohDerived B S hS X).IsTriangulated]
     (hN : IsNoetherian B S hS hZ X.1) (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) (E : DqcZ X T) :
@@ -375,7 +378,7 @@ theorem standardBoundedC_iff_of_isNoetherian
 bounded above with coherent (and quasi-coherent) cohomology sheaves (`derivedCategoryBMinus` of
 `Spaces.coh X`, the body of `Spaces.DminusCoh X`) supported on `T`. -/
 theorem exists_standardMinusC_iff_derivedCategoryBMinus_coh
-    (hZ : B.Contains (⊤_ Scheme.{u})) [(qcohDerived X).IsTriangulated]
+    (hZ : B.Contains (⊤_ Scheme.{u})) [(QcohDerived B S hS X).IsTriangulated]
     (hN : IsNoetherian B S hS hZ X.1) (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
@@ -397,7 +400,7 @@ theorem exists_standardMinusC_iff_derivedCategoryBMinus_coh
 bounded with coherent (and quasi-coherent) cohomology sheaves (`derivedCategoryBBounded` of
 `Spaces.coh X`) supported on `T`. -/
 theorem exists_standardBoundedC_iff_derivedCategoryBBounded_coh
-    (hZ : B.Contains (⊤_ Scheme.{u})) [(qcohDerived X).IsTriangulated]
+    (hZ : B.Contains (⊤_ Scheme.{u})) [(QcohDerived B S hS X).IsTriangulated]
     (hN : IsNoetherian B S hS hZ X.1) (T : Set (points B S hS X.1))
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
@@ -424,7 +427,7 @@ space `X` (for instance `X = h_{T₀}` with `T₀` affine, `Supported.nonVacuity
 The two instance arguments hold for every `X`
 (`isTriangulated_qcohDerived_and_cohomologySupportedOn`). -/
 theorem standardMinusC_iff_isPseudoCoherent_nonVacuity
-    (hZ : B.Contains (⊤_ Scheme.{u})) [(qcohDerived X).IsTriangulated]
+    (hZ : B.Contains (⊤_ Scheme.{u})) [(QcohDerived B S hS X).IsTriangulated]
     (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 Set.univ)] :
     _root_.IsClosed (Set.univ : Set (points B S hS X.1)) ∧
@@ -449,7 +452,7 @@ generator `P` of `D_{qc,T}(S)`, which `standardMinusC_iff_of_isNoetherian` place
 theorem standardMinusC_iff_of_isNoetherian_nonVacuity
     (hqsA : Statements.AffineQuasiSeparatedInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S]
-    [(qcohDerived (baseSpace B S hS)).IsTriangulated]
+    [(QcohDerived B S hS (baseSpace B S hS)).IsTriangulated]
     [ObjectProperty.IsTriangulated
       (CohomologySupportedOn B S hS (baseSpace B S hS).1 (baseSpace B S hS).2 Set.univ)] :
     IsNoetherian B S hS hZ (baseSpace B S hS).1 ∧

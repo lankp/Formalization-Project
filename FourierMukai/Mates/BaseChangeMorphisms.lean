@@ -3,6 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Mates.Qcqs
+import FourierMukai.Mates.ThetaPasting
 
 /-!
 # The three base change morphisms of a square of quasi-compact quasi-separated algebraic spaces
@@ -37,6 +38,8 @@ of quasi-compact quasi-separated algebraic spaces fixed throughout that section,
   items (1) (`lem:upper_star_lower_star_pastes_horizontally`) and (2)
   (`lem:lower_star_upper_cross_pastes_horizontally`): `θ` and `ξ` are compatible with horizontal
   pasting.
+* `theta_horiz_comp_qc`: **Remark 7.18 (2)** (`rem:hor_pasting_bc2`), `θ` is compatible with
+  vertical pasting (Lipman (3.7.2) (ii), Stacks 0E46).
 
 ## Implementation notes
 
@@ -192,5 +195,35 @@ theorem upperTimesXi_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
   (dqcPullPushData hZ).xi_vert_comp sl sr _ _ _
 
 end Pasting
+
+/-! ### Pasting in the `p`-direction (GL26's vertical pasting) -/
+
+section PushPasting
+
+variable {X₁' X₁ Z₁' Z₁ Z₂' Z₂ : Sp B S hS hZ} {p'₁ : X₁' ⟶ Z₁'} {q'₁ : X₁' ⟶ X₁}
+  {q₁ : Z₁' ⟶ Z₁} {p₁ : X₁ ⟶ Z₁} {p'₂ : Z₁' ⟶ Z₂'} {q₂ : Z₂' ⟶ Z₂} {p₂ : Z₁ ⟶ Z₂}
+
+/-- **Remark 7.18 (2)** (`rem:hor_pasting_bc2`).  For two commutative squares of quasi-compact
+quasi-separated algebraic spaces pasted along the direction of `Rp_*` (GL26's vertical pasting:
+`s` with `p₁ : X₁ ⟶ Z₁`, `p'₁ : X₁' ⟶ Z₁'` and `t` with `p₂ : Z₁ ⟶ Z₂`, `p'₂ : Z₁' ⟶ Z₂'`), the
+`^*`-`_*` base change morphism on `D_qc` of the composite is, under
+`R(p₁ ≫ p₂)_* ≅ Rp₂_* Rp₁_*` and `R(p'₁ ≫ p'₂)_* ≅ Rp'₂_* Rp'₁_*`, the composite
+`(Rp'₂_* θ_s) ∘ (θ_t Rp₁_*)`: Lipman (3.7.2) (ii), Stacks 0E46.  The instance on `D_qc` of
+`PullPushData.theta_horiz_comp`.
+
+Source statement: The analogous statement to
+\Cref{lem:upper_star_lower_star_pastes_horizontally} for vertical pasting of fibered squares
+holds, see \cite[\href{https://stacks.math.columbia.edu/tag/0E46}{Tag 0E46}]{StacksProject} or
+\cite[(3.7.2) (ii)]{Lipman:2009}. -/
+@[paper GL26 "rem:hor_pasting_bc2"]
+theorem theta_horiz_comp_qc (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q₁ q₂ p₂) :
+    (dqcPullPushData hZ).theta (s.horiz_comp t) =
+      whiskerRight ((dqcPullPushData hZ).pushComp p₁ p₂).hom ((dqcPullPushData hZ).pull q₂) ≫
+        TwoSquare.hComp ((dqcPullPushData hZ).theta s) ((dqcPullPushData hZ).theta t) ≫
+          whiskerLeft ((dqcPullPushData hZ).pull q'₁)
+            ((dqcPullPushData hZ).pushComp p'₁ p'₂).inv :=
+  (dqcPullPushData hZ).theta_horiz_comp s t
+
+end PushPasting
 
 end RelativeFM.Spaces.Mates

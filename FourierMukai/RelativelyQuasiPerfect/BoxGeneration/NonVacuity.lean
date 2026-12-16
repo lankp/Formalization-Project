@@ -86,15 +86,15 @@ theorem isCompactGeneratorQc_boxObj_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}
     (hbc : EtaleBaseChangeInput B S hS)
     (h09JB : QuasiPerfect.Tag09JBInput B S hS)
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    ∃ P : Space.QuasicoherentDerivedCategory.{u, u} B S hS (Supported.representedSpace T₀).1
-        (Supported.representedSpace T₀).2, IsCompactGeneratorQc P ∧
-      ∃ hG : Dqc (pullback (𝟙 (Supported.representedSpace T₀)) (𝟙 (Supported.representedSpace T₀)))
+    ∃ P : Space.QuasicoherentDerivedCategory.{u, u} B S hS (Space.representedSpace T₀).1
+        (Space.representedSpace T₀).2, IsCompactGeneratorQc P ∧
+      ∃ hG : Dqc (pullback (𝟙 (Space.representedSpace T₀)) (𝟙 (Space.representedSpace T₀)))
           (boxObj (𝟙 _) (𝟙 _) (qcObj P) (qcObj P)),
         IsCompactGeneratorQc (⟨_, hG⟩ : Space.QuasicoherentDerivedCategory.{u, u} B S hS
-          (pullback (𝟙 (Supported.representedSpace T₀)) (𝟙 (Supported.representedSpace T₀))).1
-          (pullback (𝟙 (Supported.representedSpace T₀)) (𝟙 (Supported.representedSpace T₀))).2) :=
+          (pullback (𝟙 (Space.representedSpace T₀)) (𝟙 (Space.representedSpace T₀))).1
+          (pullback (𝟙 (Space.representedSpace T₀)) (𝟙 (Space.representedSpace T₀))).2) :=
             by
-  set X := Supported.representedSpace T₀
+  set X := Space.representedSpace T₀
   obtain ⟨hXqc, hXqs, -, -⟩ := nonVacuity_affine_univ hZ T₀ hT₀
   obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc X hXqc hZ hXqs
   exact ⟨P, hP, isCompactGeneratorQc_boxObj_of_isAffineHom hZ hbc
@@ -108,15 +108,15 @@ theorem isCompactGeneratorQc_boxObj_of_factorization_nonVacuity (hZ : B.Contains
     (hbc : EtaleBaseChangeInput B S hS)
     (h09JB : QuasiPerfect.Tag09JBInput B S hS)
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    ∃ P : Space.QuasicoherentDerivedCategory.{u, u} B S hS (Supported.representedSpace T₀).1
-        (Supported.representedSpace T₀).2, IsCompactGeneratorQc P ∧
-      ∃ hG : Dqc (pullback (𝟙 (Supported.representedSpace T₀)) (𝟙 (Supported.representedSpace T₀)))
+    ∃ P : Space.QuasicoherentDerivedCategory.{u, u} B S hS (Space.representedSpace T₀).1
+        (Space.representedSpace T₀).2, IsCompactGeneratorQc P ∧
+      ∃ hG : Dqc (pullback (𝟙 (Space.representedSpace T₀)) (𝟙 (Space.representedSpace T₀)))
           (boxObj (𝟙 _) (𝟙 _) (qcObj P) (qcObj P)),
         IsCompactGeneratorQc (⟨_, hG⟩ : Space.QuasicoherentDerivedCategory.{u, u} B S hS
-          (pullback (𝟙 (Supported.representedSpace T₀)) (𝟙 (Supported.representedSpace T₀))).1
-          (pullback (𝟙 (Supported.representedSpace T₀)) (𝟙 (Supported.representedSpace T₀))).2) :=
+          (pullback (𝟙 (Space.representedSpace T₀)) (𝟙 (Space.representedSpace T₀))).1
+          (pullback (𝟙 (Space.representedSpace T₀)) (𝟙 (Space.representedSpace T₀))).2) :=
             by
-  set X := Supported.representedSpace T₀
+  set X := Space.representedSpace T₀
   obtain ⟨hXqc, hXqs, -, -⟩ := nonVacuity_affine_univ hZ T₀ hT₀
   obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc X hXqc hZ hXqs
   have hsurj : IsSurjective B S hS (𝟙 X : X ⟶ X).hom := by
@@ -135,19 +135,19 @@ theorem isCompactGeneratorQc_boxObj_of_factorization_nonVacuity (hZ : B.Contains
 `X ×_X X ⟶ X` is quasi-compact and quasi-separated), so the equivalence holds there. -/
 theorem isZero_of_orthogonal_box_unit_iff_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    ∃ P : Space.QuasicoherentDerivedCategory.{u, u} B S hS (Supported.representedSpace T₀).1
-        (Supported.representedSpace T₀).2, IsCompactGeneratorQc P ∧
-      ((∀ N : D B S hS (pullback (𝟙 (Supported.representedSpace T₀)) (𝟙 (Supported.representedSpace
+    ∃ P : Space.QuasicoherentDerivedCategory.{u, u} B S hS (Space.representedSpace T₀).1
+        (Space.representedSpace T₀).2, IsCompactGeneratorQc P ∧
+      ((∀ N : D B S hS (pullback (𝟙 (Space.representedSpace T₀)) (𝟙 (Space.representedSpace
         T₀))), Dqc _ N →
-        (∀ (n : ℤ) (g : (boxObj (𝟙 _) (𝟙 _) (unitD (Supported.representedSpace T₀)) (qcObj P))⟦n⟧ ⟶
+        (∀ (n : ℤ) (g : (boxObj (𝟙 _) (𝟙 _) (unitD (Space.representedSpace T₀)) (qcObj P))⟦n⟧ ⟶
           N),
           g = 0) → IsZero N) ↔
-      (∀ N : D B S hS (pullback (𝟙 (Supported.representedSpace T₀)) (𝟙 (Supported.representedSpace
+      (∀ N : D B S hS (pullback (𝟙 (Space.representedSpace T₀)) (𝟙 (Space.representedSpace
         T₀))), Dqc _ N →
-        IsZero ((push (pullback.snd (𝟙 (Supported.representedSpace T₀)) (𝟙
-          (Supported.representedSpace T₀)))).obj N) →
+        IsZero ((push (pullback.snd (𝟙 (Space.representedSpace T₀)) (𝟙
+          (Space.representedSpace T₀)))).obj N) →
           IsZero N)) := by
-  set X := Supported.representedSpace T₀
+  set X := Space.representedSpace T₀
   obtain ⟨hXqc, hXqs, -, -⟩ := nonVacuity_affine_univ hZ T₀ hT₀
   obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc X hXqc hZ hXqs
   obtain ⟨hWqc, hWqs⟩ := pullback_isQcqs (𝟙 X) (𝟙 X) hZ hXqs hXqc hXqs hXqc hXqs

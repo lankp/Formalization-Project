@@ -28,8 +28,8 @@ supplied: `D_QCoh(𝒪_X)` is triangulated (Stacks 06UQ,
 The instance context is AxiomMath's, as in `FourierMukai/AlgebraicSpace/Supported/Basic.lean`.
 
 The clause of Lemma A.9 on the preferred equivalence class of `t`-structures is
-`Spaces.Supported.tStructureEquivalent_stdT`, whose docstring records the comparison with the
-paper.
+`Spaces.Supported.tStructureEquivalent_standardTStructure`, whose docstring records the comparison
+with the paper.
 
 ## References
 
@@ -69,7 +69,7 @@ variable {B S hS}
 /-- `D_QCoh(𝒪_X)` is triangulated (Stacks 06UQ, proved in
 `FourierMukai/AlgebraicSpace/DqcFunctors.lean`), as an instance in the context of this file. -/
 theorem isTriangulated_qcohDerived' (X : AlgebraicSpaces B S hS) :
-    (qcohDerived X).IsTriangulated :=
+    (QcohDerived B S hS X).IsTriangulated :=
   isTriangulated_qcohDerived X
 
 /-- `D_T(𝒪_X)` is triangulated (Stacks 08GF, AxiomMath's
@@ -87,7 +87,7 @@ is a perfect complex and whose thick envelope is the subcategory of compact obje
 compact objects are exactly the perfect complexes.  `Spaces.Supported.dqcZ_compactlyGenerated` with
 its two instance arguments (06UQ, `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`)
 supplied.  The preferred-equivalence-class clause is
-`Spaces.Supported.tStructureEquivalent_stdT`.
+`Spaces.Supported.tStructureEquivalent_standardTStructure`.
 
 It is also **Example 2.2** of [GL26] (no label) for algebraic spaces.  The statement printed
 there is for a scheme; its scheme form is

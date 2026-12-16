@@ -80,7 +80,7 @@ quasi-separated, AxiomMath's `isAbsolutelyQuasiSeparated_of_isQuasiSeparatedSche
 Noetherian, `hasEtaleLocalProperty_of_representable`). -/
 theorem isNoetherianSpace_representedSpace (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) [IsNoetherian ((BigFppfOver.toScheme B S hS).obj T₀)] :
-    IsNoetherianSpace hZ (Supported.representedSpace T₀) :=
+    IsNoetherianSpace hZ (Space.representedSpace T₀) :=
   ⟨isQuasiCompactSpace_yoneda B S hS T₀ inferInstance,
     isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS _ hZ
       ⟨T₀, inferInstance, ⟨Functor.RepresentableBy.yoneda T₀⟩⟩,
@@ -90,7 +90,7 @@ theorem isNoetherianSpace_representedSpace (hZ : B.Contains (⊤_ Scheme.{u}))
 a representative of a point of the algebraic space `h_{T₀}` (AxiomMath's
 `schemePointRepresentative`). -/
 abbrev residueRep (T₀ : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T₀) :
-    Representative (Supported.representedSpace T₀) :=
+    Representative (Space.representedSpace T₀) :=
   schemePointRepresentative B S hS T₀ p
 
 /-- `i` is the Yoneda image of the morphism of the site underlying `Spec κ(p) ⟶ X`. -/
@@ -124,7 +124,7 @@ theorem schemePointsHomeomorph_residueRep (T₀ : BigFppfOver B S hS)
 theorem isPseudoCoherent_push_unit (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigFppfOver B S hS)
     [IsNoetherian ((BigFppfOver.toScheme B S hS).obj T₀)]
     (p : (BigFppfOver.toScheme B S hS).obj T₀) (hp : IsClosed ({p} : Set _)) :
-    IsPseudoCoherent (Supported.representedSpace T₀)
+    IsPseudoCoherent (Space.representedSpace T₀)
       ((push (residueRep T₀ p).hom).obj (BoxGeneration.unitD (residueRep T₀ p).space)) := by
   have hN := isNoetherianSpace_representedSpace hZ T₀
   have hi := Perfectness.isAffineHom_representative hZ hN.2.1 (residueRep T₀ p)
@@ -141,11 +141,11 @@ scheme (an object `T₀` of the site, seen as the algebraic space `h_{T₀}`).  
 theorem perf_iff_forall_dbCoh_tensorObj_push_residueRep (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ :
     BigFppfOver B S hS)
     [IsNoetherian ((BigFppfOver.toScheme B S hS).obj T₀)]
-    {E : D B S hS (Supported.representedSpace T₀)}
-    (hE : DbCoh (Supported.representedSpace T₀) E) :
-    Spaces.Perf (Supported.representedSpace T₀) E ↔
+    {E : D B S hS (Space.representedSpace T₀)}
+    (hE : DbCoh (Space.representedSpace T₀) E) :
+    Spaces.Perf (Space.representedSpace T₀) E ↔
       ∀ p : (BigFppfOver.toScheme B S hS).obj T₀, IsClosed ({p} : Set _) →
-        DbCoh (Supported.representedSpace T₀)
+        DbCoh (Space.representedSpace T₀)
           (tensorObj E ((push (residueRep T₀ p).hom).obj
             (BoxGeneration.unitD (residueRep T₀ p).space))) := by
   have hN := isNoetherianSpace_representedSpace hZ T₀
@@ -173,7 +173,7 @@ theorem perf_iff_forall_dbCoh_tensorObj_push_residueRep (hZ : B.Contains (⊤_ S
 the hypotheses of `perf_iff_forall_dbCoh_tensorObj_push_residueRep` are satisfiable. -/
 theorem perf_iff_forall_dbCoh_tensorObj_push_residueRep_nonVacuity [IsNoetherian S] :
     ∃ T₀ : BigFppfOver B S hS, IsNoetherian ((BigFppfOver.toScheme B S hS).obj T₀) ∧
-      DbCoh (Supported.representedSpace T₀) (0 : D B S hS (Supported.representedSpace T₀)) :=
+      DbCoh (Space.representedSpace T₀) (0 : D B S hS (Space.representedSpace T₀)) :=
   ⟨Over.mk (𝟙 (B.obj hS)), inferInstanceAs (IsNoetherian S),
       Lemma67.isOpen_setOf_exists_represents_perf_pull_nonVacuity _⟩
 

@@ -126,10 +126,10 @@ theorem isCompactObject_dqcZ_congr {X : AlgebraicSpaces B S hS} {T₁ T₂ : Set
 `|X|` (as `Supported.isEquivalence_ι_univ`, `FourierMukai/AlgebraicSpace/Supported/Preferred.lean`,
 which is not imported here: it brings a second `Modules` into scope). -/
 instance isEquivalence_ι_univ' (X : AlgebraicSpaces B S hS) :
-    (qcSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.IsEquivalence where
+    (quasicoherentDerivedSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.IsEquivalence where
   essSurj := ⟨fun E => ⟨⟨E, fun _ => Set.subset_univ _⟩, ⟨Iso.refl _⟩⟩⟩
 
-variable [∀ Y : AlgebraicSpaces B S hS, (qcohDerived Y).IsTriangulated]
+variable [∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated]
   [∀ (Y : AlgebraicSpaces B S hS) T,
     ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
 
@@ -156,7 +156,8 @@ theorem isCompactObject_obj_of_isCompactObject_dqcZ_of_openImmersion
   have hG'' : IsCompactObject.{u} (R.jShriek.obj G'') :=
     R.isCompactObject_jShriek_obj (isCompactObject_dqcZ_congr hset G' hG')
   have hobj : IsCompactObject.{u} (R.jShriek.obj G'').obj :=
-    (isCompactObject_iff_isCompactObject_obj (qcSupportedOn X Set.univ).ι _).1 hG''
+    (isCompactObject_iff_isCompactObject_obj (quasicoherentDerivedSupportedOn X Set.univ).ι
+      _).1 hG''
   exact isCompactObject_of_iso ((ObjectProperty.fullyFaithfulι _).preimageIso (e.app G'')).symm
     hobj
 

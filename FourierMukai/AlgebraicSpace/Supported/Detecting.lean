@@ -30,7 +30,7 @@ The induction of AxiomMath's proof of 0GFI over elementary distinguished squares
   bound `N₀` on `Hom(K'[-i], E)`, `K' = f_!K(l)` with `l` cutting out `V ∖ (U ×_W V)`, from the
   hypothesis on all compact objects; `K'` need not be supported on `T`.  Here `N₀` comes from the
   perfect object `f_!K(l' ++ l)` supported on `T` (`l'` cutting out `f⁻¹T`), and `l'` is peeled
-  off (`koszulSp_peel`: torsion plus injectivity of `b` on `Hom(K(l'), E|_V[n])`), using that
+  off (`koszul_peel`: torsion plus injectivity of `b` on `Hom(K(l'), E|_V[n])`), using that
   `E|_V` vanishes off `f⁻¹T`.  The perfect `Q` on `W` with `P` a summand of `Q|_U` come from
   the supported Stacks 09IV.
 
@@ -38,8 +38,7 @@ The induction of AxiomMath's proof of 0GFI over elementary distinguished squares
 
 The proof uses AxiomMath's theorems by name (elementary distinguished squares, support under
 étale restriction, `qcqs_induction_on_self`, 0AED, 09IV, the boundedness of perfect objects, …)
-and the Koszul objects of `FourierMukai/AlgebraicSpace/Supported/Koszul.lean` (`koszulSp`,
-`VanishesWhereUnitSp`, `unitLocusSieveSp`, AxiomMath's definitions written out).
+and AxiomMath's Koszul objects (`koszul`, `VanishesWhereUnit`, `unitLocusSieve`).
 
 ## Relation to Stacks 0GFI
 
@@ -80,7 +79,7 @@ attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_et
 /-- `D_QCoh` is closed under isomorphisms (AxiomMath's instance for `QcohDerived`, same proof). -/
 instance isClosedUnderIsomorphisms_qcohDerived {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} (Y : AlgebraicSpaces B S hS) :
-    (qcohDerived Y).IsClosedUnderIsomorphisms :=
+    (QcohDerived B S hS Y).IsClosedUnderIsomorphisms :=
   ⟨fun e h n => SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((DerivedCategory.homologyFunctor _ n).mapIso e) (h n)⟩
 
@@ -211,7 +210,7 @@ end TrivialSquare
 
 /-- `D_{QCoh,|Y|}(𝒪_Y) ⥤ D_QCoh(𝒪_Y)` is an equivalence. -/
 instance isEquivalence_ι_univ_det (Y : AlgebraicSpaces B S hS) :
-    (qcSupportedOn Y (Set.univ : Set (points B S hS Y.1))).ι.IsEquivalence where
+    (quasicoherentDerivedSupportedOn Y (Set.univ : Set (points B S hS Y.1))).ι.IsEquivalence where
   essSurj := ⟨fun E => ⟨⟨E, fun _ => Set.subset_univ _⟩, ⟨Iso.refl _⟩⟩⟩
 
 /-- A compact object of `D_QCoh(𝒪_Y)` is perfect, for `Y` qcqs (Stacks 0AED with `T = |Y|`). -/
@@ -220,9 +219,10 @@ theorem isPerfect_of_isCompactObject_qcoh
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
     (P : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) (hP : IsCompactObject.{u} P) :
     (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect P.obj := by
-  let P' : (qcSupportedOn Y Set.univ).FullSubcategory := ⟨P, fun _ => Set.subset_univ _⟩
+  let P' : (quasicoherentDerivedSupportedOn Y Set.univ).FullSubcategory :=
+    ⟨P, fun _ => Set.subset_univ _⟩
   have hP' : IsCompactObject.{u} P' :=
-    (isCompactObject_iff_isCompactObject_obj (qcSupportedOn Y Set.univ).ι P').2 hP
+    (isCompactObject_iff_isCompactObject_obj (quasicoherentDerivedSupportedOn Y Set.univ).ι P').2 hP
   exact (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported Y hYqc hYqs Set.univ
     isClosed_univ (by rw [Set.compl_univ]; exact isCompact_empty)
     P').1 hP'
@@ -248,8 +248,8 @@ theorem suppDetectsBelow_of_isAffineSpace
   obtain ⟨l, ha, hb⟩ := AlgebraicGeometry.Space.exists_list_globalRing_unitLocus B S hS hsq hZ hYa
     hGqc hYqs
   have hR := range_edsSnd_id Y T hT
-  let K := koszulSp hsq.isAlgebraicSpace l
-  have hK0 := (RelativeFM.Spaces.Supported.isZero_restrictSnd_koszulSp B S hS) hsq l hb
+  let K := koszul hsq.isAlgebraicSpace l
+  have hK0 := isZero_restrictSnd_koszul hsq l hb
   have hKs : CohomologySupportedOn B S hS Y.1 Y.2 T K := by
     refine (cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback B S hS
       (edsSnd B S hS hsq) (isEtale_edsSnd B S hS hsq) K hK0).mono B S hS _ _ ?_
@@ -257,14 +257,12 @@ theorem suppDetectsBelow_of_isAffineSpace
     exact fun x hx => Classical.not_not.mp hx
   obtain ⟨T₀, ⟨hT₀⟩, hT₀a⟩ := exists_terminal_affineChart hYa
   have hKp : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K :=
-    isPerfect_of_isCompactObject_qcoh hZ Y hYqc hYqs ⟨K,
-      (RelativeFM.Spaces.Supported.qcohDerived_koszulSp B S hS) _ _ l⟩
-      ((RelativeFM.Spaces.Supported.isCompactObject_koszulSp B S hS) _ _ T₀ hT₀ hT₀a l
-        ((RelativeFM.Spaces.Supported.qcohDerived_koszulSp B S hS) _ _ l))
+    isPerfect_of_isCompactObject_qcoh hZ Y hYqc hYqs (koszulQuasicoherent hsq.isAlgebraicSpace l)
+      (isCompactObject_koszulQuasicoherent T₀ hT₀ hT₀a l)
   obtain ⟨N, hN⟩ := hE K hKp hKs
   have horth : ∀ n : ℤ, n ≤ N → ∀ x : K ⟶ E.obj⟦n⟧, x = 0 := fun n hn =>
     (forall_hom_shift_neg_eq_zero_iff K E.obj n).1 (hN n hn)
-  have hloc : ∀ b ∈ l, VanishesWhereUnitSp b E.obj :=
+  have hloc : ∀ b ∈ l, VanishesWhereUnit b E.obj :=
     AlgebraicGeometry.Space.vanishesWhereUnit_of_isZero_restrict (edsSnd B S hS hsq) (isEtale_edsSnd
       B S hS hsq) l ha E.obj
       (isZero_etaleModulePullback_mapDerivedCategory_of_disjoint B S hS (edsSnd B S hS hsq)
@@ -272,8 +270,8 @@ theorem suppDetectsBelow_of_isAffineSpace
   refine ⟨N + 1, ?_⟩
   rw [DerivedCategory.isGE_iff]
   intro q hq
-  exact (RelativeFM.Spaces.Supported.isZero_homology_of_hom_koszulSp_eq_zero B S hS) _ _ T₀ hT₀ hT₀a
-    (· ≤ N) l E.obj E.property hloc horth q (by omega)
+  exact isZero_homology_of_hom_koszul_eq_zero T₀ hT₀ hT₀a (· ≤ N) l E.obj E.property hloc horth q
+    (by omega)
 
 /-! ### Peeling equations off a Koszul object -/
 
@@ -281,44 +279,33 @@ section Peel
 
 variable {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hX : IsAlgebraicSpace B S hS X}
 
-/-- Vanishing where `a` is a unit is preserved by shifts (AxiomMath's `VanishesWhereUnit.shift`,
-same proof). -/
-theorem VanishesWhereUnitSp.shift {a : globalRingSp hX}
-    {M : DerivedCategory (Space.Modules.{u, u} B S hS X hX)}
-    (hM : VanishesWhereUnitSp a M) (n : ℤ) : VanishesWhereUnitSp a (M⟦n⟧) := fun U hU q =>
-  let e := (((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X hX) 0).shiftIso n q
-    (n + q) rfl).app M)
-  ⟨fun _ _ => (Iso.toLinearEquiv ((SheafOfModules.evaluation _ (op U)).mapIso e)).injective
-    ((hM U hU (n + q)).elim _ _)⟩
-
 /-- **Peeling.**  Let `M` be in `D_QCoh(𝒪_X)` (final affine chart), vanishing where each member of
 `l'` is a unit.  If every `K(l' ++ l) ⟶ M⟦n⟧` vanishes for `n ∈ D`, so does every
 `K(l) ⟶ M⟦n⟧`: a morphism out of `K(l)` is killed by a power of `b` (torsion), while `b` acts
 injectively on such morphisms because the cone `K(b :: l)` of `b` has no morphism into `M⟦n⟧`.
 This is the inner step of AxiomMath's proof of `isZero_homology_of_hom_koszul_eq_zero`, here
 stopped at `K(l)` instead of `𝒪_X[0]`. -/
-theorem koszulSp_peel
+theorem koszul_peel
     (T : SmallEtale B S hS X) (hT : IsTerminal T) (hTa : IsAffineChart B S hS X T)
     (D : ℤ → Prop) (M : DerivedCategory (Space.Modules.{u, u} B S hS X hX))
-    (hM : qcohDerived ⟨X, hX⟩ M) :
-    ∀ (l' l : List (globalRingSp hX)), (∀ b ∈ l', VanishesWhereUnitSp b M) →
-      (∀ n : ℤ, D n → ∀ x : koszulSp hX (l' ++ l) ⟶ M⟦n⟧, x = 0) →
-      ∀ n : ℤ, D n → ∀ x : koszulSp hX l ⟶ M⟦n⟧, x = 0
+    (hM : QcohDerived B S hS ⟨X, hX⟩ M) :
+    ∀ (l' l : List (globalRingSp hX)), (∀ b ∈ l', VanishesWhereUnit b M) →
+      (∀ n : ℤ, D n → ∀ x : koszul hX (l' ++ l) ⟶ M⟦n⟧, x = 0) →
+      ∀ n : ℤ, D n → ∀ x : koszul hX l ⟶ M⟦n⟧, x = 0
   | [], _, _, h => h
   | b :: l', l, hloc, h => by
-    refine koszulSp_peel T hT hTa D M hM l' l
+    refine koszul_peel T hT hTa D M hM l' l
       (fun c hc => hloc c (List.mem_cons_of_mem b hc)) (fun n hn x => ?_)
     have := AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory B S hS X hX
-    obtain ⟨g, k, hT'⟩ := exists_distTriang_koszulSp_cons b (l' ++ l)
-    have hinj : ∀ y : koszulSp hX (l' ++ l) ⟶ M⟦n⟧, b • y = 0 → y = 0 := by
+    obtain ⟨g, k, hT'⟩ := exists_distTriang_koszul_cons b (l' ++ l)
+    have hinj : ∀ y : koszul hX (l' ++ l) ⟶ M⟦n⟧, b • y = 0 → y = 0 := by
       intro y hy
-      have h1 : (b • 𝟙 (koszulSp hX (l' ++ l))) ≫ y = 0 := by
+      have h1 : (b • 𝟙 (koszul hX (l' ++ l))) ≫ y = 0 := by
         rw [Linear.smul_comp, Category.id_comp, hy]
       obtain ⟨w, hw⟩ := Triangle.yoneda_exact₂ _ hT' y h1
       rw [hw, h n hn w, comp_zero]
-    obtain ⟨N, hN⟩ := (RelativeFM.Spaces.Supported.exists_pow_smul_eq_zero_of_koszulSp B S hS) X hX
-      T hT hTa b (l' ++ l) (M⟦n⟧)
-      ((qcohDerived ⟨X, hX⟩).le_shift n M hM) ((hloc b List.mem_cons_self).shift n) x
+    obtain ⟨N, hN⟩ := exists_pow_smul_eq_zero_of_koszul T hT hTa b (l' ++ l) (M⟦n⟧)
+      ((QcohDerived B S hS ⟨X, hX⟩).le_shift n M hM) ((hloc b List.mem_cons_self).shift n) x
     induction N generalizing x with
     | zero => simpa using hN
     | succ k ih =>
@@ -397,7 +384,7 @@ AxiomMath's step (`exists_isGE_of_lowHomVanishing_of_eds`) with two changes.  (1
 on `Hom(K'[-i], E)`, `K' = f_!K(l)` with `l` cutting out `V ∖ (U ×_W V)`, is not available
 directly, since `K'` need not be supported on `T`; it is obtained from the supported perfect
 object `f_!K(l' ++ l)`, `l'` cutting out `f⁻¹T` (trivial square on `V`), by peeling `l'` off
-(`koszulSp_peel`), which uses that `E|_V` vanishes off `f⁻¹T`.  (2) The objects `Q` on `W` with
+(`koszul_peel`), which uses that `E|_V` vanishes off `f⁻¹T`.  (2) The objects `Q` on `W` with
 `P` a summand of `Q|_U` come from the supported Stacks 09IV. -/
 theorem suppDetectsBelow_of_eds (hZ : B.Contains (⊤_ Scheme.{u}))
     (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV) (hVa : IsAffineSpace B S hS V)
@@ -439,18 +426,18 @@ theorem suppDetectsBelow_of_eds (hZ : B.Contains (⊤_ Scheme.{u}))
   let L : List (globalRingSp hsq.isAlgebraicSpace) := l'' ++ l
   -- `K(L)` vanishes on `U ×_W V` and on `V ∖ f⁻¹T`
   have hKL0 : IsZero ((etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq)
-      (isEtale_edsSnd B S hS hsq)).mapDerivedCategory.obj (koszulSp hsq.isAlgebraicSpace L)) :=
-    (isZero_restrictSnd_koszulSp B S hS) hsq L fun U' => (SmallEtale.topology B S hS
+      (isEtale_edsSnd B S hS hsq)).mapDerivedCategory.obj (koszul hsq.isAlgebraicSpace L)) :=
+    isZero_restrictSnd_koszul hsq L fun U' => (SmallEtale.topology B S hS
       _).superset_covering
-      (show unitLocusSieveSp B S hS hsq l U' ≤ unitLocusSieveSp B S hS hsq L U' from
+      (show unitLocusSieve B S hS hsq l U' ≤ unitLocusSieve B S hS hsq L U' from
         fun _ _ ⟨a, hal, hu⟩ => ⟨a, List.mem_append_right l'' hal, hu⟩) (hb U')
   have hKL0' : IsZero ((etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq0)
-      (isEtale_edsSnd B S hS hsq0)).mapDerivedCategory.obj (koszulSp hsq0.isAlgebraicSpace L)) :=
-    (isZero_restrictSnd_koszulSp B S hS) hsq0 L fun U' => (SmallEtale.topology B S hS
+      (isEtale_edsSnd B S hS hsq0)).mapDerivedCategory.obj (koszul hsq0.isAlgebraicSpace L)) :=
+    isZero_restrictSnd_koszul hsq0 L fun U' => (SmallEtale.topology B S hS
       _).superset_covering
-      (show unitLocusSieveSp B S hS hsq0 l' U' ≤ unitLocusSieveSp B S hS hsq0 L U' from
+      (show unitLocusSieve B S hS hsq0 l' U' ≤ unitLocusSieve B S hS hsq0 L U' from
         fun _ _ ⟨a, hal, hu⟩ => ⟨a, List.mem_append_left l hal, hu⟩) (hb' U')
-  let KL := koszulSp hsq.isAlgebraicSpace L
+  let KL := koszul hsq.isAlgebraicSpace L
   have hKLsT : CohomologySupportedOn B S hS Ve.1 Ve.2 TV KL := by
     refine (cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback B S hS
       (edsSnd B S hS hsq0) (isEtale_edsSnd B S hS hsq0) KL hKL0').mono B S hS _ _ ?_
@@ -462,8 +449,8 @@ theorem suppDetectsBelow_of_eds (hZ : B.Contains (⊤_ Scheme.{u}))
       (edsSnd B S hS hsq) (isEtale_edsSnd B S hS hsq) KL hKL0).mono B S hS _ _
       (compl_range_edsSnd_subset hsq)
   have hKLp : (smallEtaleRingedSite B S hS Ve.1 Ve.2).IsPerfect KL :=
-    isPerfect_of_isCompactObject_qcoh hZ Ve hVqc hVqs ⟨KL, (qcohDerived_koszulSp B S hS) _ _ L⟩
-      ((isCompactObject_koszulSp B S hS) _ _ T₀ hT₀ hT₀a L ((qcohDerived_koszulSp B S hS) _ _ L))
+    isPerfect_of_isCompactObject_qcoh hZ Ve hVqc hVqs (koszulQuasicoherent hsq.isAlgebraicSpace L)
+      (isCompactObject_koszulQuasicoherent T₀ hT₀ hT₀a L)
   -- the supported perfect object `f_!K(L)` gives the bound `N₀`
   let Lsh := (etaleModuleLowerShriek B S hS fe hfe).mapDerivedCategory
   let Lv := (etaleModulePullback.{u, u} B S hS fe hfe).mapDerivedCategory
@@ -471,28 +458,27 @@ theorem suppDetectsBelow_of_eds (hZ : B.Contains (⊤_ Scheme.{u}))
     ((AlgebraicGeometry.Space.isPerfect_lowerShriek_of_cohomologySupportedOn B S hS) hsq KL hKLp
     hKLsC) ((AlgebraicGeometry.Space.cohomologySupportedOn_lowerShriek_of_preimage B S hS) fe hfe T
     hT KL hKLsT)
-  have hEVq : qcohDerived Ve (Lv.obj E.obj) :=
+  have hEVq : QcohDerived B S hS Ve (Lv.obj E.obj) :=
     derivedQuasicoherent_etaleModulePullback B S hS fe hfe E.obj E.property
   have hEVs : CohomologySupportedOn B S hS Ve.1 Ve.2 TV (Lv.obj E.obj) :=
     (AlgebraicGeometry.Space.cohomologySupportedOn_etaleModulePullback B S hS) fe hfe T E.obj hEs
-  have hEVloc : ∀ b ∈ l', VanishesWhereUnitSp b (Lv.obj E.obj) :=
+  have hEVloc : ∀ b ∈ l', VanishesWhereUnit b (Lv.obj E.obj) :=
     AlgebraicGeometry.Space.vanishesWhereUnit_of_isZero_restrict (edsSnd B S hS hsq0)
       (isEtale_edsSnd B S hS hsq0) l' ha' (Lv.obj E.obj)
       (isZero_etaleModulePullback_mapDerivedCategory_of_disjoint B S hS (edsSnd B S hS hsq0)
         (isEtale_edsSnd B S hS hsq0) TV _ hEVs (by rw [hR0]; exact disjoint_compl_left))
-  have hKl : ∀ n : ℤ, n ≤ N₀ → ∀ x : koszulSp hsq.isAlgebraicSpace l ⟶ (Lv.obj E.obj)⟦n⟧,
+  have hKl : ∀ n : ℤ, n ≤ N₀ → ∀ x : koszul hsq.isAlgebraicSpace l ⟶ (Lv.obj E.obj)⟦n⟧,
       x = 0 :=
-    koszulSp_peel T₀ hT₀ hT₀a (· ≤ N₀) (Lv.obj E.obj) hEVq l'' l hEVloc
+    koszul_peel T₀ hT₀ hT₀a (· ≤ N₀) (Lv.obj E.obj) hEVq l'' l hEVloc
       fun n hn => (forall_shriek_eq_zero_iff fe hfe KL E.obj n).1
         ((forall_hom_shift_neg_eq_zero_iff _ E.obj n).1 (hN₀ n hn))
-  let Kd := koszulSp hsq.isAlgebraicSpace l
+  let Kd := koszul hsq.isAlgebraicSpace l
   let K' := Lsh.obj Kd
   have hN₀' : ∀ i : ℤ, i ≤ N₀ → Subsingleton (K'⟦-i⟧ ⟶ E.obj) := fun i hi =>
     (forall_eq_zero_iff_subsingleton _ _).1 ((forall_hom_shift_neg_eq_zero_iff K' E.obj i).2
       ((forall_shriek_eq_zero_iff fe hfe Kd E.obj i).2 (hKl i hi)))
   have hKd0 : IsZero ((etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq)
-      (isEtale_edsSnd B S hS hsq)).mapDerivedCategory.obj Kd) := (isZero_restrictSnd_koszulSp B S
-        hS) hsq l hb
+      (isEtale_edsSnd B S hS hsq)).mapDerivedCategory.obj Kd) := isZero_restrictSnd_koszul hsq l hb
   -- AxiomMath's step from here on, with `K' = f_!K(l)` and the bound `hN₀'`
   let j := edsOpenHom B S hS hsq
   have hj : IsEtale B S hS j.hom := isEtale_edsOpenHom B S hS hsq
@@ -520,13 +506,13 @@ theorem suppDetectsBelow_of_eds (hZ : B.Contains (⊤_ Scheme.{u}))
         (by omega) (hN₀' (n + 1) hn)
     obtain ⟨v, hv⟩ := Triangle.coyoneda_exact₃ _ hTr x (hshift.elim _ _)
     rw [hv, (hsubR n).elim v 0, zero_comp]
-  have hRjE : qcohDerived W RjE :=
+  have hRjE : QcohDerived B S hS W RjE :=
     (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS) j hUq hUs Eu
       (derivedQuasicoherent_etaleModulePullback B S hS j hj E.obj E.property)
-  have hCq : qcohDerived W C :=
-    (qcohDerived W).ext_of_isTriangulatedClosed₃ _ hTr E.property hRjE
+  have hCq : QcohDerived B S hS W C :=
+    (QcohDerived B S hS W).ext_of_isTriangulatedClosed₃ _ hTr E.property hRjE
   let M := Lv.obj C
-  have hMq : qcohDerived Ve M := derivedQuasicoherent_etaleModulePullback B S hS fe hfe C hCq
+  have hMq : QcohDerived B S hS Ve M := derivedQuasicoherent_etaleModulePullback B S hS fe hfe C hCq
   have hMs := (AlgebraicGeometry.Space.cohomologySupportedOn_etaleModulePullback B S hS) fe hfe _ C
     (cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback B S hS j hj C hLC)
   have hMP : IsZero ((etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq)
@@ -537,8 +523,7 @@ theorem suppDetectsBelow_of_eds (hZ : B.Contains (⊤_ Scheme.{u}))
   have horth : ∀ n : ℤ, n ≤ N₀ - 1 → ∀ x : Kd ⟶ M⟦n⟧, x = 0 := fun n hn =>
     (forall_shriek_eq_zero_iff fe hfe Kd C n).1
       ((forall_hom_shift_neg_eq_zero_iff K' C n).1 (hsubC n (by omega)))
-  have hMH := (isZero_homology_of_hom_koszulSp_eq_zero B S hS) Ve.1 Ve.2 T₀ hT₀ hT₀a (· ≤ N₀ - 1) l
-    M hMq
+  have hMH := isZero_homology_of_hom_koszul_eq_zero T₀ hT₀ hT₀a (· ≤ N₀ - 1) l M hMq
     (AlgebraicGeometry.Space.vanishesWhereUnit_of_isZero_restrict (edsSnd B S hS hsq)
       (isEtale_edsSnd B S hS hsq) l ha M hMP) horth
   have hCge : C.IsGE N₀ := by
@@ -553,7 +538,7 @@ theorem suppDetectsBelow_of_eds (hZ : B.Contains (⊤_ Scheme.{u}))
   have hEUs : CohomologySupportedOn B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2
       (pointsMap B S hS Uo.toFunctor Uo.ι ⁻¹' T) Eu :=
         (AlgebraicGeometry.Space.cohomologySupportedOn_etaleModulePullback B S hS) j hj T E.obj hEs
-  have hEUq : qcohDerived (edsOpen B S hS hsq) Eu :=
+  have hEUq : QcohDerived B S hS (edsOpen B S hS hsq) Eu :=
     derivedQuasicoherent_etaleModulePullback B S hS j hj E.obj E.property
   have hEU : ∀ P' : DerivedCategory (Space.Modules.{u, u} B S hS (edsOpen B S hS hsq).1
       (edsOpen B S hS hsq).2),

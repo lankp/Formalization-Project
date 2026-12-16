@@ -71,8 +71,9 @@ def pushQcSupported (h08IR : Mates.Tag08IRInput B S hS)
     (hj : IsOpenImmersion B S hS j.hom)
     (hjqc : IsQuasiCompact B S hS j.hom) (V : Set (points B S hS U.1)) (hV : IsOpen V) :
     DqcZ U Vᶜ ⥤ DqcZ X (pointsMap B S hS U.1 j.hom '' V)ᶜ :=
-  (qcSupportedOn X _).lift
-    ((qcSupportedOn U Vᶜ).ι ⋙ pushQc j hjqc (isQuasiSeparated_of_isOpenImmersion j hj))
+  (quasicoherentDerivedSupportedOn X _).lift
+    ((quasicoherentDerivedSupportedOn U Vᶜ).ι ⋙
+      pushQc j hjqc (isQuasiSeparated_of_isOpenImmersion j hj))
     fun E => (push_dqcSupported j h08IR hTorFlat hTorSymm hj hjqc V hV
       ⟨E.obj.property, E.property⟩).2
 
@@ -119,16 +120,18 @@ theorem preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion
     U.1 U.2
   have := AlgebraicGeometry.Space.isClosedUnderColimitsOfShape_quasicoherentDerivedSupportedOn U Vᶜ
     hV.isClosed_compl I
-  have h₁ : PreservesColimitsOfShape (Discrete I) (qcSupportedOn U Vᶜ).ι := inferInstance
+  have h₁ : PreservesColimitsOfShape (Discrete I) (quasicoherentDerivedSupportedOn U Vᶜ).ι :=
+    inferInstance
   have h₂ : PreservesColimitsOfShape (Discrete I)
-      ((qcSupportedOn U Vᶜ).ι ⋙ pushQc j hjqc hjqs) :=
+      ((quasicoherentDerivedSupportedOn U Vᶜ).ι ⋙ pushQc j hjqc hjqs) :=
     @comp_preservesColimitsOfShape _ _ _ _ _ _ _ _ _ _ h₁ (hcop I)
   have : PreservesColimitsOfShape (Discrete I)
       (pushQcSupported j h08IR hTorFlat hTorSymm hj hjqc V hV ⋙
-        (qcSupportedOn X _).ι) :=
+        (quasicoherentDerivedSupportedOn X _).ι) :=
     @preservesColimitsOfShape_of_natIso _ _ _ _ _ _ _ _
-      (ObjectProperty.liftCompιIso (qcSupportedOn X (pointsMap B S hS U.1 j.hom '' V)ᶜ)
-        ((qcSupportedOn U Vᶜ).ι ⋙ pushQc j hjqc hjqs) _).symm h₂
-  exact preservesColimitsOfShape_of_reflects_of_preserves _ (qcSupportedOn X _).ι
+      (ObjectProperty.liftCompιIso
+        (quasicoherentDerivedSupportedOn X (pointsMap B S hS U.1 j.hom '' V)ᶜ)
+        ((quasicoherentDerivedSupportedOn U Vᶜ).ι ⋙ pushQc j hjqc hjqs) _).symm h₂
+  exact preservesColimitsOfShape_of_reflects_of_preserves _ (quasicoherentDerivedSupportedOn X _).ι
 
 end RelativeFM.Spaces.LP26

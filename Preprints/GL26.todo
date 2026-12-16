@@ -135,7 +135,7 @@ def:upper_star_upper_cross_bc2	after stage 4	Lemma-Definition 7.15: tagged in Ma
 lem:upper_star_lower_star_pastes_horizontally	after stage 4	Lemma 7.17: tagged in Mates
 lem:lower_star_upper_cross_pastes_horizontally	after stage 4	Lemma 7.17: tagged in Mates
 rem:hor_pasting_bc1	after stage 4	Remark 7.18: tagged in Mates (with Lemma 7.17)
-rem:hor_pasting_bc2	open	Remark 7.18: the abstract setting is tagged (PullPushData.theta_horiz_comp, Mates/ThetaPasting.lean); the instance on D_qc needs the third tier, and the vocabulary follows stage 4
+rem:hor_pasting_bc2	after stage 4	Remark 7.18: tagged in Mates (theta_horiz_comp_qc)
 lem:etale_presen_bc	after stage 4	Lemma 7.19: tagged in Mates
 lem:characterize_tor-independence1	after stage 4	Lemma 7.20: tagged in Mates
 lem:characterize_tor-independence2	after stage 4	Lemma 7.20: tagged in Mates
@@ -143,7 +143,7 @@ lem:characterize_tor-independence3	after stage 4	Lemma 7.20: tagged in Mates
 lem:tor-independence_pastes	after stage 4	Lemma 7.21: tagged in Mates
 lem:upper_star_upper_cross_pastes_horizontally	after stage 4	Lemma 7.21: tagged in Mates
 rem:hor_pasting_beta1	after stage 4	Remark 7.22: tagged in Mates (with Lemma 7.21)
-rem:hor_pasting_beta2	open	Remark 7.22: the abstract setting is tagged (PullPushData.beta_horiz_comp, Mates/BetaPasting.lean); the instance on D_qc needs the third tier, and the vocabulary follows stage 4
+rem:hor_pasting_beta2	after stage 4	Remark 7.22: tagged in Mates (beta_horiz_comp_qc)
 rem:abstract_nonsense_for_base_change1	after stage 4	Remark 7.23 (1): PullPushData.tfae_conj, stated once PullPushData is in Defs.lean
 rem:abstract_nonsense_for_base_change2	definition	Remark 7.23 (2): the structure AdjointTriple
 rem:abstract_nonsense_for_base_change3	after stage 4	Remark 7.23 (3): the structure AdjointTriple; existence and uniqueness: AdjointTriple.existsUnique_isAdjointTriple_of_pull, existsUnique_isAdjointTriple_of_push, stated once PullPushData is in Defs.lean
@@ -154,7 +154,7 @@ lem:derived_reflexive_by_covers1	after stage 5	Lemma 8.3: tagged in Reflexivity
 lem:derived_reflexive_by_covers2	after stage 5	Lemma 8.3: tagged in Reflexivity
 lem:derived_reflexive_by_covers3	after stage 5	Lemma 8.3: tagged in Reflexivity
 lem:derived_reflexive_by_covers4	after stage 5	Lemma 8.3: tagged in Reflexivity
-ex:relative_dualizing_is_bounded	open	Example 8.4: no declaration carries the statement as printed
+ex:relative_dualizing_is_bounded	after stage 5	Example 8.4: tagged in Reflexivity
 lem:involution_for_f_perfect	after stage 5	Lemma 8.5: tagged in Reflexivity
 lem:base_change_relative_formula	after stage 6	Lemma 9.1: tagged in BaseChange
 lem:base_change_relative_dualizing_complex	after stage 6	Lemma 9.2: tagged in BaseChange
@@ -169,7 +169,7 @@ lem:integral_transform_is_morphism_of_adjoints	after stage 7	Lemma 10.2: tagged 
 10.4	after stage 7	Remark 10.4: tagged in BaseChange (with Lemma 10.2)
 prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms	after stage 7	Proposition 10.5: tagged in Equivalence
 remark_10_6_bergh_schnurer	nothing to state	Remark 10.6, the comparison with [Bergh–Schnürer 2020, Proposition 4.9]: commentary
-rem:ff_descent	open	Remark 10.7: no declaration carries the statement as printed
+rem:ff_descent	after stage 7	Remark 10.7: tagged in Equivalence
 10.8	after stage 6	Remark 10.8: tagged in BaseChange
 lem:equivalences_induced1	after stage 7	Lemma 10.9: tagged in Equivalence
 lem:equivalences_induced2	after stage 7	Lemma 10.9: tagged in Equivalence

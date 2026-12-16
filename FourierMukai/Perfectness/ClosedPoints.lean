@@ -526,12 +526,12 @@ theorem exists_dbCoh_pull_iff_forall_generalization_nonVacuity (hZ : B.Contains 
     (T₀ : BigFppfOver B S hS)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
     (z : (BigFppfOver.toScheme B S hS).obj T₀) :
-    IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS hZ (Supported.representedSpace T₀).1 ∧
-      (∃ p : Pts (Supported.representedSpace T₀), IsClosedPt p) ∧
-      Dbqc (Supported.representedSpace T₀) (0 : D B S hS (Supported.representedSpace T₀)) ∧
-      IsPseudoCoherent (Supported.representedSpace T₀)
-        (0 : D B S hS (Supported.representedSpace T₀)) := by
+    IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1 ∧
+      IsAbsolutelyQuasiSeparated B S hS hZ (Space.representedSpace T₀).1 ∧
+      (∃ p : Pts (Space.representedSpace T₀), IsClosedPt p) ∧
+      Dbqc (Space.representedSpace T₀) (0 : D B S hS (Space.representedSpace T₀)) ∧
+      IsPseudoCoherent (Space.representedSpace T₀)
+        (0 : D B S hS (Space.representedSpace T₀)) := by
   obtain ⟨hqc, hqs, -, -⟩ :=
     Supported.nonVacuity_affine_univ hZ T₀ hT₀
   obtain ⟨p, hp, -⟩ := Spaces.Points.exists_isClosedPt_mem_closure hZ hqc hqs

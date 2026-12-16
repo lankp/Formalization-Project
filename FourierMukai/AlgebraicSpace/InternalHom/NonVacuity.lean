@@ -60,9 +60,9 @@ from Stacks 0CR4 (`AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`). -/
 theorem exists_coherator_affine
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    ∃ Q : D B S hS (Supported.representedSpace T₀) ⥤
-        (Dqc (Supported.representedSpace T₀)).FullSubcategory,
-      Nonempty ((Dqc (Supported.representedSpace T₀)).ι ⊣ Q) := by
+    ∃ Q : D B S hS (Space.representedSpace T₀) ⥤
+        (Dqc (Space.representedSpace T₀)).FullSubcategory,
+      Nonempty ((Dqc (Space.representedSpace T₀)).ι ⊣ Q) := by
   obtain ⟨hqc, hqs', -, -⟩ := Supported.nonVacuity_affine_univ hZ T₀ hT₀
   exact ⟨_, ⟨coheratorAdj hZ _ hqc hqs'⟩⟩
 
@@ -96,9 +96,9 @@ morphism is an isomorphism. -/
 theorem isIso_qcHomPullbackMap_coheratorAdj_of_perf_nonVacuity
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    ∃ (hqc : IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1)
-      (hqs' : IsAbsolutelyQuasiSeparated B S hS hZ (Supported.representedSpace T₀).1),
-      Perf (Supported.representedSpace T₀) (zeroQc _).obj ∧
+    ∃ (hqc : IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1)
+      (hqs' : IsAbsolutelyQuasiSeparated B S hS hZ (Space.representedSpace T₀).1),
+      Perf (Space.representedSpace T₀) (zeroQc _).obj ∧
         IsIso (qcHomPullbackMap (𝟙 _) (coheratorAdj hZ _ hqc hqs')
           (coheratorAdj hZ _ hqc hqs') (zeroQc _) (zeroQc _)) := by
   obtain ⟨hqc, hqs', -, -⟩ := Supported.nonVacuity_affine_univ hZ T₀ hT₀

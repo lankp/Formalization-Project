@@ -25,6 +25,8 @@ for it, and `f^×` is `Mates.upperTimes` (Stacks 0E55).
 * **Lemma 7.21** (`lem:tor-independence_and_beta_pasting`): `beta_vert_comp_qc`; (1), and (1) and
   (2) together, use Lemma 7.20, (1) ⟹ (3) and are `isPullback_and_torIndep_vert_comp` and
   `isPullback_and_torIndep_and_beta_vert_comp` (`FourierMukai/Mates/EssentiallyDenseCharts.lean`).
+* **Remark 7.22 (2)** (`rem:hor_pasting_beta2`): `beta_horiz_comp_qc`, `β` is compatible with
+  vertical pasting (Stacks 0E5E).
 
 `isIso_theta_app_of_torIndep` and `isIso_theta_app_of_isFlat` are Stacks 08IR in the form of
 GL26 §7.2 on `D(𝒪)`, objectwise on `D_qc`, without quasi-compactness of the spaces.
@@ -266,5 +268,42 @@ theorem beta_vert_comp_qc (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
   (dqcPullPushData hZ).beta_vert_comp sl sr _ _ _
 
 end Pasting
+
+/-! ### Pasting in the `p`-direction (GL26's vertical pasting) -/
+
+section PushPasting
+
+variable {X₁' X₁ Z₁' Z₁ Z₂' Z₂ : Sp B S hS hZ} {p'₁ : X₁' ⟶ Z₁'} {q'₁ : X₁' ⟶ X₁}
+  {q₁ : Z₁' ⟶ Z₁} {p₁ : X₁ ⟶ Z₁} {p'₂ : Z₁' ⟶ Z₂'} {q₂ : Z₂' ⟶ Z₂} {p₂ : Z₁ ⟶ Z₂}
+
+/-- **Remark 7.22 (2)** (`rem:hor_pasting_beta2`).  For two commutative squares of quasi-compact
+quasi-separated algebraic spaces with invertible `^*`-`_*` base change maps `θ_s`, `θ_t`,
+`θ_{s ⊞ t}`, pasted along the direction of `Rp_*` (GL26's vertical pasting), the `^*`-`^×` base
+change morphism on `D_qc` of the composite is, under `(p₁ ≫ p₂)^× ≅ p₁^× p₂^×` and
+`(p'₁ ≫ p'₂)^× ≅ (p'₁)^× (p'₂)^×` (the conjugates of `R(p₁ ≫ p₂)_* ≅ Rp₂_* Rp₁_*` and
+`R(p'₁ ≫ p'₂)_* ≅ Rp'₂_* Rp'₁_*` for the adjunctions `Rf_* ⊣ f^×`), the pasting
+`((p'₁)^× β_t) ∘ (β_s p₂^×)`: Stacks 0E5E.  The instance on `D_qc` of
+`PullPushData.beta_horiz_comp`.
+
+Source statement: The analogous statement to \Cref{lem:upper_star_upper_cross_pastes_horizontally}
+for vertical pasting of fibered squares holds
+\cite[\href{https://stacks.math.columbia.edu/tag/0E5E}{Tag 0E5E}]{StacksProject}. -/
+@[paper GL26 "rem:hor_pasting_beta2"]
+theorem beta_horiz_comp_qc (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q₁ q₂ p₂)
+    [IsIso ((dqcPullPushData hZ).theta s)] [IsIso ((dqcPullPushData hZ).theta t)]
+    [IsIso ((dqcPullPushData hZ).theta (s.horiz_comp t))] :
+    (dqcPullPushData hZ).beta (s.horiz_comp t) (upperTimesAdj (p₁ ≫ p₂))
+        (upperTimesAdj (p'₁ ≫ p'₂)) =
+      whiskerRight (conjugateIsoEquiv ((upperTimesAdj p₁).comp (upperTimesAdj p₂))
+          (upperTimesAdj (p₁ ≫ p₂)) ((dqcPullPushData hZ).pushComp p₁ p₂)).inv
+          ((dqcPullPushData hZ).pull q'₁) ≫
+        TwoSquare.hComp ((dqcPullPushData hZ).beta t (upperTimesAdj p₂) (upperTimesAdj p'₂))
+          ((dqcPullPushData hZ).beta s (upperTimesAdj p₁) (upperTimesAdj p'₁)) ≫
+          whiskerLeft ((dqcPullPushData hZ).pull q₂)
+            (conjugateIsoEquiv ((upperTimesAdj p'₁).comp (upperTimesAdj p'₂))
+              (upperTimesAdj (p'₁ ≫ p'₂)) ((dqcPullPushData hZ).pushComp p'₁ p'₂)).hom :=
+  (dqcPullPushData hZ).beta_horiz_comp s t _ _ _ _ _ _
+
+end PushPasting
 
 end RelativeFM.Spaces.Mates

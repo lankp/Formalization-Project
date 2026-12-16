@@ -147,10 +147,10 @@ and `D_qc` contains `0`; so `isZero_of_isZero_push_of_isQuasiAffineHom_unconditi
 `𝟙`. -/
 theorem isZero_of_isZero_push_of_isQuasiAffineHom_nonVacuity (T₀ : BigFppfOver B S hS)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    Statements.IsQuasiAffineHom (𝟙 (Supported.representedSpace T₀)) ∧
-      IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Supported.representedSpace T₀).1 ∧
-      Spaces.Dqc (Supported.representedSpace T₀) (0 : D B S hS (Supported.representedSpace T₀)) :=
+    Statements.IsQuasiAffineHom (𝟙 (Space.representedSpace T₀)) ∧
+      IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1 ∧
+      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Space.representedSpace T₀).1 ∧
+      Spaces.Dqc (Space.representedSpace T₀) (0 : D B S hS (Space.representedSpace T₀)) :=
   have h := Supported.nonVacuity_affine_univ
     B.contains_terminal T₀ hT₀
   ⟨Statements.isQuasiAffineHom_id _, h.1, h.2.1, Dqc_of_isZero (isZero_zero _)⟩

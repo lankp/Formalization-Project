@@ -372,3 +372,4 @@ open RelativeFM
 #print axioms RelativeWeakApprox.PaperM2.PaperWeakApproximationData.isWeakApproximationData_of_eq
 #print axioms RelativeWeakApprox.ZeroSubcategory.isWeakApproximationData
 #print axioms RelativeWeakApprox.PaperM2.GluingSetup.A_pos
+#print axioms CategoryTheory.Adjunction.mateUnitCounitSquares

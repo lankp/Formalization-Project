@@ -125,12 +125,12 @@ instance : (pushTensorPerf f E).IsTriangulatedClosed₂ :=
 instance : (pushTensorPerf f E).IsTriangulated where
 
 /-- The same property on `D_{qc,|Y|}(Y)`. -/
-def pushTensorPerfZ [(qcohDerived Y).IsTriangulated]
+def pushTensorPerfZ [(QcohDerived B S hS Y).IsTriangulated]
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 Set.univ)] :
     ObjectProperty (DqcZ Y Set.univ) :=
   fun Q => pushTensorPerf f E ((ιZ Y Set.univ).obj Q)
 
-variable [(qcohDerived Y).IsTriangulated]
+variable [(QcohDerived B S hS Y).IsTriangulated]
   [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 Set.univ)]
 
 instance : (pushTensorPerfZ f E).IsClosedUnderIsomorphisms where

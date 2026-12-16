@@ -51,8 +51,7 @@ the import list are written out: `QcohDerived B S hS X` is `Spaces.Dqc X`;
 `HighHomVanishingOnCompact X hX E` is `∀ P : QuasicoherentDerivedCategory B S hS X hX,
 IsCompactObject.{u} P → highHomVanishing E P.obj` with `highHomVanishing M P = ∃ N, ∀ i, N ≤ i →
 Subsingleton (P⟦-i⟧ ⟶ M)`; `LowHomVanishingOnCompact` likewise, with `lowHomVanishing M P = ∃ N, ∀
-i, i ≤ N → Subsingleton (P⟦-i⟧ ⟶ M)`; `structureModule ⟨X, hX⟩` is `SheafOfModules.unit _` (as in
-`FourierMukai/AlgebraicSpace/Supported/Koszul.lean`).
+i, i ≤ N → Subsingleton (P⟦-i⟧ ⟶ M)`; `structureModule ⟨X, hX⟩` is `SheafOfModules.unit _`.
 `Stacks.SheafOfModules.derivedTensorProductFunctor (smallEtaleRingedSite B S hS F hF)` is, by
 `abbrev`, `(Stacks.SheafOfModules.canonicalDerivedTensorProduct _).tensor`, the body of AxiomMath's
 `smallEtaleDerivedTensor B S hS ⟨F, hF⟩` (= `Spaces.tensor`); `tensorObj_eq` below checks this by

@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Reflexivity.EtaleLocal
 import FourierMukai.Reflexivity.Involution
+import FourierMukai.Duality.Discharge
 import FourierMukai.Duality.NonVacuity
 import FourierMukai.Perfectness.Locality.NonVacuity
 
@@ -22,6 +23,10 @@ satisfiable.
   the same base, `f = 𝟙` is a proper 1-morphism of `(Sp/S)_{Noeth,sep,fp}` with a Nagata
   compactification (`Duality.nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable`), and
   `E = 0` is `f`-perfect and pseudo-coherent.
+* **Example 8.4** (`dbCoh_upperShriek_structureQcObj_of_isFlatHom_hypotheses_satisfiable`): over
+  the same base, `f = 𝟙` of the base space is proper and flat between Noetherian algebraic spaces,
+  with a Nagata compactification; from the discharged non-vacuity of Lemma 2.22 and AxiomMath's
+  `isFlat_id`.
 
 The tagged inputs used (`Statements.AffineQuasiSeparatedInput`, `Statements.Tag06LTInput`,
 `Statements.IsQuasiCompactOfIsIsoInput`, `Statements.UniversallyClosedOfIsIsoInput`) are AxiomMath
@@ -95,5 +100,21 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_hypotheses_satisfiabl
     (Duality.nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS h06LT hqc huc hqs
         hZ).2.2,
     isRelativelyPerfect_of_isZero _ (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _)⟩
+
+variable (B S hS) in
+/-- **The hypotheses of Example 8.4 are jointly satisfiable**
+(`dbCoh_upperShriek_structureQcObj_of_isFlatHom`): over an affine, locally Noetherian base scheme
+`S`, the identity of the base space is a proper flat morphism of Noetherian algebraic spaces with a
+Nagata compactification
+(`SpacesVerified.nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable_unconditional`,
+AxiomMath's `isFlat_id`). -/
+theorem dbCoh_upperShriek_structureQcObj_of_isFlatHom_hypotheses_satisfiable
+    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
+    IsNoetherianSpace hZ (baseSpace B S hS) ∧ IsProperHom (𝟙 (baseSpace B S hS)) ∧
+      IsFlatHom (𝟙 (baseSpace B S hS)) ∧
+      Nonempty (Duality.Compactification (𝟙 (baseSpace B S hS))) :=
+  have h := SpacesVerified.nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable_unconditional
+    (B := B) (S := S) (hS := hS) hZ
+  ⟨h.1.1, h.2.1, isFlat_id B S hS (baseSpace B S hS).2, h.2.2⟩
 
 end RelativeFM.Spaces.Reflexive

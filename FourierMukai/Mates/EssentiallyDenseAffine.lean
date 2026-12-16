@@ -169,17 +169,17 @@ theorem appLE_top_top {X Y : Scheme.{u}} (f : X ⟶ Y) : f.appLE ⊤ ⊤ le_top 
 /-- The source of `θ` at `𝒪_U`, as an object of `D(𝒪_V)`. -/
 theorem theta_source_eq (hZ : B.Contains (⊤_ Scheme.{u})) {U₀ V₀ W₀ : BigFppfOver B S hS}
     (uw : U₀ ⟶ W₀) (vw : V₀ ⟶ W₀)
-    (hU : IsQcqs hZ (Supported.representedSpace U₀))
-    (hV : IsQcqs hZ (Supported.representedSpace V₀))
-    (hW : IsQcqs hZ (Supported.representedSpace W₀)) :
+    (hU : IsQcqs hZ (Space.representedSpace U₀))
+    (hV : IsQcqs hZ (Space.representedSpace V₀))
+    (hW : IsQcqs hZ (Space.representedSpace W₀)) :
     (ObjectProperty.ι _).obj
       (((dqcPullPushData hZ).push
         (ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map uw)) :
-          (⟨Supported.representedSpace U₀, hU⟩ : Sp B S hS hZ) ⟶ ⟨Supported.representedSpace W₀,
+          (⟨Space.representedSpace U₀, hU⟩ : Sp B S hS hZ) ⟶ ⟨Space.representedSpace W₀,
               hW⟩) ⋙
         (dqcPullPushData hZ).pull
         (ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map vw)) :
-          (⟨Supported.representedSpace V₀, hV⟩ : Sp B S hS hZ) ⟶ ⟨Supported.representedSpace W₀,
+          (⟨Space.representedSpace V₀, hV⟩ : Sp B S hS hZ) ⟶ ⟨Space.representedSpace W₀,
               hW⟩)).obj
         (structureQc hZ _)) =
     (Spaces.pull (representedSpaceMap B S hS vw)).obj
@@ -189,10 +189,10 @@ theorem theta_source_eq (hZ : B.Contains (⊤_ Scheme.{u})) {U₀ V₀ W₀ : Bi
 
 /-- The target of `θ` at `𝒪_U`, as an object of `D(𝒪_V)`. -/
 theorem theta_target_eq (hZ : B.Contains (⊤_ Scheme.{u})) {U₀ V₀ : BigFppfOver B S hS}
-    (hU : IsQcqs hZ (Supported.representedSpace U₀))
-    (hV : IsQcqs hZ (Supported.representedSpace V₀)) {X' : Sp B S hS hZ}
-    (p' : X' ⟶ ⟨Supported.representedSpace V₀, hV⟩)
-    (q' : X' ⟶ ⟨Supported.representedSpace U₀, hU⟩) :
+    (hU : IsQcqs hZ (Space.representedSpace U₀))
+    (hV : IsQcqs hZ (Space.representedSpace V₀)) {X' : Sp B S hS hZ}
+    (p' : X' ⟶ ⟨Space.representedSpace V₀, hV⟩)
+    (q' : X' ⟶ ⟨Space.representedSpace U₀, hU⟩) :
     (ObjectProperty.ι _).obj
         (((dqcPullPushData hZ).pull q' ⋙
           (dqcPullPushData hZ).push p').obj
@@ -211,7 +211,7 @@ theorem isZero_homology_of_iso {U₀ V₀ W₀ : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U₀)]
     [IsAffine ((BigFppfOver.toScheme B S hS).obj V₀)]
     (uw : U₀ ⟶ W₀) (vw : V₀ ⟶ W₀) {X' : AlgebraicSpaces B S hS}
-    (p' : X' ⟶ Supported.representedSpace V₀) (q' : X' ⟶ Supported.representedSpace U₀)
+    (p' : X' ⟶ Space.representedSpace V₀) (q' : X' ⟶ Space.representedSpace U₀)
     (e : (Spaces.pull (representedSpaceMap B S hS vw)).obj
         ((Spaces.push (representedSpaceMap B S hS uw)).obj
           ((DerivedCategory.singleFunctor _ 0).obj
@@ -252,16 +252,16 @@ theorem affineLipman_unconditional (hZ : B.Contains (⊤_ Scheme.{u})) :
       [IsAffine ((BigFppfOver.toScheme B S hS).obj U₀)]
       [IsAffine ((BigFppfOver.toScheme B S hS).obj V₀)]
       (uw : U₀ ⟶ W₀) (vw : V₀ ⟶ W₀)
-      (hU : IsQcqs hZ (Supported.representedSpace U₀))
-      (hV : IsQcqs hZ (Supported.representedSpace V₀))
-      (hW : IsQcqs hZ (Supported.representedSpace W₀))
-      (pu : (⟨Supported.representedSpace U₀, hU⟩ : Sp B S hS hZ) ⟶
-        ⟨Supported.representedSpace W₀, hW⟩)
-      (qv : (⟨Supported.representedSpace V₀, hV⟩ : Sp B S hS hZ) ⟶
-        ⟨Supported.representedSpace W₀, hW⟩)
+      (hU : IsQcqs hZ (Space.representedSpace U₀))
+      (hV : IsQcqs hZ (Space.representedSpace V₀))
+      (hW : IsQcqs hZ (Space.representedSpace W₀))
+      (pu : (⟨Space.representedSpace U₀, hU⟩ : Sp B S hS hZ) ⟶
+        ⟨Space.representedSpace W₀, hW⟩)
+      (qv : (⟨Space.representedSpace V₀, hV⟩ : Sp B S hS hZ) ⟶
+        ⟨Space.representedSpace W₀, hW⟩)
       (_hpu : pu.hom.hom = yoneda.map uw) (_hqv : qv.hom.hom = yoneda.map vw) {X' : Sp B S hS hZ}
-      (p' : X' ⟶ ⟨Supported.representedSpace V₀, hV⟩)
-      (q' : X' ⟶ ⟨Supported.representedSpace U₀, hU⟩)
+      (p' : X' ⟶ ⟨Space.representedSpace V₀, hV⟩)
+      (q' : X' ⟶ ⟨Space.representedSpace U₀, hU⟩)
       (sq : IsPullback q'.hom p'.hom pu.hom qv.hom),
       ThetaIsoAtStructure hZ sq →
       letI : Algebra Γ((BigFppfOver.toScheme B S hS).obj W₀, ⊤)
@@ -292,53 +292,53 @@ square is fibered, and `θ` is invertible there by Lemma 7.20, (3) ⟹ (1), the 
 -/
 theorem affineLipman_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)] :
-    ∃ (hT : IsQcqs hZ (Supported.representedSpace T₀))
-      (sq : IsPullback ((𝟙 _ : (⟨Supported.representedSpace T₀, hT⟩ : Sp B S hS hZ) ⟶
-          ⟨Supported.representedSpace T₀, hT⟩)).hom
-        ((𝟙 _ : (⟨Supported.representedSpace T₀, hT⟩ : Sp B S hS hZ) ⟶ ⟨Supported.representedSpace
+    ∃ (hT : IsQcqs hZ (Space.representedSpace T₀))
+      (sq : IsPullback ((𝟙 _ : (⟨Space.representedSpace T₀, hT⟩ : Sp B S hS hZ) ⟶
+          ⟨Space.representedSpace T₀, hT⟩)).hom
+        ((𝟙 _ : (⟨Space.representedSpace T₀, hT⟩ : Sp B S hS hZ) ⟶ ⟨Space.representedSpace
             T₀, hT⟩)).hom
         (ObjectProperty.homMk (yoneda.map (𝟙 T₀)) :
-          Supported.representedSpace T₀ ⟶ Supported.representedSpace T₀)
+          Space.representedSpace T₀ ⟶ Space.representedSpace T₀)
         (ObjectProperty.homMk (yoneda.map (𝟙 T₀)) :
-          Supported.representedSpace T₀ ⟶ Supported.representedSpace T₀)),
+          Space.representedSpace T₀ ⟶ Space.representedSpace T₀)),
       IsIso (((dqcPullPushData hZ).theta
         (p := (ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map (𝟙 T₀))) :
-          (⟨Supported.representedSpace T₀, hT⟩ : Sp B S hS hZ) ⟶ ⟨Supported.representedSpace T₀,
+          (⟨Space.representedSpace T₀, hT⟩ : Sp B S hS hZ) ⟶ ⟨Space.representedSpace T₀,
               hT⟩))
         (q := (ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map (𝟙 T₀))) :
-          (⟨Supported.representedSpace T₀, hT⟩ : Sp B S hS hZ) ⟶ ⟨Supported.representedSpace T₀,
+          (⟨Space.representedSpace T₀, hT⟩ : Sp B S hS hZ) ⟶ ⟨Space.representedSpace T₀,
               hT⟩))
         (commSq_of_isPullback sq)).app (structureQc hZ _)) := by
   obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ
     hZ T₀ inferInstance
   have hp : (ObjectProperty.homMk (yoneda.map (𝟙 T₀)) :
-      Supported.representedSpace T₀ ⟶ Supported.representedSpace T₀) = 𝟙 _ :=
+      Space.representedSpace T₀ ⟶ Space.representedSpace T₀) = 𝟙 _ :=
     ObjectProperty.hom_ext _ (yoneda.map_id T₀)
-  have sq : IsPullback ((𝟙 _ : (⟨Supported.representedSpace T₀, ⟨hqc, hqs⟩⟩ : Sp B S hS hZ) ⟶
-      ⟨Supported.representedSpace T₀, ⟨hqc, hqs⟩⟩)).hom
-      ((𝟙 _ : (⟨Supported.representedSpace T₀, ⟨hqc, hqs⟩⟩ : Sp B S hS hZ) ⟶
-          ⟨Supported.representedSpace T₀, ⟨hqc, hqs⟩⟩)).hom
+  have sq : IsPullback ((𝟙 _ : (⟨Space.representedSpace T₀, ⟨hqc, hqs⟩⟩ : Sp B S hS hZ) ⟶
+      ⟨Space.representedSpace T₀, ⟨hqc, hqs⟩⟩)).hom
+      ((𝟙 _ : (⟨Space.representedSpace T₀, ⟨hqc, hqs⟩⟩ : Sp B S hS hZ) ⟶
+          ⟨Space.representedSpace T₀, ⟨hqc, hqs⟩⟩)).hom
       (ObjectProperty.homMk (yoneda.map (𝟙 T₀)) :
-        Supported.representedSpace T₀ ⟶ Supported.representedSpace T₀)
+        Space.representedSpace T₀ ⟶ Space.representedSpace T₀)
       (ObjectProperty.homMk (yoneda.map (𝟙 T₀)) :
-        Supported.representedSpace T₀ ⟶ Supported.representedSpace T₀) := by
+        Space.representedSpace T₀ ⟶ Space.representedSpace T₀) := by
     rw [hp]
     exact IsPullback.id_vert _
   have hTor : TorIndep
       (ObjectProperty.homMk (yoneda.map (𝟙 T₀)) :
-        Supported.representedSpace T₀ ⟶ Supported.representedSpace T₀)
+        Space.representedSpace T₀ ⟶ Space.representedSpace T₀)
       (ObjectProperty.homMk (yoneda.map (𝟙 T₀)) :
-        Supported.representedSpace T₀ ⟶ Supported.representedSpace T₀) := by
+        Space.representedSpace T₀ ⟶ Space.representedSpace T₀) := by
     rw [hp]
     exact torIndependentOfFlat B S hS _ _
-      (isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS (𝟙 (Supported.representedSpace T₀).1)))
+      (isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS (𝟙 (Space.representedSpace T₀).1)))
   have hθ := isIso_theta_of_torIndep_unconditional (hZ := hZ)
     (p := (ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map (𝟙 T₀))) :
-      (⟨Supported.representedSpace T₀, ⟨hqc, hqs⟩⟩ : Sp B S hS hZ) ⟶
-        ⟨Supported.representedSpace T₀, ⟨hqc, hqs⟩⟩))
+      (⟨Space.representedSpace T₀, ⟨hqc, hqs⟩⟩ : Sp B S hS hZ) ⟶
+        ⟨Space.representedSpace T₀, ⟨hqc, hqs⟩⟩))
     (q := (ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map (𝟙 T₀))) :
-      (⟨Supported.representedSpace T₀, ⟨hqc, hqs⟩⟩ : Sp B S hS hZ) ⟶
-        ⟨Supported.representedSpace T₀, ⟨hqc, hqs⟩⟩))
+      (⟨Space.representedSpace T₀, ⟨hqc, hqs⟩⟩ : Sp B S hS hZ) ⟶
+        ⟨Space.representedSpace T₀, ⟨hqc, hqs⟩⟩))
     (p' := 𝟙 _) (q' := 𝟙 _) sq hTor
   exact ⟨⟨hqc, hqs⟩, sq, NatIso.isIso_app_of_isIso _ _⟩
 

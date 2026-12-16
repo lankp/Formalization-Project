@@ -66,14 +66,6 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.Spaces.LP26.exists_recollement_dqcZ_of_isOpenImmersion_nonVacuity
 #check @RelativeFM.SpacesVerified.isIso_edsAdj_unit_counit_and_tExact_nonVacuity_unconditional
 #check @RelativeFM.SpacesVerified.nonVacuity_detectsBelowUniformly_affine_unconditional
-#check @RelativeFM.Spaces.Supported.koszulSp_eq_koszul
-#check @RelativeFM.Spaces.Supported.vanishesWhereUnitSp_eq
-#check @RelativeFM.Spaces.Supported.unitLocusSieveSp_eq
-#check @RelativeFM.Spaces.Supported.exists_pow_smul_eq_zero_of_koszulSp
-#check @RelativeFM.Spaces.Supported.isZero_homology_of_hom_koszulSp_eq_zero
-#check @RelativeFM.Spaces.Supported.qcohDerived_koszulSp
-#check @RelativeFM.Spaces.Supported.isCompactObject_koszulSp
-#check @RelativeFM.Spaces.Supported.isZero_restrictSnd_koszulSp
 #check @RelativeFM.SpacesVerified.supportedDetectsBelowStatement_unconditional
 #check @RelativeFM.SpacesVerified.tStructureEquivalent_stdT_unconditional
 #check @RelativeFM.SpacesVerified.detectsBelowUniformly_stdT_unconditional
@@ -648,14 +640,6 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.Spaces.LP26.exists_recollement_dqcZ_of_isOpenImmersion_nonVacuity
 #print axioms RelativeFM.SpacesVerified.isIso_edsAdj_unit_counit_and_tExact_nonVacuity_unconditional
 #print axioms RelativeFM.SpacesVerified.nonVacuity_detectsBelowUniformly_affine_unconditional
-#print axioms RelativeFM.Spaces.Supported.koszulSp_eq_koszul
-#print axioms RelativeFM.Spaces.Supported.vanishesWhereUnitSp_eq
-#print axioms RelativeFM.Spaces.Supported.unitLocusSieveSp_eq
-#print axioms RelativeFM.Spaces.Supported.exists_pow_smul_eq_zero_of_koszulSp
-#print axioms RelativeFM.Spaces.Supported.isZero_homology_of_hom_koszulSp_eq_zero
-#print axioms RelativeFM.Spaces.Supported.qcohDerived_koszulSp
-#print axioms RelativeFM.Spaces.Supported.isCompactObject_koszulSp
-#print axioms RelativeFM.Spaces.Supported.isZero_restrictSnd_koszulSp
 #print axioms RelativeFM.SpacesVerified.supportedDetectsBelowStatement_unconditional
 #print axioms RelativeFM.SpacesVerified.tStructureEquivalent_stdT_unconditional
 #print axioms RelativeFM.SpacesVerified.detectsBelowUniformly_stdT_unconditional

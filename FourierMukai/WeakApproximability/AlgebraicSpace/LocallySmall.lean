@@ -195,7 +195,7 @@ theorem exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity (hZ : B.Contains
 such `T₀` exist over `Spec ℤ` (`exists_site_intObject_isAffine_nonempty`). -/
 theorem exists_hom_shift_eq_zero_of_recollement_dqcZ_nonVacuity_affine
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
-    (X : AlgebraicSpaces B S hS) (hX : X = Supported.representedSpace T₀) :
+    (X : AlgebraicSpaces B S hS) (hX : X = Space.representedSpace T₀) :
     ∃ (T₁ T₂ : Set (points B S hS X.1))
       (_ : Recollement (DqcZ X T₁) (DqcZ X Set.univ) (DqcZ X T₂)),
       IsClosed T₁ ∧ IsClosed T₂ ∧

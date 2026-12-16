@@ -197,7 +197,7 @@ generates the compact objects (`SumUniverse.IsClassicalGeneratorOnCompacts.{u}`)
 `isClassicalGeneratorOnCompacts_iff_triangEnvelope_eq_univ`.  The preferred-class clause of
 Lemma A.9 is not included (`FourierMukai/AlgebraicSpace/Supported/CompactGeneration.lean`). -/
 theorem lemma_A_9_sumUniverse
-    (X : AlgebraicSpaces B S hS) [(qcohDerived X).IsTriangulated]
+    (X : AlgebraicSpaces B S hS) [(QcohDerived B S hS X).IsTriangulated]
     (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
@@ -223,13 +223,13 @@ triangulated structure in the statement, which the inputs only supply inside the
 those of `lemma_A_9_sumUniverse`). -/
 theorem lemma_A_9_sumUniverse_affine
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    HasCoproducts.{u} (DqcZ (Supported.representedSpace T₀) Set.univ) ∧
-      ∃ P : DqcZ (Supported.representedSpace T₀) Set.univ, SumUniverse.IsCompactAb.{u} P := by
-  have := isTriangulated_qcohDerived (Supported.representedSpace T₀)
-  have := isTriangulated_support (Supported.representedSpace T₀) Set.univ
+    HasCoproducts.{u} (DqcZ (Space.representedSpace T₀) Set.univ) ∧
+      ∃ P : DqcZ (Space.representedSpace T₀) Set.univ, SumUniverse.IsCompactAb.{u} P := by
+  have := isTriangulated_qcohDerived (Space.representedSpace T₀)
+  have := isTriangulated_support (Space.representedSpace T₀) Set.univ
   obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
   obtain ⟨hcop, P, hP, -⟩ := lemma_A_9_sumUniverse
-    (Supported.representedSpace T₀) hqc B.contains_terminal hqs' Set.univ hcl hco
+    (Space.representedSpace T₀) hqc B.contains_terminal hqs' Set.univ hcl hco
   exact ⟨hcop, P, hP⟩
 
 end Supported

@@ -13,9 +13,9 @@ import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSq
 
 The supported Stacks 0GFI (`Spaces.Supported.supportedDetectsBelowStatement`) and **GL26 Lemma
 A.9** (`lem:preferred_eq_class`), preferred-class clause, for every closed `T ⊆ |X|` with
-quasi-compact complement (`Spaces.Supported.tStructureEquivalent_stdT`), with their two instance
-arguments supplied: `D_QCoh(𝒪_X)` and `D_T(𝒪_X)` are triangulated (Stacks 06UQ, 08GF; the local
-instances `isTriangulated_qcohDerived'`, `isTriangulated_support'` of
+quasi-compact complement (`Spaces.Supported.tStructureEquivalent_standardTStructure`), with their
+two instance arguments supplied: `D_QCoh(𝒪_X)` and `D_T(𝒪_X)` are triangulated (Stacks 06UQ, 08GF;
+the local instances `isTriangulated_qcohDerived'`, `isTriangulated_support'` of
 `FourierMukai/AlgebraicSpace/Supported/Discharge.lean`).
 
 ## Main results
@@ -30,8 +30,9 @@ instances `isTriangulated_qcohDerived'`, `isTriangulated_support'` of
 
 ## Implementation notes
 
-The differences from the paper are those of `Spaces.Supported.tStructureEquivalent_stdT` (the
-existence of the compactly generated `t`-structure `tG` is not part of the statement).  The
+The differences from the paper are those of
+`Spaces.Supported.tStructureEquivalent_standardTStructure` (the existence of the compactly generated
+`t`-structure `tG` is not part of the statement).  The
 instance context is that of `FourierMukai/AlgebraicSpace/Supported/Preferred.lean`.
 -/
 
@@ -73,7 +74,7 @@ theorem supportedDetectsBelowStatement_unconditional (X : AlgebraicSpaces B S hS
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) :
     ∀ F : DqcZ X T, (∀ P : DqcZ X T, IsCompactObject.{u} P →
         ∃ N : ℤ, ∀ i : ℤ, i ≤ N → ∀ f : P⟦-i⟧ ⟶ F, f = 0) →
-      ∃ a : ℤ, (stdT X T).IsGE F a :=
+      ∃ a : ℤ, (LP26.standardTStructure X T).IsGE F a :=
   supportedDetectsBelowStatement X hXqc hZ hXqs T hT hTc
 
 /-- **GL26 Lemma A.9** (`lem:preferred_eq_class`), **preferred-class clause**, unconditional:
@@ -81,28 +82,28 @@ for a quasi-compact quasi-separated algebraic space `X` and a closed `T ⊆ |X|`
 quasi-compact complement, the standard `t`-structure of `D_{qc,T}(X)` is equivalent (Neeman
 2024, Definition 2.9) to every `t`-structure `tG` with
 `tG^{≥ 1} = {Y | Hom(G[n], Y) = 0, n ≥ 0}`, for every compact generator `G` of `D_{qc,T}(X)`
-(`Spaces.Supported.tStructureEquivalent_stdT` with its instance arguments supplied).  **Difference
-from the paper** (as there): the existence of the compactly generated `tG` is not part of the
-statement. -/
+(`Spaces.Supported.tStructureEquivalent_standardTStructure` with its instance arguments supplied).
+**Difference from the paper** (as there): the existence of the compactly generated `tG` is not part
+of the statement. -/
 theorem tStructureEquivalent_stdT_unconditional (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (G : DqcZ X T) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G)
     (tG : TStructure (DqcZ X T)) (htG : ∀ Y : DqcZ X T, tG.ge 1 Y ↔ genCoaisle G Y) :
-    NeemanPreferredM6.TStructureEquivalent (stdT X T) tG :=
-  tStructureEquivalent_stdT X hXqc hZ hXqs T hT hTc G hGc hGg tG htG
+    NeemanPreferredM6.TStructureEquivalent (LP26.standardTStructure X T) tG :=
+  tStructureEquivalent_standardTStructure X hXqc hZ hXqs T hT hTc G hGc hGg tG htG
 
 /-- **GL26 Lemma A.9** (`lem:preferred_eq_class`), preferred-class clause, uniform bound,
 unconditional: a compact generator `G` of `D_{qc,T}(X)` detects boundedness below uniformly
-for the standard `t`-structure (`Spaces.Supported.detectsBelowUniformly_stdT`). -/
+for the standard `t`-structure (`Spaces.Supported.detectsBelowUniformly_standardTStructure`). -/
 theorem detectsBelowUniformly_stdT_unconditional (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (G : DqcZ X T) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G) :
-    DetectsBelowUniformly (stdT X T) G :=
-  detectsBelowUniformly_stdT X hXqc hZ hXqs T hT hTc G hGc hGg
+    DetectsBelowUniformly (LP26.standardTStructure X T) G :=
+  detectsBelowUniformly_standardTStructure X hXqc hZ hXqs T hT hTc G hGc hGg
 
 /-- **Non-vacuity of GL26 Lemma A.9, preferred-class clause** (general `T`), unconditional: for
 every quasi-compact quasi-separated `X` and closed `T ⊆ |X|` with quasi-compact complement, a
@@ -113,7 +114,7 @@ theorem nonVacuity_detectsBelowUniformly_unconditional (X : AlgebraicSpaces B S 
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) :
     ∃ G : DqcZ X T, IsCompactObject.{u} G ∧ IsPaperGenerator G ∧
-      DetectsBelowUniformly (stdT X T) G :=
+      DetectsBelowUniformly (LP26.standardTStructure X T) G :=
   nonVacuity_detectsBelowUniformly X hXqc hZ hXqs T hT hTc
 
 /-- **Non-vacuity, an instance**, unconditional: at `X = h_{T₀}` with `T₀` affine and `T = |X|`,
@@ -121,9 +122,9 @@ every hypothesis of `nonVacuity_detectsBelowUniformly_unconditional` is met
 (`Spaces.Supported.nonVacuity_detectsBelowUniformly_affine_general`). -/
 theorem nonVacuity_detectsBelowUniformly_affine_general_unconditional
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
-    (X : AlgebraicSpaces B S hS) (hX : X = Supported.representedSpace T₀) :
+    (X : AlgebraicSpaces B S hS) (hX : X = Space.representedSpace T₀) :
     ∃ G : DqcZ X Set.univ, IsCompactObject.{u} G ∧ IsPaperGenerator G ∧
-      DetectsBelowUniformly (stdT X Set.univ) G :=
+      DetectsBelowUniformly (LP26.standardTStructure X Set.univ) G :=
   nonVacuity_detectsBelowUniformly_affine_general T₀ hT₀ X hX
 
 end RelativeFM.SpacesVerified

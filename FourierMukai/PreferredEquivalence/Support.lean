@@ -133,8 +133,8 @@ proof; for quasi-affine `f` see the module docstring. -/
 @[paper GL26 "lem:pullback_compact_generator" "given the conservativity of Rf_*"]
 theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    {Y X : AlgebraicSpaces B S hS} [(qcohDerived Y).IsTriangulated]
-    [(qcohDerived X).IsTriangulated]
+    {Y X : AlgebraicSpaces B S hS} [(QcohDerived B S hS Y).IsTriangulated]
+    [(QcohDerived B S hS X).IsTriangulated]
     [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
     [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
@@ -173,8 +173,8 @@ Conservativity: `Conservative.isZero_of_isZero_push_of_factorization`. -/
 @[paper GL26 "lem:pullback_compact_generator" "given a factorization"]
 theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    {Y P X : AlgebraicSpaces B S hS} [(qcohDerived Y).IsTriangulated]
-    [(qcohDerived X).IsTriangulated]
+    {Y P X : AlgebraicSpaces B S hS} [(QcohDerived B S hS Y).IsTriangulated]
+    [(QcohDerived B S hS X).IsTriangulated]
     [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
     [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)

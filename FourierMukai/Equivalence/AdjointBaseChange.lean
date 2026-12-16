@@ -6,6 +6,7 @@ import FourierMukai.Mates.MonoidalPseudofunctor
 import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukai.Equivalence.Ascent
 import FourierMukai.Equivalence.Induced
+import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Mates
 import FourierMukai.BaseChange.MorphismOfAdjoints
 import FourierMukai.BaseChange.BoundedCoherent.QuasiAffineBaseChange
 import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
@@ -216,6 +217,42 @@ theorem isIso_mateEquiv_symm_alphaQc (C : FMCube (AlgebraicSpaces B S hS)) (hC :
     (adjQc (swapCube C).t₁ hC'.qc_t₁ hC'.qs_t₁) (alphaQc hC' hK') hβ'
 
 end Proposition105
+
+/-- **Remark 10.7** (`rem:ff_descent`).  In the situation of Proposition 10.5, with `η`, `ε` the
+unit and counit of `Φ_K ⊣ Φ_{K'}`, `η'`, `ε'` those of `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` and
+`λ^K` the left mate of `α^{K'}`: for `E ∈ D_qc(Y₁)` and `A ∈ D_qc(Y₂)`,
+`Φ_{L(t')^*K'}(λ^K_E) ∘ η'_{Lt₁^*E} = α^{K'}_{Φ_K(E)} ∘ Lt₁^*(η_E)` and
+`Lt₂^*(ε_A) ∘ λ^K_{Φ_{K'}(A)} = ε'_{Lt₂^*A} ∘ Φ_{L(t')^*K}(α^{K'}_A)`: the two squares
+`Adjunction.MateUnitCounitSquares adj adj' (alphaQc hC' hK')` of Lemma 7.4 for the pair of mates
+`λ^K`, `α^{K'}`.  As Proposition 10.5 in this library, it holds for any `K, K' ∈ D_qc` and any pair
+of adjunctions; the printed statement is the case `K' = K^r` with the adjunctions of
+Proposition 9.3.
+
+The statement is `Adjunction.MateUnitCounitSquares` instantiated, whose fields `unit_comp` and
+`counit_comp` are the two equations above; its category structures are those of the types of `adj`,
+`adj'` and `alphaQc`.
+Written out with `≫` elaborated afresh, the same equations reach `D_qc` through the other spelling
+of the `𝒪`-modules (`SheafOfModules (ringedToposStructureRingSheaf …)` against AxiomMath's
+`Modules`, equal by `rfl`), which the kernel checks only by unfolding the derived categories.
+
+Source statement: Consider the situation as in
+\Cref{prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms}. Denote $\epsilon$ and
+$\epsilon^\prime$ respectively for the counits of the adjunctions $\Phi_K\dashv\Phi_{K^r}$ and
+$\Phi_{\mathbf{L}(t^\prime)^\ast K}\dashv\Phi_{\mathbf{L}(t^\prime)^\ast K^r}$. By
+\Cref{lem:morph_adj}, it follows that $\Phi_{\mathbf{L}(t^\prime)^\ast K^r} (\lambda^K) \circ
+\eta^\prime \mathbf{L}t^\ast_1 = \alpha^{K^r} \Phi_K \circ \mathbf{L}t^\ast_1 (\eta)$ and
+$\mathbf{L}t^\ast_2 (\epsilon) \circ \lambda^K\Phi_{K^r} = \epsilon^\prime \mathbf{L}t_2^\ast \circ
+\Phi_{\mathbf{L}(t^\prime)^\ast K} (\alpha^{K^r})$. In other words, for $E\in
+D_{\operatorname{qc}}(Y_1)$ and $A\in D_{\operatorname{qc}}(Y_2)$, the diagrams [the two squares of
+these components] commute. -/
+@[paper GL26 "rem:ff_descent"]
+theorem mateUnitCounitSquares_alphaQc (C : FMCube (AlgebraicSpaces B S hS))
+    (hC : PushQcqs C) (hC' : PushQcqs (swapCube C)) {K K' : D B S hS C.Y₁₂} (hK : Dqc C.Y₁₂ K)
+    (hK' : Dqc C.Y₁₂ K') (adj : PhiQc hC hK ⊣ PhiQc hC' hK')
+    (adj' : PhiTQc hC hK ⊣ PhiTQc hC' hK') :
+    Adjunction.MateUnitCounitSquares adj adj' (alphaQc hC' hK') :=
+  Adjunction.mateUnitCounitSquares adj adj' _
+
 
 /-! ### Proposition 10.12 -/
 

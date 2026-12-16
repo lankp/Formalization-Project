@@ -146,17 +146,17 @@ spaces of the non-vacuity statements (instance search does not see through their
 definitions). -/
 
 theorem isTriangulated_qcohDerived_represented (T₀ : BigFppfOver B S hS) :
-    (qcohDerived (Supported.representedSpace T₀)).IsTriangulated :=
+    (QcohDerived B S hS (Space.representedSpace T₀)).IsTriangulated :=
   isTriangulated_qcohDerived' _
 
 theorem isTriangulated_support_represented (T₀ : BigFppfOver B S hS)
-    (T : Set (points B S hS (Supported.representedSpace T₀).1)) :
+    (T : Set (points B S hS (Space.representedSpace T₀).1)) :
     ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS
-      (Supported.representedSpace T₀).1 (Supported.representedSpace T₀).2 T) :=
+      (Space.representedSpace T₀).1 (Space.representedSpace T₀).2 T) :=
   isTriangulated_support' _ T
 
 theorem isTriangulated_qcohDerived_affineSpace (T₀ : BigFppfOver B S hS) :
-    (qcohDerived (Affine.space T₀)).IsTriangulated :=
+    (QcohDerived B S hS (Affine.space T₀)).IsTriangulated :=
   isTriangulated_qcohDerived' _
 
 theorem isTriangulated_support_affineSpace (T₀ : BigFppfOver B S hS)
@@ -165,7 +165,7 @@ theorem isTriangulated_support_affineSpace (T₀ : BigFppfOver B S hS)
       (Affine.space T₀).1 (Affine.space T₀).2 T) :=
   isTriangulated_support' _ T
 
-theorem isTriangulated_qcohDerived_base : (qcohDerived (baseSpace B S hS)).IsTriangulated :=
+theorem isTriangulated_qcohDerived_base : (QcohDerived B S hS (baseSpace B S hS)).IsTriangulated :=
   isTriangulated_qcohDerived' _
 
 theorem isTriangulated_support_base (T : Set (points B S hS (baseSpace B S hS).1)) :
@@ -336,8 +336,8 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare_unconditional {X : Algebr
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
     (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V)
-    (hU : Spaces.LP26.SatisfiesWA (edsOpenSpace hsq))
-    (hY : Spaces.LP26.SatisfiesWA (edsEtaleSpace hsq)) :
+    (hU : Spaces.LP26.SatisfiesWA (edsOpen B S hS hsq))
+    (hY : Spaces.LP26.SatisfiesWA (edsEtale B S hS hsq)) :
     Spaces.LP26.SatisfiesWA X :=
   satisfiesWA_of_isElementaryDistinguishedSquare
     hsq hZ hXqc hXqs hUqc hVqc hVqs hU hY
@@ -405,12 +405,12 @@ theorem isIso_edsAdj_unit_counit_and_tExact_unconditional (hsq : IsElementaryDis
         hsq hZ hXqs hVqc hVqs W hW).unit ∧
       IsIso (edsAdj
         hsq hZ hXqs hVqc hVqs W hW).counit ∧
-      (pullZ (edsEtaleMap hsq) W).TExact
-        (standardTStructure X W) (standardTStructure (edsEtaleSpace hsq) (edsW hsq W)) ∧
-      (pushZ (edsEtaleMap hsq) W
+      (pullZ (edsEtaleHom B S hS hsq) W).TExact
+        (standardTStructure X W) (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)) ∧
+      (pushZ (edsEtaleHom B S hS hsq) W
         (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
         (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hW).TExact
-        (standardTStructure (edsEtaleSpace hsq) (edsW hsq W)) (standardTStructure X W) :=
+        (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)) (standardTStructure X W) :=
   isIso_edsAdj_unit_counit_and_tExact
     hsq hZ hXqs
     hVqc hVqs W hW hWZ
@@ -428,19 +428,19 @@ theorem isBounded_pullZ_iff_and_isBounded_pushZ_edsEtaleMap_unconditional (hsq :
     (hWZ : W ⊆ (Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))ᶜ) :
     (∀ E : DqcZ X W, (∃ a b : ℤ, (standardTStructure X W).IsGE E a ∧
         (standardTStructure X W).IsLE E b) ↔
-      ∃ a b : ℤ, (standardTStructure (edsEtaleSpace hsq) (edsW hsq W)).IsGE
-          ((pullZ (edsEtaleMap hsq) W).obj E) a ∧
-        (standardTStructure (edsEtaleSpace hsq) (edsW hsq W)).IsLE
-          ((pullZ (edsEtaleMap hsq) W).obj E) b) ∧
-      ∀ F : DqcZ (edsEtaleSpace hsq) (edsW hsq W),
-        (∃ a b : ℤ, (standardTStructure (edsEtaleSpace hsq) (edsW hsq W)).IsGE F a ∧
-          (standardTStructure (edsEtaleSpace hsq) (edsW hsq W)).IsLE F b) →
+      ∃ a b : ℤ, (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)).IsGE
+          ((pullZ (edsEtaleHom B S hS hsq) W).obj E) a ∧
+        (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)).IsLE
+          ((pullZ (edsEtaleHom B S hS hsq) W).obj E) b) ∧
+      ∀ F : DqcZ (edsEtale B S hS hsq) (edsW hsq W),
+        (∃ a b : ℤ, (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)).IsGE F a ∧
+          (standardTStructure (edsEtale B S hS hsq) (edsW hsq W)).IsLE F b) →
         ∃ a b : ℤ, (standardTStructure X W).IsGE ((pushZ
-            (edsEtaleMap hsq) W
+            (edsEtaleHom B S hS hsq) W
             (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
             (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hW).obj F) a ∧
           (standardTStructure X W).IsLE ((pushZ
-            (edsEtaleMap hsq) W
+            (edsEtaleHom B S hS hsq) W
             (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
             (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hW).obj F) b :=
   isBounded_pullZ_iff_and_isBounded_pushZ_edsEtaleMap
@@ -454,16 +454,16 @@ end LemmaA6
 /-- **GL26 Lemma A.9** (`lem:preferred_eq_class`), preferred-class clause for `Z = |X|`,
 unconditional: for `X` quasi-compact quasi-separated and `G` a compact generator of `D_qc(X)`,
 the standard `t`-structure is equivalent to the one generated by `G`
-(`Spaces.Supported.tStructureEquivalent_stdT_univ`; the differences from the paper are recorded
-there). -/
+(`Spaces.Supported.tStructureEquivalent_standardTStructure_univ`; the differences from the paper are
+recorded there). -/
 theorem tStructureEquivalent_stdT_univ_unconditional (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (G : DqcZ X Set.univ) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G)
     (tG : TStructure (DqcZ X Set.univ))
     (htG : ∀ Y : DqcZ X Set.univ, tG.ge 1 Y ↔ genCoaisle G Y) :
-    NeemanPreferredM6.TStructureEquivalent (stdT X Set.univ) tG :=
-  tStructureEquivalent_stdT_univ
+    NeemanPreferredM6.TStructureEquivalent (LP26.standardTStructure X Set.univ) tG :=
+  tStructureEquivalent_standardTStructure_univ
     X hXqc hZ hXqs G hGc
     hGg tG htG
 
@@ -486,10 +486,10 @@ theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity_uncondit
 -/
 theorem push_of_isOpenImmersion_nonVacuity_unconditional
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    ∃ j : Supported.representedSpace T₀ ⟶ Supported.representedSpace T₀,
+    ∃ j : Space.representedSpace T₀ ⟶ Space.representedSpace T₀,
       IsOpenImmersion B S hS j.hom ∧ IsQuasiCompact B S hS j.hom ∧
-      IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1 ∧
-      ∃ r : ℤ, 0 ≤ r ∧ ∀ E : Spaces.D B S hS (Supported.representedSpace T₀), Spaces.Dqc _ E →
+      IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1 ∧
+      ∃ r : ℤ, 0 ≤ r ∧ ∀ E : Spaces.D B S hS (Space.representedSpace T₀), Spaces.Dqc _ E →
           E.IsLE 0 →
         ((Spaces.push j).obj E).IsLE r :=
   push_of_isOpenImmersion_nonVacuity
@@ -538,7 +538,8 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity_unconditional 
       IsQuasiCompactSpace B S hS X.1 ∧ IsAbsolutelyQuasiSeparated B S hS hZ X.1 ∧
       IsQuasiCompactSpace B S hS (⊤ : Subfunctor X.1).toFunctor ∧
       IsAbsolutelyQuasiSeparated B S hS hZ (⊤ : Subfunctor X.1).toFunctor ∧
-      Spaces.LP26.SatisfiesWA (edsOpenSpace hsq) ∧ Spaces.LP26.SatisfiesWA (edsEtaleSpace hsq) :=
+      Spaces.LP26.SatisfiesWA (edsOpen B S hS hsq) ∧
+        Spaces.LP26.SatisfiesWA (edsEtale B S hS hsq) :=
   satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity
     hZ X₀ hX₀qs
 
@@ -546,16 +547,16 @@ theorem satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity_unconditional 
 (`Spaces.LP26.isIso_edsAdj_unit_counit_and_tExact_nonVacuity`). -/
 theorem isIso_edsAdj_unit_counit_and_tExact_nonVacuity_unconditional
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    ∃ hsq : IsElementaryDistinguishedSquare B S hS (Supported.representedSpace T₀).2
-        (⊤ : Subfunctor (Supported.representedSpace T₀).1) (⊤ : Subfunctor
-            (Supported.representedSpace T₀).1).ι,
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Supported.representedSpace T₀).1 ∧
-      IsQuasiCompactSpace B S hS (⊤ : Subfunctor (Supported.representedSpace T₀).1).toFunctor ∧
+    ∃ hsq : IsElementaryDistinguishedSquare B S hS (Space.representedSpace T₀).2
+        (⊤ : Subfunctor (Space.representedSpace T₀).1) (⊤ : Subfunctor
+            (Space.representedSpace T₀).1).ι,
+      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Space.representedSpace T₀).1 ∧
+      IsQuasiCompactSpace B S hS (⊤ : Subfunctor (Space.representedSpace T₀).1).toFunctor ∧
       IsAbsolutelyQuasiSeparated B S hS B.contains_terminal
-        (⊤ : Subfunctor (Supported.representedSpace T₀).1).toFunctor ∧
-      IsClosed (∅ : Set (points B S hS (Supported.representedSpace T₀).1)) ∧
-      (∅ : Set (points B S hS (Supported.representedSpace T₀).1)) ⊆
-        (Set.range (pointsMap B S hS _ (⊤ : Subfunctor (Supported.representedSpace T₀).1).ι))ᶜ := by
+        (⊤ : Subfunctor (Space.representedSpace T₀).1).toFunctor ∧
+      IsClosed (∅ : Set (points B S hS (Space.representedSpace T₀).1)) ∧
+      (∅ : Set (points B S hS (Space.representedSpace T₀).1)) ⊆
+        (Set.range (pointsMap B S hS _ (⊤ : Subfunctor (Space.representedSpace T₀).1).ι))ᶜ := by
   obtain ⟨hsq, -, -, -, -, h⟩ := isIso_edsAdj_unit_counit_and_tExact_nonVacuity
     T₀ hT₀
   exact ⟨hsq, h⟩
@@ -565,9 +566,9 @@ theorem isIso_edsAdj_unit_counit_and_tExact_nonVacuity_unconditional
 (`Spaces.Supported.nonVacuity_detectsBelowUniformly_affine`). -/
 theorem nonVacuity_detectsBelowUniformly_affine_unconditional
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
-    (X : AlgebraicSpaces B S hS) (hX : X = Supported.representedSpace T₀) :
+    (X : AlgebraicSpaces B S hS) (hX : X = Space.representedSpace T₀) :
     ∃ G : DqcZ X Set.univ, IsCompactObject.{u} G ∧ IsPaperGenerator G ∧
-      DetectsBelowUniformly (stdT X Set.univ) G :=
+      DetectsBelowUniformly (LP26.standardTStructure X Set.univ) G :=
   nonVacuity_detectsBelowUniformly_affine
     T₀ hT₀ X hX
 

@@ -316,7 +316,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Truncation
 
-variable (X : AlgebraicSpaces B S hS) [(qcohDerived X).IsTriangulated]
+variable (X : AlgebraicSpaces B S hS) [(QcohDerived B S hS X).IsTriangulated]
   (T : Set (points B S hS X.1))
   [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
 
@@ -331,8 +331,9 @@ theorem nonempty_iso_truncLE_truncGE (Y : DqcZ X T) (n : ℤ) :
       Nonempty ((((standardTStructure X T).truncGE (n + 1)).obj Y).obj.obj ≅
         (DerivedCategory.TStructure.t.truncGE (n + 1)).obj Y.obj.obj) := by
   let tO := DerivedCategory.TStructure.t (C := Space.Modules.{u, u} B S hS X.1 X.2)
-  have hT := (qcohDerived X).ι.map_distinguished _ ((qcSupportedOn X T).ι.map_distinguished _
-    ((standardTStructure X T).triangleLEGE_distinguished n (n + 1) rfl Y))
+  have hT := (QcohDerived B S hS X).ι.map_distinguished _
+    ((quasicoherentDerivedSupportedOn X T).ι.map_distinguished _
+      ((standardTStructure X T).triangleLEGE_distinguished n (n + 1) rfl Y))
   obtain ⟨e, -⟩ := tO.triangle_iso_exists hT
     (tO.triangleLEGE_distinguished n (n + 1) rfl Y.obj.obj) (Iso.refl _) n (n + 1)
     (by
@@ -398,7 +399,7 @@ end Truncation
 
 section Preferred
 
-variable (X : AlgebraicSpaces B S hS) [(qcohDerived X).IsTriangulated]
+variable (X : AlgebraicSpaces B S hS) [(QcohDerived B S hS X).IsTriangulated]
   [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
   (T : Set (points B S hS X.1))
 
@@ -484,7 +485,7 @@ section Corollary
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
 
-variable [∀ Y : AlgebraicSpaces B S hS, (qcohDerived Y).IsTriangulated]
+variable [∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated]
   [∀ (Y : AlgebraicSpaces B S hS) T,
     ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
 
@@ -539,13 +540,13 @@ theorem isCoherent_dqcZ_of_isNoetherianSpace_nonVacuity
     ∃ X : AlgebraicSpaces B S hS, X = baseSpace B S hS ∧ IsNoetherian B S hS hZ X.1 ∧
       IsClosed (Set.univ : Set (points B S hS X.1)) ∧
       _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ ∧
-      (qcohDerived X).IsTriangulated ∧
+      (QcohDerived B S hS X).IsTriangulated ∧
       ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 Set.univ) ∧
-      ∀ [(qcohDerived X).IsTriangulated]
+      ∀ [(QcohDerived B S hS X).IsTriangulated]
         [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 Set.univ)],
         IsCoherent.{u} (DqcZ X Set.univ) ∧
           SumUniverse.InPreferredClass.{u} (standardTStructure X Set.univ) := by
-  have : ∀ Y : AlgebraicSpaces B S hS, (qcohDerived Y).IsTriangulated :=
+  have : ∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated :=
     fun Y => isTriangulated_qcohDerived Y
   have : ∀ (Y : AlgebraicSpaces B S hS) T,
       ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T) :=
