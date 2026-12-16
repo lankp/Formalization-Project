@@ -33,7 +33,7 @@ lem:factor_residual_gerbes	after stage 2	Lemma 2.8: tagged in AlgebraicSpace
 lem:support_is_cohomological_for_finite_type_cohomology	after stage 2	Lemma 2.9: tagged in AlgebraicSpace
 lem:rhom_tensor_morphism	after stage 2	Lemma 2.10: tagged in AlgebraicSpace
 lem:internal_hom	after stage 2	Lemma 2.11: tagged in AlgebraicSpace
-2.12	open	Remark 2.12: the isomorphism (Stacks 0E58) is the statement, with no declaration yet; the sentence "not an isomorphism in general" is not stated (the maintainer)
+2.12	ready	Remark 2.12: RelativeFM.Spaces.isIso_pushforwardQcHomTrace_coheratorAdj (third tier)
 lem:spacey_Lipman_Hashimoto	after stage 6	Lemma 2.13: tagged in BaseChange, Mates
 lem:faithfully_flat_is_conservative	after stage 1	Lemma 2.14: tagged in AlgebraicSpace
 lem:zero_object_via_covers1	after stage 1	Lemma 2.15: tagged in AlgebraicSpace
@@ -51,7 +51,7 @@ lem:neeman188	after stage 4	Lemma 2.23: tagged in Duality
 lem:neeman189	after stage 4	Lemma 2.24: tagged in Duality
 lem:funct_on_kernel	after stage 8	Lemma 2.25: tagged in IntegralTransform
 lem:convolution	after stage 8	Lemma 2.26: tagged in IntegralTransform
-rem:FMP_is_equivalence_relation	open	Remark 2.27: no declaration carries the statement as printed
+rem:FMP_is_equivalence_relation	ready	Remark 2.27: RelativeFM.Spaces.Openness.equivalence_areFourierMukaiPartners, with parts reflexive, symmetric, transitive (AreFourierMukaiPartners.refl, .symm, .trans; third tier)
 lem:23	after stage 4	Lemma 3.1: tagged in Perfectness
 lem:quasi-affine_is_conservative	after stage 1	Lemma 3.2: tagged in AlgebraicSpace
 lem:34	after stage 4	Lemma 3.3: tagged in Perfectness
@@ -108,7 +108,7 @@ lem:perfectness_via_coherence	after stage 6	Lemma 6.5: tagged in BaseChange
 6.6	nothing to state	Remark 6.6: bibliographic
 lem:perfect_locus_open	after stage 4	Lemma 6.7: tagged in Perfectness
 prop:preservation_of_dbcoh	after stage 6	Proposition 6.8: tagged in BaseChange
-rmk:fm_cube_pullback	open	Remark 6.9: no declaration carries the statement as printed
+rmk:fm_cube_pullback	ready	Remark 6.9: the parts are RelativeFM.SpacesVerified.isQuasiAffineHom_t₁, _t₂, _t', isNoetherianSpace_Y₁ … _Y₁₂T, exists_isCompactGeneratorQc_Y₁, _Y₂, isCompactGeneratorQc_tensor_Y₁₂, isCompactGeneratorQc_pull_t₁, _t₂, _t' (third tier)
 lem:fm_cube_locally_finite_tor_dimension	after stage 6	Lemma 6.10: tagged in BaseChange, Mates
 lem:fm_cube_flat_base_change_natural_isomorphism	after stage 6	Lemma 6.11: tagged in BaseChange
 lem:pushforward_coherent_support_is_image	after stage 6	Lemma 6.12: tagged in BaseChange

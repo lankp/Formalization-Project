@@ -43,6 +43,7 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Duality.DerivedPushforward.Quasi
 import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedLocalization
 import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedTorsion
 import FourierMukai.IntegralTransform.Basic
+import FourierMukai.IntegralTransform.Transport
 import FourierMukai.Invariance.Intrinsic
 import FourierMukai.Mates.CommShiftTwoRestriction
 import FourierMukai.Mates.TensorBraiding

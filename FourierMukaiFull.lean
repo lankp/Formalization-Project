@@ -11,6 +11,7 @@ import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.Coherence
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.PullbackDischarge
+import FourierMukai.AlgebraicSpace.InternalHom.PushforwardTrace
 import FourierMukai.AlgebraicSpace.Points.DerivedNakayamaDischarge
 import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
@@ -22,6 +23,7 @@ import FourierMukai.BaseChange.Adjoints.UpperShriekBaseChange
 import FourierMukai.BaseChange.BoundedCoherent.BaseChangeCoherentDischarge
 import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherentDischarge
 import FourierMukai.BaseChange.BoundedCoherent.Discharge
+import FourierMukai.BaseChange.CubeGenerators
 import FourierMukai.BaseChange.Discharge
 import FourierMukai.BaseChange.MorphismOfAdjointsDischarge
 import FourierMukai.BaseChange.Properness.CoherentTestObjectsDischarge
@@ -83,6 +85,7 @@ import FourierMukai.Examples.EllipticFibration.FibreGlobalFunctionsDischarge
 import FourierMukai.Examples.EllipticFibration.FieldPointDischarge
 import FourierMukai.Examples.EllipticFibration.GenusOneNonVacuity
 import FourierMukai.Examples.EllipticFibration.SerreVanishing
+import FourierMukai.IntegralTransform.Kernels.Coherence
 import FourierMukai.IntegralTransform.Kernels.Discharge
 import FourierMukai.Invariance.FieldDual
 import FourierMukai.Invariance.InducedEquivalenceDischarge
@@ -206,6 +209,7 @@ import FourierMukai.Openness.NonVacuity
 import FourierMukai.Openness.OpenLoci
 import FourierMukai.Openness.PartnerSurjectivity
 import FourierMukai.Openness.Partners
+import FourierMukai.Openness.PartnersEquivalence
 import FourierMukai.Openness.RelativelyPerfectFreeQc
 import FourierMukai.Openness.RepresentativeIndependence
 import FourierMukai.Perfectness.Affine

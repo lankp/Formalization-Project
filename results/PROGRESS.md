@@ -8,7 +8,7 @@ Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result 
 
 | manuscript | P | C | H | T | D | N | — | total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| GL26 | 146 | 0 | 0 | 0 | 21 | 6 | 18 | 191 |
+| GL26 | 149 | 0 | 0 | 0 | 21 | 6 | 15 | 191 |
 | LP26 | 20 | 0 | 0 | 0 | 5 | 0 | 0 | 25 |
 
 | code | meaning |
@@ -83,4 +83,4 @@ The end-to-end verification of the whole tree is reported in [`VERIFICATION_RUN.
 
 ## Size and `sorry`s
 
-521 Lean modules, 113,183 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).
+526 Lean modules, 113,974 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).

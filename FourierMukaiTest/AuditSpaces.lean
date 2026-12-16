@@ -411,3 +411,10 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Recollement.AssemblyM6.hasInducedTStructure_derivedPowerTorsionProperty
 #print axioms RelativeFM.SupportedAisleM6.coreflective_ι_derivedPowerTorsionProperty
 #print axioms RelativeFM.SupportedAisleM6.Koszul.derivedPowerTorsionProperty_of_isZero_extendScalars
+-- Transport of span transforms (`FourierMukai/IntegralTransform/Transport.lean`)
+#print axioms RelativeFM.Spaces.pullEquivOfIsIso
+#print axioms RelativeFM.Spaces.instIsIsoUnitPullPushAdj
+#print axioms RelativeFM.Spaces.pullPushIsoOfIsIso
+#print axioms RelativeFM.Spaces.pullTensorRightIso
+#print axioms RelativeFM.Spaces.spanTransformPullIso
+#print axioms RelativeFM.Spaces.spanTransformIsoTransformOverSymm

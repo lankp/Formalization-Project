@@ -1276,3 +1276,39 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.DescentAscent.mateUnitCounitSquares_alphaQc
 #print axioms RelativeFM.Spaces.Mates.theta_horiz_comp_qc
 #print axioms RelativeFM.Spaces.Mates.beta_horiz_comp_qc
+-- GL26 Remark 2.12, the isomorphism (`FourierMukai/AlgebraicSpace/InternalHom/PushforwardTrace.lean`)
+#print axioms RelativeFM.Spaces.pushforwardQcHomTrace
+#print axioms RelativeFM.Spaces.isIso_pushforwardQcHomTrace
+#print axioms RelativeFM.Spaces.isIso_pushforwardQcHomTrace_coheratorAdj
+-- GL26 Remark 6.9 (`FourierMukai/BaseChange/CubeGenerators.lean`)
+#print axioms RelativeFM.SpacesVerified.isQuasiAffineHom_t₁
+#print axioms RelativeFM.SpacesVerified.isQuasiAffineHom_t₂
+#print axioms RelativeFM.SpacesVerified.isQuasiAffineHom_t'
+#print axioms RelativeFM.SpacesVerified.isProperHom_g₁
+#print axioms RelativeFM.SpacesVerified.isProperHom_g₂
+#print axioms RelativeFM.SpacesVerified.isProperHom_f'₂
+#print axioms RelativeFM.SpacesVerified.isProperHom_g'₂
+#print axioms RelativeFM.SpacesVerified.isNoetherianSpace_Y₁
+#print axioms RelativeFM.SpacesVerified.isNoetherianSpace_Y₂
+#print axioms RelativeFM.SpacesVerified.isNoetherianSpace_Y₁₂
+#print axioms RelativeFM.SpacesVerified.isNoetherianSpace_Y₁T
+#print axioms RelativeFM.SpacesVerified.isNoetherianSpace_Y₂T
+#print axioms RelativeFM.SpacesVerified.isNoetherianSpace_Y₁₂T
+#print axioms RelativeFM.SpacesVerified.exists_isCompactGeneratorQc_Y₁
+#print axioms RelativeFM.SpacesVerified.exists_isCompactGeneratorQc_Y₂
+#print axioms RelativeFM.SpacesVerified.pullIsoPullbackBoxObjIso
+#print axioms RelativeFM.SpacesVerified.dqc_tensor_pull_f'₂_pull_f'₁
+#print axioms RelativeFM.SpacesVerified.isCompactGeneratorQc_tensor_Y₁₂
+#print axioms RelativeFM.SpacesVerified.isCompactGeneratorQc_pull_t₁
+#print axioms RelativeFM.SpacesVerified.isCompactGeneratorQc_pull_t₂
+#print axioms RelativeFM.SpacesVerified.isCompactGeneratorQc_pull_t'
+-- Coherence of kernels (`FourierMukai/IntegralTransform/Kernels/Coherence.lean`)
+#print axioms RelativeFM.SpacesVerified.dbCoh_diagKernel
+#print axioms RelativeFM.SpacesVerified.dminusCoh_convolution
+-- GL26 Remark 2.27 (`FourierMukai/Openness/PartnersEquivalence.lean`)
+#print axioms RelativeFM.Spaces.Openness.isEquivalenceOn_dqc_of_iso
+#print axioms RelativeFM.Spaces.Openness.AreFourierMukaiPartners.refl
+#print axioms RelativeFM.Spaces.Openness.AreFourierMukaiPartners.dqc_spanTransform_snd_fst
+#print axioms RelativeFM.Spaces.Openness.AreFourierMukaiPartners.symm
+#print axioms RelativeFM.Spaces.Openness.AreFourierMukaiPartners.trans
+#print axioms RelativeFM.Spaces.Openness.equivalence_areFourierMukaiPartners
