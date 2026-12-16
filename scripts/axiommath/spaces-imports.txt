@@ -312,3 +312,20 @@ StacksFrontier.AlgebraicGeometry.DerivedCoherent.ExactFunctor
 StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowSerreImage
 StacksFrontier.AlgebraicGeometry.DerivedQCoh.DerivedEquivalence
 StacksFrontier.AlgebraicGeometry.Duality.DerivedPushforward.QuasicoherentWeakSerre
+
+# The local cohomology of a ring along a finitely generated ideal, for the affine part of the older
+# layer FourierMukai/Scheme/: the truncations of D_B for a weak Serre class
+# (BoundedSerreInducedTStructure), adding only itself to the closure; the ideal-power
+# torsion of modules (Algebra.Module.IPowerTorsion), D_B (SerreSubcategory), D_{V(I)}(A)
+# (Dualizing.DerivedTorsion) and its triangulated structure (LocalCohomology.LongExactSequence
+# .Triangulated), the local cohomology functor and its adjunction (Dualizing.LocalCohomology.Basic,
+# RightAdjoint) and derived localization (Dualizing.DerivedLocalization), already in the closure.
+# Total closure 6 804, free of MilnorPatching.Relative.
+StacksFrontier.Algebra.Homology.DerivedCategory.BoundedSerreInducedTStructure
+StacksFrontier.Algebra.Module.IPowerTorsion
+StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategory
+StacksFrontier.RingTheory.Dualizing.DerivedTorsion
+StacksFrontier.RingTheory.LocalCohomology.LongExactSequence.Triangulated
+StacksFrontier.RingTheory.Dualizing.LocalCohomology.Basic
+StacksFrontier.RingTheory.Dualizing.LocalCohomology.RightAdjoint
+StacksFrontier.RingTheory.Dualizing.DerivedLocalization

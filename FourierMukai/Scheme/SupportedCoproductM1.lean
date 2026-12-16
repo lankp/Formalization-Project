@@ -12,6 +12,8 @@ preserves it; no global coproduct-existence hypothesis is needed.
 
 namespace RelativeFM.SupportedCoproductM1
 
+open Dualizing (derivedPowerTorsionProperty PowerTorsionDerivedCategory)
+
 open RelativeFM RelativeWeakApprox
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -39,14 +41,11 @@ theorem isClosedUnderColimitsOfShape_coreflective
 
 /-- The unshifted-interval version of support closure under ambient coproduct
 and extension. -/
-lemma affineIsSupported_of_ambient_coprod_interval (A : Type u) [CommRing A]
-    (f : A) (GU : AffineDZ A f) (a b : ℤ) {X : AffineD A}
-    (hX : Coprod (shiftInterval GU.obj a b) X) : AffineIsSupported A f X := by
-  let P := AffineIsSupported A f
-  let : P.IsClosedUnderIsomorphisms := by
-    dsimp [P]
-    unfold AffineIsSupported
-    infer_instance
+lemma derivedPowerTorsionProperty_of_ambient_coprod_interval (A : Type u) [CommRing A]
+    (I : Ideal A) (hI : I.FG) (GU : PowerTorsionDerivedCategory.{u, u} A I hI) (a
+        b : ℤ) {X : AffineD A}
+    (hX : Coprod (shiftInterval GU.obj a b) X) : derivedPowerTorsionProperty A I hI X := by
+  let P := derivedPowerTorsionProperty A I hI
   let (J : Type (u + 1)) : P.IsClosedUnderColimitsOfShape (Discrete J) :=
     isClosedUnderColimitsOfShape_coreflective P (Discrete J)
   refine Coprod.le (Q := P) ?_ X hX
@@ -55,16 +54,16 @@ lemma affineIsSupported_of_ambient_coprod_interval (A : Type u) [CommRing A]
 
 /-- Lift the coproduct closure of any ambient object property to its inverse
 image in the supported category. -/
-lemma supported_coprod_preimage_of_ambient (A : Type u) [CommRing A] (f : A)
+lemma supported_coprod_preimage_of_ambient (A : Type u) [CommRing A] (I : Ideal A) (hI : I.FG)
     (P : ObjectProperty (AffineD A))
-    (hPS : ∀ {Y : AffineD A}, Coprod P Y → AffineIsSupported A f Y)
-    {X : AffineDZ A f} (hX : Coprod P X.obj) :
-    Coprod (P.inverseImage (affineDZι A f)) X := by
-  let S := AffineIsSupported A f
-  let rep : ∀ {Y : AffineD A}, Coprod P Y → AffineDZ A f :=
+    (hPS : ∀ {Y : AffineD A}, Coprod P Y → derivedPowerTorsionProperty A I hI Y)
+    {X : PowerTorsionDerivedCategory.{u, u} A I hI} (hX : Coprod P X.obj) :
+    Coprod (P.inverseImage ((derivedPowerTorsionProperty A I hI).ι)) X := by
+  let S := derivedPowerTorsionProperty A I hI
+  let rep : ∀ {Y : AffineD A}, Coprod P Y → PowerTorsionDerivedCategory.{u, u} A I hI :=
     fun {Y} hY => ⟨Y, hPS hY⟩
   have main : ∀ {Y : AffineD A} (hY : Coprod P Y),
-      Coprod (P.inverseImage (affineDZι A f)) (rep hY) := by
+      Coprod (P.inverseImage S.ι) (rep hY) := by
     intro Y hY
     induction hY with
     | of_mem Y hY =>
@@ -74,13 +73,13 @@ lemma supported_coprod_preimage_of_ambient (A : Type u) [CommRing A] (f : A)
           S.fullyFaithfulι.preimageIso e
         exact Coprod.of_isoClosure e' ih
     | @of_colimitPresentation Y J pres hmem ih =>
-        let D : Discrete J ⥤ AffineDZ A f :=
+        let D : Discrete J ⥤ PowerTorsionDerivedCategory.{u, u} A I hI :=
           S.lift pres.diag (fun j => (rep (hmem j)).property)
-        let : HasColimit (D ⋙ affineDZι A f) := pres.hasColimit
-        let : HasColimit D := hasColimit_of_coreflective D (affineDZι A f)
+        let : HasColimit (D ⋙ S.ι) := pres.hasColimit
+        let : HasColimit D := hasColimit_of_coreflective D S.ι
         let e : colimit D ≅ rep (Coprod.of_colimitPresentation pres hmem) :=
           S.fullyFaithfulι.preimageIso
-            ((isColimitOfPreserves (affineDZι A f)
+            ((isColimitOfPreserves S.ι
               (colimit.isColimit D)).coconePointUniqueUpToIso pres.isColimit)
         apply Coprod.of_isoClosure e
         apply Coprod.of_colimitPresentation (ColimitPresentation.colimit D)
@@ -93,15 +92,15 @@ lemma supported_coprod_preimage_of_ambient (A : Type u) [CommRing A] (f : A)
           S.fullyFaithfulι.preimage T.mor₂
         let f₃ : rep h₃ ⟶ (rep h₁)⟦(1 : ℤ)⟧ :=
           S.fullyFaithfulι.preimage
-            (T.mor₃ ≫ ((affineDZι A f).commShiftIso (1 : ℤ)).inv.app (rep h₁))
-        let T' : Triangle (AffineDZ A f) := Triangle.mk f₁ f₂ f₃
-        have hT' : T' ∈ distTriang (AffineDZ A f) := by
-          change (affineDZι A f).mapTriangle.obj T' ∈ distTriang (AffineD A)
+            (T.mor₃ ≫ (S.ι.commShiftIso (1 : ℤ)).inv.app (rep h₁))
+        let T' : Triangle (PowerTorsionDerivedCategory.{u, u} A I hI) := Triangle.mk f₁ f₂ f₃
+        have hT' : T' ∈ distTriang (PowerTorsionDerivedCategory.{u, u} A I hI) := by
+          change S.ι.mapTriangle.obj T' ∈ distTriang (AffineD A)
           dsimp [T', f₁, f₂, f₃, Functor.mapTriangle]
           with_unfolding_all
             change Triangle.mk T.mor₁ T.mor₂
-              ((T.mor₃ ≫ ((affineDZι A f).commShiftIso (1 : ℤ)).inv.app (rep h₁)) ≫
-                ((affineDZι A f).commShiftIso (1 : ℤ)).hom.app (rep h₁)) ∈
+              ((T.mor₃ ≫ (S.ι.commShiftIso (1 : ℤ)).inv.app (rep h₁)) ≫
+                (S.ι.commShiftIso (1 : ℤ)).hom.app (rep h₁)) ∈
               distTriang (AffineD A)
           rw [Category.assoc, Iso.inv_hom_id_app]
           convert hT using 1
@@ -116,17 +115,19 @@ lemma supported_coprod_preimage_of_ambient (A : Type u) [CommRing A] (f : A)
 
 /-- Shift intervals are computed identically in the supported category and in
 its ambient derived category. -/
-lemma shiftInterval_inverseImage (A : Type u) [CommRing A] (f : A)
-    (G : AffineDZ A f) (a b : ℤ) :
-    (shiftInterval G.obj a b).inverseImage (affineDZι A f) = shiftInterval G a b := by
+lemma shiftInterval_inverseImage (A : Type u) [CommRing A] (I : Ideal A) (hI : I.FG)
+    (G : PowerTorsionDerivedCategory.{u, u} A I hI) (a b : ℤ) :
+    (shiftInterval G.obj a b).inverseImage (derivedPowerTorsionProperty A I hI).ι =
+      shiftInterval G a b := by
+  let S := derivedPowerTorsionProperty A I hI
   ext X
   constructor
   · rintro ⟨k, hk₀, hk₁, ⟨e⟩⟩
-    exact ⟨k, hk₀, hk₁, ⟨(AffineIsSupported A f).fullyFaithfulι.preimageIso
-      (e ≪≫ ((affineDZι A f).commShiftIso (-k)).symm.app G)⟩⟩
+    exact ⟨k, hk₀, hk₁, ⟨S.fullyFaithfulι.preimageIso
+      (e ≪≫ (S.ι.commShiftIso (-k)).symm.app G)⟩⟩
   · rintro ⟨k, hk₀, hk₁, ⟨e⟩⟩
-    exact ⟨k, hk₀, hk₁, ⟨(affineDZι A f).mapIso e ≪≫
-      ((affineDZι A f).commShiftIso (-k)).app G⟩⟩
+    exact ⟨k, hk₀, hk₁, ⟨S.ι.mapIso e ≪≫
+      (S.ι.commShiftIso (-k)).app G⟩⟩
 
 end
 

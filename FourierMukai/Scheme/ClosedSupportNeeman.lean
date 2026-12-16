@@ -31,11 +31,15 @@ of the supported `H⁰` cover remain separate inputs.
 
 namespace RelativeFM.ClosedSupportNeemanM4
 
+open Ideal (fg_span_singleton)
 open RelativeFM RelativeWeakApprox
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open ZeroObject
 open RelativeFM.SupportedAisleM6.Koszul
+open Dualizing (derivedPowerTorsionProperty PowerTorsionDerivedCategory)
+open RelativeFM.Recollement.AssemblyM6 (powerTorsionStandardTStructure
+  powerTorsionStandardTStructure_le)
 
 universe v u
 
@@ -197,16 +201,16 @@ lemma coneData_obj_hom_zero_of_standard_le_neg_two
 
 /-- The principal supported Koszul generator has the standard bound two. -/
 lemma supportedGenerator_standard_bounds_at_two (A : Type u) [CommRing A] (f : A) :
-    (Recollement.AssemblyM6.affineDZStandardTStructure A f).le 2
+    (powerTorsionStandardTStructure A _ (fg_span_singleton f)).le 2
         (supportedGenerator A f) ∧
-      ∀ {Y : AffineDZ A f},
-        (Recollement.AssemblyM6.affineDZStandardTStructure A f).le (-2) Y →
+      ∀ {Y : PowerTorsionDerivedCategory.{u, u} A _ (fg_span_singleton f)},
+        (powerTorsionStandardTStructure A _ (fg_span_singleton f)).le (-2) Y →
         ∀ g : supportedGenerator A f ⟶ Y, g = 0 := by
-  let t := Recollement.AssemblyM6.affineDZStandardTStructure A f
+  let t := powerTorsionStandardTStructure A _ (fg_span_singleton f)
   refine ⟨t.le_monotone (show (0 : ℤ) ≤ 2 by omega) _
     (supportedGenerator_mem_le_zero A f), ?_⟩
   intro Y hY g
-  apply (affineDZι A f).map_injective
+  apply (derivedPowerTorsionProperty A _ (fg_span_singleton f)).ι.map_injective
   rw [Functor.map_zero]
   apply coneData_obj_hom_zero_of_standard_le_neg_two A f
   exact hY
@@ -223,12 +227,13 @@ open NeemanFiniteSupportM4
 /-- Every perfect supported object has a positive standard bound giving both
 non-triangular generator fields of paper-style weak approximability. -/
 theorem exists_idealSupported_perfect_standard_bounds
-    (A : Type u) [CommRing A] (I : Ideal A) (G : AffineDZIdeal A I)
+    (A : Type u) [CommRing A] (I : Ideal A) (hI : I.FG)
+    (G : PowerTorsionDerivedCategory.{u, u} A I hI)
     (hG : Perf A G.obj) :
     ∃ N : ℤ, 0 < N ∧
-      (affineDZIdealStandardTStructure A I).le N G ∧
-      ∀ {Y : AffineDZIdeal A I},
-        (affineDZIdealStandardTStructure A I).le (-N) Y →
+      (powerTorsionStandardTStructure A I hI).le N G ∧
+      ∀ {Y : PowerTorsionDerivedCategory.{u, u} A I hI},
+        (powerTorsionStandardTStructure A I hI).le (-N) Y →
         ∀ f : G ⟶ Y, f = 0 := by
   obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := perf_le_db A G.obj hG
   obtain ⟨N₀, hN₀⟩ := perfect_hasNegativeAisleHomBound A hG
@@ -237,14 +242,14 @@ theorem exists_idealSupported_perfect_standard_bounds
   have hbN : b ≤ N := by dsimp [N]; omega
   have hN₀N : N₀ ≤ N := by dsimp [N]; omega
   refine ⟨N, hN, ?_, ?_⟩
-  · rw [affineDZIdealStandardTStructure_le]
+  · rw [powerTorsionStandardTStructure_le]
     exact (AffineD.standardTStructure A).le_monotone hbN _ hb.le
   · intro Y hY f
-    rw [affineDZIdealStandardTStructure_le] at hY
+    rw [powerTorsionStandardTStructure_le] at hY
     have hY' : (AffineD.standardTStructure A).le (-N₀) Y.obj :=
       (AffineD.standardTStructure A).le_monotone (by omega) Y.obj hY
-    have hz := hN₀ hY' ((affineDZIdealι A I).map f)
-    apply (affineDZIdealι A I).map_injective
+    have hz := hN₀ hY' (((derivedPowerTorsionProperty A I hI).ι).map f)
+    apply ((derivedPowerTorsionProperty A I hI).ι).map_injective
     simpa only [Functor.map_zero] using hz
 
 end IdealBounds
@@ -260,28 +265,30 @@ open NeemanFiniteSupportM4
 `H⁰`-epimorphism from an object in the fixed finite generator envelope.
 Unlike the approximation-triangle conclusion, this asserts no cone and no
 negative-aisle bound; both are proved from it below. -/
-def IdealSupportedH0Cover (A : Type u) [CommRing A] (I : Ideal A)
-    (G : AffineDZIdeal A I) (N : ℤ) : Prop :=
-  ∀ F : AffineDZIdeal A I, (affineDZIdealStandardTStructure A I).le 0 F →
-    ∃ (E : AffineDZIdeal A I) (f : E ⟶ F),
+def IdealSupportedH0Cover (A : Type u) [CommRing A] (I : Ideal A) (hI : I.FG)
+    (G : PowerTorsionDerivedCategory.{u, u} A I hI) (N : ℤ) : Prop :=
+  ∀ F : PowerTorsionDerivedCategory.{u, u} A I hI,
+    (powerTorsionStandardTStructure A I hI).le 0 F →
+    ∃ (E : PowerTorsionDerivedCategory.{u, u} A I hI) (f : E ⟶ F),
       envelope G (-N) N E ∧
-      (affineDZIdealStandardTStructure A I).le 0 E ∧
+      (powerTorsionStandardTStructure A I hI).le 0 E ∧
       Epi ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map
-        ((affineDZIdealι A I).map f))
+        (((derivedPowerTorsionProperty A I hI).ι).map f))
 
 /-- Assemble paper-style supported weak approximation from a compact
 zero-detecting generator, its two standard bounds, and an `H⁰` cover.
 The approximation cone and its `≤ -1` bound are proved, not assumed. -/
 noncomputable def idealSupportedPaperDataOfH0Cover
-    (A : Type u) [CommRing A] (I : Ideal A) (G : AffineDZIdeal A I) (N : ℤ)
+    (A : Type u) [CommRing A] (I : Ideal A) (hI : I.FG)
+    (G : PowerTorsionDerivedCategory.{u, u} A I hI) (N : ℤ)
     (hN : 0 < N) (hGc : IsCompactAb G) (hGg : IsPaperGenerator G)
-    (hGle : (affineDZIdealStandardTStructure A I).le N G)
-    (hvan : ∀ {Y : AffineDZIdeal A I},
-      (affineDZIdealStandardTStructure A I).le (-N) Y → ∀ f : G ⟶ Y, f = 0)
-    (hcover : IdealSupportedH0Cover A I G N) :
-    PaperM2.PaperWeakApproximationData (AffineDZIdeal A I) where
+    (hGle : (powerTorsionStandardTStructure A I hI).le N G)
+    (hvan : ∀ {Y : PowerTorsionDerivedCategory.{u, u} A I hI},
+      (powerTorsionStandardTStructure A I hI).le (-N) Y → ∀ f : G ⟶ Y, f = 0)
+    (hcover : IdealSupportedH0Cover A I hI G N) :
+    PaperM2.PaperWeakApproximationData (PowerTorsionDerivedCategory.{u, u} A I hI) where
   G := G
-  t := affineDZIdealStandardTStructure A I
+  t := powerTorsionStandardTStructure A I hI
   A := N
   isWeakApproximationData.A_pos := hN
   isWeakApproximationData.G_compact := hGc
@@ -293,7 +300,7 @@ noncomputable def idealSupportedPaperDataOfH0Cover
     obtain ⟨E, f, hE, hEb, hEpi⟩ := hcover F hF
     let := hEpi
     obtain ⟨D, g, h, hT, hD⟩ :=
-      exists_supported_triangle_of_h0_epi I f hEb hF
+      exists_supported_triangle_of_h0_epi I hI f hEb hF
     exact ⟨E, D, f, g, h, hT, hE, hD⟩
 
 end SupportedCovers
@@ -303,64 +310,6 @@ section PrincipalSupportedPackage
 -- the standard model of the derived category, above AxiomMath's global instances
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- Principal form of the supported triangle-completion lemma. -/
-theorem exists_principal_supported_triangle_of_h0_epi
-    (A : Type u) [CommRing A] (f : A) {E F : AffineDZ A f} (q : E ⟶ F)
-    (hE : (Recollement.AssemblyM6.affineDZStandardTStructure A f).le 0 E)
-    (hF : (Recollement.AssemblyM6.affineDZStandardTStructure A f).le 0 F)
-    [Epi ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map
-      ((affineDZι A f).map q))] :
-    ∃ (D : AffineDZ A f) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧),
-      Triangle.mk q g h ∈ distTriang (AffineDZ A f) ∧
-        (Recollement.AssemblyM6.affineDZStandardTStructure A f).le (-1) D := by
-  obtain ⟨D, g, h, hT⟩ := distinguished_cocone_triangle q
-  refine ⟨D, g, h, hT, ?_⟩
-  change (AffineD.standardTStructure A).le (-1) D.obj
-  let _ : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map
-      (((affineDZι A f).mapTriangle.obj (Triangle.mk q g h)).mor₁)) := by
-    change Epi ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map
-      ((affineDZι A f).map q))
-    infer_instance
-  exact NeemanFiniteSupportM4.cone_mem_standard_le_neg_one_of_epi
-    ((affineDZι A f).mapTriangle.obj (Triangle.mk q g h)) hT hE hF
-
-/-- `H⁰`-cover input in the principal supported model. -/
-def PrincipalSupportedH0Cover (A : Type u) [CommRing A] (f : A)
-    (G : AffineDZ A f) (N : ℤ) : Prop :=
-  ∀ F : AffineDZ A f,
-    (Recollement.AssemblyM6.affineDZStandardTStructure A f).le 0 F →
-    ∃ (E : AffineDZ A f) (q : E ⟶ F),
-      envelope G (-N) N E ∧
-      (Recollement.AssemblyM6.affineDZStandardTStructure A f).le 0 E ∧
-      Epi ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map
-        ((affineDZι A f).map q))
-
-/-- Assemble principal supported paper weak approximation from an `H⁰` cover. -/
-noncomputable def principalSupportedPaperDataOfH0Cover
-    (A : Type u) [CommRing A] (f : A) (G : AffineDZ A f) (N : ℤ)
-    (hN : 0 < N) (hGc : IsCompactAb G) (hGg : IsPaperGenerator G)
-    (hGle : (Recollement.AssemblyM6.affineDZStandardTStructure A f).le N G)
-    (hvan : ∀ {Y : AffineDZ A f},
-      (Recollement.AssemblyM6.affineDZStandardTStructure A f).le (-N) Y →
-      ∀ q : G ⟶ Y, q = 0)
-    (hcover : PrincipalSupportedH0Cover A f G N) :
-    PaperM2.PaperWeakApproximationData (AffineDZ A f) where
-  G := G
-  t := Recollement.AssemblyM6.affineDZStandardTStructure A f
-  A := N
-  isWeakApproximationData.A_pos := hN
-  isWeakApproximationData.G_compact := hGc
-  isWeakApproximationData.G_paperGenerates := hGg
-  isWeakApproximationData.G_mem_le := hGle
-  isWeakApproximationData.hom_vanishing := hvan
-  isWeakApproximationData.exists_triangle := by
-    intro F hF
-    obtain ⟨E, q, hE, hEb, hEpi⟩ := hcover F hF
-    let := hEpi
-    obtain ⟨D, g, h, hT, hD⟩ :=
-      exists_principal_supported_triangle_of_h0_epi A f q hEb hF
-    exact ⟨E, D, q, g, h, hT, hE, hD⟩
-
 /-- The concrete principal Koszul package.  Only supported compactness,
 single-generator zero detection, and the `H⁰` cover are arguments; the bound
 `N = 2` and both non-triangular standard-t fields are proved. -/
@@ -368,9 +317,10 @@ noncomputable def koszulSupportedPaperDataOfH0Cover
     (A : Type u) [CommRing A] (f : A)
     (hGc : IsCompactAb (supportedGenerator A f))
     (hGg : IsPaperGenerator (supportedGenerator A f))
-    (hcover : PrincipalSupportedH0Cover A f (supportedGenerator A f) 2) :
-    PaperM2.PaperWeakApproximationData (AffineDZ A f) :=
-  principalSupportedPaperDataOfH0Cover A f (supportedGenerator A f) 2 (by omega)
+    (hcover : IdealSupportedH0Cover A _ (fg_span_singleton f) (supportedGenerator A f) 2) :
+    PaperM2.PaperWeakApproximationData
+      (PowerTorsionDerivedCategory.{u, u} A _ (fg_span_singleton f)) :=
+  idealSupportedPaperDataOfH0Cover A _ _ (supportedGenerator A f) 2 (by omega)
     hGc hGg (supportedGenerator_standard_bounds_at_two A f).1
       (supportedGenerator_standard_bounds_at_two A f).2 hcover
 
@@ -392,14 +342,15 @@ The proof shifts a map from the regular module, applies the landed principal
 Koszul factorization, and shifts back. -/
 theorem isZero_of_koszulPowerOrthogonal
     (A : Type u) [CommRing A] (f : A) {F : AffineD A}
-    (hF : AffineIsSupported A f F) (h : KoszulPowerOrthogonal A f F) :
+    (hF : derivedPowerTorsionProperty A _ (fg_span_singleton f) F)
+    (h : KoszulPowerOrthogonal A f F) :
     IsZero F := by
   apply NeemanGeneratorM5.Paper.Modules.ringObject_isPaperGenerator A
   intro k α
   let α' : ringObject A ⟶ F⟦-k⟧ :=
     (shiftShiftNeg (ringObject A) k).inv ≫ (shiftFunctor (AffineD A) (-k)).map α
-  have hFshift : AffineIsSupported A f (F⟦-k⟧) :=
-    (AffineIsSupported A f).le_shift (-k) F hF
+  have hFshift : derivedPowerTorsionProperty A _ (fg_span_singleton f) (F⟦-k⟧) :=
+    (derivedPowerTorsionProperty A _ (fg_span_singleton f)).le_shift (-k) F hF
   obtain ⟨n, hn, β, hβ⟩ :=
     NeemanFiniteSupportM4.exists_principal_koszul_factorization A f hFshift α'
   have hβk : (shiftFunctor (AffineD A) k).map β ≫ (shiftNegShift F k).hom = 0 :=
@@ -421,30 +372,31 @@ theorem isZero_of_koszulPowerOrthogonal
 /-- Zero detection on a supported full-subcategory object follows from the
 ambient form. -/
 theorem isZero_supportedGenerator_orthogonal
-    (A : Type u) [CommRing A] (f : A) {F : AffineDZ A f}
+    (A : Type u) [CommRing A] (f : A)
+    {F : PowerTorsionDerivedCategory.{u, u} A _ (fg_span_singleton f)}
     (h : ∀ k : ℤ, ∀ g : (supportedGenerator A f)⟦k⟧ ⟶ F, g = 0)
     (hpowers : ∀ n : ℕ, 0 < n →
       (ObjectProperty.singleton (supportedGenerator A f).obj).triangEnvelope
         (coneData A (f ^ n)).obj) : IsZero F := by
+  let ι := (derivedPowerTorsionProperty A _ (fg_span_singleton f)).ι
   have hambient : KoszulPowerOrthogonal A f F.obj := by
     intro n hn k g
     apply eq_zero_shift_of_mem_triangEnvelope
       (G := (supportedGenerator A f).obj) (K := (coneData A (f ^ n)).obj)
       (F := F.obj) _ (hpowers n hn) k g
     intro m q
-    let e := ((affineDZι A f).commShiftIso m).app (supportedGenerator A f)
-    let q' : (supportedGenerator A f)⟦m⟧ ⟶ F :=
-      (affineDZι A f).preimage (e.hom ≫ q)
+    let e := (ι.commShiftIso m).app (supportedGenerator A f)
+    let q' : (supportedGenerator A f)⟦m⟧ ⟶ F := ι.preimage (e.hom ≫ q)
     have hq' : q' = 0 := h m q'
     have hq : e.hom ≫ q = 0 := by
-      have hq'' := congrArg (affineDZι A f).map hq'
-      change ((affineDZι A f).preimage (e.hom ≫ q)).hom = 0 at hq''
-      exact ((affineDZι A f).map_preimage (e.hom ≫ q)).symm.trans hq''
+      have hq'' := congrArg ι.map hq'
+      change (ι.preimage (e.hom ≫ q)).hom = 0 at hq''
+      exact (ι.map_preimage (e.hom ≫ q)).symm.trans hq''
     rw [← cancel_epi e.hom]
     simpa only [comp_zero] using hq
   have hz : IsZero F.obj := isZero_of_koszulPowerOrthogonal A f F.property hambient
   rw [IsZero.iff_id_eq_zero] at hz ⊢
-  apply (affineDZι A f).map_injective
+  apply (derivedPowerTorsionProperty A _ (fg_span_singleton f)).ι.map_injective
   simpa using hz
 
 /-- The exact Koszul-telescope reduction of single-generator zero detection.

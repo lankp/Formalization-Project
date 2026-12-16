@@ -8,6 +8,9 @@ import Mathlib.LinearAlgebra.Basis.Basic
 
 namespace RelativeFM.NeemanFiniteSupportM4
 
+open Ideal (fg_span_singleton)
+open Dualizing (derivedPowerTorsionProperty PowerTorsionDerivedCategory)
+
 open RelativeWeakApprox
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -88,13 +91,14 @@ lemma h0_derivedMultiplication_comp_eval (A : Type u) [CommRing A] (a : A)
 the regular module, after replacing the power by its successor. -/
 lemma exists_pow_derivedMultiplication_comp_eq_zero_of_support
     (A : Type u) [CommRing A] (f : A) {F : AffineD A}
-    (hF : AffineIsSupported A f F) (α : ringObject A ⟶ F) :
+    (hF : derivedPowerTorsionProperty A (Ideal.span {f}) (fg_span_singleton f)
+        F) (α : ringObject A ⟶ F) :
     ∃ n : ℕ, 0 < n ∧ derivedMultiplication A (f ^ n) ≫ α = 0 := by
   let E := DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} A) 0
   let e : (DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).obj (ringObject A) ≅
     ModuleCat.of A A := E.app (ModuleCat.of A A)
   let x := (DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map α (e.inv (1 : A))
-  obtain ⟨n, hn⟩ := powerTorsion_iff.mp (hF 0) x
+  obtain ⟨n, hn⟩ := (isIPowerTorsion_span_singleton_iff f).mp (hF 0) x
   refine ⟨n + 1, Nat.zero_lt_succ n, ?_⟩
   let _ : Projective (ModuleCat.of A A) :=
     ModuleCat.projective_of_free (Module.Basis.singleton (Fin 1) A)
@@ -123,7 +127,8 @@ complex with `f`-power-torsion cohomology factors through the cone of `f^n`
 for some positive `n`. -/
 theorem exists_principal_koszul_factorization
     (A : Type u) [CommRing A] (f : A) {F : AffineD A}
-    (hF : AffineIsSupported A f F) (α : ringObject A ⟶ F) :
+    (hF : derivedPowerTorsionProperty A (Ideal.span {f}) (fg_span_singleton f)
+        F) (α : ringObject A ⟶ F) :
     ∃ (n : ℕ) (_ : 0 < n) (β : (coneData A (f ^ n)).obj ⟶ F),
       (coneData A (f ^ n)).second ≫ β = α := by
   obtain ⟨n, hn, hα⟩ := exists_pow_derivedMultiplication_comp_eq_zero_of_support A f hF α

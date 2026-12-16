@@ -637,30 +637,30 @@ end NonVacuity
 `I` finitely generated, `D_{V(I)}(A-Mod)` carries weak approximation data whose `t`-structure is
 the standard one.  The data are those of `IdealNeemanM1.satisfiesPaperWA_idealSupported`
 (Koszul generator, `ClosedSupportNeemanM4.idealSupportedPaperDataOfH0Cover`), whose
-`t`-structure is `affineDZIdealStandardTStructure` by construction. -/
+`t`-structure is `Recollement.AssemblyM6.powerTorsionStandardTStructure` by construction. -/
 theorem exists_affineData_standard (A : Type u) [CommRing A] (I : Ideal A) (hI : I.FG) :
-    ∃ W : PaperM2.PaperWeakApproximationData (NeemanFiniteSupportM4.AffineDZIdeal A I),
-      W.t = NeemanFiniteSupportM4.affineDZIdealStandardTStructure A I := by
+    ∃ W : PaperM2.PaperWeakApproximationData
+        (Dualizing.PowerTorsionDerivedCategory.{u, u} A I hI),
+      W.t = Recollement.AssemblyM6.powerTorsionStandardTStructure A I hI := by
   classical
-  obtain ⟨s, rfl⟩ := hI
-  have h : FiniteKoszulM1.functionIdeal A s.toList = Ideal.span (s : Set A) := by
-    rw [AffineSupportedSchemeBaseM1.functionIdeal_eq_span_toFinset, Finset.toList_toFinset]
-  rw [← h]
+  obtain ⟨s, hs⟩ := id hI
+  have h : FiniteKoszulM1.functionIdeal A s.toList = I := by
+    rw [AffineSupportedSchemeBaseM1.functionIdeal_eq_span_toFinset, Finset.toList_toFinset, hs]
+  subst h
   let fs := s.toList
-  let G : NeemanFiniteSupportM4.AffineDZIdeal A (FiniteKoszulM1.functionIdeal A fs) :=
-    ⟨(FiniteKoszulM1.koszulListData A (FiniteKoszulM1.unitExponents A fs)).obj, by
-      rw [← FiniteKoszulM1.listIdeal_unitExponents]
-      exact (FiniteKoszulM1.koszulListData A (FiniteKoszulM1.unitExponents A fs)).supported⟩
+  let G : Dualizing.PowerTorsionDerivedCategory.{u, u} A _ (FiniteKoszulM1.functionIdeal_fg A fs) :=
+    ⟨(FiniteKoszulM1.koszulListData A (FiniteKoszulM1.unitExponents A fs)).obj,
+      FiniteKoszulM1.koszulListData_unitExponents_supported A fs⟩
   have hGc : IsCompactAb G := IdealNeemanM1.isCompactAb_koszulListData_unitExponents A fs
     (RegularCompact.ringObject_isCompactAb A)
   have hGg : IsPaperGenerator G := fun hF =>
     IdealNeemanM1.isZero_idealSupported_of_ambient_detection A fs hF
   obtain ⟨N, hN, hGle, hvan⟩ :=
     ClosedSupportNeemanM4.exists_idealSupported_perfect_standard_bounds
-      A (FiniteKoszulM1.functionIdeal A fs) G
+      A _ (FiniteKoszulM1.functionIdeal_fg A fs) G
       (FiniteKoszulM1.koszulListData A (FiniteKoszulM1.unitExponents A fs)).perfect
   exact ⟨ClosedSupportNeemanM4.idealSupportedPaperDataOfH0Cover
-    A (FiniteKoszulM1.functionIdeal A fs) G N hN hGc hGg hGle hvan
+    A _ (FiniteKoszulM1.functionIdeal_fg A fs) G N hN hGc hGg hGle hvan
       (IdealNeemanM1.idealSupportedH0Cover A fs N hN), rfl⟩
 
 /-- **Weak approximation data descend to a smaller coproduct universe with the same
@@ -781,11 +781,11 @@ theorem satisfiesStandardWA_space
   obtain ⟨I, hI, rfl⟩ := exists_fg_eq_zeroLocusPoints U T hT hTc
   have : PreservesFiniteLimits (Affine.associated U) :=
     AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated B S hS U
-  have := Affine.isTriangulated_dqcSupported U I
+  have := Affine.isTriangulated_dqcSupported U I hI
   obtain ⟨W₀, hW₀⟩ := exists_affineData_standard _ I hI
   -- along `D_{V(I)}(R) ≌ D_{qc,V(I)}(h_U)`
-  have := Affine.isEquivalence_supportedComparison U I
-  let F := Affine.supportedComparison U I
+  have := Affine.isEquivalence_supportedComparison U I hI
+  let F := Affine.supportedComparison U I hI
   let : F.CommShift ℤ :=
     ObjectProperty.commShiftLift (DqcSupported (Affine.space U) (Affine.zeroLocusPoints U I)) _ _
   have : F.IsTriangulated :=

@@ -39,16 +39,10 @@ repository's model.  Its counterpart over algebraic spaces, LP26 Corollary 1.2
 
 | name (file) | assumes | consumers | GL26 / LP26 |
 |---|---|---|---|
-| `AffineSupportedSchemeComparisonInput A I` (`AffineSupportedSchemeBaseM1.lean`) | a triangulated equivalence `D_{V(I)}(A-Mod) ≌ D_qc,V(I)(Spec A)` carrying the standard `t`-structure to the restricted one | `neemanSupported_of_finiteIdeal`, **[P]** `neemanSupported_of_qc_closedComplement`, **[P]** `neemanSupportedWeakApproximability_of_isAffine` | affine base of LP26 Cor 1.2 in the repository's model.  It follows from Stacks 06Z0 in that model with support matching; over algebraic spaces the same comparison is proved (`Spaces.Affine.supportedComparison`, `isEquivalence_supportedComparison`) |
+| `AffineSupportedSchemeComparisonInput A I hI` (`AffineSupportedSchemeBaseM1.lean`) | for `I` finitely generated, a triangulated equivalence between AxiomMath's `D_{V(I)}(A-Mod)` (`Dualizing.PowerTorsionDerivedCategory A I hI`) and `D_qc,V(I)(Spec A)` carrying the standard `t`-structure to the restricted one | `neemanSupported_of_finiteIdeal`, **[P]** `neemanSupported_of_qc_closedComplement`, **[P]** `neemanSupportedWeakApproximability_of_isAffine` | affine base of LP26 Cor 1.2 in the repository's model.  It follows from Stacks 06Z0 in that model with support matching; over algebraic spaces the same comparison is proved (`Spaces.Affine.supportedComparison`, `isEquivalence_supportedComparison`) |
 | `SupportedCategoryInput` (`OpenClosedCompletion.lean`) | for `X` qcqs and `Z` closed with quasi-compact complement: `HasCoproducts.{u+1} (D_qc,Z(X))`, `Tag09SRPaper (D_qc,Z(X))`, Neeman 3.2(iii) (the restricted standard `t`-structure is in the preferred class), and `CompactHomZeroAtTop (D_qc,Z(X))` | none | over algebraic spaces the fields are Stacks 09SR (proved, §3), GL26 Lemma A.9 (`lem:preferred_eq_class`, `Spaces.AppendixA.pec_of_qcqs`) and LP26 Lemma 5.6 (`lem:perf_vanishing`, `Spaces.LP26.exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ`) |
 
-### 2.2 Affine recollement
-
-| name (file) | assumes | consumers | GL26 / LP26 |
-|---|---|---|---|
-| `AffineRecollementInput A f` (`AffineRecollement.lean`) | for `j : Spec A_f → Spec A`: the right adjoint `j^×` of `Rj_*`, the right adjoint `RΓ_Z` of the supported inclusion and its right adjoint `i^*`, with invertible counit, kernel description, `i^* j^× ≅ 0` and the two gluing triangles | only its own namespace: `jUpperFullyFaithful`, `jStarRestrictionIsoZero`, `toRecollement` and three `rfl` lemmas | GL26 Lemma A.4 (`lem:spacey_recollement`) for a principal affine open, in the module model; proved over algebraic spaces with no input |
-
-### 2.3 The Fourier–Mukai cube on `D(𝒪)`
+### 2.2 The Fourier–Mukai cube on `D(𝒪)`
 
 `FMCube.lean` renders GL26 Setup 2.20 (`setup:fm_cube_pullback`) for a `TensorPullPushData P`.
 
@@ -88,6 +82,7 @@ Matched by the name search but not taken in place of a proof:
 * data that is constructed: `KProjectiveReplacementData`, `CanonicalTruncationData`,
   `DerivedFreeCoproductData`;
 * properties: `CompactHomZeroAtTop`, `AffineCompactHomZeroAtTop`,
-  `ClosedSupportNeemanM4.PrincipalSupportedH0Cover` (proved for principal supports,
-  `PrincipalH0CoverM1.principalSupportedH0Cover`), `NeemanSupportedWeakApproximability`,
+  `ClosedSupportNeemanM4.IdealSupportedH0Cover` (proved for principal supports,
+  `PrincipalH0CoverM1.principalSupportedH0Cover`, and for finite lists,
+  `IdealNeemanM1.idealSupportedH0Cover`), `NeemanSupportedWeakApproximability`,
   `InPreferredClass`.

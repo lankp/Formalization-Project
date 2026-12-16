@@ -9,6 +9,9 @@ import FourierMukai.Scheme.FreeDerivedCoverM1
 
 namespace RelativeFM.PrincipalH0CoverM1
 
+open Ideal (fg_span_singleton)
+open Dualizing (derivedPowerTorsionProperty PowerTorsionDerivedCategory)
+
 open RelativeFM RelativeWeakApprox
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -170,7 +173,8 @@ end Bounds
 
 /-- Neeman's free-cover construction for a principal closed support. -/
 theorem principalSupportedH0Cover (A : Type u) [CommRing A] (f : A) :
-    ClosedSupportNeemanM4.PrincipalSupportedH0Cover A f (supportedGenerator A f) 2 := by
+    ClosedSupportNeemanM4.IdealSupportedH0Cover A _ (fg_span_singleton f)
+      (supportedGenerator A f) 2 := by
   intro F hF
   let H0 := DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0
   let M : Type u := H0.obj F.obj
@@ -248,27 +252,31 @@ theorem principalSupportedH0Cover (A : Type u) [CommRing A] (f : A) :
     exact coneData_pow_mem_coprod_interval A f (n i) (hn i)
   have hEamb : Coprod P₀ (DerivedCategory.coproductCofan K').pt := by
     exact RelativeFM.AisleGeneration.DerivedCoproduct.coprod_Q_coproductComplex P₀ K' hmem
-  have hsupp : AffineIsSupported A f
+  have hsupp : derivedPowerTorsionProperty A (Ideal.span {f}) (fg_span_singleton f)
       (DerivedCategory.coproductCofan K').pt :=
-    SupportedCoproductM1.affineIsSupported_of_ambient_coprod_interval
-      A f (supportedGenerator A f) 0 0 hEamb
-  let E : AffineDZ A f :=
+    SupportedCoproductM1.derivedPowerTorsionProperty_of_ambient_coprod_interval
+      A _ (fg_span_singleton f) (supportedGenerator A f) 0 0 hEamb
+  let E : PowerTorsionDerivedCategory.{u, u} A (Ideal.span {f}) (fg_span_singleton f) :=
     ⟨(DerivedCategory.coproductCofan K').pt, hsupp⟩
-  have hEpre : Coprod (P₀.inverseImage (affineDZι A f)) E := by
-    apply SupportedCoproductM1.supported_coprod_preimage_of_ambient A f P₀ _ hEamb
+  have hEpre : Coprod (P₀.inverseImage
+      (derivedPowerTorsionProperty A (Ideal.span {f}) (fg_span_singleton f)).ι) E := by
+    apply SupportedCoproductM1.supported_coprod_preimage_of_ambient A _
+      (fg_span_singleton f) P₀ _ hEamb
     intro Y hY
-    exact SupportedCoproductM1.affineIsSupported_of_ambient_coprod_interval
-      A f (supportedGenerator A f) 0 0 hY
+    exact SupportedCoproductM1.derivedPowerTorsionProperty_of_ambient_coprod_interval
+      A _ (fg_span_singleton f) (supportedGenerator A f) 0 0 hY
   have hEcop : Coprod (shiftInterval (supportedGenerator A f) 0 0) E := by
     rw [← SupportedCoproductM1.shiftInterval_inverseImage
-      A f (supportedGenerator A f) 0 0]
+      A _ (fg_span_singleton f) (supportedGenerator A f) 0 0]
     exact hEpre
   have hEnv : envelope (supportedGenerator A f) (-2) 2 E := by
     apply envelope_mono (supportedGenerator A f) (a := 0) (b := 0)
       (a' := -2) (b' := 2) (by omega) (by omega)
     exact ObjectProperty.le_retractClosure _ E hEcop
-  have hEb : (Recollement.AssemblyM6.affineDZStandardTStructure A f).le 0 E := by
-    let t₀ := Recollement.AssemblyM6.affineDZStandardTStructure A f
+  have hEb : (Recollement.AssemblyM6.powerTorsionStandardTStructure A (Ideal.span {f})
+      (fg_span_singleton f)).le 0 E := by
+    let t₀ := Recollement.AssemblyM6.powerTorsionStandardTStructure A (Ideal.span {f})
+      (fg_span_singleton f)
     let (J : Type (u + 1)) : (t₀.le 0).IsClosedUnderColimitsOfShape (Discrete J) :=
       TStructure.le_isClosedUnderColimitsOfShape t₀ 0 (Discrete J)
     let : (t₀.le 0).IsTriangulatedClosed₂ := TStructure.le_isTriangulatedClosed₂ t₀ 0
@@ -277,17 +285,19 @@ theorem principalSupportedH0Cover (A : Type u) [CommRing A] (f : A) :
     have hk : k = 0 := by omega
     subst k
     apply (t₀.le 0).prop_of_iso e.symm
-    exact (t₀.le 0).prop_of_iso ((shiftFunctorZero (AffineDZ A f) ℤ).symm.app _)
+    exact (t₀.le 0).prop_of_iso ((shiftFunctorZero
+      (PowerTorsionDerivedCategory.{u, u} A (Ideal.span {f})
+          (fg_span_singleton f)) ℤ).symm.app _)
       (supportedGenerator_mem_le_zero A f)
-  let qfree' : E ⟶ F := (affineDZι A f).preimage α
+  let ι := (derivedPowerTorsionProperty A (Ideal.span {f}) (fg_span_singleton f)).ι
+  let qfree' : E ⟶ F := ι.preimage α
   refine ⟨E, qfree', hEnv, hEb, ?_⟩
   have hαepi : Epi (H0.map α) := by
     let : Epi (H0.map ψ) := hψepi
     exact epi_of_epi_fac (f := H0.map qfree) (g := H0.map α) (h := H0.map ψ)
       (by rw [← Functor.map_comp, ← hfactor])
-  change Epi (H0.map ((affineDZι A f).map qfree'))
-  have hq : (affineDZι A f).map qfree' = α := by
-    simpa [qfree'] using (affineDZι A f).map_preimage (X := E) (Y := F) α
+  change Epi (H0.map (ι.map qfree'))
+  have hq : ι.map qfree' = α := ι.map_preimage (X := E) (Y := F) α
   rw [hq]
   exact hαepi
 

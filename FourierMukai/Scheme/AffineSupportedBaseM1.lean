@@ -16,6 +16,9 @@ object from compactness of the ambient perfect object.
 
 namespace RelativeFM.AffineSupportedBaseM1
 
+open Ideal (fg_span_singleton)
+open Dualizing (derivedPowerTorsionProperty PowerTorsionDerivedCategory)
+
 open RelativeFM RelativeWeakApprox
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -133,10 +136,12 @@ adjoint. -/
 theorem supportedGenerator_isCompactAb (A : Type u) [CommRing A] (a : A)
     (hAc : IsCompactAb (ringObject A)) :
     IsCompactAb (supportedGenerator A a) := by
-  apply isCompactAb_of_fullyFaithful (affineDZι A a) (supportedGenerator A a)
+  apply isCompactAb_of_fullyFaithful
+    (derivedPowerTorsionProperty A _ (fg_span_singleton a)).ι (supportedGenerator A a)
   · exact RelativeFM.isCompactAb_of_perf A hAc (supportedGenerator_obj_perf A a)
   · intro J
-    exact SupportedAisleM6.affineDZι_preservesColimitsOfShape A a (Discrete J)
+    exact SupportedAisleM6.preservesColimitsOfShape_ι_derivedPowerTorsionProperty A
+      (Ideal.span {a}) (fg_span_singleton a) (Discrete J)
 
 /-- Principal supported paper weak approximation now needs only ambient
 regular-module compactness and the supported `H⁰` cover: supported
@@ -144,9 +149,10 @@ compactness and zero detection are proved above. -/
 noncomputable def koszulSupportedPaperDataOfH0Cover'
     (A : Type u) [CommRing A] (a : A)
     (hAc : IsCompactAb (ringObject A))
-    (hcover : ClosedSupportNeemanM4.PrincipalSupportedH0Cover A a
+    (hcover : ClosedSupportNeemanM4.IdealSupportedH0Cover A _ (fg_span_singleton a)
       (supportedGenerator A a) 2) :
-    PaperM2.PaperWeakApproximationData (AffineDZ A a) :=
+    PaperM2.PaperWeakApproximationData
+      (PowerTorsionDerivedCategory.{u, u} A _ (fg_span_singleton a)) :=
   ClosedSupportNeemanM4.koszulSupportedPaperDataOfH0Cover A a
     (supportedGenerator_isCompactAb A a hAc)
     (supportedGenerator_isPaperGenerator A a) hcover

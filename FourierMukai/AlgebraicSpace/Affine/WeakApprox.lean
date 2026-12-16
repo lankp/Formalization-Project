@@ -26,7 +26,7 @@ big fppf site over `S` whose underlying scheme `X_U` is affine, `R = Γ(X_U, �
 * `dqcSupported_eq_map`: `D_{qc,V(I)}(h_U)` is the essential image of `D_{V(I)}(R)` under
   `Φ : D(R) ⥤ D(𝒪_{h_U})`.
 * `isTriangulated_dqcSupported`: `D_{qc,V(I)}(h_U)` is a triangulated subcategory of
-  `D(𝒪_{h_U})` (for every ideal `I`).
+  `D(𝒪_{h_U})`, for `I` finitely generated.
 * `supportedComparison`, `isEquivalence_supportedComparison`: the triangulated equivalence
   `D_{V(I)}(R) ≌ D_{qc,V(I)}(h_U)` induced by `Φ`.
 * `satisfiesPaperWA_dqcSupported` and the headline `exists_satisfiesPaperWA_dqcSupported`: weak
@@ -129,10 +129,10 @@ theorem faithful_derivedAssociated
 (every object of `D_qc(h_U)` is `Φ` of an object of `D(R)`) and the support matching
 `cohomologySupportedOn_iff`. -/
 theorem dqcSupported_eq_map
-    (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
+    (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) (hI : I.FG) :
     DqcSupported (space U) (zeroLocusPoints U I) =
-      (NeemanFiniteSupportM4.AffineIsSupportedIdeal
-        Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) I).map (derivedAssociated U) := by
+      (Dualizing.derivedPowerTorsionProperty
+        Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) I hI).map (derivedAssociated U) := by
   have : (derivedAssociatedQcoh U).IsEquivalence :=
     AlgebraicGeometry.Space.isEquivalence_representedAffineDerivedAssociatedQcoh B S hS U
   funext E
@@ -143,50 +143,50 @@ theorem dqcSupported_eq_map
     let e : (derivedAssociated U).obj (F.objPreimage ⟨E, hE⟩) ≅ E :=
       (Dqc (space U)).ι.mapIso (F.objObjPreimageIso ⟨E, hE⟩)
     exact ⟨F.objPreimage ⟨E, hE⟩,
-      (cohomologySupportedOn_iff U I _).1 (cohomologySupportedOn_of_iso e.symm hs), ⟨e⟩⟩
+      (cohomologySupportedOn_iff U I hI _).1 (cohomologySupportedOn_of_iso e.symm hs), ⟨e⟩⟩
   · rintro ⟨M, hM, ⟨e⟩⟩
     exact ⟨dqc_of_iso e (dqc_derivedAssociated U M),
-      cohomologySupportedOn_of_iso e ((cohomologySupportedOn_iff U I M).2 hM)⟩
+      cohomologySupportedOn_of_iso e ((cohomologySupportedOn_iff U I hI M).2 hM)⟩
 
-/-- **`D_{qc,V(I)}(h_U)` is a triangulated subcategory of `D(𝒪_{h_U})`**, for every ideal `I`:
-it is the essential image of the triangulated subcategory `D_{V(I)}(R)` under the full
-triangulated functor `Φ` (`dqcSupported_eq_map`). -/
+/-- **`D_{qc,V(I)}(h_U)` is a triangulated subcategory of `D(𝒪_{h_U})`**, for a finitely
+generated ideal `I`: it is the essential image of the triangulated subcategory `D_{V(I)}(R)` under
+the full triangulated functor `Φ` (`dqcSupported_eq_map`). -/
 theorem isTriangulated_dqcSupported
-    (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
+    (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) (hI : I.FG) :
     (DqcSupported (space U) (zeroLocusPoints U I)).IsTriangulated := by
   have := full_derivedAssociated U
-  rw [dqcSupported_eq_map U I]
+  rw [dqcSupported_eq_map U I hI]
   infer_instance
 
 section Comparison
 
-variable (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
+variable (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) (hI : I.FG)
 
 /-- **The comparison functor** `D_{V(I)}(R) ⥤ D_{qc,V(I)}(h_U)`, `M ↦ Φ(M)`. -/
 def supportedComparison :
-    NeemanFiniteSupportM4.AffineDZIdeal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) I ⥤
+    Dualizing.PowerTorsionDerivedCategory Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) I hI ⥤
       (DqcSupported (space U) (zeroLocusPoints U I)).FullSubcategory :=
   (DqcSupported (space U) (zeroLocusPoints U I)).lift
-    ((NeemanFiniteSupportM4.AffineIsSupportedIdeal _ I).ι ⋙ derivedAssociated U)
+    ((Dualizing.derivedPowerTorsionProperty _ I hI).ι ⋙ derivedAssociated U)
     (fun M => ⟨dqc_derivedAssociated U M.obj,
-      (cohomologySupportedOn_iff U I M.obj).2 M.property⟩)
+      (cohomologySupportedOn_iff U I hI M.obj).2 M.property⟩)
 
 /-- **The comparison functor is an equivalence** `D_{V(I)}(R) ≌ D_{qc,V(I)}(h_U)`. -/
 theorem isEquivalence_supportedComparison :
-    (supportedComparison U I).IsEquivalence := by
+    (supportedComparison U I hI).IsEquivalence := by
   let P := DqcSupported (space U) (zeroLocusPoints U I)
-  let e := P.liftCompιIso ((NeemanFiniteSupportM4.AffineIsSupportedIdeal _ I).ι ⋙
+  let e := P.liftCompιIso ((Dualizing.derivedPowerTorsionProperty _ I hI).ι ⋙
     derivedAssociated U) (fun M => ⟨dqc_derivedAssociated U M.obj,
-      (cohomologySupportedOn_iff U I M.obj).2 M.property⟩)
-  let hff : (supportedComparison U I ⋙ P.ι).FullyFaithful :=
-    (((NeemanFiniteSupportM4.AffineIsSupportedIdeal _ I).fullyFaithfulι.comp
+      (cohomologySupportedOn_iff U I hI M.obj).2 M.property⟩)
+  let hff : (supportedComparison U I hI ⋙ P.ι).FullyFaithful :=
+    (((Dualizing.derivedPowerTorsionProperty _ I hI).fullyFaithfulι.comp
       (fullyFaithful_derivedAssociated U))).ofIso e.symm
-  let hF : (supportedComparison U I).FullyFaithful := hff.ofCompFaithful
+  let hF : (supportedComparison U I hI).FullyFaithful := hff.ofCompFaithful
   have := hF.full
   have := hF.faithful
-  have : (supportedComparison U I).EssSurj := ⟨fun Y => by
+  have : (supportedComparison U I hI).EssSurj := ⟨fun Y => by
     have hY : P Y.obj := Y.property
-    rw [show P = _ from dqcSupported_eq_map U I] at hY
+    rw [show P = _ from dqcSupported_eq_map U I hI] at hY
     obtain ⟨M, hM, ⟨f⟩⟩ := hY
     exact ⟨⟨M, hM⟩, ⟨P.fullyFaithfulι.preimageIso f⟩⟩⟩
   exact { }
@@ -197,12 +197,12 @@ model along the triangulated equivalence `supportedComparison`. -/
 theorem satisfiesPaperWA_dqcSupported (hI : I.FG)
     [(DqcSupported (space U) (zeroLocusPoints U I)).IsTriangulated] :
     PaperM2.SatisfiesPaperWA (DqcSupported (space U) (zeroLocusPoints U I)).FullSubcategory := by
-  have := isEquivalence_supportedComparison U I
-  let : (supportedComparison U I).CommShift ℤ :=
+  have := isEquivalence_supportedComparison U I hI
+  let : (supportedComparison U I hI).CommShift ℤ :=
     ObjectProperty.commShiftLift (DqcSupported (space U) (zeroLocusPoints U I)) _ _
-  have : (supportedComparison U I).IsTriangulated :=
+  have : (supportedComparison U I hI).IsTriangulated :=
     ObjectProperty.isTriangulated_lift (DqcSupported (space U) (zeroLocusPoints U I)) _ _
-  exact SchemeTwoOpenM3.satisfiesPaperWA_of_equivalence (supportedComparison U I)
+  exact SchemeTwoOpenM3.satisfiesPaperWA_of_equivalence (supportedComparison U I hI)
     (NeemanAffineSupport.satisfiesPaperWA_of_fg _ I hI)
 
 end Comparison
@@ -226,7 +226,7 @@ theorem exists_satisfiesPaperWA_dqcSupported
       PaperM2.SatisfiesPaperWA (DqcSupported (space U) (zeroLocusPoints U I)).FullSubcategory := by
   have : PreservesFiniteLimits (associated U) :=
     AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated B S hS U
-  have := isTriangulated_dqcSupported U I
+  have := isTriangulated_dqcSupported U I hI
   exact ⟨inferInstance, satisfiesPaperWA_dqcSupported U I hI⟩
 
 /-! ### Non-vacuity

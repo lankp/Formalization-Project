@@ -26,6 +26,8 @@ open RelativeFM.StacksInterface
 open RelativeFM.SchemeWeakApproxStatementM1
 open RelativeFM.SchemeNeemanFiniteCoverAssemblyM5
 open RelativeFM.SchemeNeemanIsoTransportM4
+open Dualizing (PowerTorsionDerivedCategory)
+open RelativeFM.Recollement.AssemblyM6 (powerTorsionStandardTStructure)
 
 universe u
 
@@ -42,16 +44,16 @@ def closedZeroLocus (A : Type u) [CommRing A] (I : Ideal A) :
 /-- The supported comparison required to move the finite ideal theorem from
 modules to the all-sheaves scheme model. -/
 structure AffineSupportedSchemeComparisonInput (A : Type u) [CommRing A]
-    (I : Ideal A) : Prop where
-  equiv : Nonempty (AffineDZIdeal A I ≌ DqcSupported (Spec (CommRingCat.of A))
-    (closedZeroLocus A I))
+    (I : Ideal A) (hI : I.FG) : Prop where
+  equiv : Nonempty (PowerTorsionDerivedCategory.{u, u} A I hI ≌
+    DqcSupported (Spec (CommRingCat.of A)) (closedZeroLocus A I))
   additive : equiv.some.functor.Additive
   commShift : Nonempty (equiv.some.functor.CommShift ℤ)
   triangulated : ∀ [equiv.some.functor.CommShift ℤ],
     equiv.some.functor.IsTriangulated
   standard_t : ∀ [equiv.some.functor.CommShift ℤ],
     RelativeWeakApprox.transportTStructure equiv.some.functor
-      (affineDZIdealStandardTStructure A I) =
+      (powerTorsionStandardTStructure A I hI) =
     dqcSupportedStandardTStructure (Spec (CommRingCat.of A)) (closedZeroLocus A I)
 
 open scoped Classical in
@@ -96,17 +98,15 @@ proved; only the displayed supported comparison remains geometric input. -/
 theorem neemanSupported_of_finiteIdeal
     (A : Type u) [CommRing A] (fs : List A)
     (hAc : IsCompactAb (ringObject A))
-    (hQ : AffineSupportedSchemeComparisonInput A (functionIdeal A fs)) :
+    (hQ : AffineSupportedSchemeComparisonInput A _ (functionIdeal_fg A fs)) :
     NeemanSupportedWeakApproximability (Spec (CommRingCat.of A))
       (closedZeroLocus A (functionIdeal A fs)) := by
   let E := hQ.equiv.some
   let : E.functor.Additive := hQ.additive
   let : E.functor.CommShift ℤ := hQ.commShift.some
   let : E.functor.IsTriangulated := hQ.triangulated
-  let G : NeemanFiniteSupportM4.AffineDZIdeal A (functionIdeal A fs) :=
-    ⟨(koszulListData A (unitExponents A fs)).obj, by
-      rw [← FiniteKoszulM1.listIdeal_unitExponents]
-      exact (koszulListData A (unitExponents A fs)).supported⟩
+  let G : PowerTorsionDerivedCategory.{u, u} A _ (functionIdeal_fg A fs) :=
+    ⟨(koszulListData A (unitExponents A fs)).obj, koszulListData_unitExponents_supported A fs⟩
   have hGc : IsCompactAb G :=
     IdealNeemanM1.isCompactAb_koszulListData_unitExponents A fs hAc
   have hGg : IsPaperGenerator G := by
@@ -114,13 +114,12 @@ theorem neemanSupported_of_finiteIdeal
     exact IdealNeemanM1.isZero_idealSupported_of_ambient_detection A fs hF
   obtain ⟨N, hN, hGle, hvan⟩ :=
     ClosedSupportNeemanM4.exists_idealSupported_perfect_standard_bounds
-      A (functionIdeal A fs) G (koszulListData A (unitExponents A fs)).perfect
+      A _ (functionIdeal_fg A fs) G (koszulListData A (unitExponents A fs)).perfect
   let W := ClosedSupportNeemanM4.idealSupportedPaperDataOfH0Cover
-    A (functionIdeal A fs) G N hN hGc hGg hGle hvan
+    A _ (functionIdeal_fg A fs) G N hN hGc hGg hGle hvan
       (IdealNeemanM1.idealSupportedH0Cover A fs N hN)
   refine ⟨⟨transportPaperWeakApproximationData E.functor W, ?_⟩⟩
   rw [transportPaperWeakApproximationData_t]
-  rw [show W.t = affineDZIdealStandardTStructure A (functionIdeal A fs) from rfl]
   exact hQ.standard_t
 
 /-- The affine supported base for every closed set with quasi-compact
@@ -130,7 +129,7 @@ besides `hAc` is the named module/scheme comparison `hQ`
 result, which is still open. -/
 theorem neemanSupported_of_qc_closedComplement
     (A : Type u) [CommRing A]
-    (hQ : ∀ fs : List A, AffineSupportedSchemeComparisonInput A (functionIdeal A fs))
+    (hQ : ∀ fs : List A, AffineSupportedSchemeComparisonInput A _ (functionIdeal_fg A fs))
     (hAc : IsCompactAb (ringObject A))
     (Z : TopologicalSpace.Closeds (Spec (CommRingCat.of A)))
     (hcZ : IsCompactClosedComplement Z) :
@@ -144,7 +143,7 @@ arguments: the named comparison family `hQ` (open) and `hAc` (proved, see
 `RegularCompact.ringObject_isCompactAb`). -/
 theorem neemanSupportedWeakApproximability_of_isAffine
     (hQ : ∀ (A : Type u) [CommRing A] (fs : List A),
-      AffineSupportedSchemeComparisonInput A (functionIdeal A fs))
+      AffineSupportedSchemeComparisonInput A _ (functionIdeal_fg A fs))
     (hAc : ∀ (A : Type u) [CommRing A], IsCompactAb (ringObject A))
     (X : Scheme.{u}) [IsAffine X] (Z : TopologicalSpace.Closeds X)
     (hcZ : IsCompactClosedComplement Z) :

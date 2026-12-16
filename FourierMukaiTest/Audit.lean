@@ -343,6 +343,7 @@ open RelativeFM
 #print axioms CategoryTheory.Limits.Telescope.splitting
 #print axioms CochainComplex.isKProjective_colimit_of_splitMono
 #print axioms CategoryTheory.ObjectProperty.inverseImageιEquivalence
+#print axioms Ideal.fg_span_singleton
 -- Stacks 09SR and 09SN are discharged from AxiomMath/Stacks in the `FourierMukaiSpaces` library
 -- (not a default target, so not imported here): the `#print axioms` lines for
 -- `RelativeFM.Spaces.Stacks.{tag09SRPaper, tag09SN,

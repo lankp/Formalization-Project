@@ -47,6 +47,7 @@ Nothing is assumed: no Stacks field and no named hypothesis.
 
 namespace RelativeFM.KoszulFiniteInputs
 
+open Ideal (fg_span_singleton)
 open RelativeFM RelativeWeakApprox
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -55,6 +56,7 @@ open RelativeFM.SupportedAisleM6.Koszul
 open RelativeFM.NeemanFiniteSupportM4
 open RelativeFM.PerfectPowerTorsionM1
 open RelativeFM.FiniteKoszulM1
+open Dualizing (derivedPowerTorsionProperty derivedPowerTorsionProperty_sup_iff)
 
 universe u
 
@@ -294,13 +296,12 @@ lemma eq_zero_of_pow_smul_comp {b : A} {X C F : AffineD A} {f : X ⟶ X} {g : X 
 /-- **Koszul zero detection**: the degree-one finite Koszul object detects zero on
 complexes supported on `V(f₁,…,fₙ)`. -/
 theorem koszulList_detects_zero : ∀ (fs : List A) (F : AffineD A),
-    AffineIsSupportedIdeal A (functionIdeal A fs) F →
+    derivedPowerTorsionProperty.{u, u} A (functionIdeal A fs) (functionIdeal_fg A fs) F →
     (∀ k : ℤ, ∀ g : (koszulListData A (unitExponents A fs)).obj⟦k⟧ ⟶ F, g = 0) → IsZero F
   | [], F, _, hF => NeemanPreferredM6.ringObject_isPaperGenerator A hF
   | a :: fs, F, hsupp, hF => by
-      change AffineIsSupportedIdeal A (Ideal.span {a} ⊔ functionIdeal A fs) F at hsupp
-      rw [affineIsSupportedIdeal_sup, affineIsSupportedIdeal_span_singleton] at hsupp
-      obtain ⟨ha, hfs⟩ := hsupp
+      obtain ⟨ha, hfs⟩ := (derivedPowerTorsionProperty_sup_iff (fg_span_singleton a)
+        (functionIdeal_fg A fs) (functionIdeal_fg A (a :: fs)) F).1 hsupp
       apply koszulList_detects_zero fs F hfs
       intro k γ
       let Y := (koszulListData A (unitExponents A fs)).obj

@@ -388,7 +388,6 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Neeman32Inputs.smallAffine_neeman_3_2_i
 #print axioms RelativeFM.Neeman32Inputs.affine_neeman_3_2_ii
 #print axioms RelativeFM.AffineNeemanEndpointM3.small_affine_regularGenerator_package
-#print axioms RelativeFM.KoszulInputs.isLeftAdjoint_affineDZIdealι
 #print axioms RelativeFM.KoszulFiniteInputs.IsScalarCone.swap
 #print axioms RelativeFM.KoszulFiniteInputs.koszulList_power_coprod
 #print axioms RelativeFM.KoszulFiniteInputs.koszulList_detects_zero
@@ -400,3 +399,15 @@ open RelativeFM.Spaces
 -- `D_QCoh(𝒪_X)` at the spelling `X.Modules` (`FourierMukai/ForStacks/AlgebraicGeometry/`)
 #print axioms Stacks.AlgebraicGeometry.QuasicoherentWeakSerre.isTriangulated_derivedCategoryB_modules
 #print axioms Stacks.AlgebraicGeometry.QuasicoherentWeakSerre.isClosedUnderIsomorphisms_derivedCategoryB_modules
+-- `D_{V(I)}(A)` and `I`-power torsion (`FourierMukai/ForStacks/`), and the standard `t`-structure
+-- and local cohomology of `D_{V(I)}(A)` in `FourierMukai/Scheme/`
+#print axioms isIPowerTorsion_iff_forall_mem_exists_pow_smul_eq_zero
+#print axioms isIPowerTorsion_span_singleton_iff
+#print axioms isIPowerTorsion_sup_iff
+#print axioms isIPowerTorsion_span_singleton_of_isZero_extendScalars
+#print axioms Dualizing.derivedPowerTorsionProperty_congr
+#print axioms Dualizing.derivedPowerTorsionProperty_sup_iff
+#print axioms Dualizing.isStableUnderRetracts_derivedPowerTorsionProperty
+#print axioms RelativeFM.Recollement.AssemblyM6.hasInducedTStructure_derivedPowerTorsionProperty
+#print axioms RelativeFM.SupportedAisleM6.coreflective_ι_derivedPowerTorsionProperty
+#print axioms RelativeFM.SupportedAisleM6.Koszul.derivedPowerTorsionProperty_of_isZero_extendScalars

@@ -8,7 +8,6 @@ allowUnsafeReducibility	FourierMukai/Mates/Delta.lean	1
 allowUnsafeReducibility	FourierMukai/Mates/DeltaQc.lean	1
 allowUnsafeReducibility	FourierMukai/Mates/EssentiallyDense.lean	2
 backward-option	FourierMukai/ForMathlib/Algebra/Homology/HomotopyCategory/KProjective.lean	2
-backward-option	FourierMukai/Scheme/AffineGluing.lean	2
 backward-option	FourierMukai/Scheme/AisleGenBounded.lean	2
 backward-option	FourierMukai/Scheme/AisleGenBrutal.lean	2
 backward-option	FourierMukai/Scheme/AisleGenDerivedCoproduct.lean	2
@@ -401,13 +400,9 @@ header	FourierMukai/RelativelyQuasiPerfect/Zero.lean	1
 header	FourierMukai/Scheme/Affine.lean	1
 header	FourierMukai/Scheme/AffineCompactness.lean	1
 header	FourierMukai/Scheme/AffineCoproducts.lean	1
-header	FourierMukai/Scheme/AffineGluing.lean	1
 header	FourierMukai/Scheme/AffineKoszulGenerator.lean	1
-header	FourierMukai/Scheme/AffineLocalCohomology.lean	1
-header	FourierMukai/Scheme/AffineLocalCohomologySupport.lean	1
 header	FourierMukai/Scheme/AffineMain.lean	1
 header	FourierMukai/Scheme/AffineNeemanEndpointM3.lean	1
-header	FourierMukai/Scheme/AffineRecollement.lean	1
 header	FourierMukai/Scheme/AffineSpaltenstein.lean	1
 header	FourierMukai/Scheme/AffineSupportedAisle.lean	1
 header	FourierMukai/Scheme/AffineSupportedBaseM1.lean	1
@@ -429,7 +424,6 @@ header	FourierMukai/Scheme/FreeDerivedCoverM1.lean	1
 header	FourierMukai/Scheme/IdealNeemanM1.lean	1
 header	FourierMukai/Scheme/Inputs.lean	1
 header	FourierMukai/Scheme/KoszulFiniteInputs.lean	1
-header	FourierMukai/Scheme/KoszulSupportAdjoint.lean	1
 header	FourierMukai/Scheme/Neeman32Inputs.lean	1
 header	FourierMukai/Scheme/NeemanAffineSupport.lean	1
 header	FourierMukai/Scheme/NeemanApproximation.lean	1
@@ -544,11 +538,8 @@ maxHeartbeats	FourierMukai/Openness/RelativelyPerfectFreeQc.lean	1
 maxHeartbeats	FourierMukai/WeakApproximability/AlgebraicSpace/Recollement.lean	2
 maxHeartbeats	FourierMukai/WeakApproximability/AlgebraicSpace/StandardWA.lean	3
 module-docstring	FourierMukai/Scheme/AffineCompactness.lean	1
-module-docstring	FourierMukai/Scheme/AffineGluing.lean	1
 module-docstring	FourierMukai/Scheme/AffineKoszulGenerator.lean	1
-module-docstring	FourierMukai/Scheme/AffineLocalCohomologySupport.lean	1
 module-docstring	FourierMukai/Scheme/AffineSupportedAisle.lean	1
-module-docstring	FourierMukai/Scheme/AffineSupportedTStructure.lean	1
 module-docstring	FourierMukai/Scheme/AffineUniverse.lean	1
 module-docstring	FourierMukai/Scheme/DerivedSingleM4.lean	1
 module-docstring	FourierMukai/Scheme/NeemanFiniteSupportM4.lean	1
@@ -604,6 +595,8 @@ warning:module-system-import	FourierMukai/ForMathlib/Algebra/Homology/HomotopyCa
 warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Adjunction/FullyFaithful.lean	1
 warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Adjunction/Opposites.lean	2
 warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/ObjectProperty/Equivalence.lean	2
+warning:module-system-import	FourierMukai/ForMathlib/RingTheory/Finiteness/Ideal.lean	2
+warning:module-system-import	FourierMukai/ForStacks/Algebra/Module/IPowerTorsion.lean	2
 warning:module-system-import	FourierMukai/IntegralTransform/Kernels/Basic.lean	1
 warning:module-system-import	FourierMukai/Mates/CommShiftTwoRestriction.lean	2
 warning:module-system-import	FourierMukai/Mates/Dualizable.lean	1
@@ -617,11 +610,8 @@ warning:module-system-import	FourierMukai/RelativelyQuasiPerfect/TensorCompariso
 warning:module-system-import	FourierMukai/Scheme/Affine.lean	2
 warning:module-system-import	FourierMukai/Scheme/AffineCompactness.lean	2
 warning:module-system-import	FourierMukai/Scheme/AffineCoproducts.lean	1
-warning:module-system-import	FourierMukai/Scheme/AffineGluing.lean	1
-warning:module-system-import	FourierMukai/Scheme/AffineLocalCohomology.lean	1
-warning:module-system-import	FourierMukai/Scheme/AffineLocalCohomologySupport.lean	1
+warning:module-system-import	FourierMukai/Scheme/AffineKoszulGenerator.lean	1
 warning:module-system-import	FourierMukai/Scheme/AffineMain.lean	2
-warning:module-system-import	FourierMukai/Scheme/AffineRecollement.lean	7
 warning:module-system-import	FourierMukai/Scheme/AffineSpaltenstein.lean	2
 warning:module-system-import	FourierMukai/Scheme/AffineSupportedAisle.lean	3
 warning:module-system-import	FourierMukai/Scheme/AffineSupportedTStructure.lean	1

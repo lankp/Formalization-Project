@@ -6,7 +6,7 @@ import FourierMukai.AlgebraicSpace.Affine.Basic
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
 import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleSupport
 import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
-import FourierMukai.Scheme.NeemanFiniteSupportM4
+import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedTorsion
 
 /-!
 # Supports on the affine algebraic space `Spec R` and supports of `R`-modules
@@ -19,10 +19,10 @@ LP26 Corollary 1.2 (`cor:weak_approx_spaces`), affine base case: the support mat
 * `mem_supportOfSheaf_associated_iff`: a point `p` of `h_U` lies in the support (Stacks 04KA)
   of the `𝒪_{h_U}`-module `N^~` exactly when its image in `Spec R` lies in the support of the
   `R`-module `N`.
-* `cohomologySupportedOn_iff`: for `M ∈ D(R)`, `Φ(M) ∈ D(𝒪_{h_U})` is supported on
-  `|V(I)|` (Stacks 08GF, AxiomMath's `CohomologySupportedOn`) exactly when every `Hⁿ(M)` is
-  `I`-power torsion, that is, exactly when `M ∈ D_{V(I)}(R)` in the sense of the module model of
-  the tree (`NeemanFiniteSupportM4.AffineIsSupportedIdeal`).  No finiteness of `I` is needed.
+* `cohomologySupportedOn_iff`: for a finitely generated ideal `I` and `M ∈ D(R)`,
+  `Φ(M) ∈ D(𝒪_{h_U})` is supported on `|V(I)|` (Stacks 08GF, AxiomMath's
+  `CohomologySupportedOn`) exactly when every `Hⁿ(M)` is `I`-power torsion, that is, exactly when
+  `M ∈ D_{V(I)}(R)` (AxiomMath's `Dualizing.derivedPowerTorsionProperty`, Stacks 0A6N).
 * `dqc_map`: `Φ(M)` lies in `D_qc(h_U)`.
 
 From AxiomMath: `isQuasicoherentOnSite_representedAffineAssociated_obj` (Stacks 06Z0) and
@@ -32,8 +32,9 @@ categories) is a hypothesis of the derived results.  The rest is Mathlib (the st
 the localizations of `M`; restriction along an open immersion is the pullback and commutes with
 stalks), AxiomMath's Stacks 04KB (`supportOfSheaf_subset_of_mono`,
 in the import closure), the cohomology of `Φ(M)` (AxiomMath's `mapDerivedCategoryHomologyIso`,
-a definition module added to the import list) and the tree's
-`idealPowerTorsion_iff_support_subset_zeroLocus`.
+a definition module added to the import list) and AxiomMath's Stacks 0953
+(`isIPowerTorsion_iff_support_subset`: for `I` finitely generated, `I`-power torsion is support
+in `V(I)`).
 -/
 
 noncomputable section
@@ -180,15 +181,16 @@ section Derived
 
 variable [PreservesFiniteLimits (associated U)]
 
-/-- **Support matching**: `Φ(M)` is supported on `|V(I)| ⊆ |h_U|` (Stacks 08GF) exactly when
-every cohomology module of `M` is `I`-power torsion, i.e. `M ∈ D_{V(I)}(R)`.  It rests on
-`mem_supportOfSheaf_associated_iff` (Stacks 04KA, 07TY); no finiteness of `I` is used. -/
+/-- **Support matching**: for a finitely generated ideal `I`, `Φ(M)` is supported on
+`|V(I)| ⊆ |h_U|` (Stacks 08GF) exactly when every cohomology module of `M` is `I`-power torsion,
+i.e. `M ∈ D_{V(I)}(R)`.  It rests on `mem_supportOfSheaf_associated_iff` (Stacks 04KA, 07TY) and
+on AxiomMath's `isIPowerTorsion_iff_support_subset` (Stacks 0953). -/
 theorem cohomologySupportedOn_iff
-    (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
+    (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) (hI : I.FG)
     (M : DerivedCategory (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))) :
     Space.CohomologySupportedOn.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
         (zeroLocusPoints U I) ((derivedAssociated U).obj M) ↔
-      NeemanFiniteSupportM4.AffineIsSupportedIdeal Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) I
+      Dualizing.derivedPowerTorsionProperty Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) I hI
         M := by
   have key : ∀ (n : ℤ) (p : points B S hS (yoneda.obj U)),
       p ∈ supportOfSheaf B S hS (yoneda.obj U)
@@ -204,8 +206,9 @@ theorem cohomologySupportedOn_iff
               (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) n).obj M) := fun n p => by
     rw [supportOfSheaf_eq_of_iso (X := space U) (homologyIso U M n)]
     exact mem_supportOfSheaf_associated_iff U _ p
+  rw [Dualizing.derivedPowerTorsionProperty_iff]
   refine forall_congr' fun n => ?_
-  rw [NeemanFiniteSupportM4.idealPowerTorsion_iff_support_subset_zeroLocus]
+  rw [isIPowerTorsion_iff_support_subset _ _ I hI]
   constructor
   · intro h q hq
     obtain ⟨x, rfl⟩ :=

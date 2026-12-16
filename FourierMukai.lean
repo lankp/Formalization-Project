@@ -44,6 +44,7 @@ import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.Telescope
 import FourierMukai.ForMathlib.CategoryTheory.Adjunction.FullyFaithful
 import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Opposites
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Equivalence
+import FourierMukai.ForMathlib.RingTheory.Finiteness.Ideal
 import FourierMukai.Mates.BetaPasting
 import FourierMukai.Mates.ThetaPasting
 import FourierMukai.Scheme.Affine

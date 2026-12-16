@@ -1,10 +1,14 @@
+import FourierMukai.ForMathlib.RingTheory.Finiteness.Ideal
+import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedLocalization
 import FourierMukai.Scheme.AffineSupportedAisle
+import Mathlib.Algebra.Category.ModuleCat.Descent
 import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
 
 @[expose] public section
 
 namespace RelativeFM.SupportedAisleM6.Koszul
 
+open Ideal (fg_span_singleton)
 open RelativeWeakApprox
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -64,45 +68,27 @@ noncomputable def derivedMultiplication (A : Type u) [CommRing A] (f : A) :
     ringObject A ⟶ ringObject A :=
   (DerivedCategory.singleFunctor (ModuleCat A) 0).map (regularMultiplication A f)
 
-/-- Derived extension to `A[1/f]` makes derived multiplication by `f` an
+/-- Derived extension of scalars to `A[1/f]` makes derived multiplication by `f` an
 isomorphism. -/
-lemma isIso_derivedExtensionScalars_derivedMultiplication
-    (A : Type u) [CommRing A] (f : A) :
-    IsIso ((derivedExtensionScalars A f).map (derivedMultiplication A f)) := by
-  have hf : (algebraMap A (Away A f)).Flat :=
-    RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat _ (Submonoid.powers f))
-  let : (ModuleCat.extendScalars.{u, u, u}
-      (algebraMap A (Away A f))).Additive :=
-    (ModuleCat.extendRestrictScalarsAdj.{u, u, u}
-      (algebraMap A (Away A f))).left_adjoint_additive
-  let : PreservesFiniteLimits
-      (ModuleCat.extendScalars.{u, u, u} (algebraMap A (Away A f))) :=
-    ModuleCat.preservesFiniteLimits_extendScalars_of_flat hf
-  let F := ModuleCat.extendScalars (algebraMap A (Away A f))
+lemma isIso_mapDerivedCategory_derivedMultiplication (A : Type u) [CommRing A]
+    (f : A) [(ModuleCat.extendScalars.{u, u, u} (algebraMap A (Localization.Away f))).Additive]
+    [PreservesFiniteLimits
+      (ModuleCat.extendScalars.{u, u, u} (algebraMap A (Localization.Away f)))] :
+    IsIso ((ModuleCat.extendScalars (algebraMap A (Localization.Away f))).mapDerivedCategory.map
+      (derivedMultiplication A f)) := by
+  let F := ModuleCat.extendScalars (algebraMap A (Localization.Away f))
   let e := F.mapDerivedCategorySingleFunctor 0
-  let : IsIso (e.hom.app (ModuleCat.of A A)) := NatIso.hom_app_isIso e _
-  let : IsIso (e.inv.app (ModuleCat.of A A)) := NatIso.inv_app_isIso e _
-  have : IsIso ((DerivedCategory.singleFunctor (ModuleCat.{u} (Away A f)) 0).map
+  have : IsIso ((DerivedCategory.singleFunctor (ModuleCat.{u} (Localization.Away f)) 0).map
       (F.map (regularMultiplication A f))) := by
     let : IsIso (F.map (regularMultiplication A f)) :=
-      isIso_extendScalars_map_regularMultiplication (algebraMap A (Away A f)) f
+      isIso_extendScalars_map_regularMultiplication (algebraMap A (Localization.Away f)) f
         (IsLocalization.map_units (M := Submonoid.powers f)
-          (Away A f) ⟨f, 1, by simp⟩)
-    infer_instance
-  have : IsIso (F.mapDerivedCategory.map (derivedMultiplication A f) ≫
-      e.hom.app (ModuleCat.of A A)) := by
-    change IsIso (((DerivedCategory.singleFunctor (ModuleCat A) 0) ⋙
-      F.mapDerivedCategory).map (regularMultiplication A f) ≫
-      e.hom.app (ModuleCat.of A A))
-    rw [e.hom.naturality]
-    change IsIso (e.hom.app (ModuleCat.of A A) ≫
-      (DerivedCategory.singleFunctor (ModuleCat.{u} (Away A f)) 0).map
-        (F.map (regularMultiplication A f)))
+          (Localization.Away f) ⟨f, 1, by simp⟩)
     infer_instance
   have heq : F.mapDerivedCategory.map
       ((DerivedCategory.singleFunctor (ModuleCat A) 0).map (regularMultiplication A f)) =
       e.hom.app (ModuleCat.of A A) ≫
-        (DerivedCategory.singleFunctor (ModuleCat.{u} (Away A f)) 0).map
+        (DerivedCategory.singleFunctor (ModuleCat.{u} (Localization.Away f)) 0).map
           (F.map (regularMultiplication A f)) ≫
         e.inv.app (ModuleCat.of A A) := by
     rw [← cancel_mono (e.hom.app (ModuleCat.of A A))]
@@ -113,29 +99,22 @@ lemma isIso_derivedExtensionScalars_derivedMultiplication
   rw [heq]
   infer_instance
 
-/-- If derived extension to `A[1/f]` kills a complex, then all of its
-cohomology modules are `f`-power torsion. -/
-lemma affineIsSupported_of_isZero_derivedExtensionScalars
-    (A : Type u) [CommRing A] (f : A) {X : AffineD A}
-    (hX : IsZero ((derivedExtensionScalars A f).obj X)) :
-    AffineIsSupported A f X := by
-  have hf : (algebraMap A (Away A f)).Flat :=
-    RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat _ (Submonoid.powers f))
-  let : (ModuleCat.extendScalars.{u, u, u}
-      (algebraMap A (Away A f))).Additive :=
-    (ModuleCat.extendRestrictScalarsAdj.{u, u, u}
-      (algebraMap A (Away A f))).left_adjoint_additive
-  let : PreservesFiniteLimits
-      (ModuleCat.extendScalars.{u, u, u} (algebraMap A (Away A f))) :=
-    ModuleCat.preservesFiniteLimits_extendScalars_of_flat hf
+/-- If derived extension of scalars to `A[1/f]` kills a complex, then all of its cohomology
+modules are `f`-power torsion. -/
+lemma derivedPowerTorsionProperty_of_isZero_extendScalars
+    (A : Type u) [CommRing A] (f : A)
+    [(ModuleCat.extendScalars.{u, u, u} (algebraMap A (Localization.Away f))).Additive]
+    [PreservesFiniteLimits
+      (ModuleCat.extendScalars.{u, u, u} (algebraMap A (Localization.Away f)))]
+    {X : AffineD A}
+    (hX : IsZero
+      ((ModuleCat.extendScalars (algebraMap A (Localization.Away f))).mapDerivedCategory.obj X)) :
+    Dualizing.derivedPowerTorsionProperty A (Ideal.span {f}) (fg_span_singleton f) X := by
   intro n
-  apply AffineLocalCohomology.powerTorsion_of_isZero_extendScalars A f
-  have hzero : IsZero ((DerivedCategory.homologyFunctor
-      (ModuleCat.{u} (Away A f)) n).obj ((derivedExtensionScalars A f).obj X)) :=
-    (DerivedCategory.homologyFunctor (ModuleCat.{u} (Away A f)) n).map_isZero hX
-  exact hzero.of_iso
-    (((ModuleCat.extendScalars (algebraMap A (Away A f))).mapDerivedCategoryHomologyIso
-      n).app X).symm
+  apply isIPowerTorsion_span_singleton_of_isZero_extendScalars f
+  exact ((DerivedCategory.homologyFunctor (ModuleCat.{u} (Localization.Away f)) n).map_isZero
+    hX).of_iso (((ModuleCat.extendScalars
+      (algebraMap A (Localization.Away f))).mapDerivedCategoryHomologyIso n).app X).symm
 
 /-- A chosen perfect cone of multiplication by `f` on the regular module.
 This is the Koszul complex of `f`, in the convention
@@ -162,12 +141,18 @@ noncomputable def coneData (A : Type u) [CommRing A] (f : A) : ConeData A f := b
 /-- The Koszul cone has `f`-power-torsion cohomology: multiplication by `f`
 becomes an isomorphism after localization, so its cone localizes to zero. -/
 lemma coneData_obj_isSupported (A : Type u) [CommRing A] (f : A) :
-    AffineIsSupported A f (coneData A f).obj := by
-  apply affineIsSupported_of_isZero_derivedExtensionScalars A f
-  apply Triangle.isZero₃_of_isIso₁ ((derivedExtensionScalars A f).mapTriangle.obj
+    Dualizing.derivedPowerTorsionProperty A (Ideal.span {f}) (fg_span_singleton f)
+      (coneData A f).obj := by
+  let F := ModuleCat.extendScalars.{u, u, u} (algebraMap A (Localization.Away f))
+  let : F.Additive := (ModuleCat.extendRestrictScalarsAdj.{u, u, u}
+    (algebraMap A (Localization.Away f))).left_adjoint_additive
+  let : PreservesFiniteLimits F := ModuleCat.preservesFiniteLimits_extendScalars_of_flat
+    (RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat _ (Submonoid.powers f)))
+  apply derivedPowerTorsionProperty_of_isZero_extendScalars A f
+  apply Triangle.isZero₃_of_isIso₁ (F.mapDerivedCategory.mapTriangle.obj
     (Triangle.mk (derivedMultiplication A f) (coneData A f).second (coneData A f).third))
-    ((derivedExtensionScalars A f).map_distinguished _ (coneData A f).distinguished)
-  exact isIso_derivedExtensionScalars_derivedMultiplication A f
+    (F.mapDerivedCategory.map_distinguished _ (coneData A f).distinguished)
+  exact isIso_mapDerivedCategory_derivedMultiplication A f
 
 /-- The Koszul cone lies in the standard degree-zero aisle. -/
 lemma coneData_obj_mem_le_zero (A : Type u) [CommRing A] (f : A) :
@@ -185,7 +170,8 @@ lemma coneData_obj_mem_le_zero (A : Type u) [CommRing A] (f : A) :
 
 /-- The usual compact-generator candidate in the supported category: the
 Koszul cone of `f`, not unshifted local cohomology. -/
-noncomputable def supportedGenerator (A : Type u) [CommRing A] (f : A) : AffineDZ A f :=
+noncomputable def supportedGenerator (A : Type u) [CommRing A] (f : A) :
+    Dualizing.PowerTorsionDerivedCategory.{u, u} A (Ideal.span {f}) (fg_span_singleton f) :=
   ⟨(coneData A f).obj, coneData_obj_isSupported A f⟩
 
 lemma supportedGenerator_obj_perf (A : Type u) [CommRing A] (f : A) :
@@ -193,8 +179,8 @@ lemma supportedGenerator_obj_perf (A : Type u) [CommRing A] (f : A) :
   (coneData A f).perfect
 
 lemma supportedGenerator_mem_le_zero (A : Type u) [CommRing A] (f : A) :
-    (Recollement.AssemblyM6.affineDZStandardTStructure A f).le 0
-      (supportedGenerator A f) :=
+    (Recollement.AssemblyM6.powerTorsionStandardTStructure A (Ideal.span {f})
+      (fg_span_singleton f)).le 0 (supportedGenerator A f) :=
   coneData_obj_mem_le_zero A f
 
 end
@@ -202,8 +188,8 @@ end RelativeFM.SupportedAisleM6.Koszul
 
 #print axioms RelativeFM.SupportedAisleM6.Koszul.extendScalars_map_regularMultiplication
 #print axioms RelativeFM.SupportedAisleM6.Koszul.isIso_smul_id_of_isUnit
-#print axioms RelativeFM.SupportedAisleM6.Koszul.isIso_derivedExtensionScalars_derivedMultiplication
-#print axioms RelativeFM.SupportedAisleM6.Koszul.affineIsSupported_of_isZero_derivedExtensionScalars
+#print axioms RelativeFM.SupportedAisleM6.Koszul.isIso_mapDerivedCategory_derivedMultiplication
+#print axioms RelativeFM.SupportedAisleM6.Koszul.derivedPowerTorsionProperty_of_isZero_extendScalars
 #print axioms RelativeFM.SupportedAisleM6.Koszul.coneData_obj_isSupported
 #print axioms RelativeFM.SupportedAisleM6.Koszul.coneData_obj_mem_le_zero
 #print axioms RelativeFM.SupportedAisleM6.Koszul.supportedGenerator_obj_perf

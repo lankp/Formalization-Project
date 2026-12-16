@@ -1,6 +1,5 @@
 import FourierMukai.Scheme.FiniteKoszulM1
 import FourierMukai.Scheme.PrincipalH0CoverM1
-import FourierMukai.Scheme.KoszulSupportAdjoint
 import FourierMukai.Scheme.KoszulFiniteInputs
 
 /-!
@@ -9,12 +8,12 @@ import FourierMukai.Scheme.KoszulFiniteInputs
 LP26 Corollary 1.2 (`cor:weak_approx_spaces`), affine base case = Neeman, *Acta
 Math.* 233 (2024), Theorem 3.2(iv) for `Spec A`, `Z = V(f₁,…,fₙ)`, in the module
 model `AffineD A = D(A-Mod)` with the ideal-supported subcategory
-`AffineDZIdeal A (functionIdeal A fs)`.
+`Dualizing.PowerTorsionDerivedCategory A (functionIdeal A fs) _` (AxiomMath's `D_{V(I)}(A)`).
 
 The four inputs of the finite-list argument are theorems:
 
 * `IdealSupportedCoproductInput`, `IdealSupportedCompactnessInput` (supported direct
-  sums; the inclusion is a left adjoint, `KoszulInputs.isLeftAdjoint_affineDZIdealι`):
+  sums; the inclusion is a left adjoint, AxiomMath's `Dualizing.localCohomologyAdjunction`):
   `KoszulInputs.idealSupportedCoproductInput`, `KoszulInputs.idealSupportedCompactnessInput`;
 * `KoszulPowerCoprodInput` (Neeman, Construction 7.3):
   `FiniteKoszulM1.koszulPowerCoprodInput`, from `KoszulFiniteInputs.koszulList_power_coprod`;
@@ -56,26 +55,30 @@ namespace RelativeFM.StacksInterface
 open RelativeFM RelativeWeakApprox
 open CategoryTheory CategoryTheory.Limits
 open RelativeFM.NeemanFiniteSupportM4
+open Dualizing (derivedPowerTorsionProperty)
 
 universe w u
 
 /-- **Stacks, supported direct sums.** The power-torsion supported class is
 closed under presented coproducts. -/
-structure IdealSupportedCoproductInput (A : Type u) [CommRing A] (I : Ideal A) : Prop where
+structure IdealSupportedCoproductInput (A : Type u) [CommRing A] (I : Ideal A) (hI : I.FG) :
+    Prop where
   closed : ∀ (J : Type (u + 1)),
-    (AffineIsSupportedIdeal A I).IsClosedUnderColimitsOfShape (Discrete J)
+    (derivedPowerTorsionProperty.{u, u} A I hI).IsClosedUnderColimitsOfShape (Discrete J)
 
 /-- **Stacks 09M1, supported-direct-sum form.** Compactness descends to the
 ideal-supported full subcategory because its inclusion preserves coproducts. -/
-structure IdealSupportedCompactnessInput (A : Type u) [CommRing A] (I : Ideal A) : Prop where
+structure IdealSupportedCompactnessInput (A : Type u) [CommRing A] (I : Ideal A) (hI : I.FG) :
+    Prop where
   preserves : ∀ (J : Type (u + 1)),
-    PreservesColimitsOfShape (Discrete J) (affineDZIdealι A I)
+    PreservesColimitsOfShape (Discrete J) (derivedPowerTorsionProperty.{u, u} A I hI).ι
 
 /-- **Finite Koszul zero detection.** The degree-one finite Koszul object detects
 zero on its supported derived category.  (This is not Stacks 0A9A, which is the existence
 of a perfect generator of `D_{QCoh,T}`, a different statement.) -/
 structure KoszulDetectionInput (A : Type u) [CommRing A] (fs : List A) : Prop where
-  detect : ∀ F : AffineD A, AffineIsSupportedIdeal A (FiniteKoszulM1.functionIdeal A fs) F →
+  detect : ∀ F : AffineD A,
+    derivedPowerTorsionProperty.{u, u} A _ (FiniteKoszulM1.functionIdeal_fg A fs) F →
     (∀ k : ℤ, ∀ g : (FiniteKoszulM1.koszulListData A
       (FiniteKoszulM1.unitExponents A fs)).obj⟦k⟧ ⟶ F, g = 0) → IsZero F
 
@@ -102,24 +105,18 @@ variable (A : Type u) [CommRing A]
 supported class `D_{V(f₁,…,fₙ)}` is closed under every coproduct that exists in
 `D(A)`. -/
 theorem idealSupportedCoproductInput (fs : List A) :
-    StacksInterface.IdealSupportedCoproductInput A (functionIdeal A fs) where
-  closed J := by
-    have := isLeftAdjoint_affineDZIdealι A fs
-    let : (AffineIsSupportedIdeal A (functionIdeal A fs)).IsStableUnderRetracts := by
-      unfold AffineIsSupportedIdeal
-      infer_instance
-    exact isClosedUnderColimitsOfShape_of_adjunction _
-      (Adjunction.ofIsLeftAdjoint (affineDZIdealι A (functionIdeal A fs))) (Discrete J)
+    StacksInterface.IdealSupportedCoproductInput A (functionIdeal A fs) (functionIdeal_fg A fs)
+    where
+  closed J := SupportedCoproductM1.isClosedUnderColimitsOfShape_coreflective _ (Discrete J)
 
 /-- **Supported compactness descent input, proved**
 (`IdealSupportedCompactnessInput`): the inclusion preserves coproducts, being a
 left adjoint. -/
 theorem idealSupportedCompactnessInput (fs : List A) :
-    StacksInterface.IdealSupportedCompactnessInput A (functionIdeal A fs) where
-  preserves J := by
-    have := isLeftAdjoint_affineDZIdealι A fs
-    exact (Adjunction.ofIsLeftAdjoint (affineDZIdealι A (functionIdeal A fs))
-      ).leftAdjoint_preservesColimits.preservesColimitsOfShape
+    StacksInterface.IdealSupportedCompactnessInput A (functionIdeal A fs) (functionIdeal_fg A fs)
+    where
+  preserves J :=
+    SupportedAisleM6.preservesColimitsOfShape_ι_derivedPowerTorsionProperty A _ _ (Discrete J)
 
 end RelativeFM.KoszulInputs
 
@@ -137,6 +134,8 @@ open RelativeFM.SupportedAisleM6.Koszul
 open RelativeFM.NeemanFiniteSupportM4
 open RelativeFM.FiniteKoszulM1
 open RelativeFM.StacksInterface
+open Dualizing (derivedPowerTorsionProperty PowerTorsionDerivedCategory)
+open RelativeFM.Recollement.AssemblyM6 (powerTorsionStandardTStructure)
 
 universe w u
 
@@ -149,116 +148,16 @@ set_option backward.defeqAttrib.useBackward true
 -- the standard model of the derived category, above AxiomMath's global instances
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- Ideal-support closure for an ambient coproduct-and-extension closure. -/
-lemma affineIsSupportedIdeal_of_ambient_coprod_interval
-    (A : Type u) [CommRing A] (I : Ideal A)
-    (hD : IdealSupportedCoproductInput A I)
-    (G : AffineDZIdeal A I) (a b : ℤ) {X : AffineD A}
-    (hX : Coprod (shiftInterval G.obj a b) X) : AffineIsSupportedIdeal A I X := by
-  let P := AffineIsSupportedIdeal A I
-  let : P.IsClosedUnderIsomorphisms := by
-    dsimp [P]
-    unfold AffineIsSupportedIdeal
-    infer_instance
-  let (J : Type (u + 1)) : P.IsClosedUnderColimitsOfShape (Discrete J) := hD.closed J
-  refine Coprod.le (Q := P) ?_ X hX
-  rintro Y ⟨n, hn₀, hn₁, ⟨e⟩⟩
-  exact P.prop_of_iso e.symm (P.le_shift (-n) G.obj G.property)
-
-/-- Lift an ambient coproduct closure to an ideal-supported category using its
-explicit direct-sum closure input. -/
-lemma supported_coprod_preimage_of_ambient_ideal
-    (A : Type u) [CommRing A] (I : Ideal A)
-    (hD : IdealSupportedCoproductInput A I)
-    (P : ObjectProperty (AffineD A))
-    (hPS : ∀ {Y : AffineD A}, Coprod P Y → AffineIsSupportedIdeal A I Y)
-    {X : AffineDZIdeal A I} (hX : Coprod P X.obj) :
-    Coprod (P.inverseImage (affineDZIdealι A I)) X := by
-  let S := AffineIsSupportedIdeal A I
-  let rep : ∀ {Y : AffineD A}, Coprod P Y → AffineDZIdeal A I :=
-    fun {Y} hY => ⟨Y, hPS hY⟩
-  have main : ∀ {Y : AffineD A} (hY : Coprod P Y),
-      Coprod (P.inverseImage (affineDZIdealι A I)) (rep hY) := by
-    intro Y hY
-    induction hY with
-    | of_mem Y hY => exact Coprod.of_mem _ hY
-    | of_isoClosure e hY ih =>
-        let e' : rep hY ≅ rep (Coprod.of_isoClosure e hY) :=
-          S.fullyFaithfulι.preimageIso e
-        exact Coprod.of_isoClosure e' ih
-    | @of_colimitPresentation Y J pres hmem ih =>
-        let D : Discrete J ⥤ AffineDZIdeal A I :=
-          S.lift pres.diag (fun j => (rep (hmem j)).property)
-        let : HasColimit (D ⋙ affineDZIdealι A I) := pres.hasColimit
-        let : (AffineIsSupportedIdeal A I).IsClosedUnderColimitsOfShape (Discrete J) :=
-          hD.closed J
-        let : HasColimit D :=
-          hasColimit_of_closedUnderColimits (Discrete J) (AffineIsSupportedIdeal A I) D
-        let : CreatesColimit D (affineDZIdealι A I) :=
-          createsColimitFullSubcategoryInclusionOfClosed (Discrete J) (AffineIsSupportedIdeal A I) D
-        let e : colimit D ≅ rep (Coprod.of_colimitPresentation pres hmem) :=
-          S.fullyFaithfulι.preimageIso
-            ((isColimitOfPreserves (affineDZIdealι A I)
-              (colimit.isColimit D)).coconePointUniqueUpToIso pres.isColimit)
-        apply Coprod.of_isoClosure e
-        apply Coprod.of_colimitPresentation (ColimitPresentation.colimit D)
-        intro j
-        exact ih j
-    | of_extension T hT h₁ h₃ ih₁ ih₃ =>
-        let f₁ : rep h₁ ⟶ rep (Coprod.of_extension T hT h₁ h₃) :=
-          S.fullyFaithfulι.preimage T.mor₁
-        let f₂ : rep (Coprod.of_extension T hT h₁ h₃) ⟶ rep h₃ :=
-          S.fullyFaithfulι.preimage T.mor₂
-        let f₃ : rep h₃ ⟶ (rep h₁)⟦(1 : ℤ)⟧ :=
-          S.fullyFaithfulι.preimage
-            (T.mor₃ ≫ ((affineDZIdealι A I).commShiftIso (1 : ℤ)).inv.app (rep h₁))
-        let T' : Triangle (AffineDZIdeal A I) := Triangle.mk f₁ f₂ f₃
-        have hT' : T' ∈ distTriang (AffineDZIdeal A I) := by
-          change (affineDZIdealι A I).mapTriangle.obj T' ∈ distTriang (AffineD A)
-          dsimp [T', f₁, f₂, f₃, Functor.mapTriangle]
-          with_unfolding_all
-            change Triangle.mk T.mor₁ T.mor₂
-              ((T.mor₃ ≫ ((affineDZIdealι A I).commShiftIso (1 : ℤ)).inv.app (rep h₁)) ≫
-                ((affineDZIdealι A I).commShiftIso (1 : ℤ)).hom.app (rep h₁)) ∈
-              distTriang (AffineD A)
-          rw [Category.assoc, Iso.inv_hom_id_app]
-          convert hT using 1
-          cases T
-          rename_i X₁ X₂ X₃ m₁ m₂ m₃
-          change Triangle.mk m₁ m₂ (m₃ ≫ 𝟙 ((shiftFunctor (AffineD A) 1).obj X₁)) = _
-          rw [Category.comp_id]
-          rfl
-        exact Coprod.of_extension T' hT' ih₁ ih₃
-  let e : rep hX ≅ X := S.fullyFaithfulι.preimageIso (Iso.refl X.obj)
-  exact Coprod.of_isoClosure e (main hX)
-
-/-- Shift intervals in an ideal-supported category agree with their ambient
-presentation. -/
-lemma shiftInterval_inverseImage_ideal (A : Type u) [CommRing A] (I : Ideal A)
-    (G : AffineDZIdeal A I) (a b : ℤ) :
-    (shiftInterval G.obj a b).inverseImage (affineDZIdealι A I) = shiftInterval G a b := by
-  ext X
-  constructor
-  · rintro ⟨k, hk₀, hk₁, ⟨e⟩⟩
-    exact ⟨k, hk₀, hk₁, ⟨(AffineIsSupportedIdeal A I).fullyFaithfulι.preimageIso
-      (e ≪≫ ((affineDZIdealι A I).commShiftIso (-k)).symm.app G)⟩⟩
-  · rintro ⟨k, hk₀, hk₁, ⟨e⟩⟩
-    exact ⟨k, hk₀, hk₁, ⟨(affineDZIdealι A I).mapIso e ≪≫
-      ((affineDZIdealι A I).commShiftIso (-k)).app G⟩⟩
-
 /-- The free-cover construction of Neeman's Lemma 7.6, specialized to a finite
 list.  The approximation map and all of its bounds are proved, not assumed. -/
 theorem idealSupportedH0Cover (A : Type u) [CommRing A] (fs : List A)
     (N : ℤ) (hN : 0 < N) :
-    ClosedSupportNeemanM4.IdealSupportedH0Cover A (functionIdeal A fs)
-      ⟨(koszulListData A (unitExponents A fs)).obj, by
-      rw [← listIdeal_unitExponents]
-      exact (koszulListData A (unitExponents A fs)).supported⟩ N := by
-  let G : AffineDZIdeal A (functionIdeal A fs) :=
-    ⟨(koszulListData A (unitExponents A fs)).obj, by
-      rw [← listIdeal_unitExponents]
-      exact (koszulListData A (unitExponents A fs)).supported⟩
-  have hD := KoszulInputs.idealSupportedCoproductInput A fs
+    ClosedSupportNeemanM4.IdealSupportedH0Cover A _ (functionIdeal_fg A fs)
+      ⟨(koszulListData A (unitExponents A fs)).obj,
+      koszulListData_unitExponents_supported A fs⟩ N := by
+  let G : PowerTorsionDerivedCategory.{u, u} A _ (functionIdeal_fg A fs) :=
+    ⟨(koszulListData A (unitExponents A fs)).obj,
+      koszulListData_unitExponents_supported A fs⟩
   have hP := koszulPowerCoprodInput A fs
   intro F hF
   let H0 := DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0
@@ -337,24 +236,24 @@ theorem idealSupportedH0Cover (A : Type u) [CommRing A] (fs : List A)
     exact hP.power (ns i) (hlen i)
   have hEamb : Coprod P₀ (DerivedCategory.coproductCofan K').pt := by
     exact RelativeFM.AisleGeneration.DerivedCoproduct.coprod_Q_coproductComplex P₀ K' hmem
-  have hsupp : AffineIsSupportedIdeal A (functionIdeal A fs)
+  have hsupp : derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)
       (DerivedCategory.coproductCofan K').pt :=
-    affineIsSupportedIdeal_of_ambient_coprod_interval A (functionIdeal A fs) hD G 0 0 hEamb
-  let E : AffineDZIdeal A (functionIdeal A fs) :=
+    SupportedCoproductM1.derivedPowerTorsionProperty_of_ambient_coprod_interval A _ _ G 0 0 hEamb
+  let E : PowerTorsionDerivedCategory.{u, u} A _ (functionIdeal_fg A fs) :=
     ⟨(DerivedCategory.coproductCofan K').pt, hsupp⟩
-  have hEpre : Coprod (P₀.inverseImage (affineDZIdealι A (functionIdeal A fs))) E := by
-    apply supported_coprod_preimage_of_ambient_ideal A (functionIdeal A fs) hD P₀ _ hEamb
+  have hEpre : Coprod (P₀.inverseImage
+      (derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι) E := by
+    apply SupportedCoproductM1.supported_coprod_preimage_of_ambient A _ _ P₀ _ hEamb
     intro Y hY
-    exact affineIsSupportedIdeal_of_ambient_coprod_interval
-      A (functionIdeal A fs) hD G 0 0 hY
+    exact SupportedCoproductM1.derivedPowerTorsionProperty_of_ambient_coprod_interval A _ _ G 0 0 hY
   have hEcop : Coprod (shiftInterval G 0 0) E := by
-    rw [← shiftInterval_inverseImage_ideal A (functionIdeal A fs) G 0 0]
+    rw [← SupportedCoproductM1.shiftInterval_inverseImage A _ _ G 0 0]
     exact hEpre
   have hEnv : envelope G (-N) N E := by
     apply envelope_mono G (a := 0) (b := 0) (a' := -N) (b' := N) (by omega) (by omega)
     exact ObjectProperty.le_retractClosure _ E hEcop
-  have hEb : (affineDZIdealStandardTStructure A (functionIdeal A fs)).le 0 E := by
-    let t₀ := affineDZIdealStandardTStructure A (functionIdeal A fs)
+  have hEb : (powerTorsionStandardTStructure A _ (functionIdeal_fg A fs)).le 0 E := by
+    let t₀ := powerTorsionStandardTStructure A _ (functionIdeal_fg A fs)
     let (J : Type (u + 1)) : (t₀.le 0).IsClosedUnderColimitsOfShape (Discrete J) :=
       TStructure.le_isClosedUnderColimitsOfShape t₀ 0 (Discrete J)
     let : (t₀.le 0).IsTriangulatedClosed₂ := TStructure.le_isTriangulatedClosed₂ t₀ 0
@@ -363,19 +262,20 @@ theorem idealSupportedH0Cover (A : Type u) [CommRing A] (fs : List A)
     have hk : k = 0 := by omega
     subst k
     apply (t₀.le 0).prop_of_iso e.symm
-    have hG0 : (affineDZIdealStandardTStructure A (functionIdeal A fs)).le 0 G :=
+    have hG0 : (powerTorsionStandardTStructure A _ (functionIdeal_fg A fs)).le 0 G :=
       (koszulListData A (unitExponents A fs)).mem_le_zero
     exact (t₀.le 0).prop_of_iso
-      ((shiftFunctorZero (AffineDZIdeal A (functionIdeal A fs)) ℤ).symm.app _) hG0
-  let qfree' : E ⟶ F := (affineDZIdealι A (functionIdeal A fs)).preimage α
+      ((shiftFunctorZero (PowerTorsionDerivedCategory.{u, u} A _ (functionIdeal_fg A fs)) ℤ
+        ).symm.app _) hG0
+  let qfree' : E ⟶ F := (derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι.preimage α
   refine ⟨E, qfree', hEnv, hEb, ?_⟩
   have hαepi : Epi (H0.map α) := by
     let : Epi (H0.map ψ) := hψepi
     exact epi_of_epi_fac (f := H0.map qfree) (g := H0.map α) (h := H0.map ψ)
       (by rw [← Functor.map_comp, ← hfactor])
-  change Epi (H0.map ((affineDZIdealι A (functionIdeal A fs)).map qfree'))
-  have hq : (affineDZIdealι A (functionIdeal A fs)).map qfree' = α := by
-    simpa [qfree'] using (affineDZIdealι A (functionIdeal A fs)).map_preimage
+  change Epi (H0.map ((derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι.map qfree'))
+  have hq : (derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι.map qfree' = α := by
+    simpa [qfree'] using (derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι.map_preimage
       (X := E) (Y := F) α
   rw [hq]
   exact hαepi
@@ -384,28 +284,29 @@ theorem idealSupportedH0Cover (A : Type u) [CommRing A] (fs : List A)
 zero-detection input along the full inclusion. -/
 lemma isZero_idealSupported_of_ambient_detection
     (A : Type u) [CommRing A] (fs : List A)
-    {F : AffineDZIdeal A (functionIdeal A fs)}
+    {F : PowerTorsionDerivedCategory.{u, u} A _ (functionIdeal_fg A fs)}
     (h : ∀ k : ℤ, ∀ g :
-      (⟨(koszulListData A (unitExponents A fs)).obj, by
-        rw [← listIdeal_unitExponents]
-        exact (koszulListData A (unitExponents A fs)).supported⟩ :
-        AffineDZIdeal A (functionIdeal A fs))⟦k⟧ ⟶ F, g = 0) : IsZero F := by
-  let G : AffineDZIdeal A (functionIdeal A fs) :=
-    ⟨(koszulListData A (unitExponents A fs)).obj, by
-      rw [← listIdeal_unitExponents]
-      exact (koszulListData A (unitExponents A fs)).supported⟩
+      (⟨(koszulListData A (unitExponents A fs)).obj,
+        koszulListData_unitExponents_supported A fs⟩ :
+        PowerTorsionDerivedCategory.{u, u} A _ (functionIdeal_fg A fs))⟦k⟧ ⟶ F, g = 0) :
+    IsZero F := by
+  let G : PowerTorsionDerivedCategory.{u, u} A _ (functionIdeal_fg A fs) :=
+    ⟨(koszulListData A (unitExponents A fs)).obj,
+      koszulListData_unitExponents_supported A fs⟩
   have hz : IsZero F.obj := (koszulDetectionInput A fs).detect F.obj F.property (fun k g => by
-    let e := ((affineDZIdealι A (functionIdeal A fs)).commShiftIso k).app G
-    let q : G⟦k⟧ ⟶ F := (affineDZIdealι A (functionIdeal A fs)).preimage (e.hom ≫ g)
+    let e := ((derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι.commShiftIso k).app G
+    let q : G⟦k⟧ ⟶ F :=
+      (derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι.preimage (e.hom ≫ g)
     have hq : q = 0 := h k q
     have heq : e.hom ≫ g = 0 := by
-      have hm := congrArg (affineDZIdealι A (functionIdeal A fs)).map hq
-      rw [Functor.map_zero, (affineDZIdealι A (functionIdeal A fs)).map_preimage] at hm
+      have hm := congrArg (derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι.map hq
+      rw [Functor.map_zero,
+          (derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι.map_preimage] at hm
       exact hm
     rw [← cancel_epi e.hom]
     simpa only [comp_zero] using heq)
   rw [IsZero.iff_id_eq_zero] at hz ⊢
-  apply (affineDZIdealι A (functionIdeal A fs)).map_injective
+  apply (derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι.map_injective
   simpa using hz
 
 /-- Compactness of the degree-one finite Koszul object follows from its
@@ -413,16 +314,14 @@ perfectness and the supported-direct-sum inclusion. -/
 lemma isCompactAb_koszulListData_unitExponents
     (A : Type u) [CommRing A] (fs : List A)
     (hAc : IsCompactAb (ringObject A)) :
-    IsCompactAb (show AffineDZIdeal A (functionIdeal A fs) from
-      ⟨(koszulListData A (unitExponents A fs)).obj, by
-        rw [← listIdeal_unitExponents]
-        exact (koszulListData A (unitExponents A fs)).supported⟩) := by
-  let G : AffineDZIdeal A (functionIdeal A fs) :=
-    ⟨(koszulListData A (unitExponents A fs)).obj, by
-      rw [← listIdeal_unitExponents]
-      exact (koszulListData A (unitExponents A fs)).supported⟩
+    IsCompactAb (show PowerTorsionDerivedCategory.{u, u} A _ (functionIdeal_fg A fs) from
+      ⟨(koszulListData A (unitExponents A fs)).obj,
+      koszulListData_unitExponents_supported A fs⟩) := by
+  let G : PowerTorsionDerivedCategory.{u, u} A _ (functionIdeal_fg A fs) :=
+    ⟨(koszulListData A (unitExponents A fs)).obj,
+      koszulListData_unitExponents_supported A fs⟩
   apply AffineSupportedBaseM1.isCompactAb_of_fullyFaithful
-    (affineDZIdealι A (functionIdeal A fs)) G
+    (derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι G
   · exact RelativeFM.isCompactAb_of_perf A hAc
       (koszulListData A (unitExponents A fs)).perfect
   · intro J
@@ -436,20 +335,20 @@ satisfies the paper's weak approximability (LP26 Definition 2.1, `def:weak_appro
 theorem satisfiesPaperWA_idealSupported
     (A : Type u) [CommRing A] (fs : List A)
     (hAc : IsCompactAb (ringObject A)) :
-    PaperM2.SatisfiesPaperWA (AffineDZIdeal A (functionIdeal A fs)) := by
-  let G : AffineDZIdeal A (functionIdeal A fs) :=
-    ⟨(koszulListData A (unitExponents A fs)).obj, by
-      rw [← listIdeal_unitExponents]
-      exact (koszulListData A (unitExponents A fs)).supported⟩
+    PaperM2.SatisfiesPaperWA (PowerTorsionDerivedCategory.{u, u} A _ (functionIdeal_fg A fs)) := by
+  let G : PowerTorsionDerivedCategory.{u, u} A _ (functionIdeal_fg A fs) :=
+    ⟨(koszulListData A (unitExponents A fs)).obj,
+      koszulListData_unitExponents_supported A fs⟩
   have hGc : IsCompactAb G := isCompactAb_koszulListData_unitExponents A fs hAc
   have hGg : IsPaperGenerator G := by
     intro F hF
     exact isZero_idealSupported_of_ambient_detection A fs hF
   obtain ⟨N, hN, hGle, hvan⟩ :=
     ClosedSupportNeemanM4.exists_idealSupported_perfect_standard_bounds
-      A (functionIdeal A fs) G (koszulListData A (unitExponents A fs)).perfect
+      A _ (functionIdeal_fg A fs) G
+      (koszulListData A (unitExponents A fs)).perfect
   exact ⟨ClosedSupportNeemanM4.idealSupportedPaperDataOfH0Cover
-    A (functionIdeal A fs) G N hN hGc hGg hGle hvan
+    A _ (functionIdeal_fg A fs) G N hN hGc hGg hGle hvan
       (idealSupportedH0Cover A fs N hN)⟩
 
 end

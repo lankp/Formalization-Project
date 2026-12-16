@@ -1,18 +1,14 @@
 FourierMukai.Scheme.Affine	2	3	3	1
 FourierMukai.Scheme.AffineCompactness	38	38	29	0
 FourierMukai.Scheme.AffineCoproducts	2	2	2	0
-FourierMukai.Scheme.AffineGluing	62	77	28	0
-FourierMukai.Scheme.AffineKoszulGenerator	32	45	14	0
-FourierMukai.Scheme.AffineLocalCohomology	30	30	15	0
-FourierMukai.Scheme.AffineLocalCohomologySupport	8	9	8	0
+FourierMukai.Scheme.AffineKoszulGenerator	33	46	14	0
 FourierMukai.Scheme.AffineMain	3	3	2	0
 FourierMukai.Scheme.AffineNeemanEndpointM3	8	12	4	1
-FourierMukai.Scheme.AffineRecollement	58	127	38	12
 FourierMukai.Scheme.AffineSpaltenstein	5	5	1	0
 FourierMukai.Scheme.AffineSupportedAisle	5	5	3	0
-FourierMukai.Scheme.AffineSupportedBaseM1	10	10	8	0
-FourierMukai.Scheme.AffineSupportedSchemeBaseM1	14	18	7	0
-FourierMukai.Scheme.AffineSupportedTStructure	17	17	6	0
+FourierMukai.Scheme.AffineSupportedBaseM1	11	11	8	0
+FourierMukai.Scheme.AffineSupportedSchemeBaseM1	14	24	7	0
+FourierMukai.Scheme.AffineSupportedTStructure	5	5	3	0
 FourierMukai.Scheme.AffineUniverse	27	36	11	1
 FourierMukai.Scheme.AisleGenBounded	5	5	1	0
 FourierMukai.Scheme.AisleGenBrutal	50	62	26	2
@@ -21,20 +17,19 @@ FourierMukai.Scheme.AisleGenFiltration	17	17	8	0
 FourierMukai.Scheme.AisleGenRingAisle	3	3	1	0
 FourierMukai.Scheme.AisleGenRingGeneration	4	4	2	0
 FourierMukai.Scheme.AisleGenUnbounded	5	6	1	0
-FourierMukai.Scheme.ClosedSupportNeeman	47	47	22	0
+FourierMukai.Scheme.ClosedSupportNeeman	45	45	19	0
 FourierMukai.Scheme.DerivedSingleM4	1	1	1	0
 FourierMukai.Scheme.FMCube	64	90	30	0
-FourierMukai.Scheme.FiniteKoszulM1	42	93	14	0
+FourierMukai.Scheme.FiniteKoszulM1	48	96	17	0
 FourierMukai.Scheme.FreeDerivedCoverM1	2	2	1	0
 FourierMukai.Scheme.GeneratorChange	30	30	18	0
-FourierMukai.Scheme.IdealNeemanM1	26	42	15	0
+FourierMukai.Scheme.IdealNeemanM1	22	39	12	0
 FourierMukai.Scheme.Inputs	1	1	1	0
 FourierMukai.Scheme.KoszulFiniteInputs	42	46	22	0
-FourierMukai.Scheme.KoszulSupportAdjoint	11	11	8	0
 FourierMukai.Scheme.Neeman32Inputs	7	7	7	0
 FourierMukai.Scheme.NeemanAffineSupport	2	2	2	0
 FourierMukai.Scheme.NeemanApproximation	3	14	8	6
-FourierMukai.Scheme.NeemanFiniteSupportM4	35	35	26	0
+FourierMukai.Scheme.NeemanFiniteSupportM4	7	7	3	0
 FourierMukai.Scheme.NeemanGeneratorBoundsM5	7	10	7	2
 FourierMukai.Scheme.NeemanPreferred	6	6	3	0
 FourierMukai.Scheme.NeemanSmallAisleGenerationM3	4	9	1	0
@@ -44,7 +39,7 @@ FourierMukai.Scheme.PaperGeneratorM5	13	13	7	0
 FourierMukai.Scheme.PaperTwoOpenGluing	41	54	7	0
 FourierMukai.Scheme.PerfectCompactThick	2	2	2	0
 FourierMukai.Scheme.PerfectModel	15	18	11	0
-FourierMukai.Scheme.PerfectPowerTorsionM1	10	10	10	0
+FourierMukai.Scheme.PerfectPowerTorsionM1	11	11	10	0
 FourierMukai.Scheme.PerfectRing	16	16	11	0
 FourierMukai.Scheme.PreferredClass	30	30	15	0
 FourierMukai.Scheme.PrincipalChainM4	2	2	1	0
@@ -66,4 +61,4 @@ FourierMukai.Scheme.SpaltensteinStage	35	39	14	1
 FourierMukai.Scheme.SpaltensteinTheoremC	1	1	1	0
 FourierMukai.Scheme.SupportedCoproductM1	4	4	4	0
 FourierMukai.Scheme.TStructureRebase	8	8	1	0
-TOTAL	1234	1626	634	27	files 68, files with no used constant 0
+TOTAL	1028	1339	508	15	files 63, files with no used constant 0

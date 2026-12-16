@@ -9,6 +9,9 @@ import Mathlib.Algebra.Homology.DerivedCategory.Linear
 
 namespace RelativeFM.PerfectPowerTorsionM1
 
+open Ideal (fg_span_singleton)
+open Dualizing (derivedPowerTorsionProperty PowerTorsionDerivedCategory)
+
 open RelativeFM RelativeWeakApprox
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -36,7 +39,8 @@ lemma derivedMultiplication_eq_smul (A : Type u) [CommRing A] (a : A) :
 after multiplication by a suitable positive power of `a`. -/
 def SourcePowerTorsion (A : Type u) [CommRing A] (a : A) :
     ObjectProperty (AffineD A) :=
-  fun X => ∀ F : AffineD A, AffineIsSupported A a F → ∀ β : X ⟶ F,
+  fun X => ∀ F : AffineD A, derivedPowerTorsionProperty A (Ideal.span {a}) (fg_span_singleton
+      a) F → ∀ β : X ⟶ F,
     ∃ n : ℕ, 0 < n ∧ (a ^ n • 𝟙 X) ≫ β = 0
 
 lemma ringObject_sourcePowerTorsion (A : Type u) [CommRing A] (a : A) :
@@ -70,8 +74,9 @@ instance sourcePowerTorsion_isStableUnderShiftBy
     intro F hF β
     let β' : X ⟶ F⟦-s⟧ :=
       (shiftShiftNeg X s).inv ≫ (shiftFunctor (AffineD A) (-s)).map β
-    have hF' : AffineIsSupported A a (F⟦-s⟧) :=
-      (AffineIsSupported A a).le_shift (-s) F hF
+    have hF' : derivedPowerTorsionProperty A (Ideal.span {a}) (fg_span_singleton a) (F⟦-s⟧) :=
+      (derivedPowerTorsionProperty A (Ideal.span {a})
+          (fg_span_singleton a)).le_shift (-s) F hF
     obtain ⟨n, hn, hz⟩ := hX (F⟦-s⟧) hF' β'
     refine ⟨n, hn, ?_⟩
     apply (shiftFunctor (AffineD A) (-s)).map_injective

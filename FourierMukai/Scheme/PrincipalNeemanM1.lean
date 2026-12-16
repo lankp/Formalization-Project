@@ -13,6 +13,9 @@ constructed.
 
 namespace RelativeFM.PrincipalNeemanM1
 
+open Ideal (fg_span_singleton)
+open Dualizing (derivedPowerTorsionProperty PowerTorsionDerivedCategory)
+
 open RelativeFM RelativeWeakApprox
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -28,7 +31,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 /-- Principal supported paper weak approximation data. -/
 noncomputable def paperData (A : Type u) [CommRing A] (f : A)
     (hAc : IsCompactAb (ringObject A)) :
-    PaperM2.PaperWeakApproximationData (AffineDZ A f) :=
+    PaperM2.PaperWeakApproximationData (PowerTorsionDerivedCategory.{u, u} A (Ideal.span {f})
+        (fg_span_singleton f)) :=
   AffineSupportedBaseM1.koszulSupportedPaperDataOfH0Cover' A f hAc
     (PrincipalH0CoverM1.principalSupportedH0Cover A f)
 
@@ -36,7 +40,8 @@ noncomputable def paperData (A : Type u) [CommRing A] (f : A)
 compactness as its sole argument. -/
 theorem satisfiesPaperWA (A : Type u) [CommRing A] (f : A)
     (hAc : IsCompactAb (ringObject A)) :
-    PaperM2.SatisfiesPaperWA (AffineDZ A f) :=
+    PaperM2.SatisfiesPaperWA (PowerTorsionDerivedCategory.{u, u} A (Ideal.span {f})
+        (fg_span_singleton f)) :=
   ⟨paperData A f hAc⟩
 
 end
