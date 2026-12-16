@@ -194,6 +194,7 @@ import FourierMukai.Invariance.RelativelyPerfectFree
 import FourierMukai.Mates.ClopenSplit
 import FourierMukai.Mates.DeltaMonoidal
 import FourierMukai.Mates.EssentiallyDense
+import FourierMukai.Openness.ConeIndependence
 import FourierMukai.Openness.ConeSupport
 import FourierMukai.Openness.CubeComposition
 import FourierMukai.Openness.Deformation
@@ -230,8 +231,10 @@ import FourierMukai.Reflexivity.Pullback
 import FourierMukai.Reflexivity.QcBridge
 import FourierMukai.Reflexivity.RelativeDualizingBounded
 import FourierMukai.RelativelyPerfect.Bounded
+import FourierMukai.RelativelyPerfect.FiniteTorDimension
 import FourierMukai.RelativelyPerfect.Inputs
 import FourierMukai.RelativelyPerfect.Locality
+import FourierMukai.RelativelyPerfect.QuasicoherentBound
 import FourierMukai.RelativelyPerfect.NonVacuity
 import FourierMukai.RelativelyPerfect.QuasiAffine
 import FourierMukai.RelativelyQuasiPerfect.Adjoint
@@ -285,6 +288,7 @@ import FourierMukai.Examples.EllipticFibration.FibreGlobalFunctions
 import FourierMukai.Examples.EllipticFibration.IdealSheafPullback
 import FourierMukai.Examples.EllipticFibration.SphericalFibre
 import FourierMukai.Examples.EllipticFibration.StructureCone
+import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.CohomologyDevissage
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.CompactGenerationAdjunction
 import FourierMukai.IntegralTransform.Kernels.Basic
 import FourierMukai.IntegralTransform.Kernels.Convolution

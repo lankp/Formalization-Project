@@ -75,8 +75,8 @@ prop:perfectness5	after stage 4	Proposition 3.12: tagged in Perfectness
 prop:perfectness6	after stage 4	Proposition 3.12: tagged in Perfectness
 rmk:relative_perfects1	after stage 5	Remark 4.2: tagged in RelativelyPerfect
 rmk:relative_perfects2	nothing to state	Remark 4.2 (2): commentary on the definition
-rmk:relative_perfects3	open	Remark 4.2: no declaration carries the statement as printed
-rmk:relative_perfects4	open	Remark 4.2: no declaration carries the statement as printed
+rmk:relative_perfects3	ready	Remark 4.2 (3): RelativeFM.Spaces.isRelativelyPerfect_iff_exists_bounds
+rmk:relative_perfects4	ready	Remark 4.2 (4): RelativeFM.Spaces.hasGlobalFiniteTorDimension_tfae
 lem:finite_coh_dim_implies_restriction_to_bounded	after stage 5	Lemma 4.3: tagged in RelativelyPerfect
 lem:quasi_affine_reflects_boundedness	after stage 5	Lemma 4.4: tagged in RelativelyPerfect
 prop:relative_perfect_smooth_locality_ascent	after stage 5	Proposition 4.5: tagged in RelativelyPerfect
@@ -211,5 +211,5 @@ cmp_rem_enhanced_no_enhanced_lift	nothing to state	Remark C.5 (a): the compariso
 cmp_rem_enhanced_counit_not_from_kernels	open	Remark C.5: the counit of Example-Claim C.4 is not induced by a morphism of kernels; after Example-Claim C.4 (third tier)
 cmp_rem_enhanced_anno_logvinenko	nothing to state	Remark C.5: the comparison with [Anno–Logvinenko 2012, Theorems 3.1 and 3.2]: commentary
 cmp_rem_enhanced_tau_not_from_kernels	open	Remark C.5: the automorphism τ of Example-Claim C.4 is not induced by a morphism of kernels; after Example-Claim C.4 (third tier)
-cmp_rem_enhanced_theorem_12_3_independent	open	Remark C.5: Theorem 12.3 does not depend on the adjunction data (third tier); the independence of the criteria is stated
+cmp_rem_enhanced_theorem_12_3_independent	ready	Remark C.5 (e) for Theorem 12.3: RelativeFM.Spaces.Openness.image_derivedFibreSupport_cones_eq
 cmp_rem_enhanced_kernels_do_not_determine	open	Remark C.5: kernels do not determine units, counits or mates in Triang; after Example-Claim C.4 (third tier)

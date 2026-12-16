@@ -184,6 +184,10 @@ moved there from `FourierMukaiSpaces.lean` in wave A; each must report only `pro
 #print axioms RelativeFM.Spaces.RelPerfect.isRelativelyPerfect_pull_comp
 #print axioms RelativeFM.Spaces.RelPerfect.isRelativelyPerfect_of_pull
 #print axioms RelativeFM.Spaces.RelPerfect.isRelativelyPerfect_of_pull_of_isPullback
+#print axioms RelativeFM.Spaces.isRelativelyPerfect_iff_exists_bounds
+#print axioms RelativeFM.Spaces.hasGlobalFiniteTorDimension_tfae
+#print axioms RelativeFM.Spaces.hasGlobalFiniteTorDimension_id
+#print axioms DerivedCategory.prop_map_obj_of_isGE_of_isLE
 #print axioms RelativeFM.Spaces.RelPerfect.isRelativelyPerfect_pull_of_baseChangeIso
 #print axioms RelativeFM.Spaces.RelPerfect.isRelativelyPerfect_pull_of_pushReflectsBounded
 #print axioms RelativeFM.Spaces.RelPerfect.isRelativelyPerfect_pull_of_factorization
@@ -428,6 +432,7 @@ open RelativeFM.Spaces.Openness in
 #print axioms RelativeFM.Spaces.Openness.isZero_pull_fst_iff
 #print axioms RelativeFM.Spaces.Openness.isClosed_image_derivedFibreSupport
 #print axioms RelativeFM.Spaces.Openness.loci_eq_compl_of_cones
+#print axioms RelativeFM.Spaces.Openness.image_derivedFibreSupport_cones_eq
 #print axioms RelativeFM.Spaces.Openness.fibre_iff_isIso_pull_unit
 #print axioms RelativeFM.Spaces.Openness.isOpen_FMLocus_and_isOpen_fmLocus
 #print axioms

@@ -8,7 +8,7 @@ Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result 
 
 | manuscript | P | C | H | T | D | N | — | total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| GL26 | 149 | 0 | 0 | 0 | 21 | 6 | 15 | 191 |
+| GL26 | 152 | 0 | 0 | 0 | 21 | 6 | 12 | 191 |
 | LP26 | 20 | 0 | 0 | 0 | 5 | 0 | 0 | 25 |
 
 | code | meaning |
@@ -66,7 +66,7 @@ What separates the code from `AGENTS.md`, counted from the Lean sources of `Four
 | definitions `…Input`, `…Inputs` and `…Statement` | 95 |
 | declarations `…_unconditional` | 158 |
 | `erw` | 28 |
-| `abbrev` | 227 |
+| `abbrev` | 228 |
 | `scripts/gates-baseline.txt`: `allowUnsafeReducibility` (files, findings) | 7, 11 |
 | `scripts/gates-baseline.txt`: `backward-option` (files, findings) | 21, 61 |
 | `scripts/gates-baseline.txt`: `header` (files, findings) | 498, 498 |
@@ -83,4 +83,4 @@ The end-to-end verification of the whole tree is reported in [`VERIFICATION_RUN.
 
 ## Size and `sorry`s
 
-526 Lean modules, 113,974 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).
+530 Lean modules, 114,568 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).

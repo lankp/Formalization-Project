@@ -150,6 +150,13 @@ theorem isZero_pull_iff_of_point_eq {X : AlgebraicSpaces B S hS} (E : D B S hS X
 def derivedFibreSupport (X : AlgebraicSpaces B S hS) (E : D B S hS X) : Set (Pts X) :=
   {p | ∃ x : Representative X, x.Represents p ∧ ¬ IsZero ((pull x.hom).obj E)}
 
+/-- Isomorphic objects of `D(X)` have the same derived-fibre support. -/
+theorem derivedFibreSupport_eq_of_iso {X : AlgebraicSpaces B S hS} {E E' : D B S hS X}
+    (e : E ≅ E') : derivedFibreSupport X E = derivedFibreSupport X E' := by
+  ext p
+  exact exists_congr fun x => and_congr_right fun _ =>
+    not_congr ((pull x.hom).mapIso e).isZero_iff
+
 /-- Every point of `|X|` has a representative. -/
 theorem exists_represents {X : AlgebraicSpaces B S hS} (p : Pts X) :
     ∃ x : Representative X, x.Represents p :=
