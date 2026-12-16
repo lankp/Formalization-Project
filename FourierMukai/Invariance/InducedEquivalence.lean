@@ -81,20 +81,19 @@ theorem isEquivalenceOn_tfae (h61 : ExistsIsGEIffHomShiftEqZeroStatement B S hS)
     (h312c : PerfOfFibreBoundedSomeClosedStatement B S hS)
     (hR : Properness.ClosedPointResidueStatement B S hS) (hF : FieldDualStatement B S hS)
     (h08IK : Properness.Tag08IKInput B S hS)
-    (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
-    (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hGEt : PerfectTensorGEInput B S hS)
-    (hLEt : PerfectTensorLEInput B S hS) : IsEquivalenceOnTFAEStatement (B := B) (S := S) (hS := hS)
+    (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
+    : IsEquivalenceOnTFAEStatement (B := B) (S := S) (hS := hS)
         := by
   intro hZ Y₁ Y₂ hY₁ hY₂ _ _ Φ _ _ hΦ
   tfae_have 1 → 2 := fun _ =>
     isEquivalenceOn_dminusCoh_of_isEquivalence
       h08IK hZ Φ hY₁ hY₂
   tfae_have 2 → 3 :=
-    isEquivalenceOn_dbCoh_of_dminusCoh h61 hGEt hLEt hO
+    isEquivalenceOn_dbCoh_of_dminusCoh h61 hO
       h08IK hZ Φ hY₁ hY₂
   tfae_have 3 → 4 :=
-    isEquivalenceOn_perf_of_dbCoh h312c hR hF hLE hGE hO
-      hGEt hLEt hZ Φ hY₁ hY₂
+    isEquivalenceOn_perf_of_dbCoh h312c hR hF hO
+      hZ Φ hY₁ hY₂
   tfae_have 4 → 1 :=
     isEquivalence_of_isEquivalenceOn_perf Φ hY₁.1
       hY₁.2.1 hY₂.1 hY₂.2.1 hΦ

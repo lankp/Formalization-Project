@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Reflexivity.Basic
 import FourierMukai.Duality.RhoProper
+import StacksFrontier.AlgebraicGeometry.Spaces.SeparationCancellation
 
 /-!
 # GL26 Lemma 2.21, case (3): `ρ(f,g)` is invertible when `g ∘ f` is proper
@@ -264,7 +265,8 @@ theorem isIso_rho_app_of_isProper_comp (hgf : IsProper B S hS (f ≫ g).hom)
   have hmo : IsOpenImmersion B S hS m.hom := D.comp.isOpenImmersion_j
   -- `m` and `p₃ ∘ m = j₂ ∘ f` are proper (Stacks 04NX), so they have closed image
   have hmp : IsProper B S hS m.hom :=
-    tag04NX B S hS Z.2 D.c₃.space.2 X.2 m.hom (D.c₃.p ≫ D.c₂.p).hom
+    AlgebraicGeometry.Space.isProper_of_comp_of_isSeparated B S hS Z.2 D.c₃.space.2 X.2 m.hom
+      (D.c₃.p ≫ D.c₂.p).hom
       (by rw [← ObjectProperty.FullSubcategory.comp_hom, hmfac]; exact hgf)
       D.comp.isProper_p.1
   have hmcl : IsClosed (Set.range (pointsMap B S hS Z.1 m.hom)) :=
@@ -274,7 +276,8 @@ theorem isIso_rho_app_of_isProper_comp (hgf : IsProper B S hS (f ≫ g).hom)
     change (D.c₁.j ≫ D.c₃.j) ≫ D.c₃.p = f ≫ D.c₂.j
     rw [Category.assoc, D.c₃.fac, ← Category.assoc, D.c₁.fac]
   have hhp : IsProper B S hS (m ≫ D.c₃.p).hom :=
-    tag04NX B S hS Z.2 D.c₂.space.2 X.2 (m ≫ D.c₃.p).hom D.c₂.p.hom
+    AlgebraicGeometry.Space.isProper_of_comp_of_isSeparated B S hS Z.2 D.c₂.space.2 X.2
+      (m ≫ D.c₃.p).hom D.c₂.p.hom
       (by rw [← ObjectProperty.FullSubcategory.comp_hom, Category.assoc, hmfac]; exact hgf)
       D.c₂.isProper_p.1
   have hhcl : IsClosed (Set.range (pointsMap B S hS Z.1 (m ≫ D.c₃.p).hom)) :=
@@ -294,14 +297,14 @@ theorem isIso_rho_app_of_isProper_comp (hgf : IsProper B S hS (f ≫ g).hom)
       D.c₂.isOpenImmersion_j hsub C hC
     let eM : upperTimes m hm ≅ pullQc m :=
       Spaces.Duality.upperTimesIsoPullQc m
-        (tag0E55 B S hS) hm hmo hmcl
+        hm hmo hmcl
     let eF : pullQc (pullback.fst D.c₃.p D.c₂.j) ⋙ pullQc k ≅ pullQc m :=
       quasicoherentDerivedModulePullbackCompIso k (pullback.fst D.c₃.p D.c₂.j) ≪≫
         eqToIso (by rw [hkm]; rfl)
     let e : (pullQc k).obj ((pullQc (pullback.fst D.c₃.p D.c₂.j)).obj
         ((upperTimes D.c₃.p hp₃).obj C)) ≅ (upperTimes (m ≫ D.c₃.p) hmp₃).obj C :=
       eF.app _ ≪≫ (eM.app _).symm ≪≫
-        ((Spaces.Duality.upperTimesCompIso (tag0E55 B S hS) m D.c₃.p hm hp₃
+        ((Spaces.Duality.upperTimesCompIso m D.c₃.p hm hp₃
           hmp₃).app C).symm
     exact h0.of_iso e
   have hγ' := (NatIso.isIso_map_iff (quasicoherentDerivedModulePullbackCompIso D.c₁.j D.i) _).2 hγ

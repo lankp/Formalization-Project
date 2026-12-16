@@ -52,31 +52,6 @@
 'RelativeWeakApprox.PaperHypothesesW6.satisfiesPaperWA_iff_eventually_hom_shift_eq_zero' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-RelativeFM.PrincipalNeemanM1.satisfiesPaperWA : ∀ (A : Type u_1) [inst : CommRing A] (f : A),
-  RelativeWeakApprox.IsCompactAb (RelativeFM.ringObject A) →
-    RelativeWeakApprox.PaperM2.SatisfiesPaperWA (RelativeFM.AffineDZ A f)
-RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported : ∀ (A : Type u_1) [inst : CommRing A] (fs : List A),
-  RelativeWeakApprox.IsCompactAb (RelativeFM.ringObject A) →
-    RelativeWeakApprox.PaperM2.SatisfiesPaperWA
-      (RelativeFM.NeemanFiniteSupportM4.AffineDZIdeal A (RelativeFM.FiniteKoszulM1.functionIdeal A fs))
-RelativeFM.AffineSupportedSchemeBaseM1.neemanSupported_of_qc_closedComplement : ∀ (A : Type u_1) [inst : CommRing A],
-  (∀ (fs : List A),
-      RelativeFM.AffineSupportedSchemeBaseM1.AffineSupportedSchemeComparisonInput A
-        (RelativeFM.FiniteKoszulM1.functionIdeal A fs)) →
-    RelativeWeakApprox.IsCompactAb (RelativeFM.ringObject A) →
-      ∀ (Z : TopologicalSpace.Closeds ↥(AlgebraicGeometry.Spec ↧A)),
-        RelativeFM.SchemeNeemanFiniteCoverAssemblyM5.IsCompactClosedComplement Z →
-          RelativeFM.SchemeWeakApproxStatementM1.NeemanSupportedWeakApproximability (AlgebraicGeometry.Spec ↧A) Z
-RelativeFM.AffineSupportedSchemeBaseM1.neemanSupportedWeakApproximability_of_isAffine : (∀ (A : Type u_1)
-    [inst : CommRing A] (fs : List A),
-    RelativeFM.AffineSupportedSchemeBaseM1.AffineSupportedSchemeComparisonInput A
-      (RelativeFM.FiniteKoszulM1.functionIdeal A fs)) →
-  (∀ (A : Type u_1) [inst : CommRing A], RelativeWeakApprox.IsCompactAb (RelativeFM.ringObject A)) →
-    ∀ (X : AlgebraicGeometry.Scheme) [AlgebraicGeometry.IsAffine X] (Z : TopologicalSpace.Closeds ↥X),
-      RelativeFM.SchemeNeemanFiniteCoverAssemblyM5.IsCompactClosedComplement Z →
-        RelativeFM.SchemeWeakApproxStatementM1.NeemanSupportedWeakApproximability X Z
-RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg : ∀ (A : Type u_1) [inst : CommRing A] (I : Ideal A),
-  I.FG → RelativeWeakApprox.PaperM2.SatisfiesPaperWA (RelativeFM.NeemanFiniteSupportM4.AffineDZIdeal A I)
 @RelativeFM.SphericalTwist.isEquivalence_twist : ∀ {C : Type u_2} [inst : CategoryTheory.Category.{u_1, u_2} C]
   [inst_1 : CategoryTheory.Preadditive C] [inst_2 : CategoryTheory.Limits.HasZeroObject C]
   [inst_3 : CategoryTheory.HasShift C ℤ] [inst_4 : ∀ (n : ℤ), (CategoryTheory.shiftFunctor C n).Additive]
@@ -214,15 +189,6 @@ RelativeFM.Triang.instBicategory : CategoryTheory.Bicategory RelativeFM.Triang.T
   [inst_2 : CategoryTheory.HasShift C ℤ] [inst_3 : CategoryTheory.HasShift D ℤ] {F : CategoryTheory.Functor C D}
   {G : CategoryTheory.Functor D C} (adj : F ⊣ G) [inst_4 : F.CommShift ℤ],
   ∃! ζ, RelativeFM.Trans.UnitTransnatural adj (CategoryTheory.Functor.commShiftIso F 1) ζ
-'RelativeFM.PrincipalNeemanM1.satisfiesPaperWA' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.AffineSupportedSchemeBaseM1.neemanSupported_of_qc_closedComplement' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
-'RelativeFM.AffineSupportedSchemeBaseM1.neemanSupportedWeakApproximability_of_isAffine' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
-'RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RelativeFM.SphericalTwist.isEquivalence_twist' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RelativeFM.Triang.instBicategory' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RelativeFM.Triang.isAdjunctionInTriang_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

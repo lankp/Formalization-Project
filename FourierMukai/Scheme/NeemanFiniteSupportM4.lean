@@ -24,7 +24,8 @@ universe u v
 
 noncomputable section
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 open RelativeFM
 
@@ -108,7 +109,7 @@ instance idealPowerTorsion_isClosedUnderSubobjects
     intro x a ha
     obtain ⟨n, hn⟩ := hN (g x) a ha
     refine ⟨n, (ModuleCat.mono_iff_injective g).mp inferInstance ?_⟩
-    simpa using hn
+    simpa only [map_smul, map_zero] using hn
 
 /-- Ideal-supported modules are closed under quotients. -/
 instance idealPowerTorsion_isClosedUnderQuotients
@@ -118,7 +119,7 @@ instance idealPowerTorsion_isClosedUnderQuotients
     intro y a ha
     obtain ⟨x, rfl⟩ := (ModuleCat.epi_iff_surjective g).mp inferInstance y
     obtain ⟨n, hn⟩ := hM x a ha
-    exact ⟨n, by simpa using congrArg g hn⟩
+    exact ⟨n, by simpa only [map_smul, map_zero] using congrArg g hn⟩
 
 /-- Ideal-supported modules are closed under extensions. -/
 instance idealPowerTorsion_isClosedUnderExtensions
@@ -138,10 +139,28 @@ Noetherian hypotheses. -/
 instance idealPowerTorsion_isSerreClass (A : Type u) [CommRing A] (I : Ideal A) :
     (IdealPowerTorsion A I).IsSerreClass where
 
+/-- The objects of `D(A)` with cohomology supported on `V(I)` form a strictly full subcategory,
+by AxiomMath's `DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms` for the Serre class
+`IdealPowerTorsion A I`. -/
+instance isClosedUnderIsomorphisms_derivedCategoryB_idealPowerTorsion (A : Type u) [CommRing A]
+    (I : Ideal A) :
+    (DerivedCategoryB.derivedCategoryB (IdealPowerTorsion A I)).IsClosedUnderIsomorphisms :=
+  DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms _
+    (WeakSerre.isWeakSerre_of_isWeakSerreClass _)
+
+/-- The objects of `D(A)` with cohomology supported on `V(I)` are stable under retracts, by
+AxiomMath's `DerivedCategoryB.derivedCategoryB_isStableUnderRetracts` for the Serre class
+`IdealPowerTorsion A I`. -/
+instance isStableUnderRetracts_derivedCategoryB_idealPowerTorsion (A : Type u) [CommRing A]
+    (I : Ideal A) :
+    (DerivedCategoryB.derivedCategoryB (IdealPowerTorsion A I)).IsStableUnderRetracts :=
+  DerivedCategoryB.derivedCategoryB_isStableUnderRetracts _
+    (WeakSerre.isWeakSerre_of_isWeakSerreClass _)
+
 /-- Complexes all of whose cohomology modules are supported on `V(I)`. -/
 def AffineIsSupportedIdeal (A : Type u) [CommRing A] (I : Ideal A) :
     ObjectProperty (AffineD A) :=
-  cohomologyWithin (IdealPowerTorsion A I)
+  DerivedCategoryB.derivedCategoryB (IdealPowerTorsion A I)
 
 /-- The derived category of `A`-modules with cohomology supported on `V(I)`. -/
 abbrev AffineDZIdeal (A : Type u) [CommRing A] (I : Ideal A) : Type (u + 1) :=
@@ -234,7 +253,8 @@ universe u v
 
 noncomputable section
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 open RelativeFM
 

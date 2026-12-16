@@ -17,10 +17,6 @@ if `E` is perfect.  (The second half, `σ` for `f^!`, is `FourierMukai/Duality/S
 
 ## Main results
 
-* `tag0E55` proves the tagged input `Spaces.Duality.Tag0E55Input` (Stacks 0E55) by AxiomMath's
-  `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`, so `f^×`
-  (`Spaces.Duality.upperTimes`, the right adjoint of `Rf_*` on `D_qc`) and `f^!`
-  (`Spaces.Duality.upperShriek`) are defined unconditionally (`upperTimes`, `upperShriek` here).
 * `chi f hf E G` is AxiomMath's two-variable map of Stacks 0E5P
   (`PullbackComparisonData.compareWithPullbackTensor`), for the data of `f` on `D_qc`
   (`quasicoherentPullbackComparisonData`) and the adjunction `Rf_* ⊣ f^×` of the tree
@@ -47,7 +43,8 @@ for 1-morphisms of `(Sp/S)_{Noeth,sep,fp}` (`IsNoethSepFpHom.isQcqsHom`).
 
 ## Assumptions
 
-None: every input is proved (`FourierMukai/AlgebraicSpace/DqcFunctors.lean`, `tag0E55` here).
+None: every input is proved (`FourierMukai/AlgebraicSpace/DqcFunctors.lean`,
+`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward` here).
 -/
 
 noncomputable section
@@ -65,24 +62,7 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Stacks 0E55**, proved: for `f : X ⟶ Y` with `X` quasi-compact and quasi-separated and `Y`
-quasi-separated, `Rf_* : D_qc(X) ⥤ D_qc(Y)` is a left adjoint.  AxiomMath:
-`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`. -/
-theorem tag0E55 : Tag0E55Input B S hS := fun hZ {_ _} f hXqc hXqs hYqs _ =>
-  isLeftAdjoint_quasicoherentDerivedPushforward hZ f hXqc hXqs hYqs
-
 variable {B S hS} {hZ : B.Contains (⊤_ Scheme.{u})}
-
-/-- **`f^× : D_qc(Y) ⥤ D_qc(X)`**, unconditionally: the right adjoint of `Rf_*` on `D_qc`
-(`Spaces.Duality.upperTimes` with the inputs proved). -/
-abbrev upperTimes {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f) :
-    (Spaces.Dqc Y).FullSubcategory ⥤ (Spaces.Dqc X).FullSubcategory :=
-  Spaces.Duality.upperTimes (tag0E55 B S hS) f hf
-
-/-- The adjunction `Rf_* ⊣ f^×` on `D_qc`, unconditionally. -/
-abbrev upperTimesAdj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f) :
-    pushQc f hf.qc hf.qs ⊣ upperTimes f hf :=
-  Spaces.Duality.upperTimesAdj (tag0E55 B S hS) f hf
 
 variable (B S hS) in
 /-- `⊗^L : D_qc(X) × D_qc(X) ⥤ D_qc(X)` as a curried bifunctor: AxiomMath's
@@ -161,7 +141,6 @@ theorem isIso_chi_of_perf_of_isNoethSepFpHom {Y X : AlgebraicSpaces B S hS} (f :
 
 end RelativeFM.SpacesVerified.Duality
 
-#print axioms RelativeFM.SpacesVerified.Duality.tag0E55
 #print axioms RelativeFM.SpacesVerified.Duality.chi_naturality
 #print axioms RelativeFM.SpacesVerified.Duality.isIso_chi_of_perf
 #print axioms RelativeFM.SpacesVerified.Duality.isIso_chi_of_perf_of_isNoethSepFpHom

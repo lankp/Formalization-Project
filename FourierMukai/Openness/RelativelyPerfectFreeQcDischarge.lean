@@ -110,11 +110,10 @@ theorem isRelPerfOver_of_isEquivalenceOn_dqc_unconditional (hZ : B.Contains (⊤
           := hS))
     (h61 := Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero)
     (hpush := properPushforwardMinusCoh B S hS)
-    (h08H4 := pseudoCoherentPullback B S hS)
     (h08IKp := properness08IK B S hS)
     (hle := tensorIsLE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
-    (hN := properNoetherian B S hS) (hGEt := perfectTensorGE B S hS)
-    (hLEt := perfectTensorLE B S hS) (hO := structureSheafQcoh B S hS) (hZ := hZ) f₁ f₂ hS' hf₁ hf₂
+    (hN := properNoetherian B S hS)
+    (hO := structureSheafQcoh B S hS) (hZ := hZ) f₁ f₂ hS' hf₁ hf₂
     hK hKe
 
 end RelativeFM.SpacesVerified

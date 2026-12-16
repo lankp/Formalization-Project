@@ -53,7 +53,6 @@ theorem isQcqsHom_id (hZ : B.Contains (⊤_ Scheme.{u})) (hqcI : IsQuasiCompactO
     exact isQuasiSeparated_of_isSeparated B S hS (isSeparated_of_isIso B S hS _)
 
 variable (h08IN : BaseChange.Tag08INInput B S hS)
-  (h0E55 : Tag0E55Input B S hS)
   (hqcI : IsQuasiCompactOfIsIsoInput B S hS)
 
 include h08IN hqcI in
@@ -64,14 +63,14 @@ theorem pushQcQcHomUpperTimesIso_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) 
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ (hqc : IsQuasiCompactSpace B S hS (Supported.representedSpace T₀).1)
       (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (Supported.representedSpace T₀).1),
-      Nonempty (upperTimes h0E55 _ (isQcqsHom_id hZ hqcI hqc hqs) ⋙
+      Nonempty (upperTimes _ (isQcqsHom_id hZ hqcI hqc hqs) ⋙
           qcHom (coheratorAdj hZ _ hqc hqs) (zeroQc _) ⋙
             pushQc _ (isQcqsHom_id hZ hqcI hqc hqs).qc (isQcqsHom_id hZ hqcI hqc hqs).qs ≅
         qcHom (coheratorAdj hZ _ hqc hqs)
           ((pushQc _ (isQcqsHom_id hZ hqcI hqc hqs).qc
             (isQcqsHom_id hZ hqcI hqc hqs).qs).obj (zeroQc _))) := by
   obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ hZ T₀ hT₀
-  exact ⟨hqc, hqs, ⟨pushQcQcHomUpperTimesIso h08IN h0E55 _ (isQcqsHom_id hZ hqcI
+  exact ⟨hqc, hqs, ⟨pushQcQcHomUpperTimesIso h08IN _ (isQcqsHom_id hZ hqcI
       hqc hqs)
     (coheratorAdj hZ _ hqc hqs) (coheratorAdj hZ _ hqc hqs) (zeroQc _)⟩⟩
 
@@ -95,14 +94,14 @@ theorem isQuasiPerfect_tensorObj_and_dbqc_sheafHomObj_nonVacuity (hZ : B.Contain
         Perf (Supported.representedSpace T₀) 0 ∧
         IsQuasiPerfect (𝟙 (Supported.representedSpace T₀)) (tensorObj 0 0) ∧
         Dbqc (Supported.representedSpace T₀)
-          (sheafHomObj 0 ((upperTimes h0E55 _ (isQcqsHom_id hZ hqcI hqc hqs)).obj
+          (sheafHomObj 0 ((upperTimes _ (isQcqsHom_id hZ hqcI hqc hqs)).obj
             (structureSheafQc hO _)).obj) := by
   obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ hZ T₀ hT₀
   have hE := isQuasiPerfect_of_isZero (𝟙 (Supported.representedSpace T₀)) (isZero_zero _)
   have hpc := IsPseudoCoherent_of_isZero (X := Supported.representedSpace T₀) (isZero_zero _)
   exact ⟨hqc, hqs, hE, hpc, Perf_of_isZero (isZero_zero _),
     isQuasiPerfect_tensorObj_of_perf h09JB _ hE (Perf_of_isZero (isZero_zero _)),
-    dbqc_sheafHomObj_upperTimes_structureSheafQc h0E55 htr
+    dbqc_sheafHomObj_upperTimes_structureSheafQc htr
         h0GFH h0GFI hO _
       (isQcqsHom_id hZ hqcI hqc hqs) hqc hE hpc⟩
 

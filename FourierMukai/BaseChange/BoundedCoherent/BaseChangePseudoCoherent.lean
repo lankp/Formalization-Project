@@ -208,13 +208,10 @@ variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (hps : ProperFiniteTypeSupportInput B S hS) (hft : CoherentFiniteTypeInput B S hS)
   (hpct : PerfectTensorPseudoCoherentInput B S hS)
   (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-  (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
-  (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
   (hF : BaseChange.FlatBaseChangeInput B S hS)
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
 
 include h08IR h08IN h44 htor hsymm hN
-  h312 h312c h62 h08IK h08GK hps hft hpct hO hLE hGE hGEt hLEt hF h08H4 in
+  h312 h312c h62 h08IK h08GK hps hft hpct hO hF in
 /-- **Theorem 6.16** (`thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine`), over
 `Y₁`, from Proposition 6.2 (`h62`, proved; used only for (5) ⇒ (1); `h44`, `h312`, `h312c` are
 proved in `FourierMukaiFull`).  Let `S'` be a Noetherian algebraic space, `f₁ : Y₁ ⟶ S'` proper,
@@ -250,7 +247,7 @@ theorem isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae (hS' : IsNoetherianSp
   tfae_have 3 → 4 := fun h _ _ x _ => h x
   tfae_have 4 → 5 := fun h p hp => (exists_represents p).imp fun x hx => ⟨hx, h p hp x hx⟩
   tfae_have 5 → 1 := isRelPerfOverFst_of_closedFibres h312 h312c h62 h08IK h08GK hps hft hpct
-    h08IN hO hLE hGE hGEt hLEt hF h08H4 hZ hN f₁ f₂ hS' hf₁ hf₂ hfl₂ hK
+    h08IN hO hF hZ hN f₁ f₂ hS' hf₁ hf₂ hfl₂ hK
   tfae_have 1 ↔ 6 :=
     isRelPerfOverFst_iff_exists_faithfullyFlat_baseChangeKernel hZ
         h08IR h08IN
@@ -258,7 +255,7 @@ theorem isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae (hS' : IsNoetherianSp
   tfae_finish
 
 include h08IR h08IN h44 htor hsymm hN
-  h312 h312c h62 h08IK h08GK hps hft hpct hO hLE hGE hGEt hLEt hF h08H4 in
+  h312 h312c h62 h08IK h08GK hps hft hpct hO hF in
 /-- **Theorem 6.16** (`thm:bounded_pseudocoherence_perfectness_faithfully_flat_affine`), over
 `Y₂`, from Proposition 6.2 (`h62`, proved; used only for (5) ⇒ (1)).  Let `S'` be a Noetherian
 algebraic space, `f₁ : Y₁ ⟶ S'` proper and flat, `f₂ : Y₂ ⟶ S'` proper and
@@ -294,7 +291,7 @@ theorem isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae (hS' : IsNoetherianSp
   tfae_have 3 → 4 := fun h _ _ x _ => h x
   tfae_have 4 → 5 := fun h p hp => (exists_represents p).imp fun x hx => ⟨hx, h p hp x hx⟩
   tfae_have 5 → 1 := isRelPerfOverSnd_of_closedFibres h312 h312c h62 h08IK h08GK hps hft hpct
-    h08IN hO hLE hGE hGEt hLEt hF h08H4 hZ hN f₁ f₂ hS' hf₁ hfl₁ hf₂ hK
+    h08IN hO hF hZ hN f₁ f₂ hS' hf₁ hfl₁ hf₂ hK
   tfae_have 1 ↔ 6 :=
     isRelPerfOverSnd_iff_exists_faithfullyFlat_baseChangeKernel hZ
         h08IR h08IN

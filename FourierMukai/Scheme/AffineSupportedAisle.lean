@@ -19,7 +19,8 @@ universe w₁ w₂ v₁ v₂ u₁ u₂ u w v
 
 noncomputable section
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- The regular module in degree zero has the expected standard bound. -/
 lemma ringObject_isLE_zero (A : Type u) [CommRing A] :

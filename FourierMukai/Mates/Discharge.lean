@@ -35,10 +35,10 @@ with no hypothesis beyond GL26's.
   (and the flat case `isIso_theta_of_isFlat_unconditional`);
 * **Lemma 7.20** (`lem:characterize_tor-independence`), (3) ⇒ (1), (1) ⇔ (2),
   (3) ⇒ (2): `isIso_theta_of_torIndep_unconditional`,
-  `isIso_theta_iff_isIso_upperTimesXi_unconditional`,
+  `Spaces.Mates.isIso_theta_iff_isIso_upperTimesXi`,
   `isIso_upperTimesXi_of_torIndep_unconditional`;
 * **Lemma 7.21** (`lem:tor-independence_and_beta_pasting`; parts `lem:tor-independence_pastes`,
-  `lem:upper_star_upper_cross_pastes_horizontally`): `beta_vert_comp_qc_unconditional`.
+  `lem:upper_star_upper_cross_pastes_horizontally`): `Spaces.Mates.beta_vert_comp_qc`.
 
 ## Implementation notes
 
@@ -169,18 +169,6 @@ theorem isIso_theta_of_isFlat_unconditional (sq : IsPullback q'.hom p'.hom p.hom
   isIso_theta_of_torIndep_unconditional sq
     (torIndependent_of_isFlat_or_isFlat p.hom q.hom (Or.inr hq))
 
-/-- **Lemma 7.20, (1) ⇔ (2)** (`lem:characterize_tor-independence`), unconditional: for a
-commutative square of quasi-compact quasi-separated algebraic spaces, `θ_□` is an isomorphism iff
-the `_*`-`^×` base change map `ξ_□ : Rq'_* (p')^× ⟶ p^× Rq_*` is one
-(`Spaces.Mates.isIso_theta_iff_isIso_upperTimesXi` with its inputs proved). -/
-@[paper GL26 "lem:characterize_tor-independence" "(1) ⇔ (2) for any commutative square"]
-theorem isIso_theta_iff_isIso_upperTimesXi_unconditional (sq : CommSq p' q' q p) :
-    IsIso ((dqcPullPushData hZ).theta sq) ↔
-      IsIso ((dqcPullPushData hZ).xi sq
-        (upperTimesAdj (tag0E55 B S hS) p)
-        (upperTimesAdj (tag0E55 B S hS) p')) :=
-  isIso_theta_iff_isIso_upperTimesXi (tag0E55 B S hS) sq
-
 /-- **Lemma 7.20, (3) ⇒ (2)** (`lem:characterize_tor-independence`), unconditional: for a
 fibered Tor independent square of quasi-compact quasi-separated algebraic spaces, `ξ_□` is an
 isomorphism (`Spaces.Mates.isIso_upperTimesXi_of_torIndep` with its inputs proved). -/
@@ -188,9 +176,9 @@ isomorphism (`Spaces.Mates.isIso_upperTimesXi_of_torIndep` with its inputs prove
 theorem isIso_upperTimesXi_of_torIndep_unconditional (sq : IsPullback q'.hom p'.hom p.hom q.hom)
     (hTor : TorIndep p.hom q.hom) :
     IsIso ((dqcPullPushData hZ).xi (commSq_of_isPullback sq)
-      (upperTimesAdj (tag0E55 B S hS) p)
-      (upperTimesAdj (tag0E55 B S hS) p')) :=
-  isIso_upperTimesXi_of_torIndep (tag0E55 B S hS) (tag08IR B S hS)
+      (upperTimesAdj p)
+      (upperTimesAdj p')) :=
+  isIso_upperTimesXi_of_torIndep (tag08IR B S hS)
     (compIsoAgree B S hS) sq hTor
 
 end Square
@@ -199,35 +187,6 @@ section Pasting
 
 variable {X'' X' X Y'' Y' Y : Sp B S hS hZ} {g' : X'' ⟶ X'} {g : X' ⟶ X} {h' : Y'' ⟶ Y'}
   {h : Y' ⟶ Y} {f'' : X'' ⟶ Y''} {f' : X' ⟶ Y'} {f : X ⟶ Y}
-
-/-- **Lemma 7.21 (2)** (`lem:upper_star_upper_cross_pastes_horizontally`), unconditional: for
-commutative squares of quasi-compact quasi-separated algebraic spaces with invertible `^*`-`_*`
-base change maps, `β_rect = (β_l Lh^*) ∘ (L(g')^* β_r)` under the pseudofunctorial
-identifications (`Spaces.Mates.beta_vert_comp_qc` with its inputs proved). -/
-@[paper GL26 "lem:upper_star_upper_cross_pastes_horizontally" "for squares with invertible θ"]
-theorem beta_vert_comp_qc_unconditional (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
-    [IsIso ((dqcPullPushData hZ).theta sl)]
-    [IsIso ((dqcPullPushData hZ).theta sr)]
-    [IsIso ((dqcPullPushData hZ).theta (sl.vert_comp sr))] :
-    (dqcPullPushData hZ).beta (sl.vert_comp sr)
-        (upperTimesAdj (tag0E55 B S hS) f)
-        (upperTimesAdj (tag0E55 B S hS) f'') =
-      whiskerLeft (upperTimes (tag0E55 B S hS) f)
-          ((dqcPullPushData hZ).pullComp g' g).hom ≫
-        (Functor.associator _ _ _).inv ≫
-        whiskerRight ((dqcPullPushData hZ).beta sr
-          (upperTimesAdj (tag0E55 B S hS) f)
-          (upperTimesAdj (tag0E55 B S hS) f'))
-          ((dqcPullPushData hZ).pull g') ≫
-        (Functor.associator _ _ _).hom ≫
-        whiskerLeft ((dqcPullPushData hZ).pull h)
-          ((dqcPullPushData hZ).beta sl
-            (upperTimesAdj (tag0E55 B S hS) f')
-            (upperTimesAdj (tag0E55 B S hS) f'')) ≫
-        (Functor.associator _ _ _).inv ≫
-        whiskerRight ((dqcPullPushData hZ).pullComp h' h).inv
-          (upperTimes (tag0E55 B S hS) f'') :=
-  beta_vert_comp_qc (tag0E55 B S hS) sl sr
 
 end Pasting
 
@@ -257,10 +216,10 @@ theorem torIndep_and_isIso_theta_and_isIso_upperTimesXi_id_unconditional :
         (commSq_of_isPullback (isPullback_id X))) ∧
       IsIso ((dqcPullPushData hZ).xi
         (commSq_of_isPullback (isPullback_id X))
-        (upperTimesAdj (tag0E55 B S hS) (𝟙 X))
-        (upperTimesAdj (tag0E55 B S hS) (𝟙 X))) :=
+        (upperTimesAdj (𝟙 X))
+        (upperTimesAdj (𝟙 X))) :=
   torIndep_and_isIso_theta_and_isIso_upperTimesXi_id X (tag08IR B
       S hS) (compIsoAgree B S hS)
-    (torIndependentOfFlat B S hS) (tag0E55 B S hS)
+    (torIndependentOfFlat B S hS)
 
 end RelativeFM.SpacesVerified

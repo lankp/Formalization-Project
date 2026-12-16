@@ -66,26 +66,20 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable
-  (h0E55 : Duality.Tag0E55Input B S hS)
-  (hassoc : PullTensorAssocInput B S hS)
-  (hbraid : PullTensorBraidingInput B S hS) (hT : TensorHomDiagonalPerfectInput B S hS)
   (hIN : Tag08INInput B S hS) (hN : ProperNoetherianInput B S hS)
   (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS)
   (h08IKp : Properness.Tag08IKInput B S hS)
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (h62 : Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS))
   (h44 : ∀ hZ, RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
-  (h92 : BaseChangeAdjoints.RelativeDualBaseChangeStatement h0E55)
+  (h92 : BaseChangeAdjoints.RelativeDualBaseChangeStatement (B := B) (S := S) (hS := hS))
   (h312 : Properness.PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (hle : TensorIsLEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS)
   (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-  (hLE : Perfectness.AffinePushforwardLEInput B S hS) (hGE : Perfectness.PushforwardGEInput B S hS)
-  (hGEt : Perfectness.PerfectTensorGEInput B S hS) (hLEt : Perfectness.PerfectTensorLEInput B S hS)
   (h94 : BaseChangeAdjoints.RightAdjointPreservesDbCohStatement B S hS)
   (h312c : PerfOfFibreBoundedSomeClosedStatement B S hS)
   (h67 : Locus.PerfectLocusIsOpenStatement B S hS)
@@ -95,9 +89,9 @@ variable
   (h61 : ExistsIsGEIffHomShiftEqZeroStatement B S hS)
   (hpush : ProperPushforwardMinusCohInput B S hS)
 
-include h0E55 hassoc hbraid hT hIN hN
-  hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92 h312
-  hle hpt h08GK hps hft hO hLE hGE hGEt hLEt h94 in
+include hIN hN
+  hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312
+  hle hpt h08GK hps hft hO h94 in
 /-- **Lemma 12.2** (`lem:independence_for_rep_with_ff_or_eq`) from Lemma 9.2 (`h92`) and
 Corollary 9.4 (`h94`): `fFOrEquivOn_fibreTransform_iff_of_point_eq_of_descent` with Proposition
 10.11 (1) given by
@@ -105,21 +99,19 @@ Corollary 9.4 (`h94`): `fFOrEquivOn_fibreTransform_iff_of_point_eq_of_descent` w
 theorem fFOrEquivOn_fibreTransform_iff_of_point_eq_of_relativeDualBaseChange :
     FibreRepresentativeIndependenceStatement B S hS :=
   fFOrEquivOn_fibreTransform_iff_of_point_eq_of_descent
-    (h0E55 := h0E55)
-    (h312 := h312) (h08H4 := h08H4) (h08IKp := h08IKp)
+    (h312 := h312) (h08IKp := h08IKp)
     (hle := hle) (hpt := hpt) (hN := hN) (h08GK := h08GK) (hps := hps) (hft := hft)
-    (hIN := hIN) (hO := hO) (hLE := hLE) (hGE := hGE) (hGEt := hGEt)
-    (hLEt := hLEt) (hF := hF) (hA := hA) (h08IR := h08IR) (hTF := hTF) (hTS := hTS)
+    (hIN := hIN) (hO := hO)
+    (hF := hF) (hA := hA) (h08IR := h08IR) (hTF := hTF) (hTS := hTS)
     (h44 := h44)
     (descent_dbCoh_quasiAffine_faithfullyFlat_of_rightAdjoint_dbCoh
-        h0E55
-      hassoc hbraid hT hIN hN hF hA h08IR hTF hTS
-      h08IKp h08H4 h62 h44 h92 h312 hle hpt h08GK hps hft
-      hO hLE hGE hGEt hLEt h94) h94
+      hIN hN hF hA h08IR hTF hTS
+      h08IKp h62 h44 h92 h312 hle hpt h08GK hps hft
+      hO h94) h94
 
-include h0E55 hassoc hbraid hT hIN hN
-  hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92 h312
-  hle hpt h08GK hps hft hO hLE hGE hGEt hLEt h94 h312c
+include hIN hN
+  hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312
+  hle hpt h08GK hps hft hO h94 h312c
   h67 h54 h09JB h14 h61 hpush in
 /-- **Theorem 12.9** (`thm:fm_locus_weak_approx`) from Lemma 9.2 (`h92`):
 `isOpen_FMLocus_and_preimage_FMLocus_eq_of_relPerfCase` with
@@ -132,27 +124,25 @@ theorem isOpen_FMLocus_and_preimage_FMLocus_eq_of_relativeDualBaseChange :
       (h67 := h67)
     (h08IK := h08IKp) (h08GK := h08GK) (hps := hps) (hft := hft) (hpct := hpt)
     (h08IN := hIN) (hO := hO)
-    (hLE := hLE) (hGE := hGE) (hGEt := hGEt) (hLEt := hLEt) (hF := hF)
-    (h08H4 := h08H4) (hN := hN)
+    (hF := hF)
+    (hN := hN)
     (h54 := h54)
     (h09JB := h09JB)
     (h08IR := h08IR) (h44 := h44) (htor := hTF) (hsymm := hTS)
     (h14 := h14) (h61 := h61) (hpush := hpush)
     (hle := hle)
     (fFOrEquivOn_fibreTransform_iff_of_point_eq_of_relativeDualBaseChange
-        h0E55 hassoc hbraid hT
       hIN hN hF hA h08IR hTF hTS h08IKp
-      h08H4 h62 h44 h92 h312 hle hpt h08GK hps hft hO hLE hGE hGEt
-      hLEt h94)
-    (isOpen_FMLocus_and_isOpen_fmLocus h0E55 hassoc
-        hbraid hT
-      hIN hN hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92 h312 hpt
-      h08GK hps hft hO hLE hGE hGEt hLEt h94
+      h62 h44 h92 h312 hle hpt h08GK hps hft hO
+      h94)
+    (isOpen_FMLocus_and_isOpen_fmLocus
+      hIN hN hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312 hpt
+      h08GK hps hft hO h94
       hle)
 
-include h0E55 hassoc hbraid hT hIN hN
-  hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92 h312
-  hle hpt h08GK hps hft hO hLE hGE hGEt hLEt h94 h312c
+include hIN hN
+  hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312
+  hle hpt h08GK hps hft hO h94 h312c
   h67 h54 h09JB h14 h61 hpush in
 /-- **Theorem 1.2** (`thm:fm_locus`) from Lemma 9.2 (`h92`): for proper flat morphisms
 `f_i : Y_i ⟶ S'` of Noetherian algebraic spaces and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`, `FM(K)` is open
@@ -168,20 +158,17 @@ theorem isOpen_FMLocus_fmLocus_and_preimage_eq_of_relativeDualBaseChange :
     FMLociIsOpenAndBaseChangeStatement B S hS :=
   isOpen_FMLocus_fmLocus_and_preimage_eq_of_isOpen_of_preimage_eq
     (isOpen_FMLocus_and_preimage_FMLocus_eq_of_relativeDualBaseChange
-        h0E55 hassoc hbraid hT
       hIN hN hF hA h08IR hTF hTS h08IKp
-      h08H4 h62 h44 h92 h312 hle hpt h08GK hps hft hO hLE hGE hGEt
-      hLEt h94 h312c h67 h54 h09JB h14 h61 hpush)
-    (isOpen_FMLocus_and_isOpen_fmLocus h0E55 hassoc
-        hbraid hT
-      hIN hN hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92 h312 hpt
-      h08GK hps hft hO hLE hGE hGEt hLEt h94
+      h62 h44 h92 h312 hle hpt h08GK hps hft hO
+      h94 h312c h67 h54 h09JB h14 h61 hpush)
+    (isOpen_FMLocus_and_isOpen_fmLocus
+      hIN hN hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312 hpt
+      h08GK hps hft hO h94
       hle)
     (preimage_fmLocus_eq_and_preimage_FMLocus_eq_of_representativeIndependence
       (fFOrEquivOn_fibreTransform_iff_of_point_eq_of_relativeDualBaseChange
-          h0E55 hassoc hbraid hT
         hIN hN hF hA h08IR hTF hTS h08IKp
-        h08H4 h62 h44 h92 h312 hle hpt h08GK hps hft hO hLE hGE
-        hGEt hLEt h94))
+        h62 h44 h92 h312 hle hpt h08GK hps hft hO
+        h94))
 
 end RelativeFM.Spaces.Openness

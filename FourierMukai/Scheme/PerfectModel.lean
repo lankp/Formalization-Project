@@ -2,114 +2,25 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Scheme.Derived
-import FourierMukai.Scheme.Perfect
-import FourierMukai.Scheme.PerfectRing
-import FourierMukai.Scheme.AffineDictionary
-import Mathlib.CategoryTheory.Triangulated.Adjunction
-import Mathlib.Algebra.Category.ModuleCat.Biproducts
-import Mathlib.RingTheory.Finiteness.Projective
-import Mathlib.Algebra.Homology.Embedding.StupidTrunc
 import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
+import Mathlib.Algebra.Homology.Embedding.AreComplementary
+import Mathlib.Algebra.Homology.Embedding.StupidTrunc
+import Mathlib.CategoryTheory.Triangulated.Adjunction
 
 /-!
-# Perfect objects: the thick-envelope model and bounded projective models
+# Stupid truncations of complexes
 
-* The thick envelope of a singleton depends only on the isomorphism class of the object
-  (`triangEnvelope_isoClosure_singleton`), and the affine thick envelope of the structure sheaf
-  is the envelope of `𝒪` in degree zero (`affineThickGenerated_eq`).
-* Complementary stupid truncations of a complex form a short exact sequence
-  (`stupidTruncShortComplex_shortExact`).
+Complementary stupid truncations of a complex form a short exact sequence
+(`stupidTruncShortComplex_shortExact`), with the differential formula on a supported index
+(`stupidTrunc_d_of_mem`) and the inclusion and projection maps.
 -/
 @[expose] public section
 namespace RelativeFM
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-open CategoryTheory.Triangulated AlgebraicGeometry
+open CategoryTheory.Triangulated
 open scoped ZeroObject
 universe vC vD uC uD u w₁ w₂ w₃
 namespace AffinePerfect
-section Transport
-variable {C : Type uC} [Category.{vC} C] [HasZeroObject C] [Preadditive C]
-  [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
-  [CategoryTheory.IsTriangulated C]
-  {D : Type uD} [Category.{vD} D] [HasZeroObject D] [Preadditive D]
-  [HasShift D ℤ] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
-  [CategoryTheory.IsTriangulated D]
-
-/-- An iso-closed singleton and its iso-closure generate the same thick
-subcategory. -/
-theorem triangEnvelope_isoClosure_singleton {C : Type uC} [Category.{vC} C]
-    [HasZeroObject C] [Preadditive C] [HasShift C ℤ]
-    [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
-    [CategoryTheory.IsTriangulated C] (G : C) :
-    (ObjectProperty.singleton G).isoClosure.triangEnvelope =
-      (ObjectProperty.singleton G).triangEnvelope := by
-  apply le_antisymm
-  · rw [ObjectProperty.triangEnvelope_le_iff, ObjectProperty.isoClosure_le_iff,
-      ObjectProperty.singleton_le_iff]
-    exact ObjectProperty.le_triangEnvelope _ _ (ObjectProperty.ofObj_apply _ Unit.unit)
-  · exact ObjectProperty.monotone_triangEnvelope (ObjectProperty.le_isoClosure _)
-
-end Transport
-
-section CohomologyGenerator
-
-variable {C : Type uC} [Category.{vC} C] [Abelian C]
-  [HasDerivedCategory.{w₁} C] (P : ObjectProperty C)
-  [P.IsClosedUnderIsomorphisms] [P.ContainsZero]
-
-end CohomologyGenerator
-
-section AffineDictionary
-
-attribute [local instance] HasDerivedCategory.standard
-
-variable (A : CommRingCat.{u})
-
-end AffineDictionary
-
-section AllSheavesBridge
-
-attribute [local instance] HasDerivedCategory.standard
-
-variable (A : CommRingCat.{u})
-
-/-- The structure sheaf in degree zero, in the derived category of all module
-sheaves. -/
-noncomputable def affineUnitDerived : DerivedCategory (Spec A).Modules :=
-  (DerivedCategory.singleFunctor (Spec A).Modules 0).obj
-    (SheafOfModules.unit (Spec A).ringCatSheaf)
-
-/-- Existing `affineUnitGenerators` is precisely the iso-closure of the
-singleton of `affineUnitDerived`. -/
-theorem affineUnitGenerators_eq_isoClosure :
-    affineUnitGenerators A = (ObjectProperty.singleton (affineUnitDerived A)).isoClosure := by
-  ext E
-  constructor
-  · rintro ⟨e⟩
-    exact ⟨affineUnitDerived A, (ObjectProperty.singleton_iff _ _).2 rfl, ⟨e⟩⟩
-  · rintro ⟨Y, hY, ⟨e⟩⟩
-    have h : affineUnitDerived A = Y := (ObjectProperty.singleton_iff _ _).1 hY
-    subst Y
-    exact ⟨e⟩
-
-/-- The original all-sheaves affine envelope equals the envelope of the literal
-structure-sheaf object. -/
-theorem affineThickGenerated_eq :
-    affineThickGenerated A = (ObjectProperty.singleton (affineUnitDerived A)).triangEnvelope := by
-  rw [affineThickGenerated, affineUnitGenerators_eq_isoClosure,
-    triangEnvelope_isoClosure_singleton]
-
-end AllSheavesBridge
-
-section FiniteProjective
-
-attribute [local instance] HasDerivedCategory.standard
-
-variable (A : Type u) [CommRing A]
-
-end FiniteProjective
-
 section BrutalFiltration
 
 variable {C : Type u} [Category.{vC} C] [Abelian C]
@@ -298,14 +209,6 @@ end DerivedFiltration
 end
 
 end BrutalFiltration
-
-section BoundedProjectiveApplication
-
-attribute [local instance] HasDerivedCategory.standard
-
-variable (A : Type u) [CommRing A]
-
-end BoundedProjectiveApplication
 
 end AffinePerfect
 end RelativeFM

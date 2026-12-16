@@ -75,18 +75,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Converse
 
-variable (hassoc : Mates.PullTensorAssocInput B S hS)
-  (hbraid : Mates.PullTensorBraidingInput B S hS)
-  (h0E55 : Tag0E55Input B S hS) (h08IN : BaseChange.Tag08INInput B S hS)
+variable
+  (h08IN : BaseChange.Tag08INInput B S hS)
   (htr : QcohTruncLEInput B S hS)
   (h09JB : Tag09JBInput B S hS)
-  (hGEt : PerfectTensorGEInput B S hS)
   (hpt : PerfectTensorPseudoCoherentInput B S hS)
-  (hT : Mates.TensorHomDiagonalPerfectInput B S hS)
   (hle : Dbcoh.TensorIsLEInput B S hS)
   {hZ : B.Contains (⊤_ Scheme.{u})}
 
-include hassoc hbraid h0E55 h08IN htr h09JB hGEt hpt hT
+include h08IN htr h09JB hpt
   hle in
 /-- **`f`-quasi-perfect ⇒ `f`-perfect** (GL26 Proposition 6.2, `prop:stacky_all_coincide`, last
 claim): let `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces
@@ -109,13 +106,13 @@ theorem isRelativelyPerfect_of_isQuasiPerfect {Y X : AlgebraicSpaces B S hS} (f 
   let E' : (Dqc Y).FullSubcategory := ⟨E, hE.1⟩
   let A' : (Dqc X).FullSubcategory := ⟨A, hAq⟩
   let adjY := coheratorAdj hZ Y hf.srcQc hf.srcQs
-  let K₀ : (Dqc Y).FullSubcategory := (qcHom adjY E').obj (dualizingQc h0E55 f hf)
+  let K₀ : (Dqc Y).FullSubcategory := (qcHom adjY E').obj (dualizingQc f hf)
   have hK₀ : IsQuasiPerfect f K₀.obj :=
-    isQuasiPerfect_qcHom_dualizing h0E55 h08IN htr h09JB
-      hGEt hpt f hf hXqc adjY E' hE hEpc
-  let adj := pushTensorQcHomDualizingAdjPullTensor hassoc hbraid h0E55 h08IN
+    isQuasiPerfect_qcHom_dualizing h08IN htr h09JB
+      hpt f hf hXqc adjY E' hE hEpc
+  let adj := pushTensorQcHomDualizingAdjPullTensor h08IN
       htr
-    h09JB hGEt hpt hT f hf hXqc adjY E' hE hEpc
+    h09JB hpt f hf hXqc adjY E' hE hEpc
   have hMq : Dqc Y (tensorObj E ((pull f).obj A)) :=
     AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor Y E _ hE.1
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f A hAq)
@@ -167,7 +164,7 @@ theorem isRelativelyPerfect_of_isQuasiPerfect {Y X : AlgebraicSpaces B S hS} (f 
 
 variable (h08IK : Tag08IKInput B S hS)
 
-include hassoc hbraid h0E55 h08IN htr h09JB hGEt hpt hT
+include h08IN htr h09JB hpt
   hle h08IK in
 /-- **Proposition 6.2, "⇐"** (`prop:stacky_all_coincide`): for a proper morphism `f : Y ⟶ X` of
 Noetherian algebraic spaces and `E ∈ D^-_coh(Y)`, if `E` is `f`-quasi-perfect then `E` is
@@ -180,19 +177,17 @@ theorem isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh (hZ : B.Contains (⊤
     {E : D B S hS Y} (hE : DminusCoh Y E) (hq : IsQuasiPerfect f E) :
     IsRelativelyPerfect f E := by
   obtain ⟨b, hb⟩ := hE.1
-  exact isRelativelyPerfect_of_isQuasiPerfect hassoc hbraid h0E55 h08IN
-    htr h09JB hGEt hpt hT hle f
+  exact isRelativelyPerfect_of_isQuasiPerfect h08IN
+    htr h09JB hpt hle f
     ⟨hY.1, hY.2.1, hX.2.1, hf.2.1.2, isQuasiSeparated_of_isSeparated B S hS hf.1⟩ hX.1
     (isPseudoCoherent_of_dminusCoh h08IK hZ hY hE) ((DerivedCategory.isLE_iff E b).2 hb) hq
 
 variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (h08GK : Tag08GKInput B S hS) (hps : ProperFiniteTypeSupportInput B S hS)
   (hft : CoherentFiniteTypeInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-  (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
-  (hLEt : PerfectTensorLEInput B S hS)
 
-include hassoc hbraid h0E55 h08IN htr h09JB hGEt hpt hT
-  hle h08IK h312 h08GK hps hft hO hLE hGE hLEt in
+include h08IN htr h09JB hpt
+  hle h08IK h312 h08GK hps hft hO in
 /-- **Proposition 6.2** (`prop:stacky_all_coincide`), first part, as stated in GL26
 (`IsRelativelyPerfectIffIsQuasiPerfectStatement`; the last claim is
 `isRelativelyPerfect_of_isQuasiPerfect`): for a proper morphism `f : Y ⟶ X` of Noetherian algebraic
@@ -206,10 +201,10 @@ theorem isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh :
   intro hZ Y X f hX hY hf E hE
   have hmp := isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect_of_perfOfTensorPointBounded h312 h08IK
       h08GK hps hft hpt
-    h08IN hO hLE hGE hGEt hLEt hZ f hX hY hf hE
-  exact ⟨⟨fun h => (hmp h).1, isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh hassoc hbraid
-      h0E55 h08IN
-    htr h09JB hGEt hpt hT hle
+    h08IN hO hZ f hX hY hf hE
+  exact ⟨⟨fun h => (hmp h).1, isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh
+      h08IN
+    htr h09JB hpt hle
     h08IK hZ f hX hY hf hE⟩,
     fun h => (hmp h).2⟩
 

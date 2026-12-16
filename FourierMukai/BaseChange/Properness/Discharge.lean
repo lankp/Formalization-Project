@@ -135,8 +135,6 @@ theorem isQuasiPerfect_of_isRelativelyPerfect_unconditional :
     (properness08GK B S hS) (properFiniteTypeSupport B S hS) (coherentFiniteType B S hS)
     (perfectTensorPseudoCoherent B S hS)
     (tag08IN B S hS) (structureSheafQcoh B S hS)
-    (affinePushforwardLE B S hS) (pushforwardGE B S hS) (perfectTensorGE B S hS)
-    (perfectTensorLE B S hS)
 
 /-! ### Lemma 6.1 -/
 
@@ -199,7 +197,7 @@ theorem isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect_unconditional (hZ : B.Co
     (properness08IK B S hS) (properness08GK B S hS) (properFiniteTypeSupport B S hS)
     (coherentFiniteType B S hS) (perfectTensorPseudoCoherent B S hS)
     (tag08IN B S hS)
-    (structureSheafQcoh B S hS) (affinePushforwardLE B S hS) (pushforwardGE B S hS)
-    (perfectTensorGE B S hS) (perfectTensorLE B S hS) hZ f hX hY hf hE hrp
+    (structureSheafQcoh B S hS)
+    hZ f hX hY hf hE hrp
 
 end RelativeFM.SpacesVerified

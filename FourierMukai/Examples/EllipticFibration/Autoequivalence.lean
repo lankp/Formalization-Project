@@ -10,6 +10,7 @@ import FourierMukai.Examples.EllipticFibration.FibreGorenstein
 import FourierMukai.Statements.Main
 import FourierMukai.Equivalence.Induced
 import FourierMukai.Openness.IsoTransport
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Theorem 1.7 over algebraic spaces
@@ -82,10 +83,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Adjoint
 
-variable (h0E55 : Tag0E55Input B S hS)
+variable
   (hZ : B.Contains (⊤_ Scheme.{u})) {C P : AlgebraicSpaces B S hS} (π : C ⟶ P)
 
-include h0E55 in
 /-- **The restriction of `Φ_K` to `D^b_coh` has a right adjoint** (GL26 Proposition 9.3,
 `prop:right_adjoint_pullback`, and Corollary 9.4,
 `cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`): if `Φ_K` preserves
@@ -107,9 +107,9 @@ theorem isLeftAdjoint_resFunctor_transformOver (hC : IsNoetherianSpace hZ C)
   have hp₂ := isQcqsHom_snd hZ π π hC hW hπ
   let F := BaseChangeAdjoints.transform (pullback.fst π π) (pullback.snd π π)
     hp₂.qc hp₂.qs K
-  let R := upperTimes h0E55 (pullback.snd π π) hp₂ ⋙
+  let R := upperTimes (pullback.snd π π) hp₂ ⋙
     qcHom (coheratorAdj hZ _ hW.1 hW.2.1) K ⋙ pushQc (pullback.fst π π) hp₁.qc hp₁.qs
-  let adj : F ⊣ R := transformAdj h0E55 (pullback.fst π π) (pullback.snd π π)
+  let adj : F ⊣ R := transformAdj (pullback.fst π π) (pullback.snd π π)
     hp₁.qc hp₁.qs hp₂ (coheratorAdj hZ _ hW.1 hW.2.1) K
   let e : F ⋙ (Dqc C).ι ≅ (Dqc C).ι ⋙ transformOver π π K.obj :=
     DescentAscent.transformDqcIso π π hp₂.qc hp₂.qs K
@@ -162,7 +162,7 @@ end Shift
 
 section IsoTransport
 
-variable (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
+variable
   (hIR : Mates.Tag08IRInput B S hS) (hU : PullUnitCompInput B S hS)
   (hsymm : Mates.TorIndependentSymmInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   {C' C P : AlgebraicSpaces B S hS} (π : C ⟶ P) (e : C' ≅ C)
@@ -174,7 +174,7 @@ def pullbackIsoOfIso : pullback π π ≅ pullback (e.hom ≫ π) (e.hom ≫ π)
   hom_inv_id := by ext <;> simp
   inv_hom_id := by ext <;> simp
 
-include h08H4 hIR hU hsymm hTF in
+include hIR hU hsymm hTF in
 /-- **The fibre statement is invariant under isomorphisms of the fibre**: for `e : C' ≅ C` and
 `π : C ⟶ P`, if `Φ_{C_{π'}}` is an autoequivalence of `D^b_coh(C')` for `π' = e ≫ π`, then
 `Φ_{C_π}` is one of `D^b_coh(C)`.  The cone base-changes along the isomorphism
@@ -193,7 +193,7 @@ theorem isEquivalenceOn_transform_diagCone_of_iso (hπ' : IsProperHom (e.hom ≫
       (Openness.isFlatHom_of_iso (pullbackIsoOfIso π e))))
   exact Openness.fFOrEquivOn_spanTransform_of_iso true (fun X => DbCoh X)
     (fun _ => inferInstance)
-    (fun i E hE => Openness.dbCoh_pull_iso i h08H4 hE)
+    (fun i E hE => Openness.dbCoh_pull_iso i hE)
     (pullback.fst (e.hom ≫ π) (e.hom ≫ π)) (pullback.snd (e.hom ≫ π) (e.hom ≫ π))
     (diagCone (e.hom ≫ π)) (pullback.fst π π) (pullback.snd π π) (diagCone π) e.symm e.symm
     (pullbackIsoOfIso π e) (by simp [pullbackIsoOfIso]) (by simp [pullbackIsoOfIso]) κ.symm h
@@ -202,17 +202,16 @@ end IsoTransport
 
 section Main
 
-variable (h0E55 : Tag0E55Input B S hS)
+variable
   (hIN : Tag08INInput B S hS)
   (hle : RelPerfect.AffinePushIsLEInput B S hS)
   (h08GK : Tag08GKInput B S hS) (hps : ProperFiniteTypeSupportInput B S hS)
   (hft : CoherentFiniteTypeInput B S hS) (hN : ProperNoetherianInput B S hS)
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (hleT : TensorIsLEInput B S hS)
   (hpt : PerfectTensorPseudoCoherentInput B S hS) (hF : FlatBaseChangeInput B S hS)
   (h94 : RightAdjointPreservesDbCohStatement B S hS)
 
-include h0E55 hIN hle h08GK hps hft hN h08H4
+include hIN hle h08GK hps hft hN
   hleT hpt hF h94 in
 /-- **The fibre statement of GL26 Theorem 1.7 for the cone `C_π`**
 (`thm:elliptic_fibration_autoequivalence`; in GL26 by Hernández Ruipérez–López Martín–Sancho de
@@ -239,11 +238,12 @@ theorem isEquivalenceOn_transform_diagCone_of (hZ : B.Contains (⊤_ Scheme.{u})
   have hK := dbCoh_diagCone h08GK hps hft hN hZ π hP hπ
   obtain ⟨h1, h2⟩ := isRelativelyPerfect_fst_snd_diagCone π hIN hle hπ hfl
   have hpull : ∀ V, DbCoh P V → DbCoh C ((pull π).obj V) := fun V hV =>
-    ⟨RelPerfect.dbqc_pull_of_isFlat π hfl hV.1, h08H4 π V hV.2⟩
+    ⟨RelPerfect.dbqc_pull_of_isFlat π hfl hV.1,
+      AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback π V hV.2⟩
   have hpush : ∀ F, DbCoh C F → DbCoh P ((push π).obj F) := fun F hF =>
     dbCoh_push_of_isProper h08GK hps hft hN hZ π hP hπ hF
   have hT : ∀ A, DbCoh C A → DbCoh C ((transformOver π π (diagCone π)).obj A) := fun A hA =>
-    transformOver_preserves_dbCoh_of_isRelativelyPerfect h08H4
+    transformOver_preserves_dbCoh_of_isRelativelyPerfect
         hleT hpt hN h08GK hps
       hft hZ π π hP hπ hπ hK.1.2 hK.2 h1 A hA
   have hflp : IsFlatHom (pullback.fst π π) :=
@@ -253,12 +253,12 @@ theorem isEquivalenceOn_transform_diagCone_of (hZ : B.Contains (⊤_ Scheme.{u})
       ((tensorLeftUnitor _).app _).symm (RelPerfect.dbqc_pull_of_isFlat _ hflp hA)⟩
   have hG : ∀ A, DbCoh C A →
       DbCoh C ((transformOver π π (structureObj (pullback π π))).obj A) := fun A hA =>
-    transformOver_preserves_dbCoh_of_isRelativelyPerfect h08H4
+    transformOver_preserves_dbCoh_of_isRelativelyPerfect
         hleT hpt hN h08GK hps
       hft hZ π π hP hπ hπ (Dqc_structureObj _) (dbCoh_structureObj _).2 hO A hA
   obtain ⟨lam, hlam, hlamIso⟩ := exists_structureCounitLift π hF (isQuasiCompact_of_isProper hπ)
     (isQuasiSeparated_of_isProper hπ) hfl
-  have := isLeftAdjoint_resFunctor_transformOver h0E55 hZ π hC hW hπ
+  have := isLeftAdjoint_resFunctor_transformOver hZ π hC hW hπ
     ⟨diagCone π, hK.1.2⟩ hT (fun F e R adj A hA =>
       h94 hZ π π hP hπ hfl hπ hfl (diagCone π) hK.1.2 hK.2 h1 h2 F e R adj A hA)
   exact ⟨hT, isEquivalence_resFunctor_diagCone π hpull hpush hG hT hIN hπ lam hlam hlamIso
@@ -266,7 +266,7 @@ theorem isEquivalenceOn_transform_diagCone_of (hZ : B.Contains (⊤_ Scheme.{u})
 
 variable (hext : FieldPointExtStatement B S hS) (hsplit : FieldPointSplitStatement B S hS)
 
-include h0E55 hIN hle h08GK hps hft hN h08H4
+include hIN hle h08GK hps hft hN
   hleT hpt hF h94 hext hsplit in
 /-- **The fibre statement of GL26 Theorem 1.7** (`SphericalFibreTwistStatement`;
 `thm:elliptic_fibration_autoequivalence`): for a proper flat `π : C ⟶ Spec k` to a field-valued
@@ -276,15 +276,15 @@ point with `IsSphericalFibre π`, `Φ_{𝓘_{Δ_π}}` induces an autoequivalence
 theorem sphericalFibreTwist_of : SphericalFibreTwistStatement B S hS := by
   intro hZ X x C π hπ hfl hs
   exact isEquivalenceOn_transformOver_shift π π (diagCone π) (-1)
-    (isEquivalenceOn_transform_diagCone_of h0E55 hIN hle
-      h08GK hps hft hN h08H4 hleT hpt hF h94 hZ π
+    (isEquivalenceOn_transform_diagCone_of hIN hle
+      h08GK hps hft hN hleT hpt hF h94 hZ π
       (isNoetherianSpace_space hZ x) hπ hfl hs (hext x) (hsplit hZ x))
 
 variable (hIR : Mates.Tag08IRInput B S hS) (hU : PullUnitCompInput B S hS)
   (hsymm : Mates.TorIndependentSymmInput B S hS) (hid : IsFlatIdInput B S hS)
   (hTF : Mates.TorIndependentOfFlatInput B S hS)
 
-include h0E55 hIN hle h08GK hps hft hN h08H4
+include hIN hle h08GK hps hft hN
   hleT hpt hF h94 hext hsplit hIR hU hsymm hid hTF in
 /-- **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), as stated
 (`Statements.EllipticFibrationAutoequivalenceStatement`): for an elliptic `X`-fibration `f : Y ⟶ X`,
@@ -327,10 +327,10 @@ theorem isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibr
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hf.isProper
   exact ⟨x, hx, isEquivalenceOn_transformOver_of_iso _ _ κ.symm
     (isEquivalenceOn_transformOver_shift _ _ (diagCone (pullback.snd f x.hom)) (-1)
-      (isEquivalenceOn_transform_diagCone_of_iso h08H4 hIR hU hsymm hTF
+      (isEquivalenceOn_transform_diagCone_of_iso hIR hU hsymm hTF
         (pullback.snd f x.hom) e hπ'
-        (isEquivalenceOn_transform_diagCone_of h0E55 hIN hle
-          h08GK hps hft hN h08H4 hleT hpt hF h94 hZ
+        (isEquivalenceOn_transform_diagCone_of hIN hle
+          h08GK hps hft hN hleT hpt hF h94 hZ
           (e.hom ≫ pullback.snd f x.hom) (isNoetherianSpace_space hZ x) hπ'
           (isFlat_of_isPullback' sq hfl) hs (hext x) (hsplit hZ x))))⟩
 

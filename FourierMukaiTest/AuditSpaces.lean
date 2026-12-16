@@ -361,13 +361,9 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Mates.commShift_res_to_comp
 #print axioms RelativeFM.Spaces.Mates.commShift_res_to_id
 #print axioms RelativeFM.Spaces.Mates.commShift_res_unit
-#print axioms RelativeFM.Spaces.Mates.PullTensorAssocInput
-#print axioms RelativeFM.Spaces.Mates.PullTensorCompInput
 #print axioms RelativeFM.Spaces.Mates.liftMonoidal
 #print axioms RelativeFM.Spaces.Mates.liftMonoidal_μ_hom
 #print axioms RelativeFM.Spaces.Mates.derivedTensorBraiding
-#print axioms RelativeFM.Spaces.Mates.PullTensorBraidingInput
-#print axioms RelativeFM.Spaces.Mates.TensorHomDiagonalPerfectInput
 #print axioms RelativeFM.Spaces.Mates.liftBraided
 -- AxiomMath, the derived tensor data: the compatibility with shifts and its transports
 #print axioms CategoryTheory.Localization.commShift₂Int_of_lifting₂
@@ -381,3 +377,26 @@ open RelativeFM.Spaces
 #print axioms CochainComplex.DerivedTensor.comparisonCommShift_canonicalDerivedTensorProduct
 #print axioms CochainComplex.DerivedTensor.DerivedTensorProduct.tensorIso_hom_app_app_comp_derivedAssociatorIso
 #print axioms CochainComplex.DerivedTensor.DerivedTensorProduct.tensorIso_hom_commShift₂Int
+#print axioms RelativeFM.Spaces.Points.exists_isClosedPt_mem_closure
+-- Neeman's weak approximability in the affine and scheme models of `FourierMukai/Scheme/`
+#print axioms RelativeFM.OpenClosedCompletionW3.tStructureEquivalent_of_inPreferredClass
+#print axioms RelativeFM.OpenClosedCompletionW3.OpenClosedFrame.exists_paperData
+#print axioms RelativeFM.KoszulInputs.scalarConeData_isSupported
+#print axioms RelativeFM.KoszulInputs.scalarConeData_le_zero
+#print axioms RelativeFM.KoszulInputs.idealSupportedCoproductInput
+#print axioms RelativeFM.KoszulInputs.idealSupportedCompactnessInput
+#print axioms RelativeFM.Neeman32Inputs.smallAffine_neeman_3_2_i
+#print axioms RelativeFM.Neeman32Inputs.affine_neeman_3_2_ii
+#print axioms RelativeFM.AffineNeemanEndpointM3.small_affine_regularGenerator_package
+#print axioms RelativeFM.KoszulInputs.isLeftAdjoint_affineDZIdealι
+#print axioms RelativeFM.KoszulFiniteInputs.IsScalarCone.swap
+#print axioms RelativeFM.KoszulFiniteInputs.koszulList_power_coprod
+#print axioms RelativeFM.KoszulFiniteInputs.koszulList_detects_zero
+#print axioms RelativeFM.FiniteKoszulM1.koszulPowerCoprodInput
+#print axioms RelativeFM.StacksInterface.koszulDetectionInput
+#print axioms RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported
+#print axioms RelativeFM.NeemanAffineSupport.satisfiesPaperWA_idealSupported
+#print axioms RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg
+-- `D_QCoh(𝒪_X)` at the spelling `X.Modules` (`FourierMukai/ForStacks/AlgebraicGeometry/`)
+#print axioms Stacks.AlgebraicGeometry.QuasicoherentWeakSerre.isTriangulated_derivedCategoryB_modules
+#print axioms Stacks.AlgebraicGeometry.QuasicoherentWeakSerre.isClosedUnderIsomorphisms_derivedCategoryB_modules

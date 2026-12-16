@@ -71,15 +71,14 @@ over a Noetherian `S'` and `K` pseudo-coherent and relatively perfect over `Y₂
 proved). -/
 @[paper GL26 "prop:right_adjoint_pullback1"]
 theorem exists_adjunction_rightAdjointKernel :
-    Spaces.BaseChangeAdjoints.RightAdjointStatement (tag0E55 B S hS) :=
+    Spaces.BaseChangeAdjoints.RightAdjointStatement (B := B) (S := S) (hS := hS) :=
   Spaces.BaseChangeAdjoints.exists_adjunction_rightAdjointKernel
-    (hassoc := pullTensorAssoc B S hS) (hbraid := pullTensorBraiding B S hS)
-    (h08IN := tag08IN B S hS) (hT := tensorHomDiagonalPerfect B S hS)
+    (h08IN := tag08IN B S hS)
     (hN := properNoetherian B S hS) (h08IKp := properness08IK B S hS)
     (hO := structureSheafQcoh B S hS) (htr := qcohTruncLE B S hS)
     (h0GFH := tag0GFH B S hS)
-    (h0GFI := tag0GFIQuasiPerfect B S hS) (h04NX := tag04NX B S hS)
-    (h0E55 := tag0E55 B S hS) (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional
+    (h0GFI := tag0GFIQuasiPerfect B S hS)
+    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional
         B S hS)
     (h515 := fun hZ => upperShriekPreservesDplusCohStatement_holds hZ) (h53 :=
         isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional)
@@ -90,18 +89,17 @@ theorem exists_adjunction_rightAdjointKernel :
 proved). -/
 @[paper GL26 "prop:right_adjoint_pullback2"]
 theorem rightAdjointKernel_baseChange :
-    Spaces.BaseChangeAdjoints.RightAdjointKernelBaseChangeStatement
-      (tag0E55 B S hS) :=
+    Spaces.BaseChangeAdjoints.RightAdjointKernelBaseChangeStatement (B := B) (S := S) (hS := hS)
+      :=
   Spaces.BaseChangeAdjoints.rightAdjointKernel_baseChange
-    (hassoc := pullTensorAssoc B S hS) (hbraid := pullTensorBraiding B S hS)
-    (h08IN := tag08IN B S hS) (hT := tensorHomDiagonalPerfect B S hS)
+    (h08IN := tag08IN B S hS)
     (hN := properNoetherian B S hS) (h08IKp := properness08IK B S hS)
     (hO := structureSheafQcoh B S hS) (htr := qcohTruncLE B S hS)
     (h0GFH := tag0GFH B S hS)
-    (h0GFI := tag0GFIQuasiPerfect B S hS) (h04NX := tag04NX B S hS)
-    (h0E55 := tag0E55 B S hS) (h08IR := tag08IR B S hS) (hA := compIsoAgree B S hS)
+    (h0GFI := tag0GFIQuasiPerfect B S hS)
+    (h08IR := tag08IR B S hS) (hA := compIsoAgree B S hS)
     (htor := torIndependentOfFlat B S hS)
-    (hsymm := torIndependentSymm B S hS) (h08H4 := pseudoCoherentPullback B S hS)
+    (hsymm := torIndependentSymm B S hS)
     (h92 := isIso_relativeDualBaseChange_unconditional B S hS) (h62 :=
         isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional
         B S hS)
@@ -129,7 +127,7 @@ theorem dbCoh_obj_of_rightAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
     (G : (Spaces.Dqc Y₂).FullSubcategory ⥤ (Spaces.Dqc Y₁).FullSubcategory)
     (eG : G ⋙ (Spaces.Dqc _).ι ≅ (Spaces.Dqc _).ι ⋙
       spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂)
-        (Spaces.BaseChangeAdjoints.rightAdjointKernel (tag0E55 B S hS) f₁ f₂ hp
+        (Spaces.BaseChangeAdjoints.rightAdjointKernel f₁ f₂ hp
           adjZ K).obj)
     (A : (Spaces.Dqc Y₂).FullSubcategory) (hA : Spaces.DbCoh Y₂ A.obj) :
     Spaces.DbCoh Y₁ (G.obj A).obj := by
@@ -160,7 +158,7 @@ theorem exists_adjunction_dbCoh_rightAdjointKernel (hZ : B.Contains (⊤_ Scheme
     (eF : F ⋙ (Spaces.DbCoh _).ι ≅ (Spaces.DbCoh _).ι ⋙ transformOver f₁ f₂ K.obj)
     (eG : G ⋙ (Spaces.DbCoh _).ι ≅ (Spaces.DbCoh _).ι ⋙
       spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂)
-        (Spaces.BaseChangeAdjoints.rightAdjointKernel (tag0E55 B S hS) f₁ f₂ hp
+        (Spaces.BaseChangeAdjoints.rightAdjointKernel f₁ f₂ hp
           adjZ K).obj) :
     Nonempty (F ⊣ G) := by
   have hY₁ := Spaces.Dbcoh.isNoetherianSpace_of_isProperHom (properNoetherian B S hS) hZ f₁ hS' hf₁
@@ -171,7 +169,7 @@ theorem exists_adjunction_dbCoh_rightAdjointKernel (hZ : B.Contains (⊤_ Scheme
     (pullback.fst f₁ f₂) (pullback.snd f₁ f₂) hp.qc hp.qs K
   let G₀ := Spaces.BaseChangeAdjoints.transform
     (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) hp₁.qc hp₁.qs
-    (Spaces.BaseChangeAdjoints.rightAdjointKernel (tag0E55 B S hS) f₁ f₂ hp adjZ K)
+    (Spaces.BaseChangeAdjoints.rightAdjointKernel f₁ f₂ hp adjZ K)
   obtain ⟨adj₀⟩ := (exists_adjunction_rightAdjointKernel B S hS hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K
     hKpc hK₂ hp adjZ).1 F₀ G₀ (Iso.refl _) (Iso.refl _)
   have h₁ : Spaces.DbCoh Y₁ ≤ Spaces.Dqc Y₁ := Spaces.BaseChangeAdjoints.dbCoh_le_dqc
@@ -188,15 +186,14 @@ and `K` pseudo-coherent and relatively perfect over `Y₁`, `Φ_{K^ℓ} ⊣ Φ_K
 proved). -/
 @[paper GL26 "lem:left_adjoint"]
 theorem exists_adjunction_leftAdjointKernel :
-    Spaces.BaseChangeAdjoints.LeftAdjointStatement (tag0E55 B S hS) :=
+    Spaces.BaseChangeAdjoints.LeftAdjointStatement (B := B) (S := S) (hS := hS) :=
   Spaces.BaseChangeAdjoints.exists_adjunction_leftAdjointKernel
-    (hassoc := pullTensorAssoc B S hS) (hbraid := pullTensorBraiding B S hS)
-    (h08IN := tag08IN B S hS) (hT := tensorHomDiagonalPerfect B S hS)
+    (h08IN := tag08IN B S hS)
     (hN := properNoetherian B S hS) (h08IKp := properness08IK B S hS)
     (hO := structureSheafQcoh B S hS) (htr := qcohTruncLE B S hS)
     (h0GFH := tag0GFH B S hS)
-    (h0GFI := tag0GFIQuasiPerfect B S hS) (h04NX := tag04NX B S hS)
-    (h0E55 := tag0E55 B S hS) (h09JB := tag09JB B S hS) (hGEt := perfectTensorGE B S hS)
+    (h0GFI := tag0GFIQuasiPerfect B S hS)
+    (h09JB := tag09JB B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS)
     (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (h515 := fun hZ
         => upperShriekPreservesDplusCohStatement_holds hZ)
@@ -207,19 +204,18 @@ theorem exists_adjunction_leftAdjointKernel :
 (`Spaces.BaseChangeAdjoints.leftAdjointKernel_baseChange` with every premise and input proved). -/
 @[paper GL26 "prop:left_adjoint_pullback"]
 theorem leftAdjointKernel_baseChange :
-    Spaces.BaseChangeAdjoints.LeftAdjointKernelBaseChangeStatement
-      (tag0E55 B S hS) :=
+    Spaces.BaseChangeAdjoints.LeftAdjointKernelBaseChangeStatement (B := B) (S := S) (hS := hS)
+      :=
   Spaces.BaseChangeAdjoints.leftAdjointKernel_baseChange
-    (hassoc := pullTensorAssoc B S hS) (hbraid := pullTensorBraiding B S hS)
-    (h08IN := tag08IN B S hS) (hT := tensorHomDiagonalPerfect B S hS)
+    (h08IN := tag08IN B S hS)
     (hN := properNoetherian B S hS) (h08IKp := properness08IK B S hS)
     (hO := structureSheafQcoh B S hS) (htr := qcohTruncLE B S hS)
     (h0GFH := tag0GFH B S hS)
-    (h0GFI := tag0GFIQuasiPerfect B S hS) (h04NX := tag04NX B S hS)
-    (h0E55 := tag0E55 B S hS) (h09JB := tag09JB B S hS) (hGEt := perfectTensorGE B S hS)
+    (h0GFI := tag0GFIQuasiPerfect B S hS)
+    (h09JB := tag09JB B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (h08IR := tag08IR B S hS)
     (hA := compIsoAgree B S hS) (htor := torIndependentOfFlat B S hS)
-    (hsymm := torIndependentSymm B S hS) (h08H4 := pseudoCoherentPullback B S hS)
+    (hsymm := torIndependentSymm B S hS)
     (h92 := isIso_relativeDualBaseChange_unconditional B S hS) (h62 :=
         isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional
         B S hS)

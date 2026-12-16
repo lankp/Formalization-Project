@@ -20,11 +20,12 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTensorCo
 
 Guisado Villalgordo–Lank (GL26):
 
-* the tagged input `Spaces.Mates.PullTensorAssocInput` (Stacks 07A4 with 0FPT: the isomorphism of
-  07A4 is compatible with the associators of `⊗^L`) is discharged by AxiomMath's
-  `smallEtaleDerivedPullbackTensorIso_associativity` (`pullTensorAssoc`);
+* the tagged input `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`
+  (Stacks 07A4 with 0FPT: the isomorphism of 07A4 is compatible with the associators of `⊗^L`) is
+  discharged by AxiomMath's `smallEtaleDerivedPullbackTensorIso_associativity`
+  (`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`);
 * **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal part: `Lg^*` is a monoidal functor on
-  `D(𝒪)` and on `D_qc` (`pullMonoidal_unconditional`, `pullQcMonoidal_unconditional`, with the
+  `D(𝒪)` and on `D_qc` (`Spaces.Mates.pullMonoidal`, `Spaces.Mates.pullQcMonoidal`, with the
   tensor structure the isomorphism of 07A4: `pullQcMonoidal_unconditional_δ_hom`);
 * **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`) on `D_qc`, the form from
   flatness (`isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat_unconditional`: `α^K` (Lemma 6.11),
@@ -41,11 +42,11 @@ inputs proved in `FourierMukaiFull`.
 
 ## Main results
 
-* `pullTensorAssoc`: Stacks 07A4 with 0FPT.
+* `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`: Stacks 07A4 with 0FPT.
 * `pullPushDataQc`: Lemma 2.13 (`lem:spacey_Lipman_Hashimoto`).
-* `pullMonoidal_unconditional`: Lemma 2.13 (`lem:spacey_Lipman_Hashimoto`).
-* `pullQcMonoidal_unconditional`: Lemma 2.13 (`lem:spacey_Lipman_Hashimoto`).
-* `pullQcMonoidal_unconditional_δ_hom`: The tensor structure map of `pullQcMonoidal_unconditional`
+* `Spaces.Mates.pullMonoidal`: Lemma 2.13 (`lem:spacey_Lipman_Hashimoto`).
+* `Spaces.Mates.pullQcMonoidal`: Lemma 2.13 (`lem:spacey_Lipman_Hashimoto`).
+* `pullQcMonoidal_unconditional_δ_hom`: The tensor structure map of `Spaces.Mates.pullQcMonoidal`
   is the isomorphism of Stacks 07A4.
 * `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat_unconditional`: Lemma 10.2
   (`lem:integral_transform_is_morphism_of_adjoints`), from flatness.
@@ -75,12 +76,6 @@ section Input
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Stacks 07A4 with 0FPT**, proved: the isomorphism `Lg^*(A ⊗^L A') ≅ Lg^*A ⊗^L Lg^*A'` is
-compatible with the associators (AxiomMath's `smallEtaleDerivedPullbackTensorIso_associativity`). -/
-theorem pullTensorAssoc : Mates.PullTensorAssocInput B S hS := by
-  intro X X' g A A' A''
-  exact smallEtaleDerivedPullbackTensorIso_associativity g A A' A''
-
 end Input
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -101,27 +96,12 @@ section Monoidal
 
 variable {X X' : AlgebraicSpaces B S hS}
 
-/-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal, unconditional: `Lg^*` is a monoidal
-functor on `D(𝒪)` (`Spaces.Mates.pullMonoidal` with its input proved). -/
-@[instance_reducible]
-def pullMonoidal_unconditional (g : X' ⟶ X) :
-    @Functor.Monoidal (D B S hS X) _ (monoidalD X) (D B S hS X') _ (monoidalD X') (pull g) :=
-  pullMonoidal (pullTensorAssoc B S hS) g
-
-/-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal, unconditional: `Lg^*` is a monoidal
-functor on `D_qc` (`Spaces.Mates.pullQcMonoidal` with its inputs proved). -/
-@[instance_reducible, paper GL26 "lem:spacey_Lipman_Hashimoto" "(monoidal, f^*)"]
-def pullQcMonoidal_unconditional (g : X' ⟶ X) :
-    @Functor.Monoidal _ _ (monoidalDqc X) _ _ (monoidalDqc X')
-      (Spaces.pullQc g) :=
-  pullQcMonoidal (pullTensorAssoc B S hS) g
-
-/-- The tensor structure map of `pullQcMonoidal_unconditional` is the isomorphism of Stacks
+/-- The tensor structure map of `Spaces.Mates.pullQcMonoidal` is the isomorphism of Stacks
 07A4. -/
 theorem pullQcMonoidal_unconditional_δ_hom (g : X' ⟶ X) (K L : (Spaces.Dqc X).FullSubcategory) :
     (@Functor.OplaxMonoidal.δ _ _ (monoidalDqc X) _ _
         (monoidalDqc X') _
-        (pullQcMonoidal_unconditional g).toOplaxMonoidal K L).hom =
+        (Spaces.Mates.pullQcMonoidal g).toOplaxMonoidal K L).hom =
       (smallEtaleDerivedPullbackTensorIso g).hom.app (K.obj, L.obj) :=
   rfl
 

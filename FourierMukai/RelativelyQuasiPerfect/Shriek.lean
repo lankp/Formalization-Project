@@ -38,10 +38,11 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`Duality.Tag0E55Input`, `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`
-(the functors), `AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`,
-`QuasiPerfect.QcohTruncLEInput` (Stacks 0E56) and
-`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom` (exactness of `Lj^*`).
+`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
+`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact` (the functors),
+`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`, `QuasiPerfect.QcohTruncLEInput`
+(Stacks 0E56) and `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`
+(exactness of `Lj^*`).
 -/
 
 noncomputable section
@@ -74,7 +75,6 @@ theorem isGE_pull_of_isFlat
     (Conservative.homologyPullIsoOfIsFlat j hj i M)
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h0E55 : Tag0E55Input B S hS)
   (htr : QcohTruncLEInput B S hS)
 
 include htr in
@@ -86,8 +86,8 @@ theorem exists_isGE_upperShriek_obj_uniform {Y X : AlgebraicSpaces B S hS} {f : 
     Compactification f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     ∃ N : ℤ, ∀ (E : (Dqc X).FullSubcategory) (a : ℤ), E.obj.IsGE a →
-      ((upperShriek h0E55 c hXqc hXqs).obj E).obj.IsGE (a - N) := by
-  obtain ⟨N, hN⟩ := upperTimes_isGE h0E55 htr c.p (c.isQcqsHom_p hXqc hXqs) hXqc
+      ((upperShriek c hXqc hXqs).obj E).obj.IsGE (a - N) := by
+  obtain ⟨N, hN⟩ := upperTimes_isGE htr c.p (c.isQcqsHom_p hXqc hXqs) hXqc
   refine ⟨N, fun E a hE => ?_⟩
   exact isGE_pull_of_isFlat c.j
     (isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS c.isOpenImmersion_j)) _ _
@@ -102,9 +102,9 @@ morphism of finite presentation between Noetherian algebraic spaces.  Then
 theorem exists_isGE_upperShriek_obj {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom
     hZ f)
     (c : Compactification f) (E : (Dqc X).FullSubcategory) (hE : ∃ a : ℤ, E.obj.IsGE a) :
-    ∃ b : ℤ, ((upperShriek h0E55 c hf.noetherian_target.1
+    ∃ b : ℤ, ((upperShriek c hf.noetherian_target.1
       hf.noetherian_target.2.1).obj E).obj.IsGE b := by
-  obtain ⟨N, hN⟩ := exists_isGE_upperShriek_obj_uniform h0E55 htr c
+  obtain ⟨N, hN⟩ := exists_isGE_upperShriek_obj_uniform htr c
     hf.noetherian_target.1 hf.noetherian_target.2.1
   obtain ⟨a, ha⟩ := hE
   exact ⟨a - N, hN E a ha⟩

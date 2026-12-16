@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.Duality.Domination
 import FourierMukai.Duality.ProperRestriction
 import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjointBoundedBelow
+import StacksFrontier.AlgebraicGeometry.Spaces.SeparationCancellation
 
 /-!
 # GL26 Lemma 2.21 (`lem:neeman186`), the map `ρ(f,g) : (g ∘ f)^! ⟶ f^! ∘ g^!`, over spaces
@@ -139,7 +140,8 @@ theorem RhoData.facts :
       rw [← ObjectProperty.FullSubcategory.comp_hom, pullback.lift_fst]
       exact D.c₃.isOpenImmersion_j)
   have hip : IsProper B S hS D.i.hom :=
-    tag04NX B S hS D.c₁.space.2 D.U'.2 Y.2 D.i.hom (pullback.snd D.c₃.p D.c₂.j).hom
+    AlgebraicGeometry.Space.isProper_of_comp_of_isSeparated B S hS D.c₁.space.2 D.U'.2 Y.2 D.i.hom
+      (pullback.snd D.c₃.p D.c₂.j).hom
       (by rw [← ObjectProperty.FullSubcategory.comp_hom, pullback.lift_snd]; exact D.c₁.isProper_p)
       hp'.1
   exact ⟨hN₁, hN₂, hN₃, hNU, hu', hp', hi,
@@ -167,7 +169,7 @@ def rho : upperShriek D.comp hXN.1 hXN.2.1 ⟶
   let γ := upperTimesBaseChange (IsPullback.of_hasPullback D.c₃.p D.c₂.j) hp₃ hYN.1 hYN.2.1 hj₂f
   let eI : upperTimes D.i hi ≅ pullQc D.i :=
     Spaces.Duality.upperTimesIsoPullQc D.i
-      (tag0E55 B S hS) hi hF.2.2.2.2.2.2.1 hF.2.2.2.2.2.2.2
+      hi hF.2.2.2.2.2.2.1 hF.2.2.2.2.2.2.2
   let e₃ : pullQc D.c₃.j ≅ pullQc (pullback.fst D.c₃.p D.c₂.j) ⋙ pullQc D.i :=
     eqToIso (by rw [pullback.lift_fst]; rfl) ≪≫
       (quasicoherentDerivedModulePullbackCompIso D.i (pullback.fst D.c₃.p D.c₂.j)).symm
@@ -177,10 +179,10 @@ def rho : upperShriek D.comp hXN.1 hXN.2.1 ⟶
       Functor.isoWhiskerRight e₃ (pullQc D.c₁.j)
   let eP : upperTimes (pullback.snd D.c₃.p D.c₂.j) hp' ⋙ pullQc D.i ≅ upperTimes D.c₁.p hp₁ :=
     Functor.isoWhiskerLeft _ eI.symm ≪≫
-      (Spaces.Duality.upperTimesCompIso (tag0E55 B S hS) D.i
+      (Spaces.Duality.upperTimesCompIso D.i
         (pullback.snd D.c₃.p D.c₂.j) hi hp' hip).symm ≪≫
       upperTimesCongr (pullback.lift_snd _ _ _) hip hp₁
-  (Functor.isoWhiskerRight (Spaces.Duality.upperTimesCompIso (tag0E55 B S hS)
+  (Functor.isoWhiskerRight (Spaces.Duality.upperTimesCompIso
       D.c₃.p D.c₂.p hp₃ hp₂ hp₃₂) (pullQc (D.c₁.j ≫ D.c₃.j))).hom ≫
     (Functor.isoWhiskerLeft (upperTimes D.c₂.p hp₂ ⋙ upperTimes D.c₃.p hp₃) eJ).hom ≫
     Functor.whiskerLeft (upperTimes D.c₂.p hp₂)

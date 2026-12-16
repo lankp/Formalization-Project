@@ -7,7 +7,8 @@ import FourierMukai.BaseChange.BoundedCoherent.TorIndependent
 import FourierMukai.RelativelyPerfect.Locality
 import FourierMukai.BaseChange.Properness.PerfectnessCoincide
 import FourierMukai.RelativelyQuasiPerfect.Preservation
-import FourierMukai.Mates.Inputs
+import FourierMukai.Mates.TensorBraiding
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Lemma 6.14: base change of a relatively perfect kernel along a quasi-affine morphism
@@ -225,18 +226,15 @@ theorem isRelPerfOverSnd_baseChangeKernel (hS' : IsNoetherianSpace hZ S')
 /-! ### Lemma 6.14 -/
 
 variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (h08IKp : Properness.Tag08IKInput B S hS)
   (hle : TensorIsLEInput B S hS)
   (hpt : PerfectTensorPseudoCoherentInput B S hS)
   (h08GK : Tag08GKInput B S hS) (hps : ProperFiniteTypeSupportInput B S hS)
   (hft : CoherentFiniteTypeInput B S hS)
   (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-  (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
-  (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
 
-include h08IR hIN h44 htor hsymm hN h312 h08H4
-  h08IKp hle hpt h08GK hps hft hO hLE hGE hGEt hLEt in
+include h08IR hIN h44 htor hsymm hN h312
+  h08IKp hle hpt h08GK hps hft hO in
 /-- **Lemma 6.14** (`lem:induced_dbcoh_perf_preservation_upon_pullback_with_t_affine`).  In
 Setup 2.20 (`setup:fm_cube_pullback`: `t : T ⟶ S'` a morphism of Noetherian algebraic spaces,
 `f_i : Y_i ⟶ S'` proper and flat) with `t` quasi-affine, let `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`.  If `K`
@@ -262,9 +260,10 @@ theorem fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom (hS' : IsNoe
   have hKpc : IsPseudoCoherent _ K := isPseudoCoherent_of_dminusCoh h08IKp hZ hW hK
   have hK'q : Dqc _ (baseChangeKernel f₁ f₂ t K) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hKq
-  have hK'pc : IsPseudoCoherent _ (baseChangeKernel f₁ f₂ t K) := h08H4 _ K hKpc
+  have hK'pc : IsPseudoCoherent _ (baseChangeKernel f₁ f₂ t K) :=
+    AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ K hKpc
   refine ⟨fun h A hA => ?_, fun h A hA => ?_⟩
-  · exact transformOver_preserves_dbCoh_of_isRelativelyPerfect h08H4
+  · exact transformOver_preserves_dbCoh_of_isRelativelyPerfect
       hle hpt hN
       h08GK hps hft hZ (pullback.snd f₁ t) (pullback.snd f₂ t) hT (isProperHom_snd hf₁)
       (isProperHom_snd hf₂) hK'q hK'pc
@@ -277,7 +276,7 @@ theorem fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom (hS' : IsNoe
     have hY := isNoetherianSpace_of_isProperHom hN hZ _ hX hp
     have hq := isQuasiPerfect_of_isRelativelyPerfect_of_perfOfTensorPointBounded h312 h08IKp h08GK
         hps hft hpt
-      hIN hO hLE hGE hGEt hLEt hZ _ hX hY hp hK'pc
+      hIN hO hZ _ hX hY hp hK'pc
       (isRelPerfOverSnd_baseChangeKernel h08IR hIN hZ
         h44 htor hsymm hN f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ ht h)
     exact QuasiPerfectRest.perf_transformOver_obj_of_isQuasiPerfect_snd (pullback.snd f₁ t)

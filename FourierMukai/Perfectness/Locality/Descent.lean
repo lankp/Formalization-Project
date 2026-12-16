@@ -2,7 +2,11 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Perfectness.Locality.Inputs
+import FourierMukai.AlgebraicSpace.Conservative.Flat
+import FourierMukai.BaseChange.PullPush
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.FpqcDescent
+import StacksFrontier.AlgebraicGeometry.Spaces.FlatSurjectiveMonomorphism
 
 /-!
 # GL26 Lemma 3.7: pullback and faithfully flat descent of pseudo-coherence
@@ -31,14 +35,15 @@ The descent of perfectness for `X`, `Y` Noetherian is the last claim of Proposit
 ## Proof
 
 The first claim is AxiomMath's Stacks 08H4 for algebraic spaces
-(`PseudoCoherentPullbackInput`) and 08H6
+(`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback`) and 08H6
 (`AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`).  For the second claim, a flat
-surjective quasi-compact `f` is a one-member fpqc covering (`FpqcOfFlatSurjectiveInput`, Stacks
-03MQ); `m`-pseudo-coherence descends along fpqc coverings for objects of `D_QCoh` (`Tag0DL1Input`,
-Stacks 0DL1), and pseudo-coherence is `m`-pseudo-coherence for every `m` (`LP26.tag08FU2`, Stacks
-08FU (2)).  For Noetherian `X`, `Y`, the morphism `f` is quasi-compact because `Y` is quasi-compact
-and `X` quasi-separated (Stacks 073B,
-`AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`).
+surjective quasi-compact `f` is a one-member fpqc covering
+(`AlgebraicGeometry.Space.isFpqcCovering_of_isQuasiCompact_of_isFlat_of_isSurjective`, Stacks 03MQ);
+`m`-pseudo-coherence descends along fpqc coverings for objects of `D_QCoh`
+(`AlgebraicGeometry.Space.isPseudoCoherentFrom_iff_forall_derivedPullback_of_isFpqcCovering`, Stacks
+0DL1), and pseudo-coherence is `m`-pseudo-coherence for every `m` (`LP26.tag08FU2`, Stacks 08FU
+(2)).  For Noetherian `X`, `Y`, the morphism `f` is quasi-compact because `Y` is quasi-compact and
+`X` quasi-separated (Stacks 073B, `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`).
 
 ## Rendering
 
@@ -49,9 +54,11 @@ and `X` quasi-separated (Stacks 073B,
 
 ## Assumptions
 
-The tagged AxiomMath inputs `PseudoCoherentPullbackInput`, `Tag0DL1Input`,
-`FpqcOfFlatSurjectiveInput` (this directory),
-`AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`,
+The tagged AxiomMath inputs
+`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.isPseudoCoherentFrom_iff_forall_derivedPullback_of_isFpqcCovering`,
+`AlgebraicGeometry.Space.isFpqcCovering_of_isQuasiCompact_of_isFlat_of_isSurjective` (this
+directory), `AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`; nothing else.
 -/
 
@@ -73,10 +80,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **Lemma 3.7**, first claim, pseudo-coherent reading
 (`lem:pseudocoherence_affine_faithfully_flat_cover`): `Lf^*` preserves pseudo-coherence, for
 every morphism `f : Y ⟶ X` of algebraic spaces (Stacks 08H4 for spaces). -/
-theorem isPseudoCoherent_pull_of_tag08H4 (h08H4 : PseudoCoherentPullbackInput B S hS)
+@[paper GL26
+  "lem:pseudocoherence_affine_faithfully_flat_cover" "(first claim, pseudo-coherence)"]
+theorem isPseudoCoherent_pull_of_tag08H4
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS X} (hE : IsPseudoCoherent X E) :
     IsPseudoCoherent Y ((pull f).obj E) :=
-  h08H4 f E hE
+  AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback f E hE
 
 /-- **Lemma 3.7**, first claim, perfect reading
 (`lem:pseudocoherence_affine_faithfully_flat_cover`): `Lf^*` preserves perfectness, for every
@@ -86,9 +95,7 @@ theorem perf_pull_of_tag08H6
     Perf Y ((pull f).obj E) :=
   AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f E hE
 
-variable (h0DL1 : Tag0DL1Input B S hS) (hfpqc : FpqcOfFlatSurjectiveInput B S hS)
 
-include h0DL1 hfpqc in
 /-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), second claim: for
 `f : Y ⟶ X` flat, surjective and quasi-compact, and `E ∈ D_qc(X)`, if `Lf^*E` is
 pseudo-coherent then so is `E`.  The proof is GL26's: `{f}` is an fpqc covering (Stacks 03MQ),
@@ -98,16 +105,16 @@ theorem isPseudoCoherent_of_isPseudoCoherent_pull {X Y : AlgebraicSpaces B S hS}
     (hf : IsFlatHom f) (hs : IsSurjective B S hS f.hom) (hqc : IsQuasiCompact B S hS f.hom)
     (E : D B S hS X) (hE : Dqc X E) (h : IsPseudoCoherent Y ((pull f).obj E)) :
     IsPseudoCoherent X E := by
-  have hcov := hfpqc f (I := Unit) hqc hf hs
+  have hcov := AlgebraicGeometry.Space.isFpqcCovering_of_isQuasiCompact_of_isFlat_of_isSurjective B
+    S hS f (I := Unit) hqc hf hs
   refine (AlgebraicGeometry.RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom
     (smallEtaleRingedSite B S hS X.1 X.2) E).2 fun m => ?_
-  exact (h0DL1 (fun _ : Unit => f) hcov E hE m).2 fun _ =>
+  exact (AlgebraicGeometry.Space.isPseudoCoherentFrom_iff_forall_derivedPullback_of_isFpqcCovering
+    B S hS (fun _ : Unit => f) hcov E hE m).2 fun _ =>
     (AlgebraicGeometry.RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom
     (smallEtaleRingedSite B S hS Y.1 Y.2) _).1 h m
 
-variable (h08H4 : PseudoCoherentPullbackInput B S hS)
 
-include h0DL1 hfpqc in
 /-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), second claim, the
 Noetherian case: for a faithfully flat (flat and surjective) morphism `f : Y ⟶ X` of Noetherian
 algebraic spaces and `E ∈ D_qc(X)`, if `Lf^*E` is pseudo-coherent then so is `E`.  Here `f` is
@@ -118,11 +125,10 @@ theorem isPseudoCoherent_of_isPseudoCoherent_pull_of_isNoetherianSpace (hZ : B.C
     {X Y : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y)
     (f : Y ⟶ X) (hf : IsFlatHom f) (hs : IsSurjective B S hS f.hom) (E : D B S hS X)
     (hE : Dqc X E) (h : IsPseudoCoherent Y ((pull f).obj E)) : IsPseudoCoherent X E :=
-  isPseudoCoherent_of_isPseudoCoherent_pull h0DL1 hfpqc f hf hs
+  isPseudoCoherent_of_isPseudoCoherent_pull f hf hs
     ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ X.2 hX.2.1 hY.1
       f.hom) E hE h
 
-include h0DL1 hfpqc h08H4 in
 /-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), pseudo-coherent reading,
 as an equivalence: for a faithfully flat morphism `f : Y ⟶ X` of Noetherian algebraic spaces and
 `E ∈ D_qc(X)`, `E` is pseudo-coherent iff `Lf^*E` is. -/
@@ -131,8 +137,8 @@ theorem isPseudoCoherent_iff_isPseudoCoherent_pull (hZ : B.Contains (⊤_ Scheme
     (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y) (f : Y ⟶ X) (hf : IsFlatHom f)
     (hs : IsSurjective B S hS f.hom) (E : D B S hS X) (hE : Dqc X E) :
     IsPseudoCoherent X E ↔ IsPseudoCoherent Y ((pull f).obj E) :=
-  ⟨isPseudoCoherent_pull_of_tag08H4 h08H4 f,
-    isPseudoCoherent_of_isPseudoCoherent_pull_of_isNoetherianSpace h0DL1 hfpqc hZ hX hY f hf
+  ⟨isPseudoCoherent_pull_of_tag08H4 f,
+    isPseudoCoherent_of_isPseudoCoherent_pull_of_isNoetherianSpace hZ hX hY f hf
         hs E hE⟩
 
 end RelativeFM.Spaces.PerfectLocality

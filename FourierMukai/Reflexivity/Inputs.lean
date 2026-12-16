@@ -19,7 +19,8 @@ AxiomMath commit `f56a316`.  The module has `MilnorPatching.Relative` in its imp
 is outside the `FourierMukaiSpaces` import list; the statement only uses names of the closure.
 
 The compatibility of Stacks 07A4 with the symmetries, which `FourierMukai/Reflexivity/` also uses,
-is the existing input `Mates.PullTensorBraidingInput` (`FourierMukai/Mates/Inputs.lean`).
+is the existing input `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`
+(AxiomMath).
 
 **Spelling.**  As in `FourierMukai/AlgebraicSpace/DqcFunctors.lean`, the statements are
 elaborated in the

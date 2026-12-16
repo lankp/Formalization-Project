@@ -4,8 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Reflexivity.Pullback
 import FourierMukai.AlgebraicSpace.Conservative.Flat
-import FourierMukai.Perfectness.Locality.Inputs
+import FourierMukai.BaseChange.PullPush
 import FourierMukai.RelativelyPerfect.Locality
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Lemma 8.3 (`lem:derived_reflexive_by_covers`): derived reflexivity is étale local
@@ -38,14 +39,14 @@ GL26's.  (1) ⇒ (3): pull the isomorphism back along `s`; by Stacks 08JB via 04
 (`EtalePullbackSheafHomInput`) and the compatibility of the canonical morphism with pullback
 (`pull_map_reflexMap_comp`), `Ls^*δ_E` is invertible iff `δ_{Ls^*E}` is
 (`isIso_pull_map_reflexMap_iff`); `Ls^*` preserves pseudo-coherence (Stacks 08H4,
-`PerfectLocality.PseudoCoherentPullbackInput`) and, `s` being flat, boundedness
-(`Hⁱ(Ls^*E) ≅ s^*Hⁱ(E)`, `Conservative.homologyPullIsoOfIsFlat`), and
-`R𝓗om(Ls^*E, Ls^*A) ≅ Ls^*R𝓗om(E, A)`.  (3) ⇒ (4): an affine étale presentation exists since `X` is
-quasi-compact (Stacks 03H6, `RelPerfect.exists_affine_etale_chart`).  (4) ⇒ (1): `Ls^*δ_E` is
-invertible, and `s` is faithfully flat, so `δ_E` is invertible by **Lemma 2.14**
+`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback`) and, `s` being flat,
+boundedness (`Hⁱ(Ls^*E) ≅ s^*Hⁱ(E)`, `Conservative.homologyPullIsoOfIsFlat`), and `R𝓗om(Ls^*E,
+Ls^*A) ≅ Ls^*R𝓗om(E, A)`.  (3) ⇒ (4): an affine étale presentation exists since `X` is quasi-compact
+(Stacks 03H6, `RelPerfect.exists_affine_etale_chart`).  (4) ⇒ (1): `Ls^*δ_E` is invertible, and `s`
+is faithfully flat, so `δ_E` is invertible by **Lemma 2.14**
 (`Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`): its source `E` and its target
-`R𝓗om(R𝓗om(E, A), A)` lie in `D_qc(X)`, the latter by Stacks 0A8A (`R𝓗om(E, A)` pseudo-coherent,
-`A ∈ D^+_qc(X)`).
+`R𝓗om(R𝓗om(E, A), A)` lie in `D_qc(X)`, the latter by Stacks 0A8A (`R𝓗om(E, A)` pseudo-coherent, `A
+∈ D^+_qc(X)`).
 
 GL26 argues (2) ⇒ (3) and (4) ⇒ (1) through (2) ⇒ (1); here (1) ⇒ (3) and (4) ⇒ (1) are direct,
 and neither uses that `X` is Noetherian except (3) ⇒ (4) (quasi-compactness).
@@ -75,8 +76,9 @@ triangle identity makes `δ_{E^†}` a split monomorphism, and a split monomorph
 
 ## Assumptions
 
-Tagged AxiomMath inputs: `Mates.PullTensorBraidingInput`, `EtalePullbackSheafHomInput`
-(`FourierMukai/Reflexivity/Inputs.lean`); `PerfectLocality.PseudoCoherentPullbackInput`;
+Tagged AxiomMath inputs: `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`,
+`EtalePullbackSheafHomInput` (`FourierMukai/Reflexivity/Inputs.lean`);
+`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback`;
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`,
@@ -103,7 +105,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Pull
 
-variable (hpc : PerfectLocality.PseudoCoherentPullbackInput B S hS)
 
 /-- Flat pullback preserves boundedness of cohomology (`Hⁱ(Lf^*E) ≅ f^*Hⁱ(E)`). -/
 theorem isBounded_pull_of_isFlat {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsFlatHom f)
@@ -116,16 +117,16 @@ theorem isBounded_pull_of_isFlat {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (h
     ⟨b, fun i hi => ((modulePullback B S hS f).map_isZero (hb i hi)).of_iso
       (Conservative.homologyPullIsoOfIsFlat f hf i E)⟩⟩
 
-include hpc in
 /-- Flat pullback preserves bounded pseudo-coherence (Stacks 08H4 for pseudo-coherence). -/
 theorem IsBoundedPseudoCoherent.pull {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsFlatHom f) {E : D B S hS X} (h : IsBoundedPseudoCoherent E) :
     IsBoundedPseudoCoherent ((pull f).obj E) :=
-  ⟨isBounded_pull_of_isFlat f hf h.1, hpc f E h.2⟩
+  ⟨isBounded_pull_of_isFlat f hf h.1,
+    AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback f E h.2⟩
 
-variable (hbr : Mates.PullTensorBraidingInput B S hS) (het : EtalePullbackSheafHomInput B S hS)
+variable (het : EtalePullbackSheafHomInput B S hS)
 
-include hpc hbr het in
+include het in
 /-- **Lemma 8.3, (1) ⇒ (3)**: derived reflexivity is preserved by pullback along an étale
 morphism. -/
 theorem IsDerivedReflexive.pull {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
@@ -134,12 +135,12 @@ theorem IsDerivedReflexive.pull {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   have hfl : IsFlatHom f := isFlat_of_isEtale B S hS hf
   have := h.isIso_reflexMap
   have : IsIso (sheafHomPullbackMap f E A) := het f hf _ _
-  exact ⟨(isIso_pull_map_reflexMap_iff hbr het f hf E A).1 inferInstance,
-    h.boundedPseudoCoherent.pull hpc f hfl,
-    (h.boundedPseudoCoherent_sheafHom.pull hpc f hfl).of_iso
+  exact ⟨(isIso_pull_map_reflexMap_iff het f hf E A).1 inferInstance,
+    h.boundedPseudoCoherent.pull f hfl,
+    (h.boundedPseudoCoherent_sheafHom.pull f hfl).of_iso
       (asIso (sheafHomPullbackMap f E A))⟩
 
-include hbr het in
+include het in
 /-- **Lemma 8.3, (4) ⇒ (1)**: for an étale surjective `s : Y ⟶ X`, `E ∈ D_qc(X)`,
 `A ∈ D^+_qc(X)`, and `E`, `R𝓗om(E, A)` bounded pseudo-coherent, if `Ls^*E` is derived
 `Ls^*A`-reflexive then `E` is derived `A`-reflexive (Lemma 2.14). -/
@@ -149,7 +150,7 @@ theorem isDerivedReflexive_of_pull {X Y : AlgebraicSpaces B S hS} (s : Y ⟶ X)
     (hDb : IsBoundedPseudoCoherent (sheafHomObj E A))
     (h : IsDerivedReflexive ((pull s).obj E) ((pull s).obj A)) : IsDerivedReflexive E A := by
   have := h.isIso_reflexMap
-  have hpull := (isIso_pull_map_reflexMap_iff hbr het s hs E A).2 inferInstance
+  have hpull := (isIso_pull_map_reflexMap_iff het s hs E A).2 inferInstance
   have hDD : Dqc X (sheafHomObj (sheafHomObj E A) A) :=
     sheafHomObj_mem_Dqc_of_isPseudoCoherent hDb.2 hA
   exact ⟨Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective s
@@ -161,10 +162,9 @@ end Pull
 /-! ### Lemma 8.3 -/
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (hbr : Mates.PullTensorBraidingInput B S hS) (het : EtalePullbackSheafHomInput B S hS)
-  (hpc : PerfectLocality.PseudoCoherentPullbackInput B S hS)
+  (het : EtalePullbackSheafHomInput B S hS)
 
-include hbr het hpc in
+include het in
 /-- **Lemma 8.3** (`lem:derived_reflexive_by_covers`), (1) ⟺ (3) ⟺ (4).  Let `X` be a Noetherian
 algebraic space and `E, A ∈ D^b_coh(X)` such that `E` and `R𝓗om(E, A)` are bounded pseudo-coherent.
 The following are equivalent:
@@ -184,12 +184,12 @@ theorem tfae_isDerivedReflexive_pull {X : AlgebraicSpaces B S hS} (hX : IsNoethe
         ∃ (U : BigFppfOver B S hS) (s : yonedaSpace B S hS U ⟶ X),
           IsEtale B S hS s.hom ∧ IsSurjective B S hS s.hom ∧
             IsDerivedReflexive ((pull s).obj E) ((pull s).obj A)] := by
-  tfae_have 1 → 2 := fun h U s hs => h.pull hpc hbr het s hs
+  tfae_have 1 → 2 := fun h U s hs => h.pull het s hs
   tfae_have 2 → 3 := fun h => by
     obtain ⟨U, s, -, hs, hsurj⟩ := RelPerfect.exists_affine_etale_chart X hX.1
     exact ⟨U, s, hs, hsurj, h U s hs⟩
   tfae_have 3 → 1 := fun ⟨U, s, hs, hsurj, h⟩ =>
-    isDerivedReflexive_of_pull hbr het s hs hsurj
+    isDerivedReflexive_of_pull het s hs hsurj
       (fun n => hE.1.2 n) ⟨hA.1.1.1, fun n => hA.1.2 n⟩ hEb hDb h
   tfae_finish
 
@@ -203,7 +203,7 @@ def IsDerivedReflexiveOfNonemptyIsoBidualStatement : Prop :=
       IsBoundedPseudoCoherent (sheafHomObj E A) →
         Nonempty (E ≅ sheafHomObj (sheafHomObj E A) A) → IsDerivedReflexive E A
 
-include hbr het hpc in
+include het in
 /-- **Lemma 8.3** (`lem:derived_reflexive_by_covers`), all four conditions, given (2) ⇒ (1)
 (`IsDerivedReflexiveOfNonemptyIsoBidualStatement`). -/
 theorem tfae_isDerivedReflexive_nonempty_iso_pull (h21 :
@@ -221,12 +221,12 @@ theorem tfae_isDerivedReflexive_nonempty_iso_pull (h21 :
             IsDerivedReflexive ((pull s).obj E) ((pull s).obj A)] := by
   tfae_have 1 → 2 := IsDerivedReflexive.nonempty_iso
   tfae_have 2 → 1 := h21 X hX E A hE hA hEb hDb
-  tfae_have 1 → 3 := fun h U s hs => h.pull hpc hbr het s hs
+  tfae_have 1 → 3 := fun h U s hs => h.pull het s hs
   tfae_have 3 → 4 := fun h => by
     obtain ⟨U, s, -, hs, hsurj⟩ := RelPerfect.exists_affine_etale_chart X hX.1
     exact ⟨U, s, hs, hsurj, h U s hs⟩
   tfae_have 4 → 1 := fun ⟨U, s, hs, hsurj, h⟩ =>
-    isDerivedReflexive_of_pull hbr het s hs hsurj
+    isDerivedReflexive_of_pull het s hs hsurj
       (fun n => hE.1.2 n) ⟨hA.1.1.1, fun n => hA.1.2 n⟩ hEb hDb h
   tfae_finish
 

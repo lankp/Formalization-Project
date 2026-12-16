@@ -9,6 +9,7 @@ import FourierMukai.Openness.Locus.RelativelyPerfect
 import FourierMukai.AlgebraicSpace.Points.Support
 import StacksFrontier.AlgebraicGeometry.Spaces.SupportClosedFiniteType
 import FourierMukai.AlgebraicSpace.Points.DerivedNakayamaDischarge
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Theorem 12.3: the loci as complements of images of supports
@@ -124,12 +125,11 @@ end Supports
 section Vanishing
 
 variable (h08IK : Tag08IKInput B S hS) (hft : CoherentFiniteTypeInput B S hS)
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (hN : ProperNoetherianInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u}))
   {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
 
-include h08IK h08H4 hN hZ in
+include h08IK hN hZ in
 /-- **`Lt₁^*C ≅ 0` iff `[x] ∉ f(Supp(C))`** (GL26's proof of Theorem 12.3,
 `thm:openness_for_equivalence_fullfaithful_dbcoh`: "the claim follows from [...] Lemma 2.9"): let
 `f : Y ⟶ S'` be proper, `C ∈ D_qc(Y)` pseudo-coherent and `x : Spec k ⟶ S'`, with
@@ -158,7 +158,8 @@ theorem isZero_pull_fst_iff (hf : IsProperHom f) {C : D B S hS Y} (hCq : Dqc Y C
       (isNoetherianSpace_space hZ x) (isProperHom_snd hf)
     have hEq := AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS
       (pullback.fst f x.hom) C hCq
-    have hEpc := h08H4 (pullback.fst f x.hom) C hCpc
+    have hEpc := AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback
+      (pullback.fst f x.hom) C hCpc
     refine isZero_of_supp_eq_empty ?_
     rw [(RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport) hZ _ hA _ hEq
       (dminusCoh_of_isPseudoCoherent h08IK hZ hA hEq hEpc).2]
@@ -192,12 +193,11 @@ end Vanishing
 section Loci
 
 variable (h08IK : Tag08IKInput B S hS) (hft : CoherentFiniteTypeInput B S hS)
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (hN : ProperNoetherianInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u}))
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-include h08IK hft h08H4 hN in
+include h08IK hft hN in
 /-- **The loci are the complements of the images of the supports of two cones** (GL26's proof
 of Theorem 12.3, `thm:openness_for_equivalence_fullfaithful_dbcoh`): let `f_i : Y_i ⟶ S'` be
 proper with `S'` Noetherian, and let `C_i ∈ D^b_coh(Y_i)` be such that for every
@@ -219,9 +219,9 @@ theorem loci_eq_compl_of_cones (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProper
       FMLocus f₁ f₂ K = (ptsMap f₁ '' Points.derivedFibreSupport Y₁ C₁ ∪
         ptsMap f₂ '' Points.derivedFibreSupport Y₂ C₂)ᶜ ∧
       IsOpen (FMLocus f₁ f₂ K) ∧ IsOpen (fmLocus f₁ f₂ K) := by
-  have hz₁ := isZero_pull_fst_iff h08IK h08H4 hN hZ f₁ hf₁
+  have hz₁ := isZero_pull_fst_iff h08IK hN hZ f₁ hf₁
     hC₁.1.2 hC₁.2
-  have hz₂ := isZero_pull_fst_iff h08IK h08H4 hN hZ f₂ hf₂
+  have hz₂ := isZero_pull_fst_iff h08IK hN hZ f₂ hf₂
     hC₂.1.2 hC₂.2
   have hc₁ := isClosed_image_derivedFibreSupport h08IK hft hN hZ f₁ hS' hf₁ hC₁
   have hc₂ := isClosed_image_derivedFibreSupport h08IK hft hN hZ f₂ hS' hf₂ hC₂

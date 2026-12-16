@@ -7,8 +7,9 @@ import FourierMukai.BaseChange.PullPush
 import FourierMukai.Mates.MonoidalPull
 import FourierMukai.RelativelyPerfect.Bounded
 import FourierMukai.AlgebraicSpace.Supported.Detecting
-import FourierMukai.Perfectness.Locality.Inputs
+import FourierMukai.AlgebraicSpace.Conservative.Flat
 import FourierMukai.Openness.Restriction
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # Derived pullback along an isomorphism; integral transforms of isomorphic spans
@@ -103,9 +104,10 @@ theorem dqc_pull_iso_iff (E : D B S hS Y) :
 
 /-- `Le^*` preserves `D^b_coh` (it is flat; Stacks 08H4). -/
 theorem dbCoh_pull_iso
-    (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS) {E : D B S hS Y}
+    {E : D B S hS Y}
     (h : DbCoh Y E) : DbCoh X ((pull e.hom).obj E) :=
-  ⟨RelPerfect.dbqc_pull_of_isFlat e.hom (isFlatHom_of_iso e) h.1, h08H4 e.hom E h.2⟩
+  ⟨RelPerfect.dbqc_pull_of_isFlat e.hom (isFlatHom_of_iso e) h.1,
+    AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback e.hom E h.2⟩
 
 end Iso
 

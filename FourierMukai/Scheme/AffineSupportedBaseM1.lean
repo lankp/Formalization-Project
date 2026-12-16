@@ -26,7 +26,8 @@ universe v u uC uD
 
 noncomputable section
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- Multiplication of scalars is functional as a derived endomorphism of the
 regular module. -/

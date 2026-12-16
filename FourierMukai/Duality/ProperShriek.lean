@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.Duality.Basic
 import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
 import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
+import StacksFrontier.AlgebraicGeometry.Spaces.SeparationCancellation
 
 /-!
 # GL26 Lemma 2.22 (`lem:neeman187`): `f^× ≅ f^!` for proper `f`, over algebraic spaces
@@ -43,8 +44,9 @@ Let `f = p ∘ j`, `j : Y ⟶ Y'` an open immersion and `p : Y' ⟶ X` proper.
 
 AxiomMath theorems only, as tagged inputs:
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`, `Tag0E55Input`,
-`Tag04NXInput`, and
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
+`AlgebraicGeometry.Space.isProper_of_comp_of_isSeparated`, and
 `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`,
 `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
 `AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`,
@@ -239,15 +241,15 @@ def pushQcPullQcAdj (hj : IsOpenImmersion B S hS j.hom)
     (Dqc U).fullyFaithfulι (Dqc X).fullyFaithfulι
     (ObjectProperty.liftCompιIso _ _ _).symm (ObjectProperty.liftCompιIso _ _ _).symm
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) (h0E55 : Tag0E55Input B S hS)
+variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
 variable {hZ} in
 /-- **`j^× ≅ Lj^*` on `D_qc`** for an open immersion `j` with closed image (uniqueness of right
 adjoints of `Rj_*`). -/
 def upperTimesIsoPullQc (hjq : IsQcqsHom hZ j) (hj : IsOpenImmersion B S hS j.hom)
     (hcl : IsClosed (Set.range (pointsMap B S hS U.1 j.hom))) :
-    upperTimes h0E55 j hjq ≅ pullQc j :=
-  (upperTimesAdj h0E55 j hjq).rightAdjointUniq
+    upperTimes j hjq ≅ pullQc j :=
+  (upperTimesAdj j hjq).rightAdjointUniq
     (pushQcPullQcAdj j hj hcl hjq.qc hjq.qs)
 
 end OpenClosed
@@ -256,15 +258,13 @@ end OpenClosed
 
 section Lemma222
 
-variable (h0E55 : Tag0E55Input B S hS)
-  (h04NX : Tag04NXInput B S hS)
 
 variable {hZ : B.Contains (⊤_ Scheme.{u})}
 
 /-- `f^×` depends on `f` only (transport along an equality of morphisms). -/
 def upperTimesCongr {X Y : AlgebraicSpaces B S hS} {f f' : X ⟶ Y} (h : f = f')
     (hf : IsQcqsHom hZ f) (hf' : IsQcqsHom hZ f') :
-    upperTimes h0E55 f hf ≅ upperTimes h0E55 f' hf' := by
+    upperTimes f hf ≅ upperTimes f' hf' := by
   subst h; exact Iso.refl _
 
 /-- **The isomorphism `f^× ≅ f^!` of Lemma 2.22** (`lem:neeman187`) for a proper `f : Y ⟶ X`,
@@ -275,14 +275,15 @@ proper by Stacks 04NX (2), so its image is closed). -/
 def upperTimesIsoUpperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsQcqsHom hZ f)
     (hfp : IsProper B S hS f.hom) (c : Compactification f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) :
-    upperTimes h0E55 f hf ≅ upperShriek h0E55 c hXqc hf.tgtQs :=
+    upperTimes f hf ≅ upperShriek c hXqc hf.tgtQs :=
   have hpq := c.isQcqsHom_p hXqc hf.tgtQs
   have hjp : IsProper B S hS (c.j.hom ≫ c.p.hom) := by
     have := c.fac
     rw [← this] at hfp
     exact hfp
   have hjprop : IsProper B S hS c.j.hom :=
-    h04NX Y.2 c.space.2 X.2 c.j.hom c.p.hom hjp c.isProper_p.1
+    AlgebraicGeometry.Space.isProper_of_comp_of_isSeparated B S hS Y.2 c.space.2 X.2 c.j.hom c.p.hom
+      hjp c.isProper_p.1
   have hcl : IsClosed (Set.range (pointsMap B S hS Y.1 c.j.hom)) :=
     (isClosedMap_pointsMap_of_pullback_fst_id B S hS c.j.hom
       (hjprop.2.2 _ c.space.2 (𝟙 _))).isClosed_range
@@ -291,22 +292,22 @@ def upperTimesIsoUpperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : 
       S hS) hZ c.space.2 hpq.srcQs hf.srcQc c.j.hom,
       isQuasiSeparated_of_isOpenImmersion c.j c.isOpenImmersion_j⟩
   have hjpq : IsQcqsHom hZ (c.j ≫ c.p) := by rw [c.fac]; exact hf
-  upperTimesCongr h0E55 c.fac.symm hf hjpq ≪≫
-    upperTimesCompIso h0E55 c.j c.p hjq hpq hjpq ≪≫
-    Functor.isoWhiskerLeft (upperTimes h0E55 c.p hpq)
-      (upperTimesIsoPullQc c.j h0E55 hjq
+  upperTimesCongr c.fac.symm hf hjpq ≪≫
+    upperTimesCompIso c.j c.p hjq hpq hjpq ≪≫
+    Functor.isoWhiskerLeft (upperTimes c.p hpq)
+      (upperTimesIsoPullQc c.j hjq
         c.isOpenImmersion_j hcl)
 
-include h04NX in
 /-- **Lemma 2.22** (`lem:neeman187`): let `f : Y ⟶ X` be a 1-morphism of `(Sp/S)_{Noeth,sep,fp}`.
 If `f` is proper, there is a natural isomorphism `f^× ≅ f^!` on `D_qc`, for `f^! = Lj^* ∘ p^×`
 defined by any Nagata compactification `f = p ∘ j`. -/
+@[paper GL26 "lem:neeman187"]
 theorem nonempty_upperTimes_iso_upperShriek_of_isProperHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶
     X} (hf : IsNoethSepFpHom hZ f)
     (hfp : Statements.IsProperHom f) (c : Compactification f) :
-    Nonempty (upperTimes h0E55 f hf.isQcqsHom ≅
-      upperShriek h0E55 c hf.noetherian_target.1 hf.noetherian_target.2.1) :=
-  ⟨upperTimesIsoUpperShriek h0E55 h04NX
+    Nonempty (upperTimes f hf.isQcqsHom ≅
+      upperShriek c hf.noetherian_target.1 hf.noetherian_target.2.1) :=
+  ⟨upperTimesIsoUpperShriek
     hf.isQcqsHom hfp c hf.noetherian_target.1⟩
 
 end Lemma222

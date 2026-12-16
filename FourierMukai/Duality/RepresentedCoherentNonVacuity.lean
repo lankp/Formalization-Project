@@ -8,6 +8,7 @@ import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
 import FourierMukai.AlgebraicSpace.Coherence.NonVacuity
 import FourierMukai.Duality.Projective
 import FourierMukai.Duality.ShriekCoherent
+import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsCompactGeneration
 
 /-!
 # Non-vacuity of `RepresentedCoherent.lean`, `Projective.lean` and `Lemma515.lean`

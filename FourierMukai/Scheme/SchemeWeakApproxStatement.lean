@@ -2,6 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.ForStacks.AlgebraicGeometry.Duality.DerivedPushforward.QuasicoherentWeakSerre
 import FourierMukai.Scheme.SchemeNeemanTransport
 import FourierMukai.Scheme.AffineNeemanEndpointM3
 import FourierMukai.Scheme.Inputs
@@ -11,15 +12,19 @@ import Mathlib.AlgebraicGeometry.Modules.Sheaf
 import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 import Mathlib.CategoryTheory.Triangulated.TStructure.Induced
 import Mathlib.Topology.Sets.Closeds
+import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowSerreImage
+import StacksFrontier.AlgebraicGeometry.ConormalAlgebra.RestrictIdealSheaf
+import StacksFrontier.Homology.PseudoCoherentRelative.TildeOpenImmersion
 
 /-!
 # The scheme statement of Neeman's weak approximability
 
 This file states Neeman, *Bounded t-structures on the category of perfect
 complexes*, Acta Math. 233 (2024), Theorem 3.2(iv), in the repository's
-all-sheaves model.  The category is `Dqc X`: the full subcategory of
-`Derived X` on complexes all of whose cohomology sheaves are quasicoherent.
-Its t-structure is induced by the canonical t-structure on `Derived X`, not by
+all-sheaves model.  The category is `D_qc(X)`: AxiomMath's full subcategory
+`DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent X.ringCatSheaf)` of
+`D(X) = DerivedCategory X.Modules` on complexes all of whose cohomology sheaves are
+quasicoherent.  Its t-structure is induced by the canonical t-structure on `D(X)`, not by
 an arbitrary transported t-structure.  Compactness is `IsCompactAb` in this
 full subcategory.
 
@@ -44,11 +49,13 @@ open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open AlgebraicGeometry
 open scoped AlgebraicGeometry ZeroObject
+open DerivedCategoryB (derivedCategoryB)
 
 universe v u w
 noncomputable section
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-! ## Standard truncations preserve cohomological inverse images -/
 
@@ -110,8 +117,8 @@ whose defining cohomology property contains a zero object. -/
 lemma cohomologyWithin_truncLE
     {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
     (P : ObjectProperty C) [P.IsClosedUnderIsomorphisms] [P.ContainsZero]
-    (X : DerivedCategory C) (hX : cohomologyWithin P X) (n : ℤ) :
-    cohomologyWithin P ((DerivedCategory.TStructure.t.truncLE n).obj X) := by
+    (X : DerivedCategory C) (hX : derivedCategoryB P X) (n : ℤ) :
+    derivedCategoryB P ((DerivedCategory.TStructure.t.truncLE n).obj X) := by
   intro i
   by_cases hi : n < i
   · exact P.prop_of_isZero (DerivedCategory.isZero_of_isLE _ n i hi)
@@ -126,8 +133,8 @@ whose defining cohomology property contains a zero object. -/
 lemma cohomologyWithin_truncGE
     {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
     (P : ObjectProperty C) [P.IsClosedUnderIsomorphisms] [P.ContainsZero]
-    (X : DerivedCategory C) (hX : cohomologyWithin P X) (n : ℤ) :
-    cohomologyWithin P ((DerivedCategory.TStructure.t.truncGE (n + 1)).obj X) := by
+    (X : DerivedCategory C) (hX : derivedCategoryB P X) (n : ℤ) :
+    derivedCategoryB P ((DerivedCategory.TStructure.t.truncGE (n + 1)).obj X) := by
   intro i
   by_cases hi : n < i
   · let _ := isIso_homology_truncGEπ_general X n i hi
@@ -142,8 +149,8 @@ t-structure whenever the defining property contains zero. -/
 theorem cohomologyWithin_hasInducedStandardTStructure
     {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{w} C]
     (P : ObjectProperty C) [P.IsClosedUnderIsomorphisms] [P.ContainsZero]
-    [(cohomologyWithin P).IsTriangulated] :
-    (cohomologyWithin P).HasInducedTStructure DerivedCategory.TStructure.t := by
+    [(derivedCategoryB P).IsTriangulated] :
+    (derivedCategoryB P).HasInducedTStructure DerivedCategory.TStructure.t := by
   apply ObjectProperty.HasInducedTStructure.mk'
   intro X hX n
   constructor
@@ -152,28 +159,20 @@ theorem cohomologyWithin_hasInducedStandardTStructure
 
 /-! ## The restricted standard t-structure on `D_qc(X)` -/
 
-/-- Quasicoherent cohomology is stable under standard truncation, so `Dqc X`
-inherits the canonical t-structure on `Derived X`. -/
+/-- Quasicoherent cohomology is stable under standard truncation, so `D_qc(X)`
+inherits the canonical t-structure on `D(X)`. -/
 noncomputable instance isDQCoh_hasInducedStandardTStructure (X : Scheme.{u}) :
-    (IsDQCoh X).HasInducedTStructure DerivedCategory.TStructure.t := by
-  let : (cohomologyWithin (quasiCoherent X)).IsTriangulated :=
-    SchemeNeemanAffineM5.isDQCohTriangulated01IE X
-  exact cohomologyWithin_hasInducedStandardTStructure (quasiCoherent X)
-
-/-- The restricted standard t-structure on the repository's model of
-`D_qc(X)`. -/
-noncomputable def dqcStandardTStructure (X : Scheme.{u}) : TStructure (Dqc X) :=
-  (IsDQCoh X).tStructure DerivedCategory.TStructure.t
-
-/-- Paper-strength weak approximation data on `Dqc X`, restricted to data
-whose t-structure is exactly the restricted standard t-structure. -/
-def DqcStandardPaperWeakApproximationData (X : Scheme.{u}) : Type (u + 1) :=
-  { W : PaperWeakApproximationData (Dqc X) // W.t = dqcStandardTStructure X }
-
-/-- The unsupported scheme-level predicate in Neeman's Theorem 3.2(iv).
-This uses zero detection, and compactness is in `Dqc X`, not in `Derived X`. -/
-def NeemanWeakApproximability (X : Scheme.{u}) : Prop :=
-  Nonempty (DqcStandardPaperWeakApproximationData X)
+    (derivedCategoryB (A := X.Modules)
+      (SheafOfModules.isQuasicoherent X.ringCatSheaf)).HasInducedTStructure
+        DerivedCategory.TStructure.t := by
+  have : ObjectProperty.IsClosedUnderIsomorphisms (C := X.Modules)
+      (SheafOfModules.isQuasicoherent X.ringCatSheaf) :=
+    inferInstanceAs (SheafOfModules.isQuasicoherent X.ringCatSheaf).IsClosedUnderIsomorphisms
+  have : ObjectProperty.ContainsZero (C := X.Modules)
+      (SheafOfModules.isQuasicoherent X.ringCatSheaf) :=
+    inferInstanceAs (SheafOfModules.isQuasicoherent X.ringCatSheaf).ContainsZero
+  exact cohomologyWithin_hasInducedStandardTStructure (C := X.Modules)
+    (SheafOfModules.isQuasicoherent X.ringCatSheaf)
 
 /-! ## Transport and object-property invariance -/
 
@@ -210,123 +209,6 @@ noncomputable def transportPaperWeakApproximationData (F : C ⥤ D)
 
 end TransportPaperData
 
-/-! ## Affine compatibility of transported and restricted standard t-structures -/
-
-/-- On an affine `Dqc` object, module cohomology of the inverse comparison is
-zero exactly when the corresponding sheaf cohomology is zero.  The proof uses
-the counit's cohomology isomorphism, exactness of `tilde`, and full faithfulness
-of `tilde` to reflect zero objects. -/
-lemma isZero_affine_inverse_homology_iff (A : CommRingCat.{u})
-    (I : AffineDerivedGammaInput A) (Y : Dqc (Spec A)) (n : ℤ) :
-    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).obj
-      ((affineRingDqcEquivalence A I).inverse.obj Y)) ↔
-    IsZero (cohomologySheaf Y.obj n) := by
-  let := I.tildeExact
-  let M : DerivedCategory (ModuleCat.{u} A) := I.RΓ.obj Y.obj
-  change IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).obj M) ↔ _
-  let eTilde :
-      (DerivedCategory.homologyFunctor (Spec A).Modules n).obj
-        ((affineDerivedTilde A).obj M) ≅
-      (tilde.functor A).obj
-        ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).obj M) :=
-    mapDerivedCategoryHomologyIso (tilde.functor A) M n
-  let : IsIso ((DerivedCategory.homologyFunctor (Spec A).Modules n).map
-      (I.adjunction.counit.app Y.obj)) :=
-    I.counit_cohomology Y.obj Y.property n
-  let eCounit :
-      (DerivedCategory.homologyFunctor (Spec A).Modules n).obj
-        ((affineDerivedTilde A).obj M) ≅ cohomologySheaf Y.obj n :=
-    asIso ((DerivedCategory.homologyFunctor (Spec A).Modules n).map
-      (I.adjunction.counit.app Y.obj))
-  constructor
-  · intro h
-    have h₁ : IsZero ((DerivedCategory.homologyFunctor (Spec A).Modules n).obj
-        ((affineDerivedTilde A).obj M)) :=
-      IsZero.of_iso ((tilde.functor A).map_isZero h) eTilde
-    exact IsZero.of_iso h₁ eCounit.symm
-  · intro h
-    apply IsZero.of_full_of_faithful_of_isZero (tilde.functor A)
-    have h₁ : IsZero ((DerivedCategory.homologyFunctor (Spec A).Modules n).obj
-        ((affineDerivedTilde A).obj M)) := IsZero.of_iso h eCounit
-    exact IsZero.of_iso h₁ eTilde.symm
-
-/-- The ring-standard t-structure transported by the affine comparison is the
-restricted standard t-structure on the all-sheaves `Dqc` model. -/
-theorem transportedStandardTStructure_eq_dqcStandard (A : CommRingCat.{u})
-    (I : AffineDerivedGammaInput A) :
-    SchemeNeemanAffineM5.transportedStandardTStructure A I =
-      dqcStandardTStructure (Spec A) := by
-  let eInv : (affineRingDqcEquivalence A I).functor.inv ≅
-      (affineRingDqcEquivalence A I).inverse :=
-    Iso.isoInverseOfIsoFunctor
-      (G := (affineRingDqcEquivalence A I).functor.asEquivalence)
-      (G' := affineRingDqcEquivalence A I) (Iso.refl _)
-  apply RelativeWeakApprox.TStructure.ext_le_zero
-  ext Y
-  unfold SchemeNeemanAffineM5.transportedStandardTStructure dqcStandardTStructure
-  rw [transportTStructure_le]
-  change (AffineD.standardTStructure A).le 0
-      ((affineRingDqcEquivalence A I).functor.inv.obj Y) ↔
-    DerivedCategory.TStructure.t.le 0 Y.obj
-  rw [TStructure.le_iff_isLE, TStructure.le_iff_isLE]
-  change DerivedCategory.IsLE ((affineRingDqcEquivalence A I).functor.inv.obj Y) 0 ↔
-    DerivedCategory.IsLE Y.obj 0
-  rw [DerivedCategory.isLE_iff, DerivedCategory.isLE_iff]
-  have hzero (i : ℤ) :
-      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj
-        ((affineRingDqcEquivalence A I).functor.inv.obj Y)) ↔
-      IsZero (cohomologySheaf Y.obj i) :=
-    ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).mapIso
-      (eInv.app Y)).isZero_iff.trans (isZero_affine_inverse_homology_iff A I Y i)
-  constructor
-  · intro h i hi
-    exact (hzero i).mp (h i hi)
-  · intro h i hi
-    exact (hzero i).mpr (h i hi)
-
-/-- The regular-module affine package with its t-structure normalized to the
-restricted standard t-structure.  Its arguments are exactly those of the
-landed large-Hom affine and comparison packages. -/
-noncomputable def regularModuleDqcStandardPaperData (A : CommRingCat.{u})
-    (I : AffineDerivedGammaInput A)
-    (hAc : IsCompactAb (ringObject A)) :
-    PaperWeakApproximationData (Dqc (Spec A)) := by
-  let W := transportPaperWeakApproximationData
-    (affineRingDqcEquivalence A I).functor
-    (AffineNeemanEndpointM3.regularModulePaperData A hAc)
-  exact
-    { G := W.G
-      t := dqcStandardTStructure (Spec A)
-      A := W.A
-      isWeakApproximationData.A_pos := W.A_pos
-      isWeakApproximationData.G_compact := W.G_compact
-      isWeakApproximationData.G_paperGenerates := W.G_paperGenerates
-      isWeakApproximationData.G_mem_le := by
-        rw [← transportedStandardTStructure_eq_dqcStandard A I]
-        exact W.G_mem_le
-      isWeakApproximationData.hom_vanishing := by
-        intro Y hY f
-        have hY' := hY
-        rw [← transportedStandardTStructure_eq_dqcStandard A I] at hY'
-        exact W.hom_vanishing hY' f
-      isWeakApproximationData.exists_triangle := by
-        intro Y hY
-        have hY' := hY
-        rw [← transportedStandardTStructure_eq_dqcStandard A I] at hY'
-        obtain ⟨E, D, f, g, h, hT, hE, hD⟩ := W.exists_triangle Y hY'
-        refine ⟨E, D, f, g, h, hT, hE, ?_⟩
-        rw [← transportedStandardTStructure_eq_dqcStandard A I]
-        exact hD }
-
-/-- The affine instance of the scheme-level statement, with no hidden input.
-`I` is the existing all-sheaves comparison and `hAc` is large-Hom compactness
-of the regular module; this is not asserted to be a ring-alone theorem. -/
-theorem regularModule_neemanWeakApproximability (A : CommRingCat.{u})
-    (I : AffineDerivedGammaInput A)
-    (hAc : IsCompactAb (ringObject A)) :
-    NeemanWeakApproximability (Spec A) :=
-  ⟨⟨regularModuleDqcStandardPaperData A I hAc, rfl⟩⟩
-
 /-! ## Cohomological support on a closed subset -/
 
 /-- Sheaves supported on `Z`: their restriction to the open complement is
@@ -336,11 +218,21 @@ abbrev SheafSupportedOn (X : Scheme.{u}) (Z : TopologicalSpace.Closeds X) :
   Functor.kernel
     (Scheme.Modules.restrictFunctor (AlgebraicGeometry.Scheme.Opens.ι (X := X) Z.compl))
 
+/-- The objects of `D(X)` all of whose cohomology sheaves are supported on `Z` form a strictly
+full subcategory: `SheafSupportedOn X Z` is a Serre class (the kernel of an exact functor), and
+AxiomMath's `DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms` applies. -/
+instance isClosedUnderIsomorphisms_derivedCategoryB_sheafSupportedOn
+    (X : Scheme.{u}) (Z : TopologicalSpace.Closeds X) :
+    (derivedCategoryB (SheafSupportedOn X Z)).IsClosedUnderIsomorphisms :=
+  DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms _
+    (WeakSerre.isWeakSerre_of_isWeakSerreClass _)
+
 /-- Objects of the repository's `D_qc,Z(X)` model: quasicoherent cohomology
 sheaves, each supported on `Z`. -/
 def IsDQCohSupported (X : Scheme.{u}) (Z : TopologicalSpace.Closeds X) :
-    ObjectProperty (Derived X) :=
-  IsDQCoh X ⊓ cohomologyWithin (SheafSupportedOn X Z)
+    ObjectProperty (DerivedCategory X.Modules) :=
+  derivedCategoryB (A := X.Modules) (SheafOfModules.isQuasicoherent X.ringCatSheaf) ⊓
+    derivedCategoryB (SheafSupportedOn X Z)
 
 /-- The full subcategory `D_qc,Z(X)` in the all-sheaves model. -/
 abbrev DqcSupported (X : Scheme.{u}) (Z : TopologicalSpace.Closeds X) : Type (u + 1) :=
@@ -352,8 +244,6 @@ is the kernel of an exact open-restriction functor. -/
 noncomputable instance isDQCohSupported_isTriangulated
     (X : Scheme.{u}) (Z : TopologicalSpace.Closeds X) :
     (IsDQCohSupported X Z).IsTriangulated := by
-  let : (IsDQCoh X).IsTriangulated :=
-    SchemeNeemanAffineM5.isDQCohTriangulated01IE X
   unfold IsDQCohSupported
   infer_instance
 
@@ -361,7 +251,7 @@ noncomputable instance isDQCohSupported_isTriangulated
 noncomputable instance isDQCohSupported_hasInducedStandardTStructure
     (X : Scheme.{u}) (Z : TopologicalSpace.Closeds X) :
     (IsDQCohSupported X Z).HasInducedTStructure DerivedCategory.TStructure.t := by
-  let : (cohomologyWithin (SheafSupportedOn X Z)).HasInducedTStructure
+  let : (derivedCategoryB (SheafSupportedOn X Z)).HasInducedTStructure
       DerivedCategory.TStructure.t :=
     cohomologyWithin_hasInducedStandardTStructure (SheafSupportedOn X Z)
   unfold IsDQCohSupported
@@ -399,9 +289,5 @@ end RelativeFM.SchemeWeakApproxStatementM1
 #print axioms RelativeFM.SchemeWeakApproxStatementM1.cohomologyWithin_hasInducedStandardTStructure
 #print axioms RelativeFM.SchemeWeakApproxStatementM1.isDQCoh_hasInducedStandardTStructure
 #print axioms RelativeFM.SchemeWeakApproxStatementM1.transportPaperWeakApproximationData
-#print axioms RelativeFM.SchemeWeakApproxStatementM1.isZero_affine_inverse_homology_iff
-#print axioms RelativeFM.SchemeWeakApproxStatementM1.transportedStandardTStructure_eq_dqcStandard
-#print axioms RelativeFM.SchemeWeakApproxStatementM1.regularModuleDqcStandardPaperData
-#print axioms RelativeFM.SchemeWeakApproxStatementM1.regularModule_neemanWeakApproximability
 #print axioms RelativeFM.SchemeWeakApproxStatementM1.isDQCohSupported_isTriangulated
 #print axioms RelativeFM.SchemeWeakApproxStatementM1.isDQCohSupported_hasInducedStandardTStructure

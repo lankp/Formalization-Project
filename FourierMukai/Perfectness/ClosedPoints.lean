@@ -33,7 +33,9 @@ Guisado Villalgordo–Lank (GL26), §3:
 * **Proposition 3.12** (`prop:perfectness`), the closed-point variants ⇒ (1)
   (`prop:perfectness4_some_closed`, `prop:perfectness4_any_closed` ⇒ `prop:perfectness1`):
   `perf_of_fibreBoundedSomeClosed`, `perf_of_fibreBoundedClosed`,
-  through GL26 Remark 3.11 (`rmk:topological_fact_for_stacks`, `exists_isClosedPt_mem_closure`);
+  through GL26 Remark 3.11 (`rmk:topological_fact_for_stacks`,
+  `RelativeFM.Spaces.Points.exists_isClosedPt_mem_closure`,
+  `FourierMukai/AlgebraicSpace/Points/ClosedPoints.lean`);
 * non-vacuity: `exists_dbCoh_pull_iff_forall_generalization_nonVacuity`.
 
 The algebra of steps 4–6 (Stacks 068W at a prime, base change of perfect complexes) is in the
@@ -60,9 +62,6 @@ in `FourierMukaiSpaces`/`FourierMukaiFull`.
 * `exists_chart_generalization`: GL26 Lemma 3.9, step 2 (Stacks 03JX, 03K2).
 * `exists_dbCoh_pull_iff_forall_generalization`: Lemma 3.9
   (`lem:pullback_is_perfect_iff_closed_pt`).
-* `compactSpace_pts`: `|X|` is compact for `X` quasi-compact: it is the image of `|U|` for an affine
-  étale presentation `U ⟶ X` …
-* `exists_isClosedPt_mem_closure`: GL26 Remark 3.11 (`rmk:topological_fact_for_stacks`).
 * `perf_of_fibreBoundedSomeClosed`: Proposition 3.12, closed-point variant ⇒ (1)
   (`prop:perfectness4_some_closed` ⇒ `prop:perfectness1`).
 * `perf_of_fibreBoundedClosed`: Proposition 3.12, the other closed-point variant ⇒ (1)
@@ -475,8 +474,8 @@ theorem exists_dbCoh_pull_iff_forall_generalization (hZ : B.Contains (⊤_ Schem
         ⟨hbv.2.choose, fun n hn => (isZero_homology_pull_chartRepresentative_iff U zv E hEq n).2
           (hbv.2.choose_spec n hn)⟩⟩
     have hdv : DbCoh _ ((pull (chartRepresentative U zv).hom).obj E) :=
-      (PerfectLocality.dbCoh_pull_iff_isBounded (pseudoCoherentPullback B S hS)
-        (tag08JL B S hS) _ E hpc).2 hxv
+      (PerfectLocality.dbCoh_pull_iff_isBounded
+        _ E hpc).2 hxv
     -- step 7: Lemma 3.8 at `q`
     exact (exists_dbCoh_pull_iff_forall_dbCoh_pull_unconditional q E hpc).1 ⟨_, by
       rw [← hzv]
@@ -485,38 +484,12 @@ theorem exists_dbCoh_pull_iff_forall_generalization (hZ : B.Contains (⊤_ Schem
     obtain ⟨i, hi⟩ := Points.exists_represents p
     exact ⟨i, hi, h p (subset_closure rfl) i hi⟩
 
-/-- `|X|` is compact for `X` quasi-compact: it is the image of `|U|` for an affine étale
-presentation `U ⟶ X` (AxiomMath's `exists_specFppfOver_surjective_etale_chart`,
-`continuous_pointsMap`). -/
-theorem compactSpace_pts {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1) :
-    CompactSpace (Pts X) := by
-  obtain ⟨A, _, hA, gA, φ, -, hφs⟩ := exists_specFppfOver_surjective_etale_chart B S hS X hXqc
-  let T := specFppfOver B S hS hA gA
-  have : CompactSpace ((BigFppfOver.toScheme B S hS).obj T) :=
-    inferInstanceAs (CompactSpace (Spec (CommRingCat.of A)))
-  have : CompactSpace (points B S hS (yoneda.obj T)) :=
-    (schemePointsHomeomorph B S hS T).symm.compactSpace
-  exact hφs.compactSpace (continuous_pointsMap B S hS φ.hom)
-
-/-- **GL26 Remark 3.11** (`rmk:topological_fact_for_stacks`): on a quasi-compact quasi-separated
-`X`, every point is a generalization of a closed point (Stacks 03I7, 03K3, 005E: AxiomMath's
-`isDecentSpace_of_isAbsolutelyQuasiSeparated`, `t0Space_points_of_isDecentSpace`, and Mathlib's
-`IsClosed.exists_closed_singleton`). -/
-theorem exists_isClosedPt_mem_closure (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (q : Pts X) : ∃ p : Pts X, IsClosedPt p ∧ p ∈ closure ({q} : Set (Pts X)) := by
-  have := compactSpace_pts hXqc
-  have : T0Space (Pts X) := t0Space_points_of_isDecentSpace B S hS X.2
-    (isDecentSpace_of_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hXqs)
-  obtain ⟨p, hp, hcl⟩ := isClosed_closure.exists_closed_singleton
-    (⟨q, subset_closure rfl⟩ : (closure ({q} : Set (Pts X))).Nonempty)
-  exact ⟨p, hcl, hp⟩
-
 /-- **Proposition 3.12, closed-point variant ⇒ (1)** (`prop:perfectness4_some_closed` ⇒
 `prop:perfectness1`), unconditional: for `X` quasi-compact quasi-separated and `E ∈ D^b_qc(X)`
 pseudo-coherent, if every closed point has a representative `i` with `Li^*E ∈ D^b_qc(Spec k)`,
 then `E` is perfect.  Every point `q` is a generalization of a closed point `p`
-(`exists_isClosedPt_mem_closure`), so Lemma 3.9 at `p` bounds the derived fibres at `q`, and
+(`Spaces.Points.exists_isClosedPt_mem_closure`), so Lemma 3.9 at `p` bounds the derived fibres at
+`q`, and
 (4) ⇒ (1) concludes (`perf_of_fibreBounded`). -/
 theorem perf_of_fibreBoundedSomeClosed (hZ : B.Contains (⊤_ Scheme.{u}))
     {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
@@ -524,9 +497,10 @@ theorem perf_of_fibreBoundedSomeClosed (hZ : B.Contains (⊤_ Scheme.{u}))
     (hpc : IsPseudoCoherent X E) (h : Perfectness.FibreBoundedSomeClosed X E) : Spaces.Perf X E :=
         by
   refine perf_of_fibreBounded hXqc hE hpc fun x => ?_
-  obtain ⟨p, hp, hpq⟩ := exists_isClosedPt_mem_closure hZ hXqc hXqs x.point
+  obtain ⟨p, hp, hpq⟩ := Spaces.Points.exists_isClosedPt_mem_closure hZ hXqc hXqs x.point
   obtain ⟨i, hi, hib⟩ := h p hp
-  have hic : DbCoh i.space ((pull i.hom).obj E) := ⟨hib, pseudoCoherentPullback B S hS i.hom E hpc⟩
+  have hic : DbCoh i.space ((pull i.hom).obj E) :=
+    ⟨hib, AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback i.hom E hpc⟩
   exact ((exists_dbCoh_pull_iff_forall_generalization hZ hXqc hXqs p E hE hpc).1 ⟨i, hi, hic⟩
       x.point hpq x
     rfl).1
@@ -544,7 +518,8 @@ theorem perf_of_fibreBoundedClosed (hZ : B.Contains (⊤_ Scheme.{u}))
 /-- **Non-vacuity of Lemma 3.9** (`lem:pullback_is_perfect_iff_closed_pt`) and of the closed-point
 variants of Proposition 3.12: a represented affine space `X = h_{T₀}` with a point `z` is
 quasi-compact and quasi-separated, has a closed point `p` (a specialization of `z`,
-`exists_isClosedPt_mem_closure`), and `E = 0` is in `D^b_qc(X)` and pseudo-coherent.  So all
+`Spaces.Points.exists_isClosedPt_mem_closure`), and `E = 0` is in `D^b_qc(X)` and pseudo-coherent.
+So all
 hypotheses of `exists_dbCoh_pull_iff_forall_generalization`, `perf_of_fibreBoundedSomeClosed` and
 `perf_of_fibreBoundedClosed` hold (e.g. for `T₀ = Spec k`, a field in the site). -/
 theorem exists_dbCoh_pull_iff_forall_generalization_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -559,7 +534,7 @@ theorem exists_dbCoh_pull_iff_forall_generalization_nonVacuity (hZ : B.Contains 
         (0 : D B S hS (Supported.representedSpace T₀)) := by
   obtain ⟨hqc, hqs, -, -⟩ :=
     Supported.nonVacuity_affine_univ hZ T₀ hT₀
-  obtain ⟨p, hp, -⟩ := exists_isClosedPt_mem_closure hZ hqc hqs
+  obtain ⟨p, hp, -⟩ := Spaces.Points.exists_isClosedPt_mem_closure hZ hqc hqs
     ((pointsEquivScheme B S hS T₀).symm z)
   exact ⟨hqc, hqs, ⟨p, hp⟩, Dbqc_of_isZero (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero
       _)⟩

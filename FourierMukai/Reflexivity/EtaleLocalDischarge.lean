@@ -289,9 +289,8 @@ theorem tfae_isDerivedReflexive_nonempty_iso_pull_unconditional (hZ : B.Contains
         ∃ (U : BigFppfOver B S hS) (s : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X),
           IsEtale B S hS s.hom ∧ IsSurjective B S hS s.hom ∧
             IsDerivedReflexive ((pull s).obj E) ((pull s).obj A)] :=
-  Reflexive.tfae_isDerivedReflexive_nonempty_iso_pull (hbr := pullTensorBraiding B S hS)
+  Reflexive.tfae_isDerivedReflexive_nonempty_iso_pull
     (het := Section6.etalePullbackSheafHom B S hS)
-    (hpc := pseudoCoherentPullback B S hS)
     (hZ := hZ) (isDerivedReflexive_of_nonempty_iso_bidual B S hS hZ) hX hE hA hEb hDb
 
 variable (B S hS) in

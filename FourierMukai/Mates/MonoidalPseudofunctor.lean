@@ -45,7 +45,8 @@ two variables, (2.4.3)) is `closedDeltaCategory_dqc` (`FourierMukai/Mates/DeltaM
 
 ## Inputs
 
-`Mates.PullTensorAssocInput`, `Mates.PullTensorCompInput`, `BaseChange.CompIsoAgreeInput`,
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp`, `BaseChange.CompIsoAgreeInput`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`.
@@ -100,7 +101,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  (hassoc : PullTensorAssocInput B S hS) (hcomp : PullTensorCompInput B S hS)
   (hA : CompIsoAgreeInput B S hS)
   {hZ : B.Contains (⊤_ Scheme.{u})}
 
@@ -110,19 +110,19 @@ abbrev adjQc {X Y : Sp B S hS hZ} (f : X ⟶ Y) :
     pullQc f.hom ⊣ pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs :=
   (dqcPullPushData hZ).adj f
 
-include hcomp hA in
+include hA in
 /-- **GL26 Lemma 2.13, monoidal (`L(𝟙)^* ≅ 𝟭`), on `D_qc`**: the unit isomorphism of
 `dqcPullPushData` is monoidal for `pullQcMonoidal` and the identity functor.  By the right unit law
 `pull_comp_id` at `𝟙`, `L(𝟙)^*` applied to it is `d_{𝟙,𝟙}⁻¹` followed by identifications, monoidal
 by `isMonoidal_pullComp_qc`; `L(𝟙)^* ≅ 𝟭` is faithful, so `isMonoidal_of_whiskerRight` applies. -/
 theorem isMonoidal_pullId_qc (Y : Sp B S hS hZ) :
     letI := monoidalDqc Y.obj
-    letI := pullQcMonoidal hassoc (𝟙 Y : Y ⟶ Y).hom
+    letI := pullQcMonoidal (𝟙 Y : Y ⟶ Y).hom
     NatTrans.IsMonoidal (F₁ := pullQc (𝟙 Y : Y ⟶ Y).hom) (F₂ := 𝟭 _)
       ((dqcPullPushData hZ).pullId Y).hom := by
   let := monoidalDqc Y.obj
-  let := pullQcMonoidal hassoc (𝟙 Y : Y ⟶ Y).hom
-  let := pullQcMonoidal hassoc (𝟙 Y ≫ 𝟙 Y : Y ⟶ Y).hom
+  let := pullQcMonoidal (𝟙 Y : Y ⟶ Y).hom
+  let := pullQcMonoidal (𝟙 Y ≫ 𝟙 Y : Y ⟶ Y).hom
   let F : (Dqc Y.obj).FullSubcategory ⥤ (Dqc Y.obj).FullSubcategory := pullQc
       (𝟙 Y : Y ⟶ Y).hom
   let e₁ : F ≅ 𝟭 _ := (dqcPullPushData hZ).pullId Y
@@ -130,9 +130,9 @@ theorem isMonoidal_pullId_qc (Y : Sp B S hS hZ) :
       (𝟙 Y) (𝟙 Y)
   have : F.Faithful := Functor.Faithful.of_iso e₁.symm
   have : NatTrans.IsMonoidal e₂.hom :=
-    isMonoidal_pullComp_qc hassoc hcomp hA (𝟙 Y) (𝟙 Y)
+    isMonoidal_pullComp_qc hA (𝟙 Y) (𝟙 Y)
   have hk : (𝟙 Y ≫ 𝟙 Y : Y ⟶ Y).hom = (𝟙 Y : Y ⟶ Y).hom := by rw [Category.comp_id]
-  have := isMonoidal_eqToHom_pullQc hassoc hk
+  have := isMonoidal_eqToHom_pullQc hk
   have hlaw : Functor.whiskerRight e₁.hom F =
       e₂.inv ≫ eqToHom (congrArg (fun k => pullQc k) hk) ≫ (Functor.leftUnitor F).inv := by
     rw [← cancel_epi e₂.hom, Iso.hom_inv_id_assoc]
@@ -142,7 +142,7 @@ theorem isMonoidal_pullId_qc (Y : Sp B S hS hZ) :
     infer_instance
   exact isMonoidal_of_whiskerRight F e₁.hom
 
-include hcomp hA in
+include hA in
 /-- **GL26 Lemma 2.13, monoidal (`R(𝟙)_* ≅ 𝟭`), on `D_qc`**: the unit isomorphism of `R(-)_*` of
 `dqcPullPushData` is monoidal for the lax monoidal structure of `R(𝟙)_*` as right adjoint
 (`Adjunction.rightAdjointLaxMonoidal`).  Its inverse is the conjugate of `L(𝟙)^* ≅ 𝟭` (`conj_id`),
@@ -150,16 +150,16 @@ monoidal by `isMonoidal_pullId_qc`, so this is doctrinal adjunction (`isMonoidal
 -/
 theorem isMonoidal_pushId_qc (Y : Sp B S hS hZ) :
     letI := monoidalDqc Y.obj
-    letI := pullQcMonoidal hassoc (𝟙 Y : Y ⟶ Y).hom
+    letI := pullQcMonoidal (𝟙 Y : Y ⟶ Y).hom
     letI := (adjQc (𝟙 Y)).rightAdjointLaxMonoidal
     NatTrans.IsMonoidal
         (F₁ := pushQc (𝟙 Y : Y ⟶ Y).hom (isQcqsHom (𝟙 Y)).qc (isQcqsHom (𝟙 Y)).qs)
       (F₂ := 𝟭 _) ((dqcPullPushData hZ).pushId Y).hom := by
   let := monoidalDqc Y.obj
-  let := pullQcMonoidal hassoc (𝟙 Y : Y ⟶ Y).hom
+  let := pullQcMonoidal (𝟙 Y : Y ⟶ Y).hom
   let := (adjQc (𝟙 Y)).rightAdjointLaxMonoidal
   let e : pullQc (𝟙 Y : Y ⟶ Y).hom ≅ 𝟭 _ := (dqcPullPushData hZ).pullId Y
-  have : NatTrans.IsMonoidal e.hom := isMonoidal_pullId_qc hassoc hcomp hA Y
+  have : NatTrans.IsMonoidal e.hom := isMonoidal_pullId_qc hA Y
   let c : pushQc (𝟙 Y : Y ⟶ Y).hom (isQcqsHom (𝟙 Y)).qc (isQcqsHom (𝟙 Y)).qs ≅ 𝟭 _ :=
     (dqcPullPushData hZ).pushId Y
   have : NatTrans.IsMonoidal c.inv := by
@@ -169,7 +169,7 @@ theorem isMonoidal_pushId_qc (Y : Sp B S hS hZ) :
   have : NatTrans.IsMonoidal c.symm.hom := this
   exact (inferInstance : NatTrans.IsMonoidal c.symm.inv)
 
-include hcomp hA in
+include hA in
 /-- **GL26 Lemma 2.13, monoidal (`c_{f,g}`), on `D_qc`**: the composition isomorphism
 `R(f ≫ g)_* ≅ Rf_* ⋙ Rg_*` of `dqcPullPushData` (Stacks 0D6E) is monoidal for the lax monoidal
 structures of the right adjoints (`Adjunction.rightAdjointLaxMonoidal`, whose tensorator is the
@@ -179,9 +179,9 @@ doctrinal adjunction (`isMonoidal_conjugateEquiv`). -/
 theorem isMonoidal_pushComp_qc {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z) :
     letI := monoidalDqc X.obj; letI := monoidalDqc Y.obj
     letI := monoidalDqc Z.obj
-    letI := pullQcMonoidal hassoc f.hom
-    letI := pullQcMonoidal hassoc g.hom
-    letI := pullQcMonoidal hassoc (f ≫ g).hom
+    letI := pullQcMonoidal f.hom
+    letI := pullQcMonoidal g.hom
+    letI := pullQcMonoidal (f ≫ g).hom
     letI := (adjQc f).rightAdjointLaxMonoidal
     letI := (adjQc g).rightAdjointLaxMonoidal
     letI := (adjQc (f ≫ g)).rightAdjointLaxMonoidal
@@ -192,20 +192,20 @@ theorem isMonoidal_pushComp_qc {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z
       ((dqcPullPushData hZ).pushComp f g).hom := by
   let := monoidalDqc X.obj; let := monoidalDqc Y.obj
   let := monoidalDqc Z.obj
-  let := pullQcMonoidal hassoc f.hom
-  let := pullQcMonoidal hassoc g.hom
-  let := pullQcMonoidal hassoc (f ≫ g).hom
+  let := pullQcMonoidal f.hom
+  let := pullQcMonoidal g.hom
+  let := pullQcMonoidal (f ≫ g).hom
   let := (adjQc f).rightAdjointLaxMonoidal
   let := (adjQc g).rightAdjointLaxMonoidal
   let := (adjQc (f ≫ g)).rightAdjointLaxMonoidal
   let e : pullQc (f ≫ g).hom ≅ pullQc g.hom ⋙ pullQc f.hom :=
     (dqcPullPushData hZ).pullComp f g
-  have : NatTrans.IsMonoidal e.hom := isMonoidal_pullComp_qc hassoc hcomp hA f g
+  have : NatTrans.IsMonoidal e.hom := isMonoidal_pullComp_qc hA f g
   rw [← (dqcPullPushData hZ).conj_comp_inv f g]
   exact isMonoidal_conjugateEquiv (adjQc (f ≫ g))
     ((adjQc g).comp (adjQc f)) e.inv
 
-include hcomp hA in
+include hA in
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), **the monoidal pseudofunctor clauses**: for
 `dqcPullPushData` on `Sp`, with `Lf^*` monoidal by Stacks 07A4 (`pullQcMonoidal`) and `Rf_*` lax
 monoidal as its right adjoint (`Adjunction.rightAdjointLaxMonoidal`, tensorator the relative cup
@@ -220,21 +220,21 @@ product of Stacks 0B6C):
 theorem dqcPullPushData_isMonoidal :
     (∀ Y : Sp B S hS hZ,
       letI := monoidalDqc Y.obj
-      letI := pullQcMonoidal hassoc (𝟙 Y : Y ⟶ Y).hom
+      letI := pullQcMonoidal (𝟙 Y : Y ⟶ Y).hom
       NatTrans.IsMonoidal (F₁ := pullQc (𝟙 Y : Y ⟶ Y).hom) (F₂ := 𝟭 _)
         ((dqcPullPushData hZ).pullId Y).hom) ∧
     (∀ {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z),
       letI := monoidalDqc X.obj; letI := monoidalDqc Y.obj
       letI := monoidalDqc Z.obj
-      letI := pullQcMonoidal hassoc f.hom
-      letI := pullQcMonoidal hassoc g.hom
-      letI := pullQcMonoidal hassoc (f ≫ g).hom
+      letI := pullQcMonoidal f.hom
+      letI := pullQcMonoidal g.hom
+      letI := pullQcMonoidal (f ≫ g).hom
       NatTrans.IsMonoidal (F₁ := pullQc (f ≫ g).hom)
         (F₂ := pullQc g.hom ⋙ pullQc f.hom)
         ((dqcPullPushData hZ).pullComp f g).hom) ∧
     (∀ Y : Sp B S hS hZ,
       letI := monoidalDqc Y.obj
-      letI := pullQcMonoidal hassoc (𝟙 Y : Y ⟶ Y).hom
+      letI := pullQcMonoidal (𝟙 Y : Y ⟶ Y).hom
       letI := (adjQc (𝟙 Y)).rightAdjointLaxMonoidal
       NatTrans.IsMonoidal
           (F₁ := pushQc (𝟙 Y : Y ⟶ Y).hom (isQcqsHom (𝟙 Y)).qc (isQcqsHom (𝟙 Y)).qs)
@@ -242,9 +242,9 @@ theorem dqcPullPushData_isMonoidal :
     (∀ {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z),
       letI := monoidalDqc X.obj; letI := monoidalDqc Y.obj
       letI := monoidalDqc Z.obj
-      letI := pullQcMonoidal hassoc f.hom
-      letI := pullQcMonoidal hassoc g.hom
-      letI := pullQcMonoidal hassoc (f ≫ g).hom
+      letI := pullQcMonoidal f.hom
+      letI := pullQcMonoidal g.hom
+      letI := pullQcMonoidal (f ≫ g).hom
       letI := (adjQc f).rightAdjointLaxMonoidal
       letI := (adjQc g).rightAdjointLaxMonoidal
       letI := (adjQc (f ≫ g)).rightAdjointLaxMonoidal
@@ -255,16 +255,16 @@ theorem dqcPullPushData_isMonoidal :
         ((dqcPullPushData hZ).pushComp f g).hom) ∧
     (∀ {X Y : Sp B S hS hZ} (f : X ⟶ Y),
       letI := monoidalDqc X.obj; letI := monoidalDqc Y.obj
-      letI := pullQcMonoidal hassoc f.hom
+      letI := pullQcMonoidal f.hom
       letI := (adjQc f).rightAdjointLaxMonoidal
       (adjQc f).IsMonoidal) :=
-  ⟨isMonoidal_pullId_qc hassoc hcomp hA,
-    isMonoidal_pullComp_qc hassoc hcomp hA,
-    isMonoidal_pushId_qc hassoc hcomp hA,
-    isMonoidal_pushComp_qc hassoc hcomp hA,
+  ⟨isMonoidal_pullId_qc hA,
+    isMonoidal_pullComp_qc hA,
+    isMonoidal_pushId_qc hA,
+    isMonoidal_pushComp_qc hA,
     fun {X Y} f => by
       let := monoidalDqc X.obj; let := monoidalDqc Y.obj
-      let := pullQcMonoidal hassoc f.hom
+      let := pullQcMonoidal f.hom
       exact inferInstance⟩
 
 end RelativeFM.Spaces.Mates

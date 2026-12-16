@@ -96,6 +96,29 @@ def reflexMap (E A : D B S hS X) : E ⟶ sheafHomObj (sheafHomObj E A) A :=
   (tensorSheafHomAdj (sheafHomObj E A)).homEquiv E A
     ((braid E (sheafHomObj E A)).hom ≫ evalMap E A)
 
+/-- **Remark 8.2**: the canonical morphism `E ⟶ R𝓗om(R𝓗om(E, A), A)` is the image of the identity
+of `R𝓗om(E, A)` under the bijections
+`Hom(R𝓗om(E, A), R𝓗om(E, A)) ≅ Hom(R𝓗om(E, A) ⊗^L E, A) ≅ Hom(E ⊗^L R𝓗om(E, A), A)
+≅ Hom(E, R𝓗om(R𝓗om(E, A), A))` given by the adjunctions `- ⊗^L E ⊣ R𝓗om(E, -)` and
+`- ⊗^L R𝓗om(E, A) ⊣ R𝓗om(R𝓗om(E, A), -)` and the symmetry of `⊗^L`.  The comparison with
+[AIL11, Definition 1.3.1] is bibliographic.
+
+Source statement: \Cref{def:homologically_reflexive} is an analog of
+\cite[Definition 1.3.1]{Avramov/Iyengar/Lipman:2011}. For convenience, we recall that the canonical
+morphism is obtained via the following sequence of adjunctions:
+$\operatorname{Hom}(\mathbb{R}\mathcal{H}om(E, A), \mathbb{R}\mathcal{H}om(E, A)) \cong
+\operatorname{Hom}(\mathbb{R}\mathcal{H}om(E, A) \otimes^{\mathbf{L}} E, A) \cong
+\operatorname{Hom}(E \otimes^{\mathbf{L}} \mathbb{R}\mathcal{H}om(E, A), A) \cong
+\operatorname{Hom}(E, \mathbb{R}\mathcal{H}om(\mathbb{R}\mathcal{H}om(E, A), A))$. Take the morphism
+obtained from the identity of $\mathbb{R}\mathcal{H}om(E, A)$. -/
+@[paper GL26 "8.2"]
+theorem reflexMap_eq_homEquiv (E A : D B S hS X) :
+    reflexMap E A = (tensorSheafHomAdj (sheafHomObj E A)).homEquiv E A
+      ((braid E (sheafHomObj E A)).hom ≫
+        ((tensorSheafHomAdj E).homEquiv (sheafHomObj E A) A).symm (𝟙 _)) := by
+  simp only [reflexMap, evalMap, Adjunction.homEquiv_counit, CategoryTheory.Functor.map_id,
+    Category.id_comp]
+
 /-- The transpose of the canonical morphism is the symmetry followed by the evaluation. -/
 theorem homEquiv_symm_reflexMap (E A : D B S hS X) :
     ((tensorSheafHomAdj (sheafHomObj E A)).homEquiv E A).symm (reflexMap E A) =

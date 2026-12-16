@@ -269,4 +269,14 @@ theorem dbqc_of_isRelativelyPerfect (hO : QuasiPerfect.StructureSheafQcohInput B
       (smallEtaleDerivedTensorProduct B S hS Y).unitIso E)
     (hE.2 _ (Perfectness.dbqc_unitD hO X))
 
+/-- **Remark 5.2**, with the input that `𝒪_Y ∈ D_qc(Y)`: `f` is quasi-perfect iff `𝒪_Y` is
+`f`-quasi-perfect, since `𝒪_Y ⊗^L P ≅ P` (`BoxGeneration.leftUnitIso`). -/
+theorem isQuasiPerfectHom_iff_isQuasiPerfect_unitD
+    (hO : QuasiPerfect.StructureSheafQcohInput B S hS) {Y X : AlgebraicSpaces B S hS}
+    (f : Y ⟶ X) : IsQuasiPerfectHom f ↔ IsQuasiPerfect f (BoxGeneration.unitD Y) :=
+  ⟨fun h ↦ ⟨hO (X := Y.1) (hX := Y.2), fun P hP ↦
+      RingedSite.IsPerfect.of_iso _ (h P hP) ((push f).mapIso (BoxGeneration.leftUnitIso P).symm)⟩,
+    fun h P hP ↦
+      RingedSite.IsPerfect.of_iso _ (h.2 P hP) ((push f).mapIso (BoxGeneration.leftUnitIso P))⟩
+
 end RelativeFM.Spaces.RelPerfect

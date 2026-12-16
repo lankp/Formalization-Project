@@ -101,11 +101,6 @@ moved there from `FourierMukaiSpaces.lean` in wave A; each must report only `pro
 #print axioms
   RelativeFM.Spaces.BoxGeneration.isCompactGeneratorQc_boxObj_of_factorization_nonVacuity
 #print axioms RelativeFM.Spaces.BoxGeneration.isZero_of_orthogonal_box_unit_iff_nonVacuity
-#print axioms RelativeFM.Spaces.Perfectness.AffinePushforwardLEInput
-#print axioms RelativeFM.Spaces.Perfectness.PushforwardGEInput
-#print axioms RelativeFM.Spaces.Perfectness.Tag068VInput
-#print axioms RelativeFM.Spaces.Perfectness.PerfectTensorGEInput
-#print axioms RelativeFM.Spaces.Perfectness.PerfectTensorLEInput
 #print axioms RelativeFM.Spaces.Perfectness.isAffineHom_representative
 #print axioms RelativeFM.Spaces.Perfectness.dbqc_push_of_isAffineHom
 #print axioms RelativeFM.Spaces.Perfectness.isLE_of_isLE_push
@@ -1055,8 +1050,6 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.LP26.satisfiesPaperWA_of_forall_isZero
 #print axioms RelativeFM.Spaces.LP26.satisfiesWA_of_isEmpty
 #print axioms RelativeFM.Spaces.LP26.satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity
-#print axioms RelativeFM.Spaces.Duality.Tag0E55Input
-#print axioms RelativeFM.Spaces.Duality.Tag04NXInput
 #print axioms RelativeFM.Spaces.Duality.IsNoethSepFpHom
 #print axioms RelativeFM.Spaces.Duality.Compactification
 #print axioms RelativeFM.Spaces.Duality.upperTimes
@@ -1169,7 +1162,6 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.Mates.isIso_upperTimesXi_of_torIndep
 #print axioms RelativeFM.Spaces.Mates.isPullback_and_torIndep_vert_comp
 #print axioms RelativeFM.Spaces.Mates.beta_vert_comp_qc
-#print axioms RelativeFM.Spaces.Mates.TorIndepOfIsIsoThetaStatement
 #print axioms RelativeFM.Spaces.Mates.isPullback_and_torIndep_and_beta_vert_comp
 #print axioms RelativeFM.Spaces.Mates.nonempty_sp
 #print axioms RelativeFM.Spaces.Mates.isIso_theta_of_isEtale_id
@@ -1178,10 +1170,7 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.Mates.torIndependent_of_affine
 #print axioms RelativeFM.Spaces.Mates.algebra_torIndependent_of_flat
 #print axioms RelativeFM.Spaces.Mates.torIndep_of_affine_chart_diagram
-#print axioms RelativeFM.Spaces.Mates.EssentialDensityStatement
 #print axioms RelativeFM.Spaces.Mates.thetaIsoAtStructure_of_isIso
-#print axioms RelativeFM.Spaces.Mates.AffineLipmanStatement
-#print axioms RelativeFM.Spaces.Mates.ChartsStatement
 #print axioms RelativeFM.Spaces.Mates.chartData_id
 #print axioms RelativeFM.Spaces.Mates.chartData_id_affine
 #print axioms RelativeFM.Spaces.Mates.torIndep_of_isIso_theta_of_chartData
@@ -1296,6 +1285,13 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.Mates.pullQcMonoidal_δ_hom
 #print axioms
   RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero
+#print axioms RelativeFM.Spaces.Reflexive.reflexMap_eq_homEquiv
+#print axioms RelativeFM.SpacesVerified.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect
+#print axioms RelativeFM.Spaces.RelPerfect.isQuasiPerfectHom_iff_isQuasiPerfect_unitD
+#print axioms RelativeFM.SpacesVerified.isQuasiPerfectHom_iff_isQuasiPerfect_unitD
+#print axioms RelativeFM.SpacesVerified.dbCoh_of_isEquivalenceOn_transformOver
+#print axioms RelativeFM.Spaces.Equivalences.isEquivalenceOn_transformOver_tfae
+#print axioms RelativeFM.SpacesVerified.isEquivalenceOn_transformOver_tfae
 -- Parts of an elementary distinguished square
 -- (`FourierMukai/WeakApproximability/AlgebraicSpace/ElementaryDistinguishedSquare.lean`)
 #print axioms RelativeFM.Spaces.LP26.edsEtaleSpace

@@ -63,7 +63,7 @@ lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class1	after stage 4	
 lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class2	after stage 4	Lemma 3.8: tagged in Perfectness
 lem:pullback_is_perfect_iff_closed_pt1	after stage 4	Lemma 3.9: tagged in Perfectness
 lem:pullback_is_perfect_iff_closed_pt2	after stage 4	Lemma 3.9: tagged in Perfectness
-rmk:topological_fact_for_stacks	open	Remark 3.11: no declaration carries the statement as printed
+rmk:topological_fact_for_stacks	after stage 1	Remark 3.11: tagged in AlgebraicSpace
 prop:perfectness1	after stage 4	Proposition 3.12: tagged in Perfectness
 prop:perfectness2	after stage 4	Proposition 3.12: tagged in Perfectness
 prop:perfectness3	after stage 4	Proposition 3.12: tagged in Perfectness
@@ -73,7 +73,7 @@ prop:perfectness4_any_closed	after stage 4	Proposition 3.12: tagged in Perfectne
 prop:perfectness4_some_closed	after stage 4	Proposition 3.12: tagged in Perfectness
 prop:perfectness5	after stage 4	Proposition 3.12: tagged in Perfectness
 prop:perfectness6	after stage 4	Proposition 3.12: tagged in Perfectness
-rmk:relative_perfects1	open	Remark 4.2: no declaration carries the statement as printed
+rmk:relative_perfects1	after stage 5	Remark 4.2: tagged in RelativelyPerfect
 rmk:relative_perfects2	nothing to state	Remark 4.2 (2): commentary on the definition
 rmk:relative_perfects3	open	Remark 4.2: no declaration carries the statement as printed
 rmk:relative_perfects4	open	Remark 4.2: no declaration carries the statement as printed
@@ -83,7 +83,7 @@ prop:relative_perfect_smooth_locality_ascent	after stage 5	Proposition 4.5: tagg
 prop:relative_perfect_smooth_locality_descent	after stage 5	Proposition 4.6: tagged in RelativelyPerfect
 cor:smooth_locally_f_perfect_implies_f_perfect	after stage 5	Corollary 4.7: tagged in RelativelyPerfect
 thm:relative_perf_iff_smooth_locally	after stage 5	Theorem 4.8: tagged in RelativelyPerfect
-rmk:quasi-perfect_morphisms	open	Remark 5.2: no declaration carries the statement as printed
+rmk:quasi-perfect_morphisms	after stage 5	Remark 5.2: tagged in RelativelyPerfect
 lem:quasi-perfect_bounded	after stage 5	Lemma 5.3: tagged in RelativelyQuasiPerfect
 lem:neeman2023cor5_10	after stage 5	Lemma 5.4: tagged in RelativelyQuasiPerfect
 5.5	nothing to state	Remark 5.5: bibliographic
@@ -93,17 +93,17 @@ ex:relative_perfect_and_quasi_do_not_coincide	open	Example 5.8: no declaration c
 lem:neeman23lem5_3	after stage 5	Lemma 5.9: tagged in RelativelyQuasiPerfect
 lem:Ballard_relative_perf_implies_dual_is_such	after stage 5	Lemma 5.10: tagged in RelativelyQuasiPerfect
 lem:f-quasi-perfect_via_small_coproducts	after stage 5	Lemma 5.11: tagged in RelativelyQuasiPerfect
-prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor	after stage 5	Proposition 5.12: tagged in RelativelyQuasiPerfect, with parts (RelativelyQuasiPerfect/UpperShriekPullbackDischarge.lean); a corollary under the printed hypotheses is missing
+prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor	after stage 5	Proposition 5.12: tagged in RelativelyQuasiPerfect
 lem:zero_iff_pushforward_zero	after stage 5	Lemma 5.13: tagged in RelativelyQuasiPerfect
 lem:upper_shriek_preserves_Dplusqc	after stage 5	Lemma 5.14: tagged in RelativelyQuasiPerfect
 lem:upper_shriek_coherent_cohomology	after stage 4	Lemma 5.15: tagged in Duality
 prop:ballard_quasi_perfect_involution	after stage 5	Proposition 5.16: tagged in RelativelyQuasiPerfect
-5.17	open	Remark 5.17: no declaration carries the statement as printed
+5.17	after stage 5	Remark 5.17: tagged in Reflexivity (with Lemma 8.5)
 thm:adjoint_dqc_for_f-quasi-perfect	after stage 5	Theorem 5.18: tagged in RelativelyQuasiPerfect
 lem:boundedness_via_coaisle1	after stage 6	Lemma 6.1: tagged in BaseChange
 lem:boundedness_via_coaisle2	after stage 6	Lemma 6.1: tagged in BaseChange
 prop:stacky_all_coincide	after stage 6	Proposition 6.2: tagged in BaseChange
-rem:pseudocoherent_kernel_inducing_equiv_is_bounded	open	Remark 6.3: no declaration carries the statement as printed
+rem:pseudocoherent_kernel_inducing_equiv_is_bounded	after stage 7	Remark 6.3: tagged in Invariance
 lem:perfectness_via_coherence	after stage 6	Lemma 6.5: tagged in BaseChange
 6.6	nothing to state	Remark 6.6: bibliographic
 lem:perfect_locus_open	after stage 4	Lemma 6.7: tagged in Perfectness
@@ -131,10 +131,10 @@ def:left_upper_star_lower_star_bc	after stage 4	Lemma-Definition 7.13: tagged in
 def:right_upper_star_lower_star_bc	after stage 4	Lemma-Definition 7.13: tagged in Mates
 def:upper_star_upper_cross_bc1	after stage 4	Lemma-Definition 7.15: tagged in Mates
 def:upper_star_upper_cross_bc2	after stage 4	Lemma-Definition 7.15: tagged in Mates
-7.16	open	Remark 7.16: no declaration carries the statement as printed
+7.16	after stage 6	Remark 7.16: tagged in BaseChange
 lem:upper_star_lower_star_pastes_horizontally	after stage 4	Lemma 7.17: tagged in Mates
 lem:lower_star_upper_cross_pastes_horizontally	after stage 4	Lemma 7.17: tagged in Mates
-rem:hor_pasting_bc1	open	Remark 7.18: no declaration carries the statement as printed
+rem:hor_pasting_bc1	after stage 4	Remark 7.18: tagged in Mates (with Lemma 7.17)
 rem:hor_pasting_bc2	open	Remark 7.18: the abstract setting is tagged (PullPushData.theta_horiz_comp, Mates/ThetaPasting.lean); the instance on D_qc needs the third tier, and the vocabulary follows stage 4
 lem:etale_presen_bc	after stage 4	Lemma 7.19: tagged in Mates
 lem:characterize_tor-independence1	after stage 4	Lemma 7.20: tagged in Mates
@@ -142,14 +142,14 @@ lem:characterize_tor-independence2	after stage 4	Lemma 7.20: tagged in Mates
 lem:characterize_tor-independence3	after stage 4	Lemma 7.20: tagged in Mates
 lem:tor-independence_pastes	after stage 4	Lemma 7.21: tagged in Mates
 lem:upper_star_upper_cross_pastes_horizontally	after stage 4	Lemma 7.21: tagged in Mates
-rem:hor_pasting_beta1	open	Remark 7.22: no declaration carries the statement as printed
+rem:hor_pasting_beta1	after stage 4	Remark 7.22: tagged in Mates (with Lemma 7.21)
 rem:hor_pasting_beta2	open	Remark 7.22: the abstract setting is tagged (PullPushData.beta_horiz_comp, Mates/BetaPasting.lean); the instance on D_qc needs the third tier, and the vocabulary follows stage 4
 rem:abstract_nonsense_for_base_change1	after stage 4	Remark 7.23 (1): PullPushData.tfae_conj, stated once PullPushData is in Defs.lean
 rem:abstract_nonsense_for_base_change2	definition	Remark 7.23 (2): the structure AdjointTriple
-rem:abstract_nonsense_for_base_change3	definition	Remark 7.23 (3): the structure AdjointTriple	existence and uniqueness of the triple stay open
+rem:abstract_nonsense_for_base_change3	after stage 4	Remark 7.23 (3): the structure AdjointTriple; existence and uniqueness: AdjointTriple.existsUnique_isAdjointTriple_of_pull, existsUnique_isAdjointTriple_of_push, stated once PullPushData is in Defs.lean
 rem:abstract_nonsense_for_base_change4	definition	Remark 7.23 (4): AdjointTriple.dual
 rem:abstract_nonsense_for_base_change6	after stage 4	Remark 7.23 (6): AdjointTriple.dual_theta, dual_xi, dual_beta, stated once PullPushData and θ, ξ, β are in Defs.lean
-8.2	open	Remark 8.2: no declaration carries the statement as printed
+8.2	after stage 5	Remark 8.2: tagged in Reflexivity
 lem:derived_reflexive_by_covers1	after stage 5	Lemma 8.3: tagged in Reflexivity
 lem:derived_reflexive_by_covers2	after stage 5	Lemma 8.3: tagged in Reflexivity
 lem:derived_reflexive_by_covers3	after stage 5	Lemma 8.3: tagged in Reflexivity
@@ -166,15 +166,15 @@ prop:left_adjoint_pullback	after stage 6	Proposition 9.6: tagged in BaseChange
 lem:fm_cube_pullback_natural_isomorphism	after stage 6	Lemma 10.1: tagged in BaseChange
 lem:integral_transform_is_morphism_of_adjoints	after stage 7	Lemma 10.2: tagged in BaseChange, Equivalence
 10.3	nothing to state	Remark 10.3: bibliographic
-10.4	open	Remark 10.4: no declaration carries the statement as printed
+10.4	after stage 7	Remark 10.4: tagged in BaseChange (with Lemma 10.2)
 prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms	after stage 7	Proposition 10.5: tagged in Equivalence
 remark_10_6_bergh_schnurer	nothing to state	Remark 10.6, the comparison with [Bergh–Schnürer 2020, Proposition 4.9]: commentary
 rem:ff_descent	open	Remark 10.7: no declaration carries the statement as printed
-10.8	open	Remark 10.8: no declaration carries the statement as printed
+10.8	after stage 6	Remark 10.8: tagged in BaseChange
 lem:equivalences_induced1	after stage 7	Lemma 10.9: tagged in Equivalence
 lem:equivalences_induced2	after stage 7	Lemma 10.9: tagged in Equivalence
 lem:equivalences_induced3	after stage 7	Lemma 10.9: tagged in Equivalence
-10.10	open	Remark 10.10: no declaration carries the statement as printed
+10.10	after stage 7	Remark 10.10: tagged in Invariance
 prop:descent1	after stage 7	Proposition 10.11: tagged in Equivalence, Openness
 prop:descent2_closed	after stage 7	Proposition 10.11: tagged in Equivalence, Openness
 prop:ascending	after stage 7	Proposition 10.12: tagged in Equivalence

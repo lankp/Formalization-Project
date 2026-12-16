@@ -59,6 +59,11 @@ qcqs algebraic spaces; the condition is the same. -/
 def IsQuasiPerfect (f : Y ⟶ X) (E : D B S hS Y) : Prop :=
   Dqc Y E ∧ ∀ P : D B S hS Y, Perf Y P → Perf X ((push f).obj (tensorObj E P))
 
+/-- A morphism `f : Y ⟶ X` is *quasi-perfect* (Lipman–Neeman; GL26 Remark 5.2) if `Rf_*` sends
+perfect complexes to perfect complexes. -/
+def IsQuasiPerfectHom (f : Y ⟶ X) : Prop :=
+  ∀ P : D B S hS Y, Perf Y P → Perf X ((push f).obj P)
+
 /-- The `f`-perfect objects, as a property of objects of `D(Y)`. -/
 abbrev relativelyPerfect (f : Y ⟶ X) : ObjectProperty (D B S hS Y) :=
   fun E => IsRelativelyPerfect f E

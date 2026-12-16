@@ -9,7 +9,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
 # Tagged AxiomMath inputs: Tor independent base change (Stacks 08IR, 08IP)
 
 Three tagged AxiomMath inputs on Tor independence of algebraic spaces, used by GL26 §7.2
-(`sec:base_change_morphisms`, through `FourierMukai/Mates/Inputs.lean`, which imports this module)
+(`sec:base_change_morphisms`, `FourierMukai/Mates/`)
 and by LP26 Lemma 5.7 (`lem:qcqs_open_pushforward`,
 `FourierMukai/WeakApproximability/AlgebraicSpace/OpenPushforward.lean`).  Conventions of
 `FourierMukai/AlgebraicSpace/DqcFunctors.lean` (CLAUDE.md rule 2, `results/STACKS_POLICY.md`): each
@@ -32,7 +32,7 @@ Tor independence of two algebraic spaces over a third (Stacks 08IP) is AxiomMath
 `AlgebraicGeometry.Space.TorIndependent`
 (module `StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence`).  The three inputs live in
 their own module, importing only that definition and `FourierMukai/BaseChange/Inputs.lean`, so that
-they can be used without the other imports of `FourierMukai/Mates/Inputs.lean`.  They keep the
+they can be used without the AxiomMath modules imported by `FourierMukai/Mates/`.  They keep the
 namespace `RelativeFM.Spaces.Mates`.
 
 **Spelling.**  As in `FourierMukai/BaseChange/Inputs.lean`: `smallEtaleDerivedModuleBaseChangeMap B

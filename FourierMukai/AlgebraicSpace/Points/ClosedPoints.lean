@@ -18,6 +18,8 @@ spaces*:
   (Stacks 0A4G, AxiomMath's
   `spectralSpace_points_of_isQuasiCompactSpace_isAbsolutelyQuasiSeparated`), hence quasi-compact
   and T₀, and Mathlib's `IsClosed.exists_closed_singleton` applies.
+* `exists_isClosedPt_mem_closure`: **Remark 3.11** (`rmk:topological_fact_for_stacks`), every
+  point of a quasi-compact quasi-separated algebraic space is a generalization of a closed point.
 * `isQuasiAffineHom_of_isAffineHom`: an affine morphism (Stacks 03WF) is quasi-affine.
 * `Representative.isQuasiAffineHom_hom`: a morphism `Spec k ⟶ X` from the spectrum of a field to
   a quasi-separated algebraic space is affine (**Stacks 09TF**, AxiomMath's
@@ -56,6 +58,34 @@ theorem exists_isClosedPt_of_isClosed {hZ : B.Contains (⊤_ Scheme.{u})}
     spectralSpace_points_of_isQuasiCompactSpace_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hX.1
       hX.2.1
   exact hZc.exists_closed_singleton hne
+
+/-- **Remark 3.11** (`rmk:topological_fact_for_stacks`): on a quasi-compact quasi-separated
+algebraic space `X`, every point is a generalization of a closed point.  `|X|` is a spectral space
+(Stacks 0A4G, AxiomMath's
+`spectralSpace_points_of_isQuasiCompactSpace_isAbsolutelyQuasiSeparated`), hence quasi-compact
+and T₀, and the closure of a point contains a closed point (Mathlib's
+`IsClosed.exists_closed_singleton`).  The hypothesis on `X` is the one of Proposition 3.12, where
+the remark is used.
+
+Source statement: By
+\cite[\href{https://stacks.math.columbia.edu/tag/03I7}{Tag 03I7}]{StacksProject}, a quasi-separated
+algebraic space is decent. Moreover,
+\cite[\href{https://stacks.math.columbia.edu/tag/03K3}{Tag 03K3}]{StacksProject} shows that a decent
+algebraic space has a Kolmogorov underlying topological space. Also, from
+\cite[\href{https://stacks.math.columbia.edu/tag/005E}{Tag 005E}]{StacksProject}, any nonempty
+quasi-compact Kolmogorov topological space contains a closed point. Hence, any $p\in |X|$ is the
+generalization of a closed point $p^\prime \in |X|$. -/
+@[paper GL26 "rmk:topological_fact_for_stacks"]
+theorem exists_isClosedPt_mem_closure (hZ : B.Contains (⊤_ Scheme.{u}))
+    {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (q : Pts X) :
+    ∃ p : Pts X, IsClosedPt p ∧ p ∈ closure ({q} : Set (Pts X)) := by
+  have : SpectralSpace (Pts X) :=
+    spectralSpace_points_of_isQuasiCompactSpace_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hXqc
+      hXqs
+  obtain ⟨p, hp, hcl⟩ := isClosed_closure.exists_closed_singleton
+    (⟨q, subset_closure rfl⟩ : (closure ({q} : Set (Pts X))).Nonempty)
+  exact ⟨p, hcl, hp⟩
 
 /-! ### Field-valued points are quasi-affine (Stacks 09TF) -/
 

@@ -70,15 +70,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})}
 
-/-- **`f^! = Lj^* ∘ p^× : D_qc(X) ⥤ D_qc(Y)`**, unconditionally, for a Nagata compactification
-`c : f = p ∘ j` of `f : Y ⟶ X`, `X` quasi-compact and quasi-separated
-(`Spaces.Duality.upperShriek` with the inputs proved). -/
-abbrev upperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    (Spaces.Dqc X).FullSubcategory ⥤ (Spaces.Dqc Y).FullSubcategory :=
-  Spaces.Duality.upperShriek (tag0E55 B S hS)
-    c hXqc hXqs
-
 /-- `Lj^*(A ⊗^L B) ≅ Lj^*A ⊗^L Lj^*B` on `D_qc`, as bifunctors (Stacks 07A4, AxiomMath's
 `smallEtaleDerivedPullbackTensorIso`, restricted to the full subcategories). -/
 def pullTensorIso {X Y : AlgebraicSpaces B S hS} (j : Y ⟶ X) :

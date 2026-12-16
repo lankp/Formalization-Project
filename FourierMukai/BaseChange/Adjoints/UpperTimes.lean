@@ -95,8 +95,9 @@ Noetherian.
 ## Inputs
 
 AxiomMath theorems: `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `Duality.Tag0E55Input`,
-`Mates.Tag08IRInput`, `BaseChange.CompIsoAgreeInput`, `Mates.TorIndependentOfFlatInput`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`, `Mates.Tag08IRInput`,
+`BaseChange.CompIsoAgreeInput`, `Mates.TorIndependentOfFlatInput`,
 `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`,
 `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`,
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
@@ -129,7 +130,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})}
 
-variable (h0E55 : Duality.Tag0E55Input B S hS)
 
 /-- **The `^*`-`^×` base change map** `β_□ : L(q')^* p^× ⟶ (p')^× Lq^*` (Stacks 0E5D; GL26
 Lemma-Definition 7.15, `def:upper_star_upper_cross_bc`) of a fibered square of quasi-compact
@@ -138,10 +138,10 @@ quasi-separated algebraic spaces with invertible `^*`-`_*` base change map `θ_�
 abbrev upperTimesBeta {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'}
     {q' : X' ⟶ X} (sq : IsPullback q'.hom p'.hom p.hom q.hom)
     (_hθ : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq))) :
-    upperTimes h0E55 p ⋙ (dqcPullPushData hZ).pull q' ⟶
-      (dqcPullPushData hZ).pull q ⋙ upperTimes h0E55 p' :=
+    upperTimes p ⋙ (dqcPullPushData hZ).pull q' ⟶
+      (dqcPullPushData hZ).pull q ⋙ upperTimes p' :=
   (dqcPullPushData hZ).beta (commSq_of_isPullback sq)
-    (upperTimesAdj h0E55 p) (upperTimesAdj h0E55 p')
+    (upperTimesAdj p) (upperTimesAdj p')
 
 /-- **Base change of `f^×` along étale charts** (GL26 Lemma 2.23, `lem:neeman188`, second part,
 case (1), in the form used by Lemma 9.1): for every base change `f_T : Y_T ⟶ T` of `f` to a
@@ -154,7 +154,7 @@ def EtaleChartBaseChange {Y X : Sp B S hS hZ} (f : Y ⟶ X) : Prop :=
     IsNoetherian B S hS hZ T.obj.1 → IsAffineSpace B S hS U.obj.1 → IsEtale B S hS v.hom.hom →
     ∀ (sq : IsPullback v'.hom fU.hom fT.hom v.hom)
       (hθ : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq)))
-      (E : (Dqc T.obj).FullSubcategory), IsIso ((upperTimesBeta h0E55 sq hθ).app E)
+      (E : (Dqc T.obj).FullSubcategory), IsIso ((upperTimesBeta sq hθ).app E)
 
 /-- **Base change of `f^×` between affine bases** (Stacks 0E5I (1), in the form used by
 Lemma 9.1): for every base change `f_U : Y_U ⟶ U` of `f` to an affine scheme `U` and every
@@ -167,7 +167,7 @@ def AffineBaseChange {Y X : Sp B S hS hZ} (f : Y ⟶ X) : Prop :=
     IsAffineSpace B S hS U.obj.1 → IsAffineSpace B S hS W.obj.1 →
     ∀ (sq : IsPullback c'.hom fW.hom fU.hom c.hom)
       (hθ : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq)))
-      (E : (Dqc U.obj).FullSubcategory), IsIso ((upperTimesBeta h0E55 sq hθ).app E)
+      (E : (Dqc U.obj).FullSubcategory), IsIso ((upperTimesBeta sq hθ).app E)
 
 /-! ### Fibre products in `Sp` -/
 
@@ -241,11 +241,11 @@ theorem isIso_upperTimesBeta_app_of_etaleChartBaseChange {Y X X' Y' : Sp B S hS 
     X' ⟶ X}
     {f' : Y' ⟶ X'} {g' : Y' ⟶ Y} (sq : IsPullback g'.hom f'.hom f.hom g.hom)
     (hXN : IsNoetherian B S hS hZ X.obj.1) (hX'N : IsNoetherian B S hS hZ X'.obj.1)
-    (hfl : IsFlat B S hS f.hom.hom) (hét : EtaleChartBaseChange h0E55 f)
-    (haff : AffineBaseChange h0E55 f)
+    (hfl : IsFlat B S hS f.hom.hom) (hét : EtaleChartBaseChange f)
+    (haff : AffineBaseChange f)
     (hθ : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq)))
     (E : (Dqc X.obj).FullSubcategory) :
-    IsIso ((upperTimesBeta h0E55 sq hθ).app E) := by
+    IsIso ((upperTimesBeta sq hθ).app E) := by
   -- an affine étale chart `s : U ⟶ X`
   obtain ⟨U₀, s₀, hU₀, hs₀, hs₀surj⟩ := exists_affine_etale_chart X.obj X.property.1
   let U : Sp B S hS hZ := ⟨yonedaSpace B S hS U₀,
@@ -310,8 +310,8 @@ theorem isIso_upperTimesBeta_app_of_etaleChartBaseChange {Y X X' Y' : Sp B S hS 
     isSurjective_of_isPullback B S hS sq₁.flip htsurj
   exact (dqcPullPushData hZ).isIso_beta_app_of_cube (commSq_of_isPullback sq)
     (commSq_of_isPullback sq₁) (commSq_of_isPullback sq₂) (commSq_of_isPullback sq₃) htop hbot
-    (upperTimesAdj h0E55 f) (upperTimesAdj h0E55 f')
-    (upperTimesAdj h0E55 b) (upperTimesAdj h0E55 fW) E
+    (upperTimesAdj f) (upperTimesAdj f')
+    (upperTimesAdj b) (upperTimesAdj fW) E
     (hét (𝟙 X) (𝟙 Y) f s s₁ b (IsPullback.id_horiz f.hom) hXN
       (isAffineSpace_yoneda B S hS U₀ hU₀) hs₀ sq₂ hθ₂ E)
     (hét g g' f' t t' fW sq hX'N (isAffineSpace_yoneda B S hS W₀ hW₀) htét sq₁ hθ₁ _)
@@ -329,17 +329,17 @@ theorem isIso_upperTimesBeta_app_of_etaleChartBaseChange_of_iso {Y X X' Y' : Sp 
     X} {g : X' ⟶ X}
     {f' : Y' ⟶ X'} {g' : Y' ⟶ Y} (sq : IsPullback g'.hom f'.hom f.hom g.hom)
     (hXN : IsNoetherian B S hS hZ X.obj.1) (hX'N : IsNoetherian B S hS hZ X'.obj.1)
-    (hfl : IsFlat B S hS f.hom.hom) (hét : EtaleChartBaseChange h0E55 f)
-    (haff : AffineBaseChange h0E55 f)
+    (hfl : IsFlat B S hS f.hom.hom) (hét : EtaleChartBaseChange f)
+    (haff : AffineBaseChange f)
     (hθ : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq)))
     {F : (Dqc X.obj).FullSubcategory ⥤ (Dqc Y.obj).FullSubcategory}
     {F' : (Dqc X'.obj).FullSubcategory ⥤ (Dqc Y'.obj).FullSubcategory}
-    (e : upperTimes h0E55 f ≅ F) (e' : upperTimes h0E55 f' ≅ F')
+    (e : upperTimes f ≅ F) (e' : upperTimes f' ≅ F')
     (E : (Dqc X.obj).FullSubcategory) :
     IsIso (((dqcPullPushData hZ).pull g').map (e.inv.app E) ≫
-      (upperTimesBeta h0E55 sq hθ).app E ≫
+      (upperTimesBeta sq hθ).app E ≫
         e'.hom.app (((dqcPullPushData hZ).pull g).obj E)) := by
-  have h := isIso_upperTimesBeta_app_of_etaleChartBaseChange h0E55 h08IR hA hTF
+  have h := isIso_upperTimesBeta_app_of_etaleChartBaseChange h08IR hA hTF
       sq hXN
     hX'N hfl hét haff hθ E
   exact @IsIso.comp_isIso _ _ _ _ _ _ _

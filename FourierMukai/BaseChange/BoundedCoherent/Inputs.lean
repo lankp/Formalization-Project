@@ -4,10 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Statements.Notions
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
-import FourierMukai.Perfectness.Locality.Inputs
+import FourierMukai.AlgebraicSpace.Conservative.Flat
+import FourierMukai.BaseChange.PullPush
 import FourierMukai.RelativelyQuasiPerfect.Inputs
 import FourierMukai.BaseChange.Properness.Inputs
-import FourierMukai.Mates.Inputs
+import FourierMukai.Mates.TensorBraiding
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentModules
 import StacksFrontier.AlgebraicGeometry.Spaces.Properness.ProperSupport
 import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
@@ -33,7 +34,7 @@ AxiomMath commit `f56a316`.)
 
 The other inputs used by `FourierMukai/BaseChange/BoundedCoherent/` are already in the tree:
 `Properness.Tag08GKInput` (Stacks 08GK), `Mates.TorIndependentOfFlatInput` (08IP, flat case;
-`FourierMukai/Mates/Inputs.lean`), `Properness.ProperFiniteTypeSupportInput` (0CZD),
+`FourierMukai/BaseChange/TorIndependence.lean`), `Properness.ProperFiniteTypeSupportInput` (0CZD),
 `Properness.CoherentFiniteTypeInput` and `Properness.PerfectTensorPseudoCoherentInput` (09J9 (2))
 (`FourierMukai/BaseChange/Properness/Inputs.lean`);
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
@@ -50,10 +51,11 @@ The other inputs used by `FourierMukai/BaseChange/BoundedCoherent/` are already 
 `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`,
 `AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint`,
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`;
-`PerfectLocality.PseudoCoherentPullbackInput` (`FourierMukai/Perfectness/Locality/Inputs.lean`);
+`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback` (AxiomMath);
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`
-(`FourierMukai/AlgebraicSpace/DqcFunctors.lean`); `Perfectness.PerfectTensorGEInput`,
-`Perfectness.PerfectTensorLEInput` (`FourierMukai/Perfectness/Inputs.lean`);
+(`FourierMukai/AlgebraicSpace/DqcFunctors.lean`);
+`AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect`,
+`AlgebraicGeometry.Space.exists_isLE_smallEtaleDerivedTensor_of_isPerfect_of_isLE` (AxiomMath);
 `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`,
 `AlgebraicGeometry.Space.exists_isPerfect_generator_of_supported`,
 `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`

@@ -4,7 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.AlgebraicSpace.Supported.Preferred
 import FourierMukai.RelativelyQuasiPerfect.Inputs
-import FourierMukai.Perfectness.Inputs
+import FourierMukai.Statements.Notions
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.AffineArtinian
+import StacksFrontier.AlgebraicGeometry.Spaces.Limits.DescendingFiniteTypeLimitImage
+import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullbackBounded
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 
 /-!

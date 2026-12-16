@@ -57,14 +57,17 @@ AxiomMath theorems only, as tagged inputs already in the tree: those of Lemma 5.
 (`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `Tag0E55Input`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
 `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
 `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`,
 `AlgebraicGeometry.Space.exists_isPerfect_generator_of_supported`,
 `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`,
 `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`) and of
-`isIso_tensorComparisonQc_of_perf` (`Mates.PullTensorAssocInput`, `Mates.PullTensorBraidingInput`,
-`Mates.TensorHomDiagonalPerfectInput`,
+`isIso_tensorComparisonQc_of_perf`
+(`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`,
+`AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `BaseChange.Tag08INInput`, `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`). The
 dévissage is an AxiomMath theorem of the `FourierMukaiSpaces` closure
@@ -95,7 +98,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h0E55 : Tag0E55Input B S hS)
 
 section Shifts
 
@@ -187,15 +189,14 @@ end TensorQc
 
 section Canonical
 
-variable (hassoc : Mates.PullTensorAssocInput B S hS)
-  (hbraid : Mates.PullTensorBraidingInput B S hS)
+variable
   (h08IN : BaseChange.Tag08INInput B S hS)
 variable {hZ} {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
   {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q) (E : (Dqc Y).FullSubcategory)
 
 /-- `𝐑𝓗om(E, f^×(-)) : D_qc(X) ⥤ D_qc(Y)`. -/
 abbrev rhomUpper : (Dqc X).FullSubcategory ⥤ (Dqc Y).FullSubcategory :=
-  upperTimes h0E55 f hf ⋙ qcHom adjY E
+  upperTimes f hf ⋙ qcHom adjY E
 
 section Structure
 
@@ -204,17 +205,17 @@ variable [(Dqc X).IsTriangulated] [(Dqc Y).IsTriangulated]
 /-- `𝐑𝓗om(E, f^×(-))` commutes with the shifts: the structure induced, as a right adjoint, from
 that of `Rf_*(- ⊗^L E)` (Mathlib's `Adjunction.rightAdjointCommShift`). -/
 @[instance_reducible]
-def rhomUpperCommShift : (rhomUpper h0E55 f hf adjY E).CommShift ℤ :=
-  (pushTensorQcHomAdj h0E55 f hf adjY E).rightAdjointCommShift ℤ
+def rhomUpperCommShift : (rhomUpper f hf adjY E).CommShift ℤ :=
+  (pushTensorQcHomAdj f hf adjY E).rightAdjointCommShift ℤ
 
 /-- `𝐑𝓗om(E, f^×(-))` is triangulated, as the right adjoint of the triangulated `Rf_*(- ⊗^L E)`
 (Mathlib's `Adjunction.isTriangulated_rightAdjoint`). -/
 theorem rhomUpper_isTriangulated :
-    letI := rhomUpperCommShift h0E55 f hf adjY E
-    (rhomUpper h0E55 f hf adjY E).IsTriangulated := by
-  let := rhomUpperCommShift h0E55 f hf adjY E
-  have := (pushTensorQcHomAdj h0E55 f hf adjY E).commShift_of_leftAdjoint ℤ
-  exact (pushTensorQcHomAdj h0E55 f hf adjY E).isTriangulated_rightAdjoint
+    letI := rhomUpperCommShift f hf adjY E
+    (rhomUpper f hf adjY E).IsTriangulated := by
+  let := rhomUpperCommShift f hf adjY E
+  have := (pushTensorQcHomAdj f hf adjY E).commShift_of_leftAdjoint ℤ
+  exact (pushTensorQcHomAdj f hf adjY E).isTriangulated_rightAdjoint
 
 end Structure
 
@@ -230,17 +231,17 @@ coproducts and it is invertible at every shift of a compact weak generator `P` o
 invertible. -/
 theorem isIso_tensorComparisonQcNatTrans_of_generator (G : (Dqc X).FullSubcategory)
     [∀ J : Type u, PreservesColimitsOfShape (Discrete J)
-      (pullQc f ⋙ tensorQc ((qcHom adjY E).obj ((upperTimes h0E55 f hf).obj G)))]
+      (pullQc f ⋙ tensorQc ((qcHom adjY E).obj ((upperTimes f hf).obj G)))]
     [∀ J : Type u, PreservesColimitsOfShape (Discrete J)
-      (tensorQc G ⋙ upperTimes h0E55 f hf ⋙ qcHom adjY E)]
+      (tensorQc G ⋙ upperTimes f hf ⋙ qcHom adjY E)]
     (P : (Dqc X).FullSubcategory) (hPc : IsCompactObject.{u} P)
     (hgen : (ObjectProperty.singleton P).IsWeakTriangulatedGenerator)
-    (hτ : ∀ n : ℤ, IsIso ((tensorComparisonQcNatTrans hassoc hbraid h08IN f h0E55
+    (hτ : ∀ n : ℤ, IsIso ((tensorComparisonQcNatTrans h08IN f
       hf adjY E G).app (P⟦n⟧))) :
-    IsIso (tensorComparisonQcNatTrans hassoc hbraid h08IN f h0E55 hf adjY E
+    IsIso (tensorComparisonQcNatTrans h08IN f hf adjY E
       G) := by
-  let := rhomUpperCommShift h0E55 f hf adjY E
-  have := rhomUpper_isTriangulated h0E55 f hf adjY E
+  let := rhomUpperCommShift f hf adjY E
+  have := rhomUpper_isTriangulated f hf adjY E
   have heq : ObjectProperty.ofObj (fun _ : PUnit.{u + 1} => P) = ObjectProperty.singleton P := by
     ext K
     simp [ObjectProperty.ofObj_iff]
@@ -249,10 +250,10 @@ theorem isIso_tensorComparisonQcNatTrans_of_generator (G : (Dqc X).FullSubcatego
         IsZero K := by
     rw [heq]
     exact hgen
-  have : ∀ K, IsIso ((tensorComparisonQcNatTrans hassoc hbraid h08IN f h0E55
+  have : ∀ K, IsIso ((tensorComparisonQcNatTrans h08IN f
       hf adjY E G).app K) := fun K =>
     StacksDraft.CompactDevissage.isIso_app_of_isCompactlyGenerated_of_forall_shift_of_locallySmall
-      (tensorComparisonQcNatTrans hassoc hbraid h08IN f h0E55 hf adjY E G)
+      (tensorComparisonQcNatTrans h08IN f hf adjY E G)
       (fun _ : PUnit.{u + 1} => P) (fun _ => hPc) hgen' (fun _ n => hτ n) K
   exact NatIso.isIso_of_isIso_app _
 
@@ -266,13 +267,11 @@ section Main
 
 open RelativeFM.Spaces.BoxGeneration RelativeFM.Spaces.Supported RelativeWeakApprox
 
-variable (hassoc : Mates.PullTensorAssocInput B S hS)
-  (hbraid : Mates.PullTensorBraidingInput B S hS)
-  (h08IN : BaseChange.Tag08INInput B S hS) (hT : Mates.TensorHomDiagonalPerfectInput B S hS)
+variable
+  (h08IN : BaseChange.Tag08INInput B S hS)
 
 set_option maxRecDepth 8000 in
 variable {hZ} in
-include hT in
 /-- **Proposition 5.12**
 (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`).  Let
 `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces (`IsQcqsHom`, `X`
@@ -286,7 +285,7 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect {Y X : AlgebraicSpace
     (hXqc : IsQuasiCompactSpace B S hS X.1) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory}
     (adjY : (Dqc Y).ι ⊣ Q) {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj) (G : (Dqc X).FullSubcategory) :
-    IsIso (tensorComparisonQcNatTrans hassoc hbraid h08IN f h0E55 hf adjY E
+    IsIso (tensorComparisonQcNatTrans h08IN f hf adjY E
       G) := by
   have := Dqc_isTriangulated X
   have := Dqc_isTriangulated Y
@@ -296,25 +295,24 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect {Y X : AlgebraicSpace
     (AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS) Y.1 Y.2
   -- small coproducts
   have hR := (isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom
-    (h0E55 := h0E55)
     f hf adjY E hXqc).1 hE
   have : PreservesColimitsOfSize.{u, u} (pullQc f) :=
     (pullQcPushQcAdj f hf.qc hf.qs).leftAdjoint_preservesColimits
   have : PreservesColimitsOfSize.{u, u}
-      (tensorQcRight ((qcHom adjY E).obj ((upperTimes h0E55 f hf).obj G))) :=
+      (tensorQcRight ((qcHom adjY E).obj ((upperTimes f hf).obj G))) :=
     (tensorQcRightQcHomAdj adjY
-      ((qcHom adjY E).obj ((upperTimes h0E55 f hf).obj G))).leftAdjoint_preservesColimits
+      ((qcHom adjY E).obj ((upperTimes f hf).obj G))).leftAdjoint_preservesColimits
   have : PreservesColimitsOfSize.{u, u} (tensorQcRight G) :=
     (tensorQcRightQcHomAdj adjX G).leftAdjoint_preservesColimits
   have hS : ∀ J : Type u, PreservesColimitsOfShape (Discrete J)
       (pullQc f ⋙
-        tensorQc ((qcHom adjY E).obj ((upperTimes h0E55 f hf).obj G))) := fun J =>
+        tensorQc ((qcHom adjY E).obj ((upperTimes f hf).obj G))) := fun J =>
     have : PreservesColimitsOfShape (Discrete J)
-        (tensorQc ((qcHom adjY E).obj ((upperTimes h0E55 f hf).obj G))) :=
+        (tensorQc ((qcHom adjY E).obj ((upperTimes f hf).obj G))) :=
       preservesColimitsOfShape_of_natIso (braidQc _).symm
     inferInstance
   have hT' : ∀ J : Type u, PreservesColimitsOfShape (Discrete J)
-      (tensorQc G ⋙ upperTimes h0E55 f hf ⋙ qcHom adjY E) := fun J =>
+      (tensorQc G ⋙ upperTimes f hf ⋙ qcHom adjY E) := fun J =>
     have : PreservesColimitsOfShape (Discrete J) (tensorQc G) :=
       preservesColimitsOfShape_of_natIso (braidQc G).symm
     have := hR J
@@ -332,16 +330,16 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect {Y X : AlgebraicSpace
           (((Dqc X).ι.commShiftIso n).hom.app P' ≫ g) := by
           rw [← Category.assoc, Iso.inv_hom_id_app, Category.id_comp]
       _ = 0 := by rw [h, comp_zero]
-  have hτ : ∀ n : ℤ, IsIso ((tensorComparisonQcNatTrans hassoc hbraid h08IN f
-      h0E55 hf adjY E G).app (P'⟦n⟧)) := by
+  have hτ : ∀ n : ℤ, IsIso ((tensorComparisonQcNatTrans h08IN f
+      hf adjY E G).app (P'⟦n⟧)) := by
     intro n
     have hc : SumUniverse.IsCompactAb.{u} (P'⟦n⟧) := sumUniverse_isCompactAb_shift
       ((Stacks.isCompactObject_iff_sumUniverse_isCompactAb P').1 hP.1) n
     have hp : Perf X (P'⟦n⟧).obj := (isCompactAb_iff_perf hXqc hf.tgtQs (P'⟦n⟧)).1 hc
-    exact isIso_tensorComparisonQc_of_perf hassoc hbraid h08IN f h0E55 hT hf
+    exact isIso_tensorComparisonQc_of_perf h08IN f hf
         adjY E G
       (P'⟦n⟧) hp
-  exact isIso_tensorComparisonQcNatTrans_of_generator h0E55 hassoc hbraid h08IN
+  exact isIso_tensorComparisonQcNatTrans_of_generator h08IN
     f hf adjY E G P' hP.1 ((Stacks.isWeakTriangulatedGenerator_singleton_iff P').2 hpaper) hτ
 
 end Main

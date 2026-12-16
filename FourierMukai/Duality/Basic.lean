@@ -2,9 +2,10 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Duality.Inputs
+import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.Statements.Notions
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
+import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsCompactGeneration
 
 /-!
 # The functors of GL26 §2.4 over algebraic spaces: `(Sp/S)_{Noeth,sep,fp}`, `f^×`, `f^!`
@@ -18,7 +19,8 @@ Guisado Villalgordo–Lank (GL26), §2.4 (`sec:duality`), subsections `sec:duali
   proper (`Compactification`);
 * **`f^×`**, the right adjoint of `Rf_* : D_qc(Y) ⥤ D_qc(X)` (`upperTimes`, with the
   adjunction `upperTimesAdj`), for `f` a quasi-compact quasi-separated morphism between
-  quasi-compact quasi-separated spaces (Stacks 0E55, `Tag0E55Input`);
+  quasi-compact quasi-separated spaces (Stacks 0E55,
+  `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`);
 * the pseudofunctoriality isomorphism **`δ(f,g) : (g ∘ f)^× ≅ f^× ∘ g^×`** (`upperTimesCompIso`);
 * **`f^! := Lj^* ∘ p^×`** for a compactification `f = p ∘ j` (`upperShriek`).
 
@@ -50,12 +52,13 @@ Guisado Villalgordo–Lank (GL26), §2.4 (`sec:duality`), subsections `sec:duali
 ## Assumptions
 
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`, `Tag0E55Input` and
-`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`
-(the source of a quasi-compact morphism to a quasi-compact space is quasi-compact), each an
-AxiomMath theorem.  Separated morphisms are quasi-separated and a quasi-separated morphism into a
-quasi-separated space has quasi-separated source: AxiomMath theorems in the import closure
-(`isQuasiSeparated_of_isSeparated`, Stacks 03KK; `isAbsolutelyQuasiSeparated_of_isQuasiSeparated`).
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward` and
+`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact` (the source of a quasi-compact
+morphism to a quasi-compact space is quasi-compact), each an AxiomMath theorem.  Separated morphisms
+are quasi-separated and a quasi-separated morphism into a quasi-separated space has quasi-separated
+source: AxiomMath theorems in the import closure (`isQuasiSeparated_of_isSeparated`, Stacks 03KK;
+`isAbsolutelyQuasiSeparated_of_isQuasiSeparated`).
 -/
 
 noncomputable section
@@ -141,28 +144,28 @@ theorem Compactification.isQcqsHom_p
 
 section UpperTimes
 
-variable (h0E55 : Tag0E55Input B S hS)
 
-include h0E55 in
 variable {hZ} in
-/-- `Rf_* : D_qc(X) ⥤ D_qc(Y)` is a left adjoint (Stacks 0E55, `Tag0E55Input`). -/
+/-- `Rf_* : D_qc(X) ⥤ D_qc(Y)` is a left adjoint (Stacks 0E55, AxiomMath's
+`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`). -/
 theorem isLeftAdjoint_pushQc {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f) :
     (pushQc f hf.qc hf.qs).IsLeftAdjoint :=
-  h0E55 hZ f hf.srcQc hf.srcQs hf.tgtQs _
+  AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward hZ f hf.srcQc hf.srcQs
+    hf.tgtQs
 
 variable {hZ} in
 /-- **`f^× : D_qc(Y) ⥤ D_qc(X)`** (GL26 `sec:duality_functors`): the right adjoint of
 `Rf_* : D_qc(X) ⥤ D_qc(Y)`, which exists by Stacks 0E55. -/
 def upperTimes {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f) :
     (Dqc Y).FullSubcategory ⥤ (Dqc X).FullSubcategory :=
-  haveI := isLeftAdjoint_pushQc h0E55 f hf
+  haveI := isLeftAdjoint_pushQc f hf
   (pushQc f hf.qc hf.qs).rightAdjoint
 
 variable {hZ} in
 /-- The adjunction `Rf_* ⊣ f^×` on `D_qc`; its counit is the trace map (Stacks 0E5K). -/
 def upperTimesAdj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQcqsHom hZ f) :
-    pushQc f hf.qc hf.qs ⊣ upperTimes h0E55 f hf :=
-  haveI := isLeftAdjoint_pushQc h0E55 f hf
+    pushQc f hf.qc hf.qs ⊣ upperTimes f hf :=
+  haveI := isLeftAdjoint_pushQc f hf
   Adjunction.ofIsLeftAdjoint _
 
 /-- `R(f ≫ g)_* ≅ Rf_* ⋙ Rg_*` on `D_qc` (Stacks 0D6E, AxiomMath's
@@ -183,17 +186,16 @@ variable {hZ} in
 `R(g ∘ f)_* ≅ Rg_* ∘ Rf_*` (Mathlib's `Adjunction.comp`, `Adjunction.rightAdjointUniq`). -/
 def upperTimesCompIso {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : IsQcqsHom hZ f) (hg : IsQcqsHom hZ g) (hfg : IsQcqsHom hZ (f ≫ g)) :
-    upperTimes h0E55
-        (f ≫ g) hfg ≅ upperTimes h0E55 g hg ⋙ upperTimes h0E55 f hf :=
-  (upperTimesAdj h0E55 (f ≫ g) hfg).rightAdjointUniq
-    (((upperTimesAdj h0E55 f hf).comp (upperTimesAdj h0E55 g hg)).ofNatIsoLeft
+    upperTimes
+        (f ≫ g) hfg ≅ upperTimes g hg ⋙ upperTimes f hf :=
+  (upperTimesAdj (f ≫ g) hfg).rightAdjointUniq
+    (((upperTimesAdj f hf).comp (upperTimesAdj g hg)).ofNatIsoLeft
       (pushQcCompIso f g hf.qc hf.qs hg.qc hg.qs hfg.qc hfg.qs))
 
 end UpperTimes
 
 /-! ### `f^!` -/
 
-variable (h0E55 : Tag0E55Input B S hS)
 
 variable {hZ} in
 /-- **`f^! := Lj^* ∘ p^×`** (GL26 `sec:duality_functors`, Neeman's Construction 9.4) for a
@@ -202,6 +204,6 @@ the functor `D_qc(X) ⥤ D_qc(Y)`, `E ↦ Lj^*(p^× E)`. -/
 def upperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     (Dqc X).FullSubcategory ⥤ (Dqc Y).FullSubcategory :=
-  upperTimes h0E55 c.p (c.isQcqsHom_p hXqc hXqs) ⋙ pullQc c.j
+  upperTimes c.p (c.isQcqsHom_p hXqc hXqs) ⋙ pullQc c.j
 
 end RelativeFM.Spaces.Duality

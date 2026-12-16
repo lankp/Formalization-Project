@@ -3,8 +3,8 @@
 This file lists every named hypothesis of the tree: the structures and `Prop`s that a declaration
 takes as an argument in place of a proof (`…Input`, `…Interface`, and the few named `Prop`s of
 the same kind).  The open ones live in the older layer `FourierMukai/Scheme/` (abstract
-interfaces, affine models, and the repository's own scheme model `Dqc X`, `DqcSupported X Z`,
-`SchemeD X` built on Mathlib's `DerivedCategory X.Modules`).  They are open items, not permitted
+interfaces, affine models, and the repository's own scheme model `DqcSupported X Z`, the
+complexes in AxiomMath's `D_QCoh(𝒪_X)` with cohomology supported on `Z`).  They are open items, not permitted
 inputs (`AGENTS.md`, hard rule 2), and no numbered result of a formalized manuscript depends on them: no declaration
 that `results/COVERAGE.md` or a `@[paper]` tag names for a numbered result of a manuscript takes
 one of the open inputs below.  The only named `Prop` of `FourierMukai/` among the hypotheses of a
@@ -16,7 +16,7 @@ AxiomMath, and the forms as printed take no hypothesis (§3).
 
 Marks in the consumer columns: **[P]** a declaration pinned in a
 `results/statement-baseline*.txt`, **[A]** one with a `#print axioms` line in
-`FourierMukaiTest/Audit.lean`.
+`FourierMukaiTest/Audit.lean` or `FourierMukaiTest/AuditSpaces.lean`.
 
 ## 1. Inputs of `FourierMukaiSpaces`
 
@@ -42,33 +42,13 @@ repository's model.  Its counterpart over algebraic spaces, LP26 Corollary 1.2
 | `AffineSupportedSchemeComparisonInput A I` (`AffineSupportedSchemeBaseM1.lean`) | a triangulated equivalence `D_{V(I)}(A-Mod) ≌ D_qc,V(I)(Spec A)` carrying the standard `t`-structure to the restricted one | `neemanSupported_of_finiteIdeal`, **[P]** `neemanSupported_of_qc_closedComplement`, **[P]** `neemanSupportedWeakApproximability_of_isAffine` | affine base of LP26 Cor 1.2 in the repository's model.  It follows from Stacks 06Z0 in that model with support matching; over algebraic spaces the same comparison is proved (`Spaces.Affine.supportedComparison`, `isEquivalence_supportedComparison`) |
 | `SupportedCategoryInput` (`OpenClosedCompletion.lean`) | for `X` qcqs and `Z` closed with quasi-compact complement: `HasCoproducts.{u+1} (D_qc,Z(X))`, `Tag09SRPaper (D_qc,Z(X))`, Neeman 3.2(iii) (the restricted standard `t`-structure is in the preferred class), and `CompactHomZeroAtTop (D_qc,Z(X))` | none | over algebraic spaces the fields are Stacks 09SR (proved, §3), GL26 Lemma A.9 (`lem:preferred_eq_class`, `Spaces.AppendixA.pec_of_qcqs`) and LP26 Lemma 5.6 (`lem:perf_vanishing`, `Spaces.LP26.exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ`) |
 
-### 2.2 Affine comparisons (Stacks 06Z0)
-
-| name (file) | assumes | consumers | GL26 / LP26 |
-|---|---|---|---|
-| `AffineDerivedGammaInput A` (`AffineQCoh.lean`) | `RΓ : D((Spec A).Modules) ⥤ D(A)` with `tilde ⊣ RΓ` (Stacks 079W), unit a quasi-isomorphism, counit a quasi-isomorphism on objects with quasi-coherent cohomology (the two calculations of 06Z0, from 08D4 and 01XB), and exactness of `tilde` (01HV) | 21 declarations: the equivalences of `AffineQCoh.lean` (`affineRingDqcEquivalence`, `affineQCohDqcEquivalence`, …, `affineCohomologyComparisonOfInput`) and the transport of the affine Neeman package to `D_qc(Spec A)` in `SchemeNeemanTransport.lean` and `SchemeWeakApproxStatement.lean` (`regularModule_neemanWeakApproximability`, …) | none.  The field `tildeExact` is proved (`affineDerivedGammaInputOfTildeExact`); `RΓ` and its two cohomology calculations are open.  In AxiomMath's model 06Z0 is `derivedGlobalSectionsQuasicoherent_isEquivalence` |
-| `AffineCohomologyComparison A` (`AffineDictionary.lean`) | an equivalence of categories `D(QCoh(Spec A)) ≌ D_QCoh((Spec A).Modules)` (Stacks 06Z0) | `affineDerivedCohomologyEquivalence` | none.  It follows from `AffineDerivedGammaInput A` (`affineCohomologyComparisonOfInput`) |
-
-### 2.3 Affine recollement and open immersions
+### 2.2 Affine recollement
 
 | name (file) | assumes | consumers | GL26 / LP26 |
 |---|---|---|---|
 | `AffineRecollementInput A f` (`AffineRecollement.lean`) | for `j : Spec A_f → Spec A`: the right adjoint `j^×` of `Rj_*`, the right adjoint `RΓ_Z` of the supported inclusion and its right adjoint `i^*`, with invertible counit, kernel description, `i^* j^× ≅ 0` and the two gluing triangles | only its own namespace: `jUpperFullyFaithful`, `jStarRestrictionIsoZero`, `toRecollement` and three `rfl` lemmas | GL26 Lemma A.4 (`lem:spacey_recollement`) for a principal affine open, in the module model; proved over algebraic spaces with no input |
-| `OpenImmersion.DerivedOpenImmersionInterface j` (`OpenImmersion.lean`) | for an open immersion `j` of schemes: an unbounded right derived functor `Rj_*` (triangulated, with its universal property), `j_! ⊣ Lj^*`, `Lj^* ⊣ Rj_*` and `Lj^* Rj_* ≅ 𝟭` | the structure `ConcreteOpenClosedRecollement` and `ConcreteOpenClosedRecollement.toOpenClosedRecollement` | GL26 Lemma A.4 in the repository's model; proved over algebraic spaces |
 
-### 2.4 Perfect complexes in the repository's scheme model
-
-`IsPerfect` here is the repository's notion on `SchemeD X`; over algebraic spaces the tree uses
-AxiomMath's `IsPerfect`, for which these facts are AxiomMath theorems.
-
-| name (file) | assumes | consumers | GL26 / LP26 |
-|---|---|---|---|
-| `VectorBundleCalculus` (`Perfect.lean`) | finite locally free modules are stable under open restriction, finite biproducts, extensions and retracts (Stacks 01C6) | `IsBoundedVectorBundleComplex.restrict`, `IsPerfectComplex.of_boundedVectorBundleComplex`, `IsPerfect.of_boundedVectorBundleComplex`, `IsPerfect.single`, `affineThickGenerated_le_perfect` | none |
-| `PerfectThicknessInterface X` (`Perfect.lean`) | perfect objects of `SchemeD X` satisfy 2-of-3 in distinguished triangles (08CR) and are closed under retracts (08CS) | `PerfectThicknessInterface.triangulated`, `PerfectThicknessInterface.stableUnderRetracts`, `affineThickGenerated_le_perfect` | none |
-| `PerfectToDQCohInterface X` (`Perfect.lean`) | a strictly full `DQCoh ⊆ SchemeD X` containing every perfect complex (01LA, 0BCJ) | `perfect_le_dqcoh` | none |
-| `AffinePerfectCharacterization A` (`Perfect.lean`) | the perfect objects of `SchemeD (Spec A)` are the thick envelope of the shifts of `𝒪` (07LT, 06Z0) | `perfect_isTriangulated_of_affine`, `perfect_stableUnderRetracts_of_affine`, `isCompactAb_of_isPerfect_affine` | none |
-
-### 2.5 The Fourier–Mukai cube on `D(𝒪)`
+### 2.3 The Fourier–Mukai cube on `D(𝒪)`
 
 `FMCube.lean` renders GL26 Setup 2.20 (`setup:fm_cube_pullback`) for a `TensorPullPushData P`.
 
@@ -97,8 +77,6 @@ declaration taking it is a reduction, not a conditional result.
 | `StacksInterface.IdealSupportedCoproductInput A I` (`IdealNeemanM1.lean`) | `D_{V(I)}(A-Mod)` is closed under coproducts | **[A]** `KoszulInputs.idealSupportedCoproductInput`, for `I` finitely generated |
 | `StacksInterface.IdealSupportedCompactnessInput A I` (`IdealNeemanM1.lean`) | the inclusion `D_{V(I)}(A-Mod) → D(A-Mod)` preserves coproducts | **[A]** `KoszulInputs.idealSupportedCompactnessInput`, for `I` finitely generated |
 | `StacksInterface.KoszulDetectionInput A fs` (`IdealNeemanM1.lean`) | the Koszul object of `fs` detects zero in `D_{V(fs)}(A-Mod)` through its shifts | **[A]** `StacksInterface.koszulDetectionInput` |
-| `AffineExtensionSurjectivityInput` (`QCohSerreExtension.lean`) | on `Spec R`, global sections are surjective on a short exact sequence with quasi-coherent outer terms (Stacks 01IE) | `AffineExtension.affineExtensionSurjectivityInput` |
-| `QuasicoherentExtensionInput X` (`QCohSerre.lean`) | quasi-coherent modules on `X` are closed under extensions (Stacks 01LA(6)) | `quasicoherentExtensionInput` applied to `affineExtensionSurjectivityInput` |
 
 ## 5. Not hypotheses
 

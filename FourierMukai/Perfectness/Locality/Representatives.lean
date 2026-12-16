@@ -2,7 +2,10 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Perfectness.Locality.Inputs
+import FourierMukai.AlgebraicSpace.Conservative.Flat
+import FourierMukai.BaseChange.PullPush
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherentCohomologyUnconditional
 
 /-!
 # GL26 Lemma 3.8: the derived fibre is bounded at one representative iff at all
@@ -49,7 +52,9 @@ outside the `FourierMukaiSpaces` closure.
 
 ## Assumptions
 
-The tagged AxiomMath inputs `PseudoCoherentPullbackInput`, `Tag08JLInput` (this directory),
+The tagged AxiomMath inputs
+`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback`,
+`AlgebraicGeometry.Space.derivedCategoryB_of_isPseudoCoherent_unconditional` (this directory),
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
@@ -175,10 +180,7 @@ end Bounded
 
 /-! ### Lemma 3.8 -/
 
-variable
-  (h08H4 : PseudoCoherentPullbackInput B S hS) (h08JL : Tag08JLInput B S hS)
 
-include h08H4 h08JL in
 /-- For `E` pseudo-coherent, `Lx^*E ∈ D^b_coh` iff `Lx^*E` is bounded: pseudo-coherence and
 quasi-coherence of `Lx^*E` are automatic (Stacks 08H4, 08JL, 08F4). -/
 theorem dbCoh_pull_iff_isBounded {X : AlgebraicSpaces B S hS} (x : Representative X)
@@ -186,9 +188,10 @@ theorem dbCoh_pull_iff_isBounded {X : AlgebraicSpaces B S hS} (x : Representativ
     DbCoh x.space ((pull x.hom).obj E) ↔ DerivedCategoryB.IsBounded ((pull x.hom).obj E) :=
   ⟨fun h => h.1.1, fun h => ⟨⟨h,
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E
-    (h08JL X.1 X.2 E hE)⟩, h08H4 x.hom E hE⟩⟩
+    (AlgebraicGeometry.Space.derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E
+      hE)⟩,
+    AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback x.hom E hE⟩⟩
 
-include h08H4 h08JL in
 /-- **Lemma 3.8** (`lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class`): for
 `p ∈ |X|` and `E` pseudo-coherent on `X`, the following are equivalent:
 1. `Li^*E ∈ D^b_coh(k)` for some `i : Spec(k) ⟶ X` representing `p`;
@@ -198,15 +201,16 @@ theorem exists_dbCoh_pull_iff_forall_dbCoh_pull {X : AlgebraicSpaces B S hS} (p 
     (hE : IsPseudoCoherent X E) :
     (∃ i : Representative X, i.Represents p ∧ DbCoh i.space ((pull i.hom).obj E)) ↔
       ∀ t : Representative X, t.Represents p → DbCoh t.space ((pull t.hom).obj E) := by
-  have hqc : Dqc X E := h08JL X.1 X.2 E hE
+  have hqc : Dqc X E := AlgebraicGeometry.Space.derivedCategoryB_of_isPseudoCoherent_unconditional B
+    S hS X.1 X.2 E hE
   constructor
   · rintro ⟨i, rfl, hi⟩ t ht
     obtain ⟨r, ⟨c, hc⟩, ⟨c', hc'⟩⟩ :=
       (FieldValuedPoint.class_eq_class_iff B S hS X.1 i t).1 ht.symm
-    rw [dbCoh_pull_iff_isBounded h08H4 h08JL t E hE,
+    rw [dbCoh_pull_iff_isBounded t E hE,
       ← isBounded_pull_iff_of_dominates c' hc' E hqc,
       isBounded_pull_iff_of_dominates c hc E hqc,
-      ← dbCoh_pull_iff_isBounded h08H4 h08JL i E hE]
+      ← dbCoh_pull_iff_isBounded i E hE]
     exact hi
   · intro h
     obtain ⟨i, rfl⟩ := Quot.exists_rep p

@@ -1,0 +1,80 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import StacksFrontier.AlgebraicGeometry.Duality.DerivedPushforward.QuasicoherentWeakSerre
+
+/-!
+# `D_QCoh(𝒪_X)` is triangulated, at any model of the derived category
+
+For a scheme `X`, `D_QCoh(𝒪_X)` is AxiomMath's full subcategory
+`DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherent X.ringCatSheaf)` of
+`D(𝒪_X)` on the complexes with quasi-coherent cohomology sheaves.  This file states that it is a
+triangulated subcategory closed under isomorphisms, for the category written `X.Modules` and at
+any model of its derived category.  AxiomMath states these facts at other spellings or models:
+
+* triangulated:
+  `Stacks.AlgebraicGeometry.QuasicoherentWeakSerre.derivedQuasicoherent_isTriangulated`
+  (`X.Modules`, AxiomMath's locally small model) and
+  `Stacks.AlgebraicGeometry.QuasicoherentDerived.isTriangulated_derivedQuasicoherent`
+  (`SheafOfModules X.ringCatSheaf`, any model);
+* closed under isomorphisms:
+  `Stacks.AlgebraicGeometry.QuasicoherentWeakSerre.isClosedUnderIsomorphisms_derivedQuasicoherent`
+  (`X.Modules`, the locally small model, in
+  `StacksFrontier/AlgebraicGeometry/Duality/DerivedPushforward/Exactness.lean`) and
+  `DerivedCategoryB.isClosedUnderIsomorphisms_derivedCategoryB` (any spelling and model, in
+  `StacksFrontier/AlgebraicGeometry/Stacks/Quasicoherent/DerivedQuasicoherentCohomology.lean`),
+  both in modules outside the AxiomMath modules of the second tier
+  (`scripts/axiommath/spaces-imports.txt`).
+
+Both proofs apply AxiomMath's theorems for a weak Serre subcategory to the weak Serre property of
+quasi-coherent modules
+(`Stacks.AlgebraicGeometry.QuasicoherentWeakSerre.isQuasicoherent_isWeakSerre`).
+
+## Main results
+
+In the namespace `Stacks.AlgebraicGeometry.QuasicoherentWeakSerre`:
+
+* `isTriangulated_derivedCategoryB_modules`: `D_QCoh(𝒪_X)` is a triangulated subcategory of
+  `D(𝒪_X)`;
+* `isClosedUnderIsomorphisms_derivedCategoryB_modules`: it is closed under isomorphisms.
+
+## Implementation notes
+
+The two spellings `X.Modules` and `SheafOfModules X.ringCatSheaf` of the category of
+`𝒪_X`-modules are definitionally equal, but instance search does not identify their instances;
+the instances here are for `X.Modules`, so that they combine with those of the other object
+properties of `X.Modules` (for instance a kernel of
+`AlgebraicGeometry.Scheme.Modules.restrictFunctor`).
+
+## References
+
+* [Stacks Project, Tag 06UQ](https://stacks.math.columbia.edu/tag/06UQ)
+* [Stacks Project, Tag 01IE](https://stacks.math.columbia.edu/tag/01IE)
+-/
+
+open CategoryTheory AlgebraicGeometry
+
+namespace Stacks.AlgebraicGeometry.QuasicoherentWeakSerre
+
+universe u w
+
+variable (X : Scheme.{u})
+
+variable [HasDerivedCategory.{w} X.Modules]
+
+/-- `D_QCoh(𝒪_X)` is a triangulated subcategory of `D(𝒪_X)` (Stacks 06UQ), at any model of the
+derived category. -/
+instance isTriangulated_derivedCategoryB_modules :
+    (DerivedCategoryB.derivedCategoryB (A := X.Modules)
+      (SheafOfModules.isQuasicoherent X.ringCatSheaf)).IsTriangulated :=
+  DerivedCategoryB.derivedCategoryB_isTriangulated _ (isQuasicoherent_isWeakSerre X)
+
+/-- `D_QCoh(𝒪_X)` is closed under isomorphisms, at any model of the derived category. -/
+instance isClosedUnderIsomorphisms_derivedCategoryB_modules :
+    (DerivedCategoryB.derivedCategoryB (A := X.Modules)
+      (SheafOfModules.isQuasicoherent X.ringCatSheaf)).IsClosedUnderIsomorphisms :=
+  DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms _ (isQuasicoherent_isWeakSerre X)
+
+end Stacks.AlgebraicGeometry.QuasicoherentWeakSerre

@@ -31,7 +31,8 @@ universe u
 
 noncomputable section
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- The closed zero locus of an ideal in `Spec A`. -/
 def closedZeroLocus (A : Type u) [CommRing A] (I : Ideal A) :

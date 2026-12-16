@@ -80,8 +80,8 @@ def pushQcIdIso (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompact B S hS (𝟙 
 
 /-- **`𝟙^× ≅ 𝟭`** on `D_qc(X)`: uniqueness of right adjoints of `R𝟙_* ≅ 𝟭`. -/
 def upperTimesIdIso {hZ : B.Contains (⊤_ Scheme.{u})} (X : AlgebraicSpaces B S hS)
-    (hf : IsQcqsHom hZ (𝟙 X)) : upperTimes (tag0E55 B S hS) (𝟙 X) hf ≅ 𝟭 _ :=
-  (upperTimesAdj (tag0E55 B S hS) (𝟙 X) hf).rightAdjointUniq
+    (hf : IsQcqsHom hZ (𝟙 X)) : upperTimes (𝟙 X) hf ≅ 𝟭 _ :=
+  (upperTimesAdj (𝟙 X) hf).rightAdjointUniq
     (Adjunction.id.ofNatIsoLeft (pushQcIdIso X hf.qc hf.qs).symm)
 
 /-- **`𝟙^× 𝒪_X` has coherent cohomology** on a Noetherian algebraic space `X`. -/
@@ -89,15 +89,15 @@ theorem upperTimes_id_structureSheaf_coh {hZ : B.Contains (⊤_ Scheme.{u})}
     (X : AlgebraicSpaces B S hS) (hf : IsQcqsHom hZ (𝟙 X))
     (hN : Statements.IsNoetherianSpace hZ X) :
     DerivedCategoryB.derivedCategoryB (coh X)
-      ((upperTimes (tag0E55 B S hS) (𝟙 X) hf).obj
+      ((upperTimes (𝟙 X) hf).obj
         (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj := by
   have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
     ⟨hN.2.2⟩
   let O := QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X
-  let e : ((upperTimes (tag0E55 B S hS) (𝟙 X) hf).obj O).obj ≅ O.obj :=
+  let e : ((upperTimes (𝟙 X) hf).obj O).obj ≅ O.obj :=
     (Spaces.Dqc X).ι.mapIso ((upperTimesIdIso X hf).app O)
   intro n
-  refine ⟨((upperTimes (tag0E55 B S hS) (𝟙 X) hf).obj O).property n, ?_⟩
+  refine ⟨((upperTimes (𝟙 X) hf).obj O).property n, ?_⟩
   have hc : SheafOfModules.IsCoherentOnSite
       ((DerivedCategory.homologyFunctor _ n).obj O.obj) := by
     by_cases hn : n = 0
@@ -126,7 +126,7 @@ theorem isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc_nonVacuity (hZ 
     IsQcqsHom hZ (𝟙 X) ∧ IsQuasiPerfect (𝟙 X) (0 : D B S hS X) ∧
       IsPseudoCoherent X (0 : D B S hS X) ∧
       ∀ hf : IsQcqsHom hZ (𝟙 X), DerivedCategoryB.derivedCategoryB (coh X)
-        ((upperTimes (tag0E55 B S hS) (𝟙 X) hf).obj
+        ((upperTimes (𝟙 X) hf).obj
           (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) X)).obj :=
   ⟨QuasiPerfect.isQcqsHom_id hZ (isQuasiCompactOfIsIso B S hS) hN.1 hN.2.1,
     isQuasiPerfect_of_isZero _ (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _),

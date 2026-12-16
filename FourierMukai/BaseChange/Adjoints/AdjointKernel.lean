@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.BaseChange.Adjoints.RightAdjointPullback
 import FourierMukai.BaseChange.BoundedCoherent.QuasiAffineBaseChange
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Propositions 9.3, 9.6 and Lemma 9.5: adjoint kernels and their base change
@@ -102,24 +103,24 @@ abbrev spOfNoetherian {hZ : B.Contains (⊤_ Scheme.{u})} {X : AlgebraicSpaces B
 /-- **The right-adjoint kernel** `K^r := 𝐑𝓗om(K, p₂^!𝒪_{Y₂})` of GL26 Proposition 9.3 (1)
 (`eq:right_adj_kernel`), for `K ∈ D_qc(Y₁ ×_{S'} Y₂)`, `p₂ = pullback.snd f₁ f₂`, `p₂^× ≅ p₂^!`
 (Lemma 2.22) and `𝐑𝓗om` computed with the coherator `adjZ` (Lemma 2.11). -/
-abbrev rightAdjointKernel (h0E55 : Tag0E55Input B S hS)
+abbrev rightAdjointKernel
     {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
     (f₂ : Y₂ ⟶ S') (hp : IsQcqsHom hZ (pullback.snd f₁ f₂))
     {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q) (K : (Dqc (pullback f₁ f₂)).FullSubcategory) :
     (Dqc (pullback f₁ f₂)).FullSubcategory :=
-  (qcHom adjZ K).obj ((upperTimes h0E55 (pullback.snd f₁ f₂) hp).obj
+  (qcHom adjZ K).obj ((upperTimes (pullback.snd f₁ f₂) hp).obj
     (QuasiPerfectRest.structureQcObj Y₂))
 
 /-- **The left-adjoint kernel** `K^ℓ := 𝐑𝓗om(K, p₁^!𝒪_{Y₁})` of GL26 Lemma 9.5
 (`eq:left_adj_kernel`), for `p₁ = pullback.fst f₁ f₂` (as for `rightAdjointKernel`). -/
-abbrev leftAdjointKernel (h0E55 : Tag0E55Input B S hS)
+abbrev leftAdjointKernel
     {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
     (f₂ : Y₂ ⟶ S') (hp : IsQcqsHom hZ (pullback.fst f₁ f₂))
     {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q) (K : (Dqc (pullback f₁ f₂)).FullSubcategory) :
     (Dqc (pullback f₁ f₂)).FullSubcategory :=
-  (qcHom adjZ K).obj ((upperTimes h0E55 (pullback.fst f₁ f₂) hp).obj
+  (qcHom adjZ K).obj ((upperTimes (pullback.fst f₁ f₂) hp).obj
     (QuasiPerfectRest.structureQcObj Y₁))
 
 /-- An adjunction `F₀ ⊣ G₀` between full subcategories transfers to any `F`, `G` that agree with
@@ -136,7 +137,7 @@ morphisms with `S'` Noetherian, and `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coher
 perfect over `Y₂`.  Then `Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)` has the right adjoint
 `Φ_{K^r} : D_qc(Y₂) ⥤ D_qc(Y₁)` (for all functors `F`, `G` on `D_qc` lifting `Φ_K` and `Φ_{K^r}`,
 `F ⊣ G`), and `K^r = 𝐑𝓗om(K, p₂^!𝒪_{Y₂})` is bounded pseudo-coherent. -/
-def RightAdjointStatement (h0E55 : Tag0E55Input B S hS) : Prop :=
+def RightAdjointStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
     (f₂ : Y₂ ⟶ S'),
     IsNoetherianSpace hZ S' → IsProperHom f₁ → IsFlatHom f₁ → IsProperHom f₂ → IsFlatHom f₂ →
@@ -149,17 +150,16 @@ def RightAdjointStatement (h0E55 : Tag0E55Input B S hS) : Prop :=
           (G : (Dqc Y₂).FullSubcategory ⥤ (Dqc Y₁).FullSubcategory),
           (F ⋙ (Dqc _).ι ≅ (Dqc _).ι ⋙ transformOver f₁ f₂ K.obj) →
           (G ⋙ (Dqc _).ι ≅ (Dqc _).ι ⋙ spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂)
-            (rightAdjointKernel h0E55 f₁ f₂ hp adjZ K).obj) →
+            (rightAdjointKernel f₁ f₂ hp adjZ K).obj) →
           Nonempty (F ⊣ G)) ∧
-        DbCoh _ (rightAdjointKernel h0E55 f₁ f₂ hp adjZ K).obj
+        DbCoh _ (rightAdjointKernel f₁ f₂ hp adjZ K).obj
 
 /-- **Proposition 9.3 (2)** (`prop:right_adjoint_pullback2`).  In Setup 2.20 with `S'`, `T`
 Noetherian, `t : T ⟶ S'` quasi-affine and `f_i` proper and flat, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be
 pseudo-coherent and relatively perfect over `Y₂`, and `K_T = L(t')^*K`.  Then
 `(K^r)_T ≅ (K_T)^r`, this complex is bounded pseudo-coherent, and `Φ_{K_T} ⊣ Φ_{K_T^r}` on
 `D_qc` (`Φ_{K_T}` is `fibreTransform f₁ f₂ t K`). -/
-def RightAdjointKernelBaseChangeStatement
-    (h0E55 : Tag0E55Input B S hS) : Prop :=
+def RightAdjointKernelBaseChangeStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' T Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
     (f₂ : Y₂ ⟶ S') (t : T ⟶ S'),
     IsNoetherianSpace hZ S' → IsNoetherianSpace hZ T → IsQuasiAffineHom t →
@@ -174,10 +174,10 @@ def RightAdjointKernelBaseChangeStatement
           (Dqc (pullback (pullback.snd f₁ t) (pullback.snd f₂ t))).FullSubcategory}
         (adjZT : (Dqc (pullback (pullback.snd f₁ t) (pullback.snd f₂ t))).ι ⊣ QT),
         Nonempty ((pullQc (cubeMap f₁ f₂ t)).obj
-            (rightAdjointKernel h0E55 f₁ f₂ hp adjZ K) ≅
-          rightAdjointKernel h0E55 (pullback.snd f₁ t) (pullback.snd f₂ t) hpT adjZT
+            (rightAdjointKernel f₁ f₂ hp adjZ K) ≅
+          rightAdjointKernel (pullback.snd f₁ t) (pullback.snd f₂ t) hpT adjZT
             ((pullQc (cubeMap f₁ f₂ t)).obj K)) ∧
-        DbCoh _ (rightAdjointKernel h0E55 (pullback.snd f₁ t) (pullback.snd f₂ t) hpT adjZT
+        DbCoh _ (rightAdjointKernel (pullback.snd f₁ t) (pullback.snd f₂ t) hpT adjZT
           ((pullQc (cubeMap f₁ f₂ t)).obj K)).obj ∧
         ∀ (F : (Dqc (pullback f₁ t)).FullSubcategory ⥤ (Dqc (pullback f₂ t)).FullSubcategory)
           (G : (Dqc (pullback f₂ t)).FullSubcategory ⥤ (Dqc (pullback f₁ t)).FullSubcategory),
@@ -185,7 +185,7 @@ def RightAdjointKernelBaseChangeStatement
           (G ⋙ (Dqc _).ι ≅ (Dqc _).ι ⋙
             spanTransform (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t))
               (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
-              (rightAdjointKernel h0E55 (pullback.snd f₁ t) (pullback.snd f₂ t) hpT adjZT
+              (rightAdjointKernel (pullback.snd f₁ t) (pullback.snd f₂ t) hpT adjZT
                 ((pullQc (cubeMap f₁ f₂ t)).obj K)).obj) →
           Nonempty (F ⊣ G)
 
@@ -194,7 +194,7 @@ Noetherian, and `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively p
 `Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)` has the left adjoint `Φ_{K^ℓ} : D_qc(Y₂) ⥤ D_qc(Y₁)` (for all
 functors `F`, `G` on `D_qc` lifting `Φ_{K^ℓ}` and `Φ_K`, `F ⊣ G`), and
 `K^ℓ = 𝐑𝓗om(K, p₁^!𝒪_{Y₁})` is bounded pseudo-coherent. -/
-def LeftAdjointStatement (h0E55 : Tag0E55Input B S hS) : Prop :=
+def LeftAdjointStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
     (f₂ : Y₂ ⟶ S'),
     IsNoetherianSpace hZ S' → IsProperHom f₁ → IsFlatHom f₁ → IsProperHom f₂ → IsFlatHom f₂ →
@@ -206,18 +206,17 @@ def LeftAdjointStatement (h0E55 : Tag0E55Input B S hS) : Prop :=
         (∀ (F : (Dqc Y₂).FullSubcategory ⥤ (Dqc Y₁).FullSubcategory)
           (G : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory),
           (F ⋙ (Dqc _).ι ≅ (Dqc _).ι ⋙ spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂)
-            (leftAdjointKernel h0E55 f₁ f₂ hp adjZ K).obj) →
+            (leftAdjointKernel f₁ f₂ hp adjZ K).obj) →
           (G ⋙ (Dqc _).ι ≅ (Dqc _).ι ⋙ transformOver f₁ f₂ K.obj) →
           Nonempty (F ⊣ G)) ∧
-        DbCoh _ (leftAdjointKernel h0E55 f₁ f₂ hp adjZ K).obj
+        DbCoh _ (leftAdjointKernel f₁ f₂ hp adjZ K).obj
 
 /-- **Proposition 9.6** (`prop:left_adjoint_pullback`).  In Setup 2.20 with `S'`, `T`
 Noetherian, `t : T ⟶ S'` quasi-affine and `f_i` proper and flat, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be
 pseudo-coherent and relatively perfect over `Y₁`, and `K_T = L(t')^*K`.  Then
 `(K^ℓ)_T ≅ (K_T)^ℓ`, this complex is bounded pseudo-coherent, and `Φ_{K_T^ℓ} ⊣ Φ_{K_T}` on
 `D_qc`. -/
-def LeftAdjointKernelBaseChangeStatement
-    (h0E55 : Tag0E55Input B S hS) : Prop :=
+def LeftAdjointKernelBaseChangeStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' T Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
     (f₂ : Y₂ ⟶ S') (t : T ⟶ S'),
     IsNoetherianSpace hZ S' → IsNoetherianSpace hZ T → IsQuasiAffineHom t →
@@ -232,53 +231,49 @@ def LeftAdjointKernelBaseChangeStatement
           (Dqc (pullback (pullback.snd f₁ t) (pullback.snd f₂ t))).FullSubcategory}
         (adjZT : (Dqc (pullback (pullback.snd f₁ t) (pullback.snd f₂ t))).ι ⊣ QT),
         Nonempty ((pullQc (cubeMap f₁ f₂ t)).obj
-            (leftAdjointKernel h0E55 f₁ f₂ hp adjZ K) ≅
-          leftAdjointKernel h0E55 (pullback.snd f₁ t) (pullback.snd f₂ t) hpT adjZT
+            (leftAdjointKernel f₁ f₂ hp adjZ K) ≅
+          leftAdjointKernel (pullback.snd f₁ t) (pullback.snd f₂ t) hpT adjZT
             ((pullQc (cubeMap f₁ f₂ t)).obj K)) ∧
-        DbCoh _ (leftAdjointKernel h0E55 (pullback.snd f₁ t) (pullback.snd f₂ t) hpT adjZT
+        DbCoh _ (leftAdjointKernel (pullback.snd f₁ t) (pullback.snd f₂ t) hpT adjZT
           ((pullQc (cubeMap f₁ f₂ t)).obj K)).obj ∧
         ∀ (F : (Dqc (pullback f₂ t)).FullSubcategory ⥤ (Dqc (pullback f₁ t)).FullSubcategory)
           (G : (Dqc (pullback f₁ t)).FullSubcategory ⥤ (Dqc (pullback f₂ t)).FullSubcategory),
           (F ⋙ (Dqc _).ι ≅ (Dqc _).ι ⋙
             spanTransform (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t))
               (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
-              (leftAdjointKernel h0E55 (pullback.snd f₁ t) (pullback.snd f₂ t) hpT adjZT
+              (leftAdjointKernel (pullback.snd f₁ t) (pullback.snd f₂ t) hpT adjZT
                 ((pullQc (cubeMap f₁ f₂ t)).obj K)).obj) →
           (G ⋙ (Dqc _).ι ≅ (Dqc _).ι ⋙ fibreTransform f₁ f₂ t K.obj) →
           Nonempty (F ⊣ G)
 
-variable (hassoc : Mates.PullTensorAssocInput B S hS)
-  (hbraid : Mates.PullTensorBraidingInput B S hS)
-  (h08IN : BaseChange.Tag08INInput B S hS) (hT : Mates.TensorHomDiagonalPerfectInput B S hS)
-  (h0E55 : Tag0E55Input B S hS)
+variable
+  (h08IN : BaseChange.Tag08INInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS)
   (hA : BaseChange.CompIsoAgreeInput B S hS)
   (htor : Mates.TorIndependentOfFlatInput B S hS) (hsymm : Mates.TorIndependentSymmInput B S hS)
   (hN : ProperNoetherianInput B S hS) (h08IKp : Properness.Tag08IKInput B S hS)
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (htr : QuasiPerfect.QcohTruncLEInput B S hS)
   (h0GFH : QuasiPerfect.Tag0GFHInput B S hS) (h0GFI : QuasiPerfect.Tag0GFIInput B S hS)
-  (h04NX : Duality.Tag04NXInput B S hS)
   (h09JB : QuasiPerfect.Tag09JBInput B S hS)
-  (hGEt : Perfectness.PerfectTensorGEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
-  (h92 : RelativeDualBaseChangeStatement h0E55)
+  (h92 : RelativeDualBaseChangeStatement (B := B) (S := S) (hS := hS))
   (h62 : Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS))
   (h44 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
     RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
   (h515 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
-    Reflexive.UpperShriekPreservesDplusCohStatement hZ h0E55)
+    Reflexive.UpperShriekPreservesDplusCohStatement (S := S) (hS := hS) hZ)
   (h53 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
-    Reflexive.IsPseudoCoherentSheafHomObjUpperTimesStatement hZ h0E55 hO)
+    Reflexive.IsPseudoCoherentSheafHomObjUpperTimesStatement (S := S) (hS := hS) hZ hO)
 
 set_option maxHeartbeats 1000000 in
 -- the statements unfold to large terms; their elaboration needs more heartbeats
-include hassoc hbraid h08IN hT
-  hN h08IKp hO htr h0GFH h0GFI h04NX
+include h08IN
+  hN h08IKp hO htr h0GFH h0GFI
   h62 h515 h53 in
 /-- **Proposition 9.3 (1)** (`prop:right_adjoint_pullback1`), `RightAdjointStatement`: GL26's
 proof (module docstring). -/
-theorem exists_adjunction_rightAdjointKernel : RightAdjointStatement h0E55 := by
+theorem exists_adjunction_rightAdjointKernel :
+    RightAdjointStatement (B := B) (S := S) (hS := hS) := by
   intro hZ S' Y₁ Y₂ f₁ f₂ hS' hf₁ _ hf₂ _ K hKpc hKrp hp Q adjZ
   have hY₁ := isNoetherianSpace_of_isProperHom hN hZ f₁ hS' hf₁
   have hY₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
@@ -289,24 +284,22 @@ theorem exists_adjunction_rightAdjointKernel : RightAdjointStatement h0E55 := by
     (h62 hZ (pullback.snd f₁ f₂) hY₂ hW (isProperHom_snd hf₁) K.obj
       (dminusCoh_of_isPseudoCoherent h08IKp hZ hW K.property hKpc)).1.1 hKrp
   let adjY₂ := coheratorAdj hZ Y₂ hY₂.1 hY₂.2.1
-  refine ⟨fun F G eF eG => ?_, dbCoh_qcHom_upperTimes_structure h0E55
-      h08IKp h62 hO htr h0GFH h0GFI h04NX
+  refine ⟨fun F G eF eG => ?_, dbCoh_qcHom_upperTimes_structure
+      h08IKp h62 hO htr h0GFH h0GFI
       h515 h53 (pullback.snd f₁ f₂) hY₂ hW
       (isProperHom_snd hf₁) hp adjZ K hKpc hKrp⟩
   -- Proposition 5.12 at `G = 𝒪`
-  have h512 : ∀ A : (Dqc Y₂).FullSubcategory, IsIso (QuasiPerfectRest.tensorComparisonQc hassoc
-      hbraid h08IN (pullback.snd f₁ f₂) h0E55 hp adjZ K
+  have h512 : ∀ A : (Dqc Y₂).FullSubcategory, IsIso (QuasiPerfectRest.tensorComparisonQc
+      h08IN (pullback.snd f₁ f₂) hp adjZ K
       (QuasiPerfectRest.structureQcObj Y₂) A) := fun A => by
-    have := QuasiPerfectRest.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect (hassoc := hassoc)
-        (hbraid := hbraid)
-      (h0E55 := h0E55) (h08IN := h08IN)
-      (hT := hT)
+    have := QuasiPerfectRest.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect
+      (h08IN := h08IN)
       (pullback.snd f₁ f₂) hp
       hY₂.1 adjZ adjY₂ K hKq (QuasiPerfectRest.structureQcObj Y₂)
-    exact NatIso.isIso_app_of_isIso (QuasiPerfectRest.tensorComparisonQcNatTrans hassoc hbraid
-      h08IN (pullback.snd f₁ f₂) h0E55 hp adjZ K
+    exact NatIso.isIso_app_of_isIso (QuasiPerfectRest.tensorComparisonQcNatTrans
+      h08IN (pullback.snd f₁ f₂) hp adjZ K
       (QuasiPerfectRest.structureQcObj Y₂)) A
-  let adj₀ := transformAdjOfIso hassoc hbraid h08IN h0E55 (pullback.fst f₁ f₂)
+  let adj₀ := transformAdjOfIso h08IN (pullback.fst f₁ f₂)
     (pullback.snd f₁ f₂) (hp₂ := hp) adjZ K hp₁.qc hp₁.qs h512 _ (Iso.refl _)
   -- identify `F`, `G` with the functors of `adj₀`; `Φ_{K^r}` up to the symmetry of `⊗^L`
   exact nonempty_adjunction_of_isos (Dqc _).fullyFaithfulι (Dqc _).fullyFaithfulι adj₀ eF
@@ -315,12 +308,13 @@ theorem exists_adjunction_rightAdjointKernel : RightAdjointStatement h0E55 := by
 
 set_option maxHeartbeats 1000000 in
 -- the statements unfold to large terms; their elaboration needs more heartbeats
-include hassoc hbraid h08IN hT
-  hN h08IKp hO htr h0GFH h0GFI h04NX
-  h09JB hGEt hpt h62 h515 h53 in
+include h08IN
+  hN h08IKp hO htr h0GFH h0GFI
+  h09JB hpt h62 h515 h53 in
 /-- **Lemma 9.5** (`lem:left_adjoint`), `LeftAdjointStatement`: GL26's proof (module
 docstring). -/
-theorem exists_adjunction_leftAdjointKernel : LeftAdjointStatement h0E55 := by
+theorem exists_adjunction_leftAdjointKernel :
+    LeftAdjointStatement (B := B) (S := S) (hS := hS) := by
   intro hZ S' Y₁ Y₂ f₁ f₂ hS' hf₁ _ hf₂ _ K hKpc hKrp hp Q adjZ
   have hY₁ := isNoetherianSpace_of_isProperHom hN hZ f₁ hS' hf₁
   have hY₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
@@ -330,14 +324,13 @@ theorem exists_adjunction_leftAdjointKernel : LeftAdjointStatement h0E55 := by
   have hKq : IsQuasiPerfect (pullback.fst f₁ f₂) K.obj :=
     (h62 hZ (pullback.fst f₁ f₂) hY₁ hW (isProperHom_fst hf₂) K.obj
       (dminusCoh_of_isPseudoCoherent h08IKp hZ hW K.property hKpc)).1.1 hKrp
-  refine ⟨fun F G eF eG => ?_, dbCoh_qcHom_upperTimes_structure h0E55
-      h08IKp h62 hO htr h0GFH h0GFI h04NX
+  refine ⟨fun F G eF eG => ?_, dbCoh_qcHom_upperTimes_structure
+      h08IKp h62 hO htr h0GFH h0GFI
       h515 h53 (pullback.fst f₁ f₂) hY₁ hW
       (isProperHom_fst hf₂) hp adjZ K hKpc hKrp⟩
-  let adj₀ := transformLeftAdj (hassoc := hassoc) (hbraid := hbraid)
-    (h08IN := h08IN) (h0E55 := h0E55)
-    (htr := htr) (h09JB := h09JB) (hGEt := hGEt) (hpt := hpt)
-    (hT := hT)
+  let adj₀ := transformLeftAdj
+    (h08IN := h08IN)
+    (htr := htr) (h09JB := h09JB) (hpt := hpt)
     (pullback.fst f₁ f₂) (pullback.snd f₁ f₂) adjZ K hp hY₁.1
     hp₂.qc hp₂.qs hKq hKpc
   -- identify `F`, `G` with the functors of `adj₀`; `Φ_K` up to the symmetry of `⊗^L`
@@ -347,15 +340,15 @@ theorem exists_adjunction_leftAdjointKernel : LeftAdjointStatement h0E55 := by
 
 set_option maxHeartbeats 1000000 in
 -- the statements unfold to large terms; their elaboration needs more heartbeats
-include hassoc hbraid h08IN hT
-  hN h08IKp hO htr h0GFH h0GFI h04NX
+include h08IN
+  hN h08IKp hO htr h0GFH h0GFI
   h62 h515 h53
-  h08IR hA htor hsymm h08H4 h44 h92 in
+  h08IR hA htor hsymm h44 h92 in
 /-- **Proposition 9.3 (2)** (`prop:right_adjoint_pullback2`),
 `RightAdjointKernelBaseChangeStatement`: Lemma 9.2 on the face `(t', q₂, p₂, t₂)` of the cube
 for the isomorphism, and Proposition 9.3 (1) for `K_T` over `T` (module docstring). -/
 theorem rightAdjointKernel_baseChange :
-    RightAdjointKernelBaseChangeStatement h0E55 := by
+    RightAdjointKernelBaseChangeStatement (B := B) (S := S) (hS := hS) := by
   intro hZ S' T Y₁ Y₂ f₁ f₂ t hS' hTN ht hf₁ hfl₁ hf₂ hfl₂ K hKpc hKrp hp Q adjZ hpT QT adjZT
   -- the spaces of the cube are Noetherian
   have hY₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
@@ -387,13 +380,12 @@ theorem rightAdjointKernel_baseChange :
       (baseChangeKernel f₁ f₂ t K.obj) :=
     isRelPerfOverSnd_baseChangeKernel h08IR h08IN hZ
       (h44 hZ) htor hsymm hN f₁ f₂ t hS' hTN hf₁ hfl₁ hf₂ ht hKrp
-  have hKtpc : IsPseudoCoherent _ (baseChangeKernel f₁ f₂ t K.obj) := h08H4 _ K.obj hKpc
-  have h1 := exists_adjunction_rightAdjointKernel (hassoc := hassoc) (hbraid := hbraid)
-    (h08IN := h08IN) (hT := hT)
-    (h0E55 := h0E55)
+  have hKtpc : IsPseudoCoherent _ (baseChangeKernel f₁ f₂ t K.obj) :=
+    AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ K.obj hKpc
+  have h1 := exists_adjunction_rightAdjointKernel
+    (h08IN := h08IN)
     (hN := hN) (h08IKp := h08IKp)
     (hO := hO) (htr := htr) (h0GFH := h0GFH) (h0GFI := h0GFI)
-    (h04NX := h04NX)
     (h62 := h62) (h515 := h515) (h53 := h53) hZ
     (pullback.snd f₁ t) (pullback.snd f₂ t) hTN (isProperHom_snd hf₁)
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t) hfl₁) (isProperHom_snd hf₂)
@@ -405,15 +397,15 @@ theorem rightAdjointKernel_baseChange :
 
 set_option maxHeartbeats 1000000 in
 -- the statements unfold to large terms; their elaboration needs more heartbeats
-include hassoc hbraid h08IN hT
-  hN h08IKp hO htr h0GFH h0GFI h04NX
-  h09JB hGEt hpt h62 h515 h53
-  h08IR hA htor hsymm h08H4 h44 h92 in
+include h08IN
+  hN h08IKp hO htr h0GFH h0GFI
+  h09JB hpt h62 h515 h53
+  h08IR hA htor hsymm h44 h92 in
 /-- **Proposition 9.6** (`prop:left_adjoint_pullback`), `LeftAdjointKernelBaseChangeStatement`:
 Lemma 9.2 on the face `(t', q₁, p₁, t₁)` of the cube for the isomorphism, and Lemma 9.5 for `K_T`
 over `T` (module docstring). -/
 theorem leftAdjointKernel_baseChange :
-    LeftAdjointKernelBaseChangeStatement h0E55 := by
+    LeftAdjointKernelBaseChangeStatement (B := B) (S := S) (hS := hS) := by
   intro hZ S' T Y₁ Y₂ f₁ f₂ t hS' hTN ht hf₁ hfl₁ hf₂ hfl₂ K hKpc hKrp hp Q adjZ hpT QT adjZT
   -- the spaces of the cube are Noetherian
   have hY₁ := isNoetherianSpace_of_isProperHom hN hZ f₁ hS' hf₁
@@ -445,14 +437,13 @@ theorem leftAdjointKernel_baseChange :
       (baseChangeKernel f₁ f₂ t K.obj) :=
     isRelPerfOverFst_baseChangeKernel h08IR h08IN hZ
       (h44 hZ) htor hsymm hN f₁ f₂ t hS' hTN hf₁ hf₂ hfl₂ ht hKrp
-  have hKtpc : IsPseudoCoherent _ (baseChangeKernel f₁ f₂ t K.obj) := h08H4 _ K.obj hKpc
-  have h1 := exists_adjunction_leftAdjointKernel (hassoc := hassoc) (hbraid := hbraid)
-    (h08IN := h08IN) (hT := hT)
-    (h0E55 := h0E55)
+  have hKtpc : IsPseudoCoherent _ (baseChangeKernel f₁ f₂ t K.obj) :=
+    AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ K.obj hKpc
+  have h1 := exists_adjunction_leftAdjointKernel
+    (h08IN := h08IN)
     (hN := hN) (h08IKp := h08IKp)
     (hO := hO) (htr := htr) (h0GFH := h0GFH) (h0GFI := h0GFI)
-    (h04NX := h04NX)
-    (h09JB := h09JB) (hGEt := hGEt) (hpt := hpt)
+    (h09JB := h09JB) (hpt := hpt)
     (h62 := h62) (h515 := h515) (h53 := h53) hZ
     (pullback.snd f₁ t) (pullback.snd f₂ t) hTN (isProperHom_snd hf₁)
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t) hfl₁) (isProperHom_snd hf₂)

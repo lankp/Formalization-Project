@@ -3,7 +3,6 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Scheme.Affine
-import FourierMukai.Scheme.Derived
 import FourierMukai.WeakApproximability.Recollement
 import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 import Mathlib.Algebra.Category.ModuleCat.Descent
@@ -12,6 +11,7 @@ import Mathlib.CategoryTheory.Localization.Adjunction
 import Mathlib.CategoryTheory.Adjunction.Additive
 import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 import Mathlib.RingTheory.Localization.BaseChange
+import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowSerreImage
 
 /-!
 # The affine recollement
@@ -62,7 +62,8 @@ universe u
 
 noncomputable section
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- The standard away-from-`f` localization, written `A[1/f]` in the paper. -/
 abbrev Away (A : Type u) [CommRing A] (f : A) : Type u := Localization.Away f
@@ -92,7 +93,7 @@ instance powerTorsion_isClosedUnderSubobjects (A : Type u) [CommRing A] (f : A) 
   prop_of_mono {M N} g _ hN := powerTorsion_iff.mpr fun x ↦ by
     obtain ⟨n, hn⟩ := powerTorsion_iff.mp hN (g x)
     refine ⟨n, (ModuleCat.mono_iff_injective g).mp inferInstance ?_⟩
-    simpa using hn
+    simpa only [map_smul, map_zero] using hn
 
 /-- Power-torsion modules are closed under quotients. -/
 instance powerTorsion_isClosedUnderQuotients (A : Type u) [CommRing A] (f : A) :
@@ -100,7 +101,7 @@ instance powerTorsion_isClosedUnderQuotients (A : Type u) [CommRing A] (f : A) :
   prop_of_epi {M N} g _ hM := powerTorsion_iff.mpr fun y ↦ by
     obtain ⟨x, rfl⟩ := (ModuleCat.epi_iff_surjective g).mp inferInstance y
     obtain ⟨n, hn⟩ := powerTorsion_iff.mp hM x
-    exact ⟨n, by simpa using congrArg g hn⟩
+    exact ⟨n, by simpa only [map_smul, map_zero] using congrArg g hn⟩
 
 /-- Power-torsion modules are closed under extensions.  The proof uses only
 exactness in the middle and the two torsion hypotheses; Noetherianness is not
@@ -119,11 +120,20 @@ instance powerTorsion_isClosedUnderExtensions (A : Type u) [CommRing A] (f : A) 
 instance powerTorsion_isSerreClass (A : Type u) [CommRing A] (f : A) :
     (PowerTorsion A f).IsSerreClass where
 
+/-- The objects of `D(A)` with `f`-power-torsion cohomology form a strictly full subcategory, by
+AxiomMath's `DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms` for the Serre class
+`PowerTorsion A f`. -/
+instance isClosedUnderIsomorphisms_derivedCategoryB_powerTorsion (A : Type u) [CommRing A]
+    (f : A) :
+    (DerivedCategoryB.derivedCategoryB (PowerTorsion A f)).IsClosedUnderIsomorphisms :=
+  DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms _
+    (WeakSerre.isWeakSerre_of_isWeakSerreClass _)
+
 /-- The object condition defining `D_Z(A)`, namely power torsion in every
 cohomology degree (GL26, Lemma `lem:spacey_recollement`). -/
 def AffineIsSupported (A : Type u) [CommRing A] (f : A) :
     ObjectProperty (AffineD A) :=
-  cohomologyWithin (PowerTorsion A f)
+  DerivedCategoryB.derivedCategoryB (PowerTorsion A f)
 
 /-- The full subcategory of `D(A)` supported on `V(f)`. -/
 abbrev AffineDZ (A : Type u) [CommRing A] (f : A) : Type (u + 1) :=

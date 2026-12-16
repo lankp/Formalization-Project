@@ -34,13 +34,6 @@ Regenerate after an intentional change:
 #print axioms RelativeWeakApprox.PaperM2.PaperSetupMainMinimal.satisfiesPaperWA_iff
 #print axioms RelativeWeakApprox.PaperHypothesesW6.satisfiesPaperWA_iff_eventually_hom_shift_eq_zero
 
-/-! ## Neeman's weak approximability: the affine supported base -/
-
-#check @RelativeFM.PrincipalNeemanM1.satisfiesPaperWA
-#check @RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported
-#check @RelativeFM.AffineSupportedSchemeBaseM1.neemanSupported_of_qc_closedComplement
-#check @RelativeFM.AffineSupportedSchemeBaseM1.neemanSupportedWeakApproximability_of_isAffine
-#check @RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg
 #check @RelativeFM.SphericalTwist.isEquivalence_twist
 #check @RelativeFM.Triang.instBicategory
 #check @RelativeFM.Triang.isAdjunctionInTriang_iff
@@ -52,11 +45,6 @@ Regenerate after an intentional change:
 #check @RelativeFM.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂
 #check @RelativeFM.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence
 #check @RelativeFM.existsUnique_unitTransnatural
-#print axioms RelativeFM.PrincipalNeemanM1.satisfiesPaperWA
-#print axioms RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported
-#print axioms RelativeFM.AffineSupportedSchemeBaseM1.neemanSupported_of_qc_closedComplement
-#print axioms RelativeFM.AffineSupportedSchemeBaseM1.neemanSupportedWeakApproximability_of_isAffine
-#print axioms RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg
 #print axioms RelativeFM.SphericalTwist.isEquivalence_twist
 #print axioms RelativeFM.Triang.instBicategory
 #print axioms RelativeFM.Triang.isAdjunctionInTriang_iff

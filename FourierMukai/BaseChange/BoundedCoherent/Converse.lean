@@ -8,6 +8,7 @@ import FourierMukai.AlgebraicSpace.InternalHom.Pullback
 import FourierMukai.Perfectness.Characterization
 import FourierMukai.Statements.Main
 import FourierMukai.BaseChange.Properness.Coaisle
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Proposition 6.8, (2) ⇒ (1), from Theorem 1.3 and Lemmas 5.4 and 6.1
@@ -224,11 +225,8 @@ Theorem 1.3 and Lemma 5.4** (hypotheses `h13`, `h54`; module docstring); Lemma 6
 theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh (hZ : B.Contains (⊤_ Scheme.{u}))
     (h13 : IsRelativelyPerfectTFAEStatement B S hS)
     (h54 : BoxObjIsCompactGeneratorQcStatement (S := S) (hS := hS) hZ)
-    (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
     (hle : TensorIsLEInput B S hS)
     (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
-    (hGEt : Perfectness.PerfectTensorGEInput B S hS)
-    (hLEt : Perfectness.PerfectTensorLEInput B S hS)
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     {E : D B S hS (pullback f₁ f₂)} (hEq : Dqc _ E) (hEpc : IsPseudoCoherent _ E)
@@ -251,7 +249,7 @@ theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh (hZ : B.Contains (�
   have hMq : Dqc _ M := AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor _ E _ hEq hpA
   have hMpc : IsPseudoCoherent _ M :=
     isPseudoCoherent_tensorObj hZ hP hle hpt hEq hEpc
-      hpA (h08H4 _ A hA.2)
+      hpA (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ A hA.2)
   obtain ⟨b, hb⟩ := (((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) _ _ hZ
     hP M hMq).1 hMpc).1
   -- compact generators
@@ -262,7 +260,7 @@ theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh (hZ : B.Contains (�
     hY₁.2.1 G₁).1 hG₁.1
   -- `G₁^∨ ⊗^L A ∈ D^b_coh(Y₁)`, hence `Φ_E(G₁^∨ ⊗^L A) ∈ D^b_coh(Y₂)`
   have hA' : DbCoh Y₁ (tensorObj (dual (qcObj G₁)) A) :=
-    ⟨(Perfectness.hasFiniteFlatDimension_of_perf hGEt hLEt hY₁.1 (perf_dual hG₁p)).2 A
+    ⟨(Perfectness.hasFiniteFlatDimension_of_perf hY₁.1 (perf_dual hG₁p)).2 A
         hA.1,
       hpt _ A (perf_dual hG₁p) hA.2⟩
   have hΦ := h2 _ hA'
@@ -290,21 +288,17 @@ theorem isRelativelyPerfect_iff_transformOver_preserves_dbCoh
     (h13 : IsRelativelyPerfectTFAEStatement B S hS)
     (h54 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
       BoxObjIsCompactGeneratorQcStatement (S := S) (hS := hS) hZ)
-    (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
     (hle : TensorIsLEInput B S hS)
     (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
     (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
     (hft : Properness.CoherentFiniteTypeInput B S hS)
-    (hGEt : Perfectness.PerfectTensorGEInput B S hS)
-    (hLEt : Perfectness.PerfectTensorLEInput B S hS)
     :
     IsRelativelyPerfectFstIffPreservesDbCohStatement B S hS := by
   intro hZ S' Y₁ Y₂ f₁ f₂ hS' hf₁ hf₂ E hEq hEpc
-  exact ⟨fun hrel => transformOver_preserves_dbCoh_of_isRelativelyPerfect h08H4
+  exact ⟨fun hrel => transformOver_preserves_dbCoh_of_isRelativelyPerfect
       hle hpt hN h08GK hps hft hZ f₁ f₂ hS' hf₁ hf₂ hEq hEpc hrel,
     isRelativelyPerfect_of_transformOver_preserves_dbCoh hZ h13 (h54 hZ)
-        h08H4
-      hle hpt hN hGEt hLEt f₁ f₂ hS' hf₁ hf₂
+      hle hpt hN f₁ f₂ hS' hf₁ hf₂
       hEq hEpc⟩
 
 end RelativeFM.Spaces.Dbcoh

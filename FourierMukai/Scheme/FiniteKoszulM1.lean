@@ -37,7 +37,8 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- A chosen cone of scalar multiplication on an arbitrary derived object. -/
 structure ScalarConeData (A : Type u) [CommRing A] (a : A) (X : AffineD A) where
@@ -74,7 +75,8 @@ universe u
 
 noncomputable section
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- The cohomology functors of `D(A)` commute with scalar multiplication by `A`. -/
 lemma homologyFunctor_map_smul_id (A : Type u) [CommRing A] (b : A) (X : AffineD A) (n : ℤ) :
@@ -142,7 +144,8 @@ theorem scalarConeData_isSupported (A : Type u) [CommRing A] (a : A) (n : ℕ)
   rw [h0, Functor.map_zero] at h1
   have hx := congrArg (fun φ => φ.hom x) h1
   rw [pow_add]
-  simpa using hx.symm
+  simpa only [ModuleCat.hom_smul, ModuleCat.hom_id, ModuleCat.hom_zero, LinearMap.smul_apply,
+    LinearMap.id_coe, id_eq, LinearMap.zero_apply] using hx.symm
 
 /-- **Corrected 09IR, bound half** (proved): a cone of `b • 𝟙 X` lies in the
 standard aisle `≤ 0` when `X` does.  Without the hypothesis on `X` the statement is
@@ -180,7 +183,8 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- The cone also inherits every ideal-support property of its source. -/
 lemma scalarConeData_obj_supportedIdeal (A : Type u) [CommRing A] (a : A)

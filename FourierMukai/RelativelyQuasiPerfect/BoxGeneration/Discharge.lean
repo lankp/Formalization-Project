@@ -99,7 +99,8 @@ variable {B S hS}
 morphisms `f_i : Y_i ⟶ T` of quasi-compact quasi-separated algebraic spaces and compact
 generators `P_i` of `D_qc(Y_i)`, `Lg₁^*P₁ ⊗^L Lg₂^*P₂` lies in `D_qc(Y₁ ×_T Y₂)` and is a compact
 generator of it (`Spaces.BoxGeneration.BoxObjIsCompactGeneratorQcStatement`).  Proof: module
-docstring. -/
+docstring.  As GL26 Remark 5.5 says, it is a version of [Nee23, Corollary 5.10] for the small
+étale site. -/
 @[paper GL26 "lem:neeman2023cor5_10"]
 theorem boxObjIsCompactGeneratorQcStatement_holds_unconditional (hZ : B.Contains (⊤_ Scheme.{u})) :
     BoxGeneration.BoxObjIsCompactGeneratorQcStatement (B := B) (S := S) (hS := hS) hZ := by

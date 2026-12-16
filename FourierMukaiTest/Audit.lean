@@ -94,6 +94,24 @@ open RelativeFM
 #print axioms RelativeFM.BaseChangeMates.AdjointTriple.dual_beta
 #print axioms RelativeFM.BaseChangeMates.AdjointTriple.isIso_dual_theta_iff
 #print axioms RelativeFM.BaseChangeMates.constAdjointTriple
+-- GL26 Remark 7.23 (3), existence and uniqueness (`…/Mates/AdjointTripleExtension.lean`):
+#print axioms RelativeFM.BaseChangeMates.PullPushData.pull_assoc_of_push_assoc
+#print axioms RelativeFM.BaseChangeMates.PullPushData.pull_id_comp_of_push_id_comp
+#print axioms RelativeFM.BaseChangeMates.PullPushData.pull_comp_id_of_push_comp_id
+#print axioms RelativeFM.BaseChangeMates.PullPushData.pushComp_eq
+#print axioms RelativeFM.BaseChangeMates.PullPushData.pushId_eq
+#print axioms RelativeFM.BaseChangeMates.PullPushData.pullComp_eq
+#print axioms RelativeFM.BaseChangeMates.PullPushData.pullId_eq
+#print axioms RelativeFM.BaseChangeMates.PullPushData.ofPush
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.crossComp_eq
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.crossId_eq
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.ofPullPushData
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.ofPull
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.ofPush
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.isAdjointTriple
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.ofIsAdjointTriple
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.existsUnique_isAdjointTriple_of_pull
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.existsUnique_isAdjointTriple_of_push
 -- GL26 Remark C.5 (e) (`ForMathlib/CategoryTheory/Adjunction/FullyFaithful.lean`):
 #print axioms CategoryTheory.Adjunction.isIso_unit_iff_of_adjunction
 #print axioms CategoryTheory.Adjunction.isIso_counit_iff_of_adjunction
@@ -259,28 +277,9 @@ open RelativeFM
 
 #print axioms RelativeFM.RegularCompact.ringObject_isCompactAb
 
--- Open/closed glue without per-package completion (`Scheme/OpenClosedCompletion.lean`)
+-- Change of the generator of weak-approximation data (`Scheme/GeneratorChange.lean`)
 #print axioms RelativeFM.OpenClosedCompletionW3.exists_changeGenerator
-#print axioms RelativeFM.OpenClosedCompletionW3.tStructureEquivalent_of_inPreferredClass
-#print axioms RelativeFM.OpenClosedCompletionW3.OpenClosedFrame.exists_paperData
-#print axioms RelativeFM.KoszulInputs.scalarConeData_isSupported
-#print axioms RelativeFM.KoszulInputs.scalarConeData_le_zero
-#print axioms RelativeFM.KoszulInputs.idealSupportedCoproductInput
-#print axioms RelativeFM.KoszulInputs.idealSupportedCompactnessInput
-#print axioms RelativeFM.Neeman32Inputs.smallAffine_neeman_3_2_i
-#print axioms RelativeFM.Neeman32Inputs.affine_neeman_3_2_ii
--- Endpoint from Stacks 09SR (small model)
-#print axioms RelativeFM.AffineNeemanEndpointM3.small_affine_regularGenerator_package
-#print axioms RelativeFM.KoszulInputs.isLeftAdjoint_affineDZIdealι
 #print axioms CochainComplex.mappingCone.smulConeSwapIso
-#print axioms RelativeFM.KoszulFiniteInputs.IsScalarCone.swap
-#print axioms RelativeFM.KoszulFiniteInputs.koszulList_power_coprod
-#print axioms RelativeFM.KoszulFiniteInputs.koszulList_detects_zero
-#print axioms RelativeFM.FiniteKoszulM1.koszulPowerCoprodInput
-#print axioms RelativeFM.StacksInterface.koszulDetectionInput
-#print axioms RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported
-#print axioms RelativeFM.NeemanAffineSupport.satisfiesPaperWA_idealSupported
-#print axioms RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg
 -- LP26 Theorem 1.1 with the paper's hypotheses (`FourierMukai/WeakApproximability/Gluing.lean`):
 #print axioms RelativeWeakApprox.CompactTStructureW6.compactTStructure_le_zero
 #print axioms RelativeWeakApprox.WABoundsW6.le_of_forall_hom_shift_neg_eq_zero

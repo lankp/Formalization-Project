@@ -212,7 +212,6 @@ import FourierMukai.Perfectness.Affine
 import FourierMukai.Perfectness.Characterization
 import FourierMukai.Perfectness.Locality.Descent
 import FourierMukai.Perfectness.Locality.Etale
-import FourierMukai.Perfectness.Locality.Inputs
 import FourierMukai.Perfectness.Locality.NonVacuity
 import FourierMukai.Perfectness.Locality.Representatives
 import FourierMukai.Perfectness.NonVacuity
@@ -268,7 +267,6 @@ import FourierMukai.BaseChange.MorphismOfAdjoints
 import FourierMukai.BaseChange.ThetaSquare
 import FourierMukai.CategoricalPreliminaries.UniverseNonVacuity
 import FourierMukai.Duality.Basic
-import FourierMukai.Duality.Inputs
 import FourierMukai.Duality.NonVacuity
 import FourierMukai.Duality.ProperShriek
 import FourierMukai.Examples.EllipticFibration.AutoequivalenceStatement

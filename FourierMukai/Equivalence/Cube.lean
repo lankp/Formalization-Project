@@ -190,7 +190,6 @@ theorem isIso_alphaQc_betaQc_and_mateEquiv_eq_of_setup (hS' : IsNoetherianSpace 
     (isQuasiCompact_setupCube_t' hN hZ f₁ f₂ t hS' hT hf₁ hf₂)
     (isQuasiSeparated_setupCube_t' hN hZ f₁ f₂ t hT hf₁ hf₂)
 
-variable (h0E55 : Duality.Tag0E55Input B S hS)
 
 include hF hA h08IR hTF hTS hIN in
 /-- **Proposition 10.5** (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`).
@@ -211,7 +210,7 @@ theorem isIso_leftMate_alphaQc_rightAdjointKernel (hS' : IsNoetherianSpace hZ S'
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q) :
     let hC := pushQcqs_setupCube hN hZ f₁ f₂ t hS' hT hf₁ hf₂
     let hC' := pushQcqs_swapCube_setupCube hN hZ f₁ f₂ t hS' hT hf₁ hf₂
-    let Kr := BaseChangeAdjoints.rightAdjointKernel h0E55 f₁ f₂ hp adjZ K
+    let Kr := BaseChangeAdjoints.rightAdjointKernel f₁ f₂ hp adjZ K
     ∀ (adj : PhiQc hC K.property ⊣ PhiQc hC' Kr.property)
       (adj' : PhiTQc hC K.property ⊣ PhiTQc hC' Kr.property),
       IsIso ((mateEquiv adj adj').symm (alphaQc hC' Kr.property)) := by
@@ -219,7 +218,7 @@ theorem isIso_leftMate_alphaQc_rightAdjointKernel (hS' : IsNoetherianSpace hZ S'
   exact isIso_mateEquiv_symm_alphaQc hF hA h08IR hTF hTS hIN (setupCube f₁ f₂ t)
       (pushQcqs_setupCube hN hZ f₁ f₂ t hS' hT hf₁ hf₂)
       (pushQcqs_swapCube_setupCube hN hZ f₁ f₂ t hS' hT hf₁ hf₂) K.property
-      (BaseChangeAdjoints.rightAdjointKernel h0E55 f₁ f₂ hp adjZ K).property
+      (BaseChangeAdjoints.rightAdjointKernel f₁ f₂ hp adjZ K).property
       (isFlat_setupCube_f'₁ f₁ f₂ t hfl₁) (isFlat_setupCube_f'₂ f₁ f₂ t hfl₂)
       (isQuasiCompact_setupCube_t' hN hZ f₁ f₂ t hS' hT hf₁ hf₂)
       (isQuasiSeparated_setupCube_t' hN hZ f₁ f₂ t hT hf₁ hf₂) adj adj'

@@ -11,6 +11,7 @@ import StacksFrontier.AlgebraicGeometry.Duality.CompactlySupportedCohomology.Low
 import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedRightAdjointDuality
 import StacksFrontier.AlgebraicGeometry.Spaces.C1764Prereq.RepresentedRightAdjointHomology
 import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedCoherentEquivalence
+import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsCompactGeneration
 
 /-!
 # `p^×` preserves `D^+_coh` for a proper morphism of represented spaces (a step of GL26 Lemma 5.15)

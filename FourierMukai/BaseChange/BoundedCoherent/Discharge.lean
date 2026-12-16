@@ -167,7 +167,6 @@ theorem transformOver_preserves_dbCoh_of_isRelativelyPerfect_unconditional (hZ :
     (hrel : Spaces.IsRelativelyPerfect (pullback.fst f₁ f₂) E) (A : D B S hS Y₁)
     (hA : DbCoh Y₁ A) : DbCoh Y₂ ((transformOver f₁ f₂ E).obj A) :=
   transformOver_preserves_dbCoh_of_isRelativelyPerfect
-      (pseudoCoherentPullback B S hS)
     (tensorIsLE B S hS)
     (perfectTensorPseudoCoherent B S hS) (properNoetherian B S hS) (properness08GK B S hS)
     (properFiniteTypeSupport B S hS) (coherentFiniteType B S hS) hZ f₁ f₂ hS' hf₁ hf₂ hEq

@@ -45,7 +45,7 @@ of `D_qc` are the perfect ones (Stacks 09M8), and `Rf_*(P ⊗^L E) ≅ Rf_*(E �
 AxiomMath inputs: `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`Duality.Tag0E55Input`,
+`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
 `AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse`,
 `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
 `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`,
@@ -73,7 +73,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h0E55 : Tag0E55Input B S hS)
 
 /-! ### The adjunction `Rf_*(- ⊗^L E) ⊣ 𝐑𝓗om(E, f^×(-))` -/
 
@@ -85,8 +84,8 @@ def pushTensorQcHomAdj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqs
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E : (Dqc Y).FullSubcategory) :
     tensorQcRight E ⋙ pushQc f hf.qc hf.qs ⊣
-      upperTimes h0E55 f hf ⋙ qcHom adjY E :=
-  (tensorQcRightQcHomAdj adjY E).comp (upperTimesAdj h0E55 f hf)
+      upperTimes f hf ⋙ qcHom adjY E :=
+  (tensorQcRightQcHomAdj adjY E).comp (upperTimesAdj f hf)
 
 /-! ### Compact objects of `D_qc` -/
 
@@ -109,19 +108,20 @@ quasi-compact quasi-separated algebraic spaces (`IsQcqsHom hZ f`, `X` quasi-comp
 `E ∈ D_qc(Y)`.  Then `E` is `f`-quasi-perfect
 iff `𝐑𝓗om(E, f^×(-)) : D_qc(X) ⥤ D_qc(Y)` preserves small (`Type u`-indexed) coproducts.  Here
 `𝐑𝓗om(E, -) = qcHom adjY E` for any coherator `adjY` of `Y` (Lemma 2.11). -/
+@[paper GL26 "lem:f-quasi-perfect_via_small_coproducts"]
 theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom {Y X : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E : (Dqc Y).FullSubcategory) (hXqc : IsQuasiCompactSpace B S hS X.1) :
     IsQuasiPerfect f E.obj ↔ ∀ J : Type u,
-      PreservesColimitsOfShape (Discrete J) (upperTimes h0E55 f hf ⋙ qcHom adjY E) := by
+      PreservesColimitsOfShape (Discrete J) (upperTimes f hf ⋙ qcHom adjY E) := by
   have := Dqc_isTriangulated Y
   have := Dqc_isTriangulated X
   have : HasCoproducts.{u} (Dqc Y).FullSubcategory :=
     (AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS) Y.1 Y.2
   have : HasCoproducts.{u} (Dqc X).FullSubcategory :=
     (AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS) X.1 X.2
-  let adj := pushTensorQcHomAdj h0E55 f hf adjY E
+  let adj := pushTensorQcHomAdj f hf adjY E
   -- `D_qc(Y)` is compactly generated (Stacks 09IY).
   obtain ⟨G, hG⟩ := exists_isCompactGeneratorQc Y hf.srcQc hZ
     hf.srcQs

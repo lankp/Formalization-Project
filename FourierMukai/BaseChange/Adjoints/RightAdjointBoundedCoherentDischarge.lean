@@ -69,16 +69,16 @@ unconditional: for `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relativel
 (`f₁`, `f₂` proper flat, `S'` Noetherian), `K' = 𝐑𝓗om(K, (f'₁)^×𝒪_{Y₂})` lies in `D^b_qc` and
 is pseudo-coherent. -/
 theorem rightAdjointKernelBoundedPseudoCoherentStatement_unconditional :
-    Spaces.BaseChangeAdjoints.RightAdjointKernelBoundedPseudoCoherentStatement
-        (tag0E55 B S hS) :=
+    Spaces.BaseChangeAdjoints.RightAdjointKernelBoundedPseudoCoherentStatement (B := B) (S := S)
+      (hS := hS)
+        :=
   Spaces.BaseChangeAdjoints.rightAdjointKernelBoundedPseudoCoherentStatement_of_upperShriekCoherent
-    (h0E55 := tag0E55 B S hS)
     (hN := properNoetherian B S hS) (h08IKp := properness08IK B S hS)
     (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
     (hO := structureSheafQcoh B S hS)
     (htr := qcohTruncLE B S hS)
     (h0GFH := tag0GFH B S hS)
-    (h0GFI := tag0GFIQuasiPerfect B S hS) (h04NX := tag04NX B S hS)
+    (h0GFI := tag0GFIQuasiPerfect B S hS)
     (fun hZ => upperShriekPreservesDplusCohStatement_holds hZ)
         isPseudoCoherentSheafHomObjUpperTimesStatement_unconditional
 
@@ -91,15 +91,12 @@ every right adjoint of `Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)` maps `D^b_coh(Y₂)` i
   "for every right adjoint of Φ_K"]
 theorem rightAdjointPreservesDbCoh_unconditional :
     Spaces.BaseChangeAdjoints.RightAdjointPreservesDbCohStatement B S hS :=
-  Spaces.BaseChangeAdjoints.rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel (hassoc :=
-      pullTensorAssoc B S hS)
-    (hbraid := pullTensorBraiding B S hS)
-    (h08IN := tag08IN B S hS) (h0E55 := tag0E55 B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS)
+  Spaces.BaseChangeAdjoints.rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel
+    (h08IN := tag08IN B S hS)
     (htr := qcohTruncLE B S hS)
-    (h09JB := tag09JB B S hS) (hGEt := perfectTensorGE B S hS)
+    (h09JB := tag09JB B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS)
-    (h08IKp := properness08IK B S hS) (h08H4 := pseudoCoherentPullback B S hS)
+    (h08IKp := properness08IK B S hS)
     (hle := tensorIsLE B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
     (hN := properNoetherian B S hS) (h62 :=

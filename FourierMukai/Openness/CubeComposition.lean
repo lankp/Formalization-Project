@@ -118,7 +118,7 @@ theorem fFOrEquivOn_dqc_fibreTransform_comp_iff (equiv : Bool)
 /-- **Iterated base change, on `D^b_coh`** (`fFOrEquivOn_fibreTransform_comp_iff`; an
 isomorphism is flat, Stacks 08H4). -/
 theorem fFOrEquivOn_dbCoh_fibreTransform_comp_iff
-    (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS) (equiv : Bool)
+    (equiv : Bool)
     (K : D B S hS (pullback f₁ f₂)) :
     FFOrEquivOn equiv (DbCoh _) (DbCoh _)
         (fibreTransform (pullback.snd f₁ t) (pullback.snd f₂ t) s (baseChangeKernel f₁ f₂ t K)) ↔
@@ -126,7 +126,7 @@ theorem fFOrEquivOn_dbCoh_fibreTransform_comp_iff
   fFOrEquivOn_fibreTransform_comp_iff f₁ f₂ t s equiv (fun X => DbCoh X)
     (fun _ => ⟨fun e h =>
       ⟨Perfectness.dbqc_of_iso e h.1, Properness.isPseudoCoherent_of_iso e h.2⟩⟩)
-    (fun e _ hE => dbCoh_pull_iso e h08H4 hE) K
+    (fun e _ hE => dbCoh_pull_iso e hE) K
 
 /-- The fibre transform only depends on the morphism `t` through its value. -/
 theorem fFOrEquivOn_fibreTransform_congr {t t' : T ⟶ S'} (h : t = t') (equiv : Bool)

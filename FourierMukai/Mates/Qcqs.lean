@@ -261,18 +261,18 @@ end Delta
 
 /-! ### The right adjoints `f^×` -/
 
-variable {hZ} (h0E55 : Duality.Tag0E55Input B S hS)
+variable {hZ}
 
 /-- `f^× : D_qc(Y) ⥤ D_qc(X)` for a morphism `f : X ⟶ Y` of `Sp` (`Duality.upperTimes`,
 Stacks 0E55). -/
 abbrev upperTimes {X Y : Sp B S hS hZ} (f : X ⟶ Y) :
     (Dqc Y.obj).FullSubcategory ⥤ (Dqc X.obj).FullSubcategory :=
-  Duality.upperTimes h0E55 f.hom (isQcqsHom f)
+  Duality.upperTimes f.hom (isQcqsHom f)
 
 /-- The adjunction `Rf_* ⊣ f^×` on `D_qc` for a morphism of `Sp` (`Duality.upperTimesAdj`, Stacks
 0E55), as an adjunction of the functors of `dqcPullPushData`. -/
 def upperTimesAdj {X Y : Sp B S hS hZ} (f : X ⟶ Y) :
-    (dqcPullPushData hZ).push f ⊣ upperTimes h0E55 f :=
-  Duality.upperTimesAdj h0E55 f.hom (isQcqsHom f)
+    (dqcPullPushData hZ).push f ⊣ upperTimes f :=
+  Duality.upperTimesAdj f.hom (isQcqsHom f)
 
 end RelativeFM.Spaces.Mates

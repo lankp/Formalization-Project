@@ -17,13 +17,10 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTensorCo
 /-!
 # GL26 Lemma 9.2, unconditional
 
-The input of `FourierMukai/Mates/Inputs.lean` that Lemma 9.2 uses, proved from AxiomMath, and
 **Lemma 9.2** with every input proved.
 
 ## Main results
 
-* `pullTensorComp : Mates.PullTensorCompInput` (Stacks 07A4 is compatible with the composition of
-  pullbacks): AxiomMath's `smallEtaleDerivedPullbackTensorIso_comp`;
 * `pullbackCompactGeneratorStatement_unconditional`: Lemma A.7
   (`BaseChangeAdjoints.PullbackCompactGeneratorStatement`), from
   `isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom_unconditional`;
@@ -69,11 +66,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Stacks 07A4 and composition of pullbacks**, proved: AxiomMath's
-`smallEtaleDerivedPullbackTensorIso_comp`. -/
-theorem pullTensorComp : Mates.PullTensorCompInput B S hS := fun f g =>
-  smallEtaleDerivedPullbackTensorIso_comp f g
-
 /-- **Lemma A.7** (`lem:pullback_compact_generator`) in the form
 `BaseChangeAdjoints.PullbackCompactGeneratorStatement`:
 `isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom_unconditional`. -/
@@ -91,13 +83,10 @@ canonical base change morphism `θ_E` of relative duals is an isomorphism
 Lemma 5.7 and every input proved). -/
 @[paper GL26 "lem:base_change_relative_dualizing_complex"]
 theorem isIso_relativeDualBaseChange_unconditional :
-    RelativeDualBaseChangeStatement (tag0E55 B S hS) :=
-  BaseChangeAdjoints.isIso_relativeDualBaseChange_of_pullbackCompactGenerator (hassoc :=
-      pullTensorAssoc B S hS)
-    (h0E55 := tag0E55 B S hS)
-    (hbraid := pullTensorBraiding B S hS) (h08IN := tag08IN B S hS)
-    (hcomp := pullTensorComp B S hS) (hA := compIsoAgree B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS)
+    RelativeDualBaseChangeStatement (B := B) (S := S) (hS := hS) :=
+  BaseChangeAdjoints.isIso_relativeDualBaseChange_of_pullbackCompactGenerator
+    (h08IN := tag08IN B S hS)
+    (hA := compIsoAgree B S hS)
     (pullbackCompactGeneratorStatement_unconditional B S hS)
         isQuasiPerfect_of_isRelativelyPerfect_unconditional
 

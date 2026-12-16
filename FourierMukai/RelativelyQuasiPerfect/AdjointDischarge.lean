@@ -74,15 +74,13 @@ def pushTensorQcHomDualizingAdjPullTensor_unconditional {Y X : AlgebraicSpaces B
     (E : (Spaces.Dqc Y).FullSubcategory) (hE : Spaces.IsQuasiPerfect f E.obj)
     (hEpc : IsPseudoCoherent Y E.obj) :
     tensorQcRight
-          ((qcHom adjY E).obj (dualizingQc (tag0E55 B S hS) f hf)) ⋙
+          ((qcHom adjY E).obj (dualizingQc f hf)) ⋙
         Spaces.pushQc f hf.qc hf.qs ⊣
       Spaces.pullQc f ⋙ Spaces.tensorQc E :=
-  QuasiPerfectRest.pushTensorQcHomDualizingAdjPullTensor (hassoc := pullTensorAssoc B S hS)
-    (hbraid := pullTensorBraiding B S hS)
-    (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS)
+  QuasiPerfectRest.pushTensorQcHomDualizingAdjPullTensor
+    (h08IN := tag08IN B S hS)
     (htr := qcohTruncLE B S hS) (h09JB := tag09JB B S hS)
-    (hGEt := perfectTensorGE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS)
+    (hpt := perfectTensorPseudoCoherent B S hS)
     f hf hXqc adjY E hE hEpc
 
 open ZeroObject in

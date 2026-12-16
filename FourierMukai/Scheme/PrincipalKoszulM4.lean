@@ -1,4 +1,6 @@
+import FourierMukai.Scheme.AffineKoszulGenerator
 import FourierMukai.Scheme.DerivedSingleM4
+import FourierMukai.Scheme.NeemanFiniteSupportM4
 import Mathlib.Algebra.Category.ModuleCat.Projective
 import Mathlib.LinearAlgebra.Basis.Basic
 
@@ -20,7 +22,8 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- Evaluate derived multiplication on the canonical generator of the degree-zero
 homology of the regular module. -/

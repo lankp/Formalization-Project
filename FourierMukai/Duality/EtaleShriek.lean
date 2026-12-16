@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.Duality.ShriekBaseChange
 import FourierMukai.Statements.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.UnramifiedDiagonal
+import StacksFrontier.AlgebraicGeometry.Spaces.SeparationCancellation
 
 /-!
 # `t^! ≅ Lt^*` for an étale `t` on `D^+_qc` (Stacks 0FWI), over algebraic spaces
@@ -129,7 +130,7 @@ def selfFibreSndIso (hét : IsEtale B S hS t.hom) :
     Statements.isProperHom_id B S hS (tag06LT B S hS) (isQuasiCompactOfIsIso B S hS)
       (universallyClosedOfIsIso B S hS) _
   have hmp : IsProper B S hS m.hom :=
-    tag04NX B S hS V.2 cB.space.2 V.2 m.hom cB.p.hom
+    AlgebraicGeometry.Space.isProper_of_comp_of_isSeparated B S hS V.2 cB.space.2 V.2 m.hom cB.p.hom
       (by rw [← ObjectProperty.FullSubcategory.comp_hom, hm1]; exact hid) cB.isProper_p.1
   have hmcl : IsClosed (Set.range (pointsMap B S hS V.1 m.hom)) :=
     (isClosedMap_pointsMap_of_pullback_fst_id B S hS m.hom
@@ -142,14 +143,14 @@ def selfFibreSndIso (hét : IsEtale B S hS t.hom) :
     exact isClosed_univ
   let eM : upperTimes m hm ≅ pullQc m :=
     Spaces.Duality.upperTimesIsoPullQc m
-      (tag0E55 B S hS) hm hmo hmcl
+      hm hmo hmcl
   let eId : upperTimes (𝟙 V) hidq ≅ pullQc (𝟙 V) :=
     Spaces.Duality.upperTimesIsoPullQc (𝟙 V)
-      (tag0E55 B S hS) hidq (LP26.isOpenImmersion_id V) hcl1
+      hidq (LP26.isOpenImmersion_id V) hcl1
   exact Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft (upperTimes cB.p hp')
       (quasicoherentDerivedModulePullbackCompIso (selfFibreDiag t) cB.j ≪≫ eM.symm) ≪≫
-    (Spaces.Duality.upperTimesCompIso (tag0E55 B S hS) m cB.p hm hp'
+    (Spaces.Duality.upperTimesCompIso m cB.p hm hp'
       hmq).symm ≪≫
     upperTimesCongr hm1 hmq hidq ≪≫ eId
 

@@ -2,7 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Scheme.OpenClosedCompletion
+import FourierMukai.Scheme.AffineNeemanEndpointM3
+import FourierMukai.Scheme.AffineSpaltenstein
+import FourierMukai.Scheme.AffineUniverse
 import FourierMukai.WeakApproximability.Gluing
 import FourierMukai.WeakApproximability.CompactThick
 import FourierMukai.WeakApproximability.SumUniverse

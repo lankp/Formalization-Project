@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Reflexivity.Basic
 import FourierMukai.Duality.Rho
+import StacksFrontier.AlgebraicGeometry.Spaces.SeparationCancellation
 
 /-!
 # GL26 Lemma 2.21, case (2): `ρ(f,g)` is invertible when `g` is proper
@@ -78,22 +79,22 @@ theorem isIso_upperTimesBaseChange_app_of_isClosed (sq : IsPullback u f g v)
     (fun C hC _ => ?_)
   let eU : upperTimes u hu' ≅ pullQc u :=
     Spaces.Duality.upperTimesIsoPullQc u
-      (tag0E55 B S hS) hu' hu hucl
+      hu' hu hucl
   let eV : upperTimes v hv' ≅ pullQc v :=
     Spaces.Duality.upperTimesIsoPullQc v
-      (tag0E55 B S hS) hv' hv hvcl
+      hv' hv hvcl
   let e : (pullQc u).obj ((upperTimes g hg).obj C) ≅
       (upperTimes f hf').obj ((pullQc v).obj C) :=
     (eU.app _).symm ≪≫
-      ((Spaces.Duality.upperTimesCompIso (tag0E55 B S hS) u g hu' hg
+      ((Spaces.Duality.upperTimesCompIso u g hu' hg
         hug).app C).symm ≪≫
       (upperTimesCongr sq.w hug hfv).app C ≪≫
-      (Spaces.Duality.upperTimesCompIso (tag0E55 B S hS) f v hf' hv'
+      (Spaces.Duality.upperTimesCompIso f v hf' hv'
         hfv).app C ≪≫
       (upperTimes f hf').mapIso (eV.app C)
   have hz : IsZero ((pullQc v).obj C) := (isZero_iff_isZero_obj _).2 hC
   have : (upperTimes f hf').IsRightAdjoint :=
-    (Spaces.Duality.upperTimesAdj (tag0E55 B S hS) f hf').isRightAdjoint
+    (Spaces.Duality.upperTimesAdj f hf').isRightAdjoint
   exact (Functor.map_isZero (upperTimes f hf') hz).of_iso e
 
 end Clopen
@@ -120,7 +121,8 @@ theorem isIso_rho_app_of_isProper (hg : IsProper B S hS g.hom) (E : (Spaces.Dqc
     isQuasiCompact_of_isQuasiCompactSpace B S hS hZ D.c₂.space.2 hF.2.1.2.1 hYN.1 D.c₂.j.hom
   -- `j₂` is proper (Stacks 04NX), hence so is its base change `u'`; both have closed image
   have hj₂p : IsProper B S hS D.c₂.j.hom :=
-    tag04NX B S hS Y.2 D.c₂.space.2 X.2 D.c₂.j.hom D.c₂.p.hom
+    AlgebraicGeometry.Space.isProper_of_comp_of_isSeparated B S hS Y.2 D.c₂.space.2 X.2 D.c₂.j.hom
+      D.c₂.p.hom
       (by rw [← ObjectProperty.FullSubcategory.comp_hom, D.c₂.fac]; exact hg)
       D.c₂.isProper_p.1
   have hsq := IsPullback.of_hasPullback D.c₃.p D.c₂.j

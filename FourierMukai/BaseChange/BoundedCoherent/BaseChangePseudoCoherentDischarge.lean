@@ -122,14 +122,11 @@ theorem fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom_unconditiona
         quasiAffinePushReflectsBoundedStatement_unconditional hZ)
     (htor := torIndependentOfFlat B S hS) (hsymm := torIndependentSymm B S hS)
     (hN := properNoetherian B S hS) (h312 := perfOfTensorPointBoundedStatement_holds B S hS)
-    (h08H4 := pseudoCoherentPullback B S hS)
     (h08IKp := properness08IK B S hS)
     (hle := tensorIsLE B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (hO := structureSheafQcoh B S hS) (hLE := affinePushforwardLE B S hS)
-    (hGE := pushforwardGE B S hS) (hGEt := perfectTensorGE B S hS)
-    (hLEt := perfectTensorLE B S hS)
+    (hO := structureSheafQcoh B S hS)
     f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht hK
 
 end Cube
@@ -238,15 +235,12 @@ theorem transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect_unconditional 
   Dbcoh.transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect (h312 :=
       perfOfTensorPointBoundedStatement_holds B S
       hS)
-    (h08H4 := pseudoCoherentPullback B S hS)
     (h08IKp := properness08IK B S hS)
     (hle := tensorIsLE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
     (hN := properNoetherian B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
     (h08IN := tag08IN B S hS)
-    (hO := structureSheafQcoh B S hS) (hLE := affinePushforwardLE B S hS)
-    (hGE := pushforwardGE B S hS) (hGEt := perfectTensorGE B S hS)
-    (hLEt := perfectTensorLE B S hS)
+    (hO := structureSheafQcoh B S hS)
     hZ f₁ f₂ hS' hf₁ hf₂ hE
 
 end RelativeFM.SpacesVerified.Section6

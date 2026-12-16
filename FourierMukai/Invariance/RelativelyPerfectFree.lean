@@ -61,19 +61,21 @@ set_option maxHeartbeats 400000 in
 -- `Φ_K = Rp₂_* ∘ (- ⊗ K) ∘ Lp₁^*` on `D_qc`, its shift structure and its right adjoint are large
 set_option synthInstance.maxHeartbeats 400000 in
 -- the shift structure of `Φ_K` (as in `tfae_fFOrEquivOn_dqc_dbCoh_perf_core`)
-/-- **Remark 2.7** (`rem:rel_perfect_is_free`), from Remark 2.6 (`h26`) and Corollary 1.4
-(`h14`): for `f_i : Y_i ⟶ S'` proper morphisms of Noetherian algebraic spaces and
-`K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, if `Φ_K` induces an equivalence on `D_qc`, `D^-_coh`, `D^b_coh` or
-`Perf`, then `K` is relatively perfect over each `Y_i`.  GL26's argument: `Φ_K` is an exact left
-adjoint on `D_qc`, so by Remark 2.6 it induces an equivalence on `D^b_coh` and on `Perf`, and
-Corollary 1.4 applies. -/
-theorem isRelPerfOver_of_isEquivalenceOn (h26 : IsEquivalenceOnTFAEStatement (B := B) (S := S) (hS
-    := hS))
-    (h14 : RelativelyPerfectIffPreservesStatement B S hS)
-    (hN : ProperNoetherianInput B S hS) (h0E55 : Duality.Tag0E55Input B S hS)
-    :
-    IsRelPerfOverOfIsEquivalenceOnStatement (B := B) (S := S) (hS := hS) := by
-  intro hZ S' Y₁ Y₂ f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hK h
+/-- From Remark 2.6 (`h26`): for `f_i : Y_i ⟶ S'` proper morphisms of Noetherian algebraic spaces
+and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, `Φ_K` induces an equivalence on `D_qc` iff on `D^-_coh` iff on
+`D^b_coh` iff on `Perf`, with no relative perfectness of `K`.  `Φ_K` is an exact left adjoint on
+`D_qc` (`transformAdj`), so Remark 2.6 applies to it. -/
+theorem isEquivalenceOn_transformOver_tfae
+    (h26 : IsEquivalenceOnTFAEStatement (B := B) (S := S) (hS := hS))
+    (hN : ProperNoetherianInput B S hS)
+    (hZ : B.Contains (⊤_ Scheme.{u}))
+    {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
+    (hY₁ : IsNoetherianSpace hZ Y₁) (hY₂ : IsNoetherianSpace hZ Y₂) (hf₁ : IsProperHom f₁)
+    (hf₂ : IsProperHom f₂) {K : D B S hS (pullback f₁ f₂)} (hK : DminusCoh _ K) :
+    List.TFAE [IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K),
+      IsEquivalenceOn (DminusCoh Y₁) (DminusCoh Y₂) (transformOver f₁ f₂ K),
+      IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K),
+      IsEquivalenceOn (Perf Y₁) (Perf Y₂) (transformOver f₁ f₂ K)] := by
   have hW := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   have := Dqc_isTriangulated Y₁
   have := Dqc_isTriangulated Y₂
@@ -87,7 +89,7 @@ theorem isRelPerfOver_of_isEquivalenceOn (h26 : IsEquivalenceOnTFAEStatement (B 
   -- `Φ_K` on `D_qc`: exact, and a left adjoint
   let F := pullQc (pullback.fst f₁ f₂) ⋙ tensorQcRight Kq ⋙
     pushQc (pullback.snd f₁ f₂) hp₂.qc hp₂.qs
-  let adj : F ⊣ _ := transformAdj h0E55 (pullback.fst f₁ f₂)
+  let adj : F ⊣ _ := transformAdj (pullback.fst f₁ f₂)
     (pullback.snd f₁ f₂) hp₁.qc hp₁.qs hp₂ (coheratorAdj hZ _ hW.1 hW.2.1) Kq
   have hcop : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) F := fun I =>
     adj.leftAdjoint_preservesColimits.preservesColimitsOfShape
@@ -96,19 +98,38 @@ theorem isRelPerfOver_of_isEquivalenceOn (h26 : IsEquivalenceOnTFAEStatement (B 
   have e₁ : IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K) ↔ F.IsEquivalence :=
     (isEquivalenceOn_iff_of_iso e le_rfl le_rfl).trans
       (isEquivalenceOn_iff_of_forall (fun X => X.property) (fun Y => Y.property))
-  have hFe : F.IsEquivalence := by
+  have e₂ := (isEquivalenceOn_iff_of_iso e (fun _ h => Properness.dqc_of_dminusCoh h)
+    (fun _ h => Properness.dqc_of_dminusCoh h)).trans (h26'.out 1 2).symm
+  have e₃ := (isEquivalenceOn_iff_of_iso e dbCoh_le_dqc dbCoh_le_dqc).trans (h26'.out 1 3).symm
+  have e₄ := (isEquivalenceOn_iff_of_iso e (perf_le_dqc) (perf_le_dqc)).trans
+    (h26'.out 1 4).symm
+  tfae_have 1 ↔ 2 := e₁.trans e₂.symm
+  tfae_have 1 ↔ 3 := e₁.trans e₃.symm
+  tfae_have 1 ↔ 4 := e₁.trans e₄.symm
+  tfae_finish
+
+/-- **Remark 2.7** (`rem:rel_perfect_is_free`), from Remark 2.6 (`h26`) and Corollary 1.4
+(`h14`): for `f_i : Y_i ⟶ S'` proper morphisms of Noetherian algebraic spaces and
+`K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, if `Φ_K` induces an equivalence on `D_qc`, `D^-_coh`, `D^b_coh` or
+`Perf`, then `K` is relatively perfect over each `Y_i`.  GL26's argument: `Φ_K` is an exact left
+adjoint on `D_qc`, so by Remark 2.6 it induces an equivalence on `D^b_coh` and on `Perf`
+(`isEquivalenceOn_transformOver_tfae`), and Corollary 1.4 applies. -/
+theorem isRelPerfOver_of_isEquivalenceOn (h26 : IsEquivalenceOnTFAEStatement (B := B) (S := S) (hS
+    := hS))
+    (h14 : RelativelyPerfectIffPreservesStatement B S hS)
+    (hN : ProperNoetherianInput B S hS)
+    :
+    IsRelPerfOverOfIsEquivalenceOnStatement (B := B) (S := S) (hS := hS) := by
+  intro hZ S' Y₁ Y₂ f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hK h
+  have ht := isEquivalenceOn_transformOver_tfae h26 hN hZ f₁ f₂ hY₁ hY₂ hf₁ hf₂ hK
+  have hq : IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K) := by
     rcases h with h | h | h | h
-    · exact e₁.1 h
-    · exact (h26'.out 1 2).2 ((isEquivalenceOn_iff_of_iso e
-        (fun _ h => Properness.dqc_of_dminusCoh h) (fun _ h => Properness.dqc_of_dminusCoh h)).1 h)
-    · exact (h26'.out 1 3).2 ((isEquivalenceOn_iff_of_iso e dbCoh_le_dqc dbCoh_le_dqc).1 h)
-    · exact (h26'.out 1 4).2
-        ((isEquivalenceOn_iff_of_iso e (perf_le_dqc) (perf_le_dqc)).1 h)
-  -- by Remark 2.6, `Φ_K` induces equivalences on `D^b_coh` and on `Perf`; Corollary 1.4
-  have hb : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) :=
-    (isEquivalenceOn_iff_of_iso e dbCoh_le_dqc dbCoh_le_dqc).2 ((h26'.out 1 3).1 hFe)
-  have hp : IsEquivalenceOn (Perf Y₁) (Perf Y₂) (transformOver f₁ f₂ K) :=
-    (isEquivalenceOn_iff_of_iso e (perf_le_dqc) (perf_le_dqc)).2 ((h26'.out 1 4).1 hFe)
+    · exact h
+    · exact (ht.out 1 2).2 h
+    · exact (ht.out 1 3).2 h
+    · exact (ht.out 1 4).2 h
+  have hb : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) := (ht.out 1 3).1 hq
+  have hp : IsEquivalenceOn (Perf Y₁) (Perf Y₂) (transformOver f₁ f₂ K) := (ht.out 1 4).1 hq
   obtain ⟨h14a, h14b⟩ := h14 hZ f₁ f₂ hS' hf₁ hf₂ K hK
   exact ⟨h14a.2 hb.1, h14b.2 hp.1⟩
 

@@ -52,8 +52,8 @@ The isomorphism is therefore natural in `P` (an isomorphism of functors `D_qc(X)
 AxiomMath theorems only, as tagged inputs already in the tree:
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `Duality.Tag0E55Input`,
-`BaseChange.Tag08INInput`.
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`, `BaseChange.Tag08INInput`.
 -/
 
 noncomputable section
@@ -155,7 +155,6 @@ end Projection
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
 variable (h08IN : Tag08INInput B S hS)
-  (h0E55 : Tag0E55Input B S hS)
 
 variable {hZ} in
 /-- **Lemma 5.9** (`lem:neeman23lem5_3`), for any internal Homs.  Let `f : Y ⟶ X` satisfy the
@@ -169,10 +168,10 @@ def pushQcQcHomUpperTimesIsoOfAdj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (
     {RE : (Dqc Y).FullSubcategory ⥤ (Dqc Y).FullSubcategory} (adjE : tensorQcRight E ⊣ RE)
     {RF : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory}
     (adjF : tensorQcRight ((pushQc f hf.qc hf.qs).obj E) ⊣ RF) :
-    upperTimes h0E55 f hf ⋙ RE ⋙ pushQc f hf.qc hf.qs ≅ RF :=
+    upperTimes f hf ⋙ RE ⋙ pushQc f hf.qc hf.qs ≅ RF :=
   conjugateIsoEquiv
     ((pullQcPushQcAdj f hf.qc hf.qs).comp
-      (adjE.comp (upperTimesAdj h0E55 f hf)))
+      (adjE.comp (upperTimesAdj f hf)))
     adjF (projIsoQc f h08IN hf.qc hf.qs E)
 
 variable {hZ} in
@@ -187,9 +186,9 @@ def pushQcQcHomUpperTimesIso {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : 
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
     (E : (Dqc Y).FullSubcategory) :
-    upperTimes h0E55 f hf ⋙ qcHom adjY E ⋙ pushQc f hf.qc hf.qs ≅
+    upperTimes f hf ⋙ qcHom adjY E ⋙ pushQc f hf.qc hf.qs ≅
       qcHom adjX ((pushQc f hf.qc hf.qs).obj E) :=
-  pushQcQcHomUpperTimesIsoOfAdj h08IN h0E55 f hf E (tensorQcRightQcHomAdj
+  pushQcQcHomUpperTimesIsoOfAdj h08IN f hf E (tensorQcRightQcHomAdj
       adjY E)
     (tensorQcRightQcHomAdj adjX _)
 
@@ -200,8 +199,8 @@ def pushQcQcHomUpperTimesIsoApp {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
     (E : (Dqc Y).FullSubcategory) (P : (Dqc X).FullSubcategory) :
-    (pushQc f hf.qc hf.qs).obj ((qcHom adjY E).obj ((upperTimes h0E55 f hf).obj P)) ≅
+    (pushQc f hf.qc hf.qs).obj ((qcHom adjY E).obj ((upperTimes f hf).obj P)) ≅
       (qcHom adjX ((pushQc f hf.qc hf.qs).obj E)).obj P :=
-  (pushQcQcHomUpperTimesIso h08IN h0E55 f hf adjX adjY E).app P
+  (pushQcQcHomUpperTimesIso h08IN f hf adjX adjY E).app P
 
 end RelativeFM.Spaces.QuasiPerfect

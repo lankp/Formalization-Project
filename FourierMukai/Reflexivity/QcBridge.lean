@@ -35,7 +35,8 @@ step is not needed.
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5), through
 `tensorQcRight`; for `bidualNu_eq_qcReflexMap`, the
 inputs through which `f^×` is defined
-(`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `Duality.Tag0E55Input`).
+(`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`).
 -/
 
 noncomputable section
@@ -69,11 +70,11 @@ def qcReflexMap (E A : (Dqc X).FullSubcategory) :
 set_option maxRecDepth 10000 in
 /-- The morphism `ν` of Proposition 5.16 (`QuasiPerfectRest.bidualNu`) is the canonical morphism of
 `D_qc(Y)` at `A = f^×𝒪_X`. -/
-theorem bidualNu_eq_qcReflexMap (h0E55 : Duality.Tag0E55Input B S hS)
+theorem bidualNu_eq_qcReflexMap
     {hZ : B.Contains (⊤_ Scheme.{u})} {X' : AlgebraicSpaces B S hS} (f : X ⟶ X')
     (hf : Duality.IsQcqsHom hZ f) (E : (Dqc X).FullSubcategory) :
-    QuasiPerfectRest.bidualNu h0E55 f hf adj E =
-      qcReflexMap adj E (QuasiPerfectRest.dualizingQc h0E55 f hf) :=
+    QuasiPerfectRest.bidualNu f hf adj E =
+      qcReflexMap adj E (QuasiPerfectRest.dualizingQc f hf) :=
   rfl
 
 /-- The transpose of `qcReflexMap`. -/

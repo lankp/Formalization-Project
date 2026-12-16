@@ -122,10 +122,16 @@ theorem closedPointResidue : Properness.ClosedPointResidueStatement B S hS := by
     (derivedModulePushforwardStructureModuleIso B S hS _ hi).symm
     (isPseudoCoherent_single_structureSheafPushforward B S hS hZ hN x.hom hci)
 
-/-- **Closed points have representatives of finite type**, proved
-(`RelativeFM.SpacesVerified.exists_representative_isFiniteTypeHom_of_isClosedPt`): the
-closed-immersion representative of `exists_representative_isClosedImmersion` is of finite type
-(AxiomMath's `isFiniteType_of_isClosedImmersion`). -/
+/-- **Remark 10.8**: on a Noetherian algebraic space, any closed point can be represented by a
+morphism of finite type.  The closed-immersion representative of
+`exists_representative_isClosedImmersion` (Stacks 0H1U) is of finite type (AxiomMath's
+`isFiniteType_of_isClosedImmersion`).
+
+Source statement: On a Noetherian algebraic space, any closed point can be represented by a
+morphism of finite type. See
+\cite[\href{https://stacks.math.columbia.edu/tag/0H1U}{Tags 0H1U} and
+\href{https://stacks.math.columbia.edu/tag/06QX}{06QX}]{StacksProject}. -/
+@[paper GL26 "10.8"]
 theorem exists_representative_isFiniteTypeHom_of_isClosedPt :
     ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}, IsNoetherianSpace hZ X →
       ∀ p : Pts X, IsClosedPt p → ∃ x : Representative X, x.Represents p ∧ IsFiniteTypeHom x.hom :=
@@ -141,19 +147,15 @@ with all its inputs proved.  For a proper morphism `f : Y ⟶ X` of Noetherian a
 @[paper GL26 "prop:stacky_all_coincide" "(first claims)"]
 theorem isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional :
     Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS) :=
-  Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh (hassoc := pullTensorAssoc B S hS)
-    (hbraid := pullTensorBraiding B S hS)
-    (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS)
+  Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh
+    (h08IN := tag08IN B S hS)
     (htr := qcohTruncLE B S hS) (h09JB := tag09JB B S hS)
-    (hGEt := perfectTensorGE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS)
+    (hpt := perfectTensorPseudoCoherent B S hS)
     (hle := tensorIsLE B S hS)
     (h08IK := properness08IK B S hS) (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S
         hS)
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS) (hO := structureSheafQcoh B S hS)
-    (hLE := affinePushforwardLE B S hS) (hGE := pushforwardGE B S hS)
-    (hLEt := perfectTensorLE B S hS)
 
 /-- **Proposition 6.2** (`prop:stacky_all_coincide`), last claim, unconditional: let `f : Y ⟶ X`
 be a morphism of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)` pseudo-coherent,
@@ -167,12 +169,10 @@ theorem isRelativelyPerfect_of_isQuasiPerfect (hZ : B.Contains (⊤_ Scheme.{u})
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) {E : D B S hS Y} (_hE : Spaces.Dqc Y E)
     (hEpc : IsPseudoCoherent Y E)
     {b : ℤ} (hEb : E.IsLE b) (hQ : Spaces.IsQuasiPerfect f E) : Spaces.IsRelativelyPerfect f E :=
-  Properness.isRelativelyPerfect_of_isQuasiPerfect (hassoc := pullTensorAssoc B S hS)
-    (hbraid := pullTensorBraiding B S hS)
-    (h0E55 := tag0E55 B S hS) (h08IN := tag08IN B S hS)
+  Properness.isRelativelyPerfect_of_isQuasiPerfect
+    (h08IN := tag08IN B S hS)
     (htr := qcohTruncLE B S hS) (h09JB := tag09JB B S hS)
-    (hGEt := perfectTensorGE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS)
+    (hpt := perfectTensorPseudoCoherent B S hS)
     (hle := tensorIsLE B S hS) f
     ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom,
         isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs f.hom⟩ hXqc hEpc
@@ -198,10 +198,7 @@ theorem isRelativelyPerfect_tfae_unconditional : IsRelativelyPerfectTFAEStatemen
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
     (h08IN := tag08IN B S hS)
-    (hO := structureSheafQcoh B S hS) (hLE := affinePushforwardLE B S hS)
-    (hGE := pushforwardGE B S hS) (hGEt := perfectTensorGE B S hS)
-    (hLEt := perfectTensorLE B S hS)
-    (h08H4 := pseudoCoherentPullback B S hS)
+    (hO := structureSheafQcoh B S hS)
     (hle := tensorIsLE B S hS)
 
 end RelativeFM.SpacesVerified

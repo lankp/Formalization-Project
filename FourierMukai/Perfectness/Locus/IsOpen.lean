@@ -11,6 +11,8 @@ import FourierMukai.Perfectness.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.EtaleOpenOnPoints
 import StacksFrontier.Homology.Perfect.MinimalRepresentative.PrincipalNeighbourhood
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DetectingBoundedBelow
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Lemma 6.7 over algebraic spaces, unconditional
@@ -70,8 +72,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-! ### Perfect objects are bounded -/
 
 /-- A perfect object on a quasi-compact algebraic space is cohomologically bounded
-(`P ≅ P ⊗^L 𝒪` and `P ⊗^L -` moves the bounds by constants: `perfectTensorGE`,
-`perfectTensorLE`). -/
+(`P ≅ P ⊗^L 𝒪` and `P ⊗^L -` moves the bounds by constants:
+`AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect`,
+`AlgebraicGeometry.Space.exists_isLE_smallEtaleDerivedTensor_of_isPerfect_of_isLE`). -/
 theorem isBounded_of_perf {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
     {P : D B S hS X} (hP : Spaces.Perf X P) : DerivedCategoryB.IsBounded P := by
   have h0ge : (BoxGeneration.unitD X).IsGE 0 :=
@@ -79,8 +82,10 @@ theorem isBounded_of_perf {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpa
   have h0le : (BoxGeneration.unitD X).IsLE 0 :=
     inferInstanceAs (((DerivedCategory.singleFunctor _ 0).obj _).IsLE 0)
   have e := ((smallEtaleDerivedTensorProduct B S hS X).unitIso P).symm
-  obtain ⟨c, hc⟩ := perfectTensorGE B S hS hXqc P hP
-  obtain ⟨m, hm⟩ := perfectTensorLE B S hS hXqc P hP (BoxGeneration.unitD X) 0 h0le
+  obtain ⟨c, hc⟩ := AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect hXqc P
+    hP
+  obtain ⟨m, hm⟩ := AlgebraicGeometry.Space.exists_isLE_smallEtaleDerivedTensor_of_isPerfect_of_isLE
+    hXqc P hP (BoxGeneration.unitD X) 0 h0le
   have hge := hc (BoxGeneration.unitD X) 0 h0ge
   exact ⟨⟨0 + c, fun i hi => (DerivedCategory.isZero_of_isGE _ (0 + c) i hi (hX := hge)).of_iso
       ((DerivedCategory.homologyFunctor _ i).mapIso e)⟩,
@@ -117,7 +122,7 @@ theorem perf_iff_dbqc_of_representative (hZ : B.Contains (⊤_ Scheme.{u}))
     exact ⟨⟨Lemma39.isBounded_of_iso eF.symm hF.1,
       AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS t.hom F
         hF.2⟩,
-      pseudoCoherentPullback B S hS t.hom F hpc⟩
+      AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback t.hom F hpc⟩
   exact ((exists_dbCoh_pull_iff_forall_dbCoh_pull_unconditional t.point F hpc).1 ⟨t, rfl, ht⟩ y
     (Points.pts_fieldSpace_eq hS x.contained x.toBase y.point)).1
 
@@ -213,12 +218,13 @@ theorem isOpen_setOf_exists_represents_perf_pull (hZ : B.Contains (⊤_ Scheme.{
   have hEq : Spaces.Dqc X E := hEb.2
   have hDb : ∀ s : Representative X, Spaces.Perf s.space ((pull s.hom).obj E) ↔
       DerivedCategoryB.IsBounded ((pull s.hom).obj E) := fun s =>
-    (perf_iff_dbqc_of_representative hZ s (pseudoCoherentPullback B S hS s.hom E hpc)).trans
+    (perf_iff_dbqc_of_representative hZ s
+      (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback s.hom E hpc)).trans
       ⟨fun h => h.1, fun h => ⟨h,
         AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS s.hom E
         hEq⟩⟩
   have hdb := fun s : Representative X => PerfectLocality.dbCoh_pull_iff_isBounded
-    (pseudoCoherentPullback B S hS) (tag08JL B S hS) s E hpc
+    s E hpc
   rw [isOpen_iff_forall_mem_open]
   rintro p ⟨s, hsp, hs⟩
   obtain ⟨U, hU, z, hz⟩ := exists_chart_at X p
@@ -254,8 +260,11 @@ theorem perfectLocus_eq_forall (hZ : B.Contains (⊤_ Scheme.{u})) {X : Algebrai
       Spaces.Perf s.space ((pull s.hom).obj E)} := by
   have hD : ∀ s : Representative X, Spaces.Perf s.space ((pull s.hom).obj E) ↔
       DbCoh s.space ((pull s.hom).obj E) := fun s =>
-    (perf_iff_dbqc_of_representative hZ s (pseudoCoherentPullback B S hS s.hom E hpc)).trans
-      ⟨fun h => ⟨h, pseudoCoherentPullback B S hS s.hom E hpc⟩, fun h => h.1⟩
+    (perf_iff_dbqc_of_representative hZ s
+      (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback s.hom E hpc)).trans
+      ⟨fun h => ⟨h,
+        AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback s.hom E hpc⟩,
+      fun h => h.1⟩
   ext p
   simp only [Set.mem_ofPred_eq, hD]
   exact exists_dbCoh_pull_iff_forall_dbCoh_pull_unconditional p E hpc

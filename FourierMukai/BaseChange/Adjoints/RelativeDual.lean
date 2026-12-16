@@ -79,7 +79,6 @@ def pullStructureQcIso {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X) :
     (pullQc g).obj (structureQcObj X) ≅ structureQcObj X' :=
   ObjectProperty.isoMk _ (pullUnitIso g)
 
-variable (h0E55 : Duality.Tag0E55Input B S hS)
 
 variable {Y X X' Y' : Sp B S hS hZ} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y}
   (sq : IsPullback g'.hom f'.hom f.hom g.hom)
@@ -90,10 +89,10 @@ variable {Y X X' Y' : Sp B S hS hZ} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'
 /-- `L(g')^* f^×𝒪_S ⟶ (f')^×𝒪_{S'}`: the base change morphism `β_{f,g}(𝒪_S)` of Lemma 9.1
 (`upperTimesBeta`) followed by `(f')^×(Lg^*𝒪_S ≅ 𝒪_{S'})`. -/
 def betaStructure :
-    (pullQc g'.hom).obj ((upperTimes h0E55 f).obj (structureQcObj X.obj)) ⟶
-      (upperTimes h0E55 f').obj (structureQcObj X'.obj) :=
-  (upperTimesBeta h0E55 sq hθ).app (structureQcObj X.obj) ≫
-    (upperTimes h0E55 f').map (pullStructureQcIso g.hom).hom
+    (pullQc g'.hom).obj ((upperTimes f).obj (structureQcObj X.obj)) ⟶
+      (upperTimes f').obj (structureQcObj X'.obj) :=
+  (upperTimesBeta sq hθ).app (structureQcObj X.obj) ≫
+    (upperTimes f').map (pullStructureQcIso g.hom).hom
 
 /-- **The morphism `θ_E` of Lemma 9.2** (`lem:base_change_relative_dualizing_complex`,
 `eq:base_change_relative_dual`): `L(g')^* 𝐑𝓗om(E, f^×𝒪_S) ⟶ 𝐑𝓗om(L(g')^*E, (f')^×𝒪_{S'})`, the
@@ -101,12 +100,12 @@ pullback–Hom morphism of GL26 Lemma 2.16 (`qcHomPullbackMap`, Stacks 08JF) fol
 `𝐑𝓗om(L(g')^*E, -)` of `betaStructure`.  (`f^× ≅ f^!` for proper `f`, Lemma 2.22.) -/
 def relativeDualBaseChange (E : (Dqc Y.obj).FullSubcategory) :
     (pullQc g'.hom).obj
-        ((qcHom adjY E).obj ((upperTimes h0E55 f).obj (structureQcObj X.obj))) ⟶
+        ((qcHom adjY E).obj ((upperTimes f).obj (structureQcObj X.obj))) ⟶
       (qcHom adjY' ((pullQc g'.hom).obj E)).obj
-        ((upperTimes h0E55 f').obj (structureQcObj X'.obj)) :=
+        ((upperTimes f').obj (structureQcObj X'.obj)) :=
   qcHomPullbackMap g'.hom adjY adjY' E
-      ((upperTimes h0E55 f).obj (structureQcObj X.obj)) ≫
-    (qcHom adjY' ((pullQc g'.hom).obj E)).map (betaStructure h0E55 sq hθ)
+      ((upperTimes f).obj (structureQcObj X.obj)) ≫
+    (qcHom adjY' ((pullQc g'.hom).obj E)).map (betaStructure sq hθ)
 
 /-- **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`), the statement: for a fibered
 square `g' : Y' ⟶ Y`, `f' : Y' ⟶ X'` of `f : Y ⟶ X` and `g : X' ⟶ X` of Noetherian algebraic
@@ -119,8 +118,7 @@ statement quantifies over them.  Proved from Lemmas A.7 and 5.7, without Lemma 9
 (`isIso_relativeDualBaseChange_of_pullbackCompactGenerator`, `Lemma92.lean`).  A premise of GL26
 Proposition 10.11
 (`DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat_fullyFaithful`). -/
-def RelativeDualBaseChangeStatement
-    (h0E55 : Duality.Tag0E55Input B S hS) : Prop :=
+def RelativeDualBaseChangeStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {Y X X' Y' : Sp B S hS hZ} {f : Y ⟶ X} {g : X' ⟶ X}
     {f' : Y' ⟶ X'} {g' : Y' ⟶ Y} (sq : IsPullback g'.hom f'.hom f.hom g.hom),
     Statements.IsNoetherianSpace hZ X.obj → Statements.IsNoetherianSpace hZ Y.obj →
@@ -131,6 +129,6 @@ def RelativeDualBaseChangeStatement
       {QY : D B S hS Y.obj ⥤ (Dqc Y.obj).FullSubcategory} (adjY : (Dqc Y.obj).ι ⊣ QY)
       {QY' : D B S hS Y'.obj ⥤ (Dqc Y'.obj).FullSubcategory} (adjY' : (Dqc Y'.obj).ι ⊣ QY')
       (E : (Dqc Y.obj).FullSubcategory), DbCoh Y.obj E.obj → IsRelativelyPerfect f.hom E.obj →
-      IsIso (relativeDualBaseChange h0E55 sq hθ adjY adjY' E)
+      IsIso (relativeDualBaseChange sq hθ adjY adjY' E)
 
 end RelativeFM.Spaces.BaseChangeAdjoints

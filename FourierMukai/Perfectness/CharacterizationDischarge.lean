@@ -23,7 +23,7 @@ the last claim (descent of perfectness) is `perf_of_perf_pull_of_flat_surjective
 ### Proof (GL26's)
 
 (1) ⇒ (2) ⇒ (3) ⇒ (4) ⇒ (8) ⇒ (9) ⇒ (1), the steps being
-`hasFiniteFlatDimension_of_perf_unconditional`,
+`Spaces.Perfectness.hasFiniteFlatDimension_of_perf`,
 Lemma 3.1 (`tensorPointBounded_of_hasFiniteFlatDimension_unconditional`), Lemma 3.3
 (`fibreBounded_of_tensorPointBounded_unconditional`),
 Lemma 3.4 (`homBounded_of_fibreBounded`), (8) ⇒ (9)
@@ -71,7 +71,7 @@ theorem perf_tfae_unconditional (hZ : B.Contains (⊤_ Scheme.{u}))
     [Spaces.Perf X E, HasFiniteFlatDimension X E, TensorPointBounded X E, FibreBounded X E,
       FibreBoundedSome X E, FibreBoundedClosed X E, FibreBoundedSomeClosed X E, HomBounded X E,
       HomPointBounded X E].TFAE := by
-  tfae_have 1 → 2 := hasFiniteFlatDimension_of_perf_unconditional hXqc
+  tfae_have 1 → 2 := Spaces.Perfectness.hasFiniteFlatDimension_of_perf hXqc
   tfae_have 2 → 3 := tensorPointBounded_of_hasFiniteFlatDimension_unconditional hZ hXqs
   tfae_have 3 → 4 := fibreBounded_of_tensorPointBounded_unconditional hZ hXqs ((dbqc_iff E).1 hE).2
   tfae_have 4 → 8 := homBounded_of_fibreBounded hZ hXqc hXqs hE hpc

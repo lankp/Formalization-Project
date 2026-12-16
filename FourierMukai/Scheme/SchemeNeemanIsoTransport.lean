@@ -3,6 +3,10 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Scheme.SchemeNeemanFiniteCoverAssembly
+import FourierMukai.Scheme.SchemeWeakApproxStatement
+import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
+import StacksFrontier.AlgebraicGeometry.DerivedCoherent.ExactFunctor
+import StacksFrontier.AlgebraicGeometry.DerivedQCoh.DerivedEquivalence
 
 /-!
 # Isomorphism transport for scheme-level Neeman weak approximability
@@ -29,6 +33,9 @@ open RelativeFM.SchemeNeemanFiniteCoverAssemblyM5
 universe u
 
 noncomputable section
+
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- Inclusion of the open complement of a closed set. -/
 abbrev complementInclusion {X : Scheme.{u}} (Z : TopologicalSpace.Closeds X) :
@@ -63,8 +70,8 @@ noncomputable instance moduleRestrictionEquivalence_functor_additive
 
 /-- The exact derived equivalence induced by a scheme isomorphism. -/
 noncomputable def derivedRestrictionEquivalence {X Y : Scheme.{u}} (e : X ≅ Y) :
-    Derived X ≌ Derived Y :=
-  derivedEquivalence (moduleRestrictionEquivalence e)
+    DerivedCategory X.Modules ≌ DerivedCategory Y.Modules :=
+  Stacks.DerivedQCoh.Equivalence.mapDerivedCategory (moduleRestrictionEquivalence e)
 
 noncomputable instance derivedRestrictionEquivalence_functor_additive
     {X Y : Scheme.{u}} (e : X ≅ Y) :
@@ -174,21 +181,22 @@ theorem isZero_restrictComplement_map {X Y : Scheme.{u}} (e : X ≅ Y)
 /-- Cohomology with quasicoherent support is preserved by the derived
 restriction equivalence. -/
 theorem isDQCohSupported_derivedRestriction {X Y : Scheme.{u}} (e : X ≅ Y)
-    (Z : TopologicalSpace.Closeds Y) {A : Derived X}
+    (Z : TopologicalSpace.Closeds Y) {A : DerivedCategory X.Modules}
     (hA : IsDQCohSupported X (isoPreimageClosed e Z) A) :
     IsDQCohSupported Y Z ((derivedRestrictionEquivalence e).functor.obj A) := by
   refine ⟨?_, ?_⟩
   · intro n
     have hM : ((Scheme.Modules.restrictFunctor e.inv).obj
-        (cohomologySheaf A n)).IsQuasicoherent := by
+        ((DerivedCategory.homologyFunctor X.Modules n).obj A)).IsQuasicoherent := by
       let := hA.1 n
       infer_instance
-    exact (quasiCoherent Y).prop_of_iso
-      (mapDerivedCategoryHomologyIso (moduleRestrictionEquivalence e).functor A n).symm hM
+    exact (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
+      (((moduleRestrictionEquivalence e).functor.mapDerivedCategoryHomologyIso n).app A).symm hM
   · intro n
-    exact (isZero_restrictComplement_map e Z (cohomologySheaf A n) (hA.2 n)).of_iso
+    exact (isZero_restrictComplement_map e Z
+      ((DerivedCategory.homologyFunctor X.Modules n).obj A) (hA.2 n)).of_iso
       ((Scheme.Modules.restrictFunctor (complementInclusion Z)).mapIso
-        (mapDerivedCategoryHomologyIso (moduleRestrictionEquivalence e).functor A n))
+        (((moduleRestrictionEquivalence e).functor.mapDerivedCategoryHomologyIso n).app A))
 
 /-- Supported quasicoherent cohomology is also reflected. -/
 lemma isDQCohSupported_inverseImage {X Y : Scheme.{u}} (e : X ≅ Y)
@@ -201,20 +209,28 @@ lemma isDQCohSupported_inverseImage {X Y : Scheme.{u}} (e : X ≅ Y)
     refine ⟨?_, ?_⟩
     · intro n
       have hM : ((Scheme.Modules.restrictFunctor e.inv).obj
-          (cohomologySheaf A n)).IsQuasicoherent :=
-        (quasiCoherent Y).prop_of_iso
-          (mapDerivedCategoryHomologyIso (moduleRestrictionEquivalence e).functor A n)
+          ((DerivedCategory.homologyFunctor X.Modules n).obj A)).IsQuasicoherent :=
+        (SheafOfModules.isQuasicoherent Y.ringCatSheaf).prop_of_iso
+          (((moduleRestrictionEquivalence e).functor.mapDerivedCategoryHomologyIso n).app A)
           (hA.1 n)
-      exact (isQuasicoherent_restrict_iff_of_isIso (cohomologySheaf A n) e.inv).1 hM
+      have := hM
+      exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
+        ((moduleRestrictionEquivalence e).unitIso.app _).symm
+        (Scheme.Modules.isQuasicoherent_restrictFunctor e.hom
+          ((Scheme.Modules.restrictFunctor e.inv).obj
+            ((DerivedCategory.homologyFunctor X.Modules n).obj A)))
     · intro n
       have ht : IsZero ((Scheme.Modules.restrictFunctor (complementInclusion Z)).obj
-          ((Scheme.Modules.restrictFunctor e.inv).obj (cohomologySheaf A n))) :=
+          ((Scheme.Modules.restrictFunctor e.inv).obj
+            ((DerivedCategory.homologyFunctor X.Modules n).obj A))) :=
         (hA.2 n).of_iso ((Scheme.Modules.restrictFunctor (complementInclusion Z)).mapIso
-          (mapDerivedCategoryHomologyIso (moduleRestrictionEquivalence e).functor A n).symm)
+          (((moduleRestrictionEquivalence e).functor.mapDerivedCategoryHomologyIso n).app A).symm)
       have hk : IsZero ((Scheme.Modules.restrictFunctor (complementRestrict e Z)).obj
           ((Scheme.Modules.restrictFunctor
-            (complementInclusion (isoPreimageClosed e Z))).obj (cohomologySheaf A n))) :=
-        ht.of_iso (restrictComplementIso e Z (cohomologySheaf A n)).symm
+            (complementInclusion (isoPreimageClosed e Z))).obj
+              ((DerivedCategory.homologyFunctor X.Modules n).obj A))) :=
+        ht.of_iso
+          (restrictComplementIso e Z ((DerivedCategory.homologyFunctor X.Modules n).obj A)).symm
       let : (Scheme.Modules.restrictFunctor (complementRestrict e Z)).IsEquivalence := by
         change (moduleRestrictionEquivalence
           (asIso (complementRestrict e Z)).symm).functor.IsEquivalence
@@ -267,13 +283,14 @@ theorem transportTStructure_eq_dqcSupportedStandard {X Y : Scheme.{u}}
   · intro h
     have hf : DerivedCategory.IsLE
         ((derivedRestrictionEquivalence e).functor.obj (F.inv.obj B).obj) 0 :=
-      (derivedEquivalence_isLE_iff (moduleRestrictionEquivalence e) (F.inv.obj B).obj 0).2 h
+      (Functor.isLE_mapDerivedCategory_obj_iff (moduleRestrictionEquivalence e)
+        (F.inv.obj B).obj 0).2 h
     exact ⟨(DerivedCategory.TStructure.t.le 0).prop_of_iso eB hf.le⟩
   · intro h
     have hf : DerivedCategory.IsLE
         ((derivedRestrictionEquivalence e).functor.obj (F.inv.obj B).obj) 0 :=
       ⟨(DerivedCategory.TStructure.t.le 0).prop_of_iso eB.symm h.le⟩
-    exact (derivedEquivalence_isLE_iff (moduleRestrictionEquivalence e)
+    exact (Functor.isLE_mapDerivedCategory_obj_iff (moduleRestrictionEquivalence e)
       (F.inv.obj B).obj 0).1 hf
 
 /-- **Scheme-isomorphism transport of supported Neeman 3.2(iv)**, with the paper's

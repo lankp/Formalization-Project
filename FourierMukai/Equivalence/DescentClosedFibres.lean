@@ -8,6 +8,8 @@ import FourierMukai.Openness.ConeSupport
 import FourierMukai.AlgebraicSpace.Points.ClosedPoints
 import FourierMukai.AlgebraicSpace.Points.DerivedNakayamaDischarge
 import FourierMukai.BaseChange.Properness.CoherentTestObjectsDischarge
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedDualExactPairing
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Proposition 10.11 (2): descent from the closed fibres
@@ -106,11 +108,10 @@ section ClosedFibres
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable (h08IKp : Properness.Tag08IKInput B S hS) (hft : Properness.CoherentFiniteTypeInput B S hS)
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (hN : ProperNoetherianInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
 
-include h08IKp hft h08H4 hN in
+include h08IKp hft hN in
 /-- **Closed fibres detect isomorphisms of `D^b_coh`**: for `f : Y ⟶ S'` proper with `S'`
 Noetherian, a morphism `φ` of `D^b_coh(Y)` is invertible if `Lt^*φ` is, for
 `t : Y ×_{S'} Spec k ⟶ Y` and every finite-type representative `x : Spec k ⟶ S'` of a closed point
@@ -133,7 +134,7 @@ theorem isIso_of_isIso_pull_closedPt (hS' : IsNoetherianSpace hZ S') (hf : IsPro
     have hT' := (pull (pullback.fst f x.hom)).map_distinguished _ hT
     have hz : IsZero ((pull (pullback.fst f x.hom)).obj C) :=
       (Triangle.isZero₃_iff_isIso₁ _ hT').2 (h x (by rw [hx]; exact hsc) hxft)
-    exact (Openness.isZero_pull_fst_iff h08IKp h08H4 hN hZ f hf
+    exact (Openness.isZero_pull_fst_iff h08IKp hN hZ f hf
       hC.1.2 hC.2 x).1 hz (by rw [hx]; exact hs)
   have hsuppC : supp Y C = ∅ := by
     rw [(RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport) hZ Y hY C hC.1.2
@@ -169,32 +170,26 @@ def DescentDbCohClosedFibresStatement (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS
 section Proof
 
 variable
-  (h0E55 : Duality.Tag0E55Input B S hS)
-  (hassoc : PullTensorAssocInput B S hS)
-  (hbraid : PullTensorBraidingInput B S hS) (hT : TensorHomDiagonalPerfectInput B S hS)
   (hIN : Tag08INInput B S hS) (hN : ProperNoetherianInput B S hS)
   (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS)
   (h08IKp : Properness.Tag08IKInput B S hS)
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (h62 : Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS))
   (h44 : ∀ hZ, RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
-  (h92 : BaseChangeAdjoints.RelativeDualBaseChangeStatement h0E55)
+  (h92 : BaseChangeAdjoints.RelativeDualBaseChangeStatement (B := B) (S := S) (hS := hS))
   (h312 : Properness.PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (hle : TensorIsLEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS)
   (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-  (hLE : Perfectness.AffinePushforwardLEInput B S hS) (hGE : Perfectness.PushforwardGEInput B S hS)
-  (hGEt : Perfectness.PerfectTensorGEInput B S hS) (hLEt : Perfectness.PerfectTensorLEInput B S hS)
   (h94 : BaseChangeAdjoints.RightAdjointPreservesDbCohStatement B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-include h0E55 h312 h08H4 h08IKp
-  hle hpt hN h08GK hps hft hIN hO hLE hGE hGEt hLEt
+include h312 h08IKp
+  hle hpt hN h08GK hps hft hIN hO
   h08IR hTF hTS h44 in
 /-- **Lemma 10.9 for the fibre at a representative** (`lem:equivalences_induced`): in Setup 2.20
 with `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, and
@@ -221,17 +216,17 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_representative (hS' : IsNoetherianSpace 
           IsEquivalenceOn (Perf _) (Perf _) (fibreTransform f₁ f₂ x.hom K)]) := by
   have hT' := isNoetherianSpace_space hZ x
   have hxqa := Points.Representative.isQuasiAffineHom_hom hS'.2.1 x
-  exact tfae_fFOrEquivOn_dqc_dbCoh_perf_core h0E55 h312
-      h08H4
-    h08IKp hle hpt hN h08GK hps hft hIN hO hLE hGE
-    hGEt hLEt hZ (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom) hT'
+  exact tfae_fFOrEquivOn_dqc_dbCoh_perf_core h312
+    h08IKp hle hpt hN h08GK hps hft hIN hO
+    hZ (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom) hT'
     (isNoetherianSpace_of_isProperHom hN hZ _ hT' (isProperHom_snd hf₁))
     (isNoetherianSpace_of_isProperHom hN hZ _ hT' (isProperHom_snd hf₂)) (isProperHom_snd hf₁)
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ x.hom) hfl₁)
     (isProperHom_snd hf₂)
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₂ x.hom) hfl₂)
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (cubeMap f₁
-      f₂ x.hom) K hKq) (h08H4 (cubeMap f₁ f₂ x.hom) K hKpc)
+      f₂ x.hom) K hKq) (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback
+        (cubeMap f₁ f₂ x.hom) K hKpc)
     (isRelPerfOverFst_baseChangeKernel h08IR hIN hZ (h44 hZ)
       hTF hTS hN f₁ f₂ x.hom hS' hT' hf₁ hf₂ hfl₂ hxqa h1)
     (isRelPerfOverSnd_baseChangeKernel h08IR hIN hZ (h44 hZ)
@@ -241,9 +236,9 @@ set_option maxHeartbeats 1600000 in
 -- the adjunctions of Proposition 9.3 and their (co)units are large terms
 set_option maxRecDepth 8000 in
 set_option synthInstance.maxHeartbeats 400000 in
-include h0E55 hassoc hbraid hT hIN hN
-  hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92 h312
-  hle hpt h08GK hps hft hO hLE hGE hGEt hLEt
+include hIN hN
+  hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312
+  hle hpt h08GK hps hft hO
   h94 in
 /-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`), for fixed data: if
 the fibre transforms at the finite-type representatives of closed points are fully faithful
@@ -271,18 +266,18 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ :
     (h62 hZ _ hY₂ hW (isProperHom_snd hf₁) K hKm).1.1 h2
   have hKdb : DbCoh _ K := (h62 hZ _ hY₂ hW (isProperHom_snd hf₁) K hKm).2 h2
   -- `Φ_K ⊣ Φ_{K'}` over `S'`; `Φ_K` and `Φ_{K'}` preserve `D^b_coh` (Proposition 6.8, Cor. 9.4)
-  let adj := descentAdj h0E55 hassoc hbraid hT
+  let adj := descentAdj
     hIN hZ f₁ f₂ hY₂ hW hf₁ hf₂ Kq hqp
   let e := transformDqcIso f₁ f₂
     (Kernels.isQuasiCompact_of_isProper (isProperHom_snd hf₁))
     (Kernels.isQuasiSeparated_of_isProper (isProperHom_snd hf₁)) Kq
   have hDb : ∀ A, DbCoh Y₁ A → DbCoh Y₂ ((transformOver f₁ f₂ K).obj A) :=
-    transformOver_preserves_dbCoh_of_isRelativelyPerfect h08H4
+    transformOver_preserves_dbCoh_of_isRelativelyPerfect
         hle hpt hN h08GK hps
       hft hZ f₁ f₂ hS' hf₁ hf₂ hKq hKpc h1
   have hR : ∀ B : (Dqc Y₂).FullSubcategory, DbCoh Y₂ B.obj →
       DbCoh Y₁ ((pullQc (pullback.snd f₁ f₂) ⋙
-        tensorQc (descentKernel h0E55 hZ f₁ f₂ hY₂ hW Kq) ⋙
+        tensorQc (descentKernel hZ f₁ f₂ hY₂ hW Kq) ⋙
           pushQc (pullback.fst f₁ f₂)
             (Kernels.isQuasiCompact_of_isProper (isProperHom_fst hf₂))
             (Kernels.isQuasiSeparated_of_isProper (isProperHom_fst hf₂))).obj B).obj :=
@@ -312,20 +307,19 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ :
     have hKTm : DminusCoh _ (baseChangeKernel f₁ f₂ x.hom K) :=
       Properness.dminusCoh_of_isPseudoCoherent h08IKp hZ hWT
         (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K
-        hKq) (h08H4 _ K hKpc)
+        hKq) (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ K hKpc)
     have hqpT : IsQuasiPerfect (pullback.snd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom))
         (baseChangeKernel f₁ f₂ x.hom K) :=
       (h62 hZ _ hY₂T hWT (isProperHom_snd (isProperHom_snd hf₁)) _ hKTm).1.1 h2T
     -- Lemma 10.9 over `Spec k` (on `D_qc` only: no boundedness of `L(x')^*K` is used)
     have hTl := tfae_fFOrEquivOn_dqc_dbCoh_perf_representative
-        h0E55
-      hIN hN h08IR hTF hTS h08IKp h08H4 h44 h312
-      hle hpt h08GK hps hft hO hLE hGE hGEt hLEt hZ f₁ f₂ hS' hf₁ hfl₁ hf₂
+      hIN hN h08IR hTF hTS h08IKp h44 h312
+      hle hpt h08GK hps hft hO hZ f₁ f₂ hS' hf₁ hfl₁ hf₂
       hfl₂ hKq hKpc h1 h2 x
-    have hdesc := eq_ff_descent h0E55 hassoc hbraid
-      hT hIN hF hA h08IR hTF hTS h92 hZ f₁ f₂ x.hom hY₁ hY₂ hW hY₁T
+    have hdesc := eq_ff_descent
+      hIN hF hA h08IR hTF hTS h92 hZ f₁ f₂ x.hom hY₁ hY₂ hW hY₁T
       hY₂T hWT hf₁ hfl₁ hf₂ hfl₂ hxqa Kq hqp hKdb h2 hqpT
-    let adj' := descentAdj' h0E55 hassoc hbraid hT
+    let adj' := descentAdj'
       hIN hA h08IR hTF h92 hZ f₁ f₂ x.hom hY₂ hW hY₁T hY₂T hWT hf₁ hf₂ hfl₁ hxqa
       Kq hKdb h2 hqpT
     let e' := fibreTransformDqcIso f₁ f₂ x.hom
@@ -353,7 +347,7 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ :
       FullyFaithfulOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K)) →
       ∀ A, Q₁ A → IsIso (adj.unit.app A) := fun H A hA => by
     have : IsIso (adj.unit.app A).hom :=
-      isIso_of_isIso_pull_closedPt h08IKp hft h08H4
+      isIso_of_isIso_pull_closedPt h08IKp hft
         hN hZ f₁ hS' hf₁ (adj.unit.app A).hom hA (hR _ (hDb A.obj hA))
         fun x hx hxft => (hfib x).1 (H x hx hxft) A
     have : IsIso ((Dqc Y₁).ι.map (adj.unit.app A)) := this
@@ -370,27 +364,26 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ :
     BaseChangeAdjoints.dbCoh_le_dqc).2
     (isEquivalenceOn_of_fullyFaithfulOn hffQ fun B hB => ⟨_, hR B hB, ⟨?_⟩⟩)
   have : IsIso (adj.counit.app B).hom :=
-    isIso_of_isIso_pull_closedPt h08IKp hft h08H4
+    isIso_of_isIso_pull_closedPt h08IKp hft
       hN hZ f₂ hS' hf₂ (adj.counit.app B).hom (hDb _ (hR B hB)) hB
       fun x hx hxft => (hfib x).2 (H x hx hxft) B
   have : IsIso ((Dqc Y₂).ι.map (adj.counit.app B)) := this
   have : IsIso (adj.counit.app B) := isIso_of_reflects_iso _ (Dqc Y₂).ι
   exact (asIso (adj.counit.app B)).symm
 
-include h0E55 hassoc hbraid hT hIN hN
-  hF hA h08IR hTF hTS h08IKp h08H4 h62 h44 h92 h312
-  hle hpt h08GK hps hft hO hLE hGE hGEt hLEt
+include hIN hN
+  hF hA h08IR hTF hTS h08IKp h62 h44 h92 h312
+  hle hpt h08GK hps hft hO
   h94 in
 /-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`), as stated, both cases.
 From tagged AxiomMath inputs and the premises `h312`, `h44`, `h62` (proved in
 `FourierMukaiFull`), `h92` (Lemma 9.2) and `h94` (Corollary 9.4). -/
 theorem descent_dbCoh_closedFibres : DescentDbCohClosedFibresStatement B S hS :=
   fun hZ _ _ _ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ _ hKq hKpc h1 h2 equiv h => by
-    have hc := descent_dbCoh_closedFibres_core h0E55
-        hassoc
-      hbraid hT hIN hN hF hA h08IR hTF hTS
-      h08IKp h08H4 h62 h44 h92 h312 hle hpt h08GK hps hft
-      hO hLE hGE hGEt hLEt h94 hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
+    have hc := descent_dbCoh_closedFibres_core
+      hIN hN hF hA h08IR hTF hTS
+      h08IKp h62 h44 h92 h312 hle hpt h08GK hps hft
+      hO h94 hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
     cases equiv
     · exact hc.1 h
     · exact hc.2 h

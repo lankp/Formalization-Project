@@ -48,7 +48,7 @@ than one monoidal structure with isomorphic tensor products).
   projection formula for `Rf_*`): `FourierMukai/Mates/MonoidalPull.lean`,
   `FourierMukai/Mates/BraidedPull.lean` and `FourierMukai/Mates/MonoidalPseudofunctor.lean`, with
   the AxiomMath inputs discharged in `FourierMukaiFull` (`Lemma102.lean`,
-  `pullQcMonoidal_unconditional`).
+  `Spaces.Mates.pullQcMonoidal`).
 
 ## Assumptions
 

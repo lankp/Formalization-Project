@@ -200,8 +200,8 @@ the compactification), and `s' ∘ t` is an étale chart of `Y`, surjective, alo
 descends (Stacks 07UB). -/
 @[paper GL26 "lem:upper_shriek_coherent_cohomology"]
 theorem upperShriekPreservesDplusCohStatement_holds :
-    Reflexive.UpperShriekPreservesDplusCohStatement hZ
-    (tag0E55 B S hS) := by
+    Reflexive.UpperShriekPreservesDplusCohStatement (S := S) (hS := hS) hZ
+    := by
   intro Y X f hf c E hE
   have hXN : IsNoetherian B S hS hZ X.1 := hf.noetherian_target
   have hYN : IsNoetherian B S hS hZ Y.1 := hf.noetherian_source

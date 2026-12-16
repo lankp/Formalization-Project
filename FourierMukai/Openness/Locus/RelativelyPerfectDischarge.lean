@@ -101,9 +101,8 @@ theorem tfae_isDerivedReflexive_pull_unconditional (hZ : B.Contains (⊤_ Scheme
         ∃ (U : BigFppfOver B S hS) (s : AlgebraicGeometry.yonedaSpace B S hS U ⟶ X),
           IsEtale B S hS s.hom ∧ IsSurjective B S hS s.hom ∧
             IsDerivedReflexive ((pull s).obj E) ((pull s).obj A)] :=
-  Reflexive.tfae_isDerivedReflexive_pull (hbr := pullTensorBraiding B S hS) (het :=
+  Reflexive.tfae_isDerivedReflexive_pull (het :=
       etalePullbackSheafHom B S hS)
-    (hpc := pseudoCoherentPullback B S hS)
     (hZ := hZ) (X := X) (hX := hX) (E := E) (A := A) (hE := hE) (hA := hA) (hEb := hEb) (hDb := hDb)
 
 /-- **Proposition 12.8** (`prop:relatively_perfect_locus`), over `Y₁`, unconditional: let `S'` be
@@ -126,9 +125,8 @@ theorem isOpen_relPerfLocusFst (hZ : B.Contains (⊤_ Scheme.{u}))
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
     (hO := structureSheafQcoh B S hS)
-    (hGEt := perfectTensorGE B S hS) (hLEt := perfectTensorLE B S hS)
     (hF := flatBaseChange B S hS)
-    (h08H4 := pseudoCoherentPullback B S hS) (hN := properNoetherian B S hS)
+    (hN := properNoetherian B S hS)
     (h54 := boxObjIsCompactGeneratorQcStatement_holds_unconditional hZ) (h09JB := tag09JB B S hS)
     (hZ := hZ) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁) (hf₂ := hf₂) (hfl₂ := hfl₂)
     (hK := hK)
@@ -153,9 +151,8 @@ theorem isOpen_relPerfLocusSnd (hZ : B.Contains (⊤_ Scheme.{u}))
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
     (hO := structureSheafQcoh B S hS)
-    (hGEt := perfectTensorGE B S hS) (hLEt := perfectTensorLE B S hS)
     (hF := flatBaseChange B S hS)
-    (h08H4 := pseudoCoherentPullback B S hS) (hN := properNoetherian B S hS)
+    (hN := properNoetherian B S hS)
     (h54 := boxObjIsCompactGeneratorQcStatement_holds_unconditional hZ) (h09JB := tag09JB B S hS)
     (hZ := hZ) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁) (hfl₁ := hfl₁) (hf₂ := hf₂)
     (hK := hK)

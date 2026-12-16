@@ -12,6 +12,7 @@ import FourierMukai.RelativelyQuasiPerfect.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPullbackPerfect
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHomPushforward
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Lemma 3.6, the step at a point: `Hom(Li^*E, 𝒪[m]) = 0` for `m ≫ 0`
@@ -57,7 +58,8 @@ theorem exists_subsingleton_hom_pull_shift_unitD (hZ : B.Contains (⊤_ Scheme.{
   let K := (pull x.hom).obj E
   let O := BoxGeneration.unitD x.space
   let M := sheafHomObj K O
-  have hKpc : IsPseudoCoherent x.space K := pseudoCoherentPullback B S hS x.hom E hpc
+  have hKpc : IsPseudoCoherent x.space K :=
+    AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback x.hom E hpc
   have hOq : Spaces.Dqc x.space O :=
     (QuasiPerfect.structureSheafQc (structureSheafQcoh B S hS) x.space).property
   have hMq : Spaces.Dqc x.space M :=
@@ -68,7 +70,7 @@ theorem exists_subsingleton_hom_pull_shift_unitD (hZ : B.Contains (⊤_ Scheme.{
   have hpM : Dbqc X ((push x.hom).obj M) := Perfectness.dbqc_of_iso eP.symm hG
   have hMb : Dbqc x.space M :=
     Perfectness.dbqc_of_dbqc_push
-      (affinePushforwardLE B S hS) (pushforwardGE B S hS) x.hom
+      x.hom
       (isAffineHom_representative hZ hXqs x) hMq hpM
   obtain ⟨⟨-, b, -, hb⟩, -⟩ := (Perfectness.dbqc_iff M).1 hMb
   obtain ⟨hsqc, hsqs, -, -⟩ := Supported.nonVacuity_affine_univ

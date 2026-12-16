@@ -6,6 +6,7 @@ import FourierMukai.BaseChange.Properness.PerfectnessCoincide
 import FourierMukai.BaseChange.BoundedCoherent.Reflecting
 import FourierMukai.Statements.Main
 import FourierMukai.RelativelyQuasiPerfect.Adjoint
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Theorem 1.3: `f`-perfect, coherent test objects, `f`-quasi-perfect
@@ -112,9 +113,6 @@ variable (h62 : IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) 
   (h08GK : Tag08GKInput B S hS) (hps : ProperFiniteTypeSupportInput B S hS)
   (hft : CoherentFiniteTypeInput B S hS) (hpt : PerfectTensorPseudoCoherentInput B S hS)
   (h08IN : BaseChange.Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-  (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
-  (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (hle : Dbcoh.TensorIsLEInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 
@@ -130,7 +128,7 @@ theorem isRelativelyPerfect_iff_isQuasiPerfect_of_isPseudoCoherent (hX : IsNoeth
     IsRelativelyPerfect f E ↔ IsQuasiPerfect f E :=
   (h62 hZ f hX hY hf E (dminusCoh_of_isPseudoCoherent h08IK hZ hY hEq hEpc)).1
 
-include h08H4 hle hpt in
+include hle hpt in
 /-- **Theorem 1.3, (1) ⇒ (2)** (`thm:stacky_all_coincide`): for `Y` Noetherian and `E ∈ D_qc(Y)`
 pseudo-coherent and `f`-perfect, `E ⊗^L Lf^*A ∈ D^b_coh(Y)` for every `A ∈ D^b_coh(X)`: it is
 bounded by `f`-perfectness and pseudo-coherent as a tensor product of pseudo-coherent objects
@@ -141,9 +139,10 @@ theorem dbCoh_tensorObj_pull_of_isRelativelyPerfect (hY : IsNoetherianSpace hZ Y
     (hA : DbCoh X A) : DbCoh Y (tensorObj E ((pull f).obj A)) :=
   ⟨h.2 A hA.1, Dbcoh.isPseudoCoherent_tensorObj hZ hY
     hle hpt hEq hEpc (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B
-      S hS f A hA.1.2) (h08H4 f A hA.2)⟩
+      S hS f A hA.1.2) (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback f A
+        hA.2)⟩
 
-include h312c hR h08IK h08GK hps hft hpt h08IN hO hLE hGE hGEt hLEt
+include h312c hR h08IK h08GK hps hft hpt h08IN hO
   in
 /-- **Theorem 1.3, (2) ⇒ (3)** (`thm:stacky_all_coincide`), **conditional on
 `ClosedPointResidueStatement`** (`hR`; `h312c`, GL26 Proposition 3.12, is proved in
@@ -167,7 +166,7 @@ theorem isQuasiPerfect_of_dbCoh_tensor (hX : IsNoetherianSpace hZ X)
     Perfectness.dbqc_of_iso (((tensor Y).obj E).mapIso (pullUnitIso f) ≪≫
       (smallEtaleDerivedTensorProduct B S hS Y).unitIso E) (h2 _ hOc).1
   -- `M = Rf_*(E ⊗^L Q) ∈ D^b_coh(X)`
-  have hQf := hasFiniteFlatDimension_of_perf hGEt hLEt hY.1 hQ
+  have hQf := hasFiniteFlatDimension_of_perf hY.1 hQ
   let bE : tensorObj Q E ≅ tensorObj E Q := ((tensorBraiding Y).app E).app Q |>.symm
   have hMY : DbCoh Y (tensorObj E Q) :=
     ⟨Perfectness.dbqc_of_iso bE (hQf.2 E hEb),
@@ -179,7 +178,7 @@ theorem isQuasiPerfect_of_dbCoh_tensor (hX : IsNoetherianSpace hZ X)
   refine ⟨x, hx, ?_⟩
   -- condition (3) of Proposition 3.12 for `M` at `x`, then Lemma 3.3
   have hA : Dbqc X ((push x.hom).obj (unitD x.space)) :=
-    dbqc_push_representative_unitD hLE hGE hO hZ hX.2.1 x
+    dbqc_push_representative_unitD hO hZ hX.2.1 x
   let L := (pull f).obj ((push x.hom).obj (unitD x.space))
   have h₁ : Dbqc Y (tensorObj E L) := (h2 _ ⟨hA, hxc⟩).1
   have h₂ : Dbqc Y (tensorObj Q (tensorObj E L)) := hQf.2 _ h₁
@@ -189,12 +188,12 @@ theorem isQuasiPerfect_of_dbCoh_tensor (hX : IsNoetherianSpace hZ X)
   have h₃ : Dbqc Y (tensorObj (tensorObj E Q) L) := Perfectness.dbqc_of_iso e₁.symm h₂
   have h₄ := dbqc_push_of_isQuasiCompact_of_isQuasiSeparated f hfqc hfqs hX.1 h₃
   have := h08IN f hfqc hfqs (tensorObj E Q) hMY.1.2 _ hA.2
-  exact dbqc_pull_representative_of_dbqc_tensorObj_push h08IN hLE hGE hO hZ hX.2.1 x
+  exact dbqc_pull_representative_of_dbqc_tensorObj_push h08IN hO hZ hX.2.1 x
       hM.1.2
     (Perfectness.dbqc_of_iso (asIso (BaseChange.projectionFormulaMap f (tensorObj E Q) _)).symm h₄)
 
-include h62 h312c hR h08IK h08GK hps hft hpt h08IN hO hLE hGE
-  hGEt hLEt h08H4 hle in
+include h62 h312c hR h08IK h08GK hps hft hpt h08IN hO
+  hle in
 /-- **Theorem 1.3** (`thm:stacky_all_coincide`), the statement of the paper
 (`Statements.IsRelativelyPerfectTFAEStatement`), **conditional on `ClosedPointResidueStatement`**
 (`hR`, the residual-space step of (2) ⇒ (3), proved in `FourierMukaiFull`; module docstring).  The
@@ -209,11 +208,11 @@ theorem isRelativelyPerfect_tfae_of_closedPointResidue : IsRelativelyPerfectTFAE
   tfae_have 1 ↔ 3 := isRelativelyPerfect_iff_isQuasiPerfect_of_isPseudoCoherent h62 h08IK hZ f hX hY
       hf hEq hEpc
   tfae_have 1 → 2 := fun h A hA =>
-    dbCoh_tensorObj_pull_of_isRelativelyPerfect hpt h08H4
+    dbCoh_tensorObj_pull_of_isRelativelyPerfect hpt
         hle hZ f
       hY hEq hEpc h A hA
   tfae_have 2 → 3 := isQuasiPerfect_of_dbCoh_tensor h312c hR h08IK h08GK hps hft hpt
-    h08IN hO hLE hGE hGEt hLEt hZ f hX hY hf hEq hEpc
+    h08IN hO hZ f hX hY hf hEq hEpc
   tfae_finish
 
 end Theorem

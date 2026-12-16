@@ -1,6 +1,6 @@
-import FourierMukai.Scheme.AffineLocalCohomology
-import FourierMukai.Scheme.AffineQCoh
 import FourierMukai.Scheme.AffineGluing
+import FourierMukai.Scheme.AffineLocalCohomology
+import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
 import Mathlib.CategoryTheory.Triangulated.Adjunction
 
 @[expose] public section
@@ -16,7 +16,8 @@ universe u
 
 noncomputable section
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 namespace AffineLocalCohomology
 
@@ -35,7 +36,7 @@ lemma exists_pow_smul_of_one_tmul_eq_zero_of_module_eq
     (S := Submonoid.powers f) (f := TensorProduct.mk A (Away A f) M 1)
     (x₁ := m) (x₂ := 0) (by simpa using h')
   obtain ⟨c, n, rfl⟩ := c
-  exact ⟨n, by simpa [Submonoid.smul_def] using hc⟩
+  exact ⟨n, by simpa only [Submonoid.smul_def, smul_zero] using hc⟩
 
 lemma exists_pow_smul_of_one_tmul_eq_zero_ringHom (A : Type u) [CommRing A]
     (f : A) (M : ModuleCat.{u} A) (m : M)
@@ -80,7 +81,7 @@ lemma powerTorsion_homology_derivedFunctor (A : Type u) [CommRing A] (f : A)
         ((derivedExtensionScalars A f).obj ((derivedFunctor A f).obj X))) :=
     (DerivedCategory.homologyFunctor (ModuleCat.{u} (Away A f)) n).map_isZero
       (isZero_derivedExtensionScalars_derivedFunctor A f X)
-  exact hzero.of_iso (mapDerivedCategoryHomologyIso F ((derivedFunctor A f).obj X) n).symm
+  exact hzero.of_iso ((F.mapDerivedCategoryHomologyIso n).app ((derivedFunctor A f).obj X)).symm
 
 lemma derivedFunctor_isSupported (A : Type u) [CommRing A] (f : A) (X : AffineD A) :
     AffineIsSupported A f ((derivedFunctor A f).obj X) := by

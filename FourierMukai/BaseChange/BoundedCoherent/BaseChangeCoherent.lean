@@ -90,13 +90,10 @@ variable (hZ : B.Contains (⊤_ Scheme.{u}))
   (hps : ProperFiniteTypeSupportInput B S hS) (hft : CoherentFiniteTypeInput B S hS)
   (hpct : PerfectTensorPseudoCoherentInput B S hS)
   (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-  (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
-  (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
   (hF : BaseChange.FlatBaseChangeInput B S hS)
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
 
 include h08IR h08IN h44 htor hsymm hN
-  h312 h312c h62 h08IK h08GK hps hft hpct hO hLE hGE hGEt hLEt hF h08H4 in
+  h312 h312c h62 h08IK h08GK hps hft hpct hO hF in
 /-- **Theorem 1.5, over `Y₁`** (`introthm:base_change`): let `S'` be a Noetherian algebraic
 space, `f₁ : Y₁ ⟶ S'` proper, `f₂ : Y₂ ⟶ S'` proper and flat, and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.
 The following are equivalent: (1) `K` is relatively perfect over `Y₁`; (2) `L(t')^*K` is
@@ -121,8 +118,8 @@ theorem isRelPerfOverFst_baseChangeKernel_tfae (hS' : IsNoetherianSpace hZ S') (
             (baseChangeKernel f₁ f₂ t K)] := by
   have h := isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae hZ
       h08IR h08IN
-    h44 htor hsymm hN f₁ f₂ h312 h312c h62 h08IK h08GK hps hft hpct hO hLE hGE hGEt
-    hLEt hF h08H4 hS' hf₁ hf₂ hfl₂ hK
+    h44 htor hsymm hN f₁ f₂ h312 h312c h62 h08IK h08GK hps hft hpct hO
+    hF hS' hf₁ hf₂ hfl₂ hK
   tfae_have 1 → 2 := fun h₁ _ t hT =>
     isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace h08IR h08IN hZ
         h44 htor hsymm hN
@@ -134,7 +131,7 @@ theorem isRelPerfOverFst_baseChangeKernel_tfae (hS' : IsNoetherianSpace hZ S') (
   tfae_finish
 
 include h08IR h08IN h44 htor hsymm hN
-  h312 h312c h62 h08IK h08GK hps hft hpct hO hLE hGE hGEt hLEt hF h08H4 in
+  h312 h312c h62 h08IK h08GK hps hft hpct hO hF in
 /-- **Theorem 1.5, over `Y₂`** (`introthm:base_change`): let `S'` be a Noetherian algebraic
 space, `f₁ : Y₁ ⟶ S'` proper and flat, `f₂ : Y₂ ⟶ S'` proper, and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.
 The four conditions of `isRelPerfOverFst_baseChangeKernel_tfae`, for `Y₂` in place of `Y₁`, are
@@ -156,8 +153,8 @@ theorem isRelPerfOverSnd_baseChangeKernel_tfae (hS' : IsNoetherianSpace hZ S') (
             (baseChangeKernel f₁ f₂ t K)] := by
   have h := isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae hZ
       h08IR h08IN
-    h44 htor hsymm hN f₁ f₂ h312 h312c h62 h08IK h08GK hps hft hpct hO hLE hGE hGEt
-    hLEt hF h08H4 hS' hf₁ hfl₁ hf₂ hK
+    h44 htor hsymm hN f₁ f₂ h312 h312c h62 h08IK h08GK hps hft hpct hO
+    hF hS' hf₁ hfl₁ hf₂ hK
   tfae_have 1 → 2 := fun h₁ _ t hT =>
     isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace h08IR h08IN hZ
         h44 htor hsymm hN
@@ -169,7 +166,7 @@ theorem isRelPerfOverSnd_baseChangeKernel_tfae (hS' : IsNoetherianSpace hZ S') (
   tfae_finish
 
 include h08IR h08IN h44 htor hsymm hN
-  h312 h312c h62 h08IK h08GK hps hft hpct hO hLE hGE hGEt hLEt hF h08H4 in
+  h312 h312c h62 h08IK h08GK hps hft hpct hO hF in
 /-- **Theorem 1.5** (`introthm:base_change`): let `f_i : Y_i ⟶ S'` be proper flat morphisms of
 Noetherian algebraic spaces and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  The following are equivalent, for
 `Y₁` and (the second list) for `Y₂`:
@@ -209,11 +206,11 @@ theorem isRelPerfOver_baseChangeKernel_tfae (hS' : IsNoetherianSpace hZ S') (hf�
             (baseChangeKernel f₁ f₂ t K)] :=
   ⟨isRelPerfOverFst_baseChangeKernel_tfae hZ h08IR h08IN
       h44
-      htor hsymm hN f₁ f₂ h312 h312c h62 h08IK h08GK hps hft hpct hO hLE hGE hGEt
-      hLEt hF h08H4 hS' hf₁ hf₂ hfl₂ hK,
+      htor hsymm hN f₁ f₂ h312 h312c h62 h08IK h08GK hps hft hpct hO
+      hF hS' hf₁ hf₂ hfl₂ hK,
     isRelPerfOverSnd_baseChangeKernel_tfae hZ h08IR h08IN
         h44
-      htor hsymm hN f₁ f₂ h312 h312c h62 h08IK h08GK hps hft hpct hO hLE hGE hGEt
-      hLEt hF h08H4 hS' hf₁ hfl₁ hf₂ hK⟩
+      htor hsymm hN f₁ f₂ h312 h312c h62 h08IK h08GK hps hft hpct hO
+      hF hS' hf₁ hfl₁ hf₂ hK⟩
 
 end RelativeFM.Spaces.Dbcoh

@@ -3,10 +3,12 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Mates.Monoidal
-import FourierMukai.Mates.Inputs
+import FourierMukai.Mates.TensorBraiding
 import FourierMukai.Mates.MonoidalRestrict
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
 import StacksFrontier.CategoryTheory.Monoidal.OplaxOfAssociativity
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTensorCoherence
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.Braiding
 
 /-!
 # Lemma 2.13, monoidal: `Lf^*` is a monoidal functor
@@ -35,8 +37,8 @@ associativity of 07A4 is the tagged input.
 
 ## Assumptions
 
-* `Mates.PullTensorAssocInput` (`FourierMukai/Mates/Inputs.lean`): the isomorphism of Stacks 07A4 is
-  compatible with the associators of `⊗^L`; AxiomMath's
+* `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity` (AxiomMath): the
+  isomorphism of Stacks 07A4 is compatible with the associators of `⊗^L`; AxiomMath's
   `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`.
 * For `D_qc`: `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`.
@@ -44,7 +46,8 @@ associativity of 07A4 is the tagged input.
 ## What is not rendered here
 
 That `Lg^*` is *symmetric* monoidal is `FourierMukai/Mates/BraidedPull.lean`.  That `d_{f,g}` is a
-monoidal natural isomorphism (from `Mates.PullTensorCompInput`, AxiomMath's
+monoidal natural isomorphism (from
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp`, AxiomMath's
 `smallEtaleDerivedPullbackTensorIso_comp`) is `BaseChangeAdjoints.isMonoidal_moduleCompIso_hom`,
 with `isMonoidal_pullComp_hom` (on `D(𝒪)`) and `isMonoidal_pullComp_qc` (on `D_qc`) in
 `FourierMukai/BaseChange/Adjoints/MonoidalBaseChange.lean`; `L(𝟙)^* ≅ 𝟭`, `R(𝟙)_* ≅ 𝟭` and `c_{f,g}`
@@ -80,6 +83,12 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X X' : AlgebraicSpaces B S hS}
 
+/-- AxiomMath's commutativity constraint `DerivedTensorProduct.braiding` of `⊗^L` on `D(𝒪_X)` is
+`derivedTensorBraiding`, whose body it is. -/
+theorem braiding_eq_derivedTensorBraiding (K L : D B S hS X) :
+    (smallEtaleDerivedTensorProduct B S hS X).braiding K L = derivedTensorBraiding B S hS X K L :=
+  rfl
+
 /-- Naturality of Stacks 07A4 in the first variable. -/
 theorem pullTensorIso_naturality_left (g : X' ⟶ X) {K K' : D B S hS X} (f : K ⟶ K')
     (L : D B S hS X) :
@@ -111,7 +120,6 @@ theorem pullTensorIso_naturality_right (g : X' ⟶ X) (K : D B S hS X) {L L' : D
   exact ((congrArg (fun t => NatTrans.app t _)
     (CategoryTheory.Functor.map_id (tensor X') _)).trans rfl).symm
 
-variable (hassoc : PullTensorAssocInput B S hS)
 
 /-- The oplax monoidal structure of `Lg^*` on `D(𝒪)`: cotensorator Stacks 07A4, and the counit
 that the cotensorator and `Lg^*𝒪_X ≅ 𝒪_{X'}` determine (AxiomMath's `OplaxOfAssoc`). -/
@@ -125,13 +133,14 @@ def pullOplaxMonoidal (g : X' ⟶ X) :
     (fun K L => (smallEtaleDerivedPullbackTensorIso g).hom.app (K, L))
     (fun f L => pullTensorIso_naturality_left g f L)
     (fun K f => pullTensorIso_naturality_right g K f)
-    (fun A A' A'' => (hassoc g A A' A'').symm)
+    (fun A A' A'' =>
+      (AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity g A A' A'').symm)
     (smallEtaleDerivedModulePullbackUnitIso g)
 
 /-- The counit `Lg^*𝒪_X ⟶ 𝒪_{X'}` of `pullOplaxMonoidal` is invertible. -/
 theorem isIso_pullOplaxMonoidal_η (g : X' ⟶ X) :
     @IsIso _ _ _ _ (@Functor.OplaxMonoidal.η (D B S hS X) _ (monoidalD X) (D B S hS X') _
-      (monoidalD X') _ (pullOplaxMonoidal hassoc g)) :=
+      (monoidalD X') _ (pullOplaxMonoidal g)) :=
   letI := monoidalD X
   letI := monoidalD X'
   OplaxOfAssoc.isIso_counit (pull g)
@@ -140,33 +149,35 @@ theorem isIso_pullOplaxMonoidal_η (g : X' ⟶ X) :
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `Lg^* : D(𝒪_X) ⥤ D(𝒪_{X'})` is
 a monoidal functor for the monoidal structures of Stacks 0FPT (`monoidalD`), with the isomorphisms
-of Stacks 07A4 as its tensor structure.  Input: `PullTensorAssocInput`. -/
+of Stacks 07A4 as its tensor structure.  Input:
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`. -/
 @[instance_reducible]
 def pullMonoidal (g : X' ⟶ X) :
     @Functor.Monoidal (D B S hS X) _ (monoidalD X) (D B S hS X') _ (monoidalD X') (pull g) :=
   @Functor.Monoidal.ofOplaxMonoidal _ _ (monoidalD X) _ _ (monoidalD X') (pull g)
-    (pullOplaxMonoidal hassoc g) (isIso_pullOplaxMonoidal_η hassoc g)
+    (pullOplaxMonoidal g) (isIso_pullOplaxMonoidal_η g)
     (fun K L => inferInstanceAs (IsIso ((smallEtaleDerivedPullbackTensorIso g).hom.app (K, L))))
 
 /-- The tensor structure map of `pullMonoidal` is the isomorphism of Stacks 07A4. -/
 theorem pullMonoidal_δ (g : X' ⟶ X) (K L : D B S hS X) :
     @Functor.OplaxMonoidal.δ (D B S hS X) _ (monoidalD X) (D B S hS X') _ (monoidalD X') _
-        (pullMonoidal hassoc g).toOplaxMonoidal K L =
+        (pullMonoidal g).toOplaxMonoidal K L =
       (smallEtaleDerivedPullbackTensorIso g).hom.app (K, L) :=
   rfl
 
 /-! ### On `D_qc` -/
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `Lg^* : D_qc(X) ⥤ D_qc(X')` is a
-monoidal functor (`monoidalDqc`).  Inputs: `PullTensorAssocInput`, Stacks 08F4, 08F5. -/
-@[instance_reducible]
+monoidal functor (`monoidalDqc`).  Inputs:
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`, Stacks 08F4, 08F5. -/
+@[instance_reducible, paper GL26 "lem:spacey_Lipman_Hashimoto" "(monoidal, f^*)"]
 def pullQcMonoidal (g : X' ⟶ X) :
     @Functor.Monoidal _ _ (monoidalDqc X) _ _ (monoidalDqc X') (pullQc g) :=
   letI := monoidalD X
   letI := monoidalD X'
   haveI := Dqc_isMonoidal X
   haveI := Dqc_isMonoidal X'
-  letI := pullMonoidal hassoc g
+  letI := pullMonoidal g
   liftMonoidal (Dqc X) (Dqc X') (pull g) fun E =>
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS g E.obj
     E.property
@@ -174,7 +185,7 @@ def pullQcMonoidal (g : X' ⟶ X) :
 /-- The tensor structure map of `pullQcMonoidal` is the isomorphism of Stacks 07A4. -/
 theorem pullQcMonoidal_δ_hom (g : X' ⟶ X) (K L : (Dqc X).FullSubcategory) :
     (@Functor.OplaxMonoidal.δ _ _ (monoidalDqc X) _ _ (monoidalDqc X') _
-        (pullQcMonoidal hassoc g).toOplaxMonoidal K L).hom =
+        (pullQcMonoidal g).toOplaxMonoidal K L).hom =
       (smallEtaleDerivedPullbackTensorIso g).hom.app (K.obj, L.obj) :=
   rfl
 

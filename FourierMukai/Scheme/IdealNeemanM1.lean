@@ -146,7 +146,8 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 set_option backward.defeqAttrib.useBackward true
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- Ideal-support closure for an ambient coproduct-and-extension closure. -/
 lemma affineIsSupportedIdeal_of_ambient_coprod_interval

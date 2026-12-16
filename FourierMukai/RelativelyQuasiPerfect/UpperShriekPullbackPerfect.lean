@@ -59,12 +59,13 @@ quasi-separated, `X` quasi-separated, `f` quasi-compact and quasi-separated), a 
 
 ## Inputs
 
-AxiomMath theorems: `Mates.PullTensorAssocInput`, `Mates.PullTensorBraidingInput` (07A4 with the
-constraints of 0FPT), `Mates.TensorHomDiagonalPerfectInput` (0E4Q (1)),
+AxiomMath theorems: `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding` (07A4 with the constraints of
+0FPT), `AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect` (0E4Q (1)),
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `BaseChange.Tag08INInput`,
-`Duality.Tag0E55Input`,
+`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`.
 
 ## Non-vacuity
@@ -91,7 +92,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-variable (hassoc : PullTensorAssocInput B S hS) (hbraid : PullTensorBraidingInput B S hS)
+variable
   (h08IN : Tag08INInput B S hS)
 
 variable {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
@@ -145,14 +146,14 @@ theorem projectionMapRight_hom (hfqc : IsQuasiCompact B S hS f.hom)
     letI := monoidalDqc Y
     letI := (symmetricDqc X).toBraidedCategory
     letI := (symmetricDqc Y).toBraidedCategory
-    letI := pullQcBraided hassoc hbraid f
+    letI := pullQcBraided f
     (projectionMapRight (pullQcPushQcAdj f hfqc hfqs) E K).hom =
       projectionFormulaMap f E.obj K.obj := by
   let _ := monoidalDqc X
   let _ := monoidalDqc Y
   let _ := (symmetricDqc X).toBraidedCategory
   let _ := (symmetricDqc Y).toBraidedCategory
-  let _ := pullQcBraided hassoc hbraid f
+  let _ := pullQcBraided f
   refine (pullQcPushQcAdj_homEquiv_hom f hfqc hfqs _ _ _).trans ?_
   unfold projectionFormulaMap
   congr 1
@@ -178,14 +179,14 @@ theorem isIso_projectionMapRight (hfqc : IsQuasiCompact B S hS f.hom)
     letI := monoidalDqc Y
     letI := (symmetricDqc X).toBraidedCategory
     letI := (symmetricDqc Y).toBraidedCategory
-    letI := pullQcBraided hassoc hbraid f
+    letI := pullQcBraided f
     IsIso (projectionMapRight (pullQcPushQcAdj f hfqc hfqs) E K) := by
   have h := h08IN f hfqc hfqs E.obj E.property K.obj K.property
-  rw [← projectionMapRight_hom hassoc hbraid f hfqc hfqs E K] at h
+  rw [← projectionMapRight_hom f hfqc hfqs E K] at h
   exact @Functor.FullyFaithful.isIso_of_isIso_map _ _ _ _ _ (ObjectProperty.fullyFaithfulι (Dqc X))
     _ _ _ h
 
-variable (hZ : B.Contains (⊤_ Scheme.{u})) (h0E55 : Tag0E55Input B S hS)
+variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
 variable {hZ} in
 /-- **The canonical morphism of Proposition 5.12**
@@ -199,18 +200,18 @@ comparison `Lf^*B ⊗^L f^×G ⟶ f^×(B ⊗^L G)` (the adjoint of the inverse o
 Stacks 08IN, followed by the counit of `Rf_* ⊣ f^×`) and of the symmetry. -/
 def tensorComparisonQc (hf : IsQcqsHom hZ f) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory}
     (adjY : (Dqc Y).ι ⊣ Q) (E : (Dqc Y).FullSubcategory) (G₀ K : (Dqc X).FullSubcategory) :
-    (tensorQc ((qcHom adjY E).obj ((upperTimes h0E55 f hf).obj G₀))).obj
+    (tensorQc ((qcHom adjY E).obj ((upperTimes f hf).obj G₀))).obj
         ((pullQc f).obj K) ⟶
-      (qcHom adjY E).obj ((upperTimes h0E55 f hf).obj ((tensorQc G₀).obj K)) :=
+      (qcHom adjY E).obj ((upperTimes f hf).obj ((tensorQc G₀).obj K)) :=
   letI := monoidalDqc X
   letI := monoidalDqc Y
   letI := (symmetricDqc X).toBraidedCategory
   letI := (symmetricDqc Y).toBraidedCategory
-  letI := pullQcBraided hassoc hbraid f
+  letI := pullQcBraided f
   haveI : ∀ (E : (Dqc Y).FullSubcategory) (K : (Dqc X).FullSubcategory),
       IsIso (projectionMapRight (pullQcPushQcAdj f hf.qc hf.qs) E K) :=
-    isIso_projectionMapRight hassoc hbraid h08IN f hf.qc hf.qs
-  tensorComparison (pullQcPushQcAdj f hf.qc hf.qs) (upperTimesAdj h0E55 f hf)
+    isIso_projectionMapRight h08IN f hf.qc hf.qs
+  tensorComparison (pullQcPushQcAdj f hf.qc hf.qs) (upperTimesAdj f hf)
     (tensorQcRightQcHomAdj adjY E) G₀ K
 
 variable {hZ} in
@@ -220,26 +221,26 @@ def tensorComparisonQcNatTrans (hf : IsQcqsHom hZ f)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E : (Dqc Y).FullSubcategory) (G₀ : (Dqc X).FullSubcategory) :
     pullQc f ⋙
-        tensorQc ((qcHom adjY E).obj ((upperTimes h0E55 f hf).obj G₀)) ⟶
-      tensorQc G₀ ⋙ upperTimes h0E55 f hf ⋙ qcHom adjY E :=
+        tensorQc ((qcHom adjY E).obj ((upperTimes f hf).obj G₀)) ⟶
+      tensorQc G₀ ⋙ upperTimes f hf ⋙ qcHom adjY E :=
   letI := monoidalDqc X
   letI := monoidalDqc Y
   letI := (symmetricDqc X).toBraidedCategory
   letI := (symmetricDqc Y).toBraidedCategory
-  letI := pullQcBraided hassoc hbraid f
+  letI := pullQcBraided f
   haveI : ∀ (E : (Dqc Y).FullSubcategory) (K : (Dqc X).FullSubcategory),
       IsIso (projectionMapRight (pullQcPushQcAdj f hf.qc hf.qs) E K) :=
-    isIso_projectionMapRight hassoc hbraid h08IN f hf.qc hf.qs
+    isIso_projectionMapRight h08IN f hf.qc hf.qs
   tensorComparisonNatTrans (pullQcPushQcAdj f hf.qc hf.qs)
-    (upperTimesAdj h0E55 f hf) (tensorQcRightQcHomAdj adjY E) G₀
+    (upperTimesAdj f hf) (tensorQcRightQcHomAdj adjY E) G₀
 
 variable {hZ} in
 /-- The components of `tensorComparisonQcNatTrans` are the morphisms `tensorComparisonQc`. -/
 theorem tensorComparisonQcNatTrans_app (hf : IsQcqsHom hZ f)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E : (Dqc Y).FullSubcategory) (G₀ K : (Dqc X).FullSubcategory) :
-    (tensorComparisonQcNatTrans hassoc hbraid h08IN f h0E55 hf adjY E G₀).app K =
-      tensorComparisonQc hassoc hbraid h08IN f h0E55 hf adjY E G₀ K :=
+    (tensorComparisonQcNatTrans h08IN f hf adjY E G₀).app K =
+      tensorComparisonQc h08IN f hf adjY E G₀ K :=
   rfl
 
 variable {hZ} in
@@ -252,25 +253,22 @@ theorem tensorComparisonQc_naturality_left (hf : IsQcqsHom hZ f)
     (K : (Dqc X).FullSubcategory) :
     letI := monoidalDqc X
     letI := monoidalDqc Y
-    (qcHom adjY E).map ((upperTimes h0E55 f hf).map g) ▷ (pullQc f).obj K ≫
-        tensorComparisonQc hassoc hbraid h08IN f h0E55 hf adjY E G₀' K =
-      tensorComparisonQc hassoc hbraid h08IN f h0E55 hf adjY E G₀ K ≫
-        (qcHom adjY E).map ((upperTimes h0E55 f hf).map (g ▷ K)) :=
+    (qcHom adjY E).map ((upperTimes f hf).map g) ▷ (pullQc f).obj K ≫
+        tensorComparisonQc h08IN f hf adjY E G₀' K =
+      tensorComparisonQc h08IN f hf adjY E G₀ K ≫
+        (qcHom adjY E).map ((upperTimes f hf).map (g ▷ K)) :=
   letI := monoidalDqc X
   letI := monoidalDqc Y
   letI := (symmetricDqc X).toBraidedCategory
   letI := (symmetricDqc Y).toBraidedCategory
-  letI := pullQcBraided hassoc hbraid f
+  letI := pullQcBraided f
   haveI : ∀ (E : (Dqc Y).FullSubcategory) (K : (Dqc X).FullSubcategory),
       IsIso (projectionMapRight (pullQcPushQcAdj f hf.qc hf.qs) E K) :=
-    isIso_projectionMapRight hassoc hbraid h08IN f hf.qc hf.qs
+    isIso_projectionMapRight h08IN f hf.qc hf.qs
   tensorComparison_naturality_left (pullQcPushQcAdj f hf.qc hf.qs)
-    (upperTimesAdj h0E55 f hf) (tensorQcRightQcHomAdj adjY E) g K
-
-variable (hT : TensorHomDiagonalPerfectInput B S hS)
+    (upperTimesAdj f hf) (tensorQcRightQcHomAdj adjY E) g K
 
 variable {hZ} in
-include hT in
 /-- **Proposition 5.12 for perfect `B`**
 (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`, part (I) of its
 proof).  Let `f : Y ⟶ X` be a morphism of algebraic spaces satisfying the hypotheses of
@@ -282,18 +280,18 @@ theorem isIso_tensorComparisonQc_of_perf (hf : IsQcqsHom hZ f) {Q : D B S hS Y �
     Y).FullSubcategory}
     (adjY : (Dqc Y).ι ⊣ Q) (E : (Dqc Y).FullSubcategory) (G₀ K : (Dqc X).FullSubcategory)
     (hK : Perf X K.obj) :
-    IsIso (tensorComparisonQc hassoc hbraid h08IN f h0E55 hf adjY E G₀ K) := by
+    IsIso (tensorComparisonQc h08IN f hf adjY E G₀ K) := by
   let _ := monoidalDqc X
   let _ := monoidalDqc Y
   let _ := (symmetricDqc X).toBraidedCategory
   let _ := (symmetricDqc Y).toBraidedCategory
-  let _ := pullQcBraided hassoc hbraid f
+  let _ := pullQcBraided f
   have : ∀ (E : (Dqc Y).FullSubcategory) (K : (Dqc X).FullSubcategory),
       IsIso (projectionMapRight (pullQcPushQcAdj f hf.qc hf.qs) E K) :=
-    isIso_projectionMapRight hassoc hbraid h08IN f hf.qc hf.qs
-  let _ := exactPairingDqc hT K hK
+    isIso_projectionMapRight h08IN f hf.qc hf.qs
+  let _ := exactPairingDqc K hK
   exact isIso_tensorComparison (pullQcPushQcAdj f hf.qc hf.qs)
-    (upperTimesAdj h0E55 f hf) (tensorQcRightQcHomAdj adjY E) G₀ K
+    (upperTimesAdj f hf) (tensorQcRightQcHomAdj adjY E) G₀ K
     (dualQc K hK)
 
 variable {hZ} in
@@ -304,11 +302,11 @@ variable {hZ} in
 def tensorComparisonQcIsoOfPerf (hf : IsQcqsHom hZ f) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory}
     (adjY : (Dqc Y).ι ⊣ Q) (E : (Dqc Y).FullSubcategory) (G₀ K : (Dqc X).FullSubcategory)
     (hK : Perf X K.obj) :
-    (tensorQc ((qcHom adjY E).obj ((upperTimes h0E55 f hf).obj G₀))).obj
+    (tensorQc ((qcHom adjY E).obj ((upperTimes f hf).obj G₀))).obj
         ((pullQc f).obj K) ≅
-      (qcHom adjY E).obj ((upperTimes h0E55 f hf).obj ((tensorQc G₀).obj K)) :=
-  @asIso _ _ _ _ (tensorComparisonQc hassoc hbraid h08IN f h0E55 hf adjY E G₀ K)
-    (isIso_tensorComparisonQc_of_perf hassoc hbraid h08IN f h0E55 hT hf adjY
+      (qcHom adjY E).obj ((upperTimes f hf).obj ((tensorQc G₀).obj K)) :=
+  @asIso _ _ _ _ (tensorComparisonQc h08IN f hf adjY E G₀ K)
+    (isIso_tensorComparisonQc_of_perf h08IN f hf adjY
         E G₀ K hK)
 
 end RelativeFM.Spaces.QuasiPerfectRest

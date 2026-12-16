@@ -70,7 +70,6 @@ universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})}
-  (h0E55 : Duality.Tag0E55Input B S hS)
 
 section Square
 
@@ -107,10 +106,10 @@ quasi-compact quasi-separated algebraic spaces, the `_*`-`^×` base change morph
 composite adjunctions `Lq^* Rp_* ⊣ p^× Rq_*` and `Rp'_* L(q')^* ⊣ Rq'_* (p')^×`. -/
 @[paper GL26 "def:lower_star_upper_cross_bc"]
 def upperTimesXi (sq : CommSq p' q' q p) :
-    upperTimes h0E55 p' ⋙ (dqcPullPushData hZ).push q' ⟶
-      (dqcPullPushData hZ).push q ⋙ upperTimes h0E55 p :=
-  (dqcPullPushData hZ).xi sq (upperTimesAdj h0E55 p)
-    (upperTimesAdj h0E55 p')
+    upperTimes p' ⋙ (dqcPullPushData hZ).push q' ⟶
+      (dqcPullPushData hZ).push q ⋙ upperTimes p :=
+  (dqcPullPushData hZ).xi sq (upperTimesAdj p)
+    (upperTimesAdj p')
 
 /-- **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`).  For a commutative square of
 quasi-compact quasi-separated algebraic spaces with invertible `θ_□`, the `^*`-`^×` base change
@@ -121,10 +120,10 @@ same result: (1) the right mate of `θ_□⁻¹` with respect to `Rp_* ⊣ p^×`
 @[paper GL26 "def:upper_star_upper_cross_bc"]
 theorem betaLeftMate_eq_beta_qc (sq : CommSq p' q' q p)
     [IsIso ((dqcPullPushData hZ).theta sq)] :
-    (dqcPullPushData hZ).betaLeftMate sq (upperTimesAdj h0E55 p)
-        (upperTimesAdj h0E55 p') =
-      (dqcPullPushData hZ).beta sq (upperTimesAdj h0E55 p)
-        (upperTimesAdj h0E55 p') :=
+    (dqcPullPushData hZ).betaLeftMate sq (upperTimesAdj p)
+        (upperTimesAdj p') =
+      (dqcPullPushData hZ).beta sq (upperTimesAdj p)
+        (upperTimesAdj p') :=
   (dqcPullPushData hZ).betaLeftMate_eq_beta sq _ _
 
 end Square
@@ -139,8 +138,19 @@ pasting of two commutative squares of quasi-compact quasi-separated algebraic sp
 `g' : X'' ⟶ X'`, `g : X' ⟶ X`, bottom row `h' : Y'' ⟶ Y'`, `h : Y' ⟶ Y`, vertical maps `f''`,
 `f'`, `f`), the `^*`-`_*` base change morphism of the outer rectangle is, under the
 pseudofunctoriality isomorphisms `L(h' ≫ h)^* ≅ L(h')^* Lh^*` and `L(g' ≫ g)^* ≅ L(g')^* Lg^*`,
-the composite `(θ_l Lg^*) ∘ (L(h')^* θ_r)`. -/
-@[paper GL26 "lem:upper_star_lower_star_pastes_horizontally"]
+the composite `(θ_l Lg^*) ∘ (L(h')^* θ_r)`.  This is also **Remark 7.18 (1)**
+(`rem:hor_pasting_bc1`), first claim: Lipman's (3.7.2)(iii) and Stacks 0E47, proved here by the
+calculus of mates (Lemma 7.8).
+
+Source statement (Remark 7.18 (1)): \ref{lem:upper_star_lower_star_pastes_horizontally} is
+\cite[(3.7.2) (iii)]{Lipman:2009} and
+\cite[\href{https://stacks.math.columbia.edu/tag/0E47}{Tag 0E47}]{StacksProject}, whereas
+\ref{lem:lower_star_upper_cross_pastes_horizontally} is claimed without proof at the end of the
+proof of \cite[\href{https://stacks.math.columbia.edu/tag/0E5F}{Tag 0E5F}]{StacksProject}. Our
+proofs for each claim make an explicit use of theory of mates, materialized in the form of
+\Cref{lem:mates_double_cat_iso}. -/
+@[paper GL26 "lem:upper_star_lower_star_pastes_horizontally",
+  paper GL26 "rem:hor_pasting_bc1" "(Lemma 7.17 (1): Lipman (3.7.2)(iii), Stacks 0E47)"]
 theorem theta_vert_comp_qc (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f) :
     (dqcPullPushData hZ).theta (sl.vert_comp sr) =
       whiskerLeft ((dqcPullPushData hZ).push f)
@@ -160,21 +170,25 @@ theorem theta_vert_comp_qc (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f) :
 pasting of two commutative squares of quasi-compact quasi-separated algebraic spaces, the
 `_*`-`^×` base change morphism of the outer rectangle is, under the pseudofunctoriality
 isomorphisms `R(g' ≫ g)_* ≅ Rg_* Rg'_*` and `R(h' ≫ h)_* ≅ Rh_* Rh'_*`, the composite
-`(ξ_r Rh'_*) ∘ (Rg_* ξ_l) : Rg_* Rg'_* (f'')^× ⟶ f^× Rh_* Rh'_*`. -/
-@[paper GL26 "lem:lower_star_upper_cross_pastes_horizontally"]
+`(ξ_r Rh'_*) ∘ (Rg_* ξ_l) : Rg_* Rg'_* (f'')^× ⟶ f^× Rh_* Rh'_*`.  This is also
+**Remark 7.18 (1)** (`rem:hor_pasting_bc1`), second claim: the compatibility claimed without
+proof at the end of the proof of Stacks 0E5F, proved here by the calculus of mates (Lemma 7.8);
+the source statement is quoted at `theta_vert_comp_qc`. -/
+@[paper GL26 "lem:lower_star_upper_cross_pastes_horizontally",
+  paper GL26 "rem:hor_pasting_bc1" "(Lemma 7.17 (2): claimed in Stacks 0E5F)"]
 theorem upperTimesXi_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f) :
-    upperTimesXi h0E55 (sl.vert_comp sr) =
-      whiskerLeft (upperTimes h0E55 f'') ((dqcPullPushData hZ).pushComp g' g).hom
+    upperTimesXi (sl.vert_comp sr) =
+      whiskerLeft (upperTimes f'') ((dqcPullPushData hZ).pushComp g' g).hom
           ≫
         (Functor.associator _ _ _).inv ≫
-          whiskerRight (upperTimesXi h0E55 sl) ((dqcPullPushData hZ).push g)
+          whiskerRight (upperTimesXi sl) ((dqcPullPushData hZ).push g)
               ≫
             (Functor.associator _ _ _).hom ≫
               whiskerLeft ((dqcPullPushData hZ).push h')
-                  (upperTimesXi h0E55 sr) ≫
+                  (upperTimesXi sr) ≫
                 (Functor.associator _ _ _).inv ≫
                   whiskerRight ((dqcPullPushData hZ).pushComp h' h).inv
-                    (upperTimes h0E55 f) :=
+                    (upperTimes f) :=
   (dqcPullPushData hZ).xi_vert_comp sl sr _ _ _
 
 end Pasting

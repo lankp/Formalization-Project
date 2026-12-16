@@ -121,11 +121,28 @@ variable {B S hS}
 
 /-! ### Remark 4.2, Lemma 4.3 -/
 
-/-- **Remark 4.2 (1)**, unconditional: an `f`-perfect object is bounded. -/
-theorem dbqc_of_isRelativelyPerfect_unconditional {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D
-    B S hS Y}
-    (hE : Spaces.IsRelativelyPerfect f E) : Dbqc Y E :=
+/-- **Remark 4.2 (1)** (`rmk:relative_perfects1`), unconditional: an `f`-perfect object of
+`D_qc(Y)` is bounded, `E ∈ D^b_qc(Y)`.
+
+Source statement: Any object $E\in D_{\operatorname{qc}}(Y)$ which is $f$-perfect belongs to
+$D^b_{\operatorname{qc}}(Y)$. -/
+@[paper GL26 "rmk:relative_perfects1"]
+theorem dbqc_of_isRelativelyPerfect_unconditional {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    {E : D B S hS Y} (hE : Spaces.IsRelativelyPerfect f E) : Dbqc Y E :=
   RelPerfect.dbqc_of_isRelativelyPerfect (structureSheafQcoh B S hS) f hE
+
+/-- **Remark 5.2** (`rmk:quasi-perfect_morphisms`), unconditional: a morphism `f : Y ⟶ X` is
+quasi-perfect (`Rf_*` sends perfect complexes to perfect complexes) iff `𝒪_Y` is `f`-quasi-perfect
+(Definition 5.1).  The sentences of the remark citing [LN07] and De Deyn–Lank–Manali Rahul are
+citations.
+
+Source statement: Recall that $f$ is \textbf{quasi-perfect} if $\mathbf{R}f_\ast$ sends perfect
+complexes to perfect complexes \cite{Lipman/Neeman:2007}. Hence, $f$ is quasi-perfect if, and only
+if, $\mathcal{O}_Y$ is $f$-quasi-perfect. -/
+@[paper GL26 "rmk:quasi-perfect_morphisms"]
+theorem isQuasiPerfectHom_iff_isQuasiPerfect_unitD {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) :
+    Spaces.IsQuasiPerfectHom f ↔ Spaces.IsQuasiPerfect f (BoxGeneration.unitD Y) :=
+  RelPerfect.isQuasiPerfectHom_iff_isQuasiPerfect_unitD (structureSheafQcoh B S hS) f
 
 /-! ### Lemma 4.4 -/
 

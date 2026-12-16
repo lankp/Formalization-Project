@@ -103,18 +103,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section
 
 variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (h08IKp : Properness.Tag08IKInput B S hS)
   (hle : TensorIsLEInput B S hS)
   (hpt : PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
   (h08GK : Tag08GKInput B S hS) (hps : ProperFiniteTypeSupportInput B S hS)
   (hft : CoherentFiniteTypeInput B S hS)
   (h08IN : BaseChange.Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-  (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
-  (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
 
-include h312 h08H4 h08IKp hle hpt hN h08GK hps
-  hft h08IN hO hLE hGE hGEt hLEt in
+include h312 h08IKp hle hpt hN h08GK hps
+  hft h08IN hO in
 /-- **Corollary 1.4, (1) ⇒ (2)** (`cor:preservation`), without Theorem 1.3: for a Noetherian
 algebraic space `S'`, proper `f_i : Y_i ⟶ S'` and `E ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, if `E` is
 `p₁`-perfect then `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`, and if `E` is `p₂`-perfect then
@@ -131,12 +128,12 @@ theorem transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect (hZ : B.Contai
   have hY₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
   have hP := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   have hEpc : IsPseudoCoherent _ E := isPseudoCoherent_of_dminusCoh h08IKp hZ hP hE
-  exact ⟨fun hrel => transformOver_preserves_dbCoh_of_isRelativelyPerfect h08H4
+  exact ⟨fun hrel => transformOver_preserves_dbCoh_of_isRelativelyPerfect
       hle hpt hN h08GK hps hft hZ f₁ f₂ hS' hf₁ hf₂ (dqc_of_dminusCoh hE) hEpc hrel,
     fun hrel => QuasiPerfectRest.perf_transformOver_obj_of_isQuasiPerfect_snd f₁ f₂
       (isQuasiPerfect_of_isRelativelyPerfect_of_perfOfTensorPointBounded h312 h08IKp h08GK hps hft
           hpt h08IN hO
-        hLE hGE hGEt hLEt hZ (pullback.snd f₁ f₂) hY₂ hP (isProperHom_snd hf₁) hEpc hrel)⟩
+        hZ (pullback.snd f₁ f₂) hY₂ hP (isProperHom_snd hf₁) hEpc hrel)⟩
 
 variable (h62 : IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS))
   (h54 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
@@ -168,8 +165,8 @@ theorem isRelativelyPerfect_snd_iff_transformOver_preserves_perf (hZ : B.Contain
 
 variable (h13 : IsRelativelyPerfectTFAEStatement B S hS)
 
-include h312 h08H4 h08IKp hle hpt hN h08GK hps
-  hft h08IN hO hLE hGE hGEt hLEt h13 h54
+include h312 h08IKp hle hpt hN h08GK hps
+  hft h08IN hO h13 h54
   h09JB in
 /-- **Corollary 1.4** (`cor:preservation`), the statement of the paper, **conditional on
 Theorem 1.3** (`h13 : Statements.IsRelativelyPerfectTFAEStatement`; `h54`, `h312` are proved in
@@ -183,13 +180,12 @@ theorem isRelativelyPerfect_iff_transformOver_preserves_of_isRelativelyPerfect_t
   have hP := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   have hEq : Dqc _ E := dqc_of_dminusCoh hE
   have hEpc : IsPseudoCoherent _ E := isPseudoCoherent_of_dminusCoh h08IKp hZ hP hE
-  have hmp := transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect h312 h08H4
+  have hmp := transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect h312
       h08IKp
-    hle hpt hN h08GK hps hft h08IN hO hLE hGE hGEt hLEt hZ f₁ f₂ hS' hf₁
+    hle hpt hN h08GK hps hft h08IN hO hZ f₁ f₂ hS' hf₁
     hf₂ hE
   refine ⟨isRelativelyPerfect_iff_transformOver_preserves_dbCoh h13 h54
-      h08H4
-    hle hpt hN h08GK hps hft hGEt hLEt
+    hle hpt hN h08GK hps hft
     hZ f₁ f₂ hS' hf₁ hf₂ E hEq hEpc, hmp.2, fun h => ?_⟩
   refine ((h13 hZ (pullback.snd f₁ f₂) hY₂ hP (isProperHom_snd hf₁) E hEq hEpc).out 3 1).1 ?_
   exact (QuasiPerfectRest.isQuasiPerfect_snd_iff_perf_transformOver_obj f₁ f₂ hZ

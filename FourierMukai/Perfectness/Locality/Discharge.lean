@@ -25,12 +25,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherentCohomologyUnconditi
 /-!
 # Locality of perfectness over algebraic spaces, unconditional: GL26 Lemmas 3.5, 3.7, 3.8
 
-Guisado Villalgordo–Lank (GL26), §3.  The five tagged inputs of
-`FourierMukai/Perfectness/Locality/Inputs.lean` are proved here by the AxiomMath/Stacks declarations
-they name (commit `f56a316`).
-
-Then **Lemma 3.5** (`lem:perf_pullback_characterize`; its second claim is
-`perf_of_perf_pull_of_etale_surjective`), **Lemma 3.7**
+Guisado Villalgordo–Lank (GL26), §3.  **Lemma 3.5** (`lem:perf_pullback_characterize`; its second
+claim is `perf_of_perf_pull_of_etale_surjective`), **Lemma 3.7**
 (`lem:pseudocoherence_affine_faithfully_flat_cover`, pseudo-coherence; its second claim is
 `isPseudoCoherent_of_pull_of_flat_surjective`) and **Lemma 3.8**
 (`lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class`) with every input proved; the
@@ -43,14 +39,12 @@ Lemmas 3.7 and 2.15 and Proposition 3.12, (5) ⇒ (1).
 
 ## Main results
 
-* `perfectEtaleCovering`, `pseudoCoherentPullback`, `tag0DL1`, `fpqcOfFlatSurjective`,
-  `tag08JL`: the five tagged inputs, proved.
 * `perf_iff_exists_isEtalePresentation_perf_pull_unconditional`,
   `perf_iff_forall_isEtalePresentation_perf_pull_unconditional`: Lemma 3.5, `E` is perfect iff
   `Ls^*E` is perfect for some (every) étale presentation `s : U ⟶ X`.
 * `perf_of_perf_pull_of_etale_surjective`: Lemma 3.5, second claim.
-* `isPseudoCoherent_pull`, `perf_pull`: Lemma 3.7, first claim (`Lf^*` preserves
-  pseudo-coherence and perfectness).
+* `perf_pull`: Lemma 3.7, first claim, for perfectness (`Lf^*` preserves perfectness); the
+  claim for pseudo-coherence is `Spaces.PerfectLocality.isPseudoCoherent_pull_of_tag08H4`.
 * `isPseudoCoherent_iff_isPseudoCoherent_pull_unconditional`: Lemma 3.7, the Noetherian case, as
   an equivalence.
 * `isPseudoCoherent_of_pull_of_flat_surjective`: Lemma 3.7, second claim.
@@ -60,19 +54,14 @@ Lemmas 3.7 and 2.15 and Proposition 3.12, (5) ⇒ (1).
 
 ## Implementation notes
 
-The inputs and the declarations that prove them (in `AlgebraicGeometry.Space.`):
-
-* `PerfectEtaleCoveringInput` (Stacks 08G5, 04LX): `isPerfect_of_isEtaleCovering`;
-* `PseudoCoherentPullbackInput` (Stacks 08H4):
-  `isPseudoCoherent_smallEtaleDerivedModulePullback`;
-* `Tag0DL1Input` (Stacks 0DL1):
-  `isPseudoCoherentFrom_iff_forall_derivedPullback_of_isFpqcCovering`;
-* `FpqcOfFlatSurjectiveInput` (Stacks 03MQ):
-  `isFpqcCovering_of_isQuasiCompact_of_isFlat_of_isSurjective`;
-* `Tag08JLInput` (Stacks 08JL): `derivedCategoryB_of_isPseudoCoherent_unconditional`.
-
-`Tag0DL1Input` and `FpqcOfFlatSurjectiveInput` state AxiomMath's theorems with the index universe
-set to `0`; the discharges are AxiomMath's theorems at that universe.
+The AxiomMath theorems used: `AlgebraicGeometry.Space.isPerfect_of_isEtaleCovering`
+(Stacks 08G5, 04LX), `AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback`
+(Stacks 08H4),
+`AlgebraicGeometry.Space.isPseudoCoherentFrom_iff_forall_derivedPullback_of_isFpqcCovering`
+(Stacks 0DL1),
+`AlgebraicGeometry.Space.isFpqcCovering_of_isQuasiCompact_of_isFlat_of_isSurjective`
+(Stacks 03MQ) and `AlgebraicGeometry.Space.derivedCategoryB_of_isPseudoCoherent_unconditional`
+(Stacks 08JL).
 
 Non-vacuity: `perf_iff_exists_isEtalePresentation_perf_pull_unconditional_nonVacuity`,
 `isPseudoCoherent_iff_isPseudoCoherent_pull_unconditional_nonVacuity`.
@@ -105,35 +94,6 @@ attribute [local instance] etaleModulePullback_additive
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### The inputs of `FourierMukai/Perfectness/Locality/Inputs.lean` -/
-
-/-- **Stacks 08G5, 04LX**, proved: perfectness is étale local. -/
-theorem perfectEtaleCovering : PerfectLocality.PerfectEtaleCoveringInput B S hS := by
-  intro I X Yi f hcov E hE
-  exact AlgebraicGeometry.Space.isPerfect_of_isEtaleCovering B S hS Yi f hcov E hE
-
-/-- **Stacks 08H4** for spaces, proved: derived pullback preserves pseudo-coherence. -/
-theorem pseudoCoherentPullback : PerfectLocality.PseudoCoherentPullbackInput B S hS := by
-  intro X Y f E hE
-  exact AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback f E hE
-
-/-- **Stacks 0DL1**, proved: pseudo-coherence descends along fpqc coverings. -/
-theorem tag0DL1 : PerfectLocality.Tag0DL1Input B S hS := by
-  intro I X Xi f hf E hE m
-  exact AlgebraicGeometry.Space.isPseudoCoherentFrom_iff_forall_derivedPullback_of_isFpqcCovering
-    B S hS f hf E hE m
-
-/-- **Stacks 03MQ**, proved: a quasi-compact flat surjection is an fpqc covering. -/
-theorem fpqcOfFlatSurjective : PerfectLocality.FpqcOfFlatSurjectiveInput B S hS := by
-  intro X Y f I _ hqc hflat hsurj
-  exact AlgebraicGeometry.Space.isFpqcCovering_of_isQuasiCompact_of_isFlat_of_isSurjective B S hS f
-    hqc hflat hsurj
-
-/-- **Stacks 08JL**, proved: a pseudo-coherent object has quasi-coherent cohomology. -/
-theorem tag08JL : PerfectLocality.Tag08JLInput B S hS := by
-  intro F hF E hE
-  exact AlgebraicGeometry.Space.derivedCategoryB_of_isPseudoCoherent_unconditional B S hS F hF E hE
-
 variable {B S hS}
 
 /-! ### Lemma 3.5 -/
@@ -149,7 +109,7 @@ theorem perf_iff_exists_isEtalePresentation_perf_pull_unconditional (hZ : B.Cont
     (E : D B S hS X) :
     Spaces.Perf X E ↔ ∃ (U : AlgebraicSpaces B S hS) (s : U ⟶ X),
       IsEtalePresentation s ∧ Spaces.Perf U ((pull s).obj E) :=
-  PerfectLocality.perf_iff_exists_isEtalePresentation_perf_pull (perfectEtaleCovering B S hS)
+  PerfectLocality.perf_iff_exists_isEtalePresentation_perf_pull
       hZ
     hXqc hXqs E
 
@@ -161,7 +121,7 @@ theorem perf_iff_forall_isEtalePresentation_perf_pull_unconditional (hZ : B.Cont
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (E : D B S hS X) :
     Spaces.Perf X E ↔ ∀ (U : AlgebraicSpaces B S hS) (s : U ⟶ X),
       IsEtalePresentation s → Spaces.Perf U ((pull s).obj E) :=
-  PerfectLocality.perf_iff_forall_isEtalePresentation_perf_pull (perfectEtaleCovering B S hS)
+  PerfectLocality.perf_iff_forall_isEtalePresentation_perf_pull
       hZ
     hXqc hXqs E
 
@@ -174,20 +134,10 @@ perfectness along étale coverings proved). -/
 theorem perf_of_perf_pull_of_etale_surjective {U X : AlgebraicSpaces B S hS} (s : U ⟶ X)
     (hs : IsEtale B S hS s.hom) (hsurj : IsSurjective B S hS s.hom) (E : D B S hS X)
     (h : Spaces.Perf U ((pull s).obj E)) : Spaces.Perf X E :=
-  PerfectLocality.perf_of_perf_pull_of_isEtale_of_isSurjective (perfectEtaleCovering B S hS) s hs
+  PerfectLocality.perf_of_perf_pull_of_isEtale_of_isSurjective s hs
     hsurj E h
 
 /-! ### Lemma 3.7 -/
-
-/-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), first claim,
-pseudo-coherence, unconditional: for every morphism `f : Y ⟶ X` of algebraic spaces and every
-pseudo-coherent `E ∈ D(X)`, `Lf^*E` is pseudo-coherent (Stacks 08H4 for spaces,
-`pseudoCoherentPullback`). -/
-@[paper GL26
-  "lem:pseudocoherence_affine_faithfully_flat_cover" "(first claim, pseudo-coherence)"]
-theorem isPseudoCoherent_pull {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS X}
-    (hE : IsPseudoCoherent X E) : IsPseudoCoherent Y ((pull f).obj E) :=
-  pseudoCoherentPullback B S hS f E hE
 
 /-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), first claim,
 perfectness, unconditional: for every morphism `f : Y ⟶ X` of algebraic spaces and every perfect
@@ -211,9 +161,8 @@ theorem isPseudoCoherent_iff_isPseudoCoherent_pull_unconditional (hZ : B.Contain
     (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y) (f : Y ⟶ X) (hf : IsFlatHom f)
     (hs : IsSurjective B S hS f.hom) (E : D B S hS X) (hE : Spaces.Dqc X E) :
     IsPseudoCoherent X E ↔ IsPseudoCoherent Y ((pull f).obj E) :=
-  PerfectLocality.isPseudoCoherent_iff_isPseudoCoherent_pull (tag0DL1 B S hS) (fpqcOfFlatSurjective
-      B S hS)
-    (pseudoCoherentPullback B S hS) hZ hX hY f hf hs E hE
+  PerfectLocality.isPseudoCoherent_iff_isPseudoCoherent_pull
+    hZ hX hY f hf hs E hE
 
 /-- **Lemma 3.7** (`lem:pseudocoherence_affine_faithfully_flat_cover`), second claim,
 unconditional: for `f : Y ⟶ X` flat, surjective and quasi-compact and `E ∈ D_qc(X)`, if `Lf^*E` is
@@ -224,8 +173,8 @@ theorem isPseudoCoherent_of_pull_of_flat_surjective {X Y : AlgebraicSpaces B S h
     (hf : IsFlatHom f) (hs : IsSurjective B S hS f.hom) (hqc : IsQuasiCompact B S hS f.hom)
     (E : D B S hS X) (hE : Spaces.Dqc X E) (h : IsPseudoCoherent Y ((pull f).obj E)) :
     IsPseudoCoherent X E :=
-  PerfectLocality.isPseudoCoherent_of_isPseudoCoherent_pull (tag0DL1 B S hS)
-    (fpqcOfFlatSurjective B S hS) f hf hs hqc E hE h
+  PerfectLocality.isPseudoCoherent_of_isPseudoCoherent_pull
+    f hf hs hqc E hE h
 
 /-! ### Lemma 3.8 -/
 
@@ -241,8 +190,7 @@ theorem exists_dbCoh_pull_iff_forall_dbCoh_pull_unconditional {X : AlgebraicSpac
     (∃ i : Representative X, i.Represents p ∧ DbCoh i.space ((pull i.hom).obj E)) ↔
       ∀ t : Representative X, t.Represents p → DbCoh t.space ((pull t.hom).obj E) :=
   PerfectLocality.exists_dbCoh_pull_iff_forall_dbCoh_pull
-    (pseudoCoherentPullback B S hS)
-    (tag08JL B S hS) p E hE
+    p E hE
 
 /-! ### Proposition 3.12, (5) ⇒ (1), and its last claim -/
 
@@ -257,7 +205,8 @@ theorem perf_of_fibreBoundedSome {X : AlgebraicSpaces B S hS}
   refine perf_of_fibreBounded hXqc hE hpc fun x => ?_
   obtain ⟨i, hi, hib⟩ := h x.point
   exact ((exists_dbCoh_pull_iff_forall_dbCoh_pull_unconditional x.point E hpc).1
-    ⟨i, hi, hib, pseudoCoherentPullback B S hS i.hom E hpc⟩ x rfl).1
+    ⟨i, hi, hib,
+      AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback i.hom E hpc⟩ x rfl).1
 
 /-- **Proposition 3.12, last claim** (`prop:perfectness`), unconditional: for a flat surjective
 morphism `f : Y ⟶ X` of Noetherian algebraic spaces and `E ∈ D_qc(X)`, if `Lf^*E` is perfect,
@@ -282,7 +231,7 @@ theorem perf_of_perf_pull_of_flat_surjective (hZ : B.Contains (⊤_ Scheme.{u}))
       hY f hf hs E hE).2 hpcY
   have hbY : Dbqc Y ((pull f).obj E) :=
     Perfectness.dbqc_of_iso ((smallEtaleDerivedTensorProduct B S hS Y).unitIso _)
-      ((hasFiniteFlatDimension_of_perf_unconditional hY.1 h).2 _
+      ((Spaces.Perfectness.hasFiniteFlatDimension_of_perf hY.1 h).2 _
         (Perfectness.dbqc_unitD (structureSheafQcoh B S hS) Y))
   have hb : Dbqc X E := RelPerfect.dbqc_of_dbqc_pull
     f hf hs hE hbY

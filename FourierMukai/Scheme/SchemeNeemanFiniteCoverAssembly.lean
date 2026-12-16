@@ -2,7 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Scheme.SchemeWeakApproxStatement
+import Mathlib.AlgebraicGeometry.Scheme
 
 /-!
 # Closed supports for the scheme statement of Neeman's weak approximability
@@ -18,7 +18,6 @@ namespace RelativeFM.SchemeNeemanFiniteCoverAssemblyM5
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
 open AlgebraicGeometry Set
-open RelativeFM.SchemeWeakApproxStatementM1
 
 universe u
 

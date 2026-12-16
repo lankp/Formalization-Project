@@ -299,3 +299,16 @@ StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.Summands
 StacksFrontier.Homology.Tor.DerivedExtensionScalars
 StacksFrontier.Homology.Tor.DerivedExtensionScalarsTotalComp
 StacksFrontier.Topology.Sheaves.Cohomology.ModuleComparison.SectionsOverAnOpen
+# The quasi-coherent subject of the older layer FourierMukai/Scheme/: additivity of restriction
+# along an open immersion (TildeOpenImmersion) and its right adjoint (RestrictIdealSheaf), the
+# comparison of upper bounds along an equivalence (DerivedCoherent.ExactFunctor), each adding
+# only itself to the closure; D_B for a weak Serre class (BoundedBelowSerreImage), derived
+# equivalences (DerivedEquivalence) and the weak Serre property of quasi-coherent modules
+# (QuasicoherentWeakSerre), already in the closure.  Total closure 6 803, free of
+# MilnorPatching.Relative.
+StacksFrontier.Homology.PseudoCoherentRelative.TildeOpenImmersion
+StacksFrontier.AlgebraicGeometry.ConormalAlgebra.RestrictIdealSheaf
+StacksFrontier.AlgebraicGeometry.DerivedCoherent.ExactFunctor
+StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowSerreImage
+StacksFrontier.AlgebraicGeometry.DerivedQCoh.DerivedEquivalence
+StacksFrontier.AlgebraicGeometry.Duality.DerivedPushforward.QuasicoherentWeakSerre

@@ -1,4 +1,5 @@
 import FourierMukai.Scheme.AffineSupportedAisle
+import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
 
 @[expose] public section
 
@@ -14,7 +15,8 @@ universe u₁ u₂ u v
 
 noncomputable section
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- Multiplication by a ring element on the regular module. -/
 def regularMultiplication (A : Type u₁) [CommRing A] (f : A) :
@@ -132,8 +134,8 @@ lemma affineIsSupported_of_isZero_derivedExtensionScalars
       (ModuleCat.{u} (Away A f)) n).obj ((derivedExtensionScalars A f).obj X)) :=
     (DerivedCategory.homologyFunctor (ModuleCat.{u} (Away A f)) n).map_isZero hX
   exact hzero.of_iso
-    (mapDerivedCategoryHomologyIso
-      (ModuleCat.extendScalars (algebraMap A (Away A f))) X n).symm
+    (((ModuleCat.extendScalars (algebraMap A (Away A f))).mapDerivedCategoryHomologyIso
+      n).app X).symm
 
 /-- A chosen perfect cone of multiplication by `f` on the regular module.
 This is the Koszul complex of `f`, in the convention

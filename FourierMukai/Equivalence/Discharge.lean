@@ -69,17 +69,13 @@ iff it does so on `Perf`. -/
 theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_unconditional :
     Spaces.DescentAscent.FFOrEquivOnDqcDbCohPerfTFAEStatement B S hS :=
   Spaces.DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf_of_rightAdjoint_dbCoh
-    (h0E55 := Duality.tag0E55 B S hS)
     (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
-    (h08H4 := pseudoCoherentPullback B S hS)
     (h08IKp := properness08IK B S hS)
     (hle := tensorIsLE B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (hN := properNoetherian B S hS)
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS)
     (h08IN := tag08IN B S hS) (hO := structureSheafQcoh B S hS)
-    (hLE := affinePushforwardLE B S hS) (hGE := pushforwardGE B S hS)
-    (hGEt := perfectTensorGE B S hS) (hLEt := perfectTensorLE B S hS)
     (rightAdjointPreservesDbCoh_unconditional B S hS)
 
 /-- **Proposition 10.12** (`prop:ascending`), unconditional: in Setup 2.20 with `S'`, `T`
@@ -89,17 +85,14 @@ Noetherian and `t : T ⟶ S'` quasi-affine, if `Φ_K` is fully faithful (an equi
 theorem ascent_dbCoh_quasiAffine_unconditional :
     Spaces.DescentAscent.AscentDbCohQuasiAffineStatement B S hS :=
   Spaces.DescentAscent.ascent_dbCoh_quasiAffine_of_rightAdjoint_dbCoh
-    (h0E55 := Duality.tag0E55 B S hS)
     (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
-    (h08H4 := pseudoCoherentPullback B S hS)
     (h08IKp := properness08IK B S hS)
     (hle := tensorIsLE B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (hN := properNoetherian B S hS)
     (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
     (hft := coherentFiniteType B S hS)
-    (hIN := tag08IN B S hS) (hO := structureSheafQcoh B S hS) (hLE := affinePushforwardLE B S hS)
-    (hGE := pushforwardGE B S hS) (hGEt := perfectTensorGE B S hS)
-    (hLEt := perfectTensorLE B S hS) (hF := flatBaseChange B S hS)
+    (hIN := tag08IN B S hS) (hO := structureSheafQcoh B S hS)
+    (hF := flatBaseChange B S hS)
     (hA := compIsoAgree B S hS) (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
     (hTS := torIndependentSymm B S hS)
     (h44 := quasiAffinePushReflectsBoundedStatement_unconditional)
@@ -114,15 +107,12 @@ Setup 2.20 with
 theorem descent_dbCoh_quasiAffine_faithfullyFlat_unconditional :
     Spaces.DescentAscent.DescentDbCohQuasiAffineFaithfullyFlatStatement B S hS :=
   Spaces.DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat_of_rightAdjoint_dbCoh
-    (h0E55 := Duality.tag0E55 B S hS)
-    (hassoc := pullTensorAssoc B S hS) (hbraid := pullTensorBraiding B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS)
     (hIN := tag08IN B S hS)
     (hN := properNoetherian B S hS)
     (hF := flatBaseChange B S hS) (hA := compIsoAgree B S hS) (h08IR := tag08IR B S hS)
     (hTF := torIndependentOfFlat B S hS) (hTS := torIndependentSymm B S hS)
     (h08IKp := properness08IK B S hS)
-    (h08H4 := pseudoCoherentPullback B S hS) (h62 :=
+    (h62 :=
         isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
     (h44 := quasiAffinePushReflectsBoundedStatement_unconditional) (h92 :=
         isIso_relativeDualBaseChange_unconditional B S hS)
@@ -130,9 +120,7 @@ theorem descent_dbCoh_quasiAffine_faithfullyFlat_unconditional :
     (hle := tensorIsLE B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (hO := structureSheafQcoh B S hS) (hLE := affinePushforwardLE B S hS)
-    (hGE := pushforwardGE B S hS) (hGEt := perfectTensorGE B S hS)
-    (hLEt := perfectTensorLE B S hS)
+    (hO := structureSheafQcoh B S hS)
     (rightAdjointPreservesDbCoh_unconditional B S hS)
 
 /-- **Theorem 10.13** (`thm:descent_ascent`), **(1) ⇔ (2)**, unconditional (Lemma 9.2,
@@ -153,15 +141,12 @@ theorem fFOrEquivOn_dbCoh_iff_forall_quasiAffine_unconditional
       ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
         IsQuasiAffineHom t → FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K) :=
   Spaces.DescentAscent.fFOrEquivOn_dbCoh_iff_forall_quasiAffine_of_rightAdjoint_dbCoh
-    (h0E55 := Duality.tag0E55 B S hS)
-    (hassoc := pullTensorAssoc B S hS) (hbraid := pullTensorBraiding B S hS)
-    (hT := tensorHomDiagonalPerfect B S hS)
     (hIN := tag08IN B S hS)
     (hN := properNoetherian B S hS)
     (hF := flatBaseChange B S hS) (hA := compIsoAgree B S hS) (h08IR := tag08IR B S hS)
     (hTF := torIndependentOfFlat B S hS) (hTS := torIndependentSymm B S hS)
     (h08IKp := properness08IK B S hS)
-    (h08H4 := pseudoCoherentPullback B S hS) (h62 :=
+    (h62 :=
         isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
     (h44 := quasiAffinePushReflectsBoundedStatement_unconditional) (h92 :=
         isIso_relativeDualBaseChange_unconditional B S hS)
@@ -169,9 +154,7 @@ theorem fFOrEquivOn_dbCoh_iff_forall_quasiAffine_unconditional
     (hle := tensorIsLE B S hS)
     (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
     (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (hO := structureSheafQcoh B S hS) (hLE := affinePushforwardLE B S hS)
-    (hGE := pushforwardGE B S hS) (hGEt := perfectTensorGE B S hS)
-    (hLEt := perfectTensorLE B S hS)
+    (hO := structureSheafQcoh B S hS)
     (hfl := isFlatId B S
         hS) (hZ := hZ) (f₁ := f₁)
     (f₂ := f₂) (rightAdjointPreservesDbCoh_unconditional B S hS) hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1

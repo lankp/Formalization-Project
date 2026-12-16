@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Scheme.FiniteKoszulM1
 import FourierMukai.Scheme.AffineLocalCohomology
+import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
 
 /-!
 # The ideal-supported inclusion is a left adjoint
@@ -37,7 +38,8 @@ universe u
 
 noncomputable section
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 section Localization
 
@@ -93,8 +95,8 @@ lemma affineIsSupportedIdeal_localization (A : Type u) [CommRing A] (f : A) (I :
   intro n
   let E := ModuleCat.extendScalars.{u, u, u} (algebraMap A (Away A f))
   let Rs := ModuleCat.restrictScalars.{u} (algebraMap A (Away A f))
-  have e1 := mapDerivedCategoryHomologyIso Rs (E.mapDerivedCategory.obj X) n
-  have e2 := mapDerivedCategoryHomologyIso E X n
+  have e1 := (Rs.mapDerivedCategoryHomologyIso n).app (E.mapDerivedCategory.obj X)
+  have e2 := (E.mapDerivedCategoryHomologyIso n).app X
   let : (IdealPowerTorsion A I).IsClosedUnderIsomorphisms := inferInstance
   exact (IdealPowerTorsion A I).prop_of_iso (e1 ≪≫ Rs.mapIso e2).symm
     (idealPowerTorsion_restrictExtend A f I _ (hX n))

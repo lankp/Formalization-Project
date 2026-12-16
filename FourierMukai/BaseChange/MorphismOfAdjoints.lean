@@ -76,7 +76,7 @@ Lemma 7.4.
 Stacks 08F4, 08F5, 08FA (1) (`FourierMukai/AlgebraicSpace/DqcFunctors.lean`); for
 `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat` also
 0A1K/08IR, 0D6D, 08IN (`FourierMukai/BaseChange/Inputs.lean`) and 08IR, "flat ⟹ Tor independent" and
-its symmetry (`FourierMukai/Mates/Inputs.lean`).
+its symmetry (`FourierMukai/BaseChange/TorIndependence.lean`).
 
 ## Non-vacuity
 
@@ -269,7 +269,18 @@ theorem counitSquare_alphaQc_betaQc :
   ((mate_eq_tfae _ _ _ _).out 1 2).1 (mateEquiv_alphaQc_eq_betaQc hC hK)
 
 /-- **Lemma 10.2**, condition (3) of Lemma 7.4 (`lem:morph_adj`): the unit square of `α^K` and
-`β^K` on `D_qc` commutes. -/
+`β^K` on `D_qc` commutes.  This is **Remark 10.4**: with `ζ^i` the unit of
+`L t_i^* ⊣ R(t_i)_*`, `(t₂)_*(α^K) ∘ ζ²_{Φ_K} = β^K_{t₁^*} ∘ Φ_K(ζ¹)` as natural transformations
+`Φ_K ⟶ (t₂)_* Φ_{(t')^*K} t₁^*` (`UnitSquare`, condition (3) of Lemma 7.4).
+
+Source statement: Assume the hypothesis of \Cref{lem:integral_transform_is_morphism_of_adjoints}.
+Denote by $\zeta^i$ the unit of $t_i^\ast \dashv (t_i)_\ast$ if $i\in\{1,2\}$. From
+\Cref{lem:morph_adj,lem:integral_transform_is_morphism_of_adjoints}, we have that the following
+diagram is commutative: the square with top $\zeta^2_{\Phi_K}\colon \Phi_K \to (t_2)_\ast
+t_2^\ast \Phi_K$, left $\Phi_K(\zeta^1)\colon \Phi_K \to \Phi_K (t_1)_\ast t_1^\ast$, right
+$(t_2)_\ast (\alpha^K)$ and bottom $\beta^K_{t_1^\ast}\colon \Phi_K (t_1)_\ast t_1^\ast \to
+(t_2)_\ast \Phi_{(t^\prime)^\ast K}t_1^\ast$. -/
+@[paper GL26 "10.4"]
 theorem unitSquare_alphaQc_betaQc :
     UnitSquare (adjQc C.t₁ hC.qc_t₁ hC.qs_t₁) (adjQc C.t₂ hC.qc_t₂ hC.qs_t₂)
       (alphaQc hC hK) (betaQc hC hK) :=

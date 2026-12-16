@@ -7,6 +7,7 @@ import FourierMukai.Equivalence.AdjointBaseChange
 import FourierMukai.Equivalence.DescentClosedFibres
 import FourierMukai.BaseChange.BoundedCoherent.NoetherianBaseChange
 import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherent
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Corollary 12.5: full faithfulness and Noetherian base change
@@ -107,25 +108,21 @@ end Locus
 section Fibre
 
 variable
-  (h0E55 : Duality.Tag0E55Input B S hS)
   (h312 : Properness.PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (h08IKp : Properness.Tag08IKInput B S hS)
   (hle : TensorIsLEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS)
   (hIN : Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-  (hLE : Perfectness.AffinePushforwardLEInput B S hS) (hGE : Perfectness.PushforwardGEInput B S hS)
-  (hGEt : Perfectness.PerfectTensorGEInput B S hS) (hLEt : Perfectness.PerfectTensorLEInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS)
   (h44 : ∀ hZ, RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
   (hZ : B.Contains (⊤_ Scheme.{u}))
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-include h0E55 h312 h08H4 h08IKp
-  hle hpt hN h08GK hps hft hIN hO hLE hGE hGEt hLEt
+include h312 h08IKp
+  hle hpt hN h08GK hps hft hIN hO
   h08IR hTF hTS h44 in
 /-- The fibre of `Φ_K` at a representative: fully faithful (an equivalence) on `D^b_coh` implies
 so on `D_qc` (`DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf_representative`). -/
@@ -137,16 +134,15 @@ theorem fibreTransform_dqc_of_dbCoh (hS' : IsNoetherianSpace hZ S') (hf₁ : IsP
     (h : FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K)) :
     FFOrEquivOn equiv (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom K) := by
   have hL := tfae_fFOrEquivOn_dqc_dbCoh_perf_representative
-      h0E55
-    hIN hN h08IR hTF hTS h08IKp h08H4 h44 h312
-    hle hpt h08GK hps hft hO hLE hGE hGEt hLEt hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc
+    hIN hN h08IR hTF hTS h08IKp h44 h312
+    hle hpt h08GK hps hft hO hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc
     h1 h2 x
   cases equiv
   · exact (hL.1.out 1 2).2 h
   · exact hL.2.1 h
 
-include h0E55 h312 h08H4 h08IKp
-  hle hpt hN h08GK hps hft hIN hO hLE hGE hGEt hLEt
+include h312 h08IKp
+  hle hpt hN h08GK hps hft hIN hO
   h08IR hTF hTS h44 in
 /-- The fibre of `Φ_K` at a representative: fully faithful (an equivalence) on `D_qc` implies so
 on `D^b_coh` (`DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf_representative`; Corollary 9.4, `h94`,
@@ -161,16 +157,15 @@ theorem fibreTransform_dbCoh_of_dqc (hS' : IsNoetherianSpace hZ S') (hf₁ : IsP
     (h : FFOrEquivOn equiv (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom K)) :
     FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K) := by
   have hL := tfae_fFOrEquivOn_dqc_dbCoh_perf_representative
-      h0E55
-    hIN hN h08IR hTF hTS h08IKp h08H4 h44 h312
-    hle hpt h08GK hps hft hO hLE hGE hGEt hLEt hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc
+    hIN hN h08IR hTF hTS h08IKp h44 h312
+    hle hpt h08GK hps hft hO hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc
     h1 h2 x
   cases equiv
   · exact (hL.1.out 1 2).1 h
   · exact ((hL.2.2 (h94 rfl)).out 1 2).1 h
 
-include h0E55 h312 h08H4 h08IKp
-  hle hpt hN h08GK hps hft hIN hO hLE hGE hGEt hLEt
+include h312 h08IKp
+  hle hpt hN h08GK hps hft hIN hO
   h08IR hTF hTS h44 in
 /-- **`Φ_K` is fully faithful (an equivalence) on `D^b_coh` iff `fm(K) = |S'|`
 (resp. `FM(K) = |S'|`)** (the first step of GL26's proof of Corollary 12.5): in Setup 2.20, for
@@ -187,18 +182,18 @@ theorem ffLocus_eq_univ_iff (h1012 : AscentDbCohQuasiAffineStatement B S hS)
       ffLocus f₁ f₂ equiv K = Set.univ := by
   refine ⟨fun h => Set.eq_univ_of_forall fun p => ?_, fun h => ?_⟩
   · obtain ⟨x, hx⟩ : ∃ x : Representative S', x.Represents p := Quot.exists_rep p
-    exact ⟨x, hx, fibreTransform_dqc_of_dbCoh h0E55
-      h312 h08H4 h08IKp hle hpt hN h08GK hps hft
-      hIN hO hLE hGE hGEt hLEt h08IR hTF hTS h44 hZ f₁ f₂ hS' hf₁
+    exact ⟨x, hx, fibreTransform_dqc_of_dbCoh
+      h312 h08IKp hle hpt hN h08GK hps hft
+      hIN hO h08IR hTF hTS h44 hZ f₁ f₂ hS' hf₁
       hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 x equiv
       (h1012 hZ f₁ f₂ x.hom hS' (isNoetherianSpace_space hZ x) hf₁ hfl₁ hf₂ hfl₂
         (Points.Representative.isQuasiAffineHom_hom hS'.2.1 x) K hKq hKpc h1 h2 equiv h)⟩
   · refine ((h1013 hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1 h2 equiv).out 4 1).1
       fun p _ => ?_
     obtain ⟨x, hx, hxK⟩ : p ∈ ffLocus f₁ f₂ equiv K := h ▸ Set.mem_univ p
-    exact ⟨x, hx, fibreTransform_dbCoh_of_dqc h0E55
-      h312 h08H4 h08IKp hle hpt hN h08GK hps hft
-      hIN hO hLE hGE hGEt hLEt h08IR hTF hTS h44 hZ f₁ f₂ hS' hf₁
+    exact ⟨x, hx, fibreTransform_dbCoh_of_dqc
+      h312 h08IKp hle hpt hN h08GK hps hft
+      hIN hO h08IR hTF hTS h44 hZ f₁ f₂ hS' hf₁
       hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 x equiv h94 hxK⟩
 
 end Fibre
@@ -208,25 +203,21 @@ end Fibre
 section Corollary
 
 variable
-  (h0E55 : Duality.Tag0E55Input B S hS)
   (h312 : Properness.PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (h08IKp : Properness.Tag08IKInput B S hS)
   (hle : TensorIsLEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS)
   (hIN : Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-  (hLE : Perfectness.AffinePushforwardLEInput B S hS) (hGE : Perfectness.PushforwardGEInput B S hS)
-  (hGEt : Perfectness.PerfectTensorGEInput B S hS) (hLEt : Perfectness.PerfectTensorLEInput B S hS)
   (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
   (hTS : Mates.TorIndependentSymmInput B S hS)
   (h44 : ∀ hZ, RelPerfect.QuasiAffinePushReflectsBoundedStatement B S hS hZ)
   (hZ : B.Contains (⊤_ Scheme.{u}))
   {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
-include h0E55 h312 h08H4 h08IKp
-  hle hpt hN h08GK hps hft hIN hO hLE hGE hGEt hLEt
+include h312 h08IKp
+  hle hpt hN h08GK hps hft hIN hO
   h08IR hTF hTS h44 in
 /-- **Corollary 12.5** (`cor:FM_partners_detects_surjectivity`): in Setup 2.20 (`t : T ⟶ S'` a
 morphism of Noetherian algebraic spaces, `f_i : Y_i ⟶ S'` proper flat), let
@@ -256,20 +247,22 @@ theorem fFOrEquivOn_dbCoh_baseChange_and_surjective_descent (h1012 : AscentDbCoh
   have hKtq : Dqc _ (baseChangeKernel f₁ f₂ t K) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (cubeMap f₁
     f₂ t) K hKq
-  have hKtpc : IsPseudoCoherent _ (baseChangeKernel f₁ f₂ t K) := h08H4 (cubeMap f₁ f₂ t) K hKpc
+  have hKtpc : IsPseudoCoherent _ (baseChangeKernel f₁ f₂ t K) :=
+    AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback (cubeMap f₁ f₂ t) K
+      hKpc
   have hKt₁ := isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace h08IR hIN hZ
       (h44 hZ) hTF hTS
     hN f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ h1
   have hKt₂ := isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace h08IR hIN hZ
       (h44 hZ) hTF hTS
     hN f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ h2
-  have hS := ffLocus_eq_univ_iff h0E55 h312
-    h08H4 h08IKp hle hpt hN h08GK hps hft hIN hO
-    hLE hGE hGEt hLEt h08IR hTF hTS h44 hZ f₁ f₂ h1012 h1013 hS' hf₁ hfl₁
+  have hS := ffLocus_eq_univ_iff h312
+    h08IKp hle hpt hN h08GK hps hft hIN hO
+    h08IR hTF hTS h44 hZ f₁ f₂ h1012 h1013 hS' hf₁ hfl₁
     hf₂ hfl₂ hKq hKpc h1 h2 equiv h94
-  have hTT := ffLocus_eq_univ_iff h0E55 h312
-    h08H4 h08IKp hle hpt hN h08GK hps hft hIN hO
-    hLE hGE hGEt hLEt h08IR hTF hTS h44 hZ (pullback.snd f₁ t)
+  have hTT := ffLocus_eq_univ_iff h312
+    h08IKp hle hpt hN h08GK hps hft hIN hO
+    h08IR hTF hTS h44 hZ (pullback.snd f₁ t)
     (pullback.snd f₂ t) h1012 h1013 hT (isProperHom_snd hf₁)
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t) hfl₁) (isProperHom_snd hf₂)
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₂ t) hfl₂) hKtq hKtpc hKt₁ hKt₂

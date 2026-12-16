@@ -160,7 +160,8 @@ end NegativeAisleBounds
 
 section KoszulBounds
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- Perfect complexes inherit negative-aisle Hom bounds from the regular
 projective module. -/
@@ -214,7 +215,8 @@ end KoszulBounds
 
 section IdealBounds
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 open NeemanFiniteSupportM4
 
@@ -249,7 +251,8 @@ end IdealBounds
 
 section SupportedCovers
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 open NeemanFiniteSupportM4
 
@@ -297,7 +300,8 @@ end SupportedCovers
 
 section PrincipalSupportedPackage
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- Principal form of the supported triangle-completion lemma. -/
 theorem exists_principal_supported_triangle_of_h0_epi
@@ -374,7 +378,8 @@ end PrincipalSupportedPackage
 
 section KoszulPowerDetection
 
-attribute [local instance] HasDerivedCategory.standard
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- Orthogonality to all shifts of all positive-power principal Koszul cones. -/
 def KoszulPowerOrthogonal (A : Type u) [CommRing A] (f : A)

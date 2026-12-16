@@ -6,6 +6,7 @@ import FourierMukai.AlgebraicSpace.Points.Support
 import FourierMukai.Openness.Deformation
 import FourierMukai.Openness.Locus.RelativelyPerfect
 import FourierMukai.Openness.RelativelyPerfectFreeQc
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Theorem 12.9 and Theorem 1.2: the Fourier–Mukai locus
@@ -112,10 +113,7 @@ variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (hps : ProperFiniteTypeSupportInput B S hS) (hft : CoherentFiniteTypeInput B S hS)
   (hpct : PerfectTensorPseudoCoherentInput B S hS)
   (h08IN : BaseChange.Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-  (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
-  (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
   (hF : BaseChange.FlatBaseChangeInput B S hS)
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u}))
   (h54 : BoxGeneration.BoxObjIsCompactGeneratorQcStatement (B := B) (S := S) (hS := hS) hZ)
   (hN : ProperNoetherianInput B S hS)
@@ -131,7 +129,7 @@ variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (h122 : FibreRepresentativeIndependenceStatement B S hS) (h123 : FMLociIsOpenStatement B S hS)
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-include h08IK hpct hO hGEt hLEt h08H4 hZ hN
+include h08IK hpct hO hZ hN
   h14 h61 hpush hle in
 /-- **At a point of `FM(E)` the fibre kernel is relatively perfect over both factors** (GL26's
 proof of Theorem 12.9, `thm:fm_locus_weak_approx`: "by Remark 2.7 we have `E_p` is relatively
@@ -153,12 +151,11 @@ theorem isRelPerf_fibre_of_isEquivalenceOn (hf₁ : IsProperHom f₁) (hf₂ : I
     (pullback.fst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)) hA₁
     (isProperHom_fst (isProperHom_snd hf₂))
   exact isRelPerfOver_of_isEquivalenceOn_dqc h14 h61 hpush
-      h08H4
-    h08IK hle hpct hN hGEt hLEt hO hZ (pullback.snd f₁ x.hom)
+    h08IK hle hpct hN hO hZ (pullback.snd f₁ x.hom)
     (pullback.snd f₂ x.hom) hk (isProperHom_snd hf₁) (isProperHom_snd hf₂)
     (dminusCoh_of_isPseudoCoherent h08IK hZ hW
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ E hEq)
-      (h08H4 _ E hEpc)) h
+      (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ E hEpc)) h
 
 /-- The cube map `Y₁ ×_{S'} Y₂ ×_{S'} T ⟶ Y₁ ×_{S'} Y₂` of a flat `t : T ⟶ S'` is flat. -/
 theorem isFlatHom_cubeMap {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (ht : IsFlatHom t) :
@@ -166,8 +163,8 @@ theorem isFlatHom_cubeMap {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (ht : IsFl
   Kernels.isFlat_of_isPullback' (isPullback_cubeMap_fst f₁ f₂ t).flip
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t).flip ht)
 
-include h312 h312c h62 h67 h08IK h08GK hps hft hpct h08IN hO hLE
-  hGE hGEt hLEt hF h08H4 hN
+include h312 h312c h62 h67 h08IK h08GK hps hft hpct h08IN hO
+  hF hN
   h54 h09JB h08IR h44 htor hsymm h14 h61
   hpush hle in
 /-- **The open neighbourhood of `FM(E)` on which `E` is relatively perfect** (GL26's proof of
@@ -189,59 +186,59 @@ theorem exists_isOpen_isRelPerf_baseChangeKernel (hS' : IsNoetherianSpace hZ S')
   obtain ⟨hU₁, hU₂⟩ := isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd (h312c := h312c) (h62 :=
       h62) (h67 := h67)
       (h08IK := h08IK) (h08GK := h08GK) (hps := hps) (hft := hft) (hpct := hpct)
-      (hO := hO) (hGEt := hGEt) (hLEt := hLEt)
-      (hF := hF) (h08H4 := h08H4) (hZ := hZ) (h54 := h54) (hN := hN)
+      (hO := hO)
+      (hF := hF) (hZ := hZ) (h54 := h54) (hN := hN)
       (h09JB := h09JB) f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE
   have hW : IsOpen (relPerfLocusFst f₁ f₂ E ∩ relPerfLocusSnd f₁ f₂ E) := hU₁.inter hU₂
   have hj := isNoetherianSpace_openSubspace _ hW hZ hS'
   have hEj : DbCoh _ (baseChangeKernel f₁ f₂ (openSubspaceι _ hW) E) :=
     ⟨dbqc_pull_of_isFlat _
         (isFlatHom_cubeMap f₁ f₂ _ (isFlatHom_openSubspaceι _ hW)) hE.1,
-      h08H4 _ _ hE.2⟩
+      AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ _ hE.2⟩
   have hmem : ∀ x' : Representative (openSubspace _ hW),
       ptsMap (openSubspaceι _ hW) x'.point ∈
         relPerfLocusFst f₁ f₂ E ∩ relPerfLocusSnd f₁ f₂ E :=
     fun x' => (range_ptsMap_openSubspaceι _ hW).subset ⟨x'.point, rfl⟩
   refine ⟨_, hW, ?_, ?_, ?_⟩
   · rintro p ⟨x, hx, hxE⟩
-    obtain ⟨h1, h2⟩ := isRelPerf_fibre_of_isEquivalenceOn h08IK hpct hO hGEt
-      hLEt h08H4 hZ hN h14 h61 hpush
+    obtain ⟨h1, h2⟩ := isRelPerf_fibre_of_isEquivalenceOn h08IK hpct hO
+      hZ hN h14 h61 hpush
       hle f₁ f₂
       hf₁ hf₂ hE.1.2 hE.2 x hxE
     exact ⟨⟨x, hx, h1⟩, ⟨x, hx, h2⟩⟩
   · refine ((isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae hZ
       h08IR h08IN
-      h44 htor hsymm hN _ _ h312 h312c h62 h08IK h08GK hps hft hpct hO hLE hGE
-      hGEt hLEt hF h08H4 hj (isProperHom_snd hf₁) (isProperHom_snd hf₂)
+      h44 htor hsymm hN _ _ h312 h312c h62 h08IK h08GK hps hft hpct hO
+      hF hj (isProperHom_snd hf₁) (isProperHom_snd hf₂)
       (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₂ _) hfl₂) hEj).out 3 1).1
       fun x' => ?_
     refine isRelPerfOverFst_baseChangeKernel_comp f₁ f₂ _ x'.hom ?_
     have h := (relPerfLocusFst_eq_forall (h312c := h312c) (h62 := h62) (h67 := h67)
       (h08IK := h08IK) (h08GK := h08GK) (hps := hps) (hft := hft) (hpct := hpct)
-      (hO := hO) (hGEt := hGEt) (hLEt := hLEt)
-      (hF := hF) (h08H4 := h08H4) (hZ := hZ) (h54 := h54) (hN := hN)
+      (hO := hO)
+      (hF := hF) (hZ := hZ) (h54 := h54) (hN := hN)
       (h09JB := h09JB) f₁ f₂ hS' hf₁ hf₂ hfl₂ hE).subset
       (hmem x').1
     exact (isRelPerfOver_baseChangeKernel_congr f₁ f₂ (Points.hom_ofHom _) E).1.1
       (h (Points.ofHom (x'.hom ≫ openSubspaceι _ hW)) (point_ofHom_comp x' _))
   · refine ((isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae hZ
       h08IR h08IN
-      h44 htor hsymm hN _ _ h312 h312c h62 h08IK h08GK hps hft hpct hO hLE hGE
-      hGEt hLEt hF h08H4 hj (isProperHom_snd hf₁)
+      h44 htor hsymm hN _ _ h312 h312c h62 h08IK h08GK hps hft hpct hO
+      hF hj (isProperHom_snd hf₁)
       (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ _) hfl₁)
       (isProperHom_snd hf₂) hEj).out 3 1).1 fun x' => ?_
     refine isRelPerfOverSnd_baseChangeKernel_comp f₁ f₂ _ x'.hom ?_
     have h := (relPerfLocusSnd_eq_forall (h312c := h312c) (h62 := h62) (h67 := h67)
       (h08IK := h08IK) (h08GK := h08GK) (hps := hps) (hft := hft) (hpct := hpct)
-      (hO := hO) (hGEt := hGEt) (hLEt := hLEt)
-      (hF := hF) (h08H4 := h08H4) (hZ := hZ) (h54 := h54) (hN := hN)
+      (hO := hO)
+      (hF := hF) (hZ := hZ) (h54 := h54) (hN := hN)
       (h09JB := h09JB) f₁ f₂ hS' hf₁ hfl₁ hf₂ hE).subset
       (hmem x').2
     exact (isRelPerfOver_baseChangeKernel_congr f₁ f₂ (Points.hom_ofHom _) E).2.1
       (h (Points.ofHom (x'.hom ≫ openSubspaceι _ hW)) (point_ofHom_comp x' _))
 
-include h312 h312c h62 h67 h08IK h08GK hps hft hpct h08IN hO hLE
-  hGE hGEt hLEt hF h08H4 hN
+include h312 h312c h62 h67 h08IK h08GK hps hft hpct h08IN hO
+  hF hN
   h54 h09JB h08IR h44 htor hsymm h14 h61
   hpush hle h122 h123 in
 /-- **Theorem 12.9** (`thm:fm_locus_weak_approx`), from the statements of Lemma 12.2 (`h122`) and
@@ -264,8 +261,8 @@ theorem isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq (
         IsEquivalenceOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom E) →
         IsEquivalenceOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ y.hom E) := by
   obtain ⟨W, hW, hsub, hr1, hr2⟩ := exists_isOpen_isRelPerf_baseChangeKernel h312 h312c h62 h67
-    h08IK h08GK hps hft hpct h08IN hO hLE hGE hGEt hLEt hF
-    h08H4 hZ h54 hN h09JB
+    h08IK h08GK hps hft hpct h08IN hO hF
+    hZ h54 hN h09JB
     h08IR h44 htor hsymm h14 h61 hpush hle f₁ f₂ hS' hf₁ hfl₁
     hf₂ hfl₂ hE
   have hj := isNoetherianSpace_openSubspace W hW hZ hS'
@@ -278,7 +275,7 @@ theorem isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq (
   have hEj : DbCoh _ (baseChangeKernel f₁ f₂ (openSubspaceι W hW) E) :=
     ⟨dbqc_pull_of_isFlat _
         (isFlatHom_cubeMap f₁ f₂ _ (isFlatHom_openSubspaceι W hW)) hE.1,
-      h08H4 _ _ hE.2⟩
+      AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ _ hE.2⟩
   -- the fibre of `E_j` at `z` is the fibre of `E` at `j ∘ z`
   have key : ∀ z : Representative (openSubspace W hW),
       IsEquivalenceOn (Dqc _) (Dqc _)
@@ -335,10 +332,7 @@ variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (hps : ProperFiniteTypeSupportInput B S hS) (hft : CoherentFiniteTypeInput B S hS)
   (hpct : PerfectTensorPseudoCoherentInput B S hS)
   (h08IN : BaseChange.Tag08INInput B S hS) (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
-  (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
-  (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
   (hF : BaseChange.FlatBaseChangeInput B S hS)
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (hN : ProperNoetherianInput B S hS)
   (h09JB : QuasiPerfect.Tag09JBInput B S hS)
   (h54 : ∀ hZ, BoxGeneration.BoxObjIsCompactGeneratorQcStatement (B := B) (S := S) (hS := hS) hZ)
@@ -351,8 +345,8 @@ variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
   (hpush : ProperPushforwardMinusCohInput B S hS)
   (hle : TensorIsLEInput B S hS)
 
-include h312 h312c h62 h67 h08IK h08GK hps hft hpct h08IN hO hLE
-  hGE hGEt hLEt hF h08H4 hN
+include h312 h312c h62 h67 h08IK h08GK hps hft hpct h08IN hO
+  hF hN
   h54 h09JB h08IR h44 htor hsymm h14 h61 hpush hle in
 /-- **Theorem 12.9** (`thm:fm_locus_weak_approx`), as stated in `FourierMukai/Statements/Main.lean`,
 from the statements of Lemma 12.2 (`h122`) and Theorem 12.3 (`h123`): for proper flat morphisms
@@ -368,7 +362,7 @@ theorem isOpen_FMLocus_and_preimage_FMLocus_eq_of_relPerfCase (h122 :
   fun hZ _ _ _ f₁ f₂ hS' _ _ hf₁ hfl₁ hf₂ hfl₂ _ hE =>
     have h := isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq h312 h312c h62
         h67 h08IK h08GK hps hft hpct
-      h08IN hO hLE hGE hGEt hLEt hF h08H4 hZ (h54 hZ) hN
+      h08IN hO hF hZ (h54 hZ) hN
       h09JB h08IR (h44 hZ) htor
       hsymm h14
       h61 hpush hle h122 h123 f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE

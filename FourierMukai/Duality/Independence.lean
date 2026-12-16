@@ -133,9 +133,9 @@ def upperShriekIsoOfHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     NatIso.isIso_of_isIso_app _
   let eId : upperTimes (𝟙 Y) hid ≅ pullQc (𝟙 Y) :=
     Spaces.Duality.upperTimesIsoPullQc (𝟙 Y)
-      (tag0E55 B S hS) hid (LP26.isOpenImmersion_id Y) hcl
+      hid (LP26.isOpenImmersion_id Y) hcl
   exact Functor.isoWhiskerRight (upperTimesCongr φ.comm_p.symm hp₃ hqp ≪≫
-      Spaces.Duality.upperTimesCompIso (tag0E55 B S hS) φ.q c₁.p hq hp₁ hqp)
+      Spaces.Duality.upperTimesCompIso φ.q c₁.p hq hp₁ hqp)
       (pullQc c₃.j) ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft (upperTimes c₁.p hp₁)

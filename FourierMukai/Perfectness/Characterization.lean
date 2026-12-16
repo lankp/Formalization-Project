@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Perfectness.Affine
 import FourierMukai.Tags.Attribute
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.SingleDegreeFreeFieldPoints
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DetectingBoundedBelow
 
 /-!
 # GL26 Proposition 3.12 over algebraic spaces: what is proved
@@ -42,7 +44,8 @@ GL26 states that the following are equivalent:
   (`homBounded_of_fibreUniformlyBoundedBelow`);
 * **(1) ⟺ (4u)**, where (4u) (`FibreUniformlyBoundedBelow`) is (4) with a lower bound for
   `Li^*E` that does not depend on the representative (`isPerfect_iff_fibreUniformlyBoundedBelow`).
-  The converse direction is Stacks 068V on a quasi-compact space (`Tag068VInput`).
+  The converse direction is Stacks 068V on a quasi-compact space
+  (AxiomMath's `Space.isPerfect_of_isPseudoCoherent_of_forall_fieldValuedPoint_isZero_homology`).
 
 ## Proved in `FourierMukaiFull`
 
@@ -58,8 +61,10 @@ model is defined in modules whose closure contains `MilnorPatching.Relative`, ou
 
 Those of `FourierMukai/Perfectness/Affine.lean`, and
 `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`, `PerfectTensorGEInput`,
-`PerfectTensorLEInput`, `Tag068VInput`.
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect`,
+`AlgebraicGeometry.Space.exists_isLE_smallEtaleDerivedTensor_of_isPerfect_of_isLE`,
+`AlgebraicGeometry.Space.isPerfect_of_isPseudoCoherent_of_forall_fieldValuedPoint_isZero_homology`.
 -/
 
 noncomputable section
@@ -150,34 +155,33 @@ quasi-compact algebraic space a perfect object has finite flat dimension.  GL26 
 étale presentation; here the two bounds are AxiomMath's uniform bounds for `P ⊗^L -`, `P`
 perfect. -/
 theorem hasFiniteFlatDimension_of_perf
-    (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Perf X E) : HasFiniteFlatDimension X E := by
   have hEq : Dqc X E := AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB X E hE
   refine ⟨hEq, fun A hA => ?_⟩
   obtain ⟨⟨a, b, ha, hb⟩, hAq⟩ := (dbqc_iff A).1 hA
-  obtain ⟨c, hc⟩ := hGEt hXqc E hE
-  obtain ⟨m, hm⟩ := hLEt hXqc E hE A b hb
+  obtain ⟨c, hc⟩ := AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect hXqc E
+    hE
+  obtain ⟨m, hm⟩ := AlgebraicGeometry.Space.exists_isLE_smallEtaleDerivedTensor_of_isPerfect_of_isLE
+    hXqc E hE A b hb
   exact (dbqc_iff _).2 ⟨⟨a + c, m, hc A a ha, hm⟩,
     AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X E A hEq hAq⟩
 
 /-- **Proposition 3.12, (2) ⇒ (3)** (`prop:perfectness2` ⇒ `prop:perfectness3`), by Lemma 3.1:
 `Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`. -/
 theorem tensorPointBounded_of_hasFiniteFlatDimension
-    (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
     (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (h : HasFiniteFlatDimension X E) :
     TensorPointBounded X E := fun x =>
-  h.2 _ (dbqc_push_representative_unitD hLE hGE hO hZ hXqs x)
+  h.2 _ (dbqc_push_representative_unitD hO hZ hXqs x)
 
 /-- **Proposition 3.12, (3) ⇒ (4)** (`prop:perfectness3` ⇒ `prop:perfectness4`), by
 Lemma 3.3. -/
 theorem fibreBounded_of_tensorPointBounded
     (h08IN : BaseChange.Tag08INInput B S hS)
-    (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
     (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hE : Dqc X E)
     (h : TensorPointBounded X E) : FibreBounded X E := fun x =>
-  dbqc_pull_representative_of_dbqc_tensorObj_push h08IN hLE hGE hO hZ hXqs x hE (h x)
+  dbqc_pull_representative_of_dbqc_tensorObj_push h08IN hO hZ hXqs x hE (h x)
 
 /-- **Proposition 3.12, (4) ⇒ (4')** (`prop:perfectness4` ⇒ `prop:perfectness4_some`). -/
 theorem fibreBoundedSome_of_fibreBounded (h : FibreBounded X E) : FibreBoundedSome X E := fun p =>
@@ -204,18 +208,16 @@ theorem fibreBoundedSomeClosed_of_fibreBoundedClosed (h : FibreBoundedClosed X E
 perfect, `R𝓗om(E, A) ≅ E^∨ ⊗^L A` (Stacks 08JJ) with `E^∨` perfect, and (1) ⇒ (2) for `E^∨`.
 (This is the second paragraph of GL26's proof of Lemma 3.4, `lem:45`.) -/
 theorem homBounded_of_perf
-    (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Perf X E) : HomBounded X E := fun A hA =>
   dbqc_of_iso ((sheafHomIsoTensorDualLeft E hE).app A).symm
-    ((hasFiniteFlatDimension_of_perf hGEt hLEt hXqc (perf_dual hE)).2 A hA)
+    ((hasFiniteFlatDimension_of_perf hXqc (perf_dual hE)).2 A hA)
 
 /-- **Proposition 3.12, (5) ⇒ (6)** (`prop:perfectness5` ⇒ `prop:perfectness6`), by Lemma 3.1. -/
 theorem homPointBounded_of_homBounded
-    (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
     (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (h : HomBounded X E) :
     HomPointBounded X E := fun x =>
-  h _ (dbqc_push_representative_unitD hLE hGE hO hZ hXqs x)
+  h _ (dbqc_push_representative_unitD hO hZ hXqs x)
 
 /-- **A perfect object has uniformly bounded derived fibres**: on a quasi-compact
 quasi-separated `X`, a perfect `E` has a lower bound for `Li^*E` independent of the
@@ -223,19 +225,19 @@ representative `i` (the uniform bound `c` of `P ⊗^L -`, the projection formula
 reflection of lower bounds by `Ri_*`). -/
 theorem fibreUniformlyBoundedBelow_of_perf
     (h08IN : BaseChange.Tag08INInput B S hS)
-    (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
-    (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hGEt : PerfectTensorGEInput B S hS)
+    (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hE : Perf X E) :
     FibreUniformlyBoundedBelow X E := by
   have hEq : Dqc X E := AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB X E hE
-  obtain ⟨c, hc⟩ := hGEt hXqc E hE
+  obtain ⟨c, hc⟩ := AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect hXqc E
+    hE
   refine ⟨0 + c, fun x => ?_⟩
-  have h0 : ((push x.hom).obj (unitD x.space)).IsGE 0 := isGE_push hGE x.hom _ 0 inferInstance
+  have h0 : ((push x.hom).obj (unitD x.space)).IsGE 0 := isGE_push x.hom _ 0 inferInstance
   have h1 : (tensorObj E ((push x.hom).obj (unitD x.space))).IsGE (0 + c) := hc _ 0 h0
   have h2 : ((push x.hom).obj ((pull x.hom).obj E)).IsGE (0 + c) :=
     DerivedCategory.TStructure.t.isGE_of_iso (projectionIso h08IN hO hZ hXqs x E hEq) (0 + c)
-  exact isGE_of_isGE_push hLE hGE x.hom (isAffineHom_representative hZ hXqs x)
+  exact isGE_of_isGE_push x.hom (isAffineHom_representative hZ hXqs x)
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E
       hEq) (0 + c) h2
 
@@ -243,12 +245,13 @@ theorem fibreUniformlyBoundedBelow_of_perf
 quasi-compact `X` whose derived fibres `Li^*E` are bounded below uniformly in the
 representative `i` is perfect.  The upper bound is automatic (`E ∈ D^{≤ b}` gives
 `Li^*E ∈ D^{≤ b}`, `Lf^*` being right t-exact). -/
-theorem perf_of_fibreUniformlyBoundedBelow (h068V : Tag068VInput B S hS)
+theorem perf_of_fibreUniformlyBoundedBelow
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Dbqc X E) (hpc : IsPseudoCoherent X E)
     (h : FibreUniformlyBoundedBelow X E) : Perf X E := by
   obtain ⟨a, ha⟩ := h
   obtain ⟨⟨-, b, -, hb⟩, -⟩ := (dbqc_iff E).1 hE
-  refine h068V X hXqc E hpc a b fun p i hi => ?_
+  refine Space.isPerfect_of_isPseudoCoherent_of_forall_fieldValuedPoint_isZero_homology
+    X hXqc E hpc a b fun p i hi => ?_
   rcases hi with hi | hi
   · exact DerivedCategory.isZero_of_isGE _ a i hi (hX := ha p)
   · exact DerivedCategory.isZero_of_isLE _ b i hi
@@ -261,14 +264,13 @@ with the bound in (4) taken uniform in the point; that the pointwise bounds of G
 made uniform is the open step (module docstring). -/
 theorem isPerfect_iff_fibreUniformlyBoundedBelow
     (h08IN : BaseChange.Tag08INInput B S hS)
-    (hLE : AffinePushforwardLEInput B S hS) (hGE : PushforwardGEInput B S hS)
-    (hO : QuasiPerfect.StructureSheafQcohInput B S hS) (hGEt : PerfectTensorGEInput B S hS)
-    (h068V : Tag068VInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+    (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
+    (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hE : Dbqc X E) (hpc : IsPseudoCoherent X E) :
     Perf X E ↔ FibreUniformlyBoundedBelow X E :=
-  ⟨fibreUniformlyBoundedBelow_of_perf h08IN hLE hGE hO hGEt hZ hXqc hXqs,
-    perf_of_fibreUniformlyBoundedBelow h068V hXqc hE hpc⟩
+  ⟨fibreUniformlyBoundedBelow_of_perf h08IN hO hZ hXqc hXqs,
+    perf_of_fibreUniformlyBoundedBelow hXqc hE hpc⟩
 
 /-- **Lemma 3.4** (`lem:45`) **with a uniform bound**: on a quasi-compact `X`, a pseudo-coherent
 `E ∈ D^b_qc(X)` whose derived fibres `Li^*E` are bounded below uniformly in the representative
@@ -276,12 +278,11 @@ theorem isPerfect_iff_fibreUniformlyBoundedBelow
 Lemma 3.4**, whose hypothesis is only `Li^*E ∈ D^b_qc(Spec k)` for each `i` (bounds depending on
 `i`); the gap is the uniformity step of the module docstring.  The proof goes through perfectness,
 as GL26's does, with Stacks 068V (uniform bound) in place of 068W. -/
-theorem homBounded_of_fibreUniformlyBoundedBelow (h068V : Tag068VInput B S hS)
-    (hGEt : PerfectTensorGEInput B S hS) (hLEt : PerfectTensorLEInput B S hS)
+theorem homBounded_of_fibreUniformlyBoundedBelow
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Dbqc X E) (hpc : IsPseudoCoherent X E)
     (h : FibreUniformlyBoundedBelow X E) : HomBounded X E :=
-  homBounded_of_perf hGEt hLEt hXqc
-    (perf_of_fibreUniformlyBoundedBelow h068V hXqc hE hpc h)
+  homBounded_of_perf hXqc
+    (perf_of_fibreUniformlyBoundedBelow hXqc hE hpc h)
 
 end Implications
 

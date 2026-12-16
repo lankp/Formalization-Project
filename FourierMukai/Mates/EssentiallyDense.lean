@@ -16,15 +16,15 @@ import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartBaseChange
 **Lank 2026c, Proposition 1.4**, as used in the proof of GL26 **Lemma 7.20**
 (`lem:characterize_tor-independence`), (1) ⟹ (3): for a separated étale morphism `s : Y ⟶ X` of
 quasi-compact quasi-separated algebraic spaces, every `F ∈ D_qc(Y)` is a retract of `Ls^*E` for
-some `E ∈ D_qc(X)`.  This proves `EssentialDensityStatement` of
-`FourierMukai/Mates/TorConverse.lean`.
+some `E ∈ D_qc(X)`.  It is the step of GL26's proof that
+`torIndep_of_isIso_theta_of_chartData` (`FourierMukai/Mates/EssentiallyDenseCharts.lean`) uses.
 
 ## Results
 
 * `SepEtale.exists_retract_pull_push`: for `s : Y ⟶ X` étale, separated, quasi-compact and
   quasi-separated and `F ∈ D_qc(Y)`, `F` is a retract of `Ls^* Rs_* F` (on `D(𝒪)`; the spaces
   need not be quasi-compact or quasi-separated).
-* **`essentialDensity : EssentialDensityStatement hZ`**: the statement on `D_qc` of
+* **`essentialDensity`**: the statement on `D_qc` of
   quasi-compact quasi-separated spaces, with `E = Rs_*F`.
 * `essentiallyDense₀_pull`: `Ls^* : D_qc(X) ⥤ D_qc(Y)` is essentially dense in the sense of
   GL26 §2.1 (`RelativeFM.EssentiallyDense₀`), the hypothesis of GL26 Lemma 2.3 (3).
@@ -262,10 +262,13 @@ variable (hZ : B.Contains (⊤_ Scheme.{u}))
   (hTF : TorIndependentOfFlatInput B S hS) (hTS : TorIndependentSymmInput B S hS)
 
 include h08IR hA hTF hTS in
-/-- **Lank 2026c, Proposition 1.4** (`EssentialDensityStatement`, GL26 Lemma 7.20 (1) ⟹ (3)):
+/-- **Lank 2026c, Proposition 1.4** (GL26 Lemma 7.20 (1) ⟹ (3)):
 for a separated étale morphism `s : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces,
 every `F ∈ D_qc(Y)` is a retract of `Ls^*E` for some `E ∈ D_qc(X)` (namely `E = Rs_*F`). -/
-theorem essentialDensity : EssentialDensityStatement (S := S) (hS := hS) hZ := by
+theorem essentialDensity :
+    ∀ {Y X : Sp B S hS hZ} (s : Y ⟶ X), IsEtale B S hS s.hom.hom → IsSeparated B S hS s.hom.hom →
+      ∀ F : (dqcPullPushData hZ).obj Y, ∃ E : (dqcPullPushData hZ).obj X,
+        Nonempty (Retract F (((dqcPullPushData hZ).pull s).obj E)) := by
   intro Y X s het hsep F
   obtain ⟨i, r, hir⟩ := SepEtale.exists_retract_pull_push s.hom h08IR hA hTF hTS
     het hsep (isQcqsHom s).qc (isQcqsHom s).qs F.obj F.property

@@ -404,7 +404,7 @@ variable (S) (C : Type u₁) [Category.{v₁} C]
 
 /-- **Non-vacuity of `AdjointTriple`**: the constant adjoint triple with value a category `C`, all
 functors the identity of `C` and all adjunctions `Adjunction.id`. -/
-@[simps!]
+@[simps cross adjCross crossId crossComp]
 def constAdjointTriple : AdjointTriple.{v, u, v₁, u₁} S where
   toPullPushData := constPullPushData S C
   cross _ := 𝟭 C

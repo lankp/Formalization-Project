@@ -91,16 +91,15 @@ theorem isNoethSepFpHom_of_isProperHom (hZ : B.Contains (⊤_ Scheme.{u}))
   ⟨hY, hX, hf.1, isFinitePresentation_of_isFiniteType B S hS Y.2 X.2 f.hom hX.2.2 hf.2.1
     (isQuasiSeparated_of_isSeparated B S hS hf.1)⟩
 
-variable (h0E55 : Tag0E55Input B S hS)
+variable
   (hN : ProperNoetherianInput B S hS) (h08IKp : Properness.Tag08IKInput B S hS)
   (h62 : Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS))
   (hO : QuasiPerfect.StructureSheafQcohInput B S hS)
   (htr : QuasiPerfect.QcohTruncLEInput B S hS)
   (h0GFH : QuasiPerfect.Tag0GFHInput B S hS) (h0GFI : QuasiPerfect.Tag0GFIInput B S hS)
-  (h04NX : Duality.Tag04NXInput B S hS)
 
 include h08IKp h62 hO htr h0GFH
-  h0GFI h04NX in
+  h0GFI in
 /-- **The relative dual of a relatively perfect pseudo-coherent object is in `D^b_coh`** (GL26,
 proofs of Propositions 9.3 and 9.6: "follows from Lemmas 5.15 and 5.3"): for `p : W ⟶ X` proper
 between Noetherian algebraic spaces and `E ∈ D_qc(W)` pseudo-coherent and `p`-perfect,
@@ -110,23 +109,23 @@ Proof (module docstring): `p^×𝒪 ≅ p^!𝒪` (Lemma 2.22) lies in `D^+_coh` 
 `E` is `p`-quasi-perfect (Proposition 6.2); Lemma 5.3 (2) and (3) (`h53`). -/
 theorem dbCoh_qcHom_upperTimes_structure
     (h515 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
-      Reflexive.UpperShriekPreservesDplusCohStatement hZ h0E55)
+      Reflexive.UpperShriekPreservesDplusCohStatement (S := S) (hS := hS) hZ)
     (h53 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
-      Reflexive.IsPseudoCoherentSheafHomObjUpperTimesStatement hZ h0E55 hO)
+      Reflexive.IsPseudoCoherentSheafHomObjUpperTimesStatement (S := S) (hS := hS) hZ hO)
     {hZ : B.Contains (⊤_ Scheme.{u})} {W X : AlgebraicSpaces B S hS} (p : W ⟶ X)
     (hX : IsNoetherianSpace hZ X) (hW : IsNoetherianSpace hZ W) (hpp : IsProperHom p)
     (hp : IsQcqsHom hZ p) {Q : D B S hS W ⥤ (Dqc W).FullSubcategory} (adjW : (Dqc W).ι ⊣ Q)
     (E : (Dqc W).FullSubcategory) (hEpc : IsPseudoCoherent W E.obj)
     (hErp : IsRelativelyPerfect p E.obj) :
-    DbCoh W ((qcHom adjW E).obj ((upperTimes h0E55 p hp).obj
+    DbCoh W ((qcHom adjW E).obj ((upperTimes p hp).obj
       (QuasiPerfectRest.structureQcObj X))).obj := by
   have hpN := isNoethSepFpHom_of_isProperHom hZ hW hX hpp
   let c := Compactification.ofIsProper p hpp
   -- `p^×𝒪 ≅ p^!𝒪` (Lemma 2.22) lies in `D^+_coh` (Lemma 5.15)
-  obtain ⟨e⟩ := nonempty_upperTimes_iso_upperShriek_of_isProperHom h0E55 h04NX
+  obtain ⟨e⟩ := nonempty_upperTimes_iso_upperShriek_of_isProperHom
     hpN hpp c
   let O := QuasiPerfectRest.structureQcObj X
-  let ω := (upperTimes h0E55 p hp).obj O
+  let ω := (upperTimes p hp).obj O
   have hω : Coherence.DplusCoh _ ω.obj :=
     Reflexive.dplusCoh_of_iso ((Dqc _).ι.mapIso (e.app O)).symm
       (h515 hZ hpN c O (Reflexive.structureQcObj_mem_dplusCoh hZ hX))
@@ -135,7 +134,7 @@ theorem dbCoh_qcHom_upperTimes_structure
     (h62 hZ _ hX hW hpp E.obj (dminusCoh_of_isPseudoCoherent h08IKp hZ hW E.property hEpc)).1.1 hErp
   -- `R𝓗om(E, p^×𝒪) ∈ D^b_coh` (Lemma 5.3 (2), (3))
   have hDb : Dbqc _ (sheafHomObj E.obj ω.obj) :=
-    QuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc h0E55 htr
+    QuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc htr
         h0GFH
       h0GFI hO p hp hX.1 hqp hEpc
   have hDpc : IsPseudoCoherent _ (sheafHomObj E.obj ω.obj) := h53 hZ p hp hX.1 hqp hEpc hW hω.2
@@ -145,7 +144,7 @@ theorem dbCoh_qcHom_upperTimes_structure
   exact ⟨Perfectness.dbqc_of_iso ε.symm hDb, isPseudoCoherent_of_iso ε.symm hDpc⟩
 
 include hN h08IKp h62 hO htr h0GFH
-  h0GFI h04NX in
+  h0GFI in
 /-- **Proposition 9.3** (`prop:right_adjoint_pullback`), **"in particular" clause at `t = 1`**
 (`RightAdjointKernelBoundedPseudoCoherentStatement`), from **Lemma 5.15** (`h515`) and Lemma 5.3,
 claim (3) (`h53`),
@@ -154,33 +153,30 @@ over `Y₂`, `K' = 𝐑𝓗om(K, (f'₁)^×𝒪_{Y₂})` is bounded and pseudo-c
 (`dbCoh_qcHom_upperTimes_structure` for `f'₁`). -/
 theorem rightAdjointKernelBoundedPseudoCoherentStatement_of_upperShriekCoherent
     (h515 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
-      Reflexive.UpperShriekPreservesDplusCohStatement hZ h0E55)
+      Reflexive.UpperShriekPreservesDplusCohStatement (S := S) (hS := hS) hZ)
     (h53 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
-      Reflexive.IsPseudoCoherentSheafHomObjUpperTimesStatement hZ h0E55 hO) :
-    RightAdjointKernelBoundedPseudoCoherentStatement h0E55 := by
+      Reflexive.IsPseudoCoherentSheafHomObjUpperTimesStatement (S := S) (hS := hS) hZ hO) :
+    RightAdjointKernelBoundedPseudoCoherentStatement (B := B) (S := S) (hS := hS) := by
   intro hZ S' Y₁ Y₂ f₁ f₂ hS' hf₁ _ hf₂ _ K hKpc hKrp hp Q adjZ
   have hY₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
   have hW := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
-  exact dbCoh_qcHom_upperTimes_structure h0E55 h08IKp h62 hO
-    htr h0GFH h0GFI h04NX
+  exact dbCoh_qcHom_upperTimes_structure h08IKp h62 hO
+    htr h0GFH h0GFI
     h515 h53 (pullback.snd f₁ f₂) hY₂ hW (isProperHom_snd hf₁) hp adjZ K hKpc hKrp
 
 section Corollary94
 
-variable (hassoc : Mates.PullTensorAssocInput B S hS)
-  (hbraid : Mates.PullTensorBraidingInput B S hS)
-  (h08IN : BaseChange.Tag08INInput B S hS) (hT : Mates.TensorHomDiagonalPerfectInput B S hS)
+variable
+  (h08IN : BaseChange.Tag08INInput B S hS)
   (h09JB : QuasiPerfect.Tag09JBInput B S hS)
-  (hGEt : Perfectness.PerfectTensorGEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
-  (h08H4 : PerfectLocality.PseudoCoherentPullbackInput B S hS)
   (hle : TensorIsLEInput B S hS)
   (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
   (hft : Properness.CoherentFiniteTypeInput B S hS)
 
-include hassoc hbraid h08IN hT h09JB hGEt hpt h08H4
+include h08IN h09JB hpt
   hle h08GK hps hft hN h08IKp h62 hO htr
-  h0GFH h0GFI h04NX in
+  h0GFH h0GFI in
 /-- **Corollary 9.4** (`cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`) from
 **Lemma 5.15** (`h515`) and Lemma 5.3, claim (3) (`h53`), both proved in `FourierMukaiFull`:
 `rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel` with the "in particular" clause of
@@ -188,19 +184,19 @@ Proposition 9.3 given by
 `rightAdjointKernelBoundedPseudoCoherentStatement_of_upperShriekCoherent`. -/
 theorem rightAdjointPreservesDbCoh_of_upperShriekCoherent
     (h515 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
-      Reflexive.UpperShriekPreservesDplusCohStatement hZ h0E55)
+      Reflexive.UpperShriekPreservesDplusCohStatement (S := S) (hS := hS) hZ)
     (h53 : ∀ hZ : B.Contains (⊤_ Scheme.{u}),
-      Reflexive.IsPseudoCoherentSheafHomObjUpperTimesStatement hZ h0E55 hO) :
+      Reflexive.IsPseudoCoherentSheafHomObjUpperTimesStatement (S := S) (hS := hS) hZ hO) :
     RightAdjointPreservesDbCohStatement B S hS :=
-  rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel (hassoc := hassoc) (hbraid := hbraid)
-    (h08IN := h08IN) (h0E55 := h0E55) (hT := hT)
-    (htr := htr) (h09JB := h09JB) (hGEt := hGEt)
-    (hpt := hpt) (h08IKp := h08IKp) (h08H4 := h08H4)
+  rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel
+    (h08IN := h08IN)
+    (htr := htr) (h09JB := h09JB)
+    (hpt := hpt) (h08IKp := h08IKp)
     (hle := hle) (h08GK := h08GK)
     (hps := hps) (hft := hft) (hN := hN) (h62 := h62)
-    (rightAdjointKernelBoundedPseudoCoherentStatement_of_upperShriekCoherent h0E55
+    (rightAdjointKernelBoundedPseudoCoherentStatement_of_upperShriekCoherent
         hN h08IKp h62 hO
-      htr h0GFH h0GFI h04NX
+      htr h0GFH h0GFI
       h515 h53)
 
 end Corollary94
@@ -210,10 +206,8 @@ end Corollary94
 section Cube
 
 variable {hZ : B.Contains (⊤_ Scheme.{u})}
-  (hassoc : Mates.PullTensorAssocInput B S hS) (hbraid : Mates.PullTensorBraidingInput B S hS)
-  (h08IN : BaseChange.Tag08INInput B S hS) (hT : Mates.TensorHomDiagonalPerfectInput B S hS)
+  (h08IN : BaseChange.Tag08INInput B S hS)
   (h09JB : QuasiPerfect.Tag09JBInput B S hS)
-  (hGEt : Perfectness.PerfectTensorGEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
 
 variable {Y X X' Y' W : Mates.Sp B S hS hZ} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'} {g' : Y' ⟶ Y}
@@ -223,7 +217,6 @@ variable {Y X X' Y' W : Mates.Sp B S hS hZ} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y
   {QY' : D B S hS Y'.obj ⥤ (Dqc Y'.obj).FullSubcategory} (adjY' : (Dqc Y'.obj).ι ⊣ QY')
   (q : Y' ⟶ W) (K : (Dqc Y.obj).FullSubcategory)
 
-include hT in
 /-- **Proposition 9.3** (`prop:right_adjoint_pullback`) from **Lemma 9.2** (`h92`) and the proved
 Proposition 5.12.  On the fibered square `g' = t' : Y' ⟶ Y`, `f' = g'₁ : Y' ⟶ X'`, `f = f'₁`,
 `g = t₂` of Setup 2.20 (`Y = Y₁ ×_S Y₂`, `X = Y₂`, `Y' = Y₁ ×_S Y₂ ×_S T`, `X' = Y₂ ×_S T`), with
@@ -235,8 +228,8 @@ quasi-affine, `K ∈ D^b_coh(Y)` `f`-perfect (relatively perfect over `Y₂`) an
 
 on `D_qc`.  GL26 derives the quasi-perfectness of `L(t')^*K` from `K` pseudo-coherent and
 relatively perfect over `Y₂` (Theorem 6.16 and Proposition 6.2); here it is a hypothesis. -/
-def baseChangeTransformAdjOfRelativeDualBaseChange (h92 : RelativeDualBaseChangeStatement
-    h0E55)
+def baseChangeTransformAdjOfRelativeDualBaseChange
+    (h92 : RelativeDualBaseChangeStatement (B := B) (S := S) (hS := hS))
     (hXN : IsNoetherianSpace hZ X.obj) (hYN : IsNoetherianSpace hZ Y.obj)
     (hX'N : IsNoetherianSpace hZ X'.obj) (hY'N : IsNoetherianSpace hZ Y'.obj)
     (hfp : IsProperHom f.hom) (hfl : IsFlatHom f.hom)
@@ -246,22 +239,20 @@ def baseChangeTransformAdjOfRelativeDualBaseChange (h92 : RelativeDualBaseChange
     transform q.hom f'.hom (Mates.isQcqsHom f').qc (Mates.isQcqsHom f').qs
         ((pullQc g'.hom).obj K) ⊣
       pullQc f'.hom ⋙ tensorQc ((pullQc g'.hom).obj
-        ((qcHom adjY K).obj ((Mates.upperTimes h0E55 f).obj
+        ((qcHom adjY K).obj ((Mates.upperTimes f).obj
           (QuasiPerfectRest.structureQcObj X.obj)))) ⋙
         pushQc q.hom (Mates.isQcqsHom q).qc (Mates.isQcqsHom q).qs :=
   let adjX' := coheratorAdj hZ X'.obj X'.property.1 X'.property.2
-  baseChangeTransformAdjOfIsIso hassoc hbraid h08IN h0E55 sq hθ adjY adjY' q K
+  baseChangeTransformAdjOfIsIso h08IN sq hθ adjY adjY' q K
     (h92 hZ sq hXN hYN hX'N hY'N hfp hfl hg hθ adjY adjY' K hK hKrp)
     (fun A => by
-      have := QuasiPerfectRest.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect (hassoc :=
-          hassoc) (hbraid := hbraid)
-        (h0E55 := h0E55) (h08IN := h08IN)
-        (hT := hT)
+      have := QuasiPerfectRest.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect
+        (h08IN := h08IN)
         f'.hom
         (Mates.isQcqsHom f') X'.property.1 adjY' adjX' ((pullQc g'.hom).obj K) hK'
         (QuasiPerfectRest.structureQcObj X'.obj)
-      exact NatIso.isIso_app_of_isIso (QuasiPerfectRest.tensorComparisonQcNatTrans hassoc hbraid
-        h08IN f'.hom h0E55 (Mates.isQcqsHom f') adjY'
+      exact NatIso.isIso_app_of_isIso (QuasiPerfectRest.tensorComparisonQcNatTrans
+        h08IN f'.hom (Mates.isQcqsHom f') adjY'
         ((pullQc g'.hom).obj K) (QuasiPerfectRest.structureQcObj X'.obj)) A)
 
 /-- **Proposition 9.6** (`prop:left_adjoint_pullback`) from **Lemma 9.2** (`h92`):
@@ -274,8 +265,8 @@ spaces be Noetherian, `f` proper and flat, `g` quasi-affine, `K ∈ D^b_coh(Y)` 
 conditions from `K` pseudo-coherent and relatively perfect over `Y₁` (Stacks 08H4,
 `Dbcoh.isRelPerfOverFst_baseChangeKernel`, Lemma 5.7); here they are hypotheses, as in
 `baseChangeTransformLeftAdjOfIsIso`. -/
-def baseChangeTransformLeftAdjOfRelativeDualBaseChange (h92 : RelativeDualBaseChangeStatement
-    h0E55)
+def baseChangeTransformLeftAdjOfRelativeDualBaseChange
+    (h92 : RelativeDualBaseChangeStatement (B := B) (S := S) (hS := hS))
     (hXN : IsNoetherianSpace hZ X.obj) (hYN : IsNoetherianSpace hZ Y.obj)
     (hX'N : IsNoetherianSpace hZ X'.obj) (hY'N : IsNoetherianSpace hZ Y'.obj)
     (hfp : IsProperHom f.hom) (hfl : IsFlatHom f.hom)
@@ -285,14 +276,13 @@ def baseChangeTransformLeftAdjOfRelativeDualBaseChange (h92 : RelativeDualBaseCh
     (hKpc' : IsPseudoCoherent Y'.obj ((pullQc g'.hom).obj K).obj) :
     transform q.hom f'.hom (Mates.isQcqsHom f').qc (Mates.isQcqsHom f').qs
         ((pullQc g'.hom).obj
-          ((qcHom adjY K).obj ((Mates.upperTimes h0E55 f).obj
+          ((qcHom adjY K).obj ((Mates.upperTimes f).obj
             (QuasiPerfectRest.structureQcObj X.obj)))) ⊣
       pullQc f'.hom ⋙ tensorQc ((pullQc g'.hom).obj K) ⋙
         pushQc q.hom (Mates.isQcqsHom q).qc (Mates.isQcqsHom q).qs :=
-  baseChangeTransformLeftAdjOfIsIso (hassoc := hassoc) (hbraid := hbraid)
-    (h08IN := h08IN) (h0E55 := h0E55)
-    (htr := htr) (h09JB := h09JB) (hGEt := hGEt) (hpt := hpt)
-    (hT := hT)
+  baseChangeTransformLeftAdjOfIsIso
+    (h08IN := h08IN)
+    (htr := htr) (h09JB := h09JB) (hpt := hpt)
     sq hθ adjY adjY' q K
     (h92 hZ sq hXN hYN hX'N hY'N hfp hfl hg hθ adjY adjY' K hK hKrp) hK' hKpc'
 

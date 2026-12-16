@@ -1,7 +1,7 @@
-import FourierMukai.Scheme.NeemanFiniteSupportM4
-import FourierMukai.Scheme.AffineKoszulGenerator
+import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
 import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
 import Mathlib.Algebra.Homology.ShortComplex.Exact
+import Mathlib.Algebra.Homology.SingleHomology
 
 @[expose] public section
 

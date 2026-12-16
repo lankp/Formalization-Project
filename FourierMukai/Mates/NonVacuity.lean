@@ -21,11 +21,11 @@ algebraic spaces (`FourierMukai/Mates/Qcqs.lean`, `FourierMukai/Mates/BaseChange
   `isIso_theta_of_torIndep`, `isIso_upperTimesXi_of_torIndep` and (two copies) of
   `isPullback_and_torIndep_and_beta_vert_comp` hold
   (`isIso_theta_of_isEtale_id`, `torIndep_and_isIso_theta_and_isIso_upperTimesXi_id`,
-  `isPullback_and_torIndep_vert_comp_id`).
+  and, in `FourierMukai/Mates/EssentiallyDenseCharts.lean`, `isPullback_and_torIndep_vert_comp_id`).
 
-The tagged inputs used are AxiomMath theorems (`FourierMukai/Mates/Inputs.lean`,
+The tagged inputs used are AxiomMath theorems (`FourierMukai/BaseChange/TorIndependence.lean`,
 `FourierMukai/BaseChange/Inputs.lean`, `FourierMukai/AlgebraicSpace/DqcFunctors.lean`,
-`FourierMukai/Duality/Inputs.lean`, `FourierMukai/Statements/Inputs.lean`).
+`FourierMukai/Statements/Inputs.lean`).
 -/
 
 noncomputable section
@@ -80,7 +80,6 @@ theorem torIndep_id (hTF : TorIndependentOfFlatInput B S hS) :
 
 variable (h08IR : Tag08IRInput B S hS) (hA : CompIsoAgreeInput B S hS)
   (hTF : TorIndependentOfFlatInput B S hS) (hTS : TorIndependentSymmInput B S hS)
-  (h0E55 : Duality.Tag0E55Input B S hS)
 
 include h08IR hA hTF hTS in
 /-- **Lemma 7.19 applies**: the identity square on any object of `Sp`. -/
@@ -95,21 +94,9 @@ theorem torIndep_and_isIso_theta_and_isIso_upperTimesXi_id :
     TorIndep (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom ∧
       IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback (isPullback_id X))) ∧
       IsIso ((dqcPullPushData hZ).xi (commSq_of_isPullback (isPullback_id X))
-        (upperTimesAdj h0E55 (𝟙 X)) (upperTimesAdj h0E55 (𝟙 X))) :=
+        (upperTimesAdj (𝟙 X)) (upperTimesAdj (𝟙 X))) :=
   ⟨torIndep_id X hTF,
     isIso_theta_of_torIndep h08IR hA (isPullback_id X) (torIndep_id X hTF),
-    isIso_upperTimesXi_of_torIndep h0E55 h08IR hA (isPullback_id X) (torIndep_id X hTF)⟩
-
-include h0E55 h08IR hA hTF in
-/-- **Lemma 7.21 applies**: the pasting of two identity squares on any object of `Sp`; the outer
-rectangle is fibered and Tor independent (given Lemma 7.20, (1) ⟹ (3), `h720`). -/
-theorem isPullback_and_torIndep_vert_comp_id (h720 : TorIndepOfIsIsoThetaStatement (S := S) (hS :=
-    hS) hZ) :
-    IsPullback ((𝟙 X : X ⟶ X) ≫ 𝟙 X).hom (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom
-        ((𝟙 X : X ⟶ X) ≫ 𝟙 X).hom ∧
-      TorIndep (𝟙 X : X ⟶ X).hom ((𝟙 X : X ⟶ X) ≫ 𝟙 X).hom :=
-  (isPullback_and_torIndep_and_beta_vert_comp h0E55 h08IR hA h720 (isPullback_id X)
-      (isPullback_id X)
-    (torIndep_id X hTF) (torIndep_id X hTF)).1
+    isIso_upperTimesXi_of_torIndep h08IR hA (isPullback_id X) (torIndep_id X hTF)⟩
 
 end RelativeFM.Spaces.Mates

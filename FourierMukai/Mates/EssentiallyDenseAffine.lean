@@ -22,9 +22,7 @@ import StacksFrontier.Homology.Tor.DerivedExtensionScalarsTorObj
 # GL26 Lemma 7.20, (1) ⟹ (3), the affine case, unconditional
 
 Guisado Villalgordo–Lank (GL26), **Lemma 7.20** (`lem:characterize_tor-independence`),
-(1) ⟹ (3), affine case (Lipman, Lemma 3.10.3.1): `affineLipman_unconditional` proves
-`Spaces.Mates.AffineLipmanStatement (S := S) (hS := hS) hZ h08F4 h08FA`
-(`FourierMukai/Mates/TorConverse.lean`) with
+(1) ⟹ (3), affine case (Lipman, Lemma 3.10.3.1): `affineLipman_unconditional`, with
 08F4 and 08FA discharged.  For affine `U₀ ⟶ W₀ ⟵ V₀` with rings `A ⟵ R ⟶ C` and a fibered square
 `X' ⟶ U, X' ⟶ V` over `W` of represented spaces, if `θ` is invertible at `𝒪_U` then
 `Tor_i^R(A, C) = 0` for `i > 0`.
@@ -245,11 +243,35 @@ theorem isZero_homology_of_iso {U₀ V₀ W₀ : BigFppfOver B S hS}
   exact (isZero_representedAffineAssociated_obj_iff B S hS _ _).1 (e₄.isZero_iff.1 hz)
 
 /-- **The affine case of Lemma 7.20, (1) ⟹ (3)** (`lem:characterize_tor-independence`; Lipman,
-Lemma 3.10.3.1), unconditional: `Spaces.Mates.AffineLipmanStatement` with 08F4, 08FA proved.
+Lemma 3.10.3.1), unconditional: `Lemma720Affine.affineLipman_unconditional` with 08F4, 08FA proved.
 If `θ` is invertible at `𝒪_U`, then `Tor_i^{Γ(W₀)}(Γ(U₀), Γ(V₀)) = 0` for `i > 0`
 (`isZero_homology_of_iso`, `torIndependent_of_isZero_homology`). -/
 theorem affineLipman_unconditional (hZ : B.Contains (⊤_ Scheme.{u})) :
-    AffineLipmanStatement (S := S) (hS := hS) hZ := by
+    ∀ {U₀ V₀ W₀ : BigFppfOver B S hS}
+      [IsAffine ((BigFppfOver.toScheme B S hS).obj W₀)]
+      [IsAffine ((BigFppfOver.toScheme B S hS).obj U₀)]
+      [IsAffine ((BigFppfOver.toScheme B S hS).obj V₀)]
+      (uw : U₀ ⟶ W₀) (vw : V₀ ⟶ W₀)
+      (hU : IsQcqs hZ (Supported.representedSpace U₀))
+      (hV : IsQcqs hZ (Supported.representedSpace V₀))
+      (hW : IsQcqs hZ (Supported.representedSpace W₀))
+      (pu : (⟨Supported.representedSpace U₀, hU⟩ : Sp B S hS hZ) ⟶
+        ⟨Supported.representedSpace W₀, hW⟩)
+      (qv : (⟨Supported.representedSpace V₀, hV⟩ : Sp B S hS hZ) ⟶
+        ⟨Supported.representedSpace W₀, hW⟩)
+      (_hpu : pu.hom.hom = yoneda.map uw) (_hqv : qv.hom.hom = yoneda.map vw) {X' : Sp B S hS hZ}
+      (p' : X' ⟶ ⟨Supported.representedSpace V₀, hV⟩)
+      (q' : X' ⟶ ⟨Supported.representedSpace U₀, hU⟩)
+      (sq : IsPullback q'.hom p'.hom pu.hom qv.hom),
+      ThetaIsoAtStructure hZ sq →
+      letI : Algebra Γ((BigFppfOver.toScheme B S hS).obj W₀, ⊤)
+          Γ((BigFppfOver.toScheme B S hS).obj U₀, ⊤) :=
+        (((BigFppfOver.toScheme B S hS).map uw).appLE ⊤ ⊤ le_top).hom.toAlgebra
+      letI : Algebra Γ((BigFppfOver.toScheme B S hS).obj W₀, ⊤)
+          Γ((BigFppfOver.toScheme B S hS).obj V₀, ⊤) :=
+        (((BigFppfOver.toScheme B S hS).map vw).appLE ⊤ ⊤ le_top).hom.toAlgebra
+      Algebra.TorIndependent Γ((BigFppfOver.toScheme B S hS).obj W₀, ⊤)
+        Γ((BigFppfOver.toScheme B S hS).obj U₀, ⊤) Γ((BigFppfOver.toScheme B S hS).obj V₀, ⊤) := by
   intro U₀ V₀ W₀ _ _ _ uw vw hU hV hW pu qv hpu hqv X' p' q' sq hθ
   obtain rfl : pu = ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map uw)) :=
     ObjectProperty.hom_ext _ (ObjectProperty.hom_ext _ hpu)
@@ -265,8 +287,9 @@ theorem affineLipman_unconditional (hZ : B.Contains (⊤_ Scheme.{u})) :
 
 /-- **Non-vacuity of the affine case of Lemma 7.20, (1) ⟹ (3)**: for every affine object `T₀` of
 the site, the identity square on `h_{T₀}` satisfies all hypotheses of
-`AffineLipmanStatement` (`h_{T₀}` is quasi-compact and quasi-separated, the square is fibered, and
-`θ` is invertible there by Lemma 7.20, (3) ⟹ (1), the identity being flat). -/
+`Lemma720Affine.affineLipman_unconditional` (`h_{T₀}` is quasi-compact and quasi-separated, the
+square is fibered, and `θ` is invertible there by Lemma 7.20, (3) ⟹ (1), the identity being flat).
+-/
 theorem affineLipman_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)] :
     ∃ (hT : IsQcqs hZ (Supported.representedSpace T₀))

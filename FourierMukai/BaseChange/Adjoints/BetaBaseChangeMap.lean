@@ -119,13 +119,35 @@ Lemma-Definition 7.15, `def:upper_star_upper_cross_bc`): for a fibered square
 `q' ≫ p = p' ≫ q` of quasi-compact quasi-separated algebraic spaces with `X` and `Z'` Tor
 independent over `Z`, `upperTimesBeta` (the mate of `θ⁻¹` for `Rp_* ⊣ p^×`, `Rp'_* ⊣ (p')^×`) is
 AxiomMath's `quasicoherentDerivedRightAdjointBaseChangeMap`, as natural transformations
-`p^× ⋙ L(q')^* ⟶ Lq^* ⋙ (p')^×` of functors `D_qc(Z) ⥤ D_qc(X')`. -/
+`p^× ⋙ L(q')^* ⟶ Lq^* ⋙ (p')^×` of functors `D_qc(Z) ⥤ D_qc(X')`.
+
+This is **Remark 7.16**: the description 7.15 (1) of `β` (Bergh–Schnürer's definition, the mate of
+`θ⁻¹`) is the map of Stacks 0E5D, which AxiomMath defines as the composite
+(`eq:base_change_mate_formula`) of the unit of `Lq^* ⊣ Rq_*`, `ξ⁻¹` and the counit of
+`L(q')^* ⊣ Rq'_*` (`RightAdjointBaseChange.map`, Stacks 0E5D).
+
+Source statement (Remark 7.16): In \cite[Example 4.4]{Bergh/Schnurer:2020} and
+\cite[\href{https://stacks.math.columbia.edu/tag/0E5D}{Tag 0E5D}]{StacksProject} we find two
+different definitions for \eqref{eq:upper_star_upper_cross}. \Cref{def:upper_star_upper_cross_bc}
+shows these two are the same. Indeed, \ref{def:upper_star_upper_cross_bc1} is exactly the
+definition of the $^\ast$-$^\times$ base change morphism given in
+\cite[Example 4.4]{Bergh/Schnurer:2020}. On the other hand, \ref{def:upper_star_upper_cross_bc2}
+made out explicit is the composite $\mathbf{L}(q^\prime)^\ast p^\times \to
+\mathbf{L}(q^\prime)^\ast p^\times\mathbf{R}q_\ast\mathbf{L}q^\ast \to
+\mathbf{L}(q^\prime)^\ast \mathbf{R}q^\prime_\ast (p^\prime)^\times \mathbf{L}q^\ast \to
+(p^\prime)^\times\mathbf{L}q^\ast$, where $\eta_q$ is the unit of
+$\mathbf{L}q^\ast\dashv\mathbf{R}q_\ast$, and $\epsilon_{q^\prime}$ is the counit of
+$\mathbf{L}(q^\prime)^\ast \dashv\mathbf{R}q^\prime_\ast$. The composite
+\eqref{eq:base_change_mate_formula} is exactly
+\cite[\href{https://stacks.math.columbia.edu/tag/0E5D}{Tag 0E5D}]{StacksProject}; this coincides
+with the description given in \cite[Exercise (3.10.4) (b)$^\prime$]{Lipman:2009}. -/
+@[paper GL26 "7.16"]
 theorem upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap
     (sq : IsPullback q'.hom p'.hom p.hom q.hom)
     (hθ : IsIso ((dqcPullPushData hZ).theta
       (commSq_of_isPullback sq)))
     (hTor : TorIndependent X.obj.2 Z'.obj.2 Z.obj.2 p.hom.hom q.hom.hom) :
-    upperTimesBeta (tag0E55 B S hS) sq hθ =
+    upperTimesBeta sq hθ =
       quasicoherentDerivedRightAdjointBaseChangeMap hZ sq X.property.1 X.property.2
         Z.property.2 Z'.property.1 Z'.property.2 hTor := by
   have := isIso_squareBaseChange hZ sq X.property.1 X.property.2 Z.property.2 Z'.property.1
@@ -136,8 +158,8 @@ theorem upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap
         Z'.property.2) :=
     IsIso.inv_eq_of_hom_inv_id (by
       rw [theta_eq_squareBaseChange sq]; exact @IsIso.hom_inv_id _ _ _ _ _ this)
-  exact (congrArg (mateEquiv (upperTimesAdj (tag0E55 B S hS) p)
-    (upperTimesAdj (tag0E55 B S hS) p')) hinv).trans
+  exact (congrArg (mateEquiv (upperTimesAdj p)
+    (upperTimesAdj p')) hinv).trans
       (rightAdjointBaseChange_map_eq_mateEquiv_inv
         (squareAdjF hZ X.property.1 X.property.2 Z.property.2)
         (squareAdjF' hZ sq X.property.1 X.property.2 Z.property.2 Z'.property.1 Z'.property.2)
@@ -153,14 +175,14 @@ theorem isIso_upperTimesBeta_app_iff (sq : IsPullback q'.hom p'.hom p.hom q.hom)
       (commSq_of_isPullback sq)))
     (hTor : TorIndependent X.obj.2 Z'.obj.2 Z.obj.2 p.hom.hom q.hom.hom)
     (E : (Spaces.Dqc Z.obj).FullSubcategory) :
-    IsIso ((upperTimesBeta (tag0E55 B S hS) sq hθ).app E) ↔
+    IsIso ((upperTimesBeta sq hθ).app E) ↔
       IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq X.property.1 X.property.2
         Z.property.2 Z'.property.1 Z'.property.2 hTor).app E) :=
   iff_of_eq (congrArg
-    (fun t : upperTimes (tag0E55 B S hS) p ⋙
+    (fun t : upperTimes p ⋙
         (dqcPullPushData hZ).pull q' ⟶
       (dqcPullPushData hZ).pull q ⋙
-        upperTimes (tag0E55 B S hS) p' => IsIso (NatTrans.app t E))
+        upperTimes p' => IsIso (NatTrans.app t E))
     (upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap sq hθ hTor))
 
 /-- **The premise `EtaleChartBaseChange` of `isIso_upperTimesBeta_app_of_etaleChartBaseChange` holds
@@ -173,7 +195,7 @@ over `v : U ⟶ T`. -/
 theorem etaleChartBaseChange_of_isProper {Y X : Sp B S hS hZ} (f : Y ⟶ X)
     (hf : IsProper B S hS f.hom.hom) (hfl : IsFlat B S hS f.hom.hom)
     (hfp : IsFinitePresentation B S hS f.hom.hom) :
-    EtaleChartBaseChange (tag0E55 B S hS) f := by
+    EtaleChartBaseChange f := by
   intro T YT U YU t t' fT v v' fU sqT hTN hU hv sq hθ E
   have hfT : IsProper B S hS fT.hom.hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sqT hf
@@ -195,7 +217,7 @@ of `f` to the affine `U`). -/
 theorem affineBaseChange_of_isProper {Y X : Sp B S hS hZ} (f : Y ⟶ X)
     (hf : IsProper B S hS f.hom.hom) (hfl : IsFlat B S hS f.hom.hom)
     (hfp : IsFinitePresentation B S hS f.hom.hom) :
-    AffineBaseChange (tag0E55 B S hS) f := by
+    AffineBaseChange f := by
   intro U YU W YW s s' fU c c' fW sqU hU hW sq hθ E
   have hfU : IsProper B S hS fU.hom.hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sqU hf
@@ -226,9 +248,8 @@ theorem isIso_upperTimesBeta_app_of_isProper_unconditional {Y X X' Y' : Sp B S h
     (hθ : IsIso ((dqcPullPushData hZ).theta
       (commSq_of_isPullback sq)))
     (E : (Spaces.Dqc X.obj).FullSubcategory) :
-    IsIso ((upperTimesBeta (tag0E55 B S hS) sq hθ).app E) :=
-  isIso_upperTimesBeta_app_of_etaleChartBaseChange (tag0E55 B S
-      hS) (tag08IR B S hS)
+    IsIso ((upperTimesBeta sq hθ).app E) :=
+  isIso_upperTimesBeta_app_of_etaleChartBaseChange (tag08IR B S hS)
     (compIsoAgree B S hS) (torIndependentOfFlat B S hS)
     sq hXN hX'N hfl
     (etaleChartBaseChange_of_isProper f hf hfl hfp) (affineBaseChange_of_isProper f hf hfl hfp)
@@ -246,18 +267,18 @@ theorem betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap
     (hθ : IsIso ((dqcPullPushData hZ).theta
       (commSq_of_isPullback sq)))
     (hTor : TorIndependent Y.obj.2 X'.obj.2 X.obj.2 f.hom.hom g.hom.hom) :
-    betaStructure (tag0E55 B S hS) sq hθ =
+    betaStructure sq hθ =
       (quasicoherentDerivedRightAdjointBaseChangeMap hZ sq Y.property.1 Y.property.2
         X.property.2 X'.property.1 X'.property.2 hTor).app (structureQcObj X.obj) ≫
-      (upperTimes (tag0E55 B S hS) f').map
+      (upperTimes f').map
         (pullStructureQcIso g.hom).hom :=
   congrArg
-    (fun t : upperTimes (tag0E55 B S hS) f ⋙
+    (fun t : upperTimes f ⋙
         (dqcPullPushData hZ).pull g' ⟶
       (dqcPullPushData hZ).pull g ⋙
-        upperTimes (tag0E55 B S hS) f' =>
+        upperTimes f' =>
       NatTrans.app t (structureQcObj X.obj) ≫
-        (upperTimes (tag0E55 B S hS) f').map
+        (upperTimes f').map
           (pullStructureQcIso g.hom).hom)
     (upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap sq hθ hTor)
 
@@ -279,7 +300,7 @@ theorem isIso_upperTimesBeta_app_of_isProper_unconditional_nonVacuity (hZ : B.Co
       IsFlat B S hS (𝟙 X : X ⟶ X).hom.hom ∧ IsFinitePresentation B S hS (𝟙 X : X ⟶ X).hom.hom ∧
       TorIndependent X.obj.2 X.obj.2 X.obj.2 (𝟙 X : X ⟶ X).hom.hom (𝟙 X : X ⟶ X).hom.hom ∧
       ∀ E : (Spaces.Dqc X.obj).FullSubcategory,
-        IsIso ((upperTimesBeta (tag0E55 B S hS) sq hθ).app
+        IsIso ((upperTimesBeta sq hθ).app
           E) := by
   obtain ⟨-, hN, hp, hfl, hfp, -⟩ :=
       isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_nonVacuity B S hS hZ

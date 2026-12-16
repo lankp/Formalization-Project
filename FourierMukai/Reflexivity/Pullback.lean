@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.Reflexivity.Inputs
 import FourierMukai.AlgebraicSpace.InternalHom.Pullback
 import FourierMukai.Mates.MonoidalPull
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartwiseBaseChangeTensorRight
 
 /-!
 # The canonical morphism of GL26 Definition 8.1 commutes with derived pullback
@@ -32,7 +33,8 @@ comparison `μ` of Stacks 07A4 followed by the pullback of the evaluation (Axiom
 `smallEtaleTensorHomEquiv_smallEtaleDerivedPullbackSheafHomMap`); the dinaturality of 08J8 in the
 internal-Hom variable, the naturality of `μ` (`Mates.pullTensorIso_naturality_left`) and of the
 symmetry reduce the claim to the compatibility of `μ` with the symmetries, the tagged input
-`Mates.PullTensorBraidingInput` (AxiomMath's `smallEtaleDerivedPullbackTensorIso_braiding`).
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding` (AxiomMath's
+`smallEtaleDerivedPullbackTensorIso_braiding`).
 
 ## Consequence
 
@@ -41,8 +43,8 @@ For `f` étale, `ρ_f` is invertible (`EtalePullbackSheafHomInput`, Stacks 08JB 
 
 ## Assumptions
 
-`Mates.PullTensorBraidingInput` (`FourierMukai/Mates/Inputs.lean`); for the consequence,
-`EtalePullbackSheafHomInput` (`FourierMukai/Reflexivity/Inputs.lean`).
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding` (AxiomMath); for the
+consequence, `EtalePullbackSheafHomInput` (`FourierMukai/Reflexivity/Inputs.lean`).
 -/
 
 noncomputable section
@@ -117,9 +119,7 @@ theorem derivedTensorBraiding_hom (K L : D B S hS X) :
     (Mates.derivedTensorBraiding B S hS X K L).hom = (braid K L).hom :=
   rfl
 
-variable (hbr : Mates.PullTensorBraidingInput B S hS)
 
-include hbr in
 /-- **The canonical morphism commutes with derived pullback** (module docstring): for
 `f : Y ⟶ X` and `E, A ∈ D(X)`,
 `Lf^*δ_E ≫ ρ_f(R𝓗om(E, A), A) = δ_{Lf^*E} ≫ R𝓗om(ρ_f(E, A), Lf^*A)`. -/
@@ -138,7 +138,9 @@ theorem pull_map_reflexMap_comp (f : Y ⟶ X) (E A : D B S hS X) :
   rw [transpose_sheafHomPullbackMap, Functor.map_comp, ← Category.assoc, ← Category.assoc]
   congr 1
   -- the symmetries and `μ`
-  have h := hbr f E (sheafHomObj E A)
+  have h := AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding f E
+    (sheafHomObj E A)
+  simp only [Mates.braiding_eq_derivedTensorBraiding] at h
   rw [derivedTensorBraiding_hom, derivedTensorBraiding_hom] at h
   rw [Iso.inv_comp_eq, ← Category.assoc]
   erw [← h]
@@ -147,7 +149,7 @@ theorem pull_map_reflexMap_comp (f : Y ⟶ X) (E A : D B S hS X) :
 
 variable (het : EtalePullbackSheafHomInput B S hS)
 
-include hbr het in
+include het in
 /-- For `f` étale, `Lf^*δ_E` is an isomorphism iff `δ_{Lf^*E}` is (Stacks 08JB via 04LX:
 `ρ_f` is invertible). -/
 theorem isIso_pull_map_reflexMap_iff (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
@@ -157,7 +159,7 @@ theorem isIso_pull_map_reflexMap_iff (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
   have h₂ : IsIso (((sheafHom Y).map (sheafHomPullbackMap f E A).op).app ((pull f).obj A)) := by
     have : IsIso (sheafHomPullbackMap f E A) := het f hf _ _
     infer_instance
-  have key := pull_map_reflexMap_comp hbr f E A
+  have key := pull_map_reflexMap_comp f E A
   constructor
   · intro h
     have : IsIso (reflexMap ((pull f).obj E) ((pull f).obj A) ≫

@@ -6,6 +6,7 @@ import FourierMukai.RelativelyQuasiPerfect.PushforwardInternalHom
 import FourierMukai.RelativelyQuasiPerfect.Bounded
 import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DetectingBoundedBelow
 
 /-!
 # GL26 Lemma 5.10: `R𝓗om(E, f^× P)` is `f`-quasi-perfect
@@ -48,12 +49,14 @@ hypotheses of Stacks 0E55 (`IsQcqsHom`) and `X` is quasi-compact; the coherators
 AxiomMath theorems tagged elsewhere:
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `Duality.Tag0E55Input`,
-`BaseChange.Tag08INInput`, `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`, `BaseChange.Tag08INInput`,
+`AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`,
 `AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`, `QuasiPerfect.QcohTruncLEInput`
 (0E56), `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
-`QuasiPerfect.Tag09JBInput`, `Perfectness.PerfectTensorGEInput`,
+`QuasiPerfect.Tag09JBInput`,
+`AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect`,
 `Properness.PerfectTensorPseudoCoherentInput`.
 -/
 
@@ -91,18 +94,18 @@ def sheafHomTensorIsoApp {X : AlgebraicSpaces B S hS} (A B' C : D B S hS X) :
 /-! ### Lemma 5.10 -/
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h0E55 : Tag0E55Input B S hS) (h08IN : BaseChange.Tag08INInput B S hS)
+  (h08IN : BaseChange.Tag08INInput B S hS)
   (htr : QcohTruncLEInput B S hS)
   (h09JB : Tag09JBInput B S hS)
-  (hGEt : Perfectness.PerfectTensorGEInput B S hS)
   (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
 
-include hGEt in
 /-- A perfect object on a quasi-compact space is bounded below: `P ≅ P ⊗^L 𝒪` and `P ⊗^L -` shifts
-lower bounds by a constant (`Perfectness.PerfectTensorGEInput`). -/
+lower bounds by a constant
+(`AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect`). -/
 theorem exists_isGE_of_perf {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
     {P : D B S hS X} (hP : Perf X P) : ∃ a : ℤ, P.IsGE a := by
-  obtain ⟨c, hc⟩ := hGEt hXqc P hP
+  obtain ⟨c, hc⟩ := AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect hXqc P
+    hP
   have h0 : (unitD X).IsGE 0 := by
     unfold unitD
     exact inferInstanceAs (((DerivedCategory.singleFunctor _ 0).obj _).IsGE 0)
@@ -113,20 +116,20 @@ theorem exists_isGE_of_perf {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactS
       ((smallEtaleDerivedTensorProduct B S hS X).unitIso P).symm)
 
 variable {hZ} in
-include htr hGEt in
+include htr in
 /-- **`f^× P ∈ D^+_qc(Y)` for `P` perfect** (Stacks 0E56): `P` is bounded below
 (`exists_isGE_of_perf`) and `f^×` shifts lower bounds by a constant
 (`QuasiPerfect.upperTimes_isGE`), for `f` as in Stacks 0E55 with quasi-compact target. -/
 theorem dplusQc_upperTimes_obj_of_perf {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) (P : (Dqc X).FullSubcategory)
-    (hP : Perf X P.obj) : DplusQc Y ((upperTimes h0E55 f hf).obj P).obj := by
-  obtain ⟨N, hN⟩ := upperTimes_isGE h0E55 htr f hf hXqc
-  obtain ⟨a, ha⟩ := exists_isGE_of_perf hGEt hXqc hP
+    (hP : Perf X P.obj) : DplusQc Y ((upperTimes f hf).obj P).obj := by
+  obtain ⟨N, hN⟩ := upperTimes_isGE htr f hf hXqc
+  obtain ⟨a, ha⟩ := exists_isGE_of_perf hXqc hP
   exact ⟨⟨a - N, fun i hi => DerivedCategory.isZero_of_isGE _ (a - N) i hi (hX := hN P a ha)⟩,
-    ((upperTimes h0E55 f hf).obj P).property⟩
+    ((upperTimes f hf).obj P).property⟩
 
 variable {hZ} in
-include h08IN htr h09JB hGEt hpt in
+include h08IN htr h09JB hpt in
 /-- **Lemma 5.10** (`lem:Ballard_relative_perf_implies_dual_is_such`): let `f : Y ⟶ X` be a
 morphism of quasi-compact quasi-separated algebraic spaces (`IsQcqsHom hZ f`, `X`
 quasi-compact) and `E` an `f`-quasi-perfect pseudo-coherent complex on `Y`.  Then
@@ -135,11 +138,11 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf {Y X : AlgebraicSpaces B S
     : IsQcqsHom hZ f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y} (hE : IsQuasiPerfect f E)
     (hpc : IsPseudoCoherent Y E) (P : (Dqc X).FullSubcategory) (hP : Perf X P.obj) :
-    IsQuasiPerfect f (sheafHomObj E ((upperTimes h0E55 f hf).obj P).obj) := by
-  set L := ((upperTimes h0E55 f hf).obj P).obj with hLdef
+    IsQuasiPerfect f (sheafHomObj E ((upperTimes f hf).obj P).obj) := by
+  set L := ((upperTimes f hf).obj P).obj with hLdef
   -- `f^× P ∈ D^+_qc(Y)`
   have hLplus : DplusQc Y L :=
-    dplusQc_upperTimes_obj_of_perf h0E55 htr hGEt f hf hXqc P hP
+    dplusQc_upperTimes_obj_of_perf htr f hf hXqc P hP
   refine ⟨sheafHomObj_mem_Dqc_of_isPseudoCoherent hpc hLplus, fun Q hQ => ?_⟩
   -- coherators of `X` and `Y`
   let adjX := coheratorAdj hZ X hXqc hf.tgtQs
@@ -159,13 +162,13 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf {Y X : AlgebraicSpaces B S
       (push f).obj (sheafHomObj M.obj L) :=
     (push f).mapIso (((sheafHomDualIsoTensorRight Q hQ).app _).symm ≪≫
       sheafHomTensorIsoApp (dual Q) E L)
-  have e₂ : (Dqc Y).ι.obj ((qcHom adjY M).obj ((upperTimes h0E55 f hf).obj P)) ≅
+  have e₂ : (Dqc Y).ι.obj ((qcHom adjY M).obj ((upperTimes f hf).obj P)) ≅
       sheafHomObj M.obj L :=
     tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent adjY M
         (tensorQcRightQcHomAdj adjY M) hMpc
-      ((upperTimes h0E55 f hf).obj P) hLplus
+      ((upperTimes f hf).obj P) hLplus
   have e₃ := (Dqc X).ι.mapIso
-    (pushQcQcHomUpperTimesIsoApp h08IN h0E55 f hf adjX adjY M P)
+    (pushQcQcHomUpperTimesIsoApp h08IN f hf adjX adjY M P)
   have e₄ : (Dqc X).ι.obj ((qcHom adjX K).obj P) ≅ sheafHomObj K.obj P.obj :=
     tensorQcRightAdjointObjIsoSheafHomObjOfDqc adjX K (tensorQcRightQcHomAdj adjX K) P
       (sheafHomObj_mem_Dqc_of_perfect hK P.property)

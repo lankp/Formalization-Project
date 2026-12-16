@@ -3,6 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Mates.MonoidalPull
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartwiseBaseChangeTensorRight
 
 /-!
 # Lemma 2.13, monoidal: `Lf^*` is a symmetric monoidal functor
@@ -24,8 +25,9 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Inputs
 
-`PullTensorAssocInput` (as for `pullMonoidal`) and `PullTensorBraidingInput`: the isomorphism of
-Stacks 07A4 is compatible with the commutativity constraints (AxiomMath's
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity` (as for `pullMonoidal`)
+and `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`: the isomorphism of Stacks
+07A4 is compatible with the commutativity constraints (AxiomMath's
 `smallEtaleDerivedPullbackTensorIso_braiding`); for `D_qc`, Stacks 08F4 and 08F5.
 
 ## Non-vacuity
@@ -64,12 +66,12 @@ theorem braiding_symmetricD (A A' : D B S hS X) :
       BraidedCategory.ofFullyFaithful BraidedCategory.ofFaithful
     exact Functor.map_preimage (𝟭 (D B S hS X)) _)
 
-variable (hassoc : PullTensorAssocInput B S hS) (hbraid : PullTensorBraidingInput B S hS)
 
-include hbraid in
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `Lg^* : D(𝒪_X) ⥤ D(𝒪_X')` is a
 symmetric monoidal functor (`monoidalD`, `symmetricD`): the monoidal functor `pullMonoidal` is
-compatible with the symmetries.  Inputs: `PullTensorAssocInput`, `PullTensorBraidingInput`. -/
+compatible with the symmetries.  Inputs:
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`. -/
 @[instance_reducible]
 def pullBraided (g : X' ⟶ X) :
     @Functor.Braided (D B S hS X) _ (monoidalD X) (symmetricD X).toBraidedCategory
@@ -78,13 +80,14 @@ def pullBraided (g : X' ⟶ X) :
   letI := monoidalD X'
   letI := symmetricD X
   letI := symmetricD X'
-  { pullMonoidal hassoc g with
+  { pullMonoidal g with
     braided := fun A A' => by
-      let _ := pullMonoidal hassoc g
-      have h := hbraid g A A'
+      let _ := pullMonoidal g
+      have h := AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding g A A'
+      simp only [braiding_eq_derivedTensorBraiding] at h
       rw [← braiding_symmetricD, ← braiding_symmetricD] at h
       have hδ : ∀ K L : D B S hS X, (smallEtaleDerivedPullbackTensorIso g).hom.app (K, L) =
-          Functor.OplaxMonoidal.δ (pull g) K L := fun K L => (pullMonoidal_δ hassoc g K L).symm
+          Functor.OplaxMonoidal.δ (pull g) K L := fun K L => (pullMonoidal_δ g K L).symm
       rw [hδ, hδ] at h
       calc Functor.LaxMonoidal.μ (pull g) A A' ≫ (pull g).map (β_ A A').hom
           = Functor.LaxMonoidal.μ (pull g) A A' ≫
@@ -96,8 +99,9 @@ def pullBraided (g : X' ⟶ X) :
             rw [h, Category.assoc, Functor.Monoidal.μ_δ_assoc] }
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `Lg^* : D_qc(X) ⥤ D_qc(X')` is a
-symmetric monoidal functor (`monoidalDqc`, `symmetricDqc`).  Inputs: `PullTensorAssocInput`,
-`PullTensorBraidingInput`, Stacks 08F4, 08F5. -/
+symmetric monoidal functor (`monoidalDqc`, `symmetricDqc`).  Inputs:
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`, Stacks 08F4, 08F5. -/
 @[instance_reducible]
 def pullQcBraided (g : X' ⟶ X) :
     @Functor.Braided _ _ (monoidalDqc X) (symmetricDqc X).toBraidedCategory
@@ -108,15 +112,15 @@ def pullQcBraided (g : X' ⟶ X) :
   letI := symmetricD X'
   haveI := Dqc_isMonoidal X
   haveI := Dqc_isMonoidal X'
-  letI := pullBraided hassoc hbraid g
+  letI := pullBraided g
   liftBraided (Dqc X) (Dqc X') (pull g) fun E =>
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS g E.obj
     E.property
 
 /-- The monoidal structure underlying `pullQcBraided` is `pullQcMonoidal`. -/
 theorem pullQcBraided_toMonoidal (g : X' ⟶ X) :
-    (pullQcBraided hassoc hbraid g).toMonoidal =
-      pullQcMonoidal hassoc g :=
+    (pullQcBraided g).toMonoidal =
+      pullQcMonoidal g :=
   rfl
 
 end RelativeFM.Spaces.Mates
