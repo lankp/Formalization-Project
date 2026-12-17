@@ -29,7 +29,6 @@ rmk:equivalences_induced2	after stage 7	Remark 2.6: tagged in Invariance
 rmk:equivalences_induced3	after stage 7	Remark 2.6: tagged in Invariance
 rmk:equivalences_induced4	after stage 7	Remark 2.6: tagged in Invariance
 rem:rel_perfect_is_free	after stage 7	Remark 2.7: tagged in Invariance
-lem:factor_residual_gerbes	after stage 2	Lemma 2.8: tagged in AlgebraicSpace
 lem:support_is_cohomological_for_finite_type_cohomology	after stage 2	Lemma 2.9: tagged in AlgebraicSpace
 lem:rhom_tensor_morphism	after stage 2	Lemma 2.10: tagged in AlgebraicSpace
 lem:internal_hom	after stage 2	Lemma 2.11: tagged in AlgebraicSpace
@@ -63,7 +62,6 @@ lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class1	after stage 4	
 lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class2	after stage 4	Lemma 3.8: tagged in Perfectness
 lem:pullback_is_perfect_iff_closed_pt1	after stage 4	Lemma 3.9: tagged in Perfectness
 lem:pullback_is_perfect_iff_closed_pt2	after stage 4	Lemma 3.9: tagged in Perfectness
-rmk:topological_fact_for_stacks	after stage 1	Remark 3.11: tagged in AlgebraicSpace
 prop:perfectness1	after stage 4	Proposition 3.12: tagged in Perfectness
 prop:perfectness2	after stage 4	Proposition 3.12: tagged in Perfectness
 prop:perfectness3	after stage 4	Proposition 3.12: tagged in Perfectness

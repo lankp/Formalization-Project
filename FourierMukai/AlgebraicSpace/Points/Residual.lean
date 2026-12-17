@@ -33,8 +33,9 @@ algebraic spaces is turned into the representative `ofHom t` by the Yoneda lemma
 ## Rendering
 
 * `Spec k` is the representable algebraic space of an object `(Spec k, σ)` of the big fppf site
-  over the base (`fieldSpace hS hk σ`); the field `k` is one whose spectrum lies in the site, as for
-  every representative (`FourierMukai/Statements/Notions.lean`).
+  over the base (`fieldSpace hS hk σ`, defined with `ofHom` in
+  `FourierMukai/AlgebraicSpace/Defs.lean`); the field `k` is one whose spectrum lies in the site,
+  as for every representative (`FourierMukai/Statements/Notions.lean`).
 * "`t(Spec k) = p`" is `p ∈ Set.range (ptsMap t)`, equivalently `Set.range (ptsMap t) = {p}`
   since `|Spec k|` is a point; "`t` represents `p`" is `(ofHom t).Represents p`.
 
@@ -61,14 +62,6 @@ section FieldSpace
 
 variable (hS) {k : Type u} [Field k] (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S)
 
-/-- The object `(Spec k, σ)` of the big fppf site over the base. -/
-abbrev fieldObject : BigFppfOver B S hS :=
-  Over.mk (⟨σ⟩ : B.obj hk ⟶ B.obj hS)
-
-/-- `Spec k`, with structure morphism `σ : Spec k ⟶ S`, as an algebraic space. -/
-abbrev fieldSpace : AlgebraicSpaces B S hS :=
-  yonedaSpace B S hS (fieldObject hS hk σ)
-
 /-- The tautological point `𝟙 : Spec k ⟶ Spec k` of `fieldSpace hS hk σ`. -/
 def tautological : Representative (fieldSpace hS hk σ) where
   carrier := k
@@ -87,13 +80,6 @@ theorem pts_fieldSpace_eq (q : Pts (fieldSpace hS hk σ)) : q = (tautological hS
     exact Category.comp_id _
 
 variable {hS hk σ}
-
-/-- The representative given by a morphism `t : Spec k ⟶ X` (Yoneda). -/
-def ofHom {X : AlgebraicSpaces B S hS} (t : fieldSpace hS hk σ ⟶ X) : Representative X where
-  carrier := k
-  contained := hk
-  toBase := σ
-  value := yonedaEquiv t.hom
 
 /-- The morphism of the representative `ofHom t` is `t`. -/
 @[simp]

@@ -8,6 +8,7 @@ import FourierMukai
 import FourierMukai.AlgebraicSpace.Affine.Basic
 import FourierMukai.AlgebraicSpace.Basic
 import FourierMukai.AlgebraicSpace.Categories
+import FourierMukai.AlgebraicSpace.Defs
 import FourierMukai.AlgebraicSpace.Functors
 import FourierMukai.AlgebraicSpace.NonVacuity
 import FourierMukai.AlgebraicSpace.Points.ClosedPoints

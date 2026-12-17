@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Preprints.Spaces.GL26",
+  "solution_module": "FourierMukaiTest.Comparator.Spaces.GL26",
+  "theorem_names": [
+    "GL26.lem_factor_residual_gerbes",
+    "GL26.rmk_topological_fact_for_stacks"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

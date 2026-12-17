@@ -67,6 +67,9 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Statements.Representative
 #print axioms RelativeFM.Spaces.Statements.Representative.hom
 #print axioms RelativeFM.Spaces.Statements.IsClosedPt
+#print axioms RelativeFM.Spaces.Points.fieldObject
+#print axioms RelativeFM.Spaces.Points.fieldSpace
+#print axioms RelativeFM.Spaces.Points.ofHom
 #print axioms RelativeFM.Spaces.Statements.cubeMap
 #print axioms RelativeFM.Spaces.Statements.baseChangeKernel
 #print axioms RelativeFM.Spaces.Statements.fibreTransform

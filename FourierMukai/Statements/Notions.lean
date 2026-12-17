@@ -2,14 +2,13 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.AlgebraicSpace.Defs
 import FourierMukai.RelativelyPerfect.Basic
 import FourierMukai.IntegralTransform.Basic
 import StacksFrontier.AlgebraicGeometry.Spaces.Flat
 import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
 import StacksFrontier.AlgebraicGeometry.Spaces.UniversallyClosed
 import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
-import StacksFrontier.AlgebraicGeometry.Spaces.Points
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsTopology
 import FourierMukai.Tags.Attribute
 
 /-!
@@ -73,7 +72,8 @@ theorem is used.
   morphism of algebraic spaces `Spec k ⟶ X` (`Representative.hom`), and it *represents* its
   class.  Fields are restricted to those whose spectrum is an object of the site (AxiomMath's
   model of `|X|`); GL26's statements quantify over representatives, so they are read in that
-  model.
+  model.  `Pts`, `ptsMap`, `Representative` and `IsClosedPt` are defined in
+  `FourierMukai/AlgebraicSpace/Defs.lean`, with the statements' other definitions on points.
 * **Restriction to subcategories.**  GL26's `Φ_K` is a functor `D_qc(Y₁) → D_qc(Y₂)`;
   `transformOver` is defined on all of `D(𝒪)`.  "`Φ` is fully faithful (an equivalence) on
   `D_qc`" is rendered as: `Φ` maps `D_qc(Y₁)` into `D_qc(Y₂)` and the induced functor is fully
@@ -185,58 +185,6 @@ def IsQuasiAffineHom (f : X ⟶ Y) : Prop :=
         Nonempty (yoneda.obj W ≅ pullback g f.hom)
 
 end Properties
-
-/-! ### Points and representatives -/
-
-section Points
-
-/-- `|X|`, the set of points of an algebraic space (Stacks 03BT, 03BU): AxiomMath's
-`points`. -/
-abbrev Pts (X : AlgebraicSpaces B S hS) : Type (u + 1) :=
-  points B S hS X.1
-
-/-- The topology on `|X|` (Stacks 03BY): AxiomMath's `pointTopology`. -/
-instance ptsTopology (X : AlgebraicSpaces B S hS) : TopologicalSpace (Pts X) :=
-  pointTopology B S hS X.1
-
-/-- `|f| : |X| → |Y|`: AxiomMath's `pointsMap`. -/
-abbrev ptsMap {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) : Pts X → Pts Y :=
-  pointsMap B S hS X.1 f.hom
-
-/-- A representative of a point of `X`: a field `k` (with `Spec k` in the site), a structure
-morphism `Spec k ⟶ S` and a section of `X` over `Spec k` (AxiomMath's `FieldValuedPoint`).
-By the Yoneda lemma it is a morphism `Spec k ⟶ X` of algebraic spaces, `Representative.hom`. -/
-abbrev Representative (X : AlgebraicSpaces B S hS) : Type (u + 1) :=
-  FieldValuedPoint B S hS X.1
-
-namespace Representative
-
-variable {X : AlgebraicSpaces B S hS}
-
-/-- `Spec k` as an algebraic space over the base (the representable sheaf of `Spec k ⟶ S`,
-Stacks 025Z). -/
-abbrev space (x : Representative X) : AlgebraicSpaces B S hS :=
-  yonedaSpace B S hS (x.siteObject B S hS X.1)
-
-/-- The morphism `t : Spec k ⟶ X` of algebraic spaces given by a representative (Yoneda). -/
-def hom (x : Representative X) : x.space ⟶ X :=
-  ObjectProperty.homMk (yonedaEquiv.symm x.value)
-
-/-- The point `[x] ∈ |X|` of a representative. -/
-abbrev point (x : Representative X) : Pts X :=
-  x.class B S hS X.1
-
-/-- `x` represents `p ∈ |X|` (Stacks 03BT): its class is `p`. -/
-abbrev Represents (x : Representative X) (p : Pts X) : Prop :=
-  x.point = p
-
-end Representative
-
-/-- A **closed point** of `|X|`. -/
-abbrev IsClosedPt {X : AlgebraicSpaces B S hS} (p : Pts X) : Prop :=
-  IsClosed ({p} : Set (Pts X))
-
-end Points
 
 /-! ### The base-change cube of Setup 2.20 -/
 
