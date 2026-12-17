@@ -35,7 +35,8 @@
 #                 FourierMukaiComparatorSpaces`, comparator/Spaces/<KEY>.json), and with --full
 #                 the third (comparator/Full/), when the folder exists
 #   4  vocabulary scripts/check_preprints.py and its --self-test: Preprints/ imports only Mathlib,
-#                 AxiomMath and Defs.lean files, which hold no theorem; comparator/ names the
+#                 AxiomMath and Defs.lean files of its tier or below, which hold no theorem;
+#                 lakefile.toml has the libraries of each tier present; comparator/ names the
 #                 theorems of Preprints/, tier by tier; every numbered result is stated in one
 #                 tier or in Preprints/<KEY>.todo
 #   5  tags       scripts/tags.py on the built libraries: no unknown key, bad label, duplicate or

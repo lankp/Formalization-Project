@@ -14,10 +14,16 @@ instead: `Preprints/Spaces/<KEY>.lean` (the modules of `FourierMukaiSpaces`), wi
 `Full/` (`FourierMukaiFull`).  This script checks, without a build, that
 
 1. a file of `Preprints/` imports only Mathlib, AxiomMath (`Stacks`, `StacksCore`,
-   `StacksFrontier`) and modules `FourierMukai.….Defs`;
+   `StacksFrontier`) and modules `FourierMukai.….Defs`, and such a module is imported by the
+   root of a tier (`FourierMukai.lean`, `FourierMukaiSpaces.lean`, `FourierMukaiFull.lean`) no
+   higher than the challenge's own, so that a challenge needs no build beyond its tier;
 2. a `Defs.lean` of `FourierMukai/` declares no theorem or lemma: it holds definitions only;
    the libraries `Preprints` and `FourierMukaiComparator` of `lakefile.toml` list exactly the
-   Mathlib-tier challenges and solutions (a Lake glob would take the tier folders too);
+   Mathlib-tier challenges and solutions (a Lake glob would take the tier folders too), and
+   each tier `T` of `Spaces`, `Full` whose folder `Preprints/T/` exists has the libraries
+   `PreprintsT` and `FourierMukaiComparatorT` with the globs `Preprints.T.+` and
+   `FourierMukaiTest.Comparator.T.+`, while a tier without that folder has neither (Lake
+   cannot build a glob over a missing folder);
 3. in each tier (`T` empty, `Spaces/` or `Full/`), `comparator/T<KEY>.json` exists for each
    `Preprints/T<KEY>.lean` and conversely; it names the challenge module `Preprints.<T.KEY>`, the
    solution module `FourierMukaiTest.Comparator.<T.KEY>`, the axioms `propext`,
@@ -61,6 +67,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AXIOMS = ['propext', 'Classical.choice', 'Quot.sound']
 IMPORT_OK = re.compile(r'(?:Mathlib|Stacks|StacksCore|StacksFrontier)(?:\..+)?|FourierMukai(?:\.\w+)*\.Defs')
 TIERS = ('', 'Spaces/', 'Full/')
+ROOTS = {'': 'FourierMukai.lean', 'Spaces/': 'FourierMukaiSpaces.lean', 'Full/': 'FourierMukaiFull.lean'}
 NOT_COUNTED = {'definition', 'setup', 'notation', 'equation', 'question'}
 REASON = re.compile(r'open|ready|after stage (?:[1-8]|S)|nothing to state|definition')
 THEOREM = re.compile(r"^[ \t]*(?:@\[[^\]]*\]\s*)?(?:private\s+|protected\s+)?(theorem|lemma)\s+([\w.'«»]+)",
@@ -108,12 +115,36 @@ def unit_name(unit, result):
     return lean_name(unit)
 
 
+def imports(root, path):
+    return re.findall(r'^import\s+(\S+)', strip(read(root, path)), re.M)
+
+
+def module_tiers(root):
+    """The tier of each module imported by a root of `ROOTS`: the lowest root importing it."""
+    tiers = {}
+    for tier in reversed(TIERS):
+        if os.path.exists(os.path.join(root, ROOTS[tier])):
+            tiers.update((mod, tier) for mod in imports(root, ROOTS[tier]))
+    return tiers
+
+
 def check_imports(root):
     problems = []
+    tiers = module_tiers(root)
     for f in lean_files(root, 'Preprints'):
-        for mod in re.findall(r'^import\s+(\S+)', strip(read(root, f)), re.M):
+        rel = os.path.relpath(f, 'Preprints')
+        own = next((t for t in reversed(TIERS) if t and rel.startswith(t)), '')
+        for mod in imports(root, f):
             if not IMPORT_OK.fullmatch(mod):
                 problems.append(f'{f}: imports `{mod}`, which is not Mathlib, AxiomMath or a Defs module')
+            elif mod.startswith('FourierMukai.'):
+                tier = tiers.get(mod)
+                if tier is None:
+                    problems.append(f'{f}: imports `{mod}`, which no root of {sorted(ROOTS.values())} '
+                                    'imports')
+                elif TIERS.index(tier) > TIERS.index(own):
+                    problems.append(f'{f}: imports `{mod}`, a module of {ROOTS[tier]}, above the '
+                                    f'tier of the challenge ({ROOTS[own]})')
     return problems
 
 
@@ -256,7 +287,8 @@ def check_coverage(root):
 
 
 def check_lakefile(root):
-    """The Mathlib-tier libraries of `lakefile.toml` name exactly the Mathlib-tier modules."""
+    """The Mathlib-tier libraries of `lakefile.toml` name exactly the Mathlib-tier modules, and
+    each higher tier has its pair of libraries exactly when its folder of `Preprints/` exists."""
     if not os.path.exists(os.path.join(root, 'lakefile.toml')):
         return []
     libs = {lib.get('name'): lib for lib in tomllib.loads(read(root, 'lakefile.toml')).get('lean_lib', [])}
@@ -267,6 +299,20 @@ def check_lakefile(root):
         got = sorted(libs.get(name, {}).get('globs', []))
         if got != want:
             problems.append(f'lakefile.toml: the library `{name}` has the globs {got}, expected {want}')
+    for tier in TIERS[1:]:
+        t = tier.rstrip('/')
+        present = os.path.isdir(os.path.join(root, 'Preprints', t))
+        for name, prefix in [(f'Preprints{t}', 'Preprints'),
+                             (f'FourierMukaiComparator{t}', 'FourierMukaiTest.Comparator')]:
+            if not present:
+                if name in libs:
+                    problems.append(f'lakefile.toml: the library `{name}` is listed, but '
+                                    f'`Preprints/{t}/` does not exist')
+                continue
+            want = [f'{prefix}.{t}.+']
+            got = libs.get(name, {}).get('globs')
+            if got != want:
+                problems.append(f'lakefile.toml: the library `{name}` has the globs {got}, expected {want}')
     return problems
 
 
@@ -304,6 +350,8 @@ SELF_FILES = {
                                      'theorem_names': ['P.thm_a', 'P.lem_b1_first'],
                                      'permitted_axioms': AXIOMS}),
     'Preprints/P.todo': '# comment\nlem:b2\tafter stage 3\tnote\n1.4\topen\n',
+    'FourierMukai.lean': 'import FourierMukai.Sub.Defs\nimport FourierMukai.Sub.Basic\n',
+    'FourierMukaiSpaces.lean': 'import FourierMukai\nimport FourierMukai.Space.Defs\n',
 }
 
 
@@ -385,11 +433,26 @@ def self_test():
         dict(spaces, **{'comparator/Spaces/P.json': spaces['comparator/Spaces/P.json']
                         .replace('Preprints.Spaces.P', 'Preprints.P')}), 1)
     run('Spaces challenge without configuration', dict(spaces, **{'comparator/Spaces/P.json': None}), 1)
+    space = 'import FourierMukai.Space.Defs\n'
+    run('Spaces challenge importing a Spaces-tier Defs',
+        dict(spaces, **{'Preprints/Spaces/P.lean': space + spaces['Preprints/Spaces/P.lean']}), 0)
+    run('Mathlib-tier challenge importing a Spaces-tier Defs',
+        {'Preprints/P.lean': space + lean}, 1)
+    run('challenge importing a Defs of no root', {'Preprints/P.lean': 'import FourierMukai.Other.Defs\n' + lean}, 1)
     lakefile = ('[[lean_lib]]\nname = "Preprints"\nglobs = ["Preprints.P"]\n'
                 '[[lean_lib]]\nname = "FourierMukaiComparator"\nglobs = ["FourierMukaiTest.Comparator.P"]\n')
+    pair = {t: (f'[[lean_lib]]\nname = "Preprints{t}"\nglobs = ["Preprints.{t}.+"]\n'
+                f'[[lean_lib]]\nname = "FourierMukaiComparator{t}"\n'
+                f'globs = ["FourierMukaiTest.Comparator.{t}.+"]\n') for t in ('Spaces', 'Full')}
     run('lakefile lists the Mathlib-tier modules', {'lakefile.toml': lakefile}, 0)
     run('lakefile glob takes the tier folders',
         {'lakefile.toml': lakefile.replace('"Preprints.P"', '"Preprints.+"')}, 1)
+    run('lakefile has the Spaces pair', dict(spaces, **{'lakefile.toml': lakefile + pair['Spaces']}), 0)
+    run('lakefile lacks the Spaces pair', dict(spaces, **{'lakefile.toml': lakefile}), 2)
+    run('lakefile tier glob wrong',
+        dict(spaces, **{'lakefile.toml': lakefile + pair['Spaces'].replace('"Preprints.Spaces.+"',
+                                                                         '"Preprints.Spaces.P"')}), 1)
+    run('lakefile has a pair without its folder', {'lakefile.toml': lakefile + pair['Full']}, 2)
     run('whole result listed', {'Preprints/P.todo': '# c\nlem:b\topen\n1.4\topen\n'}, 1)
     print('check_preprints self-test: ' + ('ok' if not failures else f'{failures} failure(s)'))
     return failures == 0
