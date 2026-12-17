@@ -1,46 +1,48 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.OfPull
+import FourierMukai.CategoricalPreliminaries.Mates.PullPseudofunctor
 
 /-!
 # Restricting a pullback pseudofunctor to full subcategories
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §2.2
-(`sec:preliminaries_stacks_lipman_hashimoto`) and §7.2.  GL26 states the base change formalism for
-`D_qc` of quasi-compact quasi-separated algebraic spaces, while `Lf^*`, `Rf_*` and their
-pseudofunctoriality are constructed on all of `D(𝒪)` and for all morphisms
-(`FourierMukai/BaseChange/PullPush.lean`).  This file is the categorical step between the two:
+[GL26] states the base change formalism of §7.2 for `D_qc` of quasi-compact quasi-separated
+algebraic spaces, while `Lf^*`, `Rf_*` and their pseudofunctoriality are constructed on all of
+`D(𝒪)` and for all morphisms.  This file is the categorical step between the two, using Mathlib
+alone.  For a pullback pseudofunctor with adjunctions `P` on a category `S` (`PullPseudofunctor`)
+and a class `W` of objects of `S`, restriction data are full subcategories `prop X ⊆ P.obj X`
+that `Lf^*` and `Rf_*` preserve for morphisms between objects of `W` (for `D_qc`: Stacks 08F4,
+and Stacks 08FA for morphisms of quasi-compact quasi-separated spaces).  They restrict `P` to a
+pullback pseudofunctor with adjunctions on `W.FullSubcategory`, whose functors are the
+restrictions (`ObjectProperty.lift`) and whose unit, counit, composition and unit isomorphisms
+are those of `P`.
 
-* `PullPseudofunctor.Restriction P W`: for a pullback pseudofunctor with adjunctions `P` on a
-  category `S` (`FourierMukai/BaseChange/OfPull.lean`) and a class `W` of objects of `S`, a family
-  of full subcategories `prop X ⊆ P.obj X` that `Lf^*` and `Rf_*` preserve *for morphisms between
-  objects of `W`* (for `D_qc`: Stacks 08F4, and Stacks 08FA for morphisms of quasi-compact
-  quasi-separated spaces);
-* `Restriction.restrict`: the restricted pullback pseudofunctor with adjunctions on the full
-  subcategory `W.FullSubcategory`, with values the full subcategories `prop X`.  Its functors are
-  the restrictions (`ObjectProperty.lift`), the unit and counit of its adjunctions and its
-  composition and unit isomorphisms are those of `P` (the pseudofunctor laws are inherited);
-* the comparison of the base change maps: the `^*`-`_*` base change map `θ_□` of the restriction
-  (GL26 Lemma-Definition 7.13) is, componentwise, that of `P` (`Restriction.theta_app_hom`), so it
-  is invertible if and only if `θ_□` of `P` is invertible at every object of `prop`
-  (`Restriction.isIso_theta_iff`).
+## Main definitions
 
-Nothing is assumed; Mathlib and `FourierMukai/BaseChange/OfPull.lean` only.
+* `PullPseudofunctor.Restriction P W`: the restriction data.
+* `PullPseudofunctor.Restriction.restrict`: the restricted pullback pseudofunctor.
+* `PullPseudofunctor.Restriction.top`: the restriction to all objects and all of `P.obj X`,
+  which shows the notion satisfiable.
 
-## Non-vacuity
+## Main results
 
-`Restriction.top` (all objects, all of `P.obj X`) is a restriction of every `P`; the geometric
-instance is `D_qc` on quasi-compact quasi-separated algebraic spaces
-(`FourierMukai/Mates/Qcqs.lean`).
+* `PullPseudofunctor.Restriction.theta_app_hom`: the base change map `θ_□` of the restriction
+  ([GL26, Lemma-Definition 7.13], `def:upper_star_lower_star_bc`) is, componentwise, that of `P`.
+* `PullPseudofunctor.Restriction.isIso_theta_iff`: so it is invertible if and only if `θ_□` of
+  `P` is invertible at every object of `prop`.
+
+## References
+
+* [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
 noncomputable section
 
-namespace RelativeFM.Spaces.BaseChange.PullPseudofunctor
+namespace RelativeFM.BaseChangeMates.PullPseudofunctor
 
-open CategoryTheory CategoryTheory.Functor RelativeFM.BaseChangeMates
+open CategoryTheory CategoryTheory.Functor
 
 universe v u v₁ u₁
 
@@ -210,4 +212,4 @@ def Restriction.top (W : ObjectProperty S) : P.Restriction W where
   pull_mem _ _ _ := trivial
   push_mem _ _ _ := trivial
 
-end RelativeFM.Spaces.BaseChange.PullPseudofunctor
+end RelativeFM.BaseChangeMates.PullPseudofunctor

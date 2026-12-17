@@ -48,8 +48,6 @@ import FourierMukai.Invariance.Intrinsic
 import FourierMukai.Mates.CommShiftTwoRestriction
 import FourierMukai.Mates.MateRestrict
 import FourierMukai.Mates.MonoidalRestrict
-import FourierMukai.Mates.Restrict
-import FourierMukai.Mates.RestrictTheta
 import FourierMukai.Mates.ShiftLemmas
 import FourierMukai.Mates.ShiftRestrict
 import FourierMukai.Mates.SplitUnit

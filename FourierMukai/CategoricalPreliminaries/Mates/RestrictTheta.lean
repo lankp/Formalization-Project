@@ -1,40 +1,43 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.Mates.Restrict
+import FourierMukai.CategoricalPreliminaries.Mates.Restrict
 
 /-!
 # The base change map of a restricted pullback pseudofunctor, as a natural transformation
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §7.2
-(`sec:base_change_morphisms`), **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`).  For a
-pullback pseudofunctor with adjunctions `P` and restriction data `R` (full subcategories preserved
-by `Lf^*` and `Rf_*`; `FourierMukai/Mates/Restrict.lean`), `Restriction.theta_app_hom` says that the
-base change map `θ_□` of the restriction is, componentwise, that of `P`.  This file gives the same
-statement as an equality of natural transformations:
+For a pullback pseudofunctor with adjunctions `P` and restriction data `R`
+(`PullPseudofunctor.Restriction`), `Restriction.theta_app_hom` says that the base change map
+`θ_□` of the restriction ([GL26, Lemma-Definition 7.13], `def:upper_star_lower_star_bc`) is,
+componentwise, that of `P`.  This file gives the same statement as an equality of natural
+transformations.  An equality of natural transformations for an abstract `P` can be instantiated
+at a pseudofunctor whose categories are expensive to unfold (the derived categories of AxiomMath)
+and specialised by `congrArg`, where the componentwise statement in another spelling of the same
+terms makes the kernel reduce the functors involved.  The file uses Mathlib alone.
 
-* `Restriction.thetaLift R sq`: the natural transformation between the restricted functors whose
-  component at `E` is `θ_□(E)` of `P`;
-* `Restriction.theta_eq_thetaLift`: `θ_□` of the restriction is `thetaLift`;
-* `Restriction.theta_eq_of_app`: `θ_□` of the restriction equals any natural transformation `τ`
-  between the restricted functors whose components are those of `θ_□` of `P`.
+## Main definitions
 
-The point is the form: an equality of natural transformations for an abstract `P` can be
-instantiated at a pseudofunctor whose categories are expensive to unfold (the derived categories
-of AxiomMath, `FourierMukai/Mates/ThetaBaseChange.lean`) and specialised by `congrArg`, where the
-componentwise statement, restated in another spelling of the same terms, makes the kernel reduce
-the functors involved.
+* `PullPseudofunctor.Restriction.thetaLift R sq`: the natural transformation between the
+  restricted functors whose component at `E` is `θ_□(E)` of `P`.
 
-Nothing is assumed; Mathlib and `FourierMukai/Mates/Restrict.lean` only.  Non-vacuity: as for
-`Restriction` (`Restriction.top`).
+## Main results
+
+* `PullPseudofunctor.Restriction.theta_eq_thetaLift`: `θ_□` of the restriction is `thetaLift`.
+* `PullPseudofunctor.Restriction.theta_eq_of_app`: `θ_□` of the restriction equals any natural
+  transformation between the restricted functors whose components are those of `θ_□` of `P`.
+
+## References
+
+* [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
 noncomputable section
 
-namespace RelativeFM.Spaces.BaseChange.PullPseudofunctor.Restriction
+namespace RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction
 
-open CategoryTheory CategoryTheory.Functor RelativeFM.BaseChangeMates
+open CategoryTheory CategoryTheory.Functor
 
 universe v u v₁ u₁
 
@@ -70,4 +73,4 @@ theorem theta_eq_of_app (sq : CommSq p' q' q p)
     R.restrict.toPullPushData.theta sq = τ :=
   NatTrans.ext (funext fun E => ObjectProperty.hom_ext _ ((theta_app_hom R sq E).trans (h E)))
 
-end RelativeFM.Spaces.BaseChange.PullPseudofunctor.Restriction
+end RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction

@@ -113,7 +113,7 @@ theorem isEquivalence_of_isEquivalenceOn_perf_of_adjunction
   have hFc : ∀ A : (Dqc Y₁).FullSubcategory, SumUniverse.IsCompactAb.{u} A →
       SumUniverse.IsCompactAb.{u} (Φ.obj A) := fun A hA =>
     (isCompactAb_iff_perf hY₂qc hY₂qs _).2
-      ((DescentAscent.IsEquivalenceOn.fullyFaithfulOn h).choose A
+      (h.fullyFaithfulOn.choose A
         ((isCompactAb_iff_perf hY₁qc hY₁qs A).1 hA))
   have h' : IsEquivalenceOn (sumCompactObjects.{u} (Dqc Y₁).FullSubcategory)
       (sumCompactObjects.{u} (Dqc Y₂).FullSubcategory) Φ := by

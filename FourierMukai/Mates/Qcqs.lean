@@ -6,7 +6,7 @@ import FourierMukai.BaseChange.PullPush
 import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactSupport
 import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiCompact
 import FourierMukai.Duality.Basic
-import FourierMukai.Mates.Restrict
+import FourierMukai.CategoricalPreliminaries.Mates.Restrict
 
 /-!
 # GL26 Lemma 2.13: `Lf^* ⊣ Rf_*` on `D_qc` of quasi-compact quasi-separated algebraic spaces
@@ -65,7 +65,7 @@ manuscript.  For `P := dqcPullPushData hZ h08F4 h08FA`:
 As in the Stacks Project (0D6E) and in AxiomMath (`smallEtaleDerivedPushforwardCompIso`),
 `c_{f,g}` is *defined* as the conjugate of `d_{f,g}`, so the last row holds by construction and
 the content is that the conjugate composition law is coherent (`PullPseudofunctor.push_assoc`,
-…, `FourierMukai/BaseChange/OfPull.lean`).
+…, `FourierMukai/CategoricalPreliminaries/Mates/PullPseudofunctor.lean`).
 
 ## What is not rendered here
 

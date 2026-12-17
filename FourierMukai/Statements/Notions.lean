@@ -26,7 +26,8 @@ faithful / an equivalence on `D_qc`, on `D^b_coh`"), and the loci `fm(K)`, `FM(K
 **Definition 12.1** (`def:fm_locus`).
 
 Everything here is a *definition* built from AxiomMath/Stacks' definitions (modules of
-`scripts/axiommath/spaces-imports.txt`) and Mathlib; nothing is assumed and no AxiomMath
+`scripts/axiommath/spaces-imports.txt`) and Mathlib, except the lemma
+`IsEquivalenceOn.fullyFaithfulOn` relating two of them; nothing is assumed and no AxiomMath
 theorem is used.
 
 ## Dictionary
@@ -120,6 +121,12 @@ to an equivalence `P → Q`". -/
 def IsEquivalenceOn (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) : Prop :=
   ∃ h : ∀ X, P X → Q (F.obj X),
     (Q.lift (P.ι ⋙ F) fun X => h X.obj X.property).IsEquivalence
+
+/-- An equivalence `P → Q` induced by `F` is in particular fully faithful. -/
+theorem IsEquivalenceOn.fullyFaithfulOn {P : ObjectProperty C} {Q : ObjectProperty D}
+    {F : C ⥤ D} (hF : IsEquivalenceOn P Q F) : FullyFaithfulOn P Q F := by
+  obtain ⟨h, _⟩ := hF
+  exact ⟨h, inferInstance, inferInstance⟩
 
 /-- GL26's "fully faithful (resp. an equivalence)": `FullyFaithfulOn` for `equiv = false`,
 `IsEquivalenceOn` for `equiv = true`.  Used to state the two readings of a "resp." statement

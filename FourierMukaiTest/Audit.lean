@@ -110,6 +110,16 @@ open RelativeFM
 #print axioms RelativeFM.BaseChangeMates.AdjointTriple.ofIsAdjointTriple
 #print axioms RelativeFM.BaseChangeMates.AdjointTriple.existsUnique_isAdjointTriple_of_pull
 #print axioms RelativeFM.BaseChangeMates.AdjointTriple.existsUnique_isAdjointTriple_of_push
+-- The pullback pseudofunctor and its restrictions (`…/Mates/PullPseudofunctor.lean`,
+-- `…/Mates/Restrict.lean`, `…/Mates/RestrictTheta.lean`):
+#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.toPullPushData
+#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction.restrict
+#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction.theta_app_hom
+#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction.isIso_theta_iff
+#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction.thetaLift
+#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction.thetaLift_app_hom
+#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction.theta_eq_thetaLift
+#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction.theta_eq_of_app
 -- GL26 Remark C.5 (e) (`ForMathlib/CategoryTheory/Adjunction/FullyFaithful.lean`):
 #print axioms CategoryTheory.Adjunction.isIso_unit_iff_of_adjunction
 #print axioms CategoryTheory.Adjunction.isIso_counit_iff_of_adjunction

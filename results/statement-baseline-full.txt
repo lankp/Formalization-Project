@@ -3694,10 +3694,9 @@ RelativeFM.SpacesVerified.Section6.perfectLocusIsOpenStatement_unconditional : �
   {hS : B.Contains S} {X : AlgebraicGeometry.AlgebraicSpaces B S hS}
   {M M' : AlgebraicGeometry.Space.Modules B S hS X.obj ⋯} (e : M ≅ M'),
   RelativeFM.Spaces.coh X M → RelativeFM.Spaces.coh X M'
-@RelativeFM.SpacesVerified.Duality.dplusCoh_of_iso : ∀ {B : AlgebraicGeometry.BigFppfSite}
-  {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {X : AlgebraicGeometry.AlgebraicSpaces B S hS}
-  {K K' : RelativeFM.Spaces.D B S hS X} (e : K ≅ K'),
-  RelativeFM.Spaces.Coherence.DplusCoh X K → RelativeFM.Spaces.Coherence.DplusCoh X K'
+@RelativeFM.Spaces.Reflexive.dplusCoh_of_iso : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
+  {hS : B.Contains S} {X : AlgebraicGeometry.AlgebraicSpaces B S hS} {E F : RelativeFM.Spaces.D B S hS X} (e : E ≅ F),
+  RelativeFM.Spaces.Coherence.DplusCoh X E → RelativeFM.Spaces.Coherence.DplusCoh X F
 @RelativeFM.SpacesVerified.Duality.dplusCoh_representedDuality_iff : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (T : AlgebraicGeometry.BigFppfOver B S hS)
   [AlgebraicGeometry.IsLocallyNoetherian ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj T)]
@@ -6885,7 +6884,7 @@ RelativeFM.SpacesVerified.isRelativelyPerfect_of_isQuasiPerfect : ∀ (B : Algeb
  Classical.choice,
  Quot.sound]
 'RelativeFM.SpacesVerified.Duality.coh_of_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.SpacesVerified.Duality.dplusCoh_of_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RelativeFM.Spaces.Reflexive.dplusCoh_of_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RelativeFM.SpacesVerified.Duality.dplusCoh_representedDuality_iff' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]

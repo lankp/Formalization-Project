@@ -1,46 +1,45 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
 
 /-!
-# `PullPushData` from a pullback pseudofunctor and adjunctions
+# The pushforward pseudofunctor conjugate to a pullback pseudofunctor
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §7.2.
-The abstract setting `RelativeFM.BaseChangeMates.PullPushData` of GL26 §7.2 asks for two
-pseudofunctors `L(-)^*`, `R(-)_*`, adjunctions `Lf^* ⊣ Rf_*`, and the conjugacy of their structure
-isomorphisms (Lipman (3.6.2); GL26 Lemma 2.13, `lem:spacey_Lipman_Hashimoto`).  This file builds
-one from less: a pseudofunctor `L(-)^*` (values, composition and unit isomorphisms, associativity
-and the two unit laws) and adjunctions `Lf^* ⊣ Rf_*`.  The structure isomorphisms of `R(-)_*` are
-*defined* as the conjugates of those of `L(-)^*` (`R(f ≫ g)_* ≅ Rg_* Rf_*` is the conjugate of
-`L(f ≫ g)^* ≅ Lf^* Lg^*`, which is how the Stacks Project defines it, Stacks 0D6E, and how
-AxiomMath defines `AlgebraicGeometry.Space.smallEtaleDerivedPushforwardCompIso`, by uniqueness of
-adjoints); the pseudofunctor axioms of `R(-)_*` are then *proved* from those of `L(-)^*` by
-conjugation (Mathlib `conjugateEquiv_comp`, `conjugateEquiv_whiskerLeft`,
-`conjugateEquiv_whiskerRight`, `conjugateEquiv_associator_hom`, `conjugateEquiv_leftUnitor_hom`,
-`conjugateEquiv_rightUnitor_hom`), and the conjugacy fields `conj_comp`, `conj_id` hold by
-definition.
-
-So GL26 Lemma 2.13 (Lipman (3.6.2)) is not an input here: once `R(-)_*`'s composition law is the
-conjugate one, the two pseudofunctors are conjugate by construction, and the content of
-Lemma 2.13 that remains — that the conjugate composition law is coherent — is proved.
-
-Nothing is assumed; Mathlib and `FourierMukai/CategoricalPreliminaries/Mates/BaseChange.lean` only.
+A contravariant pseudofunctor `L(-)^*` on a category `S` (values, composition and unit
+isomorphisms, associativity and the two unit laws), with adjunctions `Lf^* ⊣ Rf_*`, determines the
+data `RelativeFM.BaseChangeMates.PullPushData` of [GL26, §7.2]: the structure isomorphisms of
+`R(-)_*` are *defined* as the conjugates of those of `L(-)^*` (`R(f ≫ g)_* ≅ Rg_* Rf_*` is the
+conjugate of `L(f ≫ g)^* ≅ Lf^* Lg^*`, as in Stacks 0D6E), and the pseudofunctor axioms of `R(-)_*`
+are *proved* from those of `L(-)^*` by conjugation (Mathlib's `conjugateEquiv_comp`,
+`conjugateEquiv_whiskerLeft`, `conjugateEquiv_whiskerRight`, `conjugateEquiv_associator_hom`,
+`conjugateEquiv_leftUnitor_hom`, `conjugateEquiv_rightUnitor_hom`).  The conjugacy of the two
+pseudofunctors ([GL26, Lemma 2.13], `lem:spacey_Lipman_Hashimoto`; Lipman (3.6.2)) then holds by
+construction.  The file uses Mathlib alone.
 
 ## Main definitions
 
-* `PullPseudofunctor S`: the input data.
+* `PullPseudofunctor S`: a pullback pseudofunctor with adjunctions.
 * `PullPseudofunctor.toPullPushData`: the resulting `PullPushData S`.
+
+## Main results
+
 * `PullPseudofunctor.push_assoc`, `push_id_comp`, `push_comp_id`: the pseudofunctor axioms of
   the conjugate composition law of `R(-)_*`.
+
+## References
+
+* [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
+* [Stacks Project, Tag 0D6E](https://stacks.math.columbia.edu/tag/0D6E)
 -/
 
 noncomputable section
 
-namespace RelativeFM.Spaces.BaseChange
+namespace RelativeFM.BaseChangeMates
 
-open CategoryTheory CategoryTheory.Functor RelativeFM.BaseChangeMates
+open CategoryTheory CategoryTheory.Functor
 
 universe v u v₁ u₁
 
@@ -220,4 +219,4 @@ lemma toPullPushData_pushComp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
 
 end PullPseudofunctor
 
-end RelativeFM.Spaces.BaseChange
+end RelativeFM.BaseChangeMates

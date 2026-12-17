@@ -4,12 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
 import FourierMukai.Reflexivity.Basic
-import FourierMukai.Reflexivity.QcBridge
-import FourierMukai.Duality.ProperShriek
-import FourierMukai.RelativelyQuasiPerfect.Bounded
-import FourierMukai.BaseChange.Properness.PreservesPerfect
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStructureSheaf
-import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
+import FourierMukai.Reflexivity.DplusCoh
 import FourierMukai.Duality.EtaleShriek
 import StacksFrontier.AlgebraicGeometry.Duality.CompactlySupportedCohomology.LowerShriekAdjunction
 import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedRightAdjointDuality
@@ -42,7 +37,6 @@ Nothing is assumed: every input is an AxiomMath theorem.
 ## Main results
 
 * `derivedCategoryBPlus_twistedInverseImage_of_isProper`: Stacks 0AU1 for a proper morphism.
-* `dplusCoh_of_iso`: `D^+_coh` is closed under isomorphisms.
 * `isZero_representedZariskiPullback_iff`: `ε^*` (the comparison of the Zariski topos of the scheme
   `T₀` with the small étale topos of `h_T`) kills a …
 * `coh_iff_isCoherent`: `coh X` (quasi-coherent and coherent on the small étale site) is AxiomMath's
@@ -93,17 +87,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- `D^+_coh` is closed under isomorphisms. -/
-theorem dplusCoh_of_iso {X : AlgebraicSpaces B S hS} {K K' : Spaces.D B S hS X} (e : K ≅ K')
-    (h : Spaces.Coherence.DplusCoh X K) : Spaces.Coherence.DplusCoh X K' := by
-  refine ⟨⟨h.1.choose, fun n hn => ?_⟩, fun n => ?_⟩
-  · exact (h.1.choose_spec n hn).of_iso ((DerivedCategory.homologyFunctor
-      (AlgebraicGeometry.Space.Modules.{u, u} B S hS X.1 X.2) n).mapIso e).symm
-  · let e' := (DerivedCategory.homologyFunctor
-      (AlgebraicGeometry.Space.Modules.{u, u} B S hS X.1 X.2) n).mapIso e
-    exact ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso e' (h.2 n).1,
-      Stacks.SheafOfModules.isCoherentOnSite_of_iso e' (h.2 n).2⟩
 
 end SpacesIso
 
@@ -256,7 +239,7 @@ theorem dplusCoh_representedRightAdjoint (hZ : B.Contains (⊤_ Scheme.{u}))
   have hM : DerivedCategoryB.derivedCategoryBPlus
       (fun N : ((BigFppfOver.toScheme B S hS).obj T).Modules ↦ _root_.SheafOfModules.IsCoherent N)
       M.obj :=
-    (dplusCoh_representedDuality_iff T M).1 (dplusCoh_of_iso
+    (dplusCoh_representedDuality_iff T M).1 (Spaces.Reflexive.dplusCoh_of_iso
       ((ObjectProperty.ι _).mapIso (eqT.counitIso.app E)).symm hE)
   have ha := derivedCategoryBPlus_twistedInverseImage_of_isProper
     ((BigFppfOver.toScheme B S hS).map g) M hM
@@ -268,7 +251,7 @@ theorem dplusCoh_representedRightAdjoint (hZ : B.Contains (⊤_ Scheme.{u}))
     (representedSpaceMap_isQuasiSeparated hZ g hXqs)).rightAdjoint
   let e :=
     (representedRightAdjointIso hZ g hXqc hXqs hYqc hYqs).app M ≪≫ R.mapIso (eqT.counitIso.app E)
-  exact dplusCoh_of_iso ((ObjectProperty.ι _).mapIso e) h1
+  exact Spaces.Reflexive.dplusCoh_of_iso ((ObjectProperty.ι _).mapIso e) h1
 
 end Transfer
 

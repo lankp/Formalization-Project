@@ -3,12 +3,6 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukaiSpaces
-import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ConstructibleComplexes.CanonicalDerivedTensorGeneral.Existence
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.DatumUniquenessCommShift
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ExistenceToTensorCommShift
-import StacksFrontier.Homology.Tor.DerivedTensorComparisonCommShift
-import StacksFrontier.Homology.Tor.DerivedTensorDatumUniquenessAssociator
-import StacksFrontier.Homology.Tor.DerivedTensorDatumUniquenessCommShift
 
 /-!
 # Axiom audit of the algebraic-space layer
@@ -120,8 +114,6 @@ open RelativeFM.Spaces
 -- The supported Stacks 0GFI and GL26 Lemma A.9's preferred-class clause for general supports
 -- (`FourierMukai/AlgebraicSpace/Supported/Koszul.lean`, `Detecting.lean`,
 -- `Preferred.lean`)
--- Base change over algebraic spaces (`FourierMukai/BaseChange/`)
-#print axioms RelativeFM.Spaces.BaseChange.PullPseudofunctor.toPullPushData
 -- LP26 §5 over algebraic spaces (`FourierMukai/WeakApproximability/AlgebraicSpace/`)
 -- LP26 Lemma 5.9 over algebraic spaces
 -- (`FourierMukai/WeakApproximability/AlgebraicSpace/PseudoCoherent.lean`)
@@ -194,9 +186,6 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.AppendixA.ge_one_iff_of_le_zero_eq_coprod
 -- GL26 Proposition 5.6, Lemmas 5.13, 5.14 (`FourierMukai/RelativelyQuasiPerfect/`)
 -- GL26 Lemma 2.13 and Lemmas 7.19, 7.20, 7.21 over algebraic spaces (`FourierMukai/Mates/`)
-#print axioms RelativeFM.Spaces.BaseChange.PullPseudofunctor.Restriction.restrict
-#print axioms RelativeFM.Spaces.BaseChange.PullPseudofunctor.Restriction.theta_app_hom
-#print axioms RelativeFM.Spaces.BaseChange.PullPseudofunctor.Restriction.isIso_theta_iff
 -- GL26 Lemma 7.20 (1) ⟹ (3), pieces (`FourierMukai/Mates/`)
 #print axioms RelativeFM.BaseChangeMates.PullPushData.theta_vert_comp_app
 #print axioms RelativeFM.BaseChangeMates.PullPushData.isIso_theta_vert_comp_app
@@ -306,11 +295,6 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Elliptic.res_distinguished
 #print axioms RelativeFM.Spaces.Elliptic.isEquivalence_resFunctor_of_twist
 
--- GL26 Lemma-Definition 7.13: θ_□ is AxiomMath's base change map (Stacks 07A7), on D(𝒪) and on D_qc
-#print axioms RelativeFM.Spaces.BaseChange.PullPseudofunctor.Restriction.thetaLift
-#print axioms RelativeFM.Spaces.BaseChange.PullPseudofunctor.Restriction.thetaLift_app_hom
-#print axioms RelativeFM.Spaces.BaseChange.PullPseudofunctor.Restriction.theta_eq_thetaLift
-#print axioms RelativeFM.Spaces.BaseChange.PullPseudofunctor.Restriction.theta_eq_of_app
 -- GL26 Proposition 5.12, naturality in `G`
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.internalHomStrength_naturality_right
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.comparison_naturality_right
@@ -318,10 +302,6 @@ open RelativeFM.Spaces
 -- AxiomMath, the canonical map of Stacks 06YU commutes with the shifts in each variable
 #print axioms CochainComplex.KFlatBifunctor.toTensorSecond_commShift
 #print axioms CochainComplex.KFlatBifunctor.toTensorFirst_commShift
-#print axioms Stacks.DerivedTensor.RingedSite.derivedTensorProductConstruction_toTensorCommShift₂
-#print axioms Stacks.DerivedTensor.RingedSite.canonicalDerivedTensorProduct_toTensorCommShift₂
-#print axioms Stacks.SheafOfModules.FreeSections.existsKFlatLeftRes
-#print axioms Stacks.SheafOfModules.FreeSections.derivedTensorProduct_toTensorCommShift₂
 #print axioms RelativeFM.Spaces.Supported.genCoaisle
 #print axioms RelativeFM.Spaces.Supported.DetectsBelowUniformly
 #print axioms RelativeFM.Spaces.Supported.eq_zero_of_shift
@@ -367,15 +347,8 @@ open RelativeFM.Spaces
 -- AxiomMath, the derived tensor data: the compatibility with shifts and its transports
 #print axioms CategoryTheory.Localization.commShift₂Int_of_lifting₂
 #print axioms Stacks.SheafOfModules.toTensorCurried_commShift₂Int
-#print axioms Stacks.SheafOfModules.toTensorCurriedGeneral_commShift₂Int
-#print axioms CategoryTheory.NatTrans.commShift₂Int_of_comp_eq
-#print axioms Stacks.SheafOfModules.DerivedTensorProduct.tensorIso_hom_commShift₂Int
-#print axioms Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.tensorIso_hom_commShift₂Int
 #print axioms CochainComplex.DerivedTensor.comparison_commShift_left_of_iso
 #print axioms CochainComplex.DerivedTensor.comparison_commShift_right_of_iso
-#print axioms CochainComplex.DerivedTensor.comparisonCommShift_canonicalDerivedTensorProduct
-#print axioms CochainComplex.DerivedTensor.DerivedTensorProduct.tensorIso_hom_app_app_comp_derivedAssociatorIso
-#print axioms CochainComplex.DerivedTensor.DerivedTensorProduct.tensorIso_hom_commShift₂Int
 #print axioms RelativeFM.Spaces.Points.exists_isClosedPt_mem_closure
 -- Neeman's weak approximability in the affine and scheme models of `FourierMukai/Scheme/`
 #print axioms RelativeFM.OpenClosedCompletionW3.tStructureEquivalent_of_inPreferredClass

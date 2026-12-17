@@ -5,7 +5,6 @@ Authors: Pat Lank
 -/
 
 import FourierMukai.CategoricalPreliminaries.Defs
-import FourierMukai.BaseChange.OfPull
 import FourierMukai.CategoricalPreliminaries.CellApproximation
 import FourierMukai.CategoricalPreliminaries.CompactAdjunction
 import FourierMukai.CategoricalPreliminaries.CompactGeneration
@@ -24,6 +23,9 @@ import FourierMukai.CategoricalPreliminaries.Mates.Bicategory
 import FourierMukai.CategoricalPreliminaries.Mates.Calculus
 import FourierMukai.CategoricalPreliminaries.Mates.Double
 import FourierMukai.CategoricalPreliminaries.Mates.NonInvertibleMate
+import FourierMukai.CategoricalPreliminaries.Mates.PullPseudofunctor
+import FourierMukai.CategoricalPreliminaries.Mates.Restrict
+import FourierMukai.CategoricalPreliminaries.Mates.RestrictTheta
 import FourierMukai.CategoricalPreliminaries.Thickness
 import FourierMukai.CategoricalPreliminaries.Triangulated
 import FourierMukai.CategoricalPreliminaries.TwoCategory.Transadjunction

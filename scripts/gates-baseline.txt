@@ -102,7 +102,6 @@ header	FourierMukai/BaseChange/Discharge.lean	1
 header	FourierMukai/BaseChange/Inputs.lean	1
 header	FourierMukai/BaseChange/MorphismOfAdjoints.lean	1
 header	FourierMukai/BaseChange/MorphismOfAdjointsDischarge.lean	1
-header	FourierMukai/BaseChange/OfPull.lean	1
 header	FourierMukai/BaseChange/Properness/Coaisle.lean	1
 header	FourierMukai/BaseChange/Properness/CoherentTestObjects.lean	1
 header	FourierMukai/BaseChange/Properness/CoherentTestObjectsDischarge.lean	1
@@ -289,8 +288,6 @@ header	FourierMukai/Mates/MonoidalPull.lean	1
 header	FourierMukai/Mates/MonoidalRestrict.lean	1
 header	FourierMukai/Mates/NonVacuity.lean	1
 header	FourierMukai/Mates/Qcqs.lean	1
-header	FourierMukai/Mates/Restrict.lean	1
-header	FourierMukai/Mates/RestrictTheta.lean	1
 header	FourierMukai/Mates/ShiftLemmas.lean	1
 header	FourierMukai/Mates/ShiftRestrict.lean	1
 header	FourierMukai/Mates/SplitUnit.lean	1
@@ -581,7 +578,6 @@ warning:module-system-import	FourierMukai/PreferredEquivalence/GluingStandard.le
 warning:module-system-import	FourierMukai/RelativelyQuasiPerfect/TensorComparison.lean	1
 warning:module-system-import	FourierMukai/Scheme/Affine.lean	2
 warning:module-system-import	FourierMukai/Scheme/AffineCompactness.lean	2
-warning:module-system-import	FourierMukai/Scheme/AffineCoproducts.lean	1
 warning:module-system-import	FourierMukai/Scheme/AffineKoszulGenerator.lean	1
 warning:module-system-import	FourierMukai/Scheme/AffineMain.lean	2
 warning:module-system-import	FourierMukai/Scheme/AffineSpaltenstein.lean	2

@@ -128,7 +128,7 @@ The maintainer's answers to the questions the survey raised.  The manuscript sta
   the first tags of the form `@[paper GL26 "10.4"]`.  Rmk 7.5 (2) and Rmk 10.6 (a) are the same
   claim: one declaration with two tags.
 * **Tiers of existing modules.**  `FourierMukai/Mates/ThetaPasting.lean`,
-  `FourierMukai/Mates/BetaPasting.lean` and `FourierMukai/BaseChange/OfPull.lean` import only
+  `FourierMukai/Mates/BetaPasting.lean` and `FourierMukai/CategoricalPreliminaries/Mates/PullPseudofunctor.lean` import only
   Mathlib-tier modules but are imported by `FourierMukaiSpaces.lean`.
 * **Mathlib first.**  Mathlib has adjoint pairs of pseudofunctors as pseudofunctors into `Adj Cat`
   (with `AlgebraicGeometry.Scheme.Modules.pseudofunctor`); Rmk 7.23 (1)–(4) should be stated on
@@ -1209,7 +1209,7 @@ grep.  Tiers of FourierMukai modules are those of the root files that import the
 Two general observations first:
 
 * **Tier anomaly.** `FourierMukai/Mates/ThetaPasting.lean`, `FourierMukai/Mates/BetaPasting.lean`
-  and `FourierMukai/BaseChange/OfPull.lean` import only Mathlib-tier modules
+  and `FourierMukai/CategoricalPreliminaries/Mates/PullPseudofunctor.lean` import only Mathlib-tier modules
   (`CategoricalPreliminaries.Mates.BaseChange`, `CategoricalPreliminaries.Thickness`), but are
   imported by `FourierMukaiSpaces.lean`.  Their content (the abstract `PullPushData` results) fits
   the Mathlib tier; AGENTS.md ("Tiers": imported by the root of the lowest tier it fits) says they
@@ -1228,7 +1228,7 @@ Two general observations first:
   `leftAdjointCompIso_assoc`, `leftAdjointCompIso_comp_id`, `leftAdjointCompIso_id_comp`
   (`Mathlib/CategoryTheory/Adjunction/CompositionIso.lean`) transfer pseudofunctor structure from
   right adjoints to left adjoints by conjugation (the dual of the library's
-  `FourierMukai/BaseChange/OfPull.lean`).  Hard rule 5 ("Mathlib first") is relevant to items
+  `FourierMukai/CategoricalPreliminaries/Mates/PullPseudofunctor.lean`).  Hard rule 5 ("Mathlib first") is relevant to items
   7.23(1)–(4).
 
 ---
@@ -1472,7 +1472,7 @@ A library theorem carrying the tag.  Two routes:
 * (b) restate 0E5E for `upperTimesBeta` in the third tier by rewriting with
   `upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap`; requires identifying the
   library's composite-right-adjoint iso (conjugate of `dqcPullPushData.pushComp`, defined in
-  `FourierMukai/BaseChange/OfPull.lean` as a conjugate) with AxiomMath's
+  `FourierMukai/CategoricalPreliminaries/Mates/PullPseudofunctor.lean` as a conjugate) with AxiomMath's
   `rightAdjointCompIso`/`quasicoherentDerivedPushforwardCompIso`; ~50–90 lines.
 
 #### 4. Tier
@@ -1500,8 +1500,8 @@ For a category `S`, a pair `(^*, _*)` of a contravariant and a covariant pseudof
 #### 2. Existing declarations
 * `RelativeFM.BaseChangeMates.PullPushData` (`FourierMukai/CategoricalPreliminaries/Mates/BaseChange.lean`):
   exactly (3.6.7)(d)(i)–(iii) in the conjugacy form (fields `adj`, `conj_comp`, `conj_id`; its
-  docstrings cite Lipman (3.6.2)).  Builder `RelativeFM.Spaces.BaseChange.PullPseudofunctor.toPullPushData`
-  (`FourierMukai/BaseChange/OfPull.lean`).
+  docstrings cite Lipman (3.6.2)).  Builder `RelativeFM.BaseChangeMates.PullPseudofunctor.toPullPushData`
+  (`FourierMukai/CategoricalPreliminaries/Mates/PullPseudofunctor.lean`).
 * Mathlib: `Pseudofunctor (LocallyDiscrete Sᵒᵖ) (Adj Cat)` is the same notion (see the general
   observation above).
 * Lemma 7.4 (2),(3): `RelativeFM.mate_eq_tfae`, `RelativeFM.mate_eq_iff_counitSquare`,
@@ -1584,9 +1584,9 @@ algebraic spaces (Lemma 2.13).  Genuine assertions: the existence/uniqueness the
 instances (the scheme instance is a cited fact).
 
 #### 2. Existing declarations
-* Existence of the `_*` structure from `^*`: `RelativeFM.Spaces.BaseChange.PullPseudofunctor`,
+* Existence of the `_*` structure from `^*`: `RelativeFM.BaseChangeMates.PullPseudofunctor`,
   `PullPseudofunctor.toPullPushData`, `PullPseudofunctor.push_assoc`, `push_id_comp`,
-  `push_comp_id` (`FourierMukai/BaseChange/OfPull.lean`; Mathlib-only content, rooted in the
+  `push_comp_id` (`FourierMukai/CategoricalPreliminaries/Mates/PullPseudofunctor.lean`; Mathlib-only content, rooted in the
   second tier): defines the push structure isomorphisms as conjugates and proves coherence.
   This is Lipman (3.6.8.1) for one pair.
 * Mathlib: `Adjunction.leftAdjointCompIso`, `leftAdjointIdIso`, `leftAdjointCompIso_assoc`,

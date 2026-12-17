@@ -3,7 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.OfPull
+import FourierMukai.CategoricalPreliminaries.Mates.PullPseudofunctor
 import FourierMukai.CategoricalPreliminaries.Mates.AdjointTriple
 
 /-!
@@ -41,7 +41,7 @@ are the conjugates of the given ones, and their pseudofunctor axioms follow by c
 
 ## Implementation notes
 
-The direction from `^*` to `_*` is `RelativeFM.Spaces.BaseChange.PullPseudofunctor.toPullPushData`;
+The direction from `^*` to `_*` is `RelativeFM.BaseChangeMates.PullPseudofunctor.toPullPushData`;
 `AdjointTriple.ofPull` starts from it.
 
 ## References
@@ -376,7 +376,7 @@ set_option linter.checkUnivs false in
 `obj`, `pull`, `push`, `cross`, `adj`, `adjCross`, `pullId`, `pullComp` are the given ones; the
 structure isomorphisms of `_*` and `^×` are the conjugates of those of `^*` and `_*`.  It is
 reducible so that the lemmas of `ofPullPushData` and `PullPseudofunctor.toPullPushData` apply. -/
-abbrev ofPull (P : Spaces.BaseChange.PullPseudofunctor.{v, u, v₁, u₁} S)
+abbrev ofPull (P : PullPseudofunctor.{v, u, v₁, u₁} S)
     (cross : ∀ {X Y : S}, (X ⟶ Y) → P.obj Y ⥤ P.obj X)
     (adjCross : ∀ {X Y : S} (f : X ⟶ Y), P.push f ⊣ cross f) : AdjointTriple.{v, u, v₁, u₁} S :=
   ofPullPushData P.toPullPushData cross adjCross
@@ -481,7 +481,7 @@ $(^{\ast},\, _{\ast},\, ^{\times})$.  Indeed, this is a straight application of 
 [Lipman, (3.6.8.1) and its dual]." -/
 @[paper GL26 "rem:abstract_nonsense_for_base_change3" "from ^*"]
 theorem existsUnique_isAdjointTriple_of_pull
-    (P : Spaces.BaseChange.PullPseudofunctor.{v, u, v₁, u₁} S)
+    (P : PullPseudofunctor.{v, u, v₁, u₁} S)
     (cross : ∀ {X Y : S}, (X ⟶ Y) → P.obj Y ⥤ P.obj X)
     (adjCross : ∀ {X Y : S} (f : X ⟶ Y), P.push f ⊣ cross f) :
     ∃! d : (∀ X : S, P.push (𝟙 X) ≅ 𝟭 (P.obj X)) ×
@@ -574,7 +574,7 @@ variable (S) (C : Type u₁) [Category.{v₁} C]
 constant pseudofunctor `^*` with all adjunctions `Adjunction.id`, and recovers the composition
 isomorphisms of `_*` of `constAdjointTriple`. -/
 example {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    let P : Spaces.BaseChange.PullPseudofunctor.{v, u, v₁, u₁} S :=
+    let P : PullPseudofunctor.{v, u, v₁, u₁} S :=
       { obj _ := C
         pull _ := 𝟭 C
         push _ := 𝟭 C

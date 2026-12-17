@@ -121,12 +121,6 @@ theorem FullyFaithfulOn.mono {P P' : ObjectProperty C} {Q Q' : ObjectProperty D}
   fullyFaithfulOn_of_bijective h fun _ _ hX hY =>
     FullyFaithfulOn.map_bijective hF (hP _ hX) (hP _ hY)
 
-/-- An equivalence `P → Q` induced by `F` is in particular fully faithful. -/
-theorem IsEquivalenceOn.fullyFaithfulOn {P : ObjectProperty C} {Q : ObjectProperty D}
-    {F : C ⥤ D} (hF : IsEquivalenceOn P Q F) : FullyFaithfulOn P Q F := by
-  obtain ⟨h, _⟩ := hF
-  exact ⟨h, inferInstance, inferInstance⟩
-
 /-- If `F` induces an equivalence `P → Q`, every object of `Q` is isomorphic to `F A` for some
 `A` in `P`. -/
 theorem IsEquivalenceOn.exists_iso {P : ObjectProperty C} {Q : ObjectProperty D} {F : C ⥤ D}
@@ -159,7 +153,7 @@ whose image meets every isomorphism class of `Q`. -/
 theorem isEquivalenceOn_iff {P : ObjectProperty C} {Q : ObjectProperty D} {F : C ⥤ D} :
     IsEquivalenceOn P Q F ↔
       FullyFaithfulOn P Q F ∧ ∀ Y, Q Y → ∃ X, P X ∧ Nonempty (Y ≅ F.obj X) :=
-  ⟨fun hF => ⟨IsEquivalenceOn.fullyFaithfulOn hF, fun _ hY => IsEquivalenceOn.exists_iso hF hY⟩,
+  ⟨fun hF => ⟨hF.fullyFaithfulOn, fun _ hY => IsEquivalenceOn.exists_iso hF hY⟩,
     fun ⟨h, hes⟩ => isEquivalenceOn_of_fullyFaithfulOn h hes⟩
 
 /-- On properties satisfied by every object, "fully faithful on `P → Q`" is "fully faithful". -/
@@ -436,9 +430,9 @@ theorem isIso_unit_counit_of_isEquivalenceOn
     (hF : IsEquivalenceOn Q Q' F) {G₁ : C} (hG₁c : SumUniverse.IsCompactAb.{w} G₁)
     (hG₁ : IsPaperGenerator G₁) :
     IsIso adj.unit ∧ ∀ Y, Q' Y → IsIso (adj.counit.app Y) := by
-  have hff := (fullyFaithful_tfae adj hFc Q Q' hQ (IsEquivalenceOn.fullyFaithfulOn hF).choose hG₁c
+  have hff := (fullyFaithful_tfae adj hFc Q Q' hQ (hF.fullyFaithfulOn).choose hG₁c
     hG₁).out 2 4
-  have hη : IsIso (adj.unit.app G₁) := hff.1 (IsEquivalenceOn.fullyFaithfulOn hF)
+  have hη : IsIso (adj.unit.app G₁) := hff.1 (hF.fullyFaithfulOn)
   have := preservesCoproducts_of_compact adj hG₁c hG₁ hFc
   have hu := isIso_unit_of_generator adj hG₁c hG₁ hη
   refine ⟨hu, fun Y hY => ?_⟩

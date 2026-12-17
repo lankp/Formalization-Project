@@ -3,7 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.AlgebraicSpace.Functors
-import FourierMukai.BaseChange.OfPull
+import FourierMukai.CategoricalPreliminaries.Mates.PullPseudofunctor
 
 /-!
 # Derived pullback and direct image of algebraic spaces as an adjoint pair of pseudofunctors
@@ -38,7 +38,7 @@ the results of §7.2 are stated as printed (`FourierMukai/Mates/BaseChangeMorphi
   here from the other two (`canonical_iso_comp_id`);
 * `pushComp f g : R(f ≫ g)_* ≅ Rg_* Rf_*` and `pushId`: the conjugates (Stacks 0D6E, uniqueness of
   adjoints), with their pseudofunctor axioms proved by conjugation
-  (`FourierMukai/BaseChange/OfPull.lean`).
+  (`FourierMukai/CategoricalPreliminaries/Mates/PullPseudofunctor.lean`).
 
 So **no input** is used, Stacks or otherwise: the conjugacy of the pseudofunctoriality
 isomorphisms (Lipman (3.6.2), GL26 Lemma 2.13 `lem:spacey_Lipman_Hashimoto`) is proved here for
@@ -47,7 +47,7 @@ algebraic spaces.
 * GL26 §7.2 works on `D_qc`; here the functors are on all of `D(𝒪_X)`: they restrict to `D_qc`
   (Stacks 08F4; for `Rf_*`, 08FA for `f` qcqs).  `R(-)_*` does not preserve `D_qc` for every
   morphism, which is why `PullPushData`, which wants `push f` for every `f`, is built on
-  `D(𝒪_X)`; the restriction is `FourierMukai/Mates/Restrict.lean`.
+  `D(𝒪_X)`; the restriction is `FourierMukai/CategoricalPreliminaries/Mates/Restrict.lean`.
 * `pushComp` is the conjugate of AxiomMath's canonical 0D6D isomorphism, built exactly as AxiomMath
   builds `AlgebraicGeometry.Space.smallEtaleDerivedPushforwardCompIso`; the latter is built from
   a second spelling of 0D6D (`smallEtaleDerivedPullbackCompIso`, `SmallEtaleDerivedBaseChange.lean`)

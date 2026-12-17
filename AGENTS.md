@@ -60,8 +60,8 @@ the wrong strategy.
 8. **AxiomMath's files are edited only to correct them.**  A file of `StacksProject/` changes
    only in a task whose brief names it, to make a definition or statement say what the Stacks
    Project says, with the repairs its dependents need.  Each change is a row of
-   `results/AXIOMMATH_EDITS.md` and is offered upstream; merges of `upstream`, done only by the
-   orchestrator, keep it until upstream has it.
+   `results/AXIOMMATH_EDITS.md`; merges of `upstream`, done only by the orchestrator, keep it
+   until upstream has it.
 9. **No secrets.**  No token, key or password, and nothing about the maintainer's accounts, is
    committed.
 

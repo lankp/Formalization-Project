@@ -54,7 +54,7 @@ theorem isEquivalenceOn_inf {P : ObjectProperty C} {Q : ObjectProperty D} {F : C
     (hF : IsEquivalenceOn P Q F) (I : ObjectProperty C) (J : ObjectProperty D)
     [J.IsClosedUnderIsomorphisms] (hIJ : ∀ X, P X → (I X ↔ J (F.obj X))) :
     IsEquivalenceOn (fun X => P X ∧ I X) (fun Y => Q Y ∧ J Y) F := by
-  have hff := DescentAscent.IsEquivalenceOn.fullyFaithfulOn hF
+  have hff := hF.fullyFaithfulOn
   refine isEquivalenceOn_of_fullyFaithfulOn
     (FullyFaithfulOn.mono hff (fun _ h => h.1) fun X hX =>
       ⟨hff.choose X hX.1, (hIJ X hX.1).1 hX.2⟩) fun Y hY => ?_
@@ -129,7 +129,7 @@ variable {P : ObjectProperty C} {Q : ObjectProperty D} {F : C ⥤ D} [F.CommShif
 relative to `P`, `Q`. -/
 theorem homBoundedBelow_iff (hF : IsEquivalenceOn P Q F) (hP : ∀ G (t : ℤ), P G → P (G⟦t⟧))
     {X : C} (hX : P X) : homBoundedBelow P X ↔ homBoundedBelow Q (F.obj X) := by
-  have hff := DescentAscent.IsEquivalenceOn.fullyFaithfulOn hF
+  have hff := hF.fullyFaithfulOn
   constructor
   · intro h G' hG'
     obtain ⟨G, hG, ⟨e⟩⟩ := DescentAscent.IsEquivalenceOn.exists_iso hF hG'
@@ -145,7 +145,7 @@ theorem homBoundedBelow_iff (hF : IsEquivalenceOn P Q F) (hP : ∀ G (t : ℤ), 
 relative to `P`, `Q`. -/
 theorem homologicallyFinite_iff (hF : IsEquivalenceOn P Q F) (hP : ∀ G (t : ℤ), P G → P (G⟦t⟧))
     {E : C} (hE : P E) : homologicallyFinite P E ↔ homologicallyFinite Q (F.obj E) := by
-  have hff := DescentAscent.IsEquivalenceOn.fullyFaithfulOn hF
+  have hff := hF.fullyFaithfulOn
   constructor
   · intro h X' hX'
     obtain ⟨X, hX, ⟨e⟩⟩ := DescentAscent.IsEquivalenceOn.exists_iso hF hX'

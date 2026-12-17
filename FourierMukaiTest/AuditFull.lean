@@ -4,6 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukaiFull
+import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ConstructibleComplexes.CanonicalDerivedTensorGeneral.Existence
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.DatumUniquenessCommShift
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.ExistenceToTensorCommShift
+import StacksFrontier.Homology.Tor.DerivedTensorComparisonCommShift
+import StacksFrontier.Homology.Tor.DerivedTensorDatumUniquenessAssociator
+import StacksFrontier.Homology.Tor.DerivedTensorDatumUniquenessCommShift
 
 /-!
 # Axiom audit of the modules of `FourierMukaiFull`
@@ -1262,7 +1268,6 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.SpacesVerified.Duality.coh_iff_isCoherent
 #print axioms RelativeFM.SpacesVerified.Duality.coh_representedZariskiPullback_iff
 #print axioms RelativeFM.SpacesVerified.Duality.coh_of_iso
-#print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_of_iso
 #print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_representedDuality_iff
 #print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_representedRightAdjoint
 #print axioms RelativeFM.SpacesVerified.Duality.exists_affine_surjective_chart
@@ -1313,3 +1318,17 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.Openness.AreFourierMukaiPartners.symm
 #print axioms RelativeFM.Spaces.Openness.AreFourierMukaiPartners.trans
 #print axioms RelativeFM.Spaces.Openness.equivalence_areFourierMukaiPartners
+-- AxiomMath, the derived tensor product of Stacks 06YU over ringed sites and of complexes:
+-- the compatibility of the canonical map with the shifts, the uniqueness of the datum
+-- (with shifts and associator)
+#print axioms Stacks.DerivedTensor.RingedSite.derivedTensorProductConstruction_toTensorCommShift₂
+#print axioms Stacks.DerivedTensor.RingedSite.canonicalDerivedTensorProduct_toTensorCommShift₂
+#print axioms Stacks.SheafOfModules.FreeSections.existsKFlatLeftRes
+#print axioms Stacks.SheafOfModules.FreeSections.derivedTensorProduct_toTensorCommShift₂
+#print axioms Stacks.SheafOfModules.toTensorCurriedGeneral_commShift₂Int
+#print axioms CategoryTheory.NatTrans.commShift₂Int_of_comp_eq
+#print axioms Stacks.SheafOfModules.DerivedTensorProduct.tensorIso_hom_commShift₂Int
+#print axioms Stacks.DerivedTensor.RingedSite.DerivedTensorProduct.tensorIso_hom_commShift₂Int
+#print axioms CochainComplex.DerivedTensor.comparisonCommShift_canonicalDerivedTensorProduct
+#print axioms CochainComplex.DerivedTensor.DerivedTensorProduct.tensorIso_hom_app_app_comp_derivedAssociatorIso
+#print axioms CochainComplex.DerivedTensor.DerivedTensorProduct.tensorIso_hom_commShift₂Int

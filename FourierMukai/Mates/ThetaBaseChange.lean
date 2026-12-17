@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.BaseChange.ThetaSquare
 import FourierMukai.Mates.BaseChange
-import FourierMukai.Mates.RestrictTheta
+import FourierMukai.CategoricalPreliminaries.Mates.RestrictTheta
 
 /-!
 # `θ_□` of GL26 Lemma 2.13 is AxiomMath's base change map on `D_qc`
@@ -57,7 +57,7 @@ does not terminate in practice for AxiomMath's derived categories.  Hence:
 
 * the identifications are equalities of natural transformations whose two sides have syntactically
   the same type (the functors of `dqcPullPushData`), proved by instantiating lemmas about an
-  abstract `PullPseudofunctor` (`FourierMukai/Mates/RestrictTheta.lean`);
+  abstract `PullPseudofunctor` (`FourierMukai/CategoricalPreliminaries/Mates/RestrictTheta.lean`);
 * the componentwise statements are their images under `fun t ↦ (t.app E).hom`, and their
   right-hand sides are closed AxiomMath terms applied to `E.obj`;
 * in `dqcPullPushData_theta_app_hom` the object of `D(𝒪_X)` under `E` is written with the property
@@ -82,7 +82,7 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeomet
 
 namespace RelativeFM.Spaces.Mates
 
-open RelativeFM.Spaces.BaseChange RelativeFM.Spaces.BaseChange.PullPseudofunctor
+open RelativeFM.Spaces.BaseChange RelativeFM.BaseChangeMates.PullPseudofunctor
 
 universe u
 

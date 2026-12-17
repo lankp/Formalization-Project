@@ -14,8 +14,7 @@ satisfiable.
 Proved here **with no input**:
 
 * `FullyFaithfulOn`, `IsEquivalenceOn` (hence `FFOrEquivOn`) hold for the identity functor on
-  any full subcategory (`isEquivalenceOn_id`, `fullyFaithfulOn_id`), and an equivalence on
-  `P → Q` is fully faithful on `P → Q` (`IsEquivalenceOn.fullyFaithfulOn`);
+  any full subcategory (`isEquivalenceOn_id`, `fullyFaithfulOn_id`);
 * every point of `|X|` has a representative (`Representative.exists_represents`);
 * an identity morphism is quasi-affine (`isQuasiAffineHom_id`);
 * a zero kernel lies in `D_qc` and `D^b_coh`, is pseudocoherent and relatively perfect over
@@ -62,12 +61,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 section Categorical
 
 variable {C : Type*} [Category* C] {D : Type*} [Category* D]
-
-/-- An equivalence on `P → Q` is fully faithful on `P → Q`. -/
-theorem IsEquivalenceOn.fullyFaithfulOn {P : ObjectProperty C} {Q : ObjectProperty D}
-    {F : C ⥤ D} (h : IsEquivalenceOn P Q F) : FullyFaithfulOn P Q F := by
-  obtain ⟨hPQ, hF⟩ := h
-  exact ⟨hPQ, inferInstance, inferInstance⟩
 
 /-- **Non-vacuity of `IsEquivalenceOn`**: the identity functor restricts to an equivalence on
 every full subcategory (the induced functor is the identity of `P.FullSubcategory`). -/

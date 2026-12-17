@@ -186,7 +186,7 @@ theorem dplusCoh_pull_chart_upperShriek {Y' : AlgebraicSpaces B S hS} {TU : BigF
     exact exists_compactification_dplusCoh_upperShriek hZ g hUN.1 hUN.2.1 F hF
   obtain ⟨c'', hc''⟩ := key _ hg
   obtain ⟨eI⟩ := nonempty_upperShriek_iso D.comp c'' hUN hVN.1 hVN.2.1
-  exact dplusCoh_of_iso ((ObjectProperty.ι _).mapIso
+  exact Spaces.Reflexive.dplusCoh_of_iso ((ObjectProperty.ι _).mapIso
     ((eI.app F).symm ≪≫ @asIso _ _ _ _ ((rho D hUN hY'N).app F) hρ ≪≫ e2)) hc''
 
 /-- **GL26 Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`), over algebraic spaces: for a
@@ -248,7 +248,7 @@ theorem dplusCoh_upperShriek_obj {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
   have h2 : Spaces.Coherence.DplusCoh (chartSpace B S hS (pullback f s) Ut)
       ((pullQc tV).obj ((pullQc (pullback.fst f s)).obj
         ((upperShriek c hXN.1 hXN.2.1).obj E))).obj :=
-    dplusCoh_of_iso ((ObjectProperty.ι _).mapIso ((pullQc tV).mapIso
+    Spaces.Reflexive.dplusCoh_of_iso ((ObjectProperty.ι _).mapIso ((pullQc tV).mapIso
       (@asIso _ _ _ _ ((shriekBaseChange sq c hXN hUN hsf).app E) h23)).symm) h1
   -- `s' ∘ t` is an étale chart of `Y`, surjective
   let w := tV ≫ pullback.fst f s
@@ -261,7 +261,7 @@ theorem dplusCoh_upperShriek_obj {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     ⟨CostructuredArrow.mk w.hom, presheaf_etale_of_isEtale B S hS hwét⟩
   have h3 : Spaces.Coherence.DplusCoh (chartSpace B S hS Y Uy)
       ((pull (chartToSpace B S hS Y Uy)).obj ((upperShriek c hXN.1 hXN.2.1).obj E).obj) :=
-    dplusCoh_of_iso ((ObjectProperty.ι _).mapIso
+    Spaces.Reflexive.dplusCoh_of_iso ((ObjectProperty.ι _).mapIso
       ((quasicoherentDerivedModulePullbackCompIso tV (pullback.fst f s)).app _)) h2
   exact Spaces.Coherence.dplusCoh_of_pull_chart
     Y Uy hwsurj hYN.2.2

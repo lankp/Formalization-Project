@@ -348,7 +348,7 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.SpacesVerified.Duality.coh_iff_isCoherent
 #check @RelativeFM.SpacesVerified.Duality.coh_representedZariskiPullback_iff
 #check @RelativeFM.SpacesVerified.Duality.coh_of_iso
-#check @RelativeFM.SpacesVerified.Duality.dplusCoh_of_iso
+#check @RelativeFM.Spaces.Reflexive.dplusCoh_of_iso
 #check @RelativeFM.SpacesVerified.Duality.dplusCoh_representedDuality_iff
 #check @RelativeFM.SpacesVerified.Duality.dplusCoh_representedRightAdjoint
 #check @RelativeFM.SpacesVerified.Duality.dplusCoh_representedRightAdjoint_nonVacuity
@@ -910,7 +910,7 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.SpacesVerified.Duality.coh_iff_isCoherent
 #print axioms RelativeFM.SpacesVerified.Duality.coh_representedZariskiPullback_iff
 #print axioms RelativeFM.SpacesVerified.Duality.coh_of_iso
-#print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_of_iso
+#print axioms RelativeFM.Spaces.Reflexive.dplusCoh_of_iso
 #print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_representedDuality_iff
 #print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_representedRightAdjoint
 #print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_representedRightAdjoint_nonVacuity
