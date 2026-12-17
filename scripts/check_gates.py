@@ -16,7 +16,7 @@ orchestrator then shrinks the baseline with `--update` (AGENTS.md, hard rule 4).
 * `warning:<kind>`: build warnings, read from the Lake logs given with `--log` (Lake replays the
   warnings of modules already built; a warning in several logs counts once); `<kind>` is the
   linter's name, or a short name of the message.  Without `--log` these are not compared.  A file that no log mentions keeps its
-  baseline, since its library was not built;
+  baseline, since its library was not built, unless the file is gone;
 * `root-import`: a module of `FourierMukai/` that no root file imports, or that several do;
 * `layer`: an import against "Architecture" in AGENTS.md (a library module importing a test
   module, or a root other than that of a lower tier; a module importing one of a higher tier; a module of the first tier importing
@@ -192,7 +192,8 @@ def main():
     base = read_baseline()
     if args.update:
         # warnings of files that no log mentions are kept, since their library was not built
-        keep = {k: n for k, n in base.items() if k[0].startswith('warning:') and k[1] not in seen}
+        keep = {k: n for k, n in base.items() if k[0].startswith('warning:') and k[1] not in seen
+                and os.path.exists(os.path.join(ROOT, k[1]))}
         found.update(keep)
         with open(BASELINE, 'w', encoding='utf8') as out:
             out.write('# The findings of scripts/check_gates.py in code written before the gates '
@@ -206,7 +207,8 @@ def main():
     new, fewer = [], []
     for key in sorted(set(found) | set(base)):
         kind, path = key
-        if kind.startswith('warning:') and path not in seen:
+        if (kind.startswith('warning:') and path not in seen
+                and os.path.exists(os.path.join(ROOT, path))):
             continue
         cur, old = found.get(key, 0), base.get(key, 0)
         if cur > old:

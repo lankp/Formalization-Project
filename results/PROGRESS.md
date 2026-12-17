@@ -73,7 +73,7 @@ What separates the code from `AGENTS.md`, counted from the Lean sources of `Four
 | `scripts/gates-baseline.txt`: `maxHeartbeats` (files, findings) | 10, 20 |
 | `scripts/gates-baseline.txt`: `module-docstring` (files, findings) | 7, 7 |
 | `scripts/gates-baseline.txt`: `warning:linter.unusedVariables` (files, findings) | 2, 2 |
-| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 114, 269 |
+| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 101, 240 |
 | `scripts/nolints.json`: findings of `runLinter` | 65 |
 | `scripts/nolints-style.txt`: exceptions of `lint-style` | 37 |
 
