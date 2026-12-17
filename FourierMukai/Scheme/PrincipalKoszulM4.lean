@@ -1,8 +1,8 @@
 import FourierMukai.Scheme.AffineKoszulGenerator
-import FourierMukai.Scheme.DerivedSingleM4
 import FourierMukai.Scheme.NeemanFiniteSupportM4
 import Mathlib.Algebra.Category.ModuleCat.Projective
 import Mathlib.LinearAlgebra.Basis.Basic
+import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
 
 @[expose] public section
 
@@ -102,9 +102,10 @@ lemma exists_pow_derivedMultiplication_comp_eq_zero_of_support
   refine ⟨n + 1, Nat.zero_lt_succ n, ?_⟩
   let _ : Projective (ModuleCat.of A A) :=
     ModuleCat.projective_of_free (Module.Basis.singleton (Fin 1) A)
-  apply derived_from_single_eq_zero_of_homologyMap_eq_zero
-  change (DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map
-    (derivedMultiplication A (f ^ (n + 1)) ≫ α) = 0
+  suffices h : (DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map
+      (derivedMultiplication A (f ^ (n + 1)) ≫ α) = 0 by
+    refine (DerivedCategory.bijective_homologyFromSingle_of_projective _ _ 0).1 ?_
+    rw [map_zero, DerivedCategory.homologyFromSingle_apply, h, comp_zero]
   ext y
   have hy : y = e.hom y • e.inv (1 : A) := by
     apply (ModuleCat.mono_iff_injective e.hom).mp inferInstance

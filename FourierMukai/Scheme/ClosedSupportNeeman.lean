@@ -1,5 +1,6 @@
+import FourierMukai.Scheme.PerfectCompactThick
 import FourierMukai.Scheme.PrincipalKoszulM4
-import FourierMukai.Scheme.AffineNeemanEndpointM3
+import FourierMukai.WeakApproximability.Affine.ModuleDerivedCategory
 import FourierMukai.WeakApproximability.CompactVanishing
 
 /-!
@@ -345,8 +346,8 @@ theorem isZero_of_koszulPowerOrthogonal
     (hF : derivedPowerTorsionProperty A _ (fg_span_singleton f) F)
     (h : KoszulPowerOrthogonal A f F) :
     IsZero F := by
-  apply NeemanGeneratorM5.Paper.Modules.ringObject_isPaperGenerator A
-  intro k α
+  apply RelativeWeakApprox.Affine.isPaperGenerator_singleFunctor_regularModule A
+  intro k (α : (ringObject A)⟦k⟧ ⟶ F)
   let α' : ringObject A ⟶ F⟦-k⟧ :=
     (shiftShiftNeg (ringObject A) k).inv ≫ (shiftFunctor (AffineD A) (-k)).map α
   have hFshift : derivedPowerTorsionProperty A _ (fg_span_singleton f) (F⟦-k⟧) :=
@@ -366,8 +367,7 @@ theorem isZero_of_koszulPowerOrthogonal
   have hmap : (shiftFunctor (AffineD A) (-k)).map α = 0 := by
     rw [← cancel_epi (shiftShiftNeg (ringObject A) k).inv]
     simpa only [comp_zero] using hα'
-  apply (shiftFunctor (AffineD A) (-k)).map_injective
-  simpa using hmap
+  exact (shiftFunctor (AffineD A) (-k)).map_injective (hmap.trans (Functor.map_zero _ _ _).symm)
 
 /-- Zero detection on a supported full-subcategory object follows from the
 ambient form. -/

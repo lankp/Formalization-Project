@@ -3,6 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.CategoricalPreliminaries.Discharge
+import FourierMukai.WeakApproximability.Affine.ModuleWeakApproximability
 import FourierMukai.WeakApproximability.GluingNonVacuity
 import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 
@@ -39,8 +40,8 @@ ones that fit it. This file checks CLAUDE.md verification step 5 for them at `w 
   Theorem 1.1 holds for the trivial recollement `0 → ZeroSubcategory C → ZeroSubcategory C`, for
   every triangulated `C` (any Hom universe `v`, any coproduct universe `w`).
 * `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_affine`: the same for the trivial
-  recollement `0 → D(A) → D(A)` of the small-Hom derived category of a commutative ring `A`, with
-  `G'` the regular module; an example at `A = ℤ`.
+  recollement `0 → D(A) → D(A)` of the derived category of a commutative ring `A`, with `G'` the
+  regular module; an example at `A = ℤ`.
 
 ## Assumptions
 
@@ -107,33 +108,29 @@ theorem satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ_zero (C : Typ
     (fun {E} _ => ZeroSubcategory.isZero E)
 
 /-- **LP26 Theorem 1.1** (`thm:glueing_weak_approx`), non-vacuity with a nonzero middle term: for
-every commutative ring `A`, the trivial recollement `0 → D(A) → D(A)` of the small-Hom derived
-category `D(A-Mod)`, with `G'` the regular module, meets every hypothesis of
-`satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement`.  This is
-`PaperHypothesesW6.NonVacuity.satisfiesPaperWA_iff_smallAffineD` with its hypothesis, Stacks 09SR
-for `D(A)`, discharged by AxiomMath. -/
-theorem satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_affine (A : Type u) [CommRing A] :
-    SatisfiesPaperWA
-        (RelativeFM.SmallAffineD A (RelativeFM.Spaltenstein.affineSpaltensteinInput A)) ↔
+every commutative ring `A`, the trivial recollement `0 → D(A) → D(A)`, with `G'` the regular
+module, meets every hypothesis of `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement`.  It is
+stated at every model of `D(A)` with morphisms in `Type u`, the universe of its coproducts
+(`FourierMukai/WeakApproximability/Affine/ModuleDerivedCategory.lean`). -/
+theorem satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_affine (A : Type u) [CommRing A]
+    [HasDerivedCategory.{u} (ModuleCat.{u} A)] :
+    SatisfiesPaperWA (DerivedCategory (ModuleCat.{u} A)) ↔
       ∃ N : ℤ, ∀ n : ℤ, N ≤ n →
-        ∀ f : (RelativeFM.AffineNeemanEndpointM3.smallRegularModulePaperData A
-            (RelativeFM.Spaltenstein.affineSpaltensteinInput A)).G ⟶
-          (RelativeFM.AffineNeemanEndpointM3.smallRegularModulePaperData A
-            (RelativeFM.Spaltenstein.affineSpaltensteinInput A)).G⟦n⟧, f = 0 := by
-  have : HasCoproducts.{u}
-      (RelativeFM.SmallAffineD A (RelativeFM.Spaltenstein.affineSpaltensteinInput A)) :=
-    RelativeFM.smallAffineHasCoproductsOfUnivLE A _
-  exact PaperHypothesesW6.NonVacuity.satisfiesPaperWA_iff_smallAffineD A (tag09SR_paperForm _)
+        ∀ f : (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A) ⟶
+          ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A))⟦n⟧, f = 0 :=
+  let W := Affine.paperWeakApproximationData A
+  PaperHypothesesW6.satisfiesPaperWA_iff_eventually_hom_shift_eq_zero
+    (PaperHypothesesW6.NonVacuity.trivialRecollement _)
+    (ZeroSubcategory.satisfiesPaperWA _) ⟨W⟩ W.G W.G_compact W.G_paperGenerates
+    (tag09SR_paperForm _) (PaperHypothesesW6.NonVacuity.zeroSub_tag09SR _)
 
+attribute [local instance] ModuleCat.hasDerivedCategory in
 /-- Non-vacuity at a concrete ring: `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_affine`
-over `ℤ`. -/
-example : SatisfiesPaperWA
-      (RelativeFM.SmallAffineD ℤ (RelativeFM.Spaltenstein.affineSpaltensteinInput ℤ)) ↔
+over `ℤ`, on AxiomMath's locally small model `ModuleCat.hasDerivedCategory`. -/
+example : SatisfiesPaperWA (DerivedCategory (ModuleCat.{0} ℤ)) ↔
     ∃ N : ℤ, ∀ n : ℤ, N ≤ n →
-      ∀ f : (RelativeFM.AffineNeemanEndpointM3.smallRegularModulePaperData ℤ
-          (RelativeFM.Spaltenstein.affineSpaltensteinInput ℤ)).G ⟶
-        (RelativeFM.AffineNeemanEndpointM3.smallRegularModulePaperData ℤ
-          (RelativeFM.Spaltenstein.affineSpaltensteinInput ℤ)).G⟦n⟧, f = 0 :=
+      ∀ f : (DerivedCategory.singleFunctor (ModuleCat.{0} ℤ) 0).obj (ModuleCat.of ℤ ℤ) ⟶
+        ((DerivedCategory.singleFunctor (ModuleCat.{0} ℤ) 0).obj (ModuleCat.of ℤ ℤ))⟦n⟧, f = 0 :=
   satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_affine ℤ
 
 end TrivialRecollement

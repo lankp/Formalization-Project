@@ -2,8 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Scheme.AffineCompactness
-import FourierMukai.Scheme.AffineSpaltenstein
+import FourierMukai.Scheme.AffineMain
+import FourierMukai.WeakApproximability.Affine.ModuleDerivedCategory
+import StacksFrontier.Homology.DerivedCategory.GrothendieckModel
 
 /-!
 # Compactness of the regular module in the standard affine derived category
@@ -306,53 +307,46 @@ end Enlarge
 
 section Affine
 
-open RelativeFM RelativeFM.UniverseDecision
-
-/-- The standard-model regular module is carried to the small-model regular
-module by the comparison equivalence `AffineD A ≌ SmallAffineD A H`. -/
-noncomputable def ringObjectEquivIso (A : Type u) [CommRing A]
-    (H : AffineSpaltensteinInput A) :
-    (affineDEquivSmallAffineD A H).functor.obj (ringObject A) ≅ smallRingObject A H := by
-  let small : HasDerivedCategory.{u} (ModuleCat.{u} A) :=
-    hasDerivedCategoryOfKProjectiveReplacementData H
-  let M : ModuleCat.{u} A := ModuleCat.of A A
-  let K := (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj M
-  exact (affineDEquivSmallAffineD A H).functor.mapIso
+/-- The regular module of the standard model is carried to the regular module of AxiomMath's
+locally small model `ModuleCat.hasDerivedCategory` by the comparison equivalence
+`Stacks.Injectives.grothendieckModelEquiv`, which is the identity on objects. -/
+noncomputable def ringObjectEquivIso (A : Type u) [CommRing A] :
+    (Stacks.Injectives.grothendieckModelEquiv.{u} (ModuleCat.{u} A)).functor.obj (ringObject A) ≅
+      @Functor.obj _ _ _ _ (@DerivedCategory.singleFunctor _ _ _ ModuleCat.hasDerivedCategory 0)
+        (ModuleCat.of A A) :=
+  (Stacks.Injectives.grothendieckModelEquiv.{u} (ModuleCat.{u} A)).functor.mapIso
       ((@DerivedCategory.singleFunctorIsoCompQ _ _ _
-        (HasDerivedCategory.standard _) 0).app M) ≪≫
-    (Localization.compUniqFunctor
-      (@DerivedCategory.Q (ModuleCat.{u} A) _ _ (HasDerivedCategory.standard _))
-      (@DerivedCategory.Q (ModuleCat.{u} A) _ _ small)
-      (HomologicalComplex.quasiIso (ModuleCat.{u} A) (.up ℤ))).app K ≪≫
-    ((@DerivedCategory.singleFunctorIsoCompQ _ _ _ small 0).app M).symm
+        (HasDerivedCategory.standard _) 0).app (ModuleCat.of A A)) ≪≫
+    ((@DerivedCategory.singleFunctorIsoCompQ _ _ _ ModuleCat.hasDerivedCategory 0).app
+      (ModuleCat.of A A)).symm
 
 /-- `Hom(A, -)` on the standard model factors finitely through every
 `Type u`-indexed coproduct. -/
 theorem ringObject_factorsFinitelyOfSize_small (A : Type u) [CommRing A] :
     FactorsFinitelyOfSize.{u} (ringObject A) := by
-  let H := Spaltenstein.affineSpaltensteinInput A
-  have hs : FactorsFinitelyOfSize.{u} (smallRingObject A H) :=
-    have := NeemanM1.smallRingObject_isCompactAb A H
-    factorsFinitelyOfSize_of_isCompactAb _
-  have : (affineDEquivSmallAffineD A H).functor.Additive :=
+  have hs : FactorsFinitelyOfSize.{u}
+      (@Functor.obj _ _ _ _ (@DerivedCategory.singleFunctor _ _ _ ModuleCat.hasDerivedCategory 0)
+        (ModuleCat.of A A)) := by
+    let := ModuleCat.hasDerivedCategory (R := A)
+    have := Affine.isCompactAb_singleFunctor_regularModule A
+    exact factorsFinitelyOfSize_of_isCompactAb _
+  have : (Stacks.Injectives.grothendieckModelEquiv.{u} (ModuleCat.{u} A)).functor.Additive :=
     Functor.additive_of_preserves_binary_products _
-  exact factorsFinitelyOfSize_of_equivalence (affineDEquivSmallAffineD A H)
-    (ringObject A) (smallRingObject A H) (ringObjectEquivIso A H) hs
+  exact factorsFinitelyOfSize_of_equivalence _ (ringObject A) _ (ringObjectEquivIso A) hs
 
 attribute [local instance] HasDerivedCategory.standard in
-/-- **Regular-module compactness in the standard model, unconditionally.**
-`A[0]` is `IsCompactAb` in `AffineD A = D(A-Mod)` with its standard
-localization (Hom universe `u+1`), i.e. `Hom(A[0], -)` preserves every
-`Type (u+1)`-indexed coproduct that exists.  No Stacks input and no Neeman
-input: Spaltenstein replacements (`affineSpaltensteinInput`) give the
-small-Hom model, `NeemanM1.smallRingObject_isCompactAb` gives compactness
-there, the comparison equivalence transports it to `Type u` coproducts in
-`AffineD A`, and `factorsFinitelyOfSize_enlarge` passes to `Type (u+1)`. -/
+/-- **Regular-module compactness in the standard model.**  `A[0]` is `IsCompactAb` in
+`AffineD A = D(A-Mod)` with its standard localization (Hom universe `u+1`), i.e. `Hom(A[0], -)`
+preserves every `Type (u+1)`-indexed coproduct that exists: it does so for `Type u`-indexed
+coproducts on AxiomMath's locally small model (`Affine.isCompactAb_singleFunctor_regularModule`),
+the comparison equivalence `Stacks.Injectives.grothendieckModelEquiv` transports this to the
+standard model, and `factorsFinitelyOfSize_enlarge` passes to `Type (u+1)`. -/
 theorem ringObject_isCompactAb (A : Type u) [CommRing A] :
     IsCompactAb (ringObject A) := by
-  let H := Spaltenstein.affineSpaltensteinInput A
-  have : LocallySmall.{u} (AffineD A) := locallySmallDerivedCategoryOfKProjectiveReplacementData H
-  have : HasCoproducts.{u} (AffineD A) := affineHasCoproductsOfUnivLE A H
+  have : LocallySmall.{u} (AffineD A) :=
+    Stacks.Injectives.locallySmall_standardDerivedCategory (ModuleCat.{u} A)
+  have : HasCoproducts.{u} (AffineD A) :=
+    Stacks.SmallDerivedCategory.hasCoproducts_derivedCategory (ModuleCat.{u} A)
   exact isCompactAb_of_factorsFinitelyOfSize _
     (factorsFinitelyOfSize_enlarge _ (ringObject_factorsFinitelyOfSize_small A))
 

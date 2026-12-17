@@ -4,9 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.ForStacks.AlgebraicGeometry.Duality.DerivedPushforward.QuasicoherentWeakSerre
 import FourierMukai.Scheme.SchemeNeemanTransport
-import FourierMukai.Scheme.AffineNeemanEndpointM3
 import FourierMukai.Scheme.Inputs
-import FourierMukai.WeakApproximability.ZeroDetectingGenerator
 import Mathlib.AlgebraicGeometry.Restrict
 import Mathlib.AlgebraicGeometry.Modules.Sheaf
 import Mathlib.Algebra.Homology.DerivedCategory.TStructure

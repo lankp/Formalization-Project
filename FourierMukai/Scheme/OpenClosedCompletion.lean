@@ -6,9 +6,6 @@ import FourierMukai.Scheme.GeneratorChange
 import FourierMukai.Scheme.PaperTwoOpenGluing
 import FourierMukai.Scheme.SchemeNeemanFiniteCoverAssembly
 import FourierMukai.Scheme.TStructureRebase
-import FourierMukai.Scheme.AffineNeemanEndpointM3
-import FourierMukai.Scheme.AffineSpaltenstein
-import FourierMukai.Scheme.AffineUniverse
 import FourierMukai.Scheme.SchemeNeemanIsoTransport
 
 /-!
@@ -328,27 +325,6 @@ structure SupportedCategoryInput : Prop where
     (Z : Closeds X), IsCompactClosedComplement Z → CompactHomZeroAtTop (DqcSupported X Z)
 
 end SupportedScheme
-
-/-! ### Non-vacuity of the abstract generator change -/
-
-section NonVacuity
-
-/-- The hypotheses of `exists_changeGenerator` are satisfiable: in the small-Hom
-affine derived category `D(A)` (which has small coproducts) the proved
-regular-module data can be changed to its own generator. -/
-example (A : Type u) [CommRing A] :
-    let H := Spaltenstein.affineSpaltensteinInput A
-    ∃ W' : PaperWeakApproximationData (SmallAffineD A H),
-      W'.G = (AffineNeemanEndpointM3.smallRegularModulePaperData A H).G ∧
-        W'.t = (AffineNeemanEndpointM3.smallRegularModulePaperData A H).t := by
-  intro H
-  have : HasCoproducts.{u} (SmallAffineD A H) := smallAffineHasCoproductsOfUnivLE A H
-  let W := AffineNeemanEndpointM3.smallRegularModulePaperData A H
-  exact exists_changeGenerator W W.G_compact W.G_paperGenerates
-    (ObjectProperty.le_triangEnvelope _ _ ((ObjectProperty.singleton_iff _ _).mpr rfl))
-    (ObjectProperty.le_triangEnvelope _ _ ((ObjectProperty.singleton_iff _ _).mpr rfl))
-
-end NonVacuity
 
 end
 

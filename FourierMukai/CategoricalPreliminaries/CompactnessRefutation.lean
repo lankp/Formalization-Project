@@ -3,9 +3,6 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.CategoricalPreliminaries.CompactGeneration
-import FourierMukai.Scheme.AffineCompactness
-import FourierMukai.Scheme.AffineSpaltenstein
-import FourierMukai.Scheme.PaperGeneratorM5
 import FourierMukai.WeakApproximability.CompactThick
 
 /-!
@@ -34,15 +31,10 @@ compactness of Lemmas 2.4 and 2.5 is the paper's additive one:
 ## Non-vacuity of the hypotheses
 
 * `isCompactAb_zero`: the zero object of any preadditive category is `IsCompactAb`.
-* `smallRingObject_isCompactAb_and_isPaperGenerator`: for every commutative ring `A`, the
-  regular module `A` in the derived category `D(A)` (small-Hom model
-  `SmallAffineD A (affineSpaltensteinInput A)`, with `Type u`-small coproducts) is
-  `IsCompactAb` and detects zero through its shifts (`IsPaperGenerator`).  Both are proved
-  in the tree (`NeemanM1.smallRingObject_isCompactAb`,
-  `NeemanGeneratorM5.Paper.smallRingObject_isPaperGenerator`).
-* `singlyCompactlyGenerated_smallRingObject`: hence, given Stacks 09SN for `D(A)`, the
-  hypothesis `SinglyCompactlyGenerated` of `isEquivalence_iff_compactRestriction_isEquivalence`
-  holds for `A ∈ D(A)`.
+* For a commutative ring `A`, the regular module `A[0]` is compact and detects zero in `D(A)`,
+  so it singly compactly generates `D(A)`
+  (`RelativeWeakApprox.Affine.singlyCompactlyGenerated_singleFunctor_regularModule`,
+  `FourierMukai/WeakApproximability/Affine/ModuleWeakApproximability.lean`).
 -/
 
 @[expose] public section
@@ -86,33 +78,5 @@ category). -/
 theorem isCompactAb_zero {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] :
     IsCompactAb (0 : C) :=
   isCompactAb_of_isZero (isZero_zero C)
-
-section AffineExample
-
-open RelativeWeakApprox
-
-/-- Non-vacuity, explicit example: for every commutative ring `A`, the regular module in
-the derived category `D(A)` (small-Hom model) is compact (`IsCompactAb`) and detects zero
-through its shifts (`IsPaperGenerator`). -/
-theorem smallRingObject_isCompactAb_and_isPaperGenerator (A : Type u) [CommRing A] :
-    IsCompactAb (smallRingObject A (Spaltenstein.affineSpaltensteinInput A)) ∧
-      IsPaperGenerator (smallRingObject A (Spaltenstein.affineSpaltensteinInput A)) :=
-  ⟨NeemanM1.smallRingObject_isCompactAb A _,
-    NeemanGeneratorM5.Paper.smallRingObject_isPaperGenerator A _⟩
-
-/-- Non-vacuity of the hypothesis of **Lemma 2.5**
-(`lem:equivalence_or_fully_faithful_via_compacts`): given Stacks 09SN for `D(A)` (the
-tagged input `StacksInterface.Tag09SN`), the regular module singly compactly generates
-`D(A)` in the sense of `SinglyCompactlyGenerated`. -/
-theorem singlyCompactlyGenerated_smallRingObject (A : Type u) [CommRing A]
-    (h09SN : letI := smallAffineHasCoproducts A (Spaltenstein.affineSpaltensteinInput A)
-      StacksInterface.Tag09SN (SmallAffineD A (Spaltenstein.affineSpaltensteinInput A))) :
-    SinglyCompactlyGenerated (SmallAffineD A (Spaltenstein.affineSpaltensteinInput A))
-      (smallRingObject A (Spaltenstein.affineSpaltensteinInput A)) := by
-  have := smallAffineHasCoproducts A (Spaltenstein.affineSpaltensteinInput A)
-  exact (singlyCompactlyGenerated_iff h09SN _).2
-    (smallRingObject_isCompactAb_and_isPaperGenerator A)
-
-end AffineExample
 
 end RelativeFM

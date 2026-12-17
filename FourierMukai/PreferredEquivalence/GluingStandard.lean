@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.PreferredEquivalence.Gluing
 import FourierMukai.PreferredEquivalence.CompactTStructure
-import FourierMukai.Scheme.NeemanPreferred
+import FourierMukai.Scheme.PreferredClass
 import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
 
 /-!

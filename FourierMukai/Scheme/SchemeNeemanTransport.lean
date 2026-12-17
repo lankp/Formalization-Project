@@ -1,8 +1,7 @@
 import FourierMukai.WeakApproximability.EquivalenceInvariance
 import FourierMukai.WeakApproximability.GeneratorBridge
 import FourierMukai.Scheme.NeemanApproximation
-import FourierMukai.Scheme.NeemanPreferred
-import FourierMukai.Scheme.NeemanGeneratorBoundsM5
+import FourierMukai.Scheme.PreferredClass
 
 /-!
 # Coproduct-free transport of weak-approximation ingredients

@@ -162,19 +162,7 @@ theorem idealSupportedH0Cover (A : Type u) [CommRing A] (fs : List A)
   intro F hF
   let H0 := DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0
   let M : Type u := H0.obj F.obj
-  let : F.obj.IsLE 0 := (DerivedCategory.TStructure.t.le_iff_isLE F.obj 0).mp hF
-  obtain ⟨K, hK, ⟨eFK⟩⟩ := DerivedCategory.exists_iso_Q_obj_of_isLE F.obj 0
-  let : K.IsStrictlyLE 0 := hK
-  let ρ : (ModuleCat.free A).obj M ⟶ H0.obj F.obj :=
-    PrincipalH0CoverM1.freeLinearCombination A (H0.obj F.obj)
-  let : Epi ρ := by
-    dsimp [ρ]
-    infer_instance
-  let : Projective ((ModuleCat.free A).obj M) := inferInstance
-  obtain ⟨ψ, hψ⟩ := FreeDerivedCoverM1.exists_derived_from_single_projective K eFK.symm ρ
-  have hψepi : Epi (H0.map ψ) := by
-    rw [← hψ]
-    infer_instance
+  obtain ⟨ψ, hψepi⟩ := PrincipalH0CoverM1.exists_epi_homologyMap_singleFree A F.obj
   let basis : ∀ i : M, ringObject A ⟶
       DerivedCategory.Q.obj ((HomologicalComplex.single (ModuleCat.{u} A)
         (ComplexShape.up ℤ) 0).obj ((ModuleCat.free A).obj M)) := fun i =>

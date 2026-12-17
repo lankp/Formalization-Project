@@ -1,58 +1,63 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
 import FourierMukai.Scheme.NeemanApproximation
-import FourierMukai.Scheme.NeemanGeneratorBoundsM5
+import FourierMukai.WeakApproximability.Affine.ModuleDerivedCategory
 
 /-!
-# Approximation triangles in the small-Hom affine model
+# Approximation triangles in `D(A)` for the standard `t`-structure
 
-This is a direct small-Hom version of `NeemanApproximation.lean`.  The usual
-transport theorem for weak approximation data cannot be used: the large and
-small models have different Hom universes.  Spaltenstein replacement supplies
-the derived-category instance, after which the same projective resolution and
-stupid-truncation argument applies.
+For a commutative ring `A`, every object `F` of the aisle `D^{≤ 0}` of the standard `t`-structure
+of `D(A)` sits in a distinguished triangle `E → F → D → E[1]` with `E` in the envelope
+`⟨A⟩^{[-1, 1]}` of the regular module and `D` in `D^{≤ -1}`: represent `F` by a complex `P` of
+projective modules strictly in degrees `≤ 0` and split off its degree-zero term by the brutal
+truncations.  This is the approximation-triangle field of weak approximation data for `D(A)`
+with generator `A[0]` and bound one.
 
-All auxiliary facts are local to the main proof: their statements mention
-`DerivedCategory.Q`, so they must be elaborated only after the replacement-data
-instance has been installed.  Both public theorems take the replacement data
-explicitly and have no additional typeclass hypothesis.
+## Main results
+
+* `RelativeWeakApprox.Affine.exists_approximation_triangle`.
+
+## Implementation notes
+
+The statement holds at every model of `D(ModuleCat.{u} A)` with morphisms in `Type u`, the
+universe of the coproducts of the envelope (see
+`FourierMukai/WeakApproximability/Affine/ModuleDerivedCategory.lean`).
 -/
 
-@[expose] public section
+namespace RelativeWeakApprox.Affine
 
-open CategoryTheory CategoryTheory.Limits
-open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-open RelativeWeakApprox
-open RelativeFM
-open RelativeFM.AisleGeneration.Brutal
-open RelativeFM.AisleGeneration.Ring
-open ComplexShape
-
-namespace RelativeFM.NeemanApproximation.SmallM3
+open RelativeFM RelativeFM.AisleGeneration.Brutal RelativeFM.AisleGeneration.Ring
+  RelativeFM.NeemanApproximation
+open CategoryTheory Limits Pretriangulated
 
 universe u
-noncomputable section
 
-/-- The approximation-triangle field of `WeakApproximationData` for the
-unbounded derived category of modules, with bound one. -/
-theorem exists_approximation_triangle (A : Type u) [CommRing A]
-    (H : AffineSpaltensteinInput A)
-    (F : SmallAffineD A H) (hF : (NeemanGeneratorM5.smallStandardTStructure A H).le 0 F) :
-    ∃ (E D : SmallAffineD A H) (f : E ⟶ F) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧),
-      Triangle.mk f g h ∈ distTriang (SmallAffineD A H) ∧
-      envelope (smallRingObject A H) (-1) 1 E ∧
-      (NeemanGeneratorM5.smallStandardTStructure A H).le (-1) D := by
-  let : HasDerivedCategory.{u} (ModuleCat.{u} A) :=
-    UniverseDecision.hasDerivedCategoryOfKProjectiveReplacementData H
-  have stupidTruncLE_neg_one_mem_standard_le     (K : CochainComplex (ModuleCat.{u} A) ℤ) :
-      (NeemanGeneratorM5.smallStandardTStructure A H).le (-1)
+variable (A : Type u) [CommRing A] [HasDerivedCategory.{u} (ModuleCat.{u} A)]
+
+/-- **Approximation triangles in `D(A)`**: every `F ∈ D^{≤ 0}` admits a distinguished triangle
+`E → F → D → E[1]` with `E` in the envelope `⟨A⟩^{[-1, 1]}` of the regular module and
+`D ∈ D^{≤ -1}`. -/
+theorem exists_approximation_triangle (F : DerivedCategory (ModuleCat.{u} A))
+    (hF : DerivedCategory.TStructure.t.le 0 F) :
+    ∃ (E D : DerivedCategory (ModuleCat.{u} A)) (f : E ⟶ F) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧),
+      Triangle.mk f g h ∈ distTriang (DerivedCategory (ModuleCat.{u} A)) ∧
+      envelope ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A))
+        (-1) 1 E ∧
+      DerivedCategory.TStructure.t.le (-1) D := by
+  let G := (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)
+  have stupidTruncLE_neg_one_mem_standard_le (K : CochainComplex (ModuleCat.{u} A) ℤ) :
+      DerivedCategory.TStructure.t.le (-1)
         (DerivedCategory.Q.obj (K.stupidTrunc (ComplexShape.embeddingUpIntLE (-1)))) := by
     let D : CochainComplex (ModuleCat.{u} A) ℤ :=
       K.stupidTrunc (ComplexShape.embeddingUpIntLE (-1))
     let _ : D.IsStrictlyLE (-1) := inferInstance
-    change DerivedCategory.TStructure.t.le (-1) (DerivedCategory.Q.obj D)
     exact ⟨D, Iso.refl _, inferInstance⟩
   /- The regular module in degree zero lies in the interval `[-1,1]`. -/
   have single_regular_zero_mem :
-      Coprod (shiftInterval (smallRingObject A H) (-1) 1) (DerivedCategory.Q.obj
+      Coprod (shiftInterval (G) (-1) 1) (DerivedCategory.Q.obj
         ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj
           (ModuleCat.of A A))) := by
     apply Coprod.of_mem
@@ -62,7 +67,7 @@ theorem exists_approximation_triangle (A : Type u) [CommRing A]
   /- A free module in degree zero lies in the coproduct/extension closure of the
   regular module shifted in the interval `[-1,1]`. -/
   have single_free_zero_mem (I : Type u) :
-      Coprod (shiftInterval (smallRingObject A H) (-1) 1) (DerivedCategory.Q.obj
+      Coprod (shiftInterval (G) (-1) 1) (DerivedCategory.Q.obj
         ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj
           ((ModuleCat.free A).obj I))) := by
     let R : I → ModuleCat.{u} A := fun _ => ModuleCat.of A A
@@ -71,11 +76,11 @@ theorem exists_approximation_triangle (A : Type u) [CommRing A]
     have hKproj : ∀ j, (K j).IsKProjective := fun j => by
       dsimp [K, R]
       exact CochainComplex.isKProjective_of_projective _ 0
-    have hK (j : I) : Coprod (shiftInterval (smallRingObject A H) (-1) 1)
+    have hK (j : I) : Coprod (shiftInterval (G) (-1) 1)
         (DerivedCategory.Q.obj (K j)) := by
       exact single_regular_zero_mem
     have hcop := @RelativeFM.AisleGeneration.DerivedCoproduct.coprod_Q_coproductComplex
-      (ModuleCat.{u} A) _ _ _ I _ _ (shiftInterval (smallRingObject A H) (-1) 1) K hKproj hK
+      (ModuleCat.{u} A) _ _ _ I _ _ (shiftInterval (G) (-1) 1) K hKproj hK
     let cc := colimit.cocone (Discrete.functor R)
     have hcc : IsColimit cc := colimit.isColimit _
     let hcSingle : IsColimit
@@ -100,12 +105,12 @@ theorem exists_approximation_triangle (A : Type u) [CommRing A]
         (CochainComplex.isColimitCoproductCocone K) presK.isColimit
     let e₂ : cc.pt ≅ (ModuleCat.free A).obj I :=
       IsColimit.coconePointUniqueUpToIso hcc (ModuleCat.finsuppCoconeIsColimit A A I)
-    exact (Coprod (shiftInterval (smallRingObject A H) (-1) 1)).prop_of_iso
+    exact (Coprod (shiftInterval (G) (-1) 1)).prop_of_iso
       (DerivedCategory.Q.mapIso (e₁ ≪≫
         (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).mapIso e₂)) hcop
   /- A projective module in degree zero belongs to the `[-1,1]` envelope. -/
-  have single_projective_zero_mem_envelope     (M : ModuleCat.{u} A) [Projective M] :
-      envelope (smallRingObject A H) (-1) 1 (DerivedCategory.Q.obj
+  have single_projective_zero_mem_envelope (M : ModuleCat.{u} A) [Projective M] :
+      envelope (G) (-1) 1 (DerivedCategory.Q.obj
         ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj M)) := by
     obtain ⟨s, hs⟩ := Module.projective_def.mp (inferInstance : Module.Projective A M)
     let r : Retract M ((ModuleCat.free A).obj M) :=
@@ -118,9 +123,9 @@ theorem exists_approximation_triangle (A : Type u) [CommRing A]
       (r.map (CochainComplex.singleFunctor (ModuleCat.{u} A) 0 ⋙ DerivedCategory.Q))
   /- The degree-zero brutal truncation of a projective complex strictly bounded
   above by zero belongs to the `[-1,1]` envelope. -/
-  have brutalGE_zero_mem_envelope     (P : CochainComplex (ModuleCat.{u} A) ℤ) [P.IsStrictlyLE 0]
+  have brutalGE_zero_mem_envelope (P : CochainComplex (ModuleCat.{u} A) ℤ) [P.IsStrictlyLE 0]
       [∀ i, Projective (P.X i)] :
-      envelope (smallRingObject A H) (-1) 1 (DerivedCategory.Q.obj (brutalGE P 0)) := by
+      envelope (G) (-1) 1 (DerivedCategory.Q.obj (brutalGE P 0)) := by
     let E : CochainComplex (ModuleCat.{u} A) ℤ := brutalGE P 0
     let _ : E.IsStrictlyGE 0 := inferInstance
     let _ : E.IsStrictlyLE 0 := M3.brutalGE_zero_isStrictlyLE A P
@@ -131,9 +136,8 @@ theorem exists_approximation_triangle (A : Type u) [CommRing A]
       isoSingleOfBounds E 0 ≪≫
         (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).mapIso
           (brutalGEXIso P 0 0 le_rfl)
-    exact (envelope (smallRingObject A H) (-1) 1).prop_of_iso
+    exact (envelope (G) (-1) 1).prop_of_iso
       (DerivedCategory.Q.mapIso e).symm (single_projective_zero_mem_envelope (P.X 0))
-  change DerivedCategory.TStructure.t.le 0 F at hF
   let _ : F.IsLE 0 := (DerivedCategory.TStructure.t.le_iff_isLE F 0).mp hF
   obtain ⟨K, hK, ⟨eFK⟩⟩ := DerivedCategory.exists_iso_Q_obj_of_isLE F 0
   let _ : K.IsStrictlyLE 0 := hK
@@ -152,18 +156,15 @@ theorem exists_approximation_triangle (A : Type u) [CommRing A]
     (ComplexShape.Embedding.embeddingUpInt_areComplementary (-1) 0 (by omega)).symm
   have hS := RelativeFM.AffinePerfect.stupidTruncShortComplex_shortExact P e₁ e₂ ac
   let T := DerivedCategory.triangleOfSES hS
-  have hT : T ∈ distTriang (SmallAffineD A H) := DerivedCategory.triangleOfSES_distinguished hS
+  have hT : T ∈ distTriang (DerivedCategory (ModuleCat.{u} A)) :=
+    DerivedCategory.triangleOfSES_distinguished hS
   refine ⟨T.obj₁, T.obj₃, T.mor₁ ≫ e.hom, e.inv ≫ T.mor₂, T.mor₃,
     M3.distinguished_transport_obj₂ T hT e, ?_, ?_⟩
-  · change envelope (smallRingObject A H) (-1) 1
+  · change envelope (G) (-1) 1
       (DerivedCategory.Q.obj (P.stupidTrunc e₁))
     simpa [e₁, brutalGE] using brutalGE_zero_mem_envelope P
-  · change (NeemanGeneratorM5.smallStandardTStructure A H).le (-1)
+  · change DerivedCategory.TStructure.t.le (-1)
       (DerivedCategory.Q.obj (P.stupidTrunc e₂))
     simpa [e₂] using stupidTruncLE_neg_one_mem_standard_le P
 
-end
-
-end RelativeFM.NeemanApproximation.SmallM3
-
-#print axioms RelativeFM.NeemanApproximation.SmallM3.exists_approximation_triangle
+end RelativeWeakApprox.Affine

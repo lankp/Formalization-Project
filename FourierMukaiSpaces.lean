@@ -69,7 +69,6 @@ import FourierMukai.Scheme.ClosedSupportNeeman
 import FourierMukai.Scheme.FiniteKoszulM1
 import FourierMukai.Scheme.IdealNeemanM1
 import FourierMukai.Scheme.KoszulFiniteInputs
-import FourierMukai.Scheme.Neeman32Inputs
 import FourierMukai.Scheme.NeemanAffineSupport
 import FourierMukai.Scheme.NeemanFiniteSupportM4
 import FourierMukai.Scheme.OpenClosedCompletion
@@ -77,6 +76,7 @@ import FourierMukai.Scheme.PerfectPowerTorsionM1
 import FourierMukai.Scheme.PrincipalH0CoverM1
 import FourierMukai.Scheme.PrincipalKoszulM4
 import FourierMukai.Scheme.PrincipalNeemanM1
+import FourierMukai.Scheme.RegularCompact
 import FourierMukai.Scheme.SchemeNeemanIsoTransport
 import FourierMukai.Scheme.SchemeWeakApproxStatement
 import FourierMukai.Scheme.SupportedCoproductM1
@@ -85,6 +85,10 @@ import FourierMukai.Statements.Inputs
 import FourierMukai.Statements.Main
 import FourierMukai.Statements.NonVacuity
 import FourierMukai.Statements.Notions
+import FourierMukai.WeakApproximability.Affine.ModuleDerivedCategory
+import FourierMukai.WeakApproximability.Affine.ModuleWeakApproximability
+import FourierMukai.WeakApproximability.Affine.StandardAisleGeneration
+import FourierMukai.WeakApproximability.Affine.StandardApproximation
 
 /-!
 # FourierMukaiSpaces

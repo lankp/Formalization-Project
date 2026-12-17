@@ -83,28 +83,8 @@ attribute [local instance 10000] HasDerivedCategory.standard
 /-- The cohomology functors of `D(A)` commute with scalar multiplication by `A`. -/
 lemma homologyFunctor_map_smul_id (A : Type u) [CommRing A] (b : A) (X : AffineD A) (n : ℤ) :
     (DerivedCategory.homologyFunctor (ModuleCat.{u} A) n).map (b • 𝟙 X) = b • 𝟙 _ := by
-  let H := DerivedCategory.homologyFunctor (ModuleCat.{u} A) n
-  let K := DerivedCategory.Q.objPreimage X
-  let e : DerivedCategory.Q.obj K ≅ X := DerivedCategory.Q.objObjPreimageIso X
-  have h1 : b • 𝟙 X = e.inv ≫ DerivedCategory.Q.map (b • 𝟙 K) ≫ e.hom := by
-    rw [Functor.map_smul, CategoryTheory.Functor.map_id, Linear.smul_comp, Linear.comp_smul,
-      Category.id_comp, e.inv_hom_id]
-  have h2 : HomologicalComplex.homologyMap (b • 𝟙 K) n = b • 𝟙 _ := by
-    change ShortComplex.homologyMap ((HomologicalComplex.shortComplexFunctor _ _ n).map
-      (b • 𝟙 K)) = _
-    rw [show (HomologicalComplex.shortComplexFunctor _ _ n).map (b • 𝟙 K) =
-        b • 𝟙 ((HomologicalComplex.shortComplexFunctor _ _ n).obj K) by
-      ext <;> rfl, ShortComplex.homologyMap_smul, ShortComplex.homologyMap_id]
-    rfl
-  have h3 := (DerivedCategory.homologyFunctorFactors (ModuleCat.{u} A) n).hom.naturality
-    (b • 𝟙 K)
-  simp only [Functor.comp_map, HomologicalComplex.homologyFunctor_map, h2] at h3
-  have h4 : H.map (DerivedCategory.Q.map (b • 𝟙 K)) = b • 𝟙 _ := by
-    rw [← cancel_mono ((DerivedCategory.homologyFunctorFactors (ModuleCat.{u} A) n).hom.app K)]
-    rw [h3, Linear.smul_comp, Category.id_comp]
-    erw [Linear.comp_smul, Category.comp_id]
-  rw [h1, H.map_comp, H.map_comp, h4, Linear.smul_comp, Linear.comp_smul, Category.id_comp,
-    ← H.map_comp, e.inv_hom_id, H.map_id]
+  have := DerivedCategory.homologyFunctor_linear (C := ModuleCat.{u} A) A n
+  rw [Functor.map_smul, CategoryTheory.Functor.map_id]
 
 /-- On a cone of `b • 𝟙 X`, the endomorphism `b² • 𝟙` vanishes. -/
 lemma scalarCone_smul_eq_zero (A : Type u) [CommRing A] (b : A) {X : AffineD A}

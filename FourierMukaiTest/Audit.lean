@@ -26,8 +26,6 @@ open RelativeFM
 #print axioms RelativeFM.not_isCompact_of_hasZeroObject
 -- Non-vacuity of the additive compactness used by Lemmas 2.4 and 2.5:
 #print axioms RelativeFM.isCompactAb_zero
-#print axioms RelativeFM.smallRingObject_isCompactAb_and_isPaperGenerator
-#print axioms RelativeFM.singlyCompactlyGenerated_smallRingObject
 -- Stacks 09SN consequence (`Prelim/Stacks09SN.lean`):
 #print axioms RelativeFM.StacksInterface.isZero_of_rightOrthogonal_ofObj_punit_iff
 #print axioms RelativeFM.StacksInterface.isLocalizingGenerator_of_tag09SN
@@ -275,7 +273,6 @@ open RelativeFM
 #print axioms RelativeFM.commShiftIso_inv_eq_mate_of_isTrinatural_unit
 #print axioms RelativeFM.isEquivalence_iff_exists_isTrinatural
 
-#print axioms RelativeFM.RegularCompact.ringObject_isCompactAb
 
 -- Change of the generator of weak-approximation data (`Scheme/GeneratorChange.lean`)
 #print axioms RelativeFM.OpenClosedCompletionW3.exists_changeGenerator
@@ -288,7 +285,6 @@ open RelativeFM
 #print axioms RelativeWeakApprox.PaperHypothesesW6.exists_paperSetupMainMinimal
 #print axioms RelativeWeakApprox.PaperHypothesesW6.satisfiesPaperWA_iff_eventually_hom_shift_eq_zero
 #print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.satisfiesPaperWA_iff_zeroSub
-#print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.satisfiesPaperWA_iff_smallAffineD
 -- Direct sums indexed by a universe `w` independent of the Hom universe
 -- (`FourierMukai/WeakApproximability/SumUniverse*.lean`,
 -- `FourierMukai/WeakApproximability/SmallModel.lean`):
@@ -350,7 +346,7 @@ open RelativeFM
 -- satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement,
 -- isPaperGenerator_iff_localizingClosure_eq_top_of_isCompactAb,
 -- isEquivalence_iff_compactRestriction_isEquivalence_of_isPaperGenerator,
--- smallAffine_neeman_3_2_i, ...}` are at the end of
+-- ...}` are at the end of
 -- `FourierMukai/CategoricalPreliminaries/{Bridges,Tags,Corollaries}.lean`.
 
 -- LP26 Remarks 3.2(1), 4.9 and 5.1.

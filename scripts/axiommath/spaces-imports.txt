@@ -329,3 +329,15 @@ StacksFrontier.RingTheory.LocalCohomology.LongExactSequence.Triangulated
 StacksFrontier.RingTheory.Dualizing.LocalCohomology.Basic
 StacksFrontier.RingTheory.Dualizing.LocalCohomology.RightAdjoint
 StacksFrontier.RingTheory.Dualizing.DerivedLocalization
+
+# The derived category of a ring for the ring case of FourierMukai/WeakApproximability/Affine/ and
+# the older layer FourierMukai/Scheme/: the comparison of Mathlib's standard model with the locally
+# small model (Homology.DerivedCategory.GrothendieckModel), adding only itself to the closure; the
+# compactness and zero detection of the regular module and perfect = compact at any model
+# (Homology.Perfect.Characterizing, CompactObjectAnyModel) and the corepresentation of cohomology
+# by a projective module (Algebra.Homology.DerivedCategory.ProjectiveCorepresents), already in the
+# closure.  Total closure 6 805, free of MilnorPatching.Relative.
+StacksFrontier.Homology.DerivedCategory.GrothendieckModel
+StacksFrontier.Homology.Perfect.Characterizing
+StacksFrontier.Homology.Perfect.CompactObjectAnyModel
+StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents

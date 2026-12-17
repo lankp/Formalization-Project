@@ -2,11 +2,8 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Scheme.AffineNeemanEndpointM3
-import FourierMukai.Scheme.AffineSpaltenstein
-import FourierMukai.Scheme.AffineUniverse
-import FourierMukai.WeakApproximability.Gluing
 import FourierMukai.WeakApproximability.CompactThick
+import FourierMukai.WeakApproximability.Gluing
 import FourierMukai.WeakApproximability.SumUniverse
 import FourierMukai.WeakApproximability.ZeroSubcategory
 
@@ -38,11 +35,11 @@ checks CLAUDE.md verification step 5 for
 * `satisfiesPaperWA_iff_zeroSub`: every hypothesis of
   `satisfiesPaperWA_iff_eventually_hom_shift_eq_zero`, including the two Stacks 09SR hypotheses, is
   discharged for `trivialRecollement (ZeroSubcategory C)`.
-* `satisfiesPaperWA_iff_smallAffineD`: for the trivial recollement
-  `0 → D(A) → D(A)` of the small-Hom affine derived category `D(A)` of any
-  commutative ring `A` (which has small coproducts and the proved regular-module
-  weak approximation data), every hypothesis except Stacks 09SR for `D(A)` is
-  discharged; that one remaining hypothesis is the Stacks-allowed input.
+
+The nonzero instance, the trivial recollement `0 → D(A) → D(A)` of the derived category of a
+commutative ring, is
+`RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_affine`
+(`FourierMukai/CategoricalPreliminaries/UniverseNonVacuity.lean`).
 -/
 
 @[expose] public section
@@ -191,40 +188,6 @@ theorem nonempty_gluingSetup_zeroSub (C : Type u) [Category.{v} C] [Preadditive 
   exact ⟨S.toGluingSetup ⟨0, fun _ _ _ => (ZeroSubcategory.isZero S.G').eq_of_src _ _⟩
     (zeroSub_tag09SR C _ S.G'_paperGenerates S.G'_compact)⟩
 
-/-- The small-Hom affine derived category of `ℤ`. -/
-abbrev DInt : Type 1 :=
-  RelativeFM.SmallAffineD ℤ (RelativeFM.Spaltenstein.affineSpaltensteinInput ℤ)
-
-/-- A concrete instance of `satisfiesPaperWA_iff_zeroSub`: `C = D(ℤ)`. -/
-example : SatisfiesPaperWA (ZeroSubcategory DInt) ↔ ∃ N : ℤ, ∀ n : ℤ, N ≤ n →
-    ∀ f : (⟨0, isZero_zero DInt⟩ : ZeroSubcategory DInt) ⟶ (⟨0, isZero_zero DInt⟩ : ZeroSubcategory
-        DInt)⟦n⟧,
-      f = 0 :=
-  satisfiesPaperWA_iff_zeroSub DInt
-
-/-- **Non-vacuity, nonzero middle term.**  For any commutative ring `A`, the
-trivial recollement `0 → D(A) → D(A)` of the small-Hom affine derived category,
-with `G'` the ring object, meets every hypothesis of
-`satisfiesPaperWA_iff_eventually_hom_shift_eq_zero` except Stacks 09SR for `D(A)`, which is the
-remaining (Stacks-allowed) argument. -/
-theorem satisfiesPaperWA_iff_smallAffineD (A : Type u) [CommRing A]
-    (h09SR : ∀ (G : RelativeFM.SmallAffineD A (RelativeFM.Spaltenstein.affineSpaltensteinInput A)),
-      IsPaperGenerator G → IsCompactAb G → IsClassicalGeneratorOnCompacts G) :
-    SatisfiesPaperWA
-        (RelativeFM.SmallAffineD A (RelativeFM.Spaltenstein.affineSpaltensteinInput A)) ↔
-      ∃ N : ℤ, ∀ n : ℤ, N ≤ n →
-        ∀ f : (RelativeFM.AffineNeemanEndpointM3.smallRegularModulePaperData A
-            (RelativeFM.Spaltenstein.affineSpaltensteinInput A)).G ⟶
-          (RelativeFM.AffineNeemanEndpointM3.smallRegularModulePaperData A
-            (RelativeFM.Spaltenstein.affineSpaltensteinInput A)).G⟦n⟧, f = 0 := by
-  let H := RelativeFM.Spaltenstein.affineSpaltensteinInput A
-  let W := RelativeFM.AffineNeemanEndpointM3.smallRegularModulePaperData A H
-  have : HasCoproducts.{u} (RelativeFM.SmallAffineD A H) :=
-    RelativeFM.smallAffineHasCoproductsOfUnivLE A H
-  exact satisfiesPaperWA_iff_eventually_hom_shift_eq_zero (trivialRecollement _)
-    (ZeroSubcategory.satisfiesPaperWA _) ⟨W⟩ W.G
-    W.G_compact W.G_paperGenerates h09SR (zeroSub_tag09SR _)
-
 end
 
 end RelativeWeakApprox.PaperHypothesesW6.NonVacuity
@@ -233,4 +196,3 @@ end RelativeWeakApprox.PaperHypothesesW6.NonVacuity
 #print axioms RelativeWeakApprox.ZeroSubcategory.satisfiesPaperWA
 #print axioms RelativeWeakApprox.ZeroSubcategory.satisfiesPaperWA_sumUniverse
 #print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.satisfiesPaperWA_iff_zeroSub
-#print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.satisfiesPaperWA_iff_smallAffineD

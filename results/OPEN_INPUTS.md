@@ -55,8 +55,8 @@ repository's model.  Its counterpart over algebraic spaces, LP26 Corollary 1.2
 
 | name (file) | assumes | consumers | proved by |
 |---|---|---|---|
-| `StacksInterface.Tag09SN D` (`FourierMukai/CategoricalPreliminaries/CellApproximation.lean`) | Stacks 09SN: in a category with coproducts and a set of compact objects detecting zero, every object is a homotopy colimit of cells built from sums of their shifts | **[A]** `isLocalizingGenerator_of_tag09SN`, **[A]** `isLocalizingGenerator_of_isPaperGenerator_of_tag09SN`, **[A]** `isPaperGenerator_iff_localizingClosure_eq_top` (tagged GL26 Lemma 2.4, `"Stacks 09SN as a hypothesis"`), **[A]** `singlyCompactlyGenerated_iff`, **[A]** `isEquivalence_iff_compactRestriction_isEquivalence_of_tag09SN` (tagged GL26 Lemma 2.5, zero-detection form), **[A]** `singlyCompactlyGenerated_smallRingObject` | **[P]** `Spaces.Stacks.tag09SN`, from AxiomMath's `exists_isHomotopyColimit_of_compactlyGenerated`.  GL26 Lemma 2.4 as printed is `Spaces.Stacks.isPaperGenerator_iff_localizingClosure_eq_top_of_isCompactAb`, with no hypothesis |
-| `OpenClosedCompletionW3.Tag09SRPaper C` (`OpenClosedCompletion.lean`) | Stacks 09SR for a triangulated `C`: with small coproducts, a compact zero-detecting object classically generates the compact objects | `Neeman32Inputs.smallPerf_of_isCompactAb`, **[A]** `smallAffine_neeman_3_2_i`, `smallCompactHomZeroAtTop_of_tag09SR`, `NeemanM1.isCompactAb_iff_smallPerf_of_tag09SR`, `AffineNeemanEndpointM3.small_compact_iff_smallPerf`, **[A]** `small_affine_regularGenerator_package`, `exists_changeGenerator_of_tag09SR`, **[A]** `tStructureEquivalent_of_inPreferredClass`, `exists_paperData_at_generated`, **[A]** `OpenClosedFrame.exists_paperData`; a field of `SupportedCategoryInput` | **[P]** `Spaces.Stacks.tag09SRPaper`, from AxiomMath's `isWeakTriangulatedGenerator_iff_triangEnvelope_eq_isCompactObject_and_isCompactlyGenerated` through `FourierMukai/CategoricalPreliminaries/StacksBridges.lean` |
+| `StacksInterface.Tag09SN D` (`FourierMukai/CategoricalPreliminaries/CellApproximation.lean`) | Stacks 09SN: in a category with coproducts and a set of compact objects detecting zero, every object is a homotopy colimit of cells built from sums of their shifts | **[A]** `isLocalizingGenerator_of_tag09SN`, **[A]** `isLocalizingGenerator_of_isPaperGenerator_of_tag09SN`, **[A]** `isPaperGenerator_iff_localizingClosure_eq_top` (tagged GL26 Lemma 2.4, `"Stacks 09SN as a hypothesis"`), **[A]** `singlyCompactlyGenerated_iff`, **[A]** `isEquivalence_iff_compactRestriction_isEquivalence_of_tag09SN` (tagged GL26 Lemma 2.5, zero-detection form) | **[P]** `Spaces.Stacks.tag09SN`, from AxiomMath's `exists_isHomotopyColimit_of_compactlyGenerated`.  GL26 Lemma 2.4 as printed is `Spaces.Stacks.isPaperGenerator_iff_localizingClosure_eq_top_of_isCompactAb`, with no hypothesis |
+| `OpenClosedCompletionW3.Tag09SRPaper C` (`OpenClosedCompletion.lean`) | Stacks 09SR for a triangulated `C`: with small coproducts, a compact zero-detecting object classically generates the compact objects | `exists_changeGenerator_of_tag09SR`, **[A]** `tStructureEquivalent_of_inPreferredClass`, `exists_paperData_at_generated`, **[A]** `OpenClosedFrame.exists_paperData`; a field of `SupportedCategoryInput` | **[P]** `Spaces.Stacks.tag09SRPaper`, from AxiomMath's `isWeakTriangulatedGenerator_iff_triangEnvelope_eq_isCompactObject_and_isCompactlyGenerated` through `FourierMukai/CategoricalPreliminaries/StacksBridges.lean` |
 
 ## 4. Named hypotheses that are proved
 
@@ -65,7 +65,7 @@ declaration taking it is a reduction, not a conditional result.
 
 | name (file) | assumes | proved by |
 |---|---|---|
-| `AffineSpaltensteinInput A` (`AffineCoproducts.lean`) | K-projective replacement data for unbounded complexes of `A`-modules (Spaltenstein); the parameter `H` of the small-Hom model `SmallAffineD A H` | `Spaltenstein.affineSpaltensteinInput` |
+| `AffineSpaltensteinInput A` (`AffineCoproducts.lean`) | K-projective replacement data for unbounded complexes of `A`-modules (Spaltenstein), used for the K-projective resolutions of Koszul cones in `PrincipalH0CoverM1.principalSupportedH0Cover` | `Spaltenstein.affineSpaltensteinInput` |
 | `Spaltenstein.TheoremCInput C`, `Spaltenstein.SequentialColimitQuasiIsoInput C` (`SpaltensteinReplacement.lean`, `SpaltensteinColimit.lean`) | Spaltenstein's Theorem C: canonical truncation filtrations, their colimit comparison, and exactness of sequential colimits on quasi-isomorphisms | `Spaltenstein.theoremCInput`, `Spaltenstein.sequentialColimitQuasiIsoInput` (any abelian `C`) |
 | `FiniteKoszulM1.KoszulPowerCoprodInput A fs` (`IdealNeemanM1.lean`) | Neeman, Construction 7.3: the Koszul object with exponents `ns` lies in the coproduct closure of the one with exponents one | **[A]** `FiniteKoszulM1.koszulPowerCoprodInput` |
 | `StacksInterface.IdealSupportedCoproductInput A I` (`IdealNeemanM1.lean`) | `D_{V(I)}(A-Mod)` is closed under coproducts | **[A]** `KoszulInputs.idealSupportedCoproductInput`, for `I` finitely generated |
@@ -78,7 +78,7 @@ Matched by the name search but not taken in place of a proof:
 * setup and interface data that a theorem instantiates: `PullPushData`, `TensorPullPushData`
   (instantiated over algebraic spaces in `FourierMukai/BaseChange/PullPush.lean` and
   `FourierMukai/BaseChange/Cube.lean`), `FMCube`, `OpenClosedFrame`,
-  `PaperSetupMainMinimal`, `SmallAffineDerivedCoproducts`;
+  `PaperSetupMainMinimal`;
 * data that is constructed: `KProjectiveReplacementData`, `CanonicalTruncationData`,
   `DerivedFreeCoproductData`;
 * properties: `CompactHomZeroAtTop`, `AffineCompactHomZeroAtTop`,

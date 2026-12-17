@@ -384,9 +384,23 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.KoszulInputs.scalarConeData_le_zero
 #print axioms RelativeFM.KoszulInputs.idealSupportedCoproductInput
 #print axioms RelativeFM.KoszulInputs.idealSupportedCompactnessInput
-#print axioms RelativeFM.Neeman32Inputs.smallAffine_neeman_3_2_i
-#print axioms RelativeFM.Neeman32Inputs.affine_neeman_3_2_ii
-#print axioms RelativeFM.AffineNeemanEndpointM3.small_affine_regularGenerator_package
+#print axioms RelativeFM.RegularCompact.ringObject_isCompactAb
+-- The derived category of a ring (`FourierMukai/WeakApproximability/Affine/`)
+#print axioms RelativeWeakApprox.Affine.isPaperGenerator_singleFunctor_regularModule
+#print axioms RelativeWeakApprox.Affine.singleFunctor_regularModule_mem_le_zero
+#print axioms RelativeWeakApprox.Affine.singleFunctor_regularModule_hom_eq_zero
+#print axioms RelativeWeakApprox.Affine.eventuallyHomZero_singleFunctor_regularModule
+#print axioms RelativeWeakApprox.Affine.hasCoproducts_derivedCategory
+#print axioms RelativeWeakApprox.Affine.isCompactAb_singleFunctor_regularModule
+#print axioms RelativeWeakApprox.Affine.isCompactAb_iff_isPerfect
+#print axioms RelativeWeakApprox.Affine.le_zero_eq_coprod_shiftTail_regularModule
+#print axioms RelativeWeakApprox.Affine.exists_approximation_triangle
+#print axioms RelativeWeakApprox.Affine.singlyCompactlyGenerated_singleFunctor_regularModule
+#print axioms RelativeWeakApprox.Affine.compactHomZeroAtTop
+#print axioms RelativeWeakApprox.Affine.paperWeakApproximationData
+#print axioms RelativeWeakApprox.Affine.satisfiesPaperWA_derivedCategory
+#print axioms RelativeWeakApprox.Affine.inPreferredClass_tStructure
+#print axioms RelativeFM.PrincipalH0CoverM1.exists_epi_homologyMap_singleFree
 #print axioms RelativeFM.KoszulFiniteInputs.IsScalarCone.swap
 #print axioms RelativeFM.KoszulFiniteInputs.koszulList_power_coprod
 #print axioms RelativeFM.KoszulFiniteInputs.koszulList_detects_zero

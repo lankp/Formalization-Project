@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.WeakApproximability.SumUniverse
 import FourierMukai.WeakApproximability.SumUniverseTransport
-import FourierMukai.Scheme.NeemanPreferred
+import FourierMukai.Scheme.PreferredClass
 
 /-!
 # The preferred equivalence class with a separate coproduct universe

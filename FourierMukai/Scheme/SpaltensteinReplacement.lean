@@ -27,23 +27,6 @@ structure KProjectiveReplacementData (C : Type u) [Category.{v} C] [Abelian C]
     [HasDerivedCategory C] where
   resolution (X : DerivedCategory C) : DerivedCategory.KProjectiveResolution X
 
-/-- Spaltenstein replacements and degreewise coproducts in `C` give all small
-coproducts in `D(C)`. The replacements are used only on the source family of
-each coproduct universal property. -/
-theorem hasCoproductsOfKProjectiveReplacementData [HasCoproducts.{w} C]
-    (H : KProjectiveReplacementData C) : HasCoproducts.{w} (DerivedCategory C) := by
-  let cf : ∀ {J : Type w} (X : J → DerivedCategory C), Cofan X := fun {J} X ↦ by
-    letI : HasCoproduct X := DerivedCategory.hasCoproduct_of_kProjectiveResolution X
-      (fun j ↦ H.resolution (X j))
-    exact colimit.cocone (Discrete.functor X)
-  exact hasCoproducts_of_colimit_cofans cf (fun {J} X ↦ by
-    letI : HasCoproduct X := DerivedCategory.hasCoproduct_of_kProjectiveResolution X
-      (fun j ↦ H.resolution (X j))
-    dsimp [cf]
-    exact colimit.isColimit _)
-
-#print axioms RelativeFM.DerivedCoproducts.hasCoproductsOfKProjectiveReplacementData
-
 end RelativeFM.DerivedCoproducts
 
 namespace RelativeFM.Spaltenstein

@@ -1,5 +1,7 @@
+import FourierMukai.Scheme.AffineSpaltenstein
+import FourierMukai.Scheme.AisleGenDerivedCoproduct
 import FourierMukai.Scheme.SupportedCoproductM1
-import FourierMukai.Scheme.FreeDerivedCoverM1
+import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
 
 /-!
 # The principal supported Neeman `H⁰` cover
@@ -171,6 +173,29 @@ theorem coneData_pow_mem_coprod_interval (A : Type u) [CommRing A] (a : A)
 
 end Bounds
 
+/-- The free module on the elements of `H⁰(F)`, placed in degree zero, maps to `F` by a morphism
+inducing an epimorphism on `H⁰`: the free module is projective, so the surjection onto `H⁰(F)`
+lifts (AxiomMath's `DerivedCategory.bijective_homologyFromSingle_of_projective`). -/
+lemma exists_epi_homologyMap_singleFree (A : Type u) [CommRing A] (F : AffineD A) :
+    ∃ ψ : DerivedCategory.Q.obj ((HomologicalComplex.single (ModuleCat.{u} A)
+        (ComplexShape.up ℤ) 0).obj ((ModuleCat.free A).obj
+          ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).obj F))) ⟶ F,
+      Epi ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map ψ) := by
+  let H0 := DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0
+  let P := (ModuleCat.free A).obj (H0.obj F)
+  let ρ : P ⟶ H0.obj F := freeLinearCombination A (H0.obj F)
+  have : Epi ρ := by
+    dsimp [ρ]
+    infer_instance
+  obtain ⟨ψ₀, hψ₀⟩ := (DerivedCategory.bijective_homologyFromSingle_of_projective P F 0).2 ρ
+  rw [DerivedCategory.homologyFromSingle_apply] at hψ₀
+  let ι := (DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} A) 0).inv.app P
+  have : Epi (ι ≫ H0.map ψ₀) := hψ₀ ▸ (inferInstance : Epi ρ)
+  have : Epi (H0.map ψ₀) := epi_of_epi ι (H0.map ψ₀)
+  refine ⟨(DerivedCategory.singleFunctorIsoCompQ (ModuleCat.{u} A) 0).inv.app P ≫ ψ₀, ?_⟩
+  rw [Functor.map_comp]
+  infer_instance
+
 /-- Neeman's free-cover construction for a principal closed support. -/
 theorem principalSupportedH0Cover (A : Type u) [CommRing A] (f : A) :
     ClosedSupportNeemanM4.IdealSupportedH0Cover A _ (fg_span_singleton f)
@@ -178,19 +203,7 @@ theorem principalSupportedH0Cover (A : Type u) [CommRing A] (f : A) :
   intro F hF
   let H0 := DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0
   let M : Type u := H0.obj F.obj
-  let : F.obj.IsLE 0 := (DerivedCategory.TStructure.t.le_iff_isLE F.obj 0).mp hF
-  obtain ⟨K, hK, ⟨eFK⟩⟩ := DerivedCategory.exists_iso_Q_obj_of_isLE F.obj 0
-  let : K.IsStrictlyLE 0 := hK
-  let ρ : (ModuleCat.free A).obj M ⟶ H0.obj F.obj :=
-    freeLinearCombination A (H0.obj F.obj)
-  let : Epi ρ := by
-    dsimp [ρ]
-    infer_instance
-  let : Projective ((ModuleCat.free A).obj M) := inferInstance
-  obtain ⟨ψ, hψ⟩ := FreeDerivedCoverM1.exists_derived_from_single_projective K eFK.symm ρ
-  have hψepi : Epi (H0.map ψ) := by
-    rw [← hψ]
-    infer_instance
+  obtain ⟨ψ, hψepi⟩ := exists_epi_homologyMap_singleFree A F.obj
   let basis : ∀ i : M, ringObject A ⟶
       DerivedCategory.Q.obj ((HomologicalComplex.single (ModuleCat.{u} A)
         (ComplexShape.up ℤ) 0).obj ((ModuleCat.free A).obj M)) := fun i =>

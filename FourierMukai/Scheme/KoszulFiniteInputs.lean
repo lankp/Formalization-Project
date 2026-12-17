@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Scheme.FiniteKoszulM1
 import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.MappingCone
-import FourierMukai.Scheme.NeemanPreferred
+import FourierMukai.WeakApproximability.Affine.ModuleDerivedCategory
 
 /-!
 # Finite Koszul objects: powers and zero detection
@@ -38,7 +38,8 @@ Proof ingredients, all proved:
 4. for zero detection: a map from a perfect object to an `f`-supported object is
    killed by a power of `f` (`PerfectPowerTorsionM1.perf_sourcePowerTorsion`), while
    `Hom(cone(f, Y)⟦k⟧, F) = 0` makes `f` injective on `Hom(Y⟦k⟧, F)`; induction on
-   the list, ending with `A[0]` (`NeemanPreferredM6.ringObject_isPaperGenerator`).
+   the list, ending with `A[0]`
+   (`RelativeWeakApprox.Affine.isPaperGenerator_singleFunctor_regularModule`).
 
 Nothing is assumed: no Stacks field and no named hypothesis.
 -/
@@ -298,7 +299,7 @@ complexes supported on `V(f₁,…,fₙ)`. -/
 theorem koszulList_detects_zero : ∀ (fs : List A) (F : AffineD A),
     derivedPowerTorsionProperty.{u, u} A (functionIdeal A fs) (functionIdeal_fg A fs) F →
     (∀ k : ℤ, ∀ g : (koszulListData A (unitExponents A fs)).obj⟦k⟧ ⟶ F, g = 0) → IsZero F
-  | [], F, _, hF => NeemanPreferredM6.ringObject_isPaperGenerator A hF
+  | [], F, _, hF => RelativeWeakApprox.Affine.isPaperGenerator_singleFunctor_regularModule A hF
   | a :: fs, F, hsupp, hF => by
       obtain ⟨ha, hfs⟩ := (derivedPowerTorsionProperty_sup_iff (fg_span_singleton a)
         (functionIdeal_fg A fs) (functionIdeal_fg A (a :: fs)) F).1 hsupp
