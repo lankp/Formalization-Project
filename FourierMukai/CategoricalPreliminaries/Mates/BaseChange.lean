@@ -12,13 +12,17 @@ E. Guisado Villalgordo and P. Lank, *Relative Fourier--Mukai theory for algebrai
 §7.2, in abstract form.
 
 ## Main definitions
-`PullPushData S`: a category of spaces `S`, a category `obj X` for every space, a contravariant
+The definitions are in `CategoricalPreliminaries/Defs.lean`, the vocabulary of the statements:
+`PullPushData S`, a category of spaces `S`, a category `obj X` for every space, a contravariant
 pseudofunctor `pull` (`L(-)^*`) and a covariant pseudofunctor `push` (`R(-)_*`) given by values,
 composition and unit isomorphisms with the pseudofunctor axioms, adjunctions `Lf^* ⊣ Rf_*`, and
 the conjugacy of the structure isomorphisms of `pull` and `push` (Lipman (3.6.2); in GL26 this is
 Lemma 2.13, `lem:spacey_Lipman_Hashimoto`).  A commutative square of GL26 (diagram
 `diag:abstract_base_change`: `p : X ⟶ Z`, `q : Z' ⟶ Z`, `p' : X' ⟶ Z'`, `q' : X' ⟶ X`,
-`p ∘ q' = q ∘ p'`) is Mathlib's `CommSq p' q' q p`, i.e. `p' ≫ q = q' ≫ p`.
+`p ∘ q' = q ∘ p'`) is Mathlib's `CommSq p' q' q p`, i.e. `p' ≫ q = q' ≫ p`.  For such a square
+`lam` and `rho` (`λ_□`, `ρ_□`), `theta` (`θ_□`, Lemma-Definition 7.13 (2)), `xi` (`ξ_□`,
+Definition 7.14) and `beta` (`β_□`, Lemma-Definition 7.15 (1)) are there too; this file defines
+`thetaLeftMate`, `betaLeftMate` and `pushComp'`.
 
 ## Main results
 * **Lemma 7.12** (`lem:pseudofunctoriality_isos_are_conjugate`): `conjugateEquiv_lam`, the
@@ -107,89 +111,6 @@ lemma conjugateEquiv_associator_inv {A : Type u₁} {B : Type u₂} {C : Type u�
   rw [← cancel_epi (Functor.associator _ _ _).hom, h]
   simp
 
-set_option linter.checkUnivs false in
-/-- **Abstract setting of GL26 §7.2.**  A category of spaces `S`; for each `X : S` a category
-`obj X` (in the paper `D_qc(X)`); a contravariant pseudofunctor `pull` (`L(-)^*`) and a covariant
-pseudofunctor `push` (`R(-)_*`), each given by its values, composition isomorphisms
-`pullComp f g : L(f ≫ g)^* ≅ Lf^* ∘ Lg^*` (Mathlib: `pull g ⋙ pull f`), `pushComp f g :
-R(f ≫ g)_* ≅ Rg_* ∘ Rf_*` (Mathlib: `push f ⋙ push g`) and unit isomorphisms, subject to the
-associativity and unitality axioms of a pseudofunctor (with the associators and unitors of `Cat`
-written out); adjunctions `adj f : Lf^* ⊣ Rf_*`; and the compatibility `conj_comp`, `conj_id`
-that the structure isomorphisms of `pull` and `push` are conjugate (Lipman (3.6.2); in GL26 this is
-supplied by Lemma 2.13, `lem:spacey_Lipman_Hashimoto`).
-
-Mathlib's `Pseudofunctor (LocallyDiscrete S) Cat` is not used because the morphisms and
-2-morphisms of Mathlib's `Cat` are wrapped in structures (`Cat.Hom`, `Cat.Hom₂`), which would
-put a coercion between every statement here and the functors it is applied to.
-
-This is **Remark 7.23 (1)** (`rem:abstract_nonsense_for_base_change1`): an adjoint pair of
-pseudofunctors `(^*, _*)` on `S` in the sense of [Lipman, (3.6.7) (d)].  Mathlib's form of such a
-pair is a pseudofunctor `LocallyDiscrete Sᵒᵖ ⥤ᵖ Adj Cat` into the bicategory of adjunctions, in
-which the conjugacy (iii) is part of the 2-morphisms; this structure is used instead for the
-reason above.  The sentence of the remark on (iii) is `PullPushData.tfae_conj`.
-
-Source statement: "A pair $(^{\ast},\, _{\ast})$ with $^{\ast}$ and $_{\ast}$ respectively a
-contravariant and covariant pseudofunctor on $\mathbf{S}$ is said to be adjoint if
-[Lipman, (3.6.7) (d)] holds." -/
-@[paper GL26 "rem:abstract_nonsense_for_base_change1"]
-structure PullPushData (S : Type u) [Category.{v} S] where
-  /-- The category attached to a space (in GL26, `D_qc(X)`). -/
-  obj : S → Type u₁
-  /-- The categories `obj X`. -/
-  [cat : ∀ X, Category.{v₁} (obj X)]
-  /-- Derived pullback `Lf^*`. -/
-  pull {X Y : S} (f : X ⟶ Y) : obj Y ⥤ obj X
-  /-- Derived pushforward `Rf_*`. -/
-  push {X Y : S} (f : X ⟶ Y) : obj X ⥤ obj Y
-  /-- `Lf^* ⊣ Rf_*`. -/
-  adj {X Y : S} (f : X ⟶ Y) : pull f ⊣ push f
-  /-- Unit isomorphism `L(id)^* ≅ id`. -/
-  pullId (X : S) : pull (𝟙 X) ≅ 𝟭 (obj X)
-  /-- Composition isomorphism `L(f ≫ g)^* ≅ Lf^* Lg^*`. -/
-  pullComp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) : pull (f ≫ g) ≅ pull g ⋙ pull f
-  /-- Unit isomorphism `R(id)_* ≅ id`. -/
-  pushId (X : S) : push (𝟙 X) ≅ 𝟭 (obj X)
-  /-- Composition isomorphism `R(f ≫ g)_* ≅ Rg_* Rf_*`. -/
-  pushComp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) : push (f ≫ g) ≅ push f ⋙ push g
-  /-- Associativity of the composition isomorphisms of `pull`. -/
-  pull_assoc {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) :
-    (pullComp (a ≫ b) c).hom ≫ whiskerLeft (pull c) (pullComp a b).hom =
-      eqToHom (by rw [Category.assoc]) ≫ (pullComp a (b ≫ c)).hom ≫
-        whiskerRight (pullComp b c).hom (pull a) ≫
-          (Functor.associator (pull c) (pull b) (pull a)).hom
-  /-- Left unitality of `pull`. -/
-  pull_id_comp {X Y : S} (f : X ⟶ Y) :
-    (pullComp (𝟙 X) f).hom ≫ whiskerLeft (pull f) (pullId X).hom =
-      eqToHom (by rw [Category.id_comp]) ≫ (Functor.rightUnitor (pull f)).inv
-  /-- Right unitality of `pull`. -/
-  pull_comp_id {X Y : S} (f : X ⟶ Y) :
-    (pullComp f (𝟙 Y)).hom ≫ whiskerRight (pullId Y).hom (pull f) =
-      eqToHom (by rw [Category.comp_id]) ≫ (Functor.leftUnitor (pull f)).inv
-  /-- Associativity of the composition isomorphisms of `push` (Lipman (3.6.5.1)). -/
-  push_assoc {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) :
-    (pushComp (a ≫ b) c).hom ≫ whiskerRight (pushComp a b).hom (push c) ≫
-        (Functor.associator (push a) (push b) (push c)).hom =
-      eqToHom (by rw [Category.assoc]) ≫ (pushComp a (b ≫ c)).hom ≫
-        whiskerLeft (push a) (pushComp b c).hom
-  /-- Left unitality of `push`. -/
-  push_id_comp {X Y : S} (f : X ⟶ Y) :
-    (pushComp (𝟙 X) f).hom ≫ whiskerRight (pushId X).hom (push f) =
-      eqToHom (by rw [Category.id_comp]) ≫ (Functor.leftUnitor (push f)).inv
-  /-- Right unitality of `push`. -/
-  push_comp_id {X Y : S} (f : X ⟶ Y) :
-    (pushComp f (𝟙 Y)).hom ≫ whiskerLeft (push f) (pushId Y).hom =
-      eqToHom (by rw [Category.comp_id]) ≫ (Functor.rightUnitor (push f)).inv
-  /-- The composition isomorphisms of `pull` and `push` are conjugate (Lipman (3.6.2), GL26
-  Lemma 2.13 `lem:spacey_Lipman_Hashimoto`): `pullComp f g` is conjugate to `(pushComp f g)⁻¹`
-  with respect to `L(f ≫ g)^* ⊣ R(f ≫ g)_*` and the composite adjunction. -/
-  conj_comp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    conjugateEquiv ((adj g).comp (adj f)) (adj (f ≫ g)) (pullComp f g).hom = (pushComp f g).inv
-  /-- The unit isomorphisms of `pull` and `push` are conjugate. -/
-  conj_id (X : S) :
-    conjugateEquiv Adjunction.id (adj (𝟙 X)) (pullId X).hom = (pushId X).inv
-
-attribute [instance] PullPushData.cat
-
 namespace PullPushData
 
 variable {S : Type u} [Category.{v} S] (P : PullPushData.{v, u, v₁, u₁} S)
@@ -275,16 +196,6 @@ section Square
 
 variable {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
-/-- The pseudofunctoriality isomorphism `λ_□ : L(p')^* Lq^* ≅ L(q')^* Lp^*` of the commutative
-square `p' ≫ q = q' ≫ p` (GL26 Lemma 7.12; Mathlib order `pull q ⋙ pull p' ≅ pull p ⋙ pull q'`). -/
-def lam (sq : CommSq p' q' q p) : P.pull q ⋙ P.pull p' ≅ P.pull p ⋙ P.pull q' :=
-  (P.pullComp p' q).symm ≪≫ eqToIso (by rw [sq.w]) ≪≫ P.pullComp q' p
-
-/-- The pseudofunctoriality isomorphism `ρ_□ : Rp_* Rq'_* ≅ Rq_* Rp'_*` of the commutative square
-(Mathlib order `push q' ⋙ push p ≅ push p' ⋙ push q`). -/
-def rho (sq : CommSq p' q' q p) : P.push q' ⋙ P.push p ≅ P.push p' ⋙ P.push q :=
-  (P.pushComp q' p).symm ≪≫ eqToIso (by rw [sq.w]) ≪≫ P.pushComp p' q
-
 /-- The components of `λ_□` (`lam`). -/
 theorem lam_hom (sq : CommSq p' q' q p) :
     (P.lam sq).hom = (P.pullComp p' q).inv ≫ eqToHom (by rw [sq.w]) ≫ (P.pullComp q' p).hom := by
@@ -310,12 +221,6 @@ theorem conjugateEquiv_lam (sq : CommSq p' q' q p) :
   rw [← P.conj_comp q' p, ← P.conj_comp_inv p' q, ← P.conj_eqToHom sq.w]
   simp only [conjugateEquiv_comp, Category.assoc]
 
-/-- **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`), description (2): the `^*`-`_*` base
-change morphism `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` as the right mate of `λ_□` with respect to
-`Lp^* ⊣ Rp_*` and `L(p')^* ⊣ Rp'_*`. -/
-def theta (sq : CommSq p' q' q p) : P.push p ⋙ P.pull q ⟶ P.pull q' ⋙ P.push p' :=
-  mateEquiv (P.adj p) (P.adj p') (P.lam sq).hom
-
 /-- **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`), description (1): the left mate of
 `ρ_□` with respect to `L(q')^* ⊣ Rq'_*` and `Lq^* ⊣ Rq_*`. -/
 def thetaLeftMate (sq : CommSq p' q' q p) : P.push p ⋙ P.pull q ⟶ P.pull q' ⋙ P.push p' :=
@@ -339,14 +244,6 @@ section Cross
 variable {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
   {Cp : P.obj Z ⥤ P.obj X} {Cp' : P.obj Z' ⥤ P.obj X'}
 
-/-- **Definition 7.14** (`def:lower_star_upper_cross_bc`): given right adjoints `Rp_* ⊣ p^×` and
-`Rp'_* ⊣ (p')^×`, the `_*`-`^×` base change morphism `ξ_□ : Rq'_*(p')^× ⟶ p^× Rq_*` is the right
-conjugate of `θ_□`. -/
-@[paper GL26 "def:lower_star_upper_cross_bc" "abstract setting"]
-def xi (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp') :
-    Cp' ⋙ P.push q' ⟶ P.push q ⋙ Cp :=
-  conjugateEquiv ((P.adj q').comp cp') (cp.comp (P.adj q)) (P.theta sq)
-
 /-- `ξ_□` is invertible when `θ_□` is (Lemma 7.11(1)). -/
 instance isIso_xi (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp')
     [IsIso (P.theta sq)] : IsIso (P.xi sq cp cp') := by
@@ -366,13 +263,6 @@ theorem xi_eq_mateEquiv_rho (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp)
     (cp' : P.push p' ⊣ Cp') : P.xi sq cp cp' = mateEquiv cp' cp (P.rho sq).hom := by
   rw [xi, ← P.thetaLeftMate_eq_theta, thetaLeftMate,
     ← iterated_mateEquiv_conjugateEquiv (P.adj q') (P.adj q) cp cp', Equiv.apply_symm_apply]
-
-/-- **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`), description (1): for invertible
-`θ_□`, the `^*`-`^×` base change morphism `β_□ : L(q')^* p^× ⟶ (p')^× Lq^*` is the right mate of
-`θ_□⁻¹` with respect to `Rp_* ⊣ p^×` and `Rp'_* ⊣ (p')^×`. -/
-noncomputable def beta (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp')
-    [IsIso (P.theta sq)] : Cp ⋙ P.pull q' ⟶ P.pull q ⋙ Cp' :=
-  mateEquiv cp cp' (inv (P.theta sq))
 
 /-- **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`), description (2): the left mate of
 `ξ_□⁻¹` with respect to `Lq^* ⊣ Rq_*` and `L(q')^* ⊣ Rq'_*`. -/

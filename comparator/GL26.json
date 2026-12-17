@@ -52,7 +52,15 @@
     "GL26.remark_C_2_conjugates",
     "GL26.cmp_rem_enhanced_cones",
     "GL26.cmp_rem_enhanced_criteria_independent_unit",
-    "GL26.cmp_rem_enhanced_criteria_independent_counit"
+    "GL26.cmp_rem_enhanced_criteria_independent_counit",
+    "GL26.rem_abstract_nonsense_for_base_change1_conjugacy",
+    "GL26.lem_pseudofunctoriality_isos_are_conjugate_abstract",
+    "GL26.lem_upper_star_lower_star_pastes_horizontally_abstract",
+    "GL26.lem_lower_star_upper_cross_pastes_horizontally_abstract",
+    "GL26.rem_hor_pasting_bc2_abstract",
+    "GL26.rem_hor_pasting_beta2_abstract",
+    "GL26.rem_abstract_nonsense_for_base_change3_from_pull",
+    "GL26.rem_abstract_nonsense_for_base_change3_from_push"
   ],
   "permitted_axioms": [
     "propext",

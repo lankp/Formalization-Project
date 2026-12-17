@@ -21,8 +21,8 @@ construction.  The file uses Mathlib alone.
 
 ## Main definitions
 
-* `PullPseudofunctor S`: a pullback pseudofunctor with adjunctions.
-* `PullPseudofunctor.toPullPushData`: the resulting `PullPushData S`.
+* `PullPseudofunctor.toPullPushData`: the `PullPushData S` of a pullback pseudofunctor with
+  adjunctions `PullPseudofunctor S` (defined in `CategoricalPreliminaries/Defs.lean`).
 
 ## Main results
 
@@ -42,43 +42,6 @@ namespace RelativeFM.BaseChangeMates
 open CategoryTheory CategoryTheory.Functor
 
 universe v u v₁ u₁
-
-set_option linter.checkUnivs false in
-/-- A contravariant pseudofunctor `L(-)^*` on a category of spaces `S` (values `obj X`, unit and
-composition isomorphisms, associativity and unit laws, written exactly as the corresponding fields
-of `PullPushData`), together with functors `Rf_*` and adjunctions `Lf^* ⊣ Rf_*`.  No structure on
-`R(-)_*` is given: it is induced by conjugation (`toPullPushData`). -/
-structure PullPseudofunctor (S : Type u) [Category.{v} S] where
-  /-- The category attached to a space. -/
-  obj : S → Type u₁
-  /-- The categories `obj X`. -/
-  [cat : ∀ X, Category.{v₁} (obj X)]
-  /-- Derived pullback `Lf^*`. -/
-  pull {X Y : S} (f : X ⟶ Y) : obj Y ⥤ obj X
-  /-- Derived pushforward `Rf_*`. -/
-  push {X Y : S} (f : X ⟶ Y) : obj X ⥤ obj Y
-  /-- `Lf^* ⊣ Rf_*`. -/
-  adj {X Y : S} (f : X ⟶ Y) : pull f ⊣ push f
-  /-- Unit isomorphism `L(id)^* ≅ id`. -/
-  pullId (X : S) : pull (𝟙 X) ≅ 𝟭 (obj X)
-  /-- Composition isomorphism `L(f ≫ g)^* ≅ Lf^* Lg^*`. -/
-  pullComp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) : pull (f ≫ g) ≅ pull g ⋙ pull f
-  /-- Associativity of the composition isomorphisms of `pull`. -/
-  pull_assoc {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) :
-    (pullComp (a ≫ b) c).hom ≫ whiskerLeft (pull c) (pullComp a b).hom =
-      eqToHom (by rw [Category.assoc]) ≫ (pullComp a (b ≫ c)).hom ≫
-        whiskerRight (pullComp b c).hom (pull a) ≫
-          (Functor.associator (pull c) (pull b) (pull a)).hom
-  /-- Left unitality of `pull`. -/
-  pull_id_comp {X Y : S} (f : X ⟶ Y) :
-    (pullComp (𝟙 X) f).hom ≫ whiskerLeft (pull f) (pullId X).hom =
-      eqToHom (by rw [Category.id_comp]) ≫ (Functor.rightUnitor (pull f)).inv
-  /-- Right unitality of `pull`. -/
-  pull_comp_id {X Y : S} (f : X ⟶ Y) :
-    (pullComp f (𝟙 Y)).hom ≫ whiskerRight (pullId Y).hom (pull f) =
-      eqToHom (by rw [Category.comp_id]) ≫ (Functor.leftUnitor (pull f)).inv
-
-attribute [instance] PullPseudofunctor.cat
 
 namespace PullPseudofunctor
 

@@ -13,6 +13,7 @@ import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
 import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
 import Mathlib.CategoryTheory.Bicategory.Strict.Basic
 import Mathlib.CategoryTheory.Category.Cat
+import Mathlib.CategoryTheory.CommSq
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
 import Mathlib.CategoryTheory.MorphismProperty.Retract
@@ -1497,6 +1498,216 @@ theorem cmp_rem_enhanced_criteria_independent_unit (h h' : L ⊣ R) :
 `h h' : L ⊣ R`, the counit of `h` is an isomorphism if and only if the counit of `h'` is. -/
 theorem cmp_rem_enhanced_criteria_independent_counit (h h' : L ⊣ R) :
     IsIso h.counit ↔ IsIso h'.counit := by
+  sorry
+
+end
+
+section
+
+open RelativeFM RelativeFM.BaseChangeMates
+open CategoryTheory CategoryTheory.Functor
+universe v u v₁ u₁
+variable {S : Type u} [Category.{v} S] (P : PullPushData.{v, u, v₁, u₁} S)
+
+/-- **Remark 7.23 (1)** (`rem:abstract_nonsense_for_base_change1`), the sentence on (iii): for an
+adjoint pair of pseudofunctors `(^*, _*)` (`PullPushData`, which renders the definition of the
+remark), isomorphisms `α : (f ≫ g)^* ≅ f^* g^*` and `β : (f ≫ g)_* ≅ g_* f_*` are conjugate if and
+only if the units are compatible (Lemma 7.4 (3)) if and only if the counits are (Lemma 7.4 (2)).
+
+Source statement: A pair $(^{\ast},\, _{\ast})$ with $^{\ast}$ and $_{\ast}$ respectively a
+contravariant and covariant pseudofunctor on $\mathbf{S}$ is said to be adjoint if [Lipman,
+(3.6.7) (d)] holds.  Note that [Lipman, (3.6.7) (d) (iii)] just means that the isomorphisms
+$f^\ast g^\ast \to (gf)^\ast$ and $(gf)_\ast\to g_\ast f_\ast$ are conjugate to each other, for
+[Lipman, (3.6.2) and (3.6.2)^op] corresponds to Lemma 7.4 (3) and Lemma 7.4 (2), respectively. -/
+theorem rem_abstract_nonsense_for_base_change1_conjugacy {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z)
+    (α : P.pull (f ≫ g) ≅ P.pull g ⋙ P.pull f) (β : P.push (f ≫ g) ≅ P.push f ⋙ P.push g) :
+    List.TFAE [conjugateEquiv ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g)) α.hom = β.inv,
+      RelativeFM.UnitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+        ((leftUnitor _).hom ≫ α.hom ≫ (rightUnitor _).inv)
+        ((rightUnitor _).hom ≫ β.inv ≫ (leftUnitor _).inv),
+      RelativeFM.CounitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+        ((leftUnitor _).hom ≫ α.hom ≫ (rightUnitor _).inv)
+        ((rightUnitor _).hom ≫ β.inv ≫ (leftUnitor _).inv)] := by
+  sorry
+
+/-- **Lemma 7.12** (`lem:pseudofunctoriality_isos_are_conjugate`), for an adjoint pair of
+pseudofunctors (`PullPushData`, Remark 7.23): for a commutative square `p' ≫ q = q' ≫ p`, the
+isomorphisms `λ_□ : L(p')^* Lq^* ≅ L(q')^* Lp^*` and `ρ_□ : Rp_* Rq'_* ≅ Rq_* Rp'_*` are conjugate.
+The statement on `D_qc` of quasi-compact quasi-separated algebraic spaces is listed in
+`Preprints/GL26.todo` as `lem_pseudofunctoriality_isos_are_conjugate_dqc`.
+
+Source statement: The pseudofunctoriality isomorphisms
+$\lambda_\square\colon \mathbf{L}(p^\prime)^\ast\mathbf{L}q^\ast \xrightarrow{\cong}
+\mathbf{L}(q^\prime)^\ast\mathbf{L}p^\ast$,
+$\rho_\square\colon \mathbf{R}p_\ast\mathbf{R}q^\prime_\ast
+\xrightarrow{\cong}\mathbf{R}q_\ast\mathbf{R}p^\prime_\ast$, are conjugate to each other. -/
+theorem lem_pseudofunctoriality_isos_are_conjugate_abstract {X' X Z' Z : S} {p : X ⟶ Z}
+    {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X} (sq : CommSq p' q' q p) :
+    conjugateEquiv ((P.adj p).comp (P.adj q')) ((P.adj q).comp (P.adj p')) (P.lam sq).hom =
+      (P.rho sq).hom := by
+  sorry
+
+variable {X'' X' X Y'' Y' Y : S} {g' : X'' ⟶ X'} {g : X' ⟶ X} {h' : Y'' ⟶ Y'} {h : Y' ⟶ Y}
+  {f'' : X'' ⟶ Y''} {f' : X' ⟶ Y'} {f : X ⟶ Y}
+
+/-- **Lemma 7.17 (1)** (`lem:upper_star_lower_star_pastes_horizontally`), for an adjoint pair of
+pseudofunctors (`PullPushData`, Remark 7.23): for squares `sl` (left) and `sr` (right) pasted
+along `f'`, under `L(h' ≫ h)^* ≅ L(h')^* Lh^*` and `L(g' ≫ g)^* ≅ L(g')^* Lg^*` the `^*`-`_*`
+base change morphism of the outer rectangle is `(θ_l Lg^*) ∘ (L(h')^* θ_r)`.  The statement on
+`D_qc` is listed in `Preprints/GL26.todo` as `lem_upper_star_lower_star_pastes_horizontally_dqc`.
+
+Source statement: Let $\vartheta_{l}\colon \mathbf{L}(h^\prime)^\ast \mathbf{R}f^\prime_\ast \to
+\mathbf{R}f^{\prime\prime}_\ast \mathbf{L}(g^\prime)^\ast$, $\vartheta_{r}\colon
+\mathbf{L}h^\ast\mathbf{R}f_\ast \to \mathbf{R}f^\prime_\ast \mathbf{L}g^\ast$, be the base change
+morphisms for the left and right squares.  Then, under the canonical pseudofunctorial
+identifications, the $^\ast$-$_\ast$ base change morphisms for the outer rectangle is the composite
+$\mathbf{L}(h^\prime)^\ast\mathbf{L}h^\ast\mathbf{R}f_\ast \xrightarrow{\mathbf{L}(h^\prime)^\ast
+\vartheta_r} \mathbf{L}(h^\prime)^\ast\mathbf{R}f_\ast^\prime\mathbf{L}g^\ast
+\xrightarrow{\vartheta_l\mathbf{L}g^\ast} \mathbf{R}f_\ast^{\prime\prime}\mathbf{L}(g^\prime)^\ast
+\mathbf{L}g^\ast$. -/
+theorem lem_upper_star_lower_star_pastes_horizontally_abstract (sl : CommSq f'' g' h' f')
+    (sr : CommSq f' g h f) :
+    P.theta (sl.vert_comp sr) =
+      whiskerLeft (P.push f) (P.pullComp h' h).hom ≫ (Functor.associator _ _ _).inv ≫
+        whiskerRight (P.theta sr) (P.pull h') ≫ (Functor.associator _ _ _).hom ≫
+          whiskerLeft (P.pull g) (P.theta sl) ≫ (Functor.associator _ _ _).inv ≫
+            whiskerRight (P.pullComp g' g).inv (P.push f'') := by
+  sorry
+
+/-- **Lemma 7.17 (2)** (`lem:lower_star_upper_cross_pastes_horizontally`), for an adjoint pair of
+pseudofunctors (`PullPushData`, Remark 7.23) and right adjoints `Rf_* ⊣ f^×` given as data: the
+`_*`-`^×` base change morphism of the outer rectangle is `(ξ_r Rh'_*) ∘ (Rg_* ξ_l)`, under
+`R(g' ≫ g)_* ≅ Rg_* Rg'_*` and `R(h' ≫ h)_* ≅ Rh_* Rh'_*`.  The statement on `D_qc` is listed in
+`Preprints/GL26.todo` as `lem_lower_star_upper_cross_pastes_horizontally_dqc`.
+
+Source statement: Let $\xi_{l}\colon \mathbf{R}g^\prime_\ast (f^{\prime\prime})^\times \to
+(f^\prime)^\times \mathbf{R}h^\prime_\ast$, $\xi_{r}\colon \mathbf{R}g_\ast(f^\prime)^\times \to
+f^\times\mathbf{R}h_\ast$, be the base change morphisms for the left and right squares.  Then,
+under the canonical pseudofunctorial identifications, the $_\ast$-$^\times$ base change morphism for
+the outer rectangle is the composite
+$\mathbf{R}g_\ast\mathbf{R}g_\ast^\prime(f^{\prime\prime})^\times
+\xrightarrow{\mathbf{R}g_\ast\xi_l} \mathbf{R}g_\ast(f^\prime)^\times\mathbf{R}h_\ast^\prime
+\xrightarrow{\xi_r\mathbf{R}h^\prime_\ast} f^\times\mathbf{R}h_\ast\mathbf{R}h^\prime_\ast$. -/
+theorem lem_lower_star_upper_cross_pastes_horizontally_abstract (sl : CommSq f'' g' h' f')
+    (sr : CommSq f' g h f) {Cf : P.obj Y ⥤ P.obj X} {Cf' : P.obj Y' ⥤ P.obj X'}
+    {Cf'' : P.obj Y'' ⥤ P.obj X''} (cf : P.push f ⊣ Cf) (cf' : P.push f' ⊣ Cf')
+    (cf'' : P.push f'' ⊣ Cf'') :
+    P.xi (sl.vert_comp sr) cf cf'' =
+      whiskerLeft Cf'' (P.pushComp g' g).hom ≫ (Functor.associator _ _ _).inv ≫
+        whiskerRight (P.xi sl cf' cf'') (P.push g) ≫ (Functor.associator _ _ _).hom ≫
+          whiskerLeft (P.push h') (P.xi sr cf cf') ≫ (Functor.associator _ _ _).inv ≫
+            whiskerRight (P.pushComp h' h).inv Cf := by
+  sorry
+
+variable {X₁' X₁ Z₁' Z₁ Z₂' Z₂ : S} {p'₁ : X₁' ⟶ Z₁'} {q'₁ : X₁' ⟶ X₁} {q₁ : Z₁' ⟶ Z₁}
+  {p₁ : X₁ ⟶ Z₁} {p'₂ : Z₁' ⟶ Z₂'} {q₂ : Z₂' ⟶ Z₂} {p₂ : Z₁ ⟶ Z₂}
+
+/-- **Remark 7.18 (2)** (`rem:hor_pasting_bc2`), for an adjoint pair of pseudofunctors
+(`PullPushData`, Remark 7.23): the analogue of Lemma 7.17 (1) for vertical pasting.  For squares
+`s` and `t` composed along `p₁ ≫ p₂` and `p'₁ ≫ p'₂`, under `R(p₁ ≫ p₂)_* ≅ Rp₂_* Rp₁_*` and
+`R(p'₁ ≫ p'₂)_* ≅ Rp'₂_* Rp'₁_*` the `^*`-`_*` base change morphism of the composite is
+`(Rp'₂_* θ_s) ∘ (θ_t Rp₁_*)`.  The statement on `D_qc` is listed in `Preprints/GL26.todo` as
+`rem_hor_pasting_bc2_dqc`.
+
+Source statement: The analogous statement to Lemma 7.17 (1) for vertical pasting of fibered squares
+holds, see [Stacks, Tag 0E46] or [Lipman, (3.7.2) (ii)]. -/
+theorem rem_hor_pasting_bc2_abstract (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q₁ q₂ p₂) :
+    P.theta (s.horiz_comp t) =
+      whiskerRight (P.pushComp p₁ p₂).hom (P.pull q₂) ≫ (TwoSquare.hComp (P.theta s) (P.theta t)) ≫
+        whiskerLeft (P.pull q'₁) (P.pushComp p'₁ p'₂).inv := by
+  sorry
+
+/-- **Remark 7.22 (2)** (`rem:hor_pasting_beta2`), for an adjoint pair of pseudofunctors
+(`PullPushData`, Remark 7.23) and right adjoints `Rf_* ⊣ f^×` given as data: the analogue of
+Lemma 7.21 for vertical pasting.  For squares `s` and `t` with invertible `θ_s`, `θ_t` and `θ` of
+the composite, the `^*`-`^×` base change morphism `β` of the composite is the horizontal composite
+of `β_t` and `β_s`, under the conjugates `(p₁ ≫ p₂)^× ≅ p₁^× p₂^×` and
+`(p'₁ ≫ p'₂)^× ≅ (p'₁)^× (p'₂)^×` of the composition isomorphisms of `_*`.  The statement on
+`D_qc` is listed in `Preprints/GL26.todo` as `rem_hor_pasting_beta2_dqc`.
+
+Source statement: The analogous statement to Lemma 7.21 for vertical pasting of fibered squares
+holds [Stacks, Tag 0E5E]. -/
+theorem rem_hor_pasting_beta2_abstract (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q₁ q₂ p₂)
+    {Cp₁ : P.obj Z₁ ⥤ P.obj X₁} {Cp₂ : P.obj Z₂ ⥤ P.obj Z₁}
+    {Cp'₁ : P.obj Z₁' ⥤ P.obj X₁'} {Cp'₂ : P.obj Z₂' ⥤ P.obj Z₁'}
+    {Cpp : P.obj Z₂ ⥤ P.obj X₁} {Cpp' : P.obj Z₂' ⥤ P.obj X₁'}
+    (cp₁ : P.push p₁ ⊣ Cp₁) (cp₂ : P.push p₂ ⊣ Cp₂) (cp'₁ : P.push p'₁ ⊣ Cp'₁)
+    (cp'₂ : P.push p'₂ ⊣ Cp'₂) (cpp : P.push (p₁ ≫ p₂) ⊣ Cpp)
+    (cpp' : P.push (p'₁ ≫ p'₂) ⊣ Cpp')
+    [IsIso (P.theta s)] [IsIso (P.theta t)] [IsIso (P.theta (s.horiz_comp t))] :
+    P.beta (s.horiz_comp t) cpp cpp' =
+      whiskerRight (conjugateIsoEquiv (cp₁.comp cp₂) cpp (P.pushComp p₁ p₂)).inv (P.pull q'₁) ≫
+        TwoSquare.hComp (P.beta t cp₂ cp'₂) (P.beta s cp₁ cp'₁) ≫
+          whiskerLeft (P.pull q₂)
+            (conjugateIsoEquiv (cp'₁.comp cp'₂) cpp' (P.pushComp p'₁ p'₂)).hom := by
+  sorry
+
+end
+
+section
+
+open RelativeFM.BaseChangeMates
+open CategoryTheory CategoryTheory.Functor
+universe v u v₁ u₁
+variable {S : Type u} [Category.{v} S]
+
+set_option linter.checkUnivs false in
+/-- **Remark 7.23 (3)** (`rem:abstract_nonsense_for_base_change3`), from `^*`: a contravariant
+pseudofunctor `^*` on `S` (`PullPseudofunctor`) and adjoint triples `f^* ⊣ f_* ⊣ f^×` extend in
+exactly one way to an adjoint triple of pseudofunctors (`IsAdjointTriple`, which renders the
+definition of the remark): there is exactly one choice of unit and composition isomorphisms of
+`_*` and `^×` with which the data form an adjoint triple.
+
+Source statement: Suppose we have a contravariant $^{\ast}$ or a covariant $_{\ast}$ pseudofunctor
+on $\mathbf{S}$.  Suppose furthermore that for each morphism $f\colon X\to Y$ on $\mathbf{S}$,
+there is an adjoint triple $f^\ast\dashv f_\ast\dashv f^\times$, that we fix for each $f$.  Then
+the data of these adjoint triples extend uniquely to an adjoint triple of pseudofunctors
+$(^{\ast},\, _{\ast},\, ^{\times})$. -/
+theorem rem_abstract_nonsense_for_base_change3_from_pull
+    (P : PullPseudofunctor.{v, u, v₁, u₁} S)
+    (cross : ∀ {X Y : S}, (X ⟶ Y) → P.obj Y ⥤ P.obj X)
+    (adjCross : ∀ {X Y : S} (f : X ⟶ Y), P.push f ⊣ cross f) :
+    ∃! d : (∀ X : S, P.push (𝟙 X) ≅ 𝟭 (P.obj X)) ×
+        (∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), P.push (f ≫ g) ≅ P.push f ⋙ P.push g) ×
+        (∀ X : S, cross (𝟙 X) ≅ 𝟭 (P.obj X)) ×
+        (∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), cross (f ≫ g) ≅ cross g ⋙ cross f),
+      IsAdjointTriple P.obj P.pull P.push cross P.adj adjCross P.pullId P.pullComp d.1 d.2.1
+        d.2.2.1 d.2.2.2 := by
+  sorry
+
+set_option linter.checkUnivs false in
+/-- **Remark 7.23 (3)** (`rem:abstract_nonsense_for_base_change3`), from `_*`: a covariant
+pseudofunctor `_*` on `S` (its unit and composition isomorphisms with the pseudofunctor axioms)
+and adjoint triples `f^* ⊣ f_* ⊣ f^×` extend in exactly one way to an adjoint triple of
+pseudofunctors (`IsAdjointTriple`): there is exactly one choice of unit and composition
+isomorphisms of `^*` and `^×` with which the data form an adjoint triple.
+
+Source statement: as for `rem_abstract_nonsense_for_base_change3_from_pull`. -/
+theorem rem_abstract_nonsense_for_base_change3_from_push (obj : S → Type u₁)
+    [∀ X, Category.{v₁} (obj X)]
+    (pull : ∀ {X Y : S}, (X ⟶ Y) → obj Y ⥤ obj X) (push : ∀ {X Y : S}, (X ⟶ Y) → obj X ⥤ obj Y)
+    (cross : ∀ {X Y : S}, (X ⟶ Y) → obj Y ⥤ obj X)
+    (adj : ∀ {X Y : S} (f : X ⟶ Y), pull f ⊣ push f)
+    (adjCross : ∀ {X Y : S} (f : X ⟶ Y), push f ⊣ cross f)
+    (pushId : ∀ X : S, push (𝟙 X) ≅ 𝟭 (obj X))
+    (pushComp : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), push (f ≫ g) ≅ push f ⋙ push g)
+    (push_assoc : ∀ {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z),
+      (pushComp (a ≫ b) c).hom ≫ whiskerRight (pushComp a b).hom (push c) ≫
+          (Functor.associator (push a) (push b) (push c)).hom =
+        eqToHom (by rw [Category.assoc]) ≫ (pushComp a (b ≫ c)).hom ≫
+          whiskerLeft (push a) (pushComp b c).hom)
+    (push_id_comp : ∀ {X Y : S} (f : X ⟶ Y),
+      (pushComp (𝟙 X) f).hom ≫ whiskerRight (pushId X).hom (push f) =
+        eqToHom (by rw [Category.id_comp]) ≫ (Functor.leftUnitor (push f)).inv)
+    (push_comp_id : ∀ {X Y : S} (f : X ⟶ Y),
+      (pushComp f (𝟙 Y)).hom ≫ whiskerLeft (push f) (pushId Y).hom =
+        eqToHom (by rw [Category.comp_id]) ≫ (Functor.rightUnitor (push f)).inv) :
+    ∃! d : (∀ X : S, pull (𝟙 X) ≅ 𝟭 (obj X)) ×
+        (∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), pull (f ≫ g) ≅ pull g ⋙ pull f) ×
+        (∀ X : S, cross (𝟙 X) ≅ 𝟭 (obj X)) ×
+        (∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), cross (f ≫ g) ≅ cross g ⋙ cross f),
+      IsAdjointTriple obj pull push cross adj adjCross d.1 d.2.1 pushId pushComp d.2.2.1
+        d.2.2.2 := by
   sorry
 
 end

@@ -17,8 +17,6 @@ are the conjugates of the given ones, and their pseudofunctor axioms follow by c
 
 ## Main definitions
 
-* `RelativeFM.BaseChangeMates.IsAdjointTriple`: data `(^*, _*, ^×)` with adjunctions and structure
-  isomorphisms form an adjoint triple of pseudofunctors (the axioms of `AdjointTriple`).
 * `RelativeFM.BaseChangeMates.PullPushData.ofPush`: the adjoint pair `(^*, _*)` with `^*` induced
   by conjugation from a covariant pseudofunctor `_*`.
 * `RelativeFM.BaseChangeMates.AdjointTriple.ofPullPushData`: the adjoint triple with `^×` induced
@@ -41,7 +39,10 @@ are the conjugates of the given ones, and their pseudofunctor axioms follow by c
 
 ## Implementation notes
 
-The direction from `^*` to `_*` is `RelativeFM.BaseChangeMates.PullPseudofunctor.toPullPushData`;
+The predicate `RelativeFM.BaseChangeMates.IsAdjointTriple` (data `(^*, _*, ^×)` with adjunctions
+and structure isomorphisms form an adjoint triple of pseudofunctors) is in
+`CategoricalPreliminaries/Defs.lean`.  The direction from `^*` to `_*` is
+`RelativeFM.BaseChangeMates.PullPseudofunctor.toPullPushData`;
 `AdjointTriple.ofPull` starts from it.
 
 ## References
@@ -256,65 +257,6 @@ def ofPush (obj : S → Type u₁) [∀ X, Category.{v₁} (obj X)]
   conj_id _ := (conjugateEquiv _ _).apply_symm_apply _
 
 end PullPushData
-
-set_option linter.checkUnivs false in
-/-- The data `(^*, _*, ^×)` of an adjoint triple of pseudofunctors on `S` (Remark 7.23 (2), (3)):
-categories `obj X`, functors `pull f`, `push f`, `cross f`, adjunctions `pull f ⊣ push f` and
-`push f ⊣ cross f`, and unit and composition isomorphisms of the three pseudofunctors, **form an
-adjoint triple**: the conditions on them are exactly the axioms of `AdjointTriple`
-(`AdjointTriple.isAdjointTriple`, `AdjointTriple.ofIsAdjointTriple`). -/
-structure IsAdjointTriple (obj : S → Type u₁) [∀ X, Category.{v₁} (obj X)]
-    (pull : ∀ {X Y : S}, (X ⟶ Y) → obj Y ⥤ obj X) (push : ∀ {X Y : S}, (X ⟶ Y) → obj X ⥤ obj Y)
-    (cross : ∀ {X Y : S}, (X ⟶ Y) → obj Y ⥤ obj X)
-    (adj : ∀ {X Y : S} (f : X ⟶ Y), pull f ⊣ push f)
-    (adjCross : ∀ {X Y : S} (f : X ⟶ Y), push f ⊣ cross f)
-    (pullId : ∀ X : S, pull (𝟙 X) ≅ 𝟭 (obj X))
-    (pullComp : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), pull (f ≫ g) ≅ pull g ⋙ pull f)
-    (pushId : ∀ X : S, push (𝟙 X) ≅ 𝟭 (obj X))
-    (pushComp : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), push (f ≫ g) ≅ push f ⋙ push g)
-    (crossId : ∀ X : S, cross (𝟙 X) ≅ 𝟭 (obj X))
-    (crossComp : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), cross (f ≫ g) ≅ cross g ⋙ cross f) :
-    Prop where
-  /-- Associativity of the composition isomorphisms of `^*`. -/
-  pull_assoc {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) :
-    (pullComp (a ≫ b) c).hom ≫ whiskerLeft (pull c) (pullComp a b).hom =
-      eqToHom (by rw [Category.assoc]) ≫ (pullComp a (b ≫ c)).hom ≫
-        whiskerRight (pullComp b c).hom (pull a) ≫
-          (Functor.associator (pull c) (pull b) (pull a)).hom
-  /-- Left unitality of `^*`. -/
-  pull_id_comp {X Y : S} (f : X ⟶ Y) :
-    (pullComp (𝟙 X) f).hom ≫ whiskerLeft (pull f) (pullId X).hom =
-      eqToHom (by rw [Category.id_comp]) ≫ (Functor.rightUnitor (pull f)).inv
-  /-- Right unitality of `^*`. -/
-  pull_comp_id {X Y : S} (f : X ⟶ Y) :
-    (pullComp f (𝟙 Y)).hom ≫ whiskerRight (pullId Y).hom (pull f) =
-      eqToHom (by rw [Category.comp_id]) ≫ (Functor.leftUnitor (pull f)).inv
-  /-- Associativity of the composition isomorphisms of `_*`. -/
-  push_assoc {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) :
-    (pushComp (a ≫ b) c).hom ≫ whiskerRight (pushComp a b).hom (push c) ≫
-        (Functor.associator (push a) (push b) (push c)).hom =
-      eqToHom (by rw [Category.assoc]) ≫ (pushComp a (b ≫ c)).hom ≫
-        whiskerLeft (push a) (pushComp b c).hom
-  /-- Left unitality of `_*`. -/
-  push_id_comp {X Y : S} (f : X ⟶ Y) :
-    (pushComp (𝟙 X) f).hom ≫ whiskerRight (pushId X).hom (push f) =
-      eqToHom (by rw [Category.id_comp]) ≫ (Functor.leftUnitor (push f)).inv
-  /-- Right unitality of `_*`. -/
-  push_comp_id {X Y : S} (f : X ⟶ Y) :
-    (pushComp f (𝟙 Y)).hom ≫ whiskerLeft (push f) (pushId Y).hom =
-      eqToHom (by rw [Category.comp_id]) ≫ (Functor.rightUnitor (push f)).inv
-  /-- The composition isomorphisms of `^*` and `_*` are conjugate. -/
-  conj_comp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    conjugateEquiv ((adj g).comp (adj f)) (adj (f ≫ g)) (pullComp f g).hom = (pushComp f g).inv
-  /-- The unit isomorphisms of `^*` and `_*` are conjugate. -/
-  conj_id (X : S) : conjugateEquiv Adjunction.id (adj (𝟙 X)) (pullId X).hom = (pushId X).inv
-  /-- The composition isomorphisms of `_*` and `^×` are conjugate. -/
-  conjCross_comp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    conjugateEquiv ((adjCross f).comp (adjCross g)) (adjCross (f ≫ g)) (pushComp f g).hom =
-      (crossComp f g).inv
-  /-- The unit isomorphisms of `_*` and `^×` are conjugate. -/
-  conjCross_id (X : S) :
-    conjugateEquiv Adjunction.id (adjCross (𝟙 X)) (pushId X).hom = (crossId X).inv
 
 namespace AdjointTriple
 

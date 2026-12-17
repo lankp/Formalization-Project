@@ -6,6 +6,7 @@ Authors: Pat Lank
 import FourierMukai.CategoricalPreliminaries.Coproduct
 import FourierMukai.CategoricalPreliminaries.EssentiallyDense
 import FourierMukai.CategoricalPreliminaries.Mates.AdjointEquivalenceBicategory
+import FourierMukai.CategoricalPreliminaries.Mates.AdjointTripleExtension
 import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnits
 import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnitsBicategory
 import FourierMukai.CategoricalPreliminaries.Mates.Bicategory
@@ -17,6 +18,8 @@ import FourierMukai.CategoricalPreliminaries.Triangulated
 import FourierMukai.CategoricalPreliminaries.TwoCategory.Translation
 import FourierMukai.CategoricalPreliminaries.TwoCategory.Transadjunction
 import FourierMukai.ForMathlib.CategoryTheory.Adjunction.FullyFaithful
+import FourierMukai.Mates.BetaPasting
+import FourierMukai.Mates.ThetaPasting
 
 /-!
 # The solution of the comparator for [GL26]
@@ -946,6 +949,130 @@ theorem cmp_rem_enhanced_criteria_independent_unit (h h' : L ⊣ R) :
 theorem cmp_rem_enhanced_criteria_independent_counit (h h' : L ⊣ R) :
     IsIso h.counit ↔ IsIso h'.counit :=
   Adjunction.isIso_counit_iff_of_adjunction h h'
+
+end
+
+section
+
+open RelativeFM RelativeFM.BaseChangeMates
+open CategoryTheory CategoryTheory.Functor
+universe v u v₁ u₁
+variable {S : Type u} [Category.{v} S] (P : PullPushData.{v, u, v₁, u₁} S)
+
+theorem rem_abstract_nonsense_for_base_change1_conjugacy {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z)
+    (α : P.pull (f ≫ g) ≅ P.pull g ⋙ P.pull f) (β : P.push (f ≫ g) ≅ P.push f ⋙ P.push g) :
+    List.TFAE [conjugateEquiv ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g)) α.hom = β.inv,
+      RelativeFM.UnitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+        ((leftUnitor _).hom ≫ α.hom ≫ (rightUnitor _).inv)
+        ((rightUnitor _).hom ≫ β.inv ≫ (leftUnitor _).inv),
+      RelativeFM.CounitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+        ((leftUnitor _).hom ≫ α.hom ≫ (rightUnitor _).inv)
+        ((rightUnitor _).hom ≫ β.inv ≫ (leftUnitor _).inv)] :=
+  P.tfae_conj f g α β
+
+theorem lem_pseudofunctoriality_isos_are_conjugate_abstract {X' X Z' Z : S} {p : X ⟶ Z}
+    {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X} (sq : CommSq p' q' q p) :
+    conjugateEquiv ((P.adj p).comp (P.adj q')) ((P.adj q).comp (P.adj p')) (P.lam sq).hom =
+      (P.rho sq).hom :=
+  P.conjugateEquiv_lam sq
+
+variable {X'' X' X Y'' Y' Y : S} {g' : X'' ⟶ X'} {g : X' ⟶ X} {h' : Y'' ⟶ Y'} {h : Y' ⟶ Y}
+  {f'' : X'' ⟶ Y''} {f' : X' ⟶ Y'} {f : X ⟶ Y}
+
+theorem lem_upper_star_lower_star_pastes_horizontally_abstract (sl : CommSq f'' g' h' f')
+    (sr : CommSq f' g h f) :
+    P.theta (sl.vert_comp sr) =
+      whiskerLeft (P.push f) (P.pullComp h' h).hom ≫ (Functor.associator _ _ _).inv ≫
+        whiskerRight (P.theta sr) (P.pull h') ≫ (Functor.associator _ _ _).hom ≫
+          whiskerLeft (P.pull g) (P.theta sl) ≫ (Functor.associator _ _ _).inv ≫
+            whiskerRight (P.pullComp g' g).inv (P.push f'') :=
+  P.theta_vert_comp sl sr
+
+theorem lem_lower_star_upper_cross_pastes_horizontally_abstract (sl : CommSq f'' g' h' f')
+    (sr : CommSq f' g h f) {Cf : P.obj Y ⥤ P.obj X} {Cf' : P.obj Y' ⥤ P.obj X'}
+    {Cf'' : P.obj Y'' ⥤ P.obj X''} (cf : P.push f ⊣ Cf) (cf' : P.push f' ⊣ Cf')
+    (cf'' : P.push f'' ⊣ Cf'') :
+    P.xi (sl.vert_comp sr) cf cf'' =
+      whiskerLeft Cf'' (P.pushComp g' g).hom ≫ (Functor.associator _ _ _).inv ≫
+        whiskerRight (P.xi sl cf' cf'') (P.push g) ≫ (Functor.associator _ _ _).hom ≫
+          whiskerLeft (P.push h') (P.xi sr cf cf') ≫ (Functor.associator _ _ _).inv ≫
+            whiskerRight (P.pushComp h' h).inv Cf :=
+  P.xi_vert_comp sl sr cf cf' cf''
+
+variable {X₁' X₁ Z₁' Z₁ Z₂' Z₂ : S} {p'₁ : X₁' ⟶ Z₁'} {q'₁ : X₁' ⟶ X₁} {q₁ : Z₁' ⟶ Z₁}
+  {p₁ : X₁ ⟶ Z₁} {p'₂ : Z₁' ⟶ Z₂'} {q₂ : Z₂' ⟶ Z₂} {p₂ : Z₁ ⟶ Z₂}
+
+theorem rem_hor_pasting_bc2_abstract (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q₁ q₂ p₂) :
+    P.theta (s.horiz_comp t) =
+      whiskerRight (P.pushComp p₁ p₂).hom (P.pull q₂) ≫ (TwoSquare.hComp (P.theta s) (P.theta t)) ≫
+        whiskerLeft (P.pull q'₁) (P.pushComp p'₁ p'₂).inv :=
+  P.theta_horiz_comp s t
+
+theorem rem_hor_pasting_beta2_abstract (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q₁ q₂ p₂)
+    {Cp₁ : P.obj Z₁ ⥤ P.obj X₁} {Cp₂ : P.obj Z₂ ⥤ P.obj Z₁}
+    {Cp'₁ : P.obj Z₁' ⥤ P.obj X₁'} {Cp'₂ : P.obj Z₂' ⥤ P.obj Z₁'}
+    {Cpp : P.obj Z₂ ⥤ P.obj X₁} {Cpp' : P.obj Z₂' ⥤ P.obj X₁'}
+    (cp₁ : P.push p₁ ⊣ Cp₁) (cp₂ : P.push p₂ ⊣ Cp₂) (cp'₁ : P.push p'₁ ⊣ Cp'₁)
+    (cp'₂ : P.push p'₂ ⊣ Cp'₂) (cpp : P.push (p₁ ≫ p₂) ⊣ Cpp)
+    (cpp' : P.push (p'₁ ≫ p'₂) ⊣ Cpp')
+    [IsIso (P.theta s)] [IsIso (P.theta t)] [IsIso (P.theta (s.horiz_comp t))] :
+    P.beta (s.horiz_comp t) cpp cpp' =
+      whiskerRight (conjugateIsoEquiv (cp₁.comp cp₂) cpp (P.pushComp p₁ p₂)).inv (P.pull q'₁) ≫
+        TwoSquare.hComp (P.beta t cp₂ cp'₂) (P.beta s cp₁ cp'₁) ≫
+          whiskerLeft (P.pull q₂)
+            (conjugateIsoEquiv (cp'₁.comp cp'₂) cpp' (P.pushComp p'₁ p'₂)).hom :=
+  P.beta_horiz_comp s t cp₁ cp₂ cp'₁ cp'₂ cpp cpp'
+
+end
+
+section
+
+open RelativeFM.BaseChangeMates
+open CategoryTheory CategoryTheory.Functor
+universe v u v₁ u₁
+variable {S : Type u} [Category.{v} S]
+
+set_option linter.checkUnivs false in
+theorem rem_abstract_nonsense_for_base_change3_from_pull
+    (P : PullPseudofunctor.{v, u, v₁, u₁} S)
+    (cross : ∀ {X Y : S}, (X ⟶ Y) → P.obj Y ⥤ P.obj X)
+    (adjCross : ∀ {X Y : S} (f : X ⟶ Y), P.push f ⊣ cross f) :
+    ∃! d : (∀ X : S, P.push (𝟙 X) ≅ 𝟭 (P.obj X)) ×
+        (∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), P.push (f ≫ g) ≅ P.push f ⋙ P.push g) ×
+        (∀ X : S, cross (𝟙 X) ≅ 𝟭 (P.obj X)) ×
+        (∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), cross (f ≫ g) ≅ cross g ⋙ cross f),
+      IsAdjointTriple P.obj P.pull P.push cross P.adj adjCross P.pullId P.pullComp d.1 d.2.1
+        d.2.2.1 d.2.2.2 :=
+  AdjointTriple.existsUnique_isAdjointTriple_of_pull P cross adjCross
+
+set_option linter.checkUnivs false in
+theorem rem_abstract_nonsense_for_base_change3_from_push (obj : S → Type u₁)
+    [∀ X, Category.{v₁} (obj X)]
+    (pull : ∀ {X Y : S}, (X ⟶ Y) → obj Y ⥤ obj X) (push : ∀ {X Y : S}, (X ⟶ Y) → obj X ⥤ obj Y)
+    (cross : ∀ {X Y : S}, (X ⟶ Y) → obj Y ⥤ obj X)
+    (adj : ∀ {X Y : S} (f : X ⟶ Y), pull f ⊣ push f)
+    (adjCross : ∀ {X Y : S} (f : X ⟶ Y), push f ⊣ cross f)
+    (pushId : ∀ X : S, push (𝟙 X) ≅ 𝟭 (obj X))
+    (pushComp : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), push (f ≫ g) ≅ push f ⋙ push g)
+    (push_assoc : ∀ {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z),
+      (pushComp (a ≫ b) c).hom ≫ whiskerRight (pushComp a b).hom (push c) ≫
+          (Functor.associator (push a) (push b) (push c)).hom =
+        eqToHom (by rw [Category.assoc]) ≫ (pushComp a (b ≫ c)).hom ≫
+          whiskerLeft (push a) (pushComp b c).hom)
+    (push_id_comp : ∀ {X Y : S} (f : X ⟶ Y),
+      (pushComp (𝟙 X) f).hom ≫ whiskerRight (pushId X).hom (push f) =
+        eqToHom (by rw [Category.id_comp]) ≫ (Functor.leftUnitor (push f)).inv)
+    (push_comp_id : ∀ {X Y : S} (f : X ⟶ Y),
+      (pushComp f (𝟙 Y)).hom ≫ whiskerLeft (push f) (pushId Y).hom =
+        eqToHom (by rw [Category.comp_id]) ≫ (Functor.rightUnitor (push f)).inv) :
+    ∃! d : (∀ X : S, pull (𝟙 X) ≅ 𝟭 (obj X)) ×
+        (∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), pull (f ≫ g) ≅ pull g ⋙ pull f) ×
+        (∀ X : S, cross (𝟙 X) ≅ 𝟭 (obj X)) ×
+        (∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), cross (f ≫ g) ≅ cross g ⋙ cross f),
+      IsAdjointTriple obj pull push cross adj adjCross d.1 d.2.1 pushId pushComp d.2.2.1
+        d.2.2.2 :=
+  AdjointTriple.existsUnique_isAdjointTriple_of_push obj pull push cross adj adjCross pushId
+    pushComp push_assoc push_id_comp push_comp_id
 
 end
 

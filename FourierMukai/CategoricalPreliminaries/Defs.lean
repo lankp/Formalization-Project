@@ -8,6 +8,7 @@ import Mathlib.CategoryTheory.Adjunction.Mates
 import Mathlib.CategoryTheory.Adjunction.Whiskering
 import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
 import Mathlib.CategoryTheory.Bicategory.InducedBicategory
+import Mathlib.CategoryTheory.CommSq
 import Mathlib.CategoryTheory.Shift.Adjunction
 import Mathlib.CategoryTheory.Triangulated.Adjunction
 import Mathlib.CategoryTheory.Triangulated.Functor
@@ -21,7 +22,8 @@ import Mathlib.Tactic.TFAE
 The vocabulary of the results of [GL26] stated in `Preprints/GL26.lean` from this subject:
 mates of adjunctions, the conditions of Lemma 7.4, equivalences and representable full
 faithfulness in a bicategory, essentially dense functors, trinatural and transnatural
-transformations, and transadjunctions.  It holds definitions only; their API is in the files of
+transformations, transadjunctions, and the adjoint pseudofunctors and base-change morphisms of
+§7.2.  It holds definitions only; their API is in the files of
 their subjects, which import this one.
 
 ## Main definitions
@@ -57,6 +59,14 @@ their subjects, which import this one.
   axioms of a bicategory (the uniqueness of Lemma B.2).
 * `RelativeFM.IsTrinatural`, `RelativeFM.IsTrinaturalTriangulated`: trinatural transformations
   (Definition B.6).
+* `RelativeFM.BaseChangeMates.PullPushData`: an adjoint pair of pseudofunctors `(^*, _*)` on a
+  category of spaces (Remark 7.23 (1)), the abstract setting of §7.2, with the isomorphisms
+  `PullPushData.lam`, `PullPushData.rho` of a commutative square (Lemma 7.12) and its base-change
+  morphisms `PullPushData.theta` (`θ_□`, Lemma-Definition 7.13), `PullPushData.xi` (`ξ_□`,
+  Definition 7.14) and `PullPushData.beta` (`β_□`, Lemma-Definition 7.15).
+* `RelativeFM.BaseChangeMates.PullPseudofunctor`: a contravariant pseudofunctor `^*` with
+  adjunctions `f^* ⊣ f_*`; `RelativeFM.BaseChangeMates.IsAdjointTriple`: data `(^*, _*, ^×)` form
+  an adjoint triple of pseudofunctors (Remark 7.23 (3)).
 
 ## References
 
@@ -709,3 +719,235 @@ abbrev IsTrinaturalTriangulated [Preadditive D] [HasZeroObject D]
   IsTrinatural F G η
 
 end RelativeFM
+
+namespace RelativeFM.BaseChangeMates
+
+open CategoryTheory CategoryTheory.Functor
+universe v u v₁ u₁
+
+set_option linter.checkUnivs false in
+/-- **Abstract setting of GL26 §7.2.**  A category of spaces `S`; for each `X : S` a category
+`obj X` (in the paper `D_qc(X)`); a contravariant pseudofunctor `pull` (`L(-)^*`) and a covariant
+pseudofunctor `push` (`R(-)_*`), each given by its values, composition isomorphisms
+`pullComp f g : L(f ≫ g)^* ≅ Lf^* ∘ Lg^*` (Mathlib: `pull g ⋙ pull f`), `pushComp f g :
+R(f ≫ g)_* ≅ Rg_* ∘ Rf_*` (Mathlib: `push f ⋙ push g`) and unit isomorphisms, subject to the
+associativity and unitality axioms of a pseudofunctor (with the associators and unitors of `Cat`
+written out); adjunctions `adj f : Lf^* ⊣ Rf_*`; and the compatibility `conj_comp`, `conj_id`
+that the structure isomorphisms of `pull` and `push` are conjugate (Lipman (3.6.2); in GL26 this is
+supplied by Lemma 2.13, `lem:spacey_Lipman_Hashimoto`).
+
+Mathlib's `Pseudofunctor (LocallyDiscrete S) Cat` is not used because the morphisms and
+2-morphisms of Mathlib's `Cat` are wrapped in structures (`Cat.Hom`, `Cat.Hom₂`), which would
+put a coercion between every statement here and the functors it is applied to.
+
+This is **Remark 7.23 (1)** (`rem:abstract_nonsense_for_base_change1`): an adjoint pair of
+pseudofunctors `(^*, _*)` on `S` in the sense of [Lipman, (3.6.7) (d)].  Mathlib's form of such a
+pair is a pseudofunctor `LocallyDiscrete Sᵒᵖ ⥤ᵖ Adj Cat` into the bicategory of adjunctions, in
+which the conjugacy (iii) is part of the 2-morphisms; this structure is used instead for the
+reason above.  The sentence of the remark on (iii) is `PullPushData.tfae_conj`.
+
+Source statement: "A pair $(^{\ast},\, _{\ast})$ with $^{\ast}$ and $_{\ast}$ respectively a
+contravariant and covariant pseudofunctor on $\mathbf{S}$ is said to be adjoint if
+[Lipman, (3.6.7) (d)] holds." -/
+@[paper GL26 "rem:abstract_nonsense_for_base_change1"]
+structure PullPushData (S : Type u) [Category.{v} S] where
+  /-- The category attached to a space (in GL26, `D_qc(X)`). -/
+  obj : S → Type u₁
+  /-- The categories `obj X`. -/
+  [cat : ∀ X, Category.{v₁} (obj X)]
+  /-- Derived pullback `Lf^*`. -/
+  pull {X Y : S} (f : X ⟶ Y) : obj Y ⥤ obj X
+  /-- Derived pushforward `Rf_*`. -/
+  push {X Y : S} (f : X ⟶ Y) : obj X ⥤ obj Y
+  /-- `Lf^* ⊣ Rf_*`. -/
+  adj {X Y : S} (f : X ⟶ Y) : pull f ⊣ push f
+  /-- Unit isomorphism `L(id)^* ≅ id`. -/
+  pullId (X : S) : pull (𝟙 X) ≅ 𝟭 (obj X)
+  /-- Composition isomorphism `L(f ≫ g)^* ≅ Lf^* Lg^*`. -/
+  pullComp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) : pull (f ≫ g) ≅ pull g ⋙ pull f
+  /-- Unit isomorphism `R(id)_* ≅ id`. -/
+  pushId (X : S) : push (𝟙 X) ≅ 𝟭 (obj X)
+  /-- Composition isomorphism `R(f ≫ g)_* ≅ Rg_* Rf_*`. -/
+  pushComp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) : push (f ≫ g) ≅ push f ⋙ push g
+  /-- Associativity of the composition isomorphisms of `pull`. -/
+  pull_assoc {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) :
+    (pullComp (a ≫ b) c).hom ≫ whiskerLeft (pull c) (pullComp a b).hom =
+      eqToHom (by rw [Category.assoc]) ≫ (pullComp a (b ≫ c)).hom ≫
+        whiskerRight (pullComp b c).hom (pull a) ≫
+          (Functor.associator (pull c) (pull b) (pull a)).hom
+  /-- Left unitality of `pull`. -/
+  pull_id_comp {X Y : S} (f : X ⟶ Y) :
+    (pullComp (𝟙 X) f).hom ≫ whiskerLeft (pull f) (pullId X).hom =
+      eqToHom (by rw [Category.id_comp]) ≫ (Functor.rightUnitor (pull f)).inv
+  /-- Right unitality of `pull`. -/
+  pull_comp_id {X Y : S} (f : X ⟶ Y) :
+    (pullComp f (𝟙 Y)).hom ≫ whiskerRight (pullId Y).hom (pull f) =
+      eqToHom (by rw [Category.comp_id]) ≫ (Functor.leftUnitor (pull f)).inv
+  /-- Associativity of the composition isomorphisms of `push` (Lipman (3.6.5.1)). -/
+  push_assoc {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) :
+    (pushComp (a ≫ b) c).hom ≫ whiskerRight (pushComp a b).hom (push c) ≫
+        (Functor.associator (push a) (push b) (push c)).hom =
+      eqToHom (by rw [Category.assoc]) ≫ (pushComp a (b ≫ c)).hom ≫
+        whiskerLeft (push a) (pushComp b c).hom
+  /-- Left unitality of `push`. -/
+  push_id_comp {X Y : S} (f : X ⟶ Y) :
+    (pushComp (𝟙 X) f).hom ≫ whiskerRight (pushId X).hom (push f) =
+      eqToHom (by rw [Category.id_comp]) ≫ (Functor.leftUnitor (push f)).inv
+  /-- Right unitality of `push`. -/
+  push_comp_id {X Y : S} (f : X ⟶ Y) :
+    (pushComp f (𝟙 Y)).hom ≫ whiskerLeft (push f) (pushId Y).hom =
+      eqToHom (by rw [Category.comp_id]) ≫ (Functor.rightUnitor (push f)).inv
+  /-- The composition isomorphisms of `pull` and `push` are conjugate (Lipman (3.6.2), GL26
+  Lemma 2.13 `lem:spacey_Lipman_Hashimoto`): `pullComp f g` is conjugate to `(pushComp f g)⁻¹`
+  with respect to `L(f ≫ g)^* ⊣ R(f ≫ g)_*` and the composite adjunction. -/
+  conj_comp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    conjugateEquiv ((adj g).comp (adj f)) (adj (f ≫ g)) (pullComp f g).hom = (pushComp f g).inv
+  /-- The unit isomorphisms of `pull` and `push` are conjugate. -/
+  conj_id (X : S) :
+    conjugateEquiv Adjunction.id (adj (𝟙 X)) (pullId X).hom = (pushId X).inv
+
+attribute [instance] PullPushData.cat
+
+namespace PullPushData
+
+variable {S : Type u} [Category.{v} S] (P : PullPushData.{v, u, v₁, u₁} S)
+variable {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
+
+/-- The pseudofunctoriality isomorphism `λ_□ : L(p')^* Lq^* ≅ L(q')^* Lp^*` of the commutative
+square `p' ≫ q = q' ≫ p` (GL26 Lemma 7.12; Mathlib order `pull q ⋙ pull p' ≅ pull p ⋙ pull q'`). -/
+def lam (sq : CommSq p' q' q p) : P.pull q ⋙ P.pull p' ≅ P.pull p ⋙ P.pull q' :=
+  (P.pullComp p' q).symm ≪≫ eqToIso (by rw [sq.w]) ≪≫ P.pullComp q' p
+
+/-- The pseudofunctoriality isomorphism `ρ_□ : Rp_* Rq'_* ≅ Rq_* Rp'_*` of the commutative square
+(Mathlib order `push q' ⋙ push p ≅ push p' ⋙ push q`). -/
+def rho (sq : CommSq p' q' q p) : P.push q' ⋙ P.push p ≅ P.push p' ⋙ P.push q :=
+  (P.pushComp q' p).symm ≪≫ eqToIso (by rw [sq.w]) ≪≫ P.pushComp p' q
+
+/-- **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`), description (2): the `^*`-`_*` base
+change morphism `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` as the right mate of `λ_□` with respect to
+`Lp^* ⊣ Rp_*` and `L(p')^* ⊣ Rp'_*`. -/
+def theta (sq : CommSq p' q' q p) : P.push p ⋙ P.pull q ⟶ P.pull q' ⋙ P.push p' :=
+  mateEquiv (P.adj p) (P.adj p') (P.lam sq).hom
+
+section Cross
+
+variable {Cp : P.obj Z ⥤ P.obj X} {Cp' : P.obj Z' ⥤ P.obj X'}
+
+/-- **Definition 7.14** (`def:lower_star_upper_cross_bc`): given right adjoints `Rp_* ⊣ p^×` and
+`Rp'_* ⊣ (p')^×`, the `_*`-`^×` base change morphism `ξ_□ : Rq'_*(p')^× ⟶ p^× Rq_*` is the right
+conjugate of `θ_□`. -/
+@[paper GL26 "def:lower_star_upper_cross_bc" "abstract setting"]
+def xi (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp') :
+    Cp' ⋙ P.push q' ⟶ P.push q ⋙ Cp :=
+  conjugateEquiv ((P.adj q').comp cp') (cp.comp (P.adj q)) (P.theta sq)
+
+/-- **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`), description (1): for invertible
+`θ_□`, the `^*`-`^×` base change morphism `β_□ : L(q')^* p^× ⟶ (p')^× Lq^*` is the right mate of
+`θ_□⁻¹` with respect to `Rp_* ⊣ p^×` and `Rp'_* ⊣ (p')^×`. -/
+noncomputable def beta (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp')
+    [IsIso (P.theta sq)] : Cp ⋙ P.pull q' ⟶ P.pull q ⋙ Cp' :=
+  mateEquiv cp cp' (inv (P.theta sq))
+
+end Cross
+
+end PullPushData
+
+set_option linter.checkUnivs false in
+/-- A contravariant pseudofunctor `L(-)^*` on a category of spaces `S` (values `obj X`, unit and
+composition isomorphisms, associativity and unit laws, written exactly as the corresponding fields
+of `PullPushData`), together with functors `Rf_*` and adjunctions `Lf^* ⊣ Rf_*`.  No structure on
+`R(-)_*` is given: it is induced by conjugation (`toPullPushData`). -/
+structure PullPseudofunctor (S : Type u) [Category.{v} S] where
+  /-- The category attached to a space. -/
+  obj : S → Type u₁
+  /-- The categories `obj X`. -/
+  [cat : ∀ X, Category.{v₁} (obj X)]
+  /-- Derived pullback `Lf^*`. -/
+  pull {X Y : S} (f : X ⟶ Y) : obj Y ⥤ obj X
+  /-- Derived pushforward `Rf_*`. -/
+  push {X Y : S} (f : X ⟶ Y) : obj X ⥤ obj Y
+  /-- `Lf^* ⊣ Rf_*`. -/
+  adj {X Y : S} (f : X ⟶ Y) : pull f ⊣ push f
+  /-- Unit isomorphism `L(id)^* ≅ id`. -/
+  pullId (X : S) : pull (𝟙 X) ≅ 𝟭 (obj X)
+  /-- Composition isomorphism `L(f ≫ g)^* ≅ Lf^* Lg^*`. -/
+  pullComp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) : pull (f ≫ g) ≅ pull g ⋙ pull f
+  /-- Associativity of the composition isomorphisms of `pull`. -/
+  pull_assoc {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) :
+    (pullComp (a ≫ b) c).hom ≫ whiskerLeft (pull c) (pullComp a b).hom =
+      eqToHom (by rw [Category.assoc]) ≫ (pullComp a (b ≫ c)).hom ≫
+        whiskerRight (pullComp b c).hom (pull a) ≫
+          (Functor.associator (pull c) (pull b) (pull a)).hom
+  /-- Left unitality of `pull`. -/
+  pull_id_comp {X Y : S} (f : X ⟶ Y) :
+    (pullComp (𝟙 X) f).hom ≫ whiskerLeft (pull f) (pullId X).hom =
+      eqToHom (by rw [Category.id_comp]) ≫ (Functor.rightUnitor (pull f)).inv
+  /-- Right unitality of `pull`. -/
+  pull_comp_id {X Y : S} (f : X ⟶ Y) :
+    (pullComp f (𝟙 Y)).hom ≫ whiskerRight (pullId Y).hom (pull f) =
+      eqToHom (by rw [Category.comp_id]) ≫ (Functor.leftUnitor (pull f)).inv
+
+attribute [instance] PullPseudofunctor.cat
+
+variable {S : Type u} [Category.{v} S]
+
+set_option linter.checkUnivs false in
+/-- The data `(^*, _*, ^×)` of an adjoint triple of pseudofunctors on `S` (Remark 7.23 (2), (3)):
+categories `obj X`, functors `pull f`, `push f`, `cross f`, adjunctions `pull f ⊣ push f` and
+`push f ⊣ cross f`, and unit and composition isomorphisms of the three pseudofunctors, **form an
+adjoint triple**: the conditions on them are exactly the axioms of `AdjointTriple`
+(`AdjointTriple.isAdjointTriple`, `AdjointTriple.ofIsAdjointTriple`). -/
+structure IsAdjointTriple (obj : S → Type u₁) [∀ X, Category.{v₁} (obj X)]
+    (pull : ∀ {X Y : S}, (X ⟶ Y) → obj Y ⥤ obj X) (push : ∀ {X Y : S}, (X ⟶ Y) → obj X ⥤ obj Y)
+    (cross : ∀ {X Y : S}, (X ⟶ Y) → obj Y ⥤ obj X)
+    (adj : ∀ {X Y : S} (f : X ⟶ Y), pull f ⊣ push f)
+    (adjCross : ∀ {X Y : S} (f : X ⟶ Y), push f ⊣ cross f)
+    (pullId : ∀ X : S, pull (𝟙 X) ≅ 𝟭 (obj X))
+    (pullComp : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), pull (f ≫ g) ≅ pull g ⋙ pull f)
+    (pushId : ∀ X : S, push (𝟙 X) ≅ 𝟭 (obj X))
+    (pushComp : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), push (f ≫ g) ≅ push f ⋙ push g)
+    (crossId : ∀ X : S, cross (𝟙 X) ≅ 𝟭 (obj X))
+    (crossComp : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), cross (f ≫ g) ≅ cross g ⋙ cross f) :
+    Prop where
+  /-- Associativity of the composition isomorphisms of `^*`. -/
+  pull_assoc {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) :
+    (pullComp (a ≫ b) c).hom ≫ whiskerLeft (pull c) (pullComp a b).hom =
+      eqToHom (by rw [Category.assoc]) ≫ (pullComp a (b ≫ c)).hom ≫
+        whiskerRight (pullComp b c).hom (pull a) ≫
+          (Functor.associator (pull c) (pull b) (pull a)).hom
+  /-- Left unitality of `^*`. -/
+  pull_id_comp {X Y : S} (f : X ⟶ Y) :
+    (pullComp (𝟙 X) f).hom ≫ whiskerLeft (pull f) (pullId X).hom =
+      eqToHom (by rw [Category.id_comp]) ≫ (Functor.rightUnitor (pull f)).inv
+  /-- Right unitality of `^*`. -/
+  pull_comp_id {X Y : S} (f : X ⟶ Y) :
+    (pullComp f (𝟙 Y)).hom ≫ whiskerRight (pullId Y).hom (pull f) =
+      eqToHom (by rw [Category.comp_id]) ≫ (Functor.leftUnitor (pull f)).inv
+  /-- Associativity of the composition isomorphisms of `_*`. -/
+  push_assoc {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z) :
+    (pushComp (a ≫ b) c).hom ≫ whiskerRight (pushComp a b).hom (push c) ≫
+        (Functor.associator (push a) (push b) (push c)).hom =
+      eqToHom (by rw [Category.assoc]) ≫ (pushComp a (b ≫ c)).hom ≫
+        whiskerLeft (push a) (pushComp b c).hom
+  /-- Left unitality of `_*`. -/
+  push_id_comp {X Y : S} (f : X ⟶ Y) :
+    (pushComp (𝟙 X) f).hom ≫ whiskerRight (pushId X).hom (push f) =
+      eqToHom (by rw [Category.id_comp]) ≫ (Functor.leftUnitor (push f)).inv
+  /-- Right unitality of `_*`. -/
+  push_comp_id {X Y : S} (f : X ⟶ Y) :
+    (pushComp f (𝟙 Y)).hom ≫ whiskerLeft (push f) (pushId Y).hom =
+      eqToHom (by rw [Category.comp_id]) ≫ (Functor.rightUnitor (push f)).inv
+  /-- The composition isomorphisms of `^*` and `_*` are conjugate. -/
+  conj_comp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    conjugateEquiv ((adj g).comp (adj f)) (adj (f ≫ g)) (pullComp f g).hom = (pushComp f g).inv
+  /-- The unit isomorphisms of `^*` and `_*` are conjugate. -/
+  conj_id (X : S) : conjugateEquiv Adjunction.id (adj (𝟙 X)) (pullId X).hom = (pushId X).inv
+  /-- The composition isomorphisms of `_*` and `^×` are conjugate. -/
+  conjCross_comp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    conjugateEquiv ((adjCross f).comp (adjCross g)) (adjCross (f ≫ g)) (pushComp f g).hom =
+      (crossComp f g).inv
+  /-- The unit isomorphisms of `_*` and `^×` are conjugate. -/
+  conjCross_id (X : S) :
+    conjugateEquiv Adjunction.id (adjCross (𝟙 X)) (pushId X).hom = (crossId X).inv
+
+end RelativeFM.BaseChangeMates
