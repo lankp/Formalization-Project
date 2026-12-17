@@ -3,7 +3,8 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Scheme.NeemanApproximation
+import FourierMukai.Scheme.AisleGenRingGeneration
+import StacksFrontier.Algebra.Homology.StupidTruncationLE
 import FourierMukai.WeakApproximability.Affine.ModuleDerivedCategory
 
 /-!
@@ -12,9 +13,12 @@ import FourierMukai.WeakApproximability.Affine.ModuleDerivedCategory
 For a commutative ring `A`, every object `F` of the aisle `D^{≤ 0}` of the standard `t`-structure
 of `D(A)` sits in a distinguished triangle `E → F → D → E[1]` with `E` in the envelope
 `⟨A⟩^{[-1, 1]}` of the regular module and `D` in `D^{≤ -1}`: represent `F` by a complex `P` of
-projective modules strictly in degrees `≤ 0` and split off its degree-zero term by the brutal
-truncations.  This is the approximation-triangle field of weak approximation data for `D(A)`
-with generator `A[0]` and bound one.
+projective modules strictly in degrees `≤ 0` and split off its degree-zero term by the stupid
+truncation `P⁰[0] → σ^{≤0} P → σ^{≤-1} P` (AxiomMath's
+`StacksDraft.StupidTruncation.stupidTruncLEShortComplex_shortExact`, StacksFrontier,
+`Algebra/Homology/StupidTruncationLE.lean`), where `σ^{≤0} P ≅ P`.  This is the
+approximation-triangle field of weak approximation data for `D(A)` with generator `A[0]` and
+bound one.
 
 ## Main results
 
@@ -29,8 +33,7 @@ universe of the coproducts of the envelope (see
 
 namespace RelativeWeakApprox.Affine
 
-open RelativeFM RelativeFM.AisleGeneration.Brutal RelativeFM.AisleGeneration.Ring
-  RelativeFM.NeemanApproximation
+open RelativeFM RelativeFM.AisleGeneration.Ring
 open CategoryTheory Limits Pretriangulated
 
 universe u
@@ -123,21 +126,6 @@ theorem exists_approximation_triangle (F : DerivedCategory (ModuleCat.{u} A))
       (r.map (CochainComplex.singleFunctor (ModuleCat.{u} A) 0 ⋙ DerivedCategory.Q))
   /- The degree-zero brutal truncation of a projective complex strictly bounded
   above by zero belongs to the `[-1,1]` envelope. -/
-  have brutalGE_zero_mem_envelope (P : CochainComplex (ModuleCat.{u} A) ℤ) [P.IsStrictlyLE 0]
-      [∀ i, Projective (P.X i)] :
-      envelope (G) (-1) 1 (DerivedCategory.Q.obj (brutalGE P 0)) := by
-    let E : CochainComplex (ModuleCat.{u} A) ℤ := brutalGE P 0
-    let _ : E.IsStrictlyGE 0 := inferInstance
-    let _ : E.IsStrictlyLE 0 := M3.brutalGE_zero_isStrictlyLE A P
-    let _ : Projective (E.X 0) :=
-      Projective.of_iso (brutalGEXIso P 0 0 le_rfl).symm inferInstance
-    let e : E ≅ (HomologicalComplex.single (ModuleCat.{u} A)
-        (ComplexShape.up ℤ) 0).obj (P.X 0) :=
-      isoSingleOfBounds E 0 ≪≫
-        (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).mapIso
-          (brutalGEXIso P 0 0 le_rfl)
-    exact (envelope (G) (-1) 1).prop_of_iso
-      (DerivedCategory.Q.mapIso e).symm (single_projective_zero_mem_envelope (P.X 0))
   let _ : F.IsLE 0 := (DerivedCategory.TStructure.t.le_iff_isLE F 0).mp hF
   obtain ⟨K, hK, ⟨eFK⟩⟩ := DerivedCategory.exists_iso_Q_obj_of_isLE F 0
   let _ : K.IsStrictlyLE 0 := hK
@@ -150,21 +138,15 @@ theorem exists_approximation_triangle (F : DerivedCategory (ModuleCat.{u} A))
     rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
     infer_instance
   let e : DerivedCategory.Q.obj P ≅ F := asIso (DerivedCategory.Q.map π) ≪≫ eFK.symm
-  let e₁ := ComplexShape.embeddingUpIntGE (0 : ℤ)
-  let e₂ := ComplexShape.embeddingUpIntLE (-1 : ℤ)
-  let ac : e₁.AreComplementary e₂ :=
-    (ComplexShape.Embedding.embeddingUpInt_areComplementary (-1) 0 (by omega)).symm
-  have hS := RelativeFM.AffinePerfect.stupidTruncShortComplex_shortExact P e₁ e₂ ac
+  have hS := StacksDraft.StupidTruncation.stupidTruncLEShortComplex_shortExact P 0 (-1) (by lia)
   let T := DerivedCategory.triangleOfSES hS
   have hT : T ∈ distTriang (DerivedCategory (ModuleCat.{u} A)) :=
     DerivedCategory.triangleOfSES_distinguished hS
-  refine ⟨T.obj₁, T.obj₃, T.mor₁ ≫ e.hom, e.inv ≫ T.mor₂, T.mor₃,
-    M3.distinguished_transport_obj₂ T hT e, ?_, ?_⟩
-  · change envelope (G) (-1) 1
-      (DerivedCategory.Q.obj (P.stupidTrunc e₁))
-    simpa [e₁, brutalGE] using brutalGE_zero_mem_envelope P
-  · change DerivedCategory.TStructure.t.le (-1)
-      (DerivedCategory.Q.obj (P.stupidTrunc e₂))
-    simpa [e₂] using stupidTruncLE_neg_one_mem_standard_le P
+  let e' : T.obj₂ ≅ F := (DerivedCategory.Q.mapIso
+    (asIso (P.πStupidTrunc (ComplexShape.embeddingUpIntLE 0)))).symm ≪≫ e
+  refine ⟨T.obj₁, T.obj₃, T.mor₁ ≫ e'.hom, e'.inv ≫ T.mor₂, T.mor₃, ?_,
+    single_projective_zero_mem_envelope (P.X 0), stupidTruncLE_neg_one_mem_standard_le P⟩
+  refine isomorphic_distinguished T hT _ (Triangle.isoMk _ _ (Iso.refl _) e'.symm (Iso.refl _)
+    ?_ ?_ ?_) <;> simp
 
 end RelativeWeakApprox.Affine

@@ -16,7 +16,6 @@ open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open RelativeFM.AisleGeneration.Brutal
 open RelativeFM.AisleGeneration.Bounded
 open RelativeFM.AisleGeneration.Filtration
-open RelativeFM.Spaltenstein
 
 universe w v u
 

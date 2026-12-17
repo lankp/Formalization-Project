@@ -149,7 +149,9 @@ set_option backward.defeqAttrib.useBackward true
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- The free-cover construction of Neeman's Lemma 7.6, specialized to a finite
-list.  The approximation map and all of its bounds are proved, not assumed. -/
+list.  The coproduct of the Koszul objects is taken in `D(A-Mod)`, which has `Type u`-indexed
+coproducts by AxiomMath's `Stacks.SmallDerivedCategory.hasCoproducts_derivedCategory`
+(StacksFrontier, `Homology/DerivedCategory/LocallySmall.lean`; [Stacks, Tag 07D9]). -/
 theorem idealSupportedH0Cover (A : Type u) [CommRing A] (fs : List A)
     (N : ℤ) (hN : 0 < N) :
     ClosedSupportNeemanM4.IdealSupportedH0Cover A _ (functionIdeal_fg A fs)
@@ -170,65 +172,24 @@ theorem idealSupportedH0Cover (A : Type u) [CommRing A] (fs : List A)
       (ComplexShape.up ℤ) 0).map (PrincipalH0CoverM1.freeBasisMap A i))
   choose ns hlen hpos β hβ using fun i : M =>
     exists_koszulList_factorization A fs F.property (basis i ≫ ψ)
-  let S := Spaltenstein.affineSpaltensteinInput A
-  let R := fun i : M => S.resolution ((koszulListData A (fs.zip (ns i))).obj)
-  let K' : M → CochainComplex (ModuleCat.{u} A) ℤ := fun i => (R i).complex
-  have hK' : ∀ i : M, (K' i).IsKProjective := fun i => (R i).isKProjective
-  let := hK'
-  let t : Cofan (fun i : M => DerivedCategory.Q.obj (K' i)) :=
-    Cofan.mk F.obj (fun i => (R i).iso.hom ≫ β i)
-  let α : (DerivedCategory.coproductCofan K').pt ⟶ F.obj :=
-    DerivedCategory.coproductDesc K' t
-  let Kreg : M → CochainComplex (ModuleCat.{u} A) ℤ := fun _ =>
-    (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj
-      (ModuleCat.of A A)
-  have hKreg : ∀ i : M, (Kreg i).IsKProjective := by
-    intro i
-    dsimp [Kreg]
-    exact CochainComplex.isKProjective_of_projective _ 0
-  let tq : Cofan (fun i : M => DerivedCategory.Q.obj (Kreg i)) :=
-    Cofan.mk (DerivedCategory.coproductCofan K').pt (fun i =>
-      (koszulListData A (fs.zip (ns i))).second ≫ (R i).iso.inv ≫
-        (DerivedCategory.coproductCofan K').inj i)
-  let q0 := @DerivedCategory.coproductDesc
-    (ModuleCat.{u} A) _ _ M Kreg _ _ hKreg tq
-  let eL := PrincipalH0CoverM1.derivedCoproductSingleFreeIso A M
-  let qfree : DerivedCategory.Q.obj ((HomologicalComplex.single (ModuleCat.{u} A)
-      (ComplexShape.up ℤ) 0).obj ((ModuleCat.free A).obj M)) ⟶
-      (DerivedCategory.coproductCofan K').pt := eL.inv ≫ q0
-  have hfactor : ψ = qfree ≫ α := by
-    apply (cancel_epi eL.hom).mp
-    apply (@DerivedCategory.isColimitCoproductCofan
-      (ModuleCat.{u} A) _ _ M Kreg _ _ hKreg).hom_ext
-    rintro ⟨i⟩
-    calc
-      (DerivedCategory.coproductCofan Kreg).inj i ≫ eL.hom ≫ ψ =
-          basis i ≫ ψ := by
-        rw [← Category.assoc, PrincipalH0CoverM1.derivedCoproductSingleFreeIso_injection]
-      _ = (koszulListData A (fs.zip (ns i))).second ≫ β i := (hβ i).symm
-      _ = (DerivedCategory.coproductCofan Kreg).inj i ≫
-          eL.hom ≫ eL.inv ≫ q0 ≫ α := by
-        rw [Iso.hom_inv_id_assoc]
-        rw [← Category.assoc, DerivedCategory.coproductDesc_fac]
-        dsimp [tq, α, Kreg]
-        rw [show DerivedCategory.Q.map
-            ((CochainComplex.coproductCocone K').ι.app { as := i }) =
-          (DerivedCategory.coproductCofan K').inj i from rfl]
-        rw [Category.assoc, Category.assoc,
-          DerivedCategory.coproductDesc_fac]
-        simp [t]
-    simp [qfree]
+  let C : M → AffineD A := fun i => (koszulListData A (fs.zip (ns i))).obj
+  have : HasCoproducts.{u} (AffineD A) :=
+    Stacks.SmallDerivedCategory.hasCoproducts_derivedCategory (ModuleCat.{u} A)
+  let α : ∐ C ⟶ F.obj := Sigma.desc β
   let P₀ : ObjectProperty (AffineD A) := shiftInterval G.obj 0 0
-  have hmem (i : M) : Coprod P₀ (DerivedCategory.Q.obj (K' i)) := by
-    apply Coprod.of_isoClosure (R i).iso.symm
-    exact hP.power (ns i) (hlen i)
-  have hEamb : Coprod P₀ (DerivedCategory.coproductCofan K').pt := by
-    exact RelativeFM.AisleGeneration.DerivedCoproduct.coprod_Q_coproductComplex P₀ K' hmem
+  have hEamb : Coprod P₀ (∐ C) := by
+    let pres : ColimitPresentation (Discrete M) (∐ C) :=
+      { diag := Discrete.functor C
+        ι := (colimit.cocone (Discrete.functor C)).ι
+        isColimit := colimit.isColimit _ }
+    exact Coprod.of_colimitPresentation
+      (pres.reindex (Discrete.equivalence (equivShrink.{u + 1} M)).inverse)
+      (fun j => hP.power (ns _) (hlen _))
   have hsupp : derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)
-      (DerivedCategory.coproductCofan K').pt :=
+      (∐ C) :=
     SupportedCoproductM1.derivedPowerTorsionProperty_of_ambient_coprod_interval A _ _ G 0 0 hEamb
   let E : PowerTorsionDerivedCategory.{u, u} A _ (functionIdeal_fg A fs) :=
-    ⟨(DerivedCategory.coproductCofan K').pt, hsupp⟩
+    ⟨(∐ C), hsupp⟩
   have hEpre : Coprod (P₀.inverseImage
       (derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι) E := by
     apply SupportedCoproductM1.supported_coprod_preimage_of_ambient A _ _ P₀ _ hEamb
@@ -257,10 +218,8 @@ theorem idealSupportedH0Cover (A : Type u) [CommRing A] (fs : List A)
         ).symm.app _) hG0
   let qfree' : E ⟶ F := (derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι.preimage α
   refine ⟨E, qfree', hEnv, hEb, ?_⟩
-  have hαepi : Epi (H0.map α) := by
-    let : Epi (H0.map ψ) := hψepi
-    exact epi_of_epi_fac (f := H0.map qfree) (g := H0.map α) (h := H0.map ψ)
-      (by rw [← Functor.map_comp, ← hfactor])
+  have hαepi : Epi (H0.map α) := PrincipalH0CoverM1.epi_homologyMap_sigmaDesc A ψ hψepi C
+    (fun i => (koszulListData A (fs.zip (ns i))).second) β hβ
   change Epi (H0.map ((derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι.map qfree'))
   have hq : (derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι.map qfree' = α := by
     simpa [qfree'] using (derivedPowerTorsionProperty A _ (functionIdeal_fg A fs)).ι.map_preimage

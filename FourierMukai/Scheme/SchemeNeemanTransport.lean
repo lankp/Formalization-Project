@@ -1,6 +1,6 @@
 import FourierMukai.WeakApproximability.EquivalenceInvariance
 import FourierMukai.WeakApproximability.GeneratorBridge
-import FourierMukai.Scheme.NeemanApproximation
+import FourierMukai.Scheme.AisleGenRingGeneration
 import FourierMukai.Scheme.PreferredClass
 
 /-!

@@ -65,8 +65,6 @@ declaration taking it is a reduction, not a conditional result.
 
 | name (file) | assumes | proved by |
 |---|---|---|
-| `AffineSpaltensteinInput A` (`AffineCoproducts.lean`) | K-projective replacement data for unbounded complexes of `A`-modules (Spaltenstein), used for the K-projective resolutions of Koszul cones in `PrincipalH0CoverM1.principalSupportedH0Cover` | `Spaltenstein.affineSpaltensteinInput` |
-| `Spaltenstein.TheoremCInput C`, `Spaltenstein.SequentialColimitQuasiIsoInput C` (`SpaltensteinReplacement.lean`, `SpaltensteinColimit.lean`) | Spaltenstein's Theorem C: canonical truncation filtrations, their colimit comparison, and exactness of sequential colimits on quasi-isomorphisms | `Spaltenstein.theoremCInput`, `Spaltenstein.sequentialColimitQuasiIsoInput` (any abelian `C`) |
 | `FiniteKoszulM1.KoszulPowerCoprodInput A fs` (`IdealNeemanM1.lean`) | Neeman, Construction 7.3: the Koszul object with exponents `ns` lies in the coproduct closure of the one with exponents one | **[A]** `FiniteKoszulM1.koszulPowerCoprodInput` |
 | `StacksInterface.IdealSupportedCoproductInput A I` (`IdealNeemanM1.lean`) | `D_{V(I)}(A-Mod)` is closed under coproducts | **[A]** `KoszulInputs.idealSupportedCoproductInput`, for `I` finitely generated |
 | `StacksInterface.IdealSupportedCompactnessInput A I` (`IdealNeemanM1.lean`) | the inclusion `D_{V(I)}(A-Mod) → D(A-Mod)` preserves coproducts | **[A]** `KoszulInputs.idealSupportedCompactnessInput`, for `I` finitely generated |
@@ -79,8 +77,7 @@ Matched by the name search but not taken in place of a proof:
   (instantiated over algebraic spaces in `FourierMukai/BaseChange/PullPush.lean` and
   `FourierMukai/BaseChange/Cube.lean`), `FMCube`, `OpenClosedFrame`,
   `PaperSetupMainMinimal`;
-* data that is constructed: `KProjectiveReplacementData`, `CanonicalTruncationData`,
-  `DerivedFreeCoproductData`;
+* data that is constructed: `DerivedFreeCoproductData`;
 * properties: `CompactHomZeroAtTop`, `AffineCompactHomZeroAtTop`,
   `ClosedSupportNeemanM4.IdealSupportedH0Cover` (proved for principal supports,
   `PrincipalH0CoverM1.principalSupportedH0Cover`, and for finite lists,

@@ -13,8 +13,7 @@ import StacksFrontier.Homology.DerivedCategory.GrothendieckModel
 `AffineD A = D(A-Mod)` (standard localization), with no hypothesis.  This discharges
 the hypothesis `hAc` of the affine and supported-affine endpoints.  The fact is classical (the
 regular module is a compact generator of `D(A)`; e.g. Neeman, Acta Math. 233
-(2024), Thm 3.2 for `X = Spec A`), but the proof here uses neither Stacks nor
-Neeman.
+(2024), Thm 3.2 for `X = Spec A`).
 
 ## The model question
 
@@ -27,12 +26,12 @@ This is neither vacuous nor a different notion from the expected one:
   existing coproduct, of any index size, has a `u`-small set of nonzero
   summands; the subsets of that support inject into `End(∐ Xⱼ)`.
 * `factorsFinitelyOfSize_enlarge`: hence any such coproduct is a retract of a
-  `Type u`-indexed coproduct, and these exist (`affineHasCoproductsOfUnivLE`).
+  `Type u`-indexed coproduct, and these exist (AxiomMath's
+  `Stacks.SmallDerivedCategory.hasCoproducts_derivedCategory`, [Stacks, Tag 07D9]).
 
 So the statement in `AffineD A` is equivalent in substance to preservation of
-`u`-small coproducts, which is the statement `NeemanM1.smallRingObject_isCompactAb`
-proves in the small-Hom model `SmallAffineD A H`.  Both models carry a
-meaningful statement; the endpoints may stay in `AffineD A`.
+`u`-small coproducts, which `Affine.isCompactAb_singleFunctor_regularModule` proves at a model
+with morphisms in `Type u`.
 
 ## Route
 
@@ -40,10 +39,10 @@ meaningful statement; the endpoints may stay in `AffineD A`.
 single legs; it is universe-agnostic in the index type.
 `factorsFinitelyOfSize_of_isCompactAb` and `isCompactAb_of_factorsFinitelyOfSize` identify
 `IsCompactAb` with it at the Hom universe (injectivity of `⊕ Hom(H, Xⱼ) → Hom(H, ∐ Xⱼ)` is
-automatic, by coproduct projections).  It is transported along `AffineD A ≌ SmallAffineD A H`
-(`factorsFinitelyOfSize_of_equivalence`, with `ringObjectEquivIso`), then
-enlarged from `Type u` to `Type (u+1)` indices.  Spaltenstein replacements come
-from `Spaltenstein.affineSpaltensteinInput` (proved).
+automatic, by coproduct projections).  It is transported from AxiomMath's locally small model
+`ModuleCat.hasDerivedCategory` along `Stacks.Injectives.grothendieckModelEquiv`
+(`factorsFinitelyOfSize_of_equivalence`, with `ringObjectEquivIso`), then enlarged from `Type u`
+to `Type (u+1)` indices.
 
 Assumptions: none.  No deviation from the paper's statement.
 -/

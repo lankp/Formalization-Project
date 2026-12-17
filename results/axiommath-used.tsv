@@ -1726,7 +1726,7 @@ StacksFrontier.Algebra.Homology.StrictlyPerfectApproximationLocal	StacksFrontier
 StacksFrontier.Algebra.Homology.StrictlyPerfectRestriction	StacksFrontier	full
 StacksFrontier.Algebra.Homology.StrictlyPerfectRestrictionOfLE	StacksFrontier	full
 StacksFrontier.Algebra.Homology.StupidTruncation	StacksFrontier	spaces
-StacksFrontier.Algebra.Homology.StupidTruncationLE	StacksFrontier	full
+StacksFrontier.Algebra.Homology.StupidTruncationLE	StacksFrontier	spaces
 StacksFrontier.Algebra.Homology.TopHomologyResidueFields	StacksFrontier	full
 StacksFrontier.Algebra.Homology.TotalComplexFiniteSupport	StacksFrontier	spaces
 StacksFrontier.Algebra.Homology.TotalComplexQuasiIso	StacksFrontier	spaces

@@ -3,7 +3,6 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Scheme.AisleGenBounded
-import FourierMukai.Scheme.SpaltensteinSequentialComparisons
 import Mathlib.CategoryTheory.Limits.Constructions.EventuallyConstant
 
 /-! # Brutal filtration and sequential-colimit closure -/
@@ -16,7 +15,6 @@ open RelativeWeakApprox
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open RelativeFM.AisleGeneration.Brutal
-open RelativeFM.Spaltenstein
 
 universe w v u
 
@@ -26,6 +24,44 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
+
+/-- A nested system of bounded-above complexes `B n` (strictly in degrees `≤ n`) mapping
+compatibly to a complex `A`. -/
+structure BoundedAboveFiltration (A : CochainComplex C ℤ) where
+  /-- The `n`-th approximation. -/
+  B : ℕ → CochainComplex C ℤ
+  /-- The `n`-th approximation is strictly in degrees `≤ n`. -/
+  isStrictlyLE (n : ℕ) : (B n).IsStrictlyLE (n : ℤ)
+  /-- The transition maps. -/
+  step (n : ℕ) : B n ⟶ B (n + 1)
+  /-- The maps to `A`. -/
+  toA (n : ℕ) : B n ⟶ A
+  /-- The maps to `A` are compatible with the transition maps. -/
+  step_toA (n : ℕ) : step n ≫ toA (n + 1) = toA n
+
+attribute [instance] BoundedAboveFiltration.isStrictlyLE
+
+/-- The sequential diagram of the approximations of a filtration. -/
+noncomputable def filtrationDiagram
+    {A : CochainComplex C ℤ} (F : BoundedAboveFiltration A) :
+    ℕ ⥤ CochainComplex C ℤ :=
+  Functor.ofSequence F.step
+
+/-- A cocone on the approximations with point `A` provided by the filtration. -/
+noncomputable def filtrationToACocone {A : CochainComplex C ℤ}
+    (F : BoundedAboveFiltration A) : Cocone (filtrationDiagram F) := by
+  refine Cocone.mk A ?_
+  apply NatTrans.ofSequence F.toA
+  intro n
+  simp only [filtrationDiagram, Functor.ofSequence_obj,
+    Functor.ofSequence_map_homOfLE_succ, Functor.const_obj_map]
+  exact (F.step_toA n).trans (Category.comp_id _).symm
+
+/-- The comparison from the colimit of the approximations to `A`. -/
+noncomputable def filtrationColimitToA {A : CochainComplex C ℤ}
+    (F : BoundedAboveFiltration A) [HasColimitsOfShape ℕ C] :
+    colimit (filtrationDiagram F) ⟶ A :=
+  (colimit.isColimit (filtrationDiagram F)).desc (filtrationToACocone F)
 
 /-- The nested brutal truncations `brutalGE K (-n)` of a complex bounded above
 by zero. -/
