@@ -89,3 +89,49 @@ RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg : ∀ (A : Type u_1) [inst
 'RelativeFM.PrincipalNeemanM1.satisfiesPaperWA' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg' depends on axioms: [propext, Classical.choice, Quot.sound]
+@RelativeFM.Spaces.Smooth.isSmoothHom_of_forall_representative : ∀ {B : AlgebraicGeometry.BigFppfSite}
+  {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {X Y : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X),
+  RelativeFM.Spaces.Statements.IsLocallyOfFinitePresentationHom f →
+    RelativeFM.Spaces.Statements.IsFlatHom f →
+      (∀ (x : RelativeFM.Spaces.Statements.Representative X),
+          RelativeFM.Spaces.Statements.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x.hom)) →
+        RelativeFM.Spaces.Statements.IsSmoothHom f
+@RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd_of_forall_exists_represents : ∀ {B : AlgebraicGeometry.BigFppfSite}
+  {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {X Y : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X),
+  RelativeFM.Spaces.Statements.IsLocallyOfFinitePresentationHom f →
+    RelativeFM.Spaces.Statements.IsFlatHom f →
+      (∀ (p : RelativeFM.Spaces.Statements.Pts X),
+          ∃ x, x.Represents p ∧ RelativeFM.Spaces.Statements.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x.hom)) →
+        ∀ (x' : RelativeFM.Spaces.Statements.Representative X),
+          RelativeFM.Spaces.Statements.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x'.hom)
+@RelativeFM.Spaces.Smooth.isSmoothHom_tfae : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
+  {hS : B.Contains S} {X Y : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X),
+  RelativeFM.Spaces.Statements.IsLocallyOfFinitePresentationHom f →
+    RelativeFM.Spaces.Statements.IsFlatHom f →
+      [RelativeFM.Spaces.Statements.IsSmoothHom f,
+          ∀ (x : RelativeFM.Spaces.Statements.Representative X),
+            RelativeFM.Spaces.Statements.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x.hom),
+          ∀ (p : RelativeFM.Spaces.Statements.Pts X),
+            ∃ x,
+              x.Represents p ∧
+                RelativeFM.Spaces.Statements.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x.hom)].TFAE
+@RelativeFM.Spaces.Smooth.isSmoothHom_iff_forall_isRegularSpace_pullback : ∀ {B : AlgebraicGeometry.BigFppfSite}
+  {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {k : Type u_1} [inst : Field k]
+  {hk : B.Contains (AlgebraicGeometry.Spec ↧k)} {σ : AlgebraicGeometry.Spec ↧k ⟶ S}
+  {X : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : X ⟶ RelativeFM.Spaces.Points.fieldSpace hS hk σ),
+  RelativeFM.Spaces.Statements.IsLocallyOfFinitePresentationHom f →
+    (RelativeFM.Spaces.Statements.IsSmoothHom f ↔
+      ∀ (k' : Type u_1) [inst_1 : Field k'] (hk' : B.Contains (AlgebraicGeometry.Spec ↧k'))
+        (σ' : AlgebraicGeometry.Spec ↧k' ⟶ S)
+        (t : RelativeFM.Spaces.Points.fieldSpace hS hk' σ' ⟶ RelativeFM.Spaces.Points.fieldSpace hS hk σ),
+        RelativeFM.Spaces.Statements.IsRegularSpace (CategoryTheory.Limits.pullback f t))
+'RelativeFM.Spaces.Smooth.isSmoothHom_of_forall_representative' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd_of_forall_exists_represents' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RelativeFM.Spaces.Smooth.isSmoothHom_tfae' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RelativeFM.Spaces.Smooth.isSmoothHom_iff_forall_isRegularSpace_pullback' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

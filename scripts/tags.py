@@ -26,7 +26,9 @@ and reports
 5. numbered results that have no label and no labelled item, and no tag by their number;
 
 4 and 5 are not reported for a source whose formalization is planned
-(`formalization = "planned"` in `sources.toml`).
+(`formalization = "planned"` in `sources.toml`).  For a source in progress
+(`formalization = "in progress"`) the results of 4 are listed as open and are not a failure:
+they are the rows of `results/TODO.md`.
 
 **Statement as printed.**  A tag without third string, or with a third string in parentheses
 (`"(2)"`: a part of the statement), marks the declaration that carries the statement as
@@ -81,6 +83,18 @@ def load_sources(text):
         if not isinstance(table["authors"], list) or not table["authors"]:
             raise InputError(f"sources.toml: [{key}] `authors` is a non-empty list of names")
     return data
+
+
+def in_progress(source):
+    """Is the formalization of the source under way (`formalization = "in progress"`)?"""
+    return source.get("formalization") == "in progress"
+
+
+def split_open(sources, untagged):
+    """The untagged results of the sources in progress, and the others."""
+    still_open = [item for item in untagged
+                  if in_progress(sources.get(item.split(" ", 1)[0], {}))]
+    return still_open, [item for item in untagged if item not in still_open]
 
 
 def planned(source):
@@ -252,6 +266,10 @@ def self_test():
             ["P Lemma 2.3"]))
     planned_sources = dict(sources, P=dict(sources["P"], formalization="planned"))
     expect("planned", check(planned_sources, tags, tables)[3:], ([], []))
+    progress_sources = dict(sources, P=dict(sources["P"], formalization="in progress"))
+    expect("in progress", split_open(progress_sources, check(progress_sources, tags, tables)[3]),
+           (["P Lemma 2.1: items without declaration: lem:b2 (2)", "P Equation (2): def:e"], []))
+    expect("not in progress", split_open(sources, check(sources, tags, tables)[3])[0], [])
     expect("all kinds", check(sources, tags, tables, True)[3],
            ["P Remark 1.2: rem:r", "P Lemma 2.1: items without declaration: lem:b2 (2)",
             "P Equation (2): def:e"])
@@ -341,7 +359,8 @@ def main(argv):
                 f.write(text)
         else:
             sys.stdout.write(text)
-    problems = check(sources, tags, tables, all_kinds)
+    problems = list(check(sources, tags, tables, all_kinds))
+    still_open, problems[3] = split_open(sources, problems[3])
     titles = ["tags whose key is not in sources.toml",
               "tags whose label is not the label of a numbered result",
               "two declarations with the statement as printed",
@@ -353,12 +372,16 @@ def main(argv):
             print(f"{title} ({len(items)}):", file=report)
             for item in items:
                 print(f"  {item}", file=report)
+    if still_open:
+        print(f"open results of the sources in progress ({len(still_open)}):", file=report)
+        for item in still_open:
+            print(f"  {item}", file=report)
     numbered = sum(len(results) for results, _ in tables.values())
     print(f"tags: {len(tags)} tag(s) from {', '.join(read)}; {len(sources)} source(s), "
           f"{numbered} numbered result(s) in {len(tables)} TeX source(s); "
           + ", ".join(f"{len(items)} {word}" for word, items in
                       zip(["unknown key", "bad label", "duplicate", "untagged", "unlabelled"],
-                          problems)), file=report)
+                          problems)) + f", {len(still_open)} open", file=report)
     return 1 if any(problems) else 0
 
 

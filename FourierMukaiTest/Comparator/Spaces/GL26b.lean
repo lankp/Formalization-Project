@@ -1,0 +1,63 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.AlgebraicSpace.Smooth
+
+/-!
+# The solution of the second-tier comparator for [GL26b]
+
+Each statement of `Preprints/Spaces/GL26b.lean`, proved by one application of the library's
+tagged theorem: the solution module of `comparator/Spaces/GL26b.json`.
+-/
+
+namespace GL26b
+
+section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open RelativeFM.Spaces.Statements RelativeFM.Spaces.Points RelativeFM.Spaces.Smooth
+
+universe u
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- **Lemma 5.1**, by `RelativeFM.Spaces.Smooth.isSmoothHom_of_forall_representative`. -/
+theorem lem_smooth_if_all_representatives {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hfp : IsLocallyOfFinitePresentationHom f) (hfl : IsFlatHom f)
+    (h : ∀ x : Representative X, IsSmoothHom (pullback.snd f x.hom)) :
+    IsSmoothHom f :=
+  isSmoothHom_of_forall_representative f hfp hfl h
+
+/-- **Lemma 5.2**, by
+`RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd_of_forall_exists_represents`. -/
+theorem lem_smooth_if_some_representatives {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hfp : IsLocallyOfFinitePresentationHom f) (hfl : IsFlatHom f)
+    (h : ∀ p : Pts X, ∃ x : Representative X, x.Represents p ∧
+      IsSmoothHom (pullback.snd f x.hom))
+    (x' : Representative X) : IsSmoothHom (pullback.snd f x'.hom) :=
+  isSmoothHom_pullback_snd_of_forall_exists_represents f hfp hfl h x'
+
+/-- **Lemma 5.3**, by `RelativeFM.Spaces.Smooth.isSmoothHom_tfae`. -/
+theorem lem_smooth_characterize {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hfp : IsLocallyOfFinitePresentationHom f) (hfl : IsFlatHom f) :
+    List.TFAE [IsSmoothHom f,
+      ∀ x : Representative X, IsSmoothHom (pullback.snd f x.hom),
+      ∀ p : Pts X, ∃ x : Representative X, x.Represents p ∧
+        IsSmoothHom (pullback.snd f x.hom)] :=
+  isSmoothHom_tfae f hfp hfl
+
+/-- **Lemma 5.4**, by
+`RelativeFM.Spaces.Smooth.isSmoothHom_iff_forall_isRegularSpace_pullback`. -/
+theorem lem_regular_iff_for_all_field_extensions {k : Type u} [Field k]
+    {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S} {X : AlgebraicSpaces B S hS}
+    (f : X ⟶ fieldSpace hS hk σ) (hfp : IsLocallyOfFinitePresentationHom f) :
+    IsSmoothHom f ↔
+      ∀ (k' : Type u) [Field k'] (hk' : B.Contains (Spec (.of k'))) (σ' : Spec (.of k') ⟶ S)
+        (t : fieldSpace hS hk' σ' ⟶ fieldSpace hS hk σ), IsRegularSpace (pullback f t) :=
+  isSmoothHom_iff_forall_isRegularSpace_pullback f hfp
+
+end
+
+end GL26b

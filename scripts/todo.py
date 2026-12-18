@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""Write results/TODO.md: every numbered result of LP26 and GL26 that is not yet proved in
-full generality, from results/COVERAGE.md.
+"""Write results/TODO.md: every numbered result of the sources of results/COVERAGE.md (its
+sections `## KEY, *title*`) that is not yet proved in full generality.
 
     python3 scripts/todo.py
 
 A row is a to-do unless its status is P (proved with the paper's hypotheses), D (a
 definition) or N (a remark with nothing to state), and not qualified as abstract, categorical, affine or interface-only.  Rows
 proved only in such a restricted form are listed separately: they still need the version
-over algebraic spaces.  Order: LP26 before GL26 (maintainer, 26 November 2026); within a
-paper, conditional results first (closest to done), then hypotheses, targets, absent.
+over algebraic spaces.  Order: LP26, GL26, then the other sources as COVERAGE.md lists them;
+within a paper, conditional results first (closest to done), then hypotheses, targets, absent.
 """
 import os, re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROW = re.compile(r'^\| ([A-Z][A-Za-z-]*(?: [A-Z]?[\d.]+[a-z]?)?) \| `([^`]+)` \| ([^|]*)\|(.*)$')
+HEAD = re.compile(r'^## ([A-Za-z]+\d+[a-z]?), ')
 RANK = {'C': 0, 'H': 1, 'T': 2, '—': 3, '–': 3, '': 3}
 RESTRICTED = ('abstract', '`Cat`', 'in Cat', 'affine', 'interface', 'one direction', 'module model',
               'open')  # a P row with an open part stays a to-do
@@ -22,9 +23,9 @@ RESTRICTED = ('abstract', '`Cat`', 'in Cat', 'affine', 'interface', 'one directi
 def rows():
     paper = None
     for line in open(os.path.join(ROOT, 'results', 'COVERAGE.md'), encoding='utf8'):
-        if line.startswith('## GL26'): paper = 'GL26'
-        elif line.startswith('## LP26'): paper = 'LP26'
-        elif line.startswith('## ') : paper = None if paper and not line.startswith('## ' + paper) else paper
+        if line.startswith('## '):
+            head = HEAD.match(line)
+            paper = head.group(1) if head else None
         m = ROW.match(line)
         if paper and m:
             num, label, status, rest = m.group(1), m.group(2), m.group(3).strip(), m.group(4)
@@ -45,6 +46,8 @@ def main():
     todo = {'LP26': [], 'GL26': []}
     later = {'LP26': [], 'GL26': []}
     for paper, num, label, status, rest in rows():
+        todo.setdefault(paper, [])
+        later.setdefault(paper, [])
         c = classify(status)
         if c is None: continue
         note = re.sub(r'\s+', ' ', rest.split('|')[0]).strip()[:160]
@@ -57,7 +60,7 @@ def main():
          'nothing assumed beyond Mathlib and AxiomMath.  Each wave takes its tasks from the top of',
          'this list.  Status codes as in `COVERAGE.md`.', '']
     n = 0
-    for paper in ('LP26', 'GL26'):
+    for paper in todo:
         items = [e for _, e in sorted(todo[paper], key=lambda x: x[0])]
         n += len(items) + len(later[paper])
         L += [f'## {paper}: not proved ({len(items)})', '',

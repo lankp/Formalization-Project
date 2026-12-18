@@ -9,7 +9,7 @@ Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result 
 | manuscript | P | C | H | T | D | N | — | total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | GL26 | 152 | 0 | 0 | 0 | 21 | 6 | 12 | 191 |
-| LP26 | 20 | 0 | 0 | 0 | 5 | 0 | 0 | 25 |
+| LP26 | 24 | 0 | 0 | 0 | 5 | 0 | 19 | 48 |
 
 | code | meaning |
 |---|---|
@@ -23,7 +23,7 @@ Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result 
 
 ## Pinned headline declarations
 
-23 declarations are pinned in [`statement-baseline.txt`](statement-baseline.txt) and [`statement-baseline-spaces.txt`](statement-baseline-spaces.txt) (`FourierMukaiSpaces`) and re-checked by `scripts/check_statements.sh` (`--spaces` for the second); 23 of them depend only on `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`, no other axiom).
+27 declarations are pinned in [`statement-baseline.txt`](statement-baseline.txt) and [`statement-baseline-spaces.txt`](statement-baseline-spaces.txt) (`FourierMukaiSpaces`) and re-checked by `scripts/check_statements.sh` (`--spaces` for the second); 27 of them depend only on `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`, no other axiom).
 
 | declaration | axioms |
 |---|---|
@@ -50,6 +50,10 @@ Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result 
 | `RelativeFM.PrincipalNeemanM1.satisfiesPaperWA` | propext, Classical.choice, Quot.sound |
 | `RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported` | propext, Classical.choice, Quot.sound |
 | `RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg` | propext, Classical.choice, Quot.sound |
+| `RelativeFM.Spaces.Smooth.isSmoothHom_of_forall_representative` | propext, Classical.choice, Quot.sound |
+| `RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd_of_forall_exists_represents` | propext, Classical.choice, Quot.sound |
+| `RelativeFM.Spaces.Smooth.isSmoothHom_tfae` | propext, Classical.choice, Quot.sound |
+| `RelativeFM.Spaces.Smooth.isSmoothHom_iff_forall_isRegularSpace_pullback` | propext, Classical.choice, Quot.sound |
 
 ## Distance to the standard
 
@@ -64,7 +68,7 @@ What separates the code from `AGENTS.md`, counted from the Lean sources of `Four
 | definitions `…Input`, `…Inputs` and `…Statement` | 70 |
 | declarations `…_unconditional` | 143 |
 | `erw` | 27 |
-| `abbrev` | 215 |
+| `abbrev` | 218 |
 | `scripts/gates-baseline.txt`: `allowUnsafeReducibility` (files, findings) | 7, 11 |
 | `scripts/gates-baseline.txt`: `backward-option` (files, findings) | 12, 31 |
 | `scripts/gates-baseline.txt`: `header` (files, findings) | 461, 461 |
@@ -81,4 +85,4 @@ The end-to-end verification of the whole tree is reported in [`VERIFICATION_RUN.
 
 ## Size and `sorry`s
 
-502 Lean modules, 108,780 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).
+504 Lean modules, 109,202 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).

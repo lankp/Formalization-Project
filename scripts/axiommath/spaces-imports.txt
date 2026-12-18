@@ -347,3 +347,32 @@ StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
 # of the top term of a quotient stupid truncation (Algebra.Homology.StupidTruncationLE), adding
 # only itself to the closure.  Total closure 6 806, free of MilnorPatching.Relative.
 StacksFrontier.Algebra.Homology.StupidTruncationLE
+
+# Smooth morphisms and regularity of algebraic spaces for [GL26b] §5 (FourierMukai/AlgebraicSpace/
+# Defs.lean, Smooth.lean, FourierMukai/ForStacks/AlgebraicGeometry/Spaces/Smooth.lean): smooth
+# morphisms of spaces (Spaces.Smooth, 03ZC; SmoothTfae, 03ZF; Morphisms.Smooth, 02V4 and 0DZI;
+# SmoothLocalProperties, SmoothMorphismProperty, 03ZE; SmoothOverField, 06M1; SmoothLocalAtSource,
+# 04R3), identities (IdentityMorphismProperties), points of fibre products (PointsBaseChange,
+# 03H4), étale locality of regularity (Descent.LocalProperties.Regular, 036D) and its transport
+# along isomorphisms (F6Rank89.IdealSheafStalk), fibre products of the site (Topologies.Fppf.
+# FibreProducts, 021U), finite extensions in the site (Spaces.ChowLemma.ChartSplitLift,
+# contains_spec_of_module_finite, 04T7), and geometric regularity over a field
+# (Variety.GeometricFieldChange.Regular, 038V; Variety.Geometrically.RegularSmooth, 038X;
+# Variety.OneDimensional.SmoothNormalizationPurelyInseparable, smooth_of_isGeometricallyRegular).
+# Total closure 7 287 (+481), free of MilnorPatching.Relative.
+StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.SmoothLocalAtSource
+StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Regular
+StacksFrontier.AlgebraicGeometry.F6Rank89.IdealSheafStalk
+StacksFrontier.AlgebraicGeometry.Spaces.ChowLemma.ChartSplitLift
+StacksFrontier.AlgebraicGeometry.Spaces.IdentityMorphismProperties
+StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Smooth
+StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
+StacksFrontier.AlgebraicGeometry.Spaces.Smooth
+StacksFrontier.AlgebraicGeometry.Spaces.SmoothLocalProperties
+StacksFrontier.AlgebraicGeometry.Spaces.SmoothMorphismProperty
+StacksFrontier.AlgebraicGeometry.Spaces.SmoothOverField
+StacksFrontier.AlgebraicGeometry.Spaces.SmoothTfae
+StacksFrontier.AlgebraicGeometry.Topologies.Fppf.FibreProducts
+StacksFrontier.AlgebraicGeometry.Variety.GeometricFieldChange.Regular
+StacksFrontier.AlgebraicGeometry.Variety.Geometrically.RegularSmooth
+StacksFrontier.AlgebraicGeometry.Variety.OneDimensional.SmoothNormalizationPurelyInseparable

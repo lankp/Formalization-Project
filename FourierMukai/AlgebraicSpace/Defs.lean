@@ -3,20 +3,27 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Regular
 import StacksFrontier.AlgebraicGeometry.Spaces.Category
+import StacksFrontier.AlgebraicGeometry.Spaces.FinitePresentation
+import StacksFrontier.AlgebraicGeometry.Spaces.Flat
 import StacksFrontier.AlgebraicGeometry.Spaces.Points
+import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
 import StacksFrontier.AlgebraicGeometry.Spaces.PointsTopology
+import StacksFrontier.AlgebraicGeometry.Spaces.Smooth
 
 /-!
-# The definitions on algebraic spaces that the statements of [GL26] use
+# The definitions on algebraic spaces that the statements of [GL26] and [GL26b] use
 
-The vocabulary of the results of [GL26] stated in `Preprints/Spaces/GL26.lean` from this
+The vocabulary of the results of [GL26] and [GL26b] stated in `Preprints/Spaces/` from this
 subject: the space `|X|` of points of an algebraic space with its topology and the maps
-`|f|`, representatives of points by morphisms from spectra of fields, closed points, and the
-spectrum of a field as an algebraic space.  It holds definitions only; their API is in the files
-of their subjects (`FourierMukai/Statements/Notions.lean`,
-`FourierMukai/AlgebraicSpace/Points/`), which import this one.  Everything is built from
-AxiomMath's definitions (Stacks 03BT, 03BU, 03BY, 025Z) and Mathlib.
+`|f|`, representatives of points by morphisms from spectra of fields, closed points, the
+spectrum of a field as an algebraic space, flat, smooth and locally finitely presented
+morphisms, and regular algebraic spaces.  It holds definitions only; their API is in the files
+of their subjects (`FourierMukai/Statements/Notions.lean`, `FourierMukai/AlgebraicSpace/Points/`,
+`FourierMukai/AlgebraicSpace/Smooth.lean`), which import this one.  Everything is built from
+AxiomMath's definitions (Stacks 02IS, 03BT, 03BU, 03BY, 025Z, 03E6, 03MK, 03XP, 03ZC) and
+Mathlib.
 
 ## Main definitions
 
@@ -25,6 +32,10 @@ AxiomMath's definitions (Stacks 03BT, 03BU, 03BY, 025Z) and Mathlib.
 * `RelativeFM.Spaces.Statements.Representative` with `space`, `hom`, `point`, `Represents`: a
   representative `t : Spec k ⟶ X` of a point of `|X|`.
 * `RelativeFM.Spaces.Statements.IsClosedPt`: a closed point of `|X|`.
+* `RelativeFM.Spaces.Statements.IsFlatHom`, `RelativeFM.Spaces.Statements.IsSmoothHom`,
+  `RelativeFM.Spaces.Statements.IsLocallyOfFinitePresentationHom`: flat, smooth and locally
+  finitely presented morphisms of algebraic spaces.
+* `RelativeFM.Spaces.Statements.IsRegularSpace`: a regular algebraic space.
 * `RelativeFM.Spaces.Points.fieldSpace`: `Spec k`, with a structure morphism to the base, as an
   algebraic space; `RelativeFM.Spaces.Points.ofHom`: the representative given by a morphism
   `Spec k ⟶ X` (Lemma 2.8).
@@ -32,6 +43,7 @@ AxiomMath's definitions (Stacks 03BT, 03BU, 03BY, 025Z) and Mathlib.
 ## References
 
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
+* [GL26b] E. Guisado Villalgordo, P. Lank, *Remarks on Fourier–Mukai invariances*.
 -/
 
 noncomputable section
@@ -45,7 +57,7 @@ namespace RelativeFM.Spaces.Statements
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- `|X|`, the set of points of an algebraic space (Stacks 03BT, 03BU): AxiomMath's
-`points`. -/
+`points`.  An abbreviation, so that AxiomMath's API on `points` applies to it as it stands. -/
 abbrev Pts (X : AlgebraicSpaces B S hS) : Type (u + 1) :=
   points B S hS X.1
 
@@ -53,13 +65,15 @@ abbrev Pts (X : AlgebraicSpaces B S hS) : Type (u + 1) :=
 instance ptsTopology (X : AlgebraicSpaces B S hS) : TopologicalSpace (Pts X) :=
   pointTopology B S hS X.1
 
-/-- `|f| : |X| → |Y|`: AxiomMath's `pointsMap`. -/
+/-- `|f| : |X| → |Y|`: AxiomMath's `pointsMap`.  An abbreviation, so that AxiomMath's API on
+`pointsMap` applies to it as it stands. -/
 abbrev ptsMap {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) : Pts X → Pts Y :=
   pointsMap B S hS X.1 f.hom
 
 /-- A representative of a point of `X`: a field `k` (with `Spec k` in the site), a structure
 morphism `Spec k ⟶ S` and a section of `X` over `Spec k` (AxiomMath's `FieldValuedPoint`).
-By the Yoneda lemma it is a morphism `Spec k ⟶ X` of algebraic spaces, `Representative.hom`. -/
+By the Yoneda lemma it is a morphism `Spec k ⟶ X` of algebraic spaces, `Representative.hom`.
+An abbreviation, so that AxiomMath's API on `FieldValuedPoint` applies to it as it stands. -/
 abbrev Representative (X : AlgebraicSpaces B S hS) : Type (u + 1) :=
   FieldValuedPoint B S hS X.1
 
@@ -68,7 +82,8 @@ namespace Representative
 variable {X : AlgebraicSpaces B S hS}
 
 /-- `Spec k` as an algebraic space over the base (the representable sheaf of `Spec k ⟶ S`,
-Stacks 025Z). -/
+Stacks 025Z).  An abbreviation, so that it is AxiomMath's `yonedaSpace` for instance search and
+for AxiomMath's API. -/
 abbrev space (x : Representative X) : AlgebraicSpaces B S hS :=
   yonedaSpace B S hS (x.siteObject B S hS X.1)
 
@@ -76,19 +91,55 @@ abbrev space (x : Representative X) : AlgebraicSpaces B S hS :=
 def hom (x : Representative X) : x.space ⟶ X :=
   ObjectProperty.homMk (yonedaEquiv.symm x.value)
 
-/-- The point `[x] ∈ |X|` of a representative. -/
+/-- The point `[x] ∈ |X|` of a representative: AxiomMath's `FieldValuedPoint.class`.  An
+abbreviation, so that AxiomMath's API on the class of a field-valued point applies to it. -/
 abbrev point (x : Representative X) : Pts X :=
   x.class B S hS X.1
 
-/-- `x` represents `p ∈ |X|` (Stacks 03BT): its class is `p`. -/
+/-- `x` represents `p ∈ |X|` (Stacks 03BT): its class is `p`.  An abbreviation, so that it can be
+rewritten with and substituted as the equation it is. -/
 abbrev Represents (x : Representative X) (p : Pts X) : Prop :=
   x.point = p
 
 end Representative
 
-/-- A **closed point** of `|X|`. -/
+/-- A **closed point** of `|X|`.  An abbreviation, so that the API on closed sets applies to it
+as it stands. -/
 abbrev IsClosedPt {X : AlgebraicSpaces B S hS} (p : Pts X) : Prop :=
   IsClosed ({p} : Set (Pts X))
+
+section Properties
+
+variable {X Y : AlgebraicSpaces B S hS}
+
+/-- **Flat morphism** of algebraic spaces (Stacks 03MK, 03ML (1), via 03MJ): AxiomMath's
+`IsFlat`.  An abbreviation, so that AxiomMath's API on `Space.IsFlat` applies to it as it
+stands. -/
+abbrev IsFlatHom (f : X ⟶ Y) : Prop :=
+  Space.IsFlat B S hS f.hom
+
+/-- **Smooth morphism** of algebraic spaces (Stacks 03ZC (1)): every commutative square of
+étale scheme charts of it has a smooth underlying morphism of schemes; AxiomMath's
+`Space.IsSmooth`.  An abbreviation, so that AxiomMath's API on `Space.IsSmooth` (Stacks 03ZF and
+the stability results) applies to it as it stands. -/
+abbrev IsSmoothHom (f : X ⟶ Y) : Prop :=
+  Space.IsSmooth B S hS f.hom
+
+/-- **Morphism locally of finite presentation** of algebraic spaces (Stacks 03XP (1)): every
+commutative square of étale scheme charts of it has an underlying morphism of schemes locally of
+finite presentation; AxiomMath's `Space.IsLocallyOfFinitePresentation`.  An abbreviation, so
+that AxiomMath's API applies to it as it stands. -/
+abbrev IsLocallyOfFinitePresentationHom (f : X ⟶ Y) : Prop :=
+  Space.IsLocallyOfFinitePresentation B S hS f.hom
+
+/-- **Regular algebraic space** (Stacks 03E6, with regularity of schemes, Stacks 02IS): `X` has a
+surjective étale atlas by a regular scheme; AxiomMath's `Space.HasEtaleLocalProperty` at
+`AlgebraicGeometry.IsRegular`, the form AxiomMath states regularity of algebraic spaces in.  An
+abbreviation, so that AxiomMath's API on étale-local properties applies to it as it stands. -/
+abbrev IsRegularSpace (X : AlgebraicSpaces B S hS) : Prop :=
+  Space.HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsRegular T)
+
+end Properties
 
 end RelativeFM.Spaces.Statements
 
@@ -102,11 +153,13 @@ section FieldSpace
 
 variable (hS) {k : Type u} [Field k] (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S)
 
-/-- The object `(Spec k, σ)` of the big fppf site over the base. -/
+/-- The object `(Spec k, σ)` of the big fppf site over the base.  An abbreviation, so that it is
+an `Over.mk` for the API of over categories and for unification. -/
 abbrev fieldObject : BigFppfOver B S hS :=
   Over.mk (⟨σ⟩ : B.obj hk ⟶ B.obj hS)
 
-/-- `Spec k`, with structure morphism `σ : Spec k ⟶ S`, as an algebraic space. -/
+/-- `Spec k`, with structure morphism `σ : Spec k ⟶ S`, as an algebraic space.  An abbreviation,
+so that it is AxiomMath's `yonedaSpace` for instance search and for AxiomMath's API. -/
 abbrev fieldSpace : AlgebraicSpaces B S hS :=
   yonedaSpace B S hS (fieldObject hS hk σ)
 

@@ -214,6 +214,10 @@
 | LP26 | Lemma 5.7 | `LP26:lem:qcqs_open_pushforward` | `RelativeFM.Spaces.LP26.preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion`; `RelativeFM.Spaces.LP26.push_of_isOpenImmersion` (D(𝒪) form); `RelativeFM.Spaces.LP26.push_of_isOpenImmersion_supported` (D(𝒪) form, restricted functor) |
 | LP26 | Proposition 5.8 | `LP26:prop:A8` | `RelativeFM.Spaces.LP26.satisfiesWA_of_isElementaryDistinguishedSquare` (W.A.); `RelativeFM.Spaces.LP26.satisfiesStandardWA_of_isElementaryDistinguishedSquare` (standard W.A.) |
 | LP26 | Lemma 5.9 | `LP26:lem:characterize_T-_c` | `RelativeFM.Spaces.LP26.minusC_iff_isPseudoCoherent_of_inPreferredClass` (first claim); `RelativeFM.Spaces.LP26.minusC_boundedC_iff_coherent_of_inPreferredClass` (second claim); `RelativeFM.Spaces.LP26.standardMinusC_iff_of_isNoetherian` (general form: standard t-structure, ? = -); `RelativeFM.Spaces.LP26.standardBoundedC_iff_of_isNoetherian` (general form: standard t-structure, ? = b); `RelativeFM.Spaces.LP26.standardMinusC_iff_isPseudoCoherent` (general form: standard t-structure, first claim) |
+| GL26b | Lemma 5.1 | `GL26b:lem:smooth_if_all_representatives` | `RelativeFM.Spaces.Smooth.isSmoothHom_of_forall_representative` |
+| GL26b | Lemma 5.2 | `GL26b:lem:smooth_if_some_representatives` | `RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd_of_forall_exists_represents` |
+| GL26b | Lemma 5.3 | `GL26b:lem:smooth_characterize` | `RelativeFM.Spaces.Smooth.isSmoothHom_tfae` |
+| GL26b | Lemma 5.4 | `GL26b:lem:regular_iff_for_all_field_extensions` | `RelativeFM.Spaces.Smooth.isSmoothHom_iff_forall_isRegularSpace_pullback` |
 | Nee96 | 5.1 | `Nee96:5.1` | `RelativeFM.Adjunction.preservesColimitsOfShape_iff`; `RelativeFM.Adjunction.preservesColimitsOfShape_iff_of_singlyCompactlyGenerated` (for a singly compactly generated source) |
 | Nee23 | 11.13 | `Nee23:11.13` | `RelativeFM.SpacesVerified.Duality.isIso_shriekBaseChange_app_of_isPerfect` ((i), Noetherian spaces, v flat of finite presentation, f perfect) |
 | Nee23 | 13.11 | `Nee23:13.11` | `RelativeFM.SpacesVerified.Duality.isIso_sigma_of_isPerfect` (Noetherian algebraic spaces, f perfect) |

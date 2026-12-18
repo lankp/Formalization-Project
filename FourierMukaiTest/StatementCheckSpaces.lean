@@ -40,3 +40,14 @@ default check.
 #print axioms RelativeFM.PrincipalNeemanM1.satisfiesPaperWA
 #print axioms RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported
 #print axioms RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg
+
+/-! ## Smooth morphisms of algebraic spaces ([GL26b], Lemmas 5.1-5.4) -/
+
+#check @RelativeFM.Spaces.Smooth.isSmoothHom_of_forall_representative
+#check @RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd_of_forall_exists_represents
+#check @RelativeFM.Spaces.Smooth.isSmoothHom_tfae
+#check @RelativeFM.Spaces.Smooth.isSmoothHom_iff_forall_isRegularSpace_pullback
+#print axioms RelativeFM.Spaces.Smooth.isSmoothHom_of_forall_representative
+#print axioms RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd_of_forall_exists_represents
+#print axioms RelativeFM.Spaces.Smooth.isSmoothHom_tfae
+#print axioms RelativeFM.Spaces.Smooth.isSmoothHom_iff_forall_isRegularSpace_pullback

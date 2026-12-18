@@ -332,6 +332,38 @@ declaration is merged.
 | Prop 5.8 | `prop:A8` | P | **Over algebraic spaces, unconditional**: `LP26.satisfiesWA_of_isElementaryDistinguishedSquare` (W.A.; `FourierMukai/WeakApproximability/AlgebraicSpace/Basic.lean`) and `satisfiesStandardWA_of_isElementaryDistinguishedSquare` (standard W.A.; `FourierMukai/WeakApproximability/AlgebraicSpace/StandardWA.lean`), the latter with its inputs proved in `satisfiesStandardWA_of_isElementaryDistinguishedSquare_unconditional` (`FourierMukai/WeakApproximability/AlgebraicSpace/StandardWADischarge.lean`).  Non-vacuity: `satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity`. |
 | Lem 5.9 | `lem:characterize_T-_c` | P | **Over algebraic spaces, unconditional**: `LP26.minusC_iff_isPseudoCoherent_of_inPreferredClass` (first claim), `minusC_boundedC_iff_coherent_of_inPreferredClass` (second claim) (`FourierMukai/WeakApproximability/AlgebraicSpace/Coherence.lean`); general forms for the standard `t`-structure: `standardMinusC_iff_isPseudoCoherent`, `standardMinusC_iff_of_isNoetherian`, `standardBoundedC_iff_of_isNoetherian` (`FourierMukai/WeakApproximability/AlgebraicSpace/PseudoCoherent.lean`).  Non-vacuity: `standardMinusC_iff_isPseudoCoherent_nonVacuity_unconditional` (`FourierMukai/WeakApproximability/AlgebraicSpace/Discharge.lean`). |
 
+## GL26b, *Remarks on Fourier–Mukai invariances*
+
+Lemmas 5.1–5.4, on smooth morphisms of algebraic spaces tested on points, are proved in the
+module `FourierMukai.AlgebraicSpace.Smooth` (second tier); the fields are those whose spectra
+lie in the site.  The other results are open: `Preprints/GL26b.todo` gives the reason of each.
+
+| # | label | status | where / note |
+|---|---|---|---|
+| Thm 1.1 | `thm:smoothness` | — | open |
+| Ex 1.2 | `ex:nonperfect_kernels_are_needed` | — | open |
+| Thm 1.3 | `thm:gorensteinness` | — | open |
+| Ex 2.1 | `ex:regular_ring` | — | open |
+| Lem 3.1 | `lem:invertible_via_etale_presentation` | — | open |
+| Lem 3.2 | `lem:upper_shriek_equals_pullback_for_etale` | — | open |
+| Lem 3.3 | `lem:pullback_dualizing_complex` | — | open |
+| Def 4.1 | `def:relative_serre_functor` | — | open |
+| Rmk 4.2 | `4.2` | — | open |
+| Lem 4.3 | `lem:Gorenstein_morphism_iff_invertible` | — | open |
+| Lem 4.4 | `lem:Gorenstein_iff_serre_functor_relative` | — | open |
+| Lem 4.5 | `lem:Gorenstein_alt_proof1` | — | open |
+| Lem 4.6 | `lem:Gorenstein_alt_proof2` | — | open |
+| Lem 5.1 | `lem:smooth_if_all_representatives` | P | `Spaces.Smooth.isSmoothHom_of_forall_representative`; without the Noetherian hypothesis, with "locally of finite presentation" for "finitely presented" (`FourierMukai/AlgebraicSpace/Smooth.lean`) |
+| Lem 5.2 | `lem:smooth_if_some_representatives` | P | `Spaces.Smooth.isSmoothHom_pullback_snd_of_forall_exists_represents`; generalized as Lemma 5.1 (`FourierMukai/AlgebraicSpace/Smooth.lean`) |
+| Lem 5.3 | `lem:smooth_characterize` | P | `Spaces.Smooth.isSmoothHom_tfae`; generalized as Lemma 5.1 (`FourierMukai/AlgebraicSpace/Smooth.lean`) |
+| Lem 5.4 | `lem:regular_iff_for_all_field_extensions` | P | `Spaces.Smooth.isSmoothHom_iff_forall_isRegularSpace_pullback`; with "locally of finite presentation" for "finitely presented" (`FourierMukai/AlgebraicSpace/Smooth.lean`) |
+| Rmk 5.5 | `rmk:regular_locus_generalization` | — | open |
+| Lem 5.6 | `lem:regular_iff_perfect_is_dbcoh` | — | open |
+| Prop 5.7 | `prop:smoothness` | — | open |
+| Lem 5.8 | `lem:obstruction_to_singular_equivalence` | — | open |
+| Lem 5.9 | `lem:perf_by_fibers_of_morphism` | — | open |
+| Prop 5.10 | `prop:kernel_smoothness` | — | open |
+
 ## Numbering that disagreed with the current GL26 manuscript
 
 None: the numbers in the tree, in docstrings and in this file are those of the current

@@ -11,7 +11,7 @@ authors' current version, is in [`manuscripts/`](manuscripts/); every source is 
 |---|---|---|
 | GL26 | Elías Guisado Villalgordo and Pat Lank, *Relative Fourier–Mukai theory for algebraic spaces*, [arXiv:2609.01298](https://arxiv.org/abs/2609.01298) | formalized, except the remarks and examples of [`results/TODO.md`](results/TODO.md) |
 | LP26 | Pat Lank and Bregje Pauwels, *Gluing weak approximability along recollements*, [arXiv:2610.22161](https://arxiv.org/abs/2610.22161) | formalized |
-| GL26b | Elías Guisado Villalgordo and Pat Lank, *Remarks on Fourier–Mukai invariances*, [arXiv:2611.21703](https://arxiv.org/abs/2611.21703) | planned |
+| GL26b | Elías Guisado Villalgordo and Pat Lank, *Remarks on Fourier–Mukai invariances*, [arXiv:2611.21703](https://arxiv.org/abs/2611.21703) | in progress: Lemmas 5.1–5.4 (smooth morphisms of algebraic spaces) |
 | Lan26g | Pat Lank, *Germwise singular Fourier–Mukai partnerships*, [arXiv:2610.29944](https://arxiv.org/abs/2610.29944) | planned |
 | Lan26k | Pat Lank, *Krull dimension is a Fourier–Mukai invariant*, [arXiv:2611.41136](https://arxiv.org/abs/2611.41136) | planned |
 | Lan26l | Pat Lank, *Local complete intersections are derived invariant*, [arXiv:2612.01393](https://arxiv.org/abs/2612.01393) | planned |
@@ -63,7 +63,7 @@ One folder per subject, with the sections of the preprints it formalizes.
 | Folder | Subject | Sources |
 |---|---|---|
 | `CategoricalPreliminaries/` | compact generation, thick subcategories, mates and their calculus, the 2-category of triangulated categories | GL26 §2.1, §7.1, App. B, App. C |
-| `AlgebraicSpace/` | derived categories of algebraic spaces: affine and étale-local arguments, internal hom, supports, points | GL26 §2.2 |
+| `AlgebraicSpace/` | derived categories of algebraic spaces: affine and étale-local arguments, internal hom, supports, points; smooth morphisms tested on points | GL26 §2.2; GL26b §5 |
 | `IntegralTransform/` | kernels, integral transforms, their functoriality in the kernel | GL26 §2.3, §2.5 |
 | `Duality/` | Grothendieck duality for algebraic spaces, the Tor-independence locus | GL26 §2.4 |
 | `Perfectness/` | the pointwise characterization of perfect complexes, the perfect locus | GL26 §3 |

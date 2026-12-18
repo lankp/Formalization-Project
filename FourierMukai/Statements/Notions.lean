@@ -5,7 +5,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.AlgebraicSpace.Defs
 import FourierMukai.RelativelyPerfect.Basic
 import FourierMukai.IntegralTransform.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.Flat
 import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
 import StacksFrontier.AlgebraicGeometry.Spaces.UniversallyClosed
 import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
@@ -34,7 +33,9 @@ theorem is used.
 * `X` Noetherian (Stacks 03EA) — here: `IsNoetherianSpace hZ X`; AxiomMath / Mathlib:
   `Space.IsNoetherian B S hS hZ X.1`
 * `f` proper (03ZM) — here: `IsProperHom f`; AxiomMath / Mathlib: `Space.IsProper B S hS f.hom`
-* `f` flat (03MK, 03ML(1)) — here: `IsFlatHom f`; AxiomMath / Mathlib: `Space.IsFlat B S hS f.hom`
+* `f` flat (03MK, 03ML(1)) — here: `IsFlatHom f` (in `FourierMukai/AlgebraicSpace/Defs.lean`, with
+  the smooth and locally finitely presented morphisms and regular spaces); AxiomMath / Mathlib:
+  `Space.IsFlat B S hS f.hom`
 * `f` of finite type (03XF) — here: `IsFiniteTypeHom f`; AxiomMath / Mathlib:
   `Space.IsFiniteType B S hS f.hom`
 * `f` quasi-affine (03WL) — here: `IsQuasiAffineHom f`; AxiomMath / Mathlib: the body of
@@ -162,10 +163,6 @@ abbrev IsNoetherianSpace (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpace
 universally closed; AxiomMath's `IsProper`. -/
 abbrev IsProperHom (f : X ⟶ Y) : Prop :=
   Space.IsProper B S hS f.hom
-
-/-- **Flat morphism** of algebraic spaces (Stacks 03MK, 03ML(1), via 03MJ): AxiomMath's `IsFlat`. -/
-abbrev IsFlatHom (f : X ⟶ Y) : Prop :=
-  Space.IsFlat B S hS f.hom
 
 /-- **Morphism of finite type** of algebraic spaces (Stacks 03XF(3)): AxiomMath's
 `IsFiniteType`. -/

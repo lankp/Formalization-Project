@@ -15,6 +15,7 @@ import FourierMukai.AlgebraicSpace.Points.ClosedPoints
 import FourierMukai.AlgebraicSpace.Points.DerivedFibreTensor
 import FourierMukai.AlgebraicSpace.Points.DerivedNakayama
 import FourierMukai.AlgebraicSpace.Points.Residual
+import FourierMukai.AlgebraicSpace.Smooth
 import FourierMukai.AlgebraicSpace.Supported.NeemanAbstract
 import FourierMukai.BaseChange.Adjoints.BetaCube
 import FourierMukai.BaseChange.Adjoints.BetaIso
@@ -41,6 +42,7 @@ import FourierMukai.Examples.EllipticFibration.RepresentativeExtension
 import FourierMukai.Examples.EllipticFibration.TwistRestriction
 import FourierMukai.ForStacks.Algebra.Module.IPowerTorsion
 import FourierMukai.ForStacks.AlgebraicGeometry.Duality.DerivedPushforward.QuasicoherentWeakSerre
+import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.Smooth
 import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedLocalization
 import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedTorsion
 import FourierMukai.IntegralTransform.Basic

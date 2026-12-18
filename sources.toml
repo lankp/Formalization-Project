@@ -13,7 +13,8 @@
 #   tex       path of its TeX in this repository, `manuscripts/<KEY>/main.tex` (omit for a source
 #             whose TeX is not here: its results are tagged by number, `@[paper ST01 "2.10"]`)
 #   formalization  optional; "planned" for a preprint whose formalization has not started:
-#             `scripts/tags.py` then does not report its untagged and unlabelled results
+#             `scripts/tags.py` then does not report its untagged and unlabelled results;
+#             "in progress" for one under way: its untagged results are listed as open
 #
 # A key is the authors' initials (the first three letters of a single author's surname) and the
 # year; a letter tells apart two sources with the same initials and year.
@@ -46,7 +47,7 @@ doi = ""
 zbmath = ""
 version = "the authors' current version"
 tex = "manuscripts/GL26b/main.tex"
-formalization = "planned"
+formalization = "in progress"
 
 [Lan26g]
 authors = ["Pat Lank"]

@@ -407,3 +407,20 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.pullTensorRightIso
 #print axioms RelativeFM.Spaces.spanTransformPullIso
 #print axioms RelativeFM.Spaces.spanTransformIsoTransformOverSymm
+-- Smooth morphisms of algebraic spaces tested on points, [GL26b] §5
+-- (`FourierMukai/AlgebraicSpace/Smooth.lean`, `FourierMukai/ForStacks/AlgebraicGeometry/Spaces/`)
+#print axioms AlgebraicGeometry.Space.isSmoothAt_of_isSmooth_of_isPullback
+#print axioms RelativeFM.Spaces.Smooth.ptsMap_hom_eq_point
+#print axioms RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd
+#print axioms RelativeFM.Spaces.Smooth.isRegularSpace_of_isSmoothHom
+#print axioms RelativeFM.Spaces.Smooth.isSmoothAt_of_represents
+#print axioms RelativeFM.Spaces.Smooth.isSmoothHom_of_forall_representative
+#print axioms RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd_of_forall_exists_represents
+#print axioms RelativeFM.Spaces.Smooth.isSmoothHom_tfae
+#print axioms RelativeFM.Spaces.Smooth.isRegular_pullback_of_isRegularSpace_pullback
+#print axioms RelativeFM.Spaces.Smooth.isSmoothHom_of_forall_isRegularSpace_pullback
+#print axioms RelativeFM.Spaces.Smooth.isSmoothHom_iff_forall_isRegularSpace_pullback
+#print axioms RelativeFM.Spaces.Smooth.isSmoothHom_id
+#print axioms RelativeFM.Spaces.Smooth.isFlatHom_id
+#print axioms RelativeFM.Spaces.Smooth.isLocallyOfFinitePresentationHom_id
+#print axioms RelativeFM.Spaces.Smooth.isRegularSpace_fieldSpace
