@@ -2,14 +2,14 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.PreferredEquivalence.Support
-import FourierMukai.BaseChange.BoundedCoherent.Inputs
+import FourierMukai.AlgebraicSpace.Supported.PullbackPushforward
 import FourierMukai.BaseChange.Properness.PreservesPerfect
 import FourierMukai.IntegralTransform.Kernels.Basic
 import FourierMukai.WeakApproximability.AlgebraicSpace.PseudoCoherent
 import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
 import FourierMukai.RelativelyPerfect.Bounded
 import StacksFrontier.AlgebraicGeometry.Spaces.ProperBaseChange
+import StacksFrontier.AlgebraicGeometry.Spaces.SurfaceTransfer.DominatingNormalizationReduction
 
 /-!
 # `D^b_coh` on Noetherian algebraic spaces: `⊗^L`, proper `Rf_*`, supports (GL26 Lemma 6.12)
@@ -54,13 +54,15 @@ pseudo-coherent objects of `D_qc(X)` (GL26 §2.2).
 `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
 `Stacks.SheafOfModules.isCoherentOnSite_of_iso`,
 `AlgebraicGeometry.Space.derivedCategoryB_supportedModules_derivedPushforward`,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`, and the inputs of
-`FourierMukai/BaseChange/BoundedCoherent/Inputs.lean` (`TensorIsLEInput`,
-`Properness.PerfectTensorPseudoCoherentInput`, `Properness.Tag08GKInput`,
-`Properness.ProperFiniteTypeSupportInput`, `Properness.CoherentFiniteTypeInput`,
-`ProperNoetherianInput`).  Stability of properness under base change (Stacks 04WP) and "universally
-closed ⇒ closed" are AxiomMath's `isProper_isStableUnderBaseChange` and
-`isClosedMap_pointsMap_of_pullback_fst_id`, in the import closure.
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`, `isLE_tensorObj` (Stacks 06YU),
+`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect`,
+`AlgebraicGeometry.Space.derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport`
+(Stacks 08GK), `AlgebraicGeometry.Space.hasProperSupport_toSheaf_of_isProper`,
+`AlgebraicGeometry.Space.isFiniteTypeOnSite_of_isCoherentOnSite` and
+`AlgebraicGeometry.Space.isNoetherian_of_isProper`.  Stability of properness under base change
+(Stacks 04WP) and "universally closed ⇒ closed" are AxiomMath's
+`isProper_isStableUnderBaseChange` and `isClosedMap_pointsMap_of_pullback_fst_id`, in the import
+closure.
 -/
 
 noncomputable section
@@ -99,10 +101,10 @@ theorem isProperHom_snd (hf₁ : IsProperHom f₁) : IsProperHom (pullback.snd f
   (isProper_isStableUnderBaseChange B S hS).of_isPullback (IsPullback.of_hasPullback f₁ f₂) hf₁
 
 /-- An algebraic space proper over a Noetherian algebraic space is Noetherian. -/
-theorem isNoetherianSpace_of_isProperHom (hN : ProperNoetherianInput B S hS)
+theorem isNoetherianSpace_of_isProperHom
     (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f) : IsNoetherianSpace hZ Y :=
-  hN hZ Y.2 X.2 hX f.hom hf
+  AlgebraicGeometry.Space.isNoetherian_of_isProper hZ Y.2 X.2 hX f.hom hf
 
 /-- A proper morphism of algebraic spaces is closed on points (it is universally closed;
 AxiomMath's `isClosedMap_pointsMap_of_pullback_fst_id`). -/
@@ -145,7 +147,6 @@ include hX in
 for `X` a Noetherian algebraic space (Stacks 09J9 (2) in this case; see the module docstring
 for the proof). -/
 theorem isPseudoCoherent_tensorObj
-    (hle : TensorIsLEInput B S hS) (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
     {F E : D B S hS X} (hFq : Dqc X F) (hF : IsPseudoCoherent X F) (hEq : Dqc X E)
     (hE : IsPseudoCoherent X E) : IsPseudoCoherent X (tensorObj F E) := by
   obtain ⟨⟨a, ha⟩, -⟩ := ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) X.1
@@ -158,7 +159,7 @@ theorem isPseudoCoherent_tensorObj
     F E hFq hEq
   refine ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) X.1 X.2 hZ hX _
     hTq).2 ⟨⟨b + a, ?_⟩, fun i => ?_⟩
-  · exact (DerivedCategory.isLE_iff _ _).1 (hle X F E b a)
+  · exact (DerivedCategory.isLE_iff _ _).1 (isLE_tensorObj F E b a)
   · -- a perfect approximation `α : P ⟶ F`, an isomorphism on `Hʲ` for `j > i - a - 1`
     obtain ⟨r, hr⟩ := (AlgebraicGeometry.Space.approximationByPerfectComplexes_of_qcqs B S hS) hZ
       X.1 X.2 hX.1 hX.2.1 Set.univ isClosed_univ
@@ -185,7 +186,7 @@ theorem isPseudoCoherent_tensorObj
     have := T.exact_left E
     have hdist' := (T.tensor.flip.obj E).map_distinguished _ hdist
     have hCE : (tensorObj C E).IsLE (i - 2) := by
-      have h := @hle X C E (i - a - 2) a hCle hEle
+      have h := @isLE_tensorObj _ _ _ X C E (i - a - 2) a hCle hEle
       have e : i - a - 2 + a = i - 2 := by omega
       rwa [e] at h
     have hz := (DerivedCategory.isLE_iff _ _).1 hCE
@@ -201,7 +202,8 @@ theorem isPseudoCoherent_tensorObj
         ((T.tensor.flip.obj E).mapTriangle.obj (Triangle.mk α g k)).mor₁) :=
       isIso_of_mono_of_epi _
     -- `Hⁱ(P ⊗^L E)` is coherent: `P ⊗^L E` is pseudo-coherent (`P` perfect) and in `D_qc`
-    have hPE : IsPseudoCoherent X (tensorObj P E) := hpt P E hPperf hE
+    have hPE : IsPseudoCoherent X (tensorObj P E) :=
+      Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect P E hPperf hE
     have hPEq : Dqc X (tensorObj P E) := AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor
       X P E (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB X P hPperf) hEq
     exact Stacks.SheafOfModules.isCoherentOnSite_of_iso (asIso ((DerivedCategory.homologyFunctor _
@@ -220,55 +222,61 @@ attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjec
 attribute [local instance] isGrothendieckAbelian_modules
 attribute [local instance 5000] modulePushforward_additive
 
-variable (h08GK : Properness.Tag08GKInput B S hS)
-  (hps : Properness.ProperFiniteTypeSupportInput B S hS)
-  (hft : Properness.CoherentFiniteTypeInput B S hS)
-  (hN : ProperNoetherianInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+variable
+  (hZ : B.Contains (⊤_ Scheme.{u}))
   {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hX : IsNoetherianSpace hZ X)
   (hf : IsProperHom f)
 
-include h08GK hps hft hN hX hf in
+include hX hf in
 /-- **Stacks 08GK for a proper morphism**: for `f : Y ⟶ X` proper with `X` Noetherian,
 `Rf_* D^b_coh(Y) ⊆ D^b_coh(X)`.  The support of each (coherent) cohomology sheaf of `E` is
 proper over `X` because `f` is proper. -/
 theorem dbCoh_push_of_isProper {E : D B S hS Y} (hE : DbCoh Y E) :
     DbCoh X ((push f).obj E) := by
-  have hY : IsNoetherianSpace hZ Y := isNoetherianSpace_of_isProperHom hN hZ f hX hf
+  have hY : IsNoetherianSpace hZ Y := isNoetherianSpace_of_isProperHom hZ f hX hf
   have hc := (dbCoh_iff_of_isNoetherian hZ hY E).1 hE
   have := isGrothendieckAbelian_modules B S hS Y.1 Y.2
-  have hR := h08GK hZ f hf.2.1.1 hX E hc fun i => by
+  have hR := Space.derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport B S hS hZ f
+    hf.2.1.1 hX E hc fun i => by
     have : SheafOfModules.IsCoherentOnSite
         ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) i).obj E) :=
       (hc.2 i).toIsCoherentOnSite
-    have := hft Y ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) i).obj E)
-    exact hps Y.2 X.2 f.hom hf.2.1.1 hf _
+    have := Space.isFiniteTypeOnSite_of_isCoherentOnSite B S hS Y
+      ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) i).obj E)
+    exact Space.hasProperSupport_toSheaf_of_isProper B S hS Y.2 X.2 f.hom hf.2.1.1 hf _
   have hD := (dbCoh_iff_of_isNoetherian hZ hX _).2 hR
   have e := ((smallEtaleDerivedModulePushforwardIso B S hS f).app E).symm
-  exact ⟨Perfectness.dbqc_of_iso e hD.1, Properness.isPseudoCoherent_of_iso e hD.2⟩
+  exact ⟨Perfectness.dbqc_of_iso e hD.1, isPseudoCoherent_of_iso e hD.2⟩
 
 /-- **`D^b_{coh,Z}(X)`** (GL26 §2.2): the objects of `D^b_coh(X)` supported on `Z ⊆ |X|`. -/
 def DbCohSupported (X : AlgebraicSpaces B S hS) (Z : Set (Pts X)) :
     ObjectProperty (D B S hS X) :=
   fun E => DbCoh X E ∧ supp X E ⊆ Z
 
-include h08GK hps hft hN hX hf in
+include hX hf in
 /-- **Lemma 6.12** (`lem:pushforward_coherent_support_is_image`).  Let `f : Y ⟶ X` be a proper
 morphism of algebraic spaces with `X` Noetherian and `Z ⊆ |Y|` a closed subset.  Then
 `Rf_* D^b_{coh,Z}(Y) ⊆ D^b_{coh,f(Z)}(X)`.
 
 GL26's proof: `Rf_*E ∈ D^b_coh(X)` by Stacks 08GK (`dbCoh_push_of_isProper`); `f(Z)` is closed
 since `f` is proper; `Supp(E) ⊆ Z ⊆ f⁻¹(f(Z))`, so Lemma A.3 (`lem:support_for_pushforward`,
-`AppendixA.push_mem_dqc_supportedOn`, for the quasi-compact quasi-separated `f`) gives
+`Supported.push_mem_dqc_supportedOn`, for the quasi-compact quasi-separated `f`) gives
 `Rf_*E ∈ D_{qc,f(Z)}(X)`.  `Y` is Noetherian since `X` is (module docstring, "Rendering").
-Inputs: Stacks 08GK, 08IK, 08FA, 0AFJ, and the permanence inputs of `dbCoh_push_of_isProper`. -/
+Inputs: Stacks 08GK, 08IK, 08FA, 0AFJ, and the permanence inputs of `dbCoh_push_of_isProper`.
+
+Source statement: "Let $f\colon Y \to X$ be a proper morphism of Noetherian algebraic spaces. Choose
+a closed subset $Z\subseteq |Y|$. Then $\mathbf{R}f_\ast D^b_{\operatorname{coh},Z}(Y) \subseteq
+D^b_{\operatorname{coh},f(Z)}(X)$."  The statement implies the printed one: `Y` is not assumed
+Noetherian, which follows from `X` Noetherian and `f` proper. -/
+@[paper GL26 "lem:pushforward_coherent_support_is_image"]
 theorem dbCohSupported_push_of_isProper
     {Z : Set (Pts Y)} (hZc : IsClosed Z)
     {E : D B S hS Y} (hE : DbCohSupported Y Z E) :
     DbCohSupported X (ptsMap f '' Z) ((push f).obj E) := by
-  refine ⟨dbCoh_push_of_isProper h08GK hps hft hN hZ f hX hf hE.1, ?_⟩
+  refine ⟨dbCoh_push_of_isProper hZ f hX hf hE.1, ?_⟩
   have hT : IsClosed (ptsMap f '' Z) := isClosedMap_ptsMap_of_isProperHom f hf Z hZc
   refine (cohomologySupportedOn_iff_supp_subset X _ _).1
-    (AppendixA.push_mem_dqc_supportedOn f (Kernels.isQuasiCompact_of_isProper hf)
+    (Supported.push_mem_dqc_supportedOn f (Kernels.isQuasiCompact_of_isProper hf)
       (Kernels.isQuasiSeparated_of_isProper hf) (ptsMap f '' Z) hT E hE.1.1.2 ?_).2
   exact (cohomologySupportedOn_iff_supp_subset Y _ E).2
     (hE.2.trans (Set.subset_preimage_image _ _))

@@ -3,9 +3,10 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.RelativelyQuasiPerfect.Zero
-import FourierMukai.BaseChange.Inputs
+import FourierMukai.BaseChange.ComparisonMaps
 import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.DistinguishedTrianglesGeneral
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
+import FourierMukai.BaseChange.BaseChangeIsomorphisms
 
 /-!
 # GL26 Proposition 5.6: `p₂`-quasi-perfect kernels are those preserving perfect objects
@@ -55,7 +56,8 @@ GL26 cites 09SR and 09M8), and the property holds for every perfect object.
 AxiomMath inputs: `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`BaseChange.Tag08INInput`, `AlgebraicGeometry.Space.isPerfect_derivedTensorProductFunctor_obj_obj`,
+`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`,
+`AlgebraicGeometry.Space.isPerfect_derivedTensorProductFunctor_obj_obj`,
 `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
 `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
 `AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`,
@@ -253,10 +255,7 @@ theorem perf_transformOver_obj_of_isQuasiPerfect_snd
     (transformObjIso f₁ f₂ E A).symm
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h08IN : BaseChange.Tag08INInput B S hS)
 
-include h08IN
-  in
 /-- **Proposition 5.6** (`prop:preservation_of_perfect`), from Lemma 5.4
 (`BoxGeneration.isCompactGeneratorQc_boxObj`; module docstring).  Let `S'` be a quasi-compact
 quasi-separated algebraic space and `f_i : Y_i ⟶ S'` morphisms from quasi-compact quasi-separated
@@ -294,7 +293,8 @@ theorem isQuasiPerfect_snd_iff_perf_transformOver_obj
       (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB
       (pullback f₁ f₂) _ (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback
         (pullback.fst f₁ f₂) _ hG₁p))
-  have hproj := h08IN (pullback.snd f₁ f₂) hp₂qc hp₂qs _ hM (qcObj G₂)
+  have hproj := Spaces.BaseChange.isIso_projectionFormulaMap (pullback.snd f₁ f₂) hp₂qc hp₂qs _ hM
+    (qcObj G₂)
     (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB Y₂ _ hG₂p)
   have hbox : Perf Y₂ ((push (pullback.snd f₁ f₂)).obj
       (tensorObj E (boxObj f₁ f₂ (qcObj G₁) (qcObj G₂)))) := by

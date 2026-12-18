@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Duality.BaseChange
 import FourierMukai.Duality.Independence
-import FourierMukai.AlgebraicSpace.Conservative.Discharge
+import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
 import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjointBaseChangeAffineIso
 import StacksFrontier.AlgebraicGeometry.Spaces.SectionSpaceFinitePart
 import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineTfae

@@ -45,12 +45,12 @@ for (4) ⇒ (1).
 
 ## Assumptions
 
-Premises: `Dbcoh.ExistsIsGEIffHomShiftEqZeroStatement` (GL26 Lemma 6.1, proved:
-`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`), `Dbcoh.PerfOfFibreBoundedSomeClosedStatement`
-(GL26 Proposition 3.12, proved in `FourierMukaiFull`), `Properness.ClosedPointResidueStatement`
-(proved in `FourierMukaiFull`) and `Equivalences.FieldDualStatement` (duality over a field, to be
-discharged in `FourierMukaiFull`; `Perfect.lean`).  The remaining hypotheses are tagged AxiomMath
-inputs.
+Premise: `Equivalences.FieldDualStatement` (duality over a field, to be discharged in
+`FourierMukaiFull`; `Perfect.lean`).  GL26 Lemma 6.1
+(`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`), the closed-point step of GL26 Theorem 1.3
+(`Properness.exists_representative_isPseudoCoherent_push_unitD`) and GL26 Proposition 3.12,
+closed-point variant (`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`), are used
+directly.  The remaining hypotheses are tagged AxiomMath inputs.
 -/
 
 noncomputable section
@@ -66,6 +66,8 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
+  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -75,23 +77,23 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **Remark 2.6** (`rmk:equivalences_induced`), over algebraic spaces: for Noetherian algebraic
 spaces `Y₁`, `Y₂` and an exact functor `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` that preserves coproducts, `Φ` is
 an equivalence iff it restricts to an equivalence on `D^-_coh`, iff on `D^b_coh`, iff on `Perf`.
-The premises `h61`, `h312c`, `hR`, `hF` are GL26 Lemma 6.1, GL26 Proposition 3.12 ((7) ⇒ (1)), the
-closed-point step of GL26 Theorem 1.3 and duality over a field (`FieldDualStatement`). -/
-theorem isEquivalenceOn_tfae (h61 : ExistsIsGEIffHomShiftEqZeroStatement B S hS)
-    (h312c : PerfOfFibreBoundedSomeClosedStatement B S hS)
-    (hR : Properness.ClosedPointResidueStatement B S hS) (hF : FieldDualStatement B S hS)
-    (h08IK : Properness.Tag08IKInput B S hS)
+The premise `hF` is duality over a field (`FieldDualStatement`); GL26 Lemma 6.1
+(`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`), the closed-point step of GL26 Theorem 1.3
+(`Properness.exists_representative_isPseudoCoherent_push_unitD`) and GL26 Proposition 3.12
+((7) ⇒ (1), `SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`) are used directly. -/
+theorem isEquivalenceOn_tfae
+    (hF : FieldDualStatement B S hS)
     : IsEquivalenceOnTFAEStatement (B := B) (S := S) (hS := hS)
         := by
   intro hZ Y₁ Y₂ hY₁ hY₂ _ _ Φ _ _ hΦ
   tfae_have 1 → 2 := fun _ =>
     isEquivalenceOn_dminusCoh_of_isEquivalence
-      h08IK hZ Φ hY₁ hY₂
+      hZ Φ hY₁ hY₂
   tfae_have 2 → 3 :=
-    isEquivalenceOn_dbCoh_of_dminusCoh h61
-      h08IK hZ Φ hY₁ hY₂
+    isEquivalenceOn_dbCoh_of_dminusCoh
+      hZ Φ hY₁ hY₂
   tfae_have 3 → 4 :=
-    isEquivalenceOn_perf_of_dbCoh h312c hR hF
+    isEquivalenceOn_perf_of_dbCoh hF
       hZ Φ hY₁ hY₂
   tfae_have 4 → 1 :=
     isEquivalence_of_isEquivalenceOn_perf Φ hY₁.1

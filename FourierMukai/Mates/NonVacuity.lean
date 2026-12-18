@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Mates.BaseChange
 import FourierMukai.Statements.NonVacuity
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
 
 /-!
 # Non-vacuity of the hypotheses of `FourierMukai/Mates/`
@@ -24,7 +25,7 @@ algebraic spaces (`FourierMukai/Mates/Qcqs.lean`, `FourierMukai/Mates/BaseChange
   and, in `FourierMukai/Mates/EssentiallyDenseCharts.lean`, `isPullback_and_torIndep_vert_comp_id`).
 
 The tagged inputs used are AxiomMath theorems (`FourierMukai/BaseChange/TorIndependence.lean`,
-`FourierMukai/BaseChange/Inputs.lean`, `FourierMukai/AlgebraicSpace/DqcFunctors.lean`,
+`FourierMukai/BaseChange/ComparisonMaps.lean`, `FourierMukai/AlgebraicSpace/DqcFunctors.lean`,
 `FourierMukai/Statements/Inputs.lean`).
 -/
 
@@ -74,20 +75,16 @@ theorem isEtale_id : IsEtale B S hS (𝟙 X : X ⟶ X).hom.hom :=
   isEtale_of_isIso B S hS (𝟙 X.obj.1)
 
 /-- The identity square is Tor independent (the identity is flat). -/
-theorem torIndep_id (hTF : TorIndependentOfFlatInput B S hS) :
+theorem torIndep_id :
     TorIndep (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom :=
-  hTF _ _ (isFlat_of_isEtale B S hS (isEtale_id X))
+  Space.torIndependent_of_isFlat_left _ _
+    (isFlat_of_isEtale B S hS (isEtale_id X))
 
-variable (h08IR : Tag08IRInput B S hS) (hA : CompIsoAgreeInput B S hS)
-  (hTF : TorIndependentOfFlatInput B S hS) (hTS : TorIndependentSymmInput B S hS)
-
-include h08IR hA hTF hTS in
 /-- **Lemma 7.19 applies**: the identity square on any object of `Sp`. -/
 theorem isIso_theta_of_isEtale_id :
     IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback (isPullback_id X))) :=
-  isIso_theta_of_isEtale h08IR hA hTF hTS (isPullback_id X) (isEtale_id X)
+  isIso_theta_of_isEtale (isPullback_id X) (isEtale_id X)
 
-include h08IR hA hTF in
 /-- **Lemma 7.20 applies**: for the identity square on any object of `Sp`, (3) holds, hence (1)
 and (2). -/
 theorem torIndep_and_isIso_theta_and_isIso_upperTimesXi_id :
@@ -95,8 +92,8 @@ theorem torIndep_and_isIso_theta_and_isIso_upperTimesXi_id :
       IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback (isPullback_id X))) ∧
       IsIso ((dqcPullPushData hZ).xi (commSq_of_isPullback (isPullback_id X))
         (upperTimesAdj (𝟙 X)) (upperTimesAdj (𝟙 X))) :=
-  ⟨torIndep_id X hTF,
-    isIso_theta_of_torIndep h08IR hA (isPullback_id X) (torIndep_id X hTF),
-    isIso_upperTimesXi_of_torIndep h08IR hA (isPullback_id X) (torIndep_id X hTF)⟩
+  ⟨torIndep_id X,
+    isIso_theta_of_torIndep (isPullback_id X) (torIndep_id X),
+    isIso_upperTimesXi_of_torIndep (isPullback_id X) (torIndep_id X)⟩
 
 end RelativeFM.Spaces.Mates

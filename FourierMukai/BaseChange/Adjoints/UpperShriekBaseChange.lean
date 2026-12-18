@@ -50,7 +50,7 @@ by `Spaces.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_etaleChartBaseChange` 
 `rightAdjointBaseChange_map_eq_mateEquiv_inv` below (the 0E5D map is the mate of `θ⁻¹`).  There,
 `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper` discharges the premises of
 `isIso_upperTimesBeta_app_of_etaleChartBaseChange`
-(`isIso_upperTimesBeta_app_of_isProper_unconditional`).
+(`isIso_upperTimesBeta_app_of_isProper`).
 
 ### Proof
 

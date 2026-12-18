@@ -39,11 +39,10 @@ in the form required by the categorical core `isIso_map_of_evaluation`
 * `isIso_pushQc_map_whiskerRight_relativeDualBaseChange`: **`Rf'_*(θ_E ⊗ L(g')^*P₀)` is an
   isomorphism** for perfect `P₀` with `Rf_*K` perfect, `K = P₀^∨ ⊗ E`: it identifies with
   `Rf'_*(θ_K)` (`isIso_map_whiskerRight_of_isIso_map`).
-* `isIso_relativeDualBaseChange_of_pullbackCompactGenerator`: **Lemma 9.2**
-  (`RelativeDualBaseChangeStatement`) from Lemma A.7 (`PullbackCompactGeneratorStatement`) and Lemma
-  5.7 (`Properness.IsQuasiPerfectOfIsRelativelyPerfectStatement`), both proved in
-  `FourierMukaiFull`: twist by the pullback of a compact generator and apply Lemma 5.13
-  (`isIso_of_isIso_pushTensor`). Lemma 9.1 is not used.
+* `isIso_relativeDualBaseChange`: **Lemma 9.2**, from Lemma A.7
+  (`Supported.isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom`) and Lemma 5.7
+  (`Properness.isQuasiPerfect_of_isRelativelyPerfect`): twist by the pullback of a compact
+  generator and apply Lemma 5.13 (`isIso_of_isIso_pushTensor`).  Lemma 9.1 is not used.
 
 ## Proof (GL26's)
 
@@ -62,14 +61,14 @@ invertible.
 Those of `RelativeDual.lean`,
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`,
-`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp`, `BaseChange.CompIsoAgreeInput`,
-`BaseChange.Tag08INInput`,
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp`,
+`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`,
+`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`,
 `AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`; for
-`isIso_relativeDualBaseChange_of_pullbackCompactGenerator` those of
-`BoxGeneration.exists_isCompactGeneratorQc`, `isCompactGeneratorQc_pullQc` and
-`QuasiPerfectRest.isIso_of_isIso_pushTensor`.  Premises (statements, not inputs): Lemma A.7 and
-Lemma 5.7.
+`isIso_relativeDualBaseChange` those of `BoxGeneration.exists_isCompactGeneratorQc`,
+`isCompactGeneratorQc_pullQc` and `QuasiPerfectRest.isIso_of_isIso_pushTensor`.  Lemmas A.7 and
+5.7 are used by name.
 
 ## Non-vacuity
 
@@ -185,9 +184,6 @@ theorem adj_eq_pullQcPushQcAdj {Y X : Sp B S hS hZ} (f : Y ⟶ X) :
   ext M
   exact (QuasiPerfectRest.pullQcPushQcAdj_counit_app_hom f.hom _ _ M).symm
 
-variable (h08IN : BaseChange.Tag08INInput B S hS)
-
-include h08IN in
 /-- **The projection maps of `Lk^* ⊣ Rk_*` on `D_qc`** (`dqcPullPushData`) are invertible (Stacks
 08IN, `QuasiPerfectRest.isIso_projectionMapRight`; the adjunction is `pullQcPushQcAdj`,
 `adj_eq_pullQcPushQcAdj`). -/
@@ -205,14 +201,11 @@ theorem isIso_projectionFormulaMap_dqcPullPushData {T U : Sp B S hS hZ} (k : T �
   have : ∀ (I : (Dqc T.obj).FullSubcategory) (L : (Dqc U.obj).FullSubcategory),
       IsIso (projectionMapRight (QuasiPerfect.pullQcPushQcAdj k.hom
         (isQcqsHom k).qc (isQcqsHom k).qs) I L) :=
-    isIso_projectionMapRight h08IN k.hom _ _
+    isIso_projectionMapRight k.hom _ _
   rw [adj_eq_pullQcPushQcAdj]
   exact isIso_projectionFormulaMap _ K Z
 
-variable (hA : CompIsoAgreeInput B S hS)
-
 set_option maxRecDepth 10000 in
-include hA h08IN in
 /-- **GL26 Lemma 9.2, `R f'_*(θ_K)` is an isomorphism**
 (`lem:base_change_relative_dualizing_complex`, the step of the proof through diagram
   `diag:relative_dual_base_change_compatibility`): for
@@ -248,9 +241,9 @@ theorem isIso_pushQc_map_relativeDualBaseChange (K : (Dqc Y.obj).FullSubcategory
   let _ : ExactPairing ((pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs).obj K)
       (Mates.dualQc _ hK) :=
     Mates.exactPairingDqc _ hK
-  have := isIso_projectionFormulaMap_dqcPullPushData h08IN f
-  have := isIso_projectionFormulaMap_dqcPullPushData h08IN f'
-  have := isMonoidal_lam_qc hA (commSq_of_isPullback sq)
+  have := isIso_projectionFormulaMap_dqcPullPushData f
+  have := isIso_projectionFormulaMap_dqcPullPushData f'
+  have := isMonoidal_lam_qc (commSq_of_isPullback sq)
   exact isIso_map_of_mates (F := pullQc f.hom)
     (G := pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs)
     ((dqcPullPushData hZ).adj f) (upperTimesAdj f)
@@ -267,7 +260,6 @@ theorem isIso_pushQc_map_relativeDualBaseChange (K : (Dqc Y.obj).FullSubcategory
     (Mates.dualQc _ hK)
 
 set_option maxRecDepth 10000 in
-include hA h08IN in
 /-- **GL26 Lemma 9.2, the twisted statement** (`lem:base_change_relative_dualizing_complex`): for a
 perfect `P₀ ∈ D_qc(Y)` such that `Rf_*K` is perfect, `K = P₀^∨ ⊗ E`, `Rf'_*(θ_E ⊗ L(g')^*P₀)` is an
 isomorphism.  GL26: as `P₀` is dualizable, `𝐑𝓗om(E, f^×𝒪) ⊗ P₀ ≅ 𝐑𝓗om(K, f^×𝒪)`, and similarly on
@@ -309,53 +301,76 @@ theorem isIso_pushQc_map_whiskerRight_relativeDualBaseChange (E : (Dqc Y.obj).Fu
       (homEquiv_symm_relativeDualBaseChange sq hθ adjY adjY' _))
     (pushQc f'.hom (isQcqsHom f').qc (isQcqsHom f').qs)
     (isIso_pushQc_map_relativeDualBaseChange sq hθ adjY adjY'
-      h08IN hA ((tensorQc (dualQc P₀ hP₀)).obj E) hK)
+      ((tensorQc (dualQc P₀ hP₀)).obj E) hK)
 
 set_option maxRecDepth 10000 in
-include h08IN hA in
-/-- **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`), from Lemma A.7
-(`lem:pullback_compact_generator`, `PullbackCompactGeneratorStatement`) and Lemma 5.7
-(`lem:f_perf_implies_perf_preserved`, `Properness.IsQuasiPerfectOfIsRelativelyPerfectStatement`):
-for a fibered square `g' ≫ f = f' ≫ g` of Noetherian algebraic spaces with `f` proper and flat, `g`
-quasi-affine and invertible base change map `θ_□`, and `E ∈ D^b_coh(Y)` `f`-perfect, the morphism
-`θ_E : L(g')^*𝐑𝓗om(E, f^×𝒪_X) ⟶ 𝐑𝓗om(L(g')^*E, (f')^×𝒪_{X'})` is an isomorphism
-(`RelativeDualBaseChangeStatement`).
+/-- **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`).  Let `g' ≫ f = f' ≫ g` be a
+fibered square of algebraic spaces with `X`, `Y` Noetherian, `f` proper, `g` quasi-affine and
+invertible base change map `θ_□`, and `E ∈ D^b_coh(Y)` `f`-perfect.  Then the morphism
+`θ_E : L(g')^*𝐑𝓗om(E, f^×𝒪_X) ⟶ 𝐑𝓗om(L(g')^*E, (f')^×𝒪_{X'})` (`relativeDualBaseChange`) is an
+isomorphism, for every pair of coherators.
+
+Source statement: "Consider a fibered square of Noetherian algebraic spaces [`g' : X' → X`,
+`f' : X' → S'`, `f : X → S`, `g : S' → S`] where `f` is proper and flat.  If `g` is quasi-affine
+and `E ∈ D^b_coh(X)` is `f`-perfect, then the canonical morphism
+`θ_E : L(g')^*𝐑𝓗om(E, f^!𝒪_S) → 𝐑𝓗om(L(g')^*E, L(g')^*f^!𝒪_S) → 𝐑𝓗om(L(g')^*E, (f')^!𝒪_{S'})`
+[the second arrow `𝐑𝓗om(1, β_{f,g}(𝒪_S))`] is an isomorphism, where `β_{f,g}(𝒪_S)` is the morphism
+of Lemma 9.1."  The spaces are
+named as in this file (GL26: `X ⟶ S`, `S' ⟶ S`); `f^! = f^×` (Lemma 2.22).  Flatness of `f` enters
+only through `θ_□` being invertible (flat base change, Stacks 08IR), which is the hypothesis `hθ`;
+`X'`, `Y'` Noetherian is not needed.
 
 GL26's proof.  Let `P₀` be a compact generator of `D_qc(Y)` (`exists_isCompactGeneratorQc`); it is
 perfect (compact objects of `D_qc(Y)` are the perfect ones, Stacks 09M8), hence so is its dual
 `P₀^∨` (Stacks 08JJ, `perf_dual`).  `E ∈ D^b_coh(Y)` is pseudo-coherent and `f`-perfect, so it is
-`f`-quasi-perfect (Lemma 5.7, `f` proper and the spaces Noetherian), so `Rf_*(E ⊗ P₀^∨)` is
-perfect, and `Rf_*(P₀^∨ ⊗ E)` by the symmetry of `⊗^L`.  Hence `Rf_*(P₀^∨ ⊗ E)` is dualizable
-(Stacks 0FPV) and `Rf'_*(θ_E ⊗ L(g')^*P₀)` is invertible
-(`isIso_pushQc_map_whiskerRight_relativeDualBaseChange`).
-`g'` is quasi-affine (Stacks 03WO, AxiomMath's `IsQuasiAffineHom.of_isPullback`), so `L(g')^*P₀` is
-a compact generator of `D_qc(Y')` (Lemma A.7, `isCompactGeneratorQc_pullQc`), and
-`Rf'_*(- ⊗ L(g')^*P₀)` reflects isomorphisms (Lemma 5.13, `isIso_of_isIso_pushTensor`).
-
-**The proof does not use Lemma 9.1**: `β_□` is not assumed invertible.  The flatness of `f` is not
-used beyond the hypothesis `hθ` (`θ_□` invertible by flat base change, Stacks 08IR), as in GL26. -/
-theorem isIso_relativeDualBaseChange_of_pullbackCompactGenerator
-    (hA7 : PullbackCompactGeneratorStatement (B := B) (S := S) (hS := hS))
-    (h57 : Properness.IsQuasiPerfectOfIsRelativelyPerfectStatement (B := B) (S := S) (hS := hS)) :
-    RelativeDualBaseChangeStatement (B := B) (S := S) (hS := hS) := by
-  intro hZ Y X X' Y' f g f' g' sq hX hY _ _ hfp _ hg hθ QY adjY QY' adjY' E hE hrel
+`f`-quasi-perfect (Lemma 5.7, `Properness.isQuasiPerfect_of_isRelativelyPerfect`), so
+`Rf_*(P₀^∨ ⊗ E)` is perfect, hence dualizable (Stacks 0FPV), and `Rf'_*(θ_E ⊗ L(g')^*P₀)` is
+invertible (`isIso_pushQc_map_whiskerRight_relativeDualBaseChange`).  `g'` is quasi-affine (Stacks
+03WO, AxiomMath's `IsQuasiAffineHom.of_isPullback`), so `L(g')^*P₀` is a compact generator of
+`D_qc(Y')` (Lemma A.7, `isCompactGeneratorQc_pullQc`), and `Rf'_*(- ⊗ L(g')^*P₀)` reflects
+isomorphisms (Lemma 5.13, `isIso_of_isIso_pushTensor`).  The proof does not use Lemma 9.1: `β_□` is
+not assumed invertible. -/
+@[paper GL26 "lem:base_change_relative_dualizing_complex"]
+theorem isIso_relativeDualBaseChange (hX : Statements.IsNoetherianSpace hZ X.obj)
+    (hY : Statements.IsNoetherianSpace hZ Y.obj) (hfp : Statements.IsProperHom f.hom)
+    (hg : Statements.IsQuasiAffineHom g.hom) (E : (Dqc Y.obj).FullSubcategory)
+    (hE : DbCoh Y.obj E.obj) (hrel : IsRelativelyPerfect f.hom E.obj) :
+    IsIso (relativeDualBaseChange sq hθ adjY adjY' E) := by
   obtain ⟨P, hP⟩ := BoxGeneration.exists_isCompactGeneratorQc Y.obj
     Y.property.1 hZ Y.property.2
   let P₀ : (Dqc Y.obj).FullSubcategory := P
   have hP₀ : Perf Y.obj P₀.obj := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y.obj
     Y.property.1 Y.property.2 P).1 hP.1
-  have hqp : IsQuasiPerfect f.hom E.obj := h57 hZ f.hom hX hY hfp E.obj hE.2 hrel
+  have hqp : IsQuasiPerfect f.hom E.obj := Properness.isQuasiPerfect_of_isRelativelyPerfect hZ
+      f.hom hX hY hfp hE.2 hrel
   have hK : Perf X.obj ((pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs).obj
       ((tensorQc (dualQc P₀ hP₀)).obj E)).obj :=
     RingedSite.IsPerfect.of_iso _ (hqp.2 _ (perf_dual hP₀))
       ((push f.hom).mapIso (((tensorBraiding Y.obj).app E.obj).app (dual P₀.obj)))
   have hg' : Statements.IsQuasiAffineHom g'.hom :=
     IsQuasiAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom B S hS sq.flip) hg
-  have hP' := isCompactGeneratorQc_pullQc hA7 hZ
+  have hP' := isCompactGeneratorQc_pullQc hZ
     Y'.property.1 Y'.property.2 Y.property.1 Y.property.2 g'.hom hg' P hP
   exact isIso_of_isIso_pushTensor hZ f'.hom
     (isQcqsHom f') _ hP' _
     (isIso_pushQc_map_whiskerRight_relativeDualBaseChange sq hθ
-      adjY adjY' h08IN hA E P₀ hP₀ hK)
+      adjY adjY' E P₀ hP₀ hK)
+
+set_option maxRecDepth 10000 in
+/-- Lemma 9.2 (`lem:base_change_relative_dualizing_complex`) with the hypotheses as printed: for a
+fibered square of algebraic spaces with `X`, `Y` Noetherian, `f` proper and flat, `g`
+quasi-affine, and `E ∈ D^b_coh(Y)` `f`-perfect, the morphism `θ_E` (`relativeDualBaseChange`) is
+an isomorphism.  The base change map `θ_□` is invertible by flat base change (Stacks 08IR, through
+Tor independence, `Space.torIndependent_of_isFlat_left`), and `isIso_relativeDualBaseChange`
+applies. -/
+theorem isIso_relativeDualBaseChange_of_isFlat (hX : Statements.IsNoetherianSpace hZ X.obj)
+    (hY : Statements.IsNoetherianSpace hZ Y.obj) (hfp : Statements.IsProperHom f.hom)
+    (hfl : Statements.IsFlatHom f.hom) (hg : Statements.IsQuasiAffineHom g.hom)
+    (E : (Dqc Y.obj).FullSubcategory) (hE : DbCoh Y.obj E.obj)
+    (hrel : IsRelativelyPerfect f.hom E.obj) :
+    IsIso (relativeDualBaseChange sq
+      (isIso_theta_of_torIndep sq (Space.torIndependent_of_isFlat_left f.hom g.hom hfl))
+      adjY adjY' E) :=
+  isIso_relativeDualBaseChange sq _ adjY adjY' hX hY hfp hg E hE hrel
 
 end RelativeFM.Spaces.BaseChangeAdjoints

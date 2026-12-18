@@ -64,7 +64,8 @@ AxiomMath theorems: `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_
 0FPT), `AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect` (0E4Q (1)),
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `BaseChange.Tag08INInput`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`,
 `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`.
 
@@ -91,9 +92,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-variable
-  (h08IN : Tag08INInput B S hS)
 
 variable {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 
@@ -168,7 +166,6 @@ theorem projectionMapRight_hom (hfqc : IsQuasiCompact B S hS f.hom)
     ((pull f).obj K.obj) ≫ ψ) (CategoryTheory.Functor.map_id _ _)).trans
       (Category.comp_id _)).symm
 
-include h08IN in
 /-- **Stacks 08IN on `D_qc`**, in the form of `projectionMapRight`: for `f` quasi-compact and
 quasi-separated, the projection maps `Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` of the monoidal functor
 `Lf^* : D_qc(X) ⥤ D_qc(Y)` are invertible. -/
@@ -181,7 +178,8 @@ theorem isIso_projectionMapRight (hfqc : IsQuasiCompact B S hS f.hom)
     letI := (symmetricDqc Y).toBraidedCategory
     letI := pullQcBraided f
     IsIso (projectionMapRight (pullQcPushQcAdj f hfqc hfqs) E K) := by
-  have h := h08IN f hfqc hfqs E.obj E.property K.obj K.property
+  have h := Spaces.BaseChange.isIso_projectionFormulaMap f hfqc hfqs E.obj E.property K.obj
+    K.property
   rw [← projectionMapRight_hom f hfqc hfqs E K] at h
   exact @Functor.FullyFaithful.isIso_of_isIso_map _ _ _ _ _ (ObjectProperty.fullyFaithfulι (Dqc X))
     _ _ _ h
@@ -210,7 +208,7 @@ def tensorComparisonQc (hf : IsQcqsHom hZ f) {Q : D B S hS Y ⥤ (Dqc Y).FullSub
   letI := pullQcBraided f
   haveI : ∀ (E : (Dqc Y).FullSubcategory) (K : (Dqc X).FullSubcategory),
       IsIso (projectionMapRight (pullQcPushQcAdj f hf.qc hf.qs) E K) :=
-    isIso_projectionMapRight h08IN f hf.qc hf.qs
+    isIso_projectionMapRight f hf.qc hf.qs
   tensorComparison (pullQcPushQcAdj f hf.qc hf.qs) (upperTimesAdj f hf)
     (tensorQcRightQcHomAdj adjY E) G₀ K
 
@@ -230,7 +228,7 @@ def tensorComparisonQcNatTrans (hf : IsQcqsHom hZ f)
   letI := pullQcBraided f
   haveI : ∀ (E : (Dqc Y).FullSubcategory) (K : (Dqc X).FullSubcategory),
       IsIso (projectionMapRight (pullQcPushQcAdj f hf.qc hf.qs) E K) :=
-    isIso_projectionMapRight h08IN f hf.qc hf.qs
+    isIso_projectionMapRight f hf.qc hf.qs
   tensorComparisonNatTrans (pullQcPushQcAdj f hf.qc hf.qs)
     (upperTimesAdj f hf) (tensorQcRightQcHomAdj adjY E) G₀
 
@@ -239,8 +237,8 @@ variable {hZ} in
 theorem tensorComparisonQcNatTrans_app (hf : IsQcqsHom hZ f)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E : (Dqc Y).FullSubcategory) (G₀ K : (Dqc X).FullSubcategory) :
-    (tensorComparisonQcNatTrans h08IN f hf adjY E G₀).app K =
-      tensorComparisonQc h08IN f hf adjY E G₀ K :=
+    (tensorComparisonQcNatTrans f hf adjY E G₀).app K =
+      tensorComparisonQc f hf adjY E G₀ K :=
   rfl
 
 variable {hZ} in
@@ -254,8 +252,8 @@ theorem tensorComparisonQc_naturality_left (hf : IsQcqsHom hZ f)
     letI := monoidalDqc X
     letI := monoidalDqc Y
     (qcHom adjY E).map ((upperTimes f hf).map g) ▷ (pullQc f).obj K ≫
-        tensorComparisonQc h08IN f hf adjY E G₀' K =
-      tensorComparisonQc h08IN f hf adjY E G₀ K ≫
+        tensorComparisonQc f hf adjY E G₀' K =
+      tensorComparisonQc f hf adjY E G₀ K ≫
         (qcHom adjY E).map ((upperTimes f hf).map (g ▷ K)) :=
   letI := monoidalDqc X
   letI := monoidalDqc Y
@@ -264,7 +262,7 @@ theorem tensorComparisonQc_naturality_left (hf : IsQcqsHom hZ f)
   letI := pullQcBraided f
   haveI : ∀ (E : (Dqc Y).FullSubcategory) (K : (Dqc X).FullSubcategory),
       IsIso (projectionMapRight (pullQcPushQcAdj f hf.qc hf.qs) E K) :=
-    isIso_projectionMapRight h08IN f hf.qc hf.qs
+    isIso_projectionMapRight f hf.qc hf.qs
   tensorComparison_naturality_left (pullQcPushQcAdj f hf.qc hf.qs)
     (upperTimesAdj f hf) (tensorQcRightQcHomAdj adjY E) g K
 
@@ -280,7 +278,7 @@ theorem isIso_tensorComparisonQc_of_perf (hf : IsQcqsHom hZ f) {Q : D B S hS Y �
     Y).FullSubcategory}
     (adjY : (Dqc Y).ι ⊣ Q) (E : (Dqc Y).FullSubcategory) (G₀ K : (Dqc X).FullSubcategory)
     (hK : Perf X K.obj) :
-    IsIso (tensorComparisonQc h08IN f hf adjY E G₀ K) := by
+    IsIso (tensorComparisonQc f hf adjY E G₀ K) := by
   let _ := monoidalDqc X
   let _ := monoidalDqc Y
   let _ := (symmetricDqc X).toBraidedCategory
@@ -288,7 +286,7 @@ theorem isIso_tensorComparisonQc_of_perf (hf : IsQcqsHom hZ f) {Q : D B S hS Y �
   let _ := pullQcBraided f
   have : ∀ (E : (Dqc Y).FullSubcategory) (K : (Dqc X).FullSubcategory),
       IsIso (projectionMapRight (pullQcPushQcAdj f hf.qc hf.qs) E K) :=
-    isIso_projectionMapRight h08IN f hf.qc hf.qs
+    isIso_projectionMapRight f hf.qc hf.qs
   let _ := exactPairingDqc K hK
   exact isIso_tensorComparison (pullQcPushQcAdj f hf.qc hf.qs)
     (upperTimesAdj f hf) (tensorQcRightQcHomAdj adjY E) G₀ K
@@ -305,8 +303,8 @@ def tensorComparisonQcIsoOfPerf (hf : IsQcqsHom hZ f) {Q : D B S hS Y ⥤ (Dqc Y
     (tensorQc ((qcHom adjY E).obj ((upperTimes f hf).obj G₀))).obj
         ((pullQc f).obj K) ≅
       (qcHom adjY E).obj ((upperTimes f hf).obj ((tensorQc G₀).obj K)) :=
-  @asIso _ _ _ _ (tensorComparisonQc h08IN f hf adjY E G₀ K)
-    (isIso_tensorComparisonQc_of_perf h08IN f hf adjY
+  @asIso _ _ _ _ (tensorComparisonQc f hf adjY E G₀ K)
+    (isIso_tensorComparisonQc_of_perf f hf adjY
         E G₀ K hK)
 
 end RelativeFM.Spaces.QuasiPerfectRest

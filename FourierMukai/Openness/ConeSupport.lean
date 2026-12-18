@@ -73,7 +73,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Supports
 
-variable (h08IK : Tag08IKInput B S hS) (hft : CoherentFiniteTypeInput B S hS)
+variable
   (hZ : B.Contains (⊤_ Scheme.{u}))
 
 /-- An object of `D(𝒪_X)` with empty support is zero (Stacks 04K5). -/
@@ -83,20 +83,19 @@ theorem isZero_of_supp_eq_empty {X : AlgebraicSpaces B S hS} {E : D B S hS X}
     ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) X _).1
     (Set.iUnion_eq_empty.1 h j)
 
-include h08IK hft in
 /-- **The support of an object of `D^b_coh(X)` is closed**, for `X` a Noetherian algebraic space:
 its cohomology sheaves are coherent (Stacks 08IK), hence of finite type, with closed supports
 (Stacks 07TZ), and all but finitely many are zero. -/
 theorem isClosed_supp_of_dbCoh {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X)
     {E : D B S hS X} (hE : DbCoh X E) : IsClosed (supp X E) := by
   obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := hE.1.1
-  have hcoh := (dminusCoh_of_isPseudoCoherent h08IK hZ hX hE.1.2 hE.2).2
+  have hcoh := (dminusCoh_of_isPseudoCoherent hZ hX hE.1.2 hE.2).2
   have hc : ∀ j : ℤ, IsClosed (supportOfSheaf B S hS X.1
       ((SheafOfModules.toSheaf
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj
         ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) j).obj E))) := by
     intro j
-    have hfin := @hft X
+    have hfin := @AlgebraicGeometry.Space.isFiniteTypeOnSite_of_isCoherentOnSite B S hS X
       ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) j).obj E)
       (hcoh j).2
     exact isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2 _
@@ -124,12 +123,11 @@ end Supports
 
 section Vanishing
 
-variable (h08IK : Tag08IKInput B S hS) (hft : CoherentFiniteTypeInput B S hS)
-  (hN : ProperNoetherianInput B S hS)
+variable
   (hZ : B.Contains (⊤_ Scheme.{u}))
   {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
 
-include h08IK hN hZ in
+include hZ in
 /-- **`Lt₁^*C ≅ 0` iff `[x] ∉ f(Supp(C))`** (GL26's proof of Theorem 12.3,
 `thm:openness_for_equivalence_fullfaithful_dbcoh`: "the claim follows from [...] Lemma 2.9"): let
 `f : Y ⟶ S'` be proper, `C ∈ D_qc(Y)` pseudo-coherent and `x : Spec k ⟶ S'`, with
@@ -154,7 +152,7 @@ theorem isZero_pull_fst_iff (hf : IsProperHom f) {C : D B S hS Y} (hCq : Dqc Y C
     rw [pullback.lift_fst] at h₂
     exact hne ((Points.isZero_pull_iff_of_point_eq C hCq hy).1 h₂)
   · intro hx
-    have hA := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f x.hom)
+    have hA := isNoetherianSpace_of_isProperHom hZ (pullback.snd f x.hom)
       (isNoetherianSpace_space hZ x) (isProperHom_snd hf)
     have hEq := AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS
       (pullback.fst f x.hom) C hCq
@@ -162,7 +160,7 @@ theorem isZero_pull_fst_iff (hf : IsProperHom f) {C : D B S hS Y} (hCq : Dqc Y C
       (pullback.fst f x.hom) C hCpc
     refine isZero_of_supp_eq_empty ?_
     rw [(RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport) hZ _ hA _ hEq
-      (dminusCoh_of_isPseudoCoherent h08IK hZ hA hEq hEpc).2]
+      (dminusCoh_of_isPseudoCoherent hZ hA hEq hEpc).2]
     refine Set.eq_empty_iff_forall_notMem.2 ?_
     rintro p ⟨a, -, hne⟩
     refine hne ?_
@@ -174,17 +172,16 @@ theorem isZero_pull_fst_iff (hf : IsProperHom f) {C : D B S hS Y} (hCq : Dqc Y C
       (congrArg (fun m => IsZero ((pull m).obj C)) (Points.hom_ofHom _)).mp hzr
     exact hz.of_iso ((BaseChange.pullComp B S hS a.hom (pullback.fst f x.hom)).app C).symm
 
-include h08IK hft hN in
 /-- **`f(Supp(C))` is closed** for `f : Y ⟶ S'` proper, `S'` Noetherian and `C ∈ D^b_coh(Y)`:
 `Supp(C)` is closed and is the derived-fibre support (Lemma 2.9,
 `RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport`), and `|f|` is closed. -/
 theorem isClosed_image_derivedFibreSupport (hS' : IsNoetherianSpace hZ S')
     (hf : IsProperHom f) {C : D B S hS Y} (hC : DbCoh Y C) :
     IsClosed (ptsMap f '' Points.derivedFibreSupport Y C) := by
-  have hY := isNoetherianSpace_of_isProperHom hN hZ f hS' hf
+  have hY := isNoetherianSpace_of_isProperHom hZ f hS' hf
   rw [← (RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport) hZ Y hY C hC.1.2
-    (dminusCoh_of_isPseudoCoherent h08IK hZ hY hC.1.2 hC.2).2]
-  exact isClosedMap_ptsMap_of_isProperHom f hf _ (isClosed_supp_of_dbCoh h08IK hft hZ hY hC)
+    (dminusCoh_of_isPseudoCoherent hZ hY hC.1.2 hC.2).2]
+  exact isClosedMap_ptsMap_of_isProperHom f hf _ (isClosed_supp_of_dbCoh hZ hY hC)
 
 end Vanishing
 
@@ -192,12 +189,10 @@ end Vanishing
 
 section Loci
 
-variable (h08IK : Tag08IKInput B S hS) (hft : CoherentFiniteTypeInput B S hS)
-  (hN : ProperNoetherianInput B S hS)
+variable
   (hZ : B.Contains (⊤_ Scheme.{u}))
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-include h08IK hft hN in
 /-- **The loci are the complements of the images of the supports of two cones** (GL26's proof
 of Theorem 12.3, `thm:openness_for_equivalence_fullfaithful_dbcoh`): let `f_i : Y_i ⟶ S'` be
 proper with `S'` Noetherian, and let `C_i ∈ D^b_coh(Y_i)` be such that for every
@@ -219,12 +214,12 @@ theorem loci_eq_compl_of_cones (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProper
       FMLocus f₁ f₂ K = (ptsMap f₁ '' Points.derivedFibreSupport Y₁ C₁ ∪
         ptsMap f₂ '' Points.derivedFibreSupport Y₂ C₂)ᶜ ∧
       IsOpen (FMLocus f₁ f₂ K) ∧ IsOpen (fmLocus f₁ f₂ K) := by
-  have hz₁ := isZero_pull_fst_iff h08IK hN hZ f₁ hf₁
+  have hz₁ := isZero_pull_fst_iff hZ f₁ hf₁
     hC₁.1.2 hC₁.2
-  have hz₂ := isZero_pull_fst_iff h08IK hN hZ f₂ hf₂
+  have hz₂ := isZero_pull_fst_iff hZ f₂ hf₂
     hC₂.1.2 hC₂.2
-  have hc₁ := isClosed_image_derivedFibreSupport h08IK hft hN hZ f₁ hS' hf₁ hC₁
-  have hc₂ := isClosed_image_derivedFibreSupport h08IK hft hN hZ f₂ hS' hf₂ hC₂
+  have hc₁ := isClosed_image_derivedFibreSupport hZ f₁ hS' hf₁ hC₁
+  have hc₂ := isClosed_image_derivedFibreSupport hZ f₂ hS' hf₂ hC₂
   have hfm : fmLocus f₁ f₂ K = (ptsMap f₁ '' Points.derivedFibreSupport Y₁ C₁)ᶜ :=
     (locus_eq_compl fun x => (h₁ x).trans (hz₁ x)).1
   have hFM : FMLocus f₁ f₂ K = (ptsMap f₁ '' Points.derivedFibreSupport Y₁ C₁ ∪

@@ -5,7 +5,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.Mates.DeltaQc
 import FourierMukai.Perfectness.ClosedPoints
 import FourierMukaiSpaces
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge

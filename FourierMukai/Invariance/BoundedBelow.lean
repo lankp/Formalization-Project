@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Invariance.Intrinsic
 import FourierMukai.Equivalence.Induced
-import FourierMukai.BaseChange.BoundedCoherent.Converse
 import FourierMukai.WeakApproximability.AlgebraicSpace.HomVanishing
 
 /-!
@@ -24,7 +23,8 @@ For a Noetherian algebraic space `X`:
   `G ∈ D^-_coh(X)`, `Hom(G[t], F) = 0` for `t ≫ 0` (`Equivalences.homBoundedBelow`).  "⇒" is the
   orthogonality of the standard `t`-structure, `G` being bounded above.  "⇐": take for `G` a
   compact generator of `D_qc(X)` (perfect, hence in `D^-_coh`); GL26 Lemma 6.1
-  (`lem:boundedness_via_coaisle`, `h61`) gives `F ∈ D^+`;
+  (`lem:boundedness_via_coaisle`, `Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`) gives
+  `F ∈ D^+`;
 * `dbCoh_iff_dminusCoh_and_isGE`: `D^b_coh(X)` is the class of bounded below objects of
   `D^-_coh(X)` (Stacks 08IK);
 * `isEquivalenceOn_dbCoh_of_dminusCoh`: (2) ⇒ (3).
@@ -51,6 +51,8 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
+  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -83,11 +85,9 @@ theorem dminusCoh_shift {X : AlgebraicSpaces B S hS}
 
 section Noetherian
 
-variable (h61 : ExistsIsGEIffHomShiftEqZeroStatement B S hS)
-  (h08IK : Properness.Tag08IKInput B S hS)
+variable
   (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
 
-include h08IK in
 /-- **`D^b_coh(X)` is the class of bounded below objects of `D^-_coh(X)`**, for `X` Noetherian
 (Stacks 08IK). -/
 theorem dbCoh_iff_dminusCoh_and_isGE (hX : IsNoetherianSpace hZ X) (E : D B S hS X) :
@@ -95,16 +95,15 @@ theorem dbCoh_iff_dminusCoh_and_isGE (hX : IsNoetherianSpace hZ X) (E : D B S hS
   constructor
   · intro hE
     obtain ⟨⟨a, -, ha, -⟩, -⟩ := (Perfectness.dbqc_iff _).1 hE.1
-    exact ⟨Properness.dminusCoh_of_isPseudoCoherent h08IK hZ hX hE.1.2 hE.2, a, ha⟩
+    exact ⟨Properness.dminusCoh_of_isPseudoCoherent hZ hX hE.1.2 hE.2, a, ha⟩
   · rintro ⟨hE, a, ha⟩
     obtain ⟨b, hb⟩ := hE.1
     exact ⟨(Perfectness.dbqc_iff _).2
       ⟨⟨a, b, ha, (DerivedCategory.isLE_iff _ b).2 hb⟩, Properness.dqc_of_dminusCoh hE⟩,
-      Properness.isPseudoCoherent_of_dminusCoh h08IK hZ hX hE⟩
+      Properness.isPseudoCoherent_of_dminusCoh hZ hX hE⟩
 
 variable [(Dqc X).IsTriangulated]
 
-include h61 h08IK in
 /-- **Boundedness below is intrinsic in `D^-_coh(X)`**, for `X` Noetherian: `F ∈ D^-_coh(X)` is
 bounded below iff for every `G ∈ D^-_coh(X)`, `Hom(G[t], F) = 0` for `t ≫ 0`.  "⇐" is GL26
 Lemma 6.1 (`lem:boundedness_via_coaisle`) for a compact generator of `D_qc(X)`. -/
@@ -119,8 +118,9 @@ theorem homBoundedBelow_dminusCoh_iff (hX : IsNoetherianSpace hZ X)
     have hPp : Perf X P'.obj := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hX.1 hX.2.1
       P).1 hP.1
     have hPd : DbCoh X P'.obj := perf_le_dbCoh hX.1 _ hPp
-    obtain ⟨i, hi⟩ := h P' ((dbCoh_iff_dminusCoh_and_isGE h08IK hZ hX _).1 hPd).1
-    refine (h61 hZ X hX.1 hX.2.1 P hP ((Dqc X).ι.obj F) F.property).2
+    obtain ⟨i, hi⟩ := h P' ((dbCoh_iff_dminusCoh_and_isGE hZ hX _).1 hPd).1
+    refine (Spaces.Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero hZ X hX.1 hX.2.1 P hP
+        ((Dqc X).ι.obj F) F.property).2
       ⟨max 0 i, le_max_left _ _, fun t ht => ?_⟩
     exact (forall_shift_hom_eq_zero_iff_of_fullyFaithful (Dqc X).ι P' F t).1
       (hi t (le_trans (le_max_right _ _) ht))
@@ -143,14 +143,12 @@ end Noetherian
 
 section Equivalence
 
-variable (h61 : ExistsIsGEIffHomShiftEqZeroStatement B S hS)
-  (h08IK : Properness.Tag08IKInput B S hS)
+variable
   (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : AlgebraicSpaces B S hS}
   [(Dqc Y₁).IsTriangulated] [(Dqc Y₂).IsTriangulated]
   (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.CommShift ℤ]
   [Φ.PreservesZeroMorphisms]
 
-include h61 h08IK in
 /-- **Remark 2.6, (2) ⇒ (3)** (`rmk:equivalences_induced`): for Noetherian algebraic spaces
 `Y₁`, `Y₂` and `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` commuting with shifts, if `Φ` restricts to an equivalence
 `D^-_coh(Y₁) ⟶ D^-_coh(Y₂)`, then it restricts to an equivalence `D^b_coh(Y₁) ⟶ D^b_coh(Y₂)`. -/
@@ -165,15 +163,15 @@ theorem isEquivalenceOn_dbCoh_of_dminusCoh (hY₁ : IsNoetherianSpace hZ Y₁)
   have e₁ : (fun A : (Dqc Y₁).FullSubcategory => DbCoh Y₁ A.obj) = fun A =>
       DminusCoh Y₁ A.obj ∧
         homBoundedBelow (fun G : (Dqc Y₁).FullSubcategory => DminusCoh Y₁ G.obj) A :=
-    funext fun A => propext ((dbCoh_iff_dminusCoh_and_isGE h08IK hZ hY₁ A.obj).trans
-      (and_congr Iff.rfl (homBoundedBelow_dminusCoh_iff h61
-        h08IK hZ hY₁ A).symm))
+    funext fun A => propext ((dbCoh_iff_dminusCoh_and_isGE hZ hY₁ A.obj).trans
+      (and_congr Iff.rfl (homBoundedBelow_dminusCoh_iff
+        hZ hY₁ A).symm))
   have e₂ : (fun A : (Dqc Y₂).FullSubcategory => DbCoh Y₂ A.obj) = fun A =>
       DminusCoh Y₂ A.obj ∧
         homBoundedBelow (fun G : (Dqc Y₂).FullSubcategory => DminusCoh Y₂ G.obj) A :=
-    funext fun A => propext ((dbCoh_iff_dminusCoh_and_isGE h08IK hZ hY₂ A.obj).trans
-      (and_congr Iff.rfl (homBoundedBelow_dminusCoh_iff h61
-        h08IK hZ hY₂ A).symm))
+    funext fun A => propext ((dbCoh_iff_dminusCoh_and_isGE hZ hY₂ A.obj).trans
+      (and_congr Iff.rfl (homBoundedBelow_dminusCoh_iff
+        hZ hY₂ A).symm))
   rw [e₁, e₂]
   exact key
 

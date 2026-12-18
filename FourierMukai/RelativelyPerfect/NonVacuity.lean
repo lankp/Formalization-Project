@@ -77,11 +77,6 @@ theorem id_properties (X : AlgebraicSpaces B S hS) :
   exact ⟨hqc, LP26.isQuasiSeparated_of_isOpenImmersion (𝟙 X) hoi, hét,
     isFlat_of_isEtale B S hS hét, Conservative.isSurjective_id X, hoi, haff⟩
 
-variable
-  (hF : BaseChange.FlatBaseChangeInput B S hS) (hIN : BaseChange.Tag08INInput B S hS)
-
-include hF hIN
-  in
 /-- **Non-vacuity of GL26 §4 as rendered in `FourierMukai/RelativelyPerfect/`**: on the affine space
 `X = h_{T₀}` with `f = 𝟙 X` and `E = 0`, every hypothesis of
 `dbqc_push_of_isQuasiCompact_of_isQuasiSeparated`, `pushReflectsBounded_comp_of_factorization`,
@@ -130,7 +125,7 @@ theorem nonVacuity_section_4 (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigFppf
     pushReflectsBounded_comp_of_factorization (𝟙 X) (𝟙 X) hoi
         hqc
       hafi,
-    isRelativelyPerfect_pull_of_factorization hF hIN
+    isRelativelyPerfect_pull_of_factorization
       (𝟙 X) (𝟙 X) (𝟙 X) hoi hqc hafi (IsPullback.of_hasPullback _ _) (hcomp ▸ hqc)
       (hcomp ▸ hqs) hXqc (hcomp ▸ hfl) h0,
     isRelativelyPerfect_of_pull_of_isPullback (𝟙 X) (𝟙 X)
@@ -139,8 +134,7 @@ theorem nonVacuity_section_4 (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigFppf
     hflat, ?_⟩
   -- Theorem 4.8: the affine `X` is separated
   exact isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated hZ
-      hF
-    hIN (𝟙 X) hXqc
+    (𝟙 X) hXqc
     (Space.isAbsolutelySeparated_of_isAffineSpace B S hS hZ ⟨T₀, hT₀, ⟨Iso.refl _⟩⟩) hqc hD0
 
 end RelativeFM.Spaces.RelPerfect

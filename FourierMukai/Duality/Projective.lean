@@ -12,7 +12,6 @@ import StacksFrontier.AlgebraicGeometry.Spaces.FiniteAffineProper
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentModulePullback
 import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
 import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
-import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
 
 /-!

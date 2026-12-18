@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
-import FourierMukai.BaseChange.BoundedCoherent.Discharge
+import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
+import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
 import FourierMukai.BaseChange.Discharge
 import FourierMukai.Openness.Locus.RelativelyPerfect
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
@@ -113,42 +114,42 @@ Noetherian."  The spaces `S` and `T` are Noetherian by Setup 2.20
 not used. -/
 @[paper GL26 "rmk:fm_cube_pullback" "Noetherian Y₁"]
 theorem isNoetherianSpace_Y₁ (hC : IsFMCubeSetup hZ C) : IsNoetherianSpace hZ C.Y₁ :=
-  Dbcoh.isNoetherianSpace_of_isProperHom (properNoetherian B S hS) hZ C.f₁ hC.isNoetherianSpace_S₀
+  Dbcoh.isNoetherianSpace_of_isProperHom hZ C.f₁ hC.isNoetherianSpace_S₀
     hC.isProperHom_f₁
 
 /-- **Remark 6.9** (`rmk:fm_cube_pullback`), `Y₂` Noetherian: in Setup 2.20, `Y₂` is proper over
 the Noetherian `S`, hence Noetherian. -/
 @[paper GL26 "rmk:fm_cube_pullback" "Noetherian Y₂"]
 theorem isNoetherianSpace_Y₂ (hC : IsFMCubeSetup hZ C) : IsNoetherianSpace hZ C.Y₂ :=
-  Dbcoh.isNoetherianSpace_of_isProperHom (properNoetherian B S hS) hZ C.f₂ hC.isNoetherianSpace_S₀
+  Dbcoh.isNoetherianSpace_of_isProperHom hZ C.f₂ hC.isNoetherianSpace_S₀
     hC.isProperHom_f₂
 
 /-- **Remark 6.9** (`rmk:fm_cube_pullback`), `Y₁ ×_S Y₂` Noetherian: in Setup 2.20, `Y₁ ×_S Y₂`
 is proper over the Noetherian `Y₁`, hence Noetherian. -/
 @[paper GL26 "rmk:fm_cube_pullback" "Noetherian Y₁ ×_S Y₂"]
 theorem isNoetherianSpace_Y₁₂ (hC : IsFMCubeSetup hZ C) : IsNoetherianSpace hZ C.Y₁₂ :=
-  Dbcoh.isNoetherianSpace_of_isProperHom (properNoetherian B S hS) hZ C.f'₂
+  Dbcoh.isNoetherianSpace_of_isProperHom hZ C.f'₂
     (isNoetherianSpace_Y₁ hC) (isProperHom_f'₂ hC)
 
 /-- **Remark 6.9** (`rmk:fm_cube_pullback`), `Y₁ ×_S T` Noetherian: in Setup 2.20, `Y₁ ×_S T` is
 proper over the Noetherian `T`, hence Noetherian. -/
 @[paper GL26 "rmk:fm_cube_pullback" "Noetherian Y₁ ×_S T"]
 theorem isNoetherianSpace_Y₁T (hC : IsFMCubeSetup hZ C) : IsNoetherianSpace hZ C.Y₁T :=
-  Dbcoh.isNoetherianSpace_of_isProperHom (properNoetherian B S hS) hZ C.g₁ hC.isNoetherianSpace_T
+  Dbcoh.isNoetherianSpace_of_isProperHom hZ C.g₁ hC.isNoetherianSpace_T
     (isProperHom_g₁ hC)
 
 /-- **Remark 6.9** (`rmk:fm_cube_pullback`), `Y₂ ×_S T` Noetherian: in Setup 2.20, `Y₂ ×_S T` is
 proper over the Noetherian `T`, hence Noetherian. -/
 @[paper GL26 "rmk:fm_cube_pullback" "Noetherian Y₂ ×_S T"]
 theorem isNoetherianSpace_Y₂T (hC : IsFMCubeSetup hZ C) : IsNoetherianSpace hZ C.Y₂T :=
-  Dbcoh.isNoetherianSpace_of_isProperHom (properNoetherian B S hS) hZ C.g₂ hC.isNoetherianSpace_T
+  Dbcoh.isNoetherianSpace_of_isProperHom hZ C.g₂ hC.isNoetherianSpace_T
     (isProperHom_g₂ hC)
 
 /-- **Remark 6.9** (`rmk:fm_cube_pullback`), `Y₁ ×_S Y₂ ×_S T` Noetherian: in Setup 2.20,
 `Y₁ ×_S Y₂ ×_S T` is proper over the Noetherian `Y₁ ×_S T`, hence Noetherian. -/
 @[paper GL26 "rmk:fm_cube_pullback" "Noetherian Y₁ ×_S Y₂ ×_S T"]
 theorem isNoetherianSpace_Y₁₂T (hC : IsFMCubeSetup hZ C) : IsNoetherianSpace hZ C.Y₁₂T :=
-  Dbcoh.isNoetherianSpace_of_isProperHom (properNoetherian B S hS) hZ C.g'₂
+  Dbcoh.isNoetherianSpace_of_isProperHom hZ C.g'₂
     (isNoetherianSpace_Y₁T hC) (isProperHom_g'₂ hC)
 
 /-! ### Compact generators -/
@@ -213,7 +214,7 @@ theorem isCompactGeneratorQc_tensor_Y₁₂ (hC : IsFMCubeSetup hZ C)
   have hY₁ := isNoetherianSpace_Y₁ hC
   have hY₂ := isNoetherianSpace_Y₂ hC
   have hY₁₂ := isNoetherianSpace_Y₁₂ hC
-  have hP := Dbcoh.isNoetherianSpace_of_isProperHom (properNoetherian B S hS) hZ
+  have hP := Dbcoh.isNoetherianSpace_of_isProperHom hZ
     (pullback.fst C.f₁ C.f₂) hY₁ (Dbcoh.isProperHom_fst hC.isProperHom_f₂)
   obtain ⟨hB, hBg⟩ := isCompactGeneratorQc_boxObj hZ C.f₁ C.f₂ hS₀.1
     hS₀.2.1 hY₁.1 hY₁.2.1 hY₂.1 hY₂.2.1 G₁ G₂ hG₁ hG₂

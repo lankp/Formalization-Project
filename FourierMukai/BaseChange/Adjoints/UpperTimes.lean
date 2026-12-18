@@ -6,6 +6,7 @@ import FourierMukai.BaseChange.Adjoints.BetaCube
 import FourierMukai.Mates.BaseChange
 import FourierMukai.RelativelyPerfect.Locality
 import FourierMukai.AlgebraicSpace.Conservative.Flat
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
 
 /-!
 # GL26 Lemma 9.1 (`lem:base_change_relative_formula`): upper shriek base change
@@ -69,7 +70,7 @@ Stacks 0E5I for those base changes.  Neither is available in the import closure 
 The premises are discharged in `FourierMukai/BaseChange/Adjoints/BetaBaseChangeMap.lean`, for `f`
 proper, flat and of finite presentation, with the identification of `upperTimesBeta` with
 AxiomMath's map (both are mates of `θ⁻¹`); the result is
-`SpacesVerified.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_isProper_unconditional`.
+`SpacesVerified.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_isProper`.
 
 ## Proof
 
@@ -96,8 +97,10 @@ Noetherian.
 
 AxiomMath theorems: `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`, `Mates.Tag08IRInput`,
-`BaseChange.CompIsoAgreeInput`, `Mates.TorIndependentOfFlatInput`,
+`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
+`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`,
+`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`,
+`AlgebraicGeometry.Space.torIndependent_of_isFlat_left`,
 `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact`,
 `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`,
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
@@ -206,9 +209,6 @@ end Pullback
 
 section Lemma91
 
-variable (h08IR : Tag08IRInput B S hS) (hA : CompIsoAgreeInput B S hS)
-  (hTF : TorIndependentOfFlatInput B S hS)
-
 /-- `Lq^*` reflects isomorphisms of `D_qc` for `q` flat and surjective (Lemma 2.14,
 `Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`), in the form used for the functors
 of `dqcPullPushData`. -/
@@ -226,7 +226,6 @@ theorem isIso_of_isIso_pull_map {X' X : Sp B S hS hZ} (q : X' ⟶ X)
       h'
   exact (ObjectProperty.fullyFaithfulι (Dqc X.obj)).isIso_of_isIso_map φ
 
-include h08IR hA hTF in
 /-- **Lemma 9.1** (`lem:base_change_relative_formula`, upper shriek base change), from GL26
 Lemma 2.23 and Stacks 0E5I as explicit premises.  Consider a fibered square of quasi-compact
 quasi-separated algebraic spaces `g' : Y' ⟶ Y`, `f' : Y' ⟶ S'`, `f : Y ⟶ S`, `g : S' ⟶ S` (here
@@ -296,9 +295,12 @@ theorem isIso_upperTimesBeta_app_of_etaleChartBaseChange {Y X X' Y' : Sp B S hS 
   -- flatness and the `^*`-`_*` base change maps
   have hf'fl : IsFlat B S hS f'.hom.hom := isFlat_of_isPullback' sq hfl
   have hbfl : IsFlat B S hS b.hom.hom := isFlat_of_isPullback' sq₂ hfl
-  have hθ₁ := isIso_theta_of_torIndep h08IR hA sq₁ (hTF f'.hom t.hom hf'fl)
-  have hθ₂ := isIso_theta_of_torIndep h08IR hA sq₂ (hTF f.hom s.hom hfl)
-  have hθ₃ := isIso_theta_of_torIndep h08IR hA sq₃ (hTF b.hom c.hom hbfl)
+  have hθ₁ := isIso_theta_of_torIndep sq₁
+    (Space.torIndependent_of_isFlat_left f'.hom t.hom hf'fl)
+  have hθ₂ := isIso_theta_of_torIndep sq₂
+    (Space.torIndependent_of_isFlat_left f.hom s.hom hfl)
+  have hθ₃ := isIso_theta_of_torIndep sq₃
+    (Space.torIndependent_of_isFlat_left b.hom c.hom hbfl)
   have hθ₁₀ := (dqcPullPushData hZ).isIso_theta_vert_comp (commSq_of_isPullback sq₁)
     (commSq_of_isPullback sq)
   have hθ₃₂ := (dqcPullPushData hZ).isIso_theta_vert_comp (commSq_of_isPullback sq₃)
@@ -319,7 +321,6 @@ theorem isIso_upperTimesBeta_app_of_etaleChartBaseChange {Y X X' Y' : Sp B S hS 
       (isAffineSpace_yoneda B S hS W₀ hW₀) sq₃ hθ₃ _)
     (isIso_of_isIso_pull_map t' ht'fl ht'surj _)
 
-include h08IR hA hTF in
 /-- **Lemma 9.1** (`lem:base_change_relative_formula`) for functors isomorphic to `f^×` and
 `(f')^×`, e.g. `f^!` and `(f')^!` for proper `f` (Lemma 2.22,
 `Duality.nonempty_upperTimes_iso_upperShriek_of_isProperHom`): the base change morphism
@@ -339,7 +340,7 @@ theorem isIso_upperTimesBeta_app_of_etaleChartBaseChange_of_iso {Y X X' Y' : Sp 
     IsIso (((dqcPullPushData hZ).pull g').map (e.inv.app E) ≫
       (upperTimesBeta sq hθ).app E ≫
         e'.hom.app (((dqcPullPushData hZ).pull g).obj E)) := by
-  have h := isIso_upperTimesBeta_app_of_etaleChartBaseChange h08IR hA hTF
+  have h := isIso_upperTimesBeta_app_of_etaleChartBaseChange
       sq hXN
     hX'N hfl hét haff hθ E
   exact @IsIso.comp_isIso _ _ _ _ _ _ _

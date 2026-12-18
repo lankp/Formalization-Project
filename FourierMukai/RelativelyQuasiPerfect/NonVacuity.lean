@@ -52,10 +52,10 @@ theorem isQcqsHom_id (hZ : B.Contains (⊤_ Scheme.{u})) (hqcI : IsQuasiCompactO
   · change IsQuasiSeparated B S hS (𝟙 X.1)
     exact isQuasiSeparated_of_isSeparated B S hS (isSeparated_of_isIso B S hS _)
 
-variable (h08IN : BaseChange.Tag08INInput B S hS)
+variable
   (hqcI : IsQuasiCompactOfIsIsoInput B S hS)
 
-include h08IN hqcI in
+include hqcI in
 /-- **Non-vacuity of Lemma 5.9** (`lem:neeman23lem5_3`): on the affine space `X = h_{T₀}`, with
 `f = 𝟙`, the coherator of `X` and `E = 0`, every hypothesis of `pushQcQcHomUpperTimesIso` holds. -/
 theorem pushQcQcHomUpperTimesIso_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigFppfOver B S
@@ -70,7 +70,7 @@ theorem pushQcQcHomUpperTimesIso_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) 
           ((pushQc _ (isQcqsHom_id hZ hqcI hqc hqs).qc
             (isQcqsHom_id hZ hqcI hqc hqs).qs).obj (zeroQc _))) := by
   obtain ⟨hqc, hqs, -, -⟩ := Supported.nonVacuity_affine_univ hZ T₀ hT₀
-  exact ⟨hqc, hqs, ⟨pushQcQcHomUpperTimesIso h08IN _ (isQcqsHom_id hZ hqcI
+  exact ⟨hqc, hqs, ⟨pushQcQcHomUpperTimesIso _ (isQcqsHom_id hZ hqcI
       hqc hqs)
     (coheratorAdj hZ _ hqc hqs) (coheratorAdj hZ _ hqc hqs) (zeroQc _)⟩⟩
 

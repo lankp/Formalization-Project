@@ -149,8 +149,6 @@ For `e : X ≅ Y`, the empty open subspace of `Y` and `e` form an elementary dis
 onto `|Y|`), whose open part satisfies P.E.C. (`pec_of_isEmpty`); GL26 Lemma A.8
 (`pec_of_isElementaryDistinguishedSquare`) passes P.E.C. from `X` to `Y`. -/
 theorem pec_of_iso
-    (h08IR : Mates.Tag08IRInput B S hS) (hTorFlat : Mates.TorIndependentOfFlatInput B S hS)
-    (hTorSymm : Mates.TorIndependentSymmInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u}))
     {X Y : AlgebraicSpaces B S hS} (e : X.1 ≅ Y.1)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
@@ -172,7 +170,6 @@ theorem pec_of_iso
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ U.2.1 hYqs
       (isQuasiSeparated_of_mono' U.1.ι)
   exact pec_of_isElementaryDistinguishedSquare
-    h08IR hTorFlat hTorSymm
     hZ
     hsq hYqc hYqs hUqc hUqs hXqc hXqs (pec_of_isEmpty _ hUe) h
 
@@ -187,8 +184,6 @@ P.E.C. (`P(W₁)`, `pec_of_iso`), the affine `V` satisfies P.E.C. (Neeman 2024, 
 Stacks 09IT gives `P(X)`. -/
 @[paper GL26 "lem:preferred_eq_class"]
 theorem pec_of_qcqs
-    (h08IR : Mates.Tag08IRInput B S hS) (hTorFlat : Mates.TorIndependentOfFlatInput B S hS)
-    (hTorSymm : Mates.TorIndependentSymmInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     PEC X := by
@@ -233,7 +228,6 @@ theorem pec_of_qcqs
         (qsSub W₂ hW₂.1) (isQuasiSeparated_of_mono' (Subfunctor.range (Subfunctor.homOfLe hle)).ι)
     have hU : PEC (edsOpen B S hS hsq) :=
       pec_of_iso
-        h08IR hTorFlat hTorSymm
         hZ (X := ⟨W₁.toFunctor, hW₁.1⟩) (Y := edsOpen B S hS hsq) eU hqc₁
         (qsSub W₁ hW₁.1) hUqc hUqs (hP₁ hW₁ hqc₁)
     -- the affine étale part (Neeman 2024, Theorem 3.2 (iii))
@@ -242,7 +236,6 @@ theorem pec_of_qcqs
       pec_of_isAffineSpace hZ
         (edsEtale B S hS hsq) hVa
     exact pec_of_isElementaryDistinguishedSquare
-      h08IR hTorFlat hTorSymm
       hZ (X := X₂) hsq hqc₂ (qsSub W₂ hW₂.1) hUqc hUqs hVa.isQuasiCompactSpace
       (IsAffineSpace.isAbsolutelyQuasiSeparated B S hS hZ hVa) hU hY
   -- Stacks 09IT
@@ -251,7 +244,6 @@ theorem pec_of_qcqs
   have hTqc : IsQuasiCompactSpace B S hS (⊤ : Subfunctor X.1).toFunctor :=
     IsQuasiCompactSpace.of_iso B S hS hXqc (asIso (⊤ : Subfunctor X.1).ι).symm
   exact pec_of_iso
-    h08IR hTorFlat hTorSymm
     hZ (X := ⟨(⊤ : Subfunctor X.1).toFunctor, (isOpenSubspace_top X.2).1⟩) (Y := X)
     (asIso (⊤ : Subfunctor X.1).ι) hTqc (qsSub ⊤ (isOpenSubspace_top X.2).1) hXqc hXqs
     (hTop (isOpenSubspace_top X.2) hTqc)

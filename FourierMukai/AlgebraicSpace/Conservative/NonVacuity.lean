@@ -29,7 +29,10 @@ space `X` (for instance the base `baseSpace B S hS`, `Spaces.NonVacuity`):
   (`isQuasiAffineHom_of_isIso`, by base change of `𝟙` along an isomorphism, Stacks 03WO);
 * `nonVacuity_isZero_of_isZero_push_of_factorization`: `j = p = 𝟙 X`; the identity is an open
   immersion (`LP26.isOpenImmersion_of_isIso'`), quasi-compact (`LP26.isQuasiCompact_of_isIso'`) and
-  affine (AxiomMath's `isAffineHom_id`), and `0 ∈ D_qc(X)`.
+  affine (AxiomMath's `isAffineHom_id`), and `0 ∈ D_qc(X)`;
+* `nonVacuity_isZero_of_isZero_push_of_isQuasiAffineHom`: the identity of the space represented by
+  an affine object of the site, which is quasi-compact and quasi-separated
+  (`Supported.nonVacuity_affine_univ`), for `isZero_of_isZero_push_of_isQuasiAffineHom`.
 -/
 
 noncomputable section
@@ -93,6 +96,19 @@ theorem nonVacuity_isZero_of_isZero_push_of_factorization (X : AlgebraicSpaces B
   have : IsIso (𝟙 X : X ⟶ X).hom := (inferInstance : IsIso (𝟙 X.1))
   exact ⟨LP26.isOpenImmersion_of_isIso' _, LP26.isQuasiCompact_of_isIso' _, isAffineHom_id X.1,
     Dqc_of_isZero (isZero_zero _)⟩
+
+variable (B S hS) in
+/-- **Non-vacuity of `isZero_of_isZero_push_of_isQuasiAffineHom`** (Lemma 3.2): for an affine
+object `T₀` of the site, the represented algebraic space is quasi-compact and quasi-separated, its
+identity is quasi-affine, and `D_qc` contains `0`. -/
+theorem nonVacuity_isZero_of_isZero_push_of_isQuasiAffineHom (T₀ : BigFppfOver B S hS)
+    (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
+    Statements.IsQuasiAffineHom (𝟙 (Space.representedSpace T₀)) ∧
+      IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1 ∧
+      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Space.representedSpace T₀).1 ∧
+      Dqc (Space.representedSpace T₀) (0 : D B S hS (Space.representedSpace T₀)) :=
+  have h := Supported.nonVacuity_affine_univ B.contains_terminal T₀ hT₀
+  ⟨Statements.isQuasiAffineHom_id _, h.1, h.2.1, Dqc_of_isZero (isZero_zero _)⟩
 
 /-- The base `S` is an algebraic space to which all of the above applies. -/
 example :

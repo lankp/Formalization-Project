@@ -2,7 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.BaseChange.Inputs
+import FourierMukai.BaseChange.ComparisonMaps
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
 import StacksFrontier.AlgebraicGeometry.Spaces.ModuleHigherPushforwardEtaleBaseChange
 import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
@@ -25,9 +25,10 @@ verbatim, discharged in `FourierMukaiFull` by the AxiomMath declaration named in
 (path relative to `StacksFrontier/AlgebraicGeometry/`, AxiomMath commit `f56a316`.)
 
 The other AxiomMath results used by `FourierMukai/Examples/EllipticFibration/` are either inputs
-already present (Stacks 08IR, `Mates.Tag08IRInput`; symmetry of 08IP,
-`Mates.TorIndependentSymmInput`; flatness of an identity, `Statements.IsFlatIdInput`), or theorems
-inside the `FourierMukaiSpaces` import closure, used directly (Stacks 0CTQ,
+already present (Stacks 08IR,
+`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`; symmetry of 08IP,
+`AlgebraicGeometry.Space.TorIndependent.symm`; flatness of an identity, `Statements.IsFlatIdInput`),
+or theorems inside the `FourierMukaiSpaces` import closure, used directly (Stacks 0CTQ,
 `AlgebraicGeometry.Space.torIndependent_baseChange_product_of_isFlat`).
 
 The module of `PullUnitCompInput` is outside the import closure of `FourierMukaiSpaces` (3 258
@@ -35,14 +36,14 @@ modules more, with `MilnorPatching.Relative`).  Its statement mentions only
 `smallEtaleDerivedModulePullback`, `smallEtaleDerivedModulePullbackUnitIso` (both in the closure;
 the second in `Spaces/SmallEtaleDerivedPullbackLocallyFree.lean`, imported here) and
 `smallEtaleDerivedModulePullbackCompIso`, written out by its body `BaseChange.moduleCompIso`
-(`FourierMukai/BaseChange/Inputs.lean`).  The module of `AffineEtaleVanishingInput` is outside the
-closure as well (340 modules more); its statement mentions only `schemeSpace`,
+(`FourierMukai/BaseChange/ComparisonMaps.lean`).  The module of `AffineEtaleVanishingInput` is
+outside the closure as well (340 modules more); its statement mentions only `schemeSpace`,
 `smallEtaleRingedSite`, `globalSectionsFunctor` and `hasInjectiveResolutions_modules`, all in the
 closure.
 
-**Spelling.**  As in `FourierMukai/BaseChange/Inputs.lean`: the statement is elaborated in the
-instance environment of `FourierMukaiSpaces` (`SheafOfModules.instAbelian`), and `pull` stands for
-`smallEtaleDerivedModulePullback B S hS`, of which it is an abbreviation.
+**Spelling.**  As in `FourierMukai/BaseChange/ComparisonMaps.lean`: the statement is elaborated in
+the instance environment of `FourierMukaiSpaces` (`SheafOfModules.instAbelian`), and `pull` stands
+for `smallEtaleDerivedModulePullback B S hS`, of which it is an abbreviation.
 -/
 
 noncomputable section

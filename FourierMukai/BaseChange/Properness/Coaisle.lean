@@ -181,7 +181,17 @@ theorem homShift_eq_zero_of_isGE (G E : DqcZ X T) (a b : ℤ)
 quasi-compact quasi-separated algebraic space, `Z ⊆ |X|` closed with quasi-compact complement and
 `G` a compact generator of `D_{qc,Z}(X)`.  For `E ∈ D_{qc,Z}(X)`: `E ∈ D^+_{qc,Z}(X)` iff there is
 `i ≥ 0` with `Hom(G[t], E) = 0` for every `t ≥ i`.  GL26's statement, for every such `Z`; the
-proof is GL26's (module docstring), through GL26 Lemma A.9. -/
+proof is GL26's (module docstring), through GL26 Lemma A.9.
+
+Source statement: "Let $X$ be a quasi-compact quasi-separated algebraic space. Consider a closed
+subset $Z\subseteq |X|$ with quasi-compact complement. Fix a compact generator $G$ for
+$D_{\operatorname{qc},Z}(X)$. For any $E\in D_{\operatorname{qc},Z}(X)$, the following are
+equivalent: (1) $E\in D^+_{\operatorname{qc},Z}(X)$ (2) there exists $i\geq 0$ such that
+$\operatorname{Hom}(G[t],E)\cong 0$ if $t\geq i$. A similar argument holds for objects in
+$D^-_{\operatorname{qc}}(X)$ where we take $[-t]$."  "$\operatorname{Hom}(G[t],E)\cong 0$" is
+rendered as: every morphism `G[t] ⟶ E` is zero; `E ∈ D^+` as `E` bounded below for the standard
+t-structure of `D_{qc,Z}(X)`. -/
+@[paper GL26 "lem:boundedness_via_coaisle" "(main claim)"]
 theorem exists_isGE_iff_hom_shift_eq_zero
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
@@ -243,7 +253,17 @@ theorem homShiftNeg_eq_zero_of_isLE
 /-- **Lemma 6.1, the `D^-` clause** (`lem:boundedness_via_coaisle`, last sentence; cf. Stacks
 0GFH): for `X` quasi-compact quasi-separated, `G` a compact generator of `D_qc(X)` (as
 `D_{qc,|X|}(X)`) and `E ∈ D_qc(X)`: `E ∈ D^-_qc(X)` iff there is `i ≥ 0` with `Hom(G[-t], E) = 0`
-for every `t ≥ i`.  Proof: module docstring (Stacks 09MB, and 0GFH for the converse). -/
+for every `t ≥ i`.  Proof: module docstring (Stacks 09MB, and 0GFH for the converse).
+
+Source statement: "Let $X$ be a quasi-compact quasi-separated algebraic space. Consider a closed
+subset $Z\subseteq |X|$ with quasi-compact complement. Fix a compact generator $G$ for
+$D_{\operatorname{qc},Z}(X)$. For any $E\in D_{\operatorname{qc},Z}(X)$, the following are
+equivalent: (1) $E\in D^+_{\operatorname{qc},Z}(X)$ (2) there exists $i\geq 0$ such that
+$\operatorname{Hom}(G[t],E)\cong 0$ if $t\geq i$. A similar argument holds for objects in
+$D^-_{\operatorname{qc}}(X)$ where we take $[-t]$."  The last sentence is rendered for `Z = |X|`,
+`G` a compact generator of `D_qc(X)`, as the equivalence of `E ∈ D^-_qc(X)` with the vanishing of
+`Hom(G[-t], E)` for `t ≫ 0`. -/
+@[paper GL26 "lem:boundedness_via_coaisle" "(last claim)"]
 theorem exists_isLE_iff_hom_shift_neg_eq_zero
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)

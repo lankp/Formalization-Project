@@ -1121,7 +1121,7 @@ the statements of Prop 6.15 (2)/(3) and Thm 6.16 ((3)/(3_closed)/(3_closed_some)
 
 #### 2. Existing declarations
 None for the example.  Relevant: Prop 6.15/Thm 6.16 tags in
-`FourierMukai/BaseChange/BoundedCoherent/BaseChangeCoherentDischarge.lean` (lines 211–355);
+`FourierMukai/BaseChange/BoundedCoherent/Reflecting.lean` and `QuasiAffineBaseChange.lean`;
 `dbqc_of_isRelativelyPerfect_unconditional` for (e); `hZ : B.Contains (⊤_ Scheme)` provides
 `Spec ℤ` in the site.  `Spec ℤ` appears only in the older layer
 (`FourierMukai/Scheme/NeemanAffineSupport.lean`).  No negative statement of relative perfectness
@@ -1761,7 +1761,7 @@ and Stacks 0GFH.)  A genuine assertion; true as stated.
 
 #### 2. Existing declarations
 * `RelativeFM.Spaces.BaseChangeAdjoints.dbCoh_qcHom_upperTimes_structure`
-  (`FourierMukai/BaseChange/Adjoints/RightAdjointPullback.lean`, third tier): for `p` proper
+  (`FourierMukai/BaseChange/Adjoints/RightAdjointBoundedCoherent.lean`, third tier): for `p` proper
   between Noetherian spaces and `E` pseudo-coherent and `p`-relatively perfect,
   `R𝓗om(E, p^× 𝒪_X) ∈ D^b_coh(W)`; it takes Lemma 5.15 and Lemma 5.3(3) as premises `h515`,
   `h53` (discharged elsewhere).  With `E = 𝒪_Y` this is the key step.

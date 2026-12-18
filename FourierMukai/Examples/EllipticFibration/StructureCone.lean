@@ -3,13 +3,14 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.IntegralTransform.Kernels.Basic
-import FourierMukai.BaseChange.Inputs
-import FourierMukai.BaseChange.TorIndependence
+import FourierMukai.BaseChange.ComparisonMaps
+import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
 import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
 import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
 import FourierMukai.Examples.EllipticFibration.Inputs
+import FourierMukai.BaseChange.BaseChangeIsomorphisms
 
 /-!
 # The cone of `𝒪 ⟶ Rg_*𝒪` and its base change along a Tor independent square
@@ -42,16 +43,18 @@ sheaf `𝓘_{Δ_f} = C_f[-1]` of the diagonal (proof of Theorem 1.7,
 `Lg^*𝒪_Y ⟶ Lg^*Rf_*𝒪_X ⟶ Lg^*C_f ⟶`.  Its first two terms are identified with those of the
 triangle of `C_{f'}` by `Lg^*𝒪_Y ≅ 𝒪_{Y'}` and by the base change map
 `Lg^*Rf_*𝒪_X ⟶ Rf'_*L(g')^*𝒪_X ≅ Rf'_*𝒪_{X'}`, an isomorphism by Stacks 08IR (Tor independent base
-change, `Mates.Tag08IRInput`; `𝒪_X ∈ D_qc`).  The square of these identifications with the two
-units commutes (`structureUnit_baseChange`): the base change map is the mate of the composition
-isomorphisms of `L(-)^*` (Mathlib's `unit_mateEquiv`), and the identifications `L(-)^*𝒪 ≅ 𝒪` are
-compatible with composition (`PullUnitCompInput`, Stacks 0D6D at `𝒪`).  A morphism of
-distinguished triangles that is invertible on two terms is invertible on the third (Mathlib's
+change, `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`; `𝒪_X ∈
+D_qc`).  The square of these identifications with the two units commutes
+(`structureUnit_baseChange`): the base change map is the mate of the composition isomorphisms of
+`L(-)^*` (Mathlib's `unit_mateEquiv`), and the identifications `L(-)^*𝒪 ≅ 𝒪` are compatible with
+composition (`PullUnitCompInput`, Stacks 0D6D at `𝒪`).  A morphism of distinguished triangles that
+is invertible on two terms is invertible on the third (Mathlib's
 `Pretriangulated.exists_iso_of_arrow_iso`).
 
 ## Inputs
 
-`Mates.Tag08IRInput` (Stacks 08IR) and `Elliptic.PullUnitCompInput` (Stacks 0D6D at `𝒪`).
+`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (Stacks 08IR) and
+`Elliptic.PullUnitCompInput` (Stacks 0D6D at `𝒪`).
 
 ## Remark on the cone
 
@@ -205,12 +208,14 @@ theorem pull_structureConeTriangle_distinguished (f : X ⟶ Y) (g : Y' ⟶ Y) :
 /-- **Base change of the cone of `𝒪 ⟶ Rf_*𝒪` along a Tor independent square**: for a cartesian
 square `g' ≫ f = f' ≫ g` of algebraic spaces with `f` quasi-compact and quasi-separated and `X`,
 `Y'` Tor independent over `Y` (Stacks 08IP), `Lg^* C_f ≅ C_{f'}`.  Inputs: Stacks 08IR
-(`Mates.Tag08IRInput`) and `PullUnitCompInput`.  (Module docstring, "Proof".) -/
-theorem nonempty_pull_structureCone_iso (hIR : Mates.Tag08IRInput B S hS)
+(`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`) and
+`PullUnitCompInput`.  (Module docstring, "Proof".) -/
+theorem nonempty_pull_structureCone_iso
     (sq : IsPullback g' f' f g) (hqc : IsQuasiCompact B S hS f.hom)
     (hqs : IsQuasiSeparated B S hS f.hom) (hTor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom) :
     Nonempty ((pull g).obj (structureCone f) ≅ structureCone f') := by
-  have hθ := hIR sq hqc hqs hTor _ (Dqc_structureObj X)
+  have hθ := Spaces.BaseChange.isIso_baseChange_map_of_torIndependent sq hqc hqs hTor _
+    (Dqc_structureObj X)
   let e₂ : (pull g).obj ((push f).obj (structureObj X)) ≅ (push f').obj (structureObj X') :=
     asIso (Stacks.CategoryTheory.BaseChange.map (pullPushAdj f) (pullPushAdj f')
       (moduleCompIso f' g) (moduleCompIso g' f ≪≫ eqToIso (congrArg (fun f ↦ pull f) sq.w))

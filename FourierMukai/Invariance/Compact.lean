@@ -42,6 +42,8 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
+  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck

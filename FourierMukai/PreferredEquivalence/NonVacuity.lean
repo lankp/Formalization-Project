@@ -2,7 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.PreferredEquivalence.Support
+import FourierMukai.AlgebraicSpace.Supported.PullbackPushforward
 import FourierMukai.PreferredEquivalence.Qcqs
 import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
 import FourierMukai.WeakApproximability.Affine.ModuleWeakApproximability

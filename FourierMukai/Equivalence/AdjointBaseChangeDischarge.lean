@@ -76,9 +76,7 @@ theorem isIso_mateEquiv_symm_alphaQc_unconditional (C : FMCube (AlgebraicSpaces 
     IsIso ((mateEquiv adj adj').symm
       (alphaQc hC' hK')) :=
   DescentAscent.isIso_mateEquiv_symm_alphaQc
-    (hF := flatBaseChange B S hS) (hA := compIsoAgree B S hS)
-    (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
-    (hTS := torIndependentSymm B S hS) (hIN := tag08IN B S hS) C hC hC' hK hK' hfl₁ hfl₂ hqc hqs
+    C hC hC' hK hK' hfl₁ hfl₂ hqc hqs
     adj adj'
 
 end RelativeFM.SpacesVerified

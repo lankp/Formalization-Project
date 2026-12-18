@@ -4,11 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Examples.EllipticFibration.EndUnit
 import FourierMukai.Examples.EllipticFibration.SphericalFibre
-import FourierMukai.BaseChange.Adjoints.RightAdjointPullback
+import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
 import FourierMukai.Reflexivity.Involution
 import FourierMukai.Duality.RepresentedCoherentNonVacuity
 import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackDischarge
-import FourierMukai.BaseChange.Properness.Discharge
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 
 /-!
@@ -16,12 +15,8 @@ import FourierMukai.RelativelyQuasiPerfect.Discharge
 
 GL26 **Lemma 8.5** (`lem:involution_for_f_perfect`) with every input proved:
 `isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional`.  It is
-`Spaces.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek` with
-
-* its premise discharged: Lemma 5.7 by `isQuasiPerfect_of_isRelativelyPerfect_unconditional`
-  (`FourierMukai/BaseChange/Properness/Discharge.lean`);
-* its tagged input (that of Lemma 5.3 (2)) discharged by the AxiomMath theorem recorded in
-  `FourierMukaiFull`.
+`Spaces.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek` with its tagged input
+(that of Lemma 5.3 (2)) discharged by the AxiomMath theorem recorded in `FourierMukaiFull`.
 
 ## Main results
 
@@ -73,8 +68,7 @@ and `f = p ∘ j` a Nagata compactification defining `f^!`.  If `E` is an
 `f`-perfect pseudo-coherent complex on `Y`, then the canonical morphism
 `E ⟶ ℝ𝓗om(ℝ𝓗om(E, f^!𝒪_X), f^!𝒪_X)` is an isomorphism; in fact `E` is derived
 `f^!𝒪_X`-reflexive.  As stated in GL26.  This is
-`Spaces.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek` with its premise
-(Lemma 5.7) and input proved. -/
+`Spaces.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek` with its input proved. -/
 @[paper GL26
   "lem:involution_for_f_perfect" "for f separated of finite presentation, with the sheaf Hom"]
 theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional {hZ : B.Contains (⊤_
@@ -90,8 +84,7 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional {hZ : B
           (QuasiPerfectRest.structureQcObj X)).obj :=
   Spaces.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek
     (hZ := hZ)
-    (h0GFI := tag0GFIQuasiPerfect B S hS)
-    (h57 := isQuasiPerfect_of_isRelativelyPerfect_unconditional) hf hfp c hrp hpc
+    (h0GFI := tag0GFIQuasiPerfect B S hS) hf hfp c hrp hpc
 
 /-- **Lemma 8.5** (`lem:involution_for_f_perfect`), unconditional, as stated: let `f : Y ⟶ X`
 be a proper morphism of Noetherian algebraic spaces, `f^!` defined by a Nagata compactification
@@ -140,7 +133,7 @@ theorem isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect
   have hDD : Spaces.Dqc Y (sheafHomObj ((Spaces.Dqc Y).ι.obj ((qcHom adj ⟨E, hrp.1⟩).obj A))
       A.obj) :=
     sheafHomObj_mem_Dqc_of_isPseudoCoherent
-      (Properness.isPseudoCoherent_of_iso (asIso (adj.counit.app (sheafHomObj E A.obj))).symm
+      (Spaces.isPseudoCoherent_of_iso (asIso (adj.counit.app (sheafHomObj E A.obj))).symm
         hrefl.boundedPseudoCoherent_sheafHom.2) hAqc
   exact (isIso_qcReflexMap_iff adj ⟨E, hrp.1⟩ A hD hDD).2 hδ
 

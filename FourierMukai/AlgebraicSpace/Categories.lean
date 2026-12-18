@@ -129,6 +129,12 @@ abbrev DminusCoh (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
 def IsPseudoCoherent (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
   fun E => (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E
 
+/-- Pseudo-coherence (Stacks 08FT) is invariant under isomorphism in `D(𝒪_X)`. -/
+theorem isPseudoCoherent_of_iso {X : AlgebraicSpaces B S hS} {E F : D B S hS X} (e : E ≅ F)
+    (h : IsPseudoCoherent X E) : IsPseudoCoherent X F := by
+  obtain ⟨K, hK, ⟨eK⟩⟩ := h
+  exact ⟨K, hK, ⟨@Iso.trans (D B S hS X) _ _ _ _ eK e⟩⟩
+
 /-- **`D^b_coh(X)`** (GL26 §2.2): the bounded pseudo-coherent objects of `D_qc(X)`.  GL26
 uses it for Noetherian `X`, where it is also `D^b_qc(X) ∩ D^-_coh(X)` (Stacks 08IK). -/
 def DbCoh (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=

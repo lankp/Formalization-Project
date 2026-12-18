@@ -3,6 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.IntegralTransform.Kernels.Basic
+import FourierMukai.BaseChange.BaseChangeIsomorphisms
 
 /-!
 # GL26 Lemma 2.26 (`lem:convolution`) over algebraic spaces
@@ -39,10 +40,13 @@ quasi-compact and quasi-separated.
 
 ## Inputs
 
-The tagged AxiomMath inputs `FlatBaseChangeInput` (Stacks 0A1K/08IR, the pushed morphism flat),
-`CompIsoAgreeInput` (Stacks 0D6D, AxiomMath's two spellings of the composition isomorphism agree;
-used, as in `FourierMukai/BaseChange/Cube.lean`, to identify AxiomMath's base change map with `θ_□`)
-and `Tag08INInput` (Stacks 08IN), all of `FourierMukai/BaseChange/Inputs.lean`, and
+The tagged AxiomMath inputs `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`
+(Stacks 0A1K/08IR, the pushed morphism flat),
+`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq` (Stacks 0D6D, AxiomMath's two
+spellings of the composition isomorphism agree; used, as in `FourierMukai/BaseChange/Cube.lean`, to
+identify AxiomMath's base change map with `θ_□`) and
+`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap` (Stacks 08IN), all of
+`FourierMukai/BaseChange/ComparisonMaps.lean`, and
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F4, 08F5) of
 `FourierMukai/AlgebraicSpace/DqcFunctors.lean`; no new input.
@@ -274,19 +278,20 @@ lemma isIso_whiskerLeft_whiskerRight_app {C₁ C₂ C₃ C₄ : Type*} [Category
 
 /-- Flat base change for a cartesian square of algebraic spaces whose pushed morphism `f` is flat,
 quasi-compact and quasi-separated, for `θ_□` of `tensorPullPushData`: from AxiomMath's
-`FlatBaseChangeInput` (Stacks 0A1K/08IR) and `CompIsoAgreeInput` (Stacks 0D6D), as in
+`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat` (Stacks 0A1K/08IR) and
+`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq` (Stacks 0D6D), as in
 `flatBaseChangeRightQc_of_isFlat`. -/
-theorem isIso_theta_app (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS)
+theorem isIso_theta_app
     {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X}
     (sq : IsPullback g' f' f g) (hqc : IsQuasiCompact B S hS f.hom)
     (hqs : IsQuasiSeparated B S hS f.hom) (hfl : IsFlatHom f) (E : D B S hS X) (hE : Dqc X E) :
     IsIso (((tensorPullPushData B S hS).theta sq.flip.toCommSq).app E) :=
-  (congrArg IsIso (theta_app_eq_baseChangeMap hA sq.flip.toCommSq sq.w E)).mpr
-    (hF sq hqc hqs hfl E hE)
+  (congrArg IsIso (theta_app_eq_baseChangeMap sq.flip.toCommSq sq.w E)).mpr
+    (Spaces.BaseChange.isIso_baseChange_map_of_isFlat sq hqc hqs hfl E hE)
 
 /-- The right comparison is invertible at every `E ∈ D_qc(Y₁)`: the projection formula for `p₁₃`
 (qcqs, as a base change of the proper `f₂`; Stacks 08IN) at `M₀ ∈ D_qc`, `Ls₁^*E ∈ D_qc`. -/
-theorem isIso_convRight_app (hIN : Tag08INInput B S hS)
+theorem isIso_convRight_app
     (hf₂ : IsProperHom f₂) (hK₁ : Dqc _ K₁) (hK₂ : Dqc _ K₂)
     {E : D B S hS Y₁} (hE : Dqc Y₁ E) : IsIso ((convRight f₁ f₂ f₃ K₁ K₂).app E) := by
   have hM : Dqc _ (convMiddle f₁ f₂ f₃ K₁ K₂) :=
@@ -295,7 +300,8 @@ theorem isIso_convRight_app (hIN : Tag08INInput B S hS)
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ _ hK₂)
   have : IsIso ((projNatRight (p₁₃ f₁ f₂ f₃) (convMiddle f₁ f₂ f₃ K₁ K₂)).app
       ((pull (pullback.fst f₁ f₃)).obj E)) :=
-    hIN _ (isQuasiCompact_p₁₃ hf₂) (isQuasiSeparated_p₁₃ hf₂) _ hM _
+    Spaces.BaseChange.isIso_projectionFormulaMap _ (isQuasiCompact_p₁₃ hf₂)
+      (isQuasiSeparated_p₁₃ hf₂) _ hM _
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ E hE)
   have : IsIso ((convRight₂ f₁ f₂ f₃ K₁ K₂).app E) :=
     isIso_whiskerLeft_whiskerRight_app _ _ _ _
@@ -308,11 +314,10 @@ of algebraic spaces with `f₁` proper and flat and `f₂` proper, and `K₁ ∈
 rendered as in the module docstring.  The isomorphism is the composite, on `D_qc(Y₁)`, of the
 left comparison `Φ_{K₂} ∘ Φ_{K₁} ⟶ N` (base change for `Y₁₂₃`, the projection formula for `p₂₃`,
 07A4, associativity, 0D6D, 0D6E) and the inverse of the right comparison `Φ_{K₂⋆K₁} ⟶ N`
-(`convRight`).  Inputs: Stacks 0A1K/08IR (`FlatBaseChangeInput`), 0D6D (`CompIsoAgreeInput`), 08IN,
-08F4, 08F5. -/
-theorem nonempty_transformOver_comp_iso_convolution_of_isProper (hF : FlatBaseChangeInput B S hS)
-    (hA : CompIsoAgreeInput B S hS)
-    (hIN : Tag08INInput B S hS)
+(`convRight`).  Inputs: Stacks 0A1K/08IR
+(`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`), 0D6D
+(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`), 08IN, 08F4, 08F5. -/
+theorem nonempty_transformOver_comp_iso_convolution_of_isProper
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hK₁ : Dqc _ K₁)
     (hK₂ : Dqc _ K₂) :
     Nonempty ((Dqc Y₁).ι ⋙ transformOver f₁ f₂ K₁ ⋙ transformOver f₂ f₃ K₂ ≅
@@ -345,7 +350,7 @@ theorem nonempty_transformOver_comp_iso_convolution_of_isProper (hF : FlatBaseCh
       rw [Functor.comp_obj]
       exact AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ _
         hX
-    have := isIso_theta_app hF hA (isPullback_triple₁ f₁ f₂ f₃) (isQuasiCompact_q₂ hf₁)
+    have := isIso_theta_app (isPullback_triple₁ f₁ f₂ f₃) (isQuasiCompact_q₂ hf₁)
       (isQuasiSeparated_q₂ hf₁) (isFlat_q₂ hfl₁) _ hX
     have : IsIso
         ((Functor.whiskerLeft (pull (pullback.fst f₁ f₂) ⋙ (tensor (pullback f₁ f₂)).flip.obj K₁)
@@ -354,7 +359,7 @@ theorem nonempty_transformOver_comp_iso_convolution_of_isProper (hF : FlatBaseCh
           ((tensor (pullback f₂ f₃)).flip.obj K₂ ⋙ push (pullback.snd f₂ f₃)))).app
           ((Dqc Y₁).ι.obj E)) :=
       isIso_whiskerLeft_whiskerRight_app _ _ _ _
-    have := isIso_projMap_app (p₂₃ f₁ f₂ f₃) hIN (isQuasiCompact_p₂₃ hf₁)
+    have := isIso_projMap_app (p₂₃ f₁ f₂ f₃) (isQuasiCompact_p₂₃ hf₁)
       (isQuasiSeparated_p₂₃ hf₁) hK₂ hY
     have : IsIso ((Functor.whiskerLeft
           ((pull (pullback.fst f₁ f₂) ⋙ (tensor (pullback f₁ f₂)).flip.obj K₁) ⋙
@@ -367,7 +372,7 @@ theorem nonempty_transformOver_comp_iso_convolution_of_isProper (hF : FlatBaseCh
     infer_instance
   have hR : ∀ E : (Dqc Y₁).FullSubcategory,
       IsIso ((Functor.whiskerLeft (Dqc Y₁).ι (convRight f₁ f₂ f₃ K₁ K₂)).app E) :=
-    fun E => isIso_convRight_app hIN hf₂ hK₁ hK₂ E.property
+    fun E => isIso_convRight_app hf₂ hK₁ hK₂ E.property
   have := NatIso.isIso_of_isIso_app (Functor.whiskerLeft (Dqc Y₁).ι
       ((convLeft₀ f₁ f₂ f₃ K₁ K₂).hom ≫
       (Functor.whiskerLeft (pull (pullback.fst f₁ f₂) ⋙ (tensor (pullback f₁ f₂)).flip.obj K₁)

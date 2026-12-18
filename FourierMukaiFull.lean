@@ -7,7 +7,6 @@ Authors: Pat Lank
 import FourierMukai
 import FourierMukaiSpaces
 import FourierMukai.AlgebraicSpace.Coherence.EtaleLocalDischarge
-import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.Coherence
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.PullbackDischarge
@@ -17,17 +16,12 @@ import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import FourierMukai.BaseChange.Adjoints.AdjointKernelDischarge
 import FourierMukai.BaseChange.Adjoints.BetaBaseChangeMap
-import FourierMukai.BaseChange.Adjoints.RelativeDualizingBaseChangeDischarge
 import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherentDischarge
 import FourierMukai.BaseChange.Adjoints.UpperShriekBaseChange
-import FourierMukai.BaseChange.BoundedCoherent.BaseChangeCoherentDischarge
-import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherentDischarge
-import FourierMukai.BaseChange.BoundedCoherent.Discharge
+import FourierMukai.BaseChange.BaseChangeIsomorphisms
 import FourierMukai.BaseChange.CubeGenerators
 import FourierMukai.BaseChange.Discharge
 import FourierMukai.BaseChange.MorphismOfAdjointsDischarge
-import FourierMukai.BaseChange.Properness.CoherentTestObjectsDischarge
-import FourierMukai.BaseChange.Properness.Discharge
 import FourierMukai.BaseChange.Properness.PerfectViaCoherent
 import FourierMukai.Duality.Annihilator
 import FourierMukai.Duality.BaseChange
@@ -126,7 +120,6 @@ import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWADischarge
 import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
 import FourierMukai.AlgebraicSpace.Coherence.NonVacuity
 import FourierMukai.BaseChange.Adjoints.AdjointKernel
-import FourierMukai.BaseChange.Adjoints.RightAdjointPullback
 import FourierMukai.Equivalence.Cube
 import FourierMukai.Reflexivity.DplusCoh
 import FourierMukai.Reflexivity.Involution
@@ -149,7 +142,7 @@ import FourierMukai.BaseChange.BoundedCoherent.BaseChangeCoherent
 import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherent
 import FourierMukai.BaseChange.BoundedCoherent.Coherent
 import FourierMukai.BaseChange.BoundedCoherent.Converse
-import FourierMukai.BaseChange.BoundedCoherent.Inputs
+import FourierMukai.BaseChange.BoundedCoherent.GeneratorBoundedBelow
 import FourierMukai.BaseChange.BoundedCoherent.NoetherianBaseChange
 import FourierMukai.BaseChange.BoundedCoherent.NonVacuity
 import FourierMukai.BaseChange.BoundedCoherent.Preservation
@@ -162,7 +155,6 @@ import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
 import FourierMukai.BaseChange.Properness.Coaisle
 import FourierMukai.BaseChange.Properness.CoherentTestObjects
 import FourierMukai.BaseChange.Properness.Converse
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.BaseChange.Properness.NonVacuity
 import FourierMukai.BaseChange.Properness.PerfectnessCoincide
 import FourierMukai.BaseChange.Properness.PreservesPerfect
@@ -224,7 +216,6 @@ import FourierMukai.Perfectness.NonVacuity
 import FourierMukai.PreferredEquivalence.Basic
 import FourierMukai.PreferredEquivalence.NonVacuity
 import FourierMukai.PreferredEquivalence.Qcqs
-import FourierMukai.PreferredEquivalence.Support
 import FourierMukai.Reflexivity.Basic
 import FourierMukai.Reflexivity.EtaleLocal
 import FourierMukai.Reflexivity.Pullback
@@ -265,6 +256,7 @@ import FourierMukai.AlgebraicSpace.Supported.Detecting
 import FourierMukai.AlgebraicSpace.Supported.Koszul
 import FourierMukai.AlgebraicSpace.Supported.Basic
 import FourierMukai.AlgebraicSpace.Supported.Preferred
+import FourierMukai.AlgebraicSpace.Supported.PullbackPushforward
 import FourierMukai.AlgebraicSpace.Supported.SchemeCompactGeneration
 import FourierMukai.AlgebraicSpace.Supported.SchemeComparison
 import FourierMukai.BaseChange.Adjoints.MonoidalBaseChange

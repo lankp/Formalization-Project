@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackDischarge
 import FourierMukai.Perfectness.Discharge
-import FourierMukai.BaseChange.Properness.Discharge
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 
 /-!
@@ -78,8 +77,6 @@ def pushTensorQcHomDualizingAdjPullTensor_unconditional {Y X : AlgebraicSpaces B
         Spaces.pushQc f hf.qc hf.qs ⊣
       Spaces.pullQc f ⋙ Spaces.tensorQc E :=
   QuasiPerfectRest.pushTensorQcHomDualizingAdjPullTensor
-    (h08IN := tag08IN B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS)
     f hf hXqc adjY E hE hEpc
 
 open ZeroObject in

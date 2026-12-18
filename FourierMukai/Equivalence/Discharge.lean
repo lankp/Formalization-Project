@@ -5,16 +5,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.Equivalence.DescentAscent
 import FourierMukai.Equivalence.Induced
 import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherentDischarge
-import FourierMukai.BaseChange.Adjoints.RelativeDualizingBaseChangeDischarge
+import FourierMukai.BaseChange.Adjoints.RelativeDualizingBaseChange
 import FourierMukai.Openness.Locus.RelativelyPerfectDischarge
 import FourierMukai.RelativelyPerfect.Discharge
-import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherentDischarge
 
 /-!
 # GL26 Lemma 10.9, Propositions 10.11 (1) and 10.12, Theorem 10.13 (1) ⇔ (2)
 
-The `§10` results of `FourierMukai/Equivalence/` with Corollary 9.4 proved
-(`rightAdjointPreservesDbCoh_unconditional`) and every tagged input discharged.
+The `§10` results of `FourierMukai/Equivalence/` with every premise and tagged input discharged.
 
 ## Main results
 
@@ -23,15 +21,16 @@ The `§10` results of `FourierMukai/Equivalence/` with Corollary 9.4 proved
 * `ascent_dbCoh_quasiAffine_unconditional`: **Proposition 10.12** (`prop:ascending`), as stated;
 * `descent_dbCoh_quasiAffine_faithfullyFlat_unconditional`: **Proposition 10.11 (1)**
   (`prop:descent`,
-  `prop:descent1`), as stated, with **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`)
-  proved;
+  `prop:descent1`), as stated;
 * `fFOrEquivOn_dbCoh_iff_forall_quasiAffine_unconditional`: **Theorem 10.13**
-  (`thm:descent_ascent`), (1) ⇔ (2),
-  likewise.
+  (`thm:descent_ascent`), (1) ⇔ (2), as stated.
 
 ## Implementation notes
 
-Lemma 9.2 is `isIso_relativeDualBaseChange_unconditional`.
+Lemma 9.2 (`lem:base_change_relative_dualizing_complex`) is
+`Spaces.BaseChangeAdjoints.isIso_relativeDualBaseChange` and Corollary 9.4 is
+`rightAdjointPreservesDbCoh_unconditional`; the results of `FourierMukai/Equivalence/` use both by
+name.
 The statements are those of `FourierMukaiSpaces`; their deviations are recorded there.  Non-vacuity:
 the hypotheses (Setup 2.20 with `K` pseudo-coherent and relatively perfect over both factors) hold
 for `S' = h_S` affine Noetherian, `f₁ = f₂ = 𝟙` and `K = 0`
@@ -68,15 +67,7 @@ iff it does so on `Perf`. -/
 @[paper GL26 "lem:equivalences_induced"]
 theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_unconditional :
     Spaces.DescentAscent.FFOrEquivOnDqcDbCohPerfTFAEStatement B S hS :=
-  Spaces.DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf_of_rightAdjoint_dbCoh
-    (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
-    (h08IKp := properness08IK B S hS)
-    (hle := tensorIsLE B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS) (hN := properNoetherian B S hS)
-    (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
-    (hft := coherentFiniteType B S hS)
-    (h08IN := tag08IN B S hS)
-    (rightAdjointPreservesDbCoh_unconditional B S hS)
+  Spaces.DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf
 
 /-- **Proposition 10.12** (`prop:ascending`), unconditional: in Setup 2.20 with `S'`, `T`
 Noetherian and `t : T ⟶ S'` quasi-affine, if `Φ_K` is fully faithful (an equivalence) on
@@ -84,46 +75,17 @@ Noetherian and `t : T ⟶ S'` quasi-affine, if `Φ_K` is fully faithful (an equi
 @[paper GL26 "prop:ascending"]
 theorem ascent_dbCoh_quasiAffine_unconditional :
     Spaces.DescentAscent.AscentDbCohQuasiAffineStatement B S hS :=
-  Spaces.DescentAscent.ascent_dbCoh_quasiAffine_of_rightAdjoint_dbCoh
-    (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
-    (h08IKp := properness08IK B S hS)
-    (hle := tensorIsLE B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS) (hN := properNoetherian B S hS)
-    (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
-    (hft := coherentFiniteType B S hS)
-    (hIN := tag08IN B S hS)
-    (hF := flatBaseChange B S hS)
-    (hA := compIsoAgree B S hS) (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
-    (hTS := torIndependentSymm B S hS)
-        (rightAdjointPreservesDbCoh_unconditional B S hS)
+  Spaces.DescentAscent.ascent_dbCoh_quasiAffine
 
-/-- **Proposition 10.11 (1)** (`prop:descent`, `prop:descent1`), unconditional (Lemma 9.2,
-`lem:base_change_relative_dualizing_complex`, is `isIso_relativeDualBaseChange_unconditional`): in
-Setup 2.20 with
+/-- **Proposition 10.11 (1)** (`prop:descent`, `prop:descent1`), unconditional: in Setup 2.20 with
 `S'`, `T` Noetherian and `t : T ⟶ S'` faithfully flat (flat and surjective) and quasi-affine, if
 `Φ_{K_T}` is fully faithful (an equivalence) on `D^b_coh`, so is `Φ_K`. -/
 @[paper GL26 "prop:descent" "(1)"]
 theorem descent_dbCoh_quasiAffine_faithfullyFlat_unconditional :
     Spaces.DescentAscent.DescentDbCohQuasiAffineFaithfullyFlatStatement B S hS :=
-  Spaces.DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat_of_rightAdjoint_dbCoh
-    (hIN := tag08IN B S hS)
-    (hN := properNoetherian B S hS)
-    (hF := flatBaseChange B S hS) (hA := compIsoAgree B S hS) (h08IR := tag08IR B S hS)
-    (hTF := torIndependentOfFlat B S hS) (hTS := torIndependentSymm B S hS)
-    (h08IKp := properness08IK B S hS)
-    (h62 :=
-        isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
-    (h92 :=
-        isIso_relativeDualBaseChange_unconditional B S hS)
-    (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
-    (hle := tensorIsLE B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
-    (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (rightAdjointPreservesDbCoh_unconditional B S hS)
+  Spaces.DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat
 
-/-- **Theorem 10.13** (`thm:descent_ascent`), **(1) ⇔ (2)**, unconditional (Lemma 9.2,
-`lem:base_change_relative_dualizing_complex`, is `isIso_relativeDualBaseChange_unconditional`): in
-Setup 2.20 with
+/-- **Theorem 10.13** (`thm:descent_ascent`), **(1) ⇔ (2)**, unconditional: in Setup 2.20 with
 `S'` Noetherian and `K` pseudo-coherent and relatively perfect over both factors, `Φ_K` is fully
 faithful (an equivalence) on `D^b_coh` iff `Φ_{K_T}` is so for every quasi-affine `t : T ⟶ S'`
 from a Noetherian space. -/
@@ -138,23 +100,10 @@ theorem fFOrEquivOn_dbCoh_iff_forall_quasiAffine_unconditional
     FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) ↔
       ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
         IsQuasiAffineHom t → FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K) :=
-  Spaces.DescentAscent.fFOrEquivOn_dbCoh_iff_forall_quasiAffine_of_rightAdjoint_dbCoh
-    (hIN := tag08IN B S hS)
-    (hN := properNoetherian B S hS)
-    (hF := flatBaseChange B S hS) (hA := compIsoAgree B S hS) (h08IR := tag08IR B S hS)
-    (hTF := torIndependentOfFlat B S hS) (hTS := torIndependentSymm B S hS)
-    (h08IKp := properness08IK B S hS)
-    (h62 :=
-        isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
-    (h92 :=
-        isIso_relativeDualBaseChange_unconditional B S hS)
-    (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
-    (hle := tensorIsLE B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
-    (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
+  Spaces.DescentAscent.fFOrEquivOn_dbCoh_iff_forall_quasiAffine
     (hfl := isFlatId B S
         hS) (hZ := hZ) (f₁ := f₁)
-    (f₂ := f₂) (rightAdjointPreservesDbCoh_unconditional B S hS) hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1
+    (f₂ := f₂) hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1
         h2 equiv
 
 end RelativeFM.SpacesVerified.DescentAscent

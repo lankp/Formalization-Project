@@ -12,7 +12,6 @@ import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.Duality.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.Coherence
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
@@ -108,7 +107,7 @@ def pushQcQcHomUpperTimesIso_unconditional {hZ : B.Contains (⊤_ Scheme.{u})} {
     upperTimes f hf ⋙ qcHom adjY E ⋙
         Spaces.pushQc f hf.qc hf.qs ≅
       qcHom adjX ((Spaces.pushQc f hf.qc hf.qs).obj E) :=
-  QuasiPerfect.pushQcQcHomUpperTimesIso (tag08IN B S hS)
+  QuasiPerfect.pushQcQcHomUpperTimesIso
     f hf adjX adjY E
 
 /-- **Lemma 5.9** (`lem:neeman23lem5_3`) at one object `P ∈ D_qc(X)`, unconditional. -/
@@ -121,7 +120,7 @@ def pushQcQcHomUpperTimesIsoApp_unconditional {hZ : B.Contains (⊤_ Scheme.{u})
     (Spaces.pushQc f hf.qc hf.qs).obj
         ((qcHom adjY E).obj ((upperTimes f hf).obj P)) ≅
       (qcHom adjX ((Spaces.pushQc f hf.qc hf.qs).obj E)).obj P :=
-  QuasiPerfect.pushQcQcHomUpperTimesIsoApp (tag08IN B S hS)
+  QuasiPerfect.pushQcQcHomUpperTimesIsoApp
     f hf adjX adjY E P
 
 /-! ### Lemma 5.3 -/

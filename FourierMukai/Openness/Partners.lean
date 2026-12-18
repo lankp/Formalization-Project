@@ -37,8 +37,9 @@ of Remark 2.7 is implicit there.
 ## Premises
 
 Those of `fFOrEquivOn_dbCoh_baseChange_and_surjective_descent` (Proposition 10.12, Theorem 10.13,
-Corollary 12.4, Corollary 9.4) and of `isRelPerfOver_of_isEquivalenceOn_dqc` (Corollary 1.4, Lemma
-6.1).
+Corollary 12.4) and of `isRelPerfOver_of_isEquivalenceOn_dqc` (Corollary 1.4, Lemma 6.1).
+Corollary 9.4 (`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`) is
+used by name.
 
 ## Non-vacuity
 
@@ -76,68 +77,48 @@ def AreFourierMukaiPartners {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁
 section Partners
 
 variable
-  (h312 : Properness.PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
-  (h08IKp : Properness.Tag08IKInput B S hS)
-  (hle : TensorIsLEInput B S hS)
-  (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
-  (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
-  (hft : Properness.CoherentFiniteTypeInput B S hS)
-  (hIN : Tag08INInput B S hS)
-  (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
-  (hTS : Mates.TorIndependentSymmInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u}))
   {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
-include h312 h08IKp
-  hle hpt hN h08GK hps hft hIN
-  h08IR hTF hTS in
 /-- **Corollary 12.5 (1), "in particular"** (`cor:FM_partners_detects_surjectivity`): in
 Setup 2.20 (`t : T ⟶ S'` a morphism of Noetherian algebraic spaces, `f_i : Y_i ⟶ S'` proper
 flat), if `Y₁` and `Y₂` are Fourier–Mukai `S'`-partners, then `Y₁ ×_{S'} T` and `Y₂ ×_{S'} T` are
 Fourier–Mukai `T`-partners; the kernel is `L(t')^*K`.
 
-From Remark 2.7 for `D_qc` (`isRelPerfOver_of_isEquivalenceOn_dqc`: Corollary 1.4, `h14`, and Lemma
-6.1, `h61`), Proposition 10.12 (`h1012`), Theorem 10.13 (`h1013`), Corollary 12.4 (`h124`) and
-Corollary 9.4 (`h94`); module docstring. -/
-theorem areFourierMukaiPartners_baseChange (h14 : RelativelyPerfectIffPreservesStatement B S hS)
-    (h61 : ExistsIsGEIffHomShiftEqZeroStatement B S hS)
+From Remark 2.7 for `D_qc` (`isRelPerfOver_of_isEquivalenceOn_dqc`: Corollary 1.4 and Lemma
+6.1), Proposition 10.12 (`h1012`), Theorem 10.13 (`h1013`), Corollary 12.4 (`h124`) and
+Corollary 9.4 (`rightAdjointPreservesDbCoh_unconditional`, used by name); module docstring. -/
+theorem areFourierMukaiPartners_baseChange
     (hpush : ProperPushforwardMinusCohInput B S hS)
     (h1012 : AscentDbCohQuasiAffineStatement B S hS) (h1013 : DescentAscentTFAEStatement B S hS)
     (h124 : FMLociBaseChangeStatement B S hS)
-    (h94 : BaseChangeAdjoints.RightAdjointPreservesDbCohStatement B S hS)
     (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (h : AreFourierMukaiPartners f₁ f₂) :
     AreFourierMukaiPartners (pullback.snd f₁ t) (pullback.snd f₂ t) := by
   obtain ⟨K, hK, hKe⟩ := h
-  have hY₁ := isNoetherianSpace_of_isProperHom hN hZ f₁ hS' hf₁
-  have hY₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
-  have hW := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
+  have hY₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
+  have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
+  have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   -- Remark 2.7: `K` is relatively perfect over each `Y_i`
-  obtain ⟨h1, h2⟩ := isRelPerfOver_of_isEquivalenceOn_dqc h14 h61 hpush
-    h08IKp hle hpt hN hZ f₁ f₂ hS' hf₁ hf₂
-    (Properness.dminusCoh_of_isPseudoCoherent h08IKp hZ hW hK.1.2 hK.2) hKe
+  obtain ⟨h1, h2⟩ := isRelPerfOver_of_isEquivalenceOn_dqc hpush
+    hZ f₁ f₂ hS' hf₁ hf₂
+    (Properness.dminusCoh_of_isPseudoCoherent hZ hW hK.1.2 hK.2) hKe
   -- `Φ_K` is an equivalence on `D^b_coh` (Lemma 10.9)
   have hL := tfae_fFOrEquivOn_dqc_dbCoh_perf_core
-      h312
-    h08IKp hle hpt hN h08GK hps hft hIN
-    hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hfl₁ hf₂ hfl₂ hK.1.2 hK.2 h1 h2
+    hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ hK.1.2 hK.2 h1 h2
   have hKb : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) :=
-    ((hL.2.2 h94).out 1 2).1 hKe
+    (hL.2.2.out 1 2).1 hKe
   -- so is `Φ_{L(t')^*K}` (Corollary 12.5 (1))
   have hKtb : IsEquivalenceOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K) :=
     (fFOrEquivOn_dbCoh_baseChange_and_surjective_descent
-        h312
-      h08IKp hle hpt hN h08GK hps hft hIN
-      h08IR hTF hTS hZ f₁ f₂ t h1012
-      h1013 h124 hS' hT hf₁ hfl₁ hf₂ hfl₂ hK.1.2 hK.2 h1 h2 true (fun _ => h94)).1 hKb
+      hZ f₁ f₂ t h1012
+      h1013 h124 hS' hT hf₁ hfl₁ hf₂ hfl₂ hK.1.2 hK.2 h1 h2 true).1 hKb
   -- `L(t')^*K` over `T` satisfies the hypotheses of Lemma 10.9 (Corollary 6.18)
-  have hKt₁ := isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace h08IR hIN hZ
-      hTF hTS
-    hN f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ h1
-  have hKt₂ := isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace h08IR hIN hZ
-      hTF hTS
-    hN f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ h2
+  have hKt₁ := isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ
+    f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ h1
+  have hKt₂ := isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace hZ
+    f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ h2
   have hKtq : Dqc _ (baseChangeKernel f₁ f₂ t K) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (cubeMap f₁
     f₂ t) K hK.1.2
@@ -145,13 +126,10 @@ theorem areFourierMukaiPartners_baseChange (h14 : RelativelyPerfectIffPreservesS
     AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback (cubeMap f₁ f₂ t) K
       hK.2
   have hLT := tfae_fFOrEquivOn_dqc_dbCoh_perf_core
-      h312
-    h08IKp hle hpt hN h08GK hps hft hIN
     hZ (pullback.snd f₁ t) (pullback.snd f₂ t) hT
-    (isNoetherianSpace_of_isProperHom hN hZ _ hT (isProperHom_snd hf₁))
-    (isNoetherianSpace_of_isProperHom hN hZ _ hT (isProperHom_snd hf₂)) (isProperHom_snd hf₁)
-    (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t) hfl₁) (isProperHom_snd hf₂)
-    (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₂ t) hfl₂) hKtq hKtpc hKt₁ hKt₂
+    (isNoetherianSpace_of_isProperHom hZ _ hT (isProperHom_snd hf₁))
+    (isNoetherianSpace_of_isProperHom hZ _ hT (isProperHom_snd hf₂)) (isProperHom_snd hf₁)
+    (isProperHom_snd hf₂) hKtq hKtpc hKt₁ hKt₂
   exact ⟨baseChangeKernel f₁ f₂ t K, ⟨RelPerfect.dbqc_of_isRelativelyPerfect _ hKt₁, hKtpc⟩,
       hLT.2.1 hKtb⟩
 

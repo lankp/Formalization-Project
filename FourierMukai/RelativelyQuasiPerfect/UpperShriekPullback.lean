@@ -69,9 +69,9 @@ AxiomMath theorems only, as tagged inputs already in the tree: those of Lemma 5.
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`,
 `AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`BaseChange.Tag08INInput`, `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`). The
-dévissage is an AxiomMath theorem of the `FourierMukaiSpaces` closure
-(`scripts/axiommath/spaces-imports.txt`).
+`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`,
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`). The dévissage is an AxiomMath
+theorem of the `FourierMukaiSpaces` closure (`scripts/axiommath/spaces-imports.txt`).
 
 ## Non-vacuity
 
@@ -189,8 +189,6 @@ end TensorQc
 
 section Canonical
 
-variable
-  (h08IN : BaseChange.Tag08INInput B S hS)
 variable {hZ} {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
   {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q) (E : (Dqc Y).FullSubcategory)
 
@@ -236,9 +234,9 @@ theorem isIso_tensorComparisonQcNatTrans_of_generator (G : (Dqc X).FullSubcatego
       (tensorQc G ⋙ upperTimes f hf ⋙ qcHom adjY E)]
     (P : (Dqc X).FullSubcategory) (hPc : IsCompactObject.{u} P)
     (hgen : (ObjectProperty.singleton P).IsWeakTriangulatedGenerator)
-    (hτ : ∀ n : ℤ, IsIso ((tensorComparisonQcNatTrans h08IN f
+    (hτ : ∀ n : ℤ, IsIso ((tensorComparisonQcNatTrans f
       hf adjY E G).app (P⟦n⟧))) :
-    IsIso (tensorComparisonQcNatTrans h08IN f hf adjY E
+    IsIso (tensorComparisonQcNatTrans f hf adjY E
       G) := by
   let := rhomUpperCommShift f hf adjY E
   have := rhomUpper_isTriangulated f hf adjY E
@@ -250,10 +248,10 @@ theorem isIso_tensorComparisonQcNatTrans_of_generator (G : (Dqc X).FullSubcatego
         IsZero K := by
     rw [heq]
     exact hgen
-  have : ∀ K, IsIso ((tensorComparisonQcNatTrans h08IN f
+  have : ∀ K, IsIso ((tensorComparisonQcNatTrans f
       hf adjY E G).app K) := fun K =>
     StacksDraft.CompactDevissage.isIso_app_of_isCompactlyGenerated_of_forall_shift_of_locallySmall
-      (tensorComparisonQcNatTrans h08IN f hf adjY E G)
+      (tensorComparisonQcNatTrans f hf adjY E G)
       (fun _ : PUnit.{u + 1} => P) (fun _ => hPc) hgen' (fun _ n => hτ n) K
   exact NatIso.isIso_of_isIso_app _
 
@@ -266,9 +264,6 @@ end Canonical
 section Main
 
 open RelativeFM.Spaces.BoxGeneration RelativeFM.Spaces.Supported RelativeWeakApprox
-
-variable
-  (h08IN : BaseChange.Tag08INInput B S hS)
 
 set_option maxRecDepth 8000 in
 variable {hZ} in
@@ -285,7 +280,7 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect {Y X : AlgebraicSpace
     (hXqc : IsQuasiCompactSpace B S hS X.1) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory}
     (adjY : (Dqc Y).ι ⊣ Q) {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj) (G : (Dqc X).FullSubcategory) :
-    IsIso (tensorComparisonQcNatTrans h08IN f hf adjY E
+    IsIso (tensorComparisonQcNatTrans f hf adjY E
       G) := by
   have := Dqc_isTriangulated X
   have := Dqc_isTriangulated Y
@@ -330,16 +325,16 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect {Y X : AlgebraicSpace
           (((Dqc X).ι.commShiftIso n).hom.app P' ≫ g) := by
           rw [← Category.assoc, Iso.inv_hom_id_app, Category.id_comp]
       _ = 0 := by rw [h, comp_zero]
-  have hτ : ∀ n : ℤ, IsIso ((tensorComparisonQcNatTrans h08IN f
+  have hτ : ∀ n : ℤ, IsIso ((tensorComparisonQcNatTrans f
       hf adjY E G).app (P'⟦n⟧)) := by
     intro n
     have hc : SumUniverse.IsCompactAb.{u} (P'⟦n⟧) := sumUniverse_isCompactAb_shift
       ((Stacks.isCompactObject_iff_sumUniverse_isCompactAb P').1 hP.1) n
     have hp : Perf X (P'⟦n⟧).obj := (isCompactAb_iff_perf hXqc hf.tgtQs (P'⟦n⟧)).1 hc
-    exact isIso_tensorComparisonQc_of_perf h08IN f hf
+    exact isIso_tensorComparisonQc_of_perf f hf
         adjY E G
       (P'⟦n⟧) hp
-  exact isIso_tensorComparisonQcNatTrans_of_generator h08IN
+  exact isIso_tensorComparisonQcNatTrans_of_generator
     f hf adjY E G P' hP.1 ((Stacks.isWeakTriangulatedGenerator_singleton_iff P').2 hpaper) hτ
 
 end Main

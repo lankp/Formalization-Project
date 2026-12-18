@@ -27,8 +27,9 @@ The other inputs used by `FourierMukai/RelativelyQuasiPerfect/` are already in t
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` (`results/STACKS_POLICY.md`),
 `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward` (AxiomMath),
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`
-(`FourierMukai/AlgebraicSpace/DqcFunctors.lean`), `BaseChange.Tag08INInput` (the projection formula,
-`FourierMukai/BaseChange/Inputs.lean`) and,,
+(`FourierMukai/AlgebraicSpace/DqcFunctors.lean`),
+`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap` (the projection formula,
+`FourierMukai/BaseChange/ComparisonMaps.lean`) and,,
 `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
 `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
 `AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`,

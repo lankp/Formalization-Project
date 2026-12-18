@@ -36,7 +36,7 @@ is the Lean proof.  The residue field morphism exists because quasi-separated (h
 algebraic spaces are decent (AxiomMath's `isDecentSpace_of_isAbsolutelyQuasiSeparated`, Stacks 03JX,
 condition (4) of 03JV).
 
-Input: `Mates.TorIndependentOfFlatInput`, as for Lemma 6.10.
+Input: `AlgebraicGeometry.Space.torIndependent_of_isFlat_left`, as for Lemma 6.10.
 
 ## Tags
 
@@ -81,10 +81,10 @@ of a point, each face of the cube of `t` is a tor-independent square, in the ord
 `CubeFacesTorIndependent`.  Lemma 6.10 at `t`. -/
 @[paper GL26 "lem:residue_cube_tor_independent" "without S Noetherian and f_i proper"]
 theorem isTorIndependentSquare_representativeCube
-    (htor : Mates.TorIndependentOfFlatInput B S hS) (hf₁ : IsFlatHom f₁) (hf₂ : IsFlatHom f₂)
+    (hf₁ : IsFlatHom f₁) (hf₂ : IsFlatHom f₂)
     (x : Representative S') :
     CubeFacesTorIndependent f₁ f₂ x :=
-  isTorIndependentSquare_cube_faces_of_isFlatHom htor hf₁ hf₂ x.hom
+  isTorIndependentSquare_cube_faces_of_isFlatHom hf₁ hf₂ x.hom
 
 /-! ### The residue field morphism `t_p` -/
 
@@ -116,13 +116,13 @@ face of the cube obtained by base change along `t_p` is a tor-independent square
 for the cube obtained by base change along any representative `Spec k ⟶ S'` of `p`.  A special
 case of Lemma 6.10. -/
 @[paper GL26 "lem:residue_cube_tor_independent"]
-theorem isTorIndependentSquare_residueCube (htor : Mates.TorIndependentOfFlatInput B S hS)
+theorem isTorIndependentSquare_residueCube
     (hZ : B.Contains (⊤_ Scheme.{u})) (hS' : IsNoetherianSpace hZ S')
     (_hf₁ : IsProperHom f₁) (_hf₂ : IsProperHom f₂) (hfl₁ : IsFlatHom f₁) (hfl₂ : IsFlatHom f₂)
     (p : Pts S') :
     CubeFacesTorIndependent f₁ f₂ (residueRepresentative hZ hS'.2.1 p) ∧
       ∀ x : Representative S', x.Represents p → CubeFacesTorIndependent f₁ f₂ x :=
-  ⟨isTorIndependentSquare_representativeCube f₁ f₂ htor hfl₁ hfl₂ _,
-    fun x _ => isTorIndependentSquare_representativeCube f₁ f₂ htor hfl₁ hfl₂ x⟩
+  ⟨isTorIndependentSquare_representativeCube f₁ f₂ hfl₁ hfl₂ _,
+    fun x _ => isTorIndependentSquare_representativeCube f₁ f₂ hfl₁ hfl₂ x⟩
 
 end RelativeFM.Spaces.Locus

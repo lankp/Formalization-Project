@@ -275,7 +275,7 @@ denote a constant of `AlgebraicGeometry.Space` as well.
 
 | AxiomMath declaration | file, tag | what it is | verdict |
 |---|---|---|---|
-| `Stacks.Homology.mapHomotopyCategoryIso` | `StacksFrontier/Algebra/Homology/HomotopyCategory/ExactFunctorHomology.lean`, untagged | For additive functors `F G : A ⥤ B` and `e : F ≅ G`: the isomorphism `F.mapHomotopyCategory c ≅ G.mapHomotopyCategory c` with `hom := NatTrans.mapHomotopyCategory e.hom c`, `inv := NatTrans.mapHomotopyCategory e.inv c` (Mathlib). No Stacks definition; the notion is the isomorphism `K(F) ≅ K(G)` induced termwise by `e`. | **faithful**: the canonical termwise isomorphism; the library uses it to compare derived pullbacks built from isomorphic module pullbacks (`FourierMukai/BaseChange/Inputs.lean`, `FourierMukai/Mates/Delta.lean`). |
+| `Stacks.Homology.mapHomotopyCategoryIso` | `StacksFrontier/Algebra/Homology/HomotopyCategory/ExactFunctorHomology.lean`, untagged | For additive functors `F G : A ⥤ B` and `e : F ≅ G`: the isomorphism `F.mapHomotopyCategory c ≅ G.mapHomotopyCategory c` with `hom := NatTrans.mapHomotopyCategory e.hom c`, `inv := NatTrans.mapHomotopyCategory e.inv c` (Mathlib). No Stacks definition; the notion is the isomorphism `K(F) ≅ K(G)` induced termwise by `e`. | **faithful**: the canonical termwise isomorphism; the library uses it to compare derived pullbacks built from isomorphic module pullbacks (`FourierMukai/BaseChange/ComparisonMaps.lean`, `FourierMukai/Mates/Delta.lean`). |
 
 ### B.6 `StacksFrontier/AlgebraicGeometry/Constructions/`
 

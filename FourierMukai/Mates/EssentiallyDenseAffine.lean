@@ -330,7 +330,7 @@ theorem affineLipman_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : BigF
       (ObjectProperty.homMk (yoneda.map (𝟙 T₀)) :
         Space.representedSpace T₀ ⟶ Space.representedSpace T₀) := by
     rw [hp]
-    exact torIndependentOfFlat B S hS _ _
+    exact torIndependent_of_isFlat_left _ _
       (isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS (𝟙 (Space.representedSpace T₀).1)))
   have hθ := isIso_theta_of_torIndep_unconditional (hZ := hZ)
     (p := (ObjectProperty.homMk (ObjectProperty.homMk (yoneda.map (𝟙 T₀))) :

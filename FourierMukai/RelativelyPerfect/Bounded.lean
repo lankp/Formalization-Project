@@ -2,7 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.BaseChange.Inputs
+import FourierMukai.BaseChange.ComparisonMaps
 import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
 import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
 import FourierMukai.Statements.Notions

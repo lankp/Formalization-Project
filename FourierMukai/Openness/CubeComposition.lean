@@ -125,7 +125,7 @@ theorem fFOrEquivOn_dbCoh_fibreTransform_comp_iff
       FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ (s ≫ t) K) :=
   fFOrEquivOn_fibreTransform_comp_iff f₁ f₂ t s equiv (fun X => DbCoh X)
     (fun _ => ⟨fun e h =>
-      ⟨Perfectness.dbqc_of_iso e h.1, Properness.isPseudoCoherent_of_iso e h.2⟩⟩)
+      ⟨Perfectness.dbqc_of_iso e h.1, isPseudoCoherent_of_iso e h.2⟩⟩)
     (fun e _ hE => dbCoh_pull_iso e hE) K
 
 /-- The fibre transform only depends on the morphism `t` through its value. -/

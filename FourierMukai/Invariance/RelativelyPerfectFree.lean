@@ -21,7 +21,8 @@ Statements.IsRelPerfOverOfIsEquivalenceOnStatement`, GL26's argument: `Φ_K : D_
 exact and preserves coproducts (it is a left adjoint, `BaseChangeAdjoints.transformAdj`), so by
 Remark 2.6 (`h26`) an equivalence on any of `D_qc`, `D^-_coh`, `D^b_coh` or `Perf` is an equivalence
 on all four; in particular `Φ_K(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)` and `Φ_K(Perf(Y₁)) ⊆ Perf(Y₂)`, and
-Corollary 1.4 (`h14`) gives that `K` is relatively perfect over each `Y_i`.
+Corollary 1.4 (`Dbcoh.isRelativelyPerfect_iff_transformOver_preserves`) gives that `K` is
+relatively perfect over each `Y_i`.
 
 ## Rendering
 
@@ -31,9 +32,9 @@ Corollary 1.4 (`h14`) gives that `K` is relatively perfect over each `Y_i`.
 
 ## Assumptions
 
-Premises: `h26` (GL26 Remark 2.6, `Equivalences.isEquivalenceOn_tfae`) and `h14` (GL26 Corollary
-1.4).  The remaining hypotheses are the tagged AxiomMath inputs of
-`BaseChangeAdjoints.transformAdj`.
+Premise: `h26` (GL26 Remark 2.6, `Equivalences.isEquivalenceOn_tfae`).  GL26 Corollary 1.4
+(`Dbcoh.isRelativelyPerfect_iff_transformOver_preserves`) is used by name.  The remaining
+hypotheses are the tagged AxiomMath inputs of `BaseChangeAdjoints.transformAdj`.
 -/
 
 noncomputable section
@@ -51,6 +52,8 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
+  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -67,7 +70,6 @@ and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, `Φ_K` induces an equivalence on `D_qc` 
 `D_qc` (`transformAdj`), so Remark 2.6 applies to it. -/
 theorem isEquivalenceOn_transformOver_tfae
     (h26 : IsEquivalenceOnTFAEStatement (B := B) (S := S) (hS := hS))
-    (hN : ProperNoetherianInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hY₁ : IsNoetherianSpace hZ Y₁) (hY₂ : IsNoetherianSpace hZ Y₂) (hf₁ : IsProperHom f₁)
@@ -76,7 +78,7 @@ theorem isEquivalenceOn_transformOver_tfae
       IsEquivalenceOn (DminusCoh Y₁) (DminusCoh Y₂) (transformOver f₁ f₂ K),
       IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K),
       IsEquivalenceOn (Perf Y₁) (Perf Y₂) (transformOver f₁ f₂ K)] := by
-  have hW := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
+  have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   have := Dqc_isTriangulated Y₁
   have := Dqc_isTriangulated Y₂
   have := Dqc_isTriangulated (pullback f₁ f₂)
@@ -109,19 +111,18 @@ theorem isEquivalenceOn_transformOver_tfae
   tfae_finish
 
 /-- **Remark 2.7** (`rem:rel_perfect_is_free`), from Remark 2.6 (`h26`) and Corollary 1.4
-(`h14`): for `f_i : Y_i ⟶ S'` proper morphisms of Noetherian algebraic spaces and
-`K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, if `Φ_K` induces an equivalence on `D_qc`, `D^-_coh`, `D^b_coh` or
-`Perf`, then `K` is relatively perfect over each `Y_i`.  GL26's argument: `Φ_K` is an exact left
+(`Dbcoh.isRelativelyPerfect_iff_transformOver_preserves`): for `f_i : Y_i ⟶ S'` proper morphisms
+of Noetherian algebraic spaces and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, if `Φ_K` induces an equivalence on
+`D_qc`, `D^-_coh`, `D^b_coh` or `Perf`, then `K` is relatively perfect over each `Y_i`.  GL26's
+argument: `Φ_K` is an exact left
 adjoint on `D_qc`, so by Remark 2.6 it induces an equivalence on `D^b_coh` and on `Perf`
 (`isEquivalenceOn_transformOver_tfae`), and Corollary 1.4 applies. -/
 theorem isRelPerfOver_of_isEquivalenceOn (h26 : IsEquivalenceOnTFAEStatement (B := B) (S := S) (hS
     := hS))
-    (h14 : RelativelyPerfectIffPreservesStatement B S hS)
-    (hN : ProperNoetherianInput B S hS)
     :
     IsRelPerfOverOfIsEquivalenceOnStatement (B := B) (S := S) (hS := hS) := by
   intro hZ S' Y₁ Y₂ f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hK h
-  have ht := isEquivalenceOn_transformOver_tfae h26 hN hZ f₁ f₂ hY₁ hY₂ hf₁ hf₂ hK
+  have ht := isEquivalenceOn_transformOver_tfae h26 hZ f₁ f₂ hY₁ hY₂ hf₁ hf₂ hK
   have hq : IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K) := by
     rcases h with h | h | h | h
     · exact h
@@ -130,7 +131,8 @@ theorem isRelPerfOver_of_isEquivalenceOn (h26 : IsEquivalenceOnTFAEStatement (B 
     · exact (ht.out 1 4).2 h
   have hb : IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) := (ht.out 1 3).1 hq
   have hp : IsEquivalenceOn (Perf Y₁) (Perf Y₂) (transformOver f₁ f₂ K) := (ht.out 1 4).1 hq
-  obtain ⟨h14a, h14b⟩ := h14 hZ f₁ f₂ hS' hf₁ hf₂ K hK
+  obtain ⟨h14a, h14b⟩ := Spaces.Dbcoh.isRelativelyPerfect_iff_transformOver_preserves hZ f₁ f₂ hS'
+      hf₁ hf₂ K hK
   exact ⟨h14a.2 hb.1, h14b.2 hp.1⟩
 
 end RelativeFM.Spaces.Equivalences

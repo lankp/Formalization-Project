@@ -23,7 +23,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 obtained by composing the results of `FourierMukai/Openness/` and `FourierMukai/Equivalence/`:
 
 * Proposition 10.11 (1) from Lemma 9.2 and Corollary 9.4
-  (`DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat_of_rightAdjoint_dbCoh`), hence Lemma 12.2
+  (`DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat`), hence Lemma 12.2
   (`fFOrEquivOn_fibreTransform_iff_of_point_eq_of_descent`)
   and Corollary 12.4 (`preimage_fmLocus_eq_and_preimage_FMLocus_eq_of_representativeIndependence`);
 * Theorem 12.3 (`isOpen_FMLocus_and_isOpen_fmLocus`);
@@ -34,12 +34,16 @@ obtained by composing the results of `FourierMukai/Openness/` and `FourierMukai/
 
 ## Premises
 
-**GL26 Lemma 9.2** (`h92`, `BaseChangeAdjoints.RelativeDualBaseChangeStatement`) is
-`BaseChangeAdjoints.isIso_relativeDualBaseChange_of_pullbackCompactGenerator`, from Lemma A.7 and
-Lemma 5.7.  The other premises are GL26
-results proved in `FourierMukaiSpaces` or in `FourierMukaiFull`: Lemma 3.2
-(`h32`), Proposition 3.12 (`h312`, `h312c`), Lemma 6.1 (`h61`), Proposition 6.2
-(`h62`), Lemma 6.7 (`h67`), Corollary 1.4 (`h14`) and Corollary 9.4 (`h94`).  The remaining
+**GL26 Lemma 9.2** is `BaseChangeAdjoints.isIso_relativeDualBaseChange`, from Lemma A.7 and
+Lemma 5.7, and **GL26 Corollary 9.4** is
+`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`; both are used by
+name.  The premise Lemma 6.7 (`h67`) is a GL26 result proved in `FourierMukaiFull`.  GL26 Lemma 3.2
+(`Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`), Lemma 6.1
+(`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`), Proposition 6.2
+(`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Corollary 1.4
+(`Dbcoh.isRelativelyPerfect_iff_transformOver_preserves`) and Proposition 3.12
+(`SpacesVerified.perf_of_tensorPointBounded`,
+`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`) are used directly.  The remaining
 hypotheses are tagged AxiomMath inputs.
 
 No statement is changed: the three theorems prove the `def …Statement` of
@@ -66,78 +70,34 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable
-  (hIN : Tag08INInput B S hS) (hN : ProperNoetherianInput B S hS)
-  (hF : FlatBaseChangeInput B S hS) (hA : CompIsoAgreeInput B S hS)
-  (h08IR : Mates.Tag08IRInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
-  (hTS : Mates.TorIndependentSymmInput B S hS)
-  (h08IKp : Properness.Tag08IKInput B S hS)
-  (h62 : Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS))
-  (h92 : BaseChangeAdjoints.RelativeDualBaseChangeStatement (B := B) (S := S) (hS := hS))
-  (h312 : Properness.PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
-  (hle : TensorIsLEInput B S hS)
-  (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
-  (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
-  (hft : Properness.CoherentFiniteTypeInput B S hS)
-  (h94 : BaseChangeAdjoints.RightAdjointPreservesDbCohStatement B S hS)
-  (h312c : PerfOfFibreBoundedSomeClosedStatement B S hS)
   (h67 : Locus.PerfectLocusIsOpenStatement B S hS)
-  (h14 : RelativelyPerfectIffPreservesStatement B S hS)
-  (h61 : ExistsIsGEIffHomShiftEqZeroStatement B S hS)
   (hpush : ProperPushforwardMinusCohInput B S hS)
 
-include hIN hN
-  hF hA h08IR hTF hTS h08IKp h62 h92 h312
-  hle hpt h08GK hps hft h94 in
-/-- **Lemma 12.2** (`lem:independence_for_rep_with_ff_or_eq`) from Lemma 9.2 (`h92`) and
-Corollary 9.4 (`h94`): `fFOrEquivOn_fibreTransform_iff_of_point_eq_of_descent` with Proposition
+/-- **Lemma 12.2** (`lem:independence_for_rep_with_ff_or_eq`) from Lemma 9.2 and Corollary 9.4,
+used by name: `fFOrEquivOn_fibreTransform_iff_of_point_eq_of_descent` with Proposition
 10.11 (1) given by
-`DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat_of_rightAdjoint_dbCoh`. -/
+`DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat`. -/
 theorem fFOrEquivOn_fibreTransform_iff_of_point_eq_of_relativeDualBaseChange :
     FibreRepresentativeIndependenceStatement B S hS :=
   fFOrEquivOn_fibreTransform_iff_of_point_eq_of_descent
-    (h312 := h312) (h08IKp := h08IKp)
-    (hle := hle) (hpt := hpt) (hN := hN) (h08GK := h08GK) (hps := hps) (hft := hft)
-    (hIN := hIN)
-    (hF := hF) (hA := hA) (h08IR := h08IR) (hTF := hTF) (hTS := hTS)
-    (descent_dbCoh_quasiAffine_faithfullyFlat_of_rightAdjoint_dbCoh
-      hIN hN hF hA h08IR hTF hTS
-      h08IKp h62 h92 h312 hle hpt h08GK hps hft
-      h94) h94
+    descent_dbCoh_quasiAffine_faithfullyFlat
 
-include hIN hN
-  hF hA h08IR hTF hTS h08IKp h62 h92 h312
-  hle hpt h08GK hps hft h94 h312c
-  h67 h14 h61 hpush in
-/-- **Theorem 12.9** (`thm:fm_locus_weak_approx`) from Lemma 9.2 (`h92`):
+include h67 hpush in
+/-- **Theorem 12.9** (`thm:fm_locus_weak_approx`) from Lemma 9.2:
 `isOpen_FMLocus_and_preimage_FMLocus_eq_of_relPerfCase` with
 Lemma 12.2 (`fFOrEquivOn_fibreTransform_iff_of_point_eq_of_relativeDualBaseChange`) and Theorem 12.3
 (`isOpen_FMLocus_and_isOpen_fmLocus`).  The other premises
 are GL26 results proved in the repository (module docstring). -/
 theorem isOpen_FMLocus_and_preimage_FMLocus_eq_of_relativeDualBaseChange :
     FMLocusIsOpenAndBaseChangeStatement B S hS :=
-  isOpen_FMLocus_and_preimage_FMLocus_eq_of_relPerfCase (h312 := h312) (h312c := h312c) (h62 := h62)
+  isOpen_FMLocus_and_preimage_FMLocus_eq_of_relPerfCase
       (h67 := h67)
-    (h08IK := h08IKp) (h08GK := h08GK) (hps := hps) (hft := hft) (hpct := hpt)
-    (h08IN := hIN)
-    (hF := hF)
-    (hN := hN)
-    (h08IR := h08IR) (htor := hTF) (hsymm := hTS)
-    (h14 := h14) (h61 := h61) (hpush := hpush)
-    (hle := hle)
-    (fFOrEquivOn_fibreTransform_iff_of_point_eq_of_relativeDualBaseChange
-      hIN hN hF hA h08IR hTF hTS h08IKp
-      h62 h92 h312 hle hpt h08GK hps hft
-      h94)
-    (isOpen_FMLocus_and_isOpen_fmLocus
-      hIN hN hF hA h08IR hTF hTS h08IKp h62 h92 h312 hpt
-      h08GK hps hft h94
-      hle)
+    (hpush := hpush)
+    fFOrEquivOn_fibreTransform_iff_of_point_eq_of_relativeDualBaseChange
+    isOpen_FMLocus_and_isOpen_fmLocus
 
-include hIN hN
-  hF hA h08IR hTF hTS h08IKp h62 h92 h312
-  hle hpt h08GK hps hft h94 h312c
-  h67 h14 h61 hpush in
-/-- **Theorem 1.2** (`thm:fm_locus`) from Lemma 9.2 (`h92`): for proper flat morphisms
+include h67 hpush in
+/-- **Theorem 1.2** (`thm:fm_locus`) from Lemma 9.2: for proper flat morphisms
 `f_i : Y_i ⟶ S'` of Noetherian algebraic spaces and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`, `FM(K)` is open
 in `|S'|` and commutes with arbitrary Noetherian base change; if `K` is relatively perfect over
 each `Y_i`, the same holds for `fm(K)`.
@@ -145,23 +105,15 @@ each `Y_i`, the same holds for `fm(K)`.
 (`isOpen_FMLocus_and_preimage_FMLocus_eq_of_relativeDualBaseChange`), Theorem 12.3
 (`isOpen_FMLocus_and_isOpen_fmLocus`) and Corollary 12.4
 (`preimage_fmLocus_eq_and_preimage_FMLocus_eq_of_representativeIndependence`).  Lemma 9.2 is
-`BaseChangeAdjoints.isIso_relativeDualBaseChange_of_pullbackCompactGenerator`, from Lemma A.7 and
-Lemma 5.7 (module docstring). -/
+`BaseChangeAdjoints.isIso_relativeDualBaseChange`, from Lemma A.7 and Lemma 5.7 (module
+docstring). -/
 theorem isOpen_FMLocus_fmLocus_and_preimage_eq_of_relativeDualBaseChange :
     FMLociIsOpenAndBaseChangeStatement B S hS :=
   isOpen_FMLocus_fmLocus_and_preimage_eq_of_isOpen_of_preimage_eq
     (isOpen_FMLocus_and_preimage_FMLocus_eq_of_relativeDualBaseChange
-      hIN hN hF hA h08IR hTF hTS h08IKp
-      h62 h92 h312 hle hpt h08GK hps hft
-      h94 h312c h67 h14 h61 hpush)
-    (isOpen_FMLocus_and_isOpen_fmLocus
-      hIN hN hF hA h08IR hTF hTS h08IKp h62 h92 h312 hpt
-      h08GK hps hft h94
-      hle)
+      h67 hpush)
+    isOpen_FMLocus_and_isOpen_fmLocus
     (preimage_fmLocus_eq_and_preimage_FMLocus_eq_of_representativeIndependence
-      (fFOrEquivOn_fibreTransform_iff_of_point_eq_of_relativeDualBaseChange
-        hIN hN hF hA h08IR hTF hTS h08IKp
-        h62 h92 h312 hle hpt h08GK hps hft
-        h94))
+      fFOrEquivOn_fibreTransform_iff_of_point_eq_of_relativeDualBaseChange)
 
 end RelativeFM.Spaces.Openness

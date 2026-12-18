@@ -25,16 +25,13 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.Spaces.Affine.exists_satisfiesPaperWA_dqcSupported_int
 #check @RelativeFM.SpacesVerified.dqcZ_compactlyGenerated_unconditional
 #check @RelativeFM.Spaces.Supported.dqcZ_compactlyGenerated_nonVacuity
-#check @RelativeFM.SpacesVerified.compIsoAgree
-#check @RelativeFM.SpacesVerified.flatBaseChange
-#check @RelativeFM.SpacesVerified.tag08IN
-#check @RelativeFM.SpacesVerified.isIso_alpha_app_of_isFlat_unconditional
-#check @RelativeFM.SpacesVerified.isIso_beta_app_of_flatBaseChangeLeftQc_unconditional
+#check @RelativeFM.Spaces.BaseChange.isIso_alpha_app_of_isFlat
+#check @RelativeFM.Spaces.BaseChange.isIso_beta_app_of_flatBaseChangeLeftQc
 #check @RelativeFM.SpacesVerified.flatBaseChangePulled
 #check @RelativeFM.SpacesVerified.flatBaseChangeLeftQc_of_isFlat
-#check @RelativeFM.SpacesVerified.isIso_beta_app_of_isFlat_unconditional
+#check @RelativeFM.SpacesVerified.isIso_beta_app_of_isFlat
 #check @RelativeFM.SpacesVerified.isIso_beta_app_of_qcqs
-#check @RelativeFM.SpacesVerified.isIso_beta_app_of_isFlat_unconditional_nonVacuity
+#check @RelativeFM.SpacesVerified.isIso_beta_app_of_isFlat_nonVacuity
 #check @RelativeFM.Spaces.BaseChange.isIso_alpha_app_id
 #check @RelativeFM.Spaces.BaseChange.isIso_beta_app_id
 #check @RelativeFM.Spaces.LP26.exists_hom_obj_shift_eq_zero_of_isCompactObject
@@ -97,7 +94,7 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_factorization
 #check @RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom
 #check @RelativeFM.Spaces.Conservative.nonVacuity_faithfullyFlat
-#check @RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_nonVacuity
+#check @RelativeFM.Spaces.Conservative.nonVacuity_isZero_of_isZero_push_of_isQuasiAffineHom
 #check @RelativeFM.Spaces.Duality.nonempty_upperTimes_iso_upperShriek_of_isProperHom
 #check @RelativeFM.SpacesVerified.nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable_unconditional
 #check @RelativeFM.SpacesVerified.internalHomAdj_unconditional
@@ -119,28 +116,20 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.Spaces.QuasiPerfectRest.isZero_iff_isZero_push_tensorObj
 #check @RelativeFM.Spaces.QuasiPerfectRest.exists_isGE_upperShriek_obj
 #check @RelativeFM.SpacesVerified.isQuasiPerfect_snd_iff_perf_transformOver_obj_unconditional
-#check @RelativeFM.SpacesVerified.isRelativelyPerfect_of_transformOver_preserves_dbCoh_of_isRelativelyPerfectTFAE
+#check @RelativeFM.Spaces.Dbcoh.isRelativelyPerfect_of_transformOver_preserves_dbCoh
 #check @RelativeFM.SpacesVerified.upperTimes_id_structureSheaf_coh
 #check @RelativeFM.SpacesVerified.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc_nonVacuity
-#check @RelativeFM.SpacesVerified.properness08IK
-#check @RelativeFM.SpacesVerified.properness08GK
-#check @RelativeFM.SpacesVerified.properFiniteTypeSupport
-#check @RelativeFM.SpacesVerified.coherentFiniteType
-#check @RelativeFM.SpacesVerified.perfectTensorPseudoCoherent
-#check @RelativeFM.SpacesVerified.isQuasiPerfect_of_isRelativelyPerfect_unconditional
-#check @RelativeFM.SpacesVerified.exists_isGE_iff_hom_shift_eq_zero_unconditional
-#check @RelativeFM.SpacesVerified.exists_isLE_iff_hom_shift_neg_eq_zero_unconditional
-#check @RelativeFM.SpacesVerified.isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect_unconditional
-#check @RelativeFM.SpacesVerified.properNoetherian
-#check @RelativeFM.SpacesVerified.tensorIsLE
-#check @RelativeFM.SpacesVerified.isTorIndependentSquare_cube_faces_of_isFlatHom_unconditional
-#check @RelativeFM.SpacesVerified.dbCohSupported_push_of_isProper_unconditional
+#check @RelativeFM.Spaces.Properness.isQuasiPerfect_of_isRelativelyPerfect
+#check @RelativeFM.Spaces.Properness.exists_isGE_iff_hom_shift_eq_zero
+#check @RelativeFM.Spaces.Properness.exists_isLE_iff_hom_shift_neg_eq_zero
+#check @RelativeFM.Spaces.Properness.isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect
+#check @RelativeFM.Spaces.Dbcoh.isTorIndependentSquare_cube_faces_of_isFlatHom
+#check @RelativeFM.Spaces.Dbcoh.dbCohSupported_push_of_isProper
 #check @RelativeFM.Spaces.Dbcoh.isRelPerfOver_and_isZero_fibreTransform_of_notMem
-#check @RelativeFM.SpacesVerified.transformOver_preserves_dbCoh_of_isRelativelyPerfect_unconditional
-#check @RelativeFM.SpacesVerified.pull_mem_dqc_supportedOn_preimage
-#check @RelativeFM.SpacesVerified.pull_mem_dqc_supportedOn_preimage_of_isClosed
-#check @RelativeFM.SpacesVerified.push_mem_dqc_supportedOn
-#check @RelativeFM.SpacesVerified.isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom_unconditional
+#check @RelativeFM.Spaces.Dbcoh.transformOver_preserves_dbCoh_of_isRelativelyPerfect
+#check @RelativeFM.Spaces.Supported.pull_mem_dqc_supportedOn_preimage
+#check @RelativeFM.Spaces.Supported.push_mem_dqc_supportedOn
+#check @RelativeFM.Spaces.Supported.isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom
 #check @RelativeFM.SpacesVerified.pec_of_isElementaryDistinguishedSquare_unconditional
 #check @RelativeFM.SpacesVerified.pec_of_qcqs_unconditional
 #check @RelativeFM.Spaces.BoxGeneration.isCompactGeneratorQc_boxObj
@@ -198,9 +187,6 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.SpacesVerified.Duality.isIso_upperTimesBaseChange_app_of_isAffine
 #check @RelativeFM.SpacesVerified.Duality.isIso_chi_and_isIso_sigma_of_perf_nonVacuity
 #check @RelativeFM.SpacesVerified.Duality.isIso_upperTimesBaseChange_app_nonVacuity
-#check @RelativeFM.SpacesVerified.tag08IR
-#check @RelativeFM.SpacesVerified.torIndependentOfFlat
-#check @RelativeFM.SpacesVerified.torIndependentSymm
 #check @RelativeFM.SpacesVerified.isIso_theta_of_torIndep_unconditional
 #check @RelativeFM.SpacesVerified.isIso_theta_of_isEtale_unconditional
 #check @RelativeFM.SpacesVerified.isIso_theta_of_isFlat_unconditional
@@ -236,7 +222,7 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.SpacesVerified.Lemma39.exists_dbCoh_pull_iff_forall_generalization_nonVacuity
 #check @RelativeFM.Spaces.Mates.pullMonoidal
 #check @RelativeFM.Spaces.Mates.pullQcMonoidal
-#check @RelativeFM.SpacesVerified.pullQcMonoidal_unconditional_δ_hom
+#check @RelativeFM.SpacesVerified.pullQcMonoidal_δ_hom
 #check @RelativeFM.Spaces.Mates.dqcRestriction_pull_isTriangulated
 #check @RelativeFM.Spaces.Mates.dqcRestriction_push_isTriangulated
 #check @RelativeFM.Spaces.Mates.dqcRestriction_adj_commShift
@@ -247,7 +233,7 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.Spaces.BaseChange.mateEquiv_alphaQc_eq_betaQc
 #check @RelativeFM.Spaces.BaseChange.counitSquare_alphaQc_betaQc
 #check @RelativeFM.Spaces.BaseChange.unitSquare_alphaQc_betaQc
-#check @RelativeFM.SpacesVerified.isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat_unconditional
+#check @RelativeFM.Spaces.BaseChange.isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat
 #check @RelativeFM.Spaces.BaseChange.isIso_alphaQc_betaQc_and_mateEquiv_eq_id
 #check @RelativeFM.SpacesVerified.Duality.isIso_upperTimesBaseChange_app_of_isOpenImmersion
 #check @RelativeFM.SpacesVerified.Duality.upperTimesBaseChange_open_nonVacuity
@@ -319,23 +305,20 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.Spaces.Coherence.dplusCoh_of_pull_chart
 #check @RelativeFM.Spaces.Coherence.dbCohH_of_pull_chart
 #check @RelativeFM.SpacesVerified.coherence_etaleLocal_nonVacuity
-#check @RelativeFM.SpacesVerified.Section6.perfOfTensorPointBoundedStatement_holds
-#check @RelativeFM.SpacesVerified.Section6.perfOfFibreBoundedSomeClosedStatement_holds
 #check @RelativeFM.Spaces.Dbcoh.isRelPerfOver_of_faithfullyFlat_baseChangeKernel
-#check @RelativeFM.SpacesVerified.Section6.fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom_unconditional
-#check @RelativeFM.SpacesVerified.Section6.isRelPerfOverFst_baseChangeKernel_quasiAffine_and_fibres_unconditional
-#check @RelativeFM.SpacesVerified.Section6.isRelPerfOverSnd_baseChangeKernel_quasiAffine_and_fibres_unconditional
-#check @RelativeFM.SpacesVerified.Section6.isRelPerfOverFst_iff_exists_faithfullyFlat_baseChangeKernel_unconditional
-#check @RelativeFM.SpacesVerified.Section6.isRelPerfOverSnd_iff_exists_faithfullyFlat_baseChangeKernel_unconditional
-#check @RelativeFM.SpacesVerified.Section6.transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect_unconditional
-#check @RelativeFM.SpacesVerified.closedPointResidue
-#check @RelativeFM.SpacesVerified.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional
-#check @RelativeFM.SpacesVerified.isRelativelyPerfect_tfae_unconditional
-#check @RelativeFM.SpacesVerified.Section6.isRelPerfOver_baseChangeKernel_tfae_unconditional
+#check @RelativeFM.Spaces.Dbcoh.fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom
+#check @RelativeFM.Spaces.Dbcoh.isRelPerfOverFst_baseChangeKernel_quasiAffine_and_fibres
+#check @RelativeFM.Spaces.Dbcoh.isRelPerfOverSnd_baseChangeKernel_quasiAffine_and_fibres
+#check @RelativeFM.Spaces.Dbcoh.isRelPerfOverFst_iff_exists_faithfullyFlat_baseChangeKernel
+#check @RelativeFM.Spaces.Dbcoh.isRelPerfOverSnd_iff_exists_faithfullyFlat_baseChangeKernel
+#check @RelativeFM.Spaces.Dbcoh.transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect
+#check @RelativeFM.Spaces.Properness.exists_representative_isPseudoCoherent_push_unitD
+#check @RelativeFM.Spaces.Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh
+#check @RelativeFM.Spaces.Properness.isRelativelyPerfect_tfae
+#check @RelativeFM.Spaces.Dbcoh.isRelPerfOver_baseChangeKernel_tfae
 #check @RelativeFM.SpacesVerified.Section6.isRelPerfOver_baseChangeKernel_of_isNoetherianSpace_unconditional
-#check @RelativeFM.SpacesVerified.Section6.isRelativelyPerfect_iff_transformOver_preserves_unconditional
-#check @RelativeFM.SpacesVerified.Section6.isRelativelyPerfect_of_transformOver_preserves_dbCoh_unconditional
-#check @RelativeFM.SpacesVerified.Section6.isRelativelyPerfect_iff_transformOver_preserves_dbCoh_unconditional
+#check @RelativeFM.Spaces.Dbcoh.isRelativelyPerfect_iff_transformOver_preserves
+#check @RelativeFM.Spaces.Dbcoh.isRelativelyPerfect_iff_transformOver_preserves_dbCoh
 #check @RelativeFM.SpacesVerified.Section6.perfectLocusIsOpenStatement_unconditional
 #check @RelativeFM.Spaces.Reflexive.tfae_isDerivedReflexive_pull
 #check @RelativeFM.SpacesVerified.Section6.isOpen_relPerfLocusFst
@@ -365,7 +348,6 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.SpacesVerified.Duality.dplusCoh_upperShriek_obj_nonVacuity
 #check @RelativeFM.SpacesVerified.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional
 #check @RelativeFM.SpacesVerified.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional_nonVacuity
-#check @RelativeFM.SpacesVerified.BaseChangeAdjoints.rightAdjointKernelBoundedPseudoCoherentStatement_unconditional
 #check @RelativeFM.SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional
 #check @RelativeFM.SpacesVerified.DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf_unconditional
 #check @RelativeFM.SpacesVerified.DescentAscent.ascent_dbCoh_quasiAffine_unconditional
@@ -384,8 +366,8 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.SpacesVerified.isDerivedReflexive_of_nonempty_iso_bidual
 #check @RelativeFM.SpacesVerified.tfae_isDerivedReflexive_nonempty_iso_pull
 #check @RelativeFM.SpacesVerified.tfae_isDerivedReflexive_nonempty_iso_pull_nonVacuity
-#check @RelativeFM.SpacesVerified.exists_representative_isClosedImmersion
-#check @RelativeFM.SpacesVerified.exists_representative_isFiniteTypeHom_of_isClosedPt
+#check @RelativeFM.Spaces.Properness.exists_representative_isClosedImmersion
+#check @RelativeFM.Spaces.Properness.exists_representative_isFiniteTypeHom_of_isClosedPt
 #check @RelativeFM.SpacesVerified.properPushforwardMinusCoh
 #check @RelativeFM.SpacesVerified.isPseudoCoherent_push_of_isProper_unconditional
 #check @RelativeFM.SpacesVerified.isRelPerfOver_of_isEquivalenceOn_dqc_unconditional
@@ -471,11 +453,11 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.SpacesVerified.BaseChangeAdjoints.isIso_upperTimesBeta_app_iff
 #check @RelativeFM.SpacesVerified.BaseChangeAdjoints.etaleChartBaseChange_of_isProper
 #check @RelativeFM.SpacesVerified.BaseChangeAdjoints.affineBaseChange_of_isProper
-#check @RelativeFM.SpacesVerified.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_isProper_unconditional
+#check @RelativeFM.SpacesVerified.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_isProper
 #check @RelativeFM.SpacesVerified.BaseChangeAdjoints.betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap
-#check @RelativeFM.SpacesVerified.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_isProper_unconditional_nonVacuity
+#check @RelativeFM.SpacesVerified.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_isProper_nonVacuity
 #check @RelativeFM.SpacesVerified.fieldDual
-#check @RelativeFM.SpacesVerified.existsIsGEIffHomShiftEqZeroStatement_unconditional
+#check @RelativeFM.Spaces.Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero
 #check @RelativeFM.SpacesVerified.isEquivalenceOn_tfae_unconditional
 #check @RelativeFM.SpacesVerified.isRelPerfOver_of_isEquivalenceOn_unconditional
 #check @RelativeFM.SpacesVerified.fFOrEquivOn_fibreTransform_iff_of_point_eq_unconditional
@@ -485,8 +467,6 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.SpacesVerified.descent_dbCoh_closedFibres_unconditional
 #check @RelativeFM.SpacesVerified.tfae_descentAscent_unconditional
 #check @RelativeFM.SpacesVerified.tfae_descentAscent_closedFibres_unconditional
-#check @RelativeFM.SpacesVerified.isIso_relativeDualBaseChange_unconditional
-#check @RelativeFM.SpacesVerified.pullbackCompactGeneratorStatement_unconditional
 #check @RelativeFM.SpacesVerified.preimage_fmLocus_eq_and_preimage_FMLocus_eq_unconditional
 #check @RelativeFM.SpacesVerified.fFOrEquivOn_dbCoh_baseChange_and_surjective_descent_unconditional
 #check @RelativeFM.SpacesVerified.areFourierMukaiPartners_baseChange_unconditional
@@ -542,12 +522,12 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.SpacesVerified.isPseudoCoherent_of_pull_of_flat_surjective
 #check @RelativeFM.SpacesVerified.isRelativelyPerfect_of_etaleLocallyRelativelyPerfect
 #check @RelativeFM.SpacesVerified.isRelativelyPerfect_of_isQuasiPerfect
-#check @RelativeFM.SpacesVerified.Section6.isRelPerfOverFst_of_closedPoints
-#check @RelativeFM.SpacesVerified.Section6.isRelPerfOverSnd_of_closedPoints
+#check @RelativeFM.Spaces.Dbcoh.isRelPerfOverFst_of_closedFibres
+#check @RelativeFM.Spaces.Dbcoh.isRelPerfOverSnd_of_closedFibres
 #check @RelativeFM.SpacesVerified.Section6.isRelPerfOverFst_of_fibres
 #check @RelativeFM.SpacesVerified.Section6.isRelPerfOverSnd_of_fibres
-#check @RelativeFM.SpacesVerified.Section6.tfae_isRelPerfOverFst
-#check @RelativeFM.SpacesVerified.Section6.tfae_isRelPerfOverSnd
+#check @RelativeFM.Spaces.Dbcoh.isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae
+#check @RelativeFM.Spaces.Dbcoh.isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae
 #check @RelativeFM.SpacesVerified.nonempty_transformOver_diagKernel_iso
 #check @RelativeFM.SpacesVerified.nonempty_transformOver_comp_iso_convolution
 #check @RelativeFM.SpacesVerified.baseChangeKernel_trivial_of_not_mem_image_supp
@@ -570,7 +550,7 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.Spaces.BaseChangeAdjoints.rightAdjointKernel_baseChange
 #check @RelativeFM.Spaces.BaseChangeAdjoints.exists_adjunction_leftAdjointKernel
 #check @RelativeFM.Spaces.BaseChangeAdjoints.leftAdjointKernel_baseChange
-#check @RelativeFM.Spaces.BaseChangeAdjoints.isIso_relativeDualBaseChange_of_pullbackCompactGenerator
+#check @RelativeFM.Spaces.BaseChangeAdjoints.isIso_relativeDualBaseChange
 open RelativeFM.Spaces.Elliptic in
 set_option pp.fullNames true in
 #check @isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibre
@@ -587,16 +567,13 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.Spaces.Affine.exists_satisfiesPaperWA_dqcSupported_int
 #print axioms RelativeFM.SpacesVerified.dqcZ_compactlyGenerated_unconditional
 #print axioms RelativeFM.Spaces.Supported.dqcZ_compactlyGenerated_nonVacuity
-#print axioms RelativeFM.SpacesVerified.compIsoAgree
-#print axioms RelativeFM.SpacesVerified.flatBaseChange
-#print axioms RelativeFM.SpacesVerified.tag08IN
-#print axioms RelativeFM.SpacesVerified.isIso_alpha_app_of_isFlat_unconditional
-#print axioms RelativeFM.SpacesVerified.isIso_beta_app_of_flatBaseChangeLeftQc_unconditional
+#print axioms RelativeFM.Spaces.BaseChange.isIso_alpha_app_of_isFlat
+#print axioms RelativeFM.Spaces.BaseChange.isIso_beta_app_of_flatBaseChangeLeftQc
 #print axioms RelativeFM.SpacesVerified.flatBaseChangePulled
 #print axioms RelativeFM.SpacesVerified.flatBaseChangeLeftQc_of_isFlat
-#print axioms RelativeFM.SpacesVerified.isIso_beta_app_of_isFlat_unconditional
+#print axioms RelativeFM.SpacesVerified.isIso_beta_app_of_isFlat
 #print axioms RelativeFM.SpacesVerified.isIso_beta_app_of_qcqs
-#print axioms RelativeFM.SpacesVerified.isIso_beta_app_of_isFlat_unconditional_nonVacuity
+#print axioms RelativeFM.SpacesVerified.isIso_beta_app_of_isFlat_nonVacuity
 #print axioms RelativeFM.Spaces.BaseChange.isIso_alpha_app_id
 #print axioms RelativeFM.Spaces.BaseChange.isIso_beta_app_id
 #print axioms RelativeFM.Spaces.LP26.exists_hom_obj_shift_eq_zero_of_isCompactObject
@@ -659,7 +636,7 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_factorization
 #print axioms RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom
 #print axioms RelativeFM.Spaces.Conservative.nonVacuity_faithfullyFlat
-#print axioms RelativeFM.SpacesVerified.isZero_of_isZero_push_of_isQuasiAffineHom_nonVacuity
+#print axioms RelativeFM.Spaces.Conservative.nonVacuity_isZero_of_isZero_push_of_isQuasiAffineHom
 #print axioms RelativeFM.Spaces.Duality.nonempty_upperTimes_iso_upperShriek_of_isProperHom
 #print axioms RelativeFM.SpacesVerified.nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable_unconditional
 #print axioms RelativeFM.SpacesVerified.internalHomAdj_unconditional
@@ -681,28 +658,20 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.isZero_iff_isZero_push_tensorObj
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.exists_isGE_upperShriek_obj
 #print axioms RelativeFM.SpacesVerified.isQuasiPerfect_snd_iff_perf_transformOver_obj_unconditional
-#print axioms RelativeFM.SpacesVerified.isRelativelyPerfect_of_transformOver_preserves_dbCoh_of_isRelativelyPerfectTFAE
+#print axioms RelativeFM.Spaces.Dbcoh.isRelativelyPerfect_of_transformOver_preserves_dbCoh
 #print axioms RelativeFM.SpacesVerified.upperTimes_id_structureSheaf_coh
 #print axioms RelativeFM.SpacesVerified.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc_nonVacuity
-#print axioms RelativeFM.SpacesVerified.properness08IK
-#print axioms RelativeFM.SpacesVerified.properness08GK
-#print axioms RelativeFM.SpacesVerified.properFiniteTypeSupport
-#print axioms RelativeFM.SpacesVerified.coherentFiniteType
-#print axioms RelativeFM.SpacesVerified.perfectTensorPseudoCoherent
-#print axioms RelativeFM.SpacesVerified.isQuasiPerfect_of_isRelativelyPerfect_unconditional
-#print axioms RelativeFM.SpacesVerified.exists_isGE_iff_hom_shift_eq_zero_unconditional
-#print axioms RelativeFM.SpacesVerified.exists_isLE_iff_hom_shift_neg_eq_zero_unconditional
-#print axioms RelativeFM.SpacesVerified.isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect_unconditional
-#print axioms RelativeFM.SpacesVerified.properNoetherian
-#print axioms RelativeFM.SpacesVerified.tensorIsLE
-#print axioms RelativeFM.SpacesVerified.isTorIndependentSquare_cube_faces_of_isFlatHom_unconditional
-#print axioms RelativeFM.SpacesVerified.dbCohSupported_push_of_isProper_unconditional
+#print axioms RelativeFM.Spaces.Properness.isQuasiPerfect_of_isRelativelyPerfect
+#print axioms RelativeFM.Spaces.Properness.exists_isGE_iff_hom_shift_eq_zero
+#print axioms RelativeFM.Spaces.Properness.exists_isLE_iff_hom_shift_neg_eq_zero
+#print axioms RelativeFM.Spaces.Properness.isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect
+#print axioms RelativeFM.Spaces.Dbcoh.isTorIndependentSquare_cube_faces_of_isFlatHom
+#print axioms RelativeFM.Spaces.Dbcoh.dbCohSupported_push_of_isProper
 #print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOver_and_isZero_fibreTransform_of_notMem
-#print axioms RelativeFM.SpacesVerified.transformOver_preserves_dbCoh_of_isRelativelyPerfect_unconditional
-#print axioms RelativeFM.SpacesVerified.pull_mem_dqc_supportedOn_preimage
-#print axioms RelativeFM.SpacesVerified.pull_mem_dqc_supportedOn_preimage_of_isClosed
-#print axioms RelativeFM.SpacesVerified.push_mem_dqc_supportedOn
-#print axioms RelativeFM.SpacesVerified.isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom_unconditional
+#print axioms RelativeFM.Spaces.Dbcoh.transformOver_preserves_dbCoh_of_isRelativelyPerfect
+#print axioms RelativeFM.Spaces.Supported.pull_mem_dqc_supportedOn_preimage
+#print axioms RelativeFM.Spaces.Supported.push_mem_dqc_supportedOn
+#print axioms RelativeFM.Spaces.Supported.isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom
 #print axioms RelativeFM.SpacesVerified.pec_of_isElementaryDistinguishedSquare_unconditional
 #print axioms RelativeFM.SpacesVerified.pec_of_qcqs_unconditional
 #print axioms RelativeFM.Spaces.BoxGeneration.isCompactGeneratorQc_boxObj
@@ -760,9 +729,6 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.SpacesVerified.Duality.isIso_upperTimesBaseChange_app_of_isAffine
 #print axioms RelativeFM.SpacesVerified.Duality.isIso_chi_and_isIso_sigma_of_perf_nonVacuity
 #print axioms RelativeFM.SpacesVerified.Duality.isIso_upperTimesBaseChange_app_nonVacuity
-#print axioms RelativeFM.SpacesVerified.tag08IR
-#print axioms RelativeFM.SpacesVerified.torIndependentOfFlat
-#print axioms RelativeFM.SpacesVerified.torIndependentSymm
 #print axioms RelativeFM.SpacesVerified.isIso_theta_of_torIndep_unconditional
 #print axioms RelativeFM.SpacesVerified.isIso_theta_of_isEtale_unconditional
 #print axioms RelativeFM.SpacesVerified.isIso_theta_of_isFlat_unconditional
@@ -798,7 +764,7 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.SpacesVerified.Lemma39.exists_dbCoh_pull_iff_forall_generalization_nonVacuity
 #print axioms RelativeFM.Spaces.Mates.pullMonoidal
 #print axioms RelativeFM.Spaces.Mates.pullQcMonoidal
-#print axioms RelativeFM.SpacesVerified.pullQcMonoidal_unconditional_δ_hom
+#print axioms RelativeFM.SpacesVerified.pullQcMonoidal_δ_hom
 #print axioms RelativeFM.Spaces.Mates.dqcRestriction_pull_isTriangulated
 #print axioms RelativeFM.Spaces.Mates.dqcRestriction_push_isTriangulated
 #print axioms RelativeFM.Spaces.Mates.dqcRestriction_adj_commShift
@@ -809,7 +775,7 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.Spaces.BaseChange.mateEquiv_alphaQc_eq_betaQc
 #print axioms RelativeFM.Spaces.BaseChange.counitSquare_alphaQc_betaQc
 #print axioms RelativeFM.Spaces.BaseChange.unitSquare_alphaQc_betaQc
-#print axioms RelativeFM.SpacesVerified.isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat_unconditional
+#print axioms RelativeFM.Spaces.BaseChange.isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat
 #print axioms RelativeFM.Spaces.BaseChange.isIso_alphaQc_betaQc_and_mateEquiv_eq_id
 #print axioms RelativeFM.SpacesVerified.Duality.isIso_upperTimesBaseChange_app_of_isOpenImmersion
 #print axioms RelativeFM.SpacesVerified.Duality.upperTimesBaseChange_open_nonVacuity
@@ -881,23 +847,20 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.Spaces.Coherence.dplusCoh_of_pull_chart
 #print axioms RelativeFM.Spaces.Coherence.dbCohH_of_pull_chart
 #print axioms RelativeFM.SpacesVerified.coherence_etaleLocal_nonVacuity
-#print axioms RelativeFM.SpacesVerified.Section6.perfOfTensorPointBoundedStatement_holds
-#print axioms RelativeFM.SpacesVerified.Section6.perfOfFibreBoundedSomeClosedStatement_holds
 #print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOver_of_faithfullyFlat_baseChangeKernel
-#print axioms RelativeFM.SpacesVerified.Section6.fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom_unconditional
-#print axioms RelativeFM.SpacesVerified.Section6.isRelPerfOverFst_baseChangeKernel_quasiAffine_and_fibres_unconditional
-#print axioms RelativeFM.SpacesVerified.Section6.isRelPerfOverSnd_baseChangeKernel_quasiAffine_and_fibres_unconditional
-#print axioms RelativeFM.SpacesVerified.Section6.isRelPerfOverFst_iff_exists_faithfullyFlat_baseChangeKernel_unconditional
-#print axioms RelativeFM.SpacesVerified.Section6.isRelPerfOverSnd_iff_exists_faithfullyFlat_baseChangeKernel_unconditional
-#print axioms RelativeFM.SpacesVerified.Section6.transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect_unconditional
-#print axioms RelativeFM.SpacesVerified.closedPointResidue
-#print axioms RelativeFM.SpacesVerified.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional
-#print axioms RelativeFM.SpacesVerified.isRelativelyPerfect_tfae_unconditional
-#print axioms RelativeFM.SpacesVerified.Section6.isRelPerfOver_baseChangeKernel_tfae_unconditional
+#print axioms RelativeFM.Spaces.Dbcoh.fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom
+#print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOverFst_baseChangeKernel_quasiAffine_and_fibres
+#print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOverSnd_baseChangeKernel_quasiAffine_and_fibres
+#print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOverFst_iff_exists_faithfullyFlat_baseChangeKernel
+#print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOverSnd_iff_exists_faithfullyFlat_baseChangeKernel
+#print axioms RelativeFM.Spaces.Dbcoh.transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect
+#print axioms RelativeFM.Spaces.Properness.exists_representative_isPseudoCoherent_push_unitD
+#print axioms RelativeFM.Spaces.Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh
+#print axioms RelativeFM.Spaces.Properness.isRelativelyPerfect_tfae
+#print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOver_baseChangeKernel_tfae
 #print axioms RelativeFM.SpacesVerified.Section6.isRelPerfOver_baseChangeKernel_of_isNoetherianSpace_unconditional
-#print axioms RelativeFM.SpacesVerified.Section6.isRelativelyPerfect_iff_transformOver_preserves_unconditional
-#print axioms RelativeFM.SpacesVerified.Section6.isRelativelyPerfect_of_transformOver_preserves_dbCoh_unconditional
-#print axioms RelativeFM.SpacesVerified.Section6.isRelativelyPerfect_iff_transformOver_preserves_dbCoh_unconditional
+#print axioms RelativeFM.Spaces.Dbcoh.isRelativelyPerfect_iff_transformOver_preserves
+#print axioms RelativeFM.Spaces.Dbcoh.isRelativelyPerfect_iff_transformOver_preserves_dbCoh
 #print axioms RelativeFM.SpacesVerified.Section6.perfectLocusIsOpenStatement_unconditional
 #print axioms RelativeFM.Spaces.Reflexive.tfae_isDerivedReflexive_pull
 #print axioms RelativeFM.SpacesVerified.Section6.isOpen_relPerfLocusFst
@@ -927,7 +890,6 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_upperShriek_obj_nonVacuity
 #print axioms RelativeFM.SpacesVerified.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional
 #print axioms RelativeFM.SpacesVerified.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional_nonVacuity
-#print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.rightAdjointKernelBoundedPseudoCoherentStatement_unconditional
 #print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional
 #print axioms RelativeFM.SpacesVerified.DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf_unconditional
 #print axioms RelativeFM.SpacesVerified.DescentAscent.ascent_dbCoh_quasiAffine_unconditional
@@ -946,8 +908,8 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.SpacesVerified.isDerivedReflexive_of_nonempty_iso_bidual
 #print axioms RelativeFM.SpacesVerified.tfae_isDerivedReflexive_nonempty_iso_pull
 #print axioms RelativeFM.SpacesVerified.tfae_isDerivedReflexive_nonempty_iso_pull_nonVacuity
-#print axioms RelativeFM.SpacesVerified.exists_representative_isClosedImmersion
-#print axioms RelativeFM.SpacesVerified.exists_representative_isFiniteTypeHom_of_isClosedPt
+#print axioms RelativeFM.Spaces.Properness.exists_representative_isClosedImmersion
+#print axioms RelativeFM.Spaces.Properness.exists_representative_isFiniteTypeHom_of_isClosedPt
 #print axioms RelativeFM.SpacesVerified.properPushforwardMinusCoh
 #print axioms RelativeFM.SpacesVerified.isPseudoCoherent_push_of_isProper_unconditional
 #print axioms RelativeFM.SpacesVerified.isRelPerfOver_of_isEquivalenceOn_dqc_unconditional
@@ -1033,11 +995,11 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.isIso_upperTimesBeta_app_iff
 #print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.etaleChartBaseChange_of_isProper
 #print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.affineBaseChange_of_isProper
-#print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_isProper_unconditional
+#print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_isProper
 #print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap
-#print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_isProper_unconditional_nonVacuity
+#print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_isProper_nonVacuity
 #print axioms RelativeFM.SpacesVerified.fieldDual
-#print axioms RelativeFM.SpacesVerified.existsIsGEIffHomShiftEqZeroStatement_unconditional
+#print axioms RelativeFM.Spaces.Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero
 #print axioms RelativeFM.SpacesVerified.isEquivalenceOn_tfae_unconditional
 #print axioms RelativeFM.SpacesVerified.isRelPerfOver_of_isEquivalenceOn_unconditional
 #print axioms RelativeFM.SpacesVerified.fFOrEquivOn_fibreTransform_iff_of_point_eq_unconditional
@@ -1047,8 +1009,6 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.SpacesVerified.descent_dbCoh_closedFibres_unconditional
 #print axioms RelativeFM.SpacesVerified.tfae_descentAscent_unconditional
 #print axioms RelativeFM.SpacesVerified.tfae_descentAscent_closedFibres_unconditional
-#print axioms RelativeFM.SpacesVerified.isIso_relativeDualBaseChange_unconditional
-#print axioms RelativeFM.SpacesVerified.pullbackCompactGeneratorStatement_unconditional
 #print axioms RelativeFM.SpacesVerified.preimage_fmLocus_eq_and_preimage_FMLocus_eq_unconditional
 #print axioms RelativeFM.SpacesVerified.fFOrEquivOn_dbCoh_baseChange_and_surjective_descent_unconditional
 #print axioms RelativeFM.SpacesVerified.areFourierMukaiPartners_baseChange_unconditional
@@ -1104,12 +1064,12 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.SpacesVerified.isPseudoCoherent_of_pull_of_flat_surjective
 #print axioms RelativeFM.SpacesVerified.isRelativelyPerfect_of_etaleLocallyRelativelyPerfect
 #print axioms RelativeFM.SpacesVerified.isRelativelyPerfect_of_isQuasiPerfect
-#print axioms RelativeFM.SpacesVerified.Section6.isRelPerfOverFst_of_closedPoints
-#print axioms RelativeFM.SpacesVerified.Section6.isRelPerfOverSnd_of_closedPoints
+#print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOverFst_of_closedFibres
+#print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOverSnd_of_closedFibres
 #print axioms RelativeFM.SpacesVerified.Section6.isRelPerfOverFst_of_fibres
 #print axioms RelativeFM.SpacesVerified.Section6.isRelPerfOverSnd_of_fibres
-#print axioms RelativeFM.SpacesVerified.Section6.tfae_isRelPerfOverFst
-#print axioms RelativeFM.SpacesVerified.Section6.tfae_isRelPerfOverSnd
+#print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae
+#print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae
 #print axioms RelativeFM.SpacesVerified.nonempty_transformOver_diagKernel_iso
 #print axioms RelativeFM.SpacesVerified.nonempty_transformOver_comp_iso_convolution
 #print axioms RelativeFM.SpacesVerified.baseChangeKernel_trivial_of_not_mem_image_supp
@@ -1132,8 +1092,7 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.rightAdjointKernel_baseChange
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.exists_adjunction_leftAdjointKernel
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.leftAdjointKernel_baseChange
-#print axioms
-  RelativeFM.Spaces.BaseChangeAdjoints.isIso_relativeDualBaseChange_of_pullbackCompactGenerator
+#print axioms RelativeFM.Spaces.BaseChangeAdjoints.isIso_relativeDualBaseChange
 open RelativeFM.Spaces.Elliptic in
 #print axioms isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibre
 #print axioms RelativeFM.Spaces.LP26.satisfiesWA_of_qcqs

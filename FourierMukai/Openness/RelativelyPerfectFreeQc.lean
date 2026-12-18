@@ -5,7 +5,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.Openness.Inputs
 import FourierMukai.Invariance.Intrinsic
 import FourierMukai.Equivalence.Induced
-import FourierMukai.BaseChange.BoundedCoherent.Converse
 import FourierMukai.BaseChange.BoundedCoherent.PreservationCriterion
 import FourierMukai.Statements.Main
 import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
@@ -31,7 +30,8 @@ any of `D_qc`, `D^-_coh`, `D^b_coh` or `Perf`, then `K` is relatively perfect ov
 
 ## Proof
 
-By Corollary 1.4 (`cor:preservation`, `h14`) it suffices that `Φ_K(Perf(Y₁)) ⊆ Perf(Y₂)` and
+By Corollary 1.4 (`cor:preservation`, `Dbcoh.isRelativelyPerfect_iff_transformOver_preserves`) it
+suffices that `Φ_K(Perf(Y₁)) ⊆ Perf(Y₂)` and
 `Φ_K(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`.
 
 * `Perf`: an equivalence preserves compact objects, and the compact objects of `D_qc(Y_i)` are
@@ -39,7 +39,8 @@ By Corollary 1.4 (`cor:preservation`, `h14`) it suffices that `Φ_K(Perf(Y₁)) 
 * `D^b_coh`: for `A ∈ D^b_coh(Y₁)` and `B = Φ_K(A)`:
   `B` is pseudo-coherent, since `L(p₁)^*A` and `K` are (Stacks 09J9 on the Noetherian space
   `Y₁ ×_S Y₂`) and `R(p₂)_*` is proper (`isPseudoCoherent_push_of_isProper`); and `B` is bounded
-  below by GL26 Lemma 6.1 (`lem:boundedness_via_coaisle`, `h61`): for a compact generator `G₂` of
+  below by GL26 Lemma 6.1 (`lem:boundedness_via_coaisle`,
+  `Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`): for a compact generator `G₂` of
   `D_qc(Y₂)`, `Hom(G₂[t], B) ≅ Hom((Φ_K⁻¹G₂)[t], A)`, which vanishes for `t ≫ 0` because
   `Φ_K⁻¹G₂` is compact, hence perfect, hence bounded above, and `A` is bounded below.
   So Remark 2.6 is not needed: `Φ_K` has a kernel in `D^-_coh`, and only boundedness below has to
@@ -47,10 +48,9 @@ By Corollary 1.4 (`cor:preservation`, `h14`) it suffices that `Φ_K(Perf(Y₁)) 
 
 ## Premises and inputs
 
-`h14 : Dbcoh.RelativelyPerfectIffPreservesStatement` (GL26 Corollary 1.4),
-`h61 : Dbcoh.ExistsIsGEIffHomShiftEqZeroStatement` (GL26 Lemma 6.1, proved by
-`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`), `ProperPushforwardMinusCohInput` and the tagged
-inputs of the lemmas quoted.
+`ProperPushforwardMinusCohInput` and the tagged inputs of the lemmas quoted.  GL26 Corollary 1.4
+(`Dbcoh.isRelativelyPerfect_iff_transformOver_preserves`) and Lemma 6.1
+(`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`) are used by name.
 
 ## Non-vacuity
 
@@ -72,6 +72,8 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
+  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -80,12 +82,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Remark
 
-variable (h14 : RelativelyPerfectIffPreservesStatement B S hS)
-    (h61 : ExistsIsGEIffHomShiftEqZeroStatement B S hS)
+variable
   (hpush : ProperPushforwardMinusCohInput B S hS)
-  (h08IKp : Properness.Tag08IKInput B S hS)
-  (hle : TensorIsLEInput B S hS)
-  (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
@@ -94,27 +92,27 @@ set_option maxHeartbeats 400000 in
 -- and the transport of compact objects are elaborated in one proof
 set_option synthInstance.maxHeartbeats 400000 in
 -- the shift structure of `Φ_K` (as in `tfae_fFOrEquivOn_dqc_dbCoh_perf_core`)
-include h14 h61 hpush h08IKp
-  hle hpt hN in
+include hpush in
 /-- **The case of `D_qc` of Remark 2.7** (`rem:rel_perfect_is_free`), without Remark 2.6: let
 `f_i : Y_i ⟶ S'` be proper morphisms with `S'` Noetherian and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`.  If
 `Φ_K` is an equivalence `D_qc(Y₁) ⟶ D_qc(Y₂)`, then `K` is relatively perfect over each `Y_i`.
 
-From Corollary 1.4 (`h14`) and Lemma 6.1 (`h61`) (module docstring).  Remark 2.7 with GL26's proof
+From Corollary 1.4 (`Dbcoh.isRelativelyPerfect_iff_transformOver_preserves`) and Lemma 6.1
+(`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`) (module docstring).  Remark 2.7 with GL26's proof
 is `Equivalences.isRelPerfOver_of_isEquivalenceOn`. -/
 theorem isRelPerfOver_of_isEquivalenceOn_dqc (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (pullback f₁ f₂)} (hK : DminusCoh _ K)
     (hKe : IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K)) :
     IsRelPerfOverFst f₁ f₂ K ∧ IsRelPerfOverSnd f₁ f₂ K := by
-  have hY₁ := isNoetherianSpace_of_isProperHom hN hZ f₁ hS' hf₁
-  have hY₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
-  have hW := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
+  have hY₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
+  have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
+  have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   have := Dqc_isTriangulated Y₁
   have := Dqc_isTriangulated Y₂
   have := Dqc_isTriangulated (pullback f₁ f₂)
   have : (Dqc Y₂).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived Y₂
   have hKq : Dqc _ K := Properness.dqc_of_dminusCoh hK
-  have hKpc : IsPseudoCoherent _ K := Properness.isPseudoCoherent_of_dminusCoh h08IKp hZ hW hK
+  have hKpc : IsPseudoCoherent _ K := Properness.isPseudoCoherent_of_dminusCoh hZ hW hK
   have hp₂ := isQcqsHom_snd hZ f₁ f₂ hY₂ hW hf₁
   let Kq : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨K, hKq⟩
   -- `Φ_K` on `D_qc`, an equivalence
@@ -134,7 +132,8 @@ theorem isRelPerfOver_of_isEquivalenceOn_dqc (hS' : IsNoetherianSpace hZ S') (hf
   have hcomp : ∀ P : (Dqc Y₁).FullSubcategory,
       SumUniverse.IsCompactAb.{u} (F.obj P) ↔ SumUniverse.IsCompactAb.{u} P :=
     fun P => SumUniverse.isCompactAb_functor_obj_iff F.asEquivalence P
-  obtain ⟨h14a, h14b⟩ := h14 hZ f₁ f₂ hS' hf₁ hf₂ K hK
+  obtain ⟨h14a, h14b⟩ := Spaces.Dbcoh.isRelativelyPerfect_iff_transformOver_preserves hZ f₁ f₂ hS'
+      hf₁ hf₂ K hK
   refine ⟨h14a.2 fun A hA => ?_, h14b.2 fun A hA => ?_⟩
   · -- `Φ_K(D^b_coh) ⊆ D^b_coh`
     have hAq : Dqc Y₁ A := hA.1.2
@@ -144,13 +143,13 @@ theorem isRelPerfOver_of_isEquivalenceOn_dqc (hS' : IsNoetherianSpace hZ S') (hf
     have hPq' : Dqc _ ((pull (pullback.fst f₁ f₂)).obj A) :=
       AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ A hAq
     have hT : IsPseudoCoherent _ (tensorObj ((pull (pullback.fst f₁ f₂)).obj A) K) :=
-      isPseudoCoherent_tensorObj hZ hW hle hpt hPq'
+      isPseudoCoherent_tensorObj hZ hW hPq'
         (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ A hA.2) hKq hKpc
     have hBpc : IsPseudoCoherent Y₂ ((transformOver f₁ f₂ K).obj A) :=
-      isPseudoCoherent_push_of_isProper hpush h08IKp hN hZ (pullback.snd f₁ f₂) hY₂
+      isPseudoCoherent_push_of_isProper hpush hZ (pullback.snd f₁ f₂) hY₂
         (isProperHom_snd hf₁) (AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor _ _ _
           hPq' hKq) hT
-    obtain ⟨b, hb⟩ := (Properness.dminusCoh_of_isPseudoCoherent h08IKp hZ hY₂ hBq hBpc).1
+    obtain ⟨b, hb⟩ := (Properness.dminusCoh_of_isPseudoCoherent hZ hY₂ hBq hBpc).1
     -- `B` is bounded below: Lemma 6.1 for a compact generator of `D_qc(Y₂)`
     obtain ⟨G₂, hG₂⟩ := exists_isCompactGeneratorQc Y₂ hY₂.1 hZ
       hY₂.2.1
@@ -165,7 +164,8 @@ theorem isRelPerfOver_of_isEquivalenceOn_dqc (hS' : IsNoetherianSpace hZ S') (hf
       (Perfectness.dbqc_iff _).1 (dbqc_of_perf hY₁.1 hQp)
     obtain ⟨⟨a, -, ha, -⟩, -⟩ := (Perfectness.dbqc_iff _).1 hA.1
     obtain ⟨a', ha'⟩ : ∃ a' : ℤ, ((Dqc Y₂).ι.obj (F.obj Aq)).IsGE a' := by
-      refine (h61 hZ Y₂ hY₂.1 hY₂.2.1 G₂ hG₂ ((Dqc Y₂).ι.obj (F.obj Aq)) (F.obj Aq).property).2
+      refine (Spaces.Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero hZ Y₂ hY₂.1 hY₂.2.1 G₂ hG₂
+          ((Dqc Y₂).ι.obj (F.obj Aq)) (F.obj Aq).property).2
         ⟨max 0 (c - a + 1), le_max_left _ _, fun t ht => ?_⟩
       -- maps `Q[t] ⟶ A` vanish in `D(Y₁)`
       have h₁ : ∀ g : (Q.obj)⟦t⟧ ⟶ A, g = 0 := by

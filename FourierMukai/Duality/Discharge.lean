@@ -8,7 +8,7 @@ import FourierMukai.Duality.ProperShriek
 import FourierMukai.Mates.Qcqs
 import FourierMukaiSpaces
 import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.Perfectness.Characterization
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Statements.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge

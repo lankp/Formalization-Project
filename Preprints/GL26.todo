@@ -199,7 +199,7 @@ lem:support_for_pushforward	after stage 8	Lemma A.3: tagged in PreferredEquivale
 lem:spacey_recollement	after stage 3	Lemma A.4: tagged in WeakApproximability
 rmk:stacky_recollement_compacts_preserved_by_ishriek	after stage 3	Remark A.5: tagged in WeakApproximability
 lem:etale_nbhd_preferred_class_equivalences	after stage 3	Lemma A.6: tagged in WeakApproximability
-lem:pullback_compact_generator	after stage 8	Lemma A.7: tagged in PreferredEquivalence
+lem:pullback_compact_generator	after stage 8	Lemma A.7: tagged in AlgebraicSpace/Supported
 lem:etale_nbhd_preferred_class	after stage 8	Lemma A.8: tagged in PreferredEquivalence
 lem:preferred_eq_class	after stage 8	Lemma A.9: tagged in PreferredEquivalence
 cmp:ex:unit	open	Example-Claim C.4: no declaration carries the statement as printed

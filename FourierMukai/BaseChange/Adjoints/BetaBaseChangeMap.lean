@@ -7,9 +7,7 @@ import FourierMukai.BaseChange.Adjoints.RelativeDual
 import FourierMukai.BaseChange.Adjoints.UpperTimes
 import FourierMukai.BaseChange.Adjoints.UpperShriekBaseChange
 import FourierMukai.Mates.Discharge
-import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukaiSpaces
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 
@@ -37,7 +35,7 @@ the consequences.
   componentwise consequence for invertibility;
 * `etaleChartBaseChange_of_isProper`, `affineBaseChange_of_isProper`: for `f` proper, flat and
   of finite presentation, the two premises of the étale-chart criterion for `β_{f,g}` hold;
-* **`isIso_upperTimesBeta_app_of_isProper_unconditional`**: GL26 Lemma 9.1 for `upperTimesBeta`,
+* **`isIso_upperTimesBeta_app_of_isProper`**: GL26 Lemma 9.1 for `upperTimesBeta`,
   with all premises and inputs of the étale-chart criterion discharged;
 * `betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap`: the morphism
   `β_{f,g}(𝒪_S)` inside `relativeDualBaseChange` (the map `θ_E` of Lemma 9.2) is the base change
@@ -50,7 +48,7 @@ the consequences.
 `Spaces.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_etaleChartBaseChange`; its two premises
 hold by `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper` (GL26 Lemma 9.1 for
 the 0E5D map) and Stacks 0E5I (1) (`etaleChartBaseChange_of_isProper`,
-`affineBaseChange_of_isProper`), and `isIso_upperTimesBeta_app_of_isProper_unconditional` is
+`affineBaseChange_of_isProper`), and `isIso_upperTimesBeta_app_of_isProper` is
 `isIso_upperTimesBeta_app_of_etaleChartBaseChange` with
 all its premises and inputs discharged.
 
@@ -66,10 +64,10 @@ their definitions, and components are taken by `congrArg` (see
 
 ### Non-vacuity
 
-`isIso_upperTimesBeta_app_of_isProper_unconditional_nonVacuity`: over an affine, locally
+`isIso_upperTimesBeta_app_of_isProper_nonVacuity`: over an affine, locally
 Noetherian base, the identity
 square of the base space satisfies every hypothesis of
-`isIso_upperTimesBeta_app_of_isProper_unconditional` and of
+`isIso_upperTimesBeta_app_of_isProper` and of
 `upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap`.
 
 ## References
@@ -112,7 +110,7 @@ theorem theta_eq_squareBaseChange (sq : IsPullback q'.hom p'.hom p.hom q.hom) :
       squareBaseChange hZ sq X.property.1 X.property.2 Z.property.2 Z'.property.1
         Z'.property.2 :=
   (dqcPullPushData_theta_eq_dqcBaseChange_of_isPullback
-    (compIsoAgree B S hS) sq).trans rfl
+    sq).trans rfl
 
 /-- **The `^*`-`^×` base change map is the base change map of Stacks 0E5D** (GL26
 Lemma-Definition 7.15, `def:upper_star_upper_cross_bc`): for a fibered square
@@ -239,7 +237,7 @@ discharged).  The hypothesis `hθ` holds for every such square (Stacks 08IR,
 `isIso_theta_of_torIndep_unconditional`); it is the instance under which `upperTimesBeta` is
 defined.  (`f^× ≅ f^!` for proper `f`, Lemma 2.22.) -/
 @[paper GL26 "lem:base_change_relative_formula" "for β of Lemma-Definition 7.15"]
-theorem isIso_upperTimesBeta_app_of_isProper_unconditional {Y X X' Y' : Sp B S hS hZ} {f : Y ⟶ X} {g
+theorem isIso_upperTimesBeta_app_of_isProper {Y X X' Y' : Sp B S hS hZ} {f : Y ⟶ X} {g
     : X' ⟶ X}
     {f' : Y' ⟶ X'} {g' : Y' ⟶ Y} (sq : IsPullback g'.hom f'.hom f.hom g.hom)
     (hXN : IsNoetherian B S hS hZ X.obj.1) (hX'N : IsNoetherian B S hS hZ X'.obj.1)
@@ -249,8 +247,7 @@ theorem isIso_upperTimesBeta_app_of_isProper_unconditional {Y X X' Y' : Sp B S h
       (commSq_of_isPullback sq)))
     (E : (Spaces.Dqc X.obj).FullSubcategory) :
     IsIso ((upperTimesBeta sq hθ).app E) :=
-  isIso_upperTimesBeta_app_of_etaleChartBaseChange (tag08IR B S hS)
-    (compIsoAgree B S hS) (torIndependentOfFlat B S hS)
+  isIso_upperTimesBeta_app_of_etaleChartBaseChange
     sq hXN hX'N hfl
     (etaleChartBaseChange_of_isProper f hf hfl hfp) (affineBaseChange_of_isProper f hf hfl hfp)
     hθ E
@@ -283,13 +280,13 @@ theorem betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap
     (upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap sq hθ hTor)
 
 variable (B S hS) in
-/-- **Non-vacuity** of `isIso_upperTimesBeta_app_of_isProper_unconditional` and of
+/-- **Non-vacuity** of `isIso_upperTimesBeta_app_of_isProper` and of
 `upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap`: over an affine, locally
 Noetherian base scheme `S`, the base space is a Noetherian object `X` of `Sp`, `𝟙 X` is proper,
 flat and of finite presentation, the identity square is fibered and Tor independent with
-invertible `θ`, and the conclusion of `isIso_upperTimesBeta_app_of_isProper_unconditional` holds at
+invertible `θ`, and the conclusion of `isIso_upperTimesBeta_app_of_isProper` holds at
 every `E`. -/
-theorem isIso_upperTimesBeta_app_of_isProper_unconditional_nonVacuity (hZ : B.Contains (⊤_
+theorem isIso_upperTimesBeta_app_of_isProper_nonVacuity (hZ : B.Contains (⊤_
     Scheme.{u})) [IsAffine S]
     [IsLocallyNoetherian S] :
     ∃ (X : Sp B S hS hZ) (sq : IsPullback (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom
@@ -311,7 +308,7 @@ theorem isIso_upperTimesBeta_app_of_isProper_unconditional_nonVacuity (hZ : B.Co
       (𝟙 X : X ⟶ X).hom.hom := torIndependent_of_isFlat_left (𝟙 X : X ⟶ X).hom _ hfl
   have hθ := isIso_theta_of_torIndep_unconditional sq hTor
   exact ⟨X, sq, hθ, hN, hp, hfl, hfp, hTor, fun E =>
-    isIso_upperTimesBeta_app_of_isProper_unconditional sq hN hN hp hfl hfp hθ E⟩
+    isIso_upperTimesBeta_app_of_isProper sq hN hN hp hfl hfp hθ E⟩
 
 end RelativeFM.SpacesVerified.BaseChangeAdjoints
 
@@ -322,8 +319,8 @@ open RelativeFM.SpacesVerified.BaseChangeAdjoints in
 #print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.etaleChartBaseChange_of_isProper
 #print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.affineBaseChange_of_isProper
 open RelativeFM.SpacesVerified.BaseChangeAdjoints in
-#print axioms isIso_upperTimesBeta_app_of_isProper_unconditional
+#print axioms isIso_upperTimesBeta_app_of_isProper
 open RelativeFM.SpacesVerified.BaseChangeAdjoints in
 #print axioms betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap
 open RelativeFM.SpacesVerified.BaseChangeAdjoints in
-#print axioms isIso_upperTimesBeta_app_of_isProper_unconditional_nonVacuity
+#print axioms isIso_upperTimesBeta_app_of_isProper_nonVacuity

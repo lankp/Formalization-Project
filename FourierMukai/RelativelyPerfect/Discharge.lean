@@ -7,9 +7,7 @@ import FourierMukai.RelativelyPerfect.NonVacuity
 import FourierMukai.BaseChange.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
-import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
@@ -113,7 +111,6 @@ theorem isRelativelyPerfect_pull_of_isQuasiAffineHom_unconditional (hZ : B.Conta
     (hsfl : IsFlatHom s) (hsqa : Statements.IsQuasiAffineHom s) {E : D B S hS Y}
     (hE : Spaces.IsRelativelyPerfect f E) : Spaces.IsRelativelyPerfect f' ((pull s').obj E) :=
   RelPerfect.isRelativelyPerfect_pull_of_isQuasiAffineHom hZ
-    (flatBaseChange B S hS) (tag08IN B S hS)
         f s sq hYqc
     hYqs hXqc hXqs hUqc hUqs hsfl hsqa hE
 
@@ -153,7 +150,6 @@ theorem isRelativelyPerfect_iff_etaleLocally_unconditional (hZ : B.Contains (⊤
     (hfqs : IsQuasiSeparated B S hS f.hom) {E : D B S hS Y} (hE : Spaces.Dqc Y E) :
     Spaces.IsRelativelyPerfect f E ↔ EtaleLocallyRelativelyPerfect f E :=
   RelPerfect.isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts hZ
-    (flatBaseChange B S hS) (tag08IN B S hS)
     f hXqc hXqs hfqc hfqs (isQuasiAffineHom_of_isEtale_of_isAffine hZ hXqs) hE
 
 /-- **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`), "Moreover" clause, unconditional:
@@ -181,8 +177,6 @@ theorem isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated_unconditio
     {E : D B S hS Y} (hE : Spaces.Dqc Y E) :
     Spaces.IsRelativelyPerfect f E ↔ EtaleLocallyRelativelyPerfect f E :=
   RelPerfect.isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated hZ
-    (flatBaseChange B S hS)
-    (tag08IN B S hS)
     f hXqc hXsep hfqc hE
 
 /-! ### Non-vacuity -/
@@ -217,8 +211,6 @@ theorem isRelativelyPerfect_iff_etaleLocally_unconditional_nonVacuity (hZ : B.Co
         EtaleLocallyRelativelyPerfect (𝟙 (AlgebraicGeometry.yonedaSpace B S hS T₀))
           (0 : D B S hS (AlgebraicGeometry.yonedaSpace B S hS T₀))) :=
   RelPerfect.nonVacuity_section_4
-    (flatBaseChange B S hS)
-    (tag08IN B S hS)
     hZ T₀ hT₀
 
 end RelativeFM.SpacesVerified

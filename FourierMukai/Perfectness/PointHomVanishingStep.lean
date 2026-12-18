@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukaiSpaces
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.Locality.Discharge
 import FourierMukai.Perfectness.Discharge

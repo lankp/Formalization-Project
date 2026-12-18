@@ -43,9 +43,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})}
 
-variable
-  (h08IN : Tag08INInput B S hS)
-
 /-- `𝒪_X ⊗^L - ≅ id` on `D_qc(X)`: the left unitor of `Mates.monoidalDqc`. -/
 def tensorQcStructureIso (X : AlgebraicSpaces B S hS) :
     tensorQc (structureQcObj X) ≅ 𝟭 (Dqc X).FullSubcategory :=
@@ -73,14 +70,14 @@ morphism of Proposition 5.12 for `(p₂, K)` at `G = 𝒪`
 followed by `𝒪 ⊗^L A ≅ A`. -/
 def qcHomUpperTimesIso
     (h512 : ∀ A : (Dqc Y₂).FullSubcategory, IsIso (tensorComparisonQc
-      h08IN p₂ hp₂ adjZ K (structureQcObj Y₂) A)) :
+      p₂ hp₂ adjZ K (structureQcObj Y₂) A)) :
     pullQc p₂ ⋙ tensorQc
         ((qcHom adjZ K).obj ((upperTimes p₂ hp₂).obj (structureQcObj Y₂))) ≅
       upperTimes p₂ hp₂ ⋙ qcHom adjZ K :=
-  haveI : IsIso (tensorComparisonQcNatTrans h08IN p₂ hp₂
+  haveI : IsIso (tensorComparisonQcNatTrans p₂ hp₂
       adjZ K (structureQcObj Y₂)) :=
     @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun A => h512 A
-  asIso (tensorComparisonQcNatTrans h08IN p₂ hp₂ adjZ K
+  asIso (tensorComparisonQcNatTrans p₂ hp₂ adjZ K
       (structureQcObj Y₂)) ≪≫
     isoWhiskerRight (tensorQcStructureIso Y₂) (upperTimes p₂ hp₂ ⋙ qcHom adjZ K)
 

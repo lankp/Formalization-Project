@@ -6,9 +6,8 @@ import FourierMukaiSpaces
 import FourierMukai.AlgebraicSpace.Points.Support
 import FourierMukai.Reflexivity.Basic
 import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
-import FourierMukai.AlgebraicSpace.Conservative.Discharge
+import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
 import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.RelativelyQuasiPerfect.Discharge

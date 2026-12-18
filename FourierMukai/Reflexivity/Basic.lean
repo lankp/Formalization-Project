@@ -3,7 +3,6 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import FourierMukai.BaseChange.Properness.PreservesPerfect
 import FourierMukai.Tags.Attribute
 
 /-!
@@ -138,7 +137,7 @@ theorem IsBoundedPseudoCoherent.of_iso {E F : D B S hS X} (e : E ≅ F)
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hpc⟩ := h
   exact ⟨⟨⟨a, fun i hi => (ha i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩,
     ⟨b, fun i hi => (hb i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩⟩,
-    Properness.isPseudoCoherent_of_iso e hpc⟩
+    isPseudoCoherent_of_iso e hpc⟩
 
 /-- **Definition 8.1** (`def:homologically_reflexive`).  Let `X` be an algebraic space and
 `E, A ∈ D(X)`.  `E` is **derived `A`-reflexive** if

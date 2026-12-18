@@ -2,8 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.BaseChange.BoundedCoherent.Inputs
+import FourierMukai.Perfectness.Characterization
 import FourierMukai.IntegralTransform.Kernels.Basic
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
 
 /-!
 # GL26 Lemma 6.10: the faces of the base-change cube are tor-independent squares
@@ -37,16 +38,16 @@ tor-independent square.
   cartesian (the other four are fibre products by construction).  Pure category theory (pasting
   of pullbacks); no input.
 * The first claim is AxiomMath's `torIndependent_of_isFlat_left` (Stacks 08IP on the flat étale
-  local ring maps), the input `Mates.TorIndependentOfFlatInput`, with the flat morphism as the
-  first leg (the other case by the symmetry of 08IP); it is not restated here.
+  local ring maps), the input `AlgebraicGeometry.Space.torIndependent_of_isFlat_left`, with the flat
+  morphism as the first leg (the other case by the symmetry of 08IP); it is not restated here.
 * `isTorIndependentSquare_cube_faces_of_isFlatHom`: the second claim, all six faces are
   tor-independent squares (flatness of `p_i`, `g_i`, `q_i` by base change, Stacks 03MO).
 
 ## Input
 
-`Mates.TorIndependentOfFlatInput` (a flat morphism is Tor independent of every morphism into its
-target; AxiomMath's `torIndependent_of_isFlat_left`, where Stacks 08IP is applied to the flat
-étale local ring maps).
+`AlgebraicGeometry.Space.torIndependent_of_isFlat_left` (a flat morphism is Tor independent of every
+morphism into its target; AxiomMath's `torIndependent_of_isFlat_left`, where Stacks 08IP is applied
+to the flat étale local ring maps).
 -/
 
 noncomputable section
@@ -140,9 +141,16 @@ tor-independent square.  With `g_i = pullback.snd f_i t`, `t_i = pullback.fst f_
 5. the face over `Y₁`: `t'`, `q₁` over `p₁ = pullback.fst f₁ f₂` and `t₁`;
 6. the face over `Y₂`: `t'`, `q₂` over `p₂ = pullback.snd f₁ f₂` and `t₂`.
 
-As stated in GL26 (second claim).  Input: `Mates.TorIndependentOfFlatInput`. -/
-theorem isTorIndependentSquare_cube_faces_of_isFlatHom (htor : Mates.TorIndependentOfFlatInput B S
-    hS) (hf₁ : IsFlatHom f₁)
+As stated in GL26 (second claim).  Input: `AlgebraicGeometry.Space.torIndependent_of_isFlat_left`.
+
+Source statement: "A fibered square of algebraic spaces in which one of the two morphisms to its
+corner is flat is tor-independent. In particular, let $t\colon T \to S$ be a morphism of algebraic
+spaces, let $f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$ be flat morphisms of algebraic spaces.
+Consider the commutative diagram \eqref{diag:fm_cube_pullback} obtained by base change along $t$.
+Then each face of \eqref{diag:fm_cube_pullback} is a tor-independent square."  This declaration is
+the second sentence ("In particular, …"), the six faces listed above. -/
+@[paper GL26 "lem:fm_cube_locally_finite_tor_dimension" "(second claim)"]
+theorem isTorIndependentSquare_cube_faces_of_isFlatHom (hf₁ : IsFlatHom f₁)
     (hf₂ : IsFlatHom f₂) (t : T ⟶ S') :
     IsTorIndependentSquare (pullback.fst f₁ f₂) (pullback.snd f₁ f₂) f₁ f₂ ∧
       IsTorIndependentSquare (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
@@ -156,15 +164,18 @@ theorem isTorIndependentSquare_cube_faces_of_isFlatHom (htor : Mates.TorIndepend
       IsTorIndependentSquare (cubeMap f₁ f₂ t)
         (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t)) (pullback.snd f₁ f₂)
         (pullback.fst f₂ t) :=
-  ⟨⟨IsPullback.of_hasPullback f₁ f₂, htor f₁ f₂ hf₁⟩,
+  ⟨⟨IsPullback.of_hasPullback f₁ f₂, Space.torIndependent_of_isFlat_left f₁ f₂ hf₁⟩,
     ⟨IsPullback.of_hasPullback _ _,
-      htor _ _ (isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t) hf₁)⟩,
-    ⟨IsPullback.of_hasPullback f₁ t, htor f₁ t hf₁⟩,
-    ⟨IsPullback.of_hasPullback f₂ t, htor f₂ t hf₂⟩,
+      Space.torIndependent_of_isFlat_left _ _
+        (isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t) hf₁)⟩,
+    ⟨IsPullback.of_hasPullback f₁ t, Space.torIndependent_of_isFlat_left f₁ t hf₁⟩,
+    ⟨IsPullback.of_hasPullback f₂ t, Space.torIndependent_of_isFlat_left f₂ t hf₂⟩,
     ⟨isPullback_cubeMap_fst f₁ f₂ t,
-      htor _ _ (isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂).flip hf₂)⟩,
+      Space.torIndependent_of_isFlat_left _ _
+        (isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂).flip hf₂)⟩,
     ⟨isPullback_cubeMap_snd f₁ f₂ t,
-      htor _ _ (isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂) hf₁)⟩⟩
+      Space.torIndependent_of_isFlat_left _ _
+        (isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂) hf₁)⟩⟩
 
 end Cube
 

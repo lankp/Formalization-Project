@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Openness.Inputs
 import FourierMukai.Openness.RelativelyPerfectFreeQc
-import FourierMukai.BaseChange.BoundedCoherent.BaseChangeCoherentDischarge
 import FourierMukai.Equivalence.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.DualityPushforwardTraceProper
 import StacksFrontier.AlgebraicGeometry.Spaces.DerivedModulePushforwardLeftTExact
@@ -28,9 +27,9 @@ Guisado Villalgordo–Lank (GL26) holds unconditionally.
   pseudo-coherence (`Openness.isPseudoCoherent_push_of_isProper`);
 * **Remark 2.7, the case of `D_qc`** (`rem:rel_perfect_is_free`),
   `isRelPerfOver_of_isEquivalenceOn_dqc_unconditional`:
-  `Openness.isRelPerfOver_of_isEquivalenceOn_dqc` with Corollary 1.4
-  (`Section6.isRelativelyPerfect_iff_transformOver_preserves_unconditional`) and
-  Lemma 6.1 (`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero` with its inputs proved).
+  `Openness.isRelPerfOver_of_isEquivalenceOn_dqc` with its inputs proved; it uses Corollary 1.4
+  (`Dbcoh.isRelativelyPerfect_iff_transformOver_preserves`) and Lemma 6.1
+  (`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`).
 
 ## Implementation notes
 
@@ -91,7 +90,7 @@ theorem isPseudoCoherent_push_of_isProper_unconditional (hZ : B.Contains (⊤_ S
     (hf : IsProperHom f) {E : D B S hS Y} (hEq : Spaces.Dqc Y E) (hE : IsPseudoCoherent Y E) :
     IsPseudoCoherent X ((push f).obj E) :=
   Openness.isPseudoCoherent_push_of_isProper (properPushforwardMinusCoh B S hS)
-    (properness08IK B S hS) (properNoetherian B S hS) hZ f hX hf hEq hE
+    hZ f hX hf hEq hE
 
 /-- **Remark 2.7, the case of `D_qc`** (`rem:rel_perfect_is_free`), unconditional: let
 `f_i : Y_i ⟶ S'` be proper morphisms with `S'` Noetherian and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`.  If
@@ -105,14 +104,8 @@ theorem isRelPerfOver_of_isEquivalenceOn_dqc_unconditional (hZ : B.Contains (⊤
     (hf₂ : IsProperHom f₂) {K : D B S hS (pullback f₁ f₂)} (hK : DminusCoh _ K)
     (hKe : IsEquivalenceOn (Spaces.Dqc Y₁) (Spaces.Dqc Y₂) (transformOver f₁ f₂ K)) :
     IsRelPerfOverFst f₁ f₂ K ∧ IsRelPerfOverSnd f₁ f₂ K :=
-  Openness.isRelPerfOver_of_isEquivalenceOn_dqc (h14 :=
-      Section6.isRelativelyPerfect_iff_transformOver_preserves_unconditional (B := B) (S := S) (hS
-          := hS))
-    (h61 := Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero)
+  Openness.isRelPerfOver_of_isEquivalenceOn_dqc
     (hpush := properPushforwardMinusCoh B S hS)
-    (h08IKp := properness08IK B S hS)
-    (hle := tensorIsLE B S hS) (hpt := perfectTensorPseudoCoherent B S hS)
-    (hN := properNoetherian B S hS)
     (hZ := hZ) f₁ f₂ hS' hf₁ hf₂
     hK hKe
 

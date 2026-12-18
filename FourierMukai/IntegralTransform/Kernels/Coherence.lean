@@ -3,7 +3,6 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.Discharge
 import FourierMukai.Examples.EllipticFibration.Coherence
 import FourierMukai.IntegralTransform.Kernels.Convolution
 import FourierMukai.Openness.RelativelyPerfectFreeQcDischarge
@@ -47,10 +46,10 @@ Noetherian, `RΔ_*𝒪_Y ∈ D^b_coh(Y ×_{S'} Y)` (Stacks 08GK, `Dbcoh.dbCoh_pu
 diagonal of `f` is proper, Stacks 04Y0). -/
 theorem dbCoh_diagKernel (hS' : IsNoetherianSpace hZ S') {f : Y ⟶ S'} (hf : IsProperHom f) :
     DbCoh (pullback f f) (diagKernel f) := by
-  have hY := Dbcoh.isNoetherianSpace_of_isProperHom (properNoetherian B S hS) hZ f hS' hf
-  exact Dbcoh.dbCoh_push_of_isProper (properness08GK B S hS) (properFiniteTypeSupport B S hS)
-    (coherentFiniteType B S hS) (properNoetherian B S hS) hZ (pullback.diagonal f)
-    (Dbcoh.isNoetherianSpace_of_isProperHom (properNoetherian B S hS) hZ (pullback.fst f f) hY
+  have hY := Dbcoh.isNoetherianSpace_of_isProperHom hZ f hS' hf
+  exact Dbcoh.dbCoh_push_of_isProper
+    hZ (pullback.diagonal f)
+    (Dbcoh.isNoetherianSpace_of_isProperHom hZ (pullback.fst f f) hY
       (Dbcoh.isProperHom_fst hf))
     (Elliptic.isProperHom_diagonal f hf) (Elliptic.dbCoh_structureObj Y)
 
@@ -65,30 +64,29 @@ theorem dminusCoh_convolution (hS' : IsNoetherianSpace hZ S') {f₁ : Y₁ ⟶ S
     {K₁ : D B S hS (pullback f₁ f₂)} {K₂ : D B S hS (pullback f₂ f₃)}
     (hK₁ : DminusCoh _ K₁) (hK₂ : DminusCoh _ K₂) :
     DminusCoh _ (convolution f₁ f₂ f₃ K₁ K₂) := by
-  have hN := properNoetherian B S hS
-  have hY₁ := Dbcoh.isNoetherianSpace_of_isProperHom hN hZ f₁ hS' hf₁
-  have hY₂ := Dbcoh.isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
-  have hY₁₂ := Dbcoh.isNoetherianSpace_of_isProperHom hN hZ _ hY₁
+  have hY₁ := Dbcoh.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
+  have hY₂ := Dbcoh.isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
+  have hY₁₂ := Dbcoh.isNoetherianSpace_of_isProperHom hZ _ hY₁
     (Dbcoh.isProperHom_fst (f₁ := f₁) hf₂)
-  have hY₂₃ := Dbcoh.isNoetherianSpace_of_isProperHom hN hZ _ hY₂
+  have hY₂₃ := Dbcoh.isNoetherianSpace_of_isProperHom hZ _ hY₂
     (Dbcoh.isProperHom_fst (f₁ := f₂) hf₃)
-  have hY₁₃ := Dbcoh.isNoetherianSpace_of_isProperHom hN hZ _ hY₁
+  have hY₁₃ := Dbcoh.isNoetherianSpace_of_isProperHom hZ _ hY₁
     (Dbcoh.isProperHom_fst (f₁ := f₁) hf₃)
   have hp : IsProperHom (p₁₃ f₁ f₂ f₃) :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback (isPullback_triple f₁ f₂ f₃) hf₂
-  have hT := Dbcoh.isNoetherianSpace_of_isProperHom hN hZ _ hY₁₃ hp
+  have hT := Dbcoh.isNoetherianSpace_of_isProperHom hZ _ hY₁₃ hp
   have hq₁ := derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (p₁₂ f₁ f₂ f₃) _
     (Properness.dqc_of_dminusCoh hK₁)
   have hq₂ := derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (p₂₃ f₁ f₂ f₃) _
     (Properness.dqc_of_dminusCoh hK₂)
   have hMq := qcohDerived_smallEtaleDerivedTensor _ _ _ hq₁ hq₂
-  have hM := Dbcoh.isPseudoCoherent_tensorObj hZ hT (tensorIsLE B S hS)
-    (perfectTensorPseudoCoherent B S hS) hq₁
+  have hM := Dbcoh.isPseudoCoherent_tensorObj hZ hT
+    hq₁
     (isPseudoCoherent_smallEtaleDerivedModulePullback _ _
-      (Properness.isPseudoCoherent_of_dminusCoh (properness08IK B S hS) hZ hY₁₂ hK₁)) hq₂
+      (Properness.isPseudoCoherent_of_dminusCoh hZ hY₁₂ hK₁)) hq₂
     (isPseudoCoherent_smallEtaleDerivedModulePullback _ _
-      (Properness.isPseudoCoherent_of_dminusCoh (properness08IK B S hS) hZ hY₂₃ hK₂))
-  exact Properness.dminusCoh_of_isPseudoCoherent (properness08IK B S hS) hZ hY₁₃
+      (Properness.isPseudoCoherent_of_dminusCoh hZ hY₂₃ hK₂))
+  exact Properness.dminusCoh_of_isPseudoCoherent hZ hY₁₃
     (qcohDerived_derivedModulePushforward_obj B S hS _ (isQuasiCompact_of_isProper hp)
       (isQuasiSeparated_of_isProper hp) _ hMq)
     (isPseudoCoherent_push_of_isProper_unconditional hZ _ hY₁₃ hp hMq hM)

@@ -60,7 +60,7 @@ is the integral transform `Φ_K` of GL26 Setup 2.20 (`setup:fm_cube_pullback`: `
 The premises are conclusions of GL26 results:
 
 * `h92`: Lemma 9.2 (`lem:base_change_relative_dualizing_complex`) for `K`; proved as
-  `isIso_relativeDualBaseChange_of_pullbackCompactGenerator` (`Lemma92.lean`), from Lemma A.7 and
+  `isIso_relativeDualBaseChange` (`RelativeDualizingBaseChange.lean`), from Lemma A.7 and
   Lemma 5.7.
 * `h512`: Proposition 5.12 at `G = 𝒪` for all `B`; proved for `B` perfect
   (`QuasiPerfectRest.isIso_tensorComparisonQc_of_perf`); the general case is its part (II), which
@@ -91,7 +91,8 @@ Lemma 5.15 and are not rendered.
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `BaseChange.Tag08INInput`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`,
 `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`; for `transformLeftAdj` and
 `baseChangeTransformLeftAdjOfIsIso`, those of
 `QuasiPerfectRest.pushTensorQcHomDualizingAdjPullTensor`.
@@ -100,7 +101,7 @@ Lemma 5.15 and are not rendered.
 
 `transformAdj` has no premise beyond data that exist for quasi-compact quasi-separated spaces
 (`FourierMukai/BaseChange/Adjoints/NonVacuity.lean`).  The premises `h92`, `h512` are statements of
-GL26; `h92` is `isIso_relativeDualBaseChange_of_pullbackCompactGenerator`, and the proved instances
+GL26; `h92` is `isIso_relativeDualBaseChange`, and the proved instances
 of `h512` are listed above.  The hypotheses of `transformLeftAdj` are those of Theorem 5.18
 (`QuasiPerfectRest.isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity`: `p₁ = 𝟙`, `K = 0`).
 -/
@@ -124,9 +125,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})}
-
-variable
-  (h08IN : Tag08INInput B S hS)
 
 variable {Z Y₁ Y₂ : AlgebraicSpaces B S hS} (p₁ : Z ⟶ Y₁) (p₂ : Z ⟶ Y₂)
 
@@ -157,13 +155,13 @@ variable {hp₂ : IsQcqsHom hZ p₂} {Q : D B S hS Z ⥤ (Dqc Z).FullSubcategory
 def transformAdjOfIso (hp₁qc : IsQuasiCompact B S hS p₁.hom)
     (hp₁qs : IsQuasiSeparated B S hS p₁.hom)
     (h512 : ∀ A : (Dqc Y₂).FullSubcategory, IsIso (tensorComparisonQc
-      h08IN p₂ hp₂ adjZ K (structureQcObj Y₂) A))
+      p₂ hp₂ adjZ K (structureQcObj Y₂) A))
     (K' : (Dqc Z).FullSubcategory)
     (e : K' ≅ (qcHom adjZ K).obj ((upperTimes p₂ hp₂).obj (structureQcObj Y₂))) :
     transform p₁ p₂ hp₂.qc hp₂.qs K ⊣
       pullQc p₂ ⋙ tensorQc K' ⋙ pushQc p₁ hp₁qc hp₁qs :=
   (transformAdj p₁ p₂ hp₁qc hp₁qs hp₂ adjZ K).ofNatIsoRight
-    (isoWhiskerRight ((qcHomUpperTimesIso h08IN p₂ adjZ K
+    (isoWhiskerRight ((qcHomUpperTimesIso p₂ adjZ K
         h512).symm ≪≫ isoWhiskerLeft (pullQc p₂)
           (tensorQcMapIso e.symm)) (pushQc p₁ hp₁qc hp₁qs))
 
@@ -204,9 +202,6 @@ def transformLeftAdjOfPushTensorAdj (hp₁ : IsQcqsHom hZ p₁) (hp₂qc : IsQua
 
 /-! ### Lemma 9.5 with Theorem 5.18 -/
 
-variable
-  (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
-
 /-- **Lemma 9.5** (`lem:left_adjoint`), from tagged AxiomMath inputs: for a span `p₁ : Z ⟶ Y₁`,
 `p₂ : Z ⟶ Y₂` of algebraic spaces with `p₁` as in Stacks 0E55 and `Y₁` quasi-compact
 (`Z = Y₁ ×_S Y₂`, `p₁ = f'₂`, `p₂ = f'₁`), and `K ∈ D_qc(Z)` pseudo-coherent and
@@ -231,8 +226,8 @@ def transformLeftAdj (hp₁ : IsQcqsHom hZ p₁) (hY₁qc : IsQuasiCompactSpace 
         ((qcHom adjZ K).obj ((upperTimes p₁ hp₁).obj (structureQcObj Y₁))) ⊣
       pullQc p₁ ⋙ tensorQc K ⋙ pushQc p₂ hp₂qc hp₂qs :=
   transformLeftAdjOfPushTensorAdj p₁ p₂ adjZ K hp₁ hp₂qc hp₂qs
-    (pushTensorQcHomDualizingAdjPullTensor h08IN
-      hpt p₁ hp₁ hY₁qc adjZ K hK hKpc)
+    (pushTensorQcHomDualizingAdjPullTensor
+      p₁ hp₁ hY₁qc adjZ K hK hKpc)
 
 /-! ### Proposition 9.3, Lemma 9.5, Proposition 9.6 -/
 
@@ -259,14 +254,14 @@ pseudo-coherent and relatively perfect over `Y₂`; these give `h92` and `h512` 
 docstring). -/
 def baseChangeTransformAdjOfIsIso (h92 : IsIso (relativeDualBaseChange sq hθ adjY adjY' K))
     (h512 : ∀ A : (Dqc X'.obj).FullSubcategory, IsIso (tensorComparisonQc
-      h08IN f'.hom (isQcqsHom f') adjY' ((pullQc g'.hom).obj K)
+      f'.hom (isQcqsHom f') adjY' ((pullQc g'.hom).obj K)
       (structureQcObj X'.obj) A)) :
     transform q.hom f'.hom (isQcqsHom f').qc (isQcqsHom f').qs
         ((pullQc g'.hom).obj K) ⊣
       pullQc f'.hom ⋙ tensorQc ((pullQc g'.hom).obj
         ((qcHom adjY K).obj ((upperTimes f).obj (structureQcObj X.obj)))) ⋙
         pushQc q.hom (isQcqsHom q).qc (isQcqsHom q).qs :=
-  transformAdjOfIso h08IN q.hom f'.hom
+  transformAdjOfIso q.hom f'.hom
     (hp₂ := isQcqsHom f') adjY' ((pullQc g'.hom).obj K) (isQcqsHom q).qc (isQcqsHom q).qs
     h512 _ (@asIso _ _ _ _ _ h92)
 
@@ -308,8 +303,8 @@ def baseChangeTransformLeftAdjOfIsIso (h92 : IsIso (relativeDualBaseChange sq h�
       pullQc f'.hom ⋙ tensorQc ((pullQc g'.hom).obj K) ⋙
         pushQc q.hom (isQcqsHom q).qc (isQcqsHom q).qs :=
   baseChangeTransformLeftAdjOfPushTensorAdj sq hθ adjY adjY' q K h92
-    (pushTensorQcHomDualizingAdjPullTensor h08IN
-      hpt f'.hom (isQcqsHom f') X'.property.1
+    (pushTensorQcHomDualizingAdjPullTensor
+      f'.hom (isQcqsHom f') X'.property.1
       adjY' ((pullQc g'.hom).obj K) hK' hKpc')
 
 end Cube

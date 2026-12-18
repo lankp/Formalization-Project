@@ -19,16 +19,17 @@ import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
 /-!
 # GL26 Lemmas 7.19, 7.20, 7.21 over algebraic spaces, unconditional
 
-Guisado Villalgordo–Lank (GL26), §7.2.  The three tagged inputs of
-`FourierMukai/BaseChange/TorIndependence.lean` are discharged by the AxiomMath declarations they
-name. With them and the discharges of 08F4, 08FA (`FourierMukai/AlgebraicSpace/DqcFunctors.lean`),
-0D6D (`compIsoAgree`, `FourierMukai/BaseChange/Discharge.lean`) and 0E55
+Guisado Villalgordo–Lank (GL26), §7.2.  With AxiomMath's Stacks 08IR
+(`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`), 08IP
+(`AlgebraicGeometry.Space.torIndependent_of_isFlat_left`,
+`AlgebraicGeometry.Space.TorIndependent.symm`), 0D6D
+(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`) and the discharges of 08F4,
+08FA (`FourierMukai/AlgebraicSpace/DqcFunctors.lean`) and 0E55
 (`FourierMukai/Duality/Discharge.lean`), the results of `FourierMukai/Mates/BaseChange.lean` hold
 with no hypothesis beyond GL26's.
 
 ## Main results
 
-* `tag08IR`, `torIndependentOfFlat`, `torIndependentSymm`: the inputs, discharged (list below).
 * `torIndependent_of_isFlat_or_isFlat`: Lemma 6.10 (`lem:fm_cube_locally_finite_tor_dimension`),
   first claim: a fibered square with a flat morphism to its corner is Tor independent.
 * **Lemma 7.19** (`lem:etale_presen_bc`): `isIso_theta_of_isEtale_unconditional`
@@ -41,14 +42,6 @@ with no hypothesis beyond GL26's.
   `lem:upper_star_upper_cross_pastes_horizontally`): `Spaces.Mates.beta_vert_comp_qc`.
 
 ## Implementation notes
-
-The inputs, their discharges and the AxiomMath declarations used:
-
-* `Tag08IRInput` (Stacks 08IR): `tag08IR`, by
-  `isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`;
-* `TorIndependentOfFlatInput` (cf. Stacks 08IP): `torIndependentOfFlat`, by
-  `torIndependent_of_isFlat_left`;
-* `TorIndependentSymmInput` (08IP is symmetric): `torIndependentSymm`, by `TorIndependent.symm`.
 
 The other parts of Lemma 7.21, `isPullback_and_torIndep_vert_comp_unconditional` and
 `isPullback_and_torIndep_and_beta_vert_comp_unconditional`, are in
@@ -87,29 +80,9 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-section Inputs
+section TorIndependence
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-/-- **Stacks 08IR**, proved: for a fibered Tor independent square of algebraic spaces with `f`
-quasi-compact quasi-separated, the base change map is invertible on `D_qc`
-(AxiomMath's `isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`). -/
-theorem tag08IR : Mates.Tag08IRInput B S hS := by
-  intro X Y X' Y' f g f' g' sq hfqc hfqs hTor E hE
-  exact isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS (sq := sq) (hfqc := hfqc)
-    (hfqs := hfqs) (hTor := hTor) (E := E) (hE := hE)
-
-/-- **A flat morphism is Tor independent of every morphism** (cf. Stacks 08IP), proved
-(AxiomMath's `torIndependent_of_isFlat_left`). -/
-theorem torIndependentOfFlat : Mates.TorIndependentOfFlatInput B S hS := by
-  intro X Y' Y f g hf
-  exact torIndependent_of_isFlat_left f g hf
-
-/-- **Tor independence is symmetric** (Stacks 08IP), proved (AxiomMath's
-`TorIndependent.symm`). -/
-theorem torIndependentSymm : Mates.TorIndependentSymmInput B S hS := by
-  intro F G H hF hG hH f g h
-  exact TorIndependent.symm B S hS h
 
 variable {B S hS} in
 /-- **Lemma 6.10** (`lem:fm_cube_locally_finite_tor_dimension`), first claim, unconditional: a
@@ -123,7 +96,7 @@ theorem torIndependent_of_isFlat_or_isFlat {X Y' Y : AlgebraicSpaces B S hS} (f 
   h.elim (torIndependent_of_isFlat_left f g) fun hg =>
     TorIndependent.symm B S hS (torIndependent_of_isFlat_left g f hg)
 
-end Inputs
+end TorIndependence
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {hZ : B.Contains (⊤_ Scheme.{u})}
@@ -141,8 +114,8 @@ theorem isIso_theta_of_torIndep_unconditional (sq : IsPullback q'.hom p'.hom p.h
     (hTor : TorIndep p.hom q.hom) :
     IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq))
         :=
-  isIso_theta_of_torIndep (tag08IR B S hS)
-    (compIsoAgree B S hS) sq hTor
+  isIso_theta_of_torIndep
+    sq hTor
 
 /-- **Lemma 7.19** (`lem:etale_presen_bc`), unconditional: for a
 fibered square of quasi-compact quasi-separated algebraic spaces with `q` étale, the `^*`-`_*`
@@ -178,8 +151,8 @@ theorem isIso_upperTimesXi_of_torIndep_unconditional (sq : IsPullback q'.hom p'.
     IsIso ((dqcPullPushData hZ).xi (commSq_of_isPullback sq)
       (upperTimesAdj p)
       (upperTimesAdj p')) :=
-  isIso_upperTimesXi_of_torIndep (tag08IR B S hS)
-    (compIsoAgree B S hS) sq hTor
+  isIso_upperTimesXi_of_torIndep
+    sq hTor
 
 end Square
 
@@ -204,9 +177,7 @@ variable (X : Sp B S hS hZ)
 theorem isIso_theta_of_isEtale_id_unconditional :
     IsIso ((dqcPullPushData hZ).theta
       (commSq_of_isPullback (isPullback_id X))) :=
-  isIso_theta_of_isEtale_id X (tag08IR B S hS) (compIsoAgree B S
-      hS)
-    (torIndependentOfFlat B S hS) (torIndependentSymm B S hS)
+  isIso_theta_of_isEtale_id X
 
 /-- **Lemma 7.20 applies**, unconditional: for the identity square on any object of `Sp`, (3)
 holds, hence (1) and (2). -/
@@ -218,8 +189,6 @@ theorem torIndep_and_isIso_theta_and_isIso_upperTimesXi_id_unconditional :
         (commSq_of_isPullback (isPullback_id X))
         (upperTimesAdj (𝟙 X))
         (upperTimesAdj (𝟙 X))) :=
-  torIndep_and_isIso_theta_and_isIso_upperTimesXi_id X (tag08IR B
-      S hS) (compIsoAgree B S hS)
-    (torIndependentOfFlat B S hS)
+  torIndep_and_isIso_theta_and_isIso_upperTimesXi_id X
 
 end RelativeFM.SpacesVerified

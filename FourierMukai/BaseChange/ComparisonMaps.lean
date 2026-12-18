@@ -1,27 +1,23 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Functors
 
 /-!
-# Tagged AxiomMath inputs for base change over algebraic spaces
+# The comparison maps of base change: composition of derived pullbacks, projection map
 
-Conventions of `results/STACKS_POLICY.md` (CLAUDE.md rule 2,
-`results/STACKS_POLICY.md`): each input is a `Prop` whose statement is the AxiomMath statement
-verbatim, discharged in `FourierMukaiFull` by the AxiomMath declaration named in its docstring.
-Here the AxiomMath statements mention four AxiomMath *definitions* whose modules are outside the
-`FourierMukaiSpaces` import list (and outside its import closure); each is written out by its body,
-as a local definition
-
-below whose docstring names the AxiomMath definition it copies.  Each local definition is, by
-construction, definitionally equal to the AxiomMath one: in a file importing in addition the
-cheap AxiomMath modules `Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree` and
-`Spaces.SmallEtaleDerivedProjectionFormula` (13 modules beyond the closure), `moduleCompIso f g =
-smallEtaleDerivedModulePullbackCompIso B S hS f g`, `projectionFormulaMap f E K =
-smallEtaleProjectionFormulaMap B S hS f E K` and the `BaseChange.map …` of `FlatBaseChangeInput` `=
-smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w E` all hold by `rfl`, and
-`CompIsoAgreeInput B S hS` is `fun f g => smallEtaleDerivedModulePullbackCompIso_eq B S hS f g`.
+The composition isomorphism of derived pullbacks `L f^* ∘ L g^* ≅ L (f ≫ g)^*` and the
+projection map `Rf_* E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^* K)` for algebraic spaces, as verbatim copies of
+AxiomMath's definitions (listed below).  The AxiomMath modules defining them are outside the
+`FourierMukaiSpaces` import list, so the second tier keeps these copies; they are removed when the
+copies become unnecessary (the merge of the tiers, or AxiomMath's definitions in their place).
+Each copy is definitionally equal to the AxiomMath one: in a file importing in addition the
+AxiomMath modules `Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree` and
+`Spaces.SmallEtaleDerivedProjectionFormula`, `moduleCompIso f g =
+smallEtaleDerivedModulePullbackCompIso B S hS f g` and `projectionFormulaMap f E K =
+smallEtaleProjectionFormulaMap B S hS f E K` hold by `rfl`.
 
 * `modulesCompTransport` — AxiomMath definition (body copied):
   `AlgebraicGeometry.Space.pullbackModulesCompTransport`; AxiomMath file:
@@ -38,33 +34,13 @@ smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w E` all hold by `rfl`, an
   at Stacks 07A4); AxiomMath file: `Spaces/SmallEtaleDerivedProjectionFormula.lean`,
   `CategoryTheory/Adjunction/ProjectionFormulaMap.lean`
 
-**Spelling.**  All statements here are elaborated, like `results/STACKS_POLICY.md`,
-in the
+**Spelling.**  All definitions here are elaborated, like `results/STACKS_POLICY.md`, in the
 instance environment of `FourierMukaiSpaces` (`SheafOfModules.instAbelian`), and use the
 `FourierMukaiSpaces` names `Spaces.D`, `Spaces.pull` (`= smallEtaleDerivedModulePullback`),
 `Spaces.push` (`= smallEtaleDerivedModulePushforward`), `Spaces.tensor`, `Spaces.tensorObj` and
 `Spaces.pullPushAdj` (`= smallEtaleDerivedAdjunction`), each an abbreviation or definition whose
 body is the AxiomMath declaration.  (Mixing the two instance environments inside a `mateEquiv`
 makes the kernel unfold AxiomMath's derived categories; see `FourierMukai/BaseChange/Cube.lean`.)
-
-Also written by their bodies, inline: `smallEtaleDerivedModuleAdjunction B S hS f` (body
-`derivedAdjunction … (smallEtaleRingedToposHom B S hS f)`, which is also the body of
-`smallEtaleDerivedAdjunction B S hS f` = `Spaces.pullPushAdj f`, used here),
-`smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' w` (body
-`smallEtaleDerivedModulePullbackCompIso B S hS g' f ≪≫ smallEtaleDerivedModulePullbackCongr B S hS
-w`), `smallEtaleDerivedModulePullbackCongr B S hS h` (body `eqToIso (congrArg (fun f ↦ …) h)`),
-`smallEtaleDerivedModuleBaseChangeMap` (body `Stacks.CategoryTheory.BaseChange.map …`) and
-`QcohDerived B S hS X` (= `Spaces.Dqc X`, as in `results/STACKS_POLICY.md`).
-
-* `CompIsoAgreeInput` — Stacks: 0D6D (two spellings agree); AxiomMath declaration:
-  `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`; AxiomMath file:
-  `Spaces/Morphisms/PseudoCoherent/DerivedPullbackCompositionAgree.lean`
-* `FlatBaseChangeInput` — Stacks: 0A1K at `𝒪_X` (flat base change, `f` flat); AxiomMath declaration:
-  `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`; AxiomMath file:
-  `Spaces/Perfect/CohomologyBaseChangeIso.lean`
-* `Tag08INInput` — Stacks: 08IN (projection formula); AxiomMath declaration:
-  `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`; AxiomMath file:
-  `Spaces/SmallEtaleProjectionFormulaIso.lean`
 
 (paths relative to `StacksFrontier/AlgebraicGeometry/` or `StacksFrontier/`, AxiomMath commit
 `f56a316`.)
@@ -170,47 +146,5 @@ def projectionFormulaMap (f : X ⟶ Y) (E : D B S hS X) (K : D B S hS Y) :
       (Functor.uncurry.obj (tensor X)).map ((pullPushAdj f).counit.app E ×ₘ 𝟙 ((pull f).obj K)))
 
 end Bodies
-
-/-- **Stacks 0D6D, the two spellings agree.**  AxiomMath's composition isomorphism
-`smallEtaleDerivedModulePullbackCompIso` (through which its base change map
-`smallEtaleDerivedModuleBaseChangeMap` and Stacks 08IR, 0A1K are stated) is the one of the
-canonical pseudofunctoriality datum, `smallEtaleDerivedPullbackCompIsoOfTwoIso` (through which
-`FourierMukai/BaseChange/PullPush.lean` builds `L(-)^*`).  AxiomMath:
-`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`
-(`Spaces/Morphisms/PseudoCoherent/DerivedPullbackCompositionAgree.lean`), verbatim, with
-`smallEtaleDerivedModulePullbackCompIso` written out by its body (`moduleCompIso`). -/
-def CompIsoAgreeInput : Prop :=
-  ∀ {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z),
-    moduleCompIso f g = smallEtaleDerivedPullbackCompIsoOfTwoIso B S hS f g
-
-/-- **Flat base change for a flat pushed morphism** (Stacks 0A1K at `𝒢 = 𝒪_X`, a case of Stacks
-08IR): for a cartesian square `g' ≫ f = f' ≫ g` of algebraic spaces with `f` flat, quasi-compact and
-quasi-separated, the base change map `Lg^* Rf_* E ⟶ Rf'_* L(g')^* E` is an isomorphism for
-`E ∈ D_qc(X)`.  AxiomMath: `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`
-(`Spaces/Perfect/CohomologyBaseChangeIso.lean`), verbatim, with
-`smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w E` written out by its body
-`Stacks.CategoryTheory.BaseChange.map (smallEtaleDerivedModuleAdjunction B S hS f)
-(smallEtaleDerivedModuleAdjunction B S hS f') (smallEtaleDerivedModulePullbackCompIso B S hS f' g)
-(smallEtaleDerivedModulePullbackSquareIso B S hS f g f' g' sq.w) E` and the four definitions in it
-by their bodies (module docstring), and `QcohDerived B S hS X` by `Dqc X`. -/
-def FlatBaseChangeInput : Prop :=
-  ∀ {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
-    {g' : X' ⟶ X} (sq : IsPullback g' f' f g) (_hfqc : IsQuasiCompact B S hS f.hom)
-    (_hfqs : IsQuasiSeparated B S hS f.hom) (_hfl : IsFlat B S hS f.hom)
-    (E : D B S hS X) (_hE : Dqc X E),
-    IsIso (Stacks.CategoryTheory.BaseChange.map (pullPushAdj f) (pullPushAdj f')
-      (moduleCompIso f' g) (moduleCompIso g' f ≪≫ eqToIso (congrArg (fun f ↦ pull f) sq.w)) E)
-
-/-- **Stacks 08IN** (the projection formula) for algebraic spaces: for `f : X ⟶ Y`
-quasi-compact and quasi-separated, `E ∈ D_qc(X)` and `K ∈ D_qc(Y)`, the projection map
-`Rf_* E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^* K)` is an isomorphism.  AxiomMath:
-`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`
-(`Spaces/SmallEtaleProjectionFormulaIso.lean`), verbatim, with `smallEtaleProjectionFormulaMap`
-written out by its body (`projectionFormulaMap`) and `QcohDerived` by `Dqc`. -/
-def Tag08INInput : Prop :=
-  ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (_hfqc : IsQuasiCompact B S hS f.hom)
-    (_hfqs : IsQuasiSeparated B S hS f.hom)
-    (E : D B S hS X) (_hE : Dqc X E) (K : D B S hS Y) (_hK : Dqc Y K),
-    IsIso (projectionFormulaMap f E K)
 
 end RelativeFM.Spaces.BaseChange

@@ -5,7 +5,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.Reflexivity.Basic
 import FourierMukai.Duality.Kill
 import FourierMukaiSpaces
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.WeakApproximability.AlgebraicSpace.LocallySmall
 import FourierMukai.AlgebraicSpace.Supported.Discharge

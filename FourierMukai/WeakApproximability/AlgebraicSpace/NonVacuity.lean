@@ -27,7 +27,7 @@ algebraic space `h_{T₀}` it represents, which is quasi-compact and quasi-separ
   into a quasi-compact space, so Lemma 5.7 applies (for every open `V`).
 
 The inputs are tagged AxiomMath theorems
-(`FourierMukai/AlgebraicSpace/Supported/Basic.lean`, `FourierMukai/BaseChange/Inputs.lean`,
+(`FourierMukai/AlgebraicSpace/Supported/Basic.lean`, `FourierMukai/BaseChange/ComparisonMaps.lean`,
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`).
@@ -95,8 +95,6 @@ theorem isTriangulated_qcohDerived_and_cohomologySupportedOn
 /-- **Non-vacuity of Lemma 5.7**: the identity of the affine space `X = h_{T₀}` is a quasi-compact
 open immersion into a quasi-compact space, so `push_of_isOpenImmersion` applies to it. -/
 theorem push_of_isOpenImmersion_nonVacuity
-    (h08IR : Mates.Tag08IRInput B S hS) (hTorFlat : Mates.TorIndependentOfFlatInput B S hS)
-    (hTorSymm : Mates.TorIndependentSymmInput B S hS)
     (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     ∃ j : Space.representedSpace T₀ ⟶ Space.representedSpace T₀,
       IsOpenImmersion B S hS j.hom ∧ IsQuasiCompact B S hS j.hom ∧
@@ -109,7 +107,7 @@ theorem push_of_isOpenImmersion_nonVacuity
     T₀).1)
   have hX := isQuasiCompact_yoneda_of_compact B S hS T₀ inferInstance
   exact ⟨j, hj, hjqc, hX,
-    (push_of_isOpenImmersion h08IR hTorFlat hTorSymm j
+    (push_of_isOpenImmersion j
       hj hjqc hX).2.2.1⟩
 
 end RelativeFM.Spaces.LP26

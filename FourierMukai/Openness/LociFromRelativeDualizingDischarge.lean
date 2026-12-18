@@ -9,18 +9,18 @@ import FourierMukai.Invariance.InducedEquivalenceDischarge
 import FourierMukai.Openness.Locus.RelativelyPerfectDischarge
 import FourierMukai.BaseChange.MorphismOfAdjointsDischarge
 import FourierMukai.AlgebraicSpace.Points.DerivedNakayamaDischarge
-import FourierMukai.BaseChange.Adjoints.RelativeDualizingBaseChangeDischarge
+import FourierMukai.BaseChange.Adjoints.RelativeDualizingBaseChange
 import FourierMukai.Equivalence.Discharge
 import FourierMukai.Openness.PartnerSurjectivity
 import FourierMukai.Openness.Partners
 
 /-!
-# GL26 §10 and §12 with Lemma 9.2 proved
+# GL26 §10 and §12 with every premise proved
 
 The results of GL26 that rest on **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`,
-proved as `isIso_relativeDualBaseChange_unconditional`,
-`FourierMukai/BaseChange/Adjoints/RelativeDualizingBaseChangeDischarge.lean`), with every
-premise and every tagged input proved:
+`BaseChangeAdjoints.isIso_relativeDualBaseChange`,
+`FourierMukai/BaseChange/Adjoints/RelativeDualizingBaseChange.lean`), with every premise and every
+tagged input proved:
 
 * **Proposition 10.11 (2)** (`prop:descent`, `prop:descent2_closed`),
   `descent_dbCoh_closedFibres_unconditional`;
@@ -34,16 +34,15 @@ premise and every tagged input proved:
   `fFOrEquivOn_dbCoh_baseChange_and_surjective_descent_unconditional`,
   and its "in particular" clause, `areFourierMukaiPartners_baseChange_unconditional`.
 
-The premises discharged here include Lemma 9.2, Corollary 9.4
-(`BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`), Proposition 10.12
-(`DescentAscent.ascent_dbCoh_quasiAffine_unconditional`), closed points of finite type
-(`exists_representative_isFiniteTypeHom_of_isClosedPt`), Lemma 2.9
-(`PointsSupport.supp_eq_derivedFibreSupport`),
-Lemmas 3.2, 6.7
-(`Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`,
-`Section6.perfectLocusIsOpenStatement_unconditional`), Lemma 6.1
-(`existsIsGEIffHomShiftEqZeroStatement_unconditional`),
-Corollary 1.4 and Propositions 3.12, 6.2.  The statements are those of `FourierMukai/Equivalence/`
+The premises discharged here are Proposition 10.12
+(`DescentAscent.ascent_dbCoh_quasiAffine_unconditional`) and Lemma 6.7
+(`Section6.perfectLocusIsOpenStatement_unconditional`), among others.  Lemma 9.2, Corollary 9.4
+(`BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`), closed points of finite
+type (`Properness.exists_representative_isFiniteTypeHom_of_isClosedPt`), Lemma 2.9
+(`PointsSupport.supp_eq_derivedFibreSupport`), Lemma 3.2
+(`Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`), Lemma 6.1
+(`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`), Corollary 1.4 and Propositions 3.12, 6.2 are
+used by name.  The statements are those of `FourierMukai/Equivalence/`
 and `FourierMukai/Openness/`, with the deviations recorded there.  Non-vacuity: the identities of
 the base space with `K = 0` (`setup_hypotheses_satisfiable_unconditional`).
 
@@ -85,74 +84,31 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **Lemma 12.2** (`lem:independence_for_rep_with_ff_or_eq`), unconditional:
-`Openness.fFOrEquivOn_fibreTransform_iff_of_point_eq_of_relativeDualBaseChange` with every premise
-(Lemma 9.2 among them) and input proved. -/
+`Openness.fFOrEquivOn_fibreTransform_iff_of_point_eq_of_relativeDualBaseChange` with every input
+proved. -/
 @[paper GL26 "lem:independence_for_rep_with_ff_or_eq"]
 theorem fFOrEquivOn_fibreTransform_iff_of_point_eq_unconditional :
     FibreRepresentativeIndependenceStatement B S hS :=
   Openness.fFOrEquivOn_fibreTransform_iff_of_point_eq_of_relativeDualBaseChange
-    (hIN := tag08IN B S hS) (hN := properNoetherian B S hS)
-    (hF := flatBaseChange B S hS) (hA := compIsoAgree B S hS)
-    (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
-    (hTS := torIndependentSymm B S hS)
-    (h08IKp := properness08IK B S hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
-    (h92 := isIso_relativeDualBaseChange_unconditional B S hS) (h312 :=
-        Section6.perfOfTensorPointBoundedStatement_holds
-        B S hS)
-    (hle := tensorIsLE B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
-    (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (h94 := BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional B S hS)
 
 /-- **Theorem 1.2** (`thm:fm_locus`), unconditional:
 `Openness.isOpen_FMLocus_fmLocus_and_preimage_eq_of_relativeDualBaseChange` with
-every premise (Lemma 9.2 among them) and input proved. -/
+every premise and input proved. -/
 @[paper GL26 "thm:fm_locus"]
 theorem isOpen_FMLocus_fmLocus_and_preimage_eq_unconditional :
     FMLociIsOpenAndBaseChangeStatement B S hS :=
   Openness.isOpen_FMLocus_fmLocus_and_preimage_eq_of_relativeDualBaseChange
-    (hIN := tag08IN B S hS) (hN := properNoetherian B S hS)
-    (hF := flatBaseChange B S hS) (hA := compIsoAgree B S hS)
-    (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
-    (hTS := torIndependentSymm B S hS)
-    (h08IKp := properness08IK B S hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
-    (h92 := isIso_relativeDualBaseChange_unconditional B S hS) (h312 :=
-        Section6.perfOfTensorPointBoundedStatement_holds
-        B S hS)
-    (hle := tensorIsLE B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
-    (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (h94 := BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional B S hS)
-    (h312c := Section6.perfOfFibreBoundedSomeClosedStatement_holds B S hS) (h67 :=
+    (h67 :=
         Section6.perfectLocusIsOpenStatement_unconditional B S hS)
-    (h14 := Section6.isRelativelyPerfect_iff_transformOver_preserves_unconditional (B := B) (S := S)
-        (hS := hS))
-    (h61 := existsIsGEIffHomShiftEqZeroStatement_unconditional B S hS) (hpush :=
+    (hpush :=
         properPushforwardMinusCoh B S hS)
 
 /-- **Theorem 12.3** (`thm:openness_for_equivalence_fullfaithful_dbcoh`), unconditional:
-`Openness.isOpen_FMLocus_and_isOpen_fmLocus` with every premise (Lemma 9.2 among them) and input
-proved. -/
+`Openness.isOpen_FMLocus_and_isOpen_fmLocus` with every input proved. -/
 @[paper GL26 "thm:openness_for_equivalence_fullfaithful_dbcoh"]
 theorem isOpen_FMLocus_and_isOpen_fmLocus_unconditional :
     FMLociIsOpenStatement (B := B) (S := S) (hS := hS) :=
   Openness.isOpen_FMLocus_and_isOpen_fmLocus
-    (hIN := tag08IN B S hS) (hN := properNoetherian B S hS)
-    (hF := flatBaseChange B S hS) (hA := compIsoAgree B S hS)
-    (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
-    (hTS := torIndependentSymm B S hS) (h08IKp := properness08IK B S hS)
-    (h62 :=
-        isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
-    (h92 :=
-        isIso_relativeDualBaseChange_unconditional
-        B S hS)
-    (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
-    (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (h94 := BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional B S hS)
-    (hle := tensorIsLE B S hS)
 
 /-- **Theorem 12.9** (`thm:fm_locus_weak_approx`), unconditional.  Consider proper flat morphisms
 `f₁ : Y₁ ⟶ S'` and `f₂ : Y₂ ⟶ S'` with `S'` Noetherian, and `E ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  Then
@@ -171,27 +127,13 @@ theorem isOpen_FMLocus_and_preimage_FMLocus_eq (hZ : B.Contains (⊤_ Scheme.{u}
       ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'),
         ptsMap t ⁻¹' FMLocus f₁ f₂ E =
           FMLocus (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t E) :=
-  have h := Openness.isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq (h312 :=
-      Section6.perfOfTensorPointBoundedStatement_holds B S hS)
-    (h312c := Section6.perfOfFibreBoundedSomeClosedStatement_holds B S hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (h67 :=
+  have h := Openness.isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq
+    (h67 :=
         Section6.perfectLocusIsOpenStatement_unconditional B S hS)
-    (h08IK :=
-        properness08IK B S hS)
-    (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
-    (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-    (h08IN := tag08IN B S hS)
-    (hF := flatBaseChange B S hS)
-    (hZ := hZ) (hN := properNoetherian B S hS)
-    (h08IR := tag08IR B S hS)
-    (htor := torIndependentOfFlat
-        B S hS)
-    (hsymm := torIndependentSymm B S hS)
-    (h14 := Section6.isRelativelyPerfect_iff_transformOver_preserves_unconditional (B := B) (S := S)
-        (hS := hS))
-    (h61 := existsIsGEIffHomShiftEqZeroStatement_unconditional B S hS) (hpush :=
+    (hZ := hZ)
+    (hpush :=
         properPushforwardMinusCoh B S hS)
-    (hle := tensorIsLE B S hS) (h122 := fFOrEquivOn_fibreTransform_iff_of_point_eq_unconditional B S
+    (h122 := fFOrEquivOn_fibreTransform_iff_of_point_eq_unconditional B S
         hS)
     (h123 := isOpen_FMLocus_and_isOpen_fmLocus_unconditional B S hS) (f₁ := f₁) (f₂ := f₂) (hS' :=
         hS') (hf₁ := hf₁)
@@ -199,69 +141,32 @@ theorem isOpen_FMLocus_and_preimage_FMLocus_eq (hZ : B.Contains (⊤_ Scheme.{u}
   ⟨h.1, h.2.1⟩
 
 /-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`), unconditional:
-`DescentAscent.descent_dbCoh_closedFibres` with every premise (Lemma 9.2, Corollary 9.4, closed
-points of finite type, Lemma 2.9, Propositions 3.12, 6.2, Lemma 4.4) and input proved. -/
+`DescentAscent.descent_dbCoh_closedFibres` with every input proved; Lemma 9.2, Corollary 9.4,
+closed points of finite type, Lemma 2.9, Propositions 3.12, 6.2 and Lemma 4.4 are used by
+name. -/
 @[paper GL26 "prop:descent" "(2)"]
 theorem descent_dbCoh_closedFibres_unconditional :
     DescentDbCohClosedFibresStatement B S hS :=
   DescentAscent.descent_dbCoh_closedFibres
-    (hIN := tag08IN B S hS) (hN := properNoetherian B S hS)
-    (hF := flatBaseChange B S hS) (hA := compIsoAgree B S hS)
-    (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
-    (hTS := torIndependentSymm B S hS)
-    (h08IKp := properness08IK B S hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
-    (h92 := isIso_relativeDualBaseChange_unconditional B S hS) (h312 :=
-        Section6.perfOfTensorPointBoundedStatement_holds
-        B S hS)
-    (hle := tensorIsLE B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
-    (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (h94 := BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional B S hS)
 
 /-- **Theorem 10.13** (`thm:descent_ascent`), unconditional:
-`DescentAscent.tfae_descentAscent_of_rightAdjoint_dbCoh`
-with every premise (Lemma 9.2, Corollary 9.4, closed points of finite type) and input proved. -/
+`DescentAscent.tfae_descentAscent`
+with every premise and input proved; Lemma 9.2, Corollary 9.4 and closed points of finite type
+are used by name. -/
 @[paper GL26 "thm:descent_ascent"]
 theorem tfae_descentAscent_unconditional :
     DescentAscentTFAEStatement B S hS :=
-  DescentAscent.tfae_descentAscent_of_rightAdjoint_dbCoh
-    (hIN := tag08IN B S hS) (hN := properNoetherian B S hS)
-    (hF := flatBaseChange B S hS) (hA := compIsoAgree B S hS)
-    (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
-    (hTS := torIndependentSymm B S hS)
-    (h08IKp := properness08IK B S hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
-    (h92 := isIso_relativeDualBaseChange_unconditional B S hS) (h312 :=
-        Section6.perfOfTensorPointBoundedStatement_holds
-        B S hS)
-    (hle := tensorIsLE B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
-    (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
+  DescentAscent.tfae_descentAscent
     (hfl := isFlatId B S hS)
-    (h94 := BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional B S hS)
 
 /-- **Theorem 1.6** (`introthm:descent_ascent`), unconditional:
-`DescentAscent.tfae_descentAscent_closedFibres_of_rightAdjoint_dbCoh`
-with every premise (Lemma 9.2 among them) and input proved. -/
+`DescentAscent.tfae_descentAscent_closedFibres`
+with every premise and input proved. -/
 @[paper GL26 "introthm:descent_ascent"]
 theorem tfae_descentAscent_closedFibres_unconditional :
     DescentAscentClosedFibresTFAEStatement B S hS :=
-  DescentAscent.tfae_descentAscent_closedFibres_of_rightAdjoint_dbCoh
-    (hIN := tag08IN B S hS) (hN := properNoetherian B S hS)
-    (hF := flatBaseChange B S hS) (hA := compIsoAgree B S hS)
-    (h08IR := tag08IR B S hS) (hTF := torIndependentOfFlat B S hS)
-    (hTS := torIndependentSymm B S hS)
-    (h08IKp := properness08IK B S hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
-    (h92 := isIso_relativeDualBaseChange_unconditional B S hS) (h312 :=
-        Section6.perfOfTensorPointBoundedStatement_holds
-        B S hS)
-    (hle := tensorIsLE B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS) (h08GK := properness08GK B S hS)
-    (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
+  DescentAscent.tfae_descentAscent_closedFibres
     (hfl := isFlatId B S hS)
-    (h94 := BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional B S hS)
 
 /-- **Corollary 12.4** (`cor:deform`), unconditional:
 `Openness.preimage_fmLocus_eq_and_preimage_FMLocus_eq_of_representativeIndependence` with Lemma 12.2
@@ -284,8 +189,7 @@ theorem preimage_fmLocus_eq_and_preimage_FMLocus_eq_unconditional : FMLociBaseCh
    then so is `Φ_K`.
 
 `Openness.fFOrEquivOn_dbCoh_baseChange_and_surjective_descent` with Proposition 10.12, Theorem
-10.13, Corollaries 12.4 and 9.4 and every
-input proved. -/
+10.13, Corollary 12.4 and every input proved. -/
 @[paper GL26 "cor:FM_partners_detects_surjectivity"]
 theorem fFOrEquivOn_dbCoh_baseChange_and_surjective_descent_unconditional (hZ : B.Contains (⊤_
     Scheme.{u}))
@@ -300,21 +204,11 @@ theorem fFOrEquivOn_dbCoh_baseChange_and_surjective_descent_unconditional (hZ : 
         FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K) →
         FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K)) :=
   Openness.fFOrEquivOn_dbCoh_baseChange_and_surjective_descent
-    (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
-    (h08IKp := properness08IK B S hS)
-    (hle := tensorIsLE B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS) (hN := properNoetherian B S hS)
-    (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
-    (hft := coherentFiniteType B S hS)
-    (hIN := tag08IN B S hS)
-    (h08IR := tag08IR B S hS)
-    (hTF := torIndependentOfFlat B S hS) (hTS := torIndependentSymm B S hS)
     (hZ := hZ)
     f₁ f₂ t (DescentAscent.ascent_dbCoh_quasiAffine_unconditional B S hS)
     (tfae_descentAscent_unconditional B S hS)
         (preimage_fmLocus_eq_and_preimage_FMLocus_eq_unconditional B S hS) hS' hT hf₁ hfl₁
     hf₂ hfl₂ hKq hKpc h1 h2 equiv
-    (fun _ => BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional B S hS)
 
 /-- **Corollary 12.5 (1), "in particular"** (`cor:FM_partners_detects_surjectivity`),
 unconditional: in Setup 2.20 (`t : T ⟶ S'` a morphism of Noetherian algebraic spaces,
@@ -329,23 +223,12 @@ theorem areFourierMukaiPartners_baseChange_unconditional (hZ : B.Contains (⊤_ 
     (h : AreFourierMukaiPartners f₁ f₂) :
     AreFourierMukaiPartners (pullback.snd f₁ t) (pullback.snd f₂ t) :=
   Openness.areFourierMukaiPartners_baseChange
-    (h312 := Section6.perfOfTensorPointBoundedStatement_holds B S hS)
-    (h08IKp := properness08IK B S hS)
-    (hle := tensorIsLE B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS) (hN := properNoetherian B S hS)
-    (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
-    (hft := coherentFiniteType B S hS)
-    (hIN := tag08IN B S hS)
-    (h08IR := tag08IR B S hS)
-    (hTF := torIndependentOfFlat B S hS) (hTS := torIndependentSymm B S hS)
     (hZ := hZ)
-    f₁ f₂ t (Section6.isRelativelyPerfect_iff_transformOver_preserves_unconditional (B := B) (S :=
-        S) (hS := hS))
-    (existsIsGEIffHomShiftEqZeroStatement_unconditional B S hS) (properPushforwardMinusCoh B S hS)
+    f₁ f₂ t
+    (properPushforwardMinusCoh B S hS)
     (DescentAscent.ascent_dbCoh_quasiAffine_unconditional B S hS) (tfae_descentAscent_unconditional
         B S hS)
     (preimage_fmLocus_eq_and_preimage_FMLocus_eq_unconditional B S hS)
-        (BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional B S hS)
     hS' hT hf₁ hfl₁ hf₂ hfl₂ h
 
 end RelativeFM.SpacesVerified

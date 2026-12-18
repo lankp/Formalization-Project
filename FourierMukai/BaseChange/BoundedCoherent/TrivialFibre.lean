@@ -120,3 +120,41 @@ theorem isRelPerfOver_and_isZero_fibreTransform_of_notMem
 end Cube
 
 end RelativeFM.Spaces.Dbcoh
+
+namespace RelativeFM.SpacesVerified
+
+open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.Dbcoh
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- **Lemma 6.13** (`lem:reflecting_bounded_pseudocoherence_perfectness_trivial_case`),
+as stated: let `f₁ : Y₁ ⟶ S'`, `f₂ : Y₂ ⟶ S'` be morphisms of algebraic spaces and
+`K ∈ D_qc(Y₁ ×_{S'} Y₂)`.  For `p ∉ (f₁ ∘ p₁)(Supp(K))` and a representative `t` of `p`,
+`L(t')^*K` is relatively perfect over `Y₁ ×_{S'} Spec k` and over `Y₂ ×_{S'} Spec k`;
+moreover `L(t')^*K ≅ 0`, and `Φ_{L(t')^*K}(E) ≅ 0` for every `E ∈ D_qc(Y₁ ×_{S'} Spec k)`.  A
+corollary of `Spaces.Dbcoh.isRelPerfOver_and_isZero_fibreTransform_of_notMem`, which holds for
+every `K` and `E` in `D(𝒪)`. -/
+@[paper GL26 "lem:reflecting_bounded_pseudocoherence_perfectness_trivial_case"]
+theorem baseChangeKernel_trivial_of_not_mem_image_supp {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
+    (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (K : D B S hS (pullback f₁ f₂)) (_hK : Spaces.Dqc _ K)
+    (p : Pts S') (hp : p ∉ ptsMap (pullback.fst f₁ f₂ ≫ f₁) '' supp _ K) (x : Representative S')
+    (hx : x.Represents p) :
+    IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
+        (baseChangeKernel f₁ f₂ x.hom K) ∧
+      IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
+        (baseChangeKernel f₁ f₂ x.hom K) ∧
+      IsZero (baseChangeKernel f₁ f₂ x.hom K) ∧
+      ∀ E : D B S hS (pullback f₁ x.hom), Spaces.Dqc _ E →
+        IsZero ((fibreTransform f₁ f₂ x.hom K).obj E) := by
+  obtain ⟨h₁, h₂, h₃⟩ := RelativeFM.Spaces.Dbcoh.isRelPerfOver_and_isZero_fibreTransform_of_notMem
+    f₁ f₂ K p
+      hp x hx
+  exact ⟨h₁, h₂, isZero_baseChangeKernel f₁ f₂ K x (hx ▸ hp),
+    fun E _ => h₃ E⟩
+
+end RelativeFM.SpacesVerified

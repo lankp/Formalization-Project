@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Perfectness.Locus.IsOpen
 import FourierMukai.Perfectness.Discharge
-import FourierMukai.BaseChange.Properness.Discharge
+import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
+import FourierMukai.BaseChange.Properness.Coaisle
+import FourierMukai.BaseChange.Properness.PerfectnessCoincide
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedModulePushforwardSingle
 import StacksFrontier.AlgebraicGeometry.Spaces.DerivedChow.StructureSheafPushforwardSingle
 import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ConditionComparisons
@@ -128,7 +130,7 @@ theorem isPseudoCoherent_push_unit (hZ : B.Contains (⊤_ Scheme.{u})) (T₀ : B
       ((push (residueRep T₀ p).hom).obj (BoxGeneration.unitD (residueRep T₀ p).space)) := by
   have hN := isNoetherianSpace_representedSpace hZ T₀
   have hi := Perfectness.isAffineHom_representative hZ hN.2.1 (residueRep T₀ p)
-  exact Properness.isPseudoCoherent_of_iso
+  exact Spaces.isPseudoCoherent_of_iso
     (derivedModulePushforwardStructureModuleIso B S hS _ hi).symm
     (isPseudoCoherent_single_structureSheafPushforward B S hS hZ hN _
       (isClosedImmersion_residueRep T₀ p hp))
@@ -153,7 +155,7 @@ theorem perf_iff_forall_dbCoh_tensorObj_push_residueRep (hZ : B.Contains (⊤_ S
   · intro hP p hp
     refine ⟨Spaces.Perfectness.tensorPointBounded_of_hasFiniteFlatDimension hZ hN.2.1
       (Spaces.Perfectness.hasFiniteFlatDimension_of_perf hN.1 hP) (residueRep T₀ p), ?_⟩
-    exact perfectTensorPseudoCoherent B S hS _ _ hP
+    exact isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect _ _ hP
       (isPseudoCoherent_push_unit hZ T₀ p hp)
   · intro h
     refine Lemma39.perf_of_fibreBoundedSomeClosed hZ hN.1 hN.2.1 hE.1 hE.2

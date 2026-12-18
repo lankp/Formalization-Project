@@ -17,13 +17,11 @@ canonical isomorphism `E ⟶ R𝓗om(R𝓗om(E, f^!𝒪_X), f^!𝒪_X)`; in fact
 
 ## What is proved
 
-`isIso_reflexMap_and_isDerivedReflexive_upperShriek`: the lemma, **given** the statement of
-**Lemma 5.7** (`lem:f_perf_implies_perf_preserved`,
-`Properness.IsQuasiPerfectOfIsRelativelyPerfectStatement`; the part of Proposition 6.2, ⇒, that
-GL26's proof uses), proved as `SpacesVerified.isQuasiPerfect_of_isRelativelyPerfect_unconditional`.
-It uses **Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`,
-`SpacesVerified.Duality.dplusCoh_upperShriek_obj`), **Lemma 5.3, claim (3)**
-(`lem:quasi-perfect_bounded`,
+`isIso_reflexMap_and_isDerivedReflexive_upperShriek`: the lemma.  It uses **Lemma 5.7**
+(`lem:f_perf_implies_perf_preserved`, `Properness.isQuasiPerfect_of_isRelativelyPerfect`; the part
+of Proposition 6.2, ⇒, that GL26's proof uses), **Lemma 5.15**
+(`lem:upper_shriek_coherent_cohomology`, `SpacesVerified.Duality.dplusCoh_upperShriek_obj`),
+**Lemma 5.3, claim (3)** (`lem:quasi-perfect_bounded`,
 `SpacesVerified.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`) and **Proposition 5.16**
 (`prop:ballard_quasi_perfect_involution`, `QuasiPerfectRest.isIso_bidualNu_of_isQuasiPerfect`).
 
@@ -87,12 +85,8 @@ include h0GFI in
 Noetherian algebraic spaces, taken separated of finite presentation (`IsNoethSepFpHom`, which
 follows; module docstring, "Rendering"), and `f = p ∘ j` a Nagata compactification defining `f^!`.
 If `E` is an `f`-perfect pseudo-coherent complex on `Y`, then the canonical morphism
-`E ⟶ R𝓗om(R𝓗om(E, f^!𝒪_X), f^!𝒪_X)` is an isomorphism; in fact `E` is derived `f^!𝒪_X`-reflexive.
-
-Premise: Lemma 5.7; see the module docstring. -/
+`E ⟶ R𝓗om(R𝓗om(E, f^!𝒪_X), f^!𝒪_X)` is an isomorphism; in fact `E` is derived `f^!𝒪_X`-reflexive. -/
 theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek
-    (h57 : Properness.IsQuasiPerfectOfIsRelativelyPerfectStatement (B :=
-    B) (S := S) (hS := hS))
     {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom hZ f)
     (hfp : IsProperHom f) (c : Compactification f) {E : D B S hS Y}
     (hrp : IsRelativelyPerfect f E) (hpc : IsPseudoCoherent Y E) :
@@ -110,7 +104,8 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek
       (QuasiPerfectRest.structureQcObj X)).obj :=
     (Dqc Y).ι.mapIso (e.app (QuasiPerfectRest.structureQcObj X))
   -- `E` (Lemma 5.7, Remark 4.2 (1))
-  have hqp : IsQuasiPerfect f E := h57 hZ f hX hY hfp E hpc hrp
+  have hqp : IsQuasiPerfect f E := Properness.isQuasiPerfect_of_isRelativelyPerfect hZ f hX hY hfp
+      hpc hrp
   have hEb : IsBoundedPseudoCoherent E := ⟨(RelPerfect.dbqc_of_isRelativelyPerfect f hrp).1, hpc⟩
   -- `f^×𝒪_X ∈ D^+_coh(Y)` (Lemma 5.15)
   have hωt : DplusCoh Y ωt.obj := dplusCoh_of_iso α.symm
@@ -129,7 +124,7 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek
   have := isIso_counit_app_of_mem adj hDb.2
   have hDD : Dqc Y (sheafHomObj ((Dqc Y).ι.obj ((qcHom adj ⟨E, hqp.1⟩).obj ωt)) ωt.obj) :=
     sheafHomObj_mem_Dqc_of_isPseudoCoherent
-      (Properness.isPseudoCoherent_of_iso (asIso (adj.counit.app (sheafHomObj E ωt.obj))).symm
+      (isPseudoCoherent_of_iso (asIso (adj.counit.app (sheafHomObj E ωt.obj))).symm
         hDpc) hωqc
   have hδ : IsIso (reflexMap E ωt.obj) :=
     (isIso_qcReflexMap_iff adj ⟨E, hqp.1⟩ ωt hDb.2 hDD).1 hν

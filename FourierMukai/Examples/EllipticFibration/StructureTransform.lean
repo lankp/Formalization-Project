@@ -26,9 +26,10 @@ proof of **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`) by the twist
 
 ## What is used
 
-`exists_structureCounitLift`: the tagged input `BaseChange.FlatBaseChangeInput`; the category
-theory is `FourierMukai/Examples/EllipticFibration/CounitComparison.lean`.  No compatibility between
-the isomorphisms of pseudofunctoriality is used.
+`exists_structureCounitLift`: the tagged input
+`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`; the category theory is
+`FourierMukai/Examples/EllipticFibration/CounitComparison.lean`.  No compatibility between the
+isomorphisms of pseudofunctoriality is used.
 -/
 
 noncomputable section
@@ -218,7 +219,7 @@ theorem homEquiv_symm_structureBaseChange (F : D B S hS C) :
 `Lπ^*Rπ_* ⟶ Φ_𝒪` whose composite with `structureEval π` is the counit, invertible at every
 `F ∈ D_qc(C)`: the base change map of the square `p₁ ≫ π = p₂ ≫ π`, corrected by an automorphism
 of `Lπ^*` (`exists_counit_lift`). -/
-theorem exists_structureCounitLift (hF : FlatBaseChangeInput B S hS)
+theorem exists_structureCounitLift
     (hqc : IsQuasiCompact B S hS π.hom) (hqs : IsQuasiSeparated B S hS π.hom)
     (hfl : IsFlatHom π) :
     ∃ lam : push π ⋙ pull π ⟶ transformOver π π (structureObj (pullback π π)),
@@ -240,7 +241,8 @@ theorem exists_structureCounitLift (hF : FlatBaseChangeInput B S hS)
         Category.id_comp, Category.assoc, Category.assoc]
       rfl)
   refine ⟨lam, by rw [structureEval_eq]; exact h1, fun F hFq => h2 F ?_⟩
-  have := hF (IsPullback.of_hasPullback π π) hqc hqs hfl F hFq
+  have := Spaces.BaseChange.isIso_baseChange_map_of_isFlat (IsPullback.of_hasPullback π π) hqc hqs
+    hfl F hFq
   dsimp only [structureBaseChange]
   infer_instance
 

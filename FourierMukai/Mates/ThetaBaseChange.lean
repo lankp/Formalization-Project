@@ -67,7 +67,8 @@ does not terminate in practice for AxiomMath's derived categories.  Hence:
 ## Inputs
 
 Stacks 08F4, 08FA (1) (in `dqcPullPushData`), and for the identification with AxiomMath's map the
-agreement of AxiomMath's two spellings of Stacks 0D6D (`BaseChange.CompIsoAgreeInput`).
+agreement of AxiomMath's two spellings of Stacks 0D6D
+(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`).
 
 ## Non-vacuity
 
@@ -150,27 +151,27 @@ def dqcBaseChange (w : q'.hom ≫ p.hom = p'.hom ≫ q.hom) :
 `θ_□ : Rp_* ⋙ Lq^* ⟶ L(q')^* ⋙ Rp'_*` of `dqcPullPushData` is `dqcBaseChange`, the natural
 transformation with components AxiomMath's `smallEtaleDerivedModuleBaseChangeMap` (the body of
 AxiomMath's `quasicoherentDerivedBaseChange`).  Inputs: 08F4, 08FA (1), 0D6D. -/
-theorem dqcPullPushData_theta_eq_dqcBaseChange (hA : CompIsoAgreeInput B S hS)
+theorem dqcPullPushData_theta_eq_dqcBaseChange
     (sq : CommSq p' q' q p) (w : q'.hom ≫ p.hom = p'.hom ≫ q.hom) :
     (dqcPullPushData hZ).theta sq = dqcBaseChange w :=
   Restriction.theta_eq_of_app (dqcRestriction hZ) sq (dqcBaseChange w)
-    fun E => theta_app_eq_smallEtaleDerivedModuleBaseChangeMap hA (Restriction.commSq_hom sq) w
+    fun E => theta_app_eq_smallEtaleDerivedModuleBaseChangeMap (Restriction.commSq_hom sq) w
       E.obj
 
 /-- `dqcPullPushData_theta_eq_dqcBaseChange` for the commutative square under a fibered square of
 algebraic spaces (the square of `BaseChangeAdjoints.upperTimesBeta`). -/
-theorem dqcPullPushData_theta_eq_dqcBaseChange_of_isPullback (hA : CompIsoAgreeInput B S hS)
+theorem dqcPullPushData_theta_eq_dqcBaseChange_of_isPullback
     (sq : IsPullback q'.hom p'.hom p.hom q.hom) :
     (dqcPullPushData hZ).theta (commSq_of_isPullback sq) =
       dqcBaseChange sq.w :=
-  dqcPullPushData_theta_eq_dqcBaseChange hA (commSq_of_isPullback sq) sq.w
+  dqcPullPushData_theta_eq_dqcBaseChange (commSq_of_isPullback sq) sq.w
 
 /-- **`θ_□(E)` of Lemma 2.13 is AxiomMath's base change map** (GL26 Lemma-Definition 7.13,
 `def:upper_star_lower_star_bc`; Stacks 07A7): for `E ∈ D_qc(X)`, the morphism of `D(𝒪_{Z'})` under
 the component at `E` of the base change map of `dqcPullPushData` is
 `smallEtaleDerivedModuleBaseChangeMap B S hS p q p' q' w E : Lq^* Rp_* E ⟶ Rp'_* L(q')^* E`.
 Inputs: 08F4, 08FA (1), 0D6D. -/
-theorem dqcPullPushData_theta_app_hom_eq_baseChangeMap (hA : CompIsoAgreeInput B S hS)
+theorem dqcPullPushData_theta_app_hom_eq_baseChangeMap
     (sq : CommSq p' q' q p) (w : q'.hom ≫ p.hom = p'.hom ≫ q.hom)
     (E : (Dqc X.obj).FullSubcategory) :
     (((dqcPullPushData hZ).theta sq).app E).hom =
@@ -179,6 +180,6 @@ theorem dqcPullPushData_theta_app_hom_eq_baseChangeMap (hA : CompIsoAgreeInput B
     (fun t : (dqcPullPushData hZ).push p ⋙ (dqcPullPushData hZ).pull q ⟶
         (dqcPullPushData hZ).pull q' ⋙ (dqcPullPushData hZ).push p' =>
       (NatTrans.app t E).hom)
-    (dqcPullPushData_theta_eq_dqcBaseChange hA sq w)
+    (dqcPullPushData_theta_eq_dqcBaseChange sq w)
 
 end RelativeFM.Spaces.Mates

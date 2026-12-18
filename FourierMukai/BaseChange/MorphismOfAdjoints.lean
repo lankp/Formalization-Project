@@ -5,6 +5,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.BaseChange.Cube
 import FourierMukai.Mates.BaseChange
 import FourierMukai.Mates.MateRestrict
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
+import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
+import FourierMukai.BaseChange.BaseChangeIsomorphisms
 
 /-!
 # GL26 Lemma 10.2 for algebraic spaces, on `D_qc`
@@ -75,8 +78,8 @@ Lemma 7.4.
 
 Stacks 08F4, 08F5, 08FA (1) (`FourierMukai/AlgebraicSpace/DqcFunctors.lean`); for
 `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat` also
-0A1K/08IR, 0D6D, 08IN (`FourierMukai/BaseChange/Inputs.lean`) and 08IR, "flat ⟹ Tor independent" and
-its symmetry (`FourierMukai/BaseChange/TorIndependence.lean`).
+0A1K/08IR, 0D6D, 08IN (`FourierMukai/BaseChange/ComparisonMaps.lean`) and 08IR, "flat ⟹ Tor
+independent" and its symmetry (`FourierMukai/BaseChange/TorIndependence.lean`).
 
 ## Non-vacuity
 
@@ -293,22 +296,26 @@ for Lemmas 6.11 and 10.1, and those needed to restrict the functors to `D_qc`), 
 `K ∈ D_qc(Y₁ ×_S Y₂)`, `α^K` and `β^K` are isomorphisms of functors between the categories `D_qc`
 and are left and right mates under `L t₁^* ⊣ R(t₁)_*`, `L t₂^* ⊣ R(t₂)_*`.
 
-Tagged inputs: Stacks 08F4, 08F5, 08FA (1), 0A1K/08IR (`FlatBaseChangeInput`, `Tag08IRInput`),
-0D6D (`CompIsoAgreeInput`), "flat ⟹ Tor independent" and its symmetry, 08IN. -/
-theorem isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat (hF : FlatBaseChangeInput B S hS) (hA :
-    CompIsoAgreeInput B S hS)
-    (h08IR : Tag08IRInput B S hS) (hTF : TorIndependentOfFlatInput B S hS)
-    (hTS : TorIndependentSymmInput B S hS) (hIN : Tag08INInput B S hS)
+Tagged inputs: Stacks 08F4, 08F5, 08FA (1), 0A1K/08IR
+(`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`,
+`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`), 0D6D
+(`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`), "flat ⟹ Tor independent" and
+its symmetry, 08IN. -/
+@[paper GL26 "lem:integral_transform_is_morphism_of_adjoints"
+  "cube hypotheses in place of Setup 2.20, with α^K and β^K invertible"]
+theorem isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat
     (hfl₁ : IsFlat B S hS C.f'₁.hom) (hfl₂ : IsFlat B S hS C.f'₂.hom)
     (hqc : IsQuasiCompact B S hS C.t'.hom) (hqs : IsQuasiSeparated B S hS C.t'.hom) :
     IsIso (alphaQc hC hK) ∧ IsIso (betaQc hC hK) ∧
       mateEquiv (adjQc C.t₁ hC.qc_t₁ hC.qs_t₁) (adjQc C.t₂ hC.qc_t₂ hC.qs_t₂)
         (alphaQc hC hK) = betaQc hC hK :=
   isIso_alphaQc_betaQc_and_mateEquiv_eq hC hK
-    (flatBaseChangeRightQc_of_isFlat C hF hA hfl₁ hC.qc_f'₁ hC.qs_f'₁)
-    (fun E hE => (congrArg IsIso (theta_app_eq_baseChangeMap hA C.sq₁ C.isPullback₁.flip.w
-      E)).mpr (h08IR C.isPullback₁.flip hC.qc_t₁ hC.qs_t₁ (hTS (hTF C.f'₂ C.t₁ hfl₂)) E hE))
-    (projectionFormulaQc_of C hIN hqc hqs)
+    (flatBaseChangeRightQc_of_isFlat C hfl₁ hC.qc_f'₁ hC.qs_f'₁)
+    (fun E hE => (congrArg IsIso (theta_app_eq_baseChangeMap C.sq₁ C.isPullback₁.flip.w
+      E)).mpr (Spaces.BaseChange.isIso_baseChange_map_of_torIndependent C.isPullback₁.flip hC.qc_t₁
+        hC.qs_t₁ (Space.TorIndependent.symm B S hS
+          (Space.torIndependent_of_isFlat_left C.f'₂ C.t₁ hfl₂)) E hE))
+    (projectionFormulaQc_of C hqc hqs)
 
 /-! ### Non-vacuity -/
 

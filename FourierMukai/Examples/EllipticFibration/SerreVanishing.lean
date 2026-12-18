@@ -5,10 +5,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.Examples.EllipticFibration.EndUnit
 import FourierMukai.Reflexivity.Basic
 import FourierMukai.Examples.EllipticFibration.FieldPointDischarge
-import FourierMukai.BaseChange.Properness.Discharge
-import FourierMukai.BaseChange.BoundedCoherent.Discharge
+import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
+import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
 import FourierMukaiSpaces
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Statements.Discharge
 import FourierMukai.Examples.EllipticFibration.FibreField
@@ -178,8 +177,8 @@ theorem isZero_push_of_forall_hom_eq_zero (hZ : B.Contains (⊤_ Scheme.{u}))
     (h : ∀ (n : ℤ) (a : (structureObj C)⟦n⟧ ⟶ F), a = 0) :
     IsZero ((push g).obj F) := by
   have hD : DbCoh x.space ((push g).obj F) :=
-    Dbcoh.dbCoh_push_of_isProper (properness08GK B S hS)
-      (properFiniteTypeSupport B S hS) (coherentFiniteType B S hS) (properNoetherian B S hS) hZ g
+    Dbcoh.dbCoh_push_of_isProper
+      hZ g
       (Dbcoh.isNoetherianSpace_space hZ x) hg hF
   obtain ⟨ι, _, n, a, ⟨hc⟩⟩ := Elliptic.exists_isColimit_cofan_of_dbCoh
     (affineEtaleVanishing B S hS)

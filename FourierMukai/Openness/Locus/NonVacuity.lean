@@ -31,9 +31,7 @@ is satisfiable.
 * `QuasiPerfectRest.isQuasiPerfect_of_compactGenerator`: `E = 0` satisfies its hypothesis for
   every compact generator, `Rf_*(0 ⊗^L G) ≅ 0` being perfect.
 
-The statements `Properness.PerfOfTensorPointBoundedStatement`,
-`Dbcoh.PerfOfFibreBoundedSomeClosedStatement`,
-`RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`,
+The statements `RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`,
 `PerfectLocusIsOpenStatement` are GL26 results proved in `FourierMukaiFull`.
 -/
 

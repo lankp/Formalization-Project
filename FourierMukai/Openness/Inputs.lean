@@ -22,8 +22,8 @@ verbatim (conventions of `results/STACKS_POLICY.md`, CLAUDE.md "Building");
 outside the import closure of `FourierMukaiSpaces`; its closure contains `MilnorPatching.Relative`.
 
 **Spelling.**  AxiomMath's `derivedModulePushforward B S hS f` is written by its body
-`Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)`, as in
-`Properness.Tag08GKInput` (the defining module is outside the closure).
+`Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)`, as in Stacks 08GK
+(`AlgebraicGeometry.Space.derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport`).
 
 ## What is proved
 
@@ -33,7 +33,7 @@ outside the import closure of `FourierMukaiSpaces`; its closure contains `Milnor
 
 ## Non-vacuity
 
-The hypotheses of the input are those of `Properness.Tag08GKInput` with "bounded" replaced by
+The hypotheses of the input are those of Stacks 08GK with "bounded" replaced by
 "bounded above" and no support condition; a zero object lies in `D^-_coh`
 (`DminusCoh_of_isZero`), identities are proper.
 -/
@@ -83,20 +83,19 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `X` Noetherian and `E ∈ D_qc(Y)` pseudo-coherent, `Rf_*E` is pseudo-coherent.  From
 `ProperPushforwardMinusCohInput` and Stacks 08IK on `Y` and on `X`. -/
 theorem isPseudoCoherent_push_of_isProper (hpush : ProperPushforwardMinusCohInput B S hS)
-    (h08IK : Properness.Tag08IKInput B S hS) (hN : ProperNoetherianInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f) {E : D B S hS Y} (hEq : Dqc Y E)
     (hE : IsPseudoCoherent Y E) : IsPseudoCoherent X ((push f).obj E) := by
-  have hY : IsNoetherianSpace hZ Y := isNoetherianSpace_of_isProperHom hN hZ f hX hf
-  have hc := (h08IK hZ Y hY ⟨E, hEq⟩).1 hE
+  have hY : IsNoetherianSpace hZ Y := isNoetherianSpace_of_isProperHom hZ f hX hf
+  have hc := (Space.isPseudoCoherent_iff_isCoherent_homology hZ Y hY ⟨E, hEq⟩).1 hE
   have := isGrothendieckAbelian_modules B S hS Y.1 Y.2
   have hR := hpush hZ f hf hX E ⟨hc.1, hc.2⟩
   have hRq : Dqc X ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E) :=
     fun i => (hR.2 i).toIsQuasicoherentOnSite
   have hRpc : IsPseudoCoherent X
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E) :=
-    (h08IK hZ X hX ⟨_, hRq⟩).2 ⟨hR.1, hR.2⟩
-  exact Properness.isPseudoCoherent_of_iso
+    (Space.isPseudoCoherent_iff_isCoherent_homology hZ X hX ⟨_, hRq⟩).2 ⟨hR.1, hR.2⟩
+  exact isPseudoCoherent_of_iso
     ((smallEtaleDerivedModulePushforwardIso B S hS f).app E).symm hRpc
 
 end RelativeFM.Spaces.Openness

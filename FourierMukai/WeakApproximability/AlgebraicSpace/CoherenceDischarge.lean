@@ -9,7 +9,6 @@ import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleSuppor
 import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
 import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.WeakApproximability.AlgebraicSpace.Discharge
 import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWADischarge

@@ -20,11 +20,10 @@ Marks in the consumer columns: **[P]** a declaration pinned in a
 
 ## 1. Inputs of `FourierMukaiSpaces`
 
-The two AxiomMath tiers have 47 tagged AxiomMath inputs (`def …Input : Prop`, each an AxiomMath
-theorem stated verbatim), in the `Inputs.lean` of each area and in
-`FourierMukai/BaseChange/TorIndependence.lean`.  All are proved in `FourierMukaiFull` by the
-AxiomMath declarations they name.  `python3 scripts/verify_sources.py inputs` checks this (47 inputs
-and 55 statements, all proved).  Wave A removes them, merging the `…Inputs.lean` modules with their
+The two AxiomMath tiers have 37 tagged AxiomMath inputs (`def …Input : Prop`, each an AxiomMath
+theorem stated verbatim), in the `Inputs.lean` of each area.  All are proved in
+`FourierMukaiFull` by the AxiomMath declarations they name.  `python3 scripts/verify_sources.py
+inputs` checks this (37 propositions, all proved).  Wave A removes them, merging the `…Inputs.lean` modules with their
 `…Discharge.lean` twins so that each consumer uses the AxiomMath theorem by name ([`STACKS_POLICY.md`](STACKS_POLICY.md)).
 
 ## 2. Open named hypotheses (`FourierMukai/Scheme/`)

@@ -2,7 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.BaseChange.BoundedCoherent.Converse
+import FourierMukai.BaseChange.BoundedCoherent.Preservation
+import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
+import FourierMukai.BaseChange.BoundedCoherent.GeneratorBoundedBelow
 import FourierMukai.Perfectness.Affine
 
 /-!

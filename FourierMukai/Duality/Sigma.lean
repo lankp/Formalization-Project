@@ -6,7 +6,7 @@ import FourierMukai.Mates.Qcqs
 import FourierMukai.RelativelyPerfect.Bounded
 import FourierMukai.Duality.Chi
 import FourierMukaiSpaces
-import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.Perfectness.Characterization
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import StacksFrontier.AlgebraicGeometry.Spaces.DualityBaseChangePasting

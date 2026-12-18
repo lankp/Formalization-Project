@@ -2,42 +2,32 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.BaseChange.Adjoints.RightAdjointPullback
+import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
 import FourierMukai.Reflexivity.InvolutionDischarge
-import FourierMukai.BaseChange.Properness.CoherentTestObjectsDischarge
-import FourierMukai.BaseChange.BoundedCoherent.Discharge
+import FourierMukai.BaseChange.Properness.CoherentTestObjects
+import FourierMukai.BaseChange.Properness.PerfectViaCoherent
+import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherent
+import FourierMukai.BaseChange.BoundedCoherent.PreservationCriterion
 import FourierMukai.Perfectness.Locality.Discharge
 
 /-!
-# GL26 Proposition 9.3 ("in particular") and Corollary 9.4, unconditional
+# GL26 Corollary 9.4, unconditional
 
-The "in particular" clause of GL26 Proposition 9.3 and Corollary 9.4, with every input proved.
+GL26 Corollary 9.4 with every input proved.
 
 ## Main results
 
-* `rightAdjointKernelBoundedPseudoCoherentStatement_unconditional`: **Proposition 9.3**
-  (`prop:right_adjoint_pullback`),
-  the "in particular" clause at `t = 1`
-  (`Spaces.BaseChangeAdjoints.RightAdjointKernelBoundedPseudoCoherentStatement`):
-  in Setup 2.20, for `K` pseudo-coherent and relatively perfect over `Y₂`,
-  `K' = 𝐑𝓗om(K, (f'₁)^×𝒪_{Y₂})` is bounded and pseudo-coherent.
 * `rightAdjointPreservesDbCoh_unconditional`: **Corollary 9.4**
-  (`cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`), as stated
-  (`Spaces.BaseChangeAdjoints.RightAdjointPreservesDbCohStatement`).
+  (`cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`), for every right adjoint of
+  `Φ_K`.
 
 ## Implementation notes
 
-`rightAdjointKernelBoundedPseudoCoherentStatement_unconditional` is
-`BaseChangeAdjoints.rightAdjointKernelBoundedPseudoCoherentStatement_of_upperShriekCoherent`
-with its tagged inputs and Proposition 6.2
-(`isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional`) discharged.
 `rightAdjointPreservesDbCoh_unconditional` is
-`rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel` applied to the above.
-
-The statements are those of `FourierMukaiSpaces`; their deviations are recorded there.  Non-vacuity:
-the hypotheses (Setup 2.20 with `K ∈ D_qc` pseudo-coherent and relatively perfect over both factors)
-hold for `S' = h_S` affine Noetherian, `f₁ = f₂ = 𝟙` and `K = 0`
-(`setup_hypotheses_satisfiable_unconditional`).
+`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver` with the tagged input Stacks 0GFI
+supplied (`tag0GFIQuasiPerfect`).  Non-vacuity: the hypotheses (Setup 2.20 with `K ∈ D_qc`
+pseudo-coherent and relatively perfect over `Y₂`) hold for `S' = h_S` affine Noetherian,
+`f₁ = f₂ = 𝟙` and `K = 0` (`setup_hypotheses_satisfiable_unconditional`).
 
 ## References
 
@@ -56,47 +46,36 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 
 namespace RelativeFM.SpacesVerified.BaseChangeAdjoints
 
-open RelativeFM.Spaces RelativeFM.SpacesVerified.Duality RelativeFM.SpacesVerified.Reflexive
+open RelativeFM.Spaces RelativeFM.Spaces.Statements
 
 universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-variable (B S hS) in
-/-- **Proposition 9.3** (`prop:right_adjoint_pullback`), **"in particular" clause at `t = 1`**,
-unconditional: for `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over `Y₂`
-(`f₁`, `f₂` proper flat, `S'` Noetherian), `K' = 𝐑𝓗om(K, (f'₁)^×𝒪_{Y₂})` lies in `D^b_qc` and
-is pseudo-coherent. -/
-theorem rightAdjointKernelBoundedPseudoCoherentStatement_unconditional :
-    Spaces.BaseChangeAdjoints.RightAdjointKernelBoundedPseudoCoherentStatement (B := B) (S := S)
-      (hS := hS)
-        :=
-  Spaces.BaseChangeAdjoints.rightAdjointKernelBoundedPseudoCoherentStatement_of_upperShriekCoherent
-    (hN := properNoetherian B S hS) (h08IKp := properness08IK B S hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
-    (h0GFI := tag0GFIQuasiPerfect B S hS)
-
-variable (B S hS) in
 /-- **Corollary 9.4** (`cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`),
-unconditional.  In Setup 2.20 (`S'` Noetherian, `f₁`, `f₂` proper flat), let
-`K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively perfect over `Y₁` and over `Y₂`.  Then
-every right adjoint of `Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)` maps `D^b_coh(Y₂)` into `D^b_coh(Y₁)`. -/
+unconditional, for every right adjoint of `Φ_K`.  Let `S'` be a Noetherian algebraic space,
+`f_i : Y_i ⟶ S'` proper morphisms and `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively
+perfect over `Y₂`.  Then every right adjoint of a functor `F : D_qc(Y₁) ⥤ D_qc(Y₂)` representing
+`Φ_K` maps `D^b_coh(Y₂)` into `D^b_coh(Y₁)`.
+
+Source statement: "Let `K ∈ D_qc(Y₁ ×_S Y₂)` be pseudocoherent and relatively perfect over each
+`Y_i`.  Then the right adjoint `Φ_{K^r}` restricts to `D^b_coh`; therefore `Φ_K ⊣ Φ_{K^r}` on
+`D^b_coh`."  In Setup 2.20 the `f_i` are moreover flat; neither flatness nor relative perfectness
+over `Y₁` is needed.  Right adjoints are unique up to isomorphism, so the statement for every right
+adjoint is the statement for `Φ_{K^r}` (`dbCoh_obj_of_rightAdjointKernel`); the adjunction on
+`D^b_coh` is `exists_adjunction_dbCoh_rightAdjointKernel`. -/
 @[paper GL26 "cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh"
   "for every right adjoint of Φ_K"]
-theorem rightAdjointPreservesDbCoh_unconditional :
-    Spaces.BaseChangeAdjoints.RightAdjointPreservesDbCohStatement B S hS :=
-  Spaces.BaseChangeAdjoints.rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel
-    (h08IN := tag08IN B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS)
-    (h08IKp := properness08IK B S hS)
-    (hle := tensorIsLE B S hS) (h08GK := properness08GK B S hS)
-    (hps := properFiniteTypeSupport B S hS) (hft := coherentFiniteType B S hS)
-    (hN := properNoetherian B S hS) (h62 :=
-        isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS)
-    (rightAdjointKernelBoundedPseudoCoherentStatement_unconditional B S hS)
+theorem rightAdjointPreservesDbCoh_unconditional (hZ : B.Contains (⊤_ Scheme.{u}))
+    {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
+    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+    (hf₂ : IsProperHom f₂) (K : D B S hS (pullback f₁ f₂)) (hKq : Dqc _ K)
+    (hKpc : IsPseudoCoherent _ K) (h2 : IsRelPerfOverSnd f₁ f₂ K)
+    (F : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory)
+    (e : F ⋙ (Dqc Y₂).ι ≅ (Dqc Y₁).ι ⋙ transformOver f₁ f₂ K)
+    (R : (Dqc Y₂).FullSubcategory ⥤ (Dqc Y₁).FullSubcategory) (adj : F ⊣ R)
+    (A : (Dqc Y₂).FullSubcategory) (hA : DbCoh Y₂ A.obj) : DbCoh Y₁ (R.obj A).obj :=
+  Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver (tag0GFIQuasiPerfect B S hS) hZ
+    f₁ f₂ hS' hf₁ hf₂ K hKq hKpc h2 F e R adj A hA
 
 end RelativeFM.SpacesVerified.BaseChangeAdjoints
-
-open RelativeFM.SpacesVerified.BaseChangeAdjoints in
-#print axioms rightAdjointKernelBoundedPseudoCoherentStatement_unconditional
-#print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional

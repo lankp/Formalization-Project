@@ -5,14 +5,16 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.Openness.Locus.RelativelyPerfect
 import FourierMukai.Reflexivity.EtaleLocal
 import FourierMukai.Reflexivity.Basic
-import FourierMukai.BaseChange.BoundedCoherent.BaseChangeCoherentDischarge
+import FourierMukai.BaseChange.BoundedCoherent.BaseChangeCoherent
+import FourierMukai.BaseChange.BoundedCoherent.PreservationCriterion
+import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackDischarge
+import FourierMukai.BaseChange.Properness.PerfectViaCoherent
+import FourierMukai.RelativelyPerfect.Discharge
 import FourierMukai.Perfectness.Locus.IsOpen
 import FourierMukaiSpaces
 import FourierMukai.BaseChange.Discharge
-import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
@@ -91,16 +93,9 @@ theorem isOpen_relPerfLocusFst (hZ : B.Contains (⊤_ Scheme.{u}))
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     (hfl₂ : IsFlatHom f₂) {K : D B S hS (pullback f₁ f₂)} (hK : DbCoh _ K) :
     IsOpen (relPerfLocusFst f₁ f₂ K) :=
-  Locus.isOpen_relPerfLocusFst (h312c := Section6.perfOfFibreBoundedSomeClosedStatement_holds B S
-      hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (h67 :=
+  Locus.isOpen_relPerfLocusFst
+    (h67 :=
         perfectLocusIsOpenStatement_unconditional B S hS)
-    (h08IK := properness08IK B S
-        hS)
-    (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
-    (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-    (hF := flatBaseChange B S hS)
-    (hN := properNoetherian B S hS)
     (hZ := hZ) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁) (hf₂ := hf₂) (hfl₂ := hfl₂)
     (hK := hK)
 
@@ -115,16 +110,9 @@ theorem isOpen_relPerfLocusSnd (hZ : B.Contains (⊤_ Scheme.{u}))
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (pullback f₁ f₂)} (hK : DbCoh _ K) :
     IsOpen (relPerfLocusSnd f₁ f₂ K) :=
-  Locus.isOpen_relPerfLocusSnd (h312c := Section6.perfOfFibreBoundedSomeClosedStatement_holds B S
-      hS)
-    (h62 := isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS) (h67 :=
+  Locus.isOpen_relPerfLocusSnd
+    (h67 :=
         perfectLocusIsOpenStatement_unconditional B S hS)
-    (h08IK := properness08IK B S
-        hS)
-    (h08GK := properness08GK B S hS) (hps := properFiniteTypeSupport B S hS)
-    (hft := coherentFiniteType B S hS) (hpct := perfectTensorPseudoCoherent B S hS)
-    (hF := flatBaseChange B S hS)
-    (hN := properNoetherian B S hS)
     (hZ := hZ) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁) (hfl₁ := hfl₁) (hf₂ := hf₂)
     (hK := hK)
 

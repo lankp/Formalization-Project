@@ -19,14 +19,14 @@ CLAUDE.md, verification step 5: every hypothesis-carrying notion the headline st
   `nonVacuity_isTorIndependentSquare_cube_faces_of_isFlatHom` exhibits the six faces of the identity
   cube as tor-independent squares, so `IsTorIndependentSquare` is inhabited.
 * **Proposition 6.8** (`transformOver_preserves_dbCoh_of_isRelativelyPerfect`,
-  `IsRelativelyPerfectFstIffPreservesDbCohStatement`): over an affine, locally Noetherian base
+  `isRelativelyPerfect_iff_transformOver_preserves_dbCoh`): over an affine, locally Noetherian base
   scheme `S`, the base space is Noetherian, its identity is proper, and the zero kernel on `S ×_S S`
   is in `D_qc`, pseudo-coherent and `p₁`-perfect (`Statements.setup_hypotheses_satisfiable`);
   `D^b_coh` contains the zero object (`DbCoh_of_isZero`).
   `nonVacuity_isRelativelyPerfect_iff_transformOver_preserves_dbCoh`.  Condition (2) of the
   proposition holds for the zero kernel (`nonVacuity_transformOver_preserves_dbCoh_of_isZero`), and
-  the notion of compact generator in `ExistsIsGEIffHomShiftEqZeroStatement`
-  (`FourierMukai/BaseChange/BoundedCoherent/Converse.lean`) is satisfiable by
+  the notion of compact generator in Lemma 6.1 (`exists_isGE_iff_forall_shift_hom_eq_zero`,
+  `FourierMukai/BaseChange/BoundedCoherent/GeneratorBoundedBelow.lean`) is satisfiable by
   `BoxGeneration.exists_isCompactGeneratorQc`.
 * **Lemma 6.12** (`dbCohSupported_push_of_isProper`): same base and identity morphism; `Z = |S|` is
   closed and the zero object lies in `D^b_{coh,Z}` (`dbCohSupported_of_isZero`).
@@ -43,11 +43,10 @@ CLAUDE.md, verification step 5: every hypothesis-carrying notion the headline st
   (`Statements.setup_hypotheses_satisfiable`); an identity is faithfully flat
   (`nonVacuity_faithfullyFlat`); for the zero kernel `K ∈ D^b_coh` and every `t`, `L(t')^*K` is
   zero, hence relatively perfect over both factors (`nonVacuity_isRelPerfOver_of_baseChangeKernel`),
-  so the hypotheses of the three parts hold for every representative `t` of every point.  The
-  statement hypotheses `Properness.PerfOfTensorPointBoundedStatement`,
-  `PerfOfFibreBoundedSomeClosedStatement` are proved in `FourierMukaiFull`;
-  `Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement` is GL26 Proposition 6.2, proved in
-  `FourierMukai/BaseChange/Properness/Converse.lean`.
+  so the hypotheses of the three parts hold for every representative `t` of every point.
+  GL26 Proposition 6.2, which the proofs use, is
+  `Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`
+  (`FourierMukai/BaseChange/Properness/Converse.lean`).
 * **Lemma 6.14** (`fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom`) and **Theorem
   6.16** (`isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae`,
   `isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae`): Setup 2.20 is satisfiable with a
@@ -56,9 +55,9 @@ CLAUDE.md, verification step 5: every hypothesis-carrying notion the headline st
   (`nonVacuity_fibreTransform_preserves_dbCoh_and_perf`), and all six conditions of Theorem 6.16
   hold for it (`nonVacuity_isRelPerfOver_of_baseChangeKernel`, `nonVacuity_faithfullyFlat`; every
   point has a representative, and a morphism from a field to a quasi-separated space is
-  quasi-affine, `Points.Representative.isQuasiAffineHom_hom`).  The statement hypothesis
-  `RelPerfect.pushReflectsBounded_of_isQuasiAffineHom` is proved in `FourierMukaiFull`.
-* **Corollary 1.4** (`RelativelyPerfectIffPreservesStatement`,
+  quasi-affine, `Points.Representative.isQuasiAffineHom_hom`).  The proofs use
+  `RelPerfect.pushReflectsBounded_of_isQuasiAffineHom` by name.
+* **Corollary 1.4** (`isRelativelyPerfect_iff_transformOver_preserves`,
   `FourierMukai/BaseChange/BoundedCoherent/PreservationCriterion.lean`): the base space is
   Noetherian and its identity proper
   (`nonVacuity_isRelativelyPerfect_iff_transformOver_preserves_dbCoh`), and the zero kernel lies in
@@ -109,14 +108,13 @@ theorem dbCohSupported_of_isZero {X : AlgebraicSpaces B S hS} {E : D B S hS X} (
 
 /-- **Non-vacuity of Lemma 6.10**: the six faces of the cube of identities of any algebraic
 space are tor-independent squares (identities are flat). -/
-theorem nonVacuity_isTorIndependentSquare_cube_faces_of_isFlatHom (htor :
-    Mates.TorIndependentOfFlatInput B S hS)
+theorem nonVacuity_isTorIndependentSquare_cube_faces_of_isFlatHom
     (hfl : IsFlatIdInput B S hS) (X : AlgebraicSpaces B S hS) :
     IsTorIndependentSquare (pullback.fst (𝟙 X) (𝟙 X)) (pullback.snd (𝟙 X) (𝟙 X)) (𝟙 X) (𝟙 X) ∧
       IsTorIndependentSquare (cubeMap (𝟙 X) (𝟙 X) (𝟙 X))
         (pullback.fst (pullback.snd (𝟙 X) (𝟙 X)) (pullback.snd (𝟙 X) (𝟙 X)))
         (pullback.fst (𝟙 X) (𝟙 X)) (pullback.fst (𝟙 X) (𝟙 X)) :=
-  have h := isTorIndependentSquare_cube_faces_of_isFlatHom htor (isFlatHom_id B S hS hfl X)
+  have h := isTorIndependentSquare_cube_faces_of_isFlatHom (isFlatHom_id B S hS hfl X)
       (isFlatHom_id B S hS hfl X) (𝟙 X)
   ⟨h.1, h.2.2.2.2.1⟩
 

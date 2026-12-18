@@ -65,7 +65,8 @@ those of `isIso_tensorComparisonQc_of_perf`
 `AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`SpacesVerified.tag08IN`), `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`),
+`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`.
 
@@ -199,10 +200,10 @@ set_option maxRecDepth 8000 in
 `ν_E ⊗ P ≅ ν_{E ⊗ P}`, and `Rf_*(ν_{E ⊗ P})` is, up to the isomorphisms of Lemma 5.9, the
 biduality morphism of the perfect object `Rf_*(E ⊗ P)`.  Here: the categorical theorem
 `isIso_map_whiskerLeft_of_biduality` (`BidualityPush.lean`) for the monoidal adjunctions
-`Lf^* ⊣ Rf_* ⊣ f^×` on `D_qc` (Stacks 08IN for the projection maps, `SpacesVerified.tag08IN`), with
-`P` and `Rf_*(P ⊗^L E)` dualizable because perfect (Stacks 0FPV, `exactPairingDqc`;
-`Rf_*(E ⊗^L P)` is perfect because `E` is `f`-quasi-perfect), and the symmetry of `⊗^L` to pass
-from `P ⊗^L ν` to `ν ⊗^L P`. -/
+`Lf^* ⊣ Rf_* ⊣ f^×` on `D_qc` (Stacks 08IN for the projection maps,
+`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`), with `P` and `Rf_*(P ⊗^L E)`
+dualizable because perfect (Stacks 0FPV, `exactPairingDqc`; `Rf_*(E ⊗^L P)` is perfect because `E`
+is `f`-quasi-perfect), and the symmetry of `⊗^L` to pass from `P ⊗^L ν` to `ν ⊗^L P`. -/
 theorem isIso_pushQc_map_tensorQcRight_bidualNu {hZ : B.Contains (⊤_ Scheme.{u})}
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
@@ -217,7 +218,7 @@ theorem isIso_pushQc_map_tensorQcRight_bidualNu {hZ : B.Contains (⊤_ Scheme.{u
   let _ : (pullQc f).Monoidal := hbr.toMonoidal
   have : ∀ (I : (Dqc Y).FullSubcategory) (L : (Dqc X).FullSubcategory),
       IsIso (projectionMapRight (QuasiPerfect.pullQcPushQcAdj f hf.qc hf.qs) I L) :=
-    isIso_projectionMapRight (SpacesVerified.tag08IN B S hS) f hf.qc hf.qs
+    isIso_projectionMapRight f hf.qc hf.qs
   have : ∀ (K : (Dqc Y).FullSubcategory) (Z : (Dqc X).FullSubcategory),
       IsIso (MonoidalProjectionFormula.projectionFormulaMap
         (QuasiPerfect.pullQcPushQcAdj f hf.qc hf.qs) K Z) :=

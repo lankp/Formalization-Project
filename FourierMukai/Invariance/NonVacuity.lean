@@ -41,15 +41,14 @@ satisfiable.
   spaces exist (identities), the zero kernel lies in `D^-_coh` (`DminusCoh_of_isZero`), and "`Φ_K`
   induces an equivalence on `𝒮`" is satisfiable as a notion (`Statements.isEquivalenceOn_id`); no
   kernel inducing an equivalence is constructed here (as for
-  `Openness.isRelPerfOver_of_isEquivalenceOn_dqc`).  Its premises are GL26 Remark 2.6, Corollary 1.4
-  and Lemma 6.1.
+  `Openness.isRelPerfOver_of_isEquivalenceOn_dqc`).  Its premise is GL26 Remark 2.6; it uses
+  Corollary 1.4 (`Dbcoh.isRelativelyPerfect_iff_transformOver_preserves`) by name.
 * `FieldDualStatement` (a premise): representatives of points exist
   (`Perfectness.exists_represents`), and for a zero object `N` of `D_qc(Spec k)` the hypothesis
-  "every `N ⟶ 𝒪[n]` is zero" holds, as does the conclusion (`nonVacuity_fieldDual`).  The premises
-  `Dbcoh.PerfOfFibreBoundedSomeClosedStatement` and `Properness.ClosedPointResidueStatement` are
-  proved in `FourierMukaiFull`.
-* The premise `Dbcoh.ExistsIsGEIffHomShiftEqZeroStatement` is GL26 Lemma 6.1 (proved,
-  `Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`).
+  "every `N ⟶ 𝒪[n]` is zero" holds, as does the conclusion (`nonVacuity_fieldDual`).
+* GL26 Lemma 6.1 (`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`) and the closed-point step of
+  GL26 Theorem 1.3 (`Properness.exists_representative_isPseudoCoherent_push_unitD`) are theorems,
+  used by name.
 -/
 
 noncomputable section

@@ -5,11 +5,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.Invariance.InducedEquivalence
 import FourierMukai.Invariance.RelativelyPerfectFree
 import FourierMukai.Invariance.FieldDual
-import FourierMukai.BaseChange.Properness.CoherentTestObjectsDischarge
 import FourierMukai.Openness.RelativelyPerfectFreeQcDischarge
 import FourierMukai.RelativelyPerfect.Discharge
-import FourierMukai.BaseChange.Properness.Discharge
-import FourierMukai.BaseChange.BoundedCoherent.Discharge
 
 /-!
 # GL26 Remarks 2.6 and 2.7, unconditional
@@ -23,16 +20,14 @@ Guisado Villalgordo–Lank (GL26), §2.1: Remarks 2.6 and 2.7 with every input p
   `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)`, `Φ` is an equivalence iff it restricts to one on `D^-_coh`, iff on
   `D^b_coh`, iff on `Perf`;
 * **Remark 2.7** (`rem:rel_perfect_is_free`), all four cases,
-  `isRelPerfOver_of_isEquivalenceOn_unconditional`;
-* `existsIsGEIffHomShiftEqZeroStatement_unconditional`: Lemma 6.1 for `Z = |X|`
-  (`Dbcoh.ExistsIsGEIffHomShiftEqZeroStatement`), a premise of Remark 2.6.
+  `isRelPerfOver_of_isEquivalenceOn_unconditional`.
 
 ## Implementation notes
 
 `isEquivalenceOn_tfae_unconditional` is `Spaces.Equivalences.isEquivalenceOn_tfae` with its
-premises proved: Lemma 6.1, `Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`; Proposition 3.12,
-`Section6.perfOfFibreBoundedSomeClosedStatement_holds`; the closed-point step of Theorem 1.3,
-`closedPointResidue`; duality over a field, `fieldDual`.
+premise, duality over a field, proved (`fieldDual`); Lemma 6.1
+(`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`) and the closed-point step of Theorem 1.3
+(`Properness.exists_representative_isPseudoCoherent_push_unitD`) enter by name.
 `isRelPerfOver_of_isEquivalenceOn_unconditional` is
 `Spaces.Equivalences.isRelPerfOver_of_isEquivalenceOn` with Remark 2.6, Corollary 1.4 and every
 input proved.
@@ -69,24 +64,14 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- **Lemma 6.1** for `Z = |X|` (`Dbcoh.ExistsIsGEIffHomShiftEqZeroStatement`), unconditional:
-`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero` with its inputs proved. -/
-theorem existsIsGEIffHomShiftEqZeroStatement_unconditional :
-    Dbcoh.ExistsIsGEIffHomShiftEqZeroStatement B S hS :=
-  Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero
-
 /-- **Remark 2.6** (`rmk:equivalences_induced`), unconditional: for Noetherian algebraic spaces
 `Y₁`, `Y₂` and an exact functor `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` that preserves coproducts, `Φ` is an
 equivalence iff it restricts to an equivalence on `D^-_coh`, iff on `D^b_coh`, iff on `Perf`. -/
 @[paper GL26 "rmk:equivalences_induced"]
 theorem isEquivalenceOn_tfae_unconditional : IsEquivalenceOnTFAEStatement (B := B) (S := S) (hS :=
     hS) :=
-  Equivalences.isEquivalenceOn_tfae (h61 := existsIsGEIffHomShiftEqZeroStatement_unconditional B S
-      hS)
-    (h312c := Section6.perfOfFibreBoundedSomeClosedStatement_holds B S hS) (hR := closedPointResidue
-        B S hS)
+  Equivalences.isEquivalenceOn_tfae
     (hF := fieldDual B S hS)
-    (h08IK := properness08IK B S hS)
 
 /-- **Remark 2.7** (`rem:rel_perfect_is_free`), unconditional: for `f_i : Y_i ⟶ S'` proper
 morphisms of Noetherian algebraic spaces and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, if `Φ_K` induces an
@@ -97,9 +82,6 @@ theorem isRelPerfOver_of_isEquivalenceOn_unconditional : IsRelPerfOverOfIsEquiva
     := B) (S := S) (hS :=
     hS) :=
   Equivalences.isRelPerfOver_of_isEquivalenceOn (h26 := isEquivalenceOn_tfae_unconditional B S hS)
-    (h14 := Section6.isRelativelyPerfect_iff_transformOver_preserves_unconditional (B := B) (S := S)
-        (hS := hS))
-    (hN := properNoetherian B S hS)
 
 /-- **Remark 10.10**, unconditional: the equivalence case of Lemma 10.9 follows from Remark 2.6,
 without relative perfectness of the kernel.  For `f_i : Y_i ⟶ S'` proper morphisms of Noetherian
@@ -122,7 +104,7 @@ theorem isEquivalenceOn_transformOver_tfae (hZ : B.Contains (⊤_ Scheme.{u}))
       IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K),
       IsEquivalenceOn (Spaces.Perf Y₁) (Spaces.Perf Y₂) (transformOver f₁ f₂ K)] :=
   Equivalences.isEquivalenceOn_transformOver_tfae (isEquivalenceOn_tfae_unconditional B S hS)
-    (properNoetherian B S hS) hZ f₁ f₂ hY₁ hY₂ hf₁ hf₂ hK
+    hZ f₁ f₂ hY₁ hY₂ hf₁ hf₂ hK
 
 /-- **Remark 6.3** (`rem:pseudocoherent_kernel_inducing_equiv_is_bounded`), unconditional: let
 `f_i : Y_i ⟶ S'` be proper morphisms of Noetherian algebraic spaces and
@@ -146,8 +128,8 @@ theorem dbCoh_of_isEquivalenceOn_transformOver (hZ : B.Contains (⊤_ Scheme.{u}
   ⟨Spaces.RelPerfect.dbqc_of_isRelativelyPerfect _
       (isRelPerfOver_of_isEquivalenceOn_unconditional B S hS hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hK
         (Or.inl hΦ)).2,
-    Properness.isPseudoCoherent_of_dminusCoh (properness08IK B S hS) hZ
-      (Dbcoh.isNoetherianSpace_of_isProperHom (properNoetherian B S hS) hZ (pullback.snd f₁ f₂)
+    Properness.isPseudoCoherent_of_dminusCoh hZ
+      (Dbcoh.isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂)
         hY₂ (Dbcoh.isProperHom_snd hf₁)) hK⟩
 
 end RelativeFM.SpacesVerified

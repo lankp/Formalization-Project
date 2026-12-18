@@ -21,9 +21,8 @@ import FourierMukai.BaseChange.Adjoints.BetaCube
 import FourierMukai.BaseChange.Adjoints.BetaIso
 import FourierMukai.BaseChange.Adjoints.InternalHomBaseChange
 import FourierMukai.BaseChange.Adjoints.MonoidalMate
-import FourierMukai.BaseChange.Inputs
+import FourierMukai.BaseChange.ComparisonMaps
 import FourierMukai.BaseChange.PullPush
-import FourierMukai.BaseChange.TorIndependence
 import FourierMukai.CategoricalPreliminaries.CellApproximationDischarge
 import FourierMukai.CategoricalPreliminaries.Discharge
 import FourierMukai.CategoricalPreliminaries.StacksBridges

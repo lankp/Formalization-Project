@@ -12,6 +12,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
 import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedCriteria
 import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionQC
 import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.FlatLocalAtSource
+import FourierMukai.BaseChange.BaseChangeIsomorphisms
 
 /-!
 # Kernels over algebraic spaces: the common ingredients of GL26 Lemmas 2.25 and 2.26
@@ -48,8 +49,9 @@ library imports (`scripts/axiommath/spaces-imports.txt`): `isQuasiCompact_of_isC
 (`Stacks/QuasiSeparatedDiagonal.lean`), `SheafOfModules.isQuasicoherentOnSite_unit` (Stacks 03DL(6)
 for the structure sheaf, `Spaces/QuasicoherentStructureSheaf.lean`),
 `AlgebraicSpaces.isPullback_hom` (Stacks 02X2), `DerivedTensorProduct.leftUnitor` (Stacks 0FPT) and
-the bodies of 08IN of `FourierMukai/BaseChange/Inputs.lean`.  The modules of the first four were
-already in the import closure of `FourierMukaiSpaces`; the last two lists add three modules to it.
+the bodies of 08IN of `FourierMukai/BaseChange/ComparisonMaps.lean`.  The modules of the first four
+were already in the import closure of `FourierMukaiSpaces`; the last two lists add three modules to
+it.
 -/
 
 noncomputable section
@@ -199,11 +201,12 @@ def projNatRight (E : D B S hS X) :
 
 /-- The projection map of `tensorPullPushData` (natural in the pushed-forward variable) is
 invertible at `E ∈ D_qc(X)`, `K ∈ D_qc(Y)` for `f` quasi-compact and quasi-separated
-(Stacks 08IN, `Tag08INInput`). -/
-theorem isIso_projMap_app (hIN : Tag08INInput B S hS) (hqc : IsQuasiCompact B S hS f.hom)
+(Stacks 08IN, `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`). -/
+theorem isIso_projMap_app (hqc : IsQuasiCompact B S hS f.hom)
     (hqs : IsQuasiSeparated B S hS f.hom) {K : D B S hS Y} (hK : Dqc Y K) {E : D B S hS X}
     (hE : Dqc X E) : IsIso (((tensorPullPushData B S hS).projMap f K).app E) :=
-  (congrArg IsIso (projMap_app_eq f K E)).mpr (hIN f hqc hqs E hE K hK)
+  (congrArg IsIso (projMap_app_eq f K E)).mpr
+    (Spaces.BaseChange.isIso_projectionFormulaMap f hqc hqs E hE K hK)
 
 end Projection
 

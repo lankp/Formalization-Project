@@ -37,8 +37,7 @@ moved there from `FourierMukaiSpaces.lean` in wave A; each must report only `pro
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.leftAdjointKernel_baseChange
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.isNoethSepFpHom_of_isProperHom
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.dbCoh_qcHom_upperTimes_structure
-#print axioms RelativeFM.Spaces.BaseChangeAdjoints.rightAdjointPreservesDbCoh_of_upperShriekCoherent
-#print axioms RelativeFM.Spaces.BaseChangeAdjoints.baseChangeTransformAdjOfRelativeDualBaseChange
+#print axioms RelativeFM.Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver
 #print axioms RelativeFM.Spaces.DescentAscent.pushQcqs_setupCube
 #print axioms RelativeFM.Spaces.DescentAscent.pushQcqs_swapCube_setupCube
 #print axioms RelativeFM.Spaces.DescentAscent.isQuasiCompact_setupCube_t'
@@ -60,6 +59,7 @@ moved there from `FourierMukaiSpaces.lean` in wave A; each must report only `pro
 #print axioms RelativeFM.Spaces.Conservative.isQuasiAffineHom_of_comp_of_diagonal
 #print axioms RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_factorization
 #print axioms RelativeFM.Spaces.Conservative.nonVacuity_faithfullyFlat
+#print axioms RelativeFM.Spaces.Conservative.nonVacuity_isZero_of_isZero_push_of_isQuasiAffineHom
 #print axioms RelativeFM.Spaces.Conservative.nonVacuity_tfae_isZero_pull
 #print axioms RelativeFM.Spaces.Conservative.isQuasiAffineHom_of_isIso
 #print axioms RelativeFM.Spaces.Conservative.nonVacuity_isQuasiAffineHom_of_comp_of_diagonal
@@ -214,20 +214,11 @@ moved there from `FourierMukaiSpaces.lean` in wave A; each must report only `pro
 #print axioms RelativeFM.Spaces.RelPerfect.isRelativelyPerfect_id_unitD
 #print axioms RelativeFM.Spaces.RelPerfect.id_properties
 #print axioms RelativeFM.Spaces.RelPerfect.nonVacuity_section_4
-#print axioms RelativeFM.Spaces.Properness.Tag08IKInput
-#print axioms RelativeFM.Spaces.Properness.Tag08GKInput
-#print axioms RelativeFM.Spaces.Properness.ProperFiniteTypeSupportInput
-#print axioms RelativeFM.Spaces.Properness.CoherentFiniteTypeInput
-#print axioms RelativeFM.Spaces.Properness.PerfectTensorPseudoCoherentInput
-#print axioms RelativeFM.Spaces.Properness.isPseudoCoherent_of_iso
+#print axioms RelativeFM.Spaces.isPseudoCoherent_of_iso
 #print axioms RelativeFM.Spaces.Properness.DbCohC
 #print axioms RelativeFM.Spaces.Properness.derivedCategoryBBounded_isCoherent_iff
 #print axioms RelativeFM.Spaces.Properness.dbCoh_push_of_isProper
-#print axioms RelativeFM.Spaces.Properness.PerfOfTensorPointBoundedStatement
-#print axioms RelativeFM.Spaces.Properness.IsQuasiPerfectOfIsRelativelyPerfectStatement
 #print axioms RelativeFM.Spaces.Properness.dbCoh_push_tensorObj_and_tensorPointBounded
-#print axioms
-  RelativeFM.Spaces.Properness.isQuasiPerfect_of_isRelativelyPerfect_of_perfOfTensorPointBounded
 #print axioms RelativeFM.Spaces.Properness.isQuasiPerfect_of_isRelativelyPerfect
 #print axioms RelativeFM.Spaces.Properness.highHomVanishing
 #print axioms RelativeFM.Spaces.Properness.triangEnvelope_le_highHomVanishing
@@ -238,23 +229,18 @@ moved there from `FourierMukaiSpaces.lean` in wave A; each must report only `pro
 #print axioms RelativeFM.Spaces.Properness.dqc_of_dminusCoh
 #print axioms RelativeFM.Spaces.Properness.isPseudoCoherent_of_dminusCoh
 #print axioms RelativeFM.Spaces.Properness.dminusCoh_of_isPseudoCoherent
-#print axioms RelativeFM.Spaces.Properness.IsRelativelyPerfectIffIsQuasiPerfectStatement
-open RelativeFM.Spaces.Properness in
-#print axioms isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect_of_perfOfTensorPointBounded
+#print axioms RelativeFM.Spaces.Properness.isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect
 #print axioms RelativeFM.Spaces.Properness.isRelativelyPerfect_of_isQuasiPerfect
 #print axioms RelativeFM.Spaces.Properness.isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh
 #print axioms RelativeFM.Spaces.Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh
-#print axioms RelativeFM.Spaces.Properness.ClosedPointResidueStatement
 #print axioms
   RelativeFM.Spaces.Properness.isRelativelyPerfect_iff_isQuasiPerfect_of_isPseudoCoherent
 #print axioms RelativeFM.Spaces.Properness.dbCoh_tensorObj_pull_of_isRelativelyPerfect
 #print axioms RelativeFM.Spaces.Properness.isQuasiPerfect_of_dbCoh_tensor
-#print axioms RelativeFM.Spaces.Properness.isRelativelyPerfect_tfae_of_closedPointResidue
+#print axioms RelativeFM.Spaces.Properness.isRelativelyPerfect_tfae
 #print axioms RelativeFM.Spaces.Properness.isQuasiPerfect_of_isRelativelyPerfect_nonVacuity
 #print axioms RelativeFM.Spaces.Properness.exists_isGE_iff_hom_shift_eq_zero_nonVacuity
 #print axioms RelativeFM.Spaces.Properness.exists_isGE_iff_hom_shift_eq_zero_nonVacuity_affine
-#print axioms RelativeFM.Spaces.Dbcoh.ProperNoetherianInput
-#print axioms RelativeFM.Spaces.Dbcoh.TensorIsLEInput
 #print axioms RelativeFM.Spaces.Dbcoh.IsTorIndependentSquare
 #print axioms RelativeFM.Spaces.Dbcoh.cubeMap_fst
 #print axioms RelativeFM.Spaces.Dbcoh.cubeMap_snd
@@ -270,14 +256,12 @@ open RelativeFM.Spaces.Properness in
 #print axioms RelativeFM.Spaces.Dbcoh.dbCoh_push_of_isProper
 #print axioms RelativeFM.Spaces.Dbcoh.DbCohSupported
 #print axioms RelativeFM.Spaces.Dbcoh.dbCohSupported_push_of_isProper
-#print axioms RelativeFM.Spaces.Dbcoh.IsRelativelyPerfectFstIffPreservesDbCohStatement
 #print axioms RelativeFM.Spaces.Dbcoh.dbCoh_tensorObj_pull
 #print axioms RelativeFM.Spaces.Dbcoh.transformOver_preserves_dbCoh_of_isRelativelyPerfect
 #print axioms RelativeFM.Spaces.Dbcoh.ptsMap_comp_apply
 #print axioms RelativeFM.Spaces.Dbcoh.ptsMap_hom_eq
 #print axioms RelativeFM.Spaces.Dbcoh.isZero_baseChangeKernel
 #print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOver_and_isZero_fibreTransform_of_notMem
-#print axioms RelativeFM.Spaces.Dbcoh.ExistsIsGEIffHomShiftEqZeroStatement
 #print axioms RelativeFM.Spaces.Dbcoh.forall_shift_hom_eq_zero_iff
 #print axioms RelativeFM.Spaces.Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero
 #print axioms RelativeFM.Spaces.Dbcoh.sheafHomUnitIsoDual
@@ -297,7 +281,6 @@ open RelativeFM.Spaces.Properness in
 #print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOverFst_of_faithfullyFlat_baseChangeKernel
 #print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOverSnd_of_faithfullyFlat_baseChangeKernel
 #print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOver_of_faithfullyFlat_baseChangeKernel
-#print axioms RelativeFM.Spaces.Dbcoh.PerfOfFibreBoundedSomeClosedStatement
 #print axioms RelativeFM.Spaces.Dbcoh.exists_representative_over
 #print axioms RelativeFM.Spaces.Dbcoh.isNoetherianSpace_space
 #print axioms RelativeFM.Spaces.Dbcoh.dbqc_of_perf
@@ -319,11 +302,10 @@ open RelativeFM.Spaces.Properness in
 #print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae
 #print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae
 #print axioms RelativeFM.Spaces.Dbcoh.nonVacuity_fibreTransform_preserves_dbCoh_and_perf
-#print axioms RelativeFM.Spaces.Dbcoh.RelativelyPerfectIffPreservesStatement
 #print axioms RelativeFM.Spaces.Dbcoh.transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect
 #print axioms RelativeFM.Spaces.Dbcoh.isRelativelyPerfect_snd_iff_transformOver_preserves_perf
 open RelativeFM.Spaces.Dbcoh in
-#print axioms isRelativelyPerfect_iff_transformOver_preserves_of_isRelativelyPerfect_tfae
+#print axioms isRelativelyPerfect_iff_transformOver_preserves
 #print axioms RelativeFM.Spaces.Dbcoh.isNoetherianSpace_yonedaSpace_of_isEtale
 #print axioms RelativeFM.Spaces.Dbcoh.pullbackMapOfComp
 #print axioms RelativeFM.Spaces.Dbcoh.isPullback_pullbackMapOfComp
@@ -449,13 +431,15 @@ open RelativeFM.Spaces.Openness in
 #print axioms RelativeFM.Spaces.Openness.descent_dbCoh_quasiAffine_faithfullyFlat_nonVacuity
 #print axioms RelativeFM.Spaces.AppendixA.glued_tStructure_of_recollement_nonVacuity_zero
 #print axioms RelativeFM.Spaces.AppendixA.glued_tStructure_of_recollement_nonVacuity_affine
-#print axioms RelativeFM.Spaces.AppendixA.pull_mem_dqc_supportedOn_preimage
-#print axioms RelativeFM.Spaces.AppendixA.push_mem_dqc_supportedOn
+#print axioms RelativeFM.Spaces.Supported.pull_mem_dqc_supportedOn_preimage
+#print axioms RelativeFM.Spaces.Supported.push_mem_dqc_supportedOn
 #print axioms RelativeFM.Spaces.AppendixA.push_mem_dqc_supportedOn_nonVacuity
 #print axioms
-  RelativeFM.Spaces.AppendixA.isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative
+  RelativeFM.Spaces.Supported.isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative
 #print axioms
-  RelativeFM.Spaces.AppendixA.isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization
+  RelativeFM.Spaces.Supported.isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization
+#print axioms
+  RelativeFM.Spaces.Supported.isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom
 open RelativeFM.Spaces.AppendixA in
 #print axioms isCompactObject_and_isPaperGenerator_pullZ_obj_of_factorization_nonVacuity
 #print axioms RelativeFM.Spaces.AppendixA.StdInPreferredClass
@@ -619,13 +603,9 @@ open RelativeFM.Spaces.Reflexive in
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.baseChangeTransformAdjOfIsIso
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.baseChangeTransformLeftAdjOfPushTensorAdj
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.baseChangeTransformLeftAdjOfIsIso
-#print axioms RelativeFM.Spaces.BaseChangeAdjoints.RightAdjointPreservesDbCohStatement
-#print axioms RelativeFM.Spaces.BaseChangeAdjoints.RightAdjointKernelBoundedPseudoCoherentStatement
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.dbCoh_le_dqc
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.isQcqsHom_fst
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.isQcqsHom_snd
-#print axioms
-  RelativeFM.Spaces.BaseChangeAdjoints.rightAdjointPreservesDbCoh_of_boundedPseudoCoherentKernel
 #print axioms RelativeFM.Spaces.DescentAscent.fullyFaithfulOn_iff_of_iso
 #print axioms RelativeFM.Spaces.DescentAscent.isEquivalenceOn_iff_of_iso
 #print axioms RelativeFM.Spaces.DescentAscent.isIso_of_bijective_postcomp
@@ -645,7 +625,7 @@ open RelativeFM.Spaces.Reflexive in
 #print axioms RelativeFM.Spaces.DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf_generator
 #print axioms RelativeFM.Spaces.DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf_core
 #print axioms RelativeFM.Spaces.DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf_fullyFaithful
-#print axioms RelativeFM.Spaces.DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf_of_rightAdjoint_dbCoh
+#print axioms RelativeFM.Spaces.DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf
 #print axioms RelativeFM.Spaces.DescentAscent.isIso_of_bijective_postcomp_of_detects
 #print axioms RelativeFM.Spaces.DescentAscent.isEquivalence_of_isEquivalenceOn
 #print axioms RelativeFM.Spaces.DescentAscent.app_comp_map_eq
@@ -664,7 +644,7 @@ open RelativeFM.Spaces.Reflexive in
 #print axioms RelativeFM.Spaces.DescentAscent.ascent_dqc
 #print axioms RelativeFM.Spaces.DescentAscent.ascent_dbCoh_quasiAffine_core
 #print axioms RelativeFM.Spaces.DescentAscent.ascent_dbCoh_quasiAffine_fullyFaithful
-#print axioms RelativeFM.Spaces.DescentAscent.ascent_dbCoh_quasiAffine_of_rightAdjoint_dbCoh
+#print axioms RelativeFM.Spaces.DescentAscent.ascent_dbCoh_quasiAffine
 #print axioms RelativeFM.Spaces.DescentAscent.phiQcIso
 #print axioms RelativeFM.Spaces.DescentAscent.phiTQcIso
 #print axioms RelativeFM.Spaces.DescentAscent.swapPhiQcIso
@@ -685,22 +665,18 @@ open RelativeFM.Spaces.Reflexive in
 #print axioms RelativeFM.Spaces.DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat_core
 #print axioms RelativeFM.Spaces.DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat_fullyFaithful
 #print axioms
-  RelativeFM.Spaces.DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat_of_rightAdjoint_dbCoh
+  RelativeFM.Spaces.DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat
 #print axioms RelativeFM.Spaces.DescentAscent.fFOrEquivOn_dbCoh_iff_forall_quasiAffine_fullyFaithful
 #print axioms
-  RelativeFM.Spaces.DescentAscent.fFOrEquivOn_dbCoh_iff_forall_quasiAffine_of_rightAdjoint_dbCoh
+  RelativeFM.Spaces.DescentAscent.fFOrEquivOn_dbCoh_iff_forall_quasiAffine
 #print axioms RelativeFM.Spaces.DescentAscent.fullyFaithfulOn_of_isIso_unit_app
 #print axioms RelativeFM.Spaces.DescentAscent.isIso_of_isIso_pull_closedPt
 #print axioms RelativeFM.Spaces.DescentAscent.DescentDbCohClosedFibresStatement
 #print axioms RelativeFM.Spaces.DescentAscent.descent_dbCoh_closedFibres_core
 #print axioms RelativeFM.Spaces.DescentAscent.descent_dbCoh_closedFibres
 #print axioms RelativeFM.Spaces.DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf_representative
-#print axioms RelativeFM.Spaces.DescentAscent.tfae_descentAscent_of_rightAdjoint_dbCoh
-#print axioms RelativeFM.Spaces.DescentAscent.tfae_descentAscent_closedFibres_of_rightAdjoint_dbCoh
-open RelativeFM.Spaces.BaseChangeAdjoints in
-#print axioms rightAdjointKernelBoundedPseudoCoherentStatement_of_upperShriekCoherent
-#print axioms
-  RelativeFM.Spaces.BaseChangeAdjoints.baseChangeTransformLeftAdjOfRelativeDualBaseChange
+#print axioms RelativeFM.Spaces.DescentAscent.tfae_descentAscent
+#print axioms RelativeFM.Spaces.DescentAscent.tfae_descentAscent_closedFibres
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.isIso_relativeDualBaseChange_nonVacuity
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.pullMonoidal_μ
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.homEquiv_symm_qcHomPullbackMap
@@ -709,9 +685,7 @@ open RelativeFM.Spaces.BaseChangeAdjoints in
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.isIso_projectionFormulaMap_dqcPullPushData
 #print axioms
   RelativeFM.Spaces.BaseChangeAdjoints.isIso_pushQc_map_whiskerRight_relativeDualBaseChange
-#print axioms
-  RelativeFM.Spaces.BaseChangeAdjoints.isIso_relativeDualBaseChange_of_pullbackCompactGenerator
-#print axioms RelativeFM.Spaces.BaseChangeAdjoints.PullbackCompactGeneratorStatement
+#print axioms RelativeFM.Spaces.BaseChangeAdjoints.isIso_relativeDualBaseChange
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.isCompactGeneratorQc_pullQc
 #print axioms RelativeFM.Spaces.Dbcoh.dbqc_obj₃
 #print axioms RelativeFM.Spaces.Elliptic.isAffineHom_diagonal
@@ -933,6 +907,11 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.Supported.detectsBelowUniformly_standardTStructure
 #print axioms RelativeFM.Spaces.Supported.nonVacuity_detectsBelowUniformly
 #print axioms RelativeFM.Spaces.Supported.nonVacuity_detectsBelowUniformly_affine_general
+-- Base change and the projection formula (`FourierMukai/BaseChange/BaseChangeIsomorphisms.lean`)
+#print axioms RelativeFM.Spaces.BaseChange.moduleCompIso_eq_smallEtaleDerivedPullbackCompIsoOfTwoIso
+#print axioms RelativeFM.Spaces.BaseChange.isIso_baseChange_map_of_isFlat
+#print axioms RelativeFM.Spaces.BaseChange.isIso_baseChange_map_of_torIndependent
+#print axioms RelativeFM.Spaces.BaseChange.isIso_projectionFormulaMap
 #print axioms RelativeFM.Spaces.BaseChange.tensorPullPushData
 #print axioms RelativeFM.Spaces.BaseChange.theta_app_eq_baseChangeMap
 #print axioms RelativeFM.Spaces.BaseChange.flatBaseChangeRightQc_of_isFlat

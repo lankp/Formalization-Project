@@ -7,7 +7,7 @@ import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
 import FourierMukai.AlgebraicSpace.InternalHom.Pullback
 import FourierMukai.Perfectness.Characterization
 import FourierMukai.Statements.Main
-import FourierMukai.BaseChange.Properness.Coaisle
+import FourierMukai.BaseChange.Properness.CoherentTestObjects
 import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
 
@@ -23,26 +23,21 @@ proper and `E ∈ D_qc(Y₁ ×_S Y₂)` pseudo-coherent, if `Φ_E(D^b_coh(Y₁))
 
 ## What is proved
 
-`isRelativelyPerfect_of_transformOver_preserves_dbCoh` is GL26's proof, **conditional on two results
-of the paper**, each taken as a hypothesis in the form of its statement:
+`isRelativelyPerfect_of_transformOver_preserves_dbCoh` is GL26's proof, from two results of the
+paper:
 
-* `h13 : Statements.IsRelativelyPerfectTFAEStatement` — Theorem 1.3 (`thm:stacky_all_coincide`),
-  used for
+* Theorem 1.3 (`thm:stacky_all_coincide`, `Properness.isRelativelyPerfect_tfae`), used for
   (2) ⇒ (1): `p₁`-perfectness may be tested on `A ∈ D^b_coh(Y₁)`;
 * Lemma 5.4 (`lem:neeman2023cor5_10`, `BoxGeneration.isCompactGeneratorQc_boxObj`): the box
   product of compact generators is a compact generator.
 
-Lemma 5.4 as stated is proved in `FourierMukaiFull`.  Lemma 6.1 (`lem:boundedness_via_coaisle`) for
-`Z = |X|`, used on `Y₂` and on `Y₁ ×_S Y₂`, is not a hypothesis: its statement
-`ExistsIsGEIffHomShiftEqZeroStatement` is proved from `Properness.exists_isGE_iff_hom_shift_eq_zero`
-(`exists_isGE_iff_forall_shift_hom_eq_zero`), and
-`isRelativelyPerfect_of_transformOver_preserves_dbCoh` takes the tagged inputs of that lemma
-instead.  `isRelativelyPerfect_iff_transformOver_preserves_dbCoh` assembles
-`IsRelativelyPerfectFstIffPreservesDbCohStatement` from
-`transformOver_preserves_dbCoh_of_isRelativelyPerfect` and
-`isRelativelyPerfect_of_transformOver_preserves_dbCoh`.  **These two are not the paper's result
-until the two hypotheses are discharged**; (1) ⇒ (2)
-(`transformOver_preserves_dbCoh_of_isRelativelyPerfect`) is unconditional.
+Lemma 6.1 (`lem:boundedness_via_coaisle`) for `Z = |X|`, used on `Y₂` and on `Y₁ ×_S Y₂`, is
+`exists_isGE_iff_forall_shift_hom_eq_zero`
+(`FourierMukai/BaseChange/BoundedCoherent/GeneratorBoundedBelow.lean`), from
+`Properness.exists_isGE_iff_hom_shift_eq_zero`.
+`isRelativelyPerfect_iff_transformOver_preserves_dbCoh` is Proposition 6.8 as stated, from
+`transformOver_preserves_dbCoh_of_isRelativelyPerfect` ((1) ⇒ (2)) and
+`isRelativelyPerfect_of_transformOver_preserves_dbCoh` ((2) ⇒ (1)).
 
 ## The proof (GL26)
 
@@ -56,14 +51,6 @@ For every `t`,
 `R(p₂)_* R𝓗om(K, M) ≅ Φ_E(G₁^∨ ⊗^L A)`.  As `G₁^∨ ⊗^L A ∈ D^b_coh(Y₁)`, the right side is in
 `D^b_coh(Y₂) ⊆ D^+`; Lemma 6.1 on `Y₂` gives the vanishing of `Hom(G₂[t], -)` for `t ≫ 0`, and
 Lemma 6.1 on `Y₁ ×_S Y₂` for the generator `Lp₁^*G₁ ⊗^L Lp₂^*G₂` (Lemma 5.4) gives `M ∈ D^+`.
-
-## `ExistsIsGEIffHomShiftEqZeroStatement`
-
-GL26 Lemma 6.1 for `Z = |X|`: for `X` quasi-compact and quasi-separated, `G` a compact generator
-of `D_qc(X)` and `E ∈ D_qc(X)`, `E ∈ D^+_qc(X)` iff there is `i ≥ 0` with `Hom(G[t], E) = 0` for
-`t ≥ i`.  "`E ∈ D^+`" is `∃ a, E.IsGE a` (Mathlib's `DerivedCategory.isGE_iff`), "compact
-generator" is `BoxGeneration.IsCompactGeneratorQc`.  The paper's general case (`E` supported on a
-closed `Z` with quasi-compact complement) is not needed here.
 -/
 
 noncomputable section
@@ -80,82 +67,7 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-/-- **Lemma 6.1** (`lem:boundedness_via_coaisle`) for `Z = |X|`, the statement of the paper: for a
-quasi-compact quasi-separated algebraic space `X`, a compact generator `G` of `D_qc(X)` and
-`E ∈ D_qc(X)`, `E ∈ D^+_qc(X)` iff there is `i ≥ 0` such that `Hom(G[t], E) = 0` for all `t ≥ i`.
-Proved, from `Properness.exists_isGE_iff_hom_shift_eq_zero`, by
-`exists_isGE_iff_forall_shift_hom_eq_zero`. -/
-def ExistsIsGEIffHomShiftEqZeroStatement (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) : Prop :=
-  ∀ (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS),
-    IsQuasiCompactSpace B S hS X.1 → IsAbsolutelyQuasiSeparated B S hS hZ X.1 →
-    ∀ G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2, IsCompactGeneratorQc G →
-    ∀ E : D B S hS X, Dqc X E →
-      ((∃ a : ℤ, E.IsGE a) ↔
-        ∃ i : ℤ, 0 ≤ i ∧ ∀ t : ℤ, i ≤ t → ∀ g : (qcObj G)⟦t⟧ ⟶ E, g = 0)
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-! ### Lemma 6.1 for `Z = |X|`, from `Properness.exists_isGE_iff_hom_shift_eq_zero` -/
-
-section Lemma61
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-open RelativeFM.Spaces.Supported RelativeWeakApprox
-
-/-- Maps out of a shift, read through the inclusion `ιZ : D_{qc,T}(X) ⥤ D(𝒪_X)`: every map
-`H[n] ⟶ Y` in `D_{qc,T}(X)` is zero iff every map `(ιZ H)[n] ⟶ ιZ Y` in `D(𝒪_X)` is zero. -/
-theorem forall_shift_hom_eq_zero_iff (X : AlgebraicSpaces B S hS)
-    [(QcohDerived B S hS X).IsTriangulated]
-    (T : Set (points B S hS X.1))
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
-    (H Y : DqcZ X T) (n : ℤ) :
-    (∀ f : H⟦n⟧ ⟶ Y, f = 0) ↔ ∀ g : ((ιZ X T).obj H)⟦n⟧ ⟶ (ιZ X T).obj Y, g = 0 := by
-  let ι := ιZ X T
-  have hι := fullyFaithfulιZ X T
-  constructor
-  · intro h g
-    have h1 := congrArg ι.map (h (hι.preimage ((ι.commShiftIso n).hom.app H ≫ g)))
-    rw [hι.map_preimage, Functor.map_zero] at h1
-    rw [← cancel_epi ((ι.commShiftIso n).hom.app H), h1, comp_zero]
-  · intro h f
-    apply ι.map_injective
-    rw [Functor.map_zero, ← cancel_epi ((ι.commShiftIso n).inv.app H), comp_zero]
-    exact h _
-
-/-- **`ExistsIsGEIffHomShiftEqZeroStatement` holds**: it is
-`Properness.exists_isGE_iff_hom_shift_eq_zero` (GL26 Lemma 6.1, `lem:boundedness_via_coaisle`,
-proved for every closed `Z` with quasi-compact complement) at `Z = |X|`, read through the
-equivalence `D_{qc,|X|}(X) ≃ D_qc(X)`.  Inputs: those of
-`Properness.exists_isGE_iff_hom_shift_eq_zero` and
-`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`. -/
-theorem exists_isGE_iff_forall_shift_hom_eq_zero :
-    ExistsIsGEIffHomShiftEqZeroStatement B S hS := by
-  intro hZ X hXqc hXqs G hG E hE
-  have := isTriangulated_qcohDerived X
-  have := isTriangulated_support X Set.univ
-  let G' : DqcZ X Set.univ := ⟨G, fun _ => Set.subset_univ _⟩
-  let E' : DqcZ X Set.univ := ⟨⟨E, hE⟩, fun _ => Set.subset_univ _⟩
-  have hGc : IsCompactObject.{u} G' :=
-    (isCompactObject_iff_isCompactObject_obj (quasicoherentDerivedSupportedOn X Set.univ).ι
-      G').2 hG.1
-  have hGg : IsPaperGenerator G' := by
-    intro F hF
-    have h0 : IsZero ((ιZ X Set.univ).obj F) :=
-      hG.2 _ F.obj.property fun n g => (forall_shift_hom_eq_zero_iff X Set.univ G' F n).1 (hF n) g
-    exact IsZero.of_full_of_faithful_of_isZero (ιZ X Set.univ) F h0
-  have key := Properness.exists_isGE_iff_hom_shift_eq_zero X Set.univ hXqc hZ
-      hXqs isClosed_univ
-    (by rw [Set.compl_univ]; exact isCompact_empty) G' hGc hGg E'
-  have hge : (∃ a : ℤ, E.IsGE a) ↔ ∃ a : ℤ, (LP26.standardTStructure X Set.univ).IsGE E' a :=
-    exists_congr fun a => (LP26.standardTStructure_isGE_iff X Set.univ E' a).symm
-  rw [hge, key]
-  exact exists_congr fun i => and_congr Iff.rfl (forall_congr' fun t =>
-    imp_congr Iff.rfl (forall_shift_hom_eq_zero_iff X Set.univ G' E' t))
-
-end Lemma61
 
 /-! ### The dual of a perfect object and derived pullback -/
 
@@ -220,37 +132,35 @@ end Box
 
 /-! ### Proposition 6.8, (2) ⇒ (1) -/
 
-/-- **Proposition 6.8, (2) ⇒ (1)** (`prop:preservation_of_dbcoh`), **GL26's proof, conditional on
-Theorem 1.3** (hypothesis `h13`; module docstring); Lemma 6.1 is
-`exists_isGE_iff_forall_shift_hom_eq_zero`.  Let `S'` be a Noetherian algebraic space,
+/-- **Proposition 6.8, (2) ⇒ (1)** (`prop:preservation_of_dbcoh`), by GL26's proof (module
+docstring), from Theorem 1.3 (`Properness.isRelativelyPerfect_tfae`) and Lemma 6.1
+(`exists_isGE_iff_forall_shift_hom_eq_zero`).  Let `S'` be a Noetherian algebraic space,
 `f_i : Y_i ⟶ S'` proper and `E ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent.  If
 `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`, then `E` is `p₁`-perfect. -/
 theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh (hZ : B.Contains (⊤_ Scheme.{u}))
-    (h13 : IsRelativelyPerfectTFAEStatement B S hS)
-    (hle : TensorIsLEInput B S hS)
-    (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     {E : D B S hS (pullback f₁ f₂)} (hEq : Dqc _ E) (hEpc : IsPseudoCoherent _ E)
     (h2 : ∀ A : D B S hS Y₁, DbCoh Y₁ A → DbCoh Y₂ ((transformOver f₁ f₂ E).obj A)) :
     IsRelativelyPerfect (pullback.fst f₁ f₂) E := by
   have h61 := exists_isGE_iff_forall_shift_hom_eq_zero (B := B) (S := S) (hS := hS)
-  have hY₁ : IsNoetherianSpace hZ Y₁ := isNoetherianSpace_of_isProperHom hN hZ f₁ hS' hf₁
-  have hY₂ : IsNoetherianSpace hZ Y₂ := isNoetherianSpace_of_isProperHom hN hZ f₂ hS' hf₂
+  have hY₁ : IsNoetherianSpace hZ Y₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
+  have hY₂ : IsNoetherianSpace hZ Y₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
   have hP : IsNoetherianSpace hZ (pullback f₁ f₂) :=
-    isNoetherianSpace_of_isProperHom hN hZ (pullback.fst f₁ f₂) hY₁ (isProperHom_fst hf₂)
+    isNoetherianSpace_of_isProperHom hZ (pullback.fst f₁ f₂) hY₁ (isProperHom_fst hf₂)
   -- Theorem 1.3, (2) ⇒ (1), for `p₁`: test on `A ∈ D^b_coh(Y₁)`
   have h21 : (∀ A : D B S hS Y₁, DbCoh Y₁ A →
       DbCoh (pullback f₁ f₂) (tensorObj E ((pull (pullback.fst f₁ f₂)).obj A))) →
       IsRelativelyPerfect (pullback.fst f₁ f₂) E :=
-    ((h13 hZ (pullback.fst f₁ f₂) hY₁ hP (isProperHom_fst hf₂) E hEq hEpc).out 2 1).1
+    ((Spaces.Properness.isRelativelyPerfect_tfae hZ (pullback.fst f₁ f₂) hY₁ hP
+        (isProperHom_fst hf₂) E hEq hEpc).out 2 1).1
   refine h21 fun A hA => ?_
   set M := tensorObj E ((pull (pullback.fst f₁ f₂)).obj A) with hM
   have hpA : Dqc _ ((pull (pullback.fst f₁ f₂)).obj A) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ A hA.1.2
   have hMq : Dqc _ M := AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor _ E _ hEq hpA
   have hMpc : IsPseudoCoherent _ M :=
-    isPseudoCoherent_tensorObj hZ hP hle hpt hEq hEpc
+    isPseudoCoherent_tensorObj hZ hP hEq hEpc
       hpA (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ A hA.2)
   obtain ⟨b, hb⟩ := (((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) _ _ hZ
     hP M hMq).1 hMpc).1
@@ -265,7 +175,7 @@ theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh (hZ : B.Contains (�
   have hA' : DbCoh Y₁ (tensorObj (dual (qcObj G₁)) A) :=
     ⟨(Perfectness.hasFiniteFlatDimension_of_perf hY₁.1 (perf_dual hG₁p)).2 A
         hA.1,
-      hpt _ A (perf_dual hG₁p) hA.2⟩
+      Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect _ A (perf_dual hG₁p) hA.2⟩
   have hΦ := h2 _ hA'
   -- `R(p₂)_* R𝓗om(Lp₁^*G₁, M) ≅ Φ_E(G₁^∨ ⊗^L A)` is bounded below
   have hN' : Dbqc Y₂ ((push (pullback.snd f₁ f₂)).obj
@@ -283,23 +193,30 @@ theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh (hZ : B.Contains (�
     exact Subsingleton.elim _ _⟩
   exact ⟨(Perfectness.dbqc_iff _).2 ⟨⟨a, b, ha, (DerivedCategory.isLE_iff M b).2 hb⟩, hMq⟩, hMpc⟩
 
-/-- **Proposition 6.8** (`prop:preservation_of_dbcoh`), the statement of the paper, **conditional on
-Theorem 1.3 and Lemma 5.4** for the implication (2) ⇒ (1)
-(`isRelativelyPerfect_of_transformOver_preserves_dbCoh`); (1) ⇒ (2) is
-`transformOver_preserves_dbCoh_of_isRelativelyPerfect`. -/
+/-- **Proposition 6.8** (`prop:preservation_of_dbcoh`): for a
+Noetherian algebraic space `S'`, proper morphisms `f_i : Y_i ⟶ S'` and a pseudo-coherent
+`E ∈ D_qc(Y₁ ×_{S'} Y₂)`, `E` is `p₁`-perfect iff `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`.  (1) ⇒ (2) is
+`transformOver_preserves_dbCoh_of_isRelativelyPerfect`, (2) ⇒ (1)
+`isRelativelyPerfect_of_transformOver_preserves_dbCoh`.
+
+Source statement: "Let $S$ be a Noetherian algebraic space. Consider proper morphisms of algebraic
+spaces $f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$. Denote by $p_i\colon Y_1 \times_{S} Y_2 \to
+Y_i$ the natural projections. For any $E\in D_{\operatorname{qc}}(Y_1 \times_{S} Y_2)$
+pseudocoherent, the following are equivalent: (1) $E$ is $p_1$-perfect (2) $\Phi_E
+(D^b_{\operatorname{coh}}(Y_1))\subseteq D^b_{\operatorname{coh}}(Y_2)$."  The statement is the
+printed one. -/
+@[paper GL26 "prop:preservation_of_dbcoh"]
 theorem isRelativelyPerfect_iff_transformOver_preserves_dbCoh
-    (h13 : IsRelativelyPerfectTFAEStatement B S hS)
-    (hle : TensorIsLEInput B S hS)
-    (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS) (hN : ProperNoetherianInput B S hS)
-    (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
-    (hft : Properness.CoherentFiniteTypeInput B S hS)
-    :
-    IsRelativelyPerfectFstIffPreservesDbCohStatement B S hS := by
-  intro hZ S' Y₁ Y₂ f₁ f₂ hS' hf₁ hf₂ E hEq hEpc
+    (hZ : B.Contains (⊤_ Scheme.{u}))
+    {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
+    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+    (E : D B S hS (pullback f₁ f₂)) (hEq : Dqc _ E) (hEpc : IsPseudoCoherent _ E) :
+    IsRelativelyPerfect (pullback.fst f₁ f₂) E ↔
+      ∀ A : D B S hS Y₁, DbCoh Y₁ A → DbCoh Y₂ ((transformOver f₁ f₂ E).obj A) := by
   exact ⟨fun hrel => transformOver_preserves_dbCoh_of_isRelativelyPerfect
-      hle hpt hN h08GK hps hft hZ f₁ f₂ hS' hf₁ hf₂ hEq hEpc hrel,
-    isRelativelyPerfect_of_transformOver_preserves_dbCoh hZ h13
-      hle hpt hN f₁ f₂ hS' hf₁ hf₂
+      hZ f₁ f₂ hS' hf₁ hf₂ hEq hEpc hrel,
+    isRelativelyPerfect_of_transformOver_preserves_dbCoh hZ
+      f₁ f₂ hS' hf₁ hf₂
       hEq hEpc⟩
 
 end RelativeFM.Spaces.Dbcoh

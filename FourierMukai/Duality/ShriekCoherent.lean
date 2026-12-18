@@ -19,7 +19,6 @@ import FourierMukai.BaseChange.Properness.PreservesPerfect
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStructureSheaf
 import FourierMukai.RelativelyQuasiPerfect.PreservationDischarge
 import FourierMukaiSpaces
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentSectionApproximation

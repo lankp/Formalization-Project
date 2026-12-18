@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.AlgebraicSpace.Categories
 import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.RightTExactnessGeneral
 
 /-!
 # The functors of GL26 §2.2 over algebraic spaces
@@ -34,7 +35,8 @@ inputs of `FourierMukai/AlgebraicSpace/DqcFunctors.lean`.
 
 What is proved here (no input): the four functors send zero objects to zero objects
 (`pull`/`push` as adjoints, `⊗^L` by exactness in each variable, which is part of
-AxiomMath's `DerivedTensorProduct` structure).
+AxiomMath's `DerivedTensorProduct` structure), and `⊗^L` is right `t`-exact in both variables
+(`isLE_tensorObj`, AxiomMath's Stacks 06YU).
 -/
 
 noncomputable section
@@ -109,5 +111,21 @@ theorem isZero_tensorObj_right {X : AlgebraicSpaces B S hS} (E : D B S hS X) {F 
   have : (T.tensor.obj E).PreservesZeroMorphisms :=
     Functor.IsTriangulated.instPreservesZeroMorphisms (F := T.tensor.obj E)
   exact (T.tensor.obj E).map_isZero hF
+
+/-- **`⊗^L` is right `t`-exact in both variables** (Stacks 06YU): for `E ∈ D^{≤ a}(X)` and
+`F ∈ D^{≤ b}(X)`, `E ⊗^L F ∈ D^{≤ a + b}(X)`.  AxiomMath:
+`Stacks.SheafOfModules.DerivedTensorProduct.isLE_tensor_general` (Stacks 06YU) at
+`T = smallEtaleDerivedTensorProduct B S hS X`.
+
+The two instance arguments are passed explicitly.  AxiomMath states the theorem on the derived
+category of `(smallEtaleRingedSite B S hS X).Modules`, while `D B S hS X` is the derived category
+of `SheafOfModules (ringedToposStructureRingSheaf B S hS X)`: these two spellings of the modules on
+the small étale site agree only after unfolding `smallEtaleRingedSite`, so instance search does not
+find `DerivedCategory.IsLE E a` at the former type.  The lemma goes once the two spellings are
+one. -/
+theorem isLE_tensorObj {X : AlgebraicSpaces B S hS} (E F : D B S hS X) (a b : ℤ) [E.IsLE a]
+    [F.IsLE b] : (tensorObj E F).IsLE (a + b) :=
+  @Stacks.SheafOfModules.DerivedTensorProduct.isLE_tensor_general _ _ _ _ _ _ _
+    (smallEtaleDerivedTensorProduct B S hS X) E F a b ‹_› ‹_›
 
 end RelativeFM.Spaces

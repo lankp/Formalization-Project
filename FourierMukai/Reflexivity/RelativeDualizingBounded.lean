@@ -4,9 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
-import FourierMukai.BaseChange.Adjoints.RightAdjointPullback
-import FourierMukai.BaseChange.Properness.CoherentTestObjectsDischarge
-import FourierMukai.BaseChange.Properness.Discharge
+import FourierMukai.BaseChange.Properness.CoherentTestObjects
+import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackDischarge
+import FourierMukai.BaseChange.Properness.PerfectViaCoherent
+import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherent
+import FourierMukai.BaseChange.BoundedCoherent.PreservationCriterion
 import FourierMukai.Duality.ShriekCoherent
 import FourierMukai.Mates.Monoidal
 import FourierMukai.RelativelyQuasiPerfect.Discharge
@@ -100,8 +102,8 @@ theorem dbCoh_upperShriek_structureQcObj_of_isFlatHom (hZ : B.Contains (⊤_ Sch
   have hpc : IsPseudoCoherent Y (Kernels.structureObj Y) :=
     RingedSite.isPseudoCoherent_of_isPerfect_general _ (QuasiPerfectRest.perf_structureObj Y)
   have hqp : IsQuasiPerfect f (Kernels.structureObj Y) :=
-    (SpacesVerified.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh_unconditional B S hS hZ f hX
-      hY hfp _ (Properness.dminusCoh_of_isPseudoCoherent (SpacesVerified.properness08IK B S hS) hZ
+    (Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ f hX
+      hY hfp _ (Properness.dminusCoh_of_isPseudoCoherent hZ
         hY (Kernels.Dqc_structureObj Y) hpc)).1.1
       (isRelativelyPerfect_structureObj_of_isFlatHom f hfl)
   have hb := SpacesVerified.dbCoh_sheafHomObj_upperTimes_structureSheafQc f hp hX.1 hqp hpc hY hω.2

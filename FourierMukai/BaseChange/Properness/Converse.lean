@@ -3,7 +3,6 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.BaseChange.Properness.PerfectnessCoincide
-import FourierMukai.BaseChange.BoundedCoherent.Converse
 import FourierMukai.RelativelyQuasiPerfect.Adjoint
 
 /-!
@@ -23,13 +22,12 @@ pseudo-coherent, bounded above and `f`-quasi-perfect, then `E` is `f`-perfect.
   `E ∈ D_qc(Y)` pseudo-coherent, bounded above and `f`-quasi-perfect.  Then `E` is `f`-perfect.
 * `isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh`: **Proposition 6.2, "⇐"**, as in GL26 (`f`
   proper, `X`, `Y` Noetherian, `E ∈ D^-_coh(Y)`).
-* `isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`: **Proposition 6.2**, first part
-  (`IsRelativelyPerfectIffIsQuasiPerfectStatement`), with
-  `isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect_of_perfOfTensorPointBounded` for "⇒" and the
+* `isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`: **Proposition 6.2**, first part, with
+  `isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect` for "⇒" and the
   boundedness.
 
-Everything is from tagged AxiomMath inputs, and, for "⇒", the statement
-`PerfOfTensorPointBoundedStatement` (GL26 Proposition 3.12 (3) ⇒ (1), proved in `FourierMukaiFull`).
+Everything is from tagged AxiomMath inputs, and, for "⇒", GL26 Proposition 3.12 (3) ⇒ (1)
+(`SpacesVerified.perf_of_tensorPointBounded`).
 
 ## Proof of the last claim (GL26's)
 
@@ -76,13 +74,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Converse
 
 variable
-  (h08IN : BaseChange.Tag08INInput B S hS)
-  (hpt : PerfectTensorPseudoCoherentInput B S hS)
-  (hle : Dbcoh.TensorIsLEInput B S hS)
   {hZ : B.Contains (⊤_ Scheme.{u})}
 
-include h08IN hpt
-  hle in
 /-- **`f`-quasi-perfect ⇒ `f`-perfect** (GL26 Proposition 6.2, `prop:stacky_all_coincide`, last
 claim): let `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces
 (`IsQcqsHom`: `Y` quasi-compact quasi-separated, `X` quasi-separated, `f` quasi-compact and
@@ -106,17 +99,17 @@ theorem isRelativelyPerfect_of_isQuasiPerfect {Y X : AlgebraicSpaces B S hS} (f 
   let adjY := coheratorAdj hZ Y hf.srcQc hf.srcQs
   let K₀ : (Dqc Y).FullSubcategory := (qcHom adjY E').obj (dualizingQc f hf)
   have hK₀ : IsQuasiPerfect f K₀.obj :=
-    isQuasiPerfect_qcHom_dualizing h08IN
-      hpt f hf hXqc adjY E' hE hEpc
-  let adj := pushTensorQcHomDualizingAdjPullTensor h08IN
-    hpt f hf hXqc adjY E' hE hEpc
+    isQuasiPerfect_qcHom_dualizing
+      f hf hXqc adjY E' hE hEpc
+  let adj := pushTensorQcHomDualizingAdjPullTensor
+    f hf hXqc adjY E' hE hEpc
   have hMq : Dqc Y (tensorObj E ((pull f).obj A)) :=
     AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor Y E _ hE.1
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f A hAq)
   refine (Perfectness.dbqc_iff _).2 ⟨?_, hMq⟩
   -- bounded above
   have hpl : ((pull f).obj A).IsLE b' := isLE_smallEtaleDerivedModulePullback_obj f A b' hAb
-  have hMb : (tensorObj E ((pull f).obj A)).IsLE (b + b') := hle Y E ((pull f).obj A) b b'
+  have hMb : (tensorObj E ((pull f).obj A)).IsLE (b + b') := isLE_tensorObj E ((pull f).obj A) b b'
   -- bounded below: Lemma 6.1 for a compact generator `G` of `D_qc(Y)`
   obtain ⟨G, hG⟩ := exists_isCompactGeneratorQc Y hf.srcQc hZ
     hf.srcQs
@@ -159,10 +152,6 @@ theorem isRelativelyPerfect_of_isQuasiPerfect {Y X : AlgebraicSpaces B S hS} (f 
 
 /-! ### Proposition 6.2 -/
 
-variable (h08IK : Tag08IKInput B S hS)
-
-include h08IN hpt
-  hle h08IK in
 /-- **Proposition 6.2, "⇐"** (`prop:stacky_all_coincide`): for a proper morphism `f : Y ⟶ X` of
 Noetherian algebraic spaces and `E ∈ D^-_coh(Y)`, if `E` is `f`-quasi-perfect then `E` is
 `f`-perfect.  From tagged AxiomMath inputs only.  As in GL26, this is the special case of the
@@ -174,37 +163,76 @@ theorem isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh (hZ : B.Contains (⊤
     {E : D B S hS Y} (hE : DminusCoh Y E) (hq : IsQuasiPerfect f E) :
     IsRelativelyPerfect f E := by
   obtain ⟨b, hb⟩ := hE.1
-  exact isRelativelyPerfect_of_isQuasiPerfect h08IN
-    hpt hle f
+  exact isRelativelyPerfect_of_isQuasiPerfect
+    f
     ⟨hY.1, hY.2.1, hX.2.1, hf.2.1.2, isQuasiSeparated_of_isSeparated B S hS hf.1⟩ hX.1
-    (isPseudoCoherent_of_dminusCoh h08IK hZ hY hE) ((DerivedCategory.isLE_iff E b).2 hb) hq
+    (isPseudoCoherent_of_dminusCoh hZ hY hE) ((DerivedCategory.isLE_iff E b).2 hb) hq
 
-variable (h312 : PerfOfTensorPointBoundedStatement (B := B) (S := S) (hS := hS))
-  (h08GK : Tag08GKInput B S hS) (hps : ProperFiniteTypeSupportInput B S hS)
-  (hft : CoherentFiniteTypeInput B S hS)
-
-include h08IN hpt
-  hle h08IK h312 h08GK hps hft in
-/-- **Proposition 6.2** (`prop:stacky_all_coincide`), first part, as stated in GL26
-(`IsRelativelyPerfectIffIsQuasiPerfectStatement`; the last claim is
+/-- **Proposition 6.2** (`prop:stacky_all_coincide`), first part (the last claim is
 `isRelativelyPerfect_of_isQuasiPerfect`): for a proper morphism `f : Y ⟶ X` of Noetherian algebraic
 spaces and `E ∈ D^-_coh(Y)`, `E` is `f`-perfect iff it is `f`-quasi-perfect, and then
 `E ∈ D^b_coh(Y)`. "⇒" and the boundedness:
-`isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect_of_perfOfTensorPointBounded` (Lemma 5.7; `h312`,
-GL26 Proposition 3.12 (3) ⇒ (1), is proved in `FourierMukaiFull`).  "⇐":
-`isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh`.  Otherwise tagged AxiomMath inputs only. -/
-theorem isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh :
-    IsRelativelyPerfectIffIsQuasiPerfectStatement (B := B) (S := S) (hS := hS) := by
-  intro hZ Y X f hX hY hf E hE
-  have hmp := isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect_of_perfOfTensorPointBounded h312 h08IK
-      h08GK hps hft hpt
-    h08IN hZ f hX hY hf hE
+`isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect` (Lemma 5.7, with
+GL26 Proposition 3.12 (3) ⇒ (1), `SpacesVerified.perf_of_tensorPointBounded`).  "⇐":
+`isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh`.  Otherwise AxiomMath theorems only.
+
+Source statement: "Let $f\colon Y\to X$ be a proper morphism of Noetherian algebraic spaces. Choose
+$E\in D^-_{\operatorname{coh}}(Y)$. Then $E$ is $f$-perfect if, and only if, it is
+$f$-quasi-perfect. In such a case, $E$ has bounded cohomology. Moreover, if $f\colon Y \to X$ is any
+morphism of quasi-compact quasi-separated algebraic spaces and $E\in D_{\operatorname{qc}}(Y)$ is
+pseudocoherent, bounded above, and $f$-quasi-perfect, then $E$ is $f$-perfect."  This declaration is
+the first two sentences; the last is `isRelativelyPerfect_of_isQuasiPerfect`. -/
+@[paper GL26 "prop:stacky_all_coincide" "(first claims)"]
+theorem isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh (hZ : B.Contains (⊤_ Scheme.{u}))
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hX : IsNoetherianSpace hZ X)
+    (hY : IsNoetherianSpace hZ Y) (hf : IsProperHom f) (E : D B S hS Y) (hE : DminusCoh Y E) :
+    (IsRelativelyPerfect f E ↔ IsQuasiPerfect f E) ∧ (IsRelativelyPerfect f E → DbCoh Y E) := by
+  have hmp := isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect
+    hZ f hX hY hf hE
   exact ⟨⟨fun h => (hmp h).1, isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh
-      h08IN
-    hpt hle
-    h08IK hZ f hX hY hf hE⟩,
+    hZ f hX hY hf hE⟩,
     fun h => (hmp h).2⟩
 
 end Converse
 
 end RelativeFM.Spaces.Properness
+
+namespace RelativeFM.SpacesVerified
+
+open RelativeFM.Spaces
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+/-- **Proposition 6.2** (`prop:stacky_all_coincide`), last claim: let `f : Y ⟶ X`
+be a morphism of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)` pseudo-coherent,
+bounded above and `f`-quasi-perfect.  Then `E` is `f`-perfect
+(`Properness.isRelativelyPerfect_of_isQuasiPerfect`; `f` satisfies the hypotheses of Stacks 0E55,
+Stacks 073B).
+
+Source statement: "Let $f\colon Y\to X$ be a proper morphism of Noetherian algebraic spaces. Choose
+$E\in D^-_{\operatorname{coh}}(Y)$. Then $E$ is $f$-perfect if, and only if, it is
+$f$-quasi-perfect. In such a case, $E$ has bounded cohomology. Moreover, if $f\colon Y \to X$ is any
+morphism of quasi-compact quasi-separated algebraic spaces and $E\in D_{\operatorname{qc}}(Y)$ is
+pseudocoherent, bounded above, and $f$-quasi-perfect, then $E$ is $f$-perfect."  This declaration is
+the last sentence; "bounded above" is `E.IsLE b` for some `b`. -/
+@[paper GL26 "prop:stacky_all_coincide" "(last claim)"]
+theorem isRelativelyPerfect_of_isQuasiPerfect (hZ : B.Contains (⊤_ Scheme.{u}))
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) {E : D B S hS Y} (_hE : Spaces.Dqc Y E)
+    (hEpc : IsPseudoCoherent Y E)
+    {b : ℤ} (hEb : E.IsLE b) (hQ : Spaces.IsQuasiPerfect f E) : Spaces.IsRelativelyPerfect f E :=
+  Properness.isRelativelyPerfect_of_isQuasiPerfect
+    f
+    ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom,
+        isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs f.hom⟩ hXqc hEpc
+            hEb hQ
+
+end RelativeFM.SpacesVerified

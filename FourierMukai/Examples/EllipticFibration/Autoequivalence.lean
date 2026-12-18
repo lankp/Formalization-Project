@@ -35,10 +35,11 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## What is used
 
-Tagged AxiomMath inputs, and the premises
+Tagged AxiomMath inputs, GL26 Corollary 9.4
+(`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`, used by name), and
+the premises
 * `h1013 : DescentAscentTFAEStatement` (GL26 Theorem 10.13;
-  `DescentAscent.tfae_descentAscent_of_rightAdjoint_dbCoh`),
-* `h94 : RightAdjointPreservesDbCohStatement` (GL26 Corollary 9.4),
+  `DescentAscent.tfae_descentAscent`),
 * `hfib : EllipticFibreStatement` (the fibres of an elliptic fibration at the closed points are
   spherical, `IsSphericalFibre`; GL26, first paragraph of the proof),
 * `hext : FieldPointExtStatement`, `hsplit : FieldPointSplitStatement` (`D^b_coh` of the spectrum
@@ -163,8 +164,7 @@ end Shift
 section IsoTransport
 
 variable
-  (hIR : Mates.Tag08IRInput B S hS) (hU : PullUnitCompInput B S hS)
-  (hsymm : Mates.TorIndependentSymmInput B S hS) (hTF : Mates.TorIndependentOfFlatInput B S hS)
+  (hU : PullUnitCompInput B S hS)
   {C' C P : AlgebraicSpaces B S hS} (π : C ⟶ P) (e : C' ≅ C)
 
 /-- `C ×_P C ≅ C' ×_P C'` for an isomorphism `e : C' ≅ C` over `P`. -/
@@ -174,7 +174,7 @@ def pullbackIsoOfIso : pullback π π ≅ pullback (e.hom ≫ π) (e.hom ≫ π)
   hom_inv_id := by ext <;> simp
   inv_hom_id := by ext <;> simp
 
-include hIR hU hsymm hTF in
+include hU in
 /-- **The fibre statement is invariant under isomorphisms of the fibre**: for `e : C' ≅ C` and
 `π : C ⟶ P`, if `Φ_{C_{π'}}` is an autoequivalence of `D^b_coh(C')` for `π' = e ≫ π`, then
 `Φ_{C_π}` is one of `D^b_coh(C)`.  The cone base-changes along the isomorphism
@@ -187,10 +187,11 @@ theorem isEquivalenceOn_transform_diagCone_of_iso (hπ' : IsProperHom (e.hom ≫
   have sq : IsPullback e.inv (pullback.diagonal π) (pullback.diagonal (e.hom ≫ π))
       (pullbackIsoOfIso π e).hom :=
     IsPullback.of_horiz_isIso ⟨by ext <;> simp [pullbackIsoOfIso]⟩
-  obtain ⟨κ⟩ := nonempty_pull_structureCone_iso hU hIR sq (isQuasiCompact_diagonal _ hπ')
+  obtain ⟨κ⟩ := nonempty_pull_structureCone_iso hU sq (isQuasiCompact_diagonal _ hπ')
     (isQuasiSeparated_diagonal _)
-    (hsymm (hTF (pullbackIsoOfIso π e).hom (pullback.diagonal (e.hom ≫ π))
-      (Openness.isFlatHom_of_iso (pullbackIsoOfIso π e))))
+    (AlgebraicGeometry.Space.TorIndependent.symm B S hS
+      (AlgebraicGeometry.Space.torIndependent_of_isFlat_left (pullbackIsoOfIso π e).hom
+        (pullback.diagonal (e.hom ≫ π)) (Openness.isFlatHom_of_iso (pullbackIsoOfIso π e))))
   exact Openness.fFOrEquivOn_spanTransform_of_iso true (fun X => DbCoh X)
     (fun _ => inferInstance)
     (fun i E hE => Openness.dbCoh_pull_iso i hE)
@@ -202,16 +203,6 @@ end IsoTransport
 
 section Main
 
-variable
-  (hIN : Tag08INInput B S hS)
-  (h08GK : Tag08GKInput B S hS) (hps : ProperFiniteTypeSupportInput B S hS)
-  (hft : CoherentFiniteTypeInput B S hS) (hN : ProperNoetherianInput B S hS)
-  (hleT : TensorIsLEInput B S hS)
-  (hpt : PerfectTensorPseudoCoherentInput B S hS) (hF : FlatBaseChangeInput B S hS)
-  (h94 : RightAdjointPreservesDbCohStatement B S hS)
-
-include hIN h08GK hps hft hN
-  hleT hpt hF h94 in
 /-- **The fibre statement of GL26 Theorem 1.7 for the cone `C_π`**
 (`thm:elliptic_fibration_autoequivalence`; in GL26 by Hernández Ruipérez–López Martín–Sancho de
 Salas 2009, Proposition 2.16; here by the twist theorem of Seidel–Thomas): for `π : C ⟶ P` proper
@@ -221,7 +212,7 @@ and flat with `P` Noetherian, `IsSphericalFibre π`, and `D^b_coh(P)` semisimple
 Boundedness: `Rπ_*` preserves `D^b_coh` because `π` is proper (Stacks 08GK); `Lπ^*`, `Φ_𝒪` and
 `Φ_{C_π}` preserve `D^b_coh` because `π` is flat (flat pullback; `𝒪` and `C_π` are relatively
 perfect over `C`, Lemma 11.1, and Proposition 6.8); the right adjoint of `Φ_{C_π}` preserves
-`D^b_coh` by Corollary 9.4 (`h94`). -/
+`D^b_coh` by Corollary 9.4 (`rightAdjointPreservesDbCoh_unconditional`). -/
 theorem isEquivalenceOn_transform_diagCone_of (hZ : B.Contains (⊤_ Scheme.{u}))
     {C P : AlgebraicSpaces B S hS} (π : C ⟶ P) (hP : IsNoetherianSpace hZ P)
     (hπ : IsProperHom π) (hfl : IsFlatHom π) (hs : IsSphericalFibre π)
@@ -232,19 +223,18 @@ theorem isEquivalenceOn_transform_diagCone_of (hZ : B.Contains (⊤_ Scheme.{u})
     IsEquivalenceOn (DbCoh C) (DbCoh C) (transformOver π π (diagCone π)) := by
   have := isTriangulated_dbCoh C
   have := isTriangulated_dbCoh P
-  have hC := isNoetherianSpace_of_isProperHom hN hZ π hP hπ
-  have hW := isNoetherianSpace_of_isProperHom hN hZ (pullback.snd π π) hC (isProperHom_snd hπ)
-  have hK := dbCoh_diagCone h08GK hps hft hN hZ π hP hπ
-  obtain ⟨h1, h2⟩ := isRelativelyPerfect_fst_snd_diagCone π hIN hπ hfl
+  have hC := isNoetherianSpace_of_isProperHom hZ π hP hπ
+  have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd π π) hC (isProperHom_snd hπ)
+  have hK := dbCoh_diagCone hZ π hP hπ
+  obtain ⟨h1, h2⟩ := isRelativelyPerfect_fst_snd_diagCone π hπ hfl
   have hpull : ∀ V, DbCoh P V → DbCoh C ((pull π).obj V) := fun V hV =>
     ⟨RelPerfect.dbqc_pull_of_isFlat π hfl hV.1,
       AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback π V hV.2⟩
   have hpush : ∀ F, DbCoh C F → DbCoh P ((push π).obj F) := fun F hF =>
-    dbCoh_push_of_isProper h08GK hps hft hN hZ π hP hπ hF
+    dbCoh_push_of_isProper hZ π hP hπ hF
   have hT : ∀ A, DbCoh C A → DbCoh C ((transformOver π π (diagCone π)).obj A) := fun A hA =>
     transformOver_preserves_dbCoh_of_isRelativelyPerfect
-        hleT hpt hN h08GK hps
-      hft hZ π π hP hπ hπ hK.1.2 hK.2 h1 A hA
+      hZ π π hP hπ hπ hK.1.2 hK.2 h1 A hA
   have hflp : IsFlatHom (pullback.fst π π) :=
     isFlat_of_isPullback' (IsPullback.of_hasPullback π π).flip hfl
   have hO : IsRelativelyPerfect (pullback.fst π π) (structureObj (pullback π π)) :=
@@ -253,20 +243,20 @@ theorem isEquivalenceOn_transform_diagCone_of (hZ : B.Contains (⊤_ Scheme.{u})
   have hG : ∀ A, DbCoh C A →
       DbCoh C ((transformOver π π (structureObj (pullback π π))).obj A) := fun A hA =>
     transformOver_preserves_dbCoh_of_isRelativelyPerfect
-        hleT hpt hN h08GK hps
-      hft hZ π π hP hπ hπ (Dqc_structureObj _) (dbCoh_structureObj _).2 hO A hA
-  obtain ⟨lam, hlam, hlamIso⟩ := exists_structureCounitLift π hF (isQuasiCompact_of_isProper hπ)
+      hZ π π hP hπ hπ (Dqc_structureObj _) (dbCoh_structureObj _).2 hO A hA
+  obtain ⟨lam, hlam, hlamIso⟩ := exists_structureCounitLift π (isQuasiCompact_of_isProper hπ)
     (isQuasiSeparated_of_isProper hπ) hfl
   have := isLeftAdjoint_resFunctor_transformOver hZ π hC hW hπ
     ⟨diagCone π, hK.1.2⟩ hT (fun F e R adj A hA =>
-      h94 hZ π π hP hπ hfl hπ hfl (diagCone π) hK.1.2 hK.2 h1 h2 F e R adj A hA)
-  exact ⟨hT, isEquivalence_resFunctor_diagCone π hpull hpush hG hT hIN hπ lam hlam hlamIso
+      SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional hZ π π hP hπ hπ
+          (diagCone π) hK.1.2 hK.2 h2
+        F e R adj A hA)
+  exact ⟨hT, isEquivalence_resFunctor_diagCone π hpull hpush hG hT hπ lam hlam hlamIso
     hs hext hsplit⟩
 
 variable (hext : FieldPointExtStatement B S hS) (hsplit : FieldPointSplitStatement B S hS)
 
-include hIN h08GK hps hft hN
-  hleT hpt hF h94 hext hsplit in
+include hext hsplit in
 /-- **The fibre statement of GL26 Theorem 1.7** (`SphericalFibreTwistStatement`;
 `thm:elliptic_fibration_autoequivalence`): for a proper flat `π : C ⟶ Spec k` to a field-valued
 point with `IsSphericalFibre π`, `Φ_{𝓘_{Δ_π}}` induces an autoequivalence of `D^b_coh(C)`.  From
@@ -275,16 +265,14 @@ point with `IsSphericalFibre π`, `Φ_{𝓘_{Δ_π}}` induces an autoequivalence
 theorem sphericalFibreTwist_of : SphericalFibreTwistStatement B S hS := by
   intro hZ X x C π hπ hfl hs
   exact isEquivalenceOn_transformOver_shift π π (diagCone π) (-1)
-    (isEquivalenceOn_transform_diagCone_of hIN
-      h08GK hps hft hN hleT hpt hF h94 hZ π
+    (isEquivalenceOn_transform_diagCone_of
+      hZ π
       (isNoetherianSpace_space hZ x) hπ hfl hs (hext x) (hsplit hZ x))
 
-variable (hIR : Mates.Tag08IRInput B S hS) (hU : PullUnitCompInput B S hS)
-  (hsymm : Mates.TorIndependentSymmInput B S hS) (hid : IsFlatIdInput B S hS)
-  (hTF : Mates.TorIndependentOfFlatInput B S hS)
+variable (hU : PullUnitCompInput B S hS)
+  (hid : IsFlatIdInput B S hS)
 
-include hIN h08GK hps hft hN
-  hleT hpt hF h94 hext hsplit hIR hU hsymm hid hTF in
+include hext hsplit hU hid in
 /-- **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), as stated
 (`Statements.EllipticFibrationAutoequivalenceStatement`): for an elliptic `X`-fibration `f : Y ⟶ X`,
 `Φ_{𝓘_{Δ_f}}` induces an autoequivalence of `D^b_coh(Y)`.
@@ -299,25 +287,25 @@ autoequivalence by `isEquivalenceOn_transform_diagCone_of`, the twist theorem of
 the spherical object `𝒪` of the fibre over the residue field (`EllipticFibreStatement`,
 `ellipticFibreStatement_of`, `FourierMukai/Examples/EllipticFibration/EllipticFibre.lean`).
 
-Premises that are not tagged AxiomMath inputs: `h1013` (Theorem 10.13), `h94` (Corollary 9.4),
-`hfib` (`EllipticFibreStatement`: the fibres are spherical), `hext`, `hsplit` (`D^b_coh` of the
-spectrum of a field). -/
+Premises that are not tagged AxiomMath inputs: `h1013` (Theorem 10.13), `hfib`
+(`EllipticFibreStatement`: the fibres are spherical), `hext`, `hsplit` (`D^b_coh` of the spectrum
+of a field).  Corollary 9.4 (`rightAdjointPreservesDbCoh_unconditional`) is used by name. -/
 theorem isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibre (h1013 :
     DescentAscentTFAEStatement B S hS)
     (hfib : EllipticFibreStatement B S hS) : EllipticFibrationAutoequivalenceStatement B S hS := by
   intro hZ X Y f hf
   have hfl : IsFlatHom f :=
     (isFlat_iff_forall_isFlatAt B S hS f.hom).2 fun y => (hf.isGorenstein y).1
-  have hK := dbCoh_diagCone h08GK hps hft hN hZ f hf.isNoetherian_base hf.isProper
+  have hK := dbCoh_diagCone hZ f hf.isNoetherian_base hf.isProper
   have hI : DbCoh _ (diagIdeal f) := dbCoh_shift hK (-1)
-  obtain ⟨h1, h2⟩ := isRelativelyPerfect_fst_snd_diagCone f hIN hf.isProper
+  obtain ⟨h1, h2⟩ := isRelativelyPerfect_fst_snd_diagCone f hf.isProper
       hfl
   have h := h1013 hZ f f hf.isNoetherian_base hf.isProper hfl hf.isProper hfl (diagIdeal f)
     hI.1.2 hI.2 (isRelativelyPerfect_shift _ h1 (-1)) (isRelativelyPerfect_shift _ h2 (-1))
     true
   refine (h.out 1 4).2 fun p hp => ?_
   obtain ⟨x, C, e, hx, hs⟩ := hfib hZ f hf p hp
-  obtain ⟨κ⟩ := nonempty_baseChangeKernel_diagIdeal_iso f x.hom hIR hU hsymm hid hf.isProper hfl
+  obtain ⟨κ⟩ := nonempty_baseChangeKernel_diagIdeal_iso f x.hom hU hid hf.isProper hfl
   -- the fibre `C ⟶ Spec k` is the base change of `f`: proper and flat
   have sq : IsPullback (e.hom ≫ pullback.fst f x.hom) (e.hom ≫ pullback.snd f x.hom) f x.hom :=
     IsPullback.of_iso (IsPullback.of_hasPullback f x.hom) e.symm (Iso.refl _) (Iso.refl _)
@@ -326,10 +314,10 @@ theorem isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibr
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hf.isProper
   exact ⟨x, hx, isEquivalenceOn_transformOver_of_iso _ _ κ.symm
     (isEquivalenceOn_transformOver_shift _ _ (diagCone (pullback.snd f x.hom)) (-1)
-      (isEquivalenceOn_transform_diagCone_of_iso hIR hU hsymm hTF
+      (isEquivalenceOn_transform_diagCone_of_iso hU
         (pullback.snd f x.hom) e hπ'
-        (isEquivalenceOn_transform_diagCone_of hIN
-          h08GK hps hft hN hleT hpt hF h94 hZ
+        (isEquivalenceOn_transform_diagCone_of
+          hZ
           (e.hom ≫ pullback.snd f x.hom) (isNoetherianSpace_space hZ x) hπ'
           (isFlat_of_isPullback' sq hfl) hs (hext x) (hsplit hZ x))))⟩
 

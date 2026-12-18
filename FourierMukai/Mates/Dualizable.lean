@@ -3,8 +3,8 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Mates.Monoidal
-import FourierMukai.BaseChange.Inputs
-import FourierMukai.BaseChange.TorIndependence
+import FourierMukai.BaseChange.ComparisonMaps
+import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
 import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom

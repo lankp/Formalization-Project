@@ -4,13 +4,16 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.BaseChange.Cube
 import FourierMukai.Mates.BetaPasting
-import FourierMukai.BaseChange.Inputs
-import FourierMukai.BaseChange.TorIndependence
+import FourierMukai.BaseChange.ComparisonMaps
+import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
 import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
 import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
 import FourierMukai.Mates.Qcqs
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
+import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
+import FourierMukai.BaseChange.BaseChangeIsomorphisms
 
 /-!
 # GL26 Lemmas 7.19, 7.20, 7.21 over algebraic spaces
@@ -66,9 +69,9 @@ GL26 §7.2 on `D(𝒪)`, objectwise on `D_qc`, without quasi-compactness of the 
 
 Stacks 08F4, 08FA (1) (`FourierMukai/AlgebraicSpace/DqcFunctors.lean`), 0E55
 (AxiomMath's `isLeftAdjoint_quasicoherentDerivedPushforward`), the agreement of the two spellings of
-0D6D (`BaseChange.CompIsoAgreeInput`), 08IR, "flat ⟹ Tor independent" and the symmetry of Tor
-independence (`FourierMukai/BaseChange/TorIndependence.lean`).  That étale morphisms are flat is
-AxiomMath's `isFlat_of_isEtale` (in the import closure).
+0D6D (`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`), 08IR, "flat ⟹ Tor
+independent" and the symmetry of Tor independence (`FourierMukai/BaseChange/TorIndependence.lean`).
+That étale morphisms are flat is AxiomMath's `isFlat_of_isEtale` (in the import closure).
 
 ## Non-vacuity
 
@@ -115,22 +118,22 @@ theorem theta_spelling (sq : CommSq p' q' q p) :
 quasi-compact and quasi-separated and `X`, `Z'` Tor independent over `Z`, the base change map
 `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` of `pullPushData B S hS` is invertible at every object of
 `D_qc(X)`.  Inputs: 08IR and the agreement of the two spellings of 0D6D. -/
-theorem isIso_theta_app_of_torIndep (h08IR : Tag08IRInput B S hS)
-    (hA : CompIsoAgreeInput B S hS) (sq : IsPullback q' p' p q)
+theorem isIso_theta_app_of_torIndep
+    (sq : IsPullback q' p' p q)
     (hqc : IsQuasiCompact B S hS p.hom) (hqs : IsQuasiSeparated B S hS p.hom)
     (hTor : TorIndep p q) (E : D B S hS X) (hE : Dqc X E) :
     IsIso (((tensorPullPushData B S hS).theta sq.toCommSq.flip).app E) :=
-  (congrArg IsIso (theta_app_eq_baseChangeMap hA sq.toCommSq.flip sq.w E)).mpr
-    (h08IR sq hqc hqs hTor E hE)
+  (congrArg IsIso (theta_app_eq_baseChangeMap sq.toCommSq.flip sq.w E)).mpr
+    (Spaces.BaseChange.isIso_baseChange_map_of_torIndependent sq hqc hqs hTor E hE)
 
 /-- **Flat base change in the form of GL26 §7.2**: as `isIso_theta_app_of_torIndep`, for `q`
 flat (in particular étale).  Inputs: 08IR, 0D6D, "flat ⟹ Tor independent" and its symmetry. -/
-theorem isIso_theta_app_of_isFlat (h08IR : Tag08IRInput B S hS) (hA : CompIsoAgreeInput B S hS)
-    (hTF : TorIndependentOfFlatInput B S hS) (hTS : TorIndependentSymmInput B S hS)
+theorem isIso_theta_app_of_isFlat
     (sq : IsPullback q' p' p q) (hqc : IsQuasiCompact B S hS p.hom)
     (hqs : IsQuasiSeparated B S hS p.hom) (hfl : IsFlat B S hS q.hom) (E : D B S hS X)
     (hE : Dqc X E) : IsIso (((tensorPullPushData B S hS).theta sq.toCommSq.flip).app E) :=
-  isIso_theta_app_of_torIndep h08IR hA sq hqc hqs (hTS (hTF q p hfl)) E hE
+  isIso_theta_app_of_torIndep sq hqc hqs
+    (Space.TorIndependent.symm B S hS (Space.torIndependent_of_isFlat_left q p hfl)) E hE
 
 end Objectwise
 
@@ -168,12 +171,13 @@ theorem isIso_theta_of_forall_app (sq : CommSq p' q' q p)
 square of quasi-compact quasi-separated algebraic spaces that is Tor independent, the `^*`-`_*`
 base change map `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` of functors `D_qc(X) ⥤ D_qc(Z')` is an
 isomorphism.  Inputs: 08F4, 08FA (1), 08IR, 0D6D. -/
-theorem isIso_theta_of_torIndep (h08IR : Tag08IRInput B S hS) (hA : CompIsoAgreeInput B S hS)
+theorem isIso_theta_of_torIndep
     (sq : IsPullback q'.hom p'.hom p.hom q.hom) (hTor : TorIndep p.hom q.hom) :
     IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq)) :=
   isIso_theta_of_forall_app _ fun E hE =>
-    (congrArg IsIso (theta_app_eq_baseChangeMap hA _ sq.w E)).mpr
-      (h08IR sq (isQcqsHom p).qc (isQcqsHom p).qs hTor E hE)
+    (congrArg IsIso (theta_app_eq_baseChangeMap _ sq.w E)).mpr
+      (Spaces.BaseChange.isIso_baseChange_map_of_torIndependent sq (isQcqsHom p).qc
+        (isQcqsHom p).qs hTor E hE)
 
 /-- **Lemma 7.19** (`lem:etale_presen_bc`, étale base change): for a fibered square of
 quasi-compact quasi-separated algebraic spaces with `q` étale, the `^*`-`_*` base change map
@@ -185,20 +189,20 @@ square with a flat leg; AxiomMath's `torIndependent_of_isFlat_left` and the symm
 independence), and `θ_□` is invertible by Stacks 08IR.  The same holds for `q` flat
 (`isIso_theta_of_isFlat`).  Inputs: 08F4, 08FA (1), 08IR, 0D6D, "flat ⟹ Tor independent" and its
 symmetry. -/
-theorem isIso_theta_of_isEtale (h08IR : Tag08IRInput B S hS) (hA : CompIsoAgreeInput B S hS)
-    (hTF : TorIndependentOfFlatInput B S hS) (hTS : TorIndependentSymmInput B S hS)
+theorem isIso_theta_of_isEtale
     (sq : IsPullback q'.hom p'.hom p.hom q.hom) (hq : IsEtale B S hS q.hom.hom) :
     IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq)) :=
-  isIso_theta_of_torIndep h08IR hA sq
-    (hTS (hTF q.hom p.hom (isFlat_of_isEtale B S hS hq)))
+  isIso_theta_of_torIndep sq
+    (Space.TorIndependent.symm B S hS
+      (Space.torIndependent_of_isFlat_left q.hom p.hom (isFlat_of_isEtale B S hS hq)))
 
 /-- Flat base change on `D_qc` (the case `q` flat of Stacks 08IR; Lemma 7.19 is the case `q`
 étale). -/
-theorem isIso_theta_of_isFlat (h08IR : Tag08IRInput B S hS) (hA : CompIsoAgreeInput B S hS)
-    (hTF : TorIndependentOfFlatInput B S hS) (hTS : TorIndependentSymmInput B S hS)
+theorem isIso_theta_of_isFlat
     (sq : IsPullback q'.hom p'.hom p.hom q.hom) (hq : IsFlat B S hS q.hom.hom) :
     IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq)) :=
-  isIso_theta_of_torIndep h08IR hA sq (hTS (hTF q.hom p.hom hq))
+  isIso_theta_of_torIndep sq
+    (Space.TorIndependent.symm B S hS (Space.torIndependent_of_isFlat_left q.hom p.hom hq))
 
 /-- **Lemma 7.20, (1) ⟺ (2)** (`lem:characterize_tor-independence`): for a commutative square of
 quasi-compact quasi-separated algebraic spaces, the `^*`-`_*` base change map
@@ -220,12 +224,12 @@ theorem isIso_theta_iff_isIso_upperTimesXi (sq : CommSq p' q' q p) :
 /-- **Lemma 7.20, (3) ⟹ (2)** (`lem:characterize_tor-independence`): for a fibered, Tor
 independent square of quasi-compact quasi-separated algebraic spaces, the `_*`-`^×` base change
 map `ξ_□ : Rq'_* (p')^× ⟶ p^× Rq_*` is an isomorphism. -/
-theorem isIso_upperTimesXi_of_torIndep (h08IR : Tag08IRInput B S hS) (hA : CompIsoAgreeInput B S hS)
+theorem isIso_upperTimesXi_of_torIndep
     (sq : IsPullback q'.hom p'.hom p.hom q.hom) (hTor : TorIndep p.hom q.hom) :
     IsIso ((dqcPullPushData hZ).xi (commSq_of_isPullback sq)
       (upperTimesAdj p) (upperTimesAdj p')) :=
   (isIso_theta_iff_isIso_upperTimesXi _).1
-    (isIso_theta_of_torIndep h08IR hA sq hTor)
+    (isIso_theta_of_torIndep sq hTor)
 
 end Square
 

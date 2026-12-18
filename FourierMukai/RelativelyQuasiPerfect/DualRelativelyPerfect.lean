@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.RelativelyQuasiPerfect.PushforwardInternalHom
 import FourierMukai.RelativelyQuasiPerfect.Bounded
-import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.Perfectness.Characterization
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DetectingBoundedBelow
 
@@ -50,7 +50,8 @@ AxiomMath theorems tagged elsewhere:
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`, `BaseChange.Tag08INInput`,
+`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
+`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`,
 `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`,
 `AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`,
@@ -58,7 +59,7 @@ AxiomMath theorems tagged elsewhere:
 `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
 `AlgebraicGeometry.Space.isPerfect_derivedTensorProductFunctor_obj_obj`,
 `AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect`,
-`Properness.PerfectTensorPseudoCoherentInput`.
+`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect`.
 -/
 
 noncomputable section
@@ -95,8 +96,6 @@ def sheafHomTensorIsoApp {X : AlgebraicSpaces B S hS} (A B' C : D B S hS X) :
 /-! ### Lemma 5.10 -/
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  (h08IN : BaseChange.Tag08INInput B S hS)
-  (hpt : Properness.PerfectTensorPseudoCoherentInput B S hS)
 
 /-- A perfect object on a quasi-compact space is bounded below: `P ≅ P ⊗^L 𝒪` and `P ⊗^L -` shifts
 lower bounds by a constant
@@ -127,13 +126,12 @@ theorem dplusQc_upperTimes_obj_of_perf {Y X : AlgebraicSpaces B S hS} (f : Y ⟶
     ((upperTimes f hf).obj P).property⟩
 
 variable {hZ} in
-include h08IN hpt in
 /-- **Lemma 5.10** (`lem:Ballard_relative_perf_implies_dual_is_such`): let `f : Y ⟶ X` be a
 morphism of quasi-compact quasi-separated algebraic spaces (`IsQcqsHom hZ f`, `X`
 quasi-compact) and `E` an `f`-quasi-perfect pseudo-coherent complex on `Y`.  Then
 `R𝓗om(E, f^× P)` is `f`-quasi-perfect for every `P ∈ Perf(X)`. -/
-theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf
-    : IsQcqsHom hZ f)
+theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hf : IsQcqsHom hZ f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y} (hE : IsQuasiPerfect f E)
     (hpc : IsPseudoCoherent Y E) (P : (Dqc X).FullSubcategory) (hP : Perf X P.obj) :
     IsQuasiPerfect f (sheafHomObj E ((upperTimes f hf).obj P).obj) := by
@@ -150,7 +148,8 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf {Y X : AlgebraicSpaces B S
   let M : (Dqc Y).FullSubcategory := ⟨tensorObj (dual Q) E,
     AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor Y _ E
       (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB Y _ hQd) hE.1⟩
-  have hMpc : IsPseudoCoherent Y M.obj := hpt _ E hQd hpc
+  have hMpc : IsPseudoCoherent Y M.obj :=
+    Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect _ E hQd hpc
   have hK : Perf X ((push f).obj M.obj) :=
     RingedSite.IsPerfect.of_iso _ (hE.2 _ hQd)
       ((push f).mapIso (((tensorBraiding Y).app E).app (dual Q)))
@@ -166,7 +165,7 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf {Y X : AlgebraicSpaces B S
         (tensorQcRightQcHomAdj adjY M) hMpc
       ((upperTimes f hf).obj P) hLplus
   have e₃ := (Dqc X).ι.mapIso
-    (pushQcQcHomUpperTimesIsoApp h08IN f hf adjX adjY M P)
+    (pushQcQcHomUpperTimesIsoApp f hf adjX adjY M P)
   have e₄ : (Dqc X).ι.obj ((qcHom adjX K).obj P) ≅ sheafHomObj K.obj P.obj :=
     tensorQcRightAdjointObjIsoSheafHomObjOfDqc adjX K (tensorQcRightQcHomAdj adjX K) P
       (sheafHomObj_mem_Dqc_of_perfect hK P.property)

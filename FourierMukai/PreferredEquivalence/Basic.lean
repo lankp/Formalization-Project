@@ -3,7 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.PreferredEquivalence.GluingStandard
-import FourierMukai.PreferredEquivalence.Support
+import FourierMukai.AlgebraicSpace.Supported.PullbackPushforward
 import FourierMukai.AlgebraicSpace.Supported.Preferred
 import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWA
 import FourierMukai.Openness.Locus.OpenSubspace
@@ -328,8 +328,6 @@ Proof: that of GL26 (module docstring), along the recollement of GL26 Lemma A.4
 (`LP26.exists_recollement_dqcZ_of_isOpenImmersion`), with GL26 Lemmas A.6, A.7 and A.1. -/
 @[paper GL26 "lem:etale_nbhd_preferred_class"]
 theorem pec_of_isElementaryDistinguishedSquare
-    (h08IR : Mates.Tag08IRInput B S hS) (hTorFlat : Mates.TorIndependentOfFlatInput B S hS)
-    (hTorSymm : Mates.TorIndependentSymmInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
     [(QcohDerived B S hS X).IsTriangulated]
@@ -390,7 +388,7 @@ theorem pec_of_isElementaryDistinguishedSquare
   -- `Rj_* D^{≤ 0}_qc(U) ⊆ D^{≤ a}(X)` with `a ≥ 0` independent of the object: after base change
   -- along an étale presentation, by Lipman's Proposition 3.9.2 (LP26 Lemma 5.7)
   obtain ⟨-, -, ⟨a, ha0, hab⟩, -⟩ :=
-    push_of_isOpenImmersion h08IR hTorFlat hTorSymm j hj
+    push_of_isOpenImmersion j hj
       hjqc hXqc
   have hL : ∀ (n : ℤ) (M : DqcZ (edsOpen B S hS hsq) (pointsMap B S hS _ j.hom ⁻¹' W)),
       sZ.le n M → sD.le (n + a) (R.iLower.obj M) :=

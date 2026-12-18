@@ -4,9 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukaiSpaces
 import FourierMukai.BaseChange.Discharge
-import FourierMukai.AlgebraicSpace.Conservative.Discharge
+import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
 import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.FibreBounds
@@ -101,7 +100,7 @@ theorem dbqc_pull_representative_of_dbqc_tensorObj_push_unconditional (hZ : B.Co
     (hE : Spaces.Dqc X E)
     (h : Dbqc X (tensorObj E ((push x.hom).obj (BoxGeneration.unitD x.space)))) :
     Dbqc x.space ((pull x.hom).obj E) :=
-  Perfectness.dbqc_pull_representative_of_dbqc_tensorObj_push (tag08IN B S hS)
+  Perfectness.dbqc_pull_representative_of_dbqc_tensorObj_push
     hZ hXqs x hE h
 
 /-! ### Proposition 3.12 -/
@@ -110,7 +109,7 @@ theorem dbqc_pull_representative_of_dbqc_tensorObj_push_unconditional (hZ : B.Co
 theorem fibreBounded_of_tensorPointBounded_unconditional (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hE : Spaces.Dqc X E)
     (h : TensorPointBounded X E) : FibreBounded X E :=
-  Perfectness.fibreBounded_of_tensorPointBounded (tag08IN B S hS)
+  Perfectness.fibreBounded_of_tensorPointBounded
     hZ hXqs hE h
 
 /-- **Proposition 3.12** (`prop:perfectness`), (1) ⟺ (4u), unconditional: for `X` quasi-compact
@@ -123,7 +122,6 @@ theorem isPerfect_iff_fibreUniformlyBoundedBelow_unconditional
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hE : Dbqc X E)
     (hpc : IsPseudoCoherent X E) : Spaces.Perf X E ↔ FibreUniformlyBoundedBelow X E :=
   Perfectness.isPerfect_iff_fibreUniformlyBoundedBelow
-    (tag08IN B S hS)
     hZ hXqc hXqs hE hpc
 
 /-! ### Proposition 3.12, (4) ⇒ (1), and Lemma 3.4 as stated -/

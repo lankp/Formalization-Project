@@ -39,8 +39,9 @@ of the cone of the unit"; its cohomology is the coherent ideal sheaf).
 
 ## Inputs
 
-Those of `Dbcoh.dbCoh_push_of_isProper` (Stacks 08IK, 08GK, the support and finite-type inputs of
-`FourierMukai/BaseChange/Properness/Inputs.lean`, `Dbcoh.ProperNoetherianInput`), and Stacks 06UQ.
+Those of `Dbcoh.dbCoh_push_of_isProper` (Stacks 08IK, 08GK, AxiomMath's
+`hasProperSupport_toSheaf_of_isProper`, `isFiniteTypeOnSite_of_isCoherentOnSite` and
+`isNoetherian_of_isProper`), and Stacks 06UQ.
 AxiomMath
 theorems used directly (in the `FourierMukaiSpaces` import closure):
 `isProper_diagonal_of_isSeparated` (Stacks 04Y0), `isClosedImmersion_of_isPullback` (Stacks 02YW),
@@ -118,27 +119,25 @@ end DbCoh
 section Kernel
 
 variable
-  (h08GK : Properness.Tag08GKInput B S hS) (hps : Properness.ProperFiniteTypeSupportInput B S hS)
-  (hft : Properness.CoherentFiniteTypeInput B S hS) (hN : Dbcoh.ProperNoetherianInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f)
 
-include h08GK hps hft hN hX hf in
+include hX hf in
 /-- **`C_f ∈ D^b_coh(Y ×_X Y)`** for `f : Y ⟶ X` proper with `X` Noetherian. -/
 theorem dbCoh_diagCone : DbCoh (pullback f f) (diagCone f) := by
-  have hY := Dbcoh.isNoetherianSpace_of_isProperHom hN hZ f hX hf
-  have hP := Dbcoh.isNoetherianSpace_of_isProperHom hN hZ (pullback.fst f f) hY
+  have hY := Dbcoh.isNoetherianSpace_of_isProperHom hZ f hX hf
+  have hP := Dbcoh.isNoetherianSpace_of_isProperHom hZ (pullback.fst f f) hY
     (Dbcoh.isProperHom_fst hf)
   exact Dbcoh.dbCoh_obj₃ (structureConeTriangle_distinguished (pullback.diagonal f))
     (dbCoh_structureObj _)
-    (Dbcoh.dbCoh_push_of_isProper h08GK hps hft hN hZ (pullback.diagonal f) hP
+    (Dbcoh.dbCoh_push_of_isProper hZ (pullback.diagonal f) hP
       (isProperHom_diagonal f hf) (dbCoh_structureObj Y))
 
-include h08GK hps hft hN hX hf in
+include hX hf in
 /-- **`𝓘_{Δ_f} ∈ D^b_coh(Y ×_X Y)`** (bounded, quasi-coherent and pseudo-coherent) for
 `f : Y ⟶ X` proper with `X` Noetherian. -/
 theorem dbCoh_diagIdeal : DbCoh (pullback f f) (diagIdeal f) :=
-  Dbcoh.dbCoh_shift (dbCoh_diagCone h08GK hps hft hN hZ f hX hf) (-1)
+  Dbcoh.dbCoh_shift (dbCoh_diagCone hZ f hX hf) (-1)
 
 end Kernel
 

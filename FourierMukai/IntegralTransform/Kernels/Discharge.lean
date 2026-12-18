@@ -13,10 +13,9 @@ import FourierMukai.AlgebraicSpace.DqcFunctors
 
 Guisado Villalgordo–Lank (GL26), §2.5.  `FourierMukai/IntegralTransform/Kernels/` adds no tagged
 input; its results use Stacks 08F4, 08F5, 08IN, 0D6D and 0A1K/08IR
-(`FourierMukai/AlgebraicSpace/DqcFunctors.lean`, `FourierMukai/BaseChange/Inputs.lean`), all proved
-in
-`FourierMukai/AlgebraicSpace/DqcFunctors.lean` and `FourierMukai/BaseChange/Discharge.lean`.  With
-them:
+(`FourierMukai/AlgebraicSpace/DqcFunctors.lean`, `FourierMukai/BaseChange/ComparisonMaps.lean`), all
+proved in `FourierMukai/AlgebraicSpace/DqcFunctors.lean` and
+`FourierMukai/BaseChange/Discharge.lean`.  With them:
 
 * **Lemma 2.25** (`lem:funct_on_kernel`): `nonempty_transformOver_diagKernel_iso`
   (`Spaces.Kernels.nonempty_transformOver_diagKernel_iso_of_isProper`);
@@ -56,7 +55,7 @@ proved). -/
 theorem nonempty_transformOver_diagKernel_iso {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
     (hf : IsProperHom f) :
     Nonempty ((Spaces.Dqc Y).ι ⋙ transformOver f f (Kernels.diagKernel f) ≅ (Spaces.Dqc Y).ι) :=
-  Kernels.nonempty_transformOver_diagKernel_iso_of_isProper f (tag08IN B S hS) hf
+  Kernels.nonempty_transformOver_diagKernel_iso_of_isProper f hf
 
 /-- **Lemma 2.26** (`lem:convolution`), unconditional, as stated: for morphisms
 `f_i : Y_i ⟶ S'` of algebraic spaces with `f₁` proper and flat and `f₂` proper,
@@ -70,8 +69,7 @@ theorem nonempty_transformOver_comp_iso_convolution {S' Y₁ Y₂ Y₃ : Algebra
     (hf₂ : IsProperHom f₂) (hK₁ : Spaces.Dqc _ K₁) (hK₂ : Spaces.Dqc _ K₂) :
     Nonempty ((Spaces.Dqc Y₁).ι ⋙ transformOver f₁ f₂ K₁ ⋙ transformOver f₂ f₃ K₂ ≅
       (Spaces.Dqc Y₁).ι ⋙ transformOver f₁ f₃ (Kernels.convolution f₁ f₂ f₃ K₁ K₂)) :=
-  Kernels.nonempty_transformOver_comp_iso_convolution_of_isProper (flatBaseChange B S hS)
-      (compIsoAgree B S hS) (tag08IN B S hS)
+  Kernels.nonempty_transformOver_comp_iso_convolution_of_isProper
     hf₁ hfl₁ hf₂ hK₁ hK₂
 
 end RelativeFM.SpacesVerified

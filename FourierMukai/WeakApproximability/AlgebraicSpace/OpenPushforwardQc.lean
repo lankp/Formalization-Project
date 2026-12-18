@@ -65,16 +65,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The restriction `Rj_* : D_{qc,|U| ∖ V}(U) ⥤ D_{qc,|X| ∖ j(V)}(X)` of `pushQc` (LP26 Lemma 5.7),
 for `j` a quasi-compact open immersion and `V ⊆ |U|` open: it lands in `D_{qc,|X| ∖ j(V)}(X)` by
 `push_dqcSupported`. -/
-def pushQcSupported (h08IR : Mates.Tag08IRInput B S hS)
-    (hTorFlat : Mates.TorIndependentOfFlatInput B S hS)
-    (hTorSymm : Mates.TorIndependentSymmInput B S hS)
+def pushQcSupported
     (hj : IsOpenImmersion B S hS j.hom)
     (hjqc : IsQuasiCompact B S hS j.hom) (V : Set (points B S hS U.1)) (hV : IsOpen V) :
     DqcZ U Vᶜ ⥤ DqcZ X (pointsMap B S hS U.1 j.hom '' V)ᶜ :=
   (quasicoherentDerivedSupportedOn X _).lift
     ((quasicoherentDerivedSupportedOn U Vᶜ).ι ⋙
       pushQc j hjqc (isQuasiSeparated_of_isOpenImmersion j hj))
-    fun E => (push_dqcSupported j h08IR hTorFlat hTorSymm hj hjqc V hV
+    fun E => (push_dqcSupported j hj hjqc V hV
       ⟨E.obj.property, E.property⟩).2
 
 /-- **Lemma 5.7** (`lem:qcqs_open_pushforward`).  Let `j : U ⟶ X` be a quasi-compact open
@@ -92,8 +90,6 @@ follows, the coproducts of `D_{qc,|U| ∖ V}(U)` being those of `D_qc(U)` (Stack
 before 0AED). -/
 @[paper LP26 "lem:qcqs_open_pushforward"]
 theorem preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion
-    (h08IR : Mates.Tag08IRInput B S hS) (hTorFlat : Mates.TorIndependentOfFlatInput B S hS)
-    (hTorSymm : Mates.TorIndependentSymmInput B S hS)
     (hj : IsOpenImmersion B S hS j.hom) (hjqc : IsQuasiCompact B S hS j.hom)
     (hX : IsQuasiCompactSpace B S hS X.1) :
     ((∀ I : Type u, PreservesColimitsOfShape (Discrete I)
@@ -102,13 +98,13 @@ theorem preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion
         ((pushQc j hjqc (isQuasiSeparated_of_isOpenImmersion j hj)).obj E).obj.IsLE r) ∧
     ∀ (V : Set (points B S hS U.1)) (hV : IsOpen V),
       (∀ I : Type u, PreservesColimitsOfShape (Discrete I)
-        (pushQcSupported j h08IR hTorFlat hTorSymm hj hjqc V hV)) ∧
+        (pushQcSupported j hj hjqc V hV)) ∧
       ∃ r : ℤ, 0 ≤ r ∧ ∀ E : DqcZ U Vᶜ, E.obj.obj.IsLE 0 →
-        ((pushQcSupported j h08IR hTorFlat hTorSymm hj hjqc V hV).obj
+        ((pushQcSupported j hj hjqc V hV).obj
           E).obj.obj.IsLE r := by
   have hjqs := isQuasiSeparated_of_isOpenImmersion j hj
   obtain ⟨-, -, ⟨r, hr, hb⟩, -⟩ :=
-    push_of_isOpenImmersion h08IR hTorFlat hTorSymm j
+    push_of_isOpenImmersion j
       hj hjqc hX
   have hcop : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) (pushQc j hjqc hjqs) :=
     fun I => AlgebraicGeometry.Space.preservesCoproducts_quasicoherentDerivedPushforward B S hS j
@@ -126,7 +122,7 @@ theorem preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion
       ((quasicoherentDerivedSupportedOn U Vᶜ).ι ⋙ pushQc j hjqc hjqs) :=
     @comp_preservesColimitsOfShape _ _ _ _ _ _ _ _ _ _ h₁ (hcop I)
   have : PreservesColimitsOfShape (Discrete I)
-      (pushQcSupported j h08IR hTorFlat hTorSymm hj hjqc V hV ⋙
+      (pushQcSupported j hj hjqc V hV ⋙
         (quasicoherentDerivedSupportedOn X _).ι) :=
     @preservesColimitsOfShape_of_natIso _ _ _ _ _ _ _ _
       (ObjectProperty.liftCompιIso

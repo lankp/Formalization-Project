@@ -42,9 +42,11 @@ All in `D(𝒪)` and `D_qc`, with no computation on sheaves:
 
 ## Assumptions
 
-Tagged AxiomMath inputs only, all already in the tree: `Tag08IRInput`, `CompIsoAgreeInput`,
-`TorIndependentOfFlatInput`, `TorIndependentSymmInput` (flat base change, as in
-`isIso_theta_app_of_isFlat`),
+Tagged AxiomMath inputs only, all already in the tree:
+`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`,
+`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`,
+`AlgebraicGeometry.Space.torIndependent_of_isFlat_left`,
+`AlgebraicGeometry.Space.TorIndependent.symm` (flat base change, as in `isIso_theta_app_of_isFlat`),
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
@@ -148,23 +150,18 @@ end Pair
 
 section Split
 
-variable (h08IR : Tag08IRInput B S hS) (hA : CompIsoAgreeInput B S hS)
-  (hTF : TorIndependentOfFlatInput B S hS) (hTS : TorIndependentSymmInput B S hS)
-
 variable {W U V : AlgebraicSpaces B S hS} (i : U ⟶ W) (j : V ⟶ W)
 
-include h08IR hA hTF hTS in
 /-- For a flat, quasi-compact, quasi-separated monomorphism `i`, the counit `Li^* Ri_* E ⟶ E` is
 invertible for `E ∈ D_qc(U)` (flat base change along the kernel pair `U = U ×_W U`). -/
 theorem isIso_counit_app_of_mono [Mono i] (hfl : IsFlatHom i)
     (hqc : IsQuasiCompact B S hS i.hom) (hqs : IsQuasiSeparated B S hS i.hom)
     (E : D B S hS U) (hE : Dqc U E) : IsIso ((pullPushAdj i).counit.app E) := by
   have sq : IsPullback (𝟙 U) (𝟙 U) i i := IsKernelPair.id_of_mono i
-  have h := isIso_theta_app_of_isFlat h08IR hA hTF hTS sq hqc hqs hfl E hE
+  have h := isIso_theta_app_of_isFlat sq hqc hqs hfl E hE
   exact (tensorPullPushData B S hS).toPullPushData.isIso_counit_app_of_isIso_theta_app i
     sq.toCommSq.flip E h
 
-include h08IR hA hTF hTS in
 /-- If the images of `i` and `j` in `|W|` are disjoint, `Li^* Rj_* N = 0` for `N ∈ D_qc(V)`: flat
 base change over `U ×_W V`, which has no points. -/
 theorem isZero_pull_push_of_disjoint (hfl : IsFlatHom i)
@@ -174,7 +171,7 @@ theorem isZero_pull_push_of_disjoint (hfl : IsFlatHom i)
     (N : D B S hS V) (hN : Dqc V N) : IsZero ((pull i).obj ((push j).obj N)) := by
   have sq : IsPullback (pullback.snd i j) (pullback.fst i j) j i :=
     (IsPullback.of_hasPullback i j).flip
-  have h := isIso_theta_app_of_isFlat h08IR hA hTF hTS sq hqc hqs hfl N hN
+  have h := isIso_theta_app_of_isFlat sq hqc hqs hfl N hN
   have hP : IsEmpty (points B S hS (pullback i j).1) := ⟨fun x =>
     hdisj (pointsMap B S hS _ (pullback.fst i j).hom x)
       (pointsMap B S hS _ (pullback.snd i j).hom x) (by
@@ -187,7 +184,6 @@ theorem isZero_pull_push_of_disjoint (hfl : IsFlatHom i)
   exact ((push (pullback.fst i j)).map_isZero z).of_iso
     (asIso (((tensorPullPushData B S hS).theta sq.toCommSq.flip).app N))
 
-include h08IR hA hTF hTS in
 /-- For flat, quasi-compact, quasi-separated monomorphisms `i : U ⟶ W`, `j : V ⟶ W` with
 disjoint images covering `|W|`, the pair of units `G ⟶ Ri_* Li^* G ⊞ Rj_* Lj^* G` is invertible,
 for every `G ∈ D_qc(W)`. -/
@@ -207,12 +203,12 @@ theorem isIso_unitPair_of_clopen_pair [Mono i] [Mono j] (hi : IsFlatHom i)
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS i G hG
   have hGj : Dqc V ((pull j).obj G) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS j G hG
-  have hci := isIso_counit_app_of_mono h08IR hA hTF hTS i hi hiqc hiqs _ hGi
-  have hcj := isIso_counit_app_of_mono h08IR hA hTF hTS j hj hjqc hjqs _ hGj
+  have hci := isIso_counit_app_of_mono i hi hiqc hiqs _ hGi
+  have hcj := isIso_counit_app_of_mono j hj hjqc hjqs _ hGj
   have z₁ : IsZero ((pull i).obj ((push j).obj ((pull j).obj G))) :=
-    isZero_pull_push_of_disjoint h08IR hA hTF hTS i j hi hjqc hjqs hdisj _ hGj
+    isZero_pull_push_of_disjoint i j hi hjqc hjqs hdisj _ hGj
   have z₂ : IsZero ((pull j).obj ((push i).obj ((pull i).obj G))) :=
-    isZero_pull_push_of_disjoint h08IR hA hTF hTS j i hj hiqc hiqs
+    isZero_pull_push_of_disjoint j i hj hiqc hiqs
       (fun y x h => hdisj x y h.symm) _ hGi
   have e₁ := isIso_map_unitPair (pullPushAdj i) (pullPushAdj j) G z₁
   have e₂ := isIso_map_unitPair' (pullPushAdj i) (pullPushAdj j) G z₂
@@ -226,7 +222,6 @@ theorem isIso_unitPair_of_clopen_pair [Mono i] [Mono j] (hi : IsFlatHom i)
   exact isIso_of_isIso_pull_pair i j hi hj hcov
     (unitPair (pullPushAdj i) (pullPushAdj j) G) hG hT e₁ e₂
 
-include h08IR hA hTF hTS in
 /-- **Two complementary open and closed subspaces split `D_qc`**: for flat, quasi-compact,
 quasi-separated monomorphisms `i : U ⟶ W`, `j : V ⟶ W` with disjoint images covering `|W|`, the
 unit `G ⟶ Ri_* Li^* G` has a section, for every `G ∈ D_qc(W)`. -/
@@ -240,7 +235,7 @@ theorem exists_section_unit_of_clopen_pair [Mono i] [Mono j] (hi : IsFlatHom i)
       pointsMap B S hS U.1 i.hom x ≠ pointsMap B S hS V.1 j.hom y)
     (G : D B S hS W) (hG : Dqc W G) :
     ∃ τ : (push i).obj ((pull i).obj G) ⟶ G, τ ≫ (pullPushAdj i).unit.app G = 𝟙 _ := by
-  have := isIso_unitPair_of_clopen_pair h08IR hA hTF hTS i j
+  have := isIso_unitPair_of_clopen_pair i j
     hi hiqc hiqs hj hjqc hjqs hcov hdisj G hG
   exact exists_section_unit_of_isIso_unitPair (pullPushAdj i) (pullPushAdj j) G
 

@@ -29,17 +29,11 @@ canonical morphism
   first morphism `InternalHom.qcHomPullbackMap` (GL26 Lemma 2.16) and the second
   `𝐑𝓗om(1, -)` of `betaStructure`, i.e. of `β_{f,g}(𝒪_S)` (`upperTimesBeta`) followed by
   `(f')^×(Lg^*𝒪_S ≅ 𝒪_{S'})`.
-* `RelativeDualBaseChangeStatement`: **Lemma 9.2**, the statement, proved as
-  `isIso_relativeDualBaseChange_of_pullbackCompactGenerator` (`Lemma92.lean`).
 
-## The general case
-
-Lemma 9.2 for `E ∈ D^b_coh` `f`-perfect and `g` quasi-affine is `RelativeDualBaseChangeStatement`,
-proved in
-`Lemma92.lean` (`isIso_relativeDualBaseChange_of_pullbackCompactGenerator`) from Lemma A.7 and Lemma
-5.7, by GL26's argument through the
-duality of Stacks 0GG5 and the compatibilities of `θ_□`, `β_□` with the cup products and the traces
-(Stacks 0H9A, 0E5L).  That proof does not use Lemma 9.1.
+**Lemma 9.2**, that `θ_E` is an isomorphism for `E ∈ D^b_coh` `f`-perfect and `g` quasi-affine, is
+`isIso_relativeDualBaseChange` (`RelativeDualizingBaseChange.lean`), from Lemma A.7 and Lemma 5.7,
+by GL26's argument through the duality of Stacks 0GG5 and the compatibilities of `θ_□`, `β_□` with
+the cup products and the traces (Stacks 0H9A, 0E5L).  That proof does not use Lemma 9.1.
 
 ## Inputs
 
@@ -48,9 +42,7 @@ Those of `UpperTimes.lean`.
 ## Non-vacuity
 
 `FourierMukai/BaseChange/Adjoints/NonVacuity.lean` (`isIso_relativeDualBaseChange_nonVacuity`): the
-hypotheses of
-`RelativeDualBaseChangeStatement` hold on the identity square of the base space; coherators exist
-for
+hypotheses of Lemma 9.2 hold on the identity square of the base space; coherators exist for
 quasi-compact quasi-separated spaces (Stacks 0CR4, `coheratorAdj`).
 -/
 
@@ -105,29 +97,5 @@ def relativeDualBaseChange (E : (Dqc Y.obj).FullSubcategory) :
   qcHomPullbackMap g'.hom adjY adjY' E
       ((upperTimes f).obj (structureQcObj X.obj)) ≫
     (qcHom adjY' ((pullQc g'.hom).obj E)).map (betaStructure sq hθ)
-
-/-- **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`), the statement: for a fibered
-square `g' : Y' ⟶ Y`, `f' : Y' ⟶ X'` of `f : Y ⟶ X` and `g : X' ⟶ X` of Noetherian algebraic
-spaces with `f` proper and flat and `g` quasi-affine, and `E ∈ D^b_coh(Y)` `f`-perfect, the
-canonical morphism `θ_E : L(g')^* 𝐑𝓗om(E, f^!𝒪_X) ⟶ 𝐑𝓗om(L(g')^*E, (f')^!𝒪_{X'})`
-(`relativeDualBaseChange`) is an isomorphism.  The spaces are named as in this file (GL26:
-`X ⟶ S`, `S' ⟶ S`); `f^! = f^×` (Lemma 2.22); the morphism is defined for every invertible `θ_□`
-(flat base change, which holds here since `f` is flat) and every pair of coherators, and the
-statement quantifies over them.  Proved from Lemmas A.7 and 5.7, without Lemma 9.1
-(`isIso_relativeDualBaseChange_of_pullbackCompactGenerator`, `Lemma92.lean`).  A premise of GL26
-Proposition 10.11
-(`DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat_fullyFaithful`). -/
-def RelativeDualBaseChangeStatement : Prop :=
-  ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {Y X X' Y' : Sp B S hS hZ} {f : Y ⟶ X} {g : X' ⟶ X}
-    {f' : Y' ⟶ X'} {g' : Y' ⟶ Y} (sq : IsPullback g'.hom f'.hom f.hom g.hom),
-    Statements.IsNoetherianSpace hZ X.obj → Statements.IsNoetherianSpace hZ Y.obj →
-    Statements.IsNoetherianSpace hZ X'.obj → Statements.IsNoetherianSpace hZ Y'.obj →
-    Statements.IsProperHom f.hom → Statements.IsFlatHom f.hom →
-    Statements.IsQuasiAffineHom g.hom →
-    ∀ (hθ : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq)))
-      {QY : D B S hS Y.obj ⥤ (Dqc Y.obj).FullSubcategory} (adjY : (Dqc Y.obj).ι ⊣ QY)
-      {QY' : D B S hS Y'.obj ⥤ (Dqc Y'.obj).FullSubcategory} (adjY' : (Dqc Y'.obj).ι ⊣ QY')
-      (E : (Dqc Y.obj).FullSubcategory), DbCoh Y.obj E.obj → IsRelativelyPerfect f.hom E.obj →
-      IsIso (relativeDualBaseChange sq hθ adjY adjY' E)
 
 end RelativeFM.Spaces.BaseChangeAdjoints

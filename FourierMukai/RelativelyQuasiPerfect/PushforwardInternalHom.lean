@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Duality.Basic
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import FourierMukai.BaseChange.Inputs
+import FourierMukai.BaseChange.ComparisonMaps
+import FourierMukai.BaseChange.BaseChangeIsomorphisms
 
 /-!
 # GL26 Lemma 5.9 (`lem:neeman23lem5_3`): `Rf_* 𝐑𝓗om(E, f^× P) ≅ 𝐑𝓗om(Rf_* E, P)`
@@ -29,7 +30,8 @@ formula, tensor/hom.  Here it is the same argument, phrased as uniqueness of rig
   `- ⊗^L E ⊣ 𝐑𝓗om(E, -)` (`tensorQcRightQcHomAdj`) and `Rf_* ⊣ f^×` (`upperTimesAdj`);
 * `P ↦ 𝐑𝓗om(Rf_* E, P)` is right adjoint to `A ↦ A ⊗^L Rf_* E`;
 * the two left adjoints are isomorphic by the projection formula (Stacks 08IN,
-  `BaseChange.Tag08INInput`) and the symmetry of `⊗^L` (`tensorBraiding`): `projIsoQc`;
+  `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`) and the symmetry of `⊗^L`
+  (`tensorBraiding`): `projIsoQc`;
 * Mathlib's `conjugateIsoEquiv` turns that isomorphism of left adjoints into one of right
   adjoints.
 
@@ -53,7 +55,8 @@ AxiomMath theorems only, as tagged inputs already in the tree:
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`, `BaseChange.Tag08INInput`.
+`AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
+`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`.
 -/
 
 noncomputable section
@@ -125,15 +128,12 @@ def projNatTrans (E : D B S hS Y) :
     rw [reassoc_of% h₁, reassoc_of% (projectionFormulaMap_naturality f E a), ← Functor.map_comp,
       ← Functor.map_comp, h₂]
 
-variable (h08IN : Tag08INInput B S hS)
-
-include h08IN in
 /-- The components of `projNatTrans` at objects of `D_qc(X)` are invertible, for `E ∈ D_qc(Y)`
-(Stacks 08IN, `Tag08INInput`). -/
+(Stacks 08IN, `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`). -/
 theorem isIso_projNatTrans_app (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom) {E : D B S hS Y} (hE : Dqc Y E) {A : D B S hS X}
     (hA : Dqc X A) : IsIso ((projNatTrans f E).app A) := by
-  have := h08IN f hfqc hfqs E hE A hA
+  have := Spaces.BaseChange.isIso_projectionFormulaMap f hfqc hfqs E hE A hA
   dsimp only [projNatTrans]
   infer_instance
 
@@ -146,7 +146,7 @@ def projIsoQc (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S 
   NatIso.ofComponents
     (fun A => ObjectProperty.isoMk _
       (@asIso _ _ _ _ ((projNatTrans f E.obj).app A.obj)
-        (isIso_projNatTrans_app f h08IN hfqc hfqs E.property A.property)))
+        (isIso_projNatTrans_app f hfqc hfqs E.property A.property)))
     (fun {_ _} a => ObjectProperty.hom_ext _ ((projNatTrans f E.obj).naturality a.hom))
 
 end Projection
@@ -154,7 +154,6 @@ end Projection
 /-! ### Lemma 5.9 -/
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-variable (h08IN : Tag08INInput B S hS)
 
 variable {hZ} in
 /-- **Lemma 5.9** (`lem:neeman23lem5_3`), for any internal Homs.  Let `f : Y ⟶ X` satisfy the
@@ -172,7 +171,7 @@ def pushQcQcHomUpperTimesIsoOfAdj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (
   conjugateIsoEquiv
     ((pullQcPushQcAdj f hf.qc hf.qs).comp
       (adjE.comp (upperTimesAdj f hf)))
-    adjF (projIsoQc f h08IN hf.qc hf.qs E)
+    adjF (projIsoQc f hf.qc hf.qs E)
 
 variable {hZ} in
 /-- **Lemma 5.9** (`lem:neeman23lem5_3`).  Let `f : Y ⟶ X` satisfy the hypotheses of Stacks 0E55
@@ -188,7 +187,7 @@ def pushQcQcHomUpperTimesIso {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : 
     (E : (Dqc Y).FullSubcategory) :
     upperTimes f hf ⋙ qcHom adjY E ⋙ pushQc f hf.qc hf.qs ≅
       qcHom adjX ((pushQc f hf.qc hf.qs).obj E) :=
-  pushQcQcHomUpperTimesIsoOfAdj h08IN f hf E (tensorQcRightQcHomAdj
+  pushQcQcHomUpperTimesIsoOfAdj f hf E (tensorQcRightQcHomAdj
       adjY E)
     (tensorQcRightQcHomAdj adjX _)
 
@@ -201,6 +200,6 @@ def pushQcQcHomUpperTimesIsoApp {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf
     (E : (Dqc Y).FullSubcategory) (P : (Dqc X).FullSubcategory) :
     (pushQc f hf.qc hf.qs).obj ((qcHom adjY E).obj ((upperTimes f hf).obj P)) ≅
       (qcHom adjX ((pushQc f hf.qc hf.qs).obj E)).obj P :=
-  (pushQcQcHomUpperTimesIso h08IN f hf adjX adjY E).app P
+  (pushQcQcHomUpperTimesIso f hf adjX adjY E).app P
 
 end RelativeFM.Spaces.QuasiPerfect

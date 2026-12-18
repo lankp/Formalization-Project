@@ -26,8 +26,8 @@ declarations**, on all of `D(𝒪_X)`:
 `FourierMukai/BaseChange/Cube.lean` (`theta_app_eq_baseChangeMap`) states the same for
 `tensorPullPushData` and with AxiomMath's map written out by its body
 (`Stacks.CategoryTheory.BaseChange.map …`), as the tagged inputs of
-`FourierMukai/BaseChange/Inputs.lean` do.  AxiomMath's two declarations are in the import closure of
-`FourierMukaiSpaces`, and they are equal to these bodies by `rfl`
+`FourierMukai/BaseChange/ComparisonMaps.lean` do.  AxiomMath's two declarations are in the import
+closure of `FourierMukaiSpaces`, and they are equal to these bodies by `rfl`
 (`twoSquare_eq_smallEtaleDerivedBaseChangeSquare`,
 `baseChangeMap_eq_smallEtaleDerivedModuleBaseChangeMap`).
 
@@ -45,8 +45,9 @@ produces.
 
 ## Inputs
 
-`CompIsoAgreeInput` (AxiomMath's two spellings of the composition isomorphism of Stacks 0D6D
-agree; `FourierMukai/BaseChange/Inputs.lean`).  Nothing else.
+`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq` (AxiomMath's two spellings of
+the composition isomorphism of Stacks 0D6D agree; `FourierMukai/BaseChange/ComparisonMaps.lean`).
+Nothing else.
 -/
 
 noncomputable section
@@ -68,7 +69,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- AxiomMath's base change square `smallEtaleDerivedBaseChangeSquare` (Stacks 07A7, as a natural
 transformation `Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*`) is its body in the spelling of `FourierMukaiSpaces`
-(`FourierMukai/BaseChange/Inputs.lean`). -/
+(`FourierMukai/BaseChange/ComparisonMaps.lean`). -/
 theorem twoSquare_eq_smallEtaleDerivedBaseChangeSquare (w : g' ≫ f = f' ≫ g) :
     Stacks.CategoryTheory.BaseChange.twoSquare (pullPushAdj f) (pullPushAdj f')
         (moduleCompIso f' g) (moduleCompIso g' f ≪≫ eqToIso (congrArg (fun f ↦ pull f) w)) =
@@ -76,7 +77,7 @@ theorem twoSquare_eq_smallEtaleDerivedBaseChangeSquare (w : g' ≫ f = f' ≫ g)
 
 /-- AxiomMath's base change map `smallEtaleDerivedModuleBaseChangeMap` (Stacks 07A7) is its body
 in the spelling of `FourierMukaiSpaces`: the right-hand side of `theta_app_eq_baseChangeMap` and of
-the tagged inputs of `FourierMukai/BaseChange/Inputs.lean`. -/
+the tagged inputs of `FourierMukai/BaseChange/ComparisonMaps.lean`. -/
 theorem baseChangeMap_eq_smallEtaleDerivedModuleBaseChangeMap (w : g' ≫ f = f' ≫ g)
     (E : D B S hS X) :
     Stacks.CategoryTheory.BaseChange.map (pullPushAdj f) (pullPushAdj f') (moduleCompIso f' g)
@@ -85,12 +86,12 @@ theorem baseChangeMap_eq_smallEtaleDerivedModuleBaseChangeMap (w : g' ≫ f = f'
 
 /-- `θ_□` of the pullback pseudofunctor of algebraic spaces is the mate of the comparison of the
 two composites of derived pullbacks around the square, in the spelling of `FourierMukaiSpaces`. -/
-theorem theta_eq_twoSquare (hA : CompIsoAgreeInput B S hS) (sq : CommSq f' g' g f)
+theorem theta_eq_twoSquare (sq : CommSq f' g' g f)
     (w : g' ≫ f = f' ≫ g) :
     (pullPseudofunctor B S hS).toPullPushData.theta sq =
       Stacks.CategoryTheory.BaseChange.twoSquare (pullPushAdj f) (pullPushAdj f')
         (moduleCompIso f' g) (moduleCompIso g' f ≪≫ eqToIso (congrArg (fun f ↦ pull f) w)) :=
-  (theta_eq_mate sq).trans ((mate_lam_eq hA sq w).trans (twoSquare_eq_mate w).symm)
+  (theta_eq_mate sq).trans ((mate_lam_eq sq w).trans (twoSquare_eq_mate w).symm)
 
 /-- **`θ_□` is AxiomMath's base change square** (GL26 Lemma-Definition 7.13,
 `def:upper_star_lower_star_bc`; Stacks 07A7): for a commutative square `g' ≫ f = f' ≫ g` of
@@ -98,22 +99,22 @@ algebraic spaces (Mathlib's `CommSq f' g' g f`), the base change map
 `θ_□ : Rf_* ⋙ Lg^* ⟶ L(g')^* ⋙ Rf'_*` of the pullback pseudofunctor of algebraic spaces is
 AxiomMath's `smallEtaleDerivedBaseChangeSquare`, as natural transformations of functors
 `D(𝒪_X) ⥤ D(𝒪_{Y'})`.  Input: the agreement of AxiomMath's two spellings of Stacks 0D6D. -/
-theorem theta_eq_smallEtaleDerivedBaseChangeSquare (hA : CompIsoAgreeInput B S hS)
+theorem theta_eq_smallEtaleDerivedBaseChangeSquare
     (sq : CommSq f' g' g f) (w : g' ≫ f = f' ≫ g) :
     (pullPseudofunctor B S hS).toPullPushData.theta sq =
       smallEtaleDerivedBaseChangeSquare B S hS f g f' g' w :=
-  (theta_eq_twoSquare hA sq w).trans (twoSquare_eq_smallEtaleDerivedBaseChangeSquare w)
+  (theta_eq_twoSquare sq w).trans (twoSquare_eq_smallEtaleDerivedBaseChangeSquare w)
 
 /-- **`θ_□(E)` is AxiomMath's base change map** (GL26 Lemma-Definition 7.13,
 `def:upper_star_lower_star_bc`; Stacks 07A7): the component at `E ∈ D(𝒪_X)` of the base change
 map of the pullback pseudofunctor of algebraic spaces is
 `smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w E : Lg^* Rf_* E ⟶ Rf'_* L(g')^* E`.
 Input: the agreement of AxiomMath's two spellings of Stacks 0D6D. -/
-theorem theta_app_eq_smallEtaleDerivedModuleBaseChangeMap (hA : CompIsoAgreeInput B S hS)
+theorem theta_app_eq_smallEtaleDerivedModuleBaseChangeMap
     (sq : CommSq f' g' g f) (w : g' ≫ f = f' ≫ g) (E : D B S hS X) :
     ((pullPseudofunctor B S hS).toPullPushData.theta sq).app E =
       smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w E :=
-  (congrArg (fun t => NatTrans.app t E) (theta_eq_twoSquare hA sq w)).trans
+  (congrArg (fun t => NatTrans.app t E) (theta_eq_twoSquare sq w)).trans
     (baseChangeMap_eq_smallEtaleDerivedModuleBaseChangeMap w E)
 
 end RelativeFM.Spaces.BaseChange

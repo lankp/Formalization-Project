@@ -64,7 +64,8 @@ is the content of `approximable_iff_minusC`.
 The tagged AxiomMath inputs of `LP26.standardMinusC_iff_isPseudoCoherent`, of
 `Supported.detectsBelowUniformly_standardTStructure_univ` and of
 `BoxGeneration.exists_isCompactGeneratorQc`, together with
-`AlgebraicGeometry.Space.exists_isLE_of_isPerfect`, `Properness.Tag08IKInput` (08IK) and
+`AlgebraicGeometry.Space.exists_isLE_of_isPerfect`,
+`AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology` (08IK) and
 `Stacks.SheafOfModules.isCoherentOnSite_of_iso`; nothing else.
 -/
 
@@ -81,6 +82,8 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
+  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -196,21 +199,19 @@ end Generator
 
 section Equivalence
 
-variable (h08IK : Properness.Tag08IKInput B S hS)
+variable
   (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : AlgebraicSpaces B S hS}
 
-include h08IK in
 /-- **Stacks 08IK**: for `X` Noetherian, an object of `D_qc(X)` lies in `D^-_coh(X)` iff it is
 pseudo-coherent. -/
 theorem dminusCoh_iff_isPseudoCoherent {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X)
     (E : (Dqc X).FullSubcategory) : DminusCoh X E.obj ↔ IsPseudoCoherent X E.obj :=
-  ⟨Properness.isPseudoCoherent_of_dminusCoh h08IK hZ hX,
-    Properness.dminusCoh_of_isPseudoCoherent h08IK hZ hX E.property⟩
+  ⟨Properness.isPseudoCoherent_of_dminusCoh hZ hX,
+    Properness.dminusCoh_of_isPseudoCoherent hZ hX E.property⟩
 
 variable [(Dqc Y₁).IsTriangulated] [(Dqc Y₂).IsTriangulated]
   (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.CommShift ℤ] [Φ.IsTriangulated]
 
-include h08IK in
 /-- **Remark 2.6, (1) ⇒ (2)** (`rmk:equivalences_induced`): for Noetherian algebraic spaces
 `Y₁`, `Y₂`, an exact equivalence `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` restricts to an equivalence
 `D^-_coh(Y₁) ⟶ D^-_coh(Y₂)`.  As in GL26 (which also cites Canonaco–Haesemeyer–Neeman–Stellari,
@@ -226,14 +227,14 @@ theorem isEquivalenceOn_dminusCoh_of_isEquivalence (hY₁ : IsNoetherianSpace hZ
   have hG₂ : IsCompactGeneratorQc (Φ.obj G₁) := isCompactGeneratorQc_map Φ hG
   have hiff : ∀ A : (Dqc Y₁).FullSubcategory,
       DminusCoh Y₂ (Φ.obj A).obj ↔ DminusCoh Y₁ A.obj := fun A =>
-    (dminusCoh_iff_isPseudoCoherent h08IK hZ hY₂ (Φ.obj A)).trans <|
+    (dminusCoh_iff_isPseudoCoherent hZ hY₂ (Φ.obj A)).trans <|
       (approximable_iff_isPseudoCoherent
         hZ Y₂ hY₂.1 hY₂.2.1 (Φ.obj G₁) hG₂ (Φ.obj A)).symm.trans <|
       (approximable_map_iff Φ (fun e h => isCompactObject_of_iso e.symm h)
         (isCompactObject_map_iff Φ) G₁ A).trans <|
       (approximable_iff_isPseudoCoherent
         hZ Y₁ hY₁.1 hY₁.2.1 G₁ hG A).trans
-        (dminusCoh_iff_isPseudoCoherent h08IK hZ hY₁ A).symm
+        (dminusCoh_iff_isPseudoCoherent hZ hY₁ A).symm
   refine isEquivalenceOn_of_fullyFaithfulOn
     (fullyFaithfulOn_of_full_faithful fun A hA => (hiff A).2 hA) fun Bq hB => ?_
   let e : Φ.obj (Φ.objPreimage Bq) ≅ Bq := Φ.objObjPreimageIso Bq

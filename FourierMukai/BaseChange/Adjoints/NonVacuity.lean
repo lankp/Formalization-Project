@@ -14,7 +14,7 @@ import FourierMukai.AlgebraicSpace.InternalHom.NonVacuity
 CLAUDE.md, verification step 5, for `isIso_upperTimesBeta_app_of_etaleChartBaseChange`
 (`FourierMukai/BaseChange/Adjoints/UpperTimes.lean`;
 GL26 Lemma 9.1, `lem:base_change_relative_formula`) and
-`isIso_relativeDualBaseChange_of_pullbackCompactGenerator`
+`isIso_relativeDualBaseChange`
 (`FourierMukai/BaseChange/Adjoints/RelativeDualizingBaseChange.lean`; GL26 Lemma 9.2,
 `lem:base_change_relative_dualizing_complex`).
 
@@ -28,14 +28,12 @@ GL26 Lemma 9.1, `lem:base_change_relative_formula`) and
   base space is a Noetherian object of `Sp`, its identity is flat and satisfies both premises,
   and the identity square is fibered; so all hypotheses of
   `isIso_upperTimesBeta_app_of_etaleChartBaseChange` hold.
-* `isIso_relativeDualBaseChange_nonVacuity`: the hypotheses of `RelativeDualBaseChangeStatement` and
-  of `baseChangeTransformAdjOfRelativeDualBaseChange`,
-  `baseChangeTransformLeftAdjOfRelativeDualBaseChange` (`Proposition93.lean`) on the identity square
-  of the base space:
+* `isIso_relativeDualBaseChange_nonVacuity`: the hypotheses of `isIso_relativeDualBaseChange` and
+  of Propositions 9.3 and 9.6 (`AdjointKernel.lean`) on the identity square of the base space:
   Noetherian, `𝟙` proper, flat and quasi-affine, a coherator, and `E = 0` in `D^b_coh`,
   relatively perfect, quasi-perfect and pseudo-coherent.  (The invertibility `hθ` of the
   `^*`-`_*` base change map holds for every square with a flat side, Stacks 08IR,
-  `Mates.Tag08IRInput`.)
+  `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`.)
 
 The premises are not vacuous in general either: for `f` proper, flat and of finite presentation
 they are GL26 Lemma 2.23 (1) and Stacks 0E5I (1) (module docstring of `UpperTimes.lean`).  The
@@ -108,7 +106,7 @@ theorem isIso_upperTimesBeta_app_of_etaleChartBaseChange_nonVacuity (hqs : Affin
     etaleChartBaseChange_of_isIso _,
     affineBaseChange_of_isIso _, IsPullback.id_horiz _⟩
 
-/-- **Lemma 9.2 and Propositions 9.3, 9.6 (from Lemma 9.2), non-vacuity**: over an affine,
+/-- **Lemma 9.2 and Propositions 9.3, 9.6, non-vacuity**: over an affine,
 locally Noetherian base scheme `S`, the identity of the base space is proper, flat and
 quasi-affine between Noetherian objects of `Sp`, the base space has a coherator, and `E = 0` is
 in `D^b_coh`, relatively perfect, quasi-perfect and pseudo-coherent. -/

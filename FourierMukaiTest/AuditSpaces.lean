@@ -31,6 +31,7 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.push
 #print axioms RelativeFM.Spaces.pullPushAdj
 #print axioms RelativeFM.Spaces.tensor
+#print axioms RelativeFM.Spaces.isLE_tensorObj
 -- Definitions 4.1 and 5.1
 #print axioms RelativeFM.Spaces.IsRelativelyPerfect
 #print axioms RelativeFM.Spaces.IsQuasiPerfect
@@ -317,9 +318,6 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Supported.compactTStructure_hypotheses
 #print axioms RelativeFM.Spaces.BaseChange.canonical_iso_comp_id
 #print axioms RelativeFM.Spaces.BaseChange.pullPushData
-#print axioms RelativeFM.Spaces.BaseChange.CompIsoAgreeInput
-#print axioms RelativeFM.Spaces.BaseChange.FlatBaseChangeInput
-#print axioms RelativeFM.Spaces.BaseChange.Tag08INInput
 #print axioms RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ
 #print axioms RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement
 #print axioms RelativeFM.BaseChangeMates.PullPushData.isIso_theta_vert_comp
@@ -327,9 +325,6 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.BaseChangeMates.PullPushData.inv_theta_horiz_comp
 #print axioms RelativeFM.BaseChangeMates.PullPushData.beta_horiz_comp
 #print axioms RelativeFM.BaseChangeMates.beta_vert_comp_const
-#print axioms RelativeFM.Spaces.Mates.Tag08IRInput
-#print axioms RelativeFM.Spaces.Mates.TorIndependentOfFlatInput
-#print axioms RelativeFM.Spaces.Mates.TorIndependentSymmInput
 #print axioms RelativeFM.Spaces.Mates.resAdj
 #print axioms RelativeFM.Spaces.Mates.isIso_resTwoCell_iff
 #print axioms RelativeFM.Spaces.Mates.mateEquiv_resTwoCell

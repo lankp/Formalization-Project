@@ -50,8 +50,9 @@ satisfiable.
   (identities), the zero kernel lies in `D^-_coh`
   (`Dbcoh.nonVacuity_fibreTransform_preserves_dbCoh_and_perf`), and "`Φ_K` induces an equivalence on
   `D_qc`" is satisfiable for a functor (`Statements.isEquivalenceOn_id`); no kernel inducing an
-  equivalence is constructed here.  The premises `Dbcoh.RelativelyPerfectIffPreservesStatement`,
-  `Dbcoh.ExistsIsGEIffHomShiftEqZeroStatement` are GL26 Corollary 1.4 and Lemma 6.1.
+  equivalence is constructed here.  GL26 Corollary 1.4
+  (`Dbcoh.isRelativelyPerfect_iff_transformOver_preserves`) and Lemma 6.1
+  (`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`) are used by name.
 * **Fourier–Mukai partners** (`AreFourierMukaiPartners`, `areFourierMukaiPartners_baseChange`):
   the definition asks for a kernel in `D^b_coh` (the zero kernel is one) inducing an equivalence
   on `D_qc` (`Statements.isEquivalenceOn_id` for the notion); the hypotheses of the base change
@@ -61,8 +62,8 @@ satisfiable.
   pseudo-coherent objects of `D_qc`; `FullyFaithfulOn`, `IsEquivalenceOn` are satisfiable
   (`Statements.isEquivalenceOn_id`).  The two hypotheses of `loci_eq_compl_of_cones` on the fibre
   transforms are what the first half of GL26's proof of Theorem 12.3 establishes for the cones of
-  the unit and the counit; no instance of them is constructed here.  The premise
-  `RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport` is GL26 Lemma 2.9.
+  the unit and the counit; no instance of them is constructed here.  GL26 Lemma 2.9
+  (`RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport`) is used by name.
 * **Theorem 12.3** (`isOpen_FMLocus_and_isOpen_fmLocus`, `fibre_iff_isIso_pull_unit`): Setup 2.20 is
   satisfiable; the
   zero kernel lies in `D_qc`, is pseudo-coherent, relatively perfect over each `Y_i`
@@ -71,8 +72,8 @@ satisfiable.
   (`DbCoh_of_isZero`); compact generators of `D_qc(Y_i)` exist
   (`BoxGeneration.exists_isCompactGeneratorQc`); a quasi-affine `t` from a Noetherian `T` exists (an
   identity, or a representative `Spec k ⟶ S'`: `Points.Representative.isQuasiAffineHom_hom`,
-  `Dbcoh.isNoetherianSpace_space`).  The premises are GL26 Lemmas 2.9, 3.2, 4.4, 9.2, Propositions
-  3.12, 6.2 and Corollary 9.4.
+  `Dbcoh.isNoetherianSpace_space`).  The premises are GL26 Lemma 9.2 and Corollary 9.4; GL26
+  Lemmas 2.9, 3.2, 4.4 and Propositions 3.12, 6.2 are used by name.
 * **Lemma 12.2, Theorem 12.9, Theorem 1.2 from Lemma 9.2**
   (`fFOrEquivOn_fibreTransform_iff_of_point_eq_of_relativeDualBaseChange`,
   `isOpen_FMLocus_and_preimage_FMLocus_eq_of_relativeDualBaseChange`,
@@ -90,10 +91,8 @@ satisfiable.
   (identities), and `cubeIso` is defined for every pair of composable morphisms.
 * `fFOrEquivOn_conj`: identity functors and `𝟭 ⋙ F ⋙ 𝟭 ≅ F`.
 
-The premises `Properness.PerfOfTensorPointBoundedStatement`,
-`RelPerfect.pushReflectsBounded_of_isQuasiAffineHom`,
-`RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom` are GL26 results
-proved in `FourierMukaiFull`.
+The GL26 results `RelPerfect.pushReflectsBounded_of_isQuasiAffineHom` and
+`RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom` are used by name.
 -/
 
 noncomputable section

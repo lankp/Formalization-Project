@@ -26,10 +26,7 @@ Guisado Villalgordo–Lank (GL26):
   (`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`);
 * **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal part: `Lg^*` is a monoidal functor on
   `D(𝒪)` and on `D_qc` (`Spaces.Mates.pullMonoidal`, `Spaces.Mates.pullQcMonoidal`, with the
-  tensor structure the isomorphism of 07A4: `pullQcMonoidal_unconditional_δ_hom`);
-* **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`) on `D_qc`, the form from
-  flatness (`isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat_unconditional`: `α^K` (Lemma 6.11),
-  `β^K` (Lemma 10.1) are isomorphisms and mates).
+  tensor structure the isomorphism of 07A4: `pullQcMonoidal_δ_hom`);
 
 The `Δ` part of Lemma 2.13 and the mate equation, counit and unit squares of Lemma 10.2 assume
 nothing: they are `Spaces.Mates.dqcRestriction_pull_isTriangulated` and its neighbours
@@ -46,10 +43,8 @@ inputs proved in `FourierMukaiFull`.
 * `pullPushDataQc`: Lemma 2.13 (`lem:spacey_Lipman_Hashimoto`).
 * `Spaces.Mates.pullMonoidal`: Lemma 2.13 (`lem:spacey_Lipman_Hashimoto`).
 * `Spaces.Mates.pullQcMonoidal`: Lemma 2.13 (`lem:spacey_Lipman_Hashimoto`).
-* `pullQcMonoidal_unconditional_δ_hom`: The tensor structure map of `Spaces.Mates.pullQcMonoidal`
+* `pullQcMonoidal_δ_hom`: The tensor structure map of `Spaces.Mates.pullQcMonoidal`
   is the isomorphism of Stacks 07A4.
-* `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat_unconditional`: Lemma 10.2
-  (`lem:integral_transform_is_morphism_of_adjoints`), from flatness.
 -/
 
 noncomputable section
@@ -98,7 +93,7 @@ variable {X X' : AlgebraicSpaces B S hS}
 
 /-- The tensor structure map of `Spaces.Mates.pullQcMonoidal` is the isomorphism of Stacks
 07A4. -/
-theorem pullQcMonoidal_unconditional_δ_hom (g : X' ⟶ X) (K L : (Spaces.Dqc X).FullSubcategory) :
+theorem pullQcMonoidal_δ_hom (g : X' ⟶ X) (K L : (Spaces.Dqc X).FullSubcategory) :
     (@Functor.OplaxMonoidal.δ _ _ (monoidalDqc X) _ _
         (monoidalDqc X') _
         (Spaces.Mates.pullQcMonoidal g).toOplaxMonoidal K L).hom =
@@ -106,44 +101,5 @@ theorem pullQcMonoidal_unconditional_δ_hom (g : X' ⟶ X) (K L : (Spaces.Dqc X)
   rfl
 
 end Monoidal
-
-/-! ### Lemma 2.13, `Δ` part -/
-
-section Delta
-
-variable {hZ : B.Contains (⊤_ Scheme.{u})} {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z)
-
-end Delta
-
-/-! ### Lemma 10.2 -/
-
-section Lemma102
-
-variable {C : FMCube (AlgebraicSpaces B S hS)} (hC : PushQcqs C) {K : D B S hS C.Y₁₂}
-  (hK : Spaces.Dqc C.Y₁₂ K)
-
-/-- **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`) for algebraic spaces,
-unconditional: in a cube of algebraic spaces with `f'₁`, `f'₂` flat and `f'₁`, `g'₁`, `t₁`, `t₂`,
-`t'` quasi-compact and quasi-separated, for `K ∈ D_qc(Y₁ ×_S Y₂)`, `α^K` (Lemma 6.11) and `β^K`
-(Lemma 10.1) are isomorphisms of functors between the categories `D_qc` and are mates
-(`Spaces.BaseChange.isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat` with its inputs proved). -/
-@[paper GL26 "lem:integral_transform_is_morphism_of_adjoints"
-  "cube hypotheses in place of Setup 2.20, with α^K and β^K invertible"]
-theorem isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat_unconditional (hfl₁ : IsFlat B S hS
-    C.f'₁.hom)
-    (hfl₂ : IsFlat B S hS C.f'₂.hom) (hqc : IsQuasiCompact B S hS C.t'.hom)
-    (hqs : IsQuasiSeparated B S hS C.t'.hom) :
-    IsIso (alphaQc hC hK) ∧
-      IsIso (betaQc hC hK) ∧
-      mateEquiv (adjQc C.t₁ hC.qc_t₁ hC.qs_t₁)
-          (adjQc C.t₂ hC.qc_t₂ hC.qs_t₂)
-          (alphaQc hC hK) =
-        betaQc hC hK :=
-  isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat
-      hC hK
-    (flatBaseChange B S hS) (compIsoAgree B S hS) (tag08IR B S hS) (torIndependentOfFlat B S hS)
-    (torIndependentSymm B S hS) (tag08IN B S hS) hfl₁ hfl₂ hqc hqs
-
-end Lemma102
 
 end RelativeFM.SpacesVerified

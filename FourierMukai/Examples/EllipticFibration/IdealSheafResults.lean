@@ -42,6 +42,8 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
+  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
@@ -60,9 +62,6 @@ theorem isRelativelyPerfect_of_iso {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   exact ⟨(Dqc Y).prop_of_iso e hE.1, fun A hA => Perfectness.dbqc_of_iso
     (((tensor Y).flip.obj ((pull f).obj A)).mapIso e) (hE.2 A hA)⟩
 
-variable (hIN : BaseChange.Tag08INInput B S hS)
-
-include hIN in
 /-- **Lemma 11.1** (`lem:ideal_sheaf_relatively_perfect`) for the ideal sheaf: for `f : Y ⟶ X`
 proper and flat, `𝓘_{Δ_f}` is relatively perfect for both projections `Y ×_X Y ⟶ Y`.  From
 `isRelativelyPerfect_fst_snd_diagCone` (for `C_f`), the shift `𝓘 ≅ C_f[-1]` and
@@ -77,7 +76,7 @@ theorem isRelativelyPerfect_fst_snd_idealSheaf {X Y : AlgebraicSpaces B S hS} (f
     IsRelativelyPerfect (pullback.fst f f) (idealSheaf f) ∧
       IsRelativelyPerfect (pullback.snd f f) (idealSheaf f) := by
   obtain ⟨e⟩ := nonempty_diagIdeal_iso f hf
-  have h := isRelativelyPerfect_fst_snd_diagCone f hIN hf hfl
+  have h := isRelativelyPerfect_fst_snd_diagCone f hf hfl
   exact ⟨isRelativelyPerfect_of_iso _ e (isRelativelyPerfect_shift _ h.1 (-1)),
     isRelativelyPerfect_of_iso _ e (isRelativelyPerfect_shift _ h.2 (-1))⟩
 
@@ -87,8 +86,8 @@ theorem isRelativelyPerfect_fst_snd_idealSheaf {X Y : AlgebraicSpaces B S hS} (f
 `nonempty_diagIdeal_iso`
 for `f` and for `f'` (proper by base change).  This is the statement as printed. -/
 @[paper GL26 "prop:derived_pullback_ideal_sheaf"]
-theorem nonempty_baseChangeKernel_idealSheaf_iso (hIR : Mates.Tag08IRInput B S hS)
-    (hU : PullUnitCompInput B S hS) (hsymm : Mates.TorIndependentSymmInput B S hS)
+theorem nonempty_baseChangeKernel_idealSheaf_iso
+    (hU : PullUnitCompInput B S hS)
     (hid : IsFlatIdInput B S hS) {X Y T : AlgebraicSpaces B S hS} (f : Y ⟶ X) (t : T ⟶ X)
     (hf : IsProperHom f) (hfl : IsFlatHom f) :
     Nonempty (baseChangeKernel f f t (idealSheaf f) ≅ idealSheaf (pullback.snd f t)) := by
@@ -96,7 +95,7 @@ theorem nonempty_baseChangeKernel_idealSheaf_iso (hIR : Mates.Tag08IRInput B S h
     (isProper_isStableUnderBaseChange B S hS).of_isPullback (IsPullback.of_hasPullback f t) hf
   obtain ⟨e⟩ := nonempty_diagIdeal_iso f hf
   obtain ⟨e'⟩ := nonempty_diagIdeal_iso (pullback.snd f t) hf'
-  obtain ⟨κ⟩ := nonempty_baseChangeKernel_diagIdeal_iso f t hIR hU hsymm hid hf hfl
+  obtain ⟨κ⟩ := nonempty_baseChangeKernel_diagIdeal_iso f t hU hid hf hfl
   exact ⟨(pull (cubeMap f f t)).mapIso e.symm ≪≫ κ ≪≫ e'⟩
 
 /-- **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`) for the ideal sheaf: if

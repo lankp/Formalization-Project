@@ -73,7 +73,6 @@ theorem compactHomZeroAtTop : CompactHomZeroAtTop (DerivedCategory (ModuleCat.{u
       (isPaperGenerator_singleFunctor_regularModule A)
       (isCompactAb_singleFunctor_regularModule A))
 
-
 /-- The weak approximation data of `D(A)`: the regular module `A[0]` as compact generator, the
 standard `t`-structure and bound one. -/
 noncomputable def paperWeakApproximationData :

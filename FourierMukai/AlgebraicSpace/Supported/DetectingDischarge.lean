@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.AlgebraicSpace.Supported.Preferred
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import FourierMukaiSpaces
-import FourierMukai.BaseChange.Properness.Inputs
+import FourierMukai.Perfectness.Characterization
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 
 /-!

@@ -190,14 +190,10 @@ end Cover
 section Corollary
 
 variable
-  (h08IR : Mates.Tag08IRInput B S hS) (hIN : BaseChange.Tag08INInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u}))
-  (htor : Mates.TorIndependentOfFlatInput B S hS) (hsymm : Mates.TorIndependentSymmInput B S hS)
-  (hN : ProperNoetherianInput B S hS)
   {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
 
-include h08IR hIN hZ htor hsymm hN
-  in
+include hZ in
 /-- **Corollary 6.18, over `Y₁`** (`cor:noetherian_base_change_for_relative_perfectness`): let
 `t : T ⟶ S'` be a morphism of Noetherian algebraic spaces, `f₁ : Y₁ ⟶ S'` proper and
 `f₂ : Y₂ ⟶ S'` proper and flat.  If `K` is relatively perfect over `Y₁`, then `L(t')^*K` is
@@ -213,13 +209,12 @@ theorem isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetheri
     infer_instance
   exact isRelPerfOverFst_baseChangeKernel_of_cover f₁ f₂ t s
     (isFlat_of_isEtale B S hS hsét) hssurj hK.1
-    (isRelPerfOverFst_baseChangeKernel h08IR hIN hZ
-      htor hsymm hN f₁ f₂ (s ≫ t) hS'
+    (isRelPerfOverFst_baseChangeKernel hZ
+      f₁ f₂ (s ≫ t) hS'
       (isNoetherianSpace_yonedaSpace_of_isEtale hZ hT U hU s hsét) hf₁ hf₂ hfl₂
       (Points.isQuasiAffineHom_of_isQuasiAffine hZ hS'.2.1 U hqa (s ≫ t)) hK)
 
-include h08IR hIN hZ htor hsymm hN
-  in
+include hZ in
 /-- **Corollary 6.18, over `Y₂`** (`cor:noetherian_base_change_for_relative_perfectness`): let
 `t : T ⟶ S'` be a morphism of Noetherian algebraic spaces, `f₁ : Y₁ ⟶ S'` proper and flat and
 `f₂ : Y₂ ⟶ S'` proper.  If `K` is relatively perfect over `Y₂`, then `L(t')^*K` is relatively
@@ -235,13 +230,12 @@ theorem isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetheri
     infer_instance
   exact isRelPerfOverSnd_baseChangeKernel_of_cover f₁ f₂ t s
     (isFlat_of_isEtale B S hS hsét) hssurj hK.1
-    (isRelPerfOverSnd_baseChangeKernel h08IR hIN hZ
-      htor hsymm hN f₁ f₂ (s ≫ t) hS'
+    (isRelPerfOverSnd_baseChangeKernel hZ
+      f₁ f₂ (s ≫ t) hS'
       (isNoetherianSpace_yonedaSpace_of_isEtale hZ hT U hU s hsét) hf₁ hfl₁ hf₂
       (Points.isQuasiAffineHom_of_isQuasiAffine hZ hS'.2.1 U hqa (s ≫ t)) hK)
 
-include h08IR hIN hZ htor hsymm hN
-  in
+include hZ in
 /-- **Corollary 6.18** (`cor:noetherian_base_change_for_relative_perfectness`), as stated
 (`Statements.IsRelPerfOverBaseChangeKernelStatement`): for `t : T ⟶ S'` a morphism of Noetherian
 algebraic spaces and `f₁`, `f₂` proper with `f₂` (resp. `f₁`) flat, if `K ∈ D_qc(Y₁ ×_{S'} Y₂)` is
@@ -252,12 +246,35 @@ theorem isRelPerfOver_baseChangeKernel_of_isNoetherianSpace : IsRelPerfOverBaseC
     B S hS :=
   fun _ _ _ _ _ f₁ f₂ t hS' hT hf₁ hf₂ =>
     ⟨fun hfl₂ _ _ hK => isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace
-        h08IR hIN hZ
-        htor hsymm hN f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hK,
+        hZ
+        f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hK,
       fun hfl₁ _ _ hK => isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace
-          h08IR hIN hZ
-        htor hsymm hN f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hK⟩
+          hZ
+        f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hK⟩
 
 end Corollary
 
 end RelativeFM.Spaces.Dbcoh
+
+namespace RelativeFM.SpacesVerified.Section6
+
+open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.Dbcoh
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- **Corollary 6.18** (`cor:noetherian_base_change_for_relative_perfectness`), with `Z` the
+terminal scheme: `Dbcoh.isRelPerfOver_baseChangeKernel_of_isNoetherianSpace`. -/
+@[paper GL26 "cor:noetherian_base_change_for_relative_perfectness"]
+theorem isRelPerfOver_baseChangeKernel_of_isNoetherianSpace_unconditional :
+    IsRelPerfOverBaseChangeKernelStatement B S hS :=
+  Dbcoh.isRelPerfOver_baseChangeKernel_of_isNoetherianSpace
+    (hZ := B.contains_terminal)
+
+end RelativeFM.SpacesVerified.Section6

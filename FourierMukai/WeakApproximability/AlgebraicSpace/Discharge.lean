@@ -12,7 +12,6 @@ import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
 import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.Statements.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.WeakApproximability.AlgebraicSpace.NonVacuity
 import FourierMukai.BaseChange.Discharge
@@ -231,8 +230,6 @@ theorem push_of_isOpenImmersion_unconditional {U X : AlgebraicSpaces B S hS} (j 
           →
         Spaces.DqcSupported X (pointsMap B S hS U.1 j.hom '' V)ᶜ ((Spaces.push j).obj E)) :=
   push_of_isOpenImmersion
-    (tag08IR B S hS) (torIndependentOfFlat B S hS)
-    (torIndependentSymm B S hS)
     j hj hjqc hX
 
 /-- **LP26 Lemma 5.7** (`lem:qcqs_open_pushforward`), the supported form, unconditional
@@ -248,8 +245,6 @@ theorem push_of_isOpenImmersion_supported_unconditional {U X : AlgebraicSpaces B
         Spaces.DqcSupported X (pointsMap B S hS U.1 j.hom '' V)ᶜ ((Spaces.push j).obj E) ∧
           ((Spaces.push j).obj E).IsLE r) :=
   push_of_isOpenImmersion_supported
-    (tag08IR B S hS) (torIndependentOfFlat B S hS)
-    (torIndependentSymm B S hS)
     j hj hjqc hX V hV
 
 /-! ### LP26 Lemma 5.9 -/
@@ -493,8 +488,6 @@ theorem push_of_isOpenImmersion_nonVacuity_unconditional
           E.IsLE 0 →
         ((Spaces.push j).obj E).IsLE r :=
   push_of_isOpenImmersion_nonVacuity
-    (tag08IR B S hS) (torIndependentOfFlat B S hS)
-    (torIndependentSymm B S hS)
     T₀ hT₀
 
 /-- Non-vacuity of LP26 Lemma 5.9, unconditional

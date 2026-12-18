@@ -14,17 +14,15 @@ import FourierMukai.RelativelyQuasiPerfect.SmallCoproducts
 import FourierMukai.BaseChange.Discharge
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
 import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
-import FourierMukai.AlgebraicSpace.Conservative.Discharge
-import FourierMukai.BaseChange.BoundedCoherent.Discharge
+import FourierMukai.BaseChange.Properness.PerfectnessCoincide
+import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
 import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
 import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.Duality.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.Locality.Discharge
 import FourierMukai.Perfectness.Discharge
-import FourierMukai.BaseChange.Properness.Discharge
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 import FourierMukai.Statements.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
@@ -52,16 +50,11 @@ use only tagged inputs proved in `FourierMukaiFull` and GL26 Lemma 5.4
 * **Proposition 5.6** (`prop:preservation_of_perfect`):
   `isQuasiPerfect_snd_iff_perf_transformOver_obj_unconditional`;
 * **Proposition 6.8, (2) ⇒ (1)** (`prop:preservation_of_dbcoh`):
-  `isRelativelyPerfect_of_transformOver_preserves_dbCoh_of_isRelativelyPerfectTFAE`, from GL26
-  Theorem 1.3, every other premise proved.
+  `Dbcoh.isRelativelyPerfect_of_transformOver_preserves_dbCoh`
+  (`FourierMukai/BaseChange/BoundedCoherent/Converse.lean`), from GL26 Theorem 1.3
+  (`Properness.isRelativelyPerfect_tfae`).
 
 ## Implementation notes
-
-Proposition 6.8, (2) ⇒ (1) takes GL26 Theorem 1.3 (`IsRelativelyPerfectTFAEStatement`) as a
-premise, every other premise proved; with Theorem 1.3 proved
-(`isRelativelyPerfect_tfae_unconditional`, `Theorem13.lean`) it is
-`Section6.isRelativelyPerfect_of_transformOver_preserves_dbCoh_unconditional`
-(`Section6Rest.lean`).
 
 The statements are those of `FourierMukai/RelativelyQuasiPerfect/` and
 `FourierMukai/BaseChange/BoundedCoherent/Converse.lean`. Non-vacuity of Lemmas 5.10 and 5.11:
@@ -109,8 +102,7 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf_unconditional {hZ : B.Cont
     IsQuasiPerfect f
       (sheafHomObj E ((upperTimes f hf).obj P).obj) :=
   isQuasiPerfect_sheafHomObj_upperTimes_of_perf
-    (h08IN := tag08IN B S hS)
-    (hpt := perfectTensorPseudoCoherent B S hS) f hf hXqc hE hpc P hP
+    f hf hXqc hE hpc P hP
 
 /-- **Lemma 5.10** (`lem:Ballard_relative_perf_implies_dual_is_such`), unconditional, as stated:
 for `f : Y ⟶ X` a morphism of quasi-compact quasi-separated algebraic spaces and `E ∈ D_qc(Y)`
@@ -186,29 +178,6 @@ theorem isQuasiPerfect_snd_iff_perf_transformOver_obj_unconditional (hZ : B.Cont
     IsQuasiPerfect (pullback.snd f₁ f₂) E ↔
       ∀ A : D B S hS Y₁, Spaces.Perf Y₁ A → Spaces.Perf Y₂ ((transformOver f₁ f₂ E).obj A) :=
   isQuasiPerfect_snd_iff_perf_transformOver_obj f₁ f₂ hZ
-    (h08IN := tag08IN B S hS)
     hS'qc hS'qs hY₁qc hY₁qs hY₂qc hY₂qs E hE
-
-/-- **Proposition 6.8, (2) ⇒ (1)** (`prop:preservation_of_dbcoh`), from GL26 Theorem 1.3
-(`h13 : IsRelativelyPerfectTFAEStatement`, proved as `isRelativelyPerfect_tfae_unconditional`;
-the unconditional form is
-`Section6.isRelativelyPerfect_of_transformOver_preserves_dbCoh_unconditional`), every other premise,
-Lemma 5.4 included, proved: for `S'` Noetherian, `f_i : Y_i ⟶ S'` proper and
-`E ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent, if `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)` then `E` is
-`p₁`-perfect (`Spaces.Dbcoh.isRelativelyPerfect_of_transformOver_preserves_dbCoh`). -/
-theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh_of_isRelativelyPerfectTFAE (hZ :
-    B.Contains (⊤_ Scheme.{u}))
-    (h13 : Statements.IsRelativelyPerfectTFAEStatement B S hS)
-    {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
-    (hS' : Statements.IsNoetherianSpace hZ S') (hf₁ : Statements.IsProperHom f₁)
-    (hf₂ : Statements.IsProperHom f₂)
-    {E : D B S hS (pullback f₁ f₂)} (hEq : Spaces.Dqc _ E) (hEpc : IsPseudoCoherent _ E)
-    (h2 : ∀ A : D B S hS Y₁, DbCoh Y₁ A → DbCoh Y₂ ((transformOver f₁ f₂ E).obj A)) :
-    Spaces.IsRelativelyPerfect (pullback.fst f₁ f₂) E :=
-  Dbcoh.isRelativelyPerfect_of_transformOver_preserves_dbCoh hZ h13
-    (tensorIsLE B S hS)
-    (perfectTensorPseudoCoherent B S hS) (properNoetherian B S hS)
-    f₁ f₂ hS'
-    hf₁ hf₂ hEq hEpc h2
 
 end RelativeFM.SpacesVerified

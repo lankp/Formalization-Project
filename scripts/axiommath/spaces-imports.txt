@@ -342,6 +342,8 @@ StacksFrontier.Homology.Perfect.Characterizing
 StacksFrontier.Homology.Perfect.CompactObjectAnyModel
 StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
 
+# Right `t`-exactness of `⊗^L` in both variables (Stacks 06YU), for `RelativeFM.Spaces.isLE_tensorObj`.
+StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.RightTExactnessGeneral
 # The approximation triangles of the derived category of a ring
 # (FourierMukai/WeakApproximability/Affine/StandardApproximation.lean): the short exact sequence
 # of the top term of a quotient stupid truncation (Algebra.Homology.StupidTruncationLE), adding

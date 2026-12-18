@@ -77,10 +77,10 @@ theorem isIso_tensorComparisonQc_of_perf_unconditional {hZ : B.Contains (⊤_ Sc
     (E : (Spaces.Dqc Y).FullSubcategory) (G₀ K : (Spaces.Dqc X).FullSubcategory) (hK : Spaces.Perf X
         K.obj) :
     IsIso (QuasiPerfectRest.tensorComparisonQc
-      (tag08IN B S hS) f hf
+      f hf
       adjY E G₀ K) :=
   QuasiPerfectRest.isIso_tensorComparisonQc_of_perf
-    (tag08IN B S hS) f
+    f
     hf adjY E G₀ K hK
 
 /-- **Non-vacuity of Proposition 5.12 for perfect `B`** (and of `Spaces.Mates.exactPairingDqc`),
@@ -122,9 +122,8 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_unconditional {hZ : B
     (adjX : (Spaces.Dqc X).ι ⊣ QX) (E : (Spaces.Dqc Y).FullSubcategory)
     (hE : Spaces.IsQuasiPerfect f E.obj) (G : (Spaces.Dqc X).FullSubcategory) :
     IsIso (QuasiPerfectRest.tensorComparisonQcNatTrans
-      (tag08IN B S hS) f hf adjY E G) :=
+      f hf adjY E G) :=
   QuasiPerfectRest.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect
-    (h08IN := tag08IN B S hS)
     f hf hXqc adjY adjX E hE G
 
 open MonoidalCategory in
@@ -146,14 +145,14 @@ theorem tensorComparisonQc_naturality_left_unconditional {hZ : B.Contains (⊤_ 
     (qcHom adjY E).map ((upperTimes f hf).map g) ▷
           (Spaces.pullQc f).obj K ≫
         QuasiPerfectRest.tensorComparisonQc
-          (tag08IN B S hS) f
+          f
           hf adjY E G' K =
       QuasiPerfectRest.tensorComparisonQc
-          (tag08IN B S hS) f
+          f
           hf adjY E G K ≫
         (qcHom adjY E).map ((upperTimes f hf).map (g ▷ K)) :=
   QuasiPerfectRest.tensorComparisonQc_naturality_left
-    (tag08IN B S hS) f hf adjY E g K
+    f hf adjY E g K
 
 open MonoidalCategory in
 /-- **Proposition 5.12**
@@ -180,7 +179,7 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect (hZ : B.Contains (⊤
     {QX : D B S hS X ⥤ (Spaces.Dqc X).FullSubcategory} (adjX : (Spaces.Dqc X).ι ⊣ QX)
     (E : (Spaces.Dqc Y).FullSubcategory) (hE : Spaces.IsQuasiPerfect f E.obj) :
     (∀ G : (Spaces.Dqc X).FullSubcategory,
-      IsIso (QuasiPerfectRest.tensorComparisonQcNatTrans (tag08IN B S hS) f
+      IsIso (QuasiPerfectRest.tensorComparisonQcNatTrans f
         ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom,
           isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs f.hom⟩
         adjY E G)) ∧
@@ -191,11 +190,11 @@ theorem isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect (hZ : B.Contains (⊤
           ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom,
             isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs f.hom⟩).map
             g) ▷ (Spaces.pullQc f).obj K ≫
-          QuasiPerfectRest.tensorComparisonQc (tag08IN B S hS) f
+          QuasiPerfectRest.tensorComparisonQc f
             ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom,
               isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs f.hom⟩
             adjY E G' K =
-        QuasiPerfectRest.tensorComparisonQc (tag08IN B S hS) f
+        QuasiPerfectRest.tensorComparisonQc f
             ⟨hYqc, hYqs, hXqs, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom,
               isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs f.hom⟩
             adjY E G K ≫

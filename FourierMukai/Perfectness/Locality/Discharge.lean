@@ -7,14 +7,13 @@ import FourierMukaiSpaces
 import FourierMukai.Perfectness.Locality.Etale
 import FourierMukai.Perfectness.Locality.NonVacuity
 import FourierMukai.Perfectness.Locality.Representatives
-import FourierMukai.AlgebraicSpace.Conservative.Discharge
 import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.BaseChange.Properness.Inputs
 import FourierMukai.AlgebraicSpace.Supported.Discharge
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.Discharge
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 import FourierMukai.Statements.Discharge
+import FourierMukai.RelativelyPerfect.Bounded
 import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.PseudoCoherenceAndTorAmplitudeGeneral
 import StacksFrontier.AlgebraicGeometry.Spaces.FlatSurjectiveMonomorphism
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectEtaleLocalSliceRestriction

@@ -7,11 +7,12 @@ import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.AffineArtinian
 import StacksFrontier.AlgebraicGeometry.Spaces.Limits.DescendingFiniteTypeLimitImage
 import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullbackBounded
-import FourierMukai.BaseChange.Inputs
+import FourierMukai.BaseChange.ComparisonMaps
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardUpperBound
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardQuasicoherentCohomology
 import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
+import FourierMukai.BaseChange.BaseChangeIsomorphisms
 
 /-!
 # GL26 Lemmas 3.1 and 3.3 over algebraic spaces
@@ -36,14 +37,14 @@ Both follow GL26.  `i` is affine because `X` is quasi-separated (Stacks 09TF, Ax
 (`AlgebraicGeometry.Space.isGE_obj_of_isRightDerivedFunctor_modulePushforward`); this gives Lemma
 3.1 directly, without GL26's decomposition of an object of `D^b_qc(Spec k)` into shifts of `𝒪_{Spec
 k}`.  For Lemma 3.3 GL26 combines the projection formula `Ri_*Li^*E ≅ E ⊗^L Ri_*𝒪_{Spec k}` (Stacks
-08IN, `BaseChange.Tag08INInput`) with the fact that `Ri_*` *reflects* boundedness on `D_qc` (GL26:
-"affineness of `i` implies `𝓗^j(Ri_*A) ≅ i_*𝓗^j(A)`; thus Lemma 3.2 gives the boundedness").  Here
-the reflection is `isLE_of_isLE_push` / `isGE_of_isGE_push`: for `F ∈ D_qc` and `Rf_*F ∈ D^{≤ b}`,
-the truncation triangle `τ^{≤ b}F → F → τ^{≥ b+1}F →` is sent by the exact functor `Rf_*` to a
-triangle whose third term lies in `D^{≤ b} ∩ D^{≥ b+1}`, hence vanishes, so `τ^{≥ b+1}F = 0` by the
-conservativity of `Rf_*` on `D_qc` for affine `f`
-(`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`, which is GL26
-Lemma 3.2 for an affine morphism); dually for lower bounds.
+08IN, `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`) with the fact that `Ri_*`
+*reflects* boundedness on `D_qc` (GL26: "affineness of `i` implies `𝓗^j(Ri_*A) ≅ i_*𝓗^j(A)`; thus
+Lemma 3.2 gives the boundedness").  Here the reflection is `isLE_of_isLE_push` /
+`isGE_of_isGE_push`: for `F ∈ D_qc` and `Rf_*F ∈ D^{≤ b}`, the truncation triangle `τ^{≤ b}F → F →
+τ^{≥ b+1}F →` is sent by the exact functor `Rf_*` to a triangle whose third term lies in `D^{≤ b} ∩
+D^{≥ b+1}`, hence vanishes, so `τ^{≥ b+1}F = 0` by the conservativity of `Rf_*` on `D_qc` for affine
+`f` (`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`, which is
+GL26 Lemma 3.2 for an affine morphism); dually for lower bounds.
 
 ## Rendering
 
@@ -53,7 +54,8 @@ Lemma 3.2 for an affine morphism); dually for lower bounds.
 ## Inputs
 
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`, `BaseChange.Tag08INInput`,
+`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`,
 `AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`,
 `AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule`, and
 `AlgebraicGeometry.Space.isLE_derivedModulePushforward_obj_of_isAffineHom`,
@@ -325,13 +327,14 @@ variable {X : AlgebraicSpaces B S hS}
 /-- The projection formula for a representative: `E ⊗^L Ri_*𝒪_{Spec k} ≅ Ri_*Li^*E` for
 `E ∈ D_qc(X)` (Stacks 08IN for the affine, hence quasi-compact and quasi-separated, `i`; the
 braiding of `⊗^L`; `𝒪 ⊗^L K ≅ K`). -/
-def projectionIso (h08IN : BaseChange.Tag08INInput B S hS)
+def projectionIso
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X) (E : D B S hS X)
     (hE : Dqc X E) :
     tensorObj E ((push x.hom).obj (unitD x.space)) ≅ (push x.hom).obj ((pull x.hom).obj E) :=
   have hi := isAffineHom_representative hZ hXqs x
-  haveI := h08IN x.hom (isQuasiCompact_of_isAffineHom x.hom hi)
+  haveI := Spaces.BaseChange.isIso_projectionFormulaMap x.hom
+    (isQuasiCompact_of_isAffineHom x.hom hi)
     (isQuasiSeparated_of_isAffineHom x.hom hi) (unitD x.space)
       (Space.qcohDerived_singleFunctor_structureModule (X := x.space.1)
       (hX := x.space.2)) E hE
@@ -346,15 +349,14 @@ def projectionIso (h08IN : BaseChange.Tag08INInput B S hS)
 The proof is GL26's: the
 projection formula gives `Ri_*Li^*E ∈ D^b_qc(X)`, and `Ri_*` reflects boundedness on `D_qc` since
 `i` is affine. -/
-theorem dbqc_pull_representative_of_dbqc_tensorObj_push (h08IN :
-    BaseChange.Tag08INInput B S hS)
+theorem dbqc_pull_representative_of_dbqc_tensorObj_push
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X) {E : D B S hS X}
     (hE : Dqc X E) (h : Dbqc X (tensorObj E ((push x.hom).obj (unitD x.space)))) :
     Dbqc x.space ((pull x.hom).obj E) :=
   dbqc_of_dbqc_push x.hom (isAffineHom_representative hZ hXqs x)
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E hE)
-      (dbqc_of_iso (projectionIso h08IN hZ hXqs x E hE) h)
+      (dbqc_of_iso (projectionIso hZ hXqs x E hE) h)
 
 end Lemma33
 

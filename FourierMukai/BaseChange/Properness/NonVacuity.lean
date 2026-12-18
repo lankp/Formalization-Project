@@ -17,11 +17,9 @@ CLAUDE.md, verification step 5: every hypothesis-carrying notion of
   affine, locally Noetherian base scheme `S`, the base space is a Noetherian algebraic space, its
   identity is proper, and the zero object is pseudo-coherent, in `D^-_coh`, `f`-perfect (and
   `f`-quasi-perfect), so every hypothesis of
-  `isQuasiPerfect_of_isRelativelyPerfect_of_perfOfTensorPointBounded`,
+  `isQuasiPerfect_of_isRelativelyPerfect`,
   `dbCoh_push_tensorObj_and_tensorPointBounded` and
-  `isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect_of_perfOfTensorPointBounded` holds at once.
-  (`PerfOfTensorPointBoundedStatement` is a hypothesis that is a paper result, GL26 Proposition 3.12
-  (3) ⇒ (1), to be proved in `FourierMukaiFull`; it is not a notion that could be vacuous.)
+  `isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect` holds at once.
 * **Lemma 6.1** (`exists_isGE_iff_hom_shift_eq_zero_nonVacuity`): for every quasi-compact
   quasi-separated `X` and closed `Z` with quasi-compact complement a compact generator of
   `D_{qc,Z}(X)` exists (Stacks 0AEC); such `(X, Z)` exist (`X` represented by an affine object of
@@ -44,8 +42,8 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- **Lemma 5.7 and Proposition 6.2, non-vacuity**: over an affine, locally Noetherian base scheme
 `S`, with `X = Y` the base space and `f = 𝟙`, the zero object satisfies every hypothesis of
-`isQuasiPerfect_of_isRelativelyPerfect_of_perfOfTensorPointBounded` and
-`isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect_of_perfOfTensorPointBounded`: `X`, `Y` Noetherian,
+`isQuasiPerfect_of_isRelativelyPerfect` and
+`isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect`: `X`, `Y` Noetherian,
 `f` proper, `E` pseudo-coherent, in `D^-_coh(Y)`, and `f`-perfect. -/
 theorem isQuasiPerfect_of_isRelativelyPerfect_nonVacuity (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS
     : B.Contains S)

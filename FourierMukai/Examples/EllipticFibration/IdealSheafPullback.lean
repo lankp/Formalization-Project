@@ -7,6 +7,7 @@ import FourierMukai.IntegralTransform.Kernels.Diagonal
 import FourierMukai.Statements.Inputs
 import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceFlatBaseChange
 import FourierMukai.Tags.Attribute
+import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
 
 /-!
 # GL26 Proposition 11.4: the derived pullback of the ideal sheaf of the diagonal
@@ -47,8 +48,9 @@ degree zero);
 
 ## Inputs
 
-`Mates.Tag08IRInput` (08IR), `Mates.TorIndependentSymmInput` (08IP is symmetric),
-`Statements.IsFlatIdInput` (an identity is flat), `Elliptic.PullUnitCompInput` (0D6D at `𝒪`).
+`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (08IR),
+`AlgebraicGeometry.Space.TorIndependent.symm` (08IP is symmetric), `Statements.IsFlatIdInput` (an
+identity is flat), `Elliptic.PullUnitCompInput` (0D6D at `𝒪`).
 -/
 
 noncomputable section
@@ -101,12 +103,13 @@ theorem isPullback_diagonal_cubeMap :
 /-- **`Y` and `Y ×_X Y ×_X T` are Tor independent over `Y ×_X Y`** (along `Δ_f` and `t'`), for
 `f` flat: Stacks 0CTQ (AxiomMath's `torIndependent_baseChange_product_of_isFlat`) for the
 square `(𝟙_Y, 𝟙_Y; f, f)` and the base change `t`, and the symmetry of Tor independence. -/
-theorem torIndependent_diagonal_cubeMap (hsymm : Mates.TorIndependentSymmInput B S hS)
+theorem torIndependent_diagonal_cubeMap
     (hid : IsFlatIdInput B S hS) (hfl : IsFlatHom f) :
     TorIndependent Y.2 (pullback (pullback.snd f t) (pullback.snd f t)).2 (pullback f f).2
       (pullback.diagonal f).hom (cubeMap f f t).hom := by
   have sqT := AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f t)
-  refine hsymm (torIndependent_baseChange_product_of_isFlat B S hS (zx := 𝟙 Y) (zy := 𝟙 Y)
+  refine Space.TorIndependent.symm B S hS
+    (torIndependent_baseChange_product_of_isFlat B S hS (zx := 𝟙 Y) (zy := 𝟙 Y)
     rfl sqT sqT
     (AlgebraicSpaces.isPullback_hom B S hS
       (IsPullback.of_hasPullback (pullback.snd f t) (pullback.snd f t)))
@@ -116,23 +119,23 @@ theorem torIndependent_diagonal_cubeMap (hsymm : Mates.TorIndependentSymmInput B
 
 /-- **Proposition 11.4 for the cone `C_f`**, with only the hypotheses its proof uses (`f` proper
 and flat): `L(t')^*C_f ≅ C_{f'}`. -/
-theorem nonempty_baseChangeKernel_diagCone_iso (hIR : Mates.Tag08IRInput B S hS)
-    (hU : PullUnitCompInput B S hS) (hsymm : Mates.TorIndependentSymmInput B S hS)
+theorem nonempty_baseChangeKernel_diagCone_iso
+    (hU : PullUnitCompInput B S hS)
     (hid : IsFlatIdInput B S hS) (hf : IsProperHom f) (hfl : IsFlatHom f) :
     Nonempty (baseChangeKernel f f t (diagCone f) ≅ diagCone (pullback.snd f t)) :=
-  nonempty_pull_structureCone_iso hU hIR (isPullback_diagonal_cubeMap f t)
+  nonempty_pull_structureCone_iso hU (isPullback_diagonal_cubeMap f t)
     (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f)
-    (torIndependent_diagonal_cubeMap f t hsymm hid hfl)
+    (torIndependent_diagonal_cubeMap f t hid hfl)
 
 /-- **Proposition 11.4** (`prop:derived_pullback_ideal_sheaf`) for `𝓘_{Δ_f} = C_f[-1]`: for
 `f : Y ⟶ X` proper and flat and any `t : T ⟶ X`, `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}`.  Inputs: Stacks
 08IR, the symmetry of 08IP, flatness of identities, Stacks 0D6D at `𝒪`. -/
 @[paper GL26 "prop:derived_pullback_ideal_sheaf" "for C_f[-1]"]
-theorem nonempty_baseChangeKernel_diagIdeal_iso (hIR : Mates.Tag08IRInput B S hS)
-    (hU : PullUnitCompInput B S hS) (hsymm : Mates.TorIndependentSymmInput B S hS)
+theorem nonempty_baseChangeKernel_diagIdeal_iso
+    (hU : PullUnitCompInput B S hS)
     (hid : IsFlatIdInput B S hS) (hf : IsProperHom f) (hfl : IsFlatHom f) :
     Nonempty (baseChangeKernel f f t (diagIdeal f) ≅ diagIdeal (pullback.snd f t)) := by
-  obtain ⟨e⟩ := nonempty_baseChangeKernel_diagCone_iso f t hIR hU hsymm hid hf hfl
+  obtain ⟨e⟩ := nonempty_baseChangeKernel_diagCone_iso f t hU hid hf hfl
   exact ⟨((pull (cubeMap f f t)).commShiftIso (-1 : ℤ)).app (diagCone f) ≪≫
     (shiftFunctor _ (-1 : ℤ)).mapIso e⟩
 

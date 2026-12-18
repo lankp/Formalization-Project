@@ -34,12 +34,12 @@ which lies in `D^{≤ b - n}` because `F ∈ D^b_coh(X)` is bounded above by som
 whose part (2) is this argument.
 
 "⇐".  By GL26 Proposition 3.12, (7) ⇒ (1) (`prop:perfectness4_some_closed`,
-`Dbcoh.PerfOfFibreBoundedSomeClosedStatement`), applied to `E ∈ D^b_qc(X)` pseudo-coherent, it is
-enough to find, for every closed point `p`, a representative `i : Spec k ⟶ X` with
-`Li^*E ∈ D^b_qc(Spec k)`.  Take `i` with `Ri_*𝒪_{Spec k}` pseudo-coherent
-(`Properness.ClosedPointResidueStatement`: the residual space at a closed point is a closed
-immersion); `Ri_*𝒪_{Spec k}` is bounded (GL26 Lemma 3.1, `lem:23`), so it lies in `D^b_coh(X)`
-and `Hom(Li^*E, 𝒪[n]) = Hom(E, Ri_*𝒪[n]) = 0` for `n ≫ 0`.  Now
+`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`), applied to `E ∈ D^b_qc(X)`
+pseudo-coherent, it is enough to find, for every closed point `p`, a representative
+`i : Spec k ⟶ X` with `Li^*E ∈ D^b_qc(Spec k)`.  Take `i` with `Ri_*𝒪_{Spec k}` pseudo-coherent
+(`Properness.exists_representative_isPseudoCoherent_push_unitD`: the residual space at a closed
+point is a closed immersion); `Ri_*𝒪_{Spec k}` is bounded (GL26 Lemma 3.1, `lem:23`), so it lies
+in `D^b_coh(X)` and `Hom(Li^*E, 𝒪[n]) = Hom(E, Ri_*𝒪[n]) = 0` for `n ≫ 0`.  Now
 
 * `Li^*E` is bounded above because `E` is (`Li^*` is right `t`-exact, AxiomMath's
   `isLE_smallEtaleDerivedModulePullback_obj`);
@@ -71,9 +71,10 @@ closed-point step of GL26 Theorem 1.3.
 
 ## Assumptions
 
-Premises: `Dbcoh.PerfOfFibreBoundedSomeClosedStatement` (GL26 Proposition 3.12, proved in
-`FourierMukaiFull`), `Properness.ClosedPointResidueStatement` (proved in `FourierMukaiFull`) and
-`FieldDualStatement` (above).  Tagged AxiomMath inputs:
+Premise: `FieldDualStatement` (above).  The closed-point step of GL26 Theorem 1.3
+(`Properness.exists_representative_isPseudoCoherent_push_unitD`) and GL26 Proposition 3.12,
+closed-point variant (`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`), are used directly.
+Tagged AxiomMath inputs:
 `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
 `AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`, those of
 `Perfectness.dbqc_push_representative_unitD` and of `DescentAscent.perf_le_dbCoh`, and
@@ -94,6 +95,8 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
+  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -113,8 +116,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Noetherian
 
 variable
-  (h312c : PerfOfFibreBoundedSomeClosedStatement B S hS)
-  (hR : Properness.ClosedPointResidueStatement B S hS) (hF : FieldDualStatement B S hS)
+  (hF : FieldDualStatement B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
 
 variable [(Dqc X).IsTriangulated]
@@ -148,7 +150,7 @@ theorem homologicallyFinite_of_perf (hXqc : IsQuasiCompactSpace B S hS X.1)
     exact (shiftFunctor _ (-t)).map_injective (by rw [hg', Functor.map_zero])
   exact h₁ g
 
-include h312c hR hF in
+include hF in
 /-- **A homologically finite object of `D^b_coh(X)` is perfect**, for `X` Noetherian: if
 `E ∈ D^b_coh(X)` and for every `F ∈ D^b_coh(X)`, `Hom(E, F[n]) = 0` for `n ≫ 0`, then `E` is
 perfect.  GL26 Proposition 3.12, (7) ⇒ (1), for `E` bounded and pseudo-coherent: at a closed point
@@ -159,8 +161,10 @@ theorem perf_of_homologicallyFinite (hX : IsNoetherianSpace hZ X) (E : (Dqc X).F
     (hE : DbCoh X E.obj)
     (h : homologicallyFinite (fun F : (Dqc X).FullSubcategory => DbCoh X F.obj) E) :
     Perf X E.obj := by
-  refine h312c hZ hX.1 hX.2.1 hE.1 hE.2 fun p hp => ?_
-  obtain ⟨x, hx, hpc⟩ := hR hZ hX p hp
+  refine SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed hZ hX.1 hX.2.1 hE.1 hE.2
+    fun p hp => ?_
+  obtain ⟨x, hx, hpc⟩ := Spaces.Properness.exists_representative_isPseudoCoherent_push_unitD hZ hX
+      p hp
   refine ⟨x, hx, ?_⟩
   -- `Ri_*𝒪 ∈ D^b_coh(X)`, so `Hom(E[t], Ri_*𝒪) = 0` for `t ≤ i`
   have hAb : Dbqc X ((push x.hom).obj (unitD x.space)) :=
@@ -212,14 +216,13 @@ end Noetherian
 section Equivalence
 
 variable
-  (h312c : PerfOfFibreBoundedSomeClosedStatement B S hS)
-  (hR : Properness.ClosedPointResidueStatement B S hS) (hF : FieldDualStatement B S hS)
+  (hF : FieldDualStatement B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : AlgebraicSpaces B S hS}
   [(Dqc Y₁).IsTriangulated] [(Dqc Y₂).IsTriangulated]
   (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.CommShift ℤ]
   [Φ.PreservesZeroMorphisms]
 
-include h312c hR hF in
+include hF in
 /-- **Remark 2.6, (3) ⇒ (4)** (`rmk:equivalences_induced`): for Noetherian algebraic spaces
 `Y₁`, `Y₂` and `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` commuting with shifts, if `Φ` restricts to an equivalence
 `D^b_coh(Y₁) ⟶ D^b_coh(Y₂)`, then it restricts to an equivalence `Perf(Y₁) ⟶ Perf(Y₂)`.  As in
@@ -236,7 +239,7 @@ theorem isEquivalenceOn_perf_of_dbCoh (hY₁ : IsNoetherianSpace hZ Y₁)
   have key := isEquivalenceOn_homologicallyFinite h fun G t hG =>
     have hs := Dbcoh.dbCoh_shift hG t
     have e := (((Dqc Y₁).ι.commShiftIso t).app G).symm
-    ⟨dbqc_of_iso e hs.1, Properness.isPseudoCoherent_of_iso e hs.2⟩
+    ⟨dbqc_of_iso e hs.1, isPseudoCoherent_of_iso e hs.2⟩
   have e : ∀ {X : AlgebraicSpaces B S hS} [(Dqc X).IsTriangulated], IsNoetherianSpace hZ X →
       (fun A : (Dqc X).FullSubcategory => Perf X A.obj) = fun A =>
         DbCoh X A.obj ∧
@@ -244,7 +247,7 @@ theorem isEquivalenceOn_perf_of_dbCoh (hY₁ : IsNoetherianSpace hZ Y₁)
     fun {X} _ hX => funext fun A => propext
       ⟨fun hA => ⟨perf_le_dbCoh hX.1 _ hA,
         homologicallyFinite_of_perf hZ hX.1 hX.2.1 A hA⟩,
-      fun hA => perf_of_homologicallyFinite h312c hR hF hZ hX A hA.1 hA.2⟩
+      fun hA => perf_of_homologicallyFinite hF hZ hX A hA.1 hA.2⟩
   rw [e hY₁, e hY₂]
   exact key
 
