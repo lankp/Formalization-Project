@@ -385,7 +385,6 @@ header	FourierMukai/Scheme/AffineKoszulGenerator.lean	1
 header	FourierMukai/Scheme/AffineMain.lean	1
 header	FourierMukai/Scheme/AffineSupportedAisle.lean	1
 header	FourierMukai/Scheme/AffineSupportedBaseM1.lean	1
-header	FourierMukai/Scheme/AffineSupportedSchemeBaseM1.lean	1
 header	FourierMukai/Scheme/AffineSupportedTStructure.lean	1
 header	FourierMukai/Scheme/AisleGenBounded.lean	1
 header	FourierMukai/Scheme/AisleGenBrutal.lean	1
@@ -398,7 +397,6 @@ header	FourierMukai/Scheme/ClosedSupportNeeman.lean	1
 header	FourierMukai/Scheme/FMCube.lean	1
 header	FourierMukai/Scheme/FiniteKoszulM1.lean	1
 header	FourierMukai/Scheme/IdealNeemanM1.lean	1
-header	FourierMukai/Scheme/Inputs.lean	1
 header	FourierMukai/Scheme/KoszulFiniteInputs.lean	1
 header	FourierMukai/Scheme/NeemanAffineSupport.lean	1
 header	FourierMukai/Scheme/NeemanFiniteSupportM4.lean	1
@@ -411,10 +409,6 @@ header	FourierMukai/Scheme/PrincipalH0CoverM1.lean	1
 header	FourierMukai/Scheme/PrincipalKoszulM4.lean	1
 header	FourierMukai/Scheme/PrincipalNeemanM1.lean	1
 header	FourierMukai/Scheme/RegularCompact.lean	1
-header	FourierMukai/Scheme/SchemeNeemanFiniteCoverAssembly.lean	1
-header	FourierMukai/Scheme/SchemeNeemanIsoTransport.lean	1
-header	FourierMukai/Scheme/SchemeNeemanTransport.lean	1
-header	FourierMukai/Scheme/SchemeWeakApproxStatement.lean	1
 header	FourierMukai/Scheme/SupportedCoproductM1.lean	1
 header	FourierMukai/Statements.lean	1
 header	FourierMukai/Statements/Discharge.lean	1
@@ -575,8 +569,6 @@ warning:module-system-import	FourierMukai/Scheme/NeemanFiniteSupportM4.lean	1
 warning:module-system-import	FourierMukai/Scheme/PerfectPowerTorsionM1.lean	1
 warning:module-system-import	FourierMukai/Scheme/PerfectRing.lean	12
 warning:module-system-import	FourierMukai/Scheme/PrincipalKoszulM4.lean	2
-warning:module-system-import	FourierMukai/Scheme/SchemeNeemanFiniteCoverAssembly.lean	1
-warning:module-system-import	FourierMukai/Scheme/SchemeWeakApproxStatement.lean	5
 warning:module-system-import	FourierMukai/WeakApproximability/Aisle.lean	1
 warning:module-system-import	FourierMukai/WeakApproximability/AisleClosure.lean	3
 warning:module-system-import	FourierMukai/WeakApproximability/AisleLift.lean	2

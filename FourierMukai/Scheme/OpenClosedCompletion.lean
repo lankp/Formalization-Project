@@ -4,9 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Scheme.GeneratorChange
 import FourierMukai.Scheme.PaperTwoOpenGluing
-import FourierMukai.Scheme.SchemeNeemanFiniteCoverAssembly
 import FourierMukai.Scheme.TStructureRebase
-import FourierMukai.Scheme.SchemeNeemanIsoTransport
 
 /-!
 # Discharging the per-package completion of the open/closed glue
@@ -14,13 +12,12 @@ import FourierMukai.Scheme.SchemeNeemanIsoTransport
 Sources: Lank--Pauwels, *Gluing weak approximability along recollements* (LP26),
 Lemma 4.3 (`lem:normalize`), Setup 4.4 (`setup:standing`) and Theorem 1.1;
 A. Neeman, *Bounded t-structures on the category of perfect complexes*,
-Acta Math. 233 (2024), Definition 2.9, Corollary 2.8 and Theorem 3.2(iii)--(iv);
+Acta Math. 233 (2024), Definition 2.9 and Corollary 2.8;
 Stacks Project Tag 09SR.
 
-The open/closed glue of the Scheme layer reduces the open/closed step of the qcqs induction
-for `NeemanSupportedWeakApproximability` to a completion of the endpoint packages:
-for **every** pair of standard endpoint approximation packages `WZ`, `WU`, a
-recollement seed `I` together with
+The open/closed glue reduces the open/closed step of an induction on open covers to a
+completion of the endpoint packages: for **every** pair of standard endpoint approximation
+packages `WZ`, `WU`, a recollement seed `I` together with
 
 * isomorphisms `WZ.G ≅ i^*(G'[m] ⊕ j_!G_U)` and `WU.G ≅ G_U`, and
 * bounded equivalences between the standard and the seed `t`-structures,
@@ -46,8 +43,6 @@ This module removes that dependence.
   approximation data at *any* endpoint generators and any `t`-structures in the
   preferred class, and returns data at any middle `t`-structure in the preferred
   class.
-* `SupportedCategoryInput`: the per-category facts on the `D_qc,Z(X)` model (coproducts,
-  Stacks 09SR, Neeman 3.2(iii), compact Hom vanishing).
 
 ## What is assumed (all explicit hypotheses, none hidden)
 
@@ -63,12 +58,7 @@ This module removes that dependence.
   hypothesis; it is discharged by AxiomMath in
   `FourierMukai/CategoricalPreliminaries/CellApproximationDischarge.lean`
   (`RelativeFM.Spaces.Stacks.tag09SRPaper`).
-* `neeman_3_2_iii` field of `SupportedCategoryInput` -- Neeman 2024,
-  Theorem 3.2(iii): the restricted standard `t`-structure on `D_qc,Z(X)` is in
-  the preferred equivalence class.  Not a Stacks result and not the allowed
-  direction of Theorem 3.2, hence a named hypothesis.
-* `HasCoproducts` and `CompactHomZeroAtTop` of the `D_qc,Z(X)` model -- the
-  same two fields the existing completion already carried.
+* `HasCoproducts` and `CompactHomZeroAtTop` of the middle category.
 
 ## Relation to the papers
 
@@ -291,40 +281,6 @@ theorem exists_paperData
 end OpenClosedFrame
 
 end Frame
-
-/-! ### The scheme-level open/closed step -/
-
-section SupportedScheme
-
-open AlgebraicGeometry TopologicalSpace
-open RelativeFM.SchemeWeakApproxStatementM1
-open RelativeFM.SchemeNeemanFiniteCoverAssemblyM5
-open RelativeFM.SchemeOpenClosedGlueM3Smww27cuj
-
-/-- Per-category inputs on the repository's `D_qc,Z(X)` model, for `X` qcqs and
-`Z` closed with quasi-compact complement.  Each field is a statement about one
-category, independent of any recollement or approximation package. -/
-structure SupportedCategoryInput : Prop where
-  /-- Small coproducts in `D_qc,Z(X)` (the existing completion's
-  `coproduct*` fields). -/
-  coproducts : ∀ (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X]
-    (Z : Closeds X), IsCompactClosedComplement Z →
-      HasCoproducts.{u + 1} (DqcSupported X Z)
-  /-- Stacks Tag **09SR** in `D_qc,Z(X)` (AxiomMath/Stacks
-  `isWeakTriangulatedGenerator_iff_triangEnvelope_eq_isCompactObject_and_isCompactlyGenerated`). -/
-  tag_09SR : ∀ (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X]
-    (Z : Closeds X), IsCompactClosedComplement Z → Tag09SRPaper (DqcSupported X Z)
-  /-- Neeman 2024, Theorem **3.2(iii)**: the restricted standard `t`-structure is
-  in the preferred equivalence class. -/
-  neeman_3_2_iii : ∀ (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X]
-    (Z : Closeds X), IsCompactClosedComplement Z →
-      InPreferredClass (dqcSupportedStandardTStructure X Z)
-  /-- Positive Hom vanishing between compacts of `D_qc,Z(X)` (the existing
-  completion's `compactHomZeroAtTop`; Stacks 09MB with 0AED). -/
-  compactHomZeroAtTop : ∀ (X : Scheme.{u}) [CompactSpace X] [QuasiSeparatedSpace X]
-    (Z : Closeds X), IsCompactClosedComplement Z → CompactHomZeroAtTop (DqcSupported X Z)
-
-end SupportedScheme
 
 end
 

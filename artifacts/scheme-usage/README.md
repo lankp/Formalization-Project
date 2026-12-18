@@ -1,7 +1,7 @@
 # How much of `FourierMukai/Scheme/` the rest of the library uses
 
-`FourierMukai/Scheme/` is the older layer of the library (39 modules, 7 078 lines: 19 on Mathlib
-alone, 20 in the second tier), which wave A removes after moving or rewiring what the rest of
+`FourierMukai/Scheme/` is the older layer of the library (33 modules, 5 777 lines: 16 on Mathlib
+alone, 17 in the second tier), which wave A removes after moving or rewiring what the rest of
 the library uses.  This audit measures that use at the level of declarations, and proposes a
 target for each module.
 
@@ -9,11 +9,11 @@ target for each module.
 
 | | |
 |---|---|
-| constants defined in `FourierMukai.Scheme.*` | 907 |
-| of which used by the rest of the library | 706 |
-| declarations written in the source | 352 |
-| of which not reached from the rest of the library | 4 |
-| modules | 39 |
+| constants defined in `FourierMukai.Scheme.*` | 786 |
+| of which used by the rest of the library | 601 |
+| declarations written in the source | 292 |
+| of which not reached from the rest of the library | 3 |
+| modules | 33 |
 | modules with no used constant | 0 |
 
 A constant counts as used when it lies in the dependency closure
@@ -34,7 +34,7 @@ unreached declaration would be dead: deleting it changes nothing the rest of the
 or proves (an instance or simp lemma that elaboration inserted is in the closure already).
 
 [`scheme-use.tsv`](scheme-use.tsv) gives per module: the used constants, the constants, the
-declarations, and the declarations not reached.  Eight modules are imported outside
+declarations, and the declarations not reached.  Seven modules are imported outside
 `FourierMukai/Scheme/`, by ten modules; the others are reached through them.
 
 ## Targets
@@ -44,10 +44,10 @@ the modules outside `FourierMukai/Scheme/` that import it, and a proposed target
 three kinds:
 
 * `path`: the file of the subject folders of `AGENTS.md` ("Architecture") where the module goes
-  (24 modules; the modules that used none of the library's notions are in
+  (23 modules; the modules that used none of the library's notions are in
   `FourierMukai/ForMathlib/` already);
 * `replace`: the Mathlib or AxiomMath declarations that make its used constants unnecessary,
-  marked "partial" where a bridge or a residue remains (12 modules);
+  marked "partial" where a bridge or a residue remains (7 modules);
 * `split`: the parts and their targets (3 modules).
 
 In `FourierMukai/WeakApproximability/`, the modules of the ring case (`D(A-Mod)`, its standard

@@ -23,7 +23,7 @@ Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result 
 
 ## Pinned headline declarations
 
-25 declarations are pinned in [`statement-baseline.txt`](statement-baseline.txt) and [`statement-baseline-spaces.txt`](statement-baseline-spaces.txt) (`FourierMukaiSpaces`) and re-checked by `scripts/check_statements.sh` (`--spaces` for the second); 25 of them depend only on `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`, no other axiom).
+23 declarations are pinned in [`statement-baseline.txt`](statement-baseline.txt) and [`statement-baseline-spaces.txt`](statement-baseline-spaces.txt) (`FourierMukaiSpaces`) and re-checked by `scripts/check_statements.sh` (`--spaces` for the second); 23 of them depend only on `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`, no other axiom).
 
 | declaration | axioms |
 |---|---|
@@ -49,8 +49,6 @@ Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result 
 | `RelativeFM.Spaces.Stacks.isWeakTriangulatedGenerator_singleton_iff` | propext, Classical.choice, Quot.sound |
 | `RelativeFM.PrincipalNeemanM1.satisfiesPaperWA` | propext, Classical.choice, Quot.sound |
 | `RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.AffineSupportedSchemeBaseM1.neemanSupported_of_qc_closedComplement` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.AffineSupportedSchemeBaseM1.neemanSupportedWeakApproximability_of_isAffine` | propext, Classical.choice, Quot.sound |
 | `RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg` | propext, Classical.choice, Quot.sound |
 
 ## Distance to the standard
@@ -59,22 +57,22 @@ What separates the code from `AGENTS.md`, counted from the Lean sources of `Four
 
 | measure | count |
 |---|---:|
-| files of the older layer `FourierMukai/Scheme/` | 39 |
-| lines of the older layer | 7078 |
+| files of the older layer `FourierMukai/Scheme/` | 33 |
+| lines of the older layer | 5777 |
 | files outside it that import it | 10 |
-| modules `…Inputs.lean` and `…Discharge.lean` | 59 |
-| definitions `…Input`, `…Inputs` and `…Statement` | 72 |
+| modules `…Inputs.lean` and `…Discharge.lean` | 58 |
+| definitions `…Input`, `…Inputs` and `…Statement` | 70 |
 | declarations `…_unconditional` | 143 |
 | `erw` | 27 |
-| `abbrev` | 218 |
+| `abbrev` | 215 |
 | `scripts/gates-baseline.txt`: `allowUnsafeReducibility` (files, findings) | 7, 11 |
 | `scripts/gates-baseline.txt`: `backward-option` (files, findings) | 12, 31 |
-| `scripts/gates-baseline.txt`: `header` (files, findings) | 467, 467 |
+| `scripts/gates-baseline.txt`: `header` (files, findings) | 461, 461 |
 | `scripts/gates-baseline.txt`: `maxHeartbeats` (files, findings) | 10, 20 |
 | `scripts/gates-baseline.txt`: `module-docstring` (files, findings) | 7, 7 |
 | `scripts/gates-baseline.txt`: `warning:linter.unusedVariables` (files, findings) | 2, 2 |
-| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 101, 240 |
-| `scripts/nolints.json`: findings of `runLinter` | 65 |
+| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 99, 234 |
+| `scripts/nolints.json`: findings of `runLinter` | 63 |
 | `scripts/nolints-style.txt`: exceptions of `lint-style` | 37 |
 
 ## Verification
@@ -83,4 +81,4 @@ The end-to-end verification of the whole tree is reported in [`VERIFICATION_RUN.
 
 ## Size and `sorry`s
 
-508 Lean modules, 110,076 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).
+502 Lean modules, 108,780 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).

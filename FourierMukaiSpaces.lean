@@ -62,7 +62,6 @@ import FourierMukai.RelativelyQuasiPerfect.TensorComparison
 import FourierMukai.Scheme.AffineKoszulGenerator
 import FourierMukai.Scheme.AffineSupportedAisle
 import FourierMukai.Scheme.AffineSupportedBaseM1
-import FourierMukai.Scheme.AffineSupportedSchemeBaseM1
 import FourierMukai.Scheme.AffineSupportedTStructure
 import FourierMukai.Scheme.ClosedSupportNeeman
 import FourierMukai.Scheme.FiniteKoszulM1
@@ -76,8 +75,6 @@ import FourierMukai.Scheme.PrincipalH0CoverM1
 import FourierMukai.Scheme.PrincipalKoszulM4
 import FourierMukai.Scheme.PrincipalNeemanM1
 import FourierMukai.Scheme.RegularCompact
-import FourierMukai.Scheme.SchemeNeemanIsoTransport
-import FourierMukai.Scheme.SchemeWeakApproxStatement
 import FourierMukai.Scheme.SupportedCoproductM1
 import FourierMukai.Statements
 import FourierMukai.Statements.Inputs

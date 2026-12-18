@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.AlgebraicSpace.Affine.Support
 import FourierMukai.Scheme.NeemanAffineSupport
-import FourierMukai.Scheme.PaperTwoOpenGluing
+import FourierMukai.WeakApproximability.SumUniverseTransport
 
 /-!
 # LP26 Corollary 1.2, affine base case, over AxiomMath's algebraic spaces
@@ -32,7 +32,7 @@ big fppf site over `S` whose underlying scheme `X_U` is affine, `R = Γ(X_U, �
 * `satisfiesPaperWA_dqcSupported` and the headline `exists_satisfiesPaperWA_dqcSupported`: weak
   approximability of `D_{qc,V(I)}(h_U)` for `I` finitely generated, transported from the module
   model (`NeemanAffineSupport.satisfiesPaperWA_of_fg`) along that equivalence
-  (`SchemeTwoOpenM3.satisfiesPaperWA_of_equivalence`).
+  (`SumUniverse.satisfiesPaperWA_iff_of_equivalence`).
 
 ## Assumptions
 
@@ -198,12 +198,17 @@ theorem satisfiesPaperWA_dqcSupported (hI : I.FG)
     [(DqcSupported (space U) (zeroLocusPoints U I)).IsTriangulated] :
     PaperM2.SatisfiesPaperWA (DqcSupported (space U) (zeroLocusPoints U I)).FullSubcategory := by
   have := isEquivalence_supportedComparison U I hI
-  let : (supportedComparison U I hI).CommShift ℤ :=
+  let e := (supportedComparison U I hI).asEquivalence
+  let : e.functor.CommShift ℤ :=
     ObjectProperty.commShiftLift (DqcSupported (space U) (zeroLocusPoints U I)) _ _
-  have : (supportedComparison U I hI).IsTriangulated :=
+  have : e.functor.IsTriangulated :=
     ObjectProperty.isTriangulated_lift (DqcSupported (space U) (zeroLocusPoints U I)) _ _
-  exact SchemeTwoOpenM3.satisfiesPaperWA_of_equivalence (supportedComparison U I hI)
-    (NeemanAffineSupport.satisfiesPaperWA_of_fg _ I hI)
+  let := e.commShiftInverse ℤ
+  have := e.commShift_of_functor ℤ
+  have : e.inverse.IsTriangulated := e.toAdjunction.isTriangulated_rightAdjoint
+  rw [← SumUniverse.satisfiesPaperWA_iff]
+  exact (SumUniverse.satisfiesPaperWA_iff_of_equivalence e).1
+    ((SumUniverse.satisfiesPaperWA_iff _).2 (NeemanAffineSupport.satisfiesPaperWA_of_fg _ I hI))
 
 end Comparison
 

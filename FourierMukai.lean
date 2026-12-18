@@ -61,13 +61,10 @@ import FourierMukai.Scheme.AisleGenRingGeneration
 import FourierMukai.Scheme.AisleGenUnbounded
 import FourierMukai.Scheme.FMCube
 import FourierMukai.Scheme.GeneratorChange
-import FourierMukai.Scheme.Inputs
 import FourierMukai.Scheme.PaperTwoOpenGluing
 import FourierMukai.Scheme.PerfectCompactThick
 import FourierMukai.Scheme.PerfectRing
 import FourierMukai.Scheme.PreferredClass
-import FourierMukai.Scheme.SchemeNeemanFiniteCoverAssembly
-import FourierMukai.Scheme.SchemeNeemanTransport
 import FourierMukai.Scheme.TStructureRebase
 import FourierMukai.Tags.Attribute
 import FourierMukai.WeakApproximability.Aisle

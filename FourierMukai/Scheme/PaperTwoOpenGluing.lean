@@ -2,7 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Scheme.SchemeNeemanTransport
+import FourierMukai.WeakApproximability.CompactVanishing
 import FourierMukai.WeakApproximability.GluingZeroDetecting
 
 /-!
@@ -29,56 +29,6 @@ open RelativeWeakApprox
 open RelativeWeakApprox.PaperM2
 
 universe v u uZ uD uU
-
-section PaperAtTStructure
-
-variable {C : Type u} [Category.{v} C] [Preadditive C]
-  [HasZeroObject C] [HasShift C ℤ]
-  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
-
-end PaperAtTStructure
-
-section EquivalenceTransport
-
-variable {C : Type u} [Category.{v} C] [Preadditive C]
-  [HasZeroObject C] [HasShift C ℤ]
-  [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
-variable {D : Type uD} [Category.{v} D] [Preadditive D]
-  [HasZeroObject D] [HasShift D ℤ]
-  [∀ (n : ℤ), (shiftFunctor D n).Additive] [Pretriangulated D]
-
-/-- Bundle the repository's coproduct-free transport theorem as zero-detection
-weak approximation data.  No coproduct existence or coproduct-preservation
-hypothesis is needed. -/
-noncomputable def transportPaperWeakApproximationData
-    (F : C ⥤ D) [F.IsEquivalence] [F.CommShift ℤ] [F.Additive] [F.IsTriangulated]
-    (W : PaperWeakApproximationData C) : PaperWeakApproximationData D := by
-  let h := SchemeNeemanTransportM5.exists_paper_weakApproximation_of_equivalence
-    F W.G W.t W.A W.A_pos W.G_compact W.G_paperGenerates W.G_mem_le
-    W.hom_vanishing W.exists_triangle
-  let N : ℤ := Classical.choose h
-  have hspec := Classical.choose_spec h
-  exact
-    { G := F.obj W.G
-      t := transportTStructure F W.t
-      A := N
-      isWeakApproximationData.A_pos := hspec.1
-      isWeakApproximationData.G_compact := hspec.2.1
-      isWeakApproximationData.G_paperGenerates := hspec.2.2.1
-      isWeakApproximationData.G_mem_le := hspec.2.2.2.1
-      isWeakApproximationData.hom_vanishing := hspec.2.2.2.2.1
-      isWeakApproximationData.exists_triangle := hspec.2.2.2.2.2 }
-
-/-- Zero-detection weak approximability transports along an equivalence, with
-no coproduct hypotheses.  Applied to open--closed excision, this supplies the
-supported approximation data on the other side of the equivalence. -/
-theorem satisfiesPaperWA_of_equivalence
-    (F : C ⥤ D) [F.IsEquivalence] [F.CommShift ℤ] [F.Additive] [F.IsTriangulated]
-    (h : SatisfiesPaperWA C) : SatisfiesPaperWA D := by
-  obtain ⟨W⟩ := h
-  exact ⟨transportPaperWeakApproximationData F W⟩
-
-end EquivalenceTransport
 
 section GeometryIndependent
 
@@ -244,6 +194,4 @@ end RelativeWeakApprox.SchemeTwoOpenM3
   RelativeWeakApprox.SchemeTwoOpenM3.PaperSetupMainMinimal.toPaperSetup44OfCompactHomZeroAtTop
 #print axioms
   RelativeWeakApprox.SchemeTwoOpenM3.PaperSetupMainMinimal.exists_paperData_of_compactHomZeroAtTop
-#print axioms RelativeWeakApprox.SchemeTwoOpenM3.transportPaperWeakApproximationData
-#print axioms RelativeWeakApprox.SchemeTwoOpenM3.satisfiesPaperWA_of_equivalence
 #print axioms RelativeWeakApprox.SchemeTwoOpenM3.PaperOpenEndpointSetup.toPaperSetupMainMinimal

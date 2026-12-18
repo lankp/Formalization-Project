@@ -3,9 +3,8 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Scheme.RegularCompact
+import FourierMukai.Scheme.IdealNeemanM1
 import FourierMukai.Scheme.PrincipalNeemanM1
-import FourierMukai.Scheme.AffineSupportedSchemeBaseM1
-import FourierMukai.Scheme.PaperTwoOpenGluing
 import Mathlib.RingTheory.MvPolynomial.Basic
 
 /-!
@@ -33,10 +32,7 @@ Difference from the paper.  The paper's category is `D_{qc,Z}(Spec A)` (sheaves 
 the scheme, or on the small étale site of the algebraic space `Spec A`); the
 transport from `D_{V(I)}(A-Mod)` to AxiomMath's `D_qc,Z(Spec A)` is
 `Spaces.Affine.exists_satisfiesPaperWA_dqcSupported`
-(`FourierMukai/AlgebraicSpace/Affine/WeakApprox.lean`).  The scheme forms
-(`AffineSupportedSchemeBaseM1.neemanSupported_of_finiteIdeal`, `..._of_qc_closedComplement`,
-`..._WeakApproximability_of_isAffine`) carry the named comparison
-`AffineSupportedSchemeBaseM1.AffineSupportedSchemeComparisonInput`, which is not discharged here.
+(`FourierMukai/AlgebraicSpace/Affine/WeakApprox.lean`).
 
 Ingredients, all proved: the Koszul objects and their support (`FiniteKoszulM1`),
 the power envelope and zero detection (`KoszulFiniteInputs`, via the chain-level
@@ -76,7 +72,7 @@ theorem satisfiesPaperWA_of_fg (A : Type u) [CommRing A] (I : Ideal A) (hI : I.F
   classical
   obtain ⟨s, hs⟩ := id hI
   have h : functionIdeal A s.toList = I := by
-    rw [AffineSupportedSchemeBaseM1.functionIdeal_eq_span_toFinset, Finset.toList_toFinset, hs]
+    rw [FiniteKoszulM1.functionIdeal_eq_span_toFinset, Finset.toList_toFinset, hs]
   subst h
   exact satisfiesPaperWA_idealSupported A s.toList
 

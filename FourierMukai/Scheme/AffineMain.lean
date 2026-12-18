@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Scheme.Affine
 import FourierMukai.Scheme.PerfectRing
-import FourierMukai.Scheme.Inputs
 import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
 import Mathlib.Algebra.Category.ModuleCat.Ext.HasExt
 

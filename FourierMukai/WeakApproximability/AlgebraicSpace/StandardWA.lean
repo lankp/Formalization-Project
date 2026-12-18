@@ -646,7 +646,7 @@ theorem exists_affineData_standard (A : Type u) [CommRing A] (I : Ideal A) (hI :
   classical
   obtain ⟨s, hs⟩ := id hI
   have h : FiniteKoszulM1.functionIdeal A s.toList = I := by
-    rw [AffineSupportedSchemeBaseM1.functionIdeal_eq_span_toFinset, Finset.toList_toFinset, hs]
+    rw [FiniteKoszulM1.functionIdeal_eq_span_toFinset, Finset.toList_toFinset, hs]
   subst h
   let fs := s.toList
   let G : Dualizing.PowerTorsionDerivedCategory.{u, u} A _ (FiniteKoszulM1.functionIdeal_fg A fs) :=

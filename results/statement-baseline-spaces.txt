@@ -84,30 +84,8 @@ RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported : ∀ (A : Type u_1) [i
   RelativeWeakApprox.IsCompactAb (RelativeFM.ringObject A) →
     RelativeWeakApprox.PaperM2.SatisfiesPaperWA
       (Dualizing.PowerTorsionDerivedCategory A (RelativeFM.FiniteKoszulM1.functionIdeal A fs) ⋯)
-RelativeFM.AffineSupportedSchemeBaseM1.neemanSupported_of_qc_closedComplement : ∀ (A : Type u_1) [inst : CommRing A],
-  (∀ (fs : List A),
-      RelativeFM.AffineSupportedSchemeBaseM1.AffineSupportedSchemeComparisonInput A
-        (RelativeFM.FiniteKoszulM1.functionIdeal A fs) ⋯) →
-    RelativeWeakApprox.IsCompactAb (RelativeFM.ringObject A) →
-      ∀ (Z : TopologicalSpace.Closeds ↥(AlgebraicGeometry.Spec ↧A)),
-        RelativeFM.SchemeNeemanFiniteCoverAssemblyM5.IsCompactClosedComplement Z →
-          RelativeFM.SchemeWeakApproxStatementM1.NeemanSupportedWeakApproximability (AlgebraicGeometry.Spec ↧A) Z
-RelativeFM.AffineSupportedSchemeBaseM1.neemanSupportedWeakApproximability_of_isAffine : (∀ (A : Type u_1)
-    [inst : CommRing A] (fs : List A),
-    RelativeFM.AffineSupportedSchemeBaseM1.AffineSupportedSchemeComparisonInput A
-      (RelativeFM.FiniteKoszulM1.functionIdeal A fs) ⋯) →
-  (∀ (A : Type u_1) [inst : CommRing A], RelativeWeakApprox.IsCompactAb (RelativeFM.ringObject A)) →
-    ∀ (X : AlgebraicGeometry.Scheme) [AlgebraicGeometry.IsAffine X] (Z : TopologicalSpace.Closeds ↥X),
-      RelativeFM.SchemeNeemanFiniteCoverAssemblyM5.IsCompactClosedComplement Z →
-        RelativeFM.SchemeWeakApproxStatementM1.NeemanSupportedWeakApproximability X Z
 RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg : ∀ (A : Type u_1) [inst : CommRing A] (I : Ideal A) (hI : I.FG),
   RelativeWeakApprox.PaperM2.SatisfiesPaperWA (Dualizing.PowerTorsionDerivedCategory A I hI)
 'RelativeFM.PrincipalNeemanM1.satisfiesPaperWA' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.AffineSupportedSchemeBaseM1.neemanSupported_of_qc_closedComplement' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
-'RelativeFM.AffineSupportedSchemeBaseM1.neemanSupportedWeakApproximability_of_isAffine' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
 'RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg' depends on axioms: [propext, Classical.choice, Quot.sound]
