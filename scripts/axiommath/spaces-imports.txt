@@ -378,3 +378,8 @@ StacksFrontier.AlgebraicGeometry.Topologies.Fppf.FibreProducts
 StacksFrontier.AlgebraicGeometry.Variety.GeometricFieldChange.Regular
 StacksFrontier.AlgebraicGeometry.Variety.Geometrically.RegularSmooth
 StacksFrontier.AlgebraicGeometry.Variety.OneDimensional.SmoothNormalizationPurelyInseparable
+
+# Admissible subcategories of a pretriangulated category (Stacks 0CQQ, 0CQS), for the adjoints of the
+# inclusion of the kernel of an exact functor (FourierMukai/ForStacks/CategoryTheory/Triangulated/
+# KernelAdjoint.lean); already in the closure.
+StacksFrontier.CategoryTheory.Triangulated.AdmissibleSubcategories

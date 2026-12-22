@@ -42,6 +42,7 @@ import FourierMukai.Examples.EllipticFibration.TwistRestriction
 import FourierMukai.ForStacks.Algebra.Module.IPowerTorsion
 import FourierMukai.ForStacks.AlgebraicGeometry.Duality.DerivedPushforward.QuasicoherentWeakSerre
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.Smooth
+import FourierMukai.ForStacks.CategoryTheory.Triangulated.KernelAdjoint
 import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedLocalization
 import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedTorsion
 import FourierMukai.IntegralTransform.Basic

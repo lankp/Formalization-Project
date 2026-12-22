@@ -95,3 +95,8 @@ nor AxiomMath has it.
 * A derived Nakayama lemma for complexes with finitely generated, possibly unbounded
   cohomology (the lemma GL26 cites from Iyengar–Lipman–Neeman).
 * Kelly–Street: the double categories of adjunctions and their isomorphism by mates.
+* **Gao–Psaroudakis**, *Ladders of compactly generated triangulated categories and preprojective
+  algebras*, Lemma 2.2: for an exact functor with a fully faithful right adjoint, the inclusion
+  of its kernel has a right adjoint, which has a right adjoint when the first one does
+  (`FourierMukai/ForStacks/CategoryTheory/Triangulated/KernelAdjoint.lean`, from AxiomMath's
+  0CQQ and 0CQS); cited in [GL26, Lemma A.4].

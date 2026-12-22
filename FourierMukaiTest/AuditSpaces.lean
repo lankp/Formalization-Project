@@ -417,3 +417,7 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Smooth.isFlatHom_id
 #print axioms RelativeFM.Spaces.Smooth.isLocallyOfFinitePresentationHom_id
 #print axioms RelativeFM.Spaces.Smooth.isRegularSpace_fieldSpace
+
+-- adjoints of the inclusion of the kernel of an exact functor
+#print axioms CategoryTheory.Adjunction.isLeftAdjoint_of_essImage_eq_kernel
+#print axioms CategoryTheory.Adjunction.isLeftAdjoint_of_essImage_eq_kernel_of_adjunction
