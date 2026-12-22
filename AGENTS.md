@@ -15,6 +15,13 @@ vacuous is refuted in the tree and does not show the manuscript wrong.  Never we
 or a statement to ease a proof; a proof that needs a stronger hypothesis than the manuscript has
 the wrong strategy.
 
+**The proofs are the manuscripts' proofs.**  The Lean proof of a result follows the printed
+proof: the same steps, in the same order of ideas, through the same intermediate statements and
+cited results.  Another route is taken only where the printed proof is incorrect or has a gap;
+the step is then put to the maintainer as a precise question (principle 3) before the proof
+departs from the print, and the docstring says where it departs and why.  Convenience, length
+and what the libraries happen to contain are no reasons.
+
 1. **Waves target direct tasks.**  A task is a named list of results or directories with the
    files it may touch; its brief fixes the exact target statements and what counts as done.  No
    open-ended tasks: a blocked task reports the precise obstacle at once and takes the next item.
@@ -24,7 +31,7 @@ the wrong strategy.
 3. **Ask.**  An unclear step or a statement that looks wrong goes as a precise question to the
    orchestrator, who asks the maintainer.  Do not guess.
 4. **Decide effectively and efficiently.**  Route work to the session that has the right build;
-   take the shortest correct route; report a dead end quickly.
+   formalize the printed proof in the most direct way; report a dead end quickly.
 5. **Clean code and architecture.**  One directory per subject, small modules, no duplicated
    definitions, no dead code, no scratch files; duplication found is refactored.
 6. **Write for a reader.**  Every result of a source keeps its tag; docstrings read as
@@ -45,9 +52,9 @@ the wrong strategy.
    or `…Statement` premise, no result of a paper as a premise.  A result is used by its name.
 3. **Every numbered result of a formalized manuscript is proved** by a tagged declaration in the
    file of its subject whose statement implies the printed one; its docstring says how the two
-   relate when they differ.  The proof may take another route.  A weaker or false rendering is not
-   accepted: the missing mathematics is formalized, or the point is put to the maintainer, and
-   meanwhile the result is a row of `results/TODO.md`.
+   relate when they differ.  The proof follows the printed one ("Mathematical Fidelity").  A
+   weaker or false rendering is not accepted: the missing mathematics is formalized, or the
+   point is put to the maintainer, and meanwhile the result is a row of `results/TODO.md`.
 4. **Pinned statements change only with the orchestrator.**  `results/statement-baseline*.txt`
    are re-recorded only by the orchestrator (after `scripts/check_renames.py` for a renaming), or
    by the verifier for additions only.  The baselines of the checks likewise, and only shrink.
@@ -211,6 +218,8 @@ requirements (<https://mathlib.org/contribute/doc.html>) apply where this file i
 
 - Sources are registered in `sources.toml`.  Only the orchestrator writes in `manuscripts/`,
   with a version the maintainer supplies.
+- A citation of a preprint that is in `manuscripts/` is read in `manuscripts/<KEY>/main.tex`,
+  never in its arXiv posting.
 - Every result of a source is tagged on its declaration: `@[paper GL26 "lem:left_adjoint"]`,
   optionally with a part or variant; by number for a source without TeX labels
   (`@[paper ST01 "2.10"]`); Stacks results carry `@[stacks XXXX]`.
@@ -292,7 +301,7 @@ which the module-system pass removes.  When every baseline is empty, every libra
   work is based on it.
 - **Branches.**  Work reaches `main` through a pull request whose CI passes; only the
   orchestrator merges, after the seven steps on the merged tree.  Workers use the slots
-  `worker/1` … `worker/13` and touch only the files their brief names.
+  `worker/1` … `worker/16` and touch only the files their brief names.
 - **Lean, Mathlib and AxiomMath move together**: `lean-toolchain` and the Mathlib revision equal
   `StacksProject/`'s, and change only when the orchestrator merges `upstream`.
 - **Usage.**  The maintainer sets how many sessions work at once.

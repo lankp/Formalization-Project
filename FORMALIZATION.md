@@ -15,6 +15,7 @@ authors' current version, is in [`manuscripts/`](manuscripts/); every source is 
 | Lan26g | Pat Lank, *Germwise singular Fourier–Mukai partnerships*, [arXiv:2610.29944](https://arxiv.org/abs/2610.29944) | planned |
 | Lan26k | Pat Lank, *Krull dimension is a Fourier–Mukai invariant*, [arXiv:2611.41136](https://arxiv.org/abs/2611.41136) | planned |
 | Lan26l | Pat Lank, *Local complete intersections are derived invariant*, [arXiv:2612.01393](https://arxiv.org/abs/2612.01393) | planned |
+| GVLMRP25 | Elías Guisado Villalgordo, Pat Lank, Kabeer Manali Rahul and Nebojsa Pavic, *Fiberwise criteria for Fourier–Mukai equivalences*, [arXiv:2512.16503](https://arxiv.org/abs/2512.16503) | cited by the others; its text is here so that citations are read from it |
 
 **Formalized** means that every numbered result has a tagged declaration whose statement implies
 the printed one, with no `sorry` and no axiom beyond `propext`, `Classical.choice` and

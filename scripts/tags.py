@@ -98,8 +98,8 @@ def split_open(sources, untagged):
 
 
 def planned(source):
-    """Is the formalization of the source not started (`formalization = "planned"`)?"""
-    return source.get("formalization") == "planned"
+    """Is the source not being formalized (`formalization = "planned"` or `"cited"`)?"""
+    return source.get("formalization") in ("planned", "cited")
 
 
 # --------------------------------------------------------------------------- tags

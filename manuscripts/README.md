@@ -14,6 +14,7 @@ results (number, label, item labels, a fingerprint of the statement), against wh
 | **Lan26g**: P. Lank, *Germwise singular Fourier–Mukai partnerships* (arXiv:2610.29944) | `Lan26g/main.tex`, `Lan26g/mainbib.bib` |
 | **Lan26k**: P. Lank, *Krull dimension is a Fourier–Mukai invariant* (arXiv:2611.41136) | `Lan26k/main.tex`, `Lan26k/mainbib.bib` |
 | **Lan26l**: P. Lank, *Local complete intersections are derived invariant* (arXiv:2612.01393) | `Lan26l/main.tex`, `Lan26l/mainbib.bib` |
+| **GVLMRP25**: E. Guisado Villalgordo, P. Lank, K. Manali Rahul and N. Pavic, *Fiberwise criteria for Fourier–Mukai equivalences* (arXiv:2512.16503); cited, not formalized | `GVLMRP25/main.tex`, `GVLMRP25/mainbib.bib` |
 
 Only the orchestrator writes here, with a version the maintainer supplies
 (`coordination/ORCHESTRATOR.md`, "Manuscripts").  LaTeX written for the papers follows

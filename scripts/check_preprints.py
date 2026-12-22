@@ -229,7 +229,7 @@ def check_coverage(root):
     problems = []
     sources = tomllib.loads(read(root, 'sources.toml'))
     for key, source in sorted(sources.items()):
-        if 'tex' not in source or source.get('formalization') == 'planned':
+        if 'tex' not in source or source.get('formalization') in ('planned', 'cited'):
             continue
         results = tex_results(read(root, source['tex']))
         known = {r.number for r in results} | {r.label for r in results if r.label} | \
