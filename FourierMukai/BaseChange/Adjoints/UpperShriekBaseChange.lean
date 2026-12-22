@@ -304,7 +304,7 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_nonV
     isProperHom_id B S hS (tag06LT B S hS) (isQuasiCompactOfIsIso B S hS)
       (universallyClosedOfIsIso B S hS) _
   have hfl : IsFlat B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ _).hom :=
-    isFlatId B S hS (baseSpace B S hS).2
+    isFlat_id B S hS (baseSpace B S hS).2
   have hfp : IsFinitePresentation B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ _).hom :=
     ⟨isLocallyOfFinitePresentation_id B S hS (baseSpace B S hS).2, hq.qc, hq.qs⟩
   exact ⟨IsPullback.of_id_fst, hN, hp, hfl, hfp, fun E =>

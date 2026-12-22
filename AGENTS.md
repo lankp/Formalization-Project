@@ -292,13 +292,29 @@ which the module-system pass removes.  When every baseline is empty, every libra
   work is based on it.
 - **Branches.**  Work reaches `main` through a pull request whose CI passes; only the
   orchestrator merges, after the seven steps on the merged tree.  Workers use the slots
-  `worker/1` … `worker/5` and touch only the files their brief names.
+  `worker/1` … `worker/13` and touch only the files their brief names.
 - **Lean, Mathlib and AxiomMath move together**: `lean-toolchain` and the Mathlib revision equal
   `StacksProject/`'s, and change only when the orchestrator merges `upstream`.
-- **Usage.**  At most six sessions work at once, the verifier included.
+- **Usage.**  The maintainer sets how many sessions work at once.
 
 ## Reporting & Documentation
 
+- **Reports**, to the maintainer and to the orchestrator, are short, plain and exact, written for
+  a mathematician who has not followed the sessions:
+  1. the result first, in one sentence; then only what the reader needs to judge it or act on it;
+  2. one item, one statement: what is true now, in a full sentence, and whether anything is
+     asked of the reader; an item with nothing new is left out;
+  3. mathematics in mathematical words: a result is named by source, number and what it says,
+     not by a Lean name, file, branch or commit, which are given only when the reader must find
+     or use them;
+  4. no working vocabulary: "the Lean statement assumes Lemma 4.6", not "the tagged twin
+     carries a premise";
+  5. exact claims: "proved", "built" and "checked" say what was run and on which state, and what
+     was not checked; a number has its unit and what it counts; a difference between the Lean
+     statement and the printed one is given as the two statements side by side;
+  6. a question is the last paragraph, names each choice and gives a recommendation with its
+     reason in one sentence;
+  7. nothing an earlier report said is repeated unless it changed.
 - Audits give the actual declarations and proposed text, and quote sources rather than
   paraphrase them.  Audit notes go to `artifacts/`.
 - **Documentation describes the current state**, in the present tense: no history or dates (git

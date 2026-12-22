@@ -33,7 +33,7 @@ closure).
 ## Inputs
 
 Those of `Statements.setup_hypotheses_satisfiable`: `Tag06LTInput`, `IsQuasiCompactOfIsIsoInput`,
-`UniversallyClosedOfIsIsoInput`, `IsFlatIdInput`, `AffineQuasiSeparatedInput`.
+`UniversallyClosedOfIsIsoInput`, `AffineQuasiSeparatedInput`.
 -/
 
 noncomputable section
@@ -84,12 +84,12 @@ locally Noetherian base scheme `S`, take `X = Y = T` the base space and `f = t =
 proper, flat and affine. -/
 theorem nonempty_baseChangeKernel_diagIdeal_iso_nonVacuity (h06LT : Tag06LTInput B S hS)
     (hqc : IsQuasiCompactOfIsIsoInput B S hS) (huc : UniversallyClosedOfIsIsoInput B S hS)
-    (hfl : IsFlatIdInput B S hS) (hqs : AffineQuasiSeparatedInput B S hS)
+    (hqs : AffineQuasiSeparatedInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
     IsNoetherianSpace hZ (baseSpace B S hS) ∧ IsProperHom (𝟙 (baseSpace B S hS)) ∧
       IsFlatHom (𝟙 (baseSpace B S hS)) ∧
       IsAffineHom B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ _).hom :=
   ⟨isNoetherianSpace_baseSpace B S hS hqs hZ, isProperHom_id B S hS h06LT hqc huc _,
-    isFlatHom_id B S hS hfl _, (RelPerfect.id_properties _).2.2.2.2.2.2⟩
+    Smooth.isFlatHom_id _, (RelPerfect.id_properties _).2.2.2.2.2.2⟩
 
 end RelativeFM.Spaces.Elliptic

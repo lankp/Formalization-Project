@@ -92,7 +92,6 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Statements.Tag06LTInput
 #print axioms RelativeFM.Spaces.Statements.IsQuasiCompactOfIsIsoInput
 #print axioms RelativeFM.Spaces.Statements.UniversallyClosedOfIsIsoInput
-#print axioms RelativeFM.Spaces.Statements.IsFlatIdInput
 #print axioms RelativeFM.Spaces.Statements.AffineQuasiSeparatedInput
 -- non-vacuity
 #print axioms RelativeFM.Spaces.Statements.IsEquivalenceOn.fullyFaithfulOn
@@ -104,7 +103,6 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Statements.zero_kernel_hypotheses
 #print axioms RelativeFM.Spaces.Statements.FMLocus_subset_fmLocus
 #print axioms RelativeFM.Spaces.Statements.isProperHom_id
-#print axioms RelativeFM.Spaces.Statements.isFlatHom_id
 #print axioms RelativeFM.Spaces.Statements.isNoetherianSpace_baseSpace
 #print axioms RelativeFM.Spaces.Statements.setup_hypotheses_satisfiable
 -- LP26 Corollary 1.2, affine base case (FourierMukai/AlgebraicSpace/Affine/)

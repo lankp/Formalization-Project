@@ -27,9 +27,10 @@ verbatim, discharged in `FourierMukaiFull` by the AxiomMath declaration named in
 The other AxiomMath results used by `FourierMukai/Examples/EllipticFibration/` are either inputs
 already present (Stacks 08IR,
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`; symmetry of 08IP,
-`AlgebraicGeometry.Space.TorIndependent.symm`; flatness of an identity, `Statements.IsFlatIdInput`),
-or theorems inside the `FourierMukaiSpaces` import closure, used directly (Stacks 0CTQ,
-`AlgebraicGeometry.Space.torIndependent_baseChange_product_of_isFlat`).
+`AlgebraicGeometry.Space.TorIndependent.symm`), or theorems inside the `FourierMukaiSpaces` import
+closure, used directly (Stacks 0CTQ,
+`AlgebraicGeometry.Space.torIndependent_baseChange_product_of_isFlat`; flatness of an identity,
+`AlgebraicGeometry.Space.isFlat_id`).
 
 The module of `PullUnitCompInput` is outside the import closure of `FourierMukaiSpaces` (3 258
 modules more, with `MilnorPatching.Relative`).  Its statement mentions only

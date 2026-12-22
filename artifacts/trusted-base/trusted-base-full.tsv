@@ -16,6 +16,10 @@ FourierMukai.AlgebraicSpace.Defs	def	library	RelativeFM.Spaces.Points.fieldObjec
 FourierMukai.AlgebraicSpace.Defs	def	library	RelativeFM.Spaces.Points.fieldSpace	-	-
 FourierMukai.AlgebraicSpace.Defs	def	library	RelativeFM.Spaces.Points.ofHom	-	-
 FourierMukai.AlgebraicSpace.Defs	def	library	RelativeFM.Spaces.Statements.IsClosedPt	-	-
+FourierMukai.AlgebraicSpace.Defs	def	library	RelativeFM.Spaces.Statements.IsFlatHom	-	-
+FourierMukai.AlgebraicSpace.Defs	def	library	RelativeFM.Spaces.Statements.IsLocallyOfFinitePresentationHom	-	-
+FourierMukai.AlgebraicSpace.Defs	def	library	RelativeFM.Spaces.Statements.IsRegularSpace	-	-
+FourierMukai.AlgebraicSpace.Defs	def	library	RelativeFM.Spaces.Statements.IsSmoothHom	-	-
 FourierMukai.AlgebraicSpace.Defs	def	library	RelativeFM.Spaces.Statements.Pts	-	-
 FourierMukai.AlgebraicSpace.Defs	def	library	RelativeFM.Spaces.Statements.Representative	-	-
 FourierMukai.AlgebraicSpace.Defs	def	library	RelativeFM.Spaces.Statements.Representative.Represents	-	-
@@ -482,7 +486,6 @@ FourierMukai.Scheme.FMCube	def	library	RelativeFM.FMCube.ΦT	-	-
 FourierMukai.Scheme.FMCube	inductive	library	RelativeFM.FMCube	-	-
 FourierMukai.Scheme.FMCube	inductive	library	RelativeFM.FMCube.TensorPullPushData	-	-
 FourierMukai.Scheme.PreferredClass	def	library	RelativeFM.NeemanPreferredM6.TStructureEquivalent	-	-
-FourierMukai.Statements.Inputs	def	library	RelativeFM.Spaces.Statements.IsFlatIdInput	-	-
 FourierMukai.Statements.Main	def	library	RelativeFM.Spaces.Statements.DescentAscentClosedFibresTFAEStatement	-	-
 FourierMukai.Statements.Main	def	library	RelativeFM.Spaces.Statements.DescentAscentTFAEStatement	-	-
 FourierMukai.Statements.Main	def	library	RelativeFM.Spaces.Statements.FMLociBaseChangeStatement	-	-
@@ -499,7 +502,6 @@ FourierMukai.Statements.Notions	def	library	RelativeFM.Spaces.Statements.FMLocus
 FourierMukai.Statements.Notions	def	library	RelativeFM.Spaces.Statements.FullyFaithfulOn	-	-
 FourierMukai.Statements.Notions	def	library	RelativeFM.Spaces.Statements.IsEquivalenceOn	-	-
 FourierMukai.Statements.Notions	def	library	RelativeFM.Spaces.Statements.IsFiniteTypeHom	-	-
-FourierMukai.Statements.Notions	def	library	RelativeFM.Spaces.Statements.IsFlatHom	-	-
 FourierMukai.Statements.Notions	def	library	RelativeFM.Spaces.Statements.IsNoetherianSpace	-	-
 FourierMukai.Statements.Notions	def	library	RelativeFM.Spaces.Statements.IsProperHom	-	-
 FourierMukai.Statements.Notions	def	library	RelativeFM.Spaces.Statements.IsQuasiAffineHom	-	-
@@ -945,6 +947,7 @@ StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.AffineLocal	def	i
 StacksFrontier.AlgebraicGeometry.Perfect.Morphism	constructor	interior	AlgebraicGeometry.Perfect.mk	-	read
 StacksFrontier.AlgebraicGeometry.Perfect.Morphism	inductive	interior	AlgebraicGeometry.Perfect	0687	listed
 StacksFrontier.AlgebraicGeometry.Perfect.SupportedClassicalGenerator	def	interface	Stacks.Duality.SupportedClassicalGenerator.perfectSupported	-	-
+StacksFrontier.AlgebraicGeometry.Properties.Regular	def	interface	AlgebraicGeometry.IsRegular	02IS	-
 StacksFrontier.AlgebraicGeometry.Size.Basic	def	interior	AlgebraicGeometry.Scheme.size	-	read
 StacksFrontier.AlgebraicGeometry.Spaces.Affine	def	interface	AlgebraicGeometry.Space.IsAffineSpace	-	listed
 StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedCoheratorGlobalSections	def	interior	AlgebraicGeometry.Space.modulesAbelianSmallEtale	-	-

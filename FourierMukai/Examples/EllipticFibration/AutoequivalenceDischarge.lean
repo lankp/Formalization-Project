@@ -86,7 +86,6 @@ theorem isEquivalenceOn_transformOver_diagIdeal_unconditional :
     (hsplit := Spaces.Elliptic.fieldPointSplit_of (affineEtaleVanishing B S hS)
       (fieldPointCoherentFree B S hS))
     (hU := pullUnitComp B S hS)
-    (hid := isFlatId B S hS)
     (tfae_descentAscent_unconditional B S hS) (ellipticFibreStatement B S hS)
 
 /-- **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), unconditional, for the ideal sheaf

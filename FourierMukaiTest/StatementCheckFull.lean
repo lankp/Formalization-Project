@@ -18,7 +18,6 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.SpacesVerified.tag06LT
 #check @RelativeFM.SpacesVerified.isQuasiCompactOfIsIso
 #check @RelativeFM.SpacesVerified.universallyClosedOfIsIso
-#check @RelativeFM.SpacesVerified.isFlatId
 #check @RelativeFM.SpacesVerified.affineQuasiSeparated
 #check @RelativeFM.SpacesVerified.setup_hypotheses_satisfiable_unconditional
 #check @RelativeFM.Spaces.Affine.exists_satisfiesPaperWA_dqcSupported
@@ -551,6 +550,7 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.Spaces.BaseChangeAdjoints.exists_adjunction_leftAdjointKernel
 #check @RelativeFM.Spaces.BaseChangeAdjoints.leftAdjointKernel_baseChange
 #check @RelativeFM.Spaces.BaseChangeAdjoints.isIso_relativeDualBaseChange
+#check @RelativeFM.Spaces.BaseChangeAdjoints.dbCoh_qcHom_upperTimes_structure
 open RelativeFM.Spaces.Elliptic in
 set_option pp.fullNames true in
 #check @isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibre
@@ -560,7 +560,6 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.SpacesVerified.tag06LT
 #print axioms RelativeFM.SpacesVerified.isQuasiCompactOfIsIso
 #print axioms RelativeFM.SpacesVerified.universallyClosedOfIsIso
-#print axioms RelativeFM.SpacesVerified.isFlatId
 #print axioms RelativeFM.SpacesVerified.affineQuasiSeparated
 #print axioms RelativeFM.SpacesVerified.setup_hypotheses_satisfiable_unconditional
 #print axioms RelativeFM.Spaces.Affine.exists_satisfiesPaperWA_dqcSupported
@@ -1093,6 +1092,7 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.exists_adjunction_leftAdjointKernel
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.leftAdjointKernel_baseChange
 #print axioms RelativeFM.Spaces.BaseChangeAdjoints.isIso_relativeDualBaseChange
+#print axioms RelativeFM.Spaces.BaseChangeAdjoints.dbCoh_qcHom_upperTimes_structure
 open RelativeFM.Spaces.Elliptic in
 #print axioms isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibre
 #print axioms RelativeFM.Spaces.LP26.satisfiesWA_of_qcqs

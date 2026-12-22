@@ -74,7 +74,7 @@ CLAUDE.md, verification step 5: every hypothesis-carrying notion the headline st
   `isNoetherianSpace_yonedaSpace_of_isEtale` and of the two `…_of_cover` lemmas are satisfiable.
 
 The inputs `Statements.Tag06LTInput`, `IsQuasiCompactOfIsIsoInput`,
-`UniversallyClosedOfIsIsoInput`, `IsFlatIdInput`, `AffineQuasiSeparatedInput`
+`UniversallyClosedOfIsIsoInput`, `AffineQuasiSeparatedInput`
 (`FourierMukai/Statements/Inputs.lean`) and
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero` are used only here.
 -/
@@ -109,23 +109,23 @@ theorem dbCohSupported_of_isZero {X : AlgebraicSpaces B S hS} {E : D B S hS X} (
 /-- **Non-vacuity of Lemma 6.10**: the six faces of the cube of identities of any algebraic
 space are tor-independent squares (identities are flat). -/
 theorem nonVacuity_isTorIndependentSquare_cube_faces_of_isFlatHom
-    (hfl : IsFlatIdInput B S hS) (X : AlgebraicSpaces B S hS) :
+    (X : AlgebraicSpaces B S hS) :
     IsTorIndependentSquare (pullback.fst (𝟙 X) (𝟙 X)) (pullback.snd (𝟙 X) (𝟙 X)) (𝟙 X) (𝟙 X) ∧
       IsTorIndependentSquare (cubeMap (𝟙 X) (𝟙 X) (𝟙 X))
         (pullback.fst (pullback.snd (𝟙 X) (𝟙 X)) (pullback.snd (𝟙 X) (𝟙 X)))
         (pullback.fst (𝟙 X) (𝟙 X)) (pullback.fst (𝟙 X) (𝟙 X)) :=
-  have h := isTorIndependentSquare_cube_faces_of_isFlatHom (isFlatHom_id B S hS hfl X)
-      (isFlatHom_id B S hS hfl X) (𝟙 X)
+  have h := isTorIndependentSquare_cube_faces_of_isFlatHom (Smooth.isFlatHom_id X)
+      (Smooth.isFlatHom_id X) (𝟙 X)
   ⟨h.1, h.2.2.2.2.1⟩
 
 section Base
 
 variable (B S hS)
 variable (h06LT : Tag06LTInput B S hS) (hqc : IsQuasiCompactOfIsIsoInput B S hS)
-  (huc : UniversallyClosedOfIsIsoInput B S hS) (hfl : IsFlatIdInput B S hS)
+  (huc : UniversallyClosedOfIsIsoInput B S hS)
   (hqs : AffineQuasiSeparatedInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
 
-include h06LT hqc huc hfl hqs in
+include h06LT hqc huc hqs in
 /-- **Non-vacuity of Proposition 6.8**: over an affine, locally Noetherian base scheme, the base
 space `S'` is Noetherian, `𝟙 S'` is proper, every zero kernel on `S' ×_{S'} S'` is in `D_qc`,
 pseudo-coherent and `p₁`-perfect, and zero objects lie in `D^b_coh(S')`. -/
@@ -136,11 +136,11 @@ theorem nonVacuity_isRelativelyPerfect_iff_transformOver_preserves_dbCoh [IsAffi
         Dqc _ K ∧ IsPseudoCoherent _ K ∧
           IsRelativelyPerfect (pullback.fst (𝟙 (baseSpace B S hS)) (𝟙 (baseSpace B S hS))) K) ∧
       ∀ A : D B S hS (baseSpace B S hS), IsZero A → DbCoh _ A :=
-  have h := setup_hypotheses_satisfiable B S hS h06LT hqc huc hfl hqs hZ
+  have h := setup_hypotheses_satisfiable B S hS h06LT hqc huc hqs hZ
   ⟨h.1, h.2.1, fun K hK => ⟨(h.2.2.2.2.2 K hK).1, (h.2.2.2.2.2 K hK).2.1,
     (h.2.2.2.2.2 K hK).2.2.2.1⟩, fun _ hA => DbCoh_of_isZero hA⟩
 
-include h06LT hqc huc hfl hqs in
+include h06LT hqc huc hqs in
 /-- **Non-vacuity of Lemma 6.12**: over an affine, locally Noetherian base scheme, `𝟙 S'` is a
 proper morphism to a Noetherian space, `Z = |S'|` is closed and zero objects lie in
 `D^b_{coh,Z}(S')`. -/
@@ -148,7 +148,7 @@ theorem nonVacuity_dbCohSupported_push_of_isProper [IsAffine S] [IsLocallyNoethe
     IsNoetherianSpace hZ (baseSpace B S hS) ∧ IsProperHom (𝟙 (baseSpace B S hS)) ∧
       @IsClosed (Pts (baseSpace B S hS)) (ptsTopology _) Set.univ ∧
       ∀ E : D B S hS (baseSpace B S hS), IsZero E → DbCohSupported _ Set.univ E :=
-  have h := setup_hypotheses_satisfiable B S hS h06LT hqc huc hfl hqs hZ
+  have h := setup_hypotheses_satisfiable B S hS h06LT hqc huc hqs hZ
   ⟨h.1, h.2.1, @isClosed_univ _ (ptsTopology _), fun _ hE => dbCohSupported_of_isZero hE⟩
 
 end Base
@@ -173,10 +173,10 @@ theorem nonVacuity_isRelPerfOver_and_isZero_fibreTransform_of_notMem
   exact Set.notMem_empty _
 
 /-- **A faithfully flat morphism exists**: the identity of an algebraic space is flat
-(`Statements.IsFlatIdInput`) and surjective on points. -/
-theorem nonVacuity_faithfullyFlat (hfl : IsFlatIdInput B S hS) (X : AlgebraicSpaces B S hS) :
+and surjective on points. -/
+theorem nonVacuity_faithfullyFlat (X : AlgebraicSpaces B S hS) :
     IsFlatHom (𝟙 X) ∧ IsSurjective B S hS (𝟙 X : X ⟶ X).hom := by
-  refine ⟨isFlatHom_id B S hS hfl X, ?_⟩
+  refine ⟨Smooth.isFlatHom_id X, ?_⟩
   change Function.Surjective (pointsMap B S hS X.1 (𝟙 X.1))
   rw [pointsMap_id]
   exact Function.surjective_id

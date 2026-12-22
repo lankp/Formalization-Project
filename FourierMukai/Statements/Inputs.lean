@@ -15,7 +15,7 @@ names.
 
 These inputs are used **only** in `FourierMukai/Statements/NonVacuity.lean`, to show that the
 hypotheses of the statements of `FourierMukai/Statements/Main.lean` (Noetherian base, proper flat
-structure morphisms) can be met; no statement depends on them.  All five AxiomMath modules lie
+structure morphisms) can be met; no statement depends on them.  All four AxiomMath modules lie
 in the import closure of `FourierMukaiFull` as merged (checked with
 `scripts/axiommath/closure.py`: no new AxiomMath module is needed to discharge them).
 
@@ -28,8 +28,6 @@ in the import closure of `FourierMukaiFull` as merged (checked with
 * `UniversallyClosedOfIsIsoInput` — AxiomMath declaration:
   `AlgebraicGeometry.Space.universallyClosed_of_isIso`; AxiomMath file:
   `Spaces/Support/SelfProduct.lean`
-* `IsFlatIdInput` — AxiomMath declaration: `AlgebraicGeometry.Space.isFlat_id`; AxiomMath file:
-  `Spaces/IdentityMorphismProperties.lean`
 * `AffineQuasiSeparatedInput` — Stacks: (03JX); AxiomMath declaration:
   `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_of_isAffineSpace`; AxiomMath file:
   `Spaces/FiniteTypeQuasicoherentSubobjectExtensionAffine.lean`
@@ -39,8 +37,6 @@ AxiomMath declaration carries no Stacks tag.)
 
 ## Main results
 
-* `RelativeFM.Spaces.Statements.isFlatHom_id`: an identity morphism of algebraic spaces is flat,
-  from `IsFlatIdInput`.
 * `RelativeFM.Spaces.Statements.isNoetherianSpace_baseSpace`: for an affine, locally Noetherian
   base scheme `S`, the base `S` is a Noetherian algebraic space, from
   `AffineQuasiSeparatedInput`.
@@ -75,17 +71,6 @@ verbatim. -/
 def UniversallyClosedOfIsIsoInput : Prop :=
   ∀ {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : F ⟶ G) [IsIso e],
     UniversallyClosed B S hS e
-
-/-- An identity morphism of algebraic spaces over `S` is flat.  AxiomMath:
-`AlgebraicGeometry.Space.isFlat_id` (`Spaces/IdentityMorphismProperties.lean`), verbatim. -/
-def IsFlatIdInput : Prop :=
-  ∀ {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (_hX : IsAlgebraicSpace B S hS X),
-    IsFlat B S hS (𝟙 X)
-
-/-- An identity morphism of algebraic spaces is **flat**, from `IsFlatIdInput`. -/
-theorem isFlatHom_id (hfl : IsFlatIdInput B S hS) (X : AlgebraicSpaces B S hS) :
-    IsFlatHom (𝟙 X) :=
-  hfl X.2
 
 /-- An affine algebraic space is quasi-separated (in the absolute sense, Stacks 03BS(3); its
 proof uses Stacks 03JX).  AxiomMath:

@@ -65,7 +65,7 @@ What separates the code from `AGENTS.md`, counted from the Lean sources of `Four
 | lines of the older layer | 5777 |
 | files outside it that import it | 10 |
 | modules `…Inputs.lean` and `…Discharge.lean` | 48 |
-| definitions `…Input`, `…Inputs` and `…Statement` | 41 |
+| definitions `…Input`, `…Inputs` and `…Statement` | 40 |
 | declarations `…_unconditional` | 113 |
 | `erw` | 27 |
 | `abbrev` | 218 |
@@ -85,4 +85,4 @@ The end-to-end verification of the whole tree is reported in [`VERIFICATION_RUN.
 
 ## Size and `sorry`s
 
-495 Lean modules, 106,467 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).
+495 Lean modules, 106,434 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).

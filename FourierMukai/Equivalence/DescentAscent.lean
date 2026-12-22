@@ -63,11 +63,9 @@ universe u
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 variable
-  (hfl : IsFlatIdInput B S hS)
-    (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
+  (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-include hfl in
 /-- **Theorem 10.13** (`thm:descent_ascent`), **(1) ⇔ (2), fully faithful case**: in Setup 2.20,
 for `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, `Φ_K` is
 fully faithful on `D^b_coh` iff `Φ_{L(t')^*K}` is, for every quasi-affine `t : T ⟶ S'` from a
@@ -84,10 +82,9 @@ theorem fFOrEquivOn_dbCoh_iff_forall_quasiAffine_fullyFaithful (hS' : IsNoetheri
       f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht hKq hKpc h1 h2 h,
     fun h => descent_dbCoh_quasiAffine_faithfullyFlat_fullyFaithful
       hZ f₁ f₂ (𝟙 S') hS' hS' hf₁ hfl₁ hf₂ hfl₂
-      (isQuasiAffineHom_id S') (isFlatHom_id B S hS hfl S') (Conservative.isSurjective_id S') hKq
+      (isQuasiAffineHom_id S') (Smooth.isFlatHom_id S') (Conservative.isSurjective_id S') hKq
       hKpc h1 h2 (h S' (𝟙 S') hS' (isQuasiAffineHom_id S'))⟩
 
-include hfl in
 /-- **Theorem 10.13** (`thm:descent_ascent`), **(1) ⇔ (2)**, for "fully faithful" (`equiv = false`)
 and "an equivalence" (`equiv = true`): the first two entries of the list of
 `Statements.DescentAscentTFAEStatement` are equivalent.  Corollary 9.4
@@ -106,7 +103,7 @@ theorem fFOrEquivOn_dbCoh_iff_forall_quasiAffine
       f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht K hKq hKpc h1 h2 equiv h,
     fun h => descent_dbCoh_quasiAffine_faithfullyFlat
       hZ f₁ f₂ (𝟙 S') hS' hS' hf₁ hfl₁ hf₂ hfl₂
-      (isQuasiAffineHom_id S') (isFlatHom_id B S hS hfl S') (Conservative.isSurjective_id S') K hKq
+      (isQuasiAffineHom_id S') (Smooth.isFlatHom_id S') (Conservative.isSurjective_id S') K hKq
       hKpc h1 h2 equiv (h S' (𝟙 S') hS' (isQuasiAffineHom_id S'))⟩
 
 /-- **Theorem 10.13** (`thm:descent_ascent`), **the step (4) ⇒ (3)**: in Setup 2.20, for
@@ -182,17 +179,16 @@ theorem fFOrEquivOn_dbCoh_fibreTransform_of_point_eq
     (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback
       (cubeMap f₁ f₂ y.hom) K hKpc) hKy₁ hKy₂ equiv h₂
 
-include hfl in
 /-- **Theorem 10.13** (`thm:descent_ascent`), as stated (`Statements.DescentAscentTFAEStatement`),
 for "fully faithful" and "an equivalence".  Corollary 9.4
 (`rightAdjointPreservesDbCoh_unconditional`) and
 `RelativeFM.Spaces.Properness.exists_representative_isFiniteTypeHom_of_isClosedPt` are used by
-name; the premise `hfl` is proved in `tfae_descentAscent_unconditional`. -/
+name. -/
 theorem tfae_descentAscent :
     DescentAscentTFAEStatement B S hS :=
   fun hZ _ _ _ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1 h2 equiv => by
     tfae_have 1 ↔ 2 := fFOrEquivOn_dbCoh_iff_forall_quasiAffine
-      hfl hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq
+      hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq
       hKpc h1 h2 equiv
     tfae_have 2 → 3 := fun h x _ _ => h x.space x.hom (isNoetherianSpace_space hZ x)
       (Points.Representative.isQuasiAffineHom_hom hS'.2.1 x)
@@ -211,7 +207,6 @@ theorem tfae_descentAscent :
         equiv y x hy hyf
     tfae_finish
 
-include hfl in
 /-- **Theorem 1.6** (`introthm:descent_ascent`), as stated
 (`Statements.DescentAscentClosedFibresTFAEStatement`):
 Theorem 10.13 without its item (2), for `K ∈ D^b_coh` (`tfae_descentAscent`).
@@ -220,7 +215,7 @@ theorem tfae_descentAscent_closedFibres :
     DescentAscentClosedFibresTFAEStatement B S hS :=
   fun hZ _ _ _ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK h1 h2 equiv => by
     have h := tfae_descentAscent
-      hfl hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK.1.2 hK.2 h1
+      hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK.1.2 hK.2 h1
       h2 equiv
     tfae_have 1 ↔ 2 := h.out 1 3
     tfae_have 1 ↔ 3 := h.out 1 4

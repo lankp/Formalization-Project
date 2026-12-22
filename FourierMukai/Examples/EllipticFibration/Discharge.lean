@@ -105,8 +105,7 @@ theorem isRelativelyPerfect_fst_snd_diagCone_of_qcqs (hZ : B.Contains (⊤_ Sche
 theorem nonempty_baseChangeKernel_diagCone_iso_unconditional (hf : IsProperHom f) (hfl : IsFlatHom
     f) :
     Nonempty (baseChangeKernel f f t (diagCone f) ≅ diagCone (pullback.snd f t)) :=
-  Elliptic.nonempty_baseChangeKernel_diagCone_iso f t (pullUnitComp B S hS)
-    (isFlatId B S hS) hf hfl
+  Elliptic.nonempty_baseChangeKernel_diagCone_iso f t (pullUnitComp B S hS) hf hfl
 
 /-- **Proposition 11.4** (`prop:derived_pullback_ideal_sheaf`), unconditional: let `X` be an
 algebraic space, `t : T ⟶ X` a morphism and `f : Y ⟶ X` a proper flat morphism of algebraic
@@ -119,7 +118,7 @@ with every input proved). -/
 theorem nonempty_baseChangeKernel_idealSheaf_iso_unconditional (hf : IsProperHom f) (hfl : IsFlatHom
     f) :
     Nonempty (baseChangeKernel f f t (idealSheaf f) ≅ idealSheaf (pullback.snd f t)) :=
-  Elliptic.nonempty_baseChangeKernel_idealSheaf_iso (pullUnitComp B S hS)
-    (isFlatId B S hS) f t hf hfl
+  Elliptic.nonempty_baseChangeKernel_idealSheaf_iso (pullUnitComp B S hS) f t hf
+    hfl
 
 end RelativeFM.SpacesVerified

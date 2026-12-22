@@ -157,7 +157,6 @@ are used by name. -/
 theorem tfae_descentAscent_unconditional :
     DescentAscentTFAEStatement B S hS :=
   DescentAscent.tfae_descentAscent
-    (hfl := isFlatId B S hS)
 
 /-- **Theorem 1.6** (`introthm:descent_ascent`), unconditional:
 `DescentAscent.tfae_descentAscent_closedFibres`
@@ -166,7 +165,6 @@ with every premise and input proved. -/
 theorem tfae_descentAscent_closedFibres_unconditional :
     DescentAscentClosedFibresTFAEStatement B S hS :=
   DescentAscent.tfae_descentAscent_closedFibres
-    (hfl := isFlatId B S hS)
 
 /-- **Corollary 12.4** (`cor:deform`), unconditional:
 `Openness.preimage_fmLocus_eq_and_preimage_FMLocus_eq_of_representativeIndependence` with Lemma 12.2

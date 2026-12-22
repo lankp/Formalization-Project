@@ -101,8 +101,7 @@ theorem fFOrEquivOn_dbCoh_iff_forall_quasiAffine_unconditional
       ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
         IsQuasiAffineHom t → FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K) :=
   Spaces.DescentAscent.fFOrEquivOn_dbCoh_iff_forall_quasiAffine
-    (hfl := isFlatId B S
-        hS) (hZ := hZ) (f₁ := f₁)
+    (hZ := hZ) (f₁ := f₁)
     (f₂ := f₂) hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1
         h2 equiv
 

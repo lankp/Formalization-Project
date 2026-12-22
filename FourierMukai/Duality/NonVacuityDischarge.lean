@@ -172,7 +172,7 @@ theorem isIso_upperTimesBaseChange_app_nonVacuity (hZ : B.Contains (⊤_ Scheme.
     rw [hid]; exact IsPullback.of_id_fst
   have hf := isNoethSepFpHom_id hZ (isQuasiCompactOfIsIso B S hS) hN
   have hv : IsFlat B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom := by
-    rw [hid]; exact isFlatId B S hS (baseSpace B S hS).2
+    rw [hid]; exact isFlat_id B S hS (baseSpace B S hS).2
   have hp : IsProperHom (𝟙 (baseSpace B S hS)) :=
     isProperHom_id B S hS (tag06LT B S hS) (isQuasiCompactOfIsIso B S hS)
       (universallyClosedOfIsIso B S hS) _
@@ -204,7 +204,7 @@ theorem upperTimesBaseChange_open_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
       (𝟙 (baseSpace B S hS)) := IsPullback.of_id_fst
   have hf := isNoethSepFpHom_id hZ (isQuasiCompactOfIsIso B S hS) hN
   have hv : IsFlat B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ baseSpace B S hS).hom :=
-    isFlatId B S hS (baseSpace B S hS).2
+    isFlat_id B S hS (baseSpace B S hS).2
   have hp : IsProperHom (𝟙 (baseSpace B S hS)) :=
     isProperHom_id B S hS (tag06LT B S hS) (isQuasiCompactOfIsIso B S hS)
       (universallyClosedOfIsIso B S hS) _
@@ -241,7 +241,7 @@ theorem upperTimesBaseChange_open_perfect_nonVacuity (hZ : B.Contains (⊤_ Sche
   obtain ⟨sq, hg, -, -, hv, hp, hN, hoi, hqc, -, -⟩ := upperTimesBaseChange_open_nonVacuity B S hS
       hZ
   have hperf : Space.IsPerfect B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ _).hom :=
-    isPerfect_of_isFlat_of_isLocallyOfFinitePresentation _ (isFlatId B S hS (baseSpace B S hS).2)
+    isPerfect_of_isFlat_of_isLocallyOfFinitePresentation _ (isFlat_id B S hS (baseSpace B S hS).2)
       (isLocallyOfFinitePresentation_id B S hS (baseSpace B S hS).2)
   exact ⟨sq, hg, hN, hv, hp, hoi, hqc, hperf, fun E =>
     isIso_upperTimesBaseChange_app_of_isOpenImmersion_of_isPerfect hZ sq hg hp hN hN hN hoi hqc hv
@@ -332,7 +332,7 @@ theorem upperTimesBaseChange_etale_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})
     rw [hid]; exact IsPullback.of_id_fst
   have hf := isNoethSepFpHom_id hZ (isQuasiCompactOfIsIso B S hS) hN
   have hv : IsFlat B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom := by
-    rw [hid]; exact isFlatId B S hS (baseSpace B S hS).2
+    rw [hid]; exact isFlat_id B S hS (baseSpace B S hS).2
   have hét : IsEtale B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom := by
     rw [hid]
     exact isEtale_of_isOpenImmersion B S hS (LP26.isOpenImmersion_id (baseSpace B S hS))
@@ -367,7 +367,7 @@ theorem upperTimesBaseChange_etale_perfect_nonVacuity (hZ : B.Contains (⊤_ Sch
           IsIso ((upperTimesBaseChange sq hg hN.1 hN.2.1 hv).app E) := by
   obtain ⟨sq, hg, hN, hv, hp, hét, hqa, -, -⟩ := upperTimesBaseChange_etale_nonVacuity B S hS hZ
   have hperf : Space.IsPerfect B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ _).hom :=
-    isPerfect_of_isFlat_of_isLocallyOfFinitePresentation _ (isFlatId B S hS (baseSpace B S hS).2)
+    isPerfect_of_isFlat_of_isLocallyOfFinitePresentation _ (isFlat_id B S hS (baseSpace B S hS).2)
       (isLocallyOfFinitePresentation_id B S hS (baseSpace B S hS).2)
   exact ⟨sq, hg, hN, hv, hp, hperf, hét, hqa, fun E =>
     isIso_upperTimesBaseChange_app_of_isEtale_of_isPerfect hZ sq hg hp hperf hN hN hN hét hqa hv E⟩

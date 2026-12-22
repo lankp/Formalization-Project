@@ -6,8 +6,6 @@ RelativeFM.SpacesVerified.isQuasiCompactOfIsIso : ∀ (B : AlgebraicGeometry.Big
   (hS : B.Contains S), RelativeFM.Spaces.Statements.IsQuasiCompactOfIsIsoInput B S hS
 RelativeFM.SpacesVerified.universallyClosedOfIsIso : ∀ (B : AlgebraicGeometry.BigFppfSite)
   (S : AlgebraicGeometry.Scheme) (hS : B.Contains S), RelativeFM.Spaces.Statements.UniversallyClosedOfIsIsoInput B S hS
-RelativeFM.SpacesVerified.isFlatId : ∀ (B : AlgebraicGeometry.BigFppfSite) (S : AlgebraicGeometry.Scheme)
-  (hS : B.Contains S), RelativeFM.Spaces.Statements.IsFlatIdInput B S hS
 RelativeFM.SpacesVerified.affineQuasiSeparated : ∀ (B : AlgebraicGeometry.BigFppfSite) (S : AlgebraicGeometry.Scheme)
   (hS : B.Contains S), RelativeFM.Spaces.Statements.AffineQuasiSeparatedInput B S hS
 RelativeFM.SpacesVerified.setup_hypotheses_satisfiable_unconditional : ∀ (B : AlgebraicGeometry.BigFppfSite)
@@ -6467,15 +6465,30 @@ RelativeFM.SpacesVerified.isRelativelyPerfect_of_isQuasiPerfect : ∀ (B : Algeb
             RelativeFM.Spaces.DbCoh Y.obj E.obj →
               RelativeFM.Spaces.IsRelativelyPerfect f.hom E.obj →
                 CategoryTheory.IsIso (RelativeFM.Spaces.BaseChangeAdjoints.relativeDualBaseChange sq hθ adjY adjY' E)
+@RelativeFM.Spaces.BaseChangeAdjoints.dbCoh_qcHom_upperTimes_structure : ∀ {B : AlgebraicGeometry.BigFppfSite}
+  {S : AlgebraicGeometry.Scheme} {hS : B.Contains S},
+  RelativeFM.Spaces.QuasiPerfect.Tag0GFIInput B S hS →
+    ∀ {hZ : B.Contains (⊤_ AlgebraicGeometry.Scheme)} {W X : AlgebraicGeometry.AlgebraicSpaces B S hS} (p : W ⟶ X),
+      RelativeFM.Spaces.Statements.IsNoetherianSpace hZ X →
+        RelativeFM.Spaces.Statements.IsNoetherianSpace hZ W →
+          RelativeFM.Spaces.Statements.IsProperHom p →
+            ∀ (hp : RelativeFM.Spaces.Duality.IsQcqsHom hZ p)
+              {Q : CategoryTheory.Functor (RelativeFM.Spaces.D B S hS W) (RelativeFM.Spaces.Dqc W).FullSubcategory}
+              (adjW : (RelativeFM.Spaces.Dqc W).ι ⊣ Q) (E : (RelativeFM.Spaces.Dqc W).FullSubcategory),
+              RelativeFM.Spaces.IsPseudoCoherent W E.obj →
+                RelativeFM.Spaces.IsRelativelyPerfect p E.obj →
+                  RelativeFM.Spaces.DbCoh W
+                    ((RelativeFM.Spaces.qcHom adjW E).obj
+                        ((RelativeFM.Spaces.Duality.upperTimes p hp).obj
+                          (RelativeFM.Spaces.QuasiPerfectRest.structureQcObj X))).obj
 @RelativeFM.Spaces.Elliptic.isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibre : ∀
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S},
   RelativeFM.Spaces.Elliptic.FieldPointExtStatement B S hS →
     RelativeFM.Spaces.Elliptic.FieldPointSplitStatement B S hS →
       RelativeFM.Spaces.Elliptic.PullUnitCompInput B S hS →
-        RelativeFM.Spaces.Statements.IsFlatIdInput B S hS →
-          RelativeFM.Spaces.Statements.DescentAscentTFAEStatement B S hS →
-            RelativeFM.Spaces.Elliptic.EllipticFibreStatement B S hS →
-              RelativeFM.Spaces.Statements.EllipticFibrationAutoequivalenceStatement B S hS
+        RelativeFM.Spaces.Statements.DescentAscentTFAEStatement B S hS →
+          RelativeFM.Spaces.Elliptic.EllipticFibreStatement B S hS →
+            RelativeFM.Spaces.Statements.EllipticFibrationAutoequivalenceStatement B S hS
 @RelativeFM.Spaces.LP26.satisfiesWA_of_qcqs : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S}
   [inst :
@@ -6501,7 +6514,6 @@ RelativeFM.SpacesVerified.isRelativelyPerfect_of_isQuasiPerfect : ∀ (B : Algeb
 'RelativeFM.SpacesVerified.tag06LT' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RelativeFM.SpacesVerified.isQuasiCompactOfIsIso' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RelativeFM.SpacesVerified.universallyClosedOfIsIso' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.SpacesVerified.isFlatId' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RelativeFM.SpacesVerified.affineQuasiSeparated' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RelativeFM.SpacesVerified.setup_hypotheses_satisfiable_unconditional' depends on axioms: [propext,
  Classical.choice,
@@ -7795,6 +7807,9 @@ RelativeFM.SpacesVerified.isRelativelyPerfect_of_isQuasiPerfect : ∀ (B : Algeb
  Classical.choice,
  Quot.sound]
 'RelativeFM.Spaces.BaseChangeAdjoints.isIso_relativeDualBaseChange' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RelativeFM.Spaces.BaseChangeAdjoints.dbCoh_qcHom_upperTimes_structure' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 'RelativeFM.Spaces.Elliptic.isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibre' depends on axioms: [propext,

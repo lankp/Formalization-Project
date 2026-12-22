@@ -270,9 +270,8 @@ theorem sphericalFibreTwist_of : SphericalFibreTwistStatement B S hS := by
       (isNoetherianSpace_space hZ x) hπ hfl hs (hext x) (hsplit hZ x))
 
 variable (hU : PullUnitCompInput B S hS)
-  (hid : IsFlatIdInput B S hS)
 
-include hext hsplit hU hid in
+include hext hsplit hU in
 /-- **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), as stated
 (`Statements.EllipticFibrationAutoequivalenceStatement`): for an elliptic `X`-fibration `f : Y ⟶ X`,
 `Φ_{𝓘_{Δ_f}}` induces an autoequivalence of `D^b_coh(Y)`.
@@ -305,7 +304,7 @@ theorem isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibr
     true
   refine (h.out 1 4).2 fun p hp => ?_
   obtain ⟨x, C, e, hx, hs⟩ := hfib hZ f hf p hp
-  obtain ⟨κ⟩ := nonempty_baseChangeKernel_diagIdeal_iso f x.hom hU hid hf.isProper hfl
+  obtain ⟨κ⟩ := nonempty_baseChangeKernel_diagIdeal_iso f x.hom hU hf.isProper hfl
   -- the fibre `C ⟶ Spec k` is the base change of `f`: proper and flat
   have sq : IsPullback (e.hom ≫ pullback.fst f x.hom) (e.hom ≫ pullback.snd f x.hom) f x.hom :=
     IsPullback.of_iso (IsPullback.of_hasPullback f x.hom) e.symm (Iso.refl _) (Iso.refl _)

@@ -88,14 +88,14 @@ for `f` and for `f'` (proper by base change).  This is the statement as printed.
 @[paper GL26 "prop:derived_pullback_ideal_sheaf"]
 theorem nonempty_baseChangeKernel_idealSheaf_iso
     (hU : PullUnitCompInput B S hS)
-    (hid : IsFlatIdInput B S hS) {X Y T : AlgebraicSpaces B S hS} (f : Y ⟶ X) (t : T ⟶ X)
+    {X Y T : AlgebraicSpaces B S hS} (f : Y ⟶ X) (t : T ⟶ X)
     (hf : IsProperHom f) (hfl : IsFlatHom f) :
     Nonempty (baseChangeKernel f f t (idealSheaf f) ≅ idealSheaf (pullback.snd f t)) := by
   have hf' : IsProperHom (pullback.snd f t) :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback (IsPullback.of_hasPullback f t) hf
   obtain ⟨e⟩ := nonempty_diagIdeal_iso f hf
   obtain ⟨e'⟩ := nonempty_diagIdeal_iso (pullback.snd f t) hf'
-  obtain ⟨κ⟩ := nonempty_baseChangeKernel_diagIdeal_iso f t hU hid hf hfl
+  obtain ⟨κ⟩ := nonempty_baseChangeKernel_diagIdeal_iso f t hU hf hfl
   exact ⟨(pull (cubeMap f f t)).mapIso e.symm ≪≫ κ ≪≫ e'⟩
 
 /-- **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`) for the ideal sheaf: if

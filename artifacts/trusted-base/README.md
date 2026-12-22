@@ -41,19 +41,19 @@ rules.
 
 ## The whole library
 
-The same audit with `import FourierMukaiFull` added, run in the full AxiomMath build, has the 484
+The same audit with `import FourierMukaiFull` added, run in the full AxiomMath build, has the 488
 tagged declarations of the three roots as roots; its list is
 [`trusted-base-full.tsv`](trusted-base-full.tsv).
 
 | constants | all | with a row in `AXIOMMATH_MAP.md` or `AXIOMMATH_TAGS.md` | with a row in `INTERIOR.md` | no row | with a Stacks tag |
 |---|---|---|---|---|---|
-| the library's | 594 | | | | |
-| AxiomMath's, on the interface | 176 | 165 | 2 | 9 | 53 |
+| the library's | 596 | | | | |
+| AxiomMath's, on the interface | 177 | 165 | 2 | 10 | 54 |
 | AxiomMath's, in the interior | 1 113 | 106 | 945 | 62 | 100 |
 
-* All 1 289 AxiomMath constants are in `StacksFrontier`, none in `StacksCore`: 1 192 definitions,
+* All 1 290 AxiomMath constants are in `StacksFrontier`, none in `StacksCore`: 1 193 definitions,
   47 inductive types with their 47 constructors, 3 opaque constants; no axiom.
-* The library's 594 constants include 17 propositions `…Input` and `…Statement`.
+* The library's 596 constants include 16 propositions `…Input` and `…Statement`.
 * [`INTERIOR.md`](INTERIOR.md) reads 947 constants from their bodies, in 918 rows, all *as
   stated*.  Among them are the three derived-tensor-product structures, each a derived functor
   with its comparison map and its compatibility with shifts, tied to the shift of the total
@@ -61,7 +61,7 @@ tagged declarations of the three roots as roots; its list is
   comparison map, which carries the constraints built from it and commutes with the shifts.  The
   four rows of part B′ built from a datum are stated relative to it, and the library uses only
   the canonical datum.
-* 71 AxiomMath constants have no row yet (marked `-` in `trusted-base-full.tsv`), 9 on the
+* 72 AxiomMath constants have no row yet (marked `-` in `trusted-base-full.tsv`), 10 on the
   interface and 62 in the interior: the supported and quasi-coherent derived categories of
   `Stacks.Duality`, the derived category of the small étale site and its trace maps, the
   K-flat derived bifunctors (`CochainComplex.KFlatBifunctor`, `CochainComplex.DerivedTensor`),

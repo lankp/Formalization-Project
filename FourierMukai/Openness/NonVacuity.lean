@@ -121,9 +121,8 @@ theorem fFOrEquivOn_fibreTransform_iff_of_point_eq_nonVacuity {S' Y₁ Y₂ : Al
 
 /-- **Non-vacuity of Proposition 10.11 (1)**: an identity morphism is quasi-affine, flat and
 surjective. -/
-theorem descent_dbCoh_quasiAffine_faithfullyFlat_nonVacuity (hfl : IsFlatIdInput B S hS)
-    (X : AlgebraicSpaces B S hS) :
+theorem descent_dbCoh_quasiAffine_faithfullyFlat_nonVacuity (X : AlgebraicSpaces B S hS) :
     IsQuasiAffineHom (𝟙 X) ∧ IsFlatHom (𝟙 X) ∧ IsSurjective B S hS (𝟙 X : X ⟶ X).hom :=
-  ⟨isQuasiAffineHom_id X, nonVacuity_faithfullyFlat hfl X⟩
+  ⟨isQuasiAffineHom_id X, nonVacuity_faithfullyFlat X⟩
 
 end RelativeFM.Spaces.Openness

@@ -226,7 +226,7 @@ object is pseudo-coherent and lies in `D^+_qc(X)`; coherators exist on affine sp
 theorem isIso_qcHomPullbackMap_of_isPseudoCoherent_unconditional_nonVacuity (X : AlgebraicSpaces B S
     hS) :
     HasFiniteTorDimension (𝟙 X) ∧ IsPseudoCoherent X (zeroQc X).obj ∧ DplusQc X (zeroQc X).obj :=
-  ⟨HasFiniteTorDimension.of_isFlat (isFlatId B S hS X.2),
+  ⟨HasFiniteTorDimension.of_isFlat (isFlat_id B S hS X.2),
     IsPseudoCoherent_of_isZero (isZero_zero _), DplusQc_of_isZero (isZero_zero _)⟩
 
 end Lemma216
