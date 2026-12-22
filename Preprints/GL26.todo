@@ -142,6 +142,7 @@ lem:tor-independence_pastes	after stage 4	Lemma 7.21: tagged in Mates
 lem:upper_star_upper_cross_pastes_horizontally	after stage 4	Lemma 7.21: tagged in Mates
 rem:hor_pasting_beta1	after stage 4	Remark 7.22: tagged in Mates (with Lemma 7.21)
 rem_hor_pasting_beta2_dqc	after stage 4	Remark 7.22 (2) on D_qc, tagged in Mates (beta_horiz_comp_qc); the abstract form is stated
+rem_abstract_nonsense_for_base_change1_adj_cat	definition	Remark 7.23 (1): PullPushData.equivPseudofunctor, the bijection with the pseudofunctors into Adj Cat
 rem:abstract_nonsense_for_base_change2	definition	Remark 7.23 (2): the structure AdjointTriple
 rem:abstract_nonsense_for_base_change4	definition	Remark 7.23 (4): AdjointTriple.dual
 rem:abstract_nonsense_for_base_change6	after stage 4	Remark 7.23 (6): AdjointTriple.dual_theta, dual_xi, dual_beta, stated once PullPushData and θ, ξ, β are in Defs.lean

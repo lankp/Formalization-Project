@@ -492,6 +492,7 @@ warning:module-system-import	FourierMukai/CategoricalPreliminaries/CellApproxima
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/CompactObjects.lean	6
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Coproduct.lean	2
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Defs.lean	11
+warning:module-system-import	FourierMukai/CategoricalPreliminaries/Mates/AdjPseudofunctor.lean	1
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnits.lean	6
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnitsBicategory.lean	1
 warning:module-system-import	FourierMukai/CategoricalPreliminaries/Mates/BaseChange.lean	1
@@ -531,6 +532,9 @@ warning:module-system-import	FourierMukai/ForMathlib/Analysis/PolynomialGrowth.l
 warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Adjunction/FullyFaithful.lean	1
 warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Adjunction/Mates.lean	1
 warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Adjunction/Opposites.lean	2
+warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Bicategory/Adjunction/Adj.lean	1
+warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Bicategory/Functor/LocallyDiscrete.lean	1
+warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Bicategory/Strict/Pseudofunctor.lean	1
 warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Linear/ExtGrowth.lean	5
 warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/ObjectProperty/Equivalence.lean	2
 warning:module-system-import	FourierMukai/ForMathlib/LinearAlgebra/SymmetricAlgebra/Commute.lean	2
@@ -593,3 +597,4 @@ warning:module-system-import	FourierMukai/WeakApproximability/Recollement.lean	1
 warning:module-system-import	FourierMukai/WeakApproximability/SmallModel.lean	4
 warning:module-system-import	FourierMukai/WeakApproximability/SumUniverseTransport.lean	2
 warning:module-system-import	FourierMukai/WeakApproximability/TStructureExt.lean	2
+warning:module-system-import	FourierMukaiTest/AdjPseudofunctorSchemes.lean	1

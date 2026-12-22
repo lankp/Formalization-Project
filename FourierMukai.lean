@@ -12,6 +12,7 @@ import FourierMukai.CategoricalPreliminaries.CompactObjects
 import FourierMukai.CategoricalPreliminaries.CompactnessRefutation
 import FourierMukai.CategoricalPreliminaries.Coproduct
 import FourierMukai.CategoricalPreliminaries.EssentiallyDense
+import FourierMukai.CategoricalPreliminaries.Mates.AdjPseudofunctor
 import FourierMukai.CategoricalPreliminaries.Mates.AdjointEquivalenceBicategory
 import FourierMukai.CategoricalPreliminaries.Mates.AdjointTriple
 import FourierMukai.CategoricalPreliminaries.Mates.AdjointTripleExtension
@@ -50,6 +51,9 @@ import FourierMukai.ForMathlib.Analysis.PolynomialGrowth
 import FourierMukai.ForMathlib.CategoryTheory.Adjunction.FullyFaithful
 import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Mates
 import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Opposites
+import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Adjunction.Adj
+import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Strict.Pseudofunctor
 import FourierMukai.ForMathlib.CategoryTheory.Linear.ExtGrowth
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Equivalence
 import FourierMukai.ForMathlib.LinearAlgebra.SymmetricAlgebra.Commute

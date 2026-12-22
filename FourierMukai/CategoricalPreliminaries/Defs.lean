@@ -744,7 +744,8 @@ This is **Remark 7.23 (1)** (`rem:abstract_nonsense_for_base_change1`): an adjoi
 pseudofunctors `(^*, _*)` on `S` in the sense of [Lipman, (3.6.7) (d)].  Mathlib's form of such a
 pair is a pseudofunctor `LocallyDiscrete Sᵒᵖ ⥤ᵖ Adj Cat` into the bicategory of adjunctions, in
 which the conjugacy (iii) is part of the 2-morphisms; this structure is used instead for the
-reason above.  The sentence of the remark on (iii) is `PullPushData.tfae_conj`.
+reason above, and `PullPushData.equivPseudofunctor` is the bijection between the two.  The
+sentence of the remark on (iii) is `PullPushData.tfae_conj`.
 
 Source statement: "A pair $(^{\ast},\, _{\ast})$ with $^{\ast}$ and $_{\ast}$ respectively a
 contravariant and covariant pseudofunctor on $\mathbf{S}$ is said to be adjoint if

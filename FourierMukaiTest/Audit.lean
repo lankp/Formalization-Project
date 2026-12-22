@@ -92,6 +92,37 @@ open RelativeFM
 #print axioms RelativeFM.BaseChangeMates.AdjointTriple.dual_beta
 #print axioms RelativeFM.BaseChangeMates.AdjointTriple.isIso_dual_theta_iff
 #print axioms RelativeFM.BaseChangeMates.constAdjointTriple
+-- GL26 Remark 7.23 (1), (2), the pseudofunctors into `Adj Cat` (`…/Mates/AdjPseudofunctor.lean`,
+-- `ForMathlib/CategoryTheory/Bicategory/`):
+#print axioms CategoryTheory.Bicategory.Adj.eqToHom_τl
+#print axioms CategoryTheory.Bicategory.Adj.eqToHom_τr
+#print axioms CategoryTheory.PrelaxFunctor.map₂_associator_hom_eq_eqToHom
+#print axioms CategoryTheory.PrelaxFunctor.map₂_associator_inv_eq_eqToHom
+#print axioms CategoryTheory.PrelaxFunctor.map₂_leftUnitor_hom_eq_eqToHom
+#print axioms CategoryTheory.PrelaxFunctor.map₂_leftUnitor_inv_eq_eqToHom
+#print axioms CategoryTheory.PrelaxFunctor.map₂_rightUnitor_hom_eq_eqToHom
+#print axioms CategoryTheory.PrelaxFunctor.map₂_rightUnitor_inv_eq_eqToHom
+#print axioms CategoryTheory.PrelaxFunctor.map₂_eq_eqToHom
+#print axioms CategoryTheory.Pseudofunctor.mapComp_assoc_eq_eqToHom
+#print axioms CategoryTheory.Pseudofunctor.mapComp_id_left_eq_eqToHom
+#print axioms CategoryTheory.Pseudofunctor.mapComp_id_right_eq_eqToHom
+#print axioms CategoryTheory.Pseudofunctor.pseudofunctorOfIsLocallyDiscrete_eq
+#print axioms CategoryTheory.Pseudofunctor.mkPseudofunctor_eq
+#print axioms RelativeFM.BaseChangeMates.PullPushData.toPseudofunctor
+#print axioms RelativeFM.BaseChangeMates.PullPushData.ofPseudofunctor
+#print axioms RelativeFM.BaseChangeMates.PullPushData.ofPseudofunctor_toPseudofunctor
+#print axioms RelativeFM.BaseChangeMates.PullPushData.toPseudofunctor_ofPseudofunctor
+#print axioms RelativeFM.BaseChangeMates.PullPushData.equivPseudofunctor
+#print axioms RelativeFM.BaseChangeMates.AdjointTriple.pushCrossPseudofunctor
+-- Non-vacuity: the pseudofunctors of the constant adjoint pair and of the constant adjoint triple.
+example (S : Type) [CategoryTheory.Category.{0} S] (C : Type) [CategoryTheory.Category.{0} C] :
+    CategoryTheory.Pseudofunctor (CategoryTheory.LocallyDiscrete Sᵒᵖ)
+      (CategoryTheory.Bicategory.Adj CategoryTheory.Cat.{0, 0}) :=
+  (RelativeFM.BaseChangeMates.constPullPushData S C).toPseudofunctor
+example (S : Type) [CategoryTheory.Category.{0} S] (C : Type) [CategoryTheory.Category.{0} C] :
+    CategoryTheory.Pseudofunctor (CategoryTheory.LocallyDiscrete S)
+      (CategoryTheory.Bicategory.Adj CategoryTheory.Cat.{0, 0}) :=
+  (RelativeFM.BaseChangeMates.constAdjointTriple S C).pushCrossPseudofunctor
 -- GL26 Remark 7.23 (3), existence and uniqueness (`…/Mates/AdjointTripleExtension.lean`):
 #print axioms RelativeFM.BaseChangeMates.PullPushData.pull_assoc_of_push_assoc
 #print axioms RelativeFM.BaseChangeMates.PullPushData.pull_id_comp_of_push_id_comp

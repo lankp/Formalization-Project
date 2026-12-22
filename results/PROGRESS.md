@@ -75,7 +75,7 @@ What separates the code from `AGENTS.md`, counted from the Lean sources of `Four
 | `scripts/gates-baseline.txt`: `maxHeartbeats` (files, findings) | 10, 20 |
 | `scripts/gates-baseline.txt`: `module-docstring` (files, findings) | 7, 7 |
 | `scripts/gates-baseline.txt`: `warning:linter.unusedVariables` (files, findings) | 2, 2 |
-| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 107, 253 |
+| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 112, 258 |
 | `scripts/nolints.json`: findings of `runLinter` | 63 |
 | `scripts/nolints-style.txt`: exceptions of `lint-style` | 37 |
 
@@ -85,4 +85,4 @@ The end-to-end verification of the whole tree is reported in [`VERIFICATION_RUN.
 
 ## Size and `sorry`s
 
-503 Lean modules, 107,302 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).
+507 Lean modules, 107,744 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).

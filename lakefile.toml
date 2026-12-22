@@ -54,10 +54,11 @@ name = "FourierMukaiSpaces"
 name = "FourierMukaiFull"
 
 # Statement checks, axiom audits and tag listings, run by `scripts/`.  The default build
-# elaborates the statement check of `FourierMukai`; the others are built or run by name.
+# elaborates the statement check of `FourierMukai` and the non-vacuity examples that need
+# Mathlib modules the library does not import; the others are built or run by name.
 [[lean_lib]]
 name = "FourierMukaiTest"
-globs = ["FourierMukaiTest.StatementCheck"]
+globs = ["FourierMukaiTest.StatementCheck", "FourierMukaiTest.AdjPseudofunctorSchemes"]
 
 # The numbered results of each preprint, stated with `sorry` against the `Defs.lean` files:
 # the challenges of Lake's comparator (`comparator/<KEY>.json`).  Not a default target.  The
