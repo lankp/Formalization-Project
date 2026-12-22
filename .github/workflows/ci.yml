@@ -50,6 +50,9 @@ permissions:
 jobs:
   build-and-check:
     name: Build and statement check
+    # The build runs in the public repository only, where Actions are free; elsewhere the job is
+    # skipped, which a required check counts as passed.
+    if: github.repository == 'lankp/Formalization-Project'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -150,3 +153,4 @@ jobs:
           path: .scratch/verify-all/
           if-no-files-found: ignore
           retention-days: 7
+
