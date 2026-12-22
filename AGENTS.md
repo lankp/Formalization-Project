@@ -17,10 +17,12 @@ the wrong strategy.
 
 **The proofs are the manuscripts' proofs.**  The Lean proof of a result follows the printed
 proof: the same steps, in the same order of ideas, through the same intermediate statements and
-cited results.  Another route is taken only where the printed proof is incorrect or has a gap;
-the step is then put to the maintainer as a precise question (principle 3) before the proof
-departs from the print, and the docstring says where it departs and why.  Convenience, length
-and what the libraries happen to contain are no reasons.
+cited results.  A step that is unclear is put to the maintainer as a precise question
+(principle 3); convenience and length are no reasons for another route.
+
+**A step the libraries have is not proved again.**  Where a printed step, or a result the print
+cites, is a theorem of Mathlib or AxiomMath, the Lean proof uses that theorem by its name; the
+docstring names it.
 
 1. **Waves target direct tasks.**  A task is a named list of results or directories with the
    files it may touch; its brief fixes the exact target statements and what counts as done.  No
@@ -298,7 +300,7 @@ which the module-system pass removes.  When every baseline is empty, every libra
 - **Repositories.**  Work happens in the private working repository, which holds the history and
   `coordination/`.  The public `lankp/Formalization-Project` receives verified states of `main`
   without `coordination/`, published by the orchestrator; nothing else is pushed there, and no
-  work is based on it.
+  work is based on it.  `coordination/WORKERS.md` says what is never published.
 - **Branches.**  Work reaches `main` through a pull request whose CI passes; only the
   orchestrator merges, after the seven steps on the merged tree.  Workers use the slots
   `worker/1` … `worker/16` and touch only the files their brief names.
