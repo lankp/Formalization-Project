@@ -126,37 +126,73 @@ variable [HasZeroObject C] [HasShift C ℤ]
 
 variable (H : C) (a b : ℤ)
 
-/-- **Lemma 3.1(1)** (`lem:closures1`), coproduct part. -/
+/-- **Lemma 3.1(1)** (`lem:closures1`), coproduct part.
+
+Source statement: Let $\mathcal{T}$ and $\mathcal{T}^\prime$ be triangulated categories which admit
+small coproducts. Choose $H\in \mathcal{T}$ and integers $a\leq b$. […] $\overline{\langle
+H\rangle}^{[a,b]}$ is closed under small coproducts, extensions, and direct summands; in fact, it is
+the smallest strictly full subcategory of $\mathcal{T}$ closed under these operations that contains
+$H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(coproducts)"]
 theorem envelope_isClosedUnderColimitsOfShape_discrete [HasCoproducts.{v} C] (J : Type v) :
     (envelope H a b).IsClosedUnderColimitsOfShape (Discrete J) := by
   unfold envelope
   infer_instance
 
-/-- **Lemma 3.1(1)** (`lem:closures1`), extension part. -/
+/-- **Lemma 3.1(1)** (`lem:closures1`), extension part.
+
+Source statement: Let $\mathcal{T}$ and $\mathcal{T}^\prime$ be triangulated categories which admit
+small coproducts. Choose $H\in \mathcal{T}$ and integers $a\leq b$. […] $\overline{\langle
+H\rangle}^{[a,b]}$ is closed under small coproducts, extensions, and direct summands; in fact, it is
+the smallest strictly full subcategory of $\mathcal{T}$ closed under these operations that contains
+$H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(extensions)"]
 theorem envelope_isTriangulatedClosed₂ : (envelope H a b).IsTriangulatedClosed₂ := by
   unfold envelope
   infer_instance
 
-/-- **Lemma 3.1(1)** (`lem:closures1`), direct-summand part. -/
+/-- **Lemma 3.1(1)** (`lem:closures1`), direct-summand part.
+
+Source statement: Let $\mathcal{T}$ and $\mathcal{T}^\prime$ be triangulated categories which admit
+small coproducts. Choose $H\in \mathcal{T}$ and integers $a\leq b$. […] $\overline{\langle
+H\rangle}^{[a,b]}$ is closed under small coproducts, extensions, and direct summands; in fact, it is
+the smallest strictly full subcategory of $\mathcal{T}$ closed under these operations that contains
+$H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(direct summands)"]
 theorem envelope_isStableUnderRetracts : (envelope H a b).IsStableUnderRetracts := by
   unfold envelope
   infer_instance
 
-/-- **Lemma 3.1(1)** (`lem:closures1`): the envelope is strictly full. -/
+/-- **Lemma 3.1(1)** (`lem:closures1`): the envelope is strictly full.
+
+Source statement: Let $\mathcal{T}$ and $\mathcal{T}^\prime$ be triangulated categories which admit
+small coproducts. Choose $H\in \mathcal{T}$ and integers $a\leq b$. […] $\overline{\langle
+H\rangle}^{[a,b]}$ is closed under small coproducts, extensions, and direct summands; in fact, it is
+the smallest strictly full subcategory of $\mathcal{T}$ closed under these operations that contains
+$H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(strictly full)"]
 theorem envelope_isClosedUnderIsomorphisms : (envelope H a b).IsClosedUnderIsomorphisms := by
   unfold envelope
   infer_instance
 
-/-- **Lemma 3.1(1)** (`lem:closures1`): the envelope contains `H[a,b]`. -/
+/-- **Lemma 3.1(1)** (`lem:closures1`): the envelope contains `H[a,b]`.
+
+Source statement: Let $\mathcal{T}$ and $\mathcal{T}^\prime$ be triangulated categories which admit
+small coproducts. Choose $H\in \mathcal{T}$ and integers $a\leq b$. […] $\overline{\langle
+H\rangle}^{[a,b]}$ is closed under small coproducts, extensions, and direct summands; in fact, it is
+the smallest strictly full subcategory of $\mathcal{T}$ closed under these operations that contains
+$H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(contains H[a,b])"]
 theorem shiftInterval_le_envelope : shiftInterval H a b ≤ envelope H a b := fun X hX =>
   ObjectProperty.le_retractClosure _ X (Coprod.of_mem X hX)
 
-/-- **Lemma 3.1(1)** (`lem:closures1`), minimality. -/
+/-- **Lemma 3.1(1)** (`lem:closures1`), minimality.
+
+Source statement: Let $\mathcal{T}$ and $\mathcal{T}^\prime$ be triangulated categories which admit
+small coproducts. Choose $H\in \mathcal{T}$ and integers $a\leq b$. […] $\overline{\langle
+H\rangle}^{[a,b]}$ is closed under small coproducts, extensions, and direct summands; in fact, it is
+the smallest strictly full subcategory of $\mathcal{T}$ closed under these operations that contains
+$H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(smallest)"]
 theorem envelope_le_of_shiftInterval_le {Q : ObjectProperty C} [Q.IsClosedUnderIsomorphisms]
     [∀ (J : Type v), Q.IsClosedUnderColimitsOfShape (Discrete J)]

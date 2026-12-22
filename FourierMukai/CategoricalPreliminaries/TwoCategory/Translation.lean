@@ -40,7 +40,7 @@ This file formalizes, from
   are `η` and `ε`": `Trans.CatWithTranslation.areMates_tfae` for categories with translation (the
   statement of the paper), `Trans.areMates_tfae` for arbitrary endofunctors.
   `Trans.isTransAdjunction_iff` shows that the unit/counit rendering `Trans.IsTransAdjunction`
-  of `Prelim/AppendixB.lean` is equivalent to (5).
+  of `FourierMukai/CategoricalPreliminaries/Defs.lean` is equivalent to (5).
 * **Definition B.3** (`def:transadjunction`): `Trans.CatWithTranslation.Transadjunction`,
   `Trans.CatWithTranslation.Transequivalence` (`Trans.Transadjunction`, `Trans.Transequivalence`
   for arbitrary endofunctors).
@@ -60,7 +60,8 @@ This file formalizes, from
 * Objects are bundled at fixed universe levels: `TransCat.{v, u}` has underlying category in
   `Cat.{v, u}`.  Accordingly `Trans.areMates_tfae` is stated for categories `C C' : Type u` with
   morphisms in `Type v`; the universe-polymorphic form of conditions (1)–(4) and of the
-  unit/counit rendering of (5) is `Trans.areMates_tfae_isTransAdjunction` (`Prelim/AppendixB.lean`).
+  unit/counit rendering of (5) is `Trans.areMates_tfae_isTransAdjunction`
+  (`FourierMukai/CategoricalPreliminaries/TwoCategory/Transadjunction.lean`).
 * "Uniquely" is stated with `Trans.TwoCellData`: the 1-cells, their composition and
   identities, and the 2-cells are fixed by Definition B.1, and the remaining data of a
   bicategory (identity 2-cells, vertical composition, whiskerings, associators, unitors) is
@@ -364,8 +365,9 @@ counit satisfying a triangle identity). -/
 abbrev Transequivalence (X Y : TransCat.{v, u}) :=
   Bicategory.Equivalence X Y
 
-/-- The unit/counit rendering `IsTransAdjunction` (`Prelim/AppendixB.lean`) of an adjunction
-in `Trans` is equivalent to being an adjunction in the bicategory `Trans`. -/
+/-- The unit/counit rendering `IsTransAdjunction`
+(`FourierMukai/CategoricalPreliminaries/Defs.lean`) of an adjunction in `Trans` is equivalent to
+being an adjunction in the bicategory `Trans`. -/
 theorem isTransAdjunction_iff (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.F ⊣ g.F) :
     IsTransAdjunction adj f.ξ g.ξ ↔ IsAdjunctionInTrans f g adj := by
   constructor
@@ -405,9 +407,9 @@ counit `ε`.
 `C`, `C'` live in the universes of `TransCat.{v, u}`.  The universe-polymorphic form, with (5)
 in unit/counit form, is `Trans.areMates_tfae_isTransAdjunction`.
 
-As in the remark after Lemma B.5 in GL26, the translations `T`, `T'` are arbitrary
-endofunctors here; the statement of the paper, for autoequivalences and with (5) in the
-2-category of Lemma B.2, is `CatWithTranslation.areMates_tfae`. -/
+The translations `T`, `T'` are arbitrary endofunctors here; the statement of the paper, for
+autoequivalences and with (5) in the 2-category of Lemma B.2, is `CatWithTranslation.areMates_tfae`.
+-/
 @[paper GL26 "lem:equiv_transadj" "arbitrary endofunctors"]
 theorem areMates_tfae :
     List.TFAE [AreMates adj ξ ζ, CounitTransnatural adj ξ ζ, UnitTransnatural adj ξ ζ,
@@ -427,7 +429,11 @@ end B4
 
 namespace CatWithTranslation
 
-/-- **Lemma B.2** (`lem:trans_is_2-cat`): `Trans` is a strict 2-category. -/
+/-- **Lemma B.2** (`lem:trans_is_2-cat`): `Trans` is a strict 2-category.
+
+Source statement: Categories with translation along with the data from \Cref{def:cat_with_trans}
+assemble uniquely into a $2$-category $\mathbf{Trans}$ such that $\mathbf{Trans}\to \mathbf{Cat}$ is
+a $2$-functor. -/
 @[paper GL26 "lem:trans_is_2-cat" "(strict)"]
 instance instStrict : Bicategory.Strict CatWithTranslation.{v, u} :=
   inferInstanceAs (Bicategory.Strict (InducedBicategory TransCat.{v, u} toTransCat))
@@ -441,7 +447,14 @@ def forget : StrictPseudofunctor CatWithTranslation.{v, u} Cat.{v, u} :=
   toTrans.comp Trans.forget
 
 /-- **Lemma B.2** (`lem:trans_is_2-cat`): the forgetful 2-functor `Trans → Cat` is faithful on
-2-morphisms. -/
+2-morphisms.
+
+Source statement: Categories with translation along with the data from \Cref{def:cat_with_trans}
+assemble uniquely into a $2$-category $\mathbf{Trans}$ such that $\mathbf{Trans}\to \mathbf{Cat}$ is
+a $2$-functor.
+
+Faithfulness on $2$-morphisms is implicit in the statement: a $2$-morphism of $\mathbf{Trans}$ is a
+natural transformation with a property. -/
 @[paper GL26 "lem:trans_is_2-cat" "(faithful)"]
 theorem forget_map₂_injective {X Y : CatWithTranslation.{v, u}} (f g : X ⟶ Y) :
     Function.Injective (fun η : f ⟶ g => forget.map₂ η) := by
@@ -470,7 +483,9 @@ variable {X Y : CatWithTranslation.{v, u}}
 
 /-- **Definition B.3(2)** (`def:transadjunction`): a **transequivalence** between `X` and `Y` is
 an equivalence in the 2-category `Trans` (Mathlib's `Bicategory.Equivalence` in
-`CatWithTranslation.instBicategory`). -/
+`CatWithTranslation.instBicategory`).
+
+Source statement: A transequivalence is an equivalence in the $2$-category $\mathbf{Trans}$. -/
 @[paper GL26 "def:transadjunction" "(2)"]
 abbrev Transequivalence (X Y : CatWithTranslation.{v, u}) :=
   Bicategory.Equivalence X Y
@@ -513,7 +528,20 @@ square commutes; (5) `η` and `ε` are transnatural and `(F, G, η, ε)` is an a
 `Trans`.
 
 `C`, `C'` live in the universes of `CatWithTranslation.{v, u}`.  The form for arbitrary
-endofunctors is `Trans.areMates_tfae`. -/
+endofunctors is `Trans.areMates_tfae`.
+
+Source statement: Let $(F,\xi)\colon (\mathcal{C},T)\to(\mathcal{C}^\prime,T^\prime)$ and
+$(G,\zeta)\colon (\mathcal{C}^\prime,T^\prime)\to(\mathcal{C},T)$ be functors of categories with
+translation. Suppose $F\dashv G$ in $\mathbf{Cat}$ with unit and counit $\eta$ and $\epsilon$,
+respectively. The following are equivalent: (1) $(\xi,\zeta^{-1})$ are mates under the diagram [with
+horizontal edges $T$, $T^\prime$ and $F\dashv G$ on both vertical sides] (2) $\epsilon$ is
+transnatural. (3) $\eta$ is transnatural. (4) For all objects $c\in\mathcal{C}$ and
+$d\in\mathcal{C}^\prime$, the following diagram commutes: [the ladder with rows
+$\mathcal{C}^\prime(Fc,d)\cong\mathcal{C}(c,Gd)$, $\mathcal{C}^\prime(T^\prime Fc,T^\prime d)$ and
+$\mathcal{C}(Tc,TGd)$, $\mathcal{C}^\prime(FTc,T^\prime d)\cong\mathcal{C}(Tc,GT^\prime d)$ and
+vertical maps $T^\prime$, $\xi_c^\ast$ on the left, $T$, $\zeta_{d,\ast}^{-1}$ on the right] (5)
+$\eta$ and $\epsilon$ are transnatural and $(F,G,\eta,\epsilon)$ is an adjunction in
+$\mathbf{Trans}$. -/
 @[paper GL26 "lem:equiv_transadj"]
 theorem areMates_tfae :
     List.TFAE [AreMates adj ξ ζ, CounitTransnatural adj ξ ζ, UnitTransnatural adj ξ ζ,

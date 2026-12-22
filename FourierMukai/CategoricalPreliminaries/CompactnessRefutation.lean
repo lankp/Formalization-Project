@@ -8,10 +8,10 @@ import FourierMukai.WeakApproximability.CompactThick
 /-!
 # Audit: the `Type`-valued compactness `RelativeFM.IsCompact` is never satisfied
 
-`RelativeFM.IsCompact.{w} X` (`Prelim/Lemma25.lean`) asks that the `Type`-valued functor
-`Hom(X, -)` preserve coproducts indexed by `Type w`.  A coproduct in `Type` is a disjoint
-union, so in any category with zero morphisms and a zero object this fails for every `X`:
-the coproduct `0 ⨿ 0 ≅ 0` indexed by `ULift Bool` would have to be sent to a two-element
+`RelativeFM.IsCompact.{w} X` (`FourierMukai/CategoricalPreliminaries/CompactObjects.lean`) asks that
+the `Type`-valued functor `Hom(X, -)` preserve coproducts indexed by `Type w`.  A coproduct in
+`Type` is a disjoint union, so in any category with zero morphisms and a zero object this fails for
+every `X`: the coproduct `0 ⨿ 0 ≅ 0` indexed by `ULift Bool` would have to be sent to a two-element
 set, but `Hom(X, 0)` is a singleton (`not_isCompact_of_hasZeroObject`).
 `FourierMukai/WeakApproximability/Basic.lean` already notes that this `Type`-valued notion (there
 `IsCoproductCompact`) is strictly stronger than the paper's additive compactness
@@ -26,7 +26,8 @@ compactness of Lemmas 2.4 and 2.5 is the paper's additive one:
   `AddCommGrpCat`-valued `Hom(X, -)` preserves `Type v`-small coproducts); `IsCompact` is
   kept only as the refuted notion;
 * `isPaperGenerator_iff_localizingClosure_eq_top` and `singlyCompactlyGenerated_iff`
-  (`Prelim/Lemma24.lean`) use the tagged Stacks input `Tag09SN` (`Prelim/Stacks09SN.lean`).
+  (`FourierMukai/CategoricalPreliminaries/CompactGeneration.lean`) use the tagged Stacks input
+  `Tag09SN` (`FourierMukai/CategoricalPreliminaries/CellApproximation.lean`).
 
 ## Non-vacuity of the hypotheses
 

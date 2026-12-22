@@ -38,14 +38,15 @@ isomorphisms
   maps, by description (1) of 7.13 and the associativity of `push`, as in the paper) and
   `xi_vert_comp` (item (2), the `_*`-`^×` maps): compatibility with horizontal pasting.
 * Lemma 7.11(1), inverse formula: `RelativeFM.conjugateEquiv_inv_eq_inv`
-  (`Prelim/MatesCalculus.lean`).
+  (`FourierMukai/CategoricalPreliminaries/Mates/Calculus.lean`).
 
 Non-vacuity: `constPullPushData S C` (every space ↦ a fixed category `C`, `pull = push = 𝟭`,
 identity adjunctions) satisfies all axioms, for an arbitrary `S`, and has invertible `θ_□` for every
 square (`constPullPushData_isIso_theta`); `Adjunction.id` supplies the right adjoints `f^×`.
 
-Nothing is assumed: everything is proved from Mathlib and `Prelim/Mates.lean`,
-`Prelim/MatesCalculus.lean`.
+Nothing is assumed: everything is proved from Mathlib and
+`FourierMukai/CategoricalPreliminaries/Mates/Basic.lean`,
+`FourierMukai/CategoricalPreliminaries/Mates/Calculus.lean`.
 
 ## Implementation notes
 * Abstract setting: the derived categories, the functors and Lemma 2.13 are replaced by the data
@@ -77,7 +78,7 @@ universe v u v₁ u₁ v₂ u₂ v₃ u₃ v₄ u₄
 /-- Naturality of the right mate in the two vertical functors: whiskering the left 2-cell by
 `a : G' ⟶ G` on top and `b : H ⟶ H'` at the bottom whiskers its right mate by `a` and `b`.
 (A special case of Mathlib's `mateEquiv_vcomp` with identity adjunctions; proved directly from the
-componentwise formula `mate_app` of `Prelim/Mates.lean`.) -/
+componentwise formula `mate_app` of `FourierMukai/CategoricalPreliminaries/Mates/Basic.lean`.) -/
 lemma mateEquiv_whisker {A : Type u₁} {B : Type u₂} {C : Type u₃} {D : Type u₄}
     [Category.{v₁} A] [Category.{v₂} B] [Category.{v₃} C] [Category.{v₄} D]
     {G G' : A ⥤ C} {H H' : B ⥤ D}

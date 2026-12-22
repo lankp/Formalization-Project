@@ -56,7 +56,12 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
 distinguished triangle with the stated envelope and aisle bounds.
 
 The additional `[IsTriangulated C]` assumption (compared with the bare
-`PaperWeakApproximationData` structure) is the paper's octahedron axiom. -/
+`PaperWeakApproximationData` structure) is the paper's octahedron axiom.
+
+Source statement: Let $(H,\mathcal{T}^{\leq 0},A)$ be weak approximation data for $\mathcal{T}$. For
+every $F\in \mathcal{T}^{\leq 0}$ and every $m\geq 1$, there exists a distinguished triangle $E_m\to
+F\to D_m\to E_m[1]$ with $E_m\in \overline{\langle H\rangle}^{[1-m-A,A]} \cap \mathcal{T}^{\leq 0}$
+and $D_m\in \mathcal{T}^{\leq -m}$. -/
 @[paper LP26 "lem:iterate"]
 theorem exists_distTriang_envelope_le_of_le_zero (W : PaperWeakApproximationData C)
     [IsTriangulated C]

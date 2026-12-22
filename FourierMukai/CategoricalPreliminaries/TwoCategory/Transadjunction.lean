@@ -58,8 +58,8 @@ arbitrary universes.  The 2-categories `Trans` (Lemma B.2) and `Triang` (Definit
   pair `(ξ, ζ⁻¹)`; in Lemma B.5(1) the right mate of `ξ` is invertible by Lemma 7.11(3)
   (`RelativeFM.isIso_mate_iff_of_isEquivalence`), in Lemma B.5(2) by Lemma 7.11(2); the
   uniqueness in Lemma B.10(1) is Lemma B.4.
-* As in the remark after Lemma B.5 in GL26, Lemma B.4 and Lemma B.5(2) are stated for arbitrary
-  endofunctors `T`, `T'`; Lemma B.5(1) asks `T`, `T'` to be equivalences.
+* Lemma B.4 and Lemma B.5(2) are stated for arbitrary endofunctors `T`, `T'`; Lemma B.5(1) asks
+  `T`, `T'` to be equivalences.
 * An equivalence in `Trans` is rendered by transnatural isomorphisms `𝟭 ≅ F ⋙ G`, `G ⋙ F ≅ 𝟭`;
   the inverse of a transnatural isomorphism is transnatural (`Trans.IsTransnatural.inv`).
 * Triangulated categories are Mathlib's pretriangulated categories; the translation is
@@ -163,7 +163,7 @@ counit, here in the unit/counit form `IsTransAdjunction` (equivalent to an adjun
 the bicategory `Trans` by `Trans.isTransAdjunction_iff`; the TFAE with that form of (5) is
 `Trans.areMates_tfae`).  As in the paper, the equivalence of (1)–(4) is Lemma 7.4
 (`lem:morph_adj`, `mate_eq_tfae`) for the pair `(ξ, ζ⁻¹)`.  `T` and `T'` are arbitrary
-endofunctors (GL26, the remark after Lemma B.5), and the categories are in arbitrary
+endofunctors, and the categories are in arbitrary
 universes. -/
 @[paper GL26 "lem:equiv_transadj" "unit and counit transnatural, any universes"]
 theorem areMates_tfae_isTransAdjunction :
@@ -208,7 +208,17 @@ noncomputable def rightAdjointIso [T.IsEquivalence] [T'.IsEquivalence] : T' ⋙ 
 1-morphism of categories with translation (`T`, `T'` autoequivalences) and `adj : F ⊣ G` an
 adjunction in `Cat`.  There is a unique `ζ : G T' ≅ T G` such that `η` and `ε` are
 transnatural, i.e. `(F, ξ) ⊣ (G, ζ)` in `Trans` with unit and counit those of `adj`.  It is
-`rightAdjointIso adj ξ`, the inverse of the mate of `ξ`. -/
+`rightAdjointIso adj ξ`, the inverse of the mate of `ξ`.
+
+Source statement: Let $(F,\xi)\colon (\mathcal{C},T)\to(\mathcal{C}^\prime,T^\prime)$ be a functor
+of categories with translation. […] Actually, a right adjoint to $F$ in $\mathbf{Cat}$ promotes to a
+right adjoint in $\mathbf{Trans}$ in a unique way. Namely, suppose $F$ has a right adjoint $G$ in
+$\mathbf{Cat}$, with unit and counit $\eta$ and $\epsilon$. Then there is a unique natural
+transformation $\zeta\colon GT^\prime\cong TG$ such that $\eta$ and $\epsilon$ are transnatural.
+Thus $(F,\xi)\dashv(G,\zeta)$ in $\mathbf{Trans}$ with unit and counit $\eta$ and $\epsilon$. […]
+
+An adjunction in $\mathbf{Trans}$ is given by its unit and counit (`IsTransAdjunction`;
+`Trans.isTransAdjunction_iff` compares it with Mathlib's `Bicategory.Adjunction`). -/
 @[paper GL26 "lem:adj_in_trans" "(uniqueness)"]
 theorem existsUnique_isTransAdjunction [T.IsEquivalence] [T'.IsEquivalence] :
     ∃! ζ : T' ⋙ G ≅ G ⋙ T, IsTransAdjunction adj ξ ζ := by
@@ -222,7 +232,14 @@ theorem existsUnique_isTransAdjunction [T.IsEquivalence] [T'.IsEquivalence] :
     exact h
 
 /-- **Lemma B.5(1)** (`lem:adj_in_trans`), first sentence: `F` has a right adjoint
-in `Cat` if and only if `(F, ξ)` has a right adjoint in `Trans`. -/
+in `Cat` if and only if `(F, ξ)` has a right adjoint in `Trans`.
+
+Source statement: Let $(F,\xi)\colon (\mathcal{C},T)\to(\mathcal{C}^\prime,T^\prime)$ be a functor
+of categories with translation. […] $F$ has a right adjoint in $\mathbf{Cat}$ if, and only if, it
+has a right adjoint in $\mathbf{Trans}$. […]
+
+An adjunction in $\mathbf{Trans}$ is given by its unit and counit (`IsTransAdjunction`;
+`Trans.isTransAdjunction_iff` compares it with Mathlib's `Bicategory.Adjunction`). -/
 @[paper GL26 "lem:adj_in_trans"]
 theorem isLeftAdjoint_iff_exists_isTransAdjunction [T.IsEquivalence] [T'.IsEquivalence] :
     F.IsLeftAdjoint ↔
@@ -238,9 +255,13 @@ theorem isLeftAdjoint_iff_exists_isTransAdjunction [T.IsEquivalence] [T'.IsEquiv
 /-- **Lemma B.5(2)** (`lem:equiv_in_trans`).  `F` is an equivalence in `Cat` if and
 only if `(F, ξ)` is an equivalence in `Trans`: there are `(G, ζ)` and transnatural
 isomorphisms `𝟭 ≅ (G, ζ)(F, ξ)` and `(F, ξ)(G, ζ) ≅ 𝟭`.
-  As in the remark after the proof in GL26, `T` and `T'` are
-arbitrary endofunctors: the right mate of `ξ` is an isomorphism by Lemma 7.11(2)
-(`lem:when_mate_correspondence_preserves_isos`, `RelativeFM.isIso_mate`). -/
+The source takes `T` and `T'` to be autoequivalences; here they are arbitrary endofunctors, since
+the right mate of `ξ` is an isomorphism by Lemma 7.11(2)
+(`lem:when_mate_correspondence_preserves_isos2`, `RelativeFM.isIso_mate`).
+
+Source statement: Let $(F,\xi)\colon (\mathcal{C},T)\to(\mathcal{C}^\prime,T^\prime)$ be a functor
+of categories with translation. […] $F$ is an equivalence in $\mathbf{Cat}$ if, and only if, it is
+an equivalence in $\mathbf{Trans}$. -/
 @[paper GL26 "lem:equiv_in_trans"]
 theorem isEquivalence_iff_exists_isTransnatural :
     F.IsEquivalence ↔
@@ -272,7 +293,18 @@ variable {T : C ⥤ C} {T' : C' ⥤ C'} {F : C ⥤ C'} {G : C' ⥤ C} (adj : F �
 autoequivalences) and `adj : F ⊣ G` an adjunction in `Cat`.  There is a unique
 `ξ : F T ≅ T' F` such that `η` and `ε` are transnatural, i.e. `(F, ξ) ⊣ (G, ζ)` in `Trans`.
 By duality: `ξ` is the left mate of `ζ⁻¹`, an isomorphism by Lemma 7.11(3)
-(`isIso_mate_iff_of_isEquivalence`), and uniqueness is Lemma B.4. -/
+(`isIso_mate_iff_of_isEquivalence`), and uniqueness is Lemma B.4.
+
+Source statement: Let $(F,\xi)\colon (\mathcal{C},T)\to(\mathcal{C}^\prime,T^\prime)$ be a functor
+of categories with translation. […] Actually, a right adjoint to $F$ in $\mathbf{Cat}$ promotes to a
+right adjoint in $\mathbf{Trans}$ in a unique way. Namely, suppose $F$ has a right adjoint $G$ in
+$\mathbf{Cat}$, with unit and counit $\eta$ and $\epsilon$. Then there is a unique natural
+transformation $\zeta\colon GT^\prime\cong TG$ such that $\eta$ and $\epsilon$ are transnatural.
+Thus $(F,\xi)\dashv(G,\zeta)$ in $\mathbf{Trans}$ with unit and counit $\eta$ and $\epsilon$. There
+is a similar statement for left adjoints.
+
+An adjunction in $\mathbf{Trans}$ is given by its unit and counit (`IsTransAdjunction`;
+`Trans.isTransAdjunction_iff` compares it with Mathlib's `Bicategory.Adjunction`). -/
 @[paper GL26 "lem:adj_in_trans" "(left adjoints, uniqueness)"]
 theorem existsUnique_isTransAdjunction_left [T.IsEquivalence] [T'.IsEquivalence] :
     ∃! ξ : T ⋙ F ≅ F ⋙ T', IsTransAdjunction adj ξ ζ := by
@@ -287,7 +319,14 @@ theorem existsUnique_isTransAdjunction_left [T.IsEquivalence] [T'.IsEquivalence]
   exact (mateEquiv adj adj).injective (h.trans hα.symm)
 
 /-- **Lemma B.5(1)** (`lem:adj_in_trans`), for left adjoints, first sentence: `G` has a left
-adjoint in `Cat` if and only if `(G, ζ)` has a left adjoint in `Trans`. -/
+adjoint in `Cat` if and only if `(G, ζ)` has a left adjoint in `Trans`.
+
+Source statement: Let $(F,\xi)\colon (\mathcal{C},T)\to(\mathcal{C}^\prime,T^\prime)$ be a functor
+of categories with translation. […] $F$ has a right adjoint in $\mathbf{Cat}$ if, and only if, it
+has a right adjoint in $\mathbf{Trans}$. […] There is a similar statement for left adjoints.
+
+An adjunction in $\mathbf{Trans}$ is given by its unit and counit (`IsTransAdjunction`;
+`Trans.isTransAdjunction_iff` compares it with Mathlib's `Bicategory.Adjunction`). -/
 @[paper GL26 "lem:adj_in_trans" "(left adjoints)"]
 theorem isRightAdjoint_iff_exists_isTransAdjunction [T.IsEquivalence] [T'.IsEquivalence] :
     G.IsRightAdjoint ↔
@@ -396,7 +435,12 @@ triangulated functors between triangulated categories.  A collection of morphism
 `η A : F A ⟶ G A` defines a trinatural transformation `(F, ξ) ⇒ (G, ζ)` if and only if it
 defines a transnatural transformation `(F, ξ) ⇒ (G, ζ)`: it is natural and compatible with
 `ξ = F.commShiftIso 1` and `ζ = G.commShiftIso 1` (`ζ ∘ η_T = T η ∘ ξ`).  A corollary of
-`isTrinatural_iff`, which does not use that `F`, `G` and the target are triangulated. -/
+`isTrinatural_iff`, which does not use that `F`, `G` and the target are triangulated.
+
+Source statement: Let $(F,\xi),(G,\zeta)\colon (\mathcal{D},T)\to(\mathcal{D}^\prime,T^\prime)$ be
+triangulated functors between triangulated categories. A collection of morphisms $\eta_A\colon FA\to
+GA$, $A\in\mathcal{D}$, defines a trinatural transformation $(F,\xi)\Rightarrow (G,\zeta)$ if, and
+only if, it defines a transnatural transformation $(F,\xi)\Rightarrow (G,\zeta)$. -/
 @[paper GL26 "lem:transnat_is_trinat"]
 theorem isTrinaturalTriangulated_iff [Preadditive D] [HasZeroObject D]
     [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
@@ -472,7 +516,19 @@ functor and `adj : F ⊣ G` an adjunction in `Cat`.  With the translation struct
 adjunction of triangulated functors (`Adjunction.IsTriangulated`), and the unit and counit are
 trinatural (Lemma B.7); so `(F, ξ) ⊣ (G, ζ)` in `Triang`.  That the degree-one translation
 isomorphism of this structure is the unique `ζ` of the paper's statement is
-`existsUnique_unitTransnatural`. -/
+`existsUnique_unitTransnatural`.
+
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. $F$ has a
+right adjoint in $\mathbf{Cat}$ if, and only if, it has a right adjoint in $\mathbf{Triang}$.
+Actually, a right adjoint to $F$ in $\mathbf{Cat}$ promotes to a right adjoint in $\mathbf{Triang}$
+in a unique way. Namely, let $G$ be a right adjoint to $F$ in $\mathbf{Cat}$ with unit $\eta\colon
+\operatorname{id} \to GF$ and counit $\epsilon\colon FG \to \operatorname{id}$. Then there is a
+unique natural isomorphism $\zeta\colon GT\cong TG$ such that $\eta$ is transnatural. Moreover,
+$(G,\zeta)$ is a triangulated functor, and $\eta$ and $\epsilon$ are trinatural. Therefore,
+$(F,\xi)\dashv(G,\zeta)$ in $\mathbf{Triang}$ with unit and counit $\eta$ and $\epsilon$. […]
+
+The first sentence follows: a right adjoint in $\mathbf{Triang}$ is one in $\mathbf{Cat}$, and the
+converse is this statement. -/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "(existence)"]
 theorem isTriangulated_rightAdjoint_and_isTrinatural :
     letI := adj.rightAdjointCommShift ℤ
@@ -504,7 +560,14 @@ triangulated functor `F` and an adjunction `adj : F ⊣ G` in `Cat`, the degree-
 isomorphism `ζ` of Mathlib's structure `adj.rightAdjointCommShift ℤ` on `G` makes the unit `η`
 transnatural.  With `existsUnique_unitTransnatural` and
 `isTriangulated_rightAdjoint_and_isTrinatural`, this says that the unique `ζ` of the paper is the
-one for which `(G, ζ)` is a triangulated functor and `η`, `ε` are trinatural. -/
+one for which `(G, ζ)` is a triangulated functor and `η`, `ε` are trinatural.
+
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. […] Namely,
+let $G$ be a right adjoint to $F$ in $\mathbf{Cat}$ with unit $\eta\colon \operatorname{id} \to GF$
+and counit $\epsilon\colon FG \to \operatorname{id}$. Then there is a unique natural isomorphism
+$\zeta\colon GT\cong TG$ such that $\eta$ is transnatural. Moreover, $(G,\zeta)$ is a triangulated
+functor, and $\eta$ and $\epsilon$ are trinatural. Therefore, $(F,\xi)\dashv(G,\zeta)$ in
+$\mathbf{Triang}$ with unit and counit $\eta$ and $\epsilon$. […] -/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "(translation isomorphism)"]
 theorem unitTransnatural_rightAdjointCommShift :
     letI := adj.rightAdjointCommShift ℤ
@@ -523,7 +586,14 @@ paper's: `ζ` is the isomorphism of Lemma B.5(1) (`Trans.existsUnique_isTransAdj
 `η` is transnatural for `ζ'`, then by Lemma B.4 (`Trans.areMates_tfae_isTransAdjunction`) both
 `(ξ, ζ'⁻¹)` and `(ξ, ζ⁻¹)` are mates, so `ζ' = ζ`.  By `unitTransnatural_commShiftIso` and
 `isTriangulated_rightAdjoint_and_isTrinatural`, this `ζ` is the translation isomorphism of the
-triangulated structure of `G`. -/
+triangulated structure of `G`.
+
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. […] Namely,
+let $G$ be a right adjoint to $F$ in $\mathbf{Cat}$ with unit $\eta\colon \operatorname{id} \to GF$
+and counit $\epsilon\colon FG \to \operatorname{id}$. Then there is a unique natural isomorphism
+$\zeta\colon GT\cong TG$ such that $\eta$ is transnatural. Moreover, $(G,\zeta)$ is a triangulated
+functor, and $\eta$ and $\epsilon$ are trinatural. Therefore, $(F,\xi)\dashv(G,\zeta)$ in
+$\mathbf{Triang}$ with unit and counit $\eta$ and $\epsilon$. […] -/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "(uniqueness)"]
 theorem existsUnique_unitTransnatural :
     ∃! ζ : shiftFunctor D (1 : ℤ) ⋙ G ≅ G ⋙ shiftFunctor C (1 : ℤ),
@@ -580,7 +650,10 @@ theorem commShift_eq_rightAdjointCommShift_of_isTrinatural_unit [inst : G.CommSh
 
 /-- **Lemma B.10(2)** (`lem:triequiv_iff_equiv`).  A triangulated functor `F` is an
 equivalence in `Cat` if and only if it is an equivalence in `Triang`: there are a
-triangulated functor `G` and trinatural isomorphisms `𝟭 ≅ F ⋙ G`, `G ⋙ F ≅ 𝟭`. -/
+triangulated functor `G` and trinatural isomorphisms `𝟭 ≅ F ⋙ G`, `G ⋙ F ≅ 𝟭`.
+
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. […] $F$ is an
+equivalence in $\mathbf{Cat}$ if, and only if, it is an equivalence in $\mathbf{Triang}$. -/
 @[paper GL26 "lem:triequiv_iff_equiv"]
 theorem isEquivalence_iff_exists_isTrinatural :
     F.IsEquivalence ↔
@@ -610,7 +683,15 @@ adjoints", existence.  Let `G` be a triangulated functor and `adj : F ⊣ G` an 
 `Cat`.  With the translation structure `adj.leftAdjointCommShift ℤ` of Mathlib on `F`, the
 functor `F` is triangulated (Mathlib's `Adjunction.isTriangulated_leftAdjoint`), `adj` is an
 adjunction of triangulated functors, and the unit and counit are trinatural (Lemma B.7); so
-`(F, ξ) ⊣ (G, ζ)` in `Triang`. -/
+`(F, ξ) ⊣ (G, ζ)` in `Triang`.
+
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. […] Namely,
+let $G$ be a right adjoint to $F$ in $\mathbf{Cat}$ with unit $\eta\colon \operatorname{id} \to GF$
+and counit $\epsilon\colon FG \to \operatorname{id}$. Then there is a unique natural isomorphism
+$\zeta\colon GT\cong TG$ such that $\eta$ is transnatural. Moreover, $(G,\zeta)$ is a triangulated
+functor, and $\eta$ and $\epsilon$ are trinatural. Therefore, $(F,\xi)\dashv(G,\zeta)$ in
+$\mathbf{Triang}$ with unit and counit $\eta$ and $\epsilon$. There is a similar statement for left
+adjoints. -/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "(left adjoints, existence)"]
 theorem isTriangulated_leftAdjoint_and_isTrinatural :
     letI := adj.leftAdjointCommShift ℤ
@@ -642,7 +723,15 @@ adjoints", the translation isomorphism: for a triangulated functor `G` and an ad
 `adj : F ⊣ G` in `Cat`, the degree-one translation isomorphism `ξ` of Mathlib's structure
 `adj.leftAdjointCommShift ℤ` on `F` makes the counit `ε` transnatural.  With
 `existsUnique_counitTransnatural` and `isTriangulated_leftAdjoint_and_isTrinatural`, this says
-that the unique `ξ` is the one for which `(F, ξ)` is a triangulated functor. -/
+that the unique `ξ` is the one for which `(F, ξ)` is a triangulated functor.
+
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. […] Namely,
+let $G$ be a right adjoint to $F$ in $\mathbf{Cat}$ with unit $\eta\colon \operatorname{id} \to GF$
+and counit $\epsilon\colon FG \to \operatorname{id}$. Then there is a unique natural isomorphism
+$\zeta\colon GT\cong TG$ such that $\eta$ is transnatural. Moreover, $(G,\zeta)$ is a triangulated
+functor, and $\eta$ and $\epsilon$ are trinatural. Therefore, $(F,\xi)\dashv(G,\zeta)$ in
+$\mathbf{Triang}$ with unit and counit $\eta$ and $\epsilon$. There is a similar statement for left
+adjoints. -/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "(left adjoints, translation isomorphism)"]
 theorem counitTransnatural_leftAdjointCommShift :
     letI := adj.leftAdjointCommShift ℤ
@@ -660,7 +749,15 @@ functor of categories with translation, there is a unique natural isomorphism `�
 such that `ε` is transnatural (the dual of the transnaturality of `η` in the statement for
 right adjoints; by Lemma B.4 the two are equivalent).  By duality: `ξ` is the isomorphism of
 Lemma B.5(1) for left adjoints (`Trans.existsUnique_isTransAdjunction_left`), and uniqueness is
-Lemma B.4. -/
+Lemma B.4.
+
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. […] Namely,
+let $G$ be a right adjoint to $F$ in $\mathbf{Cat}$ with unit $\eta\colon \operatorname{id} \to GF$
+and counit $\epsilon\colon FG \to \operatorname{id}$. Then there is a unique natural isomorphism
+$\zeta\colon GT\cong TG$ such that $\eta$ is transnatural. Moreover, $(G,\zeta)$ is a triangulated
+functor, and $\eta$ and $\epsilon$ are trinatural. Therefore, $(F,\xi)\dashv(G,\zeta)$ in
+$\mathbf{Triang}$ with unit and counit $\eta$ and $\epsilon$. There is a similar statement for left
+adjoints. -/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "(left adjoints, uniqueness)"]
 theorem existsUnique_counitTransnatural :
     ∃! ξ : shiftFunctor C (1 : ℤ) ⋙ F ≅ F ⋙ shiftFunctor D (1 : ℤ),

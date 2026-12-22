@@ -38,7 +38,12 @@ variable {T : Type u} [Category.{v} T] [Preadditive T] [HasZeroObject T]
 
 /-- **Lemma 3.3** (`lem:aisle`): an aisle is closed under extensions.  In a distinguished
 triangle `E ⟶ F ⟶ D ⟶ E⟦1⟧`, if `F` is in degree `≤ 0` and `D` is in degree
-`≤ -m` with `1 ≤ m`, then `E` is in degree `≤ 0`. -/
+`≤ -m` with `1 ≤ m`, then `E` is in degree `≤ 0`.
+
+Source statement: Let $(\mathcal{T}^{\leq 0},\mathcal{T}^{\geq 0})$ be a $t$-structure on a
+triangulated category $\mathcal{T}$. Consider a distinguished triangle $E\to F\to D\to E[1]$ where
+$F\in \mathcal{T}^{\leq 0}$ and $D\in \mathcal{T}^{\leq -m}$ for some $m\geq 1$. Then $E\in
+\mathcal{T}^{\leq 0}$. -/
 @[paper LP26 "lem:aisle"]
 theorem mem_le_zero_of_distinguished_triangle
     (t : TStructure T) {E F D : T} (f : E ⟶ F) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧)

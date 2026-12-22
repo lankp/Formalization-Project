@@ -42,7 +42,7 @@ For Lemma C.1, with `adj : F ⊣ G` (in `Cat`, except where stated):
   is a simply transitive action of `Aut(F)` (`twistLeft_trans`, `existsUnique_twistLeft_eq`);
   the two actions commute (`twist_twistLeft`, and `Bicategorical.twist_twistLeft` in a
   bicategory).  The anti-isomorphism `Aut(F) ≅ Aut(G)ᵒᵖ` by conjugates is in
-  `Prelim/AdjointEquivalenceBicategory.lean`.
+  `FourierMukai/CategoricalPreliminaries/Mates/AdjointEquivalenceBicategory.lean`.
 
 For Lemma-Definition 7.10:
 
@@ -62,7 +62,7 @@ For Lemma-Definition 7.10:
 * **Ambient 2-category.**  The paper states both results in an arbitrary 2-category `𝒯`.
   Part (1) of Lemma C.1 is proved in that generality here, for an arbitrary Mathlib
   bicategory (`RelativeFM.Bicategorical.twist`; a strict 2-category is a special case), and
-  part (2) in `Prelim/AdjunctionUnitsBicategory.lean`
+  part (2) in `FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnitsBicategory.lean`
   (`RelativeFM.Bicategorical.unitsComparisonIso_spec`),
   with the instance `𝒯 = Triang` ("in particular this holds in `Triang`") there as
   `RelativeFM.Triang.twist_and_unitsComparisonIso_spec`.  The torsor remark and Lemma-Definition
@@ -70,7 +70,7 @@ For Lemma-Definition 7.10:
   here for `𝒯 = Cat`, with Mathlib functors and natural transformations;
   Lemma-Definition 7.10 in an arbitrary bicategory (with the representable 2-functors
   `𝒯(D, -)` of the paper's proof) and in `Triang` is in
-  `Prelim/AdjointEquivalenceBicategory.lean`.
+  `FourierMukai/CategoricalPreliminaries/Mates/AdjointEquivalenceBicategory.lean`.
 * In 7.10 "representably fully faithful" quantifies over categories `D` in one pair of
   universes `(w, w')`; the equivalence with full faithfulness holds for every choice.
 

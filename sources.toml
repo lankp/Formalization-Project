@@ -259,6 +259,46 @@ version = "the authors' current version"
 tex = "manuscripts/GVLMRP25/main.tex"
 formalization = "cited"
 
+[Avr98]
+authors = ["Luchezar L. Avramov"]
+title = "Infinite free resolutions"
+arxiv = ""
+doi = ""
+zbmath = ""
+version = "Six lectures on commutative algebra (Bellaterra, 1996), Progr. Math. 166, Birkhäuser, 1998, 1–118"
+
+[Gul71]
+authors = ["Tor H. Gulliksen"]
+title = "A homological characterization of local complete intersections"
+arxiv = ""
+doi = ""
+zbmath = ""
+version = "Compositio Math. 23 (1971), 251–255"
+
+[Gul74]
+authors = ["Tor H. Gulliksen"]
+title = "A change of ring theorem with applications to Poincaré series and intersection multiplicity"
+arxiv = ""
+doi = ""
+zbmath = ""
+version = "Math. Scand. 34 (1974), 167–183"
+
+[Gul80]
+authors = ["Tor H. Gulliksen"]
+title = "On the deviations of a local ring"
+arxiv = ""
+doi = ""
+zbmath = ""
+version = "Math. Scand. 47 (1980), 5–20"
+
+[Wei94]
+authors = ["Charles A. Weibel"]
+title = "An introduction to homological algebra"
+arxiv = ""
+doi = "10.1017/CBO9781139644136"
+zbmath = ""
+version = "Cambridge Studies in Advanced Mathematics 38, Cambridge University Press, 1994"
+
 [Stacks]
 authors = ["The Stacks Project Authors"]
 title = "The Stacks Project"

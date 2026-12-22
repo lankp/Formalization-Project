@@ -85,4 +85,4 @@ The end-to-end verification of the whole tree is reported in [`VERIFICATION_RUN.
 
 ## Size and `sorry`s
 
-508 Lean modules, 107,914 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).
+508 Lean modules, 108,551 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).

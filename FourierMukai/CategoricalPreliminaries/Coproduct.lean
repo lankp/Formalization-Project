@@ -79,7 +79,17 @@ part.  Let `η : F ⟶ G` be a natural transformation and let `A` be an `I`-inde
 that the relevant coproduct of `A` exists in `C` and that `F` and `G` preserve it.  If `η` is an
 isomorphism at every `A i`, then `η` is an isomorphism at `∐ A`.
 
-No finiteness or smallness restriction is imposed on `I`. -/
+No finiteness or smallness restriction is imposed on `I`.
+
+Source statement: Let $\eta\colon F\Rightarrow G$ be a natural transformation of functors
+$\mathcal{A}\overset{F}{\underset{G}{\rightrightarrows}}\mathcal{B}$ of categories, where
+$\mathcal{B}$ has zero morphisms (e.g.\ $\mathcal{B}$ is preadditive). Let $I$ be a set. Assume
+$\mathcal{A}$ has $I$-coproducts and that $F,G$ preserve them. Then the full subcategory
+$\mathcal{A}_\eta := \{ A\in \mathcal{A} : \eta_A\textrm{ is an isomorphism} \}$ is strictly full
+and is closed under $I$-coproducts and $I$-cofactors. (This last thing means if $\coprod_{i\in
+I}A_i$ lies in $\mathcal{A}_\eta$, then so does each $A_i$.)
+
+Only the coproduct in question has to exist and to be preserved, and `D` needs no zero morphisms. -/
 @[paper GL26 "lem:subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts" "(coproducts)"]
 theorem isIso_app_coproduct {F G : C ⥤ D} (η : F ⟶ G)
     {I : Type w} (A : I → C)
@@ -152,7 +162,17 @@ at a cofactor is an isomorphism.
 
 The target category is assumed to have zero morphisms, as in the preadditive
 setting of the paper; these are used to project a coproduct onto one cofactor.
-No finiteness assumption on `I` is needed. -/
+No finiteness assumption on `I` is needed.
+
+Source statement: Let $\eta\colon F\Rightarrow G$ be a natural transformation of functors
+$\mathcal{A}\overset{F}{\underset{G}{\rightrightarrows}}\mathcal{B}$ of categories, where
+$\mathcal{B}$ has zero morphisms (e.g.\ $\mathcal{B}$ is preadditive). Let $I$ be a set. Assume
+$\mathcal{A}$ has $I$-coproducts and that $F,G$ preserve them. Then the full subcategory
+$\mathcal{A}_\eta := \{ A\in \mathcal{A} : \eta_A\textrm{ is an isomorphism} \}$ is strictly full
+and is closed under $I$-coproducts and $I$-cofactors. (This last thing means if $\coprod_{i\in
+I}A_i$ lies in $\mathcal{A}_\eta$, then so does each $A_i$.)
+
+Only the coproduct in question has to exist and to be preserved. -/
 @[paper GL26 "lem:subcat_wher_nat_is_iso_is_closed_under_coprod_and_cofacts" "(cofactors)"]
 theorem NatTrans.isIso_app_of_isIso_coproduct [HasZeroMorphisms D]
     {F G : C ⥤ D} (η : F ⟶ G) {I : Type w} (A : I → C)
@@ -194,7 +214,13 @@ omit [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additi
 /-- **Lemma 2.3(2)** (`lem:subcat_where_trinat_is_iso_is_localizing`), localizing part.  The
 iso-locus of a trinatural transformation is closed under coproducts that the two functors preserve;
 since it is triangulated (`isoLocus_isTriangulated`) and thick (`isoLocus_isStableUnderRetracts`),
-it is a localizing subcategory whenever `C` has the relevant coproducts. -/
+it is a localizing subcategory whenever `C` has the relevant coproducts.
+
+Source statement: Let $\eta\colon F\Rightarrow G$ be a trinatural transformation of triangulated
+functors $\mathcal{A}\overset{F}{\underset{G}{\rightrightarrows}}\mathcal{B}$. The full subcategory
+$\mathcal{A}_\eta := \{ A\in \mathcal{A} : \eta_A\textrm{ is an isomorphism} \}$ is a thick
+triangulated subcategory of $\mathcal{A}$. If $\mathcal{A}$ has small coproducts and $F,G$ preserve
+small coproducts, then $\mathcal{A}_\eta$ is localizing. -/
 @[paper GL26 "lem:subcat_where_trinat_is_iso_is_localizing" "(coproducts)"]
 lemma isIso_app_coprod (η : Trinatural F G) {I : Type w} (A : I → C)
     [HasCoproduct A]

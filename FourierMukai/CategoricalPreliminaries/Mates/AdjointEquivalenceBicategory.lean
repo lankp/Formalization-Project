@@ -45,8 +45,8 @@ This file formalizes, from
 
 ## Implementation notes
 * Bicategories are Mathlib's (weak) bicategories; strict 2-categories are a special case.
-* In `𝒯 = Cat`, `RelativeFM.adjunction_isEquivalence_tfae` (`Prelim/AdjunctionUnits.lean`) states
-(1), (2) with
+* In `𝒯 = Cat`, `RelativeFM.adjunction_isEquivalence_tfae`
+(`FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnits.lean`) states (1), (2) with
   Mathlib's `Functor.IsEquivalence` and (3) over categories in fixed universes; the statement
   here is the paper's, for any `𝒯`.
 -/
@@ -247,7 +247,15 @@ theorem isIso_unit_counit_of_isEquivalence_right
 /-- **Lemma-Definition 7.10** (`def:adj_equiv`) in an arbitrary bicategory `𝒯`.  For an
 adjunction `f ⊣ g` with unit `η` and counit `ε`, the following are equivalent:
 (1) `f` is an equivalence; (2) `g` is an equivalence; (3) `f` and `g` are representably fully
-faithful; (4) `η` and `ε` are isomorphisms. -/
+faithful; (4) `η` and `ε` are isomorphisms.
+
+Source statement: An adjoint equivalence in a $2$-category $\mathcal{T}$ is an adjunction
+$(F,G,\eta,\epsilon)$ such that any of the equivalent conditions hold: (1) $F$ is an equivalence.
+(2) $G$ is an equivalence. (3) $F$ and $G$ are representably fully faithful. […] (4) $\eta$ and
+$\epsilon$ are isomorphisms.
+
+The omitted footnote defines representable full faithfulness, which is `RepresentablyFullyFaithful`.
+The statement holds in any bicategory, in particular in a $2$-category. -/
 @[paper GL26 "def:adj_equiv"]
 theorem adjunction_isEquivalence_tfae (adj : CategoryTheory.Bicategory.Adjunction f g) :
     List.TFAE [IsEquivalence f, IsEquivalence g,
@@ -275,7 +283,15 @@ variable {c d : B} {l₁ l₂ : c ⟶ d} {r₁ r₂ : d ⟶ c}
 `r₁ ⟶ r₂` is.  As in the paper this is the functoriality of conjugacy (Lemma 7.9,
 `lem:conjugates_are_functorial`): Mathlib's `Bicategory.conjugateEquiv_iso` and
 `Bicategory.conjugateEquiv_of_iso`, both from `Bicategory.conjugateEquiv_comp` and
-`Bicategory.conjugateEquiv_id`. -/
+`Bicategory.conjugateEquiv_id`.
+
+Source statement: Assume \Cref{setup:mates}. Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon
+HG\to G^\prime K$ be a pair of mates under \eqref{diag:morph_adj}. It holds that $\alpha$ is an
+isomorphism if, and only if, $\beta$ is an isomorphism in any of the following situations: […]
+Conjugacy, i.e.\ $H=1_{\mathcal{C}}$ and $K=1_{\mathcal{D}}$. Moreover, in such case,
+$\overline{\alpha^{-1}}=\overline{\alpha}\,^{-1}$ (with the notation of \Cref{lem:mates_bijection}).
+
+The statement holds in any bicategory, in particular in a $2$-category. -/
 @[paper GL26 "lem:when_mate_correspondence_preserves_isos1"]
 theorem isIso_conjugateEquiv_iff (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : l₂ ⟶ l₁) :
     IsIso (conjugateEquiv adj₁ adj₂ α) ↔ IsIso α :=
@@ -283,7 +299,15 @@ theorem isIso_conjugateEquiv_iff (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r�
 
 /-- **Lemma 7.11(1)** (`lem:when_mate_correspondence_preserves_isos1`) in a bicategory, the
 formula `\overline{α⁻¹} = \overline{α}⁻¹`: the conjugate of the inverse of an isomorphism is the
-inverse of its conjugate (Mathlib's `Bicategory.conjugateEquiv_comm`, that is, Lemma 7.9). -/
+inverse of its conjugate (Mathlib's `Bicategory.conjugateEquiv_comm`, that is, Lemma 7.9).
+
+Source statement: Assume \Cref{setup:mates}. Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon
+HG\to G^\prime K$ be a pair of mates under \eqref{diag:morph_adj}. It holds that $\alpha$ is an
+isomorphism if, and only if, $\beta$ is an isomorphism in any of the following situations: […]
+Conjugacy, i.e.\ $H=1_{\mathcal{C}}$ and $K=1_{\mathcal{D}}$. Moreover, in such case,
+$\overline{\alpha^{-1}}=\overline{\alpha}\,^{-1}$ (with the notation of \Cref{lem:mates_bijection}).
+
+The statement holds in any bicategory, in particular in a $2$-category. -/
 @[paper GL26 "lem:when_mate_correspondence_preserves_isos1" "(inverse)"]
 theorem conjugateEquiv_inv_eq_inv (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : l₂ ⟶ l₁) [IsIso α] :
     conjugateEquiv adj₂ adj₁ (inv α) = inv (conjugateEquiv adj₁ adj₂ α) :=
@@ -353,7 +377,15 @@ theorem isIso_mateEquiv_symm (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (
 
 /-- **Lemma 7.11(2)** (`lem:when_mate_correspondence_preserves_isos2`) in a bicategory: if
 `l₁ ⊣ r₁` and `l₂ ⊣ r₂` are adjoint equivalences (Lemma-Definition 7.10, `def:adj_equiv`: unit
-and counit are isomorphisms), then `α` is an isomorphism if and only if its right mate is. -/
+and counit are isomorphisms), then `α` is an isomorphism if and only if its right mate is.
+
+Source statement: Assume \Cref{setup:mates}. Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon
+HG\to G^\prime K$ be a pair of mates under \eqref{diag:morph_adj}. It holds that $\alpha$ is an
+isomorphism if, and only if, $\beta$ is an isomorphism in any of the following situations: […]
+$(F,G,\eta,\epsilon)$ and $(F^\prime,G^\prime,\eta^\prime,\epsilon^\prime)$ are adjoint equivalences
+(see \Cref{def:adj_equiv}).
+
+The statement holds in any bicategory, in particular in a $2$-category. -/
 @[paper GL26 "lem:when_mate_correspondence_preserves_isos2"]
 theorem isIso_mateEquiv_iff (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : g ≫ l₂ ⟶ l₁ ≫ h)
     [IsIso adj₁.unit] [IsIso adj₁.counit] [IsIso adj₂.unit] [IsIso adj₂.counit] :
@@ -378,7 +410,14 @@ only if its right mate `HG ⟶ G'K` is.  The proof is the paper's: `g` and `h` h
 quasi-inverses `g'`, `h'`; by Lemma 7.6 (`mateEquiv_trans_mateEquiv`) for the square of right
 adjoints `r₁`, `h`, `g`, `r₂`, the right mate of `α` is the conjugate of the left mate
 `α₀ : l₂ ≫ h' ⟶ g' ≫ l₁` of `α` with respect to `g' ⊣ g` and `h' ⊣ h`; conjugation preserves and
-reflects isomorphisms by (1), and so does `α₀ ↦ α` by (2). -/
+reflects isomorphisms by (1), and so does `α₀ ↦ α` by (2).
+
+Source statement: Assume \Cref{setup:mates}. Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon
+HG\to G^\prime K$ be a pair of mates under \eqref{diag:morph_adj}. It holds that $\alpha$ is an
+isomorphism if, and only if, $\beta$ is an isomorphism in any of the following situations: […] $H$
+and $K$ are equivalences.
+
+The statement holds in any bicategory, in particular in a $2$-category. -/
 @[paper GL26 "lem:when_mate_correspondence_preserves_isos3"]
 theorem isIso_mateEquiv_iff_of_isEquivalence (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂)
     (α : g ≫ l₂ ⟶ l₁ ≫ h) (hg : IsEquivalence g) (hh : IsEquivalence h) :

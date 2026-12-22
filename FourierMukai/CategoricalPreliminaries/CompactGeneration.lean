@@ -23,8 +23,8 @@ containing `G` is all of `T`.
   `RelativeWeakApprox.IsPaperGenerator G`, i.e. `Hom(G⟦n⟧, E) = 0` for all `n : ℤ`
   implies `IsZero E`.
 * "`⟨G⟩‾ = T`" is `ObjectProperty.IsLocalizingGenerator.{w} (singleton G)` of
-  `Prelim/Lemma25.lean` (the language of Lemma 2.5): every triangulated,
-  isomorphism-closed property closed under `w`-small coproducts and containing `G`
+  `FourierMukai/CategoricalPreliminaries/CompactObjects.lean` (the language of Lemma 2.5): every
+  triangulated, isomorphism-closed property closed under `w`-small coproducts and containing `G`
   holds everywhere.  This file also defines the paper's `⟨S⟩‾` itself,
   `localizingClosure P` (the intersection of all such properties), proves that it
   is localizing and contains `P` (so it is the smallest localizing subcategory
@@ -38,27 +38,27 @@ containing `G` is all of `T`.
   unconditionally (no compactness, no coproducts, no compact generation).  For
   fixed `E`, the objects `A` with `Hom(A, E⟦n⟧) = 0` for all `n` form a localizing
   subcategory; this is `IsLocalizingGenerator.isZero_of_rightOrthogonal` of
-  `Prelim/Lemma25.lean`, applied to the shift closure of `G`.
+  `FourierMukai/CategoricalPreliminaries/CompactObjects.lean`, applied to the shift closure of `G`.
 * `isPaperGenerator_iff_localizingClosure_eq_top` (headline): for a compact `G`
 (`RelativeWeakApprox.IsCompactAb`) in a
   pretriangulated category with small coproducts, `IsPaperGenerator G ↔ ⟨G⟩‾ = T`.  The
   converse direction is `StacksInterface.isLocalizingGenerator_of_tag09SN`
-  (`Prelim/Stacks09SN.lean`), from the tagged input `StacksInterface.Tag09SN C`
-  (Stacks 09SN, AxiomMath's `exists_isHomotopyColimit_of_compactlyGenerated`): every
-  object is a homotopy colimit of cells built from sums of shifts of `G`, hence lies in
-  every localizing subcategory containing `G`.
+  (`FourierMukai/CategoricalPreliminaries/CellApproximation.lean`), from the tagged input
+  `StacksInterface.Tag09SN C` (Stacks 09SN, AxiomMath's
+  `exists_isHomotopyColimit_of_compactlyGenerated`): every object is a homotopy colimit of cells
+  built from sums of shifts of `G`, hence lies in every localizing subcategory containing `G`.
 * `singlyCompactlyGenerated_iff` and
 `isEquivalence_iff_compactRestriction_isEquivalence_of_tag09SN`: under 09SN, the rendering
   `SinglyCompactlyGenerated` of Lemma 2.5 is the paper's "compact and detects zero", and
   Lemma 2.5 holds with the paper's hypothesis.
-* The headline uses Stacks 09SN.
 
 ## Hypotheses
 
 * Compactness is `RelativeWeakApprox.IsCompactAb` (the additive `Hom(G, -)` preserves
   `Type v₁`-small coproducts), and `⟨G⟩‾` is formed with `Type v₁`-small coproducts.
 * The converse direction depends on Stacks 09SN, here the hypothesis `Tag09SN C`, with AxiomMath's
-  `IsCompactObject` replaced by `IsCompactAb` (see `Prelim/Stacks09SN.lean`); it is discharged in
+  `IsCompactObject` replaced by `IsCompactAb` (see
+  `FourierMukai/CategoricalPreliminaries/CellApproximation.lean`); it is discharged in
   `Spaces.Stacks.isPaperGenerator_iff_localizingClosure_eq_top_of_isCompactAb`, whose docstring
   gives the reading of the hypotheses.
 -/
@@ -117,8 +117,9 @@ instance : (localizingClosure.{w} P).IsTriangulated where
     rwa [Q.isoClosure_eq_self] at h, ⟨Iso.refl _⟩⟩
 
 /-- `P` generates by shifts, cones and `w`-small coproducts (`⟨P⟩‾ = T`, in the
-universal-property form `IsLocalizingGenerator` of `Prelim/Lemma25.lean`) if and
-only if its localizing closure is everything. -/
+universal-property form `IsLocalizingGenerator` of
+`FourierMukai/CategoricalPreliminaries/CompactObjects.lean`) if and only if its localizing closure
+is everything. -/
 lemma isLocalizingGenerator_iff_localizingClosure_eq_top :
     IsLocalizingGenerator.{w} P ↔ localizingClosure.{w} P = ⊤ := by
   constructor
@@ -137,7 +138,7 @@ open ObjectProperty in
 generates`: if `G` generates by shifts, cones and `w`-small coproducts, then `G`
 detects zero objects through its shifts.  No compactness, coproducts or compact
 generation is needed.  Reduced to `IsLocalizingGenerator.isZero_of_rightOrthogonal`
-(`Prelim/Lemma25.lean`) for the shift closure of `G`. -/
+(`FourierMukai/CategoricalPreliminaries/CompactObjects.lean`) for the shift closure of `G`. -/
 theorem isPaperGenerator_of_isLocalizingGenerator {G : C}
     (hL : ObjectProperty.IsLocalizingGenerator.{w} (ObjectProperty.singleton G)) :
     IsPaperGenerator G := by

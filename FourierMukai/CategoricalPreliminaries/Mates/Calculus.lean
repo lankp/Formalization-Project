@@ -206,7 +206,19 @@ theorem unitSquare_iff_homLadder (adj : F ⊣ G) (adj' : F' ⊣ G')
 (1) `α` and `β` are mates; (2) the counit square commutes; (3) the unit square
 commutes; (4) the ladder of Hom-sets commutes for all `c`, `d`.
 
-Stated for the 2-category of categories (in which the paper also has (4)). -/
+Stated for the 2-category of categories (in which the paper also has (4)).
+
+Source statement: Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon HG\to G^\prime K$ be
+$2$-morphisms. Then the following conditions are equivalent: (1) $\alpha$ and $\beta$ are mates. (2)
+The following diagram commutes: [the counit square, condition (2) above] (3) The following diagram
+commutes: [the unit square, condition (3) above] Moreover, if $\mathcal{T}$ is the $2$-category of
+categories, then the previous conditions are also equivalent to (4) For all objects
+$c\in\mathcal{C}$ and $d\in\mathcal{D}$, the following diagram commutes: [the ladder with rows
+$\mathcal{D}(Fc,d)\cong\mathcal{C}(c,Gd)$, $\mathcal{D}^\prime(KFc,Kd)$ and
+$\mathcal{C}^\prime(Hc,HGd)$, $\mathcal{D}^\prime(F^\prime Hc,Kd)\cong\mathcal{C}^\prime(Hc,G^\prime
+Kd)$ and vertical maps $K$, $\alpha_c^\ast$ on the left, $H$, $\beta_{d,\ast}$ on the right] where
+the top and bottom isomorphisms are respectively induced by $\eta$ and $\eta^\prime$ (equivalently,
+the inverse isomorphisms are respectively induced by $\epsilon$ and $\epsilon^\prime$). -/
 @[paper GL26 "lem:morph_adj" "(4)"]
 theorem mate_eq_tfae (adj : F ⊣ G) (adj' : F' ⊣ G')
     (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') :

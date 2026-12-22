@@ -281,13 +281,25 @@ variable {C : Type u₁} {C' : Type u₂} {C'' : Type u₃}
   [Category.{v₁} C] [Category.{v₂} C'] [Category.{v₃} C'']
 
 /-- **Definition B.1(3)** (`def:cat_with_trans`): the compatibility isomorphism of the identity
-1-morphism `(𝟭, 1_T)` of a category with translation `(C, T)`. -/
+1-morphism `(𝟭, 1_T)` of a category with translation `(C, T)`.
+
+Source statement: The unit $1$-morphism $(\mathcal{C},T)\to(\mathcal{C},T)$ is
+$1_{(\mathcal{C},T)}=(1_\mathcal{C},1_T)$.
+
+The translations are arbitrary endofunctors here; the source's are autoequivalences. -/
 @[paper GL26 "def:cat_with_trans" "(3)"]
 def idIso (T : C ⥤ C) : T ⋙ 𝟭 C ≅ 𝟭 C ⋙ T :=
   NatIso.ofComponents (fun c => Iso.refl (T.obj c)) (by intros; simp)
 
 /-- **Definition B.1(4)** (`def:cat_with_trans`): the compatibility isomorphism of the composite
-`(G, ζ)(F, ξ) = (GF, ζ_F · Gξ)` of two 1-morphisms of categories with translation. -/
+`(G, ζ)(F, ξ) = (GF, ζ_F · Gξ)` of two 1-morphisms of categories with translation.
+
+Source statement: The composite of $1$-morphisms of categories with translation $(\mathcal{C},T)
+\xrightarrow{(F,\xi)}(\mathcal{C}^\prime,T^\prime)
+\xrightarrow{(G,\zeta)}(\mathcal{C}^{\prime\prime},T^{\prime\prime})$ is
+$(G,\zeta)(F,\xi)=(GF,\zeta_F\cdot G\xi)$.
+
+The translations are arbitrary endofunctors here; the source's are autoequivalences. -/
 @[paper GL26 "def:cat_with_trans" "(4)"]
 def compIso {T : C ⥤ C} {T' : C' ⥤ C'} {T'' : C'' ⥤ C''} {F : C ⥤ C'} {G : C' ⥤ C''}
     (ξ : T ⋙ F ≅ F ⋙ T') (ζ : T' ⋙ G ≅ G ⋙ T'') : T ⋙ (F ⋙ G) ≅ (F ⋙ G) ⋙ T'' :=
@@ -300,7 +312,15 @@ def compIso {T : C ⥤ C} {T' : C' ⥤ C'} {T'' : C'' ⥤ C''} {F : C ⥤ C'} {G
 
 /-- **Definition B.1(5)** (`def:cat_with_trans`), diagram `diag:transnat`: a **transnatural
 transformation** `(F, ξ) ⇒ (G, ζ)` is a natural transformation `α : F ⟶ G` with
-`ζ ∘ α_T = T'α ∘ ξ`. -/
+`ζ ∘ α_T = T'α ∘ ξ`.
+
+Source statement: Given morphisms of categories with translation $(F,\xi),(G,\zeta)\colon
+(\mathcal{C},T)\rightrightarrows(\mathcal{C}^\prime,T^\prime)$, a $2$-morphism (also called a
+transnatural transformation) $(F,\xi)\Rightarrow(G,\zeta)$ is a natural transformation $\eta\colon
+F\Rightarrow G$ compatible with $\xi$ and $\zeta$ in the sense that [the square $\zeta\circ\eta_T =
+T^\prime\eta\circ\xi$ of natural transformations $FT\to T^\prime G$] commutes.
+
+The translations are arbitrary endofunctors here; the source's are autoequivalences. -/
 @[paper GL26 "def:cat_with_trans" "(5)"]
 def IsTransnatural {T : C ⥤ C} {T' : C' ⥤ C'} {F G : C ⥤ C'}
     (ξ : T ⋙ F ≅ F ⋙ T') (ζ : T ⋙ G ≅ G ⋙ T') (α : F ⟶ G) : Prop :=
@@ -326,9 +346,10 @@ def UnitTransnatural : Prop := IsTransnatural (idIso T) (compIso ξ ζ) adj.unit
 
 /-- Condition (5) of Lemma B.4, unit/counit form: `η` and `ε` are 2-cells of `Trans`.
 Since 2-cells of `Trans` are composed as in `Cat` (Lemma B.2), the triangle identities in
-`Trans` are those of `adj`; `Trans.isTransAdjunction_iff` (`Prelim/TransTwoCategory.lean`)
-proves that this is equivalent to `(F, ξ) ⊣ (G, ζ)` being an adjunction in the bicategory
-`Trans` with unit `η` and counit `ε`. -/
+`Trans` are those of `adj`; `Trans.isTransAdjunction_iff`
+(`FourierMukai/CategoricalPreliminaries/TwoCategory/Translation.lean`) proves that this is
+equivalent to `(F, ξ) ⊣ (G, ζ)` being an adjunction in the bicategory `Trans` with unit `η` and
+counit `ε`. -/
 def IsTransAdjunction : Prop := UnitTransnatural adj ξ ζ ∧ CounitTransnatural adj ξ ζ
 
 end RelativeFM.Trans
@@ -342,9 +363,8 @@ section TwoCategory
 
 set_option linter.checkUnivs false in
 /-- An object of the 2-category `Trans` (GL26, Definition B.1(1), `def:cat_with_trans`): a
-category `base` with a translation endofunctor `T`, in the generality of the remark after
-Lemma B.5.  The objects of the paper, with `T` an autoequivalence, are
-`CatWithTranslation`. -/
+category `base` with an arbitrary endofunctor `T` as translation.  The objects of the
+paper, with `T` an autoequivalence, are `CatWithTranslation`. -/
 @[paper GL26 "def:cat_with_trans" "(1), with an arbitrary endofunctor"]
 structure TransCat where
   /-- The underlying category. -/
@@ -354,7 +374,14 @@ structure TransCat where
 
 /-- **Definition B.1(2)** (`def:cat_with_trans`): a 1-morphism `(F, ξ) : (C, T) → (C', T')` of
 categories with translation is a functor `F` with `ξ : T ⋙ F ≅ F ⋙ T'` (the paper's
-`ξ : FT ≅ T'F`). -/
+`ξ : FT ≅ T'F`).
+
+Source statement: A $1$-morphism of categories with translation
+$(\mathcal{C},T)\to(\mathcal{C}^\prime,T^\prime)$ is a pair $(F,\xi)$, where $F\colon
+\mathcal{C}\to\mathcal{C}^\prime$ is a functor and $\xi\colon FT\cong T^\prime F$ is a natural
+isomorphism.
+
+The translations are arbitrary endofunctors here (`TransCat`); the source's are autoequivalences. -/
 @[ext, paper GL26 "def:cat_with_trans" "(2)"]
 structure Hom (X Y : TransCat.{v, u}) : Type (max u v) where
   /-- The underlying functor. -/
@@ -403,7 +430,7 @@ their composition are those of Definition B.1; 2-cells are transnatural transfor
 and all 2-cell operations (identities, vertical composition, whiskerings, associators,
 unitors) are computed in `Cat`.
 
-This is the form for arbitrary endofunctors `T` (GL26, the remark after Lemma B.5); the
+This is the form for arbitrary endofunctors `T`; the
 2-category of the statement, on the objects with `T` an autoequivalence, is the full
 sub-bicategory `CatWithTranslation.instBicategory`. -/
 @[paper GL26 "lem:trans_is_2-cat" "arbitrary endofunctors"]
@@ -625,7 +652,10 @@ end B4
 
 set_option linter.checkUnivs false in
 /-- **Definition B.1(1)** (`def:cat_with_trans`): a **category with translation** is a category
-equipped with an autoequivalence `T`. -/
+equipped with an autoequivalence `T`.
+
+Source statement: A category with translation is a category $\mathcal{C}$ equipped with an
+autoequivalence $T\colon \mathcal{C}\to\mathcal{C}$. -/
 @[paper GL26 "def:cat_with_trans" "(1)"]
 structure CatWithTranslation where
   /-- The underlying category with its translation. -/
@@ -639,7 +669,14 @@ namespace CatWithTranslation
 /-- **Lemma B.2** (`lem:trans_is_2-cat`): categories with translation, their 1-morphisms and the
 transnatural transformations form a 2-category `Trans`: the full sub-bicategory (Mathlib's
 `InducedBicategory`) of `Trans.instBicategory` on the objects whose translation is an
-autoequivalence. -/
+autoequivalence.
+
+Source statement: Categories with translation along with the data from \Cref{def:cat_with_trans}
+assemble uniquely into a $2$-category $\mathbf{Trans}$ such that $\mathbf{Trans}\to \mathbf{Cat}$ is
+a $2$-functor.
+
+This is the $2$-category; that it is strict, and the uniqueness, are the parts "(strict)" and
+"(uniqueness)" of the lemma. -/
 @[paper GL26 "lem:trans_is_2-cat"]
 instance instBicategory : Bicategory.{max u v, max u v} CatWithTranslation.{v, u} :=
   inferInstanceAs (Bicategory (InducedBicategory TransCat.{v, u} toTransCat))
@@ -648,7 +685,9 @@ variable {X Y : CatWithTranslation.{v, u}}
 
 /-- **Definition B.3(1)** (`def:transadjunction`): a **transadjunction** `f ⊣ g` is an
 adjunction in the 2-category `Trans` (Mathlib's `Bicategory.Adjunction` in
-`CatWithTranslation.instBicategory`). -/
+`CatWithTranslation.instBicategory`).
+
+Source statement: A transadjunction is an adjunction in the $2$-category $\mathbf{Trans}$. -/
 @[paper GL26 "def:transadjunction" "(1)"]
 abbrev Transadjunction (f : X ⟶ Y) (g : Y ⟶ X) :=
   Bicategory.Adjunction f g
@@ -710,7 +749,15 @@ def IsTrinatural (F G : C ⥤ D) [F.CommShift ℤ] [G.CommShift ℤ]
 triangulated functors between triangulated categories.  A **trinatural transformation**
 `(F, ξ) ⇒ (G, ζ)` is, for each object `A`, a morphism `η A : F A ⟶ G A` such that for every
 distinguished triangle `A → B → C → T A` the diagram `diag:trinat` commutes (`IsTrinatural`,
-where `ξ = F.commShiftIso 1` and `ζ = G.commShiftIso 1`). -/
+where `ξ = F.commShiftIso 1` and `ζ = G.commShiftIso 1`).
+
+Source statement: Let $(F,\xi),(G,\zeta)\colon (\mathcal{D},T)\to(\mathcal{D}^\prime,T^\prime)$ be
+triangulated functors between triangulated categories. A trinatural transformation
+$(F,\xi)\Rightarrow (G,\zeta)$ is, for each object $A\in\mathcal{D}$, a morphism $\eta_A\colon FA\to
+GA$, subject to the following property: For every distinguished triangle $A\to B\to C\xrightarrow{h}
+TA$ in $\mathcal{D}$, the following diagram commutes: [the ladder with rows $FA\to FB\to
+FC\xrightarrow{\xi_A\circ F(h)} T^\prime FA$ and $GA\to GB\to GC\xrightarrow{\zeta_A\circ G(h)}
+T^\prime GA$ and vertical maps $\eta_A$, $\eta_B$, $\eta_C$, $T^\prime\eta_A$] -/
 @[paper GL26 "def:trinat_trans"]
 abbrev IsTrinaturalTriangulated [Preadditive D] [HasZeroObject D]
     [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D] (F G : C ⥤ D) [F.CommShift ℤ]

@@ -126,7 +126,13 @@ theorem compositionCoconeTriangle_distinguished :
 include f g a b c d e k hf hg hgf in
 /-- **Remark 3.2(2)** (`rmk:octahedralof`), existential form.  For composable `f : X ⟶ Y` and
 `g : Y ⟶ Z` and chosen cocone triangles for `f`, `g`, and `f ≫ g`, there is a
-distinguished triangle `F_f ⟶ F_gf ⟶ F_g ⟶ F_f⟦1⟧`. -/
+distinguished triangle `F_f ⟶ F_gf ⟶ F_g ⟶ F_f⟦1⟧`.
+
+Source statement: Let $X\xrightarrow{f} Y\xrightarrow{g} Z$ be composable. […] Choose distinguished
+triangles $F_f\to X\xrightarrow{f} Y\to F_f[1]$, $F_g\to Y\xrightarrow{g} Z\to F_g[1]$ and
+$F_{gf}\to X\xrightarrow{gf} Z\to F_{gf}[1]$. There is a distinguished triangle $F_f\to F_{gf}\to
+F_g\to F_f[1]$. Indeed, take the distinguished triangle $C_f\to C_{gf}\xrightarrow{h} C_g\to C_f[1]$
+and shift by $[-1]$. Here we use that $F_? \cong C_?[-1]$. -/
 @[paper LP26 "rmk:octahedralof"]
 theorem exists_distTriang_cocones_comp :
     ∃ (p : F_f ⟶ F_gf) (q : F_gf ⟶ F_g),

@@ -90,7 +90,12 @@ instance homZeroLeft_isStableUnderRetracts (Y : C) :
 
 /-- **Lemma 3.1(4)** (`lem:closures4`), first part. If `H⟦-k⟧` has no nonzero maps to `Y`
 for `a ≤ k ≤ b`, then no object of `⟨H⟩^[a,b]` has a nonzero map to `Y`.
-No compactness hypothesis is needed. -/
+No compactness hypothesis is needed.
+
+Source statement: Let $\mathcal{T}$ and $\mathcal{T}^\prime$ be triangulated categories which admit
+small coproducts. Choose $H\in \mathcal{T}$ and integers $a\leq b$. […] Let $Y\in \mathcal{T}$. If
+$\operatorname{Hom}(H[-k],Y)=0$ for all $a\leq k\leq b$, then $\operatorname{Hom}(X,Y)=0$ for all
+$X\in \overline{\langle H\rangle}^{[a,b]}$. -/
 @[paper LP26 "lem:closures4" "(first claim)"]
 theorem hom_zero_of_mem_envelope {H X Y : C} {a b : ℤ}
     (h : ∀ k : ℤ, a ≤ k → k ≤ b → ∀ f : H⟦-k⟧ ⟶ Y, f = 0)
@@ -164,7 +169,12 @@ theorem homZeroRight_closedUnderDirectSummands (H : C) :
 
 /-- **Lemma 3.1(4)** (`lem:closures4`), compactness part, combined. If `H` is compact (in the
 coproduct-preserving sense above), then `{Y | Hom(H,Y) = 0}` is closed under
-small coproducts, extensions and direct summands. -/
+small coproducts, extensions and direct summands.
+
+Source statement: Let $\mathcal{T}$ and $\mathcal{T}^\prime$ be triangulated categories which admit
+small coproducts. Choose $H\in \mathcal{T}$ and integers $a\leq b$. […] If $H$ is compact, then
+$\{Y\in \mathcal{T} : \operatorname{Hom}(H,Y)=0\}$ is closed under small coproducts, extensions, and
+direct summands. -/
 @[paper LP26 "lem:closures4" "(second claim)"]
 theorem homZeroRight_closed (H : C) [IsCompactAb H] :
     (∀ J : Type v, (homZeroRight H).IsClosedUnderColimitsOfShape (Discrete J)) ∧

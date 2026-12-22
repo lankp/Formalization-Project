@@ -232,7 +232,15 @@ transformation of triangulated functors `D ⥤ E`.  Then `η` is an isomorphism 
 
 As in GL26, this is an application of Lemma 2.3(2): the iso-locus of `η` is a thick
 triangulated subcategory (`isoLocus_isTriangulated`, `isoLocus_isStableUnderRetracts`), so if
-it contains `L(X)` it contains `⟨L(X)⟩₁`, and every object lies in some `⟨L(X)⟩₁`. -/
+it contains `L(X)` it contains `⟨L(X)⟩₁`, and every object lies in some `⟨L(X)⟩₁`.
+
+Source statement: Let [$F\colon \mathcal{A}\to\mathcal{B}$, $G_1,G_2\colon
+\mathcal{B}\rightrightarrows\mathcal{C}$ and $\eta\colon G_1\Rightarrow G_2$] be a diagram in the
+$2$-category of triangulated categories. That, is $F,G_1,G_2$ is are triangulated functors of
+triangulated categories and $\eta$ is a trinatural transformation. Suppose $F$ is essentially dense.
+Then $\eta$ is an isomorphism if, and only if, $\eta F$ is an isomorphism.
+
+The functors $F$, $G_1$, $G_2$ of the source are `L`, `F`, `G` here. -/
 @[paper GL26 "lem:prewhiskering_by_ess_dense_reflects_isos"]
 theorem isIso_iff_of_precomp_isEssentiallyDense [HasZeroObject C] [HasShift C ℤ]
     [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]

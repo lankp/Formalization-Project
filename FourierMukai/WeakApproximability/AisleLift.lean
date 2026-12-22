@@ -180,7 +180,13 @@ is specified by `hglue`.  The `HasCoproducts` hypotheses are needed by the
 project's general functoriality theorem for envelopes.  No additional
 recollement compatibility is assumed.  “Admits a lift” is rendered as
 `Nonempty (PLift ...)`, because `PLift` contains categorical data and the
-existence theorems for distinguished triangles eliminate only into `Prop`. -/
+existence theorems for distinguished triangles eliminate only into `Prop`.
+
+Source statement: Assume \Cref{setup:standing}. Let $Y\in \mathcal{D}^{\leq K}$, $-A-1\leq n\leq A$,
+and $f^\prime \colon (i^\ast G)[n]\to i^\ast Y$. Then $f^\prime$ admits a $\mathcal{P}$-lift.
+
+In place of Setup 4.4 the statement takes from it what the proof uses, as listed above;
+`GluingSetup.exists_PLift` is the lemma for a `GluingSetup`. -/
 @[paper LP26 "lem:onecell"]
 theorem nonempty_pLift_shift_iStar_obj [HasCoproducts.{v} DU] [HasCoproducts.{v} D]
     (R : Recollement DZ D DU) (WU : PaperWeakApproximationData DU)

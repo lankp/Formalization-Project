@@ -93,12 +93,20 @@ lemma gluedLe_zero_shift_iff (iStar : D ⥤ DZ) (jStar : D ⥤ DU)
       (tU.le 0).prop_of_iso ((jStar.commShiftIso n).app E).symm hj⟩
 
 /-- **Lemma 4.2** (`lem:glued`), shifted description of the glued aisle.  If `tD` is the
-glued `t`-structure, in the sense that its degree-zero aisle is the one from
-Setup 4.1, then for every integer `n` its degree-`n` aisle is detected by
+glued `t`-structure, in the sense that its degree-zero aisle is
+`gluedLe iStar jStar tZ tU 0`, then for every integer `n` its degree-`n` aisle is detected by
 `i^*` and `j^*` in degree `n`.
 
 The existence of `tD` is assumed; only its degree-zero gluing identity is
-needed. -/
+needed.
+
+Source statement: Assume \Cref{setup:recollement}. Consider $t$-structures $(\mathcal{D}_Z^{\leq
+0},\mathcal{D}_Z^{\geq 0})$ and $(\mathcal{D}_U^{\leq 0},\mathcal{D}_U^{\geq 0})$ respectively on
+$\mathcal{D}_Z$ and $\mathcal{D}_U$. Denote by $(\mathcal{D}^{\leq 0},\mathcal{D}^{\geq 0})$ the
+glued $t$-structure. For every $n\in \mathbb{Z}$, $\mathcal{D}^{\leq n} = \{E\in \mathcal{D} :\
+i^\ast E\in \mathcal{D}_Z^{\leq n}\ \textrm{and}\ j^\ast E\in \mathcal{D}_U^{\leq n}\}.$
+
+In place of the recollement, `iStar` and `jStar` are arbitrary functors commuting with shifts. -/
 @[paper LP26 "lem:glued" "(aisles)"]
 theorem le_eq_gluedLe (iStar : D ⥤ DZ) (jStar : D ⥤ DU)
     [iStar.CommShift ℤ] [jStar.CommShift ℤ]
@@ -109,7 +117,17 @@ theorem le_eq_gluedLe (iStar : D ⥤ DZ) (jStar : D ⥤ DU)
   rw [le_iff_shift_zero tD n E, hzero]
   exact gluedLe_zero_shift_iff iStar jStar tZ tU n E
 
-/-- **Lemma 4.2** (`lem:glued`), first containment: `i^* D^{≤n} ⊆ D_Z^{≤n}`. -/
+/-- **Lemma 4.2** (`lem:glued`), first containment: `i^* D^{≤n} ⊆ D_Z^{≤n}`.
+
+Source statement: Assume \Cref{setup:recollement}. Consider $t$-structures $(\mathcal{D}_Z^{\leq
+0},\mathcal{D}_Z^{\geq 0})$ and $(\mathcal{D}_U^{\leq 0},\mathcal{D}_U^{\geq 0})$ respectively on
+$\mathcal{D}_Z$ and $\mathcal{D}_U$. Denote by $(\mathcal{D}^{\leq 0},\mathcal{D}^{\geq 0})$ the
+glued $t$-structure. For every $n\in \mathbb{Z}$, […] In particular, $i^\ast \mathcal{D}^{\leq
+n}\subseteq \mathcal{D}_Z^{\leq n}, \qquad j^\ast \mathcal{D}^{\leq n}\subseteq \mathcal{D}_U^{\leq
+n}, \qquad i_\ast \mathcal{D}_Z^{\leq n}\subseteq \mathcal{D}^{\leq n}, \qquad j_!
+\mathcal{D}_U^{\leq n}\subseteq \mathcal{D}^{\leq n}.$
+
+In place of the recollement, `iStar` and `jStar` are arbitrary functors commuting with shifts. -/
 @[paper LP26 "lem:glued" "(i^*)"]
 theorem le_iStar_obj_of_le (iStar : D ⥤ DZ) (jStar : D ⥤ DU)
     [iStar.CommShift ℤ] [jStar.CommShift ℤ]
@@ -119,7 +137,17 @@ theorem le_iStar_obj_of_le (iStar : D ⥤ DZ) (jStar : D ⥤ DU)
   rw [le_eq_gluedLe iStar jStar tD tZ tU hzero n] at hE
   exact hE.1
 
-/-- **Lemma 4.2** (`lem:glued`), second containment: `j^* D^{≤n} ⊆ D_U^{≤n}`. -/
+/-- **Lemma 4.2** (`lem:glued`), second containment: `j^* D^{≤n} ⊆ D_U^{≤n}`.
+
+Source statement: Assume \Cref{setup:recollement}. Consider $t$-structures $(\mathcal{D}_Z^{\leq
+0},\mathcal{D}_Z^{\geq 0})$ and $(\mathcal{D}_U^{\leq 0},\mathcal{D}_U^{\geq 0})$ respectively on
+$\mathcal{D}_Z$ and $\mathcal{D}_U$. Denote by $(\mathcal{D}^{\leq 0},\mathcal{D}^{\geq 0})$ the
+glued $t$-structure. For every $n\in \mathbb{Z}$, […] In particular, $i^\ast \mathcal{D}^{\leq
+n}\subseteq \mathcal{D}_Z^{\leq n}, \qquad j^\ast \mathcal{D}^{\leq n}\subseteq \mathcal{D}_U^{\leq
+n}, \qquad i_\ast \mathcal{D}_Z^{\leq n}\subseteq \mathcal{D}^{\leq n}, \qquad j_!
+\mathcal{D}_U^{\leq n}\subseteq \mathcal{D}^{\leq n}.$
+
+In place of the recollement, `iStar` and `jStar` are arbitrary functors commuting with shifts. -/
 @[paper LP26 "lem:glued" "(j^*)"]
 theorem le_jStar_obj_of_le (iStar : D ⥤ DZ) (jStar : D ⥤ DU)
     [iStar.CommShift ℤ] [jStar.CommShift ℤ]
@@ -131,7 +159,18 @@ theorem le_jStar_obj_of_le (iStar : D ⥤ DZ) (jStar : D ⥤ DU)
 
 /-- **Lemma 4.2** (`lem:glued`), third containment: `i_* D_Z^{≤n} ⊆ D^{≤n}`.
 The counit of `i^* ⊣ i_*` is an isomorphism because `i_*` is fully faithful,
-and `j^*i_*` vanishes. -/
+and `j^*i_*` vanishes.
+
+Source statement: Assume \Cref{setup:recollement}. Consider $t$-structures $(\mathcal{D}_Z^{\leq
+0},\mathcal{D}_Z^{\geq 0})$ and $(\mathcal{D}_U^{\leq 0},\mathcal{D}_U^{\geq 0})$ respectively on
+$\mathcal{D}_Z$ and $\mathcal{D}_U$. Denote by $(\mathcal{D}^{\leq 0},\mathcal{D}^{\geq 0})$ the
+glued $t$-structure. For every $n\in \mathbb{Z}$, […] In particular, $i^\ast \mathcal{D}^{\leq
+n}\subseteq \mathcal{D}_Z^{\leq n}, \qquad j^\ast \mathcal{D}^{\leq n}\subseteq \mathcal{D}_U^{\leq
+n}, \qquad i_\ast \mathcal{D}_Z^{\leq n}\subseteq \mathcal{D}^{\leq n}, \qquad j_!
+\mathcal{D}_U^{\leq n}\subseteq \mathcal{D}^{\leq n}.$
+
+In place of the recollement, the statement takes functors `iStar`, `jStar` commuting with shifts, a
+fully faithful right adjoint `iLower` of `iStar`, and `iLower ⋙ jStar ≅ 0`. -/
 @[paper LP26 "lem:glued" "(i_*)"]
 theorem le_iLower_obj_of_le (iStar : D ⥤ DZ) (iLower : DZ ⥤ D) (jStar : D ⥤ DU)
     [iStar.CommShift ℤ] [jStar.CommShift ℤ]
@@ -148,7 +187,18 @@ theorem le_iLower_obj_of_le (iStar : D ⥤ DZ) (iLower : DZ ⥤ D) (jStar : D �
 
 /-- **Lemma 4.2** (`lem:glued`), fourth containment: `j_! D_U^{≤n} ⊆ D^{≤n}`.
 The unit of `j_! ⊣ j^*` is an isomorphism because `j_!` is fully faithful,
-and `i^*j_!` vanishes. -/
+and `i^*j_!` vanishes.
+
+Source statement: Assume \Cref{setup:recollement}. Consider $t$-structures $(\mathcal{D}_Z^{\leq
+0},\mathcal{D}_Z^{\geq 0})$ and $(\mathcal{D}_U^{\leq 0},\mathcal{D}_U^{\geq 0})$ respectively on
+$\mathcal{D}_Z$ and $\mathcal{D}_U$. Denote by $(\mathcal{D}^{\leq 0},\mathcal{D}^{\geq 0})$ the
+glued $t$-structure. For every $n\in \mathbb{Z}$, […] In particular, $i^\ast \mathcal{D}^{\leq
+n}\subseteq \mathcal{D}_Z^{\leq n}, \qquad j^\ast \mathcal{D}^{\leq n}\subseteq \mathcal{D}_U^{\leq
+n}, \qquad i_\ast \mathcal{D}_Z^{\leq n}\subseteq \mathcal{D}^{\leq n}, \qquad j_!
+\mathcal{D}_U^{\leq n}\subseteq \mathcal{D}^{\leq n}.$
+
+In place of the recollement, the statement takes functors `iStar`, `jStar` commuting with shifts, a
+fully faithful left adjoint `jShriek` of `jStar`, and `jShriek ⋙ iStar ≅ 0`. -/
 @[paper LP26 "lem:glued" "(j_!)"]
 theorem le_jShriek_obj_of_le (iStar : D ⥤ DZ) (jShriek : DU ⥤ D) (jStar : D ⥤ DU)
     [iStar.CommShift ℤ] [jStar.CommShift ℤ]

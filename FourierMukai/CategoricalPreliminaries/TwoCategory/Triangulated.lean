@@ -51,7 +51,8 @@ every object carries the identity triadjunction.
 * A triangulated functor `(F, ξ)` is a functor `F` with Mathlib's `Functor.CommShift F ℤ`
   (the paper's `ξ` is `F.commShiftIso 1`; Mathlib asks for the whole compatible family in
   every degree) and `Functor.IsTriangulated F`.  This is the rendering of Definition B.8
-  already used in `Prelim/AppendixB.lean` (COVERAGE: Def B.8).
+  already used in `FourierMukai/CategoricalPreliminaries/TwoCategory/Transadjunction.lean`
+  (COVERAGE: Def B.8).
 * A trinatural transformation (Definition B.6, `def:trinat_trans`) is a natural
   transformation with Mathlib's `NatTrans.CommShift τ ℤ`.  By Lemma B.7
   (`RelativeFM.isTrinatural_tfae`) this is equivalent to the paper's trinaturality
@@ -167,7 +168,15 @@ def isoMk {X Y : TriangCat.{v, u}} {f g : X ⟶ Y} (e : f.F ≅ g.F)
 /-- **Definition B.8** (`def:triang`): the 2-category `Triang`.  1-cells are triangulated
 functors and 2-cells trinatural transformations; all 2-cell operations (identities, vertical
 composition, whiskerings, associators, unitors) are computed in `Cat`, and they preserve
-compatibility with the shifts (Mathlib's `NatTrans.CommShift` instances). -/
+compatibility with the shifts (Mathlib's `NatTrans.CommShift` instances).
+
+Source statement: The category of triangulated categories $\mathbf{Triang}$ has as objects the
+triangulated categories, as $1$-morphisms the triangulated functors and as $2$-morphisms the
+trinatural transformations. By \Cref{lem:trans_is_2-cat,lem:transnat_is_trinat}, it follows that
+$\mathbf{Triang}$ is a $2$-category, and actually a $2$-subcategory of $\mathbf{Trans}$.
+
+A trinatural transformation is given as a natural transformation compatible with the shifts, which
+is the same by Lemma B.7 (`isTrinatural_tfae`). -/
 @[paper GL26 "def:triang"]
 instance instBicategory : Bicategory.{max u v, max u v} TriangCat.{v, u} where
   homCategory := homCategory
@@ -231,7 +240,12 @@ lemma Hom.ext_of_commShiftIso {X Y : TriangCat.{v, u}} (F : X.base ⥤ Y.base)
 
 /-- **Definition B.8** (`def:triang`): `Triang` is a strict 2-category: composition of
 triangulated functors is associative and unital on the nose (the translation isomorphisms of the
-two sides agree in every degree), and the associators and unitors are identities. -/
+two sides agree in every degree), and the associators and unitors are identities.
+
+Source statement: The category of triangulated categories $\mathbf{Triang}$ has as objects the
+triangulated categories, as $1$-morphisms the triangulated functors and as $2$-morphisms the
+trinatural transformations. By \Cref{lem:trans_is_2-cat,lem:transnat_is_trinat}, it follows that
+$\mathbf{Triang}$ is a $2$-category, and actually a $2$-subcategory of $\mathbf{Trans}$. -/
 @[paper GL26 "def:triang" "(strict)"]
 instance instStrict : Bicategory.Strict TriangCat.{v, u} where
   id_comp f := Hom.ext_of_commShiftIso _ _ _ _ _ fun n => by
@@ -287,7 +301,16 @@ theorem forget_faithful {X Y : TriangCat.{v, u}} (f g : X ⟶ Y) :
 /-- **Definition B.8** (`def:triang`): `Triang` is a 2-subcategory of `Trans`.  The strict
 2-functor `Triang → Trans` sends a triangulated category to its underlying category with the
 translation `shiftFunctor _ 1`, a triangulated functor `F` to `(F, F.commShiftIso 1)`, and a
-trinatural transformation to itself, transnatural by Lemma B.7 (`lem:transnat_is_trinat`). -/
+trinatural transformation to itself, transnatural by Lemma B.7 (`lem:transnat_is_trinat`).
+
+Source statement: The category of triangulated categories $\mathbf{Triang}$ has as objects the
+triangulated categories, as $1$-morphisms the triangulated functors and as $2$-morphisms the
+trinatural transformations. By \Cref{lem:trans_is_2-cat,lem:transnat_is_trinat}, it follows that
+$\mathbf{Triang}$ is a $2$-category, and actually a $2$-subcategory of $\mathbf{Trans}$.
+
+The target `Trans.TransCat` allows arbitrary endofunctors as translations; the $2$-category
+$\mathbf{Trans}$ of the source is its full sub-$2$-category `CatWithTranslation`, in which the image
+lies, since `shiftFunctor _ 1` is an equivalence. -/
 @[paper GL26 "def:triang" "(2-subcategory of Trans)"]
 def toTrans : StrictPseudofunctor TriangCat.{v, u} Trans.TransCat.{v, u} :=
   StrictPseudofunctor.mk'
@@ -331,7 +354,12 @@ theorem toTrans_map₂_injective {X Y : TriangCat.{v, u}} (f g : X ⟶ Y) :
 
 /-- **Definition B.8** (`def:triang`), "by Lemma B.7": the 2-morphisms of `Triang` between two
 triangulated functors are exactly the 2-morphisms of `Trans` between their images, that is, the
-transnatural transformations (Lemma B.7, `isTrinatural_tfae`). -/
+transnatural transformations (Lemma B.7, `isTrinatural_tfae`).
+
+Source statement: The category of triangulated categories $\mathbf{Triang}$ has as objects the
+triangulated categories, as $1$-morphisms the triangulated functors and as $2$-morphisms the
+trinatural transformations. By \Cref{lem:trans_is_2-cat,lem:transnat_is_trinat}, it follows that
+$\mathbf{Triang}$ is a $2$-category, and actually a $2$-subcategory of $\mathbf{Trans}$. -/
 @[paper GL26 "def:triang" "(2-subcategory of Trans, 2-morphisms)"]
 theorem toTrans_map₂_bijective {X Y : TriangCat.{v, u}} (f g : X ⟶ Y) :
     Function.Bijective (fun η : f ⟶ g => toTrans.map₂ η) := by
@@ -390,14 +418,20 @@ instance Adjunction.toCat_commShift {f : X ⟶ Y} {g : Y ⟶ X} (A : Bicategory.
 
 /-- **Definition B.9(1)** (`def:triadjunction`): a **triadjunction** `f ⊣ g` is an adjunction in
 the 2-category `Triang` (Mathlib's `Bicategory.Adjunction` in `Triang.instBicategory`); `f` is
-left triadjoint to `g` and `g` right triadjoint to `f`. -/
+left triadjoint to `g` and `g` right triadjoint to `f`.
+
+Source statement: A triadjunction is an adjunction $F\dashv G$ in the $2$-category
+$\mathbf{Triang}$. We say $F$ is left triadjoint to $G$ and that $G$ is right triadjoint to $F$. -/
 @[paper GL26 "def:triadjunction" "(1)"]
 abbrev Triadjunction (f : X ⟶ Y) (g : Y ⟶ X) :=
   Bicategory.Adjunction f g
 
 /-- **Definition B.9(2)** (`def:triadjunction`): a **triequivalence** (triangulated equivalence)
 between `X` and `Y` is an equivalence in the 2-category `Triang` (Mathlib's
-`Bicategory.Equivalence` in `Triang.instBicategory`). -/
+`Bicategory.Equivalence` in `Triang.instBicategory`).
+
+Source statement: A triequivalence (or triangulated equivalence) is an equivalence in the
+$2$-category $\mathbf{Triang}$. -/
 @[paper GL26 "def:triadjunction" "(2)"]
 abbrev Triequivalence (X Y : TriangCat.{v, u}) :=
   Bicategory.Equivalence X Y

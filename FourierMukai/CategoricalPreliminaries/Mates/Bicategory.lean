@@ -103,7 +103,13 @@ Hom(F'HG, K)  ──≅──>  Hom(HG, G'K)
 ```
 commutes.  The horizontal bijections are `adj₂.homEquiv₂` and the vertical ones `adj₁.homEquiv₁`;
 the left-hand side is the left-bottom composite, the right-hand side the top-right composite.  As
-in the paper, both are `(G'Kε) ∘ (G'αG) ∘ (η'HG)`, by the functoriality of whiskering. -/
+in the paper, both are `(G'Kε) ∘ (G'αG) ∘ (η'HG)`, by the functoriality of whiskering.
+
+Source statement: Assume \Cref{setup:mates}. […] The following diagram commutes: [the square of the
+bijections $\operatorname{Hom}(F^\prime H,KF)\cong\operatorname{Hom}(H,G^\prime
+KF)\cong\operatorname{Hom}(HG,G^\prime K)$ and $\operatorname{Hom}(F^\prime
+H,KF)\cong\operatorname{Hom}(F^\prime HG,K)\cong\operatorname{Hom}(HG,G^\prime K)$] where the
+bijections are given by \cite[Proposition 4.3.7, Remark 4.3.9]{Riehl:26}. -/
 @[paper GL26 "lem:mates_bijection1"]
 theorem homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂ (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂)
     (α : g ≫ l₂ ⟶ l₁ ≫ h) :
@@ -117,7 +123,14 @@ theorem homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂ (adj₁ : l₁ ⊣ r�
 Lemma 7.2(1) is the mate bijection `α ↦ \overline{α}`, Mathlib's `Bicategory.mateEquiv`.  The
 formulas `\overline{α} = (G'Kε) ∘ (G'αG) ∘ (η'HG)` and
 `\overline{β} = (ε'KF) ∘ (F'βF) ∘ (F'Hη)` for the two mutually inverse maps are Mathlib's
-`Bicategory.mateEquiv_apply'` and `Bicategory.mateEquiv_symm_apply'`. -/
+`Bicategory.mateEquiv_apply'` and `Bicategory.mateEquiv_symm_apply'`.
+
+Source statement: Assume \Cref{setup:mates}. […] There is a canonical bijection $\{
+\textrm{$2$-morphisms } \alpha\colon F^\prime H\to KF \} \cong \{ \textrm{$2$-morphisms }
+\beta\colon HG\to G^\prime K \}$ given by the mutually inverse maps $\alpha \mapsto
+\overline{\alpha} =(G^\prime K\epsilon) \circ (G^\prime\alpha G) \circ (\eta^\prime HG)$,
+$(\epsilon^\prime KF)\circ(F^\prime\beta F)\circ(F^\prime H\eta) =\overline{\beta} \mapsfrom\beta$
+-/
 @[paper GL26 "lem:mates_bijection2"]
 theorem mateEquiv_eq_homEquiv₁_homEquiv₂ (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂)
     (α : g ≫ l₂ ⟶ l₁ ≫ h) :
@@ -175,7 +188,16 @@ theorem mateEquiv_eq_iff_counitSquare (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ �
 adjunctions `l₁ ⊣ r₁` (the paper's `F ⊣ G`) and `l₂ ⊣ r₂` (`F' ⊣ G'`), 1-morphisms `g` (`H`)
 and `h` (`K`), and 2-morphisms `α : g ≫ l₂ ⟶ l₁ ≫ h` (`F'H ⟶ KF`) and
 `β : r₁ ≫ g ⟶ h ≫ r₂` (`HG ⟶ G'K`), the following are equivalent: (1) `α` and `β` are mates
-(Mathlib's `mateEquiv`); (2) the counit square commutes; (3) the unit square commutes. -/
+(Mathlib's `mateEquiv`); (2) the counit square commutes; (3) the unit square commutes.
+
+Source statement: Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon HG\to G^\prime K$ be
+$2$-morphisms. Then the following conditions are equivalent: (1) $\alpha$ and $\beta$ are mates. (2)
+The following diagram commutes: [the square $K\epsilon\circ\alpha G=\epsilon^\prime K\circ
+F^\prime\beta$ of $2$-morphisms $F^\prime HG\to K$] (3) The following diagram commutes: [the square
+$G^\prime\alpha\circ\eta^\prime H=\beta F\circ H\eta$ of $2$-morphisms $H\to G^\prime KF$] […]
+
+The omitted part is condition (4), for the $2$-category of categories; it is in
+`RelativeFM.mate_eq_tfae`. -/
 @[paper GL26 "lem:morph_adj" "(1)-(3)"]
 theorem mateEquiv_eq_tfae (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : g ≫ l₂ ⟶ l₁ ≫ h)
     (β : r₁ ≫ g ⟶ h ≫ r₂) :
@@ -196,7 +218,15 @@ variable {c d : B} {l : c ⟶ d} {r : d ⟶ c}
 /-- **Remark 7.5(1)** (`rem:unit_counit_is_mate`) in a bicategory, first half: the unit of an
 adjunction `l ⊣ r` (the paper's `F ⊣ G`) is the right mate of the identity of `l`, under the
 square with top `1`, bottom `l`, left `1 ⊣ 1` and right `l ⊣ r`.  (`𝟙 c ≫ 𝟙 c` and `𝟙 c` are
-identified by the unitor.) -/
+identified by the unitor.)
+
+Source statement: The unit of an adjunction is the right mate of the identity transformation of the
+left adjoint (dually, the analogous is true for the counit by swapping `left' and `right'). More
+precisely: Let $(F,G,\eta,\epsilon)$ be an adjunction. Then the two pairs
+$(\operatorname{id}_F,\eta)$ and $(\epsilon,\operatorname{id}_G)$ are mates respectively under the
+diagrams [the square with top $1_{\mathcal{C}}$, bottom $F$, left $1_{\mathcal{C}}\dashv
+1_{\mathcal{C}}$ and right $F\dashv G$, and the square with top $G$, bottom $1_\mathcal{D}$, left
+$1_\mathcal{D}\dashv 1_\mathcal{D}$ and right $F\dashv G$] -/
 @[paper GL26 "rem:unit_counit_is_mate" "(unit)"]
 theorem mateEquiv_id_eq_unit (adj : l ⊣ r) :
     mateEquiv (Bicategory.Adjunction.id c) adj (𝟙 (𝟙 c ≫ l)) = (λ_ (𝟙 c)).hom ≫ adj.unit := by
@@ -206,7 +236,15 @@ theorem mateEquiv_id_eq_unit (adj : l ⊣ r) :
 
 /-- **Remark 7.5(1)** (`rem:unit_counit_is_mate`) in a bicategory, second half: the counit of
 `l ⊣ r` is the left mate of the identity of `r`, under the square with top `r`, bottom `1`,
-left `1 ⊣ 1` and right `l ⊣ r`.  (`𝟙 d ≫ 𝟙 d` and `𝟙 d` are identified by the unitor.) -/
+left `1 ⊣ 1` and right `l ⊣ r`.  (`𝟙 d ≫ 𝟙 d` and `𝟙 d` are identified by the unitor.)
+
+Source statement: The unit of an adjunction is the right mate of the identity transformation of the
+left adjoint (dually, the analogous is true for the counit by swapping `left' and `right'). More
+precisely: Let $(F,G,\eta,\epsilon)$ be an adjunction. Then the two pairs
+$(\operatorname{id}_F,\eta)$ and $(\epsilon,\operatorname{id}_G)$ are mates respectively under the
+diagrams [the square with top $1_{\mathcal{C}}$, bottom $F$, left $1_{\mathcal{C}}\dashv
+1_{\mathcal{C}}$ and right $F\dashv G$, and the square with top $G$, bottom $1_\mathcal{D}$, left
+$1_\mathcal{D}\dashv 1_\mathcal{D}$ and right $F\dashv G$] -/
 @[paper GL26 "rem:unit_counit_is_mate" "(counit)"]
 theorem mateEquiv_counit_eq_id (adj : l ⊣ r) :
     mateEquiv (Bicategory.Adjunction.id d) adj (adj.counit ≫ (λ_ (𝟙 d)).inv) = 𝟙 (𝟙 d ≫ r) := by
@@ -226,11 +264,22 @@ variable {a b c d : B} {f₁ : a ⟶ c} {u₁ : c ⟶ a} {f₂ : b ⟶ d} {u₂ 
 
 /-- **Lemma 7.6** (`lem:taking_conjugates_is_taking_mates_twice`) in an arbitrary bicategory
 `𝒯`.  For a square of 1-morphisms all of whose sides are right adjoints (the paper's
-`q'_* = r₁`, `p'_* = u₁`, `p_* = u₂`, `q_* = r₂`, with left adjoints `l₁`, `f₁`, `f₂`, `l₂`),
+`q'_* = u₂`, `p'_* = r₂`, `p_* = r₁`, `q_* = u₁`, with left adjoints `f₂`, `l₂`, `l₁`, `f₁`),
 taking the conjugate with respect to the composite adjunctions equals taking first the mate
 with respect to `l₁ ⊣ r₁`, `l₂ ⊣ r₂` and then the mate with respect to `f₂ ⊣ u₂`,
 `f₁ ⊣ u₁`: the triangle of bijections commutes.  This is Mathlib's
-`Bicategory.iterated_mateEquiv_conjugateEquiv`. -/
+`Bicategory.iterated_mateEquiv_conjugateEquiv`.
+
+Source statement: Suppose we have a $2$-category $\mathcal{T}$ and a diagram [the square
+$q^\prime_\ast\colon X^\prime\to X$, $p^\prime_\ast\colon X^\prime\to Z^\prime$, $p_\ast\colon X\to
+Z$, $q_\ast\colon Z^\prime\to Z$] of $1$-morphisms in $\mathcal{T}$, not necessarily commutative.
+Assume $u_\ast$ as a left adjoint $u^\ast$, for $u\in\{p,p^\prime,q,q^\prime\}$. Then we have a
+commutative diagram of bijections: [the triangle of the bijection "conjugates"
+$\operatorname{Hom}((p^\prime)^\ast q^\ast,(q^\prime)^\ast
+p^\ast)\leftrightarrow\operatorname{Hom}(p_\ast q_\ast^\prime,q_\ast p_\ast^\prime)$ and the two
+bijections of both sides with $\operatorname{Hom}(q^\ast p_\ast,p_\ast^\prime (q^\prime)^\ast)$,
+"mates w.r.t. $(p^\prime)^\ast\dashv p^\prime_\ast$, $p^\ast\dashv p_\ast$" and "mates w.r.t.
+$q^\ast\dashv q_\ast$, $(q^\prime)^\ast\dashv q_\ast^\prime$"] -/
 @[paper GL26 "lem:taking_conjugates_is_taking_mates_twice"]
 theorem mateEquiv_trans_mateEquiv (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (adj₃ : f₁ ⊣ u₁)
     (adj₄ : f₂ ⊣ u₂) :
@@ -251,7 +300,16 @@ variable {c d : B} {l l' l'' : c ⟶ d} {r r' r'' : d ⟶ c}
 bicategory: if `(α : l' ⟶ l, β : r ⟶ r')` and `(α' : l'' ⟶ l', β' : r' ⟶ r'')` are pairs of
 conjugates, then so is `(α' ≫ α, β ≫ β')` (the paper's `(α ∘ α', β' ∘ β)`).  This is Mathlib's
 `Bicategory.conjugateEquiv_comp`; the first formula, that `(1, 1)` are conjugates, is Mathlib's
-`Bicategory.conjugateEquiv_id`. -/
+`Bicategory.conjugateEquiv_id`.
+
+Source statement: With the notation of \Cref{lem:mates_bijection}: For conjugates, the formulas
+$\overline{\operatorname{id}}=\operatorname{id}$ and
+$\overline{\alpha\circ\alpha^\prime}=\overline{\alpha^\prime}\circ\overline{\alpha}$ hold.
+Explicitly, the second one means that if $\begin{gathered} (\alpha\colon F^\prime\to F, \beta\colon
+G\to G^\prime),\\ (\alpha^\prime\colon F^{\prime\prime}\to F^\prime, \beta^\prime\colon G^\prime\to
+G^{\prime\prime}), \end{gathered}$ are pairs of conjugates, then so is
+$(\alpha\circ\alpha^\prime\colon F^{\prime\prime}\to F,\beta^\prime\circ\beta\colon G\to
+G^{\prime\prime})$. -/
 @[paper GL26 "lem:conjugates_are_functorial" "(composition)"]
 theorem conjugateEquiv_comp_of_eq (adj : l ⊣ r) (adj' : l' ⊣ r') (adj'' : l'' ⊣ r'')
     {α : l' ⟶ l} {β : r ⟶ r'} {α' : l'' ⟶ l'} {β' : r' ⟶ r''}

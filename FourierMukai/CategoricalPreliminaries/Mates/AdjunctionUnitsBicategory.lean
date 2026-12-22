@@ -17,15 +17,16 @@ This file formalizes, from
 
 * **Lemma C.1** (`cmp:lem:units`) in an arbitrary bicategory `𝒯`
 (`Bicategorical.unitsComparisonIso_spec`):
-  part (1) is `Bicategorical.twist` (`Prelim/AdjunctionUnits.lean`); for part (2),
-  `Bicategorical.unitsComparison adj adj'` is the paper's `β = (Gε) ∘ (η'G)`, it is the
-  conjugate of `𝟙 F` (`unitsComparison_eq_conjugateEquiv`, Mathlib's bicategorical
-  `conjugateEquiv`), hence invertible, and an automorphism `γ` of `G` satisfies
-  `η' = (γF) ∘ η` iff it satisfies `ε' = ε ∘ (Fγ⁻¹)` iff `γ = β` (`unit_eq_iff`,
-  `counit_eq_iff`).
+  part (1) is `Bicategorical.twist`
+  (`FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnits.lean`); for part (2),
+  `Bicategorical.unitsComparison adj adj'` is the paper's `β = (Gε) ∘ (η'G)`, it is the conjugate of
+  `𝟙 F` (`unitsComparison_eq_conjugateEquiv`, Mathlib's bicategorical `conjugateEquiv`), hence
+  invertible, and an automorphism `γ` of `G` satisfies `η' = (γF) ∘ η` iff it satisfies
+  `ε' = ε ∘ (Fγ⁻¹)` iff `γ = β` (`unit_eq_iff`, `counit_eq_iff`).
 * "In particular this holds in `𝒯 = Triang`": `Triang.twist_and_unitsComparisonIso_spec` is the
 instance
-  `𝒯 = Triang` (Definition B.8, `Prelim/TriangTwoCategory.lean`).  In terms of functors:
+  `𝒯 = Triang` (Definition B.8,
+  `FourierMukai/CategoricalPreliminaries/TwoCategory/Triangulated.lean`).  In terms of functors:
   - `Adjunction.twist_commShift`: if `F ⊣ G` is a triadjunction (unit and counit commute with
     the shifts, Mathlib's `Adjunction.CommShift`; Definition B.9) and `β : G ≅ G` is
     trinatural, the twisted adjunction of part (1) is a triadjunction;

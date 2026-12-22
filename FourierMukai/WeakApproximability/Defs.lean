@@ -124,7 +124,15 @@ variable {DZ : Type uZ} {D : Type uD}
 
 /-- **Definition 4.5** (`def:lift`). A `P`-lift of `f' : E' ⟶ iStar.obj Y` consists of an
 object `source` in `P`, a morphism `q : source ⟶ Y`, and an isomorphism
-`θ : iStar.obj source ≅ E'` such that `iStar.map q = θ.hom ≫ f'`. -/
+`θ : iStar.obj source ≅ E'` such that `iStar.map q = θ.hom ≫ f'`.
+
+Source statement: Assume \Cref{setup:standing}. Let $E^\prime \in \mathcal{D}_Z$, $Y\in
+\mathcal{D}$, and $f^\prime \colon E^\prime \to i^\ast Y$. A $\mathcal{P}$-lift of $f^\prime$ is a
+pair $(q,\theta)$ consisting of a morphism $q\colon E\to Y$ with $E\in \mathcal{P}$ and an
+isomorphism $\theta\colon i^\ast E \to E^\prime$ such that $i^\ast q = f^\prime \circ \theta$.
+
+Here `iStar`, `P` are an arbitrary functor and an arbitrary property of objects; in the source they
+are $i^\ast$ and $\mathcal{P}$ of Setup 4.4 (`envelopeAndLe`). -/
 @[paper LP26 "def:lift"]
 structure PLift (iStar : D ⥤ DZ) (P : ObjectProperty D)
     {E' : DZ} {Y : D} (f' : E' ⟶ iStar.obj Y) where
@@ -192,7 +200,16 @@ are `i^*`, `i_*`, `i^!`, and `jShriek`, `jStar`, `jUpper` are `j_!`, `j^*`,
 The three zero-composite conditions and the two distinguished gluing triangles
 are fields, as required for the subsequent development.  Naturality of the
 connecting transformations is the third-square functoriality condition; the
-other two squares follow from naturality of the adjunction (co)units. -/
+other two squares follow from naturality of the adjunction (co)units.
+
+Source statement: Consider a recollement of singly compactly generated triangulated categories: [the
+diagram of functors $i_\ast\colon \mathcal{D}_Z\to\mathcal{D}$, $i^\ast, i^!\colon
+\mathcal{D}\to\mathcal{D}_Z$, $j^\ast\colon \mathcal{D}\to\mathcal{D}_U$, $j_!, j_\ast\colon
+\mathcal{D}_U\to\mathcal{D}$] For every $E\in \mathcal{D}$, there are distinguished triangles
+$\begin{aligned} j_! j^\ast E & \xrightarrow{\epsilon_E} E \xrightarrow{\eta_E} i_\ast i^\ast E
+\xrightarrow{\varphi_E} j_! j^\ast E[1], \\& i_\ast i^! E \to E \to j_\ast j^\ast E \to i_\ast i^!
+E[1]. \end{aligned}$ Here $\epsilon$ is the counit of $j_! \dashv j^\ast$ and $\eta$ is the unit of
+$i^\ast \dashv i_\ast$. -/
 @[paper LP26 "setup:recollement"]
 structure Recollement (DZ : Type uZ) (D : Type uD) (DU : Type uU)
     [Category.{vZ} DZ] [Category.{vD} D] [Category.{vU} DU]
@@ -355,7 +372,14 @@ structure IsWeakApproximationData (G : C) (t : TStructure C) (A : ℤ) : Prop wh
 generator `G`, a `t`-structure and an integer `A` satisfying the conditions
 `IsWeakApproximationData G t A`.  Its conditions are reached by the projections
 `PaperWeakApproximationData.A_pos`, `G_compact`, `G_paperGenerates`, `G_mem_le`,
-`hom_vanishing` and `exists_triangle`. -/
+`hom_vanishing` and `exists_triangle`.
+
+Source statement: A triangulated category $\mathcal{T}$ is weakly approximable if there exist a
+compact generator $G$, a $t$-structure $(\mathcal{T}^{\leq 0},\mathcal{T}^{\geq 0})$ and an integer
+$A>0$ such that: […] We call $(G,\mathcal{T}^{\leq 0},A)$ weak approximation data.
+
+The small coproducts that the source's convention includes in "compactly generated" are not part of
+the definition; the results that need them assume `HasCoproducts`. -/
 @[paper LP26 "def:weak_approx" "(weak approximation data)"]
 structure PaperWeakApproximationData (C : Type u) [Category.{v} C] [Preadditive C]
     [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
@@ -370,7 +394,17 @@ structure PaperWeakApproximationData (C : Type u) [Category.{v} C] [Preadditive 
   isWeakApproximationData : IsWeakApproximationData G t A
 
 /-- **Definition 2.1** (`def:weak_approx`): `C` is **weakly approximable** if it has weak
-approximation data (with the paper's zero-detection condition, rather than ghost-freeness). -/
+approximation data (with the paper's zero-detection condition, rather than ghost-freeness).
+
+Source statement: A triangulated category $\mathcal{T}$ is weakly approximable if there exist a
+compact generator $G$, a $t$-structure $(\mathcal{T}^{\leq 0},\mathcal{T}^{\geq 0})$ and an integer
+$A>0$ such that: (1) $G\in \mathcal{T}^{\leq A}$ and $\operatorname{Hom}(G,\mathcal{T}^{\leq
+-A})=0$; (2) every $F\in \mathcal{T}^{\leq 0}$ admits a distinguished triangle $E\to F\to D\to E[1]$
+with $E\in \overline{\langle G\rangle}^{[-A,A]}$ and $D\in \mathcal{T}^{\leq -1}$. We call
+$(G,\mathcal{T}^{\leq 0},A)$ weak approximation data.
+
+The small coproducts that the source's convention includes in "compactly generated" are not part of
+the definition; the results that need them assume `HasCoproducts`. -/
 @[paper LP26 "def:weak_approx" "(weakly approximable)"]
 def SatisfiesPaperWA (C : Type u) [Category.{v} C] [Preadditive C]
     [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
@@ -430,7 +464,31 @@ Conditions (a1)–(a3) are the fields `approxZ`, `approxU` (the conditions of De
 displayed triples, `IsWeakApproximationData`) and `G_hom_vanishing`; `A > 0` follows
 (`GluingSetup.A_pos`).  The conclusions of Lemma 4.3(2)--(3) that Setup 4.4 records (`G` is a
 compact generator, `D^{≤0}` is compactly generated by `G`) are theorems: `GluingSetup.G_compact`,
-`GluingSetup.G_paperGenerates`, `GluingSetup.tD_le_zero_eq_coprod`. -/
+`GluingSetup.G_paperGenerates`, `GluingSetup.tD_le_zero_eq_coprod`.
+
+Source statement: Consider \Cref{setup:recollement}. Assume that $\mathcal{D}_Z$ and $\mathcal{D}_U$
+are weakly approximable. Suppose $\mathcal{D}$ has a compact generator $G^\prime$ satisfying
+$\operatorname{Hom}(G^\prime,G^\prime[n])=0$ for $n\gg 0$. Fix a compact generator $G_U$ of
+$\mathcal{D}_U$. Choose $m$ and $G = G^\prime[m]\oplus j_! G_U$ from \Cref{lem:normalize}. Consider
+the following $t$-structures: $\mathcal{D}_U^{\leq 0}$ is compactly generated by $G_U$;
+$\mathcal{D}_Z^{\leq 0}$ is compactly generated by $i^\ast G$; $\mathcal{D}^{\leq 0}$ is the glued
+$t$-structure (by \Cref{lem:normalize}\eqref{lem:normalize3}, it is the $t$-structure compactly
+generated by $G$; hence, $G\in \mathcal{D}^{\leq 0}$). Note that $\mathcal{D}_U^{\leq 0}$ and
+$\mathcal{D}_Z^{\leq 0}$ are respectively in the preferred equivalence classes of $\mathcal{D}_U$
+and $\mathcal{D}_Z$. By \cite[Lemma 3.7]{Burke/Neeman/Pauwels:2023} (equivalently, \cite[Proposition
+3.6]{Neeman:2026}), \Cref{lem:hom_vanishing}, and \Cref{lem:normalize}\eqref{lem:normalize4}, there
+exist $A_1,A_2,A_3 \gg 0$ such that the following hold: (1) $(i^\ast G,\mathcal{D}_Z^{\leq 0},A_1)$
+is weak approximation data for $\mathcal{D}_Z$ (2) $(G_U,\mathcal{D}_U^{\leq 0},A_2)$ is weak
+approximation data for $\mathcal{D}_U$ (3) $\operatorname{Hom}(G,\mathcal{D}^{\leq -A_3})=0$. Set
+$A= \max\{A_1,A_2,A_3\}$. Define $K := A+1$, $B := 3A$, and $\mathcal{P} := \overline{\langle
+G\rangle}^{[-B,B]} \cap \mathcal{D}^{\leq K}$. By \Cref{lem:closures}\eqref{lem:closures1}, and the
+fact that aisles are closed under extensions and small coproducts, $\mathcal{P}$ is closed under
+small coproducts and extensions. Since $j_! G_U$ is a direct summand of $G$, it follows that $j_!
+G_U\in \overline{\langle G\rangle}^{[0,0]}$.
+
+The integer `m` is any one with `j^*G' ∈ D_U^{≤m}`, and `A` any common bound for (1)–(3), such as
+the maximum of the source.  `K`, `B` and `P` are `GluingSetup.K`, `GluingSetup.B` and
+`GluingSetup.P`. -/
 @[paper LP26 "setup:standing"]
 structure GluingSetup where
   /-- The recollement. -/

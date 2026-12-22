@@ -15,7 +15,7 @@ This file formalizes Appendix B and Lemma 2.3(2) of
   E. Guisado Villalgordo, P. Lank, *Relative Fourier--Mukai theory for algebraic spaces*.
 
 The paper works with the 2-category `Triang` of triangulated categories, whose
-2-morphisms are *trinatural* transformations (Definition B.9).  We take the
+2-morphisms are *trinatural* transformations (Definition B.6).  We take the
 following equivalent formulation: a trinatural transformation `F ⟶ G` between
 triangulated functors is a natural transformation whose components are compatible
 with the translation (the `CommShift` isomorphisms of Mathlib) and which, on every
@@ -31,7 +31,8 @@ distinguished triangle, is induced by a morphism of triangles.
   subcategory (the triangulated part of Lemma 2.3(2)).
 
 The thickness part of Lemma 2.3(2) (closure under direct summands) is
-`Trinatural.isIso_app_of_isIso_app_biprod_left` (`Prelim/Thickness.lean`).
+`Trinatural.isIso_app_of_isIso_app_biprod_left`
+(`FourierMukai/CategoricalPreliminaries/Thickness.lean`).
 
 ## Implementation notes
 
@@ -73,7 +74,7 @@ def id (F : C ⥤ D) [F.CommShift ℤ] : Trinatural F F where
   triangle_lift T _ := ⟨𝟙 _, rfl, rfl, rfl⟩
 
 /-- Vertical composition of trinatural transformations (the composition of
-2-cells in the 2-category `Triang` of the paper, Definition B.9). -/
+2-cells in the 2-category `Triang` of the paper, Definition B.8). -/
 def comp {F G H : C ⥤ D} [F.CommShift ℤ] [G.CommShift ℤ] [H.CommShift ℤ]
     (η : Trinatural F G) (θ : Trinatural G H) : Trinatural F H where
   toNatTrans := NatTrans.vcomp η.toNatTrans θ.toNatTrans
@@ -183,7 +184,13 @@ instance isoLocus_isTriangulatedClosed₂ : η.isoLocus.IsTriangulatedClosed₂ 
 
 /-- **Lemma 2.3(2)** (`lem:subcat_where_trinat_is_iso_is_localizing`) (triangulated part): for a
 trinatural transformation `η` between triangulated functors, the full subcategory of objects at
-which `η` is an isomorphism is a triangulated subcategory. -/
+which `η` is an isomorphism is a triangulated subcategory.
+
+Source statement: Let $\eta\colon F\Rightarrow G$ be a trinatural transformation of triangulated
+functors $\mathcal{A}\overset{F}{\underset{G}{\rightrightarrows}}\mathcal{B}$. The full subcategory
+$\mathcal{A}_\eta := \{ A\in \mathcal{A} : \eta_A\textrm{ is an isomorphism} \}$ is a thick
+triangulated subcategory of $\mathcal{A}$. If $\mathcal{A}$ has small coproducts and $F,G$ preserve
+small coproducts, then $\mathcal{A}_\eta$ is localizing. -/
 @[paper GL26 "lem:subcat_where_trinat_is_iso_is_localizing" "(triangulated)"]
 instance isoLocus_isTriangulated : η.isoLocus.IsTriangulated := {}
 

@@ -387,7 +387,22 @@ horizontal morphisms are those of the 2-category `𝒯 = B`, whose vertical morp
 adjunctions `F ⊣ G` in `𝒯` (in the direction of `F`), and whose squares with boundary
 `H`, `F ⊣ G`, `F' ⊣ G'`, `K` are the 2-morphisms `α : F'H ⟶ KF` (in Lean `H ≫ F' ⟶ F ≫ K`).
 Horizontal and vertical composition of squares are the pastings in `𝒯` (Mathlib's
-`leftAdjointSquare.vcomp` and `leftAdjointSquare.hcomp`, which draws adjunctions horizontally). -/
+`leftAdjointSquare.vcomp` and `leftAdjointSquare.hcomp`, which draws adjunctions horizontally).
+
+Source statement: Let $\mathcal{T}$ be a $2$-category. We have a pair of double categories
+$\mathbb{L}\mathbf{Adj}_{\mathcal{T}}$ and $\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ with same
+$0$-cells and $1$-cells but different $2$-cells. Namely, the objects and horizontal $1$-morphisms of
+$\mathbb{L}\mathbf{Adj}_{\mathcal{T}}$ and $\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ coincide with the
+objects and $1$-morphisms of $\mathcal{T}$, whereas a vertical morphism in
+$\mathbb{L}\mathbf{Adj}_{\mathcal{T}}$ and $\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ is an adjunction
+[$F\colon\mathcal{C}\to\mathcal{D}$, $G\colon\mathcal{D}\to\mathcal{C}$, $F\dashv G$] in
+$\mathcal{T}$. Finally, a $2$-cell in $\mathbb{L}\mathbf{Adj}_{\mathcal{T}}$ and in
+$\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ is respectively a $2$-cell [$\alpha\colon F^\prime
+H\Rightarrow KF$ and $\beta\colon HG\Rightarrow G^\prime K$, for
+$H\colon\mathcal{C}\to\mathcal{C}^\prime$ and $K\colon\mathcal{D}\to\mathcal{D}^\prime$] in
+$\mathcal{T}$. The horizontal and vertical composition laws of $2$-cells in
+$\mathbb{L}\mathbf{Adj}_{\mathcal{T}}$ and $\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ are given by
+horizontal and vertical pasting of $2$-cells in $\mathcal{T}$. -/
 @[paper GL26 "def:mates_double_cat" "(LAdj)"]
 def lAdj : DoubleCategory.{v, max v w, w} B where
   Hor a b := a ⟶ b
@@ -447,7 +462,22 @@ def lAdj : DoubleCategory.{v, max v w, w} B where
 objects, horizontal morphisms and vertical morphisms as `𝕃Adj_𝒯`, whose squares with boundary
 `H`, `F ⊣ G`, `F' ⊣ G'`, `K` are the 2-morphisms `β : HG ⟶ G'K` (in Lean `G ≫ H ⟶ K ≫ G'`).
 Horizontal and vertical composition of squares are the pastings in `𝒯` (Mathlib's
-`rightAdjointSquare.vcomp` and `rightAdjointSquare.hcomp`). -/
+`rightAdjointSquare.vcomp` and `rightAdjointSquare.hcomp`).
+
+Source statement: Let $\mathcal{T}$ be a $2$-category. We have a pair of double categories
+$\mathbb{L}\mathbf{Adj}_{\mathcal{T}}$ and $\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ with same
+$0$-cells and $1$-cells but different $2$-cells. Namely, the objects and horizontal $1$-morphisms of
+$\mathbb{L}\mathbf{Adj}_{\mathcal{T}}$ and $\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ coincide with the
+objects and $1$-morphisms of $\mathcal{T}$, whereas a vertical morphism in
+$\mathbb{L}\mathbf{Adj}_{\mathcal{T}}$ and $\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ is an adjunction
+[$F\colon\mathcal{C}\to\mathcal{D}$, $G\colon\mathcal{D}\to\mathcal{C}$, $F\dashv G$] in
+$\mathcal{T}$. Finally, a $2$-cell in $\mathbb{L}\mathbf{Adj}_{\mathcal{T}}$ and in
+$\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ is respectively a $2$-cell [$\alpha\colon F^\prime
+H\Rightarrow KF$ and $\beta\colon HG\Rightarrow G^\prime K$, for
+$H\colon\mathcal{C}\to\mathcal{C}^\prime$ and $K\colon\mathcal{D}\to\mathcal{D}^\prime$] in
+$\mathcal{T}$. The horizontal and vertical composition laws of $2$-cells in
+$\mathbb{L}\mathbf{Adj}_{\mathcal{T}}$ and $\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ are given by
+horizontal and vertical pasting of $2$-cells in $\mathcal{T}$. -/
 @[paper GL26 "def:mates_double_cat" "(RAdj)"]
 def rAdj : DoubleCategory.{v, max v w, w} B where
   Hor a b := a ⟶ b
@@ -581,7 +611,13 @@ def mateInvDoubleFunctor : DoubleFunctor (rAdj B) (lAdj B) where
 categories `𝕃Adj_𝒯 ≅ ℝAdj_𝒯`.  It is the identity on objects, horizontal morphisms and vertical
 morphisms (`lAdjIsoRAdj_hom_obj`, `lAdjIsoRAdj_hom_mapH`, `lAdjIsoRAdj_hom_mapV`), and Mathlib's
 `Bicategory.mateEquiv` on squares (`lAdjIsoRAdj_hom_mapSq`); in particular the mate correspondence
-commutes with horizontal and vertical pasting and preserves identity squares. -/
+commutes with horizontal and vertical pasting and preserves identity squares.
+
+Source statement: The mate bijection of \Cref{lem:mates_bijection} induces an isomorphism
+$\mathbb{L}\mathbf{Adj}_{\mathcal{T}}\cong\mathbb{R}\mathbf{Adj}_{\mathcal{T}}$ of double
+categories. […]
+
+The omitted footnote defines double functors, hence isomorphisms of double categories. -/
 @[paper GL26 "lem:mates_double_cat_iso", paper KS74 "2.2"]
 def lAdjIsoRAdj : DoubleIso (lAdj B) (rAdj B) where
   hom := mateDoubleFunctor B

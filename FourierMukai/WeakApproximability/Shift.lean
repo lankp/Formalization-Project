@@ -99,7 +99,13 @@ lemma map_shift_envelope (H : C) (a b s : ℤ) {X : C}
 `⟨H⟩^{[a,b]}[s] = ⟨H⟩^{[a-s,b-s]}`, with `H[a,b] = {H[-k] : a ≤ k ≤ b}`: the paper's shift `[n]` is
 Mathlib's `⟦n⟧`, its `[s]` on a subcategory is `shiftImage _ s` and `⟨H⟩^{[a,b]}` is
 `envelope H a b`, with the same sign of `s`. (`shiftTail H n₀ = {H⟦n⟧ : n ≥ n₀}` instead raises its
-cutoff to `n₀ + s` under `⟦s⟧`, because it is indexed by `H[n]`, not by `H[-k]`.) -/
+cutoff to `n₀ + s` under `⟦s⟧`, because it is indexed by `H[n]`, not by `H[-k]`.)
+
+Source statement: Let $\mathcal{T}$ and $\mathcal{T}^\prime$ be triangulated categories which admit
+small coproducts. Choose $H\in \mathcal{T}$ and integers $a\leq b$. […] $\overline{\langle
+H\rangle}^{[a,b]}[s] = \overline{\langle H\rangle}^{[a-s,b-s]}$ and $\overline{\langle
+H\rangle}^{[a,b]} \subseteq \overline{\langle H\rangle}^{[a^\prime,b^\prime]}$ for all $s\in
+\mathbb{Z}$, $a^\prime\leq a$, and $b\leq b^\prime$. -/
 @[paper LP26 "lem:closures2" "(shift)"]
 theorem shiftImage_envelope (H : C) (a b s : ℤ) :
     shiftImage (envelope H a b) s = envelope H (a - s) (b - s) := by
@@ -112,7 +118,13 @@ theorem shiftImage_envelope (H : C) (a b s : ℤ) :
     rw [show a - s - -s = a by omega, show b - s - -s = b by omega] at h
     exact ⟨X⟦-s⟧, h, ⟨(shiftNegShift X s).symm⟩⟩
 
-/-- **Lemma 3.1(2)** (`lem:closures2`), enlargement of the interval. -/
+/-- **Lemma 3.1(2)** (`lem:closures2`), enlargement of the interval.
+
+Source statement: Let $\mathcal{T}$ and $\mathcal{T}^\prime$ be triangulated categories which admit
+small coproducts. Choose $H\in \mathcal{T}$ and integers $a\leq b$. […] $\overline{\langle
+H\rangle}^{[a,b]}[s] = \overline{\langle H\rangle}^{[a-s,b-s]}$ and $\overline{\langle
+H\rangle}^{[a,b]} \subseteq \overline{\langle H\rangle}^{[a^\prime,b^\prime]}$ for all $s\in
+\mathbb{Z}$, $a^\prime\leq a$, and $b\leq b^\prime$. -/
 @[paper LP26 "lem:closures2" "(enlargement)"]
 theorem envelope_mono (H : C) {a b a' b' : ℤ} (ha : a' ≤ a) (hb : b ≤ b') :
     envelope H a b ≤ envelope H a' b' := by

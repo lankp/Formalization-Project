@@ -137,7 +137,14 @@ lemma map_retractClosure [HasCoproducts.{v} C] [HasCoproducts.{v} D] (G : C ⥤ 
   obtain ⟨Y, hY, ⟨r⟩⟩ := hX
   exact (Coprod Q).retractClosure.prop_of_retract (r.map G) (map_coprod G h hY)
 
-/-- **Lemma 3.1(3)** (`lem:closures3`). -/
+/-- **Lemma 3.1(3)** (`lem:closures3`): an exact functor `G` that preserves small
+coproducts and sends `H` into `⟨H'⟩^[c,d]` sends `⟨H⟩^[a,b]` into `⟨H'⟩^[a+c,b+d]`.
+
+Source statement: Let $\mathcal{T}$ and $\mathcal{T}^\prime$ be triangulated categories which admit
+small coproducts. Choose $H\in \mathcal{T}$ and integers $a\leq b$. […] $F(\overline{\langle
+H\rangle}^{[a,b]}) \subseteq \overline{\langle H^\prime\rangle}^{[a+c,b+d]}$ for any small coproduct
+preserving exact $F\colon \mathcal{T}\to \mathcal{T}^\prime$ and $H^\prime \in \mathcal{T}^\prime$
+with $F(H)\in \overline{\langle H^\prime\rangle}^{[c,d]}$. -/
 @[paper LP26 "lem:closures3"]
 theorem envelope_add_map_obj [HasCoproducts.{v} C] [HasCoproducts.{v} D] (G : C ⥤ D) [G.CommShift ℤ]
     [G.IsTriangulated]

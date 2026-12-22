@@ -965,9 +965,9 @@ variable {T : C ⥤ C} {T' : C' ⥤ C'} {F : C ⥤ C'} {G : C' ⥤ C} (adj : F �
 /-- **Lemma B.5(2)** (`lem:equiv_in_trans`).  `F` is an equivalence in `Cat` if and
 only if `(F, ξ)` is an equivalence in `Trans`: there are `(G, ζ)` and transnatural
 isomorphisms `𝟭 ≅ (G, ζ)(F, ξ)` and `(F, ξ)(G, ζ) ≅ 𝟭`.
-  As in the remark after the proof in GL26, `T` and `T'` are
-arbitrary endofunctors: the right mate of `ξ` is an isomorphism by Lemma 7.11(2)
-(`lem:when_mate_correspondence_preserves_isos`, `RelativeFM.isIso_mate`).
+The source takes `T` and `T'` to be autoequivalences; here they are arbitrary endofunctors, since
+the right mate of `ξ` is an isomorphism by Lemma 7.11(2)
+(`lem:when_mate_correspondence_preserves_isos2`, `RelativeFM.isIso_mate`).
 
 Source statement: $F$ is an equivalence in $\mathbf{Cat}$ if, and only if, it is an equivalence in
 $\mathbf{Trans}$. -/

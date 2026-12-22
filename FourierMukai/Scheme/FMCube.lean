@@ -23,9 +23,9 @@ E. Guisado Villalgordo and P. Lank, *Relative Fourier--Mukai theory for algebrai
 ## Setting (six-functor form)
 
 The categories `D_qc(-)`, the functors `L(-)^*`, `R(-)_*` and their pseudofunctoriality are a
-`PullPushData` (`Prelim/BaseChangeMates.lean`, the abstract setting of GL26 §7.2), extended in
-`TensorPullPushData` by a bifunctor `⊗` on each `D_qc(X)` and the monoidality isomorphism
-`L f^*(A ⊗ B) ≅ L f^*A ⊗ L f^*B`, natural in both variables.  The integral transform is
+`PullPushData` (`FourierMukai/CategoricalPreliminaries/Defs.lean`, the abstract setting of GL26
+§7.2), extended in `TensorPullPushData` by a bifunctor `⊗` on each `D_qc(X)` and the monoidality
+isomorphism `L f^*(A ⊗ B) ≅ L f^*A ⊗ L f^*B`, natural in both variables.  The integral transform is
 `Φ_K = R(p₂)_* (L(p₁)^*(-) ⊗ K)`, `TensorPullPushData.transform`, as in the paper.
 
 `FMCube` is the diagram of Setup 2.20 in the category of spaces: the four fibre products are

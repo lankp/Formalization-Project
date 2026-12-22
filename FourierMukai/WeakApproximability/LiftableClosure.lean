@@ -355,7 +355,11 @@ lemma retract_exists_biprod_complement {X Y : C} (r : Retract X Y) :
 /-- **Lemma 3.1(5)** (`lem:closures5`) for the official `Coprod`: every direct summand of an
 object of `Coprod(H[a,b])` belongs to `Coprod(H[a,b+1])`.  The swindle is
 indexed by `ULift ℕ : Type v`, so it uses exactly the small coproducts in the
-definition of `Coprod`. -/
+definition of `Coprod`.
+
+Source statement: Let $\mathcal{T}$ and $\mathcal{T}^\prime$ be triangulated categories which admit
+small coproducts. Choose $H\in \mathcal{T}$ and integers $a\leq b$. […]
+$\operatorname{smd}(\operatorname{Coprod}(H[a,b])) \subseteq \operatorname{Coprod}(H[a,b+1])$. -/
 @[paper LP26 "lem:closures5"]
 theorem envelope_le_coprod_shiftInterval_succ [HasCoproducts.{vD} C] (H : C) (a b : ℤ) :
     envelope H a b ≤ Coprod (shiftInterval H a (b + 1)) := by
@@ -441,7 +445,17 @@ theorem coprod_shiftInterval_le_liftableClass (G : D) (A : ℤ)
 full, closed under small coproducts and extensions, contains the shifts handled
 by Lemma 4.6, and satisfies the two displayed inclusions.  The target aisle is
 represented by `K` together with `hPK` and `hKshift`; small coproducts are
-indexed by `Type vZ`, the hom universe of `DZ`. -/
+indexed by `Type vZ`, the hom universe of `DZ`.
+
+Source statement: Assume \Cref{setup:standing}. The subcategory $\mathcal{C}$ is strictly full,
+closed under small coproducts and extensions, and contains $(i^\ast G)[n]$ for $-A-1\leq n\leq A$.
+Consequently, $\overline{\langle i^\ast G\rangle}^{[-A,A]}\subseteq \operatorname{Coprod}((i^\ast
+G)[-A,A+1])\subseteq \mathcal{C}.$
+
+The statement takes in place of Setup 4.4 an exact functor `iStar` that preserves small coproducts
+and properties `P ≤ K` with the closure properties of $\mathcal{P}$ and $\mathcal{D}^{\leq K}$, and
+as the hypothesis `hlemma46` that the class contains $(i^\ast G)[n]$ for $-A-1\leq n\leq A$, which
+is Lemma 4.6 (`lem:onecell`). -/
 @[paper LP26 "prop:closure"]
 theorem liftableClass_closure (G : D) (A : ℤ)
     (hPK : P ≤ K) (hKshift : ∀ {X : D}, K X → K (X⟦(1 : ℤ)⟧))
