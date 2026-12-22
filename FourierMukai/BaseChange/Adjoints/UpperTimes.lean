@@ -74,17 +74,14 @@ AxiomMath's map (both are mates of `θ⁻¹`); the result is
 
 ## Proof
 
-GL26's, with one simplification.  Choose an étale presentation `s : U ⟶ S` by an affine scheme
-and an étale presentation `r : W ⟶ S' ×_S U` by an affine scheme; put `t : W ⟶ S'`,
-`c : W ⟶ U`, so that `g ∘ t = s ∘ c`.  The outer rectangle over `W ⟶ S` decomposes as
-`(f, g)`, `(f', t)` and as `(f, s)`, `(f_U, c)`; by Lemma 7.21 (2)
-(`lem:upper_star_upper_cross_pastes_horizontally`) and the chase
-`PullPushData.isIso_beta_app_of_cube`, `L(t')^* β_{f,g}(E)` is invertible as soon as
-`β_{f,s}(E)`, `β_{f',t}(Lg^*E)` (Lemma 2.23) and `β_{f_U,c}(Ls^*E)` (0E5I) are; and `t'`, a base
-change of `t`, is flat and surjective, so `L(t')^*` reflects isomorphisms of `D_qc`
-(Lemma 2.14).  GL26 uses the cube over `S' ×_S U` and then a second presentation `W`; taking the
-cube over `W` directly needs Lemma 2.23 only for étale maps from affine schemes, and one
-application less.
+Choose an étale presentation `s : U ⟶ S` by an affine scheme and an étale presentation `r : W ⟶ S'
+×_S U` by an affine scheme; put `t : W ⟶ S'`, `c : W ⟶ U`, so that `g ∘ t = s ∘ c`.  The outer
+rectangle over `W ⟶ S` decomposes as `(f, g)`, `(f', t)` and as `(f, s)`, `(f_U, c)`; by Lemma 7.21
+(2) (`lem:upper_star_upper_cross_pastes_horizontally`) and the chase
+`PullPushData.isIso_beta_app_of_cube`, `L(t')^* β_{f,g}(E)` is invertible as soon as `β_{f,s}(E)`,
+`β_{f',t}(Lg^*E)` (Lemma 2.23) and `β_{f_U,c}(Ls^*E)` (0E5I) are; and `t'`, a base change of `t`, is
+flat and surjective, so `L(t')^*` reflects isomorphisms of `D_qc` (Lemma 2.14). Lemma 2.23 is used
+only for étale maps from affine schemes.
 
 ## Generality
 

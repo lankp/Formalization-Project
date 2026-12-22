@@ -38,16 +38,14 @@ definition: tensor/hom, the switch, tensor/hom).  `𝐑𝓗om` is the internal H
 * `Rf_*(ν ⊗^L P)` is invertible for `P` perfect (`isIso_pushQc_map_tensorQcRight_bidualNu`): the
   categorical theorem `isIso_map_whiskerLeft_of_biduality` (`BidualityPush.lean`) for
   `Lf^* ⊣ Rf_* ⊣ f^×` on `D_qc`, with `P` and `Rf_*(P ⊗^L E)` dualizable because perfect
-  (Stacks 0FPV; `E` is `f`-quasi-perfect).  It replaces GL26's two identifications
-  (`ν_E ⊗ P ≅ ν_{E ⊗ P}`, and `Rf_*ν_{E ⊗ P}` as the biduality morphism of `Rf_*(E ⊗ P)` up to
-  Lemma 5.9) by the universal property of internal Homs.
+  (Stacks 0FPV; `E` is `f`-quasi-perfect).  It identifies `Rf_*(ν ⊗^L P)` with the biduality
+  morphism of `Rf_*(E ⊗^L P)` by the universal property of internal Homs.
 
 ## Implementation notes
 
-More general than the manuscript: GL26 takes `f` a morphism of quasi-compact quasi-separated
-algebraic spaces; the Lean `f` satisfies `IsQcqsHom` (`Y` quasi-compact quasi-separated, `X`
-quasi-separated, `f` quasi-compact quasi-separated), so `X` need not be quasi-compact. The proof
-uses compact generators of `D_qc(Y)` only.
+The morphism `f` satisfies `IsQcqsHom` (`Y` quasi-compact quasi-separated, `X` quasi-separated, `f`
+quasi-compact quasi-separated), so `X` need not be quasi-compact. The proof uses compact generators
+of `D_qc(Y)` only.
 
 ## Inputs
 

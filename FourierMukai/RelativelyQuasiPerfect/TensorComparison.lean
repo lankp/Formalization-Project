@@ -44,17 +44,15 @@ object `E` of `D` and a right adjoint `H` of `- ⊗ E` (`𝐑𝓗om(E, -)`).
 
 ## Relation to GL26
 
-GL26 defines the morphism as the adjoint, for `Rf_*(E ⊗ -) ⊣ 𝐑𝓗om(E, f^×(-))`, of
-`Rf_*(E ⊗ 𝐑𝓗om(E, f^×G) ⊗ Lf^*B) ≅ Rf_*(E ⊗ 𝐑𝓗om(E, f^×G)) ⊗ B ⟶ G ⊗ B` (the projection formula
-and the counit), and proves that it is invertible for perfect `B` by a chain of adjunction
-isomorphisms whose compatibility with the morphism is left to the reader.  Here the adjunction
-`Rf_*(- ⊗ E) ⊣ 𝐑𝓗om(E, f^×(-))` is a composite of two adjunctions, and the morphism is written
-as the composite of the two corresponding canonical maps (for `- ⊗ E ⊣ 𝐑𝓗om(E, -)` and for
+The morphism of GL26 is the adjoint, for `Rf_*(E ⊗ -) ⊣ 𝐑𝓗om(E, f^×(-))`, of `Rf_*(E ⊗ 𝐑𝓗om(E, f^×G)
+⊗ Lf^*B) ≅ Rf_*(E ⊗ 𝐑𝓗om(E, f^×G)) ⊗ B ⟶ G ⊗ B` (the projection formula and the counit).  The
+adjunction `Rf_*(- ⊗ E) ⊣ 𝐑𝓗om(E, f^×(-))` is a composite of two adjunctions, and the morphism is
+written as the composite of the two corresponding canonical maps (for `- ⊗ E ⊣ 𝐑𝓗om(E, -)` and for
 `Rf_* ⊣ f^×`), with the symmetry of `⊗` written out.  `homEquiv_symm_tensorComparison` proves that
 this is GL26's morphism: its adjoint for `Rf_*(- ⊗ E) ⊣ 𝐑𝓗om(E, f^×(-))` is the interchange
 `Rf_*((𝐑𝓗om(E, f^×G) ⊗ Lf^*B) ⊗ E) ≅ Rf_*((𝐑𝓗om(E, f^×G) ⊗ E) ⊗ Lf^*B)`, the inverse of the
-projection map, and the counit tensored with `B`.  (GL26 writes `E` on the left; the adjunction
-`- ⊗ E ⊣ 𝐑𝓗om(E, -)` of the repository, AxiomMath's Stacks 08J8, has it on the right.)
+projection map, and the counit tensored with `B`.  (GL26 writes `E` on the left; the adjunction `- ⊗
+E ⊣ 𝐑𝓗om(E, -)` of the repository, AxiomMath's Stacks 08J8, has it on the right.)
 
 ## Non-vacuity
 

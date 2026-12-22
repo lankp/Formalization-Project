@@ -415,8 +415,7 @@ composite `(ξ_r Rh'_*) ∘ (Rg_* ξ_l)`.
 
 Proof: `ξ` is the conjugate of `θ` (Definition 7.14); conjugate the formula of 7.17(1) factor by
 factor (Mathlib `conjugateEquiv_comp`, `conjugateEquiv_whiskerLeft`, `conjugateEquiv_whiskerRight`,
-`conjugateEquiv_associator_hom`), using `conj_comp` for the two pseudofunctoriality factors.  The
-triangle-identity computation of the paper's proof is contained in Mathlib's whiskering lemmas. -/
+`conjugateEquiv_associator_hom`), using `conj_comp` for the two pseudofunctoriality factors. -/
 @[paper GL26 "lem:lower_star_upper_cross_pastes_horizontally" "abstract setting"]
 theorem xi_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
     {Cf : P.obj Y ⥤ P.obj X} {Cf' : P.obj Y' ⥤ P.obj X'} {Cf'' : P.obj Y'' ⥤ P.obj X''}

@@ -31,8 +31,7 @@ Let `K ∈ D^b_coh` with `Φ_K` an equivalence on `D_qc`.  By Remark 2.7
 equivalence on `D^b_coh` (Lemma 10.9, with Corollary 9.4), hence so is `Φ_{L(t')^*K}` (Corollary
 12.5 (1)), hence `Φ_{L(t')^*K}` is an equivalence on `D_qc` (Lemma 10.9 over `T`, `L(t')^*K` being
 pseudo-coherent and relatively perfect over each `Y_i ×_S T` by Corollary 6.18), and
-`L(t')^*K ∈ D^b_coh` (Remark 4.2 (1)).  GL26 gives no separate argument ("In particular"); the use
-of Remark 2.7 is implicit there.
+`L(t')^*K ∈ D^b_coh` (Remark 4.2 (1)).
 
 ## Premises
 

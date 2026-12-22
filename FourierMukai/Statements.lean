@@ -28,28 +28,27 @@ by AxiomMath's notion of Noetherian algebraic space; always satisfied, AxiomMath
 ## The statements
 
 * Theorem 1.2 (= Thm 12.9; `fm` clause = Thm 12.3 + Cor 12.4) — TeX label: `thm:fm_locus`; Lean
-  name: `FMLociIsOpenAndBaseChangeStatement`; gap: none
+  name: `FMLociIsOpenAndBaseChangeStatement`
 * Theorem 12.9 — TeX label: `thm:fm_locus_weak_approx`; Lean name:
-  `FMLocusIsOpenAndBaseChangeStatement`; gap: none
-* Corollary 12.4 — TeX label: `cor:deform`; Lean name: `FMLociBaseChangeStatement`; gap: none
+  `FMLocusIsOpenAndBaseChangeStatement`
+* Corollary 12.4 — TeX label: `cor:deform`; Lean name: `FMLociBaseChangeStatement`
 * Theorem 1.3 (= Props 6.2 + 6.8) — TeX label: `thm:stacky_all_coincide`; Lean name:
-  `IsRelativelyPerfectTFAEStatement`; gap: none
+  `IsRelativelyPerfectTFAEStatement`
 * Theorem 1.6 — TeX label: `introthm:descent_ascent`; Lean name:
-  `DescentAscentClosedFibresTFAEStatement`; gap: none
-* Theorem 10.13 — TeX label: `thm:descent_ascent`; Lean name: `DescentAscentTFAEStatement`; gap:
-  none
+  `DescentAscentClosedFibresTFAEStatement`
+* Theorem 10.13 — TeX label: `thm:descent_ascent`; Lean name: `DescentAscentTFAEStatement`
 * Corollary 6.18 — TeX label: `cor:noetherian_base_change_for_relative_perfectness`; Lean name:
-  `IsRelPerfOverBaseChangeKernelStatement`; gap: none
+  `IsRelPerfOverBaseChangeKernelStatement`
 * Lemma 12.2 — TeX label: `lem:independence_for_rep_with_ff_or_eq`; Lean name:
-  `FibreRepresentativeIndependenceStatement`; gap: none
+  `FibreRepresentativeIndependenceStatement`
 * Theorem 12.3 — TeX label: `thm:openness_for_equivalence_fullfaithful_dbcoh`; Lean name:
-  `FMLociIsOpenStatement`; gap: none
+  `FMLociIsOpenStatement`
 * Theorem 1.7 (= Prop 11.4) — TeX label: `thm:elliptic_fibration_autoequivalence`; Lean name:
   `EllipticFibrationAutoequivalenceStatement`
-  (`FourierMukai/Examples/EllipticFibration/AutoequivalenceStatement.lean`); gap: none
+  (`FourierMukai/Examples/EllipticFibration/AutoequivalenceStatement.lean`)
 
-"none" means: hypotheses and conclusion as in the manuscript, read through the conventions of
+Hypotheses and conclusions are those of the manuscript, read through the conventions of
 `Notions.lean` (AxiomMath's model of `|X|` and of its representatives; "on `D_qc`" and "on
-`D^b_coh`" as restriction to full subcategories; Setup 2.20's unused `T` dropped where a result
-does not mention it).  Each statement's docstring repeats its reading.
+`D^b_coh`" as restriction to full subcategories; Setup 2.20's unused `T` dropped where a result does
+not mention it).  Each statement's docstring repeats its reading.
 -/

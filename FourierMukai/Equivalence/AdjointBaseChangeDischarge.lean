@@ -20,9 +20,9 @@ Guisado Villalgordo–Lank (GL26), **Proposition 10.5**
 
 ## Implementation notes
 
-The statement is that one, with the deviation from GL26 recorded there (it is stated for every
-pair of adjunctions and every `K, K' ∈ D_qc`; GL26's hypotheses on `t` and `K` are not used).
-Non-vacuity: `setup_hypotheses_satisfiable_unconditional` (identities of the base space, `K = 0`).
+The statement is that one: it holds for every pair of adjunctions and every `K, K' ∈ D_qc`, and
+implies the printed statement. Non-vacuity: `setup_hypotheses_satisfiable_unconditional` (identities
+of the base space, `K = 0`).
 
 ## References
 

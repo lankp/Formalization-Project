@@ -22,8 +22,8 @@ D_qc(Y) ⥤ D_qc(X)` (`FourierMukai/Duality/Basic.lean`, `upperTimes`).
 
 ## Proof
 
-GL26's proof is a Yoneda chain in `A ∈ D_qc(X)`: pull/push, tensor/hom, `Rf_* ⊣ f^×`, the projection
-formula, tensor/hom.  Here it is the same argument, phrased as uniqueness of right adjoints:
+A Yoneda chain in `A ∈ D_qc(X)` (pull/push, tensor/hom, `Rf_* ⊣ f^×`, the projection formula,
+tensor/hom), phrased as uniqueness of right adjoints:
 
 * `P ↦ Rf_* 𝐑𝓗om(E, f^× P)` is right adjoint to `A ↦ Rf_*(Lf^*A ⊗^L E)`, the composite of the
   three adjunctions `Lf^* ⊣ Rf_*` (Stacks 07A6, restricted to `D_qc`: `pullQcPushQcAdj`),
@@ -37,7 +37,7 @@ formula, tensor/hom.  Here it is the same argument, phrased as uniqueness of rig
 
 The isomorphism is therefore natural in `P` (an isomorphism of functors `D_qc(X) ⥤ D_qc(X)`).
 
-## Statement and differences from GL26
+## Statement
 
 * `pushQcQcHomUpperTimesIsoOfAdj` is stated for *any* right adjoints `R_E` of `- ⊗^L E` on `D_qc(Y)`
   and `R_{Rf_*E}` of `- ⊗^L Rf_*E` on `D_qc(X)` (GL26 defines `𝐑𝓗om(E, -)` as such a right adjoint);
@@ -45,9 +45,9 @@ The isomorphism is therefore natural in `P` (an isomorphism of functors `D_qc(X)
   coherators `Q` of `X` and `Y` (which exist for qcqs spaces, `coheratorAdj`).
 * The hypothesis on `f` is `IsQcqsHom hZ f` (`Y` quasi-compact and quasi-separated, `X`
   quasi-separated, `f` quasi-compact and quasi-separated), the hypotheses of Stacks 0E55 under
-  which `f^×` is defined.  GL26 asks `X` and `Y` qcqs, which implies it; quasi-compactness of `X`
-  is used only to construct the coherator of `X`, which is here an argument.
-* GL26 states "there exists an isomorphism"; the Lean statement gives one natural in `P`.
+  which `f^×` is defined.  It holds for `X` and `Y` qcqs, as printed; quasi-compactness of `X` is
+  used only to construct the coherator of `X`, which is here an argument.
+* The isomorphism is natural in `P`.
 
 ## Assumptions
 

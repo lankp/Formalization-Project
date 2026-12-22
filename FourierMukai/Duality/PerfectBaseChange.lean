@@ -85,8 +85,8 @@ variable {W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X �
 perfect** (`lem:neeman188`; Stacks 0E5I's argument with Stacks 0GG4 (1)): in a cartesian square
 `W = X ×_Z Y` of Noetherian algebraic spaces with `g : X ⟶ Z` proper and perfect and
 `v : Y ⟶ Z` étale and quasi-affine, the base change map `Lu^*g^×E ⟶ f^×Lv^*E` (Stacks 0E5D) is
-an isomorphism for **every** `E ∈ D_qc(Z)`.  GL26 assumes instead that `f` has finite Tor
-dimension (module docstring). -/
+an isomorphism for **every** `E ∈ D_qc(Z)`.  For `f` of finite Tor dimension see the module
+docstring. -/
 theorem isIso_upperTimesBaseChange_app_of_isEtale_of_isPerfect (sq : IsPullback u f g v)
     (hg : IsQcqsHom hZ g) (hgp : IsProper B S hS g.hom) (hgperf : Space.IsPerfect B S hS g.hom)
     (hXN : IsNoetherian B S hS hZ X.1) (hZN : IsNoetherian B S hS hZ Z.1)
@@ -153,9 +153,9 @@ theorem isPerfect_pull_push_of_isPerfect (sq : IsPullback u f g v) (hg : IsQcqsH
 Neeman, arXiv:1406.7599, Lemma 5.20 (i)): in a cartesian square `W = X ×_Z Y` of Noetherian
 algebraic spaces with `g : X ⟶ Z` proper, `v : Y ⟶ Z` a quasi-compact open immersion and
 `f : W ⟶ Y` perfect, the base change map `Lu^*g^×E ⟶ f^×Lv^*E` (Stacks 0E5D) is an isomorphism
-for **every** `E ∈ D_qc(Z)`.  GL26 asks `f` to be of finite Tor dimension; for `f` of finite type
-with Noetherian target this is perfectness (Stacks 068B / 069C,
-`isPerfect_iff_hasFiniteTorDimension`); the general flat case with GL26's hypothesis is
+for **every** `E ∈ D_qc(Z)`.  For `f` of finite type with Noetherian target, finite Tor dimension is
+perfectness (Stacks 068B / 069C, `isPerfect_iff_hasFiniteTorDimension`); the general flat case for
+`f` of finite Tor dimension, as printed, is
 `isIso_upperTimesBaseChange_app_of_isFlat_of_hasFiniteTorDimension`. -/
 theorem isIso_upperTimesBaseChange_app_of_isOpenImmersion_of_isPerfect (sq : IsPullback u f g v)
     (hg : IsQcqsHom hZ g) (hgp : IsProper B S hS g.hom) (hXN : IsNoetherian B S hS hZ X.1)

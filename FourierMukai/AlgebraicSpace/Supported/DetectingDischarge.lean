@@ -30,10 +30,9 @@ the local instances `isTriangulated_qcohDerived'`, `isTriangulated_support'` of
 
 ## Implementation notes
 
-The differences from the paper are those of
-`Spaces.Supported.tStructureEquivalent_standardTStructure` (the existence of the compactly generated
-`t`-structure `tG` is not part of the statement).  The
-instance context is that of `FourierMukai/AlgebraicSpace/Supported/Preferred.lean`.
+As in `Spaces.Supported.tStructureEquivalent_standardTStructure`, the compactly generated
+`t`-structure `tG` is an argument; its existence is not part of the statement.  The instance context
+is that of `FourierMukai/AlgebraicSpace/Supported/Preferred.lean`.
 -/
 
 noncomputable section
@@ -83,8 +82,8 @@ quasi-compact complement, the standard `t`-structure of `D_{qc,T}(X)` is equival
 2024, Definition 2.9) to every `t`-structure `tG` with
 `tG^{≥ 1} = {Y | Hom(G[n], Y) = 0, n ≥ 0}`, for every compact generator `G` of `D_{qc,T}(X)`
 (`Spaces.Supported.tStructureEquivalent_standardTStructure` with its instance arguments supplied).
-**Difference from the paper** (as there): the existence of the compactly generated `tG` is not part
-of the statement. -/
+As there, the compactly generated `tG` is an argument; its existence is not part of the statement.
+-/
 theorem tStructureEquivalent_stdT_unconditional (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)

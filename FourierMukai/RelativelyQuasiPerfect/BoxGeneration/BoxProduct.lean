@@ -42,12 +42,11 @@ quasi-compact quasi-separated algebraic spaces and `P_i` a compact generator of 
 
 ## Lemma 5.4 as stated
 
-GL26 takes an étale surjection `v : V ⟶ S'` from an affine `V`, quasi-affine by Zariski's main
-theorem (Stacks 082J), and `U` an affine étale cover of `Y₁ ×_{S'} V`, so that `U ⟶ S'` is
-quasi-affine (Stacks 03WN) and so is its base change `h₂` (Stacks 03WO); it concludes with Lemma 3.2
+Take an étale surjection `v : V ⟶ S'` from an affine `V`, quasi-affine by Zariski's main theorem
+(Stacks 082J), and `U` an affine étale cover of `Y₁ ×_{S'} V`, so that `U ⟶ S'` is quasi-affine
+(Stacks 03WN) and so is its base change `h₂` (Stacks 03WO); conclude with Lemma 3.2
 (`lem:quasi-affine_is_conservative`: `Rh₂_*` is conservative,
-`Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`).  This is
-`isCompactGeneratorQc_boxObj`
+`Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`).  This is `isCompactGeneratorQc_boxObj`
 (`FourierMukai/RelativelyQuasiPerfect/BoxGeneration/CompactGenerator.lean`);
 `isCompactGeneratorQc_boxObj_of_factorization` is Lemma 5.4 for a cover given with the factorization
 of Stacks 081X.
@@ -64,8 +63,7 @@ Let `E ∈ D_qc(W)` with `Hom(G[n], E) = 0` for all `n`, and `M = R𝓗om(Lg₂^
    `AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`, and `Lt^*Lg₂^*
    ≅ Lh₂^*`, Stacks 0D6D).
 3. `Hom(Lh₂^*P₂[m], Lt^*E) ≅ Hom(𝒪_U[m], Rh₁_*R𝓗om(Lh₂^*P₂, Lt^*E)) = 0` (unit of `⊗^L`,
-   Stacks 0FPT, `Lh₁^*𝒪_U ≅ 𝒪_{W'}`, tensor/hom, adjunction).  This is where GL26 uses `U` affine;
-   the argument does not need it.
+   Stacks 0FPT, `Lh₁^*𝒪_U ≅ 𝒪_{W'}`, tensor/hom, adjunction). `U` need not be affine.
 4. So `Hom(P₂[m], Rh₂_*Lt^*E) = 0` for all `m`, `Rh₂_*Lt^*E ∈ D_qc(Y₂)`, and `Rh₂_*Lt^*E ≅ 0`.
 5. Conservativity of `Rh₂_*` (the hypothesis) gives `Lt^*E ≅ 0`; `t` is étale and surjective (base
    change of `s`), and Lemma 2.14 (`Conservative.isZero_of_isZero_pull_of_isFlat_of_isSurjective`)
@@ -399,11 +397,11 @@ from a quasi-compact quasi-separated `U` such that `Rh₂_*` is conservative on 
 `h₂ : U ×_T Y₂ ⟶ Y₂` the projection.  Then `Lg₁^*P₁ ⊗^L Lg₂^*P₂` is a compact generator of
 `D_qc(Y₁ ×_T Y₂)`.
 
-GL26 takes `U` an affine étale cover of `Y₁ ×_T V`, for an affine étale surjection `V ⟶ T`, and
-obtains the conservativity from Stacks 082J, 03WN, 03WO and Lemma 3.2; this is done in
+For `U` an affine étale cover of `Y₁ ×_T V`, with `V ⟶ T` an affine étale surjection, the
+conservativity follows from Stacks 082J, 03WN, 03WO and Lemma 3.2; this is done in
 `BoxGeneration.isCompactGeneratorQc_boxObj`, where Lemma 3.2 is proved
-(`Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`).
-`T` quasi-compact is not needed here. -/
+(`Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`). `T` quasi-compact is not needed
+here. -/
 theorem isCompactGeneratorQc_boxObj_of_conservative {T Y₁ Y₂ U : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶
     T)
     (f₂ : Y₂ ⟶ T) (hTqs : IsAbsolutelyQuasiSeparated B S hS hZ T.1)

@@ -30,8 +30,7 @@ For a Noetherian algebraic space `X`:
 "⇒".  `E` is compact in `D_qc(X)` (Stacks 09M8), so there is `N` with `Hom(E, L) = 0` for every
 `L ∈ D_qc(X) ∩ D^{≤ -N}` (Stacks 09MB (1),
 `AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`).  It is applied to `L = F[n]`,
-which lies in `D^{≤ b - n}` because `F ∈ D^b_coh(X)` is bounded above by some `b`; GL26 cites 09MB,
-whose part (2) is this argument.
+which lies in `D^{≤ b - n}` because `F ∈ D^b_coh(X)` is bounded above by some `b` (Stacks 09MB (2)).
 
 "⇐".  By GL26 Proposition 3.12, (7) ⇒ (1) (`prop:perfectness4_some_closed`,
 `SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`), applied to `E ∈ D^b_qc(X)`
@@ -62,10 +61,9 @@ space (`AlgebraicGeometry.Space.representedAffineDerivedEquivalence`,
 
 ## Relation to GL26
 
-GL26 cites Canonaco–Haesemeyer–Neeman–Stellari, Theorem B, for (3) ⇒ (4) (the passage from
-`𝒯^b_c` to `𝒯^c`), and gives the direct argument above for Noetherian algebraic spaces, which is
-the one formalized.  It uses GL26 Proposition 3.12 and Lemma 3.1, Stacks 09M8 and 09MB, and the
-closed-point step of GL26 Theorem 1.3.
+For (3) ⇒ (4) in general see Canonaco–Haesemeyer–Neeman–Stellari, Theorem B (the passage from
+`𝒯^b_c` to `𝒯^c`).  The direct argument above, for Noetherian algebraic spaces, uses GL26
+Proposition 3.12 and Lemma 3.1, Stacks 09M8 and 09MB, and the closed-point step of GL26 Theorem 1.3.
 
 `Φ` need not preserve coproducts for this implication.
 

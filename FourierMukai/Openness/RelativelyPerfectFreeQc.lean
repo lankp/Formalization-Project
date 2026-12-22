@@ -43,8 +43,8 @@ suffices that `Φ_K(Perf(Y₁)) ⊆ Perf(Y₂)` and
   `Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`): for a compact generator `G₂` of
   `D_qc(Y₂)`, `Hom(G₂[t], B) ≅ Hom((Φ_K⁻¹G₂)[t], A)`, which vanishes for `t ≫ 0` because
   `Φ_K⁻¹G₂` is compact, hence perfect, hence bounded above, and `A` is bounded below.
-  So Remark 2.6 is not needed: `Φ_K` has a kernel in `D^-_coh`, and only boundedness below has to
-  be transported along the equivalence.
+  `Φ_K` has a kernel in `D^-_coh`, and only boundedness below has to be transported along the
+  equivalence.
 
 ## Premises and inputs
 

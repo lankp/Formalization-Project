@@ -39,17 +39,10 @@ for it, and `f^×` is `Mates.upperTimes` (Stacks 0E55).
 `isIso_theta_app_of_torIndep` and `isIso_theta_app_of_isFlat` are Stacks 08IR in the form of
 GL26 §7.2 on `D(𝒪)`, objectwise on `D_qc`, without quasi-compactness of the spaces.
 
-## Statements and their differences from GL26
+## Statements
 
-* **Fibered squares.**  GL26 §7.2 fixes "a commutative square of quasi-compact and
-  quasi-separated algebraic spaces"; Lemmas 7.19 and 7.20 are stated for it.  Lemma 7.19 and
-  (3) ⟹ (1) of Lemma 7.20 fail for a commutative square that is not fibered (`X' = ∅`, `q = 𝟙`:
-  `q` is étale and `X`, `Z'` are Tor independent over `Z`, but `θ_□ : Rp_* E ⟶ 0` is not
-  invertible), and the paper's proof of (1) ⟹ (3) forms fibered cubes over the square.  (An
-  invertible `θ_□` does not force the square to be fibered: `X' = ℙ¹_k` over
-  `X = Z = Z' = Spec k`.)  Here "fibered" is a hypothesis:
-  `IsPullback q'.hom p'.hom p.hom q.hom` in AxiomMath's category of algebraic spaces.  This
-  reading is reported to the maintainer.
+* **Fibered squares.**  The square of Lemmas 7.19 and 7.20 is fibered: `IsPullback q'.hom p'.hom
+  p.hom q.hom` in AxiomMath's category of algebraic spaces.
 * **Tor independence** of the square `p : X → Z`, `q : Z' → Z` is AxiomMath's
   `TorIndependent X.2 Z'.2 Z.2 p.hom q.hom` (Stacks 08IP: the étale local rings at compatible
   geometric points are Tor independent), written `TorIndep p.hom q.hom`.

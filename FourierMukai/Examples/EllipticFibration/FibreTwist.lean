@@ -15,9 +15,8 @@ import Mathlib.CategoryTheory.Adjunction.Restrict
 # GL26 Theorem 1.7: the twist `Φ_{C_π}` on `D^b_coh` of a spherical fibre
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
-**Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), the fibre statement (in GL26 by
-Hernández Ruipérez–López Martín–Sancho de Salas 2009, Proposition 2.16), by the twist theorem of
-Seidel–Thomas (`SphericalTwist.EvaluationData.isEquivalence_of_isSphericalFamily`).  For
+**Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), the fibre statement, by the twist
+theorem of Seidel–Thomas (`SphericalTwist.EvaluationData.isEquivalence_of_isSphericalFamily`).  For
 `π : C ⟶ P`:
 
 * `pullPushDbAdj`: the adjunction `Lπ^* ⊣ Rπ_*` between `D^b_coh(P)` and `D^b_coh(C)`, when both

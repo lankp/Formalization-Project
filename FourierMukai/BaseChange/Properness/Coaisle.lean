@@ -49,8 +49,7 @@ This is GL26's argument (which uses Lemma A.9 in the same way).
 *(2) ⇒ (1)*, `D^-`: the objects `H` with `Hom(H[-t], E) = 0` for `t ≫ 0` form a triangulated
 subcategory (`highHomVanishing`), so it contains the thick envelope of `G`, which is every compact
 object (Stacks 0GFD with 0AED); then Stacks 0GFH ((7) ⇒ (1),
-`AlgebraicGeometry.Space.exists_isLE_of_highHomVanishingOnCompact`) gives `E ∈ D^-`.  GL26 says only
-"similarly"; this is the argument via 0GFH which GL26 cites.
+`AlgebraicGeometry.Space.exists_isLE_of_highHomVanishingOnCompact`) gives `E ∈ D^-`.
 
 ## Rendering
 

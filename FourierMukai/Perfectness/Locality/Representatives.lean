@@ -32,8 +32,8 @@ identity of `Spec(k)` as the cover; the identity is smooth, hence flat,
 on quasi-coherent modules because `c` is faithfully flat (GL26 Lemma 2.15,
 `Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective`): `Lx^*E` is
 bounded iff `Lr^*E` is.  Pseudo-coherence and quasi-coherence of `Lx^*E` hold for every
-representative (Stacks 08H4 for spaces, 08JL, 08F4), so `D^b_coh` membership is boundedness.  GL26
-argues in the same way, through Lemmas 2.15 and 3.7.
+representative (Stacks 08H4 for spaces, 08JL, 08F4), so `D^b_coh` membership is boundedness.
+Compare Lemmas 2.15 and 3.7.
 
 ## Rendering
 

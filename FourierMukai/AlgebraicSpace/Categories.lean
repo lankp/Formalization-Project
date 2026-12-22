@@ -52,11 +52,10 @@ support are stated (`D_eq_derivedModules` below checks this by `rfl`).
   AxiomMath's perfectness on all of `D(𝒪_X)`; perfect objects lie in `D_qc` (AxiomMath's
   `qcohDerived_of_isPerfect_derivedCategoryB`, not needed here), so the two agree.
   `DbCoh X` and `DminusCoh X` include `D_qc` membership explicitly.
-* `D^b_coh(X)`: GL26 defines it, for Noetherian `X`, as the bounded pseudo-coherent objects
-  of `D_qc(X)`; `DbCoh X` is exactly that, for every `X` (GL26 only uses it for Noetherian
-  `X`).  `D^-_coh(X)` is the bounded-above objects of `D_qc(X)` with coherent cohomology
-  sheaves; on a Noetherian
-  space the two readings of `D^b_coh` agree (Stacks 08IK, not used here).
+* `D^b_coh(X)`: the bounded pseudo-coherent objects of `D_qc(X)` (GL26 §2.2, for Noetherian `X`);
+  `DbCoh X` is defined so for every `X`.  `D^-_coh(X)` is the bounded-above objects of `D_qc(X)`
+  with coherent cohomology sheaves; on a Noetherian space the two readings of `D^b_coh` agree
+  (Stacks 08IK, not used here).
 * "Coherent" is `IsQuasicoherentOnSite ∧ IsCoherentOnSite` (Stacks 03DL(6), 03DL(8)),
   which is the body of AxiomMath's class `AlgebraicGeometry.Space.IsCoherent` (Stacks
   07UA); that class lives in a module outside the import list, so its two fields are
@@ -135,8 +134,8 @@ theorem isPseudoCoherent_of_iso {X : AlgebraicSpaces B S hS} {E F : D B S hS X} 
   obtain ⟨K, hK, ⟨eK⟩⟩ := h
   exact ⟨K, hK, ⟨@Iso.trans (D B S hS X) _ _ _ _ eK e⟩⟩
 
-/-- **`D^b_coh(X)`** (GL26 §2.2): the bounded pseudo-coherent objects of `D_qc(X)`.  GL26
-uses it for Noetherian `X`, where it is also `D^b_qc(X) ∩ D^-_coh(X)` (Stacks 08IK). -/
+/-- **`D^b_coh(X)`** (GL26 §2.2): the bounded pseudo-coherent objects of `D_qc(X)`.  For Noetherian
+`X` it is also `D^b_qc(X) ∩ D^-_coh(X)` (Stacks 08IK). -/
 def DbCoh (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
   fun E => Dbqc X E ∧ IsPseudoCoherent X E
 
@@ -162,8 +161,8 @@ theorem cohomologySupportedOn_iff_supp_subset (X : AlgebraicSpaces B S hS)
   Set.iUnion_subset_iff.symm
 
 /-- **`D_{qc,T}(X)`** (GL26 §2.2, `sec:prelim_stacks_perfects`): objects of `D_qc(X)`
-supported on `T ⊆ |X|`.  GL26 takes `T` closed with quasi-compact complement; the property
-is defined for every `T`. -/
+supported on `T ⊆ |X|`.  The property is defined for every `T`; in GL26 `T` is closed with
+quasi-compact complement. -/
 def DqcSupported (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
     ObjectProperty (D B S hS X) :=
   fun E => Dqc X E ∧ Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2 T E

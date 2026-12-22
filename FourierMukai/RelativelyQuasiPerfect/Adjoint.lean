@@ -34,8 +34,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Proof (GL26's)
 
-GL26 writes natural isomorphisms `Hom(A, E ⊗^L Lf^*G) ≅ Hom(Rf_*(A ⊗^L K₀), G)`.  Here the same
-four steps are isomorphisms of right adjoints: with `K₀ = 𝐑𝓗om(E, f^×𝒪_X)`,
+The natural isomorphisms `Hom(A, E ⊗^L Lf^*G) ≅ Hom(Rf_*(A ⊗^L K₀), G)`, in four steps, are written
+as isomorphisms of right adjoints: with `K₀ = 𝐑𝓗om(E, f^×𝒪_X)`,
 
 `Rf_*(- ⊗^L K₀) ⊣ 𝐑𝓗om(K₀, f^×(-))`           (tensor/hom and `Rf_* ⊣ f^×`, `pushTensorQcHomAdj`)
 `𝐑𝓗om(K₀, f^×G) ≅ 𝐑𝓗om(K₀, f^×𝒪_X) ⊗^L Lf^*G`  (Proposition 5.12 for `K₀`, which is

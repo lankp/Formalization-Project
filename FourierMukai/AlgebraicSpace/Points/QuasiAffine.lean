@@ -37,7 +37,7 @@ over `Spec ℤ` (Stacks 03I5; `viewOverIntegers` is `Λ` on objects):
    it is then quasi-affine (Stacks 02X3, AxiomMath's
    `presheaf_isQuasiAffineHom_diag_of_isQuasiSeparatedOver`: the diagonal is representable,
    separated, locally quasi-finite (02X4), and a separated quasi-finite morphism of schemes is
-   quasi-affine (02LR)).  This is the input GL26 takes from 03HK, 05W7 and 082J.
+   quasi-affine (02LR)).
 3. `U ⟶ Spec ℤ` is quasi-affine, `U` being a quasi-affine scheme (AxiomMath's
    `isQuasiAffineHom_of_isQuasiAffine`).
 4. **Lemma 2.18** over `Spec ℤ` (`Conservative.isQuasiAffineHom_of_comp_of_diagonal`, already proved

@@ -33,9 +33,9 @@ isomorphism `E ≅ R𝓗om(R𝓗om(E, A), A)` makes `E` derived `A`-reflexive
 
 ### Proof of (2) ⇒ (1)
 
-GL26 cites Avramov–Iyengar–Lipman, *Reflexivity and rigidity for complexes, II*, Proposition
-1.3.3, on an étale presentation.  Here the argument is made directly on `X`, with `(-)^† =
-R𝓗om(-, A)` and `δ` the canonical morphism (`Reflexive.reflexMap`):
+The argument is that of Avramov–Iyengar–Lipman, *Reflexivity and rigidity for complexes, II*,
+Proposition 1.3.3, on `X`, with `(-)^† = R𝓗om(-, A)` and `δ` the canonical morphism
+(`Reflexive.reflexMap`):
 
 * **Triangle identity** (Stacks 0A89; `reflexMap_comp_map_reflexMap`): `δ_{E^†} ≫ (δ_E)^† = 𝟙`.
   Proved on transposes under `- ⊗^L E ⊣ R𝓗om(E, -)` from the dinaturality of the evaluation
@@ -56,8 +56,7 @@ R𝓗om(-, A)` and `δ` the canonical morphism (`Reflexive.reflexMap`):
   Mathlib's `OrzechProperty.injective_of_surjective_endomorphism`), so `N(W) = 0`, and a module
   vanishing on the affine charts is zero (`isZero_of_forall_isAffineChart_subsingleton`).
 
-This replaces GL26's appeal to [AIL, II, Proposition 1.3.3] and to Lemma 2.14 on an étale
-presentation by the finiteness of `H^n(R𝓗om(E, A))` on `X` itself; the statement is GL26's.
+The finiteness used is that of `H^n(R𝓗om(E, A))` on `X`.
 
 ### Non-vacuity
 

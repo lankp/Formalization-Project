@@ -11,7 +11,7 @@ Guisado Villalgordo–Lank (GL26), §3, the step of **Proposition 3.12** (`prop:
 (4) ⇒ (1), that AxiomMath's Stacks 068V on spaces does not give: there the derived fibres `Ly^*E`
 of a pseudo-coherent `E` at the field-valued points `y` are assumed to vanish outside one window
 `[a, b]` (`Space.isPerfect_of_isPseudoCoherent_of_forall_fieldValuedPoint_isZero_homology`);
-GL26's (4) only bounds each `Ly^*E`, with bounds that may depend on `y`.
+In (4) each `Ly^*E` is bounded, with bounds that may depend on `y`.
 
 ## Main results
 

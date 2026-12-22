@@ -28,18 +28,16 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Proof
 
-Stalkwise, as AxiomMath already did it, rather than through GL26's reduction to schemes and
-Görtz–Wedhorn, Proposition 14.11.  For flat `f`, `f^*` on modules is exact
+The proof is stalkwise.  For flat `f`, `f^*` on modules is exact
 (`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`), so `Lf^*` is the
-functor `f^*` induces on derived categories (the
-argument of AxiomMath's `smallEtaleDerivedModulePullbackIsoEtale`, at a flat `f`) and
-`Hʲ(Lf^*E) ≅ f^*Hʲ(E)` (`homologyPullIsoOfIsFlat`; this is AxiomMath's
-`homologyDerivedPullbackIsoOfIsFlat`, whose module is outside the import closure, reproduced
-from the input).  For quasi-coherent `F`, `Supp(f^*F) = |f|⁻¹ Supp(F)`
-(`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`), so `f^*F ≅ 0` and `|f|`
-surjective give `Supp F = ∅`, i.e. `F ≅ 0`
-(Stacks 04K5, `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`).  An object of `D(𝒪_X)`
-with vanishing cohomology is zero.
+functor `f^*` induces on derived categories (the argument of AxiomMath's
+`smallEtaleDerivedModulePullbackIsoEtale`, at a flat `f`) and `Hʲ(Lf^*E) ≅ f^*Hʲ(E)`
+(`homologyPullIsoOfIsFlat`; this is AxiomMath's `homologyDerivedPullbackIsoOfIsFlat`, whose module
+is outside the import closure, reproduced from the input).  For quasi-coherent `F`, `Supp(f^*F) =
+|f|⁻¹ Supp(F)` (`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`), so `f^*F ≅ 0`
+and `|f|` surjective give `Supp F = ∅`, i.e. `F ≅ 0` (Stacks 04K5,
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`).  An object of `D(𝒪_X)` with vanishing
+cohomology is zero.
 
 Here "faithfully flat" is "flat and surjective" (Stacks 03ME, 03MK, AxiomMath's `IsFlat` and
 `IsSurjective`), so (4) ⇒ (1) of Lemma 2.15 is Lemma 2.14 itself.  (1) ⇒ (2) is trivial;
@@ -176,9 +174,8 @@ theorem isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective {X Y :
 
 /-- **Lemma 2.14** (`lem:faithfully_flat_is_conservative`): for a faithfully flat (flat and
 surjective) morphism `f : Y ⟶ X` of algebraic spaces, `Lf^*` is conservative on `D_qc(X)`, in the
-form "an object `E ∈ D_qc(X)` with `Lf^*E ≅ 0` is zero" (the form GL26's proof proves, and the
-meaning of "conservative" GL26 gives in Lemma 3.2).  The reflection of isomorphisms is
-`isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`. -/
+form "an object `E ∈ D_qc(X)` with `Lf^*E ≅ 0` is zero" (the meaning of "conservative" in GL26 Lemma
+3.2).  The reflection of isomorphisms is `isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`. -/
 @[paper GL26 "lem:faithfully_flat_is_conservative" "zero-object form"]
 theorem isZero_of_isZero_pull_of_isFlat_of_isSurjective {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsFlatHom f)

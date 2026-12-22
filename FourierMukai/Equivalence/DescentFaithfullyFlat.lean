@@ -358,9 +358,9 @@ set_option synthInstance.maxHeartbeats 400000 in
 in Setup 2.20 with `t` quasi-affine (not necessarily flat), for the adjunctions
 `Φ_K ⊣ Φ_{K'}` (`descentAdj`) and `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` (`descentAdj'`) on `D_qc`:
 `Lt₁^*(η_E)` is invertible iff the unit `η'_{Lt₁^*E}` is, and `Lt₂^*(ε_A)` is invertible iff the
-counit `ε'_{Lt₂^*A}` is.  GL26 identifies the cones; here the arrows are identified up to the
-isomorphisms `α^{K'}` (Lemmas 6.11, 10.2) and `λ^K` (Proposition 10.5)
-(`isIso_map_unit_iff_of_mates`, `isIso_map_counit_iff_of_mates`). -/
+counit `ε'_{Lt₂^*A}` is.  The arrows are identified up to the isomorphisms `α^{K'}` (Lemmas 6.11,
+10.2) and `λ^K` (Proposition 10.5) (`isIso_map_unit_iff_of_mates`, `isIso_map_counit_iff_of_mates`).
+-/
 theorem eq_ff_descent (hY₁ : IsNoetherianSpace hZ Y₁) (hY₂ : IsNoetherianSpace hZ Y₂)
     (hW : IsNoetherianSpace hZ (pullback f₁ f₂)) (hY₁T : IsNoetherianSpace hZ (pullback f₁ t))
     (hY₂T : IsNoetherianSpace hZ (pullback f₂ t))

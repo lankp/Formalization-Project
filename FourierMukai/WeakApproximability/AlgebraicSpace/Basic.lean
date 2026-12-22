@@ -60,9 +60,9 @@ satisfying W.A. are given by LP26 Corollary 1.2 (`satisfiesWA_of_qcqs_nonVacuity
 
 ## The standard W.A. part of Proposition 5.8
 
-LP26 also proves "if `U` and `Y` satisfy standard W.A., so does `X`", by comparing the standard
-`t`-structure on `D_{qc,S}(X)` with the `t`-structure glued from the standard ones on the outer
-terms.  This is `satisfiesStandardWA_of_isElementaryDistinguishedSquare`
+"If `U` and `Y` satisfy standard W.A., so does `X`", by comparing the standard `t`-structure on
+`D_{qc,S}(X)` with the `t`-structure glued from the standard ones on the outer terms.  This is
+`satisfiesStandardWA_of_isElementaryDistinguishedSquare`
 (`FourierMukai/WeakApproximability/AlgebraicSpace/StandardWA.lean`), proved through the aisles of
 the glued `t`-structure.
 

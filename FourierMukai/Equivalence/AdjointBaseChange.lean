@@ -188,10 +188,8 @@ The proof (`isIso_mateEquiv_symm_of_isIso`, Lemma 10.2 for `K'`) uses only that 
 (Lemma 10.1 for `K'`) is invertible and is the mate of `α^{K'}`.  Inputs: those of
 `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`.
 
-General form: GL26 states this for `t` quasi-affine, `K ∈ D^b_coh` relatively perfect
-over `Y₂`, `K' = K^r` the right-adjoint kernel and the adjunctions of Proposition 9.3
-(`prop:right_adjoint_pullback`); it holds for every `K, K' ∈ D_qc` and every pair of adjunctions
-`Φ_K ⊣ Φ_{K'}`, `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` (Proposition 9.3 provides them:
+General form: it holds for every `K, K' ∈ D_qc` and every pair of adjunctions `Φ_K ⊣ Φ_{K'}`,
+`Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` (Proposition 9.3 provides them:
 `BaseChangeAdjoints.exists_adjunction_rightAdjointKernel`,
 `BaseChangeAdjoints.rightAdjointKernel_baseChange`). -/
 @[paper GL26 "prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms"

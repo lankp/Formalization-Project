@@ -24,11 +24,10 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   morphism is an isomorphism and `E`, `R𝓗om(E, A)` are bounded pseudo-coherent complexes;
 * **Lemma 8.3, last claim** (`lem:derived_reflexive_by_covers`, "Moreover"): for `A ≅ B`, `E` is
   derived `A`-reflexive iff it is derived `B`-reflexive (`isDerivedReflexive_iff_of_iso`), for
-  every algebraic space and every `E` (GL26 states it under the hypotheses of the lemma).  The
-  proof is GL26's: the isomorphism `A ≅ B` induces an isomorphism
-  `R𝓗om(R𝓗om(E, A), A) ≅ R𝓗om(R𝓗om(E, B), B)` (`doubleDualIsoOfIso`), and it carries the canonical
-  morphism for `A` to the canonical morphism for `B` (`reflexMap_comp_doubleDualIsoOfIso`).  GL26
-  concludes through (2) ⇒ (1) of the lemma; the commutation makes that step unnecessary.
+  every algebraic space and every `E`.  The proof is GL26's: the isomorphism `A ≅ B` induces an
+  isomorphism `R𝓗om(R𝓗om(E, A), A) ≅ R𝓗om(R𝓗om(E, B), B)` (`doubleDualIsoOfIso`), and it carries the
+  canonical morphism for `A` to the canonical morphism for `B`
+  (`reflexMap_comp_doubleDualIsoOfIso`).
 
 ## Rendering
 
@@ -181,7 +180,7 @@ theorem reflexMap_comp_doubleDualIsoOfIso (E : D B S hS X) {A A' : D B S hS X} (
 
 /-- **Lemma 8.3, last claim** (`lem:derived_reflexive_by_covers`): if `A ≅ A'` in `D(X)`, then
 `E` is derived `A`-reflexive iff it is derived `A'`-reflexive.  Holds for every algebraic space
-`X` and every `E ∈ D(X)`; GL26 states it under the standing hypotheses of Lemma 8.3. -/
+`X` and every `E ∈ D(X)`; implies the printed statement. -/
 @[paper GL26 "lem:derived_reflexive_by_covers" "(last claim)"]
 theorem isDerivedReflexive_iff_of_iso (E : D B S hS X) {A A' : D B S hS X} (α : A ≅ A') :
     IsDerivedReflexive E A ↔ IsDerivedReflexive E A' := by

@@ -31,7 +31,7 @@ assumed and no theorem is used.
 * the genus of `Z` over `k` (Stacks 0BY7): `genus π`, AxiomMath's `AlgebraicGeometry.genus`;
 * elliptic `X`-fibration: `IsEllipticFibration hZ f`.
 
-## Conventions and differences from GL26
+## Conventions
 
 * **Gorenstein morphisms** are AxiomMath's `Space.IsGorenstein` (Stacks 0E14): flat at every point
   of the source, with Noetherian Gorenstein local rings of the fibres in every pointed étale

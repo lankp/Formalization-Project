@@ -31,9 +31,9 @@ Lemma 9.2 (`lem:base_change_relative_dualizing_complex`) is
 `Spaces.BaseChangeAdjoints.isIso_relativeDualBaseChange` and Corollary 9.4 is
 `rightAdjointPreservesDbCoh_unconditional`; the results of `FourierMukai/Equivalence/` use both by
 name.
-The statements are those of `FourierMukaiSpaces`; their deviations are recorded there.  Non-vacuity:
-the hypotheses (Setup 2.20 with `K` pseudo-coherent and relatively perfect over both factors) hold
-for `S' = h_S` affine Noetherian, `f₁ = f₂ = 𝟙` and `K = 0`
+The statements are those of `FourierMukaiSpaces`, and are described there.  Non-vacuity: the
+hypotheses (Setup 2.20 with `K` pseudo-coherent and relatively perfect over both factors) hold for
+`S' = h_S` affine Noetherian, `f₁ = f₂ = 𝟙` and `K = 0`
 (`setup_hypotheses_satisfiable_unconditional`); `t = 𝟙` is quasi-affine, flat and surjective.
 
 ## References

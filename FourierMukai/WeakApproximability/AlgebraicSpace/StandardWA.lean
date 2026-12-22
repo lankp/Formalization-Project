@@ -76,9 +76,8 @@ since `j_!` is the inclusion, it preserves and reflects the standard aisles.  He
 with the compact generator `G'` of `D_{qc,S}(X)` (Stacks 0AEC, 0AED) and LP26 Lemma 5.6
 (`exists_hom_shift_eq_zero_of_isCompactObject_dqcZ`) for `Hom(G', G'[n]) = 0`, `n ≫ 0`.
 
-LP26 compares with the glued `t`-structure through the second gluing triangle written for its
-labelling of the functors; it is the first triangle of `RelativeWeakApprox.Recollement` here (the
-roles of LP26's proof: `D_U = D_{qc,S ∩ T}(X)` with `j_!` the inclusion).
+The gluing triangle used is the first triangle of `RelativeWeakApprox.Recollement`, with the roles
+of LP26's proof: `D_U = D_{qc,S ∩ T}(X)` with `j_!` the inclusion.
 
 ## Rendering
 

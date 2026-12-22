@@ -46,15 +46,12 @@ containing `G` is all of `T`.
   (`Prelim/Stacks09SN.lean`), from the tagged input `StacksInterface.Tag09SN C`
   (Stacks 09SN, AxiomMath's `exists_isHomotopyColimit_of_compactlyGenerated`): every
   object is a homotopy colimit of cells built from sums of shifts of `G`, hence lies in
-  every localizing subcategory containing `G`.  This replaces the paper's appeal to
-  Neeman's Bousfield localization; the paper's §2.1 cites 09SN for the related fact.
+  every localizing subcategory containing `G`.
 * `singlyCompactlyGenerated_iff` and
 `isEquivalence_iff_compactRestriction_isEquivalence_of_tag09SN`: under 09SN, the rendering
   `SinglyCompactlyGenerated` of Lemma 2.5 is the paper's "compact and detects zero", and
   Lemma 2.5 holds with the paper's hypothesis.
-* The headline uses Stacks 09SN, not a named input for the Bousfield triangles the paper
-  takes from Neeman, *Triangulated categories*, Remark 1.16, Theorem 1.17 and
-  Proposition 9.1.19.
+* The headline uses Stacks 09SN.
 
 ## Hypotheses
 
@@ -63,7 +60,7 @@ containing `G` is all of `T`.
 * The converse direction depends on Stacks 09SN, here the hypothesis `Tag09SN C`, with AxiomMath's
   `IsCompactObject` replaced by `IsCompactAb` (see `Prelim/Stacks09SN.lean`); it is discharged in
   `Spaces.Stacks.isPaperGenerator_iff_localizingClosure_eq_top_of_isCompactAb`, whose docstring
-  records the differences from the paper.
+  gives the reading of the hypotheses.
 -/
 
 @[expose] public section

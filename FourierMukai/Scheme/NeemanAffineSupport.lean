@@ -28,9 +28,7 @@ degree-one Koszul object `K(f₁,…,fₙ)`, the standard `t`-structure and a bo
   `fs`;
 * `satisfiesPaperWA_of_fg`: every finitely generated ideal `I`.
 
-Difference from the paper.  The paper's category is `D_{qc,Z}(Spec A)` (sheaves on
-the scheme, or on the small étale site of the algebraic space `Spec A`); the
-transport from `D_{V(I)}(A-Mod)` to AxiomMath's `D_qc,Z(Spec A)` is
+The category is `D_{V(I)}(A-Mod)`; its transport to AxiomMath's `D_qc,Z(Spec A)` is
 `Spaces.Affine.exists_satisfiesPaperWA_dqcSupported`
 (`FourierMukai/AlgebraicSpace/Affine/WeakApprox.lean`).
 

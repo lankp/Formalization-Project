@@ -187,8 +187,8 @@ def transformLeftAdjOfIso (hp₁qc : IsQuasiCompact B S hS p₁.hom)
 `K' := 𝐑𝓗om(K, p₁^×𝒪_{Y₁})`, if `adj518` is the adjunction
 `R(p₁)_*(- ⊗^L K') ⊣ K ⊗^L L(p₁)^*(-)` of Theorem 5.18 (`thm:adjoint_dqc_for_f-quasi-perfect`)
 for `(p₁, K)`, then `Φ_{K'} ⊣ Φ_K` on `D_qc`:
-`(E ↦ R(p₁)_*(L(p₂)^*E ⊗^L K')) ⊣ (G ↦ R(p₂)_*(K ⊗^L L(p₁)^*G))`.  GL26 assumes `K`
-pseudo-coherent and relatively perfect over `Y₁`, which gives `adj518`. -/
+`(E ↦ R(p₁)_*(L(p₂)^*E ⊗^L K')) ⊣ (G ↦ R(p₂)_*(K ⊗^L L(p₁)^*G))`.  For `K` pseudo-coherent and
+relatively perfect over `Y₁`, as printed, `adj518` holds. -/
 def transformLeftAdjOfPushTensorAdj (hp₁ : IsQcqsHom hZ p₁) (hp₂qc : IsQuasiCompact B S hS p₂.hom)
     (hp₂qs : IsQuasiSeparated B S hS p₂.hom)
     (adj518 : tensorQcRight ((qcHom adjZ K).obj
@@ -213,10 +213,9 @@ def transformLeftAdjOfPushTensorAdj (hp₁ : IsQcqsHom hZ p₁) (hp₂qc : IsQua
 (`QuasiPerfectRest.pushTensorQcHomDualizingAdjPullTensor`).  GL26 writes `p₁^!` for `p₁^×` (Lemma
 2.22, `p₁` proper).
 
-General form: GL26 assumes Setup 2.20 and `K` relatively perfect over `Y₁`, and deduces
-that `K` is `p₁`-quasi-perfect (Corollary 1.4, `cor:preservation`; Lemma 5.7,
-`lem:f_perf_implies_perf_preserved`, `p₁` being proper between Noetherian spaces); the hypothesis
-here is that conclusion, with `p₁` as in Stacks 0E55 and `Y₁` quasi-compact.  The statement as
+General form: the hypothesis is that `K` is `p₁`-quasi-perfect, with `p₁` as in Stacks 0E55 and `Y₁`
+quasi-compact; in Setup 2.20 it holds for `K` relatively perfect over `Y₁` (Lemma 5.7,
+`lem:f_perf_implies_perf_preserved`, `p₁` being proper between Noetherian spaces).  The statement as
 printed is `SpacesVerified.BaseChangeAdjoints.exists_adjunction_leftAdjointKernel`. -/
 @[paper GL26 "lem:left_adjoint" "K quasi-perfect over p₁ in place of relatively perfect"]
 def transformLeftAdj (hp₁ : IsQcqsHom hZ p₁) (hY₁qc : IsQuasiCompactSpace B S hS Y₁.1)
@@ -249,9 +248,8 @@ Proposition 5.12 for `(f', L(g')^*K)` at `G = 𝒪` is invertible at every `A` (
 
 `Φ_{L(t')^*K} ⊣ (A ↦ R(g'₂)_*(L(t')^*K' ⊗^L L(g'₁)^*A)) = Φ_{L(t')^*K'}`
 
-on `D_qc`.  GL26 assumes Noetherian spaces, `f₁`, `f₂` proper flat, `t` quasi-affine and `K`
-pseudo-coherent and relatively perfect over `Y₂`; these give `h92` and `h512` (module
-docstring). -/
+on `D_qc`.  For Noetherian spaces, `f₁`, `f₂` proper flat, `t` quasi-affine and `K` pseudo-coherent
+and relatively perfect over `Y₂`, as printed, `h92` and `h512` hold (module docstring). -/
 def baseChangeTransformAdjOfIsIso (h92 : IsIso (relativeDualBaseChange sq hθ adjY adjY' K))
     (h512 : ∀ A : (Dqc X'.obj).FullSubcategory, IsIso (tensorComparisonQc
       f'.hom (isQcqsHom f') adjY' ((pullQc g'.hom).obj K)

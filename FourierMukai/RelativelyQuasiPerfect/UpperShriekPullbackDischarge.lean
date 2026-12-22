@@ -25,8 +25,8 @@ The results of `FourierMukai/Mates/BraidedPull.lean`, `FourierMukai/Mates/Dualiz
 * `Spaces.Mates.pullQcBraided`: `Lg^* : D_qc(X) ⥤ D_qc(X')` is a braided functor;
 * `isIso_tensorComparisonQc_of_perf_unconditional`: GL26 **Proposition 5.12**
   (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`), part (I) of its
-  proof, for perfect `B` (deviation as in `QuasiPerfectRest.isIso_tensorComparisonQc_of_perf`: the
-  `f`-quasi-perfectness of `E` is not used);
+  proof, for perfect `B` (as in `QuasiPerfectRest.isIso_tensorComparisonQc_of_perf`, for every `E ∈
+  D_qc(Y)`);
 * `isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_unconditional`: GL26 **Proposition 5.12**
   (`QuasiPerfectRest.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect` with the inputs of
   `Spaces.QuasiPerfectRest.isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom` and the two

@@ -85,10 +85,9 @@ itself (`@[stacks 001P]` on `CategoryTheory.yonedaLemma` etc.).  Per section:
 
 **GL26 Lemma 7.19 (`lem:etale_presen_bc`, étale base change).**  Its proof cites the
 site-level ingredients 0D6G 04LX 03LV 04JA 03DH 0735 015F 06YY 08FH, and 08IR.  The space-level
-statement is **Stacks 08GE**, which GL26 does not cite and which AxiomMath tags:
+statement is **Stacks 08GE**, which AxiomMath tags:
 `AlgebraicGeometry.Space.derivedModulePushforwardEtaleRestrictIsoOfIsEtale` (and
 `…EtaleRestrictIso`), with the derived functors supplied as total derived functors.
-Citing 08GE would replace the list.
 
 ## The table
 
@@ -116,9 +115,9 @@ repository, over algebraic spaces: `results/COVERAGE.md`):
   `RingedTopos.{u,u,u}`; no space-level cup product is recorded.
 * **07A5, 0D6G, 0735**: site-level; the space-level statement behind Lemma 7.19 is 08GE (above).
 * **0BUG, 0FW1**: scheme statements.  The proof of GL26 Theorem 1.7 applies them to the fibre
-  `C = Y ×_X Spec(k)` of a morphism of spaces, which needs that fibre to be a scheme: Stacks
-  0ADD (AxiomMath `Space.exists_isOpenSubspace_isRepresentable_of_localRingDimension_le_one`),
-  which GL26 does not cite.  Applied to schemes (Example 11.3) they are covered.
+  `C = Y ×_X Spec(k)` of a morphism of spaces, a scheme by Stacks
+  0ADD (AxiomMath `Space.exists_isOpenSubspace_isRepresentable_of_localRingDimension_le_one`).
+  Applied to schemes (Example 11.3) they are covered.
 * **03KL**: the fact used is in the proof of 03KL (the diagonal square), a categorical
   statement.  **0GFL** (Remark 6.19) and **03YP** (§2.4) are expository.
 

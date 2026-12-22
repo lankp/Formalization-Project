@@ -26,9 +26,8 @@ for the canonical morphisms themselves:
 * `isIso_qcReflexMap_iff`: under the same hypotheses, `qcReflexMap` is an isomorphism iff
   `reflexMap` is.
 
-GL26 obtains "an isomorphism" from Lemma 2.11 and then appeals to Lemma 8.3, (2) ⇒ (1); the
-commutation `qcReflexMap_comp` shows that the canonical morphisms themselves correspond, so that
-step is not needed.
+The commutation `qcReflexMap_comp` shows that the canonical morphisms themselves correspond under
+the isomorphism of Lemma 2.11.
 
 ## Assumptions
 

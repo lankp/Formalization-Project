@@ -19,12 +19,10 @@ subsection `sec:prelim_stacks_internal_homs`, over an algebraic space `X`:
   `smallEtaleDerivedTensorSheafHomAdjunction` (Stacks 08J8), renamed, not redefined: `sheafHom`,
   `sheafHomObj`, `tensorSheafHomAdj`;
 * the coherator `Q : D(X) ⥤ D_qc(X)`, a right adjoint of the inclusion `i : D_qc(X) ⥤ D(X)`.
-  GL26 obtains it from Brown representability for the compactly generated `D_qc(X)`
-  (Stacks 09IY, Neeman), i.e. for `X` quasi-compact and quasi-separated; AxiomMath proves its
-  existence there (Stacks 0CR4, `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`).  Everything
-  below is stated for an arbitrary
-  algebraic space `X` together with *any* adjunction `adj : i ⊣ Q`; `coheratorAdj` supplies one
-  for qcqs `X` from `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`;
+  For `X` quasi-compact and quasi-separated it exists by Stacks 0CR4 (AxiomMath's
+  `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`).  Everything below is stated for an
+  arbitrary algebraic space `X` together with *any* adjunction `adj : i ⊣ Q`; `coheratorAdj`
+  supplies one for qcqs `X` from `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`;
 * the internal Hom of `D_qc(X)` (bold `𝐑𝓗om` in GL26): `qcHom adj E = Q ∘ R𝓗om(i E, i -)`,
   right adjoint of `- ⊗^L E` on `D_qc(X)` (`tensorQcRightQcHomAdj`).  `- ⊗^L E` preserves
   `D_qc(X)` by Stacks 08F5 (`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`).

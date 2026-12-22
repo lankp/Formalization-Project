@@ -54,8 +54,8 @@ isomorphism (1) if `f` is of finite tor-dimension and `E ∈ D_qc(Z)`, or (2) on
 The base `Z` and `Y` of `isIso_upperTimesBaseChange_app_of_isAffine` are AxiomMath's represented
 affine schemes
 `yoneda.obj U` (`U` an object of the big fppf site whose underlying scheme is affine), the form
-in which AxiomMath states 0E5I; GL26 asks for Noetherian spaces, here only `Z` is required to be
-Noetherian (as in Stacks 0E5I).
+in which AxiomMath states 0E5I; only `Z` is required to be Noetherian (as in Stacks 0E5I), which
+implies the printed statement for Noetherian spaces.
 
 ## Assumptions
 

@@ -148,7 +148,7 @@
 0FPM | cup product is commutative | whole tag at `RingedTopos.{u,u,u}` | site level, universe mismatch | partial |
 0FPN | cup product compatible with composition | whole tag at `RingedTopos.{u,u,u}` | site level, universe mismatch | partial |
 0FPQ | complexes of modules form a symmetric monoidal category | whole tag (any ring sheaf) | applies to spaces | usable |
-0FW1 | dualizing complex of a proper scheme over a field under field change | parts (1), (2) | schemes; GL26 applies it in Example 11.3 to schemes and to the fibre `C = Y ×_X Spec(k)` of a morphism of spaces (proof of Theorem 1.7) | partial | the fibre is a scheme only via Stacks 0ADD (AxiomMath `Space.exists_isOpenSubspace_isRepresentable_of_localRingDimension_le_one`), which GL26 does not cite
+0FW1 | dualizing complex of a proper scheme over a field under field change | parts (1), (2) | schemes; GL26 applies it in Example 11.3 to schemes and to the fibre `C = Y ×_X Spec(k)` of a morphism of spaces (proof of Theorem 1.7) | partial | the fibre is a scheme by Stacks 0ADD (AxiomMath `Space.exists_isOpenSubspace_isRepresentable_of_localRingDimension_le_one`)
 0FWI | `f^! = Lf^*` for étale `f` | whole tag | schemes; GL26 applies it to `t_i : V' → V`, étale morphisms of schemes (Lemma 5.15) | usable |
 0G7E | `Lf^*` preserves K-flat complexes with flat terms | whole tag, free universes | applies to spaces | usable |
 0GEU | example: the uncoherated trace map is not an iso | the example, corrected form | schemes (affine line) | usable | a counterexample; the scheme case suffices

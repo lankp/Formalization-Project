@@ -48,8 +48,8 @@ Guisado Villalgordo–Lank (GL26), **Lemma 2.16 (2)** (`lem:gortz_wedhorn_intern
 
 ### Proof of `isIso_sheafHomPullbackMap_of_hasFiniteTorDimension`
 
-GL26 reduces to schemes (Görtz–Wedhorn, Prop. 22.70).  Here the argument is étale local, as in
-AxiomMath's proof of the perfect case (`isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`):
+The argument is étale local, as in AxiomMath's proof of the perfect case
+(`isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`):
 
 1. Isomorphisms of `D(𝒪_Y)` are étale local on `Y`
    (`isIso_of_forall_covering_isIso_smallEtaleDerivedModulePullback_chartToSpace`).  Every chart

@@ -402,10 +402,9 @@ projection formula discharged by AxiomMath
 and quasi-separated.  Conditional on flat base change for the face `Y₁₂T = Y₁₂ ×_{Y₁} Y₁T` (Stacks
 08IR for a flat pulled morphism), proved in `FourierMukaiFull` (`flatBaseChangeLeftQc_of_isFlat`).
 
-General form: GL26 assumes `p₁ = f'₂` flat and `p₂`, `q₂`, `t₁`, `t₂`, `t'` quasi-compact and
-quasi-separated; the proof uses only `f'₂` flat and `t₁`, `t'` quasi-compact and quasi-separated
-(`SpacesVerified.isIso_beta_app_of_isFlat`), the functors being defined on the
-whole derived categories.  The statement as printed is `SpacesVerified.isIso_beta_app_of_qcqs`. -/
+General form: it needs only `p₁ = f'₂` flat and `t₁`, `t'` quasi-compact and quasi-separated
+(`SpacesVerified.isIso_beta_app_of_isFlat`), the functors being defined on the whole derived
+categories.  The statement as printed is `SpacesVerified.isIso_beta_app_of_qcqs`. -/
 @[paper GL26 "lem:fm_cube_pullback_natural_isomorphism"
   "flat base change for one face as a hypothesis"]
 theorem isIso_beta_app_of_flatBaseChangeLeftQc (h : ∀ E : D B S hS C.Y₁T, Dqc C.Y₁T E →

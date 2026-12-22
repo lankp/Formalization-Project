@@ -43,8 +43,7 @@ Let `P ∈ Perf(Y)` and `M = E ⊗^L P`.
    This is condition (3) of Proposition 3.12 for `Rf_*M`.
 4. Proposition 3.12, (3) ⇒ (1): `Rf_*M` is perfect.
 
-GL26 says "`D^b_coh`" in step 1–2 and "freely appeal to Lemma 4.3"; the Lean proof makes each
-step explicit.  The order `E ⊗^L P` of GL26's Definition 5.1 is kept.
+The order `E ⊗^L P` of GL26's Definition 5.1 is kept.
 
 ## Hypotheses
 

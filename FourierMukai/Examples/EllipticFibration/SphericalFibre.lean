@@ -10,11 +10,10 @@ import FourierMukai.Examples.EllipticFibration.AutoequivalenceStatement
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
 **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), proved in §11.  GL26's proof reduces,
 by Theorem 10.13 (`thm:descent_ascent`) and Proposition 11.4
-(`prop:derived_pullback_ideal_sheaf`), to the fibres of the fibration over field-valued points,
-where it cites Hernández Ruipérez–López Martín–Sancho de Salas, *Relative integral functors for
-singular fibrations and singular partners* (2009), Proposition 2.16.  Here the fibre statement is
-proved by the twist theorem of Seidel–Thomas (`RelativeFM.SphericalTwist.isEquivalence_twist`,
-`FourierMukai/Examples/SphericalTwist/Twist.lean`) for the structure sheaf of the fibre.
+(`prop:derived_pullback_ideal_sheaf`), to the fibres of the fibration over field-valued points.  The
+fibre statement is proved by the twist theorem of Seidel–Thomas
+(`RelativeFM.SphericalTwist.isEquivalence_twist`, `FourierMukai/Examples/SphericalTwist/Twist.lean`)
+for the structure sheaf of the fibre.
 
 This file fixes the interface, for a morphism `π : C ⟶ P` of algebraic spaces (`P = Spec K` a
 field-valued point of the base, `C` the fibre):
@@ -111,9 +110,8 @@ def FieldPointSplitStatement : Prop :=
       ∃ (ι : Type) (_ : Finite ι) (n : ι → ℤ) (a : ∀ i, (structureObj x.space)⟦n i⟧ ⟶ V),
         Nonempty (IsColimit (Cofan.mk V a))
 
-/-- **The fibre statement of GL26 Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`; in
-GL26 by Hernández Ruipérez–López Martín–Sancho de Salas 2009, Proposition 2.16): for a proper
-flat morphism `π : C ⟶ Spec k` to a field-valued point whose structure sheaf is spherical
+/-- **The fibre statement of GL26 Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`): for a
+proper flat morphism `π : C ⟶ Spec k` to a field-valued point whose structure sheaf is spherical
 (`IsSphericalFibre π`), `Φ_{𝓘_{Δ_π}}` induces an autoequivalence of `D^b_coh(C)`. -/
 def SphericalFibreTwistStatement : Prop :=
   ∀ (_hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS} (x : Representative X)
@@ -126,9 +124,9 @@ def SphericalFibreTwistStatement : Prop :=
 `f : Y ⟶ X`, every closed point of `|X|` has a representative `x : Spec k ⟶ X` such that the
 structure sheaf of the fibre `Y ×_X Spec k ⟶ Spec k` is spherical (`IsSphericalFibre`).  The fibre
 may be given as any algebraic space `C` with an isomorphism `e : C ≅ Y ×_X Spec k` (for instance
-the algebraic space of the scheme `W` of `FibreIsScheme`), the morphism being `C ⟶ Spec k`.  GL26
-takes `k` algebraically closed; the fibre is then a proper Gorenstein curve of genus one with
-`H⁰(𝒪) = k` (Stacks 0FD2) and trivial dualizing sheaf (Stacks 0FW1). -/
+the algebraic space of the scheme `W` of `FibreIsScheme`), the morphism being `C ⟶ Spec k`.  The
+fibre is a proper Gorenstein curve of genus one with `H⁰(𝒪) = k` (Stacks 0FD2) and trivial dualizing
+sheaf (Stacks 0FW1). -/
 def EllipticFibreStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X),
     IsEllipticFibration hZ f → ∀ p : Pts X, IsClosedPt p →

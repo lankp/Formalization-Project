@@ -29,9 +29,8 @@ dual `P^∨`.  Then `Rf_* R𝓗om(P, E) ≅ Rf_*(E ⊗^L P^∨) ≅ 0` (Stacks 0
 (`BoxGeneration.subsingleton_hom_of_isZero_push_sheafHom`: the unit of `⊗^L`, tensor/hom,
 `Lf^*𝒪_X ≅ 𝒪_Y`, `Lf^* ⊣ Rf_*`), and `E ≅ 0` because `P` is a generator.
 
-GL26 argues with `Hom(𝒪_X, Rf_*(E ⊗^L P)[n]) ≅ Hom(P^∨, E[n])` and the assertion that `P^∨` is
-a compact generator; the thick-envelope step above is the reason why `P^∨` is one, so the two
-proofs use the same facts.
+Equivalently, `Hom(𝒪_X, Rf_*(E ⊗^L P)[n]) ≅ Hom(P^∨, E[n])`, and `P^∨` is a compact generator by the
+thick-envelope step above.
 
 ## Rendering
 

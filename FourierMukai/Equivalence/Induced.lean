@@ -62,11 +62,10 @@ The categorical part is `FourierMukai/Equivalence/Generation.lean` (`fullyFaithf
 
 "Fully faithful on `Perf` ⇒ fully faithful on `D_qc`" uses the right adjoint `R` of `Φ_K` (the
 unit at a perfect `P` is invertible because `Hom(A, P) → Hom(A, RΦ_K P)` is `Φ_K` on morphisms for
-every perfect `A`, and `R` preserves coproducts by Neeman 1996, Theorem 5.1), as in GL26.
+every perfect `A`, and `R` preserves coproducts by Neeman 1996, Theorem 5.1).
 
-The statements carry the hypotheses of Setup 2.20; flatness of `f₁`, `f₂` is not used in the
-fully faithful case (GL26 needs it for Proposition 9.3, `prop:right_adjoint_pullback`; here
-`t = 1`).
+The statements carry the hypotheses of Setup 2.20; the fully faithful case holds without flatness of
+`f₁`, `f₂`.
 
 ## Inputs
 
@@ -240,9 +239,9 @@ of `Y₁ ×_{S'} Y₂`; it is `Φ_K ⊣ Φ_{K'}` by Proposition 9.3), and `G_i` 
 `D_qc(Y_i)`.  Then `Φ_K` is fully faithful on `D_qc` iff `η_{G₁}` is invertible, and an
 equivalence iff `η_{G₁}` and `ε_{G₂}` are invertible.
 
-GL26 assumes the hypotheses of Lemma 10.9 (`S'` Noetherian, `f_i` proper flat, `K ∈ D^b_coh`
-relatively perfect over both `Y_i`); only those stated are used (the projections are assumed
-quasi-compact quasi-separated morphisms of qcqs spaces, `isQcqsHom_fst`, `isQcqsHom_snd`). -/
+It implies the printed statement, whose hypotheses are those of Lemma 10.9 (the projections are
+assumed quasi-compact quasi-separated morphisms of qcqs spaces, `isQcqsHom_fst`, `isQcqsHom_snd`).
+-/
 theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_generator [(Dqc Y₁).IsTriangulated] [(Dqc
     Y₂).IsTriangulated]
     [(Dqc (pullback f₁ f₂)).IsTriangulated] (hY₁ : IsNoetherianSpace hZ Y₁)

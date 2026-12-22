@@ -11,12 +11,12 @@ import FourierMukai.AlgebraicSpace.Categories
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11, proof
 of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`).  The fibre statement is the
-spherical-twist theorem (Seidel–Thomas, Prop. 2.10; Hernández Ruipérez–López Martín–Sancho de
-Salas, Prop. 2.16) applied to `E = 𝒪_C` in `D^b_coh(C)`, for the fibre `C` of an elliptic
-fibration: a proper, geometrically integral, `1`-dimensional `K`-scheme of genus one
-(`IsGenusOneCurve`, Reminder 11.2, `rem:elliptic_fibration`), Gorenstein, seen as an algebraic
-space (`schemeSpace U`, its small étale site).  This file states the cohomological facts about
-`C` that the twist theorem needs, in the form of its hypotheses, as open statements:
+spherical-twist theorem (Seidel–Thomas, Proposition 2.10; Huybrechts, Proposition 8.6) applied to `E
+= 𝒪_C` in `D^b_coh(C)`, for the fibre `C` of an elliptic fibration: a proper, geometrically
+integral, `1`-dimensional `K`-scheme of genus one (`IsGenusOneCurve`, Reminder 11.2,
+`rem:elliptic_fibration`), Gorenstein, seen as an algebraic space (`schemeSpace U`, its small étale
+site).  This file states the cohomological facts about `C` that the twist theorem needs, in the form
+of its hypotheses, as open statements:
 
 * `StructureExtVanishingStatement` (S1): `Hom(𝒪_C, 𝒪_C[n]) = H^n(C, 𝒪_C) = 0` for `n ≠ 0, 1`
   (no negative Ext between modules; Grothendieck vanishing on a `1`-dimensional Noetherian
@@ -46,10 +46,10 @@ closure contains `MilnorPatching.Relative`, so that not even their statements ca
 
 They are used, with S5 (`StructureEndPullbackStatement`), in
 `FourierMukai/Examples/EllipticFibration/EllipticFibre.lean` (`ellipticFibreStatement_of`).  They
-are not results of GL26 but the facts its proof of Theorem 1.7 cites from RHMS09 (Prop. 2.16 and its
-proof), written for the curve as an algebraic space and in the hypothesis forms of
-`RelativeFM.SphericalTwist.isEquivalence_twist` (`FourierMukai/Examples/SphericalTwist/Twist.lean`).
- (The numbering S3 is not used: the finiteness of `Hom(𝒪_C[n], F)` follows from Stacks 08GK, see
+are the facts (i)–(iii) of the proof of Theorem 1.7, written for the curve as an algebraic space and
+in the hypothesis forms of `RelativeFM.SphericalTwist.isEquivalence_twist`
+(`FourierMukai/Examples/SphericalTwist/Twist.lean`). (The numbering S3 is not used: the finiteness
+of `Hom(𝒪_C[n], F)` follows from Stacks 08GK, see
 `FourierMukai/Examples/EllipticFibration/EllipticFibre.lean`.)
 -/
 

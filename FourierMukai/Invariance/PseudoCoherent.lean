@@ -49,13 +49,13 @@ statement is then transported along `D_{qc,|X|}(X) ≃ D_qc(X)` and along `Φ`
 
 ## Relation to GL26
 
-GL26 cites Canonaco–Haesemeyer–Neeman–Stellari, *The passage among the subcategories of weakly
-approximable triangulated categories*, Theorem B, for (1) ⇒ (2), and gives the direct argument for
-Noetherian algebraic spaces, which is the one formalized here.  It uses LP26 Lemma 5.9 (itself
-Lipman–Neeman's approximation by perfect complexes, Stacks 08HP), GL26 Lemma A.9 (Neeman: the
-standard `t`-structure of `D_qc(X)` is in the preferred equivalence class) and Stacks 08IK.  The
-independence of `𝒯^-_c` from the `t`-structure in the preferred class (Neeman; CHNS Remark 4.1.5)
-is the content of `approximable_iff_minusC`.
+For (1) ⇒ (2) in general see Canonaco–Haesemeyer–Neeman–Stellari, *The passage among the
+subcategories of weakly approximable triangulated categories*, Theorem B.  The direct argument
+formalized here, for Noetherian algebraic spaces, uses LP26 Lemma 5.9 (itself Lipman–Neeman's
+approximation by perfect complexes, Stacks 08HP), GL26 Lemma A.9 (Neeman: the standard `t`-structure
+of `D_qc(X)` is in the preferred equivalence class) and Stacks 08IK.  The independence of `𝒯^-_c`
+from the `t`-structure in the preferred class (Neeman; CHNS Remark 4.1.5) is the content of
+`approximable_iff_minusC`.
 
 `Φ` need not preserve coproducts for this implication.
 

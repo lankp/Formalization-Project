@@ -30,7 +30,7 @@ the collection of `p ∈ |S|` such that `L(t'_p)^*K` is relatively perfect over 
 
 * `relPerfLocusFst f₁ f₂ K`, `relPerfLocusSnd f₁ f₂ K`: the two loci, as sets of points of
   `|S|`: the `p` such that `L(t')^*K` is relatively perfect over `Y_i ×_S Spec k` for *some*
-  representative `t : Spec k ⟶ S` of `p` (as for `Statements.fmLocus`; GL26 takes the residue
+  representative `t : Spec k ⟶ S` of `p` (as for `Statements.fmLocus`; for instance the residue
   field representative `t_p`).
 * `isOpen_relPerfLocusFst`, `isOpen_relPerfLocusSnd`: Proposition 12.8, each locus is open
   (with flatness of the other morphism).  `isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd`: both

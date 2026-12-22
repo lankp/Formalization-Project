@@ -64,7 +64,7 @@ the right orthogonals of the aisles, and `t^{≤ -1} ⊆ t₀^{≤ N₀ - 1}`), 
 bounded above) and in `𝒯^-_c` (the restriction), so in `𝒯^b_c`; and
 `τ₀^{≤ N₀ - 1} Y ∈ t₀^{≤ N₀ - 1} ⊆ t^{≤ 2 N₀ - 1} ⊆ t^{≤ N}` with `N = 2 N₀ + 1`, and in `𝒯^-_c`.
 
-## Rendering, and how the statement differs from LP26's
+## Rendering
 
 * **Coherence** is rendered from LP26's text after Definition 2.1 (which cites CHNS, Definition
   10.1.1).  "The preferred equivalence class" is `SumUniverse.InPreferredClass.{w}` (Neeman,
@@ -74,9 +74,9 @@ bounded above) and in `𝒯^-_c` (the restriction), so in `𝒯^b_c`; and
   is `SumUniverse.SatisfiesPaperWA.{w}`.  For `D_{qc,T}(X)` the coproduct universe is `w = u`
   (direct sums over `Type u`, AxiomMath's `D(𝒪_X)`), as in
   `FourierMukai/WeakApproximability/AlgebraicSpace/Basic.lean`.
-* **Hypotheses.**  LP26 states Corollary 1.2 for `X` quasi-compact quasi-separated; the coherence
-  clause adds "Noetherian".  Here `X` is Noetherian (AxiomMath's `IsNoetherian`, Stacks 03EA,
-  which includes quasi-compact and quasi-separated).
+* **Hypotheses.**  Corollary 1.2 is for `X` quasi-compact quasi-separated, and its coherence clause
+  for `X` Noetherian.  So `X` is Noetherian here (AxiomMath's `IsNoetherian`, Stacks 03EA, which
+  includes quasi-compact and quasi-separated).
 * As in Lemma 5.9, the instance arguments making `D_qc(X)` and `D_{qc,T}(X)` triangulated are
   instance arguments (`FourierMukai/AlgebraicSpace/Supported/CompactGeneration.lean`).
 

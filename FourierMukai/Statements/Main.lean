@@ -55,7 +55,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 are equivalent: (1) `E` is `f`-perfect; (2) `E ⊗^L Lf^*A ∈ D^b_coh(Y)` for every
 `A ∈ D^b_coh(X)`; (3) `E` is `f`-quasi-perfect.
 
-Supersedes `RelativeFM.theorem_1_3` of `Paper/Statements.lean`.  No gap. -/
+Supersedes `RelativeFM.theorem_1_3` of `Paper/Statements.lean`. -/
 def IsRelativelyPerfectTFAEStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X),
     IsNoetherianSpace hZ X → IsNoetherianSpace hZ Y → IsProperHom f →
@@ -73,7 +73,7 @@ over `Y₁` (resp. over `Y₂`), then `L(t')^*K` is relatively perfect over `Y�
 onto that factor.
 
 Supersedes `RelativeFM.isRelPerfOver_baseChangeKernel_of_isNoetherianSpace` of
-`Paper/Statements.lean` (an interface rendering over an abstract base-change square).  No gap. -/
+`Paper/Statements.lean` (an interface rendering over an abstract base-change square). -/
 def IsRelPerfOverBaseChangeKernelStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ T : AlgebraicSpaces B S hS}
     (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S'),
@@ -101,7 +101,7 @@ pseudocoherent and relatively perfect over each `Y_i`.  The following are equiva
 `Φ_K` itself is `fibreTransform` along `𝟙 S'` up to the canonical identification of
 `Y_i ×_{S'} S'` with `Y_i`; item 1 is stated for `transformOver f₁ f₂ K` directly.
 Supersedes `RelativeFM.theorem_1_6` of `Paper/Statements.lean` (together with
-`DescentAscentClosedFibresTFAEStatement`).  No gap. -/
+`DescentAscentClosedFibresTFAEStatement`). -/
 def DescentAscentTFAEStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
     (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S'),
@@ -129,7 +129,7 @@ closed point; (3) every closed point has a representative `t` with `Φ_{L(t')^*K
 `D^b_coh`.
 
 Supersedes `RelativeFM.theorem_1_6` of `Paper/Statements.lean`, whose two `True` hypotheses
-are here the relative perfectness of `K` over `Y₁` and over `Y₂`.  No gap. -/
+are here the relative perfectness of `K` over `Y₁` and over `Y₂`. -/
 def DescentAscentClosedFibresTFAEStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
     (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S'),
@@ -154,7 +154,7 @@ representative: for two representatives `x`, `y` of the same point, `Φ_{L(t_x')
 faithful (resp. an equivalence) on `D_qc` iff `Φ_{L(t_y')^*K}` is.
 
 Supersedes `RelativeFM.lemma_12_2` of `Paper/Statements.lean` (whose two `True` hypotheses are
-here the relative perfectness of `K`).  No gap. -/
+here the relative perfectness of `K`). -/
 def FibreRepresentativeIndependenceStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
     (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S'),
@@ -170,7 +170,7 @@ def FibreRepresentativeIndependenceStatement : Prop :=
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudocoherent and relatively perfect over each `Y_i`.  Then
 `FM(K)` and `fm(K)` (Definition 12.1) are open in `|S'|`.
 
-Supersedes `RelativeFM.theorem_12_3` of `Paper/Statements.lean`.  No gap. -/
+Supersedes `RelativeFM.theorem_12_3` of `Paper/Statements.lean`. -/
 def FMLociIsOpenStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
     (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S'),
@@ -187,7 +187,7 @@ over each `Y_i`.  Then `|t|⁻¹(fm(K)) = fm(L(t')^*K)` and `|t|⁻¹(FM(K)) = F
 `L(t')^*K` being taken for `Y_i ×_{S'} T ⟶ T`.
 
 Supersedes `RelativeFM.theorem_1_2_baseChange` of `Paper/Statements.lean` in the relatively
-perfect case.  No gap. -/
+perfect case. -/
 def FMLociBaseChangeStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ T : AlgebraicSpaces B S hS}
     (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S'),
@@ -208,9 +208,9 @@ on `Perf`.
 
 `Φ` is a functor between the full subcategories `D_qc(Y_i)` of `D(𝒪_{Y_i})`, exact for their
 triangulated structures (Stacks 06UQ; the instances are hypotheses), and "preserves coproducts"
-is for `Type u`-indexed ones.  GL26 proves (1) ⇒ (2) ⇒ (3) ⇒ (4) directly (also citing
-Canonaco–Haesemeyer–Neeman–Stellari, Theorem B) and (4) ⇒ (1) by Neeman 1996, Theorem 5.1, and
-Lemma 2.5. -/
+is for `Type u`-indexed ones.  (1) ⇒ (2) ⇒ (3) ⇒ (4) are proved directly (see also
+Canonaco–Haesemeyer–Neeman–Stellari, Theorem B) and (4) ⇒ (1) by Neeman 1996, Theorem 5.1, and Lemma
+2.5. -/
 def IsEquivalenceOnTFAEStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : AlgebraicSpaces B S hS},
     IsNoetherianSpace hZ Y₁ → IsNoetherianSpace hZ Y₂ →
@@ -231,10 +231,10 @@ def IsEquivalenceOnTFAEStatement : Prop :=
 Noetherian algebraic spaces and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`.  If `Φ_K` induces an equivalence on
 any of `D_qc`, `D^-_coh`, `D^b_coh` or `Perf`, then `K` is relatively perfect over each `Y_i`.
 
-GL26 deduces it from Corollary 1.4 (`cor:preservation`) and Remark 2.6
-(`rmk:equivalences_induced`).  A premise of Theorem 12.9
-(`Openness.isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq`), which uses
-the case of `D_qc` for the fibres over fields.  No gap. -/
+It follows from Corollary 1.4 (`cor:preservation`) and Remark 2.6 (`rmk:equivalences_induced`).  A
+premise of Theorem 12.9
+(`Openness.isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq`), which uses the
+case of `D_qc` for the fibres over fields. -/
 def IsRelPerfOverOfIsEquivalenceOnStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
     (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S'),
@@ -253,7 +253,7 @@ perfectness).  Then (1) `FM(E)` is open in `|S'|`; (2) `FM(E)` commutes with arb
 change: `|t|⁻¹(FM(E)) = FM(L(t')^*E)` for every morphism `t : T ⟶ S'` of algebraic spaces.
 
 Supersedes `RelativeFM.theorem_1_2_open` and `RelativeFM.theorem_1_2_baseChange` of
-`Paper/Statements.lean`.  No gap. -/
+`Paper/Statements.lean`. -/
 def FMLocusIsOpenAndBaseChangeStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
     (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S'),
@@ -269,11 +269,10 @@ def FMLocusIsOpenAndBaseChangeStatement : Prop :=
 morphisms of Noetherian algebraic spaces and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  Then (1) `FM(K)`
 is open in `|S'|` and (2) commutes with arbitrary base change; if moreover `K` is relatively
 perfect over both `Y_i`, then `fm(K)` is an open subset of `|S'|` and commutes with arbitrary base
-change.  GL26 proves (1)–(2) as
-Theorem 12.9 and the `fm` clause from Theorem 12.3 and Corollary 12.4.
+change.  (1)–(2) are Theorem 12.9, and the `fm` clause follows from Theorem 12.3 and Corollary 12.4.
 
 Supersedes `RelativeFM.theorem_1_2_open` and `RelativeFM.theorem_1_2_baseChange` of
-`Paper/Statements.lean`.  No gap. -/
+`Paper/Statements.lean`. -/
 def FMLociIsOpenAndBaseChangeStatement : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
     (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S'),

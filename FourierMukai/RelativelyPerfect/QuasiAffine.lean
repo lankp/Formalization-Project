@@ -51,7 +51,7 @@ objects (Stacks 0E4R,
 stable under the truncations (Stacks 06UQ: `AlgebraicGeometry.Space.qcohDerived_truncLE`,
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`).  By `isLE_of_isLE_obj` and
 `isGE_of_isGE_obj` (`FourierMukai/RelativelyPerfect/Bounded.lean`), `Rp_*` reflects `D^{≤ n}` and
-`D^{≥ n}` on `D_qc(P)`.  GL26 says: "`Rf'_*` is conservative and `t`-exact".
+`D^{≥ n}` on `D_qc(P)`.  So `Rf'_*` is conservative and `t`-exact.
 
 *Open immersion `j`.*  The counit `Lj^* Rj_* E ⟶ E` is invertible
 (`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`) and `Lj^*` commutes

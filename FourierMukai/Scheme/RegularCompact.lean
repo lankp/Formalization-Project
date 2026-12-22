@@ -44,7 +44,7 @@ automatic, by coproduct projections).  It is transported from AxiomMath's locall
 (`factorsFinitelyOfSize_of_equivalence`, with `ringObjectEquivIso`), then enlarged from `Type u`
 to `Type (u+1)` indices.
 
-Assumptions: none.  No deviation from the paper's statement.
+Assumptions: none.
 -/
 
 @[expose] public section

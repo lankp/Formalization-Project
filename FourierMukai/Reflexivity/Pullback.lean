@@ -23,9 +23,9 @@ Lf^*E ──Lf^*δ_E──> Lf^*R𝓗om(D, A) ──ρ_f──> R𝓗om(Lf^*D, L
 Lf^*E ─────────δ_{Lf^*E}────────> R𝓗om(R𝓗om(Lf^*E, Lf^*A), Lf^*A)
 ```
 
-commutes (`pull_map_reflexMap_comp`).  This is the compatibility GL26 uses, without comment, in
-the proof of Lemma 8.3 (`lem:derived_reflexive_by_covers`) when it identifies the pullback of the
-cone of the canonical morphism with the cone of the canonical morphism of the pullbacks.
+commutes (`pull_map_reflexMap_comp`).  This is the compatibility used in the proof of Lemma 8.3
+(`lem:derived_reflexive_by_covers`): it identifies the pullback of the cone of the canonical
+morphism with the cone of the canonical morphism of the pullbacks.
 
 ## Proof
 

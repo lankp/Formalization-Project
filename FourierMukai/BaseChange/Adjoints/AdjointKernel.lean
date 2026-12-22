@@ -143,8 +143,8 @@ include h0GFI in
 morphisms with `S'` Noetherian, and `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect
 over `Y₂`.  Then `Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)` has the right adjoint
 `Φ_{K^r} : D_qc(Y₂) ⥤ D_qc(Y₁)` (for all functors `F`, `G` on `D_qc` lifting `Φ_K` and `Φ_{K^r}`,
-`F ⊣ G`), and `K^r = 𝐑𝓗om(K, p₂^!𝒪_{Y₂})` is bounded pseudo-coherent.  GL26 assumes the `f_i`
-moreover flat (Setup 2.20); the proof does not use it.  GL26's proof (module docstring). -/
+`F ⊣ G`), and `K^r = 𝐑𝓗om(K, p₂^!𝒪_{Y₂})` is bounded pseudo-coherent.  Holds without flatness of the
+`f_i`; implies the printed statement.  Proof: module docstring. -/
 theorem exists_adjunction_rightAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
@@ -197,8 +197,8 @@ include h0GFI in
 Noetherian, and `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over `Y₁`.  Then
 `Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)` has the left adjoint `Φ_{K^ℓ} : D_qc(Y₂) ⥤ D_qc(Y₁)` (for all
 functors `F`, `G` on `D_qc` lifting `Φ_{K^ℓ}` and `Φ_K`, `F ⊣ G`), and
-`K^ℓ = 𝐑𝓗om(K, p₁^!𝒪_{Y₁})` is bounded pseudo-coherent.  GL26 assumes the `f_i` moreover flat
-(Setup 2.20); the proof does not use it.  GL26's proof (module docstring). -/
+`K^ℓ = 𝐑𝓗om(K, p₁^!𝒪_{Y₁})` is bounded pseudo-coherent.  Holds without flatness of the `f_i`;
+implies the printed statement.  Proof: module docstring. -/
 theorem exists_adjunction_leftAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
@@ -241,7 +241,7 @@ include h0GFI in
 Noetherian, `t : T ⟶ S'` quasi-affine, `f_i` proper and `f₁` flat, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be
 pseudo-coherent and relatively perfect over `Y₂`, and `K_T = L(t')^*K`.  Then `(K^r)_T ≅ (K_T)^r`,
 this complex is bounded pseudo-coherent, and `Φ_{K_T} ⊣ Φ_{K_T^r}` on `D_qc` (`Φ_{K_T}` is
-`fibreTransform f₁ f₂ t K`).  GL26 assumes `f₂` flat as well; the proof does not use it.  Proof:
+`fibreTransform f₁ f₂ t K`).  Holds without flatness of `f₂`; implies the printed statement.  Proof:
 Lemma 9.2 on the face `(t', q₂, p₂, t₂)` of the cube for the isomorphism, and Proposition 9.3 (1)
 for `K_T` over `T` (module docstring). -/
 theorem rightAdjointKernel_baseChange (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -314,9 +314,9 @@ include h0GFI in
 /-- **Proposition 9.6** (`prop:left_adjoint_pullback`).  In Setup 2.20 with `S'`, `T` Noetherian,
 `t : T ⟶ S'` quasi-affine, `f_i` proper and `f₂` flat, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be
 pseudo-coherent and relatively perfect over `Y₁`, and `K_T = L(t')^*K`.  Then `(K^ℓ)_T ≅ (K_T)^ℓ`,
-this complex is bounded pseudo-coherent, and `Φ_{K_T^ℓ} ⊣ Φ_{K_T}` on `D_qc`.  GL26 assumes `f₁`
-flat as well; the proof does not use it.  Proof: Lemma 9.2 on the face `(t', q₁, p₁, t₁)` of the
-cube for the isomorphism, and Lemma 9.5 for `K_T` over `T` (module docstring). -/
+this complex is bounded pseudo-coherent, and `Φ_{K_T^ℓ} ⊣ Φ_{K_T}` on `D_qc`.  Holds without
+flatness of `f₁`; implies the printed statement.  Proof: Lemma 9.2 on the face `(t', q₁, p₁, t₁)` of
+the cube for the isomorphism, and Lemma 9.5 for `K_T` over `T` (module docstring). -/
 theorem leftAdjointKernel_baseChange (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' T Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
     (hS' : IsNoetherianSpace hZ S') (hTN : IsNoetherianSpace hZ T) (ht : IsQuasiAffineHom t)

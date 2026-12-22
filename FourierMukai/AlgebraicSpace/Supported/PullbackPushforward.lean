@@ -35,9 +35,9 @@ Lemmas A.2, A.3 and A.7.
 
 * A.2: Stacks 08F4 (`Lf^*` preserves `D_qc`) and 08GF/04K5
   (`AlgebraicGeometry.Space.cohomologySupportedOn_smallEtaleDerivedModulePullback`:
-  `Supp Lf^*E ⊆ |f|⁻¹ Supp E`), instead of GL26's base-change argument.
+  `Supp Lf^*E ⊆ |f|⁻¹ Supp E`).
 * A.3: Stacks 08FA (1) (`Rf_*` preserves `D_qc`) and 0AFJ (`Rf_*` preserves support in a closed
-  subset, `LP26.push_supported`), instead of GL26's argument by 0AEC, 09SN and flat base change.
+  subset, `LP26.push_supported`).
 * A.7, as in GL26 (Lank 2026a, Corollary 3.6): `Lf^*G` is perfect (Stacks 08H6) and supported on
   `|f|⁻¹ W`, hence compact in `D_{qc,|f|⁻¹ W}(Y)` (Stacks 0AED; `|f|⁻¹ W` has quasi-compact
   complement, Stacks 0EMK); if `Hom((Lf^*G)[n], E) = 0` for all `n`, then by the restricted

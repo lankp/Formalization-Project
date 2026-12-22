@@ -54,7 +54,7 @@ theorem is used.
   (`IsEquivalenceOn P Q F`); AxiomMath / Mathlib: Mathlib's `ObjectProperty.lift`
 * `fm(K)`, `FM(K)` (Def 12.1) — here: `fmLocus f₁ f₂ K`, `FMLocus f₁ f₂ K`
 
-## Conventions and differences from GL26
+## Conventions
 
 * **The base.**  GL26 works over a fixed base scheme; here it is AxiomMath's
   `(B, S, hS)` (`FourierMukai/AlgebraicSpace/Categories.lean`), and GL26's base algebraic space

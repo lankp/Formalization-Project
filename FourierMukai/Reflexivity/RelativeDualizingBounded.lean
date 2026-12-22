@@ -30,11 +30,9 @@ For a proper flat morphism `f : Y ⟶ X` of Noetherian algebraic spaces, `f^!�
 
 ## Implementation notes
 
-The proof follows GL26's first steps and then takes a shorter route to `D^-`: `𝒪_Y` is
-`f`-perfect, hence `f`-quasi-perfect (Proposition 6.2); `f^×𝒪_X ≅ f^!𝒪_X` (Lemma 2.22) lies in
-`D^+_coh(Y)` (Lemma 5.15); and Lemma 5.3 (claims (2) and (3)) puts
-`R𝓗om(𝒪_Y, f^×𝒪_X) ≅ f^×𝒪_X` in `D^b_coh(Y)`.  GL26 instead bounds `f^!𝒪_X` above by a compact
-generator and Stacks 0GFH; Lemma 5.3 rests on the same boundedness.
+The proof: `𝒪_Y` is `f`-perfect, hence `f`-quasi-perfect (Proposition 6.2); `f^×𝒪_X ≅ f^!𝒪_X` (Lemma
+2.22) lies in `D^+_coh(Y)` (Lemma 5.15); and Lemma 5.3 (claims (2) and (3)) puts `R𝓗om(𝒪_Y, f^×𝒪_X)
+≅ f^×𝒪_X` in `D^b_coh(Y)`.
 
 ## References
 
@@ -83,8 +81,7 @@ spaces. Then $f^! \mathcal{O}_X \in D^b_{\operatorname{coh}}(Y)$.
 Proof: `𝒪_Y` is `f`-perfect (`isRelativelyPerfect_structureObj_of_isFlatHom`), hence
 `f`-quasi-perfect (Proposition 6.2); `f^×𝒪_X ≅ f^!𝒪_X` (Lemma 2.22) lies in `D^+_coh(Y)`
 (Lemma 5.15); Lemma 5.3 puts `R𝓗om(𝒪_Y, f^×𝒪_X) ≅ f^×𝒪_X` (`sheafHomStructureObjIso`) in
-`D^b_coh(Y)`.  The paper's route to `D^-` (a compact generator and Stacks 0GFH) is replaced by
-Lemma 5.3, which rests on the same boundedness. -/
+`D^b_coh(Y)`. -/
 @[paper GL26 "ex:relative_dualizing_is_bounded"]
 theorem dbCoh_upperShriek_structureQcObj_of_isFlatHom (hZ : B.Contains (⊤_ Scheme.{u}))
     {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hY : IsNoetherianSpace hZ Y)

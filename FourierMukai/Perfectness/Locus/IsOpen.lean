@@ -40,12 +40,11 @@ representative,
 * Over a field point, perfect is bounded (`perf_iff_dbqc_of_representative`: perfect objects are
   bounded on a quasi-compact space, `isBounded_of_perf`; conversely Proposition 3.12, (4) ⟹ (1),
   on `Spec k`, whose single point is represented by the identity, with Lemma 3.8).
-* At `p`, an affine étale chart `U = Spec R` with a point `z` over `p` (GL26 takes one affine
-  étale presentation, which has such a point for every `p`); `K = RΓ(U, u^*E)` is pseudo-coherent
-  and bounded below, and its derived fibre at `z` is bounded (Lemma 3.8 and the fibre comparison
-  `Lemma39.isZero_homology_pull_chartRepresentative_iff`).  Stacks 0BYP (AxiomMath's
-  `exists_away_bounded_free_complex_representing_of_fibre_vanishing_below`) gives `f ∉ 𝔮_z` with
-  `K_f` perfect, so every fibre over `D(f)` is bounded (`exists_basicOpen_isBounded`).
+* At `p`, an affine étale chart `U = Spec R` with a point `z` over `p`; `K = RΓ(U, u^*E)` is
+  pseudo-coherent and bounded below, and its derived fibre at `z` is bounded (Lemma 3.8 and the
+  fibre comparison `Lemma39.isZero_homology_pull_chartRepresentative_iff`).  Stacks 0BYP
+  (AxiomMath's `exists_away_bounded_free_complex_representing_of_fibre_vanishing_below`) gives `f ∉
+  𝔮_z` with `K_f` perfect, so every fibre over `D(f)` is bounded (`exists_basicOpen_isBounded`).
 * The image of `D(f)` in `|X|` is open (Stacks 03IR, AxiomMath's `isOpenMap_pointsMap_of_isEtale`)
   and lies in the locus.
 
@@ -204,9 +203,8 @@ Proof (GL26's): at `p`, an affine étale chart `U` with a point `z` over `p`
 morphisms are open on points, AxiomMath's `isOpenMap_pointsMap_of_isEtale`, Stacks 03IR).  Over
 a field, perfect is bounded (`perf_iff_dbqc_of_representative`).
 
-The Noetherian hypothesis is the manuscript's; GL26's proof uses it only to say that
-`Lπ^*E ∈ D^b_coh(U)`, and the proof here uses of that only that `Lπ^*E` is pseudo-coherent, which
-holds for every pullback of a pseudo-coherent object, so `_hN` is not needed. -/
+The Noetherian hypothesis `_hN` is that of the printed statement; the proof uses only that `Lπ^*E`
+is pseudo-coherent, which holds for every pullback of a pseudo-coherent object. -/
 @[paper GL26 "lem:perfect_locus_open"]
 theorem isOpen_setOf_exists_represents_perf_pull (hZ : B.Contains (⊤_ Scheme.{u})) {X :
     AlgebraicSpaces B S hS}

@@ -41,16 +41,15 @@ Put `L = f^× P` and `M = ℝ𝓗om(E, L)`.
   and for `i ≪ 0` (`K` bounded above, `P` bounded below).
 * Stacks 0GFH and 0GFI, (7) ⇒ (1): `M` is bounded above and below.
 
-This is GL26's argument (adjunction, then Stacks 0GFH), run with every compact object of `D_qc(Y)`
-in place of one compact generator, and used for both bounds; GL26 obtains the lower bound from
-Stacks 0A6H instead.  It does not use that pseudo-coherent objects are bounded above.
+The argument (adjunction, then Stacks 0GFH and 0GFI) runs over every compact object of `D_qc(Y)` and
+gives both bounds.  It does not use that pseudo-coherent objects are bounded above.
 
 ## Claim (3)
 
-GL26 cites Stacks 0D0S (`ℝ𝓗om(D^-_coh, D^+_coh) ⊆ D^+_coh` on a locally Noetherian space).
-AxiomMath proves 0D0S only for the internal Hom *complex* of chosen models, in a raised module
-universe (`AlgebraicGeometry.Space.derivedCategoryBPlus_isCoherentOnSite_sheafHomComplex`); its
-comparison with `smallEtaleDerivedSheafHom` (`ℝ𝓗om` here) uses AxiomMath modules outside the
+This is Stacks 0D0S (`ℝ𝓗om(D^-_coh, D^+_coh) ⊆ D^+_coh` on a locally Noetherian space).  AxiomMath
+proves 0D0S only for the internal Hom *complex* of chosen models, in a raised module universe
+(`AlgebraicGeometry.Space.derivedCategoryBPlus_isCoherentOnSite_sheafHomComplex`); its comparison
+with `smallEtaleDerivedSheafHom` (`ℝ𝓗om` here) uses AxiomMath modules outside the
 `FourierMukaiSpaces` closure (`FourierMukai/AlgebraicSpace/InternalHom/Coherence.lean`).  Claim (3)
 is therefore proved in `FourierMukai/RelativelyQuasiPerfect/Discharge.lean`:
 `isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`, and

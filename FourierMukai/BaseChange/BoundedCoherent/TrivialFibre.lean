@@ -31,9 +31,9 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Implementation notes
 
-More general than the manuscript: `K` is any object of `D(𝒪)` (GL26: `K ∈ D_qc`), and
-`Φ_{L(t')^*K}(E) ≅ 0` is proved for every `E ∈ D(𝒪)` (GL26: `E ∈ D_qc`).  The statement as printed
-is its corollary `SpacesVerified.baseChangeKernel_trivial_of_not_mem_image_supp`.
+`K` is any object of `D(𝒪)`, and `Φ_{L(t')^*K}(E) ≅ 0` is proved for every `E ∈ D(𝒪)`.  The
+statement as printed is its corollary
+`SpacesVerified.baseChangeKernel_trivial_of_not_mem_image_supp`.
 -/
 
 noncomputable section
@@ -100,8 +100,8 @@ and `x` a representative of `p`, `t = x.hom`.  Then `L(t')^*K` is relatively per
 `Y₁ ×_{S'} Spec(k)` and over `Y₂ ×_{S'} Spec(k)`, and `Φ_{L(t')^*K}(E) ≅ 0` for every
 `E ∈ D(Y₁ ×_{S'} Spec(k))`.  The vanishing `L(t')^*K ≅ 0` is `isZero_baseChangeKernel`.
 
-More general than the manuscript: `K` and `E` range over `D(𝒪)`, not only `D_qc` (module
-docstring, "Implementation notes").  Input:
+`K` and `E` range over `D(𝒪)`; the case of `D_qc` is the printed statement (module docstring,
+"Implementation notes").  Input:
 `AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint` (Stacks 08GF, 04K5). -/
 @[paper GL26 "lem:reflecting_bounded_pseudocoherence_perfectness_trivial_case" "for K in D(𝒪)"]
 theorem isRelPerfOver_and_isZero_fibreTransform_of_notMem

@@ -36,7 +36,7 @@ Moreover, if `A ≅ B`, `E` is derived `A`-reflexive iff it is derived `B`-refle
 
 ## Proof
 
-GL26's.  (1) ⇒ (3): pull the isomorphism back along `s`; by Stacks 08JB via 04LX
+(1) ⇒ (3): pull the isomorphism back along `s`; by Stacks 08JB via 04LX
 (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`) and the
 compatibility of the canonical morphism with pullback (`pull_map_reflexMap_comp`), `Ls^*δ_E` is
 invertible iff `δ_{Ls^*E}` is (`isIso_pull_map_reflexMap_iff`); `Ls^*` preserves pseudo-coherence
@@ -49,24 +49,21 @@ invertible, and `s` is faithfully flat, so `δ_E` is invertible by **Lemma 2.14*
 `R𝓗om(R𝓗om(E, A), A)` lie in `D_qc(X)`, the latter by Stacks 0A8A (`R𝓗om(E, A)` pseudo-coherent, `A
 ∈ D^+_qc(X)`).
 
-GL26 argues (2) ⇒ (3) and (4) ⇒ (1) through (2) ⇒ (1); here (1) ⇒ (3) and (4) ⇒ (1) are direct,
-and neither uses that `X` is Noetherian except (3) ⇒ (4) (quasi-compactness).
+That `X` is Noetherian is used only in (3) ⇒ (4) (quasi-compactness).
 
 ## (2) ⇒ (1)
 
-GL26 deduces it from Avramov–Iyengar–Lipman, *Reflexivity and rigidity for complexes, II*,
-Proposition 1.3.3, a finiteness argument: given any isomorphism `E ≅ E^{††}` (`(-)^† = R𝓗om(-, A)`),
-`δ_{E^†}` is a split monomorphism `E^† ⟶ E^{†††} ≅ E^†`, and a split-mono endomorphism of a
-pseudo-coherent object of `D(X)` on a quasi-compact space is an isomorphism. The last step needs
-module-level finiteness on an affine étale chart (finite-dimensional derived fibres at residue
-fields and the derived Nakayama lemma); AxiomMath's tools for it
-(`exists_isBoundedAboveFiniteFree_etaleModulePullback_iso`,
+This is the finiteness argument of Avramov–Iyengar–Lipman, *Reflexivity and rigidity for complexes,
+II*, Proposition 1.3.3: given any isomorphism `E ≅ E^{††}` (`(-)^† = R𝓗om(-, A)`), `δ_{E^†}` is a
+split monomorphism `E^† ⟶ E^{†††} ≅ E^†`, and a split-mono endomorphism of a pseudo-coherent object
+of `D(X)` on a quasi-compact space is an isomorphism. The last step needs module-level finiteness on
+an affine étale chart (finite-dimensional derived fibres at residue fields and the derived Nakayama
+lemma); AxiomMath's tools for it (`exists_isBoundedAboveFiniteFree_etaleModulePullback_iso`,
 `Spaces/PseudoCoherent/AmplitudeFieldPoints.lean`) have `MilnorPatching.Relative` in their import
-closure. The proof (`SpacesVerified.isDerivedReflexive_of_nonempty_iso_bidual`) is made
-directly on `X`: the
-triangle identity makes `δ_{E^†}` a split monomorphism, and a split monomorphism `P ⟶ Q` with
-`Q ≅ P` and `P` with coherent cohomology is invertible (cancellation of finite modules on an affine
-étale chart).
+closure. The proof (`SpacesVerified.isDerivedReflexive_of_nonempty_iso_bidual`) is made directly on
+`X`: the triangle identity makes `δ_{E^†}` a split monomorphism, and a split monomorphism `P ⟶ Q`
+with `Q ≅ P` and `P` with coherent cohomology is invertible (cancellation of finite modules on an
+affine étale chart).
 
 ## Rendering
 

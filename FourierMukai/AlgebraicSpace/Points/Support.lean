@@ -30,8 +30,8 @@ Iyengar–Lipman–Neeman, Lemma A.1 (on
 a Noetherian ring, a prime lies in the support of a complex with finitely generated cohomology iff
 the derived fibre there is nonzero), which is formalized in
 `FourierMukai/AlgebraicSpace/Points/DerivedNakayama.lean` (`isZero_extendScalars_residueField_iff`);
-AxiomMath has the derived Nakayama lemma only for pseudo-coherent complexes (Stacks 068U, 068V), and
-GL26's `E` is not assumed bounded above.
+AxiomMath has the derived Nakayama lemma for pseudo-coherent complexes (Stacks 068U, 068V); here `E`
+need not be bounded above.
 
 ## Proof of the independence (GL26's argument)
 
@@ -41,8 +41,8 @@ If `x : Spec k ⟶ X` and `y : Spec l ⟶ X` represent the same point, they have
 the spectrum of a field is flat) and surjective (`Spec k` has one point), so `La^*` is conservative
 on `D_qc(Spec k)` (**GL26 Lemma 2.14**,
 `Conservative.isZero_of_isZero_pull_of_isFlat_of_isSurjective`, already proved over algebraic
-spaces), and `Lx^*E ∈ D_qc` (Stacks 08F4).  So `Lx^*E ≅ 0` iff `Lr^*E ≅ 0` iff `Ly^*E ≅ 0`.  GL26
-argues the same way, citing its Lemma 2.15 (`lem:zero_object_via_covers`).
+spaces), and `Lx^*E ∈ D_qc` (Stacks 08F4).  So `Lx^*E ≅ 0` iff `Lr^*E ≅ 0` iff `Ly^*E ≅ 0`.  Compare
+Lemma 2.15 (`lem:zero_object_via_covers`).
 
 ## Rendering
 
@@ -135,7 +135,8 @@ theorem isZero_pull_iff_of_dominates {X : AlgebraicSpaces B S hS} (E : D B S hS 
 /-- **Lemma 2.9, independence of the representative**
 (`lem:support_is_cohomological_for_finite_type_cohomology`, last clause): if `x` and `y`
 represent the same point of `|X|`, then `Lx^*E ≅ 0` iff `Ly^*E ≅ 0`, for every `E ∈ D_qc(X)`.
-GL26 states it for `X` Noetherian and `E` with coherent cohomology; neither is needed. -/
+It holds without `X` Noetherian and without coherent cohomology; it implies the printed statement.
+-/
 @[paper GL26 "lem:support_is_cohomological_for_finite_type_cohomology" "(last claim)"]
 theorem isZero_pull_iff_of_point_eq {X : AlgebraicSpaces B S hS} (E : D B S hS X) (hE : Dqc X E)
     {x y : Representative X} (hxy : x.point = y.point) :

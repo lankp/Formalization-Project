@@ -31,11 +31,11 @@ This file formalizes, from
     converse evaluates the unit of `𝒯(a, f) ⊣ 𝒯(a, g)` at `𝟙 a` (the 2-Yoneda argument).
     `representablyFullyFaithful_left_iff_isIso_unit`,
     `representablyFullyFaithful_right_iff_isIso_counit`.
-  - (1) ⇒ (4) and (2) ⇒ (4) (the paper cites Riehl, Proposition 4.3.1, Corollary 4.3.6,
-    Remark 4.3.9): a quasi-inverse is upgraded to an adjoint equivalence (Mathlib's
-    `Equivalence.mkOfAdjointifyCounit`), whose adjunction is compared with `f ⊣ g` by the
-    invertible comparison of Lemma C.1 (2) (`Bicategorical.unitsComparison`, two right
-    adjoints of `f`) or its dual (`Bicategorical.leftComparison`, two left adjoints of `g`).
+  - (1) ⇒ (4) and (2) ⇒ (4) (compare Riehl, Proposition 4.3.1, Corollary 4.3.6, Remark 4.3.9): a
+    quasi-inverse is upgraded to an adjoint equivalence (Mathlib's
+    `Equivalence.mkOfAdjointifyCounit`), whose adjunction is compared with `f ⊣ g` by the invertible
+    comparison of Lemma C.1 (2) (`Bicategorical.unitsComparison`, two right adjoints of `f`) or its
+    dual (`Bicategorical.leftComparison`, two left adjoints of `g`).
 
 * **Lemma 7.11** (`lem:when_mate_correspondence_preserves_isos`) in an arbitrary bicategory:
   `Bicategorical.isIso_conjugateEquiv_iff` and `Bicategorical.conjugateEquiv_inv_eq_inv` (1),

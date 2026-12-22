@@ -40,8 +40,8 @@ and Stacks 08FA (2) (`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforwa
 hypotheses that `D_QCoh(𝒪_X)` and `D_T(𝒪_X)` are triangulated (Stacks 06UQ and
 `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`, both proved) are supplied by the
 local instances `isTriangulated_qcohDerived'`, `isTriangulated_support'`.  The statements are
-otherwise those of the `FourierMukaiSpaces` theorems cited in each docstring, with the differences
-from the paper recorded there.
+otherwise those of the `FourierMukaiSpaces` theorems cited in each docstring, and are described
+there.
 
 ## References
 

@@ -42,21 +42,19 @@ Here the statement is made **on `D_qc`, as in the manuscript**:
 * **`isIso_alphaQc_betaQc_and_mateEquiv_eq`**: both are isomorphisms and they are mates;
   `counitSquare_alphaQc_betaQc`, `unitSquare_alphaQc_betaQc`: the equivalent conditions (2), (3) of
   Lemma 7.4 (`lem:morph_adj`),
-  the first being the square the paper's proof verifies;
+  (2) being the counit square;
 * **`isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`**: the same from AxiomMath's theorems only
   (tagged inputs), with the
   hypotheses on the cube used for Lemmas 6.11 and 10.1.
 
 ## Proof
 
-Not the paper's diagram chase.  The abstract `FMCube.mateEquiv_alpha_eq_beta` gives the mate
-equation on
-`D(𝒪)` (the mate of a pasting is the pasting of the mates, Mathlib's `mateEquiv_vcomp`;
-Lemma 7.13), and mates commute with restriction to full subcategories
-(`Mates.mateEquiv_resTwoCell`).  The paper's commutative square is then condition (2) of
-Lemma 7.4.
+The abstract `FMCube.mateEquiv_alpha_eq_beta` gives the mate equation on `D(𝒪)` (the mate of a
+pasting is the pasting of the mates, Mathlib's `mateEquiv_vcomp`; Lemma 7.13), and mates commute
+with restriction to full subcategories (`Mates.mateEquiv_resTwoCell`).  The counit square is then
+condition (2) of Lemma 7.4.
 
-## Hypotheses and differences from GL26
+## Hypotheses
 
 * `PushQcqs C`: the four morphisms `f'₁`, `g'₁`, `t₁`, `t₂` of the cube along which `R(-)_*` is
   taken are quasi-compact and quasi-separated, so that `Φ_K`, `Φ_{L(t')^*K}`, `R(t_i)_*` preserve

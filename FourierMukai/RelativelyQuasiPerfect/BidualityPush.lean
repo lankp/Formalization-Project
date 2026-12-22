@@ -10,12 +10,11 @@ import StacksFrontier.CategoryTheory.Monoidal.InternalHomOfDualizable
 
 The categorical core of GL26 **Proposition 5.16** (`prop:ballard_quasi_perfect_involution`): for
 an `f`-quasi-perfect `E` and a perfect `P`, `Rf_*(P ⊗ ν_E)` is an isomorphism, where
-`ν_E : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, ω), ω)` is the biduality morphism (`ω = f^×𝒪`).  GL26 obtains this from
-`ν_E ⊗ P ≅ ν_{E ⊗ P}` and the identification of `Rf_*(ν_{E ⊗ P})` with the biduality morphism of the
-perfect object `Rf_*(E ⊗ P)`; here the same facts are used through the universal property of
-internal Homs (an evaluation `e : I ⊗ K ⟶ L` with `g ↦ g ▷ K ≫ e` bijective, the hypothesis shape of
-AxiomMath's `StacksFrontier.CategoryTheory.Monoidal.InternalHomOfDualizable`).  Mathlib and the
-monoidal-category statements of AxiomMath only; nothing is assumed.
+`ν_E : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, ω), ω)` is the biduality morphism (`ω = f^×𝒪`).  The proof identifies
+`Rf_*(P ⊗ ν_E)` with the biduality morphism of the perfect object `Rf_*(E ⊗ P)` by the universal
+property of internal Homs (an evaluation `e : I ⊗ K ⟶ L` with `g ↦ g ▷ K ≫ e` bijective, the
+hypothesis shape of AxiomMath's `StacksFrontier.CategoryTheory.Monoidal.InternalHomOfDualizable`).
+Mathlib and the monoidal-category statements of AxiomMath only; nothing is assumed.
 
 ## Setting
 

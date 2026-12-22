@@ -92,10 +92,9 @@ itself (`@[stacks 001P]` on `CategoryTheory.yonedaLemma` etc.).  Per section:
 
 **GL26 Lemma 7.19 (`lem:etale_presen_bc`, étale base change).**  Its proof cites the
 site-level ingredients 0D6G 04LX 03LV 04JA 03DH 0735 015F 06YY 08FH, and 08IR.  The space-level
-statement is **Stacks 08GE**, which GL26 does not cite and which AxiomMath tags:
+statement is **Stacks 08GE**, which AxiomMath tags:
 `AlgebraicGeometry.Space.derivedModulePushforwardEtaleRestrictIsoOfIsEtale` (and
 `…EtaleRestrictIso`), with the derived functors supplied as total derived functors.
-Citing 08GE would replace the list.
 
 ## The table
 
@@ -242,7 +241,7 @@ Citing 08GE would replace the list.
 | 0FPM | GL26: proof of Lemma 2.13 (`lem:spacey_Lipman_Hashimoto`) | cup product is commutative | `Stacks.Cohomology.RelativeCupProductOfToposHom.relativeCupProduct_braiding` (the whole tag, for an arbitrary morphism of ringed topoi in the two-field sen…) | whole tag at `RingedTopos.{u,u,u}` | site level, universe mismatch | **partial** |
 | 0FPN | GL26: proof of Lemma 2.13 (`lem:spacey_Lipman_Hashimoto`) | cup product compatible with composition | `Stacks.Cohomology.RelativeCupProductOnRingedTopoi.relativeCupProduct_comp_pushforwardCompIso` (the square at the composite morphism itself, with no carried input: the left …); `Stacks.Cohomology.RelativeCupProductOfToposHom.relativeCupProduct_comp_pushforwardCompIso` (for morphisms of ringed topoi in the two-field sense of Tag 01D3, part (2) --…) | whole tag at `RingedTopos.{u,u,u}` | site level, universe mismatch | **partial** |
 | 0FPQ | GL26: §2.2 Algebraic spaces (`sec:preliminaries_stacks`) | complexes of modules form a symmetric monoidal category | `Stacks.Cohomology.MonoidalComplexesOfModules.symmetricMonoidalComplexes` | whole tag (any ring sheaf) | applies to spaces | **usable** |
-| 0FW1 | GL26: Example 11.3 (`ex:elliptic_fibrations`); proof of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`) | dualizing complex of a proper scheme over a field under field change | `Stacks.Duality.nonempty_iso_relativeDualizing_of_factorization` ((1): ω_X^• and ω_X are as in 0FVV for a factorization X → Spec k' → Spec k); `Stacks.Duality.nonempty_iso_relativeDualizing_baseChange` ((2): the pullbacks of ω_X^• and ω_X to X_K are as in 0FVV for X_K → Spec K). *Also:* the fibre is a scheme only via Stacks 0ADD (AxiomMath `Space.exists_isOpenSubspace_isRepresentable_of_localRingDimension_le_one`), which GL26 does not cite | parts (1), (2) | schemes; GL26 applies it in Example 11.3 to schemes and to the fibre `C = Y ×_X Spec(k)` of a morphism of spaces (proof of Theorem 1.7) | **partial** |
+| 0FW1 | GL26: Example 11.3 (`ex:elliptic_fibrations`); proof of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`) | dualizing complex of a proper scheme over a field under field change | `Stacks.Duality.nonempty_iso_relativeDualizing_of_factorization` ((1): ω_X^• and ω_X are as in 0FVV for a factorization X → Spec k' → Spec k); `Stacks.Duality.nonempty_iso_relativeDualizing_baseChange` ((2): the pullbacks of ω_X^• and ω_X to X_K are as in 0FVV for X_K → Spec K). *Also:* the fibre is a scheme by Stacks 0ADD (AxiomMath `Space.exists_isOpenSubspace_isRepresentable_of_localRingDimension_le_one`) | parts (1), (2) | schemes; GL26 applies it in Example 11.3 to schemes and to the fibre `C = Y ×_X Spec(k)` of a morphism of spaces (proof of Theorem 1.7) | **partial** |
 | 0FWI | GL26: proof of Lemma 5.15 (`lem:upper_shriek_coherent_cohomology`) | `f^! = Lf^*` for étale `f` | `Stacks.Duality.upperShriekIsoPullbackOfEtale` | whole tag | schemes; GL26 applies it to `t_i : V' → V`, étale morphisms of schemes (Lemma 5.15) | **usable** |
 | 0G7E | GL26: proof of Lemma 2.13 (`lem:spacey_Lipman_Hashimoto`) | `Lf^*` preserves K-flat complexes with flat terms | `Stacks.Sheaves.DerivedPullback.KFlatPullbackOfToposHom.isKFlat_pullbackMapHomotopy` (K-flat with flat terms is preserved, for an arbitrary morphism of ringed topoi); `Stacks.Sheaves.RingedToposModules.pullbackModules_preservesZeroMorphisms` (degreewise pullback); `Stacks.Sheaves.DerivedPullback.KFlatPullback.pullbackTopos_preservesZeroMorphisms` (degreewise pullback); `CategoryTheory.SimplicialSiteSituation.isFlat_componentModulesRestrictionComplex_X` (the flat-terms clause, for restriction to a simplicial component); `CategoryTheory.SimplicialSiteSituation.kFlat_componentModulesRestrictionComplex` (the K-flatness clause, for restriction to a simplicial component) | whole tag, free universes | applies to spaces | **usable** |
 | 0GEU | GL26: Remark 2.12 (no label) | example: the uncoherated trace map is not an iso | `Stacks.Duality.AffineLine.uncoheratedTrace_example` (the full example in corrected form: the left side is in D_QCoh, the right sid…). *Also:* a counterexample; the scheme case suffices | the example, corrected form | schemes (affine line) | **usable** |
@@ -295,9 +294,9 @@ repository, over algebraic spaces: `results/COVERAGE.md`):
   `RingedTopos.{u,u,u}`; no space-level cup product is recorded.
 * **07A5, 0D6G, 0735**: site-level; the space-level statement behind Lemma 7.19 is 08GE (above).
 * **0BUG, 0FW1**: scheme statements.  The proof of GL26 Theorem 1.7 applies them to the fibre
-  `C = Y ×_X Spec(k)` of a morphism of spaces, which needs that fibre to be a scheme: Stacks
-  0ADD (AxiomMath `Space.exists_isOpenSubspace_isRepresentable_of_localRingDimension_le_one`),
-  which GL26 does not cite.  Applied to schemes (Example 11.3) they are covered.
+  `C = Y ×_X Spec(k)` of a morphism of spaces, a scheme by Stacks
+  0ADD (AxiomMath `Space.exists_isOpenSubspace_isRepresentable_of_localRingDimension_le_one`).
+  Applied to schemes (Example 11.3) they are covered.
 * **03KL**: the fact used is in the proof of 03KL (the diagonal square), a categorical
   statement.  **0GFL** (Remark 6.19) and **03YP** (§2.4) are expository.
 

@@ -29,12 +29,11 @@ two steps of LP26's proof of Lemma 5.9 on the preferred class are unconditional 
 `inPreferredClass_standardTStructure_unconditional` (the standard `t`-structure lies in the
 preferred class) and `minusC_boundedC_eq_standard_unconditional` (`𝒯^-_c`, `𝒯^b_c` computed for it),
 for `X` qcqs; the `…_of_standardWA_unconditional` forms keep standard W.A. as hypothesis.  The
-statements are those of `FourierMukai/WeakApproximability/AlgebraicSpace/Coherence.lean`, with the
-differences from the paper recorded there.  The instance hypotheses that `D_QCoh(𝒪_X)` and
-`D_T(𝒪_X)` are triangulated (Stacks 06UQ and
-`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`, proved) are supplied by the local
-instances `isTriangulated_qcohDerived'`, `isTriangulated_support'`.  The instance context is that of
-`FourierMukai/WeakApproximability/AlgebraicSpace/Coherence.lean`.
+statements are those of `FourierMukai/WeakApproximability/AlgebraicSpace/Coherence.lean`, and are
+described there.  The instance hypotheses that `D_QCoh(𝒪_X)` and `D_T(𝒪_X)` are triangulated (Stacks
+06UQ and `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`, proved) are supplied by the
+local instances `isTriangulated_qcohDerived'`, `isTriangulated_support'`.  The instance context is
+that of `FourierMukai/WeakApproximability/AlgebraicSpace/Coherence.lean`.
 
 ## Main results
 

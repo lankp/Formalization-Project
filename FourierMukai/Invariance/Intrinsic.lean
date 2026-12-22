@@ -11,11 +11,11 @@ Categorical lemmas for GL26 **Remark 2.6** (`rmk:equivalences_induced`): Guisado
 *Relative Fourier–Mukai theory for algebraic spaces*, §2.1.
 
 For "(1) ⇒ (2) ⇒ (3) ⇒ (4)" (an equivalence `D_qc(Y₁) ≃ D_qc(Y₂)` restricts to `D^-_coh`, then
-to `D^b_coh`, then to `Perf`), GL26 cites Canonaco–Haesemeyer–Neeman–Stellari, *The passage among
-the subcategories of weakly approximable triangulated categories*, Theorem B, and gives the direct
-argument, which is the one formalized: for Noetherian algebraic spaces each of these subcategories
-is cut out of the previous one by a condition on `Hom` groups and shifts
-(`FourierMukai/Invariance/`). This file holds the part that is pure category theory.
+to `D^b_coh`, then to `Perf`), see Canonaco–Haesemeyer–Neeman–Stellari, *The passage among the
+subcategories of weakly approximable triangulated categories*, Theorem B.  The direct argument
+formalized here: for Noetherian algebraic spaces each of these subcategories is cut out of the
+previous one by a condition on `Hom` groups and shifts (`FourierMukai/Invariance/`). This file holds
+the part that is pure category theory.
 
 ## What is proved
 

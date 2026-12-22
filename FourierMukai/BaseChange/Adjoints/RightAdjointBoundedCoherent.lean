@@ -202,15 +202,15 @@ morphisms and `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively per
 functor `F : D_qc(Y₁) ⥤ D_qc(Y₂)` representing `Φ_K` on `D_qc` (`F ⋙ ι ≅ ι ⋙ Φ_K`) and every right
 adjoint `R` of `F`, `R(D^b_coh(Y₂)) ⊆ D^b_coh(Y₁)`.
 
-GL26 assumes moreover the `f_i` flat and `K` relatively perfect over `Y₁`; the proof uses neither.
-Right adjoints are unique up to isomorphism and `D^b_coh` is closed under isomorphisms, so this is
-GL26's statement about the right adjoint `Φ_{K^r}` of Proposition 9.3 (1) without naming the kernel
-`K^r` (the form for `Φ_{K^r}` is
-`SpacesVerified.BaseChangeAdjoints.dbCoh_obj_of_rightAdjointKernel`).
-GL26's proof (module docstring): Proposition 5.12 identifies `R` with
-`A ↦ R(f'₂)_*(K^r ⊗^L L(f'₁)^*A)`; `K^r` is pseudo-coherent (`dbCoh_qcHom_upperTimes_structure`)
-and `f'₁`-quasi-perfect (Lemma 5.10), hence `f'₁`-perfect (Proposition 6.2); then the argument of
-Proposition 6.8, (1) ⇒ (2), for the transform from `Y₂` to `Y₁`. -/
+Holds without flatness of the `f_i` and without relative perfectness of `K` over `Y₁`; implies the
+printed statement. Right adjoints are unique up to isomorphism and `D^b_coh` is closed under
+isomorphisms, so this is GL26's statement about the right adjoint `Φ_{K^r}` of Proposition 9.3 (1)
+without naming the kernel `K^r` (the form for `Φ_{K^r}` is
+`SpacesVerified.BaseChangeAdjoints.dbCoh_obj_of_rightAdjointKernel`). GL26's proof (module
+docstring): Proposition 5.12 identifies `R` with `A ↦ R(f'₂)_*(K^r ⊗^L L(f'₁)^*A)`; `K^r` is
+pseudo-coherent (`dbCoh_qcHom_upperTimes_structure`) and `f'₁`-quasi-perfect (Lemma 5.10), hence
+`f'₁`-perfect (Proposition 6.2); then the argument of Proposition 6.8, (1) ⇒ (2), for the transform
+from `Y₂` to `Y₁`. -/
 theorem dbCoh_obj_of_adjunction_transformOver (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)

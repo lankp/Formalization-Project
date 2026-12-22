@@ -327,8 +327,7 @@ becomes `ξ` of the transposed square, after taking opposites.
 Source statement: "Let $(^{\ast},\, _{\ast},\, ^{\times})$ be an adjoint triple of
 pseudofunctors.  Then Lemma-Definitions 7.13, 7.14, 7.15 can be defined in this case.  Under
 duality, (4), it happens that $\vartheta_\square$ and $\xi_\square$ get swapped, while
-$\beta_\square$ is self-dual."  Read, as the maintainer reads it, after transposing the square
-(`CommSq.flip`). -/
+$\beta_\square$ is self-dual."  The square is transposed (`CommSq.flip`). -/
 @[paper GL26 "rem:abstract_nonsense_for_base_change6" "theta"]
 theorem dual_theta (sq : CommSq p' q' q p) :
     T.dual.theta sq = NatTrans.op (T.xi sq.flip (T.adjCross q) (T.adjCross q')) := by

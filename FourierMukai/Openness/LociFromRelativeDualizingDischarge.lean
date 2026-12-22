@@ -43,8 +43,8 @@ type (`Properness.exists_representative_isFiniteTypeHom_of_isClosedPt`), Lemma 2
 (`Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`), Lemma 6.1
 (`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`), Corollary 1.4 and Propositions 3.12, 6.2 are
 used by name.  The statements are those of `FourierMukai/Equivalence/`
-and `FourierMukai/Openness/`, with the deviations recorded there.  Non-vacuity: the identities of
-the base space with `K = 0` (`setup_hypotheses_satisfiable_unconditional`).
+and `FourierMukai/Openness/`, and are described there.  Non-vacuity: the identities of the base
+space with `K = 0` (`setup_hypotheses_satisfiable_unconditional`).
 
 ## Main results
 

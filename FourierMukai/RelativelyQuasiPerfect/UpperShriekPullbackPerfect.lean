@@ -43,7 +43,7 @@ quasi-separated, `X` quasi-separated, `f` quasi-compact and quasi-separated), a 
   (`tensorComparisonQcIsoOfPerf`: the isomorphism).  `B` is dualizable in `D_qc(X)` with dual
   `R𝓗om(B, 𝒪_X)` (`Mates.exactPairingDqc`, Stacks 0FPV), and `isIso_tensorComparison` applies.
 
-## Relation to GL26
+## Rendering
 
 * The hypothesis "`E` is `f`-quasi-perfect" is not used in part (I), and is not assumed.
 * `X` is quasi-separated, not necessarily quasi-compact (`IsQcqsHom`).
@@ -272,8 +272,8 @@ variable {hZ} in
 proof).  Let `f : Y ⟶ X` be a morphism of algebraic spaces satisfying the hypotheses of
 Stacks 0E55 (`IsQcqsHom`; in particular a morphism of quasi-compact quasi-separated algebraic
 spaces), `adjY` a coherator of `Y`, `E ∈ D_qc(Y)` and `G, B ∈ D_qc(X)` with `B` perfect.  Then the
-canonical morphism `𝐑𝓗om(E, f^×G) ⊗^L Lf^*B ⟶ 𝐑𝓗om(E, f^×(G ⊗^L B))` is an isomorphism.  GL26
-assumes `E` `f`-quasi-perfect, which this part of the proof does not use. -/
+canonical morphism `𝐑𝓗om(E, f^×G) ⊗^L Lf^*B ⟶ 𝐑𝓗om(E, f^×(G ⊗^L B))` is an isomorphism.  It holds
+for every `E ∈ D_qc(Y)`, not only for `E` `f`-quasi-perfect. -/
 theorem isIso_tensorComparisonQc_of_perf (hf : IsQcqsHom hZ f) {Q : D B S hS Y ⥤ (Dqc
     Y).FullSubcategory}
     (adjY : (Dqc Y).ι ⊣ Q) (E : (Dqc Y).FullSubcategory) (G₀ K : (Dqc X).FullSubcategory)

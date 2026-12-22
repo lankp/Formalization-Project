@@ -41,8 +41,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Proofs
 
-*Lemma 4.3.*  GL26 reduces to quasi-coherent modules by the truncation triangles and applies Stacks
-08FA.  Here the two bounds are AxiomMath's statements for complexes: `Rf_*` is left `t`-exact
+*Lemma 4.3.*  The two bounds are AxiomMath's statements for complexes: `Rf_*` is left `t`-exact
 (`isGE_push`, proved here from AxiomMath's left `t`-exactness of total right derived functors,
 `Stacks.DerivedFunctor.isGE_totalRightDerived_obj`, and `smallEtaleDerivedModulePushforwardIso`,
 both in the import closure), and Stacks 08FA (2) gives `N` with `Rf_*(D_qc ∩ D^{≤ c}) ⊆ D^{≤ c + N}`

@@ -57,10 +57,10 @@ Let `Q ∈ Perf(Y)`.  Taking `A = 𝒪_X` in (2), `E ∈ D^b_coh(Y)`, so `M = Rf
 `M ⊗^L Ri_*𝒪 ≅ Rf_*(E ⊗^L Q ⊗^L Lf^*Ri_*𝒪) ∈ D^b_qc(X)` (projection formula, Lemma 4.3), and
 `Li^*M ∈ D^b_qc(Spec k)` by Lemma 3.3.  So every closed point has a representative at which the
 derived fibre of `M` is bounded, and `M` is perfect by Proposition 3.12 (closed-point variant
-⇒ (1); GL26 says: Lemma 6.7 and every point specializes to a closed point).
+⇒ (1); compare Lemma 6.7, every point specializing to a closed point).
 
-GL26 says "(1) ⇒ (2) is immediate": boundedness is (1), and `E ⊗^L Lf^*A` is pseudo-coherent as a
-tensor product of pseudo-coherent objects on a Noetherian space (Stacks 09J9, 08H4).
+(1) ⇒ (2): boundedness is (1), and `E ⊗^L Lf^*A` is pseudo-coherent as a tensor product of
+pseudo-coherent objects on a Noetherian space (Stacks 09J9, 08H4).
 
 ## Remark
 

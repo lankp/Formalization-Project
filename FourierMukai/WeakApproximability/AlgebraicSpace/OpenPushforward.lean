@@ -81,10 +81,9 @@ LP26's proof, step by step.  An open immersion is a monomorphism, hence quasi-se
   (`FourierMukai/WeakApproximability/AlgebraicSpace/OpenPushforwardQc.lean`).
 * `D^{≤ n}` is `E.IsLE n` (Mathlib's standard `t`-structure on `D(𝒪)`).
 * `j(V)` is the image of `V` under the points map of `j`, and `|X| ∖ V` is `(j '' V)ᶜ`.
-* LP26 notes that `U ×_X W` is a scheme, to apply Lipman's proposition (stated for schemes);
-  `exists_nonneg_forall_isLE_push_obj` is stated for algebraic spaces, so this is not needed.
-  LP26 deduces `L(s')^*E ∈ D^{≤ 0}` from the flatness of `s'`; the derived pullback along any
-  morphism is right t-exact (AxiomMath's `isLE_smallEtaleDerivedModulePullback_obj`).
+* `exists_nonneg_forall_isLE_push_obj`, Lipman's proposition, is stated for algebraic spaces.
+  `L(s')^*E ∈ D^{≤ 0}`, as the derived pullback along any morphism is right t-exact (AxiomMath's
+  `isLE_smallEtaleDerivedModulePullback_obj`).
 
 ## Assumptions
 

@@ -237,9 +237,8 @@ nor GL26's open Question 1.1, which is not a result.
 ### Remarks and examples to formalize
 
 The remarks and examples of the manuscript that no tagged declaration carries yet, with the
-reading the maintainer fixed where the printed text leaves one open, and the survey's estimate
-(`artifacts/gl26-open-results/README.md`).  A row moves to the section of its number when its
-declaration is merged.
+reading of the Lean statement and an estimate of its size.  A row moves to the section of its
+number when its declaration is merged.
 
 | # | label | status | note |
 |---|---|---|---|
@@ -255,7 +254,7 @@ declaration is merged.
 | Rmk 4.2 | `rmk:relative_perfects1` | P | `RelPerfect.dbqc_of_isRelativelyPerfect` (`FourierMukai/RelativelyPerfect/Bounded.lean`). |
 | Rmk 4.2 | `rmk:relative_perfects2` | N | Commentary on [AJS23, 3.1]: the definition of relative perfectness does not ask for pseudocoherence. |
 | Rmk 4.2 | `rmk:relative_perfects3` | P | `RelativeFM.Spaces.isRelativelyPerfect_iff_exists_bounds` (`FourierMukai/RelativelyPerfect/QuasicoherentBound.lean`): for any morphism of algebraic spaces (the printed quasi-compact quasi-separated hypotheses are not used) and `E ∈ D_qc(Y)`, with `M` in degree `0`; the dévissage is `DerivedCategory.prop_map_obj_of_isGE_of_isLE` (`FourierMukai/ForStacks/Algebra/Homology/DerivedCategory/CohomologyDevissage.lean`). |
-| Rmk 4.2 | `rmk:relative_perfects4` | P | `RelativeFM.Spaces.hasGlobalFiniteTorDimension_tfae` with the definition `HasGlobalFiniteTorDimension` (`FourierMukai/RelativelyPerfect/FiniteTorDimension.lean`): `Y` quasi-compact (the other hypotheses are not used); `𝓗^j(Lf^*M)` read for the printed `𝓗^j(E ⊗^L Lf^*M)`; the bound is global, and AxiomMath's étale-local `Space.HasFiniteTorDimension` is a different notion.  Non-vacuity: `hasGlobalFiniteTorDimension_id`. |
+| Rmk 4.2 | `rmk:relative_perfects4` | P | `RelativeFM.Spaces.hasGlobalFiniteTorDimension_tfae` with the definition `HasGlobalFiniteTorDimension` (`FourierMukai/RelativelyPerfect/FiniteTorDimension.lean`): `Y` quasi-compact (the other hypotheses are not used); the condition is `𝓗^j(Lf^*M) ≅ 0`; the bound is global, and AxiomMath's étale-local `Space.HasFiniteTorDimension` is a different notion.  Non-vacuity: `hasGlobalFiniteTorDimension_id`. |
 | Rmk 5.2 | `rmk:quasi-perfect_morphisms` | P | "`f` is quasi-perfect if and only if `O_Y` is `f`-quasi-perfect": `SpacesVerified.isQuasiPerfectHom_iff_isQuasiPerfect_unitD` (`FourierMukai/RelativelyPerfect/Discharge.lean`), with the definition `Spaces.IsQuasiPerfectHom` (`FourierMukai/RelativelyPerfect/Basic.lean`); the sentences citing [DLMR25b] are citations, not stated. |
 | Rmk 5.5 | `5.5` | N | A bibliographic remark. |
 | Ex 5.8 | `ex:relative_perfect_and_quasi_do_not_coincide` | — | Not yet tagged.  Tier: third; estimated 300–500 lines; nearest declarations: none. |
@@ -282,7 +281,7 @@ declaration is merged.
 | Rmk 7.23 | `rem:abstract_nonsense_for_base_change` | N | Item (5), the monoidal and triangulated refinements of [Lipman, (3.6.7) (d) (iv), (v)]: commentary. |
 | Rmk 7.23 | `rem:abstract_nonsense_for_base_change6` | P | After transposing the square: `AdjointTriple.dual_theta`, `dual_xi`, `dual_beta` (parts "theta", "xi", "beta"), the instance `isIso_dual_theta` and `isIso_dual_theta_iff`. |
 | Rmk 8.2 | `8.2` | P | `Spaces.Reflexive.reflexMap_eq_homEquiv` (`FourierMukai/Reflexivity/Basic.lean`): the canonical morphism is the image of the identity of `R𝓗om(E, A)` under the three printed bijections. |
-| Ex 8.4 | `ex:relative_dualizing_is_bounded` | P | `Reflexive.dbCoh_upperShriek_structureQcObj_of_isFlatHom` (`FourierMukai/Reflexivity/RelativeDualizingBounded.lean`): `f^!𝒪_X ∈ D^b_coh(Y)` for `f` proper flat between Noetherian algebraic spaces and any Nagata compactification; the `D^-` step by Lemma 5.3 instead of 0GFH. Non-vacuity: `Reflexive.dbCoh_upperShriek_structureQcObj_of_isFlatHom_hypotheses_satisfiable`. |
+| Ex 8.4 | `ex:relative_dualizing_is_bounded` | P | `Reflexive.dbCoh_upperShriek_structureQcObj_of_isFlatHom` (`FourierMukai/Reflexivity/RelativeDualizingBounded.lean`): `f^!𝒪_X ∈ D^b_coh(Y)` for `f` proper flat between Noetherian algebraic spaces and any Nagata compactification; the `D^-` step is Lemma 5.3. Non-vacuity: `Reflexive.dbCoh_upperShriek_structureQcObj_of_isFlatHom_hypotheses_satisfiable`. |
 | Rmk 10.3 | `10.3` | N | A bibliographic remark: the compatibility of Lemma 10.2 also appears in [Hall–Priver 2024, Lemma 5.6 (3)]. |
 | Rmk 10.4 | `10.4` | P | `Spaces.BaseChange.unitSquare_alphaQc_betaQc` (`FourierMukai/BaseChange/MorphismOfAdjoints.lean`). |
 | Rmk 10.6 | `10.6` | P | A mate of an isomorphism need not be an isomorphism: `exists_isIso_not_isIso_mate` (`FourierMukai/CategoricalPreliminaries/Mates/NonInvertibleMate.lean`), the declaration of Remark 7.5 (2), with both tags; the comparison with [Bergh–Schnürer 2020, Proposition 4.9] is commentary, not stated. |

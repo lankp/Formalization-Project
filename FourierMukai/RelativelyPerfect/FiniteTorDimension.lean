@@ -30,10 +30,9 @@ every quasi-coherent `𝒪_X`-module `M`.  For `Y` quasi-compact, the following 
 
 ## Implementation notes
 
-GL26's definition reads "`𝓗^j(E ⊗^L Lf^*M) ≅ 0`" with no `E` in scope; it is read as
-`𝓗^j(Lf^*M) ≅ 0`, which is `𝓗^j(𝒪_Y ⊗^L Lf^*M)`.  The bound is global, as printed.  AxiomMath's
-`AlgebraicGeometry.Space.HasFiniteTorDimension` is a different, étale-local notion and is not
-used here.
+The condition is `𝓗^j(Lf^*M) ≅ 0`, that is `𝓗^j(𝒪_Y ⊗^L Lf^*M) ≅ 0`.  The bound is global.
+AxiomMath's `AlgebraicGeometry.Space.HasFiniteTorDimension` is a different, étale-local notion and
+is not used here.
 
 ## References
 

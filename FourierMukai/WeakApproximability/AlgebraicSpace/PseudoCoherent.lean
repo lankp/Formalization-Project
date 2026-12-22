@@ -49,7 +49,7 @@ isomorphism on `Hⁱ` for `i > 1 - n` and onto on `H^{1-n}`; `P ∈ D_qc` and is
 (Mathlib's `DerivedCategory.HomologySequence`, `isZero_homology_obj₃_of_epi_of_mono`).  For `X`
 Noetherian, Stacks 08IK identifies the pseudo-coherent objects of `D_qc(X)` with `D^-_coh(X)`.
 
-## Rendering, and how the statement differs from LP26's
+## Rendering
 
 * **The `t`-structure.**  LP26 computes `𝒯^-_c` for a `t`-structure in the preferred equivalence
   class; its hypothesis "`X` satisfies standard W.A." (Definition 5.3, `def:wa_spaces`) is used
@@ -246,10 +246,8 @@ quasi-compact quasi-separated algebraic space, `T ⊆ |X|` closed with quasi-com
 `𝒯 = D_{qc,T}(X)` with its standard `t`-structure, an object `E` of `𝒯` lies in `𝒯^-_c` iff it is
 pseudo-coherent in `D(𝒪_X)`.
 
-This is the general form: LP26 assumes that `X` satisfies standard W.A. and computes `𝒯^-_c` for
-a `t`-structure of the preferred class, a hypothesis that only places the standard `t`-structure
-in the preferred class.  The statement as printed is
-`minusC_iff_isPseudoCoherent_of_inPreferredClass`
+This is the general form, without standard W.A.; the statement as printed, for a `t`-structure of
+the preferred class, is `minusC_iff_isPseudoCoherent_of_inPreferredClass`
 (`FourierMukai/WeakApproximability/AlgebraicSpace/Coherence.lean`). -/
 @[paper LP26 "lem:characterize_T-_c" "general form: standard t-structure, first claim"]
 theorem standardMinusC_iff_isPseudoCoherent

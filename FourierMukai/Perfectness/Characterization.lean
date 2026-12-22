@@ -14,7 +14,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 (`sec:perfectness`): **Definition 3.10** (`def:finite_flat_dimension`), finite flat dimension, and
 **Proposition 3.12** (`prop:perfectness`), the pointwise characterization of perfectness.  Let
 `X` be a quasi-compact quasi-separated algebraic space and `E ∈ D^b_qc(X)` pseudo-coherent.
-GL26 states that the following are equivalent:
+The following are equivalent:
 
 1. `E` is perfect;
 2. `E` has finite flat dimension (`HasFiniteFlatDimension`);
@@ -151,9 +151,8 @@ theorem exists_represents (p : Pts X) : ∃ x : Representative X, x.Represents p
   Quot.exists_rep p
 
 /-- **Proposition 3.12, (1) ⇒ (2)** (`prop:perfectness1` ⇒ `prop:perfectness2`): on a
-quasi-compact algebraic space a perfect object has finite flat dimension.  GL26 argues on an
-étale presentation; here the two bounds are AxiomMath's uniform bounds for `P ⊗^L -`, `P`
-perfect. -/
+quasi-compact algebraic space a perfect object has finite flat dimension.  The two bounds are
+AxiomMath's uniform bounds for `P ⊗^L -`, `P` perfect. -/
 theorem hasFiniteFlatDimension_of_perf
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Perf X E) : HasFiniteFlatDimension X E := by
   have hEq : Dqc X E := AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB X E hE
@@ -254,9 +253,9 @@ theorem perf_of_fibreUniformlyBoundedBelow
 
 /-- **Proposition 3.12, (1) ⟺ (4u)**: for `X` quasi-compact and quasi-separated and
 `E ∈ D^b_qc(X)` pseudo-coherent, `E` is perfect iff the derived fibres `Li^*E` at all
-representatives of all points are bounded below by a common bound.  This is GL26's (1) ⟺ (4)
-with the bound in (4) taken uniform in the point; that the pointwise bounds of GL26's (4) can be
-made uniform is the open step (module docstring). -/
+representatives of all points are bounded below by a common bound.  This is (1) ⟺ (4) with the bound
+in (4) taken uniform in the point; for (4) with pointwise bounds see
+`SpacesVerified.perf_of_fibreBounded`. -/
 theorem isPerfect_iff_fibreUniformlyBoundedBelow
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
@@ -267,10 +266,10 @@ theorem isPerfect_iff_fibreUniformlyBoundedBelow
 
 /-- **Lemma 3.4** (`lem:45`) **with a uniform bound**: on a quasi-compact `X`, a pseudo-coherent
 `E ∈ D^b_qc(X)` whose derived fibres `Li^*E` are bounded below uniformly in the representative
-`i` satisfies `R𝓗om(E, A) ∈ D^b_qc(X)` for every `A ∈ D^b_qc(X)`.  **Weaker than GL26's
-Lemma 3.4**, whose hypothesis is only `Li^*E ∈ D^b_qc(Spec k)` for each `i` (bounds depending on
-`i`); the gap is the uniformity step of the module docstring.  The proof goes through perfectness,
-as GL26's does, with Stacks 068V (uniform bound) in place of 068W. -/
+`i` satisfies `R𝓗om(E, A) ∈ D^b_qc(X)` for every `A ∈ D^b_qc(X)`.  Lemma 3.4 itself, whose
+hypothesis is `Li^*E ∈ D^b_qc(Spec k)` for each `i`, is
+`SpacesVerified.homBounded_of_fibreBounded_unconditional`.  The proof goes through perfectness, with
+Stacks 068V (uniform bound). -/
 theorem homBounded_of_fibreUniformlyBoundedBelow
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Dbqc X E) (hpc : IsPseudoCoherent X E)
     (h : FibreUniformlyBoundedBelow X E) : HomBounded X E :=

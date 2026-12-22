@@ -43,8 +43,8 @@ under retracts, being the compact objects of `D_qc(Y₂)`, Stacks 09M8).  It con
 product `G = Lp₁^*G₁ ⊗^L Lp₂^*G₂` of compact generators `G_i` of `D_qc(Y_i)` (Stacks 09IY), since
 `Rp₂_*(E ⊗^L G) ≅ Φ_E(G₁) ⊗^L G₂` (associativity and symmetry of `⊗^L` and the projection formula,
 Stacks 08IN) is perfect (09JB).  By Lemma 5.4, `G` is a compact generator of
-`D_qc(Y₁ ×_S Y₂)`, so its thick envelope is `Perf(Y₁ ×_S Y₂)` (GL26 Lemma A.9: 0GFD with 0AED;
-GL26 cites 09SR and 09M8), and the property holds for every perfect object.
+`D_qc(Y₁ ×_S Y₂)`, so its thick envelope is `Perf(Y₁ ×_S Y₂)` (GL26 Lemma A.9: 0GFD with 0AED), and
+the property holds for every perfect object.
 
 ## Rendering
 

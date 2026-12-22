@@ -11,8 +11,7 @@ import StacksFrontier.Homology.Tor.DerivedExtensionScalarsTotalComp
 # A derived Nakayama lemma for complexes with finitely generated, unbounded cohomology
 
 The algebraic content of GL26 **Lemma 2.9**
-(`lem:support_is_cohomological_for_finite_type_cohomology`), which GL26 takes from
-Iyengar–Lipman–Neeman, Lemma A.1 (cited, not assumed here):
+(`lem:support_is_cohomological_for_finite_type_cohomology`), Iyengar–Lipman–Neeman, Lemma A.1:
 
 * `isZero_extendScalars_residueField_iff`: let `R` be a Noetherian ring, `𝔭` a prime and
   `M ∈ D(R)` with every cohomology module finitely generated (**no boundedness**).  The derived

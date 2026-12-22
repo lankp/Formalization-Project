@@ -37,9 +37,8 @@ on `D^b_coh` (resp. on `Perf`).
   (`prop:relative_perfect_smooth_locality_ascent`) **for a tor-independent square, without flatness
   of `s`**: for a cartesian square `s' : W ⟶ Y`, `f' : W ⟶ U` over `f : Y ⟶ X`, `s : U ⟶ X` of
   quasi-compact quasi-separated spaces with `s` quasi-affine and `s`, `f` Tor independent, if `E` is
-  `f`-perfect then `L(s')^*E` is `f'`-perfect.  GL26's proof of Proposition 4.5 uses flatness of `s`
-  only for the base change `Lf^*Rs_* ≅ R(s')_*L(f')^*`, which holds for a tor-independent square
-  (Stacks 08IR).
+  `f`-perfect then `L(s')^*E` is `f'`-perfect.  The base change `Lf^*Rs_* ≅ R(s')_*L(f')^*` holds
+  for a tor-independent square (Stacks 08IR).
 * `isRelPerfOverFst_baseChangeKernel`, `isRelPerfOverSnd_baseChangeKernel`: in Setup 2.20 with
   `t` quasi-affine, if `K` is relatively perfect over `Y_i` then `L(t')^*K` is relatively perfect
   over `Y_i ×_S T`.  This is the implication (1) ⇒ (2) of GL26 Theorem 6.16
@@ -134,8 +133,8 @@ a morphism of quasi-compact quasi-separated algebraic spaces, `s : U ⟶ X` a qu
 from a quasi-compact quasi-separated algebraic space, Tor independent of `f`, and `s' : W ⟶ Y`,
 `f' : W ⟶ U` the fibered square.  If `E` is `f`-perfect, then `L(s')^*E` is `f'`-perfect.
 
-GL26 states Proposition 4.5 for `s` flat (then `s`, `f` are Tor independent); flatness is not
-needed (module docstring). -/
+Holds without flatness of `s`; implies the printed statement, `s` flat being Tor independent of `f`.
+-/
 theorem isRelativelyPerfect_pull_of_torIndependent_of_isQuasiAffineHom
     {Y X U W : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (s : U ⟶ X) {s' : W ⟶ Y} {f' : W ⟶ U} (sq : IsPullback s' f' f s)

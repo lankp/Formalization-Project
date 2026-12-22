@@ -70,9 +70,9 @@ locally Noetherian, Stacks 03E6).  Let `K = RΓ(U, u^*E) ∈ D(R)`.
 
 So `p ∈ Supp(E)` iff `Lx^*E ≇ 0`, and the independence of the representative concludes.
 
-GL26 cites Stacks 071Q and 07TY for the passage to the small étale site of the chart; here it is
-the comparison of supports and sections above.  The statement is GL26's; the module uses only
-AxiomMath theorems and results proved in `FourierMukaiSpaces`/`FourierMukaiFull`.
+The passage to the small étale site of the chart is the comparison of supports and sections above
+(compare Stacks 071Q and 07TY).  The module uses only AxiomMath theorems and results proved in
+`FourierMukaiSpaces`/`FourierMukaiFull`.
 
 ## References
 

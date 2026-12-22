@@ -28,10 +28,9 @@ closed structure: `- ⊗^L E` has the right adjoint `𝐑𝓗om(E, -)` on `D_qc(
 
 Mathlib's `MonoidalClosed` asks for a right adjoint of `E ⊗ -`; GL26's internal Hom is the right
 adjoint of `- ⊗ E`.  In the symmetric monoidal `D_qc(X)` the two are identified by the symmetry
-(`tensorLeftIsoTensorRight`), which is how the structure is built; this is a rendering, not a
-deviation.  The internal Hom depends on the coherator only up to unique isomorphism
-(`tensorQcRightAdjointIsoQcHom`).  The `Δ`-compatibility of `⊗` and `𝐑𝓗om` is
-`FourierMukai/Mates/DeltaMonoidal.lean`.
+(`tensorLeftIsoTensorRight`), which is how the structure is built.  The internal Hom depends on the
+coherator only up to unique isomorphism (`tensorQcRightAdjointIsoQcHom`).  The `Δ`-compatibility of
+`⊗` and `𝐑𝓗om` is `FourierMukai/Mates/DeltaMonoidal.lean`.
 
 ## Inputs
 

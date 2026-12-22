@@ -17,11 +17,11 @@ moreover `f₁` is proper and flat, `Φ_{K₂} ∘ Φ_{K₁} ≅ Φ_{K₂ ⋆ K�
 
 ## Proof
 
-GL26 refers to Huybrechts, *Fourier–Mukai transforms in algebraic geometry*, Proposition 5.10,
-whose proof uses the projection formula (Stacks 08IN) and flat base change (Stacks 08IR).  With
-`q₁, q₂` the projections of `Y₁₂ = Y₁ ×_S Y₂` (GL26's `p_1`, `p_2` of Setup 2.20,
-`setup:fm_cube_pullback`), `r₂, r₃` those of `Y₂₃`, `s₁, s₃` those of `Y₁₃` and
-`Y₁₂₃ = Y₁₂ ×_{Y₂} Y₂₃` (`triple`), for `E ∈ D_qc(Y₁)`:
+The proof of Huybrechts, *Fourier–Mukai transforms in algebraic geometry*, Proposition 5.10, uses
+the projection formula (Stacks 08IN) and flat base change (Stacks 08IR).  With `q₁, q₂` the
+projections of `Y₁₂ = Y₁ ×_S Y₂` (GL26's `p_1`, `p_2` of Setup 2.20, `setup:fm_cube_pullback`), `r₂,
+r₃` those of `Y₂₃`, `s₁, s₃` those of `Y₁₃` and `Y₁₂₃ = Y₁₂ ×_{Y₂} Y₂₃` (`triple`), for `E ∈
+D_qc(Y₁)`:
 
 `Φ_{K₂}Φ_{K₁}E = Rr₃_*(Lr₂^*Rq₂_*(Lq₁^*E ⊗ K₁) ⊗ K₂)` `  ⟶ Rr₃_*(Rp₂₃_*Lp₁₂^*(Lq₁^*E ⊗ K₁) ⊗ K₂)`
 (base change for the cartesian square `Y₁₂₃`, `q₂` flat)

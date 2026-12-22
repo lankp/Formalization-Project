@@ -29,22 +29,20 @@ algebraic space `X` (`Statements.Representative`):
 
 ## Proofs
 
-Both follow GL26.  `i` is affine because `X` is quasi-separated (Stacks 09TF, AxiomMath's
+`i` is affine because `X` is quasi-separated (Stacks 09TF, AxiomMath's
 `isAffineHom_of_isArtinianRing`, imported).  For an affine `f`, `Rf_*` maps `D_qc` into `D_qc`
 (Stacks 08FA, an affine morphism being quasi-compact and separated), preserves upper bounds on
 `D_qc` (Stacks 08D5 (2), 073H:
 `AlgebraicGeometry.Space.isLE_derivedModulePushforward_obj_of_isAffineHom`) and lower bounds
 (`AlgebraicGeometry.Space.isGE_obj_of_isRightDerivedFunctor_modulePushforward`); this gives Lemma
-3.1 directly, without GL26's decomposition of an object of `D^b_qc(Spec k)` into shifts of `𝒪_{Spec
-k}`.  For Lemma 3.3 GL26 combines the projection formula `Ri_*Li^*E ≅ E ⊗^L Ri_*𝒪_{Spec k}` (Stacks
-08IN, `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`) with the fact that `Ri_*`
-*reflects* boundedness on `D_qc` (GL26: "affineness of `i` implies `𝓗^j(Ri_*A) ≅ i_*𝓗^j(A)`; thus
-Lemma 3.2 gives the boundedness").  Here the reflection is `isLE_of_isLE_push` /
-`isGE_of_isGE_push`: for `F ∈ D_qc` and `Rf_*F ∈ D^{≤ b}`, the truncation triangle `τ^{≤ b}F → F →
-τ^{≥ b+1}F →` is sent by the exact functor `Rf_*` to a triangle whose third term lies in `D^{≤ b} ∩
-D^{≥ b+1}`, hence vanishes, so `τ^{≥ b+1}F = 0` by the conservativity of `Rf_*` on `D_qc` for affine
-`f` (`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`, which is
-GL26 Lemma 3.2 for an affine morphism); dually for lower bounds.
+3.1.  Lemma 3.3 combines the projection formula `Ri_*Li^*E ≅ E ⊗^L Ri_*𝒪_{Spec k}` (Stacks 08IN,
+`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`) with the fact that `Ri_*` *reflects*
+boundedness on `D_qc`.  The reflection is `isLE_of_isLE_push` / `isGE_of_isGE_push`: for `F ∈ D_qc`
+and `Rf_*F ∈ D^{≤ b}`, the truncation triangle `τ^{≤ b}F → F → τ^{≥ b+1}F →` is sent by the exact
+functor `Rf_*` to a triangle whose third term lies in `D^{≤ b} ∩ D^{≥ b+1}`, hence vanishes, so
+`τ^{≥ b+1}F = 0` by the conservativity of `Rf_*` on `D_qc` for affine `f`
+(`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`, which is GL26
+Lemma 3.2 for an affine morphism); dually for lower bounds.
 
 ## Rendering
 

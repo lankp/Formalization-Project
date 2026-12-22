@@ -20,8 +20,8 @@ For a morphism `f : Y ⟶ X` of algebraic spaces and `E ∈ D_qc(Y)`:
 
 These are GL26's own notions.  AxiomMath's `IsPerfectRelativeTo` (Stacks 0DKN) is a
 different definition (flat, locally of finite presentation, pseudo-coherent with finite Tor
-dimension over `X`); GL26 compares them in `rem:comparison_stacks_project`, which AxiomMath
-does not prove (`AXIOMMATH_MAP.md`, A.6).  Nothing of 0DKN is used here.
+dimension over `X`); the comparison is `rem:comparison_stacks_project` (`AXIOMMATH_MAP.md`, A.6).
+Nothing of 0DKN is used here.
 
 ## Rendering
 
@@ -53,8 +53,8 @@ def IsRelativelyPerfect (f : Y ⟶ X) (E : D B S hS Y) : Prop :=
   Dqc Y E ∧ ∀ A : D B S hS X, Dbqc X A → Dbqc Y (tensorObj E ((pull f).obj A))
 
 /-- **Definition 5.1** (`def:quasi_perf`): `E ∈ D_qc(Y)` is *`f`-quasi-perfect* if
-`Rf_*(E ⊗^L P) ∈ Perf(X)` for every `P ∈ Perf(Y)`.  GL26 states it for `f` a morphism of
-qcqs algebraic spaces; the condition is the same. -/
+`Rf_*(E ⊗^L P) ∈ Perf(X)` for every `P ∈ Perf(Y)`.  For `f` a morphism of qcqs algebraic spaces this
+is the printed definition. -/
 @[paper GL26 "def:quasi_perf"]
 def IsQuasiPerfect (f : Y ⟶ X) (E : D B S hS Y) : Prop :=
   Dqc Y E ∧ ∀ P : D B S hS Y, Perf Y P → Perf X ((push f).obj (tensorObj E P))

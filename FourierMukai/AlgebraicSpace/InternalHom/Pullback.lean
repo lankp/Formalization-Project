@@ -63,9 +63,9 @@ closure.  So case (2) is stated here conditionally on that invertibility
 
 ## Implementation notes
 
-More general than the manuscript: the coherators are data (`adjX`, `adjY`), so the lemma holds for
-every `f : Y ⟶ X` for which they exist; GL26 assumes `X`, `Y` quasi-compact and quasi-separated,
-the case `isIso_qcHomPullbackMap_coheratorAdj_of_perf`.
+The coherators are data (`adjX`, `adjY`), so the lemma holds for every `f : Y ⟶ X` for which they
+exist.  The printed statement, for `X`, `Y` quasi-compact and quasi-separated, is the case
+`isIso_qcHomPullbackMap_coheratorAdj_of_perf`.
 -/
 
 noncomputable section
@@ -169,9 +169,9 @@ theorem isIso_qcHomPullbackMap_coheratorAdj_of_perf
 
 /-- **Lemma 2.16 (2)** (`lem:gortz_wedhorn_internal_hom2`), conditional on `ρ_f`: for `E`
 pseudo-coherent and `G ∈ D^+_qc(X)` (Stacks 0A8A puts `R𝓗om(E, G)` in `D_qc(X)`), the canonical
-morphism is an isomorphism as soon as `ρ_f` is invertible at `(E, G)`.  GL26 deduces that
-invertibility from `f` having finite Tor dimension (Görtz–Wedhorn, Prop. 22.70, after reduction to
-schemes); that step is not formalized (module docstring), so this is **not** case (2). -/
+morphism is an isomorphism as soon as `ρ_f` is invertible at `(E, G)`.  Case (2) itself, for `f` of
+finite Tor dimension, is
+`SpacesVerified.isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent_unconditional`. -/
 theorem isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso
     (f : Y ⟶ X)
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)

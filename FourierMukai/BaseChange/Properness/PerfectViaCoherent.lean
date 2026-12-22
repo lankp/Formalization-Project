@@ -47,12 +47,11 @@ site).  `i` is AxiomMath's `schemePointRepresentative T₀ p` (`Spec κ(p) ⟶ X
 GL26's:
 
 * (⟹) by Proposition 3.12 (`prop:perfectness`), (1) ⟹ (2) ⟹ (3): `E` perfect has finite flat
-  dimension, so `E ⊗^L Ri_*𝒪 ∈ D^b_qc(X)`.  It is pseudo-coherent (so in `D^b_coh(X)`, the step
-  GL26 leaves to the reader) as the tensor product of a perfect and a pseudo-coherent object
-  (AxiomMath's `isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect`), `Ri_*𝒪 ≅ i_*𝒪[0]` being
-  pseudo-coherent (`i` affine, AxiomMath's `derivedModulePushforwardStructureModuleIso`; `i` a
-  closed immersion into a Noetherian space, Stacks 0CTR (5),
-  `isPseudoCoherent_single_structureSheafPushforward`).
+  dimension, so `E ⊗^L Ri_*𝒪 ∈ D^b_qc(X)`.  It is pseudo-coherent (so in `D^b_coh(X)`) as the tensor
+  product of a perfect and a pseudo-coherent object (AxiomMath's
+  `isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect`), `Ri_*𝒪 ≅ i_*𝒪[0]` being pseudo-coherent
+  (`i` affine, AxiomMath's `derivedModulePushforwardStructureModuleIso`; `i` a closed immersion into
+  a Noetherian space, Stacks 0CTR (5), `isPseudoCoherent_single_structureSheafPushforward`).
 * (⟸) at each closed point `p`, Lemma 3.3 (`lem:34`) gives `Li^*E ∈ D^b_qc(Spec κ(p))`; `E` is
   pseudo-coherent and `i` represents the closed point `p ∈ |X|` (`|X| ≅ X`); Proposition 3.12,
   (7) ⟹ (1) (`prop:perfectness4_some_closed` ⟹ `prop:perfectness1`), gives `E` perfect.

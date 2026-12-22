@@ -11,9 +11,9 @@ import FourierMukai.Examples.EllipticFibration.DiagonalIdeal
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), used in the
 proof of **Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`) for the triangle of kernels
-`𝓘_Δ ⟶ 𝒪 ⟶ RΔ_*𝒪 ⟶ 𝓘_Δ[1]` (GL26, proof of Proposition 11.4), and implicit in GL26 Appendix C
-(`cmp:def:induced`): for a span `Y₁ ←p− W −q→ Y₂` and fixed `F ∈ D(𝒪_{Y₁})`, the functor
-`K ↦ Φ_K F = Rq_*(Lp^*F ⊗^L K)` of the kernel is triangulated.
+`𝓘_Δ ⟶ 𝒪 ⟶ RΔ_*𝒪 ⟶ 𝓘_Δ[1]` (GL26, proof of Proposition 11.4), and for GL26 Appendix C
+(`cmp:def:induced`): for a span `Y₁ ←p− W −q→ Y₂` and fixed `F ∈ D(𝒪_{Y₁})`, the functor `K ↦ Φ_K F
+= Rq_*(Lp^*F ⊗^L K)` of the kernel is triangulated.
 
 * `kernelFunctor p q F`: this functor, the composite of `Lp^*F ⊗^L -` and `Rq_*`;
 * `spanTransformShiftIso p q K n : Φ_{K[n]} ≅ Φ_K[n]`, natural in the argument of the transform (the

@@ -43,16 +43,15 @@ algebraic space, `w = u` while the Hom universe is `u + 1`).
   invertible at `G₁` (and the counit at `G₂`) — GL26's "in particular" clause.
   `isEquivalence_of_isEquivalenceOn`: (2) ⇒ (1) for equivalences without `R(Q') ⊆ Q`.
 
-## Relation to GL26's proof
+## Proof
 
-GL26 proves "fully faithful on `Perf` ⇒ fully faithful" with the *left* adjoint `Φ_{K''}`
-(Lemma 9.5).  Here the *right* adjoint is used: for `P, A` compact, `Hom(A, P) → Hom(A, RFP)` is
-`Hom(A, P) → Hom(FA, FP)` followed by adjunction, so the unit at `P` is invertible by the
-criterion above.  The right adjoint preserves coproducts because `F` preserves compact objects
-(Neeman 1996, Theorem 5.1: `Adjunction.preservesColimitsOfShape_iff`, `Prelim/Neeman51.lean`), so
-the iso-locus of the unit is all of the category (dévissage).  The equivalence case is GL26's
-argument with the counit.  The comparison with the paper is recorded at Lemma 10.9
-(`FourierMukai/Equivalence/Induced.lean`).
+"Fully faithful on `Perf` ⇒ fully faithful" uses the right adjoint: for `P, A` compact, `Hom(A, P) →
+Hom(A, RFP)` is `Hom(A, P) → Hom(FA, FP)` followed by adjunction, so the unit at `P` is invertible
+by the criterion above.  The right adjoint preserves coproducts because `F` preserves compact
+objects (Neeman 1996, Theorem 5.1: `Adjunction.preservesColimitsOfShape_iff`,
+`Prelim/Neeman51.lean`), so the iso-locus of the unit is all of the category (dévissage).  The
+equivalence case is the same argument with the counit.  It is applied to Lemma 10.9 in
+`FourierMukai/Equivalence/Induced.lean`.
 
 ## Hypotheses
 

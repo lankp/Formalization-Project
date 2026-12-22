@@ -13,10 +13,8 @@ import Mathlib.LinearAlgebra.Dimension.FreeAndStrongRankCondition
 
 Seidel–Thomas, **Definition 2.9** (`n`-spherical objects; Definition 2.14 for derived categories)
 and **Proposition 2.10** (the twist functor `T_E` of Definition 2.5 along a spherical object `E`
-is an exact self-equivalence).  This is the statement from the literature behind GL26
-Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`), whose proof quotes Hernández Ruipérez–
-López Martín–Sancho de Salas (2009), Proposition 2.16 and §3.4.1, for the fibres; it is applied
-there to the structure sheaf of a fibre.
+is an exact self-equivalence).  It is used in the proof of GL26 Theorem 1.7
+(`thm:elliptic_fibration_autoequivalence`), for the structure sheaf of a fibre.
 
 ## Main definitions
 

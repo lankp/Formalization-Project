@@ -24,7 +24,7 @@ Guisado Villalgordo–Lank (GL26), §2.4 (`sec:duality`), subsections `sec:duali
 * the pseudofunctoriality isomorphism **`δ(f,g) : (g ∘ f)^× ≅ f^× ∘ g^×`** (`upperTimesCompIso`);
 * **`f^! := Lj^* ∘ p^×`** for a compactification `f = p ∘ j` (`upperShriek`).
 
-## Rendering and differences from GL26
+## Rendering
 
 * **The 2-category.**  GL26's `Sp/S` is a `(2,1)`-category whose 2-morphisms are invertible
   (Stacks 003S); for algebraic spaces, i.e. sheaves of sets, the 2-morphisms between two

@@ -30,7 +30,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   `L(t')^*K` at `z` is fully faithful (an equivalence) on `D_qc` iff that of `K` at
   `t ∘ z : Spec k ⟶ S'` is.
 
-## Proof, and the difference from GL26's
+## Proof
 
 A representative `z : Spec k ⟶ T` of `q` gives the representative `t ∘ z` of `t(q)`
 (`Points.ofHom`), and the fibre transform of `L(t')^*K` at `z` is identified with that of `K` at

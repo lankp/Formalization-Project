@@ -249,10 +249,10 @@ spaces, `s` flat, quasi-compact and quasi-separated, `X` quasi-compact, and `s' 
 `f' : W ⟶ U` the fibered square.  If `R(s')_*` reflects boundedness on `D_qc(W)` and `E` is
 `f`-perfect, then `L(s')^*E` is `f'`-perfect.
 
-GL26 assumes `s` quasi-affine (and `Y`, `X`, `U` quasi-compact quasi-separated) and obtains the
-hypothesis on `s'` from Lemma 4.4, `s'` being quasi-affine by base change; Lemma 4.4 is proved here
-only for a morphism given with a factorization (`isRelativelyPerfect_pull_of_factorization`).  The
-flat case of `isRelativelyPerfect_pull_of_baseChangeIso` (flat base change,
+For `s` quasi-affine (and `Y`, `X`, `U` quasi-compact quasi-separated), as printed, the hypothesis
+on `s'` is Lemma 4.4, `s'` being quasi-affine by base change; Lemma 4.4 is proved here only for a
+morphism given with a factorization (`isRelativelyPerfect_pull_of_factorization`).  The flat case of
+`isRelativelyPerfect_pull_of_baseChangeIso` (flat base change,
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`). -/
 theorem isRelativelyPerfect_pull_of_pushReflectsBounded {Y X U W : AlgebraicSpaces B S hS} (f : Y ⟶
     X)
@@ -495,8 +495,8 @@ an affine scheme, the derived direct image along `Y ×_X U' ⟶ Y` reflects boun
 `g`-perfect for every commutative square `q ≫ f = g ≫ p` with `p : U ⟶ X`, `q : V ⟶ Y` étale
 surjective morphisms from quasi-compact quasi-separated schemes.
 
-GL26 assumes `f` quasi-compact and quasi-separated; quasi-separatedness is not needed.  Without
-`hrefl`: "⇐" is `isRelativelyPerfect_of_etaleLocally`. -/
+Holds without quasi-separatedness of `f`; implies the printed statement.  Without `hrefl`: "⇐" is
+`isRelativelyPerfect_of_etaleLocally`. -/
 theorem isRelativelyPerfect_iff_etaleLocally_of_pushReflectsBounded
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hfqc : IsQuasiCompact B S hS f.hom)
@@ -617,7 +617,7 @@ quasi-compact morphism of algebraic spaces.  Then `E ∈ D_qc(Y)` is `f`-perfect
 scheme to a separated space is affine (Stacks 08GB (4),
 `AlgebraicGeometry.Space.isAffineHom_of_isAffineSpace_source_of_isAbsolutelySeparated`).
 
-GL26 states the theorem for `X` quasi-compact quasi-separated; the general case needs Lemmas 2.19
+The printed statement is for `X` quasi-compact quasi-separated; the general case needs Lemmas 2.19
 and 4.4 (`isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts`). -/
 theorem isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)

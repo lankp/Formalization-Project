@@ -47,7 +47,7 @@ base change along `t`.  Let `K ∈ D^b_coh(Y₁ ×_S Y₂)`.  The following are 
   `isRelPerfOverSnd_iff_exists_faithfullyFlat_baseChangeKernel`), from tagged AxiomMath inputs and
   GL26 Lemma 4.4 (`RelPerfect.pushReflectsBounded_of_isQuasiAffineHom`).
 * A morphism `Spec k ⟶ X` from a field to a quasi-separated algebraic space is quasi-affine
-  (Stacks 09TF, as GL26 cites here: `Points.Representative.isQuasiAffineHom_hom`).
+  (Stacks 09TF: `Points.Representative.isQuasiAffineHom_hom`).
 
 ## Proof
 

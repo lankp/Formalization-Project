@@ -136,8 +136,8 @@ morphism of algebraic spaces and `C_f` the cone of the unit `𝒪_{Y ×_X Y} ⟶
 `C_f` is relatively perfect for both projections `p, q : Y ×_X Y ⟶ Y`.  Inputs: Stacks 06UQ, 08F4,
 08FA, 08IN, 08F7/073H, exactness of flat pullback.
 
-General form: `Y` is not assumed quasi-compact and quasi-separated (GL26 assumes it); the proof
-uses only that `f` is separated and flat.  The statement as printed is
+General form: it needs only that `f` is separated and flat; `Y` need not be quasi-compact and
+quasi-separated.  The statement as printed is
 `SpacesVerified.isRelativelyPerfect_fst_snd_diagCone_of_qcqs`. -/
 @[paper GL26 "lem:ideal_sheaf_relatively_perfect" "Y not assumed qcqs"]
 theorem isRelativelyPerfect_fst_snd_diagCone (hf : IsProperHom f) (hfl : IsFlatHom f) :

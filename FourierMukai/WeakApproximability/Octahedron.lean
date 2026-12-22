@@ -74,7 +74,7 @@ $Y\xrightarrow{g} Z\xrightarrow{p_g} C_g\to Y[1]$ and $X\xrightarrow{gf}
 Z\xrightarrow{p_{gf}} C_{gf}\to X[1]$. There is a distinguished triangle $C_f\to
 C_{gf}\xrightarrow{h} C_g\to C_f[1]$ with $h\circ p_{gf} = p_g$.
 
-The statement also names the third map of the triangle, which the source leaves unnamed. -/
+The statement also names the third map of the triangle. -/
 @[paper LP26 "rmk:octahedraloc"]
 theorem exists_distTriang_cones_comp :
     ∃ (m : C_f ⟶ C_gf) (h : C_gf ⟶ C_g),

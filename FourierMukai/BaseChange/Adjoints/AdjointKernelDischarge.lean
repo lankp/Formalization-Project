@@ -75,8 +75,8 @@ relatively perfect over $Y_2$.  Then: (1) The integral transform $\Phi_K\colon
 D_{\operatorname{qc}}(Y_1)\to D_{\operatorname{qc}}(Y_2)$ has a right adjoint, which is also an
 integral transform $\Phi_{K^r}\colon D_{\operatorname{qc}}(Y_2)\to D_{\operatorname{qc}}(Y_1)$
 where $K^r := \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(K, (p_2)^! \mathcal{O}_{Y_2})$ is
-bounded pseudocoherent."  GL26 assumes the `f_i` moreover flat (Setup 2.20); the proof does not use
-it.  The Noetherian sources are a consequence (Stacks 04ZK, 03ZM). -/
+bounded pseudocoherent."  Holds without flatness of the `f_i`; implies the printed statement.  The
+Noetherian sources are a consequence (Stacks 04ZK, 03ZM). -/
 @[paper GL26 "prop:right_adjoint_pullback1"]
 theorem exists_adjunction_rightAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
@@ -104,8 +104,7 @@ Source statement: "The formation of the right-adjoint kernel \eqref{eq:right_adj
 with quasi-affine base change.  Precisely: Consider \Cref{setup:fm_cube_pullback} with $t$
 quasi-affine.  Then $(K^r)_T\cong (K_T)^r$, and this is a bounded pseudocoherent complex; let us
 denote it by $K_T^r$.  Therefore, we have $\Phi_{K_T}\dashv \Phi_{K_T^r}$ on
-$D_{\operatorname{qc}}$."  GL26 assumes `f₂` flat as well (Setup 2.20); the proof does not use
-it. -/
+$D_{\operatorname{qc}}$."  Holds without flatness of `f₂`; implies the printed statement. -/
 @[paper GL26 "prop:right_adjoint_pullback2"]
 theorem rightAdjointKernel_baseChange (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' T Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
@@ -232,7 +231,7 @@ relatively perfect over $Y_1$.  The integral transform $\Phi_K\colon D_{\operato
 D_{\operatorname{qc}}(Y_2)$ has a left adjoint, which is also an integral transform
 $\Phi_{K^\ell}\colon D_{\operatorname{qc}}(Y_2)\to D_{\operatorname{qc}}(Y_1)$, where $K^\ell :=
 \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}} (K, (p_1)^! \mathcal{O}_{Y_1})$ is bounded
-pseudocoherent."  GL26 assumes the `f_i` moreover flat (Setup 2.20); the proof does not use it. -/
+pseudocoherent."  Holds without flatness of the `f_i`; implies the printed statement. -/
 @[paper GL26 "lem:left_adjoint"]
 theorem exists_adjunction_leftAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
@@ -261,8 +260,8 @@ with quasi-affine base change.  Precisely: Consider \Cref{setup:fm_cube_pullback
 quasi-affine.  Let $K\in D_{\operatorname{qc}}(Y_1\times_{S} Y_2)$ be pseudocoherent and
 relatively perfect over $Y_1$.  Then $(K^\ell)_T\cong (K_T)^\ell$, and this is a bounded
 pseudocoherent complex; let us denote it by $K_T^\ell$.  Therefore, we have
-$\Phi_{K_T^\ell}\dashv \Phi_{K_T}$ on $D_{\operatorname{qc}}$."  GL26 assumes `f₁` flat as well
-(Setup 2.20); the proof does not use it. -/
+$\Phi_{K_T^\ell}\dashv \Phi_{K_T}$ on $D_{\operatorname{qc}}$."  Holds without flatness of `f₁`;
+implies the printed statement. -/
 @[paper GL26 "prop:left_adjoint_pullback"]
 theorem leftAdjointKernel_baseChange (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' T Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')

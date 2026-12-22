@@ -37,9 +37,8 @@ Fix a representative `i : Spec k ⟶ X`, `K = Li^*E` and `M = ℝ𝓗om(K, 𝒪_
    `𝒪[-i]`).
 
 Steps 1 and 2 are `exists_subsingleton_hom_pull_shift_unitD`
-(`FourierMukai/Perfectness/PointHomVanishingStep.lean`). GL26's proof works on an étale
-presentation; this one works at the points.  The hypotheses are GL26's; nothing else is assumed.
-Every input used is proved in `FourierMukaiFull`.
+(`FourierMukai/Perfectness/PointHomVanishingStep.lean`). The hypotheses are those of the printed
+statement; nothing else is assumed. Every input used is proved in `FourierMukaiFull`.
 -/
 
 noncomputable section

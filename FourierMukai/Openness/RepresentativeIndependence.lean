@@ -32,7 +32,7 @@ over each `Y_i`.  The condition that `Φ_K` is fully faithful (resp. an equivale
   Corollary 9.4.
 * `fFOrEquivOn_fibreTransform_of_point_eq`: the implication for two representatives.
 
-## Proof (GL26's)
+## Proof
 
 Let `t : Spec k ⟶ S`, `h : Spec k' ⟶ S` represent `p`, with `Φ_{L(t')^*K}` fully faithful (an
 equivalence) on `D_qc`, and let `b : Spec ℓ ⟶ Spec k`, `a : Spec ℓ ⟶ Spec k'` with
@@ -42,15 +42,14 @@ equivalence) on `D_qc`, and let `b : Spec ℓ ⟶ Spec k`, `a : Spec ℓ ⟶ Spe
    (`DescentAscent.ascent_dqc`, the `D_qc` form of Proposition 10.12, `prop:ascending`).
 2. The fibre transform of the base change along `t` and then `b` is identified with that along
    `t ∘ b = h ∘ a`, and with that along `h` and then `a`
-   (`fFOrEquivOn_dqc_fibreTransform_comp_iff`; "e.g. use that `h ∘ a = t ∘ b`" in GL26).
+   (`fFOrEquivOn_dqc_fibreTransform_comp_iff`).
 3. Descent along `a` for the family `Y_i ×_S Spec k' ⟶ Spec k'` and the kernel `L(h')^*K`, which
    is pseudo-coherent and relatively perfect over each factor (Theorem 6.16, (1) ⇒ (2)):
    Lemma 10.9 (`lem:equivalences_induced`) over `Spec ℓ` (`D_qc` ⇒ `D^b_coh`), Proposition 10.11
    (1) (`prop:descent`), and Lemma 10.9 over `Spec k'` (`D^b_coh` ⇒ `D_qc`).
 
-For equivalences GL26 argues with the kernel `K'` of the right adjoint; with Proposition 10.11
-stated for both cases this is the same argument as for full faithfulness, Lemma 10.9 over
-`Spec ℓ` for equivalences being where Corollary 9.4 enters.
+Proposition 10.11 is stated for both cases, so the argument for equivalences is the same as for full
+faithfulness; Corollary 9.4 enters through Lemma 10.9 over `Spec ℓ`.
 
 ## Premises
 
