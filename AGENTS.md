@@ -283,7 +283,7 @@ Report the outcome of each step; say which were skipped.
 New and changed code adds no finding; findings in older code are in baselines that only shrink.
 The orchestrator alone adds one kind of line: the module-system import warning of a new file,
 which the module-system pass removes.  When every baseline is empty, every library builds with
-`warningAsError = true`.  The checks run in CI (`ci/ci.yml`) and locally with the same commands;
+`warningAsError = true`.  The checks run locally and in CI (`ci/ci.yml`, in the public repository) with the same commands;
 `/mathlib-review` reviews a change against this file, and the `improve` skill golfs proofs
 (its `check_patterns.py` flags `push_neg`, `:= by exact`, consecutive `rw`, … by hand).
 
@@ -301,8 +301,10 @@ which the module-system pass removes.  When every baseline is empty, every libra
   `coordination/`.  The public `lankp/Formalization-Project` receives verified states of `main`
   without `coordination/`, published by the orchestrator; nothing else is pushed there, and no
   work is based on it.  `coordination/WORKERS.md` says what is never published.
-- **Branches.**  Work reaches `main` through a pull request whose CI passes; only the
-  orchestrator merges, after the seven steps on the merged tree.  Workers use the slots
+- **Branches.**  Work reaches `main` through a pull request on whose head
+  `scripts/verify_all.sh --ci` passes, run by a session other than its author's; only the
+  orchestrator merges, after the seven steps on the merged tree.  CI runs on each published
+  state in the public repository.  Workers use the slots
   `worker/1` … `worker/16` and touch only the files their brief names.
 - **Lean, Mathlib and AxiomMath move together**: `lean-toolchain` and the Mathlib revision equal
   `StacksProject/`'s, and change only when the orchestrator merges `upstream`.

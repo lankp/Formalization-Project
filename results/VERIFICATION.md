@@ -79,7 +79,9 @@ non-vacuity (step 5) are not mechanical: the orchestrator does them at each merg
 
 ## CI
 
-`ci/ci.yml`, installed by the maintainer as `.github/workflows/ci.yml` in both repositories.  It
+`ci/ci.yml`, installed by the maintainer as `.github/workflows/ci.yml` in both repositories.  Its
+job builds in the public repository only; in the private working repository it is skipped, and
+`scripts/verify_all.sh --ci` runs in a session on the head of each pull request before the merge.  It
 runs on every pull request, on pushes to `main` that change a file the build reads, and by hand;
 a newer run of a branch cancels the older one.  The checkout leaves out AxiomMath's sources; the
 job runs `lake exe cache get`, `lake build`, `scripts/verify_all.sh --ci`, the self-tests of

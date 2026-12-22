@@ -8,6 +8,8 @@
 #
 #   diff <(sed -n '/^name: CI/,$p' ci/ci.yml) .github/workflows/ci.yml
 #
+# It builds in the public repository only (the job's `if`); in the private working repository the
+# job is skipped and the same checks run in a session before the merge (`results/VERIFICATION.md`).
 # It runs on every pull request and on pushes to `main` that change a file the build reads, and
 # cancels a superseded run; a pull request that changes no such file passes after the checkout, so
 # that the check a protected `main` requires always reports.  The checkout leaves out AxiomMath's
@@ -50,6 +52,9 @@ permissions:
 jobs:
   build-and-check:
     name: Build and statement check
+    # The build runs in the public repository only, where Actions are free; elsewhere the job is
+    # skipped, which a required check counts as passed.
+    if: github.repository == 'lankp/Formalization-Project'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
