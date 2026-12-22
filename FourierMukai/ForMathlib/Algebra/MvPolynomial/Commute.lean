@@ -1,0 +1,146 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+import Mathlib.Algebra.MvPolynomial.Eval
+
+/-!
+# Evaluation of multivariate polynomials at commuting elements
+
+A family of pairwise commuting elements of an algebra `A` over a commutative semiring `R`, not
+assumed commutative, defines an algebra homomorphism from the polynomial ring; in particular a
+family of pairwise commuting endomorphisms of an `R`-module `V` makes `V` a module over the
+polynomial ring.
+
+## Main definitions
+
+* `MvPolynomial.aevalOfCommute`: the algebra homomorphism `MvPolynomial ι R →ₐ[R] A` sending
+  `X i` to `f i`, for a pairwise commuting family `f`.
+* `MvPolynomial.moduleOfCommute`: the module structure over `MvPolynomial ι R` on an `R`-module
+  with a pairwise commuting family of endomorphisms.
+* `MvPolynomial.submoduleOfCommute`: a submodule stable under the endomorphisms, as a submodule
+  over the polynomial ring.
+
+## Tags
+
+polynomial ring, commuting endomorphisms
+-/
+
+open scoped IsMulCommutative
+
+namespace MvPolynomial
+
+variable {R : Type*} {ι : Type*} [CommSemiring R] {A : Type*} [Semiring A] [Algebra R A]
+
+/-- The algebra homomorphism from the polynomial ring that sends `X i` to `f i`, for a pairwise
+commuting family `f` of elements of an algebra that need not be commutative. -/
+noncomputable def aevalOfCommute (f : ι → A) (hf : ∀ i j, Commute (f i) (f j)) :
+    MvPolynomial ι R →ₐ[R] A :=
+  haveI : IsMulCommutative (Algebra.adjoin R (Set.range f)) :=
+    Algebra.isMulCommutative_adjoin R <| by
+      rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ -
+      exact hf i j
+  (Algebra.adjoin R (Set.range f)).val.comp
+    (aeval fun i ↦ (⟨f i, Algebra.subset_adjoin ⟨i, rfl⟩⟩ : Algebra.adjoin R (Set.range f)))
+
+@[simp]
+theorem aevalOfCommute_X (f : ι → A) (hf : ∀ i j, Commute (f i) (f j)) (i : ι) :
+    aevalOfCommute (R := R) f hf (X i) = f i := by
+  simp [aevalOfCommute]
+
+theorem aevalOfCommute_C (f : ι → A) (hf : ∀ i j, Commute (f i) (f j)) (r : R) :
+    aevalOfCommute f hf (C r) = algebraMap R A r := by
+  simp [aevalOfCommute]
+
+/-- An algebra homomorphism from the polynomial ring is determined by the images of the
+variables: `aevalOfCommute f hf` is the only one sending `X i` to `f i`. -/
+theorem eq_aevalOfCommute (f : ι → A) (hf : ∀ i j, Commute (f i) (f j))
+    (φ : MvPolynomial ι R →ₐ[R] A) (hφ : ∀ i, φ (X i) = f i) : φ = aevalOfCommute f hf :=
+  MvPolynomial.algHom_ext fun i ↦ by rw [hφ, aevalOfCommute_X]
+
+/-- In a commutative algebra, `aevalOfCommute` is `aeval`. -/
+theorem aevalOfCommute_eq_aeval {B : Type*} [CommSemiring B] [Algebra R B] (f : ι → B) :
+    aevalOfCommute f (fun i j ↦ Commute.all (f i) (f j)) = aeval (R := R) f :=
+  MvPolynomial.algHom_ext fun i ↦ by rw [aevalOfCommute_X, aeval_X]
+
+variable {V : Type*} [AddCommMonoid V] [Module R V]
+
+/-- The module structure over the polynomial ring `MvPolynomial ι R` on an `R`-module `V` with a
+pairwise commuting family `T` of endomorphisms: `X i` acts by `T i`.  Reducible, as
+`Module.compHom`: it is a non-instance used as a local instance. -/
+noncomputable abbrev moduleOfCommute (T : ι → Module.End R V) (hT : ∀ i j, Commute (T i) (T j)) :
+    Module (MvPolynomial ι R) V :=
+  Module.compHom V (aevalOfCommute T hT).toRingHom
+
+theorem moduleOfCommute_smul_def (T : ι → Module.End R V) (hT : ∀ i j, Commute (T i) (T j))
+    (p : MvPolynomial ι R) (v : V) :
+    letI := moduleOfCommute T hT
+    p • v = aevalOfCommute T hT p v :=
+  rfl
+
+theorem moduleOfCommute_X_smul (T : ι → Module.End R V) (hT : ∀ i j, Commute (T i) (T j))
+    (i : ι) (v : V) :
+    letI := moduleOfCommute T hT
+    (X i : MvPolynomial ι R) • v = T i v := by
+  rw [moduleOfCommute_smul_def, aevalOfCommute_X]
+
+theorem moduleOfCommute_C_smul (T : ι → Module.End R V) (hT : ∀ i j, Commute (T i) (T j))
+    (r : R) (v : V) :
+    letI := moduleOfCommute T hT
+    (C r : MvPolynomial ι R) • v = r • v := by
+  rw [moduleOfCommute_smul_def, aevalOfCommute_C, Module.algebraMap_end_apply]
+
+/-- A submodule over the polynomial ring is stable under the endomorphisms `T i`. -/
+theorem moduleOfCommute_apply_mem (T : ι → Module.End R V) (hT : ∀ i j, Commute (T i) (T j))
+    (N : letI := moduleOfCommute T hT; Submodule (MvPolynomial ι R) V) (i : ι) {v : V}
+    (hv : v ∈ N) : T i v ∈ N := by
+  let := moduleOfCommute T hT
+  rw [← moduleOfCommute_X_smul T hT]
+  exact N.smul_mem _ hv
+
+/-- The action of the polynomial ring extends that of the coefficients. -/
+theorem isScalarTower_moduleOfCommute (T : ι → Module.End R V)
+    (hT : ∀ i j, Commute (T i) (T j)) :
+    letI := moduleOfCommute T hT
+    IsScalarTower R (MvPolynomial ι R) V :=
+  letI := moduleOfCommute T hT
+  ⟨fun r p v ↦ by
+    rw [moduleOfCommute_smul_def, moduleOfCommute_smul_def, map_smul, LinearMap.smul_apply]⟩
+
+/-- An `R`-submodule stable under the commuting endomorphisms `T i` is stable under the action of
+the polynomial ring. -/
+theorem moduleOfCommute_smul_mem (T : ι → Module.End R V) (hT : ∀ i j, Commute (T i) (T j))
+    (N : Submodule R V) (hN : ∀ i, ∀ v ∈ N, T i v ∈ N) (p : MvPolynomial ι R) {v : V}
+    (hv : v ∈ N) :
+    letI := moduleOfCommute T hT
+    p • v ∈ N := by
+  let := moduleOfCommute T hT
+  induction p using MvPolynomial.induction_on generalizing v with
+  | C r =>
+    rw [moduleOfCommute_C_smul]
+    exact N.smul_mem r hv
+  | add p q hp hq =>
+    rw [add_smul]
+    exact N.add_mem (hp hv) (hq hv)
+  | mul_X p i hp =>
+    rw [mul_smul, moduleOfCommute_X_smul]
+    exact hp (hN i v hv)
+
+/-- The submodule over the polynomial ring with the elements of an `R`-submodule stable under the
+commuting endomorphisms `T i`. -/
+noncomputable def submoduleOfCommute (T : ι → Module.End R V) (hT : ∀ i j, Commute (T i) (T j))
+    (N : Submodule R V) (hN : ∀ i, ∀ v ∈ N, T i v ∈ N) :
+    letI := moduleOfCommute T hT
+    Submodule (MvPolynomial ι R) V :=
+  letI := moduleOfCommute T hT
+  { N with smul_mem' := fun p _ hv ↦ moduleOfCommute_smul_mem T hT N hN p hv }
+
+@[simp]
+theorem mem_submoduleOfCommute (T : ι → Module.End R V) (hT : ∀ i j, Commute (T i) (T j))
+    (N : Submodule R V) (hN : ∀ i, ∀ v ∈ N, T i v ∈ N) (v : V) :
+    v ∈ submoduleOfCommute T hT N hN ↔ v ∈ N :=
+  Iff.rfl
+
+end MvPolynomial

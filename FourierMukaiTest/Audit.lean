@@ -338,6 +338,26 @@ open RelativeFM
 #print axioms RelativeFM.SphericalTwist.NonVacuity.evaluationDataZero
 #print axioms RelativeFM.SphericalTwist.NonVacuity.isEquivalence_id_of_spanning
 -- General results at Mathlib's paths (`FourierMukai/ForMathlib/`):
+#print axioms HasPolynomialGrowth.add
+#print axioms HasPolynomialGrowth.of_forall_ge
+#print axioms hasPolynomialGrowth_iff_real
+#print axioms CategoryTheory.HasPolynomialExtGrowth.of_isZero
+#print axioms CategoryTheory.HasPolynomialExtGrowth.of_biprod
+#print axioms CategoryTheory.hasPolynomialExtGrowth_iff_hasPolynomialGrowth_finrank
+#print axioms CategoryTheory.HasPolynomialExtGrowth.of_map
+#print axioms CategoryTheory.hasPolynomialExtGrowth_map_iff
+#print axioms IsLocalRing.bettiNumber_eq_zero_of_hasProjectiveDimensionLT
+#print axioms MvPolynomial.aevalOfCommute_X
+#print axioms MvPolynomial.moduleOfCommute_smul_mem
+#print axioms DirectSum.of_apply_eq_of_homogeneous
+#print axioms DirectSum.of_apply_mem_span_of_homogeneous
+#print axioms DirectSum.finite_mvPolynomial_of_ker_le_range
+#print axioms MvPolynomial.eq_aevalOfCommute
+#print axioms SymmetricAlgebra.liftOfCommute_ι
+#print axioms SymmetricAlgebra.moduleOfCommute_ι_smul_of
+#print axioms DirectSum.homogeneousEnd_of
+#print axioms DirectSum.commute_homogeneousEnd
+#print axioms SymmetricAlgebra.eq_liftOfCommute
 #print axioms ModuleCat.freeResolution
 #print axioms ModuleCat.exists_freeResolutionComplex_X_iso_free
 #print axioms HomologicalComplex.quasiIso_restrictionMap_iff_of_surjective
