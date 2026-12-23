@@ -1,5 +1,5 @@
-import FourierMukai.Scheme.AffineKoszulGenerator
-import FourierMukai.Scheme.NeemanFiniteSupportM4
+import FourierMukai.WeakApproximability.Affine.Koszul
+import FourierMukai.WeakApproximability.Affine.SupportedTStructure
 import Mathlib.Algebra.Category.ModuleCat.Projective
 import Mathlib.LinearAlgebra.Basis.Basic
 import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
@@ -15,7 +15,7 @@ open RelativeWeakApprox
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open RelativeFM
-open RelativeFM.SupportedAisleM6.Koszul
+open RelativeWeakApprox.Affine
 
 universe u
 
@@ -130,13 +130,13 @@ theorem exists_principal_koszul_factorization
     (A : Type u) [CommRing A] (f : A) {F : AffineD A}
     (hF : derivedPowerTorsionProperty A (Ideal.span {f}) (fg_span_singleton f)
         F) (α : ringObject A ⟶ F) :
-    ∃ (n : ℕ) (_ : 0 < n) (β : (coneData A (f ^ n)).obj ⟶ F),
-      (coneData A (f ^ n)).second ≫ β = α := by
+    ∃ (n : ℕ) (_ : 0 < n) (β : (koszulConeData A (f ^ n)).obj ⟶ F),
+      (koszulConeData A (f ^ n)).second ≫ β = α := by
   obtain ⟨n, hn, hα⟩ := exists_pow_derivedMultiplication_comp_eq_zero_of_support A f hF α
   obtain ⟨β, hβ⟩ := exists_factor_through_triangle_obj₃
     (Triangle.mk (derivedMultiplication A (f ^ n))
-      (coneData A (f ^ n)).second (coneData A (f ^ n)).third)
-    (coneData A (f ^ n)).distinguished α hα
+      (koszulConeData A (f ^ n)).second (koszulConeData A (f ^ n)).third)
+    (koszulConeData A (f ^ n)).distinguished α hα
   exact ⟨n, hn, β, hβ⟩
 
 end

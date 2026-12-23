@@ -1,31 +1,48 @@
-import FourierMukai.Scheme.AffineSupportedTStructure
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
 import FourierMukai.Scheme.PerfectRing
-import FourierMukai.WeakApproximability.AisleClosure
-import FourierMukai.WeakApproximability.GluedAisle
+import FourierMukai.WeakApproximability.Affine.SupportedTStructure
 import Mathlib.CategoryTheory.Limits.FullSubcategory
 import Mathlib.CategoryTheory.Monad.Limits
-import Mathlib.Tactic
 import StacksFrontier.RingTheory.Dualizing.LocalCohomology.Basic
 import StacksFrontier.RingTheory.Dualizing.LocalCohomology.RightAdjoint
 
+/-!
+# The inclusion of `D_{V(I)}(A)` in `D(A)` is coreflective
+
+For a finitely generated ideal `I` of a commutative ring `A`, the inclusion of
+`D_{V(I)}(A)` in `D(A)` is left adjoint to the local cohomology functor `RΓ_{V(I)}`
+(AxiomMath's `Dualizing.localCohomologyAdjunction`, StacksFrontier, Stacks 0A6R).  Hence it is
+coreflective and preserves the colimits that exist in `D_{V(I)}(A)`.
+
+## Main results
+
+* `RelativeWeakApprox.Affine.coreflective_ι_derivedPowerTorsionProperty`: the inclusion is
+  coreflective.
+* `RelativeWeakApprox.Affine.preservesColimitsOfShape_ι_derivedPowerTorsionProperty`: it
+  preserves colimits.
+* `RelativeWeakApprox.Affine.isLE_zero_ringObject`: `A[0]` lies in `D^{≤0}(A)`.
+-/
+
 @[expose] public section
 
-namespace RelativeFM.SupportedAisleM6
+namespace RelativeWeakApprox.Affine
 
-open RelativeWeakApprox
+open RelativeFM
 open CategoryTheory CategoryTheory.Limits
-open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-open ZeroObject
 
-universe w₁ w₂ v₁ v₂ u₁ u₂ u w v
+universe u w v
 
 noncomputable section
 
 -- the standard model of the derived category, above AxiomMath's global instances
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- The regular module in degree zero has the expected standard bound. -/
-lemma ringObject_isLE_zero (A : Type u) [CommRing A] :
+/-- `A[0]` lies in `D^{≤0}(A)`. -/
+lemma isLE_zero_ringObject (A : Type u) [CommRing A] :
     (ringObject A).IsLE 0 := by
   unfold ringObject
   infer_instance
@@ -47,4 +64,5 @@ theorem preservesColimitsOfShape_ι_derivedPowerTorsionProperty
     |>.preservesColimitsOfShape
 
 end
-end RelativeFM.SupportedAisleM6
+
+end RelativeWeakApprox.Affine

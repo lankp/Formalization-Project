@@ -310,7 +310,7 @@ theorem upperShriek_independence_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) 
 
 /-- **Non-vacuity of the étale case of Lemma 2.23** (`lem:neeman188`, second part, case (2)),
 unconditionally: over an affine, locally Noetherian base `S`, the square of identities of `h_S`
-over `v = h(𝟙_S)` (étale and quasi-affine, `isQuasiAffineHom_of_isEtale_of_isAffine`) satisfies
+over `v = h(𝟙_S)` (étale, and quasi-affine by Lemma 2.19) satisfies
 every hypothesis of `isIso_upperTimesBaseChange_app_of_isEtale` with `E = 0`. -/
 theorem upperTimesBaseChange_etale_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
     [IsLocallyNoetherian S] :
@@ -337,7 +337,7 @@ theorem upperTimesBaseChange_etale_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})
     rw [hid]
     exact isEtale_of_isOpenImmersion B S hS (LP26.isOpenImmersion_id (baseSpace B S hS))
   have hqa : Statements.IsQuasiAffineHom (representedSpaceMap B S hS (𝟙 (baseObj B S hS))) :=
-    isQuasiAffineHom_of_isEtale_of_isAffine hZ hN.2.1 (baseObj B S hS) _ inferInstance hét
+    Points.isQuasiAffineHom_of_isQuasiAffine hZ hN.2.1 (baseObj B S hS) inferInstance _
   have hp : IsProperHom (𝟙 (baseSpace B S hS)) :=
     isProperHom_id B S hS (tag06LT B S hS) (isQuasiCompactOfIsIso B S hS)
       (universallyClosedOfIsIso B S hS) _

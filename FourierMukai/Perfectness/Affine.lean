@@ -2,7 +2,10 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DerivedCategoryOverField
 import FourierMukai.Statements.Notions
+import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
+import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
 import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.AffineArtinian
 import StacksFrontier.AlgebraicGeometry.Spaces.Limits.DescendingFiniteTypeLimitImage
 import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
@@ -34,8 +37,12 @@ algebraic space `X` (`Statements.Representative`):
 (Stacks 08FA, an affine morphism being quasi-compact and separated), preserves upper bounds on
 `D_qc` (Stacks 08D5 (2), 073H:
 `AlgebraicGeometry.Space.isLE_derivedModulePushforward_obj_of_isAffineHom`) and lower bounds
-(`AlgebraicGeometry.Space.isGE_obj_of_isRightDerivedFunctor_modulePushforward`); this gives Lemma
-3.1.  Lemma 3.3 combines the projection formula `Ri_*Li^*E ≅ E ⊗^L Ri_*𝒪_{Spec k}` (Stacks 08IN,
+(`AlgebraicGeometry.Space.isGE_obj_of_isRightDerivedFunctor_modulePushforward`); so `Ri_*` maps a
+quasi-coherent module placed in one degree into `D^b_qc(X)`.  Lemma 3.1 follows, because an object
+of `D^b_qc(Spec k)` is a finite direct sum of shifts of direct sums of copies of `𝒪_{Spec k}`
+(`FourierMukai/ForStacks/AlgebraicGeometry/Spaces/DerivedCategoryOverField.lean`).
+
+Lemma 3.3 combines the projection formula `Ri_*Li^*E ≅ E ⊗^L Ri_*𝒪_{Spec k}` (Stacks 08IN,
 `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`) with the fact that `Ri_*` *reflects*
 boundedness on `D_qc`.  The reflection is `isLE_of_isLE_push` / `isGE_of_isGE_push`: for `F ∈ D_qc`
 and `Rf_*F ∈ D^{≤ b}`, the truncation triangle `τ^{≤ b}F → F → τ^{≥ b+1}F →` is sent by the exact
@@ -177,12 +184,20 @@ theorem isGE_push (f : X ⟶ Y) (E : D B S hS X) (a : ℤ)
   exact fun q hq => (h q hq).of_iso ((DerivedCategory.homologyFunctor _ q).mapIso
     ((smallEtaleDerivedModulePushforwardIso B S hS f).app E))
 
-/-- `Rf_*` maps `D^b_qc(X)` into `D^b_qc(Y)` for `f` affine. -/
-theorem dbqc_push_of_isAffineHom (f : X ⟶ Y)
-    (hf : Space.IsAffineHom B S hS f.hom) {E : D B S hS X} (hE : Dbqc X E) :
-    Dbqc Y ((push f).obj E) := by
-  obtain ⟨⟨a, b, ha, hb⟩, hq⟩ := (dbqc_iff E).1 hE
-  exact (dbqc_iff _).2 ⟨⟨a, b, isGE_push f E a ha, isLE_push_of_isAffineHom f hf hq b hb⟩,
+/-- For `f` affine and `M` a quasi-coherent module, `Rf_*(M[-n])` lies in `D^b_qc(Y)`: it has
+cohomology in degree `n` only, that is `R^jf_*M = 0` for `j ≠ 0`. -/
+theorem dbqc_push_singleFunctor_obj_of_isAffineHom (f : X ⟶ Y)
+    (hf : Space.IsAffineHom B S hS f.hom) {M : Space.Modules.{u, u} B S hS X.1 X.2}
+    (hM : qcoh X M) (n : ℤ) :
+    Dbqc Y ((push f).obj ((DerivedCategory.singleFunctor _ n).obj M)) := by
+  have hq : Dqc X ((DerivedCategory.singleFunctor _ n).obj M) :=
+    DerivedCategoryB.derivedCategoryB_singleFunctor_obj _ (isWeakSerre_isQuasicoherentOnSite X) n
+      hM
+  have hge : ((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).obj M).IsGE
+      n := inferInstance
+  have hle : ((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).obj M).IsLE
+      n := inferInstance
+  exact (dbqc_iff _).2 ⟨⟨n, n, isGE_push f _ n hge, isLE_push_of_isAffineHom f hf hq n hle⟩,
     dqc_push_of_isAffineHom f hf hq⟩
 
 /-- `A ∈ D^{≤ b}` gives `A[1] ∈ D^{≤ b}`. -/
@@ -293,13 +308,32 @@ variable {X : AlgebraicSpaces B S hS}
 `i : Spec k ⟶ X` a representative of a point of `X`.  Then `Ri_*E ∈ D^b_qc(X)` for every
 `E ∈ D^b_qc(Spec k)`.
 
-The proof: `i` is affine (Stacks 09TF), and `Ri_*` maps `D^b_qc` into `D^b_qc` along an affine
-morphism. -/
+The morphism `i` is affine (Stacks 09TF), so `R^ji_*` of a quasi-coherent module vanishes for
+`j ≠ 0`.  Every `E ∈ D^b_qc(Spec k)` is a finite direct sum of shifts of direct sums of copies of
+`𝒪_{Spec k}`
+(`AlgebraicGeometry.Space.exists_iso_biproduct_single_sigma_structureModule_of_isField`), `Ri_*`
+maps each summand into `D^b_qc(X)`, and `D^b_qc(X)` is closed under finite direct sums
+(`prop_obj_of_forall_prop_obj_single_sigma_structureModule_of_isField`). -/
 @[paper GL26 "lem:23"]
 theorem dbqc_push_representative (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X)
-    {E : D B S hS x.space} (hE : Dbqc x.space E) : Dbqc X ((push x.hom).obj E) :=
-  dbqc_push_of_isAffineHom x.hom (isAffineHom_representative hZ hXqs x) hE
+    {E : D B S hS x.space} (hE : Dbqc x.space E) : Dbqc X ((push x.hom).obj E) := by
+  obtain ⟨⟨a, b, ha, hb⟩, hq⟩ := (dbqc_iff E).1 hE
+  have hk : IsField Γ((BigFppfOver.toScheme B S hS).obj (x.siteObject B S hS X.1), ⊤) :=
+    MulEquiv.isField (Field.toIsField x.carrier)
+      (Scheme.ΓSpecIso (CommRingCat.of x.carrier)).commRingCatIsoToRingEquiv.toMulEquiv
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (x.siteObject B S hS X.1)) :=
+    inferInstanceAs (IsAffine (Spec (.of x.carrier)))
+  have : (Dbqc X).IsTriangulated :=
+    DerivedCategoryB.derivedCategoryBBounded_isTriangulated _ (isWeakSerre_isQuasicoherentOnSite X)
+  have : (Dbqc X).IsClosedUnderIsomorphisms := ⟨dbqc_of_iso⟩
+  have := push_isTriangulated' x.hom
+  have hadd : (push x.hom).Additive := Functor.IsTriangulated.instAdditive _
+  exact prop_obj_of_forall_prop_obj_single_sigma_structureModule_of_isField
+    (x.siteObject B S hS X.1) hk (Dbqc X) (push x.hom) hadd
+    (fun I n ↦ dbqc_push_singleFunctor_obj_of_isAffineHom x.hom
+      (isAffineHom_representative hZ hXqs x) (isQuasicoherentOnSite_sigma_structureModule _ I) n)
+    E hq a b ha hb
 
 /-- `𝒪_X[0] ∈ D^b_qc(X)` (Stacks 03DL(6) for `𝒪_X`,
 `AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule`). -/

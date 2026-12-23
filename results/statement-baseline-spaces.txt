@@ -77,18 +77,23 @@ RelativeFM.Spaces.Stacks.tag09SN : ∀ (D : Type u_2) [inst : CategoryTheory.Cat
 'RelativeFM.Spaces.Stacks.isWeakTriangulatedGenerator_singleton_iff' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-RelativeFM.PrincipalNeemanM1.satisfiesPaperWA : ∀ (A : Type u_1) [inst : CommRing A] (f : A),
+RelativeWeakApprox.Affine.satisfiesPaperWA_principalSupported : ∀ (A : Type u_1) [inst : CommRing A] (f : A),
   RelativeWeakApprox.IsCompactAb (RelativeFM.ringObject A) →
     RelativeWeakApprox.PaperM2.SatisfiesPaperWA (Dualizing.PowerTorsionDerivedCategory A (Ideal.span {f}) ⋯)
-RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported : ∀ (A : Type u_1) [inst : CommRing A] (fs : List A),
+RelativeWeakApprox.Affine.satisfiesPaperWA_idealSupported_of_isCompactAb : ∀ (A : Type u_1) [inst : CommRing A]
+  (fs : List A),
   RelativeWeakApprox.IsCompactAb (RelativeFM.ringObject A) →
     RelativeWeakApprox.PaperM2.SatisfiesPaperWA
-      (Dualizing.PowerTorsionDerivedCategory A (RelativeFM.FiniteKoszulM1.functionIdeal A fs) ⋯)
-RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg : ∀ (A : Type u_1) [inst : CommRing A] (I : Ideal A) (hI : I.FG),
+      (Dualizing.PowerTorsionDerivedCategory A (RelativeWeakApprox.Affine.functionIdeal A fs) ⋯)
+RelativeWeakApprox.Affine.satisfiesPaperWA_of_fg : ∀ (A : Type u_1) [inst : CommRing A] (I : Ideal A) (hI : I.FG),
   RelativeWeakApprox.PaperM2.SatisfiesPaperWA (Dualizing.PowerTorsionDerivedCategory A I hI)
-'RelativeFM.PrincipalNeemanM1.satisfiesPaperWA' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RelativeWeakApprox.Affine.satisfiesPaperWA_principalSupported' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RelativeWeakApprox.Affine.satisfiesPaperWA_idealSupported_of_isCompactAb' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'RelativeWeakApprox.Affine.satisfiesPaperWA_of_fg' depends on axioms: [propext, Classical.choice, Quot.sound]
 @RelativeFM.Spaces.Smooth.isSmoothHom_of_forall_representative : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {X Y : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X),
   RelativeFM.Spaces.Statements.IsLocallyOfFinitePresentationHom f →

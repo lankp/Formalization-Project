@@ -176,6 +176,7 @@ example (S : Type) [CategoryTheory.Category.{0} S] (C : Type) [CategoryTheory.Ca
 #print axioms RelativeFM.Trinatural.isIso_iff_of_precomp_isEssentiallyDense
 #print axioms RelativeFM.isEssentiallyDense_iff_essentiallyDense₀
 #print axioms RelativeFM.isEssentiallyDense_id
+#print axioms RelativeFM.Adjunction.exists_mapCompactObjects_iso_of_adjunction
 #print axioms RelativeFM.isEquivalence_iff_compactRestriction_isEquivalence
 #print axioms RelativeFM.Adjunction.isCompactAb_leftAdjoint_obj
 #print axioms RelativeFM.Trinatural.ofNatTrans
@@ -293,6 +294,57 @@ example (S : Type) [CategoryTheory.Category.{0} S] (C : Type) [CategoryTheory.Ca
 #print axioms RelativeFM.Triang.instStrict
 #print axioms RelativeFM.Triang.toTrans
 #print axioms RelativeFM.Triang.toTrans_map₂_bijective
+-- GL26 Definition B.8, the 2-functor to the printed `Trans`; Lemma B.10 and Lemma B.5 in the
+-- 2-categories (`…/TwoCategory/Triangulated.lean`, `…/TwoCategory/Translation.lean`,
+-- `ForMathlib/CategoryTheory/Shift/CommShift.lean`, `ForMathlib/CategoryTheory/Bicategory/`):
+#print axioms CategoryTheory.Functor.CommShift.ext
+#print axioms CategoryTheory.Functor.CommShift.isoAdd'_left_injective
+#print axioms CategoryTheory.Functor.CommShift.ext_of_one
+#print axioms RelativeFM.commShift_eq_leftAdjointCommShift_of_isTrinatural_counit
+#print axioms CategoryTheory.StrictPseudofunctor.ext_of_toPrelaxFunctor
+#print axioms CategoryTheory.Bicategory.InducedBicategory.eqToHom_comp_comp_eqToHom_hom
+#print axioms RelativeFM.isLeftAdjoint_iff_exists_isTrinatural
+#print axioms RelativeFM.isRightAdjoint_iff_exists_isTrinatural
+#print axioms RelativeFM.Triang.toCatWithTranslation
+#print axioms RelativeFM.Triang.toCatWithTranslation_comp_toTrans
+#print axioms RelativeFM.Triang.toCatWithTranslation_map_injective
+#print axioms RelativeFM.Triang.toCatWithTranslation_map₂_bijective
+#print axioms RelativeFM.Triang.Hom.rightAdjoint
+#print axioms RelativeFM.Triang.Hom.leftAdjoint
+#print axioms RelativeFM.Triang.isAdjunctionInTriang_rightAdjoint
+#print axioms RelativeFM.Triang.eq_rightAdjoint_of_isAdjunctionInTriang
+#print axioms RelativeFM.Triang.isLeftAdjoint_iff
+#print axioms RelativeFM.Triang.isAdjunctionInTriang_leftAdjoint
+#print axioms RelativeFM.Triang.eq_leftAdjoint_of_isAdjunctionInTriang
+#print axioms RelativeFM.Triang.isRightAdjoint_iff
+#print axioms RelativeFM.Triang.isEquivalence_iff_exists_triequivalence
+#print axioms RelativeFM.Trans.CatWithTranslation.Transadjunction.toCat
+#print axioms RelativeFM.Trans.CatWithTranslation.isLeftAdjoint_iff
+#print axioms RelativeFM.Trans.CatWithTranslation.isRightAdjoint_iff
+#print axioms RelativeFM.Trans.CatWithTranslation.isEquivalence_iff_exists_transequivalence
+-- Non-vacuity: the identity of a triangulated category, and of a category with translation,
+-- has both adjoints and is an equivalence in the 2-category.
+example (X : RelativeFM.Triang.TriangCat.{0, 1}) :
+    CategoryTheory.Bicategory.IsLeftAdjoint (CategoryTheory.CategoryStruct.id X) ∧
+      CategoryTheory.Bicategory.IsRightAdjoint (CategoryTheory.CategoryStruct.id X) ∧
+      ∃ e : RelativeFM.Triang.Triequivalence X X, e.hom = CategoryTheory.CategoryStruct.id X :=
+  ⟨(RelativeFM.Triang.isLeftAdjoint_iff _).1
+      (inferInstanceAs (CategoryTheory.Functor.id _).IsLeftAdjoint),
+    (RelativeFM.Triang.isRightAdjoint_iff _).1
+      (inferInstanceAs (CategoryTheory.Functor.id _).IsRightAdjoint),
+    (RelativeFM.Triang.isEquivalence_iff_exists_triequivalence _).1
+      (inferInstanceAs (CategoryTheory.Functor.id _).IsEquivalence)⟩
+example (X : RelativeFM.Trans.CatWithTranslation.{0, 1}) :
+    CategoryTheory.Bicategory.IsLeftAdjoint (CategoryTheory.CategoryStruct.id X) ∧
+      CategoryTheory.Bicategory.IsRightAdjoint (CategoryTheory.CategoryStruct.id X) ∧
+      ∃ e : RelativeFM.Trans.CatWithTranslation.Transequivalence X X,
+        e.hom = CategoryTheory.CategoryStruct.id X :=
+  ⟨(RelativeFM.Trans.CatWithTranslation.isLeftAdjoint_iff _).1
+      (inferInstanceAs (CategoryTheory.Functor.id _).IsLeftAdjoint),
+    (RelativeFM.Trans.CatWithTranslation.isRightAdjoint_iff _).1
+      (inferInstanceAs (CategoryTheory.Functor.id _).IsRightAdjoint),
+    (RelativeFM.Trans.CatWithTranslation.isEquivalence_iff_exists_transequivalence _).1
+      (inferInstanceAs (CategoryTheory.Functor.id _).IsEquivalence)⟩
 -- GL26 Definition B.1(1), Lemma B.2 with autoequivalences (`Prelim/TransTwoCategory.lean`):
 #print axioms RelativeFM.Trans.CatWithTranslation.instBicategory
 #print axioms RelativeFM.Trans.CatWithTranslation.instStrict
@@ -451,3 +503,17 @@ example (S : Type) [CategoryTheory.Category.{0} S] (C : Type) [CategoryTheory.Ca
 #print axioms RelativeWeakApprox.ZeroSubcategory.isWeakApproximationData
 #print axioms RelativeWeakApprox.PaperM2.GluingSetup.A_pos
 #print axioms CategoryTheory.Adjunction.mateUnitCounitSquares
+-- `FourierMukai/CategoricalPreliminaries/CompactObjects.lean`
+#print axioms RelativeFM.factorsFinitelyOfSize_enlarge
+#print axioms RelativeFM.factorsFinitelyOfSize_of_equivalence
+#print axioms RelativeFM.small_nonzeroSupport
+-- `FourierMukai/WeakApproximability/Affine/CoprodOfComplexes.lean`
+#print axioms RelativeWeakApprox.Affine.coprod_Q_obj_of_support
+#print axioms RelativeWeakApprox.Affine.coprod_Q_coproductComplex
+#print axioms RelativeWeakApprox.Affine.brutalFiltration
+#print axioms RelativeWeakApprox.Affine.coprod_Q_telescopeCoproduct
+#print axioms RelativeWeakApprox.Affine.coprod_Q_pt_of_telescope
+#print axioms RelativeWeakApprox.Affine.quasiIso_colimitToA_brutal
+#print axioms RelativeWeakApprox.Affine.coprod_Q_obj_projective_of_isStrictlyLE_zero
+-- `FourierMukai/WeakApproximability/CompactAb.lean`
+#print axioms RelativeWeakApprox.isCompactAb_of_fullyFaithful

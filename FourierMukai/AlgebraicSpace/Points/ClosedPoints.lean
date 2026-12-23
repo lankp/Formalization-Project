@@ -60,12 +60,11 @@ theorem exists_isClosedPt_of_isClosed {hZ : B.Contains (⊤_ Scheme.{u})}
   exact hZc.exists_closed_singleton hne
 
 /-- **Remark 3.11** (`rmk:topological_fact_for_stacks`): on a quasi-compact quasi-separated
-algebraic space `X`, every point is a generalization of a closed point.  `|X|` is a spectral space
-(Stacks 0A4G, AxiomMath's
-`spectralSpace_points_of_isQuasiCompactSpace_isAbsolutelyQuasiSeparated`), hence quasi-compact
-and T₀, and the closure of a point contains a closed point (Mathlib's
-`IsClosed.exists_closed_singleton`).  The hypothesis on `X` is the one of Proposition 3.12, where
-the remark is used.
+algebraic space `X`, every point is a generalization of a closed point.  `X` is decent (Stacks 03I7,
+AxiomMath's `isDecentSpace_of_isAbsolutelyQuasiSeparated`), so `|X|` is a Kolmogorov space (Stacks
+03K3, AxiomMath's `t0Space_points_of_isDecentSpace`), and it is quasi-compact; so the closure of a
+point contains a closed point (Stacks 005E, Mathlib's `IsClosed.exists_closed_singleton`).  The
+hypothesis on `X` is the one of Proposition 3.12, where the remark is used.
 
 Source statement: By
 \cite[\href{https://stacks.math.columbia.edu/tag/03I7}{Tag 03I7}]{StacksProject}, a quasi-separated
@@ -80,9 +79,9 @@ theorem exists_isClosedPt_mem_closure (hZ : B.Contains (⊤_ Scheme.{u}))
     {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (q : Pts X) :
     ∃ p : Pts X, IsClosedPt p ∧ p ∈ closure ({q} : Set (Pts X)) := by
-  have : SpectralSpace (Pts X) :=
-    spectralSpace_points_of_isQuasiCompactSpace_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hXqc
-      hXqs
+  have : T0Space (Pts X) := t0Space_points_of_isDecentSpace B S hS X.2
+    (isDecentSpace_of_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hXqs)
+  have : CompactSpace (Pts X) := compactSpace_points_of_isQuasiCompactSpace B S hS X.2 hXqc
   obtain ⟨p, hp, hcl⟩ := isClosed_closure.exists_closed_singleton
     (⟨q, subset_closure rfl⟩ : (closure ({q} : Set (Pts X))).Nonempty)
   exact ⟨p, hcl, hp⟩

@@ -1230,6 +1230,19 @@ theorem lem_triadjoint_iff_adjoint_left_adjoints_translation_isomorphism :
     Trans.CounitTransnatural adj (F.commShiftIso (1 : ℤ)) (G.commShiftIso (1 : ℤ)) := by
   sorry
 
+/-- **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), "there is a similar statement for left
+adjoints", first sentence, for functors: a triangulated functor `G` has a left adjoint in `Cat`
+if and only if it has a left adjoint in `Triang`: a triangulated functor `F` and an adjunction
+`F ⊣ G` whose unit and counit are trinatural.  The categories lie in arbitrary universes; the
+statement in the 2-category `Triang` is `Triang.isRightAdjoint_iff`.
+
+Source statement: There is a similar statement for left adjoints. -/
+theorem lem_triadjoint_iff_adjoint_functors_left_adjoints :
+    G.IsRightAdjoint ↔
+      ∃ (F : C ⥤ D) (_ : F.CommShift ℤ) (adj : F ⊣ G), F.IsTriangulated ∧
+        IsTrinatural (𝟭 C) (F ⋙ G) adj.unit.app ∧ IsTrinatural (G ⋙ F) (𝟭 D) adj.counit.app := by
+  sorry
+
 end
 
 section
@@ -1244,6 +1257,20 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
 variable [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
   [Pretriangulated D]
 variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [F.CommShift ℤ] [F.IsTriangulated]
+
+/-- **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), first sentence, for functors: a
+triangulated functor `F` has a right adjoint in `Cat` if and only if it has a right adjoint in
+`Triang`: a triangulated functor `G` and an adjunction `F ⊣ G` whose unit and counit are
+trinatural.  The categories lie in arbitrary universes; the statement in the 2-category `Triang`
+is `Triang.isLeftAdjoint_iff`.
+
+Source statement: $F$ has a right adjoint in $\mathbf{Cat}$ if, and only if, it has a right adjoint
+in $\mathbf{Triang}$. -/
+theorem lem_triadjoint_iff_adjoint_functors :
+    F.IsLeftAdjoint ↔
+      ∃ (G : D ⥤ C) (_ : G.CommShift ℤ) (adj : F ⊣ G), G.IsTriangulated ∧
+        IsTrinatural (𝟭 C) (F ⋙ G) adj.unit.app ∧ IsTrinatural (G ⋙ F) (𝟭 D) adj.counit.app := by
+  sorry
 
 /-- **Lemma B.10(2)** (`lem:triequiv_iff_equiv`).  A triangulated functor `F` is an
 equivalence in `Cat` if and only if it is an equivalence in `Triang`: there are a

@@ -170,7 +170,6 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.SpacesVerified.isRelativelyPerfect_pull_of_isQuasiAffineHom_unconditional
 #check @RelativeFM.Spaces.RelPerfect.isRelativelyPerfect_of_pull_of_isPullback
 #check @RelativeFM.Spaces.RelPerfect.isRelativelyPerfect_of_flatLocally
-#check @RelativeFM.SpacesVerified.isQuasiAffineHom_of_isEtale_of_isAffine
 #check @RelativeFM.SpacesVerified.isRelativelyPerfect_iff_etaleLocally_unconditional
 #check @RelativeFM.SpacesVerified.isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated_unconditional
 #check @RelativeFM.SpacesVerified.isRelativelyPerfect_iff_etaleLocally_unconditional_nonVacuity
@@ -342,7 +341,8 @@ AxiomMath build), so it is separate from the `--spaces` check.
 #check @RelativeFM.SpacesVerified.Duality.exists_affine_surjective_chart
 #check @RelativeFM.SpacesVerified.Duality.exists_noetherian_chart
 #check @RelativeFM.SpacesVerified.Duality.nonempty_compactification_p_comp_j
-#check @RelativeFM.SpacesVerified.Duality.dplusCoh_pull_chart_upperShriek
+#check @RelativeFM.SpacesVerified.Duality.exists_compactification_dplusCoh_upperShriek_upperShriek
+#check @RelativeFM.SpacesVerified.Duality.dplusCoh_upperShriek_obj_of_isAffine
 #check @RelativeFM.SpacesVerified.Duality.dplusCoh_upperShriek_obj
 #check @RelativeFM.SpacesVerified.Duality.dplusCoh_upperShriek_obj_nonVacuity
 #check @RelativeFM.SpacesVerified.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional
@@ -712,7 +712,6 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.SpacesVerified.isRelativelyPerfect_pull_of_isQuasiAffineHom_unconditional
 #print axioms RelativeFM.Spaces.RelPerfect.isRelativelyPerfect_of_pull_of_isPullback
 #print axioms RelativeFM.Spaces.RelPerfect.isRelativelyPerfect_of_flatLocally
-#print axioms RelativeFM.SpacesVerified.isQuasiAffineHom_of_isEtale_of_isAffine
 #print axioms RelativeFM.SpacesVerified.isRelativelyPerfect_iff_etaleLocally_unconditional
 #print axioms RelativeFM.SpacesVerified.isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated_unconditional
 #print axioms RelativeFM.SpacesVerified.isRelativelyPerfect_iff_etaleLocally_unconditional_nonVacuity
@@ -884,7 +883,8 @@ set_option pp.fullNames true in
 #print axioms RelativeFM.SpacesVerified.Duality.exists_affine_surjective_chart
 #print axioms RelativeFM.SpacesVerified.Duality.exists_noetherian_chart
 #print axioms RelativeFM.SpacesVerified.Duality.nonempty_compactification_p_comp_j
-#print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_pull_chart_upperShriek
+#print axioms RelativeFM.SpacesVerified.Duality.exists_compactification_dplusCoh_upperShriek_upperShriek
+#print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_upperShriek_obj_of_isAffine
 #print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_upperShriek_obj
 #print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_upperShriek_obj_nonVacuity
 #print axioms RelativeFM.SpacesVerified.Reflexive.isIso_reflexMap_and_isDerivedReflexive_upperShriek_unconditional

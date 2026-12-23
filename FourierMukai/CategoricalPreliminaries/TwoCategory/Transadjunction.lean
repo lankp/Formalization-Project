@@ -1,13 +1,14 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.CategoricalPreliminaries.Triangulated
-import FourierMukai.CategoricalPreliminaries.Mates.Calculus
 import FourierMukai.CategoricalPreliminaries.CompactObjects
-import Mathlib.CategoryTheory.Shift.Adjunction
-import Mathlib.CategoryTheory.Triangulated.Adjunction
 import FourierMukai.CategoricalPreliminaries.Defs
+import FourierMukai.CategoricalPreliminaries.Mates.Calculus
+import FourierMukai.CategoricalPreliminaries.Triangulated
+import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShift
+import Mathlib.CategoryTheory.Triangulated.Adjunction
 
 /-!
 # Transadjunctions and triadjunctions
@@ -622,31 +623,17 @@ theorem commShiftIso_inv_eq_mate_of_isTrinatural_unit [G.CommShift ℤ]
       (G.commShiftIso n)).out 3 1).1 (unitTransnatural_commShiftIso adj hη n)
   exact h.symm
 
-omit [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
-  [Pretriangulated D] [F.IsTriangulated] in
 /-- Complement to **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), uniqueness in all degrees:
 any `CommShift ℤ` structure on the right adjoint `G` for which the unit is trinatural is Mathlib's
-`adj.rightAdjointCommShift ℤ` (the paper's uniqueness, `existsUnique_unitTransnatural`, concerns
-the translation isomorphism of degree one). -/
+`adj.rightAdjointCommShift ℤ`.  The two translation isomorphisms of degree one agree by the
+uniqueness of Lemma B.10(1) (`existsUnique_unitTransnatural`), and a commutation with the shifts
+by `ℤ` is determined in degree one (`Functor.CommShift.ext_of_one`). -/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "uniqueness in all degrees"]
 theorem commShift_eq_rightAdjointCommShift_of_isTrinatural_unit [inst : G.CommShift ℤ]
     (hη : IsTrinatural (𝟭 C) (F ⋙ G) adj.unit.app) :
-    inst = adj.rightAdjointCommShift ℤ := by
-  have := commShift_of_isTrinatural _ hη
-  have : adj.CommShift ℤ := Adjunction.CommShift.mk' adj ℤ inferInstance
-  have key : ∀ n : ℤ, G.commShiftIso n = Adjunction.RightAdjointCommShift.iso adj n := by
-    intro n
-    refine Adjunction.CommShift.compatibilityUnit_unique_right adj (F.commShiftIso n) _ _
-      (fun X => ?_) (Adjunction.RightAdjointCommShift.compatibilityUnit_iso adj n)
-    rw [← adj.unit_app_commShiftIso_hom_app ℤ n X, Functor.commShiftIso_comp_hom_app]
-  revert key
-  cases inst with
-  | mk f h0 hadd =>
-    intro key
-    unfold Adjunction.rightAdjointCommShift
-    congr 1
-    funext n
-    exact key n
+    inst = adj.rightAdjointCommShift ℤ :=
+  Functor.CommShift.ext_of_one ((existsUnique_unitTransnatural adj).unique
+    (unitTransnatural_commShiftIso adj hη 1) (unitTransnatural_rightAdjointCommShift adj))
 
 /-- **Lemma B.10(2)** (`lem:triequiv_iff_equiv`).  A triangulated functor `F` is an
 equivalence in `Cat` if and only if it is an equivalence in `Triang`: there are a
@@ -668,6 +655,27 @@ theorem isEquivalence_iff_exists_isTrinatural :
       F.asEquivalence.counitIso, h3, h4⟩
   · rintro ⟨G, _, _, u, v, -, -⟩
     exact (CategoryTheory.Equivalence.mk F G u v).isEquivalence_functor
+
+/-- **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), first sentence, for functors: a
+triangulated functor `F` has a right adjoint in `Cat` if and only if it has a right adjoint in
+`Triang`: a triangulated functor `G` and an adjunction `F ⊣ G` whose unit and counit are
+trinatural.  The categories lie in arbitrary universes; the statement in the 2-category `Triang`
+is `Triang.isLeftAdjoint_iff`.
+
+Source statement: $F$ has a right adjoint in $\mathbf{Cat}$ if, and only if, it has a right
+adjoint in $\mathbf{Triang}$. -/
+@[paper GL26 "lem:triadjoint_iff_adjoint" "(functors)"]
+theorem isLeftAdjoint_iff_exists_isTrinatural :
+    F.IsLeftAdjoint ↔
+      ∃ (G : D ⥤ C) (_ : G.CommShift ℤ) (adj : F ⊣ G), G.IsTriangulated ∧
+        IsTrinatural (𝟭 C) (F ⋙ G) adj.unit.app ∧ IsTrinatural (G ⋙ F) (𝟭 D) adj.counit.app := by
+  constructor
+  · intro _
+    obtain ⟨h1, -, h3, h4⟩ :=
+      isTriangulated_rightAdjoint_and_isTrinatural (Adjunction.ofIsLeftAdjoint F)
+    exact ⟨_, (Adjunction.ofIsLeftAdjoint F).rightAdjointCommShift ℤ, _, h1, h3, h4⟩
+  · rintro ⟨G, -, adj, -⟩
+    exact adj.isLeftAdjoint
 
 end B10
 
@@ -770,6 +778,38 @@ theorem existsUnique_counitTransnatural :
     ((Trans.areMates_tfae_isTransAdjunction adj ξ' _).out 2 1).1 hξ'
   ext1
   exact (mateEquiv adj adj).injective (h'.trans h.symm)
+
+/-- Complement to **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), "there is a similar statement
+for left adjoints", uniqueness in all degrees: any `CommShift ℤ` structure on the left adjoint `F`
+for which the counit is trinatural is Mathlib's `adj.leftAdjointCommShift ℤ`.  The two translation
+isomorphisms of degree one agree by `existsUnique_counitTransnatural`, and a commutation with the
+shifts by `ℤ` is determined in degree one (`Functor.CommShift.ext_of_one`). -/
+@[paper GL26 "lem:triadjoint_iff_adjoint" "(left adjoints, uniqueness in all degrees)"]
+theorem commShift_eq_leftAdjointCommShift_of_isTrinatural_counit [inst : F.CommShift ℤ]
+    (hε : IsTrinatural (G ⋙ F) (𝟭 D) adj.counit.app) :
+    inst = adj.leftAdjointCommShift ℤ :=
+  Functor.CommShift.ext_of_one ((existsUnique_counitTransnatural adj).unique
+    (counitTransnatural_commShiftIso adj hε 1) (counitTransnatural_leftAdjointCommShift adj))
+
+/-- **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), "there is a similar statement for left
+adjoints", first sentence, for functors: a triangulated functor `G` has a left adjoint in `Cat`
+if and only if it has a left adjoint in `Triang`: a triangulated functor `F` and an adjunction
+`F ⊣ G` whose unit and counit are trinatural.  The categories lie in arbitrary universes; the
+statement in the 2-category `Triang` is `Triang.isRightAdjoint_iff`.
+
+Source statement: There is a similar statement for left adjoints. -/
+@[paper GL26 "lem:triadjoint_iff_adjoint" "(functors, left adjoints)"]
+theorem isRightAdjoint_iff_exists_isTrinatural :
+    G.IsRightAdjoint ↔
+      ∃ (F : C ⥤ D) (_ : F.CommShift ℤ) (adj : F ⊣ G), F.IsTriangulated ∧
+        IsTrinatural (𝟭 C) (F ⋙ G) adj.unit.app ∧ IsTrinatural (G ⋙ F) (𝟭 D) adj.counit.app := by
+  constructor
+  · intro _
+    obtain ⟨h1, -, h3, h4⟩ :=
+      isTriangulated_leftAdjoint_and_isTrinatural (Adjunction.ofIsRightAdjoint G)
+    exact ⟨_, (Adjunction.ofIsRightAdjoint G).leftAdjointCommShift ℤ, _, h1, h3, h4⟩
+  · rintro ⟨F, -, adj, -⟩
+    exact adj.isRightAdjoint
 
 end B10Left
 

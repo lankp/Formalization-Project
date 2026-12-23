@@ -60,6 +60,10 @@ nor AxiomMath has it.
   base change clauses, for `v` flat and locally of finite presentation), Propositions 9.12 (i),
   11.13 (i) and 13.11, which give the finite tor-dimension clauses of GL26 Lemmas 2.21, 2.23 and
   2.24 (`FourierMukai/Duality/TorLocus/`).
+* **Balmer–Dell'Ambrogio–Sanders**, *Grothendieck–Neeman duality and the Wirthmüller isomorphism*,
+  Lemma 2.6 (a): if the restriction of `F` to compact objects has a right adjoint, the right adjoint
+  of `F` preserves compact objects and restricts to it (`FourierMukai/CategoricalPreliminaries/CompactObjects.lean`,
+  Mathlib only); cited in [GL26, Lemma 2.5].
 * **Lank 2026c**, Proposition 1.4: for `s` separated étale, `Ls^*` is essentially dense.
 * **Stacks Project results not in AxiomMath for algebraic spaces**: Tag 068W (perfectness from
   the fibres), Tag 08J9 (tensor–hom), the tensor product of pseudo-coherent complexes on a

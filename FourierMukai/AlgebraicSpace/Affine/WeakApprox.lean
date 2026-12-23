@@ -3,7 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.AlgebraicSpace.Affine.Support
-import FourierMukai.Scheme.NeemanAffineSupport
+import FourierMukai.WeakApproximability.Affine.SupportedWeakApproximability
 import FourierMukai.WeakApproximability.SumUniverseTransport
 
 /-!
@@ -31,7 +31,7 @@ big fppf site over `S` whose underlying scheme `X_U` is affine, `R = Γ(X_U, �
   `D_{V(I)}(R) ≌ D_{qc,V(I)}(h_U)` induced by `Φ`.
 * `satisfiesPaperWA_dqcSupported` and the headline `exists_satisfiesPaperWA_dqcSupported`: weak
   approximability of `D_{qc,V(I)}(h_U)` for `I` finitely generated, transported from the module
-  model (`NeemanAffineSupport.satisfiesPaperWA_of_fg`) along that equivalence
+  model (`Affine.satisfiesPaperWA_of_fg`) along that equivalence
   (`SumUniverse.satisfiesPaperWA_iff_of_equivalence`).
 
 ## Assumptions
@@ -208,7 +208,7 @@ theorem satisfiesPaperWA_dqcSupported (hI : I.FG)
   have : e.inverse.IsTriangulated := e.toAdjunction.isTriangulated_rightAdjoint
   rw [← SumUniverse.satisfiesPaperWA_iff]
   exact (SumUniverse.satisfiesPaperWA_iff_of_equivalence e).1
-    ((SumUniverse.satisfiesPaperWA_iff _).2 (NeemanAffineSupport.satisfiesPaperWA_of_fg _ I hI))
+    ((SumUniverse.satisfiesPaperWA_iff _).2 (Affine.satisfiesPaperWA_of_fg _ I hI))
 
 end Comparison
 

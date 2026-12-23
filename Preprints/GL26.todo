@@ -210,3 +210,13 @@ cmp_rem_enhanced_anno_logvinenko	nothing to state	Remark C.5: the comparison wit
 cmp_rem_enhanced_tau_not_from_kernels	open	Remark C.5: the automorphism τ of Example-Claim C.4 is not induced by a morphism of kernels; after Example-Claim C.4 (third tier)
 cmp_rem_enhanced_theorem_12_3_independent	ready	Remark C.5 (e) for Theorem 12.3: RelativeFM.Spaces.Openness.image_derivedFibreSupport_cones_eq
 cmp_rem_enhanced_kernels_do_not_determine	open	Remark C.5: kernels do not determine units, counits or mates in Triang; after Example-Claim C.4 (third tier)
+lem_adj_in_trans_in_trans	ready	Lemma B.5 (1) in the 2-category Trans: RelativeFM.Trans.CatWithTranslation.isLeftAdjoint_iff
+lem_adj_in_trans_left_adjoints_in_trans	ready	Lemma B.5 (1) for left adjoints in the 2-category Trans: RelativeFM.Trans.CatWithTranslation.isRightAdjoint_iff
+lem_equiv_in_trans_in_trans	ready	Lemma B.5 (2) in the 2-category Trans: RelativeFM.Trans.CatWithTranslation.isEquivalence_iff_exists_transequivalence
+lem_triadjoint_iff_adjoint_iff	ready	Lemma B.10 (1), first sentence: RelativeFM.Triang.isLeftAdjoint_iff; needs TriangCat, its 2-category and IsAdjunctionInTriang, which are not in Defs.lean
+lem_triadjoint_iff_adjoint_in_triang	ready	Lemma B.10 (1): RelativeFM.Triang.isAdjunctionInTriang_rightAdjoint; needs TriangCat, its 2-category and IsAdjunctionInTriang, which are not in Defs.lean
+lem_triadjoint_iff_adjoint_in_triang_uniqueness	ready	Lemma B.10 (1): RelativeFM.Triang.eq_rightAdjoint_of_isAdjunctionInTriang; needs TriangCat, its 2-category and IsAdjunctionInTriang, which are not in Defs.lean
+lem_triadjoint_iff_adjoint_left_adjoints	ready	Lemma B.10 (1) for left adjoints: RelativeFM.Triang.isRightAdjoint_iff; needs TriangCat, its 2-category and IsAdjunctionInTriang, which are not in Defs.lean
+lem_triadjoint_iff_adjoint_left_adjoints_in_triang	ready	Lemma B.10 (1) for left adjoints: RelativeFM.Triang.isAdjunctionInTriang_leftAdjoint; needs TriangCat, its 2-category and IsAdjunctionInTriang, which are not in Defs.lean
+lem_triadjoint_iff_adjoint_left_adjoints_in_triang_uniqueness	ready	Lemma B.10 (1) for left adjoints: RelativeFM.Triang.eq_leftAdjoint_of_isAdjunctionInTriang; needs TriangCat, its 2-category and IsAdjunctionInTriang, which are not in Defs.lean
+lem_triequiv_iff_equiv_in_triang	ready	Lemma B.10 (2) in the 2-category Triang: RelativeFM.Triang.isEquivalence_iff_exists_triequivalence; needs TriangCat, its 2-category and IsAdjunctionInTriang, which are not in Defs.lean

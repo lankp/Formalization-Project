@@ -1,4 +1,4 @@
-import FourierMukai.Scheme.AffineSupportedBaseM1
+import FourierMukai.WeakApproximability.Affine.SupportedApproximation
 import Mathlib.Algebra.Homology.DerivedCategory.Linear
 
 /-!
@@ -16,7 +16,7 @@ open RelativeFM RelativeWeakApprox
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open ZeroObject
-open RelativeFM.SupportedAisleM6.Koszul
+open RelativeWeakApprox.Affine
 
 universe u
 
@@ -95,7 +95,7 @@ instance sourcePowerTorsion_isTriangulatedClosed₂
     have hz₁' : T.mor₁ ≫ ((a ^ n₁ • 𝟙 T.obj₂) ≫ β) = 0 := by
       simpa only [Linear.smul_comp, Linear.comp_smul, Category.assoc,
         Category.id_comp, Category.comp_id] using hz₁
-    obtain ⟨γ, hγ⟩ := NeemanFiniteSupportM4.exists_factor_through_triangle_obj₃
+    obtain ⟨γ, hγ⟩ := Affine.exists_factor_through_triangle_obj₃
       T hT ((a ^ n₁ • 𝟙 T.obj₂) ≫ β) hz₁'
     obtain ⟨n₃, hn₃, hz₃⟩ := h₃ F hF γ
     refine ⟨n₁ + n₃, Nat.add_pos_left hn₁ _, ?_⟩

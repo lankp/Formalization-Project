@@ -1,12 +1,13 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.TwoCategory.Transadjunction
-import Mathlib.CategoryTheory.Bicategory.Strict.Basic
-import Mathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
 import Mathlib.CategoryTheory.Bicategory.Adjunction.Cat
+import Mathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
 import Mathlib.CategoryTheory.Bicategory.InducedBicategory
+import Mathlib.CategoryTheory.Bicategory.Strict.Basic
 
 /-!
 # The 2-category `Trans` of categories with translation
@@ -46,6 +47,11 @@ This file formalizes, from
   for arbitrary endofunctors).
 * Lemma B.5(1) restated with adjunctions in `Trans`:
   `Trans.CatWithTranslation.existsUnique_isAdjunctionInTrans`.
+* **Lemma B.5** in the 2-category `Trans`: a 1-morphism `(F, ξ)` has a right (left) adjoint in
+  `Trans` if and only if `F` has one in `Cat` (`Trans.CatWithTranslation.isLeftAdjoint_iff`,
+  `Trans.CatWithTranslation.isRightAdjoint_iff`), and it is the 1-morphism of a
+  transequivalence if and only if `F` is an equivalence of categories
+  (`Trans.CatWithTranslation.isEquivalence_iff_exists_transequivalence`).
 
 * The 2-category of the statement of Lemma B.2, whose objects have an autoequivalence as
   translation (Definition B.1(1)): `Trans.CatWithTranslation`, with
@@ -568,6 +574,92 @@ theorem existsUnique_isAdjunctionInTrans :
   exact ⟨ζ, (key ζ).1 hζ, fun ζ' h => huniq ζ' ((key ζ').2 h)⟩
 
 end B4
+
+/-! ### Adjoints and equivalences in `Trans` (Lemma B.5) -/
+
+/-- The adjunction `F ⊣ G` of functors underlying an adjunction `(F, ξ) ⊣ (G, ζ)` in the
+2-category `Trans`. -/
+def Transadjunction.toCat {f : X ⟶ Y} {g : Y ⟶ X} (A : Transadjunction f g) :
+    f.hom.F ⊣ g.hom.F :=
+  Adjunction.ofCat (forget.mapAdjunction A)
+
+/-- **Lemma B.5(1)** (`lem:adj_in_trans`) in the 2-category `Trans`: a 1-morphism `(F, ξ)` of
+categories with translation has a right adjoint in `Trans` (Mathlib's
+`Bicategory.IsLeftAdjoint`) if and only if `F` has a right adjoint in `Cat`.
+
+Source statement: $F$ has a right adjoint in $\mathbf{Cat}$ if, and only if, it has a right
+adjoint in $\mathbf{Trans}$. -/
+@[paper GL26 "lem:adj_in_trans" "(in Trans)"]
+theorem isLeftAdjoint_iff (f : X ⟶ Y) :
+    f.hom.F.IsLeftAdjoint ↔ Bicategory.IsLeftAdjoint f := by
+  constructor
+  · intro _
+    obtain ⟨ζ, ⟨A, -, -⟩, -⟩ := existsUnique_isAdjunctionInTrans (T := X.toTransCat.T)
+      (T' := Y.toTransCat.T) (Adjunction.ofIsLeftAdjoint f.hom.F) f.hom.ξ
+    exact .mk A
+  · intro _
+    exact (Transadjunction.toCat (Bicategory.Adjunction.ofIsLeftAdjoint f)).isLeftAdjoint
+
+/-- **Lemma B.5(1)** (`lem:adj_in_trans`), for left adjoints, in the 2-category `Trans`: a
+1-morphism `(G, ζ)` of categories with translation has a left adjoint in `Trans` (Mathlib's
+`Bicategory.IsRightAdjoint`) if and only if `G` has a left adjoint in `Cat`.
+
+Source statement: There is a similar statement for left adjoints. -/
+@[paper GL26 "lem:adj_in_trans" "(left adjoints, in Trans)"]
+theorem isRightAdjoint_iff (g : Y ⟶ X) :
+    g.hom.F.IsRightAdjoint ↔ Bicategory.IsRightAdjoint g := by
+  constructor
+  · intro _
+    obtain ⟨ξ, hξ, -⟩ := existsUnique_isTransAdjunction_left (T := X.toTransCat.T)
+      (T' := Y.toTransCat.T) (Adjunction.ofIsRightAdjoint g.hom.F) g.hom.ξ
+    obtain ⟨A, -, -⟩ := (isAdjunctionInTrans_iff (homOf _ ξ) g _).2
+      ((Trans.isTransAdjunction_iff (Trans.Hom.of _ ξ) g.hom _).1 hξ)
+    exact .mk A
+  · intro _
+    exact (Transadjunction.toCat (Bicategory.Adjunction.ofIsRightAdjoint g)).isRightAdjoint
+
+/-- **Lemma B.5(2)** (`lem:equiv_in_trans`) in the 2-category `Trans`: a 1-morphism `(F, ξ)`
+of categories with translation is the 1-morphism of a transequivalence (Definition B.3(2)) if
+and only if `F` is an equivalence of categories.
+
+Source statement: $F$ is an equivalence in $\mathbf{Cat}$ if, and only if, it is an
+equivalence in $\mathbf{Trans}$. -/
+@[paper GL26 "lem:equiv_in_trans" "(in Trans)"]
+theorem isEquivalence_iff_exists_transequivalence (f : X ⟶ Y) :
+    f.hom.F.IsEquivalence ↔ ∃ e : Transequivalence X Y, e.hom = f := by
+  constructor
+  · intro _
+    let E := f.hom.F.asEquivalence
+    obtain ⟨ζ, ⟨A, hu, hc⟩, -⟩ := existsUnique_isAdjunctionInTrans (T := X.toTransCat.T)
+      (T' := Y.toTransCat.T) E.toAdjunction f.hom.ξ
+    have hu' : IsTransnatural (𝟙 X : X ⟶ X).hom.ξ (f ≫ homOf E.inverse ζ).hom.ξ
+        E.unitIso.hom := by
+      have h := A.unit.hom.transnat
+      rw [hu] at h
+      exact h
+    have hc' : IsTransnatural (homOf E.inverse ζ ≫ f).hom.ξ (𝟙 Y : Y ⟶ Y).hom.ξ
+        E.counitIso.hom := by
+      have h := A.counit.hom.transnat
+      rw [hc] at h
+      exact h
+    have e₁ : (InducedBicategory.isoMk (Trans.isoMk E.unitIso hu')).hom = A.unit :=
+      InducedBicategory.hom₂_ext (Trans.Hom₂.ext hu.symm)
+    have e₂ : (InducedBicategory.isoMk (Trans.isoMk E.counitIso hc')).hom = A.counit :=
+      InducedBicategory.hom₂_ext (Trans.Hom₂.ext hc.symm)
+    exact ⟨{ hom := f
+             inv := homOf E.inverse ζ
+             unit := InducedBicategory.isoMk (Trans.isoMk E.unitIso hu')
+             counit := InducedBicategory.isoMk (Trans.isoMk E.counitIso hc')
+             left_triangle := Iso.ext ((congrArg₂ leftZigzag e₁ e₂).trans A.left_triangle) },
+      rfl⟩
+  · rintro ⟨e, rfl⟩
+    exact (CategoryTheory.Equivalence.mk e.hom.hom.F e.inv.hom.F
+      ⟨e.unit.hom.hom.τ, e.unit.inv.hom.τ,
+        congrArg (fun k ↦ k.hom.τ) e.unit.hom_inv_id,
+        congrArg (fun k ↦ k.hom.τ) e.unit.inv_hom_id⟩
+      ⟨e.counit.hom.hom.τ, e.counit.inv.hom.τ,
+        congrArg (fun k ↦ k.hom.τ) e.counit.hom_inv_id,
+        congrArg (fun k ↦ k.hom.τ) e.counit.inv_hom_id⟩).isEquivalence_functor
 
 /-- Non-vacuity: every category, with the identity as translation, is a category with
 translation. -/

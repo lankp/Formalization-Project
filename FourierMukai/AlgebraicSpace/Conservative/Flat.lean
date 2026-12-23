@@ -2,6 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulePullbackFaithfullyFlat
 import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
 import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
 import FourierMukai.Statements.Notions
@@ -28,16 +29,16 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Proof
 
-The proof is stalkwise.  For flat `f`, `f^*` on modules is exact
+For flat `f`, `f^*` on modules is exact
 (`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`), so `Lf^*` is the
 functor `f^*` induces on derived categories (the argument of AxiomMath's
 `smallEtaleDerivedModulePullbackIsoEtale`, at a flat `f`) and `Hʲ(Lf^*E) ≅ f^*Hʲ(E)`
 (`homologyPullIsoOfIsFlat`; this is AxiomMath's `homologyDerivedPullbackIsoOfIsFlat`, whose module
-is outside the import closure, reproduced from the input).  For quasi-coherent `F`, `Supp(f^*F) =
-|f|⁻¹ Supp(F)` (`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`), so `f^*F ≅ 0`
-and `|f|` surjective give `Supp F = ∅`, i.e. `F ≅ 0` (Stacks 04K5,
-`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`).  An object of `D(𝒪_X)` with vanishing
-cohomology is zero.
+is outside the import closure, reproduced from the input).  It remains to see that `f^*F ≅ 0`
+implies `F ≅ 0` for `F` quasi-coherent (`isZero_of_isZero_modulePullback`).  Étale presentations of
+`X` and of `Y ×_X U` reduce this to a faithfully flat morphism of schemes
+(`FourierMukai/ForStacks/AlgebraicGeometry/Spaces/ModulePullbackFaithfullyFlat.lean`), where it is
+[GW20, Proposition 14.11].  An object of `D(𝒪_X)` with vanishing cohomology is zero.
 
 Here "faithfully flat" is "flat and surjective" (Stacks 03ME, 03MK, AxiomMath's `IsFlat` and
 `IsSurjective`), so (4) ⇒ (1) of Lemma 2.15 is Lemma 2.14 itself.  (1) ⇒ (2) is trivial;
@@ -56,10 +57,8 @@ AxiomMath's `isSmooth_id` and surjective since `|𝟙 X| = id`; (3) ⇒ (4) is "
 
 ## Assumptions
 
-The tagged AxiomMath input `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero` nothing
-else.  The AxiomMath theorems used are
+Nothing is assumed.  The AxiomMath theorems used are
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
-`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
 `AlgebraicGeometry.Space.isFlat_of_isSmooth` and, for
 `isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`,
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`.
@@ -146,17 +145,26 @@ theorem isZero_of_isZero_homology {X : AlgebraicSpaces B S hS} (E : D B S hS X)
     exact ⟨⟨0, (h n).eq_of_src _ _, (h n).eq_of_src _ _⟩⟩
   rw [IsZero.iff_id_eq_zero, ← IsIso.inv_hom_id (0 : E ⟶ E), comp_zero]
 
-/-- **Faithfully flat pullback of quasi-coherent modules detects zero**: for `f` flat and
-surjective and `F` quasi-coherent, `f^*F ≅ 0` implies `F ≅ 0`. -/
+/-- **Faithfully flat pullback of quasi-coherent modules detects zero**: for `f : Y ⟶ X` flat and
+surjective and `F` quasi-coherent, `f^*F ≅ 0` implies `F ≅ 0`.
+
+Let `s : U ⟶ X` be an étale presentation from a scheme, `f'` and `s'` the projections of `Y ×_X U`
+to `U` and `Y`, and `t : W ⟶ Y ×_X U` an étale presentation from a scheme.  Then
+`t^*(f')^*s^*F ≅ t^*(s')^*f^*F = 0`, and `f' ∘ t` is a faithfully flat morphism of schemes, so
+`s^*F = 0` ([GW20, Proposition 14.11],
+`Scheme.Modules.isZero_of_isZero_pullback_of_flat_of_surjective`).  As `s` is an étale presentation,
+`F = 0` (Stacks 07TY, `isZero_restrictToChart_iff`). -/
 theorem isZero_of_isZero_modulePullback {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsFlatHom f) (hs : IsSurjective B S hS f.hom) (F : Space.Modules.{u, u} B S hS X.1 X.2)
     (hF : F.IsQuasicoherentOnSite) (h : IsZero ((modulePullback B S hS f).obj F)) : IsZero F := by
-  refine ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) X F).1 ?_
-  have h₁ := ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) Y _).2 h
-  rw [AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat B S hS f hf F hF] at h₁
-  exact Set.eq_empty_of_forall_notMem fun x hx => by
-    obtain ⟨y, rfl⟩ := hs x
-    exact (Set.eq_empty_iff_forall_notMem.1 h₁) y hx
+  obtain ⟨U, W, g, hU, hW, hgf, hgs, hg⟩ :=
+    exists_smallEtale_charts_of_isFlat_of_isSurjective f hf hs
+  refine (isZero_restrictToChart_iff X U hU F hF).1
+    (Scheme.Modules.isZero_of_isZero_pullback_of_flat_of_surjective
+      ((BigFppfOver.toScheme B S hS).map g) _ ?_)
+  exact ((isZero_restrictToChart_iff Y W hW _
+    (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f F hF)).2 h).of_iso
+    (restrictToChartBaseChangeIso B S hS f F hF U W g hg)
 
 /-- **Lemma 2.15, last clause** (`lem:zero_object_via_covers`): for `f : Y ⟶ X` faithfully
 flat (flat and surjective) and `E ∈ D(𝒪_X)` with `Hʲ(E)` quasi-coherent, `Hʲ(Lf^*E) ≅ 0`

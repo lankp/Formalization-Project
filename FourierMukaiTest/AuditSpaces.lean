@@ -347,12 +347,12 @@ open RelativeFM.Spaces
 #print axioms CochainComplex.DerivedTensor.comparison_commShift_left_of_iso
 #print axioms CochainComplex.DerivedTensor.comparison_commShift_right_of_iso
 #print axioms RelativeFM.Spaces.Points.exists_isClosedPt_mem_closure
--- Neeman's weak approximability in the affine and scheme models of `FourierMukai/Scheme/`
-#print axioms RelativeFM.KoszulInputs.scalarConeData_isSupported
-#print axioms RelativeFM.KoszulInputs.scalarConeData_le_zero
-#print axioms RelativeFM.KoszulInputs.idealSupportedCoproductInput
-#print axioms RelativeFM.KoszulInputs.idealSupportedCompactnessInput
-#print axioms RelativeFM.RegularCompact.ringObject_isCompactAb
+-- Weak approximability of `D_{V(I)}(A)` (`FourierMukai/WeakApproximability/Affine/`)
+#print axioms RelativeWeakApprox.Affine.isSupported_scalarConeData
+#print axioms RelativeWeakApprox.Affine.scalarConeData_le_zero
+#print axioms RelativeFM.isClosedUnderColimitsOfShape_coreflective
+#print axioms RelativeWeakApprox.Affine.preservesColimitsOfShape_ι_derivedPowerTorsionProperty
+#print axioms RelativeWeakApprox.Affine.isCompactAb_ringObject
 -- The derived category of a ring (`FourierMukai/WeakApproximability/Affine/`)
 #print axioms RelativeWeakApprox.Affine.isPaperGenerator_singleFunctor_regularModule
 #print axioms RelativeWeakApprox.Affine.singleFunctor_regularModule_mem_le_zero
@@ -368,15 +368,13 @@ open RelativeFM.Spaces
 #print axioms RelativeWeakApprox.Affine.paperWeakApproximationData
 #print axioms RelativeWeakApprox.Affine.satisfiesPaperWA_derivedCategory
 #print axioms RelativeWeakApprox.Affine.inPreferredClass_tStructure
-#print axioms RelativeFM.PrincipalH0CoverM1.exists_epi_homologyMap_singleFree
-#print axioms RelativeFM.KoszulFiniteInputs.IsScalarCone.swap
-#print axioms RelativeFM.KoszulFiniteInputs.koszulList_power_coprod
-#print axioms RelativeFM.KoszulFiniteInputs.koszulList_detects_zero
-#print axioms RelativeFM.FiniteKoszulM1.koszulPowerCoprodInput
-#print axioms RelativeFM.StacksInterface.koszulDetectionInput
-#print axioms RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported
-#print axioms RelativeFM.NeemanAffineSupport.satisfiesPaperWA_idealSupported
-#print axioms RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg
+#print axioms RelativeWeakApprox.Affine.exists_epi_homologyMap_singleFree
+#print axioms RelativeWeakApprox.Affine.IsScalarCone.swap
+#print axioms RelativeWeakApprox.Affine.koszulList_power_coprod
+#print axioms RelativeWeakApprox.Affine.koszulList_detects_zero
+#print axioms RelativeWeakApprox.Affine.satisfiesPaperWA_idealSupported_of_isCompactAb
+#print axioms RelativeWeakApprox.Affine.satisfiesPaperWA_idealSupported
+#print axioms RelativeWeakApprox.Affine.satisfiesPaperWA_of_fg
 -- `D_QCoh(𝒪_X)` at the spelling `X.Modules` (`FourierMukai/ForStacks/AlgebraicGeometry/`)
 #print axioms Stacks.AlgebraicGeometry.QuasicoherentWeakSerre.isTriangulated_derivedCategoryB_modules
 #print axioms Stacks.AlgebraicGeometry.QuasicoherentWeakSerre.isClosedUnderIsomorphisms_derivedCategoryB_modules
@@ -389,9 +387,9 @@ open RelativeFM.Spaces
 #print axioms Dualizing.derivedPowerTorsionProperty_congr
 #print axioms Dualizing.derivedPowerTorsionProperty_sup_iff
 #print axioms Dualizing.isStableUnderRetracts_derivedPowerTorsionProperty
-#print axioms RelativeFM.Recollement.AssemblyM6.hasInducedTStructure_derivedPowerTorsionProperty
-#print axioms RelativeFM.SupportedAisleM6.coreflective_ι_derivedPowerTorsionProperty
-#print axioms RelativeFM.SupportedAisleM6.Koszul.derivedPowerTorsionProperty_of_isZero_extendScalars
+#print axioms RelativeWeakApprox.Affine.hasInducedTStructure_derivedPowerTorsionProperty
+#print axioms RelativeWeakApprox.Affine.coreflective_ι_derivedPowerTorsionProperty
+#print axioms RelativeWeakApprox.Affine.derivedPowerTorsionProperty_of_isZero_extendScalars
 -- Transport of span transforms (`FourierMukai/IntegralTransform/Transport.lean`)
 #print axioms RelativeFM.Spaces.pullEquivOfIsIso
 #print axioms RelativeFM.Spaces.instIsIsoUnitPullPushAdj
@@ -437,3 +435,44 @@ open RelativeFM.Spaces
 -- adjoints of the inclusion of the kernel of an exact functor
 #print axioms CategoryTheory.Adjunction.isLeftAdjoint_of_essImage_eq_kernel
 #print axioms CategoryTheory.Adjunction.isLeftAdjoint_of_essImage_eq_kernel_of_adjunction
+-- `FourierMukai/WeakApproximability/Affine/FiniteKoszul.lean`
+#print axioms RelativeWeakApprox.Affine.exists_koszulList_factorization
+#print axioms RelativeWeakApprox.Affine.koszulListData
+#print axioms RelativeWeakApprox.Affine.scalarConeData_obj_supportedIdeal
+-- `FourierMukai/WeakApproximability/Affine/Koszul.lean`
+#print axioms RelativeWeakApprox.Affine.isSupported_koszulConeData_obj
+#print axioms RelativeWeakApprox.Affine.koszulConeData_obj_mem_le_zero
+#print axioms RelativeWeakApprox.Affine.extendScalars_map_regularMultiplication
+#print axioms RelativeWeakApprox.Affine.isIso_mapDerivedCategory_derivedMultiplication
+#print axioms RelativeWeakApprox.Affine.isIso_smul_id_of_isUnit
+#print axioms RelativeWeakApprox.Affine.supportedGenerator_mem_le_zero
+#print axioms RelativeWeakApprox.Affine.perf_supportedGenerator_obj
+-- `FourierMukai/WeakApproximability/Affine/KoszulGeneration.lean`
+#print axioms RelativeWeakApprox.Affine.coprod_of_isScalarCone_pow
+-- `FourierMukai/WeakApproximability/Affine/ModuleDerivedCategory.lean`
+#print axioms RelativeWeakApprox.Affine.ringObjectEquivIso
+-- `FourierMukai/WeakApproximability/Affine/StandardAisleGeneration.lean`
+#print axioms RelativeWeakApprox.coprod_shiftTail_le
+-- `FourierMukai/WeakApproximability/Affine/SupportedApproximation.lean`
+#print axioms RelativeWeakApprox.Affine.koszulConeData_pow_mem_triangEnvelope
+#print axioms RelativeWeakApprox.Affine.derivedMultiplication_comp
+#print axioms RelativeWeakApprox.Affine.isCompactAb_supportedGenerator
+#print axioms RelativeWeakApprox.Affine.isPaperGenerator_supportedGenerator
+#print axioms RelativeWeakApprox.Affine.koszulConeData_pow_mem_coprod_interval
+#print axioms RelativeWeakApprox.Affine.derivedCoproductSingleFreeIso
+#print axioms RelativeWeakApprox.Affine.derivedCoproductSingleFreeIso_injection
+#print axioms RelativeWeakApprox.Affine.derivedFreeCoproductData
+#print axioms RelativeWeakApprox.Affine.idealSupportedH0Cover_supportedGenerator
+#print axioms RelativeWeakApprox.Affine.shiftInterval_inverseImage
+#print axioms RelativeWeakApprox.Affine.supported_coprod_preimage_of_ambient
+-- `FourierMukai/WeakApproximability/Affine/SupportedTStructure.lean`
+#print axioms RelativeWeakApprox.Affine.cone_mem_standard_le_neg_one_of_epi
+#print axioms RelativeWeakApprox.Affine.exists_factor_through_triangle_obj₃
+#print axioms RelativeWeakApprox.Affine.exists_supported_triangle_of_h0_epi
+#print axioms RelativeWeakApprox.Affine.powerTorsionStandardTStructure
+-- `FourierMukai/WeakApproximability/Affine/SupportedWeakApproximability.lean`
+#print axioms RelativeWeakApprox.Affine.idealSupportedH0Cover_koszulListData
+#print axioms RelativeWeakApprox.Affine.isCompactAb_koszulListData_unitExponents
+#print axioms RelativeWeakApprox.Affine.isZero_idealSupported_of_ambient_detection
+#print axioms RelativeWeakApprox.Affine.principalSupportedPaperData
+#print axioms RelativeWeakApprox.Affine.satisfiesPaperWA_principalSupported

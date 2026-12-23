@@ -775,6 +775,14 @@ theorem lem_triadjoint_iff_adjoint_left_adjoints_translation_isomorphism :
   RelativeFM.counitTransnatural_leftAdjointCommShift
     (C := C) (D := D) (F := F) (G := G) (adj := adj)
 
+/-- **Lemma B.10(1)**, by `RelativeFM.isRightAdjoint_iff_exists_isTrinatural`. -/
+theorem lem_triadjoint_iff_adjoint_functors_left_adjoints :
+    G.IsRightAdjoint ↔
+      ∃ (F : C ⥤ D) (_ : F.CommShift ℤ) (adj : F ⊣ G), F.IsTriangulated ∧
+        IsTrinatural (𝟭 C) (F ⋙ G) adj.unit.app ∧ IsTrinatural (G ⋙ F) (𝟭 D) adj.counit.app :=
+  RelativeFM.isRightAdjoint_iff_exists_isTrinatural
+    (C := C) (D := D) (G := G)
+
 end
 
 section
@@ -789,6 +797,14 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
 variable [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
   [Pretriangulated D]
 variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [F.CommShift ℤ] [F.IsTriangulated]
+
+/-- **Lemma B.10(1)**, by `RelativeFM.isLeftAdjoint_iff_exists_isTrinatural`. -/
+theorem lem_triadjoint_iff_adjoint_functors :
+    F.IsLeftAdjoint ↔
+      ∃ (G : D ⥤ C) (_ : G.CommShift ℤ) (adj : F ⊣ G), G.IsTriangulated ∧
+        IsTrinatural (𝟭 C) (F ⋙ G) adj.unit.app ∧ IsTrinatural (G ⋙ F) (𝟭 D) adj.counit.app :=
+  RelativeFM.isLeftAdjoint_iff_exists_isTrinatural
+    (C := C) (D := D) (F := F)
 
 /-- **Lemma B.10(2)**, by `RelativeFM.isEquivalence_iff_exists_isTrinatural`. -/
 theorem lem_triequiv_iff_equiv :

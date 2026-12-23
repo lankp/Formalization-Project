@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
+import Mathlib.CategoryTheory.Monad.Limits
+import Mathlib.CategoryTheory.ObjectProperty.ColimitsOfShape
 import FourierMukai.CategoricalPreliminaries.Triangulated
 
 /-!
@@ -34,6 +36,8 @@ assumption on the index type is needed.
 * `RelativeFM.isIso_app_coproduct`
 * `RelativeFM.isIso_of_isIso_sigmaMap`
 * `RelativeFM.NatTrans.isIso_app_of_isIso_coproduct`
+* `RelativeFM.isClosedUnderColimitsOfShape_coreflective`: a coreflective full subcategory is closed
+  under the colimits of the ambient category.
 -/
 
 @[expose] public section
@@ -232,5 +236,29 @@ lemma isIso_app_coprod (η : Trinatural F G) {I : Type w} (A : I → C)
   exact isIso_app_coproduct η.toNatTrans A
 
 end Trinatural
+
+end RelativeFM
+
+namespace RelativeFM
+
+open CategoryTheory CategoryTheory.Limits
+
+universe w v u
+
+/-- A coreflective full subcategory is closed under the colimits that exist in the ambient
+category. -/
+theorem isClosedUnderColimitsOfShape_coreflective
+    {C : Type u} [Category.{v} C] (P : ObjectProperty C)
+    [P.IsClosedUnderIsomorphisms] [Coreflective P.ι]
+    (J : Type w) [Category.{w} J] :
+    P.IsClosedUnderColimitsOfShape J where
+  colimitsOfShape_le := by
+    rintro X ⟨p⟩
+    let D := P.lift p.diag p.prop_diag_obj
+    let : HasColimit (D ⋙ P.ι) := p.hasColimit
+    let : HasColimit D := hasColimit_of_coreflective D P.ι
+    exact P.prop_of_iso (IsColimit.coconePointUniqueUpToIso
+      (isColimitOfPreserves P.ι (colimit.isColimit D)) p.isColimit)
+      (colimit D).property
 
 end RelativeFM

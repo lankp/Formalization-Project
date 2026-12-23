@@ -50,6 +50,9 @@ moved there from `FourierMukaiSpaces.lean` in wave A; each must report only `pro
 #print axioms RelativeFM.Spaces.Reflexive.isDerivedReflexive_zero
 #print axioms RelativeFM.Spaces.Reflexive.tfae_isDerivedReflexive_pull_hypotheses_satisfiable
 #print axioms RelativeFM.Spaces.Conservative.homologyPullIsoOfIsFlat
+#print axioms AlgebraicGeometry.Scheme.Modules.isZero_of_isZero_pullback_of_flat_of_surjective
+#print axioms AlgebraicGeometry.Space.isZero_restrictToChart_iff
+#print axioms AlgebraicGeometry.Space.exists_smallEtale_charts_of_isFlat_of_isSurjective
 #print axioms RelativeFM.Spaces.Conservative.isZero_of_isZero_modulePullback
 #print axioms RelativeFM.Spaces.Conservative.isZero_of_isZero_pull_of_isFlat_of_isSurjective
 #print axioms RelativeFM.Spaces.Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective
@@ -107,7 +110,12 @@ moved there from `FourierMukaiSpaces.lean` in wave A; each must report only `pro
   RelativeFM.Spaces.BoxGeneration.isCompactGeneratorQc_boxObj_of_factorization_nonVacuity
 #print axioms RelativeFM.Spaces.BoxGeneration.isZero_of_orthogonal_box_unit_iff_nonVacuity
 #print axioms RelativeFM.Spaces.Perfectness.isAffineHom_representative
-#print axioms RelativeFM.Spaces.Perfectness.dbqc_push_of_isAffineHom
+#print axioms DerivedCategory.exists_iso_biproduct_single_sigma_of_isField
+#print axioms
+  AlgebraicGeometry.Space.exists_iso_biproduct_single_sigma_structureModule_of_isField
+#print axioms
+  AlgebraicGeometry.Space.prop_obj_of_forall_prop_obj_single_sigma_structureModule_of_isField
+#print axioms RelativeFM.Spaces.Perfectness.dbqc_push_singleFunctor_obj_of_isAffineHom
 #print axioms RelativeFM.Spaces.Perfectness.isLE_of_isLE_push
 #print axioms RelativeFM.Spaces.Perfectness.isGE_of_isGE_push
 #print axioms RelativeFM.Spaces.Perfectness.dbqc_of_dbqc_push
@@ -1251,9 +1259,11 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.SpacesVerified.Duality.exists_affine_surjective_chart
 #print axioms RelativeFM.SpacesVerified.Duality.exists_noetherian_chart
 #print axioms RelativeFM.SpacesVerified.Duality.nonempty_compactification_p_comp_j
-#print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_pull_chart_upperShriek
+#print axioms RelativeFM.SpacesVerified.Duality.exists_compactification_dplusCoh_upperShriek_upperShriek
+#print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_upperShriek_obj_of_isAffine
 #print axioms RelativeFM.SpacesVerified.Duality.dplusCoh_upperShriek_obj
-#print axioms RelativeFM.Spaces.Reflexive.sheafHomStructureObjIso
+#print axioms RelativeFM.Spaces.Reflexive.homEquivUpperTimesShift
+#print axioms RelativeFM.Spaces.Reflexive.exists_isLE_upperTimes_obj
 #print axioms RelativeFM.Spaces.Reflexive.isRelativelyPerfect_structureObj_of_isFlatHom
 #print axioms RelativeFM.Spaces.Reflexive.dbCoh_upperShriek_structureQcObj_of_isFlatHom
 #print axioms RelativeFM.Spaces.Reflexive.dbCoh_upperShriek_structureQcObj_of_isFlatHom_hypotheses_satisfiable

@@ -4,9 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.KProjective
-import FourierMukai.Scheme.AisleGenDerivedCoproduct
-import FourierMukai.Scheme.AisleGenRingAisle
+import FourierMukai.WeakApproximability.Affine.CoprodOfComplexes
 import FourierMukai.WeakApproximability.Affine.ModuleDerivedCategory
+import FourierMukai.WeakApproximability.Affine.StandardAisleGeneration
 import StacksFrontier.Algebra.Homology.StupidTruncationLE
 
 /-!
@@ -35,7 +35,7 @@ universe of the coproducts of the envelope (see
 
 namespace RelativeWeakApprox.Affine
 
-open RelativeFM RelativeFM.AisleGeneration.Ring
+open RelativeFM
 open CategoryTheory Limits Pretriangulated
 
 universe u
@@ -84,7 +84,7 @@ theorem exists_approximation_triangle (F : DerivedCategory (ModuleCat.{u} A))
     have hK (j : I) : Coprod (shiftInterval (G) (-1) 1)
         (DerivedCategory.Q.obj (K j)) := by
       exact single_regular_zero_mem
-    have hcop := @RelativeFM.AisleGeneration.DerivedCoproduct.coprod_Q_coproductComplex
+    have hcop := @RelativeWeakApprox.Affine.coprod_Q_coproductComplex
       (ModuleCat.{u} A) _ _ _ I _ _ (shiftInterval (G) (-1) 1) K hKproj hK
     let cc := colimit.cocone (Discrete.functor R)
     have hcc : IsColimit cc := colimit.isColimit _

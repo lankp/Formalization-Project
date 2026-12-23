@@ -112,6 +112,100 @@ lemma conjugateEquiv_associator_inv {A : Type u₁} {B : Type u₂} {C : Type u�
   rw [← cancel_epi (Functor.associator _ _ _).hom, h]
   simp
 
+section Pasting
+
+variable {A : Type u₁} {B : Type u₂} {C : Type u₃} {D : Type u₄}
+  [Category.{v₁} A] [Category.{v₂} B] [Category.{v₃} C] [Category.{v₄} D]
+  {L₁ : A ⥤ B} {R₁ : B ⥤ A} {K : B ⥤ C} {K' : C ⥤ B} {L₂ : C ⥤ D} {R₂ : D ⥤ C}
+  {M : A ⥤ C} {M' : C ⥤ A} {N : B ⥤ D} {N' : D ⥤ B}
+  (a₁ : L₁ ⊣ R₁) (k : K ⊣ K') (a₂ : L₂ ⊣ R₂) (m : M ⊣ M') (n : N ⊣ N')
+
+/-- The right mate of the identity of `L₁ ⋙ K`, with respect to `L₁ ⊣ R₁` and
+`L₁ ⋙ K ⊣ K' ⋙ R₁`, is `R₁ η` for the unit `η` of `K ⊣ K'`. -/
+lemma mateEquiv_comp_unit_app (x : B) :
+    (mateEquiv a₁ (a₁.comp k) (TwoSquare.mk (𝟭 A) L₁ (L₁ ⋙ K) K (𝟙 _))).app x =
+      R₁.map (k.unit.app x) := by
+  have h : a₁.unit.app (R₁.obj x) ≫ R₁.map (k.unit.app (L₁.obj (R₁.obj x)) ≫
+      K'.map (K.map (a₁.counit.app x))) = R₁.map (k.unit.app x) := by
+    rw [k.unit_naturality, Functor.map_comp, a₁.right_triangle_components_assoc]
+    rfl
+  rw [Functor.map_comp] at h
+  simpa using h
+
+/-- The right mate of `α : M ⟶ L₁ ⋙ K` with respect to `L₁ ⊣ R₁` and `M ⊣ M'` is `R₁ η`, for the
+unit `η` of `K ⊣ K'`, followed by the conjugate of `α`. -/
+lemma mateEquiv_app_eq_unit_comp (α : M ⟶ L₁ ⋙ K) (x : B) :
+    (mateEquiv a₁ m (TwoSquare.mk (𝟭 A) L₁ M K α)).app x =
+      R₁.map (k.unit.app x) ≫ (conjugateEquiv (a₁.comp k) m α).app (K.obj x) := by
+  have h := congr_app (mateEquiv_conjugateEquiv_vcomp a₁ (a₁.comp k) m
+    (TwoSquare.mk (𝟭 A) L₁ (L₁ ⋙ K) K (𝟙 _)) α) x
+  have e : (TwoSquare.mk (𝟭 A) L₁ (L₁ ⋙ K) K (𝟙 _)).whiskerRight α =
+      TwoSquare.mk (𝟭 A) L₁ M K α := by
+    ext; simp [TwoSquare.whiskerRight]
+  rw [e] at h
+  refine h.trans ?_
+  rw [← mateEquiv_comp_unit_app a₁ k x]
+  rfl
+
+/-- The right mate of `β : K ⋙ L₂ ⟶ N` with respect to `N ⊣ N'` and `L₂ ⊣ R₂` is the conjugate of
+`β` followed by `ε R₂`, for the counit `ε` of `K ⊣ K'`. -/
+lemma mateEquiv_app_eq_comp_counit (β : K ⋙ L₂ ⟶ N) (y : D) :
+    (mateEquiv n a₂ (TwoSquare.mk K N L₂ (𝟭 D) β)).app y =
+      K.map ((conjugateEquiv n (k.comp a₂) β).app y) ≫ k.counit.app (R₂.obj y) := by
+  simp
+
+/-- For `ξl : N' ⟶ R₂ ⋙ K'` and `ξr : K' ⋙ R₁ ⟶ M'`, the pasting of `R₁ η`, `ξr`, `ξl` and `ε R₂`,
+for the unit `η` and the counit `ε` of `K ⊣ K'`, is the pasting of `ξl` and `ξr`: the central
+2-cell made of `η` and `ε` is the identity by the triangle identity. -/
+lemma map_unit_comp_app_comp_map_counit (ξl : N' ⟶ R₂ ⋙ K') (ξr : K' ⋙ R₁ ⟶ M') (y : D) :
+    R₁.map (k.unit.app (N'.obj y)) ≫ ξr.app (K.obj (N'.obj y)) ≫
+        M'.map (K.map (ξl.app y) ≫ k.counit.app (R₂.obj y)) =
+      R₁.map (ξl.app y) ≫ ξr.app (R₂.obj y) := by
+  -- the central 2-cell, made of the unit and the counit of `K ⊣ K'`
+  have hc : R₁.map (k.unit.app (K'.obj (R₂.obj y)) ≫ K'.map (k.counit.app (R₂.obj y))) = 𝟙 _ := by
+    rw [k.right_triangle_components]
+    exact R₁.map_id _
+  have hξ : ξr.app (K.obj (N'.obj y)) ≫ M'.map (K.map (ξl.app y) ≫ k.counit.app (R₂.obj y)) =
+      R₁.map (K'.map (K.map (ξl.app y))) ≫ R₁.map (K'.map (k.counit.app (R₂.obj y))) ≫
+        ξr.app (R₂.obj y) := by
+    rw [← ξr.naturality, Functor.comp_map, Functor.map_comp, Functor.map_comp, Category.assoc]
+    rfl
+  have hη : R₁.map (k.unit.app (N'.obj y)) ≫ R₁.map (K'.map (K.map (ξl.app y))) =
+      R₁.map (ξl.app y) ≫ R₁.map (k.unit.app (K'.obj (R₂.obj y))) := by
+    rw [← Functor.map_comp, ← Functor.map_comp]
+    exact congrArg R₁.map (k.unit.naturality (ξl.app y)).symm
+  refine (congrArg (R₁.map (k.unit.app (N'.obj y)) ≫ ·) hξ).trans ?_
+  rw [reassoc_of% hη, ← Functor.map_comp_assoc R₁ (k.unit.app _), hc, Category.id_comp]
+
+/-- The conjugate of the pasting of `α : M ⟶ L₁ ⋙ K` and `β : K ⋙ L₂ ⟶ N` along `K` is the
+pasting of their conjugates along the right adjoint `K'` of `K`.  The right mate of the pasting is
+the pasting of the right mates (`mateEquiv_hcomp`, Lemma 7.8), in which the unit and the counit
+of `K ⊣ K'` occur; they cancel by the triangle identity (`map_unit_comp_app_comp_map_counit`). -/
+theorem conjugateEquiv_whiskerRight_comp_whiskerLeft (α : M ⟶ L₁ ⋙ K) (β : K ⋙ L₂ ⟶ N) :
+    conjugateEquiv (a₁.comp n) (m.comp a₂)
+        (whiskerRight α L₂ ≫ (associator _ _ _).hom ≫ whiskerLeft L₁ β) =
+      whiskerRight (conjugateEquiv n (k.comp a₂) β) R₁ ≫ (associator _ _ _).hom ≫
+        whiskerLeft R₂ (conjugateEquiv (a₁.comp k) m α) := by
+  ext y
+  have h := congr_app (mateEquiv_hcomp a₁ m n a₂ (TwoSquare.mk (𝟭 A) L₁ M K α)
+    (TwoSquare.mk K N L₂ (𝟭 D) β)) y
+  have hr : ((TwoSquare.hComp (mateEquiv n a₂ (TwoSquare.mk K N L₂ (𝟭 D) β))
+      (mateEquiv a₁ m (TwoSquare.mk (𝟭 A) L₁ M K α))) : _ ⟶ _).app y =
+      (mateEquiv a₁ m (TwoSquare.mk (𝟭 A) L₁ M K α)).app (N'.obj y) ≫
+        M'.map ((mateEquiv n a₂ (TwoSquare.mk K N L₂ (𝟭 D) β)).app y) := by
+    simp [TwoSquare.hComp]
+  rw [hr, mateEquiv_app_eq_unit_comp a₁ k m, mateEquiv_app_eq_comp_counit k a₂ n] at h
+  have hl : (conjugateEquiv (a₁.comp n) (m.comp a₂)
+      (whiskerRight α L₂ ≫ (associator _ _ _).hom ≫ whiskerLeft L₁ β)).app y =
+      (mateEquiv (a₁.comp n) (m.comp a₂) (TwoSquare.vComp (TwoSquare.mk (𝟭 A) L₁ M K α)
+        (TwoSquare.mk K N L₂ (𝟭 D) β))).app y := by
+    simp [TwoSquare.vComp]
+  rw [hl, h, Category.assoc]
+  refine (map_unit_comp_app_comp_map_counit k _ _ y).trans ?_
+  simp
+
+end Pasting
+
 namespace PullPushData
 
 variable {S : Type u} [Category.{v} S] (P : PullPushData.{v, u, v₁, u₁} S)
@@ -414,9 +508,11 @@ With right adjoints `Rf_* ⊣ f^×`, `Rf'_* ⊣ (f')^×`, `Rf''_* ⊣ (f'')^×`,
 of the outer rectangle is, under `R(g' ≫ g)_* ≅ Rg_*Rg'_*` and `R(h' ≫ h)_* ≅ Rh_*Rh'_*`, the
 composite `(ξ_r Rh'_*) ∘ (Rg_* ξ_l)`.
 
-Proof: `ξ` is the conjugate of `θ` (Definition 7.14); conjugate the formula of 7.17(1) factor by
-factor (Mathlib `conjugateEquiv_comp`, `conjugateEquiv_whiskerLeft`, `conjugateEquiv_whiskerRight`,
-`conjugateEquiv_associator_hom`), using `conj_comp` for the two pseudofunctoriality factors. -/
+Proof: `ξ` is the conjugate of `θ` (Definition 7.14).  By (1), `θ` of the rectangle is the pasting
+of `θ_r` and `θ_l`.  Taking mates, `ξ` of the rectangle is a pasting of `ξ_r` and `ξ_l` with the
+unit and the counit of `Rf'_* ⊣ (f')^×`, whose central 2-cell is the identity by the triangle
+identity (`conjugateEquiv_whiskerRight_comp_whiskerLeft`).  The pseudofunctoriality isomorphisms
+are conjugate by `conj_comp`. -/
 @[paper GL26 "lem:lower_star_upper_cross_pastes_horizontally" "abstract setting"]
 theorem xi_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
     {Cf : P.obj Y ⥤ P.obj X} {Cf' : P.obj Y' ⥤ P.obj X'} {Cf'' : P.obj Y'' ⥤ P.obj X''}
@@ -426,17 +522,20 @@ theorem xi_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
         whiskerRight (P.xi sl cf' cf'') (P.push g) ≫ (Functor.associator _ _ _).hom ≫
           whiskerLeft (P.push h') (P.xi sr cf cf') ≫ (Functor.associator _ _ _).inv ≫
             whiskerRight (P.pushComp h' h).inv Cf := by
-  unfold xi
-  rw [P.theta_vert_comp sl sr,
-    ← conjugateEquiv_comp _ (cf.comp ((P.adj h).comp (P.adj h'))) _,
+  -- the pasted 2-cell of (1) between the pseudofunctoriality isomorphisms
+  have hθ : P.theta (sl.vert_comp sr) =
+      whiskerLeft (P.push f) (P.pullComp h' h).hom ≫ (Functor.associator _ _ _).inv ≫
+        (whiskerRight (P.theta sr) (P.pull h') ≫ (Functor.associator _ _ _).hom ≫
+          whiskerLeft (P.pull g) (P.theta sl)) ≫ (Functor.associator _ _ _).inv ≫
+            whiskerRight (P.pullComp g' g).inv (P.push f'') := by
+    simpa only [Category.assoc] using P.theta_vert_comp sl sr
+  rw [xi, hθ, ← conjugateEquiv_comp _ (cf.comp ((P.adj h).comp (P.adj h'))) _,
     ← conjugateEquiv_comp _ ((cf.comp (P.adj h)).comp (P.adj h')) _,
-    ← conjugateEquiv_comp _ (((P.adj g).comp cf').comp (P.adj h')) _,
-    ← conjugateEquiv_comp _ ((P.adj g).comp (cf'.comp (P.adj h'))) _,
     ← conjugateEquiv_comp _ ((P.adj g).comp ((P.adj g').comp cf'')) _,
-    ← conjugateEquiv_comp _ (((P.adj g).comp (P.adj g')).comp cf'') _]
+    ← conjugateEquiv_comp _ (((P.adj g).comp (P.adj g')).comp cf'') _,
+    conjugateEquiv_whiskerRight_comp_whiskerLeft (P.adj g) cf' (P.adj h')]
   simp only [conjugateEquiv_whiskerLeft, conjugateEquiv_whiskerRight,
-    conjugateEquiv_associator_hom, conjugateEquiv_associator_inv, P.conj_comp, P.conj_comp_inv,
-    Category.assoc]
+    conjugateEquiv_associator_inv, P.conj_comp, P.conj_comp_inv, Category.assoc, xi]
 
 end Pasting
 

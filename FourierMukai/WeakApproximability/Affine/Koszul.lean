@@ -1,15 +1,42 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
 import FourierMukai.ForMathlib.RingTheory.Finiteness.Ideal
 import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedLocalization
-import FourierMukai.Scheme.AffineSupportedAisle
+import FourierMukai.WeakApproximability.Affine.SupportedAisle
 import Mathlib.Algebra.Category.ModuleCat.Descent
 import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
 
+/-!
+# The Koszul cone of an element
+
+For an element `f` of a commutative ring `A`, multiplication by `f` on `A[0]` is a morphism of
+`D(A)` (`derivedMultiplication`), and its cone `K(f)` is a perfect object supported on `V(f)`
+which lies in `D^{≤0}(A)`.  The support is detected after inverting `f`: an object of `D(A)`
+whose derived localization at `f` vanishes has `f`-power-torsion cohomology.
+
+## Main definitions
+
+* `RelativeWeakApprox.Affine.derivedMultiplication`: multiplication by `f` on `A[0]`.
+* `RelativeWeakApprox.Affine.KoszulConeData`, `RelativeWeakApprox.Affine.koszulConeData`: a cone
+  of `derivedMultiplication A f` with its distinguished triangle.
+* `RelativeWeakApprox.Affine.supportedGenerator`: `K(f)` as an object of `D_{V(f)}(A)`.
+
+## Main results
+
+* `RelativeWeakApprox.Affine.isSupported_koszulConeData_obj`: `K(f)` is supported on `V(f)`.
+* `RelativeWeakApprox.Affine.koszulConeData_obj_mem_le_zero`: `K(f)` lies in `D^{≤0}(A)`.
+* `RelativeWeakApprox.Affine.perf_supportedGenerator_obj`: `K(f)` is perfect.
+-/
+
 @[expose] public section
 
-namespace RelativeFM.SupportedAisleM6.Koszul
+namespace RelativeWeakApprox.Affine
 
+open RelativeFM
 open Ideal (fg_span_singleton)
-open RelativeWeakApprox
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open ZeroObject
@@ -119,16 +146,21 @@ lemma derivedPowerTorsionProperty_of_isZero_extendScalars
 /-- A chosen perfect cone of multiplication by `f` on the regular module.
 This is the Koszul complex of `f`, in the convention
 `A[0] --f--> A[0] --> K(f) --> A[0][1]`. -/
-structure ConeData (A : Type u) [CommRing A] (f : A) where
+structure KoszulConeData (A : Type u) [CommRing A] (f : A) where
+  /-- The cone `K(f)`. -/
   obj : AffineD A
+  /-- `K(f)` is perfect. -/
   perfect : Perf A obj
+  /-- The map `A[0] ⟶ K(f)`. -/
   second : ringObject A ⟶ obj
+  /-- The map `K(f) ⟶ A[1]`. -/
   third : obj ⟶ ringObject A⟦(1 : ℤ)⟧
+  /-- The triangle `A[0] ⟶ A[0] ⟶ K(f) ⟶ A[1]` is distinguished. -/
   distinguished : Triangle.mk (derivedMultiplication A f) second third ∈
     distTriang (AffineD A)
 
-/-- The perfect cone exists by triangulated closure of perfect complexes. -/
-noncomputable def coneData (A : Type u) [CommRing A] (f : A) : ConeData A f := by
+/-- A chosen Koszul cone of `f`. -/
+noncomputable def koszulConeData (A : Type u) [CommRing A] (f : A) : KoszulConeData A f := by
   let h := perf_exists_cone (A := A) (derivedMultiplication A f)
     (ringObject_mem_perf A) (ringObject_mem_perf A)
   exact
@@ -140,9 +172,9 @@ noncomputable def coneData (A : Type u) [CommRing A] (f : A) : ConeData A f := b
 
 /-- The Koszul cone has `f`-power-torsion cohomology: multiplication by `f`
 becomes an isomorphism after localization, so its cone localizes to zero. -/
-lemma coneData_obj_isSupported (A : Type u) [CommRing A] (f : A) :
+lemma isSupported_koszulConeData_obj (A : Type u) [CommRing A] (f : A) :
     Dualizing.derivedPowerTorsionProperty A (Ideal.span {f}) (fg_span_singleton f)
-      (coneData A f).obj := by
+      (koszulConeData A f).obj := by
   let F := ModuleCat.extendScalars.{u, u, u} (algebraMap A (Localization.Away f))
   let : F.Additive := (ModuleCat.extendRestrictScalarsAdj.{u, u, u}
     (algebraMap A (Localization.Away f))).left_adjoint_additive
@@ -150,47 +182,42 @@ lemma coneData_obj_isSupported (A : Type u) [CommRing A] (f : A) :
     (RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat _ (Submonoid.powers f)))
   apply derivedPowerTorsionProperty_of_isZero_extendScalars A f
   apply Triangle.isZero₃_of_isIso₁ (F.mapDerivedCategory.mapTriangle.obj
-    (Triangle.mk (derivedMultiplication A f) (coneData A f).second (coneData A f).third))
-    (F.mapDerivedCategory.map_distinguished _ (coneData A f).distinguished)
+    (Triangle.mk (derivedMultiplication A f) (koszulConeData A f).second
+      (koszulConeData A f).third))
+    (F.mapDerivedCategory.map_distinguished _ (koszulConeData A f).distinguished)
   exact isIso_mapDerivedCategory_derivedMultiplication A f
 
 /-- The Koszul cone lies in the standard degree-zero aisle. -/
-lemma coneData_obj_mem_le_zero (A : Type u) [CommRing A] (f : A) :
-    (AffineD.standardTStructure A).le 0 (coneData A f).obj := by
+lemma koszulConeData_obj_mem_le_zero (A : Type u) [CommRing A] (f : A) :
+    (AffineD.standardTStructure A).le 0 (koszulConeData A f).obj := by
   let t : TStructure (AffineD A) := DerivedCategory.TStructure.t
-  let T := Triangle.mk (derivedMultiplication A f) (coneData A f).second (coneData A f).third
+  let T := Triangle.mk (derivedMultiplication A f) (koszulConeData A f).second
+    (koszulConeData A f).third
   have hA : t.le 0 (ringObject A) := by
     change DerivedCategory.TStructure.t.le 0 (ringObject A)
-    exact (ringObject_isLE_zero A).le
+    exact (isLE_zero_ringObject A).le
   have hAshift : t.le 0 ((ringObject A)⟦(1 : ℤ)⟧) :=
     t.le_monotone (show (-1 : ℤ) ≤ 0 by omega) _
       (t.le_shift 0 1 (-1) (by omega) _ hA)
-  exact (t.isLE₂ T.rotate (rot_of_distTriang _ (coneData A f).distinguished) 0
+  exact (t.isLE₂ T.rotate (rot_of_distTriang _ (koszulConeData A f).distinguished) 0
     ⟨hA⟩ ⟨hAshift⟩).le
 
-/-- The usual compact-generator candidate in the supported category: the
-Koszul cone of `f`, not unshifted local cohomology. -/
+/-- The Koszul cone `K(f)` as an object of `D_{V(f)}(A)`. -/
 noncomputable def supportedGenerator (A : Type u) [CommRing A] (f : A) :
     Dualizing.PowerTorsionDerivedCategory.{u, u} A (Ideal.span {f}) (fg_span_singleton f) :=
-  ⟨(coneData A f).obj, coneData_obj_isSupported A f⟩
+  ⟨(koszulConeData A f).obj, isSupported_koszulConeData_obj A f⟩
 
-lemma supportedGenerator_obj_perf (A : Type u) [CommRing A] (f : A) :
+/-- `K(f)` is perfect. -/
+lemma perf_supportedGenerator_obj (A : Type u) [CommRing A] (f : A) :
     Perf A (supportedGenerator A f).obj :=
-  (coneData A f).perfect
+  (koszulConeData A f).perfect
 
+/-- `K(f)` lies in `D^{≤0}` of `D_{V(f)}(A)`. -/
 lemma supportedGenerator_mem_le_zero (A : Type u) [CommRing A] (f : A) :
-    (Recollement.AssemblyM6.powerTorsionStandardTStructure A (Ideal.span {f})
+    (powerTorsionStandardTStructure A (Ideal.span {f})
       (fg_span_singleton f)).le 0 (supportedGenerator A f) :=
-  coneData_obj_mem_le_zero A f
+  koszulConeData_obj_mem_le_zero A f
 
 end
-end RelativeFM.SupportedAisleM6.Koszul
 
-#print axioms RelativeFM.SupportedAisleM6.Koszul.extendScalars_map_regularMultiplication
-#print axioms RelativeFM.SupportedAisleM6.Koszul.isIso_smul_id_of_isUnit
-#print axioms RelativeFM.SupportedAisleM6.Koszul.isIso_mapDerivedCategory_derivedMultiplication
-#print axioms RelativeFM.SupportedAisleM6.Koszul.derivedPowerTorsionProperty_of_isZero_extendScalars
-#print axioms RelativeFM.SupportedAisleM6.Koszul.coneData_obj_isSupported
-#print axioms RelativeFM.SupportedAisleM6.Koszul.coneData_obj_mem_le_zero
-#print axioms RelativeFM.SupportedAisleM6.Koszul.supportedGenerator_obj_perf
-#print axioms RelativeFM.SupportedAisleM6.Koszul.supportedGenerator_mem_le_zero
+end RelativeWeakApprox.Affine

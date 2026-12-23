@@ -89,6 +89,14 @@ doi = "10.1090/S0894-0347-96-00174-9"
 zbmath = "0864.14008"
 version = "J. Am. Math. Soc. 9 (1996), no. 1, 205–236"
 
+[BDS16]
+authors = ["Paul Balmer", "Ivo Dell'Ambrogio", "Beren Sanders"]
+title = "Grothendieck–Neeman duality and the Wirthmüller isomorphism"
+arxiv = "1501.01999"
+doi = "10.1112/S0010437X16007375"
+zbmath = "6781993"
+version = "Compos. Math. 152 (2016), no. 8, 1740–1776"
+
 [Nee23]
 authors = ["Amnon Neeman"]
 title = "An improvement on the base-change theorem and the functor f^!"
@@ -112,6 +120,14 @@ arxiv = ""
 doi = "10.1007/978-3-540-85420-3"
 zbmath = "1163.14001"
 version = "Foundations of Grothendieck duality for diagrams of schemes, Lecture Notes in Math. 1960 (2009)"
+
+[GW20]
+authors = ["Ulrich Görtz", "Torsten Wedhorn"]
+title = "Algebraic geometry I. Schemes. With examples and exercises"
+arxiv = ""
+doi = "10.1007/978-3-658-30733-2"
+zbmath = ""
+version = "2nd edition, Springer Studium Mathematik - Master, Springer Spektrum (2020)"
 
 [Lan26c]
 authors = ["Pat Lank"]

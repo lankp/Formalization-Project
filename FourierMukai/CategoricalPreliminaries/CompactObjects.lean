@@ -6,9 +6,9 @@ import Mathlib.CategoryTheory.Triangulated.Generators
 import FourierMukai.CategoricalPreliminaries.Triangulated
 import Mathlib.CategoryTheory.Triangulated.Adjunction
 import Mathlib.CategoryTheory.Adjunction.Limits
+import Mathlib.CategoryTheory.Adjunction.Unique
 import Mathlib.CategoryTheory.ObjectProperty.Equivalence
 import Mathlib.CategoryTheory.Triangulated.Orthogonal
-import Mathlib.CategoryTheory.Limits.Shapes.Products
 import FourierMukai.WeakApproximability.CompactAb
 
 /-!
@@ -38,13 +38,25 @@ paper's definition; every other hypothesis is the paper's.
 
 **Proof** (the paper's): `F` preserves compacts by Neeman 1996 Thm 5.1
 (`Adjunction.isCompactAb_leftAdjoint_obj`, the additive adjunction computation); an
-equivalence restricts to compacts; conversely the unit and counit are trinatural
-(`Trinatural.ofNatTrans`), isomorphisms on compacts, and their iso-loci are localizing
+equivalence restricts to compacts; conversely, if `F` restricts to an
+equivalence of compacts, this restriction has a right adjoint, so `G` preserves compacts
+([BDS16, Lemma 2.6 (a)], `Adjunction.exists_mapCompactObjects_iso_of_adjunction`) and
+`F ⊣ G` restricts to compacts (`Adjunction.mapCompactObjectsAdjunction`); the unit and counit are
+trinatural (`Trinatural.ofNatTrans`), isomorphisms on compacts, and their iso-loci are localizing
 (`Trinatural.isoLocus_isClosedUnderColimitsOfShape`), hence everything.
 
 Besides the main theorem the file provides, and these are used elsewhere in the
 development: `Trinatural.ofNatTrans`, `NatTrans.isIso_app_of_isColimit`, and the criterion
 `ObjectProperty.isIso_of_localizingGenerator_postcomp_bijective`.
+
+**Compactness and the size of the index type.**  `FactorsFinitely H c` says that every map from `H`
+to the point of a cofan `c` is a finite sum of maps through single legs, and
+`FactorsFinitelyOfSize.{w} H` that this holds for every colimit cofan indexed by `Type w`.  At the
+morphism universe `v` the condition `FactorsFinitelyOfSize.{v} H` is equivalent to `IsCompactAb H`
+(`factorsFinitelyOfSize_of_isCompactAb`, `isCompactAb_of_factorsFinitelyOfSize`), it is invariant
+under additive equivalences (`factorsFinitelyOfSize_of_equivalence`), and in a locally `w`-small
+category with `w`-small coproducts it passes from index types in `Type w` to index types in the
+morphism universe (`small_nonzeroSupport`, `factorsFinitelyOfSize_enlarge`).
 -/
 
 @[expose] public section
@@ -400,6 +412,75 @@ noncomputable def compactRestrictionEquivalence (F : C ⥤ D) [F.IsEquivalence] 
     (compactObjects (C := C)).FullSubcategory ≌ (compactObjects (C := D)).FullSubcategory :=
   F.asEquivalence.congrFullSubcategory (compactObjects_inverseImage_eq_of_isEquivalence F)
 
+/-- The functor between the full subcategories of compact objects induced by a functor `F` that
+preserves compact objects. -/
+def mapCompactObjects (F : C ⥤ D) (hF : ∀ X : C, IsCompactAb X → IsCompactAb (F.obj X)) :
+    (compactObjects (C := C)).FullSubcategory ⥤ (compactObjects (C := D)).FullSubcategory :=
+  (compactObjects (C := D)).lift ((compactObjects (C := C)).ι ⋙ F) fun X ↦ hF X.obj X.property
+
+/-- The restriction of `F` to compact objects, seen in the ambient category, is `F`. -/
+def mapCompactObjectsCompι (F : C ⥤ D) (hF : ∀ X : C, IsCompactAb X → IsCompactAb (F.obj X)) :
+    (compactObjects (C := C)).ι ⋙ F ≅ mapCompactObjects F hF ⋙ (compactObjects (C := D)).ι :=
+  Iso.refl _
+
+namespace Adjunction
+
+variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G)
+
+/-- The functor between the full subcategories of compact objects induced by an additive
+left adjoint whose right adjoint preserves small coproducts. -/
+def compactRestriction [F.Additive] [∀ (J : Type v₁), PreservesColimitsOfShape (Discrete J) G] :
+    (compactObjects (C := C)).FullSubcategory ⥤ (compactObjects (C := D)).FullSubcategory :=
+  mapCompactObjects F fun _ hX ↦ isCompactAb_leftAdjoint_obj adj hX
+
+variable (hF : ∀ X : C, IsCompactAb X → IsCompactAb (F.obj X))
+  (hG : ∀ Y : D, IsCompactAb Y → IsCompactAb (G.obj Y))
+
+/-- If `F` and `G` preserve compact objects, the adjunction `F ⊣ G` restricts to compact
+objects. -/
+noncomputable def mapCompactObjectsAdjunction :
+    mapCompactObjects F hF ⊣ mapCompactObjects G hG :=
+  adj.restrictFullyFaithful (compactObjects (C := C)).fullyFaithfulι
+    (compactObjects (C := D)).fullyFaithfulι (mapCompactObjectsCompι F hF)
+    (mapCompactObjectsCompι G hG)
+
+include hG in
+/-- If `F` restricts to an equivalence of compact objects and `G` preserves compact objects, the
+unit of `F ⊣ G` is an isomorphism at every compact object: up to isomorphism it is the unit of the
+adjunction on compact objects. -/
+theorem isIso_unit_app_of_isCompactAb [(mapCompactObjects F hF).IsEquivalence]
+    {X : C} (hX : IsCompactAb X) : IsIso (adj.unit.app X) := by
+  let X' : (compactObjects (C := C)).FullSubcategory := ⟨X, hX⟩
+  have h := Functor.map_isIso (compactObjects (C := C)).ι
+    ((mapCompactObjectsAdjunction adj hF hG).unit.app X')
+  have e : (compactObjects (C := C)).ι.map
+      ((mapCompactObjectsAdjunction adj hF hG).unit.app X') = _ :=
+    adj.map_restrictFullyFaithful_unit_app (compactObjects (C := C)).fullyFaithfulι
+      (compactObjects (C := D)).fullyFaithfulι (mapCompactObjectsCompι F hF)
+      (mapCompactObjectsCompι G hG) X'
+  rw [e] at h
+  exact (isIso_comp_right_iff _ _).1 h
+
+include hG in
+/-- If `F` restricts to an equivalence of compact objects and `G` preserves compact objects, the
+counit of `F ⊣ G` is an isomorphism at every compact object: up to isomorphism it is the counit of
+the adjunction on compact objects. -/
+theorem isIso_counit_app_of_isCompactAb [(mapCompactObjects F hF).IsEquivalence]
+    {Y : D} (hY : IsCompactAb Y) : IsIso (adj.counit.app Y) := by
+  have := (mapCompactObjectsAdjunction adj hF hG).isEquivalence_right_of_isEquivalence_left
+  let Y' : (compactObjects (C := D)).FullSubcategory := ⟨Y, hY⟩
+  have h := Functor.map_isIso (compactObjects (C := D)).ι
+    ((mapCompactObjectsAdjunction adj hF hG).counit.app Y')
+  have e : (compactObjects (C := D)).ι.map
+      ((mapCompactObjectsAdjunction adj hF hG).counit.app Y') = _ :=
+    adj.map_restrictFullyFaithful_counit_app (compactObjects (C := C)).fullyFaithfulι
+      (compactObjects (C := D)).fullyFaithfulι (mapCompactObjectsCompι F hF)
+      (mapCompactObjectsCompι G hG) Y'
+  rw [e, ← Category.assoc] at h
+  exact (isIso_comp_left_iff _ _).1 h
+
+end Adjunction
+
 end CompactObjects
 
 section Lemma25
@@ -441,103 +522,57 @@ namespace Adjunction
 
 variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G)
 
-/-- The functor between the full subcategories of compact objects induced by an additive
-left adjoint whose right adjoint preserves small coproducts. -/
-def compactRestriction [F.Additive] [∀ (J : Type v₁), PreservesColimitsOfShape (Discrete J) G] :
-    (compactObjects (C := C)).FullSubcategory ⥤ (compactObjects (C := D)).FullSubcategory :=
-  (compactObjects (C := D)).lift ((compactObjects (C := C)).ι ⋙ F)
-    (fun X => Adjunction.isCompactAb_leftAdjoint_obj adj X.property)
-
-variable [F.Additive] [∀ (J : Type v₁), PreservesColimitsOfShape (Discrete J) G]
-  [(compactRestriction adj).IsEquivalence]
-
-include adj
-
-omit [HasZeroObject C] [HasZeroObject D] [∀ (n : ℤ), (shiftFunctor C n).Additive]
-  [∀ (n : ℤ), (shiftFunctor D n).Additive] [Pretriangulated C] [Pretriangulated D]
-  [HasShift C ℤ] [HasShift D ℤ] in
-/-- Full faithfulness on compact Hom-sets follows from equivalence of the
-compact restriction. -/
-lemma compact_map_bijective {X Y : C} (hX : IsCompactAb X) (hY : IsCompactAb Y) :
-    Function.Bijective (F.map : (X ⟶ Y) → (F.obj X ⟶ F.obj Y)) := by
-  let A : (compactObjects (C := C)).FullSubcategory := ⟨X, hX⟩
-  let B : (compactObjects (C := C)).FullSubcategory := ⟨Y, hY⟩
-  let K := compactRestriction adj
-  have hb := K.asEquivalence.fullyFaithfulFunctor.map_bijective A B
-  constructor
-  · intro f g hfg
-    have hp : K.map (ObjectProperty.homMk f : A ⟶ B) =
-        K.map (ObjectProperty.homMk g : A ⟶ B) := by
-      apply ObjectProperty.hom_ext
-      exact hfg
-    have heq := hb.1 hp
-    exact congrArg InducedCategory.Hom.hom heq
-  · intro g
-    obtain ⟨f, hf⟩ := hb.2 (ObjectProperty.homMk g : K.obj A ⟶ K.obj B)
-    have hf' : K.map f = ObjectProperty.homMk g := hf
-    refine ⟨f.hom, ?_⟩
-    have hf'' := congrArg (fun k : K.obj A ⟶ K.obj B => k.hom) hf'
-    simpa [K, compactRestriction, A, B, ObjectProperty.lift, ObjectProperty.ι] using hf''
-
-omit [HasZeroObject C] [HasZeroObject D] [∀ (n : ℤ), (shiftFunctor C n).Additive]
-  [∀ (n : ℤ), (shiftFunctor D n).Additive] [Pretriangulated C] [Pretriangulated D]
-  [HasShift C ℤ] [HasShift D ℤ] in
-/-- Essential surjectivity of the compact restriction, stated with ambient
-objects and ambient isomorphisms. -/
-lemma exists_compact_iso (Y : D) (hY : IsCompactAb Y) :
-    ∃ (X : C), IsCompactAb X ∧ Nonempty (F.obj X ≅ Y) := by
-  let K := compactRestriction adj
-  obtain ⟨X, ⟨e⟩⟩ := K.asEquivalence.essSurj_functor.mem_essImage
-    (⟨Y, hY⟩ : (compactObjects (C := D)).FullSubcategory)
-  exact ⟨X.obj, X.property, ⟨(compactObjects (C := D)).ι.mapIso e⟩⟩
-
+include adj in
 omit [HasZeroObject D] [∀ (n : ℤ), (shiftFunctor D n).Additive] [Pretriangulated D]
   [HasShift D ℤ] in
-/-- The unit is an isomorphism at each compact object when the adjunction's
-left adjoint is an equivalence on compact objects and the compact objects
-localizing generate. -/
-lemma isIso_unit_app_of_compactRestriction
+/-- **[BDS16, Lemma 2.6 (a)]**: let `F ⊣ G` be an adjunction between triangulated categories, let
+`C` be generated by its compact objects, and let `F` preserve compact objects.  If the restriction
+of `F` to compact objects has a right adjoint `G₀`, then `G` preserves compact objects, and its
+restriction to them is isomorphic to `G₀`.  For `Y` compact,
+`Hom(A, G₀Y) ≅ Hom(FA, Y) ≅ Hom(A, GY)` for every compact `A`, so `G₀Y ≅ GY`. -/
+@[paper BDS16 "2.6" "(a)"]
+theorem exists_mapCompactObjects_iso_of_adjunction
     (hP : ObjectProperty.IsLocalizingGenerator.{v₁} (compactObjects (C := C)))
-    {X : C} (hX : IsCompactAb X) : IsIso (adj.unit.app X) := by
-  apply ObjectProperty.isIso_of_localizingGenerator_postcomp_bijective hP
-  intro A hA
-  have heq : (fun (a : A ⟶ X) => a ≫ adj.unit.app X) =
-      (fun a => adj.homEquiv A (F.obj X) (F.map a)) := by
-    funext a
-    simpa only [CategoryTheory.Adjunction.homEquiv_unit, Functor.id_map,
-      Functor.comp_map] using (adj.unit.naturality a)
-  refine heq.symm ▸ ?_
-  exact (adj.homEquiv A (F.obj X)).bijective.comp (compact_map_bijective (adj := adj) hA hX)
+    (hF : ∀ X : C, IsCompactAb X → IsCompactAb (F.obj X))
+    {G₀ : (compactObjects (C := D)).FullSubcategory ⥤ (compactObjects (C := C)).FullSubcategory}
+    (a : mapCompactObjects F hF ⊣ G₀) :
+    ∃ hG : ∀ Y : D, IsCompactAb Y → IsCompactAb (G.obj Y),
+      Nonempty (mapCompactObjects G hG ≅ G₀) := by
+  have hG : ∀ Y : D, IsCompactAb Y → IsCompactAb (G.obj Y) := by
+    intro Y hY
+    let Y' : (compactObjects (C := D)).FullSubcategory := ⟨Y, hY⟩
+    let φ : (G₀.obj Y').obj ⟶ G.obj Y := adj.homEquiv _ Y (a.counit.app Y').hom
+    have hφ : IsIso φ := by
+      apply ObjectProperty.isIso_of_localizingGenerator_postcomp_bijective hP
+      intro A hA
+      let A' : (compactObjects (C := C)).FullSubcategory := ⟨A, hA⟩
+      let e : (A ⟶ (G₀.obj Y').obj) ≃ (A ⟶ G.obj Y) :=
+        (compactObjects.fullyFaithfulι.homEquiv (X := A') (Y := G₀.obj Y')).symm.trans <|
+          (a.homEquiv A' Y').symm.trans <|
+            (compactObjects.fullyFaithfulι.homEquiv (Y := Y')).trans (adj.homEquiv A Y)
+      convert e.bijective using 1
+      funext f
+      exact (adj.homEquiv_naturality_left f (a.counit.app Y').hom).symm
+    exact isCompactAb_of_iso (asIso φ) (G₀.obj Y').property
+  exact ⟨hG, ⟨(mapCompactObjectsAdjunction adj hF hG).rightAdjointUniq a⟩⟩
 
 /-- The converse implication in **Lemma 2.5**, using the localizing-envelope
-formulation of compact generation. -/
-theorem isEquivalence_of_compactRestriction
+formulation of compact generation: `F` preserves compact objects because `G` preserves small
+coproducts (Neeman 1996, Theorem 5.1), and `G` preserves them by [BDS16, Lemma 2.6 (a)]. -/
+theorem isEquivalence_of_compactRestriction [F.Additive]
+    [∀ (J : Type v₁), PreservesColimitsOfShape (Discrete J) G]
+    [h : (compactRestriction adj).IsEquivalence]
     (hP : ObjectProperty.IsLocalizingGenerator.{v₁} (compactObjects (C := C)))
     (hQ : ObjectProperty.IsLocalizingGenerator.{v₁} (compactObjects (C := D)))
     [F.CommShift ℤ] [F.IsTriangulated] : F.IsEquivalence := by
-  have hunitCompact : ∀ X, IsCompactAb X → IsIso (adj.unit.app X) :=
-    fun X hX => isIso_unit_app_of_compactRestriction adj hP hX
-  have hunit : ∀ X, IsIso (adj.unit.app X) := by
-    let := adj.rightAdjointCommShift ℤ
-    let := adj.commShift_of_leftAdjoint ℤ
-    let : G.IsTriangulated := adj.isTriangulated_rightAdjoint
-    let : adj.IsTriangulated := Adjunction.IsTriangulated.mk' adj
-    let := adj.isLeftAdjoint
-    let η := Trinatural.ofNatTrans adj.unit
-    intro X
-    exact hP η.isoLocus inferInstance inferInstance
-      (fun J => Trinatural.isoLocus_isClosedUnderColimitsOfShape η (Discrete J))
-      hunitCompact X
-  let : ∀ X, IsIso (adj.unit.app X) := hunit
-  let : IsIso adj.unit := NatIso.isIso_of_isIso_app _
-  let : F.Faithful := adj.fullyFaithfulLOfIsIsoUnit.faithful
-  let : F.Full := adj.fullyFaithfulLOfIsIsoUnit.full
-  have hcounitCompact : ∀ Y, IsCompactAb Y → IsIso (adj.counit.app Y) := by
-    intro Y hY
-    obtain ⟨X, hX, ⟨e⟩⟩ := exists_compact_iso (adj := adj) Y hY
-    exact adj.isIso_counit_app_of_iso e.symm
-  exact Adjunction.isEquivalence_of_unit_counit_on_localizingGenerators (adj := adj)
-    hP hQ hunitCompact hcounitCompact
+  have hF : ∀ X : C, IsCompactAb X → IsCompactAb (F.obj X) := fun _ hX ↦
+    isCompactAb_leftAdjoint_obj adj hX
+  have : (mapCompactObjects F hF).IsEquivalence := h
+  obtain ⟨hG, -⟩ := exists_mapCompactObjects_iso_of_adjunction adj hP hF
+    (CategoryTheory.Adjunction.ofIsLeftAdjoint _)
+  exact isEquivalence_of_unit_counit_on_localizingGenerators adj hP hQ
+    (fun _ hX ↦ isIso_unit_app_of_isCompactAb adj hF hG hX)
+    fun _ hY ↦ isIso_counit_app_of_isCompactAb adj hF hG hY
 
 end Adjunction
 
@@ -578,5 +613,262 @@ theorem isEquivalence_iff_compactRestriction_isEquivalence {F : C ⥤ D} {G : D 
     exact Adjunction.isEquivalence_of_compactRestriction (adj := adj) hP hQ
 
 end Lemma25
+
+end RelativeFM
+
+namespace RelativeFM
+
+open CategoryTheory CategoryTheory.Limits
+open RelativeWeakApprox
+
+universe w v v' u u'
+
+noncomputable section
+
+section General
+
+variable {C : Type u} [Category.{v} C] [Preadditive C]
+
+/-- The morphisms `H ⟶ c.pt` that factor through a single leg of a cofan. -/
+def legMaps (H : C) {J : Type w} {X : J → C} (c : Cofan X) : Set (H ⟶ c.pt) :=
+  {p | ∃ (j : J) (x : H ⟶ X j), p = x ≫ c.inj j}
+
+/-- Every morphism `H ⟶ c.pt` is a finite sum of morphisms through single legs.
+This is the surjectivity half of `⊕ⱼ Hom(H, Xⱼ) → Hom(H, ∐ Xⱼ)`; it makes sense
+for an index type in any universe. -/
+def FactorsFinitely (H : C) {J : Type w} {X : J → C} (c : Cofan X) : Prop :=
+  ∀ q : H ⟶ c.pt, q ∈ AddSubgroup.closure (legMaps H c)
+
+/-- `H` factors finitely through every colimit cofan indexed by `Type w`. -/
+def FactorsFinitelyOfSize (H : C) : Prop :=
+  ∀ (J : Type w) (X : J → C) (c : Cofan X), IsColimit c → FactorsFinitely H c
+
+/-- Compactness gives finite factorization through coproducts indexed in the
+Hom universe. -/
+theorem factorsFinitelyOfSize_of_isCompactAb (H : C) [IsCompactAb H] :
+    FactorsFinitelyOfSize.{v} H := by
+  classical
+  intro J X c hc q
+  have : PreservesColimitsOfShape (Discrete J) (abCoyoneda H) :=
+    preservesColimitsOfShape_of_natIso (abCoyonedaIsoPreadditive H).symm
+  let c' : Cofan (fun j => (abCoyoneda H).obj (X j)) :=
+    Cofan.mk ((abCoyoneda H).obj c.pt) (fun j => (abCoyoneda H).map (c.inj j))
+  have hc' : IsColimit c' :=
+    (Cofan.isColimitMapCoconeEquiv (abCoyoneda H) X c)
+      (isColimitOfPreserves (abCoyoneda H) hc)
+  obtain ⟨z, rfl⟩ := (bijective_abCofanSum_of_isColimit hc').2 q
+  induction z using DFinsupp.induction with
+  | h0 => simp [(AddSubgroup.closure (legMaps H c)).zero_mem]
+  | ha j x z _ _ ih =>
+    rw [map_add]
+    refine AddSubgroup.add_mem _ (AddSubgroup.subset_closure ?_) ih
+    exact ⟨j, x, by rw [abCofanSum_single]; rfl⟩
+
+/-- Conversely, finite factorization through all `Type v` coproducts gives
+compactness; injectivity of the comparison map is automatic (coproduct
+projections). -/
+theorem isCompactAb_of_factorsFinitelyOfSize (H : C) (h : FactorsFinitelyOfSize.{v} H) :
+    IsCompactAb H := by
+  constructor
+  intro J
+  classical
+  have : PreservesColimitsOfShape (Discrete J) (abCoyoneda H) := by
+    have : ∀ (f : J → C), PreservesColimit (Discrete.functor f) (abCoyoneda H) :=
+      fun f =>
+        { preserves := fun {c} hc => ⟨by
+            let g : ∀ j, f j ⟶ c.pt := fun j => c.ι.app (Discrete.mk j)
+            let c0 : Cofan f := Cofan.mk c.pt g
+            let e : c0 ≅ c := Cocone.ext (Iso.refl _) (by
+              intro j
+              cases j
+              simp [c0, g])
+            have hc0 : IsColimit c0 := hc.ofIsoColimit e.symm
+            let d : Cofan (fun j => (abCoyoneda H).obj (f j)) :=
+              Cofan.mk ((abCoyoneda H).obj c.pt) (fun j => (abCoyoneda H).map (g j))
+            have hd : IsColimit d := by
+              apply isColimitCofanOfBijectiveAbCofanSum d
+              constructor
+              · intro x y hxy
+                ext j
+                let p : c.pt ⟶ f j := coproductProjection g hc0 j
+                let post : (H ⟶ c.pt) →+ (H ⟶ f j) := ((abCoyoneda H).map p).hom
+                have eval (z : DFinsupp (fun k => H ⟶ f k)) :
+                    (abCofanSum d z) ≫ p = z j := by
+                  have hz := post.map_dfinsuppSumAddHom z (fun k => (d.inj k).hom)
+                  calc
+                    (abCofanSum d z) ≫ p =
+                        post ((DFinsupp.sumAddHom fun k => (d.inj k).hom) z) := rfl
+                    _ = (DFinsupp.sumAddHom fun k => post.comp (d.inj k).hom) z := hz
+                    _ = z j := by
+                      have hfun : (fun k => post.comp (d.inj k).hom) =
+                          Pi.single j (AddMonoidHom.id (H ⟶ f j)) := by
+                        funext k
+                        by_cases hk : k = j
+                        · subst k
+                          ext q
+                          simp [post, p, d]
+                        · ext q
+                          simp [post, p, d, hk]
+                      rw [hfun, DFinsupp.sumAddHom_piSingle]
+                      rfl
+                have hz := congrArg (fun q : H ⟶ c.pt => q ≫ p) hxy
+                rwa [eval x, eval y] at hz
+              · intro q
+                have hq : q ∈ (abCofanSum d).hom.range := by
+                  refine (AddSubgroup.closure_le _).2 ?_ (h J f c0 hc0 q)
+                  rintro _ ⟨j, x, rfl⟩
+                  exact ⟨DFinsupp.single j x, by rw [abCofanSum_single]; rfl⟩
+                exact hq
+            exact (Cofan.isColimitMapCoconeEquiv (abCoyoneda H) f c).symm hd⟩ }
+    exact preservesColimitsOfShape_of_discrete _
+  exact preservesColimitsOfShape_of_natIso (abCoyonedaIsoPreadditive H)
+
+end General
+
+section Transport
+
+variable {C : Type u} [Category.{v} C] [Preadditive C]
+
+/-- Finite factorization is invariant under isomorphism of the source. -/
+theorem factorsFinitely_of_iso {H H' : C} (e : H ≅ H') {J : Type w} {X : J → C}
+    {c : Cofan X} (h : FactorsFinitely H c) : FactorsFinitely H' c := by
+  intro q
+  let φ : (H ⟶ c.pt) →+ (H' ⟶ c.pt) :=
+    { toFun := fun p => e.inv ≫ p
+      map_zero' := comp_zero
+      map_add' := fun _ _ => Preadditive.comp_add _ _ _ _ _ _ }
+  have hq : q = φ (e.hom ≫ q) := by simp [φ]
+  rw [hq, ← AddSubgroup.mem_comap]
+  refine (AddSubgroup.closure_le _).2 ?_ (h (e.hom ≫ q))
+  rintro _ ⟨j, x, rfl⟩
+  refine AddSubgroup.subset_closure ⟨j, e.inv ≫ x, ?_⟩
+  simp [φ]
+
+variable {D : Type u'} [Category.{v'} D] [Preadditive D]
+
+/-- Finite factorization through coproducts of a fixed index size is reflected
+along an equivalence, even when the two categories have different Hom
+universes. -/
+theorem factorsFinitelyOfSize_of_equivalence (E : C ≌ D) [E.functor.Additive] (H : C) (H' : D)
+    (i : E.functor.obj H ≅ H') (h : FactorsFinitelyOfSize.{w} H') :
+    FactorsFinitelyOfSize.{w} H := by
+  intro J X c hc q
+  let F := E.functor
+  let d : Cofan (fun j => F.obj (X j)) := Cofan.mk (F.obj c.pt) (fun j => F.map (c.inj j))
+  have hd : IsColimit d :=
+    (Cofan.isColimitMapCoconeEquiv F X c) (isColimitOfPreserves F hc)
+  have hF : FactorsFinitely (F.obj H) d :=
+    factorsFinitely_of_iso i.symm (h J _ d hd)
+  let ψ : (F.obj H ⟶ F.obj c.pt) →+ (H ⟶ c.pt) :=
+    { toFun := fun p => F.preimage p
+      map_zero' := by
+        apply F.map_injective
+        simp
+      map_add' := fun a b => by
+        apply F.map_injective
+        simp }
+  have hq : q = ψ (F.map q) := by simp [ψ]
+  rw [hq, ← AddSubgroup.mem_comap]
+  refine (AddSubgroup.closure_le _).2 ?_ (hF (F.map q))
+  rintro _ ⟨j, x, rfl⟩
+  refine AddSubgroup.subset_closure ⟨j, F.preimage x, ?_⟩
+  apply F.map_injective
+  simp [ψ, d]
+
+end Transport
+
+section Enlarge
+
+variable {C : Type u} [Category.{v} C] [Preadditive C]
+
+/-- In a category with `w`-small Hom sets, the nonzero summands of an existing coproduct indexed by
+a type in the morphism universe form a `w`-small set. -/
+theorem small_nonzeroSupport [LocallySmall.{w} C] {J : Type v} {X : J → C}
+    (c : Cofan X) (hc : IsColimit c) :
+    Small.{w} {j : J // ¬ IsZero (X j)} := by
+  classical
+  let T := {j : J // ¬ IsZero (X j)}
+  let e : Set T → (c.pt ⟶ c.pt) := fun S =>
+    Cofan.IsColimit.desc hc fun j =>
+      if h : ¬ IsZero (X j) then (if (⟨j, h⟩ : T) ∈ S then c.inj j else 0) else 0
+  have hc' : IsColimit (Cofan.mk c.pt c.inj) :=
+    hc.ofIsoColimit (Cocone.ext (Iso.refl _) (by rintro ⟨j⟩; simp; rfl))
+  have he : Function.Injective e := by
+    intro S S' hSS'
+    ext ⟨j, hj⟩
+    let p := coproductProjection c.inj hc' j
+    have key : ∀ S : Set T, c.inj j ≫ e S ≫ p =
+        if (⟨j, hj⟩ : T) ∈ S then 𝟙 _ else 0 := by
+      intro S
+      rw [← Category.assoc]
+      simp only [e, Cofan.IsColimit.fac]
+      by_cases hS : (⟨j, hj⟩ : T) ∈ S
+      · simp [hS, hj, p]
+      · simp [hS, hj]
+    have h := (key S).symm.trans
+      ((congrArg (fun m => c.inj j ≫ m ≫ p) hSS').trans (key S'))
+    have hid : (𝟙 (X j)) ≠ 0 := fun h0 => hj ((IsZero.iff_id_eq_zero _).2 h0)
+    by_cases hS : (⟨j, hj⟩ : T) ∈ S <;> by_cases hS' : (⟨j, hj⟩ : T) ∈ S'
+    · exact iff_of_true hS hS'
+    · rw [ite_eq_left hS, ite_eq_right hS'] at h
+      exact absurd h hid
+    · rw [ite_eq_right hS, ite_eq_left hS'] at h
+      exact absurd h.symm hid
+    · exact iff_of_false hS hS'
+  have : Small.{w} (Set T) := small_of_injective he
+  exact small_of_injective (f := fun t : T => ({t} : Set T)) Set.singleton_injective
+
+omit [Preadditive C] in
+/-- Composing a leg with an `eqToHom` along an equality of indices. -/
+lemma eqToHom_comp_inj {J : Type v} {X : J → C} (c : Cofan X) {a b : J} (hab : a = b) :
+    eqToHom (congrArg X hab) ≫ c.inj b = c.inj a := by
+  subst hab
+  simp
+
+/-- **Universe enlargement.**  If Hom sets are `w`-small and `Type w`-indexed
+coproducts exist, finite factorization through all `Type w` coproducts implies
+finite factorization through every coproduct indexed in the Hom universe `v`
+that exists: such a coproduct is a retract of the coproduct over its `w`-small
+nonzero support (`small_nonzeroSupport`). -/
+theorem factorsFinitelyOfSize_enlarge [LocallySmall.{w} C] [HasCoproducts.{w} C]
+    (H : C) (h : FactorsFinitelyOfSize.{w} H) : FactorsFinitelyOfSize.{v} H := by
+  classical
+  intro J X c hc q
+  let T := {j : J // ¬ IsZero (X j)}
+  have : Small.{w} T := small_nonzeroSupport c hc
+  let g : Shrink.{w} T → J := fun k => ((equivShrink T).symm k).1
+  let Y : Shrink.{w} T → C := fun k => X (g k)
+  let φ : ∐ Y ⟶ c.pt := Sigma.desc fun k => c.inj (g k)
+  have hg : ∀ (j : J) (hj : ¬ IsZero (X j)), g (equivShrink T ⟨j, hj⟩) = j := by
+    intro j hj
+    simp [g]
+  let ψ : c.pt ⟶ ∐ Y := Cofan.IsColimit.desc hc fun j =>
+    if hj : ¬ IsZero (X j) then
+      eqToHom (congrArg X (hg j hj).symm) ≫ Sigma.ι Y (equivShrink T ⟨j, hj⟩)
+    else 0
+  have hψφ : ψ ≫ φ = 𝟙 c.pt := by
+    apply Cofan.IsColimit.hom_ext hc
+    intro j
+    rw [← Category.assoc, Cofan.IsColimit.fac, Category.comp_id]
+    by_cases hj : ¬ IsZero (X j)
+    · rw [dite_eq_left hj, Category.assoc, Sigma.ι_comp_desc]
+      exact eqToHom_comp_inj c (hg j hj).symm
+    · exact (not_not.1 hj).eq_of_src _ _
+  let d : Cofan Y := Cofan.mk (∐ Y) (Sigma.ι Y)
+  have hd : IsColimit d := coproductIsCoproduct Y
+  let post : (H ⟶ ∐ Y) →+ (H ⟶ c.pt) :=
+    { toFun := fun p => p ≫ φ
+      map_zero' := zero_comp
+      map_add' := fun _ _ => Preadditive.add_comp _ _ _ _ _ _ }
+  have hq : q = post (q ≫ ψ) := by simp [post, hψφ]
+  rw [hq, ← AddSubgroup.mem_comap]
+  refine (AddSubgroup.closure_le _).2 ?_ (h _ Y d hd (q ≫ ψ))
+  rintro _ ⟨k, x, rfl⟩
+  refine AddSubgroup.subset_closure ⟨g k, x, ?_⟩
+  simp [post, d, φ]
+
+end Enlarge
+
+end
 
 end RelativeFM

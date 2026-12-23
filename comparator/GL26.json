@@ -43,6 +43,8 @@
     "GL26.lem_triadjoint_iff_adjoint_left_adjoints_existence",
     "GL26.lem_triadjoint_iff_adjoint_left_adjoints_uniqueness",
     "GL26.lem_triadjoint_iff_adjoint_left_adjoints_translation_isomorphism",
+    "GL26.lem_triadjoint_iff_adjoint_functors",
+    "GL26.lem_triadjoint_iff_adjoint_functors_left_adjoints",
     "GL26.lem_triequiv_iff_equiv",
     "GL26.cmp_lem_units1",
     "GL26.cmp_lem_units2",

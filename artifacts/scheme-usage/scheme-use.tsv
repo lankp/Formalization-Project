@@ -1,27 +1,8 @@
 FourierMukai.Scheme.Affine	2	3	3	1
-FourierMukai.Scheme.AffineKoszulGenerator	33	46	14	0
 FourierMukai.Scheme.AffineMain	3	3	2	0
-FourierMukai.Scheme.AffineSupportedAisle	5	5	3	0
-FourierMukai.Scheme.AffineSupportedBaseM1	11	11	8	0
-FourierMukai.Scheme.AffineSupportedTStructure	5	5	3	0
-FourierMukai.Scheme.AisleGenBounded	5	5	1	0
 FourierMukai.Scheme.AisleGenBrutal	50	62	26	2
-FourierMukai.Scheme.AisleGenDerivedCoproduct	1	1	1	0
-FourierMukai.Scheme.AisleGenFiltration	29	46	12	0
-FourierMukai.Scheme.AisleGenRingAisle	3	3	1	0
-FourierMukai.Scheme.AisleGenUnbounded	5	6	1	0
-FourierMukai.Scheme.ClosedSupportNeeman	45	45	19	0
-FourierMukai.Scheme.FiniteKoszulM1	49	103	18	0
-FourierMukai.Scheme.IdealNeemanM1	22	39	12	0
-FourierMukai.Scheme.KoszulFiniteInputs	42	46	22	0
-FourierMukai.Scheme.NeemanAffineSupport	2	2	2	0
-FourierMukai.Scheme.NeemanFiniteSupportM4	7	7	3	0
 FourierMukai.Scheme.PerfectCompactThick	2	2	2	0
 FourierMukai.Scheme.PerfectPowerTorsionM1	11	11	10	0
 FourierMukai.Scheme.PerfectRing	16	16	11	0
-FourierMukai.Scheme.PrincipalH0CoverM1	26	39	12	0
 FourierMukai.Scheme.PrincipalKoszulM4	4	5	4	0
-FourierMukai.Scheme.PrincipalNeemanM1	2	2	2	0
-FourierMukai.Scheme.RegularCompact	16	16	13	0
-FourierMukai.Scheme.SupportedCoproductM1	4	4	4	0
-TOTAL	400	533	209	3	files 26, files with no used constant 0
+TOTAL	88	102	58	3	files 7, files with no used constant 0

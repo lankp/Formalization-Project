@@ -1,62 +1,53 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.Scheme.FiniteKoszulM1
 import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.MappingCone
+import FourierMukai.WeakApproximability.Affine.FiniteKoszul
 import FourierMukai.WeakApproximability.Affine.ModuleDerivedCategory
 
 /-!
 # Finite Koszul objects: powers and zero detection
 
-Source: LP26, Corollary 1.2 (`cor:weak_approx_spaces`), affine base case, which is
-Neeman, *Acta Math.* 233 (2024), Theorem 3.2(iv) for `X = Spec A`, `Z = V(I)` with
-`I = (f₁,…,fₙ)`; the two facts proved here are the inputs of Neeman's Lemma 7.6
-argument (Construction 7.3 and the generation of `D_{V(I)}`).
+The two facts on the finite Koszul objects `K(a₁^{n₁}, …, a_k^{n_k})` of `D(A)` that Neeman's
+proof of weak approximability of `D_{V(I)}(A)`, `I = (f₁, …, fₙ)`, uses ([Nee24, Lemma 7.6]).
 
-Model: `AffineD A = D(A-Mod)`, and the finite Koszul objects
-`FiniteKoszulM1.koszulListData A ps`, the iterated scalar cones
-`K(a₁^{n₁},…,a_k^{n_k})` built from `A[0]`.
+## Main definitions
 
-* `koszulList_power_coprod` (**Neeman, Construction 7.3**): for exponent lists of
-  the same length, `K(f₁^{n₁},…,fₙ^{nₙ})` lies in `Coprod(K(f₁,…,fₙ)[0,0])`, the
-  closure of `{K(f₁,…,fₙ)}` under isomorphisms, coproducts and extensions (in fact
-  a finite extension; exponents `0` give the zero object).
-* `koszulList_detects_zero`: the degree-one Koszul object `K(f₁,…,fₙ)` detects zero
-  on complexes supported on `V(f₁,…,fₙ)`: if `Hom(K⟦k⟧, F) = 0` for all `k` and `F`
-  is supported on `V(f₁,…,fₙ)`, then `F ≅ 0`.
+* `RelativeWeakApprox.Affine.IsScalarCone`: being a cone of multiplication by a scalar.
+* `RelativeWeakApprox.Affine.IsKoszul`: being an iterated scalar cone of a list on `A[0]`.
 
-Proof ingredients, all proved:
-1. scalar cones are unique up to isomorphism (`IsScalarCone.iso`);
-2. the octahedral axiom gives `cone(b^{n+1}) ∈ ext(cone(b), cone(b^n))`
-   (`coprod_of_isScalarCone_pow`);
-3. iterated scalar cones commute, `cone(c, cone(b, X)) ≅ cone(b, cone(c, X))`
-   (`IsScalarCone.swap`), from the chain-level isomorphism
-   `CochainComplex.mappingCone.smulConeSwapIso` and
-   `DerivedCategory.mappingCone_triangle_distinguished`;
-   so any exponent can be moved to the outermost cone, where 2 applies;
-4. for zero detection: a map from a perfect object to an `f`-supported object is
-   killed by a power of `f` (`PerfectPowerTorsionM1.perf_sourcePowerTorsion`), while
-   `Hom(cone(f, Y)⟦k⟧, F) = 0` makes `f` injective on `Hom(Y⟦k⟧, F)`; induction on
-   the list, ending with `A[0]`
-   (`RelativeWeakApprox.Affine.isPaperGenerator_singleFunctor_regularModule`).
+## Main results
 
-Nothing is assumed: no Stacks field and no named hypothesis.
+* `koszulList_power_coprod` ([Nee24, Construction 7.3]): for exponent lists of the same length,
+  `K(f₁^{n₁}, …, fₙ^{nₙ})` lies in `Coprod(K(f₁, …, fₙ)[0,0])`, the closure of `K(f₁, …, fₙ)`
+  under isomorphisms, coproducts and extensions.
+* `koszulList_detects_zero`: `K(f₁, …, fₙ)` detects zero on the complexes supported on
+  `V(f₁, …, fₙ)`: if `Hom(K⟦k⟧, F) = 0` for all `k` and `F` is supported there, then `F ≅ 0`.
+
+## Implementation notes
+
+The proofs use that scalar cones are unique up to isomorphism (`IsScalarCone.iso`), that
+`cone(b^{n+1})` is an extension of `cone(b)` and `cone(b^n)` by the octahedral axiom
+(`coprod_of_isScalarCone_pow`), and that iterated scalar cones commute (`IsScalarCone.swap`, from
+the isomorphism of complexes `CochainComplex.mappingCone.smulConeSwapIso`).
+
+## References
+
+* [Nee24, Construction 7.3, Lemma 7.6]
+* [LP26, Corollary 1.2] (`cor:weak_approx_spaces`), affine base case
 -/
 
 @[expose] public section
 
-namespace RelativeFM.KoszulFiniteInputs
+namespace RelativeWeakApprox.Affine
 
+open RelativeFM RelativeFM.PerfectPowerTorsionM1
 open Ideal (fg_span_singleton)
-open RelativeFM RelativeWeakApprox
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open ZeroObject
-open RelativeFM.SupportedAisleM6.Koszul
-open RelativeFM.NeemanFiniteSupportM4
-open RelativeFM.PerfectPowerTorsionM1
-open RelativeFM.FiniteKoszulM1
 open Dualizing (derivedPowerTorsionProperty derivedPowerTorsionProperty_sup_iff)
 
 universe u
@@ -127,13 +118,14 @@ lemma IsScalarCone.swap {b c : A} {X Y Z Y' Z' : AffineD A}
 section Coprod
 
 /-- The class `Coprod(Y[0,0])`. -/
-abbrev E (Y : AffineD A) : ObjectProperty (AffineD A) := Coprod (shiftInterval Y 0 0)
+abbrev coprodShiftZero (Y : AffineD A) : ObjectProperty (AffineD A) := Coprod (shiftInterval Y 0 0)
 
-lemma E_of_iso {Y X : AffineD A} (e : X ≅ Y) : E Y X :=
+lemma coprodShiftZero_of_iso {Y X : AffineD A} (e : X ≅ Y) : coprodShiftZero Y X :=
   Coprod.of_mem _ ⟨0, le_rfl, le_rfl, ⟨e ≪≫ (shiftFunctorZero (AffineD A) ℤ).symm.app Y ≪≫
     eqToIso (by simp)⟩⟩
 
-lemma E_of_isZero (Y : AffineD A) {X : AffineD A} (hX : IsZero X) : E Y X := by
+lemma coprodShiftZero_of_isZero (Y : AffineD A) {X : AffineD A} (hX : IsZero X) :
+    coprodShiftZero Y X := by
   let pres : ColimitPresentation (Discrete PEmpty.{u + 2}) X :=
     { diag := Functor.empty _
       ι := { app := fun j => j.as.elim
@@ -144,8 +136,9 @@ lemma E_of_isZero (Y : AffineD A) {X : AffineD A} (hX : IsZero X) : E Y X := by
           uniq := fun _ _ _ => hX.eq_of_src _ _ } }
   exact Coprod.of_colimitPresentation pres (fun j => j.as.elim)
 
-/-- Transitivity of `E`. -/
-lemma E_trans {Y U V : AffineD A} (hU : E Y U) (hV : E U V) : E Y V := by
+/-- Transitivity of `coprodShiftZero`. -/
+lemma coprodShiftZero_trans {Y U V : AffineD A} (hU : coprodShiftZero Y U)
+    (hV : coprodShiftZero U V) : coprodShiftZero Y V := by
   induction hV with
   | of_mem X hX =>
       obtain ⟨k, hk₀, hk₁, ⟨e⟩⟩ := hX
@@ -156,15 +149,16 @@ lemma E_trans {Y U V : AffineD A} (hU : E Y U) (hV : E U V) : E Y V := by
   | of_colimitPresentation pres _ ih => exact .of_colimitPresentation pres ih
   | of_extension T hT _ _ ih₁ ih₃ => exact .of_extension T hT ih₁ ih₃
 
-lemma E_congr {Y Y' X : AffineD A} (e : Y ≅ Y') (h : E Y X) : E Y' X :=
-  E_trans (E_of_iso e) h
+lemma coprodShiftZero_congr {Y Y' X : AffineD A} (e : Y ≅ Y') (h : coprodShiftZero Y X) :
+    coprodShiftZero Y' X :=
+  coprodShiftZero_trans (coprodShiftZero_of_iso e) h
 
 /-- **Octahedral step.** A cone of `b ^ n` lies in the extension closure of a cone
 of `b`. -/
 lemma coprod_of_isScalarCone_pow (b : A) {X Y : AffineD A} (hY : IsScalarCone A b X Y) :
-    ∀ (n : ℕ) {Yn : AffineD A}, IsScalarCone A (b ^ n) X Yn → E Y Yn
+    ∀ (n : ℕ) {Yn : AffineD A}, IsScalarCone A (b ^ n) X Yn → coprodShiftZero Y Yn
   | 0, Yn, ⟨g, h, hT⟩ => by
-      apply E_of_isZero
+      apply coprodShiftZero_of_isZero
       refine (Triangle.isZero₃_iff_isIso₁ _ hT).mpr ?_
       simp only [Triangle.mk_mor₁, pow_zero, one_smul]
       exact IsIso.id _
@@ -177,7 +171,7 @@ lemma coprod_of_isScalarCone_pow (b : A) {X Y : AffineD A} (hY : IsScalarCone A 
         rw [Linear.smul_comp, Linear.comp_smul, Category.id_comp, smul_smul, pow_succ,
           mul_comm]
       let O := Triangulated.someOctahedron comm hT₁ hT₂ hT₃
-      exact Coprod.of_extension _ O.mem (E_of_iso (Iso.refl _)) ih
+      exact Coprod.of_extension _ O.mem (coprodShiftZero_of_iso (Iso.refl _)) ih
 
 end Coprod
 
@@ -221,48 +215,49 @@ lemma isKoszul_move (p : A × ℕ) (qs : List (A × ℕ)) :
       exact ⟨e₂ ≪≫ e₃⟩
 
 /-- Exponents replaced by one. -/
-def ones (ps : List (A × ℕ)) : List (A × ℕ) := ps.map (fun p => (p.1, 1))
+def resetExponents (ps : List (A × ℕ)) : List (A × ℕ) := ps.map (fun p => (p.1, 1))
 
-/-- **Power envelope**, general form: `K(ps ++ qs) ∈ Coprod(K(ones ps ++ qs)[0,0])`. -/
-lemma isKoszul_power_E : ∀ (ps qs : List (A × ℕ)) {X Y : AffineD A},
-    IsKoszul (ps ++ qs) X → IsKoszul (ones ps ++ qs) Y → E Y X
+/-- **Power envelope**, general form: `K(ps ++ qs) ∈ Coprod(K(resetExponents ps ++ qs)[0,0])`. -/
+lemma coprodShiftZero_of_isKoszul : ∀ (ps qs : List (A × ℕ)) {X Y : AffineD A},
+    IsKoszul (ps ++ qs) X → IsKoszul (resetExponents ps ++ qs) Y → coprodShiftZero Y X
   | [], _, _, _, hX, hY => by
       obtain ⟨e⟩ := hX.iso hY
-      exact E_of_iso e
+      exact coprodShiftZero_of_iso e
   | (a, n) :: ps, qs, X, Y, ⟨X₁, hX₁, hX⟩, hY => by
       obtain ⟨W, hW⟩ := exists_isScalarCone a X₁
       have hW' : IsScalarCone A (a ^ 1) X₁ W := by simpa using hW
-      have h1 : E W X := coprod_of_isScalarCone_pow a hW n hX
+      have h1 : coprodShiftZero W X := coprod_of_isScalarCone_pow a hW n hX
       have hWk : IsKoszul ((a, 1) :: (ps ++ qs)) W := ⟨X₁, hX₁, hW'⟩
       obtain ⟨W', hW'k⟩ := exists_isKoszul (ps ++ (a, 1) :: qs)
       obtain ⟨eW⟩ := isKoszul_move (a, 1) qs ps hW'k hWk
-      obtain ⟨Y', hY'k⟩ := exists_isKoszul (ones ps ++ (a, 1) :: qs)
-      have h2 : E Y' W' := isKoszul_power_E ps ((a, 1) :: qs)
+      obtain ⟨Y', hY'k⟩ := exists_isKoszul (resetExponents ps ++ (a, 1) :: qs)
+      have h2 : coprodShiftZero Y' W' := coprodShiftZero_of_isKoszul ps ((a, 1) :: qs)
         (by simpa using hW'k) hY'k
-      obtain ⟨eY⟩ := isKoszul_move (a, 1) qs (ones ps) hY'k hY
-      exact E_trans (E_congr eY (E_trans h2 (E_of_iso eW.symm))) h1
+      obtain ⟨eY⟩ := isKoszul_move (a, 1) qs (resetExponents ps) hY'k hY
+      exact coprodShiftZero_trans
+        (coprodShiftZero_congr eY (coprodShiftZero_trans h2 (coprodShiftZero_of_iso eW.symm))) h1
 
-lemma ones_zip (fs : List A) (ns : List ℕ) (h : ns.length = fs.length) :
-    ones (fs.zip ns) = unitExponents A fs := by
+lemma resetExponents_zip (fs : List A) (ns : List ℕ) (h : ns.length = fs.length) :
+    resetExponents (fs.zip ns) = unitExponents A fs := by
   induction fs generalizing ns with
   | nil => cases ns <;> rfl
   | cons a fs ih =>
       cases ns with
       | nil => simp at h
       | cons n ns =>
-          simp only [List.zip_cons_cons, ones, List.map_cons, unitExponents] at ih ⊢
+          simp only [List.zip_cons_cons, resetExponents, List.map_cons, unitExponents] at ih ⊢
           rw [ih ns (by simpa using h)]
 
-/-- **Neeman, Construction 7.3** (finite-power envelope), proved: for every
+/-- **Neeman, Construction 7.3** (finite-power envelope): for every
 exponent list of the right length,
 `K(f₁^{n₁},…,fₙ^{nₙ}) ∈ Coprod(K(f₁,…,fₙ)[0,0])`. -/
 theorem koszulList_power_coprod (fs : List A) (ns : List ℕ) (h : ns.length = fs.length) :
     Coprod (shiftInterval (koszulListData A (unitExponents A fs)).obj 0 0)
       (koszulListData A (fs.zip ns)).obj := by
-  have := isKoszul_power_E (fs.zip ns) [] (X := (koszulListData A (fs.zip ns)).obj)
+  have := coprodShiftZero_of_isKoszul (fs.zip ns) [] (X := (koszulListData A (fs.zip ns)).obj)
     (Y := (koszulListData A (unitExponents A fs)).obj)
     (by simpa using isKoszul_koszulListData (fs.zip ns))
-    (by simpa [ones_zip fs ns h] using isKoszul_koszulListData (unitExponents A fs))
+    (by simpa [resetExponents_zip fs ns h] using isKoszul_koszulListData (unitExponents A fs))
   exact this
 
 end KoszulList
@@ -323,9 +318,4 @@ end Detection
 
 end
 
-end RelativeFM.KoszulFiniteInputs
-
-#print axioms RelativeFM.KoszulFiniteInputs.IsScalarCone.swap
-#print axioms RelativeFM.KoszulFiniteInputs.coprod_of_isScalarCone_pow
-#print axioms RelativeFM.KoszulFiniteInputs.koszulList_power_coprod
-#print axioms RelativeFM.KoszulFiniteInputs.koszulList_detects_zero
+end RelativeWeakApprox.Affine

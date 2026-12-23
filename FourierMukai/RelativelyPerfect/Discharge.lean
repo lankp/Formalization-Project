@@ -6,6 +6,7 @@ import FourierMukaiSpaces
 import FourierMukai.RelativelyPerfect.NonVacuity
 import FourierMukai.BaseChange.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
+import FourierMukai.AlgebraicSpace.Points.QuasiAffine
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
 import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
@@ -39,24 +40,20 @@ of `X` separated.
 * `isRelativelyPerfect_of_etaleLocallyRelativelyPerfect`: **Theorem 4.8**
   (`thm:relative_perf_iff_smooth_locally`), "Moreover" clause;
 * `isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated_unconditional`: Theorem 4.8 for
-  `X` separated;
-* `isQuasiAffineHom_of_isEtale_of_isAffine`: the case of GL26's Lemma 2.19
-  (`lem:quasi_affine_diagonal`) that the proof of Theorem 4.8 uses.
+  `X` separated.
 
 ## Implementation notes
 
 The hypothesis `hqa` of
 `Spaces.RelPerfect.isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts` (every étale
-`u : U' ⟶ X` from an affine is quasi-affine) is the case of GL26's Lemma 2.19
-(`lem:quasi_affine_diagonal`) that the proof uses; it is proved here by Zariski's main theorem
-(Stacks 082J): `u` is separated (étale out of an affine), locally quasi-finite (étale) and
-quasi-compact (Stacks 073B) (`isQuasiAffineHom_of_isEtale_of_isAffine`).
+`u : U' ⟶ X` from an affine is quasi-affine) is a case of GL26's Lemma 2.19
+(`lem:quasi_affine_diagonal`, `Spaces.Points.isQuasiAffineHom_of_isQuasiAffine`).
 
 Non-vacuity: `isRelativelyPerfect_iff_etaleLocally_unconditional_nonVacuity`.
 
 ## References
 
-* GL26 §4; Stacks Project, Tags 03BS, 03KS, 073B, 073H, 081X, 082J, 086S, 08F7, 08GB.
+* GL26 §4; Stacks Project, Tags 03BS, 03KS, 073H, 081X, 086S, 08F7, 08GB.
 
 ## Tags
 
@@ -116,32 +113,14 @@ theorem isRelativelyPerfect_pull_of_isQuasiAffineHom_unconditional (hZ : B.Conta
 
 /-! ### Theorem 4.8 -/
 
-/-- **GL26 Lemma 2.19** (`lem:quasi_affine_diagonal`) **for étale morphisms out of an affine**:
-for `X` quasi-separated, every étale `u : U' ⟶ X` from an affine object is quasi-affine.  By
-Zariski's main theorem (Stacks 082J): `u` is separated (étale out of an affine,
-`isSeparated_of_isEtale_of_isAffine`), locally quasi-finite (étale) and quasi-compact
-(Stacks 073B).  This is the case of Lemma 2.19 that Theorem 4.8 uses; Lemma 2.19 itself (any
-morphism from a quasi-affine scheme) is `Spaces.Points.isQuasiAffineHom_of_isQuasiAffine`. -/
-theorem isQuasiAffineHom_of_isEtale_of_isAffine (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (U' : BigFppfOver B S hS) (u : AlgebraicGeometry.yonedaSpace B S hS U' ⟶ X)
-    (hU' : IsAffine ((BigFppfOver.toScheme B S hS).obj U')) (hu : IsEtale B S hS u.hom) :
-    Statements.IsQuasiAffineHom u :=
-  isQuasiAffineHom_of_isQuasiFinite_isSeparated (AlgebraicGeometry.yonedaSpace B S hS U').2 X.2
-    ⟨isLocallyQuasiFinite_of_isEtale B S hS X.2 hu,
-      AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs
-        (isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hU').1)
-        u.hom⟩
-    (isSeparated_of_isEtale_of_isAffine B S hS X.2 U' hU' u.hom hu)
-
 /-- **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`), as stated in GL26, unconditional:
 let `X` be a quasi-compact quasi-separated algebraic space and `f : Y ⟶ X` a quasi-compact
 quasi-separated morphism.  Then `E ∈ D_qc(Y)` is `f`-perfect iff `Lq^*E` is `g`-perfect for every
 commutative square `q ≫ f = g ≫ p` with `p : U ⟶ X`, `q : V ⟶ Y` étale surjective morphisms from
 quasi-compact quasi-separated schemes
 (`Spaces.RelPerfect.isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts` with
-`RelPerfect.pushReflectsBounded_of_isQuasiAffineHom`, `isQuasiAffineHom_of_isEtale_of_isAffine`
-and its inputs proved). -/
+Lemma 2.19, `Spaces.Points.isQuasiAffineHom_of_isQuasiAffine`, and Lemma 4.4,
+`RelPerfect.pushReflectsBounded_of_isQuasiAffineHom`). -/
 @[paper GL26 "thm:relative_perf_iff_smooth_locally" "(main claim)"]
 theorem isRelativelyPerfect_iff_etaleLocally_unconditional (hZ : B.Contains (⊤_ Scheme.{u})) {Y X :
     AlgebraicSpaces B S hS}
@@ -150,7 +129,8 @@ theorem isRelativelyPerfect_iff_etaleLocally_unconditional (hZ : B.Contains (⊤
     (hfqs : IsQuasiSeparated B S hS f.hom) {E : D B S hS Y} (hE : Spaces.Dqc Y E) :
     Spaces.IsRelativelyPerfect f E ↔ EtaleLocallyRelativelyPerfect f E :=
   RelPerfect.isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts hZ
-    f hXqc hXqs hfqc hfqs (isQuasiAffineHom_of_isEtale_of_isAffine hZ hXqs) hE
+    f hXqc hXqs hfqc hfqs
+    (fun U' u _ _ ↦ Points.isQuasiAffineHom_of_isQuasiAffine hZ hXqs U' inferInstance u) hE
 
 /-- **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`), "Moreover" clause, unconditional:
 let `f : Y ⟶ X` be a morphism of algebraic spaces with `X` quasi-compact quasi-separated and `Y`

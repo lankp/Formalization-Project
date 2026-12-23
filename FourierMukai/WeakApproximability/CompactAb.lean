@@ -20,16 +20,14 @@ develops that notion, `IsCompactAb`.
 
 ## Why the `Ab` rendering
 
-`WeakApprox.Basic` also has `IsCoproductCompact`, which asks the *`Type`-valued*
-`coyoneda` to preserve the same coproducts.  That condition is strictly
-stronger: a `Type`-valued coproduct is a disjoint union, so it forces every
-morphism `H ⟶ ∐ X_j` to factor through a single summand, whereas the `Ab`-valued
-coproduct is the finite-support subobject.  Crucially, `IsCoproductCompact` is
-**not** closed under binary biproducts (a map `X ⊞ Y ⟶ Z₁ ⊞ Z₂` mixes
-summands), while `IsCompactAb` is: finite biproducts commute with small
-coproducts in `AddCommGrpCat`.  This is what allows
-`G = G'⟦m⟧ ⊞ j_!G_U` to be compact without an extra hypothesis, i.e. it is the
-rendering used in Lemma 4.3(2).
+`FourierMukai/WeakApproximability/Basic.lean` also has `IsCoproductCompact`, which asks the
+*`Type`-valued* `coyoneda` to preserve the same coproducts.  That condition is strictly stronger: a
+`Type`-valued coproduct is a disjoint union, so it forces every morphism `H ⟶ ∐ X_j` to factor
+through a single summand, whereas the `Ab`-valued coproduct is the finite-support subobject.
+Crucially, `IsCoproductCompact` is **not** closed under binary biproducts (a map `X ⊞ Y ⟶ Z₁ ⊞ Z₂`
+mixes summands), while `IsCompactAb` is: finite biproducts commute with small coproducts in
+`AddCommGrpCat`.  This is what allows `G = G'⟦m⟧ ⊞ j_!G_U` to be compact without an extra
+hypothesis, i.e. it is the rendering used in Lemma 4.3(2).
 
 ## Main results
 
@@ -41,7 +39,9 @@ rendering used in Lemma 4.3(2).
   products of coproduct-preserving `AddCommGrpCat`-valued functors preserve
   coproducts;
 * `isCompactAb_leftAdjoint_obj'`: Neeman's adjoint criterion in the `Ab`
-  rendering.
+  rendering;
+* `isCompactAb_of_fullyFaithful`: compactness descends along a fully faithful additive functor
+  that preserves coproducts.
 -/
 
 @[expose] public section
@@ -177,9 +177,8 @@ lemma coproductProjection_comp {J : Type v} [DecidableEq J] {C : Type u}
   exact Cofan.IsColimit.fac hc _ k
 
 /-- `Ab`-valued `Hom` maps a coproduct cocone to a colimit whenever ordinary
-`Type`-valued `Hom` does so.  Unlike the incorrect argument using preservation
-by `forget AddCommGrpCat`, this proof uses projections to detect each component
-of the finite-support direct sum. -/
+`Type`-valued `Hom` does so: the projections detect each component of the
+finite-support direct sum. -/
 noncomputable def isColimitCofanPreadditiveCoyoneda {J : Type v} [DecidableEq J] {C : Type u}
     [Category.{v} C] [Preadditive C] (H : C) {f : J → C} {P : C}
     (g : ∀ j, f j ⟶ P) (hc : IsColimit (Cofan.mk P g))
@@ -486,5 +485,43 @@ lemma preservesColimitsOfShape_prod {C : Type u} [Category.{v} C]
   exact preservesColimitsOfShape_of_natIso (abPairIsoProd F G)
 
 end CompactAb
+
+section CompactDescent
+
+variable {C : Type u} [Category.{v} C] [Preadditive C]
+  {D : Type u'} [Category.{v} D] [Preadditive D]
+
+/-- The additive Hom-groups of a fully faithful additive functor are naturally
+isomorphic to the ambient Hom-groups. -/
+noncomputable def fullyFaithfulCoyonedaIso (F : C ⥤ D) [F.Full] [F.Faithful]
+    [F.Additive] (X : C) :
+    preadditiveCoyoneda.obj (.op X) ≅
+      F ⋙ preadditiveCoyoneda.obj (.op (F.obj X)) := by
+  let hF := Functor.FullyFaithful.ofFullyFaithful F
+  exact NatIso.ofComponents
+    (fun Y =>
+      let e : (X ⟶ Y) ≃+ (F.obj X ⟶ F.obj Y) :=
+        { toEquiv := hF.homEquiv
+          map_add' := fun f g => F.map_add }
+      e.toAddCommGrpIso)
+    (fun f => by
+      ext g
+      change F.map (g ≫ f) = F.map g ≫ F.map f
+      exact F.map_comp g f)
+
+/-- Compactness descends along a fully faithful additive functor that preserves coproducts: an
+object `X` is compact when `F.obj X` is. -/
+theorem isCompactAb_of_fullyFaithful (F : C ⥤ D) [F.Full] [F.Faithful]
+    [F.Additive] (X : C) (hX : IsCompactAb (F.obj X))
+    (hF : ∀ J : Type v, PreservesColimitsOfShape (Discrete J) F) :
+    IsCompactAb X := by
+  constructor
+  intro J
+  let : PreservesColimitsOfShape (Discrete J) F := hF J
+  let : PreservesColimitsOfShape (Discrete J)
+      (preadditiveCoyoneda.obj (.op (F.obj X))) := hX.preserves J
+  exact preservesColimitsOfShape_of_natIso (fullyFaithfulCoyonedaIso F X).symm
+
+end CompactDescent
 
 end RelativeWeakApprox

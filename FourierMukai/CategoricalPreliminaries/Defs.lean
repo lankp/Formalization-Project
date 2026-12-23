@@ -382,7 +382,7 @@ $(\mathcal{C},T)\to(\mathcal{C}^\prime,T^\prime)$ is a pair $(F,\xi)$, where $F\
 isomorphism.
 
 The translations are arbitrary endofunctors here (`TransCat`); the source's are autoequivalences. -/
-@[ext, paper GL26 "def:cat_with_trans" "(2)"]
+@[ext, paper GL26 "def:cat_with_trans" "(2), arbitrary endofunctors"]
 structure Hom (X Y : TransCat.{v, u}) : Type (max u v) where
   /-- The underlying functor. -/
   F : X.base ⥤ Y.base
@@ -709,7 +709,15 @@ variable {C C' : Type u} [Category.{v} C] [Category.{v} C'] {T : C ⥤ C} {T' : 
   [T.IsEquivalence] [T'.IsEquivalence] {F : C ⥤ C'} {G : C' ⥤ C} (adj : F ⊣ G)
   (ξ : T ⋙ F ≅ F ⋙ T') (ζ : T' ⋙ G ≅ G ⋙ T)
 
-/-- The 1-morphism `(F, ξ) : (C, T) → (C', T')` of categories with translation. -/
+/-- **Definition B.1(2)** (`def:cat_with_trans`): the 1-morphism `(F, ξ) : (C, T) → (C', T')` of
+categories with translation given by a functor `F` and an isomorphism `ξ : T ⋙ F ≅ F ⋙ T'` (the
+paper's `ξ : FT ≅ T'F`); every 1-morphism of `Trans` is of this form.
+
+Source statement: A $1$-morphism of categories with translation
+$(\mathcal{C},T)\to(\mathcal{C}^\prime,T^\prime)$ is a pair $(F,\xi)$, where
+$F\colon \mathcal{C}\to\mathcal{C}^\prime$ is a functor and $\xi\colon FT\cong T^\prime F$ is a
+natural isomorphism. -/
+@[paper GL26 "def:cat_with_trans" "(2)"]
 abbrev homOf (F : C ⥤ C') (ξ : T ⋙ F ≅ F ⋙ T') : of C T ⟶ of C' T' :=
   InducedBicategory.mkHom (Trans.Hom.of F ξ)
 

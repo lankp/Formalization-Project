@@ -34,12 +34,12 @@ default check.
 
 /-! ## Neeman's weak approximability: the affine supported base -/
 
-#check @RelativeFM.PrincipalNeemanM1.satisfiesPaperWA
-#check @RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported
-#check @RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg
-#print axioms RelativeFM.PrincipalNeemanM1.satisfiesPaperWA
-#print axioms RelativeFM.IdealNeemanM1.satisfiesPaperWA_idealSupported
-#print axioms RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg
+#check @RelativeWeakApprox.Affine.satisfiesPaperWA_principalSupported
+#check @RelativeWeakApprox.Affine.satisfiesPaperWA_idealSupported_of_isCompactAb
+#check @RelativeWeakApprox.Affine.satisfiesPaperWA_of_fg
+#print axioms RelativeWeakApprox.Affine.satisfiesPaperWA_principalSupported
+#print axioms RelativeWeakApprox.Affine.satisfiesPaperWA_idealSupported_of_isCompactAb
+#print axioms RelativeWeakApprox.Affine.satisfiesPaperWA_of_fg
 
 /-! ## Smooth morphisms of algebraic spaces ([GL26b], Lemmas 5.1-5.4) -/
 

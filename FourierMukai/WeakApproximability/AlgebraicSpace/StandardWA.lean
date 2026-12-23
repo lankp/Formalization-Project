@@ -44,7 +44,7 @@ Lank–Pauwels, *Gluing weak approximability along recollements* (LP26):
   `satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity`: non-vacuity.
 * `exists_affineData_standard`, `isLE_derivedAssociated_iff`, `satisfiesStandardWA_space`: the
   affine base case with the standard `t`-structure.  The module-model data of the tree
-  (`NeemanAffineSupport.satisfiesPaperWA_of_fg`) have the standard `t`-structure of
+  (`Affine.satisfiesPaperWA_of_fg`) have the standard `t`-structure of
   `D_{V(I)}(A-Mod)`; the comparison `Φ : D(R) ⥤ D(𝒪_{Spec R})` (Stacks 06Z0) is `t`-exact and
   reflects the aisles (`Hⁱ(Φ M) ≅ Hⁱ(M)^~`, and `M ↦ M^~` reflects zero objects because `Φ` is
   fully faithful), so the transported `t`-structure on `D_{qc,V(I)}(Spec R)` is the standard one.
@@ -633,35 +633,35 @@ end NonVacuity
 /-! ### Corollary 1.2, standard W.A. -/
 
 /-- **The module model with the standard `t`-structure** (Neeman 2024, Theorem 3.2(iv) for
-`Spec A`, `Z = V(I)`, as proved in the tree, `NeemanAffineSupport.satisfiesPaperWA_of_fg`): for
+`Spec A`, `Z = V(I)`, as proved in the tree, `Affine.satisfiesPaperWA_of_fg`): for
 `I` finitely generated, `D_{V(I)}(A-Mod)` carries weak approximation data whose `t`-structure is
-the standard one.  The data are those of `IdealNeemanM1.satisfiesPaperWA_idealSupported`
-(Koszul generator, `ClosedSupportNeemanM4.idealSupportedPaperDataOfH0Cover`), whose
-`t`-structure is `Recollement.AssemblyM6.powerTorsionStandardTStructure` by construction. -/
+the standard one.  The data are those of `Affine.satisfiesPaperWA_idealSupported_of_isCompactAb`
+(Koszul generator, `Affine.idealSupportedPaperDataOfH0Cover`), whose
+`t`-structure is `Affine.powerTorsionStandardTStructure` by construction. -/
 theorem exists_affineData_standard (A : Type u) [CommRing A] (I : Ideal A) (hI : I.FG) :
     ∃ W : PaperM2.PaperWeakApproximationData
         (Dualizing.PowerTorsionDerivedCategory.{u, u} A I hI),
-      W.t = Recollement.AssemblyM6.powerTorsionStandardTStructure A I hI := by
+      W.t = Affine.powerTorsionStandardTStructure A I hI := by
   classical
   obtain ⟨s, hs⟩ := id hI
-  have h : FiniteKoszulM1.functionIdeal A s.toList = I := by
-    rw [FiniteKoszulM1.functionIdeal_eq_span_toFinset, Finset.toList_toFinset, hs]
+  have h : Affine.functionIdeal A s.toList = I := by
+    rw [Affine.functionIdeal_eq_span_toFinset, Finset.toList_toFinset, hs]
   subst h
   let fs := s.toList
-  let G : Dualizing.PowerTorsionDerivedCategory.{u, u} A _ (FiniteKoszulM1.functionIdeal_fg A fs) :=
-    ⟨(FiniteKoszulM1.koszulListData A (FiniteKoszulM1.unitExponents A fs)).obj,
-      FiniteKoszulM1.koszulListData_unitExponents_supported A fs⟩
-  have hGc : IsCompactAb G := IdealNeemanM1.isCompactAb_koszulListData_unitExponents A fs
-    (RegularCompact.ringObject_isCompactAb A)
+  let G : Dualizing.PowerTorsionDerivedCategory.{u, u} A _ (Affine.functionIdeal_fg A fs) :=
+    ⟨(Affine.koszulListData A (Affine.unitExponents A fs)).obj,
+      Affine.koszulListData_unitExponents_supported A fs⟩
+  have hGc : IsCompactAb G := Affine.isCompactAb_koszulListData_unitExponents A fs
+    (Affine.isCompactAb_ringObject A)
   have hGg : IsPaperGenerator G := fun hF =>
-    IdealNeemanM1.isZero_idealSupported_of_ambient_detection A fs hF
+    Affine.isZero_idealSupported_of_ambient_detection A fs hF
   obtain ⟨N, hN, hGle, hvan⟩ :=
-    ClosedSupportNeemanM4.exists_idealSupported_perfect_standard_bounds
-      A _ (FiniteKoszulM1.functionIdeal_fg A fs) G
-      (FiniteKoszulM1.koszulListData A (FiniteKoszulM1.unitExponents A fs)).perfect
-  exact ⟨ClosedSupportNeemanM4.idealSupportedPaperDataOfH0Cover
-    A _ (FiniteKoszulM1.functionIdeal_fg A fs) G N hN hGc hGg hGle hvan
-      (IdealNeemanM1.idealSupportedH0Cover A fs N hN), rfl⟩
+    Affine.exists_idealSupported_perfect_standard_bounds
+      A _ (Affine.functionIdeal_fg A fs) G
+      (Affine.koszulListData A (Affine.unitExponents A fs)).perfect
+  exact ⟨Affine.idealSupportedPaperDataOfH0Cover
+    A _ (Affine.functionIdeal_fg A fs) G N hN hGc hGg hGle hvan
+      (Affine.idealSupportedH0Cover_koszulListData A fs N hN), rfl⟩
 
 /-- **Weak approximation data descend to a smaller coproduct universe with the same
 `t`-structure** (the construction of `UniverseDescent.satisfiesPaperWA_of_max`, which keeps the

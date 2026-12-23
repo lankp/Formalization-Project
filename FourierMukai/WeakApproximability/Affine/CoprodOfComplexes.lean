@@ -1,22 +1,60 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.Scheme.AisleGenBounded
+import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.KProjectiveCoproducts
+import FourierMukai.Scheme.AisleGenBrutal
+import FourierMukai.WeakApproximability.AisleClosure
+import FourierMukai.WeakApproximability.AisleLiftVanishing
+import FourierMukai.WeakApproximability.Functoriality
+import FourierMukai.WeakApproximability.GluedAisle
+import FourierMukai.WeakApproximability.LiftableClosure
+import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
 import Mathlib.CategoryTheory.Limits.Constructions.EventuallyConstant
 
-/-! # Brutal filtration and sequential-colimit closure -/
+/-!
+# Complexes in a coproduct and extension closure
+
+Let `C` be an abelian category and `S` a class of objects of its derived category `D(C)`, with
+`Coprod S` its closure under isomorphisms, coproducts and extensions
+(`RelativeWeakApprox.Coprod`).  A complex lies in `Coprod S` in the following cases:
+
+* it is strictly bounded and its terms, placed in their degrees, lie in `Coprod S`: by induction on
+  its length, removing the bottom term with a degreewise split short exact sequence
+  (`coprod_Q_obj_of_support`);
+* it is a coproduct of K-projective complexes of `Coprod S`, which is a coproduct in `D(C)`
+  (`coprod_Q_coproductComplex`);
+* it is a complex of projectives in degrees `≤ 0`, its terms, placed in their degrees, lie in
+  `Coprod S`, and `Coprod S` is stable under the shift by one: the complex is the colimit of its
+  brutal truncations, whose successive maps are degreewise split, so the telescope presents it as a
+  cone of coproducts (`coprod_Q_obj_projective_of_isStrictlyLE_zero`).
+
+## Main definitions
+
+* `RelativeWeakApprox.Affine.BoundedAboveFiltration`: a nested system of bounded-above
+  complexes mapping to a complex.
+* `RelativeWeakApprox.Affine.brutalFiltration`: the brutal truncations of a complex in degrees
+  `≤ 0`.
+
+## Main results
+
+* `RelativeWeakApprox.Affine.coprod_Q_obj_of_support`
+* `RelativeWeakApprox.Affine.coprod_Q_coproductComplex`
+* `RelativeWeakApprox.Affine.coprod_Q_pt_of_telescope`
+* `RelativeWeakApprox.Affine.quasiIso_colimitToA_brutal`
+* `RelativeWeakApprox.Affine.coprod_Q_obj_projective_of_isStrictlyLE_zero`
+-/
 
 @[expose] public section
 
-namespace RelativeFM.AisleGeneration.Filtration
+namespace RelativeWeakApprox.Affine
 
-open RelativeWeakApprox
+open RelativeFM RelativeFM.AisleGeneration.Brutal
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-open RelativeFM.AisleGeneration.Brutal
 
-universe w v u
+universe w w' v u
 
 noncomputable section
 
@@ -24,6 +62,65 @@ set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
+
+section BoundedAndCoproduct
+
+variable [HasDerivedCategory.{w} C]
+
+/-- A strictly bounded complex belongs to `Coprod S` if all its degree-wise
+single complexes do.  The induction removes the bottom term using a brutal,
+degree-split short exact sequence. -/
+theorem coprod_Q_obj_of_support (S : ObjectProperty (DerivedCategory C))
+    (n : ℕ) (K : CochainComplex C ℤ) (a : ℤ)
+    [K.IsStrictlyGE a] [K.IsStrictlyLE (a + (n : ℤ))]
+    (hterm : ∀ i : ℤ, a ≤ i → i ≤ a + (n : ℤ) →
+      Coprod S (DerivedCategory.Q.obj
+        ((HomologicalComplex.single C (ComplexShape.up ℤ) i).obj (K.X i)))) :
+    Coprod S (DerivedCategory.Q.obj K) := by
+  induction n generalizing K a with
+  | zero =>
+      let : K.IsStrictlyLE a :=
+        (CochainComplex.isStrictlyLE_iff K a).2 (fun i hi =>
+          K.isZero_of_isStrictlyLE (a + ((0 : ℕ) : ℤ)) i (by simpa using hi))
+      exact (Coprod S).prop_of_iso
+        (DerivedCategory.Q.mapIso (isoSingleOfBounds K a)).symm
+        (hterm a le_rfl (by simp))
+  | succ n ih =>
+      let : K.IsStrictlyLE (a + 1 + (n : ℤ)) :=
+        (CochainComplex.isStrictlyLE_iff K _).2 (fun i hi =>
+          K.isZero_of_isStrictlyLE (a + ((n + 1 : ℕ) : ℤ)) i (by
+            push_cast at hi ⊢
+            omega))
+      have hfirst : Coprod S (DerivedCategory.Q.obj (brutalGE K (a + 1))) := by
+        apply ih (brutalGE K (a + 1)) (a + 1)
+        intro i hai hib
+        have hi : a + 1 ≤ i := hai
+        let e := (HomologicalComplex.single C (ComplexShape.up ℤ) i).mapIso
+          (brutalGEXIso K (a + 1) i hi)
+        exact (Coprod S).prop_of_iso (DerivedCategory.Q.mapIso e).symm
+          (hterm i (by omega) (by omega))
+      exact Coprod.of_extension
+        (DerivedCategory.triangleOfSES (brutalGEShortComplex_shortExact K a))
+        (DerivedCategory.triangleOfSES_distinguished (brutalGEShortComplex_shortExact K a))
+        hfirst (hterm a le_rfl (by omega))
+
+/-- The explicit degreewise coproduct of K-projective complexes maps to a
+coproduct in the derived category, and hence stays in `Coprod S`. -/
+theorem coprod_Q_coproductComplex {ι : Type w'} [Small.{w} ι] [HasCoproductsOfShape ι C]
+    (S : ObjectProperty (DerivedCategory C)) (K : ι → CochainComplex C ℤ)
+    [∀ i, (K i).IsKProjective]
+    (hK : ∀ i, Coprod S (DerivedCategory.Q.obj (K i))) :
+    Coprod S (DerivedCategory.Q.obj (CochainComplex.coproductCocone K).pt) := by
+  let pres : ColimitPresentation (Discrete ι)
+      (DerivedCategory.Q.obj (CochainComplex.coproductCocone K).pt) :=
+    { diag := Discrete.functor (fun i => DerivedCategory.Q.obj (K i))
+      ι := (DerivedCategory.coproductCofan K).ι
+      isColimit := DerivedCategory.isColimitCoproductCofan K }
+  exact Coprod.of_colimitPresentation (P := S)
+    (pres.reindex (Discrete.equivalence (equivShrink.{w} ι)).inverse)
+    (fun j => hK ((equivShrink.{w} ι).symm j.as))
+
+end BoundedAndCoproduct
 
 /-- A nested system of bounded-above complexes `B n` (strictly in degrees `≤ n`) mapping
 compatibly to a complex `A`. -/
@@ -95,7 +192,7 @@ variable [HasDerivedCategory.{w} C] [HasCoproductsOfShape ℕ C] [HasColimitsOfS
 omit [HasColimitsOfShape ℕ C] in
 /-- The explicit coproduct complex of a sequence of K-projective complexes
 maps to a derived coproduct. -/
-theorem coprod_Q_complexCoproduct (S : ObjectProperty (DerivedCategory C))
+theorem coprod_Q_telescopeCoproduct (S : ObjectProperty (DerivedCategory C))
     (P : ℕ ⥤ CochainComplex C ℤ) [∀ n, (P.obj n).IsKProjective]
     (hP : ∀ n, Coprod S (DerivedCategory.Q.obj (P.obj n))) :
     Coprod S (DerivedCategory.Q.obj (CochainComplex.Telescope.coproduct P)) := by
@@ -129,7 +226,7 @@ theorem coprod_Q_pt_of_telescope (S : ObjectProperty (DerivedCategory C))
   let T := DerivedCategory.triangleOfSES hS
   have hT : T ∈ distTriang (DerivedCategory C) := DerivedCategory.triangleOfSES_distinguished hS
   have hcop : Coprod S (DerivedCategory.Q.obj (CochainComplex.Telescope.coproduct P)) :=
-    coprod_Q_complexCoproduct S P hP
+    coprod_Q_telescopeCoproduct S P hP
   exact Coprod.of_extension T.rotate ((rotate_distinguished_triangle T).1 hT)
     hcop (hshift hcop)
 
@@ -198,6 +295,8 @@ lemma isEventuallyConstantFrom_brutalFiltration_eval (K : CochainComplex C ℤ)
   simpa only [HomologicalComplex.comp_f, HomologicalComplex.eval_map,
     Functor.comp_map] using congrArg (fun φ => φ.f p) h'
 
+/-- The colimit of the brutal truncations of a complex in degrees `≤ 0` maps quasi-isomorphically
+to it. -/
 lemma quasiIso_colimitToA_brutal (K : CochainComplex C ℤ) [K.IsStrictlyLE 0] :
     QuasiIso (filtrationColimitToA (brutalFiltration K)) := by
   let (p : ℤ) : IsIso ((filtrationColimitToA (brutalFiltration K)).f p) := by
@@ -213,11 +312,58 @@ lemma quasiIso_colimitToA_brutal (K : CochainComplex C ℤ) [K.IsStrictlyLE 0] :
 
 end EventuallyConstant
 
+section Projective
+
+variable [HasDerivedCategory.{w} C] [HasCoproductsOfShape ℕ C] [HasColimitsOfShape ℕ C]
+
+/-- A bounded-above complex of projectives is in `Coprod S` as soon as all
+its degree-wise singles in nonpositive degrees are, and `Coprod S` is stable
+under positive shift. -/
+theorem coprod_Q_obj_projective_of_isStrictlyLE_zero
+    (S : ObjectProperty (DerivedCategory C)) (K : CochainComplex C ℤ)
+    [K.IsStrictlyLE 0] [∀ i, Projective (K.X i)]
+    (hterm : ∀ i : ℤ, i ≤ 0 → Coprod S (DerivedCategory.Q.obj
+      ((HomologicalComplex.single C (ComplexShape.up ℤ) i).obj (K.X i))))
+    (hshift : ∀ {X : DerivedCategory C}, Coprod S X → Coprod S (X⟦(1 : ℤ)⟧)) :
+    Coprod S (DerivedCategory.Q.obj K) := by
+  let F := brutalFiltration K
+  let (n : ℕ) : ((filtrationDiagram F).obj n).IsKProjective := by
+    let : (brutalGE K (-(n : ℤ))).IsStrictlyLE (n : ℤ) :=
+      (CochainComplex.isStrictlyLE_iff _ _).2 (fun i hi =>
+        (brutalGE K (-(n : ℤ))).isZero_of_isStrictlyLE 0 i (by omega))
+    let (i : ℤ) : Projective ((brutalGE K (-(n : ℤ))).X i) := by
+      by_cases hi : -(n : ℤ) ≤ i
+      · exact Projective.of_iso (brutalGEXIso K (-(n : ℤ)) i hi).symm inferInstance
+      · exact (isZero_brutalGE_X K (by omega)).projective
+    change (brutalGE K (-(n : ℤ))).IsKProjective
+    exact CochainComplex.isKProjective_of_projective _ (n : ℤ)
+  have hstage (n : ℕ) : Coprod S (DerivedCategory.Q.obj ((filtrationDiagram F).obj n)) := by
+    let : (brutalGE K (-(n : ℤ))).IsStrictlyLE (-(n : ℤ) + (n : ℤ)) :=
+      (CochainComplex.isStrictlyLE_iff _ _).2 (fun i hi =>
+        (brutalGE K (-(n : ℤ))).isZero_of_isStrictlyLE 0 i (by omega))
+    apply coprod_Q_obj_of_support S n (brutalGE K (-(n : ℤ))) (-(n : ℤ))
+    intro i hai hib
+    let e := (HomologicalComplex.single C (ComplexShape.up ℤ) i).mapIso
+      (brutalGEXIso K (-(n : ℤ)) i hai)
+    exact (Coprod S).prop_of_iso (DerivedCategory.Q.mapIso e).symm
+      (hterm i (by omega))
+  have hcolim : Coprod S (DerivedCategory.Q.obj (colimit (filtrationDiagram F))) := by
+    apply coprod_Q_pt_of_telescope S (filtrationDiagram F)
+      (colimit.cocone _) (colimit.isColimit _)
+      (fun n i => brutalFiltrationStepRetraction K n i) _ hstage hshift
+    intro n i
+    simpa only [CategoryTheory.Limits.Telescope.step, filtrationDiagram,
+      Functor.ofSequence_map_homOfLE_succ, Functor.ofSequence_obj] using
+        brutalFiltration_step_retraction K n i
+  let : QuasiIso (filtrationColimitToA F) := quasiIso_colimitToA_brutal K
+  let : IsIso (DerivedCategory.Q.map (filtrationColimitToA F)) := by
+    rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
+    infer_instance
+  exact (Coprod S).prop_of_iso
+    (asIso (DerivedCategory.Q.map (filtrationColimitToA F))) hcolim
+
+end Projective
+
 end
 
-end RelativeFM.AisleGeneration.Filtration
-
-#print axioms RelativeFM.AisleGeneration.Filtration.brutalFiltration
-#print axioms RelativeFM.AisleGeneration.Filtration.coprod_Q_complexCoproduct
-#print axioms RelativeFM.AisleGeneration.Filtration.coprod_Q_pt_of_telescope
-#print axioms RelativeFM.AisleGeneration.Filtration.quasiIso_colimitToA_brutal
+end RelativeWeakApprox.Affine
