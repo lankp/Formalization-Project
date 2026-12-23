@@ -70,7 +70,7 @@ condition (2) of Lemma 7.4.
   `tensorPullPushData B S hS`; `pullQcP f` is `Spaces.pullQc h4 f` and `pushQcP f` is
   `Spaces.pushQc hFA f _ _` up to the spelling `(tensorPullPushData B S hS).pull f` of
   `Spaces.pull f`.
-* Mathlib conventions as in `FourierMukai/Scheme/FMCube.lean`.
+* Mathlib conventions as in `FourierMukai/BaseChange/IntegralTransformCube.lean`.
 
 ## Inputs (AxiomMath theorems only)
 

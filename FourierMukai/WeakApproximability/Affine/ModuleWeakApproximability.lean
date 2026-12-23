@@ -4,10 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.Discharge
-import FourierMukai.Scheme.GeneratorChange
-import FourierMukai.Scheme.PreferredClass
+import FourierMukai.PreferredEquivalence.PreferredClass
 import FourierMukai.WeakApproximability.Affine.StandardAisleGeneration
 import FourierMukai.WeakApproximability.Affine.StandardApproximation
+import FourierMukai.WeakApproximability.GeneratorChange
 
 /-!
 # Weak approximability of the derived category of a ring
@@ -47,7 +47,7 @@ universe of the coproducts of compactness (see
 
 namespace RelativeWeakApprox.Affine
 
-open RelativeFM RelativeWeakApprox.PaperM2 RelativeFM.NeemanPreferredM6
+open RelativeFM RelativeWeakApprox.PaperM2 RelativeFM.Spaces.AppendixA
 open CategoryTheory Limits Pretriangulated
 
 universe u
@@ -114,12 +114,12 @@ theorem inPreferredClass_tStructure :
     (isPaperGenerator_singleFunctor_regularModule A)
     (le_zero_eq_coprod_shiftTail_regularModule A)
 
-/-- Non-vacuity of `OpenClosedCompletionW3.exists_changeGenerator`: the weak approximation data
+/-- Non-vacuity of `RelativeWeakApprox.exists_changeGenerator`: the weak approximation data
 of `D(A)` can be changed to its own generator. -/
 example : ∃ W' : PaperWeakApproximationData (DerivedCategory (ModuleCat.{u} A)),
     W'.G = (paperWeakApproximationData A).G ∧ W'.t = (paperWeakApproximationData A).t :=
   let W := paperWeakApproximationData A
-  OpenClosedCompletionW3.exists_changeGenerator W W.G_compact W.G_paperGenerates
+  RelativeWeakApprox.exists_changeGenerator W W.G_compact W.G_paperGenerates
     (ObjectProperty.le_triangEnvelope _ _ ((ObjectProperty.singleton_iff _ _).mpr rfl))
     (ObjectProperty.le_triangEnvelope _ _ ((ObjectProperty.singleton_iff _ _).mpr rfl))
 

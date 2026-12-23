@@ -71,7 +71,6 @@ import FourierMukai.Scheme.IdealNeemanM1
 import FourierMukai.Scheme.KoszulFiniteInputs
 import FourierMukai.Scheme.NeemanAffineSupport
 import FourierMukai.Scheme.NeemanFiniteSupportM4
-import FourierMukai.Scheme.OpenClosedCompletion
 import FourierMukai.Scheme.PerfectPowerTorsionM1
 import FourierMukai.Scheme.PrincipalH0CoverM1
 import FourierMukai.Scheme.PrincipalKoszulM4

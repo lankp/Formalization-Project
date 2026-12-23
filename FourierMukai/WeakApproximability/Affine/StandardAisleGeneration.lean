@@ -3,7 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Scheme.AisleGenRingGeneration
+import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.LeftResolution
+import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.KProjective
+import FourierMukai.Scheme.AisleGenDerivedCoproduct
+import FourierMukai.Scheme.AisleGenRingAisle
+import FourierMukai.Scheme.AisleGenUnbounded
 import FourierMukai.WeakApproximability.Affine.ModuleDerivedCategory
 
 /-!

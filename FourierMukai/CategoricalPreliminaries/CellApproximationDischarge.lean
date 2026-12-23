@@ -2,20 +2,20 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.CategoricalPreliminaries.CellApproximation
 import FourierMukai.CategoricalPreliminaries.StacksBridges
+import FourierMukai.WeakApproximability.GeneratorChange
 import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.CellStructure
 import StacksFrontier.CategoryTheory.Triangulated.CompactObjects.CompactGenerators
-import FourierMukai.Scheme.OpenClosedCompletion
-import FourierMukai.CategoricalPreliminaries.CellApproximation
 
 /-!
 # Stacks 09SR and 09SN, discharged from AxiomMath/Stacks
 
 The repository carried two categorical Stacks results as `Prop`-valued hypotheses:
 
-* `RelativeFM.OpenClosedCompletionW3.Tag09SRPaper C` (`Scheme/OpenClosedCompletion.lean`):
-  **Stacks Tag 09SR**, direction "compact generator ⇒ classical generator of the
-  compacts", single generator;
+* `RelativeWeakApprox.CompactGeneratorsClassicallyGenerate C`
+  (`WeakApproximability/GeneratorChange.lean`): **Stacks Tag 09SR**, direction "compact
+  generator ⇒ classical generator of the compacts", single generator;
 * `RelativeFM.StacksInterface.Tag09SN D` (`Prelim/Stacks09SN.lean`): **Stacks Tag 09SN**,
   every object of a compactly generated category is a homotopy colimit of cells.
 
@@ -42,8 +42,9 @@ This file proves the repository's two `Prop`s from those theorems, through the b
   `tag09SN` holds for every such `D`; nothing is lost.
 * **09SR.**  AxiomMath's theorem assumes `[IsTriangulated D]` (the octahedron axiom: the
   triangulated envelope is closed under extensions only there).  The repository's
-  `Tag09SRPaper C` is stated under the same `[IsTriangulated C]`, so `tag09SRPaper` proves it
-  exactly as AxiomMath states the tag; nothing is lost and nothing is strengthened.
+  `CompactGeneratorsClassicallyGenerate C` is stated under the same `[IsTriangulated C]`, so
+  `tag09SRPaper` proves it exactly as AxiomMath states the tag; nothing is lost and nothing is
+  strengthened.
 -/
 
 namespace RelativeFM.Spaces.Stacks
@@ -73,11 +74,12 @@ theorem isClassicalGeneratorOnCompacts_of_isPaperGenerator
       G).1 ((isWeakTriangulatedGenerator_singleton_iff G).2 hGg)
   exact (isClassicalGeneratorOnCompacts_iff_triangEnvelope_eq G hGc).2 h.1
 
-/-- **Stacks Tag 09SR**: the repository's `Prop` `OpenClosedCompletionW3.Tag09SRPaper C`
-holds for every triangulated category `C`, by AxiomMath/Stacks. -/
+/-- **Stacks Tag 09SR**: the repository's `Prop`
+`RelativeWeakApprox.CompactGeneratorsClassicallyGenerate C` holds for every triangulated category
+`C`, by AxiomMath/Stacks. -/
 theorem tag09SRPaper (C : Type u) [Category.{v} C] [Preadditive C] [HasZeroObject C]
     [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
-    [IsTriangulated C] : OpenClosedCompletionW3.Tag09SRPaper C := by
+    [IsTriangulated C] : RelativeWeakApprox.CompactGeneratorsClassicallyGenerate C := by
   intro hcop G hGc hGg
   have := hcop
   exact isClassicalGeneratorOnCompacts_of_isPaperGenerator hGc hGg

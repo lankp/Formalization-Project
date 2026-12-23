@@ -3,9 +3,11 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Scheme.AisleGenRingGeneration
-import StacksFrontier.Algebra.Homology.StupidTruncationLE
+import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.KProjective
+import FourierMukai.Scheme.AisleGenDerivedCoproduct
+import FourierMukai.Scheme.AisleGenRingAisle
 import FourierMukai.WeakApproximability.Affine.ModuleDerivedCategory
+import StacksFrontier.Algebra.Homology.StupidTruncationLE
 
 /-!
 # Approximation triangles in `D(A)` for the standard `t`-structure

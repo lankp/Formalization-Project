@@ -385,7 +385,7 @@ theorem glued_tStructure_of_recollement [HasCoproducts.{w} D] (GU : DU)
       tU htU m hjG'
   refine ⟨hGc, hGg, hiGc, hiGg, fun tZ htZ => ⟨heq tZ htZ, fun tD htD => ?_⟩⟩
   exact ⟨_, tD, hGc, hGg, htD.trans (heq tZ htZ).symm,
-    NeemanPreferredM6.tStructureEquivalent_refl tD⟩
+    Spaces.AppendixA.tStructureEquivalent_refl tD⟩
 
 end LemmaA1
 

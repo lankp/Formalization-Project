@@ -156,7 +156,7 @@ example (S : Type) [CategoryTheory.Category.{0} S] (C : Type) [CategoryTheory.Ca
 #print axioms CategoryTheory.Adjunction.isIso_counit_iff_of_adjunction
 #print axioms CategoryTheory.mateEquiv_op
 #print axioms CategoryTheory.conjugateEquiv_op
--- GL26 Lemmas 6.11, 10.1, 10.2 in the cube of Setup 2.20 (`Scheme/FMCube.lean`):
+-- GL26 Lemmas 6.11, 10.1, 10.2 in the cube of Setup 2.20 (`BaseChange/IntegralTransformCube.lean`):
 #print axioms RelativeFM.FMCube.nonempty_alphaIso
 #print axioms RelativeFM.FMCube.nonempty_betaIso
 #print axioms RelativeFM.FMCube.mateEquiv_alpha_eq_beta
@@ -315,8 +315,29 @@ example (S : Type) [CategoryTheory.Category.{0} S] (C : Type) [CategoryTheory.Ca
 #print axioms RelativeFM.isEquivalence_iff_exists_isTrinatural
 
 
--- Change of the generator of weak-approximation data (`Scheme/GeneratorChange.lean`)
-#print axioms RelativeFM.OpenClosedCompletionW3.exists_changeGenerator
+-- Change of the generator and the `t`-structure of weak-approximation data, and the open/closed
+-- step of LP26 Theorem 1.1 (`WeakApproximability/GeneratorChange.lean`,
+-- `WeakApproximability/TStructureEquivalence.lean`, `WeakApproximability/GluingZeroDetecting.lean`)
+#print axioms RelativeWeakApprox.envelope_le_envelope_of_mem
+#print axioms RelativeWeakApprox.triangEnvelope_le_boundedEnvelope
+#print axioms RelativeWeakApprox.triangEnvelope_le_homVanishesBelow
+#print axioms RelativeWeakApprox.exists_changeGenerator
+#print axioms RelativeWeakApprox.exists_changeGenerator_of_compactGeneratorsClassicallyGenerate
+#print axioms RelativeWeakApprox.tStructureEquivalent_of_inPreferredClass
+#print axioms RelativeWeakApprox.exists_paperData_at_generated
+#print axioms RelativeWeakApprox.OpenClosedFrame.closedGenerator_compact
+#print axioms RelativeWeakApprox.OpenClosedFrame.exists_paperData
+#print axioms RelativeWeakApprox.PaperM2.PaperWeakApproximationData.rebaseTStructure
+#print axioms RelativeWeakApprox.PaperM2.OpenEndpointSetup.toPaperSetupMainMinimal
+#print axioms RelativeWeakApprox.PaperM2.PaperSetupMainMinimal.toGluingSetupOfCompactHomZeroAtTop
+#print axioms RelativeWeakApprox.PaperM2.PaperSetupMainMinimal.exists_paperData_of_compactHomZeroAtTop
+#print axioms RelativeWeakApprox.coprod_shiftTail_shift
+-- Neeman's preferred equivalence class (`PreferredEquivalence/PreferredClass.lean`)
+#print axioms RelativeFM.Spaces.AppendixA.tStructureEquivalent_refl
+#print axioms RelativeFM.Spaces.AppendixA.tStructureEquivalent_symm
+#print axioms RelativeFM.Spaces.AppendixA.tStructureEquivalent_trans
+#print axioms RelativeFM.Spaces.AppendixA.inPreferredClass_of_compactlyGenerated
+#print axioms RelativeFM.Spaces.AppendixA.tStructureEquivalent_of_isClassicalGeneratorOnCompacts
 #print axioms CochainComplex.mappingCone.smulConeSwapIso
 -- LP26 Theorem 1.1 with the paper's hypotheses (`FourierMukai/WeakApproximability/Gluing.lean`):
 #print axioms RelativeWeakApprox.CompactTStructureW6.compactTStructure_le_zero

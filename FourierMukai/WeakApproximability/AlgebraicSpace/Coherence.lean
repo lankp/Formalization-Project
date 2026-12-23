@@ -94,7 +94,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open RelativeWeakApprox RelativeWeakApprox.PaperM2 RelativeWeakApprox.CompactTStructureW6
-  RelativeFM.NeemanPreferredM6 RelativeWeakApprox.PaperHypothesesW6
+  RelativeFM.Spaces.AppendixA RelativeWeakApprox.PaperHypothesesW6
 
 namespace RelativeFM.Spaces.LP26
 

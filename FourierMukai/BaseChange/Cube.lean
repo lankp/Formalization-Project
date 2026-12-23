@@ -3,7 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.CategoricalPreliminaries.Mates.Basic
-import FourierMukai.Scheme.FMCube
+import FourierMukai.BaseChange.IntegralTransformCube
 import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.NonVacuity
 import FourierMukai.BaseChange.ComparisonMaps
@@ -16,9 +16,9 @@ import FourierMukai.BaseChange.BaseChangeIsomorphisms
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26):
 
 * **Setup 2.20** (`setup:fm_cube_pullback`): a cube of algebraic spaces is an
-  `FMCube (AlgebraicSpaces B S hS)` (`FourierMukai/Scheme/FMCube.lean`); the functors are those of
-  `tensorPullPushData B S hS`: `D(𝒪_X)`, `Lf^*`, `Rf_*`, `⊗^L` and Stacks 07A4 of AxiomMath, with
-  the pseudofunctoriality of `FourierMukai/BaseChange/PullPush.lean`;
+  `FMCube (AlgebraicSpaces B S hS)` (`FourierMukai/BaseChange/IntegralTransformCube.lean`); the
+  functors are those of `tensorPullPushData B S hS`: `D(𝒪_X)`, `Lf^*`, `Rf_*`, `⊗^L` and Stacks
+  07A4 of AxiomMath, with the pseudofunctoriality of `FourierMukai/BaseChange/PullPush.lean`;
 * **Lemma 6.11** (`lem:fm_cube_flat_base_change_natural_isomorphism`):
   `isIso_alpha_app_of_flatBaseChangeRightQc`, `isIso_alpha_app_of_isFlat`;
 * **Lemma 10.1** (`lem:fm_cube_pullback_natural_isomorphism`):
@@ -65,7 +65,7 @@ and Lemmas 6.11 and 10.1 are stated objectwise on `D_qc`.
   functors on `D(𝒪)`) are invertible at every object of `D_qc`, i.e. restrict to natural
   isomorphisms on `D_qc`, which is the paper's statement (that `Φ` lands in `D_qc` is
   Stacks 08FA for `f'₁`, and is not needed for invertibility).
-* Mathlib conventions as in `FourierMukai/Scheme/FMCube.lean`.
+* Mathlib conventions as in `FourierMukai/BaseChange/IntegralTransformCube.lean`.
 
 ## Implementation note
 

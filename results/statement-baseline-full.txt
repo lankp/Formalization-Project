@@ -506,7 +506,7 @@ RelativeFM.SpacesVerified.flatBaseChangePulled : ∀ (B : AlgebraicGeometry.BigF
               ∀ (tG : CategoryTheory.Triangulated.TStructure (RelativeFM.Spaces.Supported.DqcZ X Set.univ)),
                 (∀ (Y : RelativeFM.Spaces.Supported.DqcZ X Set.univ),
                     tG.ge 1 Y ↔ RelativeFM.Spaces.Supported.genCoaisle G Y) →
-                  RelativeFM.NeemanPreferredM6.TStructureEquivalent
+                  RelativeFM.Spaces.AppendixA.TStructureEquivalent
                     (RelativeFM.Spaces.LP26.standardTStructure X Set.univ) tG
 @RelativeFM.Spaces.LP26.exists_hom_obj_shift_eq_zero_of_isCompactObject_nonVacuity : ∀
   {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme} {hS : B.Contains S}
@@ -682,8 +682,8 @@ RelativeFM.Spaces.LP26.exists_site_intObject_isAffine_nonempty : ∃ B,
                     ∀ (tG : CategoryTheory.Triangulated.TStructure (RelativeFM.Spaces.Supported.DqcZ X T)),
                       (∀ (Y : RelativeFM.Spaces.Supported.DqcZ X T),
                           tG.ge 1 Y ↔ RelativeFM.Spaces.Supported.genCoaisle G Y) →
-                        RelativeFM.NeemanPreferredM6.TStructureEquivalent
-                          (RelativeFM.Spaces.LP26.standardTStructure X T) tG
+                        RelativeFM.Spaces.AppendixA.TStructureEquivalent (RelativeFM.Spaces.LP26.standardTStructure X T)
+                          tG
 @RelativeFM.SpacesVerified.detectsBelowUniformly_stdT_unconditional : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} (X : AlgebraicGeometry.AlgebraicSpaces B S hS),
   AlgebraicGeometry.Space.IsQuasiCompactSpace B S hS X.obj →

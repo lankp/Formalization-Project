@@ -3,7 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.Scheme.PreferredClass
+import FourierMukai.PreferredEquivalence.PreferredClass
 import FourierMukai.WeakApproximability.IteratedApproximation
 import FourierMukai.WeakApproximability.Shift
 
@@ -16,26 +16,24 @@ approximation bound grows by the interposition bound.
 
 ## Main definitions
 
-* `RelativeFM.SchemeOpenClosedGlueM3Smww27cuj.rebasePaperWeakApproximationDataTStructure`: the
-  rebased data.
+* `RelativeWeakApprox.PaperM2.PaperWeakApproximationData.rebaseTStructure`: the rebased data.
 
-## Implementation notes
+## References
 
-The namespace is that of the older layer `FourierMukai/Scheme/`.  The target of this module is
-`FourierMukai/WeakApproximability/TStructureEquivalence.lean`, where the names follow the naming
-rules (`artifacts/scheme-usage/targets.tsv`).
+* A. Neeman, *Bounded t-structures on the category of perfect complexes*, Acta Math. 233 (2024),
+  Definition 2.9 (equivalent `t`-structures).
 -/
 
 @[expose] public section
 
-namespace RelativeFM.SchemeOpenClosedGlueM3Smww27cuj
+namespace RelativeWeakApprox.PaperM2.PaperWeakApproximationData
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-open RelativeFM RelativeWeakApprox RelativeWeakApprox.PaperM2
-open RelativeFM.NeemanPreferredM6
+open RelativeFM
+open RelativeFM.Spaces.AppendixA
 
 universe v u
 
@@ -49,7 +47,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 /-- Weak approximation data at `t` induce weak approximation data at any
 boundedly equivalent `t'`.  The generator is unchanged and the approximation
 bound increases by the interposition bound. -/
-def rebasePaperWeakApproximationDataTStructure
+def rebaseTStructure
     (W : PaperWeakApproximationData C) (t' : TStructure C)
     (h : TStructureEquivalent W.t t') : PaperWeakApproximationData C := by
   let N := h.choose
@@ -119,6 +117,4 @@ end TStructureChange
 
 end
 
-end RelativeFM.SchemeOpenClosedGlueM3Smww27cuj
-
-#print axioms RelativeFM.SchemeOpenClosedGlueM3Smww27cuj.rebasePaperWeakApproximationDataTStructure
+end RelativeWeakApprox.PaperM2.PaperWeakApproximationData

@@ -347,8 +347,6 @@ open RelativeFM.Spaces
 #print axioms CochainComplex.DerivedTensor.comparison_commShift_right_of_iso
 #print axioms RelativeFM.Spaces.Points.exists_isClosedPt_mem_closure
 -- Neeman's weak approximability in the affine and scheme models of `FourierMukai/Scheme/`
-#print axioms RelativeFM.OpenClosedCompletionW3.tStructureEquivalent_of_inPreferredClass
-#print axioms RelativeFM.OpenClosedCompletionW3.OpenClosedFrame.exists_paperData
 #print axioms RelativeFM.KoszulInputs.scalarConeData_isSupported
 #print axioms RelativeFM.KoszulInputs.scalarConeData_le_zero
 #print axioms RelativeFM.KoszulInputs.idealSupportedCoproductInput

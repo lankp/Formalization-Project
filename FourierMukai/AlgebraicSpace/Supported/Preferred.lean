@@ -177,7 +177,7 @@ theorem tStructureEquivalent_standardTStructure_univ
     (G : DqcZ X Set.univ) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G)
     (tG : TStructure (DqcZ X Set.univ))
     (htG : ∀ Y : DqcZ X Set.univ, tG.ge 1 Y ↔ genCoaisle G Y) :
-    NeemanPreferredM6.TStructureEquivalent (LP26.standardTStructure X Set.univ) tG := by
+    Spaces.AppendixA.TStructureEquivalent (LP26.standardTStructure X Set.univ) tG := by
   have hc : _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ := by
     rw [Set.compl_univ]
     exact isCompact_empty
@@ -287,7 +287,7 @@ theorem tStructureEquivalent_standardTStructure
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (G : DqcZ X T) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G)
     (tG : TStructure (DqcZ X T)) (htG : ∀ Y : DqcZ X T, tG.ge 1 Y ↔ genCoaisle G Y) :
-    NeemanPreferredM6.TStructureEquivalent (LP26.standardTStructure X T) tG := by
+    Spaces.AppendixA.TStructureEquivalent (LP26.standardTStructure X T) tG := by
   have hGp := (isCompactObject_iff_isPerfect X hXqc hZ hXqs T hT hTc G).1 hGc
   obtain ⟨b, hb⟩ := AlgebraicGeometry.Space.exists_isLE_of_isPerfect hXqc _ hGp
   exact tStructureEquivalent_of_detectsBelowUniformly (LP26.standardTStructure X T) tG G b

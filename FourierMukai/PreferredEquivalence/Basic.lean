@@ -116,7 +116,7 @@ def StdInPreferredClass (X : AlgebraicSpaces B S hS) [(QcohDerived B S hS X).IsT
     [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)] : Prop :=
   ∀ G : DqcZ X T, IsCompactObject.{u} G → IsPaperGenerator G →
     ∀ tG : TStructure (DqcZ X T), (∀ Y, tG.ge 1 Y ↔ genCoaisle G Y) →
-      NeemanPreferredM6.TStructureEquivalent (LP26.standardTStructure X T) tG
+      Spaces.AppendixA.TStructureEquivalent (LP26.standardTStructure X T) tG
 
 /-- **P.E.C.** (GL26, Appendix A, Equation (A.1), `def:pec`): for every quasi-compact open
 immersion `j : U ⟶ X` with complement `Z = |X| ∖ |U|`, the standard `t`-structure on
@@ -158,7 +158,7 @@ coaisle of `G` below uniformly. -/
 theorem detectsBelowUniformly_of_tStructureEquivalent {C : Type*} [Category* C] [Preadditive C]
     [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
     (t tG : TStructure C) (G : C) (htG : tG.le 0 = SumUniverse.Coprod.{u} (shiftTail G 0))
-    (h : NeemanPreferredM6.TStructureEquivalent t tG) : DetectsBelowUniformly t G := by
+    (h : Spaces.AppendixA.TStructureEquivalent t tG) : DetectsBelowUniformly t G := by
   obtain ⟨n, -, h₁, -⟩ := h
   refine ⟨1 - n, fun Y hY => ?_⟩
   have hY' : tG.ge 1 Y := (ge_one_iff_of_le_zero_eq_coprod G tG htG Y).2 hY
@@ -281,7 +281,7 @@ theorem tStructureEquivalent_of_isElementaryDistinguishedSquare
     (hY : StdInPreferredClass (edsEtale B S hS hsq) (edsW hsq W))
     (PZ : DqcZ X W) (hPZc : IsCompactObject.{u} PZ) (hPZg : IsPaperGenerator PZ)
     (tU : TStructure (DqcZ X W)) (htU : tU.le 0 = SumUniverse.Coprod.{u} (shiftTail PZ 0)) :
-    NeemanPreferredM6.TStructureEquivalent (LP26.standardTStructure X W) tU := by
+    Spaces.AppendixA.TStructureEquivalent (LP26.standardTStructure X W) tU := by
   -- the `t`-exact equivalence of Lemma A.6
   have hA6 := isIso_edsAdj_unit_counit_and_preserves_isLE_isGE
       hsq hZ hXqs hVqc hVqs
@@ -418,7 +418,7 @@ theorem pec_of_isElementaryDistinguishedSquare
   have hPZc' := (Stacks.isCompactObject_iff_sumUniverse_isCompactAb PZ).1 hPZc
   obtain ⟨tU, htU⟩ := exists_tStructure_le_zero_eq_coprod.{u} PZ hPZc'
   -- Lemma A.6 for `Z ∩ W` and P.E.C. for `Y`
-  have hUeq : NeemanPreferredM6.TStructureEquivalent sU tU :=
+  have hUeq : Spaces.AppendixA.TStructureEquivalent sU tU :=
     tStructureEquivalent_of_isElementaryDistinguishedSquare
       hsq hZ hXqs hVqc hVqs (W ∩ T) hWT Set.inter_subset_right
       (hV.stdInPreferredClass hZ hVqs' _

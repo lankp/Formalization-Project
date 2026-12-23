@@ -90,7 +90,7 @@ theorem tStructureEquivalent_stdT_unconditional (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
     (G : DqcZ X T) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G)
     (tG : TStructure (DqcZ X T)) (htG : ∀ Y : DqcZ X T, tG.ge 1 Y ↔ genCoaisle G Y) :
-    NeemanPreferredM6.TStructureEquivalent (LP26.standardTStructure X T) tG :=
+    Spaces.AppendixA.TStructureEquivalent (LP26.standardTStructure X T) tG :=
   tStructureEquivalent_standardTStructure X hXqc hZ hXqs T hT hTc G hGc hGg tG htG
 
 /-- **GL26 Lemma A.9** (`lem:preferred_eq_class`), preferred-class clause, uniform bound,

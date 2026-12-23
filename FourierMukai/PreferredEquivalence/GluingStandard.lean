@@ -2,9 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.PreferredEquivalence.Gluing
 import FourierMukai.PreferredEquivalence.CompactTStructure
-import FourierMukai.Scheme.PreferredClass
+import FourierMukai.PreferredEquivalence.Gluing
+import FourierMukai.PreferredEquivalence.PreferredClass
 import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
 
 /-!
@@ -118,7 +118,7 @@ theorem tStructureEquivalent_of_gluedLe {a cU cZ : ℤ} (ha0 : 0 ≤ a)
     (hj : ∀ (n : ℤ) (F : DU), sD.le n (R.jShriek.obj F) ↔ sU.le n F)
     (hZ₁ : sZ.le (-cU) ≤ tZ.le 0) (hZ₂ : tZ.le 0 ≤ sZ.le cU)
     (hU₁ : sU.le (-cZ) ≤ tU.le 0) (hU₂ : tU.le 0 ≤ sU.le cZ) :
-    NeemanPreferredM6.TStructureEquivalent sD tD := by
+    Spaces.AppendixA.TStructureEquivalent sD tD := by
   have hjs := le_jStar_of_le R sZ sD sU ha0 hi ha (fun n F => (hj n F).1)
   refine ⟨max (max (max cU (a + 1 + cZ)) (max (a + cU) cZ)) 1, by omega, ?_, ?_⟩
   · rw [htD]
@@ -190,17 +190,17 @@ theorem inPreferredClass_of_recollement [LocallySmall.{w} DZ] [HasCoproducts.{w}
     (hiPc : SumUniverse.IsCompactAb.{w} (R.iStar.obj P)) (hiPg : IsPaperGenerator (R.iStar.obj P))
     (PZ : DU) (hPZc : SumUniverse.IsCompactAb.{w} PZ)
     (tU : TStructure DU) (htU : tU.le 0 = SumUniverse.Coprod.{w} (shiftTail PZ 0))
-    (hU : NeemanPreferredM6.TStructureEquivalent sU tU)
+    (hU : Spaces.AppendixA.TStructureEquivalent sU tU)
     (hZ : ∀ GZ : DZ, SumUniverse.IsCompactAb.{w} GZ → IsPaperGenerator GZ →
       ∀ tZ : TStructure DZ, tZ.le 0 = SumUniverse.Coprod.{w} (shiftTail GZ 0) →
-        NeemanPreferredM6.TStructureEquivalent sZ tZ) :
+        Spaces.AppendixA.TStructureEquivalent sZ tZ) :
     SumUniverse.InPreferredClass.{w} sD := by
   -- the bound `eq:i_shriek_right_amplitude`
   have hjs := le_jStar_of_le R sZ sD sU ha0 hi ha (fun n F => (hj n F).1)
   -- the constant `c_Z`, and `m = a + 1 + c_Z > 0` with `j^* P ∈ tU^{≤ m}`
   obtain ⟨cZ, hcZ, hU₁, hU₂⟩ := hU
   have hjP : tU.le (a + 1 + cZ) (R.jStar.obj P) := by
-    have h := NeemanPreferredM6.shift_aisle_inclusion hU₁ (-(a + 1 + cZ))
+    have h := Spaces.AppendixA.shift_aisle_inclusion hU₁ (-(a + 1 + cZ))
     rw [show -cZ - -(a + 1 + cZ) = 0 + a + 1 by omega,
       show (0 : ℤ) - -(a + 1 + cZ) = a + 1 + cZ by omega] at h
     exact h _ (hjs 0 P hP0)

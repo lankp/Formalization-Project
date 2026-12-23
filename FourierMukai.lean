@@ -4,13 +4,14 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 
-import FourierMukai.CategoricalPreliminaries.Defs
+import FourierMukai.BaseChange.IntegralTransformCube
 import FourierMukai.CategoricalPreliminaries.CellApproximation
 import FourierMukai.CategoricalPreliminaries.CompactAdjunction
 import FourierMukai.CategoricalPreliminaries.CompactGeneration
 import FourierMukai.CategoricalPreliminaries.CompactObjects
 import FourierMukai.CategoricalPreliminaries.CompactnessRefutation
 import FourierMukai.CategoricalPreliminaries.Coproduct
+import FourierMukai.CategoricalPreliminaries.Defs
 import FourierMukai.CategoricalPreliminaries.EssentiallyDense
 import FourierMukai.CategoricalPreliminaries.Mates.AdjPseudofunctor
 import FourierMukai.CategoricalPreliminaries.Mates.AdjointEquivalenceBicategory
@@ -62,6 +63,7 @@ import FourierMukai.ForMathlib.RingTheory.Finiteness.Ideal
 import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumber
 import FourierMukai.Mates.BetaPasting
 import FourierMukai.Mates.ThetaPasting
+import FourierMukai.PreferredEquivalence.PreferredClass
 import FourierMukai.Scheme.Affine
 import FourierMukai.Scheme.AffineMain
 import FourierMukai.Scheme.AisleGenBounded
@@ -69,15 +71,9 @@ import FourierMukai.Scheme.AisleGenBrutal
 import FourierMukai.Scheme.AisleGenDerivedCoproduct
 import FourierMukai.Scheme.AisleGenFiltration
 import FourierMukai.Scheme.AisleGenRingAisle
-import FourierMukai.Scheme.AisleGenRingGeneration
 import FourierMukai.Scheme.AisleGenUnbounded
-import FourierMukai.Scheme.FMCube
-import FourierMukai.Scheme.GeneratorChange
-import FourierMukai.Scheme.PaperTwoOpenGluing
 import FourierMukai.Scheme.PerfectCompactThick
 import FourierMukai.Scheme.PerfectRing
-import FourierMukai.Scheme.PreferredClass
-import FourierMukai.Scheme.TStructureRebase
 import FourierMukai.Tags.Attribute
 import FourierMukai.WeakApproximability.Aisle
 import FourierMukai.WeakApproximability.AisleClosure
@@ -97,6 +93,7 @@ import FourierMukai.WeakApproximability.Defs
 import FourierMukai.WeakApproximability.EquivalenceInvariance
 import FourierMukai.WeakApproximability.Functoriality
 import FourierMukai.WeakApproximability.GeneratorBridge
+import FourierMukai.WeakApproximability.GeneratorChange
 import FourierMukai.WeakApproximability.GluedAisle
 import FourierMukai.WeakApproximability.GluedNormalization
 import FourierMukai.WeakApproximability.GluedTExact
@@ -115,6 +112,7 @@ import FourierMukai.WeakApproximability.SmallModel
 import FourierMukai.WeakApproximability.SumUniverse
 import FourierMukai.WeakApproximability.SumUniversePreferred
 import FourierMukai.WeakApproximability.SumUniverseTransport
+import FourierMukai.WeakApproximability.TStructureEquivalence
 import FourierMukai.WeakApproximability.TStructureExt
 import FourierMukai.WeakApproximability.ZeroDetectingGenerator
 import FourierMukai.WeakApproximability.ZeroSubcategory

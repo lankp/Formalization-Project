@@ -456,7 +456,7 @@ theorem tStructureEquivalent_stdT_univ_unconditional (X : AlgebraicSpaces B S hS
     (G : DqcZ X Set.univ) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G)
     (tG : TStructure (DqcZ X Set.univ))
     (htG : ∀ Y : DqcZ X Set.univ, tG.ge 1 Y ↔ genCoaisle G Y) :
-    NeemanPreferredM6.TStructureEquivalent (LP26.standardTStructure X Set.univ) tG :=
+    Spaces.AppendixA.TStructureEquivalent (LP26.standardTStructure X Set.univ) tG :=
   tStructureEquivalent_standardTStructure_univ
     X hXqc hZ hXqs G hGc
     hGg tG htG

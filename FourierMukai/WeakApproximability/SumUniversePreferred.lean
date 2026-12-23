@@ -2,9 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.PreferredEquivalence.PreferredClass
 import FourierMukai.WeakApproximability.SumUniverse
 import FourierMukai.WeakApproximability.SumUniverseTransport
-import FourierMukai.Scheme.PreferredClass
 
 /-!
 # The preferred equivalence class with a separate coproduct universe
@@ -12,7 +12,7 @@ import FourierMukai.Scheme.PreferredClass
 Source: Neeman, *Strong generators in `D^perf(X)` and `D^b_coh(X)`*, Definition 2.9 and
 Remark 2.11, as used in LP26 §2.1.3 and GL26 Lemma A.9 (`lem:preferred_eq_class`).
 
-`RelativeFM.NeemanPreferredM6.InPreferredClass t` asks for a compact generator `G`
+`RelativeFM.Spaces.AppendixA.InPreferredClass t` asks for a compact generator `G`
 (`IsCompactAb`) and a `t`-structure with aisle `Coprod({G[n] : n ≥ 0})` equivalent to `t`;
 both notions index direct sums by the Hom universe.  `SumUniverse.InPreferredClass.{w}` is the
 same definition with `SumUniverse.IsCompactAb.{w}` and `SumUniverse.Coprod.{w}`, so that it
@@ -20,7 +20,7 @@ applies to AxiomMath's `D(𝒪_X)` (morphisms in `Type (u + 1)`, direct sums ove
 
 ## Main results
 
-* `inPreferredClass_iff`: at `w = v` it is `RelativeFM.NeemanPreferredM6.InPreferredClass`.
+* `inPreferredClass_iff`: at `w = v` it is `RelativeFM.Spaces.AppendixA.InPreferredClass`.
 * `inPreferredClass_transport`: membership is invariant under triangulated equivalences, across
   Hom universes (the `t`-structure is transported by `transportTStructure`).
 
@@ -35,7 +35,7 @@ namespace RelativeWeakApprox.SumUniverse
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-open RelativeFM.NeemanPreferredM6
+open RelativeFM.Spaces.AppendixA
 
 universe w v v' u u'
 
@@ -45,7 +45,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
 /-- **Membership in the preferred equivalence class** (Neeman, Definition 2.9 and
 Remark 2.11), for a coproduct universe `w`: there are a compact (`IsCompactAb.{w}`)
 zero-detecting `G` and a `t`-structure `t_G` with `t_G^{≤0} = Coprod.{w}({G[n] : n ≥ 0})`,
-equivalent to `t`.  At `w = v` it is `RelativeFM.NeemanPreferredM6.InPreferredClass`
+equivalent to `t`.  At `w = v` it is `RelativeFM.Spaces.AppendixA.InPreferredClass`
 (`inPreferredClass_iff`). -/
 def InPreferredClass (t : TStructure C) : Prop :=
   ∃ (G : C) (tG : TStructure C), IsCompactAb.{w} G ∧ IsPaperGenerator G ∧
@@ -53,8 +53,8 @@ def InPreferredClass (t : TStructure C) : Prop :=
 
 /-- **At `w = v`, the preferred class is the repository's `InPreferredClass`.** -/
 theorem inPreferredClass_iff (t : TStructure C) :
-    InPreferredClass.{v} t ↔ RelativeFM.NeemanPreferredM6.InPreferredClass t := by
-  simp only [InPreferredClass, RelativeFM.NeemanPreferredM6.InPreferredClass, isCompactAb_iff,
+    InPreferredClass.{v} t ↔ RelativeFM.Spaces.AppendixA.InPreferredClass t := by
+  simp only [InPreferredClass, RelativeFM.Spaces.AppendixA.InPreferredClass, isCompactAb_iff,
     coprod_eq]
 
 variable {D : Type u'} [Category.{v'} D] [Preadditive D] [HasZeroObject D]
