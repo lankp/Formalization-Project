@@ -127,8 +127,7 @@ def selfFibreSndIso (hét : IsEtale B S hS t.hom) :
   have hmo : IsOpenImmersion B S hS m.hom :=
     isOpenImmersion_comp B S hS _ _ hΔo cB.isOpenImmersion_j
   have hid : IsProper B S hS (𝟙 V : V ⟶ V).hom :=
-    Statements.isProperHom_id B S hS (tag06LT B S hS) (isQuasiCompactOfIsIso B S hS)
-      (universallyClosedOfIsIso B S hS) _
+    Statements.isProperHom_id _
   have hmp : IsProper B S hS m.hom :=
     AlgebraicGeometry.Space.isProper_of_comp_of_isSeparated B S hS V.2 cB.space.2 V.2 m.hom cB.p.hom
       (by rw [← ObjectProperty.FullSubcategory.comp_hom, hm1]; exact hid) cB.isProper_p.1

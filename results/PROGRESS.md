@@ -8,11 +8,13 @@ Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result 
 
 | manuscript | P | C | H | T | D | N | — | total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| GL26 | 152 | 0 | 0 | 0 | 21 | 6 | 12 | 191 |
+| GL26 | 155 | 0 | 0 | 0 | 21 | 6 | 9 | 191 |
 | LP26 | 20 | 0 | 0 | 0 | 5 | 0 | 0 | 25 |
 | GL26b | 7 | 0 | 0 | 0 | 0 | 0 | 16 | 23 |
-| Lan26k | 2 | 0 | 0 | 0 | 1 | 0 | 1 | 4 |
-| Lan26l | 2 | 0 | 0 | 0 | 0 | 0 | 2 | 4 |
+| GVLMRP25 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| Lan26g | 3 | 0 | 0 | 0 | 0 | 0 | 50 | 53 |
+| Lan26k | 14 | 0 | 0 | 0 | 6 | 2 | 19 | 41 |
+| Lan26l | 9 | 0 | 0 | 0 | 0 | 1 | 8 | 18 |
 
 | code | meaning |
 |---|---|
@@ -48,7 +50,7 @@ Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result 
 | `RelativeFM.Spaces.Stacks.isCompactObject_iff_isCompactAb` | propext, Classical.choice, Quot.sound |
 | `RelativeFM.Spaces.Stacks.isWeakTriangulatedGenerator_singleton_iff` | propext, Classical.choice, Quot.sound |
 | `RelativeWeakApprox.Affine.satisfiesPaperWA_principalSupported` | propext, Classical.choice, Quot.sound |
-| `RelativeWeakApprox.Affine.satisfiesPaperWA_idealSupported_of_isCompactAb` | propext, Classical.choice, Quot.sound |
+| `RelativeWeakApprox.Affine.satisfiesPaperWA_idealSupported` | propext, Classical.choice, Quot.sound |
 | `RelativeWeakApprox.Affine.satisfiesPaperWA_of_fg` | propext, Classical.choice, Quot.sound |
 | `RelativeFM.Spaces.Smooth.isSmoothHom_of_forall_representative` | propext, Classical.choice, Quot.sound |
 | `RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd_of_forall_exists_represents` | propext, Classical.choice, Quot.sound |
@@ -61,21 +63,18 @@ What separates the code from `AGENTS.md`, counted from the Lean sources of `Four
 
 | measure | count |
 |---|---:|
-| files of the older layer `FourierMukai/Scheme/` | 7 |
-| lines of the older layer | 876 |
-| files outside it that import it | 6 |
-| modules `…Inputs.lean` and `…Discharge.lean` | 46 |
-| definitions `…Input`, `…Inputs` and `…Statement` | 36 |
-| declarations `…_unconditional` | 113 |
-| `erw` | 27 |
-| `abbrev` | 257 |
+| modules `…Inputs.lean` and `…Discharge.lean` | 28 |
+| definitions `…Input`, `…Inputs` and `…Statement` | 4 |
+| declarations `…_unconditional` | 84 |
+| `erw` | 26 |
+| `abbrev` | 314 |
 | `scripts/gates-baseline.txt`: `allowUnsafeReducibility` (files, findings) | 7, 11 |
-| `scripts/gates-baseline.txt`: `backward-option` (files, findings) | 8, 20 |
-| `scripts/gates-baseline.txt`: `header` (files, findings) | 417, 417 |
+| `scripts/gates-baseline.txt`: `backward-option` (files, findings) | 1, 2 |
+| `scripts/gates-baseline.txt`: `header` (files, findings) | 383, 383 |
 | `scripts/gates-baseline.txt`: `maxHeartbeats` (files, findings) | 10, 20 |
-| `scripts/gates-baseline.txt`: `module-docstring` (files, findings) | 4, 4 |
+| `scripts/gates-baseline.txt`: `module-docstring` (files, findings) | 2, 2 |
 | `scripts/gates-baseline.txt`: `warning:linter.unusedVariables` (files, findings) | 2, 2 |
-| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 193, 440 |
+| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 259, 574 |
 | `scripts/nolints.json`: findings of `runLinter` | 45 |
 | `scripts/nolints-style.txt`: exceptions of `lint-style` | 37 |
 
@@ -85,4 +84,4 @@ The end-to-end verification of the whole tree is reported in [`VERIFICATION_RUN.
 
 ## Size and `sorry`s
 
-704 Lean modules, 149,446 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).
+926 Lean modules, 190,346 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).

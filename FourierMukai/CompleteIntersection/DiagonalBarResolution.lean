@@ -12,8 +12,11 @@ import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BarResolution
 Let `k` be a commutative ring and `A` a commutative `k`-algebra that is projective as a
 `k`-module (for instance `k` a field).  The two-sided bar resolution of `A`
 ([Wei94, §8.6.12]) is the bar resolution of the diagonal bimodule `A` relative to the second
-inclusion `ι₂ : A → A ⊗[k] A`: a resolution of `A` by projective `A ⊗[k] A`-modules, with the
-`(n + 2)`-fold tensor power of `A` over `k` in degree `n`.
+inclusion `ι₂ : A → A ⊗[k] A`: a resolution of `A` by projective `A ⊗[k] A`-modules.  Its terms are
+the iterated extensions of scalars `B₀ = (A ⊗[k] A) ⊗[A] A` and `Bₙ₊₁ = (A ⊗[k] A) ⊗[A] Bₙ` along
+`ι₂`; the term `Bₙ` is the `(n + 2)`-fold tensor power of `A` over `k`
+(`FourierMukai.CompleteIntersection.DiagonalBarTerms`), and `barZero`, `barOne` and `barTwo` give
+its elements for `n ≤ 2`.
 
 ## Main definitions
 
@@ -76,21 +79,26 @@ instance instProjectiveRestrictScalarsIncludeRight [Module.Projective k A] :
   have := Module.Projective.of_equiv (tensorCommRestrictIncludeRight k A)
   ModuleCat.projective_of_categoryTheory_projective _
 
+/-- The diagonal bimodule `A`, over `A` acting through the second inclusion, is the module `A`. -/
+def restrictIncludeRightDiagonalModuleIso :
+    (ModuleCat.restrictScalars.{u, u, u} ι₂).obj (diagonalModule k A) ≅ ModuleCat.of A A :=
+  ((ModuleCat.restrictScalarsId'App (RingHom.id A) rfl (ModuleCat.of A A)).symm ≪≫
+    ModuleCat.restrictScalarsComp'App ι₂ (Algebra.TensorProduct.lmul' k (S := A)).toRingHom
+      (RingHom.id A)
+      (congrArg (fun φ : A →ₐ[k] A ↦ φ.toRingHom)
+        Algebra.TensorProduct.lmul'_comp_includeRight).symm
+      (ModuleCat.of A A)).symm
+
 /-- The diagonal bimodule `A` is projective over `A` acting through the second inclusion. -/
 instance instProjectiveRestrictScalarsIncludeRightDiagonalModule :
     Projective ((ModuleCat.restrictScalars.{u, u, u} ι₂).obj (diagonalModule k A)) :=
-  Projective.of_iso
-    ((ModuleCat.restrictScalarsId'App (RingHom.id A) rfl (ModuleCat.of A A)).symm ≪≫
-      ModuleCat.restrictScalarsComp'App ι₂ (Algebra.TensorProduct.lmul' k (S := A)).toRingHom
-        (RingHom.id A)
-        (congrArg (fun φ : A →ₐ[k] A ↦ φ.toRingHom)
-          Algebra.TensorProduct.lmul'_comp_includeRight).symm
-        (ModuleCat.of A A))
+  Projective.of_iso (restrictIncludeRightDiagonalModuleIso k A).symm
     (ModuleCat.projective_of_free (Module.Free.chooseBasis A A))
 
 /-- The two-sided bar resolution of a `k`-algebra `A` that is projective over `k`: the bar
 resolution of the diagonal bimodule `A` relative to the second inclusion `A → A ⊗[k] A`, a
-resolution of `A` by projective `A ⊗[k] A`-modules. -/
+resolution of `A` by projective `A ⊗[k] A`-modules.  Its terms are `B₀ = (A ⊗[k] A) ⊗[A] A` and
+`Bₙ₊₁ = (A ⊗[k] A) ⊗[A] Bₙ`. -/
 def diagonalBarResolution [Module.Projective k A] : ProjectiveResolution (diagonalModule k A) :=
   ModuleCat.barProjectiveResolution ι₂ (diagonalModule k A)
 
@@ -102,6 +110,16 @@ lemma diagonalBarResolution_π [Module.Projective k A] :
     (diagonalBarResolution k A).π =
       ModuleCat.barResolutionAugmentation ι₂ (diagonalModule k A) :=
   rfl
+
+/-- The terms of the two-sided bar resolution of `A` are free `A ⊗[k] A`-modules if `A` is free over
+`k`, for example if `k` is a field ([Lan26l, Remark 4.3]). -/
+theorem free_diagonalBarResolution_X [Module.Free k A] (n : ℕ) :
+    Module.Free (A ⊗[k] A) ((diagonalBarResolution k A).complex.X n) :=
+  haveI : Module.Free A ((ModuleCat.restrictScalars.{u, u, u} ι₂).obj
+      (ModuleCat.of (A ⊗[k] A) (A ⊗[k] A))) := .of_equiv (tensorCommRestrictIncludeRight k A)
+  haveI : Module.Free A ((ModuleCat.restrictScalars.{u, u, u} ι₂).obj (diagonalModule k A)) :=
+    .of_equiv (restrictIncludeRightDiagonalModuleIso k A).toLinearEquiv.symm
+  ModuleCat.free_barResolution_X ι₂ (diagonalModule k A) n
 
 /-! ### Elements in low degrees -/
 

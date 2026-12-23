@@ -23,6 +23,11 @@ right `R`-action ([Lan26l, Remark 4.3]).
 * `FourierMukai.CompleteIntersection.extensionModule`: `R` as a module over `A ⊗[k] R`.
 * `FourierMukai.CompleteIntersection.extensionBarResolution`: the resolution.
 
+## Main results
+
+* `FourierMukai.CompleteIntersection.free_extensionBarResolution_X`: the terms of the resolution are
+  free over `A`.
+
 ## References
 
 * [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
@@ -82,9 +87,10 @@ diagonal bimodule `A` to `R`. -/
 def diagonalModuleToExtensionModule :
     diagonalModule k P.Ring ⟶
       (restrictScalars.{u, u, u} (extensionTensorRight P)).obj (extensionModule P) :=
-  diagonalModuleMap P ≫ (restrictScalarsComp'App (extensionTensorRight P) (extensionTensorLeft P)
-    (extensionTensorMap P) (extensionTensorLeft_comp_extensionTensorRight P).symm
-    (diagonalModule k R)).hom
+  diagonalModuleMap (IsScalarTower.toAlgHom k P.Ring R) ≫
+    (restrictScalarsComp'App (extensionTensorRight P) (extensionTensorLeft P)
+      (extensionTensorMap P) (extensionTensorLeft_comp_extensionTensorRight P).symm
+      (diagonalModule k R)).hom
 
 /-- The morphism `(A ⊗[k] R) ⊗[A ⊗[k] A] A ⟶ R` of `A ⊗[k] R`-modules, `x ⊗ a ↦ x • a`; it is an
 isomorphism. -/
@@ -94,6 +100,7 @@ def extendScalarsDiagonalModuleToExtensionModule :
   ((extendRestrictScalarsAdj.{u, u, u} (extensionTensorRight P)).homEquiv _ _).symm
     (diagonalModuleToExtensionModule P)
 
+/-- The morphism `(A ⊗[k] R) ⊗[A ⊗[k] A] A ⟶ R` is an isomorphism. -/
 instance instIsIsoExtendScalarsDiagonalModuleToExtensionModule :
     IsIso (extendScalarsDiagonalModuleToExtensionModule P) := by
   refine ExtendScalars.isIso_homEquiv_symm_of_surjective _ (extensionTensorRight_surjective P)
@@ -108,14 +115,14 @@ instance instIsIsoExtendScalarsDiagonalModuleToExtensionModule :
     · apply (diagonalModuleEquiv k P.Ring).injective
       simp
 
-variable [Module.Projective k P.Ring]
-
 /-- The two-sided bar resolution of `A` tensored over its right `A`-action with `R`: a
-resolution of `R` by projective `A ⊗[k] R`-modules, with
-$A \otimes_k A^{\otimes_k n} \otimes_k R$ in degree `n`.  It is a resolution because the
-contracting homotopy of the bar resolution is linear for the right action
+resolution of `R` by projective `A ⊗[k] R`-modules, with `(A ⊗[k] R) ⊗[A ⊗[k] A] Bₙ` in degree `n`
+for the terms `Bₙ` of the bar resolution, which is
+$A \otimes_k A^{\otimes_k n} \otimes_k R$ (`extensionBarResolutionXIso`).  It is a resolution
+because the contracting homotopy of the bar resolution is linear for the right action
 (`ModuleCat.quasiIso_extendScalars_map_barResolutionAugmentation`). -/
-def extensionBarResolution : ProjectiveResolution (extensionModule P) where
+def extensionBarResolution [Module.Projective k P.Ring] :
+    ProjectiveResolution (extensionModule P) where
   complex := ((extendScalars.{u, u, u} (extensionTensorRight P)).mapHomologicalComplex _).obj
     (diagonalBarResolution k P.Ring).complex
   projective n := inferInstanceAs (Projective ((extendScalars.{u, u, u}
@@ -133,5 +140,26 @@ def extensionBarResolution : ProjectiveResolution (extensionModule P) where
       (CommRingCat.isPushout_includeRight_map k P.Ring (IsScalarTower.toAlgHom k P.Ring R))
       (diagonalModule k P.Ring)
     exact (quasiIso_iff_comp_right _ _).2 this
+
+/-- **Remark 4.3** (`rmk:bar_notation`), the terms of the resolution of `R` are free over `A`: they
+are free over `A ⊗[k] R`, which is free over `A`, if `A` and `R` are free over `k`, for example if
+`k` is a field.
+
+Source statement: "The resulting complex is a resolution of $R$ by free left $A$-modules with a
+compatible right $R$-action". -/
+@[paper Lan26l "rmk:bar_notation" "(freeness of the resolution of R)"]
+theorem free_extensionBarResolution_X [Module.Free k P.Ring] [Module.Free k R] (n : ℕ) :
+    Module.Free P.Ring ((restrictScalars.{u, u, u}
+      (Algebra.TensorProduct.includeLeftRingHom : P.Ring →+* P.Ring ⊗[k] R)).obj
+        ((extensionBarResolution P).complex.X n)) :=
+  have := free_diagonalBarResolution_X k P.Ring n
+  have : Module.Free (P.Ring ⊗[k] R) ((extensionBarResolution P).complex.X n) :=
+    free_extendScalars (extensionTensorRight P) ((diagonalBarResolution k P.Ring).complex.X n)
+  let e : P.Ring ⊗[k] R ≃ₗ[P.Ring] (restrictScalars.{u, u, u}
+      (Algebra.TensorProduct.includeLeftRingHom : P.Ring →+* P.Ring ⊗[k] R)).obj
+        (ModuleCat.of (P.Ring ⊗[k] R) (P.Ring ⊗[k] R)) :=
+    { AddEquiv.refl (P.Ring ⊗[k] R) with map_smul' := fun a x ↦ Algebra.smul_def a x }
+  have := Module.Free.of_equiv e
+  free_restrictScalars _ _
 
 end FourierMukai.CompleteIntersection

@@ -4,7 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Examples.EllipticFibration.DerivedSplitting
 import FourierMukai.Examples.EllipticFibration.ExtUnit
-import FourierMukai.Examples.EllipticFibration.Inputs
+import FourierMukai.Examples.EllipticFibration.FieldPointCoherent
+import FourierMukai.BaseChange.ComparisonMaps
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
+import StacksFrontier.AlgebraicGeometry.Spaces.ModuleHigherPushforwardEtaleBaseChange
+import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineMorphismCohomologyIso
 import FourierMukai.Examples.EllipticFibration.SphericalFibre
 import FourierMukai.BaseChange.BoundedCoherent.Reflecting
 
@@ -20,43 +25,32 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * `exists_isColimit_cofan_of_dbCoh`: every object of `D^b_coh(Spec k)` is a finite coproduct of
   shifts `𝒪[n]`.
 
-These are the premises `FieldPointExtStatement` and `FieldPointSplitStatement` of
-`isEquivalenceOn_transformOver_diagIdeal_of_descentAscent_of_ellipticFibre`
-(`FourierMukai/Examples/EllipticFibration/SphericalFibre.lean`): `fieldPointExt_of`,
-`fieldPointSplit_of`.
+Both are used in the proof of Theorem 1.7
+(`FourierMukai/Examples/EllipticFibration/Autoequivalence.lean`).
 
 ## Proof
 
 * `Hom(𝒪, 𝒪[n]) = Hⁿ(Spec k, 𝒪)` on the small étale site for `n ≥ 0` (`homStructureObjAddEquiv`),
   which vanishes for `n > 0` because `Spec k` is affine (Stacks 03DW, the tagged input
-  `AffineEtaleVanishingInput`); for `n < 0` it vanishes by the standard t-structure.
+  `isZero_rightDerived_globalSectionsFunctor_of_isAffine`); for `n < 0` it vanishes by the standard
+  t-structure.
 * For `V ∈ D^b_coh(Spec k)`: `Spec k` is Noetherian, so the cohomology sheaves of `V` are coherent
   (Stacks 08IK, `Dbcoh.dbCoh_iff_of_isNoetherian`); a coherent module on `Spec k` is a finite sum
-  of copies of `𝒪` (the premise `FieldPointCoherentFreeStatement`); and a bounded complex whose
+  of copies of `𝒪` (`SpacesVerified.isFiniteSumOf_unit_of_coh`,
+  `FourierMukai/Examples/EllipticFibration/FieldPointCoherent.lean`); and a bounded complex whose
   cohomology objects are finite sums of `𝒪` splits as a finite sum of shifts of `𝒪`, because
   `Hom(𝒪, 𝒪[k]) = 0` for `k ≥ 2` (`DerivedSplitting.exists_isColimit_cofan_shift`).
 
-## The premise `FieldPointCoherentFreeStatement`
-
-Under the equivalence between quasi-coherent modules on the small étale site of an affine scheme
-`Spec A` and `A`-modules (Stacks 03DX with 01I7), a coherent module on `Spec k` is a
-finite-dimensional `k`-vector space, hence `k^r`.  The equivalence is AxiomMath's
-`representedAffineAssociatedAdjunction` (`Spaces/AffineQuasicoherentDerivedEquivalence.lean`),
-outside the `FourierMukaiSpaces` import closure (2 400 modules more), so the statement is a premise,
-to be discharged in `FourierMukaiFull` as `FourierMukai/Invariance/FieldDual.lean` discharges
-`Equivalences.FieldDualStatement`.
-
 ## Inputs
 
-`AffineEtaleVanishingInput` (Stacks 03DW); for the splitting also
+`isZero_rightDerived_globalSectionsFunctor_of_isAffine` (Stacks 03DW); for the splitting also
 `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine` (`Spec k` is
 quasi-separated) and `AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian` (Stacks 08IK).
 
 ## Non-vacuity
 
 The hypotheses are about a representative `x` of a point, which exists for every point of every
-algebraic space (Stacks 03BT); `FieldPointCoherentFreeStatement` holds for the zero module
-(`fieldPointCoherentFree_of_isZero`).
+algebraic space (Stacks 03BT).
 -/
 
 noncomputable section
@@ -79,34 +73,15 @@ attribute [local instance 6000] hasInjectiveResolutions_modules
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-variable (B S hS) in
-/-- **A coherent module on the spectrum of a field is free of finite rank** (statement only; see
-the module docstring): for a representative `x : Spec k ⟶ X` of a point of an algebraic space,
-every coherent module on the small étale site of `Spec k` (`coh`: quasi-coherent and coherent) is
-a finite coproduct of copies of the structure sheaf (`DerivedSplitting.IsFiniteSumOf`). -/
-def FieldPointCoherentFreeStatement : Prop :=
-  ∀ {X : AlgebraicSpaces B S hS} (x : Representative X)
-    (M : Space.Modules.{u, u} B S hS x.space.1 x.space.2),
-    coh x.space M → IsFiniteSumOf (SheafOfModules.unit _) M
-
-/-- **Non-vacuity of `FieldPointCoherentFreeStatement`**: its conclusion holds for the zero
-module (the empty coproduct). -/
-theorem fieldPointCoherentFree_of_isZero {X : AlgebraicSpaces B S hS} (x : Representative X)
-    {M : Space.Modules.{u, u} B S hS x.space.1 x.space.2} (hM : IsZero M) :
-    IsFiniteSumOf (SheafOfModules.unit _) M :=
-  .of_isZero _ hM
-
 section Ext
 
-variable (hV : AffineEtaleVanishingInput B S hS)
-
-include hV in
 /-- **`Hⁿ(Spec k, 𝒪) = 0` for `n > 0`** on the small étale site (Stacks 03DW), as an abelian
 group (`globalSectionsAb`). -/
 theorem isZero_rightDerived_globalSectionsAb_structure {X : AlgebraicSpaces B S hS}
     (x : Representative X) (n : ℕ) (hn : 0 < n) :
     IsZero (((globalSectionsAb B S hS x.space).rightDerived n).obj (SheafOfModules.unit _)) := by
-  have h := hV (x.siteObject B S hS X.1) (inferInstanceAs (IsAffine (Spec (.of x.carrier))))
+  have h := isZero_rightDerived_globalSectionsFunctor_of_isAffine B S hS (x.siteObject B S hS X.1)
+    (inferInstanceAs (IsAffine (Spec (.of x.carrier))))
     (SheafOfModules.unit _) (SheafOfModules.isQuasicoherentOnSite_unit _) n hn
   let O := Stacks.SheafOfModules.Tensor.ringSheaf
     (smallEtaleRingedSite B S hS x.space.1 x.space.2).O
@@ -116,7 +91,6 @@ theorem isZero_rightDerived_globalSectionsAb_structure {X : AlgebraicSpaces B S 
       (forget₂ (ModuleCat.{u + 1} ↥(Stacks.Cohomology.SiteModules.GlobalSectionRing O))
         AddCommGrpCat.{u + 1}) n).app _)
 
-include hV in
 /-- **`Hom(𝒪, 𝒪[n]) = 0` for `n ≠ 0` on the spectrum of a field** (GL26, proof of Theorem 1.7,
 `thm:elliptic_fibration_autoequivalence`): for a representative `x : Spec k ⟶ X` of a point of an
 algebraic space, every morphism `𝒪_{Spec k} ⟶ 𝒪_{Spec k}[n]` in `D(𝒪_{Spec k})` with `n ≠ 0` is
@@ -132,7 +106,7 @@ theorem homStructureObj_shift_eq_zero {X : AlgebraicSpaces B S hS} (x : Represen
     let e := homStructureObjAddEquiv x.space (SheafOfModules.unit _) m
     have h0 : e g = 0 := by
       have := AddCommGrpCat.subsingleton_of_isZero
-        (isZero_rightDerived_globalSectionsAb_structure hV x m hm)
+        (isZero_rightDerived_globalSectionsAb_structure x m hm)
       exact Subsingleton.elim _ _
     exact e.injective (h0.trans (map_zero e).symm)
   · have h₀ : (structureObj x.space).IsGE 0 := (DerivedCategory.isGE_iff _ 0).2
@@ -143,27 +117,17 @@ theorem homStructureObj_shift_eq_zero {X : AlgebraicSpaces B S hS} (x : Represen
       (DerivedCategory.TStructure.t).isGE_shift _ 0 n (-n) (by lia)
     exact (DerivedCategory.TStructure.t).zero g 0 (-n) (by lia)
 
-include hV in
-/-- **`FieldPointExtStatement`** (`FourierMukai/Examples/EllipticFibration/SphericalFibre.lean`),
-from Stacks 03DW: `homStructureObj_shift_eq_zero`. -/
-theorem fieldPointExt_of : FieldPointExtStatement B S hS :=
-  fun x n hn g => homStructureObj_shift_eq_zero hV x n hn g
-
 end Ext
 
 section Split
 
-variable (hV : AffineEtaleVanishingInput B S hS)
-  (hfree : FieldPointCoherentFreeStatement B S hS)
-
-include hV hfree in
 /-- **`D^b_coh` of the spectrum of a field is generated by `𝒪` as a semisimple category** (GL26,
 proof of Theorem 1.7, `thm:elliptic_fibration_autoequivalence`): for a representative
 `x : Spec k ⟶ X` of a point of an algebraic space, every `V ∈ D^b_coh(Spec k)` is a finite
 coproduct in `D(𝒪_{Spec k})` of shifts `𝒪[n i]`.
 
 Proof: the cohomology sheaves of `V` are coherent (Stacks 08IK on the Noetherian `Spec k`), hence
-finite sums of `𝒪` (`FieldPointCoherentFreeStatement`), and `Hom(𝒪, 𝒪[k]) = 0` for `k ≥ 2`
+finite sums of `𝒪` (`SpacesVerified.isFiniteSumOf_unit_of_coh`), and `Hom(𝒪, 𝒪[k]) = 0` for `k ≥ 2`
 (`homStructureObj_shift_eq_zero`), so `V` splits (`DerivedSplitting.exists_isColimit_cofan_shift`).
 -/
 theorem exists_isColimit_cofan_of_dbCoh (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -174,16 +138,10 @@ theorem exists_isColimit_cofan_of_dbCoh (hZ : B.Contains (⊤_ Scheme.{u}))
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hc⟩ := (Dbcoh.dbCoh_iff_of_isNoetherian hZ
     (Dbcoh.isNoetherianSpace_space hZ x) V).1 hVb
   exact exists_isColimit_cofan_shift (O := SheafOfModules.unit _)
-    (fun k hk g => homStructureObj_shift_eq_zero hV x k (by lia) g) V a b
+    (fun k hk g => homStructureObj_shift_eq_zero x k (by lia) g) V a b
     ((DerivedCategory.isGE_iff V a).2 ha) ((DerivedCategory.isLE_iff V b).2 hb)
-    (fun n => hfree x _ ⟨(hc n).toIsQuasicoherentOnSite, (hc n).toIsCoherentOnSite⟩)
-
-include hV hfree in
-/-- **`FieldPointSplitStatement`** (`FourierMukai/Examples/EllipticFibration/SphericalFibre.lean`),
-from Stacks 03DW, Stacks 08IK and `FieldPointCoherentFreeStatement`:
-`exists_isColimit_cofan_of_dbCoh`. -/
-theorem fieldPointSplit_of : FieldPointSplitStatement B S hS :=
-  fun hZ {_} x V hVb => exists_isColimit_cofan_of_dbCoh hV hfree hZ x V hVb
+    (fun n => SpacesVerified.isFiniteSumOf_unit_of_coh x _
+      ⟨(hc n).toIsQuasicoherentOnSite, (hc n).toIsCoherentOnSite⟩)
 
 end Split
 

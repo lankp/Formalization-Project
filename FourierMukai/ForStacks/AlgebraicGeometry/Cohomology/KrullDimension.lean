@@ -1,0 +1,63 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import StacksFrontier.AlgebraicGeometry.Cohomology.HypercohomologySpectralSequence.Convergence
+import StacksFrontier.CategoryTheory.Sites.GlobalSections.CohomologyAtTheTerminalObject
+import StacksFrontier.Homology.DerivedIndexing.Basic
+import StacksFrontier.Topology.Sheaves.Cohomology.ModuleComparison.CohomologyPresheafComparison
+import StacksFrontier.Topology.Sheaves.Cohomology.Vanishing.SpectralSpaces
+
+/-!
+# Cohomology of modules above the Krull dimension
+
+## Main results
+
+* `AlgebraicGeometry.isZero_rightDerivedPlus_groupSections_of_topologicalKrullDim_le`: on a
+  quasi-compact and quasi-separated scheme of Krull dimension at most $d$, the cohomology of
+  every module vanishes in degrees greater than $d$.
+
+## Implementation notes
+
+The derived categories are the standard model.
+
+## References
+
+* [Stacks, Tag 0A3G]
+-/
+
+open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
+open Stacks.Cohomology.FilteredComplex
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+
+namespace AlgebraicGeometry
+
+/-- On a quasi-compact and quasi-separated scheme $X$ of Krull dimension at most $d$, the cohomology
+$H^p(X, M)$ of every $\mathcal{O}_X$-module $M$ vanishes for $p > d$: the underlying space is
+spectral, and the underlying abelian sheaf has no cohomology above $d$ by
+`Stacks.CohomologyVanishing.subsingleton_sheafH_above_topologicalKrullDim` ([Stacks, Tag 0A3G]),
+read as the right derived functors of global sections through
+`Stacks.Cohomology.TerminalCohomology.subsingleton_H_iff_subsingleton_H'_top`,
+`Stacks.Cohomology.ModuleComparison.isZero_rightDerivedSections_iff_isZero_cohomologyPresheaf` and
+`Stacks.DerivedIndexing.isZero_rightDerivedPlus_obj_iff`. -/
+theorem isZero_rightDerivedPlus_groupSections_of_topologicalKrullDim_le (X : Scheme.{u})
+    [CompactSpace X] [QuasiSeparatedSpace X] {d : ℕ}
+    (hdim : topologicalKrullDim X ≤ (d : WithBot ℕ∞))
+    (M : SheafOfModules.{u} (structureSheafRing X.toRingedSpace)) (p : ℤ) (hp : (d : ℤ) < p) :
+    IsZero (((groupSections X).rightDerivedPlus p).obj M) := by
+  have : SpectralSpace X := {}
+  obtain ⟨n, rfl⟩ : ∃ n : ℕ, (n : ℤ) = p := ⟨p.toNat, Int.toNat_of_nonneg (by lia)⟩
+  refine (Stacks.DerivedIndexing.isZero_rightDerivedPlus_obj_iff (groupSections X) rfl M).2
+    ((Stacks.Cohomology.ModuleComparison.isZero_rightDerivedSections_iff_isZero_cohomologyPresheaf
+      (Opens.grothendieckTopology X) X.ringCatSheaf (⊤ : Opens X) n M).2 ?_)
+  have := (Stacks.Cohomology.TerminalCohomology.subsingleton_H_iff_subsingleton_H'_top
+    ((SheafOfModules.toSheaf X.ringCatSheaf).obj M) n).1
+    (Stacks.CohomologyVanishing.subsingleton_sheafH_above_topologicalKrullDim _ d n hdim
+      (by lia))
+  exact AddCommGrpCat.isZero_of_subsingleton _
+
+end AlgebraicGeometry

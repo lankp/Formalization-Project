@@ -23,9 +23,8 @@ only zero maps from the shifts of `Lf^*G`, then by `Lf^* ⊣ Rf_*` the object `R
 receives only zero maps from the shifts of `G`, so `Rf_*E ≅ 0`, and `E ≅ 0` by GL26 Lemma 3.2
 (`lem:quasi-affine_is_conservative`).
 
-Lemma 3.2 is the premise
-`RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom` (proved in
-`FourierMukaiFull`).  AxiomMath inputs:
+Lemma 3.2 is `RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`.
+AxiomMath inputs:
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,

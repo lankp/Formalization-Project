@@ -22,8 +22,8 @@ so the hypotheses of **Lemma 2.22** (`lem:neeman187`,
 `nonempty_upperTimes_iso_upperShriek_of_isProperHom`) are jointly satisfiable
 (`nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable`).
 
-The tagged inputs used (`Statements.Tag06LTInput`, `IsQuasiCompactOfIsIsoInput`,
-`UniversallyClosedOfIsIsoInput`, `AffineQuasiSeparatedInput`) are AxiomMath theorems
+The tagged inputs used (`Statements.IsQuasiCompactOfIsIsoInput`,
+`Statements.AffineQuasiSeparatedInput`) are AxiomMath theorems
 (`FourierMukai/Statements/Inputs.lean`).  That an identity is separated, étale, and that étale
 morphisms are locally of finite presentation (Stacks 0468) and separated morphisms
 quasi-separated (Stacks 03KK) are AxiomMath theorems in the import closure.
@@ -78,23 +78,21 @@ variable (B S hS) in
 /-- **The hypotheses of Lemma 2.22 are jointly satisfiable**: over an affine, locally Noetherian
 base scheme `S`, the identity of the base space is a proper 1-morphism of
 `(Sp/S)_{Noeth,sep,fp}` with a Nagata compactification. -/
-theorem nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable (h06LT : Tag06LTInput B S hS)
-    (hqc : IsQuasiCompactOfIsIsoInput B S hS) (huc : UniversallyClosedOfIsIsoInput B S hS)
-    (hqs : AffineQuasiSeparatedInput B S hS)
+theorem nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable
+    (hqc : IsQuasiCompactOfIsIsoInput B S hS) (hqs : AffineQuasiSeparatedInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
     IsNoethSepFpHom hZ (𝟙 (baseSpace B S hS)) ∧ IsProperHom (𝟙 (baseSpace B S hS)) ∧
       Nonempty (Compactification (𝟙 (baseSpace B S hS))) :=
   ⟨isNoethSepFpHom_id hZ hqc (isNoetherianSpace_baseSpace B S hS hqs hZ),
-    isProperHom_id B S hS h06LT hqc huc _,
-    ⟨Compactification.ofIsProper _ (isProperHom_id B S hS h06LT hqc huc _)⟩⟩
+    isProperHom_id _,
+    ⟨Compactification.ofIsProper _ (isProperHom_id _)⟩⟩
 
 /-- Example: over `Spec k`, `k` a field. -/
 example (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of k)))
-    (h06LT : Tag06LTInput B _ hk) (hqc : IsQuasiCompactOfIsIsoInput B _ hk)
-    (huc : UniversallyClosedOfIsIsoInput B _ hk) (hqs : AffineQuasiSeparatedInput B _ hk)
+    (hqc : IsQuasiCompactOfIsIsoInput B _ hk) (hqs : AffineQuasiSeparatedInput B _ hk)
     (hZ : B.Contains (⊤_ Scheme.{u})) :
     IsNoethSepFpHom hZ (𝟙 (baseSpace B _ hk)) ∧ IsProperHom (𝟙 (baseSpace B _ hk)) ∧
       Nonempty (Compactification (𝟙 (baseSpace B _ hk))) :=
-  nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B _ hk h06LT hqc huc hqs hZ
+  nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B _ hk hqc hqs hZ
 
 end RelativeFM.Spaces.Duality

@@ -3,8 +3,9 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
-import StacksFrontier.CategoryTheory.Monoidal.ProjectionFormulaDualizable
+import Mathlib.CategoryTheory.Monoidal.Rigid.Braided
 import StacksFrontier.CategoryTheory.Monoidal.InternalHomStrengthTensorDual
+import StacksFrontier.CategoryTheory.Monoidal.ProjectionFormulaDualizable
 
 /-!
 # The canonical morphism of GL26 Proposition 5.12, for monoidal categories
@@ -13,7 +14,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 **Proposition 5.12**
 (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`): the categorical
 part of its proof for perfect `B`.  Mathlib and the statements about monoidal categories of
-AxiomMath's Stacks Project (Stacks 0A9T, 0ATN); nothing is assumed.
+AxiomMath's Stacks Project (Stacks 0A9S, 0BYS); nothing is assumed.
 
 ## Setting
 
@@ -40,7 +41,13 @@ object `E` of `D` and a right adjoint `H` of `- ⊗ E` (`𝐑𝓗om(E, -)`).
   `tensorComparison_naturality_left`: it is natural in `G` (from the naturality of the strength,
   `internalHomStrength_naturality_right`, and of the comparison, `comparison_naturality_right`).
 * `homEquiv_symm_tensorComparison`: its adjoint is the composite of GL26 (below).
-* **`isIso_tensorComparison`: if `B` has a dual, the canonical morphism is an isomorphism.**
+* `tensorRightIsoInternalHom`: `M ⊗ K ≅ 𝐑𝓗om(K', M)` for `K'` dualizable with dual `K`
+  (Stacks 08JJ).
+* `tensorComparisonHomEquiv`: for a dualizable `B` and every `A`, the chain of bijections of GL26
+  from `Hom(A, H (a G) ⊗ F B)` to `Hom(A, H (a (G ⊗ B)))`; `tensorComparisonHomEquiv_apply`: it is
+  postcomposition with the canonical morphism.
+* **`isIso_tensorComparison`: if `B` and `F B` have duals `B'` and `N`, and `F B' ≅ N` compatibly
+  with the evaluations, the canonical morphism is an isomorphism.**
 
 ## Relation to GL26
 
@@ -68,6 +75,8 @@ open CategoryTheory CategoryTheory.MonoidalCategory CategoryTheory.Functor.LaxMo
 namespace RelativeFM.Spaces.QuasiPerfectRest
 
 universe v₁ v₂ u₁ u₂
+
+section
 
 variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
   [MonoidalCategory C] [MonoidalCategory D] [BraidedCategory C] [BraidedCategory D]
@@ -195,21 +204,6 @@ theorem tensorComparison_naturality_left {G₀ G₀' : C} (g : G₀ ⟶ G₀') (
     ← H.map_comp, comparison_naturality_right_assoc, ← a.map_comp,
     BraidedCategory.braiding_naturality_right, a.map_comp, Category.assoc]
 
-/-- **Proposition 5.12 for a dualizable `B`**
-(`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`, the case of a
-perfect `B`), for monoidal categories: if `B` has a dual `B'`, the canonical morphism
-`H (a G) ⊗ F B ⟶ H (a (G ⊗ B))` is an isomorphism.  The strength is invertible because `F B` is
-dualizable (Stacks 0ATN, AxiomMath's `isIso_internalHomStrength_of_dual`), and the comparison
-because `B` is (Stacks 0A9T, AxiomMath's `isIso_comparison_of_exactPairing`). -/
-theorem isIso_tensorComparison (G₀ B B' : C) [ExactPairing B B'] :
-    IsIso (tensorComparison adj adj' adjE G₀ B) := by
-  have := isIso_projectionFormulaMap adj
-  let _ := ExactPairing.map F B B'
-  have := isIso_internalHomStrength_of_dual adjE (F.obj B) (F.obj B') (a.obj G₀)
-  have := MonoidalProjectionFormula.isIso_comparison_of_exactPairing adj adj' B B' G₀
-  unfold tensorComparison
-  infer_instance
-
 /-- **The canonical morphism is GL26's**: its adjoint, for the composite adjunction
 `G (- ⊗ E) ⊣ H (a (-))` (`Rf_*(- ⊗^L E) ⊣ 𝐑𝓗om(E, f^×(-))`), is
 
@@ -272,5 +266,306 @@ theorem homEquiv_symm_tensorComparison (G₀ B : C) :
   rw [← G.map_comp_assoc (MonoidalProjectionFormula.comparison adj adj' B G₀), hc,
     ← G.map_comp_assoc (F.obj B ◁ adjE.counit.app (a.obj G₀)), hb, G.map_comp, Category.assoc,
     reassoc_of% hp]
+
+/-! ### The projection map and a pairing `K ⊗ K' ⟶ 𝟙` -/
+
+/-- The interchange `(A ⊗ K) ⊗ E ≅ (A ⊗ E) ⊗ K` of the last two factors. -/
+def interchange (A K E : D) : (A ⊗ K) ⊗ E ≅ (A ⊗ E) ⊗ K :=
+  α_ A K E ≪≫ whiskerLeftIso A (β_ K E) ≪≫ (α_ A E K).symm
+
+/-- The interchange is natural in the first factor. -/
+@[reassoc]
+theorem interchange_hom_naturality_left {A A' : D} (g : A ⟶ A') (K E : D) :
+    (g ▷ K) ▷ E ≫ (interchange A' K E).hom = (interchange A K E).hom ≫ (g ▷ E) ▷ K := by
+  simp only [interchange, Iso.trans_hom, whiskerLeftIso_hom, Iso.symm_hom, Category.assoc]
+  rw [associator_naturality_left_assoc, ← whisker_exchange_assoc, associator_inv_naturality_left]
+
+/-- Moving `K` and then `K'` past `E` and pairing them by `e : K ⊗ K' ⟶ 𝟙` is pairing them first. -/
+theorem interchange_cap (A K K' E : D) (e : K ⊗ K' ⟶ 𝟙_ D) :
+    (interchange (A ⊗ K) K' E).hom ≫ (interchange A K E).hom ▷ K' ≫ (α_ (A ⊗ E) K K').hom ≫
+        (A ⊗ E) ◁ e ≫ (ρ_ (A ⊗ E)).hom =
+      ((α_ A K K').hom ≫ A ◁ e ≫ (ρ_ A).hom) ▷ E := by
+  have h := BraidedCategory.braiding_naturality_left e E
+  rw [BraidedCategory.braiding_tensor_left_hom, braiding_tensorUnit_left] at h
+  have h' : (α_ A K K').hom ▷ E ≫ (α_ A (K ⊗ K') E).hom ≫ A ◁ ((α_ K K' E).hom ≫ K ◁ (β_ K' E).hom ≫
+      (α_ K E K').inv ≫ (β_ K E).hom ▷ K' ≫ (α_ E K K').hom ≫ E ◁ e) ≫ (α_ A E (𝟙_ D)).inv ≫
+        (ρ_ (A ⊗ E)).hom = ((α_ A K K').hom ≫ A ◁ e ≫ (ρ_ A).hom) ▷ E := by
+    have h2 : (α_ K K' E).hom ≫ K ◁ (β_ K' E).hom ≫
+      (α_ K E K').inv ≫ (β_ K E).hom ▷ K' ≫ (α_ E K K').hom ≫ E ◁ e =
+        e ▷ E ≫ (λ_ E).hom ≫ (ρ_ E).inv := by simpa using h.symm
+    rw [h2]
+    monoidal
+  rw [← h']
+  simp only [interchange, Iso.trans_hom, whiskerLeftIso_hom, Iso.symm_hom]
+  monoidal
+
+/-- For `c : F Y ⟶ X`, the comparison maps `δ` of `F` followed by `c` and by the pairing that
+`e : K ⊗ K' ⟶ 𝟙` induces on `F K ⊗ F K'` are `F` of the pairing by `e`, followed by `c`. -/
+theorem oplax_cap {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+    [MonoidalCategory C] [MonoidalCategory D] (F : C ⥤ D) [F.Monoidal] {Y : C} {X : D}
+    (c : F.obj Y ⟶ X) (K K' : C) (e : K ⊗ K' ⟶ 𝟙_ C) :
+    δ F (Y ⊗ K) K' ≫ (δ F Y K ≫ c ▷ F.obj K) ▷ F.obj K' ≫ (α_ X (F.obj K) (F.obj K')).hom ≫
+        X ◁ (μ F K K' ≫ F.map e ≫ η F) ≫ (ρ_ X).hom =
+      F.map ((α_ Y K K').hom ≫ Y ◁ e ≫ (ρ_ Y).hom) ≫ c := by
+  rw [comp_whiskerRight_assoc, associator_naturality_left_assoc,
+    Functor.OplaxMonoidal.associativity_assoc F, ← whisker_exchange_assoc, rightUnitor_naturality]
+  simp only [Functor.map_comp, Category.assoc, Functor.Monoidal.map_rightUnitor,
+    MonoidalCategory.whiskerLeft_comp]
+  rw [← MonoidalCategory.whiskerLeft_comp_assoc, Functor.Monoidal.δ_μ,
+    MonoidalCategory.whiskerLeft_id, Category.id_comp, ← δ_natural_right_assoc]
+
+omit [∀ (E : D) (K : C), IsIso (projectionMapRight adj E K)] in
+/-- The projection maps for `K` and then for `K'`, followed by the pairing that `e : K ⊗ K' ⟶ 𝟙`
+induces on `F K ⊗ F K'`, are the pairing by `e` on `G X ⊗ K ⊗ K'`. -/
+theorem projectionMapRight_cap (X : D) (K K' : C) (e : K ⊗ K' ⟶ 𝟙_ C) :
+    projectionMapRight adj X K ▷ K' ≫ projectionMapRight adj (X ⊗ F.obj K) K' ≫
+        G.map ((α_ X (F.obj K) (F.obj K')).hom ≫ X ◁ (μ F K K' ≫ F.map e ≫ η F) ≫ (ρ_ X).hom) =
+      (α_ (G.obj X) K K').hom ≫ G.obj X ◁ e ≫ (ρ_ (G.obj X)).hom := by
+  have hP (Z : D) (L : C) : F.map (projectionMapRight adj Z L) ≫ adj.counit.app _ =
+      δ F (G.obj Z) L ≫ adj.counit.app Z ▷ F.obj L :=
+    (adj.homEquiv_counit ..).symm.trans (Equiv.symm_apply_apply _ _)
+  have hc {Z Z' : D} (g : Z ⟶ Z') : F.map (G.map g) ≫ adj.counit.app Z' = adj.counit.app Z ≫ g :=
+    adj.counit.naturality g
+  apply (adj.homEquiv _ _).symm.injective
+  rw [adj.homEquiv_counit, adj.homEquiv_counit, F.map_comp, F.map_comp, Category.assoc,
+    Category.assoc, hc, reassoc_of% (hP (X ⊗ F.obj K) K'), ← δ_natural_left_assoc,
+    ← comp_whiskerRight_assoc, hP]
+  exact oplax_cap F (adj.counit.app X) K K' e
+
+/-- **The projection formula for `G (- ⊗ E)`**: `G ((A ⊗ F K) ⊗ E) ≅ G (A ⊗ E) ⊗ K`, the interchange
+followed by the inverse of the projection map. -/
+def pushTensorIso (E A : D) (K : C) : G.obj ((A ⊗ F.obj K) ⊗ E) ≅ G.obj (A ⊗ E) ⊗ K :=
+  G.mapIso (interchange A (F.obj K) E) ≪≫ (asIso (projectionMapRight adj (A ⊗ E) K)).symm
+
+/-- The inverse of `pushTensorIso`: the projection map followed by the interchange. -/
+theorem pushTensorIso_inv (E A : D) (K : C) : (pushTensorIso adj E A K).inv =
+    projectionMapRight adj (A ⊗ E) K ≫ G.map (interchange A (F.obj K) E).inv := by
+  simp [pushTensorIso]
+
+/-- `pushTensorIso` is natural in `A`. -/
+@[reassoc]
+theorem pushTensorIso_inv_naturality (E : D) {A A' : D} (g : A ⟶ A') (K : C) :
+    G.map (g ▷ E) ▷ K ≫ (pushTensorIso adj E A' K).inv =
+      (pushTensorIso adj E A K).inv ≫ G.map ((g ▷ F.obj K) ▷ E) := by
+  have h : (g ▷ E) ▷ F.obj K ≫ (interchange A' (F.obj K) E).inv =
+      (interchange A (F.obj K) E).inv ≫ (g ▷ F.obj K) ▷ E := by
+    rw [Iso.comp_inv_eq, Category.assoc, interchange_hom_naturality_left, Iso.inv_hom_id_assoc]
+  rw [pushTensorIso_inv, pushTensorIso_inv,
+    reassoc_of% (projectionMapRight_naturality_left adj (g ▷ E) K),
+    Category.assoc, ← G.map_comp, ← G.map_comp, h]
+
+/-- `pushTensorIso` for `K` and then for `K'`, followed by the pairing induced by
+`e : K ⊗ K' ⟶ 𝟙`, is the pairing by `e` on `G (A ⊗ E) ⊗ K ⊗ K'`. -/
+theorem pushTensorIso_inv_cap (E A : D) (K K' : C) (e : K ⊗ K' ⟶ 𝟙_ C) :
+    (pushTensorIso adj E A K).inv ▷ K' ≫ (pushTensorIso adj E (A ⊗ F.obj K) K').inv ≫
+        G.map (((α_ A (F.obj K) (F.obj K')).hom ≫ A ◁ (μ F K K' ≫ F.map e ≫ η F) ≫
+          (ρ_ A).hom) ▷ E) =
+      (α_ (G.obj (A ⊗ E)) K K').hom ≫ G.obj (A ⊗ E) ◁ e ≫ (ρ_ _).hom := by
+  have h := interchange_cap A (F.obj K) (F.obj K') E (μ F K K' ≫ F.map e ≫ η F)
+  rw [← h, ← projectionMapRight_cap adj (A ⊗ E) K K' e, pushTensorIso_inv, pushTensorIso_inv,
+    comp_whiskerRight]
+  simp only [Category.assoc]
+  rw [reassoc_of% (projectionMapRight_naturality_left adj (interchange A (F.obj K) E).inv K')]
+  simp only [← G.map_comp]
+  congr 3
+  rw [Iso.inv_hom_id_assoc, inv_hom_whiskerRight_assoc]
+
+end
+
+/-! ### The case of a dualizable `B` -/
+
+section Dualizable
+
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+  [MonoidalCategory C] [MonoidalCategory D] [BraidedCategory C] [SymmetricCategory D]
+  {F : C ⥤ D} [F.Braided] {G : D ⥤ C} (adj : F ⊣ G)
+  {a : C ⥤ D} (adj' : G ⊣ a) {E : D} {H : D ⥤ D} (adjE : tensorRight E ⊣ H)
+  [∀ (E : D) (K : C), IsIso (projectionMapRight adj E K)]
+
+/-- In a symmetric category the interchange is the one of `homEquiv_symm_tensorComparison`. -/
+theorem interchange_hom_eq (A K E : D) : (interchange A K E).hom =
+    (β_ A K).hom ▷ E ≫ (α_ K A E).hom ≫ (β_ K (A ⊗ E)).hom := by
+  rw [BraidedCategory.braiding_tensor_right_hom, Iso.hom_inv_id_assoc, ← comp_whiskerRight_assoc,
+    SymmetricCategory.symmetry, id_whiskerRight, Category.id_comp]
+  simp [interchange]
+
+/-- The adjoint of the canonical morphism is the projection formula `pushTensorIso` followed by the
+counit tensored with `B` (`homEquiv_symm_tensorComparison`). -/
+theorem homEquiv_symm_tensorComparison' (G₀ B : C) :
+    ((adjE.comp adj').homEquiv _ _).symm (tensorComparison adj adj' adjE G₀ B) =
+      (pushTensorIso adj E (H.obj (a.obj G₀)) B).hom ≫ (adjE.comp adj').counit.app G₀ ▷ B := by
+  rw [homEquiv_symm_tensorComparison, ← interchange_hom_eq]
+  simp [pushTensorIso]
+
+/-- **`- ⊗ K ≅ 𝐑𝓗om(K', -)` for `K'` dualizable with dual `K`** (Stacks 08JJ), for any right adjoint
+`I = 𝐑𝓗om(K', -)` of `- ⊗ K'`: the isomorphism `M ⊗ K ⟶ 𝐑𝓗om(K', M)` adjoint to `M` tensored with
+the evaluation `K ⊗ K' ⟶ 𝟙`. -/
+def tensorRightIsoInternalHom {V : Type u₁} [Category.{v₁} V] [MonoidalCategory V] (K' K : V)
+    [ExactPairing K' K] {I : V ⥤ V} (adjI : tensorRight K' ⊣ I) : tensorRight K ≅ I :=
+  (tensorRightAdjunction K' K).rightAdjointUniq adjI
+
+/-- `tensorRightIsoInternalHom` followed by tensor/hom is the duality bijection
+`Hom(A, M ⊗ K) ≃ Hom(A ⊗ K', M)`. -/
+theorem homEquiv_symm_comp_tensorRightIsoInternalHom {V : Type u₁} [Category.{v₁} V]
+    [MonoidalCategory V] (K' K : V) [ExactPairing K' K] {I : V ⥤ V} (adjI : tensorRight K' ⊣ I)
+    {A M : V} (g : A ⟶ M ⊗ K) :
+    (adjI.homEquiv A M).symm (g ≫ (tensorRightIsoInternalHom K' K adjI).hom.app M) =
+      (tensorRightHomEquiv A K' K M).symm g := by
+  refine (adjI.homEquiv_naturality_left_symm _ _).trans ?_
+  exact (congrArg ((tensorRight K').map g ≫ ·)
+    (Adjunction.homEquiv_symm_rightAdjointUniq_hom_app (tensorRightAdjunction K' K) adjI M)).trans
+      (((tensorRightAdjunction K' K).homEquiv_counit A M g).symm.trans
+        (by rw [tensorRightAdjunction, Adjunction.mkOfHomEquiv_homEquiv]))
+
+variable (G₀ B B' : C) [ExactPairing B' B] (N : D) [ExactPairing N (F.obj B)]
+  (κ : F.obj B' ≅ N) {I : D ⥤ D} (adjN : tensorRight N ⊣ I) {J : C ⥤ C} (adjB : tensorRight B' ⊣ J)
+
+/-- **The chain of bijections in the proof of Proposition 5.12 for a dualizable `B`**
+(`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`): let `B'` be a dual
+of `B`, `N` a dual of `F B`, `κ : F B' ≅ N`, and `I = 𝐑𝓗om(N, -)`, `J = 𝐑𝓗om(B', -)` right
+adjoints of `- ⊗ N` and `- ⊗ B'`.  For every `A`, the bijections are, in this order:
+
+1. `Hom(A, H (a G₀) ⊗ F B) ≃ Hom(A, 𝐑𝓗om(N, H (a G₀)))` (Stacks 08JJ);
+2. `≃ Hom(A ⊗ N, H (a G₀))` (tensor/hom);
+3. `≃ Hom((A ⊗ N) ⊗ E, a G₀)` (tensor/hom);
+4. `≃ Hom(G ((A ⊗ N) ⊗ E), G₀)` (the right adjoint of `G`);
+5. `≃ Hom(G ((A ⊗ F B') ⊗ E), G₀)` (`κ`, Lemma 2.16);
+6. `≃ Hom(G (A ⊗ E) ⊗ B', G₀)` (the projection formula);
+7. `≃ Hom(G (A ⊗ E), 𝐑𝓗om(B', G₀))` (tensor/hom);
+8. `≃ Hom(G (A ⊗ E), G₀ ⊗ B)` (Stacks 08JJ);
+9. `≃ Hom(A ⊗ E, a (G₀ ⊗ B))` (the right adjoint of `G`);
+10. `≃ Hom(A, H (a (G₀ ⊗ B)))` (tensor/hom). -/
+def tensorComparisonHomEquiv (A : D) :
+    (A ⟶ H.obj (a.obj G₀) ⊗ F.obj B) ≃ (A ⟶ H.obj (a.obj (G₀ ⊗ B))) :=
+  ((Iso.refl A).homCongr ((tensorRightIsoInternalHom N (F.obj B) adjN).app _)).trans <|
+    (adjN.homEquiv A _).symm.trans <|
+      (adjE.homEquiv (A ⊗ N) _).symm.trans <|
+        (adj'.homEquiv ((A ⊗ N) ⊗ E) G₀).symm.trans <|
+          ((G.mapIso (whiskerRightIso (whiskerLeftIso A κ) E)).symm.homCongr (Iso.refl G₀)).trans <|
+            ((pushTensorIso adj E A B').homCongr (Iso.refl G₀)).trans <|
+              (adjB.homEquiv (G.obj (A ⊗ E)) G₀).trans <|
+                ((Iso.refl _).homCongr ((tensorRightIsoInternalHom B' B adjB).app G₀).symm).trans <|
+                  (adj'.homEquiv (A ⊗ E) (G₀ ⊗ B)).trans (adjE.homEquiv A _)
+
+/-- The chain of bijections with 1 and 2, and 7 and 8, combined into the duality bijections of
+`tensorRightHomEquiv`. -/
+theorem tensorComparisonHomEquiv_eq (A : D) (h : A ⟶ H.obj (a.obj G₀) ⊗ F.obj B) :
+    tensorComparisonHomEquiv adj adj' adjE G₀ B B' N κ adjN adjB A h =
+      (adjE.comp adj').homEquiv A (G₀ ⊗ B) (tensorRightHomEquiv (G.obj (A ⊗ E)) B' B G₀
+        ((pushTensorIso adj E A B').inv ≫ G.map ((A ◁ κ.hom) ▷ E) ≫
+          ((adjE.comp adj').homEquiv (A ⊗ N) G₀).symm
+            ((tensorRightHomEquiv A N (F.obj B) (H.obj (a.obj G₀))).symm h))) := by
+  have h₁ := homEquiv_symm_comp_tensorRightIsoInternalHom N (F.obj B) adjN h
+  have h₂ (v : G.obj (A ⊗ E) ⊗ B' ⟶ G₀) : adjB.homEquiv _ _ v ≫
+      (tensorRightIsoInternalHom B' B adjB).inv.app G₀ = tensorRightHomEquiv _ B' B G₀ v := by
+    rw [← Equiv.symm_apply_eq, ← homEquiv_symm_comp_tensorRightIsoInternalHom B' B adjB,
+      Category.assoc, Iso.inv_hom_id_app, Category.comp_id, Equiv.symm_apply_apply]
+  simp only [tensorComparisonHomEquiv, Equiv.trans_apply, Iso.homCongr_apply, Iso.refl_hom,
+    Iso.refl_inv, Category.comp_id, Category.id_comp, Iso.app_hom, Iso.symm_hom,
+    Iso.app_inv, Adjunction.comp_homEquiv, Equiv.symm_trans_apply]
+  exact congrArg (adjE.homEquiv A _) (congrArg (adj'.homEquiv (A ⊗ E) _) ((h₂ _).trans
+    (congrArg (fun v ↦ tensorRightHomEquiv _ B' B G₀ ((pushTensorIso adj E A B').inv ≫
+      G.map ((A ◁ κ.hom) ▷ E) ≫ (adj'.homEquiv _ G₀).symm ((adjE.homEquiv _ _).symm v))) h₁)))
+
+omit [BraidedCategory C] in
+/-- The pairing by `e : K ⊗ K' ⟶ 𝟙` is natural in the first factor. -/
+theorem whiskerRight_cap {X Y K K' : C} (c : X ⟶ Y) (e : K ⊗ K' ⟶ 𝟙_ C) :
+    (c ▷ K) ▷ K' ≫ (α_ Y K K').hom ≫ Y ◁ e ≫ (ρ_ Y).hom =
+      ((α_ X K K').hom ≫ X ◁ e ≫ (ρ_ X).hom) ≫ c := by
+  rw [associator_naturality_left_assoc, ← whisker_exchange_assoc, rightUnitor_naturality]
+  simp only [Category.assoc]
+
+/-- At the identity, the chain of bijections gives the canonical morphism, when `κ` is compatible
+with the evaluations of the two dualities. -/
+theorem tensorComparisonHomEquiv_id
+    (hκ : F.obj B ◁ κ.hom ≫ ε_ N (F.obj B) = μ F B B' ≫ F.map (ε_ B' B) ≫ η F) :
+    tensorComparisonHomEquiv adj adj' adjE G₀ B B' N κ adjN adjB _ (𝟙 _) =
+      tensorComparison adj adj' adjE G₀ B := by
+  let R := H.obj (a.obj G₀)
+  let c : G.obj (R ⊗ E) ⟶ G₀ := (adjE.comp adj').counit.app G₀
+  let ev : (R ⊗ F.obj B) ⊗ N ⟶ R := (tensorRightHomEquiv _ N (F.obj B) R).symm (𝟙 _)
+  have hev : (R ⊗ F.obj B) ◁ κ.hom ≫ ev = (α_ R (F.obj B) (F.obj B')).hom ≫
+      R ◁ (μ F B B' ≫ F.map (ε_ B' B) ≫ η F) ≫ (ρ_ R).hom := by
+    have h : ev = (α_ R (F.obj B) N).hom ≫ R ◁ ε_ N (F.obj B) ≫ (ρ_ R).hom := by
+      change (𝟙 _) ▷ _ ≫ _ = _
+      rw [id_whiskerRight, Category.id_comp]
+    rw [h, ← hκ, associator_naturality_right_assoc, MonoidalCategory.whiskerLeft_comp,
+      Category.assoc]
+  -- the counit of the adjunction, tensored with `B`, against the counit inserted by the chain
+  have key : (pushTensorIso adj E (R ⊗ F.obj B) B').inv ≫
+      G.map (((R ⊗ F.obj B) ◁ κ.hom ≫ ev) ▷ E) ≫ c =
+      ((pushTensorIso adj E R B).hom ≫ c ▷ B) ▷ B' ≫ (α_ G₀ B B').hom ≫ G₀ ◁ ε_ B' B ≫
+        (ρ_ G₀).hom := by
+    rw [hev, ← cancel_epi ((pushTensorIso adj E R B).inv ▷ B'),
+      comp_whiskerRight (pushTensorIso adj E R B).hom (c ▷ B) B', Category.assoc,
+      inv_hom_whiskerRight_assoc, whiskerRight_cap, ← pushTensorIso_inv_cap adj E R B B' (ε_ B' B)]
+    simp only [Category.assoc]
+  have hθ : tensorRightHomEquiv _ B' B G₀ ((pushTensorIso adj E (R ⊗ F.obj B) B').inv ≫
+      G.map (((R ⊗ F.obj B) ◁ κ.hom ≫ ev) ▷ E) ≫ c) = (pushTensorIso adj E R B).hom ≫ c ▷ B :=
+    ((tensorRightHomEquiv _ B' B G₀).eq_symm_apply).1 key
+  have h₁ : ((adjE.comp adj').homEquiv _ G₀).symm ev = G.map (ev ▷ E) ≫ c :=
+    Adjunction.homEquiv_counit ..
+  rw [tensorComparisonHomEquiv_eq]
+  change (adjE.comp adj').homEquiv _ _ (tensorRightHomEquiv _ B' B G₀ (_ ≫ _ ≫
+    ((adjE.comp adj').homEquiv _ G₀).symm ev)) = _
+  rw [h₁, ← G.map_comp_assoc, ← comp_whiskerRight]
+  exact (congrArg _ hθ).trans (((adjE.comp adj').homEquiv _ _).eq_symm_apply.1
+    (homEquiv_symm_tensorComparison' adj adj' adjE G₀ B).symm)
+
+/-- The chain of bijections is natural in `A`. -/
+theorem tensorComparisonHomEquiv_naturality {A A' : D}
+    (g : A ⟶ A') (h : A' ⟶ H.obj (a.obj G₀) ⊗ F.obj B) :
+    tensorComparisonHomEquiv adj adj' adjE G₀ B B' N κ adjN adjB A (g ≫ h) =
+      g ≫ tensorComparisonHomEquiv adj adj' adjE G₀ B B' N κ adjN adjB A' h := by
+  have hr {X X' : C} (u : X ⟶ X') (v : X' ⊗ B' ⟶ G₀) :
+      tensorRightHomEquiv X B' B G₀ (u ▷ B' ≫ v) = u ≫ tensorRightHomEquiv X' B' B G₀ v := by
+    apply (tensorRightHomEquiv X B' B G₀).symm.injective
+    rw [tensorRightHomEquiv_symm_naturality, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
+  have hw : (A ◁ κ.hom) ▷ E ≫ (g ▷ N) ▷ E = (g ▷ F.obj B') ▷ E ≫ (A' ◁ κ.hom) ▷ E := by
+    rw [← comp_whiskerRight, ← comp_whiskerRight, whisker_exchange]
+  rw [tensorComparisonHomEquiv_eq, tensorComparisonHomEquiv_eq,
+    tensorRightHomEquiv_symm_naturality, Adjunction.homEquiv_naturality_left_symm,
+    ← Adjunction.homEquiv_naturality_left]
+  refine congrArg _ (Eq.trans (congrArg _ ?_) (hr (G.map (g ▷ E)) _))
+  refine Eq.trans (congrArg _ ?_) (pushTensorIso_inv_naturality_assoc adj E g B' _).symm
+  have hw' := congrArg (fun k ↦ G.map k) hw
+  simp only [G.map_comp] at hw'
+  exact (reassoc_of% hw') _
+
+/-- **The chain of bijections is postcomposition with the canonical morphism.** -/
+theorem tensorComparisonHomEquiv_apply
+    (hκ : F.obj B ◁ κ.hom ≫ ε_ N (F.obj B) = μ F B B' ≫ F.map (ε_ B' B) ≫ η F) (A : D)
+    (g : A ⟶ H.obj (a.obj G₀) ⊗ F.obj B) :
+    tensorComparisonHomEquiv adj adj' adjE G₀ B B' N κ adjN adjB A g =
+      g ≫ tensorComparison adj adj' adjE G₀ B := by
+  have h := tensorComparisonHomEquiv_naturality adj adj' adjE G₀ B B' N κ adjN adjB g (𝟙 _)
+  rwa [Category.comp_id, tensorComparisonHomEquiv_id adj adj' adjE G₀ B B' N κ adjN adjB hκ] at h
+
+omit [ExactPairing B' B] [ExactPairing N (F.obj B)] in
+include adjN adjB in
+/-- **Proposition 5.12 for a dualizable `B`**
+(`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`, the case of a
+perfect `B`), for monoidal categories: let `B'` be a dual of `B`, `N` a dual of `F B` and
+`κ : F B' ≅ N` an isomorphism compatible with the evaluations.  Then the canonical morphism
+`H (a G) ⊗ F B ⟶ H (a (G ⊗ B))` is an isomorphism: postcomposition with it is the bijection
+`tensorComparisonHomEquiv` for every `A`.  The internal Homs `I = 𝐑𝓗om(N, -)` and `J = 𝐑𝓗om(B', -)`
+of the chain are right adjoints of `- ⊗ N` and `- ⊗ B'`. -/
+theorem isIso_tensorComparison [ExactPairing B B'] [ExactPairing (F.obj B) N]
+    (hκ : κ.hom ▷ F.obj B ≫ ε_ (F.obj B) N = μ F B' B ≫ F.map (ε_ B B') ≫ η F) :
+    IsIso (tensorComparison adj adj' adjE G₀ B) := by
+  let _ := BraidedCategory.exactPairing_swap B B'
+  let _ := BraidedCategory.exactPairing_swap (F.obj B) N
+  have hκ' : F.obj B ◁ κ.hom ≫ ε_ N (F.obj B) = μ F B B' ≫ F.map (ε_ B' B) ≫ η F := by
+    change F.obj B ◁ κ.hom ≫ (β_ (F.obj B) N).hom ≫ ε_ (F.obj B) N =
+      μ F B B' ≫ F.map ((β_ B B').hom ≫ ε_ B B') ≫ η F
+    rw [BraidedCategory.braiding_naturality_right_assoc, hκ, F.map_comp, Functor.map_braiding]
+    simp only [Category.assoc, Functor.Monoidal.μ_δ_assoc]
+  rw [isIso_iff_yoneda_map_bijective]
+  intro A
+  have h := (tensorComparisonHomEquiv adj adj' adjE G₀ B B' N κ adjN adjB A).bijective
+  rwa [show ⇑(tensorComparisonHomEquiv adj adj' adjE G₀ B B' N κ adjN adjB A) = fun g ↦ g ≫ _ from
+    funext (tensorComparisonHomEquiv_apply adj adj' adjE G₀ B B' N κ adjN adjB hκ' A)] at h
+
+end Dualizable
 
 end RelativeFM.Spaces.QuasiPerfectRest

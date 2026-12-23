@@ -41,11 +41,8 @@ satisfiable.
   spaces exist (identities), the zero kernel lies in `D^-_coh` (`DminusCoh_of_isZero`), and "`Φ_K`
   induces an equivalence on `𝒮`" is satisfiable as a notion (`Statements.isEquivalenceOn_id`); no
   kernel inducing an equivalence is constructed here (as for
-  `Openness.isRelPerfOver_of_isEquivalenceOn_dqc`).  Its premise is GL26 Remark 2.6; it uses
+  `Openness.isRelPerfOver_of_isEquivalenceOn_dqc`).  It uses GL26 Remark 2.6 and
   Corollary 1.4 (`Dbcoh.isRelativelyPerfect_iff_transformOver_preserves`) by name.
-* `FieldDualStatement` (a premise): representatives of points exist
-  (`Perfectness.exists_represents`), and for a zero object `N` of `D_qc(Spec k)` the hypothesis
-  "every `N ⟶ 𝒪[n]` is zero" holds, as does the conclusion (`nonVacuity_fieldDual`).
 * GL26 Lemma 6.1 (`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`) and the closed-point step of
   GL26 Theorem 1.3 (`Properness.exists_representative_isPseudoCoherent_push_unitD`) are theorems,
   used by name.
@@ -115,15 +112,5 @@ theorem nonVacuity_isEquivalenceOn_tfae (Y : AlgebraicSpaces B S hS) :
       IsEquivalenceOn (fun A : (Dqc Y).FullSubcategory => Perf Y A.obj)
         (fun A : (Dqc Y).FullSubcategory => Perf Y A.obj) (𝟭 _) :=
   ⟨inferInstance, isEquivalenceOn_id _, isEquivalenceOn_id _, isEquivalenceOn_id _⟩
-
-/-- **Non-vacuity of `FieldDualStatement`**: for a zero object `N` of `D(𝒪_{Spec k})`, `N` lies in
-`D_qc`, every morphism `N ⟶ 𝒪[n]` is zero and `H^{-n}(N) = 0`. -/
-theorem nonVacuity_fieldDual {X : AlgebraicSpaces B S hS} (x : Representative X)
-    {N : D B S hS x.space} (hN : IsZero N) (n : ℤ) :
-    Dqc x.space N ∧ (∀ g : N ⟶ (BoxGeneration.unitD x.space)⟦n⟧, g = 0) ∧
-      IsZero ((DerivedCategory.homologyFunctor
-        (Space.Modules.{u, u} B S hS x.space.1 x.space.2) (-n)).obj N) :=
-  ⟨Dqc_of_isZero hN, fun g => hN.eq_of_src g 0,
-    (DerivedCategory.homologyFunctor _ (-n)).map_isZero hN⟩
 
 end RelativeFM.Spaces.Equivalences

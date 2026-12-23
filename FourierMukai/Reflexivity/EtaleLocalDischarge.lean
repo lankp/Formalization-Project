@@ -2,10 +2,13 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Reflexivity.Basic
+import FourierMukai.Reflexivity.CanonicalMorphism
+import FourierMukai.Reflexivity.EtaleLocal
 import FourierMukai.Reflexivity.NonVacuity
-import FourierMukai.Openness.Locus.RelativelyPerfectDischarge
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeChartSections
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartDerivedSections
+import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeChartSections
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackSheafHomMapEtaleIso
 import StacksFrontier.Homology.DerivedCategory.IsZero
 
 /-!
@@ -90,59 +93,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-
-/-- **The symmetry of `⊗^L` is involutive** (Stacks 0FPT): `braid(E, F) ≫ braid(F, E) = 𝟙`, from
-the symmetric monoidal structure `Mates.symmetricD` (`Mates.braiding_symmetricD`). -/
-@[reassoc]
-theorem braid_hom_braid_hom (E F : D B S hS X) :
-    (braid E F).hom ≫ (braid F E).hom = 𝟙 (tensorObj E F) := by
-  let := Mates.monoidalD X
-  let := Mates.symmetricD X
-  have h := SymmetricCategory.symmetry (C := D B S hS X) E F
-  rw [Mates.braiding_symmetricD, Mates.braiding_symmetricD] at h
-  exact h
-
-/-- Naturality of the symmetry in its first variable. -/
-@[reassoc]
-theorem map_app_comp_braid_hom {E E' : D B S hS X} (g : E ⟶ E') (Q : D B S hS X) :
-    ((tensor X).map g).app Q ≫ (braid E' Q).hom = (braid E Q).hom ≫ ((tensor X).obj Q).map g :=
-  congrArg (fun t => t.app Q) ((tensorBraiding X).hom.naturality g)
-
-/-- The transpose of `f : P ⟶ R𝓗om(E, C)` is `f ⊗ E` followed by the evaluation. -/
-theorem homEquiv_symm_eq {E P C : D B S hS X} (f : P ⟶ sheafHomObj E C) :
-    ((tensorSheafHomAdj E).homEquiv P C).symm f = ((tensor X).map f).app E ≫ evalMap E C :=
-  Adjunction.homEquiv_counit _ _ _ _
-
-/-- **The triangle identity of biduality** (Stacks 0A89; cf. AxiomMath's
-`RingedSite.derivedBiduality_comp_map_derivedBiduality`): the canonical morphism of `R𝓗om(E, A)`
-followed by `R𝓗om(-, A)` of the canonical morphism of `E` is the identity. -/
-theorem reflexMap_comp_map_reflexMap (E A : D B S hS X) :
-    reflexMap (sheafHomObj E A) A ≫ ((sheafHom X).map (reflexMap E A).op).app A =
-      𝟙 (sheafHomObj E A) := by
-  apply ((tensorSheafHomAdj E).homEquiv (sheafHomObj E A) A).symm.injective
-  rw [homEquiv_symm_comp_sheafHom_map, homEquiv_symm_reflexMap, map_comp_braid_hom_assoc]
-  have h1 : ((tensor X).map (reflexMap E A)).app (sheafHomObj E A) ≫
-      evalMap (sheafHomObj E A) A = (braid E (sheafHomObj E A)).hom ≫ evalMap E A := by
-    rw [← homEquiv_symm_reflexMap, homEquiv_symm_eq]
-  rw [h1, braid_hom_braid_hom_assoc, homEquiv_symm_eq, CategoryTheory.Functor.map_id,
-    NatTrans.id_app, Category.id_comp]
-
-/-- **The canonical morphism is natural** in `E` (Stacks 0A89): for `g : E ⟶ E'`,
-`g ≫ δ_{E'} = δ_E ≫ R𝓗om(R𝓗om(g, A), A)`. -/
-theorem comp_reflexMap {E E' : D B S hS X} (g : E ⟶ E') (A : D B S hS X) :
-    g ≫ reflexMap E' A = reflexMap E A ≫
-      ((sheafHom X).map (((sheafHom X).map g.op).app A).op).app A := by
-  apply ((tensorSheafHomAdj (sheafHomObj E' A)).homEquiv E A).symm.injective
-  rw [Adjunction.homEquiv_naturality_left_symm, homEquiv_symm_reflexMap,
-    homEquiv_symm_comp_sheafHom_map, homEquiv_symm_reflexMap, map_comp_braid_hom_assoc]
-  have hD : ((tensor X).obj (sheafHomObj E' A)).map g ≫ evalMap E' A =
-      ((tensor X).map (((sheafHom X).map g.op).app A)).app E ≫ evalMap E A := by
-    have h := homEquiv_symm_comp_sheafHom_map g (𝟙 (sheafHomObj E' A))
-    rw [Category.id_comp, homEquiv_symm_eq, homEquiv_symm_eq, CategoryTheory.Functor.map_id,
-      NatTrans.id_app, Category.id_comp] at h
-    exact h.symm
-  change ((tensor X).map g).app (sheafHomObj E' A) ≫ _ = _
-  rw [map_app_comp_braid_hom_assoc, hD]
 
 /-! ### Cancellation for coherent modules -/
 

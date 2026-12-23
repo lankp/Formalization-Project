@@ -24,7 +24,8 @@ Setup 2.20 (`setup:fm_cube_pullback`) and §10.1 (`sec:fully_faithful_equivalenc
 * `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_setup`: **Lemma 10.2**
   (`lem:integral_transform_is_morphism_of_adjoints`) as printed.
 * `isIso_leftMate_alphaQc_rightAdjointKernel`: **Proposition 10.5**
-  (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`) as printed.
+  (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`) in Setup 2.20, for every `K ∈
+  D_qc`.
 
 ## Implementation notes
 
@@ -193,18 +194,30 @@ theorem isIso_alphaQc_betaQc_and_mateEquiv_eq_of_setup (hS' : IsNoetherianSpace 
 
 /-- **Proposition 10.5** (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`).
 Consider Setup 2.20 (`t : T ⟶ S'` a morphism of Noetherian algebraic spaces, `f_i : Y_i ⟶ S'`
-proper and flat) with `t` quasi-affine, and let `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)` be relatively perfect
-over `Y₂`, with right-adjoint kernel `K^r = 𝐑𝓗om(K, p₂^!𝒪_{Y₂})` (Proposition 9.3,
-`BaseChangeAdjoints.rightAdjointKernel`).  For the adjunctions `Φ_K ⊣ Φ_{K^r}` and
-`Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K^r}` on `D_qc` of Proposition 9.3, the left mate
+proper and flat) and let `K ∈ D_qc(Y₁ ×_{S'} Y₂)`, with right-adjoint kernel
+`K^r = 𝐑𝓗om(K, p₂^!𝒪_{Y₂})` (Proposition 9.3, `BaseChangeAdjoints.rightAdjointKernel`).  For every
+pair of adjunctions `Φ_K ⊣ Φ_{K^r}` and `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K^r}` on `D_qc`, the left mate
 `λ^K : Φ_{L(t')^*K} L t₁^* ⟶ L t₂^* Φ_K` of the isomorphism
-`α^{K^r} : L t₁^* Φ_{K^r} ⟶ Φ_{L(t')^*K^r} L t₂^*` (Lemma 6.11) is an isomorphism. -/
+`α^{K^r} : L t₁^* Φ_{K^r} ⟶ Φ_{L(t')^*K^r} L t₂^*` (Lemma 6.11) is an isomorphism.
+
+Source statement: "Consider \Cref{setup:fm_cube_pullback} where $t$ is quasi-affine.  Let
+$K\in D^b_{coh}(Y_1\times_S Y_2)$ be relatively perfect over $Y_2$.  Consider the following
+diagram, which makes sense by \Cref{prop:right_adjoint_pullback}: [the square of
+$\mathbf{L}t_1^\ast$, $\mathbf{L}t_2^\ast$ with the adjunctions $\Phi_K \dashv \Phi_{K^r}$ and
+$\Phi_{\mathbf{L}(t^\prime)^\ast K} \dashv \Phi_{\mathbf{L}(t^\prime)^\ast K^r}$].  Then, under
+this diagram, the isomorphism coming from
+\Cref{lem:fm_cube_flat_base_change_natural_isomorphism}
+$\alpha^{K^r}\colon \mathbf{L}t_1^\ast\Phi_{K^r} \to
+\Phi_{\mathbf{L}(t^\prime)^\ast K^r} \mathbf{L}t_2^\ast$ has a left mate
+$\lambda^K\colon \Phi_{\mathbf{L}(t^\prime)^\ast K} \mathbf{L}t_1^\ast \to
+\mathbf{L}t_2^\ast\Phi_K$ that is an isomorphism."  Holds for every `K ∈ D_qc`, without `t`
+quasi-affine and without relative perfectness of `K` over `Y₂`; implies the printed statement,
+whose adjunctions are those of Proposition 9.3. -/
 @[paper GL26 "prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms"]
 theorem isIso_leftMate_alphaQc_rightAdjointKernel (hS' : IsNoetherianSpace hZ S')
     (hT : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
-    (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) (_ht : IsQuasiAffineHom t)
-    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) (_hKdb : DbCoh _ K.obj)
-    (_h2 : IsRelPerfOverSnd f₁ f₂ K.obj) (hp : Duality.IsQcqsHom hZ (pullback.snd f₁ f₂))
+    (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) (K : (Dqc (pullback f₁ f₂)).FullSubcategory)
+    (hp : Duality.IsQcqsHom hZ (pullback.snd f₁ f₂))
     {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q) :
     let hC := pushQcqs_setupCube hZ f₁ f₂ t hS' hT hf₁ hf₂

@@ -301,8 +301,7 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_nonV
   have hN := isNoetherianSpace_baseSpace B S hS (affineQuasiSeparated B S hS) hZ
   have hq := (isNoethSepFpHom_id hZ (isQuasiCompactOfIsIso B S hS) hN).isQcqsHom
   have hp : IsProper B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ _).hom :=
-    isProperHom_id B S hS (tag06LT B S hS) (isQuasiCompactOfIsIso B S hS)
-      (universallyClosedOfIsIso B S hS) _
+    isProperHom_id _
   have hfl : IsFlat B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ _).hom :=
     isFlat_id B S hS (baseSpace B S hS).2
   have hfp : IsFinitePresentation B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ _).hom :=

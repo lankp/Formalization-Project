@@ -17,7 +17,7 @@ exact functor `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` that preserves coproducts, the fo
 
 ## What is proved
 
-`isEquivalenceOn_tfae : Statements.IsEquivalenceOnTFAEStatement`, from the four implications of
+`isEquivalenceOn_tfae`, from the four implications of
 `FourierMukai/Invariance/`:
 
 | implication | theorem | file |
@@ -43,12 +43,12 @@ coproducts (`isEquivalenceOn_dminusCoh_of_isEquivalence`, `isEquivalenceOn_dbCoh
 
 ## Assumptions
 
-Premise: `Equivalences.FieldDualStatement` (duality over a field, to be discharged in
-`FourierMukaiFull`; `Perfect.lean`).  GL26 Lemma 6.1
+Duality over a field (`isZero_homology_of_forall_hom_unitD_shift_eq_zero`,
+`FieldDual.lean`), GL26 Lemma 6.1
 (`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`), the closed-point step of GL26 Theorem 1.3
 (`Properness.exists_representative_isPseudoCoherent_push_unitD`) and GL26 Proposition 3.12,
 closed-point variant (`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`), are used
-directly.  The remaining hypotheses are tagged AxiomMath inputs.
+directly.  The other results used are tagged AxiomMath theorems.
 -/
 
 noncomputable section
@@ -75,15 +75,33 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **Remark 2.6** (`rmk:equivalences_induced`), over algebraic spaces: for Noetherian algebraic
 spaces `Y₁`, `Y₂` and an exact functor `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` that preserves coproducts, `Φ` is
 an equivalence iff it restricts to an equivalence on `D^-_coh`, iff on `D^b_coh`, iff on `Perf`.
-The premise `hF` is duality over a field (`FieldDualStatement`); GL26 Lemma 6.1
+`Φ` is a functor between the full subcategories `D_qc(Y_i)` of `D(𝒪_{Y_i})`, exact for their
+triangulated structures (Stacks 06UQ; the instances are hypotheses), and "preserves coproducts" is
+for `Type u`-indexed ones.  Duality over a field
+(`isZero_homology_of_forall_hom_unitD_shift_eq_zero`), GL26 Lemma 6.1
 (`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`), the closed-point step of GL26 Theorem 1.3
 (`Properness.exists_representative_isPseudoCoherent_push_unitD`) and GL26 Proposition 3.12
-((7) ⇒ (1), `SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`) are used directly. -/
-theorem isEquivalenceOn_tfae
-    (hF : FieldDualStatement B S hS)
-    : IsEquivalenceOnTFAEStatement (B := B) (S := S) (hS := hS)
-        := by
-  intro hZ Y₁ Y₂ hY₁ hY₂ _ _ Φ _ _ hΦ
+((7) ⇒ (1), `SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`) are used directly.
+
+Source statement: "For $i=1,2$, let $Y_i$ be Noetherian algebraic spaces. [...] Let
+$\Phi\colon D_{qc}(Y_1)\to D_{qc}(Y_2)$ be an exact functor that preserves coproducts.  The
+following are equivalent: (1) $\Phi$ is an equivalence; (2) $\Phi$ restricts to an equivalence on
+$D^-_{coh}$; (3) $\Phi$ restricts to an equivalence on $D^b_{coh}$; (4) $\Phi$ restricts to an
+equivalence on $\operatorname{Perf}$." -/
+@[paper GL26 "rmk:equivalences_induced"]
+theorem isEquivalenceOn_tfae (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : AlgebraicSpaces B S hS}
+    (hY₁ : IsNoetherianSpace hZ Y₁) (hY₂ : IsNoetherianSpace hZ Y₂) [(Dqc Y₁).IsTriangulated]
+    [(Dqc Y₂).IsTriangulated] (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory)
+    [Φ.CommShift ℤ] [Φ.IsTriangulated]
+    (hΦ : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) Φ) :
+    List.TFAE
+      [Φ.IsEquivalence,
+        IsEquivalenceOn (fun A : (Dqc Y₁).FullSubcategory => DminusCoh Y₁ A.obj)
+          (fun A : (Dqc Y₂).FullSubcategory => DminusCoh Y₂ A.obj) Φ,
+        IsEquivalenceOn (fun A : (Dqc Y₁).FullSubcategory => DbCoh Y₁ A.obj)
+          (fun A : (Dqc Y₂).FullSubcategory => DbCoh Y₂ A.obj) Φ,
+        IsEquivalenceOn (fun A : (Dqc Y₁).FullSubcategory => Perf Y₁ A.obj)
+          (fun A : (Dqc Y₂).FullSubcategory => Perf Y₂ A.obj) Φ] := by
   tfae_have 1 → 2 := fun _ =>
     isEquivalenceOn_dminusCoh_of_isEquivalence
       hZ Φ hY₁ hY₂
@@ -91,8 +109,7 @@ theorem isEquivalenceOn_tfae
     isEquivalenceOn_dbCoh_of_dminusCoh
       hZ Φ hY₁ hY₂
   tfae_have 3 → 4 :=
-    isEquivalenceOn_perf_of_dbCoh hF
-      hZ Φ hY₁ hY₂
+    isEquivalenceOn_perf_of_dbCoh hZ Φ hY₁ hY₂
   tfae_have 4 → 1 :=
     isEquivalence_of_isEquivalenceOn_perf Φ hY₁.1
       hY₁.2.1 hY₂.1 hY₂.2.1 hΦ

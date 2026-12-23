@@ -4,12 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.InternalHom.Basic
-import FourierMukai.BaseChange.Adjoints.AdjointKernelDischarge
+import FourierMukai.BaseChange.Adjoints.AdjointKernel
 import FourierMukai.Equivalence.Generation
 import FourierMukai.IntegralTransform.Kernels.Coherence
 import FourierMukai.IntegralTransform.Kernels.Discharge
 import FourierMukai.IntegralTransform.Transport
-import FourierMukai.Invariance.InducedEquivalenceDischarge
+import FourierMukai.Invariance.RelativelyPerfectFree
 import FourierMukai.Openness.Partners
 
 /-!
@@ -120,9 +120,9 @@ theorem symm (hS' : IsNoetherianSpace hZ S') {f₁ : Y₁ ⟶ S'} {f₂ : Y₂ �
   have hKm := Properness.dminusCoh_of_isPseudoCoherent hZ hW hK.1.2 hK.2
   have hp := BaseChangeAdjoints.isQcqsHom_snd hZ f₁ f₂ hY₂ hW hf₁
   obtain ⟨hadj, hKr⟩ :=
-    SpacesVerified.BaseChangeAdjoints.exists_adjunction_rightAdjointKernel hZ f₁ f₂
+    Spaces.BaseChangeAdjoints.exists_adjunction_rightAdjointKernel hZ f₁ f₂
     hS' hf₁ hf₂ ⟨K, hK.1.2⟩ hK.2
-    (isRelPerfOver_of_isEquivalenceOn_unconditional B S hS hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hKm
+    (Equivalences.isRelPerfOver_of_isEquivalenceOn hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ K hKm
       (Or.inl hΦ)).2 hp (coheratorAdj hZ _ hW.1 hW.2.1)
   set Kr := Spaces.BaseChangeAdjoints.rightAdjointKernel f₁ f₂ hp
     (coheratorAdj hZ _ hW.1 hW.2.1) ⟨K, hK.1.2⟩
@@ -134,7 +134,8 @@ theorem symm (hS' : IsNoetherianSpace hZ S') {f₁ : Y₁ ⟶ S'} {f₂ : Y₂ �
     |>.isEquivalence_right_of_isEquivalence_left
   have hΦ' := isEquivalenceOn_dqc_of_iso G ((Spaces.Dqc Y₁).liftCompιIso _ _ ≪≫
     Functor.isoWhiskerLeft _ (spanTransformIsoTransformOverSymm f₁ f₂ Kr.obj).symm)
-  refine ⟨_, dbCoh_of_isEquivalenceOn_transformOver B S hS hZ f₂ f₁ hS' hY₂ hY₁ hf₂ hf₁ ?_ hΦ', hΦ'⟩
+  refine ⟨_, Equivalences.dbCoh_of_isEquivalenceOn_transformOver hZ f₂ f₁ hS' hY₂ hY₁ hf₂ hf₁ ?_
+    hΦ', hΦ'⟩
   exact Properness.dminusCoh_of_isPseudoCoherent hZ hW'
     (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ _ Kr.property)
     (isPseudoCoherent_smallEtaleDerivedModulePullback _ _ hKr.2)
@@ -176,7 +177,7 @@ theorem trans (hS' : IsNoetherianSpace hZ S') {f₁ : Y₁ ⟶ S'} {f₂ : Y₂ 
     (Dbcoh.isProperHom_fst (f₁ := f₁) hf₂)
   have hY₂₃ := Dbcoh.isNoetherianSpace_of_isProperHom hZ _ hY₂
     (Dbcoh.isProperHom_fst (f₁ := f₂) hf₃)
-  exact ⟨_, dbCoh_of_isEquivalenceOn_transformOver B S hS hZ f₁ f₃ hS' hY₁ hY₃ hf₁ hf₃
+  exact ⟨_, Equivalences.dbCoh_of_isEquivalenceOn_transformOver hZ f₁ f₃ hS' hY₁ hY₃ hf₁ hf₃
     (dminusCoh_convolution hS' hf₁ hf₂ hf₃ (hm hY₁₂ hK₁) (hm hY₂₃ hK₂)) hΦ, hΦ⟩
 
 end AreFourierMukaiPartners

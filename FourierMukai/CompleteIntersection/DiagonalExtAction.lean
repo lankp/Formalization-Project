@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.CompleteIntersection.BimoduleTensorUnit
+import FourierMukai.ForMathlib.Algebra.DirectSum.HomogeneousPolynomial
 import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ModuleCatAlgebra
 import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShiftTwo
 import FourierMukai.ForMathlib.LinearAlgebra.SymmetricAlgebra.Commute
@@ -30,7 +31,7 @@ object `M` of `D(R)` gives a morphism `ξ ⊗ᴸ_R M : M ⟶ M⟦2⟧`, natural 
 
 * `FourierMukai.CompleteIntersection.diagonalExtSMul`: the `R`-bilinear action
   $\xi \cdot u = u[2] \circ (\xi \otimes^{\mathbf L}_R M)$ on the groups `M ⟶ N⟦n⟧`.
-* `FourierMukai.CompleteIntersection.instModuleSymmetricAlgebraExt`: the graded module structure
+* `FourierMukai.CompleteIntersection.instModuleSymmetricAlgebraExt`: the module structure
   of $\bigoplus_n \operatorname{Ext}^n_R(M, N)$ over the symmetric algebra of
   $\operatorname{Ext}^2_{R \otimes_k R}(R, R)$.
 
@@ -39,6 +40,8 @@ object `M` of `D(R)` gives a morphism `ξ ⊗ᴸ_R M : M ⟶ M⟦2⟧`, natural 
 * `FourierMukai.CompleteIntersection.diagonalExtOperator_comm`: for `u : M ⟶ N⟦n⟧`,
   $(\xi \otimes^{\mathbf L}_R N)[n] \circ u = u[2] \circ (\xi \otimes^{\mathbf L}_R M)$.
 * `FourierMukai.CompleteIntersection.diagonalExtSMul_comm`: the actions of two classes commute.
+* `FourierMukai.CompleteIntersection.gradedSMul_symmetricAlgebraExt`: the module over the symmetric
+  algebra is graded, with the Ext module in degree two.
 * `FourierMukai.CompleteIntersection.includeRight_smul_ext_diagonalModule`: the two actions of
   `R` on $\operatorname{Ext}^n_{R \otimes_k R}(R, R)$ agree.
 
@@ -103,8 +106,9 @@ $R\otimes_R^{\mathbf{L}}M\cong M$."
 
 Here `k` is any commutative ring and `R` any commutative `k`-algebra; the tensor product over the
 right action is `bimoduleTensor`, the ring form of the integral transform of the source's
-"geometric notation", which is the derived tensor product over the right action when `R` is flat
-over `k`; the identification is `bimoduleTensorDiagonalIso`. -/
+"geometric notation"; that it is the derived functor of the tensor product over the right action is
+`isIso_bimoduleTensorToRightTensor_app_app`; the identification is `bimoduleTensorDiagonalIso`.  The
+geometric description of this morphism is `affineIntegralTransform_map_diagonalExt`. -/
 @[paper Lan26l "not:local_action"]
 def diagonalExtOperator (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
     (M : DerivedCategory (ModuleCat.{u} R)) : M ⟶ M⟦(2 : ℤ)⟧ :=
@@ -302,20 +306,12 @@ lemma commute_diagonalExtEnd (M N : DerivedCategory (ModuleCat.{u} R))
   DirectSum.commute_homogeneousEnd 2 2 _ _ fun n u ↦
     congrArg (DirectSum.of _ _) (diagonalExtSMul_comm M N n ξ ζ u)
 
-/-- **Lemma 4.2** (`lem:central`), second claim.  The graded `R`-module
-$\bigoplus_{n \in \mathbb Z} \operatorname{Ext}^n_R(M, N)$ is a graded module over the symmetric
-algebra $\operatorname{Sym}_R(\operatorname{Ext}^2_{R \otimes_k R}(R, R))$, with the Ext module
-in degree two: the generator `ξ` acts by $u \mapsto \xi \cdot u = u[2] \circ (\xi
-\otimes^{\mathbf L}_R M)$ (`ι_smul_of_diagonalExt`).
-
-Source statement: "Consequently, $\oplus_{n\in\mathbb{Z}}\operatorname{Ext}^n_R(M,N)$ is a graded
-module over the symmetric algebra $\operatorname{Sym}_R(\operatorname{Ext}^2_{R\otimes_k R}(R,R))$
-where the Ext module inside the symmetric algebra is placed in degree two."
-
-The action is the extension, by the universal property of the symmetric algebra
-(`SymmetricAlgebra.moduleOfCommute`), of the `R`-linear map `diagonalExtEnd` to the endomorphisms
-of degree two, whose values commute (`commute_diagonalExtEnd`). -/
-@[paper Lan26l "lem:central" "(graded module)"]
+/-- The action of the symmetric algebra of $\operatorname{Ext}^2_{R \otimes_k R}(R, R)$ on
+$\bigoplus_{n \in \mathbb Z} \operatorname{Ext}^n_R(M, N)$ for which `ξ` acts by
+$u \mapsto \xi \cdot u = u[2] \circ (\xi \otimes^{\mathbf L}_R M)$: the extension, by the universal
+property of the symmetric algebra (`SymmetricAlgebra.moduleOfCommute`), of the `R`-linear map
+`diagonalExtEnd` to the endomorphisms of degree two, whose values commute
+(`commute_diagonalExtEnd`). -/
 instance instModuleSymmetricAlgebraExt (M N : DerivedCategory (ModuleCat.{u} R)) :
     Module (SymmetricAlgebra R (Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2))
       (DirectSum ℤ fun n ↦ (M ⟶ N⟦n⟧)) :=
@@ -330,5 +326,83 @@ theorem ι_smul_of_diagonalExt (M N : DerivedCategory (ModuleCat.{u} R))
       DirectSum.of (fun n ↦ (M ⟶ N⟦n⟧)) (n + 2) (diagonalExtSMul M N n ξ u) :=
   SymmetricAlgebra.moduleOfCommute_ι_smul_of 2 (diagonalExtEnd M N) (commute_diagonalExtEnd M N)
     (fun ξ n ↦ diagonalExtSMul M N n ξ) (fun _ ↦ rfl) ξ n u
+
+lemma diagonalExtEnd_of (M N : DerivedCategory (ModuleCat.{u} R))
+    (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2) (n : ℤ) (u : M ⟶ N⟦n⟧) :
+    diagonalExtEnd M N ξ (DirectSum.of (fun n ↦ (M ⟶ N⟦n⟧)) n u) =
+      DirectSum.of (fun n ↦ (M ⟶ N⟦n⟧)) (n + 2) (diagonalExtSMul M N n ξ u) :=
+  DirectSum.homogeneousEnd_of 2 (fun n ↦ diagonalExtSMul M N n ξ) n u
+
+/-- **Lemma 4.2** (`lem:central`), second claim.  The graded `R`-module
+$\bigoplus_{n \in \mathbb Z} \operatorname{Ext}^n_R(M, N)$ is a graded module over the symmetric
+algebra $\operatorname{Sym}_R(\operatorname{Ext}^2_{R \otimes_k R}(R, R))$, with the Ext module
+in degree two: an element of degree `e` of the symmetric algebra sends $\operatorname{Ext}^n$ to
+$\operatorname{Ext}^{e + n}$.  The module structure is `instModuleSymmetricAlgebraExt`: the
+generator `ξ` acts by $u \mapsto \xi \cdot u = u[2] \circ (\xi \otimes^{\mathbf L}_R M)$
+(`ι_smul_of_diagonalExt`).
+
+Source statement: "Consequently, $\oplus_{n\in\mathbb{Z}}\operatorname{Ext}^n_R(M,N)$ is a graded
+module over the symmetric algebra $\operatorname{Sym}_R(\operatorname{Ext}^2_{R\otimes_k R}(R,R))$
+where the Ext module inside the symmetric algebra is placed in degree two." -/
+@[paper Lan26l "lem:central" "(graded module)"]
+theorem gradedSMul_symmetricAlgebraExt (M N : DerivedCategory (ModuleCat.{u} R)) :
+    SetLike.GradedSMul (SymmetricAlgebra.homogeneousSubmodule R
+        (Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2) 2)
+      (fun n ↦ LinearMap.range (DirectSum.lof R ℤ (fun n ↦ (M ⟶ N⟦n⟧)) n)) :=
+  SymmetricAlgebra.gradedSMul_moduleOfCommute (diagonalExtEnd M N) (commute_diagonalExtEnd M N)
+    fun ξ n u ↦ ⟨_, diagonalExtEnd_of M N ξ n u⟩
+
+/-- **Lemma 4.2** (`lem:central`), the uniqueness of the action.  A module structure over the
+symmetric algebra $\operatorname{Sym}_R(\operatorname{Ext}^2_{R \otimes_k R}(R, R))$ on
+$\bigoplus_{n \in \mathbb Z} \operatorname{Ext}^n_R(M, N)$ which extends that over `R`, and for
+which each generator `ξ` sends `u` of degree `n` to $\xi \cdot u$ of degree `n + 2`, is
+`instModuleSymmetricAlgebraExt`.
+
+Source statement (last sentence of the proof): "By the universal property of the symmetric algebra,
+it extends uniquely to the claimed graded action of
+$\operatorname{Sym}_R(\operatorname{Ext}^2_{R\otimes_k R}(R,R))$." -/
+@[paper Lan26l "lem:central" "(uniqueness of the action)"]
+theorem eq_instModuleSymmetricAlgebraExt (M N : DerivedCategory (ModuleCat.{u} R))
+    (m : Module (SymmetricAlgebra R (Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2))
+      (DirectSum ℤ fun n ↦ (M ⟶ N⟦n⟧)))
+    (hm : @IsScalarTower R (SymmetricAlgebra R (Abelian.Ext (diagonalModule k R)
+      (diagonalModule k R) 2)) (DirectSum ℤ fun n ↦ (M ⟶ N⟦n⟧)) _ m.toSMul _)
+    (h : ∀ (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2) (n : ℤ) (u : M ⟶ N⟦n⟧),
+      m.smul (SymmetricAlgebra.ι R _ ξ) (DirectSum.of (fun n ↦ (M ⟶ N⟦n⟧)) n u) =
+        DirectSum.of (fun n ↦ (M ⟶ N⟦n⟧)) (n + 2) (diagonalExtSMul M N n ξ u)) :
+    m = instModuleSymmetricAlgebraExt M N := by
+  refine @SymmetricAlgebra.eq_moduleOfCommute _ _ _ _ _ _ _ _ _ (commute_diagonalExtEnd M N) m hm
+    fun ξ v ↦ ?_
+  induction v using DirectSum.induction_on with
+  | zero => exact (@smul_zero _ _ _ m.toDistribSMul.toSMulZeroClass _).trans (map_zero _).symm
+  | of n u => exact (h ξ n u).trans (diagonalExtEnd_of M N ξ n u).symm
+  | add v w hv hw =>
+    exact (@smul_add _ _ _ m.toDistribSMul _ v w).trans
+      ((congrArg₂ _ hv hw).trans (map_add _ v w).symm)
+
+/-! ### The graded module structure over the polynomial ring -/
+
+/-- For classes `χ i` in $\operatorname{Ext}^2_{R \otimes_k R}(R, R)$, the module structure over the
+polynomial ring `R[t_i]` on $\bigoplus_n \operatorname{Ext}^n_R(M, N)$ for which `t_i` acts by
+$u \mapsto u[2] \circ (\chi_i \otimes^{\mathbf L}_R M)$.  Reducible, as
+`MvPolynomial.moduleOfCommute`: it is a non-instance used as a local instance. -/
+abbrev extModuleOfClasses {ι : Type*}
+    (χ : ι → Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
+    (M N : DerivedCategory (ModuleCat.{u} R)) :
+    Module (MvPolynomial ι R) (DirectSum ℤ fun n ↦ (M ⟶ N⟦n⟧)) :=
+  MvPolynomial.moduleOfCommute (fun i ↦ diagonalExtEnd M N (χ i))
+    fun i j ↦ commute_diagonalExtEnd M N (χ i) (χ j)
+
+/-- For classes `χ i` in $\operatorname{Ext}^2_{R \otimes_k R}(R, R)$,
+$\bigoplus_n \operatorname{Ext}^n_R(M, N)$ is a graded module over the polynomial ring `R[t_i]`
+whose variables have degree two. -/
+theorem gradedSMul_extModuleOfClasses {ι : Type*}
+    (χ : ι → Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
+    (M N : DerivedCategory (ModuleCat.{u} R)) :
+    letI := extModuleOfClasses χ M N
+    SetLike.GradedSMul
+      (fun e : ℤ ↦ MvPolynomial.weightedHomogeneousSubmodule R (fun _ : ι ↦ (2 : ℤ)) e)
+      (fun n ↦ LinearMap.range (DirectSum.lof R ℤ (fun n ↦ (M ⟶ N⟦n⟧)) n)) :=
+  DirectSum.gradedSMul_moduleOfCommute _ _ fun i n u ↦ ⟨_, diagonalExtEnd_of M N (χ i) n u⟩
 
 end FourierMukai.CompleteIntersection

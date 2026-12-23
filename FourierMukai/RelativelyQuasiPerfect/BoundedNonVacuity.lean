@@ -2,15 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Mates.DeltaQc
-import FourierMukai.Mates.Qcqs
-import FourierMukai.RelativelyQuasiPerfect.NonVacuity
-import FourierMukaiSpaces
-import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
 import FourierMukai.Perfectness.Locality.Discharge
-import FourierMukai.RelativelyQuasiPerfect.Discharge
-import FourierMukai.Statements.Discharge
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStructureSheaf
+import FourierMukai.RelativelyQuasiPerfect.NonVacuity
+import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
 
 /-!
 # Non-vacuity of GL26 Lemma 5.3, claim (3)

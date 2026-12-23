@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.Cube
 import FourierMukai.Mates.BaseChange
@@ -30,7 +31,7 @@ are left and right mates under the square of categories `D_qc(Y₁)`, `D_qc(Y₂
 at the objects of `D_qc` (`isIso_alpha_app_of_flatBaseChangeRightQc`,
 `isIso_beta_app_of_projectionFormulaQc`) and
 `BaseChange.mateEquiv_alpha_eq_beta_tensorPullPushData`: `β^K` is the right mate of `α^K` on `D(𝒪)`.
-Here the statement is made **on `D_qc`, as in the manuscript**:
+Here the statement is made **on `D_qc`**, as in [GL26]:
 
 * `PhiQc`, `PhiTQc`: `Φ_K`, `Φ_{L(t')^*K}` as functors between the full subcategories `D_qc`;
   `pullQcP`, `pushQcP`, `adjQc`: `L t^*`, `R t_*` and `L t^* ⊣ R t_*` on `D_qc`;
@@ -49,10 +50,10 @@ Here the statement is made **on `D_qc`, as in the manuscript**:
 
 ## Proof
 
-The abstract `FMCube.mateEquiv_alpha_eq_beta` gives the mate equation on `D(𝒪)` (the mate of a
-pasting is the pasting of the mates, Mathlib's `mateEquiv_vcomp`; Lemma 7.13), and mates commute
-with restriction to full subcategories (`Mates.mateEquiv_resTwoCell`).  The counit square is then
-condition (2) of Lemma 7.4.
+The abstract `FMCube.counitSquare_alpha_beta` is condition (2) of Lemma 7.4 on `D(𝒪)`, the pasting
+of the six faces of the diagram; it gives the mate equation there
+(`FMCube.mateEquiv_alpha_eq_beta`), and mates commute with restriction to full subcategories
+(`Mates.mateEquiv_resTwoCell`).
 
 ## Hypotheses
 

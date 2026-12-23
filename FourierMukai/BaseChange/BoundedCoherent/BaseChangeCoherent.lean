@@ -40,7 +40,7 @@ spectrum of a field is a Noetherian algebraic space and every point has a repres
 `Y₁ ×_S T` is `pullback f₁ t`, `Y₁ ×_S Y₂ ×_S T` is the vertex
 `pullback (pullback.snd f₁ t) (pullback.snd f₂ t)` of the cube of Setup 2.20, and "relatively
 perfect over `Y₁ ×_S T`" is `IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)`, as in
-`FourierMukai/Statements/Main.lean`.  "Faithfully flat" is "flat and surjective on points".  No
+`FourierMukai/Statements.lean`.  "Faithfully flat" is "flat and surjective on points".  No
 other difference.
 
 ## Hypotheses

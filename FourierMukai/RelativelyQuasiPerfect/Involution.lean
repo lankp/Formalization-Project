@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
 import FourierMukai.RelativelyQuasiPerfect.StructureQc
 import FourierMukai.RelativelyQuasiPerfect.Zero
-import FourierMukai.RelativelyQuasiPerfect.BidualityPush
+import FourierMukai.RelativelyQuasiPerfect.PushforwardBiduality
 import FourierMukai.BaseChange.Discharge
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedDualExactPairing
 
@@ -31,21 +31,25 @@ definition: tensor/hom, the switch, tensor/hom).  `𝐑𝓗om` is the internal H
 
 ## Proof
 
-* `Rf_*(- ⊗^L P)` reflects isomorphisms of `D_qc(Y)` for a compact generator `P`
-  (`isIso_of_isIso_pushTensor`: the cone of a morphism whose image is invertible is sent to zero,
-  hence is zero by Lemma 5.13).  So `ν` is invertible as soon as `Rf_*(ν ⊗^L P)` is
-  (`isIso_bidualNu_of_isQuasiPerfect`).
-* `Rf_*(ν ⊗^L P)` is invertible for `P` perfect (`isIso_pushQc_map_tensorQcRight_bidualNu`): the
-  categorical theorem `isIso_map_whiskerLeft_of_biduality` (`BidualityPush.lean`) for
-  `Lf^* ⊣ Rf_* ⊣ f^×` on `D_qc`, with `P` and `Rf_*(P ⊗^L E)` dualizable because perfect
-  (Stacks 0FPV; `E` is `f`-quasi-perfect).  It identifies `Rf_*(ν ⊗^L P)` with the biduality
-  morphism of `Rf_*(E ⊗^L P)` by the universal property of internal Homs.
+* For `P` perfect, `ν_E ⊗^L P` is `ν_{E ⊗^L P}` up to an isomorphism of the targets
+  (`exists_iso_tensorQcRight_map_qcReflexMap`), `P` being dualizable (Stacks 08JJ, 0A8A).  So
+  `cone(ν_E) ⊗^L P ≅ cone(ν_{E ⊗^L P})` (`nonempty_tensorQcRight_iso_of_distinguished`).
+* `Rf_*(ν_{E ⊗^L P})`, followed by the isomorphisms of Lemma 5.9 for `E ⊗^L P` and for
+  `𝐑𝓗om(E ⊗^L P, ω)`, is the canonical biduality morphism of `Rf_*(E ⊗^L P)`
+  (`pushQc_map_qcReflexMapOfAdj`): both have the same adjunct.
+* `Rf_*(E ⊗^L P)` is perfect because `E` is `f`-quasi-perfect, so its biduality morphism is an
+  isomorphism (`isIso_qcReflexMapOfAdj_of_perf`), and so is `Rf_*(ν_{E ⊗^L P})`
+  (`isIso_pushQc_map_bidualNu_of_perf`).
+* Hence `Rf_*(cone(ν_E) ⊗^L P) ≅ 0`.  For `P` a compact generator, which is perfect, Lemma 5.13
+  (`isZero_iff_isZero_push_tensorObj`) gives `cone(ν_E) ≅ 0`.
 
 ## Implementation notes
 
 The morphism `f` satisfies `IsQcqsHom` (`Y` quasi-compact quasi-separated, `X` quasi-separated, `f`
-quasi-compact quasi-separated), so `X` need not be quasi-compact. The proof uses compact generators
-of `D_qc(Y)` only.
+quasi-compact quasi-separated), so `X` need not be quasi-compact, nor have a coherator.  The proof
+uses compact generators of `D_qc(Y)` only, and Lemma 5.9 for arbitrary right adjoints
+(`QuasiPerfect.pushQcQcHomUpperTimesIsoOfAdj`): the first arguments of the internal Homs of
+`D_qc(X)` that occur are perfect, so `𝐑𝓗om(K, -) = - ⊗^L K^∨` (`tensorQcRightAdjOfPerf`).
 
 ## Inputs
 
@@ -57,7 +61,7 @@ AxiomMath theorems only, as tagged inputs already in the tree: those of Lemma 5.
 `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
 `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`), Stacks 09IY through
 `exists_isCompactGeneratorQc` (`AlgebraicGeometry.Space.exists_isPerfect_generator_of_supported`),
-those of `isIso_tensorComparisonQc_of_perf`
+those of the duality of perfect objects and of Lemma 5.9
 (`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`,
 `AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect`,
@@ -111,10 +115,7 @@ to the identity of `M` under GL26's chain of adjunctions. -/
 def bidualNu (E : (Dqc Y).FullSubcategory) :
     E ⟶ (qcHom adjY ((qcHom adjY E).obj (dualizingQc f hf))).obj
       (dualizingQc f hf) :=
-  (tensorQcRightQcHomAdj adjY ((qcHom adjY E).obj (dualizingQc f hf))).homEquiv
-    E (dualizingQc f hf)
-    ((braidQc E).hom.app _ ≫
-      (tensorQcRightQcHomAdj adjY E).counit.app (dualizingQc f hf))
+  Reflexive.qcReflexMap adjY E (dualizingQc f hf)
 
 end Nu
 
@@ -122,7 +123,7 @@ end Nu
 
 section Conservative
 
-/-- **`Rf_*(- ⊗^L P)` reflects isomorphisms** (GL26, proof of Proposition 5.16, from Lemma 5.13
+/-- **`Rf_*(- ⊗^L P)` reflects isomorphisms** (from [GL26, Lemma 5.13],
 `lem:zero_iff_pushforward_zero`): for `f : Y ⟶ X` a morphism of quasi-compact quasi-separated
 algebraic spaces and `P` a compact generator of `D_qc(Y)`, a morphism `g` of `D_qc(Y)` is invertible
 if `Rf_*(g ⊗^L P)` is.  The cone of `g` is sent to the cone of `Rf_*(g ⊗^L P)`, which is zero, so it
@@ -146,105 +147,64 @@ theorem isIso_of_isIso_pushTensor (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : Alg
 
 end Conservative
 
-/-! ### The pushed-forward step -/
+/-! ### The cone of `ν_E` -/
+
+section Cone
+
+/-- **`cone(ν_E) ⊗^L P ≅ cone(ν_{E ⊗^L P})`** ([GL26, proof of Proposition 5.16]) for `P ∈ D_qc(Y)`
+perfect: if `Z` completes the canonical morphism `E ⟶ 𝐑𝓗om(𝐑𝓗om(E, A), A)` to a distinguished
+triangle and `Z'` that of `E ⊗^L P`, then `Z ⊗^L P ≅ Z'`. -/
+theorem nonempty_tensorQcRight_iso_of_distinguished {Y : AlgebraicSpaces B S hS}
+    [(Dqc Y).IsTriangulated]
+    {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
+    (E A P : (Dqc Y).FullSubcategory) (hP : Perf Y P.obj) {Z Z' : (Dqc Y).FullSubcategory}
+    {v : _ ⟶ Z} {w : Z ⟶ E⟦(1 : ℤ)⟧} {v' : _ ⟶ Z'} {w' : Z' ⟶ ((tensorQcRight P).obj E)⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk (Reflexive.qcReflexMap adjY E A) v w ∈ distTriang _)
+    (hT' : Triangle.mk (Reflexive.qcReflexMap adjY ((tensorQcRight P).obj E) A) v' w' ∈
+      distTriang _) :
+    Nonempty ((tensorQcRight P).obj Z ≅ Z') := by
+  obtain ⟨θ, hθ⟩ := exists_iso_tensorQcRight_map_qcReflexMap adjY E A P hP
+  exact ⟨Triangle.π₃.mapIso (isoTriangleOfIso₁₂ _ _ ((tensorQcRight P).map_distinguished _ hT) hT'
+    (Iso.refl _) θ (hθ.trans (Category.id_comp _).symm))⟩
+
+end Cone
+
+/-! ### `Rf_*(ν_M)` -/
 
 section Push
 
-open CategoryTheory.MonoidalCategory
+-- Unfolding `dualizingQc` and `upperTimes` needs a deeper recursion.
+set_option maxRecDepth 10000 in
+/-- **`Rf_*(ν_M)` is an isomorphism when `Rf_*M` is perfect** ([GL26, proof of Proposition 5.16]).
+With `ω = f^×𝒪_X`, followed by the isomorphisms
 
-/-- The symmetry `braidQc` of `⊗^L` on `D_qc` is the braiding of the symmetric monoidal structure
-`symmetricDqc` (both are the commutativity constraint of Stacks 0FPT). -/
-theorem braidQc_hom_app {X : AlgebraicSpaces B S hS} (E M : (Dqc X).FullSubcategory) :
-    letI := Mates.monoidalDqc X
-    letI := (Mates.symmetricDqc X).toBraidedCategory
-    (braidQc E).hom.app M = (β_ E M).hom := by
-  let _ := Mates.monoidalDqc X
-  let _ := (Mates.symmetricDqc X).toBraidedCategory
-  apply ObjectProperty.hom_ext
-  change ((tensorBraiding X).hom.app E.obj).app M.obj =
-    (@BraidedCategory.braiding (D B S hS X) _ (Mates.monoidalD X)
-      (Mates.symmetricD X).toBraidedCategory E.obj M.obj).hom
-  rw [Mates.braiding_symmetricD]
-  rfl
+`Rf_*𝐑𝓗om(𝐑𝓗om(M, ω), ω) ≅ 𝐑𝓗om(Rf_*𝐑𝓗om(M, ω), 𝒪_X) ≅ 𝐑𝓗om(𝐑𝓗om(Rf_*M, 𝒪_X), 𝒪_X)`
 
-set_option maxRecDepth 8000 in
-/-- `ν` is the biduality morphism: `ν ▷ 𝐑𝓗om(E, ω)` followed by the evaluation of
-`𝐑𝓗om(𝐑𝓗om(E, ω), ω)` is the braiding followed by the evaluation of `𝐑𝓗om(E, ω)`. -/
-theorem bidualNu_whiskerRight_counit {hZ : B.Contains (⊤_ Scheme.{u})}
+of [GL26, Lemma 5.9] it is the canonical morphism of `Rf_*M` (`pushQc_map_qcReflexMapOfAdj`), which
+is an isomorphism because `Rf_*M` is perfect (`isIso_qcReflexMapOfAdj_of_perf`).  The first
+arguments of the internal Homs of `D_qc(X)` are perfect, so these are `𝐑𝓗om(K, -) = - ⊗^L K^∨`
+(`tensorQcRightAdjOfPerf`). -/
+theorem isIso_pushQc_map_bidualNu_of_perf {hZ : B.Contains (⊤_ Scheme.{u})}
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
-    (E : (Dqc Y).FullSubcategory) :
-    letI := Mates.monoidalDqc Y
-    letI := (Mates.symmetricDqc Y).toBraidedCategory
-    bidualNu f hf adjY E ▷ (qcHom adjY E).obj (dualizingQc f hf) ≫
-        (tensorQcRightQcHomAdj adjY ((qcHom adjY E).obj
-          (dualizingQc f hf))).counit.app (dualizingQc f hf) =
-      (β_ E ((qcHom adjY E).obj (dualizingQc f hf))).hom ≫
-        (tensorQcRightQcHomAdj adjY E).counit.app (dualizingQc f hf) := by
-  let _ := Mates.monoidalDqc Y
-  let _ := (Mates.symmetricDqc Y).toBraidedCategory
-  rw [← braidQc_hom_app]
-  have h := ((tensorQcRightQcHomAdj adjY ((qcHom adjY E).obj
-    (dualizingQc f hf))).homEquiv E (dualizingQc f hf)).symm_apply_apply
-      ((braidQc E).hom.app _ ≫
-        (tensorQcRightQcHomAdj adjY E).counit.app (dualizingQc f hf))
-  rw [Adjunction.homEquiv_counit] at h
-  exact h
-
-set_option maxRecDepth 8000 in
-/-- **The pushed-forward step of Proposition 5.16** (`prop:ballard_quasi_perfect_involution`): for
-`f : Y ⟶ X` a morphism of quasi-compact quasi-separated algebraic spaces, `E ∈ D_qc(Y)`
-`f`-quasi-perfect and `P ∈ D_qc(Y)` perfect, `Rf_*(ν_E ⊗^L P)` is an isomorphism.  GL26:
-`ν_E ⊗ P ≅ ν_{E ⊗ P}`, and `Rf_*(ν_{E ⊗ P})` is, up to the isomorphisms of Lemma 5.9, the
-biduality morphism of the perfect object `Rf_*(E ⊗ P)`.  Here: the categorical theorem
-`isIso_map_whiskerLeft_of_biduality` (`BidualityPush.lean`) for the monoidal adjunctions
-`Lf^* ⊣ Rf_* ⊣ f^×` on `D_qc` (Stacks 08IN for the projection maps,
-`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`), with `P` and `Rf_*(P ⊗^L E)`
-dualizable because perfect (Stacks 0FPV, `exactPairingDqc`; `Rf_*(E ⊗^L P)` is perfect because `E`
-is `f`-quasi-perfect), and the symmetry of `⊗^L` to pass from `P ⊗^L ν` to `ν ⊗^L P`. -/
-theorem isIso_pushQc_map_tensorQcRight_bidualNu {hZ : B.Contains (⊤_ Scheme.{u})}
-    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
-    {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
-    (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj)
-    (P : (Dqc Y).FullSubcategory) (hP : Perf Y P.obj) :
-    IsIso ((tensorQcRight P ⋙ pushQc f hf.qc hf.qs).map (bidualNu f hf adjY E)) := by
-  let _ := Mates.monoidalDqc X
-  let _ := Mates.monoidalDqc Y
-  let _ := (Mates.symmetricDqc X).toBraidedCategory
-  let _ := (Mates.symmetricDqc Y).toBraidedCategory
-  let hbr := Mates.pullQcBraided f
-  let _ : (pullQc f).Monoidal := hbr.toMonoidal
-  have : ∀ (I : (Dqc Y).FullSubcategory) (L : (Dqc X).FullSubcategory),
-      IsIso (projectionMapRight (QuasiPerfect.pullQcPushQcAdj f hf.qc hf.qs) I L) :=
-    isIso_projectionMapRight f hf.qc hf.qs
-  have : ∀ (K : (Dqc Y).FullSubcategory) (Z : (Dqc X).FullSubcategory),
-      IsIso (MonoidalProjectionFormula.projectionFormulaMap
-        (QuasiPerfect.pullQcPushQcAdj f hf.qc hf.qs) K Z) :=
-    isIso_projectionFormulaMap _
-  let _ := Mates.exactPairingDqc P hP
-  have hK : Perf X ((pushQc f hf.qc hf.qs).obj ((tensorQc P).obj E)).obj :=
-    RingedSite.IsPerfect.of_iso _ (hE.2 P.obj hP)
-      ((push f).mapIso (((tensorBraiding Y).app E.obj).app P.obj))
-  let _ : ExactPairing ((pushQc f hf.qc hf.qs).obj (P ⊗ E)) (Mates.dualQc _ hK) :=
-    Mates.exactPairingDqc _ hK
-  have key := isIso_map_whiskerLeft_of_biduality
-    (QuasiPerfect.pullQcPushQcAdj f hf.qc hf.qs)
-    (upperTimesAdj f hf) P (Mates.dualQc P hP)
-    (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj adjY E) _)
-    (bijective_whiskerRight_comp_counit (tensorQcRightQcHomAdj adjY _) _)
-    (bidualNu f hf adjY E)
-    (bidualNu_whiskerRight_counit f hf adjY E) (Mates.dualQc _ hK)
-  have hnat := (braidQc P).hom.naturality (bidualNu f hf adjY E)
-  have : (tensorQcRight P).map (bidualNu f hf adjY E) =
-      inv ((braidQc P).hom.app E) ≫ (tensorQc P).map
-        (bidualNu f hf adjY E) ≫ (braidQc P).hom.app _ := by
-    rw [hnat, IsIso.inv_hom_id_assoc]
-  change IsIso ((pushQc f hf.qc hf.qs).map
-    ((tensorQcRight P).map (bidualNu f hf adjY E)))
-  rw [this, Functor.map_comp, Functor.map_comp]
-  have : IsIso ((pushQc f hf.qc hf.qs).map
-      ((tensorQc P).map (bidualNu f hf adjY E))) := key
-  infer_instance
+    (M : (Dqc Y).FullSubcategory) (hM : Perf X ((pushQc f hf.qc hf.qs).obj M).obj) :
+    IsIso ((pushQc f hf.qc hf.qs).map (bidualNu f hf adjY M)) := by
+  let adj₁ := tensorQcRightAdjOfPerf _ hM
+  have h₂ : Perf X ((tensorQcRight (Mates.dualQc _ hM)).obj (structureQcObj X)).obj :=
+    RingedSite.IsPerfect.of_iso _ (perf_dual hM) ((Kernels.tensorLeftUnitor (X := X)).app _).symm
+  let η := (QuasiPerfect.pushQcQcHomUpperTimesIsoOfAdj f hf M (tensorQcRightQcHomAdj adjY M)
+    adj₁).app (structureQcObj X)
+  have h₃ : Perf X ((pushQc f hf.qc hf.qs).obj
+      ((qcHom adjY M).obj ((upperTimes f hf).obj (structureQcObj X)))).obj :=
+    RingedSite.IsPerfect.of_iso _ h₂ ((Dqc X).ι.mapIso η.symm)
+  let adj₂ := tensorQcRightAdjOfPerf _ h₂
+  let adj₃ := tensorQcRightAdjOfPerf _ h₃
+  let e := (QuasiPerfect.pushQcQcHomUpperTimesIsoOfAdj f hf _ (tensorQcRightQcHomAdj adjY _)
+    adj₃).app (structureQcObj X) ≪≫
+      (asIso (internalHomMap adj₂ adj₃ η.inv)).app (structureQcObj X)
+  have := isIso_qcReflexMapOfAdj_of_perf hM adj₁ adj₂
+  rw [← pushQc_map_qcReflexMapOfAdj f hf adjY M (structureQcObj X) adj₁ adj₂ adj₃] at this
+  exact (isIso_comp_right_iff _ e.hom).1 this
 
 end Push
 
@@ -272,12 +232,24 @@ theorem isIso_bidualNu_of_isQuasiPerfect {Y X : AlgebraicSpaces B S hS} (f : Y �
     (hf : IsQcqsHom hZ f) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj) :
     IsIso (bidualNu f hf adjY E) := by
+  have := Dqc_isTriangulated X
+  have := Dqc_isTriangulated Y
   obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc Y hf.srcQc hZ hf.srcQs
-  exact isIso_of_isIso_pushTensor hZ f hf (P : (Dqc Y).FullSubcategory) hP _
-    (isIso_pushQc_map_tensorQcRight_bidualNu f hf adjY E hE P
-      ((isCompactAb_iff_perf hf.srcQc hf.srcQs P).1
-        ((Stacks.isCompactObject_iff_sumUniverse_isCompactAb (P : (Dqc Y).FullSubcategory)).1
-          hP.1)))
+  have hperf : Perf Y (P : (Dqc Y).FullSubcategory).obj :=
+    (isCompactAb_iff_perf hf.srcQc hf.srcQs P).1
+      ((Stacks.isCompactObject_iff_sumUniverse_isCompactAb (P : (Dqc Y).FullSubcategory)).1 hP.1)
+  obtain ⟨Z, v, w, hT⟩ := distinguished_cocone_triangle (bidualNu f hf adjY E)
+  obtain ⟨Z', v', w', hT'⟩ := distinguished_cocone_triangle
+    (bidualNu f hf adjY ((tensorQcRight P).obj E))
+  obtain ⟨e⟩ := nonempty_tensorQcRight_iso_of_distinguished adjY E (dualizingQc f hf) P hperf hT hT'
+  have hν := isIso_pushQc_map_bidualNu_of_perf f hf adjY ((tensorQcRight P).obj E)
+    (hE.2 _ hperf)
+  have hZ' : IsZero ((pushQc f hf.qc hf.qs).obj Z') :=
+    (Triangle.isZero₃_iff_isIso₁ _ ((pushQc f hf.qc hf.qs).map_distinguished _ hT')).2 hν
+  have hZP : IsZero ((push f).obj (tensorObj Z.obj (qcObj P))) :=
+    (Dqc X).ι.map_isZero (hZ'.of_iso ((pushQc f hf.qc hf.qs).mapIso e))
+  exact (Triangle.isZero₃_iff_isIso₁ _ hT).1 (IsZero.of_full_of_faithful_of_isZero (Dqc Y).ι Z
+    ((isZero_iff_isZero_push_tensorObj hZ f hf P hP Z.obj Z.property).2 hZP))
 
 open ZeroObject in
 /-- **Non-vacuity of Proposition 5.16** (CLAUDE.md, step 5): the zero object is `f`-quasi-perfect,

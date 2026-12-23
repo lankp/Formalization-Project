@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 import FourierMukai.Examples.EllipticFibration.Coherence
 import FourierMukai.IntegralTransform.Kernels.Convolution
-import FourierMukai.Openness.RelativelyPerfectFreeQcDischarge
+import FourierMukai.Openness.ProperPushforward
 
 /-!
 # Coherence of the diagonal kernel and of convolutions
@@ -89,6 +89,6 @@ theorem dminusCoh_convolution (hS' : IsNoetherianSpace hZ S') {f₁ : Y₁ ⟶ S
   exact Properness.dminusCoh_of_isPseudoCoherent hZ hY₁₃
     (qcohDerived_derivedModulePushforward_obj B S hS _ (isQuasiCompact_of_isProper hp)
       (isQuasiSeparated_of_isProper hp) _ hMq)
-    (isPseudoCoherent_push_of_isProper_unconditional hZ _ hY₁₃ hp hMq hM)
+    (Openness.isPseudoCoherent_push_of_isProper hZ _ hY₁₃ hp hMq hM)
 
 end RelativeFM.SpacesVerified

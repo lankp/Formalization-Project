@@ -28,9 +28,8 @@ satisfiable.
   with a Nagata compactification; from the discharged non-vacuity of Lemma 2.22 and AxiomMath's
   `isFlat_id`.
 
-The tagged inputs used (`Statements.AffineQuasiSeparatedInput`, `Statements.Tag06LTInput`,
-`Statements.IsQuasiCompactOfIsIsoInput`, `Statements.UniversallyClosedOfIsIsoInput`) are AxiomMath
-theorems.
+The tagged inputs used (`Statements.AffineQuasiSeparatedInput`,
+`Statements.IsQuasiCompactOfIsIsoInput`) are AxiomMath theorems.
 -/
 
 noncomputable section
@@ -85,20 +84,14 @@ variable (B S hS) in
 /-- **The hypotheses of Lemma 8.5 are jointly satisfiable**: over an affine, locally Noetherian
 base scheme, `f = 𝟙` of the base space is a proper 1-morphism of `(Sp/S)_{Noeth,sep,fp}` with a
 Nagata compactification, and `E = 0` is `f`-perfect and pseudo-coherent. -/
-theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_hypotheses_satisfiable (h06LT :
-    Tag06LTInput B S hS)
-    (hqc : IsQuasiCompactOfIsIsoInput B S hS) (huc : UniversallyClosedOfIsIsoInput B S hS)
-    (hqs : AffineQuasiSeparatedInput B S hS)
+theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek_hypotheses_satisfiable
+    (hqc : IsQuasiCompactOfIsIsoInput B S hS) (hqs : AffineQuasiSeparatedInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
     Duality.IsNoethSepFpHom hZ (𝟙 (baseSpace B S hS)) ∧ IsProperHom (𝟙 (baseSpace B S hS)) ∧
       Nonempty (Duality.Compactification (𝟙 (baseSpace B S hS))) ∧
       IsRelativelyPerfect (𝟙 (baseSpace B S hS)) 0 ∧ IsPseudoCoherent (baseSpace B S hS) 0 :=
-  ⟨(Duality.nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS h06LT hqc huc hqs
-      hZ).1,
-    (Duality.nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS h06LT hqc huc hqs
-        hZ).2.1,
-    (Duality.nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS h06LT hqc huc hqs
-        hZ).2.2,
+  have h := Duality.nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS hqc hqs hZ
+  ⟨h.1, h.2.1, h.2.2,
     isRelativelyPerfect_of_isZero _ (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero _)⟩
 
 variable (B S hS) in

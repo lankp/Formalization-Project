@@ -2,44 +2,31 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Examples.EllipticFibration.EndUnit
-import FourierMukai.Reflexivity.Basic
-import FourierMukai.Examples.EllipticFibration.FieldPointDischarge
+import FourierMukai.AlgebraicSpace.Categories
 import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
+import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
+import FourierMukai.BaseChange.BoundedCoherent.Coherent
 import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
-import FourierMukaiSpaces
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
-import FourierMukai.Statements.Discharge
+import FourierMukai.Examples.EllipticFibration.EndUnit
+import FourierMukai.Examples.EllipticFibration.Fibration
 import FourierMukai.Examples.EllipticFibration.FibreField
-import FourierMukai.Examples.EllipticFibration.FibreCohomology
+import FourierMukai.Examples.EllipticFibration.FibreScheme
 import FourierMukai.Examples.EllipticFibration.FieldPoint
 import FourierMukai.Examples.EllipticFibration.StructureCone
-import FourierMukai.BaseChange.BoundedCoherent.Coherent
-import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
+import FourierMukai.IntegralTransform.Kernels.Basic
+import FourierMukai.Reflexivity.Basic
+import FourierMukai.Statements.Discharge
+import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import StacksFrontier.AlgebraicGeometry.Curves.GenusCurve.DualizingDegree
-import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.DualizingSheafHom
 import StacksFrontier.AlgebraicGeometry.Curves.GenusZeroPositiveDegree.CanonicalComponents
-import StacksFrontier.AlgebraicGeometry.CohomologyZeroLinear.Basic
-import FourierMukai.AlgebraicSpace.Supported.Discharge
-import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.AutomaticProperties
-import StacksFrontier.AlgebraicGeometry.Variety.Curve.SectionDegree
 import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.CohenMacaulay
 import StacksFrontier.AlgebraicGeometry.Duality.ProperOverField.CohenMacaulay
-import StacksFrontier.AlgebraicGeometry.Spaces.C1764Prereq.RepresentedRightAdjointHomology
-import StacksFrontier.AlgebraicGeometry.Spaces.ClopenLiftOverHenselianPair
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedTfae03KM
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeQuasicoherentSubobjectExtensionAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactFpqcLocalAtTarget
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedZariskiDerivedEquivalence
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackTriangulated
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.InductionPrinciple.QuasiSeparated
-import FourierMukai.AlgebraicSpace.DqcFunctors
 
 /-!
-# GL26 Theorem 1.7, fibre statement S4: Serre vanishing on a genus-one curve
+# Serre vanishing on a genus-one curve
 
 Guisado Villalgordo–Lank (GL26), §11, proof of **Theorem 1.7**
-(`thm:elliptic_fibration_autoequivalence`): `serreVanishing : Elliptic.SerreVanishingStatement`.
+(`thm:elliptic_fibration_autoequivalence`).
 For a proper Gorenstein curve `π : W ⟶ Spec k` of genus one over a field-valued point
 `x : Spec k ⟶ X` and `F ∈ D^b_coh(W)` with `Hom(𝒪_W[n], F) = 0` for all `n`, also
 `Hom(F, 𝒪_W[n]) = 0` for all `n`.
@@ -51,8 +38,7 @@ For a proper Gorenstein curve `π : W ⟶ Spec k` of genus one over a field-valu
 * `isZero_homology_dualizingComplexOverField_of_ne`: `ω_X^•` has cohomology only in degree `-1`.
 * `isZero_push_of_forall_hom_eq_zero`: `Rg_*F = 0` over a field-valued point when `RΓ(F) = 0`.
 * `rightAdjointStructureSheafIso`: `a(𝒪_{Spec k}) ≅ 𝒪_W[1]`.
-* `serreVanishing`: S4 (GL26 Theorem 1.7, `thm:elliptic_fibration_autoequivalence`, Serre vanishing
-  on the fibre).
+* `hom_shift_structureObj_eq_zero_of_isGenusOneCurve`: Serre vanishing on the fibre.
 
 ## Proof
 
@@ -180,9 +166,7 @@ theorem isZero_push_of_forall_hom_eq_zero (hZ : B.Contains (⊤_ Scheme.{u}))
     Dbcoh.dbCoh_push_of_isProper
       hZ g
       (Dbcoh.isNoetherianSpace_space hZ x) hg hF
-  obtain ⟨ι, _, n, a, ⟨hc⟩⟩ := Elliptic.exists_isColimit_cofan_of_dbCoh
-    (affineEtaleVanishing B S hS)
-    (fieldPointCoherentFree B S hS) hZ x _ hD
+  obtain ⟨ι, _, n, a, ⟨hc⟩⟩ := Elliptic.exists_isColimit_cofan_of_dbCoh hZ x _ hD
   have := (pullPushAdj g).isRightAdjoint
   let : (pull g).CommShift ℤ := commShift_smallEtaleDerivedModulePullback B S hS g
   have ha : ∀ i, a i = 0 := fun i => by
@@ -246,10 +230,22 @@ def rightAdjointStructureSheafIso
 
 end RightAdjoint
 
-/-- **S4** (GL26 Theorem 1.7, `thm:elliptic_fibration_autoequivalence`, Serre vanishing on the
-fibre): `Elliptic.SerreVanishingStatement`, proved (module docstring). -/
-theorem serreVanishing : Spaces.Elliptic.SerreVanishingStatement B S hS := by
-  intro X x W π hπ hprop hG F hF hRΓ n b
+/-- **Serre vanishing**, on a proper Gorenstein `k`-curve of genus one `π : W ⟶ Spec k` over a
+field-valued point `x : Spec k ⟶ X`, seen as an algebraic space: for `F ∈ D^b_coh(W)` with
+`Hom(𝒪_W[n], F) = 0` for all `n` (that is, `RΓ(W, F) = 0`), also `Hom(F, 𝒪_W[n]) = 0` for all `n`
+(Serre duality with `ω_W ≅ 𝒪_W`).  The curve is given over the site object of the representative
+`x`, as in Reminder 11.2 (`IsEllipticFibration.exists_fibre`), so that `π` is a morphism of the
+site and `π^×` (Stacks 0E55) is available for it.  For GL26 Theorem 1.7
+(`thm:elliptic_fibration_autoequivalence`); proof in the module docstring. -/
+theorem hom_shift_structureObj_eq_zero_of_isGenusOneCurve {X : AlgebraicSpaces B S hS}
+    (x : Representative X)
+    {W : BigFppfOver B S hS} (π : W ⟶ x.siteObject B S hS X.1)
+    (hπ : Elliptic.IsGenusOneCurve ((BigFppfOver.toScheme B S hS).map π))
+    (hprop : IsProper ((BigFppfOver.toScheme B S hS).map π))
+    (hG : IsGorenstein ((BigFppfOver.toScheme B S hS).obj W)) (F : D B S hS (schemeSpace W))
+    (hF : DbCoh (schemeSpace W) F)
+    (hRΓ : ∀ (n : ℤ) (a : (structureObj (schemeSpace W))⟦n⟧ ⟶ F), a = 0) (n : ℤ)
+    (b : F ⟶ (structureObj (schemeSpace W))⟦n⟧) : b = 0 := by
   have hZ : B.Contains (⊤_ Scheme.{u}) := B.contains_terminal
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj (x.siteObject B S hS X.1)) :=
     inferInstanceAs (IsAffine (Spec (.of x.carrier)))

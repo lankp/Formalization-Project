@@ -9,7 +9,10 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
 import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
 import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
-import FourierMukai.Examples.EllipticFibration.Inputs
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
+import StacksFrontier.AlgebraicGeometry.Spaces.ModuleHigherPushforwardEtaleBaseChange
+import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackUnitComp
 import FourierMukai.BaseChange.BaseChangeIsomorphisms
 
 /-!
@@ -47,14 +50,15 @@ change, `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torInde
 D_qc`).  The square of these identifications with the two units commutes
 (`structureUnit_baseChange`): the base change map is the mate of the composition isomorphisms of
 `L(-)^*` (Mathlib's `unit_mateEquiv`), and the identifications `L(-)^*𝒪 ≅ 𝒪` are compatible with
-composition (`PullUnitCompInput`, Stacks 0D6D at `𝒪`).  A morphism of distinguished triangles that
+composition (`smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp`, Stacks 0D6D at `𝒪`).  A
+morphism of distinguished triangles that
 is invertible on two terms is invertible on the third (Mathlib's
 `Pretriangulated.exists_iso_of_arrow_iso`).
 
 ## Inputs
 
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (Stacks 08IR) and
-`Elliptic.PullUnitCompInput` (Stacks 0D6D at `𝒪`).
+`smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp` (Stacks 0D6D at `𝒪`).
 
 ## Remark on the cone
 
@@ -157,13 +161,12 @@ theorem eqToHom_app_pullStructureIso {h h' : X' ⟶ Y} (e : h = h') :
   subst e
   simp
 
-variable (hU : PullUnitCompInput B S hS)
-include hU
-
 /-- **The units commute with base change**: for a commutative square `g' ≫ f = f' ≫ g`, the
 square formed by `Lg^*` of the unit `𝒪_Y ⟶ Rf_*𝒪_X`, the unit `𝒪_{Y'} ⟶ Rf'_*𝒪_{X'}`,
 `Lg^*𝒪_Y ≅ 𝒪_{Y'}` and the base change map followed by `Rf'_*(L(g')^*𝒪_X ≅ 𝒪_{X'})` commutes.
-From Mathlib's `unit_mateEquiv` and `PullUnitCompInput` (Stacks 0D6D at `𝒪`). -/
+From Mathlib's `unit_mateEquiv` and AxiomMath's
+`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp` (Stacks 0D6D at
+`𝒪`). -/
 theorem structureUnit_baseChange (w : g' ≫ f = f' ≫ g) :
     (pull g).map (structureUnit f) ≫
         Stacks.CategoryTheory.BaseChange.map (pullPushAdj f) (pullPushAdj f')
@@ -172,9 +175,11 @@ theorem structureUnit_baseChange (w : g' ≫ f = f' ≫ g) :
       (pullStructureIso g).hom ≫ structureUnit f' := by
   -- the unit compatibilities of `L(-)^*𝒪 ≅ 𝒪` with the two composition isomorphisms
   have h₁ : (moduleCompIso f' g).hom.app (structureObj Y) ≫ (pullStructureIso (f' ≫ g)).hom =
-      (pull f').map (pullStructureIso g).hom ≫ (pullStructureIso f').hom := hU f' g
+      (pull f').map (pullStructureIso g).hom ≫ (pullStructureIso f').hom :=
+    smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp f' g
   have h₂ : (moduleCompIso g' f).hom.app (structureObj Y) ≫ (pullStructureIso (g' ≫ f)).hom =
-      (pull g').map (pullStructureIso f).hom ≫ (pullStructureIso g').hom := hU g' f
+      (pull g').map (pullStructureIso f).hom ≫ (pullStructureIso g').hom :=
+    smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp g' f
   -- the comparison of the two composites, at `𝒪_Y`
   have hc : ((moduleCompIso f' g).hom ≫
         (moduleCompIso g' f ≪≫ eqToIso (congrArg (fun f ↦ pull f) w)).inv).app (structureObj Y) ≫
@@ -198,7 +203,6 @@ theorem structureUnit_baseChange (w : g' ≫ f = f' ≫ g) :
   simp only [← Functor.map_comp]
   exact congrArg (push f').map hc
 
-omit hU in
 /-- `Lg^*` maps the triangle of `C_f` to a distinguished triangle (`Lg^*` is exact, AxiomMath's
 instance `isTriangulated_smallEtaleDerivedModulePullback`). -/
 theorem pull_structureConeTriangle_distinguished (f : X ⟶ Y) (g : Y' ⟶ Y) :
@@ -209,7 +213,7 @@ theorem pull_structureConeTriangle_distinguished (f : X ⟶ Y) (g : Y' ⟶ Y) :
 square `g' ≫ f = f' ≫ g` of algebraic spaces with `f` quasi-compact and quasi-separated and `X`,
 `Y'` Tor independent over `Y` (Stacks 08IP), `Lg^* C_f ≅ C_{f'}`.  Inputs: Stacks 08IR
 (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`) and
-`PullUnitCompInput`.  (Module docstring, "Proof".) -/
+`smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp`.  (Module docstring, "Proof".) -/
 theorem nonempty_pull_structureCone_iso
     (sq : IsPullback g' f' f g) (hqc : IsQuasiCompact B S hS f.hom)
     (hqs : IsQuasiSeparated B S hS f.hom) (hTor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom) :
@@ -222,8 +226,7 @@ theorem nonempty_pull_structureCone_iso
       (structureObj X)) ≪≫ (push f').mapIso (pullStructureIso g')
   let e : Arrow.mk ((pull g).mapTriangle.obj (structureConeTriangle f)).mor₁ ≅
       Arrow.mk (structureConeTriangle f').mor₁ :=
-    Arrow.isoMk (pullStructureIso g) e₂ (by
-      exact (structureUnit_baseChange hU sq.w).symm)
+    Arrow.isoMk (pullStructureIso g) e₂ (structureUnit_baseChange sq.w).symm
   obtain ⟨e', -, -⟩ := exists_iso_of_arrow_iso _ _
     (pull_structureConeTriangle_distinguished f g) (structureConeTriangle_distinguished f') e
   exact ⟨Triangle.π₃.mapIso e'⟩

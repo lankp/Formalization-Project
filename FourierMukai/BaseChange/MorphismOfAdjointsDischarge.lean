@@ -2,18 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.BaseChange.Cube
 import FourierMukai.BaseChange.MorphismOfAdjoints
-import FourierMukai.Mates.DeltaQc
-import FourierMukai.Mates.Monoidal
-import FourierMukai.Mates.MonoidalPseudofunctor
-import FourierMukai.Mates.MonoidalPull
-import FourierMukai.Mates.Qcqs
-import FourierMukaiSpaces
-import FourierMukai.BaseChange.Discharge
-import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.Mates.Discharge
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTensorCoherence
+import FourierMukai.Mates.MonoidalPseudofunctor
 
 /-!
 # GL26 Lemma 2.13 (`Δ` and monoidal parts) and Lemma 10.2 over algebraic spaces, unconditional

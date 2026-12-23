@@ -3,19 +3,9 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.AlgebraicSpace.Supported.Preferred
-import FourierMukai.AlgebraicSpace.Affine.WeakApprox
-import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWA
-import FourierMukaiSpaces
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleSupport
-import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
-import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.Statements.Discharge
-import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
-import FourierMukai.WeakApproximability.AlgebraicSpace.NonVacuity
-import FourierMukai.BaseChange.Discharge
 import FourierMukai.Mates.Discharge
+import FourierMukai.WeakApproximability.AlgebraicSpace.NonVacuity
+import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWA
 
 /-!
 # LP26 §5, Corollary 1.2 and GL26 Lemmas A.4, A.6, A.9 (preferred class), unconditional

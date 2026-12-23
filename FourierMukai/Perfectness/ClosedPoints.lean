@@ -2,21 +2,22 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Perfectness.Locality.Discharge
-import FourierMukai.Perfectness.Discharge
-import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.AlgebraicSpace.Points.ClosedPoints
 import FourierMukai.AlgebraicSpace.Points.DerivedNakayamaDischarge
+import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.Perfectness.Discharge
+import FourierMukai.Perfectness.Locality.Discharge
 import StacksFrontier.Algebra.Homology.PseudoCoherentNakayama
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffinePseudoCoherentSections
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
-import StacksFrontier.Homology.PseudoCoherent.Basic
 import StacksFrontier.AlgebraicGeometry.Spaces.Decent.Sober
 import StacksFrontier.AlgebraicGeometry.Spaces.FlatDimensionStagePresentation
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffinePseudoCoherentSections
 import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresented
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 import StacksFrontier.AlgebraicGeometry.Spaces.RelativeDimensionFunction
 import StacksFrontier.AlgebraicGeometry.Spaces.SpectralPoints
 import StacksFrontier.Homology.Perfect.BaseChange
 import StacksFrontier.Homology.Perfect.Local
+import StacksFrontier.Homology.PseudoCoherent.Basic
 import StacksFrontier.Homology.Tor.DerivedExtensionLocalizationComp
 
 /-!

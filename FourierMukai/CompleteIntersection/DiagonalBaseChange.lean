@@ -30,8 +30,8 @@ when `A` is projective over `k`, with the two-sided bar resolution of `A` tensor
 
 * `FourierMukai.CompleteIntersection.instIsLEDiagonalBaseChange`: $\mathcal T_{R/A}$ has no
   cohomology in positive degrees.
-* `FourierMukai.CompleteIntersection.diagonalBaseChangeHomologyZeroIso`:
-  $H^0(\mathcal T_{R/A}) \cong R$, the diagonal bimodule.
+* `FourierMukai.CompleteIntersection.instIsIsoExtendScalarsDiagonalModuleHom`: multiplication
+  induces an isomorphism `(R ⊗[k] R) ⊗[A ⊗[k] A] A ≅ R`.
 
 ## Implementation notes
 
@@ -85,51 +85,27 @@ lemma lmul'_extensionTensorMap (x : P.Ring ⊗[k] P.Ring) :
   | tmul a b => simp
   | add x y hx hy => rw [map_add, map_add, map_add, map_add, hx, hy]
 
-lemma diagonalModuleEquiv_symm_algebraMap_smul (x : P.Ring ⊗[k] P.Ring)
-    (a : diagonalModule k P.Ring) :
-    (diagonalModuleEquiv k R).symm (algebraMap P.Ring R (diagonalModuleEquiv k P.Ring (x • a))) =
-      extensionTensorMap P x • (diagonalModuleEquiv k R).symm
-        (algebraMap P.Ring R (diagonalModuleEquiv k P.Ring a)) := by
-  rw [diagonalModuleEquiv_smul, map_mul, ← lmul'_extensionTensorMap,
-    diagonalModuleEquiv_symm_mul]
-
-/-- The homomorphism `A → R` of an extension, as a morphism of `A ⊗[k] A`-modules from the
-diagonal bimodule `A` to the diagonal bimodule `R`. -/
-def diagonalModuleMap :
-    diagonalModule k P.Ring ⟶
-      (ModuleCat.restrictScalars.{u, u, u} (extensionTensorMap P)).obj (diagonalModule k R) :=
-  ModuleCat.ofHom (X := diagonalModule k P.Ring)
-    (Y := (ModuleCat.restrictScalars.{u, u, u} (extensionTensorMap P)).obj (diagonalModule k R))
-    { toFun := fun a ↦ (diagonalModuleEquiv k R).symm
-        (algebraMap P.Ring R (diagonalModuleEquiv k P.Ring a))
-      map_add' := map_add (((diagonalModuleEquiv k R).symm.toAddMonoidHom.comp
-        (algebraMap P.Ring R).toAddMonoidHom).comp (diagonalModuleEquiv k P.Ring).toAddMonoidHom)
-      map_smul' := diagonalModuleEquiv_symm_algebraMap_smul P }
-
-lemma diagonalModuleMap_apply (a : diagonalModule k P.Ring) :
-    diagonalModuleMap P a = (diagonalModuleEquiv k R).symm
-        (algebraMap P.Ring R (diagonalModuleEquiv k P.Ring a)) :=
-  rfl
-
 /-- The morphism `(R ⊗[k] R) ⊗[A ⊗[k] A] A ⟶ R` of `R ⊗[k] R`-modules, `x ⊗ a ↦ x • a`. -/
 def extendScalarsDiagonalModuleHom :
     (ModuleCat.extendScalars.{u, u, u} (extensionTensorMap P)).obj (diagonalModule k P.Ring) ⟶
       diagonalModule k R :=
   ((ModuleCat.extendRestrictScalarsAdj.{u, u, u} (extensionTensorMap P)).homEquiv _ _).symm
-    (diagonalModuleMap P)
+    (diagonalModuleMap (IsScalarTower.toAlgHom k P.Ring R))
 
 lemma extendScalarsDiagonalModuleHom_mk (x : R ⊗[k] R) (a : diagonalModule k P.Ring) :
     extendScalarsDiagonalModuleHom P (ExtendScalars.mk (extensionTensorMap P) x a) =
       x • (diagonalModuleEquiv k R).symm
         (algebraMap P.Ring R (diagonalModuleEquiv k P.Ring a)) :=
-  ExtendScalars.homEquiv_symm_mk _ (diagonalModuleMap P) x a
+  ExtendScalars.homEquiv_symm_mk _ (diagonalModuleMap (IsScalarTower.toAlgHom k P.Ring R))
+    x a
 
 lemma extensionTensorMap_surjective : Function.Surjective (extensionTensorMap P) :=
   TensorProduct.map_surjective P.algebraMap_surjective P.algebraMap_surjective
 
+/-- Multiplication induces an isomorphism `(R ⊗[k] R) ⊗[A ⊗[k] A] A ≅ R`. -/
 instance instIsIsoExtendScalarsDiagonalModuleHom : IsIso (extendScalarsDiagonalModuleHom P) := by
   refine ExtendScalars.isIso_homEquiv_symm_of_surjective _ (extensionTensorMap_surjective P)
-    (diagonalModuleMap P) (fun m ↦ ?_) fun a ha ↦ ?_
+    (diagonalModuleMap (IsScalarTower.toAlgHom k P.Ring R)) (fun m ↦ ?_) fun a ha ↦ ?_
   · obtain ⟨a, ha⟩ := P.algebraMap_surjective (diagonalModuleEquiv k R m)
     exact ⟨(diagonalModuleEquiv k P.Ring).symm a,
       (diagonalModuleEquiv k R).symm_apply_eq.2 ha⟩
@@ -142,9 +118,16 @@ instance instIsIsoExtendScalarsDiagonalModuleHom : IsIso (extendScalarsDiagonalM
 
 /-! ### The object of the derived category -/
 
-/-- The object $\mathcal T_{R/A} = (R \otimes_k R) \otimes^{\mathbf L}_{A \otimes_k A} A$ of
-`D(R ⊗[k] R)`: the derived extension of scalars along `A ⊗[k] A → R ⊗[k] R` of the diagonal
-bimodule `A`. -/
+/-- **Remark 4.3** (`rmk:bar_notation`), the definition of $\mathcal T_{R/A}$: the object
+$\mathcal T_{R/A} = (R \otimes_k R) \otimes^{\mathbf L}_{A \otimes_k A} A$ of `D(R ⊗[k] R)`, that is
+the derived extension of scalars along `A ⊗[k] A → R ⊗[k] R` of the diagonal bimodule `A`.
+
+Source statement: "Let $A\to R$ be a surjection of finite type $k$-algebras.  Denote the kernel of
+$A\to R$ by $I$.  Define $\mathcal{T}_{R/A}:=(R\otimes_k R)\otimes_{A\otimes_k A}^{\mathbf{L}}A$ in
+$D(R\otimes_k R)$ where $A$ is the diagonal $A$-bimodule."
+
+Here `k` is any commutative ring, and no finiteness is assumed. -/
+@[paper Lan26l "rmk:bar_notation" "(definition)"]
 def diagonalBaseChange : DerivedCategory (ModuleCat.{u} (R ⊗[k] R)) :=
   (totalDerivedExtensionScalars.{u, u, u} (extensionTensorMap P)).functor.obj (diagonal k P.Ring)
 
@@ -154,37 +137,32 @@ instance instIsLEDiagonalBaseChange : (diagonalBaseChange P).IsLE 0 :=
     inferInstanceAs (((DerivedCategory.singleFunctor _ 0).obj (diagonalModule k P.Ring)).IsLE 0)
   (totalDerivedExtensionScalars.{u, u, u} (extensionTensorMap P)).maps_t_le _ 0
 
-/-- **Remark 4.3** (`rmk:bar_notation`), degree zero: multiplication induces an isomorphism
-$H^0(\mathcal T_{R/A}) \cong R$ of `R ⊗[k] R`-modules, where `R` is the diagonal bimodule.
-
-Source statement: In degree zero, multiplication induces an isomorphism
-$H^0(\mathcal{T}_{R/A}) \cong R\otimes_A R \cong R$ of $R\otimes_k R$-modules where $R$ has its
-diagonal bimodule structure.
-
-The isomorphism is the composite of AxiomMath's
-`RingTheory.TorIndependence.derivedExtensionSingleIsoLeftDerived` in degree `0`, Mathlib's
-`CategoryTheory.Functor.leftDerivedZeroIsoSelf` and the isomorphism
-`(R ⊗[k] R) ⊗[A ⊗[k] A] A ≅ R`, `x ⊗ a ↦ x • a`. -/
-@[paper Lan26l "rmk:bar_notation" "(degree zero)"]
-def diagonalBaseChangeHomologyZeroIso :
-    (DerivedCategory.homologyFunctor _ 0).obj (diagonalBaseChange P) ≅ diagonalModule k R :=
-  (derivedExtensionSingleIsoLeftDerived.{u, u + 1} (extensionTensorMap P) 0).app
-      (diagonalModule k P.Ring) ≪≫
-    (ModuleCat.extendScalars.{u, u, u} (extensionTensorMap P)).leftDerivedZeroIsoSelf.app
-      (diagonalModule k P.Ring) ≪≫
-    asIso (extendScalarsDiagonalModuleHom P)
-
 variable [Module.Projective k P.Ring]
 
-/-- The object $\mathcal T_{R/A}$ is computed by the two-sided bar resolution of `A` tensored
-with `R ⊗[k] R` over `A ⊗[k] A`. -/
+/-- **Remark 4.3** (`rmk:bar_notation`), the bar complex: the object $\mathcal T_{R/A}$ is computed
+in `D(R ⊗[k] R)` by the two-sided bar resolution of `A` tensored with `R ⊗[k] R` over `A ⊗[k] A`.
+
+Source statement: "Since $k$ is a field, the bar resolution has terms $A^{\otimes_k(n+2)}$ in
+homological degree $n\geq0$, which are free $A\otimes_k A$-modules.  By tensoring this resolution
+over $A\otimes_k A$ with $R\otimes_k R$, we obtain a complex whose term in homological degree $n$ is
+$R\otimes_k A^{\otimes_k n}\otimes_k R$.  This complex computes $\mathcal{T}_{R/A}$ in $D(R\otimes_k
+R)$, with the two $R$-actions on the outer factors."
+
+Here `k` is a commutative ring over which `A` is projective, for example a field.  The terms of the
+resolution are the iterated extensions of scalars `B₀ = (A ⊗[k] A) ⊗[A] A` and
+`Bₙ₊₁ = (A ⊗[k] A) ⊗[A] Bₙ` along the second inclusion `A → A ⊗[k] A`, which are projective over
+`A ⊗[k] A` (`diagonalBarResolution`); the identification of these terms and of their base changes
+with the tensor powers of the source is `diagonalBarResolutionXIso` and
+`extendDiagonalBarResolutionXIso`. -/
+@[paper Lan26l "rmk:bar_notation" "(bar complex)"]
 def diagonalBaseChangeIsoBarComplex :
     diagonalBaseChange P ≅ DerivedCategory.Q.obj
       (((ModuleCat.extendScalars.{u, u, u} (extensionTensorMap P)).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj (diagonalBarResolution k P.Ring).cochainComplex) :=
+        (ComplexShape.up ℤ)).obj
+          ((diagonalBarResolution k P.Ring).complex.extend ComplexShape.embeddingDownNat)) :=
   (totalDerivedExtensionScalars.{u, u, u} (extensionTensorMap P)).functor.mapIso
       (projectiveResolutionIsoSingle (diagonalBarResolution k P.Ring)).symm ≪≫
     derivedExtensionComparisonIso (extensionTensorMap P)
-      (diagonalBarResolution k P.Ring).cochainComplex
+      ((diagonalBarResolution k P.Ring).complex.extend ComplexShape.embeddingDownNat)
 
 end FourierMukai.CompleteIntersection

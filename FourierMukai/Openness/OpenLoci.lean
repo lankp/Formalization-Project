@@ -2,7 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherentDischarge
+import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
 import FourierMukai.Openness.ConeSupport
 import FourierMukai.Equivalence.DescentFaithfullyFlat
 import FourierMukai.Openness.Locus.CompactGenerator
@@ -25,7 +25,7 @@ and `fm(K)` (Definition 12.1) are open in `|S'|`.
   `Φ_K ⊣ Φ_{K'}` over `S'` (`DescentAscent.descentAdj`, unit `η`, counit `ε`) and compact
   generators `G_i` of `D_qc(Y_i)`: `Φ_{L(t')^*K}` is fully faithful on `D_qc` iff `Lt₁^*(η_{G₁})`
   is invertible, and an equivalence iff moreover `Lt₂^*(ε_{G₂})` is invertible.
-* `isOpen_FMLocus_and_isOpen_fmLocus : Statements.FMLociIsOpenStatement`.
+* `isOpen_FMLocus_and_isOpen_fmLocus`: **Theorem 12.3**.
 
 ## Proof, and the boundedness hypotheses it uses
 
@@ -36,7 +36,7 @@ Let `Φ_K ⊣ Φ_{K'}` be the adjunction of Proposition 9.3 on `D_qc`, `G_i` com
    hence in `D^b_coh(Y_i)`; `Φ_K(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)` because `K` is relatively perfect over
    `Y₁` (Proposition 6.8, `Dbcoh.transformOver_preserves_dbCoh_of_isRelativelyPerfect`);
    `Φ_{K'}(D^b_coh(Y₂)) ⊆ D^b_coh(Y₁)` is Corollary 9.4
-   (`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`); and `D^b_coh` is
+   (`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`); and `D^b_coh` is
    closed under cones (`Dbcoh.dbCoh_obj₃`).
 2. *At a representative `t : Spec k ⟶ S'`* (quasi-affine, Stacks 09TF; not flat in general), with
    the adjunction `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` (`DescentAscent.descentAdj'`, unit `η'`, counit
@@ -60,11 +60,11 @@ and the independence of the representative is that of `Lt_i^*C_i ≅ 0` (`isZero
 ## Assumptions
 
 GL26 Lemma 9.2 (`BaseChangeAdjoints.isIso_relativeDualBaseChange`), Corollary 9.4
-(`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`), Lemma 3.2
+(`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`), Lemma 3.2
 (`Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`), Proposition 6.2
 (`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) and Proposition 3.12 (3) ⇒ (1)
-(`SpacesVerified.perf_of_tensorPointBounded`) are used directly.  The remaining hypotheses are
-tagged AxiomMath inputs.  Lemma 2.9 is used by name
+(`SpacesVerified.perf_of_tensorPointBounded`) are used directly.  The other results used are
+tagged AxiomMath theorems.  Lemma 2.9 is used by name
 (`RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport`).
 -/
 
@@ -241,9 +241,19 @@ set_option synthInstance.maxHeartbeats 400000 in
 `Φ_K ⊣ Φ_{K'}` on `D_qc` and `G_i` compact generators, the cones `C₁ = cone(η_{G₁})`,
 `C₂ = cone(ε_{G₂})` lie in `D^b_coh(Y_i)` (Proposition 6.8, Corollary 9.4), and
 `fm(K) = |S'| ∖ f₁(Supp C₁)`, `FM(K) = |S'| ∖ (f₁(Supp C₁) ∪ f₂(Supp C₂))`
-(`fibre_iff_isIso_pull_unit`, `loci_eq_compl_of_cones`). -/
-theorem isOpen_FMLocus_and_isOpen_fmLocus : FMLociIsOpenStatement (B := B) (S := S) (hS := hS) := by
-  intro hZ S' Y₁ Y₂ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1 h2
+(`fibre_iff_isIso_pull_unit`, `loci_eq_compl_of_cones`).
+
+Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
+$K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  Then
+the collection of $p\in |S|$, for which $\Phi_{\mathbf{L}(t^\prime)^\ast K}$ along some
+representative $t$ of $p$ is an equivalence (resp. fully faithful) on $D_{qc}$, is an open subset
+of $|S|$." -/
+@[paper GL26 "thm:openness_for_equivalence_fullfaithful_dbcoh"]
+theorem isOpen_FMLocus_and_isOpen_fmLocus (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+    (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
+    (K : D B S hS (pullback f₁ f₂)) (hKq : Dqc _ K) (hKpc : IsPseudoCoherent _ K)
+    (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) :
+    IsOpen (FMLocus f₁ f₂ K) ∧ IsOpen (fmLocus f₁ f₂ K) := by
   have hY₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
   have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
   have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
@@ -269,7 +279,7 @@ theorem isOpen_FMLocus_and_isOpen_fmLocus : FMLociIsOpenStatement (B := B) (S :=
   have hDb : ∀ A, DbCoh Y₁ A → DbCoh Y₂ ((transformOver f₁ f₂ K).obj A) :=
     transformOver_preserves_dbCoh_of_isRelativelyPerfect
       hZ f₁ f₂ hS' hf₁ hf₂ hKq hKpc h1
-  have hR := fun A hA => SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional
+  have hR := fun A hA => Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver
       hZ f₁ f₂ hS' hf₁
     hf₂ K hKq hKpc h2 _ e _ adj A hA
   -- the cones of `η_{G₁}`, `ε_{G₂}` lie in `D^b_coh`

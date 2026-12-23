@@ -2,30 +2,15 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
+import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
+import FourierMukai.BaseChange.Properness.PerfectnessCoincide
 import FourierMukai.Examples.EllipticFibration.EndUnit
 import FourierMukai.Examples.EllipticFibration.SphericalFibre
-import FourierMukai.Mates.Qcqs
-import FourierMukaiSpaces
-import FourierMukai.RelativelyQuasiPerfect.Adjoint
-import FourierMukai.RelativelyQuasiPerfect.DualRelativelyPerfect
-import FourierMukai.RelativelyQuasiPerfect.PreservationNonVacuity
-import FourierMukai.RelativelyQuasiPerfect.Shriek
-import FourierMukai.RelativelyQuasiPerfect.SmallCoproducts
-import FourierMukai.BaseChange.Discharge
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
-import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
-import FourierMukai.BaseChange.Properness.PerfectnessCoincide
-import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
-import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
-import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.Duality.Discharge
-import FourierMukai.AlgebraicSpace.InternalHom.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.Locality.Discharge
-import FourierMukai.Perfectness.Discharge
-import FourierMukai.RelativelyQuasiPerfect.Discharge
-import FourierMukai.Statements.Discharge
-import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.RelativelyQuasiPerfect.Adjoint
+import FourierMukai.RelativelyQuasiPerfect.PreservationNonVacuity
+import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
 
 /-!
 # GL26 §5, the rest, and Proposition 6.8 ⇐, unconditional

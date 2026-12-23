@@ -39,9 +39,6 @@ In the namespace `DividedPowers.TateResolution.EvenVariableAlgebra`:
 * `homologyConnecting_homologyMap`: the connecting map on the image of $H_n(A)$.
 * `homologyMap_injective_of_lt`, `homologyMap_surjective_of_le`: the map induced by the
   inclusion is injective in the degrees below `d` and surjective in the degrees up to `d`.
-* `homologyMap_surjective_of_ker_gradeHomologyMulLeft_le_range`,
-  `ker_homologyMap_eq_range_gradeHomologyMulLeft`: if $w$ is regular on $H(A)$, then
-  $H(A) \to H(A\langle x\rangle)$ is surjective with kernel $w H(A)$.
 
 ## Implementation notes
 
@@ -516,58 +513,6 @@ theorem homologyMap_surjective_of_le {n : ℕ} (hn : n ≤ d) :
   have := subsingleton_gradeHomology_shiftGrade (grade 𝒜 (d + 1))
     (evenPolynomialDifferential 𝒜 dA z) (d + 1) (n := n) (by lia)
   exact fun q ↦ (h.exact_homologyMap n q).mp (Subsingleton.elim _ _)
-
-include hd in
-/-- If the class $w$ of $z$ is regular on $H(A)$, that is, multiplication by $w$ is injective on
-$H_n(A)$ for $n < d$ and every class of $H_{d+n}(A)$ killed by $w$ is $w$ times a class of
-$H_n(A)$, then $H(A) \to H(A\langle x\rangle)$ is surjective (used for
-[Avr98, Proposition 6.1.7]). -/
-theorem homologyMap_surjective_of_ker_gradeHomologyMulLeft_le_range
-    (hw₀ : ∀ n < d, Function.Injective (gradeHomologyMulLeft 𝒜 dA z hz hdz n))
-    (hw : ∀ n : ℕ, LinearMap.ker (gradeHomologyMulLeft 𝒜 dA z hz hdz (d + n)) ≤
-      LinearMap.range (gradeHomologyMulLeft 𝒜 dA z hz hdz n)) (n : ℕ) :
-    Function.Surjective (homologyMap 𝒜 dA d z n) := by
-  induction n using Nat.strong_induction_on with
-  | _ N ih =>
-    by_cases hN : N ≤ d
-    · exact homologyMap_surjective_of_le 𝒜 dA d z hz hdz hd hN
-    · obtain ⟨m, rfl⟩ : ∃ m, N = m + (d + 1) := ⟨N - (d + 1), by lia⟩
-      intro e
-      obtain ⟨a, ha⟩ := ih m (by lia) (homologyShift 𝒜 dA d z m e)
-      have hwa : gradeHomologyMulLeft 𝒜 dA z hz hdz m a = 0 := by
-        rw [← homologyConnecting_homologyMap 𝒜 dA d z hz hdz hd, ha]
-        exact LinearMap.mem_ker.mp ((range_homologyShift_eq_ker_homologyConnecting 𝒜 dA d z
-          hz hdz hd m).le (LinearMap.mem_range_self _ e))
-      have hιa : homologyMap 𝒜 dA d z m a = 0 := by
-        by_cases hm : m < d
-        · rw [hw₀ m hm (hwa.trans (map_zero _).symm), map_zero]
-        · obtain ⟨j, rfl⟩ : ∃ j, m = d + j := ⟨m - d, by lia⟩
-          obtain ⟨a', rfl⟩ := hw j (LinearMap.mem_ker.mpr hwa)
-          rw [← homologyConnecting_homologyMap 𝒜 dA d z hz hdz hd j a']
-          exact LinearMap.mem_ker.mp ((range_homologyConnecting_eq_ker_homologyMap 𝒜 dA d z
-            hz hdz hd j).le (LinearMap.mem_range_self _ _))
-      exact (range_homologyMap_eq_ker_homologyShift 𝒜 dA d z hz hdz hd m).ge
-        (LinearMap.mem_ker.mpr (by rw [← ha, hιa]))
-
-include hd in
-/-- If the class $w$ of $z$ is regular on $H(A)$, then the kernel of
-$H_{d+n}(A) \to H_{d+n}(A\langle x\rangle)$ is $w H_n(A)$ (used for
-[Avr98, Proposition 6.1.7]). -/
-theorem ker_homologyMap_eq_range_gradeHomologyMulLeft
-    (hw₀ : ∀ n < d, Function.Injective (gradeHomologyMulLeft 𝒜 dA z hz hdz n))
-    (hw : ∀ n : ℕ, LinearMap.ker (gradeHomologyMulLeft 𝒜 dA z hz hdz (d + n)) ≤
-      LinearMap.range (gradeHomologyMulLeft 𝒜 dA z hz hdz n)) (n : ℕ) :
-    LinearMap.ker (homologyMap 𝒜 dA d z (d + n)) =
-      LinearMap.range (gradeHomologyMulLeft 𝒜 dA z hz hdz n) := by
-  rw [← range_homologyConnecting_eq_ker_homologyMap 𝒜 dA d z hz hdz hd n]
-  ext q
-  constructor
-  · rintro ⟨e, rfl⟩
-    obtain ⟨a, rfl⟩ := homologyMap_surjective_of_ker_gradeHomologyMulLeft_le_range 𝒜 dA d z
-      hz hdz hd hw₀ hw n e
-    exact ⟨a, (homologyConnecting_homologyMap 𝒜 dA d z hz hdz hd n a).symm⟩
-  · rintro ⟨a, rfl⟩
-    exact ⟨_, homologyConnecting_homologyMap 𝒜 dA d z hz hdz hd n a⟩
 
 end EvenVariableAlgebra
 

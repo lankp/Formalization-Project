@@ -11,7 +11,7 @@ import StacksFrontier.Topology.Sheaves.Cohomology.ModuleComparison.SectionsOverA
 # `Hom(𝒪_X, 𝒪_X[1]) = H¹(X, 𝒪_X)` as modules over the global functions
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11, proof
-of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`), towards S2 (`StructureExtOneStatement`):
+of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`), towards
 `Hom(𝒪_C, 𝒪_C[1])` is generated over `End(𝒪_C)` by one class, read from `dim H¹(C, 𝒪_C) = 1`.
 This file gives, for any algebraic space `X`, the identification of `Hom(𝒪_X, 𝒪_X[1])` with the
 first cohomology `H¹(X, 𝒪_X)` of the module-valued global sections functor

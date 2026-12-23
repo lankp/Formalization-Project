@@ -1,0 +1,240 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.CompleteIntersection.BimoduleCompositionUnit
+import FourierMukai.CompleteIntersection.DiagonalExtension
+import FourierMukai.ForStacks.Homology.ExtendScalars.DerivedRestrictTensorExtend
+import StacksFrontier.Homology.Tor.DerivedExtensionScalarsComp
+
+/-!
+# Extension of scalars of bimodules as a two-sided tensor product
+
+Let `R → S` be a homomorphism of commutative algebras over a commutative ring `k`, with `R` and `S`
+flat over `k`.  For `P` in `D(R ⊗[k] R)` this file identifies the derived extension of scalars of
+`P` along `R ⊗[k] R → S ⊗[k] S` with
+$S \otimes^{\mathbf L}_R P \otimes^{\mathbf L}_R S$, naturally in `P` ([Lan26l, proof of
+Lemma 5.2]).  Here `S` is an `(S, R)`-bimodule on the left and an `(R, S)`-bimodule on the right.
+
+## Main definitions
+
+* `FourierMukai.CompleteIntersection.twoSidedTensor`: the functor
+  $P \mapsto S \otimes^{\mathbf L}_R P \otimes^{\mathbf L}_R S$.
+* `FourierMukai.CompleteIntersection.leftTensorIso`,
+  `FourierMukai.CompleteIntersection.rightTensorIso`: the one-sided tensor products as extensions of
+  scalars.
+* `FourierMukai.CompleteIntersection.bimoduleExtendIsoTwoSidedTensor`: the identification.
+
+## References
+
+* [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Lemma 5.2.
+-/
+
+open CategoryTheory CochainComplex.ExtendScalars CochainComplex.DerivedExtensionScalars
+
+open scoped TensorProduct
+
+universe u
+
+noncomputable section
+
+namespace FourierMukai.CompleteIntersection
+
+-- the standard model of the derived category, above AxiomMath's global instances
+attribute [local instance 10000] HasDerivedCategory.standard
+
+variable (k R S C : Type u) [CommRing k] [CommRing R] [CommRing S] [CommRing C] [Algebra k R]
+  [Algebra k S] [Algebra k C] [Algebra R S] [IsScalarTower k R S]
+
+set_option quotPrecheck false in
+/-- The first inclusion `X → X ⊗[k] Y`. -/
+local notation "inl" X:arg Y:arg =>
+  (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := X) (B := Y)).toRingHom
+
+set_option quotPrecheck false in
+/-- The second inclusion `Y → X ⊗[k] Y`. -/
+local notation "inr" X:arg Y:arg =>
+  (Algebra.TensorProduct.includeRight (R := k) (A := X) (B := Y)).toRingHom
+
+/-! ### The tensor product on the left -/
+
+/-- The homomorphism `S ⊗[k] R → S`, `s ⊗ r ↦ s r`. -/
+def leftAction : S ⊗[k] R →ₐ[k] S :=
+  Algebra.TensorProduct.productMap (AlgHom.id k S) (IsScalarTower.toAlgHom k R S)
+
+/-- The homomorphism `R ⊗[k] C → S ⊗[k] C` induced by `R → S`. -/
+def extendLeft : R ⊗[k] C →ₐ[k] S ⊗[k] C :=
+  Algebra.TensorProduct.map (IsScalarTower.toAlgHom k R S) (AlgHom.id k C)
+
+/-- The homomorphism `S ⊗[k] R ⊗[k] C → S ⊗[k] C`, `s ⊗ r ⊗ c ↦ s r ⊗ c`. -/
+def leftActionTriple : S ⊗[k] (R ⊗[k] C) →ₐ[k] S ⊗[k] C :=
+  Algebra.TensorProduct.productMap Algebra.TensorProduct.includeLeft (extendLeft k R S C)
+
+lemma leftActionTriple_comp_tripleRight :
+    (leftActionTriple k R S C).toRingHom.comp (tripleRight k S R C).toRingHom =
+      (extendLeft k R S C).toRingHom :=
+  congrArg AlgHom.toRingHom (show (leftActionTriple k R S C).comp (tripleRight k S R C) =
+    extendLeft k R S C from Algebra.TensorProduct.productMap_right _ _)
+
+lemma leftActionTriple_comp_tripleOuter :
+    (leftActionTriple k R S C).toRingHom.comp (tripleOuter k S R C).toRingHom = RingHom.id _ :=
+  congrArg AlgHom.toRingHom (show (leftActionTriple k R S C).comp (tripleOuter k S R C) =
+    AlgHom.id k _ from by ext <;> simp [leftActionTriple, tripleOuter, extendLeft])
+
+lemma isPushout_extendLeft :
+    IsPushout (CommRingCat.ofHom (algebraMap R S)) (CommRingCat.ofHom (inl R C))
+      (CommRingCat.ofHom (inl S C)) (CommRingCat.ofHom (extendLeft k R S C).toRingHom) := by
+  have h₁ : CommRingCat.ofHom (algebraMap k R) ≫ CommRingCat.ofHom (algebraMap R S) =
+      CommRingCat.ofHom (algebraMap k S) :=
+    CommRingCat.hom_ext (IsScalarTower.algebraMap_eq k R S).symm
+  have h₂ : CommRingCat.ofHom (inr R C) ≫ CommRingCat.ofHom (extendLeft k R S C).toRingHom =
+      CommRingCat.ofHom (inr S C) :=
+    CommRingCat.hom_ext (congrArg AlgHom.toRingHom (show (extendLeft k R S C).comp
+      (Algebra.TensorProduct.includeRight) = Algebra.TensorProduct.includeRight from by
+        ext; simp [extendLeft]))
+  refine IsPushout.of_left (h₁₁ := CommRingCat.ofHom (algebraMap k R))
+    (v₁₁ := CommRingCat.ofHom (algebraMap k C)) (h₂₁ := CommRingCat.ofHom (inr R C)) ?_ ?_
+      (CommRingCat.isPushout_tensorProduct k R C)
+  · rw [h₁, h₂]
+    exact CommRingCat.isPushout_tensorProduct k S C
+  · exact CommRingCat.hom_ext (RingHom.ext fun r ↦ by simp [extendLeft])
+
+/-- The ring `S ⊗[k] C` is the pushout of `S ⊗[k] R → S` and `S ⊗[k] R → S ⊗[k] R ⊗[k] C`. -/
+lemma isPushout_leftActionTriple :
+    IsPushout (CommRingCat.ofHom (leftAction k R S).toRingHom)
+      (CommRingCat.ofHom (tripleLeft k S R C).toRingHom) (CommRingCat.ofHom (inl S C))
+      (CommRingCat.ofHom (leftActionTriple k R S C).toRingHom) := by
+  have h₁ : CommRingCat.ofHom (inr S R) ≫ CommRingCat.ofHom (leftAction k R S).toRingHom =
+      CommRingCat.ofHom (algebraMap R S) :=
+    CommRingCat.hom_ext (RingHom.ext fun r ↦ by simp [leftAction])
+  have h₂ : CommRingCat.ofHom (tripleRight k S R C).toRingHom ≫
+      CommRingCat.ofHom (leftActionTriple k R S C).toRingHom =
+        CommRingCat.ofHom (extendLeft k R S C).toRingHom :=
+    CommRingCat.hom_ext (leftActionTriple_comp_tripleRight k R S C)
+  refine IsPushout.of_left (h₁₁ := CommRingCat.ofHom (inr S R)) (v₁₁ := CommRingCat.ofHom (inl R C))
+    (h₂₁ := CommRingCat.ofHom (tripleRight k S R C).toRingHom) ?_ ?_
+      (isPushout_tripleTensor k S R C).flip
+  · rw [h₁, h₂]
+    exact isPushout_extendLeft k R S C
+  · refine CommRingCat.hom_ext (congrArg AlgHom.toRingHom (show
+      (Algebra.TensorProduct.includeLeft (R := k) (S := k) (A := S) (B := C)).comp
+        (leftAction k R S) = (leftActionTriple k R S C).comp (tripleLeft k S R C) from ?_))
+    ext <;> simp [leftAction, leftActionTriple, tripleLeft, extendLeft]
+
+/-- The `(S, R)`-bimodule `S`, in degree `0` of `D(S ⊗[k] R)`. -/
+def leftBimodule : DerivedCategory (ModuleCat.{u} (S ⊗[k] R)) :=
+  DerivedCategory.Q.obj (retractComplex (leftAction k R S).toRingHom)
+
+/-- **The tensor product on the left.** For `C` flat over `k`, the functor
+$P \mapsto S \otimes^{\mathbf L}_R P$ from `D(R ⊗[k] C)` to `D(S ⊗[k] C)` is the derived extension
+of scalars. -/
+def leftTensorIso [Module.Flat k C] :
+    (bimoduleComposition k S R C).obj (leftBimodule k R S) ≅
+      (totalDerivedExtensionScalars.{u, u, u} (extendLeft k R S C).toRingHom).functor :=
+  derivedBimoduleCompExtendIso (leftActionTriple_comp_tripleRight k R S C)
+    (leftActionTriple_comp_tripleOuter k R S C)
+    (extendRetractComplexIso (isPushout_leftActionTriple k R S C))
+    ((extendRetractComplexIso_hom_f_mk (isPushout_leftActionTriple k R S C) 1).trans
+      (congrArg (singleMk (ρ := (ModuleCat.restrictScalars.{u, u, u}
+        (leftActionTriple k R S C).toRingHom).obj (ModuleCat.of (S ⊗[k] C) (S ⊗[k] C))))
+          (map_one (inl S C))))
+    ((totalDerivedExtensionScalars.{u, u, u} _).isIso_comparison_app_of_flat
+      (flat_tripleLeft k S R C) _)
+
+/-! ### The tensor product on the right -/
+
+/-- The homomorphism `R ⊗[k] S → S`, `r ⊗ s ↦ r s`. -/
+def rightAction : R ⊗[k] S →ₐ[k] S :=
+  Algebra.TensorProduct.productMap (IsScalarTower.toAlgHom k R S) (AlgHom.id k S)
+
+/-- The homomorphism `C ⊗[k] R → C ⊗[k] S` induced by `R → S`. -/
+def extendRight : C ⊗[k] R →ₐ[k] C ⊗[k] S :=
+  Algebra.TensorProduct.map (AlgHom.id k C) (IsScalarTower.toAlgHom k R S)
+
+/-- The homomorphism `C ⊗[k] R ⊗[k] S → C ⊗[k] S`, `c ⊗ r ⊗ s ↦ c ⊗ r s`. -/
+def rightActionTriple : C ⊗[k] (R ⊗[k] S) →ₐ[k] C ⊗[k] S :=
+  Algebra.TensorProduct.map (AlgHom.id k C) (rightAction k R S)
+
+lemma rightActionTriple_comp_tripleLeft :
+    (rightActionTriple k R S C).toRingHom.comp (tripleLeft k C R S).toRingHom =
+      (extendRight k R S C).toRingHom :=
+  congrArg AlgHom.toRingHom (show (rightActionTriple k R S C).comp (tripleLeft k C R S) =
+    extendRight k R S C from by
+      ext <;> simp [rightActionTriple, tripleLeft, extendRight, rightAction])
+
+lemma rightActionTriple_comp_tripleOuter :
+    (rightActionTriple k R S C).toRingHom.comp (tripleOuter k C R S).toRingHom = RingHom.id _ :=
+  congrArg AlgHom.toRingHom (show (rightActionTriple k R S C).comp (tripleOuter k C R S) =
+    AlgHom.id k _ from by ext <;> simp [rightActionTriple, tripleOuter, rightAction])
+
+/-- The ring `C ⊗[k] S` is the pushout of `R ⊗[k] S → S` and `R ⊗[k] S → C ⊗[k] R ⊗[k] S`. -/
+lemma isPushout_rightActionTriple :
+    IsPushout (CommRingCat.ofHom (rightAction k R S).toRingHom)
+      (CommRingCat.ofHom (tripleRight k C R S).toRingHom) (CommRingCat.ofHom (inr C S))
+      (CommRingCat.ofHom (rightActionTriple k R S C).toRingHom) := by
+  have h₁ : CommRingCat.ofHom (algebraMap k (R ⊗[k] S)) ≫
+      CommRingCat.ofHom (rightAction k R S).toRingHom = CommRingCat.ofHom (algebraMap k S) :=
+    CommRingCat.hom_ext (RingHom.ext fun c ↦ (rightAction k R S).commutes c)
+  have h₂ : CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom (R := k)) ≫
+      CommRingCat.ofHom (rightActionTriple k R S C).toRingHom =
+        CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom (R := k)) :=
+    CommRingCat.hom_ext (RingHom.ext fun c ↦ by simp [rightActionTriple])
+  refine IsPushout.of_left (h₁₁ := CommRingCat.ofHom (algebraMap k (R ⊗[k] S)))
+    (v₁₁ := CommRingCat.ofHom (algebraMap k C))
+    (h₂₁ := CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom (R := k) (A := C)
+      (B := R ⊗[k] S))) ?_ ?_ (CommRingCat.isPushout_tensorProduct k C (R ⊗[k] S)).flip
+  · rw [h₁, h₂]
+    exact (CommRingCat.isPushout_tensorProduct k C S).flip
+  · exact CommRingCat.hom_ext (RingHom.ext fun z ↦ by simp [rightActionTriple, tripleRight])
+
+/-- The `(R, S)`-bimodule `S`, in degree `0` of `D(R ⊗[k] S)`. -/
+def rightBimodule : DerivedCategory (ModuleCat.{u} (R ⊗[k] S)) :=
+  DerivedCategory.Q.obj (retractComplex (rightAction k R S).toRingHom)
+
+/-- **The tensor product on the right.** For `C` flat over `k`, the functor
+$P \mapsto P \otimes^{\mathbf L}_R S$ from `D(C ⊗[k] R)` to `D(C ⊗[k] S)` is the derived extension
+of scalars. -/
+def rightTensorIso [Module.Flat k C] :
+    (bimoduleComposition k C R S).flip.obj (rightBimodule k R S) ≅
+      (totalDerivedExtensionScalars.{u, u, u} (extendRight k R S C).toRingHom).functor :=
+  ((flipFunctor _ _ _).mapIso (derivedBimoduleCompCommIso (tripleOuter k C R S).toRingHom
+      (tripleLeft k C R S).toRingHom (tripleRight k C R S).toRingHom)).app (rightBimodule k R S) ≪≫
+    derivedBimoduleCompExtendIso (rightActionTriple_comp_tripleLeft k R S C)
+      (rightActionTriple_comp_tripleOuter k R S C)
+      (extendRetractComplexIso (isPushout_rightActionTriple k R S C))
+      ((extendRetractComplexIso_hom_f_mk (isPushout_rightActionTriple k R S C) 1).trans
+        (congrArg (singleMk (ρ := (ModuleCat.restrictScalars.{u, u, u}
+          (rightActionTriple k R S C).toRingHom).obj (ModuleCat.of (C ⊗[k] S) (C ⊗[k] S))))
+            (map_one (inr C S))))
+      ((totalDerivedExtensionScalars.{u, u, u} _).isIso_comparison_app_of_flat
+        (flat_tripleRight k C R S) _)
+
+/-! ### The two-sided tensor product -/
+
+/-- The functor $P \mapsto S \otimes^{\mathbf L}_R P \otimes^{\mathbf L}_R S$ from
+`D(R ⊗[k] R)` to `D(S ⊗[k] S)`. -/
+def twoSidedTensor : DerivedCategory (ModuleCat.{u} (R ⊗[k] R)) ⥤
+    DerivedCategory (ModuleCat.{u} (S ⊗[k] S)) :=
+  (bimoduleComposition k S R R).obj (leftBimodule k R S) ⋙
+    (bimoduleComposition k S R S).flip.obj (rightBimodule k R S)
+
+lemma extendRight_comp_extendLeft :
+    (extendRight k R S S).toRingHom.comp (extendLeft k R S R).toRingHom = tensorSquareMap k R S :=
+  congrArg AlgHom.toRingHom (show (extendRight k R S S).comp (extendLeft k R S R) =
+    Algebra.TensorProduct.map (IsScalarTower.toAlgHom k R S) (IsScalarTower.toAlgHom k R S) from by
+      ext <;> simp [extendRight, extendLeft])
+
+/-- **The extension of scalars of bimodules as a two-sided tensor product.**  For `R` and `S` flat
+over `k` and `P` in `D(R ⊗[k] R)`, the derived extension of scalars of `P` along
+`R ⊗[k] R → S ⊗[k] S` is $S \otimes^{\mathbf L}_R P \otimes^{\mathbf L}_R S$, naturally in `P`. -/
+def bimoduleExtendIsoTwoSidedTensor [Module.Flat k R] [Module.Flat k S] :
+    bimoduleExtend k R S ≅ twoSidedTensor k R S :=
+  eqToIso (congrArg (fun f ↦ (totalDerivedExtensionScalars.{u, u, u} f).functor)
+      (extendRight_comp_extendLeft k R S).symm) ≪≫
+    (StacksDraft.DerivedExtensionScalarsComp.derivedExtensionScalarsCompIso
+      (extendLeft k R S R).toRingHom (extendRight k R S S).toRingHom).symm ≪≫
+    Functor.isoWhiskerRight (leftTensorIso k R S R).symm _ ≪≫
+    Functor.isoWhiskerLeft _ (rightTensorIso k R S S).symm
+
+end FourierMukai.CompleteIntersection

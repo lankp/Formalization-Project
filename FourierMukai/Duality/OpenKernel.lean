@@ -2,19 +2,11 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Reflexivity.Basic
 import FourierMukai.Duality.Kill
-import FourierMukaiSpaces
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
-import FourierMukai.WeakApproximability.AlgebraicSpace.LocallySmall
-import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukai.Duality.ProperShriek
 import FourierMukai.IntegralTransform.Kernels.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedAdjunction
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectCompactQcqs
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedDirectSums
+import FourierMukai.Reflexivity.Basic
+import FourierMukai.WeakApproximability.AlgebraicSpace.LocallySmall
 import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparisonCanonical
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedDirectImage
 
 /-!
 # Restriction to an open subspace on `D_qc`: the kernel is detected by a compact object

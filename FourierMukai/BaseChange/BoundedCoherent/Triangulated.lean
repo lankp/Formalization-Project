@@ -17,6 +17,7 @@ units and counits in §§10–12, the cone `C_f` of §11).
 * `isGE_obj₃`, `isLE_obj₃`, `dbqc_obj₃`: in a distinguished triangle of `D(𝒪_X)` whose first two
   vertices lie in `D^b_qc(X)`, so does the third (Stacks 06UQ and the standard `t`-structure).
 * `dbCoh_obj₃`, `dbCoh_shift`: `D^b_coh(X)` is closed under cones and shifts.
+* `isClosedUnderIsomorphisms_dbCoh`: `D^b_coh(X)` is closed under isomorphisms.
 * `isTriangulated_dbCoh`: `D^b_coh(X)` is a triangulated subcategory of `D(𝒪_X)` (Mathlib's
   `ObjectProperty.IsTriangulated`), so `(DbCoh X).FullSubcategory` is pretriangulated.
   Pseudo-coherence: AxiomMath's `RingedSite.isPseudoCoherent_of_distinguished_general` (Stacks 08FV)
@@ -110,6 +111,11 @@ theorem dbqc_shift {Z : AlgebraicSpaces B S hS} {E : D B S hS Z} (hE : Dbqc Z E)
 theorem dbCoh_shift {Z : AlgebraicSpaces B S hS} {E : D B S hS Z} (hE : DbCoh Z E) (n : ℤ) :
     DbCoh Z (E⟦n⟧) :=
   ⟨dbqc_shift hE.1 n, RingedSite.isPseudoCoherentObject_shift _ hE.2 n⟩
+
+/-- `D^b_coh(X)` is closed under isomorphisms. -/
+instance isClosedUnderIsomorphisms_dbCoh (Z : AlgebraicSpaces B S hS) :
+    (DbCoh Z).IsClosedUnderIsomorphisms :=
+  ⟨fun e h ↦ ⟨Perfectness.dbqc_of_iso e h.1, isPseudoCoherent_of_iso e h.2⟩⟩
 
 open ZeroObject in
 /-- **`D^b_coh(X)` is a triangulated subcategory of `D(𝒪_X)`**: it contains a zero object, is stable

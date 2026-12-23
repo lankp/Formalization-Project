@@ -17,7 +17,6 @@ $1 \otimes a i \otimes 1$ and $1 \otimes i \otimes \bar a$ ([Lan26l, Remark 4.3]
 
 ## Main definitions
 
-* `FourierMukai.CompleteIntersection.diagonalBaseChangeBarComplex`: the tensored bar complex.
 * `FourierMukai.CompleteIntersection.conormalCycle`: the element $1 \otimes a \otimes 1$.
 * `FourierMukai.CompleteIntersection.cotangentToHomology`: the morphism of `R ⊗[k] R`-modules
   from `I / I ^ 2`, with its diagonal structure, to the homology in degree one, sending the class
@@ -47,21 +46,6 @@ namespace FourierMukai.CompleteIntersection
 open ModuleCat
 
 variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R] (P : Algebra.Extension.{u} k R)
-
-/-- The two-sided bar resolution of `A` tensored with `R ⊗[k] R` over `A ⊗[k] A`: the chain
-complex of `R ⊗[k] R`-modules, with $R \otimes_k A^{\otimes_k n} \otimes_k R$ in degree `n`,
-that computes $\mathcal T_{R/A}$. -/
-def diagonalBaseChangeBarComplex : ChainComplex (ModuleCat.{u} (R ⊗[k] R)) ℕ :=
-  ((extendScalars.{u, u, u} (extensionTensorMap P)).mapHomologicalComplex _).obj
-    (barResolution (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring)
-      (B := P.Ring)).toRingHom (diagonalModule k P.Ring))
-
-lemma diagonalBaseChangeBarComplex_d (i j : ℕ) :
-    (diagonalBaseChangeBarComplex P).d i j =
-      (extendScalars.{u, u, u} (extensionTensorMap P)).map
-        ((barResolution (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring)
-          (B := P.Ring)).toRingHom (diagonalModule k P.Ring)).d i j) :=
-  rfl
 
 /-- The element $1 \otimes a \otimes 1$ of degree `1` of the tensored bar complex; it is a cycle
 when `a` lies in the kernel of `A → R`. -/
@@ -327,5 +311,9 @@ def cotangentToHomology :
     { toFun := cotangentToHomologyFun P
       map_add' := cotangentToHomologyFun_add P
       map_smul' := cotangentToHomologyFun_smul P }
+
+lemma cotangentToHomology_mk (i : P.ker) :
+    cotangentToHomology P (Algebra.Extension.Cotangent.mk i) = conormalHomologyClass P i :=
+  rfl
 
 end FourierMukai.CompleteIntersection

@@ -3,7 +3,6 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.ForStacks.Algebra.Module.IPowerTorsion
 import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowSerreImage
 import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategory
 import StacksFrontier.RingTheory.Dualizing.DerivedTorsion
@@ -33,8 +32,6 @@ stability under retracts is `DerivedCategoryB.derivedCategoryB_isStableUnderRetr
   `B` the `I`-power-torsion modules.
 * `Dualizing.isStableUnderRetracts_derivedPowerTorsionProperty`: `D_{V(I)}(A)` is stable under
   retracts.
-* `Dualizing.derivedPowerTorsionProperty_congr`: `D_{V(I)}(A)` depends only on `I`.
-* `Dualizing.derivedPowerTorsionProperty_sup_iff`: `D_{V(I ⊔ J)}(A) = D_{V(I)}(A) ∩ D_{V(J)}(A)`.
 
 ## References
 
@@ -73,20 +70,5 @@ instance isStableUnderRetracts_derivedPowerTorsionProperty :
   rw [derivedPowerTorsionProperty_eq_derivedCategoryB]
   exact DerivedCategoryB.derivedCategoryB_isStableUnderRetracts _
     (WeakSerre.isWeakSerre_of_isWeakSerreClass _)
-
-variable {A} in
-/-- `D_{V(I)}(A)` depends only on the ideal `I`, not on the proof that it is finitely generated. -/
-theorem derivedPowerTorsionProperty_congr {I J : Ideal A} (hI : I.FG) (hJ : J.FG) (h : I = J) :
-    derivedPowerTorsionProperty.{u, v} A I hI = derivedPowerTorsionProperty A J hJ := by
-  subst h
-  rfl
-
-variable {A} in
-/-- For finitely generated ideals `I` and `J`, `D_{V(I ⊔ J)}(A) = D_{V(I)}(A) ∩ D_{V(J)}(A)`. -/
-theorem derivedPowerTorsionProperty_sup_iff {I J : Ideal A} (hI : I.FG) (hJ : J.FG)
-    (hIJ : (I ⊔ J).FG) (X : DerivedCategory (ModuleCat.{v} A)) :
-    derivedPowerTorsionProperty.{u, v} A (I ⊔ J) hIJ X ↔
-      derivedPowerTorsionProperty A I hI X ∧ derivedPowerTorsionProperty A J hJ X := by
-  simp only [derivedPowerTorsionProperty_iff, isIPowerTorsion_sup_iff hI hJ hIJ, forall_and]
 
 end Dualizing

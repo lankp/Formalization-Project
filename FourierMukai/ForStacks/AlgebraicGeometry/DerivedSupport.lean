@@ -6,9 +6,11 @@ Authors: Pat Lank
 import FourierMukai.CompleteIntersection.Defs
 import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
 import Mathlib.Algebra.Homology.DerivedCategory.TStructure
+import StacksFrontier.AlgebraicGeometry.DevissageNoetherian.EmptySupportVanishing
 import StacksFrontier.AlgebraicGeometry.Divisors.AssociatedPoints.Support
 import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
 import StacksFrontier.AlgebraicGeometry.Morphisms.Support.Functoriality
+import StacksFrontier.Homology.DerivedCategory.IsZero
 
 /-!
 # The support of an object of the derived category of a scheme
@@ -131,6 +133,14 @@ theorem derivedSupp_singleFunctor_obj (F : X.Modules) :
   · exact hz (DerivedCategory.isZero_of_isGE _ 0 j h)
   · exact h₀.subset
   · exact hz (DerivedCategory.isZero_of_isLE _ 0 j h)
+
+/-- An object of $D(X)$ is zero if and only if its support is empty. -/
+theorem isZero_iff_derivedSupp_eq_empty (E : DerivedCategory X.Modules) :
+    IsZero E ↔ derivedSupp E = ∅ := by
+  rw [DerivedCategory.isZero_iff_forall_isZero_homology, derivedSupp_eq_iUnion,
+    Set.iUnion_eq_empty]
+  exact forall_congr' fun j ↦ ⟨SheafOfModules.supp_eq_empty_of_isZero,
+    SheafOfModules.isZero_of_supp_eq_empty _⟩
 
 /-- The support of an object of $D^b_{\mathrm{coh}}(X)$ is closed: it is a finite union of
 supports of coherent modules, which are closed (Stacks, Tag 056J).

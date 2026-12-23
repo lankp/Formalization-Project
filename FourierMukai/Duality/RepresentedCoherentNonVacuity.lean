@@ -116,9 +116,8 @@ theorem dplusCoh_upperShriek_obj_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
       Spaces.Coherence.DplusCoh (baseSpace B S hS)
         ((upperShriek c hf.noetherian_target.1 hf.noetherian_target.2.1).obj
           (zeroQc (baseSpace B S hS))).obj := by
-  obtain ⟨hf, -, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS (tag06LT
-      B S hS)
-    (isQuasiCompactOfIsIso B S hS) (universallyClosedOfIsIso B S hS)
+  obtain ⟨hf, -, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
+    (isQuasiCompactOfIsIso B S hS)
     (affineQuasiSeparated B S hS) hZ
   have h0 : Spaces.Coherence.DplusCoh (baseSpace B S hS) (zeroQc (baseSpace B S hS)).obj :=
     Spaces.Coherence.dplusCoh_of_isZero (isZero_zero _)

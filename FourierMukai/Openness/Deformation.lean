@@ -3,8 +3,9 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Openness.CubeComposition
+import FourierMukai.Openness.RepresentativeIndependence
 import FourierMukai.AlgebraicSpace.Points.Residual
-import FourierMukai.Statements.Main
+import FourierMukai.Statements.Notions
 
 /-!
 # GL26 Corollary 12.4: the loci `fm`, `FM` commute with base change
@@ -18,11 +19,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## What is proved
 
-* `preimage_fmLocus_eq_and_preimage_FMLocus_eq_of_representativeIndependence :
-  Statements.FMLociBaseChangeStatement B S hS`, the statement of
-  `FourierMukai/Statements/Main.lean`, from Lemma 12.2
-  (`Statements.FibreRepresentativeIndependenceStatement`, a premise:
-  `Openness.fFOrEquivOn_fibreTransform_iff_of_point_eq_of_descent`).
+* `preimage_fmLocus_eq_and_preimage_FMLocus_eq`: **Corollary 12.4**, from Lemma 12.2
+  (`Openness.fFOrEquivOn_fibreTransform_iff_of_point_eq`).
 * `fmLocus_baseChangeKernel_subset`, `FMLocus_baseChangeKernel_subset`:
   `fm(L(t')^*K) ⊆ t⁻¹(fm(K))`, `FM(L(t')^*K) ⊆ t⁻¹(FM(K))` for every `K` and every `t`, with no
   hypothesis.
@@ -113,15 +111,31 @@ theorem FMLocus_baseChangeKernel_subset (K : D B S hS (pullback f₁ f₂)) :
 
 end Corollary
 
-/-- **Corollary 12.4** (`cor:deform`), as stated in `FourierMukai/Statements/Main.lean`, from Lemma
-12.2 (`h122 : Statements.FibreRepresentativeIndependenceStatement`): in Setup 2.20, for
-`K ∈ D_qc(Y₁ ×_{S'} Y₂)`
-pseudo-coherent and relatively perfect over each `Y_i`, `|t|⁻¹(fm(K)) = fm(L(t')^*K)` and
-`|t|⁻¹(FM(K)) = FM(L(t')^*K)`. -/
-theorem preimage_fmLocus_eq_and_preimage_FMLocus_eq_of_representativeIndependence (h122 :
-    FibreRepresentativeIndependenceStatement B S hS) :
-    FMLociBaseChangeStatement B S hS := by
-  intro hZ S' Y₁ Y₂ T f₁ f₂ t hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1 h2
+/-- **Corollary 12.4** (`cor:deform`).  Let `S'` be a Noetherian algebraic space,
+`f_i : Y_i ⟶ S'` proper flat morphisms of algebraic spaces and `t : T ⟶ S'` a morphism of algebraic
+spaces, with induced `t'`.  Let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudocoherent and relatively perfect
+over each `Y_i`.  Then `|t|⁻¹(fm(K)) = fm(L(t')^*K)` and `|t|⁻¹(FM(K)) = FM(L(t')^*K)`, the loci of
+`L(t')^*K` being taken for `Y_i ×_{S'} T ⟶ T`.  From Lemma 12.2
+(`fFOrEquivOn_fibreTransform_iff_of_point_eq`).
+
+Source statement: "Let $S$ be a Noetherian algebraic space, $f_1\colon Y_1 \to S$ and
+$f_2\colon Y_2 \to S$ be proper flat morphisms of algebraic spaces.  Suppose $t\colon T \to S$ is a
+morphism of algebraic spaces with induced morphism
+$t^\prime\colon Y_1\times_S Y_2\times_S T \to Y_1\times_S Y_2$.  Choose
+$K\in D_{qc}(Y_1 \times_{S} Y_2)$ pseudocoherent and relatively perfect over each $Y_i$.  Then
+$t^{-1}(\operatorname{fm}(K)) = \operatorname{fm}(\mathbf{L}(t^\prime)^\ast K)$ and
+$t^{-1}(\operatorname{FM}(K)) = \operatorname{FM}(\mathbf{L}(t^\prime)^\ast K)$." -/
+@[paper GL26 "cor:deform"]
+theorem preimage_fmLocus_eq_and_preimage_FMLocus_eq (hZ : B.Contains (⊤_ Scheme.{u}))
+    {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
+    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+    (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
+    (K : D B S hS (pullback f₁ f₂)) (hKq : Dqc _ K) (hKpc : IsPseudoCoherent _ K)
+    (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) :
+    ptsMap t ⁻¹' fmLocus f₁ f₂ K =
+        fmLocus (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) ∧
+      ptsMap t ⁻¹' FMLocus f₁ f₂ K =
+        FMLocus (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) := by
   have key : ∀ (equiv : Bool) (q : Pts T),
       (∃ x : Representative S', x.Represents (ptsMap t q) ∧
         FFOrEquivOn equiv (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom K)) →
@@ -132,7 +146,8 @@ theorem preimage_fmLocus_eq_and_preimage_FMLocus_eq_of_representativeIndependenc
     rintro equiv q ⟨x, hx, hxK⟩
     obtain ⟨z, hz⟩ : ∃ z : Representative T, z.Represents q := Quot.exists_rep q
     refine ⟨z, hz, (mem_locus_baseChangeKernel_iff f₁ f₂ t equiv K z).2 ?_⟩
-    exact (h122 hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1 h2 equiv x
+    exact (fFOrEquivOn_fibreTransform_iff_of_point_eq hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1
+      h2 equiv x
       (Points.ofHom (z.hom ≫ t))
       (hx.trans ((congrArg (ptsMap t) hz).symm.trans (point_ofHom_comp z t).symm))).1 hxK
   exact ⟨Set.Subset.antisymm (fun q hq => key false q hq)

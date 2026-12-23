@@ -2,16 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.InternalHom.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.Locality.Discharge
-import FourierMukai.Perfectness.Discharge
-import FourierMukai.RelativelyQuasiPerfect.Discharge
-import FourierMukai.AlgebraicSpace.Supported.Discharge
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPullbackPerfect
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHomPushforward
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Lemma 3.6, the step at a point: `Hom(Li^*E, 𝒪[m]) = 0` for `m ≫ 0`

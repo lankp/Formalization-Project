@@ -5,9 +5,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.AlgebraicSpace.NonVacuity
 import FourierMukai.AlgebraicSpace.Smooth
 import FourierMukai.Statements.Inputs
+import StacksFrontier.AlgebraicGeometry.Spaces.ChowLemma.Basic
 
 /-!
-# Non-vacuity of the statements of `FourierMukai/Statements/Main.lean`
+# Non-vacuity of the statements of `FourierMukai/Statements.lean`
 
 CLAUDE.md, verification step 5: every hypothesis-carrying notion the statements rely on is
 satisfiable.
@@ -18,17 +19,16 @@ Proved here **with no input**:
   any full subcategory (`isEquivalenceOn_id`, `fullyFaithfulOn_id`);
 * every point of `|X|` has a representative (`Representative.exists_represents`);
 * an identity morphism is quasi-affine (`isQuasiAffineHom_id`) and flat
-  (`Smooth.isFlatHom_id`, from AxiomMath's `isFlat_id`);
+  (`Smooth.isFlatHom_id`, from AxiomMath's `isFlat_id`), and proper (`isProperHom_id`, from
+  AxiomMath's `isProper_of_isIso`);
 * a zero kernel lies in `D_qc` and `D^b_coh`, is pseudocoherent and relatively perfect over
   both factors, for any `f₁`, `f₂` (`zero_kernel_hypotheses`; from
   `FourierMukai/AlgebraicSpace/NonVacuity.lean`).
 
-Proved **from the tagged inputs of `FourierMukai/Statements/Inputs.lean`** (AxiomMath theorems in
-the closure of `FourierMukaiFull`, to be discharged there):
+Proved **from the tagged input `AffineQuasiSeparatedInput` of
+`FourierMukai/Statements/Inputs.lean`** (an AxiomMath theorem in the closure of
+`FourierMukaiFull`, to be discharged there):
 
-* an identity morphism of algebraic spaces is proper (`isProperHom_id`: separated by AxiomMath's
-  `isSeparated_of_isIso`, which is in the import closure; locally of finite type by 06LT;
-  quasi-compact and universally closed by the two `…OfIsIso` inputs);
 * for an affine, locally Noetherian base scheme `S` (e.g. `Spec k`, `k` a field), the base
   `S` itself is a Noetherian algebraic space (`isNoetherianSpace_baseSpace`, in
   `FourierMukai/Statements/Inputs.lean`: quasi-compact by
@@ -36,12 +36,12 @@ the closure of `FourierMukaiFull`, to be discharged there):
   `hasEtaleLocalProperty_of_representable`, both in the import closure; quasi-separated by the
   input `AffineQuasiSeparatedInput`).
 
-Together (`setup_hypotheses_satisfiable`, and the `example` over `Spec k`): with
-`S' = Y₁ = Y₂ = T` the base space, `f₁ = f₂ = t = 𝟙` and `K = 0`, all hypotheses of every
-statement of `Main.lean` hold (Setup 2.20, `K ∈ D_qc` pseudocoherent, `K ∈ D^b_coh`,
+Together (`setup_hypotheses_satisfiable`, and the `example` over `Spec k`): with `S' = Y₁ = Y₂ = T`
+the base space, `f₁ = f₂ = t = 𝟙` and `K = 0`, all hypotheses of every statement listed in
+`FourierMukai/Statements.lean` hold (Setup 2.20, `K ∈ D_qc` pseudocoherent, `K ∈ D^b_coh`,
 relatively perfect over each `Y_i`, `Y_i` Noetherian).  The universally quantified notions in
-conclusions (quasi-affine `t`, finite type representatives) are inhabited by the identity and
-by `isProperHom_id` (finite type is part of proper).
+conclusions (quasi-affine `t`, finite type representatives) are inhabited by the identity and by
+`isProperHom_id` (finite type is part of proper).
 -/
 
 noncomputable section
@@ -103,6 +103,11 @@ theorem isQuasiAffineHom_id (X : AlgebraicSpaces B S hS) : IsQuasiAffineHom (�
     infer_instance
   exact ⟨_, inferInstance, ⟨(asIso (pullback.fst g (𝟙 X : X ⟶ X).hom)).symm⟩⟩
 
+/-- The identity of an algebraic space is **proper** (AxiomMath's
+`AlgebraicGeometry.Space.isProper_of_isIso`). -/
+theorem isProperHom_id (X : AlgebraicSpaces B S hS) : IsProperHom (𝟙 X) :=
+  Space.isProper_of_isIso B S hS (𝟙 X.1)
+
 /-- **The kernel hypotheses are satisfiable**: a zero object of `D(Y₁ ×_{S'} Y₂)` lies in
 `D_qc` and `D^b_coh`, is pseudocoherent and is relatively perfect over each `Y_i`. -/
 theorem zero_kernel_hypotheses {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
@@ -124,21 +129,10 @@ section FromInputs
 
 variable (B S hS)
 
-/-- An identity morphism of algebraic spaces is **proper** (Stacks 03ZM), from the inputs 06LT,
-`IsQuasiCompactOfIsIsoInput`, `UniversallyClosedOfIsIsoInput` and AxiomMath's
-`isSeparated_of_isIso` (import closure). -/
-theorem isProperHom_id (h06LT : Tag06LTInput B S hS) (hqc : IsQuasiCompactOfIsIsoInput B S hS)
-    (huc : UniversallyClosedOfIsIsoInput B S hS) (X : AlgebraicSpaces B S hS) :
-    IsProperHom (𝟙 X) := by
-  change Space.IsProper B S hS (𝟙 X.1)
-  exact ⟨isSeparated_of_isIso B S hS _, ⟨h06LT _ (isEtale_of_isIso B S hS _), hqc _⟩, huc _⟩
-
-/-- **All hypotheses of the statements of `Main.lean` are jointly satisfiable**: over an affine,
-locally Noetherian base scheme `S`, take `S' = Y₁ = Y₂ = T` the base space,
-`f₁ = f₂ = t = 𝟙` and `K = 0`. -/
-theorem setup_hypotheses_satisfiable (h06LT : Tag06LTInput B S hS)
-    (hqc : IsQuasiCompactOfIsIsoInput B S hS) (huc : UniversallyClosedOfIsIsoInput B S hS)
-    (hqs : AffineQuasiSeparatedInput B S hS)
+/-- **All hypotheses of the statements listed in `FourierMukai/Statements.lean` are jointly
+satisfiable**: over an affine, locally Noetherian base scheme `S`, take `S' = Y₁ = Y₂ = T` the base
+space, `f₁ = f₂ = t = 𝟙` and `K = 0`. -/
+theorem setup_hypotheses_satisfiable (hqs : AffineQuasiSeparatedInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
     IsNoetherianSpace hZ (baseSpace B S hS) ∧ IsProperHom (𝟙 (baseSpace B S hS)) ∧
       IsFlatHom (𝟙 (baseSpace B S hS)) ∧ IsFiniteTypeHom (𝟙 (baseSpace B S hS)) ∧
@@ -147,18 +141,16 @@ theorem setup_hypotheses_satisfiable (h06LT : Tag06LTInput B S hS)
         Dqc _ K ∧ IsPseudoCoherent _ K ∧ DbCoh _ K ∧
           IsRelPerfOverFst (𝟙 (baseSpace B S hS)) (𝟙 (baseSpace B S hS)) K ∧
           IsRelPerfOverSnd (𝟙 (baseSpace B S hS)) (𝟙 (baseSpace B S hS)) K :=
-  ⟨isNoetherianSpace_baseSpace B S hS hqs hZ, isProperHom_id B S hS h06LT hqc huc _,
-    Smooth.isFlatHom_id _, (isProperHom_id B S hS h06LT hqc huc _).2.1,
+  ⟨isNoetherianSpace_baseSpace B S hS hqs hZ, isProperHom_id _,
+    Smooth.isFlatHom_id _, (isProperHom_id _).2.1,
     isQuasiAffineHom_id _, fun _ hK => zero_kernel_hypotheses _ _ hK⟩
 
 /-- The witness over `Spec k` for a field `k` (whose spectrum lies in the site). -/
 example (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of k)))
-    (h06LT : Tag06LTInput B _ hk) (hqc : IsQuasiCompactOfIsIsoInput B _ hk)
-    (huc : UniversallyClosedOfIsIsoInput B _ hk) (hqs : AffineQuasiSeparatedInput B _ hk)
-    (hZ : B.Contains (⊤_ Scheme.{u})) :
+    (hqs : AffineQuasiSeparatedInput B _ hk) (hZ : B.Contains (⊤_ Scheme.{u})) :
     IsNoetherianSpace hZ (baseSpace B _ hk) ∧ IsProperHom (𝟙 (baseSpace B _ hk)) ∧
       IsFlatHom (𝟙 (baseSpace B _ hk)) :=
-  let h := setup_hypotheses_satisfiable B _ hk h06LT hqc huc hqs hZ
+  let h := setup_hypotheses_satisfiable B _ hk hqs hZ
   ⟨h.1, h.2.1, h.2.2.1⟩
 
 end FromInputs

@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 import FourierMukai.Perfectness.AffineGenerator
 import FourierMukai.Perfectness.ClosedPoints
+import StacksFrontier.AlgebraicGeometry.Descent.SchemeProperty.Regular
 
 /-!
 # Bounded coherent objects on a regular algebraic space are perfect

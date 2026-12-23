@@ -84,7 +84,7 @@ and $f^\prime \colon (i^\ast G)[n]\to i^\ast Y$. Then $f^\prime$ admits a $\math
 coproducts, part of "compactly generated" in [LP26, §2.1.2], are instance hypotheses. -/
 @[paper LP26 "lem:onecell"]
 theorem nonempty_pLift_shift_iStar_obj (S : GluingSetup DZ D DU)
-    [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
+    [HasCoproducts.{v} D]
     {Y : D} (hY : S.tD.le S.K Y) {n : ℤ}
     (hn₁ : -S.A - 1 ≤ n) (hn₂ : n ≤ S.A)
     (f' : (S.R.iStar.obj S.G)⟦n⟧ ⟶ S.R.iStar.obj Y) :
@@ -116,7 +116,7 @@ G)[-A,A+1])\subseteq \mathcal{C}.$
 The small coproducts, part of "compactly generated" in [LP26, §2.1.2], are instance hypotheses. -/
 @[paper LP26 "prop:closure"]
 theorem liftableClass_closure (S : GluingSetup DZ D DU)
-    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] [HasCoproducts.{v} DU] :
+    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] :
     (liftableClass S.R.iStar S.P (S.tD.le S.K)).IsClosedUnderIsomorphisms ∧
     (∀ J : Type v, (liftableClass S.R.iStar S.P (S.tD.le S.K)).IsClosedUnderColimitsOfShape
       (Discrete J)) ∧
@@ -154,7 +154,7 @@ Source statement: \Cref{prop:closure} replaces the induction on the number of co
 \cite[Lemmas 5.4 and 5.5]{Burke/Neeman/Pauwels:2023}, which requires approximability. -/
 @[paper LP26 "4.9"]
 theorem nonempty_pLift_of_envelope (S : GluingSetup DZ D DU)
-    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
+    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D]
     {E' : DZ} (hE' : envelope (S.R.iStar.obj S.G) (-S.A) S.A E')
     {Y : D} (hY : S.tD.le S.K Y) (f' : E' ⟶ S.R.iStar.obj Y) :
     Nonempty (PLift S.R.iStar S.P f') := by
@@ -175,7 +175,7 @@ $E^\prime$ is only known to lie in $\overline{\langle i^\ast G\rangle}^{[-A,A]}$
 lifted by \Cref{prop:closure}. -/
 @[paper LP26 "5.1" "(on D_Z)"]
 theorem exists_firstApproximation (S : GluingSetup DZ D DU)
-    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
+    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D]
     {F : D} (hF : S.tD.le 0 F) :
     ∃ (E N : D) (q : E ⟶ F) (r : F ⟶ N) (s : N ⟶ E⟦(1 : ℤ)⟧),
       Triangle.mk q r s ∈ distTriang D ∧
@@ -237,7 +237,7 @@ as `A` is a positive integer (`GluingSetup.A_pos`).  Then `j_!V ∈ ⟨G⟩^[a,b
 `⟨G⟩^[a,b] ⊆ ⟨G⟩^[-B,B]` by Lemma 3.1(2). -/
 @[paper LP26 "5.1" "(octahedra)"]
 theorem exists_distTriang_of_stages (S : GluingSetup DZ D DU)
-    [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
+    [HasCoproducts.{v} D]
     {E₁ F N : D} (q : E₁ ⟶ F) (r : F ⟶ N) (s : N ⟶ E₁⟦(1 : ℤ)⟧)
     (hT : Triangle.mk q r s ∈ distTriang D) (hE₁ : envelope S.G (-S.B) S.B E₁)
     (hiN : S.tZ.le (-1) (S.R.iStar.obj N))
@@ -300,7 +300,7 @@ approximation of `i^*F` (`exists_firstApproximation`); Lemma 3.4 approximates th
 `j^*`-component of its cone (`exists_distTriang_envelope_le_neg_one_of_le`); the octahedra of
 Remark 3.2 combine the two (`exists_distTriang_of_stages`). -/
 theorem exists_paperWeakApproximationData_of_setup (S : GluingSetup DZ D DU)
-    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] [HasCoproducts.{v} DU] :
+    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] :
     ∃ (W : PaperWeakApproximationData D), W.t = S.tD ∧ W.G = S.G ∧ W.A = S.B := by
   have hBpos : 0 < S.B := by dsimp [GluingSetup.B]; have := S.A_pos; omega
   have hGmem : S.tD.le S.B S.G := by
@@ -343,7 +343,7 @@ theorem exists_paperWeakApproximationData_of_setup (S : GluingSetup DZ D DU)
 /-- The categorical consequence of Theorem 1.1: Setup 4.4 implies that `D`
 is weakly approximable (Definition 2.1, `def:weak_approx`). -/
 theorem satisfiesPaperWA_of_setup (S : GluingSetup DZ D DU)
-    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] [HasCoproducts.{v} DU] :
+    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] :
     SatisfiesPaperWA D := by
   obtain ⟨W, _⟩ := exists_paperWeakApproximationData_of_setup S
   exact ⟨W⟩

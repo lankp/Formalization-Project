@@ -6,7 +6,7 @@ import FourierMukai.BaseChange.BoundedCoherent.Preservation
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
 import FourierMukai.AlgebraicSpace.InternalHom.Pullback
 import FourierMukai.Perfectness.Characterization
-import FourierMukai.Statements.Main
+import FourierMukai.Statements.Notions
 import FourierMukai.BaseChange.Properness.CoherentTestObjects
 import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator

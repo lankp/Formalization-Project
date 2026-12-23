@@ -55,16 +55,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X : AlgebraicSpaces B S hS}
   {Q : D B S hS X ⥤ (Dqc X).FullSubcategory} (adj : (Dqc X).ι ⊣ Q)
 
-/-- **The canonical morphism `E ⟶ 𝐑𝓗om(𝐑𝓗om(E, A), A)` of `D_qc(X)`** (GL26, proof of
-Proposition 5.16): the transpose under `- ⊗^L 𝐑𝓗om(E, A) ⊣ 𝐑𝓗om(𝐑𝓗om(E, A), -)` of the symmetry
-followed by the evaluation (the counit of `- ⊗^L E ⊣ 𝐑𝓗om(E, -)`), for the internal Hom
-`𝐑𝓗om = Q ∘ R𝓗om(i -, i -)` of a coherator `adj : i ⊣ Q` (Lemma 2.11). -/
-def qcReflexMap (E A : (Dqc X).FullSubcategory) :
-    E ⟶ (qcHom adj ((qcHom adj E).obj A)).obj A :=
-  (tensorQcRightQcHomAdj adj ((qcHom adj E).obj A)).homEquiv E A
-    ((QuasiPerfectRest.braidQc E).hom.app _ ≫
-      (tensorQcRightQcHomAdj adj E).counit.app A)
-
 -- Unfolding `dualizingQc` and `upperTimes` needs a deeper recursion.
 set_option maxRecDepth 10000 in
 /-- The morphism `ν` of Proposition 5.16 (`QuasiPerfectRest.bidualNu`) is the canonical morphism of

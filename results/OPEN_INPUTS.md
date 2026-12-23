@@ -1,4 +1,4 @@
-# Open inputs of the older layer
+# Named hypotheses
 
 This file lists every named hypothesis of the tree: the structures and `Prop`s that a declaration
 takes as an argument in place of a proof (`…Input`, `…Interface`, and the few named `Prop`s of
@@ -37,8 +37,4 @@ Matched by the name search but not taken in place of a proof:
   (instantiated over algebraic spaces in `FourierMukai/BaseChange/PullPush.lean` and
   `FourierMukai/BaseChange/Cube.lean`), `FMCube`, `OpenClosedFrame`,
   `PaperSetupMainMinimal`;
-* data that is constructed: `DerivedFreeCoproductData`;
-* properties: `CompactHomZeroAtTop`, `AffineCompactHomZeroAtTop`,
-  `RelativeWeakApprox.Affine.IdealSupportedH0Cover` (proved for principal supports,
-  `idealSupportedH0Cover_supportedGenerator`, and for finite lists, `idealSupportedH0Cover_koszulListData`),
-  `InPreferredClass`.
+* properties: `CompactHomZeroAtTop`, `InPreferredClass`.

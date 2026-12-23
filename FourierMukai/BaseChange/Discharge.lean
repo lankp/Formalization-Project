@@ -3,17 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.BaseChange.Cube
-import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.DqcFunctors
-import
-    StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree
-import StacksFrontier.AlgebraicGeometry.Spaces.IdentityMorphismProperties
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.CohomologyBaseChangeIso
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
-import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
-import StacksFrontier.AlgebraicGeometry.Stacks.QuasiSeparatedDiagonal
+import FourierMukai.Statements.Notions
 
 /-!
 # GL26 Lemmas 6.11 and 10.1 over algebraic spaces

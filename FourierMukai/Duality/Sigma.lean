@@ -2,13 +2,11 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Mates.Qcqs
-import FourierMukai.RelativelyPerfect.Bounded
-import FourierMukai.Duality.Chi
-import FourierMukaiSpaces
-import FourierMukai.Perfectness.Characterization
 import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
+import FourierMukai.Duality.Chi
+import FourierMukai.Mates.Qcqs
+import FourierMukai.Perfectness.Characterization
+import FourierMukai.RelativelyPerfect.Bounded
 import StacksFrontier.AlgebraicGeometry.Spaces.DualityBaseChangePasting
 
 /-!

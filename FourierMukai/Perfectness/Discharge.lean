@@ -2,19 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukaiSpaces
-import FourierMukai.BaseChange.Discharge
 import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
-import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.FibreBounds
 import FourierMukai.RelativelyQuasiPerfect.Discharge
-import FourierMukai.Statements.Discharge
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardQuasicoherentCohomology
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardUpperBound
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DetectingBoundedBelow
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.SingleDegreeFreeFieldPoints
 
 /-!
 # Perfectness over algebraic spaces, unconditional: GL26 Lemmas 3.1, 3.3 and Proposition 3.12

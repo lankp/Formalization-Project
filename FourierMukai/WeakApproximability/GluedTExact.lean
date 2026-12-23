@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.WeakApproximability.Aisle
 import Mathlib.CategoryTheory.Adjunction.FullyFaithful
-import Mathlib.CategoryTheory.Shift.CommShift
+import Mathlib.CategoryTheory.Shift.Adjunction
 import Mathlib.Tactic
 import FourierMukai.Tags.Attribute
 
@@ -15,16 +15,12 @@ This file formalizes Lemma 4.2 of P. Lank and B. Pauwels,
 *Gluing weak approximability along recollements*.
 
 The degree-zero aisle of the glued `t`-structure is specified by the two
-conditions involving `i^*` and `j^*`.  We do not construct the glued
-`t`-structure itself: an existing `tD : TStructure D` and the equality
-`tD.le 0 = gluedLe ... 0` are hypotheses.  Thus the theorem is about the glued
-`t`-structure, but does not assert its existence.  Commutation of `i^*` and
-`j^*` with integer shifts is supplied by `Functor.CommShift` instances.
-
-For independence from the concurrent D1 development, a recollement is rendered
-at the theorem level by its relevant functors, adjunctions, full-faithfulness
-instances, and composite-vanishing isomorphisms, rather than by a new record.
-No vanishing or exactness hypothesis beyond these is introduced.
+conditions involving `i^*` and `j^*`.  The results hold for every
+`tD : TStructure D` with `tD.le 0 = gluedLe ... 0`; such a `t`-structure is
+constructed in `FourierMukai/WeakApproximability/GluedTStructure.lean`
+(`gluedTStructure`).  Commutation of `i^*` and `j^*` with integer shifts is
+supplied by `Functor.CommShift` instances, and the recollement enters through
+its functors, adjunctions, full faithfulness and vanishing composites.
 
 ## Main definitions
 
@@ -71,6 +67,14 @@ lemma le_iff_shift_zero {C : Type uD} [Category.{vD} C] [Preadditive C]
   · intro hX
     have h := t.le_shift 0 (-n) n (by omega) (X⟦n⟧) hX
     exact (t.le n).prop_of_iso (shiftShiftNeg X n) h
+
+/-- A functor that commutes with shifts and is right `t`-exact in degree `0` is so in every
+degree. -/
+lemma le_obj_of_le_zero_obj (F : D ⥤ DZ) [F.CommShift ℤ] (t : TStructure D) (t' : TStructure DZ)
+    (h : ∀ X, t.le 0 X → t'.le 0 (F.obj X)) (n : ℤ) {X : D} (hX : t.le n X) :
+    t'.le n (F.obj X) := by
+  rw [le_iff_shift_zero] at hX ⊢
+  exact (t'.le 0).prop_of_iso ((F.commShiftIso n).app X) (h _ hX)
 
 omit [Preadditive D] [HasZeroObject D] [∀ (n : ℤ), (shiftFunctor D n).Additive]
   [Pretriangulated D] in
@@ -126,15 +130,15 @@ n}\subseteq \mathcal{D}_Z^{\leq n}, \qquad j^\ast \mathcal{D}^{\leq n}\subseteq 
 n}, \qquad i_\ast \mathcal{D}_Z^{\leq n}\subseteq \mathcal{D}^{\leq n}, \qquad j_!
 \mathcal{D}_U^{\leq n}\subseteq \mathcal{D}^{\leq n}.$
 
-In place of the recollement, `iStar` and `jStar` are arbitrary functors commuting with shifts. -/
+In place of the recollement, `iStar` and `jStar` are arbitrary functors, and `iStar` commutes with
+shifts. -/
 @[paper LP26 "lem:glued" "(i^*)"]
 theorem le_iStar_obj_of_le (iStar : D ⥤ DZ) (jStar : D ⥤ DU)
-    [iStar.CommShift ℤ] [jStar.CommShift ℤ]
+    [iStar.CommShift ℤ]
     (tD : TStructure D) (tZ : TStructure DZ) (tU : TStructure DU)
     (hzero : tD.le 0 = gluedLe iStar jStar tZ tU 0) (n : ℤ)
-    {E : D} (hE : tD.le n E) : tZ.le n (iStar.obj E) := by
-  rw [le_eq_gluedLe iStar jStar tD tZ tU hzero n] at hE
-  exact hE.1
+    {E : D} (hE : tD.le n E) : tZ.le n (iStar.obj E) :=
+  le_obj_of_le_zero_obj iStar tD tZ (fun X hX ↦ by rw [hzero] at hX; exact hX.1) n hE
 
 /-- **Lemma 4.2** (`lem:glued`), second containment: `j^* D^{≤n} ⊆ D_U^{≤n}`.
 
@@ -146,15 +150,15 @@ n}\subseteq \mathcal{D}_Z^{\leq n}, \qquad j^\ast \mathcal{D}^{\leq n}\subseteq 
 n}, \qquad i_\ast \mathcal{D}_Z^{\leq n}\subseteq \mathcal{D}^{\leq n}, \qquad j_!
 \mathcal{D}_U^{\leq n}\subseteq \mathcal{D}^{\leq n}.$
 
-In place of the recollement, `iStar` and `jStar` are arbitrary functors commuting with shifts. -/
+In place of the recollement, `iStar` and `jStar` are arbitrary functors, and `jStar` commutes with
+shifts. -/
 @[paper LP26 "lem:glued" "(j^*)"]
 theorem le_jStar_obj_of_le (iStar : D ⥤ DZ) (jStar : D ⥤ DU)
-    [iStar.CommShift ℤ] [jStar.CommShift ℤ]
+    [jStar.CommShift ℤ]
     (tD : TStructure D) (tZ : TStructure DZ) (tU : TStructure DU)
     (hzero : tD.le 0 = gluedLe iStar jStar tZ tU 0) (n : ℤ)
-    {E : D} (hE : tD.le n E) : tU.le n (jStar.obj E) := by
-  rw [le_eq_gluedLe iStar jStar tD tZ tU hzero n] at hE
-  exact hE.2
+    {E : D} (hE : tD.le n E) : tU.le n (jStar.obj E) :=
+  le_obj_of_le_zero_obj jStar tD tU (fun X hX ↦ by rw [hzero] at hX; exact hX.2) n hE
 
 /-- **Lemma 4.2** (`lem:glued`), third containment: `i_* D_Z^{≤n} ⊆ D^{≤n}`.
 The counit of `i^* ⊣ i_*` is an isomorphism because `i_*` is fully faithful,
@@ -168,21 +172,22 @@ n}\subseteq \mathcal{D}_Z^{\leq n}, \qquad j^\ast \mathcal{D}^{\leq n}\subseteq 
 n}, \qquad i_\ast \mathcal{D}_Z^{\leq n}\subseteq \mathcal{D}^{\leq n}, \qquad j_!
 \mathcal{D}_U^{\leq n}\subseteq \mathcal{D}^{\leq n}.$
 
-In place of the recollement, the statement takes functors `iStar`, `jStar` commuting with shifts, a
-fully faithful right adjoint `iLower` of `iStar`, and `iLower ⋙ jStar ≅ 0`. -/
+In place of the recollement, the statement takes functors `iStar` and `jStar` with `iStar`
+commuting with shifts, a fully faithful right adjoint `iLower` of `iStar`, and
+`iLower ⋙ jStar ≅ 0`. -/
 @[paper LP26 "lem:glued" "(i_*)"]
 theorem le_iLower_obj_of_le (iStar : D ⥤ DZ) (iLower : DZ ⥤ D) (jStar : D ⥤ DU)
-    [iStar.CommShift ℤ] [jStar.CommShift ℤ]
+    [iStar.CommShift ℤ]
     (tD : TStructure D) (tZ : TStructure DZ) (tU : TStructure DU)
     (hzero : tD.le 0 = gluedLe iStar jStar tZ tU 0)
     (adj : iStar ⊣ iLower) [iLower.Full] [iLower.Faithful]
     (hvanish : iLower ⋙ jStar ≅ 0) (n : ℤ)
     {Y : DZ} (hY : tZ.le n Y) : tD.le n (iLower.obj Y) := by
-  rw [le_eq_gluedLe iStar jStar tD tZ tU hzero n]
-  constructor
-  · exact (tZ.le n).prop_of_iso (asIso (adj.counit.app Y)).symm hY
-  · exact (tU.isLE_of_isZero
-      (IsZero.of_iso (Functor.zero_obj Y) (hvanish.app Y)) n).le
+  let := adj.rightAdjointCommShift ℤ
+  refine le_obj_of_le_zero_obj iLower tZ tD (fun X hX ↦ ?_) n hY
+  rw [hzero]
+  exact ⟨(tZ.le 0).prop_of_iso (asIso (adj.counit.app X)).symm hX,
+    (tU.isLE_of_isZero (IsZero.of_iso (Functor.zero_obj X) (hvanish.app X)) 0).le⟩
 
 /-- **Lemma 4.2** (`lem:glued`), fourth containment: `j_! D_U^{≤n} ⊆ D^{≤n}`.
 The unit of `j_! ⊣ j^*` is an isomorphism because `j_!` is fully faithful,
@@ -196,20 +201,21 @@ n}\subseteq \mathcal{D}_Z^{\leq n}, \qquad j^\ast \mathcal{D}^{\leq n}\subseteq 
 n}, \qquad i_\ast \mathcal{D}_Z^{\leq n}\subseteq \mathcal{D}^{\leq n}, \qquad j_!
 \mathcal{D}_U^{\leq n}\subseteq \mathcal{D}^{\leq n}.$
 
-In place of the recollement, the statement takes functors `iStar`, `jStar` commuting with shifts, a
-fully faithful left adjoint `jShriek` of `jStar`, and `jShriek ⋙ iStar ≅ 0`. -/
+In place of the recollement, the statement takes functors `iStar` and `jStar` with `jStar`
+commuting with shifts, a fully faithful left adjoint `jShriek` of `jStar`, and
+`jShriek ⋙ iStar ≅ 0`. -/
 @[paper LP26 "lem:glued" "(j_!)"]
 theorem le_jShriek_obj_of_le (iStar : D ⥤ DZ) (jShriek : DU ⥤ D) (jStar : D ⥤ DU)
-    [iStar.CommShift ℤ] [jStar.CommShift ℤ]
+    [jStar.CommShift ℤ]
     (tD : TStructure D) (tZ : TStructure DZ) (tU : TStructure DU)
     (hzero : tD.le 0 = gluedLe iStar jStar tZ tU 0)
     (adj : jShriek ⊣ jStar) [jShriek.Full] [jShriek.Faithful]
     (hvanish : jShriek ⋙ iStar ≅ 0) (n : ℤ)
     {Y : DU} (hY : tU.le n Y) : tD.le n (jShriek.obj Y) := by
-  rw [le_eq_gluedLe iStar jStar tD tZ tU hzero n]
-  constructor
-  · exact (tZ.isLE_of_isZero
-      (IsZero.of_iso (Functor.zero_obj Y) (hvanish.app Y)) n).le
-  · exact (tU.le n).prop_of_iso (asIso (adj.unit.app Y)) hY
+  let := adj.leftAdjointCommShift ℤ
+  refine le_obj_of_le_zero_obj jShriek tU tD (fun X hX ↦ ?_) n hY
+  rw [hzero]
+  exact ⟨(tZ.isLE_of_isZero (IsZero.of_iso (Functor.zero_obj X) (hvanish.app X)) 0).le,
+    (tU.le 0).prop_of_iso (asIso (adj.unit.app X)) hX⟩
 
 end RelativeWeakApprox

@@ -183,12 +183,12 @@ section BaseChange
 
 variable (Q e) in
 /-- The map $R \otimes_Q \bigwedge Q^e \to \bigwedge R^e$. -/
-noncomputable def koszulBaseChange (R : Type u) [CommRing R] [Algebra Q R] :
+noncomputable def koszulBaseChange (R : Type w) [CommRing R] [Algebra Q R] :
     R ⊗[Q] ExteriorAlgebra Q (Fin e → Q) →ₐ[R] ExteriorAlgebra R (Fin e → R) :=
   (ExteriorAlgebra.map (TensorProduct.piScalarRight Q R R (Fin e)).toLinearMap).comp
     (ExteriorAlgebra.baseChangeEquiv Q (Fin e → Q) R).toAlgHom
 
-variable (R : Type u) [CommRing R] [Algebra Q R]
+variable (R : Type w) [CommRing R] [Algebra Q R]
 
 /-- The map $R \otimes_Q \bigwedge Q^e \to \bigwedge R^e$ sends $1 \otimes m$, for $m$ in $Q^e$, to
 the image of $m$ in $R^e$. -/

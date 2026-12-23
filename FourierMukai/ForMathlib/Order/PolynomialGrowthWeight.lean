@@ -21,7 +21,8 @@ weights are bounded by a sequence of polynomial growth, there are finitely many 
 
 * `Finset.choose_le_ncard_weight_eq`: for positive weights with least common multiple `N` on a
   finite set `s`, there are at least $\binom{q+|s|-1}{q}$ monomials of weight `q * N`.
-* `HasPolynomialGrowth.finite_of_card_weight_le`: the finiteness of the set of variables.
+* `Finset.card_le_of_forall_ncard_weight_le`: a bound $c(n+1)^{d-1}$ for the numbers of monomials of
+  weight `n` allows at most `d` variables.
 
 ## References
 
@@ -93,23 +94,21 @@ theorem Finset.choose_le_ncard_weight_eq {ι : Type*} (w : ι → ℕ) (hw : ∀
         Finset.sum_mul_lcm_div_mul w hf) (Finset.finite_setOf_sum_mul_eq w hw s _)
 
 /-- If the number of families of exponents of weight `n` on every finite set of variables with
-positive weights is at most `a n`, and `a` has polynomial growth, then there are finitely many
-variables ([Gul80, Theorem 2.3, proof]: "Let $f$ be a polynomial of degree $d-1$ such that
-$b_p(k)\le f(p)$ for all $p$.  We shall first show that in the product formula […] there are at
-most $d$ factors in the denominator.  Assume to the contrary that there are at least $d+1$
-factors.  Then pick $d+1$ such factors […].  Let $N$ be the least common multiple of
-$2q_1,\ldots,2q_{d+1}$."). -/
-theorem HasPolynomialGrowth.finite_of_card_weight_le {ι : Type*} {w : ι → ℕ} (hw : ∀ i, 0 < w i)
-    {a : ℕ → ℕ} (ha : HasPolynomialGrowth a)
-    (h : ∀ (s : Finset ι) (n : ℕ), {ν : s → ℕ | ∑ i, ν i * w i = n}.ncard ≤ a n) : Finite ι := by
-  obtain ⟨c, D, hcD⟩ := ha
-  by_contra hι
-  rw [not_finite_iff_infinite] at hι
-  obtain ⟨s, hs⟩ := Infinite.exists_subset_card_eq ι (D + 2)
+positive weights is at most $c(n+1)^{d-1}$, for all `n`, then there are at most `d` variables
+([Gul80, Theorem 2.3, proof]: "Let $f$ be a polynomial of degree $d-1$ such that $b_p(k)\le f(p)$
+for all $p$.  We shall first show that in the product formula […] there are at most $d$ factors in
+the denominator.  Assume to the contrary that there are at least $d+1$ factors.  Then pick $d+1$
+such factors […].  Let $N$ be the least common multiple of $2q_1,\ldots,2q_{d+1}$."). Here `d = D +
+1`. -/
+theorem Finset.card_le_of_forall_ncard_weight_le {ι : Type*} {w : ι → ℕ} (hw : ∀ i, 0 < w i)
+    {c D : ℕ} (h : ∀ (s : Finset ι) (n : ℕ),
+      {ν : s → ℕ | ∑ i, ν i * w i = n}.ncard ≤ c * (n + 1) ^ D) (t : Finset ι) : #t ≤ D + 1 := by
+  by_contra! hι
+  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (show D + 2 ≤ #t from hι)
   set N := s.lcm w
   set q := (D + 1).factorial * (c * (2 * N) ^ D) + 1 with hq
   have h1 : (q + (D + 1)).choose (D + 1) ≤ c * (q * N + 1) ^ D := by
-    have := (Finset.choose_le_ncard_weight_eq w hw s q).trans ((h s (q * N)).trans (hcD _))
+    have := (Finset.choose_le_ncard_weight_eq w hw s q).trans (h s (q * N))
     rwa [hs, show D + 2 + q - 1 = q + (D + 1) by lia, Nat.choose_symm_add] at this
   have h2 : q ^ (D + 1) ≤ (D + 1).factorial * (c * (q * N + 1) ^ D) :=
     (Nat.pow_le_factorial_mul_add_choose q (D + 1)).trans (Nat.mul_le_mul_left _ h1)
@@ -125,3 +124,19 @@ theorem HasPolynomialGrowth.finite_of_card_weight_le {ι : Type*} {w : ι → �
   have hpos : 0 < q ^ D := Nat.pow_pos (by lia)
   rw [pow_succ, mul_comm] at h4
   exact absurd (Nat.le_of_mul_le_mul_right h4 hpos) (by lia)
+
+/-- If the number of families of exponents of weight `n` on every finite set of variables with
+positive weights is at most $c(n+1)^{D}$, for all `n`, then there are finitely many variables, at
+most `D + 1`. -/
+theorem finite_and_card_le_of_forall_ncard_weight_le {ι : Type*} {w : ι → ℕ} (hw : ∀ i, 0 < w i)
+    {c D : ℕ} (h : ∀ (s : Finset ι) (n : ℕ),
+      {ν : s → ℕ | ∑ i, ν i * w i = n}.ncard ≤ c * (n + 1) ^ D) :
+    Finite ι ∧ Nat.card ι ≤ D + 1 := by
+  have hle := Finset.card_le_of_forall_ncard_weight_le hw h
+  have hfin : Finite ι := by
+    by_contra hι
+    rw [not_finite_iff_infinite] at hι
+    obtain ⟨s, hs⟩ := Infinite.exists_subset_card_eq ι (D + 2)
+    exact absurd (hle s) (by lia)
+  have := Fintype.ofFinite ι
+  exact ⟨hfin, Nat.card_eq_fintype_card.trans_le (hle Finset.univ)⟩

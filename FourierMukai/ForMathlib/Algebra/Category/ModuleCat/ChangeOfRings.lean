@@ -72,6 +72,14 @@ noncomputable def mk (s : S) : M →+ (extendScalars.{u, u, u} f).obj M where
   map_zero' := TensorProduct.tmul_zero _ _
   map_add' := TensorProduct.tmul_add _
 
+/-- The map `m ↦ 1 ⊗ m` from `M` to `S ⊗[S₀] M`.  For a ring `S` with several instances for its
+unit, such as a tensor product of algebras, it fixes the one of the commutative ring `S`. -/
+noncomputable def mkOne : M →+ (extendScalars.{u, u, u} f).obj M :=
+  mk f 1
+
+lemma mkOne_apply (m : M) : mkOne f m = mk f 1 m :=
+  rfl
+
 lemma mk_apply (s : S) (m : M) : mk f s m = s ⊗ₜ[S₀, f] m :=
   rfl
 
@@ -193,6 +201,52 @@ lemma eqToHom_extendScalars_app_mk {f f' : R₁ →+* R₂} (hf : f = f') (M : M
       ExtendScalars.mk f' s m := by
   subst hf
   rfl
+
+variable {f₁₂ f₂₃} in
+/-- For ring homomorphisms with `f₂₃ ∘ f₁₂ = f₁₃`, the isomorphism `R₃ ⊗ (R₂ ⊗ M) ≅ R₃ ⊗ M` of
+extensions of scalars, natural in the `R₁`-module `M`. -/
+noncomputable def extendScalarsComp' {f₁₃ : R₁ →+* R₃} (h : f₂₃.comp f₁₂ = f₁₃) :
+    extendScalars.{u, u, u} f₁₂ ⋙ extendScalars.{u, u, u} f₂₃ ≅ extendScalars.{u, u, u} f₁₃ :=
+  (extendScalarsComp f₁₂ f₂₃).symm ≪≫ eqToIso (congrArg extendScalars.{u, u, u} h)
+
+variable {f₁₂ f₂₃} in
+/-- The isomorphism `R₃ ⊗ (R₂ ⊗ M) ≅ R₃ ⊗ M` sends `1 ⊗ (1 ⊗ m)` to `1 ⊗ m`. -/
+lemma extendScalarsComp'_hom_app_mk_one {f₁₃ : R₁ →+* R₃} (h : f₂₃.comp f₁₂ = f₁₃)
+    (M : ModuleCat.{u} R₁) (m : M) :
+    (extendScalarsComp' h).hom.app M (ExtendScalars.mk f₂₃ 1 (ExtendScalars.mk f₁₂ 1 m)) =
+      ExtendScalars.mk f₁₃ 1 m := by
+  subst h
+  have h : (extendScalarsComp' (f₁₂ := f₁₂) (f₂₃ := f₂₃) rfl).hom.app M =
+      (extendScalarsComp f₁₂ f₂₃).inv.app M := by
+    simp [extendScalarsComp']
+  exact (congrArg (fun q ↦ q (ExtendScalars.mk f₂₃ 1 (ExtendScalars.mk f₁₂ 1 m))) h).trans
+    (extendScalarsComp_inv_app_mk_one f₁₂ f₂₃ M m)
+
+/-- Two morphisms out of `R₃ ⊗ (R₂ ⊗ M)` are equal if they agree on the tensors
+`1 ⊗ (1 ⊗ m)`. -/
+lemma extendScalars_extendScalars_hom_ext {M : ModuleCat.{u} R₁} {N : ModuleCat.{u} R₃}
+    {p q : (extendScalars.{u, u, u} f₂₃).obj ((extendScalars.{u, u, u} f₁₂).obj M) ⟶ N}
+    (h : ∀ m : M, p (ExtendScalars.mk f₂₃ 1 (ExtendScalars.mk f₁₂ 1 m)) =
+      q (ExtendScalars.mk f₂₃ 1 (ExtendScalars.mk f₁₂ 1 m))) : p = q := by
+  have h₁ : ∀ x : (extendScalars.{u, u, u} f₁₂).obj M,
+      p (ExtendScalars.mk f₂₃ 1 x) = q (ExtendScalars.mk f₂₃ 1 x) := by
+    intro x
+    induction x using ExtendScalars.induction_on with
+    | mk s m =>
+      have hs : ExtendScalars.mk f₂₃ 1 (ExtendScalars.mk f₁₂ s m) =
+          f₂₃ s • ExtendScalars.mk f₂₃ 1 (ExtendScalars.mk f₁₂ 1 m) := by
+        rw [ExtendScalars.smul_mk, mul_one, ← one_mul (f₂₃ s), ExtendScalars.mk_mul_map,
+          ExtendScalars.smul_mk, mul_one]
+      rw [hs, map_smul, map_smul, h]
+    | add x y hx hy => rw [map_add, map_add, map_add, hx, hy]
+  refine ModuleCat.hom_ext (LinearMap.ext fun z ↦ ?_)
+  induction z using ExtendScalars.induction_on with
+  | mk s x =>
+    have hs : ExtendScalars.mk f₂₃ s x = s • ExtendScalars.mk f₂₃ 1 x := by
+      rw [ExtendScalars.smul_mk, mul_one]
+    rw [hs, map_smul, map_smul]
+    exact congrArg (s • ·) (h₁ x)
+  | add x y hx hy => rw [map_add, map_add, hx, hy]
 
 end Composition
 

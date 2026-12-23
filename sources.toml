@@ -299,6 +299,14 @@ doi = ""
 zbmath = ""
 version = "Six lectures on commutative algebra (Bellaterra, 1996), Progr. Math. 166, Birkhäuser, 1998, 1–118"
 
+[GW23]
+authors = ["Ulrich Görtz", "Torsten Wedhorn"]
+title = "Algebraic geometry II: cohomology of schemes"
+arxiv = ""
+doi = ""
+zbmath = ""
+version = "Springer Studium Mathematik – Master, Springer Spektrum, 2023"
+
 [Gul68]
 authors = ["Tor H. Gulliksen"]
 title = "A proof of the existence of minimal R-algebra resolutions"

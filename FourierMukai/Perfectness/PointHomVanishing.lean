@@ -2,10 +2,8 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukaiSpaces
-import FourierMukai.Perfectness.PointHomVanishingStep
-import FourierMukai.Perfectness.Discharge
 import FourierMukai.Perfectness.PointHom
+import FourierMukai.Perfectness.PointHomVanishingStep
 
 /-!
 # GL26 Lemma 3.6 over algebraic spaces, unconditional

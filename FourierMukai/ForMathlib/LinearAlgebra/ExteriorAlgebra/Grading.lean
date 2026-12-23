@@ -15,6 +15,7 @@ algebra, is the image of $R$.
 
 * `ExteriorAlgebra.exteriorPower_zero`: $\bigwedge^0 M = 1$.
 * `ExteriorAlgebra.mem_exteriorPower_zero_iff`: the elements of degree $0$ are the scalars.
+* `ExteriorAlgebra.algebraMap_surjective_of_subsingleton`: $\bigwedge 0$ is the image of $R$.
 
 ## Tags
 
@@ -37,5 +38,19 @@ variable {R M}
 theorem mem_exteriorPower_zero_iff {x : ExteriorAlgebra R M} :
     x ∈ ⋀[R]^0 M ↔ ∃ r : R, algebraMap R (ExteriorAlgebra R M) r = x := by
   rw [exteriorPower_zero, Submodule.mem_one]
+
+/-- If $M = 0$, then $\bigwedge M$ is the image of the base ring. -/
+theorem algebraMap_surjective_of_subsingleton [Subsingleton M] :
+    Function.Surjective (algebraMap R (ExteriorAlgebra R M)) := by
+  intro x
+  induction x using ExteriorAlgebra.induction with
+  | algebraMap c => exact ⟨c, rfl⟩
+  | ι m => exact ⟨0, by rw [Subsingleton.elim m 0, map_zero, map_zero]⟩
+  | mul x y hx hy =>
+    obtain ⟨⟨c, rfl⟩, ⟨d, rfl⟩⟩ := hx, hy
+    exact ⟨c * d, map_mul _ _ _⟩
+  | add x y hx hy =>
+    obtain ⟨⟨c, rfl⟩, ⟨d, rfl⟩⟩ := hx, hy
+    exact ⟨c + d, map_add _ _ _⟩
 
 end ExteriorAlgebra

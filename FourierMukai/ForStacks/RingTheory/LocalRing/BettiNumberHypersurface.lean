@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumberBaseChange
+import FourierMukai.ForMathlib.RingTheory.LocalRing.ResidueFieldSurjective
 import FourierMukai.ForMathlib.RingTheory.PowerSeries.OneSubPow
 import FourierMukai.ForMathlib.RingTheory.Regular.QuotientSequence
 import FourierMukai.ForStacks.RingTheory.LocalRing.ExtHypersurfaceResidueField
@@ -71,15 +72,6 @@ theorem length_ext_residueField_ne_top [IsNoetherianRing Q] (n : ℕ) :
 
 variable (f : Q) [IsLocalRing (Q ⧸ Ideal.span {f})]
 
-/-- The residue fields of a local ring `Q` and of a local quotient $Q/(f)$ are isomorphic as
-`Q`-modules. -/
-noncomputable def residueFieldQuotientLinearEquiv :
-    ResidueField Q ≃ₗ[Q] ResidueField (Q ⧸ Ideal.span {f}) :=
-  (Submodule.quotEquivOfEq _ _ (by
-    rw [← ker_algebraMap_residueField_quotient f]
-    rfl)).trans ((Algebra.linearMap Q (ResidueField (Q ⧸ Ideal.span {f}))).quotKerEquivOfSurjective
-      (algebraMap_residueField_quotient_surjective f))
-
 /-- Over `Q`, the Ext modules of the residue field of $Q/(f)$ and of the residue field of `Q`
 have the same length. -/
 theorem length_ext_residueField_quotient_eq (n : ℕ) :
@@ -87,7 +79,8 @@ theorem length_ext_residueField_quotient_eq (n : ℕ) :
       (ModuleCat.of Q (ResidueField (Q ⧸ Ideal.span {f}))) n) =
     Module.length Q (Ext.{u} (ModuleCat.of Q (ResidueField Q)) (ModuleCat.of Q (ResidueField Q))
       n) := by
-  let e := (residueFieldQuotientLinearEquiv f).toModuleIso
+  let e := (ResidueField.linearEquivOfSurjective (R' := Q) (R := Q ⧸ Ideal.span {f})
+    Ideal.Quotient.mk_surjective).toModuleIso
   exact ((LinearEquiv.length_eq (((linearExtFunctor Q (ModuleCat.{u} Q) n).mapIso e.op).app
       (ModuleCat.of Q (ResidueField (Q ⧸ Ideal.span {f})))).toLinearEquiv).trans
     (LinearEquiv.length_eq ((linearExtFunctorObj Q (ModuleCat.of Q (ResidueField Q)) n).mapIso

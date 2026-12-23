@@ -2,27 +2,11 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Duality.Projective
 import FourierMukai.Duality.Nagata
+import FourierMukai.Duality.Projective
 import FourierMukai.Duality.ShriekBounded
 import FourierMukai.RelativelyPerfect.Discharge
-import FourierMukai.Duality.EtaleShriek
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartFppfDescent
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleMorphisms
-import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeProperties
-import FourierMukai.Reflexivity.QcBridge
-import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
-import FourierMukai.Duality.ProperShriek
-import FourierMukai.RelativelyQuasiPerfect.Bounded
-import FourierMukai.BaseChange.Properness.PreservesPerfect
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStructureSheaf
 import FourierMukai.RelativelyQuasiPerfect.PreservationDischarge
-import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentSectionApproximation
-import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.SpecialCoverings
 
 /-!
 # GL26 Lemma 5.15 over algebraic spaces: `f^!` preserves `D^+_coh`

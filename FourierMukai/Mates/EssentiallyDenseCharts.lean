@@ -2,20 +2,10 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Mates.BaseChangeMorphisms
-import FourierMukai.Mates.NonVacuity
 import FourierMukai.BaseChange.Adjoints.UpperTimes
+import FourierMukai.Mates.BaseChangeMorphisms
 import FourierMukai.Mates.EssentiallyDense
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
-import FourierMukai.Mates.TorConverse
-import FourierMukai.RelativelyPerfect.Locality
-import FourierMukaiSpaces
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Mates.EssentiallyDenseAffine
-import FourierMukai.Mates.Discharge
-import FourierMukai.AlgebraicSpace.Supported.Discharge
-import StacksFrontier.AlgebraicGeometry.Spaces.FibreDegreeStratification
-import StacksFrontier.AlgebraicGeometry.Spaces.SeparationMorphismProperties
 
 /-!
 # GL26 Lemma 7.20, (1) ⟹ (3), unconditional

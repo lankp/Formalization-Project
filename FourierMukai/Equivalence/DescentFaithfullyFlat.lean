@@ -33,12 +33,11 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * `descent_dqc`: if `Φ_{L(t')^*K}` is fully faithful (an equivalence) on `D_qc`, so is `Φ_K`,
   for `t` quasi-affine, flat and surjective: `eq_ff_descent` and Lemma 2.14
   (`lem:faithfully_flat_is_conservative`).
-* **`DescentDbCohQuasiAffineFaithfullyFlatStatement`,
-  `descent_dbCoh_quasiAffine_faithfullyFlat_fullyFaithful`,
+* **`descent_dbCoh_quasiAffine_faithfullyFlat_fullyFaithful`,
   `descent_dbCoh_quasiAffine_faithfullyFlat`: Proposition 10.11 (1)**
   (`prop:descent`, case
   `prop:descent1`): the fully faithful case, and the equivalence case from Corollary 9.4
-  (`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`, used by name).
+  (`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`, used by name).
   Proof: Lemma 10.9 over `T` (`D^b_coh` ⇒ `D_qc`), `descent_dqc`, Lemma 10.9 over `S'`
   (`D_qc` ⇒ `D^b_coh`).
 
@@ -49,7 +48,7 @@ Proposition 6.2 (`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`),
 (`BaseChangeAdjoints.isIso_relativeDualBaseChange`), which gives the adjunction
 `Φ_{L(t')^*K} ⊣ Φ_{L(t')^*K'}` through Proposition 9.3
 (`BaseChangeAdjoints.baseChangeTransformAdjOfIsIso`), and, for equivalences, Corollary 9.4
-(`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`), used by name.
+(`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`), used by name.
 
 ## Rendering
 
@@ -205,26 +204,6 @@ theorem isIso_counit_ofNatIso_iff (adj : F ⊣ R) (e₁ : F ≅ F') (e₂ : R �
   exact isIso_map_counit_ofNatIso_iff adj e₁ e₂ (𝟭 D) d
 
 end Transport
-
-/-! ### The statement of Proposition 10.11 (1) -/
-
-/-- **Proposition 10.11 (1)** (`prop:descent`, case `prop:descent1`).  In Setup 2.20 (`S'`, `T`
-Noetherian, `f_i` proper flat) with `t` quasi-affine and faithfully flat, let
-`K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively perfect over each `Y_i`.  If
-`Φ_{L(t')^*K}` is fully faithful (`equiv = false`), resp. an equivalence (`equiv = true`), on
-`D^b_coh`, then so is `Φ_K`.  "Faithfully flat" is rendered as flat and surjective. -/
-def DescentDbCohQuasiAffineFaithfullyFlatStatement (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS :
-    B.Contains S) :
-    Prop :=
-  ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ T : AlgebraicSpaces B S hS}
-    (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S'),
-    IsNoetherianSpace hZ S' → IsNoetherianSpace hZ T →
-    IsProperHom f₁ → IsFlatHom f₁ → IsProperHom f₂ → IsFlatHom f₂ →
-    IsQuasiAffineHom t → IsFlatHom t → IsSurjective B S hS t.hom →
-    ∀ K : D B S hS (pullback f₁ f₂), Dqc _ K → IsPseudoCoherent _ K →
-      IsRelPerfOverFst f₁ f₂ K → IsRelPerfOverSnd f₁ f₂ K →
-      ∀ equiv : Bool, FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K) →
-        FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K)
 
 /-! ### Descent on `D_qc`, and Proposition 10.11 (1) -/
 
@@ -614,19 +593,34 @@ theorem descent_dbCoh_quasiAffine_faithfullyFlat_fullyFaithful (hS' : IsNoetheri
   (descent_dbCoh_quasiAffine_faithfullyFlat_core
       hZ f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts hKq hKpc h1 h2).1 h
 
-/-- **Proposition 10.11 (1)** (`prop:descent`, `prop:descent1`), as stated.  Corollary 9.4
-(`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`) is used by name,
-only for "an equivalence"; the fully faithful case is
-`descent_dbCoh_quasiAffine_faithfullyFlat_fullyFaithful`. -/
-theorem descent_dbCoh_quasiAffine_faithfullyFlat
-    :
-        DescentDbCohQuasiAffineFaithfullyFlatStatement B S hS :=
-  fun hZ _ _ _ _ f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts _ hKq hKpc h1 h2 equiv h => by
-    have hc := descent_dbCoh_quasiAffine_faithfullyFlat_core
-      hZ f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts hKq hKpc h1 h2
-    cases equiv
-    · exact hc.1 h
-    · exact hc.2 h
+/-- **Proposition 10.11 (1)** (`prop:descent`, case `prop:descent1`).  In Setup 2.20 (`S'`, `T`
+Noetherian, `f_i` proper flat) with `t` quasi-affine and faithfully flat, let
+`K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively perfect over each `Y_i`.  If
+`Φ_{L(t')^*K}` is fully faithful (`equiv = false`), resp. an equivalence (`equiv = true`), on
+`D^b_coh`, then so is `Φ_K`.  "Faithfully flat" is rendered as flat and surjective.  Corollary 9.4
+(`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`) is used by name, only for
+"an equivalence"; the fully faithful case is
+`descent_dbCoh_quasiAffine_faithfullyFlat_fullyFaithful`.
+
+Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
+$K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  If
+$\Phi_{\mathbf{L}(t^\prime)^\ast K}$ is fully faithful (resp. an equivalence) on $D^b_{coh}$
+where $t$ is one of the following: (1) $t$ is quasi-affine and faithfully flat; (2) for every
+finite type representative $t\colon \operatorname{Spec}(k)\to S$ of a closed point $p\in S$;
+then so is $\Phi_{K}$."  This is case (1); case (2) is `descent_dbCoh_closedFibres`. -/
+@[paper GL26 "prop:descent" "(1)"]
+theorem descent_dbCoh_quasiAffine_faithfullyFlat (hS' : IsNoetherianSpace hZ S')
+    (hT' : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+    (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) (ht : IsQuasiAffineHom t) (htfl : IsFlatHom t)
+    (hts : IsSurjective B S hS t.hom) (K : D B S hS (pullback f₁ f₂)) (hKq : Dqc _ K)
+    (hKpc : IsPseudoCoherent _ K) (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K)
+    (equiv : Bool) (h : FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K)) :
+    FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) := by
+  have hc := descent_dbCoh_quasiAffine_faithfullyFlat_core
+    hZ f₁ f₂ t hS' hT' hf₁ hfl₁ hf₂ hfl₂ ht htfl hts hKq hKpc h1 h2
+  cases equiv
+  · exact hc.1 h
+  · exact hc.2 h
 
 end Descent
 

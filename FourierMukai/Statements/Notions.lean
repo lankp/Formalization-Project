@@ -14,7 +14,8 @@ import FourierMukai.Tags.Attribute
 # The notions of GL26's headline statements over algebraic spaces
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26).  The
-vocabulary that the statements of `FourierMukai/Statements/Main.lean` need beyond `Spaces/`:
+vocabulary that the statements of `FourierMukai/Statements.lean` need beyond
+`FourierMukai/AlgebraicSpace/`:
 Noetherian algebraic spaces, proper, flat, finite type and quasi-affine morphisms, the space
 `|X|` of points with its topology, representatives `Spec k ⟶ X` of points (GL26 §2.2,
 `sec:prelim_stacks_notions`, and §2.3, `sec:prelim_fm_setup`), the base-change cube of

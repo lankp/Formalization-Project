@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 import Mathlib.Algebra.MvPolynomial.Eval
+import Mathlib.Algebra.MvPolynomial.Rename
 
 /-!
 # Evaluation of multivariate polynomials at commuting elements
@@ -142,5 +143,63 @@ theorem mem_submoduleOfCommute (T : ι → Module.End R V) (hT : ∀ i j, Commut
     (N : Submodule R V) (hN : ∀ i, ∀ v ∈ N, T i v ∈ N) (v : V) :
     v ∈ submoduleOfCommute T hT N hN ↔ v ∈ N :=
   Iff.rfl
+
+/-- For commuting endomorphisms `T' j` and a map `e : ι → ι'`, the polynomial `rename e p` acts by
+`T'` as `p` acts by `T' ∘ e`. -/
+theorem moduleOfCommute_rename_smul {ι' : Type*} (T' : ι' → Module.End R V)
+    (hT' : ∀ i j, Commute (T' i) (T' j)) (e : ι → ι') (p : MvPolynomial ι R) (v : V) :
+    (letI := moduleOfCommute T' hT'; rename e p • v) =
+      (letI := moduleOfCommute (fun i ↦ T' (e i)) fun i j ↦ hT' (e i) (e j); p • v) :=
+  congrArg (fun φ : MvPolynomial ι R →ₐ[R] Module.End R V ↦ φ p v)
+    (eq_aevalOfCommute (fun i ↦ T' (e i)) (fun i j ↦ hT' (e i) (e j))
+      ((aevalOfCommute T' hT').comp (rename e)) fun i ↦ by simp)
+
+/-- A linear map which intertwines two commuting families of endomorphisms is linear over the
+polynomial ring. -/
+theorem map_moduleOfCommute_smul {W : Type*} [AddCommMonoid W] [Module R W]
+    (T : ι → Module.End R V) (hT : ∀ i j, Commute (T i) (T j)) (S : ι → Module.End R W)
+    (hS : ∀ i j, Commute (S i) (S j)) (ρ : V →ₗ[R] W) (hρ : ∀ i v, ρ (T i v) = S i (ρ v))
+    (p : MvPolynomial ι R) (v : V) :
+    ρ (letI := moduleOfCommute T hT; p • v) = (letI := moduleOfCommute S hS; p • ρ v) := by
+  let := moduleOfCommute T hT
+  let := moduleOfCommute S hS
+  induction p using MvPolynomial.induction_on generalizing v with
+  | C r => rw [moduleOfCommute_C_smul, moduleOfCommute_C_smul, map_smul]
+  | add p q hp hq => rw [add_smul, add_smul, map_add, hp, hq]
+  | mul_X p i hp =>
+    rw [mul_smul, mul_smul, hp, moduleOfCommute_X_smul, moduleOfCommute_X_smul, hρ]
+
+section ChangeOfRings
+
+variable {S : Type*} [CommSemiring S] [Algebra S R] [Module S V] [IsScalarTower S R V] {ι' : Type*}
+
+/-- Let `V` be a module over an `S`-algebra `R`, with commuting `R`-linear endomorphisms `T' j` and
+commuting `S`-linear endomorphisms `T i`, each of which is one of the `T' j`.  A subset of `V` which
+generates `V` over the polynomial ring with coefficients in `S` on the `T i` generates it over the
+polynomial ring with coefficients in `R` on the `T' j`. -/
+theorem span_moduleOfCommute_eq_top_of_isScalarTower (T : ι → Module.End S V)
+    (hT : ∀ i j, Commute (T i) (T j)) (T' : ι' → Module.End R V)
+    (hT' : ∀ i j, Commute (T' i) (T' j)) (e : ι → ι') (h : ∀ i v, T i v = T' (e i) v)
+    (s : Set V) (hs : letI := moduleOfCommute T hT; Submodule.span (MvPolynomial ι S) s = ⊤) :
+    letI := moduleOfCommute T' hT'
+    Submodule.span (MvPolynomial ι' R) s = ⊤ := by
+  let := moduleOfCommute T' hT'
+  have := isScalarTower_moduleOfCommute T' hT'
+  refine Submodule.eq_top_iff'.2 fun v ↦ ?_
+  let N : Submodule S V :=
+    ((Submodule.span (MvPolynomial ι' R) s).restrictScalars R).restrictScalars S
+  have hN : ∀ i, ∀ v ∈ N, T i v ∈ N := fun i v hv ↦ by
+    rw [h]
+    exact moduleOfCommute_apply_mem T' hT' _ (e i) hv
+  let := moduleOfCommute T hT
+  have hv : v ∈ Submodule.span (MvPolynomial ι S) s := hs ▸ Submodule.mem_top
+  change v ∈ N
+  induction hv using Submodule.span_induction with
+  | mem v hv => exact Submodule.subset_span hv
+  | zero => exact N.zero_mem
+  | add v w _ _ hv hw => exact N.add_mem hv hw
+  | smul p v _ hv => exact moduleOfCommute_smul_mem T hT N hN p hv
+
+end ChangeOfRings
 
 end MvPolynomial

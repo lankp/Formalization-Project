@@ -2,25 +2,12 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukaiSpaces
+import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
+import FourierMukai.AlgebraicSpace.Points.DerivedNakayama
 import FourierMukai.AlgebraicSpace.Points.Support
 import FourierMukai.Reflexivity.Basic
-import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
-import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
-import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.RelativelyQuasiPerfect.Discharge
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartAtPoint
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartDerivedSectionsHomology
-import StacksFrontier.AlgebraicGeometry.Spaces.ChartDerivedSectionsComparison
-import StacksFrontier.AlgebraicGeometry.Spaces.ChartRestrictionSections
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStalkLocalProperties
-import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStructureSheaf
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeChartSections
-import StacksFrontier.AlgebraicGeometry.Spaces.PrimeResidueFieldSite
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPullback
-import StacksFrontier.AlgebraicGeometry.Spaces.SupportGeometricStalkCriterion
+import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
 
 /-!
 # GL26 Lemma 2.9 over algebraic spaces, unconditional

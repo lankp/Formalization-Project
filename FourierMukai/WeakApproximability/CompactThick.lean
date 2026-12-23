@@ -371,10 +371,6 @@ lemma isCompactAb_of_mem_triangEnvelope {G X : C} (hG : IsCompactAb G)
       exact hG)
   exact hle X hX
 
-lemma triangEnvelope_singleton_le_compact {G : C} (hG : IsCompactAb G) :
-    (ObjectProperty.singleton G).triangEnvelope ≤ compactObjectProperty C :=
-  fun _ hX => isCompactAb_of_mem_triangEnvelope hG hX
-
 end CompactObjectProperty
 
 end
@@ -383,6 +379,5 @@ end
 #print axioms isCompactAb_obj₂
 #print axioms isCompactAb_of_retract
 #print axioms isCompactAb_of_mem_triangEnvelope
-#print axioms triangEnvelope_singleton_le_compact
 
 end RelativeWeakApprox

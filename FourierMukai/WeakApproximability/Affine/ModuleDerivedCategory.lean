@@ -5,10 +5,9 @@ Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.CompactObjects
 import FourierMukai.CategoricalPreliminaries.StacksBridges
-import FourierMukai.Scheme.Affine
-import FourierMukai.Scheme.PerfectRing
 import FourierMukai.WeakApproximability.CompactVanishing
 import StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
+import StacksFrontier.Algebra.Homology.Resolution.ProjectiveResolution.KProjective
 import StacksFrontier.Homology.DerivedCategory.GrothendieckModel
 import StacksFrontier.Homology.DerivedCategory.LocallySmall
 import StacksFrontier.Homology.Perfect.Characterizing
@@ -26,11 +25,13 @@ objects of `D(A)` are the perfect complexes.
 
 * `RelativeWeakApprox.Affine.isPaperGenerator_singleFunctor_regularModule`: `A[0]` detects zero
   through its shifts.
+* `RelativeWeakApprox.Affine.exists_isLE_and_hom_eq_zero_of_isPerfect`: a perfect complex is bounded
+  above and has no nonzero map to `D^{≤ -n}` for `n` large.
 * `RelativeWeakApprox.Affine.isCompactAb_singleFunctor_regularModule`: `A[0]` is compact.
 * `RelativeWeakApprox.Affine.isCompactAb_iff_isPerfect`: the compact objects of `D(A)` are the
   perfect complexes ([Stacks, Tag 07LT]).
-* `RelativeWeakApprox.Affine.isCompactAb_ringObject`: `A[0]` is compact in Mathlib's standard
-  model of `D(A)`, whose morphisms lie in `Type (u + 1)`.
+* `RelativeWeakApprox.Affine.isCompactAb_of_isPerfect`: perfect complexes are compact in Mathlib's
+  standard model of `D(A)`, whose morphisms lie in `Type (u + 1)`.
 
 ## Implementation notes
 
@@ -43,18 +44,15 @@ model, whose morphisms lie in `Type (u + 1)`, they would ask for coproducts inde
 `Type (u + 1)`.  AxiomMath's locally small model `ModuleCat.hasDerivedCategory`
 ([Stacks, Tag 079Q]) is such a model.
 
-On the standard model, compactness asks `Hom(A[0], -)` to preserve every coproduct indexed by
+On the standard model, compactness asks `Hom(X, -)` to preserve every coproduct indexed by
 `Type (u + 1)` that exists.  The standard model is locally `u`-small, so such a coproduct has a
 `u`-small set of nonzero summands and is a retract of a coproduct indexed by `Type u`
-(`RelativeFM.small_nonzeroSupport`, `RelativeFM.factorsFinitelyOfSize_enlarge`); the compactness
-of `A[0]` at AxiomMath's locally small model is transported along the comparison equivalence
-`Stacks.Injectives.grothendieckModelEquiv` (StacksFrontier) and then enlarged
-(`ringObjectEquivIso`, `factorsFinitelyOfSize_ringObject`, `isCompactAb_ringObject`).
+(`RelativeFM.small_nonzeroSupport`, `RelativeFM.factorsFinitelyOfSize_enlarge`).
 
 ## References
 
 * [GL26]
-* [Stacks Project, Tags 079Q, 07LT](https://stacks.math.columbia.edu/tag/079Q)
+* [Stacks Project, Tags 064D, 079Q, 07LT](https://stacks.math.columbia.edu/tag/079Q)
 -/
 
 namespace RelativeWeakApprox.Affine
@@ -108,6 +106,34 @@ theorem eventuallyHomZero_singleFunctor_regularModule :
     (DerivedCategory.TStructure.t.le_shift 0 n (-n) (by lia) _
       (singleFunctor_regularModule_mem_le_zero A))
 
+variable {A} in
+/-- For a perfect complex `K` of `A`-modules there is an integer `n > 0` such that `K` is in
+`D^{≤n}` and every map from `K` to an object of `D^{≤-n}` is zero: `K` is represented by a bounded
+complex of projective modules, and AxiomMath's
+`CochainComplex.IsKProjective.hom_eq_zero_of_isStrictlyGE_of_isLE` applies ([Stacks, Tag 064D]). -/
+theorem exists_isLE_and_hom_eq_zero_of_isPerfect {K : DerivedCategory (ModuleCat.{u} A)}
+    (hK : StacksDraft.Perfect.IsPerfect K) :
+    ∃ n : ℤ, 0 < n ∧ K.IsLE n ∧
+      ∀ Y : DerivedCategory (ModuleCat.{u} A), Y.IsLE (-n) → ∀ g : K ⟶ Y, g = 0 := by
+  obtain ⟨P, a, b, hPa, hPb, -, hP, ⟨e⟩⟩ := hK
+  have (i : ℤ) : Projective (P.X i) := (IsProjective.iff_projective _).1 (hP i)
+  have : P.IsKProjective := CochainComplex.isKProjective_of_projective P b
+  refine ⟨max 1 (max b (1 - a)), by lia, ?_, fun Y hY g ↦ ?_⟩
+  · have : P.IsStrictlyLE (max 1 (max b (1 - a))) := P.isStrictlyLE_of_le b _ (by lia)
+    exact (DerivedCategory.TStructure.t.le_iff_isLE _ _).1
+      ((DerivedCategory.TStructure.t.le _).prop_of_iso e.symm
+        ((DerivedCategory.TStructure.t.le_iff_isLE _ _).2
+          ((DerivedCategory.isLE_Q_obj_iff P _).2 inferInstance)))
+  · let L := DerivedCategory.Q.objPreimage Y
+    let e' : DerivedCategory.Q.obj L ≅ Y := DerivedCategory.Q.objObjPreimageIso Y
+    have : L.IsLE (-max 1 (max b (1 - a))) := (DerivedCategory.isLE_Q_obj_iff L _).1
+      ((DerivedCategory.TStructure.t.le_iff_isLE _ _).1
+        ((DerivedCategory.TStructure.t.le _).prop_of_iso e'.symm
+          ((DerivedCategory.TStructure.t.le_iff_isLE _ _).2 hY)))
+    rw [← cancel_epi e.inv, ← cancel_mono e'.inv, comp_zero, zero_comp]
+    exact (CochainComplex.IsKProjective.hom_eq_zero_of_isStrictlyGE_of_isLE P L a
+      (-max 1 (max b (1 - a))) (by lia)).2 _
+
 end AnyModel
 
 section LocallySmall
@@ -139,50 +165,25 @@ end LocallySmall
 
 section StandardModel
 
-open RelativeFM
-
-/-- The regular module of the standard model is carried to the regular module of AxiomMath's
-locally small model `ModuleCat.hasDerivedCategory` by the comparison equivalence
-`Stacks.Injectives.grothendieckModelEquiv`, which is the identity on objects. -/
-noncomputable def ringObjectEquivIso (A : Type u) [CommRing A] :
-    (Stacks.Injectives.grothendieckModelEquiv.{u} (ModuleCat.{u} A)).functor.obj (ringObject A) ≅
-      @Functor.obj _ _ _ _ (@DerivedCategory.singleFunctor _ _ _ ModuleCat.hasDerivedCategory 0)
-        (ModuleCat.of A A) :=
-  (Stacks.Injectives.grothendieckModelEquiv.{u} (ModuleCat.{u} A)).functor.mapIso
-      ((@DerivedCategory.singleFunctorIsoCompQ _ _ _
-        (HasDerivedCategory.standard _) 0).app (ModuleCat.of A A)) ≪≫
-    ((@DerivedCategory.singleFunctorIsoCompQ _ _ _ ModuleCat.hasDerivedCategory 0).app
-      (ModuleCat.of A A)).symm
-
-/-- `Hom(A, -)` on the standard model factors finitely through every
-`Type u`-indexed coproduct. -/
-theorem factorsFinitelyOfSize_ringObject (A : Type u) [CommRing A] :
-    FactorsFinitelyOfSize.{u} (ringObject A) := by
-  have hs : FactorsFinitelyOfSize.{u}
-      (@Functor.obj _ _ _ _ (@DerivedCategory.singleFunctor _ _ _ ModuleCat.hasDerivedCategory 0)
-        (ModuleCat.of A A)) := by
-    let := ModuleCat.hasDerivedCategory (R := A)
-    have := Affine.isCompactAb_singleFunctor_regularModule A
-    exact factorsFinitelyOfSize_of_isCompactAb _
-  have : (Stacks.Injectives.grothendieckModelEquiv.{u} (ModuleCat.{u} A)).functor.Additive :=
-    Functor.additive_of_preserves_binary_products _
-  exact factorsFinitelyOfSize_of_equivalence _ (ringObject A) _ (ringObjectEquivIso A) hs
-
 attribute [local instance] HasDerivedCategory.standard in
-/-- **Regular-module compactness in the standard model.**  `A[0]` is `IsCompactAb` in
-`AffineD A = D(A-Mod)` with its standard localization (Hom universe `u+1`), i.e. `Hom(A[0], -)`
-preserves every `Type (u+1)`-indexed coproduct that exists: it does so for `Type u`-indexed
-coproducts on AxiomMath's locally small model (`Affine.isCompactAb_singleFunctor_regularModule`),
-the comparison equivalence `Stacks.Injectives.grothendieckModelEquiv` transports this to the
-standard model, and `factorsFinitelyOfSize_enlarge` passes to `Type (u+1)`. -/
-theorem isCompactAb_ringObject (A : Type u) [CommRing A] :
-    IsCompactAb (ringObject A) := by
-  have : LocallySmall.{u} (AffineD A) :=
+/-- **Perfect complexes are compact in Mathlib's standard model of `D(A)`**, where compactness asks
+`Hom(X, -)` to preserve every coproduct indexed by `Type (u + 1)` that exists.  It preserves those
+indexed by `Type u` (AxiomMath's `StacksDraft.Perfect.AnyModel.isPerfect_iff_isCompactObject_max`,
+[Stacks, Tag 07LT]), and the standard model is locally `u`-small
+(`RelativeFM.factorsFinitelyOfSize_enlarge`). -/
+theorem isCompactAb_of_isPerfect {A : Type u} [CommRing A] {X : DerivedCategory (ModuleCat.{u} A)}
+    (hX : StacksDraft.Perfect.IsPerfect X) : IsCompactAb X := by
+  have : LocallySmall.{u} (DerivedCategory (ModuleCat.{u} A)) :=
     Stacks.Injectives.locallySmall_standardDerivedCategory (ModuleCat.{u} A)
-  have : HasCoproducts.{u} (AffineD A) :=
+  have : HasCoproducts.{u} (DerivedCategory (ModuleCat.{u} A)) :=
     Stacks.SmallDerivedCategory.hasCoproducts_derivedCategory (ModuleCat.{u} A)
-  exact isCompactAb_of_factorsFinitelyOfSize _
-    (factorsFinitelyOfSize_enlarge _ (factorsFinitelyOfSize_ringObject A))
+  have : IsCompactObject.{u} X :=
+    (StacksDraft.Perfect.AnyModel.isPerfect_iff_isCompactObject_max.{u, u} X).1 hX
+  refine RelativeFM.isCompactAb_of_factorsFinitelyOfSize _
+    (RelativeFM.factorsFinitelyOfSize_enlarge.{u} X fun J E c hc q ↦ ?_)
+  obtain ⟨s, a, rfl⟩ := StacksDraft.Perfect.exists_sum_cofan_of_isCompactObject X c.inj
+    (hc.ofIsoColimit (Cofan.ext (Iso.refl _) fun j ↦ by simp)) q
+  exact sum_mem fun j _ ↦ AddSubgroup.subset_closure ⟨j, a j, rfl⟩
 
 end StandardModel
 

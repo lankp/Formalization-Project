@@ -139,6 +139,38 @@ def barProjectiveResolution
 
 end Projective
 
+section Free
+
+/-- Extension of scalars of a free module is free. -/
+lemma free_extendScalars (X : ModuleCat.{u} S₀) [Module.Free S₀ X] :
+    Module.Free S ((extendScalars.{u, u, u} f).obj X) :=
+  letI := f.toAlgebra
+  inferInstanceAs (Module.Free S (S ⊗[S₀] X))
+
+/-- If `S` is free over `S₀`, a free `S`-module is free over `S₀`. -/
+lemma free_restrictScalars
+    [h : Module.Free S₀ ((restrictScalars.{u, u, u} f).obj (ModuleCat.of S S))]
+    (Y : ModuleCat.{u} S) [Module.Free S Y] :
+    Module.Free S₀ ((restrictScalars.{u, u, u} f).obj Y) := by
+  let := f.toAlgebra
+  let : Module S₀ Y := inferInstanceAs (Module S₀ ((restrictScalars.{u, u, u} f).obj Y))
+  have : IsScalarTower S₀ S Y := ⟨fun r s y ↦ mul_smul (f r) s y⟩
+  have : Module.Free S₀ S := h
+  exact Module.Free.trans (R := S₀) (S := S) (M := Y)
+
+/-- If `S` and `M` are free as `S₀`-modules, the terms of the bar resolution of `M` relative to
+`f : S₀ →+* S` are free `S`-modules. -/
+theorem free_barResolution_X [Module.Free S₀ ((restrictScalars.{u, u, u} f).obj (ModuleCat.of S S))]
+    (M : ModuleCat.{u} S) [Module.Free S₀ ((restrictScalars.{u, u, u} f).obj M)] (n : ℕ) :
+    Module.Free S ((barResolution f M).X n) := by
+  induction n with
+  | zero => exact free_extendScalars f ((restrictScalars.{u, u, u} f).obj M)
+  | succ n ih =>
+    have := free_restrictScalars f ((barResolution f M).X n)
+    exact free_extendScalars f ((restrictScalars.{u, u, u} f).obj ((barResolution f M).X n))
+
+end Free
+
 section BaseChange
 
 variable {B T : Type u} [CommRing B] [CommRing T] (g : S₀ →+* B) (h : S →+* T) (i : B →+* T)

@@ -1,0 +1,25 @@
+{
+  "challenge_module": "Preprints.Spaces.Lan26k",
+  "solution_module": "FourierMukaiTest.Comparator.Spaces.Lan26k",
+  "theorem_names": [
+    "Lan26k.lem_closed_points_charts",
+    "Lan26k.rmk_equidimensional_schemes_schemes",
+    "Lan26k.rmk_equidimensional_schemes_decent_spaces",
+    "Lan26k.lem_dimension_charts1_inequality",
+    "Lan26k.lem_dimension_charts1_equality",
+    "Lan26k.lem_dimension_charts2",
+    "Lan26k.lem_dimension_charts3",
+    "Lan26k.remark_6_2_first_sentence",
+    "Lan26k.remark_6_2_second_sentence",
+    "Lan26k.lem_cm_closed_points_openness",
+    "Lan26k.lem_cm_closed_points_closed_points",
+    "Lan26k.lem_max_closed_depth",
+    "Lan26k.lem_equidimensional_closed_points",
+    "Lan26k.lem_connected_cm_equidimensional"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

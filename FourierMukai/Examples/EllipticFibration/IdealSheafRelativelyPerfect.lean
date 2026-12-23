@@ -93,7 +93,7 @@ theorem dqc_diagCone (hf : IsProperHom f) : Dqc (pullback f f) (diagCone f) := b
   have := Dqc_isTriangulated (pullback f f)
   have : (Dqc (pullback f f)).IsClosedUnderIsomorphisms :=
     Supported.isClosedUnderIsomorphisms_qcohDerived _
-  exact (Dqc _).ext_of_isTriangulatedClosed₃ _
+  exact (Dqc (pullback f f)).ext_of_isTriangulatedClosed₃ _
     (structureConeTriangle_distinguished (pullback.diagonal f)) (Dqc_structureObj _)
     (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS _
       (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) _ (Dqc_structureObj Y))
@@ -133,13 +133,17 @@ theorem isRelativelyPerfect_diagCone (hf : IsProperHom f) (r : pullback f f ⟶ 
 
 /-- **Lemma 11.1** (`lem:ideal_sheaf_relatively_perfect`).  Let `f : Y ⟶ X` be a proper flat
 morphism of algebraic spaces and `C_f` the cone of the unit `𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y`.  Then
-`C_f` is relatively perfect for both projections `p, q : Y ×_X Y ⟶ Y`.  Inputs: Stacks 06UQ, 08F4,
-08FA, 08IN, 08F7/073H, exactness of flat pullback.
+`C_f` is relatively perfect for both projections `p, q : Y ×_X Y ⟶ Y`.
 
-General form: it needs only that `f` is separated and flat; `Y` need not be quasi-compact and
-quasi-separated.  The statement as printed is
-`SpacesVerified.isRelativelyPerfect_fst_snd_diagCone_of_qcqs`. -/
-@[paper GL26 "lem:ideal_sheaf_relatively_perfect" "Y not assumed qcqs"]
+Source statement: Let $f\colon Y \to X$ be a proper flat morphism of algebraic spaces with $Y$
+quasi-compact and quasi-separated. Denote by $C_f$ the cone of the unit
+$\mathcal{O}_{Y \times_{X} Y} \to \mathbf{R} (\Delta_f)_\ast \mathcal{O}_{Y}$ where
+$\Delta_f\colon Y \to Y \times_{X} Y$ is the diagonal. Set $p,q\colon Y \times_{X} Y \to Y$ the
+canonical morphisms. Then $C_f$ is relatively perfect for $p$ and $q$.
+
+Holds without `Y` quasi-compact and quasi-separated; implies the printed statement.  Uses Stacks
+06UQ, 08F4, 08FA, 08IN, 08F7/073H and the exactness of flat pullback. -/
+@[paper GL26 "lem:ideal_sheaf_relatively_perfect"]
 theorem isRelativelyPerfect_fst_snd_diagCone (hf : IsProperHom f) (hfl : IsFlatHom f) :
     IsRelativelyPerfect (pullback.fst f f) (diagCone f) ∧
       IsRelativelyPerfect (pullback.snd f f) (diagCone f) :=

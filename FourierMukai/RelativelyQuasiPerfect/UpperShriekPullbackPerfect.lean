@@ -2,10 +2,10 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.RelativelyQuasiPerfect.TensorComparison
+import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+import FourierMukai.Mates.DualPullback
 import FourierMukai.RelativelyQuasiPerfect.PushforwardInternalHom
-import FourierMukai.Mates.BraidedPull
-import FourierMukai.Mates.Dualizable
+import FourierMukai.RelativelyQuasiPerfect.TensorComparison
 
 /-!
 # GL26 Proposition 5.12 for perfect `B`
@@ -40,8 +40,14 @@ quasi-separated, `X` quasi-separated, `f` quasi-compact and quasi-separated), a 
 * `tensorComparisonQcNatTrans`: it is natural in `B`, a morphism of functors
   `D_qc(X) ⥤ D_qc(Y)`; `tensorComparisonQc_naturality_left`: it is natural in `G`.
 * **`isIso_tensorComparisonQc_of_perf`: for `B` perfect, the canonical morphism is an isomorphism**
-  (`tensorComparisonQcIsoOfPerf`: the isomorphism).  `B` is dualizable in `D_qc(X)` with dual
-  `R𝓗om(B, 𝒪_X)` (`Mates.exactPairingDqc`, Stacks 0FPV), and `isIso_tensorComparison` applies.
+  (`tensorComparisonQcIsoOfPerf`: the isomorphism).  For every `A ∈ D_qc(Y)`, composition with the
+  canonical morphism is the bijection
+  `Hom(A, 𝐑𝓗om(E, f^×G) ⊗^L Lf^*B) ≃ Hom(A, 𝐑𝓗om(E, f^×(G ⊗^L B)))` composed of
+  `M ⊗^L Lf^*B ≅ 𝐑𝓗om((Lf^*B)^∨, M)` (Stacks 08JJ, from the duality `Mates.exactPairingDqc`),
+  tensor/hom for `(Lf^*B)^∨` and for `E`, `Rf_* ⊣ f^×`, the isomorphism `(Lf^*B)^∨ ≅ Lf^*(B^∨)` of
+  Lemma 2.16 (`Mates.pullDualQcIso`), the projection formula, tensor/hom for `B^∨`,
+  `𝐑𝓗om(B^∨, G) ≅ G ⊗^L B` (Stacks 08JJ), `Rf_* ⊣ f^×` and tensor/hom for `E`
+  (`tensorComparisonHomEquiv`, `isIso_tensorComparison`).
 
 ## Rendering
 
@@ -287,10 +293,19 @@ theorem isIso_tensorComparisonQc_of_perf (hf : IsQcqsHom hZ f) {Q : D B S hS Y �
   have : ∀ (E : (Dqc Y).FullSubcategory) (K : (Dqc X).FullSubcategory),
       IsIso (projectionMapRight (pullQcPushQcAdj f hf.qc hf.qs) E K) :=
     isIso_projectionMapRight f hf.qc hf.qs
+  have hfK : Perf Y ((pullQc f).obj K).obj :=
+    AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f K.obj hK
+  let _ := symmetricDqc Y
   let _ := exactPairingDqc K hK
+  let _ := exactPairingDqc ((pullQc f).obj K) hfK
+  -- `𝐑𝓗om(B^∨, -) = - ⊗^L B^∨∨` on `D_qc(X)`, `B^∨` being perfect
+  have hK' : Perf X (dualQc K hK).obj := perf_dual hK
+  let _ := exactPairingDqc (dualQc K hK) hK'
   exact isIso_tensorComparison (pullQcPushQcAdj f hf.qc hf.qs)
     (upperTimesAdj f hf) (tensorQcRightQcHomAdj adjY E) G₀ K
-    (dualQc K hK)
+    (dualQc K hK) (dualQc ((pullQc f).obj K) hfK) (pullDualQcIso f K hK hfK)
+    (tensorQcRightQcHomAdj adjY _) (tensorRightAdjunction (dualQc K hK) (dualQc _ hK'))
+    (pullDualQcIso_evaluation f K hK hfK)
 
 variable {hZ} in
 /-- **Proposition 5.12 for perfect `B`**

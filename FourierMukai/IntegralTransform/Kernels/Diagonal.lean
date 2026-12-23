@@ -48,7 +48,7 @@ The tagged AxiomMath inputs `AlgebraicGeometry.Space.isIso_smallEtaleProjectionF
   faithful, this is the same as an isomorphism of the induced functor `D_qc(Y) ⥤ D_qc(Y)` with the
   identity (`diagKernelTransformIsoQc`).
 * The base `S` of GL26 is an object `S'` of `AlgebraicSpaces B S hS`
-  (`FourierMukai/Statements/Main.lean`, common conventions); `Y ×_{S'} Y` is `pullback f f` and `Δ`
+  (`FourierMukai/Statements.lean`, common conventions); `Y ×_{S'} Y` is `pullback f f` and `Δ`
   is Mathlib's `pullback.diagonal f`.
 -/
 

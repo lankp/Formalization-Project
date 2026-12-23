@@ -43,6 +43,8 @@ The results of `FourierMukai/Mates/BraidedPull.lean`, `FourierMukai/Mates/Dualiz
 * `isIso_tensorComparisonQc_of_perf_unconditional`: Proposition 5.12 for perfect `B` …
 * `isIso_tensorComparisonQc_of_perf_nonVacuity_unconditional`: Non-vacuity of Proposition 5.12 for
   perfect `B` (and of `Spaces.Mates.exactPairingDqc`).
+* `isIso_tensorComparisonQc_structureObj_nonVacuity`: the hypotheses of Proposition 5.12 hold for
+  `E = B = 𝒪_X` and the identity of an affine space.
 -/
 
 noncomputable section
@@ -98,6 +100,25 @@ theorem isIso_tensorComparisonQc_of_perf_nonVacuity_unconditional (hZ : B.Contai
         (RelativeFM.Spaces.zeroQc (Space.representedSpace T₀)).obj :=
   QuasiPerfectRest.isIso_tensorComparisonQc_of_perf_nonVacuity
     (isQuasiCompactOfIsIso B S hS) hZ T₀ hT₀
+
+/-- **Non-vacuity of Proposition 5.12 at the structure sheaf**: on an affine `X = h_{T₀}` with
+`f = 𝟙`, `IsQcqsHom` holds, a coherator exists, `E = 𝒪_X` is `𝟙`-quasi-perfect and `B = 𝒪_X` is
+perfect. -/
+theorem isIso_tensorComparisonQc_structureObj_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
+    (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
+    IsQcqsHom hZ (𝟙 (Space.representedSpace T₀)) ∧
+      (∃ Q : D B S hS (Space.representedSpace T₀) ⥤
+          (Spaces.Dqc (Space.representedSpace T₀)).FullSubcategory,
+        Nonempty ((Spaces.Dqc (Space.representedSpace T₀)).ι ⊣ Q)) ∧
+      Spaces.IsQuasiPerfect (𝟙 (Space.representedSpace T₀))
+        (Kernels.structureObj (Space.representedSpace T₀)) ∧
+      Spaces.Perf (Space.representedSpace T₀)
+        (Kernels.structureObj (Space.representedSpace T₀)) := by
+  obtain ⟨h₁, h₂, -⟩ := isIso_tensorComparisonQc_of_perf_nonVacuity_unconditional hZ T₀ hT₀
+  refine ⟨h₁, h₂, ⟨Kernels.Dqc_structureObj _, fun P hP ↦ ?_⟩, QuasiPerfectRest.perf_structureObj _⟩
+  exact RingedSite.IsPerfect.of_iso _ hP
+    ((derivedModulePushforwardIdIso B S hS _).app _ ≪≫
+      (Kernels.tensorLeftUnitor (X := Space.representedSpace T₀)).app P).symm
 
 /-- **Proposition 5.12**
 (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`), unconditional:

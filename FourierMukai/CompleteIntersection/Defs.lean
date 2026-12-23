@@ -8,6 +8,7 @@ import Mathlib.AlgebraicGeometry.GammaSpecAdjunction
 import Mathlib.AlgebraicGeometry.Modules.Sheaf
 import Mathlib.AlgebraicGeometry.Noetherian
 import StacksFrontier.AlgebraicGeometry.Morphisms.Support.Defs
+import StacksFrontier.AlgebraicGeometry.UnboundedDerivedDirectImage.QuasiCoherence
 import StacksFrontier.RingTheory.CompleteIntersection.Defs
 import StacksFrontier.RingTheory.LocalCompleteIntersection.Basic
 
@@ -27,6 +28,10 @@ mention, and nothing else.  Their API is in
   whose local rings are complete intersections.
 * `AlgebraicGeometry.Scheme.Modules.derivedSupp`: the support of an object of the derived
   category of modules on a scheme, the union of the supports of its cohomology sheaves.
+* `AlgebraicGeometry.Scheme.stalkStructureMap`: the ring map $k \to \mathcal{O}_{X,x}$ of a
+  scheme over a field $k$.
+* `FourierMukai.CompleteIntersection.skyscraperObj`: the object
+  $\mathbf{R}(i_x)_*\mathcal{O}_{\operatorname{Spec}(\kappa(x))}$ of $D(X)$.
 
 ## Implementation notes
 
@@ -38,7 +43,8 @@ a module is AxiomMath's `SheafOfModules.supp` (Stacks, Tag 056J).  The derived c
 
 ## References
 
-* [Lan26l] P. Lank, *Local complete intersections are derived invariant*, §2.2 and §2.4.
+* [Lan26l] P. Lank, *Local complete intersections are derived invariant*, §2.2, §2.4 and
+  Lemma 3.1.
 * [Stacks Project, Tags 00SD, 09Q3](https://stacks.math.columbia.edu)
 -/
 
@@ -83,4 +89,26 @@ $\operatorname{Supp}(E)=\bigcup_{j\in\mathbb{Z}}\operatorname{Supp}(\mathcal{H}^
 def Modules.derivedSupp {X : Scheme.{u}} (E : DerivedCategory X.Modules) : Set X :=
   ⋃ j : ℤ, SheafOfModules.supp ((DerivedCategory.homologyFunctor X.Modules j).obj E)
 
+/-- The ring map $k \to \mathcal{O}_{X,x}$ of a scheme $f \colon X \to \operatorname{Spec}(k)$
+over a field at a point $x$: the map $k \to \Gamma(X, \mathcal{O}_X)$ followed by the germ at
+$x$.  The $k$-vector space structures of [Lan26l, Lemma 3.1] on modules over
+$\mathcal{O}_{X,x}$ are taken along it. -/
+noncomputable def stalkStructureMap (k : Type u) [Field k] {X : Scheme.{u}}
+    (f : X ⟶ Spec (.of k)) (x : X) : k →+* X.presheaf.stalk x :=
+  ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x trivial).hom
+
 end AlgebraicGeometry.Scheme
+
+namespace FourierMukai.CompleteIntersection
+
+open AlgebraicGeometry
+
+/-- The object $\mathbf{R}(i_x)_*\mathcal{O}_{\operatorname{Spec}(\kappa(x))}$ of $D(X)$, for a
+point $x$ of a scheme $X$ with canonical morphism
+$i_x \colon \operatorname{Spec}(\kappa(x)) \to X$ ([Lan26l, Lemma 3.1]). -/
+noncomputable def skyscraperObj (X : Scheme.{u}) (x : X) : DerivedCategory X.Modules :=
+  (derivedPushforwardModules (X.fromSpecResidueField x)).obj
+    ((DerivedCategory.singleFunctor _ 0).obj
+      (SheafOfModules.unit (Spec (X.residueField x)).ringCatSheaf))
+
+end FourierMukai.CompleteIntersection

@@ -3,6 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.AdjoinEvenVariablesRegular
 import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.BaseChangeHomology
 import FourierMukai.Tags.Attribute
 import StacksFrontier.RingTheory.DividedPowers.TateResolution.EvenUniversalProperty
@@ -182,18 +183,19 @@ theorem baseChangeAugmentation_differential (y : (B.baseChange R).carrier) :
 
 variable (hx : ∀ i, x i ∈ B.grade 1)
   (hdx : ∀ i, B.differential (x i) = algebraMap Q B.carrier (s i))
-  (hfa : ∀ j, f j = ∑ i, a i j * s i)
+  (hfa : ∀ j, f j = ∑ i, a i j * s i) (hB : ∀ n, Module.Projective Q (B.grade n))
   (hf : RingTheory.Sequence.IsWeaklyRegular Q (List.ofFn f))
   (hR : Function.Surjective (algebraMap Q R))
   (hker : RingHom.ker (algebraMap Q R) = Ideal.span (Set.range f))
-include hx hdx hfa hf hR hker
+include hx hdx hfa hB hf hR hker
 
 /-- The map $H_0(\bar B) \to S$ induced by $\bar\beta$ is injective: $H_0(\bar B)$ is the part of
 degree $0$ of $H(\bar B) = \bigwedge S^r$. -/
-theorem mem_boundaries_of_baseChangeAugmentation_eq_zero [Module.Flat Q B.carrier]
+theorem mem_boundaries_of_baseChangeAugmentation_eq_zero
     {y : (B.baseChange R).carrier} (hy : y ∈ (B.baseChange R).cycles 0)
     (hy0 : B.baseChangeAugmentation R β y = 0) : y ∈ (B.baseChange R).boundaries 0 := by
-  obtain ⟨Φ, -, hΦ, -, -, hΦb⟩ := B.exists_ringHom_cycleSubring_baseChange hβ hx hdx hfa hf hR hker
+  obtain ⟨Φ, -, hΦ, -, -, hΦb⟩ := B.exists_ringHom_cycleSubring_baseChange hβ hx hdx hfa hB hf hR
+    hker
   obtain ⟨b, hb, rfl⟩ : ∃ b ∈ B.grade 0, (1 : R) ⊗ₜ[Q] b = y := by
     refine Submodule.baseChange_induction _ R (p := fun y ↦ ∃ b ∈ B.grade 0, (1 : R) ⊗ₜ[Q] b = y)
       ⟨0, zero_mem _, TensorProduct.tmul_zero _ _⟩ ?_ (fun t b hb ↦ ?_) hy.1
@@ -206,7 +208,7 @@ theorem mem_boundaries_of_baseChangeAugmentation_eq_zero [Module.Flat Q B.carrie
   rw [baseChangeAugmentation_one_tmul] at hy0
   rw [hΦb _ b hb rfl, hy0, map_zero]
 
-variable [Module.Flat Q B.carrier] (z : Fin r → (B.baseChange R).cycles 1)
+variable (z : Fin r → (B.baseChange R).cycles 1)
   (hz : ∀ j, (z j : (B.baseChange R).carrier) = B.baseChangeRelation R a x j)
 include hz
 
@@ -218,9 +220,9 @@ generate it in positive degrees, and $H(C) = H(\bar B)/(w_1, \dots, w_r)H(\bar B
 theorem cycles_adjoinEvenVariables_baseChange_le_boundaries (n : ℕ) (hn : 0 < n) :
     (adjoinEvenVariables 1 odd_one r (B.baseChange R) z).cycles n ≤
       (adjoinEvenVariables 1 odd_one r (B.baseChange R) z).boundaries n :=
-  cycles_adjoinEvenVariables_le_boundaries (B.baseChange R) 1 odd_one r z
-    ((funext hz) ▸ B.isRegularCycleSequence_baseChangeRelation hβ hx hdx hfa hf hR hker)
-    ((funext hz) ▸ B.isHomologyGeneratedFrom_baseChangeRelation hβ hx hdx hfa hf hR hker)
+  cycles_adjoinEvenVariables_le_boundaries (B.baseChange R) odd_one r z
+    ((funext hz) ▸ B.isRegularCycleSequence_baseChangeRelation hβ hx hdx hfa hB hf hR hker)
+    ((funext hz) ▸ B.isHomologyGeneratedFrom_baseChangeRelation hβ hx hdx hfa hB hf hR hker)
     (fun _ hm hm1 ↦ absurd hm1 (by lia)) n hn
 
 /-- The map $H_0(C) \to S$, for
@@ -235,21 +237,20 @@ theorem mem_boundaries_adjoinEvenVariables_baseChange_of_apply_eq_zero
     (hy : y ∈ (adjoinEvenVariables 1 odd_one r (B.baseChange R) z).cycles 0) (hy0 : γ y = 0) :
     y ∈ (adjoinEvenVariables 1 odd_one r (B.baseChange R) z).boundaries 0 := by
   obtain ⟨y', hy', w, hw, hdw⟩ := exists_sub_adjoinEvenVariablesHom_mem_boundaries
-    (B.baseChange R) 1 odd_one r z ((funext hz) ▸
-      B.isRegularCycleSequence_baseChangeRelation hβ hx hdx hfa hf hR hker) 0 y hy
+    (B.baseChange R) odd_one r z ((funext hz) ▸
+      B.isRegularCycleSequence_baseChangeRelation hβ hx hdx hfa hB hf hR hker) 0 y hy
   have hy0' : B.baseChangeAugmentation R β y' = 0 := by
     rw [← hγ, ← sub_eq_zero.1 ((map_sub γ _ _).symm.trans ((congrArg γ hdw).symm.trans (hdγ w))),
       hy0]
   have hb := add_mem (⟨w, hw, hdw⟩ : y - _ ∈
     (adjoinEvenVariables 1 odd_one r (B.baseChange R) z).boundaries 0)
     (adjoinEvenVariablesHom_mem_boundaries (B.baseChange R) 1 odd_one r z
-      (B.mem_boundaries_of_baseChangeAugmentation_eq_zero hβ hx hdx hfa hf hR hker hy' hy0'))
+      (B.mem_boundaries_of_baseChangeAugmentation_eq_zero hβ hx hdx hfa hB hf hR hker hy' hy0'))
   rwa [sub_add_cancel] at hb
 
-/-- If $B$ is flat over $Q$, then
-$\bar B\langle x_{e+1}, \dots, x_{e+r} \mid \partial x_{e+j} = z_j\rangle \to S$ is a
-quasi-isomorphism: this is [Avr98, Theorem 6.1.8] for flat resolutions. -/
-theorem exists_isQuasiIso_adjoinEvenVariables_baseChange_of_flat :
+/-- The map $\bar B\langle x_{e+1}, \dots, x_{e+r} \mid \partial x_{e+j} = z_j\rangle \to S$ is a
+quasi-isomorphism ([Avr98, Theorem 6.1.8]). -/
+theorem exists_isQuasiIso_adjoinEvenVariables_baseChangeRelation :
     ∃ γ : (adjoinEvenVariables 1 odd_one r (B.baseChange R) z).carrier →ₐ[R] S,
       IsQuasiIso (adjoinEvenVariables 1 odd_one r (B.baseChange R) z).grade
         (adjoinEvenVariables 1 odd_one r (B.baseChange R) z).differential
@@ -268,9 +269,10 @@ theorem exists_isQuasiIso_adjoinEvenVariables_baseChange_of_flat :
   · exact (congrArg γ ((adjoinEvenVariablesHom 1 odd_one r _ z).commutes t)).symm.trans
       ((h _).trans ((B.baseChangeAugmentation R β).commutes t))
   · obtain rfl | hn := n.eq_zero_or_pos
-    · exact B.mem_boundaries_adjoinEvenVariables_baseChange_of_apply_eq_zero hβ hx hdx hfa hf hR
+    · exact B.mem_boundaries_adjoinEvenVariables_baseChange_of_apply_eq_zero hβ hx hdx hfa hB hf hR
         hker z hz hdγ h (mem_cycles_iff.2 ⟨hy, hdy⟩) hyc.symm
-    · exact B.cycles_adjoinEvenVariables_baseChange_le_boundaries hβ hx hdx hfa hf hR hker z hz n hn
+    · exact B.cycles_adjoinEvenVariables_baseChange_le_boundaries hβ hx hdx hfa hB hf hR hker z hz
+        n hn
         (mem_cycles_iff.2 ⟨hy, hdy⟩)
   · obtain ⟨b, hb, hdb, w, hw, hdw⟩ := hβ.exists_map_add_differential n c hc rfl
     refine ⟨adjoinEvenVariablesHom 1 odd_one r (B.baseChange R) z ((1 : R) ⊗ₜ[Q] b),
@@ -281,7 +283,7 @@ theorem exists_isQuasiIso_adjoinEvenVariables_baseChange_of_flat :
         ((congrArg _ hdb).trans (TensorProduct.tmul_zero _ _)))).trans (map_zero _)
     · exact ((h _).trans (B.baseChangeAugmentation_one_tmul β b)).symm
 
-omit [Module.Flat Q B.carrier] hz in
+omit hz in
 /-- **Theorem 6.1.8** ([Avr98]): the resolution over a quotient by a regular sequence.
 
 Source statement: "Let $Q$ be a ring, let $B$ be a DG algebra resolution of
@@ -300,7 +302,6 @@ as a $Q$-algebra with surjective structure map and kernel $(f)$; that $(f) \ne Q
 Of $S$ it is assumed only that it is the homology of $B$, through $\beta$. -/
 @[paper Avr98 "6.1.8"]
 theorem exists_isQuasiIso_adjoinEvenVariables_baseChange
-    (hB : ∀ n, Module.Projective Q (B.grade n))
     (hz : ∀ j, (z j : (B.baseChange R).carrier) =
       ∑ i, algebraMap Q R (a i j) • ((1 : R) ⊗ₜ[Q] x i)) :
     (∀ n, Module.Projective R ((adjoinEvenVariables 1 odd_one r (B.baseChange R) z).grade n)) ∧
@@ -314,7 +315,7 @@ theorem exists_isQuasiIso_adjoinEvenVariables_baseChange
   have hBR : Module.Projective R (B.baseChange R).carrier :=
     inferInstanceAs (Module.Projective R (R ⊗[Q] B.carrier))
   exact ⟨projective_grade_adjoinEvenVariables 1 odd_one r _ z ((projective_carrier_iff _).1 hBR),
-    B.exists_isQuasiIso_adjoinEvenVariables_baseChange_of_flat hβ hx hdx hfa hf hR hker z
+    B.exists_isQuasiIso_adjoinEvenVariables_baseChangeRelation hβ hx hdx hfa hB hf hR hker z
       fun j ↦ (hz j).trans (B.baseChangeRelation_eq_sum j).symm⟩
 
 end Resolution

@@ -5,8 +5,8 @@ Authors: Pat Lank
 -/
 import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.LeftResolution
 import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.KProjective
-import FourierMukai.WeakApproximability.Affine.CoprodOfComplexes
 import FourierMukai.WeakApproximability.Affine.ModuleDerivedCategory
+import FourierMukai.WeakApproximability.CoprodOfComplexes
 
 /-!
 # Generation of the standard aisle of `D(A)` by the regular module
@@ -18,8 +18,6 @@ every object of `D^{≤ 0}` is represented by a complex of projective modules st
 
 ## Main results
 
-* `RelativeWeakApprox.coprod_shiftTail_le`: in a pretriangulated category, the closure of the
-  nonnegative shifts of an object of `D^{≤ 0}` is contained in `D^{≤ 0}`.
 * `RelativeWeakApprox.Affine.le_zero_eq_coprod_shiftTail_regularModule`.
 
 ## Implementation notes
@@ -28,31 +26,6 @@ The statement holds at every model of `D(ModuleCat.{u} A)` with morphisms in `Ty
 universe of the coproducts of the closure `Coprod` (see
 `FourierMukai/WeakApproximability/Affine/ModuleDerivedCategory.lean`).
 -/
-
-namespace RelativeWeakApprox
-
-open CategoryTheory CategoryTheory.Limits
-open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-
-universe v u
-
-variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
-  [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
-
-/-- If `H` lies in `D^{≤0}`, so does every object of the closure of its shifts `H[n]`, `n ≥ 0`,
-under coproducts and extensions. -/
-theorem coprod_shiftTail_le (t : TStructure C) (H : C) (hH : t.le 0 H) :
-    Coprod (shiftTail H 0) ≤ t.le 0 := by
-  let (J : Type v) : (t.le 0).IsClosedUnderColimitsOfShape (Discrete J) :=
-    TStructure.le_isClosedUnderColimitsOfShape t 0 (Discrete J)
-  let : (t.le 0).IsTriangulatedClosed₂ :=
-    TStructure.le_isTriangulatedClosed₂ t 0
-  apply Coprod.le
-  rintro X ⟨n, hn, ⟨e⟩⟩
-  have hshift : t.le (-n) (H⟦n⟧) := t.le_shift 0 n (-n) (by omega) H hH
-  exact (t.le 0).prop_of_iso e.symm (t.le_monotone (by omega) _ hshift)
-
-end RelativeWeakApprox
 
 namespace RelativeWeakApprox.Affine
 
@@ -95,7 +68,7 @@ theorem le_zero_eq_coprod_shiftTail_regularModule :
     have hK (j : I) : Coprod (shiftTail (G) 0)
         (DerivedCategory.Q.obj (K j)) := by
       exact single_regular_mem i hi
-    have hcop := @RelativeWeakApprox.Affine.coprod_Q_coproductComplex
+    have hcop := @RelativeWeakApprox.coprod_Q_coproductComplex
       (ModuleCat.{u} A) _ _ _ I _ _ (shiftTail (G) 0) K hKproj hK
     let cc := colimit.cocone (Discrete.functor R)
     have hcc : IsColimit cc := colimit.isColimit _
@@ -139,8 +112,8 @@ theorem le_zero_eq_coprod_shiftTail_regularModule :
         (ComplexShape.up ℤ) (-(k : ℤ))).mapIso (R.cochainComplexXIso (-(k : ℤ)) k ≪≫ eI)
       exact (Coprod (shiftTail (G) 0)).prop_of_iso
         (DerivedCategory.Q.mapIso e).symm (single_free_mem I (-(k : ℤ)) (by omega))
-    have hR := Affine.coprod_Q_obj_projective_of_isStrictlyLE_zero
-      (shiftTail (G) 0) R.cochainComplex hterm
+    have hR := coprod_Q_obj_projective_of_isStrictlyLE_zero
+      R.cochainComplex (shiftTail (G) 0) hterm
       (fun {_} h => coprod_shiftTail_shift_one (G) h)
     let : IsIso (DerivedCategory.Q.map R.π') := by
       rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
@@ -168,8 +141,8 @@ theorem le_zero_eq_coprod_shiftTail_regularModule :
     let : QuasiIso π := hπ
     let : P.IsStrictlyLE 0 := hP
     let (i : ℤ) : Projective (P.X i) := hproj i
-    have hmem := Affine.coprod_Q_obj_projective_of_isStrictlyLE_zero
-      (shiftTail (G) 0) P
+    have hmem := coprod_Q_obj_projective_of_isStrictlyLE_zero
+      P (shiftTail (G) 0)
       (fun i hi => single_module_mem (P.X i) i hi)
       (fun {_} h => coprod_shiftTail_shift_one (G) h)
     let : IsIso (DerivedCategory.Q.map π) := by
@@ -183,7 +156,7 @@ theorem le_zero_eq_coprod_shiftTail_regularModule :
     obtain ⟨K, hK, ⟨e⟩⟩ := DerivedCategory.exists_iso_Q_obj_of_isLE X 0
     exact (Coprod (shiftTail (G) 0)).prop_of_iso e.symm
       (coprod_Q_obj_of_strictlyLE_zero K)
-  · exact RelativeWeakApprox.coprod_shiftTail_le _ _
+  · exact RelativeWeakApprox.coprod_shiftTail_le _ _ 0
       (singleFunctor_regularModule_mem_le_zero A)
 
 end RelativeWeakApprox.Affine

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.Mates.Basic
 import Mathlib.CategoryTheory.Adjunction.Whiskering
@@ -12,7 +13,7 @@ import FourierMukai.CategoricalPreliminaries.Defs
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §7.1
 (`sec:mates`), for the 2-category of categories: functors between categories in arbitrary
-universes.  The paper states these results in an arbitrary 2-category; in that generality they
+universes.  [GL26] states these results in an arbitrary 2-category; in that generality they
 are in `FourierMukai/CategoricalPreliminaries/Mates/Bicategory.lean` and
 `FourierMukai/CategoricalPreliminaries/Mates/AdjointEquivalenceBicategory.lean`.  The statements of
 this file are the ones used for the base change morphisms of §7.2 and in Appendix B, where the
@@ -47,17 +48,17 @@ categories are not in one universe.
 
 ## Implementation notes
 
-* Mathlib composes functors diagrammatically: the paper's `F'H` is `H ⋙ F'`, `KF` is `F ⋙ K`,
+* Mathlib composes functors diagrammatically: `F'H` of [GL26] is `H ⋙ F'`, `KF` is `F ⋙ K`,
   `HG` is `G ⋙ H` and `G'K` is `K ⋙ G'`.  The associators and unitors of `Cat`, identities in
-  the paper, are written out.
+  [GL26], are written out.
 * "Mates" (Definition 7.3(1)) is `mate adj adj' α = β`, with `mate` from
   `FourierMukai/CategoricalPreliminaries/Mates/Basic.lean` (Mathlib's `mateEquiv`); "conjugates"
   (Definition 7.3(2)) is Mathlib's `conjugateEquiv`.
 * Lemma 7.6 is Mathlib's `iterated_mateEquiv_conjugateEquiv`, and Lemma 7.9 is Mathlib's
   `conjugateEquiv_id` and `conjugateEquiv_comp`.  Mathlib proves the latter from
-  `mateEquiv_vcomp`, the compatibility of mates with the paper's horizontal composition of
-  squares, which is the content of Lemma 7.8 (`RelativeFM.mateEquiv_sqHComp`,
-  `FourierMukai/CategoricalPreliminaries/Mates/Double.lean`) from which the paper deduces Lemma 7.9.
+  `mateEquiv_vcomp`, the compatibility of mates with the horizontal composition of
+  squares of [GL26], which is the content of Lemma 7.8 (`RelativeFM.mateEquiv_sqHComp`,
+  `FourierMukai/CategoricalPreliminaries/Mates/Double.lean`) from which Lemma 7.9 follows.
 
 ## References
 
@@ -94,13 +95,13 @@ def matesHomTop (adj' : F' ⊣ G') : (H ⋙ F' ⟶ F ⋙ K) ≃ (H ⟶ F ⋙ K �
 
 /-- The left bijection of **Lemma 7.2(1)** (`lem:mates_bijection`), in the
 direction `Hom(F'HG, K) ≅ Hom(F'H, KF)`: the Hom-equivalence of the adjunction
-`(G ⋙ -) ⊣ (F ⋙ -)` induced by `adj : F ⊣ G`.  The paper's arrow is its inverse. -/
+`(G ⋙ -) ⊣ (F ⋙ -)` induced by `adj : F ⊣ G`.  The arrow of [GL26] is its inverse. -/
 def matesHomLeft (adj : F ⊣ G) : (G ⋙ H ⋙ F' ⟶ K) ≃ (H ⋙ F' ⟶ F ⋙ K) :=
   (adj.whiskerLeft B).homEquiv (H ⋙ F') K
 
 /-- The right bijection of **Lemma 7.2(1)** (`lem:mates_bijection`), in the
 direction `Hom(HG, G'K) ≅ Hom(H, G'KF)`: the Hom-equivalence of the adjunction
-`(G ⋙ -) ⊣ (F ⋙ -)` induced by `adj : F ⊣ G`.  The paper's arrow is its inverse. -/
+`(G ⋙ -) ⊣ (F ⋙ -)` induced by `adj : F ⊣ G`.  The arrow of [GL26] is its inverse. -/
 def matesHomRight (adj : F ⊣ G) : (G ⋙ H ⟶ K ⋙ G') ≃ (H ⟶ F ⋙ K ⋙ G') :=
   (adj.whiskerLeft E).homEquiv H (K ⋙ G')
 
@@ -160,6 +161,20 @@ theorem counitSquare_iff (adj : F ⊣ G) (adj' : F' ⊣ G')
     Adjunction.homEquiv_counit]
   constructor <;> intro h <;> ext d <;> have := congr_app h d <;> simpa using this
 
+/-- Condition (2) of Lemma 7.4 (`lem:morph_adj`) at objects: the counit square of `α` and `β`
+commutes iff `K(ε_d) ∘ α_{Gd} = ε'_{Kd} ∘ F'(β_d)` for every `d`. -/
+theorem counitSquare_iff_app (adj : F ⊣ G) (adj' : F' ⊣ G')
+    (α : H ⋙ F' ⟶ F ⋙ K) (β : G ⋙ H ⟶ K ⋙ G') :
+    CounitSquare adj adj' α β ↔ ∀ d, α.app (G.obj d) ≫ K.map (adj.counit.app d) =
+      F'.map (β.app d) ≫ adj'.counit.app (K.obj d) := by
+  rw [CounitSquare]
+  constructor
+  · intro h d
+    simpa using congr_app h d
+  · intro h
+    ext d
+    simpa using h d
+
 /-- Condition (3) of Lemma 7.4 says that `α` and `β` have the same image in the
 corner `Hom(H, G'KF)` of the square of Lemma 7.2(1). -/
 theorem unitSquare_iff (adj : F ⊣ G) (adj' : F' ⊣ G')
@@ -206,7 +221,7 @@ theorem unitSquare_iff_homLadder (adj : F ⊣ G) (adj' : F' ⊣ G')
 (1) `α` and `β` are mates; (2) the counit square commutes; (3) the unit square
 commutes; (4) the ladder of Hom-sets commutes for all `c`, `d`.
 
-Stated for the 2-category of categories (in which the paper also has (4)).
+Stated for the 2-category of categories (in which [GL26] also has (4)).
 
 Source statement: Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon HG\to G^\prime K$ be
 $2$-morphisms. Then the following conditions are equivalent: (1) $\alpha$ and $\beta$ are mates. (2)
@@ -276,7 +291,7 @@ with respect to `p'^* ⊣ p'_*`, `p^* ⊣ p_*`, and then the right mate with res
 `q^* ⊣ q_*`, `q'^* ⊣ q'_*`.
 
 Here the three bijections are given as `Equiv`s and their equality is the
-commutativity of the paper's triangle.  Stated for the 2-category of categories;
+commutativity of the triangle.  Stated for the 2-category of categories;
 the proof is Mathlib's `iterated_mateEquiv_conjugateEquiv`. -/
 @[paper GL26 "lem:taking_conjugates_is_taking_mates_twice" "for functors"]
 theorem mateEquiv_trans_mateEquiv (adjp : pUpper ⊣ pLower) (adjp' : p'Upper ⊣ p'Lower)
@@ -348,7 +363,7 @@ variable {C : Type u₁} {D : Type u₂} {E : Type u₃} {B : Type u₄}
 
 /-- **Lemma 7.11(3)** (`lem:when_mate_correspondence_preserves_isos`) for functors: if `H` and
 `K` are equivalences, then `α : F'H ⟶ KF` is an isomorphism if and only if its right mate
-`HG ⟶ G'K` is.  The proof is the paper's: `H` and `K` have left adjoint quasi-inverses; by
+`HG ⟶ G'K` is.  `H` and `K` have left adjoint quasi-inverses; by
 Lemma 7.6 (`mateEquiv_trans_mateEquiv`) for the square of right adjoints `G`, `K`, `H`, `G'`, the
 right mate of `α` is the conjugate of the left mate `α₀ : F'K⁻¹ ⟶ H⁻¹F` of `α` with respect to
 the two adjoint equivalences; conjugation preserves and reflects isomorphisms by (1), and so does

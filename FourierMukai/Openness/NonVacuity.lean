@@ -10,7 +10,6 @@ import FourierMukai.Openness.ConeSupport
 import FourierMukai.Openness.Partners
 import FourierMukai.Openness.RelativelyPerfectFreeQc
 import FourierMukai.Openness.OpenLoci
-import FourierMukai.Openness.LociFromRelativeDualizing
 import FourierMukai.BaseChange.BoundedCoherent.NonVacuity
 
 /-!
@@ -19,34 +18,29 @@ import FourierMukai.BaseChange.BoundedCoherent.NonVacuity
 CLAUDE.md, verification step 5: every hypothesis-carrying notion of `FourierMukai/Openness/` is
 satisfiable.
 
-* **Lemma 12.2** (`fFOrEquivOn_fibreTransform_iff_of_point_eq_of_descent`,
+* **Lemma 12.2** (`fFOrEquivOn_fibreTransform_iff_of_point_eq`,
   `fFOrEquivOn_fibreTransform_iff_of_point_eq_fullyFaithful`): Setup 2.20 is satisfiable
   (`Statements.setup_hypotheses_satisfiable`); the zero kernel lies in `D_qc`, is pseudo-coherent
   and relatively perfect over both factors
   (`fFOrEquivOn_fibreTransform_iff_of_point_eq_nonVacuity`); every point of `|S'|` has a
   representative (`Perfectness.exists_represents`), and two representatives of one point exist
   (`x = y`).
-* **Corollary 12.4** (`preimage_fmLocus_eq_and_preimage_FMLocus_eq_of_representativeIndependence`):
+* **Corollary 12.4** (`preimage_fmLocus_eq_and_preimage_FMLocus_eq`):
   its hypotheses are those of Lemma 12.2 together with
-  a morphism `t : T ⟶ S'` of Noetherian algebraic spaces (an identity); its premise
-  `Statements.FibreRepresentativeIndependenceStatement` is Lemma 12.2.
+  a morphism `t : T ⟶ S'` of Noetherian algebraic spaces (an identity).
 * **Corollary 12.5** (`fFOrEquivOn_dbCoh_baseChange_and_surjective_descent`): the same hypotheses;
   `ffLocus` is `fm`/`FM`
   (`ffLocus_false`, `ffLocus_true`); a surjective `t` exists (an identity,
-  `descent_dbCoh_quasiAffine_faithfullyFlat_nonVacuity`).  Its premises are Proposition 10.12,
-  Theorem 10.13,
-  Corollary 12.4 and (for equivalences) Corollary 9.4.
+  `descent_dbCoh_quasiAffine_faithfullyFlat_nonVacuity`).
 * **Theorem 12.9, Theorem 1.2**
   (`isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq`,
-  `isOpen_FMLocus_and_preimage_FMLocus_eq_of_relPerfCase`,
-  `isOpen_FMLocus_fmLocus_and_preimage_eq_of_isOpen_of_preimage_eq`): Setup 2.20 is satisfiable and
+  `isOpen_FMLocus_and_preimage_FMLocus_eq`,
+  `isOpen_FMLocus_fmLocus_and_preimage_eq`): Setup 2.20 is satisfiable and
   the zero kernel lies in `D^b_coh` and in `D^-_coh`
   (`Dbcoh.nonVacuity_fibreTransform_preserves_dbCoh_and_perf`); the open subspace
-  `Locus.openSubspace W hW` is defined for every open `W ⊆ |S'|` (e.g. `W = |S'|`).  The premises
-  `Statements.FibreRepresentativeIndependenceStatement`, `Statements.FMLociIsOpenStatement`,
-  `Statements.FMLociBaseChangeStatement` are GL26 Lemma 12.2, Theorem 12.3, Corollary 12.4.
+  `Locus.openSubspace W hW` is defined for every open `W ⊆ |S'|` (e.g. `W = |S'|`).
 * **Remark 2.7, the case of `D_qc`** (`isRelPerfOver_of_isEquivalenceOn_dqc`,
-  `isPseudoCoherent_push_of_isProper`, `ProperPushforwardMinusCohInput`): proper morphisms exist
+  `isPseudoCoherent_push_of_isProper`): proper morphisms exist
   (identities), the zero kernel lies in `D^-_coh`
   (`Dbcoh.nonVacuity_fibreTransform_preserves_dbCoh_and_perf`), and "`Φ_K` induces an equivalence on
   `D_qc`" is satisfiable for a functor (`Statements.isEquivalenceOn_id`); no kernel inducing an
@@ -72,18 +66,10 @@ satisfiable.
   (`DbCoh_of_isZero`); compact generators of `D_qc(Y_i)` exist
   (`BoxGeneration.exists_isCompactGeneratorQc`); a quasi-affine `t` from a Noetherian `T` exists (an
   identity, or a representative `Spec k ⟶ S'`: `Points.Representative.isQuasiAffineHom_hom`,
-  `Dbcoh.isNoetherianSpace_space`).  The premises are GL26 Lemma 9.2 and Corollary 9.4; GL26
-  Lemmas 2.9, 3.2, 4.4 and Propositions 3.12, 6.2 are used by name.
-* **Lemma 12.2, Theorem 12.9, Theorem 1.2 from Lemma 9.2**
-  (`fFOrEquivOn_fibreTransform_iff_of_point_eq_of_relativeDualBaseChange`,
-  `isOpen_FMLocus_and_preimage_FMLocus_eq_of_relativeDualBaseChange`,
-  `isOpen_FMLocus_fmLocus_and_preimage_eq_of_relativeDualBaseChange`): compositions of the results
-  above;
-  their hypotheses are tagged AxiomMath inputs and GL26 statements, and the conclusions are the
-  statements of `FourierMukai/Statements/Main.lean`, whose hypotheses are satisfiable as recorded in
-  the preceding items.
-* **Proposition 10.11 (1)** (`DescentAscent.DescentDbCohQuasiAffineFaithfullyFlatStatement`, a
-  premise): an identity
+  `Dbcoh.isNoetherianSpace_space`).  GL26 Lemmas 2.9, 3.2, 4.4, 9.2, Corollary 9.4 and
+  Propositions 3.12, 6.2 are used by name.
+* **Proposition 10.11 (1)** (`DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat`):
+  an identity
   morphism is quasi-affine, flat and surjective
   (`descent_dbCoh_quasiAffine_faithfullyFlat_nonVacuity`), so its
   hypotheses on `t` are satisfiable; the hypotheses on `K` are those of Lemma 12.2.

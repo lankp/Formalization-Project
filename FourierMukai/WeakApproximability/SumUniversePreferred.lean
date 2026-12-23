@@ -23,6 +23,7 @@ applies to AxiomMath's `D(𝒪_X)` (morphisms in `Type (u + 1)`, direct sums ove
 * `inPreferredClass_iff`: at `w = v` it is `RelativeFM.Spaces.AppendixA.InPreferredClass`.
 * `inPreferredClass_transport`: membership is invariant under triangulated equivalences, across
   Hom universes (the `t`-structure is transported by `transportTStructure`).
+* `inPreferredClass_transport_symm`: the same along the inverse equivalence.
 
 ## Assumptions
 
@@ -103,6 +104,17 @@ theorem inPreferredClass_transport {t : TStructure C} (h : InPreferredClass.{w} 
   apply propext
   rw [coprod_shiftTail_transport e G 0 Y]
   exact Iff.of_eq (congrFun htG (e.inverse.obj Y))
+
+/-- The preferred class passes back along a triangulated equivalence `e : C ≌ D`. -/
+theorem inPreferredClass_transport_symm {t : TStructure D} (h : InPreferredClass.{w} t) :
+    InPreferredClass.{w} (transportTStructure e.symm t) := by
+  let : e.symm.functor.CommShift ℤ := inferInstanceAs (e.inverse.CommShift ℤ)
+  let : e.symm.inverse.CommShift ℤ := inferInstanceAs (e.functor.CommShift ℤ)
+  have : e.inverse.Additive := e.toAdjunction.right_adjoint_additive
+  have : e.symm.functor.Additive := inferInstanceAs e.inverse.Additive
+  have : e.symm.functor.IsTriangulated := inferInstanceAs e.inverse.IsTriangulated
+  have : e.symm.inverse.IsTriangulated := inferInstanceAs e.functor.IsTriangulated
+  exact inPreferredClass_transport e.symm h
 
 end RelativeWeakApprox.SumUniverse
 

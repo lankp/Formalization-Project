@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Invariance.BoundedBelow
 import FourierMukai.Examples.EllipticFibration.Coherence
+import FourierMukai.Invariance.FieldDual
 import FourierMukai.BaseChange.Properness.CoherentTestObjects
 
 /-!
@@ -43,21 +44,11 @@ in `D^b_coh(X)` and `Hom(Li^*E, 𝒪[n]) = Hom(E, Ri_*𝒪[n]) = 0` for `n ≫ 0
 * `Li^*E` is bounded above because `E` is (`Li^*` is right `t`-exact, AxiomMath's
   `isLE_smallEtaleDerivedModulePullback_obj`);
 * `Li^*E` is bounded below because `H^{-n}(Li^*E) = 0` for `n ≫ 0`: over a field,
-  `Hom(N, 𝒪[n])` is the dual of `H^{-n}(N)` (`FieldDualStatement`).
+  `Hom(N, 𝒪[n])` is the dual of `H^{-n}(N)` (`isZero_homology_of_forall_hom_unitD_shift_eq_zero`,
+  `FourierMukai/Invariance/FieldDual.lean`).
 
 So Proposition 3.12 is applied to a bounded pseudo-coherent object whose derived fibres at closed
 points have been shown bounded on both sides first.
-
-## The premise `FieldDualStatement`
-
-For `N ∈ D_qc(Spec k)`, `k` a field, and `n ∈ ℤ`: if `Hom(N, 𝒪_{Spec k}[n]) = 0` then
-`H^{-n}(N) = 0`.  Under `D_qc(Spec k) ≃ D(k)` (Stacks 06Z0), `Hom(N, k[n])` is the `k`-linear dual
-of `H^{-n}(N)`, and a vector space with zero dual is zero.  It is **not proved in
-`FourierMukaiSpaces`**: AxiomMath's equivalence `D(R) ≃ D_QCoh(𝒪_{Spec R})` for an affine algebraic
-space (`AlgebraicGeometry.Space.representedAffineDerivedEquivalence`,
-`Spaces/AffineQuasicoherentDerivedEquivalence.lean`) lies outside the import closure of
-`FourierMukaiSpaces` (its closure contains `MilnorPatching.Relative`).  It is a premise of
-`perf_of_homologicallyFinite` and of (3) ⇒ (4), to be discharged in `FourierMukaiFull`.
 
 ## Relation to GL26
 
@@ -69,7 +60,8 @@ Proposition 3.12 and Lemma 3.1, Stacks 09M8 and 09MB, and the closed-point step 
 
 ## Assumptions
 
-Premise: `FieldDualStatement` (above).  The closed-point step of GL26 Theorem 1.3
+Duality over a field (`isZero_homology_of_forall_hom_unitD_shift_eq_zero`).  The closed-point step
+of GL26 Theorem 1.3
 (`Properness.exists_representative_isPseudoCoherent_push_unitD`) and GL26 Proposition 3.12,
 closed-point variant (`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`), are used directly.
 Tagged AxiomMath inputs:
@@ -99,22 +91,11 @@ attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafi
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-/-- **Duality over a field** (statement only, module docstring): for a representative
-`x : Spec k ⟶ X`, `N ∈ D_qc(Spec k)` and `n ∈ ℤ`, if every morphism `N ⟶ 𝒪_{Spec k}[n]` is zero
-then `H^{-n}(N) = 0`.  Under `D_qc(Spec k) ≃ D(k)` (Stacks 06Z0), `Hom(N, k[n])` is the `k`-linear
-dual of `H^{-n}(N)`. -/
-def FieldDualStatement (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) : Prop :=
-  ∀ {X : AlgebraicSpaces B S hS} (x : Representative X) (N : D B S hS x.space),
-    Dqc x.space N → ∀ n : ℤ, (∀ g : N ⟶ (unitD x.space)⟦n⟧, g = 0) →
-      IsZero ((DerivedCategory.homologyFunctor
-        (Space.Modules.{u, u} B S hS x.space.1 x.space.2) (-n)).obj N)
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Noetherian
 
 variable
-  (hF : FieldDualStatement B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
 
 variable [(Dqc X).IsTriangulated]
@@ -148,13 +129,12 @@ theorem homologicallyFinite_of_perf (hXqc : IsQuasiCompactSpace B S hS X.1)
     exact (shiftFunctor _ (-t)).map_injective (by rw [hg', Functor.map_zero])
   exact h₁ g
 
-include hF in
 /-- **A homologically finite object of `D^b_coh(X)` is perfect**, for `X` Noetherian: if
 `E ∈ D^b_coh(X)` and for every `F ∈ D^b_coh(X)`, `Hom(E, F[n]) = 0` for `n ≫ 0`, then `E` is
 perfect.  GL26 Proposition 3.12, (7) ⇒ (1), for `E` bounded and pseudo-coherent: at a closed point
 with representative `i` such that `Ri_*𝒪 ∈ D^b_coh(X)`, the derived fibre `Li^*E` is bounded above
 because `E` is, and bounded below by the vanishing of `Hom(Li^*E, 𝒪[n]) = Hom(E, Ri_*𝒪[n])` for
-`n ≫ 0` and duality over the field (`FieldDualStatement`). -/
+`n ≫ 0` and duality over the field (`isZero_homology_of_forall_hom_unitD_shift_eq_zero`). -/
 theorem perf_of_homologicallyFinite (hX : IsNoetherianSpace hZ X) (E : (Dqc X).FullSubcategory)
     (hE : DbCoh X E.obj)
     (h : homologicallyFinite (fun F : (Dqc X).FullSubcategory => DbCoh X F.obj) E) :
@@ -205,7 +185,7 @@ theorem perf_of_homologicallyFinite (hX : IsNoetherianSpace hZ X) (E : (Dqc X).F
     isLE_smallEtaleDerivedModulePullback_obj x.hom E.obj b hb
   have hge : ((pull x.hom).obj E.obj).IsGE (i + 1) :=
     (DerivedCategory.isGE_iff _ (i + 1)).2 fun j hj => by
-      have := hF x _ hq (-j) (hpull (-j) (by omega))
+      have := isZero_homology_of_forall_hom_unitD_shift_eq_zero x _ hq (-j) (hpull (-j) (by omega))
       rwa [neg_neg] at this
   exact (Perfectness.dbqc_iff _).2 ⟨⟨i + 1, b, hge, hle⟩, hq⟩
 
@@ -214,13 +194,11 @@ end Noetherian
 section Equivalence
 
 variable
-  (hF : FieldDualStatement B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : AlgebraicSpaces B S hS}
   [(Dqc Y₁).IsTriangulated] [(Dqc Y₂).IsTriangulated]
   (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.CommShift ℤ]
   [Φ.PreservesZeroMorphisms]
 
-include hF in
 /-- **Remark 2.6, (3) ⇒ (4)** (`rmk:equivalences_induced`): for Noetherian algebraic spaces
 `Y₁`, `Y₂` and `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` commuting with shifts, if `Φ` restricts to an equivalence
 `D^b_coh(Y₁) ⟶ D^b_coh(Y₂)`, then it restricts to an equivalence `Perf(Y₁) ⟶ Perf(Y₂)`.  As in
@@ -245,7 +223,7 @@ theorem isEquivalenceOn_perf_of_dbCoh (hY₁ : IsNoetherianSpace hZ Y₁)
     fun {X} _ hX => funext fun A => propext
       ⟨fun hA => ⟨Perfectness.perf_le_dbCoh hX.1 _ hA,
         homologicallyFinite_of_perf hZ hX.1 hX.2.1 A hA⟩,
-      fun hA => perf_of_homologicallyFinite hF hZ hX A hA.1 hA.2⟩
+      fun hA => perf_of_homologicallyFinite hZ hX A hA.1 hA.2⟩
   rw [e hY₁, e hY₂]
   exact key
 

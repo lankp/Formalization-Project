@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import FourierMukai.BaseChange.Properness.Coaisle
 import FourierMukai.BaseChange.Properness.PerfectnessCoincide
 import FourierMukai.AlgebraicSpace.NonVacuity
+import FourierMukai.Statements.Discharge
 import FourierMukai.Statements.NonVacuity
 
 /-!
@@ -47,24 +48,21 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 `f` proper, `E` pseudo-coherent, in `D^-_coh(Y)`, and `f`-perfect. -/
 theorem isQuasiPerfect_of_isRelativelyPerfect_nonVacuity (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS
     : B.Contains S)
-    (h06LT : Tag06LTInput B S hS) (hqc : IsQuasiCompactOfIsIsoInput B S hS)
-    (huc : UniversallyClosedOfIsIsoInput B S hS) (hqs : Statements.AffineQuasiSeparatedInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
     IsNoetherianSpace hZ (baseSpace B S hS) ∧ IsProperHom (𝟙 (baseSpace B S hS)) ∧
       IsPseudoCoherent (baseSpace B S hS) 0 ∧ DminusCoh (baseSpace B S hS) 0 ∧
       IsRelativelyPerfect (𝟙 (baseSpace B S hS)) 0 ∧ IsQuasiPerfect (𝟙 (baseSpace B S hS)) 0 :=
-  ⟨isNoetherianSpace_baseSpace B S hS hqs hZ, isProperHom_id B S hS h06LT hqc huc _,
+  ⟨isNoetherianSpace_baseSpace B S hS (SpacesVerified.affineQuasiSeparated B S hS) hZ,
+    isProperHom_id _,
     IsPseudoCoherent_of_isZero (isZero_zero _), DminusCoh_of_isZero (isZero_zero _),
     isRelativelyPerfect_of_isZero _ (isZero_zero _), isQuasiPerfect_of_isZero _ (isZero_zero _)⟩
 
 /-- The witness of `isQuasiPerfect_of_isRelativelyPerfect_nonVacuity` over the spectrum of a field
 `k` (lying in the site). -/
 example (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of k)))
-    (h06LT : Tag06LTInput B _ hk) (hqc : IsQuasiCompactOfIsIsoInput B _ hk)
-    (huc : UniversallyClosedOfIsIsoInput B _ hk) (hqs : Statements.AffineQuasiSeparatedInput B _ hk)
     (hZ : B.Contains (⊤_ Scheme.{u})) :
     IsNoetherianSpace hZ (baseSpace B _ hk) ∧ IsProperHom (𝟙 (baseSpace B _ hk)) :=
-  let h := isQuasiPerfect_of_isRelativelyPerfect_nonVacuity B _ hk h06LT hqc huc hqs hZ
+  let h := isQuasiPerfect_of_isRelativelyPerfect_nonVacuity B _ hk hZ
   ⟨h.1, h.2.1⟩
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}

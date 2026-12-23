@@ -18,8 +18,8 @@ orchestrator then shrinks the baseline with `--update` (AGENTS.md, hard rule 4).
   linter's name, or a short name of the message.  Without `--log` these are not compared.  A file that no log mentions keeps its
   baseline, since its library was not built, unless the file is gone;
 * `root-import`: a module of `FourierMukai/` that no root file imports, or that several do;
-* `layer`: an import against "Architecture" in AGENTS.md (a library module importing a test
-  module, or a root other than that of a lower tier; a module importing one of a higher tier; a module of the first tier importing
+* `layer`: an import against "Architecture" in AGENTS.md (a library module importing a root file or
+  a test module; a module importing one of a higher tier; a module of the first tier importing
   AxiomMath; a module of the second tier importing an AxiomMath module that
   `scripts/axiommath/spaces-imports.txt` does not list), or a top-level entry of the repository
   that the table `TOP` below does not know.
@@ -123,9 +123,9 @@ def source_findings(files):
                 ok = tier[i] <= tier[m]
             elif head in AXIOMMATH:
                 ok = tier[m] == 2 or (tier[m] == 1 and i in listed)
-            elif i in ROOTS:  # the root of a lower tier
-                ok = ROOTS.index(i) < tier[m]
-            else:  # a test module, the comparator's statements, examples, or unknown
+            else:  # a root file (each module names the modules it uses, so that a new module
+                # rebuilds only what depends on it), a test module, the comparator's statements,
+                # examples, or unknown
                 ok = False
             if not ok:
                 found['layer', f] += 1

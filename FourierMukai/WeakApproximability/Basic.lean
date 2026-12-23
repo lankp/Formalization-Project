@@ -119,6 +119,17 @@ lemma of_sigma {ι : Type v} (f : ι → C) [HasCoproduct f]
   let pres : ColimitPresentation (Discrete ι) (∐ f) := .colimit (Discrete.functor f)
   exact .of_colimitPresentation pres (fun j => hf j.as)
 
+/-- A zero object lies in `Coprod P`: it is an empty coproduct. -/
+lemma of_isZero {X : C} (hX : IsZero X) : Coprod P X :=
+  .of_colimitPresentation (J := PEmpty)
+    { diag := Discrete.functor PEmpty.elim
+      ι := { app := fun j ↦ j.as.elim, naturality := fun j ↦ j.as.elim }
+      isColimit :=
+        { desc := fun c ↦ hX.to_ c.pt
+          fac := fun _ j ↦ j.as.elim
+          uniq := fun _ _ _ ↦ hX.eq_of_src _ _ } }
+    fun j ↦ j.as.elim
+
 end Coprod
 
 /-- The `Type`-valued counterpart: the functor `Hom(H, -)` preserves `Type v`-small

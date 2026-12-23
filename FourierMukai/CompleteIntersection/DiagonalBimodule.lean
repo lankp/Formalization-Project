@@ -3,6 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.ForMathlib.RingTheory.TensorProduct.DiagonalIdeal
 import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
 import Mathlib.RingTheory.TensorProduct.Maps
@@ -34,9 +35,10 @@ keeps the left action.
 
 With `ι₁, ι₂ : R → R ⊗[k] R` the two inclusions, `P ⊗ᴸ_R M` is defined as the restriction along
 `ι₁` of `P ⊗ᴸ_{R ⊗[k] R} Lι₂^* M`.  On `Spec R` this is the integral transform
-$\mathbf R(\pi_1)_*(P \otimes^{\mathbf L} \mathbf L(\pi_2)^* M)$ of [Lan26l, Notation 4.1]; when
-`R` is flat over `k` it is the derived tensor product over the right action of `R` on `P`.  The
-derived tensor product and the derived extension of scalars are AxiomMath's
+$\mathbf R(\pi_1)_*(P \otimes^{\mathbf L} \mathbf L(\pi_2)^* M)$ of [Lan26l, Notation 4.1].  It
+is the derived functor of the tensor product `P ⊗_R M` over the right action of `R` on `P`, computed
+by K-flat complexes `M`: `isIso_bimoduleTensorToRightTensor_app_app`.  The derived tensor product
+and the derived extension of scalars are AxiomMath's
 (`CochainComplex.DerivedTensor.canonicalDerivedTensorProductFunctor`, Stacks 0BYI, and
 `CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars`, Stacks 06Y5).
 
@@ -83,6 +85,37 @@ lemma diagonalModuleEquiv_symm_mul (x : R ⊗[k] R) (r : R) :
       x • (diagonalModuleEquiv k R).symm r :=
   rfl
 
+section Map
+
+variable {k} {A B : Type u} [CommRing A] [CommRing B] [Algebra k A] [Algebra k B] (g : A →ₐ[k] B)
+
+lemma diagonalModuleEquiv_symm_map_smul (x : A ⊗[k] A) (a : diagonalModule k A) :
+    (diagonalModuleEquiv k B).symm (g (diagonalModuleEquiv k A (x • a))) =
+      Algebra.TensorProduct.map g g x •
+        (diagonalModuleEquiv k B).symm (g (diagonalModuleEquiv k A a)) := by
+  rw [diagonalModuleEquiv_smul, map_mul, ← Algebra.TensorProduct.lmul'_map,
+    diagonalModuleEquiv_symm_mul]
+
+/-- A homomorphism `g : A → B` of `k`-algebras, as a morphism of `A ⊗[k] A`-modules from the
+diagonal bimodule `A` to the diagonal bimodule `B`. -/
+def diagonalModuleMap :
+    diagonalModule k A ⟶
+      (ModuleCat.restrictScalars.{u, u, u} (Algebra.TensorProduct.map g g).toRingHom).obj
+        (diagonalModule k B) :=
+  ModuleCat.ofHom (X := diagonalModule k A)
+    (Y := (ModuleCat.restrictScalars.{u, u, u} (Algebra.TensorProduct.map g g).toRingHom).obj
+      (diagonalModule k B))
+    { toFun := fun a ↦ (diagonalModuleEquiv k B).symm (g (diagonalModuleEquiv k A a))
+      map_add' := map_add (((diagonalModuleEquiv k B).symm.toAddMonoidHom.comp
+        g.toRingHom.toAddMonoidHom).comp (diagonalModuleEquiv k A).toAddMonoidHom)
+      map_smul' := diagonalModuleEquiv_symm_map_smul g }
+
+lemma diagonalModuleMap_apply (a : diagonalModule k A) :
+    diagonalModuleMap g a = (diagonalModuleEquiv k B).symm (g (diagonalModuleEquiv k A a)) :=
+  rfl
+
+end Map
+
 /-- An `R`-module, seen as a module over `R ⊗[k] R` through the multiplication `R ⊗[k] R → R`,
 in degree `0` of the derived category `D(R ⊗[k] R)`. -/
 def diagonalRestrict : ModuleCat.{u} R ⥤ DerivedCategory (ModuleCat.{u} (R ⊗[k] R)) :=
@@ -95,6 +128,11 @@ def diagonal : DerivedCategory (ModuleCat.{u} (R ⊗[k] R)) :=
 
 lemma diagonalRestrict_obj_of :
     (diagonalRestrict k R).obj (ModuleCat.of R R) = diagonal k R :=
+  rfl
+
+lemma diagonalRestrict_map {M N : ModuleCat.{u} R} (f : M ⟶ N) :
+    (diagonalRestrict k R).map f = (DerivedCategory.singleFunctor _ 0).map
+      ((ModuleCat.restrictScalars (Algebra.TensorProduct.lmul' k (S := R)).toRingHom).map f) :=
   rfl
 
 /-- The functor `(P, M) ↦ P ⊗ᴸ_{R ⊗[k] R} Lι₂^* M` from `D(R ⊗[k] R) × D(R)` to `D(R ⊗[k] R)`:

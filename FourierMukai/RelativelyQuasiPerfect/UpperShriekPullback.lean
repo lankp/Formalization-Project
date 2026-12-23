@@ -22,8 +22,8 @@ natural in `G` and `B`, is an isomorphism (`isIso_tensorComparisonQcNatTrans_of_
 
 ## Proof
 
-The canonical morphism is `tensorComparisonQc` (`Prop512Perfect.lean`); it is natural in `B`
-(`tensorComparisonQcNatTrans`) and in `G` (`tensorComparisonQc_naturality_left`), and it is
+The canonical morphism is `tensorComparisonQc` (`UpperShriekPullbackPerfect.lean`); it is natural
+in `B` (`tensorComparisonQcNatTrans`) and in `G` (`tensorComparisonQc_naturality_left`), and it is
 invertible for `B` perfect (`isIso_tensorComparisonQc_of_perf`).  This file does the passage to all
 `B`: both sides are triangulated functors of `B` (AxiomMath's exactness of `⊗^L`, `Lf^*` and `Rf_*`;
 `𝐑𝓗om(E, f^×(-))` is the right adjoint of the triangulated `Rf_*(- ⊗^L E)`, Mathlib's

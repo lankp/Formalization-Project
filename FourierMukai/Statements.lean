@@ -3,52 +3,55 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Statements.Notions
-import FourierMukai.Statements.Main
 import FourierMukai.Statements.Inputs
 
 /-!
-# GL26's headline results stated over algebraic spaces
+# GL26's headline results over algebraic spaces
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), current
-manuscript.  The headline results are stated as `Prop`s over the algebraic-space layer
-(`Spaces/`, on AxiomMath/Stacks' definitions), with the paper's hypotheses, in namespace
-`RelativeFM.Spaces.Statements`.  They are *targets*: nothing here proves them.
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26).  The headline
+results are theorems over the algebraic-space layer (`FourierMukai/AlgebraicSpace/`, on
+AxiomMath/Stacks' definitions), each in the file of its subject; this module gathers their
+vocabulary and lists them.
 
 * `FourierMukai/Statements/Notions.lean`: the vocabulary (Noetherian, proper, flat, finite type,
   quasi-affine; `|X|`, closed points, representatives; the cube of Setup 2.20, `L(t')^*K`,
   `Φ_{L(t')^*K}`; "fully faithful / an equivalence on `D_qc`, `D^b_coh`"; `fm(K)`, `FM(K)`).
-* `FourierMukai/Statements/Main.lean`: the statements.
 * `FourierMukai/Statements/Inputs.lean`, `FourierMukai/Statements/NonVacuity.lean`: non-vacuity of
-  every hypothesis (CLAUDE.md step 5), with five tagged AxiomMath inputs used only there.
+  every hypothesis, with tagged AxiomMath inputs used only there.
 
-Each statement takes the base `(B, S, hS)` explicitly and `hZ : B.Contains (⊤_ Scheme)` (needed
-by AxiomMath's notion of Noetherian algebraic space; always satisfied, AxiomMath's
-`BigFppfSite.contains_terminal`).  GL26's base algebraic space is `S'`.
+## The results
 
-## The statements
+* Theorem 1.2 (`thm:fm_locus`): `Openness.isOpen_FMLocus_fmLocus_and_preimage_eq`
+* Theorem 1.3 (`thm:stacky_all_coincide`): `Properness.isRelativelyPerfect_tfae`
+* Theorem 1.6 (`introthm:descent_ascent`): `DescentAscent.tfae_descentAscent_closedFibres`
+* Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`):
+  `Elliptic.isEquivalenceOn_transformOver_idealSheaf`
+* Corollary 6.18 (`cor:noetherian_base_change_for_relative_perfectness`):
+  `Dbcoh.isRelPerfOver_baseChangeKernel_of_isNoetherianSpace`
+* Theorem 10.13 (`thm:descent_ascent`): `DescentAscent.tfae_descentAscent`
+* Lemma 12.2 (`lem:independence_for_rep_with_ff_or_eq`):
+  `Openness.fFOrEquivOn_fibreTransform_iff_of_point_eq`
+* Theorem 12.3 (`thm:openness_for_equivalence_fullfaithful_dbcoh`):
+  `Openness.isOpen_FMLocus_and_isOpen_fmLocus`
+* Corollary 12.4 (`cor:deform`): `Openness.preimage_fmLocus_eq_and_preimage_FMLocus_eq`
+* Theorem 12.9 (`thm:fm_locus_weak_approx`): `Openness.isOpen_FMLocus_and_preimage_FMLocus_eq`
 
-* Theorem 1.2 (= Thm 12.9; `fm` clause = Thm 12.3 + Cor 12.4) — TeX label: `thm:fm_locus`; Lean
-  name: `FMLociIsOpenAndBaseChangeStatement`
-* Theorem 12.9 — TeX label: `thm:fm_locus_weak_approx`; Lean name:
-  `FMLocusIsOpenAndBaseChangeStatement`
-* Corollary 12.4 — TeX label: `cor:deform`; Lean name: `FMLociBaseChangeStatement`
-* Theorem 1.3 (= Props 6.2 + 6.8) — TeX label: `thm:stacky_all_coincide`; Lean name:
-  `IsRelativelyPerfectTFAEStatement`
-* Theorem 1.6 — TeX label: `introthm:descent_ascent`; Lean name:
-  `DescentAscentClosedFibresTFAEStatement`
-* Theorem 10.13 — TeX label: `thm:descent_ascent`; Lean name: `DescentAscentTFAEStatement`
-* Corollary 6.18 — TeX label: `cor:noetherian_base_change_for_relative_perfectness`; Lean name:
-  `IsRelPerfOverBaseChangeKernelStatement`
-* Lemma 12.2 — TeX label: `lem:independence_for_rep_with_ff_or_eq`; Lean name:
-  `FibreRepresentativeIndependenceStatement`
-* Theorem 12.3 — TeX label: `thm:openness_for_equivalence_fullfaithful_dbcoh`; Lean name:
-  `FMLociIsOpenStatement`
-* Theorem 1.7 (= Prop 11.4) — TeX label: `thm:elliptic_fibration_autoequivalence`; Lean name:
-  `EllipticFibrationAutoequivalenceStatement`
-  (`FourierMukai/Examples/EllipticFibration/AutoequivalenceStatement.lean`)
+## Common conventions
 
-Hypotheses and conclusions are those of the manuscript, read through the conventions of
-`Notions.lean` (AxiomMath's model of `|X|` and of its representatives; "on `D_qc`" and "on
-`D^b_coh`" as restriction to full subcategories; Setup 2.20's unused `T` dropped where a result does
-not mention it).  Each statement's docstring repeats its reading.
+* GL26's base algebraic space is `S'`, an object of `AlgebraicSpaces B S hS`; `Y₁ ×_{S'} Y₂` is
+  `pullback f₁ f₂`; `K ∈ D(Y₁ ×_{S'} Y₂)`.
+* **Setup 2.20** (`setup:fm_cube_pullback`): `t : T ⟶ S'` a morphism of Noetherian algebraic
+  spaces and `f_i : Y_i ⟶ S'` proper and flat.  A statement that does not mention `T` takes
+  only `S'` Noetherian (the existence of some Noetherian `T ⟶ S'` is automatic, `T = S'`).
+* "relatively perfect over `Y_i`": `IsRelativelyPerfect` (Definition 4.1) for the projection
+  onto `Y_i`.  GL26's Definition 4.1 includes `K ∈ D_qc`; the statements also state `Dqc K`
+  explicitly where the paper writes `K ∈ D_qc(Y₁ ×_S Y₂)`.
+* "pseudocoherent": `IsPseudoCoherent` (Stacks 08FT); `D^b_coh`: `DbCoh`.
+* A "resp." statement is stated once for `equiv : Bool` (`FFOrEquivOn`): `false` reads
+  "fully faithful", `true` reads "an equivalence".
+* The Noetherian hypotheses take `hZ : B.Contains (⊤_ Scheme)` (see `Notions.lean`; always
+  satisfied, AxiomMath's `BigFppfSite.contains_terminal`).
+* Hypotheses and conclusions are read through the conventions of `Notions.lean` (AxiomMath's model
+  of `|X|` and of its representatives; "on `D_qc`" and "on `D^b_coh`" as restriction to full
+  subcategories).
 -/

@@ -41,8 +41,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   adjoints are unique up to isomorphism and `D^b_coh` is closed under isomorphisms, so this is
   GL26's statement about the right adjoint `Φ_{K^r}` of Proposition 9.3 (1); the form for
   `Φ_{K^r}` and the adjunction on `D^b_coh` are
-  `SpacesVerified.BaseChangeAdjoints.dbCoh_obj_of_rightAdjointKernel` and
-  `SpacesVerified.BaseChangeAdjoints.exists_adjunction_dbCoh_rightAdjointKernel`.
+  `Spaces.BaseChangeAdjoints.dbCoh_obj_of_rightAdjointKernel` and
+  `Spaces.BaseChangeAdjoints.exists_adjunction_dbCoh_rightAdjointKernel`.
 * Helpers used here and by Lemma 10.9: `D^b_coh` is closed under isomorphisms and lies in `D_qc`;
   the projections of `Y₁ ×_S Y₂` are quasi-compact quasi-separated morphisms of qcqs spaces.
 
@@ -73,8 +73,8 @@ coherator `adjZ` of `Y₁ ×_S Y₂` (Lemma 2.11).
 
 ## Inputs
 
-The helpers use none.  `dbCoh_qcHom_upperTimes_structure`: the premise `h0GFI`
-(`QuasiPerfect.Tag0GFIInput`), those of Lemmas 2.22, 5.3 (2), Proposition 6.2, Stacks 08IK,
+The helpers use none.  `dbCoh_qcHom_upperTimes_structure`: those of Lemmas 2.22, 5.3 (2)
+(with Stacks 0GFI), Proposition 6.2, Stacks 08IK,
 `AlgebraicGeometry.Space.isNoetherian_of_isProper`, `Stacks.SheafOfModules.isCoherentOnSite_of_iso`
 and `Stacks.SheafOfModules.isCoherentOnSite_zero`.  `dbCoh_obj_of_adjunction_transformOver`:
 moreover those of Proposition 5.12
@@ -135,10 +135,6 @@ theorem isNoethSepFpHom_of_isProperHom (hZ : B.Contains (⊤_ Scheme.{u}))
   ⟨hY, hX, hf.1, isFinitePresentation_of_isFiniteType B S hS Y.2 X.2 f.hom hX.2.2 hf.2.1
     (isQuasiSeparated_of_isSeparated B S hS hf.1)⟩
 
-variable
-  (h0GFI : QuasiPerfect.Tag0GFIInput B S hS)
-
-include h0GFI in
 /-- **The relative dual of a relatively perfect pseudo-coherent object is in `D^b_coh`** (GL26,
 proofs of Propositions 9.3 and 9.6: "follows from Lemmas 5.15 and 5.3"): for `p : W ⟶ X` proper
 between Noetherian algebraic spaces and `E ∈ D_qc(W)` pseudo-coherent and `p`-perfect,
@@ -173,7 +169,7 @@ theorem dbCoh_qcHom_upperTimes_structure
         (dminusCoh_of_isPseudoCoherent hZ hW E.property hEpc)).1.1 hErp
   -- `R𝓗om(E, p^×𝒪) ∈ D^b_coh` (Lemma 5.3 (2), (3))
   have hDb : Dbqc _ (sheafHomObj E.obj ω.obj) :=
-    QuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc h0GFI p hp hX.1 hqp hEpc
+    QuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc p hp hX.1 hqp hEpc
   have hDpc : IsPseudoCoherent _ (sheafHomObj E.obj ω.obj) :=
     SpacesVerified.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc p hp hX.1 hqp hEpc hW
       hω.2
@@ -187,7 +183,6 @@ theorem dbCoh_qcHom_upperTimes_structure
 set_option maxHeartbeats 800000 in
 -- Elaborating this proof (large instance terms) exceeds the default limits.
 set_option maxRecDepth 8000 in
-include h0GFI in
 /-- **Corollary 9.4** (`cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`), for
 every right adjoint of `Φ_K`.  Let `S'` be a Noetherian algebraic space, `f_i : Y_i ⟶ S'` proper
 morphisms and `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over `Y₂`.  For every
@@ -198,11 +193,21 @@ Holds without flatness of the `f_i` and without relative perfectness of `K` over
 printed statement. Right adjoints are unique up to isomorphism and `D^b_coh` is closed under
 isomorphisms, so this is GL26's statement about the right adjoint `Φ_{K^r}` of Proposition 9.3 (1)
 without naming the kernel `K^r` (the form for `Φ_{K^r}` is
-`SpacesVerified.BaseChangeAdjoints.dbCoh_obj_of_rightAdjointKernel`). Proof (module docstring):
-Proposition 5.12 identifies `R` with `A ↦ R(f'₂)_*(K^r ⊗^L L(f'₁)^*A)`; `K^r` is
+`Spaces.BaseChangeAdjoints.dbCoh_obj_of_rightAdjointKernel`). Proof (module
+docstring): Proposition 5.12 identifies `R` with `A ↦ R(f'₂)_*(K^r ⊗^L L(f'₁)^*A)`; `K^r` is
 pseudo-coherent (`dbCoh_qcHom_upperTimes_structure`) and `f'₁`-quasi-perfect (Lemma 5.10), hence
 `f'₁`-perfect (Proposition 6.2); then the argument of Proposition 6.8, (1) ⇒ (2), for the transform
-from `Y₂` to `Y₁`. -/
+from `Y₂` to `Y₁`.
+
+Source statement: "Let $f_i\colon Y_i\to S$ be proper flat morphisms of Noetherian algebraic
+spaces with $i=1,2$.  Suppose $K\in D_{\operatorname{qc}}(Y_1\times_{S} Y_2)$ is pseudocoherent
+and relatively perfect over each $Y_i$.  The integral transform $\Phi_{K^r}\colon
+D_{\operatorname{qc}}(Y_2)\to D_{\operatorname{qc}}(Y_1)$ from \Cref{prop:right_adjoint_pullback1}
+restricts to $D^b_{\operatorname{coh}}$.  Therefore, $\Phi_K\dashv\Phi_{K^r}$ on
+$D^b_{\operatorname{coh}}$."  The adjunction on `D^b_coh` is
+`Spaces.BaseChangeAdjoints.exists_adjunction_dbCoh_rightAdjointKernel`. -/
+@[paper GL26 "cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh"
+  "for every right adjoint of Φ_K"]
 theorem dbCoh_obj_of_adjunction_transformOver (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
@@ -243,7 +248,7 @@ theorem dbCoh_obj_of_adjunction_transformOver (hZ : B.Contains (⊤_ Scheme.{u})
   change DbCoh Y₁ ((push (pullback.fst f₁ f₂)).obj
     (tensorObj K'.obj ((pull (pullback.snd f₁ f₂)).obj A.obj)))
   -- `K'` is `f'₁`-perfect: Lemma 5.10 and Proposition 6.2
-  have hK'pc := (dbCoh_qcHom_upperTimes_structure h0GFI (pullback.snd f₁ f₂) hY₂ hW
+  have hK'pc := (dbCoh_qcHom_upperTimes_structure (pullback.snd f₁ f₂) hY₂ hW
     (isProperHom_snd hf₁) hp₂ adjZ Kq hKpc h2).2
   have hB := isQuasiPerfect_sheafHomObj_upperTimes_of_perf
     (pullback.snd f₁ f₂) hp₂ hY₂.1 hqp hKpc

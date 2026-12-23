@@ -2,7 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.WeakApproximability.Basic
+import FourierMukai.WeakApproximability.Closure
 import FourierMukai.Tags.Attribute
 
 /-!
@@ -76,16 +76,16 @@ instance (H : C) (a b : ℤ) : (envelope H a b).IsClosedUnderIsomorphisms := by
 lemma Coprod_mono {P Q : ObjectProperty C} (h : P ≤ Q) : Coprod P ≤ Coprod Q :=
   Coprod.le (P := P) (Q := Coprod Q) (fun X hX => Coprod.of_mem X (h X hX))
 
-/-- Shifting a member of `Coprod P` gives a member of `Coprod (P⟦s⟧)`. -/
+/-- Shifting a member of `Coprod P` gives a member of `Coprod (P⟦s⟧)`: the objects `X` with `X⟦s⟧`
+in `Coprod (P⟦s⟧)` contain `P` and are closed under small coproducts and extensions, since `⟦s⟧` is
+an autoequivalence preserving both, and `Coprod P` is the smallest such subcategory. -/
 lemma map_shift_Coprod (P : ObjectProperty C) (s : ℤ) {X : C}
     (hX : Coprod P X) : Coprod (shiftImage P s) (X⟦s⟧) := by
-  induction hX with
-  | of_mem X hX => exact .of_mem _ ⟨X, hX, ⟨Iso.refl _⟩⟩
-  | of_isoClosure e _ ih => exact .of_isoClosure ((shiftFunctor C s).mapIso e) ih
-  | of_colimitPresentation pres _ ih =>
-      exact .of_colimitPresentation (pres.map (shiftFunctor C s)) ih
-  | of_extension T hT _ _ ih₁ ih₃ =>
-      exact .of_extension _ (T.shift_distinguished hT s) ih₁ ih₃
+  have : ((Coprod (shiftImage P s)).inverseImage (shiftFunctor C s)).IsTriangulatedClosed₂ :=
+    .mk' fun T hT h₁ h₃ ↦
+      (Coprod (shiftImage P s)).ext_of_isTriangulatedClosed₂ _ (T.shift_distinguished hT s) h₁ h₃
+  exact Coprod.le (Q := (Coprod (shiftImage P s)).inverseImage (shiftFunctor C s))
+    (fun Y hY ↦ .of_mem _ ⟨Y, hY, ⟨Iso.refl _⟩⟩) X hX
 
 /-- Shifting preserves the retract closure as well. -/
 lemma map_shift_envelope (H : C) (a b s : ℤ) {X : C}

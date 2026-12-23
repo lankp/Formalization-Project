@@ -164,7 +164,7 @@ theorem eq_zero_of_shift_to_jShriek_obj_shift (R : Recollement DZ D DU)
 /-- The envelope bound for `j_!W`: if `j_!G_U ∈ ⟨G⟩^[0,0]` and `W ∈ ⟨G_U⟩^[a,b]`, then
 `j_!W ∈ ⟨G⟩^[a,b]`.  Coproduct preservation is proved from the adjunction `j_! ⊣ j^*`; it is not
 added as a hypothesis. -/
-theorem envelope_jShriek_obj [HasCoproducts.{v} DU] [HasCoproducts.{v} D]
+theorem envelope_jShriek_obj [HasCoproducts.{v} D]
     (R : Recollement DZ D DU) (GU : DU) (G : D)
     (hGU : envelope G 0 0 (R.jShriek.obj GU)) {a b : ℤ} {W : DU}
     (hW : envelope GU a b W) :
@@ -185,12 +185,12 @@ with `Y ∈ D^{≤A+1}` and `-A-1 ≤ n ≤ A`, has a `P`-lift for `P = ⟨G⟩^
 The weak approximation data on `D_U` supplies the common bound `A`; `hG_le`,
 `hGU`, and `hvan` are respectively the statements `G ∈ D^{≤0}`,
 `j_!G_U ∈ ⟨G⟩^[0,0]`, and `Hom(G,D^{≤-A}) = 0` from Setup 4.4.  The glued aisle
-is specified by `hglue`.  The `HasCoproducts` hypotheses are needed by the
-project's general functoriality theorem for envelopes.  No additional
+is specified by `hglue`.  Small coproducts in `D` are needed by the
+general functoriality theorem for envelopes.  No additional
 recollement compatibility is assumed.  “Admits a lift” is rendered as
 `Nonempty (PLift ...)`, because `PLift` contains categorical data and the
 existence theorems for distinguished triangles eliminate only into `Prop`. -/
-theorem nonempty_pLift_shift_iStar_obj [HasCoproducts.{v} DU] [HasCoproducts.{v} D]
+theorem nonempty_pLift_shift_iStar_obj [HasCoproducts.{v} D]
     (R : Recollement DZ D DU) (WU : PaperWeakApproximationData DU)
     (tD : TStructure D) (tZ : TStructure DZ)
     (hglue : tD.le 0 = gluedLe R.iStar R.jStar tZ WU.t 0)

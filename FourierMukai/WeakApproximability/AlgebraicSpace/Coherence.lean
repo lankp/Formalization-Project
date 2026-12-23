@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.WeakApproximability.AlgebraicSpace.PseudoCoherent
 import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWA
+import FourierMukai.WeakApproximability.GluedPreferredClass
 import FourierMukai.Tags.Attribute
 
 /-!
@@ -26,10 +27,6 @@ closed with quasi-compact complement, then `D_{qc,S}(X)` is **coherent** in the 
 * `minusC_eq_of_tStructureEquivalent`, `bounded_eq_of_tStructureEquivalent`,
   `boundedC_eq_of_tStructureEquivalent`: `𝒯^-_c`, `𝒯^b` and `𝒯^b_c` depend only on the
   equivalence class of the `t`-structure (CHNS, Remark 4.1.5, for the class used there).
-* `tStructureEquivalent_of_inPreferredClass`: every `t`-structure of the preferred class is
-  equivalent to the `t`-structure of any weak approximation data (Neeman, Facts 1.26(i) and
-  Remark 2.11; Stacks 09SR is AxiomMath's theorem), and `inPreferredClass_of_paperData_univ`: the
-  `t`-structure of weak approximation data is in the preferred class.
 * `isCoherent_of_restricts`: **the coherence criterion** (CHNS, Example 10.1.2, as LP26 uses it:
   "a weakly approximable category is coherent if some `t`-structure in the preferred class
   restricts to `𝒯^-_c`"): if `W` are weak approximation data and `𝒯^-_c` (for `W.t`) consists of
@@ -180,13 +177,6 @@ theorem boundedC_eq_of_tStructureEquivalent {t₁ t₂ : TStructure C} (P : Obje
   funext E
   simp only [boundedC, bounded_eq_of_tStructureEquivalent h, minusC_eq_of_tStructureEquivalent P h]
 
-/-- The preferred class is closed under Neeman's equivalence. -/
-theorem inPreferredClass_of_tStructureEquivalent {t t' : TStructure C}
-    (h : SumUniverse.InPreferredClass.{w} t) (h' : TStructureEquivalent t' t) :
-    SumUniverse.InPreferredClass.{w} t' := by
-  obtain ⟨G, tG, hGc, hGg, htG, heq⟩ := h
-  exact ⟨G, tG, hGc, hGg, htG, tStructureEquivalent_trans h' heq⟩
-
 end Single
 
 /-! ### The preferred class, for a coproduct universe `w` -/
@@ -196,66 +186,6 @@ section Preferred
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
   [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C] [CategoryTheory.IsTriangulated C]
   [LocallySmall.{w} C] [HasCoproducts.{w} C]
-
-/-- **A `t`-structure of the preferred class is equivalent to the `t`-structure of any weak
-approximation data** (Neeman, Facts 1.26(i), Proposition 3.6 and Remark 2.11), for a coproduct
-universe `w` independent of the Hom universe.  Proof: in a triangulated model with morphisms in
-`Type w` (`SumUniverse.exists_triangulatedEquivalence_of_locallySmall`), both are equivalent to
-compactly generated `t`-structures (`tStructureEquivalent_compactlyGenerated`), and two compactly
-generated ones are equivalent by Stacks 09SR (AxiomMath's theorem;
-`tStructureEquivalent_of_isClassicalGeneratorOnCompacts`); the equivalence is carried back. -/
-theorem tStructureEquivalent_of_inPreferredClass
-    (W : SumUniverse.PaperWeakApproximationData.{w} C) {t : TStructure C}
-    (ht : SumUniverse.InPreferredClass.{w} t) : TStructureEquivalent t W.t := by
-  obtain ⟨D', _, _, _, _, _, _, eD, _, _, _, _, _, _, hD'⟩ :=
-    SumUniverse.exists_triangulatedEquivalence_of_locallySmall.{w} C
-  have := hD' inferInstance
-  have : HasCoproducts.{w} D' := SumUniverse.hasCoproducts_of_equivalence eD
-  obtain ⟨G, tG, hGc, hGg, htG, heq⟩ :=
-    (SumUniverse.inPreferredClass_iff _).1 (SumUniverse.inPreferredClass_transport eD ht)
-  let W' := SumUniverse.paperDataEquiv (W.transport eD)
-  have h₁ := tStructureEquivalent_compactlyGenerated W' _
-    (compactTStructure_le_zero W'.G W'.G_compact)
-  have h₂ := tStructureEquivalent_of_isClassicalGeneratorOnCompacts _ _ W'.G G
-    (compactTStructure_le_zero W'.G W'.G_compact) htG
-    (Stacks.isClassicalGeneratorOnCompacts_of_isPaperGenerator W'.G_compact W'.G_paperGenerates)
-    (Stacks.isClassicalGeneratorOnCompacts_of_isPaperGenerator hGc hGg) W'.G_compact hGc
-  obtain ⟨n, hn, hle, hge⟩ :=
-    tStructureEquivalent_trans heq (tStructureEquivalent_symm (tStructureEquivalent_trans h₁ h₂))
-  refine ⟨n, hn, fun X hX => ?_, fun X hX => ?_⟩
-  · have := hle (eD.functor.obj X) ((t.le (-n)).prop_of_iso (eD.unitIso.app X) hX)
-    exact (W.t.le 0).prop_of_iso (eD.unitIso.app X).symm this
-  · have := hge (eD.functor.obj X) ((W.t.le 0).prop_of_iso (eD.unitIso.app X) hX)
-    exact (t.le n).prop_of_iso (eD.unitIso.app X).symm this
-
-/-- **The `t`-structure of weak approximation data is in the preferred class** (Neeman,
-Facts 1.26(i); BNP, Lemma 3.7), for a coproduct universe `w`: in a triangulated model with
-morphisms in `Type w` the transported data give it (`inPreferredClass_of_paperData`), and it is
-carried back along the inverse equivalence. -/
-theorem inPreferredClass_of_paperData_univ (W : SumUniverse.PaperWeakApproximationData.{w} C) :
-    SumUniverse.InPreferredClass.{w} W.t := by
-  obtain ⟨D', _, _, _, _, _, _, eD, _, _, _, _, _, _, hD'⟩ :=
-    SumUniverse.exists_triangulatedEquivalence_of_locallySmall.{w} C
-  have := hD' inferInstance
-  have : HasCoproducts.{w} D' := SumUniverse.hasCoproducts_of_equivalence eD
-  have h' : SumUniverse.InPreferredClass.{w} (W.transport eD).t :=
-    (SumUniverse.inPreferredClass_iff _).2
-      (inPreferredClass_of_paperData (SumUniverse.paperDataEquiv (W.transport eD)))
-  let : eD.symm.functor.CommShift ℤ := inferInstanceAs (eD.inverse.CommShift ℤ)
-  let : eD.symm.inverse.CommShift ℤ := inferInstanceAs (eD.functor.CommShift ℤ)
-  have : eD.inverse.Additive := eD.toAdjunction.right_adjoint_additive
-  have : eD.symm.functor.Additive := inferInstanceAs eD.inverse.Additive
-  have : eD.symm.functor.IsTriangulated := inferInstanceAs eD.inverse.IsTriangulated
-  have : eD.symm.inverse.IsTriangulated := inferInstanceAs eD.functor.IsTriangulated
-  have h'' := SumUniverse.inPreferredClass_transport eD.symm h'
-  have heq : SumUniverse.transportTStructure eD.symm (W.transport eD).t = W.t := by
-    apply RelativeWeakApprox.TStructure.ext_le_zero
-    funext Y
-    apply propext
-    change W.t.le 0 (eD.inverse.obj (eD.functor.obj Y)) ↔ W.t.le 0 Y
-    exact ⟨fun h => (W.t.le 0).prop_of_iso (eD.unitIso.app Y).symm h,
-      fun h => (W.t.le 0).prop_of_iso (eD.unitIso.app Y) h⟩
-  rwa [heq] at h''
 
 /-- **The coherence criterion** (CHNS, Example 10.1.2, in the form LP26 uses in the proof of
 Corollary 1.2: "a weakly approximable category is coherent if some `t`-structure in the preferred

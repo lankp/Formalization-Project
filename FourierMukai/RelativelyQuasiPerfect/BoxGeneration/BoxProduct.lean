@@ -7,7 +7,7 @@ import FourierMukai.AlgebraicSpace.Conservative.Flat
 import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
 import FourierMukai.AlgebraicSpace.InternalHom.Pullback
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import FourierMukai.RelativelyQuasiPerfect.Inputs
+import FourierMukai.RelativelyQuasiPerfect.TensorPerfect
 import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackStructureSheaf
 import StacksFrontier.AlgebraicGeometry.Spaces.Pushouts.DerivedPushoutEtaleBaseChange
 
@@ -37,8 +37,7 @@ quasi-compact quasi-separated algebraic spaces and `P_i` a compact generator of 
 * `isZero_of_orthogonal_box_unit_iff`: conversely, the conservativity of `Rh₂_*` is equivalent to
   the conclusion of the lemma for `Y₁ = U`, `P₁ = 𝒪_U` (zero detection by `Lh₁^*𝒪_U ⊗^L Lh₂^*P₂`);
   for `U` affine `𝒪_U` is a compact generator of `D_qc(U)` (Stacks 09IS), so Lemma 5.4 implies the
-  residue of `isCompactGeneratorQc_boxObj_of_conservative`: it is exactly what remains, and no proof
-  of Lemma 5.4 avoids it.
+  hypothesis of `isCompactGeneratorQc_boxObj_of_conservative`.
 
 ## Lemma 5.4 as stated
 

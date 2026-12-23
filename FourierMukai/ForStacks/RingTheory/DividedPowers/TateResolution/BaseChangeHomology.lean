@@ -10,11 +10,11 @@ import FourierMukai.ForStacks.RingTheory.DividedPowers.TateResolution.KoszulExte
 /-!
 # The homology of the reduction of a resolution modulo a regular sequence
 
-Let $B$ be a differential graded algebra that is a flat resolution of $S = Q/(s_1, \dots, s_e)$
-over $Q$, let $x_1, \dots, x_e$ in $B_1$ satisfy $\partial x_i = s_i$, and let $f_1, \dots, f_r$ be
-a regular sequence of $Q$ with $f_j = \sum_i a_{ij} s_i$ and $R = Q/(f)$.  Then the homology ring of
-$\bar B = R \otimes_Q B$ is the exterior algebra over $S$ on the classes $w_j$ of the cycles
-$z_j = \sum_i a_{ij} \bar x_i$ of degree $1$.
+Let $B$ be a differential graded algebra that is a resolution of $S = Q/(s_1, \dots, s_e)$ by
+projective $Q$-modules, let $x_1, \dots, x_e$ in $B_1$ satisfy $\partial x_i = s_i$, and let
+$f_1, \dots, f_r$ be a regular sequence of $Q$ with $f_j = \sum_i a_{ij} s_i$ and $R = Q/(f)$.  Then
+the homology ring of $\bar B = R \otimes_Q B$ is the exterior algebra over $S$ on the classes $w_j$
+of the cycles $z_j = \sum_i a_{ij} \bar x_i$ of degree $1$.
 
 ## Main results
 
@@ -73,12 +73,12 @@ theorem baseChangeRelation_mem_cycles (hx : ∀ i, x i ∈ B.grade 1)
 variable (hβ : IsQuasiIso B.grade B.differential (degreeZeroGrade S S) 0 β.toRingHom)
   (hx : ∀ i, x i ∈ B.grade 1)
   (hdx : ∀ i, B.differential (x i) = algebraMap Q B.carrier (s i))
-  (hfa : ∀ j, f j = ∑ i, a i j * s i) [Module.Flat Q B.carrier]
+  (hfa : ∀ j, f j = ∑ i, a i j * s i) (hB : ∀ n, Module.Projective Q (B.grade n))
   (hf : RingTheory.Sequence.IsWeaklyRegular Q (List.ofFn f))
   (hR : Function.Surjective (algebraMap Q R))
   (hker : RingHom.ker (algebraMap Q R) = Ideal.span (Set.range f))
 
-include hβ hx hdx hfa hf hR hker
+include hβ hx hdx hfa hB hf hR hker
 
 /-- **The homology ring of $\bar B = R \otimes_Q B$** ([Avr98, Theorem 6.1.8, proof]).  It is the
 exterior algebra over $S$ on the classes $w_j$ of the cycles $z_j$, so that $H_1(\bar B)$ is free on
@@ -101,7 +101,7 @@ theorem exists_ringHom_cycleSubring_baseChange :
         ∀ b ∈ B.grade 0, (y : (B.baseChange R).carrier) = (1 : R) ⊗ₜ[Q] b →
           Φ y = algebraMap S _ (β b) := by
   obtain ⟨θ₁, θ₂, h₁, h₂, hb, hz⟩ := B.exists_isQuasiIso_baseChange_exteriorAlgebra hβ hx hdx hfa
-    hf hR hker
+    hB hf hR hker
   have h₃ := isQuasiIso_map_linearEquiv_zero (LinearEquiv.neg S (M := Fin r → S))
   obtain ⟨Φ, hΦ, hΦ0, hΦn, hΦu⟩ := h₁.exists_ringHom_cycleSubring (h₃.comp h₂)
   refine ⟨Φ, hΦ, hΦ0, hΦn, fun y j hy ↦ ?_, fun y b hb0 hy ↦ ?_⟩
@@ -119,7 +119,7 @@ theorem isRegularCycleSequence_baseChangeRelation :
     IsRegularCycleSequence (B.baseChange R).grade (B.baseChange R).differential 1
       (B.baseChangeRelation R a x) := by
   obtain ⟨θ₁, θ₂, h₁, h₂, -, hz⟩ := B.exists_isQuasiIso_baseChange_exteriorAlgebra hβ hx hdx hfa
-    hf hR hker
+    hB hf hR hker
   have hm := B.relationCycle_mem_grade (f := f) (a := a) hx
   have hd := B.differential_relationCycle hdx hfa
   have h := (h₂.isRegularCycleSequence_iff _ hm hd).2 (by
@@ -134,7 +134,7 @@ theorem isHomologyGeneratedFrom_baseChangeRelation :
     IsHomologyGeneratedFrom (B.baseChange R).grade (B.baseChange R).differential 1
       (B.baseChangeRelation R a x) := by
   obtain ⟨θ₁, θ₂, h₁, h₂, -, hz⟩ := B.exists_isQuasiIso_baseChange_exteriorAlgebra hβ hx hdx hfa
-    hf hR hker
+    hB hf hR hker
   have hm := B.relationCycle_mem_grade (f := f) (a := a) hx
   have hd := B.differential_relationCycle hdx hfa
   have h := (h₂.isHomologyGeneratedFrom_iff _ hm hd).2 (by

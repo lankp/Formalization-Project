@@ -2,19 +2,10 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Duality.Basic
-import FourierMukai.Mates.BaseChange
+import FourierMukai.BaseChange.Discharge
+import FourierMukai.Duality.Discharge
 import FourierMukai.Mates.DeltaQc
 import FourierMukai.Mates.NonVacuity
-import FourierMukai.Mates.Qcqs
-import FourierMukaiSpaces
-import FourierMukai.BaseChange.Discharge
-import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.Duality.Discharge
-import FourierMukai.Statements.Discharge
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
-import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
 
 /-!
 # GL26 Lemmas 7.19, 7.20, 7.21 over algebraic spaces, unconditional

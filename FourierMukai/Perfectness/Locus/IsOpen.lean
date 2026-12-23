@@ -2,16 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Mates.DeltaQc
 import FourierMukai.Perfectness.ClosedPoints
-import FourierMukaiSpaces
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
-import FourierMukai.Perfectness.Discharge
-import FourierMukai.AlgebraicSpace.Supported.Discharge
-import StacksFrontier.AlgebraicGeometry.Spaces.EtaleOpenOnPoints
-import StacksFrontier.Homology.Perfect.MinimalRepresentative.PrincipalNeighbourhood
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DetectingBoundedBelow
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Lemma 6.7 over algebraic spaces, unconditional

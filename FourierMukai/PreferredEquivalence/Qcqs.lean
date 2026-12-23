@@ -2,8 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.PreferredEquivalence.Basic
-import FourierMukai.AlgebraicSpace.Supported.Detecting
+import FourierMukai.PreferredEquivalence.Affine
 
 /-!
 # Quasi-compact quasi-separated algebraic spaces satisfy P.E.C. (GL26 Lemma A.9)
@@ -31,23 +30,18 @@ of `Y` and the isomorphism.
 
 ## The affine case
 
-Neeman, *Bounded `t`-structures on the category of perfect complexes*, Acta Math. 233 (2024),
-Theorem 3.2 (iii) (as cited in GL26) states that for a quasi-compact separated scheme `X` and a
-closed `Z ⊆ X` with quasi-compact complement the standard `t`-structure on `D_{qc,Z}(X)` is in
-the preferred equivalence class.  For an affine algebraic space this is
-`stdInPreferredClass_of_isAffineSpace`.  The proof is the Koszul argument of the affine case of
-Stacks 0GFI on `D_{QCoh,T}` (`Supported.suppDetectsBelow_of_isAffineSpace`, AxiomMath's Koszul
-complexes), followed by the direct-sum argument and the comparison of
-`FourierMukai/AlgebraicSpace/Supported/NeemanAbstract.lean`.
+[Nee24, Theorem 3.2(iii)] states that for a quasi-compact quasi-separated scheme `X` and a closed
+`Z ⊆ X` with quasi-compact complement the standard `t`-structure on `D_{qc,Z}(X)` is in the
+preferred equivalence class.  For the algebraic space `h_U` of an affine scheme `U` this is
+`stdInPreferredClass_space` (`FourierMukai/PreferredEquivalence/Affine.lean`); an affine algebraic
+space is isomorphic to some `h_U`.
 
 ## Assumptions
 
 Tagged AxiomMath inputs only, all named in the hypotheses: those of
 `pec_of_isElementaryDistinguishedSquare`, Stacks 09IT,
 `AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset`,
-`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`, and for the affine case the Koszul
-inputs of `Supported.suppDetectsBelow_of_isAffineSpace` and
-`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`.
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`, and those of the affine case.
 -/
 
 noncomputable section
@@ -73,41 +67,6 @@ attribute [local instance] pointTopology
 open Supported LP26
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-! ### The affine case -/
-
-/-- **Neeman 2024, Theorem 3.2 (iii), for an affine algebraic space** `Y` and a closed `T ⊆ |Y|`
-with quasi-compact complement: the standard `t`-structure on `D_{qc,T}(Y)` is in the preferred
-equivalence class.  Proof: the Koszul argument (module docstring). -/
-@[paper Nee24 "3.2" "(iii), affine, by Koszul complexes"]
-theorem stdInPreferredClass_of_isAffineSpace
-    (hZ : B.Contains (⊤_ Scheme.{u})) (Y : AlgebraicSpaces B S hS)
-    [(QcohDerived B S hS Y).IsTriangulated] (hYa : IsAffineSpace B S hS Y.1)
-    (T : Set (points B S hS Y.1))
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
-    (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) : StdInPreferredClass Y T := by
-  intro G hGc hGg tG htG
-  have hYqs := IsAffineSpace.isAbsolutelyQuasiSeparated B S hS hZ hYa
-  have hYqc := hYa.isQuasiCompactSpace
-  let O := (openSubspacesOrderIso B S hS Y.1 Y.2).symm ⟨Tᶜ, hT.isOpen_compl⟩
-  have hOqc : IsQuasiCompactSpace B S hS O.1.toFunctor :=
-    isQuasiCompactSpace_of_isCompact_range B S hS Y.2 O.2 (by
-      rw [(AlgebraicGeometry.Space.range_openSubspacesOrderIso_symm B S hS) Y.1 Y.2 T hT]
-      exact hTc)
-  have hTqc : IsQuasiCompact B S hS O.1.ι :=
-    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hOqc O.1.ι
-  exact tStructureEquivalent_standardTStructure Y hYqc hZ hYqs T hT hTc G hGc hGg tG htG
-
-/-- An affine algebraic space satisfies P.E.C. (Neeman 2024, Theorem 3.2 (iii);
-`stdInPreferredClass_of_isAffineSpace`). -/
-theorem pec_of_isAffineSpace
-    (hZ : B.Contains (⊤_ Scheme.{u})) (Y : AlgebraicSpaces B S hS)
-    [(QcohDerived B S hS Y).IsTriangulated]
-    [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
-    (hYa : IsAffineSpace B S hS Y.1) : PEC Y :=
-  pec_of_forall_isClosed hYa.isQuasiCompactSpace fun T hT hTc =>
-    stdInPreferredClass_of_isAffineSpace
-      hZ Y hYa T hT hTc
 
 /-! ### The empty space -/
 
@@ -171,6 +130,20 @@ theorem pec_of_iso
   exact pec_of_isElementaryDistinguishedSquare
     hZ
     hsq hYqc hYqs hUqc hUqs hXqc hXqs (pec_of_isEmpty _ hUe) h
+
+/-- An affine algebraic space satisfies P.E.C. ([Nee24, Theorem 3.2(iii)]): it is isomorphic to
+`h_U` for an affine scheme `U` (`stdInPreferredClass_space`, `pec_of_iso`). -/
+theorem pec_of_isAffineSpace
+    (hZ : B.Contains (⊤_ Scheme.{u})) (Y : AlgebraicSpaces B S hS)
+    (hYa : IsAffineSpace B S hS Y.1) : PEC Y := by
+  have hYqs := IsAffineSpace.isAbsolutelyQuasiSeparated B S hS hZ hYa
+  have hYqc := hYa.isQuasiCompactSpace
+  obtain ⟨U, hU, ⟨e⟩⟩ := hYa
+  have hUqc : IsQuasiCompactSpace B S hS (Affine.space U).1 :=
+    isQuasiCompact_yoneda_of_compact B S hS U inferInstance
+  exact pec_of_iso hZ (X := Affine.space U) e.symm hUqc
+    (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS hZ U hU)
+    hYqc hYqs (pec_of_forall_isClosed hUqc fun T hT hTc ↦ stdInPreferredClass_space U hZ T hT hTc)
 
 /-- **Lemma A.9** (`lem:preferred_eq_class`).  Any quasi-compact quasi-separated algebraic space
 satisfies P.E.C.

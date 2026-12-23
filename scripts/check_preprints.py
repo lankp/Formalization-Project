@@ -50,7 +50,11 @@ instead: `Preprints/Spaces/<KEY>.lean` (the modules of `FourierMukaiSpaces`), wi
      (commentary, a citation, an announcement), by the maintainer's decision;
    * `definition`: an environment that only recalls a definition.
 
-Exit 1 if anything is reported.
+It also lists, as notes, the imports of the `Defs.lean` files of `FourierMukai/` that are not
+Mathlib, AxiomMath, `Defs.lean` files or `FourierMukai.Tags.Attribute`: what lies below a `Defs.lean` is vocabulary of the
+statements too.
+
+Exit 1 if anything other than a note is reported.
 """
 import json
 import os
@@ -66,6 +70,8 @@ from verify_sources import strip  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AXIOMS = ['propext', 'Classical.choice', 'Quot.sound']
 IMPORT_OK = re.compile(r'(?:Mathlib|Stacks|StacksCore|StacksFrontier)(?:\..+)?|FourierMukai(?:\.\w+)*\.Defs')
+# `Tags/Attribute.lean` defines the attribute `paper` and no mathematics.
+DEFS_IMPORT_OK = re.compile(IMPORT_OK.pattern + r'|FourierMukai\.Tags\.Attribute')
 TIERS = ('', 'Spaces/', 'Full/')
 ROOTS = {'': 'FourierMukai.lean', 'Spaces/': 'FourierMukaiSpaces.lean', 'Full/': 'FourierMukaiFull.lean'}
 NOT_COUNTED = {'definition', 'setup', 'notation', 'equation', 'question'}
@@ -156,6 +162,15 @@ def check_defs(root):
                 problems.append(f'{f}: declares the {m.group(1)} `{m.group(2)}`; a Defs.lean holds '
                                 'definitions only')
     return problems
+
+
+def check_defs_imports(root):
+    """The imports of the `Defs.lean` files that are not Mathlib, AxiomMath or `Defs.lean` files.
+
+    `FourierMukai.Tags.Attribute` is allowed.  Every `Defs.lean` is checked, so by induction nothing else lies below one."""
+    return [f'{f}: imports `{mod}`, which is not Mathlib, AxiomMath or a Defs module'
+            for f in lean_files(root, 'FourierMukai') if os.path.basename(f) == 'Defs.lean'
+            for mod in imports(root, f) if not DEFS_IMPORT_OK.fullmatch(mod)]
 
 
 def names_in(root, folder, suffix):
@@ -358,7 +373,10 @@ SELF_FILES = {
 def self_test():
     failures = 0
 
-    def run(name, changes, want):
+    def run_notes(name, changes, want):
+        run(name, changes, want, check_defs_imports)
+
+    def run(name, changes, want, check=check):
         nonlocal failures
         with tempfile.TemporaryDirectory() as root:
             files = dict(SELF_FILES)
@@ -454,6 +472,17 @@ def self_test():
                                                                          '"Preprints.Spaces.P"')}), 1)
     run('lakefile has a pair without its folder', {'lakefile.toml': lakefile + pair['Full']}, 2)
     run('whole result listed', {'Preprints/P.todo': '# c\nlem:b\topen\n1.4\topen\n'}, 1)
+    run_notes('Defs importing Mathlib and a Defs',
+              {'FourierMukai/Other/Defs.lean': 'import FourierMukai.Sub.Defs\nimport Mathlib.Tactic\n'}, 0)
+    run_notes('Defs importing a module of the library',
+              {'FourierMukai/Other/Defs.lean': 'import FourierMukai.Sub.Basic\nimport Stacks.A\n'}, 1)
+    run_notes('Defs importing a Defs that imports a module of the library',
+              {'FourierMukai/Other/Defs.lean': 'import FourierMukai.Sub.Defs\n',
+               'FourierMukai/Sub/Defs.lean': 'import FourierMukai.Sub.Basic\n'}, 1)
+    run_notes('Defs importing the attribute of the tags',
+              {'FourierMukai/Other/Defs.lean': 'import FourierMukai.Tags.Attribute\n'}, 0)
+    run_notes('import of the library outside a Defs',
+              {'FourierMukai/Sub/Basic.lean': 'import FourierMukai.Sub.Other\n'}, 0)
     print('check_preprints self-test: ' + ('ok' if not failures else f'{failures} failure(s)'))
     return failures == 0
 
@@ -467,6 +496,8 @@ def main(argv):
     if argv[1:]:
         print(__doc__)
         return 2
+    for note in check_defs_imports(ROOT):
+        print(f'note: {note}')
     problems = check(ROOT)
     for problem in problems:
         print(problem)

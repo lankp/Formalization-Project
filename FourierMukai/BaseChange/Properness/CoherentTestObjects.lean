@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.BaseChange.Properness.PerfectnessCoincide
 import FourierMukai.BaseChange.BoundedCoherent.Reflecting
-import FourierMukai.Statements.Main
+import FourierMukai.Statements.Notions
 import FourierMukai.RelativelyQuasiPerfect.Adjoint
 import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceFactorization
@@ -33,7 +33,7 @@ are equivalent:
   (`isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`,
   `FourierMukai/BaseChange/Properness/Converse.lean`) and tagged AxiomMath inputs.
 * `isQuasiPerfect_of_dbCoh_tensor`: (2) ⇒ (3), through the residual-space step.
-* `isRelativelyPerfect_tfae`: **Theorem 1.3** (`Statements.IsRelativelyPerfectTFAEStatement`);
+* `isRelativelyPerfect_tfae`: **Theorem 1.3** (`thm:stacky_all_coincide`);
   GL26 Proposition 3.12, closed-point variant, is used directly
   (`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`).
 
@@ -61,12 +61,6 @@ derived fibre of `M` is bounded, and `M` is perfect by Proposition 3.12 (closed-
 
 (1) ⇒ (2): boundedness is (1), and `E ⊗^L Lf^*A` is pseudo-coherent as a tensor product of
 pseudo-coherent objects on a Noetherian space (Stacks 09J9, 08H4).
-
-## Remark
-
-`COVERAGE.md` describes Theorem 1.3 as "Proposition 6.2 + Proposition 6.8"; it is not a
-consequence of these two (the proof of Proposition 6.8, "⇐", uses Theorem 1.3, (2) ⇒ (1)): (2) ⇒ (3)
-is the separate argument above.
 
 ## Non-vacuity
 
@@ -236,14 +230,23 @@ theorem isQuasiPerfect_of_dbCoh_tensor (hX : IsNoetherianSpace hZ X)
 
 /-- **Theorem 1.3** (`thm:stacky_all_coincide`): for a proper morphism `f : Y ⟶ X` of Noetherian
 algebraic spaces and `E ∈ D_qc(Y)` pseudo-coherent, the following are equivalent: `E` is
-`f`-perfect; `E ⊗^L Lf^*A ∈ D^b_coh(Y)` for all `A ∈ D^b_coh(X)`; `E` is `f`-quasi-perfect
-(`Statements.IsRelativelyPerfectTFAEStatement`).  (1) ⇔ (3):
-`isRelativelyPerfect_iff_isQuasiPerfect_of_isPseudoCoherent` (Proposition 6.2); (1) ⇒ (2):
-`dbCoh_tensorObj_pull_of_isRelativelyPerfect`; (2) ⇒ (3): `isQuasiPerfect_of_dbCoh_tensor`, through
-the residual space at a closed point (`exists_representative_isPseudoCoherent_push_unitD`). -/
+`f`-perfect; `E ⊗^L Lf^*A ∈ D^b_coh(Y)` for all `A ∈ D^b_coh(X)`; `E` is `f`-quasi-perfect.
+(1) ⇔ (3): `isRelativelyPerfect_iff_isQuasiPerfect_of_isPseudoCoherent` (Proposition 6.2);
+(1) ⇒ (2): `dbCoh_tensorObj_pull_of_isRelativelyPerfect`; (2) ⇒ (3):
+`isQuasiPerfect_of_dbCoh_tensor`, through the residual space at a closed point
+(`exists_representative_isPseudoCoherent_push_unitD`).
+
+Source statement: "Let $f\colon Y\to X$ be a proper morphism of Noetherian algebraic spaces.  For
+any $E\in D_{qc}(Y)$ pseudocoherent, the following are equivalent: (1) $E$ is $f$-perfect;
+(2) $E\otimes^{\mathbf{L}}\mathbf{L}f^\ast A\in D^b_{coh}(Y)$ for all $A\in D^b_{coh}(X)$;
+(3) $E$ is $f$-quasi-perfect." -/
 @[paper GL26 "thm:stacky_all_coincide"]
-theorem isRelativelyPerfect_tfae : IsRelativelyPerfectTFAEStatement B S hS := by
-  intro hZ X Y f hX hY hf E hEq hEpc
+theorem isRelativelyPerfect_tfae (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y)
+    (hf : IsProperHom f) (E : D B S hS Y) (hEq : Dqc Y E) (hEpc : IsPseudoCoherent Y E) :
+    List.TFAE
+      [IsRelativelyPerfect f E,
+        ∀ A : D B S hS X, DbCoh X A → DbCoh Y (tensorObj E ((pull f).obj A)),
+        IsQuasiPerfect f E] := by
   tfae_have 1 ↔ 3 := isRelativelyPerfect_iff_isQuasiPerfect_of_isPseudoCoherent hZ f hX hY
       hf hEq hEpc
   tfae_have 1 → 2 := fun h A hA =>

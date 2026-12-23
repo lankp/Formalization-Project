@@ -12,7 +12,7 @@ import FourierMukai.Examples.EllipticFibration.Fibration
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11, proof
 of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`): Theorem 10.13 (`thm:descent_ascent`) is
 applied with `f₁ = f₂ = f` an elliptic `X`-fibration (Reminder 11.2, `rem:elliptic_fibration`) and
-`K = 𝓘_{Δ_f}`.  This file proves every hypothesis of `Statements.DescentAscentTFAEStatement` for
+`K = 𝓘_{Δ_f}`.  This file proves every hypothesis of `DescentAscent.tfae_descentAscent` for
 these
 data (`IsEllipticFibration.descentAscent_hypotheses_diagIdeal`):
 
@@ -59,7 +59,7 @@ theorem isRelativelyPerfect_shift {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {
 
 /-- **The hypotheses of Theorem 10.13 for `𝓘_{Δ_f}`** (GL26, proof of Theorem 1.7,
 `thm:elliptic_fibration_autoequivalence`): for an elliptic `X`-fibration `f : Y ⟶ X`, the data
-`f₁ = f₂ = f`, `K = 𝓘_{Δ_f}` satisfy the hypotheses of `Statements.DescentAscentTFAEStatement`: `X`
+`f₁ = f₂ = f`, `K = 𝓘_{Δ_f}` satisfy the hypotheses of `DescentAscent.tfae_descentAscent`: `X`
 is
 Noetherian, `f` is proper and flat, and `𝓘_{Δ_f}` lies in `D_qc(Y ×_X Y)`, is pseudo-coherent, and
 is relatively perfect over both factors. -/

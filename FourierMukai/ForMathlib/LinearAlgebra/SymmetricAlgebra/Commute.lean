@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 import FourierMukai.ForMathlib.Algebra.DirectSum.HomogeneousEnd
 import Mathlib.Algebra.Algebra.Subalgebra.Lattice
+import Mathlib.Algebra.GradedMulAction
 import Mathlib.LinearAlgebra.SymmetricAlgebra.Basic
 
 /-!
@@ -21,10 +22,17 @@ raise degrees by `d` (`DirectSum.homogeneousEnd`), the generators act homogeneou
 * `SymmetricAlgebra.liftOfCommute`: the algebra homomorphism `SymmetricAlgebra R E →ₐ[R] A`.
 * `SymmetricAlgebra.moduleOfCommute`: the module structure over `SymmetricAlgebra R E`.
 
+* `SymmetricAlgebra.homogeneousSubmodule`: the elements of a given degree, for the grading of the
+  symmetric algebra in which the generators have degree `d`.
+
 ## Main results
 
+* `SymmetricAlgebra.gradedSMul_moduleOfCommute`: for operators of degree `d`, an element of degree
+  `e` of the symmetric algebra raises degrees by `e`.
 * `SymmetricAlgebra.eq_liftOfCommute`: `liftOfCommute f hf` is the only algebra homomorphism
   sending `ι x` to `f x`.
+* `SymmetricAlgebra.eq_moduleOfCommute`: `moduleOfCommute T hT` is the only module structure
+  extending that of the coefficients for which `ι x` acts by `T x`.
 * `SymmetricAlgebra.moduleOfCommute_ι_smul`: the generator `ι x` acts by `T x`.
 * `SymmetricAlgebra.moduleOfCommute_ι_smul_of`: on a graded module, for operators with
   components `χ x n : V n →ₗ[R] V (n + d)`, the generator `ι x` sends the element `v` of degree
@@ -125,6 +133,14 @@ theorem isScalarTower_moduleOfCommute (T : E →ₗ[R] Module.End R V)
   letI := moduleOfCommute T hT
   .of_algebraMap_smul (moduleOfCommute_algebraMap_smul T hT)
 
+/-- The module structure `moduleOfCommute T hT` is the only one over the symmetric algebra which
+extends the action of the coefficients and for which `ι x` acts by `T x`. -/
+theorem eq_moduleOfCommute (T : E →ₗ[R] Module.End R V) (hT : ∀ x y, Commute (T x) (T y))
+    (m : Module (SymmetricAlgebra R E) V) [IsScalarTower R (SymmetricAlgebra R E) V]
+    (h : ∀ x v, ι R E x • v = T x v) : m = moduleOfCommute T hT :=
+  Module.ext' _ _ fun a v ↦ LinearMap.congr_fun (DFunLike.congr_fun
+    (eq_liftOfCommute T hT (Algebra.lsmul R R V) fun x ↦ LinearMap.ext (h x)) a) v
+
 variable {κ : Type*} [DecidableEq κ] [Add κ] {W : κ → Type*} [∀ n, AddCommMonoid (W n)]
   [∀ n, Module R (W n)]
 
@@ -138,5 +154,60 @@ theorem moduleOfCommute_ι_smul_of (d : κ) (T : E →ₗ[R] Module.End R (⨁ n
     letI := moduleOfCommute T hT
     ι R E x • of W n v = of W (n + d) (χ x n v) := by
   rw [moduleOfCommute_ι_smul, hχ, homogeneousEnd_of]
+
+variable (R E) in
+/-- The elements of degree `e` of the symmetric algebra of `E`, when `E` is placed in degree `d`:
+the sums of products of `m` elements of `E`, for the `m` with `m d = e`. -/
+def homogeneousSubmodule (d e : ℤ) : Submodule R (SymmetricAlgebra R E) :=
+  ⨆ (m : ℕ) (_ : m * d = e), LinearMap.range (ι R E) ^ m
+
+lemma pow_range_ι_le_homogeneousSubmodule (d : ℤ) (m : ℕ) :
+    LinearMap.range (ι R E) ^ m ≤ homogeneousSubmodule R E d (m * d) :=
+  le_iSup₂_of_le m rfl le_rfl
+
+lemma ι_mem_homogeneousSubmodule (d : ℤ) (x : E) : ι R E x ∈ homogeneousSubmodule R E d d := by
+  have h : ι R E x ∈ LinearMap.range (ι R E) ^ 1 := by
+    rw [pow_one]
+    exact ⟨x, rfl⟩
+  have h' := pow_range_ι_le_homogeneousSubmodule d 1 h
+  rwa [Nat.cast_one, one_mul] at h'
+
+open DirectSum in
+/-- For a linear family of pairwise commuting operators of degree `d` on a graded module, an element
+of degree `e` of the symmetric algebra, whose generators have degree `d`, sends elements of degree
+`n` to elements of degree `e + n`. -/
+theorem gradedSMul_moduleOfCommute {W : ℤ → Type*} [∀ n, AddCommMonoid (W n)]
+    [∀ n, Module R (W n)] {d : ℤ} (T : E →ₗ[R] Module.End R (⨁ n, W n))
+    (hT : ∀ x y, Commute (T x) (T y))
+    (hd : ∀ x n (v : W n), ∃ w : W (n + d), T x (of W n v) = of W (n + d) w) :
+    letI := moduleOfCommute T hT
+    SetLike.GradedSMul (homogeneousSubmodule R E d) fun n ↦ LinearMap.range (lof R ℤ W n) := by
+  let := moduleOfCommute T hT
+  have := isScalarTower_moduleOfCommute T hT
+  refine ⟨fun e n a v ha hv ↦ ?_⟩
+  let N : Submodule R (SymmetricAlgebra R E) :=
+    (LinearMap.range (lof R ℤ W (e + n))).comap ((LinearMap.toSpanSingleton
+      (SymmetricAlgebra R E) (⨁ n, W n) v).restrictScalars R)
+  suffices h : homogeneousSubmodule R E d e ≤ N from h ha
+  refine iSup₂_le fun m hm ↦ ?_
+  clear ha
+  subst hm
+  intro a ha
+  change a • v ∈ LinearMap.range (lof R ℤ W (m * d + n))
+  clear N
+  induction ha using Submodule.pow_induction_on_left' with
+  | algebraMap r =>
+    rw [moduleOfCommute_algebraMap_smul, Nat.cast_zero, zero_mul, zero_add]
+    exact Submodule.smul_mem _ r hv
+  | add a b i _ _ ha hb =>
+    rw [add_smul]
+    exact Submodule.add_mem _ ha hb
+  | mem_mul b hb i a _ ha =>
+    obtain ⟨x, rfl⟩ := hb
+    obtain ⟨w, hw⟩ := ha
+    obtain ⟨w', hw'⟩ := hd x _ w
+    rw [mul_smul, moduleOfCommute_ι_smul, ← hw, lof_eq_of, hw',
+      show ((i.succ : ℕ) : ℤ) * d + n = i * d + n + d by push_cast; ring]
+    exact ⟨w', rfl⟩
 
 end SymmetricAlgebra

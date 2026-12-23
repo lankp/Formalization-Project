@@ -18,7 +18,7 @@ E. Guisado Villalgordo and P. Lank, *Relative Fourier--Mukai theory for algebrai
 * **Lemma 10.1** (`lem:fm_cube_pullback_natural_isomorphism`): `FMCube.beta`,
   `FMCube.nonempty_betaIso`, the natural isomorphism `β^K : Φ_K ∘ R(t₁)_* ≅ R(t₂)_* ∘ Φ_{L(t')^*K}`;
 * **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`):
-  `FMCube.mateEquiv_alpha_eq_beta`,
+  `FMCube.counitSquare_alpha_beta`, `FMCube.mateEquiv_alpha_eq_beta`,
   `β^K` is the (right) mate of `α^K` under the square with horizontal sides `Φ_K`,
   `Φ_{L(t')^*K}` and vertical adjunctions `L t₁^* ⊣ R(t₁)_*`, `L t₂^* ⊣ R(t₂)_*`
   (equivalently, `α^K` is the left mate of `β^K`: `mateEquiv_symm_beta_eq_alpha`).
@@ -29,7 +29,7 @@ The categories `D_qc(-)`, the functors `L(-)^*`, `R(-)_*` and their pseudofuncto
 `PullPushData` (`FourierMukai/CategoricalPreliminaries/Defs.lean`, the abstract setting of GL26
 §7.2), extended in `TensorPullPushData` by a bifunctor `⊗` on each `D_qc(X)` and the monoidality
 isomorphism `L f^*(A ⊗ B) ≅ L f^*A ⊗ L f^*B`, natural in both variables.  The integral transform is
-`Φ_K = R(p₂)_* (L(p₁)^*(-) ⊗ K)`, `TensorPullPushData.transform`, as in the paper.
+`Φ_K = R(p₂)_* (L(p₁)^*(-) ⊗ K)`, `TensorPullPushData.transform`, as in [GL26].
 
 `FMCube` is the diagram of Setup 2.20 in the category of spaces: the four fibre products are
 `IsPullback` squares, as are the two faces of the cube used in the proofs.
@@ -52,18 +52,19 @@ The proofs use four inputs:
 
 Lemma 6.11 uses only `FlatBaseChangeRight`; Lemma 10.1 uses `FlatBaseChangeLeft` and
 `ProjectionFormula`.  **Lemma 10.2 uses no input**: it holds for the underlying natural
-transformations, before invertibility is known.  No coherence between flat base change and the
-projection formula is needed: because the base change maps and the projection map are *defined*
-as mates (Lemma-Definition 7.13), the mate of the pasting `α^K` is the pasting of the mates
-(Mathlib `mateEquiv_vcomp`), which is `β^K` by Lemma 7.13 (`PullPushData.thetaLeftMate_eq_theta`).
+transformations, before invertibility is known.  Condition (2) of Lemma 7.4, a square with the
+counits of `L t_i^* ⊣ R(t_i)_*`, is the pasting of six faces at each object (`pasting_faces`):
+`face_A`, `face_B`, naturality of the base change map `θ₂`; `face_C`, naturality of monoidality;
+`face_D`, the definition of the projection map; `face_E`, `face_F`, the definition of the base
+change maps `θ₂`, `θ₁` (Lemma-Definition 7.13).
 
 ## Rendering
 
 * Six-functor form: the categories and functors are parameters; the hypotheses "Noetherian",
   "proper", "flat" of Setup 2.20 enter only through the inputs above.  The tensor product is an
   arbitrary bifunctor (no associativity or unit constraints are needed) and monoidality is natural
-  in both variables, as in the paper.
-* Mathlib composes functors diagrammatically: `Φ_K ⋙ L t₂^*` is the paper's `L t₂^* ∘ Φ_K`.
+  in both variables, as in [GL26].
+* Mathlib composes functors diagrammatically: `Φ_K ⋙ L t₂^*` is `L t₂^* ∘ Φ_K` in the usual order.
 * `α^K` and `β^K` are written as pastings (`TwoSquare.hComp`, `TwoSquare.vComp`) of three
   isomorphisms.
 
@@ -279,23 +280,122 @@ lemma mateEquiv_theta_sq₂ :
   rw [← P.thetaLeftMate_eq_theta C.sq₂]
   exact Equiv.apply_symm_apply _ _
 
+/-! ### Lemma 10.2: the six faces -/
+
+/-- The projection map and the counit (face (D) of the proof of Lemma 10.2): for `f : X ⟶ Y`, the
+adjoint of the projection map `R f_*E ⊗ K ⟶ R f_*(E ⊗ L f^*K)` is monoidality followed by the
+counit of `L f^* ⊣ R f_*`.  This is the definition of the projection map. -/
+theorem _root_.RelativeFM.FMCube.TensorPullPushData.pull_map_projMap_app_comp_counit
+    {X Y : S} (f : X ⟶ Y) (K : P.obj Y) (E : P.obj X) :
+    (P.pull f).map ((P.projMap f K).app E) ≫
+        (P.adj f).counit.app ((P.tensorRight X ((P.pull f).obj K)).obj E) =
+      (P.pullTensorRight f K).hom.app ((P.push f).obj E) ≫
+        (P.tensorRight X ((P.pull f).obj K)).map ((P.adj f).counit.app E) := by
+  have h := (counitSquare_iff_app _ _ _ _).1 (((mate_eq_tfae (P.adj f) (P.adj f)
+    (P.pullTensorRight f K).hom (P.projMap f K)).out 1 2).1 rfl) E
+  exact h.symm
+
+/-- Face (A): naturality of the base change map `θ₂` for `θ₁`. -/
+theorem face_A (K : P.obj C.Y₁₂) (E : P.obj C.Y₁T) :
+    (P.pull C.t₂).map ((P.push C.f'₁).map ((P.tensorRight _ K).map ((P.theta C.sq₁).app E))) ≫
+        (P.theta C.sq₂).app ((P.tensorRight _ K).obj ((P.push C.t').obj ((P.pull C.g'₂).obj E))) =
+      (P.theta C.sq₂).app ((P.tensorRight _ K).obj ((P.pull C.f'₂).obj ((P.push C.t₁).obj E))) ≫
+        (P.push C.g'₁).map ((P.pull C.t').map
+          ((P.tensorRight _ K).map ((P.theta C.sq₁).app E))) :=
+  (P.theta C.sq₂).naturality _
+
+/-- Face (B): naturality of the base change map `θ₂` for the projection map. -/
+theorem face_B (K : P.obj C.Y₁₂) (E : P.obj C.Y₁T) :
+    (P.pull C.t₂).map ((P.push C.f'₁).map
+          ((P.projMap C.t' K).app ((P.pull C.g'₂).obj E))) ≫
+        (P.theta C.sq₂).app ((P.push C.t').obj
+          ((P.tensorRight _ ((P.pull C.t').obj K)).obj ((P.pull C.g'₂).obj E))) =
+      (P.theta C.sq₂).app ((P.tensorRight _ K).obj ((P.push C.t').obj ((P.pull C.g'₂).obj E))) ≫
+        (P.push C.g'₁).map ((P.pull C.t').map
+          ((P.projMap C.t' K).app ((P.pull C.g'₂).obj E))) :=
+  (P.theta C.sq₂).naturality _
+
+/-- Face (C), before `R(q₂)_*` is applied: naturality of monoidality of `L(t')^*` for `θ₁`. -/
+theorem face_C (K : P.obj C.Y₁₂) (E : P.obj C.Y₁T) :
+    (P.pull C.t').map ((P.tensorRight _ K).map ((P.theta C.sq₁).app E)) ≫
+        (P.pullTensorRight C.t' K).hom.app ((P.push C.t').obj ((P.pull C.g'₂).obj E)) =
+      (P.pullTensorRight C.t' K).hom.app ((P.pull C.f'₂).obj ((P.push C.t₁).obj E)) ≫
+        (P.tensorRight _ ((P.pull C.t').obj K)).map
+          ((P.pull C.t').map ((P.theta C.sq₁).app E)) :=
+  (P.pullTensorRight C.t' K).hom.naturality _
+
+/-- Face (D), before `R(q₂)_*` is applied: the definition of the projection map for `t'`. -/
+theorem face_D (K : P.obj C.Y₁₂) (E : P.obj C.Y₁T) :
+    (P.pull C.t').map ((P.projMap C.t' K).app ((P.pull C.g'₂).obj E)) ≫
+        (P.adj C.t').counit.app
+          ((P.tensorRight _ ((P.pull C.t').obj K)).obj ((P.pull C.g'₂).obj E)) =
+      (P.pullTensorRight C.t' K).hom.app ((P.push C.t').obj ((P.pull C.g'₂).obj E)) ≫
+        (P.tensorRight _ ((P.pull C.t').obj K)).map
+          ((P.adj C.t').counit.app ((P.pull C.g'₂).obj E)) :=
+  P.pull_map_projMap_app_comp_counit C.t' K _
+
+/-- Face (E), at an object `M` of `D_qc(Y₁ ×_S Y₂ ×_S T)`: the definition of the base change map
+`θ₂`, with the counits of `L t₂^* ⊣ R(t₂)_*` and `L(t')^* ⊣ R(t')_*`. -/
+theorem face_E (M : P.obj C.Y₁₂T) :
+    (P.pull C.t₂).map ((P.rho C.sq₂).hom.app M) ≫
+        (P.adj C.t₂).counit.app ((P.push C.g'₁).obj M) =
+      (P.theta C.sq₂).app ((P.push C.t').obj M) ≫
+        (P.push C.g'₁).map ((P.adj C.t').counit.app M) := by
+  have h := (counitSquare_iff_app _ _ _ _).1 (((mate_eq_tfae (P.adj C.t') (P.adj C.t₂)
+    (P.theta C.sq₂) (P.rho C.sq₂).hom).out 1 2).1 (C.mateEquiv_theta_sq₂ P)) M
+  exact h.symm
+
+/-- Face (F), before `R(q₂)_*(- ⊗ L(t')^*K)` is applied: the definition of the base change map
+`θ₁`, with the counits of `L t₁^* ⊣ R(t₁)_*` and `L(t')^* ⊣ R(t')_*`. -/
+theorem face_F (E : P.obj C.Y₁T) :
+    (P.pull C.t').map ((P.theta C.sq₁).app E) ≫
+        (P.adj C.t').counit.app ((P.pull C.g'₂).obj E) =
+      (P.lam C.sq₁).hom.app ((P.push C.t₁).obj E) ≫
+        (P.pull C.g'₂).map ((P.adj C.t₁).counit.app E) := by
+  have h := (counitSquare_iff_app _ _ _ _).1 (((mate_eq_tfae (P.adj C.t₁) (P.adj C.t')
+    (P.lam C.sq₁).hom (P.theta C.sq₁)).out 1 2).1 rfl) E
+  exact h.symm
+
+/-- The pasting of the faces (A)–(F) at an object `E`: both composites
+`L t₂^*R(p₂)_*(L(p₁)^*R(t₁)_*E ⊗ K) ⟶ R(q₂)_*(L(q₁)^*E ⊗ L(t')^*K)` around the square of the proof
+of Lemma 10.2 are equal. -/
+theorem pasting_faces (K : P.obj C.Y₁₂) (E : P.obj C.Y₁T) :
+    (P.pull C.t₂).map ((P.push C.f'₁).map ((P.tensorRight _ K).map ((P.theta C.sq₁).app E))) ≫
+      (P.pull C.t₂).map ((P.push C.f'₁).map
+          ((P.projMap C.t' K).app ((P.pull C.g'₂).obj E))) ≫
+        (P.pull C.t₂).map ((P.rho C.sq₂).hom.app
+            ((P.tensorRight _ ((P.pull C.t').obj K)).obj ((P.pull C.g'₂).obj E))) ≫
+          (P.adj C.t₂).counit.app ((P.push C.g'₁).obj
+            ((P.tensorRight _ ((P.pull C.t').obj K)).obj ((P.pull C.g'₂).obj E))) =
+    (P.theta C.sq₂).app ((P.tensorRight _ K).obj ((P.pull C.f'₂).obj ((P.push C.t₁).obj E))) ≫
+      (P.push C.g'₁).map
+          ((P.pullTensorRight C.t' K).hom.app ((P.pull C.f'₂).obj ((P.push C.t₁).obj E))) ≫
+        (P.push C.g'₁).map ((P.tensorRight _ ((P.pull C.t').obj K)).map
+            ((P.lam C.sq₁).hom.app ((P.push C.t₁).obj E))) ≫
+          (P.push C.g'₁).map ((P.tensorRight _ ((P.pull C.t').obj K)).map
+            ((P.pull C.g'₂).map ((P.adj C.t₁).counit.app E))) := by
+  rw [C.face_E P, reassoc_of% C.face_B P K E, reassoc_of% C.face_A P K E]
+  simp only [← Functor.map_comp]
+  rw [C.face_D P K E, reassoc_of% C.face_C P K E, ← C.face_F P E]
+  simp only [Functor.map_comp]
+
+/-- **Lemma 10.2, the square of its proof** (`lem:integral_transform_is_morphism_of_adjoints`):
+Condition (2) of Lemma 7.4 (`lem:morph_adj`) for `α^K` and `β^K`.  With `ξ^i` the counit of
+`L t_i^* ⊣ R(t_i)_*`, `Φ_{L(t')^*K}(ξ¹) ∘ α^K_{R(t₁)_*} = ξ²_{Φ_{L(t')^*K}} ∘ L t₂^*(β^K)`.  At an
+object `E` the square is the pasting of the faces (A)–(F) (`pasting_faces`). -/
+theorem counitSquare_alpha_beta (K : P.obj C.Y₁₂) :
+    CounitSquare (P.adj C.t₁) (P.adj C.t₂) (C.alpha P K) (C.beta P K) := by
+  refine (counitSquare_iff_app _ _ _ _).2 fun E ↦ ?_
+  simpa [alpha, beta, TwoSquare.hComp, TwoSquare.vComp] using (C.pasting_faces P K E).symm
+
 /-- **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`): `β^K` is the right mate of
 `α^K` under the square with top `Φ_K`, bottom `Φ_{L(t')^*K}`, and vertical adjunctions
-`L t₁^* ⊣ R(t₁)_*`, `L t₂^* ⊣ R(t₂)_*`.
-
-Holds for the natural transformations, without any input.  Proof: mates of horizontal pastings
-are vertical pastings of mates (Mathlib `mateEquiv_vcomp`, the part of GL26 Lemma 7.8 used);
-the mate of `λ_{sq₁}` is `θ₁` by Lemma-Definition 7.13(2) (definition of `theta`), the mate of
-monoidality is the projection map (definition of `projMap`), and the mate of `θ₂` is `ρ_{sq₂}`
-by Lemma 7.13 (`PullPushData.thetaLeftMate_eq_theta`). -/
+`L t₁^* ⊣ R(t₁)_*`, `L t₂^* ⊣ R(t₂)_*`.  Condition (2) of Lemma 7.4 is
+`counitSquare_alpha_beta`.  Holds for the natural transformations, before their invertibility is
+known. -/
 theorem mateEquiv_alpha_eq_beta (K : P.obj C.Y₁₂) :
-    mateEquiv (P.adj C.t₁) (P.adj C.t₂) (C.alpha P K) = C.beta P K := by
-  have h₁ := mateEquiv_vcomp (P.adj C.t₁) (P.adj C.t') (P.adj C.t₂) (P.lam C.sq₁).hom
-    (TwoSquare.hComp (P.pullTensorRight C.t' K).hom (P.theta C.sq₂))
-  have h₂ := mateEquiv_vcomp (P.adj C.t') (P.adj C.t') (P.adj C.t₂)
-    (P.pullTensorRight C.t' K).hom (P.theta C.sq₂)
-  exact h₁.trans (congrArg (TwoSquare.vComp _)
-    (h₂.trans (congrArg (TwoSquare.vComp _) (mateEquiv_theta_sq₂ P C))))
+    mateEquiv (P.adj C.t₁) (P.adj C.t₂) (C.alpha P K) = C.beta P K :=
+  ((mate_eq_tfae _ _ _ _).out 1 2).2 (C.counitSquare_alpha_beta P K)
 
 /-- **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`), the other half: `α^K` is
 the left mate of `β^K`. -/

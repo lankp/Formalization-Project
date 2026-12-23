@@ -2,11 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.AlgebraicSpace.Supported.Preferred
 import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukaiSpaces
+import FourierMukai.AlgebraicSpace.Supported.Preferred
 import FourierMukai.Perfectness.Characterization
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 
 /-!
 # GL26 Lemma A.9, preferred class for every support, without instance arguments

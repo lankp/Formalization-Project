@@ -2,7 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.WeakApproximability.Basic
+import FourierMukai.WeakApproximability.Closure
 import Mathlib.CategoryTheory.Triangulated.Orthogonal
 import Mathlib.CategoryTheory.Limits.Types.Colimits
 import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
@@ -17,9 +17,9 @@ Lemma 3.1(4) of
   P. Lank, B. Pauwels, *Gluing weak approximability along recollements*:
 if `Hom(H⟦-k⟧, Y) = 0` for all `a ≤ k ≤ b`, then `Hom(X, Y) = 0` for every
 `X ∈ ⟨H⟩^[a,b]`; and, when `H` is compact, the class `{Y : Hom(H, Y) = 0}` is
-closed under small coproducts, extensions and direct summands.  Both claims are proved as
-printed (`hom_zero_of_mem_envelope`, `homZeroRight_closed`); of the three closure properties
-of the second claim, only the closure under coproducts uses compactness.
+closed under small coproducts, extensions and direct summands
+(`hom_zero_of_mem_envelope`, `homZeroRight_closed`).  Of the three closure properties of the
+second claim, only the closure under coproducts uses compactness.
 
 ## Main definitions
 
@@ -27,6 +27,8 @@ of the second claim, only the closure under coproducts uses compactness.
 
 ## Main results
 
+* `RelativeWeakApprox.homZeroLeft_shift_iff`: `Hom(X⟦n⟧, Y) = 0` if and only if
+  `Hom(X, Y⟦-n⟧) = 0`.
 * `RelativeWeakApprox.hom_zero_of_mem_envelope`: Lemma 3.1(4), first part: If `H⟦-k⟧` has no nonzero
   maps to `Y` for `a ≤ k ≤ b`, then no object of `⟨H⟩^[a,b]` has a nonzero map to `Y`.
 * `RelativeWeakApprox.homZeroRight_closedUnderSmallCoproducts`: Lemma 3.1(4), compactness part:
@@ -88,6 +90,16 @@ instance homZeroLeft_isStableUnderRetracts (Y : C) :
     rw [← cancel_epi r.r, comp_zero]
     exact h _
 
+omit [HasZeroObject C] [Pretriangulated C] in
+/-- Every map `X⟦n⟧ ⟶ Y` is zero if and only if every map `X ⟶ Y⟦-n⟧` is. -/
+theorem homZeroLeft_shift_iff (X Y : C) (n : ℤ) :
+    homZeroLeft Y (X⟦n⟧) ↔ homZeroLeft (Y⟦-n⟧) X := by
+  let e : (X⟦n⟧ ⟶ Y) ≃ (X ⟶ Y⟦-n⟧) := (shiftEquiv C n).toAdjunction.homEquiv X Y
+  have he : e 0 = 0 := (Adjunction.homEquiv_unit ..).trans
+    ((congrArg _ ((shiftFunctor C (-n)).map_zero (X⟦n⟧) Y)).trans comp_zero)
+  exact ⟨fun h g ↦ (e.apply_symm_apply g).symm.trans ((congrArg e (h _)).trans he),
+    fun h g ↦ e.injective ((h _).trans he.symm)⟩
+
 /-- **Lemma 3.1(4)** (`lem:closures4`), first part. If `H⟦-k⟧` has no nonzero maps to `Y`
 for `a ≤ k ≤ b`, then no object of `⟨H⟩^[a,b]` has a nonzero map to `Y`.
 No compactness hypothesis is needed.
@@ -100,16 +112,10 @@ $X\in \overline{\langle H\rangle}^{[a,b]}$. -/
 theorem hom_zero_of_mem_envelope {H X Y : C} {a b : ℤ}
     (h : ∀ k : ℤ, a ≤ k → k ≤ b → ∀ f : H⟦-k⟧ ⟶ Y, f = 0)
     (hX : envelope H a b X) : ∀ f : X ⟶ Y, f = 0 := by
-  have hle : envelope H a b ≤ homZeroLeft Y := by
-    unfold envelope
-    rw [ObjectProperty.retractClosure_le_iff]
-    apply Coprod.le
-    intro Z hZ
-    obtain ⟨k, hak, hkb, ⟨e⟩⟩ := hZ
-    intro f
-    rw [← cancel_epi e.inv, comp_zero]
-    exact h k hak hkb _
-  exact hle X hX
+  refine envelope_le_of_shiftInterval_le (Q := homZeroLeft Y) H a b ?_ X hX
+  rintro Z ⟨k, hak, hkb, ⟨e⟩⟩ f
+  rw [← cancel_epi e.inv, comp_zero]
+  exact h k hak hkb _
 
 instance homZeroRight_isClosedUnderIsomorphisms (H : C) :
     (homZeroRight H).IsClosedUnderIsomorphisms where

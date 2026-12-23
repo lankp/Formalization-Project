@@ -4,8 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.CompleteIntersection.DiagonalBimodule
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.ChangeOfRings
+import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RetractTensor
+import FourierMukai.ForStacks.Homology.Tor.DerivedExtensionScalars
 import FourierMukai.ForStacks.Homology.Tor.DerivedTensorLinear
+import FourierMukai.ForStacks.Homology.Tor.DerivedTensorTotalComplex
 import StacksFrontier.Homology.KFlat.BaseChange
 import StacksFrontier.Homology.KFlat.BifunctorToTensorCommShift
 import StacksFrontier.Homology.TensorComplex.SingleTensor
@@ -80,13 +82,6 @@ local notation "ι₂" => (Algebra.TensorProduct.includeRight (R := k) (A := R) 
 
 /-! ### Modules -/
 
-/-- Tensoring an `R ⊗[k] R`-module with the diagonal bimodule is extending its scalars along the
-multiplication `R ⊗[k] R → R` and restricting them back. -/
-def tensorLeftDiagonalModuleIso :
-    tensorLeft (diagonalModule k R) ≅ ModuleCat.extendScalars μ ⋙ ModuleCat.restrictScalars μ :=
-  NatIso.ofComponents (fun _ ↦ Iso.refl _) fun _ ↦
-    (Category.comp_id _).trans (Category.id_comp _).symm
-
 lemma lmul'_comp_includeRight : (μ).comp ι₂ = RingHom.id R := by
   ext
   simp
@@ -95,45 +90,7 @@ lemma lmul'_comp_includeLeft : (μ).comp ι₁ = RingHom.id R := by
   ext
   simp
 
-/-- For an `R`-module `N`, the `R`-module `R ⊗_{R ⊗[k] R} ((R ⊗[k] R) ⊗_R N)`, where `R ⊗[k] R`
-is an `R`-algebra through the second inclusion in the inner tensor product and through the first
-in the outer one, is `N`. -/
-def restrictTensorDiagonalExtendIso :
-    ModuleCat.extendScalars ι₂ ⋙ tensorLeft (diagonalModule k R) ⋙ ModuleCat.restrictScalars ι₁ ≅
-      𝟭 (ModuleCat.{u} R) :=
-  Functor.isoWhiskerLeft _ (Functor.isoWhiskerRight (tensorLeftDiagonalModuleIso k R) _) ≪≫
-    Functor.isoWhiskerLeft (ModuleCat.extendScalars ι₂) (Functor.associator _ _ _) ≪≫
-    (Functor.associator _ _ _).symm ≪≫
-    Functor.isoWhiskerRight ((ModuleCat.extendScalarsComp _ _).symm ≪≫
-      eqToIso (congrArg ModuleCat.extendScalars (lmul'_comp_includeRight k R)) ≪≫
-      ModuleCat.extendScalarsId R) _ ≪≫ Functor.leftUnitor _ ≪≫
-    (ModuleCat.restrictScalarsComp' _ _ _ (lmul'_comp_includeLeft k R).symm).symm ≪≫
-    ModuleCat.restrictScalarsId' _ rfl
-
 /-! ### Complexes -/
-
-/-- The comparison of derived with termwise extension of scalars, as a morphism to the composite
-of the termwise extension of scalars and the localization functor. -/
-def extendScalarsComparison {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B) :
-    DerivedCategory.Q ⋙ (totalDerivedExtensionScalars.{u, u, u} f).functor ⟶
-      (ModuleCat.extendScalars f).mapHomologicalComplex (ComplexShape.up ℤ) ⋙ DerivedCategory.Q :=
-  (totalDerivedExtensionScalars.{u, u, u} f).comparison
-
-instance {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B) :
-    NatTrans.CommShift (extendScalarsComparison f) ℤ where
-  shift_comm n := by
-    ext X
-    have h := NatTrans.shift_app_comm (totalDerivedExtensionScalars.{u, u, u} f).comparison n X
-    rw [extensionOfScalarsComplexGeneral_commShiftIso_hom_app, Functor.commShiftIso_comp_hom_app,
-      Category.assoc] at h
-    simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
-      Functor.commShiftIso_comp_hom_app, Category.assoc]
-    exact h
-
-lemma isIso_extendScalarsComparison_app {A B : Type u} [CommRing A] [CommRing B] (f : A →+* B)
-    (M : CochainComplex (ModuleCat.{u} A) ℤ) (hM : M.KFlat) :
-    IsIso ((extendScalarsComparison f).app M) :=
-  (totalDerivedExtensionScalars.{u, u, u} f).comparison_isIso_of_kFlat M hM
 
 /-- The diagonal bimodule as a complex in degree `0`. -/
 def diagonalComplex : CochainComplex (ModuleCat.{u} (R ⊗[k] R)) ℤ :=
@@ -148,18 +105,6 @@ def tensorDiagonalIso :
   (canonicalDerivedTensorProductFunctor (R ⊗[k] R)).mapIso
       ((DerivedCategory.singleFunctorIsoCompQ _ 0).app (diagonalModule k R)) ≪≫
     (derivedBifunctorCanonicalTensorIso (R ⊗[k] R)).symm.app _
-
-instance (K : DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) :
-    NatTrans.CommShift ((derivedBifunctorCanonicalTensorIso (R ⊗[k] R)).app K).hom ℤ := by
-  have h := canonicalDerivedTensorProduct_commShift_right (R ⊗[k] R) K
-  have := Functor.CommShift.ofIso_compatibility
-    ((derivedBifunctorCanonicalTensorIso (R ⊗[k] R)).app K) ℤ
-  rw [← h] at this
-  exact this
-
-instance (K : DerivedCategory (ModuleCat.{u} (R ⊗[k] R))) :
-    NatTrans.CommShift ((derivedBifunctorCanonicalTensorIso (R ⊗[k] R)).inv.app K) ℤ :=
-  NatTrans.CommShift.of_iso_inv ((derivedBifunctorCanonicalTensorIso (R ⊗[k] R)).app K) ℤ
 
 instance : NatTrans.CommShift (tensorDiagonalIso k R).hom ℤ :=
   inferInstanceAs (NatTrans.CommShift
@@ -254,13 +199,20 @@ def restrictTensorDiagonalExtendComplexIso :
         (tensorLeft (diagonalModule k R)).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
         (ModuleCat.restrictScalars ι₁).mapHomologicalComplex (ComplexShape.up ℤ) ≅
       𝟭 (CochainComplex (ModuleCat.{u} R) ℤ) :=
-  Functor.isoWhiskerLeft _ (Functor.mapHomologicalComplexCompIso (Iso.refl _) _) ≪≫
-    Functor.mapHomologicalComplexCompIso (restrictTensorDiagonalExtendIso k R) _ ≪≫
-    Functor.mapHomologicalComplexIdIso _ _
+  ModuleCat.retractTensorComplexIso (lmul'_comp_includeRight k R) (lmul'_comp_includeLeft k R)
+    (ComplexShape.up ℤ)
 
-instance : NatTrans.CommShift (restrictTensorDiagonalExtendComplexIso k R).hom ℤ := by
-  dsimp only [restrictTensorDiagonalExtendComplexIso, Iso.trans_hom, Functor.isoWhiskerLeft_hom]
+/-- The isomorphism `ModuleCat.retractTensorComplexIso` commutes with the shifts. -/
+instance instCommShiftRetractTensorComplexIsoHom {D S : Type u} [CommRing D] [CommRing S]
+    {μ' : D →+* S} {i j : S →+* D}
+    (hj : μ'.comp j = RingHom.id S) (hi : μ'.comp i = RingHom.id S) :
+    NatTrans.CommShift (ModuleCat.retractTensorComplexIso hj hi (ComplexShape.up ℤ)).hom ℤ := by
+  dsimp only [ModuleCat.retractTensorComplexIso, Iso.trans_hom, Functor.isoWhiskerLeft_hom]
   infer_instance
+
+instance : NatTrans.CommShift (restrictTensorDiagonalExtendComplexIso k R).hom ℤ :=
+  inferInstanceAs (NatTrans.CommShift (ModuleCat.retractTensorComplexIso
+    (lmul'_comp_includeRight k R) (lmul'_comp_includeLeft k R) (ComplexShape.up ℤ)).hom ℤ)
 
 /-! ### The unit isomorphism -/
 

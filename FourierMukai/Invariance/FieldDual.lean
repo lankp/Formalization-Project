@@ -2,7 +2,6 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Invariance.Perfect
 import FourierMukai.Reflexivity.Basic
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 import FourierMukai.Statements.Discharge
@@ -13,20 +12,20 @@ import StacksFrontier.Algebra.Homology.DerivedCategory.Ext.IntoField
 /-!
 # Duality over a field
 
-The premise `Spaces.Equivalences.FieldDualStatement` of GL26 Remark 2.6
-(`rmk:equivalences_induced`), (3) ⇒ (4) (`FourierMukai/Invariance/Perfect.lean`), proved: for a
-representative `x : Spec k ⟶ X` of a point, `N ∈ D_qc(Spec k)` and `n ∈ ℤ`, if every morphism
-`N ⟶ 𝒪_{Spec k}[n]` is zero then `H^{-n}(N) = 0`.
+For a representative `x : Spec k ⟶ X` of a point of an algebraic space, `N ∈ D_qc(Spec k)` and
+`n ∈ ℤ`: if every morphism `N ⟶ 𝒪_{Spec k}[n]` is zero, then `H^{-n}(N) = 0`.  Under
+`D_qc(Spec k) ≃ D(k)` (Stacks 06Z0), `Hom(N, k[n])` is the `k`-linear dual of `H^{-n}(N)`.  Used
+for GL26 Remark 2.6 (`rmk:equivalences_induced`), (3) ⇒ (4)
+(`FourierMukai/Invariance/Perfect.lean`).
 
 ## Main results
 
-* `fieldDual`: `Equivalences.FieldDualStatement` holds.
+* `isZero_homology_of_forall_hom_unitD_shift_eq_zero`: duality over a field.
 
 ## Implementation notes
 
 The proof uses AxiomMath's derived equivalence for the affine object `Spec k` of the site
-(Stacks 06Z0), which lies outside the import closure of `FourierMukaiSpaces`; hence this file is in
-`FourierMukaiFull`.  With `R = Γ(Spec k)`, a field:
+(Stacks 06Z0).  With `R = Γ(Spec k)`, a field:
 
 * `N` is the image of `M = RΓ(N) ∈ D(R)` under the fully faithful functor
   `representedAffineDerivedAssociated`, which sends `R[0]` to `𝒪_{Spec k}`; so every morphism
@@ -54,7 +53,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified
+namespace RelativeFM.Spaces.Equivalences
 
 open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.BoxGeneration
 
@@ -65,10 +64,18 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-theorem fieldDual : Equivalences.FieldDualStatement B S hS := by
-  intro X x N hN n h
+/-- **Duality over a field**: for a representative `x : Spec k ⟶ X` of a point,
+`N ∈ D_qc(Spec k)` and `n ∈ ℤ`, if every morphism `N ⟶ 𝒪_{Spec k}[n]` is zero then
+`H^{-n}(N) = 0`.  Through `D_qc(Spec k) ≃ D(k)` (Stacks 06Z0, AxiomMath's
+`representedAffineDerivedAdjunction`), `Hom(N, k[n])` is the dual of `H^{-n}(N)`.  The hypotheses
+hold for `N = 0`. -/
+theorem isZero_homology_of_forall_hom_unitD_shift_eq_zero {X : AlgebraicSpaces B S hS}
+    (x : Representative X) (N : D B S hS x.space) (hN : Dqc x.space N) (n : ℤ)
+    (h : ∀ g : N ⟶ (unitD x.space)⟦n⟧, g = 0) :
+    IsZero ((DerivedCategory.homologyFunctor
+      (Space.Modules.{u, u} B S hS x.space.1 x.space.2) (-n)).obj N) := by
   let U : BigFppfOver B S hS := x.siteObject B S hS X.1
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj U) :=
     inferInstanceAs (IsAffine (Spec (.of x.carrier)))
@@ -137,4 +144,4 @@ theorem fieldDual : Equivalences.FieldDualStatement B S hS := by
   exact ((representedAffineAssociated B S hS U).map_isZero hΓ).of_iso
     (@asIso _ _ _ _ ((representedAffineAssociatedAdjunction B S hS U).counit.app Hn) hc).symm
 
-end RelativeFM.SpacesVerified
+end RelativeFM.Spaces.Equivalences

@@ -13,8 +13,8 @@ import Mathlib.Tactic
 /-!
 # Aisle closure lemmas
 
-Two general facts about a fixed degree `D^{≤n}` of a t-structure: closure under existing
-colimits of any shape, and closure under extensions.
+General facts about a fixed degree `D^{≤n}` of a t-structure: closure under existing colimits of
+any shape, and closure under extensions.
 
 ## Main results
 
@@ -22,6 +22,9 @@ colimits of any shape, and closure under extensions.
   in an aisle again lies in that aisle.
 * `RelativeWeakApprox.TStructure.le_isTriangulatedClosed₂`: A fixed degree of a t-structure is
   closed under extensions.
+* `RelativeWeakApprox.coprod_le_tStructure_le`, `RelativeWeakApprox.coprod_shiftTail_le`: the
+  closure under coproducts and extensions of a class of objects of `D^{≤n}`, in particular of the
+  nonnegative shifts of one, is contained in `D^{≤n}`.
 -/
 
 @[expose] public section
@@ -56,6 +59,24 @@ theorem TStructure.le_isClosedUnderColimitsOfShape (t : TStructure C) (n : ℤ)
 theorem TStructure.le_isTriangulatedClosed₂ (t : TStructure C) (n : ℤ) :
     (t.le n).IsTriangulatedClosed₂ :=
   .mk' fun T hT h₁ h₃ => (t.isLE₂ T hT n ⟨h₁⟩ ⟨h₃⟩).le
+
+/-- The closure under coproducts and extensions of a class of objects of `D^{≤n}` is contained in
+`D^{≤n}`. -/
+theorem coprod_le_tStructure_le (t : TStructure C) {n : ℤ} {Q : ObjectProperty C}
+    (hQ : Q ≤ t.le n) : Coprod Q ≤ t.le n := by
+  have (J : Type vD) : (t.le n).IsClosedUnderColimitsOfShape (Discrete J) :=
+    TStructure.le_isClosedUnderColimitsOfShape t n (Discrete J)
+  have : (t.le n).IsTriangulatedClosed₂ := TStructure.le_isTriangulatedClosed₂ t n
+  exact Coprod.le hQ
+
+/-- If `H` lies in `D^{≤n}`, so does every object of the closure of its shifts `H[m]`, `m ≥ 0`,
+under coproducts and extensions. -/
+theorem coprod_shiftTail_le (t : TStructure C) (H : C) (n : ℤ) (hH : t.le n H) :
+    Coprod (shiftTail H 0) ≤ t.le n := by
+  refine coprod_le_tStructure_le t ?_
+  rintro X ⟨m, hm, ⟨e⟩⟩
+  exact (t.le n).prop_of_iso e.symm
+    (t.le_monotone (by lia) _ (t.le_shift n m (n - m) (by lia) H hH))
 
 end AisleClosure
 

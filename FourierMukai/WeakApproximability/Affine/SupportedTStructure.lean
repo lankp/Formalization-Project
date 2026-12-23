@@ -4,12 +4,13 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedTorsion
-import FourierMukai.Scheme.Affine
 import Mathlib.CategoryTheory.Triangulated.TStructure.Induced
 import StacksFrontier.Algebra.Homology.DerivedCategory.BoundedSerreInducedTStructure
+import StacksFrontier.Homology.PseudoCoherent.Ext
+import StacksFrontier.RingTheory.Dualizing.LocalCohomology.RightAdjoint
 
 /-!
-# The standard `t`-structure on `D_{V(I)}(A)`
+# The derived category with supports of a ring: `t`-structure and coreflectivity
 
 For a finitely generated ideal `I` of a commutative ring `A`, the full subcategory
 `D_{V(I)}(A)` of `D(A)` on the complexes with `I`-power-torsion cohomology is AxiomMath's
@@ -20,9 +21,9 @@ For a finitely generated ideal `I` of a commutative ring `A`, the full subcatego
 `derivedCategoryB_truncGE_obj`, StacksFrontier, Stacks 06UQ), and `I`-power-torsion modules
 form a Serre class.
 
-The file also contains the triangle lemmas on the standard `t`-structure of `D(A)` that the
-approximation of supported objects uses: the cone of a map between objects of `D^{≤0}` that is
-an epimorphism on `H⁰` lies in `D^{≤-1}`.
+The inclusion of `D_{V(I)}(A)` in `D(A)` is left adjoint to the local cohomology functor
+`RΓ_{V(I)}` (AxiomMath's `Dualizing.localCohomologyAdjunction`, StacksFrontier, Stacks 0A6R).  Hence
+it is coreflective and preserves the colimits that exist in `D_{V(I)}(A)`.
 
 ## Main definitions
 
@@ -32,20 +33,28 @@ an epimorphism on `H⁰` lies in `D^{≤-1}`.
 ## Main results
 
 * `RelativeWeakApprox.Affine.powerTorsionStandardTStructure_le`: its aisles are those of `D(A)`.
-* `RelativeWeakApprox.Affine.cone_mem_standard_le_neg_one_of_epi`: the cone of an `H⁰`-epimorphism
-  between objects of `D^{≤0}` lies in `D^{≤-1}`.
-* `RelativeWeakApprox.Affine.exists_supported_triangle_of_h0_epi`: the supported form.
+* `RelativeWeakApprox.Affine.exists_supported_triangle_of_h0_epi`: an `H⁰`-epimorphism between
+  objects of `D_{V(I)}(A)` in `D^{≤0}` has a cone in `D^{≤-1}`.
+* `RelativeWeakApprox.Affine.coreflective_ι_derivedPowerTorsionProperty`: the inclusion of
+  `D_{V(I)}(A)` in `D(A)` is coreflective.
+* `RelativeWeakApprox.Affine.preservesColimitsOfShape_ι_derivedPowerTorsionProperty`: it preserves
+  colimits.
+
+## References
+
+* [Stacks Project, Tag 0A6N](https://stacks.math.columbia.edu/tag/0A6N)
+* [Stacks Project, Tag 0A6R](https://stacks.math.columbia.edu/tag/0A6R)
+* [Stacks Project, Tag 06UQ](https://stacks.math.columbia.edu/tag/06UQ)
 -/
 
 @[expose] public section
 
 namespace RelativeWeakApprox.Affine
 
-open RelativeFM
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 
-universe u v
+universe u w v
 
 noncomputable section
 
@@ -56,7 +65,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 instance hasInducedTStructure_derivedPowerTorsionProperty
     (A : Type u) [CommRing A] (I : Ideal A) (hI : I.FG) :
     (Dualizing.derivedPowerTorsionProperty.{u, u} A I hI).HasInducedTStructure
-      (AffineD.standardTStructure A) := by
+      (DerivedCategory.TStructure.t) := by
   have hB := WeakSerre.isWeakSerre_of_isWeakSerreClass (Dualizing.powerTorsionModuleProperty A I hI)
   refine ObjectProperty.HasInducedTStructure.mk' fun X hX n ↦ ?_
   rw [Dualizing.derivedPowerTorsionProperty_eq_derivedCategoryB] at hX ⊢
@@ -66,83 +75,58 @@ instance hasInducedTStructure_derivedPowerTorsionProperty
 /-- The standard `t`-structure on `D_{V(I)}(A)`, induced by that of `D(A)`. -/
 def powerTorsionStandardTStructure (A : Type u) [CommRing A] (I : Ideal A) (hI : I.FG) :
     TStructure (Dualizing.PowerTorsionDerivedCategory.{u, u} A I hI) :=
-  (Dualizing.derivedPowerTorsionProperty A I hI).tStructure (AffineD.standardTStructure A)
+  (Dualizing.derivedPowerTorsionProperty A I hI).tStructure (DerivedCategory.TStructure.t)
 
 /-- An object of `D_{V(I)}(A)` lies in `D^{≤n}` exactly when it does in `D(A)`. -/
 @[simp] lemma powerTorsionStandardTStructure_le (A : Type u) [CommRing A] (I : Ideal A)
     (hI : I.FG) (X : Dualizing.PowerTorsionDerivedCategory.{u, u} A I hI) (n : ℤ) :
-    (powerTorsionStandardTStructure A I hI).le n X = (AffineD.standardTStructure A).le n X.obj :=
+    (powerTorsionStandardTStructure A I hI).le n X = (DerivedCategory.TStructure.t).le n X.obj :=
   rfl
 
-/-- A cone of a morphism `E ⟶ F` of `D(A)` between objects of `D^{≤0}` that is an epimorphism on
-`H⁰` lies in `D^{≤-1}` ([Nee24, Lemma 7.6]). -/
-lemma cone_mem_standard_le_neg_one_of_epi {A : Type u} [CommRing A]
-    (T : Triangle (AffineD A)) (hT : T ∈ distTriang (AffineD A))
-    (hE : (AffineD.standardTStructure A).le 0 T.obj₁)
-    (hF : (AffineD.standardTStructure A).le 0 T.obj₂)
-    [Epi ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map T.mor₁)] :
-    (AffineD.standardTStructure A).le (-1) T.obj₃ := by
-  change DerivedCategory.TStructure.t.le (-1) T.obj₃
-  let _ : T.obj₁.IsLE 0 :=
-    (DerivedCategory.TStructure.t.le_iff_isLE T.obj₁ 0).mp hE
-  let _ : T.obj₂.IsLE 0 :=
-    (DerivedCategory.TStructure.t.le_iff_isLE T.obj₂ 0).mp hF
-  rw [DerivedCategory.TStructure.t.le_iff_isLE]
-  let _ : T.obj₃.IsLE (-1) := (DerivedCategory.isLE_iff T.obj₃ (-1)).mpr (by
-    intro i hi
-    have hi0 : 0 ≤ i := by omega
-    have hg : (DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).map T.mor₂ = 0 := by
-      by_cases hi' : i = 0
-      · subst i
-        exact (DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff T hT 0).mp
-          inferInstance
-      · exact (DerivedCategory.isZero_of_isLE T.obj₂ 0 i (by omega)).eq_of_src _ _
-    have hd : DerivedCategory.HomologySequence.δ T i (i + 1) (by omega) = 0 :=
-      (DerivedCategory.isZero_of_isLE T.obj₁ 0 (i + 1) (by omega)).eq_of_tgt _ _
-    let _ : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).map T.mor₂) :=
-      (DerivedCategory.HomologySequence.epi_homologyMap_mor₂_iff T hT i (i + 1)
-        (by omega)).mpr hd
-    let _ : Epi (0 : (DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj T.obj₂ ⟶
-        (DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj T.obj₃) := hg ▸ inferInstance
-    exact IsZero.of_epi_zero
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj T.obj₂)
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) i).obj T.obj₃))
-  infer_instance
+/-- An object of `D_{V(I)}(A)` lies in `D^{≤n}` exactly when its cohomology vanishes in the degrees
+above `n`. -/
+lemma powerTorsionStandardTStructure_le_iff_isLE {A : Type u} [CommRing A] {I : Ideal A}
+    {hI : I.FG} {X : Dualizing.PowerTorsionDerivedCategory.{u, u} A I hI} {n : ℤ} :
+    (powerTorsionStandardTStructure A I hI).le n X ↔ X.obj.IsLE n :=
+  DerivedCategory.TStructure.t.le_iff_isLE _ _
 
 /-- A morphism `E ⟶ F` of `D_{V(I)}(A)` between objects of `D^{≤0}` that is an epimorphism on `H⁰`
-has a cone in `D^{≤-1}`. -/
-theorem exists_supported_triangle_of_h0_epi {A : Type u} [CommRing A] (I : Ideal A) (hI : I.FG)
+has a cone in `D^{≤-1}` (AxiomMath's
+`StacksDraft.PseudoCoherence.cone_isLE_of_homology_iso_and_epi`, StacksFrontier). -/
+theorem exists_supported_triangle_of_h0_epi {A : Type u} [CommRing A] {I : Ideal A} {hI : I.FG}
     {E F : Dualizing.PowerTorsionDerivedCategory.{u, u} A I hI} (f : E ⟶ F)
     (hE : (powerTorsionStandardTStructure A I hI).le 0 E)
     (hF : (powerTorsionStandardTStructure A I hI).le 0 F)
-    [Epi ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map
-      ((Dualizing.derivedPowerTorsionProperty A I hI).ι.map f))] :
-    ∃ (D : Dualizing.PowerTorsionDerivedCategory A I hI) (g : F ⟶ D)
-      (h : D ⟶ E⟦(1 : ℤ)⟧),
+    (hf : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map
+      ((Dualizing.derivedPowerTorsionProperty A I hI).ι.map f))) :
+    ∃ (D : Dualizing.PowerTorsionDerivedCategory A I hI) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧),
       Triangle.mk f g h ∈ distTriang (Dualizing.PowerTorsionDerivedCategory A I hI) ∧
         (powerTorsionStandardTStructure A I hI).le (-1) D := by
   obtain ⟨D, g, h, hT⟩ := distinguished_cocone_triangle f
-  refine ⟨D, g, h, hT, ?_⟩
-  change (AffineD.standardTStructure A).le (-1) D.obj
-  let _ : Epi ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map
-      ((((Dualizing.derivedPowerTorsionProperty A I hI).ι).mapTriangle.obj
-        (Triangle.mk f g h)).mor₁)) := by
-    change Epi ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map
-      ((Dualizing.derivedPowerTorsionProperty A I hI).ι.map f))
-    infer_instance
-  exact cone_mem_standard_le_neg_one_of_epi
-    ((Dualizing.derivedPowerTorsionProperty A I hI).ι.mapTriangle.obj (Triangle.mk f g h)) hT hE hF
+  have hE' : E.obj.IsLE 0 := powerTorsionStandardTStructure_le_iff_isLE.1 hE
+  have hF' : F.obj.IsLE 0 := powerTorsionStandardTStructure_le_iff_isLE.1 hF
+  refine ⟨D, g, h, hT, powerTorsionStandardTStructure_le_iff_isLE.2 ?_⟩
+  refine StacksDraft.PseudoCoherence.cone_isLE_of_homology_iso_and_epi
+    ((Dualizing.derivedPowerTorsionProperty A I hI).ι.mapTriangle.obj (Triangle.mk f g h)) hT 0
+    (fun i hi ↦ ?_) hf
+  exact ⟨0, (DerivedCategory.isZero_of_isLE E.obj 0 i hi).eq_of_src _ _,
+    (DerivedCategory.isZero_of_isLE F.obj 0 i hi).eq_of_src _ _⟩
 
-/-- A map out of the second object of a distinguished triangle whose composite with the first map
-vanishes factors through the third object (Mathlib's `Triangle.yoneda_exact₂`). -/
-lemma exists_factor_through_triangle_obj₃ {C : Type u} [Category.{v} C]
-    [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
-    [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
-    (T : Triangle C) (hT : T ∈ distTriang C) {W : C} (α : T.obj₂ ⟶ W)
-    (hα : T.mor₁ ≫ α = 0) :
-    ∃ β : T.obj₃ ⟶ W, T.mor₂ ≫ β = α := by
-  obtain ⟨β, hβ⟩ := Triangle.yoneda_exact₂ T hT α hα
-  exact ⟨β, hβ.symm⟩
+/-- The inclusion of `D_{V(I)}(A)` into `D(A)` is coreflective: its right adjoint is AxiomMath's
+local cohomology functor `RΓ_{V(I)}` (Stacks 0A6Q). -/
+instance coreflective_ι_derivedPowerTorsionProperty (A : Type u) [CommRing A]
+    (I : Ideal A) (hI : I.FG) :
+    Coreflective (Dualizing.derivedPowerTorsionProperty.{u, u} A I hI).ι where
+  R := Dualizing.localCohomologyFunctor A I hI
+  adj := Dualizing.localCohomologyAdjunction A I hI
+
+/-- The inclusion of `D_{V(I)}(A)` into `D(A)` preserves every colimit, since it is a left
+adjoint. -/
+theorem preservesColimitsOfShape_ι_derivedPowerTorsionProperty
+    (A : Type u) [CommRing A] (I : Ideal A) (hI : I.FG) (J : Type w) [Category.{v} J] :
+    PreservesColimitsOfShape J (Dualizing.derivedPowerTorsionProperty.{u, u} A I hI).ι :=
+  (Dualizing.localCohomologyAdjunction A I hI).leftAdjoint_preservesColimits
+    |>.preservesColimitsOfShape
 
 end
 

@@ -17,6 +17,8 @@ isomorphism that induces the canonical identification on `Hⁿ`, and proves that
 ## Main definitions
 
 * `DerivedCategory.isoSingleFunctorHomology`: the isomorphism `X ≅ Hⁿ(X)[-n]`.
+* `DerivedCategory.isoSingleFunctorOfHomologyIso`: the isomorphism `X ≅ M[-n]` of an
+  isomorphism `Hⁿ(X) ≅ M`.
 
 ## Main results
 
@@ -117,5 +119,24 @@ lemma isoSingleFunctorHomology_hom_naturality {X Y : DerivedCategory C} (n : ℤ
     ((isoSingleFunctorHomology X n).inv ≫ f ≫ (isoSingleFunctorHomology Y n).hom)
   rw [h] at key
   rw [key, Iso.hom_inv_id_assoc]
+
+/-- For an object `X` with cohomology only in degree `n` and an isomorphism `φ : Hⁿ(X) ≅ M`, the
+isomorphism `X ≅ M[-n]` inducing `φ` on `Hⁿ`. -/
+noncomputable def isoSingleFunctorOfHomologyIso (X : DerivedCategory C) (n : ℤ) [X.IsGE n]
+    [X.IsLE n] {M : C} (φ : (homologyFunctor C n).obj X ≅ M) :
+    X ≅ (singleFunctor C n).obj M :=
+  isoSingleFunctorHomology X n ≪≫ (singleFunctor C n).mapIso φ
+
+/-- The isomorphisms `X ≅ M[-n]` are natural in `X` and in the isomorphism `Hⁿ(X) ≅ M`. -/
+@[reassoc]
+lemma isoSingleFunctorOfHomologyIso_hom_naturality {X Y : DerivedCategory C} (n : ℤ) [X.IsGE n]
+    [X.IsLE n] [Y.IsGE n] [Y.IsLE n] (f : X ⟶ Y) {M N : C}
+    (φ : (homologyFunctor C n).obj X ≅ M) (ψ : (homologyFunctor C n).obj Y ≅ N) (m : M ⟶ N)
+    (h : (homologyFunctor C n).map f ≫ ψ.hom = φ.hom ≫ m) :
+    f ≫ (isoSingleFunctorOfHomologyIso Y n ψ).hom =
+      (isoSingleFunctorOfHomologyIso X n φ).hom ≫ (singleFunctor C n).map m := by
+  simp only [isoSingleFunctorOfHomologyIso, Iso.trans_hom, Functor.mapIso_hom, assoc]
+  rw [reassoc_of% isoSingleFunctorHomology_hom_naturality n f, ← Functor.map_comp,
+    ← Functor.map_comp, h]
 
 end DerivedCategory

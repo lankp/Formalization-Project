@@ -6,7 +6,6 @@ Authors: Pat Lank
 import FourierMukai.ForMathlib.RingTheory.KrullDimension.NatCast
 import FourierMukai.ForMathlib.RingTheory.LocalRing.ComplexityPoincareSeries
 import FourierMukai.ForStacks.RingTheory.LocalCompleteIntersection.PoincareSeries
-import FourierMukai.Tags.Attribute
 
 /-!
 # Betti numbers and complexity of the residue field of a complete intersection
@@ -100,15 +99,10 @@ theorem complexity_residueField (h : IsCompleteIntersectionRing R) (c : ℕ)
     exact complexity_eq_succ_of_poincareSeries_mul_one_sub_pow_succ_eq
       (PowerSeries.mul_one_sub_pow_eq_of_mul_one_sub_sq_pow_eq _ (by lia) hP)
 
-/-- **Lemma 2.1** (`lem:gulliksen`), the direction "only if": the Betti numbers of the residue
-field of a complete intersection ring have polynomial growth.
-
-Source statement: "A Noetherian local ring $R$ with residue field $\kappa$ is a complete
-intersection if, and only if, the Betti numbers of $\kappa$ over $R$ have polynomial growth."
-The statement here is the implication from left to right; "complete intersection" is AxiomMath's
+/-- The Betti numbers of the residue field of a complete intersection ring have polynomial growth
+([Lan26l, Lemma 2.1], the direction "only if").  "Complete intersection" is AxiomMath's
 `LocalCompleteIntersection.IsCompleteIntersectionRing` (Stacks 09Q3), the Betti numbers are
 `IsLocalRing.bettiNumber` and polynomial growth is `HasPolynomialGrowth`. -/
-@[paper Lan26l "lem:gulliksen" "complete intersection implies polynomial growth"]
 theorem hasPolynomialGrowth_bettiNumber_of_isCompleteIntersectionRing
     (R : Type u) [CommRing R] [IsNoetherianRing R] [IsLocalRing R]
     (h : IsCompleteIntersectionRing R) :

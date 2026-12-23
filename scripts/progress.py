@@ -63,14 +63,8 @@ def distance():
         files += [os.path.join(dp, f) for f in fs if f.endswith('.lean')]
     text = {os.path.relpath(f, ROOT): open(f, encoding='utf8').read() for f in files}
     def count(rx, flags=re.M): return sum(len(re.findall(rx, t, flags)) for t in text.values())
-    scheme = {f: t for f, t in text.items() if f.startswith('FourierMukai/Scheme/')}
-    importers = sum(1 for f, t in text.items()
-                    if f not in scheme and re.search(r'^import FourierMukai\.Scheme\.', t, re.M))
     decl = r'^(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable)\s+)*'
     rows = [
-        ('files of the older layer `FourierMukai/Scheme/`', len(scheme)),
-        ('lines of the older layer', sum(t.count('\n') for t in scheme.values())),
-        ('files outside it that import it', importers),
         ('modules `…Inputs.lean` and `…Discharge.lean`',
          sum(1 for f in text if re.search(r'(Inputs?|Discharge)\.lean$', f))),
         ('definitions `…Input`, `…Inputs` and `…Statement`',

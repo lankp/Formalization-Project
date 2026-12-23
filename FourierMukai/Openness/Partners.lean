@@ -33,11 +33,11 @@ equivalence on `D^b_coh` (Lemma 10.9, with Corollary 9.4), hence so is `Φ_{L(t'
 pseudo-coherent and relatively perfect over each `Y_i ×_S T` by Corollary 6.18), and
 `L(t')^*K ∈ D^b_coh` (Remark 4.2 (1)).
 
-## Premises
+## Results used
 
 Those of `fFOrEquivOn_dbCoh_baseChange_and_surjective_descent` (Proposition 10.12, Theorem 10.13,
 Corollary 12.4) and of `isRelPerfOver_of_isEquivalenceOn_dqc` (Corollary 1.4, Lemma 6.1).
-Corollary 9.4 (`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`) is
+Corollary 9.4 (`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`) is
 used by name.
 
 ## Non-vacuity
@@ -85,12 +85,19 @@ flat), if `Y₁` and `Y₂` are Fourier–Mukai `S'`-partners, then `Y₁ ×_{S'
 Fourier–Mukai `T`-partners; the kernel is `L(t')^*K`.
 
 From Remark 2.7 for `D_qc` (`isRelPerfOver_of_isEquivalenceOn_dqc`: Corollary 1.4 and Lemma
-6.1), Proposition 10.12 (`h1012`), Theorem 10.13 (`h1013`), Corollary 12.4 (`h124`) and
-Corollary 9.4 (`rightAdjointPreservesDbCoh_unconditional`, used by name); module docstring. -/
+6.1), Proposition 10.12 (`ascent_dbCoh_quasiAffine`), Theorem 10.13 (`tfae_descentAscent`),
+Corollary 12.4 (`preimage_fmLocus_eq_and_preimage_FMLocus_eq`) and
+Corollary 9.4 (`dbCoh_obj_of_adjunction_transformOver`, used by name); module docstring.
+
+Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
+$K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.
+(1) If $\Phi_K$ is fully faithful (resp. an equivalence) on $D^b_{coh}$, then so is
+$\Phi_{\mathbf{L}(t^\prime)^\ast K}$.  In particular, if $Y_1$ and $Y_2$ are Fourier--Mukai
+$S$-partners, then $Y_1\times_S T$ and $Y_2\times_S T$ are Fourier--Mukai $T$-partners.
+(2) Suppose $t$ is surjective.  If $\Phi_{\mathbf{L}(t^\prime)^\ast K}$ is fully faithful (resp.
+an equivalence) on $D^b_{coh}$, then so is $\Phi_K$."  This is the "in particular" clause of (1). -/
+@[paper GL26 "cor:FM_partners_detects_surjectivity" "(in particular)"]
 theorem areFourierMukaiPartners_baseChange
-    (hpush : ProperPushforwardMinusCohInput B S hS)
-    (h1012 : AscentDbCohQuasiAffineStatement B S hS) (h1013 : DescentAscentTFAEStatement B S hS)
-    (h124 : FMLociBaseChangeStatement B S hS)
     (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     (h : AreFourierMukaiPartners f₁ f₂) :
@@ -100,7 +107,7 @@ theorem areFourierMukaiPartners_baseChange
   have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
   have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   -- Remark 2.7: `K` is relatively perfect over each `Y_i`
-  obtain ⟨h1, h2⟩ := isRelPerfOver_of_isEquivalenceOn_dqc hpush
+  obtain ⟨h1, h2⟩ := isRelPerfOver_of_isEquivalenceOn_dqc
     hZ f₁ f₂ hS' hf₁ hf₂
     (Properness.dminusCoh_of_isPseudoCoherent hZ hW hK.1.2 hK.2) hKe
   -- `Φ_K` is an equivalence on `D^b_coh` (Lemma 10.9)
@@ -111,8 +118,7 @@ theorem areFourierMukaiPartners_baseChange
   -- so is `Φ_{L(t')^*K}` (Corollary 12.5 (1))
   have hKtb : IsEquivalenceOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K) :=
     (fFOrEquivOn_dbCoh_baseChange_and_surjective_descent
-      hZ f₁ f₂ t h1012
-      h1013 h124 hS' hT hf₁ hfl₁ hf₂ hfl₂ hK.1.2 hK.2 h1 h2 true).1 hKb
+      hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ hK.1.2 hK.2 h1 h2 true).1 hKb
   -- `L(t')^*K` over `T` satisfies the hypotheses of Lemma 10.9 (Corollary 6.18)
   have hKt₁ := isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ
     f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ h1

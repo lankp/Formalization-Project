@@ -1,7 +1,9 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import FourierMukai.CategoricalPreliminaries.Mates.Calculus
 import FourierMukai.Equivalence.Generation
 
 /-!
@@ -28,8 +30,9 @@ with adjunctions `t₁ ⊣ u₁`, `t₂ ⊣ u₂` and a 2-cell `α : t₂ ∘ Φ
 * `isIso_mateEquiv_symm_of_isIso`: **the categorical content of Proposition 10.5**
   (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`): for adjunctions `Φ ⊣ R`,
   `Φ' ⊣ R'` and a 2-cell `α : t₁ ∘ R ⟶ R' ∘ t₂` whose mate `β` under `t_i ⊣ u_i` is invertible,
-  the left mate `λ` of `α` under `Φ ⊣ R`, `Φ' ⊣ R'` is invertible: `λ` is the conjugate of `β`
-  under the composite adjunctions (Mathlib's `iterated_mateEquiv_conjugateEquiv_symm`).
+  the left mate `λ` of `α` under `Φ ⊣ R`, `Φ' ⊣ R'` is invertible: precomposition with
+  `λ_E` is a composite of adjunction bijections and composition with `β` (`mateEquiv_symm_app_comp`,
+  by Lemma 7.4 on Hom sets), so `λ_E` is invertible by the Yoneda lemma.
 * `fullyFaithful_of_mates`, `isEquivalence_of_mates`: **the ascent step of Proposition 10.12**
   (`prop:ascending`): in pretriangulated categories, with `u₁` (resp. `u₁` and `u₂`) reflecting
   zero objects and `t_i` commuting with the shift, if `α` and `β` are invertible and `Φ` is fully
@@ -104,21 +107,62 @@ variable {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B]
   {Φ : A ⥤ B} {R : B ⥤ A} {Φ' : A' ⥤ B'} {R' : B' ⥤ A'} {t₁ : A ⥤ A'} {u₁ : A' ⥤ A}
   {t₂ : B ⥤ B'} {u₂ : B' ⥤ B}
 
+/-- The component of the left mate `λ` at `E` (GL26 Lemma 7.2, `lem:mates_bijection`): the composite
+`Φ' t₁ E ⟶ Φ' t₁ R Φ E ⟶ Φ' R' t₂ Φ E ⟶ t₂ Φ E` of the unit of `Φ ⊣ R`, `α` and the counit of
+`Φ' ⊣ R'`. -/
+theorem mateEquiv_symm_app (adj : Φ ⊣ R) (adj' : Φ' ⊣ R') (α : TwoSquare R t₂ t₁ R') (E : A) :
+    ((mateEquiv adj adj').symm α).app E = Φ'.map (t₁.map (adj.unit.app E)) ≫
+      Φ'.map (α.app (Φ.obj E)) ≫ adj'.counit.app (t₂.obj (Φ.obj E)) := by
+  simp [mateEquiv]
+
+/-- **Precomposition with `λ_E`** (GL26, proof of Proposition 10.5, `eq:adjunctions`): for
+`h : t₂ Φ E ⟶ X`, the morphism `λ_E ≫ h` is the image of `h` under
+`Hom(t₂ Φ E, X) ≅ Hom(Φ E, u₂ X) ≅ Hom(E, R u₂ X) ⟶ Hom(E, u₁ R' X) ≅ Hom(t₁ E, R' X)
+≅ Hom(Φ' t₁ E, X)`, where the third map is composition with `β_X` and the others are the
+adjunctions. -/
+theorem mateEquiv_symm_app_comp (adj : Φ ⊣ R) (adj' : Φ' ⊣ R') (pp₁ : t₁ ⊣ u₁) (pp₂ : t₂ ⊣ u₂)
+    (α : TwoSquare R t₂ t₁ R') (E : A) (X : B') (h : t₂.obj (Φ.obj E) ⟶ X) :
+    ((mateEquiv adj adj').symm α).app E ≫ h =
+      (adj'.homEquiv _ _).symm ((pp₁.homEquiv _ _).symm
+        (adj.homEquiv _ _ (pp₂.homEquiv _ _ h) ≫ (mateEquiv pp₂ pp₁ α).app X)) := by
+  rw [Equiv.eq_symm_apply, Equiv.eq_symm_apply]
+  -- the adjunct of `λ_E ≫ h` under `Φ' ⊣ R'`
+  have h₁ : adj'.homEquiv _ _ (((mateEquiv adj adj').symm α).app E ≫ h) =
+      t₁.map (adj.unit.app E) ≫ α.app (Φ.obj E) ≫ R'.map h := by
+    rw [← Equiv.eq_symm_apply, Adjunction.homEquiv_counit, mateEquiv_symm_app]
+    simp
+  -- Lemma 7.4 on Hom sets, for the mates `α` and `β`
+  have h₂ : HomLadder pp₂ pp₁ α (mateEquiv pp₂ pp₁ α) :=
+    ((mate_eq_tfae pp₂ pp₁ α (mateEquiv pp₂ pp₁ α)).out 1 4).1 rfl
+  calc pp₁.homEquiv _ _ (adj'.homEquiv _ _ (((mateEquiv adj adj').symm α).app E ≫ h))
+    _ = adj.unit.app E ≫ pp₁.homEquiv (R.obj (Φ.obj E)) _ (α.app (Φ.obj E) ≫ R'.map h) := by
+        rw [h₁]
+        exact pp₁.homEquiv_naturality_left _ _
+    _ = adj.unit.app E ≫ R.map (pp₂.homEquiv _ _ h) ≫ (mateEquiv pp₂ pp₁ α).app X := by
+        rw [h₂]
+    _ = _ := by rw [adj.homEquiv_unit, Category.assoc]
+
 /-- **GL26 Proposition 10.5** (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`),
 **categorical form**.  Let `Φ ⊣ R`, `Φ' ⊣ R'`, `t₁ ⊣ u₁`, `t₂ ⊣ u₂` and
-`α : t₁ ∘ R ⟶ R' ∘ t₂` (GL26: `α^{K'}`, Lemma 6.11 for `K'`).  If the mate
+`α : t₁ ∘ R ⟶ R' ∘ t₂` (GL26: `α^{K^r}`, Lemma 6.11 for `K^r`).  If the mate
 `β = mateEquiv pp₂ pp₁ α : R ∘ u₂ ⟶ u₁ ∘ R'` of `α` under `t_i ⊣ u_i` is invertible (GL26:
-`β^{K'}`, Lemma 10.1, the mate by Lemma 10.2), then the left mate
-`λ : Φ' ∘ t₁ ⟶ t₂ ∘ Φ` of `α` under `Φ ⊣ R`, `Φ' ⊣ R'` is invertible.  (`λ` is the conjugate of
-`β` under the composite adjunctions; GL26 Remark 10.6: invertibility of `α` alone would not
-suffice.) -/
+`β^{K^r}`, Lemma 10.1, the mate by Lemma 10.2), then the left mate
+`λ : Φ' ∘ t₁ ⟶ t₂ ∘ Φ` of `α` under `Φ ⊣ R`, `Φ' ⊣ R'` is invertible: precomposition with `λ_E` is
+a composite of bijections (`mateEquiv_symm_app_comp`), so `λ_E` is an isomorphism by the Yoneda
+lemma (Stacks 001P).  Invertibility of `α` alone would not suffice (GL26 Remark 10.6). -/
 theorem isIso_mateEquiv_symm_of_isIso (adj : Φ ⊣ R) (adj' : Φ' ⊣ R') (pp₁ : t₁ ⊣ u₁)
     (pp₂ : t₂ ⊣ u₂) (α : TwoSquare R t₂ t₁ R') (hβ : IsIso (mateEquiv pp₂ pp₁ α)) :
     IsIso ((mateEquiv adj adj').symm α) := by
-  have hα : α = (mateEquiv pp₂ pp₁).symm (mateEquiv pp₂ pp₁ α) :=
-    (Equiv.symm_apply_apply _ α).symm
-  rw [hα, iterated_mateEquiv_conjugateEquiv_symm]
-  exact conjugateEquiv_symm_iso _ _ _
+  have hiso : ∀ E, IsIso (((mateEquiv adj adj').symm α).app E) := fun E ↦ by
+    refine (isIso_iff_coyoneda_map_bijective _).2 fun X ↦ ?_
+    have hβX : IsIso ((mateEquiv pp₂ pp₁ α).app X) := NatIso.isIso_app_of_isIso _ X
+    have hb : Function.Bijective
+        fun k : E ⟶ R.obj (u₂.obj X) ↦ k ≫ (mateEquiv pp₂ pp₁ α).app X :=
+      (isIso_iff_yoneda_map_bijective _).1 hβX E
+    rw [funext (mateEquiv_symm_app_comp adj adj' pp₁ pp₂ α E X)]
+    exact (adj'.homEquiv _ _).symm.bijective.comp ((pp₁.homEquiv _ _).symm.bijective.comp
+      (hb.comp ((adj.homEquiv _ _).bijective.comp (pp₂.homEquiv _ _).bijective)))
+  exact NatIso.isIso_of_isIso_app _
 
 end Proposition105
 

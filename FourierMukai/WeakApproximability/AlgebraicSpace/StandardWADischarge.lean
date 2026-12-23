@@ -2,14 +2,6 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWA
-import FourierMukaiSpaces
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleSupport
-import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
-import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.WeakApproximability.AlgebraicSpace.Discharge
 
 /-!
@@ -34,9 +26,8 @@ Non-vacuity: `satisfiesStandardWA_of_isElementaryDistinguishedSquare_uncondition
 `exists_site_intObject_isAffine_nonempty`).
 
 `FourierMukai/WeakApproximability/AlgebraicSpace/StandardWA.lean` adds no tagged input: its inputs
-are those of `Spaces.LP26.satisfiesWA_of_isElementaryDistinguishedSquare` and `satisfiesWA_of_qcqs`,
-and Stacks 08FA (2) (`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`), all proved.  The instance
+are those of `Spaces.LP26.satisfiesWA_of_isElementaryDistinguishedSquare` and `satisfiesWA_of_qcqs`
+and of Lemma 5.7 (`push_of_isOpenImmersion`), all proved.  The instance
 hypotheses that `D_QCoh(𝒪_X)` and `D_T(𝒪_X)` are triangulated (Stacks 06UQ and
 `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`, both proved) are supplied by the
 local instances `isTriangulated_qcohDerived'`, `isTriangulated_support'`.  The statements are

@@ -12,9 +12,9 @@ authors' current version, is in [`manuscripts/`](manuscripts/); every source is 
 | GL26 | Elías Guisado Villalgordo and Pat Lank, *Relative Fourier–Mukai theory for algebraic spaces*, [arXiv:2609.01298](https://arxiv.org/abs/2609.01298) | formalized, except the remarks and examples of [`results/TODO.md`](results/TODO.md) |
 | LP26 | Pat Lank and Bregje Pauwels, *Gluing weak approximability along recollements*, [arXiv:2610.22161](https://arxiv.org/abs/2610.22161) | formalized |
 | GL26b | Elías Guisado Villalgordo and Pat Lank, *Remarks on Fourier–Mukai invariances*, [arXiv:2611.21703](https://arxiv.org/abs/2611.21703) | in progress: Lemmas 5.1–5.4 (smooth morphisms of algebraic spaces) |
-| Lan26g | Pat Lank, *Germwise singular Fourier–Mukai partnerships*, [arXiv:2610.29944](https://arxiv.org/abs/2610.29944) | planned |
-| Lan26k | Pat Lank, *Krull dimension is a Fourier–Mukai invariant*, [arXiv:2611.41136](https://arxiv.org/abs/2611.41136) | planned |
-| Lan26l | Pat Lank, *Local complete intersections are derived invariant*, [arXiv:2612.01393](https://arxiv.org/abs/2612.01393) | planned |
+| Lan26g | Pat Lank, *Germwise singular Fourier–Mukai partnerships*, [arXiv:2610.29944](https://arxiv.org/abs/2610.29944) | in progress: Lemmas 4.6, 4.7 (bounded coherent complexes) |
+| Lan26k | Pat Lank, *Krull dimension is a Fourier–Mukai invariant*, [arXiv:2611.41136](https://arxiv.org/abs/2611.41136) | in progress: dimension, local depth, Cohen–Macaulay spaces, orthogonal decompositions |
+| Lan26l | Pat Lank, *Local complete intersections are derived invariant*, [arXiv:2612.01393](https://arxiv.org/abs/2612.01393) | in progress: Section 4 (the action of the conormal classes and finite generation) and the preliminaries |
 | GVLMRP25 | Elías Guisado Villalgordo, Pat Lank, Kabeer Manali Rahul and Nebojsa Pavic, *Fiberwise criteria for Fourier–Mukai equivalences*, [arXiv:2512.16503](https://arxiv.org/abs/2512.16503) | cited by the others; its text is here so that citations are read from it |
 
 **Formalized** means that every numbered result has a tagged declaration whose statement implies
@@ -64,8 +64,9 @@ One folder per subject, with the sections of the preprints it formalizes.
 | Folder | Subject | Sources |
 |---|---|---|
 | `CategoricalPreliminaries/` | compact generation, thick subcategories, mates and their calculus, the 2-category of triangulated categories | GL26 §2.1, §7.1, App. B, App. C |
-| `AlgebraicSpace/` | derived categories of algebraic spaces: affine and étale-local arguments, internal hom, supports, points; smooth morphisms tested on points; derived categories of coherent modules | GL26 §2.2; GL26b §5; Lan26g §4 |
+| `AlgebraicSpace/` | derived categories of algebraic spaces: affine and étale-local arguments, internal hom, supports, points; smooth morphisms tested on points; derived categories of coherent modules; dimension, depth and Cohen–Macaulay spaces | GL26 §2.2; GL26b §5; Lan26g §4; Lan26k §2, §3, §6 |
 | `IntegralTransform/` | kernels, integral transforms, their functoriality in the kernel | GL26 §2.3, §2.5 |
+| `CompleteIntersection/` | the operators of the conormal bundle of a regular embedding on Ext, finite generation of Ext over them | Lan26l §3, §4 |
 | `Duality/` | Grothendieck duality for algebraic spaces, the Tor-independence locus | GL26 §2.4 |
 | `Perfectness/` | the pointwise characterization of perfect complexes, the perfect locus | GL26 §3 |
 | `RelativelyPerfect/` | relatively perfect complexes | GL26 §4 |
@@ -74,14 +75,13 @@ One folder per subject, with the sections of the preprints it formalizes.
 | `Mates/` | base change morphisms in geometry | GL26 §7.2 |
 | `Reflexivity/` | derived reflexivity | GL26 §8 |
 | `Equivalence/` | full faithfulness and equivalences, descent and ascent along base change | GL26 §10 |
-| `Invariance/` | Fourier–Mukai partnerships and what they preserve | GL26 Remarks 2.6, 2.7; GL26b, Lan26k, Lan26l (planned) |
+| `Invariance/` | Fourier–Mukai partnerships and what they preserve | GL26 Remarks 2.6, 2.7; GL26b, Lan26k (planned) |
 | `Openness/` | openness and base change of the Fourier–Mukai loci | GL26 §12 |
 | `PreferredEquivalence/` | preferred equivalence classes of t-structures on algebraic spaces | GL26 App. A |
 | `WeakApproximability/` | weak approximability, its gluing along recollements, the case of algebraic spaces | LP26 |
 | `SingularityCategory/` | singularity categories and germwise Fourier–Mukai loci (not yet created) | Lan26g (planned) |
 | `Examples/` | the identity kernel, spherical twists, elliptic fibrations | GL26 §11; Seidel–Thomas |
 | `Statements/` | the headline statements, gathered for the statement checks | GL26, LP26 |
-| `Scheme/` | an older layer on Mathlib's schemes, which the library is replacing | — |
 | `Tags/` | the attribute `@[paper KEY "label"]` | — |
 
 The tiers of the library, and what is checked in each, are in

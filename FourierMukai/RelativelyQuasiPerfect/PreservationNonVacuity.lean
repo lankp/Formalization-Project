@@ -79,16 +79,15 @@ theorem isZero_iff_isZero_push_tensorObj_nonVacuity
 /-- **Lemma 5.14, non-vacuity**: over an affine locally Noetherian base `S`, `𝟙` of the base space
 is a separated morphism of finite presentation between Noetherian spaces with a Nagata
 compactification, and `0 ∈ D^+_qc`; so all hypotheses of `exists_isGE_upperShriek_obj` hold. -/
-theorem exists_isGE_upperShriek_obj_nonVacuity (h06LT : Statements.Tag06LTInput B S hS)
+theorem exists_isGE_upperShriek_obj_nonVacuity
     (hqc : Statements.IsQuasiCompactOfIsIsoInput B S hS)
-    (huc : Statements.UniversallyClosedOfIsIsoInput B S hS)
     (hqs : Statements.AffineQuasiSeparatedInput B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
     IsNoethSepFpHom hZ (𝟙 (baseSpace B S hS)) ∧
       Nonempty (Compactification (𝟙 (baseSpace B S hS))) ∧
       ∃ a : ℤ, (zeroQc (baseSpace B S hS)).obj.IsGE a := by
-  obtain ⟨h1, -, h3⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS h06LT hqc
-      huc hqs hZ
+  obtain ⟨h1, -, h3⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS hqc hqs
+      hZ
   exact ⟨h1, h3, ⟨0, DerivedCategory.TStructure.t.isGE_of_isZero (isZero_zero _) 0⟩⟩
 
 /-- **Proposition 5.6, non-vacuity**: on an affine space `X = h_{T₀}`, with `S' = Y₁ = Y₂ = X` and

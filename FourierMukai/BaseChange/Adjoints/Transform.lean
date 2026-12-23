@@ -214,7 +214,7 @@ def transformLeftAdjOfPushTensorAdj (hp₁ : IsQcqsHom hZ p₁) (hp₂qc : IsQua
 General form: the hypothesis is that `K` is `p₁`-quasi-perfect, with `p₁` as in Stacks 0E55 and `Y₁`
 quasi-compact; in Setup 2.20 it holds for `K` relatively perfect over `Y₁` (Lemma 5.7,
 `lem:f_perf_implies_perf_preserved`, `p₁` being proper between Noetherian spaces).  The statement as
-printed is `SpacesVerified.BaseChangeAdjoints.exists_adjunction_leftAdjointKernel`. -/
+printed is `Spaces.BaseChangeAdjoints.exists_adjunction_leftAdjointKernel`. -/
 @[paper GL26 "lem:left_adjoint" "K quasi-perfect over p₁ in place of relatively perfect"]
 def transformLeftAdj (hp₁ : IsQcqsHom hZ p₁) (hY₁qc : IsQuasiCompactSpace B S hS Y₁.1)
     (hp₂qc : IsQuasiCompact B S hS p₂.hom) (hp₂qs : IsQuasiSeparated B S hS p₂.hom)

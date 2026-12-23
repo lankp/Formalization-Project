@@ -7,7 +7,7 @@ import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
 import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
 import FourierMukai.Statements.Notions
 import StacksFrontier.AlgebraicGeometry.Spaces.QuasiAffineComposition
-import FourierMukai.RelativelyQuasiPerfect.Inputs
+import FourierMukai.RelativelyQuasiPerfect.TensorPerfect
 import StacksFrontier.AlgebraicGeometry.Spaces.Affine
 import StacksFrontier.AlgebraicGeometry.Spaces.Separated
 import FourierMukai.Perfectness.Affine

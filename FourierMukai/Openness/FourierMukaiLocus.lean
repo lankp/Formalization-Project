@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.AlgebraicSpace.Points.Support
 import FourierMukai.Openness.Deformation
+import FourierMukai.Openness.OpenLoci
 import FourierMukai.Openness.Locus.RelativelyPerfect
 import FourierMukai.Openness.RelativelyPerfectFreeQc
 import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
@@ -30,14 +31,12 @@ perfect over each `Y_i`.
 * `exists_isOpen_isRelPerf_baseChangeKernel`: there is an open `U ⊆ |S|` containing `FM(E)` such
   that, for the open subspace `j : U ⟶ S`, `E_j = L(j')^*E` is relatively perfect over each
   `Y_i ×_S U` (Proposition 12.8 and Theorem 6.16).
-* `isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq` (Theorem 12.9 as stated),
-  and `isOpen_FMLocus_and_preimage_FMLocus_eq_of_relPerfCase :
-  Statements.FMLocusIsOpenAndBaseChangeStatement`, from the statements of Lemma 12.2 and Theorem
-  12.3 (and the premises of Proposition 12.8, of Theorem 6.16 and of
-  `isRelPerfOver_of_isEquivalenceOn_dqc`: Corollary 1.4, Lemma 6.1).
-* `isOpen_FMLocus_fmLocus_and_preimage_eq_of_isOpen_of_preimage_eq :
-  Statements.FMLociIsOpenAndBaseChangeStatement`, from the statements of Theorem 12.9,
-  Theorem 12.3 and Corollary 12.4.
+* `isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq` and
+  `isOpen_FMLocus_and_preimage_FMLocus_eq` (**Theorem 12.9**), from Lemma 12.2, Theorem 12.3,
+  Proposition 12.8, Theorem 6.16 and `isRelPerfOver_of_isEquivalenceOn_dqc` (Corollary 1.4,
+  Lemma 6.1).
+* `isOpen_FMLocus_fmLocus_and_preimage_eq` (**Theorem 1.2**), from Theorem 12.9, Theorem 12.3 and
+  Corollary 12.4.
 
 ## Proof
 
@@ -106,13 +105,10 @@ theorem exists_representative_openSubspace {X : AlgebraicSpaces B S hS} (W : Set
 section Theorem
 
 variable
-  (h67 : PerfectLocusIsOpenStatement B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u}))
-  (hpush : ProperPushforwardMinusCohInput B S hS)
-  (h122 : FibreRepresentativeIndependenceStatement B S hS) (h123 : FMLociIsOpenStatement B S hS)
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-include hZ hpush in
+include hZ in
 /-- **At a point of `FM(E)` the fibre kernel is relatively perfect over both factors** (used for
 Theorem 12.9, `thm:fm_locus_weak_approx`: "by Remark 2.7 we have `E_p` is relatively
 perfect over each `Y_i^p`"): for `f_i` proper, `E ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and
@@ -132,7 +128,7 @@ theorem isRelPerf_fibre_of_isEquivalenceOn (hf₁ : IsProperHom f₁) (hf₂ : I
   have hW := isNoetherianSpace_of_isProperHom hZ
     (pullback.fst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)) hA₁
     (isProperHom_fst (isProperHom_snd hf₂))
-  exact isRelPerfOver_of_isEquivalenceOn_dqc hpush
+  exact isRelPerfOver_of_isEquivalenceOn_dqc
     hZ (pullback.snd f₁ x.hom)
     (pullback.snd f₂ x.hom) hk (isProperHom_snd hf₁) (isProperHom_snd hf₂)
     (dminusCoh_of_isPseudoCoherent hZ hW
@@ -145,9 +141,8 @@ theorem isFlatHom_cubeMap {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (ht : IsFl
   Kernels.isFlat_of_isPullback' (isPullback_cubeMap_fst f₁ f₂ t).flip
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t).flip ht)
 
-include h67 hpush in
-/-- **The open neighbourhood of `FM(E)` on which `E` is relatively perfect** (used for Theorem 12.9,
-`thm:fm_locus_weak_approx`): let `f_i : Y_i ⟶ S'` be proper flat with `S'` Noetherian
+/-- **The open neighbourhood of `FM(E)` on which `E` is relatively perfect** (used for
+Theorem 12.9, `thm:fm_locus_weak_approx`): let `f_i : Y_i ⟶ S'` be proper flat with `S'` Noetherian
 and `E ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  There is an open `U ⊆ |S'|` with `FM(E) ⊆ U` such that, for the
 open subspace `j : U ⟶ S'`, `L(j')^*E` is relatively perfect over each `Y_i ×_{S'} U`.
 `U = U₁ ∩ U₂` (Proposition 12.8); Remark 2.7 (`isRelPerfOver_of_isEquivalenceOn_dqc`); Theorem 6.16,
@@ -162,9 +157,8 @@ theorem exists_isOpen_isRelPerf_baseChangeKernel (hS' : IsNoetherianSpace hZ S')
         IsRelPerfOverSnd (pullback.snd f₁ (openSubspaceι W hW))
           (pullback.snd f₂ (openSubspaceι W hW))
           (baseChangeKernel f₁ f₂ (openSubspaceι W hW) E) := by
-  obtain ⟨hU₁, hU₂⟩ := isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd (h67 := h67)
-      (hZ := hZ)
-      f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE
+  obtain ⟨hU₁, hU₂⟩ := isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd hZ f₁ f₂ hS' hf₁ hfl₁
+    hf₂ hfl₂ hE
   have hW : IsOpen (relPerfLocusFst f₁ f₂ E ∩ relPerfLocusSnd f₁ f₂ E) := hU₁.inter hU₂
   have hj := isNoetherianSpace_openSubspace _ hW hZ hS'
   have hEj : DbCoh _ (baseChangeKernel f₁ f₂ (openSubspaceι _ hW) E) :=
@@ -177,10 +171,7 @@ theorem exists_isOpen_isRelPerf_baseChangeKernel (hS' : IsNoetherianSpace hZ S')
     fun x' => (range_ptsMap_openSubspaceι _ hW).subset ⟨x'.point, rfl⟩
   refine ⟨_, hW, ?_, ?_, ?_⟩
   · rintro p ⟨x, hx, hxE⟩
-    obtain ⟨h1, h2⟩ := isRelPerf_fibre_of_isEquivalenceOn
-      hZ hpush
-      f₁ f₂
-      hf₁ hf₂ hE.1.2 hE.2 x hxE
+    obtain ⟨h1, h2⟩ := isRelPerf_fibre_of_isEquivalenceOn hZ f₁ f₂ hf₁ hf₂ hE.1.2 hE.2 x hxE
     exact ⟨⟨x, hx, h1⟩, ⟨x, hx, h2⟩⟩
   · refine ((isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae hZ
       _ _
@@ -188,7 +179,7 @@ theorem exists_isOpen_isRelPerf_baseChangeKernel (hS' : IsNoetherianSpace hZ S')
       (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₂ _) hfl₂) hEj).out 3 1).1
       fun x' => ?_
     refine isRelPerfOverFst_baseChangeKernel_comp f₁ f₂ _ x'.hom ?_
-    have h := (relPerfLocusFst_eq_forall (h67 := h67)
+    have h := (relPerfLocusFst_eq_forall
       (hZ := hZ)
       f₁ f₂ hS' hf₁ hf₂ hfl₂ hE).subset
       (hmem x').1
@@ -200,16 +191,16 @@ theorem exists_isOpen_isRelPerf_baseChangeKernel (hS' : IsNoetherianSpace hZ S')
       (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ _) hfl₁)
       (isProperHom_snd hf₂) hEj).out 3 1).1 fun x' => ?_
     refine isRelPerfOverSnd_baseChangeKernel_comp f₁ f₂ _ x'.hom ?_
-    have h := (relPerfLocusSnd_eq_forall (h67 := h67)
+    have h := (relPerfLocusSnd_eq_forall
       (hZ := hZ)
       f₁ f₂ hS' hf₁ hfl₁ hf₂ hE).subset
       (hmem x').2
     exact (isRelPerfOver_baseChangeKernel_congr f₁ f₂ (Points.hom_ofHom _) E).2.1
       (h (Points.ofHom (x'.hom ≫ openSubspaceι _ hW)) (point_ofHom_comp x' _))
 
-include h67 hpush h122 h123 in
-/-- **Theorem 12.9** (`thm:fm_locus_weak_approx`), from the statements of Lemma 12.2 (`h122`) and
-Theorem 12.3 (`h123`), with Remark 2.7 in the case of `D_qc`
+/-- **Theorem 12.9** (`thm:fm_locus_weak_approx`) with the independence of the representative,
+from Lemma 12.2 (`fFOrEquivOn_fibreTransform_iff_of_point_eq`) and Theorem 12.3
+(`isOpen_FMLocus_and_isOpen_fmLocus`), with Remark 2.7 in the case of `D_qc`
 (`isRelPerfOver_of_isEquivalenceOn_dqc`, from Corollary 1.4 and Lemma 6.1): let
 `f_i : Y_i ⟶ S'` be proper flat morphisms with `S'` Noetherian and `E ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.
 Then (1) `FM(E)` is open in `|S'|`; (2) `|t|⁻¹(FM(E)) = FM(L(t')^*E)` for every morphism
@@ -227,9 +218,8 @@ theorem isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq (
       ∀ x y : Representative S', x.point = y.point →
         IsEquivalenceOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom E) →
         IsEquivalenceOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ y.hom E) := by
-  obtain ⟨W, hW, hsub, hr1, hr2⟩ := exists_isOpen_isRelPerf_baseChangeKernel h67
-    hZ
-    hpush f₁ f₂ hS' hf₁ hfl₁
+  obtain ⟨W, hW, hsub, hr1, hr2⟩ := exists_isOpen_isRelPerf_baseChangeKernel
+    hZ f₁ f₂ hS' hf₁ hfl₁
     hf₂ hfl₂ hE
   have hj := isNoetherianSpace_openSubspace W hW hZ hS'
   have hg₁ : IsProperHom (pullback.snd f₁ (openSubspaceι W hW)) := isProperHom_snd hf₁
@@ -262,7 +252,8 @@ theorem isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq (
     have hz : zx.point = zy.point :=
       (isOpenEmbedding_ptsMap_openSubspaceι W hW).injective
         ((point_ofHom_comp zx _).symm.trans (hxy.trans (point_ofHom_comp zy _)))
-    exact (key zy).1 ((h122 hZ _ _ hj hg₁ hgfl₁ hg₂ hgfl₂ _ hEj.1.2 hEj.2 hr1 hr2 true zx zy
+    exact (key zy).1 ((fFOrEquivOn_fibreTransform_iff_of_point_eq hZ _ _ hj hg₁ hgfl₁ hg₂ hgfl₂ _
+      hEj.1.2 hEj.2 hr1 hr2 true zx zy
       hz).1 ((key zx).2 hx))
   refine ⟨?_, fun T t => Set.Subset.antisymm ?_
     (FMLocus_baseChangeKernel_subset f₁ f₂ t E), indep⟩
@@ -277,7 +268,7 @@ theorem isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq (
         exact FMLocus_baseChangeKernel_subset f₁ f₂ (openSubspaceι W hW) E hq
     rw [himg]
     exact (isOpenEmbedding_ptsMap_openSubspaceι W hW).isOpenMap _
-      (h123 hZ _ _ hj hg₁ hgfl₁ hg₂ hgfl₂ _ hEj.1.2 hEj.2 hr1 hr2).1
+      (isOpen_FMLocus_and_isOpen_fmLocus hZ _ _ hj hg₁ hgfl₁ hg₂ hgfl₂ _ hEj.1.2 hEj.2 hr1 hr2).1
   · rintro q ⟨x, hx, hxE⟩
     obtain ⟨z, hz⟩ := Perfectness.exists_represents q
     refine ⟨z, hz, (mem_locus_baseChangeKernel_iff f₁ f₂ t true E z).2
@@ -286,45 +277,66 @@ theorem isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq (
 
 end Theorem
 
-/-! ### The statements of `FourierMukai/Statements/Main.lean` -/
+/-! ### Theorems 12.9 and 1.2 -/
 
-section Statement
+/-- **Theorem 12.9** (`thm:fm_locus_weak_approx`).  Consider proper flat morphisms
+`f₁ : Y₁ ⟶ S'` and `f₂ : Y₂ ⟶ S'` with `S'` Noetherian, and `E ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  Then
+(1) `FM(E)` is an open subset of `|S'|`; (2) `FM(E)` commutes with arbitrary base change: for every
+morphism `t : T ⟶ S'` of algebraic spaces, `|t|⁻¹(FM(E)) = FM(L(t')^*E)`.  `Y₁`, `Y₂` are
+Noetherian, being proper over `S'`.
 
-variable
-  (h67 : PerfectLocusIsOpenStatement B S hS)
-  (hpush : ProperPushforwardMinusCohInput B S hS)
+Source statement: "Consider proper flat morphisms $f_1\colon Y_1 \to S$ and
+$f_2\colon Y_2 \to S$ of Noetherian algebraic spaces.  Let $E\in D_{coh}^b(Y_1 \times_{S} Y_2)$.
+Then: (1) $\operatorname{FM}(E)$ is an open subset of $|S|$; (2) $\operatorname{FM}(E)$ commutes
+with arbitrary base change: for every morphism $t\colon T \to S$ of algebraic spaces, with
+induced map $t^\prime$ on the product,
+$t^{-1}(\operatorname{FM}(E))=\operatorname{FM}(\mathbf{L}(t^\prime)^\ast E)$." -/
+@[paper GL26 "thm:fm_locus_weak_approx"]
+theorem isOpen_FMLocus_and_preimage_FMLocus_eq (hZ : B.Contains (⊤_ Scheme.{u}))
+    {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
+    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+    (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) {E : D B S hS (pullback f₁ f₂)}
+    (hE : DbCoh _ E) :
+    IsOpen (FMLocus f₁ f₂ E) ∧
+      ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'),
+        ptsMap t ⁻¹' FMLocus f₁ f₂ E =
+          FMLocus (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t E) :=
+  have h := isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq hZ f₁ f₂ hS'
+    hf₁ hfl₁ hf₂ hfl₂ hE
+  ⟨h.1, h.2.1⟩
 
-include h67 hpush in
-/-- **Theorem 12.9** (`thm:fm_locus_weak_approx`), as stated in `FourierMukai/Statements/Main.lean`,
-from the statements of Lemma 12.2 (`h122`) and Theorem 12.3 (`h123`): for proper flat morphisms
-`f_i : Y_i ⟶ S'` of Noetherian algebraic spaces and `E ∈ D^b_coh(Y₁ ×_{S'} Y₂)`, `FM(E)` is open in
-`|S'|` and commutes with arbitrary Noetherian base change.  The other premises are those of
-Proposition 12.8 (`Locus.isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd`), of Theorem 6.16
-(`Dbcoh.isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae`,
-`Dbcoh.isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae`) and of Remark 2.7 for `D_qc`
-(`isRelPerfOver_of_isEquivalenceOn_dqc`: Corollary 1.4 and Lemma 6.1). -/
-theorem isOpen_FMLocus_and_preimage_FMLocus_eq_of_relPerfCase (h122 :
-    FibreRepresentativeIndependenceStatement B S hS)
-    (h123 : FMLociIsOpenStatement B S hS) : FMLocusIsOpenAndBaseChangeStatement B S hS :=
-  fun hZ _ _ _ f₁ f₂ hS' _ _ hf₁ hfl₁ hf₂ hfl₂ _ hE =>
-    have h := isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq
-      h67 hZ hpush h122 h123 f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE
-    ⟨h.1, fun T t => h.2.1 T t⟩
+/-- **Theorem 1.2** (`thm:fm_locus`; the main theorem).  Let `f_i : Y_i ⟶ S'` be proper flat
+morphisms with `S'` Noetherian and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  Then (1) `FM(K)` is open in `|S'|`
+and (2) commutes with arbitrary base change; if moreover `K` is relatively perfect over both
+`Y_i`, then `fm(K)` is an open subset of `|S'|` and commutes with arbitrary base change.  From
+Theorem 12.9 (`isOpen_FMLocus_and_preimage_FMLocus_eq`), Theorem 12.3
+(`isOpen_FMLocus_and_isOpen_fmLocus`) and Corollary 12.4
+(`preimage_fmLocus_eq_and_preimage_FMLocus_eq`).  `Y₁`, `Y₂` are Noetherian, being proper over
+`S'`.
 
-end Statement
-
-/-- **Theorem 1.2** (`thm:fm_locus`), as stated in `FourierMukai/Statements/Main.lean`, from the
-statements of Theorem 12.9 (`h129`), Theorem 12.3 (`h123`) and Corollary 12.4 (`h124`): for proper
-flat morphisms `f_i : Y_i ⟶ S'` of Noetherian algebraic spaces and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`,
-`FM(K)` is open in `|S'|` and commutes with arbitrary base change; if `K` is relatively perfect
-over each `Y_i`, the same holds for `fm(K)`. -/
-theorem isOpen_FMLocus_fmLocus_and_preimage_eq_of_isOpen_of_preimage_eq (h129 :
-    FMLocusIsOpenAndBaseChangeStatement B S hS)
-    (h123 : FMLociIsOpenStatement B S hS) (h124 : FMLociBaseChangeStatement B S hS) :
-    FMLociIsOpenAndBaseChangeStatement B S hS :=
-  fun hZ _ _ _ f₁ f₂ hS' hY₁ hY₂ hf₁ hfl₁ hf₂ hfl₂ K hK =>
-    ⟨h129 hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hfl₁ hf₂ hfl₂ K hK, fun h1 h2 =>
-      ⟨(h123 hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK.1.2 hK.2 h1 h2).2, fun _ t =>
-        (h124 hZ f₁ f₂ t hS' hf₁ hfl₁ hf₂ hfl₂ K hK.1.2 hK.2 h1 h2).1⟩⟩
+Source statement: "Consider proper flat morphisms $f_1\colon Y_1 \to S$ and
+$f_2\colon Y_2 \to S$ of Noetherian algebraic spaces.  Let $K\in D_{coh}^b(Y_1 \times_{S} Y_2)$.
+Then: (1) $\operatorname{FM}(K)$ is an open subset of $|S|$; (2) $\operatorname{FM}(K)$ commutes
+with arbitrary base change.  If $K$ is relatively perfect over both $Y_i$, then a similar
+statement holds for $\operatorname{fm}(K)$." -/
+@[paper GL26 "thm:fm_locus"]
+theorem isOpen_FMLocus_fmLocus_and_preimage_eq (hZ : B.Contains (⊤_ Scheme.{u}))
+    {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
+    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+    (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) (K : D B S hS (pullback f₁ f₂))
+    (hK : DbCoh _ K) :
+    (IsOpen (FMLocus f₁ f₂ K) ∧
+        ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'),
+          ptsMap t ⁻¹' FMLocus f₁ f₂ K =
+            FMLocus (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K)) ∧
+      (IsRelPerfOverFst f₁ f₂ K → IsRelPerfOverSnd f₁ f₂ K →
+        IsOpen (fmLocus f₁ f₂ K) ∧
+          ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'),
+            ptsMap t ⁻¹' fmLocus f₁ f₂ K =
+              fmLocus (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K)) :=
+  ⟨isOpen_FMLocus_and_preimage_FMLocus_eq hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hK, fun h1 h2 =>
+    ⟨(isOpen_FMLocus_and_isOpen_fmLocus hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK.1.2 hK.2 h1 h2).2,
+      fun _ t => (preimage_fmLocus_eq_and_preimage_FMLocus_eq hZ f₁ f₂ t hS' hf₁ hfl₁ hf₂ hfl₂ K
+        hK.1.2 hK.2 h1 h2).1⟩⟩
 
 end RelativeFM.Spaces.Openness

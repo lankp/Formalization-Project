@@ -2,7 +2,6 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherentDischarge
 import FourierMukai.Equivalence.Generation
 import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
 import FourierMukai.BaseChange.Adjoints.Transform
@@ -25,19 +24,16 @@ In particular these conditions can be tested on a single compact generator.
 
 ## What is proved
 
-* `FFOrEquivOnDqcDbCohPerfTFAEStatement`: the statement, with `Φ_K = transformOver f₁ f₂ K` on
-  `D(𝒪_{Y₁})` and the
-  restrictions of `Statements/Notions.lean` (`FFOrEquivOn`).
 * `tfae_fFOrEquivOn_dqc_dbCoh_perf_core`: the fully faithful case, the implication (2) ⇒ (1) for
   equivalences, and
   the equivalence case from Corollary 9.4, for `K ∈ D_qc` pseudo-coherent (boundedness of `K` is
   not used), from tagged AxiomMath inputs and Proposition 3.12 (3) ⇒ (1)
   (`SpacesVerified.perf_of_tensorPointBounded`).
 * `tfae_fFOrEquivOn_dqc_dbCoh_perf_fullyFaithful`: **the fully faithful case**, as stated.
-* `tfae_fFOrEquivOn_dqc_dbCoh_perf`: **the statement**, both cases, with
-  Corollary 9.4 (`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`)
-  used by name for the equivalence case; the statement as printed is also
-  `SpacesVerified.tfae_fFOrEquivOn_dqc_dbCoh_perf_unconditional`.
+* `tfae_fFOrEquivOn_dqc_dbCoh_perf`: **Lemma 10.9**, both cases, with `Φ_K = transformOver f₁ f₂ K`
+  on `D(𝒪_{Y₁})` and the restrictions of `Statements/Notions.lean` (`FFOrEquivOn`); Corollary 9.4
+  (`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`) is used by name for the
+  equivalence case.
 * `tfae_fFOrEquivOn_dqc_dbCoh_perf_generator`: **the "in particular" clause** (GL26's precise
   statement at the end of
   the proof): with `η`, `ε` the unit and counit of `Φ_K ⊣ R` on `D_qc` (`transformAdj`), and
@@ -64,14 +60,13 @@ The categorical part is `FourierMukai/Equivalence/Generation.lean` (`fullyFaithf
 unit at a perfect `P` is invertible because `Hom(A, P) → Hom(A, RΦ_K P)` is `Φ_K` on morphisms for
 every perfect `A`, and `R` preserves coproducts by Neeman 1996, Theorem 5.1).
 
-The statements carry the hypotheses of Setup 2.20; the fully faithful case holds without flatness of
-`f₁`, `f₂`.
+The statements hold without flatness of `f₁`, `f₂`.
 
 ## Inputs
 
 Tagged AxiomMath inputs (all of `FourierMukai/AlgebraicSpace/DqcFunctors.lean` conventions);
 Proposition 3.12 (3) ⇒ (1) (`SpacesVerified.perf_of_tensorPointBounded`); for the equivalence
-case Corollary 9.4 (`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`).
+case Corollary 9.4 (`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`).
 
 ## Non-vacuity
 
@@ -99,30 +94,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-! ### The statement -/
-
-/-- **Lemma 10.9** (`lem:equivalences_induced`).  Let `S'` be a Noetherian algebraic space,
-`f_i : Y_i ⟶ S'` proper flat morphisms from Noetherian algebraic spaces and
-`K ∈ D^b_coh(Y₁ ×_{S'} Y₂)` relatively perfect over each `Y_i`.  The following are equivalent,
-for "fully faithful" (`equiv = false`) and for "an equivalence" (`equiv = true`):
-1. `Φ_K` is so on `D_qc`;
-2. `Φ_K` restricts to such a functor on `D^b_coh`;
-3. `Φ_K` restricts to such a functor on `Perf`.
-The "in particular" clause is `tfae_fFOrEquivOn_dqc_dbCoh_perf_generator`. -/
-def FFOrEquivOnDqcDbCohPerfTFAEStatement (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    : Prop :=
-  ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
-    (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S'),
-    IsNoetherianSpace hZ S' → IsNoetherianSpace hZ Y₁ → IsNoetherianSpace hZ Y₂ →
-    IsProperHom f₁ → IsFlatHom f₁ → IsProperHom f₂ → IsFlatHom f₂ →
-    ∀ K : D B S hS (pullback f₁ f₂), DbCoh _ K →
-      IsRelPerfOverFst f₁ f₂ K → IsRelPerfOverSnd f₁ f₂ K →
-      ∀ equiv : Bool,
-        List.TFAE
-          [FFOrEquivOn equiv (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K),
-            FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K),
-            FFOrEquivOn equiv (Perf Y₁) (Perf Y₂) (transformOver f₁ f₂ K)]
 
 /-! ### `D^b_coh` and `Perf` -/
 
@@ -354,7 +325,7 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_core (hS' : IsNoetherianSpace hZ S')
     tfae_have 1 ↔ 3 := i1.trans ((hcat.out 1 3).trans i3.symm)
     tfae_finish
   · have hRQ : ∀ A, Q₂ A → Q₁ (R.obj A) := fun A hA =>
-      SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional hZ f₁ f₂ hS' hf₁
+      Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver hZ f₁ f₂ hS' hf₁
           hf₂ K hKq hKpc h2 F e _ adj A hA
     have hcat := isEquivalence_tfae adj hFc Q₁ Q₂ hQ₁ hQ₂ hFQ hRQ hG₁c hG₁ hG₂c hG₂
     have i3 : IsEquivalenceOn (Perf Y₁) (Perf Y₂) (transformOver f₁ f₂ K) ↔
@@ -367,10 +338,9 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_core (hS' : IsNoetherianSpace hZ S')
     tfae_finish
 
 /-- **Lemma 10.9** (`lem:equivalences_induced`), **fully faithful case**: in the setting of
-`FFOrEquivOnDqcDbCohPerfTFAEStatement` without flatness of `f₁`, `f₂`, `Φ_K` is fully faithful
-on `D_qc` iff it restricts to a fully faithful functor on `D^b_coh` iff it restricts to a fully
-faithful functor on `Perf`.  From tagged AxiomMath inputs
-and Proposition 3.12 (3) ⇒ (1) (`SpacesVerified.perf_of_tensorPointBounded`). -/
+`tfae_fFOrEquivOn_dqc_dbCoh_perf`, `Φ_K` is fully faithful on `D_qc` iff it restricts to a fully
+faithful functor on `D^b_coh` iff it restricts to a fully faithful functor on `Perf`.  From tagged
+AxiomMath inputs and Proposition 3.12 (3) ⇒ (1) (`SpacesVerified.perf_of_tensorPointBounded`). -/
 theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_fullyFaithful (hS' : IsNoetherianSpace hZ S')
     (hY₁ : IsNoetherianSpace hZ Y₁) (hY₂ : IsNoetherianSpace hZ Y₂) (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (pullback f₁ f₂)}
@@ -384,17 +354,39 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_fullyFaithful (hS' : IsNoetherianSpace h
 
 end Main
 
-/-- **Lemma 10.9** (`lem:equivalences_induced`), as stated.  Corollary 9.4
-(`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`: the right adjoint of
-`Φ_K` maps `D^b_coh` into `D^b_coh`) is used by name, only for "an equivalence".  The fully
-faithful case is `tfae_fFOrEquivOn_dqc_dbCoh_perf_fullyFaithful`. -/
-theorem tfae_fFOrEquivOn_dqc_dbCoh_perf :
-    FFOrEquivOnDqcDbCohPerfTFAEStatement B S hS :=
-  fun hZ _ _ _ f₁ f₂ hS' hY₁ hY₂ hf₁ hfl₁ hf₂ hfl₂ K hK h1 h2 equiv => by
-    have h := tfae_fFOrEquivOn_dqc_dbCoh_perf_core
-      hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ (dbCoh_le_dqc K hK) hK.2 h1 h2
-    cases equiv
-    · exact h.1
-    · exact h.2.2
+/-- **Lemma 10.9** (`lem:equivalences_induced`).  Let `S'` be a Noetherian algebraic space,
+`f_i : Y_i ⟶ S'` proper morphisms from Noetherian algebraic spaces and
+`K ∈ D^b_coh(Y₁ ×_{S'} Y₂)` relatively perfect over each `Y_i`.  The following are equivalent, for
+"fully faithful" (`equiv = false`) and for "an equivalence" (`equiv = true`): `Φ_K` is so on
+`D_qc`; `Φ_K` restricts to such a functor on `D^b_coh`; `Φ_K` restricts to such a functor on
+`Perf`.  The "in particular" clause is `tfae_fFOrEquivOn_dqc_dbCoh_perf_generator`.  Corollary 9.4
+(`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`: the right adjoint of `Φ_K`
+maps `D^b_coh` into `D^b_coh`) is used by name, only for "an equivalence".  The fully faithful case
+is `tfae_fFOrEquivOn_dqc_dbCoh_perf_fullyFaithful`.
+
+Source statement: "Let $f_1\colon Y_1\to S$ and $f_2\colon Y_2\to S$ be proper flat morphisms of
+Noetherian algebraic spaces.  Suppose $K\in D^b_{coh}(Y_1\times_S Y_2)$ is relatively perfect over
+each $Y_i$.  Then the following are equivalent: (1) $\Phi_K$ is fully faithful (resp. an
+equivalence) on $D_{qc}$; (2) $\Phi_K$ restricts to a fully faithful functor (resp. an
+equivalence) on $D^b_{coh}$; (3) $\Phi_K$ restricts to a fully faithful functor (resp. an
+equivalence) on $\operatorname{Perf}$.  In particular, these conditions for full faithfulness or
+equivalences can be tested on a single compact generator (see proof for a precise statement)."
+Holds without flatness of the `f_i`; implies the printed statement. -/
+@[paper GL26 "lem:equivalences_induced"]
+theorem tfae_fFOrEquivOn_dqc_dbCoh_perf (hZ : B.Contains (⊤_ Scheme.{u}))
+    {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
+    (hS' : IsNoetherianSpace hZ S') (hY₁ : IsNoetherianSpace hZ Y₁) (hY₂ : IsNoetherianSpace hZ Y₂)
+    (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) (K : D B S hS (pullback f₁ f₂))
+    (hK : DbCoh _ K) (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K)
+    (equiv : Bool) :
+    List.TFAE
+      [FFOrEquivOn equiv (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K),
+        FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K),
+        FFOrEquivOn equiv (Perf Y₁) (Perf Y₂) (transformOver f₁ f₂ K)] := by
+  have h := tfae_fFOrEquivOn_dqc_dbCoh_perf_core
+    hZ f₁ f₂ hS' hY₁ hY₂ hf₁ hf₂ (dbCoh_le_dqc K hK) hK.2 h1 h2
+  cases equiv
+  · exact h.1
+  · exact h.2.2
 
 end RelativeFM.Spaces.DescentAscent

@@ -45,15 +45,6 @@ open ModuleCat
 variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R] (P : Algebra.Extension.{u} k R)
   [Module.Projective k P.Ring] [Module.Projective k R]
 
-/-- The isomorphism of complexes of `A`-modules between `R ⊗[A] Q`, for `Q` the bar resolution
-of `R`, and the two-sided bar resolution of `A` tensored with `R ⊗[k] R`. -/
-def tensorBarComplexIso :
-    (kerTensorBarShortComplex P).X₃ ≅
-      ((restrictScalars.{u, u, u} (algebraMap P.Ring (R ⊗[k] R))).mapHomologicalComplex _).obj
-        (diagonalBaseChangeBarComplex P) :=
-  (NatIso.mapHomologicalComplex (extendScalarsTensorLeftIso P) (ComplexShape.down ℕ)).app
-    (diagonalBarResolution k P.Ring).complex
-
 /-- The comparison of complexes sends $1 \otimes (1 \otimes i \otimes 1)$ to the cycle
 $1 \otimes i \otimes 1$. -/
 lemma tensorBarComplexIso_hom_f_tensorExtensionBarOne (i : P.ker) :
@@ -154,7 +145,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 `k`-algebras with kernel `I`, there is an isomorphism $H^{-1}(\mathcal T_{R/A}) \cong I / I^2$
 of `R ⊗[k] R`-modules, where `I / I ^ 2` has its diagonal bimodule structure.
 
-Source statement: In degree minus one, tensoring the exact sequence $0\to I\to A\to R\to 0$
+Source statement: "In degree minus one, tensoring the exact sequence $0\to I\to A\to R\to 0$
 with $R$ over $A$ yields
 $0\to\operatorname{Tor}^A_1(R,R)\to I\otimes_A R\to R\to R\otimes_A R\to0$.
 The morphism $I\otimes_A R\to R$ is zero. Indeed, its image is the image of $I$ in $R$, and so
@@ -164,7 +155,7 @@ $H^{-1}(\mathcal{T}_{R/A})\cong\operatorname{Tor}^A_1(R,R)\cong I\otimes_A R\con
 on $I/I^2$. Indeed, under the bar complex description, the class of $i\in I$ is represented by
 the cycle $1\otimes i\otimes1$. […] Hence, the two $R$-actions on
 $H^{-1}(\mathcal{T}_{R/A})$ agree, and in fact coincide with the natural $R$-module structure
-on $I/I^2$.
+on $I/I^2$."
 
 Here `k` is a commutative ring and `A` and `R` are projective over `k`, which holds for `k` a
 field.  The inverse sends the class of `i` to the class of the cycle $1 \otimes i \otimes 1$
@@ -186,5 +177,12 @@ lemma diagonalBaseChangeHomologyNegOneIso_inv :
     (diagonalBaseChangeHomologyNegOneIso P).inv =
       cotangentToHomology P ≫ (diagonalBaseChangeHomologyIsoBarComplex P 1).inv :=
   rfl
+
+@[reassoc (attr := simp)]
+lemma diagonalBaseChangeHomologyNegOneIso_hom_comp_cotangentToHomology :
+    (diagonalBaseChangeHomologyNegOneIso P).hom ≫ cotangentToHomology P =
+      (diagonalBaseChangeHomologyIsoBarComplex P 1).hom :=
+  (Category.assoc _ _ _).trans
+    ((congrArg (_ ≫ ·) (IsIso.inv_hom_id (cotangentToHomology P))).trans (Category.comp_id _))
 
 end FourierMukai.CompleteIntersection

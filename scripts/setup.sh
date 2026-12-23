@@ -50,6 +50,10 @@ if ! swap_on; then
   swapon "$SWAP"
 fi
 [ "$(sysctl -n vm.max_map_count)" -ge 262144 ] || sysctl -qw vm.max_map_count=262144
+# A compile of the full library maps about 15 GB of `.olean` files; with the default read-ahead
+# their pages push each other out of a 16 GB memory.
+READ_AHEAD="/sys/block/$(basename "$(df --output=source . | tail -1)")/queue/read_ahead_kb"
+[ ! -w "$READ_AHEAD" ] || echo 16 > "$READ_AHEAD"
 lean --version
 lake exe cache get
 exec "$0" status

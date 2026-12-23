@@ -2,7 +2,7 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherentDischarge
+import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
 import FourierMukai.Equivalence.DescentFaithfullyFlat
 import FourierMukai.BaseChange.BoundedCoherent.Triangulated
 import FourierMukai.Openness.ConeSupport
@@ -38,7 +38,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   extension (Stacks 03BT, 03BU, `Dbcoh.exists_representative_over`), so `Ly^*C ≅ Lh^*Lt^*C ≅ 0` and
   `q ∉ Supp C` by Lemma 2.9 (`Openness.isZero_pull_fst_iff`, "⇒"), which is absurd.  So `Supp C = ∅`
   and `C ≅ 0`.
-* **`DescentDbCohClosedFibresStatement`, `descent_dbCoh_closedFibres`: Proposition 10.11 (2)**, both
+* **`descent_dbCoh_closedFibres`: Proposition 10.11 (2)** (`prop:descent2_closed`), both
   cases.  As in GL26: the unit `η_P` of `Φ_K ⊣ Φ_{K'}` (`descentAdj`) at `P ∈ D^b_coh(Y₁)`, and
   for equivalences the counit `ε_Q` at `Q ∈ D^b_coh(Y₂)`, are invertible after pulling back to
   every closed fibre (`eq_ff_descent`, the fibre transform being fully faithful, resp. an
@@ -48,7 +48,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 Tagged AxiomMath inputs; Proposition 3.12 (3) ⇒ (1) (`SpacesVerified.perf_of_tensorPointBounded`);
 Lemma 9.2 (`BaseChangeAdjoints.isIso_relativeDualBaseChange`); Corollary 9.4
-(`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`: `Φ_{K'}` maps
+(`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`: `Φ_{K'}` maps
 `D^b_coh(Y₂)` into `D^b_coh(Y₁)`, used for `cone(η_P)`, as in GL26); Proposition 6.2
 (`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 2.9
 (`RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport`) and the finite-type
@@ -155,25 +155,6 @@ end ClosedFibres
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`).  In Setup 2.20 with
-`S'` Noetherian and `f_i` proper flat, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and
-relatively perfect over each `Y_i`.  If `Φ_{L(t')^*K}` is fully faithful (`equiv = false`), resp. an
-equivalence (`equiv = true`), on `D^b_coh` for every finite-type representative
-`t : Spec k ⟶ S'` of a closed point of `|S'|`, then so is `Φ_K`.  (The base `T = Spec k` is
-Noetherian, as Setup 2.20 requires.) -/
-def DescentDbCohClosedFibresStatement (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    Prop :=
-  ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
-    (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S'),
-    IsNoetherianSpace hZ S' →
-    IsProperHom f₁ → IsFlatHom f₁ → IsProperHom f₂ → IsFlatHom f₂ →
-    ∀ K : D B S hS (pullback f₁ f₂), Dqc _ K → IsPseudoCoherent _ K →
-      IsRelPerfOverFst f₁ f₂ K → IsRelPerfOverSnd f₁ f₂ K →
-      ∀ equiv : Bool,
-        (∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
-          FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K)) →
-        FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K)
-
 section Proof
 
 variable
@@ -264,7 +245,7 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ :
           pushQc (pullback.fst f₁ f₂)
             (Kernels.isQuasiCompact_of_isProper (isProperHom_fst hf₂))
             (Kernels.isQuasiSeparated_of_isProper (isProperHom_fst hf₂))).obj B).obj :=
-    fun B hB => SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional hZ f₁ f₂
+    fun B hB => Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver hZ f₁ f₂
       hS' hf₁ hf₂ K hKq hKpc h2 _ e _ adj B hB
   -- at a representative `x` of a point of `S'`: `eq:ff_descent1`, `eq:ff_descent2`
   have hfib : ∀ x : Representative S',
@@ -355,18 +336,35 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ :
   have : IsIso (adj.counit.app B) := isIso_of_reflects_iso _ (Dqc Y₂).ι
   exact (asIso (adj.counit.app B)).symm
 
-/-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`), as stated, both cases.
-From tagged AxiomMath inputs, Proposition 3.12 (3) ⇒ (1), Proposition 6.2
-(`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 9.2
+/-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`).  In Setup 2.20 with
+`S'` Noetherian and `f_i` proper flat, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and
+relatively perfect over each `Y_i`.  If `Φ_{L(t')^*K}` is fully faithful (`equiv = false`), resp. an
+equivalence (`equiv = true`), on `D^b_coh` for every finite-type representative
+`t : Spec k ⟶ S'` of a closed point of `|S'|`, then so is `Φ_K`.  (The base `T = Spec k` is
+Noetherian, as Setup 2.20 requires.)  From tagged AxiomMath inputs, Proposition 3.12 (3) ⇒ (1),
+Proposition 6.2 (`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 9.2
 (`BaseChangeAdjoints.isIso_relativeDualBaseChange`) and Corollary 9.4
-(`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`), used by name. -/
-theorem descent_dbCoh_closedFibres : DescentDbCohClosedFibresStatement B S hS :=
-  fun hZ _ _ _ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ _ hKq hKpc h1 h2 equiv h => by
-    have hc := descent_dbCoh_closedFibres_core
-      hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
-    cases equiv
-    · exact hc.1 h
-    · exact hc.2 h
+(`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`), used by name.
+
+Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
+$K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  If
+$\Phi_{\mathbf{L}(t^\prime)^\ast K}$ is fully faithful (resp. an equivalence) on $D^b_{coh}$
+where $t$ is one of the following: (1) $t$ is quasi-affine and faithfully flat; (2) for every
+finite type representative $t\colon \operatorname{Spec}(k)\to S$ of a closed point $p\in S$;
+then so is $\Phi_{K}$."  This is case (2); case (1) is
+`descent_dbCoh_quasiAffine_faithfullyFlat`. -/
+@[paper GL26 "prop:descent" "(2)"]
+theorem descent_dbCoh_closedFibres (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+    (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
+    (K : D B S hS (pullback f₁ f₂)) (hKq : Dqc _ K) (hKpc : IsPseudoCoherent _ K)
+    (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) (equiv : Bool)
+    (h : ∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
+      FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K)) :
+    FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) := by
+  have hc := descent_dbCoh_closedFibres_core hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
+  cases equiv
+  · exact hc.1 h
+  · exact hc.2 h
 
 end Proof
 

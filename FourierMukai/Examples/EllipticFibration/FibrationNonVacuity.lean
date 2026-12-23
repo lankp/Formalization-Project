@@ -2,19 +2,20 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.Examples.EllipticFibration.FibreScheme
 import FourierMukai.Examples.EllipticFibration.GenusOneNonVacuity
 import FourierMukai.Statements.Discharge
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.EtaleCharts
 import StacksFrontier.AlgebraicGeometry.Duality.GorensteinMorphisms.OverAField
 import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.Regular
-import StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular
-import StacksFrontier.AlgebraicGeometry.Variety.Defs.Fibre
-import StacksFrontier.AlgebraicGeometry.Spaces.ChowLemma.MinimalDegreeFibreBound
-import StacksFrontier.AlgebraicGeometry.Spaces.PrimeResidueFieldSite
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
-import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
-import StacksFrontier.AlgebraicGeometry.Spaces.AlternatingCech.DiagonalComplementQuasiSeparated
 import StacksFrontier.AlgebraicGeometry.Size.Cutoff
+import StacksFrontier.AlgebraicGeometry.Spaces.AlternatingCech.DiagonalComplementQuasiSeparated
+import StacksFrontier.AlgebraicGeometry.Spaces.ChowLemma.MinimalDegreeFibreBound
+import StacksFrontier.AlgebraicGeometry.Spaces.FiniteEtaleAtlasQuasiSeparated
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.EtaleCharts
+import StacksFrontier.AlgebraicGeometry.Spaces.PrimeResidueFieldSite
+import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
+import StacksFrontier.AlgebraicGeometry.Variety.Defs.Fibre
+import StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular
 
 /-!
 # An elliptic fibration with nonempty base (GL26 Reminder 11.2, Theorem 1.7)

@@ -3,17 +3,13 @@ Copyright (c) 2026 Formalization of Lank--Pauwels. Released under Apache 2.0 lic
 the file LICENSE.
 -/
 import FourierMukai.AlgebraicSpace.Supported.Basic
-import FourierMukaiSpaces
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypePermanence
-import StacksFrontier.AlgebraicGeometry.Stacks.QuasiSeparatedDiagonal
-import StacksFrontier.AlgebraicGeometry.Spaces.Support.SelfProduct
-import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeQuasicoherentSubobjectExtensionAffine
+import FourierMukai.Statements.NonVacuity
 
 /-!
 # Discharge of the tagged inputs of `FourierMukai/Statements/`
 
 The four tagged AxiomMath inputs of `FourierMukai/Statements/Inputs.lean`, used only to show that
-the hypotheses of GL26's headline statements (`FourierMukai/Statements/Main.lean`) can all hold,
+the hypotheses of GL26's headline statements (`FourierMukai/Statements.lean`) can all hold,
 are proved here by the AxiomMath theorems they name (commit `f56a316`).  Consequently
 `setup_hypotheses_satisfiable_unconditional`: for an affine locally Noetherian base `S`,
 every hypothesis of those statements holds at once (identity maps, `K = 0`), with nothing
@@ -76,7 +72,7 @@ theorem affineQuasiSeparated : AffineQuasiSeparatedInput B S hS := fun hZ _ hV =
   isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hV
 
 /-- Non-vacuity of the hypotheses of GL26's headline statements over algebraic spaces, with
-nothing assumed: `Spaces.Statements.setup_hypotheses_satisfiable` with its four inputs
+nothing assumed: `Spaces.Statements.setup_hypotheses_satisfiable` with its input
 proved. -/
 theorem setup_hypotheses_satisfiable_unconditional (hZ : B.Contains (⊤_ Scheme.{u}))
     [IsAffine S] [IsLocallyNoetherian S] :
@@ -88,8 +84,7 @@ theorem setup_hypotheses_satisfiable_unconditional (hZ : B.Contains (⊤_ Scheme
         Spaces.Dqc _ K ∧ Spaces.IsPseudoCoherent _ K ∧ Spaces.DbCoh _ K ∧
           IsRelPerfOverFst (𝟙 (Spaces.baseSpace B S hS)) (𝟙 (Spaces.baseSpace B S hS)) K ∧
           IsRelPerfOverSnd (𝟙 (Spaces.baseSpace B S hS)) (𝟙 (Spaces.baseSpace B S hS)) K :=
-  setup_hypotheses_satisfiable B S hS (tag06LT B S hS) (isQuasiCompactOfIsIso B S hS)
-    (universallyClosedOfIsIso B S hS) (affineQuasiSeparated B S hS) hZ
+  setup_hypotheses_satisfiable B S hS (affineQuasiSeparated B S hS) hZ
 
 end RelativeFM.SpacesVerified
 

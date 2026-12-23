@@ -79,5 +79,4 @@ assumptions:
       (every Stacks tag used, with its AxiomMath declaration); results/AXIOMMATH_MAP.md
       (fidelity audit of the definitions); results/STACKS_POLICY.md (policy);
       the `…Inputs` and `…Discharge` modules of FourierMukai/ (tagged inputs and their
-      discharge); results/OPEN_INPUTS.md (the named hypotheses of the older layer
-      FourierMukai/Scheme/).
+      discharge); results/OPEN_INPUTS.md (the named hypotheses).

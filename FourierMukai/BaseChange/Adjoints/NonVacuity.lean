@@ -6,6 +6,7 @@ import FourierMukai.BaseChange.Adjoints.UpperTimes
 import FourierMukai.BaseChange.Adjoints.BetaIso
 import FourierMukai.BaseChange.Adjoints.RelativeDual
 import FourierMukai.Duality.NonVacuity
+import FourierMukai.Statements.Discharge
 import FourierMukai.AlgebraicSpace.InternalHom.NonVacuity
 
 /-!
@@ -94,13 +95,12 @@ theorem affineBaseChange_of_isIso {Y X : Sp B S hS hZ} (f : Y ⟶ X) [IsIso f] :
 `AffineBaseChange`, and the identity square is fibered; so all hypotheses of
 `isIso_upperTimesBeta_app_of_etaleChartBaseChange`
 hold. -/
-theorem isIso_upperTimesBeta_app_of_etaleChartBaseChange_nonVacuity (hqs : AffineQuasiSeparatedInput
-    B S hS)
+theorem isIso_upperTimesBeta_app_of_etaleChartBaseChange_nonVacuity
     (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
     ∃ (X : Sp B S hS hZ), IsNoetherian B S hS hZ X.obj.1 ∧ IsFlat B S hS (𝟙 X : X ⟶ X).hom.hom ∧
       EtaleChartBaseChange (𝟙 X) ∧ AffineBaseChange (𝟙 X) ∧
       IsPullback (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom := by
-  have hN := isNoetherianSpace_baseSpace B S hS hqs hZ
+  have hN := isNoetherianSpace_baseSpace B S hS (SpacesVerified.affineQuasiSeparated B S hS) hZ
   refine ⟨⟨baseSpace B S hS, hN.1, hN.2.1⟩, hN,
     isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS _),
     etaleChartBaseChange_of_isIso _,
@@ -110,9 +110,7 @@ theorem isIso_upperTimesBeta_app_of_etaleChartBaseChange_nonVacuity (hqs : Affin
 locally Noetherian base scheme `S`, the identity of the base space is proper, flat and
 quasi-affine between Noetherian objects of `Sp`, the base space has a coherator, and `E = 0` is
 in `D^b_coh`, relatively perfect, quasi-perfect and pseudo-coherent. -/
-theorem isIso_relativeDualBaseChange_nonVacuity (hqs : AffineQuasiSeparatedInput B S hS)
-    (h06LT : Tag06LTInput B S hS) (hqc : IsQuasiCompactOfIsIsoInput B S hS)
-    (huc : UniversallyClosedOfIsIsoInput B S hS)
+theorem isIso_relativeDualBaseChange_nonVacuity
     (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
     ∃ (X : Sp B S hS hZ), IsNoetherian B S hS hZ X.obj.1 ∧
       IsProper B S hS (𝟙 X : X ⟶ X).hom.hom ∧ IsFlat B S hS (𝟙 X : X ⟶ X).hom.hom ∧
@@ -121,8 +119,8 @@ theorem isIso_relativeDualBaseChange_nonVacuity (hqs : AffineQuasiSeparatedInput
       DbCoh X.obj (zeroQc X.obj).obj ∧ IsRelativelyPerfect (𝟙 X : X ⟶ X).hom (zeroQc X.obj).obj ∧
       IsQuasiPerfect (𝟙 X : X ⟶ X).hom (zeroQc X.obj).obj ∧
       IsPseudoCoherent X.obj (zeroQc X.obj).obj := by
-  have hN := isNoetherianSpace_baseSpace B S hS hqs hZ
-  exact ⟨⟨baseSpace B S hS, hN.1, hN.2.1⟩, hN, isProperHom_id B S hS h06LT hqc huc _,
+  have hN := isNoetherianSpace_baseSpace B S hS (SpacesVerified.affineQuasiSeparated B S hS) hZ
+  exact ⟨⟨baseSpace B S hS, hN.1, hN.2.1⟩, hN, isProperHom_id _,
     isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS _), isQuasiAffineHom_id _,
     ⟨_, ⟨coheratorAdj hZ _ hN.1 hN.2.1⟩⟩, DbCoh_of_isZero (Limits.isZero_zero _),
     isRelativelyPerfect_of_isZero _ (Limits.isZero_zero _),

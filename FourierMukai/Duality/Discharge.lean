@@ -2,18 +2,11 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Duality.Basic
-import FourierMukai.Duality.NonVacuity
-import FourierMukai.Duality.ProperShriek
-import FourierMukai.Mates.Qcqs
-import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.Perfectness.Characterization
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
-import FourierMukai.Statements.Discharge
 import FourierMukai.AlgebraicSpace.Supported.Discharge
-import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsCompactGeneration
-import StacksFrontier.AlgebraicGeometry.Spaces.SeparationCancellation
+import FourierMukai.Duality.NonVacuity
+import FourierMukai.Mates.Qcqs
+import FourierMukai.Perfectness.Characterization
+import FourierMukai.Statements.Discharge
 
 /-!
 # Duality for algebraic spaces, unconditional: GL26 Lemma 2.22
@@ -62,8 +55,7 @@ theorem nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable_unconditional
     [IsAffine S] [IsLocallyNoetherian S] :
     IsNoethSepFpHom hZ (𝟙 (baseSpace B S hS)) ∧ Statements.IsProperHom (𝟙 (baseSpace B S hS)) ∧
       Nonempty (Compactification (𝟙 (baseSpace B S hS))) :=
-  Duality.nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS (tag06LT B S hS)
-      (isQuasiCompactOfIsIso B S hS)
-    (universallyClosedOfIsIso B S hS) (affineQuasiSeparated B S hS) hZ
+  Duality.nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
+    (isQuasiCompactOfIsIso B S hS) (affineQuasiSeparated B S hS) hZ
 
 end RelativeFM.SpacesVerified

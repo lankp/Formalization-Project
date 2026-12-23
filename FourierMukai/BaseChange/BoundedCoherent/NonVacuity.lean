@@ -6,6 +6,7 @@ import FourierMukai.BaseChange.BoundedCoherent.Preservation
 import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
 import FourierMukai.BaseChange.BoundedCoherent.Reflecting
 import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherent
+import FourierMukai.Statements.Discharge
 import FourierMukai.Statements.NonVacuity
 
 /-!
@@ -15,7 +16,7 @@ CLAUDE.md, verification step 5: every hypothesis-carrying notion the headline st
 `FourierMukai/BaseChange/BoundedCoherent/` rely on is satisfiable.
 
 * **Lemma 6.10** (`isTorIndependentSquare_cube_faces_of_isFlatHom`): its hypotheses are "`f₁`, `f₂`
-  flat"; identities are flat (`Statements.isFlatHom_id`).
+  flat"; identities are flat (`Smooth.isFlatHom_id`).
   `nonVacuity_isTorIndependentSquare_cube_faces_of_isFlatHom` exhibits the six faces of the identity
   cube as tor-independent squares, so `IsTorIndependentSquare` is inhabited.
 * **Proposition 6.8** (`transformOver_preserves_dbCoh_of_isRelativelyPerfect`,
@@ -73,9 +74,7 @@ CLAUDE.md, verification step 5: every hypothesis-carrying notion the headline st
   affine scheme (`RelPerfect.exists_affine_etale_chart`), so the hypotheses of
   `isNoetherianSpace_yonedaSpace_of_isEtale` and of the two `…_of_cover` lemmas are satisfiable.
 
-The inputs `Statements.Tag06LTInput`, `IsQuasiCompactOfIsIsoInput`,
-`UniversallyClosedOfIsIsoInput`, `AffineQuasiSeparatedInput`
-(`FourierMukai/Statements/Inputs.lean`) and
+`SpacesVerified.affineQuasiSeparated` (`FourierMukai/Statements/Discharge.lean`) and
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero` are used only here.
 -/
 
@@ -121,11 +120,8 @@ theorem nonVacuity_isTorIndependentSquare_cube_faces_of_isFlatHom
 section Base
 
 variable (B S hS)
-variable (h06LT : Tag06LTInput B S hS) (hqc : IsQuasiCompactOfIsIsoInput B S hS)
-  (huc : UniversallyClosedOfIsIsoInput B S hS)
-  (hqs : AffineQuasiSeparatedInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
-include h06LT hqc huc hqs in
 /-- **Non-vacuity of Proposition 6.8**: over an affine, locally Noetherian base scheme, the base
 space `S'` is Noetherian, `𝟙 S'` is proper, every zero kernel on `S' ×_{S'} S'` is in `D_qc`,
 pseudo-coherent and `p₁`-perfect, and zero objects lie in `D^b_coh(S')`. -/
@@ -136,11 +132,10 @@ theorem nonVacuity_isRelativelyPerfect_iff_transformOver_preserves_dbCoh [IsAffi
         Dqc _ K ∧ IsPseudoCoherent _ K ∧
           IsRelativelyPerfect (pullback.fst (𝟙 (baseSpace B S hS)) (𝟙 (baseSpace B S hS))) K) ∧
       ∀ A : D B S hS (baseSpace B S hS), IsZero A → DbCoh _ A :=
-  have h := setup_hypotheses_satisfiable B S hS h06LT hqc huc hqs hZ
+  have h := SpacesVerified.setup_hypotheses_satisfiable_unconditional B S hS hZ
   ⟨h.1, h.2.1, fun K hK => ⟨(h.2.2.2.2.2 K hK).1, (h.2.2.2.2.2 K hK).2.1,
     (h.2.2.2.2.2 K hK).2.2.2.1⟩, fun _ hA => DbCoh_of_isZero hA⟩
 
-include h06LT hqc huc hqs in
 /-- **Non-vacuity of Lemma 6.12**: over an affine, locally Noetherian base scheme, `𝟙 S'` is a
 proper morphism to a Noetherian space, `Z = |S'|` is closed and zero objects lie in
 `D^b_{coh,Z}(S')`. -/
@@ -148,7 +143,7 @@ theorem nonVacuity_dbCohSupported_push_of_isProper [IsAffine S] [IsLocallyNoethe
     IsNoetherianSpace hZ (baseSpace B S hS) ∧ IsProperHom (𝟙 (baseSpace B S hS)) ∧
       @IsClosed (Pts (baseSpace B S hS)) (ptsTopology _) Set.univ ∧
       ∀ E : D B S hS (baseSpace B S hS), IsZero E → DbCohSupported _ Set.univ E :=
-  have h := setup_hypotheses_satisfiable B S hS h06LT hqc huc hqs hZ
+  have h := SpacesVerified.setup_hypotheses_satisfiable_unconditional B S hS hZ
   ⟨h.1, h.2.1, @isClosed_univ _ (ptsTopology _), fun _ hE => dbCohSupported_of_isZero hE⟩
 
 end Base

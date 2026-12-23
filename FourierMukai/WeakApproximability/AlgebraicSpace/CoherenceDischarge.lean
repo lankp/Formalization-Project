@@ -3,18 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
-import FourierMukaiSpaces
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleSupport
-import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.ContainingSet
-import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
-import FourierMukai.WeakApproximability.AlgebraicSpace.Discharge
 import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWADischarge
-import FourierMukai.Statements.Discharge
-import StacksFrontier.AlgebraicGeometry.Topologies.CoherentKernelOnSite
-import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.SiteCoherenceFiniteFamilies
 
 /-!
 # LP26 Corollary 1.2, coherence clause, unconditional

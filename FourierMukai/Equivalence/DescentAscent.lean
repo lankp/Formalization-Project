@@ -23,10 +23,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   `fFOrEquivOn_dbCoh_iff_forall_quasiAffine`: items
   (1) ⇔ (2) (`thm:descent_ascent1`, `thm:descent_ascent2`).  (1) ⇒ (2) is Proposition 10.12, as in
   GL26; (2) ⇒ (1) is Proposition 10.11 (1) at `t = 𝟙 S'` (quasi-affine, flat and surjective).
-* **`tfae_descentAscent`: Theorem 10.13**, as stated
-  (`Statements.DescentAscentTFAEStatement`), and
-  **`tfae_descentAscent_closedFibres`: Theorem 1.6**
-  (`Statements.DescentAscentClosedFibresTFAEStatement`), for "fully faithful" and
+* **`tfae_descentAscent`: Theorem 10.13**, as stated, and
+  **`tfae_descentAscent_closedFibres`: Theorem 1.6**, for "fully faithful" and
   "an equivalence":
   * (1) ⇔ (2) as above;
   * (2) ⇒ (3): a representative `Spec k ⟶ S'` is quasi-affine (Stacks 09TF,
@@ -41,7 +39,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 Tagged AxiomMath inputs; Proposition 3.12 (3) ⇒ (1) (`SpacesVerified.perf_of_tensorPointBounded`);
 Lemma 9.2 (`BaseChangeAdjoints.isIso_relativeDualBaseChange`), Corollary 9.4
-(`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`), Proposition 6.2
+(`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`), Proposition 6.2
 (`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 3.2
 (`Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`), Lemma 2.9
 (`RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport`) and the finite-type
@@ -85,10 +83,17 @@ theorem fFOrEquivOn_dbCoh_iff_forall_quasiAffine_fullyFaithful (hS' : IsNoetheri
       (isQuasiAffineHom_id S') (Smooth.isFlatHom_id S') (Conservative.isSurjective_id S') hKq
       hKpc h1 h2 (h S' (𝟙 S') hS' (isQuasiAffineHom_id S'))⟩
 
-/-- **Theorem 10.13** (`thm:descent_ascent`), **(1) ⇔ (2)**, for "fully faithful" (`equiv = false`)
-and "an equivalence" (`equiv = true`): the first two entries of the list of
-`Statements.DescentAscentTFAEStatement` are equivalent.  Corollary 9.4
-(`rightAdjointPreservesDbCoh_unconditional`) is used by name, only for equivalences. -/
+/-- **Theorem 10.13** (`thm:descent_ascent`), **(1) ⇔ (2)**: in Setup 2.20, for
+`K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, `Φ_K` is fully
+faithful (`equiv = false`), resp. an equivalence (`equiv = true`), on `D^b_coh` iff `Φ_{L(t')^*K}`
+is so for every quasi-affine `t : T ⟶ S'` with `T` Noetherian.  Corollary 9.4
+(`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`) is used by name, only for
+equivalences.
+
+Source statement: "(1) $\Phi_{K}$ is fully faithful (resp. an equivalence) on $D^b_{coh}$; (2)
+$\Phi_{\mathbf{L}(t^\prime)^\ast K}$ is fully faithful (resp. an equivalence) on $D^b_{coh}$ for any
+quasi-affine morphism $t$."  These are items (1) and (2) of the theorem. -/
+@[paper GL26 "thm:descent_ascent" "(1) ⇔ (2)"]
 theorem fFOrEquivOn_dbCoh_iff_forall_quasiAffine
     (hS' : IsNoetherianSpace
         hZ S')
@@ -115,7 +120,8 @@ field `ℓ` with `b : Spec ℓ ⟶ Spec k`, `a : Spec ℓ ⟶ Spec k'` and `t �
 Proposition 10.12 (`prop:ascending`); identify the base change along `t` and then `b` with the
 base change along `h ∘ a` (`Openness.fFOrEquivOn_dbCoh_fibreTransform_comp_iff`); descend from
 `Spec ℓ` to `Spec k'` along the affine faithfully flat `a` by Proposition 10.11 (1)
-(`prop:descent`).  Corollary 9.4 (`rightAdjointPreservesDbCoh_unconditional`) is used only for
+(`prop:descent`).  Corollary 9.4
+(`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`) is used only for
 "an equivalence". -/
 theorem fFOrEquivOn_dbCoh_fibreTransform_of_point_eq
     (hS' : IsNoetherianSpace
@@ -179,46 +185,96 @@ theorem fFOrEquivOn_dbCoh_fibreTransform_of_point_eq
     (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback
       (cubeMap f₁ f₂ y.hom) K hKpc) hKy₁ hKy₂ equiv h₂
 
-/-- **Theorem 10.13** (`thm:descent_ascent`), as stated (`Statements.DescentAscentTFAEStatement`),
-for "fully faithful" and "an equivalence".  Corollary 9.4
-(`rightAdjointPreservesDbCoh_unconditional`) and
-`RelativeFM.Spaces.Properness.exists_representative_isFiniteTypeHom_of_isClosedPt` are used by
-name. -/
-theorem tfae_descentAscent :
-    DescentAscentTFAEStatement B S hS :=
-  fun hZ _ _ _ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1 h2 equiv => by
-    tfae_have 1 ↔ 2 := fFOrEquivOn_dbCoh_iff_forall_quasiAffine
-      hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq
-      hKpc h1 h2 equiv
-    tfae_have 2 → 3 := fun h x _ _ => h x.space x.hom (isNoetherianSpace_space hZ x)
-      (Points.Representative.isQuasiAffineHom_hom hS'.2.1 x)
-    tfae_have 3 → 1 := descent_dbCoh_closedFibres
-      hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1
-      h2 equiv
-    tfae_have 3 → 4 := fun h p hp => by
-      obtain ⟨x, hx, hxft⟩ :=
-        (Spaces.Properness.exists_representative_isFiniteTypeHom_of_isClosedPt B S hS) hZ
-        hS' p hp
-      exact ⟨x, hx, h x (by rw [hx]; exact hp) hxft⟩
-    tfae_have 4 → 3 := fun h x hx _ => by
-      obtain ⟨y, hy, hyf⟩ := h x.point hx
-      exact fFOrEquivOn_dbCoh_fibreTransform_of_point_eq
-        hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
-        equiv y x hy hyf
-    tfae_finish
+/-- **Theorem 10.13** (`thm:descent_ascent`).  In Setup 2.20, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be
+pseudocoherent and relatively perfect over each `Y_i`.  The following are equivalent, for "fully
+faithful" (`equiv = false`) and for "an equivalence" (`equiv = true`):
+1. `Φ_K` is fully faithful (resp. an equivalence) on `D^b_coh`;
+2. `Φ_{L(t')^*K}` is so on `D^b_coh` for every quasi-affine morphism `t : T ⟶ S'` from a
+   Noetherian algebraic space;
+3. `Φ_{L(t')^*K}` is so on `D^b_coh` for every `t : Spec k ⟶ S'` of finite type representing
+   a closed point of `|S'|`;
+4. every closed point `p ∈ |S'|` has a representative `t : Spec k ⟶ S'` with `Φ_{L(t')^*K}`
+   so on `D^b_coh`.
 
-/-- **Theorem 1.6** (`introthm:descent_ascent`), as stated
-(`Statements.DescentAscentClosedFibresTFAEStatement`):
-Theorem 10.13 without its item (2), for `K ∈ D^b_coh` (`tfae_descentAscent`).
--/
-theorem tfae_descentAscent_closedFibres :
-    DescentAscentClosedFibresTFAEStatement B S hS :=
-  fun hZ _ _ _ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK h1 h2 equiv => by
-    have h := tfae_descentAscent
-      hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK.1.2 hK.2 h1
-      h2 equiv
-    tfae_have 1 ↔ 2 := h.out 1 3
-    tfae_have 1 ↔ 3 := h.out 1 4
-    tfae_finish
+`Φ_K` itself is `fibreTransform` along `𝟙 S'` up to the canonical identification of
+`Y_i ×_{S'} S'` with `Y_i`; item 1 is stated for `transformOver f₁ f₂ K` directly.  Corollary 9.4
+(`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`) and
+`RelativeFM.Spaces.Properness.exists_representative_isFiniteTypeHom_of_isClosedPt` are used by
+name.
+
+Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
+$K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  Then
+the following are equivalent: (1) $\Phi_{K}$ is fully faithful (resp. an equivalence) on
+$D^b_{coh}$; (2) $\Phi_{\mathbf{L}(t^\prime)^\ast K}$ is fully faithful (resp. an equivalence) on
+$D^b_{coh}$ for any quasi-affine morphism $t$; (3) $\Phi_{\mathbf{L}(t^\prime)^\ast K}$ is fully
+faithful (resp. an equivalence) on $D^b_{coh}$ for every $t\colon \operatorname{Spec}(k)\to S$ of
+finite type that represents any closed point $p\in |S|$; (4) for any closed point $p\in |S|$ there
+exists a representative $t\colon \operatorname{Spec}(k)\to S$ of $p$ such that
+$\Phi_{\mathbf{L}(t^\prime)^\ast K}$ is fully faithful (resp. an equivalence) on $D^b_{coh}$." -/
+@[paper GL26 "thm:descent_ascent"]
+theorem tfae_descentAscent (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+    (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
+    (K : D B S hS (pullback f₁ f₂)) (hKq : Dqc _ K) (hKpc : IsPseudoCoherent _ K)
+    (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) (equiv : Bool) :
+    List.TFAE
+      [FFOrEquivOn equiv (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K),
+        ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
+          IsQuasiAffineHom t →
+          FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K),
+        ∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
+          FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K),
+        ∀ p : Pts S', IsClosedPt p → ∃ x : Representative S', x.Represents p ∧
+          FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K)] := by
+  tfae_have 1 ↔ 2 := fFOrEquivOn_dbCoh_iff_forall_quasiAffine
+    hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq
+    hKpc h1 h2 equiv
+  tfae_have 2 → 3 := fun h x _ _ => h x.space x.hom (isNoetherianSpace_space hZ x)
+    (Points.Representative.isQuasiAffineHom_hom hS'.2.1 x)
+  tfae_have 3 → 1 := descent_dbCoh_closedFibres
+    hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1
+    h2 equiv
+  tfae_have 3 → 4 := fun h p hp => by
+    obtain ⟨x, hx, hxft⟩ :=
+      (Spaces.Properness.exists_representative_isFiniteTypeHom_of_isClosedPt B S hS) hZ
+      hS' p hp
+    exact ⟨x, hx, h x (by rw [hx]; exact hp) hxft⟩
+  tfae_have 4 → 3 := fun h x hx _ => by
+    obtain ⟨y, hy, hyf⟩ := h x.point hx
+    exact fFOrEquivOn_dbCoh_fibreTransform_of_point_eq
+      hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
+      equiv y x hy hyf
+  tfae_finish
+
+/-- **Theorem 1.6** (`introthm:descent_ascent`; = Theorem 10.13 without its item (2)).  Let `S'`
+be a Noetherian algebraic space, `f_i : Y_i ⟶ S'` proper flat, and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`
+relatively perfect over each `Y_i`.  The following are equivalent (for "fully faithful" and for
+"an equivalence"): (1) `Φ_K` is so on `D^b_coh`; (2) `Φ_{L(t')^*K}` is so on `D^b_coh` for every
+finite type `t : Spec k ⟶ S'` representing a closed point; (3) every closed point has a
+representative `t` with `Φ_{L(t')^*K}` so on `D^b_coh`.  From `tfae_descentAscent`.
+
+Source statement: "Let $S$ be a Noetherian algebraic space.  Consider proper flat morphisms of
+algebraic spaces $f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$.  Suppose
+$K\in D^b_{coh}(Y_1 \times_{S} Y_2)$ is relatively perfect over each $Y_i$.  Then the following
+are equivalent: (1) $\Phi_{K}$ is fully faithful (resp. an equivalence) on $D^b_{coh}$;
+(2) $\Phi_{\mathbf{L}(t^\prime)^\ast K}$ is fully faithful (resp. an equivalence) on $D^b_{coh}$
+for every $t\colon \operatorname{Spec}(k)\to S$ of finite type that represents any closed point
+$p\in |S|$; (3) for any closed point $p\in |S|$ there exists a representative
+$t\colon \operatorname{Spec}(k)\to S$ of $p$ such that $\Phi_{\mathbf{L}(t^\prime)^\ast K}$ is
+fully faithful (resp. an equivalence) on $D^b_{coh}$." -/
+@[paper GL26 "introthm:descent_ascent"]
+theorem tfae_descentAscent_closedFibres (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+    (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
+    (K : D B S hS (pullback f₁ f₂)) (hK : DbCoh _ K) (h1 : IsRelPerfOverFst f₁ f₂ K)
+    (h2 : IsRelPerfOverSnd f₁ f₂ K) (equiv : Bool) :
+    List.TFAE
+      [FFOrEquivOn equiv (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K),
+        ∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
+          FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K),
+        ∀ p : Pts S', IsClosedPt p → ∃ x : Representative S', x.Represents p ∧
+          FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K)] := by
+  have h := tfae_descentAscent hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK.1.2 hK.2 h1 h2 equiv
+  tfae_have 1 ↔ 2 := h.out 1 3
+  tfae_have 1 ↔ 3 := h.out 1 4
+  tfae_finish
 
 end RelativeFM.Spaces.DescentAscent

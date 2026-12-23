@@ -13,8 +13,8 @@ AxiomMath statement verbatim (a definition of a module outside the import list i
 body, which is said), discharged by the orchestrator in `FourierMukaiFull` by the declaration it
 names.
 
-These inputs are used **only** in `FourierMukai/Statements/NonVacuity.lean`, to show that the
-hypotheses of the statements of `FourierMukai/Statements/Main.lean` (Noetherian base, proper flat
+These inputs are used only in the non-vacuity files, to show that the
+hypotheses of the statements of `FourierMukai/Statements.lean` (Noetherian base, proper flat
 structure morphisms) can be met; no statement depends on them.  All four AxiomMath modules lie
 in the import closure of `FourierMukaiFull` as merged (checked with
 `scripts/axiommath/closure.py`: no new AxiomMath module is needed to discharge them).

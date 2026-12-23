@@ -5,6 +5,9 @@ Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
 import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.BaseChange.BaseChangeIsomorphisms
+import FourierMukai.BaseChange.PullPush
+import FourierMukai.Openness.Locus.OpenSubspace
 import FourierMukai.Tags.Attribute
 import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
 import FourierMukai.WeakApproximability.ZeroDetectingGenerator
@@ -19,7 +22,7 @@ Lemmas A.2, A.3 and A.7.
 ## Main results
 
 * `pull_mem_dqc_supportedOn_preimage`: **Lemma A.2** (`lem:support_for_pullback`): for a morphism
-  `f : Y ⟶ X` of algebraic spaces and any `Z ⊆ |X|`, `Lf^*(D_{qc,Z}(X)) ⊆ D_{qc,f⁻¹(Z)}(Y)`.
+  `f : Y ⟶ X` of algebraic spaces and a closed `Z ⊆ |X|`, `Lf^*(D_{qc,Z}(X)) ⊆ D_{qc,f⁻¹(Z)}(Y)`.
 * `push_mem_dqc_supportedOn`: **Lemma A.3** (`lem:support_for_pushforward`): for a quasi-compact
   quasi-separated morphism `f : Y ⟶ X` and a closed `Z ⊆ |X|`,
   `Rf_*(D_{qc,f⁻¹(Z)}(Y)) ⊆ D_{qc,Z}(X)`.
@@ -33,11 +36,12 @@ Lemmas A.2, A.3 and A.7.
 
 ## Implementation notes
 
-* A.2: Stacks 08F4 (`Lf^*` preserves `D_qc`) and 08GF/04K5
-  (`AlgebraicGeometry.Space.cohomologySupportedOn_smallEtaleDerivedModulePullback`:
-  `Supp Lf^*E ⊆ |f|⁻¹ Supp E`).
-* A.3: Stacks 08FA (1) (`Rf_*` preserves `D_qc`) and 0AFJ (`Rf_*` preserves support in a closed
-  subset, `LP26.push_supported`).
+* For the open immersion `j` with image the complement of `Z`, an object is supported on `Z` iff
+  `Lj^*` kills it (`cohomologySupportedOn_iff_isZero_pull`), and the base change of `j` along `f`
+  has image the complement of `f⁻¹(Z)` (`range_pointsMap_fst_eq_compl_preimage`).
+* A.2: Stacks 08F4 (`Lf^*` preserves `D_qc`), and `L(j')^*Lf^*E ≅ L(f')^*Lj^*E ≅ 0` for the
+  projections `j'`, `f'` of `Y ×_X U`.
+* A.3: Stacks 08FA (1) (`Rf_*` preserves `D_qc`), and `Lj^*Rf_*E ≅ Rf'_*L(j')^*E ≅ 0` (08IR).
 * A.7, as in GL26 (Lank 2026a, Corollary 3.6): `Lf^*G` is perfect (Stacks 08H6) and supported on
   `|f|⁻¹ W`, hence compact in `D_{qc,|f|⁻¹ W}(Y)` (Stacks 0AED; `|f|⁻¹ W` has quasi-compact
   complement, Stacks 0EMK); if `Hom((Lf^*G)[n], E) = 0` for all `n`, then by the restricted
@@ -53,7 +57,8 @@ Lemmas A.2, A.3 and A.7.
 
 * GL26: Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces*,
   Lemmas 3.2, A.2, A.3, A.7.
-* Stacks Project, Tags 04K5, 08F4, 08FA, 08GF, 08H6, 0AED, 0AFJ, 0EMK, 081X, 086S.
+* Stacks Project, Tags 02YW, 03BZ, 03H4, 06UQ, 08F4, 08FA, 08GF, 08H6, 08IR,
+  0AED, 0EMK, 081X, 086S.
 
 ## Tags
 
@@ -82,29 +87,85 @@ open LP26
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-! ### Support and the open complement -/
+
+section OpenComplement
+
+attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
+  preservesFiniteColimits_etaleModulePullback
+
+/-- For an open immersion `j : U ⟶ X` whose image is the complement of `Z ⊆ |X|`, an object `E` of
+`D(𝒪_X)` is supported on `Z` iff `Lj^*E ≅ 0` (AxiomMath's
+`isZero_etaleModulePullback_mapDerivedCategory_of_disjoint` and
+`cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback`). -/
+theorem cohomologySupportedOn_iff_isZero_pull {U X : AlgebraicSpaces B S hS} (j : U ⟶ X)
+    (hj : IsOpenImmersion B S hS j.hom) {Z : Set (points B S hS X.1)}
+    (hr : Set.range (pointsMap B S hS U.1 j.hom) = Zᶜ) (E : D B S hS X) :
+    CohomologySupportedOn B S hS X.1 X.2 Z E ↔ IsZero ((pull j).obj E) := by
+  have hét := isEtale_of_isOpenImmersion B S hS hj
+  let e := (smallEtaleDerivedModulePullbackIsoEtale B S hS j hét).app E
+  constructor
+  · intro hE
+    exact (isZero_etaleModulePullback_mapDerivedCategory_of_disjoint B S hS j hét Z E hE
+      (hr ▸ disjoint_compl_left)).of_iso e
+  · intro h
+    have h' := cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback B S hS j hét E
+      (h.of_iso e.symm)
+    rwa [hr, compl_compl] at h'
+
+/-- For `f : Y ⟶ X` and an open immersion `j : U ⟶ X` with image the complement of `Z`, the
+projection `Y ×_X U ⟶ Y` is an open immersion with image the complement of `f⁻¹(Z)`
+(Stacks 02YW, 03H4). -/
+theorem range_pointsMap_fst_eq_compl_preimage {Y U X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (j : U ⟶ X) {Z : Set (points B S hS X.1)}
+    (hr : Set.range (pointsMap B S hS U.1 j.hom) = Zᶜ) :
+    Set.range (pointsMap B S hS _ (pullback.fst f j).hom) =
+      (pointsMap B S hS Y.1 f.hom ⁻¹' Z)ᶜ := by
+  have h := preimage_image_pointsMap_of_isPullback B S hS
+    (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f j)).flip Set.univ
+  rw [Set.image_univ, Set.preimage_univ, Set.image_univ, hr, Set.preimage_compl] at h
+  exact h.symm
+
+end OpenComplement
+
 /-! ### Lemma A.2 -/
 
 /-- **Lemma A.2** (`lem:support_for_pullback`).  Let `f : Y ⟶ X` be a morphism of algebraic
-spaces and `Z ⊆ |X|` any subset.  Then `Lf^*(D_{qc,Z}(X)) ⊆ D_{qc,f⁻¹(Z)}(Y)` (Stacks 08F4, 08GF).
+spaces and `Z ⊆ |X|` a closed subset.  Then `Lf^*(D_{qc,Z}(X)) ⊆ D_{qc,f⁻¹(Z)}(Y)`: `Lf^*E` is in
+`D_qc(Y)` (Stacks 08F4), and for the open immersion `j : U ⟶ X` with image `|X| ∖ Z`, the
+restriction of `Lf^*E` to `Y ×_X U` is the pullback of `Lj^*E ≅ 0`.
 
 Source statement: "Let `f : Y → X` be a morphism of algebraic spaces.  Let `Z ⊆ |X|` be a closed
-subset.  Then `Lf^*(D_{qc,Z}(X)) ⊆ D_{qc,f^{-1}(Z)}(Y)`."  Here `Z` need not be closed. -/
+subset.  Then `Lf^*(D_{qc,Z}(X)) ⊆ D_{qc,f^{-1}(Z)}(Y)`." -/
 @[paper GL26 "lem:support_for_pullback"]
 theorem pull_mem_dqc_supportedOn_preimage
-    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (Z : Set (points B S hS X.1)) (E : D B S hS X) (hE : Dqc X E)
-    (hEZ : CohomologySupportedOn B S hS X.1 X.2 Z E) :
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (Z : Set (points B S hS X.1)) (hZ : IsClosed Z)
+    (E : D B S hS X) (hE : Dqc X E) (hEZ : CohomologySupportedOn B S hS X.1 X.2 Z E) :
     Dqc Y ((pull f).obj E) ∧
-      CohomologySupportedOn B S hS Y.1 Y.2 (pointsMap B S hS Y.1 f.hom ⁻¹' Z) ((pull f).obj E) :=
-  ⟨AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f E hE,
-    AlgebraicGeometry.Space.cohomologySupportedOn_smallEtaleDerivedModulePullback f
-    E hEZ⟩
+      CohomologySupportedOn B S hS Y.1 Y.2 (pointsMap B S hS Y.1 f.hom ⁻¹' Z)
+        ((pull f).obj E) := by
+  refine ⟨derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f E hE, ?_⟩
+  let j := Locus.openSubspaceι Zᶜ hZ.isOpen_compl
+  have hj := Locus.isOpenImmersion_openSubspaceι Zᶜ hZ.isOpen_compl
+  have hr : Set.range (pointsMap B S hS _ j.hom) = Zᶜ :=
+    Locus.range_ptsMap_openSubspaceι Zᶜ hZ.isOpen_compl
+  -- `Lj^*E ≅ 0`, so `L(j ∘ f')^*E ≅ 0`, and `j ∘ f' = f ∘ j'`
+  have h₀ : IsZero ((pull (pullback.snd f j ≫ j)).obj E) :=
+    ((pull _).map_isZero ((cohomologySupportedOn_iff_isZero_pull j hj hr E).1 hEZ)).of_iso
+      ((BaseChange.pullComp B S hS _ _).app E)
+  rw [← pullback.condition] at h₀
+  exact (cohomologySupportedOn_iff_isZero_pull (pullback.fst f j)
+    (isOpenImmersion_of_isPullback B S hS (IsPullback.of_hasPullback f j).flip hj)
+    (range_pointsMap_fst_eq_compl_preimage f j hr) _).2
+    (h₀.of_iso ((BaseChange.pullComp B S hS _ _).app E).symm)
 
 /-! ### Lemma A.3 -/
 
 /-- **Lemma A.3** (`lem:support_for_pushforward`).  Let `f : Y ⟶ X` be a quasi-compact
 quasi-separated morphism of algebraic spaces and `Z ⊆ |X|` a closed subset.  Then
-`Rf_*(D_{qc,f⁻¹(Z)}(Y)) ⊆ D_{qc,Z}(X)` (Stacks 08FA (1), 0AFJ).
+`Rf_*(D_{qc,f⁻¹(Z)}(Y)) ⊆ D_{qc,Z}(X)`: `Rf_*E` is in `D_qc(X)` (Stacks 08FA (1)), and for the open
+immersion `j : U ⟶ X` with image `|X| ∖ Z`, `Lj^*Rf_*E ≅ Rf'_*L(j')^*E ≅ 0` by Tor independent base
+change (Stacks 08IR).
 
 Source statement: "Let `f : Y → X` be a quasi-compact quasi-separated morphism of algebraic spaces.
 Let `Z ⊆ |X|` be a closed subset.  Then `Rf_*(D_{qc,f^{-1}(Z)}(Y)) ⊆ D_{qc,Z}(X)`." -/
@@ -114,9 +175,23 @@ theorem push_mem_dqc_supportedOn
     (hfqs : IsQuasiSeparated B S hS f.hom) (Z : Set (points B S hS X.1)) (hZ : IsClosed Z)
     (E : D B S hS Y) (hE : Dqc Y E)
     (hEZ : CohomologySupportedOn B S hS Y.1 Y.2 (pointsMap B S hS Y.1 f.hom ⁻¹' Z) E) :
-    Dqc X ((push f).obj E) ∧ CohomologySupportedOn B S hS X.1 X.2 Z ((push f).obj E) :=
-  ⟨(AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S
-    hS) f hfqc hfqs E hE, push_supported Z f hZ hEZ⟩
+    Dqc X ((push f).obj E) ∧ CohomologySupportedOn B S hS X.1 X.2 Z ((push f).obj E) := by
+  refine ⟨qcohDerived_derivedModulePushforward_obj B S hS f hfqc hfqs E hE, ?_⟩
+  let j := Locus.openSubspaceι Zᶜ hZ.isOpen_compl
+  have hj := Locus.isOpenImmersion_openSubspaceι Zᶜ hZ.isOpen_compl
+  have hr : Set.range (pointsMap B S hS _ j.hom) = Zᶜ :=
+    Locus.range_ptsMap_openSubspaceι Zᶜ hZ.isOpen_compl
+  have sq := IsPullback.of_hasPullback f j
+  -- `L(j')^*E ≅ 0`
+  have h₀ : IsZero ((pull (pullback.fst f j)).obj E) :=
+    (cohomologySupportedOn_iff_isZero_pull _ (isOpenImmersion_of_isPullback B S hS sq.flip hj)
+      (range_pointsMap_fst_eq_compl_preimage f j hr) E).1 hEZ
+  -- the square is Tor independent, `j` being flat; Stacks 08IR
+  have hTor := TorIndependent.symm B S hS
+    (torIndependent_of_isFlat_left j f (Locus.isFlatHom_openSubspaceι Zᶜ hZ.isOpen_compl))
+  have := BaseChange.isIso_baseChange_map_of_torIndependent sq hfqc hfqs hTor E hE
+  exact (cohomologySupportedOn_iff_isZero_pull j hj hr _).2
+    (((push (pullback.snd f j)).map_isZero h₀).of_iso (@asIso _ _ _ _ _ this))
 
 /-! ### Lemma A.7 -/
 

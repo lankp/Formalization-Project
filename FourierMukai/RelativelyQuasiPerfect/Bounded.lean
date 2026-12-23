@@ -2,12 +2,13 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.RelativelyQuasiPerfect.Inputs
+import FourierMukai.RelativelyQuasiPerfect.TensorPerfect
 import FourierMukai.RelativelyQuasiPerfect.PushforwardInternalHom
 import FourierMukai.RelativelyPerfect.Basic
 import FourierMukai.WeakApproximability.AlgebraicSpace.HomVanishing
 import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DetectingBoundedAbove
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DetectingBoundedBelow
 
 /-!
 # GL26 Lemma 5.3 (`lem:quasi-perfect_bounded`), first two claims, over algebraic spaces
@@ -76,9 +77,10 @@ AxiomMath theorems only, as tagged inputs:
 `AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`,
 `AlgebraicGeometry.Space.exists_isLE_of_isPerfect`,
 `AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`; from
-`FourierMukai/RelativelyQuasiPerfect/Inputs.lean`
+`FourierMukai/RelativelyQuasiPerfect/TensorPerfect.lean`
 `AlgebraicGeometry.Space.isPerfect_derivedTensorProductFunctor_obj_obj`,
-`AlgebraicGeometry.Space.exists_isLE_of_highHomVanishingOnCompact`, `Tag0GFIInput`,
+`AlgebraicGeometry.Space.exists_isLE_of_highHomVanishingOnCompact`,
+`AlgebraicGeometry.Space.exists_isGE_of_lowHomVanishingOnCompact` (Stacks 0GFI),
 `AlgebraicGeometry.Space.qcohDerived_truncLE`,
 `AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule`.
 -/
@@ -189,16 +191,17 @@ end HomComputation
 
 /-! ### Claim (2) -/
 
-variable
-  (h0GFI : Tag0GFIInput B S hS)
-
 variable {hZ} in
-include h0GFI in
 /-- **Lemma 5.3**, second claim (`lem:quasi-perfect_bounded`), for `f^× P` with `P ∈ D^b_qc(X)`: let
 `f : Y ⟶ X` be a morphism of qcqs algebraic spaces (`IsQcqsHom hZ f`, `X` quasi-compact), `E`
 `f`-quasi-perfect and pseudo-coherent, and `P ∈ D_qc(X)` bounded.  Then
 `ℝ𝓗om(E, f^× P) ∈ D^b_qc(Y)`.  As stated in GL26; `dbqc_sheafHomObj_upperTimes_structureSheafQc` is
-the case `P = 𝒪_X`. -/
+the case `P = 𝒪_X`.  Bounded below by Stacks 0GFI
+(`AlgebraicGeometry.Space.exists_isGE_of_lowHomVanishingOnCompact`).
+
+Source statement: "Moreover, if $E$ is $f$-quasi-perfect and pseudocoherent, then
+$\mathbb{R}\mathcal{H}om(E, f^\times P) \in D^b_{qc}(Y)$ for all $P \in D^b_{qc}(X)$." -/
+@[paper GL26 "lem:quasi-perfect_bounded" "(second claim)"]
 theorem dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y}
     (hE : IsQuasiPerfect f E) (hpc : IsPseudoCoherent Y E) (P : (Dqc X).FullSubcategory)
@@ -227,15 +230,16 @@ theorem dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE {Y X : AlgebraicSpaces B S h
     (homEquivShift f hf hE.1 Q.property (-i) P).subsingleton_congr.2 h
   refine ⟨⟨?_, ?_⟩, hM⟩
   · -- bounded below: Stacks 0GFI.
-    obtain ⟨a', ha'⟩ := h0GFI hZ Y hf.srcQc hf.srcQs M fun Q hQ => by
-      obtain ⟨m, hm⟩ := AlgebraicGeometry.Space.exists_isLE_of_isPerfect hXqc _ (hK Q hQ)
-      have : DerivedCategory.TStructure.t.IsLE ((push f).obj (tensorObj Q.obj E)) m := hm
-      refine ⟨a - m - 1, fun i hi => hsub Q i ?_⟩
-      refine ⟨fun g₁ g₂ => ?_⟩
-      have : (((push f).obj (tensorObj Q.obj E))⟦-i⟧).IsLE (m + i) :=
-        DerivedCategory.TStructure.t.isLE_shift _ m (-i) (m + i) (by omega)
-      rw [DerivedCategory.TStructure.t.zero_of_isLE_of_isGE g₁ (m + i) a (by omega) this haP,
-        DerivedCategory.TStructure.t.zero_of_isLE_of_isGE g₂ (m + i) a (by omega) this haP]
+    obtain ⟨a', ha'⟩ := Space.exists_isGE_of_lowHomVanishingOnCompact Y hf.srcQc hf.srcQs M
+      fun Q hQ => by
+        obtain ⟨m, hm⟩ := AlgebraicGeometry.Space.exists_isLE_of_isPerfect hXqc _ (hK Q hQ)
+        have : DerivedCategory.TStructure.t.IsLE ((push f).obj (tensorObj Q.obj E)) m := hm
+        refine ⟨a - m - 1, fun i hi => hsub Q i ?_⟩
+        refine ⟨fun g₁ g₂ => ?_⟩
+        have : (((push f).obj (tensorObj Q.obj E))⟦-i⟧).IsLE (m + i) :=
+          DerivedCategory.TStructure.t.isLE_shift _ m (-i) (m + i) (by omega)
+        rw [DerivedCategory.TStructure.t.zero_of_isLE_of_isGE g₁ (m + i) a (by omega) this haP,
+          DerivedCategory.TStructure.t.zero_of_isLE_of_isGE g₂ (m + i) a (by omega) this haP]
     exact ⟨a', fun i hi => DerivedCategory.isZero_of_isGE _ a' i hi (hX := ha')⟩
   · -- bounded above: Stacks 0GFH.
     obtain ⟨a', ha'⟩ := Space.exists_isLE_of_highHomVanishingOnCompact Y hf.srcQc hf.srcQs M fun Q
@@ -269,7 +273,6 @@ def structureSheafQc (X : AlgebraicSpaces B S hS) :
     Space.qcohDerived_singleFunctor_structureModule (X := X.1) (hX := X.2)⟩
 
 variable {hZ} in
-include h0GFI in
 /-- **Lemma 5.3**, second claim (`lem:quasi-perfect_bounded`), the case `P = 𝒪_X`: let `f : Y ⟶ X`
 be a morphism of quasi-compact quasi-separated algebraic spaces (`IsQcqsHom hZ f`, `X`
 quasi-compact).  If `E` is `f`-quasi-perfect and pseudo-coherent, then
@@ -280,9 +283,8 @@ theorem dbqc_sheafHomObj_upperTimes_structureSheafQc {Y X :
     (f : Y ⟶ X) (hf : IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y}
     (hE : IsQuasiPerfect f E) (hpc : IsPseudoCoherent Y E) :
     Dbqc Y (sheafHomObj E ((upperTimes f hf).obj (structureSheafQc X)).obj) :=
-  dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE
-      h0GFI
-    f hf hXqc hE hpc (structureSheafQc X) (a := 0) (b := 0)
-    (DerivedCategory.instIsGEObjSingleFunctor _ _) (DerivedCategory.instIsLEObjSingleFunctor _ _)
+  dbqc_sheafHomObj_upperTimes_of_isGE_of_isLE f hf hXqc hE hpc (structureSheafQc X)
+    (a := 0) (b := 0) (DerivedCategory.instIsGEObjSingleFunctor _ _)
+    (DerivedCategory.instIsLEObjSingleFunctor _ _)
 
 end RelativeFM.Spaces.QuasiPerfect

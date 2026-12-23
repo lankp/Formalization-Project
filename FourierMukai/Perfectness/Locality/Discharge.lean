@@ -3,23 +3,9 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.Mates.DeltaQc
-import FourierMukaiSpaces
-import FourierMukai.Perfectness.Locality.Etale
-import FourierMukai.Perfectness.Locality.NonVacuity
-import FourierMukai.Perfectness.Locality.Representatives
-import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.Perfectness.Discharge
-import FourierMukai.RelativelyQuasiPerfect.Discharge
-import FourierMukai.Statements.Discharge
+import FourierMukai.Perfectness.Locality.NonVacuity
 import FourierMukai.RelativelyPerfect.Bounded
-import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.PseudoCoherenceAndTorAmplitudeGeneral
-import StacksFrontier.AlgebraicGeometry.Spaces.FlatSurjectiveMonomorphism
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectEtaleLocalSliceRestriction
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.FpqcDescent
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherentCohomologyUnconditional
 
 /-!
 # Locality of perfectness over algebraic spaces, unconditional: GL26 Lemmas 3.5, 3.7, 3.8

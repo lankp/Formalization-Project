@@ -43,6 +43,7 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {Y₁ Y₂ : AlgebraicSpaces B S hS}
@@ -98,7 +99,7 @@ preserves the cones of its unit and counit up to isomorphism.  Hence, the criter
 faithfulness and equivalence, as well as \Cref{thm:openness_for_equivalence_fullfaithful_dbcoh},
 are independent of this choice."
 
-The library's statement of Theorem 12.3 (`Statements.FMLociIsOpenStatement`) mentions no
+The library's statement of Theorem 12.3 (`isOpen_FMLocus_and_isOpen_fmLocus`) mentions no
 adjunction: `fm(K)` and `FM(K)` are defined by the full faithfulness and the equivalence of the
 fibre transforms, so that statement is independent of the choice by its form.  This declaration
 is the independence of the closed sets of its proof.  The criteria part of item (e) is

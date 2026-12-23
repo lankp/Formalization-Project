@@ -367,6 +367,33 @@ section Local
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
 include hZ in
+/-- A morphism `f : Y ⟶ X` of algebraic spaces with `Y` quasi-compact and `X` quasi-compact and
+quasi-separated has a commutative square `q ≫ f = g ≫ p` with `p : U ⟶ X` and `q : V ⟶ Y` étale
+surjective morphisms from affine schemes. -/
+theorem exists_affine_etale_surjective_square {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) :
+    ∃ (U V : BigFppfOver B S hS) (p : yonedaSpace B S hS U ⟶ X) (q : yonedaSpace B S hS V ⟶ Y)
+      (g : yonedaSpace B S hS V ⟶ yonedaSpace B S hS U),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj U) ∧
+        IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧
+          IsEtale B S hS p.hom ∧ IsSurjective B S hS p.hom ∧
+            IsEtale B S hS q.hom ∧ IsSurjective B S hS q.hom ∧ q ≫ f = g ≫ p := by
+  obtain ⟨U, p, hU, hp, hpsurj⟩ := exists_affine_etale_chart X hXqc
+  have hUqc := isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hU).1
+  have sq := IsPullback.of_hasPullback f p
+  have hWqc : IsQuasiCompactSpace B S hS (pullback f p).1 :=
+    AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS Y.2 hYqc _
+      (isQuasiCompact_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq.flip)
+        (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hUqc
+          p.hom))
+  obtain ⟨V, t, hV, ht, htsurj⟩ := exists_affine_etale_chart (pullback f p) hWqc
+  refine ⟨U, V, p, t ≫ pullback.fst f p, t ≫ pullback.snd f p, hU, hV, hp, hpsurj,
+    isEtale_comp B S hS ht (isEtale_of_isPullback B S hS _ _ _ _ sq.flip hp),
+    isSurjective_comp B S hS htsurj (isSurjective_of_isPullback B S hS sq.flip hpsurj), ?_⟩
+  rw [Category.assoc, Category.assoc, pullback.condition]
+
+include hZ in
 /-- **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`), **"⇐"**, "Moreover" clause: let
 `f : Y ⟶ X` be a morphism of algebraic spaces with `X` quasi-compact quasi-separated and `Y`
 quasi-compact, and `E ∈ D_qc(Y)`.  If `Lq^*E` is `g`-perfect for every commutative square
@@ -378,30 +405,11 @@ theorem isRelativelyPerfect_of_etaleLocally
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hYqc : IsQuasiCompactSpace B S hS Y.1)
     {E : D B S hS Y} (hE : Dqc Y E) (h : EtaleLocallyRelativelyPerfect f E) :
     IsRelativelyPerfect f E := by
-  -- an affine étale chart `p : U ⟶ X`
-  obtain ⟨U, p, hU, hp, hpsurj⟩ := exists_affine_etale_chart X hXqc
-  have hUqc := isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hU).1
-  have sq := IsPullback.of_hasPullback f p
-  have hp' : IsEtale B S hS (pullback.fst f p).hom :=
-    isEtale_of_isPullback B S hS _ _ _ _ sq.flip hp
-  have hp'surj : IsSurjective B S hS (pullback.fst f p).hom :=
-    isSurjective_of_isPullback B S hS sq.flip hpsurj
-  -- `Y ×_X U` is quasi-compact; an affine étale chart `t : V ⟶ Y ×_X U`
-  have hWqc : IsQuasiCompactSpace B S hS (pullback f p).1 :=
-    (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) Y.2 hYqc _
-      (isQuasiCompact_of_isPullback B S hS
-      (AlgebraicSpaces.isPullback_hom B S hS sq.flip)
-        ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ X.2 hXqs hUqc
-        p.hom))
-  obtain ⟨V, t, hV, ht, htsurj⟩ := exists_affine_etale_chart (pullback f p) hWqc
-  have hq : IsEtale B S hS (t ≫ pullback.fst f p).hom := isEtale_comp B S hS ht hp'
-  have hqsurj : IsSurjective B S hS (t ≫ pullback.fst f p).hom :=
-    isSurjective_comp B S hS htsurj hp'surj
-  have w : (t ≫ pullback.fst f p) ≫ f = (t ≫ pullback.snd f p) ≫ p := by
-    rw [Category.assoc, Category.assoc, pullback.condition]
-  exact isRelativelyPerfect_of_pull f p _ _ w
+  obtain ⟨U, V, p, q, g, hU, hV, hp, hpsurj, hq, hqsurj, w⟩ :=
+    exists_affine_etale_surjective_square hZ f hXqc hXqs hYqc
+  exact isRelativelyPerfect_of_pull f p q g w
     (isFlat_of_isEtale B S hS hp) (isFlat_of_isEtale B S hS hq) hqsurj hE
-    (h U V p _ _ w (isQcqsScheme_of_isAffine hU) (isQcqsScheme_of_isAffine hV) hp hpsurj hq
+    (h U V p q g w (isQcqsScheme_of_isAffine hU) (isQcqsScheme_of_isAffine hV) hp hpsurj hq
       hqsurj)
 
 include hZ in

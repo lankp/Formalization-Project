@@ -2,17 +2,8 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.AlgebraicSpace.InternalHom.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackSheafHomMap
 import FourierMukai.AlgebraicSpace.InternalHom.NonVacuity
-import FourierMukai.AlgebraicSpace.InternalHom.Pullback
-import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
-import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.Supported.Discharge
-import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsDerivedCoherator
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedSheafHomQuasicoherent
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackSheafHomMapPerfect
 
 /-!
 # The internal Hom over algebraic spaces, unconditional: GL26 Lemmas 2.11 and 2.16 (1)

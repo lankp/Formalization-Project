@@ -908,19 +908,6 @@ section LemmaA6
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
 
-/-- `Lf^*` along an étale `f` commutes with cohomology sheaves: if `Hʲ(E) = 0` then
-`Hʲ(Lf^* E) = 0` (`Lf^* ≅ (f^*)_D`, `smallEtaleDerivedModulePullbackIsoEtale`, and an exact
-functor commutes with cohomology, `Functor.mapDerivedCategoryHomologyIso`). -/
-theorem isZero_homology_pull_of_isEtale {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsEtale B S hS f.hom) (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2)) (j : ℤ)
-    (h : IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) j).obj E)) :
-    IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) j).obj
-      ((pull f).obj E)) := by
-  have e₁ := (smallEtaleDerivedModulePullbackIsoEtale B S hS f hf).app E
-  have e₂ := ((etaleModulePullback.{u, u} B S hS f hf).mapDerivedCategoryHomologyIso j).app E
-  exact (((etaleModulePullback.{u, u} B S hS f hf).map_isZero h).of_iso e₂).of_iso
-    ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) j).mapIso e₁)
-
 /-- The unit of `Lf^* ⊣ Rf_*` is the unit of `(f^*)_D ⊣ Rf_*` followed by an isomorphism. -/
 theorem isIso_pullPushAdj_unit_app {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsEtale B S hS f.hom) (E : DerivedCategory (Space.Modules.{u, u} B S hS X.1 X.2))

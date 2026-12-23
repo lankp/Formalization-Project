@@ -148,19 +148,6 @@ lemma exists_positive_le_of_isClassicalGeneratorOnCompacts
   exact ⟨max n 1, lt_max_of_lt_right (by omega),
     t.le_monotone (le_max_left _ _) _ hn.le⟩
 
-/-- If a compact generator has an upper bound, its whole generated aisle has
-that same bound. -/
-lemma coprod_shiftTail_le_le (t : TStructure C) (G : C) (n : ℤ)
-    (hG : t.le n G) : Coprod (shiftTail G 0) ≤ t.le n := by
-  let (J : Type v) : (t.le n).IsClosedUnderColimitsOfShape (Discrete J) :=
-    TStructure.le_isClosedUnderColimitsOfShape t n (Discrete J)
-  let : (t.le n).IsTriangulatedClosed₂ :=
-    TStructure.le_isTriangulatedClosed₂ t n
-  apply Coprod.le
-  rintro X ⟨m, hm, ⟨e⟩⟩
-  have hshift := t.le_shift n m (n - m) (by omega) G hG
-  exact (t.le n).prop_of_iso e.symm (t.le_monotone (by omega) _ hshift)
-
 /-- Neeman's Lemma 2.7 in generated-aisle form: finite thick generation of a
 compact object gives a uniform bound for the other generated aisle. -/
 lemma exists_positive_generated_aisle_bound (tG : TStructure C) (tH : TStructure C) (G H : C)
@@ -170,7 +157,7 @@ lemma exists_positive_generated_aisle_bound (tG : TStructure C) (tH : TStructure
     ∃ n : ℤ, 0 < n ∧ tH.le 0 ≤ tG.le n := by
   obtain ⟨n, hn, hbound⟩ :=
     exists_positive_le_of_isClassicalGeneratorOnCompacts tG G H hgenG hG hH
-  exact ⟨n, hn, hgenH ▸ coprod_shiftTail_le_le tG H n hbound⟩
+  exact ⟨n, hn, hgenH ▸ coprod_shiftTail_le tG H n hbound⟩
 
 /-- Neeman's Corollary 2.8, with Ravenel--Neeman finite generation on compacts
 kept as the explicit `IsClassicalGeneratorOnCompacts` input rather than

@@ -233,12 +233,24 @@ theorem exists_isGammaDerivation_self_generator
   exact ⟨ϑ, hϑ, hc, (hgen j rfl).trans ((congrArg ι (ite_eq_left rfl)).trans (map_one ι)),
     fun i hi hdeg ↦ (hgen i hdeg).trans ((congrArg ι (ite_eq_right hi)).trans (map_zero ι))⟩
 
-/-- **Uniqueness of chain Γ-derivations of `P⟨X⟩` up to the differential of a Γ-derivation.**
-Let $P\langle X\rangle$ be acyclic in positive degrees.  Two chain Γ-derivations
-$\vartheta,\vartheta'\colon P\langle X\rangle\to P\langle X\rangle$ of degree $-n$ whose values
-on the variables of degree `n` differ by elements of `J` differ by the differential of a
-Γ-derivation: $\vartheta-\vartheta'=\partial\upsilon-(-1)^{n-1}\upsilon\partial$ for a
-Γ-derivation $\upsilon$ of degree $-(n-1)$. -/
+/-- **Lemma 6.3.3 (2)** [Avr98]. Uniqueness of chain Γ-derivations of `P⟨X⟩` up to the differential
+of a Γ-derivation.
+
+Source statement: "If $A\langle X\rangle$ is an acyclic closure of $k$ over $A$, then there exist
+$A$–linear chain Γ-derivations $\vartheta_i\colon A\langle X\rangle\to A\langle X\rangle$ for
+$i\ge1$, such that: (1) $\vartheta_i(x_h)=0$ for $|x_h|\le|x_i|$ and $h\ne i$, and
+$\vartheta_i(x_h)=1$ for $h=i$. (2) Each $\vartheta_i$ is unique up to an $A$–linear Γ-derivation
+homotopy. (3) When $I$ is an indexing sequence, $q$ is such that $i_j=0$ for $j>q$,
+$\vartheta^I=\vartheta_q^{i_q}\cdots\vartheta_1^{i_1}$, and $H$ is an indexing sequence, then
+$\vartheta^Ix^{(H)}=0$ for $H<I$ and $\vartheta^Ix^{(H)}=1$ for $H=I$."
+
+The Lean statement: let $P\langle X\rangle$ be acyclic in positive degrees.  Two chain Γ-derivations
+$\vartheta,\vartheta'\colon P\langle X\rangle\to P\langle X\rangle$ of degree $-n$ whose values on
+the variables of degree `n` differ by elements of `J` differ by the differential of a Γ-derivation:
+$\vartheta-\vartheta'=\partial\upsilon-(-1)^{n-1}\upsilon\partial$ for a Γ-derivation $\upsilon$ of
+degree $-(n-1)$. The print's `A` is the ring `P`, in degree zero, and its $A\langle X\rangle$ is
+`A`. -/
+@[paper Avr98 "6.3.3" "(2), coefficients in degree 0"]
 theorem exists_isGammaDerivation_self_sub_eq_differential
     (hexact : ∀ (m : ℕ) (a : A), 0 < m → a ∈ 𝒜 m → d a = 0 → ∃ b ∈ 𝒜 (m + 1), d b = a) {n : ℕ}
     {ϑ ϑ' : A →ₗ[R] A} (h : G.IsGammaDerivation (cohomologicalGrade 𝒜) (-(n : ℤ)) ϑ)

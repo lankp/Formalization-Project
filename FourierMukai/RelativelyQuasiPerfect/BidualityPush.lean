@@ -6,33 +6,34 @@ import FourierMukai.RelativelyQuasiPerfect.TensorComparison
 import StacksFrontier.CategoryTheory.Monoidal.InternalHomOfDualizable
 
 /-!
-# The pushforward of a biduality morphism, for monoidal categories
+# Biduality morphisms in monoidal categories
 
-The categorical core of GL26 **Proposition 5.16** (`prop:ballard_quasi_perfect_involution`): for
-an `f`-quasi-perfect `E` and a perfect `P`, `Rf_*(P ⊗ ν_E)` is an isomorphism, where
-`ν_E : E ⟶ 𝐑𝓗om(𝐑𝓗om(E, ω), ω)` is the biduality morphism (`ω = f^×𝒪`).  The proof identifies
-`Rf_*(P ⊗ ν_E)` with the biduality morphism of the perfect object `Rf_*(E ⊗ P)` by the universal
-property of internal Homs (an evaluation `e : I ⊗ K ⟶ L` with `g ↦ g ▷ K ≫ e` bijective, the
-hypothesis shape of AxiomMath's `StacksFrontier.CategoryTheory.Monoidal.InternalHomOfDualizable`).
-Mathlib and the monoidal-category statements of AxiomMath only; nothing is assumed.
-
-## Setting
-
-`C`, `D` braided monoidal categories (`D_qc(X)`, `D_qc(Y)`), `F : C ⥤ D` braided monoidal (`Lf^*`)
-with right adjoint `G` (`Rf_*`), which has a right adjoint `a` (`f^×`); the projection maps of
-`F ⊣ G` are invertible (Stacks 08IN).
+The part of [GL26, Proposition 5.16] (`prop:ballard_quasi_perfect_involution`) that holds in every
+symmetric monoidal category.  An internal Hom from `K` to `L` is an object `I` with an evaluation
+`e : I ⊗ K ⟶ L` such that `g ↦ g ▷ K ≫ e` is bijective (the hypothesis shape of AxiomMath's
+`StacksFrontier.CategoryTheory.Monoidal.InternalHomOfDualizable`).  For internal Homs `(I₁, e₁)`
+from `E` to `L` and `(I₂, e₂)` from `I₁` to `L`, the biduality morphism is the morphism `ν : E ⟶ I₂`
+with `ν ▷ I₁ ≫ e₂ = β ≫ e₁`: the adjunct of the evaluation of `I₁` after the symmetry.
 
 ## Main results
 
-* `bijective_whiskerLeft_comp_of_tensorHomBijective`: for `K` dualizable and an internal Hom
-  `(N, e)` from `K` to `𝟙`, morphisms `Z ⟶ K` are morphisms `N ⊗ Z ⟶ 𝟙` (`x ↦ N ◁ x ≫ e`).
-* `bijective_twistEvaluation`: an internal Hom `I` from `E` gives the internal Hom `I ⊗ P'` from
-  `P ⊗ E` for an exact pairing `P ⊣ P'` (Lemma 2.10 / Stacks 08J9 in this form);
-  `whiskerLeft_tensorLeftHomEquiv_twistEvaluation` is the zigzag identity relating it to `I`.
-* `bijective_pushEvaluation`: `G` carries an internal Hom into `a 𝟙` to an internal Hom into `𝟙`
-  (the content of Lemma 5.9 used here), through the pairing `pushPairing`.
-* `isIso_map_whiskerLeft_of_biduality`: **`G (P ◁ ν)` is an isomorphism** for `ν` a biduality
-  morphism into `a 𝟙`, `P` dualizable and `G (P ⊗ E)` dualizable.
+* `bijective_twistEvaluation`, `bijective_twistBidual`: twisting internal Homs by a dualizable
+  object, `𝐑𝓗om(P ⊗ M, ω) ≅ 𝐑𝓗om(M, ω) ⊗ P^∨` and `𝐑𝓗om(M ⊗ P^∨, ω) ≅ P ⊗ 𝐑𝓗om(M, ω)`.
+* `whiskerRight_biduality_comp`: for `P` dualizable, `ν_E ⊗ P` followed by the isomorphisms
+  `𝐑𝓗om(𝐑𝓗om(E, ω), ω) ⊗ P ≅ 𝐑𝓗om(P^∨ ⊗ 𝐑𝓗om(E, ω), ω) ≅ 𝐑𝓗om(𝐑𝓗om(E ⊗ P, ω), ω)` is the
+  biduality morphism of `E ⊗ P`.
+* `bijective_pushEvaluation`: a right adjoint `G` of a braided monoidal functor (`Rf_*`) carries
+  internal Homs into `a 𝟙` to internal Homs into `𝟙`, for `G ⊣ a` and invertible projection maps,
+  through the pairing `pushPairing` (the relative cup product).
+* `map_biduality_comp`: `G` carries the biduality morphism of `M` to the biduality morphism of
+  `G M`.
+* `isIso_biduality_of_isIso`: if the biduality morphism is an isomorphism for one choice of the
+  internal Homs, it is one for every choice.
+
+## References
+
+* [GL26], Proposition 5.16
+* [Stacks Project, Tag 08JJ](https://stacks.math.columbia.edu/tag/08JJ)
 -/
 
 noncomputable section
@@ -87,23 +88,6 @@ theorem bijective_whiskerRight_comp_counit {K : C} {H : C ⥤ C} (adj : tensorRi
     rfl
   rw [h]
   exact (adj.homEquiv T L).symm.bijective
-
-/-- **Internal Homs into `𝟙` out of a dualizable object, read the other way.**  If `K` has a right
-dual and `e : N ⊗ K ⟶ 𝟙` exhibits `N` as an internal Hom from `K` to `𝟙`, then morphisms
-`Z ⟶ K` are morphisms `N ⊗ Z ⟶ 𝟙`, by `x ↦ N ◁ x ≫ e`. -/
-theorem bijective_whiskerLeft_comp_of_tensorHomBijective (K K' : C) [ExactPairing K K'] {N : C}
-    {e : N ⊗ K ⟶ 𝟙_ C} (h : ∀ T : C, Function.Bijective fun g : T ⟶ N => g ▷ K ≫ e) (Z : C) :
-    Function.Bijective fun x : Z ⟶ K => N ◁ x ≫ e := by
-  obtain ⟨θ, hθ⟩ := exists_iso_whiskerRight_comp_of_tensorHomBijective e (ε_ K K') h
-    (bijective_whiskerRight_comp_evaluation K K')
-  have hf : (fun x : Z ⟶ K => N ◁ x ≫ e) =
-      (fun y => θ.hom ▷ Z ≫ y) ∘ fun x : Z ⟶ K => K' ◁ x ≫ ε_ K K' := by
-    funext x
-    simp only [Function.comp_apply, ← hθ, whisker_exchange_assoc]
-  rw [hf]
-  refine Function.Bijective.comp ⟨fun a b hab => ?_, fun y => ⟨inv (θ.hom ▷ Z) ≫ y, by simp⟩⟩
-    (bijective_whiskerLeft_comp_evaluation K K' Z)
-  simpa using congrArg (fun y => inv (θ.hom ▷ Z) ≫ y) hab
 
 /-- **Twisting an internal Hom by a dualizable object.**  If `e : I ⊗ E ⟶ L` exhibits `I` as an
 internal Hom from `E` to `L` and `P ⊣ P'` is an exact pairing, then `I ⊗ P'` is an internal Hom
@@ -214,93 +198,152 @@ theorem bijective_pushEvaluation {I K : D} {e : I ⊗ K ⟶ a.obj (𝟙_ C)}
 
 end Transport
 
-/-! ### The pushforward of a biduality morphism -/
+/-! ### Biduality morphisms -/
 
-section Main
+section Square
+
+variable {D : Type u₂} [Category.{v₂} D] [MonoidalCategory D] [SymmetricCategory D]
+
+omit [SymmetricCategory D] in
+/-- The twisted evaluation is natural in the internal Hom `I`. -/
+theorem whiskerRight_twistEvaluation {E I J L : D} (x : J ⟶ I) (e : I ⊗ E ⟶ L) (P P' : D)
+    [ExactPairing P P'] :
+    (x ▷ P') ▷ (P ⊗ E) ≫ twistEvaluation e P P' = twistEvaluation (x ▷ E ≫ e) P P' := by
+  have h := tensorRightHomEquiv_symm_naturality (Y := P) (Y' := P') (Z := I) (x ▷ P') (𝟙 _)
+  have h' : (tensorRightHomEquiv (J ⊗ P') P P' I).symm (x ▷ P') =
+      (tensorRightHomEquiv (J ⊗ P') P P' J).symm (𝟙 _) ≫ x := by
+    rw [Equiv.symm_apply_eq, tensorRightHomEquiv_naturality, Equiv.apply_symm_apply,
+      Category.id_comp]
+  rw [Category.comp_id, h'] at h
+  simp only [twistEvaluation]
+  rw [associator_inv_naturality_left_assoc, ← comp_whiskerRight_assoc, ← h,
+    comp_whiskerRight_assoc]
+
+/-- **The dual of a twist.**  If `e₂ : I₂ ⊗ I₁ ⟶ L` exhibits `I₂` as an internal Hom from `I₁` to
+`L` and `P ⊣ P'` is an exact pairing, then `P ⊗ I₂` is an internal Hom from `I₁ ⊗ P'` to `L`. -/
+theorem bijective_twistBidual {I₁ I₂ L : D} {e₂ : I₂ ⊗ I₁ ⟶ L}
+    (he₂ : ∀ T : D, Function.Bijective fun g : T ⟶ I₂ => g ▷ I₁ ≫ e₂) (P P' : D)
+    [ExactPairing P P'] (T : D) :
+    Function.Bijective fun x : T ⟶ P ⊗ I₂ => x ▷ (I₁ ⊗ P') ≫ (β_ (P ⊗ I₂) (I₁ ⊗ P')).hom ≫
+      twistEvaluation ((β_ I₁ I₂).hom ≫ e₂) P P' := by
+  have hf : (fun x : T ⟶ P ⊗ I₂ => x ▷ (I₁ ⊗ P') ≫ (β_ (P ⊗ I₂) (I₁ ⊗ P')).hom ≫
+      twistEvaluation ((β_ I₁ I₂).hom ≫ e₂) P P') =
+      (((β_ T (I₁ ⊗ P')) ≪≫ α_ I₁ P' T ≪≫ β_ I₁ (P' ⊗ T)).homFromEquiv.symm) ∘
+        (fun u : P' ⊗ T ⟶ I₂ => u ▷ I₁ ≫ e₂) ∘ (tensorLeftHomEquiv T P P' I₂).symm := by
+    funext x
+    obtain ⟨u, rfl⟩ := (tensorLeftHomEquiv T P P' I₂).surjective x
+    rw [BraidedCategory.braiding_naturality_left_assoc,
+      whiskerLeft_tensorLeftHomEquiv_twistEvaluation]
+    simp
+  rw [hf]
+  exact (Equiv.bijective _).comp ((he₂ _).comp (Equiv.bijective _))
+
+/-- **The biduality morphism of `E ⊗ P`** for a dualizable `P` ([GL26, proof of Proposition 5.16],
+the first diagram).  Let `I₁`, `I₂`, `J₁`, `J₂` be internal Homs into `L` from `E`, `I₁`, `E ⊗ P`,
+`J₁`, with evaluations `e₁`, `e₂`, `f₁`, `f₂`, and let `ν : E ⟶ I₂` and `ν' : E ⊗ P ⟶ J₂` be the
+biduality morphisms.  Let `φ : J₁ ≅ P' ⊗ I₁` be the isomorphism `(E ⊗ P)^* ≅ P^∨ ⊗ E^*`,
+`ψ : I₂ ⊗ P ≅ N` the inverse of `(P^∨ ⊗ I₁)^* ≅ I₁^* ⊗ P`, for an internal Hom `N` from `P' ⊗ I₁`
+with evaluation `n`, and `δ : N ⟶ J₂` the morphism that `φ` induces.  Then `ν ▷ P ≫ ψ ≫ δ = ν'`. -/
+theorem whiskerRight_biduality_comp {E I₁ I₂ J₁ J₂ N L : D} (P P' : D) [ExactPairing P' P]
+    {e₁ : I₁ ⊗ E ⟶ L} {e₂ : I₂ ⊗ I₁ ⟶ L} {f₁ : J₁ ⊗ (E ⊗ P) ⟶ L} {f₂ : J₂ ⊗ J₁ ⟶ L}
+    (hf₂ : ∀ T : D, Function.Bijective fun g : T ⟶ J₂ => g ▷ J₁ ≫ f₂)
+    {n : N ⊗ (P' ⊗ I₁) ⟶ L} (φ : J₁ ≅ P' ⊗ I₁)
+    (hφ : φ.hom ▷ (E ⊗ P) ≫ (β_ (P' ⊗ I₁) (E ⊗ P)).hom ≫
+      twistEvaluation ((β_ E I₁).hom ≫ e₁) P' P = f₁)
+    (ψ : I₂ ⊗ P ≅ N) (hψ : ψ.hom ▷ (P' ⊗ I₁) ≫ n = twistEvaluation e₂ P' P)
+    {δ : N ⟶ J₂} (hδ : δ ▷ J₁ ≫ f₂ = N ◁ φ.hom ≫ n)
+    {ν : E ⟶ I₂} (hν : ν ▷ I₁ ≫ e₂ = (β_ E I₁).hom ≫ e₁)
+    {ν' : E ⊗ P ⟶ J₂} (hν' : ν' ▷ J₁ ≫ f₂ = (β_ (E ⊗ P) J₁).hom ≫ f₁) :
+    ν ▷ P ≫ ψ.hom ≫ δ = ν' := by
+  apply (hf₂ _).1
+  dsimp only
+  rw [hν', comp_whiskerRight_assoc, comp_whiskerRight_assoc, hδ, ← whisker_exchange_assoc,
+    ← whisker_exchange_assoc, hψ, whiskerRight_twistEvaluation, hν, ← hφ,
+    ← BraidedCategory.braiding_naturality_right_assoc, SymmetricCategory.symmetry_assoc]
+
+/-- **The biduality morphism does not depend on the internal Homs.**  Let `N`, `M` be internal Homs
+into `L` from `K`, and `N₂`, `M₂` internal Homs into `L` from `N` and `M`.  If the biduality
+morphism `c : K ⟶ M₂` is an isomorphism, then so is the biduality morphism `b : K ⟶ N₂`. -/
+theorem isIso_biduality_of_isIso {K L N N₂ M M₂ : D} {n : N ⊗ K ⟶ L} {m : M ⊗ K ⟶ L}
+    (hn : ∀ T : D, Function.Bijective fun g : T ⟶ N => g ▷ K ≫ n)
+    (hm : ∀ T : D, Function.Bijective fun g : T ⟶ M => g ▷ K ≫ m) {n₂ : N₂ ⊗ N ⟶ L}
+    {m₂ : M₂ ⊗ M ⟶ L} (hn₂ : ∀ T : D, Function.Bijective fun g : T ⟶ N₂ => g ▷ N ≫ n₂)
+    (hm₂ : ∀ T : D, Function.Bijective fun g : T ⟶ M₂ => g ▷ M ≫ m₂) {b : K ⟶ N₂}
+    (hb : b ▷ N ≫ n₂ = (β_ K N).hom ≫ n) {c : K ⟶ M₂} (hc : c ▷ M ≫ m₂ = (β_ K M).hom ≫ m)
+    [IsIso c] : IsIso b := by
+  obtain ⟨φ, hφ⟩ := exists_iso_whiskerRight_comp_of_tensorHomBijective n m hn hm
+  have hn₂' (T : D) : Function.Bijective fun g : T ⟶ N₂ => g ▷ M ≫ N₂ ◁ φ.inv ≫ n₂ := by
+    have h : (fun g : T ⟶ N₂ => g ▷ M ≫ N₂ ◁ φ.inv ≫ n₂) =
+        (whiskerLeftIso T φ).homFromEquiv ∘ fun g : T ⟶ N₂ => g ▷ N ≫ n₂ := by
+      funext g
+      simp [whisker_exchange_assoc]
+    rw [h]
+    exact (Equiv.bijective _).comp (hn₂ T)
+  obtain ⟨ψ, hψ⟩ := exists_iso_whiskerRight_comp_of_tensorHomBijective _ m₂ hn₂' hm₂
+  have h : b ≫ ψ.hom = c := by
+    apply (hm₂ _).1
+    dsimp only
+    rw [comp_whiskerRight_assoc, hψ, ← whisker_exchange_assoc, hb, hc,
+      BraidedCategory.braiding_naturality_right_assoc, ← hφ, ← comp_whiskerRight_assoc,
+      φ.inv_hom_id, id_whiskerRight, Category.id_comp]
+  rw [← (Iso.comp_inv_eq ψ).2 h.symm]
+  infer_instance
+
+end Square
+
+section Push
 
 variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
-  [MonoidalCategory C] [MonoidalCategory D] [BraidedCategory C] [BraidedCategory D] {F : C ⥤ D}
+  [MonoidalCategory C] [MonoidalCategory D] [SymmetricCategory C] [SymmetricCategory D] {F : C ⥤ D}
   [F.Braided] {G : D ⥤ C} (adj : F ⊣ G) {a : C ⥤ D} (adj' : G ⊣ a)
-  [∀ (K : D) (Z : C), IsIso (MonoidalProjectionFormula.projectionFormulaMap adj K Z)]
-  [∀ (I : D) (L : C), IsIso (projectionMapRight adj I L)]
 
-include adj adj' in
-/-- **The pushforward of a twisted biduality morphism is invertible.**  Let `F ⊣ G ⊣ a` with `F`
-braided monoidal and the projection maps invertible, `ω = a 𝟙`, let `e₁ : I₁ ⊗ E ⟶ ω` and
-`e₂ : I₂ ⊗ I₁ ⟶ ω` exhibit internal Homs (from `E`, resp. `I₁`, to `ω`), and let `ν : E ⟶ I₂` be
-the biduality morphism (`ν ▷ I₁ ≫ e₂ = β ≫ e₁`).  If `P` is dualizable and `G (P ⊗ E)` is
-dualizable, then `G (P ◁ ν)` is an isomorphism.
+/-- The pairing `G I ⊗ G K ⟶ G (I ⊗ K)` is natural in `I`. -/
+theorem pushPairing_naturality_left {I I' : D} (g : I ⟶ I') (K : D) :
+    G.map g ▷ G.obj K ≫ pushPairing adj I' K = pushPairing adj I K ≫ G.map (g ▷ K) := by
+  rw [whiskerRight_pushPairing, pushPairing, Category.assoc, ← G.map_comp, ← comp_whiskerRight]
+  congr 3
+  exact adj.counit.naturality g
 
-Proof (for GL26 Proposition 5.16): by Yoneda, it suffices that composition with
-`P ◁ ν` is bijective on morphisms out of `F L`, i.e. (duality of `P`, internal Hom `I₂`) that
-`u ↦ I₁ ◁ u ≫ e₁` is bijective on morphisms `P' ⊗ F L ⟶ E`; under the projection formula and
-`G ⊣ a` this is `x ↦ N ◁ x ≫ e''` on morphisms `L ⟶ G (P ⊗ E)`, where `N = G (I₁ ⊗ P')` with
-`e''` is the internal Hom from `G (P ⊗ E)` to `𝟙` obtained from `I₁` by twisting with `P`
-(`bijective_twistEvaluation`) and pushing forward (`bijective_pushEvaluation`); it is bijective
-because `G (P ⊗ E)` is dualizable (`bijective_whiskerLeft_comp_of_tensorHomBijective`). -/
-theorem isIso_map_whiskerLeft_of_biduality (P P' : D) [ExactPairing P P'] {E I₁ I₂ : D}
-    {e₁ : I₁ ⊗ E ⟶ a.obj (𝟙_ C)} (he₁ : ∀ T : D, Function.Bijective fun g : T ⟶ I₁ => g ▷ E ≫ e₁)
-    {e₂ : I₂ ⊗ I₁ ⟶ a.obj (𝟙_ C)}
-    (he₂ : ∀ T : D, Function.Bijective fun g : T ⟶ I₂ => g ▷ I₁ ≫ e₂)
-    (ν : E ⟶ I₂) (hν : ν ▷ I₁ ≫ e₂ = (β_ E I₁).hom ≫ e₁)
-    (K' : C) [ExactPairing (G.obj (P ⊗ E)) K'] :
-    IsIso (G.map (P ◁ ν)) := by
-  have hN := bijective_pushEvaluation adj adj' (bijective_twistEvaluation he₁ P P')
-  have hB := bijective_whiskerLeft_comp_of_tensorHomBijective (G.obj (P ⊗ E)) K' hN
-  rw [isIso_iff_yoneda_map_bijective]
-  intro L
-  let s : (P' ⊗ F.obj L ⟶ E) ≃ (L ⟶ G.obj (P ⊗ E)) :=
-    (tensorLeftHomEquiv (F.obj L) P P' E).trans (adj.homEquiv L (P ⊗ E))
-  let s₂ : (P' ⊗ F.obj L ⟶ I₂) ≃ (L ⟶ G.obj (P ⊗ I₂)) :=
-    (tensorLeftHomEquiv (F.obj L) P P' I₂).trans (adj.homEquiv L (P ⊗ I₂))
-  have hs : ∀ u, s₂ (u ≫ ν) = s u ≫ G.map (P ◁ ν) := fun u => by
-    simp only [s, s₂, Equiv.trans_apply, tensorLeftHomEquiv_naturality,
-      Adjunction.homEquiv_naturality_right]
-  have h₁ : (fun x : L ⟶ G.obj (P ⊗ E) => x ≫ G.map (P ◁ ν)) =
-      s₂ ∘ (fun u => u ≫ ν) ∘ s.symm := by
-    funext x
-    simp only [Function.comp_apply, hs, Equiv.apply_symm_apply]
-  rw [h₁]
-  refine s₂.bijective.comp (Function.Bijective.comp ?_ s.symm.bijective)
-  -- composition with `ν`, read through the internal Hom `I₂`
-  rw [← Function.Bijective.of_comp_iff' (he₂ (P' ⊗ F.obj L))]
-  have h₂ : ((fun g : P' ⊗ F.obj L ⟶ I₂ => g ▷ I₁ ≫ e₂) ∘ fun u => u ≫ ν) =
-      (fun w => (β_ (P' ⊗ F.obj L) I₁).hom ≫ w) ∘ fun u : P' ⊗ F.obj L ⟶ E => I₁ ◁ u ≫ e₁ := by
-    funext u
-    simp only [Function.comp_apply, comp_whiskerRight, Category.assoc, hν,
-      BraidedCategory.braiding_naturality_left_assoc]
-  rw [h₂]
-  refine Function.Bijective.comp ⟨fun x y hxy => ?_, fun y =>
-    ⟨(β_ (P' ⊗ F.obj L) I₁).inv ≫ y, by simp⟩⟩ ?_
-  · simpa using congrArg (fun w => (β_ (P' ⊗ F.obj L) I₁).inv ≫ w) hxy
-  -- the pairing `u ↦ I₁ ◁ u ≫ e₁`, read in `C`
-  let T : (I₁ ⊗ (P' ⊗ F.obj L) ⟶ a.obj (𝟙_ C)) → (G.obj (I₁ ⊗ P') ⊗ L ⟶ 𝟙_ C) := fun w =>
-    projectionMapRight adj (I₁ ⊗ P') L ≫
-      (adj'.homEquiv _ _).symm ((α_ I₁ P' (F.obj L)).hom ≫ w)
-  have hT : Function.Bijective T := by
-    have b₁ : Function.Bijective fun w : G.obj ((I₁ ⊗ P') ⊗ F.obj L) ⟶ 𝟙_ C =>
-        projectionMapRight adj (I₁ ⊗ P') L ≫ w :=
-      ⟨fun x y hxy => by
-        simpa using congrArg (fun w => inv (projectionMapRight adj (I₁ ⊗ P') L) ≫ w) hxy,
-        fun y => ⟨inv (projectionMapRight adj (I₁ ⊗ P') L) ≫ y, by simp⟩⟩
-    have b₃ : Function.Bijective fun w : I₁ ⊗ (P' ⊗ F.obj L) ⟶ a.obj (𝟙_ C) =>
-        (α_ I₁ P' (F.obj L)).hom ≫ w :=
-      ⟨fun x y hxy => by simpa using congrArg (fun w => (α_ I₁ P' (F.obj L)).inv ≫ w) hxy,
-        fun y => ⟨(α_ I₁ P' (F.obj L)).inv ≫ y, by simp⟩⟩
-    exact b₁.comp ((Equiv.bijective _).comp b₃)
-  have h₃ : T ∘ (fun u : P' ⊗ F.obj L ⟶ E => I₁ ◁ u ≫ e₁) =
-      (fun x : L ⟶ G.obj (P ⊗ E) => G.obj (I₁ ⊗ P') ◁ x ≫ pushPairing adj (I₁ ⊗ P') (P ⊗ E) ≫
-        G.map (twistEvaluation e₁ P P') ≫ adj'.counit.app (𝟙_ C)) ∘ s := by
-    funext u
-    have hx : F.map (s u) ≫ adj.counit.app (P ⊗ E) = tensorLeftHomEquiv (F.obj L) P P' E u := by
-      have h := (adj.homEquiv L (P ⊗ E)).symm_apply_apply (tensorLeftHomEquiv (F.obj L) P P' E u)
-      rwa [Adjunction.homEquiv_counit] at h
-    simp only [Function.comp_apply, T, Adjunction.homEquiv_counit]
-    rw [whiskerLeft_pushPairing_assoc, hx, ← G.map_comp_assoc,
-      whiskerLeft_tensorLeftHomEquiv_twistEvaluation]
-  rw [← Function.Bijective.of_comp_iff' hT, h₃]
-  exact (hB L).comp s.bijective
+/-- The pairing `G I ⊗ G K ⟶ G (I ⊗ K)` is compatible with the symmetries. -/
+theorem pushPairing_braiding (I K : D) :
+    pushPairing adj I K ≫ G.map (β_ I K).hom =
+      (β_ (G.obj I) (G.obj K)).hom ≫ pushPairing adj K I := by
+  have h := whiskerLeft_pushPairing adj K (𝟙 (G.obj I))
+  rw [MonoidalCategory.whiskerLeft_id, Category.id_comp, F.map_id, Category.id_comp] at h
+  rw [h, pushPairing, projectionFormulaMap_eq]
+  have hc : adj.counit.app I ▷ K ≫ (β_ I K).hom =
+      (β_ (F.obj (G.obj I)) K).hom ≫ K ◁ adj.counit.app I :=
+    BraidedCategory.braiding_naturality_left (adj.counit.app I) K
+  simp only [Category.assoc, ← G.map_comp]
+  rw [hc, Iso.inv_hom_id_assoc]
 
-end Main
+/-- **The pushforward of a biduality morphism is a biduality morphism** ([GL26, proof of
+Proposition 5.16], the second diagram), for `F ⊣ G ⊣ a` with `F` braided monoidal.  Let `I₁`, `I₂`
+be internal Homs into `a L` from `M`, `I₁` and `N`, `Q`, `N₂` internal Homs into `L` from `G M`,
+`G I₁`, `N`, with evaluations `e₁`, `e₂`, `n`, `q`, `n₂`.  Let `η₁ : G I₁ ≅ N` and `η₂ : G I₂ ≅ Q`
+be adjunct to the pairing `G I ⊗ G K ⟶ G (I ⊗ K)`, `G` of the evaluation and the counit of `G ⊣ a`,
+and let `ζ : Q ⟶ N₂` be the morphism that `η₁⁻¹` induces.  If `ν : M ⟶ I₂`, `b : G M ⟶ N₂` are the
+biduality morphisms, then `G ν ≫ η₂ ≫ ζ = b`. -/
+theorem map_biduality_comp {M I₁ I₂ : D} {N Q N₂ : C} {L : C}
+    {e₁ : I₁ ⊗ M ⟶ a.obj L} {e₂ : I₂ ⊗ I₁ ⟶ a.obj L}
+    {n : N ⊗ G.obj M ⟶ L} {q : Q ⊗ G.obj I₁ ⟶ L} {n₂ : N₂ ⊗ N ⟶ L}
+    (hn₂ : ∀ T : C, Function.Bijective fun g : T ⟶ N₂ => g ▷ N ≫ n₂)
+    {ν : M ⟶ I₂} (hν : ν ▷ I₁ ≫ e₂ = (β_ M I₁).hom ≫ e₁)
+    (η₁ : G.obj I₁ ≅ N)
+    (hη₁ : η₁.hom ▷ G.obj M ≫ n = pushPairing adj I₁ M ≫ G.map e₁ ≫ adj'.counit.app L)
+    (η₂ : G.obj I₂ ≅ Q)
+    (hη₂ : η₂.hom ▷ G.obj I₁ ≫ q = pushPairing adj I₂ I₁ ≫ G.map e₂ ≫ adj'.counit.app L)
+    {ζ : Q ⟶ N₂} (hζ : ζ ▷ N ≫ n₂ = Q ◁ η₁.inv ≫ q)
+    {b : G.obj M ⟶ N₂} (hb : b ▷ N ≫ n₂ = (β_ (G.obj M) N).hom ≫ n) :
+    G.map ν ≫ η₂.hom ≫ ζ = b := by
+  apply (hn₂ _).1
+  dsimp only
+  rw [hb, comp_whiskerRight_assoc, comp_whiskerRight_assoc, hζ, ← whisker_exchange_assoc,
+    ← whisker_exchange_assoc, hη₂, ← Category.assoc (G.map ν ▷ _), pushPairing_naturality_left,
+    Category.assoc, ← G.map_comp_assoc, hν, G.map_comp_assoc, ← Category.assoc (pushPairing _ _ _),
+    pushPairing_braiding, Category.assoc, ← hη₁, BraidedCategory.braiding_naturality_right_assoc,
+    ← comp_whiskerRight_assoc, η₁.inv_hom_id, id_whiskerRight, Category.id_comp]
+
+end Push
 
 end RelativeFM.Spaces.QuasiPerfectRest

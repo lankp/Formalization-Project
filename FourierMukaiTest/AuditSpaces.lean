@@ -79,15 +79,6 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Statements.fmLocusOfIsProper
 #print axioms RelativeFM.Spaces.Statements.FMLocusOfIsProper
 -- the statements (Props; targets, not proved)
-#print axioms RelativeFM.Spaces.Statements.FMLociIsOpenAndBaseChangeStatement
-#print axioms RelativeFM.Spaces.Statements.FMLocusIsOpenAndBaseChangeStatement
-#print axioms RelativeFM.Spaces.Statements.FMLociBaseChangeStatement
-#print axioms RelativeFM.Spaces.Statements.IsRelativelyPerfectTFAEStatement
-#print axioms RelativeFM.Spaces.Statements.DescentAscentClosedFibresTFAEStatement
-#print axioms RelativeFM.Spaces.Statements.DescentAscentTFAEStatement
-#print axioms RelativeFM.Spaces.Statements.IsRelPerfOverBaseChangeKernelStatement
-#print axioms RelativeFM.Spaces.Statements.FibreRepresentativeIndependenceStatement
-#print axioms RelativeFM.Spaces.Statements.FMLociIsOpenStatement
 -- tagged inputs used only for non-vacuity
 #print axioms RelativeFM.Spaces.Statements.Tag06LTInput
 #print axioms RelativeFM.Spaces.Statements.IsQuasiCompactOfIsIsoInput
@@ -132,6 +123,11 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Stacks.eventually_hom_shift_eq_zero_of_isPaperGenerator
 #print axioms RelativeFM.Spaces.Stacks.eventually_hom_shift_eq_zero_of_satisfiesPaperWA
 #print axioms RelativeFM.Spaces.Stacks.exists_gluingSetup
+#print axioms RelativeFM.Spaces.LP26.tStructureEquivalent_of_inPreferredClass
+#print axioms RelativeFM.Spaces.LP26.inPreferredClass_of_paperData_univ
+#print axioms RelativeFM.Spaces.LP26.exists_paperData_of_inPreferredClass
+#print axioms RelativeFM.Spaces.LP26.tStructureEquivalent_gluedTStructure
+#print axioms RelativeFM.Spaces.LP26.inPreferredClass_gluedTStructure
 -- LP26 Theorem 1.1 and compactness for a coproduct universe `w` independent of the Hom
 -- universe (`FourierMukai/CategoricalPreliminaries/StacksBridges.lean`,
 -- `FourierMukai/WeakApproximability/Gluing.lean`)
@@ -179,7 +175,6 @@ open RelativeFM.Spaces
 -- Corollaries 12.4, 12.5
 -- Remark 2.7, the case of D_qc
 -- Theorem 12.9, Theorem 1.2
-#print axioms RelativeFM.Spaces.Statements.IsRelPerfOverOfIsEquivalenceOnStatement
 -- Theorem 12.3: the loci as complements of images of supports
 -- Corollary 12.5 (1), Fourier–Mukai partners
 -- GL26 Appendix A (Lemmas A.1, A.2, A.3, A.7, A.8)
@@ -216,12 +211,14 @@ open RelativeFM.Spaces
 -- GL26 Lemma 5.10 and Stacks 08J9
 -- (`FourierMukai/RelativelyQuasiPerfect/DualRelativelyPerfect.lean`)
 -- GL26 Proposition 5.12, part (II)
--- GL26 Proposition 5.16, the reduction
-#print axioms RelativeFM.Spaces.QuasiPerfectRest.bijective_whiskerLeft_comp_of_tensorHomBijective
+-- GL26 Proposition 5.16, the monoidal part
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.bijective_twistEvaluation
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.whiskerLeft_tensorLeftHomEquiv_twistEvaluation
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.bijective_pushEvaluation
-#print axioms RelativeFM.Spaces.QuasiPerfectRest.isIso_map_whiskerLeft_of_biduality
+#print axioms RelativeFM.Spaces.QuasiPerfectRest.whiskerRight_biduality_comp
+#print axioms RelativeFM.Spaces.QuasiPerfectRest.isIso_biduality_of_isIso
+#print axioms RelativeFM.Spaces.QuasiPerfectRest.pushPairing_braiding
+#print axioms RelativeFM.Spaces.QuasiPerfectRest.map_biduality_comp
 -- GL26 Lemma 10.2 on `D_qc` over algebraic spaces (`FourierMukai/Mates/MateRestrict.lean`,
 -- `FourierMukai/BaseChange/MorphismOfAdjoints.lean`)
 -- GL26 Lemma 2.13, `Δ`: `d_{f,g}`, `c_{f,g}` commute with the shifts
@@ -245,6 +242,14 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.tensorComparison
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.tensorComparison_naturality
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.tensorComparisonNatTrans
+#print axioms RelativeFM.Spaces.QuasiPerfectRest.projectionMapRight_cap
+#print axioms RelativeFM.Spaces.QuasiPerfectRest.pushTensorIso
+#print axioms RelativeFM.Spaces.QuasiPerfectRest.pushTensorIso_inv_cap
+#print axioms RelativeFM.Spaces.QuasiPerfectRest.homEquiv_symm_comp_tensorRightIsoInternalHom
+#print axioms RelativeFM.Spaces.QuasiPerfectRest.tensorComparisonHomEquiv
+#print axioms RelativeFM.Spaces.QuasiPerfectRest.tensorComparisonHomEquiv_eq
+#print axioms RelativeFM.Spaces.QuasiPerfectRest.tensorComparisonHomEquiv_naturality
+#print axioms RelativeFM.Spaces.QuasiPerfectRest.tensorComparisonHomEquiv_apply
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.isIso_tensorComparison
 #print axioms RelativeFM.Spaces.QuasiPerfectRest.homEquiv_symm_tensorComparison
 -- GL26 Lemma 9.1 (`FourierMukai/BaseChange/Adjoints/`)
@@ -300,7 +305,6 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Elliptic.Representative.extend_represents
 #print axioms RelativeFM.Spaces.Elliptic.Representative.algClosure_point
 -- GL26 Remark 2.6 (`FourierMukai/Invariance/`), and its statement
-#print axioms RelativeFM.Spaces.Statements.IsEquivalenceOnTFAEStatement
 
 -- GL26 Definition C.3 (`FourierMukai/IntegralTransform/Kernels/Induced.lean`)
 #print axioms RelativeFM.Spaces.Elliptic.baseChange_comp_diagEval
@@ -362,11 +366,8 @@ open RelativeFM.Spaces
 #print axioms CochainComplex.DerivedTensor.comparison_commShift_right_of_iso
 #print axioms RelativeFM.Spaces.Points.exists_isClosedPt_mem_closure
 -- Weak approximability of `D_{V(I)}(A)` (`FourierMukai/WeakApproximability/Affine/`)
-#print axioms RelativeWeakApprox.Affine.isSupported_scalarConeData
-#print axioms RelativeWeakApprox.Affine.scalarConeData_le_zero
 #print axioms RelativeFM.isClosedUnderColimitsOfShape_coreflective
 #print axioms RelativeWeakApprox.Affine.preservesColimitsOfShape_ι_derivedPowerTorsionProperty
-#print axioms RelativeWeakApprox.Affine.isCompactAb_ringObject
 -- The derived category of a ring (`FourierMukai/WeakApproximability/Affine/`)
 #print axioms RelativeWeakApprox.Affine.isPaperGenerator_singleFunctor_regularModule
 #print axioms RelativeWeakApprox.Affine.singleFunctor_regularModule_mem_le_zero
@@ -382,28 +383,15 @@ open RelativeFM.Spaces
 #print axioms RelativeWeakApprox.Affine.paperWeakApproximationData
 #print axioms RelativeWeakApprox.Affine.satisfiesPaperWA_derivedCategory
 #print axioms RelativeWeakApprox.Affine.inPreferredClass_tStructure
-#print axioms RelativeWeakApprox.Affine.exists_epi_homologyMap_singleFree
-#print axioms RelativeWeakApprox.Affine.IsScalarCone.swap
-#print axioms RelativeWeakApprox.Affine.koszulList_power_coprod
-#print axioms RelativeWeakApprox.Affine.koszulList_detects_zero
-#print axioms RelativeWeakApprox.Affine.satisfiesPaperWA_idealSupported_of_isCompactAb
 #print axioms RelativeWeakApprox.Affine.satisfiesPaperWA_idealSupported
 #print axioms RelativeWeakApprox.Affine.satisfiesPaperWA_of_fg
 -- `D_QCoh(𝒪_X)` at the spelling `X.Modules` (`FourierMukai/ForStacks/AlgebraicGeometry/`)
 #print axioms Stacks.AlgebraicGeometry.QuasicoherentWeakSerre.isTriangulated_derivedCategoryB_modules
 #print axioms Stacks.AlgebraicGeometry.QuasicoherentWeakSerre.isClosedUnderIsomorphisms_derivedCategoryB_modules
--- `D_{V(I)}(A)` and `I`-power torsion (`FourierMukai/ForStacks/`), and the standard `t`-structure
--- and local cohomology of `D_{V(I)}(A)` in `FourierMukai/Scheme/`
-#print axioms isIPowerTorsion_iff_forall_mem_exists_pow_smul_eq_zero
-#print axioms isIPowerTorsion_span_singleton_iff
-#print axioms isIPowerTorsion_sup_iff
-#print axioms isIPowerTorsion_span_singleton_of_isZero_extendScalars
-#print axioms Dualizing.derivedPowerTorsionProperty_congr
-#print axioms Dualizing.derivedPowerTorsionProperty_sup_iff
+-- `D_{V(I)}(A)` (`FourierMukai/ForStacks/`), its standard `t`-structure and its coreflectivity
 #print axioms Dualizing.isStableUnderRetracts_derivedPowerTorsionProperty
 #print axioms RelativeWeakApprox.Affine.hasInducedTStructure_derivedPowerTorsionProperty
 #print axioms RelativeWeakApprox.Affine.coreflective_ι_derivedPowerTorsionProperty
-#print axioms RelativeWeakApprox.Affine.derivedPowerTorsionProperty_of_isZero_extendScalars
 -- Transport of span transforms (`FourierMukai/IntegralTransform/Transport.lean`)
 #print axioms RelativeFM.Spaces.pullEquivOfIsIso
 #print axioms RelativeFM.Spaces.instIsIsoUnitPullPushAdj
@@ -460,6 +448,17 @@ open RelativeFM.Spaces
 #print axioms FourierMukai.CompleteIntersection.diagonalExtSMul_comm
 #print axioms FourierMukai.CompleteIntersection.instModuleSymmetricAlgebraExt
 #print axioms FourierMukai.CompleteIntersection.ι_smul_of_diagonalExt
+#print axioms FourierMukai.CompleteIntersection.gradedSMul_symmetricAlgebraExt
+#print axioms FourierMukai.CompleteIntersection.eq_instModuleSymmetricAlgebraExt
+#print axioms FourierMukai.CompleteIntersection.free_diagonalBarResolution_X
+#print axioms FourierMukai.CompleteIntersection.diagonalBarResolutionXIso
+#print axioms FourierMukai.CompleteIntersection.barTermEquiv_barD
+#print axioms FourierMukai.CompleteIntersection.tmul_smul_tprod
+#print axioms FourierMukai.CompleteIntersection.extendDiagonalBarResolutionXIso
+#print axioms FourierMukai.CompleteIntersection.extensionBarResolutionXIso
+#print axioms FourierMukai.CompleteIntersection.free_extensionBarResolution_X
+#print axioms FourierMukai.CompleteIntersection.outerTensorBimoduleEquiv_tmul_smul
+#print axioms FourierMukai.CompleteIntersection.extendTensorPowerBimoduleMapIso_hom_mk
 
 -- Lan26l, Remark 4.3: the two-sided bar resolution, the base change of the diagonal bimodule
 -- and its cohomology in degree zero.
@@ -476,48 +475,189 @@ open RelativeFM.Spaces
 #print axioms FourierMukai.CompleteIntersection.homologyOneToCotangent_class
 #print axioms FourierMukai.CompleteIntersection.instIsIsoCotangentToHomology
 #print axioms FourierMukai.CompleteIntersection.diagonalBaseChangeHomologyNegOneIso
+#print axioms FourierMukai.CompleteIntersection.conormalTruncationTriangle_distinguished
+#print axioms FourierMukai.CompleteIntersection.conormalConnectingHom
+#print axioms FourierMukai.CompleteIntersection.conormalExtClass
+#print axioms FourierMukai.CompleteIntersection.diagonalBarObjMap_barOne
+#print axioms FourierMukai.CompleteIntersection.homologyFunctor_map_diagonalBaseChangeMap
+#print axioms FourierMukai.CompleteIntersection.homologyFunctor_map_diagonalBaseChangeMap_zero
+#print axioms FourierMukai.CompleteIntersection.homologyFunctor_map_diagonalBaseChangeMap_negOne
+#print axioms FourierMukai.CompleteIntersection.conormalConnectingHom_comp_map
+#print axioms FourierMukai.CompleteIntersection.conormalConnectingHom_comp_squareMap
+#print axioms FourierMukai.CompleteIntersection.hypersurfaceResolution
+#print axioms FourierMukai.CompleteIntersection.isGE_diagonalBaseChange
+#print axioms Algebra.Extension.equivCotangent
+#print axioms FourierMukai.CompleteIntersection.diagonalBaseChangeRestrictIso
+#print axioms FourierMukai.CompleteIntersection.exact_torOne_kerTensorToRing
+#print axioms FourierMukai.CompleteIntersection.hypersurfaceTriangle_distinguished
+#print axioms FourierMukai.CompleteIntersection.hypersurfaceTriangle_mor₃
+#print axioms FourierMukai.CompleteIntersection.hypersurfaceTensorTriangle_distinguished
+#print axioms FourierMukai.CompleteIntersection.hypersurfaceTensorTriangle_mor₃
+#print axioms CochainComplex.DerivedExtensionScalars.extensionIsoOfKFlat_hom_comp_counit
+#print axioms FourierMukai.CompleteIntersection.bimoduleTensorComplexIso_hom_naturality
+#print axioms FourierMukai.CompleteIntersection.bimoduleTensorComplexIso_hom_comp_diagonal
+#print axioms CochainComplex.ExtendScalars.tensorOverIsoRestrictTensor
+#print axioms FourierMukai.CompleteIntersection.isIso_bimoduleTensorToRightTensor_app_app
+#print axioms CategoryTheory.ProjectiveResolution.homologyMap_mapAugmentation
+#print axioms FourierMukai.CompleteIntersection.hypersurfaceTriangle_mor₂
+#print axioms CochainComplex.ExtendScalars.extendScalarsMonoidalIso_inv_f_mk
+#print axioms CochainComplex.ExtendScalars.extendRestrictTensorIso_hom_naturality
+#print axioms CochainComplex.ExtendScalars.extendRestrictTensorIso_hom_f_mk
+#print axioms CochainComplex.ExtendScalars.isIso_restrictTensorTranspose_single
+#print axioms CochainComplex.ExtendScalars.quasiIso_restrictTensorMap
+#print axioms CochainComplex.ExtendScalars.kFlat_restrictTensor
+#print axioms FourierMukai.CompleteIntersection.kFlat_extensionBarTensor
+#print axioms FourierMukai.CompleteIntersection.quasiIso_extensionBarTensorAugmentation
+#print axioms FourierMukai.CompleteIntersection.homEquiv_symm_extensionBarTensorAugmentation
+#print axioms CochainComplex.ExtendScalars.derivedExtendRestrictTensorIso
+#print axioms CochainComplex.ExtendScalars.derivedExtendRestrictTensorIso_comparison
+#print axioms FourierMukai.CompleteIntersection.selfTensorAssocIso
+#print axioms FourierMukai.CompleteIntersection.diagonalBaseChangeTensorIso
+#print axioms FourierMukai.CompleteIntersection.exists_iso_diagonalBaseChange_tensor
+#print axioms FourierMukai.CompleteIntersection.exists_distinguished_counit
+#print axioms FourierMukai.CompleteIntersection.exact_diagonalExtSMul_shiftedHomMap
+#print axioms CochainComplex.ExtendScalars.restrictTensor_hom_ext
+#print axioms CochainComplex.ExtendScalars.restrictTensorChangeNatIso
+#print axioms CochainComplex.ExtendScalars.restrictTensorAssocNatIso
+#print axioms CochainComplex.ExtendScalars.isIso_derivedRestrictTensorComparison_app_app
+#print axioms CochainComplex.ExtendScalars.isIso_derivedBimoduleCompComparison_app_app
+#print axioms CochainComplex.ExtendScalars.derivedRestrictTensorAssocIso
+#print axioms CochainComplex.ExtendScalars.derivedRestrictTensorAssocIso_comparison
+#print axioms CochainComplex.DerivedExtensionScalars.isIso_extendScalarsComparison_app
+#print axioms FourierMukai.CompleteIntersection.isPushout_tripleTensor
+#print axioms CochainComplex.ExtendScalars.restrictTensorLeftActionIso_hom_f_mk
+#print axioms CochainComplex.ExtendScalars.instCommShiftDerivedRestrictTensorToComplex
+#print axioms CochainComplex.ExtendScalars.instCommShiftDerivedRestrictTensorAssocIsoLeftHom
+#print axioms FourierMukai.CompleteIntersection.bimoduleCompositionComplexIso
+#print axioms FourierMukai.CompleteIntersection.algebraTensorAssocIso
+#print axioms FourierMukai.CompleteIntersection.instCommShiftAlgebraTensorAssocIsoLeftHom
+#print axioms FourierMukai.CompleteIntersection.bimoduleTensorAssocIso
+#print axioms CochainComplex.ExtendScalars.restrictTensorAssocIso_hom_comp_unit
+#print axioms CochainComplex.ExtendScalars.derivedRestrictTensorAssocIso_hom_comp_unit
+#print axioms FourierMukai.CompleteIntersection.bimoduleCompositionUnitIso
+#print axioms FourierMukai.CompleteIntersection.algebraTensorAssocIso_hom_comp_unit
+#print axioms CochainComplex.ExtendScalars.extendRetractComplexIso_hom_f_mk
+#print axioms CochainComplex.DerivedExtensionScalars.instCommShiftRestrictAdjunction
+#print axioms FourierMukai.CompleteIntersection.isPushout_tensorSquareMap
+#print axioms FourierMukai.CompleteIntersection.instIsIsoDiagonalExtendHom
+#print axioms CochainComplex.ExtendScalars.derivedBimoduleCompExtendIso_hom_app_comp_comparison
+#print axioms FourierMukai.CompleteIntersection.leftTensorIso
+#print axioms FourierMukai.CompleteIntersection.rightTensorIso
+#print axioms FourierMukai.CompleteIntersection.bimoduleExtendIsoTwoSidedTensor
+#print axioms FourierMukai.CompleteIntersection.instIsIsoTwoSidedLocalizationDiagonalShift
+#print axioms CochainComplex.KFlatBifunctor.commShift_of_comp_eq_of_kFlat
+#print axioms CochainComplex.ExtendScalars.instCommShiftDerivedExtendRestrictTensorIsoHom
+#print axioms CochainComplex.ExtendScalars.instCommShiftDerivedRestrictTensorChangeRightIsoHom
+#print axioms StacksDraft.DerivedExtensionScalarsComp.instCommShiftDerivedExtensionScalarsCompIsoHom
+#print axioms CochainComplex.DerivedExtensionScalars.isIso_unit_app_retractComplex
+#print axioms FourierMukai.CompleteIntersection.twoSidedAssociator
+#print axioms FourierMukai.CompleteIntersection.instCommShiftTwoSidedLocalization
+#print axioms FourierMukai.CompleteIntersection.localizedMorphism_eq
+#print axioms FourierMukai.CompleteIntersection.extendScalars_map_diagonalOperator_localizedMorphism
+#print axioms CochainComplex.ExtendScalars.instCommShiftRestrictTensorChangeNatIsoHom
+#print axioms DerivedCategory.liftNatIso
+#print axioms FourierMukai.CompleteIntersection.bimoduleTensorComplexNatIso
+#print axioms FourierMukai.CompleteIntersection.bimoduleTensorChangeIso
+#print axioms FourierMukai.CompleteIntersection.bimoduleTensorUnit_eq_unit
+#print axioms FourierMukai.CompleteIntersection.map_diagonalOperator_comp_commShiftIso
+#print axioms FourierMukai.CompleteIntersection.map_diagonalExtOperator_conormalExtClass
+#print axioms IsRegularRing.exists_forall_hasProjectiveDimensionLE
+#print axioms StacksDraft.Perfect.isPerfect_of_isRegularRing
+#print axioms StacksDraft.Perfect.finite_directSum_hom_of_isRegularRing
+#print axioms DerivedCategory.isIso_homologyFunctor_map_truncLEι_app
+#print axioms DerivedCategory.twoStepTriangle_distinguished
+#print axioms DerivedCategory.homologyTruncGEIso_inv_naturality
+#print axioms DerivedCategory.twoStepConnectingHom_naturality
+#print axioms FourierMukai.CompleteIntersection.conormalExtClass_comp_map
+#print axioms Algebra.Extension.conormalBasis_coord_conormalClass
+#print axioms DerivedCategory.derivedCategoryBBounded_restrictScalars
+#print axioms FourierMukai.CompleteIntersection.exists_finset_span_ext_eq_top
+#print axioms FourierMukai.CompleteIntersection.exists_finite_mvPolynomial_ext
+#print axioms FourierMukai.CompleteIntersection.gradedSMul_extModuleOfClasses
+#print axioms FourierMukai.CompleteIntersection.exists_exact_diagonalExtSMul_quotientXSq
+#print axioms FourierMukai.CompleteIntersection.exists_finite_mvPolynomial_ext_quotientXSq
+#print axioms FourierMukai.CompleteIntersection.exists_map_diagonalExtOperator_eq_twoVariables
+#print axioms FourierMukai.CompleteIntersection.exists_finset_span_ext_eq_top_twoVariables
+#print axioms FourierMukai.CompleteIntersection.exists_kFlat_bimoduleTensorUnit_comp_map
+#print axioms FourierMukai.CompleteIntersection.bimoduleTensorChangeIso_hom_app_comp_commShiftIso
+#print axioms CategoryTheory.Functor.mapDerivedCategory_map_eq_zero_of_projective
+#print axioms FourierMukai.CompleteIntersection.restrictScalars_map_conormalConnectingHom
+#print axioms FourierMukai.CompleteIntersection.exists_section_conormalTruncationTriangle
+#print axioms FourierMukai.CompleteIntersection.diagonalBaseChangeHomologyIsoTor_hom_tmul_smul
+#print axioms StacksDraft.Perfect.exists_hasProjectiveDimensionLT_of_isPerfectModule
+#print axioms FourierMukai.CompleteIntersection.isPerfect_diagonal_of_conormalConnectingHom_eq_zero
+#print axioms FourierMukai.CompleteIntersection.conormalConnectingHom_quotientXSq_ne_zero
+#print axioms CategoryTheory.Functor.exists_section_twoStepTriangle_of_iso_mapDerivedCategory
+#print axioms FourierMukai.CompleteIntersection.not_essImage_diagonalBaseChangeTruncGE_quotientXSq
+#print axioms CategoryTheory.Functor.twoStepConnectingHom_naturality
+#print axioms CategoryTheory.Functor.homologyFunctor_map_extendToMapDerivedCategory
+#print axioms DerivedCategory.instCommShiftBifunctorTransportIsoHom
+#print axioms DerivedCategory.bifunctorTransportIso_naturality
+#print axioms DerivedCategory.commShift_bifunctorTransportRight
+#print axioms DerivedCategory.instCommShiftRightDerivedSquareIsoHom
 
 -- adjoints of the inclusion of the kernel of an exact functor
 #print axioms CategoryTheory.Adjunction.isLeftAdjoint_of_essImage_eq_kernel
 #print axioms CategoryTheory.Adjunction.isLeftAdjoint_of_essImage_eq_kernel_of_adjunction
--- `FourierMukai/WeakApproximability/Affine/FiniteKoszul.lean`
-#print axioms RelativeWeakApprox.Affine.exists_koszulList_factorization
-#print axioms RelativeWeakApprox.Affine.koszulListData
-#print axioms RelativeWeakApprox.Affine.scalarConeData_obj_supportedIdeal
--- `FourierMukai/WeakApproximability/Affine/Koszul.lean`
-#print axioms RelativeWeakApprox.Affine.isSupported_koszulConeData_obj
-#print axioms RelativeWeakApprox.Affine.koszulConeData_obj_mem_le_zero
-#print axioms RelativeWeakApprox.Affine.extendScalars_map_regularMultiplication
-#print axioms RelativeWeakApprox.Affine.isIso_mapDerivedCategory_derivedMultiplication
-#print axioms RelativeWeakApprox.Affine.isIso_smul_id_of_isUnit
-#print axioms RelativeWeakApprox.Affine.supportedGenerator_mem_le_zero
-#print axioms RelativeWeakApprox.Affine.perf_supportedGenerator_obj
--- `FourierMukai/WeakApproximability/Affine/KoszulGeneration.lean`
-#print axioms RelativeWeakApprox.Affine.coprod_of_isScalarCone_pow
+-- `FourierMukai/ForStacks/RingTheory/Koszul/DerivedKoszul.lean`
+#print axioms Stacks.Koszul.Truncation.isIPowerTorsion_homology_derivedKoszul
+#print axioms Stacks.Koszul.Truncation.derivedKoszul_pow_mem
+-- `FourierMukai/ForStacks/Algebra/Homology/StupidTruncation.lean`
+#print axioms CochainComplex.isColimitStupidTruncCocone
+#print axioms IsLocalRing.not_hasProjectiveDimensionLT_of_range_le_smul_top
+#print axioms Module.Basis.not_hasProjectiveDimensionLT_quotient_span_singleton
+#print axioms FourierMukai.CompleteIntersection.diagonalBaseChangeIsoDouble
+#print axioms FourierMukai.CompleteIntersection.diagonalBaseChangeQuotientXSqIso
 -- `FourierMukai/WeakApproximability/Affine/ModuleDerivedCategory.lean`
-#print axioms RelativeWeakApprox.Affine.ringObjectEquivIso
--- `FourierMukai/WeakApproximability/Affine/StandardAisleGeneration.lean`
-#print axioms RelativeWeakApprox.coprod_shiftTail_le
+#print axioms RelativeWeakApprox.Affine.exists_isLE_and_hom_eq_zero_of_isPerfect
+#print axioms RelativeWeakApprox.Affine.isCompactAb_of_isPerfect
 -- `FourierMukai/WeakApproximability/Affine/SupportedApproximation.lean`
-#print axioms RelativeWeakApprox.Affine.koszulConeData_pow_mem_triangEnvelope
-#print axioms RelativeWeakApprox.Affine.derivedMultiplication_comp
-#print axioms RelativeWeakApprox.Affine.isCompactAb_supportedGenerator
-#print axioms RelativeWeakApprox.Affine.isPaperGenerator_supportedGenerator
-#print axioms RelativeWeakApprox.Affine.koszulConeData_pow_mem_coprod_interval
-#print axioms RelativeWeakApprox.Affine.derivedCoproductSingleFreeIso
-#print axioms RelativeWeakApprox.Affine.derivedCoproductSingleFreeIso_injection
-#print axioms RelativeWeakApprox.Affine.derivedFreeCoproductData
-#print axioms RelativeWeakApprox.Affine.idealSupportedH0Cover_supportedGenerator
-#print axioms RelativeWeakApprox.Affine.shiftInterval_inverseImage
-#print axioms RelativeWeakApprox.Affine.supported_coprod_preimage_of_ambient
+#print axioms RelativeWeakApprox.Affine.isCompactAb_supportedKoszul
+#print axioms RelativeWeakApprox.Affine.isPaperGenerator_supportedKoszul
+#print axioms RelativeWeakApprox.Affine.exists_supportedKoszul_mem_le_and_hom_eq_zero
+#print axioms RelativeWeakApprox.Affine.exists_derivedKoszul_pow_factorization
+#print axioms RelativeWeakApprox.Affine.exists_factorization_sigmaDesc
+#print axioms RelativeWeakApprox.Affine.exists_h0_epi_supportedKoszul
+#print axioms RelativeWeakApprox.Affine.exists_paperWeakApproximationData_supportedKoszul
 -- `FourierMukai/WeakApproximability/Affine/SupportedTStructure.lean`
-#print axioms RelativeWeakApprox.Affine.cone_mem_standard_le_neg_one_of_epi
-#print axioms RelativeWeakApprox.Affine.exists_factor_through_triangle_obj₃
 #print axioms RelativeWeakApprox.Affine.exists_supported_triangle_of_h0_epi
 #print axioms RelativeWeakApprox.Affine.powerTorsionStandardTStructure
+-- `FourierMukai/WeakApproximability/CoprodOfComplexes.lean`
+#print axioms RelativeWeakApprox.coprod_Q_stupidTrunc
+#print axioms RelativeWeakApprox.coprod_Q_coproductComplex
+#print axioms RelativeWeakApprox.coprod_Q_pt_of_telescope
+#print axioms RelativeWeakApprox.coprod_Q_obj_projective_of_isStrictlyLE_zero
+-- `FourierMukai/WeakApproximability/CoreflectiveSubcategory.lean`
+#print axioms RelativeWeakApprox.coprod_le_of_coreflective
+#print axioms RelativeWeakApprox.coprod_inverseImage_ι
+#print axioms RelativeWeakApprox.inverseImage_ι_shiftInterval
+#print axioms RelativeWeakApprox.homZeroLeft_shift_obj
 -- `FourierMukai/WeakApproximability/Affine/SupportedWeakApproximability.lean`
-#print axioms RelativeWeakApprox.Affine.idealSupportedH0Cover_koszulListData
-#print axioms RelativeWeakApprox.Affine.isCompactAb_koszulListData_unitExponents
-#print axioms RelativeWeakApprox.Affine.isZero_idealSupported_of_ambient_detection
-#print axioms RelativeWeakApprox.Affine.principalSupportedPaperData
+#print axioms RelativeWeakApprox.Affine.exists_paperWeakApproximationData_of_fg
 #print axioms RelativeWeakApprox.Affine.satisfiesPaperWA_principalSupported
+-- a cohomologically bounded below object lies in D^+
+-- (`FourierMukai/ForStacks/Algebra/Homology/DerivedCategory/BoundedBelow.lean`):
+#print axioms DerivedCategoryB.plus_of_isBoundedBelow
+-- Depth and dimension of the local rings of an algebraic space ([Lan26k, 3.3, 3.4])
+#print axioms AlgebraicGeometry.Space.localRingDepth
+#print axioms AlgebraicGeometry.Space.depth_stalk_eq_and_ringKrullDim_stalk_eq
+#print axioms AlgebraicGeometry.Space.localRingDepth_eq_of_chartPoint
+#print axioms AlgebraicGeometry.Space.localRingDepth_ne_top
+-- Lan26k Section 2 (`AlgebraicSpace/Dimension/`):
+#print axioms FourierMukai.AlgebraicSpace.isClosed_singleton_of_chartPoint
+#print axioms FourierMukai.AlgebraicSpace.isEquidimensional_yonedaSpace_iff
+#print axioms FourierMukai.AlgebraicSpace.isEquidimensional_iff_of_isDecentSpace
+#print axioms FourierMukai.AlgebraicSpace.topologicalKrullDim_le_dimension
+#print axioms FourierMukai.AlgebraicSpace.topologicalKrullDim_eq_dimension_of_surjective
+#print axioms FourierMukai.AlgebraicSpace.isClosed_and_ringKrullDim_stalk_eq_dimensionAtPoint
+#print axioms FourierMukai.AlgebraicSpace.exists_isClosedPt_and_ringKrullDim_stalk_eq
+#print axioms FourierMukai.AlgebraicSpace.isDecentSpace_and_isLocallyOfFiniteType
+-- Lan26k 6.1 to 6.4 (`AlgebraicSpace/CohenMacaulay/`):
+#print axioms FourierMukai.AlgebraicSpace.isCohenMacaulayAt_iff_of_chartPoint
+#print axioms FourierMukai.AlgebraicSpace.isCohenMacaulayAt_iff_hasPropertyAtPoint
+#print axioms FourierMukai.AlgebraicSpace.isOpen_isCohenMacaulayAt
+#print axioms FourierMukai.AlgebraicSpace.isCohenMacaulay_iff_forall_isClosedPt
+#print axioms FourierMukai.AlgebraicSpace.isGreatest_localRingDepth_dimension
+-- Lan26k Lemmas 6.13 and 6.14 (`AlgebraicSpace/CohenMacaulay/Equidimensional.lean`):
+#print axioms FourierMukai.AlgebraicSpace.dimension_eq_and_isEquidimensional
+#print axioms FourierMukai.AlgebraicSpace.isEquidimensional_of_isCohenMacaulay

@@ -4,7 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.CompleteIntersection.ExtensionBarResolution
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.Monoidal.ExtendScalars
+import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.Monoidal.ExtendScalarsBaseChange
+import FourierMukai.ForMathlib.CategoryTheory.Abelian.LeftDerived
 import Mathlib.CategoryTheory.Monoidal.Tor
 
 /-!
@@ -23,6 +24,11 @@ computing $\mathcal T_{R/A}$.
 
 * `FourierMukai.CompleteIntersection.extensionBarResolutionRestrict`: the resolution of `R` by
   projective `A`-modules.
+* `FourierMukai.CompleteIntersection.diagonalBaseChangeBarComplex`: the tensored bar complex.
+* `FourierMukai.CompleteIntersection.diagonalBaseChangeHomologyIsoBarComplex`: the cohomology of
+  $\mathcal T_{R/A}$ as the homology of the tensored bar complex.
+* `FourierMukai.CompleteIntersection.diagonalBaseChangeHomologyZeroIso`:
+  $H^0(\mathcal T_{R/A}) \cong R$, the diagonal bimodule.
 * `FourierMukai.CompleteIntersection.diagonalBaseChangeHomologyIsoTor`: the isomorphism
   $H^{-n}(\mathcal T_{R/A}) \cong \operatorname{Tor}^A_n(R, R)$ of `A`-modules.
 
@@ -121,7 +127,7 @@ omit [Module.Projective k P.Ring] [Module.Projective k R] in
 /-- For an `A ⊗[k] A`-module `X`, the `A`-modules `R ⊗[A] ((A ⊗[k] R) ⊗[A ⊗[k] A] X)` and
 `(R ⊗[k] R) ⊗[A ⊗[k] A] X` are isomorphic, naturally in `X`: tensoring over the left `A`-action
 with `R` is the base change of modules along the pushout square `A → A ⊗[k] R`, `R → R ⊗[k] R`
-(`ModuleCat.extendScalarsBaseChangeIso`). -/
+(`ModuleCat.extendScalarsTensorLeftIso`). -/
 def extendScalarsTensorLeftIso :
     extendScalars.{u, u, u} (extensionTensorRight P) ⋙
         restrictScalars.{u, u, u}
@@ -129,24 +135,12 @@ def extendScalarsTensorLeftIso :
         tensorLeft (ModuleCat.of P.Ring R) ≅
       extendScalars.{u, u, u} (extensionTensorMap P) ⋙
         restrictScalars.{u, u, u} (algebraMap P.Ring (R ⊗[k] R)) :=
-  Functor.isoWhiskerLeft (extendScalars.{u, u, u} (extensionTensorRight P))
-      (Functor.isoWhiskerLeft _ (tensorLeftIsoExtendRestrictScalars P.Ring R).symm ≪≫
-        (Functor.associator _ _ _).symm ≪≫
-        Functor.isoWhiskerRight (extendScalarsBaseChangeIso
-          (Algebra.TensorProduct.includeLeftRingHom : P.Ring →+* P.Ring ⊗[k] R)
-          (IsScalarTower.toAlgHom k P.Ring R).toRingHom (extensionTensorLeft P)
-          (Algebra.TensorProduct.includeLeftRingHom : R →+* R ⊗[k] R)
-          (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R)))
-          (restrictScalars.{u, u, u} (algebraMap P.Ring R)) ≪≫
-        Functor.associator _ _ _ ≪≫
-        Functor.isoWhiskerLeft _ (restrictScalarsComp'.{u} (algebraMap P.Ring R)
-          (Algebra.TensorProduct.includeLeftRingHom : R →+* R ⊗[k] R)
-          (algebraMap P.Ring (R ⊗[k] R)) Algebra.TensorProduct.algebraMap_def).symm) ≪≫
-    (Functor.associator _ _ _).symm ≪≫
-    Functor.isoWhiskerRight ((extendScalarsComp (extensionTensorRight P)
-        (extensionTensorLeft P)).symm ≪≫
-      eqToIso (congrArg extendScalars.{u, u, u} (extensionTensorLeft_comp_extensionTensorRight P)))
-      (restrictScalars.{u, u, u} (algebraMap P.Ring (R ⊗[k] R)))
+  ModuleCat.extendScalarsTensorLeftIso
+    (Algebra.TensorProduct.includeLeftRingHom : P.Ring →+* P.Ring ⊗[k] R) (extensionTensorLeft P)
+    (Algebra.TensorProduct.includeLeftRingHom : R →+* R ⊗[k] R) (extensionTensorRight P)
+    (extensionTensorLeft_comp_extensionTensorRight P)
+    (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
+    Algebra.TensorProduct.algebraMap_def
 
 omit [Module.Projective k P.Ring] [Module.Projective k R] in
 /-- The isomorphism `extendScalarsTensorLeftIso` sends `1 ⊗ (1 ⊗ x)` to `1 ⊗ x`. -/
@@ -157,39 +151,107 @@ lemma extendScalarsTensorLeftIso_hom_app_one_tmul (X : ModuleCat.{u} (P.Ring ⊗
         (restrictScalars.{u, u, u} (Algebra.TensorProduct.includeLeftRingHom :
           P.Ring →+* P.Ring ⊗[k] R)).obj ((extendScalars.{u, u, u}
             (extensionTensorRight P)).obj X))) =
-      ExtendScalars.mk (extensionTensorMap P) 1 x := by
-  have ha := tensorLeftIsoExtendRestrictScalars_inv_app_tmul P.Ring R
-    ((restrictScalars.{u, u, u} (Algebra.TensorProduct.includeLeftRingHom :
-      P.Ring →+* P.Ring ⊗[k] R)).obj ((extendScalars.{u, u, u} (extensionTensorRight P)).obj X))
-    1 (ExtendScalars.mk (extensionTensorRight P) 1 x)
-  have hb := extendScalarsBaseChangeIso_hom_app_mk
-    (Algebra.TensorProduct.includeLeftRingHom : P.Ring →+* P.Ring ⊗[k] R)
-    (IsScalarTower.toAlgHom k P.Ring R).toRingHom (extensionTensorLeft P)
-    (Algebra.TensorProduct.includeLeftRingHom : R →+* R ⊗[k] R)
+      ExtendScalars.mk (extensionTensorMap P) 1 x :=
+  hom_app_one_tmul_of_eq_extendScalarsTensorLeftIso
+    (Algebra.TensorProduct.includeLeftRingHom : P.Ring →+* P.Ring ⊗[k] R) (extensionTensorLeft P)
+    (Algebra.TensorProduct.includeLeftRingHom : R →+* R ⊗[k] R) (extensionTensorRight P)
+    (extensionTensorLeft_comp_extensionTensorRight P)
     (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
-    ((extendScalars.{u, u, u} (extensionTensorRight P)).obj X) 1
-    (ExtendScalars.mk (extensionTensorRight P) 1 x)
-  have hc := extendScalarsComp_inv_app_mk_one (extensionTensorRight P) (extensionTensorLeft P) X x
-  have hd := eqToHom_extendScalars_app_mk (extensionTensorLeft_comp_extensionTensorRight P) X 1 x
-  simp only [extendScalarsTensorLeftIso, Iso.trans_hom, Functor.isoWhiskerLeft_hom,
-    Functor.isoWhiskerRight_hom, Iso.symm_hom, NatTrans.comp_app, Functor.whiskerLeft_app,
-    Functor.whiskerRight_app, Functor.associator_inv_app, Category.id_comp, ModuleCat.hom_comp,
-    LinearMap.comp_apply, eqToIso.hom]
-  rw [ha]
-  exact (congrArg _ (hb.trans (congrArg (fun w ↦ ExtendScalars.mk (extensionTensorLeft P) w
-    (ExtendScalars.mk (extensionTensorRight P) 1 x)) (map_one _)))).trans
-      ((congrArg _ hc).trans hd)
+    Algebra.TensorProduct.algebraMap_def (extendScalarsTensorLeftIso P) rfl rfl rfl X x
+
+omit [Module.Projective k P.Ring] [Module.Projective k R] in
+/-- The two-sided bar resolution of `A` tensored with `R ⊗[k] R` over `A ⊗[k] A`: the chain
+complex of `R ⊗[k] R`-modules that computes $\mathcal T_{R/A}$, with `(R ⊗[k] R) ⊗[A ⊗[k] A] Bₙ` in
+degree `n` for the terms `Bₙ` of the bar resolution, in the role of
+$R \otimes_k A^{\otimes_k n} \otimes_k R$. -/
+def diagonalBaseChangeBarComplex : ChainComplex (ModuleCat.{u} (R ⊗[k] R)) ℕ :=
+  ((extendScalars.{u, u, u} (extensionTensorMap P)).mapHomologicalComplex _).obj
+    (barResolution (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring)
+      (B := P.Ring)).toRingHom (diagonalModule k P.Ring))
+
+omit [Module.Projective k P.Ring] [Module.Projective k R] in
+lemma diagonalBaseChangeBarComplex_d (i j : ℕ) :
+    (diagonalBaseChangeBarComplex P).d i j =
+      (extendScalars.{u, u, u} (extensionTensorMap P)).map
+        ((barResolution (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring)
+          (B := P.Ring)).toRingHom (diagonalModule k P.Ring)).d i j) :=
+  rfl
+
+/-- The isomorphism of complexes of `A`-modules between `R ⊗[A] Q`, for `Q` the bar resolution
+of `R`, and the two-sided bar resolution of `A` tensored with `R ⊗[k] R`. -/
+def tensorBarComplexIso :
+    (((tensoringLeft (ModuleCat.{u} P.Ring)).obj (ModuleCat.of P.Ring R)).mapHomologicalComplex
+        (ComplexShape.down ℕ)).obj (extensionBarResolutionRestrict P).complex ≅
+      ((restrictScalars.{u, u, u} (algebraMap P.Ring (R ⊗[k] R))).mapHomologicalComplex _).obj
+        (diagonalBaseChangeBarComplex P) :=
+  (NatIso.mapHomologicalComplex (extendScalarsTensorLeftIso P) (ComplexShape.down ℕ)).app
+    (diagonalBarResolution k P.Ring).complex
 
 /-- The cohomology of $\mathcal T_{R/A}$ in degree `-n` is the homology in degree `n` of the
-two-sided bar resolution of `A` tensored with `R ⊗[k] R` over `A ⊗[k] A`, by AxiomMath's
-`RingTheory.TorIndependence.singleDerivedExtensionIsoLeftDerivedOfResolution`. -/
+two-sided bar resolution of `A` tensored with `R ⊗[k] R` over `A ⊗[k] A`: the composite of
+`diagonalBaseChangeIsoBarComplex`, the homology of a complex in the derived category, and the
+identification of the homology of a chain complex with that of its extension to a cochain
+complex (AxiomMath's `HomologicalComplex.mapHomologicalComplexExtendIso` and Mathlib's
+`HomologicalComplex.extendHomologyIso`). -/
 def diagonalBaseChangeHomologyIsoBarComplex (n : ℕ) :
     (DerivedCategory.homologyFunctor _ (-(n : ℤ))).obj (diagonalBaseChange P) ≅
       (((extendScalars.{u, u, u} (extensionTensorMap P)).mapHomologicalComplex _).obj
         (diagonalBarResolution k P.Ring).complex).homology n :=
-  singleDerivedExtensionIsoLeftDerivedOfResolution.{u, u + 1} (extensionTensorMap P)
-      (diagonalBarResolution k P.Ring) n ≪≫
-    (isoLeftDerivedObjHomology (extensionTensorMap P) (diagonalBarResolution k P.Ring) n).symm
+  (DerivedCategory.homologyFunctor _ (-(n : ℤ))).mapIso (diagonalBaseChangeIsoBarComplex P) ≪≫
+    (DerivedCategory.homologyFunctorFactors _ (-(n : ℤ))).app _ ≪≫
+    HomologicalComplex.homologyMapIso
+      (HomologicalComplex.mapHomologicalComplexExtendIso
+        (extendScalars.{u, u, u} (extensionTensorMap P))
+        (diagonalBarResolution k P.Ring).complex ComplexShape.embeddingDownNat).symm
+      (-(n : ℤ)) ≪≫
+    HomologicalComplex.extendHomologyIso _ ComplexShape.embeddingDownNat (embeddingDownNat_f n)
+
+omit [Module.Projective k R] in
+lemma diagonalBaseChangeHomologyIsoBarComplex_hom (n : ℕ) :
+    (diagonalBaseChangeHomologyIsoBarComplex P n).hom =
+      (DerivedCategory.homologyFunctor _ (-(n : ℤ))).map (diagonalBaseChangeIsoBarComplex P).hom ≫
+        (DerivedCategory.homologyFunctorFactors _ (-(n : ℤ))).hom.app _ ≫
+        HomologicalComplex.homologyMap
+          (HomologicalComplex.mapHomologicalComplexExtendIso
+            (extendScalars.{u, u, u} (extensionTensorMap P))
+            (diagonalBarResolution k P.Ring).complex ComplexShape.embeddingDownNat).inv
+          (-(n : ℤ)) ≫
+        (HomologicalComplex.extendHomologyIso _ ComplexShape.embeddingDownNat
+          (embeddingDownNat_f n)).hom :=
+  rfl
+
+/-- **Remark 4.3** (`rmk:bar_notation`), degree zero: multiplication induces an isomorphism
+$H^0(\mathcal T_{R/A}) \cong R$ of `R ⊗[k] R`-modules, where `R` is the diagonal bimodule.
+
+Source statement: "In degree zero, multiplication induces an isomorphism
+$H^0(\mathcal{T}_{R/A}) \cong R\otimes_A R \cong R$ of $R\otimes_k R$-modules where $R$ has its
+diagonal bimodule structure."
+
+Here `k` is a commutative ring and `A` is projective over `k`, which holds over a field.  The
+isomorphism is the composite of `diagonalBaseChangeHomologyIsoBarComplex` in degree `0`, the
+augmentation of the tensored bar complex and the isomorphism
+`(R ⊗[k] R) ⊗[A ⊗[k] A] A ≅ R`, `x ⊗ a ↦ x • a`. -/
+@[paper Lan26l "rmk:bar_notation" "(degree zero)"]
+def diagonalBaseChangeHomologyZeroIso :
+    (DerivedCategory.homologyFunctor _ 0).obj (diagonalBaseChange P) ≅ diagonalModule k R :=
+  haveI : Limits.PreservesFiniteColimits (extendScalars.{u, u, u} (extensionTensorMap P)) :=
+    haveI : Limits.PreservesColimitsOfSize.{0, 0}
+        (extendScalars.{u, u, u} (extensionTensorMap P)) :=
+      (extendRestrictScalarsAdj.{u, u, u} (extensionTensorMap P)).leftAdjoint_preservesColimits
+    Limits.PreservesColimitsOfSize.preservesFiniteColimits _
+  diagonalBaseChangeHomologyIsoBarComplex P 0 ≪≫
+    asIso ((diagonalBarResolution k P.Ring).homologyZeroToObj
+      (extendScalars.{u, u, u} (extensionTensorMap P))) ≪≫
+    asIso (extendScalarsDiagonalModuleHom P)
+
+omit [Module.Projective k R] in
+lemma diagonalBaseChangeHomologyZeroIso_hom :
+    (diagonalBaseChangeHomologyZeroIso P).hom =
+      (diagonalBaseChangeHomologyIsoBarComplex P 0).hom ≫
+        (diagonalBarResolution k P.Ring).homologyZeroToObj
+          (extendScalars.{u, u, u} (extensionTensorMap P)) ≫
+        extendScalarsDiagonalModuleHom P :=
+  rfl
 
 /-- For an extension `A → R` of `k`-algebras with `A` and `R` projective over `k`, the
 cohomology of $\mathcal T_{R/A}$ in degree `-n`, as an `A`-module through the first factor, is
@@ -202,14 +264,8 @@ def diagonalBaseChangeHomologyIsoTor (n : ℕ) :
       ((Tor (ModuleCat.{u} P.Ring) n).obj (ModuleCat.of P.Ring R)).obj (ModuleCat.of P.Ring R) :=
   (restrictScalars.{u, u, u} (algebraMap P.Ring (R ⊗[k] R))).mapIso
       (diagonalBaseChangeHomologyIsoBarComplex P n) ≪≫
-    (((((extendScalars.{u, u, u} (extensionTensorMap P)).mapHomologicalComplex _).obj
-      (diagonalBarResolution k P.Ring).complex).sc n).mapHomologyIso
-        (restrictScalars.{u, u, u} (algebraMap P.Ring (R ⊗[k] R)))).symm ≪≫
-    (HomologicalComplex.homologyMapIso ((NatIso.mapHomologicalComplex
-      (extendScalarsTensorLeftIso P) (ComplexShape.down ℕ)).app
-        (diagonalBarResolution k P.Ring).complex) n).symm ≪≫
-    ((extensionBarResolutionRestrict P).isoLeftDerivedObj
-      (tensorLeft (ModuleCat.of P.Ring R)) n).symm ≪≫
-    ((tensorLeft (ModuleCat.of P.Ring R)).leftDerived n).mapIso (extensionModuleRestrictIso P)
+    (extensionBarResolutionRestrict P).mapHomologyIsoLeftDerivedObj (tensorBarComplexIso P) n ≪≫
+    ((Tor (ModuleCat.{u} P.Ring) n).obj (ModuleCat.of P.Ring R)).mapIso
+      (extensionModuleRestrictIso P)
 
 end FourierMukai.CompleteIntersection

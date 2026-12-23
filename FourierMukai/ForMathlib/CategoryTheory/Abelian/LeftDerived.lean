@@ -17,6 +17,8 @@ from the homology and proves that it is natural in the functor `F`.
 ## Main definitions
 
 * `CategoryTheory.ProjectiveResolution.homologyZeroToObj`: the morphism `H₀(F P) ⟶ F X`.
+* `CategoryTheory.ProjectiveResolution.mapHomologyIsoLeftDerivedObj`: for an isomorphism of
+  complexes `T P ≅ F K` with `F` exact, the isomorphism `F (Hₙ K) ≅ (Lₙ T) X`.
 
 ## Main results
 
@@ -25,6 +27,9 @@ from the homology and proves that it is natural in the functor `F`.
 * `CategoryTheory.ProjectiveResolution.homologyMap_comp_homologyZeroToObj`: naturality in `F`.
 * `CategoryTheory.ProjectiveResolution.homologyZeroToObj_moduleCatHomologyClass`: for a functor
   to modules, its value on the class of an element.
+* `CategoryTheory.ProjectiveResolution.map_homologyMap_comp_mapHomologyIsoLeftDerivedObj_hom`,
+  `CategoryTheory.ProjectiveResolution.map_homologyMap_comp_mapHomologyIsoLeftDerivedObj_of_lift`:
+  compatibility with endomorphisms of `T` and of `X`.
 -/
 
 open CategoryTheory Category Limits
@@ -70,6 +75,89 @@ lemma homologyMap_comp_homologyZeroToObj {G : C ⥤ D} [G.Additive] (α : F ⟶ 
       P.homologyZeroToObj G = P.homologyZeroToObj F ≫ α.app X :=
   (HomologicalComplex.homologyι_naturality_assoc ..).trans
     ((congrArg (_ ≫ ·) (P.opcyclesMap_comp_fromLeftDerivedZero' F α)).trans (assoc _ _ _).symm)
+
+/-- An endomorphism of a projective resolution `P` of `X` lifting `g : X ⟶ X` is sent by an exact
+functor `F` preserving projective objects to a lift of `F g`. -/
+lemma mapHomologicalComplex_map_f_zero_comp_π (P : ProjectiveResolution X)
+    (F : C ⥤ D) [F.Additive] [F.PreservesProjectiveObjects] [PreservesFiniteLimits F]
+    [PreservesFiniteColimits F] {φ : P.complex ⟶ P.complex} {g : X ⟶ X}
+    (h : φ.f 0 ≫ P.π.f 0 = P.π.f 0 ≫ g) :
+    ((F.mapHomologicalComplex _).map φ).f 0 ≫ (F.mapProjectiveResolution P).π.f 0 =
+      (F.mapProjectiveResolution P).π.f 0 ≫ F.map g := by
+  have : (F.mapProjectiveResolution P).π.f 0 = F.map (P.π.f 0) := by
+    simp [Functor.mapProjectiveResolution]
+  rw [this]
+  exact (F.map_comp _ _).symm.trans ((congrArg F.map h).trans (F.map_comp _ _))
+
+section HomologyIso
+
+variable {C D B : Type*} [Category* C] [Category* D] [Category* B] [Abelian C] [Abelian D]
+  [Abelian B] [HasProjectiveResolutions C] {X : C} (P : ProjectiveResolution X) {T : C ⥤ D}
+  [T.Additive] {F : B ⥤ D} [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F]
+  {K : ChainComplex B ℕ}
+  (e : (T.mapHomologicalComplex _).obj P.complex ≅ (F.mapHomologicalComplex _).obj K)
+
+/-- Let `P` be a projective resolution of `X`, let `T` be an additive functor and `F` an exact
+functor.  An isomorphism between the complexes `T P` and `F K` induces an isomorphism between
+`F (Hₙ K)` and the value at `X` of the `n`-th left derived functor of `T`. -/
+noncomputable def mapHomologyIsoLeftDerivedObj (n : ℕ) :
+    F.obj (K.homology n) ≅ (T.leftDerived n).obj X :=
+  ((K.sc n).mapHomologyIso F).symm ≪≫ (HomologicalComplex.homologyMapIso e n).symm ≪≫
+    (P.isoLeftDerivedObj T n).symm
+
+variable {e}
+
+/-- The diagram chase in the proof of
+`map_homologyMap_comp_mapHomologyIsoLeftDerivedObj_hom_of_comp`. -/
+private lemma mapHomologyIsoLeftDerivedObj_diagram {𝒟 : Type*} [Category* 𝒟] {A₁ A₂ A₃ A₄ : 𝒟}
+    (a : A₁ ⟶ A₁) (m : A₁ ⟶ A₂) (c : A₂ ⟶ A₂) (i : A₂ ⟶ A₃) (b : A₃ ⟶ A₃) (d : A₃ ⟶ A₄)
+    (f : A₄ ⟶ A₄) (w₁ : a ≫ m = m ≫ c) (w₂ : c ≫ i = i ≫ b) (w₃ : b ≫ d = d ≫ f) :
+    a ≫ m ≫ i ≫ d = (m ≫ i ≫ d) ≫ f := by
+  simp only [assoc, ← w₃, reassoc_of% w₁, reassoc_of% w₂]
+
+/-- The isomorphism `mapHomologyIsoLeftDerivedObj` is compatible with an endomorphism `φ` of `K` and
+an endomorphism `f` of the left derived functor at `X` which both correspond to an endomorphism `ψ`
+of `T P`. -/
+lemma map_homologyMap_comp_mapHomologyIsoLeftDerivedObj_hom_of_comp {φ : K ⟶ K} {n : ℕ}
+    {ψ : (T.mapHomologicalComplex _).obj P.complex ⟶ (T.mapHomologicalComplex _).obj P.complex}
+    (h : ψ ≫ e.hom = e.hom ≫ (F.mapHomologicalComplex _).map φ)
+    {f : (T.leftDerived n).obj X ⟶ (T.leftDerived n).obj X}
+    (hf : HomologicalComplex.homologyMap ψ n ≫ (P.isoLeftDerivedObj T n).inv =
+      (P.isoLeftDerivedObj T n).inv ≫ f) :
+    F.map (HomologicalComplex.homologyMap φ n) ≫ (P.mapHomologyIsoLeftDerivedObj e n).hom =
+      (P.mapHomologyIsoLeftDerivedObj e n).hom ≫ f := by
+  have h₁ := ShortComplex.mapHomologyIso_inv_naturality
+    ((HomologicalComplex.shortComplexFunctor B _ n).map φ) F
+  have h₂ : (F.mapHomologicalComplex _).map φ ≫ e.inv = e.inv ≫ ψ := by
+    rw [Iso.comp_inv_eq, assoc, h, e.inv_hom_id_assoc]
+  have h₃ : HomologicalComplex.homologyMap ((F.mapHomologicalComplex _).map φ) n ≫
+      HomologicalComplex.homologyMap e.inv n =
+        HomologicalComplex.homologyMap e.inv n ≫ HomologicalComplex.homologyMap ψ n := by
+    rw [← HomologicalComplex.homologyMap_comp, h₂, HomologicalComplex.homologyMap_comp]
+  exact mapHomologyIsoLeftDerivedObj_diagram _ _ _ _ _ _ _ h₁ h₃ hf
+
+/-- The isomorphism `mapHomologyIsoLeftDerivedObj` is compatible with an endomorphism of `T` and an
+endomorphism of `K` which correspond to each other. -/
+lemma map_homologyMap_comp_mapHomologyIsoLeftDerivedObj_hom {φ : K ⟶ K} (α : T ⟶ T)
+    (h : (NatTrans.mapHomologicalComplex α _).app P.complex ≫ e.hom =
+      e.hom ≫ (F.mapHomologicalComplex _).map φ) (n : ℕ) :
+    F.map (HomologicalComplex.homologyMap φ n) ≫ (P.mapHomologyIsoLeftDerivedObj e n).hom =
+      (P.mapHomologyIsoLeftDerivedObj e n).hom ≫ (NatTrans.leftDerived α n).app X :=
+  P.map_homologyMap_comp_mapHomologyIsoLeftDerivedObj_hom_of_comp h
+    ((Iso.inv_hom_id_assoc _ _).symm.trans (congrArg (_ ≫ ·) (P.leftDerived_app_eq α n)).symm)
+
+/-- The isomorphism `mapHomologyIsoLeftDerivedObj` is compatible with an endomorphism of `X`, lifted
+to the resolution, and an endomorphism of `K` which correspond to each other. -/
+lemma map_homologyMap_comp_mapHomologyIsoLeftDerivedObj_of_lift {φ : K ⟶ K} (f : X ⟶ X)
+    (χ : P.complex ⟶ P.complex) (hχ : χ.f 0 ≫ P.π.f 0 = P.π.f 0 ≫ f)
+    (h : (T.mapHomologicalComplex _).map χ ≫ e.hom = e.hom ≫ (F.mapHomologicalComplex _).map φ)
+    (n : ℕ) :
+    F.map (HomologicalComplex.homologyMap φ n) ≫ (P.mapHomologyIsoLeftDerivedObj e n).hom =
+      (P.mapHomologyIsoLeftDerivedObj e n).hom ≫ (T.leftDerived n).map f :=
+  P.map_homologyMap_comp_mapHomologyIsoLeftDerivedObj_hom_of_comp h
+    (isoLeftDerivedObj_inv_naturality f P P χ hχ T n).symm
+
+end HomologyIso
 
 end CategoryTheory.ProjectiveResolution
 

@@ -7,7 +7,7 @@ import FourierMukai.Reflexivity.DplusCoh
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 
 /-!
-# GL26 Lemma 8.5 (`lem:involution_for_f_perfect`), with Lemma 5.7 as a premise
+# GL26 Lemma 8.5 (`lem:involution_for_f_perfect`), for the derived sheaf Hom
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §8,
 **Lemma 8.5** (`lem:involution_for_f_perfect`): let `f : Y ⟶ X` be a proper morphism of
@@ -49,9 +49,9 @@ invertible; under Lemma 2.11 it corresponds to the canonical morphism of `D(Y)`
 * `𝒪_X` is `QuasiPerfectRest.structureQcObj X` (`𝒪_X[0]` in `D_qc(X)`).
 * `D^+_coh` is `Coherence.DplusCoh`.
 
-## Assumptions
+## Results used
 
-The premise above; tagged AxiomMath inputs otherwise (those of Lemmas 2.11, 2.22, 5.3, 5.16, of
+The results named above, and tagged AxiomMath theorems (those of Lemmas 2.11, 2.22, 5.3, 5.16, of
 Stacks 0A8A and 0CR4, and `Stacks.SheafOfModules.isCoherentOnSite_of_iso`,
 `Stacks.SheafOfModules.isCoherentOnSite_zero`).
 -/
@@ -77,15 +77,22 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Lemma85
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
-  -- Lemma 5.3 (2)
-  (h0GFI : QuasiPerfect.Tag0GFIInput B S hS)
 
-include h0GFI in
 /-- **Lemma 8.5** (`lem:involution_for_f_perfect`).  Let `f : Y ⟶ X` be a proper morphism of
 Noetherian algebraic spaces, taken separated of finite presentation (`IsNoethSepFpHom`, which
 follows; module docstring, "Rendering"), and `f = p ∘ j` a Nagata compactification defining `f^!`.
 If `E` is an `f`-perfect pseudo-coherent complex on `Y`, then the canonical morphism
-`E ⟶ R𝓗om(R𝓗om(E, f^!𝒪_X), f^!𝒪_X)` is an isomorphism; in fact `E` is derived `f^!𝒪_X`-reflexive. -/
+`E ⟶ R𝓗om(R𝓗om(E, f^!𝒪_X), f^!𝒪_X)` is an isomorphism; in fact `E` is derived `f^!𝒪_X`-reflexive.
+Here `R𝓗om` is the derived sheaf Hom; the form with the internal Hom of `D_qc(Y)` is
+`SpacesVerified.Reflexive.isIso_qcReflexMap_upperShriek_of_isRelativelyPerfect`.
+
+Source statement: "Let $f\colon Y \to X$ be a proper morphism of Noetherian algebraic spaces.  If
+$E$ is an $f$-perfect pseudocoherent complex on $Y$, then there exists a canonical isomorphism
+$E \to \mathbf{R}\mathcal{H}om(\mathbf{R}\mathcal{H}om(E, f^! \mathcal{O}_{X}), f^!
+\mathcal{O}_{X})$.
+In fact, $E$ is derived $f^! \mathcal{O}_{X}$-reflexive." -/
+@[paper GL26
+  "lem:involution_for_f_perfect" "for f separated of finite presentation, with the sheaf Hom"]
 theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek
     {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom hZ f)
     (hfp : IsProperHom f) (c : Compactification f) {E : D B S hS Y}
@@ -113,7 +120,7 @@ theorem isIso_reflexMap_and_isDerivedReflexive_upperShriek
   have hωqc : DplusQc Y ωt.obj := ⟨hωt.1, fun n => (hωt.2 n).1⟩
   -- `R𝓗om(E, f^×𝒪_X) ∈ D^b_coh(Y)` (Lemma 5.3)
   have hDb : Dbqc Y (sheafHomObj E ωt.obj) :=
-    QuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc h0GFI f hf.isQcqsHom hX.1 hqp hpc
+    QuasiPerfect.dbqc_sheafHomObj_upperTimes_structureSheafQc f hf.isQcqsHom hX.1 hqp hpc
   have hDpc : IsPseudoCoherent Y (sheafHomObj E ωt.obj) :=
     SpacesVerified.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc f hf.isQcqsHom hX.1 hqp
       hpc hY hωt.2

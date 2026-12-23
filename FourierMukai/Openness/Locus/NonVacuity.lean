@@ -20,7 +20,8 @@ is satisfiable.
   `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`; for it both loci are all of `|S'|`
   (`isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd_nonVacuity`), so the loci are not empty for
   trivial reasons.
-* **Lemma 6.7** (`PerfectLocusIsOpenStatement`, a premise): its hypotheses hold for `E = 0` on every
+* **Lemma 6.7** (`Lemma67.isOpen_setOf_exists_represents_perf_pull`): its hypotheses hold for
+  `E = 0` on every
   Noetherian algebraic space, and then the set in its conclusion is all of `|X|`
   (`perfectFibreLocus_of_isZero`).
 * `openSubspace W hW`: every algebraic space has the open subset `W = |X|`
@@ -31,8 +32,6 @@ is satisfiable.
 * `QuasiPerfectRest.isQuasiPerfect_of_compactGenerator`: `E = 0` satisfies its hypothesis for
   every compact generator, `Rf_*(0 ⊗^L G) ≅ 0` being perfect.
 
-The statements `RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`,
-`PerfectLocusIsOpenStatement` are GL26 results proved in `FourierMukaiFull`.
 -/
 
 noncomputable section

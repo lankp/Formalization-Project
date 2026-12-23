@@ -52,11 +52,10 @@ development: `Trinatural.ofNatTrans`, `NatTrans.isIso_app_of_isColimit`, and the
 **Compactness and the size of the index type.**  `FactorsFinitely H c` says that every map from `H`
 to the point of a cofan `c` is a finite sum of maps through single legs, and
 `FactorsFinitelyOfSize.{w} H` that this holds for every colimit cofan indexed by `Type w`.  At the
-morphism universe `v` the condition `FactorsFinitelyOfSize.{v} H` is equivalent to `IsCompactAb H`
-(`factorsFinitelyOfSize_of_isCompactAb`, `isCompactAb_of_factorsFinitelyOfSize`), it is invariant
-under additive equivalences (`factorsFinitelyOfSize_of_equivalence`), and in a locally `w`-small
-category with `w`-small coproducts it passes from index types in `Type w` to index types in the
-morphism universe (`small_nonzeroSupport`, `factorsFinitelyOfSize_enlarge`).
+morphism universe `v` the condition `FactorsFinitelyOfSize.{v} H` implies `IsCompactAb H`
+(`isCompactAb_of_factorsFinitelyOfSize`), and in a locally `w`-small category with `w`-small
+coproducts it passes from index types in `Type w` to index types in the morphism universe
+(`small_nonzeroSupport`, `factorsFinitelyOfSize_enlarge`).
 -/
 
 @[expose] public section
@@ -619,7 +618,7 @@ namespace RelativeFM
 open CategoryTheory CategoryTheory.Limits
 open RelativeWeakApprox
 
-universe w v v' u u'
+universe w v u
 
 noncomputable section
 
@@ -641,28 +640,7 @@ def FactorsFinitely (H : C) {J : Type w} {X : J → C} (c : Cofan X) : Prop :=
 def FactorsFinitelyOfSize (H : C) : Prop :=
   ∀ (J : Type w) (X : J → C) (c : Cofan X), IsColimit c → FactorsFinitely H c
 
-/-- Compactness gives finite factorization through coproducts indexed in the
-Hom universe. -/
-theorem factorsFinitelyOfSize_of_isCompactAb (H : C) [IsCompactAb H] :
-    FactorsFinitelyOfSize.{v} H := by
-  classical
-  intro J X c hc q
-  have : PreservesColimitsOfShape (Discrete J) (abCoyoneda H) :=
-    preservesColimitsOfShape_of_natIso (abCoyonedaIsoPreadditive H).symm
-  let c' : Cofan (fun j => (abCoyoneda H).obj (X j)) :=
-    Cofan.mk ((abCoyoneda H).obj c.pt) (fun j => (abCoyoneda H).map (c.inj j))
-  have hc' : IsColimit c' :=
-    (Cofan.isColimitMapCoconeEquiv (abCoyoneda H) X c)
-      (isColimitOfPreserves (abCoyoneda H) hc)
-  obtain ⟨z, rfl⟩ := (bijective_abCofanSum_of_isColimit hc').2 q
-  induction z using DFinsupp.induction with
-  | h0 => simp [(AddSubgroup.closure (legMaps H c)).zero_mem]
-  | ha j x z _ _ ih =>
-    rw [map_add]
-    refine AddSubgroup.add_mem _ (AddSubgroup.subset_closure ?_) ih
-    exact ⟨j, x, by rw [abCofanSum_single]; rfl⟩
-
-/-- Conversely, finite factorization through all `Type v` coproducts gives
+/-- Finite factorization through all `Type v` coproducts gives
 compactness; injectivity of the comparison map is automatic (coproduct
 projections). -/
 theorem isCompactAb_of_factorsFinitelyOfSize (H : C) (h : FactorsFinitelyOfSize.{v} H) :
@@ -722,58 +700,6 @@ theorem isCompactAb_of_factorsFinitelyOfSize (H : C) (h : FactorsFinitelyOfSize.
   exact preservesColimitsOfShape_of_natIso (abCoyonedaIsoPreadditive H)
 
 end General
-
-section Transport
-
-variable {C : Type u} [Category.{v} C] [Preadditive C]
-
-/-- Finite factorization is invariant under isomorphism of the source. -/
-theorem factorsFinitely_of_iso {H H' : C} (e : H ≅ H') {J : Type w} {X : J → C}
-    {c : Cofan X} (h : FactorsFinitely H c) : FactorsFinitely H' c := by
-  intro q
-  let φ : (H ⟶ c.pt) →+ (H' ⟶ c.pt) :=
-    { toFun := fun p => e.inv ≫ p
-      map_zero' := comp_zero
-      map_add' := fun _ _ => Preadditive.comp_add _ _ _ _ _ _ }
-  have hq : q = φ (e.hom ≫ q) := by simp [φ]
-  rw [hq, ← AddSubgroup.mem_comap]
-  refine (AddSubgroup.closure_le _).2 ?_ (h (e.hom ≫ q))
-  rintro _ ⟨j, x, rfl⟩
-  refine AddSubgroup.subset_closure ⟨j, e.inv ≫ x, ?_⟩
-  simp [φ]
-
-variable {D : Type u'} [Category.{v'} D] [Preadditive D]
-
-/-- Finite factorization through coproducts of a fixed index size is reflected
-along an equivalence, even when the two categories have different Hom
-universes. -/
-theorem factorsFinitelyOfSize_of_equivalence (E : C ≌ D) [E.functor.Additive] (H : C) (H' : D)
-    (i : E.functor.obj H ≅ H') (h : FactorsFinitelyOfSize.{w} H') :
-    FactorsFinitelyOfSize.{w} H := by
-  intro J X c hc q
-  let F := E.functor
-  let d : Cofan (fun j => F.obj (X j)) := Cofan.mk (F.obj c.pt) (fun j => F.map (c.inj j))
-  have hd : IsColimit d :=
-    (Cofan.isColimitMapCoconeEquiv F X c) (isColimitOfPreserves F hc)
-  have hF : FactorsFinitely (F.obj H) d :=
-    factorsFinitely_of_iso i.symm (h J _ d hd)
-  let ψ : (F.obj H ⟶ F.obj c.pt) →+ (H ⟶ c.pt) :=
-    { toFun := fun p => F.preimage p
-      map_zero' := by
-        apply F.map_injective
-        simp
-      map_add' := fun a b => by
-        apply F.map_injective
-        simp }
-  have hq : q = ψ (F.map q) := by simp [ψ]
-  rw [hq, ← AddSubgroup.mem_comap]
-  refine (AddSubgroup.closure_le _).2 ?_ (hF (F.map q))
-  rintro _ ⟨j, x, rfl⟩
-  refine AddSubgroup.subset_closure ⟨j, F.preimage x, ?_⟩
-  apply F.map_injective
-  simp [ψ, d]
-
-end Transport
 
 section Enlarge
 

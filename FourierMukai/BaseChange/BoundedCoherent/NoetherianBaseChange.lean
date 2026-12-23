@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.BaseChange.BoundedCoherent.QuasiAffineBaseChange
 import FourierMukai.AlgebraicSpace.Points.QuasiAffine
-import FourierMukai.Statements.Main
+import FourierMukai.Statements.Notions
 
 /-!
 # GL26 Corollary 6.18: Noetherian base change for relative perfectness
@@ -23,10 +23,8 @@ along `t`.  Let `K ∈ D_qc(Y₁ ×_S Y₂)` be relatively perfect over `Y₁` (
 * `isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace`,
   `isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace`: **Corollary 6.18**, as stated in GL26,
   over `Y₁` and over `Y₂`.
-* `isRelPerfOver_baseChangeKernel_of_isNoetherianSpace :
-  Statements.IsRelPerfOverBaseChangeKernelStatement B S hS`, the statement of
-  `FourierMukai/Statements/Main.lean`, the special case with `f₁`, `f₂` both proper and flat and
-  `K ∈ D^b_coh`.
+* `isRelPerfOver_baseChangeKernel_of_isNoetherianSpace`: the two cases together, with
+  `K ∈ D_qc`.
 * `isRelPerfOverFst_baseChangeKernel_of_cover`, `isRelPerfOverSnd_baseChangeKernel_of_cover`:
   relative perfectness of the base-changed kernel is local on `T` for flat surjective morphisms
   `s : U ⟶ T`.
@@ -235,46 +233,31 @@ theorem isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetheri
       (isNoetherianSpace_yonedaSpace_of_isEtale hZ hT U hU s hsét) hf₁ hfl₁ hf₂
       (Points.isQuasiAffineHom_of_isQuasiAffine hZ hS'.2.1 U hqa (s ≫ t)) hK)
 
-include hZ in
-/-- **Corollary 6.18** (`cor:noetherian_base_change_for_relative_perfectness`), as stated
-(`Statements.IsRelPerfOverBaseChangeKernelStatement`): for `t : T ⟶ S'` a morphism of Noetherian
-algebraic spaces and `f₁`, `f₂` proper with `f₂` (resp. `f₁`) flat, if `K ∈ D_qc(Y₁ ×_{S'} Y₂)` is
-relatively perfect over `Y₁` (resp. over `Y₂`), then `L(t')^*K` is relatively perfect over
-`Y₁ ×_{S'} T` (resp. over `Y₂ ×_{S'} T`) (`isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace`,
-`isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace`). -/
-theorem isRelPerfOver_baseChangeKernel_of_isNoetherianSpace : IsRelPerfOverBaseChangeKernelStatement
-    B S hS :=
-  fun _ _ _ _ _ f₁ f₂ t hS' hT hf₁ hf₂ =>
-    ⟨fun hfl₂ _ _ hK => isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace
-        hZ
-        f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ hK,
-      fun hfl₁ _ _ hK => isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace
-          hZ
-        f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hK⟩
+/-- **Corollary 6.18** (`cor:noetherian_base_change_for_relative_perfectness`): for `t : T ⟶ S'` a
+morphism of Noetherian algebraic spaces and `f₁`, `f₂` proper with `f₂` (resp. `f₁`) flat, if
+`K ∈ D_qc(Y₁ ×_{S'} Y₂)` is relatively perfect over `Y₁` (resp. over `Y₂`), then `L(t')^*K` is
+relatively perfect over `Y₁ ×_{S'} T` (resp. over `Y₂ ×_{S'} T`)
+(`isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace`,
+`isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace`).
+
+Source statement: "Let $t\colon T \to S$ be a morphism of Noetherian algebraic spaces, and let
+$f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$ be proper morphisms of algebraic spaces with $f_2$
+(resp. $f_1$) flat.  Consider the commutative diagram (diag:fm_cube_pullback) obtained by base
+change along $t$.  Let $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be relatively perfect over $Y_1$ (resp.
+over $Y_2$).  Then $\mathbf{L}(t^\prime)^\ast K$ is relatively perfect over $Y_1\times_ST$ (resp.
+over $Y_2\times_ST$)." -/
+@[paper GL26 "cor:noetherian_base_change_for_relative_perfectness"]
+theorem isRelPerfOver_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetherianSpace hZ S')
+    (hT : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) :
+    (IsFlatHom f₂ → ∀ K : D B S hS (pullback f₁ f₂), Dqc _ K → IsRelPerfOverFst f₁ f₂ K →
+        IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K)) ∧
+      (IsFlatHom f₁ → ∀ K : D B S hS (pullback f₁ f₂), Dqc _ K → IsRelPerfOverSnd f₁ f₂ K →
+        IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K)) :=
+  ⟨fun hfl₂ _ _ hK => isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT
+      hf₁ hf₂ hfl₂ hK,
+    fun hfl₁ _ _ hK => isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT
+      hf₁ hfl₁ hf₂ hK⟩
 
 end Corollary
 
 end RelativeFM.Spaces.Dbcoh
-
-namespace RelativeFM.SpacesVerified.Section6
-
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.Dbcoh
-
-universe u
-
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- **Corollary 6.18** (`cor:noetherian_base_change_for_relative_perfectness`), with `Z` the
-terminal scheme: `Dbcoh.isRelPerfOver_baseChangeKernel_of_isNoetherianSpace`. -/
-@[paper GL26 "cor:noetherian_base_change_for_relative_perfectness"]
-theorem isRelPerfOver_baseChangeKernel_of_isNoetherianSpace_unconditional :
-    IsRelPerfOverBaseChangeKernelStatement B S hS :=
-  Dbcoh.isRelPerfOver_baseChangeKernel_of_isNoetherianSpace
-    (hZ := B.contains_terminal)
-
-end RelativeFM.SpacesVerified.Section6

@@ -292,14 +292,16 @@ theorem isHomologyGeneratedFrom_tateStepDatum_koszulRelationBase :
   have hβ := StrictCommDGAlgebra.isQuasiIso_koszulAugmentation s S hs hS hSker
   have hx := fun i ↦ exteriorGen_mem Q e i
   have hdx := StrictCommDGAlgebra.differential_koszulAlgebra_exteriorGen s
-  have := StrictCommDGAlgebra.projective_koszulAlgebra s
+  have hB := (StrictCommDGAlgebra.projective_carrier_iff _).1
+    (StrictCommDGAlgebra.projective_koszulAlgebra s)
   have hfR (j : Fin r) : algebraMap Q R (f j) = 0 :=
     RingHom.mem_ker.1 (hRker ▸ Ideal.subset_span ⟨j, rfl⟩)
   have hz := fun j ↦ StrictCommDGAlgebra.mem_cycles_iff.1
     (StrictCommDGAlgebra.baseChangeRelation_mem_cycles _ hx hdx hfa hfR j)
   have h := ((IsQuasiIso.of_bijective (θ := G.toRingHom) hG hGg hGd).isHomologyGeneratedFrom_iff _
     (fun j ↦ (hz j).1) fun j ↦ (hz j).2).1
-    (StrictCommDGAlgebra.isHomologyGeneratedFrom_baseChangeRelation _ hβ hx hdx hfa hf hR hRker)
+    (StrictCommDGAlgebra.isHomologyGeneratedFrom_baseChangeRelation _ hβ hx hdx hfa hB hf hR
+      hRker)
   exact (funext (hGz a)) ▸ h
 
 /-- Let $z_j = \sum_i \bar a_{ij} x_i$ in
@@ -326,9 +328,9 @@ theorem cycles_adjoinEvenVariables_koszulRelationBase_le_boundaries
   let z₀ : Fin r → ((StrictCommDGAlgebra.koszulAlgebra s).baseChange R).cycles 1 := fun j ↦
     ⟨_, StrictCommDGAlgebra.baseChangeRelation_mem_cycles (a := a) _ hx hdx hfa hfR j⟩
   obtain ⟨-, γ, hγ, -⟩ := StrictCommDGAlgebra.exists_isQuasiIso_adjoinEvenVariables_baseChange
-    (S := S) _ (StrictCommDGAlgebra.isQuasiIso_koszulAugmentation s S hs hS hSker) hx hdx hfa hf hR
-    hRker z₀ ((StrictCommDGAlgebra.projective_carrier_iff _).1
-      (StrictCommDGAlgebra.projective_koszulAlgebra s))
+    (S := S) _ (StrictCommDGAlgebra.isQuasiIso_koszulAugmentation s S hs hS hSker) hx hdx hfa
+    ((StrictCommDGAlgebra.projective_carrier_iff _).1
+      (StrictCommDGAlgebra.projective_koszulAlgebra s)) hf hR hRker z₀
     fun j ↦ StrictCommDGAlgebra.baseChangeRelation_eq_sum _ j
   obtain ⟨H, hH, hHg, hHd, -⟩ := StrictCommDGAlgebra.exists_algHom_adjoinEvenVariables 1 odd_one r
     (B' := (tateStepDatum _).toStrictCommDGAlgebra) hG hGg hGd (z := z₀) (z' := z)

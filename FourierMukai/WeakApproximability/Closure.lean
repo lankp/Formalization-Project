@@ -86,6 +86,15 @@ instance (P : ObjectProperty C) (J : Type w) [HasCoproducts.{w} C]
       ((colimit.isColimit hX.diag).coconePointUniqueUpToIso hX.isColimit)
       (prop_colimit_retractClosure P hX.diag hX.prop_diag_obj)
 
+/-- The preimage of a property closed under extensions by a triangulated functor is closed under
+extensions. -/
+instance {D : Type*} [Category* D] [HasZeroObject C] [HasZeroObject D] [HasShift C ℤ] [HasShift D ℤ]
+    [Preadditive C] [Preadditive D] [∀ n : ℤ, (shiftFunctor C n).Additive]
+    [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated C] [Pretriangulated D]
+    (P : ObjectProperty D) [P.IsClosedUnderIsomorphisms] [P.IsTriangulatedClosed₂] (F : C ⥤ D)
+    [F.CommShift ℤ] [F.IsTriangulated] : (P.inverseImage F).IsTriangulatedClosed₂ :=
+  .mk' fun T hT h₁ h₃ ↦ P.ext_of_isTriangulatedClosed₂ _ (F.map_distinguished T hT) h₁ h₃
+
 end CategoryTheory.ObjectProperty
 
 end

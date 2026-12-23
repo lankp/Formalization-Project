@@ -2,11 +2,11 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Openness.Inputs
+import FourierMukai.Openness.ProperPushforward
 import FourierMukai.Invariance.Intrinsic
 import FourierMukai.Equivalence.Induced
 import FourierMukai.BaseChange.BoundedCoherent.PreservationCriterion
-import FourierMukai.Statements.Main
+import FourierMukai.Statements.Notions
 import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
@@ -21,12 +21,9 @@ any of `D_qc`, `D^-_coh`, `D^b_coh` or `Perf`, then `K` is relatively perfect ov
 
 ## What is proved
 
-* `isRelPerfOver_of_isEquivalenceOn_dqc`: **the case of `D_qc`, without Remark 2.6**: if
-  `Φ_K : D_qc(Y₁) ⟶ D_qc(Y₂)` is an equivalence, then `K` is relatively perfect over each `Y_i`.  A
-  lemma of the `FourierMukaiSpaces` closure, used in the proof of Theorem 12.9
-  (`thm:fm_locus_weak_approx`, `FourierMukai/Openness/FourierMukaiLocus.lean`), whose premises do
-  not include Remark 2.6.  Remark 2.7 itself, through Remark 2.6, is
-  `Equivalences.isRelPerfOver_of_isEquivalenceOn`.
+* `isRelPerfOver_of_isEquivalenceOn_dqc`: **the case of `D_qc`**: if `Φ_K : D_qc(Y₁) ⟶ D_qc(Y₂)` is
+  an equivalence, then `K` is relatively perfect over each `Y_i`.  Used for Theorem 12.9
+  (`thm:fm_locus_weak_approx`).  All four cases are `Equivalences.isRelPerfOver_of_isEquivalenceOn`.
 
 ## Proof
 
@@ -46,9 +43,10 @@ suffices that `Φ_K(Perf(Y₁)) ⊆ Perf(Y₂)` and
   `Φ_K` has a kernel in `D^-_coh`, and only boundedness below has to be transported along the
   equivalence.
 
-## Premises and inputs
+## Results used
 
-`ProperPushforwardMinusCohInput` and the tagged inputs of the lemmas quoted.  GL26 Corollary 1.4
+Proper pushforward preserves pseudo-coherence (`isPseudoCoherent_push_of_isProper`) and the tagged
+inputs of the lemmas quoted.  GL26 Corollary 1.4
 (`Dbcoh.isRelativelyPerfect_iff_transformOver_preserves`) and Lemma 6.1
 (`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`) are used by name.
 
@@ -83,7 +81,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Remark
 
 variable
-  (hpush : ProperPushforwardMinusCohInput B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
@@ -92,14 +89,20 @@ set_option maxHeartbeats 400000 in
 -- and the transport of compact objects are elaborated in one proof
 set_option synthInstance.maxHeartbeats 400000 in
 -- the shift structure of `Φ_K` (as in `tfae_fFOrEquivOn_dqc_dbCoh_perf_core`)
-include hpush in
-/-- **The case of `D_qc` of Remark 2.7** (`rem:rel_perfect_is_free`), without Remark 2.6: let
+/-- **Remark 2.7** (`rem:rel_perfect_is_free`), the case of `D_qc`: let
 `f_i : Y_i ⟶ S'` be proper morphisms with `S'` Noetherian and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`.  If
 `Φ_K` is an equivalence `D_qc(Y₁) ⟶ D_qc(Y₂)`, then `K` is relatively perfect over each `Y_i`.
 
 From Corollary 1.4 (`Dbcoh.isRelativelyPerfect_iff_transformOver_preserves`) and Lemma 6.1
-(`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`) (module docstring).  Remark 2.7 is
-`Equivalences.isRelPerfOver_of_isEquivalenceOn`. -/
+(`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`) (module docstring).  All four
+cases are `Equivalences.isRelPerfOver_of_isEquivalenceOn`.
+
+Source statement: "Let $f_i\colon Y_i\to S$ be proper morphisms of Noetherian algebraic spaces.
+Let $K\in D^-_{coh}(Y_1\times_SY_2)$.  If $\Phi_K$ induces an equivalence on any of $D_{qc}$,
+$D_{coh}^-$, $D_{coh}^b$ or $\operatorname{Perf}$, then \Cref{cor:preservation} and
+\Cref{rmk:equivalences_induced} imply that $K$ is relatively perfect over each $Y_i$."  This is
+the case of $D_{qc}$. -/
+@[paper GL26 "rem:rel_perfect_is_free" "case of D_qc"]
 theorem isRelPerfOver_of_isEquivalenceOn_dqc (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (pullback f₁ f₂)} (hK : DminusCoh _ K)
     (hKe : IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K)) :
@@ -146,7 +149,7 @@ theorem isRelPerfOver_of_isEquivalenceOn_dqc (hS' : IsNoetherianSpace hZ S') (hf
       isPseudoCoherent_tensorObj hZ hW hPq'
         (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ A hA.2) hKq hKpc
     have hBpc : IsPseudoCoherent Y₂ ((transformOver f₁ f₂ K).obj A) :=
-      isPseudoCoherent_push_of_isProper hpush hZ (pullback.snd f₁ f₂) hY₂
+      isPseudoCoherent_push_of_isProper hZ (pullback.snd f₁ f₂) hY₂
         (isProperHom_snd hf₁) (AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor _ _ _
           hPq' hKq) hT
     obtain ⟨b, hb⟩ := (Properness.dminusCoh_of_isPseudoCoherent hZ hY₂ hBq hBpc).1

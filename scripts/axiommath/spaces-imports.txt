@@ -299,7 +299,7 @@ StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.Summands
 StacksFrontier.Homology.Tor.DerivedExtensionScalars
 StacksFrontier.Homology.Tor.DerivedExtensionScalarsTotalComp
 StacksFrontier.Topology.Sheaves.Cohomology.ModuleComparison.SectionsOverAnOpen
-# The quasi-coherent subject of the older layer FourierMukai/Scheme/: additivity of restriction
+# The quasi-coherent subject: additivity of restriction
 # along an open immersion (TildeOpenImmersion) and its right adjoint (RestrictIdealSheaf), the
 # comparison of upper bounds along an equivalence (DerivedCoherent.ExactFunctor), each adding
 # only itself to the closure; D_B for a weak Serre class (BoundedBelowSerreImage), derived
@@ -313,13 +313,13 @@ StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowSerreImage
 StacksFrontier.AlgebraicGeometry.DerivedQCoh.DerivedEquivalence
 StacksFrontier.AlgebraicGeometry.Duality.DerivedPushforward.QuasicoherentWeakSerre
 
-# The local cohomology of a ring along a finitely generated ideal, for the affine part of the older
-# layer FourierMukai/Scheme/: the truncations of D_B for a weak Serre class
+# The local cohomology of a ring along a finitely generated ideal
+# (FourierMukai/WeakApproximability/Affine/): the truncations of D_B for a weak Serre class
 # (BoundedSerreInducedTStructure), adding only itself to the closure; the ideal-power
 # torsion of modules (Algebra.Module.IPowerTorsion), D_B (SerreSubcategory), D_{V(I)}(A)
 # (Dualizing.DerivedTorsion) and its triangulated structure (LocalCohomology.LongExactSequence
 # .Triangulated), the local cohomology functor and its adjunction (Dualizing.LocalCohomology.Basic,
-# RightAdjoint) and derived localization (Dualizing.DerivedLocalization), already in the closure.
+# RightAdjoint), already in the closure.
 # Total closure 6 804, free of MilnorPatching.Relative.
 StacksFrontier.Algebra.Homology.DerivedCategory.BoundedSerreInducedTStructure
 StacksFrontier.Algebra.Module.IPowerTorsion
@@ -328,10 +328,9 @@ StacksFrontier.RingTheory.Dualizing.DerivedTorsion
 StacksFrontier.RingTheory.LocalCohomology.LongExactSequence.Triangulated
 StacksFrontier.RingTheory.Dualizing.LocalCohomology.Basic
 StacksFrontier.RingTheory.Dualizing.LocalCohomology.RightAdjoint
-StacksFrontier.RingTheory.Dualizing.DerivedLocalization
 
-# The derived category of a ring for the ring case of FourierMukai/WeakApproximability/Affine/ and
-# the older layer FourierMukai/Scheme/: the comparison of Mathlib's standard model with the locally
+# The derived category of a ring for the ring case of FourierMukai/WeakApproximability/Affine/:
+# the comparison of Mathlib's standard model with the locally
 # small model (Homology.DerivedCategory.GrothendieckModel), adding only itself to the closure; the
 # compactness and zero detection of the regular module and perfect = compact at any model
 # (Homology.Perfect.Characterizing, CompactObjectAnyModel) and the corepresentation of cohomology
@@ -417,6 +416,37 @@ StacksFrontier.RingTheory.RegularRing.GlobalDimension
 # inclusion of the kernel of an exact functor (FourierMukai/ForStacks/CategoryTheory/Triangulated/
 # KernelAdjoint.lean); already in the closure.
 StacksFrontier.CategoryTheory.Triangulated.AdmissibleSubcategories
+# An isomorphism of algebraic spaces is proper (isProper_of_isIso), for the identity morphisms of
+# FourierMukai/Statements/NonVacuity.lean; already in the closure.
+StacksFrontier.AlgebraicGeometry.Spaces.ChowLemma.Basic
+# Krull dimension and depth on étale charts (FourierMukai/AlgebraicSpace/Dimension/ and
+# CohenMacaulay/): the dimension of an algebraic space and of its local rings (04N5, 04N6, 0A4J,
+# 0BAM), Jacobson algebraic spaces (0BA3, 0BA6), irreducible components of schemes over a field
+# (0A21), and Cohen–Macaulay local rings (00RF, 0BUS).  Total closure 7 313 (+17), free of
+
+# Depth and Krull dimension of the local rings of an algebraic space (Stacks 039T, 04N5, 0BAM, 00LK;
+# FourierMukai/ForStacks/AlgebraicGeometry/Spaces/LocalRingDepth.lean); already in the closure.
+StacksFrontier.AlgebraicGeometry.Etale.Morphisms.Permanence
+StacksFrontier.AlgebraicGeometry.Morphisms.FiniteType.DimensionFormula
+StacksFrontier.AlgebraicGeometry.Properties.Dimension
+StacksFrontier.AlgebraicGeometry.Spaces.AffineChartAtPoint
+StacksFrontier.AlgebraicGeometry.Spaces.Decent.Dimension
+StacksFrontier.AlgebraicGeometry.Spaces.Decent.PointsOfFibresCardinality
+StacksFrontier.AlgebraicGeometry.Spaces.Dimension
+StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeProperties
+StacksFrontier.AlgebraicGeometry.Spaces.GermPropertyAtPoint
+StacksFrontier.AlgebraicGeometry.Spaces.Jacobson
+StacksFrontier.AlgebraicGeometry.Spaces.JacobsonPointSpace
+StacksFrontier.AlgebraicGeometry.Spaces.LocalRingDimension
+StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.SeparationAxioms
+StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.SpecialCoverings
+StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.ClosedPoint
+StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.Components
+StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.NonemptyOpen
+StacksFrontier.AlgebraicGeometry.Variety.Defs.Dimension.Trdeg
+StacksFrontier.RingTheory.CohenMacaulay.Dimension
+StacksFrontier.RingTheory.CohenMacaulay.OpenLocus
+StacksFrontier.RingTheory.Depth.Dimension
 StacksFrontier.CategoryTheory.Shift.CommShiftTwoPostcomp
 StacksFrontier.Homology.KFlat.BaseChange
 StacksFrontier.Homology.KFlat.BifunctorToTensorCommShift
@@ -424,3 +454,68 @@ StacksFrontier.Homology.TensorComplex.SingleTensor
 StacksFrontier.Homology.Tor.DerivedExtensionScalarsTor
 StacksFrontier.Homology.Tor.DerivedTensor
 StacksFrontier.Homology.Tor.DerivedTensorInvertibleScalar
+# The modules of Section 4 of [Lan26l] (FourierMukai/CompleteIntersection/ and the general results it
+# uses): 58 modules more in the closure of the tier, without MilnorPatching.Relative.
+StacksFrontier.Algebra.Category.ModuleCat.ExtendScalarsBaseRing
+StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowCoreflection
+StacksFrontier.Algebra.Homology.DerivedCategory.CanonicalDeltaFunctor
+StacksFrontier.Algebra.Homology.DerivedCategory.ExactFunctorExtendHomology
+StacksFrontier.Algebra.Homology.DerivedCategory.KInjective.AdjointAndProducts
+StacksFrontier.Algebra.Homology.DerivedCategory.LeftDerivedOfExactFunctor
+StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomologyFactorsh
+StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategorySingleFunctorShift
+StacksFrontier.Algebra.Homology.DerivedCategory.SingleDegreeExtNaturality
+StacksFrontier.Algebra.Homology.DerivedCategory.TruncGELTSingle
+StacksFrontier.Algebra.Homology.Embedding.ExtendMap
+StacksFrontier.Algebra.Homology.HomologyFunctorLinear
+StacksFrontier.Algebra.Homology.ProjectiveDimension.FiniteResolution
+StacksFrontier.AlgebraicGeometry.MoreMorphisms.RegularIdealSheaf.RegularToQuasiRegular
+StacksFrontier.AlgebraicGeometry.TopDegreeBaseChange.TopSingleProjection
+StacksFrontier.CategoryTheory.Sites.DerivedTensorModuleSheaf.ChangeOfRings
+StacksFrontier.Homology.ExtendScalars.Monoidal
+StacksFrontier.Homology.HomComplex.RHom.HomModuleBaseChange
+StacksFrontier.Homology.HomComplex.RHom.RestrictScalarsLaxTensorProjection
+StacksFrontier.Homology.HomComplex.RHom.RestrictScalarsLaxTensorProjectionLeft
+StacksFrontier.Homology.KFlat.BifunctorCommShiftTwoInstances
+StacksFrontier.Homology.KFlat.BifunctorComparisonOneVariable
+StacksFrontier.Homology.KFlat.BifunctorComplexLocalization
+StacksFrontier.Homology.KFlat.BifunctorComplexModelsShift
+StacksFrontier.Homology.KFlat.RestrictFlat
+StacksFrontier.Homology.Perfect.BaseChange
+StacksFrontier.Homology.Perfect.FibreEulerCharacteristic
+StacksFrontier.Homology.Perfect.Module
+StacksFrontier.Homology.Perfect.Saturation
+StacksFrontier.Homology.Tor.BaseChangeTensorScalarLift
+StacksFrontier.Homology.Tor.DerivedExtensionScalarsComp
+StacksFrontier.Homology.Tor.DerivedExtensionScalarsCongr
+StacksFrontier.Homology.Tor.DerivedTensorBoundedAbove
+StacksFrontier.Homology.Tor.FlatExtendRestrictCounitComplex
+StacksFrontier.RingTheory.Dualizing.BaseChangeComparison.ComparisonMate
+StacksFrontier.RingTheory.KrullDimension.FiniteTypeNeTop
+StacksFrontier.RingTheory.OrderOfVanishing.ResidualCokernel
+StacksFrontier.RingTheory.Sequence.QuasiRegular.DegreeOne
+StacksFrontier.RingTheory.Sequence.Regular.Basic
+StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.CompositionUnitCoherence
+StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.AdjunctionCommShift
+
+# Finite Koszul objects of the derived category of a ring, for the weak approximability of
+# D_{V(I)}(A) (FourierMukai/ForStacks/RingTheory/Koszul/DerivedKoszul.lean and
+# FourierMukai/WeakApproximability/Affine/SupportedApproximation.lean): the cone triangle and zero
+# detection (KoszulOrthogonality.AffineDetection), the transport of zero detection between models
+# of D(A) (ModelComparisonGeneration), the vanishing of maps out of a perfect complex
+# (ProjectiveResolution.KProjective, Stacks 064D), the factorization of maps from the ring
+# (PowerLift.KoszulPowerLift, Stacks 08E3), Stacks 0625, 062C, 0663 (Koszul.Functoriality,
+# HomotopyCofiber, Homotopy) and the cone of an epimorphism on cohomology (PseudoCoherent.Ext).
+# They add 5 modules to the closure.  The brutal truncations of
+# FourierMukai/WeakApproximability/CoprodOfComplexes.lean (StupidTruncation) are in the closure.
+StacksFrontier.Algebra.Homology.Resolution.ProjectiveResolution.KProjective
+StacksFrontier.Algebra.Homology.StupidTruncation
+StacksFrontier.AlgebraicGeometry.Duality.KoszulOrthogonality.AffineDetection
+StacksFrontier.Homology.DerivedCategory.ModelComparisonGeneration
+StacksFrontier.Homology.Perfect.KoszulSpreadingOut
+StacksFrontier.Homology.PseudoCoherent.Ext
+StacksFrontier.RingTheory.Koszul.Functoriality
+StacksFrontier.RingTheory.Koszul.Homotopy
+StacksFrontier.RingTheory.Koszul.HomotopyCofiber
+StacksFrontier.RingTheory.Koszul.PowerLift.KoszulPowerLift
+StacksFrontier.RingTheory.LocalCohomology.LocalizationTriangle.CechExact

@@ -33,13 +33,12 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * GL26 Lemma 3.2 (`lem:quasi-affine_is_conservative`) is
   `RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`, used by name.
 * `ascent_dqc`: if `Φ_K` is fully faithful (an equivalence) on `D_qc`, so is `Φ_{L(t')^*K}`.
-* **`AscentDbCohQuasiAffineStatement`, `ascent_dbCoh_quasiAffine_fullyFaithful`,
-  `ascent_dbCoh_quasiAffine`: Proposition 10.12** (`prop:ascending`): the
+* **`ascent_dbCoh_quasiAffine_fullyFaithful`, `ascent_dbCoh_quasiAffine`: Proposition 10.12**
+  (`prop:ascending`): the
   fully faithful case from Proposition 3.12 (3) ⇒ (1)
   (`SpacesVerified.perf_of_tensorPointBounded`) and Lemma 3.2, and both cases from
   Corollary 9.4 in addition (used only for equivalences, by name:
-  `SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`); the statement as
-  printed is also `SpacesVerified.ascent_dbCoh_quasiAffine_unconditional`.
+  `Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`).
 
 ## Proof of Proposition 10.12
 
@@ -72,7 +71,7 @@ Tagged AxiomMath inputs of Lemma 10.9 (`Induced.lean`), of
 `Dbcoh.isRelPerfOverFst_baseChangeKernel`; Proposition 3.12 (3) ⇒ (1)
 (`SpacesVerified.perf_of_tensorPointBounded`); Lemma 3.2
 (`Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`) and, for equivalences,
-Corollary 9.4 (`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`).
+Corollary 9.4 (`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`).
 
 ## Non-vacuity
 
@@ -252,23 +251,6 @@ theorem mateUnitCounitSquares_alphaQc (C : FMCube (AlgebraicSpaces B S hS))
 
 section Proposition1012
 
-/-- **Proposition 10.12** (`prop:ascending`).  In Setup 2.20 with `t` quasi-affine (`S'`, `T`
-Noetherian, `f_i` proper flat), let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively
-perfect over each `Y_i`.  If `Φ_K` is fully faithful (`equiv = false`), resp. an equivalence
-(`equiv = true`), on `D^b_coh`, then so is `Φ_{L(t')^*K}`.  Proof: the unit of any right
-adjoint of `Φ_{L(t')^*K}` is tested on the essential image of `Lt₁^*`, which detects zero by
-Lemma 3.2 (`lem:quasi-affine_is_conservative`), using `α^K`, `β^K` (Lemmas 6.11, 10.1, 10.2). -/
-def AscentDbCohQuasiAffineStatement (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
-    Prop :=
-  ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ T : AlgebraicSpaces B S hS}
-    (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S'),
-    IsNoetherianSpace hZ S' → IsNoetherianSpace hZ T →
-    IsProperHom f₁ → IsFlatHom f₁ → IsProperHom f₂ → IsFlatHom f₂ → IsQuasiAffineHom t →
-    ∀ K : D B S hS (pullback f₁ f₂), Dqc _ K → IsPseudoCoherent _ K →
-      IsRelPerfOverFst f₁ f₂ K → IsRelPerfOverSnd f₁ f₂ K →
-      ∀ equiv : Bool, FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) →
-        FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K)
-
 variable
   (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ T : AlgebraicSpaces B S hS}
   (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
@@ -435,21 +417,36 @@ theorem ascent_dbCoh_quasiAffine_fullyFaithful (hS' : IsNoetherianSpace hZ S')
 
 end Proposition1012
 
-section Statement
+section Ascent
 
-/-- **Proposition 10.12** (`prop:ascending`), as stated.  Corollary 9.4
-(`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`) is used by name,
-only for "an equivalence"; the fully faithful case is `ascent_dbCoh_quasiAffine_fullyFaithful`. -/
-theorem ascent_dbCoh_quasiAffine :
-    AscentDbCohQuasiAffineStatement B S hS :=
-  fun hZ _ _ _ _ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht _ hKq hKpc h1 h2 equiv h => by
-    have hc := ascent_dbCoh_quasiAffine_core
-      hZ f₁ f₂ t hS' hT hf₁ hfl₁
-      hf₂ hfl₂ ht hKq hKpc h1 h2
-    cases equiv
-    · exact hc.1 h
-    · exact hc.2 h
+/-- **Proposition 10.12** (`prop:ascending`).  In Setup 2.20 with `t` quasi-affine (`S'`, `T`
+Noetherian, `f_i` proper flat), let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively
+perfect over each `Y_i`.  If `Φ_K` is fully faithful (`equiv = false`), resp. an equivalence
+(`equiv = true`), on `D^b_coh`, then so is `Φ_{L(t')^*K}`.  Proof: the unit of any right
+adjoint of `Φ_{L(t')^*K}` is tested on the essential image of `Lt₁^*`, which detects zero by
+Lemma 3.2 (`lem:quasi-affine_is_conservative`), using `α^K`, `β^K` (Lemmas 6.11, 10.1, 10.2).
+Corollary 9.4 (`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`) is used by
+name, only for "an equivalence"; the fully faithful case is
+`ascent_dbCoh_quasiAffine_fullyFaithful`.
 
-end Statement
+Source statement: "Consider \Cref{setup:fm_cube_pullback} where $t$ is quasi-affine.  Let
+$K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  If
+$\Phi_K$ is fully faithful (resp. an equivalence) on $D^b_{coh}$, then so is
+$\Phi_{\mathbf{L}(t^\prime)^\ast K}$." -/
+@[paper GL26 "prop:ascending"]
+theorem ascent_dbCoh_quasiAffine (hZ : B.Contains (⊤_ Scheme.{u}))
+    {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
+    (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁)
+    (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) (ht : IsQuasiAffineHom t)
+    (K : D B S hS (pullback f₁ f₂)) (hKq : Dqc _ K) (hKpc : IsPseudoCoherent _ K)
+    (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) (equiv : Bool)
+    (h : FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K)) :
+    FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K) := by
+  have hc := ascent_dbCoh_quasiAffine_core hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂ ht hKq hKpc h1 h2
+  cases equiv
+  · exact hc.1 h
+  · exact hc.2 h
+
+end Ascent
 
 end RelativeFM.Spaces.DescentAscent

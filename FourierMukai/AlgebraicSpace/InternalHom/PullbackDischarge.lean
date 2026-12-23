@@ -2,26 +2,10 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukaiSpaces
-import FourierMukai.AlgebraicSpace.DqcFunctors
 import FourierMukai.AlgebraicSpace.InternalHom.Discharge
 import FourierMukai.Statements.Discharge
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartDiagramCover
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjointBaseChangeAffine
-import StacksFrontier.AlgebraicGeometry.Spaces.FlatAffineCohomologyBaseChangeMap
-import StacksFrontier.AlgebraicGeometry.Spaces.HasFiniteTorDimension
 import
     StacksFrontier.AlgebraicGeometry.Spaces.Perfect.AffineChartwiseBaseChangeSheafHomPseudoCoherent
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPullbackPerfect
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackChartConservative
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackSheafHomMapComp
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackSheafHomMapPerfect
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAffineDerivedPullbackBoundedBelow
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleChartEquivalenceClosure
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackSheafHomMapEtaleIso
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtalePushforwardStructureFiniteTorDimension
-import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.EtaleTopos
 
 /-!
 # GL26 Lemma 2.16 (2): `Lf^*` and `R𝓗om` out of a pseudo-coherent object

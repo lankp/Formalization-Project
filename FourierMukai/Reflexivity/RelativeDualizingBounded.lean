@@ -11,6 +11,7 @@ import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherent
 import FourierMukai.BaseChange.BoundedCoherent.PreservationCriterion
 import FourierMukai.Duality.ShriekCoherent
 import FourierMukai.Mates.Monoidal
+import FourierMukai.RelativelyPerfect.StructureSheaf
 import FourierMukai.RelativelyQuasiPerfect.Discharge
 import FourierMukai.WeakApproximability.AlgebraicSpace.HomVanishing
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.BoundedAboveCriterion
@@ -27,7 +28,6 @@ For a proper flat morphism `f : Y ⟶ X` of Noetherian algebraic spaces, `f^!�
 
 ## Main results
 
-* `isRelativelyPerfect_structureObj_of_isFlatHom`: for `f` flat, `𝒪_Y` is `f`-perfect.
 * `exists_isLE_upperTimes_obj`: `f^×F` is bounded above when `Rf_*` preserves perfect complexes and
   `F` is bounded above.
 * `dbCoh_upperShriek_structureQcObj_of_isFlatHom`: **Example 8.4**, `f^!𝒪_X ∈ D^b_coh(Y)`.
@@ -101,14 +101,6 @@ theorem exists_isLE_upperTimes_obj (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : Al
   exact hY.2 ⟨N, fun i hi ↦
     (homEquivUpperTimesShift f hf G.property (-i) F).subsingleton_congr.2 (hN i hi)⟩
 
-/-- **`𝒪_Y` is `f`-perfect for `f` flat** (GL26, Example 8.4): `𝒪_Y ⊗^L Lf^*A ≅ Lf^*A`, and flat
-pullback preserves `D^b_qc` (`RelPerfect.dbqc_pull_of_isFlat`, Stacks 08F4). -/
-theorem isRelativelyPerfect_structureObj_of_isFlatHom {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsFlatHom f) : IsRelativelyPerfect f (Kernels.structureObj Y) := by
-  let := Mates.monoidalD Y
-  exact ⟨Kernels.Dqc_structureObj Y, fun A hA =>
-    Perfectness.dbqc_of_iso (λ_ ((pull f).obj A)).symm (RelPerfect.dbqc_pull_of_isFlat f hf hA)⟩
-
 /-- **Example 8.4** (`ex:relative_dualizing_is_bounded`): for `f : Y ⟶ X` a proper flat morphism
 of Noetherian algebraic spaces, `f^!𝒪_X ∈ D^b_coh(Y)`, for `f^! = Lj^* ∘ p^×` defined by any
 Nagata compactification `c : f = p ∘ j`.
@@ -116,9 +108,9 @@ Nagata compactification `c : f = p ∘ j`.
 Source statement: Let $f\colon Y \to X$ be a proper flat morphism of Noetherian algebraic
 spaces. Then $f^! \mathcal{O}_X \in D^b_{\operatorname{coh}}(Y)$.
 
-`𝒪_Y` is `f`-perfect (`isRelativelyPerfect_structureObj_of_isFlatHom`), so `Rf_*` preserves perfect
-complexes (Proposition 6.2); `f^!𝒪_X ∈ D^+_coh(Y)` (Lemma 5.15), and it is bounded above by Stacks
-0GFH (`exists_isLE_upperTimes_obj`). -/
+`𝒪_Y` is `f`-perfect (`RelPerfect.isRelativelyPerfect_structureObj_of_isFlatHom`), so `Rf_*`
+preserves perfect complexes (Proposition 6.2); `f^!𝒪_X ∈ D^+_coh(Y)` (Lemma 5.15), and it is bounded
+above by Stacks 0GFH (`exists_isLE_upperTimes_obj`). -/
 @[paper GL26 "ex:relative_dualizing_is_bounded"]
 theorem dbCoh_upperShriek_structureQcObj_of_isFlatHom (hZ : B.Contains (⊤_ Scheme.{u}))
     {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hY : IsNoetherianSpace hZ Y)
@@ -139,7 +131,7 @@ theorem dbCoh_upperShriek_structureQcObj_of_isFlatHom (hZ : B.Contains (⊤_ Sch
     (Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ f hX
       hY hfp _ (Properness.dminusCoh_of_isPseudoCoherent hZ
         hY (Kernels.Dqc_structureObj Y) hpc)).1.1
-      (isRelativelyPerfect_structureObj_of_isFlatHom f hfl)
+      (RelPerfect.isRelativelyPerfect_structureObj_of_isFlatHom f hfl)
   -- `Rf_*P ≅ Rf_*(𝒪_Y ⊗^L P)`
   have hpush : IsQuasiPerfectHom f := fun P hP ↦
     letI := Mates.monoidalD Y

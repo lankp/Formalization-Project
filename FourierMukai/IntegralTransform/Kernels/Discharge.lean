@@ -2,11 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.BaseChange.Discharge
 import FourierMukai.IntegralTransform.Kernels.Convolution
 import FourierMukai.IntegralTransform.Kernels.Diagonal
-import FourierMukaiSpaces
-import FourierMukai.BaseChange.Discharge
-import FourierMukai.AlgebraicSpace.DqcFunctors
 
 /-!
 # Kernels over algebraic spaces, unconditional: GL26 Lemmas 2.25 and 2.26

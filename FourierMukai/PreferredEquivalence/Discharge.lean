@@ -2,16 +2,10 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukaiSpaces
-import FourierMukai.PreferredEquivalence.Basic
-import FourierMukai.PreferredEquivalence.Qcqs
-import FourierMukai.BaseChange.Discharge
-import FourierMukai.Mates.Discharge
 import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
 import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
-import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
-import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.Mates.Discharge
+import FourierMukai.PreferredEquivalence.Qcqs
 
 /-!
 # GL26 Appendix A over algebraic spaces, unconditional: Lemmas A.8, A.9

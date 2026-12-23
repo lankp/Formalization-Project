@@ -2,14 +2,9 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.Mates.ThetaBaseChange
 import FourierMukai.BaseChange.Adjoints.RelativeDual
-import FourierMukai.BaseChange.Adjoints.UpperTimes
 import FourierMukai.BaseChange.Adjoints.UpperShriekBaseChange
-import FourierMukai.Mates.Discharge
-import FourierMukaiSpaces
-import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
-import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.Mates.ThetaBaseChange
 
 /-!
 # The `^*`-`^×` base change map is the base change map of Stacks 0E5D

@@ -6,6 +6,7 @@ import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
 import FourierMukai.Reflexivity.Basic
 import FourierMukai.Reflexivity.DplusCoh
 import FourierMukai.Duality.EtaleShriek
+import FourierMukai.WeakApproximability.AlgebraicSpace.RepresentedPushforward
 import StacksFrontier.AlgebraicGeometry.Duality.CompactlySupportedCohomology.LowerShriekAdjunction
 import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedRightAdjointDuality
 import StacksFrontier.AlgebraicGeometry.Spaces.C1764Prereq.RepresentedRightAdjointHomology
@@ -105,33 +106,6 @@ attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafi
 open AlgebraicGeometry.Space AlgebraicGeometry.C1764Prereq
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppfOver B S hS)
-
-/-- `ε^*` (the comparison of the Zariski topos of the scheme `T₀` with the small étale topos of
-`h_T`) kills a quasi-coherent module only if it is zero: the unit `F ⟶ ε_*ε^*F` is an isomorphism
-on quasi-coherent modules (Stacks 03DX). -/
-theorem isZero_representedZariskiPullback_iff
-    (N : ((BigFppfOver.toScheme B S hS).obj T).Modules) (hN : N.IsQuasicoherent) :
-    IsZero ((representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T).obj N) ↔
-      IsZero N := by
-  let adj := representedZariskiModuleAdjunctionRepresentedZariskiModuleAdjunction B S hS T
-  constructor
-  · intro h
-    have : IsIso (adj.unit.app N) :=
-      isIso_representedZariskiModuleAdjunction_unit_app_representedZariskiModuleAdjunction
-        B S hS T N hN
-    have :
-        (representedZariskiModulePushforwardRepresentedZariskiPullbackExact B S hS
-          T).IsRightAdjoint :=
-      adj.isRightAdjoint
-    have h2 := IsZero.of_iso (Functor.map_isZero
-      (representedZariskiModulePushforwardRepresentedZariskiPullbackExact B S hS T) h)
-      (asIso (adj.unit.app N))
-    exact h2
-  · intro h
-    have :
-        (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T).IsLeftAdjoint :=
-      adj.isLeftAdjoint
-    exact Functor.map_isZero _ h
 
 /-- `coh X` (quasi-coherent and coherent on the small étale site) is AxiomMath's `IsCoherent`. -/
 theorem coh_iff_isCoherent (X : AlgebraicSpaces B S hS)

@@ -135,9 +135,8 @@ theorem isIso_chi_and_isIso_sigma_of_perf_nonVacuity (hZ : B.Contains (⊤_ Sche
       Spaces.Perf _ (zeroQc (baseSpace B S hS)).obj ∧
         IsIso (chi (𝟙 _) hf.isQcqsHom (zeroQc _) (zeroQc _)) ∧
         IsIso (sigma c hf.noetherian_target.1 hf.noetherian_target.2.1 (zeroQc _) (zeroQc _)) := by
-  obtain ⟨hf, -, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS (tag06LT
-      B S hS)
-    (isQuasiCompactOfIsIso B S hS) (universallyClosedOfIsIso B S hS)
+  obtain ⟨hf, -, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
+    (isQuasiCompactOfIsIso B S hS)
     (affineQuasiSeparated B S hS) hZ
   have h0 : Spaces.Perf _ (zeroQc (baseSpace B S hS)).obj := Perf_of_isZero (isZero_zero _)
   exact ⟨hf, c, h0, isIso_chi_and_isIso_sigma_of_perf hf c _ _ h0⟩
@@ -174,8 +173,7 @@ theorem isIso_upperTimesBaseChange_app_nonVacuity (hZ : B.Contains (⊤_ Scheme.
   have hv : IsFlat B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom := by
     rw [hid]; exact isFlat_id B S hS (baseSpace B S hS).2
   have hp : IsProperHom (𝟙 (baseSpace B S hS)) :=
-    isProperHom_id B S hS (tag06LT B S hS) (isQuasiCompactOfIsIso B S hS)
-      (universallyClosedOfIsIso B S hS) _
+    isProperHom_id _
   have hE : DerivedCategoryB.IsBoundedBelow (zeroQc (baseSpace B S hS)).obj :=
     DerivedCategoryB.isBoundedBelow_of_isZero (isZero_zero _)
   exact ⟨sq, hf.isQcqsHom, hN.1, hN.2.1, hv, hp, hN, hE,
@@ -206,8 +204,7 @@ theorem upperTimesBaseChange_open_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
   have hv : IsFlat B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ baseSpace B S hS).hom :=
     isFlat_id B S hS (baseSpace B S hS).2
   have hp : IsProperHom (𝟙 (baseSpace B S hS)) :=
-    isProperHom_id B S hS (tag06LT B S hS) (isQuasiCompactOfIsIso B S hS)
-      (universallyClosedOfIsIso B S hS) _
+    isProperHom_id _
   have hoi : IsOpenImmersion B S hS
       (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ baseSpace B S hS).hom :=
     LP26.isOpenImmersion_id (baseSpace B S hS)
@@ -282,14 +279,12 @@ theorem compactificationHom_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) [IsAf
     [IsLocallyNoetherian S] :
     IsNoetherian B S hS hZ (baseSpace B S hS).1 ∧
       ∃ c : Compactification (𝟙 (baseSpace B S hS)), Nonempty (CompactificationHom c c) := by
-  obtain ⟨hf, -, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS (tag06LT
-      B S hS)
-    (isQuasiCompactOfIsIso B S hS) (universallyClosedOfIsIso B S hS)
+  obtain ⟨hf, -, ⟨c⟩⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
+    (isQuasiCompactOfIsIso B S hS)
     (affineQuasiSeparated B S hS) hZ
   refine ⟨hf.noetherian_target, c, ⟨{
     q := 𝟙 _
-    isProper_q := isProperHom_id B S hS (tag06LT B S hS) (isQuasiCompactOfIsIso B S hS)
-      (universallyClosedOfIsIso B S hS) _
+    isProper_q := isProperHom_id _
     comm_p := Category.id_comp _
     isPullback := IsPullback.of_id_snd }⟩⟩
 
@@ -302,9 +297,8 @@ theorem upperShriek_independence_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) 
     IsNoetherian B S hS hZ (baseSpace B S hS).1 ∧
       IsQuasiCompact B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ baseSpace B S hS).hom ∧
       Nonempty (Compactification (𝟙 (baseSpace B S hS))) := by
-  obtain ⟨hf, -, hc⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS (tag06LT B
-      S hS)
-    (isQuasiCompactOfIsIso B S hS) (universallyClosedOfIsIso B S hS)
+  obtain ⟨hf, -, hc⟩ := nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B S hS
+    (isQuasiCompactOfIsIso B S hS)
     (affineQuasiSeparated B S hS) hZ
   exact ⟨hf.noetherian_target, hf.isQcqsHom.qc, hc⟩
 
@@ -339,8 +333,7 @@ theorem upperTimesBaseChange_etale_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})
   have hqa : Statements.IsQuasiAffineHom (representedSpaceMap B S hS (𝟙 (baseObj B S hS))) :=
     Points.isQuasiAffineHom_of_isQuasiAffine hZ hN.2.1 (baseObj B S hS) inferInstance _
   have hp : IsProperHom (𝟙 (baseSpace B S hS)) :=
-    isProperHom_id B S hS (tag06LT B S hS) (isQuasiCompactOfIsIso B S hS)
-      (universallyClosedOfIsIso B S hS) _
+    isProperHom_id _
   have hE : DplusQc (baseSpace B S hS) (zeroQc (baseSpace B S hS)).obj :=
     ⟨DerivedCategoryB.isBoundedBelow_of_isZero (isZero_zero _), (zeroQc _).property⟩
   exact ⟨sq, hf.isQcqsHom, hN, hv, hp, hét, hqa, hE,
@@ -383,8 +376,7 @@ theorem isIso_rho_app_of_dplusQc_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u})) 
         IsIso ((rho D hN hN).app (zeroQc _)) := by
   have hN := isNoetherianSpace_baseSpace B S hS (affineQuasiSeparated B S hS) hZ
   have hp : IsProperHom (𝟙 (baseSpace B S hS)) :=
-    isProperHom_id B S hS (tag06LT B S hS) (isQuasiCompactOfIsIso B S hS)
-      (universallyClosedOfIsIso B S hS) _
+    isProperHom_id _
   let c := Compactification.ofProper (𝟙 (baseSpace B S hS)) hp
   have hp' : IsProper B S hS (c.p ≫ c.j).hom := by
     change IsProper B S hS (𝟙 (baseSpace B S hS) ≫ 𝟙 (baseSpace B S hS)).hom
@@ -438,8 +430,7 @@ theorem isIso_rho_app_of_isProper_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
         ∀ E : (Spaces.Dqc (baseSpace B S hS)).FullSubcategory, IsIso ((rho D hN hN).app E) := by
   have hN := isNoetherianSpace_baseSpace B S hS (affineQuasiSeparated B S hS) hZ
   have hp : IsProperHom (𝟙 (baseSpace B S hS)) :=
-    isProperHom_id B S hS (tag06LT B S hS) (isQuasiCompactOfIsIso B S hS)
-      (universallyClosedOfIsIso B S hS) _
+    isProperHom_id _
   let c := Compactification.ofProper (𝟙 (baseSpace B S hS)) hp
   have hp' : IsProper B S hS (c.p ≫ c.j).hom := by
     change IsProper B S hS (𝟙 (baseSpace B S hS) ≫ 𝟙 (baseSpace B S hS)).hom

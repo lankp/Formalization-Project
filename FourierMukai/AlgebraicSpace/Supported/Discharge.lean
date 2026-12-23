@@ -2,8 +2,8 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
+import FourierMukai.AlgebraicSpace.Defs
 import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
-import FourierMukaiSpaces
 
 /-!
 # GL26 Lemma A.9, generation part, without instance arguments

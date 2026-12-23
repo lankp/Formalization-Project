@@ -45,10 +45,9 @@ $H(A)$ in the sense of [Avr98, Example 6.1.2 and the paragraph before Propositio
 every $j$ and every class $h \in H_m(A)$, if $w_j h \in \sum_{i<j} w_i H_m(A)$ then
 $h \in \sum_{i \le j} w_i H_{m-d}(A)$, which for $m < d$ reads $h = 0$.  Classes are written as
 cycles modulo boundaries.  That the $z_i$ are cycles of degree $d$, and that
-$(w_1, \dots, w_r)H(A) \ne H(A)$, is not part of the property.  This is the case of one odd degree
-$d$, written degree by degree, of `TateDatum.IsRegularClassSequence`, which is about cycles of
-arbitrary degrees; the two agree by
-`TateDatum.isRegularClassSequence_iff_isRegularCycleSequence`. -/
+$(w_1, \dots, w_r)H(A) \ne H(A)$, is not part of the property.  For the
+classes of cycles of arbitrary degrees the notion is `StrictCommDGAlgebra.IsRegularSequence`; for
+one odd degree it follows from this one by `StrictCommDGAlgebra.isRegularSequence_ofFn`. -/
 structure IsRegularCycleSequence (𝒜 : ℕ → Submodule R A) (dA : A →ₗ[R] A) (d : ℕ) {r : ℕ}
     (z : Fin r → A) : Prop where
   /-- In a degree $m < d$: if $w_j h \in \sum_{i<j} w_i H_m(A)$ then $h = 0$. -/

@@ -6,7 +6,7 @@ import FourierMukai.Openness.CubeComposition
 import FourierMukai.Equivalence.DescentFaithfullyFlat
 import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherent
 import FourierMukai.AlgebraicSpace.Points.CommonRepresentative
-import FourierMukai.Statements.Main
+import FourierMukai.Statements.Notions
 import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
@@ -22,11 +22,9 @@ over each `Y_i`.  The condition that `Φ_K` is fully faithful (resp. an equivale
 
 ## What is proved
 
-* `fFOrEquivOn_fibreTransform_iff_of_point_eq_of_descent :
-  Statements.FibreRepresentativeIndependenceStatement B S hS`, the statement of
-  `FourierMukai/Statements/Main.lean`, from Proposition 10.11 (1)
-  (`DescentAscent.DescentDbCohQuasiAffineFaithfullyFlatStatement`, a premise) and Corollary 9.4
-  (`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`, used by name,
+* `fFOrEquivOn_fibreTransform_iff_of_point_eq`: **Lemma 12.2**, from Proposition 10.11 (1)
+  (`DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat`, used by name) and Corollary 9.4
+  (`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`, used by name,
   only for "an equivalence").
 * `fFOrEquivOn_fibreTransform_iff_of_point_eq_fullyFaithful`: the fully faithful case, without
   Corollary 9.4.
@@ -53,8 +51,8 @@ faithfulness; Corollary 9.4 enters through Lemma 10.9 over `Spec ℓ`.
 
 ## Premises
 
-`DescentAscent.DescentDbCohQuasiAffineFaithfullyFlatStatement` (Proposition 10.11 (1)).  GL26
-Corollary 9.4 (`SpacesVerified.BaseChangeAdjoints.rightAdjointPreservesDbCoh_unconditional`,
+`DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat` (Proposition 10.11 (1)).  GL26
+Corollary 9.4 (`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`,
 equivalences only), Lemma 3.2 (`Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`),
 Proposition 3.12 (3) ⇒ (1) (`SpacesVerified.perf_of_tensorPointBounded`) and Lemma 4.4 are used
 directly; the tagged AxiomMath inputs of `FourierMukai/Equivalence/AdjointBaseChange.lean` and
@@ -89,16 +87,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Lemma
 
 variable
-  (h1011 : DescentDbCohQuasiAffineFaithfullyFlatStatement B S hS)
   (hZ : B.Contains (⊤_ Scheme.{u}))
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-include h1011 in
 /-- **Lemma 12.2, one implication** (`lem:independence_for_rep_with_ff_or_eq`): in Setup 2.20
 let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively perfect over each `Y_i`, and let
 `x`, `y` be representatives of one point of `|S'|`.  If the fibre transform at `x` is fully
 faithful (resp. an equivalence) on `D_qc`, so is the fibre transform at `y`.  Corollary 9.4
-(`rightAdjointPreservesDbCoh_unconditional`) is used only for "an equivalence". -/
+(`dbCoh_obj_of_adjunction_transformOver`) is used only for "an equivalence". -/
 theorem fFOrEquivOn_fibreTransform_of_point_eq (hS' : IsNoetherianSpace hZ S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : IsPseudoCoherent _ K)
@@ -185,18 +181,19 @@ theorem fFOrEquivOn_fibreTransform_of_point_eq (hS' : IsNoetherianSpace hZ S')
     cases equiv
     · exact (hLr.1.out 1 2).1 h₃
     · exact (hLr.2.2.out 1 2).1 h₃
-  have h₅ := h1011 hZ (pullback.snd f₁ y.hom) (pullback.snd f₂ y.hom) (fieldMap b) hy hr
+  have h₅ := DescentAscent.descent_dbCoh_quasiAffine_faithfullyFlat hZ (pullback.snd f₁ y.hom)
+    (pullback.snd f₂ y.hom) (fieldMap b) hy hr
     (isProperHom_snd hf₁) hfly₁ (isProperHom_snd hf₂) hfly₂ hbqa (isFlatHom_fieldMap b)
     (isSurjective_fieldMap b) _ hKyq hKypc hKy₁ hKy₂ equiv h₄
   cases equiv
   · exact (hLy.1.out 1 2).2 h₅
   · exact hLy.2.1 h₅
 
-include h1011 in
 /-- **Lemma 12.2, fully faithful case** (`lem:independence_for_rep_with_ff_or_eq`): in Setup 2.20
 let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively perfect over each `Y_i`.  For two
 representatives `x`, `y` of one point of `|S'|`, the fibre transform at `x` is fully faithful on
-`D_qc` iff the fibre transform at `y` is.  From Proposition 10.11 (1) (`h1011`). -/
+`D_qc` iff the fibre transform at `y` is.  From Proposition 10.11 (1)
+(`descent_dbCoh_quasiAffine_faithfullyFlat`). -/
 theorem fFOrEquivOn_fibreTransform_iff_of_point_eq_fullyFaithful (hS' : IsNoetherianSpace hZ S')
     (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
@@ -206,34 +203,44 @@ theorem fFOrEquivOn_fibreTransform_iff_of_point_eq_fullyFaithful (hS' : IsNoethe
     FullyFaithfulOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom K) ↔
       FullyFaithfulOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ y.hom K) :=
   ⟨fFOrEquivOn_fibreTransform_of_point_eq
-      h1011 hZ
+      hZ
       f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 false x y hxy,
     fFOrEquivOn_fibreTransform_of_point_eq
-      h1011 hZ
+      hZ
       f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 false y x
       hxy.symm⟩
 
 end Lemma
 
-section Statement
+section Independence
 
-/-- **Lemma 12.2** (`lem:independence_for_rep_with_ff_or_eq`), as stated in
-`FourierMukai/Statements/Main.lean`, from Proposition 10.11 (1) (`h1011`) and Corollary 9.4
-(`rightAdjointPreservesDbCoh_unconditional`, used by name, only for "an equivalence"): in
-Setup 2.20, for `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`,
-whether `Φ_K` is fully faithful (resp. an equivalence) at
-`p ∈ |S'|` does not depend on the representative of `p`. -/
-theorem fFOrEquivOn_fibreTransform_iff_of_point_eq_of_descent (h1011 :
-    DescentDbCohQuasiAffineFaithfullyFlatStatement B S hS) :
-    FibreRepresentativeIndependenceStatement B S hS :=
-  fun hZ _ _ _ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ _ hKq hKpc h1 h2 equiv x y hxy =>
-    ⟨fFOrEquivOn_fibreTransform_of_point_eq
-        h1011 hZ
-        f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 equiv x y hxy,
-      fFOrEquivOn_fibreTransform_of_point_eq
-        h1011 hZ
-        f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 equiv y x hxy.symm⟩
+/-- **Lemma 12.2** (`lem:independence_for_rep_with_ff_or_eq`).  In Setup 2.20, let
+`K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudocoherent and relatively perfect over each `Y_i`.  Whether `Φ_K`
+is fully faithful (resp. an equivalence) at `p ∈ |S'|` does not depend on the representative: for
+two representatives `x`, `y` of the same point, `Φ_{L(t_x')^*K}` is fully faithful (resp. an
+equivalence) on `D_qc` iff `Φ_{L(t_y')^*K}` is.  From Proposition 10.11 (1)
+(`descent_dbCoh_quasiAffine_faithfullyFlat`) and Corollary 9.4
+(`dbCoh_obj_of_adjunction_transformOver`, only for "an equivalence"), both used by name.
 
-end Statement
+Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
+$K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  The
+condition that $\Phi_K$ is fully faithful (resp. an equivalence) at some $p\in |S|$ is independent
+of the representative of $p$." -/
+@[paper GL26 "lem:independence_for_rep_with_ff_or_eq"]
+theorem fFOrEquivOn_fibreTransform_iff_of_point_eq (hZ : B.Contains (⊤_ Scheme.{u}))
+    {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
+    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+    (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
+    (K : D B S hS (pullback f₁ f₂)) (hKq : Dqc _ K) (hKpc : IsPseudoCoherent _ K)
+    (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K)
+    (equiv : Bool) (x y : Representative S') (hxy : x.point = y.point) :
+    FFOrEquivOn equiv (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom K) ↔
+      FFOrEquivOn equiv (Dqc _) (Dqc _) (fibreTransform f₁ f₂ y.hom K) :=
+  ⟨fFOrEquivOn_fibreTransform_of_point_eq hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 equiv x y
+      hxy,
+    fFOrEquivOn_fibreTransform_of_point_eq hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 equiv y x
+      hxy.symm⟩
+
+end Independence
 
 end RelativeFM.Spaces.Openness

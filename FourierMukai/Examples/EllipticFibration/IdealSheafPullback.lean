@@ -51,7 +51,7 @@ degree zero);
 
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (08IR),
 `AlgebraicGeometry.Space.TorIndependent.symm` (08IP is symmetric),
-`Elliptic.PullUnitCompInput` (0D6D at `𝒪`).
+`smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp` (0D6D at `𝒪`).
 -/
 
 noncomputable section
@@ -120,9 +120,9 @@ theorem torIndependent_diagonal_cubeMap (hfl : IsFlatHom f) :
 /-- **Proposition 11.4 for the cone `C_f`**, with only the hypotheses its proof uses (`f` proper
 and flat): `L(t')^*C_f ≅ C_{f'}`. -/
 theorem nonempty_baseChangeKernel_diagCone_iso
-    (hU : PullUnitCompInput B S hS) (hf : IsProperHom f) (hfl : IsFlatHom f) :
+    (hf : IsProperHom f) (hfl : IsFlatHom f) :
     Nonempty (baseChangeKernel f f t (diagCone f) ≅ diagCone (pullback.snd f t)) :=
-  nonempty_pull_structureCone_iso hU (isPullback_diagonal_cubeMap f t)
+  nonempty_pull_structureCone_iso (isPullback_diagonal_cubeMap f t)
     (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f)
     (torIndependent_diagonal_cubeMap f t hfl)
 
@@ -131,9 +131,9 @@ theorem nonempty_baseChangeKernel_diagCone_iso
 08IR, the symmetry of 08IP, Stacks 0D6D at `𝒪`. -/
 @[paper GL26 "prop:derived_pullback_ideal_sheaf" "for C_f[-1]"]
 theorem nonempty_baseChangeKernel_diagIdeal_iso
-    (hU : PullUnitCompInput B S hS) (hf : IsProperHom f) (hfl : IsFlatHom f) :
+    (hf : IsProperHom f) (hfl : IsFlatHom f) :
     Nonempty (baseChangeKernel f f t (diagIdeal f) ≅ diagIdeal (pullback.snd f t)) := by
-  obtain ⟨e⟩ := nonempty_baseChangeKernel_diagCone_iso f t hU hf hfl
+  obtain ⟨e⟩ := nonempty_baseChangeKernel_diagCone_iso f t hf hfl
   exact ⟨((pull (cubeMap f f t)).commShiftIso (-1 : ℤ)).app (diagCone f) ≪≫
     (shiftFunctor _ (-1 : ℤ)).mapIso e⟩
 
