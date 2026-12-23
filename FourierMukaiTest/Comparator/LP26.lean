@@ -10,7 +10,6 @@ import FourierMukai.WeakApproximability.Functoriality
 import FourierMukai.WeakApproximability.GluedAisle
 import FourierMukai.WeakApproximability.GluedTExact
 import FourierMukai.WeakApproximability.GluingConverse
-import FourierMukai.WeakApproximability.GluingZeroDetecting
 import FourierMukai.WeakApproximability.HomVanishing
 import FourierMukai.WeakApproximability.IteratedApproximation
 import FourierMukai.WeakApproximability.LiftableClosure
@@ -675,7 +674,7 @@ theorem remark_5_1_octahedra (S : GluingSetup DZ D DU)
       Triangle.mk f (r ≫ ρ) h ∈ distTriang D ∧
       envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) E ∧
       S.tD.le (-1) D'' :=
-  S.exists_distTriang_of_stages q r s hT hE₁ hiN c c' d hVR hV hR
+  S.exists_distTriang_of_stages q r s hT hE₁ hiN c c' d hVR le_rfl le_rfl hV hR
 
 end
 

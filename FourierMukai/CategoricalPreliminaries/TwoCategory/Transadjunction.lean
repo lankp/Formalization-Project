@@ -194,8 +194,8 @@ variable {T : C ⥤ C} {T' : C' ⥤ C'} {F : C ⥤ C'} {G : C' ⥤ C} (adj : F �
 
 /-- If `T` and `T'` are equivalences and `ξ` is an isomorphism, then the right mate
 `T G ⟶ G T'` of `ξ` is an isomorphism: Lemma 7.11(3)
-(`lem:when_mate_correspondence_preserves_isos`, `isIso_mate_iff_of_isEquivalence`), as in the
-paper's proof of Lemma B.5(1). -/
+(`lem:when_mate_correspondence_preserves_isos`, `isIso_mate_iff_of_isEquivalence`); used for
+Lemma B.5(1). -/
 lemma isIso_mate [T.IsEquivalence] [T'.IsEquivalence] : IsIso (mate adj adj ξ.hom) :=
   (isIso_mate_iff_of_isEquivalence adj adj ξ.hom).2 inferInstance
 

@@ -30,8 +30,8 @@ spaces with `X` quasi-compact,
 
 ## Proof
 
-LP26's proof, step by step.  An open immersion is a monomorphism, hence quasi-separated
-(`isQuasiSeparated_of_mono'`, AxiomMath's two-line proof, reproduced).
+An open immersion is a monomorphism, hence quasi-separated (`isQuasiSeparated_of_mono'`, AxiomMath's
+two-line proof, reproduced).
 
 * `Rj_*` maps `D_qc(U)` into `D_qc(X)` (Stacks 08FA,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`) and preserves
@@ -184,7 +184,7 @@ variable {U X : AlgebraicSpaces B S hS} (j : U ⟶ X)
 
 /-- **Support under `Rj_*`** (part of Lemma 5.7, `lem:qcqs_open_pushforward`): for `j` a
 quasi-compact open immersion and `V ⊆ |U|` open, `Rj_*` sends `D_{qc,|U| ∖ V}(U)` into
-`D_{qc,|X| ∖ j(V)}(X)`.  LP26's argument: with `v : V ⟶ X` the open subspace with points `j(V)`,
+`D_{qc,|X| ∖ j(V)}(X)`.  Proof: with `v : V ⟶ X` the open subspace with points `j(V)`,
 the base change of `j` along `v` is the identity of `V`, and `v` is flat, so by Stacks 08IR
 `Lv^* Rj_* E` is the restriction of `E` to `V`, which is zero; hence `Rj_* E` is supported on
 `|X| ∖ j(V)`.  `Rj_* E ∈ D_qc(X)` is Stacks 08FA (1). -/

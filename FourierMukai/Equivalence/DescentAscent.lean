@@ -109,7 +109,7 @@ theorem fFOrEquivOn_dbCoh_iff_forall_quasiAffine
 /-- **Theorem 10.13** (`thm:descent_ascent`), **the step (4) ⇒ (3)**: in Setup 2.20, for
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i` and two
 representatives `t : Spec k ⟶ S'`, `h : Spec k' ⟶ S'` of one point of `|S'|`, if `Φ_{L(t')^*K}` is
-fully faithful (resp. an equivalence) on `D^b_coh`, so is `Φ_{L(h')^*K}`.  GL26's proof: choose a
+fully faithful (resp. an equivalence) on `D^b_coh`, so is `Φ_{L(h')^*K}`.  Proof: choose a
 field `ℓ` with `b : Spec ℓ ⟶ Spec k`, `a : Spec ℓ ⟶ Spec k'` and `t ∘ b = h ∘ a`
 (`Points.exists_common_representative`); ascend from `Spec k` to `Spec ℓ` along `b` by
 Proposition 10.12 (`prop:ascending`); identify the base change along `t` and then `b` with the

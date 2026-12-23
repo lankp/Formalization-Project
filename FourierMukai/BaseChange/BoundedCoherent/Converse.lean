@@ -23,8 +23,7 @@ proper and `E ∈ D_qc(Y₁ ×_S Y₂)` pseudo-coherent, if `Φ_E(D^b_coh(Y₁))
 
 ## What is proved
 
-`isRelativelyPerfect_of_transformOver_preserves_dbCoh` is GL26's proof, from two results of the
-paper:
+`isRelativelyPerfect_of_transformOver_preserves_dbCoh` is proved from two results of GL26:
 
 * Theorem 1.3 (`thm:stacky_all_coincide`, `Properness.isRelativelyPerfect_tfae`), used for
   (2) ⇒ (1): `p₁`-perfectness may be tested on `A ∈ D^b_coh(Y₁)`;
@@ -39,7 +38,7 @@ Lemma 6.1 (`lem:boundedness_via_coaisle`) for `Z = |X|`, used on `Y₂` and on `
 `transformOver_preserves_dbCoh_of_isRelativelyPerfect` ((1) ⇒ (2)) and
 `isRelativelyPerfect_of_transformOver_preserves_dbCoh` ((2) ⇒ (1)).
 
-## The proof (GL26)
+## Proof
 
 Let `G_i` be compact generators of `D_qc(Y_i)` and `A ∈ D^b_coh(Y₁)`; put `K = Lp₁^*G₁` and
 `M = E ⊗^L Lp₁^*A`, which is pseudo-coherent (`isPseudoCoherent_tensorObj`), hence bounded above.
@@ -132,11 +131,10 @@ end Box
 
 /-! ### Proposition 6.8, (2) ⇒ (1) -/
 
-/-- **Proposition 6.8, (2) ⇒ (1)** (`prop:preservation_of_dbcoh`), by GL26's proof (module
-docstring), from Theorem 1.3 (`Properness.isRelativelyPerfect_tfae`) and Lemma 6.1
-(`exists_isGE_iff_forall_shift_hom_eq_zero`).  Let `S'` be a Noetherian algebraic space,
-`f_i : Y_i ⟶ S'` proper and `E ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent.  If
-`Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`, then `E` is `p₁`-perfect. -/
+/-- **Proposition 6.8, (2) ⇒ (1)** (`prop:preservation_of_dbcoh`), from Theorem 1.3
+(`Properness.isRelativelyPerfect_tfae`) and Lemma 6.1 (`exists_isGE_iff_forall_shift_hom_eq_zero`).
+Let `S'` be a Noetherian algebraic space, `f_i : Y_i ⟶ S'` proper and `E ∈ D_qc(Y₁ ×_{S'} Y₂)`
+pseudo-coherent.  If `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`, then `E` is `p₁`-perfect. -/
 theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)

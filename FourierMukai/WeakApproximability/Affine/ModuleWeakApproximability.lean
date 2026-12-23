@@ -69,9 +69,9 @@ self-extensions vanish. -/
 theorem compactHomZeroAtTop : CompactHomZeroAtTop (DerivedCategory (ModuleCat.{u} A)) :=
   compactHomZeroAtTop_of_isClassicalGeneratorOnCompacts
     (eventuallyHomZero_singleFunctor_regularModule A)
-    (RelativeFM.Spaces.Stacks.tag09SR_paperForm _ _
-      (isPaperGenerator_singleFunctor_regularModule A)
-      (isCompactAb_singleFunctor_regularModule A))
+    (RelativeFM.Spaces.Stacks.isClassicalGeneratorOnCompacts_of_isPaperGenerator
+      (isCompactAb_singleFunctor_regularModule A)
+      (isPaperGenerator_singleFunctor_regularModule A))
 
 /-- The weak approximation data of `D(A)`: the regular module `A[0]` as compact generator, the
 standard `t`-structure and bound one. -/

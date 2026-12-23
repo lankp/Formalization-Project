@@ -275,7 +275,7 @@ include hext hsplit hU in
 (`Statements.EllipticFibrationAutoequivalenceStatement`): for an elliptic `X`-fibration `f : Y ⟶ X`,
 `Φ_{𝓘_{Δ_f}}` induces an autoequivalence of `D^b_coh(Y)`.
 
-GL26's proof: `𝓘_{Δ_f} = C_f[-1]` is relatively perfect over both factors (Lemma 11.1 and the
+Proof: `𝓘_{Δ_f} = C_f[-1]` is relatively perfect over both factors (Lemma 11.1 and the
 stability of relative perfectness under shifts) and lies in `D^b_coh`; by Theorem 10.13,
 (4) ⇒ (1) (`h1013`, applied to `𝓘_{Δ_f}`), it suffices that the fibre of `Φ_{𝓘_{Δ_f}}` at one
 representative `t` of each closed point is an equivalence on `D^b_coh`; the kernel base-changes to

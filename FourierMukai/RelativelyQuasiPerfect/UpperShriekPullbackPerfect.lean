@@ -18,7 +18,7 @@ there is an isomorphism, for all `G, B ∈ D_qc(X)`,
 
 `𝐑𝓗om(E, f^×G) ⊗^L Lf^*B ⟶ 𝐑𝓗om(E, f^×(G ⊗^L B))`.
 
-GL26's proof has two parts: (I) the canonical morphism is an isomorphism for `B` perfect (for
+The proof has two parts: (I) the canonical morphism is an isomorphism for `B` perfect (for
 every `E ∈ D_qc(Y)`); (II) for `E` `f`-quasi-perfect both sides commute with coproducts in `B`,
 so the `B` for which it is an isomorphism form a localizing subcategory containing the compact
 generators.  **This file is part (I)**; part (II) is not in this file.

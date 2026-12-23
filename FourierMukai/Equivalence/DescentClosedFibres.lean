@@ -27,8 +27,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   unit is invertible at the objects of `P` restricts to a fully faithful functor `P → Q`.
 * `isIso_of_isIso_pull_closedPt`: for `f : Y ⟶ S'` proper, `S'` Noetherian, a morphism
   `φ : E ⟶ F` of `D^b_coh(Y)` is invertible as soon as `Lt^*φ` is, for every finite-type
-  representative `x : Spec k ⟶ S'` of a closed point and `t : Y ×_{S'} Spec k ⟶ Y`.  This is
-  GL26's argument for `cone(η_P)`: the cone `C` lies in `D^b_coh(Y)` (`Dbcoh.dbCoh_obj₃`), so
+  representative `x : Spec k ⟶ S'` of a closed point and `t : Y ×_{S'} Spec k ⟶ Y`.  It is applied
+  to `cone(η_P)`.  Proof: the cone `C` lies in `D^b_coh(Y)` (`Dbcoh.dbCoh_obj₃`), so
   `f(Supp C)` is closed (Stacks 07TZ, `|f|` closed); if it were nonempty it would contain a closed
   point `s` (`rmk:topological_fact_for_stacks`, `Points.exists_isClosedPt_of_isClosed`) with a
   finite-type representative `x` (Stacks 0H1U, 06QX,

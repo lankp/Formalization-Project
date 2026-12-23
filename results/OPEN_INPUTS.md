@@ -6,13 +6,7 @@ the same kind).  The open ones are the three `Prop`s of the abstract Fourier–M
 (`FourierMukai/BaseChange/IntegralTransformCube.lean`, §2).  They are open items, not permitted
 inputs (`AGENTS.md`, hard rule 2), and no numbered result of a formalized manuscript depends on them: no declaration
 that `results/COVERAGE.md` or a `@[paper]` tag names for a numbered result of a manuscript takes
-one of the open inputs below.  The only named `Prop` of `FourierMukai/` among the hypotheses of a
-tagged declaration is `StacksInterface.Tag09SN` (Stacks 09SN), taken by the variants of GL26
-Lemmas 2.4 and 2.5 tagged `"Stacks 09SN as a hypothesis"`; `Spaces.Stacks.tag09SN` proves it from
-AxiomMath, and the forms as printed take no hypothesis (§3).
-
-`FourierMukai/WeakApproximability/` has one named hypothesis,
-`CompactGeneratorsClassicallyGenerate` (Stacks 09SR), which is proved (§3).
+one of the open inputs below.
 
 Marks in the consumer columns: **[P]** a declaration pinned in a
 `results/statement-baseline*.txt`, **[A]** one with a `#print axioms` line in
@@ -36,14 +30,7 @@ renders GL26 Setup 2.20 (`setup:fm_cube_pullback`) for a `TensorPullPushData P`.
 | `FMCube.FlatBaseChangeLeft`, `FMCube.FlatBaseChangeRight` (`IntegralTransformCube.lean`) | the base change map `θ` of GL26 Lemma-Definition 7.13 is invertible on all of `P.obj` for the face `sq₁`, resp. `sq₂` (Stacks 08IR) | `isIso_beta`, `betaIso`, **[A]** `nonempty_betaIso` (Left); `isIso_alpha`, `alphaIso`, **[A]** `nonempty_alphaIso` (Right); **[A]** `mateEquiv_alphaIso_hom_eq_betaIso_hom` (both) | abstract forms of GL26 Lemmas 6.11 and 10.1.  Over algebraic spaces flat base change holds on `D_qc`, not on all of `D(𝒪)`, so these `Prop`s are not instantiated: `FourierMukai/BaseChange/Cube.lean` uses their `D_qc` forms, which are proved (`SpacesVerified.isIso_alpha_app_of_isFlat_unconditional`, `SpacesVerified.isIso_beta_app_of_qcqs`) |
 | `FMCube.ProjectionFormula` (`IntegralTransformCube.lean`) | the projection map `R t'_* E ⊗ K ⟶ R t'_*(E ⊗ L t'^* K)` is invertible for every `K` (Stacks 08IN) | `isIso_beta`, `betaIso`, **[A]** `nonempty_betaIso`, **[A]** `mateEquiv_alphaIso_hom_eq_betaIso_hom` | as above (GL26 Lemma 10.1) |
 
-## 3. Stacks tags as named `Prop`s, proved in `FourierMukaiSpaces`
-
-| name (file) | assumes | consumers | proved by |
-|---|---|---|---|
-| `StacksInterface.Tag09SN D` (`FourierMukai/CategoricalPreliminaries/CellApproximation.lean`) | Stacks 09SN: in a category with coproducts and a set of compact objects detecting zero, every object is a homotopy colimit of cells built from sums of their shifts | **[A]** `isLocalizingGenerator_of_tag09SN`, **[A]** `isLocalizingGenerator_of_isPaperGenerator_of_tag09SN`, **[A]** `isPaperGenerator_iff_localizingClosure_eq_top` (tagged GL26 Lemma 2.4, `"Stacks 09SN as a hypothesis"`), **[A]** `singlyCompactlyGenerated_iff`, **[A]** `isEquivalence_iff_compactRestriction_isEquivalence_of_tag09SN` (tagged GL26 Lemma 2.5, zero-detection form) | **[P]** `Spaces.Stacks.tag09SN`, from AxiomMath's `exists_isHomotopyColimit_of_compactlyGenerated`.  GL26 Lemma 2.4 as printed is `Spaces.Stacks.isPaperGenerator_iff_localizingClosure_eq_top_of_isCompactAb`, with no hypothesis |
-| `CompactGeneratorsClassicallyGenerate C` (`FourierMukai/WeakApproximability/GeneratorChange.lean`) | Stacks 09SR for a triangulated `C`: with small coproducts, a compact zero-detecting object classically generates the compact objects | `exists_changeGenerator_of_compactGeneratorsClassicallyGenerate`, **[A]** `tStructureEquivalent_of_inPreferredClass`, `exists_paperData_at_generated`, **[A]** `OpenClosedFrame.exists_paperData` | **[P]** `Spaces.Stacks.tag09SRPaper`, from AxiomMath's `isWeakTriangulatedGenerator_iff_triangEnvelope_eq_isCompactObject_and_isCompactlyGenerated` through `FourierMukai/CategoricalPreliminaries/StacksBridges.lean` |
-
-## 4. Not hypotheses
+## 3. Not hypotheses
 
 Matched by the name search but not taken in place of a proof:
 * setup and interface data that a theorem instantiates: `PullPushData`, `TensorPullPushData`

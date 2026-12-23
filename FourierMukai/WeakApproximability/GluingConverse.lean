@@ -12,10 +12,10 @@ import Mathlib.Tactic
 # The reverse implication in Theorem 1.1
 
 This file proves Lemma 4.6 and Proposition 4.8 of Lank--Pauwels under Setup 4.4 and assembles the
-closing argument of their §4. Starting with an approximation of `i^*F`, Proposition 4.8 lifts its
-first morphism to `D`. After taking the cone, Lemma 4.6's approximation (which is the shifted form
-of Lemma 3.4) approximates its `j^*`-component. Remark 3.2(2) glues the two approximations, and
-Lemma 4.2 detects the required aisle bound.
+closing argument of their §4.  Starting with an approximation of `i^*F`, Proposition 4.8 lifts its
+first morphism to `D`.  After taking the cone, Lemma 3.4, shifted, approximates its
+`j^*`-component.  Remark 3.2(1) and Lemma 4.2 give the required aisle bound, and Remark 3.2(2)
+glues the two approximations.
 
 ## Main results
 
@@ -215,9 +215,10 @@ theorem exists_firstApproximation (S : GluingSetup DZ D DU)
 /-- **Remark 5.1** (unlabelled), the octahedra of the last paragraph of the proof of Theorem 1.1
 (`thm:glueing_weak_approx`).  Under Setup 4.4, let `E₁ ⟶ F ⟶ N ⟶ E₁⟦1⟧` be distinguished with
 `E₁ ∈ ⟨G⟩^[-B,B]` and `i^*N ∈ D_Z^{≤-1}` (the stage on `D_Z`, `exists_firstApproximation`), and
-`V ⟶ j^*N ⟶ R ⟶ V⟦1⟧` distinguished with `V ∈ ⟨G_U⟩^[-B,B]` and `R ∈ D_U^{≤-1}` (the stage on
-`D_U`, `exists_distTriang_envelope_le_neg_one_of_le`).  Complete `ψ = ε_N ∘ j_!(c) : j_!V ⟶ N` to
-a distinguished triangle `j_!V ⟶ N ⟶ D'' ⟶ j_!V⟦1⟧`; then `D'' ∈ D^{≤-1}` (Remark 3.2(1)), and
+`V ⟶ j^*N ⟶ R ⟶ V⟦1⟧` distinguished with `V ∈ ⟨G_U⟩^[a,b]`, `-B ≤ a`, `b ≤ B`, and
+`R ∈ D_U^{≤-1}` (the stage on `D_U`, `exists_distTriang_envelope_le_neg_one_of_le`).  Complete
+`ψ = ε_N ∘ j_!(c) : j_!V ⟶ N` to a distinguished triangle `j_!V ⟶ N ⟶ D'' ⟶ j_!V⟦1⟧`.  Then
+`D'' ∈ D^{≤-1}` (Remark 3.2(1) and Lemma 4.2: `D''` is an extension of `i_*i^*N` by `j_!R`), and
 the cocone `E` of `ρ ∘ r : F ⟶ D''` lies in `⟨G⟩^[-B,B]` (Remark 3.2(2)), giving the approximating
 triangle `E ⟶ F ⟶ D'' ⟶ E⟦1⟧`.
 
@@ -231,9 +232,9 @@ G\rangle}^{[-3A,3A]}$. [...] Thus, $E\to X\to D^{\prime\prime}\to E[1]$ is a dis
 triangle with $E\in \overline{\langle G\rangle}^{[-3A,3A]}$ and $D^{\prime\prime}\in
 \mathcal{D}^{\leq -1}$.
 
-The hypothesis `V ∈ ⟨G_U⟩^[-B,B]` (`B = 3A`) is implied by the printed `V ∈ ⟨G_U⟩^[-A,2A+1]`
-of the stage on `D_U`, since `2A + 1 ≤ 3A`: the bound `A` of Setup 4.4 is a positive integer
-(`GluingSetup.A_pos`, the maximum of the positive bounds of weak approximation data). -/
+The stage on `D_U` gives `V ∈ ⟨G_U⟩^[-A,2A+1]`, the case `a = -A`, `b = 2A + 1`: `2A + 1 ≤ 3A = B`,
+as `A` is a positive integer (`GluingSetup.A_pos`).  Then `j_!V ∈ ⟨G⟩^[a,b]` by Lemma 3.1(3), and
+`⟨G⟩^[a,b] ⊆ ⟨G⟩^[-B,B]` by Lemma 3.1(2). -/
 @[paper LP26 "5.1" "(octahedra)"]
 theorem exists_distTriang_of_stages (S : GluingSetup DZ D DU)
     [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
@@ -241,8 +242,8 @@ theorem exists_distTriang_of_stages (S : GluingSetup DZ D DU)
     (hT : Triangle.mk q r s ∈ distTriang D) (hE₁ : envelope S.G (-S.B) S.B E₁)
     (hiN : S.tZ.le (-1) (S.R.iStar.obj N))
     {V R : DU} (c : V ⟶ S.R.jStar.obj N) (c' : S.R.jStar.obj N ⟶ R) (d : R ⟶ V⟦(1 : ℤ)⟧)
-    (hVR : Triangle.mk c c' d ∈ distTriang DU) (hV : envelope S.GU (-S.B) S.B V)
-    (hR : S.tU.le (-1) R) :
+    (hVR : Triangle.mk c c' d ∈ distTriang DU) {a b : ℤ} (ha : -S.B ≤ a) (hb : b ≤ S.B)
+    (hV : envelope S.GU a b V) (hR : S.tU.le (-1) R) :
     ∃ (D'' E : D) (ρ : N ⟶ D'') (δ : D'' ⟶ (S.R.jShriek.obj V)⟦(1 : ℤ)⟧) (f : E ⟶ F)
       (h : D'' ⟶ E⟦(1 : ℤ)⟧),
       Triangle.mk ((S.R.jShriekAdj.homEquiv V N).symm c) ρ δ ∈ distTriang D ∧
@@ -250,52 +251,28 @@ theorem exists_distTriang_of_stages (S : GluingSetup DZ D DU)
       envelope S.G (-S.B) S.B E ∧ S.tD.le (-1) D'' := by
   let p : S.R.jShriek.obj V ⟶ N := (S.R.jShriekAdj.homEquiv V N).symm c
   obtain ⟨C, k, l, hC⟩ := distinguished_cocone_triangle p
-  let Ti := S.R.iStar.mapTriangle.obj (Triangle.mk p k l)
-  have hTi : Ti ∈ distTriang DZ := S.R.iStar.map_distinguished _ hC
-  have hzero : IsZero Ti.obj₁ := S.R.iStar_jShriek_isZero V
-  have : IsIso (S.R.iStar.map k) := (Ti.isZero₁_iff_isIso₂ hTi).1 hzero
-  let ei : S.R.iStar.obj N ≅ S.R.iStar.obj C := asIso (S.R.iStar.map k)
-  have hiC : S.tZ.le (-1) (S.R.iStar.obj C) :=
-    (S.tZ.le (-1)).prop_of_iso ei hiN
-  let Tj := S.R.jStar.mapTriangle.obj (Triangle.mk p k l)
-  have hTj : Tj ∈ distTriang DU := S.R.jStar.map_distinguished _ hC
-  let eV : Tj.obj₁ ≅ V := (asIso (S.R.jShriekAdj.unit.app V)).symm
-  have hw : c = S.R.jShriekAdj.unit.app V ≫ S.R.jStar.map p := by
-    change c = S.R.jShriekAdj.unit.app V ≫
-      S.R.jStar.map ((S.R.jShriekAdj.homEquiv V N).symm c)
-    simpa only [Equiv.apply_symm_apply] using
-      (S.R.jShriekAdj.homEquiv_unit
-        (f := (S.R.jShriekAdj.homEquiv V N).symm c))
-  have hcomm : Tj.mor₁ = eV.hom ≫ c := by
-    change S.R.jStar.map p = inv (S.R.jShriekAdj.unit.app V) ≫ c
-    rw [hw]
-    simp
-  obtain ⟨l', hV'⟩ := exists_distinguished_triangle_same_mor₂ Tj hTj eV c hcomm
-  let φR := completeDistinguishedTriangleMorphism (Triangle.mk c c' d)
-    (Triangle.mk c Tj.mor₂ l') hVR hV' (𝟙 V) (𝟙 (S.R.jStar.obj N)) (by
-      change c ≫ 𝟙 (S.R.jStar.obj N) = 𝟙 V ≫ c
-      simp)
-  have : IsIso φR.hom₁ := by change IsIso (𝟙 V); infer_instance
-  have : IsIso φR.hom₂ := by change IsIso (𝟙 (S.R.jStar.obj N)); infer_instance
-  have : IsIso φR.hom₃ := by
-    apply isIso₃_of_isIso₁₂ φR hVR hV'
-    · infer_instance
-    · infer_instance
-  let eR' := asIso φR.hom₃
-  let eR : R ≅ Tj.obj₃ := eR'
-  have hjC : S.tU.le (-1) (S.R.jStar.obj C) := (S.tU.le (-1)).prop_of_iso eR hR
+  -- Remark 3.2(1) for `ψ = ε_N ∘ j_!(c)`: a triangle `j_!R ⟶ D'' ⟶ i_*i^*N ⟶ j_!R⟦1⟧`
+  have hp : S.R.jShriek.map c ≫ S.R.jShriekAdj.counit.app N = p :=
+    (S.R.jShriekAdj.homEquiv_counit _ _ c).symm
+  obtain ⟨u₀, v₀, hO, -⟩ := exists_distTriang_cones_comp (S.R.jShriek.map c)
+    (S.R.jShriekAdj.counit.app N) _ _ _ _ k l (S.R.jShriek.map_distinguished _ hVR)
+    (S.R.first_distinguished N) (by rw [hp]; exact hC)
+  -- both ends lie in `D^{≤ -1}` (Lemma 4.2), and aisles are closed under extensions
+  have hCle : S.tD.le (-1) C := (S.tD.isLE₂ _ hO (-1)
+    ⟨le_jShriek_obj_of_le S.R.iStar S.R.jShriek S.R.jStar S.tD S.tZ S.tU S.tD_glued
+      S.R.jShriekAdj S.R.jShriekCompIStarIso (-1) hR⟩
+    ⟨le_iLower_obj_of_le S.R.iStar S.R.iLower S.R.jStar S.tD S.tZ S.tU S.tD_glued
+      S.R.iStarAdj S.R.iLowerCompJStarIso (-1) hiN⟩).le
   obtain ⟨E', f, h, hE'⟩ := distinguished_cocone_triangle₁ (r ≫ k)
   obtain ⟨u, v, huv⟩ := exists_distTriang_cocones_comp r k q s p l f h hT hC hE'
   have hJX : envelope S.G (-S.B) S.B (S.R.jShriek.obj V) :=
-    envelope_jShriek_obj S.R S.GU S.G S.jShriek_GU_mem_envelope_zero hV
+    envelope_mono S.G ha hb _
+      (envelope_jShriek_obj S.R S.GU S.G S.jShriek_GU_mem_envelope_zero hV)
   have hE'env : envelope S.G (-S.B) S.B E' := by
     let : (envelope S.G (-S.B) S.B).IsTriangulatedClosed₂ :=
       envelope_isTriangulatedClosed₂ S.G (-S.B) S.B
     exact (envelope S.G (-S.B) S.B).ext_of_isTriangulatedClosed₂
       (Triangle.mk u v (p ≫ s)) huv hE₁ hJX
-  have hCle : S.tD.le (-1) C := by
-    rw [le_eq_gluedLe S.R.iStar S.R.jStar S.tD S.tZ S.tU S.tD_glued (-1)]
-    exact ⟨hiC, hjC⟩
   exact ⟨C, E', k, l, f, h, hC, hE', hE'env, hCle⟩
 
 end GluingSetup
@@ -320,8 +297,8 @@ form weak approximation data on `D`.
 
 The approximation triangle is obtained in two stages (Remark 5.1): Proposition 4.8 lifts an
 approximation of `i^*F` (`exists_firstApproximation`); Lemma 3.4 approximates the
-`j^*`-component of its cone (`exists_distTriang_jStar_obj_envelope`); the octahedra of Remark 3.2
-combine the two (`exists_distTriang_of_stages`). -/
+`j^*`-component of its cone (`exists_distTriang_envelope_le_neg_one_of_le`); the octahedra of
+Remark 3.2 combine the two (`exists_distTriang_of_stages`). -/
 theorem exists_paperWeakApproximationData_of_setup (S : GluingSetup DZ D DU)
     [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] [HasCoproducts.{v} DU] :
     ∃ (W : PaperWeakApproximationData D), W.t = S.tD ∧ W.G = S.G ∧ W.A = S.B := by
@@ -352,21 +329,15 @@ theorem exists_paperWeakApproximationData_of_setup (S : GluingSetup DZ D DU)
   have hNK : S.tD.le S.K N := by
     exact (S.tD.isLE₂ (Triangle.mk q r s).rotate (rot_of_distTriang _ hN) S.K
       ⟨hFK⟩ ⟨hEKshift⟩).le
-  have hNK' : S.tD.le (S.dataU.A + 1) N := by
-    simpa only [GluingSetup.K, S.dataU_A] using hNK
-  obtain ⟨X, V, w, c, d, hXV, hX, hXK, hV⟩ :=
-    exists_distTriang_jStar_obj_envelope S.R S.dataU S.tD S.tZ S.tD_glued_approxU hNK'
-  have hXB : envelope S.GU (-S.B) S.B X := by
-    have hA := S.A_pos
-    rw [← S.dataU_G]
-    exact envelope_mono S.dataU.G (by dsimp only [GluingSetup.B]; rw [S.dataU_A]; omega)
-      (by dsimp only [GluingSetup.B]; rw [S.dataU_A]; omega) X hX
-  have hV' : S.tU.le (-1) V := by
-    rw [← S.dataU_t]
-    exact S.dataU.t.le_monotone (show -2 * S.dataU.A ≤ -1 by have := S.dataU.A_pos; omega)
-      V hV
+  have hjN : S.dataU.t.le (S.dataU.A + 1) (S.R.jStar.obj N) :=
+    le_jStar_obj_of_le S.R.iStar S.R.jStar S.tD S.tZ S.dataU.t S.tD_glued_approxU _ hNK
+  obtain ⟨V, R, c, c', d, hVR, hV, hR⟩ :=
+    exists_distTriang_envelope_le_neg_one_of_le S.dataU hjN
+  rw [S.dataU_G, S.dataU_A] at hV
+  have hA := S.A_pos
   obtain ⟨D'', E', ρ, -, f, h, -, hE', hE'env, hCle⟩ :=
-    S.exists_distTriang_of_stages q r s hN hE hiN w c d hXV hXB hV'
+    S.exists_distTriang_of_stages q r s hN hE hiN c c' d hVR
+      (by dsimp only [GluingSetup.B]; lia) (by dsimp only [GluingSetup.B]; lia) hV hR
   exact ⟨E', D'', f, r ≫ ρ, h, hE', hE'env, hCle⟩
 
 /-- The categorical consequence of Theorem 1.1: Setup 4.4 implies that `D`

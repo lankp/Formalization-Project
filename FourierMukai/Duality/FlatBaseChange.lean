@@ -27,8 +27,8 @@ stated for `g` affine; the affineness is used only for three facts about the bas
 which are taken here as hypotheses (`isIso_upperTimesBaseChangeMap_app_of_isIso_of_reflects`):
 `g'` is quasi-compact and quasi-separated, `L(g')^*R𝓗om(M, a(K)) ⟶ R𝓗om(L(g')^*M, L(g')^*a(K))`
 is invertible, and `Rg'_*` reflects zero objects.  The proof is AxiomMath's, line by line, with
-those three facts in place of their derivation from affineness.  This is the argument of
-Neeman, arXiv:1406.7599, Lemma 5.20 (ii) (and of Lipman's Lemma 4.6.5).
+those three facts in place of their derivation from affineness.  Compare Neeman, arXiv:1406.7599,
+Lemma 5.20 (ii), and Lipman's Lemma 4.6.5.
 
 Nothing is assumed.
 

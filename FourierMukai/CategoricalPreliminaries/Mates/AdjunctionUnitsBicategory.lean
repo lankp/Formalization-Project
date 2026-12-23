@@ -75,7 +75,7 @@ open CategoryTheory.Bicategory
 variable {B : Type u} [CategoryTheory.Bicategory.{w, v} B] {a b : B} {f : a ⟶ b} {g g' : b ⟶ a}
 
 /-- `unitsComparison adj adj'` is the conjugate of `𝟙 f` with respect to `adj` and `adj'`
-(the definition of `β` in the paper's proof of Lemma C.1 (2)). -/
+(the `β` of Lemma C.1 (2)). -/
 theorem unitsComparison_eq_conjugateEquiv (adj : CategoryTheory.Bicategory.Adjunction f g)
     (adj' : CategoryTheory.Bicategory.Adjunction f g') :
     unitsComparison adj adj' = conjugateEquiv adj adj' (𝟙 f) := by

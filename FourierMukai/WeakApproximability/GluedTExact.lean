@@ -24,8 +24,7 @@ conditions involving `i^*` and `j^*`.  We do not construct the glued
 For independence from the concurrent D1 development, a recollement is rendered
 at the theorem level by its relevant functors, adjunctions, full-faithfulness
 instances, and composite-vanishing isomorphisms, rather than by a new record.
-These are precisely the recollement consequences used in the paper's proof; no
-additional vanishing or exactness hypothesis is introduced.
+No vanishing or exactness hypothesis beyond these is introduced.
 
 ## Main definitions
 

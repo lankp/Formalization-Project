@@ -24,7 +24,7 @@ This file draws the objectwise consequences, for any `PullPushData`:
   up to the composition isomorphisms of `push`;
 * `isIso_theta_app_congr`: `θ` at an object only depends on the four morphisms of the square up to
   equality;
-* `isIso_theta_left_app_of_two_decompositions`: the cube argument of GL26's proof (the diagram
+* `isIso_theta_left_app_of_two_decompositions`: the cube argument for Lemma 7.20 (diagram
   `diag:two_rect_factorizations`): a rectangle decomposed in two ways `sl₁ ∘ sr₁`, `sl₂ ∘ sr₂`; if
   `θ_{sr₁}(E)`, `θ_{sl₁}(Lg₁^*E)` and `θ_{sr₂}(E)` are invertible, so is `θ_{sl₂}(Lg₂^*E)`.
 
@@ -85,11 +85,11 @@ theorem isIso_theta_app_congr {X' X Z' Z : S} {p₁ p₂ : X ⟶ Z} {q₁ q₂ :
   subst hp hq hp' hq'
   rfl
 
-/-- **The cube argument** of GL26's proof of Lemma 7.20 (diagram `diag:two_rect_factorizations`):
+/-- **The cube argument** for Lemma 7.20 (diagram `diag:two_rect_factorizations`):
 a rectangle with outer edges `f'' : X'' ⟶ Y''`, `f : X ⟶ Y` decomposed in two ways,
 `sl₁ ∘ sr₁` (through `X₁'`, `Y₁'`) and `sl₂ ∘ sr₂` (through `X₂'`, `Y₂'`), with the same composite
 edges.  If `θ_{sr₁}(E)`, `θ_{sl₁}(Lg₁^*E)` and `θ_{sr₂}(E)` are invertible, so is
-`θ_{sl₂}(Lg₂^*E)`.  (In GL26's proof `sr₁` is the given square, `sl₁` and `sr₂` are étale base
+`θ_{sl₂}(Lg₂^*E)`.  (For Lemma 7.20 `sr₁` is the given square, `sl₁` and `sr₂` are étale base
 changes, Lemma 7.19, and `sl₂` is the base-changed square.) -/
 theorem isIso_theta_left_app_of_two_decompositions {X'' X₁' X₂' X Y'' Y₁' Y₂' Y : S}
     {g₁' : X'' ⟶ X₁'} {g₁ : X₁' ⟶ X} {h₁' : Y'' ⟶ Y₁'} {h₁ : Y₁' ⟶ Y}

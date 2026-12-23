@@ -57,9 +57,9 @@ lemma isCoproductCompact_of_iso {X Y : C} (e : X ≅ Y)
   let : PreservesColimitsOfShape (Discrete J) (coyoneda.obj (.op X)) := hX.preserves J
   exact preservesColimitsOfShape_of_natIso (coyoneda.mapIso e.symm.op)
 
-/-- Neeman's compactness argument: a left adjoint preserves compact objects if
-its right adjoint preserves the relevant small coproducts.  The common hom
-universe is needed because `IsCoproductCompact` quantifies over that universe. -/
+/-- A left adjoint preserves compact objects if its right adjoint preserves the relevant small
+coproducts (Neeman 1996, Theorem 5.1).  The common hom universe is needed because
+`IsCoproductCompact` quantifies over that universe. -/
 lemma isCoproductCompact_leftAdjoint_obj' {F : C ⥤ D} {G : D ⥤ C}
     (adj : F ⊣ G) {X : C} (hX : IsCoproductCompact X)
     (hG : ∀ (J : Type v), PreservesColimitsOfShape (Discrete J) G) :

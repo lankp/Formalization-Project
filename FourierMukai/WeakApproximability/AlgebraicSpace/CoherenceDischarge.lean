@@ -25,7 +25,7 @@ With the inputs of `Spaces.LP26.isCoherent_dqcZ_of_isNoetherianSpace` proved, **
 quasi-compact complement, `D_{qc,T}(X)` is coherent), with non-vacuity
 `isCoherent_dqcZ_of_isNoetherianSpace_nonVacuity_unconditional` (over an affine locally Noetherian
 base `S`) and the concrete instance `exists_isCoherent_dqcZ_int_unconditional` (`S = Spec ℤ`).  The
-two steps of LP26's proof of Lemma 5.9 on the preferred class are unconditional too:
+two steps of Lemma 5.9 on the preferred class are unconditional too:
 `inPreferredClass_standardTStructure_unconditional` (the standard `t`-structure lies in the
 preferred class) and `minusC_boundedC_eq_standard_unconditional` (`𝒯^-_c`, `𝒯^b_c` computed for it),
 for `X` qcqs; the `…_of_standardWA_unconditional` forms keep standard W.A. as hypothesis.  The

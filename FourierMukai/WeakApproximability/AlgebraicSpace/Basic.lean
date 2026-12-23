@@ -3,7 +3,7 @@ Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.WeakApproximability.AlgebraicSpace.PerfVanishing
-import FourierMukai.CategoricalPreliminaries.Discharge
+import FourierMukai.WeakApproximability.Gluing
 import FourierMukai.WeakApproximability.ZeroSubcategory
 import FourierMukai.Tags.Attribute
 
@@ -24,7 +24,7 @@ Lank–Pauwels, *Gluing weak approximability along recollements* (LP26), §5:
   `satisfiesStandardWA_of_isElementaryDistinguishedSquare`
   (`FourierMukai/WeakApproximability/AlgebraicSpace/StandardWA.lean`).
 
-## Proof (LP26's)
+## Proof
 
 Fix `S`.  The open–closed recollement `D_{qc,|U| ∩ S}(U) → D_{qc,S}(X) → D_{qc,S ∩ T}(X)`,
 `T = |X| ∖ |U|` (GL26 Lemma A.4, `exists_recollement_dqcZ_of_isOpenImmersion`).  The left term is
@@ -45,7 +45,7 @@ universe `u` of AxiomMath's `D(𝒪_X)`) gives that `D_{qc,S}(X)` is weakly appr
 algebraic space `X` (the open subspace of `∅` in any quasi-separated space), whose spaces satisfy
 W.A. because all their categories `D_{qc,T}` are zero (`satisfiesWA_of_isEmpty`).  Non-empty spaces
 satisfying W.A. are given by LP26 Corollary 1.2 (`satisfiesWA_of_qcqs_nonVacuity`,
-`FourierMukai/WeakApproximability/AlgebraicSpace/Approximable.lean`).
+`FourierMukai/WeakApproximability/AlgebraicSpace/StandardWA.lean`).
 
 ## Rendering
 
@@ -211,7 +211,7 @@ theorem standardTStructure_le_iLower_of_le {r : ℤ}
 
 /-- In the recollement of GL26 Lemma A.4 (`exists_recollement_dqcZ_of_isOpenImmersion`), `j_!` is
 the natural inclusion
-`D_{qc,Z ∩ W}(X) ⊆ D_{qc,W}(X)` (the functor `i_*` of the proof of GL26 Lemma A.8): it preserves
+`D_{qc,Z ∩ W}(X) ⊆ D_{qc,W}(X)` (the functor `i_*` of GL26 Lemma A.8): it preserves
 and reflects the standard aisles. -/
 theorem standardTStructure_le_jShriek_iff (eJ : R.jShriek ⋙ ιZ X W ≅ ιZ X _) (n : ℤ)
     (M : DqcZ X (W ∩ (Set.range (pointsMap B S hS U.1 j.hom))ᶜ)) :

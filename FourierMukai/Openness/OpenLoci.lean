@@ -27,7 +27,7 @@ and `fm(K)` (Definition 12.1) are open in `|S'|`.
   is invertible, and an equivalence iff moreover `Lt₂^*(ε_{G₂})` is invertible.
 * `isOpen_FMLocus_and_isOpen_fmLocus : Statements.FMLociIsOpenStatement`.
 
-## Proof (GL26's), and the boundedness hypotheses it uses
+## Proof, and the boundedness hypotheses it uses
 
 Let `Φ_K ⊣ Φ_{K'}` be the adjunction of Proposition 9.3 on `D_qc`, `G_i` compact generators of
 `D_qc(Y_i)`, `C₁ = cone(η_{G₁})`, `C₂ = cone(ε_{G₂})`.
@@ -237,7 +237,7 @@ set_option synthInstance.maxHeartbeats 400000 in
 
 /-- **Theorem 12.3** (`thm:openness_for_equivalence_fullfaithful_dbcoh`): in Setup 2.20, for
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`, `FM(K)` and
-`fm(K)` are open in `|S'|`.  GL26's proof (module docstring): with `η`, `ε` the unit and counit of
+`fm(K)` are open in `|S'|`.  Proof (module docstring): with `η`, `ε` the unit and counit of
 `Φ_K ⊣ Φ_{K'}` on `D_qc` and `G_i` compact generators, the cones `C₁ = cone(η_{G₁})`,
 `C₂ = cone(ε_{G₂})` lie in `D^b_coh(Y_i)` (Proposition 6.8, Corollary 9.4), and
 `fm(K) = |S'| ∖ f₁(Supp C₁)`, `FM(K) = |S'| ∖ (f₁(Supp C₁) ∪ f₂(Supp C₂))`

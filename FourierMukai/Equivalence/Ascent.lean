@@ -29,8 +29,7 @@ with adjunctions `t₁ ⊣ u₁`, `t₂ ⊣ u₂` and a 2-cell `α : t₂ ∘ Φ
   (`prop:pullbacks_is_a_morphism_of_adjoint_integral_transforms`): for adjunctions `Φ ⊣ R`,
   `Φ' ⊣ R'` and a 2-cell `α : t₁ ∘ R ⟶ R' ∘ t₂` whose mate `β` under `t_i ⊣ u_i` is invertible,
   the left mate `λ` of `α` under `Φ ⊣ R`, `Φ' ⊣ R'` is invertible: `λ` is the conjugate of `β`
-  under the composite adjunctions (Mathlib's `iterated_mateEquiv_conjugateEquiv_symm`).  GL26
-  proves this by the same Hom-set computation.
+  under the composite adjunctions (Mathlib's `iterated_mateEquiv_conjugateEquiv_symm`).
 * `fullyFaithful_of_mates`, `isEquivalence_of_mates`: **the ascent step of Proposition 10.12**
   (`prop:ascending`): in pretriangulated categories, with `u₁` (resp. `u₁` and `u₂`) reflecting
   zero objects and `t_i` commuting with the shift, if `α` and `β` are invertible and `Φ` is fully
@@ -38,7 +37,7 @@ with adjunctions `t₁ ⊣ u₁`, `t₂ ⊣ u₂` and a 2-cell `α : t₂ ∘ Φ
 
 ## Proof of the ascent
 
-GL26's proof of Proposition 10.12.  The unit `η'` of any right adjoint `R'` of `Φ'` is tested on
+Proof of Proposition 10.12.  The unit `η'` of any right adjoint `R'` of `Φ'` is tested on
 the essential image of `t₁`, which detects zero because `u₁` reflects zero objects (the "first
 fact"; GL26 Lemma 3.2 for `t₁` quasi-affine): for `A = t₁ B₀`, postcomposition with `η'_X` on
 `Hom(A, X)` is `Φ'` on `Hom(t₁ B₀, X)` followed by the adjunction, and `Φ'` is bijective there by

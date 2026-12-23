@@ -417,3 +417,10 @@ StacksFrontier.RingTheory.RegularRing.GlobalDimension
 # inclusion of the kernel of an exact functor (FourierMukai/ForStacks/CategoryTheory/Triangulated/
 # KernelAdjoint.lean); already in the closure.
 StacksFrontier.CategoryTheory.Triangulated.AdmissibleSubcategories
+StacksFrontier.CategoryTheory.Shift.CommShiftTwoPostcomp
+StacksFrontier.Homology.KFlat.BaseChange
+StacksFrontier.Homology.KFlat.BifunctorToTensorCommShift
+StacksFrontier.Homology.TensorComplex.SingleTensor
+StacksFrontier.Homology.Tor.DerivedExtensionScalarsTor
+StacksFrontier.Homology.Tor.DerivedTensor
+StacksFrontier.Homology.Tor.DerivedTensorInvertibleScalar

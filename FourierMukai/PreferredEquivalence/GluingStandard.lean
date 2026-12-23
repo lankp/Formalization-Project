@@ -8,7 +8,7 @@ import FourierMukai.PreferredEquivalence.PreferredClass
 import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
 
 /-!
-# The glued and the standard `t`-structure along a recollement (proof of GL26 Lemma A.8)
+# The glued and the standard `t`-structure along a recollement (GL26 Lemma A.8)
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
 Appendix A, the categorical steps of the proof of **Lemma A.8**
@@ -59,13 +59,13 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
   [CategoryTheory.IsTriangulated DU]
   (R : Recollement DZ D DU) (sZ : TStructure DZ) (sD : TStructure D) (sU : TStructure DU)
 
-/-- The bound `eq:i_shriek_right_amplitude` in the proof of GL26 **Lemma A.8**
+/-- The bound `eq:i_shriek_right_amplitude` of GL26 **Lemma A.8**
 (`lem:etale_nbhd_preferred_class`), for a recollement `D_Z → D → D_U` with `t`-structures
 `sZ`, `sD`, `sU`: if `i^*` is right `t`-exact (`hi`), `i_*` has amplitude `a ≥ 0` (`ha`) and `j_!`
-reflects the aisles (`hj`), then `j^*` sends `sD^{≤ n}` into `sU^{≤ n + a + 1}`.  As in the
-manuscript: the gluing triangle `j_! j^* E → E → i_* i^* E →` gives
-`j_! j^* E ∈ sD^{≤ n + a + 1}`.  (In the manuscript's notation `i^* = Lj^*`, `i_* = Rj_*`,
-`j_!` is the inclusion called `i_*` there and `j^*` is the functor called `i^!` there.) -/
+reflects the aisles (`hj`), then `j^*` sends `sD^{≤ n}` into `sU^{≤ n + a + 1}`.  Proof: the gluing
+triangle `j_! j^* E → E → i_* i^* E →` gives `j_! j^* E ∈ sD^{≤ n + a + 1}`.  (In the manuscript's
+notation `i^* = Lj^*`, `i_* = Rj_*`, `j_!` is the inclusion called `i_*` there and `j^*` is the
+functor called `i^!` there.) -/
 theorem le_jStar_of_le {a : ℤ} (ha0 : 0 ≤ a)
     (hi : ∀ (n : ℤ) (E : D), sD.le n E → sZ.le n (R.iStar.obj E))
     (ha : ∀ (n : ℤ) (F : DZ), sZ.le n F → sD.le (n + a) (R.iLower.obj F))
@@ -79,7 +79,7 @@ theorem le_jStar_of_le {a : ℤ} (ha0 : 0 ≤ a)
   have h₃ : sD.IsLE E (n + a + 1) := ⟨sD.le_monotone (by omega) _ hE⟩
   exact (sD.isLE₂ _ hT (n + a + 1) h₁' h₃).le
 
-/-- The inclusion `eq:standard_below_glued` in the proof of GL26 **Lemma A.8**
+/-- The inclusion `eq:standard_below_glued` of GL26 **Lemma A.8**
 (`lem:etale_nbhd_preferred_class`): if `sZ^{≤ -c_U} ⊆ tZ^{≤ 0}` and `sU^{≤ -c_Z} ⊆ tU^{≤ 0}`, and
 `N ≥ max {c_U, a + 1 + c_Z}`, then `sD^{≤ -N}` lies in the glued aisle of `tZ` and `tU`. -/
 theorem le_gluedLe_of_le {a cU cZ N : ℤ} (tZ : TStructure DZ) (tU : TStructure DU)
@@ -91,7 +91,7 @@ theorem le_gluedLe_of_le {a cU cZ N : ℤ} (tZ : TStructure DZ) (tU : TStructure
   ⟨hZ _ (sZ.le_monotone (by omega) _ (hi _ E hE)),
     hU _ (sU.le_monotone (by omega) _ (hjs _ E hE))⟩
 
-/-- The inclusion `eq:glued_below_standard` in the proof of GL26 **Lemma A.8**
+/-- The inclusion `eq:glued_below_standard` of GL26 **Lemma A.8**
 (`lem:etale_nbhd_preferred_class`): if `tZ^{≤ 0} ⊆ sZ^{≤ c_U}` and `tU^{≤ 0} ⊆ sU^{≤ c_Z}`, then
 the glued aisle of `tZ` and `tU` lies in `sD^{≤ max {a + c_U, c_Z}}`, by the gluing triangle
 `j_! j^* E → E → i_* i^* E →`. -/
@@ -106,7 +106,7 @@ theorem gluedLe_le_le {a cU cZ : ℤ} (tZ : TStructure DZ) (tU : TStructure DU)
     ⟨sD.le_monotone (by have := le_max_left (a + cU) cZ; omega) _ (ha _ _ (hZ _ hE.1))⟩
   exact (sD.isLE₂ _ (R.first_distinguished E) _ h₁ h₃).le
 
-/-- The last step of the proof of GL26 **Lemma A.8** (`lem:etale_nbhd_preferred_class`): by the
+/-- The last step of GL26 **Lemma A.8** (`lem:etale_nbhd_preferred_class`): by the
 inclusions `eq:standard_below_glued` and `eq:glued_below_standard`, the `t`-structure `sD` is
 equivalent (Neeman 2024, Definition 2.9) to every `t`-structure `tD` whose aisle is the glued
 aisle of `tZ` and `tU`. -/
@@ -162,7 +162,7 @@ noncomputable def iStarBiprodShiftIso (G' : D) (GU : DU) (m : ℤ) :
     (isoBiprodZero (IsZero.of_iso (Functor.zero_obj GU) (R.jShriekCompIStarIso.app GU))).symm ≪≫
     (R.iStar.commShiftIso m).app G'
 
-/-- The categorical part of the proof of GL26 **Lemma A.8** (`lem:etale_nbhd_preferred_class`),
+/-- The categorical part of GL26 **Lemma A.8** (`lem:etale_nbhd_preferred_class`),
 for a recollement `D_Z → D → D_U` with `t`-structures `sZ`, `sD`, `sU` (in the manuscript:
 `D_{qc,|U| ∩ W}(U) → D_{qc,W}(X) → D_{qc,Z ∩ W}(X)` with the standard `t`-structures).  Assume
 

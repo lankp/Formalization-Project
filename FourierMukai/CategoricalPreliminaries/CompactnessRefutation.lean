@@ -25,9 +25,9 @@ compactness of Lemmas 2.4 and 2.5 is the paper's additive one:
 * compactness in Lemmas 2.4 and 2.5 is `RelativeWeakApprox.IsCompactAb` (the
   `AddCommGrpCat`-valued `Hom(X, -)` preserves `Type v`-small coproducts); `IsCompact` is
   kept only as the refuted notion;
-* `isPaperGenerator_iff_localizingClosure_eq_top` and `singlyCompactlyGenerated_iff`
-  (`FourierMukai/CategoricalPreliminaries/CompactGeneration.lean`) use the tagged Stacks input
-  `Tag09SN` (`FourierMukai/CategoricalPreliminaries/CellApproximation.lean`).
+* `Spaces.Stacks.isPaperGenerator_iff_localizingClosure_eq_top_of_isCompactAb` and
+  `Spaces.Stacks.singlyCompactlyGenerated_iff`
+  (`FourierMukai/CategoricalPreliminaries/Discharge.lean`) use the same notion.
 
 ## Non-vacuity of the hypotheses
 

@@ -17,7 +17,7 @@ import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
 # GL26 Lemma 9.2 (`lem:base_change_relative_dualizing_complex`)
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §9, **Lemma
-9.2** (`lem:base_change_relative_dualizing_complex`): the steps of GL26's proof that concern the
+9.2** (`lem:base_change_relative_dualizing_complex`): the steps that concern the
 morphism `θ_E` itself (`relativeDualBaseChange`) and the adjunctions of `dqcPullPushData` on `D_qc`,
 in the form required by the categorical core `isIso_map_of_evaluation`
 (`InternalHomBaseChange.lean`).
@@ -44,7 +44,7 @@ in the form required by the categorical core `isIso_map_of_evaluation`
   (`Properness.isQuasiPerfect_of_isRelativelyPerfect`): twist by the pullback of a compact
   generator and apply Lemma 5.13 (`isIso_of_isIso_pushTensor`).  Lemma 9.1 is not used.
 
-## Proof (GL26's)
+## Proof
 
 A compact generator `P₀` of `D_qc(Y)` (perfect, Stacks 09M8) is pulled back to the compact
 generator `L(g')^*P₀` of `D_qc(Y')` (Lemma A.7); by Lemma 5.13 (`lem:zero_iff_pushforward_zero`) it
@@ -212,7 +212,7 @@ set_option maxRecDepth 10000 in
 `K ∈ D_qc(Y)` with `Rf_*K` perfect, `Rf'_*(θ_K)` is an isomorphism, where
 `θ_K : L(g')^*𝐑𝓗om(K, f^×𝒪) ⟶ 𝐑𝓗om(L(g')^*K, (f')^×𝒪)` (`relativeDualBaseChange`).
 
-GL26's argument: `Lg^*Rf_*𝐑𝓗om(K, f^×𝒪)` and `Rf'_*𝐑𝓗om(L(g')^*K, (f')^×𝒪)` are both internal Homs
+Proof: `Lg^*Rf_*𝐑𝓗om(K, f^×𝒪)` and `Rf'_*𝐑𝓗om(L(g')^*K, (f')^×𝒪)` are both internal Homs
 from `Lg^*Rf_*K ≅ Rf'_*L(g')^*K` to `𝒪_{X'}` (fact (b): `Rf_*𝐑𝓗om(K, f^×𝒪)` is one from `Rf_*K` to
 `𝒪_X`, with evaluation the cup product, the evaluation and the trace; fact (c): `Lg^*` preserves it,
 `Rf_*K` being dualizable, Stacks 0FPV, `Mates.exactPairingDqc`), and `θ_{𝐑𝓗om} ≫ Rf'_*(θ_K)`
@@ -320,7 +320,7 @@ named as in this file (GL26: `X ⟶ S`, `S' ⟶ S`); `f^! = f^×` (Lemma 2.22). 
 only through `θ_□` being invertible (flat base change, Stacks 08IR), which is the hypothesis `hθ`;
 `X'`, `Y'` Noetherian is not needed.
 
-GL26's proof.  Let `P₀` be a compact generator of `D_qc(Y)` (`exists_isCompactGeneratorQc`); it is
+Proof.  Let `P₀` be a compact generator of `D_qc(Y)` (`exists_isCompactGeneratorQc`); it is
 perfect (compact objects of `D_qc(Y)` are the perfect ones, Stacks 09M8), hence so is its dual
 `P₀^∨` (Stacks 08JJ, `perf_dual`).  `E ∈ D^b_coh(Y)` is pseudo-coherent and `f`-perfect, so it is
 `f`-quasi-perfect (Lemma 5.7, `Properness.isQuasiPerfect_of_isRelativelyPerfect`), so

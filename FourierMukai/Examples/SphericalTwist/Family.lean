@@ -46,9 +46,8 @@ The steps, all in the namespace `RelativeFM.SphericalTwist.EvaluationData`:
 ## Implementation notes
 
 The proof goes through the spanning class `{X n} ∪ X^⊥` (Bridgeland's criterion in the form
-`isEquivalence_of_spanning`; Huybrechts, Proposition 8.6); it is not the proof of Seidel–Thomas
-by explicit complexes.  Neither `G` nor `T` is assumed to be additive, exact, or compatible with
-the shift.
+`isEquivalence_of_spanning`; Huybrechts, Proposition 8.6).  Neither `G` nor `T` is assumed to be
+additive, exact, or compatible with the shift.
 
 ## References
 

@@ -27,7 +27,7 @@ if the `^*`-`_*` base change map `θ_□` is invertible, then `X` and `Z'` are T
 
 It is `Spaces.Mates.torIndep_of_isIso_theta_of_chartData`, proved here from three steps:
 
-* the charts of GL26's proof (diagram `eq:cube_affine_reduction` and the two reductions after it),
+* the charts (diagram `eq:cube_affine_reduction` and the two reductions after it),
   `charts_unconditional`, constructed below;
 * Lank 2026c, Proposition 1.4 (`essentialDensity_unconditional`, from `Mates.essentialDensity`
   with its inputs discharged);
@@ -47,10 +47,9 @@ It is `Spaces.Mates.torIndep_of_isIso_theta_of_chartData`, proved here from thre
   of `Sp`.
 * `exists_yoneda_map`: A morphism of `Sp` between represented spaces comes from a morphism of the
   site (Yoneda).
-* `charts_unconditional`: The charts of GL26's proof of Lemma 7.20, (1) ⟹ (3)
+* `charts_unconditional`: The charts for Lemma 7.20, (1) ⟹ (3)
   (`lem:characterize_tor-independence`).
-* `essentialDensity_unconditional`: Lank 2026c, Proposition 1.4 (as used in GL26's proof of Lemma
-  7.20, (1) ⟹ (3)).
+* `essentialDensity_unconditional`: Lank 2026c, Proposition 1.4 (used for Lemma 7.20, (1) ⟹ (3)).
 * `torIndep_of_isIso_theta_unconditional`: Lemma 7.20, (1) ⟹ (3)
   (`lem:characterize_tor-independence`).
 * `tfae_isIso_theta_isIso_upperTimesXi_torIndep_unconditional`: Lemma 7.20
@@ -155,7 +154,7 @@ theorem exists_yoneda_map {U₀ W₀ : BigFppfOver B S hS} {hU : IsQcqs hZ (Spac
     ∃ uw : U₀ ⟶ W₀, f.hom.hom = yoneda.map uw :=
   ⟨Yoneda.fullyFaithful.preimage f.hom.hom, (Yoneda.fullyFaithful.map_preimage _).symm⟩
 
-/-- **The charts of GL26's proof of Lemma 7.20, (1) ⟹ (3)** (`lem:characterize_tor-independence`),
+/-- **The charts for Lemma 7.20, (1) ⟹ (3)** (`lem:characterize_tor-independence`),
 unconditional: every fibered square of quasi-compact quasi-separated algebraic spaces carries
 `ChartData` (module docstring). -/
 theorem charts_unconditional :
@@ -252,7 +251,7 @@ variable {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'
 /-- **Lemma 7.20, (1) ⟹ (3)** (`lem:characterize_tor-independence`), for a fibered square carrying
 chart data (`ChartData`, which exists by `Lemma720Charts.charts_unconditional`): if the `^*`-`_*`
 base change map `θ_□` of functors `D_qc(X) ⥤ D_qc(Z')` is invertible, then `X` and `Z'` are Tor
-independent over `Z`.  GL26's proof:
+independent over `Z`.  Proof:
 
 1. base change along `c : W ⟶ Z` by the cube with two decompositions
    (`isIso_theta_left_app_of_two_decompositions`, Lemma 7.19 for the étale faces): `θ_{XW}` is
@@ -332,8 +331,8 @@ universe u
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
-/-- **Lank 2026c, Proposition 1.4** (as used in GL26's proof of Lemma 7.20, (1) ⟹ (3)),
-unconditional: `Spaces.Mates.essentialDensity` with its inputs proved. -/
+/-- **Lank 2026c, Proposition 1.4** (used for Lemma 7.20, (1) ⟹ (3)), unconditional:
+`Spaces.Mates.essentialDensity` with its inputs proved. -/
 theorem essentialDensity_unconditional :
     ∀ {Y X : Sp B S hS hZ} (s : Y ⟶ X), IsEtale B S hS s.hom.hom → IsSeparated B S hS s.hom.hom →
       ∀ F : (dqcPullPushData hZ).obj Y, ∃ E : (dqcPullPushData hZ).obj X,
@@ -419,8 +418,8 @@ X'' --g'--> X' --g--> X
  v           v         v
 Y'' --h'--> Y' --h--> Y
 ```
-are fibered and Tor independent, the outer rectangle is fibered and Tor independent.  GL26's
-proof: `θ_l` and `θ_r` are invertible (Lemma 7.20, (3) ⟹ (1)), hence so is `θ_rect`, the pasting
+are fibered and Tor independent, the outer rectangle is fibered and Tor independent.  Proof: `θ_l`
+and `θ_r` are invertible (Lemma 7.20, (3) ⟹ (1)), hence so is `θ_rect`, the pasting
 of `θ_l` and `θ_r` (Lemma 7.17 (1), `PullPushData.isIso_theta_vert_comp`), and the rectangle is
 Tor independent by Lemma 7.20, (1) ⟹ (3)
 (`Lemma720Charts.torIndep_of_isIso_theta_unconditional`).  Inputs: 08F4, 08FA (1), 08IR, 0D6D. -/

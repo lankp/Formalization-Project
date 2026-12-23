@@ -71,6 +71,22 @@ version = "the author's current version"
 tex = "manuscripts/Lan26k/main.tex"
 formalization = "planned"
 
+[CS12]
+authors = ["Alberto Canonaco", "Paolo Stellari"]
+title = "Non-uniqueness of Fourier–Mukai kernels"
+arxiv = "1009.5577"
+doi = ""
+zbmath = ""
+version = "arXiv:1009.5577"
+
+[LV26]
+authors = ["Pat Lank", "Sridhar Venkatesh"]
+title = "Triangulated characterizations of singularities"
+arxiv = "2405.04389"
+doi = ""
+zbmath = ""
+version = "arXiv v3; published in Nagoya Math. J. 261 (2026), e3"
+
 [Lan26l]
 authors = ["Pat Lank"]
 title = "Local complete intersections are derived invariant"
@@ -135,7 +151,7 @@ title = "Dualizing complexes and t-structures for algebraic spaces"
 arxiv = "2602.20742"
 doi = ""
 zbmath = ""
-version = "arXiv:2602.20742"
+version = "arXiv:2602.20742v4"
 
 [CHNS24]
 authors = ["Alberto Canonaco", "Christian Haesemeyer", "Amnon Neeman", "Paolo Stellari"]
@@ -283,6 +299,14 @@ doi = ""
 zbmath = ""
 version = "Six lectures on commutative algebra (Bellaterra, 1996), Progr. Math. 166, Birkhäuser, 1998, 1–118"
 
+[Gul68]
+authors = ["Tor H. Gulliksen"]
+title = "A proof of the existence of minimal R-algebra resolutions"
+arxiv = ""
+doi = ""
+zbmath = ""
+version = "Acta Math. 120 (1968), 53–58"
+
 [Gul71]
 authors = ["Tor H. Gulliksen"]
 title = "A homological characterization of local complete intersections"
@@ -314,6 +338,30 @@ arxiv = ""
 doi = "10.1017/CBO9781139644136"
 zbmath = ""
 version = "Cambridge Studies in Advanced Mathematics 38, Cambridge University Press, 1994"
+
+[Li26]
+authors = ["Wenqi Li"]
+title = "Asymptotic cohomological functions and volumes on proper schemes"
+arxiv = "2607.09021"
+doi = ""
+zbmath = ""
+version = "arXiv:2607.09021"
+
+[Laz04]
+authors = ["Robert Lazarsfeld"]
+title = "Positivity in algebraic geometry. I. Classical setting: line bundles and linear series"
+arxiv = ""
+doi = ""
+zbmath = "2134816"
+version = "Ergebnisse der Mathematik und ihrer Grenzgebiete, 3. Folge 48, Springer, 2004"
+
+[Deb01]
+authors = ["Olivier Debarre"]
+title = "Higher-dimensional algebraic geometry"
+arxiv = ""
+doi = ""
+zbmath = ""
+version = "Universitext, Springer, 2001"
 
 [Stacks]
 authors = ["The Stacks Project Authors"]

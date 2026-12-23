@@ -247,12 +247,10 @@ and natural in `F`, such that morphisms `G F ⟶ X` correspond to families of `E
 distinguished triangles `G F ⟶ F ⟶ T F ⟶ (G F)[1]`, natural in `F` (`ι`, `δ`, `hT`).  Then `T` is an
 equivalence.
 
-Compared with Seidel–Thomas, `T` is given with its triangles and a right adjoint (they construct
-both, for complexes); of their condition (K2) only the part on `Hom^*(E, F)` is used; their
-condition (K4) is replaced by its consequence `hS`; there is no ground field (see
-`isEquivalence_twist_of_linear` for their form); `d ≠ 0` instead of `d > 0`.  The proof is the one
-through the spanning class `{E[n]} ∪ E^⊥` (`EvaluationData.isEquivalence_of_isSphericalFamily`),
-not theirs.
+`T` is given with its triangles and a right adjoint.  Of condition (K2) of Seidel–Thomas only the
+part on `Hom^*(E, F)` is used, and `hS` is a consequence of their condition (K4).  There is no
+ground field; the form over a field is `isEquivalence_twist_of_linear`.  The proof uses the spanning
+class `{E[n]} ∪ E^⊥` (`EvaluationData.isEquivalence_of_isSphericalFamily`).
 -/
 @[paper ST01 "2.10" "without a ground field"]
 theorem isEquivalence_twist (E : C) (d : ℤ) (hd : d ≠ 0)

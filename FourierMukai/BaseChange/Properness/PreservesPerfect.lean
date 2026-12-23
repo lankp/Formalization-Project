@@ -27,7 +27,7 @@ is `f`-perfect then `E` is `f`-quasi-perfect.
   along a proper morphism of Noetherian spaces is bounded and pseudo-coherent
   (`dbCoh_push_of_isProper`, Stacks 08GK).
 
-## The proof (GL26's)
+## Proof
 
 Let `P ∈ Perf(Y)` and `M = E ⊗^L P`.
 
@@ -188,8 +188,8 @@ theorem dbCoh_push_tensorObj_and_tensorPointBounded (hZ : B.Contains (⊤_ Schem
 /-- **Lemma 5.7** (`lem:f_perf_implies_perf_preserved`): for a proper morphism `f : Y ⟶ X` of
 Noetherian algebraic spaces and a pseudo-coherent `E ∈ D_qc(Y)`, if `E` is `f`-perfect then `E` is
 `f`-quasi-perfect.  From GL26 Proposition 3.12, (3) ⇒ (1)
-(`SpacesVerified.perf_of_tensorPointBounded`) and AxiomMath theorems; GL26's proof (module
-docstring).
+(`SpacesVerified.perf_of_tensorPointBounded`) and AxiomMath theorems; the proof is in the module
+docstring.
 
 Source statement: "Let $f\colon Y\to X$ be a proper morphism of Noetherian algebraic spaces. Let
 $E\in D_{\operatorname{qc}}(Y)$ be pseudocoherent. If $E$ is $f$-perfect, then $E$ is

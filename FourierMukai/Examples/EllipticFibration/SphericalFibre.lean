@@ -8,12 +8,11 @@ import FourierMukai.Examples.EllipticFibration.AutoequivalenceStatement
 # GL26 Theorem 1.7: the fibre hypotheses and the statements of the kernel side
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
-**Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), proved in §11.  GL26's proof reduces,
-by Theorem 10.13 (`thm:descent_ascent`) and Proposition 11.4
-(`prop:derived_pullback_ideal_sheaf`), to the fibres of the fibration over field-valued points.  The
-fibre statement is proved by the twist theorem of Seidel–Thomas
-(`RelativeFM.SphericalTwist.isEquivalence_twist`, `FourierMukai/Examples/SphericalTwist/Twist.lean`)
-for the structure sheaf of the fibre.
+**Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), proved in §11.  Theorem 10.13
+(`thm:descent_ascent`) and Proposition 11.4 (`prop:derived_pullback_ideal_sheaf`) reduce it to the
+fibres of the fibration over field-valued points.  The fibre statement is proved by the twist
+theorem of Seidel–Thomas (`RelativeFM.SphericalTwist.isEquivalence_twist`,
+`FourierMukai/Examples/SphericalTwist/Twist.lean`) for the structure sheaf of the fibre.
 
 This file fixes the interface, for a morphism `π : C ⟶ P` of algebraic spaces (`P = Spec K` a
 field-valued point of the base, `C` the fibre):

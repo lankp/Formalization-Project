@@ -67,6 +67,22 @@ theorem spanTransform_obj {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁
     (K : D B S hS W) (E : D B S hS Y₁) :
     (spanTransform p q K).obj E = (push q).obj (tensorObj ((pull p).obj E) K) := rfl
 
+/-- `spanTransform p q K` is the composite of `Lp^*`, `- ⊗^L K` and `Rq_*`. Structure on the three
+functors is carried to the transform along this isomorphism. -/
+def spanTransformIsoComp {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁) (q : W ⟶ Y₂)
+    (K : D B S hS W) : spanTransform p q K ≅ pull p ⋙ (tensor W).flip.obj K ⋙ push q :=
+  Iso.refl _
+
+@[simp]
+theorem spanTransformIsoComp_hom_app {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁) (q : W ⟶ Y₂)
+    (K : D B S hS W) (E : D B S hS Y₁) :
+    (spanTransformIsoComp p q K).hom.app E = 𝟙 ((spanTransform p q K).obj E) := rfl
+
+@[simp]
+theorem spanTransformIsoComp_inv_app {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁) (q : W ⟶ Y₂)
+    (K : D B S hS W) (E : D B S hS Y₁) :
+    (spanTransformIsoComp p q K).inv.app E = 𝟙 ((spanTransform p q K).obj E) := rfl
+
 /-- **The integral transform** `Φ_K = Rp₂_*(Lp₁^*(-) ⊗^L K) : D(Y₁) ⥤ D(Y₂)` with kernel
 `K ∈ D(Y₁ ×_S Y₂)` (GL26 §2.3, `sec:prelim_fm_setup`). -/
 def transform {Y₁ Y₂ : AlgebraicSpaces B S hS} (K : D B S hS (fibreProduct Y₁ Y₂)) :

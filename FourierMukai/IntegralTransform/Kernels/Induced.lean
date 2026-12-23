@@ -26,6 +26,7 @@ kernels** if it is of the form `Φ_w`.
 * `IsInducedByKernelMorphism α`: `α = Φ_w` for some `w`.
 * `spanTransform_commShift`, `transformOver_commShift`: `Φ_K` commutes with the shifts (from
   `Lp^*`, `- ⊗^L K`, `Rq_*`).
+* `isTriangulated_spanTransform`, `isTriangulated_transformOver`: `Φ_K` is triangulated.
 * `spanTransformMap_commShift`, `transformOverMap_commShift`: `Φ_w` commutes with the shifts, i.e.
   is a 2-morphism of `Triang` (Definition B.6, `def:trinat_trans`; Mathlib's `NatTrans.CommShift`),
   from the two-variable shift structure `commShift₂` of AxiomMath's derived tensor product.
@@ -121,7 +122,20 @@ end Over
 (`Mates.push_commShift`). -/
 instance spanTransform_commShift {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁) (q : W ⟶ Y₂)
     (K : D B S hS W) : (spanTransform p q K).CommShift ℤ :=
-  inferInstanceAs ((pull p ⋙ (tensor W).flip.obj K ⋙ push q).CommShift ℤ)
+  Functor.CommShift.ofIso (spanTransformIsoComp p q K).symm ℤ
+
+/-- The isomorphism of `Φ_K` with the composite of `Lp^*`, `- ⊗^L K` and `Rq_*` commutes with the
+shifts. -/
+instance spanTransformIsoComp_hom_commShift {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁)
+    (q : W ⟶ Y₂) (K : D B S hS W) : NatTrans.CommShift (spanTransformIsoComp p q K).hom ℤ :=
+  have : NatTrans.CommShift (spanTransformIsoComp p q K).symm.hom ℤ :=
+    Functor.CommShift.ofIso_compatibility _ ℤ
+  inferInstanceAs (NatTrans.CommShift (spanTransformIsoComp p q K).symm.inv ℤ)
+
+/-- `Φ_K = Rq_*(Lp^*(-) ⊗^L K)` is triangulated: the composite of `Lp^*`, `- ⊗^L K` and `Rq_*`. -/
+instance isTriangulated_spanTransform {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁) (q : W ⟶ Y₂)
+    (K : D B S hS W) : (spanTransform p q K).IsTriangulated :=
+  (Functor.isTriangulated_iff_of_iso (spanTransformIsoComp p q K)).2 inferInstance
 
 /-- **Definition C.3** (`cmp:def:induced`), the clause "`Φ_w` is a 2-morphism in `Triang`": for a
 span `Y₁ ←p− W −q→ Y₂` and `w : M ⟶ N` in `D(𝒪_W)`, `Φ_w` commutes with the shifts (Mathlib's
@@ -134,13 +148,23 @@ instance spanTransformMap_commShift {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : 
     NatTrans.CommShift (spanTransformMap p q w) ℤ := by
   have : NatTrans.CommShift ((tensor W).flip.map w) ℤ :=
     (smallEtaleDerivedTensorProduct B S hS W).commShift₂.commShift_flip_map w
-  exact inferInstanceAs (NatTrans.CommShift (Functor.whiskerLeft (pull p)
-    (Functor.whiskerRight ((tensor W).flip.map w) (push q))) ℤ)
+  have h : spanTransformMap p q w = (spanTransformIsoComp p q M).hom ≫
+      Functor.whiskerLeft (pull p) (Functor.whiskerRight ((tensor W).flip.map w) (push q)) ≫
+        (spanTransformIsoComp p q N).inv := by
+    ext A
+    exact ((Category.id_comp _).trans (Category.comp_id _)).symm
+  rw [h]
+  infer_instance
 
 /-- `Φ_K` over `Z` commutes with the shifts (`spanTransform_commShift`). -/
 instance transformOver_commShift {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z) (g₂ : Y₂ ⟶ Z)
     (K : D B S hS (pullback g₁ g₂)) : (transformOver g₁ g₂ K).CommShift ℤ :=
   spanTransform_commShift _ _ K
+
+/-- `Φ_K` over `Z` is triangulated (`isTriangulated_spanTransform`). -/
+instance isTriangulated_transformOver {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z)
+    (g₂ : Y₂ ⟶ Z) (K : D B S hS (pullback g₁ g₂)) : (transformOver g₁ g₂ K).IsTriangulated :=
+  isTriangulated_spanTransform _ _ K
 
 /-- **Definition C.3** (`cmp:def:induced`): `Φ_w : Φ_M ⇒ Φ_N` is a 2-morphism of `Triang`
 (`spanTransformMap_commShift` for the span of `Y₁ ×_Z Y₂`). -/

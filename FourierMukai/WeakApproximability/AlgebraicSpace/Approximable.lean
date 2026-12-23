@@ -7,86 +7,35 @@ import FourierMukai.AlgebraicSpace.Affine.WeakApprox
 import FourierMukai.Tags.Attribute
 
 /-!
-# LP26 Corollary 1.2 over algebraic spaces
+# Preparations for Corollary 1.2 of [LP26] over algebraic spaces
 
-Lank–Pauwels, *Gluing weak approximability along recollements* (LP26), **Corollary 1.2**
-(`cor:weak_approx_spaces`): for `X` a quasi-compact quasi-separated algebraic space and `S ⊆ |X|`
-closed with quasi-compact complement, `D_{qc,S}(X)` is weakly approximable; in particular
-`D_qc(X)` is.
+Corollary 1.2 (`cor:weak_approx_spaces`) is proved in
+`FourierMukai/WeakApproximability/AlgebraicSpace/StandardWA.lean`.  This file has what its affine
+base case needs.
+
+## Main definitions
+
+* `toDqcSupported`: `D_{qc,T}(X)` is equivalent to the full subcategory `DqcSupported X T` of
+  `D(𝒪_X)`, by a triangulated functor.
 
 ## Main results
 
-* `satisfiesWA_of_qcqs`: `X` quasi-compact and quasi-separated satisfies W.A. (LP26 Definition 5.3,
-  `def:wa_spaces`, `SatisfiesWA`): `D_{qc,S}(X)` is weakly approximable for every closed `S` with
-  quasi-compact complement (first claim).
-* `satisfiesPaperWA_dqc_of_qcqs`: `D_qc(X)` (AxiomMath's `QuasicoherentDerivedCategory`) is weakly
-  approximable (second claim, the case `S = |X|`).
-* `satisfiesWA_space`: the affine base case in the form of Definition 5.3 (every closed `S` with
-  quasi-compact complement of `|Spec R|` is `V(I)`, `I` finitely generated; the affine base case
-  `Affine.exists_satisfiesPaperWA_dqcSupported` then gives it).
-* `satisfiesWA_of_iso`: W.A. is invariant under isomorphisms of algebraic spaces (by Proposition
-  5.8 applied to the elementary distinguished square `(∅ ⊆ Y, X ≅ Y)`).
 * `UniverseDescent.satisfiesPaperWA_of_max`: in a locally `w`-small triangulated category with
   `Type w`-indexed direct sums, weak approximability for direct sums indexed by a larger universe
   implies it for `Type w`-indexed ones (only `w`-many summands of an existing direct sum are
-  nonzero, `UniverseDescent.small_nonzero`).  It takes the affine base case, stated with direct
-  sums indexed by the Hom universe `Type (u + 1)` of `D(𝒪_X)`, to the coproduct universe `u` of
-  Definition 5.3 and Proposition 5.8.  Mathlib only.
+  nonzero, `UniverseDescent.small_nonzero`).  Its parts take the affine base case, stated with
+  direct sums indexed by the Hom universe `Type (u + 1)` of `D(𝒪_X)`, to the coproduct universe `u`
+  of Definition 5.3 and Proposition 5.8.
+* `exists_fg_eq_zeroLocusPoints`: the closed subsets of `|Spec R|` with quasi-compact complement
+  are the `V(I)` with `I` finitely generated.
+* `isOpenImmersion_of_isIso'`: an isomorphism of algebraic spaces is an open immersion
+  (AxiomMath's `isOpenImmersion_of_isIso`, outside the import list, reproduced).
+* `exists_site_intObject_isAffine_nonempty`: some big fppf site contains `Spec ℤ`
+  (`AlgebraicGeometry.BigFppfSite.exists_contains`), the witness of the non-vacuity statements.
 
-## Proof (LP26's induction, started at the empty subspace)
+## References
 
-Let `P(W)` say that the quasi-compact open subspace `W ⊆ X` satisfies W.A.  By the induction
-principle Stacks 09IT (AxiomMath's `qcqs_induction_on_enlargement`,
-`AlgebraicGeometry.Space.qcqs_induction_on_enlargement`), started at the empty open subspace, it
-suffices that `P(∅)` holds (no points, `satisfiesWA_of_isEmpty`) and that for an elementary
-distinguished square `(W₁ ⊆ W₂, f : V ⟶ W₂)` with `V` affine, `P(W₁)` implies `P(W₂)`: the open part
-of the square is isomorphic to `W₁`, `V` to an affine `h_T`, both satisfy W.A. (`P(W₁)`,
-`satisfiesWA_space`, `satisfiesWA_of_iso`), and Proposition 5.8 (`prop:A8`,
-`satisfiesWA_of_isElementaryDistinguishedSquare`) gives W.A. for `W₂`.  For the affine `V` LP26
-cites Neeman 2024, Theorem 3.2(iii,iv), which is proved here for affine schemes
-(`satisfiesWA_space`).
-
-## Rendering
-
-Weak approximability is `SumUniverse.SatisfiesPaperWA.{u}`: LP26 Definition 2.1 with compactness
-and coproducts for `Type u`-indexed direct sums, the sums of AxiomMath's model (as in
-`satisfiesWA_of_isElementaryDistinguishedSquare`).  Its `t`-structure is existential, as in LP26
-Definition 2.1.
-
-## The other claims
-
-* **Standard W.A.** (Definition 5.3: weak approximation data whose `t`-structure is the standard
-  one), which LP26's proof establishes, is `satisfiesStandardWA_of_qcqs`
-  (`FourierMukai/WeakApproximability/AlgebraicSpace/StandardWA.lean`), from the standard part of
-  Proposition 5.8 and standard W.A. of affine spaces.
-* **Coherence** (last claim: `D_{qc,S}(X)` is coherent when `X` is Noetherian) is
-  `isCoherent_dqcZ_of_isNoetherianSpace`
-  (`FourierMukai/WeakApproximability/AlgebraicSpace/Coherence.lean`), by LP26's argument: standard
-  W.A., Lemma 5.9 (`lem:characterize_T-_c`) and Canonaco–Haesemeyer–Neeman–Stellari, Example 10.1.2,
-  proved there.
-
-## Assumptions
-
-Only tagged AxiomMath inputs, all named in the hypotheses: those of
-`satisfiesWA_of_isElementaryDistinguishedSquare`;
-`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`,
-`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`, `AffineQuasiSeparatedInput`; and
-two new ones, `AlgebraicGeometry.Space.qcqs_induction_on_enlargement` (Stacks 09IT) and
-`AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset` (Stacks 08GM),.  For
-non-vacuity also `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
-`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`,
-`AlgebraicGeometry.BigFppfSite.contains_terminal`.  The affine base case uses AxiomMath's Stacks
-06Z0 and 07TY directly.  The instance arguments (`D_qc` and the supports triangulated) are given for
-every space by Stacks 06UQ and `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`
-(`satisfiesWA_of_qcqs_nonVacuity`).  AxiomMath's `isOpenImmersion_of_isIso` is reproduced
-(`isOpenImmersion_of_isIso'`), not assumed.
-
-## Non-vacuity
-
-`satisfiesWA_of_qcqs_nonVacuity`: for an object `T₀` of the site with affine, non-empty underlying
-scheme, `X = h_{T₀}` has a point, is quasi-compact and quasi-separated, and satisfies W.A.
-`exists_site_intObject_isAffine_nonempty`: `T₀ = Spec ℤ` in some big fppf site
-(`AlgebraicGeometry.BigFppfSite.exists_contains`) is such an object.
+* [LP26] P. Lank, B. Pauwels, *Gluing weak approximability along recollements*.
 -/
 
 noncomputable section
@@ -311,40 +260,6 @@ instance : (toDqcSupported X T).IsEquivalence := by
     ⟨fun E => ⟨⟨⟨E.obj, E.property.1⟩, E.property.2⟩, ⟨Iso.refl _⟩⟩⟩
   exact { }
 
-/-- Weak approximability (for any coproduct universe) passes from the full subcategory
-`DqcSupported X T` of `D(𝒪_X)` to `D_{qc,T}(X)`. -/
-theorem satisfiesPaperWA_dqcZ_of_dqcSupported
-    (h : SumUniverse.SatisfiesPaperWA.{w} (DqcSupported X T).FullSubcategory) :
-    SumUniverse.SatisfiesPaperWA.{w} (DqcZ X T) := by
-  let e := (toDqcSupported X T).asEquivalence
-  let : e.functor.CommShift ℤ := (inferInstance : (toDqcSupported X T).CommShift ℤ)
-  have : e.functor.IsTriangulated := (inferInstance : (toDqcSupported X T).IsTriangulated)
-  have : e.functor.Additive := ⟨fun {E F f g} => by
-    ext
-    exact (ιZ X T).map_add⟩
-  let := e.commShiftInverse ℤ
-  have := e.commShift_of_functor ℤ
-  have : e.inverse.IsTriangulated := e.toAdjunction.isTriangulated_rightAdjoint
-  exact (SumUniverse.satisfiesPaperWA_iff_of_equivalence e).2 h
-
-/-- **From the Hom universe to `Type u`-indexed direct sums on `D_{qc,T}(X)`**: weak
-approximability of `DqcSupported X T` in the repository's sense (`PaperM2`, direct sums indexed
-by the Hom universe `Type (u + 1)`) gives weak approximability of `D_{qc,T}(X)` for
-`Type u`-indexed direct sums, `T` closed (`satisfiesPaperWA_dqcZ_of_dqcSupported`, then
-`UniverseDescent.satisfiesPaperWA_of_max` with Stacks 079Q and 08F3). -/
-theorem satisfiesPaperWA_dqcZ_of_paperM2
-    (hT : IsClosed T)
-    (h : PaperM2.SatisfiesPaperWA (DqcSupported X T).FullSubcategory) :
-    SumUniverse.SatisfiesPaperWA.{u} (DqcZ X T) := by
-  have : LocallySmall.{u} (DqcZ X T) := locallySmall_dqcZ _ _
-  have : HasCoproducts.{u} (DqcZ X T) := hasCoproducts _ _ hT
-  have : (DqcSupported X T).IsStableUnderShift ℤ := inferInstance
-  have : ∀ n : ℤ, (shiftFunctor (D B S hS X) n).Additive := inferInstance
-  have : ∀ n : ℤ, (shiftFunctor (DqcSupported X T).FullSubcategory n).Additive :=
-    fun n => inferInstance
-  exact UniverseDescent.satisfiesPaperWA_of_max.{u, u + 1, u + 1, u + 1}
-    (satisfiesPaperWA_dqcZ_of_dqcSupported _ _ ((SumUniverse.satisfiesPaperWA_iff _).2 h))
-
 end
 
 end Affine
@@ -371,30 +286,9 @@ theorem exists_fg_eq_zeroLocusPoints (U : BigFppfOver B S hS)
   simp only [Set.mem_compl_iff] at hp
   exact not_iff_not.1 hp
 
-/-- **Corollary 1.2** (`cor:weak_approx_spaces`), affine base case, in the form of Definition 5.3
-(Neeman 2024, Theorem 3.2(iii,iv), for affine schemes, which LP26 cites for the affine `V` of the
-induction): an affine algebraic space `h_U` (`U` an object of the site with affine underlying
-scheme) satisfies W.A.: for every closed `T ⊆ |h_U|` with quasi-compact complement, `D_{qc,T}(h_U)`
-is weakly approximable for `Type u`-indexed direct sums.  From the affine base case over spaces
-(`Affine.exists_satisfiesPaperWA_dqcSupported`, `T = V(I)` with `I` finitely generated by
-`exists_fg_eq_zeroLocusPoints`), transported to `D_{qc,T}` (`satisfiesPaperWA_dqcZ_of_dqcSupported`)
-and descended from the Hom universe `u + 1` to `u` (`UniverseDescent.satisfiesPaperWA_of_max`, with
-Stacks 079Q and 08F3). -/
-@[paper Nee24 "3.2" "(iii, iv), affine, weak approximability of D_qc,T over spaces"]
-theorem satisfiesWA_space
-    (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
-    [(QcohDerived B S hS (Affine.space U)).IsTriangulated]
-    [∀ T, ObjectProperty.IsTriangulated
-      (CohomologySupportedOn B S hS (Affine.space U).1 (Affine.space U).2 T)] :
-    SatisfiesWA (Affine.space U) := by
-  intro T hT hTc
-  obtain ⟨I, hI, rfl⟩ := exists_fg_eq_zeroLocusPoints U T hT hTc
-  obtain ⟨hinst, hWA⟩ := Affine.exists_satisfiesPaperWA_dqcSupported U I hI
-  exact satisfiesPaperWA_dqcZ_of_paperM2 _ _ hT hWA
-
 end AffineBase
 
-/-! ### Invariance of W.A. under isomorphisms -/
+/-! ### Isomorphisms are open immersions -/
 
 section Iso
 
@@ -409,205 +303,13 @@ theorem isOpenImmersion_of_isIso' {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} 
     rw [CategoryTheory.Functor.map_id]
     infer_instance
 
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
-
-variable [∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated]
-  [∀ (Y : AlgebraicSpaces B S hS) T,
-    ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
-
-/-- **W.A. (Definition 5.3) is invariant under isomorphisms** of quasi-compact quasi-separated
-algebraic spaces.  Proof: for `e : X ≅ Y`, the empty open subspace of `Y` and `e` form an
-elementary distinguished square
-(`AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset`: `e` is an open immersion
-onto all of `|Y|`), whose open part satisfies W.A. (it has no points, `satisfiesWA_of_isEmpty`);
-Proposition
-5.8 (`satisfiesWA_of_isElementaryDistinguishedSquare`) then passes W.A. from `X` to `Y`. -/
-theorem satisfiesWA_of_iso
-    (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (e : X.1 ≅ Y.1)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (h : SatisfiesWA X) : SatisfiesWA Y := by
-  let U := emptySubspace Y
-  have hUe : IsEmpty (points B S hS U.1.toFunctor) := isEmpty_points_emptySpace Y
-  have hsq : IsElementaryDistinguishedSquare B S hS Y.2 U.1 e.hom :=
-    (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset B S hS) Y.2 U.1 U.2 X.2
-      e.hom (isOpenImmersion_of_isIso' e.hom)
-      (fun y _ => pointsMap_surjective_of_isIso B S hS e.hom y)
-  have hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor :=
-    (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range B S hS) Y.2 U.2 (by
-    have hr : Set.range (pointsMap B S hS U.1.toFunctor U.1.ι) = ∅ :=
-      Set.eq_empty_iff_forall_notMem.2 fun _ ⟨p, _⟩ => hUe.elim p
-    rw [hr]
-    exact isCompact_empty)
-  exact satisfiesWA_of_isElementaryDistinguishedSquare
-    hsq hZ hYqc hYqs hUqc hXqc hXqs (satisfiesWA_of_isEmpty _ hUe) h
-
 end Iso
-
-/-! ### LP26 Corollary 1.2 -/
-
-section Corollary
-
-attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
-  preservesFiniteColimits_etaleModulePullback
-
-variable [∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated]
-  [∀ (Y : AlgebraicSpaces B S hS) T,
-    ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
-
-/-- **Corollary 1.2** (`cor:weak_approx_spaces`), first claim, over algebraic spaces: a
-quasi-compact quasi-separated algebraic space `X` satisfies W.A. (Definition 5.3): for every
-closed `S ⊆ |X|` with quasi-compact complement, `D_{qc,S}(X)` is weakly approximable
-(`SumUniverse.SatisfiesPaperWA.{u}`: LP26 Definition 2.1 with `Type u`-indexed direct sums).
-
-LP26's proof gives standard W.A., which is `satisfiesStandardWA_of_qcqs`
-(`FourierMukai/WeakApproximability/AlgebraicSpace/StandardWA.lean`).
-
-Proof (LP26's induction): `P(W)`: the quasi-compact open subspace `W` satisfies W.A.  `P(∅)`:
-`satisfiesWA_of_isEmpty`.  Step: an elementary distinguished square `(W₁ ⊆ W₂, f : V ⟶ W₂)` with
-`V` affine; the open part is isomorphic to `W₁` and `V` to an affine `h_T`, which satisfy W.A.
-(`P(W₁)`, `satisfiesWA_space`; transported by `satisfiesWA_of_iso`), so `W₂` does by Proposition
-5.8 (`satisfiesWA_of_isElementaryDistinguishedSquare`).  Stacks 09IT
-(`AlgebraicGeometry.Space.qcqs_induction_on_enlargement`) gives `P(X)`.
--/
-@[paper LP26 "cor:weak_approx_spaces" "(first claim)"]
-theorem satisfiesWA_of_qcqs
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    SatisfiesWA X := by
-  have qsSub : ∀ (W : Subfunctor X.1) (hW : IsAlgebraicSpace B S hS W.toFunctor),
-      IsAbsolutelyQuasiSeparated B S hS hZ W.toFunctor := fun W hW =>
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hW hXqs (isQuasiSeparated_of_mono' W.ι)
-  let P : Subfunctor X.1 → Prop := fun W => ∀ hW : IsOpenSubspace B S hS W,
-    IsQuasiCompactSpace B S hS W.toFunctor → SatisfiesWA ⟨W.toFunctor, hW.1⟩
-  -- the base: the empty open subspace
-  have hE : IsEmpty (points B S hS (emptySubspace X).1.toFunctor) := isEmpty_points_emptySpace X
-  have hEqc : IsQuasiCompactSpace B S hS (emptySubspace X).1.toFunctor :=
-    (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range B S hS) X.2 (emptySubspace X).2
-      (by
-      have hr : Set.range (pointsMap B S hS _ (emptySubspace X).1.ι) = ∅ :=
-        Set.eq_empty_iff_forall_notMem.2 fun _ ⟨p, _⟩ => hE.elim p
-      rw [hr]
-      exact isCompact_empty)
-  have hPE : P (emptySubspace X).1 := fun _ _ => satisfiesWA_of_isEmpty _ hE
-  -- the step: LP26 Proposition 5.8
-  have hstep : ∀ (W₁ W₂ : Subfunctor X.1), IsOpenSubspace B S hS W₁ →
-      ∀ (hW₂ : IsOpenSubspace B S hS W₂),
-      IsQuasiCompactSpace B S hS W₁.toFunctor →
-      IsQuasiCompactSpace B S hS W₂.toFunctor →
-      ∀ hle : W₁ ≤ W₂, (emptySubspace X).1 ≤ W₁ →
-      ∀ {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : V ⟶ W₂.toFunctor),
-        (∃ T : BigFppfOver B S hS,
-          IsAffine ((BigFppfOver.toScheme B S hS).obj T) ∧ Nonempty (V ≅ yoneda.obj T)) →
-        IsElementaryDistinguishedSquare B S hS hW₂.1
-          (Subfunctor.range (Subfunctor.homOfLe hle)) f →
-        P W₁ → P W₂ := by
-    intro W₁ W₂ hW₁ hW₂ hqc₁ hqc₂ hle _ V f hVaff hsq₀ hP₁ _ _
-    let X₂ : AlgebraicSpaces B S hS := ⟨W₂.toFunctor, hW₂.1⟩
-    have hsq : IsElementaryDistinguishedSquare B S hS X₂.2
-        (Subfunctor.range (Subfunctor.homOfLe hle)) f := hsq₀
-    -- the open part, isomorphic to `W₁`
-    let eU : W₁.toFunctor ≅ (Subfunctor.range (Subfunctor.homOfLe hle)).toFunctor :=
-      asIso (Subfunctor.toRange (Subfunctor.homOfLe hle))
-    have hUqc := IsQuasiCompactSpace.of_iso B S hS hqc₁ eU
-    have hUqs : IsAbsolutelyQuasiSeparated B S hS hZ
-        (Subfunctor.range (Subfunctor.homOfLe hle)).toFunctor :=
-      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hsq.isOpenSubspace.1
-        (qsSub W₂ hW₂.1) (isQuasiSeparated_of_mono' (Subfunctor.range (Subfunctor.homOfLe hle)).ι)
-    have hU : SatisfiesWA (edsOpen B S hS hsq) :=
-      satisfiesWA_of_iso
-        hZ (X := ⟨W₁.toFunctor, hW₁.1⟩) (Y := edsOpen B S hS hsq) eU hqc₁
-        (qsSub W₁ hW₁.1) hUqc hUqs (hP₁ hW₁ hqc₁)
-    -- the étale part, isomorphic to an affine `h_T`
-    obtain ⟨T, hT, ⟨eV⟩⟩ := hVaff
-    have hTqc : IsQuasiCompactSpace B S hS (yoneda.obj T) :=
-      isQuasiCompact_yoneda_of_compact B S hS T inferInstance
-    have hTqs := (AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS) hZ T
-      hT
-    have hVqc : IsQuasiCompactSpace B S hS V := IsQuasiCompactSpace.of_iso B S hS hTqc eV.symm
-    have : Mono eV.hom := IsIso.mono_of_iso _
-    have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V :=
-      isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hsq.isAlgebraicSpace hTqs
-        (isQuasiSeparated_of_mono' eV.hom)
-    have hY : SatisfiesWA (edsEtale B S hS hsq) :=
-      satisfiesWA_of_iso
-        hZ (X := Affine.space T) (Y := edsEtale B S hS hsq) eV.symm
-        hTqc hTqs hVqc hVqs
-        (satisfiesWA_space T)
-    exact satisfiesWA_of_isElementaryDistinguishedSquare
-      (X := X₂) hsq hZ hqc₂ (qsSub W₂ hW₂.1) hUqc hVqc hVqs hU hY
-  -- Stacks 09IT
-  have hTop := (AlgebraicGeometry.Space.qcqs_induction_on_enlargement B S hS) hZ X hXqc hXqs
-    (emptySubspace X).1 (emptySubspace X).2 hEqc P hPE hstep
-  have hTqc : IsQuasiCompactSpace B S hS (⊤ : Subfunctor X.1).toFunctor :=
-    IsQuasiCompactSpace.of_iso B S hS hXqc (asIso (⊤ : Subfunctor X.1).ι).symm
-  exact satisfiesWA_of_iso
-    hZ (X := ⟨(⊤ : Subfunctor X.1).toFunctor, (isOpenSubspace_top X.2).1⟩)
-    (Y := X) (asIso (⊤ : Subfunctor X.1).ι) hTqc (qsSub ⊤ (isOpenSubspace_top X.2).1)
-    hXqc hXqs (hTop (isOpenSubspace_top X.2) hTqc)
-
-/-- **Corollary 1.2** (`cor:weak_approx_spaces`), second claim ("in particular", the case
-`S = |X|`): for `X` quasi-compact and quasi-separated, `D_qc(X)` (AxiomMath's
-`QuasicoherentDerivedCategory`) is weakly approximable (LP26 Definition 2.1 with `Type u`-indexed
-direct sums).  From `satisfiesWA_of_qcqs` at `S = |X|` (closed, with empty complement), along the
-triangulated equivalence `D_{qc,|X|}(X) ≌ D_qc(X)`. -/
-@[paper LP26 "cor:weak_approx_spaces" "(second claim)"]
-theorem satisfiesPaperWA_dqc_of_qcqs
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    SumUniverse.SatisfiesPaperWA.{u} (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :=
-      by
-  have h := satisfiesWA_of_qcqs
-    hZ X hXqc hXqs Set.univ isClosed_univ
-    (by rw [Set.compl_univ]; exact isCompact_empty)
-  let e := (quasicoherentDerivedSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.asEquivalence
-  let : e.functor.CommShift ℤ :=
-    (inferInstance :
-      (quasicoherentDerivedSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.CommShift ℤ)
-  have : e.functor.IsTriangulated :=
-    (inferInstance :
-      (quasicoherentDerivedSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.IsTriangulated)
-  have : e.functor.Additive :=
-    (inferInstance :
-      (quasicoherentDerivedSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.Additive)
-  let := e.commShiftInverse ℤ
-  have := e.commShift_of_functor ℤ
-  have : e.inverse.IsTriangulated := e.toAdjunction.isTriangulated_rightAdjoint
-  exact (SumUniverse.satisfiesPaperWA_iff_of_equivalence e).1 h
-
-end Corollary
 
 /-! ### Non-vacuity -/
 
 section NonVacuity
 
-/-- **Corollary 1.2** (`cor:weak_approx_spaces`), non-vacuity of `satisfiesWA_of_qcqs` (CLAUDE.md,
-verification step 5): for an object `T₀` of the site with affine, non-empty underlying scheme,
-the affine algebraic space `X = h_{T₀}` is non-empty (it has a point), quasi-compact and
-quasi-separated, the instance arguments hold (Stacks 06UQ and
-`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`), and `X` satisfies W.A. by
-`satisfiesWA_of_qcqs`.  Such a `T₀` exists: `exists_site_intObject_isAffine_nonempty`. -/
-theorem satisfiesWA_of_qcqs_nonVacuity
-    (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
-    (hne : Nonempty ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    Nonempty (points B S hS (Affine.space T₀).1) ∧
-      IsQuasiCompactSpace B S hS (Affine.space T₀).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Affine.space T₀).1 ∧
-      haveI := isTriangulated_qcohDerived (Affine.space T₀)
-      haveI := isTriangulated_support (Affine.space T₀)
-      SatisfiesWA (Affine.space T₀) := by
-  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
-  have : ∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated :=
-    fun Y => isTriangulated_qcohDerived Y
-  have : ∀ (Y : AlgebraicSpaces B S hS) T,
-      ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T) :=
-    fun Y => isTriangulated_support Y
-  refine ⟨⟨(schemePointsHomeomorph B S hS T₀).symm hne.some⟩, hqc, hqs', ?_⟩
-  exact satisfiesWA_of_qcqs
-    B.contains_terminal (Affine.space T₀) hqc hqs'
-
-/-- **A witness for `satisfiesWA_of_qcqs_nonVacuity`**: some big fppf site contains `Spec ℤ`
+/-- **A site with a non-empty affine object**: some big fppf site contains `Spec ℤ`
 (`AlgebraicGeometry.BigFppfSite.exists_contains`), and over it the object `Spec ℤ`
 (`Affine.intObject`) has affine, non-empty underlying scheme. -/
 theorem exists_site_intObject_isAffine_nonempty :

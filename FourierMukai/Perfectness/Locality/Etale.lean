@@ -38,8 +38,7 @@ presented, surjective morphism to `X` from a scheme (`IsEtalePresentation`).
   covering of `X`, `Ls^*E ≅ (s^*)_D E` (AxiomMath's `smallEtaleDerivedModulePullbackIsoEtale`),
   and perfectness descends along étale coverings
   (`AlgebraicGeometry.Space.isPerfect_of_isEtaleCovering`, AxiomMath's
-  `isPerfect_of_isEtaleCovering`), which is GL26's argument through `V ×_X U` for each étale `V ⟶ X`
-  and Stacks 04LX, 08G5.
+  `isPerfect_of_isEtaleCovering`).
 
 ## Rendering
 
@@ -139,7 +138,7 @@ theorem perf_iff_exists_isEtalePresentation_perf_pull (hZ : B.Contains (⊤_ Sch
 
 /-- **Lemma 3.5** (`lem:perf_pullback_characterize`), the "for every" form: for `X`
 quasi-compact and quasi-separated, `E ∈ D(X)` is perfect iff `Ls^*E` is perfect for every étale
-presentation `s : U ⟶ X` (GL26's proof: "Choose any étale presentation"). -/
+presentation `s : U ⟶ X`. -/
 theorem perf_iff_forall_isEtalePresentation_perf_pull (hZ : B.Contains (⊤_ Scheme.{u}))
     {X : AlgebraicSpaces B S hS}
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)

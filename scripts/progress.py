@@ -23,12 +23,12 @@ ROW = re.compile(r'^\| *((?:Thm|Theorem|Lem|Lemma|Prop|Proposition|Cor|Corollary
 
 def coverage():
     s = rd('results/COVERAGE.md')
-    gl = s[s.index('## GL26'):s.index('## LP26')]
-    lp = s[s.index('## LP26'):]
-    for stop in ('\n## Numbering', '\n## Verification'):
-        if stop in lp: lp = lp[:lp.index(stop)]
+    # One section per manuscript: `## <KEY>, *title*`, up to the next `## ` heading.
+    heads = [(m.group(1), m.start()) for m in re.finditer(r'^## ([A-Za-z0-9]+), \*', s, re.M)]
+    ends = [m.start() for m in re.finditer(r'^## ', s, re.M)] + [len(s)]
+    parts = [(k, s[i:min(e for e in ends if e > i)]) for k, i in heads]
     out = {}
-    for name, part in (('GL26', gl), ('LP26', lp)):
+    for name, part in parts:
         counts = {c: 0 for c in CODES}
         for line in part.split('\n'):
             m = ROW.match(line)
@@ -107,7 +107,7 @@ def render():
          'nothing assumed beyond Mathlib and AxiomMath; `COVERAGE.md` names the declaration per row, and '
          'each difference from the manuscripts is stated in the docstring of the result.', '',
          '| manuscript | ' + ' | '.join(CODES) + ' | total |', '|---|' + '---:|' * (len(CODES) + 1)]
-    for p in ('GL26', 'LP26'):
+    for p in cov:
         c = cov[p]; L.append(f'| {p} | ' + ' | '.join(str(c[k]) for k in CODES) + f' | {sum(c.values())} |')
     L += ['', '| code | meaning |', '|---|---|'] + [f'| {k} | {NAMES[k]} |' for k in CODES]
     L += ['', '## Pinned headline declarations', '',

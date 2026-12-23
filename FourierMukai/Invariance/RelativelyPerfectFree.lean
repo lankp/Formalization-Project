@@ -17,7 +17,7 @@ algebraic spaces and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`.  If `Φ_K` induces an e
 ## What is proved
 
 `isRelPerfOver_of_isEquivalenceOn : Statements.IsEquivalenceOnTFAEStatement →
-Statements.IsRelPerfOverOfIsEquivalenceOnStatement`, GL26's argument: `Φ_K : D_qc(Y₁) ⟶ D_qc(Y₂)` is
+Statements.IsRelPerfOverOfIsEquivalenceOnStatement`: the functor `Φ_K : D_qc(Y₁) ⟶ D_qc(Y₂)` is
 exact and preserves coproducts (it is a left adjoint, `BaseChangeAdjoints.transformAdj`), so by
 Remark 2.6 (`h26`) an equivalence on any of `D_qc`, `D^-_coh`, `D^b_coh` or `Perf` is an equivalence
 on all four; in particular `Φ_K(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)` and `Φ_K(Perf(Y₁)) ⊆ Perf(Y₂)`, and
@@ -113,10 +113,9 @@ theorem isEquivalenceOn_transformOver_tfae
 /-- **Remark 2.7** (`rem:rel_perfect_is_free`), from Remark 2.6 (`h26`) and Corollary 1.4
 (`Dbcoh.isRelativelyPerfect_iff_transformOver_preserves`): for `f_i : Y_i ⟶ S'` proper morphisms
 of Noetherian algebraic spaces and `K ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, if `Φ_K` induces an equivalence on
-`D_qc`, `D^-_coh`, `D^b_coh` or `Perf`, then `K` is relatively perfect over each `Y_i`.  GL26's
-argument: `Φ_K` is an exact left
-adjoint on `D_qc`, so by Remark 2.6 it induces an equivalence on `D^b_coh` and on `Perf`
-(`isEquivalenceOn_transformOver_tfae`), and Corollary 1.4 applies. -/
+`D_qc`, `D^-_coh`, `D^b_coh` or `Perf`, then `K` is relatively perfect over each `Y_i`.  Proof:
+`Φ_K` is an exact left adjoint on `D_qc`, so by Remark 2.6 it induces an equivalence on `D^b_coh`
+and on `Perf` (`isEquivalenceOn_transformOver_tfae`), and Corollary 1.4 applies. -/
 theorem isRelPerfOver_of_isEquivalenceOn (h26 : IsEquivalenceOnTFAEStatement (B := B) (S := S) (hS
     := hS))
     :

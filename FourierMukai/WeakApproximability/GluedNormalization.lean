@@ -23,10 +23,10 @@ is asserted here.
 
 For part (1), boundedness above is detected directly using separation and the
 orthogonality of a `t`-structure. Consequently no preferred-equivalence-class
-hypothesis is needed. Compactness of `j_!GU` uses Neeman's adjoint argument and
-the second adjunction `j^* ⊣ j_*`. The recollement applications use one common
-hom universe for the three categories; this is required by the coproduct-based
-definition of compactness, not an additional categorical hypothesis.
+hypothesis is needed. Compactness of `j_!GU` uses Neeman 1996, Theorem 5.1, and the second
+adjunction `j^* ⊣ j_*`. The recollement applications use one common hom universe for the three
+categories; this is required by the coproduct-based definition of compactness, not an additional
+categorical hypothesis.
 
 ## Main definitions
 

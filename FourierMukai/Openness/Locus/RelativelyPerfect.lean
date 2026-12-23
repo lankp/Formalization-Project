@@ -41,7 +41,7 @@ the collection of `p ∈ |S|` such that `L(t'_p)^*K` is relatively perfect over 
 * `isRelativelyPerfect_baseChange_iff`: the criterion behind both, for one proper flat morphism
   `g : W ⟶ Y` over a proper `f : Y ⟶ S` and its base changes along the points of `S`.
 
-## Proof (GL26's)
+## Proof
 
 Let `g : W ⟶ Y` be `Y₁ ×_S Y₂ ⟶ Y₁` (proper and flat), `G_i` compact generators of `D_qc(Y_i)`,
 `G = Lg₁^*G₁ ⊗^L Lg₂^*G₂` (perfect), `M = Rg_*(K ⊗^L G) ∈ D^b_coh(Y)` and `U ⊆ |Y|` the set of
@@ -174,7 +174,7 @@ theorem ptsMap_ptsMap_fst (x : Representative S') (a : Pts (pullback f x.hom)) :
   exact h₁.trans (Set.mem_singleton_iff.1 h₂)
 
 include hZ in
-/-- **Proposition 12.8, "⇒"** (GL26's argument): let `f : Y ⟶ S'` be proper, `g : W ⟶ Y` proper
+/-- **Proposition 12.8, "⇒"**: let `f : Y ⟶ S'` be proper, `g : W ⟶ Y` proper
 and flat, `K ∈ D_qc(W)` pseudo-coherent and `P ∈ Perf(W)`.  Let
 `x : Spec k ⟶ S'` be a representative and `c' : W' ⟶ W`, `γ : W' ⟶ Y ×_{S'} Spec k` the base
 change of `g` along `Y ×_{S'} Spec k ⟶ Y`.  If `L(c')^*K` is `γ`-perfect, then the derived fibre
@@ -224,7 +224,7 @@ representative and `c' : W' ⟶ W`, `γ : W' ⟶ Y ×_{S'} Spec k` the base chan
 `t₁ : Y ×_{S'} Spec k ⟶ Y`, such that `L(c')^*G` is a compact generator of `D_qc(W')`.  If every
 point of `|Y|` over `[x]` lies in `U`, then `L(c')^*K` is `γ`-perfect.
 
-GL26's argument: `t₁` factors through the open subspace `j : U' ⟶ Y` with `|U'| = U`, on which
+Proof: `t₁` factors through the open subspace `j : U' ⟶ Y` with `|U'| = U`, on which
 `Lj^*M` is perfect by Proposition 3.12 (`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`);
 so `Lt₁^*M ≅ Rγ_*(L(c')^*K ⊗^L L(c')^*G)` is perfect (tor-independent base change), `L(c')^*K` is
 `γ`-quasi-perfect (`L(c')^*G` is a compact generator) and `γ`-perfect by Theorem 1.3
@@ -430,7 +430,7 @@ theorem isCompactGeneratorQc_pull_cubeMap_boxObj (hS' : IsNoetherianSpace hZ S')
   exact ⟨hq, isCompactGeneratorQc_of_iso (Q := ⟨_, hq⟩) e.symm hBg⟩
 
 include h67 in
-/-- **Proposition 12.8 over `Y₁`, pointwise** (GL26's proof): for `S'` Noetherian, `f₁` proper,
+/-- **Proposition 12.8 over `Y₁`, pointwise**: for `S'` Noetherian, `f₁` proper,
 `f₂` proper and flat and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`, there is a closed `C ⊆ |S'|` such that for
 every `t : Spec k ⟶ S'`, `L(t')^*K` is relatively perfect over `Y₁ ×_{S'} Spec k` iff `[t] ∉ C`.
 The criterion `isRelativelyPerfect_baseChange_iff` for `g₁ : Y₁ ×_{S'} Y₂ ⟶ Y₁` and

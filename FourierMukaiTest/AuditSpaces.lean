@@ -119,8 +119,22 @@ open RelativeFM.Spaces
 -- LP26 §5 over algebraic spaces (`FourierMukai/WeakApproximability/AlgebraicSpace/`)
 -- LP26 Lemma 5.9 over algebraic spaces
 -- (`FourierMukai/WeakApproximability/AlgebraicSpace/PseudoCoherent.lean`)
+-- Compact generators, GL26 Lemmas 2.4 and 2.5
+-- (`FourierMukai/CategoricalPreliminaries/{ClassicalGenerators,Discharge}.lean`)
+#print axioms RelativeFM.Spaces.Stacks.isClassicalGeneratorOnCompacts_of_isPaperGenerator
+#print axioms RelativeFM.Spaces.Stacks.isLocalizingGenerator_of_isPaperGenerator
+#print axioms RelativeFM.Spaces.Stacks.isPaperGenerator_iff_localizingClosure_eq_top_of_isCompactAb
+#print axioms RelativeFM.Spaces.Stacks.singlyCompactlyGenerated_iff
+#print axioms
+  RelativeFM.Spaces.Stacks.isEquivalence_iff_compactRestriction_isEquivalence_of_isPaperGenerator
+-- LP26 Theorem 1.1 (`FourierMukai/WeakApproximability/Gluing.lean`)
+#print axioms RelativeFM.Spaces.Stacks.exists_paperData_of_generator
+#print axioms RelativeFM.Spaces.Stacks.eventually_hom_shift_eq_zero_of_isPaperGenerator
+#print axioms RelativeFM.Spaces.Stacks.eventually_hom_shift_eq_zero_of_satisfiesPaperWA
+#print axioms RelativeFM.Spaces.Stacks.exists_gluingSetup
 -- LP26 Theorem 1.1 and compactness for a coproduct universe `w` independent of the Hom
--- universe (`FourierMukai/CategoricalPreliminaries/{Bridges,Corollaries,UniverseNonVacuity}.lean`)
+-- universe (`FourierMukai/CategoricalPreliminaries/StacksBridges.lean`,
+-- `FourierMukai/WeakApproximability/Gluing.lean`)
 #print axioms RelativeFM.Spaces.Stacks.isCompactObject_iff_sumUniverse_isCompactAb
 #print axioms RelativeFM.Spaces.Stacks.isClassicalGeneratorOnCompacts_iff_triangEnvelope_eq_univ
 #print axioms RelativeFM.Spaces.Stacks.exists_nonneg_le_jStar_obj_of_isPaperGenerator
@@ -172,7 +186,7 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.AppendixA.coprod_shiftTail_of_retract
 #print axioms RelativeFM.Spaces.AppendixA.glued_tStructure_of_recollement_core
 #print axioms RelativeFM.Spaces.AppendixA.glued_tStructure_of_recollement
--- GL26 Lemma A.8, the categorical steps of the manuscript's proof
+-- GL26 Lemma A.8, the categorical steps
 -- (`FourierMukai/PreferredEquivalence/GluingStandard.lean`):
 #print axioms RelativeFM.Spaces.AppendixA.le_jStar_of_le
 #print axioms RelativeFM.Spaces.AppendixA.le_gluedLe_of_le
@@ -431,6 +445,37 @@ open RelativeFM.Spaces
 -- Thick envelopes along triangulated functors (`FourierMukai/ForStacks/CategoryTheory/`)
 #print axioms CategoryTheory.ObjectProperty.triangEnvelope_le_inverseImage_triangEnvelope_map
 #print axioms CategoryTheory.ObjectProperty.triangEnvelope_map_le
+
+-- Lan26l, Notation 4.1 and Lemma 4.2: the tensor product over the right action, its unit, the
+-- operators of the self-extensions of the diagonal bimodule and the graded module they give.
+#print axioms CochainComplex.DerivedTensor.instLinearFlipObjCanonicalDerivedTensorProductFunctor
+#print axioms FourierMukai.CompleteIntersection.bimoduleTensor
+#print axioms FourierMukai.CompleteIntersection.instCommShift₂IntBimoduleTensor
+#print axioms FourierMukai.CompleteIntersection.bimoduleTensorDiagonalIso
+#print axioms FourierMukai.CompleteIntersection.instCommShiftBimoduleTensorDiagonalIsoHom
+#print axioms FourierMukai.CompleteIntersection.diagonalExtOperator
+#print axioms FourierMukai.CompleteIntersection.diagonalExtOperator_comm
+#print axioms FourierMukai.CompleteIntersection.includeRight_smul_ext_diagonalModule
+#print axioms FourierMukai.CompleteIntersection.diagonalExtSMul
+#print axioms FourierMukai.CompleteIntersection.diagonalExtSMul_comm
+#print axioms FourierMukai.CompleteIntersection.instModuleSymmetricAlgebraExt
+#print axioms FourierMukai.CompleteIntersection.ι_smul_of_diagonalExt
+
+-- Lan26l, Remark 4.3: the two-sided bar resolution, the base change of the diagonal bimodule
+-- and its cohomology in degree zero.
+#print axioms FourierMukai.CompleteIntersection.diagonalBarResolution
+#print axioms FourierMukai.CompleteIntersection.diagonalBaseChange
+#print axioms FourierMukai.CompleteIntersection.diagonalBaseChangeIsoBarComplex
+#print axioms FourierMukai.CompleteIntersection.diagonalBaseChangeHomologyZeroIso
+#print axioms FourierMukai.CompleteIntersection.extensionBarResolution
+#print axioms FourierMukai.CompleteIntersection.diagonalBaseChangeHomologyIsoTor
+#print axioms FourierMukai.CompleteIntersection.d_mk_barTwo_left
+#print axioms FourierMukai.CompleteIntersection.d_mk_barTwo_right
+#print axioms FourierMukai.CompleteIntersection.cotangentToHomology
+#print axioms FourierMukai.CompleteIntersection.homologyOneToCotangent_bijective
+#print axioms FourierMukai.CompleteIntersection.homologyOneToCotangent_class
+#print axioms FourierMukai.CompleteIntersection.instIsIsoCotangentToHomology
+#print axioms FourierMukai.CompleteIntersection.diagonalBaseChangeHomologyNegOneIso
 
 -- adjoints of the inclusion of the kernel of an exact functor
 #print axioms CategoryTheory.Adjunction.isLeftAdjoint_of_essImage_eq_kernel

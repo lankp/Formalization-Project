@@ -47,7 +47,7 @@ and `E ∈ D_qc(X)` with coherent cohomology sheaves, `Supp(E)` is the set of po
 
 ## Implementation notes
 
-### Proof (GL26's, on an affine étale chart)
+### Proof (on an affine étale chart)
 
 Fix `p ∈ |X|` and an affine étale chart `u : U = Spec R ⟶ X` with a point `z` over `p`, of prime
 `𝔮 ⊆ R` (AxiomMath's `exists_affine_etale_chart_at_point`).  `R` is Noetherian (`X` is étale
@@ -423,7 +423,7 @@ stated: for a Noetherian algebraic space `X` and `E ∈ D_qc(X)` with coherent c
 `Supp(E)` is the set of points `p ∈ |X|` with `Li^*E ≇ 0` for a representative `i` of `p` (and,
 by `Points.isZero_pull_iff_of_point_eq`, for every representative).
 
-Proof (GL26's, on an affine étale chart): at `p`, an affine étale chart `u : U = Spec R ⟶ X`
+Proof (on an affine étale chart): at `p`, an affine étale chart `u : U = Spec R ⟶ X`
 through `p` at the prime `𝔮` (`exists_chart_at`); `R` is Noetherian, and
 `K = RΓ(U, u^*E) ∈ D(R)` has `Hⁱ(K) = Γ(U, Hⁱ(E))` finitely generated
 (`fgHomology_chartSections`).  Then `p ∈ Supp(E)` iff `𝔮 ∈ Supp_R Hⁱ(K)` for some `i`

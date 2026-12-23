@@ -36,8 +36,7 @@ A representative `z : Spec k ⟶ T` of `q` gives the representative `t ∘ z` of
 (`Points.ofHom`), and the fibre transform of `L(t')^*K` at `z` is identified with that of `K` at
 `t ∘ z` (`fFOrEquivOn_dqc_fibreTransform_comp_iff`; GL26: "pseudofunctoriality").  So
 `q ∈ fm(L(t')^*K)` implies `t(q) ∈ fm(K)`; conversely, if `t(q) ∈ fm(K)` then full faithfulness
-holds at the representative `t ∘ z` of `t(q)` by Lemma 12.2, hence `q ∈ fm(L(t')^*K)`.  This is
-GL26's proof.
+holds at the representative `t ∘ z` of `t(q)` by Lemma 12.2, hence `q ∈ fm(L(t')^*K)`.
 
 ## Non-vacuity
 

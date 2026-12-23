@@ -13,7 +13,7 @@ import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 Guisado Villalgordo–Lank (GL26), **Lemma 7.20** (`lem:characterize_tor-independence`), (1) ⟹ (3): if
 the `^*`-`_*` base change map `θ_□` of a fibered square of quasi-compact quasi-separated algebraic
 spaces is invertible, the square is Tor independent. The statement as printed is
-`SpacesVerified.torIndep_of_isIso_theta_unconditional`. GL26's proof reduces to a fibered square of
+`SpacesVerified.torIndep_of_isIso_theta_unconditional`. The proof reduces to a fibered square of
 affine schemes by étale charts and concludes with Lipman's Lemma 3.10.3.1. In the tree:
 
 * the reduction steps through pasting: `PullPushData.isIso_theta_left_app_of_two_decompositions`
@@ -28,12 +28,11 @@ affine schemes by étale charts and concludes with Lipman's Lemma 3.10.3.1. In t
 Three steps are proved in modules that import this one, and `torIndep_of_isIso_theta_of_chartData`
 (`FourierMukai/Mates/EssentiallyDenseCharts.lean`) proves (1) ⟹ (3) from them:
 
-* `Mates.essentialDensity`: **Lank 2026c, Proposition 1.4**, as used in GL26's proof (the
-  footnote on Stacks 03KR and Lemma 2.3 (3)): for `s : Y ⟶ X` separated and étale, every
-  `F ∈ D_qc(Y)` is a retract of `Ls^*E` for some `E ∈ D_qc(X)` (namely `E = Rs_*F`: the diagonal
-  of `s` is open and closed, AxiomMath's `exists_diagonalComplement_decomposition`, and
-  `Ls^*Rs_*F ≅ Rpr₁_* Lpr₂^*F` by flat base change).  Proved:
-  `Mates.essentialDensity` (`FourierMukai/Mates/EssentiallyDense.lean`).
+* `Mates.essentialDensity`: **Lank 2026c, Proposition 1.4**, used with Lemma 2.3 (3): for
+  `s : Y ⟶ X` separated and étale, every `F ∈ D_qc(Y)` is a retract of `Ls^*E` for some
+  `E ∈ D_qc(X)` (namely `E = Rs_*F`: the diagonal of `s` is open and closed, AxiomMath's
+  `exists_diagonalComplement_decomposition`, and `Ls^*Rs_*F ≅ Rpr₁_* Lpr₂^*F` by flat base change).
+  Proved: `Mates.essentialDensity` (`FourierMukai/Mates/EssentiallyDense.lean`).
 * `Lemma720Affine.affineLipman_unconditional`: **the affine case** (Lipman, Lemma 3.10.3.1): for
   affine `U₀ → W₀ ← V₀` in the site and the fibered square of the represented spaces, `θ` invertible
   at `𝒪_{U₀}` implies `Tor_i^{Γ(W₀)}(Γ(U₀), Γ(V₀)) = 0` for `i > 0`.  Its proof needs AxiomMath's
@@ -41,7 +40,7 @@ Three steps are proved in modules that import this one, and `torIndep_of_isIso_t
   `AffineQuasicoherentDerivedEquivalence`), whose import closure contains `MilnorPatching.Relative`.
   Proved in `FourierMukaiFull` (`affineLipman_unconditional`).
 * `Lemma720Charts.charts_unconditional`: every fibered square of quasi-compact quasi-separated
-  spaces carries the charts of GL26's proof (`ChartData`: Stacks 03H0, fibre products, base change
+  spaces carries charts (`ChartData`: Stacks 03H0, fibre products, base change
   of étale, surjective and separated morphisms, Stacks 03KR).  Proved in `FourierMukaiFull`
   (`charts_unconditional`). Non-vacuity: `chartData_id_affine` (the identity square on an affine
   represented space).
@@ -92,8 +91,8 @@ section Assembly
 
 variable {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
-/-- **The charts of GL26's proof of Lemma 7.20, (1) ⟹ (3)** over a fibered square
-`sq : X' = X ×_Z Z'` of quasi-compact quasi-separated algebraic spaces: an affine étale surjective
+/-- **The charts for Lemma 7.20, (1) ⟹ (3)** over a fibered square `sq : X' = X ×_Z Z'` of
+quasi-compact quasi-separated algebraic spaces: an affine étale surjective
 chart `c : W ⟶ Z` (`W = h_{W₀}`); the base changes `PX = X ×_Z W`, `PY = Z' ×_Z W` and
 `XW = X' ×_Z W` with the cube relating them to `sq`; affine étale surjective charts
 `u : U ⟶ PX`, `v : V ⟶ PY` over morphisms `uw : U₀ ⟶ W₀`, `vw : V₀ ⟶ W₀` of affine schemes;

@@ -28,8 +28,7 @@ supplied: `D_QCoh(𝒪_X)` is triangulated (Stacks 06UQ,
 The instance context is AxiomMath's, as in `FourierMukai/AlgebraicSpace/Supported/Basic.lean`.
 
 The clause of Lemma A.9 on the preferred equivalence class of `t`-structures is
-`Spaces.Supported.tStructureEquivalent_standardTStructure`, whose docstring records the comparison
-with the paper.
+`Spaces.Supported.tStructureEquivalent_standardTStructure`.
 
 ## References
 

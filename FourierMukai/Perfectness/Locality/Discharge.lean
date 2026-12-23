@@ -211,7 +211,7 @@ theorem perf_of_fibreBoundedSome {X : AlgebraicSpaces B S hS}
 morphism `f : Y ⟶ X` of Noetherian algebraic spaces and `E ∈ D_qc(X)`, if `Lf^*E` is perfect,
 then `E` is perfect.
 
-GL26's proof: `f` is quasi-compact (Stacks 073B), so `E` is pseudo-coherent by Lemma 3.7
+Proof: `f` is quasi-compact (Stacks 073B), so `E` is pseudo-coherent by Lemma 3.7
 (`isPseudoCoherent_iff_isPseudoCoherent_pull_unconditional`).  The perfect complex `Lf^*E` on the
 quasi-compact `Y` has bounded
 cohomology (Proposition 3.12, (1) ⇒ (2), applied to `𝒪_Y`), so `E ∈ D^b_qc(X)` by Lemma 2.15

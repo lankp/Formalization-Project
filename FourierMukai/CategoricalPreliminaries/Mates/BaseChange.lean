@@ -35,8 +35,8 @@ isomorphisms
 * **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`): `beta` (right mate of `θ_□⁻¹`),
   `betaLeftMate` (left mate of `ξ_□⁻¹`), and `betaLeftMate_eq_beta`: they agree.
 * **Lemma 7.17** (`lem:base_change_mates_pasting`): `theta_vert_comp` (item (1), the `^*`-`_*`
-  maps, by description (1) of 7.13 and the associativity of `push`, as in the paper) and
-  `xi_vert_comp` (item (2), the `_*`-`^×` maps): compatibility with horizontal pasting.
+  maps, by description (1) of 7.13 and the associativity of `push`) and `xi_vert_comp` (item (2),
+  the `_*`-`^×` maps): compatibility with horizontal pasting.
 * Lemma 7.11(1), inverse formula: `RelativeFM.conjugateEquiv_inv_eq_inv`
   (`FourierMukai/CategoricalPreliminaries/Mates/Calculus.lean`).
 
@@ -304,7 +304,7 @@ theorem rho_hom (sq : CommSq p' q' q p) :
 /-- **Lemma 7.12** (`lem:pseudofunctoriality_isos_are_conjugate`).  `λ_□` and `ρ_□` are conjugate
 with respect to the composite adjunctions `L(q')^*Lp^* ⊣ Rp_*Rq'_*` and `L(p')^*Lq^* ⊣ Rq_*Rp'_*`.
 
-Proof as in the paper: `λ_□` is the composite `L(p')^*Lq^* ≅ L(p' ≫ q)^* = L(q' ≫ p)^* ≅
+Proof: `λ_□` is the composite `L(p')^*Lq^* ≅ L(p' ≫ q)^* = L(q' ≫ p)^* ≅
 L(q')^*Lp^*`; the outer factors are conjugate to the corresponding factors of `ρ_□` by `conj_comp`
 (Lipman (3.6.2)) and its inverse form (Lemma 7.11(1)), the middle `eqToHom` is self-conjugate, and
 conjugates of composites compose (Lemma 7.9, Mathlib `conjugateEquiv_comp`). -/
@@ -322,7 +322,7 @@ def thetaLeftMate (sq : CommSq p' q' q p) : P.push p ⋙ P.pull q ⟶ P.pull q' 
   (mateEquiv (P.adj q') (P.adj q)).symm (P.rho sq).hom
 
 /-- **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`): the two descriptions of `θ_□` agree.
-Proof as in the paper: Lemma 7.12 and Lemma 7.6 (Mathlib `iterated_mateEquiv_conjugateEquiv`). -/
+Proof: Lemma 7.12 and Lemma 7.6 (Mathlib `iterated_mateEquiv_conjugateEquiv`). -/
 @[paper GL26 "def:upper_star_lower_star_bc" "abstract setting"]
 theorem thetaLeftMate_eq_theta (sq : CommSq p' q' q p) : P.thetaLeftMate sq = P.theta sq := by
   have h := iterated_mateEquiv_conjugateEquiv (P.adj p) (P.adj p') (P.adj q) (P.adj q')
@@ -367,7 +367,7 @@ noncomputable def betaLeftMate (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp)
 
 /-- **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`): the two descriptions of `β_□`
 agree.
-Proof as in the paper: Lemma 7.11(1) (`conjugateEquiv_inv_eq_inv`) and Lemma 7.6 (Mathlib
+Proof: Lemma 7.11(1) (`conjugateEquiv_inv_eq_inv`) and Lemma 7.6 (Mathlib
 `iterated_mateEquiv_conjugateEquiv`) for the square with sides `Rq_*`, `(p')^×`, `p^×`, `Rq'_*`. -/
 @[paper GL26 "def:upper_star_upper_cross_bc" "abstract setting"]
 theorem betaLeftMate_eq_beta (sq : CommSq p' q' q p) (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp')
@@ -461,10 +461,9 @@ being drawn transposed), the base change morphism of the rectangle is, under
 `L(h' ≫ h)^* ≅ L(h')^*Lh^*` and `L(g' ≫ g)^* ≅ L(g')^*Lg^*`, the composite
 `(θ_l Lg^*) ∘ (L(h')^* θ_r)`.
 
-Proof, as in the paper: by description (1) of Lemma-Definition 7.13
-(`def:left_upper_star_lower_star_bc`), `θ_r` and `θ_l` are the left mates of the
-pseudofunctoriality isomorphisms `ρ` of `R(-)_*` of the two squares.  The right mate of the
-pasting of the left mates is the pasting of the right mates (Lemma 7.8,
+Proof: by description (1) of Lemma-Definition 7.13 (`def:left_upper_star_lower_star_bc`), `θ_r` and
+`θ_l` are the left mates of the pseudofunctoriality isomorphisms `ρ` of `R(-)_*` of the two squares.
+The right mate of the pasting of the left mates is the pasting of the right mates (Lemma 7.8,
 `lem:mates_double_cat_iso`; for functors, Mathlib's `mateEquiv_hcomp`, with
 `conjugateEquiv_mateEquiv_vcomp` and `mateEquiv_conjugateEquiv_vcomp` for the identifications
 `L(g' ≫ g)^* ≅ L(g')^*Lg^*`, conjugate to those of `R(-)_*` by `conj_comp`), and the pasting of

@@ -23,7 +23,7 @@ pseudofunctoriality) and right adjoints `f^×` of `Rf_*`.  Mathlib only; nothing
 * `isIso_map_beta_app_of_vert_comp`: if `β_rect(E)` and `β_l(Lh^*E)` are invertible, so is
   `L(g')^*(β_r(E))`.
 * `isIso_beta_app_congr`: `β_□(E)` depends only on the morphisms of the square.
-* `isIso_beta_app_of_vert_comp_of_reflects`: the step from `W` to `V` at the end of GL26's proof.
+* `isIso_beta_app_of_vert_comp_of_reflects`: the step from `W` to `V` in [GL26, Lemma 9.1].
 * **`isIso_beta_app_of_cube`**: the chase of GL26's cube `eq:base_change_relative_formula_cube`.
   Given the square `(f, g)`, the squares `(f, s)`, `(f', s₂)`, `(b, a)` of the cube over it with
   `g' ∘ s' = s₁ ∘ a'` and `g ∘ s₂ = s ∘ a`: if `β_{f,s}(E)`, `β_{f',s₂}(Lg^*E)` and

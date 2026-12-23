@@ -43,7 +43,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Proof of Proposition 10.12
 
-GL26's proof.  `L(t')^*K` is pseudo-coherent (Stacks 08H4, the first claim of
+Proof.  `L(t')^*K` is pseudo-coherent (Stacks 08H4, the first claim of
 `lem:pseudocoherence_affine_faithfully_flat_cover`) and relatively perfect over each
 `Y_i ×_{S'} T` (Theorem 6.16, (1) ⇒ (2): `isRelPerfOverFst_baseChangeKernel`,
 `isRelPerfOverSnd_baseChangeKernel`), so Lemma 10.9 applies to `K` over `S'` and to `L(t')^*K` over
@@ -255,7 +255,7 @@ section Proposition1012
 /-- **Proposition 10.12** (`prop:ascending`).  In Setup 2.20 with `t` quasi-affine (`S'`, `T`
 Noetherian, `f_i` proper flat), let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively
 perfect over each `Y_i`.  If `Φ_K` is fully faithful (`equiv = false`), resp. an equivalence
-(`equiv = true`), on `D^b_coh`, then so is `Φ_{L(t')^*K}`.  GL26's proof: the unit of any right
+(`equiv = true`), on `D^b_coh`, then so is `Φ_{L(t')^*K}`.  Proof: the unit of any right
 adjoint of `Φ_{L(t')^*K}` is tested on the essential image of `Lt₁^*`, which detects zero by
 Lemma 3.2 (`lem:quasi-affine_is_conservative`), using `α^K`, `β^K` (Lemmas 6.11, 10.1, 10.2). -/
 def AscentDbCohQuasiAffineStatement (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :

@@ -449,8 +449,8 @@ lemma compactTStructure_le (hG : IsCompactAb G) (n : ℤ) :
 lemma compactTStructure_ge (hG : IsCompactAb G) (n : ℤ) :
     (compactTStructure G hG).ge n = coaisle G n := rfl
 
-/-- The degree-zero aisle is exactly `Coprod(shiftTail G 0)`, the form used by
-`PaperSetupMainMinimal`. -/
+/-- The degree-zero aisle is exactly `Coprod(shiftTail G 0)`, the form used in
+Setup 4.4 of [LP26] (`GluingSetup`). -/
 theorem compactTStructure_le_zero (hG : IsCompactAb G) :
     (compactTStructure G hG).le 0 = Coprod (shiftTail G 0) := by
   simp

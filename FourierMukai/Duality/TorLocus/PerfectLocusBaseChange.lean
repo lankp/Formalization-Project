@@ -28,17 +28,16 @@ with `g` proper and `v` flat, let `W₀ ⊆ W` be an open subspace on which `f` 
 * `isIso_pullQc_map_upperTimesBaseChange_app_of_isPerfect`: [Nee23, Theorem 6.10], base change
   clause (Noetherian spaces, `v` flat and locally of finite presentation).
 
-## Differences from [Nee23]
+## Implementation notes
 
 * `v` is assumed flat **and locally of finite presentation**, as every morphism of GL26's
   `(Sp/S)_{Noeth,sep,fp}` is: then `g` is perfect on an open subspace of `X` through which
   `u ∘ ι` factors (`exists_isOpenImmersion_isPerfect_of_isFlat`, Stacks 042S and 069D), which
   reduces the coproduct clause for `Lρ^*Lu^*g^×` to the case `v = id`
-  (`preservesCoproducts_upperTimes_comp_pullQc`).  [Nee23] needs only `v` flat.
+  (`preservesCoproducts_upperTimes_comp_pullQc`).
 * `ρ` need not be flat: `Lρ^*` respects coproducts for any `ρ` of Noetherian spaces.
-* The route differs from [Nee23]'s: no relative dualizing complex, no support theory; Lemma 6.9
-  only over an affine base with free modules (`AffineEmbedding.lean`); the passage from an affine
-  étale cover of `Z` to `Z` is Stacks 08GP (`CoproductInduction.lean`) instead of Proposition 6.8.
+* The case of an affine base with free modules is in `AffineEmbedding.lean`; the passage from an
+  affine étale cover of `Z` to `Z` is Stacks 08GP (`CoproductInduction.lean`).
 
 Nothing is assumed.
 -/

@@ -80,7 +80,7 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
 /-- **`j_!` preserves compact objects** in a recollement (LP26 Setup 4.1): its right adjoint
 `j^*` has the right adjoint `j_*`, so it preserves coproducts, and a left adjoint whose right
 adjoint preserves `Type w`-indexed coproducts preserves `IsCompactObject.{w}`
-(`SumUniverse.isCompactAb_leftAdjoint_obj`).  This is the argument of GL26 Remark A.5
+(`SumUniverse.isCompactAb_leftAdjoint_obj`).  This gives GL26 Remark A.5
 (`rmk:stacky_recollement_compacts_preserved_by_ishriek`), where `j_!` is GL26's `i_*`. -/
 theorem isCompactObject_jShriek_obj (R : Recollement DZ D DU) {M : DU}
     (hM : IsCompactObject.{w} M) : IsCompactObject.{w} (R.jShriek.obj M) := by
@@ -204,7 +204,7 @@ theorem preservesColimitsOfShape_jStar_and_isCompactObject_jShriek_obj
 /-- **Lemma 5.6** (`lem:perf_vanishing`), with the morphisms in `D(𝒪_X)`: for `X` a
 quasi-compact quasi-separated algebraic space, `T ⊆ |X|` closed with quasi-compact complement
 (LP26's `S`) and `G'` a compact object of `D_{qc,T}(X)`, there is an integer `N` such that every
-morphism `G' ⟶ G'[n]` with `n > N` is zero.  LP26's proof: `G'` is compact in `D_qc(X)` (GL26
+morphism `G' ⟶ G'[n]` with `n > N` is zero.  Proof: `G'` is compact in `D_qc(X)` (GL26
 Remark A.5, `isCompactObject_obj_of_isCompactObject_dqcZ`), and Lemma 5.5
 (`exists_hom_obj_shift_eq_zero_of_isCompactObject`, which uses Stacks 09M8) applies. -/
 @[paper LP26 "lem:perf_vanishing"]

@@ -14,8 +14,8 @@ algebraic space satisfies P.E.C. (`pec_of_qcqs`).
 
 ## The proof
 
-It is the proof of GL26: the induction principle Stacks 09IT
-(`AlgebraicGeometry.Space.qcqs_induction_on_enlargement`), starting from the empty open subspace.
+By the induction principle Stacks 09IT (`AlgebraicGeometry.Space.qcqs_induction_on_enlargement`),
+starting from the empty open subspace.
 
 * The empty algebraic space satisfies P.E.C., as its derived category is zero (`pec_of_isEmpty`).
 * For an elementary distinguished square `(U ⊆ W, f : V → W)` with `U`, `W` quasi-compact open
@@ -23,8 +23,8 @@ It is the proof of GL26: the induction principle Stacks 09IT
   Theorem 3.2 (iii); `pec_of_isAffineSpace`), hence so does `W` by GL26 Lemma A.8
   (`pec_of_isElementaryDistinguishedSquare`).
 
-Stacks 09IT is stated for subfunctors of `X`, so two identifications are made, as in the proof of
-LP26 Corollary 1.2 (`LP26.satisfiesWA_of_qcqs`): the open part of the square is isomorphic to the
+Stacks 09IT is stated for subfunctors of `X`, so two identifications are made, as for LP26
+Corollary 1.2 (`LP26.satisfiesWA_of_qcqs`): the open part of the square is isomorphic to the
 subspace `W₁` of the induction, and `⊤ ⊆ X` is isomorphic to `X`.  P.E.C. passes along an
 isomorphism `X ≅ Y` (`pec_of_iso`) by Lemma A.8 for the square formed by the empty open subspace
 of `Y` and the isomorphism.
@@ -35,10 +35,9 @@ Neeman, *Bounded `t`-structures on the category of perfect complexes*, Acta Math
 Theorem 3.2 (iii) (as cited in GL26) states that for a quasi-compact separated scheme `X` and a
 closed `Z ⊆ X` with quasi-compact complement the standard `t`-structure on `D_{qc,Z}(X)` is in
 the preferred equivalence class.  For an affine algebraic space this is
-`stdInPreferredClass_of_isAffineSpace`.  The proof given here is not Neeman's: it is the Koszul
-argument of the affine case of Stacks 0GFI on `D_{QCoh,T}`
-(`Supported.suppDetectsBelow_of_isAffineSpace`, AxiomMath's Koszul complexes), followed by the
-direct-sum argument and the comparison of
+`stdInPreferredClass_of_isAffineSpace`.  The proof is the Koszul argument of the affine case of
+Stacks 0GFI on `D_{QCoh,T}` (`Supported.suppDetectsBelow_of_isAffineSpace`, AxiomMath's Koszul
+complexes), followed by the direct-sum argument and the comparison of
 `FourierMukai/AlgebraicSpace/Supported/NeemanAbstract.lean`.
 
 ## Assumptions
@@ -79,7 +78,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Neeman 2024, Theorem 3.2 (iii), for an affine algebraic space** `Y` and a closed `T ⊆ |Y|`
 with quasi-compact complement: the standard `t`-structure on `D_{qc,T}(Y)` is in the preferred
-equivalence class.  Proof: the Koszul argument (module docstring), not Neeman's. -/
+equivalence class.  Proof: the Koszul argument (module docstring). -/
 @[paper Nee24 "3.2" "(iii), affine, by Koszul complexes"]
 theorem stdInPreferredClass_of_isAffineSpace
     (hZ : B.Contains (⊤_ Scheme.{u})) (Y : AlgebraicSpaces B S hS)

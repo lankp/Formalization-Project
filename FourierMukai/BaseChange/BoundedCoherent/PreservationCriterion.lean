@@ -20,9 +20,8 @@ projections.  For `E ∈ D^-_coh(Y₁ ×_S Y₂)` the following are equivalent:
 
 ## What is proved
 
-* `isRelativelyPerfect_iff_transformOver_preserves`: **Corollary 1.4**, as in GL26, by GL26's
-  proof: "combine Propositions 5.6, 6.2 and 6.8"; it uses Theorem 1.3 (`thm:stacky_all_coincide`,
-  `Properness.isRelativelyPerfect_tfae`).
+* `isRelativelyPerfect_iff_transformOver_preserves`: **Corollary 1.4**, from Propositions 5.6, 6.2
+  and 6.8; it uses Theorem 1.3 (`thm:stacky_all_coincide`, `Properness.isRelativelyPerfect_tfae`).
 * `transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect`: the implications (1) ⇒ (2), **without
   Theorem 1.3**.
 * `isRelativelyPerfect_snd_iff_transformOver_preserves_perf`: the `p₂` half ("`p₂`-perfect iff
@@ -125,7 +124,7 @@ theorem isRelativelyPerfect_snd_iff_transformOver_preserves_perf (hZ : B.Contain
 /-- **Corollary 1.4** (`cor:preservation`): for a Noetherian
 algebraic space `S'`, proper morphisms `f_i : Y_i ⟶ S'` and `E ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, `E` is
 `p₁`-perfect iff `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`, and `E` is `p₂`-perfect iff
-`Φ_E(Perf(Y₁)) ⊆ Perf(Y₂)`.  GL26's proof: Proposition 6.8 for `p₁`; for `p₂`, Proposition 5.6 and
+`Φ_E(Perf(Y₁)) ⊆ Perf(Y₂)`.  Proof: Proposition 6.8 for `p₁`; for `p₂`, Proposition 5.6 and
 Proposition 6.2 (Lemma 5.7 for "⇒", Theorem 1.3 (3) ⇒ (1) for "⇐").
 
 Source statement: "Let $S$ be a Noetherian algebraic space. Consider proper morphisms of algebraic

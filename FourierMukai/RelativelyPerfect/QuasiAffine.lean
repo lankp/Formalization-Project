@@ -28,8 +28,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   conservative on `D_qc`).
 * `pushReflectsBounded_of_isOpenImmersion`: for `j` an open immersion (`Lj^* Rj_* ≅ id`, `j` flat).
 * `pushReflectsBounded_comp_of_factorization`: **Lemma 4.4 for a morphism given with a
-  factorization** `f = j ≫ p`, `j` a quasi-compact open immersion and `p` affine.  This is GL26's
-  proof after Stacks 081X.
+  factorization** `f = j ≫ p`, `j` a quasi-compact open immersion and `p` affine.
 * `pushReflectsBounded_of_isQuasiAffineHom`: **Lemma 4.4** as stated (see "Lemma 4.4 as
   stated").
 
@@ -213,9 +212,9 @@ theorem pushReflectsBounded_of_isOpenImmersion {Y P : AlgebraicSpaces B S hS} (j
 
 /-- **Lemma 4.4** (`lem:quasi_affine_reflects_boundedness`), **for a morphism given with its
 factorization** `f = j ≫ p` through a quasi-compact open immersion `j : Y ⟶ P` and an affine
-morphism `p : P ⟶ X`: for `E ∈ D_qc(Y)`, `R(j ≫ p)_*E ∈ D^b_qc(X)` implies `E ∈ D^b_qc(Y)`.  This is
-GL26's proof after Stacks 081X; every quasi-affine morphism of qcqs spaces has such a
-factorization, which gives GL26's Lemma 4.4 (`pushReflectsBounded_of_isQuasiAffineHom`). -/
+morphism `p : P ⟶ X`: for `E ∈ D_qc(Y)`, `R(j ≫ p)_*E ∈ D^b_qc(X)` implies `E ∈ D^b_qc(Y)`.  By
+Stacks 081X every quasi-affine morphism of qcqs spaces has such a factorization, which gives GL26's
+Lemma 4.4 (`pushReflectsBounded_of_isQuasiAffineHom`). -/
 theorem pushReflectsBounded_comp_of_factorization {Y P X : AlgebraicSpaces B S hS}
     (j : Y ⟶ P) (p : P ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
     (hjqc : IsQuasiCompact B S hS j.hom) (hp : IsAffineHom B S hS p.hom) :

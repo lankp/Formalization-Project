@@ -15,9 +15,9 @@ Lemma 3.1(3) of
 if `F : T ⥤ T'` is exact, preserves small coproducts and `F(H) ∈ ⟨H'⟩^[c,d]`, then
 `F(⟨H⟩^[a,b]) ⊆ ⟨H'⟩^[a+c,b+d]`.
 
-The proof is the paper's: for `Y = H⟦-k⟧` with `a ≤ k ≤ b`, commutation of `F`
-with the shift gives `F(H⟦-k⟧) ≅ F(H)⟦-k⟧ ∈ ⟨H'⟩^[c+k,d+k] ⊆ ⟨H'⟩^[a+c,b+d]`;
-this is pushed through coproducts, extensions and retracts.
+Proof: for `Y = H⟦-k⟧` with `a ≤ k ≤ b`, commutation of `F` with the shift gives
+`F(H⟦-k⟧) ≅ F(H)⟦-k⟧ ∈ ⟨H'⟩^[c+k,d+k] ⊆ ⟨H'⟩^[a+c,b+d]`; this is pushed through coproducts,
+extensions and retracts.
 
 ## Main results
 

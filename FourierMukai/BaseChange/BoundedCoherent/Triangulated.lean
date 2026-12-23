@@ -115,10 +115,30 @@ open ZeroObject in
 /-- **`D^b_coh(X)` is a triangulated subcategory of `D(𝒪_X)`**: it contains a zero object, is stable
 under shifts, and is closed under extensions (the middle term of a distinguished triangle is the
 cone of the inverse rotation, `dbCoh_obj₃`). -/
-theorem isTriangulated_dbCoh (Z : AlgebraicSpaces B S hS) : (DbCoh Z).IsTriangulated where
+instance isTriangulated_dbCoh (Z : AlgebraicSpaces B S hS) : (DbCoh Z).IsTriangulated where
   exists_zero := ⟨(0 : D B S hS Z), isZero_zero _, DbCoh_of_isZero (isZero_zero _)⟩
   isStableUnderShiftBy n := ⟨fun _ hE => dbCoh_shift hE n⟩
   ext₂' _ hT h₁ h₃ := ObjectProperty.le_isoClosure _ _
     (dbCoh_obj₃ (inv_rot_of_distTriang _ hT) (dbCoh_shift h₃ (-1)) h₁)
 
 end RelativeFM.Spaces.Dbcoh
+
+namespace RelativeFM.Spaces.BaseChangeAdjoints
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
+
+/-- `D^b_coh(X)` is closed under isomorphisms. -/
+instance isClosedUnderIsomorphisms_dbCoh : (DbCoh X).IsClosedUnderIsomorphisms :=
+  ⟨fun e h => ⟨Perfectness.dbqc_of_iso e h.1, isPseudoCoherent_of_iso e h.2⟩⟩
+
+/-- `D^b_coh(X) ⊆ D_qc(X)`. -/
+theorem dbCoh_le_dqc : DbCoh X ≤ Dqc X := fun _ h => h.1.2
+
+end RelativeFM.Spaces.BaseChangeAdjoints

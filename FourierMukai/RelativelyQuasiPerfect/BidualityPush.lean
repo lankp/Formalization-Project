@@ -231,7 +231,7 @@ braided monoidal and the projection maps invertible, `ω = a 𝟙`, let `e₁ : 
 the biduality morphism (`ν ▷ I₁ ≫ e₂ = β ≫ e₁`).  If `P` is dualizable and `G (P ⊗ E)` is
 dualizable, then `G (P ◁ ν)` is an isomorphism.
 
-The argument (GL26, proof of Proposition 5.16): by Yoneda, it suffices that composition with
+Proof (for GL26 Proposition 5.16): by Yoneda, it suffices that composition with
 `P ◁ ν` is bijective on morphisms out of `F L`, i.e. (duality of `P`, internal Hom `I₂`) that
 `u ↦ I₁ ◁ u ≫ e₁` is bijective on morphisms `P' ⊗ F L ⟶ E`; under the projection formula and
 `G ⊣ a` this is `x ↦ N ◁ x ≫ e''` on morphisms `L ⟶ G (P ⊗ E)`, where `N = G (I₁ ⊗ P')` with

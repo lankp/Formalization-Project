@@ -33,7 +33,7 @@ All in `D(𝒪)` and `D_qc`, with no computation on sheaves:
    every object of `D(𝒪)` is zero (`isZero_of_isEmpty_points`: cohomology sheaves have empty
    support, Stacks 04K5).
 3. `isIso_of_isIso_pull_pair`: `(Li^*, Lj^*)` jointly reflect isomorphisms of `D_qc(W)`
-   (`isZero_of_isZero_pull_pair`: the proof of GL26 Lemma 2.14 in
+   (`isZero_of_isZero_pull_pair`: compare GL26 Lemma 2.14 in
    `FourierMukai/AlgebraicSpace/Conservative/Flat.lean`, for a jointly surjective pair instead of
    one surjective morphism).
 4. So the pair of units `G ⟶ Ri_*Li^*G ⊞ Rj_*Lj^*G` is invertible (`isIso_map_unitPair`), and the

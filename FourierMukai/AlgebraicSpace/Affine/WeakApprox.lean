@@ -41,8 +41,9 @@ None beyond the statement.  The AxiomMath theorems used are Stacks 06Z0 for `h_U
 `isQuasicoherentOnSite_representedAffineAssociated_obj`,
 `isEquivalence_representedAffineDerivedAssociatedQcoh`), Stacks 04KA, 07TY
 (`mem_supportOfSheaf_representedAssociatedModule_iff`) and, for the non-vacuity example,
-Stacks 021R (`AlgebraicGeometry.BigFppfSite.exists_contains`).  Neeman 2024, Theorem 3.2 is not
-used (the module-model theorem it replaces is proved in the tree).
+Stacks 021R (`AlgebraicGeometry.BigFppfSite.exists_contains`).  The weak approximability of the
+module model `D_{V(I)}(R)` (Neeman 2024, Theorem 3.2(iv), for affine schemes) is
+`Affine.satisfiesPaperWA_of_fg`, a theorem of this library.
 
 ## Rendering
 

@@ -18,7 +18,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   `𝐑𝓗om(E, f^×(-)) : D_qc(X) ⥤ D_qc(Y)` preserves small coproducts
   (`isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom`).  Proved, as stated.
 
-## Proof (GL26's)
+## Proof
 
 There is an adjunction `Rf_*(- ⊗^L E) ⊣ 𝐑𝓗om(E, f^×(-))` on `D_qc` (`pushTensorQcHomAdj`, the
 composite of Lemma 2.11's `(- ⊗^L E) ⊣ 𝐑𝓗om(E, -)` and of `Rf_* ⊣ f^×`, Stacks 0E55), and the claim

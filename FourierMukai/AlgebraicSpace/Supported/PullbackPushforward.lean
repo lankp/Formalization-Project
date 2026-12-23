@@ -126,9 +126,8 @@ section LemmaA7
 conservative on `D_qc(Y)`**.  Let `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated
 algebraic spaces such that `Rf_* E ≅ 0` implies `E ≅ 0` for `E ∈ D_qc(Y)` (GL26 Lemma 3.2 for `f`
 quasi-affine), and `W ⊆ |X|` closed with quasi-compact complement.  If `G` is a compact generator
-of `D_{qc,W}(X)`, then `Lf^* G` is a compact generator of `D_{qc,f⁻¹(W)}(Y)`.  This is GL26's
-proof; Lemma A.7 is the case of a quasi-affine `f`
-(`isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom`). -/
+of `D_{qc,W}(X)`, then `Lf^* G` is a compact generator of `D_{qc,f⁻¹(W)}(Y)`.  Lemma A.7 is the case
+of a quasi-affine `f` (`isCompactObject_and_isPaperGenerator_pullZ_obj_of_isQuasiAffineHom`). -/
 theorem isCompactObject_and_isPaperGenerator_pullZ_obj_of_conservative
     (hZ : B.Contains (⊤_ Scheme.{u}))
     {Y X : AlgebraicSpaces B S hS} [(QcohDerived B S hS Y).IsTriangulated]

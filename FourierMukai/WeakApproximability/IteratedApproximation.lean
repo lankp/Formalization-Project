@@ -18,9 +18,8 @@ For weak approximation data `(H, T^{≤0}, A)`, this file constructs, for every
 `E_m ⟶ F ⟶ D_m ⟶ E_m⟦1⟧` with
 `E_m ∈ ⟨H⟩^[1-m-A,A] ∩ T^{≤0}` and `D_m ∈ T^{≤-m}`.
 
-The induction is the proof in the paper.  Mathlib's rotated octahedron
-`Octahedron'` directly supplies the cocone triangle needed in the induction
-step; no separate octahedral hypothesis is introduced.
+The proof is by induction.  Mathlib's rotated octahedron `Octahedron'` directly supplies the cocone
+triangle needed in the induction step; no separate octahedral hypothesis is introduced.
 
 **Ambient hypothesis.** `PaperWeakApproximationData` is defined in
 `FourierMukai.WeakApproximability` using only `Pretriangulated`.  The theorem additionally assumes

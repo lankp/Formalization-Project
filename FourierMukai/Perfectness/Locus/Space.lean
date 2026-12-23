@@ -73,14 +73,13 @@ the prime of `Γ(W)` at the chosen point there is a basic open `D(t) ⊂ U` thro
 `Ls^*C` is perfect (Stacks 0BYP, `exists_basicOpen_isPerfect`), and `D(t) ⟶ U ⟶ Z` is the
 étale witness.
 
-**Deviations from [N, Lemma 5.14].**  Neeman's locus is the union of the sets `V_n` of points
-admitting a flat neighbourhood on which `C` has Tor amplitude in `[-n, ∞)`; here the locus is
-defined by étale neighbourhoods on which `C` is perfect, which is what Lemma 5.20 (i) uses; the
-equivalence of the two is not proved.  Neeman asks `C ∈ D^b_qc` and `v` flat; here `C` is only
-bounded below (`C ∈ D^{≥ c}`, used by Stacks 0BYP) and `v` is arbitrary (the ring-level
-argument, `exists_away_isPerfect_of_isPerfect_baseChange`, uses only that a field extension is
-faithfully flat).  Local Noetherianity of `Z` replaces quasi-compactness and
-quasi-separatedness: it gives Stacks 066E on the affine charts.
+**The statement and [N, Lemma 5.14].**  The locus is defined by étale neighbourhoods on which `C` is
+perfect, the form used for Lemma 5.20 (i); in [N] it is the union of the sets `V_n` of points
+admitting a flat neighbourhood on which `C` has Tor amplitude in `[-n, ∞)`, and the equivalence of
+the two is not proved here.  `C` is bounded below (`C ∈ D^{≥ c}`, used by Stacks 0BYP) and `v` is
+arbitrary (the ring-level argument, `exists_away_isPerfect_of_isPerfect_baseChange`, uses only that
+a field extension is faithfully flat); in [N], `C ∈ D^b_qc` and `v` is flat.  `Z` is locally
+Noetherian, which gives Stacks 066E on the affine charts.
 
 Boundedness: `C ∈ D^{≥ c}` is a hypothesis; the pullback along the étale chart `s` stays in
 `D^{≥ c}` (étale pullback is exact on homology); no
@@ -230,9 +229,8 @@ Lemma 5.20 (i)): let `Z` be a locally Noetherian algebraic space and `C ∈ D_qc
 pseudo-coherent with `Hⁱ(C) = 0` for `i < c`.  If `v : Y ⟶ Z` is a morphism of algebraic spaces
 with `Lv^*C` perfect, then `v` maps `|Y|` into the perfect locus of `C`.
 
-Deviations (module docstring): the locus is defined by étale neighbourhoods; `C` is bounded below
-only and `v` is arbitrary (Neeman: `C ∈ D^b_qc`, `v` flat); local Noetherianity replaces
-quasi-compactness and quasi-separatedness. -/
+The locus is defined by étale neighbourhoods, and `C` need only be bounded below and `v` need not be
+flat (module docstring, "The statement and [N, Lemma 5.14]"). -/
 theorem range_pointsMap_subset_perfectLocus (hZ : B.Contains (⊤_ Scheme.{u}))
     (hZN : HasEtaleLocalProperty B S hS Z.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (hCq : QcohDerived B S hS Z C)

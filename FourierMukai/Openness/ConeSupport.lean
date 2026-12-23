@@ -42,8 +42,8 @@ with `Li^*C ≇ 0` for a representative `i` of `q`), which is `Supp(C)` by Lemma
 ## Relation to GL26
 
 The hypotheses of `loci_eq_compl_of_cones` are for every representative, and the independence of
-the representative is that of `Lt₁^*C ≅ 0` (`isZero_pull_fst_iff`); the comparison with the paper
-is recorded at Theorem 12.3 (`FourierMukai/Openness/OpenLoci.lean`).
+the representative is that of `Lt₁^*C ≅ 0` (`isZero_pull_fst_iff`).  Theorem 12.3 is in
+`FourierMukai/Openness/OpenLoci.lean`.
 
 ## Non-vacuity
 
@@ -128,11 +128,10 @@ variable
   {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
 
 include hZ in
-/-- **`Lt₁^*C ≅ 0` iff `[x] ∉ f(Supp(C))`** (GL26's proof of Theorem 12.3,
-`thm:openness_for_equivalence_fullfaithful_dbcoh`: "the claim follows from [...] Lemma 2.9"): let
-`f : Y ⟶ S'` be proper, `C ∈ D_qc(Y)` pseudo-coherent and `x : Spec k ⟶ S'`, with
-`t₁ : Y ×_{S'} Spec k ⟶ Y`.  Then `Lt₁^*C ≅ 0` iff no point of `|Y|` over `[x]` has a nonzero
-derived fibre of `C`.
+/-- **`Lt₁^*C ≅ 0` iff `[x] ∉ f(Supp(C))`** (by Lemma 2.9; used for Theorem 12.3,
+`thm:openness_for_equivalence_fullfaithful_dbcoh`): let `f : Y ⟶ S'` be proper, `C ∈ D_qc(Y)`
+pseudo-coherent and `x : Spec k ⟶ S'`, with `t₁ : Y ×_{S'} Spec k ⟶ Y`.  Then `Lt₁^*C ≅ 0` iff no
+point of `|Y|` over `[x]` has a nonzero derived fibre of `C`.
 
 "⇒": a representative of a point of `|Y|` over `[x]` factors through `t₁` after a field
 extension.  "⇐": every derived fibre of `Lt₁^*C` is a derived fibre of `C` at a point over `[x]`,
@@ -193,8 +192,8 @@ variable
   (hZ : B.Contains (⊤_ Scheme.{u}))
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-/-- **The loci are the complements of the images of the supports of two cones** (GL26's proof
-of Theorem 12.3, `thm:openness_for_equivalence_fullfaithful_dbcoh`): let `f_i : Y_i ⟶ S'` be
+/-- **The loci are the complements of the images of the supports of two cones** (used for
+Theorem 12.3, `thm:openness_for_equivalence_fullfaithful_dbcoh`): let `f_i : Y_i ⟶ S'` be
 proper with `S'` Noetherian, and let `C_i ∈ D^b_coh(Y_i)` be such that for every
 `x : Spec k ⟶ S'` the fibre transform of `K` at `x` is fully faithful on `D_qc` iff
 `Lt₁^*C₁ ≅ 0`, and an equivalence iff `Lt₁^*C₁ ≅ 0` and `Lt₂^*C₂ ≅ 0`.  Then

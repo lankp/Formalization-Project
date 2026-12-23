@@ -35,6 +35,43 @@ section
 
 open RelativeWeakApprox RelativeWeakApprox.PaperM2
 open CategoryTheory CategoryTheory.Limits
+universe v uZ uD uU
+variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
+  [Category.{v} DZ] [Category.{v} D] [Category.{v} DU]
+  [Preadditive DZ] [Preadditive D] [Preadditive DU]
+  [HasZeroObject DZ] [HasZeroObject D] [HasZeroObject DU]
+  [HasShift DZ ℤ] [HasShift D ℤ] [HasShift DU ℤ]
+  [∀ (n : ℤ), (shiftFunctor DZ n).Additive]
+  [∀ (n : ℤ), (shiftFunctor D n).Additive]
+  [∀ (n : ℤ), (shiftFunctor DU n).Additive]
+  [Pretriangulated DZ] [Pretriangulated D] [Pretriangulated DU]
+  [IsTriangulated DZ] [IsTriangulated D] [IsTriangulated DU]
+  [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
+
+/-- **Theorem 1.1** (`thm:glueing_weak_approx`).  Let `D_Z → D → D_U` be a recollement of
+triangulated categories with small coproducts, with `D_Z` and `D_U` weakly approximable, and let
+`G'` be a compact generator of `D`.  Then `D` is weakly approximable if and only if
+`Hom(G', G'[n]) = 0` for all `n ≫ 0`.
+
+Source statement: Consider a recollement of singly compactly generated triangulated categories:
+[...] Assume that $\mathcal{D}_Z$ and $\mathcal{D}_U$ are weakly approximable. Suppose $G^\prime$ is
+a compact generator of $\mathcal{D}$. Then $\mathcal{D}$ is weakly approximable if, and only if,
+$\operatorname{Hom}(G^\prime,G^\prime[n])=0$ for $n\gg 0$.
+
+`D_Z` and `D_U` are singly compactly generated because weak approximability contains a compact
+generator. -/
+theorem thm_glueing_weak_approx (R : Recollement DZ D DU)
+    (hZ : SatisfiesPaperWA DZ) (hU : SatisfiesPaperWA DU)
+    (G' : D) (hG'c : IsCompactAb G') (hG'g : IsPaperGenerator G') :
+    SatisfiesPaperWA D ↔ ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : G' ⟶ G'⟦n⟧, f = 0 := by
+  sorry
+
+end
+
+section
+
+open RelativeWeakApprox RelativeWeakApprox.PaperM2
+open CategoryTheory CategoryTheory.Limits
 universe v u
 variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShift C ℤ]
   [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] [IsTriangulated C]

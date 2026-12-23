@@ -8,7 +8,7 @@ thm:smoothness	open	Theorem 1.1: from Propositions 5.7 and 5.10
 ex:nonperfect_kernels_are_needed	open	Example 1.2: a regular, non-smooth curve over F_3(t)
 thm:gorensteinness	open	Theorem 1.3: Gorenstein morphisms, relative Serre functors
 ex:regular_ring	open	Example 2.1: proved in the third tier; D(X), D^b_coh and O_X are in no Defs file yet
-lem:invertible_via_etale_presentation	open	Lemma 3.1: invertible objects of D(X)
+lem:invertible_via_etale_presentation	after stage 8	Lemma 3.1: tagged in AlgebraicSpace; `monoidalD` is in no Defs.lean (third tier)
 lem:upper_shriek_equals_pullback_for_etale	open	Lemma 3.2: needs [GL26] after stage 4
 lem:pullback_dualizing_complex	open	Lemma 3.3: dualizing complexes on algebraic spaces
 4.2	nothing to state	Remark 4.2: bibliographic

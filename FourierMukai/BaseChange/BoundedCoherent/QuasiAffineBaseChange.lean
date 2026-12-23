@@ -46,7 +46,7 @@ on `D^b_coh` (resp. on `Perf`).
   `K ∈ D_qc(Y₁ ×_S Y₂)`.
 * `fibreTransform_preserves_dbCoh_and_perf_of_isQuasiAffineHom`: **Lemma 6.14**, as stated.
 
-## Proof (GL26's)
+## Proof
 
 1. the face of the cube over `Y_i` is cartesian (`isPullback_cubeMap_fst`,
    `isPullback_cubeMap_snd`) and tor-independent, the projection `Y₁ ×_S Y₂ ⟶ Y_i` being flat
@@ -110,7 +110,7 @@ be the fibered square of `f : Y ⟶ X` and `s : U ⟶ X`, with `s` quasi-compact
 `X` quasi-compact, and `s`, `f` Tor independent (Stacks 08IP).  If `R(s')_*` reflects boundedness
 on `D_qc(W)` and `E` is `f`-perfect, then `L(s')^*E` is `f'`-perfect.
 
-`RelPerfect.isRelativelyPerfect_pull_of_baseChangeIso` (GL26's proof of Proposition 4.5) with Stacks
+`RelPerfect.isRelativelyPerfect_pull_of_baseChangeIso` ([GL26, Proposition 4.5]) with Stacks
 08IR for the tor-independent square; `RelPerfect.isRelativelyPerfect_pull_of_pushReflectsBounded` is
 the case "`s` flat". -/
 theorem isRelativelyPerfect_pull_of_torIndependent {Y X U W : AlgebraicSpaces B S hS}
@@ -181,8 +181,8 @@ then `L(t')^*K` is relatively perfect over `Y₁ ×_{S'} T`.
 
 Proposition 4.5 for the face of the cube over `Y₁`
 (`isRelativelyPerfect_pull_of_torIndependent_of_isQuasiAffineHom`): `t₁` is quasi-affine and Tor
-independent of the flat `p₁ = pullback.fst f₁ f₂`, as in GL26's proofs of Lemma 6.14 and of Theorem
-6.16, (1) ⇒ (2); no hypothesis on `K` is needed. -/
+independent of the flat `p₁ = pullback.fst f₁ f₂`, the situation of Lemma 6.14 and of Theorem 6.16,
+(1) ⇒ (2); no hypothesis on `K` is needed. -/
 theorem isRelPerfOverFst_baseChangeKernel (hS' : IsNoetherianSpace hZ S')
     (hT : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     (hfl₂ : IsFlatHom f₂) (ht : IsQuasiAffineHom t) {K : D B S hS (pullback f₁ f₂)}
@@ -237,7 +237,7 @@ is relatively perfect over `Y₁` (resp. over `Y₂`), then `Φ_{L(t')^*K}` rest
 `D^b_coh` (resp. on `Perf`): `Φ_{L(t')^*K}(D^b_coh(Y₁ ×_{S'} T)) ⊆ D^b_coh(Y₂ ×_{S'} T)` (resp.
 `Φ_{L(t')^*K}(Perf(Y₁ ×_{S'} T)) ⊆ Perf(Y₂ ×_{S'} T)`).
 
-As stated in GL26, with GL26's proof (module docstring): `L(t')^*K` is relatively perfect over
+As stated in GL26.  Proof (module docstring): `L(t')^*K` is relatively perfect over
 `Y_i ×_{S'} T` (`isRelPerfOverFst_baseChangeKernel`, `isRelPerfOverSnd_baseChangeKernel`), then
 Proposition 6.8 (1) ⇒ (2), resp. Lemma 5.7 and Proposition 5.6 (1) ⇒ (2).
 

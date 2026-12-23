@@ -22,10 +22,10 @@ Nothing is proved here; `EllipticFibrationAutoequivalenceStatement` is the targe
 * "elliptic `X`-fibration": `Elliptic.IsEllipticFibration hZ f`
   (`FourierMukai/Examples/EllipticFibration/Fibration.lean`);
 * `Φ_K` for `K ∈ D(Y ×_X Y)`: `transformOver f f K = Rp₂_*(Lp₁^*(-) ⊗^L K)`;
-* `𝓘_{Δ_f}`: `Elliptic.diagIdeal f = C_f[-1]`, the fibre of the unit `𝒪 ⟶ R(Δ_f)_*𝒪_Y`, which is
-  how GL26's proof handles it; for `f` proper it is isomorphic to the ideal sheaf of the closed
-  immersion `Δ_f` in degree zero (`Elliptic.nonempty_diagIdeal_iso`), and the statement for the
-  ideal sheaf itself is `Elliptic.isEquivalenceOn_transformOver_idealSheaf_of_diagIdeal`;
+* `𝓘_{Δ_f}`: `Elliptic.diagIdeal f = C_f[-1]`, the fibre of the unit `𝒪 ⟶ R(Δ_f)_*𝒪_Y`; for `f`
+  proper it is isomorphic to the ideal sheaf of the closed immersion `Δ_f` in degree zero
+  (`Elliptic.nonempty_diagIdeal_iso`), and the statement for the ideal sheaf itself is
+  `Elliptic.isEquivalenceOn_transformOver_idealSheaf_of_diagIdeal`;
 * "induces an autoequivalence of `D^b_coh(Y)`": `IsEquivalenceOn (DbCoh Y) (DbCoh Y) Φ`, i.e.
   `Φ` maps `D^b_coh(Y)` into itself and the induced functor is an equivalence
   (`FourierMukai/Statements/Notions.lean`).

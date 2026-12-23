@@ -238,9 +238,9 @@ theorem isNoetherianSpace_space
 variable
   (hZ : B.Contains (⊤_ Scheme.{u}))
 
-/-- **Base change of `Rf_*(K ⊗^L P)` to a locus where the kernel is relatively perfect** (the
-computation in GL26's proof of Proposition 6.15 (2)): let `s' : Y' ⟶ Y`, `f' : Y' ⟶ X'` be the
-base change of a flat, quasi-compact, quasi-separated `f : Y ⟶ X` along `s : X' ⟶ X`, with `f'`
+/-- **Base change of `Rf_*(K ⊗^L P)` to a locus where the kernel is relatively perfect** (used for
+Proposition 6.15 (2)): let `s' : Y' ⟶ Y`, `f' : Y' ⟶ X'` be the base change of a flat,
+quasi-compact, quasi-separated `f : Y ⟶ X` along `s : X' ⟶ X`, with `f'`
 proper and `X'`, `Y'` Noetherian.  If `K ∈ D_qc(Y)` is pseudo-coherent and `L(s')^*K` is
 `f'`-perfect, then `Ls^*Rf_*(K ⊗^L P)` is perfect for every `P ∈ Perf(Y)`:
 `Ls^*Rf_*(K ⊗^L P) ≅ Rf'_*(L(s')^*K ⊗^L L(s')^*P)` (flat base change, `f` flat; Stacks 07A4),
@@ -277,16 +277,15 @@ theorem dbCoh_push_tensorObj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
       isPseudoCoherent_of_iso bK
         (Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect (Z := Y) P K hP hK.2)⟩
 
-/-- **Relative perfectness from the fibres over closed points** (GL26's proof of
-Proposition 6.15 (2), (3), for one morphism), from Proposition 6.2
-(`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) and Proposition 3.12, closed-point
-variant (`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`).  Let `f : Y ⟶ X` be a proper
-flat morphism of Noetherian algebraic spaces and `K ∈ D^b_coh(Y)`.  Suppose every closed point
-`p ∈ |X|` has a representative `y : Spec k ⟶ X` that factors as `y = g ≫ s` through a morphism
-`s : X' ⟶ X` whose base change `s' : Y' ⟶ Y`, `f' : Y' ⟶ X'` of `f` has `X'`, `Y'` Noetherian and
-`L(s')^*K` `f'`-perfect.  Then `K` is `f`-perfect.
+/-- **Relative perfectness from the fibres over closed points** (Proposition 6.15 (2), (3), for one
+morphism), from Proposition 6.2 (`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) and
+Proposition 3.12, closed-point variant (`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`).
+Let `f : Y ⟶ X` be a proper flat morphism of Noetherian algebraic spaces and `K ∈ D^b_coh(Y)`.
+Suppose every closed point `p ∈ |X|` has a representative `y : Spec k ⟶ X` that factors as
+`y = g ≫ s` through a morphism `s : X' ⟶ X` whose base change `s' : Y' ⟶ Y`, `f' : Y' ⟶ X'` of `f`
+has `X'`, `Y'` Noetherian and `L(s')^*K` `f'`-perfect.  Then `K` is `f`-perfect.
 
-Proof (GL26): for `P ∈ Perf(Y)`, `M = Rf_*(K ⊗^L P) ∈ D^b_coh(X)` (Stacks 08GK), and
+Proof: for `P ∈ Perf(Y)`, `M = Rf_*(K ⊗^L P) ∈ D^b_coh(X)` (Stacks 08GK), and
 `Ly^*M ≅ Lg^*Ls^*M` is perfect (`perf_pull_push_tensorObj`), hence bounded; so `M` is perfect
 (Proposition 3.12, closed-point variant ⇒ (1)).  Thus `K` is `f`-quasi-perfect, hence `f`-perfect
 by Proposition 6.2. -/
@@ -336,7 +335,7 @@ every closed point `p ∈ |S'|` has a representative
 `t : Spec k ⟶ S'` such that `L(t')^*K` is relatively perfect over `Y₁ ×_{S'} Spec k`, then `K` is
 relatively perfect over `Y₁`.  As stated in GL26.
 
-Proof (GL26's): `isRelativelyPerfect_of_closedFibres` for `p₁ = pullback.fst f₁ f₂`, the
+Proof: `isRelativelyPerfect_of_closedFibres` for `p₁ = pullback.fst f₁ f₂`, the
 projection `Y₁ ×_{S'} Y₂ ⟶ Y₁`.  A closed point `q ∈ |Y₁|` has closed image `f₁(q)` (`f₁` is
 proper), which has a representative `t` as in the hypothesis; `q` has a representative
 `y : Spec ℓ ⟶ Y₁` with `f₁ ∘ y = t ∘ g` (`exists_representative_over`), so `y` factors through

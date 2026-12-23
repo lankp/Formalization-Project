@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import FourierMukai.AlgebraicSpace.Supported.Preferred
 import FourierMukai.AlgebraicSpace.Affine.WeakApprox
-import FourierMukai.WeakApproximability.AlgebraicSpace.Approximable
+import FourierMukai.WeakApproximability.AlgebraicSpace.StandardWA
 import FourierMukaiSpaces
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
 import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleSupport

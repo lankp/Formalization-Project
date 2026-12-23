@@ -38,7 +38,7 @@ algebraic spaces, `t' = cubeMap f₁ f₂ t` and `K_T = L(t')^*K`.
 * `nonempty_adjunction_of_isos`: an adjunction transfers to functors isomorphic to its functors
   after the inclusions.
 
-## Proof (GL26's)
+## Proof
 
 * 9.3 (1): `K` is `p₂`-quasi-perfect (Proposition 6.2), so Proposition 5.12 at `G = 𝒪` gives
   `𝐑𝓗om(K, p₂^×A) ≅ K^r ⊗^L L(p₂)^*A`, and `Φ_K ⊣ R(p₁)_*𝐑𝓗om(K, p₂^×(-))`

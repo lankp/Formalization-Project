@@ -129,8 +129,8 @@ def qcHom {X : AlgebraicSpaces B S hS} {Q : D B S hS X ⥤ (Dqc X).FullSubcatego
   (Dqc X).ι ⋙ (sheafHom X).obj (op E.obj) ⋙ Q
 
 /-- **`(- ⊗^L E) ⊣ Q ∘ R𝓗om(i E, i -)` on `D_qc(X)`**: the composite adjunction
-`(i ⊣ Q) ∘ (- ⊗^L i E ⊣ R𝓗om(i E, -))` of GL26's proof of Lemma 2.11, restricted along the fully
-faithful `i` (GL26: "restriction gives an adjunction"). -/
+`(i ⊣ Q) ∘ (- ⊗^L i E ⊣ R𝓗om(i E, -))`, restricted along the fully faithful `i`
+([GL26, Lemma 2.11]). -/
 def tensorQcRightQcHomAdj {X : AlgebraicSpaces B S hS}
     {Q : D B S hS X ⥤ (Dqc X).FullSubcategory} (adj : (Dqc X).ι ⊣ Q)
     (E : (Dqc X).FullSubcategory) : tensorQcRight E ⊣ qcHom adj E :=

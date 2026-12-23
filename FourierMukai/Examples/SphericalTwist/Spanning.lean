@@ -26,13 +26,11 @@ all `i`.
 
 ## Implementation notes
 
-This is the argument of Bridgeland, Theorem 2.3 (full faithfulness can be tested on a spanning
-class, Definition 2.1), for the class `{X i} ∪ X^⊥`, applied to the unit and
-to the counit of the adjunction.  Compared with Bridgeland, `T` and its adjoint are not assumed
-to be exact, nor to commute with the shift; in exchange the bijectivity is asked for every `A`,
-not only for `A` in the spanning class.  The equivalence is not obtained from Bridgeland's
-Theorem 3.3 (which asks for an indecomposable target) but from the same cone argument for the
-counit, using the two conditions on the essential image.
+Full faithfulness is tested on a spanning class (Bridgeland, Definition 2.1 and Theorem 2.3), for
+the class `{X i} ∪ X^⊥`, applied to the unit and to the counit of the adjunction.  `T` and its
+adjoint are not assumed to be exact, nor to commute with the shift; the bijectivity is asked for
+every `A`, not only for `A` in the spanning class.  The equivalence follows from a cone argument for
+the counit, using the two conditions on the essential image.
 
 Orthogonality is written out (`∀ (i : ι) (a : X i ⟶ F), a = 0`) in the statements, the form in
 which the criterion is applied.

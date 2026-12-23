@@ -21,7 +21,7 @@ of algebraic spaces with `Y` quasi-compact and quasi-separated, `C_f` the cone o
 `𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y` and `p, q : Y ×_X Y ⟶ Y` the projections.  Then `C_f` is relatively
 perfect for `p` and for `q`.  This is `isRelativelyPerfect_fst_snd_diagCone`.
 
-## Proof (GL26's)
+## Proof
 
 Let `r` be either projection; `r` is flat (base change of `f`) and `Δ_f ≫ r = 𝟙_Y`.
 * `C_f ∈ D_qc`: `𝒪 ∈ D_qc`, `R(Δ_f)_*𝒪_Y ∈ D_qc` (Stacks 08FA; `Δ_f` is quasi-compact and
@@ -36,8 +36,8 @@ Let `r` be either projection; `r` is flat (base change of `f`) and `Δ_f ≫ r =
 
 ## Rendering
 
-* The proof checks Definition 4.1 (`def:relative_perf_stacks`) directly, as GL26's does; no other
-  result of GL26 is used.
+* The proof checks Definition 4.1 (`def:relative_perf_stacks`) directly; no other result of GL26 is
+  used.
 * `Y` is not assumed quasi-compact and quasi-separated: relative perfectness
   (`IsRelativelyPerfect`) is defined for any morphism, and the proof uses only that `f` is
   separated and flat.

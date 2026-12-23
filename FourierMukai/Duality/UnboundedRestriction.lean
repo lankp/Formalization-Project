@@ -34,8 +34,8 @@ one of his Lemma 5.19 (i), read on global morphisms instead of internal Homs:
   `exists_isCompactObject_iso_biprod_shift_of_locallySmall`) and a roof give a compact `c'` and
   `c' ⟶ P ⊕ P[1]` invertible on `Y`; after killing `c' ⟶ P ⊕ P[1] ⟶ C` on a neighbourhood
   (`exists_kill_open`), `(α, 0)` factors through the cone `D[1]`, which is pseudo-coherent,
-  bounded below and zero on `Y` (Neeman's object `D` of Lemma 5.19); its identity is annihilated
-  by Stacks 0A9C (`exists_annihilator`), which replaces Neeman's Lemma 5.2.
+  bounded below and zero on `Y`; its identity is annihilated by Stacks 0A9C
+  (`exists_annihilator`).
 * `isZero_pull_upperTimes_of_isPerfect_pull`: under the perfectness hypothesis, `g^×Q` vanishes
   on `W` for every `Q ∈ D_qc(Z)` vanishing on `Y`;
 * `isPerfect_pull_push_of_isIso`, `isIso_upperTimesBaseChange_app_of_isIso`: the hypothesis holds
@@ -45,8 +45,8 @@ Nothing is assumed: every input is an AxiomMath theorem.  The perfectness hypoth
 `f : W ⟶ Y` is proper and perfect and `v` is flat (Neeman's Corollary 5.18 (i), in the proper
 case: `isPerfect_pull_push_of_isPerfect`, `Duality/PerfectBaseChange.lean`), in particular when
 `f` is of finite tor-dimension, `Y` being Noetherian (Stacks 068B, 069C:
-`isPerfect_of_hasFiniteTorDimension`, `Duality/FiniteTorDimension.lean`); this is the route of
-GL26 Lemma 2.23, second part, case (1)
+`isPerfect_of_hasFiniteTorDimension`, `Duality/FiniteTorDimension.lean`); this gives GL26
+Lemma 2.23, second part, case (1)
 (`isIso_upperTimesBaseChange_app_of_isFlat_of_hasFiniteTorDimension`,
 `Duality/FlatPerfectBaseChange.lean`).
 

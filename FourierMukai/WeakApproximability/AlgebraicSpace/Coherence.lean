@@ -35,9 +35,9 @@ closed with quasi-compact complement, then `D_{qc,S}(X)` is **coherent** in the 
   restricts to `𝒯^-_c`"): if `W` are weak approximation data and `𝒯^-_c` (for `W.t`) consists of
   `W.t`-bounded-above objects and is stable under the truncations of `W.t`, then `C` is coherent.
 * `inPreferredClass_standardTStructure`: under standard W.A., the standard `t`-structure of
-  `D_{qc,T}(X)` is in the preferred class (the first step of LP26's proof of Lemma 5.9,
-  `lem:characterize_T-_c`), and `minusC_boundedC_eq_standard`: `𝒯^-_c` and `𝒯^b_c` for any
-  `t`-structure of the preferred class are the standard one's.
+  `D_{qc,T}(X)` is in the preferred class (used for Lemma 5.9, `lem:characterize_T-_c`), and
+  `minusC_boundedC_eq_standard`: `𝒯^-_c` and `𝒯^b_c` for any `t`-structure of the preferred class
+  are the standard one's.
 * `minusC_iff_isPseudoCoherent_of_inPreferredClass`,
   `minusC_boundedC_iff_coherent_of_inPreferredClass`: **Lemma 5.9** as LP26 states it (under
   standard W.A., for a `t`-structure of the preferred class), from
@@ -52,7 +52,7 @@ closed with quasi-compact complement, then `D_{qc,S}(X)` is **coherent** in the 
 
 ## Proof
 
-LP26's: by Corollary 1.2 (standard W.A., `satisfiesStandardWA_of_qcqs`) there are weak approximation
+By Corollary 1.2 (standard W.A., `satisfiesStandardWA_of_qcqs`) there are weak approximation
 data on `𝒯 = D_{qc,T}(X)` with the standard `t`-structure; by Lemma 5.9 (Noetherian clauses,
 `standardMinusC_iff_of_isNoetherian`) `𝒯^-_c = D^-_{coh,T}(X)` for it, and the standard truncations
 of an object of `D^-_{coh,T}(X)` lie in `D^-_{coh,T}(X)` (their cohomology sheaves are those of the
@@ -87,7 +87,7 @@ The tagged AxiomMath inputs of `satisfiesStandardWA_of_qcqs` and of the Noetheri
 `Stacks.SheafOfModules.isCoherentOnSite_of_iso` (AxiomMath
 `Stacks.SheafOfModules.isCoherentOnSite_of_iso`) and `Stacks.SheafOfModules.isCoherentOnSite_zero`
 (AxiomMath `Stacks.SheafOfModules.isCoherentOnSite_zero`).  Stacks 09SR is AxiomMath's theorem
-(`Stacks.tag09SR_paperForm`).  Nothing else.
+(`Stacks.isClassicalGeneratorOnCompacts_of_isPaperGenerator`).  Nothing else.
 -/
 
 noncomputable section
@@ -202,7 +202,7 @@ approximation data** (Neeman, Facts 1.26(i), Proposition 3.6 and Remark 2.11), f
 universe `w` independent of the Hom universe.  Proof: in a triangulated model with morphisms in
 `Type w` (`SumUniverse.exists_triangulatedEquivalence_of_locallySmall`), both are equivalent to
 compactly generated `t`-structures (`tStructureEquivalent_compactlyGenerated`), and two compactly
-generated ones are equivalent by Stacks 09SR (AxiomMath's theorem, `Stacks.tag09SR_paperForm`;
+generated ones are equivalent by Stacks 09SR (AxiomMath's theorem;
 `tStructureEquivalent_of_isClassicalGeneratorOnCompacts`); the equivalence is carried back. -/
 theorem tStructureEquivalent_of_inPreferredClass
     (W : SumUniverse.PaperWeakApproximationData.{w} C) {t : TStructure C}
@@ -218,8 +218,8 @@ theorem tStructureEquivalent_of_inPreferredClass
     (compactTStructure_le_zero W'.G W'.G_compact)
   have h₂ := tStructureEquivalent_of_isClassicalGeneratorOnCompacts _ _ W'.G G
     (compactTStructure_le_zero W'.G W'.G_compact) htG
-    (Stacks.tag09SR_paperForm D' _ W'.G_paperGenerates W'.G_compact)
-    (Stacks.tag09SR_paperForm D' _ hGg hGc) W'.G_compact hGc
+    (Stacks.isClassicalGeneratorOnCompacts_of_isPaperGenerator W'.G_compact W'.G_paperGenerates)
+    (Stacks.isClassicalGeneratorOnCompacts_of_isPaperGenerator hGc hGg) W'.G_compact hGc
   obtain ⟨n, hn, hle, hge⟩ :=
     tStructureEquivalent_trans heq (tStructureEquivalent_symm (tStructureEquivalent_trans h₁ h₂))
   refine ⟨n, hn, fun X hX => ?_, fun X hX => ?_⟩
@@ -494,8 +494,8 @@ Noetherian algebraic space and `T ⊆ |X|` is closed with quasi-compact compleme
 `D_{qc,T}(X)` is **coherent** (`IsCoherent.{u}`, LP26 §2 and CHNS, Definition 10.1.1).
 
 Noetherian
-(AxiomMath's `IsNoetherian`, Stacks 03EA) includes quasi-compact and quasi-separated.  Proof
-(LP26's): standard W.A. (`satisfiesStandardWA_of_qcqs`), Lemma 5.9
+(AxiomMath's `IsNoetherian`, Stacks 03EA) includes quasi-compact and quasi-separated.  Proof:
+standard W.A. (`satisfiesStandardWA_of_qcqs`), Lemma 5.9
 (`standardMinusC_iff_of_isNoetherian`), the restriction of the standard `t`-structure to `𝒯^-_c`
 (`standardMinusC_trunc`) and the criterion of CHNS, Example 10.1.2 (`isCoherent_of_restricts`),
 proved here. -/

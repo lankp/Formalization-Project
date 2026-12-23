@@ -128,7 +128,7 @@ theorem exists_window_hom_eq_zero
 
 /-- **Lemma 5.5** (`lem:compact_ext_vanishing`), with the morphisms in `D(𝒪_X)`: for `X` a
 quasi-compact quasi-separated algebraic space and `G` a compact object of `D_qc(X)`, there is an
-integer `N` such that every morphism `G ⟶ G[n]` with `n > N` is zero.  LP26's proof: `G` is
+integer `N` such that every morphism `G ⟶ G[n]` with `n > N` is zero.  Proof: `G` is
 perfect (Stacks 09M8) with bounded cohomology, `G ∈ D^{≤ m}`; Stacks 09MB (1) gives `a ≤ b`
 (`exists_window_hom_eq_zero`); `N := m - a`. -/
 @[paper LP26 "lem:compact_ext_vanishing"]

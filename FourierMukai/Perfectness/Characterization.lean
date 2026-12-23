@@ -36,8 +36,7 @@ The following are equivalent:
 ## What is proved here
 
 * (1) ⇒ (2) ⇒ (3) ⇒ (4), (1) ⇒ (8) ⇒ (9) (`hasFiniteFlatDimension_of_perf`, `…_2_3`, `…_3_4`,
-  `…_1_5`, `…_5_6`, following GL26's proof: Lemmas 3.1, 3.3 and the perfect-object bounds of
-  AxiomMath);
+  `…_1_5`, `…_5_6`, by Lemmas 3.1, 3.3 and the perfect-object bounds of AxiomMath);
 * (4) ⇒ (5), (4) ⇒ (6), (5) ⇒ (7), (6) ⇒ (7) (the trivial directions; every point has a
   representative);
 * Lemma 3.4 (`lem:45`) with its hypothesis made uniform in the point
@@ -221,7 +220,7 @@ theorem fibreBoundedSomeClosed_of_fibreBoundedClosed (h : FibreBoundedClosed X E
 
 /-- **Proposition 3.12, (1) ⇒ (5)** (`prop:perfectness1` ⇒ `prop:perfectness5`): for `E`
 perfect, `R𝓗om(E, A) ≅ E^∨ ⊗^L A` (Stacks 08JJ) with `E^∨` perfect, and (1) ⇒ (2) for `E^∨`.
-(This is the second paragraph of GL26's proof of Lemma 3.4, `lem:45`.) -/
+(Used for Lemma 3.4, `lem:45`.) -/
 theorem homBounded_of_perf
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Perf X E) : HomBounded X E := fun A hA =>
   dbqc_of_iso ((sheafHomIsoTensorDualLeft E hE).app A).symm

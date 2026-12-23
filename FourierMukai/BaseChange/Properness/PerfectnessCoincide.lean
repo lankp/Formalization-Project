@@ -19,8 +19,8 @@ is `f`-perfect.  Both parts are proved in `FourierMukai/BaseChange/Properness/Co
 
 * `isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect`: **`f`-perfect ⇒
   `f`-quasi-perfect, and then `E` is bounded** (`E ∈ D^b_coh(Y)`), from Proposition 3.12, (3) ⇒ (1)
-  (`SpacesVerified.perf_of_tensorPointBounded`) through Lemma 5.7, exactly as GL26 argues:
-  `E ∈ D^-_coh(Y)` is pseudo-coherent (Stacks 08IK), and an `f`-perfect object lies in `D^b_qc(Y)`
+  (`SpacesVerified.perf_of_tensorPointBounded`) through Lemma 5.7: `E ∈ D^-_coh(Y)` is
+  pseudo-coherent (Stacks 08IK), and an `f`-perfect object lies in `D^b_qc(Y)`
   (Remark 4.2 (1)).
 * `isPseudoCoherent_of_dminusCoh`, `dqc_of_dminusCoh`: on a Noetherian space, `D^-_coh ⊆ D_qc` and
   every object of `D^-_coh` is pseudo-coherent (Stacks 08IK); `dminusCoh_of_isPseudoCoherent`:
@@ -90,7 +90,7 @@ theorem dminusCoh_of_isPseudoCoherent
 /-- **Proposition 6.2** (`prop:stacky_all_coincide`), **forward implication and boundedness**, from
 Proposition 3.12, (3) ⇒ (1): for a proper morphism `f : Y ⟶ X` of Noetherian algebraic spaces and an
 `f`-perfect `E ∈ D^-_coh(Y)`, `E` is `f`-quasi-perfect and has bounded cohomology
-(`E ∈ D^b_coh(Y)`).  GL26's argument: `E` is pseudo-coherent (Stacks 08IK) and Lemma 5.7 applies; an
+(`E ∈ D^b_coh(Y)`).  Proof: `E` is pseudo-coherent (Stacks 08IK) and Lemma 5.7 applies; an
 `f`-perfect object is bounded (Remark 4.2 (1)).  The converse is
 `isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh`
 (`FourierMukai/BaseChange/Properness/Converse.lean`). -/

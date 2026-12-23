@@ -343,7 +343,7 @@ lie in the site.  The other results are open: `Preprints/GL26b.todo` gives the r
 | Ex 1.2 | `ex:nonperfect_kernels_are_needed` | — | open |
 | Thm 1.3 | `thm:gorensteinness` | — | open |
 | Ex 2.1 | `ex:regular_ring` | P | `triangEnvelope_structureObj_eq_dbCoh`, for any affine regular algebraic space; the printed $X = \operatorname{Spec}(R)$ is `triangEnvelope_structureObj_eq_dbCoh_yonedaSpace` (`FourierMukai/Perfectness/Regular.lean`) |
-| Lem 3.1 | `lem:invertible_via_etale_presentation` | — | open |
+| Lem 3.1 | `lem:invertible_via_etale_presentation` | P | `isInvertible_iff_exists_isInvertible_pull` (`FourierMukai/AlgebraicSpace/Invertible.lean`) |
 | Lem 3.2 | `lem:upper_shriek_equals_pullback_for_etale` | — | open |
 | Lem 3.3 | `lem:pullback_dualizing_complex` | — | open |
 | Def 4.1 | `def:relative_serre_functor` | — | open |
@@ -362,6 +362,19 @@ lie in the site.  The other results are open: `Preprints/GL26b.todo` gives the r
 | Lem 5.8 | `lem:obstruction_to_singular_equivalence` | — | open |
 | Lem 5.9 | `lem:perf_by_fibers_of_morphism` | — | open |
 | Prop 5.10 | `prop:kernel_smoothness` | — | open |
+
+## Lan26l, *Local complete intersections are derived invariant*
+
+The results not listed are open.
+
+| # | label | status | where / note |
+|---|---|---|---|
+| Lem 2.1 | `lem:gulliksen` | — | open; proved: over a complete intersection local ring the Betti numbers of the residue field grow polynomially, `hasPolynomialGrowth_bettiNumber_of_isCompleteIntersectionRing` (`FourierMukai/ForStacks/RingTheory/LocalCompleteIntersection/Complexity.lean`) |
+| Not 4.1 | `not:local_action` | — | open; defined: the operator of a class in $\operatorname{Ext}^2$ of the diagonal bimodule, `diagonalExtOperator` (`FourierMukai/CompleteIntersection/DiagonalExtAction.lean`) |
+| Lem 4.2 | `lem:central` | P | first claim `diagonalExtOperator_comm`, with the graded module structure in the same file (`FourierMukai/CompleteIntersection/DiagonalExtAction.lean`) |
+| Rmk 4.3 | `rmk:bar_notation` | — | open; proved: the cohomology in degrees $0$ and $-1$, `diagonalBaseChangeHomologyZeroIso`, `diagonalBaseChangeHomologyNegOneIso` (`FourierMukai/CompleteIntersection/`) |
+| Not 5.1 | `not:graded_sym_modules` | P | `isFiniteType_iff_forall_exists_isAffineOpen_epi`, `isCoherent_symmetricAlgebra_piece` (`FourierMukai/ForStacks/`) |
+| Lem 5.4 | `lem:proper_field_estimates_cohomology` | P | `isBigO_finrank_derivedCohomologyOverField_tensorPow` (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedCohomologyGrowth.lean`) |
 
 ## Numbering that disagreed with the current GL26 manuscript
 

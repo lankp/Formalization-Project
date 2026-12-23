@@ -64,7 +64,7 @@ One folder per subject, with the sections of the preprints it formalizes.
 | Folder | Subject | Sources |
 |---|---|---|
 | `CategoricalPreliminaries/` | compact generation, thick subcategories, mates and their calculus, the 2-category of triangulated categories | GL26 §2.1, §7.1, App. B, App. C |
-| `AlgebraicSpace/` | derived categories of algebraic spaces: affine and étale-local arguments, internal hom, supports, points; smooth morphisms tested on points | GL26 §2.2; GL26b §5 |
+| `AlgebraicSpace/` | derived categories of algebraic spaces: affine and étale-local arguments, internal hom, supports, points; smooth morphisms tested on points; derived categories of coherent modules | GL26 §2.2; GL26b §5; Lan26g §4 |
 | `IntegralTransform/` | kernels, integral transforms, their functoriality in the kernel | GL26 §2.3, §2.5 |
 | `Duality/` | Grothendieck duality for algebraic spaces, the Tor-independence locus | GL26 §2.4 |
 | `Perfectness/` | the pointwise characterization of perfect complexes, the perfect locus | GL26 §3 |

@@ -37,7 +37,7 @@ by Stacks 03WN (AxiomMath's `IsQuasiAffineHom.comp`).  Pullbacks in `AlgebraicSp
 pullbacks (AxiomMath's `AlgebraicSpaces.isPullback_hom`), which is where AxiomMath's
 quasi-affineness lives.
 
-*Lemma 3.2*, GL26's argument after the factorization: `R(j ≫ p)_* ≅ Rp_* Rj_*` (Stacks 0D6E,
+*Lemma 3.2*, after the factorization: `R(j ≫ p)_* ≅ Rp_* Rj_*` (Stacks 0D6E,
 in the import closure); `Rj_*E ∈ D_qc` (Stacks 08FA,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`; `j` is quasi-compact,
 and quasi-separated as a monomorphism); `Rp_*` is conservative on `D_qc` for affine `p`
@@ -132,10 +132,9 @@ theorem isZero_of_fullyFaithful {C : Type*} [Category* C] [Preadditive C] {D : T
 
 /-- **Lemma 3.2** (`lem:quasi-affine_is_conservative`), **for a morphism given with its
 factorization** `f = j ≫ p` through a quasi-compact open immersion `j : Y ⟶ P` and an affine
-morphism `p : P ⟶ X`: for `E ∈ D_qc(Y)`, `R(j ≫ p)_*E ≅ 0` implies `E ≅ 0`.  This is GL26's
-proof after Stacks 081X/086S; every quasi-affine morphism of qcqs spaces has such a
-factorization, which gives GL26's Lemma 3.2 as printed
-(`isZero_of_isZero_push_of_isQuasiAffineHom`; module docstring, "Lemma 3.2 as stated"). -/
+morphism `p : P ⟶ X`: for `E ∈ D_qc(Y)`, `R(j ≫ p)_*E ≅ 0` implies `E ≅ 0`.  By Stacks 081X and 086S
+every quasi-affine morphism of qcqs spaces has such a factorization, which gives GL26's Lemma 3.2 as
+printed (`isZero_of_isZero_push_of_isQuasiAffineHom`; module docstring, "Lemma 3.2 as stated"). -/
 theorem isZero_of_isZero_push_of_factorization
     {Y P X : AlgebraicSpaces B S hS}
     (j : Y ⟶ P) (p : P ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
@@ -156,7 +155,7 @@ morphism of algebraic spaces with `Y` quasi-compact quasi-separated and `X` quas
 `Rf_*` is conservative on
 `D_qc(Y)`: for `E ∈ D_qc(Y)`, `Rf_*E ≅ 0` implies `E ≅ 0`.
 
-GL26's proof: the canonical factorization `Y ⟶ \underline{Spec}_X(f_*𝒪_Y) ⟶ X` (Stacks 081X),
+Proof: the canonical factorization `Y ⟶ \underline{Spec}_X(f_*𝒪_Y) ⟶ X` (Stacks 081X),
 whose first map is an open immersion (Stacks 086S) and quasi-compact (Stacks 03KS), and whose
 second map is affine; then `isZero_of_isZero_push_of_factorization`. -/
 @[paper GL26 "lem:quasi-affine_is_conservative"]

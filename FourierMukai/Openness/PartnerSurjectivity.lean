@@ -31,7 +31,7 @@ over each `Y_i`.
 * `ffLocus equiv f₁ f₂ K`: `fm(K)` for `equiv = false`, `FM(K)` for `equiv = true`
   (`ffLocus_false`, `ffLocus_true`).
 * `ffLocus_eq_univ_iff`: `Φ_K` is fully faithful (an equivalence) on `D^b_coh` iff
-  `fm(K) = |S|` (resp. `FM(K) = |S|`), the first step of GL26's proof.
+  `fm(K) = |S|` (resp. `FM(K) = |S|`).
 * `fibreTransform_dqc_of_dbCoh`, `fibreTransform_dbCoh_of_dqc`: Lemma 10.9
   (`lem:equivalences_induced`) for the fibre of `Φ_K` at a representative.
 
@@ -39,7 +39,7 @@ The "in particular" clause of part 1 (Fourier–Mukai partners) rests on Remark 
 (`rem:rel_perfect_is_free`); it is `areFourierMukaiPartners_baseChange`
 (`FourierMukai/Openness/Partners.lean`).
 
-## Proof (GL26's)
+## Proof
 
 `Φ_K` fully faithful on `D^b_coh` ⇒ `fm(K) = |S|`: Proposition 10.12 (`prop:ascending`) for a
 representative `s : Spec k ⟶ S` (quasi-affine, Stacks 09TF) and Lemma 10.9 over `Spec k`
@@ -146,10 +146,10 @@ theorem fibreTransform_dbCoh_of_dqc (hS' : IsNoetherianSpace hZ S') (hf₁ : IsP
   · exact (hL.2.2.out 1 2).1 h
 
 /-- **`Φ_K` is fully faithful (an equivalence) on `D^b_coh` iff `fm(K) = |S'|`
-(resp. `FM(K) = |S'|`)** (the first step of GL26's proof of Corollary 12.5): in Setup 2.20, for
-`K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over each `Y_i`.  "⇒" is
-Proposition 10.12 (`h1012`) and Lemma 10.9 for the fibres; "⇐" is Lemma 10.9 for the fibres and
-Theorem 10.13, (4) ⇒ (1) (`h1013`). -/
+(resp. `FM(K) = |S'|`)** (used for Corollary 12.5): in Setup 2.20, for `K ∈ D_qc(Y₁ ×_{S'} Y₂)`
+pseudo-coherent and relatively perfect over each `Y_i`.  "⇒" is Proposition 10.12 (`h1012`) and
+Lemma 10.9 for the fibres; "⇐" is Lemma 10.9 for the fibres and Theorem 10.13, (4) ⇒ (1)
+(`h1013`). -/
 theorem ffLocus_eq_univ_iff (h1012 : AscentDbCohQuasiAffineStatement B S hS)
     (h1013 : DescentAscentTFAEStatement B S hS) (hS' : IsNoetherianSpace hZ S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)

@@ -34,8 +34,8 @@ This file formalizes, from
     and which the forgetful map sends to those of `Cat` (`Trans.TwoCellData.IsOverCat`), the
     one of `Trans.instBicategory` (`Trans.TwoCellData.existsUnique_isBicategory_isOverCat` for
     any family of objects).
-  The horizontal composite of two transnatural transformations, computed in `Cat`, is
-  transnatural (`Trans.IsTransnatural.hcomp`), as in the paper's proof.
+  The horizontal composite of two transnatural transformations, computed in `Cat`, is transnatural
+  (`Trans.IsTransnatural.hcomp`).
 * **Lemma B.4** (`lem:equiv_transadj`), with condition (5) stated as "`(F, ξ) ⊣ (G, ζ)` is an
   adjunction in the 2-category `Trans` (Mathlib's `Bicategory.Adjunction`) whose unit and counit
   are `η` and `ε`": `Trans.CatWithTranslation.areMates_tfae` for categories with translation (the
@@ -72,8 +72,8 @@ This file formalizes, from
   identities, and the 2-cells are fixed by Definition B.1, and the remaining data of a
   bicategory (identity 2-cells, vertical composition, whiskerings, associators, unitors) is
   unique among the data satisfying the axioms of a bicategory which the forgetful map sends to
-  the corresponding data of `Cat`.  Uniqueness is the paper's argument, faithfulness on
-  2-morphisms (`Trans.TwoCellData.eq_ofBicategory`); by the same argument such data satisfies
+  the corresponding data of `Cat`.  Uniqueness is faithfulness on 2-morphisms
+  (`Trans.TwoCellData.eq_ofBicategory`); by the same argument such data satisfies
   the axioms (`Trans.TwoCellData.isBicategory_of_isOverCat`).
 -/
 
@@ -126,8 +126,8 @@ lemma IsTransnatural.whiskerRight {F G : C ⥤ C'} {ξ : T ⋙ F ≅ F ⋙ T'}
   rw [← H.map_comp_assoc, hα c, H.map_comp, assoc, hn]
 
 /-- The horizontal composite (computed in `Cat`) of two transnatural transformations is
-transnatural: the key step of the proof of **Lemma B.2** (`lem:trans_is_2-cat`), done in
-the manuscript by pasting the two transnaturality squares and the interchange law. -/
+transnatural: by pasting the two transnaturality squares and the interchange law; used for
+**Lemma B.2** (`lem:trans_is_2-cat`). -/
 lemma IsTransnatural.hcomp {F F' : C ⥤ C'} {ξ : T ⋙ F ≅ F ⋙ T'} {ξ' : T ⋙ F' ≅ F' ⋙ T'}
     {G G' : C' ⥤ C''} {ζ : T' ⋙ G ≅ G ⋙ T''} {ζ' : T' ⋙ G' ≅ G' ⋙ T''}
     {α : F ⟶ F'} {β : G ⟶ G'} (hα : IsTransnatural ξ ξ' α) (hβ : IsTransnatural ζ ζ' β) :
@@ -332,9 +332,9 @@ endofunctor: the 1-cells, their composition and identities, and the 2-cells bein
 Definition B.1, there is exactly one choice of the remaining data of a 2-category (identity
 2-cells, vertical composition, whiskerings, associators, unitors) which satisfies the axioms of
 a bicategory and which the forgetful assignment to `Cat` sends to the data of `Cat`, namely that
-of `Trans.instBicategory`.  As in the paper, uniqueness is faithfulness of the forgetful
-assignment on 2-morphisms.  The statement of the paper is the case of the family of categories
-with translation, `CatWithTranslation.existsUnique_twoCellData`. -/
+of `Trans.instBicategory`.  Uniqueness is faithfulness of the forgetful assignment on 2-morphisms.
+The statement of the paper is the case of the family of categories with translation,
+`CatWithTranslation.existsUnique_twoCellData`. -/
 @[paper GL26 "lem:trans_is_2-cat" "uniqueness, arbitrary endofunctors"]
 theorem TwoCellData.existsUnique_isBicategory_isOverCat :
     ∃! D : TwoCellData F, D.IsBicategory ∧ D.IsOverCat :=
@@ -479,7 +479,7 @@ a bicategory and which the forgetful assignment `Trans → Cat` sends to the dat
 Source statement: "Categories with translation along with the data from
 Definition B.1 assemble uniquely into a $2$-category $\mathbf{Trans}$ such that
 $\mathbf{Trans}\to \mathbf{Cat}$ is a $2$-functor."  The 2-functor is strict
-(`CatWithTranslation.forget`), as the paper's proof takes the operations of `Cat`. -/
+(`CatWithTranslation.forget`): the operations are those of `Cat`. -/
 @[paper GL26 "lem:trans_is_2-cat" "(uniqueness)"]
 theorem existsUnique_twoCellData :
     ∃! D : TwoCellData toTransCat.{v, u}, D.IsBicategory ∧ D.IsOverCat :=

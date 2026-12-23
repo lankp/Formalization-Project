@@ -35,7 +35,7 @@ representative,
   representative": for `E` pseudo-coherent …
 * `isOpen_setOf_exists_represents_perf_pull_nonVacuity`: Non-vacuity of Lemma 6.7.
 
-## Proof (GL26's)
+## Proof
 
 * Over a field point, perfect is bounded (`perf_iff_dbqc_of_representative`: perfect objects are
   bounded on a quasi-compact space, `isBounded_of_perf`; conversely Proposition 3.12, (4) ⟹ (1),
@@ -196,7 +196,7 @@ space `X` and `E ∈ D^b_coh(X)`, the set of points `p ∈ |X|` such that `Ls^*E
 representative `s : Spec k ⟶ X` of `p` is open in `|X|` (by `perfectLocus_eq_forall`, "a" may be
 read as "every").
 
-Proof (GL26's): at `p`, an affine étale chart `U` with a point `z` over `p`
+Proof: at `p`, an affine étale chart `U` with a point `z` over `p`
 (`PointsSupport.exists_chart_at`); the derived fibre at the residue field point of `z` is perfect
 (Lemma 3.8), and Stacks 0BYP on the chart (`exists_basicOpen_isBounded`) gives an open
 `D(f) ∋ z` of `U` on which every derived fibre is perfect; its image in `|X|` is open (étale

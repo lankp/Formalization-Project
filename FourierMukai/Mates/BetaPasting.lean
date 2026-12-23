@@ -21,7 +21,7 @@ base change maps `θ_l`, `θ_r`,
 * `β_rect = (β_l Lh^*) ∘ (L(g')^* β_r)` under `L(g' ≫ g)^* ≅ L(g')^* Lg^*` and
   `L(h' ≫ h)^* ≅ L(h')^* Lh^*` (`beta_vert_comp`).
 
-Proof: the paper's first proof.  By Lemma-Definition 7.15 (1), `β` is the right mate of `θ⁻¹` with
+Proof: by Lemma-Definition 7.15 (1), `β` is the right mate of `θ⁻¹` with
 respect to `Rf_* ⊣ f^×`; by Lemma 7.17 (1), `θ_rect⁻¹` is the pasting of `θ_r⁻¹` and `θ_l⁻¹`; and
 mates commute with pasting (the part of Lemma 7.8 used: Mathlib's `mateEquiv_vcomp`, together with
 `mateEquiv_whisker`).
@@ -87,9 +87,9 @@ invertible `θ_l`, `θ_r`: the `^*`-`^×` base change map of the rectangle is, u
 `L(g' ≫ g)^* ≅ L(g')^* Lg^*` and `L(h' ≫ h)^* ≅ L(h')^* Lh^*`, the composite
 `(β_l Lh^*) ∘ (L(g')^* β_r)` (GL26 (7.x), `eq:upper_star_upper_cross_hor_paste`).
 
-Proof (the paper's first proof): `β` is the right mate of `θ⁻¹` (Lemma-Definition 7.15 (1)),
-`θ_rect⁻¹` is the pasting of `θ_r⁻¹` and `θ_l⁻¹` (Lemma 7.17 (1)), and mates commute with
-pasting (Mathlib's `mateEquiv_vcomp`, the part of Lemma 7.8 used). -/
+Proof: `β` is the right mate of `θ⁻¹` (Lemma-Definition 7.15 (1)), `θ_rect⁻¹` is the pasting of
+`θ_r⁻¹` and `θ_l⁻¹` (Lemma 7.17 (1)), and mates commute with pasting (Mathlib's `mateEquiv_vcomp`,
+the part of Lemma 7.8 used). -/
 theorem beta_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f)
     (cf : P.push f ⊣ Cf) (cf' : P.push f' ⊣ Cf') (cf'' : P.push f'' ⊣ Cf'')
     [IsIso (P.theta sl)] [IsIso (P.theta sr)] [IsIso (P.theta (sl.vert_comp sr))] :

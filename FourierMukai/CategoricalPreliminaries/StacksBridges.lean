@@ -17,9 +17,8 @@ The categorical Stacks results that GL26 and LP26 use (Stacks 09SR, 09SN) are th
 AxiomMath/Stacks, stated with AxiomMath's notions of compact object, weak generator and
 classical generator of the compact objects.  The repository states the same results with
 its own notions (LP26 §2.1.2, GL26 §2.1).  This file proves that the notions agree, so
-that `FourierMukai/CategoricalPreliminaries/CellApproximationDischarge.lean` can discharge the
-repository's `Prop`s `RelativeWeakApprox.CompactGeneratorsClassicallyGenerate` and
-`StacksInterface.Tag09SN` from AxiomMath's theorems (gap C.10 of `results/AXIOMMATH_MAP.md`).
+that `FourierMukai/CategoricalPreliminaries/ClassicalGenerators.lean` can state AxiomMath's theorems
+for the repository's notions (gap C.10 of `results/AXIOMMATH_MAP.md`).
 
 ## What is proved
 

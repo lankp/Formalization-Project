@@ -19,16 +19,14 @@ default check.
 #check @RelativeFM.Spaces.Stacks.isPaperGenerator_iff_localizingClosure_eq_top_of_isCompactAb
 #check
   @RelativeFM.Spaces.Stacks.isEquivalence_iff_compactRestriction_isEquivalence_of_isPaperGenerator
-#check @RelativeFM.Spaces.Stacks.tag09SRPaper
-#check @RelativeFM.Spaces.Stacks.tag09SN
+#check @RelativeFM.Spaces.Stacks.isClassicalGeneratorOnCompacts_of_isPaperGenerator
 #check @RelativeFM.Spaces.Stacks.isCompactObject_iff_isCompactAb
 #check @RelativeFM.Spaces.Stacks.isWeakTriangulatedGenerator_singleton_iff
 #print axioms RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement
 #print axioms RelativeFM.Spaces.Stacks.isPaperGenerator_iff_localizingClosure_eq_top_of_isCompactAb
 #print axioms
   RelativeFM.Spaces.Stacks.isEquivalence_iff_compactRestriction_isEquivalence_of_isPaperGenerator
-#print axioms RelativeFM.Spaces.Stacks.tag09SRPaper
-#print axioms RelativeFM.Spaces.Stacks.tag09SN
+#print axioms RelativeFM.Spaces.Stacks.isClassicalGeneratorOnCompacts_of_isPaperGenerator
 #print axioms RelativeFM.Spaces.Stacks.isCompactObject_iff_isCompactAb
 #print axioms RelativeFM.Spaces.Stacks.isWeakTriangulatedGenerator_singleton_iff
 

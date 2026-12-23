@@ -70,7 +70,7 @@ flat); the projection formula `R(s')_*L(f')^*A ⊗^L E ≅ R(s')_*(L(f')^*A ⊗^
 `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`); and `R(s')_*` reflects boundedness.
 The symmetry of `⊗^L` is `Spaces.tensorBraiding`.
 
-*`isRelativelyPerfect_of_pull`* (GL26's argument for 4.6 and 4.7): for a commutative square
+*`isRelativelyPerfect_of_pull`* (for 4.6 and 4.7): for a commutative square
 `q ≫ f = g ≫ p` with `p` flat and `q` flat surjective and `A ∈ D^b_qc(X)`, `Lp^*A ∈ D^b_qc(U)`, so
 `Lq^*E ⊗^L Lg^*Lp^*A ≅ Lq^*(E ⊗^L Lf^*A)` is in `D^b_qc(V)`, and `E ⊗^L Lf^*A ∈ D^b_qc(Y)` by
 GL26 Lemma 2.15 (`dbqc_of_dbqc_pull`).
@@ -79,12 +79,11 @@ GL26 Lemma 2.15 (`dbqc_of_dbqc_pull`).
 étale chart `t : V ⟶ Y ×_X U` (`Y ×_X U` is quasi-compact: Stacks 073B), `q = t ≫ p'`,
 `g = t ≫ f'`, and `isRelativelyPerfect_of_pull`.
 
-*Theorem 4.8 "⇒"*, GL26's proof: given the square
-`(U, V, p, q, g)`, take an affine étale chart `s : U' ⟶ U`, `u = s ≫ p`.  By Proposition 4.5,
-`L(pr₁)^*E` is `pr₂`-perfect on `Y ×_X U'`.  Put `V' = V ×_U U'` with projections `v`, `g'`; the
-morphism `k = (v ≫ q, g') : V' ⟶ Y ×_X U'` is étale (Stacks 05W3), hence flat, so
-`Lk^*L(pr₁)^*E ≅ Lv^*Lq^*E` is `g'`-perfect (`isRelativelyPerfect_pull_comp`); and `v` is étale
-surjective, so `Lq^*E` is `g`-perfect by `isRelativelyPerfect_of_pull`.
+*Theorem 4.8 "⇒"*: given the square `(U, V, p, q, g)`, take an affine étale chart `s : U' ⟶ U`,
+`u = s ≫ p`.  By Proposition 4.5, `L(pr₁)^*E` is `pr₂`-perfect on `Y ×_X U'`.  Put `V' = V ×_U U'`
+with projections `v`, `g'`; the morphism `k = (v ≫ q, g') : V' ⟶ Y ×_X U'` is étale (Stacks 05W3),
+hence flat, so `Lk^*L(pr₁)^*E ≅ Lv^*Lq^*E` is `g'`-perfect (`isRelativelyPerfect_pull_comp`); and
+`v` is étale surjective, so `Lq^*E` is `g`-perfect by `isRelativelyPerfect_of_pull`.
 
 ## Rendering
 
@@ -154,7 +153,7 @@ section Descent
 
 /-- **Flat pullback and composition**: if `M` is `g₀`-perfect and `k` is flat, then `Lk^*M` is
 `(k ≫ g₀)`-perfect (`Lk^*(M ⊗^L Lg₀^*A) ≅ Lk^*M ⊗^L L(k ≫ g₀)^*A`, and flat pullback preserves
-`D^b_qc`).  Used in GL26's proof of Theorem 4.8 ("because `h` is étale"). -/
+`D^b_qc`).  Used for Theorem 4.8. -/
 theorem isRelativelyPerfect_pull_comp {V W U : AlgebraicSpaces B S hS} (k : V ⟶ W) (g₀ : W ⟶ U)
     (hk : IsFlatHom k) {M : D B S hS W} (hM : IsRelativelyPerfect g₀ M) :
     IsRelativelyPerfect (k ≫ g₀) ((pull k).obj M) :=
@@ -165,8 +164,8 @@ theorem isRelativelyPerfect_pull_comp {V W U : AlgebraicSpaces B S hS} (k : V �
         ((tensor V).obj ((pull k).obj M)).mapIso ((BaseChange.pullComp B S hS k g₀).app A).symm)
       (dbqc_pull_of_isFlat k hk (hM.2 A hA))⟩
 
-/-- **Descent of relative perfectness along a commutative square** (the argument of GL26
-Proposition 4.6 and Corollary 4.7): let `q ≫ f = g ≫ p` with `p : U ⟶ X` flat and `q : V ⟶ Y` flat
+/-- **Descent of relative perfectness along a commutative square** (for GL26 Proposition 4.6 and
+Corollary 4.7): let `q ≫ f = g ≫ p` with `p : U ⟶ X` flat and `q : V ⟶ Y` flat
 and surjective.  If `E ∈ D_qc(Y)` and `Lq^*E` is `g`-perfect, then `E` is `f`-perfect. -/
 theorem isRelativelyPerfect_of_pull {V U Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (p : U ⟶ X)
     (q : V ⟶ Y) (g : V ⟶ U) (w : q ≫ f = g ≫ p) (hp : IsFlatHom p) (hq : IsFlatHom q)
@@ -206,7 +205,7 @@ of `f : Y ⟶ X` and `s : U ⟶ X`, with `s` quasi-compact and quasi-separated a
 Suppose `Lf^*Rs_*A ≅ R(s')_*L(f')^*A` for every `A ∈ D_qc(U)` (`hbc`) and that `R(s')_*` reflects
 boundedness on `D_qc(W)`.  If `E` is `f`-perfect, then `L(s')^*E` is `f'`-perfect.
 
-GL26's proof of Proposition 4.5; `hbc` holds for `s` flat
+This gives Proposition 4.5; `hbc` holds for `s` flat
 (`isRelativelyPerfect_pull_of_pushReflectsBounded`) and, more generally, for `s`, `f` Tor
 independent (Stacks 08IR; `Dbcoh.isRelativelyPerfect_pull_of_torIndependent`). -/
 theorem isRelativelyPerfect_pull_of_baseChangeIso {Y X U W : AlgebraicSpaces B S hS} (f : Y ⟶ X)
@@ -429,8 +428,8 @@ derived direct image along the base change `Y ×_X U' ⟶ Y` reflects boundednes
 (`hrefl`).  If `E` is `f`-perfect, then `Lq^*E` is `g`-perfect for every commutative square
 `q ≫ f = g ≫ p` with `p`, `q` étale morphisms from quasi-compact quasi-separated schemes.
 
-`hrefl` is what GL26's proof takes from Lemma 2.19 (`u` is quasi-affine) and Lemma 4.4 (for its
-base change); neither is available in `FourierMukaiSpaces` in that generality (module docstring). -/
+`hrefl` follows from Lemma 2.19 (`u` is quasi-affine) and Lemma 4.4 (for its base change); neither
+is available in `FourierMukaiSpaces` in that generality (module docstring). -/
 theorem etaleLocally_of_isRelativelyPerfect {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hrefl : ∀ (U' : BigFppfOver B S hS) (u : yonedaSpace B S hS U' ⟶ X),

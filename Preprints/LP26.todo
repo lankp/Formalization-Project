@@ -6,7 +6,6 @@
 # its turn; "after stage n": stated in the part of the subject that follows stage n of wave A), a
 # tab, a note.
 # Definitions, setups, notation, numbered equations and questions are not listed.
-thm:glueing_weak_approx	after stage 3	Theorem 1.1: the tagged declaration takes Stacks 09SR as hypotheses (h09SR, h09SRZ); the hypothesis-free form is RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement
 cor:weak_approx_spaces	after stage 3	Corollary 1.2: tagged in WeakApproximability
 lem:normalize1	after stage 3	Lemma 4.3: tagged in the second tier (RelativeFM.Spaces.Stacks.exists_nonneg_le_jStar_obj_of_isPaperGenerator, Stacks 09SR from AxiomMath)
 lem:normalize4	after stage 3	Lemma 4.3: tagged in the second tier (RelativeFM.Spaces.Stacks.eventually_hom_biprod_shift_jShriek_eq_zero, Stacks 09SR from AxiomMath)

@@ -1,0 +1,137 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.CompleteIntersection.DiagonalBaseChange
+import FourierMukai.ForMathlib.Algebra.Category.Ring.TensorProduct
+
+/-!
+# The bar resolution of the quotient of an extension
+
+Let `k` be a commutative ring and `A → R` a surjection of commutative `k`-algebras, given as an
+extension `P : Algebra.Extension k R` with `A = P.Ring` projective over `k`.  Tensoring the
+two-sided bar resolution of `A` over its right `A`-action with `R` gives a resolution of `R` by
+projective modules over `A ⊗[k] R`, that is, by projective left `A`-modules with a compatible
+right `R`-action ([Lan26l, Remark 4.3]).
+
+## Main definitions
+
+* `FourierMukai.CompleteIntersection.extensionTensorRight`,
+  `FourierMukai.CompleteIntersection.extensionTensorLeft`: the homomorphisms
+  `A ⊗[k] A → A ⊗[k] R → R ⊗[k] R`.
+* `FourierMukai.CompleteIntersection.extensionModule`: `R` as a module over `A ⊗[k] R`.
+* `FourierMukai.CompleteIntersection.extensionBarResolution`: the resolution.
+
+## References
+
+* [Lan26l] P. Lank, *Local complete intersections are derived invariant*, Remark 4.3.
+-/
+
+open CategoryTheory
+
+open scoped TensorProduct
+
+universe u
+
+noncomputable section
+
+namespace FourierMukai.CompleteIntersection
+
+open ModuleCat
+
+variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R] (P : Algebra.Extension.{u} k R)
+
+/-- The homomorphism `A ⊗[k] A → A ⊗[k] R` induced on the second factor by an extension
+`A → R` of `k`-algebras. -/
+def extensionTensorRight : P.Ring ⊗[k] P.Ring →+* P.Ring ⊗[k] R :=
+  (Algebra.TensorProduct.map (AlgHom.id k P.Ring) (IsScalarTower.toAlgHom k P.Ring R)).toRingHom
+
+/-- The homomorphism `A ⊗[k] R → R ⊗[k] R` induced on the first factor by an extension `A → R`
+of `k`-algebras. -/
+def extensionTensorLeft : P.Ring ⊗[k] R →+* R ⊗[k] R :=
+  (Algebra.TensorProduct.map (IsScalarTower.toAlgHom k P.Ring R) (AlgHom.id k R)).toRingHom
+
+@[simp]
+lemma extensionTensorRight_tmul (a b : P.Ring) :
+    extensionTensorRight P (a ⊗ₜ[k] b) = a ⊗ₜ[k] algebraMap P.Ring R b :=
+  rfl
+
+@[simp]
+lemma extensionTensorLeft_tmul (a : P.Ring) (r : R) :
+    extensionTensorLeft P (a ⊗ₜ[k] r) = algebraMap P.Ring R a ⊗ₜ[k] r :=
+  rfl
+
+lemma extensionTensorLeft_comp_extensionTensorRight :
+    (extensionTensorLeft P).comp (extensionTensorRight P) = extensionTensorMap P := by
+  refine RingHom.ext fun x ↦ ?_
+  induction x using TensorProduct.inductionOn with
+  | tmul a b => simp
+  | add x y hx hy => rw [map_add, map_add, hx, hy]
+
+lemma extensionTensorRight_surjective : Function.Surjective (extensionTensorRight P) :=
+  TensorProduct.map_surjective Function.surjective_id P.algebraMap_surjective
+
+/-- The ring `R` as a module over `A ⊗[k] R`, for an extension `A → R`: `A` acts through
+`A → R` and `R` by multiplication. -/
+def extensionModule : ModuleCat.{u} (P.Ring ⊗[k] R) :=
+  (restrictScalars.{u, u, u} (extensionTensorLeft P)).obj (diagonalModule k R)
+
+/-- The homomorphism `A → R` of an extension, as a morphism of `A ⊗[k] A`-modules from the
+diagonal bimodule `A` to `R`. -/
+def diagonalModuleToExtensionModule :
+    diagonalModule k P.Ring ⟶
+      (restrictScalars.{u, u, u} (extensionTensorRight P)).obj (extensionModule P) :=
+  diagonalModuleMap P ≫ (restrictScalarsComp'App (extensionTensorRight P) (extensionTensorLeft P)
+    (extensionTensorMap P) (extensionTensorLeft_comp_extensionTensorRight P).symm
+    (diagonalModule k R)).hom
+
+/-- The morphism `(A ⊗[k] R) ⊗[A ⊗[k] A] A ⟶ R` of `A ⊗[k] R`-modules, `x ⊗ a ↦ x • a`; it is an
+isomorphism. -/
+def extendScalarsDiagonalModuleToExtensionModule :
+    (extendScalars.{u, u, u} (extensionTensorRight P)).obj (diagonalModule k P.Ring) ⟶
+      extensionModule P :=
+  ((extendRestrictScalarsAdj.{u, u, u} (extensionTensorRight P)).homEquiv _ _).symm
+    (diagonalModuleToExtensionModule P)
+
+instance instIsIsoExtendScalarsDiagonalModuleToExtensionModule :
+    IsIso (extendScalarsDiagonalModuleToExtensionModule P) := by
+  refine ExtendScalars.isIso_homEquiv_symm_of_surjective _ (extensionTensorRight_surjective P)
+    (diagonalModuleToExtensionModule P) (fun m ↦ ?_) fun a ha ↦ ?_
+  · obtain ⟨a, ha⟩ := P.algebraMap_surjective (diagonalModuleEquiv k R m)
+    exact ⟨(diagonalModuleEquiv k P.Ring).symm a,
+      (diagonalModuleEquiv k R).symm_apply_eq.2 ha⟩
+  · have h : algebraMap P.Ring R (diagonalModuleEquiv k P.Ring a) = 0 :=
+      (diagonalModuleEquiv k R).symm.injective (ha.trans (map_zero _).symm)
+    refine ⟨1 ⊗ₜ[k] diagonalModuleEquiv k P.Ring a, (diagonalModuleEquiv k P.Ring).symm 1, ?_, ?_⟩
+    · rw [extensionTensorRight_tmul, h, TensorProduct.tmul_zero]
+    · apply (diagonalModuleEquiv k P.Ring).injective
+      simp
+
+variable [Module.Projective k P.Ring]
+
+/-- The two-sided bar resolution of `A` tensored over its right `A`-action with `R`: a
+resolution of `R` by projective `A ⊗[k] R`-modules, with
+$A \otimes_k A^{\otimes_k n} \otimes_k R$ in degree `n`.  It is a resolution because the
+contracting homotopy of the bar resolution is linear for the right action
+(`ModuleCat.quasiIso_extendScalars_map_barResolutionAugmentation`). -/
+def extensionBarResolution : ProjectiveResolution (extensionModule P) where
+  complex := ((extendScalars.{u, u, u} (extensionTensorRight P)).mapHomologicalComplex _).obj
+    (diagonalBarResolution k P.Ring).complex
+  projective n := inferInstanceAs (Projective ((extendScalars.{u, u, u}
+    (extensionTensorRight P)).obj ((diagonalBarResolution k P.Ring).complex.X n)))
+  π := ((extendScalars.{u, u, u} (extensionTensorRight P)).mapHomologicalComplex _).map
+      (diagonalBarResolution k P.Ring).π ≫
+    (HomologicalComplex.singleMapHomologicalComplex
+      (extendScalars.{u, u, u} (extensionTensorRight P)) (ComplexShape.down ℕ) 0).hom.app _ ≫
+    (ChainComplex.single₀ _).map (extendScalarsDiagonalModuleToExtensionModule P)
+  quasiIso := by
+    have := quasiIso_extendScalars_map_barResolutionAugmentation
+      (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := P.Ring)).toRingHom
+      (IsScalarTower.toAlgHom k P.Ring R).toRingHom (extensionTensorRight P)
+      (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring) (B := R)).toRingHom
+      (CommRingCat.isPushout_includeRight_map k P.Ring (IsScalarTower.toAlgHom k P.Ring R))
+      (diagonalModule k P.Ring)
+    exact (quasiIso_iff_comp_right _ _).2 this
+
+end FourierMukai.CompleteIntersection

@@ -789,7 +789,9 @@ open RelativeFM.Spaces.Reflexive in
 #print axioms RelativeFM.Spaces.Kernels.transformOverMap
 #print axioms RelativeFM.Spaces.Kernels.transformOverMap_comp
 #print axioms RelativeFM.Spaces.Kernels.IsInducedByKernelMorphism
+#print axioms RelativeFM.Spaces.spanTransformIsoComp
 #print axioms RelativeFM.Spaces.Kernels.spanTransform_commShift
+#print axioms RelativeFM.Spaces.Kernels.spanTransformIsoComp_hom_commShift
 #print axioms RelativeFM.Spaces.Kernels.transformOver_commShift
 #print axioms RelativeFM.Spaces.Kernels.spanTransformMap_commShift
 #print axioms RelativeFM.Spaces.Kernels.transformOverMap_commShift
@@ -833,12 +835,8 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.LP26.UniverseDescent.isCompactAb_of_max
 #print axioms RelativeFM.Spaces.LP26.UniverseDescent.coprod_le
 #print axioms RelativeFM.Spaces.LP26.UniverseDescent.satisfiesPaperWA_of_max
-#print axioms RelativeFM.Spaces.LP26.satisfiesPaperWA_dqcZ_of_dqcSupported
-#print axioms RelativeFM.Spaces.LP26.satisfiesPaperWA_dqcZ_of_paperM2
 #print axioms RelativeFM.Spaces.LP26.exists_fg_eq_zeroLocusPoints
-#print axioms RelativeFM.Spaces.LP26.satisfiesWA_space
 #print axioms RelativeFM.Spaces.LP26.isOpenImmersion_of_isIso'
-#print axioms RelativeFM.Spaces.LP26.satisfiesWA_of_iso
 #print axioms RelativeFM.Spaces.LP26.satisfiesWA_of_qcqs
 #print axioms RelativeFM.Spaces.LP26.satisfiesPaperWA_dqc_of_qcqs
 #print axioms RelativeFM.Spaces.LP26.satisfiesWA_of_qcqs_nonVacuity
@@ -1306,6 +1304,20 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms RelativeFM.Spaces.Openness.AreFourierMukaiPartners.symm
 #print axioms RelativeFM.Spaces.Openness.AreFourierMukaiPartners.trans
 #print axioms RelativeFM.Spaces.Openness.equivalence_areFourierMukaiPartners
+-- Lan26g Remark 4.5, Lemmas 4.6 and 4.7 (`FourierMukai/AlgebraicSpace/Coherent/`)
+#print axioms AlgebraicGeometry.Space.exists_eq_top_of_forall_le_imp_eq_top_of_monotone
+#print axioms AlgebraicGeometry.Space.exists_eq_top_of_forall_le_imp_eq_top_of_directed
+#print axioms AlgebraicGeometry.Space.exists_finiteTypeQuasicoherentSubobject_epi_comp
+#print axioms RelativeFM.Spaces.isSerreClass_cohInQcoh
+#print axioms RelativeFM.Spaces.exists_cohInQcoh_epi_comp
+#print axioms RelativeFM.Spaces.cohToQcohDerivedMinus
+#print axioms RelativeFM.Spaces.essImage_cohDerivedMinusInclusion
+#print axioms RelativeFM.Spaces.isEquivalence_cohToQcohDerivedMinus
+#print axioms RelativeFM.Spaces.cohDerivedMinus
+#print axioms RelativeFM.Spaces.cohDerivedBounded
+#print axioms RelativeFM.Spaces.isEquivalence_cohDerivedMinus
+#print axioms RelativeFM.Spaces.isEquivalence_cohDerivedBounded
+#print axioms RelativeFM.Spaces.isEquivalence_cohDerivedBoundedToDbCoh
 -- AxiomMath, the derived tensor product of Stacks 06YU over ringed sites and of complexes:
 -- the compatibility of the canonical map with the shifts, the uniqueness of the datum
 -- (with shifts and associator)
@@ -1320,13 +1332,56 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms CochainComplex.DerivedTensor.comparisonCommShift_canonicalDerivedTensorProduct
 #print axioms CochainComplex.DerivedTensor.DerivedTensorProduct.tensorIso_hom_app_app_comp_derivedAssociatorIso
 #print axioms CochainComplex.DerivedTensor.DerivedTensorProduct.tensorIso_hom_commShift₂Int
--- Regularity and perfectness, [GL26b] Example 2.1 (`FourierMukai/Perfectness/Regular.lean`,
--- `FourierMukai/Perfectness/AffineGenerator.lean`)
-#print axioms RelativeFM.Spaces.Perfectness.perf_le_triangEnvelope_structureObj
-#print axioms RelativeFM.Spaces.Perfectness.triangEnvelope_structureObj_eq_perf
-#print axioms RelativeFM.Spaces.Perfectness.isRegularRing_of_isRegularSpace
-#print axioms RelativeFM.Spaces.Perfectness.isPerfect_chartSections
-#print axioms RelativeFM.Spaces.Perfectness.perf_pull_of_isPerfect_chartSections
-#print axioms RelativeFM.Spaces.Perfectness.dbCoh_le_perf_of_isRegularSpace
-#print axioms RelativeFM.Spaces.Perfectness.triangEnvelope_structureObj_eq_dbCoh
-#print axioms RelativeFM.Spaces.Perfectness.triangEnvelope_structureObj_eq_dbCoh_yonedaSpace
+
+-- Invertible objects on the model of the small étale site
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Spaces/InvertibleDerived.lean`)
+#print axioms AlgebraicGeometry.Space.modelDerivedEquivalenceTensorIso
+#print axioms AlgebraicGeometry.Space.modelDerivedEquivalenceUnitIso
+#print axioms AlgebraicGeometry.Space.isInvertible_iff_isInvertibleObject_model
+
+-- [GL26b, Lemma 3.1]: invertible objects and étale presentations
+-- (`FourierMukai/AlgebraicSpace/Invertible.lean`, `FourierMukai/ForStacks/`)
+#print axioms CategoryTheory.Functor.nonempty_mapDerivedCategory_iso_singleFunctor_of_comp
+#print axioms CategoryTheory.Functor.nonempty_mapDerivedCategory_iso_singleFunctor_of_comp_equivalence
+#print axioms CategoryTheory.Functor.exists_mapDerivedCategory_iso_singleFunctor_iff_of_comp_equivalence
+#print axioms Stacks.SheafOfModules.Picard.isInvertible_functor_obj_iff
+#print axioms AlgebraicGeometry.Space.isInvertibleModule_chartModuleSliceEquiv_iff
+#print axioms AlgebraicGeometry.Space.isInvertibleModuleOver_modelSliceModulesEquiv_iff
+#print axioms AlgebraicGeometry.Space.isInvertibleModuleShiftOnChart_iff_over
+#print axioms AlgebraicGeometry.Space.isInvertibleModuleShiftOnChart_iff
+#print axioms AlgebraicGeometry.Space.IsInvertibleModuleShiftOnChart.of_hom
+#print axioms AlgebraicGeometry.Space.isInvertible_iff_invertibleModuleShiftSieve_mem
+#print axioms AlgebraicGeometry.Space.SmallEtale.generate_singleton_mem_topology
+#print axioms AlgebraicGeometry.Space.representedChartDerivedRestrictionPostcompIso
+#print axioms AlgebraicGeometry.Space.IsInvertibleModuleShiftOnChart.smallEtalePostcomp
+#print axioms AlgebraicGeometry.Space.invertibleModuleShiftSieve_smallEtalePostcomp_mem
+#print axioms RelativeFM.Spaces.isInvertible_pull
+#print axioms RelativeFM.Spaces.isInvertible_of_isInvertible_pull
+#print axioms RelativeFM.Spaces.exists_isFinitePresentation_isEtale_isSurjective_chart
+#print axioms RelativeFM.Spaces.isInvertible_iff_exists_isInvertible_pull
+#print axioms RelativeFM.Spaces.isInvertible_structureObj
+#print axioms RelativeFM.Spaces.isInvertible_iff_exists_isInvertible_pull_nonVacuity
+
+-- The linear structure on `D(X)` over a ring (`FourierMukai/AlgebraicSpace/Linear.lean`,
+-- `FourierMukai/IntegralTransform/Linear.lean`)
+#print axioms Stacks.SheafOfModules.linear_sheafTensor_flip_obj
+#print axioms Stacks.SheafOfModules.DerivedTensorProduct.linear_tensor_flip_obj
+#print axioms AlgebraicGeometry.Space.modulesLinearOver_eq_modulesLinear
+#print axioms RelativeFM.Spaces.linear_pull
+#print axioms RelativeFM.Spaces.linear_push
+#print axioms RelativeFM.Spaces.linear_tensor_flip_obj
+#print axioms RelativeFM.Spaces.linear_spanTransform
+#print axioms RelativeFM.Spaces.linear_transformOver
+-- `D^b_coh` of a scheme and of the space it represents
+-- (`FourierMukai/AlgebraicSpace/BoundedCoherentScheme.lean`)
+#print axioms RelativeFM.Spaces.dbCoh_schemeAssociated_obj_iff
+#print axioms RelativeFM.Spaces.isEquivalence_boundedCoherentAssociated
+#print axioms RelativeFM.Spaces.isEquivalenceOn_schemeAssociated
+#print axioms RelativeFM.Spaces.isTriangulated_boundedCoherentAssociated
+#print axioms RelativeFM.Spaces.linear_schemeAssociated
+#print axioms RelativeFM.Spaces.linear_boundedCoherentAssociated
+-- Transforms between spaces represented by schemes
+-- (`FourierMukai/IntegralTransform/SchemeTransform.lean`)
+#print axioms RelativeFM.Spaces.Kernels.isTriangulated_spanTransform
+#print axioms RelativeFM.Spaces.exists_linear_equivalence_boundedCoherentDerived
+#print axioms RelativeFM.Spaces.isEquivalenceOn_transformOver_diagKernel

@@ -15,7 +15,7 @@ diagonal `Δ : Y → Y ×_S Y`,
 
 `Φ_{RΔ_* 𝒪_Y} ≅ id_{D_qc(Y)}`.
 
-## Proof (the paper's)
+## Proof
 
 With `p₁, p₂ : Y ×_S Y ⟶ Y` the projections,
 `Φ_{RΔ_*𝒪_Y}(E) = Rp₂_*(Lp₁^*E ⊗^L RΔ_*𝒪_Y) ≅ Rp₂_*RΔ_*(LΔ^*Lp₁^*E ⊗^L 𝒪_Y)` (projection formula,
@@ -165,7 +165,7 @@ def diagStep₃ :
     (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerLeft _ (diagPushIso f) ≪≫ Functor.rightUnitor _ ≪≫ diagPullIso f
 
-/-- **The comparison `Φ_{RΔ_*𝒪_Y} ⟶ 𝟭`** on `D(𝒪_Y)` (GL26's proof of Lemma 2.25). -/
+/-- **The comparison `Φ_{RΔ_*𝒪_Y} ⟶ 𝟭`** on `D(𝒪_Y)` ([GL26, Lemma 2.25]). -/
 def diagTrans : transformOver f f (diagKernel f) ⟶ 𝟭 (D B S hS Y) :=
   (diagStep₁ f).hom ≫ diagStep₂ f ≫ (diagStep₃ f).hom
 

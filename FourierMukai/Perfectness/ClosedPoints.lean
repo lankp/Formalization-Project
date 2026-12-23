@@ -27,9 +27,8 @@ Guisado Villalgordo–Lank (GL26), §3:
 * **Lemma 3.9** (`lem:pullback_is_perfect_iff_closed_pt`): for `X` quasi-compact
   quasi-separated, `p ∈ |X|` and `E ∈ D^b_qc(X)` pseudo-coherent, `Li^*E ∈ D^b_coh(k)` for
   some representative `i` of `p` iff `Lt^*E ∈ D^b_coh(L)` for every representative `t` of every
-  generalization of `p` (`exists_dbCoh_pull_iff_forall_generalization`, by GL26's own argument,
-  steps 1–7 in its
-  docstring);
+  generalization of `p` (`exists_dbCoh_pull_iff_forall_generalization`; the proof is steps 1–7 in
+  its docstring);
 * **Proposition 3.12** (`prop:perfectness`), the closed-point variants ⇒ (1)
   (`prop:perfectness4_some_closed`, `prop:perfectness4_any_closed` ⇒ `prop:perfectness1`):
   `perf_of_fibreBoundedSomeClosed`, `perf_of_fibreBoundedClosed`,
@@ -397,7 +396,7 @@ Then the following are equivalent:
 2. `Lt^*E ∈ D^b_coh(L)` for every representative `t : Spec L ⟶ X` of every generalization `q`
    of `p` (`p ∈ closure {q}`).
 
-Proof (GL26's, steps 1–7):
+Proof (steps 1–7):
 1. an étale presentation `s : U = Spec R ⟶ X` (AxiomMath's
    `exists_specFppfOver_surjective_etale_chart`, `X` quasi-compact) and `u ∈ U` over `p`;
 2. `v ∈ U` over `q` with `v` a generalization of `u` (`exists_chart_generalization`, Stacks

@@ -20,7 +20,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   (`exists_isGE_upperShriek_obj_uniform`: there is `N` with `f^!(D^{≥ c}) ⊆ D^{≥ c - N}` for every
   `c`).
 
-## Proof (GL26's)
+## Proof
 
 `p^×(D^{≥ c}_qc) ⊆ D^{≥ c - N}` for one `N` (Stacks 0E56; `QuasiPerfect.upperTimes_isGE`, from
 08FA (2) and the truncations of 06UQ), and `Lj^*` is exact for the open immersion `j`: `j` is

@@ -259,7 +259,7 @@ theorem isIso_alphaQc_betaQc_and_mateEquiv_eq (h₂ : ∀ E : D B S hS C.Y₁₂
   ⟨isIso_alphaQc hC hK h₂, isIso_betaQc hC hK h₁ hp,
     mateEquiv_alphaQc_eq_betaQc hC hK⟩
 
-/-- **Lemma 10.2**, in the form its proof in GL26 verifies (condition (2) of Lemma 7.4,
+/-- **Lemma 10.2**, in the form of a morphism of adjoints (condition (2) of Lemma 7.4,
 `lem:morph_adj`): the square
 `Φ_{L(t')^*K}(ξ¹) ∘ α^K R(t₁)_* = ξ²Φ_{L(t')^*K} ∘ L t₂^*(β^K)` of natural transformations
 `L t₂^* Φ_K R(t₁)_* ⟶ Φ_{L(t')^*K}` on `D_qc` commutes, `ξ^i` the counit of

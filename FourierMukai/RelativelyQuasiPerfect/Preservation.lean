@@ -32,7 +32,7 @@ quasi-compact quasi-separated spaces, `E ∈ D_qc(Y)` is `f`-quasi-perfect as so
 the proof below; used again for GL26 Proposition 12.8,
 `FourierMukai/Openness/Locus/RelativelyPerfect.lean`).
 
-## Proof (GL26's)
+## Proof
 
 (1) ⇒ (2): `Lp₁^*` preserves perfect objects, and `Φ_E(A) = Rp₂_*(Lp₁^*A ⊗^L E)`.
 
@@ -186,11 +186,11 @@ section Generator
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
-/-- **Quasi-perfectness is tested on one compact generator** (the argument of GL26
-Proposition 5.6, `prop:preservation_of_perfect`, and of the proof of Proposition 12.8,
-`prop:relatively_perfect_locus`): let `f : Y ⟶ X` be a quasi-compact quasi-separated morphism of
-quasi-compact quasi-separated algebraic spaces, `E ∈ D_qc(Y)` and `G` a compact generator of
-`D_qc(Y)`.  If `Rf_*(E ⊗^L G)` is perfect, then `E` is `f`-quasi-perfect.
+/-- **Quasi-perfectness is tested on one compact generator** (for GL26 Proposition 5.6,
+`prop:preservation_of_perfect`, and Proposition 12.8, `prop:relatively_perfect_locus`): let
+`f : Y ⟶ X` be a quasi-compact quasi-separated morphism of quasi-compact quasi-separated algebraic
+spaces, `E ∈ D_qc(Y)` and `G` a compact generator of `D_qc(Y)`.  If `Rf_*(E ⊗^L G)` is perfect, then
+`E` is `f`-quasi-perfect.
 
 The objects `Q` with `Rf_*(E ⊗^L Q)` perfect form a thick subcategory (`pushTensorPerfZ`)
 containing `G`, whose thick envelope is `Perf(Y)` (GL26 Lemma A.9: Stacks 0GFD with 0AED). -/

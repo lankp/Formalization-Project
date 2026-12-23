@@ -58,7 +58,7 @@ Noetherian, Stacks 08IK identifies the pseudo-coherent objects of `D_qc(X)` with
   standard `t`-structure `standardTStructure X T`
   (`FourierMukai/WeakApproximability/AlgebraicSpace/StandardTStructure.lean`), and the statement
   holds **without** the W.A. hypothesis.  LP26's statement (under standard W.A., for any
-  `t`-structure of the preferred class; the paper's first proof step) is proved in
+  `t`-structure of the preferred class) is proved in
   `FourierMukai/WeakApproximability/AlgebraicSpace/Coherence.lean`:
   `minusC_iff_isPseudoCoherent_of_inPreferredClass` and
   `minusC_boundedC_iff_coherent_of_inPreferredClass`, from `inPreferredClass_standardTStructure`
@@ -191,7 +191,7 @@ theorem isPseudoCoherentFrom_of_le {X : AlgebraicSpaces B S hS}
 /-! ### The quasi-compact complement -/
 
 /-- **The open immersion with image `|X| ∖ T` is quasi-compact** when `X` is quasi-separated and
-`|X| ∖ T` is compact (LP26's appeal to Stacks 073B in the proof of Lemma 5.9): the open subspace
+`|X| ∖ T` is compact (Stacks 073B; used for Lemma 5.9): the open subspace
 is quasi-compact (Stacks 06RV, 03IR, 03E4), and a morphism from a quasi-compact space into a
 quasi-separated one is quasi-compact (073B (1)). -/
 theorem isQuasiCompact_ι_compl

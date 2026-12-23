@@ -25,8 +25,8 @@ quasi-compact quasi-separated algebraic spaces and `P_i` a compact generator of 
 * `perf_boxObj_and_isCompactObject`: `G` is perfect, lies in `D_qc(W)` (`W = Y₁ ×_{S'} Y₂`) and is a
   compact object of `D_qc(W)`; `W` is quasi-compact and quasi-separated (`pullback_isQcqs`).
   Unconditional (AxiomMath inputs only).
-* `isCompactGeneratorQc_boxObj_of_conservative`: **GL26's proof, the cover argument, over algebraic
-  spaces**, for an arbitrary étale surjection `s : U ⟶ Y₁` from a quasi-compact quasi-separated `U`:
+* `isCompactGeneratorQc_boxObj_of_conservative`: **the cover argument, over algebraic spaces**, for
+  an arbitrary étale surjection `s : U ⟶ Y₁` from a quasi-compact quasi-separated `U`:
   if `Rh₂_*` is conservative on `D_qc(U ×_{S'} Y₂)` (`h₂ : U ×_{S'} Y₂ ⟶ Y₂` the projection), then
   `G` is a compact generator of `D_qc(W)`.  The zero-detection half is `isZero_of_orthogonal_box`.
 * `isCompactGeneratorQc_boxObj_of_factorization`: the same when `s ≫ f₁ = j ≫ p` with `j` a
@@ -345,7 +345,7 @@ theorem subsingleton_hom_coverMap {P₁ : D B S hS Y₁} {P₂ : D B S hS Y₂}
   exact subsingleton_hom_of_isZero_push_sheafHom (pullback.fst (s ≫ f₁) f₂) _ _
     (h₂.of_iso ((push _).mapIso eM).symm) m
 
-/-- **Lemma 5.4** (`lem:neeman2023cor5_10`), **zero detection, GL26's cover argument**: let
+/-- **Lemma 5.4** (`lem:neeman2023cor5_10`), **zero detection by a cover**: let
 `P₁` generate `D_qc(Y₁)` and `P₂` generate `D_qc(Y₂)`, `P₂` perfect, let `s : U ⟶ Y₁` be étale
 and surjective, and suppose that `g₁ : Y₁ ×_T Y₂ ⟶ Y₁` and `h₂ : U ×_T Y₂ ⟶ Y₂` are quasi-compact
 and quasi-separated and that `Rh₂_*` is conservative on `D_qc(U ×_T Y₂)`.  Then every
@@ -390,8 +390,8 @@ section Main
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
-/-- **Lemma 5.4** (`lem:neeman2023cor5_10`), **GL26's proof with the conservativity of `Rh₂_*`
-as hypothesis**: let `f_i : Y_i ⟶ T` with `Y₁`, `Y₂` quasi-compact quasi-separated and `T`
+/-- **Lemma 5.4** (`lem:neeman2023cor5_10`), **with the conservativity of `Rh₂_*` as hypothesis**:
+let `f_i : Y_i ⟶ T` with `Y₁`, `Y₂` quasi-compact quasi-separated and `T`
 quasi-separated, `P_i` a compact generator of `D_qc(Y_i)`, and `s : U ⟶ Y₁` an étale surjection
 from a quasi-compact quasi-separated `U` such that `Rh₂_*` is conservative on `D_qc(U ×_T Y₂)`,
 `h₂ : U ×_T Y₂ ⟶ Y₂` the projection.  Then `Lg₁^*P₁ ⊗^L Lg₂^*P₂` is a compact generator of
@@ -471,7 +471,7 @@ theorem isCompactGeneratorQc_boxObj_of_isAffineHom {T Y₁ Y₂ : AlgebraicSpace
 factorization `s ≫ f₁ = j ≫ p` of `U ⟶ T` into a quasi-compact open immersion `j` and an affine
 morphism `p`. Then `h₂ = j' ≫ p'` is the base change of that factorization, and `Rh₂_*` is
 conservative by `Conservative.isZero_of_isZero_push_of_factorization` (Lemma 3.2 for a factorized
-morphism). In GL26's proof `U ⟶ T` is quasi-affine (Stacks 082J, 03WN), and such a factorization is
+morphism). For Lemma 5.4 `U ⟶ T` is quasi-affine (Stacks 082J, 03WN), and such a factorization is
 Stacks 081X, 086S (`isCompactGeneratorQc_boxObj`). -/
 theorem isCompactGeneratorQc_boxObj_of_factorization {T Y₁ Y₂ U P : AlgebraicSpaces B S hS} (f₁ : Y₁
     ⟶ T)

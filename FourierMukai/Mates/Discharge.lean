@@ -120,7 +120,7 @@ theorem isIso_theta_of_torIndep_unconditional (sq : IsPullback q'.hom p'.hom p.h
 /-- **Lemma 7.19** (`lem:etale_presen_bc`), unconditional: for a
 fibered square of quasi-compact quasi-separated algebraic spaces with `q` étale, the `^*`-`_*`
 base change map `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` of functors `D_qc(X) ⥤ D_qc(Z')` is an
-isomorphism.  GL26's proof: `q` is étale, hence flat (AxiomMath's `isFlat_of_isEtale`), so the
+isomorphism.  Proof: `q` is étale, hence flat (AxiomMath's `isFlat_of_isEtale`), so the
 fibered square is tor-independent by Lemma 6.10 (`lem:fm_cube_locally_finite_tor_dimension`,
 first claim, `torIndependent_of_isFlat_or_isFlat`), and `θ_□` is an isomorphism by Stacks 08IR
 (`isIso_theta_of_torIndep_unconditional`). -/

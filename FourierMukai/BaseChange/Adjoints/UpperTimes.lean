@@ -42,9 +42,8 @@ with `f` proper, finitely presented and flat, the base change morphism (Stacks 0
 
 ## What is proved
 
-`isIso_upperTimesBeta_app_of_etaleChartBaseChange`: Lemma 9.1 **from the two results of the
-literature that GL26's proof quotes**,
-stated as explicit premises about `f` and its base changes:
+`isIso_upperTimesBeta_app_of_etaleChartBaseChange`: Lemma 9.1 **from two results of the
+literature**, stated as explicit premises about `f` and its base changes:
 
 * `EtaleChartBaseChange f` (GL26 **Lemma 2.23**, `lem:neeman188`, second part, case (1), in the
   form used): for every base change `f_T : Y_T ⟶ T` of `f` to a Noetherian space `T` and every

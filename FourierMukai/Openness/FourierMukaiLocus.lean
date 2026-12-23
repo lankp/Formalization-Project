@@ -39,7 +39,7 @@ perfect over each `Y_i`.
   Statements.FMLociIsOpenAndBaseChangeStatement`, from the statements of Theorem 12.9,
   Theorem 12.3 and Corollary 12.4.
 
-## Proof (GL26's)
+## Proof
 
 `U = U₁ ∩ U₂`, the relatively perfect loci of Proposition 12.8
 (`Locus.isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd`), is
@@ -113,8 +113,8 @@ variable
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
 include hZ hpush in
-/-- **At a point of `FM(E)` the fibre kernel is relatively perfect over both factors** (GL26's
-proof of Theorem 12.9, `thm:fm_locus_weak_approx`: "by Remark 2.7 we have `E_p` is relatively
+/-- **At a point of `FM(E)` the fibre kernel is relatively perfect over both factors** (used for
+Theorem 12.9, `thm:fm_locus_weak_approx`: "by Remark 2.7 we have `E_p` is relatively
 perfect over each `Y_i^p`"): for `f_i` proper, `E ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and
 `x : Spec k ⟶ S'`, if the fibre transform of `E` at `x` is an equivalence on `D_qc`, then
 `L(x')^*E` is relatively perfect over each `Y_i ×_{S'} Spec k`. -/
@@ -146,8 +146,8 @@ theorem isFlatHom_cubeMap {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (ht : IsFl
     (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t).flip ht)
 
 include h67 hpush in
-/-- **The open neighbourhood of `FM(E)` on which `E` is relatively perfect** (GL26's proof of
-Theorem 12.9, `thm:fm_locus_weak_approx`): let `f_i : Y_i ⟶ S'` be proper flat with `S'` Noetherian
+/-- **The open neighbourhood of `FM(E)` on which `E` is relatively perfect** (used for Theorem 12.9,
+`thm:fm_locus_weak_approx`): let `f_i : Y_i ⟶ S'` be proper flat with `S'` Noetherian
 and `E ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  There is an open `U ⊆ |S'|` with `FM(E) ⊆ U` such that, for the
 open subspace `j : U ⟶ S'`, `L(j')^*E` is relatively perfect over each `Y_i ×_{S'} U`.
 `U = U₁ ∩ U₂` (Proposition 12.8); Remark 2.7 (`isRelPerfOver_of_isEquivalenceOn_dqc`); Theorem 6.16,
@@ -317,7 +317,7 @@ end Statement
 statements of Theorem 12.9 (`h129`), Theorem 12.3 (`h123`) and Corollary 12.4 (`h124`): for proper
 flat morphisms `f_i : Y_i ⟶ S'` of Noetherian algebraic spaces and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`,
 `FM(K)` is open in `|S'|` and commutes with arbitrary base change; if `K` is relatively perfect
-over each `Y_i`, the same holds for `fm(K)`.  GL26's proof. -/
+over each `Y_i`, the same holds for `fm(K)`. -/
 theorem isOpen_FMLocus_fmLocus_and_preimage_eq_of_isOpen_of_preimage_eq (h129 :
     FMLocusIsOpenAndBaseChangeStatement B S hS)
     (h123 : FMLociIsOpenStatement B S hS) (h124 : FMLociBaseChangeStatement B S hS) :

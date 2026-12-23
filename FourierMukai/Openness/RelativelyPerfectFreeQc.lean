@@ -25,7 +25,7 @@ any of `D_qc`, `D^-_coh`, `D^b_coh` or `Perf`, then `K` is relatively perfect ov
   `Φ_K : D_qc(Y₁) ⟶ D_qc(Y₂)` is an equivalence, then `K` is relatively perfect over each `Y_i`.  A
   lemma of the `FourierMukaiSpaces` closure, used in the proof of Theorem 12.9
   (`thm:fm_locus_weak_approx`, `FourierMukai/Openness/FourierMukaiLocus.lean`), whose premises do
-  not include Remark 2.6.  Remark 2.7 itself, with GL26's proof through Remark 2.6, is
+  not include Remark 2.6.  Remark 2.7 itself, through Remark 2.6, is
   `Equivalences.isRelPerfOver_of_isEquivalenceOn`.
 
 ## Proof
@@ -98,8 +98,8 @@ include hpush in
 `Φ_K` is an equivalence `D_qc(Y₁) ⟶ D_qc(Y₂)`, then `K` is relatively perfect over each `Y_i`.
 
 From Corollary 1.4 (`Dbcoh.isRelativelyPerfect_iff_transformOver_preserves`) and Lemma 6.1
-(`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`) (module docstring).  Remark 2.7 with GL26's proof
-is `Equivalences.isRelPerfOver_of_isEquivalenceOn`. -/
+(`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`) (module docstring).  Remark 2.7 is
+`Equivalences.isRelPerfOver_of_isEquivalenceOn`. -/
 theorem isRelPerfOver_of_isEquivalenceOn_dqc (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {K : D B S hS (pullback f₁ f₂)} (hK : DminusCoh _ K)
     (hKe : IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K)) :

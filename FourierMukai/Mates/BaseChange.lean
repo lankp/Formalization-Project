@@ -176,7 +176,7 @@ theorem isIso_theta_of_torIndep
 quasi-compact quasi-separated algebraic spaces with `q` étale, the `^*`-`_*` base change map
 `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` of functors `D_qc(X) ⥤ D_qc(Z')` is an isomorphism.
 
-GL26's proof: `q` étale is flat (AxiomMath's `isFlat_of_isEtale`), so the fibered square is
+Proof: `q` étale is flat (AxiomMath's `isFlat_of_isEtale`), so the fibered square is
 tor-independent by Lemma 6.10 (`lem:fm_cube_locally_finite_tor_dimension`, first claim: a fibered
 square with a flat leg; AxiomMath's `torIndependent_of_isFlat_left` and the symmetry of Tor
 independence), and `θ_□` is invertible by Stacks 08IR.  The same holds for `q` flat
@@ -239,8 +239,8 @@ maps: the `^*`-`^×` base change map `β_rect : L(g' ≫ g)^* f^× ⟶ (f'')^× 
 rectangle is, under `L(g' ≫ g)^* ≅ L(g')^* Lg^*` and `L(h' ≫ h)^* ≅ L(h')^* Lh^*`, the composite
 `(β_l Lh^*) ∘ (L(g')^* β_r)` (GL26 `eq:upper_star_upper_cross_hor_paste`).  The hypotheses hold for
 fibered Tor independent squares (`isPullback_and_torIndep_and_beta_vert_comp`).  This is also
-**Remark 7.22 (1)** (`rem:hor_pasting_beta1`): the compatibility of Stacks 0E5F, proved here by the
-mates of the paper's first proof.
+**Remark 7.22 (1)** (`rem:hor_pasting_beta1`): the compatibility of Stacks 0E5F, proved here by
+mates.
 
 Source statement (Remark 7.22 (1)): \Cref{lem:upper_star_upper_cross_pastes_horizontally} is the
 compatibility proven in

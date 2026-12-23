@@ -39,8 +39,7 @@ distinguished square `(U ⊆ X, f : V ⟶ X)` and `Z = |X| ∖ |U|`, the restric
   the case `W = |X|`).
 * `pushFullyFaithful`: `Rj_*` is fully faithful on `D(𝒪_U)` for an open immersion `j`.
 * `isIso_edsAdj_unit_counit_and_tExact`: **GL26 Lemma A.6**, clause (1), for every closed `W ⊆ Z`
-  (LP26's proof of
-  Proposition 5.8 uses `W = T ∩ S`): the unit and counit of the restricted adjunction
+  (for LP26 Proposition 5.8, `W = T ∩ S`): the unit and counit of the restricted adjunction
   `Lf^* ⊣ Rf_*` (`edsAdj`) are invertible and both functors are `t`-exact (Mathlib's
   `Functor.TExact`) for the standard `t`-structures (`standardTStructure`).
   `isBounded_pullZ_iff_and_isBounded_pushZ_edsEtaleMap`
@@ -60,7 +59,7 @@ distinguished square `(U ⊆ X, f : V ⟶ X)` and `Z = |X| ∖ |U|`, the restric
   restricted (`pushZ`, `pullZ`), and `i_*` is the inclusion `inclZ`.
 * A recollement is `RelativeWeakApprox.Recollement` (LP26 Setup 4.1).  Its `D_Z` is the
   `D_{qc,|j|⁻¹ W}(U)` of GL26's diagram and its `D_U` is `D_{qc,W ∩ Z}(X)`: the assignment is that
-  of the proof of LP26 Proposition 5.8 (`i^* = Lj^*`, `i_* = Rj_*`, `i^! = j^!_W`; `j_! = i_*`, `j^*
+  of LP26 Proposition 5.8 (`i^* = Lj^*`, `i_* = Rj_*`, `i^! = j^!_W`; `j_! = i_*`, `j^*
   = i^!`, `j_* = i^*`).
 * "Compactly generated" and "preserves small coproducts" are for `Type u`-indexed direct sums,
   the sums of AxiomMath's model of `D(𝒪_X)` (morphisms in `Type (u + 1)`).
@@ -753,7 +752,7 @@ recollement
 whose middle functors are `Rj_*` and the natural inclusion `i_*`, and in which `Lj^*` is the left
 adjoint of `Rj_*` (and `j^!_W`, `i^!`, `i^*` are the remaining adjoints).
 
-Rendering (`RelativeWeakApprox.Recollement`, LP26 Setup 4.1, with the roles of LP26's proof of
+Rendering (`RelativeWeakApprox.Recollement`, LP26 Setup 4.1, with the roles of LP26
 Proposition 5.8): `D_Z := D_{qc,|j|⁻¹ W}(U)` with `i^* = Lj^*`, `i_* = Rj_*`, `i^! = j^!_W`;
 `D_U := D_{qc,W ∖ |U|}(X)` with `j_! = ` the inclusion, `j^* = i^!`, `j_* = i^*` of GL26's
 diagram.  The statement records that `R.iLower` restricts `Rj_*`, `R.iStar` restricts `Lj^*` and

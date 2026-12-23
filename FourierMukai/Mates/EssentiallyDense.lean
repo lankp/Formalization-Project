@@ -13,11 +13,11 @@ import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartBaseChange
 /-!
 # Lank 2026c, Proposition 1.4: `Ls^*` is essentially dense for `s` separated étale
 
-**Lank 2026c, Proposition 1.4**, as used in the proof of GL26 **Lemma 7.20**
-(`lem:characterize_tor-independence`), (1) ⟹ (3): for a separated étale morphism `s : Y ⟶ X` of
-quasi-compact quasi-separated algebraic spaces, every `F ∈ D_qc(Y)` is a retract of `Ls^*E` for
-some `E ∈ D_qc(X)`.  It is the step of GL26's proof that
-`torIndep_of_isIso_theta_of_chartData` (`FourierMukai/Mates/EssentiallyDenseCharts.lean`) uses.
+**Lank 2026c, Proposition 1.4**, used for GL26 **Lemma 7.20** (`lem:characterize_tor-independence`),
+(1) ⟹ (3): for a separated étale morphism `s : Y ⟶ X` of quasi-compact quasi-separated algebraic
+spaces, every `F ∈ D_qc(Y)` is a retract of `Ls^*E` for some `E ∈ D_qc(X)`.  It is used by
+`torIndep_of_isIso_theta_of_chartData`
+(`FourierMukai/Mates/EssentiallyDenseCharts.lean`).
 
 ## Results
 

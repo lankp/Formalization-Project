@@ -36,7 +36,7 @@ isomorphism `L f^*(A ⊗ B) ≅ L f^*A ⊗ L f^*B`, natural in both variables.  
 
 ## Inputs
 
-The proofs use exactly the four inputs named in the paper:
+The proofs use four inputs:
 
 * pseudofunctoriality: the data and axioms of `PullPushData`;
 * monoidality of derived pullback: the field `TensorPullPushData.pullTensor`;
@@ -60,12 +60,12 @@ as mates (Lemma-Definition 7.13), the mate of the pasting `α^K` is the pasting 
 ## Rendering
 
 * Six-functor form: the categories and functors are parameters; the hypotheses "Noetherian",
-  "proper", "flat" of Setup 2.20 enter only through the inputs above, which are what the paper's
-  proofs use them for.  The tensor product is an arbitrary bifunctor (no associativity or unit
-  constraints are needed) and monoidality is natural in both variables, as in the paper.
+  "proper", "flat" of Setup 2.20 enter only through the inputs above.  The tensor product is an
+  arbitrary bifunctor (no associativity or unit constraints are needed) and monoidality is natural
+  in both variables, as in the paper.
 * Mathlib composes functors diagrammatically: `Φ_K ⋙ L t₂^*` is the paper's `L t₂^* ∘ Φ_K`.
-* `α^K` and `β^K` are written as pastings (`TwoSquare.hComp`, `TwoSquare.vComp`) of the three
-  isomorphisms of the paper's proofs, in the paper's order.
+* `α^K` and `β^K` are written as pastings (`TwoSquare.hComp`, `TwoSquare.vComp`) of three
+  isomorphisms.
 
 ## Non-vacuity
 
@@ -211,17 +211,17 @@ def FlatBaseChangeRight : Prop := IsIso (P.theta C.sq₂)
 def ProjectionFormula : Prop := ∀ K : P.obj C.Y₁₂, IsIso (P.projMap C.t' K)
 
 /-- The 2-cell `α^K : L t₂^* ∘ Φ_K ⟶ Φ_{L(t')^*K} ∘ L t₁^*` of **Lemma 6.11**
-(`lem:fm_cube_flat_base_change_natural_isomorphism`): the pasting, in the order of the paper's
-proof, of flat base change `θ₂` for `sq₂`, monoidality of `L t'^*`, and the pseudofunctoriality
-isomorphism `λ_{sq₁} : L t'^* L(f'₂)^* ≅ L(g'₂)^* L t₁^*`. -/
+(`lem:fm_cube_flat_base_change_natural_isomorphism`): the pasting of flat base change `θ₂` for
+`sq₂`, monoidality of `L t'^*`, and the pseudofunctoriality isomorphism
+`λ_{sq₁} : L t'^* L(f'₂)^* ≅ L(g'₂)^* L t₁^*`. -/
 def alpha (K : P.obj C.Y₁₂) : C.Φ P K ⋙ P.pull C.t₂ ⟶ P.pull C.t₁ ⋙ C.ΦT P K :=
   TwoSquare.hComp (P.lam C.sq₁).hom
     (TwoSquare.hComp (P.pullTensorRight C.t' K).hom (P.theta C.sq₂))
 
 /-- The 2-cell `β^K : Φ_K ∘ R(t₁)_* ⟶ R(t₂)_* ∘ Φ_{L(t')^*K}` of **Lemma 10.1**
-(`lem:fm_cube_pullback_natural_isomorphism`): the pasting, in the order of the paper's proof,
-of flat base change `θ₁` for `sq₁`, the projection map for `t'`, and the pseudofunctoriality
-isomorphism `ρ_{sq₂} : R(f'₁)_* R t'_* ≅ R(t₂)_* R(g'₁)_*`. -/
+(`lem:fm_cube_pullback_natural_isomorphism`): the pasting of flat base change `θ₁` for `sq₁`, the
+projection map for `t'`, and the pseudofunctoriality isomorphism
+`ρ_{sq₂} : R(f'₁)_* R t'_* ≅ R(t₂)_* R(g'₁)_*`. -/
 def beta (K : P.obj C.Y₁₂) : P.push C.t₁ ⋙ C.Φ P K ⟶ C.ΦT P K ⋙ P.push C.t₂ :=
   TwoSquare.vComp (P.theta C.sq₁)
     (TwoSquare.vComp (P.projMap C.t' K) (P.rho C.sq₂).hom)

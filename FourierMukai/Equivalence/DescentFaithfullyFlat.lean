@@ -449,7 +449,7 @@ set_option synthInstance.maxHeartbeats 400000 in
 /-- **Descent of full faithfulness on `D_qc`** (GL26, proof of Proposition 10.11 (1)): in Setup 2.20
 with `t` quasi-affine and faithfully flat, for `K ∈ D_qc` pseudo-coherent and relatively perfect
 over `Y₂`, if `Φ_{L(t')^*K}` is fully faithful (resp. an equivalence) on `D_qc` so is `Φ_K`.
-GL26's argument: the unit `η'` (resp. counit `ε'`) of `descentAdj'` is invertible, hence so is
+Proof: the unit `η'` (resp. counit `ε'`) of `descentAdj'` is invertible, hence so is
 `Lt₁^*(η_E)` (resp. `Lt₂^*(ε_A)`) by `eq_ff_descent`, hence `η_E` (resp. `ε_A`) since `Lt_i^*`
 reflects isomorphisms (Lemma 2.14, `lem:faithfully_flat_is_conservative`, `t_i` faithfully flat).
 `K` and `L(t')^*K` are quasi-perfect over `Y₂`, `Y₂ ×_{S'} T` by Proposition 6.2

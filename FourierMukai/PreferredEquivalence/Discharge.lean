@@ -65,8 +65,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Lemma A.8** (`lem:etale_nbhd_preferred_class`), unconditional: for an elementary
 distinguished square of quasi-compact quasi-separated algebraic spaces, if `U` and `Y` satisfy
-P.E.C. then so does `X` (`Spaces.AppendixA.pec_of_isElementaryDistinguishedSquare`, the proof of
-GL26, with its inputs
+P.E.C. then so does `X` (`Spaces.AppendixA.pec_of_isElementaryDistinguishedSquare`, with its inputs
 proved). -/
 theorem pec_of_isElementaryDistinguishedSquare_unconditional (hZ : B.Contains (⊤_ Scheme.{u})) {X :
     AlgebraicSpaces B S hS}
@@ -81,8 +80,8 @@ theorem pec_of_isElementaryDistinguishedSquare_unconditional (hZ : B.Contains (�
     hZ hsq hXqc hXqs hUqc hUqs hVqc hVqs hU hV
 
 /-- **Lemma A.9** (`lem:preferred_eq_class`), unconditional: any quasi-compact quasi-separated
-algebraic space satisfies P.E.C. (`Spaces.AppendixA.pec_of_qcqs`, the proof of GL26 by the
-induction principle Stacks 09IT, with its inputs proved). -/
+algebraic space satisfies P.E.C. (`Spaces.AppendixA.pec_of_qcqs`, by the induction principle
+Stacks 09IT, with its inputs proved). -/
 theorem pec_of_qcqs_unconditional (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) : PEC X :=

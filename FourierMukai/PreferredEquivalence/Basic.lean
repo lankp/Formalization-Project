@@ -37,8 +37,7 @@ satisfy P.E.C. then so does `X` (`pec_of_isElementaryDistinguishedSquare`).
 
 ## The proof of Lemma A.8
 
-It is the proof of GL26.  Let `Z = |X| ∖ |U|`, `v : V → X` a quasi-compact open immersion and
-`W = |X| ∖ |V|`.
+Let `Z = |X| ∖ |U|`, `v : V → X` a quasi-compact open immersion and `W = |X| ∖ |V|`.
 
 1. The recollement `D_{qc,|U| ∩ W}(U) → D_{qc,W}(X) → D_{qc,Z ∩ W}(X)` of GL26 Lemma A.4
    (`LP26.exists_recollement_dqcZ_of_isOpenImmersion`).
@@ -258,7 +257,7 @@ attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_et
 variable {X : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   {Uo : Subfunctor X.1} {fV : V ⟶ X.1}
 
-/-- The step of the proof of GL26 **Lemma A.8** (`lem:etale_nbhd_preferred_class`) through the
+/-- The step of GL26 **Lemma A.8** (`lem:etale_nbhd_preferred_class`) through the
 `t`-exact equivalence of GL26 **Lemma A.6** (`lem:etale_nbhd_preferred_class_equivalences`).  Let
 `(U ⊆ X, f : Y ⟶ X)` be an elementary distinguished square with `X` quasi-separated and `Y`
 quasi-compact quasi-separated, and `W ⊆ |X| ∖ |U|` closed.  If the standard `t`-structure on

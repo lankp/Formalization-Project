@@ -29,7 +29,7 @@ definition: tensor/hom, the switch, tensor/hom).  `𝐑𝓗om` is the internal H
 `- ⊗^L K ⊣ 𝐑𝓗om(K, -)` (`tensorQcRightQcHomAdj`); the switch is the symmetry of Stacks 0FPT
 (`braidQc_hom_app`).
 
-## Proof (GL26's)
+## Proof
 
 * `Rf_*(- ⊗^L P)` reflects isomorphisms of `D_qc(Y)` for a compact generator `P`
   (`isIso_of_isIso_pushTensor`: the cone of a morphism whose image is invertible is sent to zero,

@@ -30,7 +30,7 @@ the class of a field-valued point `y` to the class of `t ∘ y`.  A morphism `t 
 algebraic spaces is turned into the representative `ofHom t` by the Yoneda lemma
 (`Representative.hom (ofHom t) = t`, `hom_ofHom`).  The image of the tautological point
 `𝟙 : Spec k ⟶ Spec k` under `|t|` is the class of `t` itself (`ptsMap_tautological`), so
-`t(Spec k) = p` gives `[t] = p`.  This is GL26's proof.
+`t(Spec k) = p` gives `[t] = p`.
 
 ## Rendering
 

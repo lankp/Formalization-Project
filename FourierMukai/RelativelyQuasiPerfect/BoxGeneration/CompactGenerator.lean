@@ -37,7 +37,7 @@ As GL26 Remark 5.5 says, it is a version of [Nee23, Corollary 5.10] for the smal
 
 ## Implementation notes
 
-GL26's proof, from `isCompactGeneratorQc_boxObj_of_conservative`
+The proof, from `isCompactGeneratorQc_boxObj_of_conservative`
 (`FourierMukai/RelativelyQuasiPerfect/BoxGeneration/BoxProduct.lean`):
 
 1. `T` is quasi-compact, so there is an étale surjection `v : V ⟶ T` from an affine `V`

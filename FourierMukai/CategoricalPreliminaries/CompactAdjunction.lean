@@ -25,8 +25,8 @@ universe `w` independent of the Hom universe, `SumUniverse.isCompactAb_leftAdjoi
 
 * `Adjunction.bijective_postcomp_sigmaComparison`: if `A` and `F A` are compact, then
   `Hom(A, ∐ G Yⱼ) → Hom(A, G(∐ Yⱼ))`, postcomposition with the comparison map, is bijective.
-  This is Neeman's computation
-  `Hom(A, ∐ G Yⱼ) ≅ ⊕ Hom(A, G Yⱼ) ≅ ⊕ Hom(F A, Yⱼ) ≅ Hom(F A, ∐ Yⱼ) ≅ Hom(A, G ∐ Yⱼ)`.
+  This is the computation `Hom(A, ∐ G Yⱼ) ≅ ⊕ Hom(A, G Yⱼ) ≅ ⊕ Hom(F A, Yⱼ) ≅ Hom(F A, ∐ Yⱼ) ≅
+  Hom(A, G ∐ Yⱼ)`.
 * `Adjunction.preservesColimitsOfShape_of_detects`: if a class `P` of compact objects with `F(P)`
   compact detects isomorphisms by postcomposition, `G` preserves `Type w`-indexed coproducts.
   No triangulated structure is used.
@@ -135,7 +135,7 @@ variable {C : Type u₁} {D : Type u₂} [Category.{v} C] [Category.{v'} D] [Pre
   [Preadditive D] {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G)
 
 include adj in
-/-- **Neeman's computation** (Neeman 1996, proof of Theorem 5.1): if `A` and `F A` are compact
+/-- **Compactness step of Neeman 1996, Theorem 5.1**: if `A` and `F A` are compact
 against `Type w`-indexed direct sums, then for every family `Y : J → D`, `J : Type w`,
 postcomposition with the comparison map `∐ G Yⱼ ⟶ G(∐ Yⱼ)` is a bijection
 `Hom(A, ∐ G Yⱼ) → Hom(A, G(∐ Yⱼ))`.  Both sides are `⊕ Hom(A, G Yⱼ)`: the source because `A`

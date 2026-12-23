@@ -190,7 +190,7 @@ scheme** (`lem:neeman188`; Neeman, arXiv:1406.7599, Lemma 5.20 (i)): in a cartes
 quasi-affine scheme and `f : W ⟶ Y` perfect, the base change map `Lu^*g^×E ⟶ f^×Lv^*E`
 (Stacks 0E5D) is an isomorphism for every `E ∈ D_qc(Z)`.
 
-Proof (Neeman's, with the open of Lemma 5.14 made quasi-compact): for a compact generator `M` of
+Proof (with a quasi-compact open as in Neeman, Lemma 5.14): for a compact generator `M` of
 `D_qc(X)`, `Lv^*Rg_*M ≅ Rf_*Lu^*M` is perfect (Stacks 08IR, 0E4U), so `v` factors through a
 quasi-compact open `j : V ⟶ Z` with `Lj^*Rg_*M` perfect
 (`exists_isQuasiCompactSpace_lift_isPerfect`;

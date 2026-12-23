@@ -23,6 +23,7 @@ TIERS = [
                 'FourierMukaiTest.AuditSpaces', 'FourierMukaiTest.StatementCheck',
                 'FourierMukaiTest.StatementCheckSpaces']),
     ('full', ['FourierMukaiFull', 'FourierMukaiTest.AuditFull',
+              'FourierMukaiTest.AuditFullLocalAlgebra',
               'FourierMukaiTest.StatementCheckFull']),
 ]
 

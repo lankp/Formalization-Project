@@ -32,8 +32,8 @@ exact functor `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` that preserves coproducts, the fo
 (1) ⇒ (2) ⇒ (3) ⇒ (4) are proved directly: each of `D^-_coh`, `D^b_coh`, `Perf` has a description
 inside `D_qc`, `D^-_coh`, `D^b_coh` preserved by any equivalence (LP26 Lemma 5.9 with Lemma A.9,
 `lem:preferred_eq_class`; Lemma 6.1, `lem:boundedness_via_coaisle`; Stacks 09M8 and 09MB with
-Proposition 3.12, `prop:perfectness`).  (4) ⇒ (1) is GL26's argument (Neeman 1996, Theorem 5.1, and
-Lemma 2.5, `lem:equivalence_or_fully_faithful_via_compacts`).
+Proposition 3.12, `prop:perfectness`).  (4) ⇒ (1) is by Neeman 1996, Theorem 5.1, and Lemma 2.5,
+`lem:equivalence_or_fully_faithful_via_compacts`.
 
 ## Generality
 

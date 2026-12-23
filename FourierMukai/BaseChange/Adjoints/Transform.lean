@@ -27,8 +27,7 @@ is the integral transform `Φ_K` of GL26 Setup 2.20 (`setup:fm_cube_pullback`: `
 ## What is proved
 
 * `transformAdj`: `Φ_K ⊣ R(p₁)_* 𝐑𝓗om(K, p₂^×(-))`, the composite of `L(p₁)^* ⊣ R(p₁)_*`,
-  `- ⊗^L K ⊣ 𝐑𝓗om(K, -)` and `R(p₂)_* ⊣ p₂^×` (the first string of isomorphisms in GL26's proof
-  of Proposition 9.3).  No premise.
+  `- ⊗^L K ⊣ 𝐑𝓗om(K, -)` and `R(p₂)_* ⊣ p₂^×` ([GL26, Proposition 9.3]).  No premise.
 * `transformAdjOfIso`: if the canonical morphism of Proposition 5.12 for `(p₂, K)` at `G = 𝒪`
   is invertible at every `A` (so that `𝐑𝓗om(K, p₂^×𝒪) ⊗^L L(p₂)^*A ≅ 𝐑𝓗om(K, p₂^×A)`,
   `QuasiPerfectRest.qcHomUpperTimesIso`), then, for every `K' ≅ 𝐑𝓗om(K, p₂^×𝒪)`,
@@ -37,8 +36,7 @@ is the integral transform `Φ_K` of GL26 Setup 2.20 (`setup:fm_cube_pullback`: `
   `θ_K` of
   `RelativeDual.lean` is invertible) and Proposition 5.12 for `(g'₁, L(t')^*K)` at `G = 𝒪`
   (`h512`): `Φ_{L(t')^*K} ⊣ (A ↦ R(g'₂)_*(L(t')^*K' ⊗^L L(g'₁)^*A))` with
-  `K' = 𝐑𝓗om(K, (f'₁)^×𝒪_{Y₂})`, the right adjoint being `Φ_{L(t')^*K'}` as displayed in GL26's
-  proof.
+  `K' = 𝐑𝓗om(K, (f'₁)^×𝒪_{Y₂})`, the right adjoint being `Φ_{L(t')^*K'}`.
 * `transformLeftAdjOfIso`, **`transformLeftAdjOfPushTensorAdj`: Lemma 9.5**, from the adjunction of
   Theorem 5.18
   (`thm:adjoint_dqc_for_f-quasi-perfect`) for `(p₁, K)` (`adj518`):

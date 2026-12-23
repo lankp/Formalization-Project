@@ -32,7 +32,7 @@ canonical morphism
 
 **Lemma 9.2**, that `θ_E` is an isomorphism for `E ∈ D^b_coh` `f`-perfect and `g` quasi-affine, is
 `isIso_relativeDualBaseChange` (`RelativeDualizingBaseChange.lean`), from Lemma A.7 and Lemma 5.7,
-by GL26's argument through the duality of Stacks 0GG5 and the compatibilities of `θ_□`, `β_□` with
+by the duality of Stacks 0GG5 and the compatibilities of `θ_□`, `β_□` with
 the cup products and the traces (Stacks 0H9A, 0E5L).  That proof does not use Lemma 9.1.
 
 ## Inputs

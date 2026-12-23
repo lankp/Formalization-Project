@@ -23,7 +23,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   complex on `Y`.  Then `R𝓗om(E, f^× P)` is `f`-quasi-perfect for every `P ∈ Perf(X)`
   (`isQuasiPerfect_sheafHomObj_upperTimes_of_perf`).  Proved, as stated.
 
-## Proof (GL26's)
+## Proof
 
 `f^× P ∈ D^+_qc(Y)` (Stacks 0E56; `P` is bounded below, a perfect object on a quasi-compact space),
 so `R𝓗om(E, f^× P) ∈ D_qc(Y)` (Stacks 0A8A).  For `Q ∈ Perf(Y)`:

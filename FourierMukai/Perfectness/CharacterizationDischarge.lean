@@ -20,7 +20,7 @@ the last claim (descent of perfectness) is `perf_of_perf_pull_of_flat_surjective
 
 ## Implementation notes
 
-### Proof (GL26's)
+### Proof
 
 (1) ⇒ (2) ⇒ (3) ⇒ (4) ⇒ (8) ⇒ (9) ⇒ (1), the steps being
 `Spaces.Perfectness.hasFiniteFlatDimension_of_perf`,

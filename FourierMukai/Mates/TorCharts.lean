@@ -9,11 +9,10 @@ import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceSchemeComparison
 /-!
 # Tor independence of algebraic spaces from one affine chart diagram
 
-GL26 **Lemma 7.20** (`lem:characterize_tor-independence`), (1) ⟹ (3): the last step of GL26's
-proof reduces to "a fibered square of affine schemes" and concludes with Lipman's Lemma 3.10.3.1.
-This file records the passage from rings back to algebraic spaces: Tor independence of
-`p : X ⟶ Z` and `q : Z' ⟶ Z` (Stacks 08IP, `TorIndep p q`) follows from Tor independence of the
-rings of **one** diagram of affine étale charts
+GL26 **Lemma 7.20** (`lem:characterize_tor-independence`), (1) ⟹ (3): the last step, for a fibered
+square of affine schemes, is Lipman's Lemma 3.10.3.1.  This file records the passage from rings back
+to algebraic spaces: Tor independence of `p : X ⟶ Z` and `q : Z' ⟶ Z` (Stacks 08IP, `TorIndep p q`)
+follows from Tor independence of the rings of **one** diagram of affine étale charts
 
 ```
 U₀ ⟶ W₀ ⟵ V₀

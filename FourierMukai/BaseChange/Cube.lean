@@ -26,7 +26,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * **Lemma 10.2** (`lem:integral_transform_is_morphism_of_adjoints`):
   `mateEquiv_alpha_eq_beta_tensorPullPushData` (no input).
 
-The 2-cells are literally `FMCube.alpha`, `FMCube.beta` (the pastings of the paper's proofs) for
+The 2-cells are literally `FMCube.alpha`, `FMCube.beta` (the pastings of Lemmas 6.11 and 10.1) for
 `P = tensorPullPushData B S hS`.
 
 ## Inputs

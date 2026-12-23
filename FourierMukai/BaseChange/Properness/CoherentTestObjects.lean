@@ -32,7 +32,7 @@ are equivalent:
   `dbCoh_tensorObj_pull_of_isRelativelyPerfect`: (1) ⇔ (3) and (1) ⇒ (2), from Proposition 6.2
   (`isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`,
   `FourierMukai/BaseChange/Properness/Converse.lean`) and tagged AxiomMath inputs.
-* `isQuasiPerfect_of_dbCoh_tensor`: (2) ⇒ (3), by GL26's proof, through the residual-space step.
+* `isQuasiPerfect_of_dbCoh_tensor`: (2) ⇒ (3), through the residual-space step.
 * `isRelativelyPerfect_tfae`: **Theorem 1.3** (`Statements.IsRelativelyPerfectTFAEStatement`);
   GL26 Proposition 3.12, closed-point variant, is used directly
   (`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`).
@@ -41,7 +41,7 @@ are equivalent:
 
 Every closed point `p` of a Noetherian algebraic space `X` has a representative
 `i : Spec k ⟶ X` with `Ri_*𝒪_{Spec k}` pseudo-coherent
-(`exists_representative_isPseudoCoherent_push_unitD`).  In GL26's proof: the residual space
+(`exists_representative_isPseudoCoherent_push_unitD`).  The residual space
 `Z_p ⟶ X` at `p` (Stacks 06QZ, 06R0) is `Spec k` for a field `k` (0H1R) and, `p` being closed, a
 closed immersion (0H1U), so `Ri_*𝒪_{Spec k} ∈ D^b_coh(X)`.  AxiomMath has 0H1U
 (`IsResidualSpaceAt.isClosed_singleton_iff_isClosedImmersion`,
@@ -187,8 +187,8 @@ theorem dbCoh_tensorObj_pull_of_isRelativelyPerfect (hY : IsNoetherianSpace hZ Y
 (`exists_representative_isPseudoCoherent_push_unitD`) and GL26 Proposition 3.12, closed-point
 variant (`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`).  Let `f : Y ⟶ X` be a proper
 morphism of Noetherian algebraic spaces and `E ∈ D_qc(Y)` pseudo-coherent.  If
-`E ⊗^L Lf^*A ∈ D^b_coh(Y)` for all `A ∈ D^b_coh(X)`, then `E` is `f`-quasi-perfect.  GL26's proof
-(module docstring). -/
+`E ⊗^L Lf^*A ∈ D^b_coh(Y)` for all `A ∈ D^b_coh(X)`, then `E` is `f`-quasi-perfect.  The proof is in
+the module docstring. -/
 theorem isQuasiPerfect_of_dbCoh_tensor (hX : IsNoetherianSpace hZ X)
     (hY : IsNoetherianSpace hZ Y) (hf : IsProperHom f) {E : D B S hS Y} (hEq : Dqc Y E)
     (hEpc : IsPseudoCoherent Y E)

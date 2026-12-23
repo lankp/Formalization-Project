@@ -52,7 +52,8 @@ For Lemma-Definition 7.10:
   equivalent to `F` being full and faithful (in every pair of universes), rather than
   assuming it.
 * `representablyFullyFaithful_left_iff_isIso_unit`,
-  `representablyFullyFaithful_right_iff_isIso_counit`: the key step of the paper's proof.
+  `representablyFullyFaithful_right_iff_isIso_counit`: `RepresentablyFullyFaithful` in terms of the
+  unit and the counit.
 * `RelativeFM.adjunction_isEquivalence_tfae`: for `adj : F ⊣ G` the four conditions
   `F.IsEquivalence`, `G.IsEquivalence`,
   `RepresentablyFullyFaithful F ∧ RepresentablyFullyFaithful G`,
@@ -68,9 +69,8 @@ For Lemma-Definition 7.10:
   `RelativeFM.Triang.twist_and_unitsComparisonIso_spec`.  The torsor remark and Lemma-Definition
   7.10 are proved
   here for `𝒯 = Cat`, with Mathlib functors and natural transformations;
-  Lemma-Definition 7.10 in an arbitrary bicategory (with the representable 2-functors
-  `𝒯(D, -)` of the paper's proof) and in `Triang` is in
-  `FourierMukai/CategoricalPreliminaries/Mates/AdjointEquivalenceBicategory.lean`.
+  Lemma-Definition 7.10 in an arbitrary bicategory (with the representable 2-functors `𝒯(D, -)`) and
+  in `Triang` is in `FourierMukai/CategoricalPreliminaries/Mates/AdjointEquivalenceBicategory.lean`.
 * In 7.10 "representably fully faithful" quantifies over categories `D` in one pair of
   universes `(w, w')`; the equivalence with full faithfulness holds for every choice.
 
@@ -138,7 +138,7 @@ def unitsComparison (adj adj' : F ⊣ G) : G ⟶ G where
     rw [reassoc_of% h₁, ← G.map_comp, Category.assoc, ← G.map_comp, h₂]
 
 /-- `unitsComparison adj adj'` is the conjugate of `𝟙 F` with respect to `adj` and `adj'`
-(the definition of `β` in the paper's proof of Lemma C.1 (2)). -/
+(the `β` of Lemma C.1 (2)). -/
 theorem unitsComparison_eq_conjugateEquiv (adj adj' : F ⊣ G) :
     unitsComparison adj adj' = conjugateEquiv adj adj' (𝟙 F) := by
   ext Y
@@ -313,7 +313,7 @@ variable {B : Type u₁} [CategoryTheory.Bicategory.{w, v₁} B] {a b : B} {f : 
 strict 2-category).  If `f ⊣ g` with unit `η : 𝟙 a ⟶ f ≫ g` and counit `ε : g ≫ f ⟶ 𝟙 b`
 (Mathlib writes `f ≫ g` for the paper's `G ∘ F`), and `β : g ≅ g`, then `f ⊣ g` with unit
 `η ≫ f ◁ β.hom` (the paper's `(βF) ∘ η`) and counit `β.inv ▷ f ≫ ε` (the paper's
-`ε ∘ (Fβ⁻¹)`).  The proof is the paper's whiskering computation, with the interchange law
+`ε ∘ (Fβ⁻¹)`).  The proof is a whiskering computation, with the interchange law
 `whisker_exchange` and the coherence tactic `bicategory`. -/
 @[simps, paper GL26 "cmp:lem:units" "(1), the twisted adjunction"]
 def twist (adj : CategoryTheory.Bicategory.Adjunction f g) (β : g ≅ g) :

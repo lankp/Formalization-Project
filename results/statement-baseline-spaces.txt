@@ -45,16 +45,13 @@
             ∀ [inst_14 : ∀ (J : Type u_2), CategoryTheory.Limits.PreservesColimitsOfShape (CategoryTheory.Discrete J) G]
               [inst_15 : F.CommShift ℤ] [inst_16 : F.IsTriangulated],
               F.IsEquivalence ↔ (RelativeFM.Adjunction.compactRestriction adj).IsEquivalence
-RelativeFM.Spaces.Stacks.tag09SRPaper : ∀ (C : Type u_2) [inst : CategoryTheory.Category.{u_1, u_2} C]
-  [inst_1 : CategoryTheory.Preadditive C] [inst_2 : CategoryTheory.Limits.HasZeroObject C]
-  [inst_3 : CategoryTheory.HasShift C ℤ] [inst_4 : ∀ (n : ℤ), (CategoryTheory.shiftFunctor C n).Additive]
-  [inst_5 : CategoryTheory.Pretriangulated C] [inst_6 : CategoryTheory.IsTriangulated C],
-  RelativeWeakApprox.CompactGeneratorsClassicallyGenerate C
-RelativeFM.Spaces.Stacks.tag09SN : ∀ (D : Type u_2) [inst : CategoryTheory.Category.{u_1, u_2} D]
-  [inst_1 : CategoryTheory.Preadditive D] [inst_2 : CategoryTheory.Limits.HasZeroObject D]
-  [inst_3 : CategoryTheory.HasShift D ℤ] [inst_4 : ∀ (n : ℤ), (CategoryTheory.shiftFunctor D n).Additive]
-  [inst_5 : CategoryTheory.Pretriangulated D] [inst_6 : CategoryTheory.Limits.HasCoproducts D],
-  RelativeFM.StacksInterface.Tag09SN D
+@RelativeFM.Spaces.Stacks.isClassicalGeneratorOnCompacts_of_isPaperGenerator : ∀ {C : Type u_2}
+  [inst : CategoryTheory.Category.{u_1, u_2} C] [inst_1 : CategoryTheory.Preadditive C]
+  [inst_2 : CategoryTheory.Limits.HasZeroObject C] [inst_3 : CategoryTheory.HasShift C ℤ]
+  [inst_4 : ∀ (n : ℤ), (CategoryTheory.shiftFunctor C n).Additive] [inst_5 : CategoryTheory.Pretriangulated C]
+  [CategoryTheory.IsTriangulated C] [CategoryTheory.Limits.HasCoproducts C] {G : C},
+  RelativeWeakApprox.IsCompactAb G →
+    RelativeWeakApprox.IsPaperGenerator G → RelativeWeakApprox.IsClassicalGeneratorOnCompacts G
 @RelativeFM.Spaces.Stacks.isCompactObject_iff_isCompactAb : ∀ {C : Type u_2}
   [inst : CategoryTheory.Category.{u_1, u_2} C] [inst_1 : CategoryTheory.Preadditive C] (K : C),
   CategoryTheory.IsCompactObject K ↔ RelativeWeakApprox.IsCompactAb K
@@ -71,8 +68,9 @@ RelativeFM.Spaces.Stacks.tag09SN : ∀ (D : Type u_2) [inst : CategoryTheory.Cat
 'RelativeFM.Spaces.Stacks.isEquivalence_iff_compactRestriction_isEquivalence_of_isPaperGenerator' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-'RelativeFM.Spaces.Stacks.tag09SRPaper' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.Spaces.Stacks.tag09SN' depends on axioms: [propext, Classical.choice, Quot.sound]
+'RelativeFM.Spaces.Stacks.isClassicalGeneratorOnCompacts_of_isPaperGenerator' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 'RelativeFM.Spaces.Stacks.isCompactObject_iff_isCompactAb' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RelativeFM.Spaces.Stacks.isWeakTriangulatedGenerator_singleton_iff' depends on axioms: [propext,
  Classical.choice,

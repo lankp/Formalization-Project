@@ -25,10 +25,10 @@ This file formalizes, from
   - `Bicategorical.RepresentablyFullyFaithful f` (the footnote): postcomposition
     `𝒯(d, a) ⥤ 𝒯(d, b)` with `f` (Mathlib's `Bicategory.postcomp`) is full and faithful for
     every object `d`.
-  - The proof of (3) ⇔ (4) is the paper's: `postcompAdjunction adj d` is the adjunction
-    `𝒯(d, f) ⊣ 𝒯(d, g)` in `Cat` (the image of `f ⊣ g` under the representable 2-functor
-    `𝒯(d, -)`); if `η` is invertible so is its unit, hence `𝒯(d, f)` is fully faithful; the
-    converse evaluates the unit of `𝒯(a, f) ⊣ 𝒯(a, g)` at `𝟙 a` (the 2-Yoneda argument).
+  - Proof of (3) ⇔ (4): `postcompAdjunction adj d` is the adjunction `𝒯(d, f) ⊣ 𝒯(d, g)` in `Cat`
+    (the image of `f ⊣ g` under the representable 2-functor `𝒯(d, -)`); if `η` is invertible so is
+    its unit, hence `𝒯(d, f)` is fully faithful; the converse evaluates the unit of
+    `𝒯(a, f) ⊣ 𝒯(a, g)` at `𝟙 a` (the 2-Yoneda argument).
     `representablyFullyFaithful_left_iff_isIso_unit`,
     `representablyFullyFaithful_right_iff_isIso_counit`.
   - (1) ⇒ (4) and (2) ⇒ (4) (compare Riehl, Proposition 4.3.1, Corollary 4.3.6, Remark 4.3.9): a
@@ -40,7 +40,7 @@ This file formalizes, from
 * **Lemma 7.11** (`lem:when_mate_correspondence_preserves_isos`) in an arbitrary bicategory:
   `Bicategorical.isIso_conjugateEquiv_iff` and `Bicategorical.conjugateEquiv_inv_eq_inv` (1),
   `Bicategorical.isIso_mateEquiv_iff` (2), `Bicategorical.isIso_mateEquiv_iff_of_isEquivalence`
-  (3), proved as in the paper: (1) from Lemma 7.9, (2) from the formulas of Lemma 7.2(2), (3) from
+  (3); (1) is from Lemma 7.9, (2) from the formulas of Lemma 7.2(2), (3) from
   Lemma 7.6, (1) and (2).
 
 ## Implementation notes

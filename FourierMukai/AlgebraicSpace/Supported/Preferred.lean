@@ -16,11 +16,11 @@ algebraic space `X` and a closed `Z ⊆ |X|` with quasi-compact complement, the 
 t-structures on the category of perfect complexes*, Acta Math. 233 (2024), Definitions 2.9–2.10
 and Theorem 3.2(iii)), proved here from the supported form of Stacks 0GFI.
 
-Lemma A.9 as printed (every quasi-compact quasi-separated algebraic space satisfies P.E.C.), with
-the proof of GL26 (the induction principle Stacks 09IT and GL26 Lemma A.8), is
-`AppendixA.pec_of_qcqs` (`FourierMukai/PreferredEquivalence/Qcqs.lean`).  The results of this file
-are kept because `FourierMukai/BaseChange/Properness/Coaisle.lean` and
-`FourierMukai/Invariance/PseudoCoherent.lean` use their uniform bounds.
+Lemma A.9 as printed (every quasi-compact quasi-separated algebraic space satisfies P.E.C.) is
+`AppendixA.pec_of_qcqs` (`FourierMukai/PreferredEquivalence/Qcqs.lean`), by the induction principle
+Stacks 09IT and GL26 Lemma A.8.  The results of this file are kept because
+`FourierMukai/BaseChange/Properness/Coaisle.lean` and `FourierMukai/Invariance/PseudoCoherent.lean`
+use their uniform bounds.
 
 ## What is proved
 
@@ -39,7 +39,7 @@ are kept because `FourierMukai/BaseChange/Properness/Coaisle.lean` and
 * The case `Z = |X|` from AxiomMath's 0GFI directly: `supportedDetectsBelowStatement_univ`,
   `tStructureEquivalent_standardTStructure_univ`, `detectsBelowUniformly_standardTStructure_univ`.
 
-## The argument (Neeman's, made uniform by a direct sum)
+## Proof
 
 1. *Uniform bound.*  For a compact generator `G`, an object `F` with `Hom(G[n], F) = 0` for all
    `n ≥ 0` satisfies `Hom(P[-i], F) = 0` for `i ≪ 0` for every compact `P`: `P` lies in the
@@ -165,9 +165,8 @@ for a quasi-compact quasi-separated algebraic space `X`, the standard `t`-struct
 `D_qc(X)` (as `D_{qc,|X|}(X)`) is equivalent (Neeman 2024, Definition 2.9) to every
 `t`-structure `tG` with `tG^{≥ 1} = {Y | Hom(G[n], Y) = 0, n ≥ 0}`, for every compact generator
 `G` (a compact generator exists: `exists_perfect_compact_generator`).  From AxiomMath's Stacks 08F3,
-0AED, 0GFD, 0GFI and the boundedness of perfect objects; Neeman's theorem is not assumed.  The case
-`Z = |X|` of `tStructureEquivalent_standardTStructure`, whose docstring records the comparison with
-the paper. -/
+0AED, 0GFD, 0GFI and the boundedness of perfect objects.  The case `Z = |X|` of
+`tStructureEquivalent_standardTStructure`. -/
 @[paper GL26 "lem:preferred_eq_class" "Z = |X|, by Stacks 0GFI"]
 theorem tStructureEquivalent_standardTStructure_univ
     (X : AlgebraicSpaces B S hS) [(QcohDerived B S hS X).IsTriangulated]
@@ -276,7 +275,7 @@ with `tG^{≥ 1} = {Y | Hom(G[n], Y) = 0, n ≥ 0}`, for every compact generator
 `D_{qc,T}(X)` (a compact generator exists, `exists_perfect_compact_generator`, and so does `tG`,
 `AppendixA.exists_tStructure_le_zero_eq_coprod`).  From tagged AxiomMath inputs only (the supported
 Stacks 0GFI is proved in `FourierMukai/AlgebraicSpace/Supported/Detecting.lean`).  The statement as
-printed and the proof of GL26 are `AppendixA.pec_of_qcqs`. -/
+printed is `AppendixA.pec_of_qcqs`. -/
 @[paper GL26 "lem:preferred_eq_class" "closed subset, by the supported Stacks 0GFI"]
 theorem tStructureEquivalent_standardTStructure
     (X : AlgebraicSpaces B S hS) [(QcohDerived B S hS X).IsTriangulated]

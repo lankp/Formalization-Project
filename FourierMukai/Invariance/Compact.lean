@@ -18,7 +18,7 @@ spaces `Y₁`, `Y₂` and an exact functor `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` that
 * `isEquivalenceOn_perf_of_isEquivalence`: (1) ⇒ (4).  An equivalence preserves and reflects
   compact objects, and the compact objects of `D_qc(Y_i)` are the perfect ones (Stacks 09M8).
   (Exactness and coproducts are not used.)
-* `isEquivalence_of_isEquivalenceOn_perf`: (4) ⇒ (1), GL26's argument: `Φ` has a right adjoint
+* `isEquivalence_of_isEquivalenceOn_perf`: (4) ⇒ (1): `Φ` has a right adjoint
   (Brown representability, Stacks 0A8G, `LP26.isLeftAdjoint_of_brown`), which preserves coproducts
   because `Φ` preserves compact objects (Neeman 1996, Theorem 5.1), and the unit and counit are
   invertible at compact generators (GL26 Lemma 2.5,

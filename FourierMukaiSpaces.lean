@@ -25,9 +25,19 @@ import FourierMukai.BaseChange.Adjoints.InternalHomBaseChange
 import FourierMukai.BaseChange.Adjoints.MonoidalMate
 import FourierMukai.BaseChange.ComparisonMaps
 import FourierMukai.BaseChange.PullPush
-import FourierMukai.CategoricalPreliminaries.CellApproximationDischarge
+import FourierMukai.CategoricalPreliminaries.ClassicalGenerators
 import FourierMukai.CategoricalPreliminaries.Discharge
 import FourierMukai.CategoricalPreliminaries.StacksBridges
+import FourierMukai.CompleteIntersection.BimoduleTensorUnit
+import FourierMukai.CompleteIntersection.ConormalCycle
+import FourierMukai.CompleteIntersection.ConormalHomologySequence
+import FourierMukai.CompleteIntersection.DiagonalBarResolution
+import FourierMukai.CompleteIntersection.DiagonalBaseChange
+import FourierMukai.CompleteIntersection.DiagonalBaseChangeConormal
+import FourierMukai.CompleteIntersection.DiagonalBaseChangeTor
+import FourierMukai.CompleteIntersection.DiagonalBimodule
+import FourierMukai.CompleteIntersection.DiagonalExtAction
+import FourierMukai.CompleteIntersection.ExtensionBarResolution
 import FourierMukai.Equivalence.Ascent
 import FourierMukai.Equivalence.Generation
 import FourierMukai.Examples.EllipticFibration.ConeKernel
@@ -47,6 +57,7 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Scheme.Points.StalkSpecializatio
 import FourierMukai.ForStacks.AlgebraicGeometry.Size.LocalRings
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.KernelAdjoint
+import FourierMukai.ForStacks.Homology.Tor.DerivedTensorLinear
 import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedLocalization
 import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedTorsion
 import FourierMukai.ForStacks.RingTheory.RegularRing.Localization
@@ -84,6 +95,7 @@ import FourierMukai.WeakApproximability.Affine.SupportedAisle
 import FourierMukai.WeakApproximability.Affine.SupportedApproximation
 import FourierMukai.WeakApproximability.Affine.SupportedTStructure
 import FourierMukai.WeakApproximability.Affine.SupportedWeakApproximability
+import FourierMukai.WeakApproximability.Gluing
 
 /-!
 # FourierMukaiSpaces

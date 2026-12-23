@@ -1,0 +1,6 @@
+# The numbered results of [Lan26g] proved in the library and not stated in `Preprints/`, with the
+# reason (AGENTS.md, "Architecture"; checked by `scripts/check_preprints.py`).  One line per
+# result: its label, a tab, the reason, a tab, a note.
+rmk:serre_subcategory	open	Remark 4.5: proved in the third tier; coherence in Qcoh(X) is in no Defs file yet
+lem:enhanced_bounded_above_equivalence	open	Lemma 4.6: proved in the third tier; the functor to D^-_{coh(X)}(Qcoh(X)) is in no Defs file yet
+lem:enhanced_to_D_coh_equivalences	open	Lemma 4.7: proved in the third tier; the functors to D^-_coh(X) and D^b_coh(X) are in no Defs file yet

@@ -18,10 +18,10 @@ canonical isomorphism `E ⟶ R𝓗om(R𝓗om(E, f^!𝒪_X), f^!𝒪_X)`; in fact
 ## What is proved
 
 `isIso_reflexMap_and_isDerivedReflexive_upperShriek`: the lemma.  It uses **Lemma 5.7**
-(`lem:f_perf_implies_perf_preserved`, `Properness.isQuasiPerfect_of_isRelativelyPerfect`; the part
-of Proposition 6.2, ⇒, that GL26's proof uses), **Lemma 5.15**
-(`lem:upper_shriek_coherent_cohomology`, `SpacesVerified.Duality.dplusCoh_upperShriek_obj`),
-**Lemma 5.3, claim (3)** (`lem:quasi-perfect_bounded`,
+(`lem:f_perf_implies_perf_preserved`, `Properness.isQuasiPerfect_of_isRelativelyPerfect`; part of
+Proposition 6.2, ⇒), **Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`,
+`SpacesVerified.Duality.dplusCoh_upperShriek_obj`), **Lemma 5.3, claim (3)**
+(`lem:quasi-perfect_bounded`,
 `SpacesVerified.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`) and **Proposition 5.16**
 (`prop:ballard_quasi_perfect_involution`, `QuasiPerfectRest.isIso_bidualNu_of_isQuasiPerfect`).
 

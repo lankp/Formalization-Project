@@ -14,11 +14,10 @@ import FourierMukai.Tags.Attribute
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11.
 GL26's `𝓘_{Δ_f}` is the ideal sheaf of the closed immersion `Δ_f : Y ⟶ Y ×_X Y` (for `f` proper),
 `ker(𝒪_{Y ×_X Y} ⟶ (Δ_f)_*𝒪_Y)`, placed in degree zero: `idealSheaf f`.  The results of §11 are
-stated and proved for `diagIdeal f = C_f[-1]`, the fibre of the unit `𝒪 ⟶ R(Δ_f)_*𝒪_Y`, as GL26's
-proofs handle it; `nonempty_diagIdeal_iso`
-(`FourierMukai/Examples/EllipticFibration/IdealSheaf.lean`) identifies the two for `f` proper.  This
-file transports the three results along that isomorphism (relative perfectness, derived pullback and
-`Φ` are invariant under isomorphisms of kernels):
+stated and proved for `diagIdeal f = C_f[-1]`, the fibre of the unit `𝒪 ⟶ R(Δ_f)_*𝒪_Y`;
+`nonempty_diagIdeal_iso` (`FourierMukai/Examples/EllipticFibration/IdealSheaf.lean`) identifies the
+two for `f` proper.  This file transports the three results along that isomorphism (relative
+perfectness, derived pullback and `Φ` are invariant under isomorphisms of kernels):
 
 * `isRelativelyPerfect_fst_snd_idealSheaf`: **Lemma 11.1** (`lem:ideal_sheaf_relatively_perfect`)
   for `𝓘_{Δ_f}`;

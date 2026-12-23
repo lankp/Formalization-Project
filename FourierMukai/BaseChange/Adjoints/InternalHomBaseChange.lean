@@ -10,7 +10,7 @@ import FourierMukai.BaseChange.Adjoints.MonoidalMate
 # Internal Homs, monoidal functors and the trace: categorical steps of GL26 Lemma 9.2
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §9,
-**Lemma 9.2** (`lem:base_change_relative_dualizing_complex`).  GL26's proof compares two duality
+**Lemma 9.2** (`lem:base_change_relative_dualizing_complex`).  The proof compares two duality
 isomorphisms through the commutative diagram `diag:relative_dual_base_change_compatibility`, using
 Stacks 0E5L (compatibility of the base change map `β` with traces) and the uniqueness of the
 morphism adjoint to a given pairing.  This file records the steps that are pure category theory,
@@ -280,7 +280,7 @@ internal Hom from `K` to `a 𝟙` (`I = 𝐑𝓗om(K, f^×𝒪)`), `I'` one from
 GL26's `θ_K`).  If `G K` is dualizable, the projection maps of `K` and `v K` are invertible and
 `θ` is invertible at `I` and `K` (`hθI`, `hθK`), then **`G' φ` is an isomorphism**.
 
-GL26's argument through the diagram `diag:relative_dual_base_change_compatibility`: `u(G I)` and
+By the diagram `diag:relative_dual_base_change_compatibility`: `u(G I)` and
 `G'(I')` are both internal Homs from `u(G K) ≅ G'(v K)` to `𝟙` (Stacks 0GG5 as
 `QuasiPerfectRest.bijective_pushEvaluation`, transported along `u` by `bijective_map_evaluation`),
 and `θ_I ≫ G' φ` commutes with the two evaluations (the cup product, the naturality of `θ`, the

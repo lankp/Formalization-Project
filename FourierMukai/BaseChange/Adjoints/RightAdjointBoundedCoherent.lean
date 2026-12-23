@@ -8,6 +8,7 @@ import FourierMukai.RelativelyQuasiPerfect.DualRelativelyPerfect
 import FourierMukai.RelativelyQuasiPerfect.Adjoint
 import FourierMukai.BaseChange.Properness.PerfectnessCoincide
 import FourierMukai.BaseChange.BoundedCoherent.Coherent
+import FourierMukai.BaseChange.BoundedCoherent.Triangulated
 import FourierMukai.IntegralTransform.Kernels.Basic
 import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 import FourierMukai.BaseChange.Properness.Converse
@@ -67,8 +68,8 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Rendering
 
-`f^!` is written `f^×` (`f'₁` is proper; Lemma 2.22, as in GL26's proof of Proposition 9.3).
-`𝐑𝓗om(K, -)` is `qcHom adjZ K` for a coherator `adjZ` of `Y₁ ×_S Y₂` (Lemma 2.11).
+`f^!` is written `f^×` (`f'₁` is proper; Lemma 2.22).  `𝐑𝓗om(K, -)` is `qcHom adjZ K` for a
+coherator `adjZ` of `Y₁ ×_S Y₂` (Lemma 2.11).
 
 ## Inputs
 
@@ -101,15 +102,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-! ### Helpers -/
 
 section Helpers
-
-variable {X : AlgebraicSpaces B S hS}
-
-/-- `D^b_coh(X)` is closed under isomorphisms. -/
-instance isClosedUnderIsomorphisms_dbCoh : (DbCoh X).IsClosedUnderIsomorphisms :=
-  ⟨fun e h => ⟨Perfectness.dbqc_of_iso e h.1, isPseudoCoherent_of_iso e h.2⟩⟩
-
-/-- `D^b_coh(X) ⊆ D_qc(X)`. -/
-theorem dbCoh_le_dqc : DbCoh X ≤ Dqc X := fun _ h => h.1.2
 
 variable {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS} {f₁ : Y₁ ⟶ S'}
   {f₂ : Y₂ ⟶ S'}
@@ -206,8 +198,8 @@ Holds without flatness of the `f_i` and without relative perfectness of `K` over
 printed statement. Right adjoints are unique up to isomorphism and `D^b_coh` is closed under
 isomorphisms, so this is GL26's statement about the right adjoint `Φ_{K^r}` of Proposition 9.3 (1)
 without naming the kernel `K^r` (the form for `Φ_{K^r}` is
-`SpacesVerified.BaseChangeAdjoints.dbCoh_obj_of_rightAdjointKernel`). GL26's proof (module
-docstring): Proposition 5.12 identifies `R` with `A ↦ R(f'₂)_*(K^r ⊗^L L(f'₁)^*A)`; `K^r` is
+`SpacesVerified.BaseChangeAdjoints.dbCoh_obj_of_rightAdjointKernel`). Proof (module docstring):
+Proposition 5.12 identifies `R` with `A ↦ R(f'₂)_*(K^r ⊗^L L(f'₁)^*A)`; `K^r` is
 pseudo-coherent (`dbCoh_qcHom_upperTimes_structure`) and `f'₁`-quasi-perfect (Lemma 5.10), hence
 `f'₁`-perfect (Proposition 6.2); then the argument of Proposition 6.8, (1) ⇒ (2), for the transform
 from `Y₂` to `Y₁`. -/

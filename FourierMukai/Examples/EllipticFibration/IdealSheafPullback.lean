@@ -31,7 +31,7 @@ ideal sheaf of `Δ_f` in degree zero (`nonempty_diagIdeal_iso`);
 ideal sheaf itself.  The statement is an isomorphism `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}`
 (`Nonempty`), as in the paper; `nonempty_baseChangeKernel_diagCone_iso` is the same for `C_f`.
 
-## Proof (GL26's)
+## Proof
 
 `Δ_f` is a closed immersion (`f` proper), and `Δ_{f'}` is the base change of `Δ_f` along `t'`
 (`isPullback_diagonal_cubeMap`, Stacks 03KL).  As `f` is flat, `Y` and `Y ×_X Y ×_X T` are Tor

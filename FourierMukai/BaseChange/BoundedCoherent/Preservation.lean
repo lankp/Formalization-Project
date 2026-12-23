@@ -21,7 +21,7 @@ projections.  For a pseudo-coherent `E ∈ D_qc(Y₁ ×_S Y₂)` the following a
 ## What is proved
 
 * `transformOver_preserves_dbCoh_of_isRelativelyPerfect`: **(1) ⇒ (2)**, from tagged AxiomMath
-  inputs only.  GL26's proof: `E ⊗^L Lp₁^*A ∈ D^b_coh(Y₁ ×_S Y₂)` for `A ∈ D^b_coh(Y₁)` (bounded
+  inputs only.  Proof: `E ⊗^L Lp₁^*A ∈ D^b_coh(Y₁ ×_S Y₂)` for `A ∈ D^b_coh(Y₁)` (bounded
   because `E` is `p₁`-perfect, pseudo-coherent because `E` and `Lp₁^*A` are, Stacks 08H4 and 09J9),
   and `R(p₂)_*` preserves `D^b_coh` because `p₂` is proper (Stacks 08GK).
 * `dbCoh_tensorObj_pull`: the first step, for any proper `f₂`.
@@ -29,7 +29,7 @@ projections.  For a pseudo-coherent `E ∈ D_qc(Y₁ ×_S Y₂)` the following a
 **(2) ⇒ (1)** and the equivalence, Proposition 6.8 as stated, are in
 `FourierMukai/BaseChange/BoundedCoherent/Converse.lean`
 (`isRelativelyPerfect_of_transformOver_preserves_dbCoh`,
-`isRelativelyPerfect_iff_transformOver_preserves_dbCoh`), by GL26's proof from Theorem 1.3
+`isRelativelyPerfect_iff_transformOver_preserves_dbCoh`), from Theorem 1.3
 (`thm:stacky_all_coincide`), Lemma 5.4 (`lem:neeman2023cor5_10`) and Lemma 6.1
 (`lem:boundedness_via_coaisle`, `Properness.exists_isGE_iff_hom_shift_eq_zero`).
 
@@ -70,7 +70,7 @@ variable
 include hY₁ hf₂ in
 /-- **`Lp₁^*A ⊗^L E ∈ D^b_coh(Y₁ ×_S Y₂)`** for `A ∈ D^b_coh(Y₁)` and a pseudo-coherent,
 `p₁`-perfect `E ∈ D_qc(Y₁ ×_S Y₂)`, when `Y₁` is Noetherian and `f₂` is proper (so that
-`Y₁ ×_S Y₂` is Noetherian).  First step of GL26's proof of Proposition 6.8, (1) ⇒ (2). -/
+`Y₁ ×_S Y₂` is Noetherian).  Used for Proposition 6.8, (1) ⇒ (2). -/
 theorem dbCoh_tensorObj_pull {E : D B S hS (pullback f₁ f₂)} (hEq : Dqc _ E)
     (hEpc : IsPseudoCoherent _ E) (hrel : IsRelativelyPerfect (pullback.fst f₁ f₂) E)
     {A : D B S hS Y₁} (hA : DbCoh Y₁ A) :

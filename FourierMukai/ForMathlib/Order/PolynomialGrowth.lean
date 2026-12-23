@@ -68,8 +68,20 @@ theorem of_forall_ge {c d : ℕ} (N : ℕ) (h : ∀ n, N ≤ n → a n ≤ c * (
       _ ≤ c + ∑ i ∈ Finset.range N, a i := Nat.le_add_left _ _
       _ ≤ (c + ∑ i ∈ Finset.range N, a i) * (n + 1) ^ d := Nat.le_mul_of_pos_right _ hpow
 
+/-- A constant multiple of a sequence of polynomial growth has polynomial growth. -/
+theorem const_mul (ha : HasPolynomialGrowth a) (m : ℕ) :
+    HasPolynomialGrowth fun n ↦ m * a n := by
+  obtain ⟨c, d, h⟩ := ha
+  exact ⟨m * c, d, fun n ↦ (Nat.mul_le_mul_left m (h n)).trans (mul_assoc m c _).ge⟩
+
 end HasPolynomialGrowth
 
 /-- A constant sequence has polynomial growth. -/
 theorem hasPolynomialGrowth_const (c : ℕ) : HasPolynomialGrowth fun _ ↦ c :=
   ⟨c, 0, fun _ ↦ by simp⟩
+
+/-- A nonzero constant multiple of a sequence has polynomial growth if and only if the sequence
+has. -/
+theorem hasPolynomialGrowth_const_mul_iff {a : ℕ → ℕ} {m : ℕ} (hm : m ≠ 0) :
+    HasPolynomialGrowth (fun n ↦ m * a n) ↔ HasPolynomialGrowth a :=
+  ⟨fun h ↦ h.mono fun _ ↦ Nat.le_mul_of_pos_left _ (Nat.pos_of_ne_zero hm), fun h ↦ h.const_mul m⟩

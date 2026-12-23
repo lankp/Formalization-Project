@@ -27,13 +27,6 @@ Regenerate after an intentional change:
 
 @[expose] public section
 
-/-! ## LP (gluing weak approximability) Theorem 1.1 -/
-
-#check @RelativeWeakApprox.PaperM2.PaperSetupMainMinimal.satisfiesPaperWA_iff
-#check @RelativeWeakApprox.PaperHypothesesW6.satisfiesPaperWA_iff_eventually_hom_shift_eq_zero
-#print axioms RelativeWeakApprox.PaperM2.PaperSetupMainMinimal.satisfiesPaperWA_iff
-#print axioms RelativeWeakApprox.PaperHypothesesW6.satisfiesPaperWA_iff_eventually_hom_shift_eq_zero
-
 #check @RelativeFM.SphericalTwist.isEquivalence_twist
 #check @RelativeFM.Triang.instBicategory
 #check @RelativeFM.Triang.isAdjunctionInTriang_iff

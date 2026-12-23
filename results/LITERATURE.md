@@ -104,3 +104,12 @@ nor AxiomMath has it.
   of its kernel has a right adjoint, which has a right adjoint when the first one does
   (`FourierMukai/ForStacks/CategoryTheory/Triangulated/KernelAdjoint.lean`, from AxiomMath's
   0CQQ and 0CQS); cited in [GL26, Lemma A.4].
+* **Görtz–Wedhorn**, *Algebraic geometry I*, Proposition 11.27, for integral schemes: the
+  invertible module `𝒪_X(D)` of a Cartier divisor `D` as a submodule of `𝒦_X`
+  (`FourierMukai/ForStacks/AlgebraicGeometry/CartierDivisorSheaf.lean`), and an isomorphism
+  `L ≅ 𝒪_X(D)` for every invertible module `L`
+  (`FourierMukai/ForStacks/AlgebraicGeometry/CartierDivisorTensor.lean`).
+* **Debarre**, *Higher-dimensional algebraic geometry*, Proposition 1.31 (a), for proper schemes
+  over a field and twists by one invertible module: the bound `dim H^p(X, F ⊗ L^m) = O(m^d)` for a
+  coherent module `F` with support of dimension at most `d`
+  (`FourierMukai/ForStacks/AlgebraicGeometry/CohomologyGrowth.lean`).

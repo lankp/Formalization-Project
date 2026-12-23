@@ -33,9 +33,9 @@ the isomorphisms of Lemma 2.11 and `ρ_f`.
 
 ## What is proved
 
-* `isIso_qcHomPullbackMap_of_isIso`: the reduction of GL26's proof ("it suffices to prove that
-  `ρ_f` is an isomorphism"): if `R𝓗om(E, G)` has quasi-coherent cohomology and `ρ_f` is
-  invertible at `(E, G)`, the canonical morphism is an isomorphism.
+* `isIso_qcHomPullbackMap_of_isIso`: the reduction of [GL26, Lemma 2.16] to `ρ_f`: if `R𝓗om(E, G)`
+  has quasi-coherent cohomology and `ρ_f` is invertible at `(E, G)`, the canonical morphism is an
+  isomorphism.
 * **`isIso_qcHomPullbackMap_of_perf`: case (1)**, from Stacks 0A8A
   (`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom`) and Stacks 08I3 out of a perfect
   object (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect`).
@@ -52,7 +52,7 @@ dimension.  AxiomMath (commit `f56a316`) proves this for ringed spaces
 algebraic spaces, for *affine* `f`
 (`isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom_of_isPseudoCoherent`) and in the
 base-change form of Stacks 0DKI (3) (`geometricPointwiseBaseChange_sheafHom_of_isPseudoCoherent`).
-The étale-local proof of GL26 also needs AxiomMath's composition law for `ρ`
+The étale-local proof also needs AxiomMath's composition law for `ρ`
 (`smallEtaleDerivedPullbackSheafHomMap_comp`), its invertibility along étale maps
 (`isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`) and the definition
 `AlgebraicGeometry.Space.HasFiniteTorDimension`, in modules outside the `FourierMukaiSpaces`
@@ -114,7 +114,7 @@ theorem qcHomPullbackMap_comp_counit (f : Y ⟶ X)
   (adjY.homEquiv_counit (g := qcHomPullbackMap f adjX adjY E G)).symm.trans
     (Equiv.symm_apply_apply _ _)
 
-/-- **The reduction of GL26's proof of Lemma 2.16**: if `R𝓗om(E, G)` has quasi-coherent cohomology
+/-- **The reduction of Lemma 2.16 to `ρ_f`**: if `R𝓗om(E, G)` has quasi-coherent cohomology
 and `ρ_f` is invertible at `(E, G)`, the canonical morphism `Lf^*𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lf^*E, Lf^*G)`
 is an isomorphism. -/
 theorem isIso_qcHomPullbackMap_of_isIso (f : Y ⟶ X)

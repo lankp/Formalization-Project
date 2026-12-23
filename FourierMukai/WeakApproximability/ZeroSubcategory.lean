@@ -118,18 +118,17 @@ def ZeroSubcategory.tStructure : TStructure (ZeroSubcategory C) where
   exists_triangle_zero_one X :=
     ⟨X, X, trivial, trivial, 𝟙 X, 0, 0, ZeroSubcategory.mem_distTriang _⟩
 
-/-- **Non-vacuity of Definition 2.1**: `(0, ZeroSubcategory.tStructure C, 1)` satisfies the
-conditions of weak approximation data on `ZeroSubcategory C`. -/
-theorem ZeroSubcategory.isWeakApproximationData :
-    IsWeakApproximationData (⟨0, isZero_zero C⟩ : ZeroSubcategory C)
-      (ZeroSubcategory.tStructure C) 1 where
+/-- **Non-vacuity of Definition 2.1**: `(G, ZeroSubcategory.tStructure C, 1)` satisfies the
+conditions of weak approximation data on `ZeroSubcategory C`, for every object `G`. -/
+theorem ZeroSubcategory.isWeakApproximationData (G : ZeroSubcategory C) :
+    IsWeakApproximationData G (ZeroSubcategory.tStructure C) 1 where
   A_pos := one_pos
   G_compact := isCompactAb_of_isZero (ZeroSubcategory.isZero _)
   G_paperGenerates := fun {E} _ => ZeroSubcategory.isZero E
   G_mem_le := trivial
   hom_vanishing := fun _ _ => (ZeroSubcategory.isZero _).eq_of_src _ _
   exists_triangle F _ :=
-    ⟨⟨0, isZero_zero C⟩, F, 0, 𝟙 F, 0, ZeroSubcategory.mem_distTriang _,
+    ⟨G, F, 0, 𝟙 F, 0, ZeroSubcategory.mem_distTriang _,
       ObjectProperty.le_retractClosure _ _
         (Coprod.of_mem _ (shiftInterval_self _ (by omega) (by omega))), trivial⟩
 
@@ -139,7 +138,7 @@ def ZeroSubcategory.paperWeakApproximationData :
   G := ⟨0, isZero_zero C⟩
   t := ZeroSubcategory.tStructure C
   A := 1
-  isWeakApproximationData := ZeroSubcategory.isWeakApproximationData C
+  isWeakApproximationData := ZeroSubcategory.isWeakApproximationData C _
 
 theorem ZeroSubcategory.satisfiesPaperWA : SatisfiesPaperWA (ZeroSubcategory C) :=
   ⟨ZeroSubcategory.paperWeakApproximationData C⟩

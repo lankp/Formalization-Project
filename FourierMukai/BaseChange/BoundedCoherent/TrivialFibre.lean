@@ -25,7 +25,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * `isZero_baseChangeKernel`: the claim "`L(t')^*K ≅ 0`": the image of `|t'|` is disjoint from
   `Supp(K)`, since `f₁ ∘ p₁ ∘ t'` factors through `t`, whose image is `{p}`; then Stacks 08GF and
   04K5 (AxiomMath's `isZero_smallEtaleDerivedModulePullback_of_disjoint`, the tagged input
-  `AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint`), as in GL26's proof.
+  `AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint`).
 * `isRelPerfOver_and_isZero_fibreTransform_of_notMem`: the relative perfectness over both factors
   and the vanishing of `Φ_{L(t')^*K}`.
 

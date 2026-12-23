@@ -34,7 +34,7 @@ come from `isTriangulated_qcohDerived` (06UQ) and `isTriangulated_support`.
 
 That the standard `t`-structure of `D_{qc,Z}(X)` lies in the preferred equivalence class (GL26
 Lemma A.9; Neeman 2024, Theorem 3.2(iii) for schemes) is proved in
-`FourierMukai/PreferredEquivalence/Qcqs.lean` (`AppendixA.pec_of_qcqs`, the proof of GL26) and, from
+`FourierMukai/PreferredEquivalence/Qcqs.lean` (`AppendixA.pec_of_qcqs`) and, from
 the supported Stacks 0GFI, in `FourierMukai/AlgebraicSpace/Supported/Preferred.lean`.  `D(𝒪_X)` is
 AxiomMath's derived category at `HasDerivedCategory.standard`, with morphisms in `Type (u + 1)` and
 direct sums indexed by `Type u`; the preferred class is therefore taken for the coproduct universe

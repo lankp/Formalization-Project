@@ -23,17 +23,16 @@ same point, `Lx^*E ≅ 0` iff `Ly^*E ≅ 0`.  Hence the set of `p` with `Li^*E �
 representative `i` of `p` is the set of `p` with `Li^*E ≇ 0` for *every* representative
 (`derivedFibreSupport_eq`), the set GL26's statement refers to.
 
-**The equality** `Supp(E) = {p : Li^*E ≇ 0}` itself is proved, by GL26's argument on an affine
-étale chart, in `FourierMukai/AlgebraicSpace/Points/DerivedNakayamaDischarge.lean`
-(`RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport`): GL26's proof uses
-Iyengar–Lipman–Neeman, Lemma A.1 (on
-a Noetherian ring, a prime lies in the support of a complex with finitely generated cohomology iff
-the derived fibre there is nonzero), which is formalized in
+**The equality** `Supp(E) = {p : Li^*E ≇ 0}` itself is proved on an affine étale chart in
+`FourierMukai/AlgebraicSpace/Points/DerivedNakayamaDischarge.lean`
+(`RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport`), from Iyengar–Lipman–Neeman,
+Lemma A.1 (on a Noetherian ring, a prime lies in the support of a complex with finitely generated
+cohomology iff the derived fibre there is nonzero), which is formalized in
 `FourierMukai/AlgebraicSpace/Points/DerivedNakayama.lean` (`isZero_extendScalars_residueField_iff`);
 AxiomMath has the derived Nakayama lemma for pseudo-coherent complexes (Stacks 068U, 068V); here `E`
 need not be bounded above.
 
-## Proof of the independence (GL26's argument)
+## Proof of the independence
 
 If `x : Spec k ⟶ X` and `y : Spec l ⟶ X` represent the same point, they have a common extension
 `r : Spec K ⟶ X`, `r = a ≫ x = b ≫ y` (Stacks 03BU, AxiomMath's `class_eq_class_iff`).  Then

@@ -2,8 +2,8 @@
 Copyright (c) 2026 Formalization of Lank--Pauwels.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import FourierMukai.CategoricalPreliminaries.Discharge
 import FourierMukai.WeakApproximability.Affine.ModuleWeakApproximability
+import FourierMukai.WeakApproximability.Gluing
 import FourierMukai.WeakApproximability.GluingNonVacuity
 import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 
@@ -72,8 +72,7 @@ open RelativeWeakApprox.PaperM2
 
 /-- **LP26 Theorem 1.1** (`thm:glueing_weak_approx`), non-vacuity: for every triangulated `C`, the
 trivial recollement `0 → ZeroSubcategory C → ZeroSubcategory C` meets every hypothesis of
-`satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement`
-(`PaperHypothesesW6.NonVacuity.satisfiesPaperWA_iff_zeroSub`). -/
+`satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement`. -/
 theorem satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_zero (C : Type u) [Category.{v} C]
     [Preadditive C]
     [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
@@ -81,7 +80,11 @@ theorem satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_zero (C : Type u) 
     SatisfiesPaperWA (ZeroSubcategory C) ↔ ∃ N : ℤ, ∀ n : ℤ, N ≤ n →
       ∀ f : (⟨0, isZero_zero C⟩ : ZeroSubcategory C) ⟶
         (⟨0, isZero_zero C⟩ : ZeroSubcategory C)⟦n⟧, f = 0 :=
-  PaperHypothesesW6.NonVacuity.satisfiesPaperWA_iff_zeroSub C
+  satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement
+    (PaperHypothesesW6.NonVacuity.trivialRecollement (ZeroSubcategory C))
+    (ZeroSubcategory.satisfiesPaperWA _) (ZeroSubcategory.satisfiesPaperWA C) _
+    (isCompactAb_of_isZero (ZeroSubcategory.isZero _))
+    (fun {E} _ => ZeroSubcategory.isZero E)
 
 /-- **LP26 Theorem 1.1** for a coproduct universe `w`
 (`satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ`), non-vacuity: for every triangulated
@@ -119,10 +122,9 @@ theorem satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_affine (A : Type u
         ∀ f : (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A) ⟶
           ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A))⟦n⟧, f = 0 :=
   let W := Affine.paperWeakApproximationData A
-  PaperHypothesesW6.satisfiesPaperWA_iff_eventually_hom_shift_eq_zero
+  satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement
     (PaperHypothesesW6.NonVacuity.trivialRecollement _)
     (ZeroSubcategory.satisfiesPaperWA _) ⟨W⟩ W.G W.G_compact W.G_paperGenerates
-    (tag09SR_paperForm _) (PaperHypothesesW6.NonVacuity.zeroSub_tag09SR _)
 
 attribute [local instance] ModuleCat.hasDerivedCategory in
 /-- Non-vacuity at a concrete ring: `satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_affine`

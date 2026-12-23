@@ -27,8 +27,6 @@ The definitions of this subject that the statements of [LP26] use are in
 
 ## Main results
 
-* `RelativeWeakApprox.PaperM2.eventuallyHomZero_self_of_mem_triangEnvelope`: The forward
-  finite-thick-envelope argument also uses no generation.
 * `RelativeWeakApprox.PaperM2.isPaperGenerator_of_retract`: an object with a zero-detecting
   retract is zero-detecting.
 * `RelativeWeakApprox.PaperM2.isPaperGenerator_shift`: a shift of a zero-detecting object is
@@ -99,20 +97,6 @@ def PaperWeakApproximationData.monoBound (W : PaperWeakApproximationData C)
 @[simp] lemma PaperWeakApproximationData.monoBound_A
     (W : PaperWeakApproximationData C) {A' : ℤ} (hA : W.A ≤ A') :
     (W.monoBound hA).A = A' := rfl
-
-/-- The self-vanishing argument uses none of the generation field. -/
-theorem PaperWeakApproximationData.eventuallyHomZero_self
-    (W : PaperWeakApproximationData C) : EventuallyHomZero W.G W.G := by
-  refine ⟨2 * W.A, fun n hn f => W.hom_vanishing ?_ f⟩
-  apply W.t.le_monotone (show W.A - n ≤ -W.A by omega)
-  exact W.t.le_shift W.A n (W.A - n) (by omega) W.G W.G_mem_le
-
-/-- The forward finite-thick-envelope argument also uses no generation. -/
-theorem eventuallyHomZero_self_of_mem_triangEnvelope
-    (W : PaperWeakApproximationData C) {G' : C}
-    (hG' : (ObjectProperty.singleton W.G).triangEnvelope G') :
-    EventuallyHomZero G' G' :=
-  eventuallyHomZero_of_mem_triangEnvelope W.eventuallyHomZero_self hG' hG'
 
 end Basic
 
@@ -215,7 +199,6 @@ end RecollementGeneration
 end RelativeWeakApprox.PaperM2
 
 #print axioms RelativeWeakApprox.PaperM2.PaperWeakApproximationData.monoBound
-#print axioms RelativeWeakApprox.PaperM2.PaperWeakApproximationData.eventuallyHomZero_self
 #print axioms RelativeWeakApprox.PaperM2.isPaperGenerator_of_retract
 #print axioms RelativeWeakApprox.PaperM2.isPaperGenerator_shift
 #print axioms RelativeWeakApprox.PaperM2.isPaperGenerator_leftAdjoint_obj

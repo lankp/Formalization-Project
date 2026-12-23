@@ -61,8 +61,8 @@ satisfiable.
   `isClosed_supp_of_dbCoh`): zero objects lie in `D^b_coh(Y_i)` (`DbCoh_of_isZero`) and are
   pseudo-coherent objects of `D_qc`; `FullyFaithfulOn`, `IsEquivalenceOn` are satisfiable
   (`Statements.isEquivalenceOn_id`).  The two hypotheses of `loci_eq_compl_of_cones` on the fibre
-  transforms are what the first half of GL26's proof of Theorem 12.3 establishes for the cones of
-  the unit and the counit; no instance of them is constructed here.  GL26 Lemma 2.9
+  transforms hold in Theorem 12.3 for the cones of the unit and the counit; no instance of them is
+  constructed here.  GL26 Lemma 2.9
   (`RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport`) is used by name.
 * **Theorem 12.3** (`isOpen_FMLocus_and_isOpen_fmLocus`, `fibre_iff_isIso_pull_unit`): Setup 2.20 is
   satisfiable; the
