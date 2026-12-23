@@ -17,8 +17,10 @@ the wrong strategy.
 
 **The proofs are the manuscripts' proofs.**  The Lean proof of a result follows the printed
 proof: the same steps, in the same order of ideas, through the same intermediate statements and
-cited results.  A step that is unclear is put to the maintainer as a precise question
-(principle 3); convenience and length are no reasons for another route.
+cited results.  Convenience and length are no reasons for another route, and nobody is asked
+for leave to take one.  Where a printed step leaves an argument out or cannot stand as written,
+the session supplies what is missing, keeping every other printed step, and records it in the
+working repository (principle 3).
 
 **A step the libraries have is not proved again.**  Where a printed step, or a result the print
 cites, is a theorem of Mathlib or AxiomMath, the Lean proof uses that theorem by its name; the
@@ -30,8 +32,9 @@ docstring names it.
 2. **Nothing is assumed except Mathlib and AxiomMath.**  What a proof needs beyond them is
    formalized here, citing its source in the docstring, and listed in `results/LITERATURE.md`
    when it comes from the literature.
-3. **Ask.**  An unclear step or a statement that looks wrong goes as a precise question to the
-   orchestrator, who asks the maintainer.  Do not guess.
+3. **Fill and record.**  An unclear step is worked out and written, not replaced.  What a
+   session supplies beyond the print is reported to the orchestrator, who records it for the
+   maintainer; the work does not wait for an answer.
 4. **Decide effectively and efficiently.**  Route work to the session that has the right build;
    formalize the printed proof in the most direct way; report a dead end quickly.
 5. **Clean code and architecture.**  One directory per subject, small modules, no duplicated
@@ -55,8 +58,8 @@ docstring names it.
 3. **Every numbered result of a formalized manuscript is proved** by a tagged declaration in the
    file of its subject whose statement implies the printed one; its docstring says how the two
    relate when they differ.  The proof follows the printed one ("Mathematical Fidelity").  A
-   weaker or false rendering is not accepted: the missing mathematics is formalized, or the
-   point is put to the maintainer, and meanwhile the result is a row of `results/TODO.md`.
+   weaker or false rendering is not accepted: the missing mathematics is formalized, and
+   meanwhile the result is a row of `results/TODO.md`.
 4. **Pinned statements change only with the orchestrator.**  `results/statement-baseline*.txt`
    are re-recorded only by the orchestrator (after `scripts/check_renames.py` for a renaming), or
    by the verifier for additions only.  The baselines of the checks likewise, and only shrink.
@@ -305,7 +308,8 @@ which the module-system pass removes.  When every baseline is empty, every libra
   `scripts/verify_all.sh --ci` passes, run by a session other than its author's; only the
   orchestrator merges, after the seven steps on the merged tree.  CI runs on each published
   state in the public repository.  Workers use the slots
-  `worker/1` … `worker/16` and touch only the files their brief names.
+  `worker/1` … `worker/16` and touch only the files their brief names.  A further branch exists
+  only while it is necessary and is deleted when its reason ends.
 - **Lean, Mathlib and AxiomMath move together**: `lean-toolchain` and the Mathlib revision equal
   `StacksProject/`'s, and change only when the orchestrator merges `upstream`.
 - **Usage.**  The maintainer sets how many sessions work at once.
