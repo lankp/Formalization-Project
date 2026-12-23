@@ -84,11 +84,14 @@ import FourierMukai.ForMathlib.CategoryTheory.Bicategory.InducedBicategory
 import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Strict.Pseudofunctor
 import FourierMukai.ForMathlib.CategoryTheory.Linear.ExtGrowth
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Equivalence
+import FourierMukai.ForMathlib.CategoryTheory.Preadditive.AdditiveFunctor
+import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShift
+import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Basic
+import FourierMukai.ForMathlib.CategoryTheory.Triangulated.OrthogonalDecomposition.Defs
 import FourierMukai.ForMathlib.LinearAlgebra.ExteriorAlgebra.Grading
 import FourierMukai.ForMathlib.LinearAlgebra.Pi
 import FourierMukai.ForMathlib.LinearAlgebra.Prod
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Linear
-import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShift
 import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShiftTwo
 import FourierMukai.ForMathlib.LinearAlgebra.FiniteDimensional.Exact
 import FourierMukai.ForMathlib.CategoryTheory.Subobject.Colimit

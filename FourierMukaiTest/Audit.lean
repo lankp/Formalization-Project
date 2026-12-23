@@ -464,6 +464,15 @@ example (X : RelativeFM.Trans.CatWithTranslation.{0, 1}) :
 #print axioms CategoryTheory.Limits.Telescope.splitting
 #print axioms CochainComplex.isKProjective_colimit_of_splitMono
 #print axioms CategoryTheory.ObjectProperty.inverseImageιEquivalence
+#print axioms CategoryTheory.Functor.preservesBiproductsOfShape_of_additive
+-- Lan26k Lemmas 6.7 and 6.8 (`ForMathlib/CategoryTheory/Triangulated/OrthogonalDecomposition/`):
+#print axioms CategoryTheory.ObjectProperty.IsOrthogonalDecomposition.isStableUnderRetracts
+#print axioms CategoryTheory.ObjectProperty.IsOrthogonalDecomposition.isZero
+#print axioms CategoryTheory.ObjectProperty.IsOrthogonalDecomposition.map
+#print axioms CategoryTheory.ObjectProperty.isIndecomposable_map_iff
+#print axioms CategoryTheory.ObjectProperty.IsOrthogonalDecomposition.existsUnique_equiv
+#print axioms CategoryTheory.ObjectProperty.IsOrthogonalDecomposition.of_isEmpty
+#print axioms CategoryTheory.ObjectProperty.IsOrthogonalDecomposition.of_unique
 #print axioms Ideal.fg_span_singleton
 -- The results that use Stacks 09SR and 09SN from AxiomMath are in `FourierMukaiSpaces`; their
 -- `#print axioms` lines are in `FourierMukaiTest/AuditSpaces.lean`.

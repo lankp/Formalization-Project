@@ -532,9 +532,12 @@ warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Bicategory/S
 warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Linear/ExtGrowth.lean	5
 warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/ObjectProperty/Equivalence.lean	2
 warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/ObjectProperty/Linear.lean	1
+warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Preadditive/AdditiveFunctor.lean	1
 warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Shift/CommShift.lean	2
 warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Shift/CommShiftTwo.lean	2
 warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Subobject/Colimit.lean	1
+warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Triangulated/OrthogonalDecomposition/Basic.lean	1
+warning:module-system-import	FourierMukai/ForMathlib/CategoryTheory/Triangulated/OrthogonalDecomposition/Defs.lean	1
 warning:module-system-import	FourierMukai/ForMathlib/Data/Fin/Tuple/Basic.lean	2
 warning:module-system-import	FourierMukai/ForMathlib/Data/Nat/Choose/AddChoose.lean	3
 warning:module-system-import	FourierMukai/ForMathlib/LinearAlgebra/ExteriorAlgebra/Grading.lean	1

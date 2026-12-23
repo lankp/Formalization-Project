@@ -67,13 +67,14 @@ globs = ["FourierMukaiTest.StatementCheck", "FourierMukaiTest.AdjPseudofunctorSc
 # Mathlib-tier modules are listed one by one (`scripts/check_preprints.py` checks the list).
 [[lean_lib]]
 name = "Preprints"
-globs = ["Preprints.GL26", "Preprints.LP26"]
+globs = ["Preprints.GL26", "Preprints.LP26", "Preprints.Lan26k"]
 
 # The solutions of the comparator: each statement of `Preprints/<KEY>.lean` proved by the
 # library's tagged theorem.  Not a default target.
 [[lean_lib]]
 name = "FourierMukaiComparator"
-globs = ["FourierMukaiTest.Comparator.GL26", "FourierMukaiTest.Comparator.LP26"]
+globs = ["FourierMukaiTest.Comparator.GL26", "FourierMukaiTest.Comparator.LP26",
+  "FourierMukaiTest.Comparator.Lan26k"]
 
 # The challenges and solutions of the second tier (`comparator/Spaces/<KEY>.json`): statements
 # whose proofs need the modules of `FourierMukaiSpaces`.  Built by name by

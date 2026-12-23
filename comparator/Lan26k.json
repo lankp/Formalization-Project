@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Preprints.Lan26k",
+  "solution_module": "FourierMukaiTest.Comparator.Lan26k",
+  "theorem_names": [
+    "Lan26k.lem_orthogonal_basic1",
+    "Lan26k.lem_orthogonal_basic2",
+    "Lan26k.lem_orthogonal_basic3_decomposition",
+    "Lan26k.lem_orthogonal_basic3_indecomposability",
+    "Lan26k.lem_orthogonal_unique"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
