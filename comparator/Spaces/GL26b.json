@@ -5,7 +5,8 @@
     "GL26b.lem_smooth_if_all_representatives",
     "GL26b.lem_smooth_if_some_representatives",
     "GL26b.lem_smooth_characterize",
-    "GL26b.lem_regular_iff_for_all_field_extensions"
+    "GL26b.lem_regular_iff_for_all_field_extensions",
+    "GL26b.rmk_regular_locus_generalization"
   ],
   "permitted_axioms": [
     "propext",

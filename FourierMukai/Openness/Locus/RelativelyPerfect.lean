@@ -277,7 +277,7 @@ theorem isRelativelyPerfect_of_forall_mem_perfectFibreLocus (hS' : IsNoetherianS
       exact RingedSite.IsPerfect.of_iso _
         (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback e _ hsP)
         ((BaseChange.pullComp B S hS e s.hom).app _).symm
-    exact ⟨y, hy.trans hy₀, dbqc_of_perf
+    exact ⟨y, hy.trans hy₀, Perfectness.dbqc_of_perf
       (isQuasiCompactSpace_yoneda_of_isAffine B S hS _
         (inferInstanceAs (IsAffine (Spec (.of y.carrier)))))
       (RingedSite.IsPerfect.of_iso _ h₂ ((BaseChange.pullComp B S hS _ _).app _))⟩

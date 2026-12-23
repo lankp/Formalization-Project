@@ -34,11 +34,16 @@ first morphism is `-j_!(w)[1]`, gives `ζ : G[n] ⟶ j_!W[1]` (`z` below) with
 The definitions of this subject that the statements of [LP26] use are in
 `FourierMukai/WeakApproximability/Defs.lean`.
 
+## Main definitions
+
+* `RelativeWeakApprox.PaperM2.envelopeAndLe`: the property `P = ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}` of
+  Setup 4.4.
+
 ## Main results
 
-* `RelativeWeakApprox.PaperM2.nonempty_pLift_shift_iStar_obj`: Lemma 4.6: Every morphism from
-  `(i^*G)[n]` to `i^*Y`, with `Y ∈ D^{≤A+1}` and `-A-1 ≤ n ≤ A`, has a `P`-lift for `P =
-  ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}`.
+* `RelativeWeakApprox.PaperM2.nonempty_pLift_shift_iStar_obj`: general form of Lemma 4.6:
+  every morphism from `(i^*G)[n]` to `i^*Y`, with `Y ∈ D^{≤A+1}` and `-A-1 ≤ n ≤ A`, has a `P`-lift
+  for `P = ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}`.
 -/
 
 @[expose] public section
@@ -169,9 +174,13 @@ theorem envelope_jShriek_obj [HasCoproducts.{v} DU] [HasCoproducts.{v} D]
     infer_instance
   simpa only [add_zero] using envelope_add_map_obj R.jShriek GU G a b 0 0 hGU hW
 
-/-- **Lemma 4.6** (`lem:onecell`).  Every morphism from `(i^*G)[n]` to `i^*Y`, with
-`Y ∈ D^{≤A+1}` and `-A-1 ≤ n ≤ A`, has a `P`-lift for
-`P = ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}`.
+/-- The property `P` of Setup 4.4, with `K = A+1` and `B = 3*A`. -/
+def envelopeAndLe (G : D) (tD : TStructure D) (A : ℤ) : ObjectProperty D := fun E =>
+  envelope G (-3 * A) (3 * A) E ∧ tD.le (A + 1) E
+
+/-- The general form of **Lemma 4.6** (`GluingSetup.nonempty_pLift_shift_iStar_obj`), with the
+parts of Setup 4.4 that the proof uses as hypotheses. Every morphism from `(i^*G)[n]` to `i^*Y`,
+with `Y ∈ D^{≤A+1}` and `-A-1 ≤ n ≤ A`, has a `P`-lift for `P = ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}`.
 
 The weak approximation data on `D_U` supplies the common bound `A`; `hG_le`,
 `hGU`, and `hvan` are respectively the statements `G ∈ D^{≤0}`,
@@ -180,14 +189,7 @@ is specified by `hglue`.  The `HasCoproducts` hypotheses are needed by the
 project's general functoriality theorem for envelopes.  No additional
 recollement compatibility is assumed.  “Admits a lift” is rendered as
 `Nonempty (PLift ...)`, because `PLift` contains categorical data and the
-existence theorems for distinguished triangles eliminate only into `Prop`.
-
-Source statement: Assume \Cref{setup:standing}. Let $Y\in \mathcal{D}^{\leq K}$, $-A-1\leq n\leq A$,
-and $f^\prime \colon (i^\ast G)[n]\to i^\ast Y$. Then $f^\prime$ admits a $\mathcal{P}$-lift.
-
-In place of Setup 4.4 the statement takes from it what the proof uses, as listed above;
-`GluingSetup.exists_PLift` is the lemma for a `GluingSetup`. -/
-@[paper LP26 "lem:onecell"]
+existence theorems for distinguished triangles eliminate only into `Prop`. -/
 theorem nonempty_pLift_shift_iStar_obj [HasCoproducts.{v} DU] [HasCoproducts.{v} D]
     (R : Recollement DZ D DU) (WU : PaperWeakApproximationData DU)
     (tD : TStructure D) (tZ : TStructure DZ)

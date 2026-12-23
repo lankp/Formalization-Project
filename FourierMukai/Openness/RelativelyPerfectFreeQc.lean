@@ -161,7 +161,7 @@ theorem isRelPerfOver_of_isEquivalenceOn_dqc (hS' : IsNoetherianSpace hZ S') (hf
         ((Stacks.isCompactObject_iff_sumUniverse_isCompactAb G₂').1 hG₂.1))
     have hQp : Perf Y₁ Q.obj := (isCompactAb_iff_perf hY₁.1 hY₁.2.1 Q).1 hQc
     obtain ⟨⟨-, c, -, hc⟩, -⟩ :=
-      (Perfectness.dbqc_iff _).1 (dbqc_of_perf hY₁.1 hQp)
+      (Perfectness.dbqc_iff _).1 (Perfectness.dbqc_of_perf hY₁.1 hQp)
     obtain ⟨⟨a, -, ha, -⟩, -⟩ := (Perfectness.dbqc_iff _).1 hA.1
     obtain ⟨a', ha'⟩ : ∃ a' : ℤ, ((Dqc Y₂).ι.obj (F.obj Aq)).IsGE a' := by
       refine (Spaces.Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero hZ Y₂ hY₂.1 hY₂.2.1 G₂ hG₂

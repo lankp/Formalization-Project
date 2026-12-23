@@ -207,12 +207,14 @@ import FourierMukai.Openness.PartnersEquivalence
 import FourierMukai.Openness.RelativelyPerfectFreeQc
 import FourierMukai.Openness.RepresentativeIndependence
 import FourierMukai.Perfectness.Affine
+import FourierMukai.Perfectness.AffineGenerator
 import FourierMukai.Perfectness.Characterization
 import FourierMukai.Perfectness.Locality.Descent
 import FourierMukai.Perfectness.Locality.Etale
 import FourierMukai.Perfectness.Locality.NonVacuity
 import FourierMukai.Perfectness.Locality.Representatives
 import FourierMukai.Perfectness.NonVacuity
+import FourierMukai.Perfectness.Regular
 import FourierMukai.PreferredEquivalence.Basic
 import FourierMukai.PreferredEquivalence.NonVacuity
 import FourierMukai.PreferredEquivalence.Qcqs

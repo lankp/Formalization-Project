@@ -75,7 +75,7 @@ closed-point variant (`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`), 
 Tagged AxiomMath inputs:
 `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
 `AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`, those of
-`Perfectness.dbqc_push_representative_unitD` and of `DescentAscent.perf_le_dbCoh`, and
+`Perfectness.dbqc_push_representative_unitD` and of `Perfectness.perf_le_dbCoh`, and
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory` (for `Dbcoh.dbCoh_shift`).
 -/
 
@@ -243,7 +243,7 @@ theorem isEquivalenceOn_perf_of_dbCoh (hY₁ : IsNoetherianSpace hZ Y₁)
         DbCoh X A.obj ∧
           homologicallyFinite (fun F : (Dqc X).FullSubcategory => DbCoh X F.obj) A :=
     fun {X} _ hX => funext fun A => propext
-      ⟨fun hA => ⟨perf_le_dbCoh hX.1 _ hA,
+      ⟨fun hA => ⟨Perfectness.perf_le_dbCoh hX.1 _ hA,
         homologicallyFinite_of_perf hZ hX.1 hX.2.1 A hA⟩,
       fun hA => perf_of_homologicallyFinite hF hZ hX A hA.1 hA.2⟩
   rw [e hY₁, e hY₂]

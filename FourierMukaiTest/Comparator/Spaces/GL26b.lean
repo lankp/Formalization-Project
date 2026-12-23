@@ -3,6 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Regular
 import FourierMukai.AlgebraicSpace.Smooth
 
 /-!
@@ -37,7 +38,7 @@ theorem lem_smooth_if_some_representatives {X Y : AlgebraicSpaces B S hS} (f : Y
     (h : ∀ p : Pts X, ∃ x : Representative X, x.Represents p ∧
       IsSmoothHom (pullback.snd f x.hom))
     (x' : Representative X) : IsSmoothHom (pullback.snd f x'.hom) :=
-  isSmoothHom_pullback_snd_of_forall_exists_represents f hfp hfl h x'
+  isSmoothHom_pullback_snd_of_forall_exists_represents f hfp h x'
 
 /-- **Lemma 5.3**, by `RelativeFM.Spaces.Smooth.isSmoothHom_tfae`. -/
 theorem lem_smooth_characterize {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
@@ -57,6 +58,12 @@ theorem lem_regular_iff_for_all_field_extensions {k : Type u} [Field k]
       ∀ (k' : Type u) [Field k'] (hk' : B.Contains (Spec (.of k'))) (σ' : Spec (.of k') ⟶ S)
         (t : fieldSpace hS hk' σ' ⟶ fieldSpace hS hk σ), IsRegularSpace (pullback f t) :=
   isSmoothHom_iff_forall_isRegularSpace_pullback f hfp
+
+/-- **Remark 5.5**, by `RelativeFM.Spaces.Regular.isRegularAt_of_specializes`. -/
+theorem rmk_regular_locus_generalization {X : AlgebraicSpaces B S hS}
+    (hX : IsDecentSpace B S hS X.1) {x x' : Pts X} (h : x ⤳ x')
+    (hx' : IsRegularAt B S hS X.1 x') : IsRegularAt B S hS X.1 x :=
+  RelativeFM.Spaces.Regular.isRegularAt_of_specializes hX h hx'
 
 end
 

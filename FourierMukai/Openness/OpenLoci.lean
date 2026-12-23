@@ -273,9 +273,9 @@ theorem isOpen_FMLocus_and_isOpen_fmLocus : FMLociIsOpenStatement (B := B) (S :=
       hZ f₁ f₂ hS' hf₁
     hf₂ K hKq hKpc h2 _ e _ adj A hA
   -- the cones of `η_{G₁}`, `ε_{G₂}` lie in `D^b_coh`
-  have hG₁db : DbCoh Y₁ G₁'.obj := perf_le_dbCoh hY₁.1 _
+  have hG₁db : DbCoh Y₁ G₁'.obj := Perfectness.perf_le_dbCoh hY₁.1 _
     ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₁ hY₁.1 hY₁.2.1 G₁).1 hG₁.1)
-  have hG₂db : DbCoh Y₂ G₂'.obj := perf_le_dbCoh hY₂.1 _
+  have hG₂db : DbCoh Y₂ G₂'.obj := Perfectness.perf_le_dbCoh hY₂.1 _
     ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₂ hY₂.1 hY₂.2.1 G₂).1 hG₂.1)
   obtain ⟨C₁, g₁, k₁, hT₁⟩ := distinguished_cocone_triangle (adj.unit.app G₁').hom
   obtain ⟨C₂, g₂, k₂, hT₂⟩ := distinguished_cocone_triangle (adj.counit.app G₂').hom

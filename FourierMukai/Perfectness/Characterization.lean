@@ -165,6 +165,24 @@ theorem hasFiniteFlatDimension_of_perf
   exact (dbqc_iff _).2 ⟨⟨a + c, m, hc A a ha, hm⟩,
     AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X E A hEq hAq⟩
 
+/-- On a quasi-compact algebraic space a perfect object lies in `D^b_qc` (Proposition 3.12,
+(1) ⇒ (2), applied to `𝒪_X`). -/
+theorem dbqc_of_perf (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Perf X E) : Dbqc X E :=
+  dbqc_of_iso ((smallEtaleDerivedTensorProduct B S hS X).unitIso E)
+    ((hasFiniteFlatDimension_of_perf hXqc hE).2 _ (dbqc_unitD X))
+
+/-- `Perf(X) ⊆ D_qc(X)` (Stacks 08DQ via
+`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`). -/
+theorem perf_le_dqc : Perf X ≤ Dqc X := fun E h ↦
+  AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB X E h
+
+/-- On a quasi-compact space, `Perf(X) ⊆ D^b_coh(X)`: perfect objects are bounded (Proposition 3.12,
+(1) ⇒ (2), `dbqc_of_perf`) and pseudo-coherent (Stacks 08G8). -/
+theorem perf_le_dbCoh (hXqc : IsQuasiCompactSpace B S hS X.1) : Perf X ≤ DbCoh X := fun _ h ↦
+  ⟨dbqc_of_perf hXqc h,
+    AlgebraicGeometry.RingedSite.isPseudoCoherent_of_isPerfect_general
+      (smallEtaleRingedSite B S hS X.1 X.2) h⟩
+
 /-- **Proposition 3.12, (2) ⇒ (3)** (`prop:perfectness2` ⇒ `prop:perfectness3`), by Lemma 3.1:
 `Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`. -/
 theorem tensorPointBounded_of_hasFiniteFlatDimension (hZ : B.Contains (⊤_ Scheme.{u}))

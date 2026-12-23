@@ -16,8 +16,10 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   `t : Spec k ⟶ X` from the spectrum of a field with `t(Spec k) = p`, `t` represents `p`
   (`ofHom_represents_of_mem_range`).  Proved, as stated.
 
-Also, for later use: the space `Spec k` has exactly one point (`pts_fieldSpace_eq`), and every
-morphism between spectra of fields is surjective on points (`ptsMap_fieldSpace_surjective`).
+Also, for later use: the space `Spec k` has exactly one point (`pts_fieldSpace_eq`), every
+morphism between spectra of fields is surjective on points (`ptsMap_fieldSpace_surjective`), and
+two representatives of one point are dominated by a third (`exists_common_representative`,
+Stacks 03BT).
 
 ## The model and the proof
 
@@ -130,5 +132,31 @@ theorem ofHom_represents_of_mem_range {X : AlgebraicSpaces B S hS} (t : fieldSpa
     {p : Pts X} (hp : p ∈ Set.range (ptsMap t)) : (ofHom t).Represents p := by
   rw [range_ptsMap t] at hp
   exact hp.symm
+
+/-! ### Two representatives of one point -/
+
+variable {X : AlgebraicSpaces B S hS}
+
+/-- The morphism `Spec ℓ ⟶ Spec k` of algebraic spaces given by a morphism of the site between
+the objects of two representatives. -/
+abbrev fieldMap {x r : Representative X}
+    (a : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1) : r.space ⟶ x.space :=
+  ObjectProperty.homMk (yoneda.map a)
+
+/-- **Two representatives of one point are dominated by a third** (Stacks 03BT): if
+`t : Spec k ⟶ X` and `h : Spec k' ⟶ X` represent the same point, there are a field `ℓ` and
+`b : Spec ℓ ⟶ Spec k`, `a : Spec ℓ ⟶ Spec k'` with `t ∘ b = h ∘ a`. -/
+theorem exists_common_representative (x y : Representative X) (h : x.point = y.point) :
+    ∃ (r : Representative X) (a : r.siteObject B S hS X.1 ⟶ x.siteObject B S hS X.1)
+      (b : r.siteObject B S hS X.1 ⟶ y.siteObject B S hS X.1),
+      fieldMap a ≫ x.hom = r.hom ∧ fieldMap b ≫ y.hom = r.hom := by
+  obtain ⟨r, ⟨a, ha⟩, ⟨b, hb⟩⟩ := (FieldValuedPoint.class_eq_class_iff B S hS X.1 x y).1 h
+  refine ⟨r, a, b, ObjectProperty.hom_ext _ ?_, ObjectProperty.hom_ext _ ?_⟩
+  · change yoneda.map a ≫ yonedaEquiv.symm x.value = yonedaEquiv.symm r.value
+    rw [← ha]
+    exact (yonedaEquiv_symm_map a.op x.value).symm
+  · change yoneda.map b ≫ yonedaEquiv.symm y.value = yonedaEquiv.symm r.value
+    rw [← hb]
+    exact (yonedaEquiv_symm_map b.op y.value).symm
 
 end RelativeFM.Spaces.Points

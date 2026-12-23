@@ -247,6 +247,7 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Points.exists_isClosedPt_of_isClosed
 #print axioms RelativeFM.Spaces.Points.isQuasiAffineHom_of_isAffineHom
 #print axioms RelativeFM.Spaces.Points.Representative.isQuasiAffineHom_hom
+#print axioms RelativeFM.Spaces.Points.exists_common_representative
 
 -- Stacks 07UB for `D^+_coh`, `D^b_coh` (piece P1 of GL26 Lemma 5.15;
 -- `FourierMukai/AlgebraicSpace/Coherence/`)
@@ -399,13 +400,15 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.spanTransformPullIso
 #print axioms RelativeFM.Spaces.spanTransformIsoTransformOverSymm
 -- Smooth morphisms of algebraic spaces tested on points, [GL26b] §5
--- (`FourierMukai/AlgebraicSpace/Smooth.lean`, `FourierMukai/ForStacks/AlgebraicGeometry/Spaces/`)
-#print axioms AlgebraicGeometry.Space.isSmoothAt_of_isSmooth_of_isPullback
-#print axioms RelativeFM.Spaces.Smooth.ptsMap_hom_eq_point
+-- (`FourierMukai/AlgebraicSpace/Smooth.lean`)
 #print axioms RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd
 #print axioms RelativeFM.Spaces.Smooth.isRegularSpace_of_isSmoothHom
-#print axioms RelativeFM.Spaces.Smooth.isSmoothAt_of_represents
+#print axioms RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd_comp_iff
+#print axioms RelativeFM.Spaces.Smooth.exists_etale_chart_pullback
+#print axioms RelativeFM.Spaces.Smooth.exists_chart_pullback_hom
+#print axioms RelativeFM.Spaces.Smooth.smooth_fiberToSpecResidueField_of_forall_representative
 #print axioms RelativeFM.Spaces.Smooth.isSmoothHom_of_forall_representative
+#print axioms RelativeFM.Spaces.Smooth.smooth_of_smooth_of_common_representative
 #print axioms RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd_of_forall_exists_represents
 #print axioms RelativeFM.Spaces.Smooth.isSmoothHom_tfae
 #print axioms RelativeFM.Spaces.Smooth.isRegular_pullback_of_isRegularSpace_pullback
@@ -415,6 +418,21 @@ open RelativeFM.Spaces
 #print axioms RelativeFM.Spaces.Smooth.isFlatHom_id
 #print axioms RelativeFM.Spaces.Smooth.isLocallyOfFinitePresentationHom_id
 #print axioms RelativeFM.Spaces.Smooth.isRegularSpace_fieldSpace
+-- The regular locus of algebraic spaces and the site's local rings, [GL26b] §5
+-- (`FourierMukai/AlgebraicSpace/Regular.lean`, `FourierMukai/ForStacks/AlgebraicGeometry/Size/`)
+#print axioms AlgebraicGeometry.BigFppfSite.contains_spec_of_cardinalMk_le
+#print axioms AlgebraicGeometry.BigFppfSite.contains_spec_residueField
+#print axioms RelativeFM.Spaces.Regular.isDecentSpace_of_isNoetherianSpace
+#print axioms IsLocalization.AtPrime.isRegularLocalRing
+#print axioms AlgebraicGeometry.Scheme.isRegularLocalRing_stalk_of_specializes
+#print axioms RelativeFM.Spaces.Regular.isRegularAt_of_specializes
+#print axioms RelativeFM.Spaces.Regular.isRegularSpace_iff_forall_isRegularAt
+#print axioms RelativeFM.Spaces.Regular.isRegularSpace_iff_forall_isClosedPt
+#print axioms RelativeFM.Spaces.Regular.isNoetherianSpace_yonedaSpace_of_isRegularRing
+#print axioms RelativeFM.Spaces.Regular.isRegularAt_yonedaSpace_of_isRegularRing
+-- Thick envelopes along triangulated functors (`FourierMukai/ForStacks/CategoryTheory/`)
+#print axioms CategoryTheory.ObjectProperty.triangEnvelope_le_inverseImage_triangEnvelope_map
+#print axioms CategoryTheory.ObjectProperty.triangEnvelope_map_le
 
 -- adjoints of the inclusion of the kernel of an exact functor
 #print axioms CategoryTheory.Adjunction.isLeftAdjoint_of_essImage_eq_kernel

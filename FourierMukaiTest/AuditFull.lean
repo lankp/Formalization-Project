@@ -283,7 +283,7 @@ moved there from `FourierMukaiSpaces.lean` in wave A; each must report only `pro
 #print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOver_of_faithfullyFlat_baseChangeKernel
 #print axioms RelativeFM.Spaces.Dbcoh.exists_representative_over
 #print axioms RelativeFM.Spaces.Dbcoh.isNoetherianSpace_space
-#print axioms RelativeFM.Spaces.Dbcoh.dbqc_of_perf
+#print axioms RelativeFM.Spaces.Perfectness.dbqc_of_perf
 #print axioms RelativeFM.Spaces.Dbcoh.perf_pull_push_tensorObj
 #print axioms RelativeFM.Spaces.Dbcoh.isRelativelyPerfect_of_closedFibres
 #print axioms RelativeFM.Spaces.Dbcoh.isRelPerfOverFst_of_closedFibres
@@ -379,7 +379,6 @@ open RelativeFM.Spaces.Dbcoh in
 #print axioms RelativeFM.Spaces.Openness.isRelativelyPerfect_pull_of_isoSquare
 #print axioms RelativeFM.Spaces.Openness.isRelPerfOverFst_baseChangeKernel_comp
 #print axioms RelativeFM.Spaces.Openness.isRelPerfOverSnd_baseChangeKernel_comp
-#print axioms RelativeFM.Spaces.Points.exists_common_representative
 #print axioms RelativeFM.Spaces.Points.isQuasiAffineHom_fieldMap
 #print axioms RelativeFM.Spaces.Points.isFlatHom_fieldMap
 #print axioms RelativeFM.Spaces.Points.isSurjective_fieldMap
@@ -616,7 +615,7 @@ open RelativeFM.Spaces.Reflexive in
 #print axioms RelativeFM.Spaces.DescentAscent.fullyFaithful_tfae
 #print axioms RelativeFM.Spaces.DescentAscent.isEquivalence_tfae
 #print axioms RelativeFM.Spaces.DescentAscent.FFOrEquivOnDqcDbCohPerfTFAEStatement
-#print axioms RelativeFM.Spaces.DescentAscent.perf_le_dbCoh
+#print axioms RelativeFM.Spaces.Perfectness.perf_le_dbCoh
 #print axioms RelativeFM.Spaces.DescentAscent.sumCompactObjects_eq
 #print axioms RelativeFM.Spaces.DescentAscent.isCompactAb_and_isPaperGenerator
 #print axioms RelativeFM.Spaces.DescentAscent.exists_compactGenerator
@@ -1311,3 +1310,13 @@ open RelativeFM.Spaces.Elliptic in
 #print axioms CochainComplex.DerivedTensor.comparisonCommShift_canonicalDerivedTensorProduct
 #print axioms CochainComplex.DerivedTensor.DerivedTensorProduct.tensorIso_hom_app_app_comp_derivedAssociatorIso
 #print axioms CochainComplex.DerivedTensor.DerivedTensorProduct.tensorIso_hom_commShift₂Int
+-- Regularity and perfectness, [GL26b] Example 2.1 (`FourierMukai/Perfectness/Regular.lean`,
+-- `FourierMukai/Perfectness/AffineGenerator.lean`)
+#print axioms RelativeFM.Spaces.Perfectness.perf_le_triangEnvelope_structureObj
+#print axioms RelativeFM.Spaces.Perfectness.triangEnvelope_structureObj_eq_perf
+#print axioms RelativeFM.Spaces.Perfectness.isRegularRing_of_isRegularSpace
+#print axioms RelativeFM.Spaces.Perfectness.isPerfect_chartSections
+#print axioms RelativeFM.Spaces.Perfectness.perf_pull_of_isPerfect_chartSections
+#print axioms RelativeFM.Spaces.Perfectness.dbCoh_le_perf_of_isRegularSpace
+#print axioms RelativeFM.Spaces.Perfectness.triangEnvelope_structureObj_eq_dbCoh
+#print axioms RelativeFM.Spaces.Perfectness.triangEnvelope_structureObj_eq_dbCoh_yonedaSpace

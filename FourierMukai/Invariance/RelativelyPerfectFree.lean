@@ -103,7 +103,7 @@ theorem isEquivalenceOn_transformOver_tfae
   have e₂ := (isEquivalenceOn_iff_of_iso e (fun _ h => Properness.dqc_of_dminusCoh h)
     (fun _ h => Properness.dqc_of_dminusCoh h)).trans (h26'.out 1 2).symm
   have e₃ := (isEquivalenceOn_iff_of_iso e dbCoh_le_dqc dbCoh_le_dqc).trans (h26'.out 1 3).symm
-  have e₄ := (isEquivalenceOn_iff_of_iso e (perf_le_dqc) (perf_le_dqc)).trans
+  have e₄ := (isEquivalenceOn_iff_of_iso e Perfectness.perf_le_dqc Perfectness.perf_le_dqc).trans
     (h26'.out 1 4).symm
   tfae_have 1 ↔ 2 := e₁.trans e₂.symm
   tfae_have 1 ↔ 3 := e₁.trans e₃.symm

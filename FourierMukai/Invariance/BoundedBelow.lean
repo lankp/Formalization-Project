@@ -116,7 +116,7 @@ theorem homBoundedBelow_dminusCoh_iff (hX : IsNoetherianSpace hZ X)
     let P' : (Dqc X).FullSubcategory := P
     have hPp : Perf X P'.obj := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hX.1 hX.2.1
       P).1 hP.1
-    have hPd : DbCoh X P'.obj := perf_le_dbCoh hX.1 _ hPp
+    have hPd : DbCoh X P'.obj := Perfectness.perf_le_dbCoh hX.1 _ hPp
     obtain ⟨i, hi⟩ := h P' ((dbCoh_iff_dminusCoh_and_isGE hZ hX _).1 hPd).1
     refine (Spaces.Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero hZ X hX.1 hX.2.1 P hP
         ((Dqc X).ι.obj F) F.property).2

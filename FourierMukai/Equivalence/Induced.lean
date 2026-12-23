@@ -134,19 +134,6 @@ variable {X : AlgebraicSpaces B S hS}
 instance isClosedUnderIsomorphisms_perf : (Perf X).IsClosedUnderIsomorphisms :=
   ⟨fun e h => RingedSite.IsPerfect.of_iso _ h e⟩
 
-/-- `Perf(X) ⊆ D_qc(X)` (Stacks 08DQ via
-`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`). -/
-theorem perf_le_dqc : Perf X ≤ Dqc X := fun E h =>
-    AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB X E h
-
-/-- On a quasi-compact space, `Perf(X) ⊆ D^b_coh(X)`: perfect objects are bounded (Proposition 3.12,
-(1) ⇒ (2), `dbqc_of_perf`) and pseudo-coherent (Stacks 08G8). -/
-theorem perf_le_dbCoh (hXqc : IsQuasiCompactSpace B S hS X.1) :
-    Perf X ≤ DbCoh X := fun _ h =>
-  ⟨dbqc_of_perf hXqc h,
-    AlgebraicGeometry.RingedSite.isPseudoCoherent_of_isPerfect_general (smallEtaleRingedSite B S hS
-    X.1 X.2) h⟩
-
 /-- **The compact objects of `D_qc(X)` are the perfect ones** (Stacks 09M8), as properties of
 `D_qc(X)`. -/
 theorem sumCompactObjects_eq {hZ : B.Contains (⊤_ Scheme.{u})}
@@ -337,10 +324,10 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_core (hS' : IsNoetherianSpace hZ S')
   let Q₂ : ObjectProperty (Dqc Y₂).FullSubcategory := fun A => DbCoh Y₂ A.obj
   have hQ₁ : sumCompactObjects.{u} (Dqc Y₁).FullSubcategory ≤ Q₁ := by
     rw [hc₁]
-    exact fun A h => perf_le_dbCoh hY₁.1 _ h
+    exact fun A h => Perfectness.perf_le_dbCoh hY₁.1 _ h
   have hQ₂ : sumCompactObjects.{u} (Dqc Y₂).FullSubcategory ≤ Q₂ := by
     rw [hc₂]
-    exact fun A h => perf_le_dbCoh hY₂.1 _ h
+    exact fun A h => Perfectness.perf_le_dbCoh hY₂.1 _ h
   have hFQ : ∀ A, Q₁ A → Q₂ (F.obj A) := fun A h => hDb A.obj h
   let e := transformDqcIso f₁ f₂ hp₂.qc hp₂.qs Kq
   have e1 : IsEquivalenceOn (Dqc Y₁) (Dqc Y₂) (transformOver f₁ f₂ K) ↔ F.IsEquivalence :=
@@ -362,7 +349,7 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_core (hS' : IsNoetherianSpace hZ S')
         FullyFaithfulOn (sumCompactObjects.{u} (Dqc Y₁).FullSubcategory)
           (sumCompactObjects.{u} (Dqc Y₂).FullSubcategory) F := by
       rw [hc₁, hc₂]
-      exact fullyFaithfulOn_iff_of_iso e perf_le_dqc
+      exact fullyFaithfulOn_iff_of_iso e Perfectness.perf_le_dqc
     tfae_have 1 ↔ 2 := i1.trans ((hcat.out 1 2).trans i2.symm)
     tfae_have 1 ↔ 3 := i1.trans ((hcat.out 1 3).trans i3.symm)
     tfae_finish
@@ -374,7 +361,7 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_core (hS' : IsNoetherianSpace hZ S')
         IsEquivalenceOn (sumCompactObjects.{u} (Dqc Y₁).FullSubcategory)
           (sumCompactObjects.{u} (Dqc Y₂).FullSubcategory) F := by
       rw [hc₁, hc₂]
-      exact isEquivalenceOn_iff_of_iso e perf_le_dqc perf_le_dqc
+      exact isEquivalenceOn_iff_of_iso e Perfectness.perf_le_dqc Perfectness.perf_le_dqc
     tfae_have 1 ↔ 2 := e1.trans ((hcat.out 1 2).trans e2.symm)
     tfae_have 1 ↔ 3 := e1.trans ((hcat.out 1 3).trans i3.symm)
     tfae_finish

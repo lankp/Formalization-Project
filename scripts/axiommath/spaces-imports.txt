@@ -351,11 +351,13 @@ StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.RightTExactnessGene
 StacksFrontier.Algebra.Homology.StupidTruncationLE
 
 # Smooth morphisms and regularity of algebraic spaces for [GL26b] §5 (FourierMukai/AlgebraicSpace/
-# Defs.lean, Smooth.lean, FourierMukai/ForStacks/AlgebraicGeometry/Spaces/Smooth.lean): smooth
-# morphisms of spaces (Spaces.Smooth, 03ZC; SmoothTfae, 03ZF; Morphisms.Smooth, 02V4 and 0DZI;
+# Defs.lean, Smooth.lean): smooth
+# morphisms of spaces (Spaces.Smooth, 03ZC; SmoothTfae, 03ZF; Morphisms.Smooth, 0DZI;
 # SmoothLocalProperties, SmoothMorphismProperty, 03ZE; SmoothOverField, 06M1; SmoothLocalAtSource,
-# 04R3), identities (IdentityMorphismProperties), points of fibre products (PointsBaseChange,
-# 03H4), étale locality of regularity (Descent.LocalProperties.Regular, 036D) and its transport
+# 04R3), the smooth locus under base change (Morphisms.Smooth.LocusBaseChange, 02V4), base change
+# of morphisms locally of finite presentation (CoveringComparison, 03XR), identities
+# (IdentityMorphismProperties), points of fibre products (PointsBaseChange, 03H4), étale locality
+# of regularity (Descent.LocalProperties.Regular, 036D) and its transport
 # along isomorphisms (F6Rank89.IdealSheafStalk), fibre products of the site (Topologies.Fppf.
 # FibreProducts, 021U), finite extensions in the site (Spaces.ChowLemma.ChartSplitLift,
 # contains_spec_of_module_finite, 04T7), and geometric regularity over a field
@@ -365,7 +367,9 @@ StacksFrontier.Algebra.Homology.StupidTruncationLE
 StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.SmoothLocalAtSource
 StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Regular
 StacksFrontier.AlgebraicGeometry.F6Rank89.IdealSheafStalk
+StacksFrontier.AlgebraicGeometry.Morphisms.Smooth.LocusBaseChange
 StacksFrontier.AlgebraicGeometry.Spaces.ChowLemma.ChartSplitLift
+StacksFrontier.AlgebraicGeometry.Spaces.CoveringComparison
 StacksFrontier.AlgebraicGeometry.Spaces.IdentityMorphismProperties
 StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Smooth
 StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
@@ -378,6 +382,36 @@ StacksFrontier.AlgebraicGeometry.Topologies.Fppf.FibreProducts
 StacksFrontier.AlgebraicGeometry.Variety.GeometricFieldChange.Regular
 StacksFrontier.AlgebraicGeometry.Variety.Geometrically.RegularSmooth
 StacksFrontier.AlgebraicGeometry.Variety.OneDimensional.SmoothNormalizationPurelyInseparable
+# The regular locus of algebraic spaces and the site's local rings for [GL26b] §2.1 and §5
+# (FourierMukai/AlgebraicSpace/Regular.lean, FourierMukai/ForStacks/AlgebraicGeometry/Size/
+# LocalRings.lean): regularity at a point (Spaces.RegularLocalRings, 0AH9), lifting
+# specializations to charts (Decent.Specializations, 03K2), Noetherian spaces are decent
+# (Decent.VeryReasonableImpliesReasonable, Decent.ZariskiLocallyQuasiSeparatedVeryReasonable,
+# GenericPointsFiniteComponents, 03JX), sobriety and compactness of |X| (Decent.Sober, 03K6;
+# QuasiCompactPointSpace), scheme points of charts (PointsRepresentable), local rings at
+# generalizations (Scheme.Points.StalkSpecialization; RingTheory.RegularRing.GlobalDimension,
+# 0AFS; Descent.SchemeProperty.Regular), local rings in the site (Topologies.
+# FppfCompletedLocalRing), and thick envelopes along triangulated functors
+# (CategoryTheory.Triangulated.OperationsOnFullSubcategories), and affine schemes of the site
+# as quasi-compact, quasi-separated spaces (Spaces.QuasiCompactFpqcLocalAtTarget, already in the
+# closure; Spaces.AbsolutelyQuasiSeparatedAffine; for the non-vacuity of
+# FourierMukai/AlgebraicSpace/RegularNonVacuity.lean).  Total closure 7 295 (+8), free of
+# MilnorPatching.Relative.
+StacksFrontier.AlgebraicGeometry.Descent.SchemeProperty.Regular
+StacksFrontier.AlgebraicGeometry.Scheme.Points.StalkSpecialization
+StacksFrontier.AlgebraicGeometry.Spaces.AbsolutelyQuasiSeparatedAffine
+StacksFrontier.AlgebraicGeometry.Spaces.Decent.Sober
+StacksFrontier.AlgebraicGeometry.Spaces.Decent.Specializations
+StacksFrontier.AlgebraicGeometry.Spaces.Decent.VeryReasonableImpliesReasonable
+StacksFrontier.AlgebraicGeometry.Spaces.Decent.ZariskiLocallyQuasiSeparatedVeryReasonable
+StacksFrontier.AlgebraicGeometry.Spaces.GenericPointsFiniteComponents
+StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresentable
+StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactFpqcLocalAtTarget
+StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactPointSpace
+StacksFrontier.AlgebraicGeometry.Spaces.RegularLocalRings
+StacksFrontier.AlgebraicGeometry.Topologies.FppfCompletedLocalRing
+StacksFrontier.CategoryTheory.Triangulated.OperationsOnFullSubcategories
+StacksFrontier.RingTheory.RegularRing.GlobalDimension
 
 # Admissible subcategories of a pretriangulated category (Stacks 0CQQ, 0CQS), for the adjoints of the
 # inclusion of the kernel of an exact functor (FourierMukai/ForStacks/CategoryTheory/Triangulated/

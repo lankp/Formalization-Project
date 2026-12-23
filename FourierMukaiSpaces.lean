@@ -15,6 +15,8 @@ import FourierMukai.AlgebraicSpace.Points.ClosedPoints
 import FourierMukai.AlgebraicSpace.Points.DerivedFibreTensor
 import FourierMukai.AlgebraicSpace.Points.DerivedNakayama
 import FourierMukai.AlgebraicSpace.Points.Residual
+import FourierMukai.AlgebraicSpace.Regular
+import FourierMukai.AlgebraicSpace.RegularNonVacuity
 import FourierMukai.AlgebraicSpace.Smooth
 import FourierMukai.AlgebraicSpace.Supported.NeemanAbstract
 import FourierMukai.BaseChange.Adjoints.BetaCube
@@ -41,10 +43,13 @@ import FourierMukai.Examples.EllipticFibration.RepresentativeExtension
 import FourierMukai.Examples.EllipticFibration.TwistRestriction
 import FourierMukai.ForStacks.Algebra.Module.IPowerTorsion
 import FourierMukai.ForStacks.AlgebraicGeometry.Duality.DerivedPushforward.QuasicoherentWeakSerre
-import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.Smooth
+import FourierMukai.ForStacks.AlgebraicGeometry.Scheme.Points.StalkSpecialization
+import FourierMukai.ForStacks.AlgebraicGeometry.Size.LocalRings
+import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
 import FourierMukai.ForStacks.CategoryTheory.Triangulated.KernelAdjoint
 import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedLocalization
 import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedTorsion
+import FourierMukai.ForStacks.RingTheory.RegularRing.Localization
 import FourierMukai.IntegralTransform.Basic
 import FourierMukai.IntegralTransform.Transport
 import FourierMukai.Invariance.Intrinsic

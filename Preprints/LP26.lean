@@ -99,32 +99,18 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
   [Pretriangulated DZ] [Pretriangulated D] [Pretriangulated DU]
   [IsTriangulated DZ] [IsTriangulated D] [IsTriangulated DU]
 
-/-- **Lemma 4.6** (`lem:onecell`).  Every morphism from `(i^*G)[n]` to `i^*Y`, with
-`Y ∈ D^{≤A+1}` and `-A-1 ≤ n ≤ A`, has a `P`-lift for
-`P = ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}`.
-
-The weak approximation data on `D_U` supplies the common bound `A`; `hG_le`,
-`hGU`, and `hvan` are respectively the statements `G ∈ D^{≤0}`,
-`j_!G_U ∈ ⟨G⟩^[0,0]`, and `Hom(G,D^{≤-A}) = 0` from Setup 4.4.  The glued aisle
-is specified by `hglue`.  The `HasCoproducts` hypotheses are needed by the
-project's general functoriality theorem for envelopes.  No additional
-recollement compatibility is assumed.  “Admits a lift” is rendered as
-`Nonempty (PLift ...)`, because `PLift` contains categorical data and the
-existence theorems for distinguished triangles eliminate only into `Prop`.
+/-- **Lemma 4.6** (`lem:onecell`).  Under Setup 4.4, with `G = G'[m] ⊕ j_!G_U`, `K = A+1`,
+`B = 3A` and `P = ⟨G⟩^[-B,B] ∩ D^{≤K}`, every morphism from `(i^*G)[n]` to `i^*Y`, with
+`Y ∈ D^{≤K}` and `-A-1 ≤ n ≤ A`, admits a `P`-lift.
 
 Source statement: Assume \Cref{setup:standing}. Let $Y\in \mathcal{D}^{\leq K}$, $-A-1\leq n\leq A$,
 and $f^\prime \colon (i^\ast G)[n]\to i^\ast Y$. Then $f^\prime$ admits a $\mathcal{P}$-lift. -/
-theorem lem_onecell [HasCoproducts.{v} DU] [HasCoproducts.{v} D]
-    (R : Recollement DZ D DU) (WU : PaperWeakApproximationData DU)
-    (tD : TStructure D) (tZ : TStructure DZ)
-    (hglue : tD.le 0 = gluedLe R.iStar R.jStar tZ WU.t 0)
-    (G : D) (hG_le : tD.le 0 G)
-    (hGU : envelope G 0 0 (R.jShriek.obj WU.G))
-    (hvan : ∀ {Z : D}, tD.le (-WU.A) Z → ∀ f : G ⟶ Z, f = 0)
-    {Y : D} (hY : tD.le (WU.A + 1) Y) {n : ℤ}
-    (hn₁ : -WU.A - 1 ≤ n) (hn₂ : n ≤ WU.A)
-    (f' : (R.iStar.obj G)⟦n⟧ ⟶ R.iStar.obj Y) :
-    Nonempty (PLift R.iStar (envelopeAndLe G tD WU.A) f') := by
+theorem lem_onecell (S : GluingSetup DZ D DU) [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
+    {Y : D} (hY : S.tD.le (S.A + 1) Y) {n : ℤ} (hn₁ : -S.A - 1 ≤ n) (hn₂ : n ≤ S.A)
+    (f' : (S.R.iStar.obj (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU))⟦n⟧ ⟶ S.R.iStar.obj Y) :
+    Nonempty (PLift S.R.iStar
+      (envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) ⊓ S.tD.le (S.A + 1))
+      f') := by
   sorry
 
 end
@@ -776,49 +762,6 @@ end
 
 section
 
-open RelativeWeakApprox
-open CategoryTheory CategoryTheory.Limits
-open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-universe w vZ uZ vD uD
-variable {DZ : Type uZ} {D : Type uD} [Category.{vZ} DZ] [Category.{vD} D]
-  [HasZeroObject DZ] [HasZeroObject D] [HasShift DZ ℤ] [HasShift D ℤ]
-  [Preadditive DZ] [Preadditive D]
-  [∀ (n : ℤ), (shiftFunctor DZ n).Additive] [∀ (n : ℤ), (shiftFunctor D n).Additive]
-  [Pretriangulated DZ] [Pretriangulated D] [IsTriangulated DZ] [IsTriangulated D]
-  (iStar : D ⥤ DZ) [iStar.CommShift ℤ] [iStar.IsTriangulated]
-  (P K : ObjectProperty D) [P.IsClosedUnderIsomorphisms]
-  [K.IsClosedUnderIsomorphisms] [P.IsTriangulatedClosed₂]
-  [K.IsTriangulatedClosed₂]
-  [HasCoproducts.{vZ} DZ] [HasCoproducts.{vZ} D]
-  [∀ (J : Type vZ), PreservesColimitsOfShape (Discrete J) iStar]
-  [∀ (J : Type vZ), P.IsClosedUnderColimitsOfShape (Discrete J)]
-
-/-- **Proposition 4.8** (`prop:closure`).  The class of objects admitting `P`-lifts is strictly
-full, closed under small coproducts and extensions, contains the shifts handled
-by Lemma 4.6, and satisfies the two displayed inclusions.  The target aisle is
-represented by `K` together with `hPK` and `hKshift`; small coproducts are
-indexed by `Type vZ`, the hom universe of `DZ`.
-
-Source statement: Assume \Cref{setup:standing}. The subcategory $\mathcal{C}$ is strictly full,
-closed under small coproducts and extensions, and contains $(i^\ast G)[n]$ for $-A-1\leq n\leq A$.
-Consequently, \begin{displaymath} \overline{\langle i^\ast G\rangle}^{[-A,A]}\subseteq
-\operatorname{Coprod}((i^\ast G)[-A,A+1])\subseteq \mathcal{C}. \end{displaymath} -/
-theorem prop_closure (G : D) (A : ℤ)
-    (hPK : P ≤ K) (hKshift : ∀ {X : D}, K X → K (X⟦(1 : ℤ)⟧))
-    (hlemma46 : ∀ n : ℤ, -A - 1 ≤ n → n ≤ A →
-      liftableClass iStar P K ((iStar.obj G)⟦n⟧)) :
-    (liftableClass iStar P K).IsClosedUnderIsomorphisms ∧
-    (∀ J : Type vZ, (liftableClass iStar P K).IsClosedUnderColimitsOfShape (Discrete J)) ∧
-    (liftableClass iStar P K).IsTriangulatedClosed₂ ∧
-    (∀ n : ℤ, -A - 1 ≤ n → n ≤ A → liftableClass iStar P K ((iStar.obj G)⟦n⟧)) ∧
-    envelope (iStar.obj G) (-A) A ≤ Coprod (shiftInterval (iStar.obj G) (-A) (A + 1)) ∧
-    Coprod (shiftInterval (iStar.obj G) (-A) (A + 1)) ≤ liftableClass iStar P K := by
-  sorry
-
-end
-
-section
-
 open RelativeWeakApprox RelativeWeakApprox.PaperM2
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -833,6 +776,42 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
   [∀ (n : ℤ), (shiftFunctor DU n).Additive]
   [Pretriangulated DZ] [Pretriangulated D] [Pretriangulated DU]
   [IsTriangulated DZ] [IsTriangulated D] [IsTriangulated DU]
+
+/-- **Proposition 4.8** (`prop:closure`).  Under Setup 4.4, with `G = G'[m] ⊕ j_!G_U`, `K = A+1`,
+`B = 3A` and `P = ⟨G⟩^[-B,B] ∩ D^{≤K}`, the class `C` of the objects of `D_Z` all of whose morphisms
+to `i^*Y`, `Y ∈ D^{≤K}`, admit `P`-lifts (`liftableClass`) is strictly full and closed under small
+coproducts and extensions, contains `(i^*G)[n]` for `-A-1 ≤ n ≤ A`, and satisfies
+`⟨i^*G⟩^[-A,A] ⊆ Coprod((i^*G)[-A,A+1]) ⊆ C`.
+
+Source statement: Assume \Cref{setup:standing}. The subcategory $\mathcal{C}$ is strictly full,
+closed under small coproducts and extensions, and contains $(i^\ast G)[n]$ for $-A-1\leq n\leq A$.
+Consequently, $\overline{\langle i^\ast G\rangle}^{[-A,A]}\subseteq \operatorname{Coprod}((i^\ast
+G)[-A,A+1])\subseteq \mathcal{C}.$ -/
+theorem prop_closure (S : GluingSetup DZ D DU)
+    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] [HasCoproducts.{v} DU] :
+    (liftableClass S.R.iStar
+      (envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) ⊓
+        S.tD.le (S.A + 1)) (S.tD.le (S.A + 1))).IsClosedUnderIsomorphisms ∧
+    (∀ J : Type v,
+      (liftableClass S.R.iStar
+        (envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) ⊓
+          S.tD.le (S.A + 1)) (S.tD.le (S.A + 1))).IsClosedUnderColimitsOfShape
+          (Discrete J)) ∧
+    (liftableClass S.R.iStar
+      (envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) ⊓
+        S.tD.le (S.A + 1)) (S.tD.le (S.A + 1))).IsTriangulatedClosed₂ ∧
+    (∀ n : ℤ, -S.A - 1 ≤ n → n ≤ S.A →
+      liftableClass S.R.iStar
+        (envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) ⊓
+          S.tD.le (S.A + 1)) (S.tD.le (S.A + 1))
+        ((S.R.iStar.obj (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU))⟦n⟧)) ∧
+    envelope (S.R.iStar.obj (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU)) (-S.A) S.A ≤
+      Coprod (shiftInterval (S.R.iStar.obj (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU)) (-S.A) (S.A + 1)) ∧
+    Coprod (shiftInterval (S.R.iStar.obj (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU)) (-S.A) (S.A + 1)) ≤
+      liftableClass S.R.iStar
+        (envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) ⊓
+          S.tD.le (S.A + 1)) (S.tD.le (S.A + 1)) := by
+  sorry
 
 /-- **Remark 4.9** (unlabelled).  Under Setup 4.4, with `G = G'[m] ⊕ j_!G_U`, `K = A+1`,
 `B = 3A` and `P = ⟨G⟩^[-B,B] ∩ D^{≤K}`, every morphism `f' : E' ⟶ i^*Y` with

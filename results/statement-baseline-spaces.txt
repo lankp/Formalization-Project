@@ -99,11 +99,10 @@ RelativeFM.NeemanAffineSupport.satisfiesPaperWA_of_fg : ∀ (A : Type u_1) [inst
 @RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd_of_forall_exists_represents : ∀ {B : AlgebraicGeometry.BigFppfSite}
   {S : AlgebraicGeometry.Scheme} {hS : B.Contains S} {X Y : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X),
   RelativeFM.Spaces.Statements.IsLocallyOfFinitePresentationHom f →
-    RelativeFM.Spaces.Statements.IsFlatHom f →
-      (∀ (p : RelativeFM.Spaces.Statements.Pts X),
-          ∃ x, x.Represents p ∧ RelativeFM.Spaces.Statements.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x.hom)) →
-        ∀ (x' : RelativeFM.Spaces.Statements.Representative X),
-          RelativeFM.Spaces.Statements.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x'.hom)
+    (∀ (p : RelativeFM.Spaces.Statements.Pts X),
+        ∃ x, x.Represents p ∧ RelativeFM.Spaces.Statements.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x.hom)) →
+      ∀ (x' : RelativeFM.Spaces.Statements.Representative X),
+        RelativeFM.Spaces.Statements.IsSmoothHom (CategoryTheory.Limits.pullback.snd f x'.hom)
 @RelativeFM.Spaces.Smooth.isSmoothHom_tfae : ∀ {B : AlgebraicGeometry.BigFppfSite} {S : AlgebraicGeometry.Scheme}
   {hS : B.Contains S} {X Y : AlgebraicGeometry.AlgebraicSpaces B S hS} (f : Y ⟶ X),
   RelativeFM.Spaces.Statements.IsLocallyOfFinitePresentationHom f →

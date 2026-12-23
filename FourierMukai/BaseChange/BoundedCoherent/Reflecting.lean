@@ -54,7 +54,7 @@ The cube, `t' = cubeMap f₁ f₂ t` and `L(t')^*K = baseChangeKernel f₁ f₂ 
 * The general form of (2), (3) for one proper flat morphism:
   `isRelativelyPerfect_of_closedFibres`, with `perf_pull_push_tensorObj`.
 * Points: `exists_representative_over` (lifting a common extension along a morphism),
-  `isNoetherianSpace_space` (`Spec k` is a Noetherian algebraic space), `dbqc_of_perf`.
+  `isNoetherianSpace_space` (`Spec k` is a Noetherian algebraic space).
 
 ## Proofs
 
@@ -233,15 +233,6 @@ theorem isNoetherianSpace_space
       (fun W : Scheme.{u} => IsLocallyNoetherian W) _ (Iso.refl _)
       (inferInstanceAs (IsLocallyNoetherian (Spec (.of x.carrier))))⟩
 
-/-! #### Perfect objects are bounded -/
-
-/-- On a quasi-compact algebraic space a perfect object lies in `D^b_qc` (Proposition 3.12,
-(1) ⇒ (2), applied to `𝒪_X`). -/
-theorem dbqc_of_perf {X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS X} (hE : Perf X E) : Dbqc X E :=
-  Perfectness.dbqc_of_iso ((smallEtaleDerivedTensorProduct B S hS X).unitIso E)
-    ((hasFiniteFlatDimension_of_perf hXqc hE).2 _ (Perfectness.dbqc_unitD X))
-
 /-! #### The criterion for one proper flat morphism -/
 
 variable
@@ -328,7 +319,7 @@ theorem isRelativelyPerfect_of_closedFibres {Y X : AlgebraicSpaces B S hS} (f : 
     RingedSite.IsPerfect.of_iso _ (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback
       g _ h₁) ((BaseChange.pullComp B S hS g s).app _).symm
   rw [hg] at h₂
-  exact dbqc_of_perf
+  exact Perfectness.dbqc_of_perf
     (isQuasiCompactSpace_yoneda_of_isAffine B S hS _
       (inferInstanceAs (IsAffine (Spec (.of y.carrier))))) h₂
 

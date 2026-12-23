@@ -17,8 +17,9 @@ It uses the `PLift` of `FourierMukai/WeakApproximability/PLift.lean`: a `P`-lift
 `f' : E' ⟶ iStar.obj Y` consists of `q : E ⟶ Y` with `E ∈ P` and
 `θ : iStar.obj E ≅ E'` such that `iStar.map q = θ.hom ≫ f'`.
 
-The theorem `liftableClass_closure` takes Lemma 4.6 as the explicit hypothesis
-`hlemma46`.  The small coproducts are indexed by the hom universe of `DZ`;
+Proposition 4.8 itself, under Setup 4.4, is `GluingSetup.liftableClass_closure` in
+`FourierMukai/WeakApproximability/GluingConverse.lean`; this file proves its parts for a class of
+liftable objects in general.  The small coproducts are indexed by the hom universe of `DZ`;
 `iStar` is assumed to preserve them and `P` to be closed under them.  The
 extension theorem is stated for an arbitrary target class `K`, with the
 closure and positive-shift properties of an aisle as explicit hypotheses.
@@ -34,9 +35,9 @@ closure and positive-shift properties of an aisle as explicit hypotheses.
 
 * `RelativeWeakApprox.envelope_le_coprod_shiftInterval_succ`: Lemma 3.1(5): for the official
   `Coprod`: every direct summand of an object of `Coprod(H[a,b])` belongs to `Coprod(H[a,b+1])`.
-* `RelativeWeakApprox.liftableClass_closure`: Proposition 4.8: The class of objects admitting
-  `P`-lifts is strictly full, closed under small coproducts and extensions, contains the shifts
-  handled by Lemma 4.6.
+* `RelativeWeakApprox.coprod_shiftInterval_le_liftableClass`: the last inclusion of
+  Proposition 4.8, for a class of liftable objects that contains the shifts `(i^*G)[n]`,
+  `-A-1 ≤ n ≤ A`.
 -/
 
 @[expose] public section
@@ -413,11 +414,11 @@ variable {DZ : Type uZ} {D : Type uD} [Category.{vZ} DZ] [Category.{vD} D]
   [∀ (J : Type vZ), PreservesColimitsOfShape (Discrete J) iStar]
   [∀ (J : Type vZ), P.IsClosedUnderColimitsOfShape (Discrete J)]
 
-/-- The `Coprod` inclusion in Proposition 4.8.  The argument `hlemma46` is
-exactly the conclusion of Lemma 4.6 for the shifts in `[-A-1,A]`. -/
+/-- The last inclusion of Proposition 4.8 in general: if the class of liftable objects contains
+`(i^*G)[n]` for `-A-1 ≤ n ≤ A`, it contains `Coprod((i^*G)[-A,A+1])`. -/
 theorem coprod_shiftInterval_le_liftableClass (G : D) (A : ℤ)
     (hPK : P ≤ K) (hKshift : ∀ {X : D}, K X → K (X⟦(1 : ℤ)⟧))
-    (hlemma46 : ∀ n : ℤ, -A - 1 ≤ n → n ≤ A →
+    (hshift : ∀ n : ℤ, -A - 1 ≤ n → n ≤ A →
       liftableClass iStar P K ((iStar.obj G)⟦n⟧)) :
     Coprod (shiftInterval (iStar.obj G) (-A) (A + 1)) ≤ liftableClass iStar P K := by
   let : (liftableClass iStar P K).IsClosedUnderIsomorphisms :=
@@ -430,7 +431,7 @@ theorem coprod_shiftInterval_le_liftableClass (G : D) (A : ℤ)
   intro X hX
   obtain ⟨k, hk_lower, hk_upper, ⟨e⟩⟩ := hX
   have h : liftableClass iStar P K ((iStar.obj G)⟦-k⟧) :=
-    hlemma46 (-k) (by omega) (by omega)
+    hshift (-k) (by omega) (by omega)
   intro Y hY f'
   obtain ⟨L⟩ := h hY (e.inv ≫ f')
   refine ⟨{ source := L.source
@@ -440,39 +441,6 @@ theorem coprod_shiftInterval_le_liftableClass (G : D) (A : ℤ)
             comm := ?_ }⟩
   rw [L.comm]
   simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc]
-
-/-- **Proposition 4.8** (`prop:closure`).  The class of objects admitting `P`-lifts is strictly
-full, closed under small coproducts and extensions, contains the shifts handled
-by Lemma 4.6, and satisfies the two displayed inclusions.  The target aisle is
-represented by `K` together with `hPK` and `hKshift`; small coproducts are
-indexed by `Type vZ`, the hom universe of `DZ`.
-
-Source statement: Assume \Cref{setup:standing}. The subcategory $\mathcal{C}$ is strictly full,
-closed under small coproducts and extensions, and contains $(i^\ast G)[n]$ for $-A-1\leq n\leq A$.
-Consequently, $\overline{\langle i^\ast G\rangle}^{[-A,A]}\subseteq \operatorname{Coprod}((i^\ast
-G)[-A,A+1])\subseteq \mathcal{C}.$
-
-The statement takes in place of Setup 4.4 an exact functor `iStar` that preserves small coproducts
-and properties `P ≤ K` with the closure properties of $\mathcal{P}$ and $\mathcal{D}^{\leq K}$, and
-as the hypothesis `hlemma46` that the class contains $(i^\ast G)[n]$ for $-A-1\leq n\leq A$, which
-is Lemma 4.6 (`lem:onecell`). -/
-@[paper LP26 "prop:closure"]
-theorem liftableClass_closure (G : D) (A : ℤ)
-    (hPK : P ≤ K) (hKshift : ∀ {X : D}, K X → K (X⟦(1 : ℤ)⟧))
-    (hlemma46 : ∀ n : ℤ, -A - 1 ≤ n → n ≤ A →
-      liftableClass iStar P K ((iStar.obj G)⟦n⟧)) :
-    (liftableClass iStar P K).IsClosedUnderIsomorphisms ∧
-    (∀ J : Type vZ, (liftableClass iStar P K).IsClosedUnderColimitsOfShape (Discrete J)) ∧
-    (liftableClass iStar P K).IsTriangulatedClosed₂ ∧
-    (∀ n : ℤ, -A - 1 ≤ n → n ≤ A → liftableClass iStar P K ((iStar.obj G)⟦n⟧)) ∧
-    envelope (iStar.obj G) (-A) A ≤ Coprod (shiftInterval (iStar.obj G) (-A) (A + 1)) ∧
-    Coprod (shiftInterval (iStar.obj G) (-A) (A + 1)) ≤ liftableClass iStar P K := by
-  exact ⟨liftableClass_strictFull iStar P K,
-    liftableClass_coproducts iStar P K,
-    liftableClass_extensions iStar P K hPK hKshift,
-    hlemma46,
-    envelope_le_coprod_shiftInterval_succ (iStar.obj G) (-A) A,
-    coprod_shiftInterval_le_liftableClass iStar P K G A hPK hKshift hlemma46⟩
 
 end Proposition48
 

@@ -40,8 +40,7 @@ nothing else.  Their API is in the files of their subjects, which import this on
   `RelativeWeakApprox.PaperM2.PaperWeakApproximationData`,
   `RelativeWeakApprox.PaperM2.SatisfiesPaperWA`: weak approximation data and weak approximability
   (Definition 2.1).
-* `RelativeWeakApprox.PaperM2.GluingSetup`, `RelativeWeakApprox.PaperM2.envelopeAndLe`: the
-  standing setup of Section 4 (Setup 4.4).
+* `RelativeWeakApprox.PaperM2.GluingSetup`: the standing setup of Section 4 (Setup 4.4).
 
 ## References
 
@@ -410,29 +409,6 @@ def SatisfiesPaperWA (C : Type u) [Category.{v} C] [Preadditive C]
     [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
     [Pretriangulated C] : Prop :=
   Nonempty (PaperWeakApproximationData C)
-
-end
-
-section
-
-open scoped ZeroObject
-
-universe v uZ uD uU
-
-variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
-  [Category.{v} DZ] [Category.{v} D] [Category.{v} DU]
-  [Preadditive DZ] [Preadditive D] [Preadditive DU]
-  [HasZeroObject DZ] [HasZeroObject D] [HasZeroObject DU]
-  [HasShift DZ ℤ] [HasShift D ℤ] [HasShift DU ℤ]
-  [∀ (n : ℤ), (shiftFunctor DZ n).Additive]
-  [∀ (n : ℤ), (shiftFunctor D n).Additive]
-  [∀ (n : ℤ), (shiftFunctor DU n).Additive]
-  [Pretriangulated DZ] [Pretriangulated D] [Pretriangulated DU]
-  [IsTriangulated DZ] [IsTriangulated D] [IsTriangulated DU]
-
-/-- The property `P` of Setup 4.4, with `K = A+1` and `B = 3*A`. -/
-def envelopeAndLe (G : D) (tD : TStructure D) (A : ℤ) : ObjectProperty D := fun E =>
-  envelope G (-3 * A) (3 * A) E ∧ tD.le (A + 1) E
 
 end
 

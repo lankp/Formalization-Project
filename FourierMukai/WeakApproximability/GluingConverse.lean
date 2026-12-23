@@ -11,14 +11,18 @@ import Mathlib.Tactic
 /-!
 # The reverse implication in Theorem 1.1
 
-This file assembles the closing argument of §4 of Lank--Pauwels.  Starting with
-an approximation of `i^*F`, Proposition 4.8 lifts its first morphism to `D`.
-After taking the cone, Lemma 4.6's approximation (which is the shifted form of
-Lemma 3.4) approximates its `j^*`-component.  Remark 3.2(2) glues the two
-approximations, and Lemma 4.2 detects the required aisle bound.
+This file proves Lemma 4.6 and Proposition 4.8 of Lank--Pauwels under Setup 4.4 and assembles the
+closing argument of their §4. Starting with an approximation of `i^*F`, Proposition 4.8 lifts its
+first morphism to `D`. After taking the cone, Lemma 4.6's approximation (which is the shifted form
+of Lemma 3.4) approximates its `j^*`-component. Remark 3.2(2) glues the two approximations, and
+Lemma 4.2 detects the required aisle bound.
 
 ## Main results
 
+* `RelativeWeakApprox.PaperM2.GluingSetup.nonempty_pLift_shift_iStar_obj`: Lemma 4.6: under
+  Setup 4.4, morphisms from `(i^*G)[n]` to `i^*Y` admit `P`-lifts.
+* `RelativeWeakApprox.PaperM2.GluingSetup.liftableClass_closure`: Proposition 4.8: the closure
+  properties of the class of objects admitting `P`-lifts.
 * `RelativeWeakApprox.PaperM2.exists_paperWeakApproximationData_of_setup`: Theorem 1.1, reverse
   implication (the §4 assembly): Under Setup 4.4, the displayed normalized generator, glued
   `t`-structure.
@@ -70,8 +74,17 @@ theorem hom_vanishing_approxU (S : GluingSetup DZ D DU) {Y : D}
   rw [S.dataU_A] at hY
   exact S.G_hom_vanishing hY f
 
-/-- Lemma 4.6, specialized to `GluingSetup` and its class `P`. -/
-theorem exists_PLift (S : GluingSetup DZ D DU) [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
+/-- **Lemma 4.6** (`lem:onecell`).  Under Setup 4.4 (`setup:standing`), every morphism from
+`(i^*G)[n]` to `i^*Y`, with `Y ∈ D^{≤K}` and `-A-1 ≤ n ≤ A`, admits a `P`-lift.
+
+Source statement: Assume \Cref{setup:standing}. Let $Y\in \mathcal{D}^{\leq K}$, $-A-1\leq n\leq A$,
+and $f^\prime \colon (i^\ast G)[n]\to i^\ast Y$. Then $f^\prime$ admits a $\mathcal{P}$-lift.
+
+"Admits a lift" is `Nonempty (PLift ...)`, since `PLift` is a structure of data.  The small
+coproducts, part of "compactly generated" in [LP26, §2.1.2], are instance hypotheses. -/
+@[paper LP26 "lem:onecell"]
+theorem nonempty_pLift_shift_iStar_obj (S : GluingSetup DZ D DU)
+    [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
     {Y : D} (hY : S.tD.le S.K Y) {n : ℤ}
     (hn₁ : -S.A - 1 ≤ n) (hn₂ : n ≤ S.A)
     (f' : (S.R.iStar.obj S.G)⟦n⟧ ⟶ S.R.iStar.obj Y) :
@@ -84,10 +97,53 @@ theorem exists_PLift (S : GluingSetup DZ D DU) [HasCoproducts.{v} D] [HasCoprodu
     ext Z
     simp only [P, B, K, envelopeAndLe, S.dataU_A, ObjectProperty.prop_inf_iff, neg_mul]
   rw [hP]
-  exact nonempty_pLift_shift_iStar_obj S.R S.dataU S.tD S.tZ S.tD_glued_approxU S.G
+  exact PaperM2.nonempty_pLift_shift_iStar_obj S.R S.dataU S.tD S.tZ S.tD_glued_approxU S.G
     S.G_mem_le_zero
     S.jShriek_approxU_G_mem_envelope_zero (fun hY f => S.hom_vanishing_approxU hY f)
     hY' hn₁' hn₂' f'
+
+/-- **Proposition 4.8** (`prop:closure`).  Under Setup 4.4 (`setup:standing`), the class of the
+objects `E'` of `D_Z` all of whose morphisms to `i^*Y`, `Y ∈ D^{≤K}`, admit `P`-lifts
+(`liftableClass`, the $\mathcal{C}$ of the source) is strictly full and closed under small
+coproducts and extensions, contains `(i^*G)[n]` for `-A-1 ≤ n ≤ A`, and satisfies
+`⟨i^*G⟩^[-A,A] ⊆ Coprod((i^*G)[-A,A+1]) ⊆ C`.
+
+Source statement: Assume \Cref{setup:standing}. The subcategory $\mathcal{C}$ is strictly full,
+closed under small coproducts and extensions, and contains $(i^\ast G)[n]$ for $-A-1\leq n\leq A$.
+Consequently, $\overline{\langle i^\ast G\rangle}^{[-A,A]}\subseteq \operatorname{Coprod}((i^\ast
+G)[-A,A+1])\subseteq \mathcal{C}.$
+
+The small coproducts, part of "compactly generated" in [LP26, §2.1.2], are instance hypotheses. -/
+@[paper LP26 "prop:closure"]
+theorem liftableClass_closure (S : GluingSetup DZ D DU)
+    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] [HasCoproducts.{v} DU] :
+    (liftableClass S.R.iStar S.P (S.tD.le S.K)).IsClosedUnderIsomorphisms ∧
+    (∀ J : Type v, (liftableClass S.R.iStar S.P (S.tD.le S.K)).IsClosedUnderColimitsOfShape
+      (Discrete J)) ∧
+    (liftableClass S.R.iStar S.P (S.tD.le S.K)).IsTriangulatedClosed₂ ∧
+    (∀ n : ℤ, -S.A - 1 ≤ n → n ≤ S.A →
+      liftableClass S.R.iStar S.P (S.tD.le S.K) ((S.R.iStar.obj S.G)⟦n⟧)) ∧
+    envelope (S.R.iStar.obj S.G) (-S.A) S.A ≤
+      Coprod (shiftInterval (S.R.iStar.obj S.G) (-S.A) (S.A + 1)) ∧
+    Coprod (shiftInterval (S.R.iStar.obj S.G) (-S.A) (S.A + 1)) ≤
+      liftableClass S.R.iStar S.P (S.tD.le S.K) := by
+  let : S.P.IsClosedUnderIsomorphisms := S.P_isClosedUnderIsomorphisms
+  let : S.P.IsTriangulatedClosed₂ := S.P_extensions
+  let : (S.tD.le S.K).IsTriangulatedClosed₂ := TStructure.le_isTriangulatedClosed₂ S.tD S.K
+  let (J : Type v) : PreservesColimitsOfShape (Discrete J) S.R.iStar := by
+    let := Adjunction.leftAdjoint_preservesColimits.{v, v} S.R.iStarAdj
+    infer_instance
+  let (J : Type v) : S.P.IsClosedUnderColimitsOfShape (Discrete J) := S.P_coproducts J
+  have hPK : S.P ≤ S.tD.le S.K := fun _ hX ↦ hX.2
+  have hKshift {X : D} (hX : S.tD.le S.K X) : S.tD.le S.K (X⟦(1 : ℤ)⟧) :=
+    S.tD.le_monotone (show S.K - 1 ≤ S.K by lia) _ (S.tD.le_shift S.K 1 (S.K - 1) (by ring) X hX)
+  have hshift (n : ℤ) (hn₁ : -S.A - 1 ≤ n) (hn₂ : n ≤ S.A) :
+      liftableClass S.R.iStar S.P (S.tD.le S.K) ((S.R.iStar.obj S.G)⟦n⟧) :=
+    fun hY f' ↦ S.nonempty_pLift_shift_iStar_obj hY hn₁ hn₂ f'
+  exact ⟨liftableClass_strictFull _ _ _, liftableClass_coproducts _ _ _,
+    liftableClass_extensions _ _ _ hPK hKshift, hshift,
+    envelope_le_coprod_shiftInterval_succ _ _ _,
+    coprod_shiftInterval_le_liftableClass _ _ _ _ _ hPK hKshift hshift⟩
 
 /-- **Remark 4.9** (unlabelled).  Under Setup 4.4 (`setup:standing`), every morphism
 `f' : E' ⟶ i^*Y` with `E' ∈ ⟨i^*G⟩^[-A,A]` and `Y ∈ D^{≤K}` admits a `P`-lift: Proposition 4.8
@@ -102,26 +158,7 @@ theorem nonempty_pLift_of_envelope (S : GluingSetup DZ D DU)
     {E' : DZ} (hE' : envelope (S.R.iStar.obj S.G) (-S.A) S.A E')
     {Y : D} (hY : S.tD.le S.K Y) (f' : E' ⟶ S.R.iStar.obj Y) :
     Nonempty (PLift S.R.iStar S.P f') := by
-  let : S.P.IsClosedUnderIsomorphisms := S.P_isClosedUnderIsomorphisms
-  let : S.P.IsTriangulatedClosed₂ := S.P_extensions
-  let : (S.tD.le S.K).IsTriangulatedClosed₂ :=
-    TStructure.le_isTriangulatedClosed₂ S.tD S.K
-  let (J : Type v) : PreservesColimitsOfShape (Discrete J) S.R.iStar := by
-    let := Adjunction.leftAdjoint_preservesColimits.{v, v} S.R.iStarAdj
-    infer_instance
-  let (J : Type v) : S.P.IsClosedUnderColimitsOfShape (Discrete J) :=
-    S.P_coproducts J
-  have hPK : S.P ≤ S.tD.le S.K := fun _ hX => hX.2
-  have hKshift : ∀ {X : D}, S.tD.le S.K X → S.tD.le S.K (X⟦(1 : ℤ)⟧) := by
-    intro X hX
-    apply S.tD.le_monotone (show S.K - 1 ≤ S.K by omega)
-    exact S.tD.le_shift S.K 1 (S.K - 1) (by ring) X hX
-  have hlemma : ∀ n : ℤ, -S.A - 1 ≤ n → n ≤ S.A →
-      liftableClass S.R.iStar S.P (S.tD.le S.K) ((S.R.iStar.obj S.G)⟦n⟧) := by
-    intro n hn₁ hn₂ Y hY f'
-    exact S.exists_PLift hY hn₁ hn₂ f'
-  obtain ⟨-, -, -, -, henvelope, hlifts⟩ :=
-    liftableClass_closure S.R.iStar S.P (S.tD.le S.K) S.G S.A hPK hKshift hlemma
+  obtain ⟨-, -, -, -, henvelope, hlifts⟩ := S.liftableClass_closure
   exact hlifts E' (henvelope E' hE') hY f'
 
 /-- **Remark 5.1** (unlabelled), the stage on `D_Z` of the proof of Theorem 1.1

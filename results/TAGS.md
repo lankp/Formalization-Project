@@ -202,8 +202,8 @@
 | LP26 | Lemma 4.3 (4) | `LP26:lem:normalize4` | `RelativeFM.Spaces.Stacks.eventually_hom_biprod_shift_jShriek_eq_zero` |
 | LP26 | Setup 4.4 | `LP26:setup:standing` | `RelativeWeakApprox.PaperM2.GluingSetup` |
 | LP26 | Definition 4.5 | `LP26:def:lift` | `RelativeWeakApprox.PLift` |
-| LP26 | Lemma 4.6 | `LP26:lem:onecell` | `RelativeWeakApprox.PaperM2.nonempty_pLift_shift_iStar_obj` |
-| LP26 | Proposition 4.8 | `LP26:prop:closure` | `RelativeWeakApprox.liftableClass_closure` |
+| LP26 | Lemma 4.6 | `LP26:lem:onecell` | `RelativeWeakApprox.PaperM2.GluingSetup.nonempty_pLift_shift_iStar_obj` |
+| LP26 | Proposition 4.8 | `LP26:prop:closure` | `RelativeWeakApprox.PaperM2.GluingSetup.liftableClass_closure` |
 | LP26 | Remark 4.9 | `LP26:4.9` | `RelativeWeakApprox.PaperM2.GluingSetup.nonempty_pLift_of_envelope` |
 | LP26 | Remark 5.1 | `LP26:5.1` | `RelativeWeakApprox.PaperM2.GluingSetup.exists_distTriang_of_stages` (octahedra); `RelativeWeakApprox.PaperM2.exists_distTriang_envelope_le_neg_one_of_le` (on D_U); `RelativeWeakApprox.PaperM2.GluingSetup.exists_firstApproximation` (on D_Z); `RelativeFM.Spaces.Stacks.eventually_hom_shift_eq_zero_of_satisfiesPaperWA` (only if) |
 | LP26 | Remark 5.2 | `LP26:5.2` | `RelativeFM.Spaces.LP26.hasInducedTStructure_quasicoherentDerivedSupportedOn` |

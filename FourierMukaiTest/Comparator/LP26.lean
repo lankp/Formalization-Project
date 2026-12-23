@@ -4,7 +4,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.Aisle
-import FourierMukai.WeakApproximability.AisleLift
 import FourierMukai.WeakApproximability.AisleVanishing
 import FourierMukai.WeakApproximability.Closure
 import FourierMukai.WeakApproximability.Functoriality
@@ -67,22 +66,14 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
   [Pretriangulated DZ] [Pretriangulated D] [Pretriangulated DU]
   [IsTriangulated DZ] [IsTriangulated D] [IsTriangulated DU]
 
-/-- **Lemma 4.6**, by `RelativeWeakApprox.PaperM2.nonempty_pLift_shift_iStar_obj`. -/
-theorem lem_onecell [HasCoproducts.{v} DU] [HasCoproducts.{v} D]
-    (R : Recollement DZ D DU) (WU : PaperWeakApproximationData DU)
-    (tD : TStructure D) (tZ : TStructure DZ)
-    (hglue : tD.le 0 = gluedLe R.iStar R.jStar tZ WU.t 0)
-    (G : D) (hG_le : tD.le 0 G)
-    (hGU : envelope G 0 0 (R.jShriek.obj WU.G))
-    (hvan : ∀ {Z : D}, tD.le (-WU.A) Z → ∀ f : G ⟶ Z, f = 0)
-    {Y : D} (hY : tD.le (WU.A + 1) Y) {n : ℤ}
-    (hn₁ : -WU.A - 1 ≤ n) (hn₂ : n ≤ WU.A)
-    (f' : (R.iStar.obj G)⟦n⟧ ⟶ R.iStar.obj Y) :
-    Nonempty (PLift R.iStar (envelopeAndLe G tD WU.A) f') :=
-  RelativeWeakApprox.PaperM2.nonempty_pLift_shift_iStar_obj
-    (DZ := DZ) (D := D) (DU := DU) (R := R) (WU := WU) (tD := tD) (tZ := tZ) (hglue := hglue) (G
-    := G) (hG_le := hG_le) (hGU := hGU) (hvan := hvan) (Y := Y) (hY := hY) (n := n) (hn₁ := hn₁)
-    (hn₂ := hn₂) (f' := f')
+/-- **Lemma 4.6**, by `RelativeWeakApprox.PaperM2.GluingSetup.nonempty_pLift_shift_iStar_obj`. -/
+theorem lem_onecell (S : GluingSetup DZ D DU) [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
+    {Y : D} (hY : S.tD.le (S.A + 1) Y) {n : ℤ} (hn₁ : -S.A - 1 ≤ n) (hn₂ : n ≤ S.A)
+    (f' : (S.R.iStar.obj (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU))⟦n⟧ ⟶ S.R.iStar.obj Y) :
+    Nonempty (PLift S.R.iStar
+      (envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) ⊓ S.tD.le (S.A + 1))
+      f') :=
+  S.nonempty_pLift_shift_iStar_obj hY hn₁ hn₂ f'
 
 end
 
@@ -594,42 +585,6 @@ end
 
 section
 
-open RelativeWeakApprox
-open CategoryTheory CategoryTheory.Limits
-open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-universe w vZ uZ vD uD
-variable {DZ : Type uZ} {D : Type uD} [Category.{vZ} DZ] [Category.{vD} D]
-  [HasZeroObject DZ] [HasZeroObject D] [HasShift DZ ℤ] [HasShift D ℤ]
-  [Preadditive DZ] [Preadditive D]
-  [∀ (n : ℤ), (shiftFunctor DZ n).Additive] [∀ (n : ℤ), (shiftFunctor D n).Additive]
-  [Pretriangulated DZ] [Pretriangulated D] [IsTriangulated DZ] [IsTriangulated D]
-  (iStar : D ⥤ DZ) [iStar.CommShift ℤ] [iStar.IsTriangulated]
-  (P K : ObjectProperty D) [P.IsClosedUnderIsomorphisms]
-  [K.IsClosedUnderIsomorphisms] [P.IsTriangulatedClosed₂]
-  [K.IsTriangulatedClosed₂]
-  [HasCoproducts.{vZ} DZ] [HasCoproducts.{vZ} D]
-  [∀ (J : Type vZ), PreservesColimitsOfShape (Discrete J) iStar]
-  [∀ (J : Type vZ), P.IsClosedUnderColimitsOfShape (Discrete J)]
-
-/-- **Proposition 4.8**, by `RelativeWeakApprox.liftableClass_closure`. -/
-theorem prop_closure (G : D) (A : ℤ)
-    (hPK : P ≤ K) (hKshift : ∀ {X : D}, K X → K (X⟦(1 : ℤ)⟧))
-    (hlemma46 : ∀ n : ℤ, -A - 1 ≤ n → n ≤ A →
-      liftableClass iStar P K ((iStar.obj G)⟦n⟧)) :
-    (liftableClass iStar P K).IsClosedUnderIsomorphisms ∧
-    (∀ J : Type vZ, (liftableClass iStar P K).IsClosedUnderColimitsOfShape (Discrete J)) ∧
-    (liftableClass iStar P K).IsTriangulatedClosed₂ ∧
-    (∀ n : ℤ, -A - 1 ≤ n → n ≤ A → liftableClass iStar P K ((iStar.obj G)⟦n⟧)) ∧
-    envelope (iStar.obj G) (-A) A ≤ Coprod (shiftInterval (iStar.obj G) (-A) (A + 1)) ∧
-    Coprod (shiftInterval (iStar.obj G) (-A) (A + 1)) ≤ liftableClass iStar P K :=
-  RelativeWeakApprox.liftableClass_closure
-    (DZ := DZ) (D := D) (iStar := iStar) (P := P) (K := K) (G := G) (A := A) (hPK := hPK)
-    (hKshift := hKshift) (hlemma46 := hlemma46)
-
-end
-
-section
-
 open RelativeWeakApprox RelativeWeakApprox.PaperM2
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -644,6 +599,34 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
   [∀ (n : ℤ), (shiftFunctor DU n).Additive]
   [Pretriangulated DZ] [Pretriangulated D] [Pretriangulated DU]
   [IsTriangulated DZ] [IsTriangulated D] [IsTriangulated DU]
+
+/-- **Proposition 4.8**, by
+`RelativeWeakApprox.PaperM2.GluingSetup.liftableClass_closure`. -/
+theorem prop_closure (S : GluingSetup DZ D DU)
+    [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] [HasCoproducts.{v} DU] :
+    (liftableClass S.R.iStar
+      (envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) ⊓
+        S.tD.le (S.A + 1)) (S.tD.le (S.A + 1))).IsClosedUnderIsomorphisms ∧
+    (∀ J : Type v,
+      (liftableClass S.R.iStar
+        (envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) ⊓
+          S.tD.le (S.A + 1)) (S.tD.le (S.A + 1))).IsClosedUnderColimitsOfShape
+          (Discrete J)) ∧
+    (liftableClass S.R.iStar
+      (envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) ⊓
+        S.tD.le (S.A + 1)) (S.tD.le (S.A + 1))).IsTriangulatedClosed₂ ∧
+    (∀ n : ℤ, -S.A - 1 ≤ n → n ≤ S.A →
+      liftableClass S.R.iStar
+        (envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) ⊓
+          S.tD.le (S.A + 1)) (S.tD.le (S.A + 1))
+        ((S.R.iStar.obj (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU))⟦n⟧)) ∧
+    envelope (S.R.iStar.obj (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU)) (-S.A) S.A ≤
+      Coprod (shiftInterval (S.R.iStar.obj (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU)) (-S.A) (S.A + 1)) ∧
+    Coprod (shiftInterval (S.R.iStar.obj (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU)) (-S.A) (S.A + 1)) ≤
+      liftableClass S.R.iStar
+        (envelope (S.G'⟦S.m⟧ ⊞ S.R.jShriek.obj S.GU) (-(3 * S.A)) (3 * S.A) ⊓
+          S.tD.le (S.A + 1)) (S.tD.le (S.A + 1)) :=
+  S.liftableClass_closure
 
 /-- **Remark 4.9**, by `RelativeWeakApprox.PaperM2.GluingSetup.nonempty_pLift_of_envelope`. -/
 theorem remark_4_9 (S : GluingSetup DZ D DU)

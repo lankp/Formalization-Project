@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Defs
+import StacksFrontier.AlgebraicGeometry.Spaces.Decent
+import StacksFrontier.AlgebraicGeometry.Spaces.RegularLocalRings
 
 /-!
 # The numbered results of [GL26b] proved in the second tier
@@ -94,6 +96,18 @@ theorem lem_regular_iff_for_all_field_extensions {k : Type u} [Field k]
     IsSmoothHom f ↔
       ∀ (k' : Type u) [Field k'] (hk' : B.Contains (Spec (.of k'))) (σ' : Spec (.of k') ⟶ S)
         (t : fieldSpace hS hk' σ' ⟶ fieldSpace hS hk σ), IsRegularSpace (pullback f t) := by
+  sorry
+
+/-- **Remark 5.5** (`rmk:regular_locus_generalization`): the locus of points of a decent algebraic
+space `X` at which `X` is regular is stable under generalization.  A Noetherian algebraic space is
+decent (Stacks 03JX).
+
+Source statement: Let $X$ be a Noetherian algebraic space.  Recall that the locus of
+$x\in |X|$ for which the étale local ring $\mathcal{O}_{X,\overline{x}}$ is regular is stable
+under generalization. -/
+theorem rmk_regular_locus_generalization {X : AlgebraicSpaces B S hS}
+    (hX : IsDecentSpace B S hS X.1) {x x' : Pts X} (h : x ⤳ x')
+    (hx' : IsRegularAt B S hS X.1 x') : IsRegularAt B S hS X.1 x := by
   sorry
 
 end
