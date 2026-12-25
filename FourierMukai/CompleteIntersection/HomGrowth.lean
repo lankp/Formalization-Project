@@ -1,0 +1,100 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.CompleteIntersection.HomDimensionBound
+import FourierMukai.CompleteIntersection.SheafExtFiniteType
+import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.SymmetricAlgebraGrowth
+import FourierMukai.ForMathlib.Analysis.PolynomialGrowth
+import FourierMukai.ForMathlib.CategoryTheory.Linear.ExtGrowth
+import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.HalveGradedModule
+import StacksFrontier.AlgebraicGeometry.TwistedSheaf.Dimension
+
+/-!
+# Polynomial growth of the extensions of a complex supported at complete intersection points
+
+Let $X$ be a proper scheme over a field $k$ and $E, F \in D^b_{\mathrm{coh}}(X)$.  If the local ring
+of $X$ at every closed point of $\operatorname{Supp}(E)$ is a complete intersection, then the
+dimensions of $\operatorname{Hom}(E, F[n])$, $n \ge 0$, have polynomial growth.
+
+## Main results
+
+* `FourierMukai.CompleteIntersection.exists_isBigO_finrank_cohomologyOverField_sheafExt`: the
+  dimensions of $H^p(X, \mathcal{E}xt^{2m + e}(E, F))$ are $O(m^N)$, for one $N$.
+* `FourierMukai.CompleteIntersection.hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk`:
+  [Lan26l, Theorem 5.5] (`thm:global_growth`).
+
+## References
+
+* [Lan26l], Theorem 5.5 (`thm:global_growth`)
+-/
+
+open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry Filter Asymptotics
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+
+noncomputable section
+
+namespace FourierMukai.CompleteIntersection
+
+variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
+  (E F : DerivedCategory X.Modules)
+  (hE : DerivedCategoryB.derivedCategoryBBounded (fun M : X.Modules ↦ M.IsCoherent) E)
+  (hF : DerivedCategoryB.derivedCategoryBBounded (fun M : X.Modules ↦ M.IsCoherent) F)
+  (h : haveI := LocallyOfFiniteType.isLocallyNoetherian f
+    ∀ x ∈ Scheme.Modules.derivedSupp E, IsClosed {x} →
+      LocalCompleteIntersection.IsCompleteIntersectionRing (X.presheaf.stalk x))
+
+include hE hF h in
+/-- Let $X$ be a proper scheme over a field $k$ and $E, F \in D^b_{\mathrm{coh}}(X)$, such that
+$\mathcal{O}_{X,x}$ is a complete intersection for every closed point $x$ of
+$\operatorname{Supp}(E)$.  There is an integer $N$ such that $\dim_k H^p(X, \mathcal{E}xt^{2m +
+e}(E, F)) = O(m^N)$ for all $p$ and $e$.  The sheaves $\mathcal{E}xt^{2m + e}(E, F)$, $m \in
+\mathbb{Z}$, form a graded module of finite type over
+$\operatorname{Sym}_{\mathcal{O}_X}(\mathcal{V})$, with $\mathcal{V}$ in degree one. -/
+theorem exists_isBigO_finrank_cohomologyOverField_sheafExt :
+    ∃ N : ℕ, ∀ (p : ℕ) (e : ℤ),
+      (fun m : ℕ ↦ (Module.finrank k
+        (cohomologyOverField k f (sheafExtModule E F (2 * m + e)) p) : ℝ)) =O[atTop]
+          fun m : ℕ ↦ (m : ℝ) ^ N := by
+  have := isCoherent_hochschildSheaf f
+  have : (hochschildSheaf f).IsQuasicoherent := isQuasicoherent_of_isCoherent _
+  have : (hochschildSheaf f).IsFiniteType :=
+    (Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent _).2
+  obtain ⟨N, hN⟩ :=
+    exists_isBigO_finrank_cohomologyOverField_piece_symmetricAlgebra k f (hochschildSheaf f)
+  have := isFiniteType_sheafExtGradedModule f E F hE hF h
+  exact ⟨N, fun p e ↦
+    have (n : ℤ) : (((sheafExtGradedModule f E F hE hF).halve e).piece n).IsQuasicoherent :=
+      isQuasicoherent_sheafExtGradedModule_piece f E F hE hF (2 * n + e)
+    have := (sheafExtGradedModule f E F hE hF).isFiniteType_halve e
+    hN ((sheafExtGradedModule f E F hE hF).halve e) p⟩
+
+include hE hF h in
+/-- **Theorem 5.5** (`thm:global_growth`).  Let $X$ be a proper scheme over a field $k$ and $E, F
+\in D^b_{\mathrm{coh}}(X)$.  Suppose that $\mathcal{O}_{X,x}$ is a complete intersection for every
+closed point $x$ of $\operatorname{Supp}(E)$.  Then the vector spaces $\operatorname{Hom}(E, F[n])$,
+$n \ge 0$, are finite-dimensional and their dimensions have polynomial growth.
+
+Source statement: Let $X$ be a proper scheme over $k$. Choose $E,F\in D^b_{\operatorname{coh}}(X)$.
+Suppose that $\mathcal{O}_{X,x}$ is a complete intersection for every closed point $x$ of
+$\operatorname{Supp}(E)$. Then $\{\dim_k\operatorname{Hom}(E,F[n])\}_{n\geq 0}$ has polynomial
+growth. -/
+@[paper Lan26l "thm:global_growth"]
+theorem hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk :
+    letI := modulesLinearOverField k f
+    HasPolynomialExtGrowth k E F := by
+  let _ := modulesLinearOverField k f
+  obtain ⟨d, hd⟩ := exists_natCast_le_of_ne_top (topologicalKrullDim_ne_top_of_isProper k f)
+  obtain ⟨N, hN⟩ := exists_isBigO_finrank_cohomologyOverField_sheafExt k f E F hE hF h
+  exact (hasPolynomialExtGrowth_iff_hasPolynomialGrowth_finrank k E F).2
+    ⟨fun n ↦ finite_hom_shift E F k f hE hF n,
+      HasPolynomialGrowth.of_isBigO_even_odd _
+        (fun p q ↦ Module.finrank k (cohomologyOverField k f (sheafExtModule E F q) p)) d N
+        (fun p _ e _ ↦ hN p e)
+        (Eventually.of_forall fun n ↦ finrank_hom_shift_le_sum E F k f hE hF d hd n)⟩
+
+end FourierMukai.CompleteIntersection

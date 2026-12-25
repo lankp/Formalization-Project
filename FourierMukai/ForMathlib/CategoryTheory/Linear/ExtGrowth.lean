@@ -3,6 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.ForMathlib.CategoryTheory.Linear.ExtGrowth.Defs
 import FourierMukai.ForMathlib.Order.PolynomialGrowth
 import Mathlib.CategoryTheory.Limits.Shapes.BinaryBiproducts
 import Mathlib.CategoryTheory.Linear.LinearFunctor
@@ -13,15 +14,14 @@ import Mathlib.LinearAlgebra.Dimension.Free
 /-!
 # Polynomial growth of the groups $\operatorname{Hom}(E, F[n])$
 
-In a `k`-linear category with a shift, the pair `(E, F)` has polynomial growth of extensions if
-the dimensions of the `k`-modules $\operatorname{Hom}(E, F[n])$, $n \geq 0$, are bounded by
-$c (n+1)^d$ for some constants $c$ and $d$.  The condition is intrinsic to the linear category
-with its shift: it is preserved and reflected by fully faithful linear functors commuting with
-the shifts.
+In a `k`-linear category with a shift, the pair `(E, F)` has polynomial growth of extensions if the
+dimensions of the `k`-modules $\operatorname{Hom}(E, F[n])$, $n \geq 0$, are bounded by $c (n+1)^d$
+for some constants $c$ and $d$: `CategoryTheory.HasPolynomialExtGrowth`.  The condition is intrinsic
+to the linear category with its shift: it is preserved and reflected by fully faithful linear
+functors commuting with the shifts.
 
 ## Main definitions
 
-* `CategoryTheory.HasPolynomialExtGrowth`: the predicate.
 * `CategoryTheory.Functor.mapShiftedHomLinearMap`,
   `CategoryTheory.Functor.mapShiftedHomLinearEquiv`: the linear map, and for a fully faithful
   functor the linear equivalence, from $\operatorname{Hom}(E, F[n])$ to
@@ -57,12 +57,6 @@ variable (k : Type w) {C : Type u} [Category.{v} C] [Preadditive C] [HasShift C 
 section Semiring
 
 variable [Semiring k] [Linear k C]
-
-/-- The pair `(E, F)` of objects of a `k`-linear category with a shift has polynomial growth of
-extensions if $\dim_k \operatorname{Hom}(E, F[n]) \leq c (n+1)^d$ for all $n \geq 0$, for some
-constants $c$ and $d$.  In particular these `k`-modules have finite rank. -/
-def HasPolynomialExtGrowth (E F : C) : Prop :=
-  ∃ c d : ℕ, ∀ n : ℕ, Module.rank k (E ⟶ F⟦(n : ℤ)⟧) ≤ ((c * (n + 1) ^ d : ℕ) : Cardinal.{v})
 
 variable {k}
 

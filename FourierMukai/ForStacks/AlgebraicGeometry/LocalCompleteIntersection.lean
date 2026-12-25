@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.CompleteIntersection.Defs
+import FourierMukai.ForMathlib.AlgebraicGeometry.SectionsAlgebra
 import FourierMukai.ForStacks.RingTheory.RegularPresentation
 import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 import Mathlib.AlgebraicGeometry.OpenImmersion
@@ -114,13 +115,9 @@ section OverField
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 
-/-- The structure of `k`-algebra on the sections `Γ(X, U)` of a scheme `X` over a field `k`. -/
-noncomputable abbrev sectionsAlgebra (U : X.Opens) : Algebra k Γ(X, U) :=
-  ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U (by simp)).hom.toAlgebra
-
 /-- The structure of `k`-algebra on the local ring at `x` of a scheme `X` over a field `k`. -/
 noncomputable abbrev stalkAlgebra (x : X) : Algebra k (X.presheaf.stalk x) :=
-  ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x (by simp)).hom.toAlgebra
+  (stalkStructureMap k f x).toAlgebra
 
 /-- A scheme over a field `k` is a local complete intersection over `k` if and only if all its
 local rings are complete intersections over `k`. -/
@@ -169,13 +166,8 @@ theorem nonempty_algEquiv_away_sections_basicOpen {U : X.Opens} (hU : IsAffineOp
   let : Algebra Γ(X, U) Γ(X, X.basicOpen g) :=
     (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom.toAlgebra
   have : IsLocalization.Away g Γ(X, X.basicOpen g) := hU.isLocalization_basicOpen g
-  have h : (Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ (X.basicOpen g) (by simp) =
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U (by simp)) ≫
-        X.presheaf.map (homOfLE (X.basicOpen_le g)).op :=
-    ((Category.assoc _ _ _).trans
-      (congrArg _ (f.appLE_map (by simp) (homOfLE (X.basicOpen_le g)).op))).symm
   have : IsScalarTower k Γ(X, U) Γ(X, X.basicOpen g) :=
-    IsScalarTower.of_algebraMap_eq fun z ↦ congrArg (fun φ ↦ φ.hom z) h
+    isScalarTower_sectionsAlgebra k f (X.basicOpen_le g)
   exact ⟨(IsLocalization.algEquiv (.powers g) (Localization.Away g)
     Γ(X, X.basicOpen g)).restrictScalars k⟩
 

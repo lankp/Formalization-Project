@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Preprints.Spaces.Lan26l",
+  "solution_module": "FourierMukaiTest.Comparator.Spaces.Lan26l",
+  "theorem_names": [
+    "Lan26l.lem_central_commutation",
+    "Lan26l.lem_central_graded_module",
+    "Lan26l.thm_finite_generation"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -3,28 +3,111 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.CompleteIntersection.HomDimensionBound
 import FourierMukai.CompleteIntersection.SkyscraperHom
+import FourierMukai.Examples.CompleteIntersection.DualNumberBetti
+import StacksFrontier.AlgebraicGeometry.TwistedSheaf.EmptySupport
 
 /-!
-# Example: the skyscraper sheaf of the point of the spectrum of a field
+# Example: the skyscraper sheaf of the point of the spectrum of the dual numbers
 
-The hypotheses of [Lan26l, Lemma 3.1] (`lem:skyscraper`) are satisfiable: the scheme
-$\operatorname{Spec}(k)$ over a field $k$ is of finite type over $k$ and its point is closed.
+For a field $k$, the statements of [Lan26l, §2.5, §2.6 and Lemma 3.1] (`lem:skyscraper`) for the
+scheme $\operatorname{Spec}(k[\varepsilon])$, $k[\varepsilon] = k[x]/(x^2)$, and the skyscraper
+sheaf $S$ of its point: $\operatorname{Hom}(S, S[n]) \ne 0$ and $\mathcal{E}xt^n(S, S) \ne 0$ for
+every $n \ge 0$.
 -/
 
-open CategoryTheory AlgebraicGeometry FourierMukai.CompleteIntersection
+open CategoryTheory AlgebraicGeometry DualNumber
 
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- [Lan26l, Lemma 3.1] for $X = \operatorname{Spec}(k)$ and its point. -/
-example (k : Type u) [Field k] (x : Spec (.of k)) (n : ℕ) :
-    letI := modulesLinearOverField k (𝟙 (Spec (.of k)))
-    letI := Scheme.residueFieldAlgebraOfStalkStructureMap k (𝟙 (Spec (.of k))) x
-    Module.finrank k
-        (skyscraperObj (Spec (.of k)) x ⟶ (skyscraperObj (Spec (.of k)) x)⟦(n : ℤ)⟧) =
-      Module.finrank k ((Spec (.of k)).residueField x) *
-        IsLocalRing.bettiNumber ((Spec (.of k)).presheaf.stalk x)
-          (IsLocalRing.ResidueField ((Spec (.of k)).presheaf.stalk x)) n :=
-  (finite_and_finrank_hom_skyscraperObj k (𝟙 (Spec (.of k))) x isClosed_singleton n).2
+namespace FourierMukai.CompleteIntersection.DualNumber
+
+variable (k : Type u) [Field k]
+
+/-- The ring $k[\varepsilon]$ is Artinian. -/
+theorem isArtinianRing : IsArtinianRing k[ε] :=
+  have : IsScalarTower k k[ε] k[ε] :=
+    ⟨fun a b c ↦ by ext <;> simp [mul_add]⟩
+  IsArtinianRing.of_finite k k[ε]
+
+/-- The structure morphism of $\operatorname{Spec}(k[\varepsilon])$ over $k$. -/
+noncomputable abbrev specToSpec : Spec (.of k[ε]) ⟶ Spec (.of k) :=
+  Spec.map (CommRingCat.ofHom (algebraMap k k[ε]))
+
+/-- The scheme $\operatorname{Spec}(k[\varepsilon])$ is finite over $k$, hence proper. -/
+instance instIsFiniteSpecToSpec : IsFinite (specToSpec k) :=
+  (IsFinite.SpecMap_iff _).2 (RingHom.finite_algebraMap.2 inferInstance)
+
+/-- The scheme $\operatorname{Spec}(k[\varepsilon])$ is locally Noetherian. -/
+instance instIsLocallyNoetherianSpec : IsLocallyNoetherian (Spec (.of k[ε])) :=
+  LocallyOfFiniteType.isLocallyNoetherian (specToSpec k)
+
+/-- The scheme $\operatorname{Spec}(k[\varepsilon])$ has Krull dimension at most $0$. -/
+theorem topologicalKrullDim_spec_le :
+    topologicalKrullDim (Spec (.of k[ε])) ≤ ((0 : ℕ) : WithBot ℕ∞) := by
+  have := isArtinianRing k
+  have : Ring.KrullDimLE 0 k[ε] := inferInstance
+  refine (PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim k[ε]).le.trans ?_
+  exact (Order.krullDimLE_iff 0 _).1 this
+
+/-- The point of $\operatorname{Spec}(k[\varepsilon])$ is closed. -/
+theorem isClosed_singleton_spec (x : Spec (.of k[ε])) : IsClosed ({x} : Set (Spec (.of k[ε]))) := by
+  have := isArtinianRing k
+  have : DiscreteTopology (Spec (.of k[ε])) :=
+    inferInstanceAs (DiscreteTopology (PrimeSpectrum k[ε]))
+  exact isClosed_discrete _
+
+/-- [Lan26l, Lemma 3.1] (`lem:skyscraper`) for the point $x$ of
+$\operatorname{Spec}(k[\varepsilon])$ and its skyscraper sheaf $S$: for every $n \ge 0$, the space
+$\operatorname{Hom}(S, S[n])$ has dimension $[\kappa(x) : k] \cdot 1$ over $k$. -/
+theorem finrank_hom (x : Spec (.of k[ε])) (n : ℕ) :
+    letI := modulesLinearOverField k (specToSpec k)
+    letI := Scheme.residueFieldAlgebraOfStalkStructureMap k (specToSpec k) x
+    Module.finrank k (skyscraperObj _ x ⟶ (skyscraperObj _ x)⟦(n : ℤ)⟧) =
+      Module.finrank k ((Spec (.of k[ε])).residueField x) := by
+  rw [(finite_and_finrank_hom_skyscraperObj k (specToSpec k) x (isClosed_singleton_spec k x) n).2,
+    bettiNumber_residueField_stalk, mul_one]
+
+/-- The bound for the dimension of $\operatorname{Hom}(S, S[n])$ from the local-to-global spectral
+sequence, `finrank_hom_shift_le_sum`, for $\operatorname{Spec}(k[\varepsilon])$ and $d = 0$: as
+$\operatorname{Hom}(S, S[n]) \ne 0$, the sheaf $\mathcal{E}xt^n(S, S)$ is not zero for $n \ge 0$. -/
+theorem not_isZero_derivedSheafExt (x : Spec (.of k[ε])) (n : ℕ) :
+    ¬ Limits.IsZero (Stacks.SheafOfModules.derivedSheafExt (Spec (.of k[ε])).sheaf
+      (skyscraperObj _ x) (skyscraperObj _ x) n) := fun h ↦ by
+  let := modulesLinearOverField k (specToSpec k)
+  let := Scheme.residueFieldAlgebraOfStalkStructureMap k (specToSpec k) x
+  have hx := isClosed_singleton_spec k x
+  have hS := derivedCategoryBBounded_isCoherent_skyscraperObj x hx
+  have h1 := finrank_hom_shift_le_sum _ _ k (specToSpec k) hS hS 0
+    (topologicalKrullDim_spec_le k) n
+  have : Module.Finite k ((Spec (.of k[ε])).residueField x) :=
+    residueField_finite_of_closed_point k (specToSpec k) x hx
+  have h2 : 0 < Module.finrank k ((Spec (.of k[ε])).residueField x) := Module.finrank_pos
+  rw [finrank_hom, Finset.sum_range_one, Nat.cast_zero, sub_zero] at h1
+  have := ModuleCat.subsingleton_of_isZero
+    (isZero_cohomologyOverField_of_isZero k (specToSpec k) h 0)
+  exact absurd (h1.trans_eq (Module.finrank_zero_of_subsingleton (R := k)
+    (M := cohomologyOverField k (specToSpec k) (Stacks.SheafOfModules.derivedSheafExt
+      (Spec (.of k[ε])).sheaf (skyscraperObj _ x) (skyscraperObj _ x) n) 0))) h2.not_ge
+
+/-- The display (2.3) of [Lan26l, §2.6] for $\operatorname{Spec}(k[\varepsilon])$ as an affine open
+subscheme of itself: with $R = k[\varepsilon]$ and $S_U = R\Gamma(U, S)$, the module
+$H^n(R\operatorname{Hom}_R(S_U, S_U))$ is not zero for $n \ge 0$, as the sheaf associated with it is
+$\mathcal{E}xt^n(S, S)$. -/
+theorem not_isZero_homology_derivedHom (x : Spec (.of k[ε])) (n : ℕ) :
+    let S := (derivedGlobalSectionsOver (𝟙 (Spec (.of k[ε])))).obj
+      ((Scheme.Modules.restrictFunctor (𝟙 (Spec (.of k[ε])))).mapDerivedCategory.obj
+        (skyscraperObj _ x))
+    ¬ Limits.IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} k[ε]) n).obj
+      ((StacksDraft.DerivedHom.derivedHomAdjunction (R := k[ε])).hom.obj (Opposite.op S, S))) := by
+  intro S h
+  have hS := derivedCategoryBBounded_isCoherent_skyscraperObj x (isClosed_singleton_spec k x)
+  refine not_isZero_derivedSheafExt k x n ?_
+  have h1 := ((tilde.functor (.of k[ε])).map_isZero h).of_iso
+    (derivedSheafExtRestrictIsoTilde _ _ hS hS (.of k[ε]) (𝟙 _) n)
+  exact h1.of_iso (Scheme.Modules.restrictFunctorId.app _).symm
+
+end FourierMukai.CompleteIntersection.DualNumber

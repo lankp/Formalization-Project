@@ -1479,6 +1479,11 @@ open RelativeFM.Spaces.Reflexive in
 -- (`FourierMukai/IntegralTransform/SchemeTransform.lean`)
 #print axioms RelativeFM.Spaces.Kernels.isTriangulated_spanTransform
 #print axioms RelativeFM.Spaces.exists_linear_equivalence_boundedCoherentDerived
+#print axioms AlgebraicGeometry.Space.representedZariskiDerivedPullbackTensorProductIso
+#print axioms AlgebraicGeometry.Space.representedDerivedAssociatedModuleTensorIso
+#print axioms AlgebraicGeometry.Space.representedDerivedAssociatedModulePushforwardIso
+#print axioms AlgebraicGeometry.Space.representedDerivedAssociatedModuleSpanIso
+#print axioms AlgebraicGeometry.BigFppfOver.isPullback_schemeSpaceMap_fibreProduct
 #print axioms RelativeFM.Spaces.isEquivalenceOn_transformOver_diagKernel
 -- The top degree of a derived tensor product over a local ring ([Lan26k, Lemma 3.2])
 #print axioms IsLocalRing.nontrivial_tensorProduct

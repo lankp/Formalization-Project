@@ -19,15 +19,11 @@ Let `k` be a commutative ring and `R` a commutative `k`-algebra.  A class
 $\xi \in \operatorname{Ext}^2_{R \otimes_k R}(R, R)$ is a morphism `ξ : R ⟶ R⟦2⟧` in
 `D(R ⊗[k] R)`, where `R` is the diagonal bimodule.  Tensoring it over the right action with an
 object `M` of `D(R)` gives a morphism `ξ ⊗ᴸ_R M : M ⟶ M⟦2⟧`, natural in `M`
-([Lan26l, Notation 4.1]).  These morphisms are central: they commute with every morphism
-`M ⟶ N⟦n⟧` ([Lan26l, Lemma 4.2]).
+([Lan26l, Notation 4.1]).  This morphism is `diagonalExtOperator ξ M`, defined in
+`FourierMukai.CompleteIntersection.DiagonalAction.Defs`.  These morphisms are central: they commute
+with every morphism `M ⟶ N⟦n⟧` ([Lan26l, Lemma 4.2]).
 
 ## Main definitions
-
-* `FourierMukai.CompleteIntersection.diagonalOperator`: the morphism `M ⟶ M⟦n⟧` in `D(R)` induced
-  by a morphism `R ⟶ R⟦n⟧` in `D(R ⊗[k] R)`.
-* `FourierMukai.CompleteIntersection.diagonalExtOperator`: the morphism `ξ ⊗ᴸ_R M : M ⟶ M⟦2⟧`
-  for a class `ξ` in `Ext (diagonalModule k R) (diagonalModule k R) 2`.
 
 * `FourierMukai.CompleteIntersection.diagonalExtSMul`: the `R`-bilinear action
   $\xi \cdot u = u[2] \circ (\xi \otimes^{\mathbf L}_R M)$ on the groups `M ⟶ N⟦n⟧`.
@@ -72,13 +68,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R]
 
-/-- The morphism `x ⊗ᴸ_R M : M ⟶ M⟦n⟧` in `D(R)` induced by a morphism `x : R ⟶ R⟦n⟧` of
-`D(R ⊗[k] R)`, where `R` is the diagonal bimodule: the morphism
-`R ⊗ᴸ_R M ⟶ R⟦n⟧ ⊗ᴸ_R M ≅ (R ⊗ᴸ_R M)⟦n⟧` read through `R ⊗ᴸ_R M ≅ M`. -/
-def diagonalOperator {n : ℤ} (x : diagonal k R ⟶ (diagonal k R)⟦n⟧)
-    (M : DerivedCategory (ModuleCat.{u} R)) : M ⟶ M⟦n⟧ :=
-  (bimoduleTensor k R).unitShiftedHomAction .int (bimoduleTensorDiagonalIso k R) x M
-
 @[reassoc]
 lemma diagonalOperator_naturality {n : ℤ} (x : diagonal k R ⟶ (diagonal k R)⟦n⟧)
     {M N : DerivedCategory (ModuleCat.{u} R)} (f : M ⟶ N) :
@@ -92,27 +81,6 @@ lemma diagonalOperator_shift {n : ℤ} (hn : Even n) (x : diagonal k R ⟶ (diag
     diagonalOperator x (M⟦m⟧) =
       (diagonalOperator x M)⟦m⟧' ≫ (shiftFunctorComm _ n m).hom.app M :=
   Functor.unitShiftedHomAction_shift_of_even _ _ hn x M m
-
-/-- **Notation 4.1** (`not:local_action`).  For a class
-$\xi \in \operatorname{Ext}^2_{R \otimes_k R}(R, R)$ and `M` in `D(R)`, the morphism
-$\xi \otimes^{\mathbf L}_R M \colon M \to M[2]$ of `D(R)`.
-
-Source statement: "Let $R$ be a finite type $k$-algebra.  The diagonal $R$-bimodule $R$ is an
-object of $D(R\otimes_k R)$.  Given $\xi\in\operatorname{Ext}^2_{R\otimes_k R}(R,R)$, there exists
-$\xi\colon R\to R[2]$ in $D(R\otimes_k R)$.  For every $M\in D(R)$, tensoring over the right
-$R$-action $(-)\otimes^{\mathbf{L}}_R M$ gives $\xi\otimes_R^{\mathbf{L}}M\colon M\to M[2]$ in
-$D(R)$.  Here the left $R$-action is fixed, and we use the natural identification
-$R\otimes_R^{\mathbf{L}}M\cong M$."
-
-Here `k` is any commutative ring and `R` any commutative `k`-algebra; the tensor product over the
-right action is `bimoduleTensor`, the ring form of the integral transform of the source's
-"geometric notation"; that it is the derived functor of the tensor product over the right action is
-`isIso_bimoduleTensorToRightTensor_app_app`; the identification is `bimoduleTensorDiagonalIso`.  The
-geometric description of this morphism is `affineIntegralTransform_map_diagonalExt`. -/
-@[paper Lan26l "not:local_action"]
-def diagonalExtOperator (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) 2)
-    (M : DerivedCategory (ModuleCat.{u} R)) : M ⟶ M⟦(2 : ℤ)⟧ :=
-  diagonalOperator (n := 2) ξ.hom M
 
 @[reassoc]
 lemma diagonalExtOperator_naturality
@@ -208,18 +176,34 @@ lemma smul_ext_diagonalModule_eq_zero {n : ℕ} (e : R ⊗[k] R)
       ((congrArg (· • _) he).trans (zero_smul R _))
   rw [Abelian.Ext.smul_eq_comp_mk₀, h, Abelian.Ext.mk₀_zero, Abelian.Ext.comp_zero]
 
+/-- The action of $R$ on $\operatorname{Ext}^n_{R \otimes_k R}(R, R)$ is that of the first factor of
+$R \otimes_k R$. -/
+lemma algebraMap_smul_ext {n : ℕ} (r : R)
+    (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) n) :
+    algebraMap R (R ⊗[k] R) r • ξ = r • ξ := by
+  ext
+  rw [Abelian.Ext.smul_hom, Abelian.Ext.smul_hom, DerivedCategory.smul_eq_algebraMap_smul r]
+
 /-- The two actions of `R` on $\operatorname{Ext}^n_{R \otimes_k R}(R, R)$, through the two
 inclusions `R → R ⊗[k] R`, agree. -/
 lemma includeRight_smul_ext_diagonalModule {n : ℕ} (r : R)
     (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) n) :
     (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R) r) • ξ = r • ξ := by
-  have h₁ : r • ξ = algebraMap R (R ⊗[k] R) r • ξ := by
-    ext
-    rw [Abelian.Ext.smul_hom, Abelian.Ext.smul_hom, DerivedCategory.smul_eq_algebraMap_smul]
   have h₂ := smul_ext_diagonalModule_eq_zero
     (Algebra.TensorProduct.includeRight (R := k) (A := R) (B := R) r -
       algebraMap R (R ⊗[k] R) r) (by simp [Algebra.TensorProduct.algebraMap_apply]) ξ
-  rw [h₁, ← sub_eq_zero, ← sub_smul, h₂]
+  rw [← algebraMap_smul_ext, ← sub_eq_zero, ← sub_smul, h₂]
+
+variable (k) in
+/-- The element $r \otimes r$ acts on $\operatorname{Ext}^n_{R \otimes_k R}(R, R)$ as $r^2$, because
+the kernel of $R \otimes_k R \to R$ annihilates it. -/
+theorem tmul_self_smul_ext {n : ℕ} (r : R)
+    (ξ : Abelian.Ext (diagonalModule k R) (diagonalModule k R) n) :
+    (r ⊗ₜ[k] r : R ⊗[k] R) • ξ = r ^ 2 • ξ := by
+  have h := smul_ext_diagonalModule_eq_zero (k := k) (r ⊗ₜ[k] r - algebraMap R (R ⊗[k] R) (r ^ 2))
+    (by simp [Algebra.TensorProduct.algebraMap_apply, sq]) ξ
+  rw [sub_smul, sub_eq_zero] at h
+  rw [h, algebraMap_smul_ext]
 
 lemma diagonalOperator_add {n : ℤ} (x y : diagonal k R ⟶ (diagonal k R)⟦n⟧)
     (M : DerivedCategory (ModuleCat.{u} R)) :

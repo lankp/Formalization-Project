@@ -110,6 +110,7 @@ import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Strict.Pseudofunctor
 import FourierMukai.ForMathlib.CategoryTheory.Functor.BifunctorTransform
 import FourierMukai.ForMathlib.CategoryTheory.Functor.TrifunctorComparison
 import FourierMukai.ForMathlib.CategoryTheory.Linear.ExtGrowth
+import FourierMukai.ForMathlib.CategoryTheory.Linear.ExtGrowth.Defs
 import FourierMukai.ForMathlib.CategoryTheory.Linear.NatCastSMul
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Equivalence
 import FourierMukai.ForMathlib.CategoryTheory.Preadditive.AdditiveFunctor
@@ -139,6 +140,7 @@ import FourierMukai.ForMathlib.LinearAlgebra.SymmetricAlgebra.Commute
 import FourierMukai.ForMathlib.LinearAlgebra.TensorPower.Cons
 import FourierMukai.ForMathlib.LinearAlgebra.TensorProduct.BaseChange
 import FourierMukai.ForMathlib.Order.PolynomialGrowth
+import FourierMukai.ForMathlib.Order.PolynomialGrowth.Defs
 import FourierMukai.ForMathlib.Order.PolynomialGrowthWeight
 import FourierMukai.ForMathlib.Order.WellFounded.ExistsForall
 import FourierMukai.ForMathlib.RingTheory.Annihilator
@@ -146,6 +148,7 @@ import FourierMukai.ForMathlib.RingTheory.Finiteness.Ideal
 import FourierMukai.ForMathlib.RingTheory.Ideal.Maps
 import FourierMukai.ForMathlib.RingTheory.LengthLinearMap
 import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumber
+import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumber.Defs
 import FourierMukai.ForMathlib.Topology.JacobsonSpace
 import FourierMukai.ForMathlib.RingTheory.LocalRing.IrredundantFamily
 import FourierMukai.ForMathlib.RingTheory.LocalRing.ResidueFieldSurjective
@@ -211,6 +214,20 @@ import FourierMukai.WeakApproximability.TStructureEquivalence
 import FourierMukai.WeakApproximability.TStructureExt
 import FourierMukai.WeakApproximability.ZeroDetectingGenerator
 import FourierMukai.WeakApproximability.ZeroSubcategory
+import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RestrictScalarsSquare
+import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.ExtOfIso
+import FourierMukai.ForMathlib.Algebra.Homology.HomotopyCategory.HomComplexShift
+import FourierMukai.ForMathlib.Algebra.Module.EquivArrowCongr
+import FourierMukai.ForMathlib.Algebra.Module.EquivOfSMul
+import FourierMukai.ForMathlib.Algebra.Module.LocalizedModule.ExistsSMulMemRange
+import FourierMukai.ForMathlib.Algebra.Module.LocalizedModule.OfTensorProductEquiv
+import FourierMukai.ForMathlib.AlgebraicGeometry.OpenImmersionSpec
+import FourierMukai.ForMathlib.AlgebraicGeometry.SectionsAlgebra
+import FourierMukai.ForMathlib.CategoryTheory.Adjunction.MatesHomEquiv
+import FourierMukai.ForMathlib.CategoryTheory.Shift.AdjunctionHomEquiv
+import FourierMukai.ForMathlib.LinearAlgebra.SymmetricAlgebra.HomogeneousSpan
+import FourierMukai.ForMathlib.RingTheory.FiniteType
+import FourierMukai.ForMathlib.RingTheory.Localization.TensorProductAway
 
 /-!
 # FourierMukai

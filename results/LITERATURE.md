@@ -5,7 +5,7 @@ result carries a tag (`AGENTS.md`, "Sources and Tags"); the result-by-result map
 [`results/COVERAGE.md`](COVERAGE.md), and the sources are registered in
 [`sources.toml`](../sources.toml).
 
-## Manuscripts formalized in full
+## Manuscripts
 
 ### GL26
 
@@ -13,17 +13,16 @@ Elías Guisado Villalgordo and Pat Lank, *Relative Fourier–Mukai theory for al
 arXiv:2609.01298; the reference is the authors' current version, newer than the arXiv posting,
 [`manuscripts/GL26/main.tex`](../manuscripts/GL26/main.tex).
 
-Every numbered result of GL26 is formalized: its Lean statement is the one printed in the
-manuscript, proved along the manuscript's route, and tagged with its TeX label
-(`@[paper GL26 "label"]`).  Where a Lean result is more general than printed, the printed
+Every numbered lemma, proposition, theorem and corollary of GL26 is formalized, and every remark
+and example with a claim except those listed in [`results/TODO.md`](TODO.md).  A Lean statement is
+the one printed in the manuscript and is tagged with its TeX label (`@[paper GL26 "label"]`).  Where a Lean result is more general than printed, the printed
 statement has its own declaration and the general form is a tagged variant.  The
-result-by-result map is [`results/COVERAGE.md`](COVERAGE.md); the only item of
-[`results/TODO.md`](TODO.md) is GL26's open Question 1.1.
+result-by-result map is [`results/COVERAGE.md`](COVERAGE.md).
 
 | Section | Contents formalized |
 |---|---|
 | §1 Introduction | Theorems 1.2, 1.3, 1.5, 1.6, 1.7, Corollary 1.4 |
-| §2 Preliminaries | all numbered results, including the finite tor-dimension clauses of Lemmas 2.21, 2.23, 2.24 and the closed Δ-category structure of Lemma 2.13 |
+| §2 Preliminaries | all lemmas, including the finite tor-dimension clauses of Lemmas 2.21, 2.23, 2.24 and the closed Δ-category structure of Lemma 2.13 |
 | §3 Characterization of perfectness | Lemmas 3.1–3.9, Proposition 3.12 |
 | §4 Relatively perfect complexes | Lemmas 4.3, 4.4, Propositions 4.5, 4.6, Corollary 4.7, Theorem 4.8 |
 | §5 Relatively quasi-perfect complexes | Lemmas 5.3, 5.4, 5.7, 5.9–5.11, 5.13–5.15, Propositions 5.6, 5.12, 5.16, Theorem 5.18 |
@@ -35,7 +34,7 @@ result-by-result map is [`results/COVERAGE.md`](COVERAGE.md); the only item of
 | §11 Elliptic fibrations | Lemma 11.1, Proposition 11.4, Theorem 1.7, with the example `y² = x³ − x` over `Spec ℚ` |
 | §12 Openness of loci | Lemma 12.2, Theorem 12.3, Corollaries 12.4, 12.5, Proposition 12.8, Theorem 12.9 |
 | Appendix A | all numbered results |
-| Appendices B, C | all numbered results, in any 2-category and in the 2-category of triangulated categories |
+| Appendices B, C | all lemmas, in any 2-category and in the 2-category of triangulated categories |
 
 ### LP26
 
@@ -113,3 +112,12 @@ nor AxiomMath has it.
   over a field and twists by one invertible module: the bound `dim H^p(X, F ⊗ L^m) = O(m^d)` for a
   coherent module `F` with support of dimension at most `d`
   (`FourierMukai/ForStacks/AlgebraicGeometry/CohomologyGrowth.lean`).
+* **Avramov**, *Infinite free resolutions*, for [Lan26l, Lemma 2.1]: 1.2.7, 1.3.1, 1.3.2, 3.1.1, 3.1.2,
+  Section 6 (Tate resolutions, acyclic closures, minimality) and 7.1.1–7.1.6
+  (`FourierMukai/ForStacks/RingTheory/`).
+* **Gulliksen**, for the same lemma: *A proof of the existence of minimal `R`-algebra resolutions*
+  (1968), the theorem with its two corollaries; the theorem of *A homological characterization of local
+  complete intersections* (1971) on the Betti numbers of the residue
+  field; and of *On the deviations of a local ring* (1980), 1.5 and Theorem 2.3 (`FourierMukai/ForStacks/RingTheory/`).
+* **Görtz–Wedhorn**, *Algebraic geometry II*, Lemma 22.51
+  (`FourierMukai/ForStacks/AlgebraicGeometry/Perfect/RelativeTorAmplitudeQuasicoherentTests.lean`).

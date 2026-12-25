@@ -3,6 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RightDerivedPlusAdditive
 import FourierMukai.ForStacks.Algebra.Homology.SpectralSequence.Degeneration
 import StacksFrontier.AlgebraicGeometry.AffineCohomologyVanishing.Basic
 import StacksFrontier.AlgebraicGeometry.Cohomology.Cech.AffineVanishing
@@ -24,6 +25,8 @@ affine morphism and a quasi-coherent module.
 * `AlgebraicGeometry.degeneratesAt_leray`: the degeneration.
 * `AlgebraicGeometry.nonempty_iso_rightDerived_pushforward_of_isZero`: the isomorphism
   $H^n(X, N) \cong H^n(S, f_*N)$, linear over $\Gamma(S, \mathcal{O}_S)$.
+* `AlgebraicGeometry.nonempty_iso_cohomologyOverField_pushforward_of_isZero`: the same for schemes
+  over a field $k$, linear over $k$.
 * `AlgebraicGeometry.isZero_rightDerived_pushforward_of_isAffine`: for $X$ affine, $f$ affine and
   $N$ quasi-coherent, $H^p(S, f_*N) = 0$ for $p > 0$.
 
@@ -84,9 +87,6 @@ theorem isZero_leray_page_two (p q : ℤ) (hq : q ≠ 0) :
         ((DerivedCategory.Plus.singleFunctor X.Modules 0).obj N))).page 2).X (p, q)) := by
   obtain ⟨e⟩ := nonempty_iso_leray_page_two f N p q
   refine IsZero.of_iso ?_ e
-  have : ((moduleGlobalSections S).rightDerivedPlus p).Additive := by
-    unfold Functor.rightDerivedPlus
-    infer_instance
   refine ((moduleGlobalSections S).rightDerivedPlus p).map_isZero ?_
   rcases lt_or_gt_of_ne hq with h | h
   · exact Functor.isZero_rightDerivedPlus_of_neg _ N q h
@@ -121,6 +121,34 @@ theorem nonempty_iso_rightDerived_pushforward_of_isZero (n : ℕ) :
     (Stacks.DerivedIndexing.rightDerivedIso _ n).symm.app _⟩
 
 end Degeneration
+
+section Field
+
+variable (k : Type u) [Field k] {Y Z : Scheme.{u}} (π : Y ⟶ Z)
+
+/-- Let $\pi \colon Y \to Z$ be a morphism of schemes, $Z$ a scheme over a field $k$ and $M$ an
+$\mathcal{O}_Y$-module with $R^q\pi_*M = 0$ for $q > 0$.  Then $H^n(Y, M) \cong H^n(Z, \pi_*M)$ over
+$k$, by the degeneration of the Leray spectral sequence ([Stacks, Tag 01F2]). -/
+theorem nonempty_iso_cohomologyOverField_pushforward_of_isZero (g : Z ⟶ Spec (.of k))
+    (M : Y.Modules)
+    (hM : ∀ q : ℕ, 0 < q →
+      IsZero (((Scheme.Modules.pushforward π).rightDerivedPlus (q : ℤ)).obj M)) (n : ℕ) :
+    Nonempty (cohomologyOverField k (π ≫ g) M n ≅
+      cohomologyOverField k g ((Scheme.Modules.pushforward π).obj M) n) := by
+  obtain ⟨e⟩ := nonempty_iso_rightDerived_pushforward_of_isZero π M hM n
+  exact ⟨ModuleCat.restrictScalarsComp'App
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appLE ⊤ ⊤ (by simp)).hom
+      (π.app (⊤ : Z.Opens)).hom
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ (π ≫ g).appLE ⊤ ⊤ (by simp)).hom
+      (by
+        rw [← CommRingCat.hom_comp]
+        refine congrArg CommRingCat.Hom.hom ?_
+        rw [Category.assoc, Scheme.Hom.appLE_comp_top π g (by simp) (by simp)]
+        rfl) _ ≪≫
+    (ModuleCat.restrictScalars
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ g.appLE ⊤ ⊤ (by simp)).hom).mapIso e⟩
+
+end Field
 
 section Affine
 

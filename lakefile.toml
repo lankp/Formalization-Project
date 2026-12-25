@@ -86,3 +86,13 @@ globs = ["Preprints.Spaces.+"]
 [[lean_lib]]
 name = "FourierMukaiComparatorSpaces"
 globs = ["FourierMukaiTest.Comparator.Spaces.+"]
+
+# The challenges and solutions of the third tier (`comparator/Full/<KEY>.json`): statements whose
+# proofs need the modules of `FourierMukaiFull`.  Built by name by `scripts/verify_all.sh --full`.
+[[lean_lib]]
+name = "PreprintsFull"
+globs = ["Preprints.Full.+"]
+
+[[lean_lib]]
+name = "FourierMukaiComparatorFull"
+globs = ["FourierMukaiTest.Comparator.Full.+"]

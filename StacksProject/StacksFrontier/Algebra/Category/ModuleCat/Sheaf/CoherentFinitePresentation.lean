@@ -293,7 +293,11 @@ noncomputable def overPresentation (M : SheafOfModules.{u} Rs) (U : C) (V : Over
   let i2 : kernel φ ≅ kernel (F.map g.π) := kernelIsIsoComp e.hom (F.map g.π)
   let iso : F.obj (kernel g.π) ≅ kernel gens.π :=
     i1 ≪≫ i2.symm ≪≫ eqToIso (by rw [hgensπ])
-  ⟨gens, r.ofEpi iso.hom⟩
+  -- The epimorphism needed by `ofEpi` is found for an arbitrary isomorphism, so that the kernel
+  -- need not unfold `iso`.
+  let relations {N : SheafOfModules ((Rs.over U).over V)} (i : F.obj (kernel g.π) ≅ N) :
+      N.GeneratingSections := r.ofEpi i.hom
+  ⟨gens, relations iso⟩
 
 /-- The per-slice presentation `overPresentation` is `IsFinite` whenever both the
 generators `g` and the kernel generators `r` are finite (its generator and relation

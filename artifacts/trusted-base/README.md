@@ -26,9 +26,8 @@ the method, on `main` at AxiomMath `f56a316` with the corrections of
   [`results/AXIOMMATH_MAP.md`](../../results/AXIOMMATH_MAP.md), parts A and B.  The interior is
   what they unfold to: 32 constants have rows in part B′, and 44 are read in
   [`INTERIOR.md`](INTERIOR.md).
-* Three constants have no row yet: `AlgebraicGeometry.IsRegular` and
-  `AlgebraicGeometry.Space.IsRegularAt` on the interface, and
-  `AlgebraicGeometry.Space.HasQuasiCompactMonomorphicFieldRepresentative` in the interior.
+* Part B″ of the map has the further definitions below the comparator's statements, among them
+  the three constants that `trusted-base.tsv` lists without a row.
 * The library's 269 constants are its own definitions, which the `Defs.lean` files of wave A
   gather for the comparator; none is a proposition `…Input` or `…Statement`.
 * The walk follows the values of definitions whole, proof terms inside them included, so it may

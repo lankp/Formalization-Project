@@ -31,14 +31,16 @@ proof compiles.  `results/PROGRESS.md` lists the pins.
 each statement is proved with the three standard axioms only.  A statement whose proof needs
 AxiomMath is in the files of its tier, `Spaces/` (and `Full/`), in all three folders.  The
 Mathlib tier's libraries are `Preprints` and `FourierMukaiComparator`, listed module by module in
-`lakefile.toml`; the second tier's are `PreprintsSpaces` and `FourierMukaiComparatorSpaces`; a
-third tier's pair is added with its first statement.
+`lakefile.toml`; the second tier's are `PreprintsSpaces` and `FourierMukaiComparatorSpaces`;
+the third tier's are `PreprintsFull` and `FourierMukaiComparatorFull`.
 
 ```bash
 lake build Preprints FourierMukaiComparator
 lake comparator --config comparator/LP26.json
 lake build PreprintsSpaces FourierMukaiComparatorSpaces
 lake comparator --config comparator/Spaces/LP26.json
+lake build PreprintsFull FourierMukaiComparatorFull
+lake comparator --config comparator/Full/Lan26l.json
 ```
 
 `scripts/check_preprints.py` checks that `Preprints/` imports only Mathlib, AxiomMath and
@@ -64,7 +66,9 @@ AxiomMath's build.  The checks, numbered by the steps of `AGENTS.md`:
 1. **build**: each root of the scope; the commit, `lean-toolchain`, the Lean and Lake versions
    and the revisions of `lake-manifest.json` are recorded;
 2. **errors and gates**: no error line in any output; no finding beyond the baselines in
-   `scripts/` (`check_gates.py`, `runLinter`, `lint-style`);
+   `scripts/` (`check_gates.py`, `runLinter`, `lint_tiers.sh` outside `--ci`, `lint_style.sh`);
+   every name of the library written in full is declared in the file or in a module it imports
+   (`check_names.py`, on the sources);
 3. **axioms and sources**: every flattened `#print axioms` of the audits and pins is within
    `propext`, `Classical.choice`, `Quot.sound`; no `sorry`, `admit`, `axiom`, `native_decide`,
    `unsafe`, or `set_option` of the three options above (`scripts/verify_sources.py scan`);

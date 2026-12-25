@@ -74,6 +74,8 @@ docstring names it.
    Project says, with the repairs its dependents need.  Each change is a row of
    `results/AXIOMMATH_EDITS.md`; merges of `upstream`, done only by the orchestrator, keep it
    until upstream has it.
+   With the maintainer's word, a definition may also be rewritten to a value equal by `rfl`, so that
+   the kernel can check it; that is a row too.
 9. **No secrets.**  No token, key or password, and nothing about the maintainer's accounts, is
    committed.
 
@@ -95,8 +97,9 @@ scripts/setup.sh                        # toolchain, swap, vm.max_map_count, Mat
 lake build                              # FourierMukai: the modules on Mathlib alone
 lake build FourierMukaiSpaces           # ~6 700 AxiomMath modules, more than an hour the first time
 lake build FourierMukaiFull             # the whole library: ~19 000 modules, ~17 h, 16 GB + 16 GB swap
-lake exe runLinter                      # declaration linters (scripts/nolints.json)
-lake exe lint-style FourierMukai FourierMukaiSpaces FourierMukaiFull   # text linters
+lake exe runLinter                      # declaration linters, first tier (scripts/nolints.json)
+scripts/lint_tiers.sh                   # the same on all three tiers (--spaces: on two)
+scripts/lint_style.sh                   # text linters on every Lean file (needs no build)
 python3 scripts/check_gates.py          # the other gates (scripts/gates-baseline.txt)
 lake test                               # FourierMukaiTest
 scripts/check_statements.sh             # pinned statements (also --spaces, --full)
@@ -156,7 +159,8 @@ notions and whose first explicit argument is a Mathlib type `T`: they live in `T
 Mathlib's namespace for the subject).  `FourierMukai/ForStacks/` likewise for AxiomMath types.
 The rest is in `FourierMukai.<Subject>`, after the top-level directory; the API of a structure,
 class or inductive `S` defined there is in `FourierMukai.<Subject>.S`.  No name may exist in
-Mathlib or AxiomMath already, and no namespace is named after a source.
+Mathlib or AxiomMath already, and no namespace is named after a source, except in `Preprints/`
+and the comparator's solutions, where the namespace is the key of the preprint.
 
 **Statements and definitions.**
 
@@ -293,8 +297,8 @@ which the module-system pass removes.  When every baseline is empty, every libra
 | Check | Command | Covers | Baseline |
 |---|---|---|---|
 | Build and gates | `lake build`, `scripts/check_gates.py --log <log>` | errors and warnings (Mathlib's syntax linters); headers, module docstrings, root imports and layers; transition switches, `maxHeartbeats`, file length | `scripts/gates-baseline.txt` |
-| Environment linters | `lake exe runLinter` | `docBlame`, `unusedArguments`, `simpNF`, … on the default library | `scripts/nolints.json` |
-| Text linters | `lake exe lint-style …` | the Unicode allow-list, … | `scripts/nolints-style.txt` |
+| Declaration linters | `scripts/lint_tiers.sh`; `lake exe runLinter` in CI | `docBlame`, `unusedArguments`, `simpNF`, …: `lint_tiers.sh` on all three tiers, `runLinter` on the first tier only (`runLinter FourierMukaiFull` checks nothing) | `scripts/nolints.json` |
+| Text linters | `scripts/lint_style.sh` | the Unicode allow-list, …, in the three tiers, `FourierMukaiTest/`, `FourierMukaiExamples/` and `Preprints/` | `scripts/nolints-style.txt` |
 | End-to-end | `scripts/verify_all.sh --ci` | the above; axiom audits; no forbidden keyword; pins; tags against the TeX; the comparator; the statement vocabulary of `Preprints/`; the self-tests of the rename and source scripts | — |
 | Tests | `lake test` | `FourierMukaiTest` | — |
 

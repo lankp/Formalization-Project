@@ -2,7 +2,8 @@
 
 `StacksProject/` is AxiomMath/Stacks at commit `f56a316`, with the changes listed here
 (`AGENTS.md`, hard rule 8): corrections of definitions and statements that did not say what the
-Stacks Project says, and the repairs their dependents needed.  The rows are a record:
+Stacks Project says, and the repairs their dependents needed; one row, `overPresentation`, corrects
+nothing and only makes a definition cheap to check.  The rows are a record:
 nothing is offered to AxiomMath, and a row leaves this list when a merge of `upstream` brings
 its change.
 
@@ -85,3 +86,4 @@ its change.
 | `StacksFrontier/CategoryTheory/Localization/BifunctorCommShiftTwoOfResolution.lean` (new) | the shift condition as a field | `Localization.commShift₂Int_of_lifting₂` | 0FNG, 06YU | no |
 | `StacksFrontier/CategoryTheory/Shift/CommShiftTwoOfComparison.lean` (new) | the shift condition as a field | `NatTrans.commShift₂Int_of_comp_eq` | 0FNG, 06YU | no |
 | `StacksFrontier.lean` | the shift condition as a field | root imports of the new modules | 0FNG, 06YU | no |
+| `StacksFrontier/Algebra/Category/ModuleCat/Sheaf/CoherentFinitePresentation.lean` | `overPresentation` | the last line applies `r.ofEpi` through a function of an arbitrary isomorphism; same type and value, equal by `rfl` | written so that the kernel checks it cheaply when all bodies are visible, as in the comparator (no Stacks tag) | no |

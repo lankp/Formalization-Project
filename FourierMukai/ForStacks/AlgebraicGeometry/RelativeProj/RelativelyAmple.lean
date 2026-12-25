@@ -1,0 +1,110 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.ForStacks.AlgebraicGeometry.RelativeProj.ModuleSheafTwist
+import StacksFrontier.AlgebraicGeometry.AmpleBridge.Basic
+import StacksFrontier.AlgebraicGeometry.AmplePullback.Basic
+import StacksFrontier.AlgebraicGeometry.CodimOneSubscheme.ProjHeightOne
+import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.RelativeProjQuasiCompact
+import StacksFrontier.AlgebraicGeometry.ProjAmple.DegreeOneCover
+import StacksFrontier.AlgebraicGeometry.RelativeAmple.Basic
+import StacksFrontier.AlgebraicGeometry.RelativeProjSituation.BaseChangeGluing
+import StacksFrontier.AlgebraicGeometry.RelativeVeryAmple.TensorPower
+
+/-!
+# The sheaf O(1) on the relative Proj is relatively ample
+
+Let $\mathcal{A}$ be a quasi-coherent graded algebra on a scheme $X$, generated in degree one and of
+finite type over $\mathcal{A}_0$, and let $\pi \colon P \to X$ be its relative Proj.  The invertible
+sheaf $\mathcal{O}(1)$ is ample relative to $\pi$.
+
+## Main results
+
+* `Stacks.RelativeProj.Situation.isAmple_twistChart_one`: $\mathcal{O}(1)$ is ample on the chart
+  $\operatorname{Proj}(\Gamma(W, \mathcal{A}))$ over an affine open subset $W$.
+* `Stacks.RelativeProj.Situation.isRelativelyAmple_twistSheaf_one`: $\mathcal{O}(1)$ is ample
+  relative to $\pi$.
+
+## References
+
+* [Lan26l], the proof of Theorem 5.5 (`thm:global_growth`)
+* [Stacks, Tags 01PS, 01VH]
+
+## Tags
+
+relative Proj, ample invertible sheaf
+-/
+
+open AlgebraicGeometry CategoryTheory
+
+universe u
+
+namespace Stacks.RelativeProj.Situation
+
+variable {s : Situation.{u}}
+
+/-- Let $W$ be an affine open subset over which $\mathcal{A}$ is generated in degree one and of
+finite type over $\mathcal{A}_0$, and $A := \Gamma(W, \mathcal{A})$.  The sheaf $\mathcal{O}(1)$ is
+ample on $\operatorname{Proj}(A)$ (`Stacks.ProjDegreeOneCover.isAmple_twistingModule_one`, [Stacks,
+Tag 01PS]). -/
+theorem isAmple_twistChart_one (W : s.base.affineOpens)
+    [Algebra.FiniteType (s.sectionRingGrading W.1 0) (s.sectionRing W.1)]
+    (hgen : s.IsLocallyDegreeOneGenerated W.1) :
+    have := Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf
+      (s.sectionRingGrading W.1) (s.degreeOneCover_sectionRingGrading W hgen) 1
+    Stacks.Ample.IsAmple (AlgebraicGeometry.Proj (s.sectionRingGrading W.1))
+      (ProjectiveSpectrum.Proj.twistingSheaf (s.sectionRingGrading W.1) 1) :=
+  have := Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf
+    (s.sectionRingGrading W.1) (s.degreeOneCover_sectionRingGrading W hgen) 1
+  (Stacks.AmpleBridge.isAmple_iff_isAmple _ _).mpr
+    (Stacks.ProjDegreeOneCover.isAmple_twistingModule_one _
+      (compactSpace_proj_of_finiteType (s.sectionRingGrading W.1)) fun x ↦
+        ProjectiveSpectrum.Proj.exists_mem_degreeOne_notMem _
+          (s.adjoin_sectionRingGrading_one_eq_top W.1 W.2 hgen)
+          (p := x.asHomogeneousIdeal.toIdeal) x.not_irrelevant_le)
+
+/-- Let $\mathcal{A}$ be a quasi-coherent graded algebra on a scheme $X$, generated in degree one
+and of finite type over $\mathcal{A}_0$.  The sheaf $\mathcal{O}(1)$ on the relative Proj is ample
+relative to the projection $\pi$ ([Stacks, Tag 01VH]). -/
+theorem isRelativelyAmple_twistSheaf_one (h₁ : s.IsFiniteTypeOverDegreeZero)
+    (hgen : ∀ W : s.base.affineOpens, s.IsLocallyDegreeOneGenerated W.1) :
+    have := s.isInvertibleModule_twistSheaf hgen 1
+    Stacks.RelativeAmple.IsRelativelyAmple (relativeProjToBase s) (twistSheaf s 1) := by
+  have := s.isInvertibleModule_twistSheaf hgen 1
+  refine ⟨quasiCompact_relativeProj s (.inl h₁), fun V hV ↦ ?_⟩
+  let W : s.base.affineOpens := ⟨V, hV⟩
+  let P := AlgebraicGeometry.Proj (s.sectionRingGrading W.1)
+  let O : P.Modules := ProjectiveSpectrum.Proj.twistingSheaf (s.sectionRingGrading W.1) 1
+  let c : P ⟶ relativeProj s := relativeProjChart s W
+  let ι := (relativeProjToBase s ⁻¹ᵁ V).ι
+  have hrange : Set.range c.base = Set.range ι.base := by
+    rw [Scheme.Opens.range_ι]
+    exact congrArg (fun U : (relativeProj s).Opens ↦ (U : Set (relativeProj s)))
+      (opensRange_relativeProjChart s W)
+  let φ := IsOpenImmersion.isoOfRangeEq c ι hrange
+  have hfac : φ.inv ≫ c = ι :=
+    (Iso.inv_comp_eq φ).mpr (IsOpenImmersion.isoOfRangeEq_hom_fac c ι hrange).symm
+  have : Stacks.Ample.IsInvertibleModule P O :=
+    Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.isInvertibleModule_twistingSheaf _
+      (s.degreeOneCover_sectionRingGrading W (hgen W)) 1
+  have := h₁ W.1 W.2
+  have : Stacks.Ample.IsInvertibleModule (relativeProjToBase s ⁻¹ᵁ V).toScheme
+      ((Scheme.Modules.pullback φ.inv).obj O) :=
+    Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback φ.inv.toLRSHom.toShHom _
+  have : Stacks.Ample.IsInvertibleModule (relativeProjToBase s ⁻¹ᵁ V).toScheme
+      ((Scheme.Modules.pullback ι).obj (twistSheaf s 1)) :=
+    Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback ι.toLRSHom.toShHom _
+  have hA := Stacks.AmplePullback.isAmple_modulePullback_of_isClosedImmersion φ.inv O
+    (isAmple_twistChart_one W (hgen W))
+  let e : (Scheme.Modules.pullback φ.inv).obj O ≅
+      (Scheme.Modules.pullback ι).obj (twistSheaf s 1) :=
+    (Scheme.Modules.pullback φ.inv).mapIso
+        ((twistSheafChartIso s 1 W).symm ≪≫
+          (Scheme.Modules.restrictFunctorIsoPullback c).app (twistSheaf s 1)) ≪≫
+      (Scheme.Modules.pullbackComp φ.inv c).app (twistSheaf s 1) ≪≫
+      (Scheme.Modules.pullbackCongr hfac).app (twistSheaf s 1)
+  exact (Stacks.RelativeVeryAmple.isAmple_congr _ _ e).mp hA
+
+end Stacks.RelativeProj.Situation

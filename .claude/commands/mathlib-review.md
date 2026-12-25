@@ -56,7 +56,7 @@ is a row of `results/TODO.md`, not part of this change.
 
 1. Fix each finding in the files; skip a false positive with a note.
 2. At the repository root: `lake build` (or the changed files' library), then
-   `lake exe runLinter <Module>` for each changed module, `lake exe lint-style`, and
+   `lake exe runLinter <Module>` for each changed module, `scripts/lint_style.sh`, and
    `scripts/check_statements.sh` to confirm no pin changed.  Fix what they report.
 3. Summarize the fixes by category, and list the findings left for the orchestrator; or confirm
    the code was clean.

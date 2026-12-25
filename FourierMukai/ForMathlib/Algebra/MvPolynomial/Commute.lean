@@ -6,6 +6,7 @@ Authors: Pat Lank
 import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.Algebra.MvPolynomial.Rename
+import Mathlib.RingTheory.Finiteness.Basic
 
 /-!
 # Evaluation of multivariate polynomials at commuting elements
@@ -168,6 +169,19 @@ theorem map_moduleOfCommute_smul {W : Type*} [AddCommMonoid W] [Module R W]
   | add p q hp hq => rw [add_smul, add_smul, map_add, hp, hq]
   | mul_X p i hp =>
     rw [mul_smul, mul_smul, hp, moduleOfCommute_X_smul, moduleOfCommute_X_smul, hρ]
+
+/-- A surjective linear map which intertwines two commuting families of endomorphisms preserves
+finiteness over the polynomial ring. -/
+theorem finite_moduleOfCommute_of_surjective {W : Type*} [AddCommMonoid W] [Module R W]
+    (T : ι → Module.End R V)
+    (hT : ∀ i j, Commute (T i) (T j)) (S : ι → Module.End R W) (hS : ∀ i j, Commute (S i) (S j))
+    (ρ : V →ₗ[R] W) (hρ : ∀ i v, ρ (T i v) = S i (ρ v)) (hρ' : Function.Surjective ρ)
+    (h : letI := moduleOfCommute T hT; Module.Finite (MvPolynomial ι R) V) :
+    letI := moduleOfCommute S hS; Module.Finite (MvPolynomial ι R) W := by
+  let := moduleOfCommute T hT
+  let := moduleOfCommute S hS
+  exact Module.Finite.of_surjective
+    ({ ρ with map_smul' := map_moduleOfCommute_smul T hT S hS ρ hρ } : V →ₗ[MvPolynomial ι R] W) hρ'
 
 section ChangeOfRings
 

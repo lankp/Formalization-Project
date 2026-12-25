@@ -54,6 +54,7 @@ theorem homogeneousEnd_add (d : ι) (χ ψ : ∀ n, V n →ₗ[R] V (n + d)) :
   linearMap_ext R fun n ↦ LinearMap.ext fun v ↦ by
     simp [homogeneousEnd_lof]
 
+@[simp]
 theorem homogeneousEnd_zero (d : ι) :
     homogeneousEnd d (0 : ∀ n, V n →ₗ[R] V (n + d)) = 0 :=
   linearMap_ext R fun n ↦ LinearMap.ext fun v ↦ by
@@ -68,5 +69,16 @@ theorem commute_homogeneousEnd {ι : Type*} [DecidableEq ι] [AddCommSemigroup �
     Commute (homogeneousEnd d χ) (homogeneousEnd e ψ) :=
   linearMap_ext R fun n ↦ LinearMap.ext fun v ↦ by
     simpa [homogeneousEnd_lof, lof_eq_of] using h n v
+
+/-- Linear maps $V_n \to W_n$ which commute with the components of two homogeneous endomorphisms
+commute with these endomorphisms. -/
+theorem lmap_homogeneousEnd {W : ι → Type*} [∀ n, AddCommMonoid (W n)]
+    [∀ n, Module R (W n)] (d : ι) (χ : ∀ n, V n →ₗ[R] V (n + d)) (ψ : ∀ n, W n →ₗ[R] W (n + d))
+    (ρ : ∀ n, V n →ₗ[R] W n) (h : ∀ n v, ρ (n + d) (χ n v) = ψ n (ρ n v)) (v : ⨁ n, V n) :
+    lmap ρ (homogeneousEnd d χ v) = homogeneousEnd d ψ (lmap ρ v) := by
+  induction v using DirectSum.induction_on with
+  | zero => simp only [map_zero]
+  | add v w hv hw => simp only [map_add, hv, hw]
+  | of n v => rw [homogeneousEnd_of, lmap_of, lmap_of, homogeneousEnd_of, h]
 
 end DirectSum

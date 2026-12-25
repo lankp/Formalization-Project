@@ -6702,6 +6702,185 @@ FourierMukai.CompleteIntersection.finite_and_finrank_hom_skyscraperObj : ∀ (k 
                 (FourierMukai.CompleteIntersection.skyscraperObj X x)) =
           Module.finrank k ↑(X.residueField x) *
             IsLocalRing.bettiNumber (↑(X.presheaf.stalk x)) (IsLocalRing.ResidueField ↑(X.presheaf.stalk x)) n
+@FourierMukai.CompleteIntersection.isCoherent_hochschildSheaf : ∀ {X S : AlgebraicGeometry.Scheme} (f : X ⟶ S)
+  [AlgebraicGeometry.IsLocallyNoetherian S] [AlgebraicGeometry.LocallyOfFiniteType f] [AlgebraicGeometry.IsSeparated f],
+  SheafOfModules.IsCoherent (FourierMukai.CompleteIntersection.hochschildSheaf f)
+@FourierMukai.CompleteIntersection.derivedPushforwardHochschildSheafIso : {X S : AlgebraicGeometry.Scheme} →
+  (f : X ⟶ S) →
+    [AlgebraicGeometry.IsLocallyNoetherian S] →
+      [AlgebraicGeometry.LocallyOfFiniteType f] →
+        [AlgebraicGeometry.IsSeparated f] →
+          (AlgebraicGeometry.derivedPushforwardModules (CategoryTheory.Limits.pullback.diagonal f)).obj
+              ((DerivedCategory.singleFunctor X.Modules 0).obj (FourierMukai.CompleteIntersection.hochschildSheaf f)) ≅
+            (DerivedCategory.singleFunctor (CategoryTheory.Limits.pullback f f).Modules 0).obj
+              (Stacks.SheafOfModules.derivedSheafExt (CategoryTheory.Limits.pullback f f).sheaf
+                (FourierMukai.CompleteIntersection.derivedPushforwardStructureSheaf
+                  (CategoryTheory.Limits.pullback.diagonal f))
+                (FourierMukai.CompleteIntersection.derivedPushforwardStructureSheaf
+                  (CategoryTheory.Limits.pullback.diagonal f))
+                2)
+@FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv : {k R : Type u_1} →
+  [inst : CommRing k] →
+    [inst_1 : CommRing R] →
+      [inst_2 : Algebra k R] →
+        {X : AlgebraicGeometry.Scheme} →
+          (f : X ⟶ AlgebraicGeometry.Spec ↧k) →
+            (j : AlgebraicGeometry.Spec ↧R ⟶ X) →
+              CategoryTheory.CategoryStruct.comp j f = AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap k R)) →
+                [IsNoetherianRing k] →
+                  [AlgebraicGeometry.LocallyOfFiniteType f] →
+                    [AlgebraicGeometry.IsSeparated f] →
+                      [inst_6 : AlgebraicGeometry.IsOpenImmersion j] →
+                        ↑((FourierMukai.CompleteIntersection.sectionsChart j).obj
+                              (FourierMukai.CompleteIntersection.hochschildSheaf f)) ≃ₗ[R]
+                          CategoryTheory.Abelian.Ext (FourierMukai.CompleteIntersection.diagonalModule k R)
+                            (FourierMukai.CompleteIntersection.diagonalModule k R) 2
+@FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_restrict : ∀ {k R R' : Type u_1} [inst : CommRing k]
+  [inst_1 : CommRing R] [inst_2 : CommRing R'] [inst_3 : Algebra k R] [inst_4 : Algebra k R'] [inst_5 : Algebra R R']
+  [inst_6 : IsScalarTower k R R'] {X : AlgebraicGeometry.Scheme} (f : X ⟶ AlgebraicGeometry.Spec ↧k)
+  (j : AlgebraicGeometry.Spec ↧R ⟶ X)
+  (hj : CategoryTheory.CategoryStruct.comp j f = AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap k R)))
+  (j' : AlgebraicGeometry.Spec ↧R' ⟶ X)
+  (hj' : CategoryTheory.CategoryStruct.comp j' f = AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap k R')))
+  (ha : CategoryTheory.CategoryStruct.comp (AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap R R'))) j = j')
+  [inst_7 : AlgebraicGeometry.IsOpenImmersion j] [inst_8 : AlgebraicGeometry.IsOpenImmersion j']
+  [inst_9 : IsNoetherianRing k] [inst_10 : AlgebraicGeometry.LocallyOfFiniteType f]
+  [inst_11 : AlgebraicGeometry.IsSeparated f]
+  (v :
+    ↑((FourierMukai.CompleteIntersection.sectionsChart j).obj (FourierMukai.CompleteIntersection.hochschildSheaf f))),
+  CategoryTheory.CategoryStruct.comp ((FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv f j hj) v).hom
+      ((CategoryTheory.shiftFunctor (DerivedCategory (ModuleCat (TensorProduct k R R))) 2).map
+        (FourierMukai.CompleteIntersection.diagonalSquareMap k R R')) =
+    CategoryTheory.CategoryStruct.comp (FourierMukai.CompleteIntersection.diagonalSquareMap k R R')
+      (CategoryTheory.CategoryStruct.comp
+        ((FourierMukai.CompleteIntersection.tensorRestrict k R R').mapDerivedCategory.map
+          ((FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv f j' hj')
+              ((FourierMukai.CompleteIntersection.sectionsChartRestrict j j' (CommRingCat.ofHom (algebraMap R R')) ha
+                  (FourierMukai.CompleteIntersection.hochschildSheaf f))
+                v)).hom)
+        ((CategoryTheory.Functor.commShiftIso
+                (FourierMukai.CompleteIntersection.tensorRestrict k R R').mapDerivedCategory 2).hom.app
+          ((DerivedCategory.singleFunctor (ModuleCat (TensorProduct k R' R')) 0).obj
+            (FourierMukai.CompleteIntersection.diagonalModule k R'))))
+FourierMukai.CompleteIntersection.isLocalizedModule_localizedExt : ∀ (k : Type u_1) {R : Type u_1} (S : Type u_1)
+  [inst : CommRing k] [inst_1 : CommRing R] [inst_2 : CommRing S] [inst_3 : Algebra k R] [inst_4 : Algebra k S]
+  [inst_5 : Algebra R S] [inst_6 : IsScalarTower k R S] [inst_7 : IsNoetherianRing (TensorProduct k R R)]
+  [inst_8 : Module.Flat R S] [inst_9 : CategoryTheory.Epi (CommRingCat.ofHom (algebraMap R S))] (s : R)
+  [IsLocalization.Away s S] (n : ℕ),
+  IsLocalizedModule (Submonoid.powers s) (FourierMukai.CompleteIntersection.localizedExt k S n)
+@FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_restrict_eq_localizedExt : ∀ {k R R' : Type u_1}
+  [inst : CommRing k] [inst_1 : CommRing R] [inst_2 : CommRing R'] [inst_3 : Algebra k R] [inst_4 : Algebra k R']
+  [inst_5 : Algebra R R'] [inst_6 : IsScalarTower k R R'] {X : AlgebraicGeometry.Scheme}
+  (f : X ⟶ AlgebraicGeometry.Spec ↧k) (j : AlgebraicGeometry.Spec ↧R ⟶ X) [inst_7 : AlgebraicGeometry.IsOpenImmersion j]
+  (hj : CategoryTheory.CategoryStruct.comp j f = AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap k R)))
+  (j' : AlgebraicGeometry.Spec ↧R' ⟶ X) [inst_8 : AlgebraicGeometry.IsOpenImmersion j']
+  (hj' : CategoryTheory.CategoryStruct.comp j' f = AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap k R')))
+  (ha : CategoryTheory.CategoryStruct.comp (AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap R R'))) j = j')
+  [inst_9 : IsNoetherianRing k] [inst_10 : AlgebraicGeometry.LocallyOfFiniteType f]
+  [inst_11 : AlgebraicGeometry.IsSeparated f]
+  (v :
+    ↑((FourierMukai.CompleteIntersection.sectionsChart j).obj (FourierMukai.CompleteIntersection.hochschildSheaf f))),
+  (FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv f j' hj')
+      ((FourierMukai.CompleteIntersection.sectionsChartRestrict j j' (CommRingCat.ofHom (algebraMap R R')) ha
+          (FourierMukai.CompleteIntersection.hochschildSheaf f))
+        v) =
+    (FourierMukai.CompleteIntersection.localizedExt k R' 2)
+      ((FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv f j hj) v)
+@FourierMukai.CompleteIntersection.sheafExtGradedModule : {k : Type u_1} →
+  [inst : CommRing k] →
+    {X : AlgebraicGeometry.Scheme} →
+      (f : X ⟶ AlgebraicGeometry.Spec ↧k) →
+        [IsNoetherianRing k] →
+          [AlgebraicGeometry.LocallyOfFiniteType f] →
+            [AlgebraicGeometry.IsSeparated f] →
+              (E F : DerivedCategory X.Modules) →
+                DerivedCategoryB.derivedCategoryBBounded (fun M => SheafOfModules.IsCoherent M) E →
+                  DerivedCategoryB.derivedCategoryBBounded (fun M => SheafOfModules.IsCoherent M) F →
+                    [AlgebraicGeometry.Flat f] →
+                      SheafOfModules.GradedModule
+                        (AlgebraicGeometry.Scheme.Modules.symmetricAlgebra X
+                            (FourierMukai.CompleteIntersection.hochschildSheaf f)).doubleDegrees
+@FourierMukai.CompleteIntersection.sheafExtGradedModule_smul_gen : ∀ {k : Type u_1} [inst : CommRing k]
+  {X : AlgebraicGeometry.Scheme} (f : X ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : IsNoetherianRing k]
+  [inst_2 : AlgebraicGeometry.LocallyOfFiniteType f] [inst_3 : AlgebraicGeometry.IsSeparated f]
+  (E F : DerivedCategory X.Modules)
+  (hE : DerivedCategoryB.derivedCategoryBBounded (fun M => SheafOfModules.IsCoherent M) E)
+  (hF : DerivedCategoryB.derivedCategoryBBounded (fun M => SheafOfModules.IsCoherent M) F)
+  [inst_4 : AlgebraicGeometry.Flat f] (q : ℤ) {U : X.Opens} (hU : AlgebraicGeometry.IsAffineOpen U)
+  (v : ↑((FourierMukai.CompleteIntersection.hochschildSheaf f).presheaf.obj (Opposite.op U)))
+  (x : ↑((FourierMukai.CompleteIntersection.sheafExtModule E F q).presheaf.obj (Opposite.op U))),
+  (((FourierMukai.CompleteIntersection.sheafExtGradedModule f E F hE hF).smul q 2 (Opposite.op U)) x)
+      ((CategoryTheory.ConcreteCategory.hom
+          ((AlgebraicGeometry.symmetricAlgebraGenTwo (FourierMukai.CompleteIntersection.hochschildSheaf f)).val.app
+            (Opposite.op U)))
+        v) =
+    ((FourierMukai.CompleteIntersection.sheafExtSMul f E F hE hF hU q) v) x
+@FourierMukai.CompleteIntersection.isFiniteType_sheafExtGradedModule : ∀ {k : Type u_1} [inst : Field k]
+  {X : AlgebraicGeometry.Scheme} (f : X ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.LocallyOfFiniteType f]
+  [inst_2 : AlgebraicGeometry.IsSeparated f] (E F : DerivedCategory X.Modules)
+  (hE : DerivedCategoryB.derivedCategoryBBounded (fun M => SheafOfModules.IsCoherent M) E)
+  (hF : DerivedCategoryB.derivedCategoryBBounded (fun M => SheafOfModules.IsCoherent M) F)
+  [AlgebraicGeometry.QuasiCompact f],
+  (∀ x ∈ AlgebraicGeometry.Scheme.Modules.derivedSupp E,
+      IsClosed {x} → LocalCompleteIntersection.IsCompleteIntersectionRing ↑(X.presheaf.stalk x)) →
+    (FourierMukai.CompleteIntersection.sheafExtGradedModule f E F hE hF).IsFiniteType
+FourierMukai.CompleteIntersection.hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk : ∀ (k : Type u_1)
+  [inst : Field k] {X : AlgebraicGeometry.Scheme} (f : X ⟶ AlgebraicGeometry.Spec ↧k)
+  [inst_1 : AlgebraicGeometry.IsProper f] (E F : DerivedCategory X.Modules),
+  DerivedCategoryB.derivedCategoryBBounded (fun M => SheafOfModules.IsCoherent M) E →
+    DerivedCategoryB.derivedCategoryBBounded (fun M => SheafOfModules.IsCoherent M) F →
+      (∀ x ∈ AlgebraicGeometry.Scheme.Modules.derivedSupp E,
+          IsClosed {x} → LocalCompleteIntersection.IsCompleteIntersectionRing ↑(X.presheaf.stalk x)) →
+        CategoryTheory.HasPolynomialExtGrowth k E F
+FourierMukai.CompleteIntersection.isLocalCompleteIntersection_tfae : ∀ (k : Type u_1) [inst : Field k]
+  {X : AlgebraicGeometry.Scheme} (f : X ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsProper f],
+  [X.IsLocalCompleteIntersection,
+      ∀ (E : DerivedCategory X.Modules),
+        AlgebraicGeometry.boundedCoherentDerived X E → CategoryTheory.HasPolynomialExtGrowth k E E,
+      ∀ (x : ↥X),
+        IsClosed {x} →
+          CategoryTheory.HasPolynomialExtGrowth k (FourierMukai.CompleteIntersection.skyscraperObj X x)
+            (FourierMukai.CompleteIntersection.skyscraperObj X x)].TFAE
+FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_isEquivalence : ∀ (k : Type u_1) [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} (f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k) (f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k)
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  (Φ :
+    CategoryTheory.Functor (AlgebraicGeometry.BoundedCoherentDerived Y₁) (AlgebraicGeometry.BoundedCoherentDerived Y₂))
+  [inst_3 : Φ.CommShift ℤ] [Φ.IsTriangulated] [Φ.IsEquivalence],
+  CategoryTheory.Functor.Linear k Φ → (Y₁.IsLocalCompleteIntersection ↔ Y₂.IsLocalCompleteIntersection)
+FourierMukai.CompleteIntersection.isLocalCompleteIntersection_of_fullyFaithful : ∀ (k : Type u_1) [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} (f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k) (f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k)
+  [inst_1 : AlgebraicGeometry.IsProper f₁] [inst_2 : AlgebraicGeometry.IsProper f₂]
+  (Φ :
+    CategoryTheory.Functor (AlgebraicGeometry.BoundedCoherentDerived Y₁) (AlgebraicGeometry.BoundedCoherentDerived Y₂))
+  [inst_3 : Φ.CommShift ℤ] [Φ.IsTriangulated] [Φ.Full] [Φ.Faithful],
+  CategoryTheory.Functor.Linear k Φ → Y₂.IsLocalCompleteIntersection → Y₁.IsLocalCompleteIntersection
+@FourierMukai.CompleteIntersection.syntomic_iff_of_areFourierMukaiPartners : ∀ {S Y₁ Y₂ : AlgebraicGeometry.Scheme}
+  [AlgebraicGeometry.IsNoetherian S] (f₁ : Y₁ ⟶ S) (f₂ : Y₂ ⟶ S) [AlgebraicGeometry.IsProper f₁]
+  [AlgebraicGeometry.Flat f₁] [AlgebraicGeometry.IsProper f₂] [AlgebraicGeometry.Flat f₂],
+  FourierMukai.CompleteIntersection.AreFourierMukaiPartners f₁ f₂ →
+    (AlgebraicGeometry.Syntomic f₁ ↔ AlgebraicGeometry.Syntomic f₂)
+FourierMukai.CompleteIntersection.exists_linear_equivalence_fourierMukaiOn : ∀ (k : Type u_1) [inst : Field k]
+  {Y₁ Y₂ : AlgebraicGeometry.Scheme} (f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k) (f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k),
+  FourierMukai.CompleteIntersection.AreFourierMukaiPartners f₁ f₂ →
+    ∃ E,
+      AlgebraicGeometry.boundedCoherentDerived (CategoryTheory.Limits.pullback f₁ f₂) E ∧
+        ∃ (hE :
+          ∀ (M : AlgebraicGeometry.BoundedCoherentDerived Y₁),
+            AlgebraicGeometry.boundedCoherentDerived Y₂ ((AlgebraicGeometry.fourierMukai f₁ f₂ E).obj M.obj)),
+          (AlgebraicGeometry.fourierMukaiOn f₁ f₂ E (AlgebraicGeometry.boundedCoherentDerived Y₁)
+                (AlgebraicGeometry.boundedCoherentDerived Y₂) hE).IsTriangulated ∧
+            (AlgebraicGeometry.fourierMukaiOn f₁ f₂ E (AlgebraicGeometry.boundedCoherentDerived Y₁)
+                  (AlgebraicGeometry.boundedCoherentDerived Y₂) hE).IsEquivalence ∧
+              CategoryTheory.Functor.Linear k
+                (AlgebraicGeometry.fourierMukaiOn f₁ f₂ E (AlgebraicGeometry.boundedCoherentDerived Y₁)
+                  (AlgebraicGeometry.boundedCoherentDerived Y₂) hE)
+FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_areFourierMukaiPartners : ∀ (k : Type u_1)
+  [inst : Field k] {Y₁ Y₂ : AlgebraicGeometry.Scheme} (f₁ : Y₁ ⟶ AlgebraicGeometry.Spec ↧k)
+  (f₂ : Y₂ ⟶ AlgebraicGeometry.Spec ↧k) [inst_1 : AlgebraicGeometry.IsProper f₁]
+  [inst_2 : AlgebraicGeometry.IsProper f₂],
+  FourierMukai.CompleteIntersection.AreFourierMukaiPartners f₁ f₂ →
+    (Y₁.IsLocalCompleteIntersection ↔ Y₂.IsLocalCompleteIntersection)
 'RelativeFM.Spaces.Dqc_isTriangulated' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RelativeFM.SpacesVerified.tag06LT' depends on axioms: [propext, Classical.choice, Quot.sound]
 'RelativeFM.SpacesVerified.isQuasiCompactOfIsIso' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -8003,5 +8182,51 @@ FourierMukai.CompleteIntersection.finite_and_finrank_hom_skyscraperObj : ∀ (k 
  Classical.choice,
  Quot.sound]
 'FourierMukai.CompleteIntersection.finite_and_finrank_hom_skyscraperObj' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CompleteIntersection.isCoherent_hochschildSheaf' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CompleteIntersection.derivedPushforwardHochschildSheafIso' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_restrict' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CompleteIntersection.isLocalizedModule_localizedExt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_restrict_eq_localizedExt' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CompleteIntersection.sheafExtGradedModule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourierMukai.CompleteIntersection.sheafExtGradedModule_smul_gen' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CompleteIntersection.isFiniteType_sheafExtGradedModule' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CompleteIntersection.hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CompleteIntersection.isLocalCompleteIntersection_tfae' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_isEquivalence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CompleteIntersection.isLocalCompleteIntersection_of_fullyFaithful' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CompleteIntersection.syntomic_iff_of_areFourierMukaiPartners' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CompleteIntersection.exists_linear_equivalence_fourierMukaiOn' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_areFourierMukaiPartners' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]

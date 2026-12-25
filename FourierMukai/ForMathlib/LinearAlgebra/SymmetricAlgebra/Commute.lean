@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.ForMathlib.Algebra.DirectSum.HomogeneousEnd
+import FourierMukai.ForMathlib.Algebra.MvPolynomial.Commute
 import Mathlib.Algebra.Algebra.Subalgebra.Lattice
 import Mathlib.Algebra.GradedMulAction
 import Mathlib.LinearAlgebra.SymmetricAlgebra.Basic
@@ -21,7 +22,6 @@ raise degrees by `d` (`DirectSum.homogeneousEnd`), the generators act homogeneou
 
 * `SymmetricAlgebra.liftOfCommute`: the algebra homomorphism `SymmetricAlgebra R E →ₐ[R] A`.
 * `SymmetricAlgebra.moduleOfCommute`: the module structure over `SymmetricAlgebra R E`.
-
 * `SymmetricAlgebra.homogeneousSubmodule`: the elements of a given degree, for the grading of the
   symmetric algebra in which the generators have degree `d`.
 
@@ -132,6 +132,28 @@ theorem isScalarTower_moduleOfCommute (T : E →ₗ[R] Module.End R V)
     IsScalarTower R (SymmetricAlgebra R E) V :=
   letI := moduleOfCommute T hT
   .of_algebraMap_smul (moduleOfCommute_algebraMap_smul T hT)
+
+/-- Let $T$ be a linear family of commuting endomorphisms of $V$, indexed by $E$, and $v_i \in E$.
+If $V$ is a finite module over the polynomial ring whose variables act by the $T(v_i)$, then it is a
+finite module over the symmetric algebra of $E$: the action of the polynomial ring factors through
+the homomorphism $R[t_i] \to \operatorname{Sym}_R(E)$ with $t_i \mapsto v_i$. -/
+theorem finite_moduleOfCommute_of_mvPolynomial {ι' : Type*} (T : E →ₗ[R] Module.End R V)
+    (hT : ∀ x y, Commute (T x) (T y)) (v : ι' → E)
+    (h : letI := MvPolynomial.moduleOfCommute (fun i ↦ T (v i)) (fun i j ↦ hT (v i) (v j))
+      Module.Finite (MvPolynomial ι' R) V) :
+    letI := moduleOfCommute T hT
+    Module.Finite (SymmetricAlgebra R E) V := by
+  let := MvPolynomial.moduleOfCommute (fun i ↦ T (v i)) (fun i j ↦ hT (v i) (v j))
+  let := moduleOfCommute T hT
+  let φ : MvPolynomial ι' R →ₐ[R] SymmetricAlgebra R E := MvPolynomial.aeval fun i ↦ ι R E (v i)
+  have hφ (p : MvPolynomial ι' R) (x : V) : φ p • x = p • x :=
+    congrArg (fun ψ : MvPolynomial ι' R →ₐ[R] Module.End R V ↦ ψ p x)
+      (MvPolynomial.eq_aevalOfCommute (fun i ↦ T (v i)) (fun i j ↦ hT (v i) (v j))
+        ((liftOfCommute T hT).comp φ) fun i ↦ by simp [φ])
+  let := φ.toRingHom.toAlgebra
+  have : IsScalarTower (MvPolynomial ι' R) (SymmetricAlgebra R E) V :=
+    .of_algebraMap_smul hφ
+  exact Module.Finite.of_restrictScalars_finite (MvPolynomial ι' R) (SymmetricAlgebra R E) V
 
 /-- The module structure `moduleOfCommute T hT` is the only one over the symmetric algebra which
 extends the action of the coefficients and for which `ι x` acts by `T x`. -/

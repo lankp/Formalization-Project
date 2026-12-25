@@ -1,0 +1,77 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.CompleteIntersection.Defs
+import FourierMukai.ForStacks.AlgebraicGeometry.DerivedPushforwardAffine
+import StacksFrontier.AlgebraicGeometry.ClosedPushforward.Coherent
+import StacksFrontier.AlgebraicGeometry.Cohomology.LocallyNoetherian.StructureSheafCoherent
+import StacksFrontier.AlgebraicGeometry.DerivedAffineMorphism.DirectImageInDerivedCategory
+import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.SchemeCoherentDerivedHom
+import StacksFrontier.AlgebraicGeometry.Perfect.RelativelyPerfectNotFibrewise
+
+/-!
+# The derived direct image of the structure sheaf of a closed subscheme
+
+For a morphism of schemes $i \colon Z \to Y$, the object $Ri_*\mathcal{O}_Z$ of $D(Y)$.  The two
+cases used are the closed immersion of a closed point ([Lan26l, Lemma 3.1], `lem:skyscraper`) and
+the diagonal ([Lan26l, Lemma 5.2], `lem:global_hoch`).
+
+## Main definitions
+
+* `FourierMukai.CompleteIntersection.derivedPushforwardStructureSheafIsoSingle`: for an affine
+  morphism $i$ it is the sheaf $i_*\mathcal{O}_Z$ in degree zero.
+
+## Main results
+
+* `derivedCategoryBBounded_isCoherent_derivedPushforwardStructureSheaf` (namespace
+  `FourierMukai.CompleteIntersection`): for a closed immersion into a locally Noetherian scheme
+  it lies in $D^b_{\mathrm{coh}}(Y)$.
+
+## Implementation notes
+
+The derived categories are the standard model.
+
+## References
+
+* [Lan26l], Lemmas 3.1 and 5.2
+* [Stacks, Tags 0G9R, 087T]
+-/
+
+open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+
+noncomputable section
+
+namespace FourierMukai.CompleteIntersection
+
+variable {Z Y : Scheme.{u}} (i : Z ⟶ Y)
+
+/-- For an affine morphism $i$, the object $Ri_*\mathcal{O}_Z$ is the sheaf $i_*\mathcal{O}_Z$ in
+degree zero ([Stacks, Tag 0G9R],
+`AlgebraicGeometry.Scheme.Modules.derivedPushforwardModulesSingleIso`). -/
+def derivedPushforwardStructureSheafIsoSingle [IsAffineHom i] :
+    derivedPushforwardStructureSheaf i ≅ (DerivedCategory.singleFunctor Y.Modules 0).obj
+      ((Scheme.Modules.pushforward i).obj (SheafOfModules.unit Z.ringCatSheaf)) :=
+  (Scheme.Modules.derivedPushforwardModulesSingleIso i _).symm
+
+/-- For a closed immersion $i \colon Z \to Y$ into a locally Noetherian scheme, the object
+$Ri_*\mathcal{O}_Z$ lies in $D^b_{\mathrm{coh}}(Y)$: it is the direct image of a coherent module
+along a closed immersion ([Stacks, Tag 087T]) in degree zero. -/
+theorem derivedCategoryBBounded_isCoherent_derivedPushforwardStructureSheaf
+    [IsLocallyNoetherian Y] [IsClosedImmersion i] :
+    DerivedCategoryB.derivedCategoryBBounded (fun M : Y.Modules ↦ M.IsCoherent)
+      (derivedPushforwardStructureSheaf i) := by
+  have : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian i
+  have := Stacks.AlgebraicGeometry.CoherentTFAE.isCoherent_unit Z
+  have h := derivedCategoryBBounded_singleFunctor_obj Y _
+    (isCoherent_pushforward_of_isClosedImmersion i (SheafOfModules.unit Z.ringCatSheaf))
+  exact ⟨DerivedCategoryB.isBounded_of_iso (derivedPushforwardStructureSheafIsoSingle i).symm h.1,
+    fun n ↦ isCoherent_of_modulesIso ((DerivedCategory.homologyFunctor Y.Modules n).mapIso
+      (derivedPushforwardStructureSheafIsoSingle i).symm) (h.2 n)⟩
+
+end FourierMukai.CompleteIntersection

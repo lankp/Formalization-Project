@@ -12,12 +12,11 @@ import FourierMukai.ForStacks.AlgebraicGeometry.GlobalDerivedHomLinear
 For a scheme $f \colon X \to \operatorname{Spec}(k)$ over a field and a point $x$ of $X$, the
 ring map $k \to \mathcal{O}_{X,x}$ of `AlgebraicGeometry.Scheme.stalkStructureMap` is the map
 $k \to \Gamma(X, \mathcal{O}_X)$ followed by the germ at $x$, and it makes the residue field
-$\kappa(x)$ a $k$-algebra.
+$\kappa(x)$ a $k$-algebra,
+`AlgebraicGeometry.Scheme.residueFieldAlgebraOfStalkStructureMap`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Scheme.residueFieldAlgebraOfStalkStructureMap`: the $k$-algebra structure
-  of $\kappa(x)$.
 * `AlgebraicGeometry.Scheme.residueFieldAlgEquivResidueFieldStalk`: $\kappa(x)$ is the residue
   field of the local ring $\mathcal{O}_{X,x}$, as $k$-algebras.
 
@@ -50,13 +49,6 @@ theorem stalkStructureMap_apply (c : k) :
     stalkStructureMap k f x c =
       (X.presheaf.germ ⊤ x trivial).hom (baseFieldToGlobalFunctions k f c) :=
   rfl
-
-/-- The $k$-algebra structure of the residue field $\kappa(x)$ of a point $x$ of a scheme
-$f \colon X \to \operatorname{Spec}(k)$ over a field: the ring map $k \to \mathcal{O}_{X,x}$ of
-`stalkStructureMap` followed by the residue map.  It is not an instance, as it depends on $f$. -/
-@[instance_reducible]
-def residueFieldAlgebraOfStalkStructureMap : Algebra k (X.residueField x) :=
-  ((X.residue x).hom.comp (stalkStructureMap k f x)).toAlgebra
 
 /-- For a point $x$ of a scheme over a field $k$, the residue field $\kappa(x)$ of the scheme
 at $x$ is the residue field of the local ring $\mathcal{O}_{X,x}$, as $k$-algebras, the local

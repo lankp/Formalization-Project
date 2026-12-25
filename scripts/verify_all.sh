@@ -17,8 +17,11 @@
 #   2  errors     no `error` line in any build, audit or statement-check output
 #   2  gates      no new finding beyond the baselines (AGENTS.md, "Checks"):
 #                 scripts/check_gates.py on the build logs (scripts/gates-baseline.txt),
-#                 `lake exe runLinter` (scripts/nolints.json) and `lake exe lint-style` over the
-#                 three roots (scripts/nolints-style.txt)
+#                 `lake exe runLinter` (scripts/nolints.json) on the default targets, outside --ci
+#                 also scripts/lint_tiers.sh on the tiers built, and scripts/lint_style.sh on
+#                 every Lean file (scripts/nolints-style.txt)
+#   2  names      scripts/check_names.py and its --self-test: every name of the library written in
+#                 full is declared in the file or in a module it imports (read off the text)
 #   3  axioms     every flattened `#print axioms` of FourierMukaiTest/Audit.lean,
 #                 FourierMukaiTest/AuditSpaces.lean and of the statement checks (the
 #                 FourierMukaiFull pins with --full) is within
@@ -155,9 +158,16 @@ python3 -I -B scripts/check_gates.py "${GLOGS[@]}" > "$LOGDIR/gates.txt" 2>&1 &&
 N="$(tail -1 "$LOGDIR/gates.txt")"
 lake exe runLinter > "$LOGDIR/runLinter.txt" 2>&1 && r=pass || { S=FAIL; r=FAIL; }
 N="$N; runLinter: $r"
-lake exe lint-style FourierMukai FourierMukaiSpaces FourierMukaiFull > "$LOGDIR/lint-style.txt" 2>&1 \
-  && r=pass || { S=FAIL; r=FAIL; }
-row 2 gates $S "$N; lint-style: $r"
+if [ $CI = 0 ]; then
+  scripts/lint_tiers.sh $([ $FULL = 1 ] || echo --spaces) > "$LOGDIR/lint-tiers.txt" 2>&1 && r=pass || { S=FAIL; r=FAIL; }
+  N="$N; lint_tiers: $r ($(grep -oE '[0-9]+ declarations' "$LOGDIR/lint-tiers.txt" | paste -sd+ | sed 's/ declarations//g; s/+/ + /g') declarations)"
+fi
+scripts/lint_style.sh > "$LOGDIR/lint-style.txt" 2>&1 && r=pass || { S=FAIL; r=FAIL; }
+row 2 gates $S "$N; lint_style: $r"
+S=PASS
+python3 -I -B scripts/check_names.py --self-test > "$LOGDIR/names.txt" 2>&1 || S=FAIL
+python3 -I -B scripts/check_names.py >> "$LOGDIR/names.txt" 2>&1 || S=FAIL
+row 2 names $S "$(head -1 "$LOGDIR/names.txt"); $(tail -1 "$LOGDIR/names.txt")"
 row 3 axioms "${ROW3[0]}" "${ROW3[1]}"
 python3 -I -B scripts/verify_sources.py scan > "$LOGDIR/sources-scan.txt" 2>&1 && S=PASS || S=FAIL
 row 3 sources $S "$(tail -1 "$LOGDIR/sources-scan.txt")"

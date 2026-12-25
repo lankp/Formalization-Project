@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSections
-import FourierMukai.ForStacks.AlgebraicGeometry.Modules.RestrictFunctorOpensRange
+import FourierMukai.ForStacks.AlgebraicGeometry.Modules.RestrictFunctorSlice
 import StacksFrontier.AlgebraicGeometry.Duality.OpenImmersion.SheafHomSchemeOpenComplexModel
 import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedBoundedBelow
 import StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.ExtSheaves
@@ -132,77 +132,15 @@ section Restriction
 variable {U : Scheme.{u}} (j : U ⟶ X) [IsOpenImmersion j]
 
 /-- The isomorphism $R\mathcal{H}om(E, F)|_U \cong R\mathcal{H}om(E|_U, F|_U)$ for an open
-immersion $j \colon U \to X$ ([Stacks, Tag 08DL]): the isomorphism
-`Stacks.SheafOfModules.derivedSheafHomSchemeRestrictionIso` for the open subscheme $j(U)$ of $X$,
-carried along the isomorphism $U \cong j(U)$ by
-`Stacks.SheafOfModules.derivedSheafHomSchemeIsoIso`. -/
+immersion $j \colon U \to X$ ([Stacks, Tag 08DL]), namely
+`AlgebraicGeometry.Scheme.Hom.restrictTransportDerivedSheafHomIso`. -/
 def derivedSheafHomRestrictIso :
     (Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj
         (((Stacks.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F) ≅
       ((Stacks.SheafOfModules.derivedSheafHom U.sheaf).obj
         (op ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj E))).obj
           ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj F) :=
-  have := Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
-    (R := X.ringCatSheaf) j.opensRange
-  have := Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
-    (R := X.ringCatSheaf) j.opensRange
-  (Scheme.Modules.restrictFunctorMapDerivedCategoryIsoOpensRange j).app _ ≪≫
-    (Scheme.Modules.restrictFunctor j.isoOpensRange.hom).mapDerivedCategory.mapIso
-      (Stacks.SheafOfModules.derivedSheafHomSchemeRestrictionIso j.opensRange E F) ≪≫
-    Stacks.SheafOfModules.derivedSheafHomSchemeIsoIso j.isoOpensRange.hom _ _ ≪≫
-    ((Stacks.SheafOfModules.derivedSheafHom U.sheaf).mapIso
-      ((Scheme.Modules.restrictFunctorMapDerivedCategoryIsoOpensRange j).app E).op).app _ ≪≫
-    ((Stacks.SheafOfModules.derivedSheafHom U.sheaf).obj _).mapIso
-      ((Scheme.Modules.restrictFunctorMapDerivedCategoryIsoOpensRange j).app F).symm
-
-/-- For an open immersion $j \colon U \to X$ there is an isomorphism
-$R\mathcal{H}om(E, F)|_U \cong R\mathcal{H}om(E|_U, F|_U)$ ([Stacks, Tag 08DL]), namely
-`derivedSheafHomRestrictIso`. -/
-theorem nonempty_iso_restrict_derivedSheafHom :
-    Nonempty ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj
-        (((Stacks.SheafOfModules.derivedSheafHom X.sheaf).obj (op E)).obj F) ≅
-      ((Stacks.SheafOfModules.derivedSheafHom U.sheaf).obj
-        (op ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj E))).obj
-          ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj F)) :=
-  ⟨derivedSheafHomRestrictIso E F j⟩
-
-/-- For an open immersion $j \colon U \to X$, if $\mathcal{H}^j(F) = 0$ for $j < a$ and
-$\mathcal{H}^j(E) = 0$ for $j > b$, then $R\mathcal{H}om(E|_U, F|_U)$ vanishes in degrees less
-than $a - b$, being isomorphic to $R\mathcal{H}om(E, F)|_U$. -/
-theorem isZero_homology_derivedSheafHom_restrict (a b : ℤ)
-    (ha : ∀ j < a, IsZero ((DerivedCategory.homologyFunctor X.Modules j).obj F))
-    (hb : ∀ j > b, IsZero ((DerivedCategory.homologyFunctor X.Modules j).obj E))
-    (q : ℤ) (hq : q < a - b) :
-    IsZero ((DerivedCategory.homologyFunctor U.Modules q).obj
-      (((Stacks.SheafOfModules.derivedSheafHom U.sheaf).obj
-        (op ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj E))).obj
-          ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj F))) :=
-  (((Scheme.Modules.restrictFunctor j).map_isZero
-      (isZero_homology_derivedSheafHom E F a b ha hb q hq)).of_iso
-    ((DerivedCategoryB.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j) q).app
-      _)).of_iso
-    ((DerivedCategory.homologyFunctor U.Modules q).mapIso
-      (derivedSheafHomRestrictIso E F j).symm)
-
-/-- For an open immersion $j \colon U \to X$ into a locally Noetherian scheme and
-$E, F \in D^b_{\mathrm{coh}}(X)$, the cohomology sheaves of $R\mathcal{H}om(E|_U, F|_U)$ are
-coherent, being those of $R\mathcal{H}om(E, F)|_U$. -/
-theorem isCoherent_homology_derivedSheafHom_restrict [IsLocallyNoetherian X]
-    (hE : DerivedCategoryB.derivedCategoryBBounded (fun M : X.Modules ↦ M.IsCoherent) E)
-    (hF : DerivedCategoryB.derivedCategoryBBounded (fun M : X.Modules ↦ M.IsCoherent) F)
-    (q : ℤ) :
-    ((DerivedCategory.homologyFunctor U.Modules q).obj
-      (((Stacks.SheafOfModules.derivedSheafHom U.sheaf).obj
-        (op ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj E))).obj
-          ((Scheme.Modules.restrictFunctor j).mapDerivedCategory.obj F))).IsCoherent :=
-  have := isLocallyNoetherian_of_isOpenImmersion j
-  isCoherent_of_modulesIso
-    ((DerivedCategory.homologyFunctor U.Modules q).mapIso (derivedSheafHomRestrictIso E F j))
-    (isCoherent_of_modulesIso
-      ((DerivedCategoryB.mapDerivedCategoryHomologyIso (Scheme.Modules.restrictFunctor j)
-        q).app _).symm
-      (isCoherent_restrict_of_isOpenImmersion j _
-        (isCoherent_homology_derivedSheafHom_of_bounded E F hE hF q)))
+  j.restrictTransportDerivedSheafHomIso E F
 
 end Restriction
 

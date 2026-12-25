@@ -24,7 +24,7 @@ definition the manuscripts' notions use is in StacksFrontier.
 * [`artifacts/trusted-base/`](../artifacts/trusted-base/README.md) lists the trusted base: every
   constant on which the meaning of a manuscript result's statement depends.
 * [`AXIOMMATH_MAP.md`](AXIOMMATH_MAP.md) reads each of its AxiomMath definitions against the Stacks
-  Project and the manuscripts, with a verdict, for the maintainer to confirm.
+  Project and the manuscripts, with a verdict; the maintainer has confirmed it.
 * [`AXIOMMATH_TAGS.md`](AXIOMMATH_TAGS.md) gives, for each Stacks tag the manuscripts cite, the
   AxiomMath declarations.
 

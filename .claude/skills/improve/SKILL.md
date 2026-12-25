@@ -20,8 +20,8 @@ Workflow", at the repository root and READ the output — warnings count as fail
 ```bash
 lake exe cache get
 lake build                         # or `lake build FourierMukaiSpaces` / `FourierMukaiFull`; READ warnings
-lake exe runLinter
-lake exe lint-style
+lake exe runLinter                 # first tier; scripts/lint_tiers.sh on all three
+scripts/lint_style.sh
 scripts/check_statements.sh        # the pinned statements are unchanged
 ```
 

@@ -323,6 +323,7 @@ end VariableHomologySequence
 #print axioms AlgebraicGeometry.isIso_homologyRightDerivedGlobalSectionsEdge_app
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Cohomology/KrullDimension.lean`):
 #print axioms AlgebraicGeometry.isZero_rightDerivedPlus_groupSections_of_topologicalKrullDim_le
+#print axioms CategoryTheory.Functor.instAdditiveRightDerivedPlus
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Cohomology/LerayDegeneration.lean`):
 #print axioms AlgebraicGeometry.nonempty_iso_leray_page_two
 #print axioms AlgebraicGeometry.abutsTo_leray_single
@@ -395,7 +396,6 @@ end VariableHomologySequence
 #print axioms AlgebraicGeometry.Scheme.Modules.extendScalarsToResidueFieldIso
 #print axioms AlgebraicGeometry.Scheme.Modules.pullbackFromSpecResidueFieldIsoTilde
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/RestrictFunctorOpensRange.lean`):
-#print axioms AlgebraicGeometry.Scheme.Modules.restrictFunctorMapDerivedCategoryIsoOpensRange
 -- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/StalkTilde.lean`):
 #print axioms AlgebraicGeometry.Scheme.Modules.stalkAddEquivLocalizedModule
 #print axioms AlgebraicGeometry.Scheme.Modules.stalkAddEquivLocalizedModule_restrictStalkHom
@@ -459,9 +459,6 @@ end VariableHomologySequence
 #print axioms FourierMukai.CompleteIntersection.isCoherent_derivedSheafExt
 #print axioms FourierMukai.CompleteIntersection.derivedCategoryBPlus_isCoherent_derivedSheafHom_of_bounded
 #print axioms FourierMukai.CompleteIntersection.derivedSheafHomRestrictIso
-#print axioms FourierMukai.CompleteIntersection.nonempty_iso_restrict_derivedSheafHom
-#print axioms FourierMukai.CompleteIntersection.isZero_homology_derivedSheafHom_restrict
-#print axioms FourierMukai.CompleteIntersection.isCoherent_homology_derivedSheafHom_restrict
 -- (`FourierMukai/CompleteIntersection/DerivedSheafHomSupport.lean`):
 #print axioms FourierMukai.CompleteIntersection.derivedPullbackFromSpecStalkDerivedSheafHomIso
 #print axioms FourierMukai.CompleteIntersection.derivedSupp_derivedSheafHom_subset
@@ -538,6 +535,476 @@ end VariableHomologySequence
 #print axioms FourierMukai.CompleteIntersection.nonempty_iso_pullback_derivedSheafExt_skyscraperObj
 #print axioms FourierMukai.CompleteIntersection.derivedSheafExtSkyscraperObjIsoPushforwardTilde
 #print axioms FourierMukai.CompleteIntersection.isZero_derivedSheafExt_skyscraperObj_of_neg
+-- (`FourierMukai/CompleteIntersection/Criterion.lean`):
+#print axioms FourierMukai.CompleteIntersection.isCompleteIntersectionRing_stalk_of_hasPolynomialExtGrowth
+#print axioms FourierMukai.CompleteIntersection.isLocalCompleteIntersection_tfae
+#print axioms AlgebraicGeometry.Scheme.IsLocalCompleteIntersection
+#print axioms AlgebraicGeometry.Scheme.Modules.derivedSupp
+#print axioms FourierMukai.CompleteIntersection.derivedPushforwardStructureSheaf
+#print axioms FourierMukai.CompleteIntersection.hochschildSheaf
+-- (`FourierMukai/ForStacks/Algebra/Homology/DerivedCategory/DerivedUnit.lean`):
+#print axioms Stacks.DerivedCategoryComparisons.derivedUnitQ
+#print axioms Stacks.DerivedCategoryComparisons.map_derivedUnitQ_comp
+-- (`FourierMukai/ForStacks/Algebra/Homology/DerivedCategory/MapDerivedCategoryHomologyCocycle.lean`):
+#print axioms DerivedCategoryB.mapDerivedCategoryHomologyIso_hom_app_Q
+#print axioms DerivedCategoryB.homologyπ_comp_mapDerivedCategoryHomologyIso
+#print axioms Stacks.Homology.cyclesCompIso
+#print axioms Stacks.Homology.cyclesCompIso_hom_comp_map_iCycles
+-- (`FourierMukai/ForStacks/Algebra/Homology/DerivedCategory/MapDerivedCategoryModel.lean`):
+#print axioms Stacks.DerivedCategoryComparisons.mapDerivedCategoryCompIso_hom_comp_factors
+#print axioms CategoryTheory.Functor.mapDerivedCategoryModelIso
+#print axioms CategoryTheory.Functor.mapDerivedCategoryModelIso_comp
+-- (`FourierMukai/ForStacks/Algebra/Homology/DerivedCategory/MapDerivedCategoryModelComp.lean`):
+#print axioms CategoryTheory.Functor.mapDerivedCategoryCompHom
+#print axioms CategoryTheory.Functor.instCommShiftMapDerivedCategoryCompHom
+#print axioms CategoryTheory.Functor.instIsIsoMapDerivedCategoryCompHom
+#print axioms CategoryTheory.Functor.mapHomologicalComplexCompHom
+#print axioms CategoryTheory.Functor.mapDerivedCategoryModelIso_hom_comp_compHom
+#print axioms CategoryTheory.Functor.mapDerivedCategory_map_classHom
+#print axioms CategoryTheory.Functor.mapHomologicalComplexSquareHom
+#print axioms CategoryTheory.Functor.mapDerivedCategoryCompHom_app_Q_comp_factors
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Cohomology/RightDerivedGlobalSections.lean`):
+#print axioms AlgebraicGeometry.homologyRightDerivedGlobalSectionsSingleIso
+#print axioms AlgebraicGeometry.restrictScalarsIsoCohomologyOverField
+#print axioms AlgebraicGeometry.nonempty_iso_cohomologyOverField_pushforward_of_isZero
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedSheafHomCocycle.lean`):
+#print axioms Stacks.Homology.map_homologyFunctorFactors_inv_comp_derivedHomologyIso_inv
+#print axioms Stacks.Homology.map_homologyπ_comp_exactHomologyIso_inv
+#print axioms AlgebraicGeometry.RingedSite.sectionsOverRingCompForgetIso
+#print axioms AlgebraicGeometry.RingedSite.map_derivedUnitQ_comp_sectionsOverRingForgetIso
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsForgetIso
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingForgetIso_hom_derivedUnitQ
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsHomComplexIso
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsToDerivedSheafHom
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsToDerivedSheafHom_comp_forgetIso
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv_class
+#print axioms AlgebraicGeometry.RingedSite.homOfHomologySections
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv_modelIso
+#print axioms AlgebraicGeometry.RingedSite.sectionsHomComplex
+#print axioms AlgebraicGeometry.RingedSite.sectionsHomComplexIso
+#print axioms AlgebraicGeometry.RingedSite.cocycleOfSection
+#print axioms AlgebraicGeometry.RingedSite.cocycleOfSection_val
+#print axioms AlgebraicGeometry.RingedSite.homologySectionsHomComplexIso_homologyπ
+#print axioms AlgebraicGeometry.RingedSite.homOfHomologySections_homologyπ
+#print axioms AlgebraicGeometry.RingedSite.cocycleOfSection_v_app
+#print axioms AlgebraicGeometry.homOfHomologyGlobalSections
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedTilde/BaseChange.lean`):
+#print axioms AlgebraicGeometry.instCommShiftGlobalSectionsComplexComparison
+#print axioms AlgebraicGeometry.tildeSectionsAdjunction
+#print axioms AlgebraicGeometry.tildeGlobalSectionsOverAdjunction
+#print axioms AlgebraicGeometry.tildeSectionsComplexAdjunction
+#print axioms AlgebraicGeometry.tildeSectionsComplexAdjunction_counit_app_f
+#print axioms AlgebraicGeometry.tildeSectionsAdjunction_unit_app_Q
+#print axioms AlgebraicGeometry.instCommShiftTildeSectionsAdjunction
+#print axioms AlgebraicGeometry.flatDerivedExtensionScalarsIso_hom_app_Q
+#print axioms AlgebraicGeometry.commShift_flatDerivedExtensionScalarsIso_hom
+#print axioms AlgebraicGeometry.extensionTildeHom
+#print axioms AlgebraicGeometry.extensionTildeHom_app
+#print axioms AlgebraicGeometry.instIsIsoExtensionTildeHom
+#print axioms AlgebraicGeometry.instCommShiftExtensionTildeHom
+#print axioms AlgebraicGeometry.derivedGlobalSectionsBaseChange
+#print axioms AlgebraicGeometry.instCommShiftDerivedGlobalSectionsBaseChange
+#print axioms AlgebraicGeometry.isIso_derivedGlobalSectionsBaseChange_app
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedTilde/BaseChangeSections.lean`):
+#print axioms AlgebraicGeometry.globalSectionsComplexComparison_naturality
+#print axioms AlgebraicGeometry.tildeSectionsHom
+#print axioms AlgebraicGeometry.homEquiv_tildeSectionsHom
+#print axioms AlgebraicGeometry.globalSectionsRestrict
+#print axioms AlgebraicGeometry.globalSectionsBaseChange
+#print axioms AlgebraicGeometry.tildeRestrictIso_inv_comp_map_counit
+#print axioms AlgebraicGeometry.sectionsComplexBaseChange
+#print axioms AlgebraicGeometry.squareHom_comp_map_counit_app
+#print axioms AlgebraicGeometry.extensionTildeHom_app_comp_map_tildeSectionsHom
+#print axioms AlgebraicGeometry.map_globalSectionsComplexComparison_comp_baseChange
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedTilde/GlobalSectionsCocycle.lean`):
+#print axioms AlgebraicGeometry.homologyGlobalSectionsToDerived
+#print axioms AlgebraicGeometry.homologyGlobalSectionsToDerived_naturality
+#print axioms AlgebraicGeometry.isIso_homologyGlobalSectionsToDerived
+#print axioms AlgebraicGeometry.homologyGlobalSectionsToDerived_comp_edge
+#print axioms AlgebraicGeometry.homologyToMapHomology_comp_inv_comp_map
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/GradedModuleOfOperators.lean`):
+#print axioms AlgebraicGeometry.symmetricAlgebraAct
+#print axioms AlgebraicGeometry.symmetricAlgebraAct_apply
+#print axioms AlgebraicGeometry.symmetricAlgebraAct_smul_left
+#print axioms AlgebraicGeometry.symmetricAlgebraAct_smul_right
+#print axioms AlgebraicGeometry.symmetricAlgebraAct_res
+#print axioms AlgebraicGeometry.symmetricAlgebraAct_mul
+#print axioms AlgebraicGeometry.gradedModuleOfOperators
+#print axioms AlgebraicGeometry.symmetricAlgebraGenTwo
+#print axioms AlgebraicGeometry.gradedModuleOfOperators_piece
+#print axioms AlgebraicGeometry.gradedModuleOfOperators_smul_gen
+#print axioms AlgebraicGeometry.gradedModuleOfOperators_smulSection
+#print axioms AlgebraicGeometry.exists_generates_gradedModuleOfOperators
+#print axioms AlgebraicGeometry.Scheme.Modules.sectionOperator
+#print axioms AlgebraicGeometry.Scheme.Modules.gradedModuleOfSectionOperators
+#print axioms AlgebraicGeometry.Scheme.Modules.gradedModuleOfSectionOperators_piece
+#print axioms AlgebraicGeometry.Scheme.Modules.gradedModuleOfSectionOperators_smul_gen
+#print axioms AlgebraicGeometry.Scheme.Modules.exists_generates_gradedModuleOfSectionOperators
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/QuasicoherentIso.lean`):
+#print axioms AlgebraicGeometry.Scheme.Modules.isIso_of_forall_exists_bijective
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/RestrictFunctorSlice.lean`):
+#print axioms AlgebraicGeometry.Scheme.Hom.opensEquivalenceOver
+#print axioms AlgebraicGeometry.Scheme.Hom.instIsDenseSubsiteOpensEquivalenceOver
+#print axioms AlgebraicGeometry.Scheme.Hom.siteEquivalenceOver
+#print axioms AlgebraicGeometry.Scheme.Hom.instIsContinuousSiteEquivalenceOverFunctor
+#print axioms AlgebraicGeometry.Scheme.Hom.instIsContinuousSiteEquivalenceOverInverse
+#print axioms AlgebraicGeometry.Scheme.Hom.siteEquivalenceOverRingHom
+#print axioms AlgebraicGeometry.Scheme.Hom.instIsIsoSiteEquivalenceOverRingHom
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictTransport
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictTransport_eq
+#print axioms AlgebraicGeometry.Scheme.Hom.instAdditiveRestrictTransport
+#print axioms AlgebraicGeometry.Scheme.Hom.instPreservesFiniteLimitsRestrictTransport
+#print axioms AlgebraicGeometry.Scheme.Hom.instPreservesFiniteColimitsRestrictTransport
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictTransportDerivedSheafHomIso
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/RestrictHomComplex.lean`):
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictTransportComplex
+#print axioms AlgebraicGeometry.Scheme.Hom.instIsKInjectiveRestrictTransportComplex
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictHomComplexMap
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictHomComplexMap_apply
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictTransportDerivedSheafHomIso_hom_comp_modelIso
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictHomComplexModelIso
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictModelIso
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictedHomModelIso
+#print axioms AlgebraicGeometry.Scheme.Hom.restrictHomComplexModelIso_hom_comp
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/ProjectiveBundle/Projective.lean`):
+#print axioms Stacks.RelativeProj.isProjective_projectiveBundleToBase
+-- (`FourierMukai/ForStacks/CategoryTheory/Sites/Cohomology/InternalHom/DerivedSheafHomModel.lean`):
+#print axioms AlgebraicGeometry.RingedSite.derivedSheafHomModelIso
+#print axioms AlgebraicGeometry.RingedSite.derivedSheafHomModelIso_trans
+#print axioms AlgebraicGeometry.RingedSite.siteEquivDerivedSheafHomIso_hom_eq_modelIso
+#print axioms AlgebraicGeometry.RingedSite.siteEquivDerivedSheafHomIso_hom_comp_modelIso
+#print axioms AlgebraicGeometry.RingedSite.derivedHomRestriction_hom_comp_modelIso
+#print axioms AlgebraicGeometry.RingedSite.sliceEquivTransportComplexMap
+#print axioms AlgebraicGeometry.RingedSite.sliceEquivTransportComplexMap_apply
+#print axioms AlgebraicGeometry.RingedSite.sliceEquivTransportDerivedSheafHomIso_hom_comp_modelIso
+#print axioms AlgebraicGeometry.RingedSite.transportComplexMapOfEq
+#print axioms AlgebraicGeometry.RingedSite.sectionOfEq
+#print axioms AlgebraicGeometry.RingedSite.transportComplexMapOfEq_apply
+#print axioms AlgebraicGeometry.RingedSite.transportDerivedSheafHomIsoOfEq
+#print axioms AlgebraicGeometry.RingedSite.transportDerivedSheafHomIsoOfEq_hom_comp_modelIso
+-- (`FourierMukai/ForStacks/Homology/HomComplex/HomFlatBaseChange.lean`):
+#print axioms Stacks.DerivedHom.BaseChangeIso.homologyZeroEquiv
+#print axioms Stacks.DerivedHom.BaseChangeIso.homologyZeroEquiv_apply
+#print axioms Stacks.DerivedHom.BaseChangeIso.homologyZeroEquiv_comp
+#print axioms Stacks.DerivedHom.BaseChangeIso.homLinearEquivHomologyZero
+#print axioms Stacks.DerivedHom.BaseChangeIso.homZeroEquivOverRing_naturality_right
+#print axioms Stacks.DerivedHom.BaseChangeIso.homZeroEquivOverRing_naturality
+#print axioms Stacks.DerivedHom.BaseChangeIso.homLinearEquivHomologyZero_naturality
+#print axioms Stacks.DerivedHom.BaseChangeIso.extendHomologyNatIso
+#print axioms Stacks.DerivedHom.BaseChangeIso.homBaseChangeEquiv
+#print axioms Stacks.DerivedHom.BaseChangeIso.derivedHomBaseChangeIso_naturality
+#print axioms Stacks.DerivedHom.BaseChangeIso.homBaseChangeEquiv_naturality
+#print axioms Stacks.DerivedHom.BaseChangeIso.homBaseChangeUnit
+#print axioms Stacks.DerivedHom.BaseChangeIso.homBaseChangeEquiv_one_tmul
+#print axioms Stacks.DerivedHom.BaseChangeIso.homBaseChangeEquiv_one_tmul_eq_map_comp
+#print axioms Stacks.DerivedHom.BaseChangeIso.instIsIsoHomBaseChangeUnit
+#print axioms Stacks.DerivedHom.BaseChangeIso.homExtendEquiv
+#print axioms Stacks.DerivedHom.BaseChangeIso.homExtendEquiv_one_tmul
+#print axioms Stacks.DerivedHom.BaseChangeIso.totalComparison
+#print axioms Stacks.DerivedHom.BaseChangeIso.instIsLeftDerivedFunctorTotalComparison
+#print axioms Stacks.DerivedHom.BaseChangeIso.totalHomExtendEquiv
+#print axioms Stacks.DerivedHom.BaseChangeIso.totalHomExtendEquiv_one_tmul
+#print axioms Stacks.DerivedHom.BaseChangeIso.baseChangeShiftedHom
+#print axioms Stacks.DerivedHom.BaseChangeIso.homShiftBaseChangeEquiv
+#print axioms Stacks.DerivedHom.BaseChangeIso.homShiftBaseChangeEquiv_compMkOne
+#print axioms Stacks.DerivedHom.BaseChangeIso.extBaseChangeEquiv
+#print axioms Stacks.DerivedHom.BaseChangeIso.extBaseChange
+#print axioms Stacks.DerivedHom.BaseChangeIso.extBaseChange_hom
+#print axioms Stacks.DerivedHom.BaseChangeIso.extBaseChange_smul
+#print axioms Stacks.DerivedHom.BaseChangeIso.isLocalizedModule_extBaseChange
+-- (`FourierMukai/CompleteIntersection/HochschildLocalization.lean`):
+#print axioms FourierMukai.CompleteIntersection.instFiniteDiagonalModule
+#print axioms FourierMukai.CompleteIntersection.tmul_self_smul_ext
+#print axioms FourierMukai.CompleteIntersection.algebraMap_smul_ext_of_tower
+#print axioms FourierMukai.CompleteIntersection.diagonalExtendIso
+#print axioms FourierMukai.CompleteIntersection.localizedExtAddHom
+#print axioms FourierMukai.CompleteIntersection.localizedExtAddHom_smul
+#print axioms FourierMukai.CompleteIntersection.localizedExtAddHom_smul_of_tower
+#print axioms FourierMukai.CompleteIntersection.localizedExt
+#print axioms FourierMukai.CompleteIntersection.baseChangeShiftedHom_diagonalExtendIso
+#print axioms FourierMukai.CompleteIntersection.localizedExtAddHom_hom
+#print axioms FourierMukai.CompleteIntersection.localizedExt_hom
+#print axioms FourierMukai.CompleteIntersection.isLocalizedModule_localizedExt
+#print axioms FourierMukai.CompleteIntersection.eq_localizedMorphism
+#print axioms FourierMukai.CompleteIntersection.isNoetherianRing_tensorProduct_of_isOpenImmersion
+#print axioms FourierMukai.CompleteIntersection.flat_of_specMap_comp_eq
+#print axioms FourierMukai.CompleteIntersection.epi_of_specMap_comp_eq
+#print axioms FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_restrict_eq_localizedExt
+-- (`FourierMukai/CompleteIntersection/HochschildSheaf.lean`):
+#print axioms FourierMukai.CompleteIntersection.isCoherent_derivedSheafExt_derivedPushforwardStructureSheaf
+#print axioms FourierMukai.CompleteIntersection.isIso_unit_app_derivedSheafExt_derivedPushforwardStructureSheaf
+#print axioms FourierMukai.CompleteIntersection.isCoherent_hochschildSheaf
+#print axioms FourierMukai.CompleteIntersection.derivedSheafExtIsoPushforwardHochschildSheaf
+#print axioms FourierMukai.CompleteIntersection.derivedSheafExtIsoPushforwardHochschildSheaf_hom
+#print axioms FourierMukai.CompleteIntersection.derivedPushforwardHochschildSheafIsoSingle
+#print axioms FourierMukai.CompleteIntersection.derivedPushforwardHochschildSheafIso
+#print axioms FourierMukai.CompleteIntersection.derivedPushforwardHochschildSheafIso_inv
+-- (`FourierMukai/CompleteIntersection/HochschildSheafSections.lean`):
+#print axioms FourierMukai.CompleteIntersection.diagonalChart
+#print axioms FourierMukai.CompleteIntersection.instIsOpenImmersionDiagonalChart
+#print axioms FourierMukai.CompleteIntersection.diagonalChart_fst
+#print axioms FourierMukai.CompleteIntersection.diagonalChart_snd
+#print axioms FourierMukai.CompleteIntersection.isPullback_diagonalChart
+#print axioms FourierMukai.CompleteIntersection.sheafExtSectionsEquivHochschildSheaf
+#print axioms FourierMukai.CompleteIntersection.sheafExtSectionsEquivHochschildSheaf_smul
+#print axioms FourierMukai.CompleteIntersection.derivedSectionsDiagonalIso
+#print axioms FourierMukai.CompleteIntersection.sheafExtSectionsLinearEquivExt
+#print axioms FourierMukai.CompleteIntersection.algebraMap_smul_ext
+#print axioms FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv
+#print axioms FourierMukai.CompleteIntersection.sheafExtSectionsLinearEquivExt_hom
+#print axioms FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_apply
+#print axioms FourierMukai.CompleteIntersection.specMap_comp_diagonalChart
+#print axioms FourierMukai.CompleteIntersection.derivedSectionsDiagonalIso_hom_comp_diagonalSquareMap
+#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrict_sheafExtSectionsEquivHochschildSheaf
+#print axioms FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_restrict
+-- (`FourierMukai/CompleteIntersection/HomDimensionBound.lean`):
+#print axioms FourierMukai.CompleteIntersection.nonempty_iso_restrictScalars_page_two_localToGlobal
+#print axioms FourierMukai.CompleteIntersection.length_hom_shift_le_sum
+#print axioms FourierMukai.CompleteIntersection.finite_cohomologyOverField_derivedSheafExt
+#print axioms FourierMukai.CompleteIntersection.finite_hom_shift
+#print axioms FourierMukai.CompleteIntersection.finrank_hom_shift_le_sum
+-- (`FourierMukai/CompleteIntersection/HomGrowth.lean`):
+#print axioms FourierMukai.CompleteIntersection.exists_isBigO_finrank_cohomologyOverField_sheafExt
+#print axioms FourierMukai.CompleteIntersection.hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk
+-- (`FourierMukai/CompleteIntersection/SectionsRestriction.lean`):
+#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartComparison
+#print axioms FourierMukai.CompleteIntersection.sectionsChartBaseChange
+#print axioms FourierMukai.CompleteIntersection.sectionsChartBaseChange_naturality
+#print axioms FourierMukai.CompleteIntersection.sectionsChartComplexBaseChange
+#print axioms FourierMukai.CompleteIntersection.map_derivedSectionsChartComparison_comp_baseChange
+#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartRestrict
+#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartRestrict_naturality
+#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartRestrict_comp_map_sheafExt
+#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrictHom
+#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrictHom_naturality
+#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrictHom_apply
+#print axioms FourierMukai.CompleteIntersection.sectionsComplexRestrict
+#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartComparison_comp_restrict
+#print axioms FourierMukai.CompleteIntersection.sectionsComplexSingleIso
+#print axioms FourierMukai.CompleteIntersection.singleObjXSelf_inv_comp_sectionsComplexSingleIso_hom_f
+#print axioms FourierMukai.CompleteIntersection.sectionsComplexSingleIso_hom_comp_restrict
+#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartSingleHom
+#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartSingleHom_comp_restrict
+#print axioms FourierMukai.CompleteIntersection.instIsIsoDerivedSectionsChartSingleHom
+-- (`FourierMukai/CompleteIntersection/SheafExtAction.lean`):
+#print axioms FourierMukai.CompleteIntersection.sheafExtModule
+#print axioms FourierMukai.CompleteIntersection.sheafExtChartSMul
+#print axioms FourierMukai.CompleteIntersection.equiv_sheafExtChartSMul
+#print axioms FourierMukai.CompleteIntersection.sheafExtChartSMul_comm
+#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrict_sheafExtChartSMul
+-- (`FourierMukai/CompleteIntersection/SheafExtBaseChange.lean`):
+#print axioms FourierMukai.CompleteIntersection.derivedSectionsChart
+#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartBaseChange
+#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartBaseChange_app
+#print axioms FourierMukai.CompleteIntersection.instCommShiftDerivedSectionsChartBaseChange
+#print axioms FourierMukai.CompleteIntersection.isIso_derivedSectionsChartBaseChange_app
+#print axioms FourierMukai.CompleteIntersection.globalSectionsDerivedSheafExtLinearEquiv_restrict
+-- (`FourierMukai/CompleteIntersection/SheafExtCocycle.lean`):
+#print axioms FourierMukai.CompleteIntersection.homComplex
+#print axioms FourierMukai.CompleteIntersection.restrictComplex
+#print axioms FourierMukai.CompleteIntersection.restrictHomComplex
+#print axioms FourierMukai.CompleteIntersection.derivedSheafHomRestrictModelIso
+#print axioms FourierMukai.CompleteIntersection.homComplexRestrictMap
+#print axioms FourierMukai.CompleteIntersection.derivedSheafHomRestrictComplexModelIso
+#print axioms FourierMukai.CompleteIntersection.derivedSheafHomRestrictModelIso_hom_comp
+#print axioms FourierMukai.CompleteIntersection.sheafExtSectionOfCocycle
+#print axioms FourierMukai.CompleteIntersection.restrictComplexIso
+#print axioms FourierMukai.CompleteIntersection.homologyHomComplexRestrictMap
+#print axioms FourierMukai.CompleteIntersection.homRestrictOfCocycle
+#print axioms FourierMukai.CompleteIntersection.homologyDerivedSheafHomLinearEquiv_restrictComplex
+#print axioms FourierMukai.CompleteIntersection.exists_isKInjective_homComplex
+#print axioms FourierMukai.CompleteIntersection.homRestrictLinearEquiv_sheafExtSectionOfCocycle
+#print axioms FourierMukai.CompleteIntersection.isIso_sheafExtSectionOfCocycle
+-- (`FourierMukai/CompleteIntersection/SheafExtCocycleSections.lean`):
+#print axioms FourierMukai.CompleteIntersection.derivedSheafHomModelIso
+#print axioms FourierMukai.CompleteIntersection.cyclesToSheafExt
+#print axioms FourierMukai.CompleteIntersection.sectionsChart
+#print axioms FourierMukai.CompleteIntersection.sectionsComplex
+#print axioms FourierMukai.CompleteIntersection.cyclesSectionsIso
+#print axioms FourierMukai.CompleteIntersection.cyclesSectionsIso_hom_comp
+#print axioms FourierMukai.CompleteIntersection.homologyπ_comp_sheafExtSectionOfCocycle
+#print axioms FourierMukai.CompleteIntersection.cocycleOfCycle
+#print axioms FourierMukai.CompleteIntersection.homRestrictOfCocycle_homologyπ
+#print axioms FourierMukai.CompleteIntersection.cocycleOfCycle_v_app
+#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrict
+#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrict_naturality
+#print axioms FourierMukai.CompleteIntersection.sectionsChart_map_injective
+#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrict_sheafExtSectionOfCocycle
+-- (`FourierMukai/CompleteIntersection/SheafExtFiniteType.lean`):
+#print axioms FourierMukai.CompleteIntersection.exists_finite_mvPolynomial_of_sheafExtChartSMul
+#print axioms FourierMukai.CompleteIntersection.exists_finite_mvPolynomial_sheafExt
+#print axioms FourierMukai.CompleteIntersection.finite_sections_sheafExtModule
+#print axioms FourierMukai.CompleteIntersection.isQuasicoherent_sheafExtGradedModule_piece
+#print axioms FourierMukai.CompleteIntersection.subsingleton_sections_sheafExtModule
+#print axioms FourierMukai.CompleteIntersection.isFiniteType_sheafExtGradedModule
+-- (`FourierMukai/CompleteIntersection/SheafExtGradedModule.lean`):
+#print axioms FourierMukai.CompleteIntersection.affineChart
+#print axioms FourierMukai.CompleteIntersection.instIsOpenImmersionAffineChart
+#print axioms FourierMukai.CompleteIntersection.restrictionHom
+#print axioms FourierMukai.CompleteIntersection.specMap_restrictionHom_comp
+#print axioms FourierMukai.CompleteIntersection.affineChart_comp
+#print axioms FourierMukai.CompleteIntersection.sectionsAffineEquiv
+#print axioms FourierMukai.CompleteIntersection.sectionsAffineEquiv_apply
+#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrict_sectionsAffineEquiv
+#print axioms FourierMukai.CompleteIntersection.sheafExtSMul
+#print axioms FourierMukai.CompleteIntersection.sectionsAffineEquiv_sheafExtSMul
+#print axioms FourierMukai.CompleteIntersection.sheafExtSMul_comm
+#print axioms FourierMukai.CompleteIntersection.sheafExtSMul_restrict
+#print axioms FourierMukai.CompleteIntersection.instIsQuasicoherentHochschildSheaf
+#print axioms FourierMukai.CompleteIntersection.sheafExtGradedModule
+#print axioms FourierMukai.CompleteIntersection.sheafExtGradedModule_piece
+#print axioms FourierMukai.CompleteIntersection.sheafExtGradedModule_smul_gen
+-- (`FourierMukai/CompleteIntersection/SheafExtRestriction.lean`):
+#print axioms FourierMukai.CompleteIntersection.restrictFunctorChartHom
+#print axioms FourierMukai.CompleteIntersection.instIsIsoRestrictFunctorChartHom
+#print axioms FourierMukai.CompleteIntersection.image_chart
+#print axioms FourierMukai.CompleteIntersection.restrictFunctorChartHom_app_app
+#print axioms FourierMukai.CompleteIntersection.cocycleComponent
+#print axioms FourierMukai.CompleteIntersection.localHom
+#print axioms FourierMukai.CompleteIntersection.localHom_map
+#print axioms FourierMukai.CompleteIntersection.localHom_restrict
+#print axioms FourierMukai.CompleteIntersection.cocycleComponent_app
+#print axioms FourierMukai.CompleteIntersection.restrict_comp_cocycleComponent
+#print axioms FourierMukai.CompleteIntersection.restrictFunctor_map_homRestrictOfCocycle
+#print axioms FourierMukai.CompleteIntersection.exists_cycle_restrict
+#print axioms FourierMukai.CompleteIntersection.globalSectionsDerivedSheafExtHomRestrictLinearEquiv_restrict
+-- (`FourierMukai/CompleteIntersection/DerivedPushforwardStructureSheaf.lean`):
+#print axioms FourierMukai.CompleteIntersection.derivedPushforwardStructureSheafIsoSingle
+#print axioms FourierMukai.CompleteIntersection.derivedCategoryBBounded_isCoherent_derivedPushforwardStructureSheaf
+-- (`FourierMukai/CompleteIntersection/ClosedSubschemeSheafExt.lean`):
+#print axioms FourierMukai.CompleteIntersection.ker_le_annihilator_sections_derivedSheafExt_structureSheaf
+#print axioms AlgebraicGeometry.smul_globalSectionsOver_restrictFunctor_fromSpec
+#print axioms FourierMukai.CompleteIntersection.annihilatedByKer_derivedSheafExt_derivedPushforwardStructureSheaf
+-- (`FourierMukai/CompleteIntersection/StructureSheafChart.lean`):
+#print axioms FourierMukai.CompleteIntersection.image_top_eq_of_isPullback
+#print axioms FourierMukai.CompleteIntersection.appIso_inv_comp_app_comp_map_eq
+#print axioms FourierMukai.CompleteIntersection.sectionsChartPushforwardEquiv
+#print axioms FourierMukai.CompleteIntersection.sectionsChartPushforwardEquiv_apply
+#print axioms FourierMukai.CompleteIntersection.sectionsChartPushforwardEquiv_smul
+#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrict_sectionsChartPushforwardEquiv
+#print axioms FourierMukai.CompleteIntersection.sectionsPushforwardRingIso
+#print axioms FourierMukai.CompleteIntersection.sectionsPushforwardRingIso_hom
+#print axioms FourierMukai.CompleteIntersection.sectionsPushforwardRingIso_hom_smul
+#print axioms FourierMukai.CompleteIntersection.sectionsPushforwardIso
+#print axioms FourierMukai.CompleteIntersection.sectionsPushforwardIso_hom_comp_restrictScalarsSquareMap
+#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartStructureSheafIso
+#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartStructureSheafIso_hom_comp_singleToMapSingle
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/RelativeProj/SymmetricAlgebraGrowth.lean`):
+#print axioms AlgebraicGeometry.exists_isBigO_finrank_cohomologyOverField_piece_symmetricAlgebra
+-- (`FourierMukai/ForStacks/Algebra/Category/ModuleCat/Sheaf/BilinearMapOfBasis.lean`):
+#print axioms SheafOfModules.resSection
+#print axioms SheafOfModules.resSection_self
+#print axioms SheafOfModules.resSection_resSection
+#print axioms SheafOfModules.IsBilinearCompatible
+#print axioms SheafOfModules.existsUnique_section_of_isBilinearCompatible
+#print axioms SheafOfModules.glueSection
+#print axioms SheafOfModules.resSection_glueSection
+#print axioms SheafOfModules.glueSection_eq
+#print axioms SheafOfModules.bilinearMapOfBasis
+#print axioms SheafOfModules.bilinearMapOfBasis_app
+-- (`FourierMukai/ForStacks/Algebra/Category/ModuleCat/Sheaf/DoubleDegrees.lean`):
+#print axioms SheafOfModules.GradedAlgebra.mulOfEq
+#print axioms SheafOfModules.GradedAlgebra.mulOfEq_heq
+#print axioms SheafOfModules.GradedAlgebra.mulOfEq_assoc
+#print axioms SheafOfModules.GradedAlgebra.one_mulOfEq
+#print axioms SheafOfModules.GradedAlgebra.mulOfEq_one
+#print axioms SheafOfModules.GradedAlgebra.doubledPiece
+#print axioms SheafOfModules.GradedAlgebra.doubledPieceIso
+#print axioms SheafOfModules.GradedAlgebra.isZero_doubledPiece
+#print axioms SheafOfModules.GradedAlgebra.subsingleton_doubledPiece
+#print axioms SheafOfModules.GradedAlgebra.doubledMul
+#print axioms SheafOfModules.GradedAlgebra.doubledPieceIso_hom_inv_apply
+#print axioms SheafOfModules.GradedAlgebra.doubledPieceIso_inv_hom_apply
+#print axioms SheafOfModules.GradedAlgebra.doubledMul_app
+#print axioms SheafOfModules.GradedAlgebra.doubledMul_app_of_not_even
+#print axioms SheafOfModules.GradedAlgebra.doubledMul_assoc
+#print axioms SheafOfModules.GradedAlgebra.doubledOne
+#print axioms SheafOfModules.GradedAlgebra.doubledOne_eval
+#print axioms SheafOfModules.GradedAlgebra.doubledOne_mul
+#print axioms SheafOfModules.GradedAlgebra.doubledMul_one
+#print axioms SheafOfModules.GradedAlgebra.doubleDegrees
+#print axioms SheafOfModules.GradedAlgebra.doubleDegreesPieceIso
+#print axioms SheafOfModules.GradedAlgebra.isZero_doubleDegrees_piece
+#print axioms SheafOfModules.GradedAlgebra.doubleDegreesPieceIso_mul
+#print axioms SheafOfModules.GradedAlgebra.doubleDegrees_mulOfEq_inv
+#print axioms SheafOfModules.GradedAlgebra.doubleDegreesPieceIso_one
+-- (`FourierMukai/ForStacks/Algebra/Category/ModuleCat/Sheaf/HalveGradedModule.lean`):
+#print axioms SheafOfModules.GradedModule.smulOfEq
+#print axioms SheafOfModules.GradedModule.smulOfEq_heq
+#print axioms SheafOfModules.GradedModule.smulOfEq_smul_left
+#print axioms SheafOfModules.GradedModule.smulOfEq_smul_right
+#print axioms SheafOfModules.GradedModule.map_smulOfEq
+#print axioms SheafOfModules.GradedModule.smulOfEq_assoc
+#print axioms SheafOfModules.GradedModule.smulOfEq_one
+#print axioms SheafOfModules.GradedModule.smulSection_eq_smulOfEq
+#print axioms SheafOfModules.GradedModule.smulOfEq_castHom
+#print axioms SheafOfModules.GradedModule.halveSMul
+#print axioms SheafOfModules.GradedModule.halveSMul_apply
+#print axioms SheafOfModules.GradedModule.halve
+#print axioms SheafOfModules.GradedModule.halvePieceIso
+#print axioms SheafOfModules.GradedModule.halve_smulOfEq
+#print axioms SheafOfModules.GradedModule.isFiniteType_halve
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/GradedModuleOfAffineOpens.lean`):
+#print axioms SheafOfModules.resSection_inf_affineOpens
+#print axioms SheafOfModules.isBilinearCompatible_affineOpens
+#print axioms SheafOfModules.GradedModule.bilinearMapOfAffineOpens
+#print axioms SheafOfModules.GradedModule.bilinearMapOfAffineOpens_app
+#print axioms SheafOfModules.GradedModule.resSection_bilinearMapOfAffineOpens_app
+#print axioms SheafOfModules.GradedModule.section_ext_affineOpens
+#print axioms SheafOfModules.GradedModule.bilinearMapOfAffineOpens_mul
+#print axioms SheafOfModules.GradedModule.bilinearMapOfAffineOpens_one
+#print axioms SheafOfModules.GradedModule.ofAffineOpens
+#print axioms SheafOfModules.GradedModule.ofAffineOpens_piece
+#print axioms SheafOfModules.GradedModule.ofAffineOpens_smul
+#print axioms SheafOfModules.GradedModule.smulSection_eq_of_smul_eq
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/SymmetricAlgebraSections.lean`):
+#print axioms AlgebraicGeometry.sectionRing
+#print axioms AlgebraicGeometry.modulePresheaf
+#print axioms AlgebraicGeometry.symPowerSectionsEquiv
+#print axioms AlgebraicGeometry.symPowerSectionsEquiv_apply
+#print axioms AlgebraicGeometry.symPieceSections
+#print axioms AlgebraicGeometry.symPieceSections_equiv
+#print axioms AlgebraicGeometry.symPieceSections_mem
+#print axioms AlgebraicGeometry.symPieceSections_mul
+#print axioms AlgebraicGeometry.symPieceSections_one
+#print axioms AlgebraicGeometry.symPieceSections_res
+#print axioms AlgebraicGeometry.symPieceSections_gen
+#print axioms AlgebraicGeometry.doubledSections
+#print axioms AlgebraicGeometry.doubledSections_apply
+#print axioms AlgebraicGeometry.exists_doubledSections_eq
+#print axioms AlgebraicGeometry.doubledSections_of_not_even
+#print axioms AlgebraicGeometry.doubledSections_mem
+#print axioms AlgebraicGeometry.doubledSections_mul
+#print axioms AlgebraicGeometry.doubledSections_one
+#print axioms AlgebraicGeometry.doubledSections_res
+#print axioms SheafOfModules.GradedModule.generates_of_combinationHom_surjective
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/RelativeProj/DegreePushforward.lean`):
+#print axioms Stacks.RelativeProj.Situation.sectionModuleShiftAddHom_apply_add
+#print axioms Stacks.RelativeProj.Situation.bijective_sectionModuleShiftAddHom
+#print axioms Stacks.RelativeProj.Situation.isIso_moduleChartShiftComparison
+#print axioms Stacks.RelativeProj.Situation.degreePushforwardHom
+#print axioms Stacks.RelativeProj.Situation.bijective_degreePushforwardHom_app_iff
+#print axioms Stacks.RelativeProj.Situation.exists_forall_bijective_degreePushforwardHom_app
+#print axioms Stacks.RelativeProj.Situation.exists_forall_isIso_degreePushforwardHom_of_finite
+#print axioms Stacks.RelativeProj.Situation.exists_forall_isIso_degreePushforwardHom
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/RelativeProj/CohomologyGrowth.lean`):
+#print axioms AlgebraicGeometry.isBigO_finrank_cohomologyOverField_piece
+-- (`FourierMukai/ForStacks/AlgebraicGeometry/RelativeProj/RelativelyAmple.lean`):
+#print axioms Stacks.RelativeProj.Situation.isAmple_twistChart_one
+#print axioms Stacks.RelativeProj.Situation.isRelativelyAmple_twistSheaf_one
+-- (`FourierMukai/ForStacks/LinearAlgebra/SymmetricAlgebra/Operators.lean`):
+#print axioms SymmetricAlgebra.operatorEnd
+#print axioms SymmetricAlgebra.operatorEnd_of
+#print axioms SymmetricAlgebra.commute_operatorEnd
+#print axioms SymmetricAlgebra.actComponent
+#print axioms SymmetricAlgebra.actComponent_apply
+#print axioms SymmetricAlgebra.actComponent_one
+#print axioms SymmetricAlgebra.actComponent_ι
+#print axioms SymmetricAlgebra.lof_actComponent
+#print axioms SymmetricAlgebra.actComponent_mul
+#print axioms SymmetricAlgebra.map_liftOfCommute_operatorEnd
+#print axioms SymmetricAlgebra.map_actComponent
+#print axioms SymmetricAlgebra.finite_mvPolynomial_operatorEnd_of_linearEquiv
 #print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_forall_isGammaDerivation_dual_generator
 #print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.iterateDual_monomial_self
 #print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.iterateDual_monomial_of_lt
@@ -641,3 +1108,24 @@ end VariableHomologySequence
 -- The top degree of a derived tensor product over a local ring ([Lan26k, Lemma 3.2])
 #print axioms IsLocalRing.nontrivial_tensorProduct
 #print axioms CochainComplex.DerivedTensor.sup_derivedTensor
+-- [Lan26l] Theorem 1.2, Corollary 1.4 and Remark 6.1
+-- (`FourierMukai/CompleteIntersection/DerivedInvariance.lean`):
+#print axioms FourierMukai.CompleteIntersection.hasPolynomialExtGrowth_boundedCoherentDerived_map_iff
+#print axioms FourierMukai.CompleteIntersection.isLocalCompleteIntersection_of_isEquivalence
+#print axioms FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_isEquivalence
+#print axioms FourierMukai.CompleteIntersection.exists_linear_equivalence_fourierMukaiOn
+#print axioms FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_areFourierMukaiPartners
+#print axioms FourierMukai.CompleteIntersection.isLocalCompleteIntersection_of_fullyFaithful
+#print axioms FourierMukai.CompleteIntersection.areFourierMukaiPartners_refl
+-- [Lan26l] Corollary 1.5 (`FourierMukai/CompleteIntersection/Syntomic.lean`):
+#print axioms FourierMukai.CompleteIntersection.syntomic_iff_isLocalCompleteIntersection_fiber
+#print axioms FourierMukai.CompleteIntersection.syntomic_iff_of_areFourierMukaiPartners
+-- the fibres of partners (`FourierMukai/CompleteIntersection/FibrePartners.lean`):
+#print axioms FourierMukai.CompleteIntersection.areFourierMukaiPartners_schemeSpaceMap
+#print axioms FourierMukai.CompleteIntersection.exists_linear_equivalence_fibreProduct
+#print axioms FourierMukai.CompleteIntersection.exists_linear_equivalence_fiber_of_areFourierMukaiPartners
+-- (`FourierMukai/IntegralTransform/SchemeFourierMukai.lean`):
+#print axioms RelativeFM.Spaces.isEquivalenceOn_iff_of_square
+#print axioms RelativeFM.Spaces.schemeKernel
+#print axioms RelativeFM.Spaces.dbCoh_schemeKernel_iff
+#print axioms RelativeFM.Spaces.isEquivalenceOn_transformOver_schemeKernel_iff

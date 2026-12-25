@@ -3,17 +3,12 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.Defs
-import FourierMukai.ForStacks.AlgebraicGeometry.DerivedPushforwardAffine
+import FourierMukai.CompleteIntersection.DerivedPushforwardStructureSheaf
 import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.GlobalSections
 import FourierMukai.ForStacks.AlgebraicGeometry.Modules.PushforwardRestrict
 import FourierMukai.ForStacks.Homology.HomComplex.Single
 import StacksFrontier.Algebra.Homology.DerivedCategory.Ext.SquareZeroExtensionDerivedHom
-import StacksFrontier.AlgebraicGeometry.ClosedPushforward.Coherent
-import StacksFrontier.AlgebraicGeometry.Cohomology.LocallyNoetherian.StructureSheafCoherent
-import StacksFrontier.AlgebraicGeometry.Perfect.RelativelyPerfectNotFibrewise
 import StacksFrontier.AlgebraicGeometry.RegularSequence.ExtVanishingImmersion
-import StacksFrontier.AlgebraicGeometry.UnboundedDerivedDirectImage.QuasiCoherence
 
 /-!
 # The skyscraper sheaf at a closed point
@@ -51,7 +46,7 @@ exact restriction functor.
 
 ## References
 
-* [Lan26l], Lemma 3.1
+* [Lan26l], Lemma 3.1 (`lem:skyscraper`)
 * [Stacks, Tags 0G9R, 087T, 01I9, 06Z0]
 -/
 
@@ -71,13 +66,13 @@ variable {X : Scheme.{u}} (x : X)
 $i_x \colon \operatorname{Spec}(\kappa(x)) \to X$, the object
 $R(i_x)_*\mathcal{O}_{\operatorname{Spec}(\kappa(x))}$ is the sheaf
 $(i_x)_*\mathcal{O}_{\operatorname{Spec}(\kappa(x))}$ in degree zero, since $i_x$ is affine
-([Stacks, Tag 0G9R], `AlgebraicGeometry.Scheme.Modules.derivedPushforwardModulesSingleIso`). -/
+([Stacks, Tag 0G9R], `derivedPushforwardStructureSheafIsoSingle`). -/
 def skyscraperObjIsoSingle (hx : IsClosed ({x} : Set X)) :
     skyscraperObj X x ≅ (DerivedCategory.singleFunctor X.Modules 0).obj
       ((Scheme.Modules.pushforward (X.fromSpecResidueField x)).obj
         (SheafOfModules.unit (Spec (X.residueField x)).ringCatSheaf)) :=
   have := Scheme.isClosedImmersion_fromSpecResidueField hx
-  (Scheme.Modules.derivedPushforwardModulesSingleIso (X.fromSpecResidueField x) _).symm
+  derivedPushforwardStructureSheafIsoSingle (X.fromSpecResidueField x)
 
 /-- For a closed point $x$, the cohomology sheaves of
 $R(i_x)_*\mathcal{O}_{\operatorname{Spec}(\kappa(x))}$ vanish outside degree zero. -/
@@ -93,15 +88,9 @@ zero. -/
 theorem derivedCategoryBBounded_isCoherent_skyscraperObj [IsLocallyNoetherian X]
     (hx : IsClosed ({x} : Set X)) :
     DerivedCategoryB.derivedCategoryBBounded (fun M : X.Modules ↦ M.IsCoherent)
-      (skyscraperObj X x) := by
+      (skyscraperObj X x) :=
   have := Scheme.isClosedImmersion_fromSpecResidueField hx
-  have := Stacks.AlgebraicGeometry.CoherentTFAE.isCoherent_unit (Spec (X.residueField x))
-  have h := derivedCategoryBBounded_singleFunctor_obj X _
-    (isCoherent_pushforward_of_isClosedImmersion (X.fromSpecResidueField x)
-      (SheafOfModules.unit (Spec (X.residueField x)).ringCatSheaf))
-  exact ⟨DerivedCategoryB.isBounded_of_iso (skyscraperObjIsoSingle x hx).symm h.1, fun n ↦
-    isCoherent_of_modulesIso ((DerivedCategory.homologyFunctor X.Modules n).mapIso
-      (skyscraperObjIsoSingle x hx).symm) (h.2 n)⟩
+  derivedCategoryBBounded_isCoherent_derivedPushforwardStructureSheaf (X.fromSpecResidueField x)
 
 /-- For a closed point $x$, the object $R(i_x)_*\mathcal{O}_{\operatorname{Spec}(\kappa(x))}$
 is supported on $\{x\}$: its restriction to every open subset not containing $x$ is zero. -/

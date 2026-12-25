@@ -10,11 +10,11 @@ Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result 
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | GL26 | 155 | 0 | 0 | 0 | 21 | 6 | 9 | 191 |
 | LP26 | 20 | 0 | 0 | 0 | 5 | 0 | 0 | 25 |
-| GL26b | 7 | 0 | 0 | 0 | 0 | 0 | 16 | 23 |
+| GL26b | 7 | 0 | 0 | 0 | 0 | 1 | 15 | 23 |
 | GVLMRP25 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| Lan26g | 3 | 0 | 0 | 0 | 0 | 0 | 50 | 53 |
+| Lan26g | 3 | 0 | 0 | 0 | 0 | 1 | 49 | 53 |
 | Lan26k | 14 | 0 | 0 | 0 | 6 | 2 | 19 | 41 |
-| Lan26l | 9 | 0 | 0 | 0 | 0 | 1 | 8 | 18 |
+| Lan26l | 17 | 0 | 0 | 0 | 0 | 1 | 0 | 18 |
 
 | code | meaning |
 |---|---|
@@ -67,14 +67,14 @@ What separates the code from `AGENTS.md`, counted from the Lean sources of `Four
 | definitions `…Input`, `…Inputs` and `…Statement` | 4 |
 | declarations `…_unconditional` | 84 |
 | `erw` | 26 |
-| `abbrev` | 314 |
+| `abbrev` | 335 |
 | `scripts/gates-baseline.txt`: `allowUnsafeReducibility` (files, findings) | 7, 11 |
 | `scripts/gates-baseline.txt`: `backward-option` (files, findings) | 1, 2 |
 | `scripts/gates-baseline.txt`: `header` (files, findings) | 383, 383 |
 | `scripts/gates-baseline.txt`: `maxHeartbeats` (files, findings) | 10, 20 |
 | `scripts/gates-baseline.txt`: `module-docstring` (files, findings) | 2, 2 |
 | `scripts/gates-baseline.txt`: `warning:linter.unusedVariables` (files, findings) | 2, 2 |
-| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 259, 574 |
+| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 281, 614 |
 | `scripts/nolints.json`: findings of `runLinter` | 45 |
 | `scripts/nolints-style.txt`: exceptions of `lint-style` | 37 |
 
@@ -84,4 +84,4 @@ The end-to-end verification of the whole tree is reported in [`VERIFICATION_RUN.
 
 ## Size and `sorry`s
 
-926 Lean modules, 190,346 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).
+1000 Lean modules, 201,696 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).

@@ -549,6 +549,30 @@ AxiomMath build), so it is separate from the `--spaces` check.
 -- [Lan26l] Lemma 3.1 (`lem:skyscraper`)
 #check @FourierMukai.CompleteIntersection.homSkyscraperObjLinearEquiv
 #check @FourierMukai.CompleteIntersection.finite_and_finrank_hom_skyscraperObj
+-- [Lan26l] Lemma 5.2 (`lem:global_hoch`)
+#check @FourierMukai.CompleteIntersection.isCoherent_hochschildSheaf
+#check @FourierMukai.CompleteIntersection.derivedPushforwardHochschildSheafIso
+#check @FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv
+#check @FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_restrict
+#check @FourierMukai.CompleteIntersection.isLocalizedModule_localizedExt
+#check @FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_restrict_eq_localizedExt
+#check @FourierMukai.CompleteIntersection.sheafExtGradedModule
+#check @FourierMukai.CompleteIntersection.sheafExtGradedModule_smul_gen
+-- [Lan26l] Proposition 5.3 (`prop:coherent_over_sym`)
+#check @FourierMukai.CompleteIntersection.isFiniteType_sheafExtGradedModule
+-- [Lan26l] Theorem 5.5 (`thm:global_growth`)
+#check @FourierMukai.CompleteIntersection.hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk
+-- [Lan26l] Proposition 1.3 (`prop:criterion`)
+#check @FourierMukai.CompleteIntersection.isLocalCompleteIntersection_tfae
+-- [Lan26l] Theorem 1.2 (`thm:lci`)
+#check @FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_isEquivalence
+-- [Lan26l] Corollary 1.4 (`cor:lci_visitor`)
+#check @FourierMukai.CompleteIntersection.isLocalCompleteIntersection_of_fullyFaithful
+-- [Lan26l] Corollary 1.5 (`cor:syntomic`)
+#check @FourierMukai.CompleteIntersection.syntomic_iff_of_areFourierMukaiPartners
+-- [Lan26l] Remark 6.1 (`rmk:general`)
+#check @FourierMukai.CompleteIntersection.exists_linear_equivalence_fourierMukaiOn
+#check @FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_areFourierMukaiPartners
 #print axioms RelativeFM.Spaces.Dqc_isTriangulated
 #print axioms RelativeFM.SpacesVerified.tag06LT
 #print axioms RelativeFM.SpacesVerified.isQuasiCompactOfIsIso
@@ -1084,3 +1108,27 @@ AxiomMath build), so it is separate from the `--spaces` check.
 -- [Lan26l] Lemma 3.1 (`lem:skyscraper`)
 #print axioms FourierMukai.CompleteIntersection.homSkyscraperObjLinearEquiv
 #print axioms FourierMukai.CompleteIntersection.finite_and_finrank_hom_skyscraperObj
+-- [Lan26l] Lemma 5.2 (`lem:global_hoch`)
+#print axioms FourierMukai.CompleteIntersection.isCoherent_hochschildSheaf
+#print axioms FourierMukai.CompleteIntersection.derivedPushforwardHochschildSheafIso
+#print axioms FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv
+#print axioms FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_restrict
+#print axioms FourierMukai.CompleteIntersection.isLocalizedModule_localizedExt
+#print axioms FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_restrict_eq_localizedExt
+#print axioms FourierMukai.CompleteIntersection.sheafExtGradedModule
+#print axioms FourierMukai.CompleteIntersection.sheafExtGradedModule_smul_gen
+-- [Lan26l] Proposition 5.3 (`prop:coherent_over_sym`)
+#print axioms FourierMukai.CompleteIntersection.isFiniteType_sheafExtGradedModule
+-- [Lan26l] Theorem 5.5 (`thm:global_growth`)
+#print axioms FourierMukai.CompleteIntersection.hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk
+-- [Lan26l] Proposition 1.3 (`prop:criterion`)
+#print axioms FourierMukai.CompleteIntersection.isLocalCompleteIntersection_tfae
+-- [Lan26l] Theorem 1.2 (`thm:lci`)
+#print axioms FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_isEquivalence
+-- [Lan26l] Corollary 1.4 (`cor:lci_visitor`)
+#print axioms FourierMukai.CompleteIntersection.isLocalCompleteIntersection_of_fullyFaithful
+-- [Lan26l] Corollary 1.5 (`cor:syntomic`)
+#print axioms FourierMukai.CompleteIntersection.syntomic_iff_of_areFourierMukaiPartners
+-- [Lan26l] Remark 6.1 (`rmk:general`)
+#print axioms FourierMukai.CompleteIntersection.exists_linear_equivalence_fourierMukaiOn
+#print axioms FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_areFourierMukaiPartners

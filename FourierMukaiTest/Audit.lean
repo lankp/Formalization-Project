@@ -450,6 +450,36 @@ example (X : RelativeFM.Trans.CatWithTranslation.{0, 1}) :
 #print axioms DirectSum.exists_finset_span_of_eq
 #print axioms DirectSum.exists_finset_span_eq_range
 #print axioms DirectSum.exists_finset_span_eq_top_of_ker_le_range
+#print axioms SymmetricAlgebra.finite_moduleOfCommute_of_mvPolynomial
+#print axioms DirectSum.lmap_homogeneousEnd
+#print axioms CochainComplex.HomComplex.Cocycle.equivHomShift_symm_f
+-- (`FourierMukai/ForMathlib/AlgebraicGeometry/OpenImmersionSpec.lean`):
+#print axioms CommRingCat.flat_of_isOpenImmersion_specMap
+#print axioms CommRingCat.isOpenImmersion_specMap_of_comp_eq
+#print axioms CommRingCat.epi_of_isOpenImmersion_specMap
+-- (`FourierMukai/ForMathlib/AlgebraicGeometry/SectionsAlgebra.lean`):
+#print axioms AlgebraicGeometry.Scheme.sectionsAlgebra
+#print axioms AlgebraicGeometry.Scheme.isScalarTower_sectionsAlgebra
+#print axioms AlgebraicGeometry.Scheme.flat_sectionsAlgebra
+-- (`FourierMukai/ForMathlib/Algebra/Category/ModuleCat/RestrictScalarsSquare.lean`):
+#print axioms ModuleCat.restrictScalarsSquareMap
+#print axioms ModuleCat.restrictScalarsSquareMap_apply
+-- (`FourierMukai/ForMathlib/Algebra/Module/LocalizedModule/ExistsSMulMemRange.lean`):
+#print axioms IsLocalizedModule.exists_smul_mem_range
+-- (`FourierMukai/ForMathlib/LinearAlgebra/SymmetricAlgebra/HomogeneousSpan.lean`):
+#print axioms SymmetricAlgebra.homogeneousSpan
+#print axioms SymmetricAlgebra.homogeneousSpan_le_iff
+#print axioms SymmetricAlgebra.homogeneousSpanSum
+#print axioms SymmetricAlgebra.mem_homogeneousSpanSum
+#print axioms SymmetricAlgebra.of_mem_homogeneousSpanSum
+#print axioms SymmetricAlgebra.of_generator_mem_homogeneousSpanSum
+#print axioms SymmetricAlgebra.ι_smul_mem_homogeneousSpanSum
+#print axioms SymmetricAlgebra.smul_mem_homogeneousSpanSum
+#print axioms SymmetricAlgebra.exists_homogeneous_span_eq_top
+-- (`FourierMukai/ForMathlib/RingTheory/Localization/TensorProductAway.lean`):
+#print axioms IsLocalization.Away.tensorProduct_map
+-- (`FourierMukai/ForMathlib/RingTheory/FiniteType.lean`):
+#print axioms Algebra.FiniteType.exists_finset_subset_adjoin_eq_top
 #print axioms MvPolynomial.eq_aevalOfCommute
 #print axioms SymmetricAlgebra.liftOfCommute_ι
 #print axioms SymmetricAlgebra.moduleOfCommute_ι_smul_of
@@ -597,10 +627,28 @@ example (X : RelativeFM.Trans.CatWithTranslation.{0, 1}) :
 #print axioms CategoryTheory.Functor.FullyFaithful.whiskeringLeft₃
 #print axioms CategoryTheory.Functor.bifunctorComp₂₃Comparison
 #print axioms CategoryTheory.Functor.bifunctorComp₁₂Comparison
+-- (`FourierMukai/ForMathlib/Algebra/Homology/DerivedCategory/ExtOfIso.lean`):
+#print axioms CategoryTheory.Abelian.Ext.linearEquivOfIso
+#print axioms CategoryTheory.Abelian.Ext.linearEquivOfIso_hom
+-- (`FourierMukai/ForMathlib/Algebra/Module/EquivOfSMul.lean`):
+#print axioms LinearEquiv.ofSMulComm
+#print axioms LinearEquiv.ofSMulComm_apply
+-- (`FourierMukai/ForMathlib/CategoryTheory/Adjunction/MatesHomEquiv.lean`):
+#print axioms CategoryTheory.Adjunction.leftAdjointUniq_inv_app_comp_map_counit
+#print axioms CategoryTheory.Adjunction.map_homEquiv_comp_mateEquiv_app
+-- (`FourierMukai/ForMathlib/CategoryTheory/Shift/AdjunctionHomEquiv.lean`):
+#print axioms CategoryTheory.Adjunction.homEquiv_comp_map_comp_commShiftIso
+-- (`FourierMukai/ForMathlib/Algebra/Module/EquivArrowCongr.lean`):
+#print axioms LinearEquiv.apply_arrowCongr_arrowCongr_symm
 #print axioms ModuleCat.extendScalarsPushoutIso
 #print axioms TensorPower.isPushout_outerFactors_tail
 #print axioms TensorPower.isPushout_outerFactors_map
 #print axioms TensorPower.outerFactors_tmul_mul_tprod_cons_snoc
+-- (`FourierMukai/ForMathlib/Algebra/Module/LocalizedModule/OfTensorProductEquiv.lean`):
+#print axioms LinearEquiv.compMkOne_apply
+#print axioms LinearEquiv.compMkOne_smul
+#print axioms LinearEquiv.compMkOne_baseChange_trans
+#print axioms IsLocalizedModule.powers_of_tensorProduct_linearEquiv
 #print axioms ModuleCat.range_alternatingResolution_d_le
 #print axioms ModuleCat.quasiIso_alternatingComplexπ
 #print axioms CochainComplex.quasiIso_doubleToSingle
@@ -732,3 +780,4 @@ example (X : RelativeFM.Trans.CatWithTranslation.{0, 1}) :
 #print axioms Module.finrank_eq_finrank_residueField_mul
 #print axioms Module.finrank_eq_finrank_residueField_mul_of_linearEquiv
 #print axioms Module.finite_of_linearEquiv_of_length_ne_top
+#print axioms MvPolynomial.finite_moduleOfCommute_of_surjective

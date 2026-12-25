@@ -248,6 +248,10 @@
 | Lan26k | Lemma 6.8 | `Lan26k:lem:orthogonal_unique` | `CategoryTheory.ObjectProperty.IsOrthogonalDecomposition.existsUnique_equiv` |
 | Lan26k | Lemma 6.13 | `Lan26k:lem:equidimensional_closed_points` | `FourierMukai.AlgebraicSpace.dimension_eq_and_isEquidimensional` |
 | Lan26k | Lemma 6.14 | `Lan26k:lem:connected_cm_equidimensional` | `FourierMukai.AlgebraicSpace.isEquidimensional_of_isCohenMacaulay` |
+| Lan26l | Theorem 1.2 | `Lan26l:thm:lci` | `FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_isEquivalence` |
+| Lan26l | Proposition 1.3 | `Lan26l:prop:criterion` | `FourierMukai.CompleteIntersection.isLocalCompleteIntersection_tfae` |
+| Lan26l | Corollary 1.4 | `Lan26l:cor:lci_visitor` | `FourierMukai.CompleteIntersection.isLocalCompleteIntersection_of_fullyFaithful` |
+| Lan26l | Corollary 1.5 | `Lan26l:cor:syntomic` | `FourierMukai.CompleteIntersection.syntomic_iff_of_areFourierMukaiPartners` |
 | Lan26l | Lemma 2.1 | `Lan26l:lem:gulliksen` | `LocalCompleteIntersection.isCompleteIntersectionRing_iff_hasPolynomialGrowth_bettiNumber` |
 | Lan26l | Lemma 3.1 | `Lan26l:lem:skyscraper` | `FourierMukai.CompleteIntersection.finite_and_finrank_hom_skyscraperObj` (dimension); `FourierMukai.CompleteIntersection.homSkyscraperObjLinearEquiv` (isomorphism) |
 | Lan26l | Notation 4.1 | `Lan26l:not:local_action` | `FourierMukai.CompleteIntersection.affineIntegralTransform_map_diagonalExt` (geometric notation); `FourierMukai.CompleteIntersection.productKernelTransform_map_diagonalExt` (geometric notation, fibre product); `FourierMukai.CompleteIntersection.isIso_bimoduleTensorToRightTensor_app_app` (right action); `FourierMukai.CompleteIntersection.diagonalExtOperator` |
@@ -258,7 +262,11 @@
 | Lan26l | Lemma 4.6 | `Lan26l:lem:restriction` | `FourierMukai.CompleteIntersection.map_diagonalExtOperator_conormalExtClass` |
 | Lan26l | Theorem 4.7 | `Lan26l:thm:finite_generation` | `FourierMukai.CompleteIntersection.exists_finset_span_ext_eq_top` |
 | Lan26l | Notation 5.1 | `Lan26l:not:graded_sym_modules` | `SheafOfModules.GradedModule.isFiniteType_iff_forall_exists_isAffineOpen_epi`; `AlgebraicGeometry.Scheme.Modules.isCoherent_symmetricAlgebra_piece` (coherent pieces) |
+| Lan26l | Lemma 5.2 | `Lan26l:lem:global_hoch` | `FourierMukai.CompleteIntersection.isCoherent_hochschildSheaf` (first claim, coherence); `FourierMukai.CompleteIntersection.derivedPushforwardHochschildSheafIso` (first claim, isomorphism); `FourierMukai.CompleteIntersection.isLocalizedModule_localizedExt` (localization of Ext); `FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv` (second claim, isomorphism); `FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_restrict_eq_localizedExt` (second claim, localization); `FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_restrict` (second claim, restriction); `FourierMukai.CompleteIntersection.sheafExtGradedModule` (third claim) |
+| Lan26l | Proposition 5.3 | `Lan26l:prop:coherent_over_sym` | `FourierMukai.CompleteIntersection.isFiniteType_sheafExtGradedModule` |
 | Lan26l | Lemma 5.4 | `Lan26l:lem:proper_field_estimates_cohomology` | `AlgebraicGeometry.isBigO_finrank_derivedCohomologyOverField_tensorPow` |
+| Lan26l | Theorem 5.5 | `Lan26l:thm:global_growth` | `FourierMukai.CompleteIntersection.hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk` |
+| Lan26l | Remark 6.1 | `Lan26l:rmk:general` | `FourierMukai.CompleteIntersection.exists_linear_equivalence_fourierMukaiOn` (the induced equivalence); `FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_areFourierMukaiPartners` |
 | Nee96 | 5.1 | `Nee96:5.1` | `RelativeFM.Adjunction.preservesColimitsOfShape_iff`; `RelativeFM.Adjunction.preservesColimitsOfShape_iff_of_singlyCompactlyGenerated` (for a singly compactly generated source) |
 | BDS16 | 2.6 | `BDS16:2.6` | `RelativeFM.Adjunction.exists_mapCompactObjects_iso_of_adjunction` (a) |
 | Nee23 | 11.13 | `Nee23:11.13` | `RelativeFM.SpacesVerified.Duality.isIso_shriekBaseChange_app_of_isPerfect` ((i), Noetherian spaces, v flat of finite presentation, f perfect) |

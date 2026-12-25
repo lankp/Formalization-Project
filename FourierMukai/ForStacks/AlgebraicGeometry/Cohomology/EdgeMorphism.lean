@@ -3,6 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.RightDerivedPlusAdditive
 import FourierMukai.ForStacks.AlgebraicGeometry.DerivedGlobalSectionsToSpecGamma
 import FourierMukai.ForStacks.CategoryTheory.Sites.Cohomology.HypercohomologyEdge
 import StacksFrontier.Algebra.Homology.SpectralSequence.AbutsToVanishing
@@ -165,9 +166,7 @@ theorem isIso_homologyRightDerivedGlobalSectionsEdge_app (n : ℤ) :
     rcases lt_or_ge q n with hq | hq
     · obtain ⟨e⟩ := iso q hq
       exact (hz q p hp).of_iso (((Scheme.Modules.globalSections X).rightDerived p).mapIso e)
-    · have : ((Scheme.Modules.globalSections X).rightDerivedPlus p).Additive := by
-        unfold Functor.rightDerivedPlus; infer_instance
-      exact (Stacks.DerivedIndexing.isZero_rightDerived_obj_iff _ p _).2
+    · exact (Stacks.DerivedIndexing.isZero_rightDerived_obj_iff _ p _).2
         (((Scheme.Modules.globalSections X).rightDerivedPlus p).map_isZero
           (Y.isZero_of_isLE (n - 1) q (by lia)))
   have : (Triangle.mk f g h).obj₁.IsLE (n - 1) := hY'

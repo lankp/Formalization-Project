@@ -347,7 +347,7 @@ lie in the site.  The other results are open: `Preprints/GL26b.todo` gives the r
 | Lem 3.2 | `lem:upper_shriek_equals_pullback_for_etale` | — | open |
 | Lem 3.3 | `lem:pullback_dualizing_complex` | — | open |
 | Def 4.1 | `def:relative_serre_functor` | — | open |
-| Rmk 4.2 | `4.2` | — | open |
+| Rmk 4.2 | `4.2` | N | A bibliographic remark: Definition 4.1 is an analog of [Sancho de Salas–Sancho de Salas 2012, Definition 2.5]. |
 | Lem 4.3 | `lem:Gorenstein_morphism_iff_invertible` | — | open |
 | Lem 4.4 | `lem:Gorenstein_iff_serre_functor_relative` | — | open |
 | Lem 4.5 | `lem:Gorenstein_alt_proof1` | — | open |
@@ -386,7 +386,7 @@ The results which GL26 uses and the library proves.
 | Prop 1.9 | `prop:ideal_sheaf_diagonal` | — | open |
 | Prop 1.10 | `introprop:explicit_loci_diagonal` | — | open |
 | Cor 1.11 | `cor:autoequivalence_detects_regularity` | — | open |
-| Rmk 3.1 | `3.1` | — | open |
+| Rmk 3.1 | `3.1` | N | A bibliographic remark: Section 3 proves a variation of [Dey–Lank 2024, Theorem 1.1]. |
 | Lem 3.2 | `lem:reduced_subscheme_generation` | — | open |
 | Lem 3.3 | `lem:classical_generation_from_irreducible_components` | — | open |
 | Def 3.4 | `def:J_conditions` | — | open |
@@ -482,10 +482,10 @@ The results which GL26 uses and the library proves.
 | # | label | status | where / note |
 |---|---|---|---|
 | Question 1.1 | `q:lci` | – | An open question, not a result. |
-| Thm 1.2 | `thm:lci` | — | open |
-| Prop 1.3 | `prop:criterion` | — | open |
-| Cor 1.4 | `cor:lci_visitor` | — | open |
-| Cor 1.5 | `cor:syntomic` | — | open |
+| Thm 1.2 | `thm:lci` | P | `isLocalCompleteIntersection_iff_of_isEquivalence` (`FourierMukai/CompleteIntersection/DerivedInvariance.lean`) |
+| Prop 1.3 | `prop:criterion` | P | `isLocalCompleteIntersection_tfae` (`FourierMukai/CompleteIntersection/Criterion.lean`) |
+| Cor 1.4 | `cor:lci_visitor` | P | `isLocalCompleteIntersection_of_fullyFaithful` (`FourierMukai/CompleteIntersection/DerivedInvariance.lean`) |
+| Cor 1.5 | `cor:syntomic` | P | `syntomic_iff_of_areFourierMukaiPartners` (`FourierMukai/CompleteIntersection/Syntomic.lean`) |
 | Lem 2.1 | `lem:gulliksen` | P | `isCompleteIntersectionRing_iff_hasPolynomialGrowth_bettiNumber` (`FourierMukai/ForStacks/RingTheory/LocalCompleteIntersection/FiniteAcyclicClosure.lean`) |
 | Lem 3.1 | `lem:skyscraper` | P | `homSkyscraperObjLinearEquiv`, dimension `finite_and_finrank_hom_skyscraperObj` (`FourierMukai/CompleteIntersection/SkyscraperHom.lean`) |
 | Not 4.1 | `not:local_action` | D | the operator `diagonalExtOperator` (`FourierMukai/CompleteIntersection/DiagonalExtAction.lean`); right action `isIso_bimoduleTensorToRightTensor_app_app` (`FourierMukai/CompleteIntersection/BimoduleTensorRightAction.lean`); geometric notation `affineIntegralTransform_map_diagonalExt`, `productKernelTransform_map_diagonalExt` (`FourierMukai/CompleteIntersection/GeometricNotation.lean`, `FourierMukai/CompleteIntersection/GeometricNotationIdentification.lean`) |
@@ -497,11 +497,11 @@ The results which GL26 uses and the library proves.
 | Thm 4.7 | `thm:finite_generation` | P | `exists_finset_span_ext_eq_top` (`FourierMukai/CompleteIntersection/FiniteGeneration.lean`) |
 | Rmk 4.8 | `rem:operators` | N | It compares Theorem 4.7 with the literature. |
 | Not 5.1 | `not:graded_sym_modules` | P | `isFiniteType_iff_forall_exists_isAffineOpen_epi`, `isCoherent_symmetricAlgebra_piece` (`FourierMukai/ForStacks/`) |
-| Lem 5.2 | `lem:global_hoch` | — | open |
-| Prop 5.3 | `prop:coherent_over_sym` | — | open |
+| Lem 5.2 | `lem:global_hoch` | P | coherence `isCoherent_hochschildSheaf`, the isomorphism `derivedPushforwardHochschildSheafIso` (`FourierMukai/CompleteIntersection/HochschildSheaf.lean`); sections `sectionsHochschildSheafEquiv`, their restriction and localization `sectionsHochschildSheafEquiv_restrict`, `sectionsHochschildSheafEquiv_restrict_eq_localizedExt` (`FourierMukai/CompleteIntersection/HochschildSheafSections.lean`); localization of Ext `isLocalizedModule_localizedExt` (`FourierMukai/CompleteIntersection/HochschildLocalization.lean`); the graded module `sheafExtGradedModule` (`FourierMukai/CompleteIntersection/SheafExtGradedModule.lean`) |
+| Prop 5.3 | `prop:coherent_over_sym` | P | `isFiniteType_sheafExtGradedModule` (`FourierMukai/CompleteIntersection/SheafExtFiniteType.lean`), for a separated scheme of finite type |
 | Lem 5.4 | `lem:proper_field_estimates_cohomology` | P | `isBigO_finrank_derivedCohomologyOverField_tensorPow` (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedCohomologyGrowth.lean`) |
-| Thm 5.5 | `thm:global_growth` | — | open |
-| Rmk 6.1 | `rmk:general` | — | open |
+| Thm 5.5 | `thm:global_growth` | P | `hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk` (`FourierMukai/CompleteIntersection/HomGrowth.lean`) |
+| Rmk 6.1 | `rmk:general` | P | `isLocalCompleteIntersection_iff_of_areFourierMukaiPartners`, the induced equivalence `exists_linear_equivalence_fourierMukaiOn` (`FourierMukai/CompleteIntersection/DerivedInvariance.lean`) |
 
 ## Numbering that disagreed with the current GL26 manuscript
 

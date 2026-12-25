@@ -1,0 +1,23 @@
+{
+  "challenge_module": "Preprints.Full.Lan26l",
+  "solution_module": "FourierMukaiTest.Comparator.Full.Lan26l",
+  "theorem_names": [
+    "Lan26l.thm_lci",
+    "Lan26l.prop_criterion",
+    "Lan26l.cor_lci_visitor",
+    "Lan26l.cor_syntomic",
+    "Lan26l.lem_gulliksen",
+    "Lan26l.lem_skyscraper_isomorphism",
+    "Lan26l.lem_skyscraper_dimension",
+    "Lan26l.lem_global_hoch_coherent_module",
+    "Lan26l.lem_proper_field_estimates_cohomology",
+    "Lan26l.thm_global_growth",
+    "Lan26l.rmk_general_equivalence",
+    "Lan26l.rmk_general"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
