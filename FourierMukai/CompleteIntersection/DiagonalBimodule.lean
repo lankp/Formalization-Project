@@ -3,7 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.CompleteIntersection.DiagonalAction.Defs
+import FourierMukai.CompleteIntersection.DiagonalBaseChange.Defs
 import FourierMukai.ForMathlib.RingTheory.TensorProduct.DiagonalIdeal
 import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
@@ -20,14 +20,13 @@ Let `k` be a commutative ring and `R` a commutative `k`-algebra.  A module over 
 `D(R ⊗[k] R)`) and the functor `bimoduleTensor` from `D(R ⊗[k] R) × D(R)` to `D(R)`, written
 `(P, M) ↦ P ⊗ᴸ_R M`, that tensors a bimodule with a module over the right action and keeps the left
 action, are defined in `FourierMukai.CompleteIntersection.DiagonalAction.Defs`.  This file has their
-first properties and the functoriality of the diagonal bimodule in `R`.
+first properties and the functoriality of the diagonal bimodule in `R`; the functor
+`diagonalRestrict` is defined in `FourierMukai.CompleteIntersection.DiagonalBaseChange.Defs`.
 
 ## Main definitions
 
 * `FourierMukai.CompleteIntersection.diagonalModuleMap`: the morphism of diagonal bimodules given by
   a homomorphism of `k`-algebras.
-* `FourierMukai.CompleteIntersection.diagonalRestrict`: an `R`-module as a diagonal bimodule, in
-  degree `0` of `D(R ⊗[k] R)`.
 
 ## Implementation notes
 
@@ -115,12 +114,6 @@ lemma diagonalModuleMap_apply (a : diagonalModule k A) :
   rfl
 
 end Map
-
-/-- An `R`-module, seen as a module over `R ⊗[k] R` through the multiplication `R ⊗[k] R → R`,
-in degree `0` of the derived category `D(R ⊗[k] R)`. -/
-def diagonalRestrict : ModuleCat.{u} R ⥤ DerivedCategory (ModuleCat.{u} (R ⊗[k] R)) :=
-  ModuleCat.restrictScalars (Algebra.TensorProduct.lmul' k (S := R)).toRingHom ⋙
-    DerivedCategory.singleFunctor _ 0
 
 lemma diagonalRestrict_obj_of :
     (diagonalRestrict k R).obj (ModuleCat.of R R) = diagonal k R :=

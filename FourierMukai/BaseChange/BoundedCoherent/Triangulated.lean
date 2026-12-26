@@ -1,7 +1,9 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.DerivedCategory.Triangulated.Defs
 import FourierMukai.Perfectness.Affine
 import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.TriangulatedSubcategory
 import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.PseudoCoherenceAndTorAmplitudeGeneral
@@ -18,14 +20,16 @@ units and counits in §§10–12, the cone `C_f` of §11).
   vertices lie in `D^b_qc(X)`, so does the third (Stacks 06UQ and the standard `t`-structure).
 * `dbCoh_obj₃`, `dbCoh_shift`: `D^b_coh(X)` is closed under cones and shifts.
 * `isClosedUnderIsomorphisms_dbCoh`: `D^b_coh(X)` is closed under isomorphisms.
-* `isTriangulated_dbCoh`: `D^b_coh(X)` is a triangulated subcategory of `D(𝒪_X)` (Mathlib's
-  `ObjectProperty.IsTriangulated`), so `(DbCoh X).FullSubcategory` is pretriangulated.
-  Pseudo-coherence: AxiomMath's `RingedSite.isPseudoCoherent_of_distinguished_general` (Stacks 08FV)
-  and `RingedSite.isPseudoCoherentObject_shift`, both in the `FourierMukaiSpaces` import closure.
 
-## Inputs
+The instance `isTriangulated_dbCoh`, that `D^b_coh(X)` is a triangulated subcategory of `D(𝒪_X)`, is
+in `FourierMukai/AlgebraicSpace/DerivedCategory/Triangulated/Defs.lean`.  Pseudo-coherence:
+AxiomMath's `RingedSite.isPseudoCoherent_of_distinguished_general` (Stacks 08FV)
+and `RingedSite.isPseudoCoherentObject_shift`.
 
-Stacks 06UQ (`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`).
+## Implementation notes
+
+The proofs use Stacks 06UQ (AxiomMath's
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`).
 -/
 
 noncomputable section
@@ -33,9 +37,10 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Dbcoh
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace
+
 
 universe u
 
@@ -72,8 +77,7 @@ terms lie in `D^b_qc` then so does the third.  From Stacks 06UQ (`D_qc` is trian
 theorem dbqc_obj₃ {Z : AlgebraicSpaces B S hS}
     {T : Triangle (D B S hS Z)} (hT : T ∈ distTriang (D B S hS Z)) (h₁ : Dbqc Z T.obj₁)
     (h₂ : Dbqc Z T.obj₂) : Dbqc Z T.obj₃ := by
-  have := Dqc_isTriangulated Z
-  have : (Dqc Z).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived Z
+  have : (Dqc Z).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc Z
   obtain ⟨⟨a₁, b₁, ha₁, hb₁⟩, hq₁⟩ := (Perfectness.dbqc_iff _).1 h₁
   obtain ⟨⟨a₂, b₂, ha₂, hb₂⟩, hq₂⟩ := (Perfectness.dbqc_iff _).1 h₂
   refine (Perfectness.dbqc_iff _).2 ⟨⟨min (a₁ - 1) a₂, max (b₁ - 1) b₂,
@@ -101,7 +105,6 @@ theorem dbCoh_obj₃ {Z : AlgebraicSpaces B S hS} {T : Triangle (D B S hS Z)}
 /-- **`D^b_qc` is closed under shifts.** -/
 theorem dbqc_shift {Z : AlgebraicSpaces B S hS} {E : D B S hS Z} (hE : Dbqc Z E) (n : ℤ) :
     Dbqc Z (E⟦n⟧) := by
-  have := Dqc_isTriangulated Z
   obtain ⟨⟨a, b, ha, hb⟩, hq⟩ := (Perfectness.dbqc_iff _).1 hE
   refine (Perfectness.dbqc_iff _).2 ⟨⟨a - n, b - n, ?_, ?_⟩, (Dqc Z).le_shift n _ hq⟩
   · exact DerivedCategory.TStructure.t.isGE_shift E a n (a - n) (add_sub_cancel n a)
@@ -117,19 +120,11 @@ instance isClosedUnderIsomorphisms_dbCoh (Z : AlgebraicSpaces B S hS) :
     (DbCoh Z).IsClosedUnderIsomorphisms :=
   ⟨fun e h ↦ ⟨Perfectness.dbqc_of_iso e h.1, isPseudoCoherent_of_iso e h.2⟩⟩
 
-open ZeroObject in
-/-- **`D^b_coh(X)` is a triangulated subcategory of `D(𝒪_X)`**: it contains a zero object, is stable
-under shifts, and is closed under extensions (the middle term of a distinguished triangle is the
-cone of the inverse rotation, `dbCoh_obj₃`). -/
-instance isTriangulated_dbCoh (Z : AlgebraicSpaces B S hS) : (DbCoh Z).IsTriangulated where
-  exists_zero := ⟨(0 : D B S hS Z), isZero_zero _, DbCoh_of_isZero (isZero_zero _)⟩
-  isStableUnderShiftBy n := ⟨fun _ hE => dbCoh_shift hE n⟩
-  ext₂' _ hT h₁ h₃ := ObjectProperty.le_isoClosure _ _
-    (dbCoh_obj₃ (inv_rot_of_distTriang _ hT) (dbCoh_shift h₃ (-1)) h₁)
+end FourierMukai.BaseChange
 
-end RelativeFM.Spaces.Dbcoh
+namespace FourierMukai.BaseChange
 
-namespace RelativeFM.Spaces.BaseChangeAdjoints
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -140,11 +135,7 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
-/-- `D^b_coh(X)` is closed under isomorphisms. -/
-instance isClosedUnderIsomorphisms_dbCoh : (DbCoh X).IsClosedUnderIsomorphisms :=
-  ⟨fun e h => ⟨Perfectness.dbqc_of_iso e h.1, isPseudoCoherent_of_iso e h.2⟩⟩
-
 /-- `D^b_coh(X) ⊆ D_qc(X)`. -/
 theorem dbCoh_le_dqc : DbCoh X ≤ Dqc X := fun _ h => h.1.2
 
-end RelativeFM.Spaces.BaseChangeAdjoints
+end FourierMukai.BaseChange

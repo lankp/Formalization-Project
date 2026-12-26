@@ -20,12 +20,12 @@ Lipman's Proposition 3.9.2 for `g₀` holds for `h_g`.
 
 ## Main results
 
-* `RelativeFM.SpacesVerified.Duality.isZero_representedZariskiPullback_iff`: the comparison of
+* `FourierMukai.WeakApproximability.isZero_representedZariskiPullback_iff`: the comparison of
   the Zariski topos of the scheme `T₀` with the small étale topos of `h_T` reflects zero on
   quasi-coherent modules.
-* `RelativeFM.SpacesVerified.Duality.isLE_representedDuality_iff`: the equivalence of Stacks 071Q
+* `FourierMukai.WeakApproximability.isLE_representedDuality_iff`: the equivalence of Stacks 071Q
   preserves and reflects `D^{≤ n}`.
-* `RelativeFM.Spaces.LP26.exists_nonneg_forall_isLE_push_representedSpaceMap`: Lipman's
+* `FourierMukai.WeakApproximability.exists_nonneg_forall_isLE_push_representedSpaceMap`: Lipman's
   Proposition 3.9.2 for a morphism represented by schemes.
 
 ## References
@@ -59,7 +59,7 @@ open AlgebraicGeometry.Space AlgebraicGeometry.C1764Prereq
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-namespace RelativeFM.SpacesVerified.Duality
+namespace FourierMukai.WeakApproximability
 
 variable (T : BigFppfOver B S hS)
 
@@ -87,9 +87,11 @@ theorem isLE_representedDuality_iff
       fun h => ((isZero_representedZariskiPullback_iff T _ (M.property i)).2 h).of_iso
         (representedDualityHomologyIso T M i)⟩
 
-end RelativeFM.SpacesVerified.Duality
+end FourierMukai.WeakApproximability
 
-namespace RelativeFM.Spaces.LP26
+namespace FourierMukai.WeakApproximability
+
+open FourierMukai.AlgebraicSpace
 
 /-- **Lipman, Proposition 3.9.2**, for a morphism of algebraic spaces represented by a morphism
 `g₀ : T'₀ ⟶ T₀` of schemes, quasi-compact and quasi-separated with `T₀` quasi-compact: there is
@@ -117,7 +119,7 @@ theorem exists_nonneg_forall_isLE_push_representedSpaceMap {T' T : BigFppfOver B
     (representedSpace T').2 := ⟨E, hE⟩
   -- `E` corresponds to `K ∈ D^{≤ 0}_QCoh(𝒪_{T'₀})`
   let K := e'.inverse.obj E'
-  have hK : K.obj.IsLE 0 := (SpacesVerified.Duality.isLE_representedDuality_iff T' K 0).1
+  have hK : K.obj.IsLE 0 := (FourierMukai.WeakApproximability.isLE_representedDuality_iff T' K 0).1
     (hiso ((ObjectProperty.ι _).mapIso (e'.counitIso.app E')).symm 0 h0)
   -- the bound for `g₀`
   have h1 := hN K.obj K.property 0 hK
@@ -125,7 +127,7 @@ theorem exists_nonneg_forall_isLE_push_representedSpaceMap {T' T : BigFppfOver B
   let i := (representedQuasicoherentDerivedPushforwardIso g hqc hqs).app K ≪≫
     (quasicoherentDerivedPushforward B S hS (representedSpaceMap B S hS g) hqc hqs).mapIso
       (e'.counitIso.app E')
-  have h2 := (SpacesVerified.Duality.isLE_representedDuality_iff T
+  have h2 := (FourierMukai.WeakApproximability.isLE_representedDuality_iff T
     ((Stacks.Duality.quasiCoherentDerivedPushforward ((BigFppfOver.toScheme B S hS).map g)
       (isQuasicoherent_homology_derivedPushforward_representedSchemeMap g hqc hqs)).obj K)
     (0 + N)).2 h1
@@ -133,4 +135,4 @@ theorem exists_nonneg_forall_isLE_push_representedSpaceMap {T' T : BigFppfOver B
     hiso ((ObjectProperty.ι _).mapIso i) (0 + N) h2
   exact DerivedCategory.TStructure.t.isLE_of_le _ (0 + N) (max N 0) (by simp)
 
-end RelativeFM.Spaces.LP26
+end FourierMukai.WeakApproximability

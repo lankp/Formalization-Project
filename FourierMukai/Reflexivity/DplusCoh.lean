@@ -13,7 +13,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.CoherentStructureSheaf
 /-!
 # Objects with bounded below coherent cohomology
 
-Two facts about `D^+_coh(X)` (`Coherence.DplusCoh`) on an algebraic space `X`, used for GL26
+Two facts about `D^+_coh(X)` (`AlgebraicSpace.DplusCoh`) on an algebraic space `X`, used for GL26
 Lemma 8.5 (`lem:involution_for_f_perfect`) and Proposition 9.3.
 
 ## Main results
@@ -31,10 +31,10 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces.Reflexive
+namespace FourierMukai.Reflexivity
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.Duality
-  RelativeFM.Spaces.Coherence
+open FourierMukai.AlgebraicSpace
+
 
 universe u
 
@@ -57,12 +57,12 @@ theorem dplusCoh_of_iso {X : AlgebraicSpaces B S hS} {E F : D B S hS X} (e : E �
 `isCoherent_structureSheaf`, Stacks 07UB, for `H⁰`; the other cohomology sheaves vanish). -/
 theorem structureQcObj_mem_dplusCoh (hZ : B.Contains (⊤_ Scheme.{u}))
     {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) :
-    DplusCoh X (QuasiPerfectRest.structureQcObj X).obj := by
+    DplusCoh X (IntegralTransform.structureQcObj X).obj := by
   have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
     ⟨hX.2.2⟩
   refine ⟨⟨0, fun n hn => DerivedCategory.isZero_of_isGE _ 0 n hn
     (hX := DerivedCategory.instIsGEObjSingleFunctor _ _)⟩,
-    fun n => ⟨(QuasiPerfectRest.structureQcObj X).property n, ?_⟩⟩
+    fun n => ⟨(IntegralTransform.structureQcObj X).property n, ?_⟩⟩
   by_cases hn : n = 0
   · subst hn
     exact Stacks.SheafOfModules.isCoherentOnSite_of_iso
@@ -74,4 +74,4 @@ theorem structureQcObj_mem_dplusCoh (hZ : B.Contains (⊤_ Scheme.{u}))
     · exact Stacks.SheafOfModules.isCoherentOnSite_zero (DerivedCategory.isZero_of_isLE _ 0 n h
         (hX := DerivedCategory.instIsLEObjSingleFunctor _ _))
 
-end RelativeFM.Spaces.Reflexive
+end FourierMukai.Reflexivity

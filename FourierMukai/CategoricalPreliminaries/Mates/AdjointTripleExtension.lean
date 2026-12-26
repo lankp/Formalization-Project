@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.Mates.PullPseudofunctor
 import FourierMukai.CategoricalPreliminaries.Mates.AdjointTriple
+import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Mates
 
 /-!
 # Existence and uniqueness of adjoint triples of pseudofunctors
@@ -17,12 +18,12 @@ are the conjugates of the given ones, and their pseudofunctor axioms follow by c
 
 ## Main definitions
 
-* `RelativeFM.BaseChangeMates.PullPushData.ofPush`: the adjoint pair `(^*, _*)` with `^*` induced
-  by conjugation from a covariant pseudofunctor `_*`.
-* `RelativeFM.BaseChangeMates.AdjointTriple.ofPullPushData`: the adjoint triple with `^×` induced
-  by conjugation from an adjoint pair `(^*, _*)`.
-* `RelativeFM.BaseChangeMates.AdjointTriple.ofPull`, `AdjointTriple.ofPush`: the adjoint triple
-  extending a contravariant pseudofunctor `^*`, resp. a covariant pseudofunctor `_*`, with
+* `FourierMukai.CategoricalPreliminaries.PullPushData.ofPush`: the adjoint pair `(^*, _*)` with `^*`
+  induced by conjugation from a covariant pseudofunctor `_*`.
+* `FourierMukai.CategoricalPreliminaries.AdjointTriple.ofPullPushData`: the adjoint triple with `^×`
+  induced by conjugation from an adjoint pair `(^*, _*)`.
+* `FourierMukai.CategoricalPreliminaries.AdjointTriple.ofPull`, `AdjointTriple.ofPush`: the adjoint
+  triple extending a contravariant pseudofunctor `^*`, resp. a covariant pseudofunctor `_*`, with
   adjoint triples `f^* ⊣ f_* ⊣ f^×`.
 
 ## Main results
@@ -37,12 +38,16 @@ are the conjugates of the given ones, and their pseudofunctor axioms follow by c
   conjugates of those of its neighbour, so that any one of the three pseudofunctor structures
   determines the other two.
 
+* `AdjointTriple.isAdjointTriple_iff` (Remark 7.23 (2)): the adjoint pair `(_*, ^×)` in terms of
+  the bijections on morphisms.
+* `IsAdjointTriple.dual` (Remark 7.23 (4)): the dual of an adjoint triple.
+
 ## Implementation notes
 
-The predicate `RelativeFM.BaseChangeMates.IsAdjointTriple` (data `(^*, _*, ^×)` with adjunctions
-and structure isomorphisms form an adjoint triple of pseudofunctors) is in
+The predicate `FourierMukai.CategoricalPreliminaries.IsAdjointTriple` (data `(^*, _*, ^×)` with
+adjunctions and structure isomorphisms form an adjoint triple of pseudofunctors) is in
 `CategoricalPreliminaries/Defs.lean`.  The direction from `^*` to `_*` is
-`RelativeFM.BaseChangeMates.PullPseudofunctor.toPullPushData`;
+`FourierMukai.CategoricalPreliminaries.PullPseudofunctor.toPullPushData`;
 `AdjointTriple.ofPull` starts from it.
 
 ## References
@@ -55,7 +60,7 @@ open CategoryTheory Functor
 
 universe v u v₁ u₁
 
-namespace RelativeFM.BaseChangeMates
+namespace FourierMukai.CategoricalPreliminaries
 
 variable {S : Type u} [Category.{v} S]
 
@@ -506,6 +511,63 @@ theorem existsUnique_isAdjointTriple_of_push (obj : S → Type u₁) [∀ X, Cat
   · funext X Y Z f g
     exact (T'.crossComp_eq f g).trans (T.crossComp_eq f g).symm
 
+set_option linter.checkUnivs false in
+/-- **Remark 7.23 (2)** (`rem:abstract_nonsense_for_base_change2`), in terms of morphisms: let
+`(^*, _*)` be an adjoint pair of pseudofunctors, and let functors `f^×`, adjunctions `f_* ⊣ f^×` and
+unit and composition isomorphisms of `^×` be given.  They form an adjoint triple if and only if
+`^×` is a contravariant pseudofunctor and the isomorphisms `(gf)_* ≅ g_* f_*` and
+`f^× g^× ≅ (gf)^×` are conjugate: the bijections `Hom(f_* C, D) ≃ Hom(C, f^× D)` carry composition
+with the one to composition with the other; and likewise for the unit isomorphisms. -/
+@[paper GL26 "rem:abstract_nonsense_for_base_change2" "on morphisms"]
+theorem isAdjointTriple_iff (P : PullPushData.{v, u, v₁, u₁} S)
+    (cross : ∀ {X Y : S}, (X ⟶ Y) → P.obj Y ⥤ P.obj X)
+    (adjCross : ∀ {X Y : S} (f : X ⟶ Y), P.push f ⊣ cross f)
+    (crossId : ∀ X : S, cross (𝟙 X) ≅ 𝟭 (P.obj X))
+    (crossComp : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), cross (f ≫ g) ≅ cross g ⋙ cross f) :
+    IsAdjointTriple P.obj P.pull P.push cross P.adj adjCross P.pullId P.pullComp P.pushId
+        P.pushComp crossId crossComp ↔
+      ((∀ {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (c : Y ⟶ Z),
+          (crossComp (a ≫ b) c).hom ≫ whiskerLeft (cross c) (crossComp a b).hom =
+            eqToHom (by rw [Category.assoc]) ≫ (crossComp a (b ≫ c)).hom ≫
+              whiskerRight (crossComp b c).hom (cross a) ≫
+                (Functor.associator (cross c) (cross b) (cross a)).hom) ∧
+        (∀ {X Y : S} (f : X ⟶ Y),
+          (crossComp (𝟙 X) f).hom ≫ whiskerLeft (cross f) (crossId X).hom =
+            eqToHom (by rw [Category.id_comp]) ≫ (Functor.rightUnitor (cross f)).inv) ∧
+        ∀ {X Y : S} (f : X ⟶ Y),
+          (crossComp f (𝟙 Y)).hom ≫ whiskerRight (crossId Y).hom (cross f) =
+            eqToHom (by rw [Category.comp_id]) ≫ (Functor.leftUnitor (cross f)).inv) ∧
+      (∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) (C : P.obj X) (D : P.obj Z)
+          (u : (P.push g).obj ((P.push f).obj C) ⟶ D),
+          (adjCross (f ≫ g)).homEquiv C D ((P.pushComp f g).hom.app C ≫ u) =
+            (adjCross f).homEquiv _ _ ((adjCross g).homEquiv _ _ u) ≫
+              (crossComp f g).inv.app D) ∧
+        ∀ (X : S) (C D : P.obj X) (u : C ⟶ D),
+          (adjCross (𝟙 X)).homEquiv C D ((P.pushId X).hom.app C ≫ u) =
+            u ≫ (crossId X).inv.app D := by
+  have hc {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) := conjugateEquiv_eq_iff_homEquiv
+    ((adjCross f).comp (adjCross g)) (adjCross (f ≫ g)) (P.pushComp f g).hom (crossComp f g).inv
+  have hi (X : S) := conjugateEquiv_eq_iff_homEquiv Adjunction.id (adjCross (𝟙 X))
+    (P.pushId X).hom (crossId X).inv
+  have hid {X : S} {C D : P.obj X} (u : C ⟶ D) : Adjunction.id.homEquiv C D u = u :=
+    (Adjunction.homEquiv_unit ..).trans (Category.id_comp u)
+  constructor
+  · intro h
+    let T := ofIsAdjointTriple h
+    refine ⟨⟨T.cross_assoc, T.cross_id_comp, T.cross_comp_id⟩, fun f g C D u ↦ ?_,
+      fun X C D u ↦ ?_⟩
+    · simpa [Adjunction.comp_homEquiv] using (hc f g).1 (h.conjCross_comp f g) C D u
+    · exact ((hi X).1 (h.conjCross_id X) C D u).trans (congrArg (· ≫ _) (hid u))
+  · rintro ⟨-, h₁, h₂⟩
+    exact
+      { pull_assoc := P.pull_assoc, pull_id_comp := P.pull_id_comp, pull_comp_id := P.pull_comp_id
+        push_assoc := P.push_assoc, push_id_comp := P.push_id_comp, push_comp_id := P.push_comp_id
+        conj_comp := P.conj_comp, conj_id := P.conj_id
+        conjCross_comp := fun f g ↦ (hc f g).2 fun C D u ↦ by
+          simpa [Adjunction.comp_homEquiv] using h₁ f g C D u
+        conjCross_id := fun X ↦ (hi X).2 fun C D u ↦ by
+          exact (h₂ X C D u).trans (congrArg (· ≫ _) (hid u).symm) }
+
 end AdjointTriple
 
 section Example
@@ -533,4 +595,30 @@ example {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
 
 end Example
 
-end RelativeFM.BaseChangeMates
+set_option linter.checkUnivs false in
+/-- **Remark 7.23 (4)** (`rem:abstract_nonsense_for_base_change4`), for the data of an adjoint
+triple: if `(^*, _*, ^×)` with its adjunctions and structure isomorphisms is an adjoint triple of
+pseudofunctors, so is `((^×)ᵒᵖ, (_*)ᵒᵖ, (^*)ᵒᵖ)` with the opposite adjunctions and the opposites of
+the inverse isomorphisms (`AdjointTriple.dual`). -/
+@[paper GL26 "rem:abstract_nonsense_for_base_change4" "on the data"]
+theorem IsAdjointTriple.dual {obj : S → Type u₁} [∀ X, Category.{v₁} (obj X)]
+    {pull : ∀ {X Y : S}, (X ⟶ Y) → obj Y ⥤ obj X} {push : ∀ {X Y : S}, (X ⟶ Y) → obj X ⥤ obj Y}
+    {cross : ∀ {X Y : S}, (X ⟶ Y) → obj Y ⥤ obj X}
+    {adj : ∀ {X Y : S} (f : X ⟶ Y), pull f ⊣ push f}
+    {adjCross : ∀ {X Y : S} (f : X ⟶ Y), push f ⊣ cross f}
+    {pullId : ∀ X : S, pull (𝟙 X) ≅ 𝟭 (obj X)}
+    {pullComp : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), pull (f ≫ g) ≅ pull g ⋙ pull f}
+    {pushId : ∀ X : S, push (𝟙 X) ≅ 𝟭 (obj X)}
+    {pushComp : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), push (f ≫ g) ≅ push f ⋙ push g}
+    {crossId : ∀ X : S, cross (𝟙 X) ≅ 𝟭 (obj X)}
+    {crossComp : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), cross (f ≫ g) ≅ cross g ⋙ cross f}
+    (h : IsAdjointTriple obj pull push cross adj adjCross pullId pullComp pushId pushComp
+      crossId crossComp) :
+    IsAdjointTriple (fun X ↦ (obj X)ᵒᵖ) (fun f ↦ (cross f).op) (fun f ↦ (push f).op)
+      (fun f ↦ (pull f).op) (fun f ↦ (adjCross f).op) (fun f ↦ (adj f).op)
+      (fun X ↦ (NatIso.op (crossId X)).symm) (fun f g ↦ (NatIso.op (crossComp f g)).symm)
+      (fun X ↦ (NatIso.op (pushId X)).symm) (fun f g ↦ (NatIso.op (pushComp f g)).symm)
+      (fun X ↦ (NatIso.op (pullId X)).symm) (fun f g ↦ (NatIso.op (pullComp f g)).symm) :=
+  (AdjointTriple.ofIsAdjointTriple h).dual.isAdjointTriple
+
+end FourierMukai.CategoricalPreliminaries

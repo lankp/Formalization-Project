@@ -1,0 +1,135 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.AlgebraicSpace.QuasiAffineSeparated
+import FourierMukai.Duality.EtaleShriekNatural
+import FourierMukai.Duality.ShriekCoherent
+
+/-!
+# The upper shriek functor on étale charts
+
+## Main results
+
+* `FourierMukai.Duality.nonempty_upperShriek_comp_iso`: `(f ∘ w)^! ≅ w^!f^!` on `D^+_qc`, for
+  all compactifications.
+* `FourierMukai.Duality.exists_affine_charts_nonempty_upperShriek_iso`: on suitable affine
+  étale charts, `f^!` is the upper shriek functor of a morphism of affine schemes.
+
+## References
+
+* [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
+* [GL26b] E. Guisado Villalgordo, P. Lank, *Remarks on Fourier–Mukai invariances*.
+-/
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open AlgebraicGeometry.Space hiding yonedaSpace
+
+namespace FourierMukai.Duality
+
+open FourierMukai.AlgebraicSpace
+
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+  SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+  {hZ : B.Contains (⊤_ Scheme.{u})}
+
+/-- Let `w : V ⟶ Y` and `f : Y ⟶ U` be morphisms of Noetherian algebraic spaces.  Then
+`(f ∘ w)^!E ≅ w^!f^!E` for `E ∈ D^+_qc(U)` and all compactifications of `w`, of `f` and of `f ∘ w`
+([GL26, Lemma 2.21]). -/
+theorem nonempty_upperShriek_comp_iso {V Y U : AlgebraicSpaces B S hS} {w : V ⟶ Y} {f : Y ⟶ U}
+    (hVN : IsNoetherian B S hS hZ V.1) (hYN : IsNoetherian B S hS hZ Y.1)
+    (hUN : IsNoetherian B S hS hZ U.1) (cw : Compactification w) (c : Compactification f)
+    (c' : Compactification (w ≫ f)) (E : (Dqc U).FullSubcategory) (hE : DplusQc U E.obj) :
+    Nonempty ((upperShriek c' hUN.1 hUN.2.1).obj E ≅
+      (upperShriek cw hYN.1 hYN.2.1).obj ((upperShriek c hUN.1 hUN.2.1).obj E)) := by
+  let D : RhoData w f := ⟨cw, c,
+    (nonempty_compactification_p_comp_j hZ cw c hYN.1 hUN.1 hUN.2.1).some⟩
+  obtain ⟨e⟩ := nonempty_upperShriek_iso c' D.comp hUN hVN.1 hVN.2.1
+  exact ⟨e.app E ≪≫ @asIso _ _ _ _ _ (isIso_rho_app_of_dplusQc D hUN hYN E hE)⟩
+
+/-- **`f^!` on étale charts.**  Let `f : Y ⟶ X` be separated and of finite type, `X` Noetherian.
+There are étale charts `s : U ⟶ X` and `t : V ⟶ Y` by affine schemes, `t` surjective and `U`
+Noetherian, and a morphism of finite type `g : V ⟶ U` over `f`, such that `g^!Ls^*E ≅ Lt^*f^!E` for
+every `E ∈ D^+_qc(X)`.  With `Y' = Y ×_X U`, its projections `s'` and `f'`, and an étale chart
+`w : V ⟶ Y'`, one takes `t = s' ∘ w` and `g = f' ∘ w`; the isomorphism is the composite
+`(f' ∘ w)^!Ls^*E ≅ w^!f'^!Ls^*E ≅ w^!Ls'^*f^!E ≅ Lw^*Ls'^*f^!E ≅ L(s' ∘ w)^*f^!E`, by
+[GL26, Lemma 2.21], [GL26, Lemma 2.23] and [GL26b, Lemma 3.2].  The morphism `w` is quasi-affine
+([GL26, Lemma 2.19]), hence separated. -/
+theorem exists_affine_charts_nonempty_upperShriek_iso {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
+    (hXN : IsNoetherian B S hS hZ X.1) (hsep : IsSeparated B S hS f.hom)
+    (hft : IsFiniteType B S hS f.hom) (c : Compactification f) :
+    ∃ (U V : BigFppfOver B S hS) (s : representedSpace U ⟶ X) (t : representedSpace V ⟶ Y)
+      (g : V ⟶ U) (hUN : IsNoetherian B S hS hZ (representedSpace U).1),
+      IsAffine ((BigFppfOver.toScheme B S hS).obj U) ∧
+      IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧
+      AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj U) ∧
+      LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g) ∧
+      IsEtale B S hS s.hom ∧ IsEtale B S hS t.hom ∧ IsSurjective B S hS t.hom ∧
+      t ≫ f = representedSpaceMap B S hS g ≫ s ∧
+      ∀ (c' : Compactification (representedSpaceMap B S hS g)) (E : (Dqc X).FullSubcategory),
+        DplusQc X E.obj → Nonempty ((upperShriek c' hUN.1 hUN.2.1).obj ((pullQc s).obj E) ≅
+          (pullQc t).obj ((upperShriek c hXN.1 hXN.2.1).obj E)) := by
+  obtain ⟨Us, hUsurj, hUaff, hUN0, hUN, -⟩ := exists_noetherian_chart hZ X hXN
+  let s := chartToSpace B S hS X Us
+  have hsét : IsEtale B S hS s.hom := isEtale_chartToSpace B S hS X Us
+  have hsf : IsFlat B S hS s.hom := isFlat_of_isEtale B S hS hsét
+  have sq := IsPullback.of_hasPullback f s
+  have hsnd : IsFiniteType B S hS (pullback.snd f s).hom :=
+    isFiniteType_of_isPullback_of_isAlgebraicSpace B S hS (pullback f s).2 Y.2
+      (chartSpace B S hS X Us).2 X.2
+      (AlgebraicSpaces.isPullback_hom B S hS sq) hft
+  have hsndsep : IsSeparated B S hS (pullback.snd f s).hom :=
+    isSeparated_of_isPullback_algebraicSpaces B S hS sq hsep
+  have hY'N : IsNoetherian B S hS hZ (pullback f s).1 :=
+    isNoetherian_of_isFiniteType_of_isQuasiSeparated hZ (pullback f s).2
+      (chartSpace B S hS X Us).2 _ hsnd (isQuasiSeparated_of_isSeparated B S hS hsndsep) hUN
+  obtain ⟨Vt, hVsurj, hVaff, -, hVN, hwqa⟩ := exists_noetherian_chart hZ (pullback f s) hY'N
+  let w := chartToSpace B S hS (pullback f s) Vt
+  have hwét : IsEtale B S hS w.hom := isEtale_chartToSpace B S hS (pullback f s) Vt
+  have hwft : IsFiniteType B S hS w.hom := ⟨isLocallyOfFiniteType_of_isEtale' B S hS _ hwét,
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ (pullback f s).2 hY'N.2.1 hVN.1 w.hom⟩
+  obtain ⟨cw⟩ := nonempty_compactification hZ w hY'N.1 hY'N.2.1 hwqa.isSeparated hwft
+  let g : Vt.1.left ⟶ Us.1.left := yoneda.preimage (w ≫ pullback.snd f s).hom
+  have hg : representedSpaceMap B S hS g = w ≫ pullback.snd f s :=
+    ObjectProperty.hom_ext _ (yoneda.map_preimage _)
+  have hgft : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g) := by
+    have h := isLocallyOfFiniteType_comp' B S hS w.hom (pullback.snd f s).hom (pullback f s).2
+      (chartSpace B S hS X Us).2 (isLocallyOfFiniteType_of_isEtale' B S hS _ hwét) hsnd.1
+    rw [← ObjectProperty.FullSubcategory.comp_hom, ← hg] at h
+    exact (holdsOnEveryEtaleChart_yoneda_map_iff B S hS
+      isEtaleLocalOnSourceAndTarget_locallyOfFiniteType g).1 h
+  refine ⟨Us.1.left, Vt.1.left, s, w ≫ pullback.fst f s, g, hUN, hUaff, hVaff, hUN0, hgft, hsét,
+    isEtale_comp B S hS hwét (isEtale_of_isPullback B S hS _ _ _ _ sq.flip hsét),
+    isSurjective_comp B S hS hVsurj (isSurjective_of_isPullback B S hS sq.flip hUsurj), ?_, ?_⟩
+  · exact (Category.assoc _ _ _).trans ((congrArg (w ≫ ·) pullback.condition).trans
+      ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ s) hg.symm)))
+  intro c' E hE
+  let cB := compactificationBaseChange sq c
+  have hF : DplusQc (chartSpace B S hS X Us) ((pullQc s).obj E).obj :=
+    ⟨isBoundedBelow_smallEtaleDerivedModulePullback_of_isEtale s hsét _ hE.1,
+      ((pullQc s).obj E).property⟩
+  have h23 := isIso_shriekBaseChange_app_of_isFlat hZ sq c hXN hUN hsf E hE
+  have key : ∀ (φ : chartSpace B S hS (pullback f s) Vt ⟶ chartSpace B S hS X Us)
+      (_ : φ = w ≫ pullback.snd f s) (c'' : Compactification φ),
+      Nonempty ((upperShriek c'' hUN.1 hUN.2.1).obj ((pullQc s).obj E) ≅
+        (upperShriek cw hY'N.1 hY'N.2.1).obj
+          ((upperShriek cB hUN.1 hUN.2.1).obj ((pullQc s).obj E))) := by
+    rintro _ rfl c''
+    exact nonempty_upperShriek_comp_iso hVN hY'N hUN cw cB c'' _ hF
+  obtain ⟨e⟩ := key _ hg c'
+  obtain ⟨e'⟩ := nonempty_upperShriek_iso_pullQc_of_isEtale hVN hY'N hwqa.isSeparated hwét cw
+  exact ⟨e ≪≫ (upperShriek cw hY'N.1 hY'N.2.1).mapIso (@asIso _ _ _ _ _ h23).symm ≪≫ e'.app _ ≪≫
+    (quasicoherentDerivedModulePullbackCompIso w (pullback.fst f s)).app _⟩
+
+end FourierMukai.Duality

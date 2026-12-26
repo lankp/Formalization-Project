@@ -1,0 +1,342 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.AlgebraicSpace.CohenMacaulay.Defs
+import FourierMukai.AlgebraicSpace.Points.DualSupport
+import FourierMukai.AlgebraicSpace.Points.InvertibleSupport
+import FourierMukai.AlgebraicSpace.ProperOverField
+import FourierMukai.BaseChange.BoundedCoherent.Coherent
+import FourierMukai.Examples.EllipticFibration.Coherence
+import FourierMukai.Examples.EllipticFibration.FibreScheme
+import FourierMukai.Examples.PoincareBundle.Defs
+import FourierMukai.Examples.PoincareBundle.Equivalence
+import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.LocalRingDepth
+import FourierMukai.IntegralTransform.Kernels.Section
+import FourierMukai.Perfectness.Regular
+import FourierMukai.Tags.Attribute
+import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.PointCountMonotone
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.EtaleCharts
+import StacksFrontier.AlgebraicGeometry.Spaces.ProperConnectedFibresOverAffine
+import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
+import StacksFrontier.AlgebraicGeometry.Variety.Curve.SmoothStalk
+import StacksFrontier.AlgebraicGeometry.Variety.Smooth.Regular
+import StacksFrontier.RingTheory.RegularLocalRing.DepthBound
+
+/-!
+# The transform of a point of an elliptic curve under the Poincaré bundle
+
+Let `A` be an abelian variety of dimension one over an algebraically closed field `k`, `𝒫` the
+Poincaré bundle on `A ×_k A` and `a` a closed point of `A`. The sheaf `𝒪_a` is perfect with the
+support `{a}`, and its transform `Φ_𝒫(𝒪_a)` is the restriction of `𝒫` to `{a} × A`, an invertible
+sheaf in degree zero; so its support is `|A|`. All closed points of `A` have depth one, and there
+are infinitely many of them. The support in [Lan26k, Theorem 5.2] need therefore not be finite.
+
+## Main results
+
+* `FourierMukai.Examples.exists_spacePoint_eq`: every closed point of `|A|` is a rational point.
+* `FourierMukai.Examples.isInvertible_and_isTrivial_poincareSheaf`: `𝒫` is invertible and
+  normalized.
+* `FourierMukai.Examples.isRegularSpace_of_isAbelianVariety`: `A` is regular.
+* `FourierMukai.Examples.perf_pointSheaf_and_supp_eq`: `𝒪_a` is perfect with support `{a}`.
+* `FourierMukai.Examples.nonempty_transformOver_pointSheaf_iso`: the transform of `𝒪_a`.
+* `FourierMukai.Examples.supp_transformOver_pointSheaf`: its support is `|A|`.
+* `FourierMukai.Examples.localRingDepth_eq_one`: closed points have depth one.
+* `FourierMukai.Examples.infinite_supp_transformOver_pointSheaf`: the support of the transform
+  contains infinitely many closed points.
+
+## References
+
+* [Lan26k, Example 5.3]
+
+## Tags
+
+elliptic curve, Poincaré bundle, skyscraper sheaf, support, depth
+-/
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits MonoidalCategory CartesianMonoidalCategory
+  AlgebraicGeometry AlgebraicGeometry.Space
+open FourierMukai.AlgebraicSpace FourierMukai.Examples.Elliptic FourierMukai.IntegralTransform
+open scoped CategoryTheory.MonObj
+
+namespace FourierMukai.Examples
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [local instance] BigFppfSite.hasPullbacks_schemes pointTopology
+  Space.preservesLimitsOfShape_walkingCospan_toScheme
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} (hS : B.Contains S) {k : Type u} [Field k]
+  (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S) (A : Over (Spec (.of k)))
+
+/-! ### Rational points -/
+
+section Points
+
+variable [LocallyOfFiniteType A.hom] [QuasiCompact A.hom] {A} (a : 𝟙_ (Over (Spec (.of k))) ⟶ A)
+
+theorem pointSpaceHom_comp_structure :
+    pointSpaceHom hS hk σ a ≫ schemeSpaceMap (overHom hS hk σ A) = 𝟙 _ := by
+  rw [← schemeSpaceMap_comp, ← schemeSpaceMap_id]
+  congr 1
+  refine (BigFppfOver.toScheme B S hS).map_injective ?_
+  rw [Functor.map_comp, CategoryTheory.Functor.map_id]
+  exact Over.w a
+
+/-- The morphism of algebraic spaces of a rational point has the image `{a}`. -/
+theorem range_pointsMap_pointSpaceHom :
+    Set.range (pointsMap B S hS _ (pointSpaceHom hS hk σ a).hom) = {spacePoint hS hk σ a} := by
+  have key (x) : pointsMap B S hS _ (pointSpaceHom hS hk σ a).hom x = spacePoint hS hk σ a := by
+    refine (pointsEquivScheme B S hS (overObject hS hk σ A)).injective ?_
+    refine (pointsToScheme_pointsMap B S hS (pointSiteHom hS hk σ a) x).trans ?_
+    rw [spacePoint, Equiv.apply_symm_apply]
+    exact congrArg a.left (Subsingleton.elim (α := PrimeSpectrum k) _ _)
+  refine Set.eq_singleton_iff_unique_mem.2 ⟨?_, ?_⟩
+  · exact ⟨(pointsEquivScheme B S hS (AlgebraicSpace.fieldObject hS hk σ)).symm
+    (IsLocalRing.closedPoint k),
+      key _⟩
+  · rintro _ ⟨x, rfl⟩
+    exact key x
+
+/-- Over an algebraically closed field every closed point of `|A|` is a rational point. -/
+theorem exists_spacePoint_eq [IsAlgClosed k] {p : Pts (schemeSpace (overObject hS hk σ A))}
+    (hp : IsClosedPt p) : ∃ a : 𝟙_ (Over (Spec (.of k))) ⟶ A, spacePoint hS hk σ a = p := by
+  let e := pointsEquivScheme B S hS (overObject hS hk σ A)
+  have hx : IsClosed ({e p} : Set A.left) := by
+    have := hp.preimage (continuous_pointsEquivScheme_symm (overObject hS hk σ A))
+    exact (Set.ext fun x ↦ e.symm_apply_eq : e.symm ⁻¹' {p} = {e p}) ▸ this
+  refine ⟨Over.homMk (pointOfClosedPoint A.hom (e p) hx) (pointOfClosedPoint_comp _ _ _), ?_⟩
+  exact (congrArg e.symm (pointOfClosedPoint_apply A.hom (e p) hx _)).trans (e.symm_apply_apply p)
+
+variable [IsSeparated A.hom]
+
+omit [LocallyOfFiniteType A.hom] [QuasiCompact A.hom] in
+/-- A rational point of a separated scheme is a closed immersion. -/
+theorem isClosedImmersion_point_left : AlgebraicGeometry.IsClosedImmersion a.left := by
+  have : AlgebraicGeometry.IsClosedImmersion (a.left ≫ A.hom) := by
+    rw [Over.w]
+    exact inferInstanceAs (AlgebraicGeometry.IsClosedImmersion (𝟙 (Spec (.of k))))
+  exact IsClosedImmersion.of_comp _ A.hom
+
+/-- A rational point of a separated scheme is a closed immersion of algebraic spaces. -/
+theorem isClosedImmersion_pointSpaceHom :
+    Space.IsClosedImmersion B S hS (pointSpaceHom hS hk σ a).hom :=
+  (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS
+    (@AlgebraicGeometry.IsClosedImmersion.{u}) _).2 (isClosedImmersion_point_left a)
+
+/-- The point of `|A|` of a rational point of a separated scheme is closed. -/
+theorem isClosedPt_spacePoint : IsClosedPt (spacePoint hS hk σ a) := by
+  have := isClosedImmersion_point_left a
+  have hc : IsClosed ({IsLocalRing.closedPoint k} : Set (PrimeSpectrum k)) := isClosed_discrete _
+  have h := isClosedMap_pointsEquivScheme_symm (overObject hS hk σ A) _
+    (a.left.isClosedEmbedding.isClosedMap _ hc)
+  have hi : (pointsEquivScheme B S hS (overObject hS hk σ A)).symm ''
+      (a.left '' {IsLocalRing.closedPoint k}) = {spacePoint hS hk σ a} :=
+    (congrArg _ Set.image_singleton).trans Set.image_singleton
+  exact hi.subst (motive := fun Z ↦ IsClosed Z) h
+
+end Points
+
+/-! ### The transform of a point -/
+
+variable [GrpObj A] [AlgebraicGeometry.IsAbelianVariety k A] (hA : topologicalKrullDim A.left = 1)
+
+include hA in
+/-- **[Lan26k, Example 5.3]** (`exm:poincare`), the bundle: the Poincaré sheaf `𝒫` on `A ×_k A` is
+invertible, trivial on `{o} × A` and on `A × {o}`, and its restriction to `{a} × A` is
+`t_a^*𝒪(o) ⊗ 𝒪(-o)`, for the translation `t_a` by a rational point `a`.
+
+Source statement: "Suppose $A$ is an elliptic curve over $k$. Identify $A$ with its dual abelian
+variety via the principal polarization given by the origin. Denote by $\mathcal{P}$ the normalized
+Poincar\'{e} bundle on $A\times_kA$."
+
+The principal polarization given by the origin sends `a` to `t_a^*𝒪(o) ⊗ 𝒪(-o)`. -/
+@[paper Lan26k "exm:poincare" "(bundle)"]
+theorem isInvertible_and_isTrivial_poincareSheaf :
+    Stacks.SheafOfModules.IsInvertible (A ⊗ A).left.presheaf (A ⊗ A).left.ringCatIsSheaf
+        (Stacks.Groupoids.poincareSheaf A) ∧
+      Stacks.SheafOfModules.IsTrivial A.left.presheaf A.left.ringCatIsSheaf
+        (Stacks.Groupoids.pullbackOver (lift (1 : A ⟶ A) (𝟙 A))
+          (Stacks.Groupoids.poincareSheaf A)) ∧
+      Stacks.SheafOfModules.IsTrivial A.left.presheaf A.left.ringCatIsSheaf
+        (Stacks.Groupoids.pullbackOver (lift (𝟙 A) (1 : A ⟶ A))
+          (Stacks.Groupoids.poincareSheaf A)) ∧
+      ∀ a : 𝟙_ (Over (Spec (.of k))) ⟶ A,
+        Nonempty (Stacks.Groupoids.pullbackOver (lift (toUnit A ≫ a) (𝟙 A))
+            (Stacks.Groupoids.poincareSheaf A) ≅
+          Stacks.SheafOfModules.schemeTensor A.left
+            (Stacks.Groupoids.pullbackOver (Stacks.Groupoids.translate a)
+              (Stacks.Divisors.invertibleSheaf' (Stacks.Groupoids.unitIdeal A)))
+            (Stacks.Divisors.negativeTwist' (Stacks.Groupoids.unitIdeal A))) :=
+  have := isCommMonObj_of_isProper_of_geometricallyIntegral A
+  have hL := Stacks.Groupoids.isInvertible_invertibleSheaf_unitIdeal A hA
+  have hN := Stacks.Groupoids.isInvertible_negativeTwist_unitIdeal A hA
+  have hLN := Stacks.Groupoids.isTrivial_invertibleSheaf_tensor_negativeTwist_unitIdeal A hA
+  ⟨Stacks.Groupoids.isInvertible_poincareSheaf A hA,
+    Stacks.Groupoids.isTrivial_pullbackOver_one_id_mumfordSheaf A _ _ hL hN hLN,
+    Stacks.Groupoids.isTrivial_pullbackOver_id_one_mumfordSheaf A _ _ hL hN hLN,
+    Stacks.Groupoids.nonempty_pullbackOver_point_mumfordSheaf_iso A _ _ hL hN⟩
+
+/-- **[Lan26k, Example 5.3]** (`exm:poincare`), regularity: an abelian variety over a field is
+regular, as an algebraic space.
+
+Source statement: "Indeed, $A$ is regular". -/
+@[paper Lan26k "exm:poincare" "(regularity)"]
+theorem isRegularSpace_of_isAbelianVariety :
+    IsRegularSpace (schemeSpace (overObject hS hk σ A)) :=
+  have := smooth_of_isAbelianVariety k A
+  hasEtaleLocalProperty_of_representable B S hS _ (fun T : Scheme.{u} ↦ IsRegular T)
+    (overObject hS hk σ A) (Iso.refl _) (isRegular_of_smooth_over_field A.hom)
+
+variable {A} (a : 𝟙_ (Over (Spec (.of k))) ⟶ A)
+
+/-- **[Lan26k, Example 5.3]** (`exm:poincare`), the sheaf of a point: for a closed point `a` of an
+elliptic curve `A`, the sheaf `𝒪_a` is perfect and `Supp(𝒪_a) = {a}`.
+
+Source statement: "For a closed point $a\in A$, the skyscraper sheaf $\mathcal{O}_a$ is perfect.
+Indeed, $A$ is regular, and $\operatorname{Supp}(\mathcal{O}_a)=\{a\}$."
+
+Closed points are given as rational points (`exists_spacePoint_eq`, `isClosedPt_spacePoint`). The
+statement holds for an abelian variety of any dimension over any field and a rational point `a`. -/
+@[paper Lan26k "exm:poincare" "(sheaf of a point)"]
+theorem perf_pointSheaf_and_supp_eq :
+    Perf _ (pointSheaf hS hk σ a) ∧ supp _ (pointSheaf hS hk σ a) = {spacePoint hS hk σ a} := by
+  have hf : IsProperHom (schemeSpaceMap (overHom hS hk σ A)) :=
+    (Examples.Elliptic.isProper_yoneda_map_iff (overHom hS hk σ A)).2
+      (inferInstanceAs (IsProper A.hom))
+  have hN : IsNoetherianSpace B.contains_terminal (schemeSpace (overObject hS hk σ A)) :=
+    FourierMukai.AlgebraicSpace.isNoetherianSpace_of_isProperHom_fieldSpace _ hf
+  have ha := isClosedImmersion_pointSpaceHom hS hk σ a
+  have hap : IsProperHom (pointSpaceHom hS hk σ a) :=
+    (Examples.Elliptic.isProper_yoneda_map_iff (pointSiteHom hS hk σ a)).2
+      (have := isClosedImmersion_point_left a; inferInstanceAs (IsProper a.left))
+  exact ⟨Perfectness.dbCoh_le_perf_of_isRegularSpace hN.1
+      (isRegularSpace_of_isAbelianVariety hS hk σ A) _
+      (BaseChange.dbCoh_push_of_isProper B.contains_terminal _ hN hap (dbCoh_structureObj _)),
+    supp_push_structureObj_eq_singleton _ ha (range_pointsMap_pointSpaceHom hS hk σ a)⟩
+
+include hA in
+/-- **[Lan26k, Example 5.3]** (`exm:poincare`), the transform of a point: `Φ_𝒫(𝒪_a)` is the
+restriction of `𝒫` to `{a} × A ≅ A`, in degree zero, and this restriction is invertible.
+
+Source statement: "Moreover, its transform $\Phi_{\mathcal{P}}(\mathcal{O}_a)$ is the restriction of
+$\mathcal{P}$ to $\{a\}\times_kA\cong A$, which is an invertible sheaf."
+
+The restriction is the inverse image under `(a, 1) : A ⟶ A ×_k A`, the module of
+`isInvertible_and_isTrivial_poincareSheaf`. -/
+@[paper Lan26k "exm:poincare" "(transform of a point)"]
+theorem nonempty_transformOver_pointSheaf_iso [IsAlgClosed k] :
+    Nonempty ((transformOver (schemeSpaceMap (overHom hS hk σ A))
+        (schemeSpaceMap (overHom hS hk σ A)) (poincareKernel hS hk σ A)).obj
+          (pointSheaf hS hk σ a) ≅
+      representedModuleSingle (overObject hS hk σ A)
+        (Stacks.Groupoids.pullbackOver (lift (toUnit A ≫ a) (𝟙 A))
+          (Stacks.Groupoids.poincareSheaf A))) ∧
+    Stacks.SheafOfModules.IsInvertible A.left.presheaf A.left.ringCatIsSheaf
+      (Stacks.Groupoids.pullbackOver (lift (toUnit A ≫ a) (𝟙 A))
+        (Stacks.Groupoids.poincareSheaf A)) := by
+  have hP := Stacks.Groupoids.isInvertible_poincareSheaf A hA
+  have := smooth_of_isAbelianVariety k A
+  have ha := isClosedImmersion_pointSpaceHom hS hk σ a
+  have hfl : IsFlatHom (schemeSpaceMap (overHom hS hk σ A)) :=
+    isFlat_of_isGorenstein B S hS (schemeSpace _).2 (schemeSpace _).2 _
+      (isEllipticFibration_of_isAbelianVariety hS hk σ A hA B.contains_terminal).isGorenstein
+  obtain ⟨e⟩ := nonempty_transformOver_push_section_iso (schemeSpaceMap (overHom hS hk σ A))
+    (schemeSpaceMap (overHom hS hk σ A)) (pointSpaceHom hS hk σ a)
+    (pointSpaceHom_comp_structure hS hk σ a)
+    (isQuasiCompact_of_isClosedImmersion B S hS _ (schemeSpace _).2 (schemeSpace _).2 ha)
+    (isQuasiSeparated_of_isClosedImmersion B S hS ha) hfl (dqc_poincareKernel hS hk σ A hA)
+  obtain ⟨e'⟩ := nonempty_pull_squareModule_iso hS hk σ A
+    (f' := overHom hS hk σ A ≫ pointSiteHom hS hk σ a) (g' := 𝟙 _) (f := toUnit A ≫ a) (g := 𝟙 A)
+    (Functor.map_comp _ _ _) (CategoryTheory.Functor.map_id _ _)
+    ((sectionFibre_fst _ _ _ (pointSpaceHom_comp_structure hS hk σ a)).trans
+      (schemeSpaceMap_comp _ _).symm)
+    ((sectionFibre_snd _ _ _ _).trans (schemeSpaceMap_id _).symm)
+    (Stacks.Groupoids.poincareSheaf A) hP
+  exact ⟨⟨e ≪≫ e'⟩, Stacks.Groupoids.isInvertible_pullbackOver _ _ hP⟩
+
+include hA in
+/-- **[Lan26k, Example 5.3]** (`exm:poincare`), the support of the transform:
+`Supp(Φ_𝒫(𝒪_a)) = |A|`.
+
+Source statement: "In particular, $\operatorname{Supp}(\Phi_{\mathcal{P}}(\mathcal{O}_a))=|A|$." -/
+@[paper Lan26k "exm:poincare" "(support)"]
+theorem supp_transformOver_pointSheaf [IsAlgClosed k] :
+    supp _ ((transformOver (schemeSpaceMap (overHom hS hk σ A))
+      (schemeSpaceMap (overHom hS hk σ A)) (poincareKernel hS hk σ A)).obj
+        (pointSheaf hS hk σ a)) = Set.univ := by
+  obtain ⟨⟨e⟩, hL⟩ := nonempty_transformOver_pointSheaf_iso hS hk σ hA a
+  obtain ⟨N, hN, ⟨t⟩⟩ := Stacks.SheafOfModules.exists_invertible_isTrivial_tensorSheaf _ hL
+  rw [AlgebraicSpace.supp_eq_of_iso e]
+  exact supp_eq_univ_of_tensorObj_iso
+    (isEllipticFibration_of_isAbelianVariety hS hk σ A hA B.contains_terminal).isNoetherian_source
+    ((representedModuleSingleTensorIso (overObject hS hk σ A) _ N hN).symm ≪≫
+      representedModuleSingleMapIso (overObject hS hk σ A) t ≪≫
+      representedModuleSingleUnitIso (overObject hS hk σ A))
+
+/-! ### Closed points -/
+
+include hA in
+/-- **[Lan26k, Example 5.3]** (`exm:poincare`), the depth: every closed point of an elliptic curve
+has depth one.
+
+Source statement: "Here every closed point of $A$ has depth $1$". -/
+@[paper Lan26k "exm:poincare" "(depth)"]
+theorem localRingDepth_eq_one {p : Pts (schemeSpace (overObject hS hk σ A))} (hp : IsClosedPt p) :
+    AlgebraicGeometry.Space.localRingDepth B S hS p = 1 := by
+  let U := overObject hS hk σ A
+  let e := pointsEquivScheme B S hS U
+  have := isCurve_of_isAbelianVariety A hA
+  have := smooth_of_isAbelianVariety k A
+  have hx : IsClosed ({e p} : Set A.left) :=
+    (Set.ext fun x ↦ e.symm_apply_eq : e.symm ⁻¹' {p} = {e p}) ▸
+      hp.preimage (continuous_pointsEquivScheme_symm U)
+  have hR : IsDiscreteValuationRing (A.left.presheaf.stalk (e p)) :=
+    IsCurve.isDiscreteValuationRing_stalk_of_isClosed k A.hom hx
+  have ha : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)))
+        (yoneda.map (𝟙 U)) :=
+    (presheaf_yoneda_map_iff B S hS inferInstance (𝟙 U)).2 (by
+      rw [CategoryTheory.Functor.map_id]
+      infer_instance)
+  have hu : ChartPoint B S hS U (yoneda.map (𝟙 U)) (e p) p := by
+    have h := chartPoint_pointsToScheme B S hS U (yoneda.map (𝟙 U)) p
+    have hid : pointsMap B S hS (yoneda.obj U) (yoneda.map (𝟙 U)) p = p := by
+      rw [CategoryTheory.Functor.map_id]
+      exact Quot.inductionOn p fun _ ↦ rfl
+    rwa [hid] at h
+  have hN := (isEllipticFibration_of_isAbelianVariety hS hk σ A hA
+    B.contains_terminal).isNoetherian_source
+  rw [localRingDepth_eq_of_chartPoint (schemeSpace U).2 hN.2.2 ha hu]
+  have h := IsRegularLocalRing.depth_eq_ringKrullDim (A.left.presheaf.stalk (e p))
+  rw [IsDiscreteValuationRing.ringKrullDim_eq_one] at h
+  exact_mod_cast h
+
+include hA in
+/-- **[Lan26k, Example 5.3]** (`exm:poincare`), the conclusion: the support of the transform of the
+perfect complex `𝒪_a`, whose support is the closed point `a`, contains infinitely many closed
+points.
+
+Source statement: "Thus, the support appearing in Theorem 5.2 need not be finite." -/
+@[paper Lan26k "exm:poincare" "(infinite support)"]
+theorem infinite_supp_transformOver_pointSheaf [IsAlgClosed k] :
+    {p | IsClosedPt p ∧ p ∈ supp _ ((transformOver (schemeSpaceMap (overHom hS hk σ A))
+      (schemeSpaceMap (overHom hS hk σ A)) (poincareKernel hS hk σ A)).obj
+        (pointSheaf hS hk σ a))}.Infinite := by
+  have := isCurve_of_isAbelianVariety A hA
+  rw [supp_transformOver_pointSheaf hS hk σ hA a]
+  refine ((Stacks.EtaleCohomology.infinite_closedPoints_of_isCurve A.hom).image
+    (pointsEquivScheme B S hS (overObject hS hk σ A)).symm.injective.injOn).mono ?_
+  rintro _ ⟨x, hx, rfl⟩
+  refine ⟨?_, Set.mem_univ _⟩
+  have h := isClosedMap_pointsEquivScheme_symm (overObject hS hk σ A) {x} hx
+  rwa [Set.image_singleton] at h
+
+end FourierMukai.Examples

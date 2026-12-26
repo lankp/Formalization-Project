@@ -3,6 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulesLinearOver.Defs
 import StacksFrontier.AlgebraicGeometry.Spaces.ProperExtFinite
 import StacksFrontier.AlgebraicGeometry.Spaces.ProperSupportHomFinite
 
@@ -11,12 +12,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.ProperSupportHomFinite
 
 Let `P` be a scheme over `Spec k`, for a commutative ring `k`, and `h : X ⟶ P` a morphism from an
 algebraic space. Then `k` acts on the `𝒪_X`-modules by multiplication by the functions pulled back
-from `Spec k`.
-
-## Main definitions
-
-* `AlgebraicGeometry.Space.scalarsOver`: the ring homomorphism `k →+* Γ(X, 𝒪_X)`.
-* `AlgebraicGeometry.Space.modulesLinearOver`: the `k`-linear structure on the `𝒪_X`-modules.
+from `Spec k`: `AlgebraicGeometry.Space.scalarsOver` and `AlgebraicGeometry.Space.modulesLinearOver`
+in `FourierMukai/ForStacks/AlgebraicGeometry/Spaces/ModulesLinearOver/Defs.lean`.
 
 ## Main results
 
@@ -41,13 +38,6 @@ section Scalars
 variable (k : Type u) [CommRing k] {P : BigFppfOver B S hS}
   (p : (BigFppfOver.toScheme B S hS).obj P ⟶ Spec (.of k)) {X : AlgebraicSpaces B S hS}
 
-/-- The ring homomorphism `k →+* Γ(X, 𝒪_X)` of a morphism `h : X ⟶ P` to a scheme `P` over
-`Spec k`. -/
-def scalarsOver (h : X ⟶ schemeSpace P) :
-    k →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) :=
-  (objectRingHom P h).comp ((Scheme.ΓSpecIso (.of k)).inv ≫ p.appTop).hom
-
 /-- On an étale chart `V` of `X` the function of a scalar `r` is the pullback of `r` along
 `V ⟶ X ⟶ P ⟶ Spec k`. -/
 theorem scalarsOver_apply (h : X ⟶ schemeSpace P) (r : k) (V : SmallEtale B S hS X.1) :
@@ -55,14 +45,6 @@ theorem scalarsOver_apply (h : X ⟶ schemeSpace P) (r : k) (V : SmallEtale B S 
       ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (V.1.hom ≫ h.hom))).appTop.hom
         (((Scheme.ΓSpecIso (.of k)).inv ≫ p.appTop).hom r) :=
   pullbackToGlobalFunctions_apply_chart B S hS X P h V _
-
-/-- The `k`-linear structure on the `𝒪_X`-modules of an algebraic space `X` with a morphism
-`h : X ⟶ P` to a scheme `P` over `Spec k`: a scalar acts by multiplication by the function it
-pulls back to. -/
-@[instance_reducible]
-def modulesLinearOver (h : X ⟶ schemeSpace P) :
-    Linear k (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :=
-  Stacks.SheafOfModules.linearOver _ (scalarsOver k p h)
 
 end Scalars
 

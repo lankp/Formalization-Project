@@ -1,0 +1,31 @@
+{
+  "challenge_module": "Preprints.Full.GL26b",
+  "solution_module": "FourierMukaiTest.Comparator.Full.GL26b",
+  "theorem_names": [
+    "GL26b.thm_smoothness",
+    "GL26b.thm_gorensteinness",
+    "GL26b.ex_nonperfect_kernels_are_needed_geometrically_regular",
+    "GL26b.ex_nonperfect_kernels_are_needed_identity_functor",
+    "GL26b.ex_nonperfect_kernels_are_needed_not_perfect",
+    "GL26b.ex_nonperfect_kernels_are_needed_plane_cubic",
+    "GL26b.ex_regular_ring",
+    "GL26b.lem_invertible_via_etale_presentation",
+    "GL26b.lem_upper_shriek_equals_pullback_for_etale",
+    "GL26b.lem_pullback_dualizing_complex",
+    "GL26b.lem_Gorenstein_morphism_iff_invertible",
+    "GL26b.lem_Gorenstein_iff_serre_functor_relative",
+    "GL26b.lem_Gorenstein_alt_proof1_push",
+    "GL26b.lem_Gorenstein_alt_proof1_dual",
+    "GL26b.lem_Gorenstein_alt_proof2",
+    "GL26b.lem_regular_iff_perfect_is_dbcoh",
+    "GL26b.lem_perf_by_fibers_of_morphism",
+    "GL26b.prop_smoothness",
+    "GL26b.lem_obstruction_to_singular_equivalence",
+    "GL26b.prop_kernel_smoothness"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

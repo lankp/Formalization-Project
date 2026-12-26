@@ -1,7 +1,9 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import FourierMukai.IntegralTransform.Transport
 import FourierMukai.Openness.IsoTransport
 import FourierMukai.Statements.Notions
 import FourierMukai.BaseChange.Properness.PreservesPerfect
@@ -29,18 +31,24 @@ kernel `L((s ≫ t)')^*K`.
   `fFOrEquivOn_dqc_fibreTransform_comp_iff`, `fFOrEquivOn_dbCoh_fibreTransform_comp_iff`: for
   `D_qc` and for `D^b_coh`.
 * `isRelativelyPerfect_pull_of_isoSquare`: relative perfectness is invariant under isomorphisms
-  of morphisms; `isRelPerfOverFst_baseChangeKernel_comp`, `isRelPerfOverSnd_baseChangeKernel_comp`:
-  if `L((s ≫ t)')^*K` is relatively perfect over a factor of the cube of the composite, then
-  `L(s')^*L(t')^*K` is relatively perfect over the corresponding factor of the iterated cube.
+  of morphisms; `isRelPerfOverFst_baseChangeKernel_comp_iff`,
+  `isRelPerfOverSnd_baseChangeKernel_comp_iff`: `L(s')^*L(t')^*K` is relatively perfect over a
+  factor of the iterated cube iff `L((s ≫ t)')^*K` is so over the corresponding factor of the cube
+  of the composite.
+* `baseChangeKernelSymmIso`, `fibreTransformSymmIso`: base change commutes with the symmetry
+  `Y₂ ×_{S'} Y₁ ≅ Y₁ ×_{S'} Y₂`, on kernels and on integral transforms.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Openness
+namespace FourierMukai.Openness
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.CategoricalPreliminaries FourierMukai.IntegralTransform
+  FourierMukai.RelativelyPerfect
 
 universe u
 
@@ -81,8 +89,9 @@ theorem cubeMap_comp :
 
 /-- `L(s')^*L(t')^*K ≅ Lψ^*L((s ≫ t)')^*K`, `ψ = cubeIso` (Stacks 0D6D). -/
 def baseChangeKernelCompIso (K : D B S hS (pullback f₁ f₂)) :
-    baseChangeKernel (pullback.snd f₁ t) (pullback.snd f₂ t) s (baseChangeKernel f₁ f₂ t K) ≅
-      (pull (cubeIso f₁ f₂ t s).hom).obj (baseChangeKernel f₁ f₂ (s ≫ t) K) :=
+    IntegralTransform.baseChangeKernel (pullback.snd f₁ t) (pullback.snd f₂ t) s
+      (IntegralTransform.baseChangeKernel f₁ f₂ t K) ≅
+      (pull (cubeIso f₁ f₂ t s).hom).obj (IntegralTransform.baseChangeKernel f₁ f₂ (s ≫ t) K) :=
   ((BaseChange.pullComp B S hS _ _).app K).symm ≪≫
     eqToIso (by rw [cubeMap_comp]) ≪≫ (BaseChange.pullComp B S hS _ _).app K
 
@@ -97,8 +106,9 @@ theorem fFOrEquivOn_fibreTransform_comp_iff (equiv : Bool)
       P X ((pull e.hom).obj E))
     (K : D B S hS (pullback f₁ f₂)) :
     FFOrEquivOn equiv (P _) (P _)
-        (fibreTransform (pullback.snd f₁ t) (pullback.snd f₂ t) s (baseChangeKernel f₁ f₂ t K)) ↔
-      FFOrEquivOn equiv (P _) (P _) (fibreTransform f₁ f₂ (s ≫ t) K) :=
+        (IntegralTransform.fibreTransform (pullback.snd f₁ t) (pullback.snd f₂ t) s
+          (IntegralTransform.baseChangeKernel f₁ f₂ t K)) ↔
+      FFOrEquivOn equiv (P _) (P _) (IntegralTransform.fibreTransform f₁ f₂ (s ≫ t) K) :=
   fFOrEquivOn_spanTransform_iff equiv P hPiso hP _ _ _ _ _ _
     (pullbackLeftPullbackSndIso f₁ t s) (pullbackLeftPullbackSndIso f₂ t s) (cubeIso f₁ f₂ t s)
     (cubeIso_hom_fst f₁ f₂ t s).symm (cubeIso_hom_snd f₁ f₂ t s).symm
@@ -108,10 +118,11 @@ theorem fFOrEquivOn_fibreTransform_comp_iff (equiv : Bool)
 theorem fFOrEquivOn_dqc_fibreTransform_comp_iff (equiv : Bool)
     (K : D B S hS (pullback f₁ f₂)) :
     FFOrEquivOn equiv (Dqc _) (Dqc _)
-        (fibreTransform (pullback.snd f₁ t) (pullback.snd f₂ t) s (baseChangeKernel f₁ f₂ t K)) ↔
-      FFOrEquivOn equiv (Dqc _) (Dqc _) (fibreTransform f₁ f₂ (s ≫ t) K) :=
+        (IntegralTransform.fibreTransform (pullback.snd f₁ t) (pullback.snd f₂ t) s
+          (IntegralTransform.baseChangeKernel f₁ f₂ t K)) ↔
+      FFOrEquivOn equiv (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ (s ≫ t) K) :=
   fFOrEquivOn_fibreTransform_comp_iff f₁ f₂ t s equiv (fun X => Dqc X)
-    (fun X => Supported.isClosedUnderIsomorphisms_qcohDerived X)
+    (fun X => AlgebraicSpace.isClosedUnderIsomorphisms_dqc X)
     (fun e E hE => AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S
       hS e.hom E hE) K
 
@@ -121,8 +132,9 @@ theorem fFOrEquivOn_dbCoh_fibreTransform_comp_iff
     (equiv : Bool)
     (K : D B S hS (pullback f₁ f₂)) :
     FFOrEquivOn equiv (DbCoh _) (DbCoh _)
-        (fibreTransform (pullback.snd f₁ t) (pullback.snd f₂ t) s (baseChangeKernel f₁ f₂ t K)) ↔
-      FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ (s ≫ t) K) :=
+        (IntegralTransform.fibreTransform (pullback.snd f₁ t) (pullback.snd f₂ t) s
+          (IntegralTransform.baseChangeKernel f₁ f₂ t K)) ↔
+      FFOrEquivOn equiv (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ (s ≫ t) K) :=
   fFOrEquivOn_fibreTransform_comp_iff f₁ f₂ t s equiv (fun X => DbCoh X)
     (fun _ => ⟨fun e h =>
       ⟨Perfectness.dbqc_of_iso e h.1, isPseudoCoherent_of_iso e h.2⟩⟩)
@@ -132,8 +144,8 @@ theorem fFOrEquivOn_dbCoh_fibreTransform_comp_iff
 theorem fFOrEquivOn_fibreTransform_congr {t t' : T ⟶ S'} (h : t = t') (equiv : Bool)
     (P : ∀ X : AlgebraicSpaces B S hS, ObjectProperty (D B S hS X))
     (K : D B S hS (pullback f₁ f₂)) :
-    FFOrEquivOn equiv (P _) (P _) (fibreTransform f₁ f₂ t K) ↔
-      FFOrEquivOn equiv (P _) (P _) (fibreTransform f₁ f₂ t' K) := by
+    FFOrEquivOn equiv (P _) (P _) (IntegralTransform.fibreTransform f₁ f₂ t K) ↔
+      FFOrEquivOn equiv (P _) (P _) (IntegralTransform.fibreTransform f₁ f₂ t' K) := by
   subst h
   rfl
 
@@ -143,12 +155,14 @@ theorem fFOrEquivOn_fibreTransform_congr {t t' : T ⟶ S'} (h : t = t') (equiv :
 through its value. -/
 theorem isRelPerfOver_baseChangeKernel_congr {t t' : T ⟶ S'} (h : t = t')
     (K : D B S hS (pullback f₁ f₂)) :
-    (IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) ↔
+    (IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
+      (IntegralTransform.baseChangeKernel f₁ f₂ t K) ↔
         IsRelPerfOverFst (pullback.snd f₁ t') (pullback.snd f₂ t')
-          (baseChangeKernel f₁ f₂ t' K)) ∧
-      (IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) ↔
+          (IntegralTransform.baseChangeKernel f₁ f₂ t' K)) ∧
+      (IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
+        (IntegralTransform.baseChangeKernel f₁ f₂ t K) ↔
         IsRelPerfOverSnd (pullback.snd f₁ t') (pullback.snd f₂ t')
-          (baseChangeKernel f₁ f₂ t' K)) := by
+          (IntegralTransform.baseChangeKernel f₁ f₂ t' K)) := by
   subst h
   exact ⟨Iff.rfl, Iff.rfl⟩
 
@@ -160,38 +174,87 @@ section RelativelyPerfect
 square of `ψ⁻¹` and `φ⁻¹`). -/
 theorem isRelativelyPerfect_pull_of_isoSquare {Y X Y' X' : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (f' : Y' ⟶ X') (ψ : Y' ≅ Y) (φ : X' ≅ X) (w : f' ≫ φ.hom = ψ.hom ≫ f) {E : D B S hS Y}
-    (h : IsRelativelyPerfect f E) : IsRelativelyPerfect f' ((pull ψ.hom).obj E) := by
-  refine RelPerfect.isRelativelyPerfect_of_pull f' φ.inv ψ.inv f ?_
+    (h : RelativelyPerfect.IsRelativelyPerfect f E) : RelativelyPerfect.IsRelativelyPerfect f'
+      ((pull ψ.hom).obj E) := by
+  refine RelativelyPerfect.isRelativelyPerfect_of_pull f' φ.inv ψ.inv f ?_
     (isFlatHom_of_iso φ.symm) (isFlatHom_of_iso ψ.symm) (isSurjective_of_iso ψ.symm)
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS ψ.hom E
-      h.1) (RelPerfect.isRelativelyPerfect_of_iso (pullInvPullIso ψ E).symm h)
+      h.1) (RelativelyPerfect.isRelativelyPerfect_of_iso (pullInvPullIso ψ E).symm h)
   rw [Iso.inv_comp_eq, ← Category.assoc, ← w, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
-/-- **Iterated base change and relative perfectness over `Y₁`**: if `L((s ≫ t)')^*K` is
-relatively perfect over `Y₁ ×_{S'} U`, then `L(s')^*L(t')^*K` is relatively perfect over
-`(Y₁ ×_{S'} T) ×_T U`. -/
-theorem isRelPerfOverFst_baseChangeKernel_comp {K : D B S hS (pullback f₁ f₂)}
-    (h : IsRelPerfOverFst (pullback.snd f₁ (s ≫ t)) (pullback.snd f₂ (s ≫ t))
-      (baseChangeKernel f₁ f₂ (s ≫ t) K)) :
+/-- **Iterated base change and relative perfectness over `Y₁`**: `L(s')^*L(t')^*K` is relatively
+perfect over `(Y₁ ×_{S'} T) ×_T U` iff `L((s ≫ t)')^*K` is relatively perfect over
+`Y₁ ×_{S'} U`. -/
+theorem isRelPerfOverFst_baseChangeKernel_comp_iff {K : D B S hS (pullback f₁ f₂)} :
     IsRelPerfOverFst (pullback.snd (pullback.snd f₁ t) s) (pullback.snd (pullback.snd f₂ t) s)
-      (baseChangeKernel (pullback.snd f₁ t) (pullback.snd f₂ t) s
-        (baseChangeKernel f₁ f₂ t K)) :=
-  RelPerfect.isRelativelyPerfect_of_iso (baseChangeKernelCompIso f₁ f₂ t s K).symm
-    (isRelativelyPerfect_pull_of_isoSquare _ _ (cubeIso f₁ f₂ t s)
-      (pullbackLeftPullbackSndIso f₁ t s) (cubeIso_hom_fst f₁ f₂ t s).symm h)
+        (IntegralTransform.baseChangeKernel (pullback.snd f₁ t) (pullback.snd f₂ t) s
+          (IntegralTransform.baseChangeKernel f₁ f₂ t K)) ↔
+      IsRelPerfOverFst (pullback.snd f₁ (s ≫ t)) (pullback.snd f₂ (s ≫ t))
+        (IntegralTransform.baseChangeKernel f₁ f₂ (s ≫ t) K) := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · exact RelativelyPerfect.isRelativelyPerfect_of_iso
+      ((pull (cubeIso f₁ f₂ t s).inv).mapIso (baseChangeKernelCompIso f₁ f₂ t s K) ≪≫
+        pullInvPullIso (cubeIso f₁ f₂ t s) _)
+      (isRelativelyPerfect_pull_of_isoSquare _ _ (cubeIso f₁ f₂ t s).symm
+        (pullbackLeftPullbackSndIso f₁ t s).symm
+        ((Iso.eq_inv_comp _).2 (by
+          rw [Iso.symm_hom, cubeIso_hom_fst_assoc, Iso.hom_inv_id, Category.comp_id])) h)
+  · exact RelativelyPerfect.isRelativelyPerfect_of_iso (baseChangeKernelCompIso f₁ f₂ t s K).symm
+      (isRelativelyPerfect_pull_of_isoSquare _ _ (cubeIso f₁ f₂ t s)
+        (pullbackLeftPullbackSndIso f₁ t s) (cubeIso_hom_fst f₁ f₂ t s).symm h)
 
-/-- **Iterated base change and relative perfectness over `Y₂`**; as
-`isRelPerfOverFst_baseChangeKernel_comp`. -/
-theorem isRelPerfOverSnd_baseChangeKernel_comp {K : D B S hS (pullback f₁ f₂)}
-    (h : IsRelPerfOverSnd (pullback.snd f₁ (s ≫ t)) (pullback.snd f₂ (s ≫ t))
-      (baseChangeKernel f₁ f₂ (s ≫ t) K)) :
+/-- **Iterated base change and relative perfectness over `Y₂`**: `L(s')^*L(t')^*K` is relatively
+perfect over `(Y₂ ×_{S'} T) ×_T U` iff `L((s ≫ t)')^*K` is relatively perfect over
+`Y₂ ×_{S'} U`. -/
+theorem isRelPerfOverSnd_baseChangeKernel_comp_iff {K : D B S hS (pullback f₁ f₂)} :
     IsRelPerfOverSnd (pullback.snd (pullback.snd f₁ t) s) (pullback.snd (pullback.snd f₂ t) s)
-      (baseChangeKernel (pullback.snd f₁ t) (pullback.snd f₂ t) s
-        (baseChangeKernel f₁ f₂ t K)) :=
-  RelPerfect.isRelativelyPerfect_of_iso (baseChangeKernelCompIso f₁ f₂ t s K).symm
-    (isRelativelyPerfect_pull_of_isoSquare _ _ (cubeIso f₁ f₂ t s)
-      (pullbackLeftPullbackSndIso f₂ t s) (cubeIso_hom_snd f₁ f₂ t s).symm h)
+        (IntegralTransform.baseChangeKernel (pullback.snd f₁ t) (pullback.snd f₂ t) s
+          (IntegralTransform.baseChangeKernel f₁ f₂ t K)) ↔
+      IsRelPerfOverSnd (pullback.snd f₁ (s ≫ t)) (pullback.snd f₂ (s ≫ t))
+        (IntegralTransform.baseChangeKernel f₁ f₂ (s ≫ t) K) := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · exact RelativelyPerfect.isRelativelyPerfect_of_iso
+      ((pull (cubeIso f₁ f₂ t s).inv).mapIso (baseChangeKernelCompIso f₁ f₂ t s K) ≪≫
+        pullInvPullIso (cubeIso f₁ f₂ t s) _)
+      (isRelativelyPerfect_pull_of_isoSquare _ _ (cubeIso f₁ f₂ t s).symm
+        (pullbackLeftPullbackSndIso f₂ t s).symm
+        ((Iso.eq_inv_comp _).2 (by
+          rw [Iso.symm_hom, cubeIso_hom_snd_assoc, Iso.hom_inv_id, Category.comp_id])) h)
+  · exact RelativelyPerfect.isRelativelyPerfect_of_iso (baseChangeKernelCompIso f₁ f₂ t s K).symm
+      (isRelativelyPerfect_pull_of_isoSquare _ _ (cubeIso f₁ f₂ t s)
+        (pullbackLeftPullbackSndIso f₂ t s) (cubeIso_hom_snd f₁ f₂ t s).symm h)
 
 end RelativelyPerfect
 
-end RelativeFM.Spaces.Openness
+/-! ### The symmetry of the fibre product -/
+
+/-- The cube maps of `(f₁, f₂)` and of `(f₂, f₁)` commute with the symmetries of the fibre
+products. -/
+theorem cubeMap_comp_pullbackSymmetry_hom :
+    cubeMap f₂ f₁ t ≫ (pullbackSymmetry f₂ f₁).hom =
+      (pullbackSymmetry (pullback.snd f₂ t) (pullback.snd f₁ t)).hom ≫ cubeMap f₁ f₂ t := by
+  apply pullback.hom_ext <;> simp [cubeMap]
+
+/-- `L(t')^*σ^*K ≅ σ_T^*L(t')^*K` for the symmetries `σ : Y₂ ×_{S'} Y₁ ≅ Y₁ ×_{S'} Y₂` and
+`σ_T : (Y₂ ×_{S'} T) ×_T (Y₁ ×_{S'} T) ≅ (Y₁ ×_{S'} T) ×_T (Y₂ ×_{S'} T)` (Stacks 0D6D). -/
+def baseChangeKernelSymmIso (K : D B S hS (pullback f₁ f₂)) :
+    IntegralTransform.baseChangeKernel f₂ f₁ t ((pull (pullbackSymmetry f₂ f₁).hom).obj K) ≅
+      (pull (pullbackSymmetry (pullback.snd f₂ t) (pullback.snd f₁ t)).hom).obj
+        (IntegralTransform.baseChangeKernel f₁ f₂ t K) :=
+  ((BaseChange.pullComp B S hS _ _).app K).symm ≪≫
+    eqToIso (by rw [cubeMap_comp_pullbackSymmetry_hom]) ≪≫ (BaseChange.pullComp B S hS _ _).app K
+
+/-- **The base change of the symmetric transform**: the fibre transform from `Y₂` to `Y₁` with
+kernel `σ^*K` is `Rq₁_*(Lq₂^*(-) ⊗^L L(t')^*K)`, with `q_i` the projections of
+`(Y₁ ×_{S'} T) ×_T (Y₂ ×_{S'} T)` (`spanTransformIsoTransformOverSymm`). -/
+def fibreTransformSymmIso (K : D B S hS (pullback f₁ f₂)) :
+    IntegralTransform.fibreTransform f₂ f₁ t ((pull (pullbackSymmetry f₂ f₁).hom).obj K) ≅
+      spanTransform (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t))
+        (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
+          (IntegralTransform.baseChangeKernel f₁ f₂ t K) :=
+  Functor.isoWhiskerLeft (pull _) (Functor.isoWhiskerRight
+      ((tensor _).flip.mapIso (baseChangeKernelSymmIso f₁ f₂ t K)) (push _)) ≪≫
+    spanTransformIsoTransformOverSymm (pullback.snd f₁ t) (pullback.snd f₂ t)
+      (IntegralTransform.baseChangeKernel f₁ f₂ t K)
+
+end FourierMukai.Openness

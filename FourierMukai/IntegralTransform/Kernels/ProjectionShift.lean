@@ -1,0 +1,115 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.IntegralTransform.Kernels.Induced
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaSnd
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackTensorFlipCommShift
+import StacksFrontier.CategoryTheory.Sites.Cohomology.Monoidal.CanonicalRightUnitorCommShift
+
+/-!
+# The projection formula and the shift
+
+For a morphism `f : X ⟶ Y` of algebraic spaces and `E` in `D(𝒪_X)`, the projection map
+`A ⊗^𝐋 Rf_*E ⟶ Rf_*(Lf^*A ⊗^𝐋 E)` is a transformation between functors of `A` that commute with the
+shifts. It is shown here that the map itself commutes with the shifts.
+
+## Main definitions
+
+* `FourierMukai.IntegralTransform.pullTensorFlipIso`: `Lf^*(A ⊗^𝐋 L) ≅ Lf^*A ⊗^𝐋 Lf^*L`, natural in
+  `A`.
+* `FourierMukai.IntegralTransform.projNatLeft`: the projection map, natural in `A`.
+
+## Main results
+
+* `FourierMukai.IntegralTransform.commShift_projNatLeft`: it commutes with the shifts.
+
+## References
+
+* [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
+* [Stacks Project, Tag 08IN](https://stacks.math.columbia.edu/tag/08IN)
+-/
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open scoped CategoryTheory.Prod
+
+namespace FourierMukai.IntegralTransform
+
+open FourierMukai.AlgebraicSpace
+
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
+  (f : X ⟶ Y)
+
+/-- `Lf^*(A ⊗^𝐋 L) ≅ Lf^*A ⊗^𝐋 Lf^*L`, natural in `A` ([Stacks, Tag 07A4]). -/
+def pullTensorFlipIso (L : D B S hS Y) :
+    (tensor Y).flip.obj L ⋙ pull f ≅ pull f ⋙ (tensor X).flip.obj ((pull f).obj L) :=
+  Functor.flipObjIsoOfUncurryIso (smallEtaleDerivedPullbackTensorIso f) L
+
+/-- **`Lf^*(A ⊗^𝐋 L) ≅ Lf^*A ⊗^𝐋 Lf^*L` commutes with the shifts in `A`.** This is AxiomMath's
+`Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorFlipObjIso_commShift` on the small
+étale ringed topos. -/
+instance commShift_pullTensorFlipIso (L : D B S hS Y) :
+    NatTrans.CommShift (pullTensorFlipIso f L).hom ℤ :=
+  Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorFlipObjIso_commShift_of_eq
+    (smallEtaleRingedToposHom B S hS f) (smallEtaleDerivedTensorProduct B S hS X)
+    (smallEtaleDerivedTensorProduct B S hS Y) rfl rfl (smallEtaleDerivedPullbackTensorIso f) rfl L
+
+/-- `- ⊗^𝐋 e` commutes with the shifts, for a morphism `e` in `D(𝒪_X)`. -/
+instance commShift_tensor_flip_map {E E' : D B S hS X} (e : E ⟶ E') :
+    NatTrans.CommShift ((tensor X).flip.map e) ℤ :=
+  (smallEtaleDerivedTensorProduct B S hS X).commShift₂.commShift_flip_map e
+
+/-- **The projection map `A ⊗^𝐋 Rf_*E ⟶ Rf_*(Lf^*A ⊗^𝐋 E)`**, natural in `A` ([Stacks, Tag 08IN]):
+the unit of `Lf^* ⊣ Rf_*`, followed by `Lf^*(A ⊗^𝐋 Rf_*E) ≅ Lf^*A ⊗^𝐋 Lf^*Rf_*E` and the counit. -/
+def projNatLeft (E : D B S hS X) :
+    (tensor Y).flip.obj ((push f).obj E) ⟶ pull f ⋙ (tensor X).flip.obj E ⋙ push f :=
+  ((tensor Y).flip.obj ((push f).obj E)).rightUnitor.inv ≫
+    Functor.whiskerLeft _ (pullPushAdj f).unit ≫ (Functor.associator _ _ _).inv ≫
+      Functor.whiskerRight ((pullTensorFlipIso f ((push f).obj E)).hom ≫
+        Functor.whiskerLeft (pull f) ((tensor X).flip.map ((pullPushAdj f).counit.app E)))
+        (push f) ≫ (Functor.associator _ _ _).hom
+
+/-- **The projection map commutes with the shifts.** -/
+instance commShift_projNatLeft (E : D B S hS X) : NatTrans.CommShift (projNatLeft f E) ℤ := by
+  have := Mates.delta_adj f
+  unfold projNatLeft
+  infer_instance
+
+/-- The projection map is AxiomMath's
+`AlgebraicGeometry.Space.smallEtaleProjectionFormulaMapSnd`. -/
+theorem projNatLeft_app (E : D B S hS X) (A : D B S hS Y) :
+    (projNatLeft f E).app A = smallEtaleProjectionFormulaMapSnd f A E := by
+  have h : ((tensor X).flip.map ((pullPushAdj f).counit.app E)).app ((pull f).obj A) =
+      (Functor.uncurry.obj (tensor X)).map
+        (𝟙 ((pull f).obj A) ×ₘ (pullPushAdj f).counit.app E) := by
+    rw [Functor.uncurry_obj_map, CategoryTheory.Functor.map_id, NatTrans.id_app]
+    exact (Category.id_comp _).symm
+  have h' : smallEtaleProjectionFormulaMapSnd f A E = (pullPushAdj f).unit.app _ ≫
+      (push f).map ((smallEtaleDerivedPullbackTensorIso f).hom.app (A, (push f).obj E) ≫
+        (Functor.uncurry.obj (tensor X)).map
+          (𝟙 ((pull f).obj A) ×ₘ (pullPushAdj f).counit.app E)) :=
+    Adjunction.homEquiv_unit _ _ _ _
+  simp only [projNatLeft, NatTrans.comp_app, Functor.rightUnitor_inv_app, Functor.whiskerLeft_app,
+    Functor.associator_inv_app, Functor.associator_hom_app, Functor.whiskerRight_app]
+  rw [h', ← h]
+  exact (Category.id_comp _).trans
+    (congr_arg _ ((Category.id_comp _).trans (Category.comp_id _)))
+
+/-- **The projection formula** ([Stacks, Tag 08IN]): the projection map is invertible at objects of
+`D_qc`, for `f` quasi-compact and quasi-separated. -/
+theorem isIso_projNatLeft_app (hqc : IsQuasiCompact B S hS f.hom)
+    (hqs : IsQuasiSeparated B S hS f.hom) {E : D B S hS X} (hE : Dqc X E) {A : D B S hS Y}
+    (hA : Dqc Y A) : IsIso ((projNatLeft f E).app A) := by
+  rw [projNatLeft_app]
+  exact isIso_smallEtaleProjectionFormulaMapSnd B S hS f hqc hqs A hA E hE
+
+end FourierMukai.IntegralTransform

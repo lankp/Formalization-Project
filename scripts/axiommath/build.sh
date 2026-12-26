@@ -15,9 +15,9 @@ set -u
 dir="$1"; log="$2"; shift 2
 export PATH="$HOME/.elan/bin:$PATH"
 cd "$dir" || exit 2
-prune() { (cd StacksProject/.lake/build 2>/dev/null || cd .lake/build 2>/dev/null || exit 0
-  find ir -name '*.setup.json' -mmin +2 | while read -r f; do
-  m=${f#ir/}; m=${m%.setup.json}; [ -f "lib/lean/$m.olean" ] && rm -f "$f"; done); }
+prune() { local d f m; for d in StacksProject/.lake/build .lake/build; do [ -d "$d/ir" ] || continue
+  find "$d/ir" -name '*.setup.json' -mmin +2 | while read -r f; do
+    m=${f#"$d/ir/"}; m=${m%.setup.json}; [ -f "$d/lib/lean/$m.olean" ] && rm -f "$f"; done; done; }
 ( while true; do prune; sleep 120; done ) & pruner=$!
 echo "== start $(date -u +%FT%H:%MZ)" > "$log"
 lake build "$@" >> "$log" 2>&1

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Reflexivity.Basic
 import FourierMukai.Duality.Independence
@@ -22,39 +23,35 @@ import StacksFrontier.AlgebraicGeometry.Spaces.PointsMono
 /-!
 # Two compactifications are dominated by a third
 
-Neeman 2023, Construction 9.4, for algebraic spaces: any two Nagata compactifications
-`f = p₁ ∘ j₁ = p₂ ∘ j₂` of `f : Y ⟶ X` are dominated by a third, through morphisms of
-compactifications (`CompactificationHom`).  The third is the scheme-theoretic closure `Z̄` of
-`Y` in `X̄₁ ×_X X̄₂` (Stacks 082X): `Y ⟶ X̄₁ ×_X X̄₂` is a quasi-compact immersion (the graph
-`Y ⟶ Y ×_X X̄₂` of `j₂` is a closed immersion, Stacks 03KP, followed by a base change of `j₁`), so
-`Y ⟶ Z̄` is an open immersion with dense image (Stacks 088G); the projections `qᵢ : Z̄ ⟶ X̄ᵢ` are
-proper, and `qᵢ⁻¹(jᵢ(Y)) = Y`: the canonical map `Y ⟶ Z̄ ×_{X̄ᵢ} Y` is an open immersion with
-dense image and a section of the separated projection `Z̄ ×_{X̄ᵢ} Y ⟶ Y`, hence a surjective open
+[Nee23, Construction 9.4], for algebraic spaces: any two Nagata compactifications
+`f = p₁ ∘ j₁ = p₂ ∘ j₂` of `f : Y ⟶ X`, with `jᵢ : Y ⟶ Xᵢ`, are dominated by a third, through
+morphisms of compactifications (`CompactificationHom`).  The third is the scheme-theoretic closure
+`Z` of `Y` in `X₁ ×_X X₂` (Stacks 082X): `Y ⟶ X₁ ×_X X₂` is a quasi-compact immersion (the graph
+`Y ⟶ Y ×_X X₂` of `j₂` is a closed immersion, Stacks 03KP, followed by a base change of `j₁`), so
+`Y ⟶ Z` is an open immersion with dense image (Stacks 088G); the projections `qᵢ : Z ⟶ Xᵢ` are
+proper, and `qᵢ⁻¹(jᵢ(Y)) = Y`: the canonical map `Y ⟶ Z ×_{Xᵢ} Y` is an open immersion with dense
+image and a section of the separated projection `Z ×_{Xᵢ} Y ⟶ Y`, hence a surjective open
 immersion, hence an isomorphism.
 
 Consequently `f^!` does not depend on the compactification (`nonempty_upperShriek_iso`,
 GL26 `sec:duality_functors`).
 
-Nothing is assumed: every input is an AxiomMath theorem.
-
 ## Main results
 
 * `isPullback_of_isOpenImmersion_of_denseRange`: `q⁻¹(j(T)) = k(T)`.
-* `exists_closure_fibreProduct`: The closure of `Y` in `X̄₁ ×_X X̄₂` (Neeman 2023, Construction 9.4;
-  the space `X₁₂` of the proof of Stacks …
-* `exists_dominating_compactification`: Two compactifications are dominated by a third (Neeman 2023,
-  Construction 9.4).
+* `exists_closure_fibreProduct`: The closure of `Y` in `X₁ ×_X X₂` ([Nee23, Construction 9.4]; the
+  space `X₁₂` of the proof of Stacks 0F4B).
+* `exists_dominating_compactification`: Two compactifications are dominated by a third ([Nee23,
+  Construction 9.4]).
 * `nonempty_upperShriek_iso`: `f^!` does not depend on the compactification (GL26
-  `sec:duality_functors`; Neeman 2023, Construction 9.4).
+  `sec:duality_functors`; [Nee23, Construction 9.4]).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified.Duality
-
-open RelativeFM.Spaces RelativeFM.Spaces.Duality
+namespace FourierMukai.Duality
 
 universe u
 
@@ -122,10 +119,10 @@ theorem isPullback_of_isOpenImmersion_of_denseRange (hT : IsAlgebraicSpace B S h
 
 variable {X X₁ X₂ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
-/-- **The closure of `Y` in `X̄₁ ×_X X̄₂`** (Neeman 2023, Construction 9.4; the space `X₁₂` of the
-proof of Stacks 0F4B): for two compactifications `f = p₁ ∘ j₁ = p₂ ∘ j₂` of a quasi-compact
-`f : T ⟶ X`, there are an algebraic space `Z̄`, an open immersion `k : T ⟶ Z̄` and proper
-`qᵢ : Z̄ ⟶ X̄ᵢ` with `p₁ ∘ q₁ = p₂ ∘ q₂` and both squares `(k, 𝟙_T, qᵢ, jᵢ)` cartesian. -/
+/-- **The closure of `Y` in `X₁ ×_X X₂`** ([Nee23, Construction 9.4]; the space `X₁₂` of the proof
+of Stacks 0F4B): for two compactifications `f = p₁ ∘ j₁ = p₂ ∘ j₂` of a quasi-compact `f : T ⟶ X`,
+there are an algebraic space `Z`, an open immersion `k : T ⟶ Z` and proper `qᵢ : Z ⟶ Xᵢ` with
+`p₁ ∘ q₁ = p₂ ∘ q₂` and both squares `(k, 𝟙_T, qᵢ, jᵢ)` cartesian. -/
 theorem exists_closure_fibreProduct (hT : IsAlgebraicSpace B S hS T)
     (hX : IsAlgebraicSpace B S hS X)
     (hX₁ : IsAlgebraicSpace B S hS X₁) (hX₂ : IsAlgebraicSpace B S hS X₂) {f : T ⟶ X}
@@ -205,7 +202,7 @@ section Compactifications
 
 variable {hZ : B.Contains (⊤_ Scheme.{u})}
 
-/-- **Two compactifications are dominated by a third** (Neeman 2023, Construction 9.4): for
+/-- **Two compactifications are dominated by a third** ([Nee23, Construction 9.4]): for
 compactifications `c₁`, `c₂` of a quasi-compact `f : Y ⟶ X` of algebraic spaces there is a
 compactification `c₃` with morphisms of compactifications `c₃ ⟶ c₁` and `c₃ ⟶ c₂`. -/
 theorem exists_dominating_compactification {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
@@ -236,11 +233,10 @@ theorem exists_dominating_compactification {Y X : AlgebraicSpaces B S hS} {f : Y
   exact ⟨c₃, ⟨⟨ObjectProperty.homMk q₁, hq₁, rfl, hφ₁⟩⟩,
     ⟨⟨ObjectProperty.homMk q₂, hq₂, ObjectProperty.hom_ext _ hcomm.symm, hφ₂⟩⟩⟩
 
-/-- **`f^!` does not depend on the compactification** (GL26 `sec:duality_functors`; Neeman 2023,
-Construction 9.4): for two Nagata compactifications `c₁`, `c₂` of `f : Y ⟶ X`, `X` Noetherian and
-`Y` quasi-compact and quasi-separated, `Lj₁^* ∘ p₁^× ≅ Lj₂^* ∘ p₂^×` on all of `D_qc(X)`, through
-a compactification dominating both (`exists_dominating_compactification`,
-`upperShriekIsoOfHom`). -/
+/-- **`f^!` does not depend on the compactification** (GL26 `sec:duality_functors`; [Nee23,
+Construction 9.4]): for two Nagata compactifications `c₁`, `c₂` of `f : Y ⟶ X`, `X` Noetherian and
+`Y` quasi-compact and quasi-separated, `Lj₁^* ∘ p₁^× ≅ Lj₂^* ∘ p₂^×` on all of `D_qc(X)`, through a
+compactification dominating both (`exists_dominating_compactification`, `upperShriekIsoOfHom`). -/
 theorem nonempty_upperShriek_iso {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     (c₁ c₂ : Compactification f) (hXN : IsNoetherian B S hS hZ X.1)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) :
@@ -251,9 +247,9 @@ theorem nonempty_upperShriek_iso {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
 
 end Compactifications
 
-end RelativeFM.SpacesVerified.Duality
+end FourierMukai.Duality
 
-#print axioms RelativeFM.SpacesVerified.Duality.isPullback_of_isOpenImmersion_of_denseRange
-#print axioms RelativeFM.SpacesVerified.Duality.exists_closure_fibreProduct
-#print axioms RelativeFM.SpacesVerified.Duality.exists_dominating_compactification
-#print axioms RelativeFM.SpacesVerified.Duality.nonempty_upperShriek_iso
+#print axioms FourierMukai.Duality.isPullback_of_isOpenImmersion_of_denseRange
+#print axioms FourierMukai.Duality.exists_closure_fibreProduct
+#print axioms FourierMukai.Duality.exists_dominating_compactification
+#print axioms FourierMukai.Duality.nonempty_upperShriek_iso

@@ -6,7 +6,7 @@ Authors: Pat Lank
 import FourierMukai
 import FourierMukai.WeakApproximability.GluingNonVacuity
 import FourierMukai.WeakApproximability.SmallModel
-import FourierMukai.WeakApproximability.SumUniversePreferred
+import FourierMukai.WeakApproximability.PreferredClassTransport
 
 /-!
 # Axiom audit
@@ -15,77 +15,89 @@ Run `lean FourierMukaiTest/Audit.lean` to print the axioms of the headline decla
 None depends on `sorryAx`: the tree has no `sorry`.
 -/
 
-open RelativeFM
 
 -- Proved (no `sorryAx` expected):
-#print axioms RelativeFM.Trinatural.isIso_app_shift
-#print axioms RelativeFM.Trinatural.isIso_app_zero
-#print axioms RelativeFM.Trinatural.isIso_app_of_distinguished
-#print axioms RelativeFM.Trinatural.isoLocus_isTriangulated
-#print axioms RelativeFM.Trinatural.isoLocus_isClosedUnderIsomorphisms
--- Audit: the Type-valued `IsCompact` is uninhabited (`Prelim/CompactnessAudit.lean`):
-#print axioms RelativeFM.not_isCompact_of_hasZeroObject
+#print axioms FourierMukai.CategoricalPreliminaries.Trinatural.isIso_app_shift
+#print axioms FourierMukai.CategoricalPreliminaries.Trinatural.isIso_app_zero
+#print axioms FourierMukai.CategoricalPreliminaries.Trinatural.isIso_app_of_distinguished
+#print axioms FourierMukai.CategoricalPreliminaries.Trinatural.isoLocus_isTriangulated
+#print axioms FourierMukai.CategoricalPreliminaries.Trinatural.isoLocus_isClosedUnderIsomorphisms
+-- Audit: the Type-valued `IsCompact` is uninhabited
+-- (`FourierMukai/CategoricalPreliminaries/CompactnessRefutation.lean`):
+#print axioms FourierMukai.CategoricalPreliminaries.not_isCompact_of_hasZeroObject
 -- Non-vacuity of the additive compactness used by Lemmas 2.4 and 2.5:
-#print axioms RelativeFM.isCompactAb_zero
 -- One direction of Lemma 2.4 (`FourierMukai/CategoricalPreliminaries/CompactGeneration.lean`):
-#print axioms RelativeFM.ObjectProperty.isLocalizingGenerator_iff_localizingClosure_eq_top
-#print axioms RelativeFM.isPaperGenerator_of_isLocalizingGenerator
+#print axioms
+    FourierMukai.CategoricalPreliminaries.ObjectProperty.isLocalizingGenerator_iff_localizingClosure_eq_top
+#print axioms FourierMukai.CategoricalPreliminaries.isZeroDetecting_of_isLocalizingGenerator
 -- Neeman 1996, Theorem 5.1 (both directions), `Prelim/Neeman51.lean` (used by GL26 Lemma 5.11):
-#print axioms RelativeFM.ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero
-#print axioms RelativeFM.sumUniverse_isCompactAb_shift
-#print axioms RelativeFM.Adjunction.bijective_postcomp_sigmaComparison
-#print axioms RelativeFM.Adjunction.preservesColimitsOfShape_of_detects
-#print axioms RelativeFM.Adjunction.left_adjoint_additive_of_pretriangulated
-#print axioms RelativeFM.Adjunction.preservesColimitsOfShape_of_isCompactAb
-#print axioms RelativeFM.Adjunction.preservesColimitsOfShape_iff
-#print axioms RelativeFM.Adjunction.preservesColimitsOfShape_iff_of_singlyCompactlyGenerated
-#print axioms RelativeFM.Trinatural.id
-#print axioms RelativeFM.Trinatural.comp
-#print axioms RelativeFM.isIso_app_of_retract
-#print axioms RelativeFM.Trinatural.isoLocus_isStableUnderRetracts
-#print axioms RelativeFM.Trinatural.isIso_of_isClassicalGenerator
-#print axioms RelativeFM.isIso_app_coproduct
-#print axioms RelativeFM.Trinatural.isIso_app_coprod
-#print axioms RelativeFM.mate_eq_mateEquiv
-#print axioms RelativeFM.isIso_mate_iff
-#print axioms RelativeFM.Adjunction.twist
-#print axioms RelativeFM.Bicategorical.twist
-#print axioms RelativeFM.unitsComparisonIso_spec
-#print axioms RelativeFM.Adjunction.existsUnique_twist_eq
-#print axioms RelativeFM.representablyFullyFaithful_iff
-#print axioms RelativeFM.adjunction_isEquivalence_tfae
+#print axioms
+    FourierMukai.CategoricalPreliminaries.ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.bijective_postcomp_sigmaComparison
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.preservesColimitsOfShape_of_detects
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Adjunction.left_adjoint_additive_of_pretriangulated
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Adjunction.preservesColimitsOfShape_of_isCompactAb
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Adjunction.preservesColimitsOfShape_iff_of_isStableUnderShift
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.preservesColimitsOfShape_iff
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Adjunction.preservesColimitsOfShape_iff_of_singlyCompactlyGenerated
+#print axioms FourierMukai.CategoricalPreliminaries.Trinatural.id
+#print axioms FourierMukai.CategoricalPreliminaries.Trinatural.comp
+#print axioms FourierMukai.CategoricalPreliminaries.isIso_app_of_retract
+#print axioms FourierMukai.CategoricalPreliminaries.Trinatural.isoLocus_isStableUnderRetracts
+#print axioms FourierMukai.CategoricalPreliminaries.Trinatural.isIso_of_isClassicalGenerator
+#print axioms FourierMukai.CategoricalPreliminaries.isIso_app_coproduct
+#print axioms FourierMukai.CategoricalPreliminaries.Trinatural.isIso_app_coprod
+#print axioms FourierMukai.CategoricalPreliminaries.mate_eq_mateEquiv
+#print axioms FourierMukai.CategoricalPreliminaries.isIso_mate_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.twist
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.twist
+#print axioms FourierMukai.CategoricalPreliminaries.unitsComparisonIso_spec
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.existsUnique_twist_eq
+#print axioms FourierMukai.CategoricalPreliminaries.representablyFullyFaithful_iff
+#print axioms FourierMukai.CategoricalPreliminaries.adjunction_isEquivalence_tfae
 -- GL26 Definition 7.7 and Lemma 7.8, the double categories of adjunctions and the mate
 -- isomorphism (`Prelim/MatesDouble.lean`):
-#print axioms RelativeFM.lAdj
-#print axioms RelativeFM.rAdj
-#print axioms RelativeFM.lAdjIsoRAdj
-#print axioms RelativeFM.mateEquiv_sqHComp
-#print axioms RelativeFM.mateEquiv_id_square
-#print axioms RelativeFM.mateEquiv_sqVComp
-#print axioms RelativeFM.lAdjIsoRAdjCat
+#print axioms FourierMukai.CategoricalPreliminaries.lAdj
+#print axioms FourierMukai.CategoricalPreliminaries.rAdj
+#print axioms FourierMukai.CategoricalPreliminaries.lAdjIsoRAdj
+#print axioms FourierMukai.CategoricalPreliminaries.mateEquiv_sqHComp
+#print axioms FourierMukai.CategoricalPreliminaries.mateEquiv_id_square
+#print axioms FourierMukai.CategoricalPreliminaries.mateEquiv_sqVComp
+#print axioms FourierMukai.CategoricalPreliminaries.lAdjIsoRAdjCat
 -- GL26 §7.2, Lemmas 7.12, 7.13, 7.15, 7.17 (`Prelim/BaseChangeMates.lean`):
-#print axioms RelativeFM.BaseChangeMates.PullPushData.conjugateEquiv_lam
-#print axioms RelativeFM.BaseChangeMates.PullPushData.thetaLeftMate_eq_theta
-#print axioms RelativeFM.BaseChangeMates.PullPushData.isIso_theta_of_isIso_xi
-#print axioms RelativeFM.BaseChangeMates.PullPushData.betaLeftMate_eq_beta
-#print axioms RelativeFM.BaseChangeMates.PullPushData.rho_vert_comp_app
-#print axioms RelativeFM.BaseChangeMates.PullPushData.theta_vert_comp
-#print axioms RelativeFM.BaseChangeMates.PullPushData.xi_vert_comp
-#print axioms RelativeFM.BaseChangeMates.constPullPushData
-#print axioms RelativeFM.BaseChangeMates.constPullPushData_isIso_theta
--- GL26 Remark 7.23 (`CategoricalPreliminaries/Mates/BaseChange.lean`, `…/Mates/AdjointTriple.lean`):
-#print axioms RelativeFM.BaseChangeMates.PullPushData.tfae_conj
-#print axioms RelativeFM.BaseChangeMates.PullPushData.unitSquare_pullComp
-#print axioms RelativeFM.BaseChangeMates.PullPushData.counitSquare_pullComp
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.cross_assoc
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.cross_id_comp
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.cross_comp_id
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.dual
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.dual_theta
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.dual_xi
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.dual_beta
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.isIso_dual_theta_iff
-#print axioms RelativeFM.BaseChangeMates.constAdjointTriple
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.conjugateEquiv_lam
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.thetaLeftMate_eq_theta
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.isIso_theta_of_isIso_xi
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.betaLeftMate_eq_beta
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.rho_vert_comp_app
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.theta_vert_comp
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.xi_vert_comp
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.theta_cube_app
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.beta_cube_app
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.isIso_map_beta_app_push_iff
+#print axioms CategoryTheory.IsPullback.exists_cube
+#print axioms CategoryTheory.IsPullback.exists_cube_of_factorizations
+#print axioms CategoryTheory.Functor.isIso_map_iff_of_isZero_iff
+#print axioms FourierMukai.CategoricalPreliminaries.constPullPushData
+#print axioms FourierMukai.CategoricalPreliminaries.constPullPushData_isIso_theta
+-- GL26 Remark 7.23 (`CategoricalPreliminaries/Mates/BaseChange.lean`,
+-- `…/Mates/AdjointTriple.lean`):
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.tfae_conj
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.unitSquare_pullComp
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.counitSquare_pullComp
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.cross_assoc
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.cross_id_comp
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.cross_comp_id
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.dual
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.dual_theta
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.dual_xi
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.dual_beta
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.isIso_dual_theta_iff
+#print axioms FourierMukai.CategoricalPreliminaries.constAdjointTriple
 -- GL26 Remark 7.23 (1), (2), the pseudofunctors into `Adj Cat` (`…/Mates/AdjPseudofunctor.lean`,
 -- `ForMathlib/CategoryTheory/Bicategory/`):
 #print axioms CategoryTheory.Bicategory.Adj.eqToHom_τl
@@ -102,334 +114,385 @@ open RelativeFM
 #print axioms CategoryTheory.Pseudofunctor.mapComp_id_right_eq_eqToHom
 #print axioms CategoryTheory.Pseudofunctor.pseudofunctorOfIsLocallyDiscrete_eq
 #print axioms CategoryTheory.Pseudofunctor.mkPseudofunctor_eq
-#print axioms RelativeFM.BaseChangeMates.PullPushData.toPseudofunctor
-#print axioms RelativeFM.BaseChangeMates.PullPushData.ofPseudofunctor
-#print axioms RelativeFM.BaseChangeMates.PullPushData.ofPseudofunctor_toPseudofunctor
-#print axioms RelativeFM.BaseChangeMates.PullPushData.toPseudofunctor_ofPseudofunctor
-#print axioms RelativeFM.BaseChangeMates.PullPushData.equivPseudofunctor
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.pushCrossPseudofunctor
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.toPseudofunctor
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.ofPseudofunctor
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.ofPseudofunctor_toPseudofunctor
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.toPseudofunctor_ofPseudofunctor
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.equivPseudofunctor
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.pushCrossPseudofunctor
 -- Non-vacuity: the pseudofunctors of the constant adjoint pair and of the constant adjoint triple.
 example (S : Type) [CategoryTheory.Category.{0} S] (C : Type) [CategoryTheory.Category.{0} C] :
     CategoryTheory.Pseudofunctor (CategoryTheory.LocallyDiscrete Sᵒᵖ)
       (CategoryTheory.Bicategory.Adj CategoryTheory.Cat.{0, 0}) :=
-  (RelativeFM.BaseChangeMates.constPullPushData S C).toPseudofunctor
+  (FourierMukai.CategoricalPreliminaries.constPullPushData S C).toPseudofunctor
 example (S : Type) [CategoryTheory.Category.{0} S] (C : Type) [CategoryTheory.Category.{0} C] :
     CategoryTheory.Pseudofunctor (CategoryTheory.LocallyDiscrete S)
       (CategoryTheory.Bicategory.Adj CategoryTheory.Cat.{0, 0}) :=
-  (RelativeFM.BaseChangeMates.constAdjointTriple S C).pushCrossPseudofunctor
+  (FourierMukai.CategoricalPreliminaries.constAdjointTriple S C).pushCrossPseudofunctor
 -- GL26 Remark 7.23 (3), existence and uniqueness (`…/Mates/AdjointTripleExtension.lean`):
-#print axioms RelativeFM.BaseChangeMates.PullPushData.pull_assoc_of_push_assoc
-#print axioms RelativeFM.BaseChangeMates.PullPushData.pull_id_comp_of_push_id_comp
-#print axioms RelativeFM.BaseChangeMates.PullPushData.pull_comp_id_of_push_comp_id
-#print axioms RelativeFM.BaseChangeMates.PullPushData.pushComp_eq
-#print axioms RelativeFM.BaseChangeMates.PullPushData.pushId_eq
-#print axioms RelativeFM.BaseChangeMates.PullPushData.pullComp_eq
-#print axioms RelativeFM.BaseChangeMates.PullPushData.pullId_eq
-#print axioms RelativeFM.BaseChangeMates.PullPushData.ofPush
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.crossComp_eq
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.crossId_eq
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.ofPullPushData
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.ofPull
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.ofPush
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.isAdjointTriple
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.ofIsAdjointTriple
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.existsUnique_isAdjointTriple_of_pull
-#print axioms RelativeFM.BaseChangeMates.AdjointTriple.existsUnique_isAdjointTriple_of_push
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.pull_assoc_of_push_assoc
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.pull_id_comp_of_push_id_comp
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.pull_comp_id_of_push_comp_id
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.pushComp_eq
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.pushId_eq
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.pullComp_eq
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.pullId_eq
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.ofPush
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.crossComp_eq
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.crossId_eq
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.ofPullPushData
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.ofPull
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.ofPush
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.isAdjointTriple
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.isAdjointTriple_iff
+#print axioms FourierMukai.CategoricalPreliminaries.IsAdjointTriple.dual
+#print axioms CategoryTheory.conjugateEquiv_eq_iff_homEquiv
+#print axioms FourierMukai.CategoricalPreliminaries.AdjointTriple.ofIsAdjointTriple
+#print axioms
+    FourierMukai.CategoricalPreliminaries.AdjointTriple.existsUnique_isAdjointTriple_of_pull
+#print axioms
+    FourierMukai.CategoricalPreliminaries.AdjointTriple.existsUnique_isAdjointTriple_of_push
 -- The pullback pseudofunctor and its restrictions (`…/Mates/PullPseudofunctor.lean`,
 -- `…/Mates/Restrict.lean`, `…/Mates/RestrictTheta.lean`):
-#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.toPullPushData
-#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction.restrict
-#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction.theta_app_hom
-#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction.isIso_theta_iff
-#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction.thetaLift
-#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction.thetaLift_app_hom
-#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction.theta_eq_thetaLift
-#print axioms RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction.theta_eq_of_app
--- GL26 Remark C.5 (e) (`ForMathlib/CategoryTheory/Adjunction/FullyFaithful.lean`):
-#print axioms CategoryTheory.Adjunction.isIso_unit_iff_of_adjunction
-#print axioms CategoryTheory.Adjunction.isIso_counit_iff_of_adjunction
+#print axioms FourierMukai.CategoricalPreliminaries.PullPseudofunctor.toPullPushData
+#print axioms FourierMukai.CategoricalPreliminaries.PullPseudofunctor.Restriction.restrict
+#print axioms FourierMukai.CategoricalPreliminaries.PullPseudofunctor.Restriction.theta_app_hom
+#print axioms FourierMukai.CategoricalPreliminaries.PullPseudofunctor.Restriction.isIso_theta_iff
+#print axioms FourierMukai.CategoricalPreliminaries.PullPseudofunctor.Restriction.thetaLift
+#print axioms FourierMukai.CategoricalPreliminaries.PullPseudofunctor.Restriction.thetaLift_app_hom
+#print axioms FourierMukai.CategoricalPreliminaries.PullPseudofunctor.Restriction.theta_eq_thetaLift
+#print axioms FourierMukai.CategoricalPreliminaries.PullPseudofunctor.Restriction.theta_eq_of_app
+-- Right adjoints of tensoring with the unit (`ForMathlib/CategoryTheory/Monoidal`) and
+-- kernels of short complexes (`ForMathlib/Algebra/Homology/ShortComplex`), for GL26 Example 2.17:
+#print axioms CategoryTheory.MonoidalCategory.rightUnitor_inv_whiskerLeft_unit_rightUnitor_hom
+#print axioms CategoryTheory.MonoidalCategory.comp_rightUnitor_inv_comp_eq
+#print axioms CategoryTheory.MonoidalCategory.tensorUnitRightAdjointIso
+#print axioms CategoryTheory.MonoidalCategory.tensorUnitRightAdjointIso_hom_app
+#print axioms CategoryTheory.MonoidalCategory.comp_tensorUnitRightAdjointIso_hom_app_unit
+#print axioms CategoryTheory.MonoidalCategory.map_op_app_comp_tensorUnitRightAdjointIso_hom_app
+#print axioms CategoryTheory.MonoidalCategory.exists_iso_map_op_app_comp_hom_eq
+#print axioms CategoryTheory.ShortComplex.Exact.isoOfMono
+-- GL26 Remark C.5 (e) (`CategoricalPreliminaries/Mates/AdjunctionUnits.lean`):
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.isIso_unit_iff_of_adjunction
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.isIso_counit_iff_of_adjunction
 #print axioms CategoryTheory.mateEquiv_op
 #print axioms CategoryTheory.conjugateEquiv_op
 -- GL26 Lemmas 6.11, 10.1, 10.2 in the cube of Setup 2.20 (`BaseChange/IntegralTransformCube.lean`):
-#print axioms RelativeFM.FMCube.nonempty_alphaIso
-#print axioms RelativeFM.FMCube.nonempty_betaIso
-#print axioms RelativeFM.FMCube.counitSquare_alpha_beta
-#print axioms RelativeFM.FMCube.mateEquiv_alpha_eq_beta
-#print axioms RelativeFM.FMCube.mateEquiv_symm_beta_eq_alpha
-#print axioms RelativeFM.FMCube.mateEquiv_alphaIso_hom_eq_betaIso_hom
-#print axioms RelativeFM.FMCube.constFMCube_flatBaseChangeLeft
-#print axioms RelativeFM.FMCube.constFMCube_flatBaseChangeRight
-#print axioms RelativeFM.FMCube.constFMCube_projectionFormula
-#print axioms RelativeFM.mates_hom_square
-#print axioms RelativeFM.mates_hom_square_eq_mate
-#print axioms RelativeFM.mate_eq_tfae
-#print axioms RelativeFM.unit_isMate
-#print axioms RelativeFM.counit_isMate
-#print axioms RelativeFM.mateEquiv_trans_mateEquiv
-#print axioms RelativeFM.conjugateEquiv_comp_of_eq
-#print axioms RelativeFM.Trinatural.isIso_iff_of_precomp_essentiallyDense₀
-#print axioms RelativeFM.Trinatural.isIso_iff_of_precomp_isEssentiallyDense
-#print axioms RelativeFM.isEssentiallyDense_iff_essentiallyDense₀
-#print axioms RelativeFM.isEssentiallyDense_id
-#print axioms RelativeFM.Adjunction.exists_mapCompactObjects_iso_of_adjunction
-#print axioms RelativeFM.isEquivalence_iff_compactRestriction_isEquivalence
-#print axioms RelativeFM.Adjunction.isCompactAb_leftAdjoint_obj
-#print axioms RelativeFM.Trinatural.ofNatTrans
-#print axioms RelativeFM.Trans.areMates_tfae_isTransAdjunction
-#print axioms RelativeFM.Trans.instBicategory
-#print axioms RelativeFM.Trans.instStrict
-#print axioms RelativeFM.Trans.forget
-#print axioms RelativeFM.Trans.forget_map₂_injective
-#print axioms RelativeFM.Trans.TwoCellData.eq_ofBicategory
-#print axioms RelativeFM.Trans.TwoCellData.ofBicategory_isOverCat
-#print axioms RelativeFM.Trans.TwoCellData.isBicategory_ofBicategory
-#print axioms RelativeFM.Trans.TwoCellData.isBicategory_of_isOverCat
-#print axioms RelativeFM.Trans.TwoCellData.existsUnique_isBicategory_isOverCat
-#print axioms RelativeFM.Trans.IsTransnatural.hcomp
-#print axioms RelativeFM.Trans.isTransAdjunction_iff
-#print axioms RelativeFM.Trans.areMates_tfae
-#print axioms RelativeFM.Trans.isAdjunctionInTrans_id
-#print axioms RelativeFM.Trans.nonempty_transadjunction_transequivalence_id
-#print axioms RelativeFM.Trans.isAdjunctionInTrans_ofId
-#print axioms RelativeFM.Trans.existsUnique_isTransAdjunction
-#print axioms RelativeFM.Trans.isLeftAdjoint_iff_exists_isTransAdjunction
-#print axioms RelativeFM.Trans.isEquivalence_iff_exists_isTransnatural
+#print axioms FourierMukai.BaseChange.FMCube.nonempty_alphaIso
+#print axioms FourierMukai.BaseChange.FMCube.nonempty_betaIso
+#print axioms FourierMukai.BaseChange.FMCube.counitSquare_alpha_beta
+#print axioms FourierMukai.BaseChange.FMCube.mateEquiv_alpha_eq_beta
+#print axioms FourierMukai.BaseChange.FMCube.mateEquiv_symm_beta_eq_alpha
+#print axioms FourierMukai.BaseChange.FMCube.mateEquiv_alphaIso_hom_eq_betaIso_hom
+#print axioms FourierMukai.BaseChange.FMCube.constFMCube_flatBaseChangeLeft
+#print axioms FourierMukai.BaseChange.FMCube.constFMCube_flatBaseChangeRight
+#print axioms FourierMukai.BaseChange.FMCube.constFMCube_projectionFormula
+#print axioms FourierMukai.CategoricalPreliminaries.mates_hom_square
+#print axioms FourierMukai.CategoricalPreliminaries.mates_hom_square_eq_mate
+#print axioms FourierMukai.CategoricalPreliminaries.mate_eq_tfae
+#print axioms FourierMukai.CategoricalPreliminaries.unit_isMate
+#print axioms FourierMukai.CategoricalPreliminaries.counit_isMate
+#print axioms FourierMukai.CategoricalPreliminaries.mateEquiv_trans_mateEquiv
+#print axioms FourierMukai.CategoricalPreliminaries.conjugateEquiv_comp_of_eq
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Trinatural.isIso_iff_of_precomp_essentiallyDense₀
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Trinatural.isIso_iff_of_precomp_isEssentiallyDense
+#print axioms FourierMukai.CategoricalPreliminaries.isEssentiallyDense_iff_essentiallyDense₀
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Adjunction.exists_restrictFunctor_iso_of_adjunction
+#print axioms
+    FourierMukai.CategoricalPreliminaries.isEquivalence_iff_compactRestriction_isEquivalence
+#print axioms FourierMukai.CategoricalPreliminaries.Trinatural.ofNatTrans
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.areMates_tfae_isTransAdjunction
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.instBicategory
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.instStrict
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.forget
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.forget_map₂_injective
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.TwoCellData.eq_ofBicategory
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.TwoCellData.ofBicategory_isOverCat
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.TwoCellData.isBicategory_ofBicategory
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.TwoCellData.isBicategory_of_isOverCat
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Trans.TwoCellData.existsUnique_isBicategory_isOverCat
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.IsTransnatural.hcomp
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.isTransAdjunction_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.areMates_tfae
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.existsUnique_isTransAdjunction
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.isLeftAdjoint_iff_exists_isTransAdjunction
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.isEquivalence_iff_exists_isTransnatural
 -- GL26 Definitions B.8, B.9, the 2-category `Triang` (`Prelim/TriangTwoCategory.lean`):
-#print axioms RelativeFM.Triang.instBicategory
-#print axioms RelativeFM.Triang.forget
-#print axioms RelativeFM.Triang.forget_faithful
-#print axioms RelativeFM.Triang.adjunctionOfCommShift
-#print axioms RelativeFM.Triang.Adjunction.toCat
-#print axioms RelativeFM.Triang.isAdjunctionInTriang_iff
-#print axioms RelativeFM.Triang.nonempty_triangCat
-#print axioms RelativeFM.Triang.nonempty_adjunction
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.instBicategory
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.forget
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.forget_faithful
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.adjunctionOfCommShift
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.Adjunction.toCat
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.isAdjunctionInTriang_iff
 -- GL26 Lemma C.1 in a bicategory and in `Triang` (`Prelim/AdjunctionUnitsBicategory.lean`):
-#print axioms RelativeFM.Bicategorical.unitsComparison_eq_conjugateEquiv
-#print axioms RelativeFM.Bicategorical.unit_eq_iff
-#print axioms RelativeFM.Bicategorical.counit_eq_iff
-#print axioms RelativeFM.Bicategorical.unit_comp_whiskerLeft_unitsComparison
-#print axioms RelativeFM.Bicategorical.unitsComparison_whiskerRight_comp_counit
-#print axioms RelativeFM.Bicategorical.unitsComparisonIso_spec
-#print axioms RelativeFM.Bicategorical.exists_iso_hom_eq_unitsComparison
-#print axioms RelativeFM.Bicategorical.exists_adjunction_unit_eq_and_counit_eq
-#print axioms RelativeFM.Triang.twist_and_unitsComparisonIso_spec
-#print axioms RelativeFM.Triang.unitsComparison_τ
-#print axioms RelativeFM.Adjunction.twist_commShift
-#print axioms RelativeFM.Adjunction.unitsComparison_commShift
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparison_eq_conjugateEquiv
+#print axioms FourierMukai.CategoricalPreliminaries.unit_comp_hom_app_comp_hom_app
+#print axioms FourierMukai.CategoricalPreliminaries.whiskerLeft_unit_comp_app
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.adj_id_counit_app
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.theta_section_app
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.theta_id_app
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.theta_app_comp_map_unit_app
+#print axioms FourierMukai.CategoricalPreliminaries.PullPushData.theta_comp_whiskerLeft_unit
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.mate_id_eq_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.unit_eq_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.counit_eq_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_id_eq_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.unit_eq_comp_whiskerLeft_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.whiskerRight_comp_counit_eq_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.unit_eq_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.counit_eq_iff
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Bicategorical.unit_comp_whiskerLeft_unitsComparison
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparison_whiskerRight_comp_counit
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparisonIso_spec
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.exists_iso_hom_eq_unitsComparison
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Bicategorical.exists_adjunction_unit_eq_and_counit_eq
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.twist_and_unitsComparisonIso_spec
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.unitsComparison_τ
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.twist_commShift
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.unitsComparison_commShift
 -- GL26 Lemmas 7.4, 7.6, 7.9 in a bicategory and in `Triang` (`Prelim/MatesBicategory.lean`):
-#print axioms RelativeFM.Bicategorical.mateEquiv_eq_iff_unitSquare
-#print axioms RelativeFM.Bicategorical.mateEquiv_eq_iff_counitSquare
-#print axioms RelativeFM.Bicategorical.mateEquiv_eq_tfae
-#print axioms RelativeFM.Bicategorical.mateEquiv_trans_mateEquiv
-#print axioms RelativeFM.Bicategorical.conjugateEquiv_comp_of_eq
-#print axioms RelativeFM.Triang.mateEquiv_τ
-#print axioms RelativeFM.Triang.conjugateEquiv_τ
-#print axioms RelativeFM.Triang.mateEquiv_eq_tfae
-#print axioms RelativeFM.Triang.mateEquiv_trans_mateEquiv
-#print axioms RelativeFM.Triang.conjugateEquiv_comp_of_eq
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_eq_iff_unitSquare
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_eq_iff_counitSquare
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_eq_tfae
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_trans_mateEquiv
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.conjugateEquiv_comp_of_eq
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.mateEquiv_τ
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.conjugateEquiv_τ
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.mateEquiv_eq_tfae
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.mateEquiv_trans_mateEquiv
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.conjugateEquiv_comp_of_eq
 -- GL26 Lemma-Definition 7.10 in a bicategory and in `Triang`
 -- (`Prelim/AdjointEquivalenceBicategory.lean`):
-#print axioms RelativeFM.Bicategorical.postcompAdjunction
-#print axioms RelativeFM.Bicategorical.representablyFullyFaithful_left_iff_isIso_unit
-#print axioms RelativeFM.Bicategorical.representablyFullyFaithful_right_iff_isIso_counit
-#print axioms RelativeFM.Bicategorical.leftComparison_eq_conjugateEquiv_symm
-#print axioms RelativeFM.Bicategorical.unit_comp_leftComparison_whiskerRight
-#print axioms RelativeFM.Bicategorical.whiskerLeft_leftComparison_comp_counit
-#print axioms RelativeFM.Bicategorical.adjunction_isEquivalence_tfae
-#print axioms RelativeFM.Triang.adjunction_isEquivalence_tfae
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.postcompAdjunction
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Bicategorical.representablyFullyFaithful_left_iff_isIso_unit
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Bicategorical.representablyFullyFaithful_right_iff_isIso_counit
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Bicategorical.leftComparison_eq_conjugateEquiv_symm
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Bicategorical.unit_comp_leftComparison_whiskerRight
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Bicategorical.whiskerLeft_leftComparison_comp_counit
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.adjunction_isEquivalence_tfae
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.adjunction_isEquivalence_tfae
 -- GL26 Lemma 7.2(1), Remark 7.5(1) (`Prelim/MatesBicategory.lean`) and Lemma 7.11
 -- (`Prelim/AdjointEquivalenceBicategory.lean`, `Prelim/MatesCalculus.lean`):
-#print axioms RelativeFM.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂
-#print axioms RelativeFM.Bicategorical.mateEquiv_eq_homEquiv₁_homEquiv₂
-#print axioms RelativeFM.Bicategorical.mateEquiv_id_eq_unit
-#print axioms RelativeFM.Bicategorical.mateEquiv_counit_eq_id
-#print axioms RelativeFM.Bicategorical.isIso_conjugateEquiv_iff
-#print axioms RelativeFM.Bicategorical.conjugateEquiv_inv_eq_inv
-#print axioms RelativeFM.Bicategorical.isIso_mateEquiv
-#print axioms RelativeFM.Bicategorical.isIso_mateEquiv_symm
-#print axioms RelativeFM.Bicategorical.isIso_mateEquiv_iff
-#print axioms RelativeFM.Bicategorical.IsEquivalence.exists_leftAdjoint
-#print axioms RelativeFM.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence
-#print axioms RelativeFM.isIso_conjugateEquiv_iff
-#print axioms RelativeFM.conjugateEquiv_inv_eq_inv
-#print axioms RelativeFM.isIso_mate_iff_of_isEquivalence
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_eq_homEquiv₁_homEquiv₂
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.leftInverse_rightInverse_mateEquiv
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_id_eq_unit
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_counit_eq_id
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.isIso_conjugateEquiv_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.conjugateEquiv_inv_eq_inv
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.isIso_mateEquiv
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.isIso_mateEquiv_symm
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.isIso_mateEquiv_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.IsEquivalence.exists_leftAdjoint
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence
+#print axioms FourierMukai.CategoricalPreliminaries.isIso_conjugateEquiv_iff
+#print axioms FourierMukai.CategoricalPreliminaries.conjugateEquiv_inv_eq_inv
+#print axioms FourierMukai.CategoricalPreliminaries.isIso_mate_iff_of_isEquivalence
 -- GL26 Lemma B.4 from Lemma 7.4, Lemma B.10(1) uniqueness (`Prelim/AppendixB.lean`):
-#print axioms RelativeFM.Trans.counitTransnatural_iff_counitSquare
-#print axioms RelativeFM.Trans.unitTransnatural_iff_unitSquare
-#print axioms RelativeFM.Trans.homSquare_iff_homLadder
-#print axioms RelativeFM.unitTransnatural_commShiftIso
-#print axioms RelativeFM.existsUnique_unitTransnatural
-#print axioms RelativeFM.unitTransnatural_rightAdjointCommShift
-#print axioms RelativeFM.counitTransnatural_commShiftIso
-#print axioms RelativeFM.counitTransnatural_leftAdjointCommShift
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.counitTransnatural_iff_counitSquare
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.unitTransnatural_iff_unitSquare
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.homSquare_iff_homLadder
+#print axioms FourierMukai.CategoricalPreliminaries.unitTransnatural_commShiftIso
+#print axioms FourierMukai.CategoricalPreliminaries.existsUnique_unitTransnatural
+#print axioms FourierMukai.CategoricalPreliminaries.unitTransnatural_rightAdjointCommShift
+#print axioms FourierMukai.CategoricalPreliminaries.counitTransnatural_commShiftIso
+#print axioms FourierMukai.CategoricalPreliminaries.counitTransnatural_leftAdjointCommShift
 -- GL26 Lemma B.5(1), Lemma B.10(1) for left adjoints (`Prelim/AppendixB.lean`); the remark after
 -- Lemma C.1, the action of `Aut(F)` (`Prelim/AdjunctionUnits.lean`):
-#print axioms RelativeFM.Trans.existsUnique_isTransAdjunction_left
-#print axioms RelativeFM.Trans.isRightAdjoint_iff_exists_isTransAdjunction
-#print axioms RelativeFM.isTriangulated_leftAdjoint_and_isTrinatural
-#print axioms RelativeFM.existsUnique_counitTransnatural
-#print axioms RelativeFM.Adjunction.twistLeft
-#print axioms RelativeFM.Adjunction.twistLeft_trans
-#print axioms RelativeFM.Adjunction.existsUnique_twistLeft_eq
-#print axioms RelativeFM.Adjunction.twist_twistLeft
-#print axioms RelativeFM.Bicategorical.twistLeft
-#print axioms RelativeFM.Bicategorical.twist_twistLeft
-#print axioms RelativeFM.Bicategorical.conjugateAutMulEquiv
-#print axioms RelativeFM.Bicategorical.exists_mulEquiv_aut_conjugateEquiv
-#print axioms RelativeFM.Bicategorical.existsUnique_aut_smul_eq
-#print axioms RelativeFM.Bicategorical.existsUnique_autOp_smul_eq
-#print axioms RelativeFM.Bicategorical.exists_mulAction_aut_existsUnique_smul_eq
-#print axioms RelativeFM.Bicategorical.exists_mulAction_autOp_existsUnique_smul_eq
-#print axioms RelativeFM.Bicategorical.exists_mulAction_aut_autOp_smulCommClass
-#print axioms RelativeFM.Adjunction.nonempty_iso_triangle_unit_and_counit
-#print axioms RelativeFM.not_isIso_grpCatAdj_unit_app_pEmpty
-#print axioms RelativeFM.exists_isIso_not_isIso_mate
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.existsUnique_isTransAdjunction_left
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Trans.isRightAdjoint_iff_exists_isTransAdjunction
+#print axioms FourierMukai.CategoricalPreliminaries.isTriangulated_leftAdjoint_and_isTrinatural
+#print axioms FourierMukai.CategoricalPreliminaries.existsUnique_counitTransnatural
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.twistLeft
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.twistLeft_trans
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.existsUnique_twistLeft_eq
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.twist_twistLeft
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.twistLeft
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.twist_twistLeft
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.conjugateAutMulEquiv
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.exists_mulEquiv_aut_conjugateEquiv
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.existsUnique_aut_smul_eq
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.existsUnique_autOp_smul_eq
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Bicategorical.exists_mulAction_aut_existsUnique_smul_eq
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Bicategorical.exists_mulAction_autOp_existsUnique_smul_eq
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Bicategorical.exists_mulAction_aut_autOp_smulCommClass
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.nonempty_iso_triangle_unit_and_counit
+#print axioms FourierMukai.CategoricalPreliminaries.not_isIso_grpCatAdj_unit_app_pEmpty
+#print axioms FourierMukai.CategoricalPreliminaries.exists_isIso_not_isIso_mate
 -- GL26 Definition B.8: `Triang` is strict and a 2-subcategory of `Trans`
 -- (`Prelim/TriangTwoCategory.lean`):
-#print axioms RelativeFM.Triang.instStrict
-#print axioms RelativeFM.Triang.toTrans
-#print axioms RelativeFM.Triang.toTrans_map₂_bijective
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.instStrict
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.toTrans
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.toTrans_map₂_bijective
 -- GL26 Definition B.8, the 2-functor to the printed `Trans`; Lemma B.10 and Lemma B.5 in the
 -- 2-categories (`…/TwoCategory/Triangulated.lean`, `…/TwoCategory/Translation.lean`,
 -- `ForMathlib/CategoryTheory/Shift/CommShift.lean`, `ForMathlib/CategoryTheory/Bicategory/`):
 #print axioms CategoryTheory.Functor.CommShift.ext
 #print axioms CategoryTheory.Functor.CommShift.isoAdd'_left_injective
 #print axioms CategoryTheory.Functor.CommShift.ext_of_one
-#print axioms RelativeFM.commShift_eq_leftAdjointCommShift_of_isTrinatural_counit
+#print axioms CategoryTheory.Functor.CommShift.equivOfOne
+#print axioms CategoryTheory.Functor.isTriangulated_ofOne_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Trinatural.ofIsTrinatural
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.Hom.ofOne_commShiftIso_one
+#print axioms
+    FourierMukai.CategoricalPreliminaries.commShift_eq_leftAdjointCommShift_of_isTrinatural_counit
 #print axioms CategoryTheory.StrictPseudofunctor.ext_of_toPrelaxFunctor
 #print axioms CategoryTheory.Bicategory.InducedBicategory.eqToHom_comp_comp_eqToHom_hom
-#print axioms RelativeFM.isLeftAdjoint_iff_exists_isTrinatural
-#print axioms RelativeFM.isRightAdjoint_iff_exists_isTrinatural
-#print axioms RelativeFM.Triang.toCatWithTranslation
-#print axioms RelativeFM.Triang.toCatWithTranslation_comp_toTrans
-#print axioms RelativeFM.Triang.toCatWithTranslation_map_injective
-#print axioms RelativeFM.Triang.toCatWithTranslation_map₂_bijective
-#print axioms RelativeFM.Triang.Hom.rightAdjoint
-#print axioms RelativeFM.Triang.Hom.leftAdjoint
-#print axioms RelativeFM.Triang.isAdjunctionInTriang_rightAdjoint
-#print axioms RelativeFM.Triang.eq_rightAdjoint_of_isAdjunctionInTriang
-#print axioms RelativeFM.Triang.isLeftAdjoint_iff
-#print axioms RelativeFM.Triang.isAdjunctionInTriang_leftAdjoint
-#print axioms RelativeFM.Triang.eq_leftAdjoint_of_isAdjunctionInTriang
-#print axioms RelativeFM.Triang.isRightAdjoint_iff
-#print axioms RelativeFM.Triang.isEquivalence_iff_exists_triequivalence
-#print axioms RelativeFM.Trans.CatWithTranslation.Transadjunction.toCat
-#print axioms RelativeFM.Trans.CatWithTranslation.isLeftAdjoint_iff
-#print axioms RelativeFM.Trans.CatWithTranslation.isRightAdjoint_iff
-#print axioms RelativeFM.Trans.CatWithTranslation.isEquivalence_iff_exists_transequivalence
+#print axioms FourierMukai.CategoricalPreliminaries.isLeftAdjoint_iff_exists_isTrinatural
+#print axioms FourierMukai.CategoricalPreliminaries.isRightAdjoint_iff_exists_isTrinatural
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.toCatWithTranslation
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.toCatWithTranslation_comp_toTrans
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.toCatWithTranslation_map_injective
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.toCatWithTranslation_map₂_bijective
+-- GL26 Appendix B, introduction: neither containment is full on 1-morphisms
+-- (`…/TwoCategory/Fullness.lean`):
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.exists_forall_isEmpty_forget_map_iso
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Triang.exists_forall_isEmpty_toCatWithTranslation_map_iso
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.Hom.rightAdjoint
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.Hom.leftAdjoint
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.isAdjunctionInTriang_rightAdjoint
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.eq_rightAdjoint_of_isAdjunctionInTriang
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.isLeftAdjoint_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.isAdjunctionInTriang_leftAdjoint
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.eq_leftAdjoint_of_isAdjunctionInTriang
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.isRightAdjoint_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.isEquivalence_iff_exists_triequivalence
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.Transadjunction.toCat
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.isLeftAdjoint_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.isRightAdjoint_iff
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.isEquivalence_iff_exists_transequivalence
 -- Non-vacuity: the identity of a triangulated category, and of a category with translation,
 -- has both adjoints and is an equivalence in the 2-category.
-example (X : RelativeFM.Triang.TriangCat.{0, 1}) :
+example (X : FourierMukai.CategoricalPreliminaries.Triang.TriangCat.{0, 1}) :
     CategoryTheory.Bicategory.IsLeftAdjoint (CategoryTheory.CategoryStruct.id X) ∧
       CategoryTheory.Bicategory.IsRightAdjoint (CategoryTheory.CategoryStruct.id X) ∧
-      ∃ e : RelativeFM.Triang.Triequivalence X X, e.hom = CategoryTheory.CategoryStruct.id X :=
-  ⟨(RelativeFM.Triang.isLeftAdjoint_iff _).1
+      ∃ e : FourierMukai.CategoricalPreliminaries.Triang.Triequivalence X X, e.hom =
+        CategoryTheory.CategoryStruct.id X :=
+  ⟨(FourierMukai.CategoricalPreliminaries.Triang.isLeftAdjoint_iff _).1
       (inferInstanceAs (CategoryTheory.Functor.id _).IsLeftAdjoint),
-    (RelativeFM.Triang.isRightAdjoint_iff _).1
+    (FourierMukai.CategoricalPreliminaries.Triang.isRightAdjoint_iff _).1
       (inferInstanceAs (CategoryTheory.Functor.id _).IsRightAdjoint),
-    (RelativeFM.Triang.isEquivalence_iff_exists_triequivalence _).1
+    (FourierMukai.CategoricalPreliminaries.Triang.isEquivalence_iff_exists_triequivalence _).1
       (inferInstanceAs (CategoryTheory.Functor.id _).IsEquivalence)⟩
-example (X : RelativeFM.Trans.CatWithTranslation.{0, 1}) :
+example (X : FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.{0, 1}) :
     CategoryTheory.Bicategory.IsLeftAdjoint (CategoryTheory.CategoryStruct.id X) ∧
       CategoryTheory.Bicategory.IsRightAdjoint (CategoryTheory.CategoryStruct.id X) ∧
-      ∃ e : RelativeFM.Trans.CatWithTranslation.Transequivalence X X,
+      ∃ e : FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.Transequivalence X X,
         e.hom = CategoryTheory.CategoryStruct.id X :=
-  ⟨(RelativeFM.Trans.CatWithTranslation.isLeftAdjoint_iff _).1
+  ⟨(FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.isLeftAdjoint_iff _).1
       (inferInstanceAs (CategoryTheory.Functor.id _).IsLeftAdjoint),
-    (RelativeFM.Trans.CatWithTranslation.isRightAdjoint_iff _).1
+    (FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.isRightAdjoint_iff _).1
       (inferInstanceAs (CategoryTheory.Functor.id _).IsRightAdjoint),
-    (RelativeFM.Trans.CatWithTranslation.isEquivalence_iff_exists_transequivalence _).1
+    (FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.isEquivalence_iff_exists_transequivalence _).1
       (inferInstanceAs (CategoryTheory.Functor.id _).IsEquivalence)⟩
 -- GL26 Definition B.1(1), Lemma B.2 with autoequivalences (`Prelim/TransTwoCategory.lean`):
-#print axioms RelativeFM.Trans.CatWithTranslation.instBicategory
-#print axioms RelativeFM.Trans.CatWithTranslation.instStrict
-#print axioms RelativeFM.Trans.CatWithTranslation.forget
-#print axioms RelativeFM.Trans.CatWithTranslation.forget_map₂_injective
-#print axioms RelativeFM.Trans.CatWithTranslation.existsUnique_twoCellData
-#print axioms RelativeFM.Trans.CatWithTranslation.adjunctionMk
-#print axioms RelativeFM.Trans.CatWithTranslation.adjunctionHom
-#print axioms RelativeFM.Trans.CatWithTranslation.isAdjunctionInTrans_iff
-#print axioms RelativeFM.Trans.CatWithTranslation.areMates_tfae
-#print axioms RelativeFM.Trans.CatWithTranslation.existsUnique_isAdjunctionInTrans
-#print axioms RelativeFM.Trans.CatWithTranslation.nonempty_transadjunction_transequivalence_id
-#print axioms RelativeFM.isTrinatural_iff
-#print axioms RelativeFM.isTrinaturalTriangulated_iff
-#print axioms RelativeFM.isTrinatural_tfae
-#print axioms RelativeFM.natTransCommShift_of_one
-#print axioms RelativeFM.isTriangulated_rightAdjoint_and_isTrinatural
-#print axioms RelativeFM.commShift_eq_rightAdjointCommShift_of_isTrinatural_unit
-#print axioms RelativeFM.commShiftIso_inv_eq_mate_of_isTrinatural_unit
-#print axioms RelativeFM.isEquivalence_iff_exists_isTrinatural
-
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.instBicategory
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.instStrict
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.forget
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.forget_map₂_injective
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.existsUnique_twoCellData
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.adjunctionMk
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.adjunctionHom
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.isAdjunctionInTrans_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.areMates_tfae
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Trans.CatWithTranslation.existsUnique_isAdjunctionInTrans
+#print axioms FourierMukai.CategoricalPreliminaries.isTrinatural_iff
+#print axioms FourierMukai.CategoricalPreliminaries.isTrinaturalTriangulated_iff
+#print axioms FourierMukai.CategoricalPreliminaries.isTrinatural_tfae
+#print axioms FourierMukai.CategoricalPreliminaries.natTransCommShift_of_one
+#print axioms FourierMukai.CategoricalPreliminaries.isTriangulated_rightAdjoint_and_isTrinatural
+#print axioms
+    FourierMukai.CategoricalPreliminaries.commShift_eq_rightAdjointCommShift_of_isTrinatural_unit
+#print axioms FourierMukai.CategoricalPreliminaries.commShiftIso_inv_eq_mate_of_isTrinatural_unit
+#print axioms FourierMukai.CategoricalPreliminaries.isEquivalence_iff_exists_isTrinatural
 
 -- Change of the generator and the `t`-structure of weak approximation data
 -- (`WeakApproximability/GeneratorChange.lean`, `WeakApproximability/TStructureEquivalence.lean`)
-#print axioms RelativeWeakApprox.envelope_le_envelope_of_mem
-#print axioms RelativeWeakApprox.triangEnvelope_le_boundedEnvelope
-#print axioms RelativeWeakApprox.triangEnvelope_le_homVanishesBelow
-#print axioms RelativeWeakApprox.exists_changeGenerator
-#print axioms RelativeWeakApprox.PaperM2.PaperWeakApproximationData.rebaseTStructure
-#print axioms RelativeWeakApprox.coprod_shiftTail_shift
+#print axioms FourierMukai.WeakApproximability.envelope_le_envelope_of_mem
+#print axioms FourierMukai.WeakApproximability.triangEnvelope_le_boundedEnvelope
+#print axioms FourierMukai.WeakApproximability.triangEnvelope_le_homVanishesBelow
+#print axioms FourierMukai.WeakApproximability.exists_changeGenerator
+#print axioms FourierMukai.WeakApproximability.WeakApproximationData.rebaseTStructure
+#print axioms FourierMukai.WeakApproximability.coprod_shiftTail_shift
 -- Neeman's preferred equivalence class (`PreferredEquivalence/PreferredClass.lean`)
-#print axioms RelativeFM.Spaces.AppendixA.tStructureEquivalent_refl
-#print axioms RelativeFM.Spaces.AppendixA.tStructureEquivalent_symm
-#print axioms RelativeFM.Spaces.AppendixA.tStructureEquivalent_trans
-#print axioms RelativeFM.Spaces.AppendixA.inPreferredClass_of_compactlyGenerated
-#print axioms RelativeFM.Spaces.AppendixA.tStructureEquivalent_of_isClassicalGeneratorOnCompacts
+#print axioms FourierMukai.PreferredEquivalence.tStructureEquivalent_refl
+#print axioms FourierMukai.PreferredEquivalence.tStructureEquivalent_symm
+#print axioms FourierMukai.PreferredEquivalence.tStructureEquivalent_trans
+#print axioms FourierMukai.PreferredEquivalence.inPreferredClass_of_compactlyGenerated
+#print axioms
+    FourierMukai.PreferredEquivalence.tStructureEquivalent_of_isClassicalGeneratorOnCompacts
 -- The `t`-structure compactly generated by the generator of weak approximation data:
-#print axioms RelativeWeakApprox.CompactTStructureW6.compactTStructure_le_zero
-#print axioms RelativeWeakApprox.WABoundsW6.le_of_forall_hom_shift_neg_eq_zero
-#print axioms RelativeWeakApprox.WABoundsW6.ge_of_hom_vanishing
-#print axioms RelativeWeakApprox.PaperHypothesesW6.inPreferredClass_of_paperData
-#print axioms RelativeWeakApprox.Recollement.gluedTStructure
-#print axioms RelativeWeakApprox.PaperHypothesesW6.exists_paperData_at_compactlyGenerated
+#print axioms FourierMukai.WeakApproximability.compactTStructure_le_zero
+#print axioms FourierMukai.WeakApproximability.le_of_forall_hom_shift_neg_eq_zero
+#print axioms FourierMukai.WeakApproximability.ge_of_hom_vanishing
+#print axioms FourierMukai.WeakApproximability.inPreferredClass_of_weakApproximationData
+#print axioms FourierMukai.WeakApproximability.Recollement.gluedTStructure
+#print axioms FourierMukai.WeakApproximability.exists_weakApproximationData_at_compactlyGenerated
 -- Direct sums indexed by a universe `w` independent of the Hom universe
--- (`FourierMukai/WeakApproximability/SumUniverse*.lean`,
+-- (`FourierMukai/WeakApproximability/{Compactness,Transport,PreferredClassTransport}.lean`,
 -- `FourierMukai/WeakApproximability/SmallModel.lean`):
-#print axioms RelativeWeakApprox.SumUniverse.isCompactAb_iff
-#print axioms RelativeWeakApprox.SumUniverse.isCompactAb_functor_obj_iff
-#print axioms RelativeWeakApprox.SumUniverse.coprod_eq
-#print axioms RelativeWeakApprox.SumUniverse.envelope_eq
-#print axioms RelativeWeakApprox.SumUniverse.satisfiesPaperWA_iff
-#print axioms RelativeWeakApprox.SumUniverse.isClassicalGeneratorOnCompacts_iff
-#print axioms RelativeWeakApprox.SumUniverse.exists_triangulatedEquivalence_of_locallySmall
-#print axioms RelativeWeakApprox.SumUniverse.satisfiesPaperWA_iff_of_equivalence
-#print axioms RelativeWeakApprox.SumUniverse.isPaperGenerator_functor_obj_iff
-#print axioms RelativeWeakApprox.SumUniverse.Recollement.transport
-#print axioms RelativeWeakApprox.SumUniverse.inPreferredClass_iff
-#print axioms RelativeWeakApprox.SumUniverse.inPreferredClass_transport
-#print axioms RelativeWeakApprox.SumUniverse.inPreferredClass_transport_symm
-#print axioms RelativeWeakApprox.ZeroSubcategory.satisfiesPaperWA_sumUniverse
-#print axioms RelativeWeakApprox.ZeroSubcategory.isZero
-#print axioms RelativeWeakApprox.ZeroSubcategory.mem_distTriang
-#print axioms RelativeWeakApprox.ZeroSubcategory.satisfiesPaperWA
+#print axioms FourierMukai.WeakApproximability.isCompactAb_functor_obj_iff
+#print axioms FourierMukai.WeakApproximability.isCompactAb_iff_preservesColimitsOfShape
+#print axioms FourierMukai.WeakApproximability.exists_triangulatedEquivalence_of_locallySmall
+#print axioms FourierMukai.WeakApproximability.isWeaklyApproximable_iff_of_equivalence
+#print axioms FourierMukai.WeakApproximability.isZeroDetecting_functor_obj_iff
+#print axioms FourierMukai.WeakApproximability.Recollement.transport
+#print axioms FourierMukai.WeakApproximability.inPreferredClass_transport
+#print axioms FourierMukai.WeakApproximability.inPreferredClass_transport_symm
+#print axioms FourierMukai.WeakApproximability.ZeroSubcategory.isWeaklyApproximable
+#print axioms FourierMukai.WeakApproximability.ZeroSubcategory.isZero
+#print axioms FourierMukai.WeakApproximability.ZeroSubcategory.mem_distTriang
 -- Seidel–Thomas, Proposition 2.10 (the twist along a spherical object),
 -- `FourierMukai/Examples/SphericalTwist/`
-#print axioms RelativeFM.SphericalTwist.moduleEndLeft
-#print axioms RelativeFM.SphericalTwist.exists_dual_family
-#print axioms RelativeFM.SphericalTwist.bijective_comp_of_iso
-#print axioms RelativeFM.SphericalTwist.hom_shift_neg_one_eq_zero
-#print axioms RelativeFM.SphericalTwist.hom_eq_zero_of_distTriang
-#print axioms RelativeFM.SphericalTwist.isIso_of_spanning
-#print axioms RelativeFM.SphericalTwist.isEquivalence_of_spanning
-#print axioms RelativeFM.SphericalTwist.EvaluationData.exists_iso_twist
-#print axioms RelativeFM.SphericalTwist.EvaluationData.isEquivalence_of_isSphericalFamily
-#print axioms RelativeFM.SphericalTwist.isIso_shift_of_ne_zero
-#print axioms RelativeFM.SphericalTwist.shiftHom_ne_zero
-#print axioms RelativeFM.SphericalTwist.exists_comp_shiftHom
-#print axioms RelativeFM.SphericalTwist.exists_shiftHom_comp
-#print axioms RelativeFM.SphericalTwist.hom_shift_eq_zero
-#print axioms RelativeFM.SphericalTwist.isSphericalFamily_shift
-#print axioms RelativeFM.SphericalTwist.isEquivalence_twist
-#print axioms RelativeFM.SphericalTwist.isEquivalence_twist_of_linear
-#print axioms RelativeFM.SphericalTwist.existsUnique_desc_of_isColimit
-#print axioms RelativeFM.SphericalTwist.NonVacuity.exists_finset_forall_eq_sum_comp
-#print axioms RelativeFM.SphericalTwist.NonVacuity.evaluationDataZero
-#print axioms RelativeFM.SphericalTwist.NonVacuity.isEquivalence_id_of_spanning
+#print axioms FourierMukai.Examples.SphericalTwist.moduleEndLeft
+#print axioms FourierMukai.Examples.SphericalTwist.exists_dual_family
+#print axioms FourierMukai.Examples.SphericalTwist.bijective_comp_of_iso
+#print axioms FourierMukai.Examples.SphericalTwist.hom_shift_neg_one_eq_zero
+#print axioms FourierMukai.Examples.SphericalTwist.hom_eq_zero_of_distTriang
+#print axioms FourierMukai.Examples.SphericalTwist.isIso_of_spanning
+#print axioms FourierMukai.Examples.SphericalTwist.isEquivalence_of_spanning
+#print axioms FourierMukai.Examples.SphericalTwist.EvaluationData.exists_iso_twist
+#print axioms FourierMukai.Examples.SphericalTwist.EvaluationData.isEquivalence_of_isSphericalFamily
+#print axioms FourierMukai.Examples.SphericalTwist.isIso_shift_of_ne_zero
+#print axioms FourierMukai.Examples.SphericalTwist.shiftHom_ne_zero
+#print axioms FourierMukai.Examples.SphericalTwist.exists_comp_shiftHom
+#print axioms FourierMukai.Examples.SphericalTwist.exists_shiftHom_comp
+#print axioms FourierMukai.Examples.SphericalTwist.hom_shift_eq_zero
+#print axioms FourierMukai.Examples.SphericalTwist.isSphericalFamily_shift
+#print axioms FourierMukai.Examples.SphericalTwist.isEquivalence_twist
+#print axioms FourierMukai.Examples.SphericalTwist.isEquivalence_twist_of_linear
+#print axioms FourierMukai.Examples.SphericalTwist.existsUnique_desc_of_isColimit
 -- General results at Mathlib's paths (`FourierMukai/ForMathlib/`):
 #print axioms CategoryTheory.Triangulated.TStructure.triangEnvelope_cohomology
 #print axioms CategoryTheory.Triangulated.TStructure.triangEnvelope_singleton_cohomology
 #print axioms CategoryTheory.Subobject.eq_top_of_forall_imageSubobject_comp_le
+#print axioms HomologicalComplex.factors_subobjectSpan
+#print axioms HomologicalComplex.subobjectSpan_mono
+#print axioms AlgebraicGeometry.Scheme.isLocalization_appTop_fromSpecStalk
+#print axioms AlgebraicGeometry.Scheme.exists_isLocalization_appTop_of_isPullback_fromSpecStalk
 #print axioms HasPolynomialGrowth.add
 #print axioms HasPolynomialGrowth.of_forall_ge
 #print axioms hasPolynomialGrowth_iff_real
@@ -450,36 +513,6 @@ example (X : RelativeFM.Trans.CatWithTranslation.{0, 1}) :
 #print axioms DirectSum.exists_finset_span_of_eq
 #print axioms DirectSum.exists_finset_span_eq_range
 #print axioms DirectSum.exists_finset_span_eq_top_of_ker_le_range
-#print axioms SymmetricAlgebra.finite_moduleOfCommute_of_mvPolynomial
-#print axioms DirectSum.lmap_homogeneousEnd
-#print axioms CochainComplex.HomComplex.Cocycle.equivHomShift_symm_f
--- (`FourierMukai/ForMathlib/AlgebraicGeometry/OpenImmersionSpec.lean`):
-#print axioms CommRingCat.flat_of_isOpenImmersion_specMap
-#print axioms CommRingCat.isOpenImmersion_specMap_of_comp_eq
-#print axioms CommRingCat.epi_of_isOpenImmersion_specMap
--- (`FourierMukai/ForMathlib/AlgebraicGeometry/SectionsAlgebra.lean`):
-#print axioms AlgebraicGeometry.Scheme.sectionsAlgebra
-#print axioms AlgebraicGeometry.Scheme.isScalarTower_sectionsAlgebra
-#print axioms AlgebraicGeometry.Scheme.flat_sectionsAlgebra
--- (`FourierMukai/ForMathlib/Algebra/Category/ModuleCat/RestrictScalarsSquare.lean`):
-#print axioms ModuleCat.restrictScalarsSquareMap
-#print axioms ModuleCat.restrictScalarsSquareMap_apply
--- (`FourierMukai/ForMathlib/Algebra/Module/LocalizedModule/ExistsSMulMemRange.lean`):
-#print axioms IsLocalizedModule.exists_smul_mem_range
--- (`FourierMukai/ForMathlib/LinearAlgebra/SymmetricAlgebra/HomogeneousSpan.lean`):
-#print axioms SymmetricAlgebra.homogeneousSpan
-#print axioms SymmetricAlgebra.homogeneousSpan_le_iff
-#print axioms SymmetricAlgebra.homogeneousSpanSum
-#print axioms SymmetricAlgebra.mem_homogeneousSpanSum
-#print axioms SymmetricAlgebra.of_mem_homogeneousSpanSum
-#print axioms SymmetricAlgebra.of_generator_mem_homogeneousSpanSum
-#print axioms SymmetricAlgebra.ι_smul_mem_homogeneousSpanSum
-#print axioms SymmetricAlgebra.smul_mem_homogeneousSpanSum
-#print axioms SymmetricAlgebra.exists_homogeneous_span_eq_top
--- (`FourierMukai/ForMathlib/RingTheory/Localization/TensorProductAway.lean`):
-#print axioms IsLocalization.Away.tensorProduct_map
--- (`FourierMukai/ForMathlib/RingTheory/FiniteType.lean`):
-#print axioms Algebra.FiniteType.exists_finset_subset_adjoin_eq_top
 #print axioms MvPolynomial.eq_aevalOfCommute
 #print axioms SymmetricAlgebra.liftOfCommute_ι
 #print axioms SymmetricAlgebra.moduleOfCommute_ι_smul_of
@@ -512,6 +545,9 @@ example (X : RelativeFM.Trans.CatWithTranslation.{0, 1}) :
 #print axioms RingHom.ker_eq_span_natCast_of_zmodEquiv
 #print axioms AlgebraicGeometry.Scheme.intRingEquivΓTerminal
 #print axioms AlgebraicGeometry.isClosedImmersion_terminal_from_spec_zmod
+#print axioms AlgebraicGeometry.isIntegral_terminal
+#print axioms AlgebraicGeometry.isNoetherian_terminal
+#print axioms AlgebraicGeometry.topologicalKrullDim_terminal
 #print axioms CategoryTheory.Iso.nsmul_id_eq_zero_iff
 #print axioms CategoryTheory.Iso.isIso_nsmul_id_iff
 #print axioms CategoryTheory.Functor.nsmul_id_obj_eq_zero_of_natCast_eq_zero
@@ -519,6 +555,8 @@ example (X : RelativeFM.Trans.CatWithTranslation.{0, 1}) :
 #print axioms CategoryTheory.ObjectProperty.inverseImageιEquivalence
 -- Used by Lan26k Lemma 6.14 (`ForMathlib/Topology/JacobsonSpace.lean`):
 #print axioms JacobsonSpace.eq_of_forall_exists_isOpen
+-- Lan26k Remark 2.3 (`ForMathlib/Topology/Sober.lean`):
+#print axioms IsGenericPoint.eq_of_mem_irreducibleComponents
 #print axioms CategoryTheory.Functor.preservesBiproductsOfShape_of_additive
 -- Lan26k Lemmas 6.7 and 6.8 (`ForMathlib/CategoryTheory/Triangulated/OrthogonalDecomposition/`):
 #print axioms CategoryTheory.ObjectProperty.IsOrthogonalDecomposition.isStableUnderRetracts
@@ -534,34 +572,38 @@ example (X : RelativeFM.Trans.CatWithTranslation.{0, 1}) :
 #print axioms Submodule.notMem_span_image_compl_of_card_eq_spanFinrank
 #print axioms Submodule.FG.exists_le_sup_span_range_and_notMem_sup_span
 #print axioms Submodule.FG.exists_sumElim_le_sup_span_and_notMem_sup_span
--- Stacks 09SR and 09SN are discharged from AxiomMath/Stacks in the `FourierMukaiSpaces` library
--- (not a default target, so not imported here): the `#print axioms` lines for
--- `RelativeFM.Spaces.Stacks.{tag09SRPaper, tag09SN,
--- satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement,
--- isPaperGenerator_iff_localizingClosure_eq_top_of_isCompactAb,
--- isEquivalence_iff_compactRestriction_isEquivalence_of_isPaperGenerator,
--- ...}` are at the end of
--- `FourierMukai/CategoricalPreliminaries/{Bridges,Tags,Corollaries}.lean`.
 
 -- LP26 Remarks 3.2(1), 4.9 and 5.1.
-#print axioms RelativeWeakApprox.exists_distTriang_cones_comp
-#print axioms RelativeWeakApprox.PaperM2.GluingSetup.nonempty_pLift_of_envelope
-#print axioms RelativeWeakApprox.PaperM2.GluingSetup.exists_distTriang_of_stages
-#print axioms RelativeWeakApprox.PaperM2.exists_distTriang_envelope_le_neg_one_of_le
+#print axioms FourierMukai.WeakApproximability.exists_distTriang_cones_comp
+#print axioms FourierMukai.WeakApproximability.GluingSetup.nonempty_pLift_of_envelope
+#print axioms FourierMukai.WeakApproximability.GluingSetup.exists_distTriang_of_stages
+#print axioms FourierMukai.WeakApproximability.exists_distTriang_envelope_le_neg_one_of_le
 
 -- LP26 Setup 4.4: the conclusions of Lemma 4.3(2)–(3) and the non-vacuity of the setup.
-#print axioms RelativeWeakApprox.PaperM2.GluingSetup.G_compact
-#print axioms RelativeWeakApprox.PaperM2.GluingSetup.G_paperGenerates
-#print axioms RelativeWeakApprox.PaperM2.GluingSetup.tD_le_zero_eq_coprod
-#print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.nonempty_gluingSetup_zeroSub
+#print axioms FourierMukai.WeakApproximability.WeakApproximationData.monoBound
+#print axioms FourierMukai.WeakApproximability.isZeroDetecting_of_retract
+#print axioms FourierMukai.WeakApproximability.isZeroDetecting_shift
+#print axioms FourierMukai.WeakApproximability.isZeroDetecting_leftAdjoint_obj
+#print axioms FourierMukai.WeakApproximability.GluingSetup.G_compact
+#print axioms FourierMukai.WeakApproximability.GluingSetup.G_isZeroDetecting
+#print axioms FourierMukai.WeakApproximability.GluingSetup.tD_le_zero_eq_coprod
 
 -- LP26 Definition 2.1 as a predicate on the triple, its monotonicity in the bound, and its
 -- non-vacuity; Setup 4.4's positive bound.
-#print axioms RelativeWeakApprox.PaperM2.IsWeakApproximationData.mono
-#print axioms RelativeWeakApprox.PaperM2.PaperWeakApproximationData.isWeakApproximationData_of_eq
-#print axioms RelativeWeakApprox.ZeroSubcategory.isWeakApproximationData
-#print axioms RelativeWeakApprox.PaperM2.GluingSetup.A_pos
+#print axioms FourierMukai.WeakApproximability.IsWeakApproximationData.mono
+#print axioms FourierMukai.WeakApproximability.WeakApproximationData.isWeakApproximationData_of_eq
+#print axioms FourierMukai.WeakApproximability.ZeroSubcategory.isWeakApproximationData
+#print axioms FourierMukai.WeakApproximability.GluingSetup.A_pos
 #print axioms CategoryTheory.Adjunction.mateUnitCounitSquares
+#print axioms CategoryTheory.Adjunction.rightAdjointUniq_ofNatIsoLeft_hom
+#print axioms CochainComplex.exists_compatible_lifts
+#print axioms CochainComplex.toCocycle_injective
+#print axioms DerivedCategory.mono_homologyFunctor_map_hom₃
+#print axioms CategoryTheory.ObjectProperty.exists_colimit_of_sequentialUnions
+#print axioms CategoryTheory.ObjectProperty.liftCompιIso_hom_app
+#print axioms CategoryTheory.ObjectProperty.liftCompιIso_inv_app
+#print axioms CategoryTheory.ObjectProperty.sequentialUnions_of_monotone
+#print axioms CategoryTheory.ObjectProperty.isLocalization_lift_ι_comp
 
 -- Lan26l, Section 4: the operator of a unit of a bifunctor commuting with the shifts, and the
 -- linear structure of the derived category of modules over an algebra.
@@ -580,6 +622,8 @@ example (X : RelativeFM.Trans.CatWithTranslation.{0, 1}) :
 #print axioms CategoryTheory.Adjunction.barHomotopyEquiv
 #print axioms CategoryTheory.Adjunction.quasiIso_barAugmentation
 #print axioms CategoryTheory.Adjunction.projective_barObj_succ
+#print axioms CategoryTheory.Adjunction.mapBarUnit_comp_map_barD_succ
+#print axioms ModuleCat.extendScalarsCompBaseChangeIso
 #print axioms ModuleCat.barResolution
 #print axioms ModuleCat.extendRestrictScalarsAdj_barD_succ_mk
 #print axioms ModuleCat.projective_barResolution_X
@@ -622,33 +666,16 @@ example (X : RelativeFM.Trans.CatWithTranslation.{0, 1}) :
 #print axioms Polynomial.X_tmul_one_sub_one_tmul_X_mem_nonZeroDivisors
 #print axioms ModuleCat.tensoringLeft_map_mulLeftHom_comp_of_eq_extendScalarsTensorLeftIso
 #print axioms ModuleCat.tensoringLeft_obj_map_smul_comp_of_eq_extendScalarsTensorLeftIso
-#print axioms CategoryTheory.ProjectiveResolution.map_homologyMap_comp_mapHomologyIsoLeftDerivedObj_hom_of_comp
+#print axioms
+    CategoryTheory.ProjectiveResolution.map_homologyMap_comp_mapHomologyIsoLeftDerivedObj_hom_of_comp
 #print axioms ModuleCat.preservesProjectiveObjects_extendScalars_comp_restrictScalars
 #print axioms CategoryTheory.Functor.FullyFaithful.whiskeringLeft₃
 #print axioms CategoryTheory.Functor.bifunctorComp₂₃Comparison
 #print axioms CategoryTheory.Functor.bifunctorComp₁₂Comparison
--- (`FourierMukai/ForMathlib/Algebra/Homology/DerivedCategory/ExtOfIso.lean`):
-#print axioms CategoryTheory.Abelian.Ext.linearEquivOfIso
-#print axioms CategoryTheory.Abelian.Ext.linearEquivOfIso_hom
--- (`FourierMukai/ForMathlib/Algebra/Module/EquivOfSMul.lean`):
-#print axioms LinearEquiv.ofSMulComm
-#print axioms LinearEquiv.ofSMulComm_apply
--- (`FourierMukai/ForMathlib/CategoryTheory/Adjunction/MatesHomEquiv.lean`):
-#print axioms CategoryTheory.Adjunction.leftAdjointUniq_inv_app_comp_map_counit
-#print axioms CategoryTheory.Adjunction.map_homEquiv_comp_mateEquiv_app
--- (`FourierMukai/ForMathlib/CategoryTheory/Shift/AdjunctionHomEquiv.lean`):
-#print axioms CategoryTheory.Adjunction.homEquiv_comp_map_comp_commShiftIso
--- (`FourierMukai/ForMathlib/Algebra/Module/EquivArrowCongr.lean`):
-#print axioms LinearEquiv.apply_arrowCongr_arrowCongr_symm
 #print axioms ModuleCat.extendScalarsPushoutIso
 #print axioms TensorPower.isPushout_outerFactors_tail
 #print axioms TensorPower.isPushout_outerFactors_map
 #print axioms TensorPower.outerFactors_tmul_mul_tprod_cons_snoc
--- (`FourierMukai/ForMathlib/Algebra/Module/LocalizedModule/OfTensorProductEquiv.lean`):
-#print axioms LinearEquiv.compMkOne_apply
-#print axioms LinearEquiv.compMkOne_smul
-#print axioms LinearEquiv.compMkOne_baseChange_trans
-#print axioms IsLocalizedModule.powers_of_tensorProduct_linearEquiv
 #print axioms ModuleCat.range_alternatingResolution_d_le
 #print axioms ModuleCat.quasiIso_alternatingComplexπ
 #print axioms CochainComplex.quasiIso_doubleToSingle
@@ -679,13 +706,13 @@ example (X : RelativeFM.Trans.CatWithTranslation.{0, 1}) :
 #print axioms Fin.snocLinearEquiv_single_zero
 #print axioms RingHom.compLeftₛₗ
 -- `FourierMukai/CategoricalPreliminaries/CompactObjects.lean`
-#print axioms RelativeFM.factorsFinitelyOfSize_enlarge
-#print axioms RelativeFM.small_nonzeroSupport
+#print axioms FourierMukai.CategoricalPreliminaries.factorsFinitelyOfSize_enlarge
+#print axioms FourierMukai.CategoricalPreliminaries.small_nonzeroSupport
 -- `FourierMukai/WeakApproximability/AisleClosure.lean`
-#print axioms RelativeWeakApprox.coprod_shiftTail_le
+#print axioms FourierMukai.WeakApproximability.coprod_shiftTail_le
 -- `FourierMukai/WeakApproximability/HomVanishing.lean`
 -- `FourierMukai/WeakApproximability/CompactAb.lean`
-#print axioms RelativeWeakApprox.isCompactAb_of_fullyFaithful
+#print axioms FourierMukai.WeakApproximability.isCompactAb_of_fullyFaithful
 -- Sequences with first differences of polynomial growth, for [Lan26l] Lemma 5.4
 -- (`FourierMukai/ForMathlib/Analysis/Asymptotics/ForwardDifference.lean`):
 #print axioms Asymptotics.abs_le_add_mul_pow_succ_of_abs_sub_le
@@ -732,12 +759,72 @@ example (X : RelativeFM.Trans.CatWithTranslation.{0, 1}) :
 #print axioms CategoryTheory.ShortComplex.exists_f_eq_of_quasiIso
 #print axioms HomologicalComplex.exists_d_eq_of_epi_of_quasiIso
 #print axioms CategoryTheory.ShortComplex.exists_f_eq_sub_of_quasiIso
+
+-- Example-Claim C.4 of [GL26]: general lemmas
+-- (`FourierMukai/CategoricalPreliminaries/Mates/TwistedSum.lean`)
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.twistedSum
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.twistedSum_unit_comp
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.twistedSum_counit_components
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.twistedShiftSum_counit_components
+#print axioms FourierMukai.CategoricalPreliminaries.Adjunction.commShift_unipotent_hom
+-- (`FourierMukai/CategoricalPreliminaries/TwoCategory/TriangulatedOfFunctor.lean`)
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.homOf_F
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.hom₂Of_τ
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.isoOf_hom_τ
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.isoOf_inv_τ
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.adjunctionOf_unit_τ
+-- (`FourierMukai/ForMathlib/Algebra/Homology/DerivedCategory/ResidueExtension.lean`)
+#print axioms ModuleCat.projective_or_exists_retraction
+#print axioms DerivedCategory.residueExtension
+#print axioms DerivedCategory.residueExtension_ne_zero
+#print axioms DerivedCategory.map_quotientPow_comp_residueExtension
+#print axioms DerivedCategory.residueExtension_comp_map_quotientPow
+#print axioms DerivedCategory.projective_or_nonempty_iso
+#print axioms DerivedCategory.map_comp_residueExtension_eq_zero
+#print axioms DerivedCategory.residueExtension_comp_map_eq_zero
+-- (`FourierMukai/ForMathlib/CategoryTheory/Adjunction/Biprod.lean`)
+#print axioms CategoryTheory.Adjunction.biprod
+#print axioms CategoryTheory.Adjunction.commShift_biprod
+#print axioms CategoryTheory.Adjunction.rightAdjointObjIsoBiprod
+-- (`FourierMukai/ForMathlib/CategoryTheory/ExtendByZero.lean`)
+#print axioms CategoryTheory.extendByZero_naturality
+-- (`FourierMukai/ForMathlib/CategoryTheory/ObjectProperty/FiniteSums.lean`)
+#print axioms CategoryTheory.ObjectProperty.idSumFactors_of_finiteSums
+#print axioms CategoryTheory.ObjectProperty.finiteSums_indecomposable
+-- (`FourierMukai/ForMathlib/CategoryTheory/ObjectProperty/LiftShift.lean`)
+#print axioms CategoryTheory.ObjectProperty.commShift_preimage_whiskeringRight
+-- (`FourierMukai/ForMathlib/CategoryTheory/Preadditive/BinaryBicone.lean`)
+#print axioms CategoryTheory.Limits.BinaryBicone.isoOfIsBilimit_hom_fst
+#print axioms CategoryTheory.Limits.BinaryBicone.isoOfIsBilimit_hom_snd
+#print axioms CategoryTheory.Limits.BinaryBicone.commShift_isoOfIsBilimit_hom
+-- (`FourierMukai/ForMathlib/CategoryTheory/Preadditive/IdSumFactors.lean`)
+#print axioms CategoryTheory.NatTrans.ofIdSumFactors
+-- (`FourierMukai/ForMathlib/CategoryTheory/Shift/ConjugateByEquivalence.lean`)
+#print axioms CategoryTheory.Equivalence.exists_natTrans_shift_notMem
+-- (`FourierMukai/ForMathlib/CategoryTheory/Shift/ExtendByZero.lean`)
+#print axioms CategoryTheory.exists_natTrans_shift_one
+-- (`FourierMukai/ForMathlib/CategoryTheory/Shift/ExtendFamily.lean`)
+#print axioms CategoryTheory.NatTrans.ofShiftClosure
+-- (`FourierMukai/ForMathlib/CategoryTheory/Shift/MapShiftInverse.lean`)
+#print axioms CategoryTheory.Functor.map_shiftFunctorCompIsoId_inv_comp_shift
+-- (`FourierMukai/ForMathlib/CategoryTheory/Shift/SignedShift.lean`)
+#print axioms CategoryTheory.shift_app_eq_neg_app_shift
+#print axioms CategoryTheory.shiftFunctorCompIsoId_inv_app_comp_shift
+#print axioms CategoryTheory.shiftFunctorSignedCommShift
+#print axioms CategoryTheory.isTriangulated_shiftFunctor
+#print axioms CategoryTheory.commShift_shiftAdjunction
+-- (`FourierMukai/ForMathlib/CategoryTheory/Shift/SignedShiftComparison.lean`)
+#print axioms CategoryTheory.Functor.commShift_commShiftIso_hom
+#print axioms CategoryTheory.Functor.commShift_flipObjShiftIso
+-- (`FourierMukai/ForMathlib/RingTheory/DiscreteValuationRing/HomQuotientPow.lean`)
+#print axioms IsDiscreteValuationRing.length_linearMap_quotient_pow'
+#print axioms IsDiscreteValuationRing.length_linearMap_quotient_pow
+#print axioms IsDiscreteValuationRing.exists_mulPow_comp_eq
+#print axioms IsDiscreteValuationRing.exists_comp_quotPow_eq
 -- General lemmas for [Lan26l] §2.6 and Lemma 3.1
 -- (`FourierMukai/ForMathlib/Algebra/Category/ModuleCat/RestrictScalars.lean`):
 #print axioms ModuleCat.restrictScalarsSelfIsoQuotientKer
 #print axioms ModuleCat.finite_restrictScalars_of_ringEquiv
-#print axioms ModuleCat.linearEquivOfIsoRestrictScalars
-#print axioms ModuleCat.linearEquivOfIsoRestrictScalars_apply
 -- (`FourierMukai/ForMathlib/Algebra/Homology/ProjectiveResolutionOfQuasiIso.lean`):
 #print axioms CochainComplex.restrictionToSingle₀
 #print axioms CochainComplex.restrictionToSingle₀_f_zero
@@ -774,10 +861,176 @@ example (X : RelativeFM.Trans.CatWithTranslation.{0, 1}) :
 -- (`FourierMukai/ForMathlib/RingTheory/Annihilator.lean`):
 #print axioms Ideal.map_algebraMap_le_annihilator_localizedModule
 #print axioms Module.annihilator_le_annihilator_linearMap
+-- (`FourierMukai/ForMathlib/RingTheory/LocalRing/FreeOfExt.lean`), [AJS23, Lemma 2.2]:
+#print axioms ModuleCat.subsingleton_ext_one_iff_of_surjective
+#print axioms Module.free_of_subsingleton_ext_residueField
+#print axioms Module.subsingleton_ext_localizedModule_residueField
+#print axioms Module.mem_freeLocus_of_subsingleton_ext_residueField
 -- (`FourierMukai/ForMathlib/RingTheory/LocalRing/LengthRestrictScalars.lean`):
 #print axioms Module.length_eq_length_residueField_mul_of_isFiniteLength
 #print axioms Module.length_eq_length_residueField_mul
 #print axioms Module.finrank_eq_finrank_residueField_mul
 #print axioms Module.finrank_eq_finrank_residueField_mul_of_linearEquiv
 #print axioms Module.finite_of_linearEquiv_of_length_ne_top
+#print axioms CategoryTheory.Functor.eq_biprodDesc
+#print axioms CategoryTheory.MorphismProperty.presheaf_of_forall_exists_comp_eq_iff
+#print axioms SheafOfModules.homOfEq_eq
+-- Noetherian schemes; adjoint equivalences; the unit and counit of mates
+-- (`FourierMukai/ForMathlib/AlgebraicGeometry/Noetherian.lean`,
+-- `FourierMukai/ForMathlib/CategoryTheory/Adjunction/`)
+#print axioms AlgebraicGeometry.IsNoetherian.of_iso
+#print axioms CategoryTheory.Adjunction.isEquivalence_left_iff
+#print axioms CategoryTheory.Adjunction.MateUnitCounitSquares.prop_map_unit_app_iff
+#print axioms CategoryTheory.Adjunction.MateUnitCounitSquares.prop_map_counit_app_iff
+-- Objects which dualize the morphisms into another object, and Serre duality under equivalences
+-- ([Lan26k, Lemmas 2.5 and 2.8])
+#print axioms CategoryTheory.IsHomDualizing.map
+#print axioms CategoryTheory.IsHomDualizing.of_iso
+#print axioms CategoryTheory.IsHomDualizing.of_corepresentable
+#print axioms CategoryTheory.IsHomDualizing.bijective_dual
+#print axioms CategoryTheory.exists_dual_bijective_of_isHomDualizing
+#print axioms CategoryTheory.IsSerreTrace.isIso_compare
+#print axioms CategoryTheory.IsSerreTrace.compareIso
+#print axioms SymmetricAlgebra.finite_moduleOfCommute_of_mvPolynomial
+#print axioms DirectSum.lmap_homogeneousEnd
+#print axioms CochainComplex.HomComplex.Cocycle.equivHomShift_symm_f
+-- (`FourierMukai/ForMathlib/AlgebraicGeometry/OpenImmersionSpec.lean`):
+#print axioms CommRingCat.flat_of_isOpenImmersion_specMap
+#print axioms CommRingCat.isOpenImmersion_specMap_of_comp_eq
+#print axioms CommRingCat.epi_of_isOpenImmersion_specMap
+-- (`FourierMukai/ForMathlib/AlgebraicGeometry/OpenImmersionStalk.lean`):
+#print axioms AlgebraicGeometry.IsOpenImmersion.nonempty_stalk_ringEquiv
+-- (`FourierMukai/ForMathlib/AlgebraicGeometry/SectionsAlgebra.lean`):
+#print axioms AlgebraicGeometry.Scheme.sectionsAlgebra
+#print axioms AlgebraicGeometry.Scheme.isScalarTower_sectionsAlgebra
+#print axioms AlgebraicGeometry.Scheme.flat_sectionsAlgebra
+-- (`FourierMukai/ForMathlib/Algebra/Category/ModuleCat/RestrictScalarsSquare.lean`):
+#print axioms ModuleCat.restrictScalarsSquareMap
+#print axioms ModuleCat.restrictScalarsSquareMap_apply
+-- (`FourierMukai/ForMathlib/Algebra/Module/LocalizedModule/ExistsSMulMemRange.lean`):
+#print axioms IsLocalizedModule.exists_smul_mem_range
+-- (`FourierMukai/ForMathlib/LinearAlgebra/SymmetricAlgebra/HomogeneousSpan.lean`):
+#print axioms SymmetricAlgebra.homogeneousSpan
+#print axioms SymmetricAlgebra.homogeneousSpan_le_iff
+#print axioms SymmetricAlgebra.homogeneousSpanSum
+#print axioms SymmetricAlgebra.mem_homogeneousSpanSum
+#print axioms SymmetricAlgebra.of_mem_homogeneousSpanSum
+#print axioms SymmetricAlgebra.of_generator_mem_homogeneousSpanSum
+#print axioms SymmetricAlgebra.ι_smul_mem_homogeneousSpanSum
+#print axioms SymmetricAlgebra.smul_mem_homogeneousSpanSum
+#print axioms SymmetricAlgebra.exists_homogeneous_span_eq_top
+-- (`FourierMukai/ForMathlib/RingTheory/Localization/TensorProductAway.lean`):
+#print axioms IsLocalization.Away.tensorProduct_map
+-- (`FourierMukai/ForMathlib/RingTheory/FiniteType.lean`):
+#print axioms Algebra.FiniteType.exists_finset_subset_adjoin_eq_top
+-- Bounded complexes with cohomology in a Serre class ([Lan26k, Lemma 4.2])
+#print axioms CochainComplex.exists_quasiIso_forall_prop_X
+-- Morphisms into a complex whose cohomology objects have no higher extensions ([Lan26k, Lemma 4.1])
+#print axioms DerivedCategory.nonempty_hom_shift_equiv
+#print axioms PrimeSpectrum.not_isClosed_of_forall_eq_zero
+-- Lan26k Lemmas 6.7 and 6.8 (`ForMathlib/CategoryTheory/Triangulated/OrthogonalDecomposition/`):
+#print axioms CategoryTheory.ObjectProperty.isOrthogonalDecomposition_essImage
+#print axioms CategoryTheory.Pretriangulated.isIndecomposable_of_exists_hom_ne_zero
+-- Lan26k Lemmas 6.9 and 6.10, the abstract parts:
+#print axioms CategoryTheory.Functor.isEquivalence_pi'_lift
+#print axioms CategoryTheory.Adjunction.isIso_counit_app_of_isEquivalence_pi'
+#print axioms ModuleCat.exists_hom_ne_zero_of_isField
+#print axioms FourierMukai.BaseChange.FMCube.TensorPullPushData.nonempty_restrictTransform_iso
+-- (`FourierMukai/ForMathlib/Algebra/Homology/DerivedCategory/ExtOfIso.lean`):
+#print axioms CategoryTheory.Abelian.Ext.linearEquivOfIso
+#print axioms CategoryTheory.Abelian.Ext.linearEquivOfIso_hom
+-- (`FourierMukai/ForMathlib/Algebra/Module/EquivOfSMul.lean`):
+#print axioms LinearEquiv.ofSMulComm
+#print axioms LinearEquiv.ofSMulComm_apply
+-- (`FourierMukai/ForMathlib/CategoryTheory/Adjunction/MatesHomEquiv.lean`):
+#print axioms CategoryTheory.Adjunction.leftAdjointUniq_inv_app_comp_map_counit
+#print axioms CategoryTheory.Adjunction.map_homEquiv_comp_mateEquiv_app
+-- (`FourierMukai/ForMathlib/CategoryTheory/Shift/AdjunctionHomEquiv.lean`):
+#print axioms CategoryTheory.Adjunction.homEquiv_comp_map_comp_commShiftIso
+-- (`FourierMukai/ForMathlib/Algebra/Module/EquivArrowCongr.lean`):
+#print axioms LinearEquiv.apply_arrowCongr_arrowCongr_symm
+-- (`FourierMukai/ForMathlib/Algebra/Module/LocalizedModule/OfTensorProductEquiv.lean`):
+#print axioms LinearEquiv.compMkOne_apply
+#print axioms LinearEquiv.compMkOne_smul
+#print axioms LinearEquiv.compMkOne_baseChange_trans
+#print axioms IsLocalizedModule.powers_of_tensorProduct_linearEquiv
+-- Categorical lemmas for [GL26b] Section 4 (`ForMathlib/CategoryTheory/`):
+#print axioms CategoryTheory.ObjectProperty.isoOfHomEquiv
+#print axioms CategoryTheory.ObjectProperty.comp_isoOfHomEquiv_hom
+#print axioms CategoryTheory.Functor.comp_map_eq_of_squares
+#print axioms CategoryTheory.Functor.isoOfIsoCompEquivalence
+-- [GL26] Example 2.1, second claim ([Nee92, Theorem 1.1, Lemma 1.2]): the results on Mathlib alone
+#print axioms CategoryTheory.ExactPairing.isZero_obj_of_map_coevaluation_eq_zero
+#print axioms CategoryTheory.ExactPairing.map_eq_zero_of_comp_coevaluation_eq_zero
+#print axioms CategoryTheory.Triangulated.killedBy_shift
+#print axioms CategoryTheory.Triangulated.killedBy_ext₂
+#print axioms CategoryTheory.Triangulated.triangEnvelope_le_killedBy
+#print axioms CategoryTheory.Triangulated.exists_comp_map_smul_eq_zero
+#print axioms Ideal.exists_mem_mk_mem_nonZeroDivisors
+#print axioms Ideal.exists_forall_mul_mem_of_le_comap_map
+#print axioms Ideal.pow_le_of_mul_le
+#print axioms Ideal.exists_not_le_of_radical
+#print axioms Ideal.exists_not_le_comap
+#print axioms Ideal.exists_eq_top_of_forall_prime
+#print axioms TopologicalSpace.NoetherianSpace.finite_setOf_isClosed_singleton_notMem
+#print axioms AlgebraicGeometry.exists_isPullback_specMap_of_fromSpecResidueField
 #print axioms MvPolynomial.finite_moduleOfCommute_of_surjective
+-- [GL26, Lemma 7.6]: the Hom-bijections of an adjunction in a bicategory
+-- (`FourierMukai/ForMathlib/CategoryTheory/Bicategory/Adjunction/HomEquiv.lean`)
+#print axioms CategoryTheory.Bicategory.Adjunction.comp_homEquiv₁
+#print axioms CategoryTheory.Bicategory.Adjunction.comp_homEquiv₂
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.conjugateEquiv_comp_eq
+#print axioms FourierMukai.CategoricalPreliminaries.conjugateEquiv_comp_eq_matesHom
+-- [GL26, Lemma 2.13]: given composition isomorphisms of the direct images
+#print axioms FourierMukai.CategoricalPreliminaries.PullPseudofunctor.toPullPushDataOfPushComp
+#print axioms FourierMukai.CategoricalPreliminaries.PullPseudofunctor.Restriction.pushIso_assoc
+-- General lemmas on categories and modules
+#print axioms DerivedCategory.isZero_homology_singleFunctor_obj
+#print axioms CochainComplex.truncGEXIsoCokernel
+#print axioms Submodule.bijective_smul_submoduleOf
+#print axioms CategoryTheory.Limits.isIso_map_sigmaDesc_of_isZero
+#print axioms CategoryTheory.MonoidalClosed.retractTensorIhom
+#print axioms CategoryTheory.MonoidalLinear.of_smul_id
+#print axioms CategoryTheory.MonoidalLinear.isZero_tensorObj_of_smul_id_left_eq_zero
+#print axioms CategoryTheory.MonoidalLinear.isZero_tensorObj_of_smul_id_right_eq_zero
+#print axioms CategoryTheory.ObjectProperty.isStableUnderRetracts_of_isIdempotentComplete
+#print axioms CategoryTheory.Functor.instIsStableUnderRetractsKernel
+#print axioms CategoryTheory.Functor.instIsClosedUnderColimitsOfShapeKernel
+#print axioms CategoryTheory.Subfunctor.isPullback_of_range_eq_preimage
+#print axioms Module.Injective.exists_pow_smul_smul_sub_eq_zero
+-- Categories whose objects are zero (`FourierMukai/ForMathlib/CategoryTheory/Functor/IsZero.lean`)
+#print axioms CategoryTheory.Functor.isEquivalence_of_forall_isZero
+-- The ring ℤ[√-3] ([Lan26g, Example 8.5], `FourierMukai/Examples/ArithmeticConic/Ring.lean`)
+#print axioms FourierMukai.Examples.ArithmeticConic.eqn_mem_sq_iff
+#print axioms FourierMukai.Examples.ArithmeticConic.eq_primeTwo_of_two_mem
+#print axioms FourierMukai.Examples.ArithmeticConic.natCard_quotient_primeTwo
+#print axioms FourierMukai.Examples.ArithmeticConic.natCard_quotient_span_five
+-- The coordinate rings of a parabola and of a hyperbola
+#print axioms MvPolynomial.quotientParabolaEquiv
+#print axioms MvPolynomial.quotientHyperbolaEquiv
+-- The transpose of an isomorphism along an adjunction
+#print axioms CategoryTheory.Adjunction.isIso_unit_app_comp_map_of_isIso
+
+-- Noetherian schemes; adjoint equivalences; the unit and counit of mates
+-- (`FourierMukai/ForMathlib/AlgebraicGeometry/Noetherian.lean`,
+-- `FourierMukai/ForMathlib/CategoryTheory/Adjunction/`)
+-- `FourierMukai/ForMathlib/CategoryTheory/Limits/ZeroFunctor.lean`
+#print axioms CategoryTheory.Functor.isEquivalence_iff_of_forall_isZero_obj
+
+-- `FourierMukai/ForMathlib/LinearAlgebra/Basis/Kernel.lean`
+#print axioms Module.Basis.exists_basis_of_map_eq_sub
+-- `FourierMukai/ForMathlib/CategoryTheory/Functor/MapBijective.lean`
+#print axioms CategoryTheory.Functor.map_bijective_congr
+#print axioms CategoryTheory.Adjunction.map_bijective_of_isIso_unit
+-- `FourierMukai/ForMathlib/CategoryTheory/Adjunction/RestrictConjugate.lean`
+#print axioms CategoryTheory.Adjunction.conjugateEquiv_restrictFullyFaithful_comp
+-- `FourierMukai/ForMathlib/CategoryTheory/Adjunction/UnitIso.lean`
+#print axioms CategoryTheory.Adjunction.isIso_map_unit_iff_of_mates
+#print axioms CategoryTheory.Adjunction.isIso_map_counit_iff_of_mates
+#print axioms CategoryTheory.Adjunction.isIso_map_unit_ofNatIso_iff
+#print axioms CategoryTheory.Adjunction.isIso_unit_ofNatIso_iff
+#print axioms CategoryTheory.Adjunction.isIso_map_counit_ofNatIso_iff
+#print axioms CategoryTheory.Adjunction.isIso_counit_ofNatIso_iff
+#print axioms CategoryTheory.Adjunction.isIso_map_unit_counit_iff_of_mates_ofNatIso
+-- `FourierMukai/ForMathlib/CategoryTheory/Adjunction/Opposites.lean`
+#print axioms CategoryTheory.Functor.adjunctionLeftOp

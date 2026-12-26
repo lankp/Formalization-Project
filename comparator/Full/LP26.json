@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Preprints.Full.LP26",
+  "solution_module": "FourierMukaiTest.Comparator.Full.LP26",
+  "theorem_names": [
+    "LP26.cor_weak_approx_spaces",
+    "LP26.remark_5_2",
+    "LP26.remark_5_4",
+    "LP26.lem_compact_ext_vanishing",
+    "LP26.lem_perf_vanishing",
+    "LP26.lem_qcqs_open_pushforward",
+    "LP26.prop_A8",
+    "LP26.lem_characterize_T__c"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

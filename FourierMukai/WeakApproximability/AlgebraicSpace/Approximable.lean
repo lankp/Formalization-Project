@@ -1,9 +1,10 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.AlgebraicSpace.Basic
-import FourierMukai.AlgebraicSpace.Affine.WeakApprox
+import FourierMukai.AlgebraicSpace.Affine.SupportedComparison
 import FourierMukai.Tags.Attribute
 
 /-!
@@ -20,16 +21,15 @@ base case needs.
 
 ## Main results
 
-* `UniverseDescent.satisfiesPaperWA_of_max`: in a locally `w`-small triangulated category with
-  `Type w`-indexed direct sums, weak approximability for direct sums indexed by a larger universe
-  implies it for `Type w`-indexed ones (only `w`-many summands of an existing direct sum are
-  nonzero, `UniverseDescent.small_nonzero`).  Its parts take the affine base case, stated with
+* `WeakApproximability.isCompactAb_of_max`, `WeakApproximability.envelope_le`: in a locally
+  `w`-small triangulated category with `Type w`-indexed direct sums, compactness for direct sums
+  indexed by a larger universe implies it for `Type w`-indexed ones, and the envelopes of the two
+  agree in one direction (only `w`-many summands of an existing direct sum are nonzero,
+  `WeakApproximability.small_nonzero`).  They take the affine base case, stated with
   direct sums indexed by the Hom universe `Type (u + 1)` of `D(𝒪_X)`, to the coproduct universe `u`
   of Definition 5.3 and Proposition 5.8.
 * `exists_fg_eq_zeroLocusPoints`: the closed subsets of `|Spec R|` with quasi-compact complement
   are the `V(I)` with `I` finitely generated.
-* `isOpenImmersion_of_isIso'`: an isomorphism of algebraic spaces is an open immersion
-  (AxiomMath's `isOpenImmersion_of_isIso`, outside the import list, reproduced).
 * `exists_site_intObject_isAffine_nonempty`: some big fppf site contains `Spec ℤ`
   (`AlgebraicGeometry.BigFppfSite.exists_contains`), the witness of the non-vacuity statements.
 
@@ -41,13 +41,13 @@ base case needs.
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-open AlgebraicGeometry AlgebraicGeometry.Space RelativeWeakApprox
+open AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.LP26
+namespace FourierMukai.WeakApproximability
 
 universe w v v' u
 
-namespace UniverseDescent
+section UniverseDescent
 
 section
 
@@ -116,8 +116,8 @@ theorem isClosedUnderColimitsOfShape_discrete [LocallySmall.{w} C] [HasCoproduct
 /-- **Compactness descends to a smaller coproduct universe**: an object compact against
 `Type (max w v')`-indexed direct sums is compact against `Type w`-indexed ones (reindex a
 `Type w`-indexed family along `ULift`). -/
-theorem isCompactAb_of_max {K : C} (hK : SumUniverse.IsCompactAb.{max w v'} K) :
-    SumUniverse.IsCompactAb.{w} K := by
+theorem isCompactAb_of_max {K : C} (hK : IsCompactAb.{max w v'} K) :
+    IsCompactAb.{w} K := by
   classical
   constructor
   intro I _ E _
@@ -128,7 +128,7 @@ theorem isCompactAb_of_max {K : C} (hK : SumUniverse.IsCompactAb.{max w v'} K) :
     (fun s m hm => Sigma.hom_ext (f := E) m _ fun i => by
       rw [Sigma.ι_comp_desc]
       exact hm ⟨i⟩)
-  have hb := SumUniverse.bijective_sumMap_of_isColimit hK hc'
+  have hb := bijective_sumMap_of_isColimit hK hc'
   let φ : (DirectSum I fun i => (K ⟶ E i)) →+ (DirectSum (ULift.{v'} I) fun i => (K ⟶ E' i)) :=
     DirectSum.toAddMonoid fun i => DirectSum.of (fun i : ULift.{v'} I => (K ⟶ E' i)) ⟨i⟩
   let ψ : (DirectSum (ULift.{v'} I) fun i => (K ⟶ E' i)) →+ (DirectSum I fun i => (K ⟶ E i)) :=
@@ -143,12 +143,12 @@ theorem isCompactAb_of_max {K : C} (hK : SumUniverse.IsCompactAb.{max w v'} K) :
     simp [φ, ψ]
   let α : (DirectSum I fun i => (K ⟶ E i)) ≃+ (DirectSum (ULift.{v'} I) fun i => (K ⟶ E' i)) :=
     AddMonoidHom.toAddEquiv φ ψ hψφ hφψ
-  refine SumUniverse.bijective_of_comm (SumUniverse.sumMap K c') _ α (AddEquiv.refl _)
+  refine bijective_of_comm (sumMap K c') _ α (AddEquiv.refl _)
     (fun x => ?_) hb
   induction x using DirectSum.induction_on with
   | zero => simp only [map_zero]
   | of i g =>
-    simp [α, φ, c', SumUniverse.sumMap]
+    simp [α, φ, c', sumMap]
   | add x y hx hy =>
     simp only [map_add] at hx hy ⊢
     rw [hx, hy]
@@ -163,35 +163,15 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
 /-- **The coproduct closure descends**: in a locally `w`-small category with `Type w`-indexed
 direct sums, `Coprod.{v'} P ≤ Coprod.{w} P` for every index universe `v'`. -/
 theorem coprod_le [LocallySmall.{w} C] [HasCoproducts.{w} C] (P : ObjectProperty C) :
-    SumUniverse.Coprod.{v'} P ≤ SumUniverse.Coprod.{w} P := by
-  have : ∀ J : Type v', (SumUniverse.Coprod.{w} P).IsClosedUnderColimitsOfShape (Discrete J) :=
+    Coprod.{v'} P ≤ Coprod.{w} P := by
+  have : ∀ J : Type v', (Coprod.{w} P).IsClosedUnderColimitsOfShape (Discrete J) :=
     fun J => isClosedUnderColimitsOfShape_discrete.{w} _ J
-  exact SumUniverse.Coprod.le SumUniverse.Coprod.le_coprod
+  exact Coprod.le Coprod.le_coprod
 
 /-- The envelopes descend likewise. -/
 theorem envelope_le [LocallySmall.{w} C] [HasCoproducts.{w} C] (H : C) (a b : ℤ) :
-    SumUniverse.envelope.{v'} H a b ≤ SumUniverse.envelope.{w} H a b :=
+    envelope.{v'} H a b ≤ envelope.{w} H a b :=
   ObjectProperty.monotone_retractClosure (coprod_le.{w} _)
-
-/-- **Weak approximability descends to a smaller coproduct universe**: in a locally `w`-small
-category with `Type w`-indexed direct sums, weak approximability for `Type (max w v')`-indexed
-direct sums (LP26 Definition 2.1) implies it for `Type w`-indexed ones, with the same
-generator, `t`-structure and bound. -/
-theorem satisfiesPaperWA_of_max [LocallySmall.{w} C] [HasCoproducts.{w} C]
-    (h : SumUniverse.SatisfiesPaperWA.{max w v'} C) : SumUniverse.SatisfiesPaperWA.{w} C := by
-  obtain ⟨W⟩ := h
-  exact ⟨{
-    G := W.G
-    t := W.t
-    A := W.A
-    A_pos := W.A_pos
-    G_compact := isCompactAb_of_max W.G_compact
-    G_paperGenerates := W.G_paperGenerates
-    G_mem_le := W.G_mem_le
-    hom_vanishing := W.hom_vanishing
-    exists_triangle := fun F hF => by
-      obtain ⟨E, D, f, g, k, hT, hE, hD⟩ := W.exists_triangle F hF
-      exact ⟨E, D, f, g, k, hT, envelope_le.{w} _ _ _ _ hE, hD⟩ }⟩
 
 end
 
@@ -206,7 +186,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance] pointTopology
 
-open Supported
+open FourierMukai.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -229,10 +209,8 @@ def toDqcSupported (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
 
 section
 
-variable (X : AlgebraicSpaces B S hS) [(QcohDerived B S hS X).IsTriangulated]
+variable (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1))
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
-    [(DqcSupported X T).IsTriangulated]
 
 /-- `ιZD` commutes with shifts (that of the composite of the two inclusions). -/
 instance : (ιZD X T).CommShift ℤ :=
@@ -266,7 +244,7 @@ end Affine
 
 section AffineBase
 
-open _root_.RelativeFM.Spaces.Affine in
+open FourierMukai.AlgebraicSpace.Affine in
 /-- **Closed subsets of `|Spec R|` with quasi-compact complement are the `V(I)`, `I` finitely
 generated** (Mathlib's `PrimeSpectrum.isCompact_isOpen_iff_ideal`, along the homeomorphism
 `|h_U| ≃ₜ X_U ≃ₜ Spec R`, AxiomMath's `schemePointsHomeomorph`, Stacks 03BX). -/
@@ -288,23 +266,6 @@ theorem exists_fg_eq_zeroLocusPoints (U : BigFppfOver B S hS)
 
 end AffineBase
 
-/-! ### Isomorphisms are open immersions -/
-
-section Iso
-
-/-- **An isomorphism of algebraic spaces is an open immersion.**  AxiomMath's two-line proof of
-`AlgebraicGeometry.Space.isOpenImmersion_of_isIso` (`Spaces/QuasiSeparatedCriteria.lean`, outside
-the import list), reproduced. -/
-theorem isOpenImmersion_of_isIso' {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ G)
-    [IsIso f] : IsOpenImmersion B S hS f := by
-  refine MorphismProperty.relative.of_exists (fun a g ↦ ⟨a, g ≫ inv f, 𝟙 a, ?_, ?_⟩)
-  · exact IsPullback.of_vert_isIso ⟨by simp⟩
-  · change AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (𝟙 a))
-    rw [CategoryTheory.Functor.map_id]
-    infer_instance
-
-end Iso
-
 /-! ### Non-vacuity -/
 
 section NonVacuity
@@ -321,4 +282,4 @@ theorem exists_site_intObject_isAffine_nonempty :
 
 end NonVacuity
 
-end RelativeFM.Spaces.LP26
+end FourierMukai.WeakApproximability

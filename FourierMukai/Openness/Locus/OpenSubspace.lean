@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Statements.Notions
 import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
@@ -34,16 +35,16 @@ AxiomMath: `openSubspaceOfPoints`, `isOpenSubspace_openSubspaceOfPoints`,
 `range_pointsMap_ι_openSubspaceOfPoints`,
 `noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian`, `exists_atlas_iff_forall_etale`,
 `isLocallyNoetherian_isLocal_etale`, `isEtale_comp`, `pointsMap_injective_of_mono`,
-`isOpenMap_pointsMap_of_isOpenImmersion` (in the import closure).
+`isOpenMap_pointsMap_of_isOpenImmersion`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Locus
+namespace FourierMukai.Openness
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -112,7 +113,7 @@ theorem isAbsolutelyQuasiSeparated_openSubspace (hZ : B.Contains (⊤_ Scheme.{u
     (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     IsAbsolutelyQuasiSeparated B S hS hZ (openSubspace W hW).1 :=
   isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ (openSubspace W hW).2 hX
-    (LP26.isQuasiSeparated_of_mono' (openSubspaceOfPoints B S hS X.1 W).ι)
+    (WeakApproximability.isQuasiSeparated_of_mono' (openSubspaceOfPoints B S hS X.1 W).ι)
 
 /-- **An open subspace of a Noetherian algebraic space is Noetherian**: it is quasi-compact
 (`isQuasiCompactSpace_openSubspace`), quasi-separated, and locally Noetherian because every
@@ -139,4 +140,4 @@ theorem isOpenEmbedding_ptsMap_openSubspaceι :
     (pointsMap_injective_of_mono B S hS (openSubspaceOfPoints B S hS X.1 W).ι)
     (isOpenMap_pointsMap_of_isOpenImmersion B S hS _ (isOpenImmersion_openSubspaceι W hW))
 
-end RelativeFM.Spaces.Locus
+end FourierMukai.Openness

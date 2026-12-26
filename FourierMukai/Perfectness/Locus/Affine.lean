@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Perfectness.Locus.Ring
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedBaseChange
@@ -16,9 +17,9 @@ import StacksFrontier.Homology.PseudoCoherent.Coherent
 /-!
 # Perfectness spreads out along a morphism of affine objects
 
-A step of Neeman, arXiv:1406.7599, Lemma 5.14 with Lemma 5.17, on one affine chart.  Let
-`g : U' ⟶ U` be a morphism of affine objects of the big fppf site, with rings `R = Γ(U)`,
-`R' = Γ(U')`, and let `E ∈ D_qc(h_U)` with derived sections `K = RΓ(E) ∈ D(R)` (so `E ≅ K^~`).
+A step of [Nee23, Lemma 5.14 with Lemma 5.17], on one affine chart.  Let `g : U' ⟶ U` be a morphism
+of affine objects of the big fppf site, with rings `R = Γ(U)`, `R' = Γ(U')`, and let `E ∈ D_qc(h_U)`
+with derived sections `K = RΓ(E) ∈ D(R)` (so `E ≅ K^~`).
 
 ## Main results
 
@@ -39,12 +40,9 @@ A step of Neeman, arXiv:1406.7599, Lemma 5.14 with Lemma 5.17, on one affine cha
 
 Boundedness: `K` bounded below is a hypothesis (it is used by Stacks 0BYP).
 
-Nothing is assumed.
-
 ## References
 
-* A. Neeman, *An improvement on the base-change theorem and the functor f^!*, arXiv:1406.7599,
-  Lemmas 5.14, 5.17.
+* [Nee23, Lemmas 5.14, 5.17].
 * Stacks Project, Tags 066E, 0BYP.
 
 ## Tags
@@ -57,7 +55,7 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
   CochainComplex.DerivedExtensionScalars
 
-namespace RelativeFM.SpacesVerified.PerfectLocus
+namespace FourierMukai.Perfectness
 
 universe u
 
@@ -143,10 +141,10 @@ theorem isUnit_representedAffineCommRingCatHom_openSubHom
     (RingedSpace.mem_basicOpen _ _ z hz).1
       (((Scheme.preimage_basicOpen_top _ _).symm.trans hk).ge hz)
 
-/-- **Perfectness on a basic open** (Neeman, arXiv:1406.7599, Lemmas 5.14, 5.17): let
-`g : U' ⟶ U` be a morphism of affine objects and `E ∈ D_qc(h_U)` whose sections
-`K = RΓ(E) ∈ D(R)` are pseudo-coherent and bounded below.  If `Lg^*E` is perfect, then for every
-prime `q` of `R' = Γ(U')` there is `s ∈ R` outside `q ∩ R` with `E` perfect on `D(s)`. -/
+/-- **Perfectness on a basic open** ([Nee23, Lemmas 5.14, 5.17]): let `g : U' ⟶ U` be a morphism of
+affine objects and `E ∈ D_qc(h_U)` whose sections `K = RΓ(E) ∈ D(R)` are pseudo-coherent and bounded
+below.  If `Lg^*E` is perfect, then for every prime `q` of `R' = Γ(U')` there is `s ∈ R` outside
+`q ∩ R` with `E` perfect on `D(s)`. -/
 theorem exists_basicOpen_isPerfect {U' : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U')] (g : U' ⟶ U)
     (E : DerivedCategory (AlgebraicGeometry.Space.Modules.{u, u} B S hS (yoneda.obj U)
@@ -229,11 +227,11 @@ theorem isPseudoCoherent_sections_and_isGE (hZ : B.Contains (⊤_ Scheme.{u}))
 
 end Sections
 
-end RelativeFM.SpacesVerified.PerfectLocus
+end FourierMukai.Perfectness
 
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.isPerfect_sections_extension_of_isPerfect_pull
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.isPerfect_pull_of_isPerfect_sections_extension
-open RelativeFM.SpacesVerified.PerfectLocus in
+#print axioms FourierMukai.Perfectness.isPerfect_sections_extension_of_isPerfect_pull
+#print axioms FourierMukai.Perfectness.isPerfect_pull_of_isPerfect_sections_extension
+open FourierMukai.Perfectness in
 #print axioms isUnit_representedAffineCommRingCatHom_openSubHom
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.exists_basicOpen_isPerfect
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.isPseudoCoherent_sections_and_isGE
+#print axioms FourierMukai.Perfectness.exists_basicOpen_isPerfect
+#print axioms FourierMukai.Perfectness.isPseudoCoherent_sections_and_isGE

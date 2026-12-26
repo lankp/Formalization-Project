@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.CompleteIntersection.DiagonalBaseChangeMap
+import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BaseChangeComp
 import FourierMukai.Tags.Attribute
 
 /-!
@@ -59,12 +60,8 @@ def extendScalarsExtensionIso :
     (extendScalars.{u, u, u} (extensionTensorRight P) ⋙ restrictScalars.{u, u, u} j₁) ⋙
         extendScalars.{u, u, u} (algebraMap P.Ring R) ≅
       extendScalars.{u, u, u} (extensionTensorMap P) ⋙ restrictScalars.{u, u, u} ι₁ :=
-  Functor.associator _ _ _ ≪≫
-    Functor.isoWhiskerLeft _ (extendScalarsBaseChangeIso j₁ (algebraMap P.Ring R)
-      (extensionTensorLeft P) ι₁
-        (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))) ≪≫
-    (Functor.associator _ _ _).symm ≪≫
-    Functor.isoWhiskerRight (extendScalarsComp' (extensionTensorLeft_comp_extensionTensorRight P)) _
+  extendScalarsCompBaseChangeIso (extensionTensorLeft_comp_extensionTensorRight P)
+    (CommRingCat.isPushout_includeLeft_map k R (IsScalarTower.toAlgHom k P.Ring R))
 
 variable [Module.Projective k P.Ring] [Module.Projective k R]
 

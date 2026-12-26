@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.Adjoints.UpperTimes
 import FourierMukai.Duality.TorLocus.PerfectCancellation
@@ -32,18 +33,16 @@ Perfectness of morphisms of schemes is local on the source for the fppf topology
 AxiomMath's `Perfect.isLocalAtSource_fppfPrecoverage`), and the statement for algebraic spaces
 follows along étale charts.
 
-This is the descent used for GL26 Lemma 2.23 (`lem:neeman188`), first part, case (1): in a
-cartesian square of `(Sp/S)_{Noeth,sep,fp}` with `v` flat, `u` is flat and locally of finite
-presentation, `g ∘ u = v ∘ f` is perfect as soon as `f` is, and `u` factors through the open
-subspace of `X` on which `g` is perfect (Neeman, arXiv:1406.7599, uses the open set `U` of
-Theorem 6.10 in the same way).  Nothing is assumed.
+This is the descent used for GL26 Lemma 2.23 (`lem:neeman188`), first part, case (1): in a cartesian
+square of `(Sp/S)_{Noeth,sep,fp}` with `v` flat, `u` is flat and locally of finite presentation,
+`g ∘ u = v ∘ f` is perfect as soon as `f` is, and `u` factors through the open subspace of `X` on
+which `g` is perfect ([Nee23] uses the open set `U` of Theorem 6.10 in the same way).
 
 ## References
 
 * GL26: Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces*,
   arXiv:2609.01298, Lemma 2.23 (`lem:neeman188`).
-* A. Neeman, *An improvement on the base-change theorem and the functor f^!*, arXiv:1406.7599,
-  Theorem 6.10.
+* [Nee23, Theorem 6.10].
 * Stacks Project, Tags 042S, 069D.
 
 ## Tags
@@ -55,7 +54,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified.PerfectLocus
+namespace FourierMukai.Perfectness
 
 universe u
 
@@ -157,7 +156,7 @@ theorem isPerfect_openSubspaceOfPoints_ι_comp {X' X Z : (BigFppfOver B S hS)ᵒ
   exact (holdsOnEveryEtaleChart_iff_surjectiveChart B S hS _ hP hX₀ hZ _).mpr
     ⟨U, Wz, a, c, α, haEtale, hcEtale, haSurj, hα.symm, hα'⟩
 
-end RelativeFM.SpacesVerified.PerfectLocus
+end FourierMukai.Perfectness
 
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.perfect_of_comp_of_surjective_of_flat
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.isPerfect_openSubspaceOfPoints_ι_comp
+#print axioms FourierMukai.Perfectness.perfect_of_comp_of_surjective_of_flat
+#print axioms FourierMukai.Perfectness.isPerfect_openSubspaceOfPoints_ι_comp

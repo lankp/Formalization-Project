@@ -54,8 +54,8 @@ variable {R : Type u} [CommRing R] {B : DifferentialGradedAlgebra.{u, v} R}
 /-- Every homomorphism from a semi-free module to an acyclic module `C` is homotopic to zero: it
 and the zero homomorphism are liftings of `F ⟶ 0` through the surjective quasi-isomorphism
 `C ⟶ 0`. -/
-theorem IsSemiFree.homotopic_zero_of_acyclic {C : DifferentialGradedModule.{u, v, w} B}
-    (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥) (hF : F.IsSemiFree)
+theorem IsSemiFree.homotopic_zero_of_acyclic [F.IsSemiFree]
+    {C : DifferentialGradedModule.{u, v, w} B} (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥)
     (hC : C.toCochainComplex.Acyclic) (φ : F ⟶ C) : Homotopic φ 0 := by
   obtain ⟨Z, hZ⟩ := Limits.HasZeroObject.zero (C := DifferentialGradedModule.{u, v, w} B)
   have hZM (z : Z.M) : z = 0 := congrArg (fun f : Z ⟶ Z ↦ f.toFun z) (hZ.eq_of_src (𝟙 Z) 0)
@@ -65,7 +65,8 @@ theorem IsSemiFree.homotopic_zero_of_acyclic {C : DifferentialGradedModule.{u, v
         ((forgetToCochainComplex B).map_isZero hZ))
   have hq : QuasiIso ((forgetToCochainComplex B).map (0 : C ⟶ Z)) :=
     ⟨fun i ↦ (quasiIsoAt_iff_exactAt _ i (hC i)).2 (hZa i)⟩
-  exact hF.homotopic_of_comp_eq hB (0 : C ⟶ Z) (fun z ↦ ⟨0, (map_zero _).trans (hZM z).symm⟩) hq
+  exact IsSemiFree.homotopic_of_comp_eq hB (0 : C ⟶ Z)
+    (fun z ↦ ⟨0, (map_zero _).trans (hZM z).symm⟩) hq
     (hZ.eq_of_tgt _ _)
 
 /-- **Proposition 1.3.2** [Avr98], the statement on `Hom`. A quasi-isomorphism `β : U ⟶ V` induces
@@ -83,11 +84,12 @@ category, on which $\operatorname{Hom}_A(F,\beta)$ acts by composition with `β�
 `hB` is the source's standing convention that $A_i = 0$ for $i < 0$, in the cohomological
 grading. -/
 @[paper Avr98 "1.3.2" "(the statement on Hom)"]
-theorem IsSemiFree.bijective_comp_of_quasiIso (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥)
-    (hF : F.IsSemiFree) (β : U ⟶ V) (hβq : QuasiIso ((forgetToCochainComplex B).map β)) (n : ℤ) :
+theorem IsSemiFree.bijective_comp_of_quasiIso [F.IsSemiFree]
+    (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥) (β : U ⟶ V)
+    (hβq : QuasiIso ((forgetToCochainComplex B).map β)) (n : ℤ) :
     Function.Bijective fun f : (toHomotopyCategory B).obj F ⟶ ((toHomotopyCategory B).obj U)⟦n⟧ ↦
       f ≫ ((toHomotopyCategory B).map β)⟦n⟧' := by
-  have hF' := fun C hC φ ↦ hF.homotopic_zero_of_acyclic (C := C) hB hC φ
+  have hF' := fun C hC φ ↦ IsSemiFree.homotopic_zero_of_acyclic (F := F) (C := C) hB hC φ
   rw [← General.leftOrthogonal_acyclic_iff, ← ObjectProperty.isColocal_trW] at hF'
   have h : (acyclic B).trW ((toHomotopyCategory B).map β) := by
     rw [acyclic_trW_eq_quasiIsomorphisms]

@@ -8,6 +8,7 @@ import FourierMukai.CategoricalPreliminaries.TwoCategory.Translation
 import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
 import FourierMukai.ForMathlib.CategoryTheory.Bicategory.InducedBicategory
 import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShift
+import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Functor
 import Mathlib.Algebra.Category.Grp.Abelian
 import Mathlib.Algebra.Homology.HomotopyCategory.Triangulated
 import Mathlib.CategoryTheory.Bicategory.Adjunction.Basic
@@ -25,6 +26,7 @@ This file formalizes, from
   - `Triang.TriangCat` is the type of objects; `Triang.instBicategory` the bicategory
     structure, all of whose 2-cell operations (identities, vertical composition, whiskerings,
     associators, unitors) are computed in `Cat`;
+  - `Triang.Hom.ofOne` is the 1-morphism of a pair `(F, ξ)`, `ξ` the isomorphism in degree one;
   - `Triang.instStrict`: it is a strict 2-category;
   - `Triang.toCatWithTranslation : StrictPseudofunctor TriangCat Trans.CatWithTranslation`
     exhibits it as a 2-subcategory of `Trans`: it is injective on 1-morphisms
@@ -50,28 +52,28 @@ This file formalizes, from
   categories if and only if it is the 1-morphism of a triequivalence
   (`Triang.isEquivalence_iff_exists_triequivalence`).
 
-Nothing is assumed: no Stacks field, no hypothesis beyond the paper's.
+The hypotheses are GL26's.
 
 ## Non-vacuity
 
-`Triang.nonempty_triangCat`: the homotopy category `K(Ab)` of complexes of abelian groups is an
-object of `Triang` (Mathlib's `HomotopyCategory` is triangulated); `Triang.nonempty_adjunction`:
-every object carries the identity triadjunction.
+`FourierMukai.Examples.nonempty_triangCat`: the homotopy category `K(Ab)` of complexes of abelian
+groups is an object of `Triang` (Mathlib's `HomotopyCategory` is triangulated);
+`FourierMukai.Examples.nonempty_adjunction_triangCat`: every object carries the identity
+triadjunction.
 
 ## Implementation notes
 
-* A triangulated category is a Mathlib pretriangulated category with shift by `ℤ` satisfying
-  the octahedral axiom (`IsTriangulated`); the paper's translation `T` is
-  `shiftFunctor C (1 : ℤ)`.
-* A triangulated functor `(F, ξ)` is a functor `F` with Mathlib's `Functor.CommShift F ℤ`
-  (the paper's `ξ` is `F.commShiftIso 1`; Mathlib asks for the whole compatible family in
-  every degree) and `Functor.IsTriangulated F`.  This is the rendering of Definition B.8
-  already used in `FourierMukai/CategoricalPreliminaries/TwoCategory/Transadjunction.lean`
-  (COVERAGE: Def B.8).
-* A trinatural transformation (Definition B.6, `def:trinat_trans`) is a natural
-  transformation with Mathlib's `NatTrans.CommShift τ ℤ`.  By Lemma B.7
-  (`RelativeFM.isTrinatural_tfae`) this is equivalent to the paper's trinaturality
-  (`RelativeFM.IsTrinatural`) and to transnaturality for `ξ`.
+* A triangulated category is a Mathlib pretriangulated category with shift by `ℤ` satisfying the
+  octahedral axiom (`IsTriangulated`); GL26's translation `T` is `shiftFunctor C (1 : ℤ)`.
+* A triangulated functor `(F, ξ)` is a functor `F` with Mathlib's `Functor.CommShift F ℤ` (GL26's
+  `ξ` is `F.commShiftIso 1`; Mathlib asks for the whole compatible family in every degree) and
+  `Functor.IsTriangulated F`.  This is the rendering of Definition B.8 already used in
+  `FourierMukai/CategoricalPreliminaries/TwoCategory/Transadjunction.lean` (COVERAGE: Def B.8).
+* A trinatural transformation (Definition B.6, `def:trinat_trans`) is a natural transformation with
+  Mathlib's `NatTrans.CommShift τ ℤ`.  By Lemma B.7
+  (`FourierMukai.CategoricalPreliminaries.isTrinatural_tfae`) this is equivalent to GL26's
+  trinaturality (`FourierMukai.CategoricalPreliminaries.IsTrinatural`) and to transnaturality for
+  `ξ`.
 
 * Objects are bundled at fixed universe levels: `TriangCat.{v, u}` has underlying category in
   `Cat.{v, u}`.
@@ -81,51 +83,11 @@ every object carries the identity triadjunction.
 
 universe v u
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 namespace Triang
 
 open CategoryTheory Category Functor Bicategory Limits Pretriangulated
-
-set_option linter.checkUnivs false in
-/-- An object of the 2-category `Triang` (GL26, Definition B.8, `def:triang`): a triangulated
-category, i.e. a pretriangulated category with shift by `ℤ` satisfying the octahedral axiom. -/
-structure TriangCat where
-  /-- The underlying category. -/
-  base : Cat.{v, u}
-  [preadditive : Preadditive base]
-  [hasZeroObject : HasZeroObject base]
-  [hasShift : HasShift base ℤ]
-  [shift_additive : ∀ n : ℤ, (shiftFunctor base n).Additive]
-  [pretriangulated : Pretriangulated base]
-  [isTriangulated : IsTriangulated base]
-
-attribute [instance] TriangCat.preadditive TriangCat.hasZeroObject TriangCat.hasShift
-  TriangCat.shift_additive TriangCat.pretriangulated TriangCat.isTriangulated
-
-/-- A 1-morphism of `Triang` (GL26, Definition B.8): a triangulated functor, i.e. a functor
-with a compatibility with the shifts (Mathlib's `Functor.CommShift`, the paper's `ξ` in
-degree 1) sending distinguished triangles to distinguished triangles. -/
-@[ext]
-structure Hom (X Y : TriangCat.{v, u}) : Type (max u v) where
-  /-- The underlying functor. -/
-  F : X.base ⥤ Y.base
-  [commShift : F.CommShift ℤ]
-  [isTriangulated : F.IsTriangulated]
-
-attribute [instance] Hom.commShift Hom.isTriangulated
-
-/-- A 2-morphism of `Triang` (GL26, Definition B.8): a trinatural transformation
-(Definition B.6, `def:trinat_trans`), rendered as a natural transformation compatible with
-the shifts (Mathlib's `NatTrans.CommShift`; equivalent to trinaturality by Lemma B.7,
-`RelativeFM.isTrinatural_tfae`). -/
-@[ext]
-structure Hom₂ {X Y : TriangCat.{v, u}} (f g : Hom X Y) : Type (max u v) where
-  /-- The underlying natural transformation. -/
-  τ : f.F ⟶ g.F
-  [commShift : NatTrans.CommShift τ ℤ]
-
-attribute [instance] Hom₂.commShift
 
 /-- The trinaturality of a 2-morphism of `Triang` (Definition B.6), from Lemma B.7. -/
 theorem Hom₂.isTrinatural {X Y : TriangCat.{v, u}} {f g : Hom X Y} (η : Hom₂ f g) :
@@ -134,84 +96,15 @@ theorem Hom₂.isTrinatural {X Y : TriangCat.{v, u}} {f g : Hom X Y} (η : Hom�
 
 /-! ### The bicategory -/
 
-/-- The identity 1-morphism (the identity functor). -/
-abbrev Hom.id (X : TriangCat.{v, u}) : Hom X X := ⟨𝟭 _⟩
-
-/-- The composite of triangulated functors. -/
-abbrev Hom.comp {X Y Z : TriangCat.{v, u}} (f : Hom X Y) (g : Hom Y Z) : Hom X Z :=
-  ⟨f.F ⋙ g.F⟩
-
-instance : CategoryStruct.{max u v} TriangCat.{v, u} where
-  Hom := Hom
-  id := Hom.id
-  comp := Hom.comp
-
-@[simp] lemma id_F (X : TriangCat.{v, u}) : (𝟙 X : X ⟶ X).F = 𝟭 _ := rfl
-@[simp] lemma comp_F {X Y Z : TriangCat.{v, u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (f ≫ g).F = f.F ⋙ g.F := rfl
-
-/-- 2-morphisms compose vertically as in `Cat`. -/
-instance homCategory (X Y : TriangCat.{v, u}) : Category.{max u v} (X ⟶ Y) where
-  Hom f g := Hom₂ f g
-  id f := ⟨𝟙 f.F⟩
-  comp α β := ⟨α.τ ≫ β.τ⟩
-
 @[ext]
 lemma hom₂_ext {X Y : TriangCat.{v, u}} {f g : X ⟶ Y} {α β : f ⟶ g} (h : α.τ = β.τ) :
     α = β :=
   Hom₂.ext h
 
-@[simp] lemma id_τ {X Y : TriangCat.{v, u}} (f : X ⟶ Y) : (𝟙 f : f ⟶ f).τ = 𝟙 f.F := rfl
-@[simp] lemma comp_τ {X Y : TriangCat.{v, u}} {f g h : X ⟶ Y} (α : f ⟶ g) (β : g ⟶ h) :
-    (α ≫ β).τ = α.τ ≫ β.τ := rfl
-
-instance {X Y : TriangCat.{v, u}} {f g : X ⟶ Y} (α : f ⟶ g) : NatTrans.CommShift α.τ ℤ :=
-  Hom₂.commShift α
-
-/-- Build an isomorphism of 1-morphisms of `Triang` from a natural isomorphism whose `hom`
-commutes with the shifts (its `inv` then does too, `NatTrans.CommShift.of_iso_inv`). -/
-def isoMk {X Y : TriangCat.{v, u}} {f g : X ⟶ Y} (e : f.F ≅ g.F)
-    [NatTrans.CommShift e.hom ℤ] : f ≅ g where
-  hom := ⟨e.hom⟩
-  inv := ⟨e.inv⟩
-
 @[simp] lemma isoMk_hom_τ {X Y : TriangCat.{v, u}} {f g : X ⟶ Y} (e : f.F ≅ g.F)
     [NatTrans.CommShift e.hom ℤ] : (isoMk e).hom.τ = e.hom := rfl
 @[simp] lemma isoMk_inv_τ {X Y : TriangCat.{v, u}} {f g : X ⟶ Y} (e : f.F ≅ g.F)
     [NatTrans.CommShift e.hom ℤ] : (isoMk e).inv.τ = e.inv := rfl
-
-/-- **Definition B.8** (`def:triang`): the 2-category `Triang`.  1-cells are triangulated
-functors and 2-cells trinatural transformations; all 2-cell operations (identities, vertical
-composition, whiskerings, associators, unitors) are computed in `Cat`, and they preserve
-compatibility with the shifts (Mathlib's `NatTrans.CommShift` instances).
-
-Source statement: The category of triangulated categories $\mathbf{Triang}$ has as objects the
-triangulated categories, as $1$-morphisms the triangulated functors and as $2$-morphisms the
-trinatural transformations. By \Cref{lem:trans_is_2-cat,lem:transnat_is_trinat}, it follows that
-$\mathbf{Triang}$ is a $2$-category, and actually a $2$-subcategory of $\mathbf{Trans}$.
-
-A trinatural transformation is given as a natural transformation compatible with the shifts, which
-is the same by Lemma B.7 (`isTrinatural_tfae`). -/
-@[paper GL26 "def:triang"]
-instance instBicategory : Bicategory.{max u v, max u v} TriangCat.{v, u} where
-  homCategory := homCategory
-  whiskerLeft f _ _ η := ⟨Functor.whiskerLeft f.F η.τ⟩
-  whiskerRight η h := ⟨Functor.whiskerRight η.τ h.F⟩
-  associator f g h := isoMk (Functor.associator f.F g.F h.F)
-  leftUnitor f := isoMk (Functor.leftUnitor f.F)
-  rightUnitor f := isoMk (Functor.rightUnitor f.F)
-  whiskerLeft_id := by intros; apply Hom₂.ext; ext; simp
-  whiskerLeft_comp := by intros; apply Hom₂.ext; ext; simp
-  id_whiskerLeft := by intros; apply Hom₂.ext; ext; simp [isoMk]
-  comp_whiskerLeft := by intros; apply Hom₂.ext; ext; simp [isoMk]
-  id_whiskerRight := by intros; apply Hom₂.ext; ext; simp
-  comp_whiskerRight := by intros; apply Hom₂.ext; ext; simp
-  whiskerRight_id := by intros; apply Hom₂.ext; ext; simp [isoMk]
-  whiskerRight_comp := by intros; apply Hom₂.ext; ext; simp [isoMk]
-  whisker_assoc := by intros; apply Hom₂.ext; ext; simp [isoMk]
-  whisker_exchange := by intros; apply Hom₂.ext; ext; simp
-  pentagon := by intros; apply Hom₂.ext; ext; simp [isoMk]
-  triangle := by intros; apply Hom₂.ext; ext; simp [isoMk]
 
 @[simp] lemma whiskerLeft_τ {X Y Z : TriangCat.{v, u}} (f : X ⟶ Y) {g h : Y ⟶ Z}
     (η : g ⟶ h) : (f ◁ η).τ = Functor.whiskerLeft f.F η.τ := rfl
@@ -231,6 +124,27 @@ instance instBicategory : Bicategory.{max u v, max u v} TriangCat.{v, u} where
     (ρ_ f).inv.τ = (Functor.rightUnitor f.F).inv := rfl
 
 /-! ### Strictness -/
+
+/-- **The 1-morphism of `Triang` given by a pair `(F, ξ)`** (Definition B.8, in the form of [GL26]):
+a functor `F` with a natural isomorphism `ξ : F(X⟦1⟧) ≅ F(X)⟦1⟧` such that the image
+`(F f, F g, ξ ∘ F h)` of every distinguished triangle `(f, g, h)` is distinguished.  Its translation
+isomorphism in degree one is `ξ` (`Hom.ofOne_commShiftIso_one`). -/
+@[simps F]
+noncomputable def Hom.ofOne {X Y : TriangCat.{v, u}} (F : X.base ⥤ Y.base)
+    (ξ : shiftFunctor X.base (1 : ℤ) ⋙ F ≅ F ⋙ shiftFunctor Y.base (1 : ℤ))
+    (h : ∀ T ∈ distTriang X.base, Triangle.mk (F.map T.mor₁) (F.map T.mor₂)
+      (F.map T.mor₃ ≫ ξ.hom.app T.obj₁) ∈ distTriang Y.base) : X ⟶ Y :=
+  letI := Functor.CommShift.ofOne ξ
+  haveI := (F.isTriangulated_ofOne_iff ξ).2 h
+  ⟨F⟩
+
+@[simp]
+lemma Hom.ofOne_commShiftIso_one {X Y : TriangCat.{v, u}} (F : X.base ⥤ Y.base)
+    (ξ : shiftFunctor X.base (1 : ℤ) ⋙ F ≅ F ⋙ shiftFunctor Y.base (1 : ℤ))
+    (h : ∀ T ∈ distTriang X.base, Triangle.mk (F.map T.mor₁) (F.map T.mor₂)
+      (F.map T.mor₃ ≫ ξ.hom.app T.obj₁) ∈ distTriang Y.base) :
+    (Hom.ofOne F ξ h).commShift.commShiftIso 1 = ξ :=
+  Functor.CommShift.ofOne_commShiftIso_one ξ
 
 /-- Two 1-morphisms of `Triang` with the same functor are equal when their translation
 isomorphisms agree in every degree. -/
@@ -430,11 +344,10 @@ theorem toCatWithTranslation_comp_toTrans :
     toCatWithTranslation.{v, u}.comp Trans.CatWithTranslation.toTrans = toTrans :=
   StrictPseudofunctor.ext_of_toPrelaxFunctor rfl
 
-/-- **Definition B.8** (`def:triang`): the 2-functor `Triang → Trans` is injective on
-1-morphisms: a triangulated functor `(F, ξ)` is determined by the functor `F` and the
-isomorphism `ξ : T ⋙ F ≅ F ⋙ T'` (the paper's `ξ : FT ≅ T'F`), since a commutation with the
-shifts by `ℤ` is determined by its isomorphism in degree 1
-(`Functor.CommShift.ext_of_one`).
+/-- **Definition B.8** (`def:triang`): the 2-functor `Triang → Trans` is injective on 1-morphisms: a
+triangulated functor `(F, ξ)` is determined by the functor `F` and the isomorphism
+`ξ : T ⋙ F ≅ F ⋙ T'` (GL26's `ξ : FT ≅ T'F`), since a commutation with the shifts by `ℤ` is
+determined by its isomorphism in degree 1 (`Functor.CommShift.ext_of_one`).
 
 Source statement: By Lemma B.2 and Lemma B.7, it follows that $\mathbf{Triang}$ is a
 $2$-category, and actually a $2$-subcategory of $\mathbf{Trans}$. -/
@@ -511,32 +424,6 @@ instance Adjunction.toCat_commShift {f : X ⟶ Y} {g : Y ⟶ X} (A : Bicategory.
     (Adjunction.toCat A).CommShift ℤ :=
   CategoryTheory.Adjunction.CommShift.mk' _ ℤ (inferInstanceAs (NatTrans.CommShift A.unit.τ ℤ))
 
-/-- **Definition B.9(1)** (`def:triadjunction`): a **triadjunction** `f ⊣ g` is an adjunction in
-the 2-category `Triang` (Mathlib's `Bicategory.Adjunction` in `Triang.instBicategory`); `f` is
-left triadjoint to `g` and `g` right triadjoint to `f`.
-
-Source statement: A triadjunction is an adjunction $F\dashv G$ in the $2$-category
-$\mathbf{Triang}$. We say $F$ is left triadjoint to $G$ and that $G$ is right triadjoint to $F$. -/
-@[paper GL26 "def:triadjunction" "(1)"]
-abbrev Triadjunction (f : X ⟶ Y) (g : Y ⟶ X) :=
-  Bicategory.Adjunction f g
-
-/-- **Definition B.9(2)** (`def:triadjunction`): a **triequivalence** (triangulated equivalence)
-between `X` and `Y` is an equivalence in the 2-category `Triang` (Mathlib's
-`Bicategory.Equivalence` in `Triang.instBicategory`).
-
-Source statement: A triequivalence (or triangulated equivalence) is an equivalence in the
-$2$-category $\mathbf{Triang}$. -/
-@[paper GL26 "def:triadjunction" "(2)"]
-abbrev Triequivalence (X Y : TriangCat.{v, u}) :=
-  Bicategory.Equivalence X Y
-
-/-- An adjunction `adj : F ⊣ G` in `Cat` between triangulated functors **underlies an
-adjunction in `Triang`** (Definition B.9) if some `Bicategory.Adjunction f g` in `Triang` has
-unit and counit those of `adj`. -/
-def IsAdjunctionInTriang (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.F ⊣ g.F) : Prop :=
-  ∃ A : Bicategory.Adjunction f g, A.unit.τ = adj.unit ∧ A.counit.τ = adj.counit
-
 /-- **Definition B.9** (`def:triadjunction`): an adjunction in `Cat` between triangulated functors
 underlies an
 adjunction in `Triang` if and only if its unit and counit commute with the shifts (Mathlib's
@@ -589,9 +476,10 @@ triangulated functor `(F, ξ)` and a right adjoint `G` of `F` in `Cat` with unit
 `ε`, the triangulated functor `(G, ζ)` (`Hom.rightAdjoint`) is right adjoint to `(F, ξ)` in
 `Triang`, with unit `η` and counit `ε`.
 
-Source statement: Moreover, $(G,\zeta)$ is a triangulated functor, and $\eta$ and $\epsilon$
-are trinatural.  Therefore, $(F,\xi)\dashv(G,\zeta)$ in $\mathbf{Triang}$ with unit and counit
-$\eta$ and $\epsilon$. -/
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. [...]
+Moreover, $(G,\zeta)$ is a triangulated functor, and $\eta$ and $\epsilon$ are trinatural.
+Therefore, $(F,\xi)\dashv(G,\zeta)$ in $\mathbf{Triang}$ with unit and counit $\eta$ and $\epsilon$.
+-/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "(in Triang)"]
 theorem isAdjunctionInTriang_rightAdjoint (f : X ⟶ Y) {G : Y.base ⥤ X.base} (adj : f.F ⊣ G) :
     IsAdjunctionInTriang f (f.rightAdjoint adj) adj :=
@@ -601,8 +489,9 @@ theorem isAdjunctionInTriang_rightAdjoint (f : X ⟶ Y) {G : Y.base ⥤ X.base} 
 of `(F, ξ)` in `Triang` whose adjunction has the unit and counit of an adjunction `adj` in `Cat`
 is the 1-morphism `Hom.rightAdjoint` constructed from `adj`.
 
-Source statement: Actually, a right adjoint to $F$ in $\mathbf{Cat}$ promotes to a right
-adjoint in $\mathbf{Triang}$ in a unique way. -/
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. [...]
+Actually, a right adjoint to $F$ in $\mathbf{Cat}$ promotes to a right adjoint in $\mathbf{Triang}$
+in a unique way. -/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "(in Triang, uniqueness)"]
 theorem eq_rightAdjoint_of_isAdjunctionInTriang (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.F ⊣ g.F)
     (h : IsAdjunctionInTriang f g adj) : g = f.rightAdjoint adj := by
@@ -614,8 +503,10 @@ theorem eq_rightAdjoint_of_isAdjunctionInTriang (f : X ⟶ Y) (g : Y ⟶ X) (adj
 adjoint in `Cat` if and only if it has a right adjoint in `Triang` (Mathlib's
 `Bicategory.IsLeftAdjoint` in the 2-category `Triang`).
 
-Source statement: $F$ has a right adjoint in $\mathbf{Cat}$ if, and only if, it has a right
-adjoint in $\mathbf{Triang}$. -/
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. $F$ has
+a right adjoint in $\mathbf{Cat}$ if, and only if, it has a right adjoint in $\mathbf{Triang}$.
+
+A pair $(F,\xi)$ is the 1-morphism `Hom.ofOne F ξ`. -/
 @[paper GL26 "lem:triadjoint_iff_adjoint"]
 theorem isLeftAdjoint_iff (f : X ⟶ Y) : f.F.IsLeftAdjoint ↔ Bicategory.IsLeftAdjoint f := by
   constructor
@@ -630,7 +521,8 @@ theorem isLeftAdjoint_iff (f : X ⟶ Y) : f.F.IsLeftAdjoint ↔ Bicategory.IsLef
 `η` and counit `ε`, the triangulated functor `(F, ξ)` (`Hom.leftAdjoint`) is left adjoint to
 `(G, ζ)` in `Triang`, with unit `η` and counit `ε`.
 
-Source statement: There is a similar statement for left adjoints. -/
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. [...] There is
+a similar statement for left adjoints. -/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "(left adjoints, in Triang)"]
 theorem isAdjunctionInTriang_leftAdjoint (g : Y ⟶ X) {F : X.base ⥤ Y.base} (adj : F ⊣ g.F) :
     IsAdjunctionInTriang (g.leftAdjoint adj) g adj :=
@@ -640,7 +532,8 @@ theorem isAdjunctionInTriang_leftAdjoint (g : Y ⟶ X) {F : X.base ⥤ Y.base} (
 `Triang`: a left adjoint of `(G, ζ)` in `Triang` whose adjunction has the unit and counit of an
 adjunction `adj` in `Cat` is the 1-morphism `Hom.leftAdjoint` constructed from `adj`.
 
-Source statement: There is a similar statement for left adjoints. -/
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. [...] There is
+a similar statement for left adjoints. -/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "(left adjoints, in Triang, uniqueness)"]
 theorem eq_leftAdjoint_of_isAdjunctionInTriang (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.F ⊣ g.F)
     (h : IsAdjunctionInTriang f g adj) : f = g.leftAdjoint adj := by
@@ -652,7 +545,8 @@ theorem eq_leftAdjoint_of_isAdjunctionInTriang (f : X ⟶ Y) (g : Y ⟶ X) (adj 
 has a left adjoint in `Cat` if and only if it has a left adjoint in `Triang` (Mathlib's
 `Bicategory.IsRightAdjoint` in the 2-category `Triang`).
 
-Source statement: There is a similar statement for left adjoints. -/
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. [...] There is
+a similar statement for left adjoints. -/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "(left adjoints)"]
 theorem isRightAdjoint_iff (g : Y ⟶ X) : g.F.IsRightAdjoint ↔ Bicategory.IsRightAdjoint g := by
   constructor
@@ -666,8 +560,8 @@ theorem isRightAdjoint_iff (g : Y ⟶ X) : g.F.IsRightAdjoint ↔ Bicategory.IsR
 functor is an equivalence of categories if and only if it is the 1-morphism of a triequivalence
 (Definition B.9(2)).
 
-Source statement: $F$ is an equivalence in $\mathbf{Cat}$ if, and only if, it is an
-equivalence in $\mathbf{Triang}$. -/
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. [...] $F$ is
+an equivalence in $\mathbf{Cat}$ if, and only if, it is an equivalence in $\mathbf{Triang}$. -/
 @[paper GL26 "lem:triequiv_iff_equiv" "(in Triang)"]
 theorem isEquivalence_iff_exists_triequivalence (f : X ⟶ Y) :
     f.F.IsEquivalence ↔ ∃ e : Triequivalence X Y, e.hom = f := by
@@ -694,25 +588,6 @@ theorem isEquivalence_iff_exists_triequivalence (f : X ⟶ Y) :
       ⟨e.counit.hom.τ, e.counit.inv.τ, congrArg Hom₂.τ e.counit.hom_inv_id,
         congrArg Hom₂.τ e.counit.inv_hom_id⟩).isEquivalence_functor
 
-/-- The triangulated category `C` as an object of `Triang`. -/
-abbrev TriangCat.of (C : Type u) [Category.{v} C] [Preadditive C] [HasZeroObject C]
-    [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
-    [IsTriangulated C] : TriangCat.{v, u} :=
-  @TriangCat.mk (Cat.of C) ‹_› ‹_› ‹_› ‹_› ‹_› ‹_›
-
-/-! ### Non-vacuity -/
-
-/-- Non-vacuity of Definition B.8: the homotopy category of cochain complexes of abelian groups
-is a triangulated category, an object of `Triang`. -/
-theorem nonempty_triangCat : Nonempty TriangCat.{0, 1} :=
-  ⟨TriangCat.of (HomotopyCategory AddCommGrpCat.{0} (ComplexShape.up ℤ))⟩
-
-/-- Non-vacuity of Definition B.9: the identity 1-morphism of an object of `Triang` is left
-adjoint to itself in `Triang`. -/
-theorem nonempty_adjunction (X : TriangCat.{v, u}) :
-    Nonempty (Bicategory.Adjunction (𝟙 X) (𝟙 X)) :=
-  ⟨Bicategory.Adjunction.id X⟩
-
 end Triang
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

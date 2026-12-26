@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.IteratedApproximation
 import FourierMukai.WeakApproximability.Recollement
@@ -17,11 +18,10 @@ import FourierMukai.Tags.Attribute
 /-!
 # Lemma 4.6: lifts to aisles
 
-This file proves the core lift construction of Lemma 4.6 of Lank--Pauwels.
-The only universe restriction is the one already present in
-`WeakApprox.Functoriality`: the three categories have a common hom universe.
-The source of the morphism is transported along the canonical shift
-commutation isomorphism; this is the identification made in the paper.
+This file proves the core lift construction of Lemma 4.6 of Lank--Pauwels.  The only universe
+restriction is the one already present in `WeakApprox.Functoriality`: the three categories have a
+common hom universe.  The source of the morphism is transported along the canonical shift
+commutation isomorphism; this is the identification made in [LP26].
 
 The approximation triangle is unshifted explicitly.  The proof is LP26's: the homological
 functor `Hom(G[n], -)` applied to the shift by `[1]` of `j_!W → j_!M → j_!V → j_!W[1]`, whose
@@ -36,21 +36,20 @@ The definitions of this subject that the statements of [LP26] use are in
 
 ## Main definitions
 
-* `RelativeWeakApprox.PaperM2.envelopeAndLe`: the property `P = ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}` of
+* `FourierMukai.WeakApproximability.envelopeAndLe`: the property `P = ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}` of
   Setup 4.4.
 
 ## Main results
 
-* `RelativeWeakApprox.PaperM2.nonempty_pLift_shift_iStar_obj`: general form of Lemma 4.6:
+* `FourierMukai.WeakApproximability.nonempty_pLift_shift_iStar_obj`: general form of Lemma 4.6:
   every morphism from `(i^*G)[n]` to `i^*Y`, with `Y ∈ D^{≤A+1}` and `-A-1 ≤ n ≤ A`, has a `P`-lift
   for `P = ⟨G⟩^[-3A,3A] ∩ D^{≤A+1}`.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox.PaperM2
+namespace FourierMukai.WeakApproximability
 
-open RelativeWeakApprox
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -69,19 +68,19 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
   [Pretriangulated DZ] [Pretriangulated D] [Pretriangulated DU]
   [IsTriangulated DZ] [IsTriangulated D] [IsTriangulated DU]
 
-/- We use `PLift` from `WeakApprox.PLift`, whose commuting condition is
-`iStar.map q = θ.hom ≫ f'`, i.e. the paper's `i^*q = f' ∘ θ`. -/
+/- We use `PLift` from `WeakApprox.PLift`, whose commuting condition is `iStar.map q = θ.hom ≫ f'`,
+i.e. LP26's `i^*q = f' ∘ θ`. -/
 
 /-- The shifted approximation triangle (4.2), with the bounds obtained from
 Lemma 3.4.  Here `K = A+1` and `B = 3*A`. -/
 theorem exists_distTriang_jStar_obj_envelope (R : Recollement DZ D DU)
-    (WU : PaperWeakApproximationData DU) (tD : TStructure D) (tZ : TStructure DZ)
+    (WU : WeakApproximationData.{v} DU) (tD : TStructure D) (tZ : TStructure DZ)
     (hglue : tD.le 0 = gluedLe R.iStar R.jStar tZ WU.t 0)
     {Y : D} (hY : tD.le (WU.A + 1) Y) :
     ∃ (W V : DU) (w : W ⟶ R.jStar.obj Y) (c : R.jStar.obj Y ⟶ V)
       (d : V ⟶ W⟦(1 : ℤ)⟧),
       Triangle.mk w c d ∈ distTriang DU ∧
-      envelope WU.G (1 - 3 * WU.A) (2 * WU.A + 1) W ∧
+      envelope.{v} WU.G (1 - 3 * WU.A) (2 * WU.A + 1) W ∧
       WU.t.le (WU.A + 1) W ∧ WU.t.le (-2 * WU.A) V := by
   let A : ℤ := WU.A
   let K : ℤ := A + 1
@@ -115,7 +114,7 @@ theorem exists_distTriang_jStar_obj_envelope (R : Recollement DZ D DU)
       (by
         change S.mor₃ ≫ (shiftFunctor DU 1).map (𝟙 _) = 𝟙 _ ≫ S.mor₃
         simp)
-  have hW : envelope WU.G (1 - 3 * A) (2 * A + 1) W := by
+  have hW : envelope.{v} WU.G (1 - 3 * A) (2 * A + 1) W := by
     have h := map_shift_envelope WU.G (1 - (3 * A + 1) - A) A (-K) hE
     have hlo : 1 - (3 * A + 1) - A - -K = 1 - 3 * A := by
       dsimp [K]
@@ -166,9 +165,9 @@ theorem eq_zero_of_shift_to_jShriek_obj_shift (R : Recollement DZ D DU)
 added as a hypothesis. -/
 theorem envelope_jShriek_obj [HasCoproducts.{v} D]
     (R : Recollement DZ D DU) (GU : DU) (G : D)
-    (hGU : envelope G 0 0 (R.jShriek.obj GU)) {a b : ℤ} {W : DU}
-    (hW : envelope GU a b W) :
-    envelope G a b (R.jShriek.obj W) := by
+    (hGU : envelope.{v} G 0 0 (R.jShriek.obj GU)) {a b : ℤ} {W : DU}
+    (hW : envelope.{v} GU a b W) :
+    envelope.{v} G a b (R.jShriek.obj W) := by
   let (ι : Type v) : PreservesColimitsOfShape (Discrete ι) R.jShriek := by
     let := Adjunction.leftAdjoint_preservesColimits.{v, v} R.jShriekAdj
     infer_instance
@@ -176,7 +175,7 @@ theorem envelope_jShriek_obj [HasCoproducts.{v} D]
 
 /-- The property `P` of Setup 4.4, with `K = A+1` and `B = 3*A`. -/
 def envelopeAndLe (G : D) (tD : TStructure D) (A : ℤ) : ObjectProperty D := fun E =>
-  envelope G (-3 * A) (3 * A) E ∧ tD.le (A + 1) E
+  envelope.{v} G (-3 * A) (3 * A) E ∧ tD.le (A + 1) E
 
 /-- The general form of **Lemma 4.6** (`GluingSetup.nonempty_pLift_shift_iStar_obj`), with the
 parts of Setup 4.4 that the proof uses as hypotheses. Every morphism from `(i^*G)[n]` to `i^*Y`,
@@ -191,11 +190,11 @@ recollement compatibility is assumed.  “Admits a lift” is rendered as
 `Nonempty (PLift ...)`, because `PLift` contains categorical data and the
 existence theorems for distinguished triangles eliminate only into `Prop`. -/
 theorem nonempty_pLift_shift_iStar_obj [HasCoproducts.{v} D]
-    (R : Recollement DZ D DU) (WU : PaperWeakApproximationData DU)
+    (R : Recollement DZ D DU) (WU : WeakApproximationData.{v} DU)
     (tD : TStructure D) (tZ : TStructure DZ)
     (hglue : tD.le 0 = gluedLe R.iStar R.jStar tZ WU.t 0)
     (G : D) (hG_le : tD.le 0 G)
-    (hGU : envelope G 0 0 (R.jShriek.obj WU.G))
+    (hGU : envelope.{v} G 0 0 (R.jShriek.obj WU.G))
     (hvan : ∀ {Z : D}, tD.le (-WU.A) Z → ∀ f : G ⟶ Z, f = 0)
     {Y : D} (hY : tD.le (WU.A + 1) Y) {n : ℤ}
     (hn₁ : -WU.A - 1 ≤ n) (hn₂ : n ≤ WU.A)
@@ -264,13 +263,13 @@ theorem nonempty_pLift_shift_iStar_obj [HasCoproducts.{v} D]
         rw [Category.assoc]
       _ = R.iStar.map β ≫ f₀ := by rw [← hf₀]
       _ = θ.hom ≫ f' := by simp [θ, f₀, Category.assoc]
-  have hJWenv : envelope G (-3 * WU.A) (3 * WU.A) (R.jShriek.obj W) :=
-    envelope_jShriek_obj R WU.G G hGU
-      (envelope_mono WU.G (by have := WU.A_pos; omega) (by have := WU.A_pos; omega) W hW)
+  have hJWenv : envelope.{v} G (-3 * WU.A) (3 * WU.A) (R.jShriek.obj W) :=
+    envelope_mono G (by have := WU.A_pos; omega) (by have := WU.A_pos; omega) _
+      (envelope_jShriek_obj R WU.G G hGU hW)
   have hJWa : tD.le (WU.A + 1) (R.jShriek.obj W) :=
     le_jShriek_obj_of_le R.iStar R.jShriek R.jStar tD tZ WU.t hglue
       R.jShriekAdj R.jShriekCompIStarIso (WU.A + 1) hWa
-  have hGnenv : envelope G (-3 * WU.A) (3 * WU.A) (G⟦n⟧) := by
+  have hGnenv : envelope.{v} G (-3 * WU.A) (3 * WU.A) (G⟦n⟧) := by
     apply envelope_mono G (a := -WU.A) (b := WU.A + 1)
       (by have := WU.A_pos; omega) (by have := WU.A_pos; omega)
     apply shiftInterval_le_envelope
@@ -279,12 +278,12 @@ theorem nonempty_pLift_shift_iStar_obj [HasCoproducts.{v} D]
   have hGna : tD.le (WU.A + 1) (G⟦n⟧) := by
     have h := tD.le_shift 0 n (-n) (by omega) G hG_le
     exact tD.le_monotone (by omega) _ h
-  have hQenv : envelope G (-3 * WU.A) (3 * WU.A) Q := by
+  have hQenv : envelope.{v} G (-3 * WU.A) (3 * WU.A) Q := by
     let _ := envelope_isTriangulatedClosed₂ G (-3 * WU.A) (3 * WU.A)
-    exact (envelope G (-3 * WU.A) (3 * WU.A)).ext_of_isTriangulatedClosed₂
+    exact (envelope.{v} G (-3 * WU.A) (3 * WU.A)).ext_of_isTriangulatedClosed₂
       (Triangle.mk α β (-z)) hTop hJWenv hGnenv
   have hQa : tD.le (WU.A + 1) Q :=
     (tD.isLE₂ (Triangle.mk α β (-z)) hTop (WU.A + 1) ⟨hJWa⟩ ⟨hGna⟩).le
   exact ⟨⟨Q, q, θ, ⟨hQenv, hQa⟩, hq⟩⟩
 
-end RelativeWeakApprox.PaperM2
+end FourierMukai.WeakApproximability

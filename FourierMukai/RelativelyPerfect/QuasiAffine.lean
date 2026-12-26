@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.RelativelyPerfect.Bounded
 import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
@@ -64,10 +65,9 @@ with cohomology sheaves (`j` is étale), so `Rj_*E ∈ D^b_qc` gives `E ≅ Lj^*
 `pushReflectsBounded_comp_of_factorization` needs no quasi-compactness or quasi-separatedness of
 `Y`, `X`.
 
-## Assumptions
+## Implementation notes
 
-AxiomMath theorems only, as tagged inputs:
-`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
+The proofs use AxiomMath's `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.qcohDerived_truncLE`,
@@ -81,9 +81,10 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
   CategoryTheory.Triangulated AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.RelPerfect
+namespace FourierMukai.RelativelyPerfect
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace
+
 
 universe u
 
@@ -112,8 +113,8 @@ variable {W Y : AlgebraicSpaces B S hS}
 
 /-- `Rg_* = Spaces.push g`, typed in the spelling `D(𝒪) = DerivedCategory (Modules …)` in which
 AxiomMath states the right derived functors of the direct image of modules (as
-`LP26.push_commShift` does; the two spellings are definitionally equal,
-`Spaces.D_eq_derivedModules`). -/
+`AlgebraicSpace.instCommShiftPush` does; the two spellings are definitionally equal,
+`AlgebraicSpace.D_eq_derivedModules`). -/
 abbrev pushM (g : W ⟶ Y) : DerivedCategory (Space.Modules.{u, u} B S hS W.1 W.2) ⥤
     DerivedCategory (Space.Modules.{u, u} B S hS Y.1 Y.2) :=
   push g
@@ -165,8 +166,7 @@ theorem pushReflectsBounded_of_isAffineHom
     PushReflectsBounded p := by
   intro E hE h
   obtain ⟨⟨a, b, ha, hb⟩, -⟩ := (Perfectness.dbqc_iff _).1 h
-  have := Dqc_isTriangulated P
-  have : (Dqc P).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived P
+  have : (Dqc P).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc P
   have htr' : ∀ (K : D B S hS P) (n : ℤ), Dqc P K →
       Dqc P ((DerivedCategory.TStructure.t.truncLE n).obj K) ∧
         Dqc P ((DerivedCategory.TStructure.t.truncGT n).obj K) := fun K n hK =>
@@ -196,16 +196,16 @@ theorem pushReflectsBounded_of_isOpenImmersion {Y P : AlgebraicSpaces B S hS} (j
     (hj : IsOpenImmersion B S hS j.hom) : PushReflectsBounded j := by
   intro E _ h
   have hét := isEtale_of_isOpenImmersion B S hS hj
-  have := LP26.mono_of_isOpenImmersion j hj
+  have := WeakApproximability.mono_of_isOpenImmersion j hj
   have : IsIso ((pullPushAdj j).counit.app E) :=
-    LP26.isIso_pullPushAdj_counit_app j hét E
+    WeakApproximability.isIso_pullPushAdj_counit_app j hét E
       (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _
         ((AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono B S hS) j hét)
         E)
   refine Perfectness.dbqc_of_iso (asIso ((pullPushAdj j).counit.app E)) ?_
   obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hq⟩ := h
-  exact ⟨⟨⟨a, fun i hi => LP26.isZero_homology_pull_of_isEtale j hét _ i (ha i hi)⟩,
-    ⟨b, fun i hi => LP26.isZero_homology_pull_of_isEtale j hét _ i (hb i hi)⟩⟩,
+  exact ⟨⟨⟨a, fun i hi => WeakApproximability.isZero_homology_pull_of_isEtale j hét _ i (ha i hi)⟩,
+    ⟨b, fun i hi => WeakApproximability.isZero_homology_pull_of_isEtale j hét _ i (hb i hi)⟩⟩,
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS j _ hq⟩
 
 /-! ### Lemma 4.4 -/
@@ -222,7 +222,7 @@ theorem pushReflectsBounded_comp_of_factorization {Y P X : AlgebraicSpaces B S h
   intro E hE h
   have hqc : Dqc P ((push j).obj E) :=
     AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS j hjqc
-      (LP26.isQuasiSeparated_of_isOpenImmersion j hj) E hE
+      (WeakApproximability.isQuasiSeparated_of_isOpenImmersion j hj) E hE
   have h₁ : Dbqc X ((push p).obj ((push j).obj E)) :=
     Perfectness.dbqc_of_iso ((smallEtaleDerivedPushforwardCompIso B S hS j p).app E).symm h
   exact pushReflectsBounded_of_isOpenImmersion j hj E hE
@@ -232,11 +232,15 @@ theorem pushReflectsBounded_comp_of_factorization {Y P X : AlgebraicSpaces B S h
 morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces, `Rf_*` reflects boundedness
 on `D_qc(Y)`.  Proof: the canonical factorization of Stacks 081X, the first map an open immersion
 (086S) and quasi-compact (03KS), the second affine; then
-`pushReflectsBounded_comp_of_factorization`. -/
+`pushReflectsBounded_comp_of_factorization`.
+
+Source statement: Let $f\colon Y \to X$ be a quasi-affine morphism of quasi-compact quasi-separated
+algebraic spaces. If $E\in D_{\operatorname{qc}}(Y)$ satisfies $\mathbf{R}f_\ast E \in
+D^b_{\operatorname{qc}}(X)$, then $E\in D^b_{\operatorname{qc}}(Y)$. -/
 @[paper GL26 "lem:quasi_affine_reflects_boundedness"]
 theorem pushReflectsBounded_of_isQuasiAffineHom (hZ : B.Contains (⊤_ Scheme.{u}))
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : Duality.IsQcqsHom hZ f)
-    (_hXqc : IsQuasiCompactSpace B S hS X.1) (hfqa : Statements.IsQuasiAffineHom f) :
+    (_hXqc : IsQuasiCompactSpace B S hS X.1) (hfqa : AlgebraicSpace.IsQuasiAffineHom f) :
     PushReflectsBounded f := by
   have hfqc : IsQuasiCompact B S hS f.hom := hf.qc
   have hfqs : IsQuasiSeparated B S hS f.hom := hf.qs
@@ -255,9 +259,9 @@ theorem pushReflectsBounded_of_isQuasiAffineHom (hZ : B.Contains (⊤_ Scheme.{u
     exact hfqc
   have hjqc : IsQuasiCompact B S hS j.hom :=
     isQuasiCompact_of_comp_of_isQuasiSeparated B S hS j.hom P.obj.hom.hom Y.2 X.2 hcomp hpqs
-  have h := RelPerfect.pushReflectsBounded_comp_of_factorization
+  have h := pushReflectsBounded_comp_of_factorization
     j P.obj.hom hj hjqc hp
   rw [hw] at h
   exact h
 
-end RelativeFM.Spaces.RelPerfect
+end FourierMukai.RelativelyPerfect

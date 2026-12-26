@@ -1,10 +1,15 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import FourierMukai.BaseChange.Adjoints.Defs
 import FourierMukai.BaseChange.Adjoints.RelativeDualizingBaseChange
 import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
-import FourierMukai.BaseChange.BoundedCoherent.QuasiAffineBaseChange
+import FourierMukai.BaseChange.BoundedCoherent.NoetherianBaseChange
+import FourierMukai.BaseChange.BoundedCoherent.PreservationCriterion
+import FourierMukai.IntegralTransform.Transport
+import FourierMukai.Openness.CubeComposition
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
 import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
@@ -37,7 +42,8 @@ algebraic spaces, `t' = cubeMap f₁ f₂ t` and `K_T = L(t')^*K`.
   `Φ_{K_T^ℓ} ⊣ Φ_{K_T}` on `D_qc`.
 * `dbCoh_obj_of_rightAdjointKernel`, `exists_adjunction_dbCoh_rightAdjointKernel`, **Corollary 9.4**
   (`cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`): `Φ_{K^r}` restricts to
-  `D^b_coh`, and `Φ_K ⊣ Φ_{K^r}` there.
+  `D^b_coh`, and `Φ_K ⊣ Φ_{K^r}` there; `dbCoh_obj_of_adjunction_transformOver`: the restriction
+  for every right adjoint of `Φ_K`.
 * `nonempty_adjunction_of_isos`: an adjunction transfers to functors isomorphic to its functors
   after the inclusions.
 
@@ -52,7 +58,10 @@ algebraic spaces, `t' = cubeMap f₁ f₂ t` and `K_T = L(t')^*K`.
 * 9.3 (2), 9.6: the isomorphism of kernels is Lemma 9.2 on the face `(t', q₂, p₂, t₂)` (resp.
   `(t', q₁, p₁, t₁)`) of the cube, `θ_□` being invertible by flat base change (Stacks 08IR); `K_T`
   is pseudo-coherent (Stacks 08H4) and relatively perfect over `Y₂ ×_{S'} T` (resp.
-  `Y₁ ×_{S'} T`) by Theorem 6.16, so 9.3 (1) (resp. 9.5) applies to `K_T` over `T`.
+  `Y₁ ×_{S'} T`) by Corollary 6.18 (resp. Theorem 6.16), so 9.3 (1) (resp. 9.5) applies to `K_T`
+  over `T`.
+* 9.4: `K^r` is `p₂`-quasi-perfect by Lemma 5.10, so `Φ_K` and `Φ_{K^r}` preserve `D^b_coh` by
+  Corollary 1.4 (for `Φ_{K^r}` on `Y₂ ×_{S'} Y₁`), and the adjunction of 9.3 (1) restricts.
 
 ## Rendering
 
@@ -64,30 +73,32 @@ functors on `D_qc` lifting the two integral transforms, there is an adjunction b
 "Bounded pseudo-coherent" is `D^b_coh` (on a Noetherian space).  `Y₁`, `Y₂`, `T` Noetherian
 follow from `S'`, `T` Noetherian and `f_i` proper.
 
-## Inputs
+## Implementation notes
 
-Tagged AxiomMath inputs (Stacks 0GFI through Lemma 5.3 (2), among others).  Lemma 9.2
-(`isIso_relativeDualBaseChange`), Proposition 6.2
-(`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 4.4
-(`RelPerfect.pushReflectsBounded_of_isQuasiAffineHom`), Lemma 5.15
-(`SpacesVerified.Duality.dplusCoh_upperShriek_obj`) and Lemma 5.3 (3)
-(`SpacesVerified.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`) are used by name.
+The proofs use Lemma 9.2 (`isIso_relativeDualBaseChange`), Proposition 6.2
+(`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 4.4
+(`RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`), Lemma 5.15
+(`Duality.dplusCoh_upperShriek_obj`), Lemma 5.3 (3)
+(`RelativelyQuasiPerfect.isPseudoCoherent_sheafHomObj_upperTimes_structureSheafQc`) and Stacks 0GFI,
+through Lemma 5.3 (2).
 
 ## Non-vacuity
 
 The hypotheses hold over an affine, locally Noetherian base with `S' = T = Y₁ = Y₂` the base space,
-`t = f₁ = f₂ = 𝟙` and `K = 0` (`Statements.setup_hypotheses_satisfiable`); the functors `F`, `G`
-exist (`transform`, and its analogue for the reverse span, lift the integral transforms to `D_qc`).
+`t = f₁ = f₂ = 𝟙` and `K = 0` (`FourierMukai.Examples.setup_hypotheses_satisfiable`); the functors
+`F`, `G` exist (`transform`, and its analogue for the reverse span, lift the integral transforms to
+`D_qc`).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.BaseChangeAdjoints
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.Duality
-  RelativeFM.Spaces.Dbcoh RelativeFM.Spaces.Properness
+open FourierMukai.IntegralTransform
+
+open FourierMukai.AlgebraicSpace FourierMukai.Duality FourierMukai.RelativelyPerfect
 
 universe u
 
@@ -104,29 +115,6 @@ abbrev spOfNoetherian {hZ : B.Contains (⊤_ Scheme.{u})} {X : AlgebraicSpaces B
 
 /-! ### The adjoint kernels -/
 
-/-- **The right-adjoint kernel** `K^r := 𝐑𝓗om(K, p₂^!𝒪_{Y₂})` of GL26 Proposition 9.3 (1)
-(`eq:right_adj_kernel`), for `K ∈ D_qc(Y₁ ×_{S'} Y₂)`, `p₂ = pullback.snd f₁ f₂`, `p₂^× ≅ p₂^!`
-(Lemma 2.22) and `𝐑𝓗om` computed with the coherator `adjZ` (Lemma 2.11). -/
-abbrev rightAdjointKernel
-    {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
-    (f₂ : Y₂ ⟶ S') (hp : IsQcqsHom hZ (pullback.snd f₁ f₂))
-    {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
-    (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q) (K : (Dqc (pullback f₁ f₂)).FullSubcategory) :
-    (Dqc (pullback f₁ f₂)).FullSubcategory :=
-  (qcHom adjZ K).obj ((upperTimes (pullback.snd f₁ f₂) hp).obj
-    (QuasiPerfectRest.structureQcObj Y₂))
-
-/-- **The left-adjoint kernel** `K^ℓ := 𝐑𝓗om(K, p₁^!𝒪_{Y₁})` of GL26 Lemma 9.5
-(`eq:left_adj_kernel`), for `p₁ = pullback.fst f₁ f₂` (as for `rightAdjointKernel`). -/
-abbrev leftAdjointKernel
-    {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
-    (f₂ : Y₂ ⟶ S') (hp : IsQcqsHom hZ (pullback.fst f₁ f₂))
-    {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
-    (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q) (K : (Dqc (pullback f₁ f₂)).FullSubcategory) :
-    (Dqc (pullback f₁ f₂)).FullSubcategory :=
-  (qcHom adjZ K).obj ((upperTimes (pullback.fst f₁ f₂) hp).obj
-    (QuasiPerfectRest.structureQcObj Y₁))
-
 /-- An adjunction `F₀ ⊣ G₀` between full subcategories transfers to any `F`, `G` that agree with
 `F₀`, `G₀` after the (fully faithful) inclusions. -/
 theorem nonempty_adjunction_of_isos {C₁ C₂ D₁ D₂ : Type*} [Category* C₁] [Category* C₂]
@@ -136,8 +124,6 @@ theorem nonempty_adjunction_of_isos {C₁ C₂ D₁ D₂ : Type*} [Category* C�
   ⟨(adj₀.ofNatIsoLeft ((h₂.whiskeringRight _).preimageIso eF).symm).ofNatIsoRight
     ((h₁.whiskeringRight _).preimageIso eG).symm⟩
 
-set_option maxHeartbeats 1000000 in
--- the statements unfold to large terms; their elaboration needs more heartbeats
 /-- **Proposition 9.3 (1)** (`prop:right_adjoint_pullback1`).  Let `f_i : Y_i ⟶ S'` be proper
 with `S'` Noetherian, and let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively perfect
 over `Y₂`.  Then `Φ_K ⊣ Φ_{K^r}` on `D_qc`: every pair of functors on `D_qc` lifting `Φ_K` and
@@ -156,7 +142,7 @@ Noetherian sources are a consequence (Stacks 04ZK, 03ZM). -/
 theorem exists_adjunction_rightAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
-    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) (hKpc : IsPseudoCoherent _ K.obj)
+    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K.obj)
     (hKrp : IsRelPerfOverSnd f₁ f₂ K.obj) (hp : IsQcqsHom hZ (pullback.snd f₁ f₂))
     {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q) :
@@ -173,7 +159,8 @@ theorem exists_adjunction_rightAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
   have hp₁ := isQcqsHom_fst hZ f₁ f₂ hY₁ hW hf₂
   -- `K` is `p₂`-quasi-perfect (Proposition 6.2)
   have hKq : IsQuasiPerfect (pullback.snd f₁ f₂) K.obj :=
-    (Spaces.Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ (pullback.snd f₁ f₂) hY₂
+    (FourierMukai.BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ
+      (pullback.snd f₁ f₂) hY₂
         hW (isProperHom_snd hf₁) K.obj
       (dminusCoh_of_isPseudoCoherent hZ hW K.property hKpc)).1.1 hKrp
   let adjY₂ := coheratorAdj hZ Y₂ hY₂.1 hY₂.2.1
@@ -181,15 +168,15 @@ theorem exists_adjunction_rightAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
       (pullback.snd f₁ f₂) hY₂ hW
       (isProperHom_snd hf₁) hp adjZ K hKpc hKrp⟩
   -- Proposition 5.12 at `G = 𝒪`
-  have h512 : ∀ A : (Dqc Y₂).FullSubcategory, IsIso (QuasiPerfectRest.tensorComparisonQc
+  have h512 : ∀ A : (Dqc Y₂).FullSubcategory, IsIso (RelativelyQuasiPerfect.tensorComparisonQc
       (pullback.snd f₁ f₂) hp adjZ K
-      (QuasiPerfectRest.structureQcObj Y₂) A) := fun A => by
-    have := QuasiPerfectRest.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect
+      (IntegralTransform.structureQcObj Y₂) A) := fun A => by
+    have := RelativelyQuasiPerfect.isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom
       (pullback.snd f₁ f₂) hp
-      hY₂.1 adjZ adjY₂ K hKq (QuasiPerfectRest.structureQcObj Y₂)
-    exact NatIso.isIso_app_of_isIso (QuasiPerfectRest.tensorComparisonQcNatTrans
+      hY₂.1 adjZ adjY₂ K hKq (IntegralTransform.structureQcObj Y₂)
+    exact NatIso.isIso_app_of_isIso (RelativelyQuasiPerfect.tensorComparisonQcNatTrans
       (pullback.snd f₁ f₂) hp adjZ K
-      (QuasiPerfectRest.structureQcObj Y₂)) A
+      (IntegralTransform.structureQcObj Y₂)) A
   let adj₀ := transformAdjOfIso (pullback.fst f₁ f₂)
     (pullback.snd f₁ f₂) (hp₂ := hp) adjZ K hp₁.qc hp₁.qs h512 _ (Iso.refl _)
   -- identify `F`, `G` with the functors of `adj₀`; `Φ_{K^r}` up to the symmetry of `⊗^L`
@@ -197,8 +184,6 @@ theorem exists_adjunction_rightAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
     (eG ≪≫ Functor.isoWhiskerLeft ((Dqc _).ι ⋙ pull (pullback.snd f₁ f₂))
       (Functor.isoWhiskerRight ((tensorBraiding _).app _).symm (push (pullback.fst f₁ f₂))))
 
-set_option maxHeartbeats 1000000 in
--- the statements unfold to large terms; their elaboration needs more heartbeats
 /-- **Lemma 9.5** (`lem:left_adjoint`).  Let `f_i : Y_i ⟶ S'` be proper with `S'` Noetherian, and
 let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and relatively perfect over `Y₁`.  Then
 `Φ_{K^ℓ} ⊣ Φ_K` on `D_qc`: every pair of functors on `D_qc` lifting `Φ_{K^ℓ}` and `Φ_K` is adjoint,
@@ -215,7 +200,7 @@ pseudocoherent."  Holds without flatness of the `f_i`; implies the printed state
 theorem exists_adjunction_leftAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
-    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) (hKpc : IsPseudoCoherent _ K.obj)
+    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K.obj)
     (hKrp : IsRelPerfOverFst f₁ f₂ K.obj) (hp : IsQcqsHom hZ (pullback.fst f₁ f₂))
     {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q) :
@@ -232,7 +217,8 @@ theorem exists_adjunction_leftAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
   have hp₂ := isQcqsHom_snd hZ f₁ f₂ hY₂ hW hf₁
   -- `K` is `p₁`-quasi-perfect (Proposition 6.2)
   have hKq : IsQuasiPerfect (pullback.fst f₁ f₂) K.obj :=
-    (Spaces.Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ (pullback.fst f₁ f₂) hY₁
+    (FourierMukai.BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ
+      (pullback.fst f₁ f₂) hY₁
         hW (isProperHom_fst hf₂) K.obj
       (dminusCoh_of_isPseudoCoherent hZ hW K.property hKpc)).1.1 hKrp
   refine ⟨fun F G eF eG => ?_, dbCoh_qcHom_upperTimes_structure
@@ -246,24 +232,25 @@ theorem exists_adjunction_leftAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
     (eG ≪≫ Functor.isoWhiskerLeft ((Dqc _).ι ⋙ pull (pullback.fst f₁ f₂))
       (Functor.isoWhiskerRight ((tensorBraiding _).app _).symm (push (pullback.snd f₁ f₂))))
 
-set_option maxHeartbeats 1000000 in
--- the statements unfold to large terms; their elaboration needs more heartbeats
 /-- **Proposition 9.3 (2)** (`prop:right_adjoint_pullback2`).  In Setup 2.20 with `S'`, `T`
 Noetherian, `t : T ⟶ S'` quasi-affine, `f_i` proper and `f₁` flat, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be
 pseudo-coherent and relatively perfect over `Y₂`.  Then `(K^r)_T ≅ (K_T)^r`, this complex is
 bounded pseudo-coherent, and `Φ_{K_T} ⊣ Φ_{K_T^r}` on `D_qc` (as in Proposition 9.3 (1)).
 
-Source statement: "The formation of the right-adjoint kernel \eqref{eq:right_adj_kernel} commutes
-with quasi-affine base change.  Precisely: Consider \Cref{setup:fm_cube_pullback} with $t$
-quasi-affine.  Then $(K^r)_T\cong (K_T)^r$, and this is a bounded pseudocoherent complex; let us
-denote it by $K_T^r$.  Therefore, we have $\Phi_{K_T}\dashv \Phi_{K_T^r}$ on
-$D_{\operatorname{qc}}$."  Holds without flatness of `f₂`; implies the printed statement. -/
+Source statement: "Let $f_i\colon Y_i\to S$ be proper flat morphisms of Noetherian algebraic spaces,
+$i=1,2$. Let $K\in D_{\operatorname{qc}}(Y_1\times_{S} Y_2)$ be pseudocoherent and relatively
+perfect over $Y_2$. [...] The formation of the right-adjoint kernel \eqref{eq:right_adj_kernel}
+commutes with quasi-affine base change. Precisely: Consider \Cref{setup:fm_cube_pullback} with $t$
+quasi-affine. Then $(K^r)_T\cong (K_T)^r$, and this is a bounded pseudocoherent complex; let us
+denote it by $K_T^r$. Therefore, we have $\Phi_{K_T}\dashv \Phi_{K_T^r}$ on
+$D_{\operatorname{qc}}$." Holds without flatness of `f₂`; implies the printed statement. -/
 @[paper GL26 "prop:right_adjoint_pullback2"]
 theorem rightAdjointKernel_baseChange (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' T Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
-    (hS' : IsNoetherianSpace hZ S') (hTN : IsNoetherianSpace hZ T) (ht : IsQuasiAffineHom t)
+    (hS' : IsNoetherianSpace hZ S') (hTN : IsNoetherianSpace hZ T)
+    (ht : AlgebraicSpace.IsQuasiAffineHom t)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂)
-    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) (hKpc : IsPseudoCoherent _ K.obj)
+    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K.obj)
     (hKrp : IsRelPerfOverSnd f₁ f₂ K.obj) (hp : IsQcqsHom hZ (pullback.snd f₁ f₂))
     {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q)
@@ -278,7 +265,7 @@ theorem rightAdjointKernel_baseChange (hZ : B.Contains (⊤_ Scheme.{u}))
       ((pullQc (cubeMap f₁ f₂ t)).obj K)).obj ∧
     ∀ (F : (Dqc (pullback f₁ t)).FullSubcategory ⥤ (Dqc (pullback f₂ t)).FullSubcategory)
       (G : (Dqc (pullback f₂ t)).FullSubcategory ⥤ (Dqc (pullback f₁ t)).FullSubcategory),
-      (F ⋙ (Dqc _).ι ≅ (Dqc _).ι ⋙ fibreTransform f₁ f₂ t K.obj) →
+      (F ⋙ (Dqc _).ι ≅ (Dqc _).ι ⋙ IntegralTransform.fibreTransform f₁ f₂ t K.obj) →
       (G ⋙ (Dqc _).ι ≅ (Dqc _).ι ⋙
         spanTransform (pullback.snd (pullback.snd f₁ t) (pullback.snd f₂ t))
           (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
@@ -300,20 +287,22 @@ theorem rightAdjointKernel_baseChange (hZ : B.Contains (⊤_ Scheme.{u}))
   let g' : spOfNoetherian hY' ⟶ spOfNoetherian hW := ObjectProperty.homMk (cubeMap f₁ f₂ t)
   have sq : IsPullback g'.hom f'.hom f.hom g.hom := isPullback_cubeMap_snd f₁ f₂ t
   have hfl : IsFlatHom (pullback.snd f₁ f₂) :=
-    Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂) hfl₁
-  have hg : IsQuasiAffineHom (pullback.fst f₂ t) :=
-    IsQuasiAffineHom.of_isPullback
+    IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ f₂) hfl₁
+  have hg : AlgebraicSpace.IsQuasiAffineHom (pullback.fst f₂ t) :=
+    AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f₂ t).flip) ht
   -- `K ∈ D^b_coh`: pseudo-coherent and relatively perfect (Proposition 6.2)
-  have hK : DbCoh _ K.obj := (Spaces.Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ
+  have hK : DbCoh _ K.obj :=
+    (FourierMukai.BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ
       (pullback.snd f₁ f₂) hY₂ hW (isProperHom_snd hf₁) K.obj
     (dminusCoh_of_isPseudoCoherent hZ hW K.property hKpc)).2 hKrp
-  -- `K_T` is relatively perfect over `Y₂ ×_{S'} T` (Theorem 6.16) and pseudo-coherent (08H4)
+  -- `K_T` is relatively perfect over `Y₂ ×_{S'} T` (Corollary 6.18) and pseudo-coherent (08H4)
   have hKt : IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
-      (baseChangeKernel f₁ f₂ t K.obj) :=
-    isRelPerfOverSnd_baseChangeKernel hZ
-      f₁ f₂ t hS' hTN hf₁ hfl₁ hf₂ ht hKrp
-  have hKtpc : IsPseudoCoherent _ (baseChangeKernel f₁ f₂ t K.obj) :=
+      (IntegralTransform.baseChangeKernel f₁ f₂ t K.obj) :=
+    (isRelPerfOver_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hTN hf₁ hf₂).2 hfl₁
+      K.obj K.property hKrp
+  have hKtpc : AlgebraicSpace.IsPseudoCoherent _
+    (IntegralTransform.baseChangeKernel f₁ f₂ t K.obj) :=
     AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ K.obj hKpc
   have h1 := exists_adjunction_rightAdjointKernel hZ
     (pullback.snd f₁ t) (pullback.snd f₂ t) hTN (isProperHom_snd hf₁) (isProperHom_snd hf₂)
@@ -323,8 +312,6 @@ theorem rightAdjointKernel_baseChange (hZ : B.Contains (⊤_ Scheme.{u}))
     (isProperHom_snd hf₁) hfl hg K hK hKrp
   exact ⟨⟨@asIso _ _ _ _ _ h92K⟩, h1.2, h1.1⟩
 
-set_option maxHeartbeats 1000000 in
--- the statements unfold to large terms; their elaboration needs more heartbeats
 /-- **Proposition 9.6** (`prop:left_adjoint_pullback`).  In Setup 2.20 with `S'`, `T` Noetherian,
 `t : T ⟶ S'` quasi-affine, `f_i` proper and `f₂` flat, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be
 pseudo-coherent and relatively perfect over `Y₁`.  Then `(K^ℓ)_T ≅ (K_T)^ℓ`, this complex is
@@ -340,9 +327,10 @@ implies the printed statement. -/
 @[paper GL26 "prop:left_adjoint_pullback"]
 theorem leftAdjointKernel_baseChange (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' T Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (t : T ⟶ S')
-    (hS' : IsNoetherianSpace hZ S') (hTN : IsNoetherianSpace hZ T) (ht : IsQuasiAffineHom t)
+    (hS' : IsNoetherianSpace hZ S') (hTN : IsNoetherianSpace hZ T)
+    (ht : AlgebraicSpace.IsQuasiAffineHom t)
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
-    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) (hKpc : IsPseudoCoherent _ K.obj)
+    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K.obj)
     (hKrp : IsRelPerfOverFst f₁ f₂ K.obj) (hp : IsQcqsHom hZ (pullback.fst f₁ f₂))
     {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q)
@@ -362,7 +350,7 @@ theorem leftAdjointKernel_baseChange (hZ : B.Contains (⊤_ Scheme.{u}))
           (pullback.fst (pullback.snd f₁ t) (pullback.snd f₂ t))
           (leftAdjointKernel (pullback.snd f₁ t) (pullback.snd f₂ t) hpT adjZT
             ((pullQc (cubeMap f₁ f₂ t)).obj K)).obj) →
-      (G ⋙ (Dqc _).ι ≅ (Dqc _).ι ⋙ fibreTransform f₁ f₂ t K.obj) →
+      (G ⋙ (Dqc _).ι ≅ (Dqc _).ι ⋙ IntegralTransform.fibreTransform f₁ f₂ t K.obj) →
       Nonempty (F ⊣ G) := by
   -- the spaces of the cube are Noetherian
   have hY₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
@@ -379,20 +367,22 @@ theorem leftAdjointKernel_baseChange (hZ : B.Contains (⊤_ Scheme.{u}))
   let g' : spOfNoetherian hY' ⟶ spOfNoetherian hW := ObjectProperty.homMk (cubeMap f₁ f₂ t)
   have sq : IsPullback g'.hom f'.hom f.hom g.hom := isPullback_cubeMap_fst f₁ f₂ t
   have hfl : IsFlatHom (pullback.fst f₁ f₂) :=
-    Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂).flip hfl₂
-  have hg : IsQuasiAffineHom (pullback.fst f₁ t) :=
-    IsQuasiAffineHom.of_isPullback
+    IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ f₂).flip hfl₂
+  have hg : AlgebraicSpace.IsQuasiAffineHom (pullback.fst f₁ t) :=
+    AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f₁ t).flip) ht
   -- `K ∈ D^b_coh`: pseudo-coherent and relatively perfect (Proposition 6.2)
-  have hK : DbCoh _ K.obj := (Spaces.Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ
+  have hK : DbCoh _ K.obj :=
+    (FourierMukai.BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ
       (pullback.fst f₁ f₂) hY₁ hW (isProperHom_fst hf₂) K.obj
     (dminusCoh_of_isPseudoCoherent hZ hW K.property hKpc)).2 hKrp
   -- `K_T` is relatively perfect over `Y₁ ×_{S'} T` (Theorem 6.16) and pseudo-coherent (08H4)
   have hKt : IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
-      (baseChangeKernel f₁ f₂ t K.obj) :=
+      (IntegralTransform.baseChangeKernel f₁ f₂ t K.obj) :=
     isRelPerfOverFst_baseChangeKernel hZ
       f₁ f₂ t hS' hTN hf₁ hf₂ hfl₂ ht hKrp
-  have hKtpc : IsPseudoCoherent _ (baseChangeKernel f₁ f₂ t K.obj) :=
+  have hKtpc : AlgebraicSpace.IsPseudoCoherent _
+    (IntegralTransform.baseChangeKernel f₁ f₂ t K.obj) :=
     AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ K.obj hKpc
   have h1 := exists_adjunction_leftAdjointKernel hZ
     (pullback.snd f₁ t) (pullback.snd f₂ t) hTN (isProperHom_snd hf₁) (isProperHom_snd hf₂)
@@ -403,6 +393,34 @@ theorem leftAdjointKernel_baseChange (hZ : B.Contains (⊤_ Scheme.{u}))
   exact ⟨⟨@asIso _ _ _ _ _ h92K⟩, h1.2, h1.1⟩
 
 /-! ### Corollary 9.4 -/
+
+/-- **The kernel `K^r` is relatively perfect over `Y₂`** (first step of Corollary 9.4): `K` is
+`p₂`-quasi-perfect (Proposition 6.2), so `K^r` is `p₂`-quasi-perfect by Lemma 5.10, and `K^r` is
+bounded pseudo-coherent, so `p₂`-perfect by Proposition 6.2. -/
+theorem isRelPerfOverSnd_rightAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
+    {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
+    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K.obj)
+    (hK₂ : IsRelPerfOverSnd f₁ f₂ K.obj) (hp : IsQcqsHom hZ (pullback.snd f₁ f₂))
+    {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
+    (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q) :
+    IsRelPerfOverSnd f₁ f₂ (rightAdjointKernel f₁ f₂ hp adjZ K).obj := by
+  have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
+  have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
+  have hqp : IsQuasiPerfect (pullback.snd f₁ f₂) K.obj :=
+    (FourierMukai.BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ _ hY₂ hW
+      (isProperHom_snd hf₁) K.obj
+      (dminusCoh_of_isPseudoCoherent hZ hW K.property hKpc)).1.1 hK₂
+  have hB := RelativelyQuasiPerfect.isQuasiPerfect_sheafHomObj_upperTimes_of_perf
+    (pullback.snd f₁ f₂) hp hY₂.1 hqp hKpc
+    (IntegralTransform.structureQcObj Y₂) (RelativelyQuasiPerfect.perf_structureObj Y₂)
+  have hKr := (dbCoh_qcHom_upperTimes_structure (pullback.snd f₁ f₂) hY₂ hW
+    (isProperHom_snd hf₁) hp adjZ K hKpc hK₂).2
+  exact (FourierMukai.BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ _ hY₂ hW
+    (isProperHom_snd hf₁) _
+    (dminusCoh_of_isPseudoCoherent hZ hW (rightAdjointKernel f₁ f₂ hp adjZ K).property hKr)).1.2
+    (RelativelyQuasiPerfect.isQuasiPerfect_of_iso
+      (@asIso _ _ _ _ (adjZ.counit.app _) (isIso_counit_app_of_mem adjZ hB.1)).symm hB)
 
 /-- **Corollary 9.4** (`cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`), the
 restriction.  Let `f_i : Y_i ⟶ S'` be proper with `S'` Noetherian and `K ∈ D_qc(Y₁ ×_{S'} Y₂)`
@@ -422,8 +440,9 @@ of `K` over `Y₁`; implies the printed restriction. -/
 theorem dbCoh_obj_of_rightAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
-    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) (hKpc : IsPseudoCoherent _ K.obj)
-    (hK₂ : IsRelPerfOverSnd f₁ f₂ K.obj) (hp : Spaces.Duality.IsQcqsHom hZ (pullback.snd f₁ f₂))
+    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K.obj)
+    (hK₂ : IsRelPerfOverSnd f₁ f₂ K.obj)
+    (hp : FourierMukai.Duality.IsQcqsHom hZ (pullback.snd f₁ f₂))
     {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q)
     (G : (Dqc Y₂).FullSubcategory ⥤ (Dqc Y₁).FullSubcategory)
@@ -433,11 +452,69 @@ theorem dbCoh_obj_of_rightAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
           adjZ K).obj)
     (A : (Dqc Y₂).FullSubcategory) (hA : DbCoh Y₂ A.obj) :
     DbCoh Y₁ (G.obj A).obj := by
-  obtain ⟨adj⟩ := (exists_adjunction_rightAdjointKernel hZ f₁ f₂ hS' hf₁ hf₂ K hKpc hK₂ hp
-    adjZ).1 (Spaces.BaseChangeAdjoints.transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂) hp.qc
-      hp.qs K) G (Iso.refl _) eG
-  exact dbCoh_obj_of_adjunction_transformOver hZ f₁ f₂ hS' hf₁ hf₂ K.obj K.property hKpc hK₂ _
-    (Iso.refl _) G adj A hA
+  have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
+  have hW := isNoetherianSpace_of_isProperHom hZ (pullback.fst f₂ f₁) hY₂ (isProperHom_fst hf₁)
+  let Kr := rightAdjointKernel f₁ f₂ hp adjZ K
+  let σ := pullbackSymmetry f₂ f₁
+  -- `σ^*K^r` on `Y₂ ×_{S'} Y₁` is relatively perfect over `Y₂`, and in `D^-_coh`
+  have hrel : IsRelPerfOverFst f₂ f₁ ((pull σ.hom).obj Kr.obj) :=
+    Openness.isRelativelyPerfect_pull_of_isoSquare (pullback.snd f₁ f₂) (pullback.fst f₂ f₁) σ
+      (Iso.refl _) (by simp [σ])
+      (isRelPerfOverSnd_rightAdjointKernel hZ f₁ f₂ hS' hf₁ hf₂ K hKpc hK₂ hp adjZ)
+  have hKr := (exists_adjunction_rightAdjointKernel hZ f₁ f₂ hS' hf₁ hf₂ K hKpc hK₂ hp adjZ).2
+  have hm : DminusCoh _ ((pull σ.hom).obj Kr.obj) := dminusCoh_of_isPseudoCoherent hZ hW
+    (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ _ Kr.property)
+    (isPseudoCoherent_smallEtaleDerivedModulePullback _ _ hKr.2)
+  -- Corollary 1.4 for `Φ_{K^r}`, read on `Y₂ ×_{S'} Y₁`
+  exact (DbCoh Y₁).prop_of_iso
+    ((eG ≪≫ Functor.isoWhiskerLeft _ (spanTransformIsoTransformOverSymm f₁ f₂ Kr.obj).symm).app
+      A).symm
+    ((isRelativelyPerfect_iff_transformOver_preserves hZ f₂ f₁ hS' hf₂ hf₁ _ hm).1.1 hrel
+      A.obj hA)
+
+/-- **Corollary 9.4** (`cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`), for
+every right adjoint of `Φ_K`.  Let `S'` be a Noetherian algebraic space, `f_i : Y_i ⟶ S'` proper
+morphisms and `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over `Y₂`.  For every
+functor `F : D_qc(Y₁) ⥤ D_qc(Y₂)` representing `Φ_K` on `D_qc` (`F ⋙ ι ≅ ι ⋙ Φ_K`) and every right
+adjoint `R` of `F`, `R(D^b_coh(Y₂)) ⊆ D^b_coh(Y₁)`.
+
+Holds without flatness of the `f_i` and without relative perfectness of `K` over `Y₁`; implies the
+printed statement. Right adjoints are unique up to isomorphism and `D^b_coh` is closed under
+isomorphisms, so this is GL26's statement about the right adjoint `Φ_{K^r}` of Proposition 9.3 (1)
+without naming the kernel `K^r` (the form for `Φ_{K^r}` is
+`BaseChange.dbCoh_obj_of_rightAdjointKernel`).
+
+Source statement: "Let $f_i\colon Y_i\to S$ be proper flat morphisms of Noetherian algebraic
+spaces with $i=1,2$.  Suppose $K\in D_{\operatorname{qc}}(Y_1\times_{S} Y_2)$ is pseudocoherent
+and relatively perfect over each $Y_i$.  The integral transform $\Phi_{K^r}\colon
+D_{\operatorname{qc}}(Y_2)\to D_{\operatorname{qc}}(Y_1)$ from \Cref{prop:right_adjoint_pullback1}
+restricts to $D^b_{\operatorname{coh}}$.  Therefore, $\Phi_K\dashv\Phi_{K^r}$ on
+$D^b_{\operatorname{coh}}$."  The adjunction on `D^b_coh` is
+`BaseChange.exists_adjunction_dbCoh_rightAdjointKernel`. -/
+@[paper GL26 "cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh"
+  "for every right adjoint of Φ_K"]
+theorem dbCoh_obj_of_adjunction_transformOver (hZ : B.Contains (⊤_ Scheme.{u}))
+    {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
+    (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
+    (K : D B S hS (pullback f₁ f₂)) (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
+    (h2 : IsRelPerfOverSnd f₁ f₂ K) (F : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory)
+    (e : F ⋙ (Dqc Y₂).ι ≅ (Dqc Y₁).ι ⋙ transformOver f₁ f₂ K)
+    (R : (Dqc Y₂).FullSubcategory ⥤ (Dqc Y₁).FullSubcategory) (adj : F ⊣ R)
+    (A : (Dqc Y₂).FullSubcategory) (hA : DbCoh Y₂ A.obj) : DbCoh Y₁ (R.obj A).obj := by
+  have hY₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
+  have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
+  have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
+  have hp₁ := isQcqsHom_fst hZ f₁ f₂ hY₁ hW hf₂
+  have hp₂ := isQcqsHom_snd hZ f₁ f₂ hY₂ hW hf₁
+  let Kq : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨K, hKq⟩
+  let adjZ := coheratorAdj hZ _ hW.1 hW.2.1
+  let G := transform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) hp₁.qc hp₁.qs
+    (rightAdjointKernel f₁ f₂ hp₂ adjZ Kq)
+  -- `R ≅ Φ_{K^r}`: right adjoints are unique, and Proposition 9.3 (1)
+  obtain ⟨adj₀⟩ := (exists_adjunction_rightAdjointKernel hZ f₁ f₂ hS' hf₁ hf₂ Kq hKpc h2 hp₂
+    adjZ).1 F G e (Iso.refl _)
+  exact (DbCoh Y₁).prop_of_iso ((Dqc Y₁).ι.mapIso ((adj.rightAdjointUniq adj₀).app A)).symm
+    (dbCoh_obj_of_rightAdjointKernel hZ f₁ f₂ hS' hf₁ hf₂ Kq hKpc h2 hp₂ adjZ G (Iso.refl _) A hA)
 
 /-- **Corollary 9.4** (`cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh`), the
 adjunction.  In the situation of `dbCoh_obj_of_rightAdjointKernel`, `Φ_K ⊣ Φ_{K^r}` on `D^b_coh`:
@@ -450,16 +527,16 @@ D_{\operatorname{qc}}(Y_2)\to D_{\operatorname{qc}}(Y_1)$ from \Cref{prop:right_
 restricts to $D^b_{\operatorname{coh}}$.  Therefore, $\Phi_K\dashv\Phi_{K^r}$ on
 $D^b_{\operatorname{coh}}$."  The functor `F` on `D^b_coh` with its comparison `eF` is taken as
 given; `Φ_K` restricts to `D^b_coh` for `K` relatively perfect over `Y₁`, by Proposition 6.8 /
-Corollary 1.4 (`Spaces.Dbcoh.transformOver_preserves_dbCoh_of_isRelativelyPerfect`).  Holds
+Corollary 1.4 (`BaseChange.transformOver_preserves_dbCoh_of_isRelativelyPerfect`).  Holds
 without flatness of the `f_i`; implies the printed statement. -/
 @[paper GL26 "cor:relatively_perfect_y2_implies_right_adjoint_restrict_to_dbcoh"
   "(adjunction on D^b_coh)"]
 theorem exists_adjunction_dbCoh_rightAdjointKernel (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
-    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) (hKpc : IsPseudoCoherent _ K.obj)
+    (K : (Dqc (pullback f₁ f₂)).FullSubcategory) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K.obj)
     (hK₂ : IsRelPerfOverSnd f₁ f₂ K.obj)
-    (hp : Spaces.Duality.IsQcqsHom hZ (pullback.snd f₁ f₂))
+    (hp : FourierMukai.Duality.IsQcqsHom hZ (pullback.snd f₁ f₂))
     {Q : D B S hS (pullback f₁ f₂) ⥤ (Dqc (pullback f₁ f₂)).FullSubcategory}
     (adjZ : (Dqc (pullback f₁ f₂)).ι ⊣ Q)
     (F : (DbCoh Y₁).FullSubcategory ⥤ (DbCoh Y₂).FullSubcategory)
@@ -470,22 +547,22 @@ theorem exists_adjunction_dbCoh_rightAdjointKernel (hZ : B.Contains (⊤_ Scheme
         (rightAdjointKernel f₁ f₂ hp
           adjZ K).obj) :
     Nonempty (F ⊣ G) := by
-  have hY₁ := Spaces.Dbcoh.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
-  have hW := Spaces.Dbcoh.isNoetherianSpace_of_isProperHom hZ
-    (pullback.fst f₁ f₂) hY₁ (Spaces.Dbcoh.isProperHom_fst hf₂)
-  have hp₁ := Spaces.BaseChangeAdjoints.isQcqsHom_fst hZ f₁ f₂ hY₁ hW hf₂
-  let F₀ := Spaces.BaseChangeAdjoints.transform
+  have hY₁ := FourierMukai.BaseChange.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
+  have hW := FourierMukai.BaseChange.isNoetherianSpace_of_isProperHom hZ
+    (pullback.fst f₁ f₂) hY₁ (FourierMukai.BaseChange.isProperHom_fst hf₂)
+  have hp₁ := FourierMukai.BaseChange.isQcqsHom_fst hZ f₁ f₂ hY₁ hW hf₂
+  let F₀ := FourierMukai.BaseChange.transform
     (pullback.fst f₁ f₂) (pullback.snd f₁ f₂) hp.qc hp.qs K
-  let G₀ := Spaces.BaseChangeAdjoints.transform
+  let G₀ := FourierMukai.BaseChange.transform
     (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) hp₁.qc hp₁.qs
     (rightAdjointKernel f₁ f₂ hp adjZ K)
   obtain ⟨adj₀⟩ := (exists_adjunction_rightAdjointKernel hZ f₁ f₂ hS' hf₁ hf₂ K hKpc hK₂ hp
     adjZ).1 F₀ G₀ (Iso.refl _) (Iso.refl _)
-  have h₁ : DbCoh Y₁ ≤ Spaces.Dqc Y₁ := Spaces.BaseChangeAdjoints.dbCoh_le_dqc
-  have h₂ : DbCoh Y₂ ≤ Spaces.Dqc Y₂ := Spaces.BaseChangeAdjoints.dbCoh_le_dqc
+  have h₁ : DbCoh Y₁ ≤ AlgebraicSpace.Dqc Y₁ := FourierMukai.BaseChange.dbCoh_le_dqc
+  have h₂ : DbCoh Y₂ ≤ AlgebraicSpace.Dqc Y₂ := FourierMukai.BaseChange.dbCoh_le_dqc
   exact ⟨adj₀.restrictFullyFaithful (ObjectProperty.fullyFaithfulιOfLE h₁)
     (ObjectProperty.fullyFaithfulιOfLE h₂)
     (((Dqc Y₂).fullyFaithfulι.whiskeringRight _).preimageIso eF.symm)
     (((Dqc Y₁).fullyFaithfulι.whiskeringRight _).preimageIso eG.symm)⟩
 
-end RelativeFM.Spaces.BaseChangeAdjoints
+end FourierMukai.BaseChange

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Examples.EllipticFibration.EndUnit
 import StacksFrontier.AlgebraicGeometry.Spaces.SpacesEtaleChartGlobalFunctions
@@ -10,9 +11,9 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SpacesEtaleChartGlobalFunctions
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11, proof
 of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`): the spherical-twist theorem is applied
-to `E = 𝒪_C` for the fibre `C` over `k̄`, which needs `End(𝒪_C)` to be a field
+to `E = 𝒪_C` for the fibre `C` over `k`, which needs `End(𝒪_C)` to be a field
 (`Elliptic.isIso_of_ne_zero` asks `GlobalFunctionsIsField C`).  The fibre is the algebraic space
-represented by a scheme `W` with `Γ(W, 𝒪_W) = k̄` (A3, `IsGenusOneCurve.isIso_globalSections`).
+represented by a scheme `W` with `Γ(W, 𝒪_W) = k` (`IsGenusOneCurve.isIso_globalSections`).
 This file transfers that equality to the space.
 
 ## Main results
@@ -23,16 +24,15 @@ This file transfers that equality to the space.
 * `globalFunctionsIsField_of_isIso`: if the structure morphism `π : W ⟶ Spec K` of the scheme
   underlying `U` induces `K ≅ Γ(W, 𝒪_W)`, then `Γ(yoneda.obj U, 𝒪)` is a field.
 
-AxiomMath's `globalFunctionsYonedaRingEquiv` (`Spaces/SpacesEtaleChartGlobalFunctions`, in the
-`FourierMukaiSpaces` import closure) identifies `globalFunctions'` of `yoneda.obj U` with `Γ(W,
-𝒪_W)`.
+AxiomMath's `globalFunctionsYonedaRingEquiv` (`Spaces/SpacesEtaleChartGlobalFunctions`) identifies
+`globalFunctions'` of `yoneda.obj U` with `Γ(W, 𝒪_W)`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
 universe u
 
@@ -63,4 +63,4 @@ theorem globalFunctionsIsField_of_isIso (U : BigFppfOver B S hS) {K : Type u} [F
     (((globalSectionRingEquiv U).trans (globalFunctionsYonedaRingEquiv B S hS U)).trans
       e.symm).toMulEquiv
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

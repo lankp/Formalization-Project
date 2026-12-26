@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
 import Mathlib.Algebra.Homology.DerivedCategory.HomologySequence
@@ -38,7 +39,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
-namespace RelativeFM.Spaces.Elliptic.DerivedSplitting
+namespace FourierMukai.Examples.Elliptic.DerivedSplitting
 
 universe w v u v' u'
 
@@ -69,12 +70,26 @@ def isColimitCofanOfIsos {ι : Type*} {F F' : ι → 𝒞} {V : 𝒞} {c : ∀ i
     IsColimit (Cofan.mk V (fun i => (e i).hom ≫ c i)) :=
   Cofan.IsColimit.mk _ (fun s => Cofan.IsColimit.desc hc (fun i => (e i).inv ≫ s.inj i))
     (fun s i => by
-      simp only [cofan_mk_inj, Category.assoc]
-      erw [Cofan.IsColimit.fac hc]
-      exact Iso.hom_inv_id_assoc _ _)
+      have h : c i ≫ Cofan.IsColimit.desc hc (fun i => (e i).inv ≫ s.inj i) =
+          (e i).inv ≫ s.inj i := Cofan.IsColimit.fac hc _ i
+      rw [cofan_mk_inj, Category.assoc, h, Iso.hom_inv_id_assoc])
     (fun s m hm => Cofan.IsColimit.hom_ext hc _ _ (fun i => by
       rw [Cofan.IsColimit.fac, ← hm]
       simp only [cofan_mk_inj, Category.assoc, Iso.inv_hom_id_assoc]))
+
+/-- The point of a colimit cofan of copies of `O`, indexed by a finite type in any universe, is a
+finite coproduct of copies of `O`. -/
+theorem IsFiniteSumOf.of_isColimit {O M : 𝒞} {I : Type*} [Finite I] {c : I → (O ⟶ M)}
+    (hc : IsColimit (Cofan.mk M c)) : IsFiniteSumOf O M := by
+  obtain ⟨d, ⟨σ⟩⟩ := Finite.exists_equiv_fin I
+  have hφ (s : Cofan fun _ : Fin d ↦ O) (j : I) :
+      c j ≫ Cofan.IsColimit.desc hc (fun j ↦ s.inj (σ j)) = s.inj (σ j) :=
+    Cofan.IsColimit.fac hc _ j
+  refine ⟨Fin d, inferInstance, fun i ↦ c (σ.symm i), ⟨Cofan.IsColimit.mk _
+    (fun s ↦ Cofan.IsColimit.desc hc fun j ↦ s.inj (σ j)) (fun s i ↦ ?_) (fun s m hm ↦ ?_)⟩⟩
+  · rw [cofan_mk_inj, hφ, σ.apply_symm_apply]
+  · refine Cofan.IsColimit.hom_ext hc _ _ fun j ↦ ?_
+    rw [cofan_mk_inj, hφ, ← hm (σ j), cofan_mk_inj, σ.symm_apply_apply]
 
 theorem IsFiniteSumOf.of_iso {O M M' : 𝒞} (h : IsFiniteSumOf O M) (e : M ≅ M') :
     IsFiniteSumOf O M' := by
@@ -157,7 +172,6 @@ theorem shift_hom_eq_zero [Preadditive 𝒟] (hS : ∀ k : ℤ, 2 ≤ k → ∀ 
 `Hom(S, S⟦k⟧) = 0` for `k ≥ 2`, `X` is a sum of `S⟦p⟧` with `p ≤ -b` and `Y` a sum of `S⟦q⟧` with
 `q ≥ 1 - b`, every morphism `X ⟶ Y⟦1⟧` is zero. -/
 theorem hom_shift_one_eq_zero [Preadditive 𝒟] [HasFiniteBiproducts 𝒟]
-    [∀ k : ℤ, (shiftFunctor 𝒟 k).Additive]
     (hS : ∀ k : ℤ, 2 ≤ k → ∀ g : S ⟶ S⟦k⟧, g = 0) (b : ℤ) {X Y : 𝒟}
     (hX : IsSumOfShifts S (fun p => p ≤ -b) X) (hY : IsSumOfShifts S (fun q => 1 - b ≤ q) Y)
     (f : X ⟶ Y⟦(1 : ℤ)⟧) : f = 0 := by
@@ -316,4 +330,4 @@ theorem exists_isColimit_cofan_shift
 
 end Derived
 
-end RelativeFM.Spaces.Elliptic.DerivedSplitting
+end FourierMukai.Examples.Elliptic.DerivedSplitting

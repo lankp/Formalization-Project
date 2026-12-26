@@ -1,7 +1,9 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShift
 import Mathlib.CategoryTheory.Center.NegOnePow
 import Mathlib.CategoryTheory.Shift.CommShiftTwo
 import StacksFrontier.CategoryTheory.Shift.DetectingCommShift
@@ -21,15 +23,20 @@ under it (Lipman, *Notes on derived functors and Grothendieck duality*, (2.4.3))
 
 ## Main definitions
 
-* `RelativeFM.Functor.CommShift₂.ofPostcompInt`: the structure on `G`; the shift structures
+* `FourierMukai.Mates.Functor.CommShift₂.ofPostcompInt`: the structure on `G`; the shift structures
   of `G.obj X` and `G.flip.obj Y` are those transported along `e` (`Functor.CommShift.ofComp`).
+
+## Main results
+
+* `FourierMukai.Mates.Functor.CommShift₂.comm_ofPostcomp`: these shift structures commute up to the
+  sign `(-1) ^ (m * n)`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Functor Category
 
-namespace RelativeFM.Functor.CommShift₂
+namespace FourierMukai.Mates.Functor.CommShift₂
 
 variable {C D : Type*} [Category* C] [Category* D] [Preadditive C] [Preadditive D]
   [HasShift C ℤ] [HasShift D ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
@@ -45,6 +52,45 @@ abbrev postcompObjIso (X : C) : G.obj X ⋙ ι ≅ H.obj X := e.app X
 @[simps!]
 def postcompFlipIso (Y : C) : G.flip.obj Y ⋙ ι ≅ H.flip.obj Y :=
   NatIso.ofComponents (fun X ↦ (e.app X).app Y) fun f ↦ congr_app (e.hom.naturality f) Y
+
+/-- **The sign condition reflects along a fully faithful functor**: for `e : G ⋙ ι ≅ H` with `H` a
+`Functor.CommShift₂Int` bifunctor, the commutation isomorphisms of `G.obj X` and `G.flip.obj Y`
+transported along `e` (`Functor.CommShift.ofComp`) commute up to the sign `(-1) ^ (m * n)`. -/
+theorem comm_ofPostcomp (X Y : C) (m n : ℤ) :
+    letI (X : C) := CommShift.ofComp (postcompObjIso e X) ℤ
+    letI (Y : C) := CommShift.ofComp (postcompFlipIso e Y) ℤ
+    ((G.obj (X⟦m⟧)).commShiftIso n).hom.app Y ≫ (((G.flip.obj Y).commShiftIso m).hom.app X)⟦n⟧' =
+      ((G.flip.obj (Y⟦n⟧)).commShiftIso m).hom.app X ≫
+        (((G.obj X).commShiftIso n).hom.app Y)⟦m⟧' ≫
+          (shiftComm ((G.obj X).obj Y) m n).inv ≫
+            ((CommShift₂Setup.int (D := C)).ε m n).val.app _ := by
+  let (X : C) := CommShift.ofComp (postcompObjIso e X) ℤ
+  let (Y : C) := CommShift.ofComp (postcompFlipIso e Y) ℤ
+  apply ι.map_injective
+  have h := H.commShift₂_comm .int X Y m n
+  have h₁ (Z W : C) (k : ℤ) : ι.map (((G.obj Z).commShiftIso k).hom.app W) = _ :=
+    CommShift.OfComp.map_iso_hom_app (postcompObjIso e Z) k W
+  have h₂ (Z W : C) (k : ℤ) : ι.map (((G.flip.obj W).commShiftIso k).hom.app Z) = _ :=
+    CommShift.OfComp.map_iso_hom_app (postcompFlipIso e W) k Z
+  have hI (F : D ⥤ D) (Z W : C) {T : D} (g : F.obj ((H.obj Z).obj W) ⟶ T) :
+      F.map ((e.inv.app Z).app W) ≫ F.map ((e.hom.app Z).app W) ≫ g = g := by
+    rw [← F.map_comp_assoc, Iso.inv_hom_id_app_app, F.map_id, Category.id_comp]
+  have hι (F : D ⥤ D) (k : ℤ) (Z : C) {T : D} (g : F.obj ((ι.obj Z)⟦k⟧) ⟶ T) :
+      F.map ((ι.commShiftIso k).inv.app Z) ≫ F.map ((ι.commShiftIso k).hom.app Z) ≫ g = g := by
+    rw [← F.map_comp_assoc, Iso.inv_hom_id_app, F.map_id, Category.id_comp]
+  have hnat {A B : D} (f : A ⟶ B) {T : D} (g : _ ⟶ T) :
+      (f⟦n⟧')⟦m⟧' ≫ (shiftFunctorComm D n m).hom.app B ≫ g =
+        (shiftFunctorComm D n m).hom.app A ≫ (f⟦m⟧')⟦n⟧' ≫ g := by
+    simpa using (shiftFunctorComm D n m).hom.naturality_assoc f g
+  rw [shiftComm_inv_eq] at h ⊢
+  simp only [CategoryTheory.Functor.map_comp, ι.map_shiftFunctorComm_hom_app, h₁, h₂,
+    ι.map_shift_map, postcompObjIso, postcompFlipIso_hom_app, postcompFlipIso_inv_app,
+    CatCenter.app_neg_one_zpow, CommShift₂Setup.int_ε, Units.smul_def, Category.assoc,
+    CategoryTheory.Functor.map_zsmul, CategoryTheory.Functor.map_id, Iso.app_hom, Iso.app_inv,
+    CategoryTheory.Functor.comp_obj, Iso.inv_hom_id_app_assoc,
+    CategoryTheory.Functor.flip_obj_obj] at h ⊢
+  simp only [hI, hι, reassoc_of% h, hnat,
+    Preadditive.comp_zsmul, Preadditive.zsmul_comp, Category.id_comp, Category.comp_id]
 
 /-- **A bifunctor whose composite with a fully faithful shift-compatible functor commutes with
 the shifts in both variables does so itself**: for `e : G ⋙ ι ≅ H` with `H` a
@@ -73,57 +119,6 @@ def ofPostcompInt : G.CommShift₂Int where
       (NatTrans.commShift_of_eq_conj (postcompFlipIso e Y) (postcompFlipIso e Y') (H.flip.map g) ?_)
     ext X
     simp
-  comm X Y m n := by
-    let := CommShift.ofComp (postcompObjIso e (X⟦m⟧)) ℤ
-    let := CommShift.ofComp (postcompObjIso e X) ℤ
-    let := CommShift.ofComp (postcompFlipIso e Y) ℤ
-    let := CommShift.ofComp (postcompFlipIso e (Y⟦n⟧)) ℤ
-    apply ι.map_injective
-    have h := H.commShift₂_comm .int X Y m n
-    have h₁ : ι.map (((G.obj (X⟦m⟧)).commShiftIso n).hom.app Y) = _ :=
-      CommShift.OfComp.map_iso_hom_app (postcompObjIso e (X⟦m⟧)) n Y
-    have h₂ : ι.map (((G.obj X).commShiftIso n).hom.app Y) = _ :=
-      CommShift.OfComp.map_iso_hom_app (postcompObjIso e X) n Y
-    have h₃ : ι.map (((G.flip.obj Y).commShiftIso m).hom.app X) = _ :=
-      CommShift.OfComp.map_iso_hom_app (postcompFlipIso e Y) m X
-    have h₄ : ι.map (((G.flip.obj (Y⟦n⟧)).commShiftIso m).hom.app X) = _ :=
-      CommShift.OfComp.map_iso_hom_app (postcompFlipIso e (Y⟦n⟧)) m X
-    have hs : ∀ {A B : C} (f : A ⟶ B) (k : ℤ), ι.map (f⟦k⟧') =
-        (ι.commShiftIso k).hom.app A ≫ (ι.map f)⟦k⟧' ≫ (ι.commShiftIso k).inv.app B := by
-      intro A B f k
-      rw [← CategoryTheory.Functor.commShiftIso_hom_naturality_assoc]
-      simp
-    have hcC : ∀ (Z : C), (shiftComm Z m n).inv = (shiftFunctorComm C n m).hom.app Z := fun Z => by
-      simp only [shiftComm, Iso.app_inv]
-      rw [← Iso.symm_hom, shiftFunctorComm_symm]
-    have hcD : ∀ (Z : D), (shiftComm Z m n).inv = (shiftFunctorComm D n m).hom.app Z := fun Z => by
-      simp only [shiftComm, Iso.app_inv]
-      rw [← Iso.symm_hom, shiftFunctorComm_symm]
-    rw [hcD] at h
-    rw [hcC, CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp,
-      CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp,
-      ι.map_shiftFunctorComm_hom_app]
-    simp only [CategoryTheory.Functor.map_comp, h₁, h₂, h₃, h₄, hs, postcompObjIso,
-      postcompFlipIso_hom_app, postcompFlipIso_inv_app, CatCenter.app_neg_one_zpow,
-      CommShift₂Setup.int_ε, Units.smul_def, CategoryTheory.Functor.map_zsmul,
-      CategoryTheory.Functor.map_id, Category.assoc, Iso.app_hom, Iso.app_inv,
-      CategoryTheory.Functor.comp_obj, Iso.inv_hom_id_app_assoc,
-      CategoryTheory.Functor.flip_obj_obj] at h ⊢
-    have hee : ∀ (Z W : C), (e.inv.app Z).app W ≫ (e.hom.app Z).app W = 𝟙 _ := fun Z W => by
-      rw [← NatTrans.comp_app, ← NatTrans.comp_app, Iso.inv_hom_id, NatTrans.id_app,
-        NatTrans.id_app]
-    have hee' : ∀ (F : D ⥤ D) (Z W : C) {T : D} (g : F.obj ((H.obj Z).obj W) ⟶ T),
-        F.map ((e.inv.app Z).app W) ≫ F.map ((e.hom.app Z).app W) ≫ g = g := fun F Z W T g => by
-      rw [← F.map_comp_assoc, hee, F.map_id, Category.id_comp]
-    have hI : ∀ (F : D ⥤ D) {P Q : C ⥤ D} (i : P ≅ Q) (A : C) {T : D} (g : F.obj (Q.obj A) ⟶ T),
-        F.map (i.inv.app A) ≫ F.map (i.hom.app A) ≫ g = g := fun F P Q i A T g => by
-      rw [← F.map_comp_assoc, Iso.inv_hom_id_app, F.map_id, Category.id_comp]
-    have hnat : ∀ {A B : D} (f : A ⟶ B) {T : D} (g : _ ⟶ T),
-        (shiftFunctor D m).map ((shiftFunctor D n).map f) ≫ (shiftFunctorComm D n m).hom.app B ≫ g =
-          (shiftFunctorComm D n m).hom.app A ≫ (shiftFunctor D n).map ((shiftFunctor D m).map f) ≫
-            g := fun f T g => by
-      simpa using (shiftFunctorComm D n m).hom.naturality_assoc f g
-    simp only [hee', hI, reassoc_of% h, hnat,
-      Preadditive.comp_zsmul, Preadditive.zsmul_comp, Category.id_comp, Category.comp_id]
+  comm := comm_ofPostcomp e
 
-end RelativeFM.Functor.CommShift₂
+end FourierMukai.Mates.Functor.CommShift₂

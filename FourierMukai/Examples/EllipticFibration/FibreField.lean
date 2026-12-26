@@ -1,8 +1,10 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.Fibration
+import FourierMukai.Examples.EllipticFibration.Defs
+import FourierMukai.Statements.Notions
 import StacksFrontier.AlgebraicGeometry.Curves.GenusCurve.BaseChange
 import StacksFrontier.AlgebraicGeometry.ProperSectionsGeom.ReducedConnected
 import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.FieldExtension
@@ -12,8 +14,8 @@ import StacksFrontier.AlgebraicGeometry.Duality.GorensteinSchemes.FieldExtension
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11, proof
 of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`): the fibre statement is applied to the
-fibre over an algebraically closed field.  Reminder 11.2 (`rem:elliptic_fibration`) gives a fibre
-`Z ⟶ Spec k` that is a geometrically integral `1`-dimensional `k`-scheme of genus one
+fibre over the field of a representative of a point.  Reminder 11.2 (`rem:elliptic_fibration`)
+gives a fibre `Z ⟶ Spec k` that is a geometrically integral `1`-dimensional `k`-scheme of genus one
 (`IsGenusOneCurve`); this file shows that its base change to any field extension `K` of `k` has
 the properties the fibre statement uses.
 
@@ -29,11 +31,10 @@ square `Z_K ⟶ Z`, `π_K : Z_K ⟶ Spec K` over `Spec K ⟶ Spec k`:
   (Stacks 0BUG (7); a geometrically integral scheme is geometrically reduced and geometrically
   connected);
 * `IsGenusOneCurve.isIntegral`: `Z_K` is integral;
-* `isGorensteinLocalRing_stalk_of_isPullback`: if every local ring of `Z` is Gorenstein, so is
-  every local ring of `Z_K` (Stacks 0C03, for `Z` locally of finite type over `k`).
+* `isGorensteinLocalRing_stalk_baseChange`: if every local ring of `Z` is Gorenstein, so is every
+  local ring of `Z_K` (Stacks 0C03, for `Z` locally of finite type over `k`).
 
-All AxiomMath results used are in the `FourierMukaiSpaces` import closure:
-`topologicalKrullDim_baseChange` and `genus_baseChange` (Stacks 0BY9),
+The proofs use AxiomMath's `topologicalKrullDim_baseChange` and `genus_baseChange` (Stacks 0BY9),
 `isIso_globalSections_of_isProper` (Stacks 0BUG),
 `isGorensteinLocalRing_stalk_iff_of_locallyOfFiniteType` (Stacks 0C03).
 -/
@@ -42,7 +43,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
 universe u
 
@@ -111,4 +112,4 @@ theorem isGorensteinLocalRing_stalk_baseChange [LocallyOfFiniteType π]
         z') :=
   (isGorensteinLocalRing_stalk_iff_of_locallyOfFiniteType k K Z π _ z' rfl).1 (hG _)
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

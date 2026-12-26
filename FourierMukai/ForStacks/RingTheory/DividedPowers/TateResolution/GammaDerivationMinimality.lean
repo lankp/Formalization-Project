@@ -126,13 +126,13 @@ theorem coeff_mem_maximalIdeal_of_monomialSumMap_eq_d [LinearOrder G.Variable]
       ∑ H ∈ c.support, G.coefficientProj (iterateDual ϑ I (G.monomial H)) * c H := by
     rw [← hb, monomialSumMap_apply, Finsupp.sum, map_sum, map_sum]
     refine Finset.sum_congr rfl fun H _ ↦ ?_
-    rw [iterateDual_mul_coefficient hΓ, coefficientProj_mul, coefficientProj_coefficient]
+    rw [iterateDual_mul_coefficient hΓ, map_mul, coefficientProj_coefficient]
   have hleft : G.coefficientProj (iterateDual ϑ I (d b)) ∈ maximalIdeal P := by
     obtain ⟨s, hs⟩ := exists_iterateDual_d_eq_smul d (fun i ↦ (hϑ i).2.1) I b
     rw [hs, map_smul, Algebra.smul_def, ← hJ]
     exact Ideal.mul_mem_left _ _ (G.coefficientProj_d_mem_boundaryIdeal d _)
   rw [hsum, ← Finset.add_sum_erase _ _ hIs, iterateDual_monomial_self hord hΓ h1 h0 (hc I hIs),
-    coefficientProj_one, one_mul] at hleft
+    map_one, one_mul] at hleft
   refine (Ideal.add_mem_iff_left _ (Ideal.sum_mem _ fun H hH ↦ ?_)).1 hleft
   obtain ⟨hne, hHs⟩ := Finset.mem_erase.1 hH
   by_cases hHc : c H ∈ maximalIdeal P

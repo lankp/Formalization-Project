@@ -1,11 +1,12 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.Adjoints.UpperTimes
 import FourierMukai.AlgebraicSpace.InternalHom.Pullback
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
-import FourierMukai.RelativelyQuasiPerfect.StructureQc
+import FourierMukai.IntegralTransform.Kernels.Basic
 
 /-!
 # GL26 Lemma 9.2 (`lem:base_change_relative_dualizing_complex`): base change for relative duals
@@ -33,28 +34,26 @@ canonical morphism
 **Lemma 9.2**, that `θ_E` is an isomorphism for `E ∈ D^b_coh` `f`-perfect and `g` quasi-affine, is
 `isIso_relativeDualBaseChange` (`RelativeDualizingBaseChange.lean`), from Lemma A.7 and Lemma 5.7,
 by the duality of Stacks 0GG5 and the compatibilities of `θ_□`, `β_□` with
-the cup products and the traces (Stacks 0H9A, 0E5L).  That proof does not use Lemma 9.1.
-
-## Inputs
-
-Those of `UpperTimes.lean`.
+the cup products and the traces (Stacks 0H9A, 0E5L).
 
 ## Non-vacuity
 
-`FourierMukai/BaseChange/Adjoints/NonVacuity.lean` (`isIso_relativeDualBaseChange_nonVacuity`): the
-hypotheses of Lemma 9.2 hold on the identity square of the base space; coherators exist for
-quasi-compact quasi-separated spaces (Stacks 0CR4, `coheratorAdj`).
+`FourierMukaiExamples/BaseChange/RelativeDual.lean`
+(`FourierMukai.Examples.isIso_relativeDualBaseChange_nonVacuity`): the hypotheses of Lemma 9.2 hold
+on the identity square of the base space; coherators exist for quasi-compact quasi-separated spaces
+(Stacks 0CR4, `coheratorAdj`).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
-  AlgebraicGeometry.Space RelativeFM.BaseChangeMates
+  AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.BaseChangeAdjoints
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces.Mates RelativeFM.Spaces.BaseChange RelativeFM.Spaces.Kernels
-  RelativeFM.Spaces.BoxGeneration RelativeFM.Spaces.QuasiPerfectRest
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.IntegralTransform FourierMukai.Mates FourierMukai.RelativelyQuasiPerfect
 
 universe u
 
@@ -98,4 +97,4 @@ def relativeDualBaseChange (E : (Dqc Y.obj).FullSubcategory) :
       ((upperTimes f).obj (structureQcObj X.obj)) ≫
     (qcHom adjY' ((pullQc g'.hom).obj E)).map (betaStructure sq hθ)
 
-end RelativeFM.Spaces.BaseChangeAdjoints
+end FourierMukai.BaseChange

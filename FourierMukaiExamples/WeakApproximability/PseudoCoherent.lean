@@ -1,0 +1,83 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.WeakApproximability.AlgebraicSpace.PseudoCoherent
+
+/-!
+# The subcategory of pseudo-coherent objects: compact generators
+
+The hypotheses of [LP26, Lemma 5.9] hold with support the whole space, for the compact generator of
+the derived category of a quasi-compact quasi-separated algebraic space.
+-/
+
+universe u
+
+namespace FourierMukai.Examples
+
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated CategoryTheory.Triangulated
+open AlgebraicGeometry AlgebraicGeometry.Space
+open scoped ZeroObject
+open FourierMukai.WeakApproximability
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+-- overrides AxiomMath's global `ChaoticComparison.sheafOfModules_hasDerivedCategory`
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] pointTopology
+
+open FourierMukai.AlgebraicSpace
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+variable (X : AlgebraicSpaces B S hS)
+
+/-- **Non-vacuity of Lemma 5.9** (first claim): for every quasi-compact quasi-separated algebraic
+space `X` (for instance `X = h_{T₀}` with `T₀` affine, `AlgebraicSpace.nonVacuity_affine_univ`) and
+`T = |X|` (closed, with empty hence compact complement), `𝒯^-_c` contains the compact generator
+`P` of `D_{qc,T}(X)` (Stacks 0AEC, 0AED), and `standardMinusC_iff_isPseudoCoherent` applies to it:
+`P` is pseudo-coherent. -/
+theorem standardMinusC_iff_isPseudoCoherent_nonVacuity
+    (hZ : B.Contains (⊤_ Scheme.{u}))
+    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    _root_.IsClosed (Set.univ : Set (points B S hS X.1)) ∧
+      _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ ∧
+      ∃ E : DqcZ X Set.univ, standardMinusC X Set.univ E ∧
+        (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E.obj.obj := by
+  have hcl : _root_.IsClosed (Set.univ : Set (points B S hS X.1)) := isClosed_univ
+  have hco : _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ := by
+    rw [Set.compl_univ]; exact isCompact_empty
+  obtain ⟨P, -, hPc, -⟩ := exists_perfect_compact_generator X hqc hZ
+    hqs Set.univ hcl hco
+  have hP := standardMinusC_of_isCompactObject X Set.univ P hPc
+  exact ⟨hcl, hco, P, hP,
+    (standardMinusC_iff_isPseudoCoherent X hZ hqc hqs Set.univ hcl hco
+      P).1 hP⟩
+
+/-- **Non-vacuity of the Noetherian clauses of Lemma 5.9**: over an affine, locally Noetherian base
+scheme `S` (for instance `S = Spec ℤ`), the base `S` is a Noetherian algebraic space
+(`AlgebraicSpace.isNoetherianSpace_baseSpace`), and with `T = |S|`, `𝒯^-_c` contains the compact
+generator `P` of `D_{qc,T}(S)`, which `standardMinusC_iff_of_isNoetherian` places in
+`D^-_{coh,T}(S)`. -/
+theorem standardMinusC_iff_of_isNoetherian_nonVacuity
+    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
+    IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1 ∧
+      ∃ E : DqcZ (AlgebraicSpace.baseSpace B S hS) Set.univ, standardMinusC
+        (AlgebraicSpace.baseSpace B S hS) Set.univ E ∧
+        DerivedCategoryB.IsBoundedAbove E.obj.obj ∧
+        ∀ i : ℤ, SheafOfModules.IsCoherentOnSite
+          ((DerivedCategory.homologyFunctor
+            (Space.Modules.{u, u} B S hS (AlgebraicSpace.baseSpace B S hS).1
+              (AlgebraicSpace.baseSpace B S hS).2) i).obj
+              E.obj.obj) := by
+  have hN : IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1 :=
+    AlgebraicSpace.isNoetherianSpace_baseSpace B S hS hZ
+  obtain ⟨hcl, hco, P, hP, -⟩ := standardMinusC_iff_isPseudoCoherent_nonVacuity
+    (AlgebraicSpace.baseSpace B S hS)
+    hZ hN.1 hN.2.1
+  exact ⟨hN, P, hP, (standardMinusC_iff_of_isNoetherian (AlgebraicSpace.baseSpace B S hS)
+    hZ hN Set.univ hcl hco P).1 hP⟩
+
+end FourierMukai.Examples

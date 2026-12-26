@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ULiftFiniteColimits
 import StacksFrontier.Algebra.Homology.HomotopyCategory.ExactFunctorHomology
@@ -15,11 +16,11 @@ import StacksFrontier.AlgebraicGeometry.Topologies.GlobalPresentationComparison
 /-!
 # Stacks 0D0S for `R𝓗om` on an algebraic space
 
-AxiomMath proves Stacks 0D0S (`R𝓗om(D^-_coh, D^+_coh) ⊆ D^+_coh` on a locally Noetherian
-algebraic space) for the internal Hom *complex* `SheafHom(A, J)` of a model `A` of the source and
-a K-injective model `J` of the target, whose sections live one universe up
-(`AlgebraicGeometry.Space.isCoherentOnSite_homology_sheafHomComplex`).  This file carries it to
-the derived internal Hom `smallEtaleDerivedSheafHom` (the `R𝓗om` of `FourierMukaiSpaces`):
+AxiomMath proves Stacks 0D0S (`R𝓗om(D^-_coh, D^+_coh) ⊆ D^+_coh` on a locally Noetherian algebraic
+space) for the internal Hom *complex* `SheafHom(A, J)` of a model `A` of the source and a
+K-injective model `J` of the target, whose sections live one universe up
+(`AlgebraicGeometry.Space.isCoherentOnSite_homology_sheafHomComplex`).  This file carries it to the
+derived internal Hom `smallEtaleDerivedSheafHom` (the `R𝓗om` of this library):
 
 * `smallEtaleDerivedSheafHom` is the derived internal Hom of the small étale site at the module
   universe (`smallEtaleDerivedSheafHomIsoSmall`), which at a K-injective target is the class of
@@ -38,7 +39,7 @@ the derived internal Hom `smallEtaleDerivedSheafHom` (the `R𝓗om` of `FourierM
   pseudo-coherent and `L` bounded below with coherent cohomology, `R𝓗om(K, L)` is pseudo-coherent
   as soon as it is bounded above (Stacks 08IK).
 
-Every step is an AxiomMath theorem (commit `f56a316`); no input.
+Every step is an AxiomMath theorem.
 -/
 
 noncomputable section
@@ -47,7 +48,7 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 
 universe u
 
-namespace RelativeFM.SpacesVerified
+namespace FourierMukai.AlgebraicSpace
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -141,4 +142,4 @@ theorem isPseudoCoherent_smallEtaleDerivedSheafHom (hZ : B.Contains (⊤_ Scheme
   exact ⟨P, fun n => RingedSite.isPseudoCoherentComplexFrom_of_iso_general _ _ n (hfrom n) P e,
     ⟨e⟩⟩
 
-end RelativeFM.SpacesVerified
+end FourierMukai.AlgebraicSpace

@@ -1,21 +1,24 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Categories
-import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
+import FourierMukai.AlgebraicSpace.Defs
+import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+import FourierMukai.Perfectness.Characterization
 import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
 import FourierMukai.BaseChange.BoundedCoherent.Coherent
 import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
+import FourierMukai.Examples.EllipticFibration.Defs
 import FourierMukai.Examples.EllipticFibration.EndUnit
-import FourierMukai.Examples.EllipticFibration.Fibration
 import FourierMukai.Examples.EllipticFibration.FibreField
 import FourierMukai.Examples.EllipticFibration.FibreScheme
 import FourierMukai.Examples.EllipticFibration.FieldPoint
 import FourierMukai.Examples.EllipticFibration.StructureCone
 import FourierMukai.IntegralTransform.Kernels.Basic
 import FourierMukai.Reflexivity.Basic
-import FourierMukai.Statements.Discharge
+import FourierMukai.Statements.NonVacuity
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import StacksFrontier.AlgebraicGeometry.Curves.GenusCurve.DualizingDegree
 import StacksFrontier.AlgebraicGeometry.Curves.GenusZeroPositiveDegree.CanonicalComponents
@@ -62,7 +65,8 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 
-namespace RelativeFM.SpacesVerified
+namespace FourierMukai.Examples.Elliptic
+
 
 universe u
 
@@ -96,7 +100,7 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 (Stacks 0C19, `invertibleCurveDegree_dualizingSheafOverField`) with a nonzero global section
 (`dim H⁰(ω_X) = g = 1`, `finrank_cohomologyOverField_zero_dualizingSheafOverField`), hence trivial
 on the integral curve `X` (Stacks 0B40 (4), `isTrivial_of_invertibleCurveDegree_nonpos`). -/
-theorem isTrivial_dualizingSheafOverField (hf : Spaces.Elliptic.IsGenusOneCurve f) [IsProper f]
+theorem isTrivial_dualizingSheafOverField (hf : IsGenusOneCurve f) [IsProper f]
     [IsGorenstein X] :
     SheafOfModules.IsTrivial X.presheaf X.ringCatSheaf.2
       (Stacks.Duality.dualizingSheafOverField f) := by
@@ -127,7 +131,7 @@ theorem isTrivial_dualizingSheafOverField (hf : Spaces.Elliptic.IsGenusOneCurve 
 /-- **`ω_X^•` has cohomology only in degree `-1`** on a proper Gorenstein curve of genus one over
 a field: `X` is Cohen–Macaulay (Stacks 0C00) and equidimensional of dimension one, so AxiomMath's
 `isZero_homology_relativeDualizingComplex_of_ne_of_isProper` (Stacks 0AWT) applies. -/
-theorem isZero_homology_dualizingComplexOverField_of_ne (hf : Spaces.Elliptic.IsGenusOneCurve f)
+theorem isZero_homology_dualizingComplexOverField_of_ne (hf : IsGenusOneCurve f)
     [IsProper f] [IsGorenstein X] (j : ℤ) (hj : j ≠ -1) :
     IsZero ((DerivedCategory.homologyFunctor X.Modules j).obj
       (Stacks.Duality.dualizingComplexOverField f).obj) := by
@@ -148,8 +152,7 @@ section Space
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-open RelativeFM.Spaces RelativeFM.Spaces.Kernels RelativeFM.Spaces.Statements
-  AlgebraicGeometry.Space
+open AlgebraicGeometry.Space FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -163,10 +166,10 @@ theorem isZero_push_of_forall_hom_eq_zero (hZ : B.Contains (⊤_ Scheme.{u}))
     (h : ∀ (n : ℤ) (a : (structureObj C)⟦n⟧ ⟶ F), a = 0) :
     IsZero ((push g).obj F) := by
   have hD : DbCoh x.space ((push g).obj F) :=
-    Dbcoh.dbCoh_push_of_isProper
+    BaseChange.dbCoh_push_of_isProper
       hZ g
-      (Dbcoh.isNoetherianSpace_space hZ x) hg hF
-  obtain ⟨ι, _, n, a, ⟨hc⟩⟩ := Elliptic.exists_isColimit_cofan_of_dbCoh hZ x _ hD
+      (BaseChange.isNoetherianSpace_space hZ x) hg hF
+  obtain ⟨ι, _, n, a, ⟨hc⟩⟩ := exists_isColimit_cofan_of_dbCoh hZ x _ hD
   have := (pullPushAdj g).isRightAdjoint
   let : (pull g).CommShift ℤ := commShift_smallEtaleDerivedModulePullback B S hS g
   have ha : ∀ i, a i = 0 := fun i => by
@@ -206,7 +209,7 @@ are the pullbacks of those of `ω_W^•` (Stacks 0E6E, 071Q; AxiomMath's
 (`isZero_homology_dualizingComplexOverField_of_ne`), where it is `ω_W ≅ 𝒪_W`
 (`isTrivial_dualizingSheafOverField`), pulled back to `𝒪`. -/
 def rightAdjointStructureSheafIso
-    (hπ : Spaces.Elliptic.IsGenusOneCurve ((BigFppfOver.toScheme B S hS).map π))
+    (hπ : IsGenusOneCurve ((BigFppfOver.toScheme B S hS).map π))
     [IsProper ((BigFppfOver.toScheme B S hS).map π)]
     [IsGorenstein ((BigFppfOver.toScheme B S hS).obj W)] :
     ((quasicoherentDerivedRightAdjoint hZ (schemeSpaceMap π) hXqc hXqs hYqs).obj
@@ -240,7 +243,7 @@ site and `π^×` (Stacks 0E55) is available for it.  For GL26 Theorem 1.7
 theorem hom_shift_structureObj_eq_zero_of_isGenusOneCurve {X : AlgebraicSpaces B S hS}
     (x : Representative X)
     {W : BigFppfOver B S hS} (π : W ⟶ x.siteObject B S hS X.1)
-    (hπ : Elliptic.IsGenusOneCurve ((BigFppfOver.toScheme B S hS).map π))
+    (hπ : IsGenusOneCurve ((BigFppfOver.toScheme B S hS).map π))
     (hprop : IsProper ((BigFppfOver.toScheme B S hS).map π))
     (hG : IsGorenstein ((BigFppfOver.toScheme B S hS).obj W)) (F : D B S hS (schemeSpace W))
     (hF : DbCoh (schemeSpace W) F)
@@ -258,7 +261,7 @@ theorem hom_shift_structureObj_eq_zero_of_isGenusOneCurve {X : AlgebraicSpaces B
   have hXqs := (isAbsolutelyQuasiSeparated_yoneda_iff_quasiSeparatedSpace B S hS hZ W).2
     (quasiSeparatedSpace_of_quasiSeparated ((BigFppfOver.toScheme B S hS).map π))
   let g := schemeSpaceMap (B := B) (S := S) (hS := hS) π
-  have hg : IsProperHom g := (isProper_yoneda_map_iff B S hS π).2 hprop
+  have hg : IsProperHom g := (isProper_yoneda_map_iff π).2 hprop
   have hpush : IsZero ((push g).obj F) := isZero_push_of_forall_hom_eq_zero hZ x g hg F hF hRΓ
   have hfqc := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ
     (schemeSpace (B := B) (S := S) (hS := hS) (x.siteObject B S hS X.1)).2 hYqs hXqc g.hom
@@ -274,10 +277,9 @@ theorem hom_shift_structureObj_eq_zero_of_isGenusOneCurve {X : AlgebraicSpaces B
     (shiftFunctorAdd' _ 1 m n (by omega)).app _ ≪≫ (shiftFunctor _ m).mapIso eA.symm
   let φ : ((structureObj (schemeSpace W))⟦n⟧)⟦-m⟧ ≅ (a.obj O).obj :=
     (shiftFunctor _ (-m)).mapIso e1 ≪≫ (shiftFunctorCompIsoId _ m (-m) (by omega)).app _
-  have := Dqc_isTriangulated (schemeSpace (B := B) (S := S) (hS := hS) W)
-  have hFq : Spaces.Dqc (schemeSpace W) (F⟦-m⟧) :=
-    (Spaces.Dqc (schemeSpace W)).le_shift (-m) _ (BaseChangeAdjoints.dbCoh_le_dqc _ hF)
-  let F' : (Spaces.Dqc (schemeSpace (B := B) (S := S) (hS := hS) W)).FullSubcategory :=
+  have hFq : AlgebraicSpace.Dqc (schemeSpace W) (F⟦-m⟧) :=
+    (AlgebraicSpace.Dqc (schemeSpace W)).le_shift (-m) _ (BaseChange.dbCoh_le_dqc _ hF)
+  let F' : (AlgebraicSpace.Dqc (schemeSpace (B := B) (S := S) (hS := hS) W)).FullSubcategory :=
     ⟨F⟦-m⟧, hFq⟩
   have h1 : IsZero ((push g).obj (F⟦-m⟧)) :=
     ((shiftFunctor _ (-m)).map_isZero hpush).of_iso (((push g).commShiftIso (-m)).app F)
@@ -293,4 +295,4 @@ theorem hom_shift_structureObj_eq_zero_of_isGenusOneCurve {X : AlgebraicSpaces B
 
 end Space
 
-end RelativeFM.SpacesVerified
+end FourierMukai.Examples.Elliptic

@@ -1,12 +1,14 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Points.ClosedPoints
-import FourierMukai.AlgebraicSpace.Points.DerivedNakayamaDischarge
-import FourierMukai.AlgebraicSpace.Supported.Discharge
-import FourierMukai.Perfectness.Discharge
-import FourierMukai.Perfectness.Locality.Discharge
+import FourierMukai.AlgebraicSpace.Points.DerivedFibreSupport
+import FourierMukai.AlgebraicSpace.Defs
+import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+import FourierMukai.Perfectness.FibreBounds
+import FourierMukai.Perfectness.Locality.FlatDescent
 import StacksFrontier.Algebra.Homology.PseudoCoherentNakayama
 import StacksFrontier.AlgebraicGeometry.Spaces.Decent.Sober
 import StacksFrontier.AlgebraicGeometry.Spaces.FlatDimensionStagePresentation
@@ -34,15 +36,14 @@ Guisado Villalgordo–Lank (GL26), §3:
   (`prop:perfectness4_some_closed`, `prop:perfectness4_any_closed` ⇒ `prop:perfectness1`):
   `perf_of_fibreBoundedSomeClosed`, `perf_of_fibreBoundedClosed`,
   through GL26 Remark 3.11 (`rmk:topological_fact_for_stacks`,
-  `RelativeFM.Spaces.Points.exists_isClosedPt_mem_closure`,
+  `FourierMukai.AlgebraicSpace.exists_isClosedPt_mem_closure`,
   `FourierMukai/AlgebraicSpace/Points/ClosedPoints.lean`);
-* non-vacuity: `exists_dbCoh_pull_iff_forall_generalization_nonVacuity`.
+* non-vacuity: `FourierMukai.Examples.exists_dbCoh_pull_iff_forall_generalization_nonVacuity`.
 
 The algebra of steps 4–6 (Stacks 068W at a prime, base change of perfect complexes) is in the
-section `Algebra`; the comparison of derived fibres with the derived sections of an affine chart
-is `PointsSupport.isZero_pull_chartRepresentative_iff`, read degree by degree
-(`isZero_homology_pull_chartRepresentative_iff`).  Every input is an AxiomMath theorem or proved
-in `FourierMukaiSpaces`/`FourierMukaiFull`.
+section `Algebra`; the comparison of derived fibres with the derived sections of an affine chart is
+`AlgebraicSpace.isZero_pull_chartRepresentative_iff`, read degree by degree
+(`isZero_homology_pull_chartRepresentative_iff`).
 
 ## Main results
 
@@ -53,7 +54,6 @@ in `FourierMukaiSpaces`/`FourierMukaiFull`.
 * `isZero_homology_comp_ringEquiv`: Cohomology across a ring isomorphism..
 * `isBounded_of_isPerfect`: A perfect object of `D(R)` is cohomologically bounded.
 * `isPerfect_localization_of_fibre`: Stacks 068W at a prime (GL26 Lemma 3.9, step 4).
-* `isBounded_of_iso`: `IsBounded` is invariant under isomorphism.
 * `isBounded_fibre_of_isPerfect_localization`: GL26 Lemma 3.9, steps 5 and 6, on rings..
 * `isZero_homology_pull_chartRepresentative_iff`: The cohomology of the derived fibre at the residue
   field point..
@@ -66,15 +66,13 @@ in `FourierMukaiSpaces`/`FourierMukaiFull`.
   (`prop:perfectness4_some_closed` ⇒ `prop:perfectness1`).
 * `perf_of_fibreBoundedClosed`: Proposition 3.12, the other closed-point variant ⇒ (1)
   (`prop:perfectness4_any_closed` ⇒ `prop:perfectness1`).
-* `exists_dbCoh_pull_iff_forall_generalization_nonVacuity`: Non-vacuity of Lemma 3.9
-  (`lem:pullback_is_perfect_iff_closed_pt`).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.SpacesVerified.Lemma39
+namespace FourierMukai.Perfectness
 
 universe u
 
@@ -197,15 +195,6 @@ theorem isPerfect_localization_of_fibre (K : DerivedCategory (ModuleCat.{u} R))
     isPerfect_iff_isPerfect_at_primes_of_isBoundedBelow_and_stalkwise_criteria.{u, u} Kq hKq
   exact (hbdd hKqge).2 (hPM.2 (hMF.2 hmax))
 
-/-- `IsBounded` is invariant under isomorphism. -/
-theorem isBounded_of_iso {A : Type*} [Category* A] [Abelian A] [HasDerivedCategory A]
-    {K L : DerivedCategory A} (e : K ≅ L) (h : DerivedCategoryB.IsBounded K) :
-    DerivedCategoryB.IsBounded L :=
-  ⟨⟨h.1.choose, fun n hn => (h.1.choose_spec n hn).of_iso
-      ((DerivedCategory.homologyFunctor A n).mapIso e.symm)⟩,
-    ⟨h.2.choose, fun n hn => (h.2.choose_spec n hn).of_iso
-      ((DerivedCategory.homologyFunctor A n).mapIso e.symm)⟩⟩
-
 /-- **GL26 Lemma 3.9, steps 5 and 6, on rings.**  If `K ⊗ᴸ_R R_𝔲` is perfect and `𝔳 ⊆ 𝔲`, then
 `K ⊗ᴸ_R R_𝔳 = (K ⊗ᴸ_R R_𝔲) ⊗ᴸ_{R_𝔲} R_𝔳` is perfect (step 5, `σ : Spec R_𝔳 ⟶ Spec R_𝔲`), so is
 its fibre `K ⊗ᴸ_R κ(𝔳)` (step 6), and that fibre is bounded. -/
@@ -241,7 +230,7 @@ theorem isBounded_fibre_of_isPerfect_localization (K : DerivedCategory (ModuleCa
       (totalDerivedExtensionScalarsComp.{u, u} (σ.comp (algebraMap R Ru)) τ).app K ≪≫
       (eqToIso (congrArg (fun φ => (totalDerivedExtensionScalars.{u, u, u} φ).functor)
         hring)).app K
-  exact isBounded_of_iso e (isBounded_of_isPerfect hκ)
+  exact DerivedCategoryB.isBounded_of_iso e (isBounded_of_isPerfect hκ)
 
 end Algebra
 
@@ -249,7 +238,7 @@ end Algebra
 
 section Fibre
 
-open CochainComplex.DerivedExtensionScalars RelativeFM.SpacesVerified.PointsSupport
+open CochainComplex.DerivedExtensionScalars FourierMukai.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.1) [IsAffine (chartScheme U)]
@@ -258,15 +247,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **The cohomology of the derived fibre at the residue field point.**  For `E ∈ D_qc(X)`, an
 affine chart `U` and `z ∈ U` with prime `𝔮`, `Hⁿ(Lx^*E) = 0` at the residue field point
 `x : Spec κ(𝔮) ⟶ U ⟶ X` iff `Hⁿ(RΓ(U, u^*E) ⊗ᴸ_R κ(𝔮)) = 0` (the chain of
-`PointsSupport.isZero_pull_chartRepresentative_iff`, read in degree `n`). -/
-theorem isZero_homology_pull_chartRepresentative_iff (E : Spaces.D B S hS X)
-    (hE : Spaces.Dqc X E) (n : ℤ) :
+`AlgebraicSpace.isZero_pull_chartRepresentative_iff`, read in degree `n`). -/
+theorem isZero_homology_pull_chartRepresentative_iff (E : AlgebraicSpace.D B S hS X)
+    (hE : AlgebraicSpace.Dqc X E) (n : ℤ) :
     IsZero ((DerivedCategory.homologyFunctor _ n).obj
-        ((Spaces.pull (chartRepresentative U z).hom).obj E)) ↔
+        ((AlgebraicSpace.pull (chartRepresentative U z).hom).obj E)) ↔
       IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} (chartResidueField U z)) n).obj
         ((totalDerivedExtensionScalars.{u, u, u}
           (algebraMap Γ(chartScheme U, ⊤) (chartResidueField U z))).functor.obj
-            (chartSections U E))) := by
+            (AlgebraicSpace.chartSections U E))) := by
   have hT : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U)) :=
     ‹IsAffine (chartScheme U)›
   let r := chartResiduePoint U z
@@ -277,20 +266,25 @@ theorem isZero_homology_pull_chartRepresentative_iff (E : Spaces.D B S hS X)
   let ι := representedChartToSpace X U
   have hι := isEtale_representedChartToSpace X U
   let F := (etaleModulePullback.{u, u} B S hS ι hι).mapDerivedCategory.obj E
-  let e₁ : (Spaces.pull ι).obj E ≅ F := (smallEtaleDerivedModulePullbackIsoEtale B S hS ι hι).app E
+  let e₁ : (AlgebraicSpace.pull ι).obj E ≅ F :=
+    (smallEtaleDerivedModulePullbackIsoEtale B S hS ι hι).app E
   have hF : QcohDerived B S hS _ F := (QcohDerived B S hS _).prop_of_iso e₁
     (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS ι E hE)
   have := isIso_representedAffineDerivedAdjunction_counit_app B S hS
     ((SmallEtale.toOver B S hS X.1).obj U) F hF
-  let e₂ : F ≅ (representedAffineDerivedAssociated B S hS _).obj (chartSections U E) :=
+  let e₂ : F ≅ (representedAffineDerivedAssociated B S hS _).obj
+    (AlgebraicSpace.chartSections U E) :=
     (asIso ((representedAffineDerivedAdjunction B S hS _).counit.app F)).symm
-  let e₃ := (representedAffineDerivedBaseChangeIso B S hS r.value).app (chartSections U E)
-  let e : (Spaces.pull (j ≫ ι)).obj E ≅ _ :=
+  let e₃ := (representedAffineDerivedBaseChangeIso B S hS r.value).app
+    (AlgebraicSpace.chartSections U E)
+  let e : (AlgebraicSpace.pull (j ≫ ι)).obj E ≅ _ :=
     ((smallEtaleDerivedPullbackCompIsoOfTwoIso B S hS j ι).app E).symm ≪≫
-      (Spaces.pull j).mapIso (e₁ ≪≫ e₂) ≪≫ e₃
-  let e' : (Spaces.pull (chartRepresentative U z).hom).obj E ≅ (Spaces.pull (j ≫ ι)).obj E :=
-    eqToIso (congrArg (fun f => (Spaces.pull f).obj E) (chartRepresentative_hom U z))
-  let N := (representedAffineDerivedExtension B S hS r.value).functor.obj (chartSections U E)
+      (AlgebraicSpace.pull j).mapIso (e₁ ≪≫ e₂) ≪≫ e₃
+  let e' : (AlgebraicSpace.pull (chartRepresentative U z).hom).obj E ≅
+    (AlgebraicSpace.pull (j ≫ ι)).obj E :=
+    eqToIso (congrArg (fun f => (AlgebraicSpace.pull f).obj E) (chartRepresentative_hom U z))
+  let N := (representedAffineDerivedExtension B S hS r.value).functor.obj
+    (AlgebraicSpace.chartSections U E)
   have e₄ := ((representedAffineAssociated B S hS (Opposite.unop (Opposite.op
       (Over.mk (⟨r.toBase⟩ : B.obj r.contained ⟶ B.obj hS))))).mapDerivedCategoryHomologyIso
         n).app N
@@ -302,25 +296,26 @@ theorem isZero_homology_pull_chartRepresentative_iff (E : Spaces.D B S hS X)
         (algebraMap Γ(chartScheme U, ⊤) (chartResidueField U z)) :=
     congrArg CommRingCat.Hom.hom (chartResidueMap_appTop U z)
   exact (congrArg (fun φ => IsZero ((DerivedCategory.homologyFunctor _ n).obj
-      ((totalDerivedExtensionScalars.{u, u, u} φ).functor.obj (chartSections U E))))
+      ((totalDerivedExtensionScalars.{u, u, u} φ).functor.obj (AlgebraicSpace.chartSections U E))))
           hψ).to_iff.trans
     (isZero_homology_comp_ringEquiv _ _ _ n)
 
 /-- `RΓ(U, u^*E)` is pseudo-coherent when `E` is (AxiomMath's
 `isPseudoCoherentFrom_smallEtaleDerivedModulePullback_general`, Stacks 08H4, and
 `isPseudoCoherentFrom_representedAffineDerivedSections_obj`). -/
-theorem isPseudoCoherent_chartSections (E : Spaces.D B S hS X) (hE : Spaces.Dqc X E)
-    (hpc : Spaces.IsPseudoCoherent X E) :
-    StacksDraft.PseudoCoherence.IsPseudoCoherent (chartSections U E) := by
+theorem isPseudoCoherent_chartSections (E : AlgebraicSpace.D B S hS X) (hE : AlgebraicSpace.Dqc X E)
+    (hpc : AlgebraicSpace.IsPseudoCoherent X E) :
+    StacksDraft.PseudoCoherence.IsPseudoCoherent (AlgebraicSpace.chartSections U E) := by
   have hT : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U)) :=
     ‹IsAffine (chartScheme U)›
   let ι := representedChartToSpace X U
   have hι := isEtale_representedChartToSpace X U
-  let e₁ : (Spaces.pull ι).obj E ≅ _ := (smallEtaleDerivedModulePullbackIsoEtale B S hS ι hι).app E
+  let e₁ : (AlgebraicSpace.pull ι).obj E ≅ _ :=
+    (smallEtaleDerivedModulePullbackIsoEtale B S hS ι hι).app E
   have hLq := derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS ι E hE
   have h' : StacksDraft.PseudoCoherence.IsPseudoCoherent
       ((representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.1).obj U)).obj
-        ((Spaces.pull ι).obj E)) := by
+        ((AlgebraicSpace.pull ι).obj E)) := by
     rw [StacksDraft.PseudoCoherence.pseudoCoherent_iff_all]
     intro m
     obtain ⟨L, hL, eL⟩ := hpc
@@ -330,10 +325,11 @@ theorem isPseudoCoherent_chartSections (E : Spaces.D B S hS X) (hE : Spaces.Dqc 
   exact ⟨P, hP, ⟨eP ≪≫ (representedAffineDerivedSections B S hS _).mapIso e₁⟩⟩
 
 /-- `Hⁿ(RΓ(U, u^*E)) = 0` where `Hⁿ(E) = 0`. -/
-theorem isZero_homology_chartSections (E : Spaces.D B S hS X) (hE : Spaces.Dqc X E) (n : ℤ)
+theorem isZero_homology_chartSections (E : AlgebraicSpace.D B S hS X) (hE : AlgebraicSpace.Dqc X E)
+    (n : ℤ)
     (h : IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).obj E)) :
     IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(chartScheme U, ⊤)) n).obj
-      (chartSections U E)) :=
+      (AlgebraicSpace.chartSections U E)) :=
   (sectionsHomologyIso X U ‹IsAffine (chartScheme U)› E hE n).isZero_iff.2
     ((SheafOfModules.forget _ ⋙ PresheafOfModules.evaluation _ (op U)).map_isZero h)
 
@@ -343,7 +339,7 @@ end Fibre
 
 section Specialize
 
-open RelativeFM.SpacesVerified.PointsSupport
+open FourierMukai.AlgebraicSpace
 
 attribute [local instance] pointTopology
 
@@ -357,13 +353,13 @@ is contained in that of `z` (`z'` is a generalization of `z`).  AxiomMath's
 `isDecentSpace_of_isAbsolutelyQuasiSeparated`, Stacks 03I7). -/
 theorem exists_chart_generalization (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (z : chartScheme U)
-    (q : Spaces.Statements.Pts X)
+    (q : FourierMukai.AlgebraicSpace.Pts X)
     (hq : q ⤳ pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.obj.hom
       ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj U)).symm z)) :
     ∃ z' : chartScheme U,
       pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.obj.hom
         ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj U)).symm z') = q ∧
-      chartPrime U z' ≤ chartPrime U z := by
+      AlgebraicSpace.chartPrime U z' ≤ AlgebraicSpace.chartPrime U z := by
   let T := (SmallEtale.toOver B S hS X.1).obj U
   have hdec := isDecentSpace_of_isAbsolutelyQuasiSeparated B S hS X.1 X.2 hXqs
   have hg := generalizingMap_pointsMap_of_isDecentSpace B S hS X.1 X.2 hdec T U.obj.hom U.property
@@ -383,16 +379,15 @@ end Specialize
 
 section Main
 
-open CochainComplex.DerivedExtensionScalars RelativeFM.SpacesVerified.PointsSupport
-  RelativeFM.Spaces RelativeFM.Spaces.Statements ZeroObject
+open CochainComplex.DerivedExtensionScalars ZeroObject FourierMukai.AlgebraicSpace
 
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Lemma 3.9** (`lem:pullback_is_perfect_iff_closed_pt`), unconditional, as stated: let `X` be
-a quasi-compact quasi-separated algebraic space, `p ∈ |X|` and `E ∈ D^b_qc(X)` pseudo-coherent.
-Then the following are equivalent:
+/-- **Lemma 3.9** (`lem:pullback_is_perfect_iff_closed_pt`), as stated: let `X` be a quasi-compact
+quasi-separated algebraic space, `p ∈ |X|` and `E ∈ D^b_qc(X)` pseudo-coherent.  Then the following
+are equivalent:
 1. `Li^*E ∈ D^b_coh(k)` for some representative `i : Spec k ⟶ X` of `p`;
 2. `Lt^*E ∈ D^b_coh(L)` for every representative `t : Spec L ⟶ X` of every generalization `q`
    of `p` (`p ∈ closure {q}`).
@@ -412,20 +407,27 @@ Proof (steps 1–7):
    hence bounded (`isBounded_fibre_of_isPerfect_localization`), and `Lx_v^*E ∈ D^b_coh(κ(v))`;
 7. `x_v` represents `q`, so Lemma 3.8 gives (2) for every representative of `q`.
 
-Steps 4–6 are carried out on the rings `R → R_u → R_v → κ(v)` of the chart rather than on the
-spaces `Spec 𝒪_{U,u}`, `Spec 𝒪_{U,v}`, `Spec κ(v)`; they are the same derived base changes. -/
+In steps 4–6 the derived pullbacks to `Spec 𝒪_{U,u}`, `Spec 𝒪_{U,v}` and `Spec κ(v)` are the derived
+base changes along the rings `R → R_u → R_v → κ(v)` of the chart.
+
+Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space. Let $p\in |X|$. For
+any $E\in D^b_{\operatorname{qc}}(X)$ pseudocoherent, the following are equivalent: (1)
+$\mathbf{L}i^\ast E\in D^b_{\operatorname{coh}}(k)$ for some $i\colon \operatorname{Spec}(k) \to X$
+that represents $p$ (2) $\mathbf{L}t^\ast E\in D^b_{\operatorname{coh}}(L)$ for any $t\colon
+\operatorname{Spec}(L) \to X$ that represents a $q\in |X|$ which is a generalization of $p$ (i.e.\
+$p\in \overline{\{q\}}$). -/
 @[paper GL26 "lem:pullback_is_perfect_iff_closed_pt"]
 theorem exists_dbCoh_pull_iff_forall_generalization (hZ : B.Contains (⊤_ Scheme.{u})) {X :
     AlgebraicSpaces B S hS}
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (p : Pts X) (E : D B S hS X) (hE : Dbqc X E)
-    (hpc : IsPseudoCoherent X E) :
+    (hpc : AlgebraicSpace.IsPseudoCoherent X E) :
     (∃ i : Representative X, i.Represents p ∧ DbCoh i.space ((pull i.hom).obj E)) ↔
       ∀ q : Pts X, p ∈ closure ({q} : Set (Pts X)) → ∀ t : Representative X, t.Represents q →
         DbCoh t.space ((pull t.hom).obj E) := by
   constructor
   · intro h1 q hq t ht
-    have hEq : Spaces.Dqc X E := hE.2
+    have hEq : AlgebraicSpace.Dqc X E := hE.2
     -- step 1: an étale presentation by an affine scheme, and `u` over `p`
     obtain ⟨A, _, hA, gA, φ, hφe, hφs⟩ :=
       exists_specFppfOver_surjective_etale_chart B S hS X hXqc
@@ -447,10 +449,10 @@ theorem exists_dbCoh_pull_iff_forall_generalization (hZ : B.Contains (⊤_ Schem
     obtain ⟨zv, hzv, hle⟩ := exists_chart_generalization U hZ hXqs zu q hsp
     -- step 3: Lemma 3.8 at `u`; the fibre of `K` at `u` is bounded
     have hxu : DbCoh _ ((pull (chartRepresentative U zu).hom).obj E) :=
-      (exists_dbCoh_pull_iff_forall_dbCoh_pull_unconditional p E hpc).1 h1 _ (by
+      (exists_dbCoh_pull_iff_forall_dbCoh_pull p E hpc).1 h1 _ (by
         rw [← hzu]
         exact chartRepresentative_represents U zu)
-    let K := chartSections U E
+    let K := AlgebraicSpace.chartSections U E
     have hbu : ∃ a : ℤ, ∀ i : ℤ, i < a →
         IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} (chartResidueField U zu)) i).obj
           ((totalDerivedExtensionScalars.{u, u, u}
@@ -464,9 +466,10 @@ theorem exists_dbCoh_pull_iff_forall_generalization (hZ : B.Contains (⊤_ Schem
       obtain ⟨b, hb⟩ := hE.1.1
       exact ⟨b, fun n hn => isZero_homology_chartSections U E hEq n (hb n hn)⟩
     have hperf := isPerfect_localization_of_fibre K (isPseudoCoherent_chartSections U E hEq hpc)
-      (chartPrime U zu) hKge hbu
+      (AlgebraicSpace.chartPrime U zu) hKge hbu
     -- steps 5 and 6: the fibre of `K` at `v` is bounded
-    have hbv := isBounded_fibre_of_isPerfect_localization K (chartPrime U zu) (chartPrime U zv)
+    have hbv := isBounded_fibre_of_isPerfect_localization K (AlgebraicSpace.chartPrime U zu)
+      (AlgebraicSpace.chartPrime U zv)
       hle hperf
     have hxv : DerivedCategoryB.IsBounded ((pull (chartRepresentative U zv).hom).obj E) :=
       ⟨⟨hbv.1.choose, fun n hn => (isZero_homology_pull_chartRepresentative_iff U zv E hEq n).2
@@ -474,30 +477,32 @@ theorem exists_dbCoh_pull_iff_forall_generalization (hZ : B.Contains (⊤_ Schem
         ⟨hbv.2.choose, fun n hn => (isZero_homology_pull_chartRepresentative_iff U zv E hEq n).2
           (hbv.2.choose_spec n hn)⟩⟩
     have hdv : DbCoh _ ((pull (chartRepresentative U zv).hom).obj E) :=
-      (PerfectLocality.dbCoh_pull_iff_isBounded
+      (dbCoh_pull_iff_isBounded
         _ E hpc).2 hxv
     -- step 7: Lemma 3.8 at `q`
-    exact (exists_dbCoh_pull_iff_forall_dbCoh_pull_unconditional q E hpc).1 ⟨_, by
+    exact (exists_dbCoh_pull_iff_forall_dbCoh_pull q E hpc).1 ⟨_, by
       rw [← hzv]
       exact chartRepresentative_represents U zv, hdv⟩ t ht
   · intro h
-    obtain ⟨i, hi⟩ := Points.exists_represents p
+    obtain ⟨i, hi⟩ := FourierMukai.AlgebraicSpace.Representative.exists_represents p
     exact ⟨i, hi, h p (subset_closure rfl) i hi⟩
 
 /-- **Proposition 3.12, closed-point variant ⇒ (1)** (`prop:perfectness4_some_closed` ⇒
-`prop:perfectness1`), unconditional: for `X` quasi-compact quasi-separated and `E ∈ D^b_qc(X)`
-pseudo-coherent, if every closed point has a representative `i` with `Li^*E ∈ D^b_qc(Spec k)`,
-then `E` is perfect.  Every point `q` is a generalization of a closed point `p`
-(`Spaces.Points.exists_isClosedPt_mem_closure`), so Lemma 3.9 at `p` bounds the derived fibres at
+`prop:perfectness1`): for `X` quasi-compact quasi-separated and `E ∈ D^b_qc(X)` pseudo-coherent, if
+every closed point has a representative `i` with `Li^*E ∈ D^b_qc(Spec k)`, then `E` is perfect.
+Every point `q` is a generalization of a closed point `p`
+(`AlgebraicSpace.exists_isClosedPt_mem_closure`), so Lemma 3.9 at `p` bounds the derived fibres at
 `q`, and
 (4) ⇒ (1) concludes (`perf_of_fibreBounded`). -/
 theorem perf_of_fibreBoundedSomeClosed (hZ : B.Contains (⊤_ Scheme.{u}))
     {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) {E : D B S hS X} (hE : Dbqc X E)
-    (hpc : IsPseudoCoherent X E) (h : Perfectness.FibreBoundedSomeClosed X E) : Spaces.Perf X E :=
+    (hpc : AlgebraicSpace.IsPseudoCoherent X E)
+    (h : FibreBoundedSomeClosed X E) : AlgebraicSpace.Perf X E :=
         by
   refine perf_of_fibreBounded hXqc hE hpc fun x => ?_
-  obtain ⟨p, hp, hpq⟩ := Spaces.Points.exists_isClosedPt_mem_closure hZ hXqc hXqs x.point
+  obtain ⟨p, hp, hpq⟩ := FourierMukai.AlgebraicSpace.exists_isClosedPt_mem_closure hZ hXqc hXqs
+    x.point
   obtain ⟨i, hi, hib⟩ := h p hp
   have hic : DbCoh i.space ((pull i.hom).obj E) :=
     ⟨hib, AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback i.hom E hpc⟩
@@ -506,39 +511,16 @@ theorem perf_of_fibreBoundedSomeClosed (hZ : B.Contains (⊤_ Scheme.{u}))
     rfl).1
 
 /-- **Proposition 3.12, the other closed-point variant ⇒ (1)** (`prop:perfectness4_any_closed` ⇒
-`prop:perfectness1`), unconditional: if every representative of every closed point has a bounded
-derived fibre, `E` is perfect (via `fibreBoundedSomeClosed_of_fibreBoundedClosed`). -/
+`prop:perfectness1`): if every representative of every closed point has a bounded derived fibre, `E`
+is perfect (via `fibreBoundedSomeClosed_of_fibreBoundedClosed`). -/
 theorem perf_of_fibreBoundedClosed (hZ : B.Contains (⊤_ Scheme.{u}))
     {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) {E : D B S hS X} (hE : Dbqc X E)
-    (hpc : IsPseudoCoherent X E) (h : Perfectness.FibreBoundedClosed X E) : Spaces.Perf X E :=
+    (hpc : AlgebraicSpace.IsPseudoCoherent X E) (h : FibreBoundedClosed X E) : AlgebraicSpace.Perf X
+      E :=
   perf_of_fibreBoundedSomeClosed hZ hXqc hXqs hE hpc
-    (Perfectness.fibreBoundedSomeClosed_of_fibreBoundedClosed h)
-
-/-- **Non-vacuity of Lemma 3.9** (`lem:pullback_is_perfect_iff_closed_pt`) and of the closed-point
-variants of Proposition 3.12: a represented affine space `X = h_{T₀}` with a point `z` is
-quasi-compact and quasi-separated, has a closed point `p` (a specialization of `z`,
-`Spaces.Points.exists_isClosedPt_mem_closure`), and `E = 0` is in `D^b_qc(X)` and pseudo-coherent.
-So all
-hypotheses of `exists_dbCoh_pull_iff_forall_generalization`, `perf_of_fibreBoundedSomeClosed` and
-`perf_of_fibreBoundedClosed` hold (e.g. for `T₀ = Spec k`, a field in the site). -/
-theorem exists_dbCoh_pull_iff_forall_generalization_nonVacuity (hZ : B.Contains (⊤_ Scheme.{u}))
-    (T₀ : BigFppfOver B S hS)
-    (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
-    (z : (BigFppfOver.toScheme B S hS).obj T₀) :
-    IsQuasiCompactSpace B S hS (Space.representedSpace T₀).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS hZ (Space.representedSpace T₀).1 ∧
-      (∃ p : Pts (Space.representedSpace T₀), IsClosedPt p) ∧
-      Dbqc (Space.representedSpace T₀) (0 : D B S hS (Space.representedSpace T₀)) ∧
-      IsPseudoCoherent (Space.representedSpace T₀)
-        (0 : D B S hS (Space.representedSpace T₀)) := by
-  obtain ⟨hqc, hqs, -, -⟩ :=
-    Supported.nonVacuity_affine_univ hZ T₀ hT₀
-  obtain ⟨p, hp, -⟩ := Spaces.Points.exists_isClosedPt_mem_closure hZ hqc hqs
-    ((pointsEquivScheme B S hS T₀).symm z)
-  exact ⟨hqc, hqs, ⟨p, hp⟩, Dbqc_of_isZero (isZero_zero _), IsPseudoCoherent_of_isZero (isZero_zero
-      _)⟩
+    (fibreBoundedSomeClosed_of_fibreBoundedClosed h)
 
 end Main
 
-end RelativeFM.SpacesVerified.Lemma39
+end FourierMukai.Perfectness

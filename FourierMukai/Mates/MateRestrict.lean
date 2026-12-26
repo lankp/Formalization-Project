@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.Mates.Calculus
 
@@ -23,18 +24,17 @@ adjunctions as in GL26 Setup 7.1 (`setup:mates`):
   `mateEquiv`) of the restriction of `α`, with respect to the restricted adjunctions, is the
   restriction of the right mate of `α`.
 
-Nothing is assumed; Mathlib and `FourierMukai/CategoricalPreliminaries/Mates/Basic.lean`
-(`mate_app`) only.
-
 ## Non-vacuity
 
 No hypothesis besides the preservation of the subcategories; `⊤` (all objects) is preserved by
-every functor (`mateEquiv_resTwoCell_top`).
+every functor (`FourierMukai.Examples.mateEquiv_resTwoCell_top`).
 -/
 
 noncomputable section
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
+
+open FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory CategoryTheory.Functor
 
@@ -129,7 +129,7 @@ variable {G : A ⥤ C} {H : B ⥤ D} {L₁ : A ⥤ B} {R₁ : B ⥤ A} {L₂ : C
 (`setup:mates`; a square of functors `G`, `H` with adjunctions `L₁ ⊣ R₁`, `L₂ ⊣ R₂` on its two
 other sides) with full subcategories preserved by the six functors, the right mate (Lemma 7.2,
 `lem:mates_bijection`) of the restriction of `α : L₂ G ⟶ H L₁`, with respect to the restricted
-adjunctions, is the restriction of the right mate `ᾱ : G R₁ ⟶ R₂ H`. -/
+adjunctions, is the restriction of the right mate `G R₁ ⟶ R₂ H` of `α`. -/
 theorem mateEquiv_resTwoCell :
     mateEquiv (resAdj adj₁ hL₁ hR₁) (resAdj adj₂ hL₂ hR₂) (resTwoCell α hG hL₂ hL₁ hH) =
       resTwoCell (mateEquiv adj₁ adj₂ α) hR₁ hG hH hR₂ := by
@@ -143,15 +143,4 @@ theorem mateEquiv_resTwoCell :
 
 end Mate
 
-/-- Non-vacuity of `mateEquiv_resTwoCell`: the subcategories of all objects. -/
-theorem mateEquiv_resTwoCell_top {G : A ⥤ C} {H : B ⥤ D} {L₁ : A ⥤ B} {R₁ : B ⥤ A}
-    {L₂ : C ⥤ D} {R₂ : D ⥤ C} (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂) (α : G ⋙ L₂ ⟶ L₁ ⋙ H) :
-    mateEquiv (resAdj (PA := ⊤) (PB := ⊤) adj₁ (fun _ _ => trivial) (fun _ _ => trivial))
-        (resAdj (PA := ⊤) (PB := ⊤) adj₂ (fun _ _ => trivial) (fun _ _ => trivial))
-        (resTwoCell α (fun _ _ => trivial) (fun _ _ => trivial) (fun _ _ => trivial)
-          (fun _ _ => trivial)) =
-      resTwoCell (mateEquiv adj₁ adj₂ α) (fun _ _ => trivial) (fun _ _ => trivial)
-        (fun _ _ => trivial) (fun _ _ => trivial) :=
-  mateEquiv_resTwoCell adj₁ adj₂ α _ _ _ _ _ _
-
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

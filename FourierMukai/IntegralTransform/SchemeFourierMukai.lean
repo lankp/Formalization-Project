@@ -21,13 +21,14 @@ spaces, formed on the small étale sites with the corresponding kernel, restrict
 
 ## Main definitions
 
-* `RelativeFM.Spaces.schemeKernel`: the kernel on `h_{T₁} ×_{h_P} h_{T₂}` corresponding to `K`.
+* `FourierMukai.IntegralTransform.schemeKernel`: the kernel on `h_{T₁} ×_{h_P} h_{T₂}` corresponding
+  to `K`.
 
 ## Main results
 
-* `RelativeFM.Spaces.dbCoh_schemeKernel_iff`: it is in `D^b_coh` if and only if `K` is.
-* `RelativeFM.Spaces.isEquivalenceOn_transformOver_schemeKernel_iff`: the comparison of the two
-  integral transforms on `D^b_coh`.
+* `FourierMukai.IntegralTransform.dbCoh_schemeKernel_iff`: it is in `D^b_coh` if and only if `K` is.
+* `FourierMukai.IntegralTransform.isEquivalenceOn_transformOver_schemeKernel_iff`: the comparison of
+  the two integral transforms on `D^b_coh`.
 
 ## References
 
@@ -38,9 +39,11 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open AlgebraicGeometry.BigFppfOver
-open RelativeFM.Spaces.DescentAscent RelativeFM.Spaces.Openness RelativeFM.Spaces.Statements
+open FourierMukai.CategoricalPreliminaries FourierMukai.Equivalence FourierMukai.Openness
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.IntegralTransform
+
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -157,4 +160,4 @@ theorem isEquivalenceOn_transformOver_schemeKernel_iff
   · rw [Iso.refl_hom, Category.comp_id]
     exact (IsPullback.isoPullback_hom_snd _).symm
 
-end RelativeFM.Spaces
+end FourierMukai.IntegralTransform

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Statements.Notions
 import StacksFrontier.AlgebraicGeometry.Spaces.SpectralPoints
@@ -25,23 +26,18 @@ spaces*:
   a quasi-separated algebraic space is affine (**Stacks 09TF**, AxiomMath's
   `isAffineHom_of_isArtinianRing`), hence quasi-affine.  GL26 uses this in the proof of
   Proposition 10.11 (2) and of Theorem 10.13, (2) ⇒ (3).
-* `RelativeFM.Spaces.Properness.exists_representative_isFiniteTypeHom_of_isClosedPt`
+* `FourierMukai.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt`
   (`FourierMukai/BaseChange/Properness/CoherentTestObjects.lean`): every closed point of a
   Noetherian algebraic space has a representative of finite type.  GL26 uses it in the proof of
   Proposition 10.11 (2) ("suppose `s : Spec k ⟶ Y₁` represents `p` and is of finite type").
-
-## Assumptions
-
-None (the last item is a statement, not a premise of anything in this file).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Points
+namespace FourierMukai.AlgebraicSpace
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
 
 universe u
 
@@ -96,6 +92,8 @@ theorem isQuasiAffineHom_of_isAffineHom {X Y : AlgebraicSpaces B S hS} (f : X �
   obtain ⟨W, p, q, hpb⟩ := hf Z g
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((BigAffineFppf.inclusion B S hS).obj W)) :=
     W.property
+  have : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+  have : HasPullback g f.hom := HasLimitsOfShape.has_limit _
   exact ⟨_, inferInstance, ⟨hpb.flip.isoPullback⟩⟩
 
 /-- **Stacks 09TF**: a representative `Spec k ⟶ X` of a point of a quasi-separated algebraic
@@ -108,4 +106,4 @@ theorem Representative.isQuasiAffineHom_hom {hZ : B.Contains (⊤_ Scheme.{u})}
     (isAffineHom_of_isArtinianRing B S hS hZ X.1 X.2 hX (CommRingCat.of x.carrier) x.contained
       ⟨x.toBase⟩ x.hom.hom)
 
-end RelativeFM.Spaces.Points
+end FourierMukai.AlgebraicSpace

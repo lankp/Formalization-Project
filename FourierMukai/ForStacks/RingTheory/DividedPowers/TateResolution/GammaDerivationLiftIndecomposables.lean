@@ -57,7 +57,7 @@ variable {R : Type u} {P : Type v} {A : Type w} [CommRing R] [CommRing P] [Algeb
 theorem gammaDerivationDifferential_comp_gammaIndecomposablesMk_eq_zero {n : ℤ}
     {ξ : HomogeneousMap (regradedDifferentialGradedAlgebra 𝒜 d) (G.gammaIndecomposables d) V n}
     (hξ : homogeneousMapDifferential _ ξ = 0) :
-    TateResolution.gammaDerivationDifferential d V n (ξ.1 ∘ₗ G.gammaIndecomposablesMk d) = 0 := by
+    gammaDerivationDifferential d V n (ξ.1 ∘ₗ G.gammaIndecomposablesMk d) = 0 := by
   rw [← compGammaIndecomposablesMk_val, gammaDerivationDifferential_compGammaIndecomposablesMk, hξ,
     compGammaIndecomposablesMk_val]
   exact LinearMap.zero_comp _
@@ -98,7 +98,7 @@ theorem exists_isGammaDerivation_comp_eq_comp_gammaIndecomposablesMk (β : U ⟶
     {ξ : HomogeneousMap (regradedDifferentialGradedAlgebra 𝒜 d) (G.gammaIndecomposables d) V n}
     (hξ : homogeneousMapDifferential _ ξ = 0) :
     ∃ ϑ : A →ₗ[R] U.M, G.IsGammaDerivation U.grading (-n) ϑ ∧
-      TateResolution.gammaDerivationDifferential d U n ϑ = 0 ∧
+      gammaDerivationDifferential d U n ϑ = 0 ∧
       β.toFun ∘ₗ ϑ = ξ.1 ∘ₗ G.gammaIndecomposablesMk d :=
   G.exists_isGammaDerivation_chain_comp_eq d β hβ hβq
     (G.isGammaDerivation_comp_gammaIndecomposablesMk d ξ)
@@ -133,12 +133,12 @@ theorem exists_isGammaDerivation_sub_eq_differential_of_gammaIndecomposablesMk (
     {ξ : HomogeneousMap (regradedDifferentialGradedAlgebra 𝒜 d) (G.gammaIndecomposables d) V n}
     {ϑ ϑ' : A →ₗ[R] U.M} (h : G.IsGammaDerivation U.grading (-n) ϑ)
     (h' : G.IsGammaDerivation U.grading (-n) ϑ')
-    (hc : TateResolution.gammaDerivationDifferential d U n ϑ = 0)
-    (hc' : TateResolution.gammaDerivationDifferential d U n ϑ' = 0)
+    (hc : gammaDerivationDifferential d U n ϑ = 0)
+    (hc' : gammaDerivationDifferential d U n ϑ' = 0)
     (hξ : β.toFun ∘ₗ ϑ = ξ.1 ∘ₗ G.gammaIndecomposablesMk d)
     (hξ' : β.toFun ∘ₗ ϑ' = ξ.1 ∘ₗ G.gammaIndecomposablesMk d) :
     ∃ υ : A →ₗ[R] U.M, G.IsGammaDerivation U.grading (-(n - 1)) υ ∧
-      ϑ - ϑ' = TateResolution.gammaDerivationDifferential d U (n - 1) υ :=
+      ϑ - ϑ' = gammaDerivationDifferential d U (n - 1) υ :=
   G.exists_isGammaDerivation_sub_eq_differential d β hβq h h' hc hc' (hξ.trans hξ'.symm)
 
 /-- **Lemma 6.2.6** [Avr98], "Furthermore". If `U` vanishes in negative homological degrees, the
@@ -173,7 +173,7 @@ theorem exists_isGammaDerivation_comp_eq_comp_gammaIndecomposablesMk_of_generato
     (hβu : ∀ j, G.varDegree j = n →
       β.toFun (u j) = ξ.1 (G.gammaIndecomposablesMk d (G.generator j))) :
     ∃ ϑ : A →ₗ[R] U.M, G.IsGammaDerivation U.grading (-(n : ℤ)) ϑ ∧
-      TateResolution.gammaDerivationDifferential d U n ϑ = 0 ∧
+      gammaDerivationDifferential d U n ϑ = 0 ∧
       β.toFun ∘ₗ ϑ = ξ.1 ∘ₗ G.gammaIndecomposablesMk d ∧
       ∀ j, G.varDegree j = n → ϑ (G.generator j) = u j :=
   G.exists_isGammaDerivation_chain_comp_eq_of_generator d hU β hβ hβq

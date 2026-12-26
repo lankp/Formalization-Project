@@ -4,9 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
-import FourierMukai.AlgebraicSpace.Supported.DetectingDischarge
+import FourierMukai.AlgebraicSpace.Defs
+import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+import FourierMukai.Perfectness.Characterization
 import FourierMukai.BaseChange.BoundedCoherent.TrivialFibre
-import FourierMukai.BaseChange.Discharge
+import FourierMukai.BaseChange.CubeIsomorphisms
 import FourierMukai.Openness.Locus.RelativelyPerfect
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
 
@@ -27,7 +29,7 @@ Each assertion of the remark is a separate theorem, tagged with the part it prov
 * `isQuasiAffineHom_t₁`, `isQuasiAffineHom_t₂`, `isQuasiAffineHom_t'`: the base changes of `t`
   are quasi-affine (Stacks 03WO).
 * `isNoetherianSpace_Y₁`, …, `isNoetherianSpace_Y₁₂T`: the spaces of the cube are Noetherian
-  (Stacks 04WP, and `properNoetherian`: Stacks 04ZK, 03ZM).
+  (Stacks 04WP, 04ZK, 03ZM).
 * `exists_isCompactGeneratorQc_Y₁`, `exists_isCompactGeneratorQc_Y₂`: compact generators exist
   (Stacks 09IY).
 * `isCompactGeneratorQc_tensor_Y₁₂`: the compact generator of `D_qc(Y₁ ×_S Y₂)` (GL26 Lemma 5.4,
@@ -44,10 +46,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.BaseChange RelativeFM.Spaces.BoxGeneration
-  RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace FourierMukai.RelativelyQuasiPerfect
 
 universe u
 
@@ -67,23 +68,29 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 Source statement: "Consider Setup 2.20 with `t` a quasi-affine morphism.  By base change, `t'`
 and each `t_i` are quasi-affine."  Setup 2.20 is not used. -/
 @[paper GL26 "rmk:fm_cube_pullback" "quasi-affine t₁"]
-theorem isQuasiAffineHom_t₁ (ht : IsQuasiAffineHom C.t) : IsQuasiAffineHom C.t₁ :=
-  IsQuasiAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom B S hS C.isPullback_Y₁T.flip) ht
+theorem isQuasiAffineHom_t₁ (ht : AlgebraicSpace.IsQuasiAffineHom C.t) :
+    AlgebraicSpace.IsQuasiAffineHom C.t₁ :=
+  AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
+    (AlgebraicSpaces.isPullback_hom B S hS C.isPullback_Y₁T.flip) ht
 
 /-- **Remark 6.9** (`rmk:fm_cube_pullback`), `t₂` quasi-affine: in a cube of algebraic spaces
 (`FMCube`) with `t : T ⟶ S` quasi-affine, its base change `t₂ : Y₂ ×_S T ⟶ Y₂` is quasi-affine
 (Stacks 03WO).  Setup 2.20 is not used. -/
 @[paper GL26 "rmk:fm_cube_pullback" "quasi-affine t₂"]
-theorem isQuasiAffineHom_t₂ (ht : IsQuasiAffineHom C.t) : IsQuasiAffineHom C.t₂ :=
-  IsQuasiAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom B S hS C.isPullback_Y₂T.flip) ht
+theorem isQuasiAffineHom_t₂ (ht : AlgebraicSpace.IsQuasiAffineHom C.t) :
+    AlgebraicSpace.IsQuasiAffineHom C.t₂ :=
+  AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
+    (AlgebraicSpaces.isPullback_hom B S hS C.isPullback_Y₂T.flip) ht
 
 /-- **Remark 6.9** (`rmk:fm_cube_pullback`), `t'` quasi-affine: in a cube of algebraic spaces
 (`FMCube`) with `t : T ⟶ S` quasi-affine, `t' : Y₁ ×_S Y₂ ×_S T ⟶ Y₁ ×_S Y₂`, the base change of
 `t₁` along `f'₂`, is quasi-affine (Stacks 03WO, with `isQuasiAffineHom_t₁`).  Setup 2.20 is not
 used. -/
 @[paper GL26 "rmk:fm_cube_pullback" "quasi-affine t'"]
-theorem isQuasiAffineHom_t' (ht : IsQuasiAffineHom C.t) : IsQuasiAffineHom C.t' :=
-  IsQuasiAffineHom.of_isPullback (AlgebraicSpaces.isPullback_hom B S hS C.isPullback₁.flip)
+theorem isQuasiAffineHom_t' (ht : AlgebraicSpace.IsQuasiAffineHom C.t) :
+    AlgebraicSpace.IsQuasiAffineHom C.t' :=
+  AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
+    (AlgebraicSpaces.isPullback_hom B S hS C.isPullback₁.flip)
     (isQuasiAffineHom_t₁ ht)
 
 /-! ### The spaces of the cube are Noetherian -/
@@ -105,8 +112,8 @@ theorem isProperHom_f'₂ (hC : IsFMCubeSetup hZ C) : IsProperHom C.f'₂ :=
 theorem isProperHom_g'₂ (hC : IsFMCubeSetup hZ C) : IsProperHom C.g'₂ :=
   (isProper_isStableUnderBaseChange B S hS).of_isPullback C.isPullback₁ (isProperHom_f'₂ hC)
 
-/-- **Remark 6.9** (`rmk:fm_cube_pullback`), `Y₁` Noetherian: in Setup 2.20, `Y₁` is proper over
-the Noetherian `S`, hence Noetherian (`properNoetherian`, Stacks 04ZK, 03ZM).
+/-- **Remark 6.9** (`rmk:fm_cube_pullback`), `Y₁` Noetherian: in Setup 2.20, `Y₁` is proper over the
+Noetherian `S`, hence Noetherian (Stacks 04ZK, 03ZM).
 
 Source statement: "Moreover, base change implies each algebraic space in the cube is
 Noetherian."  The spaces `S` and `T` are Noetherian by Setup 2.20
@@ -114,48 +121,49 @@ Noetherian."  The spaces `S` and `T` are Noetherian by Setup 2.20
 not used. -/
 @[paper GL26 "rmk:fm_cube_pullback" "Noetherian Y₁"]
 theorem isNoetherianSpace_Y₁ (hC : IsFMCubeSetup hZ C) : IsNoetherianSpace hZ C.Y₁ :=
-  Dbcoh.isNoetherianSpace_of_isProperHom hZ C.f₁ hC.isNoetherianSpace_S₀
+  isNoetherianSpace_of_isProperHom hZ C.f₁ hC.isNoetherianSpace_S₀
     hC.isProperHom_f₁
 
 /-- **Remark 6.9** (`rmk:fm_cube_pullback`), `Y₂` Noetherian: in Setup 2.20, `Y₂` is proper over
 the Noetherian `S`, hence Noetherian. -/
 @[paper GL26 "rmk:fm_cube_pullback" "Noetherian Y₂"]
 theorem isNoetherianSpace_Y₂ (hC : IsFMCubeSetup hZ C) : IsNoetherianSpace hZ C.Y₂ :=
-  Dbcoh.isNoetherianSpace_of_isProperHom hZ C.f₂ hC.isNoetherianSpace_S₀
+  isNoetherianSpace_of_isProperHom hZ C.f₂ hC.isNoetherianSpace_S₀
     hC.isProperHom_f₂
 
 /-- **Remark 6.9** (`rmk:fm_cube_pullback`), `Y₁ ×_S Y₂` Noetherian: in Setup 2.20, `Y₁ ×_S Y₂`
 is proper over the Noetherian `Y₁`, hence Noetherian. -/
 @[paper GL26 "rmk:fm_cube_pullback" "Noetherian Y₁ ×_S Y₂"]
 theorem isNoetherianSpace_Y₁₂ (hC : IsFMCubeSetup hZ C) : IsNoetherianSpace hZ C.Y₁₂ :=
-  Dbcoh.isNoetherianSpace_of_isProperHom hZ C.f'₂
+  isNoetherianSpace_of_isProperHom hZ C.f'₂
     (isNoetherianSpace_Y₁ hC) (isProperHom_f'₂ hC)
 
 /-- **Remark 6.9** (`rmk:fm_cube_pullback`), `Y₁ ×_S T` Noetherian: in Setup 2.20, `Y₁ ×_S T` is
 proper over the Noetherian `T`, hence Noetherian. -/
 @[paper GL26 "rmk:fm_cube_pullback" "Noetherian Y₁ ×_S T"]
 theorem isNoetherianSpace_Y₁T (hC : IsFMCubeSetup hZ C) : IsNoetherianSpace hZ C.Y₁T :=
-  Dbcoh.isNoetherianSpace_of_isProperHom hZ C.g₁ hC.isNoetherianSpace_T
+  isNoetherianSpace_of_isProperHom hZ C.g₁ hC.isNoetherianSpace_T
     (isProperHom_g₁ hC)
 
 /-- **Remark 6.9** (`rmk:fm_cube_pullback`), `Y₂ ×_S T` Noetherian: in Setup 2.20, `Y₂ ×_S T` is
 proper over the Noetherian `T`, hence Noetherian. -/
 @[paper GL26 "rmk:fm_cube_pullback" "Noetherian Y₂ ×_S T"]
 theorem isNoetherianSpace_Y₂T (hC : IsFMCubeSetup hZ C) : IsNoetherianSpace hZ C.Y₂T :=
-  Dbcoh.isNoetherianSpace_of_isProperHom hZ C.g₂ hC.isNoetherianSpace_T
+  isNoetherianSpace_of_isProperHom hZ C.g₂ hC.isNoetherianSpace_T
     (isProperHom_g₂ hC)
 
 /-- **Remark 6.9** (`rmk:fm_cube_pullback`), `Y₁ ×_S Y₂ ×_S T` Noetherian: in Setup 2.20,
 `Y₁ ×_S Y₂ ×_S T` is proper over the Noetherian `Y₁ ×_S T`, hence Noetherian. -/
 @[paper GL26 "rmk:fm_cube_pullback" "Noetherian Y₁ ×_S Y₂ ×_S T"]
 theorem isNoetherianSpace_Y₁₂T (hC : IsFMCubeSetup hZ C) : IsNoetherianSpace hZ C.Y₁₂T :=
-  Dbcoh.isNoetherianSpace_of_isProperHom hZ C.g'₂
+  isNoetherianSpace_of_isProperHom hZ C.g'₂
     (isNoetherianSpace_Y₁T hC) (isProperHom_g'₂ hC)
 
 /-! ### Compact generators -/
 
 /-- **Remark 6.9** (`rmk:fm_cube_pullback`), existence of `G₁`: in Setup 2.20, `D_qc(Y₁)` has a
-compact generator (Stacks 09IY, `BoxGeneration.exists_isCompactGeneratorQc`; `Y₁` is Noetherian).
+compact generator (Stacks 09IY, `RelativelyQuasiPerfect.exists_isCompactGeneratorQc`; `Y₁` is
+Noetherian).
 
 Source statement: "Note that `D_qc(Y₁)` and `D_qc(Y₂)` are respectively compactly generated by
 some `G₁` and `G₂`." -/
@@ -179,17 +187,18 @@ product `pullback f₁ f₂` along the comparison isomorphism `Y₁ ×_S Y₂ �
 def pullIsoPullbackBoxObjIso (G₁ : D B S hS C.Y₁) (G₂ : D B S hS C.Y₂) :
     (pull C.isPullback_Y₁₂.isoPullback.hom).obj (boxObj C.f₁ C.f₂ G₁ G₂) ≅
       tensorObj ((pull C.f'₂).obj G₁) ((pull C.f'₁).obj G₂) :=
-  RelPerfect.pullTensorIso _ _ _ ≪≫
-    ((tensor _).mapIso (((BaseChange.pullComp B S hS _ _).app G₁).symm ≪≫
+  RelativelyPerfect.pullTensorIso _ _ _ ≪≫
+    ((tensor _).mapIso (((pullComp B S hS _ _).app G₁).symm ≪≫
       eqToIso (congrArg (fun h ↦ (pull h).obj G₁) C.isPullback_Y₁₂.isoPullback_hom_fst))).app _ ≪≫
-    ((tensor _).obj _).mapIso (((BaseChange.pullComp B S hS _ _).app G₂).symm ≪≫
+    ((tensor _).obj _).mapIso (((pullComp B S hS _ _).app G₂).symm ≪≫
       eqToIso (congrArg (fun h ↦ (pull h).obj G₂) C.isPullback_Y₁₂.isoPullback_hom_snd))
 
 /-- `L(p₁)^*G₁ ⊗^L L(p₂)^*G₂` lies in `D_qc(Y₁ ×_S Y₂)` for `G_i ∈ D_qc(Y_i)`. -/
 theorem dqc_tensor_pull_f'₂_pull_f'₁
     (G₁ : Space.QuasicoherentDerivedCategory.{u, u} B S hS C.Y₁.1 C.Y₁.2)
     (G₂ : Space.QuasicoherentDerivedCategory.{u, u} B S hS C.Y₂.1 C.Y₂.2) :
-    Spaces.Dqc C.Y₁₂ (tensorObj ((pull C.f'₂).obj (qcObj G₁)) ((pull C.f'₁).obj (qcObj G₂))) :=
+    AlgebraicSpace.Dqc C.Y₁₂ (tensorObj ((pull C.f'₂).obj (qcObj G₁))
+      ((pull C.f'₁).obj (qcObj G₂))) :=
   qcohDerived_smallEtaleDerivedTensor _ _ _
     (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ _ G₁.property)
     (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ _ G₂.property)
@@ -214,31 +223,32 @@ theorem isCompactGeneratorQc_tensor_Y₁₂ (hC : IsFMCubeSetup hZ C)
   have hY₁ := isNoetherianSpace_Y₁ hC
   have hY₂ := isNoetherianSpace_Y₂ hC
   have hY₁₂ := isNoetherianSpace_Y₁₂ hC
-  have hP := Dbcoh.isNoetherianSpace_of_isProperHom hZ
-    (pullback.fst C.f₁ C.f₂) hY₁ (Dbcoh.isProperHom_fst hC.isProperHom_f₂)
+  have hP := isNoetherianSpace_of_isProperHom hZ
+    (pullback.fst C.f₁ C.f₂) hY₁ (isProperHom_fst hC.isProperHom_f₂)
   obtain ⟨hB, hBg⟩ := isCompactGeneratorQc_boxObj hZ C.f₁ C.f₂ hS₀.1
     hS₀.2.1 hY₁.1 hY₁.2.1 hY₂.1 hY₂.2.1 G₁ G₂ hG₁ hG₂
-  obtain ⟨_, hBg'⟩ := Locus.isCompactGeneratorQc_pull hZ C.isPullback_Y₁₂.isoPullback.hom
-    (Conservative.isQuasiAffineHom_of_isIso _) hY₁₂.1 hY₁₂.2.1 hP.1 hP.2.1 ⟨_, hB⟩ hBg
-  exact Locus.isCompactGeneratorQc_of_iso
+  obtain ⟨_, hBg'⟩ := Openness.isCompactGeneratorQc_pull hZ C.isPullback_Y₁₂.isoPullback.hom
+    (AlgebraicSpace.isQuasiAffineHom_of_isIso _) hY₁₂.1 hY₁₂.2.1 hP.1 hP.2.1 ⟨_, hB⟩ hBg
+  exact Openness.isCompactGeneratorQc_of_iso
     (pullIsoPullbackBoxObjIso (C := C) (qcObj G₁) (qcObj G₂)) hBg'
 
 /-- **Remark 6.9** (`rmk:fm_cube_pullback`), the compact generator of `D_qc(Y₁ ×_S T)`: in
 Setup 2.20 with `t` quasi-affine, for a compact generator `G₁` of `D_qc(Y₁)`, `Lt₁^*G₁` is a
 compact generator of `D_qc(Y₁ ×_S T)` (GL26 Lemma A.7, `lem:pullback_compact_generator`,
-`Locus.isCompactGeneratorQc_pull`; `t₁` is quasi-affine).
+`Openness.isCompactGeneratorQc_pull`; `t₁` is quasi-affine).
 
 Source statement: "Furthermore, from Lemma A.7, we have that `D_qc(Y₁ ×_S T)`, `D_qc(Y₂ ×_S T)`,
 and `D_qc(Y₁ ×_S T ×_S Y₂)` are respectively compactly generated by `Lt₁^*G₁`, `Lt₂^*G₂`, and
 `L(t')^*(L(p₁)^*G₁ ⊗^L L(p₂)^*G₂)`." -/
 @[paper GL26 "rmk:fm_cube_pullback" "compact generator of D_qc(Y₁ ×_S T)"]
-theorem isCompactGeneratorQc_pull_t₁ (hC : IsFMCubeSetup hZ C) (ht : IsQuasiAffineHom C.t)
+theorem isCompactGeneratorQc_pull_t₁ (hC : IsFMCubeSetup hZ C)
+    (ht : AlgebraicSpace.IsQuasiAffineHom C.t)
     {G₁ : Space.QuasicoherentDerivedCategory.{u, u} B S hS C.Y₁.1 C.Y₁.2}
     (hG₁ : IsCompactGeneratorQc G₁) :
     IsCompactGeneratorQc
       (⟨_, derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS C.t₁ _ G₁.property⟩ :
         Space.QuasicoherentDerivedCategory.{u, u} B S hS C.Y₁T.1 C.Y₁T.2) :=
-  (Locus.isCompactGeneratorQc_pull hZ C.t₁ (isQuasiAffineHom_t₁ ht) (isNoetherianSpace_Y₁T hC).1
+  (Openness.isCompactGeneratorQc_pull hZ C.t₁ (isQuasiAffineHom_t₁ ht) (isNoetherianSpace_Y₁T hC).1
     (isNoetherianSpace_Y₁T hC).2.1 (isNoetherianSpace_Y₁ hC).1 (isNoetherianSpace_Y₁ hC).2.1 G₁
     hG₁).choose_spec
 
@@ -246,13 +256,14 @@ theorem isCompactGeneratorQc_pull_t₁ (hC : IsFMCubeSetup hZ C) (ht : IsQuasiAf
 Setup 2.20 with `t` quasi-affine, for a compact generator `G₂` of `D_qc(Y₂)`, `Lt₂^*G₂` is a
 compact generator of `D_qc(Y₂ ×_S T)` (GL26 Lemma A.7, `lem:pullback_compact_generator`). -/
 @[paper GL26 "rmk:fm_cube_pullback" "compact generator of D_qc(Y₂ ×_S T)"]
-theorem isCompactGeneratorQc_pull_t₂ (hC : IsFMCubeSetup hZ C) (ht : IsQuasiAffineHom C.t)
+theorem isCompactGeneratorQc_pull_t₂ (hC : IsFMCubeSetup hZ C)
+    (ht : AlgebraicSpace.IsQuasiAffineHom C.t)
     {G₂ : Space.QuasicoherentDerivedCategory.{u, u} B S hS C.Y₂.1 C.Y₂.2}
     (hG₂ : IsCompactGeneratorQc G₂) :
     IsCompactGeneratorQc
       (⟨_, derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS C.t₂ _ G₂.property⟩ :
         Space.QuasicoherentDerivedCategory.{u, u} B S hS C.Y₂T.1 C.Y₂T.2) :=
-  (Locus.isCompactGeneratorQc_pull hZ C.t₂ (isQuasiAffineHom_t₂ ht) (isNoetherianSpace_Y₂T hC).1
+  (Openness.isCompactGeneratorQc_pull hZ C.t₂ (isQuasiAffineHom_t₂ ht) (isNoetherianSpace_Y₂T hC).1
     (isNoetherianSpace_Y₂T hC).2.1 (isNoetherianSpace_Y₂ hC).1 (isNoetherianSpace_Y₂ hC).2.1 G₂
     hG₂).choose_spec
 
@@ -262,7 +273,8 @@ Setup 2.20 with `t` quasi-affine, for compact generators `G₁` of `D_qc(Y₁)` 
 `D_qc(Y₁ ×_S Y₂ ×_S T)` (GL26 Lemma A.7, `lem:pullback_compact_generator`, with
 `isCompactGeneratorQc_tensor_Y₁₂`; `t'` is quasi-affine). -/
 @[paper GL26 "rmk:fm_cube_pullback" "compact generator of D_qc(Y₁ ×_S Y₂ ×_S T)"]
-theorem isCompactGeneratorQc_pull_t' (hC : IsFMCubeSetup hZ C) (ht : IsQuasiAffineHom C.t)
+theorem isCompactGeneratorQc_pull_t' (hC : IsFMCubeSetup hZ C)
+    (ht : AlgebraicSpace.IsQuasiAffineHom C.t)
     {G₁ : Space.QuasicoherentDerivedCategory.{u, u} B S hS C.Y₁.1 C.Y₁.2}
     {G₂ : Space.QuasicoherentDerivedCategory.{u, u} B S hS C.Y₂.1 C.Y₂.2}
     (hG₁ : IsCompactGeneratorQc G₁) (hG₂ : IsCompactGeneratorQc G₂) :
@@ -270,8 +282,8 @@ theorem isCompactGeneratorQc_pull_t' (hC : IsFMCubeSetup hZ C) (ht : IsQuasiAffi
       (⟨_, derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS C.t' _
           (dqc_tensor_pull_f'₂_pull_f'₁ G₁ G₂)⟩ :
         Space.QuasicoherentDerivedCategory.{u, u} B S hS C.Y₁₂T.1 C.Y₁₂T.2) :=
-  (Locus.isCompactGeneratorQc_pull hZ C.t' (isQuasiAffineHom_t' ht) (isNoetherianSpace_Y₁₂T hC).1
+  (Openness.isCompactGeneratorQc_pull hZ C.t' (isQuasiAffineHom_t' ht) (isNoetherianSpace_Y₁₂T hC).1
     (isNoetherianSpace_Y₁₂T hC).2.1 (isNoetherianSpace_Y₁₂ hC).1 (isNoetherianSpace_Y₁₂ hC).2.1 _
     (isCompactGeneratorQc_tensor_Y₁₂ hC hG₁ hG₂)).choose_spec
 
-end RelativeFM.SpacesVerified
+end FourierMukai.BaseChange

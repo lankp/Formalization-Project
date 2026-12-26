@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Examples.EllipticFibration.IdealSheaf
 import FourierMukai.Examples.EllipticFibration.StructureCone
@@ -30,9 +31,11 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.Spaces RelativeFM.Spaces.Kernels
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform.Elliptic
+
+open FourierMukai.IntegralTransform
 
 section Abstract
 
@@ -147,36 +150,31 @@ theorem conj_pull_single_map {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Cont
 
 section EndPullback
 
-open RelativeFM.Spaces.Statements
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Endomorphisms of `𝒪_W` are pullbacks when the structure map generates the global
-functions**: let `π : W ⟶ Spec k` be a morphism to a field-valued point `x : Spec k ⟶ X`, with
-`g = schemeSpaceMap π` and `g^♯ : 𝒪_{Spec k} ⟶ g_*𝒪_W` (AxiomMath's
-`RingedToposHom.unitStructureMap`).  If every endomorphism `m` of the unit module `𝒪_W` satisfies
-`s₀ ≫ g^♯ = g^♯ ≫ g_*(m)` for an endomorphism `s₀` of `𝒪_{Spec k}`, then every endomorphism `t` of
-`𝒪_W` in `D(𝒪_W)` is `Lg^*s` for an endomorphism `s` of `𝒪_{Spec k}`, up to
-`Lg^*𝒪_{Spec k} ≅ 𝒪_W`.  An endomorphism `t` of `𝒪_W[0]` is `m[0]`; with `s₀` as in the
-hypothesis, `m = ν ≫ g^*s₀ ≫ ν⁻¹` (`conj_eq_of_comp_transpose`, `g^♯` being the transpose of
-`g^*𝒪 ≅ 𝒪`), and this is `Lg^*(s₀[0])` read through `pullStructureIso`
-(`conj_pull_single_map`). -/
-theorem exists_eq_pull_map_of_forall_exists_comp_unitStructureMap {X : AlgebraicSpaces B S hS}
-    (x : Representative X) {W : BigFppfOver B S hS} (π : W ⟶ x.siteObject B S hS X.1)
-    (h : ∀ m : SheafOfModules.unit (ringedToposStructureRingSheaf B S hS (schemeSpace W)) ⟶
+/-- **Endomorphisms of `𝒪_X` are pullbacks when the structure map generates the global
+functions**: let `g : X ⟶ Y` be a morphism of algebraic spaces and `g^♯ : 𝒪_Y ⟶ g_*𝒪_X` its
+structure map (AxiomMath's `RingedToposHom.unitStructureMap`).  If every endomorphism `m` of the
+unit module `𝒪_X` satisfies `s₀ ≫ g^♯ = g^♯ ≫ g_*(m)` for an endomorphism `s₀` of `𝒪_Y`, then every
+endomorphism `t` of `𝒪_X` in `D(𝒪_X)` is `Lg^*s` for an endomorphism `s` of `𝒪_Y`, up to
+`Lg^*𝒪_Y ≅ 𝒪_X`.  An endomorphism `t` of `𝒪_X[0]` is `m[0]`; with `s₀` as in the hypothesis,
+`m = ν ≫ g^*s₀ ≫ ν⁻¹` (`conj_eq_of_comp_transpose`, `g^♯` being the transpose of `g^*𝒪 ≅ 𝒪`), and
+this is `Lg^*(s₀[0])` read through `pullStructureIso` (`conj_pull_single_map`). -/
+theorem exists_eq_pull_map_of_forall_exists_comp_unitStructureMap {X Y : AlgebraicSpaces B S hS}
+    (g : X ⟶ Y)
+    (h : ∀ m : SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X) ⟶
         SheafOfModules.unit _,
-      ∃ s₀ : SheafOfModules.unit (ringedToposStructureRingSheaf B S hS x.space) ⟶
+      ∃ s₀ : SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Y) ⟶
           SheafOfModules.unit _,
-        s₀ ≫ RingedToposHom.unitStructureMap (smallEtaleRingedToposHom B S hS (schemeSpaceMap π)) =
-          RingedToposHom.unitStructureMap (smallEtaleRingedToposHom B S hS (schemeSpaceMap π)) ≫
-            (smallEtaleRingedToposHom B S hS (schemeSpaceMap π)).pushforwardModules.map m)
-    (t : structureObj (schemeSpace W) ⟶ structureObj (schemeSpace W)) :
-    ∃ s : structureObj x.space ⟶ structureObj x.space,
-      t = (pullStructureIso (schemeSpaceMap π)).inv ≫ (pull (schemeSpaceMap π)).map s ≫
-        (pullStructureIso (schemeSpaceMap π)).hom := by
-  let φ := smallEtaleRingedToposHom B S hS (schemeSpaceMap π)
+        s₀ ≫ RingedToposHom.unitStructureMap (smallEtaleRingedToposHom B S hS g) =
+          RingedToposHom.unitStructureMap (smallEtaleRingedToposHom B S hS g) ≫
+            (smallEtaleRingedToposHom B S hS g).pushforwardModules.map m)
+    (t : structureObj X ⟶ structureObj X) :
+    ∃ s : structureObj Y ⟶ structureObj Y,
+      t = (pullStructureIso g).inv ≫ (pull g).map s ≫ (pullStructureIso g).hom := by
+  let φ := smallEtaleRingedToposHom B S hS g
   obtain ⟨m, rfl⟩ := (DerivedCategory.singleFunctor
-    (Space.Modules.{u, u} B S hS (schemeSpace W).1 (schemeSpace W).2) 0).map_surjective t
+    (Space.Modules.{u, u} B S hS X.1 X.2) 0).map_surjective t
   obtain ⟨s₀, hs₀⟩ := h m
   have hm := conj_eq_of_comp_transpose (RingedToposHom.pullbackAdjPushforwardModules φ)
     (Stacks.Sheaves.RingedToposModules.pullbackModulesObjUnitIso φ.toModulesHom)
@@ -187,8 +185,8 @@ theorem exists_eq_pull_map_of_forall_exists_comp_unitStructureMap {X : Algebraic
         (RingedToposHom.homEquiv_pullbackUnitStructureMap φ).symm)))
   exact ⟨(DerivedCategory.singleFunctor _ 0).map s₀,
     ((congrArg (DerivedCategory.singleFunctor _ 0).map hm).symm.trans
-      (conj_pull_single_map (schemeSpaceMap π) s₀).symm)⟩
+      (conj_pull_single_map g s₀).symm)⟩
 
 end EndPullback
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

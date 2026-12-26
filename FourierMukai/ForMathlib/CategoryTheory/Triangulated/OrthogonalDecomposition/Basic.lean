@@ -193,6 +193,17 @@ namespace ObjectProperty
 
 open Pretriangulated
 
+/-- The essential image of a fully faithful triangulated functor is indecomposable if and only if
+the source is. -/
+theorem isIndecomposable_iff_of_eq_essImage (F : C ⥤ D) [F.CommShift ℤ] [F.IsTriangulated] [F.Full]
+    [F.Faithful] {Q : ObjectProperty D} [Q.IsTriangulated] (hQ : Q = F.essImage) :
+    IsIndecomposable Q.FullSubcategory ↔ IsIndecomposable C := by
+  subst hQ
+  let G : C ⥤ F.essImage.FullSubcategory := F.essImage.lift F F.obj_mem_essImage
+  have : G.EssSurj := ⟨fun ⟨_, X, ⟨e⟩⟩ ↦ ⟨X, ⟨F.essImage.isoMk e⟩⟩⟩
+  have : G.IsEquivalence := {}
+  exact (IsIndecomposable.iff_of_isEquivalence G).symm
+
 /-- **Lemma 6.7** (`lem:orthogonal_basic`), (3), second part: the image of a triangulated
 subcategory under a triangulated equivalence is indecomposable if and only if the subcategory is.
 
@@ -208,12 +219,8 @@ decomposition, and for $F$ fully faithful. -/
 @[paper Lan26k "lem:orthogonal_basic" "(3), indecomposability"]
 theorem isIndecomposable_map_iff (P : ObjectProperty C) [P.IsTriangulated] (F : C ⥤ D)
     [F.CommShift ℤ] [F.IsTriangulated] [F.Full] [F.Faithful] :
-    IsIndecomposable (P.map F).FullSubcategory ↔ IsIndecomposable P.FullSubcategory := by
-  let G : P.FullSubcategory ⥤ (P.map F).FullSubcategory :=
-    (P.map F).lift (P.ι ⋙ F) fun X ↦ P.prop_map_obj F X.2
-  have : G.EssSurj := ⟨fun ⟨Y, X, hX, ⟨e⟩⟩ ↦ ⟨⟨X, hX⟩, ⟨(P.map F).isoMk e⟩⟩⟩
-  have : G.IsEquivalence := {}
-  exact (IsIndecomposable.iff_of_isEquivalence G).symm
+    IsIndecomposable (P.map F).FullSubcategory ↔ IsIndecomposable P.FullSubcategory :=
+  isIndecomposable_iff_of_eq_essImage (P.ι ⋙ F) (F.essImage_ι_comp P).symm
 
 namespace IsOrthogonalDecomposition
 

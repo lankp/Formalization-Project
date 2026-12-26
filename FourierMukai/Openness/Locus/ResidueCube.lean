@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.BoundedCoherent.TorIndependent
 import FourierMukai.Tags.Attribute
@@ -31,12 +32,12 @@ square.  The same holds for the cube obtained by base change along any represent
 ## Implementation notes
 
 Proof: this is a special case of Lemma 6.10 (`lem:fm_cube_locally_finite_tor_dimension`,
-`Dbcoh.isTorIndependentSquare_cube_faces_of_isFlatHom`), for the cube of a representative of `p`; so
-is the Lean proof.  The residue field morphism exists because quasi-separated (here: Noetherian)
-algebraic spaces are decent (AxiomMath's `isDecentSpace_of_isAbsolutelyQuasiSeparated`, Stacks 03JX,
-condition (4) of 03JV).
+`BaseChange.isTorIndependentSquare_cube_faces_of_isFlatHom`), for the cube of a representative of
+`p`; so is the Lean proof.  The residue field morphism exists because quasi-separated (here:
+Noetherian) algebraic spaces are decent (AxiomMath's `isDecentSpace_of_isAbsolutelyQuasiSeparated`,
+Stacks 03JX, condition (4) of 03JV).
 
-Input: `AlgebraicGeometry.Space.torIndependent_of_isFlat_left`, as for Lemma 6.10.
+The proof uses `AlgebraicGeometry.Space.torIndependent_of_isFlat_left`, as for Lemma 6.10.
 
 ## Tags
 
@@ -47,33 +48,16 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Locus
+namespace FourierMukai.Openness
 
-open RelativeFM.Spaces.Statements RelativeFM.Spaces.Dbcoh
+open FourierMukai.BaseChange
+
+open FourierMukai.AlgebraicSpace
 
 universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
-
-/-- The six faces of the cube obtained by base change along a representative `t : Spec k ⟶ S'`
-are tor-independent squares.  With `g_i = pullback.snd f_i t`, `t_i = pullback.fst f_i t` and
-`t' = cubeMap f₁ f₂ t`, the faces are, in this order: `Y₁ ×_S Y₂` over `f₁`, `f₂`; the top face over
-`g₁`, `g₂`; `Y₁ ×_S Spec k` over `f₁`, `t`; `Y₂ ×_S Spec k` over `f₂`, `t`; the face over `Y₁`
-through `t'`; the face over `Y₂` through `t'`. -/
-abbrev CubeFacesTorIndependent (x : Representative S') : Prop :=
-  IsTorIndependentSquare (pullback.fst f₁ f₂) (pullback.snd f₁ f₂) f₁ f₂ ∧
-    IsTorIndependentSquare (pullback.fst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom))
-      (pullback.snd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)) (pullback.snd f₁ x.hom)
-      (pullback.snd f₂ x.hom) ∧
-    IsTorIndependentSquare (pullback.fst f₁ x.hom) (pullback.snd f₁ x.hom) f₁ x.hom ∧
-    IsTorIndependentSquare (pullback.fst f₂ x.hom) (pullback.snd f₂ x.hom) f₂ x.hom ∧
-    IsTorIndependentSquare (cubeMap f₁ f₂ x.hom)
-      (pullback.fst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)) (pullback.fst f₁ f₂)
-      (pullback.fst f₁ x.hom) ∧
-    IsTorIndependentSquare (cubeMap f₁ f₂ x.hom)
-      (pullback.snd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)) (pullback.snd f₁ f₂)
-      (pullback.fst f₂ x.hom)
 
 /-- **Lemma 12.7** (`lem:residue_cube_tor_independent`), for any representative of a point and
 without the setting of §12.2: for flat `f_i : Y_i ⟶ S'` and a representative `t : Spec k ⟶ S'`
@@ -83,7 +67,7 @@ of a point, each face of the cube of `t` is a tor-independent square, in the ord
 theorem isTorIndependentSquare_representativeCube
     (hf₁ : IsFlatHom f₁) (hf₂ : IsFlatHom f₂)
     (x : Representative S') :
-    CubeFacesTorIndependent f₁ f₂ x :=
+    CubeFacesTorIndependent f₁ f₂ x.hom :=
   isTorIndependentSquare_cube_faces_of_isFlatHom hf₁ hf₂ x.hom
 
 /-! ### The residue field morphism `t_p` -/
@@ -114,15 +98,19 @@ space, `f_i : Y_i ⟶ S'` proper morphisms of algebraic spaces and `p ∈ |S'|`,
 morphism `t_p : Spec κ(p) ⟶ S'` (`residueRepresentative`).  If `f₁` and `f₂` are flat, then each
 face of the cube obtained by base change along `t_p` is a tor-independent square; the same holds
 for the cube obtained by base change along any representative `Spec k ⟶ S'` of `p`.  A special
-case of Lemma 6.10. -/
+case of Lemma 6.10.
+
+Source statement: If $f_1$ and $f_2$ are flat, then each face of the cube above is a tor-independent
+square. The same holds for the cube obtained by base change along any representative
+$\operatorname{Spec}(k)\to S$ of $p$. -/
 @[paper GL26 "lem:residue_cube_tor_independent"]
 theorem isTorIndependentSquare_residueCube
     (hZ : B.Contains (⊤_ Scheme.{u})) (hS' : IsNoetherianSpace hZ S')
     (_hf₁ : IsProperHom f₁) (_hf₂ : IsProperHom f₂) (hfl₁ : IsFlatHom f₁) (hfl₂ : IsFlatHom f₂)
     (p : Pts S') :
-    CubeFacesTorIndependent f₁ f₂ (residueRepresentative hZ hS'.2.1 p) ∧
-      ∀ x : Representative S', x.Represents p → CubeFacesTorIndependent f₁ f₂ x :=
+    CubeFacesTorIndependent f₁ f₂ (residueRepresentative hZ hS'.2.1 p).hom ∧
+      ∀ x : Representative S', x.Represents p → CubeFacesTorIndependent f₁ f₂ x.hom :=
   ⟨isTorIndependentSquare_representativeCube f₁ f₂ hfl₁ hfl₂ _,
     fun x _ => isTorIndependentSquare_representativeCube f₁ f₂ hfl₁ hfl₂ x⟩
 
-end RelativeFM.Spaces.Locus
+end FourierMukai.Openness

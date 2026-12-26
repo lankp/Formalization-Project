@@ -1,0 +1,103 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.AlgebraicSpace.Defs
+import FourierMukai.Tags.Attribute
+import StacksFrontier.AlgebraicGeometry.Spaces.SectionsOfPullback
+import StacksFrontier.AlgebraicGeometry.Topologies.FppfCompletedLocalRing
+
+/-!
+# The spectrum of a local ring over an algebraic space, and étale germs
+
+For an object `T` of the big fppf site over `S` and a point `p` of its scheme, the spectrum of the
+local ring `𝒪_{T,p}` is again an object of the site, with its canonical morphism to `T`.  An étale
+germ of an algebraic space `X` at a point `p` of `|X|` is an étale morphism `s : U ⟶ X` from a
+scheme with a point `u` of `U` over `p`; it defines the morphism `Spec 𝒪_{U,u} ⟶ X`.
+
+## Main definitions
+
+* `FourierMukai.AlgebraicSpace.stalkObject`: the object `Spec 𝒪_{T,p}` of the site over `S`.
+* `FourierMukai.AlgebraicSpace.stalkHom`: the canonical morphism `l_p : Spec 𝒪_{T,p} ⟶ T` of the
+  represented algebraic spaces.
+* `FourierMukai.AlgebraicSpace.EtaleGerm X p`: the étale germs of `(X, p)`.
+* `FourierMukai.AlgebraicSpace.EtaleGerm.localSpace`, `…localHom`: the spectrum of the local ring of
+  `U` at `u`, and its morphism to `X`.
+
+## References
+
+* [Lan26g, Lemma 4.8, Definition 5.1]
+-/
+
+noncomputable section
+
+open CategoryTheory AlgebraicGeometry
+
+namespace FourierMukai.AlgebraicSpace
+
+universe u
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- The spectrum of the local ring at a point `p` of the scheme of an object `T` of the site, as an
+object of the site over `S`. -/
+def stalkObject (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T) :
+    BigFppfOver B S hS :=
+  Over.mk (⟨((BigFppfOver.toScheme B S hS).obj T).fromSpecStalk p ≫ T.hom.hom⟩ :
+    B.obj (B.contains_spec_stalk_of_contains T.left.property p) ⟶ B.obj hS)
+
+/-- The canonical morphism `Spec 𝒪_{T,p} ⟶ T` of the site. -/
+def stalkObjectHom (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T) :
+    stalkObject T p ⟶ T :=
+  Over.homMk ⟨((BigFppfOver.toScheme B S hS).obj T).fromSpecStalk p⟩ rfl
+
+/-- The canonical morphism `l_p : Spec 𝒪_{T,p} ⟶ T` of the represented algebraic spaces.  It is an
+abbreviation, so that lemmas on represented morphisms apply. -/
+abbrev stalkHom (T : BigFppfOver B S hS) (p : (BigFppfOver.toScheme B S hS).obj T) :
+    Space.yonedaSpace B S hS (stalkObject T p) ⟶ Space.yonedaSpace B S hS T :=
+  ObjectProperty.homMk (yoneda.map (stalkObjectHom T p))
+
+end FourierMukai.AlgebraicSpace
+
+namespace FourierMukai.AlgebraicSpace
+
+open AlgebraicGeometry.Space
+
+universe u
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- **Definition 5.1** (`def:germ`): an **étale germ** of `(X, p)`, for an algebraic space `X` and a
+point `p` of `|X|`, is an étale morphism `s : U ⟶ X` from a scheme with a point `u` of `U` over `p`.
+
+Source statement: "Let $X$ be an algebraic space. Pick $p\in |X|$. An \textbf{\'{e}tale germ} of
+$(X,p)$ is an \'{e}tale morphism $s\colon U \to X$ from a scheme and a choice of point $u$ in
+$|s|^{-1}(p)$. At times, it is denoted by $s\colon (U,u) \to (X,p)$."  Definition 1.4
+(`introdef:germwise_loci`) of the introduction has the same definition. -/
+@[paper Lan26g "def:germ", paper Lan26g "introdef:germwise_loci" "(étale germ)"]
+structure EtaleGerm (X : AlgebraicSpaces B S hS) (p : Pts X) where
+  /-- The scheme `U`, as an object of the site over `S`. -/
+  U : BigFppfOver B S hS
+  /-- The morphism `s : U ⟶ X`. -/
+  hom : Space.yonedaSpace B S hS U ⟶ X
+  /-- The morphism `s` is étale. -/
+  isEtale_hom : IsEtale B S hS hom.hom
+  /-- The point `u` of `U`. -/
+  point : (BigFppfOver.toScheme B S hS).obj U
+  /-- The point `u` lies over `p`. -/
+  ptsMap_point : ptsMap hom ((pointsEquivScheme B S hS U).symm point) = p
+
+namespace EtaleGerm
+
+variable {X : AlgebraicSpaces B S hS} {p : Pts X} (s : EtaleGerm X p)
+
+/-- The spectrum of the local ring `𝒪_{U,u}` of an étale germ `(U, u)`, as an algebraic space. -/
+abbrev localSpace : AlgebraicSpaces B S hS := Space.yonedaSpace B S hS (stalkObject s.U s.point)
+
+/-- The morphism `Spec 𝒪_{U,u} ⟶ U ⟶ X` of an étale germ `(U, u)` of `X`. -/
+abbrev localHom : s.localSpace ⟶ X := stalkHom s.U s.point ≫ s.hom
+
+end EtaleGerm
+
+end FourierMukai.AlgebraicSpace

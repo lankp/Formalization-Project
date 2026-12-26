@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
 import Mathlib.Algebra.Homology.DerivedCategory.SingleTriangle
@@ -34,7 +35,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
 universe w v u
 
@@ -85,4 +86,4 @@ theorem nonempty_shift_obj₃_iso_single_kernel {M N : A} (v : M ⟶ N) [Epi v]
   exact ⟨(shiftFunctor _ (-1 : ℤ)).mapIso (Triangle.π₃.mapIso e') ≪≫
     (shiftFunctorCompIsoId _ (1 : ℤ) (-1) (by norm_num)).app _ ≪≫ (iso.app (kernel v)).symm⟩
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

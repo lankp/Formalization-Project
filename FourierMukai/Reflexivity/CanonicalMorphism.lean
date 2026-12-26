@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHomNatural
+import FourierMukai.ForMathlib.CategoryTheory.Adjunction.Opposites
 import FourierMukai.IntegralTransform.Kernels.Basic
 import FourierMukai.Mates.BraidedPull
 import FourierMukai.Reflexivity.Basic
@@ -20,7 +21,9 @@ isomorphism.
 ## Main results
 
 * `comp_reflexMap`, `reflexMap_comp_map_reflexMap`: naturality and the triangle identity.
-* `Reflexive.isIso_reflexMap_of_perf`: `δ_E : E ⟶ E^∨∨` is an isomorphism for `E` perfect.
+* `Reflexivity.bidualMap`, `Reflexivity.perfDualAdjunction`: `δ_E : E ⟶ E^∨∨` for `A = 𝒪_X`, and the
+  adjunction of the dual of perfect complexes with itself.
+* `Reflexivity.isIso_reflexMap_of_perf`: `δ_E : E ⟶ E^∨∨` is an isomorphism for `E` perfect.
 
 ## References
 
@@ -44,9 +47,9 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
-namespace RelativeFM.SpacesVerified
+namespace FourierMukai.Reflexivity
 
-open RelativeFM.Spaces RelativeFM.Spaces.Reflexive
+open FourierMukai.AlgebraicSpace
 
 /-- **The symmetry of `⊗^L` is involutive** (Stacks 0FPT): `braid(E, F) ≫ braid(F, E) = 𝟙`, from
 the symmetric monoidal structure `Mates.symmetricD` (`Mates.braiding_symmetricD`). -/
@@ -74,7 +77,7 @@ theorem homEquiv_symm_eq {E P C : D B S hS X} (f : P ⟶ sheafHomObj E C) :
 `RingedSite.derivedBiduality_comp_map_derivedBiduality`): the canonical morphism of `R𝓗om(E, A)`
 followed by `R𝓗om(-, A)` of the canonical morphism of `E` is the identity. -/
 theorem reflexMap_comp_map_reflexMap (E A : D B S hS X) :
-    reflexMap (sheafHomObj E A) A ≫ ((sheafHom X).map (reflexMap E A).op).app A =
+    reflexMap (sheafHomObj E A) A ≫ ((AlgebraicSpace.sheafHom X).map (reflexMap E A).op).app A =
       𝟙 (sheafHomObj E A) := by
   apply ((tensorSheafHomAdj E).homEquiv (sheafHomObj E A) A).symm.injective
   rw [homEquiv_symm_comp_sheafHom_map, homEquiv_symm_reflexMap, map_comp_braid_hom_assoc]
@@ -88,12 +91,13 @@ theorem reflexMap_comp_map_reflexMap (E A : D B S hS X) :
 `g ≫ δ_{E'} = δ_E ≫ R𝓗om(R𝓗om(g, A), A)`. -/
 theorem comp_reflexMap {E E' : D B S hS X} (g : E ⟶ E') (A : D B S hS X) :
     g ≫ reflexMap E' A = reflexMap E A ≫
-      ((sheafHom X).map (((sheafHom X).map g.op).app A).op).app A := by
+      ((AlgebraicSpace.sheafHom X).map (((AlgebraicSpace.sheafHom X).map g.op).app A).op).app
+        A := by
   apply ((tensorSheafHomAdj (sheafHomObj E' A)).homEquiv E A).symm.injective
   rw [Adjunction.homEquiv_naturality_left_symm, homEquiv_symm_reflexMap,
     homEquiv_symm_comp_sheafHom_map, homEquiv_symm_reflexMap, map_comp_braid_hom_assoc]
   have hD : ((tensor X).obj (sheafHomObj E' A)).map g ≫ evalMap E' A =
-      ((tensor X).map (((sheafHom X).map g.op).app A)).app E ≫ evalMap E A := by
+      ((tensor X).map (((AlgebraicSpace.sheafHom X).map g.op).app A)).app E ≫ evalMap E A := by
     have h := homEquiv_symm_comp_sheafHom_map g (𝟙 (sheafHomObj E' A))
     rw [Category.id_comp, homEquiv_symm_eq, homEquiv_symm_eq, CategoryTheory.Functor.map_id,
       NatTrans.id_app, Category.id_comp] at h
@@ -101,11 +105,12 @@ theorem comp_reflexMap {E E' : D B S hS X} (g : E ⟶ E') (A : D B S hS X) :
   change ((tensor X).map g).app (sheafHomObj E' A) ≫ _ = _
   rw [map_app_comp_braid_hom_assoc, hD]
 
-end RelativeFM.SpacesVerified
+end FourierMukai.Reflexivity
 
-namespace RelativeFM.Spaces.Reflexive
+namespace FourierMukai.Reflexivity
 
-open RelativeFM.SpacesVerified
+open FourierMukai.AlgebraicSpace
+
 
 /-- The dual `R𝓗om(-, 𝒪_X)` on the perfect complexes of `X`. -/
 def perfDual (X : AlgebraicSpaces B S hS) :
@@ -115,48 +120,49 @@ def perfDual (X : AlgebraicSpaces B S hS) :
   map_id E := by
     apply Quiver.Hom.unop_inj
     apply ObjectProperty.hom_ext
-    change ((sheafHom X).map (𝟙 E.obj).op).app _ = 𝟙 _
+    change ((AlgebraicSpace.sheafHom X).map (𝟙 E.obj).op).app _ = 𝟙 _
     rw [op_id, CategoryTheory.Functor.map_id, NatTrans.id_app]
   map_comp g h := by
     apply Quiver.Hom.unop_inj
     apply ObjectProperty.hom_ext
-    change ((sheafHom X).map (g.hom ≫ h.hom).op).app _ = _
+    change ((AlgebraicSpace.sheafHom X).map (g.hom ≫ h.hom).op).app _ = _
     rw [op_comp, Functor.map_comp, NatTrans.comp_app]
     rfl
 
--- Unfolding `perfDual` in the triangle identities needs a deeper recursion.
-set_option maxRecDepth 8000 in
+@[simp] theorem perfDual_obj_unop_obj (E : ObjectProperty.FullSubcategory (Perf X)) :
+    ((perfDual X).obj E).unop.obj = dual E.obj := rfl
+
+@[simp] theorem perfDual_map_unop_hom {E E' : ObjectProperty.FullSubcategory (Perf X)}
+    (g : E ⟶ E') : ((perfDual X).map g).unop.hom = dualMap g.hom := rfl
+
+/-- The canonical morphism `E ⟶ E^∨∨` (`reflexMap` for `𝒪_X`). -/
+def bidualMap (E : D B S hS X) : E ⟶ dual (dual E) := reflexMap E (IntegralTransform.structureObj X)
+
+theorem comp_bidualMap {E E' : D B S hS X} (g : E ⟶ E') :
+    g ≫ bidualMap E' = bidualMap E ≫ dualMap (dualMap g) :=
+  comp_reflexMap g (IntegralTransform.structureObj X)
+
+/-- The canonical morphism of the dual, followed by the dual of the canonical morphism, is the
+identity. -/
+theorem bidualMap_dual_comp_dualMap (E : D B S hS X) :
+    bidualMap (dual E) ≫ dualMap (bidualMap E) = 𝟙 (dual E) :=
+  reflexMap_comp_map_reflexMap E (IntegralTransform.structureObj X)
+
 /-- **The dual of perfect complexes is adjoint to itself**, with unit and counit the canonical
 morphism `E ⟶ E^∨∨`. -/
 def perfDualAdjunction (X : AlgebraicSpaces B S hS) : perfDual X ⊣ (perfDual X).leftOp :=
-  Adjunction.mkOfUnitCounit
-    { unit :=
-        { app := fun E ↦ ObjectProperty.homMk (reflexMap E.obj (Kernels.structureObj X))
-          naturality := fun _ _ g ↦
-            ObjectProperty.hom_ext _ (comp_reflexMap g.hom (Kernels.structureObj X)) }
-      counit :=
-        { app := fun E ↦ (ObjectProperty.homMk
-            (reflexMap E.unop.obj (Kernels.structureObj X))).op
-          naturality := fun _ _ g ↦ by
-            apply Quiver.Hom.unop_inj
-            apply ObjectProperty.hom_ext
-            exact (comp_reflexMap g.unop.hom (Kernels.structureObj X)).symm }
-      left_triangle := by
-        ext E
-        change (reflexMap (dual E.obj) (Kernels.structureObj X) ≫ 𝟙 _) ≫
-          dualMap (reflexMap E.obj (Kernels.structureObj X)) = 𝟙 _
-        rw [Category.comp_id]
-        exact reflexMap_comp_map_reflexMap E.obj (Kernels.structureObj X)
-      right_triangle := by
-        ext E
-        change reflexMap (dual E.unop.obj) (Kernels.structureObj X) ≫ 𝟙 _ ≫
-          dualMap (reflexMap E.unop.obj (Kernels.structureObj X)) = 𝟙 _
-        exact (congrArg (reflexMap (dual E.unop.obj) (Kernels.structureObj X) ≫ ·)
-          (Category.id_comp _)).trans
-            (reflexMap_comp_map_reflexMap E.unop.obj (Kernels.structureObj X)) }
+  (perfDual X).adjunctionLeftOp (fun E ↦ ObjectProperty.homMk (bidualMap E.obj))
+    (fun g ↦ ObjectProperty.hom_ext _ (comp_bidualMap g.hom))
+    fun E ↦ by
+      apply ObjectProperty.hom_ext
+      rw [ObjectProperty.FullSubcategory.comp_hom, perfDual_map_unop_hom,
+        ObjectProperty.FullSubcategory.id_hom]
+      simp only [perfDual_obj_unop_obj]
+      exact bidualMap_dual_comp_dualMap E.obj
 
--- Reading the unit of `perfDualAdjunction` as `reflexMap` needs a deeper recursion.
-set_option maxRecDepth 8000 in
+@[simp] theorem perfDualAdjunction_unit_app_hom (E : ObjectProperty.FullSubcategory (Perf X)) :
+    ((perfDualAdjunction X).unit.app E).hom = bidualMap E.obj := rfl
+
 /-- **Perfect complexes are reflexive** (Stacks 08JJ): for `E` perfect, the canonical morphism
 `E ⟶ R𝓗om(R𝓗om(E, 𝒪_X), 𝒪_X)` is an isomorphism.  This is AxiomMath's
 `AlgebraicGeometry.RingedSite.isIso_derivedBidual_of_isPerfect`, through the natural isomorphism
@@ -164,12 +170,13 @@ set_option maxRecDepth 8000 in
 of the adjunction of the dual with itself, and the unit of an adjunction is invertible as soon as
 the composite functor is isomorphic to the identity. -/
 theorem isIso_reflexMap_of_perf {E : D B S hS X} (hE : Perf X E) :
-    IsIso (reflexMap E (Kernels.structureObj X)) := by
+    IsIso (reflexMap E (IntegralTransform.structureObj X)) := by
   let e : perfDual X ⋙ (perfDual X).leftOp ≅ 𝟭 _ :=
     NatIso.ofComponents
       (fun K ↦ (Perf X).isoMk (smallEtaleDerivedBidualIso B S hS X K.obj K.property))
       fun {K K'} g ↦ ObjectProperty.hom_ext _ (bidualIso_naturality K.property K'.property g.hom)
   have := (perfDualAdjunction X).isIso_unit_of_iso e
-  exact inferInstanceAs (IsIso ((Perf X).ι.map ((perfDualAdjunction X).unit.app ⟨E, hE⟩)))
+  have h : IsIso ((Perf X).ι.map ((perfDualAdjunction X).unit.app ⟨E, hE⟩)) := inferInstance
+  rwa [ObjectProperty.ι_map, perfDualAdjunction_unit_app_hom, bidualMap] at h
 
-end RelativeFM.Spaces.Reflexive
+end FourierMukai.Reflexivity

@@ -37,7 +37,7 @@ Betti number, regular local ring, deviations, Koszul complex
 
 universe u
 
-open DividedPowers.TateResolution PowerSeries
+open PowerSeries DividedPowers.TateResolution
 
 namespace IsLocalRing
 

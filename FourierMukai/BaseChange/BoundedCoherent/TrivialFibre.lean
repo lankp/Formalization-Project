@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.BoundedCoherent.TorIndependent
 
@@ -19,13 +20,11 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## What is proved
 
-* `ptsMap_hom_eq`: a representative `x : Spec(k) ⟶ X` of a point sends every point of `Spec(k)`
-  to `[x] ∈ |X|` (a field-valued point of `Spec(k)` composed with `x` dominates `x`; Stacks
-  03BT).  No input.
+* `ptsMap_hom_eq`: a representative `x : Spec(k) ⟶ X` of a point sends every point of `Spec(k)` to
+  `[x] ∈ |X|` (a field-valued point of `Spec(k)` composed with `x` dominates `x`; Stacks 03BT).
 * `isZero_baseChangeKernel`: the claim "`L(t')^*K ≅ 0`": the image of `|t'|` is disjoint from
   `Supp(K)`, since `f₁ ∘ p₁ ∘ t'` factors through `t`, whose image is `{p}`; then Stacks 08GF and
-  04K5 (AxiomMath's `isZero_smallEtaleDerivedModulePullback_of_disjoint`, the tagged input
-  `AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint`).
+  04K5 (AxiomMath's `AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint`).
 * `isRelPerfOver_and_isZero_fibreTransform_of_notMem`: the relative perfectness over both factors
   and the vanishing of `Φ_{L(t')^*K}`.
 
@@ -33,16 +32,16 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 `K` is any object of `D(𝒪)`, and `Φ_{L(t')^*K}(E) ≅ 0` is proved for every `E ∈ D(𝒪)`.  The
 statement as printed is its corollary
-`SpacesVerified.baseChangeKernel_trivial_of_not_mem_image_supp`.
+`BaseChange.baseChangeKernel_trivial_of_not_mem_image_supp`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces.Dbcoh
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform FourierMukai.RelativelyPerfect
 
 universe u
 
@@ -79,10 +78,10 @@ the second sentence of Lemma 6.13
 theorem isZero_baseChangeKernel
     (K : D B S hS (pullback f₁ f₂)) (x : Representative S')
     (hx : x.point ∉ ptsMap (pullback.fst f₁ f₂ ≫ f₁) '' supp _ K) :
-    IsZero (baseChangeKernel f₁ f₂ x.hom K) := by
+    IsZero (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K) := by
   refine AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint (cubeMap f₁ f₂
     x.hom) (supp _ K) K
-    ((cohomologySupportedOn_iff_supp_subset _ _ K).2 subset_rfl)
+    ((AlgebraicSpace.cohomologySupportedOn_iff_supp_subset _ _ K).2 subset_rfl)
     (Set.disjoint_left.2 ?_)
   rintro _ ⟨q, rfl⟩ hq
   refine hx ⟨_, hq, ?_⟩
@@ -101,7 +100,7 @@ and `x` a representative of `p`, `t = x.hom`.  Then `L(t')^*K` is relatively per
 `E ∈ D(Y₁ ×_{S'} Spec(k))`.  The vanishing `L(t')^*K ≅ 0` is `isZero_baseChangeKernel`.
 
 `K` and `E` range over `D(𝒪)`; the case of `D_qc` is the printed statement (module docstring,
-"Implementation notes").  Input:
+"Implementation notes").  The proof uses
 `AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint` (Stacks 08GF, 04K5). -/
 @[paper GL26 "lem:reflecting_bounded_pseudocoherence_perfectness_trivial_case" "for K in D(𝒪)"]
 theorem isRelPerfOver_and_isZero_fibreTransform_of_notMem
@@ -109,21 +108,22 @@ theorem isRelPerfOver_and_isZero_fibreTransform_of_notMem
     (hp : p ∉ ptsMap (pullback.fst f₁ f₂ ≫ f₁) '' supp _ K) (x : Representative S')
     (hx : x.Represents p) :
     IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-        (baseChangeKernel f₁ f₂ x.hom K) ∧
+        (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K) ∧
       IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-        (baseChangeKernel f₁ f₂ x.hom K) ∧
-      ∀ E : D B S hS (pullback f₁ x.hom), IsZero ((fibreTransform f₁ f₂ x.hom K).obj E) := by
+        (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K) ∧
+      ∀ E : D B S hS (pullback f₁ x.hom),
+        IsZero ((IntegralTransform.fibreTransform f₁ f₂ x.hom K).obj E) := by
   have hz := isZero_baseChangeKernel f₁ f₂ K x (hx ▸ hp)
   exact ⟨isRelativelyPerfect_of_isZero _ hz, isRelativelyPerfect_of_isZero _ hz,
     fun E => isZero_spanTransform_obj _ _ hz E⟩
 
 end Cube
 
-end RelativeFM.Spaces.Dbcoh
+end FourierMukai.BaseChange
 
-namespace RelativeFM.SpacesVerified
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.Dbcoh
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform FourierMukai.RelativelyPerfect
 
 universe u
 
@@ -137,24 +137,34 @@ as stated: let `f₁ : Y₁ ⟶ S'`, `f₂ : Y₂ ⟶ S'` be morphisms of algebr
 `K ∈ D_qc(Y₁ ×_{S'} Y₂)`.  For `p ∉ (f₁ ∘ p₁)(Supp(K))` and a representative `t` of `p`,
 `L(t')^*K` is relatively perfect over `Y₁ ×_{S'} Spec k` and over `Y₂ ×_{S'} Spec k`;
 moreover `L(t')^*K ≅ 0`, and `Φ_{L(t')^*K}(E) ≅ 0` for every `E ∈ D_qc(Y₁ ×_{S'} Spec k)`.  A
-corollary of `Spaces.Dbcoh.isRelPerfOver_and_isZero_fibreTransform_of_notMem`, which holds for
-every `K` and `E` in `D(𝒪)`. -/
+corollary of `BaseChange.isRelPerfOver_and_isZero_fibreTransform_of_notMem`, which holds for
+every `K` and `E` in `D(𝒪)`.
+
+Source statement: Let $f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$ be morphisms of algebraic
+spaces, with relative perfectness defined as in \Cref{def:relative_perf_stacks}. Let $K\in
+D_{\operatorname{qc}}(Y_1 \times_{S} Y_2)$. For any $p\not \in (f_1 \circ
+p_1)(\operatorname{Supp}(K))$, and for any representative $t\colon \operatorname{Spec}(k)\to S$ of
+$p$, with the commutative diagram \eqref{diag:fm_cube_pullback} obtained by base change along $t$,
+one has that $\mathbf{L}(t^\prime)^\ast K$ is relatively perfect over $Y_1 \times_{S}
+\operatorname{Spec}(k)$ (resp.\ $Y_2 \times_{S} \operatorname{Spec}(k)$). Moreover,
+$\mathbf{L}(t^\prime)^\ast K\cong 0$; in particular, $\Phi_{\mathbf{L}(t^\prime)^\ast K}(E)\cong 0$
+for all $E\in D_{\operatorname{qc}}(Y_1\times_S \operatorname{Spec}(k))$. -/
 @[paper GL26 "lem:reflecting_bounded_pseudocoherence_perfectness_trivial_case"]
 theorem baseChangeKernel_trivial_of_not_mem_image_supp {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
-    (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (K : D B S hS (pullback f₁ f₂)) (_hK : Spaces.Dqc _ K)
+    (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (K : D B S hS (pullback f₁ f₂)) (_hK : AlgebraicSpace.Dqc _ K)
     (p : Pts S') (hp : p ∉ ptsMap (pullback.fst f₁ f₂ ≫ f₁) '' supp _ K) (x : Representative S')
     (hx : x.Represents p) :
     IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-        (baseChangeKernel f₁ f₂ x.hom K) ∧
+        (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K) ∧
       IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-        (baseChangeKernel f₁ f₂ x.hom K) ∧
-      IsZero (baseChangeKernel f₁ f₂ x.hom K) ∧
-      ∀ E : D B S hS (pullback f₁ x.hom), Spaces.Dqc _ E →
-        IsZero ((fibreTransform f₁ f₂ x.hom K).obj E) := by
-  obtain ⟨h₁, h₂, h₃⟩ := RelativeFM.Spaces.Dbcoh.isRelPerfOver_and_isZero_fibreTransform_of_notMem
+        (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K) ∧
+      IsZero (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K) ∧
+      ∀ E : D B S hS (pullback f₁ x.hom), AlgebraicSpace.Dqc _ E →
+        IsZero ((IntegralTransform.fibreTransform f₁ f₂ x.hom K).obj E) := by
+  obtain ⟨h₁, h₂, h₃⟩ := FourierMukai.BaseChange.isRelPerfOver_and_isZero_fibreTransform_of_notMem
     f₁ f₂ K p
       hp x hx
   exact ⟨h₁, h₂, isZero_baseChangeKernel f₁ f₂ K x (hx ▸ hp),
     fun E _ => h₃ E⟩
 
-end RelativeFM.SpacesVerified
+end FourierMukai.BaseChange

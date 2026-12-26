@@ -33,8 +33,7 @@ algebraic space, Cohen–Macaulay, equidimensional, Krull dimension, closed poin
 
 noncomputable section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-  TopologicalSpace RelativeFM.Spaces.Statements RelativeFM.Spaces.Points
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space TopologicalSpace
 
 universe u
 

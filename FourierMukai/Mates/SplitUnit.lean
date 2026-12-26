@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
 import FourierMukai.CategoricalPreliminaries.EssentiallyDense
@@ -14,7 +15,7 @@ import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 Categorical lemmas for Lank 2026c, Proposition 1.4, as used in GL26 Lemma 7.20
 (`lem:characterize_tor-independence`), (1) ⟹ (3) (`FourierMukai/Mates/ClopenSplit.lean`,
 `FourierMukai/Mates/EssentiallyDense.lean`).  Mathlib and
-`FourierMukai/CategoricalPreliminaries/Mates/BaseChange.lean` only; nothing is assumed.
+`FourierMukai/CategoricalPreliminaries/Mates/BaseChange.lean` only.
 
 * `PullPushData.isIso_counit_app_of_isIso_theta_app`: for the square `𝟙 ≫ i = 𝟙 ≫ i` (the
   kernel pair of a monomorphism `i`), the base change map
@@ -22,12 +23,14 @@ Categorical lemmas for Lank 2026c, Proposition 1.4, as used in GL26 Lemma 7.20
   `Li^* ⊣ Ri_*` up to isomorphisms; so the counit is invertible at `E` if `θ` is.
 * `unitPair adj₁ adj₂ G : G ⟶ R₁L₁G ⊞ R₂L₂G`, the pair of units of two adjunctions;
   `isIso_map_unitPair`: `L₁` of it is invertible if the counit of `L₁ ⊣ R₁` is invertible at
-  `L₁G` and `L₁R₂L₂G = 0`; `exists_section_unit_of_isIso_unitPair`: if the pair of units is
-  invertible at `G`, the unit `G ⟶ R₁L₁G` has a section.
+  `L₁G` and `L₁R₂L₂G = 0`.
+* `exists_section_unit_of_distTriang`: the unit `G ⟶ R₁L₁G` has a section if its cone is of the form
+  `R₂N` and `L₂R₁L₁G = 0`.
 * `exists_retract_of_section`: a retract from a section and two isomorphisms;
   `nonempty_iso_biprod_of_isIso`: the same with a direct sum decomposition.
 * `essentiallyDense₀_of_retract`: a functor every object of whose target is a retract of an
-  object in its image is essentially dense (GL26 §2.1, `RelativeFM.EssentiallyDense₀`).
+  object in its image is essentially dense (GL26 §2.1,
+  `FourierMukai.CategoricalPreliminaries.EssentiallyDense₀`).
 
 ## Non-vacuity
 
@@ -39,7 +42,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor
 
-namespace RelativeFM.BaseChangeMates.PullPushData
+namespace FourierMukai.CategoricalPreliminaries.PullPushData
 
 universe v u v₁ u₁
 
@@ -81,9 +84,11 @@ theorem isIso_counit_app_of_isIso_theta_app {U W : S} (i : U ⟶ W)
     ((P.pull (𝟙 U)).map ((P.adj i).counit.app E))
   exact (P.fullyFaithfulPullId U).isIso_of_isIso_map ((P.adj i).counit.app E)
 
-end RelativeFM.BaseChangeMates.PullPushData
+end FourierMukai.CategoricalPreliminaries.PullPushData
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
+
+open FourierMukai.CategoricalPreliminaries
 
 variable {T T₁ T₂ : Type*} [Category T] [Category T₁] [Category T₂] [Preadditive T]
   [HasBinaryBiproducts T]
@@ -147,19 +152,12 @@ lemma unitPair_comp_braiding (G : T) :
 
 /-- `L₂` of the pair of units is invertible when the counit of `L₂ ⊣ R₂` is invertible at `L₂G`
 and `L₂R₁L₁G` is zero. -/
-theorem isIso_map_unitPair' [Preadditive T₂] [L₂.Additive] (G : T)
+theorem isIso_map_unitPair_right [Preadditive T₂] [L₂.Additive] (G : T)
     [IsIso (adj₂.counit.app (L₂.obj G))] (hz : IsZero (L₂.obj (R₁.obj (L₁.obj G)))) :
     IsIso (L₂.map (unitPair adj₁ adj₂ G)) := by
   have h := isIso_map_unitPair adj₂ adj₁ G hz
   rw [← unitPair_comp_braiding adj₁ adj₂ G, L₂.map_comp] at h
   exact IsIso.of_isIso_comp_right _ (L₂.map (biprod.braiding _ _).hom)
-
-/-- If the pair of units is invertible at `G`, the unit of `L₁ ⊣ R₁` at `G` has a section. -/
-theorem exists_section_unit_of_isIso_unitPair (G : T) [IsIso (unitPair adj₁ adj₂ G)] :
-    ∃ τ : R₁.obj (L₁.obj G) ⟶ G, τ ≫ adj₁.unit.app G = 𝟙 _ :=
-  ⟨(biprod.inl : R₁.obj (L₁.obj G) ⟶ R₁.obj (L₁.obj G) ⊞ R₂.obj (L₂.obj G)) ≫
-      inv (unitPair adj₁ adj₂ G), by
-    rw [← unitPair_fst adj₁ adj₂ G, Category.assoc, IsIso.inv_hom_id_assoc, biprod.inl_fst]⟩
 
 /-- A retract from a section: for a natural transformation `θ : H ⟶ P ⋙ R` invertible at `F`,
 a morphism `η : P F ⟶ M` with a section `τ`, and an isomorphism `R M ≅ F`, the object `F` is a
@@ -181,16 +179,38 @@ theorem nonempty_iso_biprod_of_isIso {C D : Type*} [Category C] [Category D] [Pr
   haveI : PreservesBinaryBiproducts R := preservesBinaryBiproducts_of_preservesBiproducts R
   ⟨asIso (θ.app F) ≪≫ R.mapIso φ ≪≫ R.mapBiprod A B ≪≫ biprod.mapIso κ (Iso.refl _)⟩
 
-section EssentiallyDense
+/-- A left adjoint inverts the unit at `G` if the counit at its value on `G` is invertible. -/
+theorem isIso_map_unit_app {C D : Type*} [Category C] [Category D] {L : C ⥤ D} {R : D ⥤ C}
+    (adj : L ⊣ R) (G : C) (h : IsIso (adj.counit.app (L.obj G))) :
+    IsIso (L.map (adj.unit.app G)) := by
+  rw [IsIso.eq_inv_of_inv_hom_id (adj.left_triangle_components G)]
+  exact IsIso.inv_isIso
+
+section Triangulated
 
 open Pretriangulated
 
 variable {C D : Type*} [Category C] [Category D] [HasZeroObject D] [HasShift D ℤ]
   [Preadditive D] [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
 
+/-- **The unit splits if there are no morphisms to its cone**: let `G ⟶ R₁L₁G ⟶ X ⟶ G⟦1⟧` be
+distinguished with `X ≅ R₂L₂X` by the unit and `L₂R₁L₁G = 0`.  Then `G ⟶ R₁L₁G` has a section. -/
+theorem exists_section_unit_of_distTriang {T₁ T₂ : Type*} [Category T₁] [Category T₂]
+    {L₁ : D ⥤ T₁} {R₁ : T₁ ⥤ D} {L₂ : D ⥤ T₂} {R₂ : T₂ ⥤ D} (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
+    {G X : D} {π : R₁.obj (L₁.obj G) ⟶ X} {δ : X ⟶ G⟦(1 : ℤ)⟧}
+    (hT : Triangle.mk (adj₁.unit.app G) π δ ∈ distTriang D) (hX : IsIso (adj₂.unit.app X))
+    (hz : IsZero (L₂.obj (R₁.obj (L₁.obj G)))) :
+    ∃ τ : R₁.obj (L₁.obj G) ⟶ G, τ ≫ adj₁.unit.app G = 𝟙 _ := by
+  have hπ : π = 0 := by
+    rw [← cancel_mono (adj₂.unit.app X)]
+    exact (adj₂.homEquiv _ _).symm.injective (hz.eq_of_src _ _)
+  obtain ⟨τ, hτ⟩ := Triangle.coyoneda_exact₂ _ hT (𝟙 (R₁.obj (L₁.obj G)))
+    ((Category.id_comp _).trans hπ)
+  exact ⟨τ, hτ.symm⟩
+
 /-- A functor `L` such that every object of the target is a retract of an object `L X` is
-essentially dense in the sense of GL26 §2.1 (`RelativeFM.EssentiallyDense₀`: every object lies in
-`⟨L(C)⟩₁`). -/
+essentially dense in the sense of GL26 §2.1
+(`FourierMukai.CategoricalPreliminaries.EssentiallyDense₀`: every object lies in `⟨L(C)⟩₁`). -/
 theorem essentiallyDense₀_of_retract (L : C ⥤ D)
     (h : ∀ Y : D, ∃ X : C, Nonempty (Retract Y (L.obj X))) : EssentiallyDense₀ L := by
   rw [EssentiallyDense₀, ObjectProperty.triangEnvelopeIter_zero]
@@ -200,6 +220,6 @@ theorem essentiallyDense₀_of_retract (L : C ⥤ D)
     (ObjectProperty.le_limitsClosure _ _ _
       (ObjectProperty.le_shiftClosure (A := ℤ) _ _ (L.obj_mem_essImage X))) r
 
-end EssentiallyDense
+end Triangulated
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

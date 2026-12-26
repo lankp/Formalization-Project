@@ -114,7 +114,7 @@ theorem isIso_moduleTwistHom (h : DegreeOneCover 𝒮) : IsIso (moduleTwistHom �
 theorem moduleTwistHom_tmulSection (U : Opens (ProjectiveSpectrum.top 𝒮))
     (a : moduleSections 𝒮 ℳ U) (b : moduleSections 𝒮 (twistGrading (S := S) 𝒮 m) U) (x : U) :
     (((moduleTwistHom 𝒮 ℳ m).val.app (op U)).hom
-      (tmulSection (X := AlgebraicGeometry.Proj 𝒮) (associatedModuleSheaf 𝒮 ℳ)
+      (RelativeVeryAmple.tmulSection (X := AlgebraicGeometry.Proj 𝒮) (associatedModuleSheaf 𝒮 ℳ)
         (ProjectiveSpectrum.Proj.twistingSheaf 𝒮 m) (op U) a b)).1 x = b.1 x • a.1 x :=
   ModuleTwistIso.moduleTwistMap_tmul 𝒮 ℳ m U a b x
 
@@ -144,11 +144,11 @@ theorem map_moduleTwistHomOfBijective_tmulSection (U : Opens (ProjectiveSpectrum
     (a : moduleSections 𝒮 ℳ U) (b : moduleSections 𝒮 (twistGrading (S := S) 𝒮 m) U) (x : U) :
     LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl φ
         ((((moduleTwistHomOfBijective 𝒮 ℳ 𝒩 m φ hφ hinj hsurj).val.app (op U)).hom
-          (tmulSection (X := AlgebraicGeometry.Proj 𝒮) (associatedModuleSheaf 𝒮 ℳ)
+          (RelativeVeryAmple.tmulSection (X := AlgebraicGeometry.Proj 𝒮) (associatedModuleSheaf 𝒮 ℳ)
             (ProjectiveSpectrum.Proj.twistingSheaf 𝒮 m) (op U) a b)).1 x) =
       b.1 x • a.1 x :=
   (congrArg (fun k ↦ ((k.val.app (op U)).hom
-      (tmulSection (X := AlgebraicGeometry.Proj 𝒮) (associatedModuleSheaf 𝒮 ℳ)
+      (RelativeVeryAmple.tmulSection (X := AlgebraicGeometry.Proj 𝒮) (associatedModuleSheaf 𝒮 ℳ)
         (ProjectiveSpectrum.Proj.twistingSheaf 𝒮 m) (op U) a b)).1 x)
     ((Iso.comp_inv_eq (associatedModuleSheafIsoOfBijective 𝒮
       (Stacks.GradedModule.shiftedGrading ℳ m) 𝒩 φ hφ hinj hsurj)).mp rfl).symm).trans

@@ -1,0 +1,123 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.AlgebraicSpace.RegularLocus
+import FourierMukai.Examples.ArithmeticConic.Family
+
+/-!
+# The regular loci of the conic `xy = 25z²` over `ℤ[√-3]` and of its base
+
+Let `R = ℤ[√-3]` and let `f : Y ⟶ Spec R` be the conic `xy = 25z²`, as a morphism of algebraic
+spaces.  The base is regular exactly at the points other than `𝔭₂ = (2, 1 + √-3)`.  The algebraic
+space `Y` is regular at no point over `𝔭₂`, and it is not regular at some point over `(5)`.
+
+## Main definitions
+
+* `FourierMukai.Examples.ArithmeticConic.pointTwo`, `…pointFive`: the points `𝔭₂` and `(5)`.
+
+## Main results
+
+* `FourierMukai.Examples.ArithmeticConic.regularLocus_base`: the regular locus of the base.
+* `FourierMukai.Examples.ArithmeticConic.notMem_regularLocus_of_ptsMap_conic_eq_pointTwo`: the
+  points of `Y` over `𝔭₂`.
+* `FourierMukai.Examples.ArithmeticConic.pointFive_mem_image_compl_regularLocus`: the points of `Y`
+  over `(5)`.
+
+## References
+
+* [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*, Example 8.5.
+-/
+
+noncomputable section
+
+open AlgebraicGeometry AlgebraicGeometry.Space CategoryTheory
+open FourierMukai.AlgebraicSpace
+
+universe u
+
+namespace FourierMukai.Examples.ArithmeticConic
+
+variable {B : BigFppfSite.{u}} (hR : B.Contains (Spec (.of BaseRing.{u})))
+
+/-- The points of the conic, as an algebraic space, are the points of the scheme `Y`. -/
+def totalPointsEquiv : Pts (total hR) ≃ conicOverBase.{u} :=
+  pointsEquivScheme B _ hR (conicObject hR)
+
+/-- The point `𝔭₂ = (2, 1 + √-3)` of the base. -/
+def pointTwo : Pts (base hR) := (basePointsEquiv hR).symm ⟨basePrimeTwo, inferInstance⟩
+
+/-- The point `(5)` of the base. -/
+def pointFive : Pts (base hR) := (basePointsEquiv hR).symm ⟨Ideal.span {5}, inferInstance⟩
+
+/-- A point of the base is `𝔭₂` if and only if its prime ideal is. -/
+theorem eq_pointTwo_iff {p : Pts (base hR)} :
+    p = pointTwo hR ↔ (basePointsEquiv hR p).asIdeal = basePrimeTwo :=
+  (Equiv.eq_symm_apply _).trans PrimeSpectrum.ext_iff
+
+/-- A point of the base is `(5)` if and only if its prime ideal is. -/
+theorem eq_pointFive_iff {p : Pts (base hR)} :
+    p = pointFive hR ↔ (basePointsEquiv hR p).asIdeal = Ideal.span {5} :=
+  (Equiv.eq_symm_apply _).trans PrimeSpectrum.ext_iff
+
+/-- The map `|f|` on points is the map of topological spaces underlying the conic. -/
+theorem basePointsEquiv_ptsMap_conic (y : Pts (total hR)) :
+    basePointsEquiv hR (ptsMap (conic hR) y) = conicMap (totalPointsEquiv hR y) := by
+  obtain ⟨y, rfl⟩ := (totalPointsEquiv hR).symm.surjective y
+  rw [Equiv.apply_symm_apply, ← Equiv.eq_symm_apply]
+  exact (pointsEquivScheme_symm_map B _ hR (conicSiteHom hR) y).symm
+
+/-- The base is regular at a point if and only if the scheme `Spec R` is. -/
+theorem mem_regularLocus_base_iff (p : Pts (base hR)) :
+    p ∈ FourierMukai.AlgebraicSpace.regularLocus (base hR) ↔
+      basePointsEquiv hR p ∈ AlgebraicGeometry.regularLocus (Spec (.of BaseRing.{u})) :=
+  mem_regularLocus_yonedaSpace_iff (baseObject hR) p
+
+/-- The algebraic space `Y` is regular at a point if and only if the scheme `Y` is. -/
+theorem mem_regularLocus_total_iff (y : Pts (total hR)) :
+    y ∈ FourierMukai.AlgebraicSpace.regularLocus (total hR) ↔
+      totalPointsEquiv hR y ∈ AlgebraicGeometry.regularLocus conicOverBase.{u} :=
+  mem_regularLocus_yonedaSpace_iff (conicObject hR) y
+
+/-- **The regular locus of the base** is `|Spec R| ∖ {𝔭₂}`. -/
+theorem regularLocus_base : FourierMukai.AlgebraicSpace.regularLocus (base hR) =
+    {pointTwo hR}ᶜ := by
+  ext p
+  rw [mem_regularLocus_base_iff, mem_regularLocus_spec_iff, Set.mem_compl_singleton_iff, Ne, Ne,
+    eq_pointTwo_iff]
+
+/-- **`Y` is regular at no point over `𝔭₂`.** -/
+theorem notMem_regularLocus_of_ptsMap_conic_eq_pointTwo (y : Pts (total hR))
+    (hy : ptsMap (conic hR) y = pointTwo hR) :
+    y ∉ FourierMukai.AlgebraicSpace.regularLocus (total hR) := by
+  rw [mem_regularLocus_total_iff]
+  refine not_isRegularLocalRing_stalk_conic_over_primeTwo _ ?_
+  rwa [← basePointsEquiv_ptsMap_conic, ← eq_pointTwo_iff]
+
+/-- **Example 8.5** (`ex:arithmetic_conic_bundle`), the comparison with Corollary 8.2. `Y` is not
+regular at some point over `(5)`, that is, `(5) ∈ |f|(|Y| ∖ reg(Y))`.
+
+Source statement: "In particular, \Cref{cor:regular_total_spaces} does not detect $(5)$." -/
+@[paper Lan26g "ex:arithmetic_conic_bundle" "(not detected)"]
+theorem pointFive_mem_image_compl_regularLocus :
+    pointFive hR ∈ ptsMap (conic hR) '' (FourierMukai.AlgebraicSpace.regularLocus (total hR))ᶜ := by
+  obtain ⟨j, -, q, -, -, -, -, -, hv, -, -, -, hreg⟩ := exists_stalk_conic_over_five.{u}
+  refine ⟨(totalPointsEquiv hR).symm (j q), ?_, ?_⟩
+  · rwa [Set.mem_compl_iff, mem_regularLocus_total_iff, Equiv.apply_symm_apply]
+  · rwa [eq_pointFive_iff, basePointsEquiv_ptsMap_conic, Equiv.apply_symm_apply]
+
+/-- The points `𝔭₂` and `(5)` of the base are different. -/
+theorem pointFive_ne_pointTwo : pointFive hR ≠ pointTwo hR := by
+  intro h
+  have h5 : (5 : BaseRing.{u}) ∈ basePrimeTwo.{u} := by
+    rw [← (eq_pointTwo_iff hR).1 h, (eq_pointFive_iff hR).1 rfl]
+    exact Ideal.mem_span_singleton_self _
+  have h2 : (2 : BaseRing.{u}) ∈ basePrimeTwo.{u} :=
+    (Ideal.subset_span (Set.mem_insert _ _) : (2 : ℤ√(-3)) ∈ primeTwo)
+  refine (isMaximal_basePrimeTwo.{u}).ne_top ((Ideal.eq_top_iff_one _).2 ?_)
+  have h1 := basePrimeTwo.{u}.sub_mem h5 (basePrimeTwo.{u}.mul_mem_left 2 h2)
+  norm_num at h1
+  exact h1
+
+end FourierMukai.Examples.ArithmeticConic

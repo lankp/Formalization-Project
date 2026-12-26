@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.CohenMacaulay.Equidimensional
+import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.LocalRingDepth
 
 /-!
 # The solution of the second-tier comparator for [Lan26k]
@@ -17,7 +18,7 @@ namespace Lan26k
 section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-open IsLocalRing TopologicalSpace RelativeFM.Spaces.Statements RelativeFM.Spaces.Points
+open IsLocalRing TopologicalSpace
 open FourierMukai.AlgebraicSpace
 
 universe u
@@ -36,6 +37,24 @@ theorem lem_closed_points_charts (hX : IsDecentSpace B S hS X.1)
     {u : (BigFppfOver.toScheme B S hS).obj U} {x : Pts X} (hu : ChartPoint B S hS U a u x)
     (hx : IsClosedPt x) : IsClosed ({u} : Set ((BigFppfOver.toScheme B S hS).obj U)) :=
   isClosed_singleton_of_chartPoint hX ha hu hx
+
+/-- **Remark 2.3**, by
+`FourierMukai.AlgebraicSpace.isGreatest_dimensionAtPoint_yonedaSpace`. -/
+theorem rmk_equidimensional_schemes_dimension_at_a_point {k : Type u} [Field k]
+    (g : (BigFppfOver.toScheme B S hS).obj U ⟶ Spec (.of k)) [LocallyOfFiniteType g]
+    {u : (BigFppfOver.toScheme B S hS).obj U} {x : Pts (yonedaSpace B S hS U)}
+    (hu : ChartPoint B S hS U (𝟙 _) u x) :
+    IsGreatest {d | ∃ Z ∈ irreducibleComponents ((BigFppfOver.toScheme B S hS).obj U),
+      u ∈ Z ∧ topologicalKrullDim Z = d}
+      (dimensionAtPoint B S hS (yonedaSpace B S hS U).1 (yonedaSpace B S hS U).2 x) :=
+  isGreatest_dimensionAtPoint_yonedaSpace g hu
+
+/-- **Remark 2.3**, by
+`IsGenericPoint.eq_of_mem_irreducibleComponents`. -/
+theorem rmk_equidimensional_schemes_generic_points {T : Type*} [TopologicalSpace T] {x : T}
+    {Z W : Set T} (hx : IsGenericPoint x Z) (hZ : Z ∈ irreducibleComponents T)
+    (hW : W ∈ irreducibleComponents T) (hxW : x ∈ W) : W = Z :=
+  hx.eq_of_mem_irreducibleComponents hZ hW hxW
 
 /-- **Remark 2.3**, by
 `FourierMukai.AlgebraicSpace.isEquidimensional_yonedaSpace_iff`. -/
@@ -70,7 +89,7 @@ theorem lem_dimension_charts1_equality
   topologicalKrullDim_eq_dimension_of_surjective ha hs
 
 variable {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S}
-  {f : X ⟶ fieldSpace hS hk σ}
+  {f : X ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ}
 
 /-- **Lemma 2.4**, by
 `FourierMukai.AlgebraicSpace.isClosed_and_ringKrullDim_stalk_eq_dimensionAtPoint`. -/
@@ -101,6 +120,25 @@ theorem lem_dimension_charts3 (hX : IsDecentSpace B S hS X.1)
         topologicalKrullDim Z :=
   exists_isClosedPt_and_ringKrullDim_stalk_eq hX hf ha hZ hW hWZ
 
+/-- **Lemma 3.3**, by
+`AlgebraicGeometry.Space.depth_stalk_eq_and_ringKrullDim_stalk_eq`. -/
+theorem lem_local_depth_dimension
+    (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (ha : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) a)
+    {V : BigFppfOver B S hS} {b : yoneda.obj V ⟶ X.1}
+    (hb : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) b)
+    {x : Pts X} {u : (BigFppfOver.toScheme B S hS).obj U} (hu : ChartPoint B S hS U a u x)
+    {v : (BigFppfOver.toScheme B S hS).obj V} (hv : ChartPoint B S hS V b v x) :
+    Module.depth (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) (maximalIdeal _)
+        (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) =
+      Module.depth (((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk v) (maximalIdeal _)
+        (((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk v) ∧
+    ringKrullDim (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) =
+      ringKrullDim (((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk v) :=
+  depth_stalk_eq_and_ringKrullDim_stalk_eq X.2 hN ha hb hu hv
+
 /-- **Remark 6.2**, by
 `FourierMukai.AlgebraicSpace.isCohenMacaulayAt_iff_of_chartPoint`. -/
 theorem remark_6_2_first_sentence
@@ -108,7 +146,7 @@ theorem remark_6_2_first_sentence
     (ha : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) a)
     {u : (BigFppfOver.toScheme B S hS).obj U} {x : Pts X} (hu : ChartPoint B S hS U a u x) :
-    IsCohenMacaulayAt X x ↔ Module.IsMaximalCohenMacaulay
+    FourierMukai.AlgebraicSpace.IsCohenMacaulayAt X x ↔ Module.IsMaximalCohenMacaulay
       (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)
       (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) :=
   isCohenMacaulayAt_iff_of_chartPoint hN ha hu
@@ -117,7 +155,8 @@ theorem remark_6_2_first_sentence
 `FourierMukai.AlgebraicSpace.isCohenMacaulayAt_iff_hasPropertyAtPoint`. -/
 theorem remark_6_2_second_sentence
     (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
-    (x : Pts X) : IsCohenMacaulayAt X x ↔ HasPropertyAtPoint B S hS X.1 x fun Y ↦
+    (x : Pts X) : FourierMukai.AlgebraicSpace.IsCohenMacaulayAt X x ↔ HasPropertyAtPoint B S hS X.1
+      x fun Y ↦
       Module.IsMaximalCohenMacaulay (Y.scheme.presheaf.stalk Y.point)
         (Y.scheme.presheaf.stalk Y.point) :=
   isCohenMacaulayAt_iff_hasPropertyAtPoint hN x
@@ -125,21 +164,23 @@ theorem remark_6_2_second_sentence
 /-- **Lemma 6.3**, by
 `FourierMukai.AlgebraicSpace.isOpen_isCohenMacaulayAt`. -/
 theorem lem_cm_closed_points_openness (hf : IsLocallyOfFiniteType B S hS f.hom) :
-    IsOpen {x : Pts X | IsCohenMacaulayAt X x} :=
+    IsOpen {x : Pts X | FourierMukai.AlgebraicSpace.IsCohenMacaulayAt X x} :=
   isOpen_isCohenMacaulayAt hf
 
 /-- **Lemma 6.3**, by
 `FourierMukai.AlgebraicSpace.isCohenMacaulay_iff_forall_isClosedPt`. -/
 theorem lem_cm_closed_points_closed_points (hX : IsDecentSpace B S hS X.1)
     (hf : IsLocallyOfFiniteType B S hS f.hom) :
-    IsCohenMacaulay X ↔ ∀ x : Pts X, IsClosedPt x → IsCohenMacaulayAt X x :=
+    FourierMukai.AlgebraicSpace.IsCohenMacaulay X ↔ ∀ x : Pts X, IsClosedPt x →
+      FourierMukai.AlgebraicSpace.IsCohenMacaulayAt X x :=
   isCohenMacaulay_iff_forall_isClosedPt hX hf
 
 /-- **Lemma 6.4**, by
 `FourierMukai.AlgebraicSpace.isGreatest_localRingDepth_dimension`. -/
 theorem lem_max_closed_depth [Nonempty (Pts X)] (hX : IsDecentSpace B S hS X.1)
     (hXc : IsQuasiCompactSpace B S hS X.1) (hf : IsLocallyOfFiniteType B S hS f.hom) :
-    IsGreatest {d : WithBot ℕ∞ | ∃ x : Pts X, IsClosedPt x ∧ localRingDepth B S hS x = d}
+    IsGreatest {d : WithBot ℕ∞ | ∃ x : Pts X, IsClosedPt x ∧ AlgebraicGeometry.Space.localRingDepth
+      B S hS x = d}
       (dimension B S hS X.1 X.2) :=
   isGreatest_localRingDepth_dimension hX hXc hf
 
@@ -155,7 +196,7 @@ theorem lem_equidimensional_closed_points [Nonempty (Pts X)] (hX : IsDecentSpace
 `FourierMukai.AlgebraicSpace.isEquidimensional_of_isCohenMacaulay`. -/
 theorem lem_connected_cm_equidimensional [PreconnectedSpace (Pts X)]
     (hX : IsDecentSpace B S hS X.1) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hCM : IsCohenMacaulay X) : IsEquidimensional X :=
+    (hCM : FourierMukai.AlgebraicSpace.IsCohenMacaulay X) : IsEquidimensional X :=
   isEquidimensional_of_isCohenMacaulay hX hf hCM
 
 end

@@ -10,19 +10,21 @@ import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
 
 A contravariant pseudofunctor `L(-)^*` on a category `S` (values, composition and unit
 isomorphisms, associativity and the two unit laws), with adjunctions `Lf^* ⊣ Rf_*`, determines the
-data `RelativeFM.BaseChangeMates.PullPushData` of [GL26, §7.2]: the structure isomorphisms of
-`R(-)_*` are *defined* as the conjugates of those of `L(-)^*` (`R(f ≫ g)_* ≅ Rg_* Rf_*` is the
-conjugate of `L(f ≫ g)^* ≅ Lf^* Lg^*`, as in Stacks 0D6E), and the pseudofunctor axioms of `R(-)_*`
-are *proved* from those of `L(-)^*` by conjugation (Mathlib's `conjugateEquiv_comp`,
-`conjugateEquiv_whiskerLeft`, `conjugateEquiv_whiskerRight`, `conjugateEquiv_associator_hom`,
-`conjugateEquiv_leftUnitor_hom`, `conjugateEquiv_rightUnitor_hom`).  The conjugacy of the two
-pseudofunctors ([GL26, Lemma 2.13], `lem:spacey_Lipman_Hashimoto`; Lipman (3.6.2)) then holds by
-construction.  The file uses Mathlib alone.
+data `FourierMukai.CategoricalPreliminaries.PullPushData` of [GL26, §7.2]: the structure
+isomorphisms of `R(-)_*` are *defined* as the conjugates of those of `L(-)^*`
+(`R(f ≫ g)_* ≅ Rg_* Rf_*` is the conjugate of `L(f ≫ g)^* ≅ Lf^* Lg^*`, as in Stacks 0D6E), and the
+pseudofunctor axioms of `R(-)_*` are *proved* from those of `L(-)^*` by conjugation (Mathlib's
+`conjugateEquiv_comp`, `conjugateEquiv_whiskerLeft`, `conjugateEquiv_whiskerRight`,
+`conjugateEquiv_associator_hom`, `conjugateEquiv_leftUnitor_hom`, `conjugateEquiv_rightUnitor_hom`).
+The conjugacy of the two pseudofunctors ([GL26, Lemma 2.13], `lem:spacey_Lipman_Hashimoto`; Lipman
+(3.6.2)) then holds by construction.  The file uses Mathlib alone.
 
 ## Main definitions
 
 * `PullPseudofunctor.toPullPushData`: the `PullPushData S` of a pullback pseudofunctor with
   adjunctions `PullPseudofunctor S` (defined in `CategoricalPreliminaries/Defs.lean`).
+* `PullPseudofunctor.toPullPushDataOfPushComp`: the same with given composition isomorphisms of
+  `R(-)_*`.
 
 ## Main results
 
@@ -37,7 +39,7 @@ construction.  The file uses Mathlib alone.
 
 noncomputable section
 
-namespace RelativeFM.BaseChangeMates
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory CategoryTheory.Functor
 
@@ -180,6 +182,34 @@ lemma toPullPushData_pullComp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
 lemma toPullPushData_pushComp {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z) :
     P.toPullPushData.pushComp f g = P.pushComp f g := rfl
 
+/-- An isomorphism conjugate to `L(f ≫ g)^* ≅ Lf^* Lg^*` is `pushComp f g`. -/
+theorem eq_pushComp {X Y Z : S} {f : X ⟶ Y} {g : Y ⟶ Z}
+    {c : P.push (f ≫ g) ≅ P.push f ⋙ P.push g}
+    (h : conjugateEquiv ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g)) (P.pullComp f g).hom = c.inv) :
+    c = P.pushComp f g :=
+  Iso.ext_inv h.symm
+
+/-- The `PullPushData` of `P` with given isomorphisms `c f g : R(f ≫ g)_* ≅ Rg_* Rf_*` that are
+associative and conjugate to `L(f ≫ g)^* ≅ Lf^* Lg^*`.  An abbreviation, so that its fields
+reduce to those of `P`. -/
+abbrev toPullPushDataOfPushComp
+    (c : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), P.push (f ≫ g) ≅ P.push f ⋙ P.push g)
+    (hassoc : ∀ {W X Y Z : S} (a : W ⟶ X) (b : X ⟶ Y) (d : Y ⟶ Z),
+      (c (a ≫ b) d).hom ≫ whiskerRight (c a b).hom (P.push d) ≫
+          (Functor.associator (P.push a) (P.push b) (P.push d)).hom =
+        eqToHom (by rw [Category.assoc]) ≫ (c a (b ≫ d)).hom ≫
+          whiskerLeft (P.push a) (c b d).hom)
+    (hconj : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z),
+      conjugateEquiv ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g)) (P.pullComp f g).hom =
+        (c f g).inv) :
+    PullPushData.{v, u, v₁, u₁} S :=
+  { P.toPullPushData with
+    pushComp := c
+    push_assoc := hassoc
+    push_id_comp := fun f ↦ by rw [P.eq_pushComp (hconj _ f)]; exact P.push_id_comp f
+    push_comp_id := fun f ↦ by rw [P.eq_pushComp (hconj f _)]; exact P.push_comp_id f
+    conj_comp := hconj }
+
 end PullPseudofunctor
 
-end RelativeFM.BaseChangeMates
+end FourierMukai.CategoricalPreliminaries

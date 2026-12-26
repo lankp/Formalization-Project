@@ -40,7 +40,7 @@ namespace Lan26k
 section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-open IsLocalRing TopologicalSpace RelativeFM.Spaces.Statements RelativeFM.Spaces.Points
+open IsLocalRing TopologicalSpace
 open FourierMukai.AlgebraicSpace
 
 universe u
@@ -65,17 +65,45 @@ theorem lem_closed_points_charts (hX : IsDecentSpace B S hS X.1)
     (hx : IsClosedPt x) : IsClosed ({u} : Set ((BigFppfOver.toScheme B S hS).obj U)) := by
   sorry
 
-/-- **Remark 2.3** (`rmk:equidimensional_schemes`), schemes.
+/-- **Remark 2.3** (`rmk:equidimensional_schemes`), the dimension at a point: for a scheme `U`
+locally of finite type over a field and a point `u` of `U`, the dimension of the algebraic space `U`
+at `u` is the maximum of the Krull dimensions of the irreducible components of `U` that contain `u`.
 
 Source statement: "Let $X$ be a scheme locally of finite type over a field $k$. For every
 $x \in X$, $\dim_x(X)$ is the maximum of the Krull dimensions of the irreducible components of $X$
-containing $x$ [Stacks, Tag 0A21]. [...] Hence, $X$ is equidimensional in the sense of
-Definition 2.2 if, and only if, all irreducible components of $X$ have the same Krull dimension."
+containing $x$ [Stacks, Tag 0A21]."
 
-The first assertion is AxiomMath's
-`AlgebraicGeometry.exists_mem_irreducibleComponents_topologicalKrullDim_eq_topologicalKrullDimAt`,
-with `AlgebraicGeometry.topologicalKrullDimAt_eq_iSup_irreducibleComponents`.  That all irreducible
-components have the same dimension is AxiomMath's `TopologicalSpace.Equidimensional`. -/
+The point of the algebraic space given by `u` is the point `x` that lies below `u` in the chart
+`𝟙 : U ⟶ U`. -/
+theorem rmk_equidimensional_schemes_dimension_at_a_point {k : Type u} [Field k]
+    (g : (BigFppfOver.toScheme B S hS).obj U ⟶ Spec (.of k)) [LocallyOfFiniteType g]
+    {u : (BigFppfOver.toScheme B S hS).obj U} {x : Pts (yonedaSpace B S hS U)}
+    (hu : ChartPoint B S hS U (𝟙 _) u x) :
+    IsGreatest {d | ∃ Z ∈ irreducibleComponents ((BigFppfOver.toScheme B S hS).obj U),
+      u ∈ Z ∧ topologicalKrullDim Z = d}
+      (dimensionAtPoint B S hS (yonedaSpace B S hS U).1 (yonedaSpace B S hS U).2 x) := by
+  sorry
+
+/-- **Remark 2.3** (`rmk:equidimensional_schemes`), generic points: the generic point of an
+irreducible component lies in no other irreducible component.
+
+Source statement: "Let $X$ be a scheme locally of finite type over a field $k$. [...] Note that the
+generic point of an irreducible component lies in no other irreducible component."
+
+It holds for every topological space. -/
+theorem rmk_equidimensional_schemes_generic_points {T : Type*} [TopologicalSpace T] {x : T}
+    {Z W : Set T} (hx : IsGenericPoint x Z) (hZ : Z ∈ irreducibleComponents T)
+    (hW : W ∈ irreducibleComponents T) (hxW : x ∈ W) : W = Z := by
+  sorry
+
+/-- **Remark 2.3** (`rmk:equidimensional_schemes`), schemes.
+
+Source statement: "Let $X$ be a scheme locally of finite type over a field $k$. [...] Hence, $X$ is
+equidimensional in the sense of Definition 2.2 if, and only if, all irreducible components of $X$
+have the same Krull dimension."
+
+That all irreducible components have the same dimension is AxiomMath's
+`TopologicalSpace.Equidimensional`. -/
 theorem rmk_equidimensional_schemes_schemes {k : Type u} [Field k]
     (g : (BigFppfOver.toScheme B S hS).obj U ⟶ Spec (.of k)) [LocallyOfFiniteType g] :
     IsEquidimensional (yonedaSpace B S hS U) ↔
@@ -121,7 +149,7 @@ theorem lem_dimension_charts1_equality
   sorry
 
 variable {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S}
-  {f : X ⟶ fieldSpace hS hk σ}
+  {f : X ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ}
 
 /-- **Lemma 2.4** (`lem:dimension_charts`), (2).
 
@@ -166,6 +194,30 @@ theorem lem_dimension_charts3 (hX : IsDecentSpace B S hS X.1)
         topologicalKrullDim Z := by
   sorry
 
+/-- **Lemma 3.3** (`lem:local-depth-dimension`): the depth and the dimension of the local rings on
+étale charts.
+
+Source statement: "Let $X$ be a locally Noetherian algebraic space.  Choose $x\in|X|$.  If
+$a\colon U\to X$ is an étale morphism from a scheme and $u\in U$ maps to $x$, then
+$\operatorname{depth}(\mathcal{O}_{U,u})$ and $\dim(\mathcal{O}_{U,u})$ are independent of the pair
+$(U,u)$." -/
+theorem lem_local_depth_dimension
+    (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (ha : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) a)
+    {V : BigFppfOver B S hS} {b : yoneda.obj V ⟶ X.1}
+    (hb : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) b)
+    {x : Pts X} {u : (BigFppfOver.toScheme B S hS).obj U} (hu : ChartPoint B S hS U a u x)
+    {v : (BigFppfOver.toScheme B S hS).obj V} (hv : ChartPoint B S hS V b v x) :
+    Module.depth (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) (maximalIdeal _)
+        (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) =
+      Module.depth (((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk v) (maximalIdeal _)
+        (((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk v) ∧
+    ringKrullDim (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) =
+      ringKrullDim (((BigFppfOver.toScheme B S hS).obj V).presheaf.stalk v) := by
+  sorry
+
 /-- **Remark 6.2** (no label), first sentence.
 
 Source statement: "By Lemma 3.3, $X$ is Cohen–Macaulay at $x$ if, and only if, $\mathcal{O}_{U,u}$
@@ -177,7 +229,7 @@ theorem remark_6_2_first_sentence
     (ha : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) a)
     {u : (BigFppfOver.toScheme B S hS).obj U} {x : Pts X} (hu : ChartPoint B S hS U a u x) :
-    IsCohenMacaulayAt X x ↔ Module.IsMaximalCohenMacaulay
+    FourierMukai.AlgebraicSpace.IsCohenMacaulayAt X x ↔ Module.IsMaximalCohenMacaulay
       (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u)
       (((BigFppfOver.toScheme B S hS).obj U).presheaf.stalk u) := by
   sorry
@@ -191,7 +243,8 @@ The notion of Tag 04RC is AxiomMath's `AlgebraicGeometry.Space.HasPropertyAtPoin
 of a germ of schemes that its local ring is Cohen–Macaulay. -/
 theorem remark_6_2_second_sentence
     (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
-    (x : Pts X) : IsCohenMacaulayAt X x ↔ HasPropertyAtPoint B S hS X.1 x fun Y ↦
+    (x : Pts X) : FourierMukai.AlgebraicSpace.IsCohenMacaulayAt X x ↔ HasPropertyAtPoint B S hS X.1
+      x fun Y ↦
       Module.IsMaximalCohenMacaulay (Y.scheme.presheaf.stalk Y.point)
         (Y.scheme.presheaf.stalk Y.point) := by
   sorry
@@ -203,7 +256,7 @@ the set of points at which $X$ is Cohen–Macaulay is open in $|X|$."
 
 It holds for $X$ locally of finite type over $k$. -/
 theorem lem_cm_closed_points_openness (hf : IsLocallyOfFiniteType B S hS f.hom) :
-    IsOpen {x : Pts X | IsCohenMacaulayAt X x} := by
+    IsOpen {x : Pts X | FourierMukai.AlgebraicSpace.IsCohenMacaulayAt X x} := by
   sorry
 
 /-- **Lemma 6.3** (`lem:cm_closed_points`), closed points.
@@ -215,7 +268,8 @@ $|X|$."
 It holds for $X$ decent and locally of finite type over $k$. -/
 theorem lem_cm_closed_points_closed_points (hX : IsDecentSpace B S hS X.1)
     (hf : IsLocallyOfFiniteType B S hS f.hom) :
-    IsCohenMacaulay X ↔ ∀ x : Pts X, IsClosedPt x → IsCohenMacaulayAt X x := by
+    FourierMukai.AlgebraicSpace.IsCohenMacaulay X ↔ ∀ x : Pts X, IsClosedPt x →
+      FourierMukai.AlgebraicSpace.IsCohenMacaulayAt X x := by
   sorry
 
 /-- **Lemma 6.4** (`lem:max_closed_depth`): the dimension and the depths at closed points.
@@ -227,7 +281,8 @@ It holds for $X$ decent, quasi-compact and locally of finite type over $k$.  Tha
 attained is part of `IsGreatest`. -/
 theorem lem_max_closed_depth [Nonempty (Pts X)] (hX : IsDecentSpace B S hS X.1)
     (hXc : IsQuasiCompactSpace B S hS X.1) (hf : IsLocallyOfFiniteType B S hS f.hom) :
-    IsGreatest {d : WithBot ℕ∞ | ∃ x : Pts X, IsClosedPt x ∧ localRingDepth B S hS x = d}
+    IsGreatest {d : WithBot ℕ∞ | ∃ x : Pts X, IsClosedPt x ∧ AlgebraicGeometry.Space.localRingDepth
+      B S hS x = d}
       (dimension B S hS X.1 X.2) := by
   sorry
 
@@ -252,7 +307,7 @@ $|X|$ is connected and $X$ is Cohen–Macaulay, then $X$ is equidimensional."
 It holds for $X$ decent and locally of finite type over $k$, and for the empty space. -/
 theorem lem_connected_cm_equidimensional [PreconnectedSpace (Pts X)]
     (hX : IsDecentSpace B S hS X.1) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hCM : IsCohenMacaulay X) : IsEquidimensional X := by
+    (hCM : FourierMukai.AlgebraicSpace.IsCohenMacaulay X) : IsEquidimensional X := by
   sorry
 
 end

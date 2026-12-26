@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Perfectness.Locus.Affine
 import FourierMukai.Tags.Attribute
@@ -32,9 +33,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.PointsTopology
 /-!
 # The perfect locus of a pseudo-coherent object of an algebraic space
 
-Neeman, *An improvement on the base-change theorem and the functor f^!*, arXiv:1406.7599,
-Lemma 5.14, for algebraic spaces, in the form used for Lemma 5.20 (i) (GL26 `lem:neeman188`,
-second part, case (1)).
+[Nee23, Lemma 5.14], for algebraic spaces, in the form used for Lemma 5.20 (i) (GL26
+`lem:neeman188`, second part, case (1)).
 
 For `C ∈ D(𝒪_Z)` on an algebraic space `Z`, the **perfect locus** `perfectLocus C ⊂ |Z|` is
 the set of points lying in the image of an étale morphism `e : h_T ⟶ Z` from an object of the
@@ -55,6 +55,8 @@ site with `Le^*C` perfect.
   quasi-coherent, pseudo-coherent and bounded below, then every morphism `v : Y ⟶ Z` of algebraic
   spaces with `Lv^*C` perfect maps `|Y|` into the perfect locus;
 * `exists_lift_perfectLocusι`: such a `v` factors through `V ⟶ Z`;
+* `exists_isQuasiCompactSpace_lift_isPerfect_of_range_subset`: a morphism from a quasi-compact space
+  into the perfect locus factors through a quasi-compact open subspace on which `C` is perfect;
 * `exists_isQuasiCompactSpace_lift_isPerfect`: for `Y` quasi-compact, `v` factors through a
   quasi-compact open subspace `j : V ⟶ Z` with `Lj^*C` perfect.
 
@@ -75,20 +77,20 @@ the prime of `Γ(W)` at the chosen point there is a basic open `D(t) ⊂ U` thro
 
 **The statement and [N, Lemma 5.14].**  The locus is defined by étale neighbourhoods on which `C` is
 perfect, the form used for Lemma 5.20 (i); in [N] it is the union of the sets `V_n` of points
-admitting a flat neighbourhood on which `C` has Tor amplitude in `[-n, ∞)`, and the equivalence of
-the two is not proved here.  `C` is bounded below (`C ∈ D^{≥ c}`, used by Stacks 0BYP) and `v` is
-arbitrary (the ring-level argument, `exists_away_isPerfect_of_isPerfect_baseChange`, uses only that
-a field extension is faithfully flat); in [N], `C ∈ D^b_qc` and `v` is flat.  `Z` is locally
-Noetherian, which gives Stacks 066E on the affine charts.
+admitting a flat neighbourhood on which `C` has Tor amplitude in `[-n, ∞)`, and the two agree by
+`isOpen_and_iUnion_torAmplitudeLocus` (`TorAmplitudeSpace.lean`).  Here `C` is bounded below
+(`C ∈ D^{≥ c}`, used by Stacks 0BYP), `Z` is locally Noetherian, which gives Stacks 066E on the
+affine charts, and `v` is arbitrary: the ring-level argument,
+`exists_away_isPerfect_of_isPerfect_baseChange`, uses only that a field extension is faithfully
+flat.
 
 Boundedness: `C ∈ D^{≥ c}` is a hypothesis; the pullback along the étale chart `s` stays in
-`D^{≥ c}` (étale pullback is exact on homology); no
-boundedness is claimed for the pullback along `v`, which is assumed perfect.
+`D^{≥ c}` (étale pullback is exact on homology); no boundedness is claimed for the pullback along
+`v`, which is assumed perfect.
 
 ## References
 
-* [N] A. Neeman, *An improvement on the base-change theorem and the functor f^!*,
-  arXiv:1406.7599, Lemma 5.14.
+* [Nee23, Lemma 5.14].
 * GL26, Lemma 5.20 (`lem:neeman188`).
 * Stacks Project, tags 03BZ, 03FX, 03H4, 03IR, 066E, 08H5, 0BYP.
 
@@ -101,7 +103,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.SpacesVerified.PerfectLocus
+namespace FourierMukai.Perfectness
 
 universe u
 
@@ -134,9 +136,9 @@ section Locus
 variable {Z : AlgebraicSpaces B S hS}
   (C : DerivedCategory (AlgebraicGeometry.Space.Modules.{u, u} B S hS Z.1 Z.2))
 
-/-- **The perfect locus** of `C ∈ D(𝒪_Z)` (Neeman, arXiv:1406.7599, Lemma 5.14, rendered by
-étale neighbourhoods): the points of `Z` in the image of an étale morphism `e : h_T ⟶ Z` from an
-object of the site along which `C` pulls back to a perfect object. -/
+/-- **The perfect locus** of `C ∈ D(𝒪_Z)` ([Nee23, Lemma 5.14], rendered by étale neighbourhoods):
+the points of `Z` in the image of an étale morphism `e : h_T ⟶ Z` from an object of the site along
+which `C` pulls back to a perfect object. -/
 def perfectLocus :
     Set (points B S hS Z.1) :=
   {z | ∃ (T : BigFppfOver B S hS) (e : yoneda.obj T ⟶ Z.1),
@@ -148,8 +150,8 @@ def perfectLocus :
         (ObjectProperty.homMk e : (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ :
           AlgebraicSpaces B S hS) ⟶ Z)).obj C)}
 
-/-- **The perfect locus is open** (Neeman, arXiv:1406.7599, Lemma 5.14): it is a union of images
-of étale morphisms, which are open (Stacks 03IR). -/
+/-- **The perfect locus is open** ([Nee23, Lemma 5.14]): it is a union of images of étale morphisms,
+which are open (Stacks 03IR). -/
 theorem isOpen_perfectLocus :
     IsOpen (perfectLocus C) := by
   refine isOpen_iff_forall_mem_open.2 fun z hz => ?_
@@ -224,10 +226,10 @@ theorem isPerfect_pull_perfectLocusι :
       ((smallEtaleDerivedModulePullbackCompIso B S hS (f i) (perfectLocusι C)).app C).symm ≪≫
       (smallEtaleDerivedModulePullbackIsoEtale B S hS (f i) (hf i)).app _
 
-/-- **Neeman, arXiv:1406.7599, Lemma 5.14** (for algebraic spaces, in the form used for
-Lemma 5.20 (i)): let `Z` be a locally Noetherian algebraic space and `C ∈ D_qc(Z)`
-pseudo-coherent with `Hⁱ(C) = 0` for `i < c`.  If `v : Y ⟶ Z` is a morphism of algebraic spaces
-with `Lv^*C` perfect, then `v` maps `|Y|` into the perfect locus of `C`.
+/-- **[Nee23, Lemma 5.14]** (for algebraic spaces, in the form used for Lemma 5.20 (i)): let `Z` be
+a locally Noetherian algebraic space and `C ∈ D_qc(Z)` pseudo-coherent with `Hⁱ(C) = 0` for `i < c`.
+If `v : Y ⟶ Z` is a morphism of algebraic spaces with `Lv^*C` perfect, then `v` maps `|Y|` into the
+perfect locus of `C`.
 
 The locus is defined by étale neighbourhoods, and `C` need only be bounded below and `v` need not be
 flat (module docstring, "The statement and [N, Lemma 5.14]"). -/
@@ -318,11 +320,9 @@ theorem range_pointsMap_subset_perfectLocus (hZ : B.Contains (⊤_ Scheme.{u}))
     exact (smallEtaleDerivedModulePullbackCompIso B S hS _ sS).app C ≪≫
       (smallEtaleDerivedModulePullbackCongr B S hS (ObjectProperty.hom_ext _ rfl)).app C
 
-/-- **A morphism along which `C` becomes perfect factors through the perfect locus** (Neeman,
-arXiv:1406.7599, Lemma 5.14, with Stacks 03BZ): under the hypotheses of
-`range_pointsMap_subset_perfectLocus`, `v` factors through the open immersion
-`perfectLocusι C`. -/
-@[paper Nee23 "5.14" "algebraic spaces, the perfect locus by étale neighbourhoods"]
+/-- **A morphism along which `C` becomes perfect factors through the perfect locus** ([Nee23, Lemma
+5.14], with Stacks 03BZ): under the hypotheses of `range_pointsMap_subset_perfectLocus`, `v` factors
+through the open immersion `perfectLocusι C`. -/
 theorem exists_lift_perfectLocusι (hZ : B.Contains (⊤_ Scheme.{u}))
     (hZN : HasEtaleLocalProperty B S hS Z.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (hCq : QcohDerived B S hS Z C)
@@ -386,23 +386,18 @@ theorem exists_isCompact_isOpen_subset_perfectLocus {Y : AlgebraicSpaces B S hS}
   exact ⟨_, isOpen_biUnion fun y _ => hUo _ _, t.isCompact_biUnion fun y _ => hUc _ _,
     Set.iUnion₂_subset fun y _ => hUsub _ _, ht⟩
 
-/-- **A quasi-compact open subspace on which `C` is perfect, through which `v` factors** (Neeman,
-arXiv:1406.7599, Lemma 5.14, in the form used for Lemma 5.20 (i)): under the hypotheses of
-`range_pointsMap_subset_perfectLocus`, with `Y` quasi-compact, `v` factors through a
-quasi-compact open subspace `j : V ⟶ Z` with `Lj^*C` perfect. -/
-theorem exists_isQuasiCompactSpace_lift_isPerfect (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hZN : HasEtaleLocalProperty B S hS Z.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hCq : QcohDerived B S hS Z C)
-    (hCpc : (smallEtaleRingedSite B S hS Z.1 Z.2).IsPseudoCoherent C) (c : ℤ) (hCc : C.IsGE c)
-    {Y : AlgebraicSpaces B S hS} (v : Y ⟶ Z) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hv : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect
-      ((smallEtaleDerivedModulePullback B S hS v).obj C)) :
+/-- **A quasi-compact open subspace on which `C` is perfect**: if `v : Y ⟶ Z` maps the points of a
+quasi-compact `Y` into the perfect locus of `C`, then `v` factors through a quasi-compact open
+subspace `j : V ⟶ Z` with `Lj^*C` perfect. -/
+theorem exists_isQuasiCompactSpace_lift_isPerfect_of_range_subset {Y : AlgebraicSpaces B S hS}
+    (v : Y ⟶ Z) (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hv : Set.range (pointsMap B S hS Y.1 v.hom) ⊆ perfectLocus C) :
     ∃ (V : AlgebraicSpaces B S hS) (j : V ⟶ Z) (v' : Y ⟶ V), IsOpenImmersion B S hS j.hom ∧
       IsQuasiCompactSpace B S hS V.1 ∧ v' ≫ j = v ∧
       (smallEtaleRingedSite B S hS V.1 V.2).IsPerfect
         ((smallEtaleDerivedModulePullback B S hS j).obj C) := by
-  obtain ⟨T, hTo, hTc, hTsub, hvT⟩ := exists_isCompact_isOpen_subset_perfectLocus C v hYqc
-    (range_pointsMap_subset_perfectLocus C hZ hZN hCq hCpc c hCc v hv)
+  obtain ⟨T, hTo, hTc, hTsub, hvT⟩ :=
+    exists_isCompact_isOpen_subset_perfectLocus C v hYqc hv
   have hT := isOpenSubspace_openSubspaceOfPoints B S hS Z.2 T hTo
   let V : AlgebraicSpaces B S hS := ⟨(openSubspaceOfPoints B S hS Z.1 T).toFunctor, hT.1⟩
   let j : V ⟶ Z := ObjectProperty.homMk (openSubspaceOfPoints B S hS Z.1 T).ι
@@ -420,33 +415,32 @@ theorem exists_isQuasiCompactSpace_lift_isPerfect (hZ : B.Contains (⊤_ Scheme.
     ((smallEtaleDerivedModulePullbackCompIso B S hS k (perfectLocusι C)).app C ≪≫
       (smallEtaleDerivedModulePullbackCongr B S hS hk).app C)
 
-open ZeroObject in
-/-- **Non-vacuity** of the hypotheses of `range_pointsMap_subset_perfectLocus` and
-`exists_lift_perfectLocusι`: the zero object of `D(𝒪_Z)` is quasi-coherent, pseudo-coherent and
-in `D^{≥ 0}`, and its pullback along every morphism `v : Y ⟶ Z` is perfect. -/
-theorem range_pointsMap_subset_perfectLocus_nonVacuity {Y : AlgebraicSpaces B S hS}
-    (v : Y ⟶ Z) :
-    QcohDerived B S hS Z 0 ∧ (smallEtaleRingedSite B S hS Z.1 Z.2).IsPseudoCoherent 0 ∧
-      (0 : DerivedCategory (AlgebraicGeometry.Space.Modules.{u, u} B S hS Z.1 Z.2)).IsGE 0 ∧
-      (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect
-        ((smallEtaleDerivedModulePullback B S hS v).obj 0) :=
-  ⟨fun n => SheafOfModules.IsQuasicoherentOnSite.of_isZero
-      ((DerivedCategory.homologyFunctor _ n).map_isZero (isZero_zero _)),
-    RingedSite.isPseudoCoherent_of_isZero_general _ _ (isZero_zero _),
-    (DerivedCategory.isGE_iff _ 0).2 fun i _ =>
-      (DerivedCategory.homologyFunctor _ i).map_isZero (isZero_zero _),
-    isPerfect_of_isZero B S hS ((smallEtaleDerivedModulePullback B S hS v).map_isZero
-      (isZero_zero _))⟩
+/-- **A quasi-compact open subspace on which `C` is perfect, through which `v` factors** ([Nee23,
+Lemma 5.14], in the form used for Lemma 5.20 (i)): under the hypotheses of
+`range_pointsMap_subset_perfectLocus`, with `Y` quasi-compact, `v` factors through a quasi-compact
+open subspace `j : V ⟶ Z` with `Lj^*C` perfect. -/
+theorem exists_isQuasiCompactSpace_lift_isPerfect (hZ : B.Contains (⊤_ Scheme.{u}))
+    (hZN : HasEtaleLocalProperty B S hS Z.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hCq : QcohDerived B S hS Z C)
+    (hCpc : (smallEtaleRingedSite B S hS Z.1 Z.2).IsPseudoCoherent C) (c : ℤ) (hCc : C.IsGE c)
+    {Y : AlgebraicSpaces B S hS} (v : Y ⟶ Z) (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hv : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect
+      ((smallEtaleDerivedModulePullback B S hS v).obj C)) :
+    ∃ (V : AlgebraicSpaces B S hS) (j : V ⟶ Z) (v' : Y ⟶ V), IsOpenImmersion B S hS j.hom ∧
+      IsQuasiCompactSpace B S hS V.1 ∧ v' ≫ j = v ∧
+      (smallEtaleRingedSite B S hS V.1 V.2).IsPerfect
+        ((smallEtaleDerivedModulePullback B S hS j).obj C) :=
+  exists_isQuasiCompactSpace_lift_isPerfect_of_range_subset C v hYqc
+    (range_pointsMap_subset_perfectLocus C hZ hZN hCq hCpc c hCc v hv)
 
 end Locus
 
-end RelativeFM.SpacesVerified.PerfectLocus
+end FourierMukai.Perfectness
 
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.mem_basicOpen_of_notMem_comap_primeIdealOf
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.isOpen_perfectLocus
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.isPerfect_pull_perfectLocusι
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.range_pointsMap_subset_perfectLocus
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.exists_lift_perfectLocusι
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.range_pointsMap_subset_perfectLocus_nonVacuity
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.exists_isCompact_isOpen_subset_perfectLocus
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.exists_isQuasiCompactSpace_lift_isPerfect
+#print axioms FourierMukai.Perfectness.mem_basicOpen_of_notMem_comap_primeIdealOf
+#print axioms FourierMukai.Perfectness.isOpen_perfectLocus
+#print axioms FourierMukai.Perfectness.isPerfect_pull_perfectLocusι
+#print axioms FourierMukai.Perfectness.range_pointsMap_subset_perfectLocus
+#print axioms FourierMukai.Perfectness.exists_lift_perfectLocusι
+#print axioms FourierMukai.Perfectness.exists_isCompact_isOpen_subset_perfectLocus
+#print axioms FourierMukai.Perfectness.exists_isQuasiCompactSpace_lift_isPerfect

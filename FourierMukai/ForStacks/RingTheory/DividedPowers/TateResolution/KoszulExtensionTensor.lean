@@ -28,8 +28,8 @@ complex of free ones.
 In the namespace `DividedPowers.TateResolution.StrictCommDGAlgebra`:
 
 * `koszulAlgebraHom`: the map $A \to B\langle y_1, \dots, y_r\rangle$.
-* `koszulExtensionOfTensor`, `koszulExtensionOfTensor'`: the isomorphisms $b \otimes a \mapsto b a$
-  and $a \otimes b \mapsto a b$ from $B \otimes_Q A$ and $A \otimes_Q B$ to
+* `koszulExtensionOfTensor`, `koszulExtensionOfExteriorTensor`: the isomorphisms $b \otimes a
+  \mapsto b a$ and $a \otimes b \mapsto a b$ from $B \otimes_Q A$ and $A \otimes_Q B$ to
   $B\langle y_1, \dots, y_r\rangle$.
 
 ## Main results
@@ -237,7 +237,7 @@ noncomputable def koszulExtensionOfTensor :
 
 /-- The map $Q\langle y_1, \dots, y_r\rangle \otimes_Q B \to B\langle y_1, \dots, y_r\rangle$,
 $a \otimes b \mapsto a b$. -/
-noncomputable def koszulExtensionOfTensor' :
+noncomputable def koszulExtensionOfExteriorTensor :
     ExteriorAlgebra Q (Fin r → Q) ⊗[Q] B.carrier →ₗ[Q] (B.koszulExtension r f).carrier :=
   LinearMap.mul' Q _ ∘ₗ TensorProduct.map (B.koszulAlgebraHom r f).toLinearMap
     (B.koszulExtensionInclusion r f).toLinearMap
@@ -250,7 +250,7 @@ theorem koszulExtensionOfTensor_tmul (b : B.carrier) (a : ExteriorAlgebra Q (Fin
   rfl
 
 theorem koszulExtensionOfTensor'_tmul (a : ExteriorAlgebra Q (Fin r → Q)) (b : B.carrier) :
-    B.koszulExtensionOfTensor' r f (a ⊗ₜ b) =
+    B.koszulExtensionOfExteriorTensor r f (a ⊗ₜ b) =
       B.koszulAlgebraHom r f a * B.koszulExtensionInclusion r f b :=
   rfl
 
@@ -278,12 +278,13 @@ theorem coefficients_koszulExtensionOfTensor (f : Fin (r + 1) → Q)
     exact (congrArg (coefficients _ 1) h).trans (coefficients_inclusion_add_mul_generator _ _ _)
 
 /-- The product $(a + a'y_{r+1})b$ in coordinates. -/
-theorem coefficients_koszulExtensionOfTensor' (f : Fin (r + 1) → Q)
+theorem coefficients_koszulExtensionOfExteriorTensor (f : Fin (r + 1) → Q)
     (t : (ExteriorAlgebra Q (Fin r → Q) × ExteriorAlgebra Q (Fin r → Q)) ⊗[Q] B.carrier) :
     coefficients (B.koszulExtension r (Fin.init f)).grade 1
-        (B.koszulExtensionOfTensor' (r + 1) f ((exteriorSnocEquiv Q r).rTensor B.carrier t)) =
-      (B.koszulExtensionOfTensor' r (Fin.init f)).prodMap
-        (B.koszulExtensionOfTensor' r (Fin.init f) ∘ₗ (gradeSign B.grade).lTensor _)
+        (B.koszulExtensionOfExteriorTensor (r + 1) f ((exteriorSnocEquiv Q r).rTensor B.carrier t))
+          =
+      (B.koszulExtensionOfExteriorTensor r (Fin.init f)).prodMap
+        (B.koszulExtensionOfExteriorTensor r (Fin.init f) ∘ₗ (gradeSign B.grade).lTensor _)
         (TensorProduct.prodLeft Q Q _ _ B.carrier t) := by
   induction t using TensorProduct.inductionOn with
   | add t t' ht ht' =>
@@ -344,11 +345,11 @@ theorem koszulExtensionOfTensor_bijective :
 /-- The map $Q\langle y_1, \dots, y_r\rangle \otimes_Q B \to B\langle y_1, \dots, y_r\rangle$ is
 bijective. -/
 theorem koszulExtensionOfTensor'_bijective :
-    Function.Bijective (B.koszulExtensionOfTensor' r f) := by
+    Function.Bijective (B.koszulExtensionOfExteriorTensor r f) := by
   induction r with
   | zero =>
     have h (b : B.carrier) (q : Q) :
-        B.koszulExtensionOfTensor' 0 f (algebraMap Q _ q ⊗ₜ b) = q • b := by
+        B.koszulExtensionOfExteriorTensor 0 f (algebraMap Q _ q ⊗ₜ b) = q • b := by
       rw [koszulExtensionOfTensor'_tmul, AlgHom.commutes, ← Algebra.smul_def]
       rfl
     refine Function.bijective_iff_has_inverse.2 ⟨fun b ↦ 1 ⊗ₜ b, fun t ↦ ?_, fun b ↦ ?_⟩
@@ -360,7 +361,8 @@ theorem koszulExtensionOfTensor'_bijective :
         obtain ⟨q, rfl⟩ := ExteriorAlgebra.algebraMap_surjective_of_subsingleton a
         dsimp only
         rw [h, ← TensorProduct.smul_tmul, ← Algebra.algebraMap_eq_smul_one]
-    · exact (congrArg (fun a ↦ B.koszulExtensionOfTensor' 0 f (a ⊗ₜ b)) (map_one _).symm).trans
+    · exact (congrArg (fun a ↦ B.koszulExtensionOfExteriorTensor 0 f (a ⊗ₜ b))
+      (map_one _).symm).trans
         ((h b 1).trans (one_smul Q (show B.carrier from b)))
   | succ r ih =>
     have hγ : Function.Involutive (gradeSign B.grade) := fun b ↦ by
@@ -377,7 +379,7 @@ theorem koszulExtensionOfTensor'_bijective :
       ((exteriorSnocEquiv Q r).rTensor B.carrier).bijective).1
       ((Function.Bijective.of_comp_iff' (coefficients _ 1).bijective _).1 ?_)
     exact (congrArg Function.Bijective
-      (funext fun t ↦ B.coefficients_koszulExtensionOfTensor' f t)).mpr h
+      (funext fun t ↦ B.coefficients_koszulExtensionOfExteriorTensor f t)).mpr h
 
 /-- The map $B \otimes_Q Q\langle y_1, \dots, y_r\rangle \to B\langle y_1, \dots, y_r\rangle$
 preserves and reflects the degrees. -/
@@ -394,10 +396,10 @@ theorem koszulExtensionOfTensor_mem_grade_iff (n : ℕ)
 preserves and reflects the degrees. -/
 theorem koszulExtensionOfTensor'_mem_grade_iff (n : ℕ)
     (t : ExteriorAlgebra Q (Fin r → Q) ⊗[Q] B.carrier) :
-    B.koszulExtensionOfTensor' r f t ∈ (B.koszulExtension r f).grade n ↔
+    B.koszulExtensionOfExteriorTensor r f t ∈ (B.koszulExtension r f).grade n ↔
       t ∈ tensorGrade (exteriorGrade Q (Fin r → Q)) B.grade n :=
   mem_tensorGrade_iff (B.koszulExtension r f).grade
-    (e := (B.koszulExtensionOfTensor' r f).toAddMonoidHom)
+    (e := (B.koszulExtensionOfExteriorTensor r f).toAddMonoidHom)
     (B.koszulExtensionOfTensor'_bijective f).1
     (fun _ _ ha _ _ hb ↦ SetLike.mul_mem_graded (B.koszulAlgebraHom_mem_grade f ha)
       (B.koszulExtensionInclusion_mem_grade f hb)) n t
@@ -422,13 +424,14 @@ theorem koszulExtensionOfTensor_differential (t : B.carrier ⊗[Q] ExteriorAlgeb
 /-- The map $Q\langle y_1, \dots, y_r\rangle \otimes_Q B \to B\langle y_1, \dots, y_r\rangle$
 commutes with the differentials. -/
 theorem koszulExtensionOfTensor'_differential (t : ExteriorAlgebra Q (Fin r → Q) ⊗[Q] B.carrier) :
-    B.koszulExtensionOfTensor' r f (tensorDifferential (exteriorGrade Q (Fin r → Q))
+    B.koszulExtensionOfExteriorTensor r f (tensorDifferential (exteriorGrade Q (Fin r → Q))
         (Koszul.contraction (Koszul.seqDual f)) B.differential t) =
-      (B.koszulExtension r f).differential (B.koszulExtensionOfTensor' r f t) := by
+      (B.koszulExtension r f).differential (B.koszulExtensionOfExteriorTensor r f t) := by
   refine tensor_induction (ℳ := exteriorGrade Q (Fin r → Q))
-    (p := fun t ↦ B.koszulExtensionOfTensor' r f (tensorDifferential (exteriorGrade Q (Fin r → Q))
+    (p := fun t ↦ B.koszulExtensionOfExteriorTensor r f
+      (tensorDifferential (exteriorGrade Q (Fin r → Q))
       (Koszul.contraction (Koszul.seqDual f)) B.differential t) =
-        (B.koszulExtension r f).differential (B.koszulExtensionOfTensor' r f t))
+        (B.koszulExtension r f).differential (B.koszulExtensionOfExteriorTensor r f t))
       (fun t t' ht ht' ↦ ?_) (fun i a ha b ↦ ?_) t
   · simp only [map_add, ht, ht']
   · rw [tensorDifferential_tmul, map_add, koszulExtensionOfTensor'_tmul,
@@ -605,7 +608,7 @@ theorem exists_isQuasiIso_koszulExtension_baseChange
   have h := hα.rTensor (koszulAlgebra f).isGradedComplex (isGradedComplex_degreeZeroGrade Q R)
     B.isGradedComplex hB
   have hθ (t : ExteriorAlgebra Q (Fin r → Q) ⊗[Q] B.carrier) :
-      θ (B.koszulExtensionOfTensor' r f t) =
+      θ (B.koszulExtensionOfExteriorTensor r f t) =
         (koszulAugmentation f R).toLinearMap.rTensor B.carrier t := by
     induction t using TensorProduct.inductionOn with
     | add t t' ht ht' =>
@@ -616,7 +619,7 @@ theorem exists_isQuasiIso_koszulExtension_baseChange
       refine (Algebra.TensorProduct.tmul_mul_tmul _ _ _ _).trans ?_
       rw [mul_one, one_mul]
       rfl
-  exact h.isQuasiIso (e := (B.koszulExtensionOfTensor' r f).toAddMonoidHom)
+  exact h.isQuasiIso (e := (B.koszulExtensionOfExteriorTensor r f).toAddMonoidHom)
     (e' := AddMonoidHom.id (R ⊗[Q] B.carrier)) (B.koszulExtensionOfTensor'_bijective f)
     Function.bijective_id (B.koszulExtensionOfTensor'_mem_grade_iff f)
     (mem_tensorGrade_degreeZeroGrade_iff B.grade) (B.koszulExtensionOfTensor'_differential f)

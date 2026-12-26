@@ -1,0 +1,116 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.AlgebraicSpace.Points.PointwiseSup
+import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedAssociatedModuleRestriction
+import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
+import StacksFrontier.AlgebraicGeometry.Curves.VanishingResults.CohenMacaulayDualizingComplex
+import StacksFrontier.AlgebraicGeometry.Duality.CohenMacaulayDualizingModule
+import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizing.DerivedStalkHomology
+import StacksFrontier.AlgebraicGeometry.Spaces.DualizingComplexEtaleCharts
+
+/-!
+# The cohomology at a point of a complex on a scheme
+
+Let `U` be a scheme and `h_U` the algebraic space it represents.  For a complex `ω` on `U` with
+quasi-coherent cohomology and the associated complex `K` on `h_U`, the cohomology of `K` at a
+point `u` is zero exactly when the stalk of the cohomology of `ω` is.  A dualizing complex has full
+support.
+
+## Main results
+
+* `FourierMukai.AlgebraicSpace.isZero_cohomologyStalk_iff_subsingleton_stalk`
+* `FourierMukai.AlgebraicSpace.isZero_cohomologyStalk_iff_derivedStalk`
+* `FourierMukai.AlgebraicSpace.supp_eq_univ_of_isDualizingOnRepresented`
+
+## References
+
+* [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Lemma 2.7.
+* [Stacks Project](https://stacks.math.columbia.edu), Tag 0A7G.
+-/
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+
+namespace FourierMukai.AlgebraicSpace
+
+
+universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+section Stalk
+
+variable {U : BigFppfOver B S hS} {K : D B S hS (yonedaSpace B S hS U)}
+  {ω : DerivedCategory ((BigFppfOver.toScheme B S hS).obj U).Modules}
+  (e : K ≅ (representedDerivedAssociatedModule B S hS U).obj ω)
+  (hω : ∀ i, ((DerivedCategory.homologyFunctor _ i).obj ω).IsQuasicoherent)
+
+include e hω
+
+/-- **The cohomology at a point of a complex on a scheme.**  Let `U` be a scheme, `ω` an object of
+$D(\mathcal{O}_U)$ with quasi-coherent cohomology and `K` the associated object on the algebraic
+space `h_U`.  Then $\mathcal{H}^i(K)_u$ is zero if and only if $\mathcal{H}^i(\omega)_u$ is. -/
+theorem isZero_cohomologyStalk_iff_subsingleton_stalk (i : ℤ)
+    (u : (BigFppfOver.toScheme B S hS).obj U) :
+    IsZero (cohomologyStalk K i u) ↔
+      Subsingleton (((DerivedCategory.homologyFunctor _ i).obj ω).presheaf.stalk u) := by
+  let F := (DerivedCategory.homologyFunctor _ i).obj ω
+  let i₁ : (DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS _ _) i).obj K ≅
+      (representedAssociatedModule B S hS U (isAlgebraicSpace_yoneda B S hS U)).obj F :=
+    (DerivedCategory.homologyFunctor _ i).mapIso e ≪≫
+      ((representedAssociatedModule B S hS U
+        (isAlgebraicSpace_yoneda B S hS U)).mapDerivedCategoryHomologyIso i).app ω
+  let i₂ := representedZariskiRestrictionIso B S hS U (isAlgebraicSpace_yoneda B S hS U) i₁ ≪≫
+    representedZariskiRestrictionAssociatedModuleIso B S hS U F (hω i)
+  have h : Subsingleton ((Stacks.Duality.modulesStalkFunctor u).obj
+        (representedZariskiRestriction B S hS U _
+          ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS _ _) i).obj K))) ↔
+      Subsingleton ((Stacks.Duality.modulesStalkFunctor u).obj F) :=
+    ModuleCat.isZero_iff_subsingleton.symm.trans
+      ((((Stacks.Duality.modulesStalkFunctor u).mapIso i₂).isZero_iff).trans
+        ModuleCat.isZero_iff_subsingleton)
+  exact AddCommGrpCat.isZero_iff_subsingleton.trans h
+
+/-- In the situation of `isZero_cohomologyStalk_iff_subsingleton_stalk`, let `E` be a complex which
+represents `ω`.  Then $\mathcal{H}^i(K)_u$ is zero if and only if the `i`-th cohomology of the
+complex of stalks $E_u$ is zero. -/
+theorem isZero_cohomologyStalk_iff_derivedStalk
+    (E : CochainComplex ((BigFppfOver.toScheme B S hS).obj U).Modules ℤ)
+    (eE : DerivedCategory.Q.obj E ≅ ω) (i : ℤ) (u : (BigFppfOver.toScheme B S hS).obj U) :
+    IsZero (cohomologyStalk K i u) ↔
+      IsZero ((DerivedCategory.homologyFunctor _ i).obj
+        (Stacks.Duality.derivedStalkOfComplex u E)) :=
+  (isZero_cohomologyStalk_iff_subsingleton_stalk e hω i u).trans
+    (ModuleCat.isZero_iff_subsingleton.symm.trans
+      (Stacks.Duality.stalkHomologyIso u E eE i).isZero_iff)
+
+end Stalk
+
+/-- The support of a dualizing complex on a locally Noetherian scheme `U`, as an object of
+$D(\mathcal{O})$ of the algebraic space `h_U`, is everything.  The stalk of a dualizing complex at a
+point is not zero by AxiomMath's
+`Stacks.Duality.exists_nontrivial_stalk_homology_of_isDualizingComplex`. -/
+theorem supp_eq_univ_of_isDualizingOnRepresented {U : BigFppfOver B S hS}
+    [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)]
+    {K : D B S hS (yonedaSpace B S hS U)} (hK : Dqc _ K)
+    (h : IsDualizingOnRepresented B S hS U K) : supp _ K = Set.univ := by
+  obtain ⟨ω, hω, ⟨e⟩⟩ := h
+  refine Set.eq_univ_of_forall fun p ↦ ?_
+  obtain ⟨u, rfl⟩ := (pointsEquivScheme B S hS U).symm.surjective p
+  obtain ⟨i, hi⟩ := Stacks.Duality.exists_nontrivial_stalk_homology_of_isDualizingComplex hω u
+  refine (mem_supp_iff_nonempty_cohomologyDegrees K _).2 ⟨i, not_not.1 fun hn ↦
+    not_subsingleton_iff_nontrivial.2 hi ?_⟩
+  exact (isZero_cohomologyStalk_iff_subsingleton_stalk e
+    (Stacks.Duality.isQuasicoherent_homology_of_isDualizingComplex hω) i u).1
+      ((isZero_cohomologyStalk_iff hK i u).2 hn)
+
+end FourierMukai.AlgebraicSpace

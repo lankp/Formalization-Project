@@ -1,17 +1,9 @@
 # The numbered results of [Lan26l] not stated in `Preprints/Spaces/Lan26l.lean` or
 # `Preprints/Full/Lan26l.lean`, with the reason (AGENTS.md, "Architecture"; checked by
-# `scripts/check_preprints.py`).  One line per result, or per part of one: its label, a tab, the
-# reason ("open": no declaration of the library carries the statement as printed; "ready": the
-# declaration that carries it takes no premise, and the result waits for the definitions of its
-# statement to be in a Defs file; "nothing to state": a remark that asserts no mathematical
-# statement), a tab, a note with the declarations.  Definitions, setups, notation, numbered
-# equations and questions are not listed.
-rmk:bar_notation	ready	Remark 4.3: conormalConnectingHom and the parts tagged with it (second tier); the bar complex is in no Defs file
-lem:theta_functorial	ready	Lemma 4.4: conormalConnectingHom_comp_map, conormalConnectingHom_comp_squareMap (second tier); the vocabulary of Remark 4.3
-lem:hypersurface	ready	Lemma 4.5: exact_diagonalExtSMul_shiftedHomMap (second tier); the vocabulary of Lemmas 4.2 and 4.4
-lem:restriction	ready	Lemma 4.6: map_diagonalExtOperator_conormalExtClass (second tier); the vocabulary of Lemmas 4.2 and 4.4
+# `scripts/check_preprints.py`).  One line per result, or per labelled item or part of one: its
+# label (its number when it has none), a tab, the reason, a tab, a note.  The reasons are "open":
+# no declaration of the library carries the statement as printed; "ready": a declaration carries
+# it, and its statement is not written here yet; "nothing to state": a remark, or a part of one,
+# that asserts no mathematical statement; "definition": an environment that only recalls a
+# definition.  Definitions, setups, notation, numbered equations and questions are not listed.
 rem:operators	nothing to state	Remark 4.8: bibliographic
-lem_global_hoch_sections	ready	Lemma 5.2, the isomorphism (5.1): sectionsHochschildSheafEquiv; sectionsChart is in no Defs file
-lem_global_hoch_restriction	ready	Lemma 5.2, the restriction of (5.1): sectionsHochschildSheafEquiv_restrict_eq_localizedExt; localizedExt is in no Defs file
-lem_global_hoch_graded_module	ready	Lemma 5.2, the graded module: sheafExtGradedModule, sheafExtGradedModule_smul_gen; the action on sheaf Ext is in no Defs file
-prop:coherent_over_sym	ready	Proposition 5.3: isFiniteType_sheafExtGradedModule; the graded module of Lemma 5.2 is in no Defs file

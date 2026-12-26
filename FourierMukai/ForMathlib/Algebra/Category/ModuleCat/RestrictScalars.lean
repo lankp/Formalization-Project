@@ -12,14 +12,11 @@ import Mathlib.RingTheory.Ideal.Quotient.Operations
 
 For a surjective ring homomorphism $f \colon R \to S$, the $R$-module $S$ is $R/\ker f$.
 Finiteness of a module is preserved by restriction of scalars along an isomorphism of rings.
-Isomorphisms of modules over three rings $R \to A \to B$ compose to an isomorphism over $R$.
 
 ## Main definitions
 
 * `ModuleCat.restrictScalarsSelfIsoQuotientKer`: for a surjective ring homomorphism
   $f \colon R \to S$, the $R$-module $S$ is $R/\ker f$.
-* `ModuleCat.linearEquivOfIsoRestrictScalars`: linear isomorphisms $P \cong M \cong N \cong Q$ over
-  $R$, $A$ and $B$, for ring maps $R \to A \to B$, as an $R$-linear isomorphism $P \cong Q$.
 
 ## Main results
 
@@ -67,37 +64,5 @@ theorem finite_restrictScalars_of_ringEquiv (M : ModuleCat.{v} S) [Module.Finite
   .of_surjective f Function.surjective_id
 
 end RingEquiv
-
-section Semilinear
-
-variable {R A B : Type u} [Ring R] [Ring A] [Ring B] (β : R →+* A) (γ : A →+* B)
-  {σ : R →+* B} (h : σ = γ.comp β) {M : ModuleCat.{u} A} {N : ModuleCat.{u} B}
-  {P Q : Type*} [AddCommGroup P] [AddCommGroup Q] [Module R P] [Module B Q]
-
-/-- Let $\beta \colon R \to A$ and $\gamma \colon A \to B$ be ring maps with composition
-$\sigma$, $M$ an $A$-module and $N$ a $B$-module.  An $R$-linear isomorphism $P \cong M$, an
-$A$-linear isomorphism $M \cong N$ and a $B$-linear isomorphism $N \cong Q$ compose to an
-$R$-linear isomorphism $P \cong Q$, where $R$ acts on $Q$ through $\sigma$. -/
-noncomputable def linearEquivOfIsoRestrictScalars (e : P ≃ₗ[R] (restrictScalars β).obj M)
-    (g : M ≅ (restrictScalars γ).obj N) (e' : N ≃ₗ[B] Q) :
-    letI := Module.compHom Q σ
-    P ≃ₗ[R] Q :=
-  letI := Module.compHom Q σ
-  { (e.toEquiv.trans g.toLinearEquiv.toEquiv).trans e'.toEquiv with
-    map_add' x y := (congrArg (fun m ↦ e' (g.hom m)) (e.map_add x y)).trans
-      ((congrArg e' (g.hom.hom.map_add (e x) (e y))).trans (e'.map_add _ _))
-    map_smul' c x := by
-      subst h
-      exact (congrArg (fun m ↦ e' (g.hom m)) (e.map_smul c x)).trans
-        ((congrArg e' (g.hom.hom.map_smul (β c) (e x))).trans (e'.map_smul _ _)) }
-
-@[simp]
-theorem linearEquivOfIsoRestrictScalars_apply (e : P ≃ₗ[R] (restrictScalars β).obj M)
-    (g : M ≅ (restrictScalars γ).obj N) (e' : N ≃ₗ[B] Q) (x : P) :
-    letI := Module.compHom Q σ
-    linearEquivOfIsoRestrictScalars β γ h e g e' x = e' (g.hom.hom (e x)) :=
-  rfl
-
-end Semilinear
 
 end ModuleCat

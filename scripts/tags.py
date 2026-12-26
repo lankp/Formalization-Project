@@ -136,6 +136,8 @@ def parse_tags(output):
             i += 1
     if not found:
         raise InputError("no output of #paper_tags found")
+    if not tags:
+        raise InputError("#paper_tags lists no tag")
     return tags
 
 
@@ -296,7 +298,14 @@ def self_test():
             expect(name, "accepted", "InputError")
         except InputError:
             pass
-    cases = 14
+    for name, text in [("no output", "x.lean:1:0: info: other\n"), ("no tag", "paper tags: 0\n"),
+                       ("tags cut off", "paper tags: 2\nP\tdef:d\t-\tN.d\n")]:
+        try:
+            parse_tags(text)
+            expect(name, "accepted", "InputError")
+        except InputError:
+            pass
+    cases = 17
     print(f"tags --self-test: {cases - failures}/{cases} cases pass")
     return 1 if failures else 0
 
@@ -337,7 +346,11 @@ def main(argv):
                         results = tex_results(f.read())
                     except InputError as error:
                         raise InputError(f"{source['tex']}: {error}")
+                if not results:
+                    raise InputError(f"{source['tex']}: no numbered result was found")
                 tables[key] = (results, result_labels(results))
+        if not tables:
+            raise InputError("sources.toml: no source has its TeX here")
         if tags_file:
             with open(tags_file, encoding="utf-8") as f:
                 tags = parse_tags(f.read())

@@ -1,16 +1,18 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Duality.FlatPerfectBaseChange
 import FourierMukai.Duality.ShriekBaseChange
+import FourierMukai.Duality.ShriekCoherent
 import FourierMukai.Tags.Attribute
 
 /-!
 # Lemma 2.23, case (2), for a flat base change: flat base change on `D^+_qc`
 
-Guisado Villalgordo–Lank (GL26), **Lemma 2.23** (`lem:neeman188`; Neeman, arXiv:1406.7599,
-Theorem 1.8.8), case (2) of both parts, for an arbitrary flat `v`:
+Guisado Villalgordo–Lank (GL26), **Lemma 2.23** (`lem:neeman188`; [Nee23, Theorem 1.8.8]), case (2)
+of both parts, for an arbitrary flat `v`:
 
 * `isIso_upperTimesBaseChange_app_of_isFlat`: **second part, case (2)**: in a cartesian square
   `W = X ×_Z Y` of Noetherian algebraic spaces with `g : X ⟶ Z` proper and `v : Y ⟶ Z` flat, the
@@ -48,11 +50,9 @@ First `Z` affine (chart of `Y`), then any `Z` (chart `Z' ⟶ Z`, and `Y ×_Z Z'`
 * `isIso_upperTimesBaseChange_app_of_isFlat_of_isAffine`: Lemma 2.23, second part, case (2), over an
   affine base (`lem:neeman188`).
 * `isIso_upperTimesBaseChange_app_of_isFlat`: GL26 Lemma 2.23, second part, case (2)
-  (`lem:neeman188`; Neeman, arXiv:1406.7599, Theorem 1.8.8; Stacks 0E9U).
+  (`lem:neeman188`; [Nee23, Theorem 1.8.8]; Stacks 0E9U).
 * `isIso_shriekBaseChange_app_of_isFlat`: GL26 Lemma 2.23, first part, case (2) (`lem:neeman188`;
   Stacks 0E9U for algebraic spaces).
-* `upperTimesBaseChange_flat_nonVacuity`: Non-vacuity of Lemma 2.23, case (2), for a flat base
-  change (`lem:neeman188`).
 -/
 
 noncomputable section
@@ -61,9 +61,9 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 
 universe u
 
-namespace RelativeFM.SpacesVerified.Duality
+namespace FourierMukai.Duality
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality
+open FourierMukai.AlgebraicSpace
 
 attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
@@ -74,7 +74,7 @@ attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqual
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **`Lv^*` preserves `D^+` for `v` flat**: `Hⁱ(Lv^*E) ≅ v^*Hⁱ(E)` (Stacks 08DW for the flat
-morphism of ringed topoi; `Conservative.homologyPullIsoOfIsFlat`). -/
+morphism of ringed topoi; `AlgebraicSpace.homologyPullIsoOfIsFlat`). -/
 theorem isBoundedBelow_pull_of_isFlat {X Y : AlgebraicSpaces B S hS} (v : Y ⟶ X)
     (hv : IsFlat B S hS v.hom) {E : D B S hS X} (hE : DerivedCategoryB.IsBoundedBelow E) :
     DerivedCategoryB.IsBoundedBelow ((pull v).obj E) := by
@@ -84,11 +84,11 @@ theorem isBoundedBelow_pull_of_isFlat {X Y : AlgebraicSpaces B S hS} (v : Y ⟶ 
     Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   obtain ⟨n₀, hn₀⟩ := hE
   exact ⟨n₀, fun n hn => ((modulePullback B S hS v).map_isZero (hn₀ n hn)).of_iso
-    (Conservative.homologyPullIsoOfIsFlat v hv n E)⟩
+    (AlgebraicSpace.homologyPullIsoOfIsFlat v hv n E)⟩
 
 /-- `Lv^*` maps `D^+_qc(X)` into `D^+_qc(Y)` for `v` flat. -/
 theorem dplusQc_pullQc_of_isFlat {X Y : AlgebraicSpaces B S hS} (v : Y ⟶ X)
-    (hv : IsFlat B S hS v.hom) {E : (Spaces.Dqc X).FullSubcategory} (hE : DplusQc X E.obj) :
+    (hv : IsFlat B S hS v.hom) {E : (AlgebraicSpace.Dqc X).FullSubcategory} (hE : DplusQc X E.obj) :
     DplusQc Y ((pullQc v).obj E).obj :=
   ⟨isBoundedBelow_pull_of_isFlat v hv hE.1, ((pullQc v).obj E).property⟩
 
@@ -107,7 +107,8 @@ variable {W X Y Z W' Y' : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g
 values. -/
 theorem isIso_upperTimesBaseChange_app_congr₂ {u₁ u₂ : W ⟶ X} {v₁ v₂ : Y ⟶ Z} (hu : u₁ = u₂)
     (hv : v₁ = v₂) (sq₁ : IsPullback u₁ f g v₁) (sq₂ : IsPullback u₂ f g v₂)
-    (hv₁ : IsFlat B S hS v₁.hom) (hv₂ : IsFlat B S hS v₂.hom) (E : (Spaces.Dqc Z).FullSubcategory)
+    (hv₁ : IsFlat B S hS v₁.hom) (hv₂ : IsFlat B S hS v₂.hom)
+    (E : (AlgebraicSpace.Dqc Z).FullSubcategory)
     (h₁ : IsIso ((upperTimesBaseChange sq₁ hg hYqc hYqs hv₁).app E)) :
     IsIso ((upperTimesBaseChange sq₂ hg hYqc hYqs hv₂).app E) := by
   subst hu hv
@@ -118,7 +119,7 @@ include hY'qc hY'qs in
 `v : Y ⟶ Z`, the base change map of the rectangle at `E` is, up to the isomorphisms
 `L(t' ∘ u)^* ≅ Lt'^*Lu^*` and `L(v ∘ t)^* ≅ Lt^*Lv^*`, `Lt'^*` of the map of the right square at
 `E` followed by the map of the left square at `Lv^*E`. -/
-theorem upperTimesBaseChange_paste_app (E : (Spaces.Dqc Z).FullSubcategory) :
+theorem upperTimesBaseChange_paste_app (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     (upperTimesBaseChange (sqt.paste_horiz sq) hg hY'qc hY'qs htv).app E =
       (quasicoherentDerivedModulePullbackCompIso t' u).inv.app ((upperTimes g hg).obj E) ≫
         (pullQc t').map ((upperTimesBaseChange sq hg hYqc hYqs hv).app E) ≫
@@ -135,7 +136,7 @@ include hY'qc hY'qs in
 /-- **Pasting isomorphisms**: if the base change map of the right square is invertible at `E`
 and that of the left square at `Lv^*E`, the base change map of the rectangle is invertible at
 `E`. -/
-theorem isIso_upperTimesBaseChange_app_comp (E : (Spaces.Dqc Z).FullSubcategory)
+theorem isIso_upperTimesBaseChange_app_comp (E : (AlgebraicSpace.Dqc Z).FullSubcategory)
     (hr : IsIso ((upperTimesBaseChange sq hg hYqc hYqs hv).app E))
     (hl : IsIso ((upperTimesBaseChange sqt (isQcqsHom_of_isPullback sq hg hYqc hYqs) hY'qc hY'qs
       ht).app ((pullQc v).obj E))) :
@@ -152,8 +153,8 @@ include hY'qc hY'qs in
 the rectangle is invertible at `E`, that of the left square at `Lv^*E`, and `t' : W' ⟶ W` is
 flat and surjective, then the base change map of the right square is invertible at `E`
 (`Lt'^*` reflects isomorphisms, GL26 Lemma 2.14). -/
-theorem isIso_upperTimesBaseChange_app_of_comp (ht' : Statements.IsFlatHom t')
-    (ht's : IsSurjective B S hS t'.hom) (E : (Spaces.Dqc Z).FullSubcategory)
+theorem isIso_upperTimesBaseChange_app_of_comp (ht' : AlgebraicSpace.IsFlatHom t')
+    (ht's : IsSurjective B S hS t'.hom) (E : (AlgebraicSpace.Dqc Z).FullSubcategory)
     (ho : IsIso ((upperTimesBaseChange (sqt.paste_horiz sq) hg hY'qc hY'qs htv).app E))
     (hl : IsIso ((upperTimesBaseChange sqt (isQcqsHom_of_isPullback sq hg hYqc hYqs) hY'qc hY'qs
       ht).app ((pullQc v).obj E))) :
@@ -166,11 +167,11 @@ theorem isIso_upperTimesBaseChange_app_of_comp (ht' : Statements.IsFlatHom t')
   let φ := (upperTimesBaseChange sq hg hYqc hYqs hv).app E
   have hφ : IsIso ((pull t').map φ.hom) :=
     Iso.isIso_hom ((ObjectProperty.ι _).mapIso (@asIso _ _ _ _ _ h₂))
-  have := RelativeFM.Spaces.Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective t' ht'
+  have := FourierMukai.AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective t' ht'
     ht's φ.hom
     ((upperTimes g hg ⋙ pullQc u).obj E).property
     ((pullQc v ⋙ upperTimes f (isQcqsHom_of_isPullback sq hg hYqc hYqs)).obj E).property hφ
-  have : IsIso ((ObjectProperty.ι (Spaces.Dqc W)).map φ) := this
+  have : IsIso ((ObjectProperty.ι (AlgebraicSpace.Dqc W)).map φ) := this
   exact isIso_of_reflects_iso φ (ObjectProperty.ι _)
 
 end Paste
@@ -192,7 +193,8 @@ over `t` at `Lv^*E ∈ D^+_qc(Y)` by the étale case, and the map for `v` descen
 theorem isIso_upperTimesBaseChange_app_of_isFlat_of_isAffine (sq : IsPullback u f g v)
     (hg : IsQcqsHom hZ g) (hgp : IsProper B S hS g.hom)
     (hZN : IsNoetherian B S hS hZ (yoneda.obj U)) (hYN : IsNoetherian B S hS hZ Y.1)
-    (hvf : IsFlat B S hS v.hom) (E : (Spaces.Dqc _).FullSubcategory) (hE : DplusQc _ E.obj) :
+    (hvf : IsFlat B S hS v.hom) (E : (AlgebraicSpace.Dqc _).FullSubcategory)
+    (hE : DplusQc _ E.obj) :
     IsIso ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E) := by
   have hfp : IsProper B S hS f.hom := (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hgp
   have hWN := isNoetherian_of_isProper' hZ f hYN hfp
@@ -231,10 +233,10 @@ section General
 
 variable {W X Y Z : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z}
 
-/-- **GL26 Lemma 2.23, second part, case (2)** (`lem:neeman188`; Neeman, arXiv:1406.7599,
-Theorem 1.8.8; Stacks 0E9U): in a cartesian square `W = X ×_Z Y` of Noetherian algebraic spaces
-with `g : X ⟶ Z` proper and `v : Y ⟶ Z` flat, the base change map `Lu^*g^×E ⟶ f^×Lv^*E`
-(Stacks 0E5D) is an isomorphism for every `E ∈ D^+_qc(Z)`.
+/-- **GL26 Lemma 2.23, second part, case (2)** (`lem:neeman188`; [Nee23, Theorem 1.8.8]; Stacks
+0E9U): in a cartesian square `W = X ×_Z Y` of Noetherian algebraic spaces with `g : X ⟶ Z` proper
+and `v : Y ⟶ Z` flat, the base change map `Lu^*g^×E ⟶ f^×Lv^*E` (Stacks 0E5D) is an isomorphism for
+every `E ∈ D^+_qc(Z)`.
 
 Proof: for an affine étale surjective chart `s : Z' ⟶ Z` and `Y₁ = Y ×_Z Z'`, the rectangle
 `W₁ = W ×_Y Y₁` over `Y₁ ⟶ Z' ⟶ Z` is the pasting of the square over `s` (invertible at `E`, the
@@ -247,7 +249,8 @@ Proof: for an affine étale surjective chart `s : Z' ⟶ Z` and `Y₁ = Y ×_Z Z
 theorem isIso_upperTimesBaseChange_app_of_isFlat (sq : IsPullback u f g v) (hg : IsQcqsHom hZ g)
     (hgp : IsProper B S hS g.hom) (hXN : IsNoetherian B S hS hZ X.1)
     (hZN : IsNoetherian B S hS hZ Z.1) (hYN : IsNoetherian B S hS hZ Y.1)
-    (hvf : IsFlat B S hS v.hom) (E : (Spaces.Dqc Z).FullSubcategory) (hE : DplusQc Z E.obj) :
+    (hvf : IsFlat B S hS v.hom) (E : (AlgebraicSpace.Dqc Z).FullSubcategory)
+    (hE : DplusQc Z E.obj) :
     IsIso ((upperTimesBaseChange sq hg hYN.1 hYN.2.1 hvf).app E) := by
   have hfp : IsProper B S hS f.hom := (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hgp
   have hWN := isNoetherian_of_isProper' hZ f hYN hfp
@@ -267,7 +270,8 @@ theorem isIso_upperTimesBaseChange_app_of_isFlat (sq : IsPullback u f g v) (hg :
     isEtale_of_isPullback_of_isAlgebraicSpace B S hS hsqY (pullback v s).2 Y.2
       (chartSpace B S hS Z V).2 Z.2 hsét
   have hs₁f : IsFlat B S hS s₁.hom := isFlat_of_isEtale B S hS hs₁ét
-  have hs₁qa : Statements.IsQuasiAffineHom s₁ := IsQuasiAffineHom.of_isPullback hsqY.flip hsqa
+  have hs₁qa : AlgebraicSpace.IsQuasiAffineHom s₁ :=
+    AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback hsqY.flip hsqa
   have hv₁f : IsFlat B S hS v₁.hom :=
     isFlat_of_isPullback_of_isAlgebraicSpace B S hS hsqY.flip Y.2 Z.2 hvf
   have hY₁N : IsNoetherian B S hS hZ (pullback v s).1 :=
@@ -327,7 +331,7 @@ computed at the base change of `c`) is an isomorphism for every `E ∈ D^+_qc(X)
 the base change map of `(ū, p', p, v)` (`isIso_shriekBaseChange_app`), invertible by the second
 part (`isIso_upperTimesBaseChange_app_of_isFlat`). -/
 @[paper GL26 "lem:neeman188" "first part, (2)"]
-theorem isIso_shriekBaseChange_app_of_isFlat (E : (Spaces.Dqc X).FullSubcategory)
+theorem isIso_shriekBaseChange_app_of_isFlat (E : (AlgebraicSpace.Dqc X).FullSubcategory)
     (hE : DplusQc X E.obj) : IsIso ((shriekBaseChange sq c hXN hX'N hvf).app E) :=
   isIso_shriekBaseChange_app sq c hXN hX'N hvf E
     (isIso_upperTimesBaseChange_app_of_isFlat hZ (IsPullback.of_hasPullback c.p v) _ c.isProper_p
@@ -335,28 +339,9 @@ theorem isIso_shriekBaseChange_app_of_isFlat (E : (Spaces.Dqc X).FullSubcategory
 
 end Shriek
 
-/-- **Non-vacuity of Lemma 2.23, case (2), for a flat base change** (`lem:neeman188`),
-unconditionally: over an affine, locally Noetherian base `S`, the square of identities of `h_S`
-over `v = h(𝟙_S)` (flat) has `g = 𝟙_{h_S}` proper and `h_S` Noetherian, the zero object lies in
-`D^+_qc(h_S)`, and `isIso_upperTimesBaseChange_app_of_isFlat` applies to it. -/
-theorem upperTimesBaseChange_flat_nonVacuity (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
-    ∃ (sq : IsPullback (𝟙 (baseSpace B S hS)) (𝟙 (baseSpace B S hS)) (𝟙 (baseSpace B S hS))
-        (representedSpaceMap B S hS (𝟙 (baseObj B S hS))))
-      (hg : IsQcqsHom hZ (𝟙 (baseSpace B S hS)))
-      (hN : IsNoetherian B S hS hZ (baseSpace B S hS).1)
-      (hv : IsFlat B S hS (representedSpaceMap B S hS (𝟙 (baseObj B S hS))).hom),
-      Statements.IsProperHom (𝟙 (baseSpace B S hS)) ∧
-        DplusQc (baseSpace B S hS) (zeroQc (baseSpace B S hS)).obj ∧
-        IsIso ((upperTimesBaseChange sq hg hN.1 hN.2.1 hv).app (zeroQc _)) := by
-  obtain ⟨sq, hg, hN, hv, hp, -, -, hE, -⟩ := upperTimesBaseChange_etale_nonVacuity B S hS hZ
-  exact ⟨sq, hg, hN, hv, hp, hE,
-    isIso_upperTimesBaseChange_app_of_isFlat hZ sq hg hp hN hN hN hv _ hE⟩
+end FourierMukai.Duality
 
-end RelativeFM.SpacesVerified.Duality
-
-#print axioms RelativeFM.SpacesVerified.Duality.isIso_upperTimesBaseChange_app_comp
-#print axioms RelativeFM.SpacesVerified.Duality.isIso_upperTimesBaseChange_app_of_comp
-#print axioms RelativeFM.SpacesVerified.Duality.isIso_upperTimesBaseChange_app_of_isFlat
-#print axioms RelativeFM.SpacesVerified.Duality.isIso_shriekBaseChange_app_of_isFlat
-#print axioms RelativeFM.SpacesVerified.Duality.upperTimesBaseChange_flat_nonVacuity
+#print axioms FourierMukai.Duality.isIso_upperTimesBaseChange_app_comp
+#print axioms FourierMukai.Duality.isIso_upperTimesBaseChange_app_of_comp
+#print axioms FourierMukai.Duality.isIso_upperTimesBaseChange_app_of_isFlat
+#print axioms FourierMukai.Duality.isIso_shriekBaseChange_app_of_isFlat

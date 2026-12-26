@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.Equivalence.Generation
-import FourierMukai.IntegralTransform.Kernels.Discharge
+import FourierMukai.IntegralTransform.Kernels.Composition
 import FourierMukai.IntegralTransform.SchemeTransform
 
 /-!
@@ -13,17 +13,19 @@ import FourierMukai.IntegralTransform.SchemeTransform
 For a proper morphism `f : X ⟶ Z` of algebraic spaces the transform with kernel `RΔ_*𝒪_X` on
 `X ×_Z X` is isomorphic to the identity on `D_qc(X)` ([GL26, Lemma 2.25]), so it is an equivalence
 on `D^b_coh(X)`. The hypotheses of
-`RelativeFM.Spaces.exists_linear_equivalence_boundedCoherentDerived` are therefore satisfied by the
-space represented by a Noetherian scheme proper over `Z`.
+`FourierMukai.IntegralTransform.exists_linear_equivalence_boundedCoherentDerived` are therefore
+satisfied by the space represented by a Noetherian scheme proper over `Z`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-open RelativeFM.Spaces.BaseChangeAdjoints RelativeFM.Spaces.DescentAscent RelativeFM.Spaces.Kernels
-open RelativeFM.Spaces.Statements
+open FourierMukai.BaseChange FourierMukai.Equivalence
+open FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.Examples
+
+open FourierMukai.IntegralTransform
 
 universe u
 
@@ -39,7 +41,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 theorem isEquivalenceOn_transformOver_diagKernel {X Z : AlgebraicSpaces B S hS} (f : X ⟶ Z)
     (hf : IsProperHom f) :
     IsEquivalenceOn (DbCoh X) (DbCoh X) (transformOver f f (diagKernel f)) := by
-  obtain ⟨i⟩ := SpacesVerified.nonempty_transformOver_diagKernel_iso f hf
+  obtain ⟨i⟩ := IntegralTransform.nonempty_transformOver_diagKernel_iso f hf
   refine (isEquivalenceOn_iff_of_iso (F' := 𝟭 _) (Functor.leftUnitor _ ≪≫ i.symm) dbCoh_le_dqc
     dbCoh_le_dqc).2 (isEquivalenceOn_iff.2 ⟨⟨fun _ hE ↦ hE, inferInstance, inferInstance⟩,
       fun N hN ↦ ⟨N, hN, ⟨Iso.refl _⟩⟩⟩)
@@ -54,4 +56,4 @@ example (k : Type u) [CommRing k] {P T : BigFppfOver B S hS}
     (𝟙 _) (Iso.refl _) (Iso.refl _) (by simp) (by simp) _
     (isEquivalenceOn_transformOver_diagKernel (schemeSpaceMap q) hq)
 
-end RelativeFM.Spaces
+end FourierMukai.Examples

@@ -1,24 +1,33 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.DerivedCategory.Triangulated.Defs
 import FourierMukai.Examples.EllipticFibration.TwistRestriction
 import FourierMukai.Examples.EllipticFibration.StructureTransform
-import FourierMukai.Examples.EllipticFibration.KernelTriangle
+import FourierMukai.Examples.EllipticFibration.DiagonalIdeal
+import FourierMukai.IntegralTransform.Kernels.KernelTriangle
 import FourierMukai.Examples.EllipticFibration.SphericalFibre
 import FourierMukai.Examples.EllipticFibration.Coherence
 import FourierMukai.Examples.EllipticFibration.Central
+import FourierMukai.Examples.SphericalTwist.BothAdjoints
 import FourierMukai.Examples.SphericalTwist.Twist
+import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
 import Mathlib.CategoryTheory.Adjunction.Restrict
 
 /-!
 # GL26 Theorem 1.7: the twist `Φ_{C_π}` on `D^b_coh` of a spherical fibre
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
-**Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), the fibre statement, by the twist
-theorem of Seidel–Thomas (`SphericalTwist.EvaluationData.isEquivalence_of_isSphericalFamily`).  For
-`π : C ⟶ P`:
+**Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), the fibre statement: the twist along the
+spherical object `𝒪_C` has a left and a right adjoint, so it is fully faithful by the spanning class
+of the `𝒪_C[n]` and their right orthogonal, and an equivalence
+(`SphericalTwist.EvaluationData.isEquivalence_of_isSphericalFamily_of_isRightAdjoint`, from Stacks
+0G24 and 09J1).  For `π : C ⟶ P`:
 
+* `isEquivalence_resFunctor_of_twist`: the restriction of a twist to a triangulated subcategory is
+  an equivalence, if it is exact and has both adjoints;
 * `pullPushDbAdj`: the adjunction `Lπ^* ⊣ Rπ_*` between `D^b_coh(P)` and `D^b_coh(C)`, when both
   functors preserve `D^b_coh` (`π` flat; `π` proper, Stacks 08GK);
 * `structureShiftDb X n`: `𝒪_X[n]` as an object of `D^b_coh(X)`, with
@@ -28,7 +37,7 @@ theorem of Seidel–Thomas (`SphericalTwist.EvaluationData.isEquivalence_of_isSp
 * **`isEquivalence_resFunctor_diagCone`**: for `IsSphericalFibre π`, the restriction of
   `Φ_{C_π}` (`C_π` the cone of `𝒪 ⟶ RΔ_*𝒪`, `Elliptic.diagCone`) to `D^b_coh(C)` is an
   equivalence, given a lift `Lπ^*Rπ_* ≅ Φ_𝒪` of the counit, the semisimplicity of `D^b_coh(P)`,
-  and a right adjoint of the restriction.
+  and a left and a right adjoint of the restriction.
 
 ## Boundedness
 
@@ -37,7 +46,7 @@ The category is `D^b_coh(C)`: `Rπ_*F ∈ D^b_coh(P)` (hypothesis `hpush`) is wh
 `bounded_of_adjunction`); `Lπ^*` preserves `D^b_coh` (`hpull`) only because `π` is flat, which is
 where flatness of the fibration enters.
 
-The triangulated structure of `D^b_coh` (`Dbcoh.isTriangulated_dbCoh`) is an instance argument.
+The triangulated structure of `D^b_coh` is the instance `AlgebraicSpace.isTriangulated_dbCoh`.
 -/
 
 noncomputable section
@@ -45,10 +54,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor CategoryTheory.Pretriangulated
   AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.Spaces RelativeFM.Spaces.Kernels RelativeFM.Spaces.Statements
-  RelativeFM.SphericalTwist
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform.Elliptic
+
+open FourierMukai.Examples.SphericalTwist FourierMukai.IntegralTransform
 
 universe u
 
@@ -57,9 +67,48 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
+section Restriction
+
+variable {D₀ : Type*} [Category D₀] [Preadditive D₀] [HasZeroObject D₀] [HasShift D₀ ℤ]
+  [∀ n : ℤ, (shiftFunctor D₀ n).Additive] [Pretriangulated D₀]
+  (Q : ObjectProperty D₀) [Q.IsTriangulated]
+  {G M T : D₀ ⥤ D₀} (hG : ∀ A, Q A → Q (G.obj A)) (hT : ∀ A, Q A → Q (T.obj A))
+  (α : G ⟶ M) (β : M ⟶ T) (γ : T ⟶ G ⋙ shiftFunctor D₀ (1 : ℤ))
+  (τ : M ⟶ 𝟭 D₀) (hτ : ∀ A, Q A → IsIso (τ.app A))
+
+include hτ in
+/-- **The restricted twist is an equivalence**: if the restriction of `G` to `Q` with `resEval`
+carries the evaluation data of an adjunction `L ⊣ R` (`adjunctionEvaluationData`) for a spherical
+family `X n ≅ L (N n)`, an object without nonzero morphisms to the `X n` has none from them, `T` is
+exact, and the restriction of `T` to `Q` has a left and a right adjoint, then this restriction is an
+equivalence (`EvaluationData.isEquivalence_of_isSphericalFamily_of_isRightAdjoint`). -/
+theorem isEquivalence_resFunctor_of_twist
+    (hdist : ∀ A, Q A → Triangle.mk (α.app A) (β.app A) (γ.app A) ∈ distTriang D₀)
+    {P₀ : Type*} [Category P₀] [Preadditive P₀] {L : P₀ ⥤ Q.FullSubcategory}
+    {R : Q.FullSubcategory ⥤ P₀} (adj : L ⊣ R) [L.Additive] [R.Additive]
+    (lam : R ⋙ L ⟶ resFunctor Q G hG)
+    (hlam : ∀ A, lam.app A ≫ (resEval Q hG α τ).app A = adj.counit.app A)
+    [∀ A, IsIso (lam.app A)] {N : ℤ → P₀} {X : ℤ → Q.FullSubcategory}
+    (j : ∀ n : ℤ, L.obj (N n) ≅ X n)
+    (hvan : ∀ n m : ℤ, n ≠ m → ∀ g : N n ⟶ N m, g = 0)
+    (hfull : ∀ (n : ℤ) (t : X n ⟶ X n), ∃ s : N n ⟶ N n, t = indHom j s)
+    (hdec : ∀ A, ∃ (ι : Type) (_ : Finite ι) (n : ι → ℤ) (c : ∀ i, N (n i) ⟶ R.obj A),
+      Nonempty (IsColimit (Cofan.mk (R.obj A) c)))
+    {d : ℤ} {θ : ∀ k : ℤ, X k ⟶ X (k + d)} (hX : IsSphericalFamily X d θ)
+    (hto : ∀ F, (∀ (n : ℤ) (b : F ⟶ X n), b = 0) → ∀ (n : ℤ) (a : X n ⟶ F), a = 0)
+    [T.CommShift ℤ] [T.IsTriangulated]
+    [(resFunctor Q T hT).IsLeftAdjoint] [(resFunctor Q T hT).IsRightAdjoint] :
+    (resFunctor Q T hT).IsEquivalence :=
+  (adjunctionEvaluationData adj (resEval Q hG α τ) lam hlam j hvan hfull
+      hdec).isEquivalence_of_isSphericalFamily_of_isRightAdjoint
+    (resFunctor Q T hT) (resUnit Q hT β τ hτ) (resConn Q hG hT γ)
+    (res_distinguished Q hG hT α β γ τ hτ hdist) hX hto
+
+end Restriction
+
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
 variable {C P : AlgebraicSpaces B S hS} (π : C ⟶ P)
-  [(DbCoh C).IsTriangulated] [(DbCoh P).IsTriangulated]
   (hpull : ∀ V, DbCoh P V → DbCoh C ((pull π).obj V))
   (hpush : ∀ F, DbCoh C F → DbCoh P ((push π).obj F))
 
@@ -76,7 +125,6 @@ def pullPushDbAdj : pullDb π hpull ⊣ pushDb π hpush :=
   (pullPushAdj π).restrictFullyFaithful (DbCoh P).fullyFaithfulι (DbCoh C).fullyFaithfulι
     (Iso.refl _) (Iso.refl _)
 
-omit [(DbCoh C).IsTriangulated] [(DbCoh P).IsTriangulated] in
 theorem map_pullPushDbAdj_counit_app (F : (DbCoh C).FullSubcategory) :
     (DbCoh C).ι.map ((pullPushDbAdj π hpull hpush).counit.app F) =
       (pullPushAdj π).counit.app F.obj := by
@@ -93,7 +141,7 @@ instance pushDb_additive : (pushDb π hpush).Additive := by
 /-! ### The objects `𝒪[n]` of `D^b_coh` -/
 
 /-- `𝒪_X[n]` as an object of `D^b_coh(X)`. -/
-abbrev structureShiftDb (X : AlgebraicSpaces B S hS) [(DbCoh X).IsTriangulated] (n : ℤ) :
+abbrev structureShiftDb (X : AlgebraicSpaces B S hS) (n : ℤ) :
     (DbCoh X).FullSubcategory :=
   ⟨(structureObj X)⟦n⟧, (DbCoh X).le_shift n _ (dbCoh_structureObj X)⟩
 
@@ -103,7 +151,6 @@ def pullStructureShiftIso (n : ℤ) :
   (DbCoh C).isoMk (((pull π).commShiftIso n).app (structureObj P) ≪≫
     (shiftFunctor (D B S hS C) n).mapIso (pullStructureIso π))
 
-omit [(DbCoh C).IsTriangulated] in
 /-- `Hom(𝒪_P[n], 𝒪_P[m]) = 0` for `n ≠ m`, if `Hom(𝒪_P, 𝒪_P[k]) = 0` for `k ≠ 0`. -/
 theorem hom_structureShiftDb_eq_zero
     (hext : ∀ k : ℤ, k ≠ 0 → ∀ g : structureObj P ⟶ (structureObj P)⟦k⟧, g = 0) (n m : ℤ)
@@ -137,7 +184,6 @@ theorem exists_indHom_structureShiftDb
   rw [reassoc_of% hnat, Category.assoc, Iso.inv_hom_id_app_assoc, ← ht₀, Functor.map_comp,
     Functor.map_comp]
 
-omit [(DbCoh C).IsTriangulated] in
 /-- `Rπ_*F` is a finite coproduct of objects `𝒪_P[n]` in `D^b_coh(P)`, if it is one in
 `D(𝒪_P)`. -/
 theorem exists_isColimit_pushDb
@@ -154,7 +200,6 @@ theorem exists_isColimit_pushDb
 
 /-! ### The spherical family `𝒪_C[n]` of `D^b_coh(C)` -/
 
-omit [(DbCoh P).IsTriangulated] in
 /-- **The objects `𝒪_C[n]` form a spherical family of `D^b_coh(C)`** (the hypotheses of the twist
 theorem on the family, `SphericalTwist.IsSphericalFamily`, from the corresponding facts about
 `Hom` groups of `D(𝒪_C)`; the first five fields are the lemmas behind
@@ -229,11 +274,12 @@ def structureLiftDb
 
 include hpull hpush hG in
 /-- **The twist `Φ_{C_π}` is an equivalence of `D^b_coh(C)`** (GL26 Theorem 1.7, the fibre
-statement, in the form given by the twist theorem of Seidel–Thomas): for `π : C ⟶ P` with
+statement): for `π : C ⟶ P` with
 `IsSphericalFibre π`, such that `Lπ^*` and `Rπ_*` preserve `D^b_coh`, the counit of
 `Lπ^* ⊣ Rπ_*` lifts to an isomorphism `Lπ^*Rπ_* ≅ Φ_𝒪` on `D_qc(C)`, `D^b_coh(P)` is semisimple
-generated by `𝒪_P`, and the restriction of `Φ_{C_π}` to `D^b_coh(C)` has a right adjoint, that
-restriction is an equivalence. -/
+generated by `𝒪_P`, an object `F` of `D^b_coh(C)` with `Hom(F, 𝒪_C[n]) = 0` for all `n` has
+`Hom(𝒪_C[n], F) = 0` for all `n`, and the restriction of `Φ_{C_π}` to `D^b_coh(C)` has a left and a
+right adjoint, that restriction is an equivalence. -/
 theorem isEquivalence_resFunctor_diagCone
     (hπ : IsProperHom π)
     (lam : push π ⋙ pull π ⟶ transformOver π π (structureObj (pullback π π)))
@@ -244,7 +290,11 @@ theorem isEquivalence_resFunctor_diagCone
     (hsplit : ∀ V : D B S hS P, DbCoh P V →
       ∃ (ι : Type) (_ : Finite ι) (n : ι → ℤ) (a : ∀ i, (structureObj P)⟦n i⟧ ⟶ V),
         Nonempty (IsColimit (Cofan.mk V a)))
-    [(resFunctor (DbCoh C) (transformOver π π (diagCone π)) hT).IsLeftAdjoint] :
+    (hto : ∀ F : D B S hS C, DbCoh C F →
+      (∀ (n : ℤ) (b : F ⟶ (structureObj C)⟦n⟧), b = 0) →
+        ∀ (n : ℤ) (a : (structureObj C)⟦n⟧ ⟶ F), a = 0)
+    [(resFunctor (DbCoh C) (transformOver π π (diagCone π)) hT).IsLeftAdjoint]
+    [(resFunctor (DbCoh C) (transformOver π π (diagCone π)) hT).IsRightAdjoint] :
     (resFunctor (DbCoh C) (transformOver π π (diagCone π)) hT).IsEquivalence := by
   obtain ⟨θ₀, hθ₀, hθr⟩ := hs.exists_generator
   have hτ : ∀ A, DbCoh C A → IsIso ((diagTrans π).app A) := fun A hA =>
@@ -278,5 +328,9 @@ theorem isEquivalence_resFunctor_diagCone
       (bounded_of_adjunction (pullPushDbAdj π hpull hpush) (pullStructureShiftIso π hpull) hvan
         hdec)
       hs.orth)
+    (fun F hF n a => by
+      ext
+      exact hto F.obj F.property
+        (fun m b => congrArg InducedCategory.Hom.hom (hF m (ObjectProperty.homMk b))) n a.hom)
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

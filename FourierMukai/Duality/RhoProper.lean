@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Reflexivity.Basic
 import FourierMukai.Duality.Rho
@@ -9,16 +10,15 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SeparationCancellation
 /-!
 # GL26 Lemma 2.21, case (2): `ρ(f,g)` is invertible when `g` is proper
 
-Guisado Villalgordo–Lank (GL26), **Lemma 2.21** (`lem:neeman186`; Neeman 2023, Theorem 1.8 (iii)),
-**case (2)**: for composable `f : Z ⟶ Y`, `g : Y ⟶ X` with `g` proper, `ρ(f,g) : (g ∘ f)^! ⟶
-f^! ∘ g^!` is an isomorphism on all of `D_qc(X)`.
+Guisado Villalgordo–Lank (GL26), **Lemma 2.21** (`lem:neeman186`; [Nee23, Theorem 1.8 (iii)]),
+**case (2)**: for composable `f : Z ⟶ Y`, `g : Y ⟶ X` with `g` proper,
+`ρ(f,g) : (g ∘ f)^! ⟶ f^! ∘ g^!` is an isomorphism on all of `D_qc(X)`.
 
 ## Main results
 
 * `isIso_upperTimesBaseChange_app_of_isClosed`: The base change map along an open and closed
   immersion is invertible on all of `D_qc`.
-* `isIso_rho_app_of_isProper`: Lemma 2.21, case (2) (`lem:neeman186`; Neeman 2023, Theorem 1.8
-  (iii)).
+* `isIso_rho_app_of_isProper`: Lemma 2.21, case (2) (`lem:neeman186`; [Nee23, Theorem 1.8 (iii)]).
 
 ## Proof
 
@@ -34,19 +34,19 @@ the step of GL26 Lemma 2.22), so that
 
 `Lu^*g^×C ≅ u^×g^×C ≅ (g ∘ u)^×C = (v ∘ f)^×C ≅ f^×v^×C ≅ f^×Lv^*C = 0`.
 
-Nothing is assumed: every input is an AxiomMath theorem.  As for `isIso_rho_app_of_dplusQc`, the
-statement is for any datum `RhoData` (the compactifications defining `ρ(f,g)`); such a datum
-exists for composable separated morphisms of finite type between quasi-compact quasi-separated
-spaces (Nagata, Stacks 0F4D: `nonempty_rhoData`, `Duality/Nagata.lean`).
+  As for `isIso_rho_app_of_dplusQc`, the statement is for any datum `RhoData` (the compactifications
+defining `ρ(f,g)`); such a datum exists for composable separated morphisms of finite type between
+quasi-compact quasi-separated spaces (Nagata, Stacks 0F4D: `nonempty_rhoData`,
+`Duality/Nagata.lean`).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified.Duality
+namespace FourierMukai.Duality
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -72,29 +72,29 @@ theorem isIso_upperTimesBaseChange_app_of_isClosed (sq : IsPullback u f g v)
     (hug : IsQcqsHom hZ (u ≫ g)) (hfv : IsQcqsHom hZ (f ≫ v))
     (hvcl : IsClosed (Set.range (pointsMap B S hS Y.1 v.hom)))
     (hucl : IsClosed (Set.range (pointsMap B S hS W.1 u.hom)))
-    (E : (Spaces.Dqc Z).FullSubcategory) :
+    (E : (AlgebraicSpace.Dqc Z).FullSubcategory) :
     IsIso ((upperTimesBaseChange sq hg hYqc hYqs hvf).app E) := by
   have hu : IsOpenImmersion B S hS u.hom := isOpenImmersion_of_isPullback _ _ _ sq.flip hv
   refine isIso_upperTimesBaseChange_app_of_isZero hZ sq hg hv hvqc hYqc hYqs hvf E
     (fun C hC _ => ?_)
   let eU : upperTimes u hu' ≅ pullQc u :=
-    Spaces.Duality.upperTimesIsoPullQc u
+    FourierMukai.Duality.upperTimesIsoPullQc u
       hu' hu hucl
   let eV : upperTimes v hv' ≅ pullQc v :=
-    Spaces.Duality.upperTimesIsoPullQc v
+    FourierMukai.Duality.upperTimesIsoPullQc v
       hv' hv hvcl
   let e : (pullQc u).obj ((upperTimes g hg).obj C) ≅
       (upperTimes f hf').obj ((pullQc v).obj C) :=
     (eU.app _).symm ≪≫
-      ((Spaces.Duality.upperTimesCompIso u g hu' hg
+      ((FourierMukai.Duality.upperTimesCompIso u g hu' hg
         hug).app C).symm ≪≫
       (upperTimesCongr sq.w hug hfv).app C ≪≫
-      (Spaces.Duality.upperTimesCompIso f v hf' hv'
+      (FourierMukai.Duality.upperTimesCompIso f v hf' hv'
         hfv).app C ≪≫
       (upperTimes f hf').mapIso (eV.app C)
   have hz : IsZero ((pullQc v).obj C) := (isZero_iff_isZero_obj _).2 hC
   have : (upperTimes f hf').IsRightAdjoint :=
-    (Spaces.Duality.upperTimesAdj f hf').isRightAdjoint
+    (FourierMukai.Duality.upperTimesAdj f hf').isRightAdjoint
   exact (Functor.map_isZero (upperTimes f hf') hz).of_iso e
 
 end Clopen
@@ -106,10 +106,14 @@ variable {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X} (D : RhoDa
   (hXN : IsNoetherian B S hS hZ X.1) (hYN : IsNoetherian B S hS hZ Y.1)
 
 include hXN hYN in
-/-- **Lemma 2.21, case (2)** (`lem:neeman186`; Neeman 2023, Theorem 1.8 (iii)): for `g`
-proper, `ρ(f,g) : (g ∘ f)^! ⟶ f^! ∘ g^!` is an isomorphism on all of `D_qc(X)`. -/
+/-- **Lemma 2.21, case (2)** (`lem:neeman186`; [Nee23, Theorem 1.8 (iii)]): for `g` proper,
+`ρ(f,g) : (g ∘ f)^! ⟶ f^! ∘ g^!` is an isomorphism on all of `D_qc(X)`.
+
+Source statement: Let $f\colon Z \to Y$ and $g\colon Y \to X$ be a pair of composable $1$-morphisms
+in $(\operatorname{Sp}/S)_{Noeth,sep,fp}$. Then the morphism $\rho(f,g)\colon (g \circ f)^! \to f^!
+\circ g^!$ is an isomorphism if one of the following holds: […] (2) $g$ is proper -/
 @[paper GL26 "lem:neeman186" "(2)"]
-theorem isIso_rho_app_of_isProper (hg : IsProper B S hS g.hom) (E : (Spaces.Dqc
+theorem isIso_rho_app_of_isProper (hg : IsProper B S hS g.hom) (E : (AlgebraicSpace.Dqc
     X).FullSubcategory) :
     IsIso ((rho D hXN hYN).app E) := by
   have hF := D.facts hXN hYN
@@ -143,7 +147,7 @@ theorem isIso_rho_app_of_isProper (hg : IsProper B S hS g.hom) (E : (Spaces.Dqc
       (isQcqsHom_of_qcqs hZ _ hYN.1 hYN.2.1 hF.2.1.2.1)
       (isQcqsHom_of_qcqs hZ _ hF.2.2.2.1.1 hF.2.2.2.1.2.1 hF.2.1.2.1)
       (isQcqsHom_of_qcqs hZ _ hF.2.2.2.1.1 hF.2.2.2.1.2.1 hF.2.1.2.1) hj₂cl hu'cl _
-  simp only [rho]
+  simp only [rho, rhoOfIso]
   refine IsIso.comp_isIso' (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)
     (IsIso.comp_isIso' (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)
     (IsIso.comp_isIso' ?_ (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)))
@@ -151,7 +155,7 @@ theorem isIso_rho_app_of_isProper (hg : IsProper B S hS g.hom) (E : (Spaces.Dqc
 
 end Rho
 
-end RelativeFM.SpacesVerified.Duality
+end FourierMukai.Duality
 
-#print axioms RelativeFM.SpacesVerified.Duality.isIso_upperTimesBaseChange_app_of_isClosed
-#print axioms RelativeFM.SpacesVerified.Duality.isIso_rho_app_of_isProper
+#print axioms FourierMukai.Duality.isIso_upperTimesBaseChange_app_of_isClosed
+#print axioms FourierMukai.Duality.isIso_rho_app_of_isProper

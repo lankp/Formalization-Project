@@ -27,7 +27,7 @@ namespace GL26b
 section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-open RelativeFM.Spaces.Statements RelativeFM.Spaces.Points
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -92,10 +92,12 @@ $f\colon X \to \operatorname{Spec}(k)$ of algebraic spaces is smooth if, and onl
 $X\times_k \operatorname{Spec}(k^\prime)$ is regular for all field extensions $k^\prime/k$. -/
 theorem lem_regular_iff_for_all_field_extensions {k : Type u} [Field k]
     {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S} {X : AlgebraicSpaces B S hS}
-    (f : X ⟶ fieldSpace hS hk σ) (hfp : IsLocallyOfFinitePresentationHom f) :
+    (f : X ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)
+    (hfp : IsLocallyOfFinitePresentationHom f) :
     IsSmoothHom f ↔
       ∀ (k' : Type u) [Field k'] (hk' : B.Contains (Spec (.of k'))) (σ' : Spec (.of k') ⟶ S)
-        (t : fieldSpace hS hk' σ' ⟶ fieldSpace hS hk σ), IsRegularSpace (pullback f t) := by
+        (t : FourierMukai.AlgebraicSpace.fieldSpace hS hk' σ' ⟶
+          FourierMukai.AlgebraicSpace.fieldSpace hS hk σ), IsRegularSpace (pullback f t) := by
   sorry
 
 /-- **Remark 5.5** (`rmk:regular_locus_generalization`): the locus of points of a decent algebraic

@@ -152,7 +152,7 @@ def derivedPushforwardFactorIso (f : X ⟶ Y) (g : Y ⟶ Z) (h : X ⟶ Z) (w : f
 
 instance instCommShiftDerivedPushforwardFactorIsoHom (f : X ⟶ Y) (g : Y ⟶ Z) (h : X ⟶ Z)
     (w : f ≫ g = h) : NatTrans.CommShift (derivedPushforwardFactorIso f g h w).hom ℤ :=
-  RelativeFM.Spaces.Mates.commShift_conjugateEquiv _ _ (derivedPullbackFactorIso f g h w).inv
+  FourierMukai.Mates.commShift_conjugateEquiv _ _ (derivedPullbackFactorIso f g h w).inv
 
 /-! ### The pullback of a tensor product -/
 

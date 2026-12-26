@@ -1,0 +1,46 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.Duality.NonVacuity
+
+/-!
+# Nagata compactifications: the identity morphism
+
+The identity of the space of an affine, locally Noetherian scheme is proper and has a Nagata
+compactification, so that the hypotheses of [GL26, Lemma 2.22] hold; in particular over a field.
+-/
+
+universe u
+
+namespace FourierMukai.Examples
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open FourierMukai.Duality
+open FourierMukai.AlgebraicSpace
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+variable (B S hS) in
+/-- **The hypotheses of Lemma 2.22 are jointly satisfiable**: over an affine, locally Noetherian
+base scheme `S`, the identity of the base space is a proper 1-morphism of
+`(Sp/S)_{Noeth,sep,fp}` with a Nagata compactification. -/
+theorem nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable
+    (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S] [IsLocallyNoetherian S] :
+    IsNoethSepFpHom hZ (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧ IsProperHom
+      (𝟙 (AlgebraicSpace.baseSpace B S hS)) ∧
+      Nonempty (Compactification (𝟙 (AlgebraicSpace.baseSpace B S hS))) :=
+  ⟨isNoethSepFpHom_id hZ (isNoetherianSpace_baseSpace B S hS hZ),
+    isProperHom_id _,
+    ⟨Compactification.ofIsProper _ (isProperHom_id _)⟩⟩
+
+/-- Example: over `Spec k`, `k` a field. -/
+example (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.of k)))
+    (hZ : B.Contains (⊤_ Scheme.{u})) :
+    IsNoethSepFpHom hZ (𝟙 (AlgebraicSpace.baseSpace B _ hk)) ∧ IsProperHom
+      (𝟙 (AlgebraicSpace.baseSpace B _ hk)) ∧
+      Nonempty (Compactification (𝟙 (AlgebraicSpace.baseSpace B _ hk))) :=
+  nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable B _ hk hZ
+
+end FourierMukai.Examples

@@ -1,19 +1,22 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.Fibration
+import FourierMukai.Examples.EllipticFibration.Defs
+import FourierMukai.Statements.Notions
 import FourierMukai.Examples.EllipticFibration.DiagonalIdeal
 
 /-!
 # GL26 Theorem 1.7: spherical fibres
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
-**Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), proved in §11.  Theorem 10.13
-(`thm:descent_ascent`) and Proposition 11.4 (`prop:derived_pullback_ideal_sheaf`) reduce it to the
-fibres of the fibration over field-valued points.  The fibre statement is proved by the twist
-theorem of Seidel–Thomas (`RelativeFM.SphericalTwist.isEquivalence_twist`,
-`FourierMukai/Examples/SphericalTwist/Twist.lean`) for the structure sheaf of the fibre.
+**Theorem 1.7** (`thm:elliptic_fibration_autoequivalence`), proved in §11.  The proof reduces,
+by Theorem 10.13 (`thm:descent_ascent`) and Proposition 11.4
+(`prop:derived_pullback_ideal_sheaf`), to the fibres of the fibration over field-valued points.  The
+fibre statement is that the twist along the structure sheaf of the fibre is an equivalence
+(`isEquivalence_resFunctor_diagCone`, `FourierMukai/Examples/EllipticFibration/FibreTwist.lean`, by
+`SphericalTwist.EvaluationData.isEquivalence_of_isSphericalFamily_of_isRightAdjoint`).
 
 For a morphism `π : C ⟶ P` of algebraic spaces (`P = Spec K` a field-valued point of the base, `C`
 the fibre), `IsSphericalFibre π` collects the facts about `Hom` groups out of `𝒪_C` in `D(𝒪_C)` that
@@ -31,10 +34,10 @@ carried across `e` (`isEquivalenceOn_transform_diagCone_of_iso`,
 `FourierMukai/Examples/EllipticFibration/Autoequivalence.lean`).
 `IsSphericalFibre π` is stated for an arbitrary `π : C ⟶ Spec K`.
 
-## What is not assumed
+## Finiteness
 
-No finiteness of `Hom(𝒪_C[n], F)` is part of `IsSphericalFibre`: it follows from properness of
-`π` (Stacks 08GK) and `exists_isColimit_cofan_of_dbCoh`.
+`IsSphericalFibre` does not ask that `Hom(𝒪_C[n], F)` be finite: this follows from properness of `π`
+(Stacks 08GK) and `exists_isColimit_cofan_of_dbCoh`.
 -/
 
 noncomputable section
@@ -42,9 +45,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.Kernels
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform.Elliptic
+
+open FourierMukai.IntegralTransform
 
 universe u
 
@@ -58,8 +63,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **The structure sheaf of a fibre is a `1`-spherical object, relative to the base**: the facts
 about `π : C ⟶ P` (for GL26 Theorem 1.7: `P = Spec K` a field-valued point and `C` the fibre, a
 proper Gorenstein curve of genus one with `H⁰(C, 𝒪_C) = K` and trivial dualizing sheaf) that the
-twist theorem `RelativeFM.SphericalTwist.isEquivalence_twist` uses for `E = 𝒪_C` and `d = 1`.  All
-are statements about `Hom` groups of `D(𝒪_C)`:
+fibre statement `isEquivalence_resFunctor_diagCone` uses: the objects `𝒪_C[n]` form a spherical
+family with `d = 1`.  All are statements about `Hom` groups of `D(𝒪_C)`:
 
 * `end_surjective`: every endomorphism of `𝒪_C` is the pullback of an endomorphism of `𝒪_P`
   (`H⁰(C, 𝒪_C) = K`);
@@ -82,4 +87,4 @@ structure IsSphericalFibre {C P : AlgebraicSpaces B S hS} (π : C ⟶ P) : Prop 
     (∀ (n : ℤ) (a : (structureObj C)⟦n⟧ ⟶ F), a = 0) →
       ∀ (n : ℤ) (b : F ⟶ (structureObj C)⟦n⟧), b = 0
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

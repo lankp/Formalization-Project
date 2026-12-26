@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Examples.EllipticFibration.EndUnit
 import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
@@ -33,7 +34,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
+
+open FourierMukai.AlgebraicSpace
 
 universe w v u
 
@@ -116,33 +119,35 @@ instance (a : Stacks.Cohomology.SiteModules.GlobalSectionRing
 `a` on the unit module. -/
 theorem centralNatTrans_app_structureObj (a : Stacks.Cohomology.SiteModules.GlobalSectionRing
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) :
-    (centralNatTrans a).app (Kernels.structureObj X) =
+    (centralNatTrans a).app (IntegralTransform.structureObj X) =
       (DerivedCategory.singleFunctor _ 0).map (smulHom _ a (SheafOfModules.unit _)) :=
   mapDerivedCategory_id_app_single _ _
 
 /-- **Endomorphisms of `𝒪_X` act centrally**: for `t : 𝒪_X ⟶ 𝒪_X` and `θ : 𝒪_X ⟶ 𝒪_X[n]` in
 `D(𝒪_X)`, `t ≫ θ = θ ≫ t[n]`. -/
-theorem comp_eq_comp_shift (t : Kernels.structureObj X ⟶ Kernels.structureObj X) (n : ℤ)
-    (θ : Kernels.structureObj X ⟶ (Kernels.structureObj X)⟦n⟧) : t ≫ θ = θ ≫ t⟦n⟧' := by
+theorem comp_eq_comp_shift (t : IntegralTransform.structureObj X ⟶ IntegralTransform.structureObj X)
+    (n : ℤ)
+    (θ : IntegralTransform.structureObj X ⟶ (IntegralTransform.structureObj X)⟦n⟧) : t ≫ θ = θ ≫
+      t⟦n⟧' := by
   obtain ⟨f, rfl⟩ :=
     (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).map_surjective t
   obtain ⟨a, ha⟩ : ∃ a, smulHom _ a (SheafOfModules.unit _) = f :=
     ⟨endUnitSection _ f, endUnitSection_injective _ (endUnitSection_smulHom _ _)⟩
   subst ha
   rw [← centralNatTrans_app_structureObj, NatTrans.shift_app (centralNatTrans a) n]
-  rw [Functor.commShiftIso_id_hom_app, Functor.commShiftIso_id_inv_app]
-  erw [Category.id_comp, Category.comp_id]
+  simp only [Functor.commShiftIso_id_hom_app, Functor.commShiftIso_id_inv_app, Functor.comp_obj,
+    Functor.id_obj, Category.id_comp, Category.comp_id]
   exact ((centralNatTrans a).naturality θ).symm
 
 /-- **A left generator of `Hom(𝒪_X, 𝒪_X[n])` is a right generator** (the hypotheses `hθr` and `hθl`
 of the spherical-twist theorem for `E = 𝒪_X`): if every `g : 𝒪_X ⟶ 𝒪_X[n]` is `t ≫ θ` for some
 endomorphism `t` of `𝒪_X`, then every `g` is `θ ≫ t[n]` for some `t`. -/
 theorem exists_eq_comp_shift_of_exists_eq_comp {n : ℤ}
-    (θ : Kernels.structureObj X ⟶ (Kernels.structureObj X)⟦n⟧)
-    (hθr : ∀ g : Kernels.structureObj X ⟶ (Kernels.structureObj X)⟦n⟧,
-      ∃ t : Kernels.structureObj X ⟶ Kernels.structureObj X, g = t ≫ θ)
-    (g : Kernels.structureObj X ⟶ (Kernels.structureObj X)⟦n⟧) :
-    ∃ t : Kernels.structureObj X ⟶ Kernels.structureObj X, g = θ ≫ t⟦n⟧' :=
+    (θ : IntegralTransform.structureObj X ⟶ (IntegralTransform.structureObj X)⟦n⟧)
+    (hθr : ∀ g : IntegralTransform.structureObj X ⟶ (IntegralTransform.structureObj X)⟦n⟧,
+      ∃ t : IntegralTransform.structureObj X ⟶ IntegralTransform.structureObj X, g = t ≫ θ)
+    (g : IntegralTransform.structureObj X ⟶ (IntegralTransform.structureObj X)⟦n⟧) :
+    ∃ t : IntegralTransform.structureObj X ⟶ IntegralTransform.structureObj X, g = θ ≫ t⟦n⟧' :=
   (hθr g).imp fun t h => h.trans (comp_eq_comp_shift t n θ)
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

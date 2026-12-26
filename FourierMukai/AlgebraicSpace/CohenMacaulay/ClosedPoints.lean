@@ -45,8 +45,8 @@ algebraic space, Cohen–Macaulay, depth, Krull dimension, closed point
 
 noncomputable section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-  IsLocalRing TopologicalSpace RelativeFM.Spaces.Statements RelativeFM.Spaces.Points
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space IsLocalRing
+  TopologicalSpace
 
 universe u
 
@@ -171,7 +171,8 @@ attained is part of `IsGreatest`. -/
 @[paper Lan26k "lem:max_closed_depth"]
 theorem isGreatest_localRingDepth_dimension [Nonempty (Pts X)] (hX : IsDecentSpace B S hS X.1)
     (hXc : IsQuasiCompactSpace B S hS X.1) (hf : IsLocallyOfFiniteType B S hS f.hom) :
-    IsGreatest {d : WithBot ℕ∞ | ∃ x : Pts X, IsClosedPt x ∧ localRingDepth B S hS x = d}
+    IsGreatest {d : WithBot ℕ∞ | ∃ x : Pts X, IsClosedPt x ∧ AlgebraicGeometry.Space.localRingDepth
+      B S hS x = d}
       (dimension B S hS X.1 X.2) := by
   have hN := hasEtaleLocalProperty_isLocallyNoetherian hf
   constructor

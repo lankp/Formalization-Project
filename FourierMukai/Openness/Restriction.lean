@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Equivalence.Generation
 
@@ -15,14 +16,14 @@ For functors `F : C ⥤ D`, `F' : C' ⥤ D'` and fully faithful `G₁ : C' ⥤ C
 `F' ≅ G₁ ⋙ F ⋙ G₂`, and object properties `P'`, `P`, `Q`, `Q'` matched by `G₁`, `G₂` up to
 isomorphism: if `F` restricts to a fully faithful functor (resp. an equivalence) `P → Q`, then
 `F'` restricts to one `P' → Q'` (`fFOrEquivOn_conj`).  The notions are
-`Statements.FullyFaithfulOn`, `IsEquivalenceOn`, `FFOrEquivOn`.
+`CategoricalPreliminaries.FullyFaithfulOn`, `IsEquivalenceOn`, `FFOrEquivOn`.
 -/
 
 open CategoryTheory
 
-namespace RelativeFM.Spaces.Openness
+namespace FourierMukai.Openness
 
-open RelativeFM.Spaces.Statements RelativeFM.Spaces.DescentAscent
+open FourierMukai.CategoricalPreliminaries FourierMukai.Equivalence
 
 variable {C : Type*} [Category* C] {D : Type*} [Category* D] {C' : Type*} [Category* C']
   {D' : Type*} [Category* D']
@@ -82,4 +83,12 @@ theorem fFOrEquivOn_conj (equiv : Bool) {P' : ObjectProperty C'} {P : ObjectProp
   · exact fullyFaithfulOn_conj G₁ G₂ e hP hQ h
   · exact isEquivalenceOn_conj G₁ G₂ e hP hPes hQ hQes h
 
-end RelativeFM.Spaces.Openness
+/-- Let `F' ≅ F`.  If `F` restricts to a fully faithful functor (resp. an equivalence) `P → Q`, so
+does `F'`. -/
+theorem fFOrEquivOn_of_iso (equiv : Bool) {P : ObjectProperty C} {Q : ObjectProperty D}
+    [Q.IsClosedUnderIsomorphisms] {F F' : C ⥤ D} (e : F' ≅ F) (h : FFOrEquivOn equiv P Q F) :
+    FFOrEquivOn equiv P Q F' :=
+  fFOrEquivOn_conj equiv (𝟭 C) (𝟭 D) (e ≪≫ F.rightUnitor.symm ≪≫ (F ⋙ 𝟭 D).leftUnitor.symm)
+    (fun _ h ↦ h) (fun X h ↦ ⟨X, h, ⟨Iso.refl _⟩⟩) (fun _ h ↦ h) (fun X h ↦ ⟨X, h, ⟨Iso.refl _⟩⟩) h
+
+end FourierMukai.Openness

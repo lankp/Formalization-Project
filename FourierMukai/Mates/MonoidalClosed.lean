@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Mates.Monoidal
 import FourierMukai.AlgebraicSpace.InternalHom.Basic
@@ -17,7 +18,7 @@ closed structure: `- ⊗^L E` has the right adjoint `𝐑𝓗om(E, -)` on `D_qc(
 
 ## What is built
 
-* `monoidalClosedDqc h08F5 adj : MonoidalClosed (D_qc(X))` for a coherator `adj : i ⊣ Q` of `X`
+* `monoidalClosedDqc adj : MonoidalClosed (D_qc(X))` for a coherator `adj : i ⊣ Q` of `X`
   (GL26 Lemma 2.11): the internal Hom is `qcHom adj E = Q ∘ R𝓗om(i E, i -)`
   (`ihom_monoidalClosedDqc`), with the adjunction `tensorQcRightQcHomAdj` of
   `- ⊗^L E ⊣ 𝐑𝓗om(E, -)` transported along the symmetry `E ⊗^L - ≅ - ⊗^L E` of `symmetricDqc`.
@@ -32,10 +33,10 @@ adjoint of `- ⊗ E`.  In the symmetric monoidal `D_qc(X)` the two are identifie
 coherator only up to unique isomorphism (`tensorQcRightAdjointIsoQcHom`).  The `Δ`-compatibility of
 `⊗` and `𝐑𝓗om` is `FourierMukai/Mates/DeltaMonoidal.lean`.
 
-## Inputs
+## Implementation notes
 
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5); for
-`monoidalClosedDqcOfQcqs` also `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`
+The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks
+08F5); for `monoidalClosedDqcOfQcqs` also `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived`
 (Stacks 0CR4).
 
 ## Non-vacuity
@@ -48,7 +49,9 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
+
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -98,4 +101,4 @@ def monoidalClosedDqcOfQcqs (hZ : B.Contains (⊤_ Scheme.{u}))
     @MonoidalClosed (Dqc X).FullSubcategory _ (monoidalDqc X) :=
   monoidalClosedDqc (coheratorAdj hZ X hqc hqs)
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

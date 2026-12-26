@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.Basic
 import Mathlib.CategoryTheory.Limits.Shapes.Products
@@ -16,8 +17,8 @@ Lemma 3.1(1) of
 containing `H[a,b]` and closed under small coproducts, extensions and direct
 summands.
 
-Two pieces of Mathlib infrastructure are proved here on the way, and are reusable
-independently of the paper:
+Two pieces of Mathlib infrastructure are proved here on the way, and are reusable independently of
+[LP26]:
 
 * the retract closure of a class closed under `Discrete J`-colimits is closed under
   them (`ObjectProperty.retractClosure.IsClosedUnderColimitsOfShape`);
@@ -29,14 +30,16 @@ The six items of the lemma are stated for the `envelope` of
 
 ## Main results
 
-* `RelativeWeakApprox.envelope_isClosedUnderColimitsOfShape_discrete`: Lemma 3.1(1) , coproduct
+* `FourierMukai.WeakApproximability.envelope_isClosedUnderColimitsOfShape_discrete`: Lemma 3.1(1) ,
+  coproduct part.
+* `FourierMukai.WeakApproximability.envelope_isTriangulatedClosed₂`: Lemma 3.1(1) , extension part.
+* `FourierMukai.WeakApproximability.envelope_isStableUnderRetracts`: Lemma 3.1(1) , direct-summand
   part.
-* `RelativeWeakApprox.envelope_isTriangulatedClosed₂`: Lemma 3.1(1) , extension part.
-* `RelativeWeakApprox.envelope_isStableUnderRetracts`: Lemma 3.1(1) , direct-summand part.
-* `RelativeWeakApprox.envelope_isClosedUnderIsomorphisms`: Lemma 3.1(1): the envelope is strictly
-  full.
-* `RelativeWeakApprox.shiftInterval_le_envelope`: Lemma 3.1(1): the envelope contains `H[a,b]`.
-* `RelativeWeakApprox.envelope_le_of_shiftInterval_le`: Lemma 3.1(1) , minimality.
+* `FourierMukai.WeakApproximability.envelope_isClosedUnderIsomorphisms`: Lemma 3.1(1): the envelope
+  is strictly full.
+* `FourierMukai.WeakApproximability.shiftInterval_le_envelope`: Lemma 3.1(1): the envelope contains
+  `H[a,b]`.
+* `FourierMukai.WeakApproximability.envelope_le_of_shiftInterval_le`: Lemma 3.1(1) , minimality.
 -/
 
 @[expose] public section
@@ -99,7 +102,7 @@ end CategoryTheory.ObjectProperty
 
 end
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
@@ -144,7 +147,7 @@ the smallest strictly full subcategory of $\mathcal{T}$ closed under these opera
 $H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(coproducts)"]
 theorem envelope_isClosedUnderColimitsOfShape_discrete [HasCoproducts.{v} C] (J : Type v) :
-    (envelope H a b).IsClosedUnderColimitsOfShape (Discrete J) := by
+    (envelope.{v} H a b).IsClosedUnderColimitsOfShape (Discrete J) := by
   unfold envelope
   infer_instance
 
@@ -156,7 +159,7 @@ H\rangle}^{[a,b]}$ is closed under small coproducts, extensions, and direct summ
 the smallest strictly full subcategory of $\mathcal{T}$ closed under these operations that contains
 $H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(extensions)"]
-theorem envelope_isTriangulatedClosed₂ : (envelope H a b).IsTriangulatedClosed₂ := by
+theorem envelope_isTriangulatedClosed₂ : (envelope.{v} H a b).IsTriangulatedClosed₂ := by
   unfold envelope
   infer_instance
 
@@ -168,7 +171,7 @@ H\rangle}^{[a,b]}$ is closed under small coproducts, extensions, and direct summ
 the smallest strictly full subcategory of $\mathcal{T}$ closed under these operations that contains
 $H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(direct summands)"]
-theorem envelope_isStableUnderRetracts : (envelope H a b).IsStableUnderRetracts := by
+theorem envelope_isStableUnderRetracts : (envelope.{v} H a b).IsStableUnderRetracts := by
   unfold envelope
   infer_instance
 
@@ -180,7 +183,7 @@ H\rangle}^{[a,b]}$ is closed under small coproducts, extensions, and direct summ
 the smallest strictly full subcategory of $\mathcal{T}$ closed under these operations that contains
 $H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(strictly full)"]
-theorem envelope_isClosedUnderIsomorphisms : (envelope H a b).IsClosedUnderIsomorphisms := by
+theorem envelope_isClosedUnderIsomorphisms : (envelope.{v} H a b).IsClosedUnderIsomorphisms := by
   unfold envelope
   infer_instance
 
@@ -192,7 +195,7 @@ H\rangle}^{[a,b]}$ is closed under small coproducts, extensions, and direct summ
 the smallest strictly full subcategory of $\mathcal{T}$ closed under these operations that contains
 $H[a,b]$. -/
 @[paper LP26 "lem:closures1" "(contains H[a,b])"]
-theorem shiftInterval_le_envelope : shiftInterval H a b ≤ envelope H a b := fun X hX =>
+theorem shiftInterval_le_envelope : shiftInterval H a b ≤ envelope.{v} H a b := fun X hX =>
   ObjectProperty.le_retractClosure _ X (Coprod.of_mem X hX)
 
 /-- **Lemma 3.1(1)** (`lem:closures1`), minimality.
@@ -206,10 +209,10 @@ $H[a,b]$. -/
 theorem envelope_le_of_shiftInterval_le {Q : ObjectProperty C} [Q.IsClosedUnderIsomorphisms]
     [∀ (J : Type v), Q.IsClosedUnderColimitsOfShape (Discrete J)]
     [Q.IsTriangulatedClosed₂] [Q.IsStableUnderRetracts]
-    (hQ : shiftInterval H a b ≤ Q) : envelope H a b ≤ Q := by
+    (hQ : shiftInterval H a b ≤ Q) : envelope.{v} H a b ≤ Q := by
   rw [envelope, ObjectProperty.retractClosure_le_iff]
   exact Coprod.le hQ
 
 end Envelope
 
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

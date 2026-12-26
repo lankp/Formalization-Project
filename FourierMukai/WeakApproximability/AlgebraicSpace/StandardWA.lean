@@ -1,12 +1,13 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Tags.Attribute
 import FourierMukai.WeakApproximability.AlgebraicSpace.Approximable
 import FourierMukai.WeakApproximability.Gluing
 import FourierMukai.WeakApproximability.GluedPreferredClass
-import FourierMukai.WeakApproximability.SumUniversePreferred
+import FourierMukai.WeakApproximability.PreferredClassTransport
 import FourierMukai.WeakApproximability.TStructureExt
 
 /-!
@@ -25,18 +26,19 @@ Lank–Pauwels, *Gluing weak approximability along recollements* (LP26):
 * `satisfiesStandardWA_of_isElementaryDistinguishedSquare`: **Proposition 5.8**, standard W.A. part,
   over algebraic spaces.
 * `satisfiesStandardWA_of_isEmpty`,
-  `satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity`: non-vacuity.
+  `FourierMukai.Examples.satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity`:
+  non-vacuity.
 * `isLE_derivedAssociated_iff`, `satisfiesStandardWA_space`: the affine base case with the standard
   `t`-structure.  The weak approximation data of the module model
-  (`Affine.exists_paperWeakApproximationData_of_fg`) have the standard `t`-structure of
-  `D_{V(I)}(A-Mod)`; the comparison `Φ : D(R) ⥤ D(𝒪_{Spec R})` (Stacks 06Z0) is `t`-exact and
+  (`WeakApproximability.Affine.exists_weakApproximationData_of_fg`) have the standard `t`-structure
+  of `D_{V(I)}(A-Mod)`; the comparison `Φ : D(R) ⥤ D(𝒪_{Spec R})` (Stacks 06Z0) is `t`-exact and
   reflects the aisles (`Hⁱ(Φ M) ≅ Hⁱ(M)^~`, and `M ↦ M^~` reflects zero objects because `Φ` is
   fully faithful), so the transported `t`-structure on `D_{qc,V(I)}(Spec R)` is the standard one.
-* `satisfiesWA_of_qcqs`, `satisfiesPaperWA_dqc_of_qcqs`: **Corollary 1.2**, first and second claim,
-  deduced from standard W.A. (Remark 5.4).
+* `satisfiesWA_of_qcqs`, `isWeaklyApproximable_dqc_of_qcqs`: **Corollary 1.2**, first and second
+  claim, deduced from standard W.A. (Remark 5.4).
 * `satisfiesStandardWA_of_iso`, `satisfiesStandardWA_of_qcqs`,
-  `satisfiesStandardWA_of_qcqs_nonVacuity`: **Corollary 1.2**, standard W.A., by the induction
-  principle Stacks 09IT; non-vacuity at an affine `h_{T₀}` with a point (`Spec ℤ`,
+  `FourierMukai.Examples.satisfiesStandardWA_of_qcqs_nonVacuity`: **Corollary 1.2**, standard W.A.,
+  by the induction principle Stacks 09IT; non-vacuity at an affine `h_{T₀}` with a point (`Spec ℤ`,
   `exists_site_intObject_isAffine_nonempty`).
 
 ## Proof
@@ -47,8 +49,8 @@ Fix `S` closed with quasi-compact complement and the recollement
 `i^* = Lj^*`, `i_* = Rj_*`, `j_! = ` the inclusion.
 
 * The standard `t`-structures of `D_Z` and `D_U` are in the preferred classes
-  (`inPreferredClass_of_paperData_univ`): on `D_Z` because `U` satisfies standard W.A., on `D_U`
-  by the `t`-exact equivalence `Lf^*` (GL26 Lemma A.6,
+  (`inPreferredClass_of_weakApproximationData_univ`): on `D_Z` because `U` satisfies standard W.A.,
+  on `D_U` by the `t`-exact equivalence `Lf^*` (GL26 Lemma A.6,
   `isIso_edsAdj_unit_counit_and_preserves_isLE_isGE`) and standard W.A. of `Y`.
 * So the glued `t`-structure `D_gl` of the two is in the preferred class of `D_{qc,S}(X)`
   (`inPreferredClass_gluedTStructure`), with the compact generator `G'` of `D_{qc,S}(X)` (Stacks
@@ -57,52 +59,51 @@ Fix `S` closed with quasi-compact complement and the recollement
   `Rj_* D^{≤ 0}_qc(U) ⊆ D^{≤ r}_qc(X)`.  The gluing triangle `j_! j^* E → E → i_* i^* E →` gives
   `D_gl^{≤ 0} ⊆ D^{≤ r}` and, rotated, `D^{≤ 0} ⊆ D_gl^{≤ r + 1}`.
 * So the glued and the standard `t`-structures are equivalent, the standard one is in the preferred
-  class, and [Burke/Neeman/Pauwels:2023, Lemma 3.7] (`exists_paperData_of_inPreferredClass`) gives
-  the weak approximation data.
+  class, and [Burke/Neeman/Pauwels:2023, Lemma 3.7]
+  (`exists_weakApproximationData_of_inPreferredClass`) gives the weak approximation data.
 
-The gluing triangle used is the first triangle of `RelativeWeakApprox.Recollement`, with the roles
-of LP26 Proposition 5.8: `D_U = D_{qc,S ∩ T}(X)` with `j_!` the inclusion.
+The gluing triangle used is the first triangle of `FourierMukai.WeakApproximability.Recollement`,
+with the roles of LP26 Proposition 5.8: `D_U = D_{qc,S ∩ T}(X)` with `j_!` the inclusion.
 
 ## Rendering
 
 * As in `FourierMukai/WeakApproximability/AlgebraicSpace/Basic.lean`: `SatisfiesStandardWA`
-  (Definition 5.3) with `SumUniverse.PaperWeakApproximationData.{u}` (coproducts over `Type u`),
+  (Definition 5.3) with `WeakApproximationData.{u}` (coproducts over `Type u`),
   elementary distinguished squares in AxiomMath's sense, "quasi-compact quasi-separated" as six
   hypotheses.
-* Neeman's equivalence of `t`-structures is `Spaces.AppendixA.TStructureEquivalent`.
-* The glued `t`-structure is `RelativeWeakApprox.Recollement.gluedTStructure`.
+* Neeman's equivalence of `t`-structures is `WeakApproximability.TStructureEquivalent`.
+* The glued `t`-structure is `FourierMukai.WeakApproximability.Recollement.gluedTStructure`.
 
-## Assumptions
+## Implementation notes
 
-The AxiomMath theorems used by `satisfiesWA_of_isElementaryDistinguishedSquare` and by Lemma 5.7
-(`push_of_isOpenImmersion`); for Corollary 1.2 also
+The proofs use `satisfiesWA_of_isElementaryDistinguishedSquare`, Lemma 5.7
+(`push_of_isOpenImmersion`), Stacks 09SR and, for Corollary 1.2, AxiomMath's
 `AlgebraicGeometry.Space.qcqs_induction_on_enlargement` (Stacks 09IT) and
 `AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset` (Stacks 08GM).
-Stacks 09SR is AxiomMath's theorem.  No new tagged input; nothing else.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-open RelativeWeakApprox
 
-namespace RelativeFM.Spaces.LP26
+namespace FourierMukai.WeakApproximability
 
-namespace GluedPreferred
+section GluedPreferred
 
 /-! ### Transport of data along an equivalence, keeping track of the `t`-structure -/
 
 /-- Weak approximation data on `D` give weak approximation data on `C` along a triangulated
 equivalence `e : C ≌ D` (across Hom universes), whose `t`-structure is `X ∈ C^{≤ n}` iff
-`e X ∈ D^{≤ n}` (`SumUniverse.PaperWeakApproximationData.transport` along `e⁻¹`). -/
-theorem exists_paperData_of_equivalence.{w', vC', vD', uC', uD'} {C : Type uC'} {D : Type uD'}
+`e X ∈ D^{≤ n}` (`WeakApproximability.WeakApproximationData.transport` along `e⁻¹`). -/
+theorem exists_weakApproximationData_of_equivalence.{w', vC', vD', uC', uD'} {C : Type uC'}
+    {D : Type uD'}
     [Category.{vC'} C] [Category.{vD'} D] [Preadditive C] [Preadditive D]
     [HasZeroObject C] [HasZeroObject D] [HasShift C ℤ] [HasShift D ℤ]
     [∀ n : ℤ, (shiftFunctor C n).Additive] [∀ n : ℤ, (shiftFunctor D n).Additive]
     [Pretriangulated C] [Pretriangulated D] (e : C ≌ D) [e.functor.Additive]
     [e.functor.CommShift ℤ] [e.inverse.CommShift ℤ] [e.inverse.IsTriangulated]
-    (W : SumUniverse.PaperWeakApproximationData.{w'} D) :
-    ∃ W' : SumUniverse.PaperWeakApproximationData.{w'} C,
+    (W : WeakApproximationData.{w'} D) :
+    ∃ W' : WeakApproximationData.{w'} C,
       ∀ (n : ℤ) (X : C), W'.t.le n X ↔ W.t.le n (e.functor.obj X) := by
   have : e.inverse.Additive := e.toAdjunction.right_adjoint_additive
   let : e.symm.functor.CommShift ℤ := inferInstanceAs (e.inverse.CommShift ℤ)
@@ -115,19 +116,20 @@ theorem exists_paperData_of_equivalence.{w', vC', vD', uC', uD'} {C : Type uC'} 
 
 /-- In a pretriangulated category all of whose objects are zero, **every** `t`-structure carries
 weak approximation data (for every coproduct universe `w`). -/
-theorem exists_paperData_eq_of_forall_isZero.{w', v', u'} {C : Type u'} [Category.{v'} C]
+theorem exists_weakApproximationData_eq_of_forall_isZero.{w', v', u'} {C : Type u'}
+    [Category.{v'} C]
     [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
     [Pretriangulated C] (h : ∀ X : C, IsZero X) (t : TStructure C) :
-    ∃ W : SumUniverse.PaperWeakApproximationData.{w'} C, W.t = t := by
-  obtain ⟨W₀⟩ := satisfiesPaperWA_of_forall_isZero.{w'} h
-  refine ⟨{ W₀ with
-    t := t
+    ∃ W : WeakApproximationData.{w'} C, W.t = t := by
+  obtain ⟨W₀⟩ := isWeaklyApproximable_of_forall_isZero.{w'} h
+  refine ⟨⟨W₀.G, t, W₀.A, { W₀.isWeakApproximationData with
     G_mem_le := (t.le_iff_isLE _ _).2 (t.isLE_of_isZero (h _) _)
     hom_vanishing := fun {Y} _ f => (h Y).eq_of_tgt f 0
     exists_triangle := fun F _ => by
       obtain ⟨E, D', f, g, k, hT, hE, -⟩ := W₀.exists_triangle F
         ((W₀.t.le_iff_isLE _ _).2 (W₀.t.isLE_of_isZero (h F) 0))
-      exact ⟨E, D', f, g, k, hT, hE, (t.le_iff_isLE _ _).2 (t.isLE_of_isZero (h D') _)⟩ }, rfl⟩
+      exact ⟨E, D', f, g, k, hT, hE,
+        (t.le_iff_isLE _ _).2 (t.isLE_of_isZero (h D') _)⟩ }⟩, rfl⟩
 
 end GluedPreferred
 
@@ -147,7 +149,7 @@ attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheaf
 
 attribute [local instance] pointTopology
 
-open Supported RelativeFM.Spaces.AppendixA
+open FourierMukai.AlgebraicSpace FourierMukai.PreferredEquivalence
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -155,26 +157,88 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `D_{qc,T}` is zero (Stacks 04K5), and in a zero category every `t`-structure, in particular the
 standard one, carries weak approximation data. -/
 theorem satisfiesStandardWA_of_isEmpty
-    (Y : AlgebraicSpaces B S hS) [(QcohDerived B S hS Y).IsTriangulated]
-    [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
-    (h : IsEmpty (points B S hS Y.1)) : SatisfiesStandardWA Y := fun T _ _ =>
-  GluedPreferred.exists_paperData_eq_of_forall_isZero (fun E => by
-    refine IsZero.of_full_of_faithful_of_isZero (ιZ Y T) E ?_
-    have hH : ∀ i : ℤ, IsZero ((DerivedCategory.homologyFunctor
-        (Space.Modules.{u, u} B S hS Y.1 Y.2) i).obj E.obj.obj) := fun i =>
-      ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) Y _).1
-        (Set.eq_empty_of_isEmpty _)
-    have : E.obj.obj.IsLE 0 := (DerivedCategory.isLE_iff _ _).2 fun i _ => hH i
-    have : E.obj.obj.IsGE 1 := (DerivedCategory.isGE_iff _ _).2 fun i _ => hH i
-    exact DerivedCategory.TStructure.t.isZero E.obj.obj 0 1) _
+    (Y : AlgebraicSpaces B S hS)
+    (h : IsEmpty (points B S hS Y.1)) : SatisfiesStandardWA Y :=
+  (satisfiesStandardWA_iff Y).2 fun T _ _ =>
+    exists_weakApproximationData_eq_of_forall_isZero (fun E => by
+      refine IsZero.of_full_of_faithful_of_isZero (ιZ Y T) E ?_
+      have hH : ∀ i : ℤ, IsZero ((DerivedCategory.homologyFunctor
+          (Space.Modules.{u, u} B S hS Y.1 Y.2) i).obj E.obj.obj) := fun i =>
+        ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) Y _).1
+          (Set.eq_empty_of_isEmpty _)
+      have : E.obj.obj.IsLE 0 := (DerivedCategory.isLE_iff _ _).2 fun i _ => hH i
+      have : E.obj.obj.IsGE 1 := (DerivedCategory.isGE_iff _ _).2 fun i _ => hH i
+      exact DerivedCategory.TStructure.t.isZero E.obj.obj 0 1) _
 
 section Proposition
 
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
 
-set_option maxHeartbeats 1000000 in
--- The elaboration of the instance terms is slow.
+/-- Let `(U ⊆ X, f : Y ⟶ X)` be an elementary distinguished square and `Z ⊆ |X| ∖ |U|` closed.  An
+object `M` of `D_{qc,Z}(X)` lies in `D^{≤ n}` iff `Lf^*M` does ([GL26, Lemma A.6
+(`lem:etale_nbhd_preferred_class_equivalences`)]). -/
+theorem standardTStructure_le_pullZ_obj_iff
+    {X : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {Uo : Subfunctor X.1} {fV : V ⟶ X.1}
+    (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V)
+    {Z : Set (points B S hS X.1)} (hZc : IsClosed Z)
+    (hZT : Z ⊆ (Set.range (pointsMap B S hS (edsOpen B S hS hsq).1 (edsOpenHom B S hS hsq).hom))ᶜ)
+    (M : DqcZ X Z) (n : ℤ) :
+    (standardTStructure (edsEtale B S hS hsq) (edsW hsq Z)).le n
+        ((pullZ (edsEtaleHom B S hS hsq) Z).obj M) ↔ (standardTStructure X Z).le n M := by
+  have hA6 := isIso_edsAdj_unit_counit_and_preserves_isLE_isGE hsq hZ hXqs hVqc hVqs Z hZc hZT
+  have := hA6.1
+  constructor
+  · intro hM
+    rw [TStructure.le_iff_isLE] at hM
+    exact ((standardTStructure X Z).le n).prop_of_iso
+      (asIso ((edsAdj hsq hZ hXqs hVqc hVqs Z hZc).unit.app M)).symm
+        (((standardTStructure X Z).le_iff_isLE _ _).2 ((hA6.2.2.2 _ n).1 hM))
+  · intro hM
+    rw [TStructure.le_iff_isLE] at hM ⊢
+    exact (hA6.2.2.1 M n).1 hM
+
+/-- **The standard `t`-structure on the étale side** ([GL26, Lemma A.6
+(`lem:etale_nbhd_preferred_class_equivalences`)]).  Let `(U ⊆ X, f : Y ⟶ X)` be an elementary
+distinguished square of quasi-separated algebraic spaces with `Y` quasi-compact, and `Z ⊆ |X| ∖ |U|`
+closed.  If `D_{qc,|f|⁻¹ Z}(Y)` carries weak approximation data whose `t`-structure is the standard
+one, so does `D_{qc,Z}(X)`: the equivalence `Lf^*` between the two is `t`-exact. -/
+theorem exists_weakApproximationData_eq_of_edsEtale
+    {X : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    {Uo : Subfunctor X.1} {fV : V ⟶ X.1}
+    (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hVqc : IsQuasiCompactSpace B S hS V) (hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V)
+    {Z : Set (points B S hS X.1)} (hZc : IsClosed Z)
+    (hZT : Z ⊆ (Set.range (pointsMap B S hS (edsOpen B S hS hsq).1 (edsOpenHom B S hS hsq).hom))ᶜ)
+    (WY : WeakApproximationData.{u} (DqcZ (edsEtale B S hS hsq) (edsW hsq Z)))
+    (hWY : WY.t = standardTStructure (edsEtale B S hS hsq) (edsW hsq Z)) :
+    ∃ WU : WeakApproximationData.{u} (DqcZ X Z), WU.t = standardTStructure X Z := by
+  have hA6 := isIso_edsAdj_unit_counit_and_preserves_isLE_isGE
+      hsq hZ hXqs hVqc hVqs
+    Z hZc hZT
+  let adj := edsAdj hsq hZ hXqs hVqc hVqs Z hZc
+  have := hA6.1
+  have := hA6.2.1
+  let e := adj.toEquivalence
+  let : e.functor.CommShift ℤ := instCommShiftPullZ (edsEtaleHom B S hS hsq) Z
+  let : e.inverse.CommShift ℤ := instCommShiftPushZ (edsEtaleHom B S hS hsq) Z
+    (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
+    (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hZc
+  have : e.functor.IsTriangulated := pullZ_isTriangulated (edsEtaleHom B S hS hsq) Z
+  have : e.inverse.IsTriangulated := pushZ_isTriangulated (edsEtaleHom B S hS hsq) Z
+    (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
+    (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hZc
+  have : e.functor.Additive := Functor.IsTriangulated.instAdditive _
+  have : e.inverse.Additive := Functor.IsTriangulated.instAdditive _
+  obtain ⟨WU, hWUle⟩ := exists_weakApproximationData_of_equivalence e WY
+  refine ⟨WU, TStructure.ext_le_zero (funext fun M ↦ propext ?_)⟩
+  rw [hWUle, hWY]
+  exact standardTStructure_le_pullZ_obj_iff hsq hZ hXqs hVqc hVqs hZc hZT M 0
+
 /-- **Proposition 5.8** (`prop:A8`), standard W.A. part, over algebraic spaces.  Let
 `(U ⊆ X, f : Y ⟶ X)` be an elementary distinguished square (Stacks 08GM) of quasi-compact
 quasi-separated algebraic spaces.  If `U` and `Y` satisfy standard W.A. (Definition 5.3), so does
@@ -182,15 +246,14 @@ quasi-separated algebraic spaces.  If `U` and `Y` satisfy standard W.A. (Definit
 on `D_{qc,S}(X)` whose `t`-structure is the standard one.
 
 Hypotheses as in `satisfiesWA_of_isElementaryDistinguishedSquare` (the W.A. part).  Proof: module
-docstring. -/
+docstring.
+
+The source statement is quoted at `satisfiesWA_of_isElementaryDistinguishedSquare`. -/
 @[paper LP26 "prop:A8" "(standard W.A.)"]
 theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
     {X : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {Uo : Subfunctor X.1} {fV : V ⟶ X.1}
     (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo fV)
-    [∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated]
-    [∀ (Y : AlgebraicSpaces B S hS) T,
-      ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
@@ -198,7 +261,7 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
     (hU : SatisfiesStandardWA (edsOpen B S hS hsq))
     (hY : SatisfiesStandardWA (edsEtale B S hS hsq)) :
     SatisfiesStandardWA X := by
-  intro W hW hWc
+  refine (satisfiesStandardWA_iff X).2 fun W hW hWc ↦ ?_
   let j := edsOpenHom B S hS hsq
   have hj : IsOpenImmersion B S hS j.hom := hsq.isOpenSubspace.2
   have hjqc : IsQuasiCompact B S hS j.hom :=
@@ -213,8 +276,9 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
   -- the left term: the standard `t`-structure carries weak approximation data
   have hWU : IsClosed (pointsMap B S hS _ j.hom ⁻¹' W) :=
     hW.preimage (continuous_pointsMap B S hS j.hom)
-  obtain ⟨WZ, hWZ⟩ := hU _ hWU (AlgebraicGeometry.Space.isCompact_compl_preimage_of_isQuasiCompact j
-    hUqc hXqs W hW hWc)
+  obtain ⟨WZ, hWZ⟩ := (satisfiesStandardWA_iff _).1 hU _ hWU
+    (AlgebraicGeometry.Space.isCompact_compl_preimage_of_isQuasiCompact j
+      hUqc hXqs W hW hWc)
   -- the right term, through the `t`-exact equivalence of GL26 Lemma A.6
   have hUqc' : IsQuasiCompactSpace B S hS (edsOpen B S hS hsq).1 := hUqc
   have hT : IsClosed T :=
@@ -224,48 +288,17 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
     rw [Set.compl_inter, compl_compl]
     have := compactSpace_points_of_isQuasiCompactSpace B S hS (edsOpen B S hS hsq).2 hUqc'
     exact hWc.union (isCompact_range (continuous_pointsMap B S hS j.hom))
-  obtain ⟨WY, hWY⟩ := hY _ (hWT.preimage (continuous_pointsMap B S hS (edsEtaleHom B S hS hsq).hom))
+  obtain ⟨WY, hWY⟩ := (satisfiesStandardWA_iff _).1 hY _
+    (hWT.preimage (continuous_pointsMap B S hS (edsEtaleHom B S hS hsq).hom))
     (AlgebraicGeometry.Space.isCompact_compl_preimage_of_isQuasiCompact (edsEtaleHom B S hS hsq)
       hVqc hXqs (W ∩ T) hWT hWTc)
-  have hA6 := isIso_edsAdj_unit_counit_and_preserves_isLE_isGE
-      hsq hZ hXqs hVqc hVqs
-    (W ∩ T) hWT Set.inter_subset_right
-  let adj := edsAdj hsq hZ hXqs hVqc hVqs (W ∩ T) hWT
-  have := hA6.1
-  have := hA6.2.1
-  let e := adj.toEquivalence
-  let : e.functor.CommShift ℤ := pullZ_commShift (edsEtaleHom B S hS hsq) (W ∩ T)
-  let : e.inverse.CommShift ℤ := pushZ_commShift (edsEtaleHom B S hS hsq) (W ∩ T)
-    (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
-    (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hWT
-  have : e.functor.IsTriangulated := pullZ_isTriangulated (edsEtaleHom B S hS hsq) (W ∩ T)
-  have : e.inverse.IsTriangulated := pushZ_isTriangulated (edsEtaleHom B S hS hsq) (W ∩ T)
-    (isQuasiCompact_edsEtaleMap hsq hZ hXqs hVqc)
-    (isQuasiSeparated_edsEtaleMap hsq hZ hVqs) hWT
-  have : e.functor.Additive := Functor.IsTriangulated.instAdditive _
-  have : e.inverse.Additive := Functor.IsTriangulated.instAdditive _
-  obtain ⟨WU, hWUle⟩ := GluedPreferred.exists_paperData_of_equivalence e WY
-  have hWUt : WU.t = standardTStructure X (W ∩ T) := by
-    apply RelativeWeakApprox.TStructure.ext_le_zero
-    funext M
-    apply propext
-    rw [hWUle, hWY]
-    change (standardTStructure (edsEtale B S hS hsq) (edsW hsq (W ∩ T))).le 0
-      ((pullZ (edsEtaleHom B S hS hsq) (W ∩ T)).obj M) ↔ _
-    constructor
-    · intro hM
-      rw [TStructure.le_iff_isLE] at hM
-      have h' := (hA6.2.2.2 _ 0).1 hM
-      exact ((standardTStructure X (W ∩ T)).le 0).prop_of_iso (asIso (adj.unit.app M)).symm
-        (((standardTStructure X (W ∩ T)).le_iff_isLE _ _).2 h')
-    · intro hM
-      rw [TStructure.le_iff_isLE] at hM ⊢
-      exact (hA6.2.2.1 M 0).1 hM
+  obtain ⟨WU, hWUt⟩ := exists_weakApproximationData_eq_of_edsEtale hsq hZ hXqs hVqc hVqs hWT
+    Set.inter_subset_right WY hWY
   -- the middle term: a compact generator with eventually vanishing self-extensions
   have hgen := exists_perfect_compact_generator X hXqc hZ hXqs W hW hWc
   let G' := hgen.choose
   have hG'c : IsCompactObject.{u} G' := hgen.choose_spec.2.1
-  have hG'g : IsPaperGenerator G' := hgen.choose_spec.2.2
+  have hG'g : IsZeroDetecting G' := hgen.choose_spec.2.2
   obtain ⟨N, hN⟩ := exists_hom_shift_eq_zero_of_isCompactObject_dqcZ
     hZ X hXqc hXqs W hW hWc G'
     hG'c
@@ -282,14 +315,14 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
   let tZ := standardTStructure (edsOpen B S hS hsq) (pointsMap B S hS _ j.hom ⁻¹' W)
   let tU := standardTStructure X (W ∩ T)
   -- the standard `t`-structures of the outer terms are in the preferred classes
-  have htZ : SumUniverse.InPreferredClass.{u} tZ := by
-    have h := inPreferredClass_of_paperData_univ WZ
+  have htZ : InPreferredClass.{u} tZ := by
+    have h := inPreferredClass_of_weakApproximationData_univ WZ
     rwa [hWZ] at h
-  have htU : SumUniverse.InPreferredClass.{u} tU := by
-    have h := inPreferredClass_of_paperData_univ WU
+  have htU : InPreferredClass.{u} tU := by
+    have h := inPreferredClass_of_weakApproximationData_univ WU
     rwa [hWUt] at h
   -- so is the glued `t`-structure
-  have hG'c' := (Stacks.isCompactObject_iff_sumUniverse_isCompactAb G').1 hG'c
+  have hG'c' := (CategoricalPreliminaries.isCompactObject_iff_isCompactAb G').1 hG'c
   have hvan : ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : G' ⟶ G'⟦n⟧, f = 0 :=
     ⟨N + 1, fun n hn f => hN n (by omega) f⟩
   have hgl := inPreferredClass_gluedTStructure.{u} R ⟨WZ⟩ ⟨WU⟩ G' hG'c' hG'g hvan htZ htU
@@ -332,97 +365,49 @@ theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare
       exact tD.le_monotone (by omega) _ (h E (by simpa using hE)), h₂⟩
   have hstd := inPreferredClass_of_tStructureEquivalent hgl (tStructureEquivalent_symm hequiv)
   -- [Burke/Neeman/Pauwels:2023, Lemma 3.7]
-  exact exists_paperData_of_inPreferredClass
-    ((Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement_univ.{u} R ⟨WZ⟩ ⟨WU⟩ G' hG'c'
+  exact exists_weakApproximationData_of_inPreferredClass
+    ((isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement_univ.{u} R ⟨WZ⟩ ⟨WU⟩ G' hG'c'
       hG'g).2 hvan) hstd
 
 end Proposition
 
-/-! ### Non-vacuity -/
-
-section NonVacuity
-
-/-- **Non-vacuity of `satisfiesStandardWA_of_isElementaryDistinguishedSquare`**: as for
-`satisfiesWA_of_isElementaryDistinguishedSquare_nonVacuity`, the square `(⊤ ⊆ X, ⊤.ι)` on the empty
-open subspace `X` of a quasi-separated `X₀` meets every hypothesis, its open and étale parts
-satisfying standard W.A. (`satisfiesStandardWA_of_isEmpty`). -/
-theorem satisfiesStandardWA_of_isElementaryDistinguishedSquare_nonVacuity
-    [∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated]
-    [∀ (Y : AlgebraicSpaces B S hS) T, ObjectProperty.IsTriangulated
-      (CohomologySupportedOn B S hS Y.1 Y.2 T)]
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X₀ : AlgebraicSpaces B S hS)
-    (hX₀qs : IsAbsolutelyQuasiSeparated B S hS hZ X₀.1) :
-    ∃ (X : AlgebraicSpaces B S hS) (hsq : IsElementaryDistinguishedSquare B S hS X.2
-        (⊤ : Subfunctor X.1) (⊤ : Subfunctor X.1).ι),
-      IsQuasiCompactSpace B S hS X.1 ∧ IsAbsolutelyQuasiSeparated B S hS hZ X.1 ∧
-      IsQuasiCompactSpace B S hS (⊤ : Subfunctor X.1).toFunctor ∧
-      IsAbsolutelyQuasiSeparated B S hS hZ (⊤ : Subfunctor X.1).toFunctor ∧
-      SatisfiesStandardWA (edsOpen B S hS hsq) ∧ SatisfiesStandardWA (edsEtale B S hS hsq) := by
-  let X := emptySpace X₀
-  have hXe := isEmpty_points_emptySpace X₀
-  have hXqc : IsQuasiCompactSpace B S hS X.1 :=
-    (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range B S hS) X₀.2 (emptySubspace
-      X₀).2 (by
-      have hr : Set.range (pointsMap B S hS (emptySubspace X₀).1.toFunctor
-          (emptySubspace X₀).1.ι) = ∅ :=
-        Set.eq_empty_iff_forall_notMem.2 fun _ ⟨p, _⟩ => hXe.elim p
-      rw [hr]
-      exact isCompact_empty)
-  have hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1 :=
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X.2 hX₀qs
-      (isQuasiSeparated_of_mono' (emptySubspace X₀).1.ι)
-  have hsq := (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_top B S hS) X.2
-    (isOpenSubspace_top X.2)
-  have e : (⊤ : Subfunctor X.1).toFunctor ≅ X.1 := asIso (⊤ : Subfunctor X.1).ι
-  have hTe : IsEmpty (points B S hS (⊤ : Subfunctor X.1).toFunctor) :=
-    (pointsMap B S hS _ (⊤ : Subfunctor X.1).ι).isEmpty
-  refine ⟨X, hsq, hXqc, hXqs, IsQuasiCompactSpace.of_iso B S hS hXqc e.symm,
-    isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hsq.isAlgebraicSpace hXqs
-      (isQuasiSeparated_of_mono' (⊤ : Subfunctor X.1).ι),
-    satisfiesStandardWA_of_isEmpty _ hTe, satisfiesStandardWA_of_isEmpty _ hTe⟩
-
-end NonVacuity
-
 /-! ### Corollary 1.2, standard W.A. -/
 
 /-- **Weak approximation data descend to a smaller coproduct universe with the same
-`t`-structure** (the construction of `UniverseDescent.satisfiesPaperWA_of_max`, which keeps the
-generator, the `t`-structure and the bound). -/
-theorem exists_paperData_of_max.{w, v, v', u'} {C : Type u'} [Category.{v} C] [HasZeroObject C]
+`t`-structure**: the generator, the `t`-structure and the bound are kept. -/
+theorem exists_weakApproximationData_of_max.{w, v, v', u'} {C : Type u'} [Category.{v} C]
+    [HasZeroObject C]
     [HasShift C ℤ] [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
     [LocallySmall.{w} C] [HasCoproducts.{w} C]
-    (W : SumUniverse.PaperWeakApproximationData.{max w v'} C) :
-    ∃ W' : SumUniverse.PaperWeakApproximationData.{w} C, W'.t = W.t :=
+    (W : WeakApproximationData.{max w v'} C) :
+    ∃ W' : WeakApproximationData.{w} C, W'.t = W.t :=
   ⟨{ G := W.G
      t := W.t
      A := W.A
-     A_pos := W.A_pos
-     G_compact := UniverseDescent.isCompactAb_of_max W.G_compact
-     G_paperGenerates := W.G_paperGenerates
-     G_mem_le := W.G_mem_le
-     hom_vanishing := W.hom_vanishing
-     exists_triangle := fun F hF => by
+     isWeakApproximationData.A_pos := W.A_pos
+     isWeakApproximationData.G_compact := isCompactAb_of_max W.G_compact
+     isWeakApproximationData.G_isZeroDetecting := W.G_isZeroDetecting
+     isWeakApproximationData.G_mem_le := W.G_mem_le
+     isWeakApproximationData.hom_vanishing := W.hom_vanishing
+     isWeakApproximationData.exists_triangle := fun F hF => by
        obtain ⟨E, D, f, g, k, hT, hE, hD⟩ := W.exists_triangle F hF
-       exact ⟨E, D, f, g, k, hT, UniverseDescent.envelope_le.{w} _ _ _ _ hE, hD⟩ }, rfl⟩
+       exact ⟨E, D, f, g, k, hT, envelope_le.{w} _ _ _ _ hE, hD⟩ }, rfl⟩
 
-set_option maxHeartbeats 1000000 in
--- The elaboration of the instance terms is slow.
 /-- **From `DqcSupported X T` to `D_{qc,T}(X)`, with the standard `t`-structure and `Type u`-indexed
 direct sums**: weak approximation data on the full subcategory `DqcSupported X T` of `D(𝒪_X)`
 whose `t`-structure is the standard one (`Y ∈ t^{≤ 0}` iff `Y ∈ D^{≤ 0}(𝒪_X)`), for direct sums
 indexed by the Hom universe `Type (u + 1)`, give weak approximation data on `D_{qc,T}(X)` with the
 standard `t`-structure for `Type u`-indexed direct sums (along `toDqcSupported`, then
-`exists_paperData_of_max` with Stacks 079Q and 08F3). -/
-theorem exists_paperData_dqcZ_standard
+`exists_weakApproximationData_of_max` with Stacks 079Q and 08F3). -/
+theorem exists_weakApproximationData_dqcZ_standard
     (X : AlgebraicSpaces B S hS)
-    [(QcohDerived B S hS X).IsTriangulated] (T : Set (points B S hS X.1))
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
-    [(DqcSupported X T).IsTriangulated] (hT : IsClosed T)
-    (W : SumUniverse.PaperWeakApproximationData.{u + 1} (DqcSupported X T).FullSubcategory)
+    (T : Set (points B S hS X.1))
+    (hT : IsClosed T)
+    (W : WeakApproximationData.{u + 1} (DqcSupported X T).FullSubcategory)
     (hW : ∀ Y : (DqcSupported X T).FullSubcategory,
       W.t.le 0 Y ↔
         (DerivedCategory.TStructure.t (C := Space.Modules.{u, u} B S hS X.1 X.2)).le 0 Y.obj) :
-    ∃ W' : SumUniverse.PaperWeakApproximationData.{u} (DqcZ X T),
+    ∃ W' : WeakApproximationData.{u} (DqcZ X T),
       W'.t = standardTStructure X T := by
   let e := (toDqcSupported X T).asEquivalence
   let : e.functor.CommShift ℤ := (inferInstance : (toDqcSupported X T).CommShift ℤ)
@@ -435,12 +420,12 @@ theorem exists_paperData_dqcZ_standard
   have : e.inverse.IsTriangulated := e.toAdjunction.isTriangulated_rightAdjoint
   have : ∀ n : ℤ, (shiftFunctor (DqcSupported X T).FullSubcategory n).Additive :=
     fun n => inferInstance
-  obtain ⟨W₁, hW₁⟩ := GluedPreferred.exists_paperData_of_equivalence e W
+  obtain ⟨W₁, hW₁⟩ := exists_weakApproximationData_of_equivalence e W
   have : LocallySmall.{u} (DqcZ X T) := locallySmall_dqcZ _ _
   have : HasCoproducts.{u} (DqcZ X T) := hasCoproducts _ _ hT
-  obtain ⟨W', hW'⟩ := exists_paperData_of_max.{u, u + 1, u + 1, u + 1} W₁
+  obtain ⟨W', hW'⟩ := exists_weakApproximationData_of_max.{u, u + 1, u + 1, u + 1} W₁
   refine ⟨W', hW'.trans ?_⟩
-  apply RelativeWeakApprox.TStructure.ext_le_zero
+  apply FourierMukai.WeakApproximability.TStructure.ext_le_zero
   funext Y
   apply propext
   rw [hW₁]
@@ -499,31 +484,24 @@ theorem le_zero_inverse_supportedComparison_iff
       ((DerivedCategory.TStructure.t.le_iff_isLE _ _).symm.trans
         ((DerivedCategory.TStructure.t.le 0).prop_iff_of_iso φ)))
 
-set_option synthInstance.maxHeartbeats 400000 in
--- The instance problems of the affine comparison are deep.
-set_option maxHeartbeats 1000000 in
--- The elaboration of the instance terms is slow.
 /-- **Corollary 1.2** (`cor:weak_approx_spaces`), affine base case, **standard W.A.** (Definition
 5.3; Neeman 2024, Theorem 3.2(iii,iv), for affine schemes, which LP26 cites for the affine `V` of
 the induction): an affine algebraic space `h_U` satisfies standard W.A.  For `T = V(I)`, `I`
 finitely generated (`exists_fg_eq_zeroLocusPoints`), the module model carries weak approximation
-data with the standard `t`-structure (`Affine.exists_paperWeakApproximationData_of_fg`); they are
-transported to `D_{qc,V(I)}(h_U)` along `D_{V(I)}(R) ≌ D_{qc,V(I)}(h_U)`
-(`Affine.supportedComparison`), whose transported `t`-structure is the standard one
-(`le_zero_inverse_supportedComparison_iff`), and descended to `Type u`-indexed direct sums
-(`exists_paperData_of_max`, Stacks 079Q and 08F3). -/
+data with the standard `t`-structure
+(`WeakApproximability.Affine.exists_weakApproximationData_of_fg`); they are transported to
+`D_{qc,V(I)}(h_U)` along `D_{V(I)}(R) ≌ D_{qc,V(I)}(h_U)` (`Affine.supportedComparison`), whose
+transported `t`-structure is the standard one (`le_zero_inverse_supportedComparison_iff`), and
+descended to `Type u`-indexed direct sums (`exists_weakApproximationData_of_max`, Stacks 079Q and
+08F3). -/
 @[paper Nee24 "3.2" "(iii, iv), affine, weak approximability of D_qc,T over spaces"]
-theorem satisfiesStandardWA_space
-    [(QcohDerived B S hS (Affine.space U)).IsTriangulated]
-    [∀ T, ObjectProperty.IsTriangulated
-      (CohomologySupportedOn B S hS (Affine.space U).1 (Affine.space U).2 T)] :
+theorem satisfiesStandardWA_space :
     SatisfiesStandardWA (Affine.space U) := by
-  intro T hT hTc
+  refine (satisfiesStandardWA_iff _).2 fun T hT hTc ↦ ?_
   obtain ⟨I, hI, rfl⟩ := exists_fg_eq_zeroLocusPoints U T hT hTc
   have : PreservesFiniteLimits (Affine.associated U) :=
     AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated B S hS U
-  have := Affine.isTriangulated_dqcSupported U I hI
-  obtain ⟨W₀, hW₀⟩ := Affine.exists_paperWeakApproximationData_of_fg _ I hI
+  obtain ⟨W₀, hW₀⟩ := Affine.exists_weakApproximationData_of_fg _ I hI
   -- along `D_{V(I)}(R) ≌ D_{qc,V(I)}(h_U)`
   have := Affine.isEquivalence_supportedComparison U I hI
   let F := Affine.supportedComparison U I hI
@@ -540,9 +518,9 @@ theorem satisfiesStandardWA_space
   have : ∀ n : ℤ, (shiftFunctor
       (DqcSupported (Affine.space U) (Affine.zeroLocusPoints U I)).FullSubcategory n).Additive :=
     fun n => inferInstance
-  let W₁ := (SumUniverse.paperDataEquiv.symm W₀).transport e₁
+  let W₁ := W₀.transport e₁
   -- the transported `t`-structure is the standard one
-  refine exists_paperData_dqcZ_standard (Affine.space U) _ hT W₁ fun Y => ?_
+  refine exists_weakApproximationData_dqcZ_standard (Affine.space U) _ hT W₁ fun Y => ?_
   change W₀.t.le 0 (e₁.inverse.obj Y) ↔ _
   rw [hW₀]
   exact le_zero_inverse_supportedComparison_iff U I hI Y
@@ -553,10 +531,6 @@ section Corollary
 
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
-
-variable [∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated]
-  [∀ (Y : AlgebraicSpaces B S hS) T,
-    ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
 
 /-- **Standard W.A. (Definition 5.3) is invariant under isomorphisms** of quasi-compact
 quasi-separated algebraic spaces: Proposition 5.8, standard part
@@ -571,7 +545,7 @@ theorem satisfiesStandardWA_of_iso
   have hUe : IsEmpty (points B S hS U.1.toFunctor) := isEmpty_points_emptySpace Y
   have hsq : IsElementaryDistinguishedSquare B S hS Y.2 U.1 e.hom :=
     (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset B S hS) Y.2 U.1 U.2 X.2
-      e.hom (isOpenImmersion_of_isIso' e.hom)
+      e.hom (Space.isOpenImmersion_of_isIso B S hS e.hom)
       (fun y _ => pointsMap_surjective_of_isIso B S hS e.hom y)
   have hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor :=
     (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range B S hS) Y.2 U.2 (by
@@ -664,7 +638,7 @@ theorem satisfiesStandardWA_of_qcqs
 
 /-- **Corollary 1.2** (`cor:weak_approx_spaces`), first claim, over algebraic spaces: for `X` a
 quasi-compact quasi-separated algebraic space and every closed `S ⊆ |X|` with quasi-compact
-complement, `D_{qc,S}(X)` is weakly approximable (`SumUniverse.SatisfiesPaperWA.{u}`: LP26
+complement, `D_{qc,S}(X)` is weakly approximable (`IsWeaklyApproximable.{u}`: LP26
 Definition 2.1 with `Type u`-indexed direct sums).
 
 Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space. Suppose $S\subseteq
@@ -684,12 +658,15 @@ theorem satisfiesWA_of_qcqs
 `S = |X|`): for `X` quasi-compact and quasi-separated, `D_qc(X)` (AxiomMath's
 `QuasicoherentDerivedCategory`) is weakly approximable (LP26 Definition 2.1 with `Type u`-indexed
 direct sums).  From `satisfiesWA_of_qcqs` at `S = |X|` (closed, with empty complement), along the
-triangulated equivalence `D_{qc,|X|}(X) ≌ D_qc(X)`. -/
+triangulated equivalence `D_{qc,|X|}(X) ≌ D_qc(X)`.
+
+Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space. […] In particular,
+$D_{\operatorname{qc}}(X)$ is weakly approximable. -/
 @[paper LP26 "cor:weak_approx_spaces" "(second claim)"]
-theorem satisfiesPaperWA_dqc_of_qcqs
+theorem isWeaklyApproximable_dqc_of_qcqs
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    SumUniverse.SatisfiesPaperWA.{u} (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :=
+    IsWeaklyApproximable.{u} (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :=
       by
   have h := satisfiesWA_of_qcqs
     hZ X hXqc hXqs Set.univ isClosed_univ
@@ -707,61 +684,8 @@ theorem satisfiesPaperWA_dqc_of_qcqs
   let := e.commShiftInverse ℤ
   have := e.commShift_of_functor ℤ
   have : e.inverse.IsTriangulated := e.toAdjunction.isTriangulated_rightAdjoint
-  exact (SumUniverse.satisfiesPaperWA_iff_of_equivalence e).1 h
+  exact (isWeaklyApproximable_iff_of_equivalence e).1 h
 
 end Corollary
 
-section CorollaryNonVacuity
-
-/-- **Corollary 1.2** (`cor:weak_approx_spaces`), non-vacuity of `satisfiesWA_of_qcqs` (CLAUDE.md,
-verification step 5): for an object `T₀` of the site with affine, non-empty underlying scheme,
-the affine algebraic space `X = h_{T₀}` is non-empty (it has a point), quasi-compact and
-quasi-separated, the instance arguments hold (Stacks 06UQ and
-`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`), and `X` satisfies W.A. by
-`satisfiesWA_of_qcqs`.  Such a `T₀` exists: `exists_site_intObject_isAffine_nonempty`. -/
-theorem satisfiesWA_of_qcqs_nonVacuity
-    (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
-    (hne : Nonempty ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    Nonempty (points B S hS (Affine.space T₀).1) ∧
-      IsQuasiCompactSpace B S hS (Affine.space T₀).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Affine.space T₀).1 ∧
-      haveI := isTriangulated_qcohDerived (Affine.space T₀)
-      haveI := isTriangulated_support (Affine.space T₀)
-      SatisfiesWA (Affine.space T₀) := by
-  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
-  have : ∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated :=
-    fun Y => isTriangulated_qcohDerived Y
-  have : ∀ (Y : AlgebraicSpaces B S hS) T,
-      ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T) :=
-    fun Y => isTriangulated_support Y
-  refine ⟨⟨(schemePointsHomeomorph B S hS T₀).symm hne.some⟩, hqc, hqs', ?_⟩
-  exact satisfiesWA_of_qcqs
-    B.contains_terminal (Affine.space T₀) hqc hqs'
-
-/-- **Non-vacuity of `satisfiesStandardWA_of_qcqs`**: for an object `T₀` of the site with affine,
-non-empty underlying scheme, `X = h_{T₀}` has a point, is quasi-compact and quasi-separated, the
-instance arguments hold (Stacks 06UQ,
-`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`), and `X` satisfies standard W.A.
-Such a `T₀` exists (`exists_site_intObject_isAffine_nonempty`, `Spec ℤ`). -/
-theorem satisfiesStandardWA_of_qcqs_nonVacuity
-    (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
-    (hne : Nonempty ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    Nonempty (points B S hS (Affine.space T₀).1) ∧
-      IsQuasiCompactSpace B S hS (Affine.space T₀).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (Affine.space T₀).1 ∧
-      haveI := isTriangulated_qcohDerived (Affine.space T₀)
-      haveI := isTriangulated_support (Affine.space T₀)
-      SatisfiesStandardWA (Affine.space T₀) := by
-  obtain ⟨hqc, hqs', -, -⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
-  have : ∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated :=
-    fun Y => isTriangulated_qcohDerived Y
-  have : ∀ (Y : AlgebraicSpaces B S hS) T,
-      ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T) :=
-    fun Y => isTriangulated_support Y
-  refine ⟨⟨(schemePointsHomeomorph B S hS T₀).symm hne.some⟩, hqc, hqs', ?_⟩
-  exact satisfiesStandardWA_of_qcqs
-    B.contains_terminal (Affine.space T₀) hqc hqs'
-
-end CorollaryNonVacuity
-
-end RelativeFM.Spaces.LP26
+end FourierMukai.WeakApproximability

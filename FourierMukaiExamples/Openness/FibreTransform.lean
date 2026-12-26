@@ -1,0 +1,120 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.BaseChange.BoundedCoherent.NonVacuity
+import FourierMukai.Openness.ConeSupport
+import FourierMukai.Openness.Deformation
+import FourierMukai.Openness.FourierMukaiLocus
+import FourierMukai.Openness.OpenLoci
+import FourierMukai.Openness.PartnerSurjectivity
+import FourierMukai.Openness.Partners
+import FourierMukai.Openness.RepresentativeIndependence
+import FourierMukaiExamples.BaseChange.BoundedCoherent
+
+/-!
+# Non-vacuity of the statements of `FourierMukai/Openness/` (GL26 §12)
+
+CLAUDE.md, verification step 5: every hypothesis-carrying notion of `FourierMukai/Openness/` is
+satisfiable.
+
+* **Lemma 12.2** (`fFOrEquivOn_fibreTransform_iff_of_point_eq`): Setup 2.20 is satisfiable
+  (`setup_hypotheses_satisfiable`); the zero kernel lies in `D_qc`, is pseudo-coherent
+  and relatively perfect over both factors
+  (`fFOrEquivOn_fibreTransform_iff_of_point_eq_nonVacuity`); every point of `|S'|` has a
+  representative (`Representative.exists_represents`), and two representatives of one point exist
+  (`x = y`).
+* **Corollary 12.4** (`preimage_fmLocus_eq_and_preimage_FMLocus_eq`):
+  its hypotheses are those of Lemma 12.2 together with
+  a morphism `t : T ⟶ S'` of Noetherian algebraic spaces (an identity).
+* **Corollary 12.5** (`fFOrEquivOn_dbCoh_baseChange_and_surjective_descent`): the same hypotheses;
+  `ffLocus` is `fm`/`FM`
+  (`ffLocus_false`, `ffLocus_true`); a surjective `t` exists (an identity,
+  `descent_dbCoh_quasiAffine_faithfullyFlat_nonVacuity`).
+* **Theorem 12.9, Theorem 1.2**
+  (`isOpen_FMLocus_and_preimage_FMLocus_eq_and_isEquivalenceOn_of_point_eq`,
+  `isOpen_FMLocus_and_preimage_FMLocus_eq`,
+  `isOpen_FMLocus_fmLocus_and_preimage_eq`): Setup 2.20 is satisfiable and
+  the zero kernel lies in `D^b_coh` and in `D^-_coh`
+  (`nonVacuity_fibreTransform_preserves_dbCoh_and_perf`); the open subspace
+  `Locus.openSubspace W hW` is defined for every open `W ⊆ |S'|` (e.g. `W = |S'|`).
+* **Remark 2.7** (`Invariance.isRelPerfOver_of_isEquivalenceOn`) and
+  `isPseudoCoherent_push_of_isProper`: proper morphisms exist (identities), the zero kernel
+  lies in `D^-_coh` (`nonVacuity_fibreTransform_preserves_dbCoh_and_perf`),
+  and "`Φ_K` induces an equivalence on
+  `D_qc`" is satisfiable for a functor (`CategoricalPreliminaries.isEquivalenceOn_id`); no kernel
+  inducing an equivalence is constructed here.  GL26 Corollary 1.4
+  (`BaseChange.isRelativelyPerfect_iff_transformOver_preserves`) and Lemma 6.1
+  (`BaseChange.exists_isGE_iff_forall_shift_hom_eq_zero`) are used by name.
+* **Fourier–Mukai partners** (`AreFourierMukaiPartners`, `areFourierMukaiPartners_baseChange`):
+  the definition asks for a kernel in `D^b_coh` (the zero kernel is one) inducing an equivalence
+  on `D_qc` (`CategoricalPreliminaries.isEquivalenceOn_id` for the notion); the hypotheses of the
+  base change statement are those of Corollary 12.5.  No pair of partners is constructed here.
+* **Theorem 12.3, the supports** (`loci_eq_compl_of_cones`, `isZero_pull_fst_iff`,
+  `isClosed_supp_of_dbCoh`): zero objects lie in `D^b_coh(Y_i)` (`DbCoh_of_isZero`) and are
+  pseudo-coherent objects of `D_qc`; `FullyFaithfulOn`, `IsEquivalenceOn` are satisfiable
+  (`CategoricalPreliminaries.isEquivalenceOn_id`).  The two hypotheses of `loci_eq_compl_of_cones`
+  on the fibre transforms hold in Theorem 12.3 for the cones of the unit and the counit; no instance
+  of them is constructed here.  GL26 Lemma 2.9
+  (`FourierMukai.AlgebraicSpace.supp_eq_derivedFibreSupport`) is used by name.
+* **Theorem 12.3** (`isOpen_FMLocus_and_isOpen_fmLocus`, `fibre_iff_isIso_pull_unit`): Setup 2.20 is
+  satisfiable; the
+  zero kernel lies in `D_qc`, is pseudo-coherent, relatively perfect over each `Y_i`
+  (`fFOrEquivOn_fibreTransform_iff_of_point_eq_nonVacuity`), quasi-perfect
+  (`isQuasiPerfect_of_isZero`) and in `D^b_coh`
+  (`DbCoh_of_isZero`); compact generators of `D_qc(Y_i)` exist
+  (`RelativelyQuasiPerfect.exists_isCompactGeneratorQc`); a quasi-affine `t` from a Noetherian `T`
+  exists (an identity, or a representative `Spec k ⟶ S'`:
+  `AlgebraicSpace.Representative.isQuasiAffineHom_hom`, `BaseChange.isNoetherianSpace_space`).  GL26
+  Lemmas 2.9, 3.2, 4.4, 9.2, Corollary 9.4 and Propositions 3.12, 6.2 are used by name.
+* **Proposition 10.11 (1)** (`Equivalence.descent_dbCoh_quasiAffine_faithfullyFlat`):
+  an identity
+  morphism is quasi-affine, flat and surjective
+  (`descent_dbCoh_quasiAffine_faithfullyFlat_nonVacuity`), so its
+  hypotheses on `t` are satisfiable; the hypotheses on `K` are those of Lemma 12.2.
+* `pullEquivalence`, `spanTransformIso`, `cubeIso`: isomorphisms of algebraic spaces exist
+  (identities), and `cubeIso` is defined for every pair of composable morphisms.
+* `fFOrEquivOn_conj`: identity functors and `𝟭 ⋙ F ⋙ 𝟭 ≅ F`.
+
+The GL26 results `RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom` and
+`FourierMukai.AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom` are used by name.
+-/
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+
+namespace FourierMukai.Examples
+
+open FourierMukai.Openness
+
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.BaseChange FourierMukai.RelativelyPerfect
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- **Non-vacuity of Lemma 12.2**: a zero kernel lies in `D_qc(Y₁ ×_{S'} Y₂)`, is pseudo-coherent
+and is relatively perfect over `Y₁` and over `Y₂`. -/
+theorem fFOrEquivOn_fibreTransform_iff_of_point_eq_nonVacuity {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
+    (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
+    {K : D B S hS (pullback f₁ f₂)} (hK : IsZero K) :
+    Dqc _ K ∧ AlgebraicSpace.IsPseudoCoherent _ K ∧ IsRelPerfOverFst f₁ f₂ K ∧
+      IsRelPerfOverSnd f₁ f₂ K :=
+  have h := nonVacuity_fibreTransform_preserves_dbCoh_and_perf f₁ f₂ hK
+  ⟨h.2.1.1.2, h.2.1.2, h.2.2.1, h.2.2.2⟩
+
+/-- **Non-vacuity of Proposition 10.11 (1)**: an identity morphism is quasi-affine, flat and
+surjective. -/
+theorem descent_dbCoh_quasiAffine_faithfullyFlat_nonVacuity (X : AlgebraicSpaces B S hS) :
+    AlgebraicSpace.IsQuasiAffineHom (𝟙 X) ∧ IsFlatHom (𝟙 X) ∧ IsSurjective B S hS
+      (𝟙 X : X ⟶ X).hom :=
+  ⟨isQuasiAffineHom_id X, isFlatHom_and_isSurjective_id X⟩
+
+end FourierMukai.Examples

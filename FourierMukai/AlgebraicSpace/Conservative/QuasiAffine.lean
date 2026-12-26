@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
 import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
@@ -29,21 +30,18 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Proofs
 
-*Lemma 2.18*, as in GL26: `p₂ : Z ×_X Y ⟶ Y` is the base change of `h` along `f`, quasi-affine
-by Stacks 03WO (AxiomMath's `IsQuasiAffineHom.of_isPullback`, in the import closure); the graph
-`(1, g) : Z ⟶ Z ×_X Y` is the base change of `Δ_f` along `Z ×_X Y ⟶ Y ×_X Y` (Mathlib's
-`pullback_lift_diagonal_isPullback`), hence quasi-affine; and `g = (1, g) ≫ p₂` is quasi-affine
-by Stacks 03WN (AxiomMath's `IsQuasiAffineHom.comp`).  Pullbacks in `AlgebraicSpaces` are presheaf
-pullbacks (AxiomMath's `AlgebraicSpaces.isPullback_hom`), which is where AxiomMath's
-quasi-affineness lives.
+*Lemma 2.18*, as in GL26: `p₂ : Z ×_X Y ⟶ Y` is the base change of `h` along `f`, quasi-affine by
+Stacks 03WO (AxiomMath's `IsQuasiAffineHom.of_isPullback`); the graph `(1, g) : Z ⟶ Z ×_X Y` is the
+base change of `Δ_f` along `Z ×_X Y ⟶ Y ×_X Y` (Mathlib's `pullback_lift_diagonal_isPullback`),
+hence quasi-affine; and `g = (1, g) ≫ p₂` is quasi-affine by Stacks 03WN (AxiomMath's
+`IsQuasiAffineHom.comp`).  Pullbacks in `AlgebraicSpaces` are presheaf pullbacks (AxiomMath's
+`AlgebraicSpaces.isPullback_hom`), which is where AxiomMath's quasi-affineness lives.
 
-*Lemma 3.2*, after the factorization: `R(j ≫ p)_* ≅ Rp_* Rj_*` (Stacks 0D6E,
-in the import closure); `Rj_*E ∈ D_qc` (Stacks 08FA,
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`; `j` is quasi-compact,
-and quasi-separated as a monomorphism); `Rp_*` is conservative on `D_qc` for affine `p`
-(Stacks 0E4R, `AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`);
-and `Rj_*` is fully faithful for an open
-immersion (`Lj^* Rj_* ≅ id`, `LP26.pushFullyFaithful` from
+*Lemma 3.2*, after the factorization: `R(j ≫ p)_* ≅ Rp_* Rj_*` (Stacks 0D6E); `Rj_*E ∈ D_qc` (Stacks
+08FA, `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`; `j` is quasi-compact, and
+quasi-separated as a monomorphism); `Rp_*` is conservative on `D_qc` for affine `p` (Stacks 0E4R,
+`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`); and `Rj_*` is
+fully faithful for an open immersion (`Lj^* Rj_* ≅ id`, `WeakApproximability.pushFullyFaithful` from
 `AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`), so it reflects zero
 objects.
 
@@ -61,7 +59,7 @@ then apply `isZero_of_isZero_push_of_factorization` (`isZero_of_isZero_push_of_i
 
 ## Rendering
 
-* Quasi-affine is `Statements.IsQuasiAffineHom` (the body of AxiomMath's `IsQuasiAffineHom`, on
+* Quasi-affine is `AlgebraicSpace.IsQuasiAffineHom` (the body of AxiomMath's `IsQuasiAffineHom`, on
   the underlying presheaf morphism); `Δ_f` is Mathlib's `pullback.diagonal f` in
   `AlgebraicSpaces B S hS`.
 * `Rf_*` is `Spaces.push f` on all of `D(𝒪_Y)`; "conservative" is GL26's "`Rf_*E ≅ 0` implies
@@ -69,21 +67,20 @@ then apply `isZero_of_isZero_push_of_factorization` (`isZero_of_isZero_push_of_i
 * `isZero_of_isZero_push_of_factorization` needs no quasi-compactness or quasi-separatedness of `Y`,
   `X`.
 
-## Assumptions
+## Implementation notes
 
+The proof of Lemma 3.2 uses AxiomMath's
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono`,
-`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom` (3.2).  Nothing
-else; Lemma 2.18 assumes nothing.
+`AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono` and
+`AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Conservative
+namespace FourierMukai.AlgebraicSpace
 
-open RelativeFM.Spaces
 
 universe u
 
@@ -99,27 +96,32 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Lemma 2.18** (`lem:quasi-affine_via_diagonal`): given `g : Z ⟶ Y`, `f : Y ⟶ X` and
 `h : Z ⟶ X` of algebraic spaces with `g ≫ f = h`, if `h` and `Δ_f : Y ⟶ Y ×_X Y` are
-quasi-affine then `g` is quasi-affine. -/
+quasi-affine then `g` is quasi-affine.
+
+Source statement: Consider a commutative diagram of algebraic spaces \begin{displaymath}
+\begin{tikzcd} {Z} & {Y} \\ & {X.} \arrow["g", from=1-1, to=1-2] \arrow["h"', from=1-1, to=2-2]
+\arrow["f", from=1-2, to=2-2] \end{tikzcd} \end{displaymath} If both $h$ and $\Delta_f$ are
+quasi-affine, then $g$ is quasi-affine. -/
 @[paper GL26 "lem:quasi-affine_via_diagonal"]
 theorem isQuasiAffineHom_of_comp_of_diagonal {X Y Z : AlgebraicSpaces B S hS}
     (g : Z ⟶ Y) (h : Z ⟶ X) (f : Y ⟶ X) (w : g ≫ f = h)
-    (hh : Statements.IsQuasiAffineHom h)
-    (hΔ : Statements.IsQuasiAffineHom (pullback.diagonal f)) :
-    Statements.IsQuasiAffineHom g := by
+    (hh : IsQuasiAffineHom h)
+    (hΔ : IsQuasiAffineHom (pullback.diagonal f)) :
+    IsQuasiAffineHom g := by
   subst w
   -- `p₂ : Z ×_X Y ⟶ Y` is the base change of `h = g ≫ f` along `f`.
   have hp₂ : Space.IsQuasiAffineHom B S hS (pullback.snd (g ≫ f) f).hom :=
-    IsQuasiAffineHom.of_isPullback
+    AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback (g ≫ f) f)) hh
   -- the graph `(1, g)` is the base change of `Δ_f`.
   have hγ : Space.IsQuasiAffineHom B S hS
       (pullback.lift (𝟙 Z) g (by simp) : Z ⟶ pullback (g ≫ f) f).hom :=
-    IsQuasiAffineHom.of_isPullback
+    AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS (pullback_lift_diagonal_isPullback g f)) hΔ
   have e : g = (pullback.lift (𝟙 Z) g (by simp) : Z ⟶ pullback (g ≫ f) f) ≫
       pullback.snd (g ≫ f) f := by simp
   rw [e]
-  exact IsQuasiAffineHom.comp Z.2 (pullback (g ≫ f) f).2 Y.2 hγ hp₂
+  exact AlgebraicGeometry.Space.IsQuasiAffineHom.comp Z.2 (pullback (g ≫ f) f).2 Y.2 hγ hp₂
 
 /-! ### Lemma 3.2 -/
 
@@ -144,11 +146,11 @@ theorem isZero_of_isZero_push_of_factorization
     h.of_iso ((smallEtaleDerivedPushforwardCompIso B S hS j p).app E)
   have hqc : Dqc P ((push j).obj E) :=
     AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS j hjqc
-      (LP26.isQuasiSeparated_of_isOpenImmersion j hj) E hE
+      (WeakApproximability.isQuasiSeparated_of_isOpenImmersion j hj) E hE
   have h₂ : IsZero ((push j).obj E) :=
     AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom B S hS p hp _
     hqc h₁
-  exact isZero_of_fullyFaithful (LP26.pushFullyFaithful j hj) h₂
+  exact isZero_of_fullyFaithful (WeakApproximability.pushFullyFaithful j hj) h₂
 
 /-- **Lemma 3.2** (`lem:quasi-affine_is_conservative`): let `f : Y ⟶ X` be a quasi-affine
 morphism of algebraic spaces with `Y` quasi-compact quasi-separated and `X` quasi-separated.  Then
@@ -157,10 +159,15 @@ morphism of algebraic spaces with `Y` quasi-compact quasi-separated and `X` quas
 
 Proof: the canonical factorization `Y ⟶ \underline{Spec}_X(f_*𝒪_Y) ⟶ X` (Stacks 081X),
 whose first map is an open immersion (Stacks 086S) and quasi-compact (Stacks 03KS), and whose
-second map is affine; then `isZero_of_isZero_push_of_factorization`. -/
+second map is affine; then `isZero_of_isZero_push_of_factorization`.
+
+Source statement: Let $f\colon Y \to X$ be a quasi-affine morphism of algebraic spaces with $Y$
+quasi-compact quasi-separated and $X$ quasi-separated. Then $\mathbf{R}f_\ast\colon
+D_{\operatorname{qc}}(Y) \to D_{\operatorname{qc}}(X)$ is conservative (i.e.\ $\mathbf{R}f_\ast E
+\cong 0$ implies $E\cong 0$). -/
 @[paper GL26 "lem:quasi-affine_is_conservative"]
 theorem isZero_of_isZero_push_of_isQuasiAffineHom (hZ : B.Contains (⊤_ Scheme.{u}))
-    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : Statements.IsQuasiAffineHom f)
+    {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQuasiAffineHom f)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (E : D B S hS Y) (hE : Dqc Y E)
     (h : IsZero ((push f).obj E)) : IsZero E := by
@@ -192,4 +199,4 @@ theorem isZero_of_isZero_push_of_isQuasiAffineHom (hZ : B.Contains (⊤_ Scheme.
     exact h
   exact isZero_of_isZero_push_of_factorization j P.obj.hom hj hjqc hp E hE h'
 
-end RelativeFM.Spaces.Conservative
+end FourierMukai.AlgebraicSpace

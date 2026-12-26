@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.Adjoints.MonoidalBaseChange
 
@@ -21,30 +22,31 @@ monoidal natural isomorphisms.
   compatibly with the monoidal structures).  From the unit law of `dqcPullPushData` at `𝟙`
   (`pull_comp_id`): `L(𝟙)^*` applied to it is a composite of monoidal maps (`d_{𝟙,𝟙}⁻¹`,
   `isMonoidal_pullComp_qc`), and `L(𝟙)^*` is faithful and strong monoidal
-  (`isMonoidal_of_whiskerRight`).  No input beyond those of `d_{f,g}`.
+  (`isMonoidal_of_whiskerRight`).
 * `isMonoidal_pushId_qc`, `isMonoidal_pushComp_qc`: `R(𝟙)_* ≅ 𝟭` and
   `c_{f,g} : R(f ≫ g)_* ≅ Rf_* ⋙ Rg_*` are monoidal for the lax monoidal structures of the right
   adjoints (`Adjunction.rightAdjointLaxMonoidal`, whose tensorator is the relative cup product,
-  Stacks 0B6C, `BaseChangeAdjoints.pushPairing_eq_μ`): they are conjugate to `L(𝟙)^* ≅ 𝟭` and
+  Stacks 0B6C, `BaseChange.pushPairing_eq_μ`): they are conjugate to `L(𝟙)^* ≅ 𝟭` and
   `d_{f,g}⁻¹` (`conj_id`, `conj_comp_inv`), hence monoidal by doctrinal adjunction
-  (`BaseChangeAdjoints.isMonoidal_conjugateEquiv`).
+  (`BaseChange.isMonoidal_conjugateEquiv`).
 * `dqcPullPushData_isMonoidal`: **Lemma 2.13, the monoidal pseudofunctor clauses** together, with
   the compatibility of `Lf^* ⊣ Rf_*` with the monoidal structures (`Adjunction.IsMonoidal`).
 
 The other monoidal clauses of Lemma 2.13: `D_qc(X)` symmetric monoidal (`monoidalDqc`,
 `symmetricDqc`, Stacks 0FPT) and closed (`monoidalClosedDqc`,
 `FourierMukai/Mates/MonoidalClosed.lean`); `Lf^*` symmetric monoidal (`pullQcMonoidal`,
-`pullQcBraided`, Stacks 07A4); `d_{f,g}` monoidal (`BaseChangeAdjoints.isMonoidal_pullComp_qc`); the
+`pullQcBraided`, Stacks 07A4); `d_{f,g}` monoidal (`BaseChange.isMonoidal_pullComp_qc`); the
 projection maps of `Lf^* ⊣ Rf_*` invertible (Stacks 08IN,
-`BaseChangeAdjoints.isIso_projectionFormulaMap_dqcPullPushData`).
+`BaseChange.isIso_projectionFormulaMap_dqcPullPushData`).
 
 ## Elsewhere
 
 "`D_qc(X)` is a closed `Δ`-category" (Lipman (3.6.7)(c), Definition 3.5.1: `⊗` a `Δ`-functor of
 two variables, (2.4.3)) is `closedDeltaCategory_dqc` (`FourierMukai/Mates/DeltaMonoidal.lean`).
 
-## Inputs
+## Implementation notes
 
+The proofs use AxiomMath's
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp`,
 `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`,
@@ -64,9 +66,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Functor CategoryTheory.MonoidalCategory
   AlgebraicGeometry AlgebraicGeometry.Space Functor.LaxMonoidal Functor.OplaxMonoidal
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
 
-open RelativeFM.Spaces.BaseChange RelativeFM.Spaces.BaseChangeAdjoints
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.BaseChange
 
 section General
 
@@ -103,12 +107,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})}
-
-/-- The adjunction `Lf^* ⊣ Rf_*` of `dqcPullPushData`, typed by the functors `pullQc`, `pushQc` of
-`D_qc` (so that the monoidal structures of `D_qc` apply to it). -/
-abbrev adjQc {X Y : Sp B S hS hZ} (f : X ⟶ Y) :
-    pullQc f.hom ⊣ pushQc f.hom (isQcqsHom f).qc (isQcqsHom f).qs :=
-  (dqcPullPushData hZ).adj f
 
 /-- **GL26 Lemma 2.13, monoidal (`L(𝟙)^* ≅ 𝟭`), on `D_qc`**: the unit isomorphism of
 `dqcPullPushData` is monoidal for `pullQcMonoidal` and the identity functor.  By the right unit law
@@ -263,4 +261,4 @@ theorem dqcPullPushData_isMonoidal :
       let := pullQcMonoidal f.hom
       exact inferInstance⟩
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

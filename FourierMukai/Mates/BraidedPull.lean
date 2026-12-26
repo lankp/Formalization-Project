@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Mates.MonoidalPull
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineChartwiseBaseChangeTensorRight
@@ -22,17 +23,16 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   a monoidal functor with `μ ≫ F(β) = β ≫ μ`);
 * `pullQcBraided g : (pullQc g).Braided` for `monoidalDqc`, `symmetricDqc`.
 
-## Inputs
+## Implementation notes
 
+The proofs use AxiomMath's
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity` (as for `pullMonoidal`)
 and `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`: the isomorphism of Stacks
-07A4 is compatible with the commutativity constraints (AxiomMath's
-`smallEtaleDerivedPullbackTensorIso_braiding`); for `D_qc`, Stacks 08F4 and 08F5.
+07A4 is compatible with the commutativity constraints; for `D_qc`, Stacks 08F4 and 08F5.
 
 ## Non-vacuity
 
-`FourierMukai/Mates/NonVacuity.lean`: the functors exist for every morphism of algebraic spaces; the
-inputs are statements of AxiomMath theorems.
+`FourierMukai/Mates/NonVacuity.lean`: the functors exist for every morphism of algebraic spaces.
 -/
 
 noncomputable section
@@ -40,9 +40,10 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor CategoryTheory.MonoidalCategory
   AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
 
-open RelativeFM.Spaces.Kernels
+open FourierMukai.AlgebraicSpace
+
 
 universe u
 
@@ -67,9 +68,10 @@ theorem braiding_symmetricD (A A' : D B S hS X) :
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `Lg^* : D(𝒪_X) ⥤ D(𝒪_X')` is a
 symmetric monoidal functor (`monoidalD`, `symmetricD`): the monoidal functor `pullMonoidal` is
-compatible with the symmetries.  Inputs:
+compatible with the symmetries.  The proof uses
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
-`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`. -/
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`.
+-/
 @[instance_reducible]
 def pullBraided (g : X' ⟶ X) :
     @Functor.Braided (D B S hS X) _ (monoidalD X) (symmetricD X).toBraidedCategory
@@ -96,7 +98,7 @@ def pullBraided (g : X' ⟶ X) :
             rw [h, Category.assoc, Functor.Monoidal.μ_δ_assoc] }
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), monoidal: `Lg^* : D_qc(X) ⥤ D_qc(X')` is a
-symmetric monoidal functor (`monoidalDqc`, `symmetricDqc`).  Inputs:
+symmetric monoidal functor (`monoidalDqc`, `symmetricDqc`).  The proof uses
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding`, Stacks 08F4, 08F5. -/
 @[instance_reducible]
@@ -120,4 +122,4 @@ theorem pullQcBraided_toMonoidal (g : X' ⟶ X) :
       pullQcMonoidal g :=
   rfl
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

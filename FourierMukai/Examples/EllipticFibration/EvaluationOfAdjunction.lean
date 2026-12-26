@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Examples.SphericalTwist.Family
 import Mathlib.CategoryTheory.Adjunction.Additive
@@ -10,7 +11,7 @@ import Mathlib.CategoryTheory.Preadditive.Biproducts
 # Evaluation data from an adjunction (category theory)
 
 Used for GL26 Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`), to supply the functor `G`
-of the twist theorem (`RelativeFM.SphericalTwist.EvaluationData`,
+of the twist theorem (`FourierMukai.Examples.SphericalTwist.EvaluationData`,
 `FourierMukai/Examples/SphericalTwist/Family.lean`; Seidel–Thomas, Definition 2.9 and Proposition
 2.10).
 
@@ -29,9 +30,9 @@ endomorphisms come from endomorphisms of `N n`.  Then:
 
 open CategoryTheory CategoryTheory.Limits
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.SphericalTwist
+open FourierMukai.Examples.SphericalTwist
 
 universe v₁ v₂ u₁ u₂
 
@@ -117,15 +118,15 @@ include hc in
 `R F`**, for a finite coproduct decomposition `R F = ∐ᵢ N (n i)`. -/
 theorem exists_eq_sum_adjHom [Fintype ι] {m : ℤ} (a : X m ⟶ F) :
     ∃ g : ∀ i, N m ⟶ N (n i), a = ∑ i, adjHom adj j (g i ≫ c i) := by
-  have htot := IsBilimit.total (biconeIsBilimitOfColimitCoconeOfIsColimit hc)
+  have htot : ∑ i, (Bicone.ofColimitCocone hc).π i ≫ c i = 𝟙 (R.obj F) :=
+    IsBilimit.total (biconeIsBilimitOfColimitCoconeOfIsColimit hc)
   refine ⟨fun i => (adj.unit.app (N m) ≫ R.map ((j m).hom ≫ a)) ≫
     (Bicone.ofColimitCocone hc).π i, ?_⟩
   have h : (adj.unit.app (N m) ≫ R.map ((j m).hom ≫ a)) =
       ∑ i, ((adj.unit.app (N m) ≫ R.map ((j m).hom ≫ a)) ≫
         (Bicone.ofColimitCocone hc).π i) ≫ c i := by
-    conv_lhs => rw [← Category.comp_id (adj.unit.app (N m) ≫ R.map ((j m).hom ≫ a))]
-    erw [← htot]
-    rw [Preadditive.comp_sum]
+    conv_lhs => rw [← Category.comp_id (adj.unit.app (N m) ≫ R.map ((j m).hom ≫ a)), ← htot,
+      Preadditive.comp_sum]
     exact Finset.sum_congr rfl fun i _ => (Category.assoc _ _ _).symm
   conv_lhs => rw [← adjHom_transpose adj j a, h]
   simp only [adjHom, Functor.map_sum, Preadditive.sum_comp, Preadditive.comp_sum]
@@ -268,4 +269,4 @@ theorem bounded_of_adjunction (F : C) : {m : ℤ | ∃ b : X m ⟶ F, b ≠ 0}.F
   by_contra hm
   exact hb (eq_zero_of_notMem_range adj j hc hvan hm b)
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

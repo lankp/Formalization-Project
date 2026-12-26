@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Duality.RepresentedCoherent
 import StacksFrontier.AlgebraicGeometry.SectionRatioNoAmple.Pullback
@@ -11,7 +12,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.Decent.RelativeLocalCriteria
 import StacksFrontier.AlgebraicGeometry.Spaces.FiniteAffineProper
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentModulePullback
 import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
-import FourierMukai.WeakApproximability.AlgebraicSpace.CoherenceDischarge
+import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
 import FourierMukai.AlgebraicSpace.Coherence.EtaleLocal
 
 /-!
@@ -24,8 +25,6 @@ the affine target is ample (Stacks 01QE), so it is H-quasi-projective (AxiomMath
 `isHQuasiProjective_of_isAmple_base_of_isQuasiAffineHom`, with `immersionTwistGapUniform`), and an
 H-quasi-projective morphism is an open immersion into a projective one (the closure in `ℙⁿ`).
 
-Nothing is assumed: every input is an AxiomMath theorem.
-
 ## Main results
 
 * `exists_isOpenImmersion_isProper_of_isAffine`: A morphism of finite type between affine schemes
@@ -33,14 +32,14 @@ Nothing is assumed: every input is an AxiomMath theorem.
 * `exists_siteCompactification_of_isAffine`: A compactification of `h_g` through a projective
   scheme.
 * `exists_compactification_dplusCoh_upperShriek`: `h^!` preserves `D^+_coh` for a morphism of finite
-  type between affine Noetherian schemes of the site, for …
+  type between affine Noetherian schemes of the site, for some compactification.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 
-namespace RelativeFM.SpacesVerified.Duality
+namespace FourierMukai.Duality
 
 universe u
 
@@ -60,14 +59,14 @@ theorem exists_isOpenImmersion_isProper_of_isAffine {V U : Scheme.{u}} (h : V �
 
 section Site
 
-open AlgebraicGeometry.Space RelativeFM.Spaces RelativeFM.Spaces.Duality
+open AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **A compactification of `h_g` through a projective scheme**: for `g : T_V ⟶ T_U` of the big
 fppf site whose underlying morphism `g₀` is of finite type between affine schemes, there are an
-object `T̄` and morphisms `g_j : T_V ⟶ T̄`, `g_p : T̄ ⟶ T_U` with `g_j ≫ g_p = g`, `g_j₀` an open
-immersion and `g_p₀` proper (`exists_isOpenImmersion_isProper_of_isAffine`; `T̄₀` lies in the site
+object `T` and morphisms `g_j : T_V ⟶ T`, `g_p : T ⟶ T_U` with `g_j ≫ g_p = g`, `g_j₀` an open
+immersion and `g_p₀` proper (`exists_isOpenImmersion_isProper_of_isAffine`; `T₀` lies in the site
 because it is of finite type over `T_U₀`, Stacks 04T7). -/
 theorem exists_siteCompactification_of_isAffine {TV TU : BigFppfOver B S hS} (g : TV ⟶ TU)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj TV)]
@@ -99,7 +98,7 @@ the site, for some compactification** (a step of GL26 `lem:upper_shriek_coherent
 compactification `h_g = h_{g_p} ∘ h_{g_j}` of `exists_siteCompactification_of_isAffine` has
 `h_g^!E = Lh_{g_j}^*h_{g_p}^×E ∈ D^+_coh` for `E ∈ D^+_coh(h_{T_U})`: `h_{g_p}^×` preserves
 `D^+_coh` (`dplusCoh_representedRightAdjoint`) and so does `Lh_{g_j}^*` (Stacks 07UB,
-`Spaces.Coherence.dplusCoh_pull_of_isFlat`). -/
+`AlgebraicSpace.dplusCoh_pull_of_isFlat`). -/
 theorem exists_compactification_dplusCoh_upperShriek (hZ : B.Contains (⊤_ Scheme.{u}))
     {TV TU : BigFppfOver B S hS} (g : TV ⟶ TU)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj TV)]
@@ -108,10 +107,11 @@ theorem exists_compactification_dplusCoh_upperShriek (hZ : B.Contains (⊤_ Sche
     [LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g)]
     (hUqc : IsQuasiCompactSpace B S hS (representedSpace TU).1)
     (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ (representedSpace TU).1)
-    (E : (Spaces.Dqc (representedSpace TU)).FullSubcategory)
-    (hE : Spaces.Coherence.DplusCoh (representedSpace TU) E.obj) :
+    (E : (AlgebraicSpace.Dqc (representedSpace TU)).FullSubcategory)
+    (hE : FourierMukai.AlgebraicSpace.DplusCoh (representedSpace TU) E.obj) :
     ∃ c : Compactification (representedSpaceMap B S hS g),
-      Spaces.Coherence.DplusCoh (representedSpace TV) ((upperShriek c hUqc hUqs).obj E).obj := by
+      FourierMukai.AlgebraicSpace.DplusCoh (representedSpace TV)
+        ((upperShriek c hUqc hUqs).obj E).obj := by
   obtain ⟨T, gj, gp, hj, hp, hfac⟩ := exists_siteCompactification_of_isAffine g
   have := hp
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T) :=
@@ -137,14 +137,14 @@ theorem exists_compactification_dplusCoh_upperShriek (hZ : B.Contains (⊤_ Sche
   have hVLN : HasEtaleLocalProperty B S hS (representedSpace TV).1
       (fun W : Scheme.{u} => IsLocallyNoetherian W) :=
     hasEtaleLocalProperty_of_representable B S hS _ _ TV (Iso.refl _) inferInstance
-  exact ⟨c, Spaces.Coherence.dplusCoh_pull_of_isFlat
+  exact ⟨c, FourierMukai.AlgebraicSpace.dplusCoh_pull_of_isFlat
     c.j
     (isFlat_of_isEtale B S hS (isEtale_of_isOpenImmersion B S hS c.isOpenImmersion_j)) hVLN h1⟩
 
 end Site
 
-end RelativeFM.SpacesVerified.Duality
+end FourierMukai.Duality
 
-#print axioms RelativeFM.SpacesVerified.Duality.exists_isOpenImmersion_isProper_of_isAffine
-#print axioms RelativeFM.SpacesVerified.Duality.exists_siteCompactification_of_isAffine
-#print axioms RelativeFM.SpacesVerified.Duality.exists_compactification_dplusCoh_upperShriek
+#print axioms FourierMukai.Duality.exists_isOpenImmersion_isProper_of_isAffine
+#print axioms FourierMukai.Duality.exists_siteCompactification_of_isAffine
+#print axioms FourierMukai.Duality.exists_compactification_dplusCoh_upperShriek

@@ -1,20 +1,22 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.Mates.DeltaQc
-import FourierMukai.AlgebraicSpace.Points.Support
-import FourierMukai.Reflexivity.Basic
-import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherent
 import FourierMukai.AlgebraicSpace.Points.Residual
-import FourierMukai.RelativelyQuasiPerfect.Preservation
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
-import FourierMukai.Openness.Locus.OpenSubspace
-import FourierMukai.Openness.Locus.CompactGenerator
-import FourierMukai.Perfectness.Locus.IsOpen
+import FourierMukai.AlgebraicSpace.Points.Support
+import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherent
 import FourierMukai.BaseChange.Properness.CoherentTestObjects
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
+import FourierMukai.Mates.DeltaQc
+import FourierMukai.Openness.Locus.CompactGenerator
+import FourierMukai.Openness.Locus.OpenSubspace
+import FourierMukai.Perfectness.Locus.IsOpen
+import FourierMukai.Reflexivity.Basic
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
+import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
+import FourierMukai.RelativelyQuasiPerfect.Preservation
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.CohomologyBaseChangeIso
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Proposition 12.8: the relatively perfect locus is open
@@ -31,7 +33,7 @@ the collection of `p ∈ |S|` such that `L(t'_p)^*K` is relatively perfect over 
 
 * `relPerfLocusFst f₁ f₂ K`, `relPerfLocusSnd f₁ f₂ K`: the two loci, as sets of points of
   `|S|`: the `p` such that `L(t')^*K` is relatively perfect over `Y_i ×_S Spec k` for *some*
-  representative `t : Spec k ⟶ S` of `p` (as for `Statements.fmLocus`; for instance the residue
+  representative `t : Spec k ⟶ S` of `p` (as for `Openness.fmLocus`; for instance the residue
   field representative `t_p`).
 * `isOpen_relPerfLocusFst`, `isOpen_relPerfLocusSnd`: Proposition 12.8, each locus is open
   (with flatness of the other morphism).  `isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd`: both
@@ -51,7 +53,7 @@ For a representative `t : Spec k ⟶ S` of `p`, with `t₁ : Y ×_S Spec k ⟶ Y
 `γ : W ×_S Spec k ⟶ Y ×_S Spec k`, the fibre `L(t')^*G` is a compact generator (Lemma 5.4 over
 `Spec k`, `isCompactGeneratorQc_pull_cubeMap_boxObj`), and
 
-  `L(t')^*K` is `γ`-perfect  ⟺  every point of `|Y|` over `p` lies in `U`
+  `L(t')^*K` is `γ`-perfect  ⇔  every point of `|Y|` over `p` lies in `U`
 
 (`isRelativelyPerfect_baseChange_iff`), so the locus is the complement of `|f|(|Y| ∖ U)`, which
 is closed because `f` is proper.
@@ -59,43 +61,43 @@ is closed because `f` is proper.
 * "⇒": `L(t')^*K` is `γ`-quasi-perfect (Theorem 1.3, `thm:stacky_all_coincide`), so
   `Lt₁^*M ≅ Rγ_*L(t')^*(K ⊗^L G)` (tor-independent base change, Stacks 08IR) is perfect, and every
   point of `|Y|` over `p` has a representative factoring through `t₁`
-  (`Dbcoh.exists_representative_over`; Lemma 2.8 and Stacks 03H4).
+  (`BaseChange.exists_representative_over`; Lemma 2.8 and Stacks 03H4).
 * "⇐": if every point of `|Y|` over `p` lies in `U`, then `t₁` factors through the open subspace
-  `j : U' ⟶ Y` with underlying set `U` (`Locus.openSubspace`, Stacks 03BZ); `Lj^*M` is perfect by
+  `j : U' ⟶ Y` with underlying set `U` (`Openness.openSubspace`, Stacks 03BZ); `Lj^*M` is perfect by
   Proposition 3.12, hence so is `Lt₁^*M ≅ Rγ_*(L(t')^*K ⊗^L L(t')^*G)`; `L(t')^*G` being a compact
   generator, `L(t')^*K` is `γ`-quasi-perfect
-  (`QuasiPerfectRest.isQuasiPerfect_of_compactGenerator`), hence `γ`-perfect by Theorem 1.3.
+  (`RelativelyQuasiPerfect.isQuasiPerfect_of_compactGenerator`), hence `γ`-perfect by Theorem 1.3.
 
 ## Results used
 
-Lemma 6.7 (`lem:perfect_locus_open`, `Lemma67.isOpen_setOf_exists_represents_perf_pull`,
+Lemma 6.7 (`lem:perfect_locus_open`, `Perfectness.isOpen_setOf_exists_represents_perf_pull`,
 `FourierMukai/Perfectness/Locus/IsOpen.lean`), GL26 Lemma 3.2
-(`RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`) and
-Proposition 3.12, closed-point variant (`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`),
-are used directly.
-GL26 Proposition 6.2 (`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) enters
-through Theorem 1.3, (1) ⇔ (3)
-(`Properness.isRelativelyPerfect_iff_isQuasiPerfect_of_isPseudoCoherent`).  AxiomMath inputs: those
-of `FourierMukai/BaseChange/BoundedCoherent/Reflecting.lean`, of
-`QuasiPerfectRest.isQuasiPerfect_of_compactGenerator`, of
-`BoxGeneration.exists_isCompactGeneratorQc` and `BoxGeneration.perf_boxObj` (Stacks 09JB),
-`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`,
+(`FourierMukai.AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom`) and Proposition 3.12,
+closed-point variant (`Perfectness.perf_of_fibreBoundedSomeClosed`), are used directly.
+GL26 Proposition 6.2 (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) enters through
+Theorem 1.3, (1) ⇔ (3) (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_of_isPseudoCoherent`).
+The proof uses the theorems used for `FourierMukai/BaseChange/BoundedCoherent/Reflecting.lean`, of
+`RelativelyQuasiPerfect.isQuasiPerfect_of_compactGenerator`, of
+`RelativelyQuasiPerfect.exists_isCompactGeneratorQc` and `RelativelyQuasiPerfect.perf_boxObj`
+(Stacks 09JB), `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`,
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`.
 
 ## Non-vacuity
 
-`FourierMukai/Openness/Locus/NonVacuity.lean`.
+`FourierMukaiExamples/Openness/Locus.lean`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Locus
+namespace FourierMukai.Openness
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.RelPerfect
-open RelativeFM.Spaces.Perfectness RelativeFM.Spaces.Properness RelativeFM.Spaces.Dbcoh
-open RelativeFM.Spaces.BoxGeneration RelativeFM.Spaces.Supported
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.IntegralTransform FourierMukai.RelativelyPerfect
+open FourierMukai.BaseChange
+open FourierMukai.RelativelyQuasiPerfect
 
 universe u
 
@@ -120,7 +122,7 @@ for every one, `relPerfLocusFst_eq_forall`). -/
 def relPerfLocusFst (K : D B S hS (pullback f₁ f₂)) : Set (Pts S') :=
   {p | ∃ x : Representative S', x.Represents p ∧
     IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-      (baseChangeKernel f₁ f₂ x.hom K)}
+      (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K)}
 
 /-- **The relatively perfect locus over `Y₂`** (GL26 Proposition 12.8,
 `prop:relatively_perfect_locus`): the points `p ∈ |S'|` such that `L(t')^*K` is relatively
@@ -128,7 +130,7 @@ perfect over `Y₂ ×_{S'} Spec k` for some representative `t : Spec k ⟶ S'` o
 def relPerfLocusSnd (K : D B S hS (pullback f₁ f₂)) : Set (Pts S') :=
   {p | ∃ x : Representative S', x.Represents p ∧
     IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-      (baseChangeKernel f₁ f₂ x.hom K)}
+      (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K)}
 
 end Loci
 
@@ -155,9 +157,9 @@ theorem ptsMap_ptsMap_fst (x : Representative S') (a : Pts (pullback f x.hom)) :
     simpa only [ptsMap, ObjectProperty.FullSubcategory.comp_hom, pointsMap_comp,
       Function.comp_apply] using this
   have h₂ : ptsMap x.hom (ptsMap (pullback.snd f x.hom) a) ∈
-      ({(Points.ofHom x.hom).point} : Set (Pts S')) :=
-    (Points.range_ptsMap x.hom).subset ⟨_, rfl⟩
-  rw [Points.ofHom_hom x] at h₂
+      ({(AlgebraicSpace.ofHom x.hom).point} : Set (Pts S')) :=
+    (AlgebraicSpace.range_ptsMap x.hom).subset ⟨_, rfl⟩
+  rw [AlgebraicSpace.ofHom_hom x] at h₂
   exact h₁.trans (Set.mem_singleton_iff.1 h₂)
 
 include hZ in
@@ -171,10 +173,11 @@ of `Rg_*(K ⊗^L P)` at every point of `|Y|` over `[x]` is perfect: by Theorem 1
 08IR, `g` flat), and every point over `[x]` has a representative factoring through `t₁`. -/
 theorem mem_perfectFibreLocus_of_isRelativelyPerfect (hf : IsProperHom f)
     (hg : IsProperHom g) (hgfl : IsFlatHom g) {K : D B S hS W}
-    (hKq : Dqc W K) (hKpc : IsPseudoCoherent W K) {P : D B S hS W} (hP : Perf W P)
+    (hKq : Dqc W K) (hKpc : AlgebraicSpace.IsPseudoCoherent W K) {P : D B S hS W} (hP : Perf W P)
     (x : Representative S') {W' : AlgebraicSpaces B S hS} {c' : W' ⟶ W}
     {γ : W' ⟶ pullback f x.hom} (sq : IsPullback c' γ g (pullback.fst f x.hom))
-    (h : IsRelativelyPerfect γ ((pull c').obj K)) {q : Pts Y} (hq : ptsMap f q = x.point) :
+    (h : RelativelyPerfect.IsRelativelyPerfect γ ((pull c').obj K)) {q : Pts Y}
+    (hq : ptsMap f q = x.point) :
     q ∈ perfectFibreLocus ((push g).obj (tensorObj K P)) := by
   have hA := isNoetherianSpace_of_isProperHom hZ (pullback.snd f x.hom)
     (isNoetherianSpace_space hZ x) (isProperHom_snd hf)
@@ -185,7 +188,7 @@ theorem mem_perfectFibreLocus_of_isRelativelyPerfect (hf : IsProperHom f)
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS c' K
         hKq) (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback c' K hKpc)).1
           h
-  have hbc := Spaces.BaseChange.isIso_baseChange_map_of_isFlat sq hg.2.1.2
+  have hbc := isIso_smallEtaleDerivedBaseChangeMap_of_isFlat sq hg.2.1.2
     (isQuasiSeparated_of_isSeparated B S hS hg.1) hgfl _
     (AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor W K P hKq
       (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB W P hP))
@@ -193,8 +196,8 @@ theorem mem_perfectFibreLocus_of_isRelativelyPerfect (hf : IsProperHom f)
       ((push g).obj (tensorObj K P))) :=
     RingedSite.IsPerfect.of_iso _ (hqp.2 _
       (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback c' P hP))
-      ((push γ).mapIso (RelPerfect.pullTensorIso c' K P).symm ≪≫ (@asIso _ _ _ _ _ hbc).symm)
-  obtain ⟨y₀, hy₀⟩ := exists_represents q
+      ((push γ).mapIso (RelativelyPerfect.pullTensorIso c' K P).symm ≪≫ (@asIso _ _ _ _ _ hbc).symm)
+  obtain ⟨y₀, hy₀⟩ := Representative.exists_represents q
   obtain ⟨y, e, hy, hye⟩ := exists_representative_over f y₀ x (by rw [hy₀]; exact hq.symm)
   have h₂ : Perf y.space ((pull (pullback.lift y.hom e hye ≫ pullback.fst f x.hom)).obj
       ((push g).obj (tensorObj K P))) :=
@@ -212,7 +215,7 @@ representative and `c' : W' ⟶ W`, `γ : W' ⟶ Y ×_{S'} Spec k` the base chan
 point of `|Y|` over `[x]` lies in `U`, then `L(c')^*K` is `γ`-perfect.
 
 Proof: `t₁` factors through the open subspace `j : U' ⟶ Y` with `|U'| = U`, on which
-`Lj^*M` is perfect by Proposition 3.12 (`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`);
+`Lj^*M` is perfect by Proposition 3.12 (`Perfectness.perf_of_fibreBoundedSomeClosed`);
 so `Lt₁^*M ≅ Rγ_*(L(c')^*K ⊗^L L(c')^*G)` is perfect (tor-independent base change), `L(c')^*K` is
 `γ`-quasi-perfect (`L(c')^*G` is a compact generator) and `γ`-perfect by Theorem 1.3
 (`thm:stacky_all_coincide`, (3) ⇒ (1)). -/
@@ -226,7 +229,7 @@ theorem isRelativelyPerfect_of_forall_mem_perfectFibreLocus (hS' : IsNoetherianS
       IsCompactGeneratorQc (⟨_, hq⟩ : Space.QuasicoherentDerivedCategory.{u, u} B S hS W'.1 W'.2))
     (hall : ∀ q : Pts Y, ptsMap f q = x.point →
       q ∈ perfectFibreLocus ((push g).obj (tensorObj K G))) :
-    IsRelativelyPerfect γ ((pull c').obj K) := by
+    RelativelyPerfect.IsRelativelyPerfect γ ((pull c').obj K) := by
   have hKq : Dqc W K := hK.1.2
   have hY := isNoetherianSpace_of_isProperHom hZ f hS' hf
   have hW := isNoetherianSpace_of_isProperHom hZ g hY hg
@@ -246,7 +249,7 @@ theorem isRelativelyPerfect_of_forall_mem_perfectFibreLocus (hS' : IsNoetherianS
   -- `Lj^*M` is perfect: Proposition 3.12 on `U'`
   have hjM : Perf (openSubspace _ hU)
       ((pull (openSubspaceι _ hU)).obj ((push g).obj (tensorObj K G))) := by
-    refine SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed hZ
+    refine FourierMukai.Perfectness.perf_of_fibreBoundedSomeClosed hZ
       (isQuasiCompactSpace_openSubspace _ hU hZ hY)
       (isAbsolutelyQuasiSeparated_openSubspace _ hU hZ hY.2.1)
       (dbqc_pull_of_isFlat _ (isFlatHom_openSubspaceι _ hU) hM.1)
@@ -255,7 +258,7 @@ theorem isRelativelyPerfect_of_forall_mem_perfectFibreLocus (hS' : IsNoetherianS
     obtain ⟨s, hs, hsP⟩ : ptsMap (openSubspaceι _ hU) u ∈
         perfectFibreLocus ((push g).obj (tensorObj K G)) :=
       (range_ptsMap_openSubspaceι _ hU).subset ⟨u, rfl⟩
-    obtain ⟨y₀, hy₀⟩ := exists_represents u
+    obtain ⟨y₀, hy₀⟩ := Representative.exists_represents u
     obtain ⟨y, e, hy, hye⟩ := exists_representative_over (openSubspaceι _ hU) y₀ s
       (by rw [hy₀]; exact hs)
     have h₂ : Perf y.space ((pull (y.hom ≫ openSubspaceι _ hU)).obj
@@ -277,17 +280,17 @@ theorem isRelativelyPerfect_of_forall_mem_perfectFibreLocus (hS' : IsNoetherianS
       ((BaseChange.pullComp B S hS _ _).app _).symm
     rwa [openSubspaceLift_ι] at h
   -- flat base change: `Rγ_*(L(c')^*K ⊗^L L(c')^*G)` is perfect
-  have hbc := Spaces.BaseChange.isIso_baseChange_map_of_isFlat sq hgqc hgqs hgfl _
+  have hbc := isIso_smallEtaleDerivedBaseChangeMap_of_isFlat sq hgqc hgqs hgfl _
     (AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor W
     K G hKq (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB W G hGp))
   have h₂ : Perf (pullback f x.hom)
       ((push γ).obj (tensorObj ((pull c').obj K) ((pull c').obj G))) :=
     RingedSite.IsPerfect.of_iso _ h₁
-      (@asIso _ _ _ _ _ hbc ≪≫ (push γ).mapIso (RelPerfect.pullTensorIso c' K G))
+      (@asIso _ _ _ _ _ hbc ≪≫ (push γ).mapIso (RelativelyPerfect.pullTensorIso c' K G))
   -- `L(c')^*K` is `γ`-quasi-perfect, hence `γ`-perfect (Theorem 1.3)
   obtain ⟨hGq', hG'⟩ := hG'
   have hq : IsQuasiPerfect γ ((pull c').obj K) :=
-    QuasiPerfectRest.isQuasiPerfect_of_compactGenerator hZ
+    RelativelyQuasiPerfect.isQuasiPerfect_of_compactGenerator hZ
       γ hW'.1 hW'.2.1 hA.1 hA.2.1 hγ.2.1.2
       (isQuasiSeparated_of_isSeparated B S hS hγ.1)
         (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS c' K
@@ -318,11 +321,12 @@ theorem isRelativelyPerfect_baseChange_iff (hS' : IsNoetherianSpace hZ S') (hf :
       IsCompactGeneratorQc
         (⟨_, hq⟩ : Space.QuasicoherentDerivedCategory.{u, u} B S hS (W' x).1 (W' x).2)) :
     ∃ C : Set (Pts S'), IsClosed C ∧
-      ∀ x : Representative S', (IsRelativelyPerfect (γ x) ((pull (c' x)).obj K) ↔ x.point ∉ C) := by
+      ∀ x : Representative S', (RelativelyPerfect.IsRelativelyPerfect (γ x) ((pull (c' x)).obj K) ↔
+        x.point ∉ C) := by
   have hY := isNoetherianSpace_of_isProperHom hZ f hS' hf
   have hW := isNoetherianSpace_of_isProperHom hZ g hY hg
   have hU : IsOpen (perfectFibreLocus ((push g).obj (tensorObj K G))) :=
-    SpacesVerified.Lemma67.isOpen_setOf_exists_represents_perf_pull hZ hY
+    FourierMukai.Perfectness.isOpen_setOf_exists_represents_perf_pull hZ hY
       (dbCoh_push_tensorObj hZ g hY hW hg hK hGp)
   refine ⟨ptsMap f '' (perfectFibreLocus ((push g).obj (tensorObj K G)))ᶜ,
     isClosedMap_ptsMap_of_isProperHom f hf _ hU.isClosed_compl, fun x => ⟨?_, ?_⟩⟩
@@ -368,7 +372,7 @@ generator of `D_qc(Y_i)` and `t : Spec k ⟶ S'` a representative of a point.  T
 is a compact generator of `D_qc((Y₁ ×_{S'} Spec k) ×_k (Y₂ ×_{S'} Spec k))`: `L(t^p_i)^*G_i` is a
 compact generator of `D_qc(Y_i ×_{S'} Spec k)` (`t^p_i` is quasi-affine, being the base change of
 `t`, Stacks 09TF; `isCompactGeneratorQc_pull`), and Lemma 5.4 (`lem:neeman2023cor5_10`,
-`BoxGeneration.isCompactGeneratorQc_boxObj`)
+`RelativelyQuasiPerfect.isCompactGeneratorQc_boxObj`)
 applies over `Spec k`. -/
 theorem isCompactGeneratorQc_pull_cubeMap_boxObj (hS' : IsNoetherianSpace hZ S')
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
@@ -386,25 +390,25 @@ theorem isCompactGeneratorQc_pull_cubeMap_boxObj (hS' : IsNoetherianSpace hZ S')
     (isProperHom_snd hf₁)
   have hA₂ := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₂ x.hom) hx
     (isProperHom_snd hf₂)
-  have hxqa := Points.Representative.isQuasiAffineHom_hom hS'.2.1 x
+  have hxqa := AlgebraicSpace.Representative.isQuasiAffineHom_hom hS'.2.1 x
   obtain ⟨hH₁q, hH₁⟩ := isCompactGeneratorQc_pull hZ
-    (pullback.fst f₁ x.hom) (IsQuasiAffineHom.of_isPullback
+    (pullback.fst f₁ x.hom) (AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f₁ x.hom).flip) hxqa)
     hA₁.1 hA₁.2.1 hY₁.1 hY₁.2.1 G₁ hG₁
   obtain ⟨hH₂q, hH₂⟩ := isCompactGeneratorQc_pull hZ
-    (pullback.fst f₂ x.hom) (IsQuasiAffineHom.of_isPullback
+    (pullback.fst f₂ x.hom) (AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f₂ x.hom).flip) hxqa)
     hA₂.1 hA₂.2.1 hY₂.1 hY₂.2.1 G₂ hG₂
-  obtain ⟨hB, hBg⟩ := BoxGeneration.isCompactGeneratorQc_boxObj hZ (pullback.snd f₁ x.hom)
+  obtain ⟨hB, hBg⟩ := RelativelyQuasiPerfect.isCompactGeneratorQc_boxObj hZ (pullback.snd f₁ x.hom)
       (pullback.snd f₂ x.hom) hx.1 hx.2.1 hA₁.1
     hA₁.2.1 hA₂.1 hA₂.2.1 ⟨_, hH₁q⟩ ⟨_, hH₂q⟩ hH₁ hH₂
   let e : (pull (cubeMap f₁ f₂ x.hom)).obj (boxObj f₁ f₂ (qcObj G₁) (qcObj G₂)) ≅
       boxObj (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
         ((pull (pullback.fst f₁ x.hom)).obj (qcObj G₁))
         ((pull (pullback.fst f₂ x.hom)).obj (qcObj G₂)) :=
-    RelPerfect.pullTensorIso _ _ _ ≪≫
-      ((tensor _).mapIso (RelPerfect.pullSquareIso (cubeMap_fst f₁ f₂ x.hom) _)).app _ ≪≫
-      ((tensor _).obj _).mapIso (RelPerfect.pullSquareIso (cubeMap_snd f₁ f₂ x.hom) _)
+    RelativelyPerfect.pullTensorIso _ _ _ ≪≫
+      ((tensor _).mapIso (RelativelyPerfect.pullSquareIso (cubeMap_fst f₁ f₂ x.hom) _)).app _ ≪≫
+      ((tensor _).obj _).mapIso (RelativelyPerfect.pullSquareIso (cubeMap_snd f₁ f₂ x.hom) _)
   have hq : Dqc _ ((pull (cubeMap f₁ f₂ x.hom)).obj (boxObj f₁ f₂ (qcObj G₁) (qcObj G₂))) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ _
       (AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor _ _ _
@@ -424,14 +428,14 @@ theorem isRelPerfOverFst_baseChangeKernel_iff (hS' : IsNoetherianSpace hZ S')
     {K : D B S hS (pullback f₁ f₂)} (hK : DbCoh _ K) :
     ∃ C : Set (Pts S'), IsClosed C ∧ ∀ x : Representative S',
       (IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-        (baseChangeKernel f₁ f₂ x.hom K) ↔ x.point ∉ C) := by
+        (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K) ↔ x.point ∉ C) := by
   have hY₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
   have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
   obtain ⟨G₁, hG₁⟩ := exists_isCompactGeneratorQc Y₁ hY₁.1 hZ hY₁.2.1
   obtain ⟨G₂, hG₂⟩ := exists_isCompactGeneratorQc Y₂ hY₂.1 hZ hY₂.2.1
   exact isRelativelyPerfect_baseChange_iff hZ f₁ (pullback.fst f₁ f₂) hS' hf₁
     (isProperHom_fst hf₂)
-    (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂).flip hfl₂) hK
+    (IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ f₂).flip hfl₂) hK
     (perf_boxObj f₁ f₂ ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₁ hY₁.1
       hY₁.2.1 G₁).1 hG₁.1)
       ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₂ hY₂.1 hY₂.2.1 G₂).1 hG₂.1))
@@ -450,14 +454,14 @@ theorem isRelPerfOverSnd_baseChangeKernel_iff (hS' : IsNoetherianSpace hZ S')
     {K : D B S hS (pullback f₁ f₂)} (hK : DbCoh _ K) :
     ∃ C : Set (Pts S'), IsClosed C ∧ ∀ x : Representative S',
       (IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-        (baseChangeKernel f₁ f₂ x.hom K) ↔ x.point ∉ C) := by
+        (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K) ↔ x.point ∉ C) := by
   have hY₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
   have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
   obtain ⟨G₁, hG₁⟩ := exists_isCompactGeneratorQc Y₁ hY₁.1 hZ hY₁.2.1
   obtain ⟨G₂, hG₂⟩ := exists_isCompactGeneratorQc Y₂ hY₂.1 hZ hY₂.2.1
   exact isRelativelyPerfect_baseChange_iff hZ f₂ (pullback.snd f₁ f₂) hS' hf₂
     (isProperHom_snd hf₁)
-    (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂) hfl₁) hK
+    (IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ f₂) hfl₁) hK
     (perf_boxObj f₁ f₂ ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₁ hY₁.1
       hY₁.2.1 G₁).1 hG₁.1)
       ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₂ hY₂.1 hY₂.2.1 G₂).1 hG₂.1))
@@ -477,9 +481,9 @@ theorem locus_eq_compl {P : Representative S' → Prop} {C : Set (Pts S')}
   refine ⟨Set.ext fun p => ⟨?_, fun hp => ?_⟩, Set.ext fun p => ⟨fun hp => ?_, ?_⟩⟩
   · rintro ⟨x, rfl, hx⟩
     exact (h x).1 hx
-  · obtain ⟨x, hx⟩ := exists_represents p
+  · obtain ⟨x, hx⟩ := Representative.exists_represents p
     exact ⟨x, hx, (h x).2 (hx ▸ hp)⟩
-  · obtain ⟨x, hx⟩ := exists_represents p
+  · obtain ⟨x, hx⟩ := Representative.exists_represents p
     exact hx ▸ (h x).1 (hp x hx)
   · rintro hp x rfl
     exact (h x).2 hp
@@ -529,7 +533,7 @@ theorem relPerfLocusFst_eq_forall (hS' : IsNoetherianSpace hZ S') (hf₁ : IsPro
     (hK : DbCoh _ K) :
     relPerfLocusFst f₁ f₂ K = {p | ∀ x : Representative S', x.Represents p →
       IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-        (baseChangeKernel f₁ f₂ x.hom K)} := by
+        (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K)} := by
   obtain ⟨C, -, h⟩ := isRelPerfOverFst_baseChangeKernel_iff hZ f₁ f₂ hS' hf₁ hf₂ hfl₂ hK
   rw [relPerfLocusFst, (locus_eq_compl h).1, (locus_eq_compl h).2]
 
@@ -540,7 +544,7 @@ theorem relPerfLocusSnd_eq_forall (hS' : IsNoetherianSpace hZ S') (hf₁ : IsPro
     (hK : DbCoh _ K) :
     relPerfLocusSnd f₁ f₂ K = {p | ∀ x : Representative S', x.Represents p →
       IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-        (baseChangeKernel f₁ f₂ x.hom K)} := by
+        (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K)} := by
   obtain ⟨C, -, h⟩ := isRelPerfOverSnd_baseChangeKernel_iff hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hK
   rw [relPerfLocusSnd, (locus_eq_compl h).1, (locus_eq_compl h).2]
 
@@ -559,4 +563,4 @@ theorem isOpen_relPerfLocusFst_and_isOpen_relPerfLocusSnd (hS' : IsNoetherianSpa
 
 end Proposition
 
-end RelativeFM.Spaces.Locus
+end FourierMukai.Openness

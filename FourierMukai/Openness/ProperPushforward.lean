@@ -35,9 +35,9 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open DerivedCategoryB
 
-namespace RelativeFM.Spaces.Openness
+namespace FourierMukai.Openness
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.Dbcoh
+open FourierMukai.AlgebraicSpace FourierMukai.BaseChange
 
 universe u
 
@@ -75,17 +75,18 @@ theorem derivedCategoryBMinus_totalRightDerived_modulePushforward {X Y : Algebra
 theorem isPseudoCoherent_push_of_isProper (hZ : B.Contains (⊤_ Scheme.{u}))
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f) {E : D B S hS Y} (hEq : Dqc Y E)
-    (hE : IsPseudoCoherent Y E) : IsPseudoCoherent X ((push f).obj E) := by
+    (hE : AlgebraicSpace.IsPseudoCoherent Y E) : AlgebraicSpace.IsPseudoCoherent X
+      ((push f).obj E) := by
   have hY : IsNoetherianSpace hZ Y := isNoetherianSpace_of_isProperHom hZ f hX hf
   have hc := (Space.isPseudoCoherent_iff_isCoherent_homology hZ Y hY ⟨E, hEq⟩).1 hE
   have := isGrothendieckAbelian_modules B S hS Y.1 Y.2
   have hR := derivedCategoryBMinus_totalRightDerived_modulePushforward hZ f hf hX E ⟨hc.1, hc.2⟩
   have hRq : Dqc X ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E) :=
     fun i => (hR.2 i).toIsQuasicoherentOnSite
-  have hRpc : IsPseudoCoherent X
+  have hRpc : AlgebraicSpace.IsPseudoCoherent X
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E) :=
     (Space.isPseudoCoherent_iff_isCoherent_homology hZ X hX ⟨_, hRq⟩).2 ⟨hR.1, hR.2⟩
   exact isPseudoCoherent_of_iso
     ((smallEtaleDerivedModulePushforwardIso B S hS f).app E).symm hRpc
 
-end RelativeFM.Spaces.Openness
+end FourierMukai.Openness

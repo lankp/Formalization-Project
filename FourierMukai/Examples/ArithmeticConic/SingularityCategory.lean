@@ -1,0 +1,68 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.AlgebraicSpace.Noetherian
+import FourierMukai.Examples.ArithmeticConic.Points
+import FourierMukai.SingularityCategory.RegularTotalSpaces
+
+/-!
+# The singularity category of the conic `xy = 25z²` over `ℤ[√-3]`
+
+Let `R = ℤ[√-3]` and let `f : Y ⟶ Spec R` be the conic `xy = 25z²`.  For every étale germ `(U, u)`
+of `Spec R` at the point `(5)`, where `Spec R` is regular, the singularity category of
+`Y ×_R Spec 𝒪_{U,u}` is not zero.
+
+## Main results
+
+* `FourierMukai.Examples.ArithmeticConic.isNoetherianSpace_base`: the base is Noetherian.
+* `FourierMukai.Examples.ArithmeticConic.exists_not_isZero_dsg_conic`: the singularity category.
+
+## References
+
+* [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*, Example 8.5.
+-/
+
+noncomputable section
+
+open AlgebraicGeometry AlgebraicGeometry.Space CategoryTheory CategoryTheory.Limits
+open FourierMukai.AlgebraicSpace FourierMukai.SingularityCategory FourierMukai.BaseChange
+
+universe u
+
+namespace FourierMukai.Examples.ArithmeticConic
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {B : BigFppfSite.{u}} (hR : B.Contains (Spec (.of BaseRing.{u})))
+
+/-- The base `Spec R` is a Noetherian algebraic space. -/
+theorem isNoetherianSpace_base : IsNoetherianSpace B.contains_terminal (base hR) :=
+  have : _root_.AlgebraicGeometry.IsNoetherian
+      ((BigFppfOver.toScheme B _ hR).obj (baseObject hR)) :=
+    inferInstanceAs (_root_.AlgebraicGeometry.IsNoetherian (Spec (.of BaseRing.{u})))
+  FourierMukai.AlgebraicSpace.isNoetherian_yoneda_of_isNoetherian (baseObject hR)
+
+/-- **Example 8.5** (`ex:arithmetic_conic_bundle`), the singularity category over `(5)` is not zero:
+for every étale germ `(U, u)` of `Spec R` at `(5)`, the category `D_sg(Y ×_R Spec 𝒪_{U,u})` has a
+nonzero object.
+
+Source statement: "As $Y\times_S T$ contains $v$, it is not regular, and so
+$D_{\operatorname{sg}}(Y\times_S T)$ is nontrivial." -/
+@[paper Lan26g "ex:arithmetic_conic_bundle" "(nontrivial over 5)"]
+theorem exists_not_isZero_dsg_conic (s : EtaleGerm (base hR) (pointFive hR)) :
+    ∃ A : Dsg (pullback (conic hR) s.localHom), ¬ IsZero A := by
+  by_contra h
+  push Not at h
+  have hreg := (isRegularSpace_iff_forall_isZero_dsg (isNoetherianSpace_of_isProperHom
+    B.contains_terminal _ (s.isNoetherianSpace_localSpace (isNoetherianSpace_base hR))
+    (isProperHom_snd (isProperHom_conic hR)))).2 h
+  obtain ⟨y, hy, hy5⟩ := pointFive_mem_image_compl_regularLocus hR
+  exact hy ((s.isRegularSpace_pullback_localHom_iff (isNoetherianSpace_base hR)
+    (isProperHom_conic hR)).1 hreg y hy5)
+
+end FourierMukai.Examples.ArithmeticConic

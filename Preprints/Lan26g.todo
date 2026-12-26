@@ -1,6 +1,9 @@
-# The numbered results of [Lan26g] proved in the library and not stated in `Preprints/`, with the
-# reason (AGENTS.md, "Architecture"; checked by `scripts/check_preprints.py`).  One line per
-# result: its label, a tab, the reason, a tab, a note.
-rmk:serre_subcategory	open	Remark 4.5: proved in the third tier; coherence in Qcoh(X) is in no Defs file yet
-lem:enhanced_bounded_above_equivalence	open	Lemma 4.6: proved in the third tier; the functor to D^-_{coh(X)}(Qcoh(X)) is in no Defs file yet
-lem:enhanced_to_D_coh_equivalences	open	Lemma 4.7: proved in the third tier; the functors to D^-_coh(X) and D^b_coh(X) are in no Defs file yet
+# The numbered results of [Lan26g] not stated in `Preprints/Full/Lan26g.lean`, with the reason
+# (AGENTS.md, "Architecture"; checked by `scripts/check_preprints.py`).  One line per result, or
+# per labelled item or part of one: its label (its number when it has none), a tab, the reason, a
+# tab, a note.  The reasons are "open": no declaration of the library carries the statement as
+# printed; "ready": a declaration carries it, and its statement is not written here yet; "nothing
+# to state": a remark, or a part of one, that asserts no mathematical statement; "definition": an
+# environment that only recalls a definition.  Definitions, setups, notation, numbered equations
+# and questions are not listed.
+3.1	nothing to state	Remark 3.1: announces a variation of a theorem

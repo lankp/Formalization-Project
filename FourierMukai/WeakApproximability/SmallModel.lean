@@ -1,8 +1,10 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import Mathlib.CategoryTheory.Abelian.Transfer
+import Mathlib.CategoryTheory.Adjunction.Additive
 import Mathlib.CategoryTheory.Localization.Triangulated
 import Mathlib.CategoryTheory.Shift.Adjunction
 import Mathlib.CategoryTheory.Triangulated.Adjunction
@@ -19,24 +21,20 @@ indexed by the Hom universe apply to a category, such as AxiomMath's `D(𝒪_X)`
 live one universe above the index types of its direct sums.
 
 The structure is obtained by viewing `ShrinkHoms.functor C` as the localization of `C` at its
-isomorphisms (`Triangulated.Localization.pretriangulated`).  The same construction, with the
-same three lemmas on the isomorphisms, is AxiomMath's
+isomorphisms (`Triangulated.Localization.pretriangulated`).  The same construction, with the same
+three lemmas on the isomorphisms, is AxiomMath's
 `CategoryTheory.Pretriangulated.exists_triangulatedEquivalence_of_locallySmall`
-(`StacksFrontier/CategoryTheory/Triangulated/ShrinkHomsTriangulated.lean`, outside the
-`FourierMukaiSpaces` import list); it is reproved here from Mathlib so that the library can use it.
+(`StacksFrontier/CategoryTheory/Triangulated/ShrinkHomsTriangulated.lean`); it is reproved here from
+Mathlib so that the library can use it.
 
 ## Main result
 
-* `RelativeWeakApprox.SumUniverse.exists_triangulatedEquivalence_of_locallySmall`.
-
-## Assumptions
-
-None.  Mathlib only.
+* `FourierMukai.WeakApproximability.exists_triangulatedEquivalence_of_locallySmall`.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox.SumUniverse
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open scoped ZeroObject
@@ -121,6 +119,6 @@ theorem exists_triangulatedEquivalence_of_locallySmall
     inferInstance, e, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
     inferInstance, fun _ => Triangulated.Localization.isTriangulated e.functor W⟩
 
-end RelativeWeakApprox.SumUniverse
+end FourierMukai.WeakApproximability
 
-#print axioms RelativeWeakApprox.SumUniverse.exists_triangulatedEquivalence_of_locallySmall
+#print axioms FourierMukai.WeakApproximability.exists_triangulatedEquivalence_of_locallySmall

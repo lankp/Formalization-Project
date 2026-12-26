@@ -16,11 +16,11 @@ opposite categories, and the behaviour of the base change maps `θ`, `ξ`, `β` 
 
 ## Main definitions
 
-* `RelativeFM.BaseChangeMates.AdjointTriple`: an adjoint triple of pseudofunctors (Remark 7.23
-  (2), (3)).
-* `RelativeFM.BaseChangeMates.AdjointTriple.dual`: the dual triple (Remark 7.23 (4)).
-* `RelativeFM.BaseChangeMates.constAdjointTriple`: the constant adjoint triple, all functors the
-  identity of a category (non-vacuity).
+* `FourierMukai.CategoricalPreliminaries.AdjointTriple`: an adjoint triple of pseudofunctors (Remark
+  7.23 (2), (3)).
+* `FourierMukai.CategoricalPreliminaries.AdjointTriple.dual`: the dual triple (Remark 7.23 (4)).
+* `FourierMukai.CategoricalPreliminaries.constAdjointTriple`: the constant adjoint triple, all
+  functors the identity of a category (non-vacuity).
 
 ## Main results
 
@@ -47,7 +47,7 @@ open CategoryTheory Functor
 
 universe v u v₁ u₁
 
-namespace RelativeFM.BaseChangeMates
+namespace FourierMukai.CategoricalPreliminaries
 
 variable {S : Type u} [Category.{v} S]
 
@@ -249,8 +249,12 @@ on $\mathbf{S}$ in the following way:
 $\mathbf{X}^{\star}:=(\mathbf{X}^{\times})^{\operatorname{op}}$,
 $\mathbf{X}_{\star}:=(\mathbf{X}_{\ast})^{\operatorname{op}}$,
 $\mathbf{X}^{+}:=(\mathbf{X}^{\ast})^{\operatorname{op}}$, for objects $X\in\mathbf{S}$, and
-$f^\star:=(f^\times)^{\operatorname{op}}$, $f_\star:=(f_\ast)^{\operatorname{op}}$,
-$f^+:=(f^\ast)^{\operatorname{op}}$, for each map $f\colon X\to Y$ in $\mathbf{S}$." -/
+$f^\star:=(f^\times)^{\operatorname{op}}\colon (\mathbf{Y}^{\times})^{\operatorname{op}}\to
+(\mathbf{X}^{\times})^{\operatorname{op}}$,
+$f_\star:=(f_\ast)^{\operatorname{op}}\colon (\mathbf{X}_{\ast})^{\operatorname{op}}\to
+(\mathbf{Y}_{\ast})^{\operatorname{op}}$,
+$f^+:=(f^\ast)^{\operatorname{op}}\colon (\mathbf{Y}^{\ast})^{\operatorname{op}}\to
+(\mathbf{X}^{\ast})^{\operatorname{op}}$, for each map $f\colon X\to Y$ in $\mathbf{S}$." -/
 @[reducible, paper GL26 "rem:abstract_nonsense_for_base_change4"]
 def dual : AdjointTriple.{v, u, v₁, u₁} S where
   obj X := (T.obj X)ᵒᵖ
@@ -423,4 +427,4 @@ example {X' X Z' Z : S} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' �
 
 end Example
 
-end RelativeFM.BaseChangeMates
+end FourierMukai.CategoricalPreliminaries

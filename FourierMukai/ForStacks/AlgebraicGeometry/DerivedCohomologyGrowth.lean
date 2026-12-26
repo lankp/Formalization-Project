@@ -35,7 +35,7 @@ $i \in \mathbb{Z}$: [Lan26l, Lemma 5.4].
 
 ## Main results
 
-* `AlgebraicGeometry.isBigO_finrank_derivedCohomologyOverField_tensorPow`: Lemma 5.4.
+* `AlgebraicGeometry.finite_and_isBigO_finrank_derivedCohomologyOverField_tensorPow`: Lemma 5.4.
 * `AlgebraicGeometry.twistHypercohomologySingleFunctorObjIsoCohomologyOverField`:
   $H^i(X, G[-b] \otimes M) \cong H^{i-b}(X, G \otimes M)$ for a module `G`.
 
@@ -348,6 +348,7 @@ private theorem hasTwistGrowth_of_amplitude [IsProper f] (N : ℕ) (K : DerivedC
 /-- **Lemma 5.4** (`lem:proper_field_estimates_cohomology`).  Let `X` be a proper scheme over a
 field `k`, `L` an invertible `𝒪_X`-module and `E` an object of $D^b_{\mathrm{coh}}(X)$ with
 $\dim\operatorname{Supp}(E) \leq d$.  Then, for every $i \in \mathbb{Z}$,
+the vector spaces $H^i(X, E \otimes^{\mathbf{L}} L^{\otimes m})$ are finite-dimensional, and
 $\dim_k H^i(X, E \otimes^{\mathbf{L}} L^{\otimes m}) = O(m^d)$ as $m \to \infty$.
 
 Source statement: "Consider a proper $k$-scheme $X$. Suppose $\mathcal{L}$ is an invertible
@@ -368,9 +369,14 @@ The proof passes from coherent modules
 (`AlgebraicGeometry.isBigO_finrank_cohomologyOverField_tensorPow`) to complexes by the truncation
 triangles. -/
 @[paper Lan26l "lem:proper_field_estimates_cohomology"]
-theorem isBigO_finrank_derivedCohomologyOverField_tensorPow [IsProper f]
+theorem finite_and_isBigO_finrank_derivedCohomologyOverField_tensorPow [IsProper f]
     (E : DerivedCategory X.Modules) (hE : boundedCoherentDerived X E)
     (hd : topologicalKrullDim (Scheme.Modules.derivedSupp E) ≤ (d : WithBot ℕ∞)) (i : ℤ) :
+    (∀ m : ℕ, Module.Finite k ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) i).obj
+      ((derivedGlobalSectionsOver f).obj
+        (((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).obj E).obj
+          ((DerivedCategory.singleFunctor X.Modules 0).obj
+            (Stacks.Ample.tensorPowModule X L m)))))) ∧
     (fun m : ℕ ↦ (Module.finrank k ((DerivedCategory.homologyFunctor (ModuleCat.{u} k) i).obj
       ((derivedGlobalSectionsOver f).obj
         (((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor X.sheaf).obj E).obj
@@ -382,9 +388,11 @@ theorem isBigO_finrank_derivedCohomologyOverField_tensorPow [IsProper f]
     (fun j ↦ (topologicalKrullDim_le_of_subset
       (Scheme.Modules.supp_homologyFunctor_obj_subset_derivedSupp E j)).trans hd)
     hb fun j hj ↦ ha j (by lia)
-  exact (h i).2.congr_left fun m ↦ congrArg Nat.cast
-    ((derivedGlobalSectionsOver f ⋙ DerivedCategory.homologyFunctor (ModuleCat.{u} k) i).mapIso
-      (derivedTensorSingleIso (Stacks.Ample.tensorPowModule X L m) E)).toLinearEquiv.finrank_eq.symm
+  have e (m : ℕ) := ((derivedGlobalSectionsOver f ⋙
+    DerivedCategory.homologyFunctor (ModuleCat.{u} k) i).mapIso
+      (derivedTensorSingleIso (Stacks.Ample.tensorPowModule X L m) E)).toLinearEquiv
+  exact ⟨fun m ↦ @Module.Finite.equiv _ _ _ _ _ _ _ _ ((h i).1 m) (e m).symm,
+    (h i).2.congr_left fun m ↦ congrArg Nat.cast (e m).finrank_eq.symm⟩
 
 end Growth
 

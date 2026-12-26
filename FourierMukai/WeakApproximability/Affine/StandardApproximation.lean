@@ -24,7 +24,7 @@ bound one.
 
 ## Main results
 
-* `RelativeWeakApprox.Affine.exists_approximation_triangle`.
+* `FourierMukai.WeakApproximability.Affine.exists_approximation_triangle`.
 
 ## Implementation notes
 
@@ -33,9 +33,8 @@ universe of the coproducts of the envelope (see
 `FourierMukai/WeakApproximability/Affine/ModuleDerivedCategory.lean`).
 -/
 
-namespace RelativeWeakApprox.Affine
+namespace FourierMukai.WeakApproximability.Affine
 
-open RelativeFM
 open CategoryTheory Limits Pretriangulated
 
 universe u
@@ -49,7 +48,7 @@ theorem exists_approximation_triangle (F : DerivedCategory (ModuleCat.{u} A))
     (hF : DerivedCategory.TStructure.t.le 0 F) :
     ∃ (E D : DerivedCategory (ModuleCat.{u} A)) (f : E ⟶ F) (g : F ⟶ D) (h : D ⟶ E⟦(1 : ℤ)⟧),
       Triangle.mk f g h ∈ distTriang (DerivedCategory (ModuleCat.{u} A)) ∧
-      envelope ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A))
+      envelope.{u} ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A))
         (-1) 1 E ∧
       DerivedCategory.TStructure.t.le (-1) D := by
   let G := (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)
@@ -62,7 +61,7 @@ theorem exists_approximation_triangle (F : DerivedCategory (ModuleCat.{u} A))
     exact ⟨D, Iso.refl _, inferInstance⟩
   /- The regular module in degree zero lies in the interval `[-1,1]`. -/
   have single_regular_zero_mem :
-      Coprod (shiftInterval (G) (-1) 1) (DerivedCategory.Q.obj
+      Coprod.{u} (shiftInterval (G) (-1) 1) (DerivedCategory.Q.obj
         ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj
           (ModuleCat.of A A))) := by
     apply Coprod.of_mem
@@ -72,7 +71,7 @@ theorem exists_approximation_triangle (F : DerivedCategory (ModuleCat.{u} A))
   /- A free module in degree zero lies in the coproduct/extension closure of the
   regular module shifted in the interval `[-1,1]`. -/
   have single_free_zero_mem (I : Type u) :
-      Coprod (shiftInterval (G) (-1) 1) (DerivedCategory.Q.obj
+      Coprod.{u} (shiftInterval (G) (-1) 1) (DerivedCategory.Q.obj
         ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj
           ((ModuleCat.free A).obj I))) := by
     let R : I → ModuleCat.{u} A := fun _ => ModuleCat.of A A
@@ -81,10 +80,10 @@ theorem exists_approximation_triangle (F : DerivedCategory (ModuleCat.{u} A))
     have hKproj : ∀ j, (K j).IsKProjective := fun j => by
       dsimp [K, R]
       exact CochainComplex.isKProjective_of_projective _ 0
-    have hK (j : I) : Coprod (shiftInterval (G) (-1) 1)
+    have hK (j : I) : Coprod.{u} (shiftInterval (G) (-1) 1)
         (DerivedCategory.Q.obj (K j)) := by
       exact single_regular_zero_mem
-    have hcop := @RelativeWeakApprox.coprod_Q_coproductComplex
+    have hcop := @FourierMukai.WeakApproximability.coprod_Q_coproductComplex
       (ModuleCat.{u} A) _ _ _ I _ _ (shiftInterval (G) (-1) 1) K hKproj hK
     let cc := colimit.cocone (Discrete.functor R)
     have hcc : IsColimit cc := colimit.isColimit _
@@ -110,12 +109,12 @@ theorem exists_approximation_triangle (F : DerivedCategory (ModuleCat.{u} A))
         (CochainComplex.isColimitCoproductCocone K) presK.isColimit
     let e₂ : cc.pt ≅ (ModuleCat.free A).obj I :=
       IsColimit.coconePointUniqueUpToIso hcc (ModuleCat.finsuppCoconeIsColimit A A I)
-    exact (Coprod (shiftInterval (G) (-1) 1)).prop_of_iso
+    exact (Coprod.{u} (shiftInterval (G) (-1) 1)).prop_of_iso
       (DerivedCategory.Q.mapIso (e₁ ≪≫
         (HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).mapIso e₂)) hcop
   /- A projective module in degree zero belongs to the `[-1,1]` envelope. -/
   have single_projective_zero_mem_envelope (M : ModuleCat.{u} A) [Projective M] :
-      envelope (G) (-1) 1 (DerivedCategory.Q.obj
+      envelope.{u} (G) (-1) 1 (DerivedCategory.Q.obj
         ((HomologicalComplex.single (ModuleCat.{u} A) (ComplexShape.up ℤ) 0).obj M)) := by
     obtain ⟨s, hs⟩ := Module.projective_def.mp (inferInstance : Module.Projective A M)
     let r : Retract M ((ModuleCat.free A).obj M) :=
@@ -151,4 +150,4 @@ theorem exists_approximation_triangle (F : DerivedCategory (ModuleCat.{u} A))
   refine isomorphic_distinguished T hT _ (Triangle.isoMk _ _ (Iso.refl _) e'.symm (Iso.refl _)
     ?_ ?_ ?_) <;> simp
 
-end RelativeWeakApprox.Affine
+end FourierMukai.WeakApproximability.Affine

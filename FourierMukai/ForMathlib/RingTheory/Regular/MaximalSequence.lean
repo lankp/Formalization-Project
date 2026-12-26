@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 import Mathlib.RingTheory.Ideal.AssociatedPrime.Finiteness
 import Mathlib.RingTheory.Ideal.Quotient.Noetherian
+import Mathlib.RingTheory.Nakayama
 import Mathlib.RingTheory.Regular.RegularSequence
 
 /-!

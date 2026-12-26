@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 import FourierMukai.CompleteIntersection.DiagonalBaseChangeConormal
 import FourierMukai.CompleteIntersection.DiagonalBaseChangeMap
+import FourierMukai.Tags.Attribute
 
 /-!
 # The morphism $\mathcal T_{R/A} \to \mathcal T_{R/A'}$ on cohomology in degrees zero and minus one
@@ -139,10 +140,14 @@ lemma cotangentToHomology_comp_homologyMap :
 
 variable [Module.Projective k R]
 
-/-- **Lemma 4.4** (`lem:theta_functorial`), a step of the proof: the morphism
-$\mathcal T_{R/A} \to \mathcal T_{R/A'}$ induces the natural map $I / I^2 \to J / J^2$ on
-$H^{-1}$. -/
-lemma homologyFunctor_map_diagonalBaseChangeMap_negOne :
+/-- **Remark 4.3** (`rmk:bar_notation`), naturality in degree minus one, a step of the proof of
+Lemma 4.4 (`lem:theta_functorial`): the morphism $\mathcal T_{R/A} \to \mathcal T_{R/A'}$ of a
+morphism of extensions `A → A'` of `R` induces the natural map $I / I^2 \to J / J^2$ on $H^{-1}$.
+
+Source statement: "The identifications in degree minus one are initially of $A$-modules, and are
+natural for morphisms of surjections." -/
+@[paper Lan26l "rmk:bar_notation" "(naturality in degree minus one)"]
+theorem homologyFunctor_map_diagonalBaseChangeMap_negOne :
     (DerivedCategory.homologyFunctor _ (-1)).map (diagonalBaseChangeMap g) ≫
         (diagonalBaseChangeHomologyNegOneIso P').hom =
       (diagonalBaseChangeHomologyNegOneIso P).hom ≫

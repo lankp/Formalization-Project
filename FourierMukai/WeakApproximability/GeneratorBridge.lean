@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.GluedNormalization
 import Mathlib.CategoryTheory.Generator.Preadditive
@@ -8,13 +9,12 @@ import Mathlib.CategoryTheory.Generator.Preadditive
 /-!
 # Zero detection versus separation (Section 2.1.2)
 
-The library's `IsGenerator G` is separation by the strictly full shift class of
-`G`.  The paper's formulation is *zero detection*: an object receiving only zero
-maps from the shifts of `G` is zero.  The two are not equivalent, and this file
-determines the exact relation.
+The library's `IsGenerator G` is separation by the strictly full shift class of `G`.  LP26's
+formulation is *zero detection*: an object receiving only zero maps from the shifts of `G` is zero.
+The two are not equivalent, and this file determines the exact relation.
 
-* `IsPaperGenerator G` (the paper's condition) is equivalent to zero detection by
-  the whole shift class (`IsShiftClassZeroDetector`).
+* `IsZeroDetecting G` (LP26's condition) is equivalent to zero detection by the whole shift class
+  (`IsShiftClassZeroDetector`).
 * `IsGenerator G` is equivalent to `SeparatesMorphismsFromShifts G`, i.e. to
   separation using only the displayed shifts as sources, and to the absence of
   nonzero *ghosts* `f` with `a ≫ f = 0` for every `a` out of a shift of `G`.
@@ -24,29 +24,30 @@ determines the exact relation.
 
 ## Main definitions
 
-* `RelativeWeakApprox.IsShiftClassZeroDetector`: Zero detection using every object of the strictly
-  full shift-class of `G`.
-* `RelativeWeakApprox.SeparatesMorphismsFromShifts`: The direct morphism-separation form of the
-  shift-class in Section 2.1.2. A nonzero morphism satisfying the premise is a ghost for the shifts
-  of `G`.
-* `RelativeWeakApprox.IsGhostFromShifts`: A nonzero ghost for the shifts of `G`, in the terminology
-  relevant to the bridge in Section 2.1.2: all composites from shifts of `G` vanish.
+* `FourierMukai.WeakApproximability.IsShiftClassZeroDetector`: Zero detection using every object of
+  the strictly full shift-class of `G`.
+* `FourierMukai.WeakApproximability.SeparatesMorphismsFromShifts`: The direct morphism-separation
+  form of the shift-class in Section 2.1.2. A nonzero morphism satisfying the premise is a ghost for
+  the shifts of `G`.
+* `FourierMukai.WeakApproximability.IsGhostFromShifts`: A nonzero ghost for the shifts of `G`, in
+  the terminology relevant to the bridge in Section 2.1.2: all composites from shifts of `G` vanish.
 
 ## Main results
 
-* `RelativeWeakApprox.rightOrthogonal_shiftClosure_singleton_iff`: Section 2.1.2: the paper's
-  zero-detection condition is equivalent to orthogonality to the whole strictly full shift-class.
-* `RelativeWeakApprox.isPaperGenerator_iff_isShiftClassZeroDetector`: Section 2.1.2: zero detection
-  by the displayed shifts of `G` and zero detection by its whole strictly full shift-class are
-  equivalent.
-* `RelativeWeakApprox.isGenerator_iff_separatesMorphismsFromShifts`: Section 2.1.2: separation by
-  maps from a strictly full shift-class is equivalent to separation by maps from its displayed
-  representatives.
+* `FourierMukai.WeakApproximability.rightOrthogonal_shiftClosure_singleton_iff`: Section 2.1.2:
+  LP26's zero-detection condition is equivalent to orthogonality to the whole strictly full
+  shift-class.
+* `FourierMukai.WeakApproximability.isZeroDetecting_iff_isShiftClassZeroDetector`: Section 2.1.2:
+  zero detection by the displayed shifts of `G` and zero detection by its whole strictly full
+  shift-class are equivalent.
+* `FourierMukai.WeakApproximability.isGenerator_iff_separatesMorphismsFromShifts`: Section 2.1.2:
+  separation by maps from a strictly full shift-class is equivalent to separation by maps from its
+  displayed representatives.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -81,11 +82,9 @@ def IsGhostFromShifts (G : C) {X Y : C} (f : X ⟶ Y) : Prop :=
 
 omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C] in
-/-- **Section 2.1.2:** the paper's zero-detection condition is equivalent to
-orthogonality to the
-whole strictly full shift-class.  The only step is transport along the
-isomorphism witnessing membership in `shiftClosure`; no triangulated argument
-is needed. -/
+/-- **Section 2.1.2:** LP26's zero-detection condition is equivalent to orthogonality to the whole
+strictly full shift-class.  The only step is transport along the isomorphism witnessing membership
+in `shiftClosure`; no triangulated argument is needed. -/
 theorem rightOrthogonal_shiftClosure_singleton_iff (G E : C) :
     ((ObjectProperty.singleton G).shiftClosure ℤ).rightOrthogonal E ↔
       ∀ n : ℤ, ∀ f : G⟦n⟧ ⟶ E, f = 0 := by
@@ -102,8 +101,8 @@ omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C] in
 /-- **Section 2.1.2:** zero detection by the displayed shifts of `G` and zero
 detection by its whole strictly full shift-class are equivalent. -/
-theorem isPaperGenerator_iff_isShiftClassZeroDetector (G : C) :
-    IsPaperGenerator G ↔ IsShiftClassZeroDetector G := by
+theorem isZeroDetecting_iff_isShiftClassZeroDetector (G : C) :
+    IsZeroDetecting G ↔ IsShiftClassZeroDetector G := by
   constructor
   · intro hG E hE
     exact hG ((rightOrthogonal_shiftClosure_singleton_iff G E).1 hE)
@@ -132,9 +131,8 @@ theorem isGenerator_iff_separatesMorphismsFromShifts (G : C) :
 
 omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C] in
-/-- A concrete obstruction to upgrading the paper's condition in **Section
-2.1.2** to `IsGenerator`: any nonzero ghost from the shifts refutes separation.
-This isolates exactly the additional input required for the converse. -/
+/-- A concrete obstruction to upgrading LP26's condition in **Section 2.1.2** to `IsGenerator`: any
+nonzero ghost from the shifts refutes separation. -/
 theorem not_isGenerator_of_isGhostFromShifts {G X Y : C} {f : X ⟶ Y}
     (hf : IsGhostFromShifts G f) : ¬ IsGenerator G := by
   intro hG
@@ -155,9 +153,9 @@ theorem isGenerator_iff_no_isGhostFromShifts (G : C) :
     by_contra hf0
     exact h f ⟨hf0, hf⟩
 
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability
 
-#print axioms RelativeWeakApprox.rightOrthogonal_shiftClosure_singleton_iff
-#print axioms RelativeWeakApprox.isPaperGenerator_iff_isShiftClassZeroDetector
-#print axioms RelativeWeakApprox.isGenerator_iff_separatesMorphismsFromShifts
-#print axioms RelativeWeakApprox.isGenerator_iff_no_isGhostFromShifts
+#print axioms FourierMukai.WeakApproximability.rightOrthogonal_shiftClosure_singleton_iff
+#print axioms FourierMukai.WeakApproximability.isZeroDetecting_iff_isShiftClassZeroDetector
+#print axioms FourierMukai.WeakApproximability.isGenerator_iff_separatesMorphismsFromShifts
+#print axioms FourierMukai.WeakApproximability.isGenerator_iff_no_isGhostFromShifts

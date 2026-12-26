@@ -53,6 +53,11 @@ name = "FourierMukaiSpaces"
 [[lean_lib]]
 name = "FourierMukaiFull"
 
+# The examples which show that the hypotheses of the results hold together.  They need the modules of
+# `FourierMukaiFull`, and no library imports them.  Not a default target.
+[[lean_lib]]
+name = "FourierMukaiExamples"
+
 # Statement checks, axiom audits and tag listings, run by `scripts/`.  The default build
 # elaborates the statement check of `FourierMukai` and the non-vacuity examples that need
 # Mathlib modules the library does not import; the others are built or run by name.

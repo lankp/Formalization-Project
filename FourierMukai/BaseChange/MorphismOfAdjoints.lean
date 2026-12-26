@@ -3,12 +3,15 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Functors
 import FourierMukai.BaseChange.Cube
 import FourierMukai.Mates.BaseChange
 import FourierMukai.Mates.MateRestrict
+import FourierMukai.Mates.MonoidalPseudofunctor
+import FourierMukai.Mates.TorIndependentOfFlat
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
 import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
-import FourierMukai.BaseChange.BaseChangeIsomorphisms
 
 /-!
 # GL26 Lemma 10.2 for algebraic spaces, on `D_qc`
@@ -44,9 +47,11 @@ Here the statement is made **on `D_qc`**, as in [GL26]:
   `counitSquare_alphaQc_betaQc`, `unitSquare_alphaQc_betaQc`: the equivalent conditions (2), (3) of
   Lemma 7.4 (`lem:morph_adj`),
   (2) being the counit square;
-* **`isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`**: the same from AxiomMath's theorems only
-  (tagged inputs), with the
-  hypotheses on the cube used for Lemmas 6.11 and 10.1.
+* **`isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`**: the same with the hypotheses on the cube
+  used for Lemmas 6.11 and 10.1.
+
+* `pullPushDataQc`, `pullQcMonoidal_δ_hom`: Lemma 2.13 (`lem:spacey_Lipman_Hashimoto`), the adjoint
+  pair of pseudofunctors, and the tensor structure map of `Lg^*` on `D_qc`.
 
 ## Proof
 
@@ -55,12 +60,12 @@ of the six faces of the diagram; it gives the mate equation there
 (`FMCube.mateEquiv_alpha_eq_beta`), and mates commute with restriction to full subcategories
 (`Mates.mateEquiv_resTwoCell`).
 
-## Hypotheses
+## Implementation notes
 
 * `PushQcqs C`: the four morphisms `f'₁`, `g'₁`, `t₁`, `t₂` of the cube along which `R(-)_*` is
   taken are quasi-compact and quasi-separated, so that `Φ_K`, `Φ_{L(t')^*K}`, `R(t_i)_*` preserve
-  `D_qc` (Stacks 08FA (1)).  In Setup 2.20 all spaces are Noetherian and this holds; that
-  implication is not formalized, as for Lemmas 6.11 and 10.1.
+  `D_qc` (Stacks 08FA (1)).  In Setup 2.20 all spaces are Noetherian and this holds
+  (`pushQcqs_setupCube`).
 * Invertibility: `isIso_alphaQc_betaQc_and_mateEquiv_eq` takes the hypotheses of
   `isIso_alpha_app_of_flatBaseChangeRightQc` and `isIso_beta_app_of_projectionFormulaQc` of
   `Cube.lean` (flat base change on `D_qc` for the two faces, projection formula on `D_qc` for `t'`).
@@ -73,12 +78,10 @@ of the six faces of the diagram; it gives the mate equation there
   `Spaces.pull f`.
 * Mathlib conventions as in `FourierMukai/BaseChange/IntegralTransformCube.lean`.
 
-## Inputs (AxiomMath theorems only)
-
-Stacks 08F4, 08F5, 08FA (1) (`FourierMukai/AlgebraicSpace/DqcFunctors.lean`); for
-`isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat` also
-0A1K/08IR, 0D6D, 08IN (`FourierMukai/BaseChange/ComparisonMaps.lean`) and 08IR, "flat ⟹ Tor
-independent" and its symmetry (`FourierMukai/BaseChange/TorIndependence.lean`).
+The proofs use Stacks 08F4, 08F5 and 08FA (1); `isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat`
+also uses 0A1K/08IR, 0D6D, 08IN, that a flat
+morphism is Tor independent of every morphism, and the symmetry of Tor independence
+(`FourierMukai/BaseChange/TorIndependence.lean`).
 
 ## Non-vacuity
 
@@ -89,11 +92,13 @@ The identity cube on a quasi-compact quasi-separated algebraic space, at a zero 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
-  AlgebraicGeometry.Space RelativeFM.BaseChangeMates RelativeFM.FMCube
+  AlgebraicGeometry.Space FourierMukai.BaseChange.FMCube
 
-namespace RelativeFM.Spaces.BaseChange
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces.Mates
+open FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries
+
+open FourierMukai.Mates
 
 universe u
 
@@ -278,10 +283,10 @@ theorem counitSquare_alphaQc_betaQc :
 Source statement: Assume the hypothesis of \Cref{lem:integral_transform_is_morphism_of_adjoints}.
 Denote by $\zeta^i$ the unit of $t_i^\ast \dashv (t_i)_\ast$ if $i\in\{1,2\}$. From
 \Cref{lem:morph_adj,lem:integral_transform_is_morphism_of_adjoints}, we have that the following
-diagram is commutative: the square with top $\zeta^2_{\Phi_K}\colon \Phi_K \to (t_2)_\ast
+diagram is commutative: [the square with top $\zeta^2_{\Phi_K}\colon \Phi_K \to (t_2)_\ast
 t_2^\ast \Phi_K$, left $\Phi_K(\zeta^1)\colon \Phi_K \to \Phi_K (t_1)_\ast t_1^\ast$, right
 $(t_2)_\ast (\alpha^K)$ and bottom $\beta^K_{t_1^\ast}\colon \Phi_K (t_1)_\ast t_1^\ast \to
-(t_2)_\ast \Phi_{(t^\prime)^\ast K}t_1^\ast$. -/
+(t_2)_\ast \Phi_{(t^\prime)^\ast K}t_1^\ast$]. -/
 @[paper GL26 "10.4"]
 theorem unitSquare_alphaQc_betaQc :
     UnitSquare (adjQc C.t₁ hC.qc_t₁ hC.qs_t₁) (adjQc C.t₂ hC.qc_t₂ hC.qs_t₂)
@@ -295,7 +300,7 @@ for Lemmas 6.11 and 10.1, and those needed to restrict the functors to `D_qc`), 
 `K ∈ D_qc(Y₁ ×_S Y₂)`, `α^K` and `β^K` are isomorphisms of functors between the categories `D_qc`
 and are left and right mates under `L t₁^* ⊣ R(t₁)_*`, `L t₂^* ⊣ R(t₂)_*`.
 
-Tagged inputs: Stacks 08F4, 08F5, 08FA (1), 0A1K/08IR
+The proof uses Stacks 08F4, 08F5, 08FA (1), 0A1K/08IR
 (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`,
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`), 0D6D
 (`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`), "flat ⟹ Tor independent" and
@@ -311,7 +316,8 @@ theorem isIso_alphaQc_betaQc_and_mateEquiv_eq_of_isFlat
   isIso_alphaQc_betaQc_and_mateEquiv_eq hC hK
     (flatBaseChangeRightQc_of_isFlat C hfl₁ hC.qc_f'₁ hC.qs_f'₁)
     (fun E hE => (congrArg IsIso (theta_app_eq_baseChangeMap C.sq₁ C.isPullback₁.flip.w
-      E)).mpr (Spaces.BaseChange.isIso_baseChange_map_of_torIndependent C.isPullback₁.flip hC.qc_t₁
+      E)).mpr (isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _
+        C.isPullback₁.flip hC.qc_t₁
         hC.qs_t₁ (Space.TorIndependent.symm B S hS
           (Space.torIndependent_of_isFlat_left C.f'₂ C.t₁ hfl₂)) E hE))
     (projectionFormulaQc_of C hqc hqs)
@@ -347,4 +353,60 @@ theorem isIso_alphaQc_betaQc_and_mateEquiv_eq_id :
 
 end NonVacuity
 
-end RelativeFM.Spaces.BaseChange
+end FourierMukai.BaseChange
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+
+namespace FourierMukai.BaseChange
+
+open FourierMukai.Mates
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-! ### Lemma 2.13, monoidal part -/
+
+/-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), the adjoint pair of pseudofunctors: on the
+category `Sp` of quasi-compact quasi-separated algebraic spaces, `X ↦ D_qc(X)` with `f ↦ Lf^*`,
+`f ↦ Rf_*`, their composition isomorphisms, the adjunctions `Lf^* ⊣ Rf_*` and the conjugacy of the
+composition isomorphisms form a `PullPushData` (`Mates.dqcPullPushData`, by Stacks 08F4 and
+08FA).
+
+Source statement: Let $\operatorname{Sp}$ be the category of quasi-compact quasi-separated algebraic
+spaces over a base scheme (e.g.\ $\mathbb{Z}$). For each $X\in \operatorname{Sp}$, set $X^\ast =
+X_\ast = D_{\operatorname{qc}}(X)$, which is a closed $\Delta$-category with product $\otimes$ and
+internal Hom $\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E,-)$. For $g\colon W \to Y$ and
+$f\colon Y \to X$ in $\operatorname{Sp}$, write $f^\ast := \mathbf{L}f^\ast\colon
+D_{\operatorname{qc}}(X) \to D_{\operatorname{qc}}(Y)$ and $f_\ast := \mathbf{R}f_\ast\colon
+D_{\operatorname{qc}}(Y) \to D_{\operatorname{qc}}(X)$, and $d_{f,g}$ and $c_{f,g}$ be respectively
+as in \cite[\href{https://stacks.math.columbia.edu/tag/0D6D}{Tags 0D6D} and
+\href{https://stacks.math.columbia.edu/tag/0D6E}{0D6E}]{StacksProject}. In the sense of
+\cite[(3.6.10)]{Lipman:2009}, this defines an adjoint pair $({}^\ast,{}_\ast)$ of monoidal
+$\Delta$-pseudofunctors on $\operatorname{Sp}$. -/
+@[paper GL26 "lem:spacey_Lipman_Hashimoto" "(adjoint pair of pseudofunctors)"]
+abbrev pullPushDataQc (hZ : B.Contains (⊤_ Scheme.{u})) :
+    CategoricalPreliminaries.PullPushData (Sp B S hS hZ) :=
+  dqcPullPushData hZ
+
+section Monoidal
+
+variable {X X' : AlgebraicSpaces B S hS}
+
+/-- The tensor structure map of `Mates.pullQcMonoidal` is the isomorphism of Stacks
+07A4. -/
+theorem pullQcMonoidal_δ_hom (g : X' ⟶ X) (K L : (AlgebraicSpace.Dqc X).FullSubcategory) :
+    (@Functor.OplaxMonoidal.δ _ _ (monoidalDqc X) _ _
+        (monoidalDqc X') _
+        (FourierMukai.Mates.pullQcMonoidal g).toOplaxMonoidal K L).hom =
+      (smallEtaleDerivedPullbackTensorIso g).hom.app (K.obj, L.obj) :=
+  rfl
+
+end Monoidal
+
+end FourierMukai.BaseChange

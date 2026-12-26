@@ -22,8 +22,6 @@ $H^0$ and the natural map $I' / (I')^2 \to I / I^2$ on $H^{-1}$ ([Lan26l, proof 
 
 ## Main definitions
 
-* `FourierMukai.CompleteIntersection.tensorRestrict`: restriction of scalars along
-  `q ⊗ q : S ⊗[k] S → R ⊗[k] R`.
 * `FourierMukai.CompleteIntersection.diagonalBaseChangeSquareMap`: the morphism
   $\mathcal T_{S/A} \to \mathcal T_{R/A'}$.
 * `FourierMukai.CompleteIntersection.conormalSquareMap`: the map $I' / (I')^2 \to I / I^2$ of
@@ -54,20 +52,6 @@ open ModuleCat Stacks.DerivedIndexing
 
 -- the standard model of the derived category, above AxiomMath's global instances
 attribute [local instance 10000] HasDerivedCategory.standard
-
-section Restrict
-
-variable (k S R : Type u) [CommRing k] [CommRing S] [CommRing R] [Algebra k S] [Algebra k R]
-  [Algebra S R] [IsScalarTower k S R]
-
-/-- Restriction of scalars along `q ⊗ q : S ⊗[k] S → R ⊗[k] R`, for a homomorphism `q : S → R`
-of `k`-algebras.  This is an abbreviation, so that the instances for restriction of scalars
-apply. -/
-abbrev tensorRestrict : ModuleCat.{u} (R ⊗[k] R) ⥤ ModuleCat.{u} (S ⊗[k] S) :=
-  restrictScalars.{u, u, u} (Algebra.TensorProduct.map (IsScalarTower.toAlgHom k S R)
-    (IsScalarTower.toAlgHom k S R)).toRingHom
-
-end Restrict
 
 variable {k S R : Type u} [CommRing k] [CommRing S] [CommRing R] [Algebra k S] [Algebra k R]
   [Algebra S R] [IsScalarTower k S R]

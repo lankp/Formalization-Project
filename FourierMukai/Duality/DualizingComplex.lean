@@ -1,0 +1,318 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.Duality.RepresentedShriek
+import FourierMukai.Duality.ShriekCharts
+import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedDualizing
+import StacksFrontier.AlgebraicGeometry.NagataCompactification.Basic
+
+/-!
+# The upper shriek functor preserves dualizing complexes
+
+Let `f : Y ⟶ X` be a separated morphism of finite type between Noetherian algebraic spaces.  If `K`
+is a dualizing complex on `X`, then `f^!K` is a dualizing complex on `Y` ([GL26b, Lemma 3.3]).  For
+étale presentations `t : V ⟶ Y` and `s : U ⟶ X` by affine schemes, the restriction of `f^!K` to the
+étale presentation `V ×_X U ⟶ Y` is `g^!Ls^*K` for the projection `g : V ×_X U ⟶ U`, and the
+statement holds for morphisms of schemes ([Stacks, Tag 0AA3]).
+
+## Main results
+
+* `FourierMukai.Duality.isDualizingOnRepresented_upperShriek_obj`: the case of a morphism of
+  schemes.
+* `FourierMukai.Duality.isDualizingComplexOnSpace_representedSpace_iff`: dualizing complexes on
+  the algebraic space of a scheme.
+* `FourierMukai.Duality.dplusQc_of_isDualizingComplexOnSpace`: a dualizing complex on a
+  Noetherian algebraic space is bounded below.
+* `FourierMukai.Duality.isDualizingComplexOnSpace_upperShriek_obj`: **Lemma 3.3**
+  (`lem:pullback_dualizing_complex`).
+
+## Implementation notes
+
+`f^!` is `upperShriek c` for a Nagata compactification `c` of `f`; the statements hold for every
+compactification.  Dualizing complexes on algebraic spaces are AxiomMath's
+`AlgebraicGeometry.Space.IsDualizingComplexOnSpace` ([Stacks, Tag 0E4Z]).
+
+## References
+
+* [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
+* [GL26b] E. Guisado Villalgordo, P. Lank, *Remarks on Fourier–Mukai invariances*.
+* [Stacks Project, Tag 0AA3](https://stacks.math.columbia.edu/tag/0AA3)
+* [Stacks Project, Tag 0E4Y](https://stacks.math.columbia.edu/tag/0E4Y)
+* [Stacks Project, Tag 0F41](https://stacks.math.columbia.edu/tag/0F41)
+-/
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
+open AlgebraicGeometry.Space hiding yonedaSpace
+
+namespace FourierMukai.Duality
+
+open FourierMukai.AlgebraicSpace FourierMukai.WeakApproximability
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+  SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-! ### Morphisms of schemes -/
+
+/-- Being a dualizing complex on a represented space depends only on the isomorphism class. -/
+theorem isDualizingOnRepresented_of_iso {T : BigFppfOver B S hS}
+    [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
+    {M N : D B S hS (representedSpace T)} (e : M ≅ N) (h : IsDualizingOnRepresented B S hS T M) :
+    IsDualizingOnRepresented B S hS T N := by
+  obtain ⟨ω, hω, ⟨i⟩⟩ := h
+  exact ⟨ω, hω, ⟨e.symm ≪≫ i⟩⟩
+
+section Schemes
+
+attribute [local instance 20000] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
+
+/-- A dualizing complex on a represented space `h_U` corresponds, under the equivalence
+`D_QCoh(𝒪_U) ≌ D_qc(h_U)` of [Stacks, Tag 071Q], to a dualizing complex on the scheme `U`. -/
+theorem exists_isDualizingComplex_of_isDualizingOnRepresented {U : BigFppfOver B S hS}
+    [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)]
+    (K : (AlgebraicSpace.Dqc (representedSpace U)).FullSubcategory)
+    (hK : IsDualizingOnRepresented B S hS U K.obj) :
+    ∃ M : Stacks.Duality.quasiCoherentDerivedCategory ((BigFppfOver.toScheme B S hS).obj U),
+      Stacks.Duality.IsDualizingComplex M.obj ∧
+        Nonempty ((representedDualityQuasicoherentDerivedEquivalence B S hS U).functor.obj M ≅
+          K) := by
+  obtain ⟨M, ⟨e⟩⟩ : ∃ M, Nonempty
+      ((representedDualityQuasicoherentDerivedEquivalence B S hS U).functor.obj M ≅ K) :=
+    ⟨_, ⟨(representedDualityQuasicoherentDerivedEquivalence B S hS U).counitIso.app K⟩⟩
+  exact ⟨M, (isDualizingOnRepresented_equivalence_functor_iff U M).1
+    (isDualizingOnRepresented_of_iso ((ObjectProperty.ι _).mapIso e.symm) hK), ⟨e⟩⟩
+
+/-- Let `g : W ⟶ U` be a morphism of the big fppf site whose underlying morphism of schemes is
+separated and of finite type, with `U` Noetherian.  If `K` is a dualizing complex on `h_U`, then
+`h_g^!K` is a dualizing complex on `h_W` ([Stacks, Tag 0AA3]). -/
+theorem isDualizingOnRepresented_upperShriek_obj {hZ : B.Contains (⊤_ Scheme.{u})}
+    {W U : BigFppfOver B S hS} (g : W ⟶ U)
+    [AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj U)]
+    [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W)]
+    [AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map g)]
+    [LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g)]
+    [QuasiCompact ((BigFppfOver.toScheme B S hS).map g)]
+    (hUN : Space.IsNoetherian B S hS hZ (representedSpace U).1)
+    (c : Compactification (representedSpaceMap B S hS g))
+    (K : (AlgebraicSpace.Dqc (representedSpace U)).FullSubcategory)
+    (hK : IsDualizingOnRepresented B S hS U K.obj) :
+    IsDualizingOnRepresented B S hS W ((upperShriek c hUN.1 hUN.2.1).obj K).obj := by
+  obtain ⟨M, hM, ⟨i⟩⟩ := exists_isDualizingComplex_of_isDualizingOnRepresented K hK
+  obtain ⟨j, -⟩ := hasCompactification_of_compactSpace_quasiSeparatedSpace
+    ((BigFppfOver.toScheme B S hS).map g)
+  obtain ⟨e⟩ := nonempty_representedShriek_iso hZ g j c
+  have h := (isDualizingOnRepresented_equivalence_functor_iff W _).2
+    (Stacks.Duality.isDualizingComplex_upperShriek_obj
+      (Stacks.Duality.ftsHomToBase ((BigFppfOver.toScheme B S hS).map g)) j M hM)
+  exact isDualizingOnRepresented_of_iso
+    ((ObjectProperty.ι _).mapIso (e.app M ≪≫ (upperShriek c hUN.1 hUN.2.1).mapIso i)) h
+
+/-- A dualizing complex on a scheme `U` has bounded below cohomology, as an object of
+`D_qc(h_U)`. -/
+theorem exists_isZero_homology_of_isDualizingOnRepresented {U : BigFppfOver B S hS}
+    [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)]
+    [CompactSpace ((BigFppfOver.toScheme B S hS).obj U)]
+    (K : (AlgebraicSpace.Dqc (representedSpace U)).FullSubcategory)
+    (hK : IsDualizingOnRepresented B S hS U K.obj) :
+    ∃ n₀ : ℤ, ∀ n < n₀, IsZero ((DerivedCategory.homologyFunctor _ n).obj K.obj) := by
+  obtain ⟨M, hM, ⟨i⟩⟩ := exists_isDualizingComplex_of_isDualizingOnRepresented K hK
+  obtain ⟨n₀, h₀⟩ := Stacks.Duality.isBoundedBelow_of_isDualizingComplex _ hM
+  refine ⟨n₀, fun n hn ↦ ?_⟩
+  exact (((isZero_representedZariskiPullback_iff U _ (M.property n)).2 (h₀ n hn)).of_iso
+    (C1764Prereq.representedDualityHomologyIso U M n)).of_iso
+      ((DerivedCategory.homologyFunctor _ n).mapIso ((ObjectProperty.ι _).mapIso i.symm))
+
+end Schemes
+
+/-! ### Restriction to étale charts -/
+
+/-- For an étale morphism `φ : h_U ⟶ X` from a scheme, the restriction of `K` to `U` is a dualizing
+complex if and only if `Lφ^*K` is one. -/
+theorem isDualizingRestriction_iff_pull {X : AlgebraicSpaces B S hS}
+    (hN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (K : D B S hS X) (U : BigFppfOver B S hS)
+    [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)] (φ : representedSpace U ⟶ X)
+    (hφ : (MorphismProperty.presheaf (MorphismProperty.inverseImage
+      (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ.hom) :
+    IsDualizingRestriction B S hS X.1 X.2 hN K U φ.hom hφ ↔
+      IsDualizingOnRepresented B S hS U ((pull φ).obj K) := by
+  let e := (smallEtaleDerivedModulePullbackIsoEtale B S hS φ
+    (isEtale_of_presheaf_etale B S hS hφ)).app K
+  exact ⟨isDualizingOnRepresented_of_iso e.symm, isDualizingOnRepresented_of_iso e⟩
+
+/-- For a locally Noetherian scheme `U`, an object of `D_qc(h_U)` is a dualizing complex on the
+algebraic space `h_U` if and only if it is one on the scheme `U`: the identity is an étale
+presentation of `h_U` ([Stacks, Tag 0E4Y]). -/
+theorem isDualizingComplexOnSpace_representedSpace_iff {U : BigFppfOver B S hS}
+    [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)]
+    (hN : HasEtaleLocalProperty B S hS (representedSpace U).1
+      (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (K : (AlgebraicSpace.Dqc (representedSpace U)).FullSubcategory) :
+    IsDualizingComplexOnSpace B S hS (representedSpace U).1 (representedSpace U).2 hN K ↔
+      IsDualizingOnRepresented B S hS U K.obj := by
+  have hét := presheaf_etale_of_iso B S hS (Iso.refl (yoneda.obj U))
+  have h := isDualizingRestriction_iff_pull hN K.obj U (𝟙 (representedSpace U)) hét
+  have e := (smallEtaleDerivedModulePullbackIdIso B S hS (representedSpace U)).app K.obj
+  refine ⟨fun hK ↦ isDualizingOnRepresented_of_iso e (h.1 (hK U _ hét)), fun hK ↦ ?_⟩
+  exact (forall_isDualizingOnChart_iff_exists_surjective B S hS _ _ hN K).2
+    ⟨U, 𝟙 _, hét, (presheafSurjective_iff_isSurjective_yoneda B S hS _ (representedSpace U).2 U _).2
+      fun x ↦ ⟨x, congrFun (pointsMap_id B S hS _) x⟩,
+      h.2 (isDualizingOnRepresented_of_iso e.symm hK)⟩
+
+/-- A dualizing complex `K` on a Noetherian algebraic space `X` lies in `D^+_qc(X)`: its restriction
+to an étale presentation by an affine scheme is a dualizing complex, hence bounded below. -/
+theorem dplusQc_of_isDualizingComplexOnSpace {hZ : B.Contains (⊤_ Scheme.{u})}
+    {X : AlgebraicSpaces B S hS} (hXN : Space.IsNoetherian B S hS hZ X.1)
+    (K : (AlgebraicSpace.Dqc X).FullSubcategory)
+    (hK : IsDualizingComplexOnSpace B S hS X.1 X.2 hXN.2.2 K) : DplusQc X K.obj := by
+  obtain ⟨U, hU, -, hU₀, -, -⟩ := exists_noetherian_chart hZ X hXN
+  have : AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj U.1.left) := hU₀
+  have h := (isDualizingRestriction_iff_pull hXN.2.2 K.obj U.1.left (chartToSpace B S hS X U)
+    U.2).1 (hK U.1.left U.1.hom U.2)
+  obtain ⟨n₀, h₀⟩ := exists_isZero_homology_of_isDualizingOnRepresented (U := U.1.left)
+    ((pullQc (chartToSpace B S hS X U)).obj K) h
+  exact ⟨⟨n₀, fun n hn ↦ AlgebraicSpace.isZero_homology_of_pull_chart X U hU K.obj K.property n
+    (h₀ n hn)⟩, K.property⟩
+
+/-! ### Lemma 3.3 -/
+
+section Lemma33
+
+variable {hZ : B.Contains (⊤_ Scheme.{u})} {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
+
+/-- For étale charts `t : V ⟶ Y` of a space over `X` and `s : U ⟶ X`, the fibre product `V ×_X U` is
+represented by an object `W` of the site. -/
+theorem exists_isPullback_representedSpace {V U : BigFppfOver B S hS}
+    (g : representedSpace V ⟶ X) (s : representedSpace U ⟶ X) :
+    ∃ (W : BigFppfOver B S hS) (q : W ⟶ V) (p : W ⟶ U),
+      IsPullback (representedSpaceMap B S hS q) (representedSpaceMap B S hS p) g s := by
+  have : HasBinaryProducts (BigFppfOver B S hS) :=
+    hasBinaryProducts_of_hasTerminal_and_pullbacks _
+  have hs : yoneda.relativelyRepresentable s.hom :=
+    Functor.relativelyRepresentable.of_diag X.2.diagonal_representable s.hom
+  refine ⟨hs.pullback g.hom, hs.snd g.hom, yoneda.preimage (hs.fst g.hom), ?_⟩
+  refine IsPullback.of_map_of_faithful (F := ObjectProperty.ι _) ?_
+  have h := (hs.isPullback g.hom).flip
+  rw [← yoneda.map_preimage (hs.fst g.hom)] at h
+  exact h
+
+/-- Let `W = V ×_X U` for a morphism `g : V ⟶ X` separated of finite type and a separated étale
+morphism `s : U ⟶ X`, with `V`, `U` quasi-compact schemes, `V` and `X` Noetherian.  Then the scheme
+`W` is locally Noetherian, and the projection `p : W ⟶ U` is separated of finite type. -/
+theorem isNoetherian_and_isSeparated_of_isPullback {W V U : BigFppfOver B S hS} {q : W ⟶ V}
+    {p : W ⟶ U} {g : representedSpace V ⟶ X} {s : representedSpace U ⟶ X}
+    [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)]
+    (hXN : Space.IsNoetherian B S hS hZ X.1)
+    (hVN : Space.IsNoetherian B S hS hZ (representedSpace V).1)
+    (hgsep : Space.IsSeparated B S hS g.hom) (hgft : Space.IsFiniteType B S hS g.hom)
+    (hU : IsQuasiCompactSpace B S hS (representedSpace U).1)
+    (hssep : Space.IsSeparated B S hS s.hom) (hsét : IsEtale B S hS s.hom)
+    (sq : IsPullback (representedSpaceMap B S hS q) (representedSpaceMap B S hS p) g s) :
+    IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W) ∧
+      AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map p) ∧
+      LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map p) ∧
+      QuasiCompact ((BigFppfOver.toScheme B S hS).map p) := by
+  have hqét : IsEtale B S hS (representedSpaceMap B S hS q).hom :=
+    isEtale_of_isPullback B S hS _ _ _ _ sq.flip hsét
+  have hsqc : IsQuasiCompact B S hS s.hom :=
+    isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXN.2.1 hU s.hom
+  have hWN : Space.IsNoetherian B S hS hZ (representedSpace W).1 :=
+    isNoetherian_of_isFiniteType_of_isQuasiSeparated hZ (representedSpace W).2
+      (representedSpace V).2 (representedSpaceMap B S hS q).hom
+      ⟨isLocallyOfFiniteType_of_isEtale B S hS (representedSpace V).2 hqét,
+        isQuasiCompact_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom _ _ _ sq).flip hsqc⟩
+      (isQuasiSeparated_of_isSeparated B S hS
+        (isSeparated_of_isPullback_algebraicSpaces B S hS sq.flip hssep)) hVN
+  have hpsep := isSeparated_of_isPullback_algebraicSpaces B S hS sq hgsep
+  have hpft := isFiniteType_of_isPullback_of_isAlgebraicSpace B S hS (representedSpace W).2
+    (representedSpace V).2 (representedSpace U).2 X.2 (AlgebraicSpaces.isPullback_hom _ _ _ sq) hgft
+  have h₂ : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map p) :=
+    (isLocallyOfFiniteType_yoneda_map_iff B S hS p).1 hpft.1
+  have : CompactSpace ((BigFppfOver.toScheme B S hS).obj W) :=
+    compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS hWN.1
+  exact ⟨LocallyOfFiniteType.isLocallyNoetherian ((BigFppfOver.toScheme B S hS).map p),
+    (isSeparated_yoneda_map_iff B S hS p).1 hpsep, h₂, quasiCompact_of_compactSpace _⟩
+
+/-- **Lemma 3.3** (`lem:pullback_dualizing_complex`).  Let `f : Y ⟶ X` be a separated morphism of
+finite type between Noetherian algebraic spaces.  If `K` is a dualizing complex on `X`, then `f^!K`
+is a dualizing complex on `Y`, for every Nagata compactification of `f` defining `f^!`.
+
+Source statement: Let $f\colon Y \to X$ be a separated morphism of finite type between Noetherian
+algebraic spaces.  If $K$ is a dualizing complex on $X$, then $f^! K$ is a dualizing complex on
+$Y$.
+
+The proof uses Lemma 3.2 (`nonempty_upperShriek_iso_pullQc_of_isEtale`), [GL26, Lemma 2.21]
+(`nonempty_upperShriek_comp_iso`), [GL26, Lemmas 2.19 and 2.23], and AxiomMath's
+`Stacks.Duality.isDualizingComplex_upperShriek_obj` ([Stacks, Tag 0AA3]) and
+`Space.forall_isDualizingOnChart_iff_exists_surjective` ([Stacks, Tag 0E4Y]). -/
+@[paper GL26b "lem:pullback_dualizing_complex"]
+theorem isDualizingComplexOnSpace_upperShriek_obj (hYN : Space.IsNoetherian B S hS hZ Y.1)
+    (hXN : Space.IsNoetherian B S hS hZ X.1) (hsep : Space.IsSeparated B S hS f.hom)
+    (hft : Space.IsFiniteType B S hS f.hom) (c : Compactification f)
+    (K : (AlgebraicSpace.Dqc X).FullSubcategory)
+    (hK : IsDualizingComplexOnSpace B S hS X.1 X.2 hXN.2.2 K) :
+    IsDualizingComplexOnSpace B S hS Y.1 Y.2 hYN.2.2
+      ((upperShriek c hXN.1 hXN.2.1).obj K) := by
+  -- étale presentations `t : V ⟶ Y` and `s : U ⟶ X` by affine schemes
+  obtain ⟨V, hV, -, -, hVN, hVqa⟩ := exists_noetherian_chart hZ Y hYN
+  obtain ⟨U, hU, -, hU₀, hUN, hUqa⟩ := exists_noetherian_chart hZ X hXN
+  let t := chartToSpace B S hS Y V
+  let s := chartToSpace B S hS X U
+  have htét : IsEtale B S hS t.hom := isEtale_chartToSpace B S hS Y V
+  have hsét : IsEtale B S hS s.hom := isEtale_chartToSpace B S hS X U
+  have ht := isNoethSepFpHom_of_isEtale hVN hYN hVqa.isSeparated htét
+  -- the fibre product `W = V ×_X U`, with projections `q` to `V` and `p` to `U`
+  obtain ⟨W, q, p, sq⟩ := exists_isPullback_representedSpace (t ≫ f) s
+  have : AlgebraicGeometry.IsNoetherian
+      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U)) := hU₀
+  have hgsep : Space.IsSeparated B S hS (t ≫ f).hom :=
+    isSeparated_comp B S hS t.hom f.hom ht.separated hsep
+  have hgft : Space.IsFiniteType B S hS (t ≫ f).hom :=
+    isFiniteType_comp B S hS (representedSpace V.1.left).2 Y.2 X.2 t.hom f.hom
+      (isFiniteType_of_isNoethSepFpHom ht) hft
+  have hqét : IsEtale B S hS (representedSpaceMap B S hS q).hom :=
+    isEtale_of_isPullback B S hS _ _ _ _ sq.flip hsét
+  obtain ⟨hWN, hp₁, hp₂, hp₃⟩ := isNoetherian_and_isSeparated_of_isPullback hXN hVN hgsep hgft
+    hUN.1 hUqa.isSeparated hsét sq
+  -- `Lq^*Lt^*f^!K ≅ Lq^*t^!f^!K ≅ Lq^*(f ∘ t)^!K ≅ p^!Ls^*K`
+  obtain ⟨c'⟩ := nonempty_compactification hZ (t ≫ f) hXN.1 hXN.2.1 hgsep hgft
+  have hK' := dplusQc_of_isDualizingComplexOnSpace hXN K hK
+  obtain ⟨ct⟩ := nonempty_compactification hZ t hYN.1 hYN.2.1 ht.separated
+    (isFiniteType_of_isNoethSepFpHom ht)
+  obtain ⟨e₂⟩ := nonempty_upperShriek_iso_pullQc_of_isEtale hVN hYN ht.separated htét ct
+  obtain ⟨e₀⟩ := nonempty_upperShriek_comp_iso hVN hYN hXN ct c c' K hK'
+  let e₁ := e₀ ≪≫ e₂.app _
+  have hbc := isIso_shriekBaseChange_app_of_isFlat hZ sq c' hXN hUN
+    (isFlat_of_isEtale B S hS hsét) K hK'
+  -- `Ls^*K` is a dualizing complex on `U`, hence `p^!Ls^*K` is one on `W`
+  have hsK := (isDualizingRestriction_iff_pull hXN.2.2 K.obj U.1.left s U.2).1
+    (hK U.1.left U.1.hom U.2)
+  have hpK := isDualizingOnRepresented_upperShriek_obj p hUN (compactificationBaseChange sq c')
+    ((pullQc s).obj K) hsK
+  -- `t ∘ q` is an étale presentation of `Y`
+  have hwét : IsEtale B S hS (representedSpaceMap B S hS q ≫ t).hom :=
+    isEtale_comp B S hS hqét htét
+  have hwsurj : IsSurjective B S hS (representedSpaceMap B S hS q ≫ t).hom :=
+    isSurjective_comp B S hS (isSurjective_of_isPullback B S hS sq.flip hU) hV
+  refine (forall_isDualizingOnChart_iff_exists_surjective B S hS Y.1 Y.2 hYN.2.2 _).2
+    ⟨W, (representedSpaceMap B S hS q ≫ t).hom, presheaf_etale_of_isEtale B S hS hwét,
+      (presheafSurjective_iff_isSurjective_yoneda B S hS Y.1 Y.2 W _).2 hwsurj,
+      (isDualizingRestriction_iff_pull hYN.2.2 _ W _ _).2 (isDualizingOnRepresented_of_iso ?_ hpK)⟩
+  exact (Dqc _).ι.mapIso ((asIso ((shriekBaseChange sq c' hXN hUN
+      (isFlat_of_isEtale B S hS hsét)).app K)).symm ≪≫
+    (pullQc (representedSpaceMap B S hS q)).mapIso e₁ ≪≫
+    (quasicoherentDerivedModulePullbackCompIso (representedSpaceMap B S hS q) t).app _)
+
+end Lemma33
+
+end FourierMukai.Duality

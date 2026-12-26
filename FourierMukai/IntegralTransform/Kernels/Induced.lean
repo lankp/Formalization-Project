@@ -1,8 +1,10 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.IntegralTransform.Basic
+import FourierMukai.IntegralTransform.Kernels.Induced.Defs
 import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
 import FourierMukai.Mates.Qcqs
 import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
@@ -24,7 +26,7 @@ kernels** if it is of the form `Φ_w`.
   components `Rq_*(Lp^*A ⊗^L w)` (`transformOverMap_app`).  It is functorial in `w`
   (`transformOverMap_id`, `transformOverMap_comp`).
 * `IsInducedByKernelMorphism α`: `α = Φ_w` for some `w`.
-* `spanTransform_commShift`, `transformOver_commShift`: `Φ_K` commutes with the shifts (from
+* `instCommShiftSpanTransform`, `instCommShiftTransformOver`: `Φ_K` commutes with the shifts (from
   `Lp^*`, `- ⊗^L K`, `Rq_*`).
 * `isTriangulated_spanTransform`, `isTriangulated_transformOver`: `Φ_K` is triangulated.
 * `spanTransformMap_commShift`, `transformOverMap_commShift`: `Φ_w` commutes with the shifts, i.e.
@@ -43,9 +45,10 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Kernels
+namespace FourierMukai.IntegralTransform
 
-open RelativeFM.Spaces
+open FourierMukai.AlgebraicSpace
+
 
 universe u
 
@@ -57,11 +60,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Span
 
 variable {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁) (q : W ⟶ Y₂)
-
-/-- **`Φ_w`** for a span `Y₁ ←p− W −q→ Y₂` and a morphism `w : M ⟶ N` in `D(𝒪_W)`: the natural
-transformation `Rq_*(Lp^*(-) ⊗^L M) ⟶ Rq_*(Lp^*(-) ⊗^L N)` with components `Rq_*(Lp^*A ⊗^L w)`. -/
-def spanTransformMap {M N : D B S hS W} (w : M ⟶ N) : spanTransform p q M ⟶ spanTransform p q N :=
-  Functor.whiskerLeft (pull p) (Functor.whiskerRight ((tensor W).flip.map w) (push q))
 
 theorem spanTransformMap_app {M N : D B S hS W} (w : M ⟶ N) (A : D B S hS Y₁) :
     (spanTransformMap p q w).app A = (push q).map (((tensor W).obj ((pull p).obj A)).map w) :=
@@ -83,15 +81,6 @@ end Span
 section Over
 
 variable {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z) (g₂ : Y₂ ⟶ Z)
-
-/-- **Definition C.3** (`cmp:def:induced`): the 2-morphism `Φ_w : Φ_M ⇒ Φ_N` induced by a
-morphism of kernels `w : M ⟶ N` in `D(𝒪_{Y₁ ×_Z Y₂})`, with components
-`(Φ_w)_A = R(f'₁)_*(L(f'₂)^*A ⊗^L w)` (`transformOverMap_app`; `f'₂ = pullback.fst g₁ g₂`,
-`f'₁ = pullback.snd g₁ g₂`).  Defined for any morphisms `g_i` and on all of `D(𝒪)`. -/
-@[paper GL26 "cmp:def:induced" "on D(𝒪), for any morphisms g_i"]
-def transformOverMap {M N : D B S hS (pullback g₁ g₂)} (w : M ⟶ N) :
-    transformOver g₁ g₂ M ⟶ transformOver g₁ g₂ N :=
-  spanTransformMap (pullback.fst g₁ g₂) (pullback.snd g₁ g₂) w
 
 theorem transformOverMap_app {M N : D B S hS (pullback g₁ g₂)} (w : M ⟶ N) (A : D B S hS Y₁) :
     (transformOverMap g₁ g₂ w).app A =
@@ -117,13 +106,6 @@ def IsInducedByKernelMorphism {M N : D B S hS (pullback g₁ g₂)}
 
 end Over
 
-/-- `Φ_K = Rq_*(Lp^*(-) ⊗^L K)` commutes with the shifts: the composite of the shift structures of
-`Lp^*` (`LP26.pull_commShift`), `- ⊗^L K` (`QuasiPerfectRest.tensorFlipObj_commShift`) and `Rq_*`
-(`Mates.push_commShift`). -/
-instance spanTransform_commShift {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁) (q : W ⟶ Y₂)
-    (K : D B S hS W) : (spanTransform p q K).CommShift ℤ :=
-  Functor.CommShift.ofIso (spanTransformIsoComp p q K).symm ℤ
-
 /-- The isomorphism of `Φ_K` with the composite of `Lp^*`, `- ⊗^L K` and `Rq_*` commutes with the
 shifts. -/
 instance spanTransformIsoComp_hom_commShift {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : W ⟶ Y₁)
@@ -139,7 +121,7 @@ instance isTriangulated_spanTransform {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p 
 
 /-- **Definition C.3** (`cmp:def:induced`), the clause "`Φ_w` is a 2-morphism in `Triang`": for a
 span `Y₁ ←p− W −q→ Y₂` and `w : M ⟶ N` in `D(𝒪_W)`, `Φ_w` commutes with the shifts (Mathlib's
-`NatTrans.CommShift`, GL26 Definition B.6), `Φ_M`, `Φ_N` carrying `spanTransform_commShift`.
+`NatTrans.CommShift`, GL26 Definition B.6), `Φ_M`, `Φ_N` carrying `instCommShiftSpanTransform`.
 `- ⊗^L w` commutes with the shifts by the two-variable shift structure `commShift₂` of AxiomMath's
 derived tensor product (`Functor.CommShift₂.commShift_flip_map`); whiskering by `Lp^*` and `Rq_*`
 preserves this. -/
@@ -156,11 +138,6 @@ instance spanTransformMap_commShift {Y₁ Y₂ W : AlgebraicSpaces B S hS} (p : 
   rw [h]
   infer_instance
 
-/-- `Φ_K` over `Z` commutes with the shifts (`spanTransform_commShift`). -/
-instance transformOver_commShift {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z) (g₂ : Y₂ ⟶ Z)
-    (K : D B S hS (pullback g₁ g₂)) : (transformOver g₁ g₂ K).CommShift ℤ :=
-  spanTransform_commShift _ _ K
-
 /-- `Φ_K` over `Z` is triangulated (`isTriangulated_spanTransform`). -/
 instance isTriangulated_transformOver {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁ ⟶ Z)
     (g₂ : Y₂ ⟶ Z) (K : D B S hS (pullback g₁ g₂)) : (transformOver g₁ g₂ K).IsTriangulated :=
@@ -173,4 +150,4 @@ instance transformOverMap_commShift {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁
     NatTrans.CommShift (transformOverMap g₁ g₂ w) ℤ :=
   spanTransformMap_commShift _ _ w
 
-end RelativeFM.Spaces.Kernels
+end FourierMukai.IntegralTransform

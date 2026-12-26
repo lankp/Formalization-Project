@@ -16,14 +16,14 @@ pseudo-coherent object of $D_{qc}(\mathcal{O}_X)$) is perfect.  This is the forw
 
 ## Main results
 
-* `RelativeFM.Spaces.Perfectness.isRegularRing_of_isRegularSpace`: an affine scheme étale over a
+* `FourierMukai.Perfectness.isRegularRing_of_isRegularSpace`: an affine scheme étale over a
   regular algebraic space has a regular ring of functions.
-* `RelativeFM.Spaces.Perfectness.isPerfect_chartSections`: over an affine étale chart with regular
+* `FourierMukai.Perfectness.isPerfect_chartSections`: over an affine étale chart with regular
   ring of functions $A$, the derived sections $R\Gamma(U, u^*E)$ of $E \in D^b_{coh}(X)$ are a
   perfect object of $D(A)$.
-* `RelativeFM.Spaces.Perfectness.perf_pull_of_isPerfect_chartSections`: if these derived sections
+* `FourierMukai.Perfectness.perf_pull_of_isPerfect_chartSections`: if these derived sections
   are perfect, so is $Lu^*E$.
-* `RelativeFM.Spaces.Perfectness.dbCoh_le_perf_of_isRegularSpace`: $D^b_{coh}(X) \subseteq
+* `FourierMukai.Perfectness.dbCoh_le_perf_of_isRegularSpace`: $D^b_{coh}(X) \subseteq
   \mathrm{Perf}(X)$ for $X$ quasi-compact and regular.
 
 ## Implementation notes
@@ -52,10 +52,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Perfectness
+namespace FourierMukai.Perfectness
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.SpacesVerified.PointsSupport
-  RelativeFM.SpacesVerified.Lemma39
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -81,11 +80,11 @@ variable {X : AlgebraicSpaces B S hS} (U : SmallEtale B S hS X.1) [IsAffine (cha
 /-- Over an affine chart with regular ring of functions, the derived sections of a bounded
 pseudo-coherent object with quasi-coherent cohomology are perfect (Stacks 066E, 066Z). -/
 theorem isPerfect_chartSections [IsRegularRing Γ(chartScheme U, ⊤)] {E : D B S hS X}
-    (hE : DbCoh X E) : StacksDraft.Perfect.IsPerfect (chartSections U E) := by
+    (hE : DbCoh X E) : StacksDraft.Perfect.IsPerfect (AlgebraicSpace.chartSections U E) := by
   obtain ⟨⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hq⟩, hpc⟩ := hE
   have hK := isPseudoCoherent_chartSections U E hq hpc
   have hfin := ((StacksDraft.PseudoCoherence.pseudoCoherent_iff_boundedAbove_finite_homology
-    (chartSections U E) 0 Γ(chartScheme U, ⊤)).2.1.1 hK).2
+    (AlgebraicSpace.chartSections U E) 0 Γ(chartScheme U, ⊤)).2.1.1 hK).2
   refine (StacksDraft.Perfect.isPerfectModule_iff_finite_and_isPerfect_iff_bounded_finiteCohomology
     (R := Γ(chartScheme U, ⊤))).2 _ |>.2 ⟨⟨a, ?_⟩, ⟨b, ?_⟩, hfin⟩
   · rw [DerivedCategory.isGE_iff]
@@ -96,7 +95,7 @@ theorem isPerfect_chartSections [IsRegularRing Γ(chartScheme U, ⊤)] {E : D B 
 /-- If the derived sections of `E ∈ D_qc(X)` over an affine chart `u : U ⟶ X` are perfect, then
 `Lu^*E` is perfect: it is the object associated to its derived sections. -/
 theorem perf_pull_of_isPerfect_chartSections {E : D B S hS X} (hE : Dqc X E)
-    (hK : StacksDraft.Perfect.IsPerfect (chartSections U E)) :
+    (hK : StacksDraft.Perfect.IsPerfect (AlgebraicSpace.chartSections U E)) :
     Perf _ ((pull (representedChartToSpace X U)).obj E) := by
   have hT : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U)) :=
     ‹IsAffine (chartScheme U)›
@@ -108,7 +107,8 @@ theorem perf_pull_of_isPerfect_chartSections {E : D B S hS X} (hE : Dqc X E)
     (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS ι E hE)
   have := isIso_representedAffineDerivedAdjunction_counit_app B S hS
     ((SmallEtale.toOver B S hS X.1).obj U) F hF
-  let e₂ : F ≅ (representedAffineDerivedAssociated B S hS _).obj (chartSections U E) :=
+  let e₂ : F ≅ (representedAffineDerivedAssociated B S hS _).obj
+    (AlgebraicSpace.chartSections U E) :=
     (asIso ((representedAffineDerivedAdjunction B S hS _).counit.app F)).symm
   exact RingedSite.IsPerfect.of_iso _
     (isPerfect_representedAffineDerivedAssociated_obj B S hS _ _ hK) (e₁ ≪≫ e₂).symm
@@ -133,7 +133,7 @@ theorem dbCoh_le_perf_of_isRegularSpace {X : AlgebraicSpaces B S hS}
     isRegularRing_of_isRegularSpace hreg T c ((isEtale_iff_presheaf_of_yoneda B S hS c).1 het)
   have hs : IsSurjective B S hS (representedChartToSpace X U).hom :=
     (surjective_iff_surjective_pointsMap B S hS X.1 X.2 T c).1 hsurj
-  exact PerfectLocality.perf_of_perf_pull_of_isEtale_of_isSurjective _
+  exact perf_of_perf_pull_of_isEtale_of_isSurjective _
     (isEtale_representedChartToSpace X U) hs E
     (perf_pull_of_isPerfect_chartSections U hE.1.2 (isPerfect_chartSections U hE))
 
@@ -145,11 +145,11 @@ Source statement ([GL26b]): Let $X=\operatorname{Spec}(R)$ where $R$ is a regula
 $\langle \mathcal{O}_X \rangle = D^b_{\operatorname{coh}}(X)$.  See [Tag 066Z] and
 [Nee92, Lemma 1.2].
 
-Source statement ([GL26], first claim): the same two sentences.  GL26 continues: "More
-generally, let $X$ be an affine Noetherian scheme and $Z\subseteq X$ be closed.  If
-$P\in \operatorname{Perf}(X)$ satisfies $\operatorname{Supp}(P)=Z$, then
-$\langle P \rangle = \operatorname{Perf}(X)\cap D^b_{\operatorname{coh},Z}(X)$"; that second
-claim is not covered here.
+Source statement ([GL26]): Let $X=\operatorname{Spec}(R)$ where $R$ is a regular ring.  Then
+$\langle \mathcal{O}_X \rangle = D^b_{\operatorname{coh}}(X)$.  [...]
+
+The second claim of the example in [GL26] is `triangEnvelope_singleton_eq_perf_inf_dbCohSupported`
+(`FourierMukai/Perfectness/AffineThickSubcategory.lean`).
 
 The statement is for any affine regular algebraic space; the printed $X = \operatorname{Spec}(R)$
 is `triangEnvelope_structureObj_eq_dbCoh_yonedaSpace`.  It combines
@@ -157,11 +157,11 @@ $\langle \mathcal{O}_X \rangle = \operatorname{Perf}(X)$ on an affine space
 (`triangEnvelope_structureObj_eq_perf`, [Nee92, Lemma 1.2], obtained from Stacks 0GFC, 09SR and
 09M8) with $\operatorname{Perf}(X) = D^b_{coh}(X)$ on a quasi-compact regular space
 (`dbCoh_le_perf_of_isRegularSpace`, Stacks 066Z, and
-`RelativeFM.Spaces.Perfectness.perf_le_dbCoh`). -/
+`FourierMukai.Perfectness.perf_le_dbCoh`). -/
 @[paper GL26b "ex:regular_ring", paper GL26 "ex:regular_ring" "(first claim)"]
 theorem triangEnvelope_structureObj_eq_dbCoh {X : AlgebraicSpaces B S hS}
     (hX : IsAffineSpace B S hS X.1) (hreg : IsRegularSpace X) :
-    (ObjectProperty.singleton (Kernels.structureObj X)).triangEnvelope = DbCoh X := by
+    (ObjectProperty.singleton (IntegralTransform.structureObj X)).triangEnvelope = DbCoh X := by
   rw [triangEnvelope_structureObj_eq_perf hX]
   exact le_antisymm (perf_le_dbCoh hX.isQuasiCompactSpace)
     (dbCoh_le_perf_of_isRegularSpace hX.isQuasiCompactSpace hreg)
@@ -172,11 +172,12 @@ sheaf of the represented algebraic space finitely builds its bounded coherent ob
 theorem triangEnvelope_structureObj_eq_dbCoh_yonedaSpace (T : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     [IsRegularRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)] :
-    (ObjectProperty.singleton (Kernels.structureObj (Space.yonedaSpace B S hS T))).triangEnvelope =
+    (ObjectProperty.singleton (IntegralTransform.structureObj
+      (Space.yonedaSpace B S hS T))).triangEnvelope =
       DbCoh (Space.yonedaSpace B S hS T) :=
   triangEnvelope_structureObj_eq_dbCoh (isAffineSpace_yoneda B S hS T inferInstance)
     (hasEtaleLocalProperty_of_representable B S hS _ (fun T : Scheme.{u} ↦ IsRegular T) T
       (Iso.refl _)
       ((isRegular_iff_isRegularRing_appTop _).2 inferInstance))
 
-end RelativeFM.Spaces.Perfectness
+end FourierMukai.Perfectness

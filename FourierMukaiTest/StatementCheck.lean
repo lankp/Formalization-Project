@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai
 
@@ -27,25 +28,28 @@ Regenerate after an intentional change:
 
 @[expose] public section
 
-#check @RelativeFM.SphericalTwist.isEquivalence_twist
-#check @RelativeFM.Triang.instBicategory
-#check @RelativeFM.Triang.isAdjunctionInTriang_iff
-#check @RelativeFM.Bicategorical.unitsComparisonIso_spec
-#check @RelativeFM.Triang.twist_and_unitsComparisonIso_spec
-#check @RelativeFM.Bicategorical.mateEquiv_eq_tfae
-#check @RelativeFM.Bicategorical.adjunction_isEquivalence_tfae
-#check @RelativeFM.Triang.adjunction_isEquivalence_tfae
-#check @RelativeFM.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂
-#check @RelativeFM.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence
-#check @RelativeFM.existsUnique_unitTransnatural
-#print axioms RelativeFM.SphericalTwist.isEquivalence_twist
-#print axioms RelativeFM.Triang.instBicategory
-#print axioms RelativeFM.Triang.isAdjunctionInTriang_iff
-#print axioms RelativeFM.Bicategorical.unitsComparisonIso_spec
-#print axioms RelativeFM.Triang.twist_and_unitsComparisonIso_spec
-#print axioms RelativeFM.Bicategorical.mateEquiv_eq_tfae
-#print axioms RelativeFM.Bicategorical.adjunction_isEquivalence_tfae
-#print axioms RelativeFM.Triang.adjunction_isEquivalence_tfae
-#print axioms RelativeFM.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂
-#print axioms RelativeFM.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence
-#print axioms RelativeFM.existsUnique_unitTransnatural
+#check @FourierMukai.Examples.SphericalTwist.isEquivalence_twist
+#check @FourierMukai.CategoricalPreliminaries.Triang.instBicategory
+#check @FourierMukai.CategoricalPreliminaries.Triang.isAdjunctionInTriang_iff
+#check @FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparisonIso_spec
+#check @FourierMukai.CategoricalPreliminaries.Triang.twist_and_unitsComparisonIso_spec
+#check @FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_eq_tfae
+#check @FourierMukai.CategoricalPreliminaries.Bicategorical.adjunction_isEquivalence_tfae
+#check @FourierMukai.CategoricalPreliminaries.Triang.adjunction_isEquivalence_tfae
+#check
+    @FourierMukai.CategoricalPreliminaries.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂
+#check @FourierMukai.CategoricalPreliminaries.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence
+#check @FourierMukai.CategoricalPreliminaries.existsUnique_unitTransnatural
+#print axioms FourierMukai.Examples.SphericalTwist.isEquivalence_twist
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.instBicategory
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.isAdjunctionInTriang_iff
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparisonIso_spec
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.twist_and_unitsComparisonIso_spec
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_eq_tfae
+#print axioms FourierMukai.CategoricalPreliminaries.Bicategorical.adjunction_isEquivalence_tfae
+#print axioms FourierMukai.CategoricalPreliminaries.Triang.adjunction_isEquivalence_tfae
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂
+#print axioms
+    FourierMukai.CategoricalPreliminaries.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence
+#print axioms FourierMukai.CategoricalPreliminaries.existsUnique_unitTransnatural

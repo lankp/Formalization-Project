@@ -164,9 +164,9 @@ theorem modulePushforwardMap_moduleChartTwistHom {W W' : s.base.affineOpens} (h 
     (b : ToType ((twistChart s m W').val.obj (op (relativeProjChart s W' ⁻¹ᵁ V)))) :
     ((modulePushforwardMap (ℳ.shift m) h).val.app (op V)).hom
         (((moduleChartTwistHom ℳ W' m).val.app (op (relativeProjChart s W' ⁻¹ᵁ V))).hom
-          (tmulSection (moduleChart ℳ W') (twistChart s m W') _ a b)) =
+          (RelativeVeryAmple.tmulSection (moduleChart ℳ W') (twistChart s m W') _ a b)) =
       ((moduleChartTwistHom ℳ W m).val.app (op (relativeProjChart s W ⁻¹ᵁ V))).hom
-        (tmulSection (moduleChart ℳ W) (twistChart s m W) _
+        (RelativeVeryAmple.tmulSection (moduleChart ℳ W) (twistChart s m W) _
           (((modulePushforwardMap ℳ h).val.app (op V)).hom a)
           (((twistPushforwardMap s m h).val.app (op V)).hom b)) := by
   refine moduleSections_ext_of_bijective (s.sectionRingGrading W.1)
@@ -210,9 +210,10 @@ theorem chartSectionsIso_localApp_moduleSheafTwistChartHom (m : ℤ) (W : s.base
     (a : ToType ((moduleSheaf ℳ).val.obj (op V))) (b : ToType ((twistSheaf s m).val.obj (op V))) :
     ((modulesDirectedGlueData (ℳ.shift m)).chartSectionsIso W hV).hom
         (localApp (relativeProjChart s W) (moduleSheafTwistChartHom ℳ m W) p
-          (tmulSection (moduleSheaf ℳ) (twistSheaf s m) (op V) a b)) =
+          (RelativeVeryAmple.tmulSection (moduleSheaf ℳ) (twistSheaf s m) (op V) a b)) =
       ((moduleChartTwistHom ℳ W m).val.app (op (relativeProjChart s W ⁻¹ᵁ V))).hom
-        (tmulSection (moduleChart ℳ W) (twistChart s m W) (op (relativeProjChart s W ⁻¹ᵁ V))
+        (RelativeVeryAmple.tmulSection (moduleChart ℳ W) (twistChart s m W)
+          (op (relativeProjChart s W ⁻¹ᵁ V))
           (((modulesDirectedGlueData ℳ).chartSectionsIso W hV).hom a)
           ((twistSectionsIso (twistTransition s m) W hV).hom b)) := by
   refine Eq.trans (congrArg _ (localApp_restrictTensorModulesHom (relativeProjChart s W)
@@ -221,7 +222,8 @@ theorem chartSectionsIso_localApp_moduleSheafTwistChartHom (m : ℤ) (W : s.base
   refine Eq.trans (chartSectionsIso_map_eqToHom_moduleSheafChartIso_inv (ℳ.shift m) W hV p _) ?_
   exact congrArg₂ (fun z w ↦ ((moduleChartTwistHom ℳ W m).val.app
       (op (relativeProjChart s W ⁻¹ᵁ V))).hom
-        (tmulSection (moduleChart ℳ W) (twistChart s m W) (op (relativeProjChart s W ⁻¹ᵁ V)) z w))
+        (RelativeVeryAmple.tmulSection (moduleChart ℳ W) (twistChart s m W)
+          (op (relativeProjChart s W ⁻¹ᵁ V)) z w))
     (moduleSheafChartIso_hom_map_eqToHom ℳ W hV p a)
     ((twistGlueData (twistTransition s m)).chartIso_hom_app_map_eqToHom W hV p b)
 
@@ -247,7 +249,8 @@ theorem localApp_moduleSheafTwistChartHom_eq_of_le (m : ℤ) {W W' : s.base.affi
   refine Eq.trans ?_ (modulePushforwardMap_moduleChartTwistHom ℳ h m _ _).symm
   exact congrArg₂ (fun z w ↦ ((moduleChartTwistHom ℳ W m).val.app
       (op (relativeProjChart s W ⁻¹ᵁ V₀))).hom
-        (tmulSection (moduleChart ℳ W) (twistChart s m W) (op (relativeProjChart s W ⁻¹ᵁ V₀)) z w))
+        (RelativeVeryAmple.tmulSection (moduleChart ℳ W) (twistChart s m W)
+          (op (relativeProjChart s W ⁻¹ᵁ V₀)) z w))
     (modulePushforwardMap_chartSectionsIso ℳ h hV a).symm
     (twistPushforwardMap_twistSectionsIso s m h hV b).symm
 
@@ -267,7 +270,8 @@ theorem localApp_moduleSheafTwistChartHom_eq (m : ℤ) (W W' : s.base.affineOpen
 [Stacks, Tag 01MT] on the charts. -/
 def moduleSheafTwistHom (m : ℤ) :
     tensorModules (relativeProj s) (moduleSheaf ℳ) (twistSheaf s m) ⟶ moduleSheaf (ℳ.shift m) :=
-  glueHom (relativeProjChart s) (iSup_opensRange_relativeProjChart s)
+  AlgebraicGeometry.ModuleHomGlue.glueHom (relativeProjChart s)
+    (iSup_opensRange_relativeProjChart s)
     (moduleSheafTwistChartHom ℳ m) (localApp_moduleSheafTwistChartHom_eq ℳ m)
 
 /-- The restriction of `ℳ~ ⊗ 𝒪(m) ⟶ ℳ(m)~` to the chart over an affine open. -/

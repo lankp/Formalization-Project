@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.IntegralTransform.Kernels.Induced
 import FourierMukai.BaseChange.Adjoints.Transform
@@ -18,7 +19,7 @@ components `(Φ_w)_A = R(p₂)_*(L(p₁)^*A ⊗^L w)`, `A ∈ D_qc(Y₁)`.
 ## Main definitions
 
 * `transformOverQc`: `Φ_K : D_qc(Y₁) ⥤ D_qc(Y₂)` for `K ∈ D_qc(Y₁ ×_S Y₂)` and `f₁` proper, the
-  lift of `transformOver f₁ f₂ K` (definitionally `BaseChangeAdjoints.transform`, which shows
+  lift of `transformOver f₁ f₂ K` (definitionally `BaseChange.transform`, which shows
   that it preserves `D_qc`); it commutes with the shifts (Mathlib's
   `ObjectProperty.commShiftLift`).
 * `transformOverMapQc`: **Definition C.3** as printed, `Φ_w : Φ_M ⟶ Φ_N` on `D_qc`, with the
@@ -39,7 +40,7 @@ shifts because its whiskering by the fully faithful inclusion `D_qc(Y₂) ⊆ D(
 Noetherian" and "`f_i` flat" of the definition are not used; `f₁` proper gives `p₂`
 quasi-compact and quasi-separated, so that `R(p₂)_*` preserves `D_qc`.
 
-Tagged inputs: Stacks 08F4, 08F5, 08FA (1) (through `BaseChangeAdjoints.transform`).
+The proof uses Stacks 08F4, 08F5, 08FA (1) (through `BaseChange.transform`).
 
 ## Tags
 
@@ -50,9 +51,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Kernels
+namespace FourierMukai.IntegralTransform
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -67,14 +68,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 abbrev transformOverQc (hf₁ : IsProperHom f₁) (K : (Dqc (pullback f₁ f₂)).FullSubcategory) :
     (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory :=
   (Dqc Y₂).lift ((Dqc Y₁).ι ⋙ transformOver f₁ f₂ K.obj) fun A =>
-    ((BaseChangeAdjoints.transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
-      (isQuasiCompact_of_isProper (Dbcoh.isProperHom_snd hf₁))
-      (isQuasiSeparated_of_isProper (Dbcoh.isProperHom_snd hf₁)) K).obj A).property
+    ((BaseChange.transform (pullback.fst f₁ f₂) (pullback.snd f₁ f₂)
+      (isQuasiCompact_of_isProper (BaseChange.isProperHom_snd hf₁))
+      (isQuasiSeparated_of_isProper (BaseChange.isProperHom_snd hf₁)) K).obj A).property
 
 /-- `Φ_K` on `D_qc` commutes with the shifts, when `D_qc(Y₁)`, `D_qc(Y₂)` are stable under the
 shift: the lift of `(D_qc(Y₁) ⊆ D(𝒪_{Y₁})) ⋙ transformOver f₁ f₂ K` (Mathlib's
-`ObjectProperty.commShiftLift`, with `transformOver_commShift`). -/
-instance transformOverQc_commShift [(Dqc Y₁).IsStableUnderShift ℤ]
+`ObjectProperty.commShiftLift`, with `instCommShiftTransformOver`). -/
+instance instCommShiftTransformOverQc [(Dqc Y₁).IsStableUnderShift ℤ]
     [(Dqc Y₂).IsStableUnderShift ℤ] (hf₁ : IsProperHom f₁)
     (K : (Dqc (pullback f₁ f₂)).FullSubcategory) :
     (transformOverQc f₁ f₂ hf₁ K).CommShift ℤ :=
@@ -84,7 +85,15 @@ instance transformOverQc_commShift [(Dqc Y₁).IsStableUnderShift ℤ]
 Noetherian algebraic spaces.  A morphism `w : M ⟶ N` in `D_qc(Y₁ ×_{S'} Y₂)` induces the
 2-morphism `Φ_w : Φ_M ⟶ Φ_N` of functors `D_qc(Y₁) ⥤ D_qc(Y₂)` with components
 `(Φ_w)_A = R(p₂)_*(L(p₁)^*A ⊗^L w)` (`transformOverMapQc_app_hom`); it commutes with the shifts
-(`commShift_transformOverMapQc`). -/
+(`commShift_transformOverMapQc`).
+
+Source statement: Let $f_i\colon Y_i\to S$ be proper flat morphisms of Noetherian algebraic spaces
+for $i=1,2$. Denote by $p_i\colon Y_1\times_S Y_2 \to Y_i$ the canonical projection for $i=1,2$. A
+morphism $w\colon M\to N$ in $D_{\operatorname{qc}}(Y_1\times_S Y_2)$ induces a $2$-morphism
+$\Phi_w\colon\Phi_M\Rightarrow\Phi_N$ in $\mathbf{Triang}$ with components \begin{displaymath}
+(\Phi_w)_A=\mathbf{R}(p_2)_\ast(\mathbf{L}(p_1)^\ast A\otimes^{\mathbf{L}}w),\qquad A\in
+D_{\operatorname{qc}}(Y_1). \end{displaymath} A $2$-morphism $\Phi_M\Rightarrow\Phi_N$ is
+\textbf{induced by a morphism of kernels} if it is of the form $\Phi_w$. -/
 @[paper GL26 "cmp:def:induced"]
 def transformOverMapQc (hZ : B.Contains (⊤_ Scheme.{u})) (_hS' : IsNoetherianSpace hZ S')
     (hf₁ : IsProperHom f₁) (_hfl₁ : IsFlatHom f₁) (_hf₂ : IsProperHom f₂) (_hfl₂ : IsFlatHom f₂)
@@ -136,4 +145,4 @@ theorem commShift_transformOverMapQc [(Dqc Y₁).IsStableUnderShift ℤ]
   have i3 : NatTrans.CommShift ((Dqc Y₂).liftCompιIso _ hN).inv ℤ := inferInstance
   exact NatTrans.CommShift.of_comp_faithful (G := (Dqc Y₂).ι) (by rw [h]; infer_instance)
 
-end RelativeFM.Spaces.Kernels
+end FourierMukai.IntegralTransform

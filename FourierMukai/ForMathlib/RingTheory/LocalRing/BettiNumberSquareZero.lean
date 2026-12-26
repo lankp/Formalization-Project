@@ -6,6 +6,7 @@ Authors: Pat Lank
 import FourierMukai.ForMathlib.RingTheory.LocalRing.BettiNumber
 import Mathlib.Algebra.Category.ModuleCat.Biproducts
 import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
+import Mathlib.Algebra.Module.SpanRankOperations
 import Mathlib.RingTheory.Ideal.Cotangent
 import Mathlib.RingTheory.RegularLocalRing.Defs
 

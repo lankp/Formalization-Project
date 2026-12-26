@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.Triangulated
 import Mathlib.CategoryTheory.Triangulated.Generators
@@ -21,19 +22,19 @@ The key observation is that no triangulated or additive structure is needed for
 this part: naturality exhibits the component at a retract of `Y` as a retract of
 the arrow `η.app Y`, and isomorphisms are stable under retracts of arrows.
 
-The generator corollary at the end is a consequence used repeatedly in the paper (an isomorphism
-only has to be checked on a classical generator).
+The generator corollary at the end is a consequence used repeatedly in [GL26] (an isomorphism only
+has to be checked on a classical generator).
 
 ## Main results
 
-* `RelativeFM.isIso_app_of_retract`
-* `RelativeFM.Trinatural.isoLocus_isStableUnderRetracts`
-* `RelativeFM.Trinatural.isIso_of_isClassicalGenerator`
+* `FourierMukai.CategoricalPreliminaries.isIso_app_of_retract`
+* `FourierMukai.CategoricalPreliminaries.Trinatural.isoLocus_isStableUnderRetracts`
+* `FourierMukai.CategoricalPreliminaries.Trinatural.isIso_of_isClassicalGenerator`
 -/
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory Limits Pretriangulated
 
@@ -83,10 +84,9 @@ instance isoLocus_isStableUnderRetracts (η : Trinatural F G) :
     have : IsIso (η.toNatTrans.app _) := hY
     exact isIso_app_of_retract η.toNatTrans h
 
-/-- If a trinatural transformation is an isomorphism on a classical generator,
-then it is an isomorphism at every object.  (In the paper this is used in the
-form: it suffices to check an isomorphism of exact functors on compact
-generators, e.g. in the proof of Lemma 2.5.) -/
+/-- If a trinatural transformation is an isomorphism on a classical generator, then it is an
+isomorphism at every object.  (In [GL26] this is used in the form: it suffices to check an
+isomorphism of exact functors on compact generators, e.g. in the proof of Lemma 2.5.) -/
 theorem isIso_of_isClassicalGenerator (η : Trinatural F G) {P : ObjectProperty C}
     (hP : P.IsClassicalTriangulatedGenerator)
     (h : ∀ X : C, P X → IsIso (η.toNatTrans.app X)) :
@@ -99,4 +99,4 @@ theorem isIso_of_isClassicalGenerator (η : Trinatural F G) {P : ObjectProperty 
 
 end Trinatural
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

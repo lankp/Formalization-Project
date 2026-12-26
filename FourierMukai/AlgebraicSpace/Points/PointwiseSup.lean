@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Affine.Support
 import FourierMukai.AlgebraicSpace.Conservative.Flat
+import FourierMukai.AlgebraicSpace.Points.Defs
 import FourierMukai.BaseChange.PullPush
 import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.Sup
 import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.FlatLocalAtSource
@@ -13,7 +14,6 @@ import StacksFrontier.AlgebraicGeometry.Spaces.LocalRingDimension
 import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackFlatReflection
 import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
 import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedPullback
-import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedZariskiRestriction
 import StacksFrontier.AlgebraicGeometry.Spaces.SupportGeometricStalkCriterion
 import StacksFrontier.AlgebraicGeometry.Spaces.WeaklyAssociatedVanishingConverse
 
@@ -24,26 +24,20 @@ Let $X$ be an algebraic space, $K$ an object of $D(\mathcal{O}_X)$ with quasi-co
 and $x \in |X|$.  For an étale morphism $a : U \to X$ from a scheme and a point $u$ of $U$ above
 $x$, the degrees $i$ with $\mathcal{H}^i(\mathbf{L}a^*K)_u \neq 0$ do not depend on $(U, u)$, and
 they do not change under flat pullback.  Their maximum is the pointwise supremum of $K$ at $x$.
-
-## Main definitions
-
-* `RelativeFM.Spaces.Points.cohomologyStalk`: the stalk $\mathcal{H}^i(E)_u$ of a cohomology sheaf
-  of an object of $D(\mathcal{O}_U)$ at a point $u$ of the scheme $U$.
-* `RelativeFM.Spaces.Points.cohomologyDegrees`: the degrees $i$ with
-  $x \in \operatorname{Supp}\mathcal{H}^i(K)$.
-* `RelativeFM.Spaces.Points.supAt`: the pointwise supremum $\operatorname{sup}_x(K)$.
+The definitions are in `FourierMukai/AlgebraicSpace/Points/Defs.lean`.
 
 ## Main results
 
-* `RelativeFM.Spaces.Points.isZero_cohomologyStalk_pull_iff_of_isFlat`: the vanishing of
+* `FourierMukai.AlgebraicSpace.isZero_cohomologyStalk_pull_iff_of_isFlat`: the vanishing of
   $\mathcal{H}^i(\mathbf{L}a^*K)_u$ does not depend on the étale germ and is invariant under flat
   pullback.
-* `RelativeFM.Spaces.Points.mem_cohomologyDegrees_iff`: `cohomologyDegrees` is computed on every
+* `FourierMukai.AlgebraicSpace.mem_cohomologyDegrees_iff`: `cohomologyDegrees` is computed on every
   étale germ.
-* `RelativeFM.Spaces.Points.isGreatest_supAt`: on the support the pointwise supremum is a maximum.
-* `RelativeFM.Spaces.Points.supAt_pull_of_isFlat`: flat pullback preserves it.
-* `RelativeFM.Spaces.Points.isGreatest_sup`: the supremum of a nonzero bounded above object is the
-  largest of its pointwise suprema.
+* `FourierMukai.AlgebraicSpace.isGreatest_supAt`: on the support the pointwise supremum is a
+  maximum.
+* `FourierMukai.AlgebraicSpace.supAt_pull_of_isFlat`: flat pullback preserves it.
+* `FourierMukai.AlgebraicSpace.isGreatest_sup`: the supremum of a nonzero bounded above object is
+  the largest of its pointwise suprema.
 
 ## Implementation notes
 
@@ -68,9 +62,8 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 
 universe u
 
-namespace RelativeFM.Spaces.Points
+namespace FourierMukai.AlgebraicSpace
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -84,14 +77,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Degrees
 
 variable {X : AlgebraicSpaces B S hS}
-
-/-- The degrees `i` for which the point `x` lies in the support of the cohomology sheaf
-$\mathcal{H}^i(K)$.  For `K` with quasi-coherent cohomology they are the degrees of nonzero
-cohomology of the stalk of `K` on any étale germ at `x` (`mem_cohomologyDegrees_iff`). -/
-def cohomologyDegrees (K : D B S hS X) (x : Pts X) : Set ℤ :=
-  {i | x ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj
-      ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj K))}
 
 /-- A point is in the support of `K` exactly when a cohomology sheaf of `K` is nonzero there. -/
 theorem mem_supp_iff_nonempty_cohomologyDegrees (K : D B S hS X) (x : Pts X) :
@@ -120,7 +105,7 @@ theorem cohomologyDegrees_pull_of_isFlat {X' : AlgebraicSpaces B S hS} (g : X' �
     (hg : IsFlatHom g) {K : D B S hS X} (hK : Dqc X K) (x' : Pts X') :
     cohomologyDegrees ((pull g).obj K) x' = cohomologyDegrees K (ptsMap g x') :=
   Set.ext fun i ↦ (Set.ext_iff.1 (Affine.supportOfSheaf_eq_of_iso
-    (Conservative.homologyPullIsoOfIsFlat g hg i K)) x').trans
+    (homologyPullIsoOfIsFlat g hg i K)) x').trans
       (Set.ext_iff.1 (supportOfSheaf_modulePullback_eq_of_isFlat B S hS g hg _ (hK i)) x')
 
 end Degrees
@@ -128,14 +113,6 @@ end Degrees
 /-! ### Stalks on étale germs -/
 
 section Stalk
-
-/-- The stalk $\mathcal{H}^i(E)_u$ at a point `u` of the scheme `U` of a cohomology sheaf of an
-object `E` of $D(\mathcal{O}_U)$, the sheaf being restricted to the Zariski site of `U`. -/
-def cohomologyStalk {U : BigFppfOver B S hS} (E : D B S hS (yonedaSpace B S hS U)) (i : ℤ)
-    (u : (BigFppfOver.toScheme B S hS).obj U) : Ab.{u} :=
-  TopCat.Presheaf.stalk (representedZariskiRestriction B S hS U (yonedaSpace B S hS U).2
-    ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS (yonedaSpace B S hS U).1
-      (yonedaSpace B S hS U).2) i).obj E)).val.presheaf u
 
 /-- The stalk $\mathcal{H}^i(E)_u$ is nonzero exactly when the point `u` of the algebraic space `U`
 is in the support of $\mathcal{H}^i(E)$, for quasi-coherent $\mathcal{H}^i(E)$ (Stacks 07TY,
@@ -235,27 +212,6 @@ section Sup
 
 variable {X : AlgebraicSpaces B S hS}
 
-/-- **Definition 3.6** (`def:pointwise_sup`).  The pointwise supremum
-$\operatorname{sup}_x(K)$ of `K` at `x`: the largest degree `i` with
-$x \in \operatorname{Supp}\mathcal{H}^i(K)$, for `x` in the support of a bounded above `K`
-(`isGreatest_supAt`).
-
-Source statement: Let $X$ be a locally Noetherian quasi-separated algebraic space.  Choose
-$K\in D^-_{\operatorname{coh}}(X)$ and $x\in|X|$.  By Lemma 3.5 applied to the identity of $X$, the
-set $\{i\in\mathbb{Z}:\mathcal{H}^i(\mathbf{L}a^{\ast}K)_u\neq 0\}$, does not depend on the choice
-of étale germ $a\colon(U,u)\to(X,x)$.  The support $\operatorname{Supp}(K)$ consists of the points
-for which this set is nonempty.  If $x\in\operatorname{Supp}(K)$, then the set of integers of
-nonvanishing of cohomology is bounded above.  Define
-$\operatorname{sup}_x(K):=\max\{i\in\mathbb{Z}:\mathcal{H}^i(\mathbf{L}a^{\ast}K)_u\neq0\}$.  We
-call $\operatorname{sup}_x(K)$ the pointwise supremum of $K$ at $x$.
-
-The set is `cohomologyDegrees`, which every étale germ computes (`mem_cohomologyDegrees_iff`); it is
-nonempty exactly on the support (`mem_supp_iff_nonempty_cohomologyDegrees`) and bounded above
-(`le_of_mem_cohomologyDegrees`). -/
-@[paper Lan26k "def:pointwise_sup"]
-def supAt (K : D B S hS X) (x : Pts X) : ℤ :=
-  sSup (cohomologyDegrees K x)
-
 /-- **The degrees of nonzero cohomology at a point are computed on every étale germ**: for `K` with
 quasi-coherent cohomology, an étale morphism `a : U ⟶ X` from a scheme and a point `u` above `x`,
 they are the `i` with $\mathcal{H}^i(\mathbf{L}a^*K)_u \neq 0$. -/
@@ -302,10 +258,12 @@ theorem supAt_pull_of_isFlat {X' : AlgebraicSpaces B S hS} {g : X' ⟶ X} (hg : 
 `K` of $D(\mathcal{O}_X)$, the supremum of `K` is the largest of the pointwise suprema of `K` at the
 points of its support.
 
-Source statement: Moreover, if $K\in D^b_{\operatorname{coh}}(X)$ is nonzero, then
-$\operatorname{sup}(K)=\max\{\operatorname{sup}_x(K):x\in\operatorname{Supp}(K)\}$.  (Note that
-$D^-_{\operatorname{coh}}(X) \subseteq D^-(\mathcal{O}_X)$, and so we are applying
-Definition 3.1.)
+Source statement: Let $X$ be a Noetherian algebraic space and $K\in D^-_{\operatorname{coh}}(X)$.
+Suppose $g\colon X^\prime\to X$ is a flat morphism from a Noetherian algebraic space. Choose
+$x^\prime\in|X^\prime|$ which maps to $x\in|X|$. [...] Moreover, if $K\in
+D^b_{\operatorname{coh}}(X)$ is nonzero, then
+$\operatorname{sup}(K)=\max\{\operatorname{sup}_x(K):x\in\operatorname{Supp}(K)\}$. (Note that
+$D^-_{\operatorname{coh}}(X) \subseteq D^-(\mathcal{O}_X)$, and so we are applying Definition 3.1.)
 
 A module on the small étale site is zero exactly when its support is empty (AxiomMath's
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`), so no coherence is needed. -/
@@ -325,4 +283,4 @@ theorem isGreatest_sup {K : D B S hS X} (hK : ¬ IsZero K)
 
 end Sup
 
-end RelativeFM.Spaces.Points
+end FourierMukai.AlgebraicSpace

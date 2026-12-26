@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.Basic
 import Mathlib.CategoryTheory.Triangulated.Triangulated
@@ -16,30 +17,29 @@ Given chosen cone triangles for composable morphisms `f`, `g`, and `f ≫ g`, th
 axiom supplies a distinguished triangle on their cones (Remark 3.2(1)); given chosen cocone
 triangles, it supplies one on their cocones (Remark 3.2(2)).
 
-There is no weakening of the statement.  We use Mathlib's rotated octahedron
-`Octahedron'`, whose three input triangles have precisely the cocone
-orientation used in the paper.  The chosen constructions are noncomputable
-because they use the axiom of choice to select an octahedron from
-`IsTriangulated.octahedron_axiom`; the final existence theorem itself is in
-`Prop`.
+The proofs use Mathlib's rotated octahedron `Octahedron'`, whose
+three input triangles have precisely the cocone orientation used in [LP26].  The chosen
+constructions are noncomputable because they use the axiom of choice to select an octahedron from
+`IsTriangulated.octahedron_axiom`; the final existence theorem itself is in `Prop`.
 
 ## Main definitions
 
-* `RelativeWeakApprox.compositionCoconeTriangle`: Remark 3.2(2), chosen triangle: The triangle `F_f
-  ⟶ F_gf ⟶ F_g ⟶ F_f⟦1⟧` obtained from the chosen octahedron.
+* `FourierMukai.WeakApproximability.compositionCoconeTriangle`: Remark 3.2(2), chosen triangle: The
+  triangle `F_f ⟶ F_gf ⟶ F_g ⟶ F_f⟦1⟧` obtained from the chosen octahedron.
 
 ## Main results
 
-* `RelativeWeakApprox.exists_distTriang_cones_comp`: Remark 3.2(1): for composable `f` and `g`
-  and chosen cone triangles for `f`, `g`, and `f ≫ g`, a distinguished triangle
+* `FourierMukai.WeakApproximability.exists_distTriang_cones_comp`: Remark 3.2(1): for composable `f`
+  and `g` and chosen cone triangles for `f`, `g`, and `f ≫ g`, a distinguished triangle
   `C_f ⟶ C_gf ⟶ C_g ⟶ C_f⟦1⟧` whose second map `h` satisfies `p_gf ≫ h = p_g`.
-* `RelativeWeakApprox.exists_distTriang_cocones_comp`: Remark 3.2(2), existential form: For
-  composable `f : X ⟶ Y` and `g : Y ⟶ Z` and chosen cocone triangles for `f`, `g`, and `f ≫ g`.
+* `FourierMukai.WeakApproximability.exists_distTriang_cocones_comp`: Remark 3.2(2), existential
+  form: For composable `f : X ⟶ Y` and `g : Y ⟶ Z` and chosen cocone triangles for `f`, `g`, and
+  `f ≫ g`.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -142,4 +142,4 @@ theorem exists_distTriang_cocones_comp :
 
 end Composition
 
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

@@ -86,7 +86,7 @@ Cohen–Macaulay at $x \in |X|$ if
 $\operatorname{depth}_x(X) = \dim_x^{\mathrm{loc}}(X)$." -/
 @[paper Lan26k "def:cohen_macaulay" "(at a point)"]
 def IsCohenMacaulayAt (X : AlgebraicSpaces B S hS) (x : points B S hS X.1) : Prop :=
-  localRingDepth B S hS x = localRingDimension B S hS x
+  AlgebraicGeometry.Space.localRingDepth B S hS x = localRingDimension B S hS x
 
 /-- **Definition 6.1** (`def:cohen_macaulay`), at every point.
 

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import Mathlib.CategoryTheory.Monoidal.NaturalTransformation
 import Mathlib.CategoryTheory.Adjunction.Mates
@@ -44,7 +45,7 @@ Mathlib, and AxiomMath's `CategoryTheory.NatTrans.isMonoidal_of_η_of_δ`.
 
 open CategoryTheory MonoidalCategory Functor Functor.LaxMonoidal Functor.OplaxMonoidal
 
-namespace RelativeFM.Spaces.BaseChangeAdjoints
+namespace FourierMukai.BaseChange
 
 universe v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄
 
@@ -157,10 +158,13 @@ theorem isMonoidal_mateEquiv (α : G ⋙ L₂ ⟶ L₁ ⋙ H) [NatTrans.IsMonoid
       ← H.map_comp, Monoidal.μ_δ_assoc, ← LaxMonoidal.μ_natural, tensorHom_comp_tensorHom_assoc,
       adj₂.counit_naturality, ← Category.assoc (L₂.map (μ R₂ _ _)),
       map_rightAdjointLaxMonoidal_μ_comp_counit, Category.assoc]
-    -- `δ_natural` holds up to unfolding `(R₁ ⋙ G).obj X = G.obj (R₁.obj X)`.
-    erw [← δ_natural_assoc]
-    rw [tensorHom_comp_tensorHom_assoc, hθ, hθ]
-    rfl
+    have e4 : L₂.map ((mateEquiv adj₁ adj₂ α).app X ⊗ₘ (mateEquiv adj₁ adj₂ α).app Y) ≫
+        δ L₂ (R₂.obj (H.obj X)) (R₂.obj (H.obj Y)) =
+        δ L₂ (G.obj (R₁.obj X)) (G.obj (R₁.obj Y)) ≫
+          (L₂.map ((mateEquiv adj₁ adj₂ α).app X) ⊗ₘ L₂.map ((mateEquiv adj₁ adj₂ α).app Y)) :=
+      (δ_natural L₂ _ _).symm
+    rw [reassoc_of% e4, tensorHom_comp_tensorHom_assoc, hθ, hθ]
+    simp only [Functor.id_obj]
 
 section Conjugate
 
@@ -191,4 +195,4 @@ theorem isMonoidal_conjugateEquiv (σ : L₂ ⟶ L₁) [NatTrans.IsMonoidal σ] 
 
 end Conjugate
 
-end RelativeFM.Spaces.BaseChangeAdjoints
+end FourierMukai.BaseChange

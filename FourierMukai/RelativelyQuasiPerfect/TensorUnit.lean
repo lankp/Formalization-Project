@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.RelativelyQuasiPerfect.Involution
 
@@ -19,8 +20,6 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   isomorphism `K ≅ K'`;
 * `qcHomUpperTimesIso`: `𝐑𝓗om(K, f^×𝒪_X) ⊗^L Lf^*A ≅ 𝐑𝓗om(K, f^×A)`, naturally in `A`, when the
   canonical morphism of Proposition 5.12 for `(f, K)` at `G = 𝒪_X` is invertible at every `A`.
-
-Definitions only; nothing is assumed beyond the inputs of the functors involved.
 -/
 
 noncomputable section
@@ -28,10 +27,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor CategoryTheory.MonoidalCategory
   AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.QuasiPerfectRest
+namespace FourierMukai.RelativelyQuasiPerfect
 
-open RelativeFM.Spaces.Mates RelativeFM.Spaces.BaseChange RelativeFM.Spaces.Duality
-  RelativeFM.Spaces.QuasiPerfect
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform
+
+open FourierMukai.Duality FourierMukai.Mates
 
 universe u
 
@@ -66,19 +66,19 @@ variable {Z Y₂ : AlgebraicSpaces B S hS} (p₂ : Z ⟶ Y₂) {hp₂ : IsQcqsHo
 
 /-- **`𝐑𝓗om(K, p₂^×𝒪) ⊗^L L(p₂)^*A ≅ 𝐑𝓗om(K, p₂^×A)`, naturally in `A`**, when the canonical
 morphism of Proposition 5.12 for `(p₂, K)` at `G = 𝒪`
-(`QuasiPerfectRest.tensorComparisonQc`) is invertible at every `A` (`h512`): that morphism
+(`RelativelyQuasiPerfect.tensorComparisonQc`) is invertible at every `A` (`h512`): that morphism
 followed by `𝒪 ⊗^L A ≅ A`. -/
 def qcHomUpperTimesIso
     (h512 : ∀ A : (Dqc Y₂).FullSubcategory, IsIso (tensorComparisonQc
       p₂ hp₂ adjZ K (structureQcObj Y₂) A)) :
     pullQc p₂ ⋙ tensorQc
-        ((qcHom adjZ K).obj ((upperTimes p₂ hp₂).obj (structureQcObj Y₂))) ≅
-      upperTimes p₂ hp₂ ⋙ qcHom adjZ K :=
+        ((qcHom adjZ K).obj ((Duality.upperTimes p₂ hp₂).obj (structureQcObj Y₂))) ≅
+      Duality.upperTimes p₂ hp₂ ⋙ qcHom adjZ K :=
   haveI : IsIso (tensorComparisonQcNatTrans p₂ hp₂
       adjZ K (structureQcObj Y₂)) :=
     @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun A => h512 A
   asIso (tensorComparisonQcNatTrans p₂ hp₂ adjZ K
       (structureQcObj Y₂)) ≪≫
-    isoWhiskerRight (tensorQcStructureIso Y₂) (upperTimes p₂ hp₂ ⋙ qcHom adjZ K)
+    isoWhiskerRight (tensorQcStructureIso Y₂) (Duality.upperTimes p₂ hp₂ ⋙ qcHom adjZ K)
 
-end RelativeFM.Spaces.QuasiPerfectRest
+end FourierMukai.RelativelyQuasiPerfect

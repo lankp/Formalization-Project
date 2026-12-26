@@ -21,7 +21,7 @@ identities.
 * [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
 -/
 
-open AlgebraicGeometry CategoryTheory RelativeFM.BaseChangeMates
+open AlgebraicGeometry CategoryTheory FourierMukai.CategoricalPreliminaries
 
 universe u
 

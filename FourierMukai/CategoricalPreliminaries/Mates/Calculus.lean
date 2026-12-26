@@ -21,29 +21,36 @@ categories are not in one universe.
 
 ## Main definitions
 
-* `RelativeFM.matesHomTop`, `RelativeFM.matesHomLeft`, `RelativeFM.matesHomRight`,
-  `RelativeFM.matesHomBottom`: the four bijections of the square of Lemma 7.2(1), the
-  Hom-equivalences of the whiskered adjunctions on functor categories.
-* `RelativeFM.CounitSquare`, `RelativeFM.UnitSquare`, `RelativeFM.HomLadder`: conditions (2),
-  (3), (4) of Lemma 7.4.
+* `FourierMukai.CategoricalPreliminaries.matesHomTop`,
+  `FourierMukai.CategoricalPreliminaries.matesHomLeft`,
+  `FourierMukai.CategoricalPreliminaries.matesHomRight`,
+  `FourierMukai.CategoricalPreliminaries.matesHomBottom`: the four bijections of the square of Lemma
+  7.2(1), the Hom-equivalences of the whiskered adjunctions on functor categories.
+* `FourierMukai.CategoricalPreliminaries.CounitSquare`,
+  `FourierMukai.CategoricalPreliminaries.UnitSquare`,
+  `FourierMukai.CategoricalPreliminaries.HomLadder`: conditions (2), (3), (4) of Lemma 7.4.
 
 ## Main results
 
-* `RelativeFM.mates_hom_square`, `RelativeFM.mates_hom_square_eq_mate`: **Lemma 7.2**
+* `FourierMukai.CategoricalPreliminaries.mates_hom_square`,
+  `FourierMukai.CategoricalPreliminaries.mates_hom_square_eq_mate`: **Lemma 7.2**
   (`lem:mates_bijection`), the square of Hom-bijections commutes and its diagonal is the mate.
-* `RelativeFM.mate_eq_tfae`: **Lemma 7.4** (`lem:morph_adj`), (1) ⇔ (2) ⇔ (3) ⇔ (4).  As in the
-  paper, (1) ⇔ (2) and (1) ⇔ (3) say that `α` and `β` have the same adjunct, in the corners
-  `Hom(F'HG, K)` and `Hom(H, G'KF)` of the square of Lemma 7.2(1), and (3) ⇔ (4) is the
+* `FourierMukai.CategoricalPreliminaries.mate_eq_tfae`: **Lemma 7.4** (`lem:morph_adj`), (1) ⇔ (2) ⇔
+  (3) ⇔ (4).  As in [GL26], (1) ⇔ (2) and (1) ⇔ (3) say that `α` and `β` have the same adjunct, in
+  the corners `Hom(F'HG, K)` and `Hom(H, G'KF)` of the square of Lemma 7.2(1), and (3) ⇔ (4) is the
   naturality of `β`.
-* `RelativeFM.unit_isMate`, `RelativeFM.counit_isMate`: **Remark 7.5(1)**
+* `FourierMukai.CategoricalPreliminaries.unit_isMate`,
+  `FourierMukai.CategoricalPreliminaries.counit_isMate`: **Remark 7.5(1)**
   (`rem:unit_counit_is_mate`).
-* `RelativeFM.mateEquiv_trans_mateEquiv`: **Lemma 7.6**
+* `FourierMukai.CategoricalPreliminaries.mateEquiv_trans_mateEquiv`: **Lemma 7.6**
   (`lem:taking_conjugates_is_taking_mates_twice`).
-* `RelativeFM.conjugateEquiv_comp_of_eq`: **Lemma 7.9** (`lem:conjugates_are_functorial`); the
-  first formula is Mathlib's `conjugateEquiv_id`.
-* `RelativeFM.isIso_conjugateEquiv_iff`, `RelativeFM.conjugateEquiv_inv_eq_inv`,
-  `RelativeFM.isIso_mate_iff_of_isEquivalence`: **Lemma 7.11(1), (3)**
-  (`lem:when_mate_correspondence_preserves_isos`); part (2) is `RelativeFM.isIso_mate_iff`
+* `FourierMukai.CategoricalPreliminaries.conjugateEquiv_comp_of_eq`: **Lemma 7.9**
+  (`lem:conjugates_are_functorial`); the first formula is Mathlib's `conjugateEquiv_id`.
+* `FourierMukai.CategoricalPreliminaries.isIso_conjugateEquiv_iff`,
+  `FourierMukai.CategoricalPreliminaries.conjugateEquiv_inv_eq_inv`,
+  `FourierMukai.CategoricalPreliminaries.isIso_mate_iff_of_isEquivalence`: **Lemma 7.11(1), (3)**
+  (`lem:when_mate_correspondence_preserves_isos`); part (2) is
+  `FourierMukai.CategoricalPreliminaries.isIso_mate_iff`
   (`FourierMukai/CategoricalPreliminaries/Mates/Basic.lean`).
 
 ## Implementation notes
@@ -54,10 +61,10 @@ categories are not in one universe.
 * "Mates" (Definition 7.3(1)) is `mate adj adj' α = β`, with `mate` from
   `FourierMukai/CategoricalPreliminaries/Mates/Basic.lean` (Mathlib's `mateEquiv`); "conjugates"
   (Definition 7.3(2)) is Mathlib's `conjugateEquiv`.
-* Lemma 7.6 is Mathlib's `iterated_mateEquiv_conjugateEquiv`, and Lemma 7.9 is Mathlib's
-  `conjugateEquiv_id` and `conjugateEquiv_comp`.  Mathlib proves the latter from
-  `mateEquiv_vcomp`, the compatibility of mates with the horizontal composition of
-  squares of [GL26], which is the content of Lemma 7.8 (`RelativeFM.mateEquiv_sqHComp`,
+* Lemma 7.9 is Mathlib's `conjugateEquiv_id` and `conjugateEquiv_comp`.  Mathlib proves the latter
+  from `mateEquiv_vcomp`, the compatibility of mates with the horizontal composition of
+  squares of [GL26], which is the content of Lemma 7.8
+  (`FourierMukai.CategoricalPreliminaries.mateEquiv_sqHComp`,
   `FourierMukai/CategoricalPreliminaries/Mates/Double.lean`) from which Lemma 7.9 follows.
 
 ## References
@@ -72,7 +79,7 @@ mate, conjugate, adjunction
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory CategoryTheory.Functor
 
@@ -109,6 +116,19 @@ def matesHomRight (adj : F ⊣ G) : (G ⋙ H ⟶ K ⋙ G') ≃ (H ⟶ F ⋙ K �
 (`lem:mates_bijection`): the Hom-equivalence of `(- ⋙ F') ⊣ (- ⋙ G')`. -/
 def matesHomBottom (adj' : F' ⊣ G') : (G ⋙ H ⋙ F' ⟶ K) ≃ (G ⋙ H ⟶ K ⋙ G') :=
   (adj'.whiskerRight D).homEquiv (G ⋙ H) K
+
+/-- The components of the top bijection of Lemma 7.2 (1). -/
+theorem matesHomTop_app (adj' : F' ⊣ G') (α : H ⋙ F' ⟶ F ⋙ K) (c : C) :
+    (matesHomTop adj' α).app c = adj'.unit.app (H.obj c) ≫ G'.map (α.app c) := by
+  rw [matesHomTop, Adjunction.homEquiv_unit]
+  simp
+
+/-- The components of the right bijection of Lemma 7.2 (1). -/
+theorem matesHomRight_symm_app (adj : F ⊣ G) (β : H ⟶ F ⋙ K ⋙ G') (d : D) :
+    ((matesHomRight adj).symm β).app d =
+      β.app (G.obj d) ≫ G'.map (K.map (adj.counit.app d)) := by
+  rw [matesHomRight, Adjunction.homEquiv_counit]
+  simp
 
 /-- The clockwise composite of the square of **Lemma 7.2(1)** (top, then right)
 is the mate map. -/
@@ -282,6 +302,20 @@ variable {X' : Type u₁} {X : Type u₂} {Z' : Type u₃} {Z : Type u₄}
   {q'Lower : X' ⥤ X} {p'Lower : X' ⥤ Z'} {pLower : X ⥤ Z} {qLower : Z' ⥤ Z}
   {q'Upper : X ⥤ X'} {p'Upper : Z' ⥤ X'} {pUpper : Z ⥤ X} {qUpper : Z ⥤ Z'}
 
+/-- The conjugate with respect to composite adjunctions is the composite of the four Hom-bijections
+along the upper and the right side of the diagram of Hom-sets of Lemma 7.6: transpose along
+`p'^* ⊣ p'_*`, `q^* ⊣ q_*`, `p^* ⊣ p_*` and `q'^* ⊣ q'_*`, in this order. -/
+theorem conjugateEquiv_comp_eq_matesHom (adjp : pUpper ⊣ pLower) (adjp' : p'Upper ⊣ p'Lower)
+    (adjq : qUpper ⊣ qLower) (adjq' : q'Upper ⊣ q'Lower)
+    (α : qUpper ⋙ p'Upper ⟶ pUpper ⋙ q'Upper) :
+    conjugateEquiv (adjp.comp adjq') (adjq.comp adjp') α =
+      (matesHomRight (H := pLower) (K := p'Lower) adjq').symm
+        ((matesHomRight (H := 𝟭 Z) (K := q'Upper ⋙ p'Lower) adjp).symm
+          (matesHomTop (H := 𝟭 Z) (F := pUpper) (K := q'Upper ⋙ p'Lower) adjq
+            (matesHomTop (H := qUpper) (F := pUpper) (K := q'Upper) adjp' α))) := by
+  ext x
+  simp [matesHomRight_symm_app, matesHomTop_app]
+
 /-- **Lemma 7.6** (`lem:taking_conjugates_is_taking_mates_twice`).  For a square of
 functors `q'_* : X' ⥤ X`, `p'_* : X' ⥤ Z'`, `p_* : X ⥤ Z`, `q_* : Z' ⥤ Z` with left
 adjoints `u^* ⊣ u_*`, taking the right conjugate of a 2-cell `p'^* q^* ⟶ q'^* p^*`
@@ -291,8 +325,9 @@ with respect to `p'^* ⊣ p'_*`, `p^* ⊣ p_*`, and then the right mate with res
 `q^* ⊣ q_*`, `q'^* ⊣ q'_*`.
 
 Here the three bijections are given as `Equiv`s and their equality is the
-commutativity of the triangle.  Stated for the 2-category of categories;
-the proof is Mathlib's `iterated_mateEquiv_conjugateEquiv`. -/
+commutativity of the triangle.  Stated for the 2-category of categories.  Both sides are
+composites of the four Hom-bijections, which differ by the square of Lemma 7.2 (1) for `p^* ⊣ p_*`
+and `q^* ⊣ q_*`. -/
 @[paper GL26 "lem:taking_conjugates_is_taking_mates_twice" "for functors"]
 theorem mateEquiv_trans_mateEquiv (adjp : pUpper ⊣ pLower) (adjp' : p'Upper ⊣ p'Lower)
     (adjq : qUpper ⊣ qLower) (adjq' : q'Upper ⊣ q'Lower) :
@@ -300,7 +335,12 @@ theorem mateEquiv_trans_mateEquiv (adjp : pUpper ⊣ pLower) (adjp' : p'Upper �
         (mateEquiv (G := pLower) (H := p'Lower) adjq' adjq) =
       conjugateEquiv (adjp.comp adjq') (adjq.comp adjp') := by
   ext α : 1
-  exact iterated_mateEquiv_conjugateEquiv adjp adjp' adjq adjq' α
+  have h := mates_hom_square (H := 𝟭 Z) (K := q'Upper ⋙ p'Lower) adjp adjq
+    (matesHomTop (H := qUpper) (F := pUpper) (K := q'Upper) adjp' α)
+  rw [conjugateEquiv_comp_eq_matesHom, ← h, Equiv.trans_apply]
+  change mate adjq' adjq (mate adjp adjp' α) = _
+  rw [← mates_hom_square_eq_mate adjq' adjq, ← mates_hom_square_eq_mate adjp adjp']
+  rfl
 
 end ConjugatesTwice
 
@@ -335,10 +375,10 @@ section Conjugacy
 variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
   {F F' : C ⥤ D} {G G' : D ⥤ C}
 
-/-- **Lemma 7.11(1)** (`lem:when_mate_correspondence_preserves_isos`) for functors: a
-2-morphism `α : F' ⟶ F` is an isomorphism if and only if its conjugate `G ⟶ G'` is.  As in the
-paper this is the functoriality of conjugacy (Lemma 7.9, `lem:conjugates_are_functorial`):
-Mathlib's `conjugateEquiv_iso` and `conjugateEquiv_of_iso`, both from `conjugateEquiv_comp` and
+/-- **Lemma 7.11(1)** (`lem:when_mate_correspondence_preserves_isos`) for functors: a 2-morphism
+`α : F' ⟶ F` is an isomorphism if and only if its conjugate `G ⟶ G'` is.  As in [GL26] this is the
+functoriality of conjugacy (Lemma 7.9, `lem:conjugates_are_functorial`): Mathlib's
+`conjugateEquiv_iso` and `conjugateEquiv_of_iso`, both from `conjugateEquiv_comp` and
 `conjugateEquiv_id`. -/
 @[paper GL26 "lem:when_mate_correspondence_preserves_isos1" "for functors"]
 theorem isIso_conjugateEquiv_iff (adj : F ⊣ G) (adj' : F' ⊣ G') (α : F' ⟶ F) :
@@ -388,4 +428,4 @@ theorem isIso_mate_iff_of_isEquivalence (adj : F ⊣ G) (adj' : F' ⊣ G') (α :
 
 end MatesOfIsomorphisms
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

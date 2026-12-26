@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Equivalence.Generation
 
@@ -19,7 +20,7 @@ the part that is pure category theory.
 
 ## What is proved
 
-For `F : C ⥤ D` restricting to an equivalence `P → Q` (`Statements.IsEquivalenceOn`):
+For `F : C ⥤ D` restricting to an equivalence `P → Q` (`CategoricalPreliminaries.IsEquivalenceOn`):
 
 * `isEquivalenceOn_inf`: if `I`, `J` are properties with `I X ↔ J (F X)` for `X` in `P`, then `F`
   restricts to an equivalence `P ∩ I → Q ∩ J`;
@@ -31,17 +32,15 @@ For `F : C ⥤ D` restricting to an equivalence `P → Q` (`Statements.IsEquival
   `Hom(E[t], X) = 0` for `t ≪ 0` (that is, `Hom(E, X[n]) = 0` for `n ≫ 0`);
 * `homBoundedBelow_iff`, `homologicallyFinite_iff`: these are preserved and reflected by `F` on
   `P`; hence `isEquivalenceOn_homBoundedBelow`, `isEquivalenceOn_homologicallyFinite`.
-
-Nothing is assumed.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
-namespace RelativeFM.Spaces.Equivalences
+namespace FourierMukai.Invariance
 
-open RelativeFM.Spaces.Statements RelativeFM.Spaces.DescentAscent
+open FourierMukai.CategoricalPreliminaries FourierMukai.Equivalence
 
 universe v₁ v₂ u₁ u₂
 
@@ -58,7 +57,7 @@ theorem isEquivalenceOn_inf {P : ObjectProperty C} {Q : ObjectProperty D} {F : C
   refine isEquivalenceOn_of_fullyFaithfulOn
     (FullyFaithfulOn.mono hff (fun _ h => h.1) fun X hX =>
       ⟨hff.choose X hX.1, (hIJ X hX.1).1 hX.2⟩) fun Y hY => ?_
-  obtain ⟨X, hX, ⟨e⟩⟩ := DescentAscent.IsEquivalenceOn.exists_iso hF hY.1
+  obtain ⟨X, hX, ⟨e⟩⟩ := CategoricalPreliminaries.IsEquivalenceOn.exists_iso hF hY.1
   exact ⟨X, ⟨hX, (hIJ X hX).2 (J.prop_of_iso e hY.2)⟩, ⟨e⟩⟩
 
 section Shift
@@ -132,7 +131,7 @@ theorem homBoundedBelow_iff (hF : IsEquivalenceOn P Q F) (hP : ∀ G (t : ℤ), 
   have hff := hF.fullyFaithfulOn
   constructor
   · intro h G' hG'
-    obtain ⟨G, hG, ⟨e⟩⟩ := DescentAscent.IsEquivalenceOn.exists_iso hF hG'
+    obtain ⟨G, hG, ⟨e⟩⟩ := CategoricalPreliminaries.IsEquivalenceOn.exists_iso hF hG'
     obtain ⟨i, hi⟩ := h G hG
     refine ⟨i, fun t ht g => ?_⟩
     rw [← cancel_epi ((shiftFunctor D t).map e.inv), comp_zero]
@@ -148,7 +147,7 @@ theorem homologicallyFinite_iff (hF : IsEquivalenceOn P Q F) (hP : ∀ G (t : �
   have hff := hF.fullyFaithfulOn
   constructor
   · intro h X' hX'
-    obtain ⟨X, hX, ⟨e⟩⟩ := DescentAscent.IsEquivalenceOn.exists_iso hF hX'
+    obtain ⟨X, hX, ⟨e⟩⟩ := CategoricalPreliminaries.IsEquivalenceOn.exists_iso hF hX'
     obtain ⟨i, hi⟩ := h X hX
     refine ⟨i, fun t ht g => ?_⟩
     rw [← cancel_mono e.hom, zero_comp]
@@ -174,4 +173,4 @@ theorem isEquivalenceOn_homologicallyFinite (hF : IsEquivalenceOn P Q F)
 
 end Shift
 
-end RelativeFM.Spaces.Equivalences
+end FourierMukai.Invariance

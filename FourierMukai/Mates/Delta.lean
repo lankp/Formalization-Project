@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Mates.Qcqs
 import FourierMukai.Mates.ShiftLemmas
@@ -10,18 +11,18 @@ import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedP
 /-!
 # Lemma 2.13, `Δ`: `d_{f,g}` and `c_{f,g}` are isomorphisms of `Δ`-functors
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
-**Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`): `(^*, _*)` is an adjoint pair of monoidal
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), **Lemma
+2.13** (`lem:spacey_Lipman_Hashimoto`): `(^*, _*)` is an adjoint pair of monoidal
 `Δ`-pseudofunctors.  `FourierMukai/Mates/Qcqs.lean` proves the pseudofunctor and adjunction part
 and, for `Δ`, that `Lf^*`, `Rf_*` are triangulated and that the adjunction `Lf^* ⊣ Rf_*` is
-compatible with the shifts.  This file proves the part of `Δ` left open there: the structure
-isomorphisms of the two pseudofunctors are morphisms of `Δ`-functors, on `D(𝒪)`.
+compatible with the shifts.  This file proves the rest of `Δ`: the structure isomorphisms of the two
+pseudofunctors are morphisms of `Δ`-functors, on `D(𝒪)`.
 
-## Results (no hypothesis, no input)
+## Main results
 
 For morphisms `f : X ⟶ Y`, `g : Y ⟶ Z` of algebraic spaces, with the commutation isomorphisms
 that `Lf^*` (a total left derived functor; AxiomMath's `commShift_smallEtaleDerivedModulePullback`)
-and `Rf_*` (`push_commShift`) carry:
+and `Rf_*` (`instCommShiftPush`) carry:
 
 * `delta_pullComp f g`: `d_{f,g} : L(f ≫ g)^* ≅ Lf^* Lg^*` (Stacks 0D6D; `pullComp`) commutes
   with the shifts;
@@ -37,8 +38,8 @@ with the translation isomorphisms).
 
 ## Proof
 
-AxiomMath's canonical isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` (`smallEtaleDerivedPullbackComp`
-`IsoOfTwoIso`) is the composite of
+AxiomMath's canonical isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*`
+(`smallEtaleDerivedPullbackCompIsoOfTwoIso`) is the composite of
 
 1. the comparison `Lg^* ⋙ Lf^* ⟶ L(g ∘ f)^*` of morphisms of ringed topoi
    (`derivedPullbackCompComparison`), obtained from the universal property of the left derived
@@ -65,36 +66,50 @@ The four theorems carry no hypothesis: they hold for all morphisms of AxiomMath'
 
 ## AxiomMath
 
-Definitions only, all inside the import closure of `FourierMukaiSpaces`
-(`…/PseudoCoherent/DerivedPullbackCompositionCanonical`, `…/DerivedPullbackTriangulated`); the
-one theorem used, `StacksDraft.PseudoCoherence.leftDerivedCommShift_compatibility`, lies in the
-closure as well (it is imported by the definition of the shift structure on `Lf^*`).
+The definitions are AxiomMath's (`…/PseudoCoherent/DerivedPullbackCompositionCanonical`,
+`…/DerivedPullbackTriangulated`); the one theorem used,
+`StacksDraft.PseudoCoherence.leftDerivedCommShift_compatibility`, is imported by the definition of
+the shift structure on `Lf^*`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
-  AlgebraicGeometry.Space RelativeFM.BaseChangeMates
+  AlgebraicGeometry.Space
 open Stacks.Cohomology.DerivedPullbackOfToposHom
 open Stacks.Cohomology.DerivedPullbackCompositionOfToposHom
 open Stacks.Cohomology.DerivedBaseChangeOfToposHom
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
 
-open RelativeFM.Spaces.BaseChange
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.BaseChange
 
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-/- `pullPseudofunctor` is a `def` (see its docstring); the proofs of this file read its components
-through instance search, so it is reducible here. -/
-set_option allowUnsafeReducibility true in
-attribute [local reducible] pullPseudofunctor
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-! ### The functors of `pullPseudofunctor` commute with the shifts -/
+
+section PullPseudofunctor
+
+variable {X Y : AlgebraicSpaces B S hS}
+
+instance (f : X ⟶ Y) : ((pullPseudofunctor B S hS).pull f).CommShift ℤ :=
+  inferInstanceAs ((pull f).CommShift ℤ)
+
+instance (f : X ⟶ Y) : ((pullPseudofunctor B S hS).push f).CommShift ℤ :=
+  inferInstanceAs ((push f).CommShift ℤ)
+
+end PullPseudofunctor
+
 namespace Delta
+
+open FourierMukai.AlgebraicSpace
 
 variable {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
 
@@ -117,7 +132,7 @@ abbrev tpComp {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
 /-- The derived pullback along the composite of two morphisms of small étale ringed topoi
 commutes with the shifts, as a total left derived functor (AxiomMath's
 `derivedPullback_commShift`). -/
-instance commShift_derivedPullback_comp :
+instance instCommShiftDerivedPullbackComp :
     (derivedPullback (tpComp B S hS f g)).CommShift ℤ :=
   derivedPullback_commShift (X := smallEtaleRingedTopos B S hS X)
     (Y := smallEtaleRingedTopos B S hS Z) (tpComp B S hS f g)
@@ -195,7 +210,8 @@ theorem commShift_compTwoIso :
   have := commShift_comparison (f ≫ g)
   have := additive_tpComp f g
   have := additive_tp (f ≫ g)
-  refine commShift_of_isLeftDerivedFunctor' (derivedPullbackComparison (tpComp B S hS f g))
+  refine commShift_of_isLeftDerivedFunctor_of_commShift
+    (derivedPullbackComparison (tpComp B S hS f g))
     (derivedPullbackComparison (tp B S hS (f ≫ g)))
     (quasiIsoTarget (Y := smallEtaleRingedTopos B S hS Z))
     (Functor.leftDerivedNatTrans_fac _ _ (derivedPullbackComparison (tpComp B S hS f g))
@@ -244,7 +260,8 @@ theorem commShift_modulePullbackIdIso (X : AlgebraicSpaces B S hS) :
   have := additive_tp (𝟙 X)
   have := Functor.isLeftDerivedFunctor_of_inverts (smallEtaleModuleQuasiIso B S hS X)
     (𝟭 (D B S hS X)) (Functor.rightUnitor DerivedCategory.Qh)
-  refine commShift_of_isLeftDerivedFunctor' (derivedPullbackComparison (tp B S hS (𝟙 X)))
+  refine commShift_of_isLeftDerivedFunctor_of_commShift
+    (derivedPullbackComparison (tp B S hS (𝟙 X)))
     (Functor.rightUnitor DerivedCategory.Qh).hom (smallEtaleModuleQuasiIso B S hS X)
     (Functor.leftDerivedNatTrans_fac _ _ (derivedPullbackComparison (tp B S hS (𝟙 X)))
       (Functor.rightUnitor DerivedCategory.Qh).hom (smallEtaleModuleQuasiIso B S hS X) _) ?_
@@ -294,8 +311,9 @@ theorem delta_pushComp :
   have := delta_adj g
   have := delta_adj (f ≫ g)
   have := delta_pullComp f g
-  exact commShift_conjugateEquiv (pullPushAdj (f ≫ g)) ((pullPushAdj g).comp (pullPushAdj f))
-    (pullComp B S hS f g).inv
+  have h := commShift_conjugateEquiv (A := ℤ) (pullPushAdj (f ≫ g))
+    ((pullPushAdj g).comp (pullPushAdj f)) (pullComp B S hS f g).inv
+  exact h
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: the unit isomorphism `R(𝟙)_* ≅ 𝟭` of
 the pseudofunctor `R(-)_*` (the conjugate of `L(𝟙)^* ≅ 𝟭`) commutes with the shifts. -/
@@ -304,8 +322,10 @@ theorem delta_pushId (X : AlgebraicSpaces B S hS) :
       push (𝟙 X) ⟶ 𝟭 (D B S hS X)) ℤ := by
   have := delta_adj (𝟙 X)
   have := delta_pullId X
-  exact commShift_conjugateEquiv (pullPushAdj (𝟙 X)) Adjunction.id ((canon B S hS).idIso X).inv
+  have h := commShift_conjugateEquiv (A := ℤ) (pullPushAdj (𝟙 X)) Adjunction.id
+    ((canon B S hS).idIso X).inv
+  exact h
 
 end Statements
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

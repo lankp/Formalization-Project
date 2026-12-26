@@ -1,9 +1,11 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Points.Residual
 import FourierMukai.AlgebraicSpace.Conservative.Flat
+import FourierMukai.Statements.NonVacuity
 import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Cancellation
 
 /-!
@@ -24,8 +26,8 @@ representative `i` of `p` is the set of `p` with `Li^*E ≇ 0` for *every* repre
 (`derivedFibreSupport_eq`), the set GL26's statement refers to.
 
 **The equality** `Supp(E) = {p : Li^*E ≇ 0}` itself is proved on an affine étale chart in
-`FourierMukai/AlgebraicSpace/Points/DerivedNakayamaDischarge.lean`
-(`RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport`), from Iyengar–Lipman–Neeman,
+`FourierMukai/AlgebraicSpace/Points/DerivedFibreSupport.lean`
+(`FourierMukai.AlgebraicSpace.supp_eq_derivedFibreSupport`), from Iyengar–Lipman–Neeman,
 Lemma A.1 (on a Noetherian ring, a prime lies in the support of a complex with finitely generated
 cohomology iff the derived fibre there is nonzero), which is formalized in
 `FourierMukai/AlgebraicSpace/Points/DerivedNakayama.lean` (`isZero_extendScalars_residueField_iff`);
@@ -39,19 +41,19 @@ If `x : Spec k ⟶ X` and `y : Spec l ⟶ X` represent the same point, they have
 `Lr^*E ≅ La^*(Lx^*E)` (Stacks 0D6D), and `a : Spec K ⟶ Spec k` is flat (Mathlib: every morphism to
 the spectrum of a field is flat) and surjective (`Spec k` has one point), so `La^*` is conservative
 on `D_qc(Spec k)` (**GL26 Lemma 2.14**,
-`Conservative.isZero_of_isZero_pull_of_isFlat_of_isSurjective`, already proved over algebraic
-spaces), and `Lx^*E ∈ D_qc` (Stacks 08F4).  So `Lx^*E ≅ 0` iff `Lr^*E ≅ 0` iff `Ly^*E ≅ 0`.  Compare
-Lemma 2.15 (`lem:zero_object_via_covers`).
+`AlgebraicSpace.isZero_of_isZero_pull_of_isFlat_of_isSurjective`), and `Lx^*E ∈ D_qc` (Stacks 08F4).
+So `Lx^*E ≅ 0` iff `Lr^*E ≅ 0` iff `Ly^*E ≅ 0`.  Compare Lemma 2.15 (`lem:zero_object_via_covers`).
 
 ## Rendering
 
 * `Supp(E)` is `Spaces.supp X E` (`FourierMukai/AlgebraicSpace/Categories.lean`); representatives,
   `|X|` and "Noetherian" are those of `FourierMukai/Statements/Notions.lean`; `Li^*` is
-  `Spaces.pull`.
-* "Coherent cohomology" is: every `Hʲ(E)` is coherent (`Spaces.coh`).
+  `AlgebraicSpace.pull`.
+* "Coherent cohomology" is: every `Hʲ(E)` is coherent (`AlgebraicSpace.coh`).
 
-## Assumptions
+## Implementation notes
 
+The proofs use AxiomMath's
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero` (through Lemma 2.14) and
@@ -62,9 +64,8 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces.Points
+namespace FourierMukai.AlgebraicSpace
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
 
 universe u
 
@@ -125,7 +126,7 @@ theorem isZero_pull_iff_of_dominates {X : AlgebraicSpaces B S hS} (E : D B S hS 
   · intro hx
     exact (isZero_pull_obj (siteMap a) hx).of_iso e
   · intro hr
-    exact Conservative.isZero_of_isZero_pull_of_isFlat_of_isSurjective (siteMap a)
+    exact AlgebraicSpace.isZero_of_isZero_pull_of_isFlat_of_isSurjective (siteMap a)
         (isFlatHom_siteMap a)
       (isSurjective_siteMap a) _
         (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E
@@ -135,7 +136,11 @@ theorem isZero_pull_iff_of_dominates {X : AlgebraicSpaces B S hS} (E : D B S hS 
 (`lem:support_is_cohomological_for_finite_type_cohomology`, last clause): if `x` and `y`
 represent the same point of `|X|`, then `Lx^*E ≅ 0` iff `Ly^*E ≅ 0`, for every `E ∈ D_qc(X)`.
 It holds without `X` Noetherian and without coherent cohomology; it implies the printed statement.
--/
+
+Source statement: Let $X$ be a Noetherian algebraic space and $E\in D_{\operatorname{qc}}(X)$ have
+coherent cohomology. Then $\operatorname{Supp}(E)$ coincides with the $p\in |X|$ such that
+$\mathbf{L}i^\ast E \not\cong 0$ where $i$ is a representative of $p$; in fact, this is independent
+of the representative. -/
 @[paper GL26 "lem:support_is_cohomological_for_finite_type_cohomology" "(last claim)"]
 theorem isZero_pull_iff_of_point_eq {X : AlgebraicSpaces B S hS} (E : D B S hS X) (hE : Dqc X E)
     {x y : Representative X} (hxy : x.point = y.point) :
@@ -157,10 +162,11 @@ theorem derivedFibreSupport_eq_of_iso {X : AlgebraicSpaces B S hS} {E E' : D B S
   exact exists_congr fun x => and_congr_right fun _ =>
     not_congr ((pull x.hom).mapIso e).isZero_iff
 
-/-- Every point of `|X|` has a representative. -/
-theorem exists_represents {X : AlgebraicSpaces B S hS} (p : Pts X) :
-    ∃ x : Representative X, x.Represents p :=
-  Quot.exists_rep p
+/-- Isomorphic objects have the same support. -/
+theorem supp_eq_of_iso {X : AlgebraicSpaces B S hS} {E E' : D B S hS X} (e : E ≅ E') :
+    supp X E = supp X E' :=
+  Set.iUnion_congr fun j ↦ supportOfSheaf_eq_of_iso B S hS X
+    ((DerivedCategory.homologyFunctor _ j).mapIso e)
 
 /-- For `E ∈ D_qc(X)`, "`Li^*E ≇ 0` for some representative" and "for every representative" of `p`
 agree (from `isZero_pull_iff_of_point_eq`). -/
@@ -172,9 +178,9 @@ theorem derivedFibreSupport_eq {X : AlgebraicSpaces B S hS} (E : D B S hS X) (hE
   · rintro ⟨x, hx, hne⟩ y hy hz
     exact hne ((isZero_pull_iff_of_point_eq E hE (hx.trans hy.symm)).2 hz)
   · intro h
-    obtain ⟨x, hx⟩ := exists_represents p
+    obtain ⟨x, hx⟩ := Representative.exists_represents p
     exact ⟨x, hx, h x hx⟩
 
 end Independence
 
-end RelativeFM.Spaces.Points
+end FourierMukai.AlgebraicSpace

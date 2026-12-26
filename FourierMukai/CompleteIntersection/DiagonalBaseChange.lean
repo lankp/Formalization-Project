@@ -4,8 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.CompleteIntersection.DiagonalBarResolution
+import FourierMukai.CompleteIntersection.DiagonalBaseChange.Defs
 import FourierMukai.Tags.Attribute
-import Mathlib.RingTheory.Extension.Basic
 import StacksFrontier.Homology.Tor.DerivedExtensionScalarsTor
 
 /-!
@@ -13,15 +13,15 @@ import StacksFrontier.Homology.Tor.DerivedExtensionScalarsTor
 
 Let `k` be a commutative ring, `R` a commutative `k`-algebra and `A → R` a surjection of
 `k`-algebras, given as an extension `P : Algebra.Extension k R` with `A = P.Ring`.  This file
-defines the object
+identifies the object
 $$\mathcal T_{R/A} = (R \otimes_k R) \otimes^{\mathbf L}_{A \otimes_k A} A$$
-of `D(R ⊗[k] R)` of [Lan26l, Remark 4.3], where `A` is the diagonal bimodule, and identifies it,
-when `A` is projective over `k`, with the two-sided bar resolution of `A` tensored with
-`R ⊗[k] R` over `A ⊗[k] A`.
+of `D(R ⊗[k] R)` of [Lan26l, Remark 4.3], where `A` is the diagonal bimodule, when `A` is
+projective over `k`, with the two-sided bar resolution of `A` tensored with `R ⊗[k] R` over
+`A ⊗[k] A`.  The object is `diagonalBaseChange`, defined in
+`FourierMukai.CompleteIntersection.DiagonalBaseChange.Defs`.
 
 ## Main definitions
 
-* `FourierMukai.CompleteIntersection.diagonalBaseChange`: the object $\mathcal T_{R/A}$.
 * `FourierMukai.CompleteIntersection.diagonalBaseChangeIsoBarComplex`: the isomorphism in
   `D(R ⊗[k] R)` of $\mathcal T_{R/A}$ with the two-sided bar resolution of `A` tensored with
   `R ⊗[k] R` over `A ⊗[k] A`.
@@ -65,11 +65,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 open CochainComplex.DerivedExtensionScalars RingTheory.TorIndependence
 
 variable {k R : Type u} [CommRing k] [CommRing R] [Algebra k R] (P : Algebra.Extension.{u} k R)
-
-/-- The homomorphism `A ⊗[k] A → R ⊗[k] R` induced by an extension `A → R` of `k`-algebras. -/
-def extensionTensorMap : P.Ring ⊗[k] P.Ring →+* R ⊗[k] R :=
-  (Algebra.TensorProduct.map (IsScalarTower.toAlgHom k P.Ring R)
-    (IsScalarTower.toAlgHom k P.Ring R)).toRingHom
 
 @[simp]
 lemma extensionTensorMap_tmul (a b : P.Ring) :
@@ -117,19 +112,6 @@ instance instIsIsoExtendScalarsDiagonalModuleHom : IsIso (extendScalarsDiagonalM
       simp
 
 /-! ### The object of the derived category -/
-
-/-- **Remark 4.3** (`rmk:bar_notation`), the definition of $\mathcal T_{R/A}$: the object
-$\mathcal T_{R/A} = (R \otimes_k R) \otimes^{\mathbf L}_{A \otimes_k A} A$ of `D(R ⊗[k] R)`, that is
-the derived extension of scalars along `A ⊗[k] A → R ⊗[k] R` of the diagonal bimodule `A`.
-
-Source statement: "Let $A\to R$ be a surjection of finite type $k$-algebras.  Denote the kernel of
-$A\to R$ by $I$.  Define $\mathcal{T}_{R/A}:=(R\otimes_k R)\otimes_{A\otimes_k A}^{\mathbf{L}}A$ in
-$D(R\otimes_k R)$ where $A$ is the diagonal $A$-bimodule."
-
-Here `k` is any commutative ring, and no finiteness is assumed. -/
-@[paper Lan26l "rmk:bar_notation" "(definition)"]
-def diagonalBaseChange : DerivedCategory (ModuleCat.{u} (R ⊗[k] R)) :=
-  (totalDerivedExtensionScalars.{u, u, u} (extensionTensorMap P)).functor.obj (diagonal k P.Ring)
 
 /-- The object $\mathcal T_{R/A}$ has no cohomology in positive degrees. -/
 instance instIsLEDiagonalBaseChange : (diagonalBaseChange P).IsLE 0 :=

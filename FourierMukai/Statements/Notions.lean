@@ -1,10 +1,13 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Defs
+import FourierMukai.CategoricalPreliminaries.Defs
 import FourierMukai.RelativelyPerfect.Basic
 import FourierMukai.IntegralTransform.Basic
+import FourierMukai.Openness.Defs
 import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
 import StacksFrontier.AlgebraicGeometry.Spaces.UniversallyClosed
 import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
@@ -24,10 +27,10 @@ fibre transform `Φ_{L(t')^*K}`, restriction of a functor to full subcategories 
 faithful / an equivalence on `D_qc`, on `D^b_coh`"), and the loci `fm(K)`, `FM(K)` of
 **Definition 12.1** (`def:fm_locus`).
 
-Everything here is a *definition* built from AxiomMath/Stacks' definitions (modules of
-`scripts/axiommath/spaces-imports.txt`) and Mathlib, except the lemma
-`IsEquivalenceOn.fullyFaithfulOn` relating two of them; nothing is assumed and no AxiomMath
-theorem is used.
+The definitions other than the loci are in the `Defs.lean` files of their subjects
+(`FourierMukai/AlgebraicSpace/`, `FourierMukai/CategoricalPreliminaries/`,
+`FourierMukai/IntegralTransform/` and `FourierMukai/RelativelyPerfect/`), which this file imports.
+They are built from AxiomMath's definitions and Mathlib.
 
 ## Dictionary
 
@@ -57,11 +60,10 @@ theorem is used.
 
 ## Conventions
 
-* **The base.**  GL26 works over a fixed base scheme; here it is AxiomMath's
-  `(B, S, hS)` (`FourierMukai/AlgebraicSpace/Categories.lean`), and GL26's base algebraic space
-  (also called `S` in the paper) is an object `S'` of `AlgebraicSpaces B S hS`.  Fibre products `Y₁
-  ×_{S'} Y₂` are pullbacks in `AlgebraicSpaces B S hS` (AxiomMath's `hasPullbacks`, Stacks
-  02X2/04TJ).
+* **The base.** GL26 works over a fixed base scheme; here it is AxiomMath's `(B, S, hS)`
+  (`FourierMukai/AlgebraicSpace/Categories.lean`), and GL26's base algebraic space (also called `S`
+  in [GL26]) is an object `S'` of `AlgebraicSpaces B S hS`.  Fibre products `Y₁ ×_{S'} Y₂` are
+  pullbacks in `AlgebraicSpaces B S hS` (AxiomMath's `hasPullbacks`, Stacks 02X2/04TJ).
 * **Noetherian** is AxiomMath's `IsNoetherian` (Stacks 03EA: quasi-compact, quasi-separated
   in the absolute sense of 03BS(3), locally Noetherian).  Its absolute quasi-separatedness
   needs the terminal scheme in the site, `hZ : B.Contains (⊤_ Scheme)`; the statements take
@@ -76,29 +78,28 @@ theorem is used.
   model of `|X|`); GL26's statements quantify over representatives, so they are read in that
   model.  `Pts`, `ptsMap`, `Representative` and `IsClosedPt` are defined in
   `FourierMukai/AlgebraicSpace/Defs.lean`, with the statements' other definitions on points.
-* **Restriction to subcategories.**  GL26's `Φ_K` is a functor `D_qc(Y₁) → D_qc(Y₂)`;
-  `transformOver` is defined on all of `D(𝒪)`.  "`Φ` is fully faithful (an equivalence) on
-  `D_qc`" is rendered as: `Φ` maps `D_qc(Y₁)` into `D_qc(Y₂)` and the induced functor is fully
-  faithful (an equivalence) — `FullyFaithfulOn (Dqc _) (Dqc _) Φ`.  The first clause holds in
-  every situation the statements consider (`K ∈ D_qc` and the projections are proper, hence
-  qcqs: Stacks 08F4, 08F5, 08FA, the tagged inputs of
-  `FourierMukai/AlgebraicSpace/DqcFunctors.lean`), so
-  it is part of the meaning, not an extra hypothesis.  "on `D^b_coh`" is the same with `DbCoh`
-  (GL26: "restricts to a fully faithful functor (resp. an equivalence) on `D^b_coh`",
-  `lem:equivalences_induced`).
-* **Quasi-affine.**  AxiomMath's `Space.IsQuasiAffineHom` (Stacks 03WL) lives in
-  `StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiAffine`, which is outside the import
-  list; `IsQuasiAffineHom` below is its body, written out verbatim (it uses only Mathlib's
-  `Scheme.IsQuasiAffine` and AxiomMath definitions already in the import closure).
+* **Restriction to subcategories.** GL26's `Φ_K` is a functor `D_qc(Y₁) → D_qc(Y₂)`; `transformOver`
+  is defined on all of `D(𝒪)`.  "`Φ` is fully faithful (an equivalence) on `D_qc`" is rendered as:
+  `Φ` maps `D_qc(Y₁)` into `D_qc(Y₂)` and the induced functor is fully faithful (an equivalence) —
+  `FullyFaithfulOn (Dqc _) (Dqc _) Φ`.  The first clause holds in every situation the statements
+  consider (`K ∈ D_qc` and the projections are proper, hence qcqs: Stacks 08F4, 08F5, 08FA,
+  `FourierMukai/AlgebraicSpace/DqcFunctors/Defs.lean`), so it is part of the meaning, not an extra
+  hypothesis.  "on `D^b_coh`" is the same with `DbCoh` (GL26: "restricts to a fully faithful functor
+  (resp. an equivalence) on `D^b_coh`", `lem:equivalences_induced`).
+* **Quasi-affine.** AxiomMath's `Space.IsQuasiAffineHom` (Stacks 03WL) lives in
+  `StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.QuasiAffine`, which is outside the import list;
+  `IsQuasiAffineHom` is its body, written out verbatim (it uses only Mathlib's
+  `Scheme.IsQuasiAffine` and AxiomMath's definitions).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces.Statements
+namespace FourierMukai.CategoricalPreliminaries
 
-open RelativeFM.Spaces
+open FourierMukai.AlgebraicSpace FourierMukai.Openness
+
 
 universe u
 
@@ -111,33 +112,11 @@ section Restriction
 
 variable {C : Type*} [Category* C] {D : Type*} [Category* D]
 
-/-- `F` maps `P` into `Q`, and the induced functor `P ⥤ Q` (Mathlib's `ObjectProperty.lift`
-of `P.ι ⋙ F`) is fully faithful: "`F` restricts to a fully faithful functor `P → Q`". -/
-def FullyFaithfulOn (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) : Prop :=
-  ∃ h : ∀ X, P X → Q (F.obj X),
-    (Q.lift (P.ι ⋙ F) fun X => h X.obj X.property).Full ∧
-      (Q.lift (P.ι ⋙ F) fun X => h X.obj X.property).Faithful
-
-/-- `F` maps `P` into `Q`, and the induced functor `P ⥤ Q` is an equivalence: "`F` restricts
-to an equivalence `P → Q`". -/
-def IsEquivalenceOn (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) : Prop :=
-  ∃ h : ∀ X, P X → Q (F.obj X),
-    (Q.lift (P.ι ⋙ F) fun X => h X.obj X.property).IsEquivalence
-
 /-- An equivalence `P → Q` induced by `F` is in particular fully faithful. -/
 theorem IsEquivalenceOn.fullyFaithfulOn {P : ObjectProperty C} {Q : ObjectProperty D}
     {F : C ⥤ D} (hF : IsEquivalenceOn P Q F) : FullyFaithfulOn P Q F := by
   obtain ⟨h, _⟩ := hF
   exact ⟨h, inferInstance, inferInstance⟩
-
-/-- GL26's "fully faithful (resp. an equivalence)": `FullyFaithfulOn` for `equiv = false`,
-`IsEquivalenceOn` for `equiv = true`.  Used to state the two readings of a "resp." statement
-at once. -/
-def FFOrEquivOn (equiv : Bool) (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) :
-    Prop :=
-  match equiv with
-  | false => FullyFaithfulOn P Q F
-  | true => IsEquivalenceOn P Q F
 
 @[simp] theorem fFOrEquivOn_false (P : ObjectProperty C) (Q : ObjectProperty D) (F : C ⥤ D) :
     FFOrEquivOn false P Q F = FullyFaithfulOn P Q F := rfl
@@ -149,113 +128,33 @@ end Restriction
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-! ### Properties of algebraic spaces and their morphisms -/
-
-section Properties
-
-variable {X Y : AlgebraicSpaces B S hS}
-
-/-- **Noetherian algebraic space** (Stacks 03EA; GL26 §2.2): AxiomMath's `IsNoetherian`
-(quasi-compact, absolutely quasi-separated, étale-locally Noetherian). -/
-abbrev IsNoetherianSpace (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS) : Prop :=
-  Space.IsNoetherian B S hS hZ X.1
-
-/-- **Proper morphism** of algebraic spaces (Stacks 03ZM): separated, of finite type and
-universally closed; AxiomMath's `IsProper`. -/
-abbrev IsProperHom (f : X ⟶ Y) : Prop :=
-  Space.IsProper B S hS f.hom
-
-/-- **Morphism of finite type** of algebraic spaces (Stacks 03XF(3)): AxiomMath's
-`IsFiniteType`. -/
-abbrev IsFiniteTypeHom (f : X ⟶ Y) : Prop :=
-  Space.IsFiniteType B S hS f.hom
-
-/-- **Quasi-affine morphism** of algebraic spaces (Stacks 03WL): every base change to an
-affine scheme is represented by a quasi-affine scheme.  This is, verbatim, the body of
-AxiomMath's `AlgebraicGeometry.Space.IsQuasiAffineHom B S hS f.hom`
-(`StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/QuasiAffine.lean`, outside the import
-list). -/
-def IsQuasiAffineHom (f : X ⟶ Y) : Prop :=
-  ∀ (Z : BigAffineFppf B S hS)
-    (g : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj Z) ⟶ Y.1),
-    ∃ W : BigFppfOver B S hS,
-      Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj W) ∧
-        Nonempty (yoneda.obj W ≅ pullback g f.hom)
-
-end Properties
-
-/-! ### The base-change cube of Setup 2.20 -/
-
-section Cube
-
-variable {S' Y₁ Y₂ T : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
-
-/-- The relatively perfect kernels "over `Y₁`": perfect relative to the first projection
-`Y₁ ×_{S'} Y₂ ⟶ Y₁` (GL26, introduction and §3: "relatively perfect over `Y_i`" means
-perfect relative to the projection onto `Y_i`; Definition 4.1). -/
-abbrev IsRelPerfOverFst (K : D B S hS (pullback f₁ f₂)) : Prop :=
-  IsRelativelyPerfect (pullback.fst f₁ f₂) K
-
-/-- Relatively perfect over `Y₂`: perfect relative to the second projection. -/
-abbrev IsRelPerfOverSnd (K : D B S hS (pullback f₁ f₂)) : Prop :=
-  IsRelativelyPerfect (pullback.snd f₁ f₂) K
-
-variable (t : T ⟶ S')
-
-/-- The morphism `t' : (Y₁ ×_{S'} T) ×_T (Y₂ ×_{S'} T) ⟶ Y₁ ×_{S'} Y₂` of the cube of
-Setup 2.20 (`setup:fm_cube_pullback`), induced by `t₁ = pullback.fst f₁ t`,
-`t₂ = pullback.fst f₂ t` and `t`.  GL26 writes its source `Y₁ ×_S Y₂ ×_S T`. -/
-def cubeMap :
-    pullback (pullback.snd f₁ t) (pullback.snd f₂ t) ⟶ pullback f₁ f₂ :=
-  pullback.map (pullback.snd f₁ t) (pullback.snd f₂ t) f₁ f₂ (pullback.fst f₁ t)
-    (pullback.fst f₂ t) t pullback.condition.symm pullback.condition.symm
-
-/-- **The base-changed kernel** `L(t')^*K ∈ D(Y₁ ×_{S'} Y₂ ×_{S'} T)` (GL26 §2.3). -/
-def baseChangeKernel (K : D B S hS (pullback f₁ f₂)) :
-    D B S hS (pullback (pullback.snd f₁ t) (pullback.snd f₂ t)) :=
-  (pull (cubeMap f₁ f₂ t)).obj K
-
-/-- **The fibre transform** `Φ_{L(t')^*K} : D(Y₁ ×_{S'} T) ⥤ D(Y₂ ×_{S'} T)`, the integral
-transform over `T` of the base-changed kernel, along `g_i = pullback.snd f_i t`
-(GL26 §2.3; for `t` a representative of a point, the *fibre* of `Φ_K` at `t`). -/
-def fibreTransform (K : D B S hS (pullback f₁ f₂)) :
-    D B S hS (pullback f₁ t) ⥤ D B S hS (pullback f₂ t) :=
-  transformOver (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K)
-
-end Cube
-
 /-! ### The loci of Definition 12.1 -/
 
 section Loci
 
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
-/-- **`fm(K)`** (Definition 12.1, `def:fm_locus`), for any morphisms `f_i : Y_i ⟶ S'` and any
-`K ∈ D(Y₁ ×_{S'} Y₂)`: the points `p ∈ |S'|` at which `Φ_K` is fully faithful, i.e. for which
-`Φ_{L(t')^*K}` is fully faithful on `D_qc` for *some* representative `t : Spec k ⟶ S'` of `p`.
-GL26 defines the locus for `f₁`, `f₂` proper and `K ∈ D_qc` (`fmLocusOfIsProper`); the set
-makes sense without these hypotheses, and every result about it assumes them. -/
-@[paper GL26 "def:fm_locus" "(fm) for any morphisms f_i and any K"]
-def fmLocus (K : D B S hS (pullback f₁ f₂)) : Set (Pts S') :=
-  {p | ∃ x : Representative S', x.Represents p ∧
-    FullyFaithfulOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom K)}
-
-/-- **`FM(K)`** (Definition 12.1, `def:fm_locus`), for any morphisms `f_i : Y_i ⟶ S'` and any
-`K ∈ D(Y₁ ×_{S'} Y₂)`: the points at which `Φ_K` is an equivalence, i.e. `Φ_{L(t')^*K}` is an
-equivalence on `D_qc` for some representative `t`.  As for `fmLocus`, GL26's hypotheses are
-those of `FMLocusOfIsProper`. -/
-@[paper GL26 "def:fm_locus" "(FM) for any morphisms f_i and any K"]
-def FMLocus (K : D B S hS (pullback f₁ f₂)) : Set (Pts S') :=
-  {p | ∃ x : Representative S', x.Represents p ∧
-    IsEquivalenceOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom K)}
-
 /-- **Definition 12.1** (`def:fm_locus`), `fm(K) = fm(K; Y₁, Y₂, S')`: let `f₁ : Y₁ ⟶ S'` and
 `f₂ : Y₂ ⟶ S'` be proper morphisms of algebraic spaces and `K ∈ D_qc(Y₁ ×_{S'} Y₂)`.  `Φ_K` is
 *fully faithful at* `p ∈ |S'|` if `Φ_{L(t')^*K}` is fully faithful on `D_qc` for some
 representative `t : Spec k ⟶ S'` of `p`; `fm(K)` is the set of these points.  It is `fmLocus`,
-which is defined without the hypotheses. -/
+which is defined without the hypotheses.
+
+Source statement: Let $f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$ be proper morphisms of
+algebraic spaces, and let $K\in D_{\operatorname{qc}}(Y_1 \times_{S} Y_2 )$. For a representative
+$t\colon \operatorname{Spec}(k) \to S$ of $p\in |S|$, denote by $t^\prime\colon Y_1 \times_S Y_2
+\times_S \operatorname{Spec}(k) \to Y_1 \times_S Y_2$ the induced morphism. We say that $\Phi_K$ is
+\textbf{fully faithful} (resp.\ an \textbf{equivalence}) \textbf{at} $p\in |S|$ if
+$\Phi_{\mathbf{L}(t^\prime)^\ast K}$ is such on $D_{\operatorname{qc}}$ for some representative $t$
+of $p$. Denote by $\operatorname{fm}(K; Y_1,Y_2,S)$ (resp.\ $\operatorname{FM}(K; Y_1,Y_2,S)$) the
+collection of $p\in |S|$ where $\Phi_K$ is fully faithful (resp.\ an equivalence) at $p$. If
+$Y_1=Y_2=Y$, we write this as $\operatorname{fm}(K; Y,S)$ (resp.\ $\operatorname{FM}(K; Y,S)$). In
+the case $S=\operatorname{Spec}(R)$ is an affine scheme, then we simply write $\operatorname{fm}(K;
+Y_1,Y_2,R)$ and $\operatorname{fm}(K; Y,R)$ (resp.\ $\operatorname{FM}(K; Y_1,Y_2,R)$ and
+$\operatorname{FM}(K; Y,R)$). We will just write $\operatorname{fm}(K)$ and $\operatorname{FM}(K)$
+whenever $Y_1,Y_2,S$ are understood. -/
 @[paper GL26 "def:fm_locus" "(fm)"]
-def fmLocusOfIsProper (_hf₁ : IsProperHom f₁) (_hf₂ : IsProperHom f₂)
+def _root_.FourierMukai.Openness.fmLocusOfIsProper (_hf₁ : IsProperHom f₁) (_hf₂ : IsProperHom f₂)
     (K : D B S hS (pullback f₁ f₂)) (_hK : Dqc _ K) : Set (Pts S') :=
   fmLocus f₁ f₂ K
 
@@ -263,12 +162,14 @@ def fmLocusOfIsProper (_hf₁ : IsProperHom f₁) (_hf₂ : IsProperHom f₂)
 `f₁ : Y₁ ⟶ S'`, `f₂ : Y₂ ⟶ S'` and `K ∈ D_qc(Y₁ ×_{S'} Y₂)`, the set of points `p ∈ |S'|` at
 which `Φ_K` is an *equivalence*: `Φ_{L(t')^*K}` is an equivalence on `D_qc` for some
 representative `t : Spec k ⟶ S'` of `p`.  It is `FMLocus`, which is defined without the
-hypotheses. -/
+hypotheses.
+
+The source statement is quoted at `fmLocusOfIsProper`. -/
 @[paper GL26 "def:fm_locus" "(FM)"]
-def FMLocusOfIsProper (_hf₁ : IsProperHom f₁) (_hf₂ : IsProperHom f₂)
+def _root_.FourierMukai.Openness.FMLocusOfIsProper (_hf₁ : IsProperHom f₁) (_hf₂ : IsProperHom f₂)
     (K : D B S hS (pullback f₁ f₂)) (_hK : Dqc _ K) : Set (Pts S') :=
   FMLocus f₁ f₂ K
 
 end Loci
 
-end RelativeFM.Spaces.Statements
+end FourierMukai.CategoricalPreliminaries

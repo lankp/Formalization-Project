@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.IntegralTransform.Kernels.Basic
 import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
@@ -11,8 +12,8 @@ import StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.CohomologyOfModule
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11, proof
 of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`): the spherical-twist theorem is applied
-to `E = 𝒪_C` for the fibre `C` over `k̄`, and needs `E ≠ 0` and every nonzero endomorphism of `E`
-to be invertible (`End(𝒪_C) = H⁰(C, 𝒪_C) = k̄`, a field).  This file proves both for any algebraic
+to `E = 𝒪_C` for the fibre `C` over `k`, and needs `E ≠ 0` and every nonzero endomorphism of `E`
+to be invertible (`End(𝒪_C) = H⁰(C, 𝒪_C) = k`, a field).  This file proves both for any algebraic
 space `X` whose ring of global functions `Γ(X, 𝒪_X)` (AxiomMath's `GlobalSectionRing` of the
 structure sheaf of the small étale site) is a field, in `D(𝒪_X)` (`isIso_of_ne_zero`,
 `not_isZero_structureObj`).
@@ -29,7 +30,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
 universe w v u
 
@@ -116,7 +117,8 @@ variable {X}
 /-- **Every nonzero endomorphism of `𝒪_X` in `D(𝒪_X)` is invertible** when `Γ(X, 𝒪_X)` is a field
 (the first hypothesis of the spherical-twist theorem for `E = 𝒪_X`). -/
 theorem isIso_of_ne_zero (hX : GlobalFunctionsIsField X)
-    (t : Kernels.structureObj X ⟶ Kernels.structureObj X) (ht : t ≠ 0) : IsIso t := by
+    (t : IntegralTransform.structureObj X ⟶ IntegralTransform.structureObj X)
+    (ht : t ≠ 0) : IsIso t := by
   obtain ⟨f, rfl⟩ :=
     (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).map_surjective t
   have hf : f ≠ 0 := fun h => ht (by subst h; exact Functor.map_zero _ _ _)
@@ -125,8 +127,8 @@ theorem isIso_of_ne_zero (hX : GlobalFunctionsIsField X)
 
 /-- **`𝒪_X` is nonzero in `D(𝒪_X)`** when `Γ(X, 𝒪_X)` is a field. -/
 theorem not_isZero_structureObj (hX : GlobalFunctionsIsField X) :
-    ¬ IsZero (Kernels.structureObj X) := fun h =>
+    ¬ IsZero (IntegralTransform.structureObj X) := fun h =>
   not_isZero_unit _ hX (IsZero.of_full_of_faithful_of_isZero
     (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0) _ h)
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

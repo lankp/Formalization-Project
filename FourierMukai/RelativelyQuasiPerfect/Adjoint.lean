@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.RelativelyQuasiPerfect.Involution
 import FourierMukai.RelativelyQuasiPerfect.DualRelativelyPerfect
@@ -19,13 +20,11 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## What is proved
 
-* `pushTensorQcHomDualizingAdjPullTensor`: **Theorem 5.18**, from tagged AxiomMath inputs only, as
-  an adjunction of functors `D_qc(Y) ⇄ D_qc(X)`:
-  `tensorQcRight K₀ ⋙ pushQc f ⊣ pullQc f ⋙ tensorQc E`, `K₀ = 𝐑𝓗om(E, f^×𝒪_X)`
-  (`(qcHom adjY E).obj (dualizingQc f)`, the internal Hom of `D_qc(Y)` for a coherator `adjY`).
-  This is the shape of the premise `adj518` of `FourierMukai/BaseChange/Adjoints/Transform.lean`
-  (`transformLeftAdjOfPushTensorAdj`, `baseChangeTransformLeftAdjOfPushTensorAdj`), which it
-  discharges there.
+* `pushTensorQcHomDualizingAdjPullTensor`: **Theorem 5.18**, from theorems of AxiomMath, as an
+  adjunction of functors `D_qc(Y) ⇄ D_qc(X)`: `tensorQcRight K₀ ⋙ pushQc f ⊣ pullQc f ⋙ tensorQc E`,
+  `K₀ = 𝐑𝓗om(E, f^×𝒪_X)` (`(qcHom adjY E).obj (dualizingQc f)`, the internal Hom of `D_qc(Y)` for a
+  coherator `adjY`).  It is the adjunction used in `transformLeftAdjOfPushTensorAdj` and
+  `baseChangeTransformLeftAdjOfPushTensorAdj` (`FourierMukai/BaseChange/Adjoints/Transform.lean`).
 * `rhomUpperDualIso`: `𝐑𝓗om(K₀, f^×(-)) ≅ E ⊗^L Lf^*(-)`.
 * `isQuasiPerfect_qcHom_dualizing`: `𝐑𝓗om(E, f^×𝒪_X)` is `f`-quasi-perfect (Lemma 5.10,
   `lem:Ballard_relative_perf_implies_dual_is_such`, at `P = 𝒪_X`, read through Lemma 2.11).
@@ -49,17 +48,17 @@ of Stacks 0E55: `Y` quasi-compact quasi-separated, `X` quasi-separated, `f` quas
 quasi-separated) together with `X` quasi-compact.  `𝐑𝓗om` is the internal Hom of `D_qc(Y)` for a
 coherator `adjY` of `Y` (Lemma 2.11).
 
-## Inputs
+## Implementation notes
 
-AxiomMath theorems only: the tagged inputs of Proposition 5.12, Proposition 5.16 and Lemma 5.10,
-and `RingedSite.isPerfect_derivedStructureSheaf` (in the import closure).
+The proofs use Propositions 5.12 and 5.16, Lemma 5.10 and AxiomMath's
+`RingedSite.isPerfect_derivedStructureSheaf`.
 
 ## Non-vacuity
 
 The hypotheses are those of Lemma 5.10 together with a coherator of `Y`:
-`isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity`,
-`isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity`
-(`FourierMukai/RelativelyQuasiPerfect/PreservationNonVacuity.lean`; an affine space, `f = 𝟙`, `E =
+`FourierMukai.Examples.isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity`,
+`FourierMukai.Examples.isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity`
+(`FourierMukaiExamples/RelativelyQuasiPerfect/Preservation.lean`; an affine space, `f = 𝟙`, `E =
 0`).
 -/
 
@@ -68,10 +67,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.QuasiPerfectRest
+namespace FourierMukai.RelativelyQuasiPerfect
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality RelativeFM.Spaces.QuasiPerfect
-  RelativeFM.Spaces.BoxGeneration RelativeFM.Spaces.Supported
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform FourierMukai.RelativelyPerfect
+
+open FourierMukai.Duality
 
 universe u
 
@@ -86,7 +86,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **`𝒪_X` is a perfect object of `D(𝒪_X)`** (Stacks 08G5; AxiomMath's
 `RingedSite.isPerfect_derivedStructureSheaf` on the small étale site of `X`). -/
-theorem perf_structureObj (X : AlgebraicSpaces B S hS) : Perf X (Kernels.structureObj X) := by
+theorem perf_structureObj (X : AlgebraicSpaces B S hS) : Perf X
+    (IntegralTransform.structureObj X) := by
   have h := RingedSite.isPerfect_derivedStructureSheaf (smallEtaleRingedSite B S hS X.1 X.2)
   rwa [RingedSite.derivedStructureSheaf_eq_singleFunctor_obj] at h
 
@@ -114,7 +115,7 @@ theorem isQuasiPerfect_qcHom_dualizing {Y X : AlgebraicSpaces B S hS} (f : Y ⟶
     (hf : IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj)
-    (hEpc : IsPseudoCoherent Y E.obj) :
+    (hEpc : AlgebraicSpace.IsPseudoCoherent Y E.obj) :
     IsQuasiPerfect f ((qcHom adjY E).obj (dualizingQc f hf)).obj := by
   have hP : Perf X (structureQcObj X).obj := perf_structureObj X
   have hplus : DplusQc Y (dualizingQc f hf).obj :=
@@ -136,11 +137,11 @@ Theorem 5.18. -/
 def rhomUpperDualIso {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory}
     (adjY : (Dqc Y).ι ⊣ Q) (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj)
-    (hEpc : IsPseudoCoherent Y E.obj) :
+    (hEpc : AlgebraicSpace.IsPseudoCoherent Y E.obj) :
     upperTimes f hf ⋙
         qcHom adjY ((qcHom adjY E).obj (dualizingQc f hf)) ≅
       pullQc f ⋙ tensorQc E :=
-  have h512 := isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect
+  have h512 := isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect_of_isQcqsHom
     f hf hXqc adjY
     (coheratorAdj hZ X hXqc hf.tgtQs)
     ((qcHom adjY E).obj (dualizingQc f hf))
@@ -161,12 +162,20 @@ quasi-compact quasi-separated algebraic spaces (`IsQcqsHom`, `X` quasi-compact) 
 as functors `D_qc(Y) ⇄ D_qc(X)`.  `𝐑𝓗om` is the internal Hom of `D_qc(Y)` for a coherator `adjY`
 of `Y`.  Proof: `pushTensorQcHomAdj` for `K₀ = 𝐑𝓗om(E, f^×𝒪_X)`, with its right adjoint
 `𝐑𝓗om(K₀, f^×(-))` replaced by `E ⊗^L Lf^*(-)` (`rhomUpperDualIso`: Propositions 5.12, 5.16,
-Lemma 5.10). -/
+Lemma 5.10).
+
+Source statement: Let $f\colon Y\to X$ be a morphism of quasi-compact quasi-separated algebraic
+spaces. If $E\in D_{\operatorname{qc}}(Y)$ is $f$-quasi-perfect and pseudocoherent, then there
+exists an adjunction \begin{displaymath} \mathbf{R} f_\ast ( (-) \otimes^{\mathbf{L}}
+\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E, f^\times \mathcal{O}_{X}) )\colon
+D_{\operatorname{qc}}(Y) \leftrightarrows D_{\operatorname{qc}}(X)\colon E \otimes^{\mathbf{L}}
+\mathbf{L}f^\ast (-). \end{displaymath} -/
+@[paper GL26 "thm:adjoint_dqc_for_f-quasi-perfect"]
 def pushTensorQcHomDualizingAdjPullTensor {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom
     hZ f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory}
     (adjY : (Dqc Y).ι ⊣ Q) (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj)
-    (hEpc : IsPseudoCoherent Y E.obj) :
+    (hEpc : AlgebraicSpace.IsPseudoCoherent Y E.obj) :
     tensorQcRight ((qcHom adjY E).obj (dualizingQc f hf)) ⋙
         pushQc f hf.qc hf.qs ⊣ pullQc f ⋙ tensorQc E :=
   (pushTensorQcHomAdj f hf adjY
@@ -176,4 +185,4 @@ def pushTensorQcHomDualizingAdjPullTensor {Y X : AlgebraicSpaces B S hS} (f : Y 
 
 end Main
 
-end RelativeFM.Spaces.QuasiPerfectRest
+end FourierMukai.RelativelyQuasiPerfect

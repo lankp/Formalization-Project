@@ -6,6 +6,14 @@ Authors: Pat Lank
 import FourierMukai
 import FourierMukaiSpaces
 import Mathlib.Tactic.CrossRefAttribute
+import Preprints.GL26
+import Preprints.LP26
+import Preprints.Lan26k
+import Preprints.Spaces.GL26
+import Preprints.Spaces.GL26b
+import Preprints.Spaces.LP26
+import Preprints.Spaces.Lan26k
+import Preprints.Spaces.Lan26l
 
 /-!
 # The trusted base of the paper results
@@ -13,12 +21,16 @@ import Mathlib.Tactic.CrossRefAttribute
 The constants on whose meaning the statements of the paper results depend, in the library as
 `FourierMukaiSpaces` builds it, written to `artifacts/trusted-base/trusted-base.tsv`:
 
+    lake build FourierMukaiSpaces Preprints PreprintsSpaces
     lake env lean artifacts/trusted-base/TrustedBase.lean
 
-With `import FourierMukaiFull` added, in the full AxiomMath build, the same run covers the whole
-library and writes `artifacts/trusted-base/trusted-base-full.tsv`.
+With `FourierMukaiFull` and the modules of `Preprints/Full/` imported too, in the full AxiomMath
+build, the same run covers the whole library and writes
+`artifacts/trusted-base/trusted-base-full.tsv`.
 
-The roots are the declarations tagged `@[paper …]`.  From the type of each root, the walk
+The roots are the declarations tagged `@[paper …]` and the theorems of `Preprints/`, the statements
+the comparator checks: a statement of `Preprints/` may be written with other definitions than the
+tagged declaration that proves it.  From the type of each root, the walk
 follows the types and values of definitions and the types of inductive types and of their
 constructors, closed under the same.  It stops at theorems, since a proof does not change what
 a statement means, and at constants outside the library and AxiomMath (Mathlib's and Lean's).
@@ -53,9 +65,23 @@ def moduleOf (env : Environment) (n : Name) : Name :=
   | some i => env.header.moduleNames[i.toNat]!
   | none => .anonymous
 
-/-- Whether a constant is the library's or AxiomMath's, by the root of its module. -/
-def isOurs (env : Environment) (n : Name) : Bool :=
-  [`FourierMukai, `Stacks, `StacksCore, `StacksFrontier].contains (moduleOf env n).getRoot
+/-- Whether a constant is the library's or one of `Preprints/`, by the root of its module. -/
+def isLibrary (env : Environment) (n : Name) : Bool :=
+  [`FourierMukai, `Preprints].contains (moduleOf env n).getRoot
+
+/-- Whether a constant is AxiomMath's, by the root of its module. -/
+def isAxiomMath (env : Environment) (n : Name) : Bool :=
+  [`Stacks, `StacksCore, `StacksFrontier].contains (moduleOf env n).getRoot
+
+/-- The theorems of the modules of `Preprints/`: the statements the comparator checks. -/
+def comparatorStatements (env : Environment) : Array Name := Id.run do
+  let mut out : Array Name := #[]
+  for i in [:env.header.moduleNames.size] do
+    if env.header.moduleNames[i]!.getRoot == `Preprints then
+      for ci in env.header.moduleData[i]!.constants do
+        if ci matches .thmInfo _ then
+          unless ci.name.isInternalDetail do out := out.push ci.name
+  return out
 
 /-- The trusted base of `roots` and its interface (see the module docstring). -/
 def walk (env : Environment) (roots : Array Name) : NameSet × NameSet := Id.run do
@@ -70,7 +96,7 @@ def walk (env : Environment) (roots : Array Name) : NameSet × NameSet := Id.run
   while !todo.isEmpty do
     let n := todo.back!
     todo := todo.pop
-    if base.contains n || !isOurs env n then continue
+    if base.contains n || !(isLibrary env n || isAxiomMath env n) then continue
     let some ci := env.find? n | continue
     if ci matches .thmInfo _ then continue
     base := base.insert n
@@ -79,15 +105,11 @@ def walk (env : Environment) (roots : Array Name) : NameSet × NameSet := Id.run
       next := next ++ v.getUsedConstants
     if let .inductInfo ii := ci then
       next := next ++ ii.ctors.toArray
-    if (moduleOf env n).getRoot == `FourierMukai then
+    if isLibrary env n then
       for c in next do
         interface := interface.insert c
     todo := todo ++ next
   return (base, interface)
-
-/-- Whether a constant is AxiomMath's. -/
-def isAxiomMath (env : Environment) (n : Name) : Bool :=
-  isOurs env n && (moduleOf env n).getRoot != `FourierMukai
 
 /-- The cells of a row of a Markdown table: the pieces between unescaped `|`. -/
 def cells (line : String) : Array String := Id.run do
@@ -201,7 +223,9 @@ open TrustedBase in
 `trusted-base-full.tsv` when `FourierMukaiFull` is imported. -/
 def writeTrustedBase : CoreM Unit := do
   let env ← getEnv
-  let roots := (RelativeFM.Tags.paperTags env).map (·.declName) |>.filter env.contains
+  let tagged := (FourierMukai.Tags.paperTags env).map (·.declName) |>.filter env.contains
+  let statements := comparatorStatements env
+  let roots := tagged ++ statements
   let (base, interface) := walk env roots
   let mut stacksOf : NameMap (Array String) := {}
   for i in [:env.header.moduleNames.size] do
@@ -222,14 +246,15 @@ def writeTrustedBase : CoreM Unit := do
     if isAxiomMath env n && mark == "-" then unread := unread.push n
     let tags := stacksOf.getD n #[]
     lines := lines.push <| "\t".intercalate [(moduleOf env n).toString, kind ci,
-      if (moduleOf env n).getRoot == `FourierMukai then "library"
+      if isLibrary env n then "library"
         else if interface.contains n then "interface" else "interior", n.toString,
       if tags.isEmpty then "-" else ",".intercalate tags.toList, mark]
   let full := env.header.moduleNames.contains `FourierMukaiFull
   IO.FS.writeFile s!"artifacts/trusted-base/trusted-base{if full then "-full" else ""}.tsv" <|
     "module\tkind\tplace\tname\tstacks\treview\n" ++
       "\n".intercalate (lines.qsort (· < ·)).toList ++ "\n"
-  IO.println s!"{roots.size} paper results, {base.size} constants in the trusted base"
+  IO.println s!"{tagged.size} tagged declarations, {statements.size} statements of Preprints/"
+  IO.println s!"{base.size} constants in the trusted base"
   IO.println s!"{unread.size} constants of AxiomMath without a row:"
   for n in unread.qsort Name.lt do
     IO.println s!"  {n}"

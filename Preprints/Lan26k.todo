@@ -1,32 +1,11 @@
-# The numbered results of [Lan26k] not stated in `Preprints/Lan26k.lean` or
-# `Preprints/Spaces/Lan26k.lean`, with the reason (AGENTS.md, "Architecture"; checked by
-# `scripts/check_preprints.py`).  One line per result: its label (its number when it has none), a
-# tab, the reason ("open": no declaration of the library carries the statement as printed; "ready":
-# the declaration that carries it takes no premise, and the result waits for its turn to be stated),
-# a tab, a note.  Definitions, setups, notation, numbered equations and questions are not listed.
-introthm:main	open	Theorem 1.2
-cor:intro_projective	open	Corollary 1.3
-cor:intro_relative	open	Corollary 1.4
-lem:serre_duality	open	Lemma 2.5: Serre duality
-rmk:serre_duality_derived	open	Remark 2.6
-lem:dualizing_support	open	Lemma 2.7
-lem:transport_duality	open	Lemma 2.8
-2.9	open	Remark 2.9
-lem:top_tensor	ready	Lemma 3.2: tagged in ForStacks/Homology/Tor/DerivedTensorSup (third tier); the supremum of Definition 3.1 is in no Defs file
-lem:local-depth-dimension	ready	Lemma 3.3: AlgebraicGeometry.Space.depth_stalk_eq_and_ringKrullDim_stalk_eq (second tier)
-lem:local-sup-space	open	Lemma 3.5
-def:pointwise_sup	open	Remark/Definition 3.6
-cor:flat_pullback_sup	open	Corollary 3.7
-lem:pointwise_tensor	open	Lemma 3.8
-lem:point_perfect	open	Lemma 4.1
-lem:rouquier_thickening_spaces	open	Lemma 4.2
-lem:finite_support_exact	open	Lemma 4.3
-lem:point_tensor_comparison	open	Lemma 5.1
-thm:depth_correspondence	open	Theorem 5.2
-exm:poincare	open	Example 5.3
-cor:dimension_invariance	open	Corollary 6.5
-lem:connected_components	open	Lemma 6.9
-lem:transform_restriction	open	Lemma 6.10
-cor:components_categorical	open	Corollary 6.11
-prop:connected_components	open	Proposition 6.12
-prop:cm_invariance	open	Proposition 6.15
+# The numbered results of [Lan26k] not stated in `Preprints/Lan26k.lean`,
+# `Preprints/Spaces/Lan26k.lean` or `Preprints/Full/Lan26k.lean`, with the reason (AGENTS.md,
+# "Architecture"; checked by `scripts/check_preprints.py`).  One line per result, or per labelled
+# item or part of one: its label (its number when it has none), a tab, the reason, a tab, a
+# note.  The reasons are "open": no declaration of the library carries the statement as printed;
+# "ready": a declaration carries it, and its statement is not written here yet; "nothing to
+# state": a remark, or a part of one, that asserts no mathematical statement; "definition": an
+# environment that only recalls a definition.  Definitions, setups, notation, numbered equations
+# and questions are not listed.
+rmk:serre_duality_derived	nothing to state	Remark 2.6: another source for Lemma 2.5
+2.9	nothing to state	Remark 2.9

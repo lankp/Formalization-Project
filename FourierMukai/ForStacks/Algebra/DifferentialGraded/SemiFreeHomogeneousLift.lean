@@ -67,10 +67,10 @@ right `B`-linear map `f : F → V` of degree `n` is `β ∘ g` for a homogeneous
 This is the lifting property of the free graded module underlying `F`: the functor
 $\operatorname{Hom}_B(F,-)$ of graded maps preserves surjections. -/
 theorem IsSemiFree.exists_homogeneousMap_comp_eq {F U V : DifferentialGradedModule.{u, v, w} B}
-    (hF : F.IsSemiFree) (β : U ⟶ V) (hβ : Function.Surjective β.toFun) {n : ℤ}
+    [F.IsSemiFree] (β : U ⟶ V) (hβ : Function.Surjective β.toFun) {n : ℤ}
     (f : HomogeneousMap B F V n) :
     ∃ g : HomogeneousMap B F U n, β.toFun ∘ₗ g.1 = f.1 := by
-  obtain ⟨-, Λ, deg, e, he, hb⟩ := isSemiFree_iff.1 hF
+  obtain ⟨-, Λ, deg, e, he, hb⟩ := isSemiFree_iff.1 ‹F.IsSemiFree›
   choose u hu hβu using fun l ↦
     Hom.exists_mem_grading_of_surjective hβ (f.2.1 (deg l) (e l) (he l))
   refine ⟨⟨(basisLift hb u).restrictScalars R, fun _ _ hx ↦ basisLift_mem_grading hb he hu hx,

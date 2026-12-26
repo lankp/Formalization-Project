@@ -1,10 +1,11 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Invariance.Compact
-import FourierMukai.Invariance.PseudoCoherent
 import FourierMukai.Invariance.Perfect
+import FourierMukai.Invariance.PseudoCoherent
 
 /-!
 # GL26 Remark 2.6 over algebraic spaces
@@ -41,24 +42,22 @@ The implications (1) ⇒ (2) ⇒ (3) ⇒ (4) hold for every exact `Φ`, not nece
 coproducts (`isEquivalenceOn_dminusCoh_of_isEquivalence`, `isEquivalenceOn_dbCoh_of_dminusCoh`,
 `isEquivalenceOn_perf_of_dbCoh`); coproducts are used only for (4) ⇒ (1).
 
-## Assumptions
+## Implementation notes
 
-Duality over a field (`isZero_homology_of_forall_hom_unitD_shift_eq_zero`,
-`FieldDual.lean`), GL26 Lemma 6.1
-(`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`), the closed-point step of GL26 Theorem 1.3
-(`Properness.exists_representative_isPseudoCoherent_push_unitD`) and GL26 Proposition 3.12,
-closed-point variant (`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`), are used
-directly.  The other results used are tagged AxiomMath theorems.
+The proof uses duality over a field (`isZero_homology_of_forall_hom_structureDerived_shift_eq_zero`,
+`FieldDual.lean`), [GL26, Lemma 6.1] (`BaseChange.exists_isGE_iff_forall_shift_hom_eq_zero`), the
+step at closed points of [GL26, Theorem 1.3]
+(`BaseChange.exists_representative_isPseudoCoherent_push_structureDerived`) and [GL26, Proposition
+3.12] in the form for closed points (`Perfectness.perf_of_fibreBoundedSomeClosed`).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Equivalences
+namespace FourierMukai.Invariance
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.DescentAscent
-  RelativeFM.Spaces.Dbcoh RelativeFM.Spaces.Perfectness RelativeFM.Spaces.Supported
+open FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries
 
 universe u
 
@@ -78,10 +77,10 @@ an equivalence iff it restricts to an equivalence on `D^-_coh`, iff on `D^b_coh`
 `Φ` is a functor between the full subcategories `D_qc(Y_i)` of `D(𝒪_{Y_i})`, exact for their
 triangulated structures (Stacks 06UQ; the instances are hypotheses), and "preserves coproducts" is
 for `Type u`-indexed ones.  Duality over a field
-(`isZero_homology_of_forall_hom_unitD_shift_eq_zero`), GL26 Lemma 6.1
-(`Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`), the closed-point step of GL26 Theorem 1.3
-(`Properness.exists_representative_isPseudoCoherent_push_unitD`) and GL26 Proposition 3.12
-((7) ⇒ (1), `SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`) are used directly.
+(`isZero_homology_of_forall_hom_structureDerived_shift_eq_zero`), GL26 Lemma 6.1
+(`BaseChange.exists_isGE_iff_forall_shift_hom_eq_zero`), the closed-point step of GL26 Theorem 1.3
+(`BaseChange.exists_representative_isPseudoCoherent_push_structureDerived`) and GL26 Proposition
+3.12 ((7) ⇒ (1), `Perfectness.perf_of_fibreBoundedSomeClosed`) are used directly.
 
 Source statement: "For $i=1,2$, let $Y_i$ be Noetherian algebraic spaces. [...] Let
 $\Phi\colon D_{qc}(Y_1)\to D_{qc}(Y_2)$ be an exact functor that preserves coproducts.  The
@@ -90,8 +89,8 @@ $D^-_{coh}$; (3) $\Phi$ restricts to an equivalence on $D^b_{coh}$; (4) $\Phi$ r
 equivalence on $\operatorname{Perf}$." -/
 @[paper GL26 "rmk:equivalences_induced"]
 theorem isEquivalenceOn_tfae (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : AlgebraicSpaces B S hS}
-    (hY₁ : IsNoetherianSpace hZ Y₁) (hY₂ : IsNoetherianSpace hZ Y₂) [(Dqc Y₁).IsTriangulated]
-    [(Dqc Y₂).IsTriangulated] (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory)
+    (hY₁ : IsNoetherianSpace hZ Y₁) (hY₂ : IsNoetherianSpace hZ Y₂)
+    (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory)
     [Φ.CommShift ℤ] [Φ.IsTriangulated]
     (hΦ : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) Φ) :
     List.TFAE
@@ -115,4 +114,4 @@ theorem isEquivalenceOn_tfae (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : Al
       hY₁.2.1 hY₂.1 hY₂.2.1 hΦ
   tfae_finish
 
-end RelativeFM.Spaces.Equivalences
+end FourierMukai.Invariance

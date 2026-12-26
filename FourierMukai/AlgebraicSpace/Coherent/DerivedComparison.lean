@@ -16,14 +16,15 @@ equivalences ([Lan26g, Lemma 4.7]).
 
 ## Main definitions
 
-* `RelativeFM.Spaces.cohDerivedMinus`: the functor `D⁻(coh(X)) ⥤ D⁻_coh(X)`.
-* `RelativeFM.Spaces.cohDerivedBounded`: the functor `Dᵇ(coh(X)) ⥤ Dᵇ_coh(X)`.
+* `FourierMukai.AlgebraicSpace.cohDerivedMinus`: the functor `D⁻(coh(X)) ⥤ D⁻_coh(X)`.
+* `FourierMukai.AlgebraicSpace.cohDerivedBounded`: the functor `Dᵇ(coh(X)) ⥤ Dᵇ_coh(X)`.
 
 ## Main results
 
-* `RelativeFM.Spaces.isEquivalence_cohDerivedMinus`: [Lan26g, Lemma 4.7], the bounded above
+* `FourierMukai.AlgebraicSpace.isEquivalence_cohDerivedMinus`: [Lan26g, Lemma 4.7], the bounded
+  above case.
+* `FourierMukai.AlgebraicSpace.isEquivalence_cohDerivedBounded`: [Lan26g, Lemma 4.7], the bounded
   case.
-* `RelativeFM.Spaces.isEquivalence_cohDerivedBounded`: [Lan26g, Lemma 4.7], the bounded case.
 
 ## References
 
@@ -36,7 +37,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -179,7 +180,7 @@ The functor is the composite of `D⁻(coh(X)) ⥤ D(Qcoh(X))`, fully faithful wi
 `D⁻_{coh(X)}(Qcoh(X))` by Lemma 4.6 (`isEquivalence_cohToQcohDerivedMinus`), and of
 `D(Qcoh(X)) ⥤ D(𝒪_X)`, fully faithful with essential image `D_qc(X)` by AxiomMath's
 `Space.quasicoherentDerivedComparison_isEquivalence_of_isNoetherian` (Stacks 09TN). -/
-@[paper Lan26g "lem:enhanced_to_D_coh_equivalences" "bounded above"]
+@[paper Lan26g "lem:enhanced_to_D_coh_equivalences" "(bounded above)"]
 theorem isEquivalence_cohDerivedMinus : (cohDerivedMinus X).IsEquivalence :=
   have := full_cohDerivedMinusι hX
   have := faithful_cohDerivedMinusι hX
@@ -200,7 +201,7 @@ $D^b(\operatorname{coh}(X)) \to D^b_{\operatorname{coh}}(X)$ are equivalences.
 
 It follows from the bounded above case `isEquivalence_cohDerivedMinus`: the functor
 `D⁻(coh(X)) ⥤ D(𝒪_X)` reflects boundedness below. -/
-@[paper Lan26g "lem:enhanced_to_D_coh_equivalences" "bounded"]
+@[paper Lan26g "lem:enhanced_to_D_coh_equivalences" "(bounded)"]
 theorem isEquivalence_cohDerivedBounded : (cohDerivedBounded X).IsEquivalence :=
   have := full_cohDerivedMinusι hX
   have := faithful_cohDerivedMinusι hX
@@ -222,4 +223,4 @@ theorem isEquivalence_cohDerivedBounded : (cohDerivedBounded X).IsEquivalence :=
 
 end Noetherian
 
-end RelativeFM.Spaces
+end FourierMukai.AlgebraicSpace

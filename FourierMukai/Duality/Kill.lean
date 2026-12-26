@@ -1,15 +1,16 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import StacksFrontier.CategoryTheory.Triangulated.LocallySmallRoof
 
 /-!
-# Killing a map into the kernel of a finite localization (Neeman; Stacks 0A9A–0A9C)
+# Killing a map into the kernel of a finite localization
 
 A categorical step of GL26 §2.3 (`sec:duality`) over algebraic spaces: the core of Stacks 0A9C
 ("killing a map to a complex with support"), used for the open locality of `p^×`
-(`FourierMukai/Duality/Locality.lean`, Neeman 2023, Construction 9.4; Stacks 0A9P).
+(`FourierMukai/Duality/Locality.lean`, [Nee23, Construction 9.4]; Stacks 0A9P).
 
 Let `L ⊣ G` be an adjunction of triangulated categories with `L` exact and `G` fully faithful
 (the counit invertible), and let the kernel of `L` be detected by a family of compact objects
@@ -32,7 +33,7 @@ triangulated equivalence with a model with `w`-small morphisms exactly as AxiomM
 ## Main results
 
 * `exists_kill`: A morphism from a compact object into the kernel of `L` is killed by a compact
-  `s : c ⟶ c₁` invertible after …
+  `s : c ⟶ c₁` invertible after `L`.
 * `exists_kill_of_locallySmall`: `exists_kill` for categories with `w`-small morphisms and
   `Type w`-indexed direct sums.
 -/
@@ -41,7 +42,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated ObjectProperty
 
-namespace RelativeFM.SpacesVerified.Duality
+namespace FourierMukai.Duality
 
 universe w v v' u u'
 
@@ -171,7 +172,7 @@ theorem exists_kill_of_locallySmall
 
 end LocallySmall
 
-end RelativeFM.SpacesVerified.Duality
+end FourierMukai.Duality
 
-#print axioms RelativeFM.SpacesVerified.Duality.exists_kill
-#print axioms RelativeFM.SpacesVerified.Duality.exists_kill_of_locallySmall
+#print axioms FourierMukai.Duality.exists_kill
+#print axioms FourierMukai.Duality.exists_kill_of_locallySmall

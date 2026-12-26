@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.CompleteIntersection.SheafExtAction
-import FourierMukai.ForMathlib.AlgebraicGeometry.SectionsAlgebra
+import FourierMukai.CompleteIntersection.SheafExtGradedModule.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Modules.GradedModuleOfOperators
 
 /-!
@@ -21,11 +21,18 @@ This is the last claim of [Lan26l, Lemma 5.2] (`lem:global_hoch`).
 * `FourierMukai.CompleteIntersection.sheafExtSMul`: the action of the sections of $\mathcal{V}$ over
   an affine open subset.
 * `FourierMukai.CompleteIntersection.sheafExtGradedModule`: the graded module.
+* `FourierMukai.CompleteIntersection.hochschildSheafAffineEquiv`,
+  `FourierMukai.CompleteIntersection.sheafExtAffineEquiv`: the isomorphisms (5.1) and (2.3) of
+  [Lan26l] over an affine open subset.
 
 ## Main results
 
 * `FourierMukai.CompleteIntersection.sheafExtGradedModule_smul_gen`: over affine open subsets the
   sections of $\mathcal{V}$ act through [Lan26l, Lemma 4.2] (`lem:central`).
+* `FourierMukai.CompleteIntersection.hochschildSheafAffineEquiv_restrict`,
+  `FourierMukai.CompleteIntersection.sheafExtAffineEquiv_restrict`,
+  `FourierMukai.CompleteIntersection.sheafExtAffineEquiv_smul_gen`: the same for the isomorphisms
+  (5.1) and (2.3) over all affine open subsets.
 
 ## References
 
@@ -43,22 +50,6 @@ noncomputable section
 namespace FourierMukai.CompleteIntersection
 
 variable {k : Type u} [CommRing k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
-
-/-- The open immersion $\operatorname{Spec}(\Gamma(U, \mathcal{O}_X)) \to X$ of an affine open
-subset, with source the spectrum in the form of the charts of `sectionsChart`. -/
-def affineChart {U : X.Opens} (hU : IsAffineOpen U) : Spec (.of Γ(X, U)) ⟶ X :=
-  hU.fromSpec
-
-/-- The morphism `affineChart` is an open immersion. -/
-instance instIsOpenImmersionAffineChart {U : X.Opens} (hU : IsAffineOpen U) :
-    IsOpenImmersion (affineChart hU) :=
-  inferInstanceAs (IsOpenImmersion hU.fromSpec)
-
-/-- The restriction map $\Gamma(U, \mathcal{O}_X) \to \Gamma(U', \mathcal{O}_X)$.  It is an
-abbreviation, which fixes the type. -/
-abbrev restrictionHom {U U' : X.Opens} (h : U' ≤ U) :
-    CommRingCat.of Γ(X, U) ⟶ CommRingCat.of Γ(X, U') :=
-  CommRingCat.ofHom (X.presheaf.map (homOfLE h).op).hom
 
 /-- The charts of affine open subsets $U' \subseteq U$ are compatible. -/
 theorem specMap_restrictionHom_comp {U U' : X.Opens} (hU : IsAffineOpen U) (hU' : IsAffineOpen U')
@@ -178,7 +169,8 @@ $\operatorname{Sym}_R(\Gamma(U, \mathcal{V}))$ of [Lan26l, Lemma 4.2] (`lem:cent
 and (2.3) (`sheafExtGradedModule_smul_gen`); these actions are compatible with restriction to
 principal open subsets, and glue.
 
-Source statement: For every $E,F\in D^b_{\operatorname{coh}}(X)$, the graded $\mathcal{O}_X$-module
+Source statement: Let $X$ be a proper $k$-scheme. Denote by $\Delta\colon X\to X\times_k X$ the
+diagonal. [...] For every $E,F\in D^b_{\operatorname{coh}}(X)$, the graded $\mathcal{O}_X$-module
 $\oplus_{q\in\mathbb{Z}}\operatorname{\mathcal{E}\!\mathit{xt}}^q(E,F)$ is a graded module over
 $\operatorname{Sym}_{\mathcal{O}_X}(\mathcal{V})$ where $\mathcal{V}$ is placed in degree two.
 
@@ -206,5 +198,113 @@ theorem sheafExtGradedModule_smul_gen (q : ℤ) {U : X.Opens} (hU : IsAffineOpen
     (M := sheafExtModule E F)
     (sheafExtSMul f E F hE hF) (sheafExtSMul_comm f E F hE hF)
     (fun hU s ↦ sheafExtSMul_restrict f E F hE hF hU (hU.basicOpen s) (X.basicOpen_le s)) q hU v x
+
+/-! ### The sections over affine open subsets as groups Ext -/
+
+open ModuleCat.Algebra
+
+omit [Flat f] in
+/-- The isomorphism (5.1) of [Lan26l, Lemma 5.2] (`lem:global_hoch`) for an affine open subset $U$
+of $X$ and $R = \Gamma(U, \mathcal{O}_X)$: $\Gamma(U, \mathcal{V}) \cong
+\operatorname{Ext}^2_{R \otimes_k R}(R, R)$. -/
+def hochschildSheafAffineEquiv {U : X.Opens} (hU : IsAffineOpen U) :
+    letI := Scheme.sectionsAlgebra k f U
+    Γ(hochschildSheaf f, U) ≃ₗ[Γ(X, U)]
+      Abelian.Ext (diagonalModule k Γ(X, U)) (diagonalModule k Γ(X, U)) 2 :=
+  letI := Scheme.sectionsAlgebra k f U
+  (sectionsAffineEquiv hU (hochschildSheaf f)).trans
+    (sectionsHochschildSheafEquiv f (affineChart hU) (affineChart_comp f hU))
+
+omit [Flat f] in
+theorem hochschildSheafAffineEquiv_apply {U : X.Opens} (hU : IsAffineOpen U)
+    (v : Γ(hochschildSheaf f, U)) :
+    letI := Scheme.sectionsAlgebra k f U
+    hochschildSheafAffineEquiv f hU v = sectionsHochschildSheafEquiv f (affineChart hU)
+      (affineChart_comp f hU) (sectionsAffineEquiv hU (hochschildSheaf f) v) := by
+  rw [hochschildSheafAffineEquiv, LinearEquiv.trans_apply]
+
+/-- The isomorphism (2.3) of [Lan26l] for an affine open subset $U$ of $X$ and
+$R = \Gamma(U, \mathcal{O}_X)$: $\Gamma(U, \mathcal{E}xt^q(E, F)) \cong
+\operatorname{Ext}^q_R(E_U, F_U)$. -/
+def sheafExtAffineEquiv [IsLocallyNoetherian X] {U : X.Opens} (hU : IsAffineOpen U) (q : ℤ) :
+    Γ(sheafExtModule E F q, U) ≃ₗ[Γ(X, U)]
+      ((derivedSectionsChart (affineChart hU)).obj E ⟶
+        ((derivedSectionsChart (affineChart hU)).obj F)⟦q⟧) :=
+  (sectionsAffineEquiv hU (sheafExtModule E F q)).trans
+    (globalSectionsDerivedSheafExtLinearEquiv E F hE hF (.of Γ(X, U)) (affineChart hU) q)
+
+theorem sheafExtAffineEquiv_apply [IsLocallyNoetherian X] {U : X.Opens} (hU : IsAffineOpen U)
+    (q : ℤ) (x : Γ(sheafExtModule E F q, U)) :
+    sheafExtAffineEquiv E F hE hF hU q x = globalSectionsDerivedSheafExtLinearEquiv E F hE hF
+      (.of Γ(X, U)) (affineChart hU) q (sectionsAffineEquiv hU (sheafExtModule E F q) x) := by
+  rw [sheafExtAffineEquiv, LinearEquiv.trans_apply]
+
+/-- In `sheafExtGradedModule` a section $v$ of $\mathcal{V}$ over an affine open subset $U$ acts by
+$u \mapsto u[2] \circ (\xi \otimes^{\mathbf{L}} E_U)$ for the class $\xi$ of $v$. -/
+theorem sheafExtAffineEquiv_smul_gen (q : ℤ) {U : X.Opens} (hU : IsAffineOpen U)
+    (v : Γ(hochschildSheaf f, U)) (x : Γ(sheafExtModule E F q, U)) :
+    haveI := LocallyOfFiniteType.isLocallyNoetherian f
+    letI := Scheme.sectionsAlgebra k f U
+    sheafExtAffineEquiv E F hE hF hU (q + 2) ((sheafExtGradedModule f E F hE hF).smul q 2 (op U) x
+        ((symmetricAlgebraGenTwo (hochschildSheaf f)).val.app (op U) v)) =
+      diagonalExtOperator (hochschildSheafAffineEquiv f hU v)
+          ((derivedSectionsChart (affineChart hU)).obj E) ≫
+        (sheafExtAffineEquiv E F hE hF hU q x)⟦(2 : ℤ)⟧' ≫
+          (shiftFunctorAdd' (DerivedCategory (ModuleCat.{u} Γ(X, U))) q 2 (q + 2) rfl).inv.app
+            ((derivedSectionsChart (affineChart hU)).obj F) := by
+  have := LocallyOfFiniteType.isLocallyNoetherian f
+  let := Scheme.sectionsAlgebra k f U
+  rw [sheafExtGradedModule_smul_gen f E F hE hF q hU v x, sheafExtAffineEquiv_apply,
+    sheafExtAffineEquiv_apply, hochschildSheafAffineEquiv_apply, sectionsAffineEquiv_sheafExtSMul]
+  exact equiv_sheafExtChartSMul f (affineChart hU) (affineChart_comp f hU) E F hE hF q _ _
+
+omit [Flat f] in
+/-- The isomorphism (5.1) of [Lan26l, Lemma 5.2] (`lem:global_hoch`) is compatible with restriction
+to a smaller affine open subset. -/
+theorem hochschildSheafAffineEquiv_restrict {U U' : X.Opens} (hU : IsAffineOpen U)
+    (hU' : IsAffineOpen U') (h : U' ≤ U) (v : Γ(hochschildSheaf f, U)) :
+    letI := Scheme.sectionsAlgebra k f U
+    letI := Scheme.sectionsAlgebra k f U'
+    letI := (X.presheaf.map (homOfLE h).op).hom.toAlgebra
+    haveI := Scheme.isScalarTower_sectionsAlgebra k f h
+    (hochschildSheafAffineEquiv f hU v).hom ≫
+        (diagonalSquareMap k Γ(X, U) Γ(X, U'))⟦(2 : ℤ)⟧' =
+      diagonalSquareMap k Γ(X, U) Γ(X, U') ≫
+        (tensorRestrict k Γ(X, U) Γ(X, U')).mapDerivedCategory.map (hochschildSheafAffineEquiv f hU'
+          ((hochschildSheaf f).presheaf.map (homOfLE h).op v)).hom ≫
+        ((tensorRestrict k Γ(X, U) Γ(X, U')).mapDerivedCategory.commShiftIso
+          (2 : ℤ)).hom.app _ := by
+  let := Scheme.sectionsAlgebra k f U
+  let := Scheme.sectionsAlgebra k f U'
+  let := (X.presheaf.map (homOfLE h).op).hom.toAlgebra
+  have := Scheme.isScalarTower_sectionsAlgebra k f h
+  rw [hochschildSheafAffineEquiv_apply, hochschildSheafAffineEquiv_apply,
+    ← sectionsChartRestrict_sectionsAffineEquiv hU hU' h]
+  have key := sectionsHochschildSheafEquiv_restrict f (affineChart hU) (affineChart_comp f hU)
+    (affineChart hU') (affineChart_comp f hU') (specMap_restrictionHom_comp hU hU' h)
+      (sectionsAffineEquiv hU (hochschildSheaf f) v)
+  convert key using 3
+
+/-- The isomorphism (2.3) of [Lan26l] is compatible with restriction to a smaller affine open
+subset: if $\sigma \in \Gamma(U, \mathcal{E}xt^q(E, F))$ corresponds to $u \colon E_U \to F_U[q]$
+and its restriction to $U'$ to $u' \colon E_{U'} \to F_{U'}[q]$, then $u$ and $u'$ commute with the
+restrictions $E_U \to E_{U'}$ and $F_U \to F_{U'}$. -/
+theorem sheafExtAffineEquiv_restrict [IsLocallyNoetherian X] {U U' : X.Opens} (hU : IsAffineOpen U)
+    (hU' : IsAffineOpen U') (h : U' ≤ U) (q : ℤ) (x : Γ(sheafExtModule E F q, U)) :
+    derivedSectionsChartRestrict (affineChart hU) (affineChart hU') (restrictionHom h)
+          (specMap_restrictionHom_comp hU hU' h) E ≫
+        (ModuleCat.restrictScalars.{u, u, u} (restrictionHom h).hom).mapDerivedCategory.map
+          (sheafExtAffineEquiv E F hE hF hU' q
+            ((sheafExtModule E F q).presheaf.map (homOfLE h).op x)) ≫
+        ((ModuleCat.restrictScalars.{u, u, u}
+          (restrictionHom h).hom).mapDerivedCategory.commShiftIso q).hom.app _ =
+      sheafExtAffineEquiv E F hE hF hU q x ≫
+        (derivedSectionsChartRestrict (affineChart hU) (affineChart hU') (restrictionHom h)
+          (specMap_restrictionHom_comp hU hU' h) F)⟦q⟧' := by
+  rw [sheafExtAffineEquiv_apply, sheafExtAffineEquiv_apply,
+    ← sectionsChartRestrict_sectionsAffineEquiv hU hU' h]
+  exact derivedSectionsChartRestrict_comp_map_sheafExt (affineChart hU) (affineChart hU')
+    (restrictionHom h) (specMap_restrictionHom_comp hU hU' h) E F hE hF q
+      (sectionsAffineEquiv hU (sheafExtModule E F q) x)
 
 end FourierMukai.CompleteIntersection

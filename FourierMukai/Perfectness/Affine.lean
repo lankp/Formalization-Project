@@ -1,32 +1,37 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Functors
+import FourierMukai.AlgebraicSpace.PushforwardShift
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.DerivedCategoryOverField
+import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 import FourierMukai.Statements.Notions
 import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
-import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
-import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.AffineArtinian
-import StacksFrontier.AlgebraicGeometry.Spaces.Limits.DescendingFiniteTypeLimitImage
-import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullbackBounded
-import FourierMukai.BaseChange.ComparisonMaps
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
-import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardUpperBound
+import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.HomologyDirectSums
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardQuasicoherentCohomology
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardUpperBound
 import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
-import FourierMukai.BaseChange.BaseChangeIsomorphisms
+import StacksFrontier.AlgebraicGeometry.Spaces.DescendingProperties.Separated
+import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjoint
+import StacksFrontier.AlgebraicGeometry.Spaces.Limits.DescendingFiniteTypeLimitImage
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.AffineArtinian
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullbackBounded
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 
 /-!
 # GL26 Lemmas 3.1 and 3.3 over algebraic spaces
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §3
 (`sec:perfectness`), for a representative `i : Spec k ⟶ X` of a point of a quasi-separated
-algebraic space `X` (`Statements.Representative`):
+algebraic space `X` (`AlgebraicSpace.Representative`):
 
 * **Lemma 3.1** (`lem:23`): `Ri_*E ∈ D^b_qc(X)` for every `E ∈ D^b_qc(Spec k)`
   (`dbqc_push_representative`); in particular `Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`
-  (`dbqc_push_representative_unitD`).
+  (`dbqc_push_representative_structureDerived`).
 * **Lemma 3.3** (`lem:34`): if `E ⊗^L Ri_*𝒪_{Spec k} ∈ D^b_qc(X)` then `Li^*E ∈ D^b_qc(Spec k)`
   (`dbqc_pull_representative_of_dbqc_tensorObj_push`).
 
@@ -37,10 +42,11 @@ algebraic space `X` (`Statements.Representative`):
 (Stacks 08FA, an affine morphism being quasi-compact and separated), preserves upper bounds on
 `D_qc` (Stacks 08D5 (2), 073H:
 `AlgebraicGeometry.Space.isLE_derivedModulePushforward_obj_of_isAffineHom`) and lower bounds
-(`AlgebraicGeometry.Space.isGE_obj_of_isRightDerivedFunctor_modulePushforward`); so `Ri_*` maps a
-quasi-coherent module placed in one degree into `D^b_qc(X)`.  Lemma 3.1 follows, because an object
-of `D^b_qc(Spec k)` is a finite direct sum of shifts of direct sums of copies of `𝒪_{Spec k}`
-(`FourierMukai/ForStacks/AlgebraicGeometry/Spaces/DerivedCategoryOverField.lean`).
+(`AlgebraicGeometry.Space.isGE_obj_of_isRightDerivedFunctor_modulePushforward`); so
+`Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`.  Lemma 3.1 follows, because an object of `D^b_qc(Spec k)` is a finite
+direct sum of shifts of direct sums of copies of `𝒪_{Spec k}`
+(`FourierMukai/ForStacks/AlgebraicGeometry/Spaces/DerivedCategoryOverField.lean`), and `Ri_*`
+commutes with direct sums on `D_qc` (Stacks 08FB).
 
 Lemma 3.3 combines the projection formula `Ri_*Li^*E ≅ E ⊗^L Ri_*𝒪_{Spec k}` (Stacks 08IN,
 `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`) with the fact that `Ri_*` *reflects*
@@ -56,15 +62,16 @@ Lemma 3.2 for an affine morphism); dually for lower bounds.
 * The field `k` of a representative is one whose spectrum lies in the site (AxiomMath's model of
   `|X|`, see `FourierMukai/Statements/Notions.lean`).
 
-## Inputs
+## Implementation notes
 
+The proofs use AxiomMath's
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`,
 `AlgebraicGeometry.Space.isZero_of_isZero_derivedModulePushforward_of_isAffineHom`,
 `AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule`, and
 `AlgebraicGeometry.Space.isLE_derivedModulePushforward_obj_of_isAffineHom`,
-`AlgebraicGeometry.Space.isGE_obj_of_isRightDerivedFunctor_modulePushforward` (AxiomMath).
+`AlgebraicGeometry.Space.isGE_obj_of_isRightDerivedFunctor_modulePushforward`.
 -/
 
 noncomputable section
@@ -72,9 +79,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Perfectness
+namespace FourierMukai.Perfectness
 
-open RelativeFM.Spaces.Statements RelativeFM.Spaces.BoxGeneration
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.RelativelyQuasiPerfect
 
 universe u
 
@@ -142,16 +151,6 @@ theorem isQuasiSeparated_of_isAffineHom (f : X ⟶ Y) (hf : Space.IsAffineHom B 
     IsQuasiSeparated B S hS f.hom :=
   isQuasiSeparated_of_isSeparated B S hS (isSeparated_of_isAffineHom B S hS f.hom X.2 Y.2 hf)
 
-/-- `Rf_*` commutes with shifts (Mathlib's instance for a total right derived functor, as in
-`FourierMukai/WeakApproximability/AlgebraicSpace/Recollement.lean`). -/
-instance push_commShift' (f : X ⟶ Y) : (push f).CommShift ℤ :=
-  inferInstanceAs ((smallEtaleDerivedModulePushforward B S hS f).CommShift ℤ)
-
-/-- `Rf_*` is exact: the right adjoint of the exact `Lf^*`, the adjunction being compatible with
-the shifts (AxiomMath's `smallEtaleDerivedModuleAdjunction_commShift`). -/
-instance push_isTriangulated' (f : X ⟶ Y) : (push f).IsTriangulated :=
-  (smallEtaleDerivedModuleAdjunction B S hS f).isTriangulated_rightAdjoint
-
 /-- `Rf_*` maps `D_qc(X)` into `D_qc(Y)` for `f` affine (Stacks 08FA). -/
 theorem dqc_push_of_isAffineHom (f : X ⟶ Y)
     (hf : Space.IsAffineHom B S hS f.hom) {E : D B S hS X} (hE : Dqc X E) :
@@ -184,21 +183,14 @@ theorem isGE_push (f : X ⟶ Y) (E : D B S hS X) (a : ℤ)
   exact fun q hq => (h q hq).of_iso ((DerivedCategory.homologyFunctor _ q).mapIso
     ((smallEtaleDerivedModulePushforwardIso B S hS f).app E))
 
-/-- For `f` affine and `M` a quasi-coherent module, `Rf_*(M[-n])` lies in `D^b_qc(Y)`: it has
-cohomology in degree `n` only, that is `R^jf_*M = 0` for `j ≠ 0`. -/
-theorem dbqc_push_singleFunctor_obj_of_isAffineHom (f : X ⟶ Y)
-    (hf : Space.IsAffineHom B S hS f.hom) {M : Space.Modules.{u, u} B S hS X.1 X.2}
-    (hM : qcoh X M) (n : ℤ) :
-    Dbqc Y ((push f).obj ((DerivedCategory.singleFunctor _ n).obj M)) := by
-  have hq : Dqc X ((DerivedCategory.singleFunctor _ n).obj M) :=
-    DerivedCategoryB.derivedCategoryB_singleFunctor_obj _ (isWeakSerre_isQuasicoherentOnSite X) n
-      hM
-  have hge : ((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).obj M).IsGE
-      n := inferInstance
-  have hle : ((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).obj M).IsLE
-      n := inferInstance
-  exact (dbqc_iff _).2 ⟨⟨n, n, isGE_push f _ n hge, isLE_push_of_isAffineHom f hf hq n hle⟩,
-    dqc_push_of_isAffineHom f hf hq⟩
+/-- **`Rf_*𝒪_X ∈ D^b_qc(Y)` for `f` affine**: `R^jf_*𝒪_X = 0` for `j ≠ 0`. -/
+theorem dbqc_push_structureDerived_of_isAffineHom (f : X ⟶ Y)
+    (hf : Space.IsAffineHom B S hS f.hom) :
+    Dbqc Y ((push f).obj (structureDerived X)) := by
+  have hq : Dqc X (structureDerived X) :=
+    Space.qcohDerived_singleFunctor_structureModule (X := X.1) (hX := X.2)
+  exact (dbqc_iff _).2 ⟨⟨0, 0, isGE_push f _ 0 inferInstance,
+    isLE_push_of_isAffineHom f hf hq 0 inferInstance⟩, dqc_push_of_isAffineHom f hf hq⟩
 
 /-- `A ∈ D^{≤ b}` gives `A[1] ∈ D^{≤ b}`. -/
 theorem isLE_shift_one {Z : AlgebraicSpaces B S hS} (A : D B S hS Z) (b : ℤ) (h : A.IsLE b) :
@@ -281,6 +273,82 @@ theorem dbqc_of_dbqc_push (f : X ⟶ Y)
 
 end Affine
 
+/-! ### Direct sums of copies of an object -/
+
+section DirectSums
+
+variable {X Y : AlgebraicSpaces B S hS}
+
+attribute [local instance 20000] isGrothendieckAbelian_modules_ringUniverse
+attribute [local instance] Stacks.SmallDerivedCategory.hasColimitsOfShape_discrete_derivedCategory
+
+/-- If `Hⁿ(E) = 0`, then `Hⁿ` vanishes on every direct sum of copies of `E`. -/
+theorem isZero_homology_sigma {E : D B S hS X} {n : ℤ}
+    (h : IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).obj E))
+    (I : Type u) :
+    IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n).obj
+      (∐ fun _ : I ↦ E)) := by
+  have hF : PreservesColimitsOfShape (Discrete I)
+      (DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n) :=
+    Stacks.Duality.preservesColimitsOfShape_derivedHomologyFunctor _ n
+  obtain ⟨hc⟩ := hF.preservesColimit.preserves (coproductIsCoproduct fun _ : I ↦ E)
+  exact (IsZero.iff_id_eq_zero _).2 (hc.hom_ext fun _ ↦ h.eq_of_src _ _)
+
+/-- `D^b_qc(X)` contains the direct sums of copies of each of its objects: cohomology commutes
+with direct sums, and direct sums of quasi-coherent modules are quasi-coherent. -/
+theorem dbqc_sigma {E : D B S hS X} (hE : Dbqc X E) (I : Type u) : Dbqc X (∐ fun _ : I ↦ E) := by
+  have := isClosedUnderColimitsOfShape_qcohDerived B S hS X I
+  obtain ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, hq⟩ := hE
+  exact ⟨⟨⟨a, fun n hn ↦ isZero_homology_sigma (ha n hn) I⟩,
+    ⟨b, fun n hn ↦ isZero_homology_sigma (hb n hn) I⟩⟩,
+    (QcohDerived B S hS X).prop_colimit (Discrete.functor fun _ : I ↦ E) fun _ ↦ hq⟩
+
+/-- `Rf_*` maps a direct sum of copies of `E ∈ D_qc(X)` into `D^b_qc(Y)` if it does so with `E`,
+for `f` affine: `Rf_*` commutes with direct sums on `D_qc(X)` (Stacks 08FB). -/
+theorem dbqc_push_sigma (f : X ⟶ Y) (hf : Space.IsAffineHom B S hS f.hom) {E : D B S hS X}
+    (hE : Dqc X E) (h : Dbqc Y ((push f).obj E)) (I : Type u) :
+    Dbqc Y ((push f).obj (∐ fun _ : I ↦ E)) := by
+  have : PreservesColimit (Discrete.functor fun _ : I ↦ E) (push f) :=
+    preservesColimit_derivedModulePushforward B S hS f
+      (isQuasiCompact_of_isAffineHom f hf) (isQuasiSeparated_of_isAffineHom f hf)
+      (fun _ : I ↦ E) fun _ ↦ hE
+  exact dbqc_of_iso (PreservesCoproduct.iso (push f) fun _ : I ↦ E).symm (dbqc_sigma h I)
+
+/-- A direct sum of modules placed in degree `n` is the direct sum of the modules placed in degree
+`n`. -/
+theorem preservesCoproducts_singleFunctor (X : AlgebraicSpaces B S hS) (I : Type u) (n : ℤ) :
+    PreservesColimitsOfShape (Discrete I)
+      (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n) := by
+  have := Stacks.SmallDerivedCategory.derivedCategoryQ_preservesCoproducts
+    (Space.Modules.{u, u} B S hS X.1 X.2) I
+  have : PreservesColimitsOfShape (Discrete I)
+      (CochainComplex.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) n) :=
+    inferInstanceAs (PreservesColimitsOfShape (Discrete I)
+      (HomologicalComplex.single _ (ComplexShape.up ℤ) n))
+  exact preservesColimitsOfShape_of_natIso
+    (DerivedCategory.singleFunctorIsoCompQ (Space.Modules.{u, u} B S hS X.1 X.2) n).symm
+
+/-- `Rf_*(𝒪_X^{(I)}[-n]) ∈ D^b_qc(Y)` for `f` affine: `𝒪_X^{(I)}[-n]` is a shift of a direct sum of
+copies of `𝒪_X`, and `Rf_*𝒪_X ∈ D^b_qc(Y)`. -/
+theorem dbqc_push_single_sigma_structureModule (f : X ⟶ Y)
+    (hf : Space.IsAffineHom B S hS f.hom) (I : Type u) (n : ℤ) :
+    Dbqc Y ((push f).obj ((DerivedCategory.singleFunctor _ n).obj
+      (∐ fun _ : I ↦ structureModule X))) := by
+  have := preservesCoproducts_singleFunctor X I 0
+  have : (Dbqc Y).IsTriangulated :=
+    DerivedCategoryB.derivedCategoryBBounded_isTriangulated _ (isWeakSerre_isQuasicoherentOnSite Y)
+  let e : (DerivedCategory.singleFunctor _ n).obj (∐ fun _ : I ↦ structureModule X) ≅
+      (∐ fun _ : I ↦ structureDerived X)⟦-n⟧ :=
+    ((DerivedCategory.singleFunctors _).shiftIso (-n) n 0 (by lia)).symm.app _ ≪≫
+      (shiftFunctor _ (-n)).mapIso
+        (PreservesCoproduct.iso (DerivedCategory.singleFunctor _ 0) fun _ : I ↦ structureModule X)
+  exact dbqc_of_iso ((push f).mapIso e ≪≫ ((push f).commShiftIso (-n)).app _).symm
+    ((Dbqc Y).le_shift (-n) _ (dbqc_push_sigma f hf
+      (Space.qcohDerived_singleFunctor_structureModule (X := X.1) (hX := X.2))
+      (dbqc_push_structureDerived_of_isAffineHom f hf) I))
+
+end DirectSums
+
 /-! ### Representatives of points are affine -/
 
 section Representatives
@@ -308,12 +376,16 @@ variable {X : AlgebraicSpaces B S hS}
 `i : Spec k ⟶ X` a representative of a point of `X`.  Then `Ri_*E ∈ D^b_qc(X)` for every
 `E ∈ D^b_qc(Spec k)`.
 
-The morphism `i` is affine (Stacks 09TF), so `R^ji_*` of a quasi-coherent module vanishes for
-`j ≠ 0`.  Every `E ∈ D^b_qc(Spec k)` is a finite direct sum of shifts of direct sums of copies of
-`𝒪_{Spec k}`
+The morphism `i` is affine (Stacks 09TF), so `R^ji_*𝒪_{Spec k} = 0` for `j ≠ 0` and
+`Ri_*𝒪_{Spec k} ∈ D^b_qc(X)` (`dbqc_push_structureDerived_of_isAffineHom`).  Every
+`E ∈ D^b_qc(Spec k)` is a finite direct sum of shifts of direct sums of copies of `𝒪_{Spec k}`
 (`AlgebraicGeometry.Space.exists_iso_biproduct_single_sigma_structureModule_of_isField`), `Ri_*`
-maps each summand into `D^b_qc(X)`, and `D^b_qc(X)` is closed under finite direct sums
-(`prop_obj_of_forall_prop_obj_single_sigma_structureModule_of_isField`). -/
+maps each summand into `D^b_qc(X)` (`dbqc_push_single_sigma_structureModule`), and `D^b_qc(X)` is
+closed under finite direct sums.
+
+Source statement: Let $X$ be a quasi-separated algebraic space. Then $\mathbf{R}i_\ast E\in
+D^b_{\operatorname{qc}}(X)$ for all $E\in D^b_{\operatorname{qc}}(\operatorname{Spec}(k))$ where
+$i\colon \operatorname{Spec}(k) \to X$ represents some $p\in |X|$. -/
 @[paper GL26 "lem:23"]
 theorem dbqc_push_representative (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X)
@@ -327,26 +399,26 @@ theorem dbqc_push_representative (hZ : B.Contains (⊤_ Scheme.{u}))
   have : (Dbqc X).IsTriangulated :=
     DerivedCategoryB.derivedCategoryBBounded_isTriangulated _ (isWeakSerre_isQuasicoherentOnSite X)
   have : (Dbqc X).IsClosedUnderIsomorphisms := ⟨dbqc_of_iso⟩
-  have := push_isTriangulated' x.hom
+  have := push_isTriangulated x.hom
   have hadd : (push x.hom).Additive := Functor.IsTriangulated.instAdditive _
   exact prop_obj_of_forall_prop_obj_single_sigma_structureModule_of_isField
     (x.siteObject B S hS X.1) hk (Dbqc X) (push x.hom) hadd
-    (fun I n ↦ dbqc_push_singleFunctor_obj_of_isAffineHom x.hom
-      (isAffineHom_representative hZ hXqs x) (isQuasicoherentOnSite_sigma_structureModule _ I) n)
+    (fun I n ↦ dbqc_push_single_sigma_structureModule x.hom (isAffineHom_representative hZ hXqs x)
+      I n)
     E hq a b ha hb
 
 /-- `𝒪_X[0] ∈ D^b_qc(X)` (Stacks 03DL(6) for `𝒪_X`,
 `AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule`). -/
-theorem dbqc_unitD (Y : AlgebraicSpaces B S hS) : Dbqc Y (unitD Y) :=
+theorem dbqc_structureDerived (Y : AlgebraicSpaces B S hS) : Dbqc Y (structureDerived Y) :=
   (dbqc_iff _).2 ⟨⟨0, 0, inferInstance, inferInstance⟩,
     Space.qcohDerived_singleFunctor_structureModule (X := Y.1) (hX := Y.2)⟩
 
 /-- **Lemma 3.1** (`lem:23`) for `E = 𝒪_{Spec k}`, the case GL26 uses afterwards:
 `Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`. -/
-theorem dbqc_push_representative_unitD (hZ : B.Contains (⊤_ Scheme.{u}))
+theorem dbqc_push_representative_structureDerived (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X) :
-    Dbqc X ((push x.hom).obj (unitD x.space)) :=
-  dbqc_push_representative hZ hXqs x (dbqc_unitD x.space)
+    Dbqc X ((push x.hom).obj (structureDerived x.space)) :=
+  dbqc_push_structureDerived_of_isAffineHom x.hom (isAffineHom_representative hZ hXqs x)
 
 end Lemma31
 
@@ -363,15 +435,16 @@ def projectionIso
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X) (E : D B S hS X)
     (hE : Dqc X E) :
-    tensorObj E ((push x.hom).obj (unitD x.space)) ≅ (push x.hom).obj ((pull x.hom).obj E) :=
+    tensorObj E ((push x.hom).obj (structureDerived x.space)) ≅
+      (push x.hom).obj ((pull x.hom).obj E) :=
   have hi := isAffineHom_representative hZ hXqs x
-  haveI := Spaces.BaseChange.isIso_projectionFormulaMap x.hom
+  haveI := isIso_smallEtaleProjectionFormulaMap B S hS x.hom
     (isQuasiCompact_of_isAffineHom x.hom hi)
-    (isQuasiSeparated_of_isAffineHom x.hom hi) (unitD x.space)
+    (isQuasiSeparated_of_isAffineHom x.hom hi) (structureDerived x.space)
       (Space.qcohDerived_singleFunctor_structureModule (X := x.space.1)
       (hX := x.space.2)) E hE
   ((tensorBraiding X).app E).app _ ≪≫
-    asIso (BaseChange.projectionFormulaMap x.hom (unitD x.space) E) ≪≫
+    asIso (smallEtaleProjectionFormulaMap B S hS x.hom (structureDerived x.space) E) ≪≫
     (push x.hom).mapIso (leftUnitIso _)
 
 /-- **Lemma 3.3** (`lem:34`): let `X` be a quasi-separated algebraic space and
@@ -380,11 +453,18 @@ def projectionIso
 
 The proof is GL26's: the
 projection formula gives `Ri_*Li^*E ∈ D^b_qc(X)`, and `Ri_*` reflects boundedness on `D_qc` since
-`i` is affine. -/
+`i` is affine.
+
+Source statement: Let $X$ be a quasi-separated algebraic space. Suppose $i\colon
+\operatorname{Spec}(k) \to X$ represents some $p\in |X|$. If $E\in D_{\operatorname{qc}}(X)$
+satisfies $E\otimes^{\mathbf{L}} \mathbf{R} i_\ast \mathcal{O}_{\operatorname{Spec}(k)} \in
+D^b_{\operatorname{qc}}(X)$, then $\mathbf{L}i^\ast E\in
+D^b_{\operatorname{qc}}(\operatorname{Spec}(k))$. -/
+@[paper GL26 "lem:34"]
 theorem dbqc_pull_representative_of_dbqc_tensorObj_push
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : Representative X) {E : D B S hS X}
-    (hE : Dqc X E) (h : Dbqc X (tensorObj E ((push x.hom).obj (unitD x.space)))) :
+    (hE : Dqc X E) (h : Dbqc X (tensorObj E ((push x.hom).obj (structureDerived x.space)))) :
     Dbqc x.space ((pull x.hom).obj E) :=
   dbqc_of_dbqc_push x.hom (isAffineHom_representative hZ hXqs x)
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E hE)
@@ -392,4 +472,4 @@ theorem dbqc_pull_representative_of_dbqc_tensorObj_push
 
 end Lemma33
 
-end RelativeFM.Spaces.Perfectness
+end FourierMukai.Perfectness

@@ -27,7 +27,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.IntegralTransform
+
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -91,6 +93,6 @@ def spanTransformIsoTransformOverSymm {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f
       spanTransform (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) K :=
   eqToIso (by
     rw [transformOver, pullbackSymmetry_hom_comp_fst f₂ f₁, pullbackSymmetry_hom_comp_snd f₂ f₁]) ≪≫
-    spanTransformPullIso _ _ _ K
+    spanTransformPullIso (pullbackSymmetry f₂ f₁).hom (pullback.snd f₁ f₂) (pullback.fst f₁ f₂) K
 
-end RelativeFM.Spaces
+end FourierMukai.IntegralTransform

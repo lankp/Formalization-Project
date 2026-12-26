@@ -7,6 +7,7 @@ import StacksFrontier.AlgebraicGeometry.DerivedGlobalSectionsLinear
 import StacksFrontier.AlgebraicGeometry.DerivedQCoh.AffineDerivedEquivalenceStandard
 import StacksFrontier.AlgebraicGeometry.DerivedTildeEquivalence.Basic
 import StacksFrontier.AlgebraicGeometry.Duality.DerivedTilde.SchemeCoherentDerivedHom
+import StacksFrontier.AlgebraicGeometry.Perfect.RelativeDescentAffineCase
 
 /-!
 # Derived global sections and derived sheafification on an affine scheme
@@ -120,15 +121,6 @@ theorem isPseudoCoherent_of_derivedCategoryBBounded_finite [IsNoetherianRing R]
   ((StacksDraft.PseudoCoherence.pseudoCoherent_iff_boundedAbove_finite_homology
     K 0 (R : Type u)).2.1).2 ⟨hK.1.2, hK.2⟩
 
-/-- If the cohomology sheaves of an object $F$ of $D(\mathcal{O}_X)$ are quasi-coherent, so are
-those of its translates. -/
-theorem isQuasicoherent_homology_shift {X : Scheme.{u}} {F : DerivedCategory X.Modules}
-    (hF : ∀ n : ℤ, ((DerivedCategory.homologyFunctor X.Modules n).obj F).IsQuasicoherent)
-    (m n : ℤ) :
-    ((DerivedCategory.homologyFunctor X.Modules n).obj (F⟦m⟧)).IsQuasicoherent :=
-  (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
-    (((DerivedCategory.homologyFunctor X.Modules 0).shiftIso m n (m + n) rfl).app F).symm (hF _)
-
 variable (R)
 
 /-- The two isomorphisms of [Stacks, Tag 06Z0] are compatible: derived global sections carry
@@ -183,7 +175,7 @@ def derivedGlobalSectionsHomShiftLinearEquiv (E F : DerivedCategory (Spec R).Mod
       (HomotopyCategory.quasiIso (Spec R).Modules (ComplexShape.up ℤ))
   (LinearEquiv.ofBijective ((derivedGlobalSectionsOver (𝟙 (Spec R))).mapLinearMap R)
     (bijective_derivedGlobalSectionsOver_map R E (F⟦n⟧) hE
-      (isQuasicoherent_homology_shift hF n))).trans
+      (isQuasicoherent_homology_shift F hF n))).trans
     (Linear.homCongr R (Iso.refl _)
       (((derivedGlobalSectionsOver (𝟙 (Spec R))).commShiftIso n).app F))
 

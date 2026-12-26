@@ -32,14 +32,15 @@ after every field extension ([GL26b, §5]).
 
 ## Main results
 
-* `RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd`: smoothness is stable under base change.
-* `RelativeFM.Spaces.Smooth.isRegularSpace_of_isSmoothHom`: a space smooth over a field is regular.
-* `RelativeFM.Spaces.Smooth.isSmoothHom_of_forall_representative`: **Lemma 5.1**
+* `FourierMukai.AlgebraicSpace.isSmoothHom_pullback_snd`: smoothness is stable under base change.
+* `FourierMukai.AlgebraicSpace.isRegularSpace_of_isSmoothHom`: a space smooth over a field is
+  regular.
+* `FourierMukai.AlgebraicSpace.isSmoothHom_of_forall_representative`: **Lemma 5.1**
   (`lem:smooth_if_all_representatives`).
-* `RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd_of_forall_exists_represents`: **Lemma 5.2**
+* `FourierMukai.AlgebraicSpace.isSmoothHom_pullback_snd_of_forall_exists_represents`: **Lemma 5.2**
   (`lem:smooth_if_some_representatives`).
-* `RelativeFM.Spaces.Smooth.isSmoothHom_tfae`: **Lemma 5.3** (`lem:smooth_characterize`).
-* `RelativeFM.Spaces.Smooth.isSmoothHom_iff_forall_isRegularSpace_pullback`: **Lemma 5.4**
+* `FourierMukai.AlgebraicSpace.isSmoothHom_tfae`: **Lemma 5.3** (`lem:smooth_characterize`).
+* `FourierMukai.AlgebraicSpace.isSmoothHom_iff_forall_isRegularSpace_pullback`: **Lemma 5.4**
   (`lem:regular_iff_for_all_field_extensions`).
 
 ## Implementation notes
@@ -54,7 +55,7 @@ presentation `V ⟶ Y ×_X U`, the fibres of `V ⟶ U` over the residue fields o
 the site, `AlgebraicGeometry.BigFppfSite.contains_spec_residueField`), Stacks 01V8
 (`AlgebraicGeometry.Smooth.of_smooth_fiberToSpecResidueField`) and Stacks 03ZF
 (`AlgebraicGeometry.Space.isSmooth_tfae`).  Lemma 5.2: a common field `ℓ` of two representatives
-(Stacks 03BT, `RelativeFM.Spaces.Points.exists_common_representative`), an étale presentation
+(Stacks 03BT, `FourierMukai.AlgebraicSpace.exists_common_representative`), an étale presentation
 `U ⟶ Y`, the schemes `U ×_X Spec k'` and `U ×_X Spec ℓ` (the diagonal of `X` is representable),
 Stacks 02V4 (`AlgebraicGeometry.Scheme.Hom.smoothLocus_eq_preimage_of_isPullback`) for the flat
 surjective morphism `Spec ℓ ⟶ Spec k'`, and Stacks 03ZF.  Smoothness is stable under base change
@@ -77,9 +78,8 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 
 universe u
 
-namespace RelativeFM.Spaces.Smooth
+namespace FourierMukai.AlgebraicSpace
 
-open RelativeFM.Spaces.Statements RelativeFM.Spaces.Points
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -443,6 +443,34 @@ theorem isRegular_pullback_of_isRegularSpace_pullback {U V W : BigFppfOver B S h
       (pullback f t).2).mp h _ c hc
   exact isRegular_of_iso (PreservesPullback.iso (BigFppfOver.toScheme B S hS) φ κ).symm hV
 
+/-- Let `f : X ⟶ Spec k` be a morphism of algebraic spaces and `a : U ⟶ X` an étale presentation,
+with `φ : U ⟶ Spec k` the morphism under `a ≫ f`, locally of finite presentation.  If
+`U ×_k Spec k'` is regular for every finite purely inseparable extension `k'/k`, then `f` is smooth:
+`φ` is geometrically regular (Stacks 038V), hence smooth (Stacks 038X), and smoothness is tested on
+an étale presentation (Stacks 03ZF). -/
+theorem isSmoothHom_of_forall_isRegular_pullback {X : AlgebraicSpaces B S hS}
+    (f : X ⟶ fieldSpace hS hk σ) {U : BigFppfOver B S hS} (a : yoneda.obj U ⟶ X.1)
+    (hsurj : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf a)
+    (het : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+      (BigFppfOver.toScheme B S hS)).presheaf a)
+    (φs : (BigFppfOver.toScheme B S hS).obj U ⟶ Spec (.of k)) [LocallyOfFinitePresentation φs]
+    (φ : U ⟶ fieldObject hS hk σ) (hφs : (BigFppfOver.toScheme B S hS).map φ = φs)
+    (hφ : a ≫ f.hom = yoneda.map φ)
+    (h : ∀ (k' : Type u) [Field k'] [Algebra k k'] [Module.Finite k k'] [IsPurelyInseparable k k'],
+      IsRegular (pullback φs (Spec.map (CommRingCat.ofHom (algebraMap k k'))))) :
+    IsSmoothHom f := by
+  have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U) :=
+    LocallyOfFiniteType.isLocallyNoetherian φs
+  have hsm : Smooth φs :=
+    smooth_of_isGeometricallyRegular k φs (((geometricallyRegular_tfae k _ φs).out 1 3).mpr h)
+  have hcomp : IsSmooth B S hS (a ≫ f.hom) := by
+    rw [hφ]
+    exact holdsOnEveryEtaleChart_yoneda_map B S hS Smooth.isEtaleLocalOnSourceAndTarget φ
+      (hφs ▸ hsm)
+  have h₁₆ := (isSmooth_tfae B S hS X.2 (fieldSpace hS hk σ).2 f.hom).out 1 6
+  exact h₁₆.mpr ⟨U, a, hsurj, het, hcomp⟩
+
 /-- A morphism `f : X ⟶ Spec k` of algebraic spaces, locally of finite presentation, all of whose
 base changes `X ×_k Spec k'` along field extensions `k'/k` are regular, is smooth. -/
 theorem isSmoothHom_of_forall_isRegularSpace_pullback {X : AlgebraicSpaces B S hS}
@@ -472,13 +500,34 @@ theorem isSmoothHom_of_forall_isRegularSpace_pullback {X : AlgebraicSpaces B S h
         (IsLocallyNoetherian (pullback φs (Spec.map (CommRingCat.ofHom (algebraMap k k')))))
     exact isRegular_pullback_of_isRegularSpace_pullback f κ a het φ (yoneda.map_preimage _).symm
       (h k' hk' _ _)
-  have hsm : Smooth φs :=
-    smooth_of_isGeometricallyRegular k φs (((geometricallyRegular_tfae k _ φs).out 1 3).mpr hreg)
-  have hcomp : IsSmooth B S hS (a ≫ f.hom) := by
-    rw [← yoneda.map_preimage (a ≫ f.hom)]
-    exact holdsOnEveryEtaleChart_yoneda_map B S hS Smooth.isEtaleLocalOnSourceAndTarget φ hsm
-  have h₁₆ := (isSmooth_tfae B S hS X.2 (fieldSpace hS hk σ).2 f.hom).out 1 6
-  exact h₁₆.mpr ⟨U, a, hsurj, het, hcomp⟩
+  exact isSmoothHom_of_forall_isRegular_pullback f a hsurj het φs φ rfl (yoneda.map_preimage _).symm
+    hreg
+
+/-- An algebraic space `X` locally of finite presentation over the spectrum of a perfect field is
+smooth over it if it is regular: a perfect field has no nontrivial finite purely inseparable
+extension (Stacks 038V, 038X and 03ZF). -/
+theorem isSmoothHom_of_isRegularSpace [PerfectField k] {X : AlgebraicSpaces B S hS}
+    (f : X ⟶ fieldSpace hS hk σ) (hfp : IsLocallyOfFinitePresentationHom f)
+    (hreg : IsRegularSpace X) : IsSmoothHom f := by
+  obtain ⟨U, a, hsurj, het⟩ := X.2.exists_atlas
+  let φ : U ⟶ fieldObject hS hk σ := yoneda.preimage (a ≫ f.hom)
+  let φs : (BigFppfOver.toScheme B S hS).obj U ⟶ Spec (.of k) :=
+    (BigFppfOver.toScheme B S hS).map φ
+  have : LocallyOfFinitePresentation φs :=
+    hfp U _ a (𝟙 _) _ het (etale_presheaf_id_yoneda B S hS _) (by rw [yoneda.map_preimage]; simp)
+  have hU : IsRegular ((BigFppfOver.toScheme B S hS).obj U) :=
+    (exists_atlas_iff_forall_etale B S hS X.1 (fun T : Scheme.{u} ↦ IsRegular T) X.2).mp hreg _ a
+      het
+  have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U) :=
+    LocallyOfFiniteType.isLocallyNoetherian φs
+  refine isSmoothHom_of_forall_isRegular_pullback f a hsurj het φs φ rfl
+    (yoneda.map_preimage _).symm fun k' _ _ _ _ ↦ ?_
+  have : IsIso (CommRingCat.ofHom (algebraMap k k')) :=
+    (ConcreteCategory.isIso_iff_bijective _).2
+      (IsPurelyInseparable.bijective_algebraMap_of_isSeparable k k')
+  have : IsLocallyNoetherian (pullback φs (Spec.map (CommRingCat.ofHom (algebraMap k k')))) :=
+    LocallyOfFiniteType.isLocallyNoetherian (pullback.fst φs _)
+  exact isRegular_of_iso (asIso (pullback.fst φs _)) hU
 
 /-- **Lemma 5.4** (`lem:regular_iff_for_all_field_extensions`).  A morphism `f : X ⟶ Spec k` of
 algebraic spaces, locally of finite presentation, is smooth if and only if `X ×_k Spec k'` is
@@ -525,4 +574,4 @@ theorem isRegularSpace_fieldSpace {k : Type u} [Field k] (hk : B.Contains (Spec 
     (σ : Spec (.of k) ⟶ S) : IsRegularSpace (fieldSpace hS hk σ) :=
   isRegularSpace_of_isSmoothHom (𝟙 _) (isSmoothHom_id _)
 
-end RelativeFM.Spaces.Smooth
+end FourierMukai.AlgebraicSpace

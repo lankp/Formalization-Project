@@ -1,18 +1,25 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Cube
+import FourierMukai.AlgebraicSpace.Functors
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+import FourierMukai.BaseChange.Cube
+import FourierMukai.BaseChange.ProjectionFormula
+import FourierMukai.ForMathlib.Algebra.Homology.DerivedCategory.SingleHomology
+import FourierMukai.IntegralTransform.Kernels.Defs
 import FourierMukai.Statements.Notions
 import Mathlib.Algebra.Homology.DerivedCategory.TStructure
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentStructureSheaf
-import StacksFrontier.AlgebraicGeometry.Stacks.QuasiSeparatedDiagonal
-import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
-import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedCriteria
-import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionQC
 import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.FlatLocalAtSource
-import FourierMukai.BaseChange.BaseChangeIsomorphisms
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionQC
+import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedCriteria
+import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentStructureSheaf
+import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
+import StacksFrontier.AlgebraicGeometry.Stacks.QuasiSeparatedDiagonal
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.UnitLawNaturality
 
 /-!
 # Kernels over algebraic spaces: the common ingredients of GL26 Lemmas 2.25 and 2.26
@@ -23,35 +30,28 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 `FourierMukai/IntegralTransform/Kernels/Convolution.lean`) use:
 
 * **the structure sheaf** `𝒪_X ∈ D(𝒪_X)` in degree zero (`structureObj`), its quasi-coherence
-  (`Dqc_structureObj`), and the left unit law `𝒪_X ⊗^L - ≅ -` (`tensorLeftUnitor`, AxiomMath's
-  `DerivedTensorProduct.leftUnitor`, the unit of the monoidal structure of Stacks 0FPT re-seated on
-  `⊗^L`);
+  (`Dqc_structureObj`), and the left unit law `𝒪_X ⊗^L - ≅ -` (`tensorLeftUnitor`: the symmetry
+  of `⊗^L` followed by AxiomMath's right unit law `DerivedTensorProduct.unitNatIso`);
 * **the projection map natural in the pulled-back variable** (`projNatRight`): for fixed
   `E ∈ D(X)`, the maps `Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` of Stacks 08IN (AxiomMath's
-  `smallEtaleProjectionFormulaMap`, written by its body `projectionFormulaMap`) form a natural
-  transformation in `K` (`projectionFormulaMap_naturality_right`);
+  `smallEtaleProjectionFormulaMap`) form a natural
+  transformation in `K` (`smallEtaleProjectionFormulaMap_naturality_right`);
 * **permanence of morphism properties**: a proper morphism is quasi-compact and quasi-separated,
   and flatness, quasi-compactness and quasi-separatedness are stable under base change in
   `AlgebraicSpaces B S hS` (`isQuasiCompact_of_isProper`, `isQuasiSeparated_of_isProper`,
-  `isFlat_of_isPullback'`, `isQuasiCompact_of_isPullback'`, `isQuasiSeparated_of_isPullback'`);
+  `isFlatHom_of_isPullback`, `isQuasiCompact_hom_of_isPullback`,
+  `isQuasiSeparated_hom_of_isPullback`);
 * **the triple fibre product** `Y₁ ×_S Y₂ ×_S Y₃`, modelled as `(Y₁ ×_S Y₂) ×_{Y₂} (Y₂ ×_S Y₃)`,
   and the cartesian square exhibiting its projection to `Y₁ ×_S Y₃` as a base change of
   `Y₂ ⟶ S` (`isPullback_triple`).
 
-## What is used from AxiomMath
+## Implementation notes
 
-No tagged input.  Every AxiomMath theorem used here is in modules that the `FourierMukaiSpaces`
-library imports (`scripts/axiommath/spaces-imports.txt`): `isQuasiCompact_of_isClosedImmersion'`
-(Stacks 04CG, `Spaces/ClosedImmersionQC.lean`), `IsQuasiCompact.of_isPullback`
-(`Spaces/SeparatedTfae.lean`), `isQuasiSeparated_of_isPullback` (Stacks 03HF,
-`Spaces/QuasiSeparatedCriteria.lean`), `isFlat_isStableUnderBaseChange` (Stacks 03MO,
-`Descent/EtaleLocal/FlatLocalAtSource.lean`), `isQuasiSeparated_of_mono`
-(`Stacks/QuasiSeparatedDiagonal.lean`), `SheafOfModules.isQuasicoherentOnSite_unit` (Stacks 03DL(6)
-for the structure sheaf, `Spaces/QuasicoherentStructureSheaf.lean`),
-`AlgebraicSpaces.isPullback_hom` (Stacks 02X2), `DerivedTensorProduct.leftUnitor` (Stacks 0FPT) and
-the bodies of 08IN of `FourierMukai/BaseChange/ComparisonMaps.lean`.  The modules of the first four
-were already in the import closure of `FourierMukaiSpaces`; the last two lists add three modules to
-it.
+The proofs use AxiomMath's `isQuasiCompact_of_isClosedImmersion'` (Stacks 04CG),
+`IsQuasiCompact.of_isPullback`, `isQuasiSeparated_of_isPullback` (Stacks 03HF),
+`isFlat_isStableUnderBaseChange` (Stacks 03MO), `isQuasiSeparated_of_mono`,
+`SheafOfModules.isQuasicoherentOnSite_unit` (Stacks 03DL (6) for the structure sheaf),
+`AlgebraicSpaces.isPullback_hom` (Stacks 02X2) and `DerivedTensorProduct.leftUnitor` (Stacks 0FPT).
 -/
 
 noncomputable section
@@ -59,9 +59,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open scoped CategoryTheory.Prod
 
-namespace RelativeFM.Spaces.Kernels
+namespace FourierMukai.IntegralTransform
 
-open RelativeFM.Spaces RelativeFM.Spaces.BaseChange RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.BaseChange
 
 universe u
 
@@ -76,26 +78,23 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Structure
 
-/-- In `D(C)`, the homology in a nonzero degree of an object placed in degree zero vanishes. -/
-theorem isZero_homology_singleFunctor_obj {C : Type*} [Category* C] [Abelian C]
-    [HasDerivedCategory C] (M : C) {i : ℤ} (hi : i ≠ 0) :
-    IsZero ((DerivedCategory.homologyFunctor C i).obj
-      ((DerivedCategory.singleFunctor C 0).obj M)) := by
-  rcases lt_or_gt_of_ne hi with hi | hi
-  · exact DerivedCategory.isZero_of_isGE _ 0 i hi
-  · exact DerivedCategory.isZero_of_isLE _ 0 i hi
-
 variable (X : AlgebraicSpaces B S hS)
 
-/-- **`𝒪_X ∈ D(𝒪_X)`**: the structure sheaf of the small étale site of `X`, in degree zero. -/
-abbrev structureObj : D B S hS X :=
-  (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).obj
-  (SheafOfModules.unit _)
+/-- `structureObj X`, the structure sheaf over the small étale site of `X`, is AxiomMath's
+`structureDerived X`, the structure sheaf over the small étale ringed topos. -/
+theorem structureObj_eq_structureDerived : structureObj X = structureDerived X := rfl
 
-/-- **The left unit law of `⊗^L`**: `𝒪_X ⊗^L - ≅ 𝟭`, AxiomMath's `DerivedTensorProduct.leftUnitor`
-for the derived tensor product of the small étale site of `X` (Stacks 0FPT, re-seated on `⊗^L`). -/
+/-- **The right unit law of `⊗^L`**: `- ⊗^L 𝒪_X ≅ 𝟭`, AxiomMath's
+`DerivedTensorProduct.unitNatIso` for the small étale site of `X`. -/
+def tensorRightUnitor : (tensor X).flip.obj (structureObj X) ≅ 𝟭 (D B S hS X) :=
+  (smallEtaleDerivedTensorProduct B S hS X).unitNatIso
+
+/-- **The left unit law of `⊗^L`**: `𝒪_X ⊗^L - ≅ 𝟭`, the symmetry of `⊗^L` followed by the right
+unit law.  AxiomMath also has `DerivedTensorProduct.leftUnitor`, the unit law of the monoidal
+structure of Stacks 0FPT.  The one here is built from `DerivedTensorProduct.unitNatIso` because
+AxiomMath proves the compatibility of that unit law with derived pullback. -/
 def tensorLeftUnitor : (tensor X).obj (structureObj X) ≅ 𝟭 (D B S hS X) :=
-  (smallEtaleDerivedTensorProduct B S hS X).leftUnitor
+  (tensorBraiding X).app (structureObj X) ≪≫ tensorRightUnitor X
 
 /-- **`𝒪_X ∈ D_qc(X)`**: its only nonzero cohomology sheaf is `𝒪_X`, which is quasi-coherent
 (Stacks 03DL(6), AxiomMath's instance `SheafOfModules.isQuasicoherentOnSite_unit`). -/
@@ -107,7 +106,7 @@ theorem Dqc_structureObj : Dqc X (structureObj X) := by
       ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ 0).app _).symm
       (SheafOfModules.isQuasicoherentOnSite_unit _)
   · exact SheafOfModules.IsQuasicoherentOnSite.of_isZero
-      (isZero_homology_singleFunctor_obj _ hi)
+      (DerivedCategory.isZero_homology_singleFunctor_obj _ (Ne.symm hi))
 
 /-- `D_qc(X)` is closed under isomorphisms (as AxiomMath's instance for `QcohDerived`). -/
 theorem Dqc_of_iso {X : AlgebraicSpaces B S hS} {E E' : D B S hS X} (e : E ≅ E')
@@ -140,19 +139,19 @@ variable {P X' Y' Z' : AlgebraicSpaces B S hS} {fst : P ⟶ X'} {snd : P ⟶ Y'}
 /-- Quasi-compactness is stable under base change in `AlgebraicSpaces B S hS`: in a cartesian
 square, `snd` is quasi-compact if `a` is (AxiomMath's `IsQuasiCompact.of_isPullback`, with
 `AlgebraicSpaces.isPullback_hom`, Stacks 02X2). -/
-theorem isQuasiCompact_of_isPullback' (sq : IsPullback fst snd a b)
+theorem isQuasiCompact_hom_of_isPullback (sq : IsPullback fst snd a b)
     (ha : IsQuasiCompact B S hS a.hom) : IsQuasiCompact B S hS snd.hom :=
   IsQuasiCompact.of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq) ha
 
 /-- Quasi-separatedness is stable under base change (Stacks 03HF, AxiomMath's
 `isQuasiSeparated_of_isPullback`). -/
-theorem isQuasiSeparated_of_isPullback' (sq : IsPullback fst snd a b)
+theorem isQuasiSeparated_hom_of_isPullback (sq : IsPullback fst snd a b)
     (ha : IsQuasiSeparated B S hS a.hom) : IsQuasiSeparated B S hS snd.hom :=
   isQuasiSeparated_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq) ha
 
 /-- Flatness is stable under base change (Stacks 03MO, AxiomMath's
 `isFlat_isStableUnderBaseChange`). -/
-theorem isFlat_of_isPullback' (sq : IsPullback fst snd a b) (ha : IsFlatHom a) :
+theorem isFlatHom_of_isPullback (sq : IsPullback fst snd a b) (ha : IsFlatHom a) :
     IsFlatHom snd :=
   (isFlat_isStableUnderBaseChange B S hS).of_isPullback sq ha
 
@@ -170,34 +169,15 @@ lemma uncurry_map_prod_id {C₁ C₂ C₃ : Type*} [Category* C₁] [Category* C
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 
-/-- The projection map `Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` (`projectionFormulaMap`, the body of
-AxiomMath's `smallEtaleProjectionFormulaMap`) is natural in `K`. -/
-theorem projectionFormulaMap_naturality_right (E : D B S hS X) {K K' : D B S hS Y}
-    (k : K ⟶ K') :
-    ((tensor Y).obj ((push f).obj E)).map k ≫ projectionFormulaMap f E K' =
-      projectionFormulaMap f E K ≫ (push f).map (((tensor X).obj E).map ((pull f).map k)) := by
-  simp only [projectionFormulaMap]
-  rw [← Adjunction.homEquiv_naturality_left, ← Adjunction.homEquiv_naturality_right]
-  congr 1
-  have h := ((pullTensor (B := B) (S := S) (hS := hS) f).app ((push f).obj E)).hom.naturality k
-  change (pull f).map (((tensor Y).obj ((push f).obj E)).map k) ≫
-      (smallEtaleDerivedPullbackTensorIso f).hom.app ((push f).obj E, K') =
-    (smallEtaleDerivedPullbackTensorIso f).hom.app ((push f).obj E, K) ≫
-      ((tensor X).obj ((pull f).obj ((push f).obj E))).map ((pull f).map k) at h
-  rw [reassoc_of% h, Category.assoc]
-  congr 1
-  rw [uncurry_map_prod_id, uncurry_map_prod_id]
-  exact ((tensor X).map ((pullPushAdj f).counit.app E)).naturality ((pull f).map k)
-
 /-- **The projection map as a natural transformation in the pulled-back variable**: for fixed
 `E ∈ D(X)`, `K ↦ (Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K))` (Stacks 08IN). -/
 def projNatRight (E : D B S hS X) :
     (tensor Y).obj ((push f).obj E) ⟶ pull f ⋙ (tensor X).obj E ⋙ push f where
-  app K := projectionFormulaMap f E K
-  naturality _ _ k := projectionFormulaMap_naturality_right f E k
+  app K := smallEtaleProjectionFormulaMap B S hS f E K
+  naturality _ _ k := smallEtaleProjectionFormulaMap_naturality_right f E k
 
 @[simp] lemma projNatRight_app (E : D B S hS X) (K : D B S hS Y) :
-    (projNatRight f E).app K = projectionFormulaMap f E K := rfl
+    (projNatRight f E).app K = smallEtaleProjectionFormulaMap B S hS f E K := rfl
 
 /-- The projection map of `tensorPullPushData` (natural in the pushed-forward variable) is
 invertible at `E ∈ D_qc(X)`, `K ∈ D_qc(Y)` for `f` quasi-compact and quasi-separated
@@ -206,7 +186,7 @@ theorem isIso_projMap_app (hqc : IsQuasiCompact B S hS f.hom)
     (hqs : IsQuasiSeparated B S hS f.hom) {K : D B S hS Y} (hK : Dqc Y K) {E : D B S hS X}
     (hE : Dqc X E) : IsIso (((tensorPullPushData B S hS).projMap f K).app E) :=
   (congrArg IsIso (projMap_app_eq f K E)).mpr
-    (Spaces.BaseChange.isIso_projectionFormulaMap f hqc hqs E hE K hK)
+    (isIso_smallEtaleProjectionFormulaMap B S hS f hqc hqs E hE K hK)
 
 end Projection
 
@@ -219,30 +199,16 @@ section Triple
 -- `FourierMukaiSpaces`: two instance paths inside `D(…)` make the kernel unfold derived categories.
 variable {S' Y₁ Y₂ Y₃ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (f₃ : Y₃ ⟶ S')
 
-/-- `Y₁ ×_S Y₂ ×_S Y₃`, modelled as `(Y₁ ×_S Y₂) ×_{Y₂} (Y₂ ×_S Y₃)`. -/
-abbrev triple : AlgebraicSpaces B S hS := pullback (pullback.snd f₁ f₂) (pullback.fst f₂ f₃)
-
-/-- `p₁₂ : Y₁ ×_S Y₂ ×_S Y₃ ⟶ Y₁ ×_S Y₂`. -/
-abbrev p₁₂ : triple f₁ f₂ f₃ ⟶ pullback f₁ f₂ := pullback.fst _ _
-
-/-- `p₂₃ : Y₁ ×_S Y₂ ×_S Y₃ ⟶ Y₂ ×_S Y₃`. -/
-abbrev p₂₃ : triple f₁ f₂ f₃ ⟶ pullback f₂ f₃ := pullback.snd _ _
-
 lemma triple_w :
     (p₁₂ f₁ f₂ f₃ ≫ pullback.fst f₁ f₂) ≫ f₁ = (p₂₃ f₁ f₂ f₃ ≫ pullback.snd f₂ f₃) ≫ f₃ := by
   simp only [Category.assoc, pullback.condition]
   rw [← Category.assoc, pullback.condition, Category.assoc, pullback.condition]
 
-/-- `p₁₃ : Y₁ ×_S Y₂ ×_S Y₃ ⟶ Y₁ ×_S Y₃`. -/
-abbrev p₁₃ : triple f₁ f₂ f₃ ⟶ pullback f₁ f₃ :=
-  pullback.lift (p₁₂ f₁ f₂ f₃ ≫ pullback.fst f₁ f₂) (p₂₃ f₁ f₂ f₃ ≫ pullback.snd f₂ f₃)
-    (triple_w f₁ f₂ f₃)
-
-@[reassoc (attr := simp)] lemma p₁₃_fst :
+@[reassoc] lemma p₁₃_fst :
     p₁₃ f₁ f₂ f₃ ≫ pullback.fst f₁ f₃ = p₁₂ f₁ f₂ f₃ ≫ pullback.fst f₁ f₂ :=
   pullback.lift_fst _ _ _
 
-@[reassoc (attr := simp)] lemma p₁₃_snd :
+@[reassoc] lemma p₁₃_snd :
     p₁₃ f₁ f₂ f₃ ≫ pullback.snd f₁ f₃ = p₂₃ f₁ f₂ f₃ ≫ pullback.snd f₂ f₃ :=
   pullback.lift_snd _ _ _
 
@@ -284,4 +250,4 @@ lemma isPullback_triple :
 
 end Triple
 
-end RelativeFM.Spaces.Kernels
+end FourierMukai.IntegralTransform

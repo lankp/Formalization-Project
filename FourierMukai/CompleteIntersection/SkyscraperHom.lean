@@ -5,10 +5,12 @@ Authors: Pat Lank
 -/
 import FourierMukai.CompleteIntersection.LocalToGlobal
 import FourierMukai.CompleteIntersection.SkyscraperCohomology
-import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.RestrictScalars
+import FourierMukai.CompleteIntersection.SkyscraperStalk
+import FourierMukai.CompleteIntersection.SkyscraperStalkValue
 import FourierMukai.ForMathlib.AlgebraicGeometry.Noetherian
 import FourierMukai.ForMathlib.RingTheory.LocalRing.LengthRestrictScalars
 import FourierMukai.ForStacks.Algebra.Homology.SpectralSequence.Degeneration
+import FourierMukai.ForStacks.AlgebraicGeometry.Modules.StalkLinear
 import FourierMukai.ForStacks.AlgebraicGeometry.StalkStructureMap
 import FourierMukai.ForStacks.RingTheory.LocalRing.BettiNumberExt
 import FourierMukai.Tags.Attribute
@@ -27,12 +29,8 @@ number of $\kappa(x)$ over $\mathcal{O}_{X,x}$.
 
 ## Main definitions
 
-* `FourierMukai.CompleteIntersection.homologyRΓDerivedSheafHomSkyscraperObjIso`: the
-  isomorphism $H^n(R\Gamma(X, R\mathcal{H}om(S, S))) \cong
-  \operatorname{Ext}^n_{\mathcal{O}_{X,x}}(\kappa(x), \kappa(x))$, given by the edge morphism to
-  $\Gamma(X, \mathcal{E}xt^n(S, S))$.
 * `FourierMukai.CompleteIntersection.homSkyscraperObjLinearEquiv`: [Lan26l, Lemma 3.1], the
-  isomorphism.
+  isomorphism, given by passing to the stalk at $x$.
 
 ## Main results
 
@@ -60,6 +58,7 @@ $k \to \mathcal{O}_{X,x}$ of `AlgebraicGeometry.Scheme.stalkStructureMap`.
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 open Stacks.Cohomology.FilteredComplex
+open Stacks.ModuleSkyscraper (modulesStalkFunctor)
 
 universe u
 
@@ -80,8 +79,8 @@ sequence (`eq:local_to_global`) of $S$ and $S$ has only its column $p = 0$ non-z
 $E_2^{p,q} \cong H^p(X, \mathcal{E}xt^q(S, S))$ vanishes for $p \neq 0$
 (`isZero_rightDerived_derivedSheafExt_skyscraperObj`).
 
-Source statement: Hence, the local-to-global spectral sequence (2.2) has
-only its $p=0$ column nonzero. -/
+Source statement ([Lan26l]): Hence, the local-to-global spectral sequence (2.2) has only its $p=0$
+column nonzero. -/
 theorem isZero_page_two_localToGlobal_skyscraperObj (p q : ℤ) (hp : p ≠ 0) :
     IsZero (((hypercohomologySpectralSequence X.toRingedSpace
         (((Stacks.SheafOfModules.derivedSheafHom X.sheaf).obj (op (skyscraperObj X x))).obj
@@ -129,42 +128,6 @@ theorem isIso_localToGlobalEdge_skyscraperObj (n : ℤ) :
       (isCoherent_homology_derivedSheafHom_of_bounded _ _ hS hS))
     (isZero_rightDerived_derivedSheafExt_skyscraperObj x hx) n
 
-/-- For a closed point $x$ of a Noetherian scheme $X$ and
-$S := R(i_x)_*\mathcal{O}_{\operatorname{Spec}(\kappa(x))}$, an isomorphism of
-$\Gamma(X, \mathcal{O}_X)$-modules $\Gamma(X, \mathcal{E}xt^n(S, S)) = H^0(X,
-\mathcal{E}xt^n(S, S)) \cong \operatorname{Ext}^n_{\mathcal{O}_{X,x}}(\kappa(x), \kappa(x))$, chosen
-by `nonempty_iso_rightDerived_zero_derivedSheafExt_skyscraperObj`.
-
-Source statement: $E_2^{0,n}$, which is
-$\operatorname{Ext}^n_{\mathcal{O}_{X,x}}(\kappa(x),\kappa(x))$ for $n\geq 0$ and zero for
-$n<0$. -/
-def globalSectionsDerivedSheafExtSkyscraperObjIso (n : ℤ) :
-    (moduleGlobalSections X).obj
-        (Stacks.SheafOfModules.derivedSheafExt X.sheaf (skyscraperObj X x) (skyscraperObj X x) n) ≅
-      (ModuleCat.restrictScalars (X.presheaf.germ ⊤ x trivial).hom).obj (residueFieldExt x n) :=
-  ((moduleGlobalSections X).rightDerivedZeroIsoSelf.app _).symm ≪≫
-    (nonempty_iso_rightDerived_zero_derivedSheafExt_skyscraperObj x hx n).some
-
-/-- For a closed point $x$ of a Noetherian scheme $X$,
-$S := R(i_x)_*\mathcal{O}_{\operatorname{Spec}(\kappa(x))}$ and every integer $n$, the isomorphism
-of $\Gamma(X, \mathcal{O}_X)$-modules $H^n(R\Gamma(X, R\mathcal{H}om(S, S))) \cong
-\operatorname{Ext}^n_{\mathcal{O}_{X,x}}(\kappa(x), \kappa(x))$: the edge morphism to
-$\Gamma(X, \mathcal{E}xt^n(S, S))$ (`isIso_localToGlobalEdge_skyscraperObj`), followed by
-`globalSectionsDerivedSheafExtSkyscraperObjIso`.  For $n < 0$ both sides are zero. -/
-def homologyRΓDerivedSheafHomSkyscraperObjIso (n : ℤ) :
-    (DerivedCategory.homologyFunctor
-          (ModuleCat.{u} ((structureSheafRing X.toRingedSpace).obj.obj (op ⊤))) n).obj
-        ((hypercohomologySpectralSequence X.toRingedSpace
-            (((Stacks.SheafOfModules.derivedSheafHom X.sheaf).obj
-              (op (skyscraperObj X x))).obj (skyscraperObj X x))).truncation.RΓ.obj
-          (((Stacks.SheafOfModules.derivedSheafHom X.sheaf).obj
-            (op (skyscraperObj X x))).obj (skyscraperObj X x))) ≅
-      (ModuleCat.restrictScalars (X.presheaf.germ ⊤ x trivial).hom).obj
-        (residueFieldExt x n) :=
-  have := isIso_localToGlobalEdge_skyscraperObj x hx n
-  asIso (localToGlobalEdge (skyscraperObj X x) (skyscraperObj X x) n) ≪≫
-    globalSectionsDerivedSheafExtSkyscraperObjIso x hx n
-
 end Degeneration
 
 section Field
@@ -174,19 +137,24 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [Local
 
 /-- **Lemma 3.1** (`lem:skyscraper`), the isomorphism.  Let $f \colon X \to
 \operatorname{Spec}(k)$ be a scheme of finite type over a field, $x$ a closed point of $X$ and
-$S := R(i_x)_*\mathcal{O}_{\operatorname{Spec}(\kappa(x))}$.  For every integer $n$ this is a
+$S := R(i_x)_*\mathcal{O}_{\operatorname{Spec}(\kappa(x))}$.  For every integer $n$, passing to the
+stalk at $x$ is a bijection $\operatorname{Hom}(S, S[n]) \to
+\operatorname{Hom}_{D(\mathcal{O}_{X,x})}(S_x, S_x[n])$, linear over $k$; with $S_x \cong \kappa(x)$
+(`derivedStalkSkyscraperObjIso`, the germ of the section $1$ corresponding to $1$) this is a
 $k$-linear isomorphism $\operatorname{Hom}(S, S[n]) \cong
 \operatorname{Hom}_{D(\mathcal{O}_{X,x})}(\kappa(x), \kappa(x)[n])$, where $k$ acts on the
-right-hand side through $k \to \mathcal{O}_{X,x}$.  It is composed of
+right-hand side through $k \to \mathcal{O}_{X,x}$.
 
-* $\operatorname{Hom}(S, S[n]) \cong H^n(R\Gamma(X, R\mathcal{H}om(S, S)))$
-  (`homologyRΓDerivedSheafHomLinearEquivOverField`, [Stacks, Tag 0B6A]);
-* the edge morphism $H^n(R\Gamma(X, R\mathcal{H}om(S, S))) \cong \Gamma(X, \mathcal{E}xt^n(S, S))$
-  of the local-to-global Ext spectral sequence, which degenerates, and $\Gamma(X, \mathcal{E}xt^n(S,
-  S)) \cong \operatorname{Ext}^n_{\mathcal{O}_{X,x}}(\kappa(x), \kappa(x))$
-  (`homologyRΓDerivedSheafHomSkyscraperObjIso`);
-* the description of $\operatorname{Ext}^n_{\mathcal{O}_{X,x}}(\kappa(x), \kappa(x))$ by morphisms
-  of $D(\mathcal{O}_{X,x})$ (`residueFieldExtLinearEquivExt`).
+The map is bijective by the local-to-global Ext spectral sequence.  For an affine open neighborhood
+$U = \operatorname{Spec}(R)$ of $x$, with $\mathfrak{m} \subset R$ the ideal of $x$, it is composed
+of the edge morphism $\operatorname{Hom}(S, S[n]) \to \Gamma(X, \mathcal{E}xt^n(S, S))$, an
+isomorphism as the spectral sequence has only its column $p = 0$ non-zero
+(`isIso_localToGlobalEdge_skyscraperObj`); the restriction of sections to $U$, bijective as the
+sheaf is supported on $\{x\}$ (`sectionsToChart_derivedSheafExt_skyscraperObj_bijective`); the
+isomorphism $\Gamma(U, \mathcal{E}xt^n(S, S)) \cong \operatorname{Hom}(S|_U, S|_U[n])$; and the
+localization from $R$ to $R_{\mathfrak{m}} \cong \mathcal{O}_{X,x}$, bijective on
+$\operatorname{Hom}_{D(R)}(R/\mathfrak{m}, R/\mathfrak{m}[n])$
+(`map_bijective_derivedStalk_restrict_skyscraperObj`).
 
 Source statement: Let $k$ be a field.  Suppose $X$ is a finitely presented $k$-scheme.  Choose a
 closed point $x\in |X|$ with corresponding closed immersion
@@ -217,12 +185,35 @@ def homSkyscraperObjLinearEquiv (n : ℤ) :
           (ModuleCat.of (X.presheaf.stalk x)
             (IsLocalRing.ResidueField (X.presheaf.stalk x))))⟦n⟧) :=
   letI := modulesLinearOverField k f
+  letI := Module.compHom
+    ((DerivedCategory.singleFunctor (ModuleCat.{u} (X.presheaf.stalk x)) 0).obj
+        (ModuleCat.of (X.presheaf.stalk x) (IsLocalRing.ResidueField (X.presheaf.stalk x))) ⟶
+      ((DerivedCategory.singleFunctor (ModuleCat.{u} (X.presheaf.stalk x)) 0).obj
+        (ModuleCat.of (X.presheaf.stalk x)
+          (IsLocalRing.ResidueField (X.presheaf.stalk x))))⟦n⟧)
+    (Scheme.stalkStructureMap k f x)
   have := Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact k f
-  ModuleCat.linearEquivOfIsoRestrictScalars (Scheme.baseFieldToGlobalFunctions k f)
-    (X.presheaf.germ ⊤ x trivial).hom (Scheme.stalkStructureMap_eq_comp k f x)
-    (homologyRΓDerivedSheafHomLinearEquivOverField (skyscraperObj X x) (skyscraperObj X x) k f
-      n).symm
-    (homologyRΓDerivedSheafHomSkyscraperObjIso x hx n) (residueFieldExtLinearEquivExt x n)
+  let T := (modulesStalkFunctor X x).mapDerivedCategory
+  let e := derivedStalkSkyscraperObjIso x hx
+  LinearEquiv.ofBijective
+    { toFun u := e.inv ≫ T.map u ≫ (T.commShiftIso n).hom.app _ ≫ e.hom⟦n⟧'
+      map_add' u v := by simp
+      map_smul' c u := by
+        rw [Scheme.derivedStalk_map_smul k f x c u, Linear.smul_comp, Linear.comp_smul]
+        rfl }
+    ((e.homCongr ((T.commShiftIso n).app _ ≪≫ (shiftFunctor _ n).mapIso e)).bijective.comp
+      (map_bijective_derivedStalk_skyscraperObj x hx n
+        (isIso_localToGlobalEdge_skyscraperObj x hx n)))
+
+/-- The isomorphism `homSkyscraperObjLinearEquiv` is given by passing to the stalk at $x$ and the
+isomorphism $S_x \cong \kappa(x)$. -/
+theorem homSkyscraperObjLinearEquiv_apply (n : ℤ)
+    (u : skyscraperObj X x ⟶ (skyscraperObj X x)⟦n⟧) :
+    homSkyscraperObjLinearEquiv k f x hx n u = (derivedStalkSkyscraperObjIso x hx).inv ≫
+      (modulesStalkFunctor X x).mapDerivedCategory.map u ≫
+        ((modulesStalkFunctor X x).mapDerivedCategory.commShiftIso n).hom.app _ ≫
+          (derivedStalkSkyscraperObjIso x hx).hom⟦n⟧' :=
+  rfl
 
 include hx in
 /-- **Lemma 3.1** (`lem:skyscraper`), the dimension.  Let $f \colon X \to \operatorname{Spec}(k)$
@@ -236,8 +227,11 @@ $\kappa(x)^{\oplus \beta_n}$ (`IsLocalRing.length_ext_residueField_eq_bettiNumbe
 is a finite extension of $k$ (`AlgebraicGeometry.residueField_finite_of_closed_point`), and
 scalars are restricted to $k$ (`Module.finrank_eq_finrank_residueField_mul_of_linearEquiv`).
 
-Source statement: In particular, for every $n\geq 0$, the $k$-dimension of the left-hand side is
-$[\kappa(x):k]$ times the $n$-th Betti number of $\kappa(x)$ over $\mathcal{O}_{X,x}$.
+Source statement: Let $k$ be a field. Suppose $X$ is a finitely presented $k$-scheme. Choose a
+closed point $x\in |X|$ with corresponding closed immersion $i_x\colon
+\operatorname{Spec}(\kappa(x))\to X$. [...] In particular, for every $n\geq 0$, the $k$-dimension of
+the left-hand side is $[\kappa(x):k]$ times the $n$-th Betti number of $\kappa(x)$ over
+$\mathcal{O}_{X,x}$.
 
 The $k$-scheme $X$ is taken locally of finite type and quasi-compact, which a finitely presented
 $k$-scheme is. -/

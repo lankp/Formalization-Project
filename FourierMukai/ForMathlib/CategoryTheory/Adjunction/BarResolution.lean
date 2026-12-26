@@ -37,6 +37,9 @@ The complex is defined by recursion: with `B₀ = X` and `Bₙ₊₁ = F (U Bₙ
 
 * `CategoryTheory.Adjunction.barD_comp_barD`: `dₙ₊₁ ≫ dₙ = 0`.
 * `CategoryTheory.Adjunction.barUnit_comp_map_barD_succ`: the unit is a contracting homotopy.
+* `CategoryTheory.Adjunction.mapBarUnit_comp_map_barD_zero`,
+  `CategoryTheory.Adjunction.mapBarUnit_comp_map_barD_succ`: the contracting homotopy under a
+  functor compatible with the adjunction.
 * `CategoryTheory.Adjunction.projective_barObj_succ`: the terms are projective when `U X` is
   projective and `F` and `F ⋙ U` preserve projective objects.
 * `CategoryTheory.Adjunction.quasiIso_barAugmentation`: for abelian categories and `U` exact
@@ -343,5 +346,50 @@ theorem quasiIso_map_barAugmentation {𝔄' 𝔅' : Type*} [Category 𝔄'] [Cat
     (adj.barAugmentation X)).symm
 
 end Abelian
+
+section MapHomotopy
+
+variable {𝔄 𝔅 𝔄' 𝔅' : Type*} [Category 𝔄] [Category 𝔅] [Category 𝔄'] [Category 𝔅']
+  {F : 𝔄 ⥤ 𝔅} {U : 𝔅 ⥤ 𝔄} (adj : F ⊣ U) {H : 𝔅 ⥤ 𝔅'} {V : 𝔅' ⥤ 𝔄'} {G : 𝔄 ⥤ 𝔄'}
+  (e : H ⋙ V ≅ U ⋙ G) (X : 𝔅)
+
+/-- The contracting homotopy of the bar resolution of `X`, given by the unit after applying `U`,
+under a functor `H` with `H ⋙ V ≅ U ⋙ G`: the morphisms `V (H Bₙ) ⟶ V (H Bₙ₊₁)`. -/
+def mapBarUnit (n : ℕ) :
+    V.obj (H.obj (barObj F U X n)) ⟶ V.obj (H.obj (barObj F U X (n + 1))) :=
+  e.hom.app _ ≫ G.map (adj.barUnit X n) ≫ e.inv.app _
+
+variable [Preadditive 𝔅]
+
+lemma mapBarUnit_comp_map_barD_zero :
+    adj.mapBarUnit e X 0 ≫ V.map (H.map (adj.barD X 0)) = 𝟙 _ := by
+  have h := e.inv.naturality (adj.barD X 0)
+  have h' := (G.map_comp _ _).symm.trans
+    ((congrArg G.map (adj.barUnit_comp_map_barD_zero X)).trans (G.map_id _))
+  exact (assoc _ _ _).trans ((congrArg (_ ≫ ·) ((assoc _ _ _).trans
+    ((congrArg (_ ≫ ·) h.symm).trans ((assoc _ _ _).symm.trans
+      ((congrArg (· ≫ _) h').trans (id_comp _)))))).trans (e.hom_inv_id_app _))
+
+variable [Preadditive 𝔄] [Preadditive 𝔄'] [U.Additive] [G.Additive]
+
+lemma mapBarUnit_comp_map_barD_succ (n : ℕ) :
+    adj.mapBarUnit e X (n + 1) ≫ V.map (H.map (adj.barD X (n + 1))) =
+      𝟙 _ - V.map (H.map (adj.barD X n)) ≫ adj.mapBarUnit e X n := by
+  have h := e.inv.naturality (adj.barD X (n + 1))
+  have h₂ := e.hom.naturality (adj.barD X n)
+  have h' := (G.map_comp _ _).symm.trans (congrArg G.map (adj.barUnit_comp_map_barD_succ X n))
+  rw [G.map_sub, G.map_id, G.map_comp] at h'
+  have h₃ : adj.mapBarUnit e X (n + 1) ≫ V.map (H.map (adj.barD X (n + 1))) =
+      e.hom.app _ ≫ (G.map (adj.barUnit X (n + 1)) ≫ G.map (U.map (adj.barD X (n + 1)))) ≫
+        e.inv.app _ :=
+    (assoc _ _ _).trans (congrArg (_ ≫ ·) ((assoc _ _ _).trans
+      ((congrArg (_ ≫ ·) h.symm).trans (assoc _ _ _).symm)))
+  have h₄ : V.map (H.map (adj.barD X n)) ≫ adj.mapBarUnit e X n =
+      e.hom.app _ ≫ (G.map (U.map (adj.barD X n)) ≫ G.map (adj.barUnit X n)) ≫ e.inv.app _ :=
+    (assoc _ _ _).symm.trans ((congrArg (· ≫ _) h₂).trans (by simp only [assoc, Functor.comp_map]))
+  rw [h₃, h₄, h', Preadditive.sub_comp, Preadditive.comp_sub]
+  exact congrArg (· - _) ((congrArg (_ ≫ ·) (id_comp _)).trans (e.hom_inv_id_app _))
+
+end MapHomotopy
 
 end CategoryTheory.Adjunction

@@ -1,0 +1,74 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.ForMathlib.CategoryTheory.Monoidal.TensorUnitRightAdjoint
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedMonoidal
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHomDinaturality
+
+/-!
+# The derived internal Hom out of the structure sheaf of an algebraic space
+
+For an algebraic space `X` and an object `P` of `D(𝒪_X)` isomorphic to `𝒪_X`, there is an
+isomorphism `R𝓗om(P, 𝒪_X) ≅ P` under which the endomorphism `R𝓗om(g, 𝒪_X)` induced by an
+endomorphism `g` of `P` corresponds to `g`.
+
+## Main results
+
+* `AlgebraicGeometry.Space.exists_iso_sheafHom_structureDerived`: the isomorphism
+  `R𝓗om(P, 𝒪_X) ≅ P` and its compatibility with the endomorphisms of `P`.
+
+## Implementation notes
+
+AxiomMath's monoidal structure `smallEtaleDerivedMonoidal X` on `D(𝒪_X)` is not an instance; it is
+passed explicitly.  The statement is deduced from
+`CategoryTheory.MonoidalCategory.exists_iso_map_op_app_comp_hom_eq`, with AxiomMath's adjunction
+`smallEtaleDerivedTensorSheafHomAdjunction` (Stacks 08J8) and its dinaturality
+`smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural`.
+
+## References
+
+* [Stacks Project, Tag 08J8](https://stacks.math.columbia.edu/tag/08J8)
+-/
+
+noncomputable section
+
+open CategoryTheory Opposite MonoidalCategory
+
+universe u
+
+namespace AlgebraicGeometry.Space
+
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [local instance 10000] HasDerivedCategory.standard
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X : AlgebraicSpaces B S hS)
+
+/-- The unit of the monoidal structure of `D(𝒪_X)` is the structure sheaf in degree `0`. -/
+theorem tensorUnit_smallEtaleDerivedMonoidal :
+    @MonoidalCategoryStruct.tensorUnit _ _ (smallEtaleDerivedMonoidal X).toMonoidalCategoryStruct =
+      structureDerived X :=
+  rfl
+
+/-- **`R𝓗om(P, 𝒪_X) ≅ P` for `P ≅ 𝒪_X`, compatibly with the endomorphisms of `P`.**  For an
+object `P` of `D(𝒪_X)` isomorphic to the structure sheaf there is an isomorphism
+`R𝓗om(P, 𝒪_X) ≅ P` under which `R𝓗om(g, 𝒪_X)` corresponds to `g`, for every endomorphism `g` of
+`P`. -/
+theorem exists_iso_sheafHom_structureDerived
+    {P : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
+    (u : P ≅ structureDerived X) :
+    ∃ v : ((smallEtaleDerivedSheafHom B S hS X).obj (op P)).obj (structureDerived X) ≅ P,
+      ∀ g : P ⟶ P,
+        ((smallEtaleDerivedSheafHom B S hS X).map g.op).app (structureDerived X) ≫ v.hom =
+          v.hom ≫ g :=
+  @exists_iso_map_op_app_comp_hom_eq _ _ (smallEtaleDerivedMonoidal X)
+    (smallEtaleDerivedTensor B S hS X) (curriedTensor_smallEtaleDerivedMonoidal X)
+    (structureDerived X) (tensorUnit_smallEtaleDerivedMonoidal X)
+    (smallEtaleDerivedSheafHom B S hS X) (smallEtaleDerivedTensorSheafHomAdjunction B S hS X)
+    (smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural B S hS X) P u
+
+end AlgebraicGeometry.Space

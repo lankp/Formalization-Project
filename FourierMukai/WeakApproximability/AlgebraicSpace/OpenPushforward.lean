@@ -1,19 +1,21 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Functors
+import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+import FourierMukai.Tags.Attribute
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.WeakApproximability.AlgebraicSpace.RepresentedPushforward
-import FourierMukai.BaseChange.ComparisonMaps
-import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
-import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 import StacksFrontier.AlgebraicGeometry.Spaces.EtaleSupportInvariance
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullbackBounded
-import FourierMukai.Tags.Attribute
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ProperFlatSingleDegreeRankLocus
-import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
-import FourierMukai.BaseChange.BaseChangeIsomorphisms
 import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedTfae
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullbackBounded
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
+import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
+import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
 
 /-!
 # LP26 Lemma 5.7: `Rj_*` along a quasi-compact open immersion, over algebraic spaces
@@ -85,26 +87,27 @@ two-line proof, reproduced).
 * `D^{≤ n}` is `E.IsLE n` (Mathlib's standard `t`-structure on `D(𝒪)`).
 * `j(V)` is the image of `V` under the points map of `j`, and `|X| ∖ V` is `(j '' V)ᶜ`.
 
-## Assumptions
+## Implementation notes
 
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`, the tagged AxiomMath
-inputs `AlgebraicGeometry.Space.preservesColimit_derivedModulePushforward`,
-the scheme bound `Stacks.Duality.exists_isLE_derivedPushforward_obj_anyModel` (Stacks 08D5 (2)),
+The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`, the theorems of
+AxiomMath `AlgebraicGeometry.Space.preservesColimit_derivedModulePushforward`, the scheme bound
+`Stacks.Duality.exists_isLE_derivedPushforward_obj_anyModel` (Stacks 08D5 (2)),
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`,
 `AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint`,
 `AlgebraicGeometry.Space.cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback` and
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`,
 `AlgebraicGeometry.Space.torIndependent_of_isFlat_left`,
-`AlgebraicGeometry.Space.TorIndependent.symm` (`FourierMukai/BaseChange/TorIndependence.lean`);
-nothing else.
+`AlgebraicGeometry.Space.TorIndependent.symm` (`FourierMukai/BaseChange/TorIndependence.lean`).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.LP26
+namespace FourierMukai.WeakApproximability
+
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -121,13 +124,12 @@ attribute [local instance] pointTopology
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
 
-open Supported
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- An isomorphism of presheaves on the big fppf site is quasi-compact.  This is AxiomMath's
-`AlgebraicGeometry.Space.isQuasiCompact_of_isIso` (`Stacks/QuasiSeparatedDiagonal.lean`,
-outside the import list), reproduced with its proof (Apache 2.0). -/
+`AlgebraicGeometry.Space.isQuasiCompact_of_isIso` (`Stacks/QuasiSeparatedDiagonal.lean`), reproduced
+with its proof (Apache 2.0). -/
 theorem isQuasiCompact_of_isIso' {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : F ⟶ G)
     [IsIso e] : IsQuasiCompact B S hS e := by
   intro Z _ hqc g
@@ -136,7 +138,7 @@ theorem isQuasiCompact_of_isIso' {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (
 
 /-- A monomorphism of presheaves on the big fppf site is quasi-separated: its diagonal is an
 isomorphism.  AxiomMath's `AlgebraicGeometry.Space.isQuasiSeparated_of_mono`
-(`Stacks/QuasiSeparatedDiagonal.lean`, outside the import list), reproduced with its proof. -/
+(`Stacks/QuasiSeparatedDiagonal.lean`), reproduced with its proof. -/
 theorem isQuasiSeparated_of_mono' {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : F ⟶ G)
     [Mono g] : IsQuasiSeparated B S hS g :=
   isQuasiCompact_of_isIso' (pullback.diagonal g)
@@ -258,13 +260,11 @@ theorem push_dqcSupported
     IsPullback.of_vert_isIso_mono ⟨(Category.id_comp _).symm⟩
   -- Stacks 08IR, the square being Tor independent as `v` is flat:
   -- `Lv^* Rj_* E ≅ R(𝟙)_* Lι^* E`
-  have := Spaces.BaseChange.isIso_baseChange_map_of_torIndependent sq hjqc hjqs
+  have := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _ sq hjqc hjqs
     (Space.TorIndependent.symm B S hS
       (Space.torIndependent_of_isFlat_left (ι ≫ j) j (isFlat_of_isEtale B S hS hv))) E hE.1
   let e : (pull (ι ≫ j)).obj ((push j).obj E) ≅ (push (𝟙 V')).obj ((pull ι).obj E) :=
-    asIso (Stacks.CategoryTheory.BaseChange.map (pullPushAdj j) (pullPushAdj (𝟙 V'))
-      (BaseChange.moduleCompIso (𝟙 V') (ι ≫ j))
-      (BaseChange.moduleCompIso ι j ≪≫ eqToIso (congrArg (fun f ↦ pull f) sq.w)) E)
+    asIso (smallEtaleDerivedModuleBaseChangeMap B S hS j (ι ≫ j) (𝟙 V') ι sq.w E)
   -- the restriction `Lι^* E` of `E` to `V` is zero, as `E` is supported on `|U| ∖ V`
   have h0 : IsZero ((pull ι).obj E) :=
     AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint ι Vᶜ E hE.2
@@ -340,13 +340,11 @@ theorem push_of_isOpenImmersion
     isZero_homology_pull_of_isEtale s' hs' E i ((DerivedCategory.isLE_iff _ _).1 h0 i hi)
   -- Stacks 08IR, the square being Tor independent as `s` is flat:
   -- `Ls^* Rj_* E ≅ Rj'_* L(s')^* E ∈ D^{≤ r}(W)`
-  have := Spaces.BaseChange.isIso_baseChange_map_of_torIndependent sq hjqc hjqs
+  have := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _ sq hjqc hjqs
     (Space.TorIndependent.symm B S hS
       (Space.torIndependent_of_isFlat_left s j (isFlat_of_isEtale B S hS hs))) E hE
   let e : (pull s).obj ((push j).obj E) ≅ (push j').obj ((pull s').obj E) :=
-    asIso (Stacks.CategoryTheory.BaseChange.map (pullPushAdj j) (pullPushAdj j')
-      (BaseChange.moduleCompIso j' s)
-      (BaseChange.moduleCompIso s' j ≪≫ eqToIso (congrArg (fun f ↦ pull f) sq.w)) E)
+    asIso (smallEtaleDerivedModuleBaseChangeMap B S hS j s j' s' sq.w E)
   have h1 : ((pull s).obj ((push j).obj E)).IsLE r :=
     have := hb _ hE' h0'
     DerivedCategory.TStructure.t.isLE_of_iso e.symm r
@@ -375,4 +373,4 @@ theorem push_of_isOpenImmersion_supported
   exact ⟨hsupp V hV, fun E hE => hcop E fun i => (hE i).1,
     ⟨r, hr, fun E hE h0 => ⟨hsupp V hV E hE, hb E hE.1 h0⟩⟩⟩
 
-end RelativeFM.Spaces.LP26
+end FourierMukai.WeakApproximability

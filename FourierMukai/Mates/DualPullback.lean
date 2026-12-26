@@ -39,7 +39,7 @@ Stacks 08I3).
 ## References
 
 * [GL26], Lemma 2.16
-* [Stacks Project, Tag 0FPV](https://stacks.math.columbia.edu/tag/0FPV)
+* [Stacks Project, Tag 0FPU](https://stacks.math.columbia.edu/tag/0FPU)
 -/
 
 noncomputable section
@@ -48,9 +48,11 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Algebr
   AlgebraicGeometry.Space Opposite CategoryTheory.Functor.LaxMonoidal
   CategoryTheory.Functor.OplaxMonoidal
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
 
-open RelativeFM.Spaces.Kernels
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.IntegralTransform
 
 universe u
 
@@ -71,10 +73,11 @@ def pullDualHom (f : Y ⟶ X) (E : D B S hS X) :
   letI := monoidalD Y
   letI := pullMonoidal f
   sheafHomPullbackMap f E (structureObj X) ≫
-    ((sheafHom Y).obj (op ((pull f).obj E))).map (η (pull f))
+    ((AlgebraicSpace.sheafHom Y).obj (op ((pull f).obj E))).map (η (pull f))
 
--- The unifier needs a deeper recursion to match the module categories of AxiomMath's statement
--- (over `ringedToposStructureRingSheaf`) with those of `D B S hS Y`.
+-- The unifier needs a deeper recursion: AxiomMath's formula for the transpose of the canonical
+-- morphism is stated with its own adjunction, and `dual E`, `sheafHomObj E (structureObj X)` and
+-- `sheafHomObj E (𝟙_ _)` agree only after unfolding, in each object of the composites compared.
 set_option maxRecDepth 4000 in
 /-- The canonical morphism `Lf^*(E^∨) ⟶ (Lf^*E)^∨` is compatible with the evaluations: tensored
 with `Lf^*E` and followed by the evaluation of `Lf^*E`, it is
@@ -113,7 +116,8 @@ theorem exactPairingDqc_evaluation_hom (E : (Dqc X).FullSubcategory) (hE : Perf 
   let _ := ιMonoidalDqc X
   let _ : ExactPairing ((Dqc X).ι.obj E) ((Dqc X).ι.obj (dualQc E hE)) := exactPairingD E.obj hE
   refine ((Dqc X).ι.map_preimage _).trans ?_
-  exact (Category.id_comp _).trans (Category.comp_id _)
+  exact (Category.id_comp _).trans
+    ((Category.comp_id _).trans (exactPairingD_evaluation E.obj hE))
 
 /-- **The dual of a perfect complex commutes with pullback**: for `f : Y ⟶ X` and `E ∈ D_qc(X)`
 perfect, the canonical morphism `Lf^*(E^∨) ⟶ (Lf^*E)^∨` as an isomorphism of `D_qc(Y)`
@@ -157,4 +161,4 @@ theorem pullDualQcIso_evaluation (f : Y ⟶ X) (E : (Dqc X).FullSubcategory) (hE
   exact (congrArg (fun k ↦ pullDualHom f E.obj ▷ (pull f).obj E.obj ≫ k)
     (exactPairingDqc_evaluation_hom ((pullQc f).obj E) hfE)).trans (pullDualHom_evaluation f E.obj)
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

@@ -25,7 +25,8 @@ $H_1(R \otimes_A Q) \cong I \otimes_A R \cong I / I^2$.
 
 ## Main results
 
-* `FourierMukai.CompleteIntersection.kerShortComplex_f_whiskerRight`: `I ⊗[A] R → R` is zero.
+* `FourierMukai.CompleteIntersection.kerShortComplex_f_whiskerRight_eq_zero`: `I ⊗[A] R → R` is
+  zero.
 * `FourierMukai.CompleteIntersection.homologyOneToCotangent_bijective`.
 * `FourierMukai.CompleteIntersection.homologyOneToCotangent_class`: the class of the cycle
   $1 \otimes (1 \otimes i \otimes 1)$ is sent to the class of `i`.

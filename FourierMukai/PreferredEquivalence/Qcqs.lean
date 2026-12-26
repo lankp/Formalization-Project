@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.PreferredEquivalence.Affine
 
@@ -9,7 +10,9 @@ import FourierMukai.PreferredEquivalence.Affine
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
 Appendix A, **Lemma A.9** (`lem:preferred_eq_class`): every quasi-compact quasi-separated
-algebraic space satisfies P.E.C. (`pec_of_qcqs`).
+algebraic space satisfies P.E.C. (`pec_of_qcqs`).  It is used in the form of a bound
+(`detectsBelowUniformly_standardTStructure`): for a compact generator `G` of `D_{qc,T}(X)`, the
+objects `Y` with `Hom(G[n], Y) = 0` for all `n ≥ 0` lie in one `D^{≥ A}`.
 
 ## The proof
 
@@ -23,8 +26,8 @@ starting from the empty open subspace.
   (`pec_of_isElementaryDistinguishedSquare`).
 
 Stacks 09IT is stated for subfunctors of `X`, so two identifications are made, as for LP26
-Corollary 1.2 (`LP26.satisfiesWA_of_qcqs`): the open part of the square is isomorphic to the
-subspace `W₁` of the induction, and `⊤ ⊆ X` is isomorphic to `X`.  P.E.C. passes along an
+Corollary 1.2 (`WeakApproximability.satisfiesWA_of_qcqs`): the open part of the square is isomorphic
+to the subspace `W₁` of the induction, and `⊤ ⊆ X` is isomorphic to `X`.  P.E.C. passes along an
 isomorphism `X ≅ Y` (`pec_of_iso`) by Lemma A.8 for the square formed by the empty open subspace
 of `Y` and the isomorphism.
 
@@ -36,21 +39,20 @@ preferred equivalence class.  For the algebraic space `h_U` of an affine scheme 
 `stdInPreferredClass_space` (`FourierMukai/PreferredEquivalence/Affine.lean`); an affine algebraic
 space is isomorphic to some `h_U`.
 
-## Assumptions
+## AxiomMath
 
-Tagged AxiomMath inputs only, all named in the hypotheses: those of
-`pec_of_isElementaryDistinguishedSquare`, Stacks 09IT,
-`AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset`,
-`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`, and those of the affine case.
+The proof uses, besides the results of `pec_of_isElementaryDistinguishedSquare` and of the affine
+case, Stacks 09IT, `AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset` and
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open CategoryTheory.Triangulated
-open AlgebraicGeometry AlgebraicGeometry.Space RelativeWeakApprox
+open AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.AppendixA
+namespace FourierMukai.PreferredEquivalence
 
 universe u
 
@@ -64,7 +66,7 @@ attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheaf
 
 attribute [local instance] pointTopology
 
-open Supported LP26
+open FourierMukai.AlgebraicSpace FourierMukai.WeakApproximability
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -74,8 +76,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 object of `D_{qc,T}(Y)` has cohomology sheaves with empty support (Stacks 04K5,
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`). -/
 theorem pec_of_isEmpty (Y : AlgebraicSpaces B S hS)
-    [(QcohDerived B S hS Y).IsTriangulated]
-    [∀ T, ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
     (h : IsEmpty (points B S hS Y.1)) : PEC Y := by
   intro U j _ _ G _ _ tG _
   have hz : ∀ E : DqcZ Y (Set.range (pointsMap B S hS U.1 j.hom))ᶜ, IsZero E := fun E => by
@@ -88,7 +88,7 @@ theorem pec_of_isEmpty (Y : AlgebraicSpaces B S hS)
     have : E.obj.obj.IsGE 1 := (DerivedCategory.isGE_iff _ _).2 fun i _ => hH i
     exact DerivedCategory.TStructure.t.isZero E.obj.obj 0 1
   exact ⟨1, one_pos, fun E _ => (tG.isLE_of_isZero (hz E) 0).le,
-    fun E _ => ((LP26.standardTStructure Y _).isLE_of_isZero (hz E) 1).le⟩
+    fun E _ => ((WeakApproximability.standardTStructure Y _).isLE_of_isZero (hz E) 1).le⟩
 
 /-! ### Lemma A.9 -/
 
@@ -96,10 +96,6 @@ section LemmaA9
 
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
-
-variable [∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated]
-  [∀ (Y : AlgebraicSpaces B S hS) T,
-    ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
 
 /-- **P.E.C. is invariant under isomorphisms** of quasi-compact quasi-separated algebraic spaces.
 For `e : X ≅ Y`, the empty open subspace of `Y` and `e` form an elementary distinguished square
@@ -116,7 +112,7 @@ theorem pec_of_iso
   have hUe : IsEmpty (points B S hS U.1.toFunctor) := isEmpty_points_emptySpace Y
   have hsq : IsElementaryDistinguishedSquare B S hS Y.2 U.1 e.hom :=
     (AlgebraicGeometry.Space.isElementaryDistinguishedSquare_of_compl_subset B S hS) Y.2 U.1 U.2 X.2
-      e.hom (isOpenImmersion_of_isIso' e.hom)
+      e.hom (Space.isOpenImmersion_of_isIso B S hS e.hom)
       (fun y _ => pointsMap_surjective_of_isIso B S hS e.hom y)
   have hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor :=
     (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range B S hS) Y.2 U.2 (by
@@ -153,7 +149,9 @@ satisfies P.E.C.  `P(∅)`: `pec_of_isEmpty`.  Step: for an elementary distingui
 `(W₁ ⊆ W₂, f : V ⟶ W₂)` with `V` affine, the open part is isomorphic to `W₁`, which satisfies
 P.E.C. (`P(W₁)`, `pec_of_iso`), the affine `V` satisfies P.E.C. (Neeman 2024, Theorem 3.2 (iii),
 `pec_of_isAffineSpace`), so `W₂` does by Lemma A.8 (`pec_of_isElementaryDistinguishedSquare`).
-Stacks 09IT gives `P(X)`. -/
+Stacks 09IT gives `P(X)`.
+
+Source statement: Any quasi-compact quasi-separated algebraic space satisfies P.E.C. -/
 @[paper GL26 "lem:preferred_eq_class"]
 theorem pec_of_qcqs
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
@@ -220,6 +218,25 @@ theorem pec_of_qcqs
     (asIso (⊤ : Subfunctor X.1).ι) hTqc (qsSub ⊤ (isOpenSubspace_top X.2).1) hXqc hXqs
     (hTop (isOpenSubspace_top X.2) hTqc)
 
+/-- **The coaisle of a compact generator is bounded below uniformly**: for `X` quasi-compact
+quasi-separated, `T ⊆ |X|` closed with quasi-compact complement and `G` a compact generator of
+`D_{qc,T}(X)`, there is `A` such that every `Y` with `Hom(G[n], Y) = 0` for all `n ≥ 0` lies in
+`D^{≥ A}`.  This follows from [GL26, Lemma A.9] (`lem:preferred_eq_class`, `pec_of_qcqs`), applied
+to the `t`-structure generated by `G`. -/
+theorem detectsBelowUniformly_standardTStructure
+    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ)
+    (G : DqcZ X T) (hGc : IsCompactObject.{u} G) (hGg : IsZeroDetecting G) :
+    DetectsBelowUniformly (standardTStructure X T) G := by
+  have : HasCoproducts.{u} (DqcZ X T) := hasCoproducts X T hT
+  have : LocallySmall.{u} (DqcZ X T) := locallySmall_dqcZ X T
+  obtain ⟨tG, htG⟩ := exists_tStructure_le_zero_eq_coprod.{u} G
+    ((CategoricalPreliminaries.isCompactObject_iff_isCompactAb G).1 hGc)
+  exact detectsBelowUniformly_of_tStructureEquivalent (standardTStructure X T) tG G htG
+    ((pec_of_qcqs hZ X hXqc hXqs).stdInPreferredClass hZ hXqs T hT hTc G hGc hGg tG
+      (ge_one_iff_of_le_zero_eq_coprod G tG htG))
+
 end LemmaA9
 
-end RelativeFM.Spaces.AppendixA
+end FourierMukai.PreferredEquivalence

@@ -218,7 +218,7 @@ quotients are the terms $E_\infty^{p, n - p}$ of the infinity page
 $R\mathcal{H}om(E, F)$ has quasi-coherent cohomology.
 
 Source statement: $E_2^{p,q}:=H^p(X,\operatorname{\mathcal{E}\! \mathit{xt}}^q(E,F))
-\Longrightarrow\operatorname{Hom}(E,F[p+q])$.  Since
+\Longrightarrow\operatorname{Hom}(E,F[p+q])$. [...] Since
 $\operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}}(E,F) \in D^+_{\operatorname{coh}}(X)$, it
 follows that the spectral sequence converges. -/
 theorem abutsTo_localToGlobal :

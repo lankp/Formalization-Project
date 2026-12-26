@@ -1,9 +1,15 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.Adjoints.UpperTimes
-import FourierMukai.Duality.Discharge
+import FourierMukai.AlgebraicSpace.Defs
+import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
+import FourierMukai.Duality.NonVacuity
+import FourierMukai.Mates.Qcqs
+import FourierMukai.Perfectness.Characterization
+import FourierMukai.Statements.NonVacuity
 import FourierMukai.Duality.Sigma
 import FourierMukai.Duality.UnboundedRestriction
 import StacksFrontier.AlgebraicGeometry.Spaces.LocallyNoetherianFiniteType
@@ -13,12 +19,12 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SmoothAtlas
 /-!
 # `f^!` does not change along a morphism of compactifications
 
-GL26 `sec:duality_functors` defines `f^! := Lj^* ∘ p^×` for a Nagata compactification
-`f = p ∘ j` (Neeman 2023, Construction 9.4).  This file proves the step of the independence of
-the compactification that involves the duality functors: for two compactifications `c₃`, `c₁`
-of `f : Y ⟶ X` and a **morphism of compactifications** `q : c₃ ⟶ c₁` (`CompactificationHom`:
-`q` proper, `q ∘ j₃ = j₁`, `p₁ ∘ q = p₃` and `q⁻¹(j₁(Y)) = j₃(Y)`, that is the square
-`(j₃, 𝟙_Y, q, j₁)` is cartesian), there is a natural isomorphism
+GL26 `sec:duality_functors` defines `f^! := Lj^* ∘ p^×` for a Nagata compactification `f = p ∘ j`
+([Nee23, Construction 9.4]).  This file proves the step of the independence of the compactification
+that involves the duality functors: for two compactifications `c₃`, `c₁` of `f : Y ⟶ X` and a
+**morphism of compactifications** `q : c₃ ⟶ c₁` (`CompactificationHom`: `q` proper, `q ∘ j₃ = j₁`,
+`p₁ ∘ q = p₃` and `q⁻¹(j₁(Y)) = j₃(Y)`, that is the square `(j₃, 𝟙_Y, q, j₁)` is cartesian), there
+is a natural isomorphism
 
 `upperShriekIsoOfHom : Lj₃^* ∘ p₃^× ≅ Lj₁^* ∘ p₁^×`
 
@@ -26,26 +32,23 @@ on all of `D_qc(X)`, for `X` Noetherian.  It is the composite
 
 `Lj₃^*p₃^× ≅ Lj₃^*(p₁ ∘ q)^× ≅ Lj₃^*q^×p₁^× ≅ (𝟙_Y)^×Lj₁^*p₁^× ≅ L(𝟙_Y)^*Lj₁^*p₁^× ≅ Lj₁^*p₁^×`
 
-of `δ(q, p₁)` (`upperTimesCompIso`), the base change map of the cartesian square
-`(j₃, 𝟙_Y, q, j₁)`, invertible on all of `D_qc` because `𝟙_Y` is an isomorphism
-(`isIso_upperTimesBaseChange_app_of_isIso`, Neeman, arXiv:1406.7599, Lemma 5.20 (i)),
-`(𝟙_Y)^× ≅ L(𝟙_Y)^*` (`upperTimesIsoPullQc`, from the proof of GL26 Lemma 2.22) and Stacks 0D6D.
+of `δ(q, p₁)` (`upperTimesCompIso`), the base change map of the cartesian square `(j₃, 𝟙_Y, q, j₁)`,
+invertible on all of `D_qc` because `𝟙_Y` is an isomorphism
+(`isIso_upperTimesBaseChange_app_of_isIso`, [Nee23, Lemma 5.20 (i)]), `(𝟙_Y)^× ≅ L(𝟙_Y)^*`
+(`upperTimesIsoPullQc`, from the proof of GL26 Lemma 2.22) and Stacks 0D6D.
 
 Any two compactifications are dominated by a third through such morphisms (the closure of `Y`
-in `X̄₁ ×_X X̄₂`, Neeman's Construction 9.4; for algebraic spaces Stacks 088G:
-`exists_dominating_compactification`, `Duality/Domination.lean`), so `f^!` does not depend on
-the compactification (`nonempty_upperShriek_iso`, `Duality/Domination.lean`).
-
-Nothing is assumed: every input is an AxiomMath theorem.
+in the fibre product over `X` of the two compactifying spaces, [Nee23, Construction 9.4]; for
+algebraic spaces Stacks 088G: `exists_dominating_compactification`, `Duality/Domination.lean`), so
+`f^!` does not depend on the compactification (`nonempty_upperShriek_iso`,
+`Duality/Domination.lean`).
 
 ## Main results
 
 * `isNoetherian_of_isProper'`: An algebraic space proper over a Noetherian algebraic space is
-  Noetherian (Stacks 04ZK; the proof of …
+  Noetherian (Stacks 04ZK).
 * `isQcqsHom_of_qcqs`: A morphism between quasi-compact quasi-separated spaces satisfies the
   hypotheses of Stacks 0E55.
-* `upperTimesCongr`: `f^×` depends only on `f`: equal morphisms have isomorphic twisted inverse
-  images.
 * `CompactificationHom`: A morphism of compactifications.
 * `upperShriekIsoOfHom`: The morphism of compactifying spaces.
 -/
@@ -54,9 +57,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified.Duality
+namespace FourierMukai.Duality
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -87,11 +90,6 @@ theorem isQcqsHom_of_qcqs {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
   ⟨hXqc, hXqs, hYqs, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom,
     isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom⟩
 
-/-- `f^×` depends only on `f`: equal morphisms have isomorphic twisted inverse images. -/
-def upperTimesCongr {X Y : AlgebraicSpaces B S hS} {f f' : X ⟶ Y} (h : f = f')
-    (hf : IsQcqsHom hZ f) (hf' : IsQcqsHom hZ f') : upperTimes f hf ≅ upperTimes f' hf' :=
-  eqToIso (by subst h; rfl)
-
 /-- **A morphism of compactifications** `c₃ ⟶ c₁` of `f : Y ⟶ X`: a proper `q` between the
 compactifying spaces with `p₁ ∘ q = p₃` and with the square `(j₃, 𝟙_Y, q, j₁)` cartesian, i.e.
 `q ∘ j₃ = j₁` and `q⁻¹(j₁(Y)) = j₃(Y)`. -/
@@ -103,9 +101,9 @@ structure CompactificationHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
   comm_p : q ≫ c₁.p = c₃.p
   isPullback : IsPullback c₃.j (𝟙 Y) q c₁.j
 
-/-- **`f^!` along a morphism of compactifications** (Neeman 2023, Construction 9.4): for a
-morphism `φ : c₃ ⟶ c₁` of compactifications of `f : Y ⟶ X`, `X` Noetherian and `Y` quasi-compact
-and quasi-separated, `Lj₃^* ∘ p₃^× ≅ Lj₁^* ∘ p₁^×` on all of `D_qc(X)`. -/
+/-- **`f^!` along a morphism of compactifications** ([Nee23, Construction 9.4]): for a morphism
+`φ : c₃ ⟶ c₁` of compactifications of `f : Y ⟶ X`, `X` Noetherian and `Y` quasi-compact and
+quasi-separated, `Lj₃^* ∘ p₃^× ≅ Lj₁^* ∘ p₁^×` on all of `D_qc(X)`. -/
 def upperShriekIsoOfHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     {c₃ c₁ : Compactification f} (φ : CompactificationHom c₃ c₁)
     (hXN : IsNoetherian B S hS hZ X.1) (hYqc : IsQuasiCompactSpace B S hS Y.1)
@@ -132,10 +130,10 @@ def upperShriekIsoOfHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
   have : IsIso (upperTimesBaseChange φ.isPullback hq hYqc hYqs hj₁f) :=
     NatIso.isIso_of_isIso_app _
   let eId : upperTimes (𝟙 Y) hid ≅ pullQc (𝟙 Y) :=
-    Spaces.Duality.upperTimesIsoPullQc (𝟙 Y)
-      hid (LP26.isOpenImmersion_id Y) hcl
+    FourierMukai.Duality.upperTimesIsoPullQc (𝟙 Y)
+      hid (WeakApproximability.isOpenImmersion_id Y) hcl
   exact Functor.isoWhiskerRight (upperTimesCongr φ.comm_p.symm hp₃ hqp ≪≫
-      Spaces.Duality.upperTimesCompIso φ.q c₁.p hq hp₁ hqp)
+      FourierMukai.Duality.upperTimesCompIso φ.q c₁.p hq hp₁ hqp)
       (pullQc c₃.j) ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft (upperTimes c₁.p hp₁)
@@ -144,7 +142,7 @@ def upperShriekIsoOfHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
         quasicoherentDerivedModulePullbackCompIso (𝟙 Y) c₁.j ≪≫
         eqToIso (by rw [Category.id_comp]; rfl))
 
-end RelativeFM.SpacesVerified.Duality
+end FourierMukai.Duality
 
-#print axioms RelativeFM.SpacesVerified.Duality.isNoetherian_of_isProper'
-#print axioms RelativeFM.SpacesVerified.Duality.upperShriekIsoOfHom
+#print axioms FourierMukai.Duality.isNoetherian_of_isProper'
+#print axioms FourierMukai.Duality.upperShriekIsoOfHom

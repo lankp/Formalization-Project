@@ -1,17 +1,18 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
+import FourierMukai.BaseChange.Adjoints.AdjointKernel
 import FourierMukai.Equivalence.DescentFaithfullyFlat
 import FourierMukai.BaseChange.BoundedCoherent.Triangulated
 import FourierMukai.Openness.ConeSupport
 import FourierMukai.AlgebraicSpace.Points.ClosedPoints
-import FourierMukai.AlgebraicSpace.Points.DerivedNakayamaDischarge
-import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackDischarge
+import FourierMukai.AlgebraicSpace.Points.DerivedFibreSupport
+import FourierMukai.RelativelyQuasiPerfect.TensorComparisonIso
 import FourierMukai.BaseChange.Properness.PerfectViaCoherent
 import FourierMukai.BaseChange.BoundedCoherent.PreservationCriterion
-import FourierMukai.RelativelyPerfect.Discharge
+import FourierMukai.RelativelyPerfect.EtaleLocality
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedDualExactPairing
 import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
@@ -28,32 +29,32 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 * `isIso_of_isIso_pull_closedPt`: for `f : Y ⟶ S'` proper, `S'` Noetherian, a morphism
   `φ : E ⟶ F` of `D^b_coh(Y)` is invertible as soon as `Lt^*φ` is, for every finite-type
   representative `x : Spec k ⟶ S'` of a closed point and `t : Y ×_{S'} Spec k ⟶ Y`.  It is applied
-  to `cone(η_P)`.  Proof: the cone `C` lies in `D^b_coh(Y)` (`Dbcoh.dbCoh_obj₃`), so
+  to `cone(η_P)`.  Proof: the cone `C` lies in `D^b_coh(Y)` (`BaseChange.dbCoh_obj₃`), so
   `f(Supp C)` is closed (Stacks 07TZ, `|f|` closed); if it were nonempty it would contain a closed
-  point `s` (`rmk:topological_fact_for_stacks`, `Points.exists_isClosedPt_of_isClosed`) with a
-  finite-type representative `x` (Stacks 0H1U, 06QX,
-  `RelativeFM.Spaces.Properness.exists_representative_isFiniteTypeHom_of_isClosedPt`), and
+  point `s` (`rmk:topological_fact_for_stacks`, `AlgebraicSpace.exists_isClosedPt_of_isClosed`) with
+  a finite-type representative `x` (Stacks 0H1U, 06QX,
+  `FourierMukai.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt`), and
   `Lt^*C ≅ 0`.
   For `q ∈ Supp C` over `s`, a representative `y` of `q` factors as `y = t ∘ h` after a field
-  extension (Stacks 03BT, 03BU, `Dbcoh.exists_representative_over`), so `Ly^*C ≅ Lh^*Lt^*C ≅ 0` and
-  `q ∉ Supp C` by Lemma 2.9 (`Openness.isZero_pull_fst_iff`, "⇒"), which is absurd.  So `Supp C = ∅`
-  and `C ≅ 0`.
+  extension (Stacks 03BT, 03BU, `BaseChange.exists_representative_over`), so `Ly^*C ≅ Lh^*Lt^*C ≅ 0`
+  and `q ∉ Supp C` by Lemma 2.9 (`Openness.isZero_pull_fst_iff`, "⇒"), which is absurd.  So
+  `Supp C = ∅` and `C ≅ 0`.
 * **`descent_dbCoh_closedFibres`: Proposition 10.11 (2)** (`prop:descent2_closed`), both
   cases.  As in GL26: the unit `η_P` of `Φ_K ⊣ Φ_{K'}` (`descentAdj`) at `P ∈ D^b_coh(Y₁)`, and
   for equivalences the counit `ε_Q` at `Q ∈ D^b_coh(Y₂)`, are invertible after pulling back to
   every closed fibre (`eq_ff_descent`, the fibre transform being fully faithful, resp. an
   equivalence, on `D_qc` by Lemma 10.9 over `Spec k`), hence invertible.
 
-## What is used
+## Implementation notes
 
-Tagged AxiomMath inputs; Proposition 3.12 (3) ⇒ (1) (`SpacesVerified.perf_of_tensorPointBounded`);
-Lemma 9.2 (`BaseChangeAdjoints.isIso_relativeDualBaseChange`); Corollary 9.4
-(`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`: `Φ_{K'}` maps
-`D^b_coh(Y₂)` into `D^b_coh(Y₁)`, used for `cone(η_P)`, as in GL26); Proposition 6.2
-(`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 2.9
-(`RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport`) and the finite-type
+The proofs use AxiomMath's Proposition 3.12 (3) ⇒ (1) (`Perfectness.perf_of_tensorPointBounded`);
+Lemma 9.2 (`BaseChange.isIso_relativeDualBaseChange`); Corollary 9.4
+(`BaseChange.dbCoh_obj_of_adjunction_transformOver`: `Φ_{K'}` maps `D^b_coh(Y₂)` into
+`D^b_coh(Y₁)`, used for `cone(η_P)`, as in GL26); Proposition 6.2
+(`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 2.9
+(`FourierMukai.AlgebraicSpace.supp_eq_derivedFibreSupport`) and the finite-type
 representatives of closed points
-(`RelativeFM.Spaces.Properness.exists_representative_isFiniteTypeHom_of_isClosedPt`) by name.
+(`FourierMukai.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt`).
 
 ## Boundedness
 
@@ -66,12 +67,12 @@ quasi-affine by Stacks 09TF), which is what Lemma 10.9 over `Spec k` needs.
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
-  AlgebraicGeometry.Space RelativeFM.FMCube
+  AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.DescentAscent
+namespace FourierMukai.Equivalence
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.BaseChange
-  RelativeFM.Spaces.Dbcoh RelativeFM.Spaces.Mates RelativeFM.Spaces.QuasiPerfectRest
+open FourierMukai.AlgebraicSpace FourierMukai.BaseChange FourierMukai.CategoricalPreliminaries
+  FourierMukai.IntegralTransform FourierMukai.RelativelyPerfect
 
 universe u
 
@@ -129,14 +130,14 @@ theorem isIso_of_isIso_pull_closedPt (hS' : IsNoetherianSpace hZ S') (hf : IsPro
       IsIso ((pull (pullback.fst f x.hom)).map φ)) : IsIso φ := by
   have hY := isNoetherianSpace_of_isProperHom hZ f hS' hf
   obtain ⟨C, g, δ, hT⟩ := distinguished_cocone_triangle φ
-  have hC : DbCoh Y C := Dbcoh.dbCoh_obj₃ hT hE hF
+  have hC : DbCoh Y C := BaseChange.dbCoh_obj₃ hT hE hF
   have hZc := Openness.isClosed_image_derivedFibreSupport hZ f hS' hf hC
-  have him : ptsMap f '' Points.derivedFibreSupport Y C = ∅ := by
+  have him : ptsMap f '' AlgebraicSpace.derivedFibreSupport Y C = ∅ := by
     by_contra hne
     obtain ⟨s, hs, hsc⟩ :=
-      Points.exists_isClosedPt_of_isClosed hS' hZc (Set.nonempty_iff_ne_empty.2 hne)
+      AlgebraicSpace.exists_isClosedPt_of_isClosed hS' hZc (Set.nonempty_iff_ne_empty.2 hne)
     obtain ⟨x, hx, hxft⟩ :=
-      (Spaces.Properness.exists_representative_isFiniteTypeHom_of_isClosedPt B S hS) hZ hS'
+      (FourierMukai.BaseChange.exists_representative_isFiniteTypeHom_of_isClosedPt B S hS) hZ hS'
       s hsc
     have hT' := (pull (pullback.fst f x.hom)).map_distinguished _ hT
     have hz : IsZero ((pull (pullback.fst f x.hom)).obj C) :=
@@ -144,8 +145,8 @@ theorem isIso_of_isIso_pull_closedPt (hS' : IsNoetherianSpace hZ S') (hf : IsPro
     exact (Openness.isZero_pull_fst_iff hZ f hf
       hC.1.2 hC.2 x).1 hz (by rw [hx]; exact hs)
   have hsuppC : supp Y C = ∅ := by
-    rw [RelativeFM.SpacesVerified.PointsSupport.supp_eq_derivedFibreSupport hZ Y hY C hC.1.2
-      (Properness.dminusCoh_of_isPseudoCoherent hZ hY hC.1.2 hC.2).2]
+    rw [FourierMukai.AlgebraicSpace.supp_eq_derivedFibreSupport hZ Y hY C hC.1.2
+      (BaseChange.dminusCoh_of_isPseudoCoherent hZ hY hC.1.2 hC.2).2]
     exact Set.image_eq_empty.1 him
   exact (Triangle.isZero₃_iff_isIso₁ _ hT).1 (Openness.isZero_of_supp_eq_empty hsuppC)
 
@@ -166,25 +167,25 @@ with `K ∈ D_qc(Y₁ ×_{S'} Y₂)` pseudo-coherent and relatively perfect over
 `x : Spec k ⟶ S'` a representative, the fibre kernel `L(x')^*K` satisfies the hypotheses of
 Lemma 10.9 over `Spec k`: it is pseudo-coherent (Stacks 08H4) and relatively perfect over both
 factors (`isRelPerfOver*_baseChangeKernel`, `x` being quasi-affine by Stacks 09TF,
-`Points.Representative.isQuasiAffineHom_hom`).  Only `D_qc` and pseudo-coherence are used on the
-fibre (no boundedness of `L(x')^*K`). -/
+`AlgebraicSpace.Representative.isQuasiAffineHom_hom`).  Only `D_qc` and pseudo-coherence are used on
+the fibre (no boundedness of `L(x')^*K`). -/
 theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_representative (hS' : IsNoetherianSpace hZ S') (hf₁ :
     IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
-    {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : IsPseudoCoherent _ K)
+    {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
     (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) (x : Representative S') :
     List.TFAE
-      [FullyFaithfulOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom K),
-        FullyFaithfulOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K),
-        FullyFaithfulOn (Perf _) (Perf _) (fibreTransform f₁ f₂ x.hom K)] ∧
-    (IsEquivalenceOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K) →
-      IsEquivalenceOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom K)) ∧
+      [FullyFaithfulOn (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K),
+        FullyFaithfulOn (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K),
+        FullyFaithfulOn (Perf _) (Perf _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)] ∧
+    (IsEquivalenceOn (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K) →
+      IsEquivalenceOn (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)) ∧
     List.TFAE
-      [IsEquivalenceOn (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom K),
-        IsEquivalenceOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K),
-        IsEquivalenceOn (Perf _) (Perf _) (fibreTransform f₁ f₂ x.hom K)] := by
+      [IsEquivalenceOn (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K),
+        IsEquivalenceOn (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K),
+        IsEquivalenceOn (Perf _) (Perf _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)] := by
   have hT' := isNoetherianSpace_space hZ x
-  have hxqa := Points.Representative.isQuasiAffineHom_hom hS'.2.1 x
+  have hxqa := AlgebraicSpace.Representative.isQuasiAffineHom_hom hS'.2.1 x
   exact tfae_fFOrEquivOn_dqc_dbCoh_perf_core
     hZ (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom) hT'
     (isNoetherianSpace_of_isProperHom hZ _ hT' (isProperHom_snd hf₁))
@@ -198,44 +199,39 @@ theorem tfae_fFOrEquivOn_dqc_dbCoh_perf_representative (hS' : IsNoetherianSpace 
     (isRelPerfOverSnd_baseChangeKernel hZ
       f₁ f₂ x.hom hS' hT' hf₁ hfl₁ hf₂ hxqa h2)
 
-set_option maxHeartbeats 1600000 in
--- the adjunctions of Proposition 9.3 and their (co)units are large terms
-set_option maxRecDepth 8000 in
-set_option synthInstance.maxHeartbeats 400000 in
-
 /-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`), for fixed data: if
 the fibre transforms at the finite-type representatives of closed points are fully faithful
 (resp. equivalences) on `D^b_coh`, so is `Φ_K` (module docstring). -/
 theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
-    {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : IsPseudoCoherent _ K)
+    {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
     (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) :
     ((∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
-        FullyFaithfulOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K)) →
+        FullyFaithfulOn (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)) →
       FullyFaithfulOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K)) ∧
     ((∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
-        IsEquivalenceOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K)) →
+        IsEquivalenceOn (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)) →
       IsEquivalenceOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K)) := by
   have hY₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
   have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
   have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
-  have := Dqc_isTriangulated Y₁
-  have := Dqc_isTriangulated Y₂
-  have : (Dqc Y₂).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived Y₂
+  have : (Dqc Y₂).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc
+    Y₂
   -- `K` is quasi-perfect over `Y₂` and in `D^b_coh` (Proposition 6.2)
   let Kq : (Dqc (pullback f₁ f₂)).FullSubcategory := ⟨K, hKq⟩
-  have hKm : DminusCoh _ K := Properness.dminusCoh_of_isPseudoCoherent hZ hW hKq hKpc
+  have hKm : DminusCoh _ K := BaseChange.dminusCoh_of_isPseudoCoherent hZ hW hKq hKpc
   have hqp : IsQuasiPerfect (pullback.snd f₁ f₂) K :=
-    (Spaces.Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ _ hY₂ hW
+    (FourierMukai.BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ _ hY₂ hW
         (isProperHom_snd hf₁) K hKm).1.1 h2
-  have hKdb : DbCoh _ K := (Spaces.Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ _
+  have hKdb : DbCoh _ K := (FourierMukai.BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh
+    hZ _
       hY₂ hW (isProperHom_snd hf₁) K hKm).2 h2
   -- `Φ_K ⊣ Φ_{K'}` over `S'`; `Φ_K` and `Φ_{K'}` preserve `D^b_coh` (Proposition 6.8, Cor. 9.4)
   let adj := descentAdj
     hZ f₁ f₂ hY₂ hW hf₁ hf₂ Kq hqp
   let e := transformDqcIso f₁ f₂
-    (Kernels.isQuasiCompact_of_isProper (isProperHom_snd hf₁))
-    (Kernels.isQuasiSeparated_of_isProper (isProperHom_snd hf₁)) Kq
+    (IntegralTransform.isQuasiCompact_of_isProper (isProperHom_snd hf₁))
+    (IntegralTransform.isQuasiSeparated_of_isProper (isProperHom_snd hf₁)) Kq
   have hDb : ∀ A, DbCoh Y₁ A → DbCoh Y₂ ((transformOver f₁ f₂ K).obj A) :=
     transformOver_preserves_dbCoh_of_isRelativelyPerfect
       hZ f₁ f₂ hS' hf₁ hf₂ hKq hKpc h1
@@ -243,21 +239,21 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ :
       DbCoh Y₁ ((pullQc (pullback.snd f₁ f₂) ⋙
         tensorQc (descentKernel hZ f₁ f₂ hY₂ hW Kq) ⋙
           pushQc (pullback.fst f₁ f₂)
-            (Kernels.isQuasiCompact_of_isProper (isProperHom_fst hf₂))
-            (Kernels.isQuasiSeparated_of_isProper (isProperHom_fst hf₂))).obj B).obj :=
-    fun B hB => Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver hZ f₁ f₂
+            (IntegralTransform.isQuasiCompact_of_isProper (isProperHom_fst hf₂))
+            (IntegralTransform.isQuasiSeparated_of_isProper (isProperHom_fst hf₂))).obj B).obj :=
+    fun B hB => FourierMukai.BaseChange.dbCoh_obj_of_adjunction_transformOver hZ f₁ f₂
       hS' hf₁ hf₂ K hKq hKpc h2 _ e _ adj B hB
   -- at a representative `x` of a point of `S'`: `eq:ff_descent1`, `eq:ff_descent2`
   have hfib : ∀ x : Representative S',
-      (FullyFaithfulOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K) →
+      (FullyFaithfulOn (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K) →
         ∀ A : (Dqc Y₁).FullSubcategory,
           IsIso ((pull (pullback.fst f₁ x.hom)).map (adj.unit.app A).hom)) ∧
-      (IsEquivalenceOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K) →
+      (IsEquivalenceOn (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K) →
         ∀ A : (Dqc Y₂).FullSubcategory,
           IsIso ((pull (pullback.fst f₂ x.hom)).map (adj.counit.app A).hom)) := by
     intro x
     have hT' := isNoetherianSpace_space hZ x
-    have hxqa := Points.Representative.isQuasiAffineHom_hom hS'.2.1 x
+    have hxqa := AlgebraicSpace.Representative.isQuasiAffineHom_hom hS'.2.1 x
     have hY₁T := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ x.hom) hT'
       (isProperHom_snd hf₁)
     have hY₂T := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₂ x.hom) hT'
@@ -266,16 +262,16 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ :
       (pullback.snd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)) hY₂T
       (isProperHom_snd (isProperHom_snd hf₁))
     have : (Dqc (pullback f₂ x.hom)).IsClosedUnderIsomorphisms :=
-      Supported.isClosedUnderIsomorphisms_qcohDerived _
+      AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
     have h2T := isRelPerfOverSnd_baseChangeKernel hZ
       f₁ f₂ x.hom hS' hT' hf₁ hfl₁ hf₂ hxqa h2
-    have hKTm : DminusCoh _ (baseChangeKernel f₁ f₂ x.hom K) :=
-      Properness.dminusCoh_of_isPseudoCoherent hZ hWT
+    have hKTm : DminusCoh _ (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K) :=
+      BaseChange.dminusCoh_of_isPseudoCoherent hZ hWT
         (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K
         hKq) (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ K hKpc)
     have hqpT : IsQuasiPerfect (pullback.snd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom))
-        (baseChangeKernel f₁ f₂ x.hom K) :=
-      (Spaces.Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ _ hY₂T hWT
+        (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K) :=
+      (FourierMukai.BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ _ hY₂T hWT
           (isProperHom_snd (isProperHom_snd hf₁)) _ hKTm).1.1 h2T
     -- Lemma 10.9 over `Spec k` (on `D_qc` only: no boundedness of `L(x')^*K` is used)
     have hTl := tfae_fFOrEquivOn_dqc_dbCoh_perf_representative
@@ -284,12 +280,12 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ :
     have hdesc := eq_ff_descent
       hZ f₁ f₂ x.hom hY₁ hY₂ hW hY₁T
       hY₂T hWT hf₁ hfl₁ hf₂ hfl₂ hxqa Kq hqp hKdb h2 hqpT
-    let adj' := descentAdj'
+    let adj' := baseChangeDescentAdj
       hZ f₁ f₂ x.hom hY₂ hW hY₁T hY₂T hWT hf₁ hf₂ hfl₁ hxqa
       Kq hKdb h2 hqpT
     let e' := fibreTransformDqcIso f₁ f₂ x.hom
-      (Kernels.isQuasiCompact_of_isProper (isProperHom_snd (isProperHom_snd hf₁)))
-      (Kernels.isQuasiSeparated_of_isProper (isProperHom_snd (isProperHom_snd hf₁))) Kq
+      (IntegralTransform.isQuasiCompact_of_isProper (isProperHom_snd (isProperHom_snd hf₁)))
+      (IntegralTransform.isQuasiSeparated_of_isProper (isProperHom_snd (isProperHom_snd hf₁))) Kq
     refine ⟨fun hff A => ?_, fun heq A => ?_⟩
     · obtain ⟨_, _⟩ := (fullyFaithfulOn_iff_of_forall (fun X => X.property)
         (fun Y => Y.property)).1 ((fullyFaithfulOn_iff_of_iso e' le_rfl).1 ((hTl.1.out 1 2).2 hff))
@@ -304,12 +300,12 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ :
   -- `η_P` invertible for `P ∈ D^b_coh(Y₁)`, `ε_Q` for `Q ∈ D^b_coh(Y₂)`
   let Q₁ : ObjectProperty (Dqc Y₁).FullSubcategory := fun A => DbCoh Y₁ A.obj
   let Q₂ : ObjectProperty (Dqc Y₂).FullSubcategory := fun A => DbCoh Y₂ A.obj
-  have hFQ : ∀ A, Q₁ A → Q₂ ((BaseChangeAdjoints.transform (pullback.fst f₁ f₂)
-      (pullback.snd f₁ f₂) (Kernels.isQuasiCompact_of_isProper (isProperHom_snd hf₁))
-      (Kernels.isQuasiSeparated_of_isProper (isProperHom_snd hf₁)) Kq).obj A) :=
+  have hFQ : ∀ A, Q₁ A → Q₂ ((BaseChange.transform (pullback.fst f₁ f₂)
+      (pullback.snd f₁ f₂) (IntegralTransform.isQuasiCompact_of_isProper (isProperHom_snd hf₁))
+      (IntegralTransform.isQuasiSeparated_of_isProper (isProperHom_snd hf₁)) Kq).obj A) :=
     fun A h => hDb A.obj h
   have hunit : (∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
-      FullyFaithfulOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K)) →
+      FullyFaithfulOn (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)) →
       ∀ A, Q₁ A → IsIso (adj.unit.app A) := fun H A hA => by
     have : IsIso (adj.unit.app A).hom :=
       isIso_of_isIso_pull_closedPt
@@ -318,15 +314,15 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ :
     have : IsIso ((Dqc Y₁).ι.map (adj.unit.app A)) := this
     exact isIso_of_reflects_iso _ (Dqc Y₁).ι
   have hff : (∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
-      FullyFaithfulOn (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K)) →
+      FullyFaithfulOn (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)) →
       FullyFaithfulOn (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) := fun H =>
-    (fullyFaithfulOn_iff_of_iso e BaseChangeAdjoints.dbCoh_le_dqc).2
+    (fullyFaithfulOn_iff_of_iso e BaseChange.dbCoh_le_dqc).2
       (fullyFaithfulOn_of_isIso_unit_app adj hFQ (hunit H))
   refine ⟨hff, fun H => ?_⟩
-  have hffQ := (fullyFaithfulOn_iff_of_iso e BaseChangeAdjoints.dbCoh_le_dqc).1
+  have hffQ := (fullyFaithfulOn_iff_of_iso e BaseChange.dbCoh_le_dqc).1
     (hff fun x hx hxft => (H x hx hxft).fullyFaithfulOn)
-  refine (isEquivalenceOn_iff_of_iso e BaseChangeAdjoints.dbCoh_le_dqc
-    BaseChangeAdjoints.dbCoh_le_dqc).2
+  refine (isEquivalenceOn_iff_of_iso e BaseChange.dbCoh_le_dqc
+    BaseChange.dbCoh_le_dqc).2
     (isEquivalenceOn_of_fullyFaithfulOn hffQ fun B hB => ⟨_, hR B hB, ⟨?_⟩⟩)
   have : IsIso (adj.counit.app B).hom :=
     isIso_of_isIso_pull_closedPt
@@ -339,12 +335,12 @@ theorem descent_dbCoh_closedFibres_core (hS' : IsNoetherianSpace hZ S') (hf₁ :
 /-- **Proposition 10.11 (2)** (`prop:descent`, case `prop:descent2_closed`).  In Setup 2.20 with
 `S'` Noetherian and `f_i` proper flat, let `K ∈ D_qc(Y₁ ×_{S'} Y₂)` be pseudo-coherent and
 relatively perfect over each `Y_i`.  If `Φ_{L(t')^*K}` is fully faithful (`equiv = false`), resp. an
-equivalence (`equiv = true`), on `D^b_coh` for every finite-type representative
-`t : Spec k ⟶ S'` of a closed point of `|S'|`, then so is `Φ_K`.  (The base `T = Spec k` is
-Noetherian, as Setup 2.20 requires.)  From tagged AxiomMath inputs, Proposition 3.12 (3) ⇒ (1),
-Proposition 6.2 (`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 9.2
-(`BaseChangeAdjoints.isIso_relativeDualBaseChange`) and Corollary 9.4
-(`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`), used by name.
+equivalence (`equiv = true`), on `D^b_coh` for every finite-type representative `t : Spec k ⟶ S'` of
+a closed point of `|S'|`, then so is `Φ_K`.  (The base `T = Spec k` is Noetherian, as Setup 2.20
+requires.) From theorems of AxiomMath, Proposition 3.12 (3) ⇒ (1), Proposition 6.2
+(`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`), Lemma 9.2
+(`BaseChange.isIso_relativeDualBaseChange`) and Corollary 9.4
+(`BaseChange.dbCoh_obj_of_adjunction_transformOver`), used by name.
 
 Source statement: "Consider \Cref{setup:fm_cube_pullback}.  Let
 $K\in D_{qc}(Y_1 \times_{S} Y_2)$ be pseudocoherent and relatively perfect over each $Y_i$.  If
@@ -356,10 +352,10 @@ then so is $\Phi_{K}$."  This is case (2); case (1) is
 @[paper GL26 "prop:descent" "(2)"]
 theorem descent_dbCoh_closedFibres (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
-    (K : D B S hS (pullback f₁ f₂)) (hKq : Dqc _ K) (hKpc : IsPseudoCoherent _ K)
+    (K : D B S hS (pullback f₁ f₂)) (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
     (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) (equiv : Bool)
     (h : ∀ x : Representative S', IsClosedPt x.point → IsFiniteTypeHom x.hom →
-      FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K)) :
+      FFOrEquivOn equiv (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)) :
     FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) := by
   have hc := descent_dbCoh_closedFibres_core hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc h1 h2
   cases equiv
@@ -368,4 +364,4 @@ theorem descent_dbCoh_closedFibres (hS' : IsNoetherianSpace hZ S') (hf₁ : IsPr
 
 end Proof
 
-end RelativeFM.Spaces.DescentAscent
+end FourierMukai.Equivalence

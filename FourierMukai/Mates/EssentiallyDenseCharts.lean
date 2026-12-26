@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.Adjoints.UpperTimes
 import FourierMukai.Mates.BaseChangeMorphisms
@@ -8,20 +9,19 @@ import FourierMukai.Mates.EssentiallyDense
 import FourierMukai.Mates.EssentiallyDenseAffine
 
 /-!
-# GL26 Lemma 7.20, (1) ⟹ (3), unconditional
+# GL26 Lemma 7.20, (1) ⟹ (3)
 
 Guisado Villalgordo–Lank (GL26), **Lemma 7.20** (`lem:characterize_tor-independence`),
 (1) ⟹ (3): for a fibered square `X' = X ×_Z Z'` of quasi-compact quasi-separated algebraic spaces,
 if the `^*`-`_*` base change map `θ_□` is invertible, then `X` and `Z'` are Tor independent over `Z`
-(`torIndep_of_isIso_theta_unconditional`; it applies, `torIndep_of_isIso_theta_nonVacuity`).
+(`torIndep_of_isIso_theta`; it applies, `FourierMukai.Examples.torIndep_of_isIso_theta_nonVacuity`).
 
-It is `Spaces.Mates.torIndep_of_isIso_theta_of_chartData`, proved here from three steps:
+It is `Mates.torIndep_of_isIso_theta_of_chartData`, proved here from three steps:
 
 * the charts (diagram `eq:cube_affine_reduction` and the two reductions after it),
-  `charts_unconditional`, constructed below;
-* Lank 2026c, Proposition 1.4 (`essentialDensity_unconditional`, from `Mates.essentialDensity`
-  with its inputs discharged);
-* the affine case, Lipman's Lemma 3.10.3.1 (`Lemma720Affine.affineLipman_unconditional`).
+  `nonempty_chartData`, constructed below;
+* Lank 2026c, Proposition 1.4 (`essentialDensity`);
+* the affine case, Lipman's Lemma 3.10.3.1 (`Mates.torIndependent_of_thetaIsoAtStructure`).
 
 ## Main results
 
@@ -37,33 +37,32 @@ It is `Spaces.Mates.torIndep_of_isIso_theta_of_chartData`, proved here from thre
   of `Sp`.
 * `exists_yoneda_map`: A morphism of `Sp` between represented spaces comes from a morphism of the
   site (Yoneda).
-* `charts_unconditional`: The charts for Lemma 7.20, (1) ⟹ (3)
+* `nonempty_chartData`: The charts for Lemma 7.20, (1) ⟹ (3)
   (`lem:characterize_tor-independence`).
-* `essentialDensity_unconditional`: Lank 2026c, Proposition 1.4 (used for Lemma 7.20, (1) ⟹ (3)).
-* `torIndep_of_isIso_theta_unconditional`: Lemma 7.20, (1) ⟹ (3)
+* `essentialDensity`: Lank 2026c, Proposition 1.4 (used for Lemma 7.20, (1) ⟹ (3)).
+* `torIndep_of_isIso_theta`: Lemma 7.20, (1) ⟹ (3)
   (`lem:characterize_tor-independence`).
-* `tfae_isIso_theta_isIso_upperTimesXi_torIndep_unconditional`: Lemma 7.20
+* `tfae_isIso_theta_isIso_upperTimesXi_torIndep`: Lemma 7.20
   (`lem:characterize_tor-independence`).
-* `torIndep_of_isIso_theta_nonVacuity`: Non-vacuity of Lemma 7.20, (1) ⟹ (3).
-* `Spaces.Mates.torIndep_of_isIso_theta_of_chartData`: Lemma 7.20, (1) ⟹ (3), for a square with
+* `Mates.torIndep_of_isIso_theta_of_chartData`: Lemma 7.20, (1) ⟹ (3), for a square with
   chart data.
-* `Spaces.Mates.isPullback_and_torIndep_vert_comp`,
-  `Spaces.Mates.isPullback_and_torIndep_and_beta_vert_comp`: Lemma 7.21, with the inputs of
-  `FourierMukai/Mates/BaseChange.lean`; `Spaces.Mates.isPullback_and_torIndep_vert_comp_id`: it
+* `Mates.isPullback_and_torIndep_vert_comp`,
+  `Mates.isPullback_and_torIndep_and_beta_vert_comp`: Lemma 7.21, with the results of
+  `FourierMukai/Mates/BaseChange.lean`; `Mates.isPullback_and_torIndep_vert_comp_id`: it
   applies.
-* `isPullback_and_torIndep_vert_comp_unconditional`: Lemma 7.21 (1) (`lem:tor-independence_pastes`).
-* `isPullback_and_torIndep_and_beta_vert_comp_unconditional`: Lemma 7.21
+* `isPullback_and_torIndep_vert_comp`: Lemma 7.21 (1) (`lem:tor-independence_pastes`).
+* `isPullback_and_torIndep_and_beta_vert_comp`: Lemma 7.21
   (`lem:tor-independence_and_beta_pasting`).
-* `isPullback_and_torIndep_vert_comp_id_unconditional`: Lemma 7.21 applies.
+* `isPullback_and_torIndep_vert_comp_id`: Lemma 7.21 applies.
 
 ## Construction
 
 1. An affine étale surjective chart `c : W = h_{W₀} ⟶ Z` (Stacks 03H0, `Z` quasi-compact;
-   `RelPerfect.exists_affine_etale_chart`).
-2. `PX = X ×_Z W`, `PY = Z' ×_Z W`, `XW = X' ×_{Z'} PY`, with `XW = PX ×_W PY` by pasting
-   (Mathlib's `IsPullback.paste_horiz`, `IsPullback.of_right`).  Fibre products of quasi-compact
+   `RelativelyPerfect.exists_affine_etale_chart`).
+2. `PX = X ×_Z W`, `PY = Z' ×_Z W`, `XW = X' ×_{Z'} PY`, with `XW = PX ×_W PY` by pasting (Mathlib's
+   `IsPullback.paste_horiz`, `IsPullback.of_right`).  Fibre products of quasi-compact
    quasi-separated spaces over a quasi-separated one are quasi-compact quasi-separated
-   (`BoxGeneration.pullback_isQcqs`: Stacks 073B, discharged).
+   (`RelativelyQuasiPerfect.pullback_isQcqs`: Stacks 073B).
 3. Étale and surjective are stable under base change (AxiomMath's `isEtale_of_isPullback`,
    `isSurjective_of_isPullback`); `c` is separated because `W` is an affine scheme (AxiomMath's
    `isSeparated_of_scheme_isSeparated`), hence so is its base change `s : PX ⟶ X` (Stacks 03KL,
@@ -77,9 +76,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified.Lemma720Charts
-
-open RelativeFM.Spaces RelativeFM.Spaces.Mates RelativeFM.Spaces.BaseChange
+namespace FourierMukai.Mates
 
 universe u
 
@@ -93,10 +90,10 @@ abbrev spMk (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
   ⟨X, hqc, hqs⟩
 
 /-- The fibre product in `AlgebraicSpaces` of two morphisms of `Sp` is quasi-compact and
-quasi-separated (Stacks 073B, `BoxGeneration.pullback_isQcqs` with its inputs discharged). -/
+quasi-separated (Stacks 073B, `RelativelyQuasiPerfect.pullback_isQcqs`). -/
 theorem isQcqs_pullback {Y₁ Y₂ T : Sp B S hS hZ} (f₁ : Y₁ ⟶ T) (f₂ : Y₂ ⟶ T) :
     IsQcqs hZ (pullback f₁.hom f₂.hom) :=
-  BoxGeneration.pullback_isQcqs f₁.hom f₂.hom hZ
+  RelativelyQuasiPerfect.pullback_isQcqs f₁.hom f₂.hom hZ
     T.property.2 Y₁.property.1 Y₁.property.2 Y₂.property.1
     Y₂.property.2
 
@@ -108,7 +105,7 @@ abbrev spPullback {Y₁ Y₂ T : Sp B S hS hZ} (f₁ : Y₁ ⟶ T) (f₂ : Y₂ 
 theorem isQcqs_representedSpace (T₀ : BigFppfOver B S hS)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
     IsQcqs hZ (Space.representedSpace T₀) :=
-  have h := Supported.nonVacuity_affine_univ hZ T₀ hT₀
+  have h := AlgebraicSpace.nonVacuity_affine_univ hZ T₀ hT₀
   ⟨h.1, h.2.1⟩
 
 /-- A base change of a separated morphism of algebraic spaces is separated (Stacks 03KL (1)):
@@ -132,7 +129,7 @@ theorem exists_chart (X : Sp B S hS hZ) :
       (u : (⟨Space.representedSpace U₀, isQcqs_representedSpace hZ U₀ hU₀⟩ :
         Sp B S hS hZ) ⟶ X),
       IsEtale B S hS u.hom.hom ∧ IsSurjective B S hS u.hom.hom := by
-  obtain ⟨U₀, u, hU₀, het, hsurj⟩ := RelPerfect.exists_affine_etale_chart X.obj X.property.1
+  obtain ⟨U₀, u, hU₀, het, hsurj⟩ := RelativelyPerfect.exists_affine_etale_chart X.obj X.property.1
   exact ⟨U₀, hU₀, ObjectProperty.homMk u, het, hsurj⟩
 
 /-- A morphism of `Sp` between represented spaces comes from a morphism of the site (Yoneda). -/
@@ -144,10 +141,9 @@ theorem exists_yoneda_map {U₀ W₀ : BigFppfOver B S hS} {hU : IsQcqs hZ (Spac
     ∃ uw : U₀ ⟶ W₀, f.hom.hom = yoneda.map uw :=
   ⟨Yoneda.fullyFaithful.preimage f.hom.hom, (Yoneda.fullyFaithful.map_preimage _).symm⟩
 
-/-- **The charts for Lemma 7.20, (1) ⟹ (3)** (`lem:characterize_tor-independence`),
-unconditional: every fibered square of quasi-compact quasi-separated algebraic spaces carries
-`ChartData` (module docstring). -/
-theorem charts_unconditional :
+/-- **The charts for Lemma 7.20, (1) ⟹ (3)** (`lem:characterize_tor-independence`): every fibered
+square of quasi-compact quasi-separated algebraic spaces carries `ChartData` (module docstring). -/
+theorem nonempty_chartData :
     ∀ {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
       (sq : IsPullback q'.hom p'.hom p.hom q.hom), Nonempty (ChartData hZ sq) := by
   intro X' X Z' Z p q p' q' sq
@@ -218,11 +214,11 @@ theorem charts_unconditional :
       XV := XV, gV := gV, pV := pV, sqV := sqV,
       U' := U', q₀ := q₀, pU := pU, sqT := sqT, sqD := sqD }⟩
 
-end RelativeFM.SpacesVerified.Lemma720Charts
+end FourierMukai.Mates
 
 /-! ### Lemma 7.20, (1) ⟹ (3), from chart data -/
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
 
 universe u
 
@@ -239,7 +235,7 @@ section Assembly
 variable {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
 /-- **Lemma 7.20, (1) ⟹ (3)** (`lem:characterize_tor-independence`), for a fibered square carrying
-chart data (`ChartData`, which exists by `Lemma720Charts.charts_unconditional`): if the `^*`-`_*`
+chart data (`ChartData`, which exists by `Mates.nonempty_chartData`): if the `^*`-`_*`
 base change map `θ_□` of functors `D_qc(X) ⥤ D_qc(Z')` is invertible, then `X` and `Z'` are Tor
 independent over `Z`.  Proof:
 
@@ -253,13 +249,13 @@ independent over `Z`.  Proof:
 5. the affine case on `U ×_W V`, then Stacks 0FXV and 08IQ (4) ⟹ (1)
    (`torIndep_of_affine_chart_diagram`).
 
-Inputs: 08F4, 08FA (1), 08IR, 0D6D, "flat ⟹ Tor independent" and its symmetry. -/
+The proof uses 08F4, 08FA (1), 08IR, 0D6D, "flat ⟹ Tor independent" and its symmetry. -/
 theorem torIndep_of_isIso_theta_of_chartData
     (sq : IsPullback q'.hom p'.hom p.hom q.hom) (cd : ChartData hZ sq)
     (hθ : IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback sq))) :
     TorIndep p.hom q.hom := by
   have hED := @essentialDensity B S hS hZ
-  have hL := @RelativeFM.SpacesVerified.Lemma720Affine.affineLipman_unconditional _ S hS hZ
+  have hL := @FourierMukai.Mates.torIndependent_of_thetaIsoAtStructure _ S hS hZ
   have := cd.affW
   have := cd.affU
   have := cd.affV
@@ -310,81 +306,68 @@ theorem torIndep_of_isIso_theta_of_chartData
 
 end Assembly
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates
 
-namespace RelativeFM.SpacesVerified.Lemma720Charts
-
-open RelativeFM.Spaces RelativeFM.Spaces.Mates RelativeFM.Spaces.BaseChange
+namespace FourierMukai.Mates
 
 universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
-/-- **Lank 2026c, Proposition 1.4** (used for Lemma 7.20, (1) ⟹ (3)), unconditional:
-`Spaces.Mates.essentialDensity` with its inputs proved. -/
-theorem essentialDensity_unconditional :
-    ∀ {Y X : Sp B S hS hZ} (s : Y ⟶ X), IsEtale B S hS s.hom.hom → IsSeparated B S hS s.hom.hom →
-      ∀ F : (dqcPullPushData hZ).obj Y, ∃ E : (dqcPullPushData hZ).obj X,
-        Nonempty (Retract F (((dqcPullPushData hZ).pull s).obj E)) :=
-  essentialDensity hZ
-
 section Square
 
 variable {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
-/-- **Lemma 7.20, (1) ⟹ (3)** (`lem:characterize_tor-independence`), unconditional: for a
-fibered square `X' = X ×_Z Z'` of quasi-compact quasi-separated algebraic spaces, if the `^*`-`_*`
-base change map `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` of functors `D_qc(X) ⥤ D_qc(Z')` is an
-isomorphism, then `X` and `Z'` are Tor independent over `Z`
-(`Spaces.Mates.torIndep_of_isIso_theta_of_chartData` with charts, Lank 2026c Prop 1.4, the affine
-case and
-its inputs proved). -/
+/-- **Lemma 7.20, (1) ⟹ (3)** (`lem:characterize_tor-independence`): for a fibered square
+`X' = X ×_Z Z'` of quasi-compact quasi-separated algebraic spaces, if the `^*`-`_*` base change map
+`θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` of functors `D_qc(X) ⥤ D_qc(Z')` is an isomorphism, then `X` and
+`Z'` are Tor independent over `Z` (`Mates.torIndep_of_isIso_theta_of_chartData` with charts,
+Lank 2026c Prop 1.4 and the affine case).
+
+The source statement is quoted at `tfae_isIso_theta_isIso_upperTimesXi_torIndep`. -/
 @[paper GL26 "lem:characterize_tor-independence" "(1) ⇒ (3)"]
-theorem torIndep_of_isIso_theta_unconditional (sq : IsPullback q'.hom p'.hom p.hom q.hom)
+theorem torIndep_of_isIso_theta (sq : IsPullback q'.hom p'.hom p.hom q.hom)
     (hθ : IsIso ((dqcPullPushData hZ).theta
       (commSq_of_isPullback sq))) :
     TorIndep p.hom q.hom :=
   torIndep_of_isIso_theta_of_chartData hZ
-    sq (charts_unconditional hZ sq).some hθ
+    sq (nonempty_chartData hZ sq).some hθ
 
-/-- **Lemma 7.20** (`lem:characterize_tor-independence`), unconditional.  For a fibered square of
-quasi-compact quasi-separated algebraic spaces, the following are equivalent: (1) the `^*`-`_*`
-base change morphism `θ_□` is an isomorphism; (2) the `_*`-`^×` base change morphism `ξ_□`
-(`Mates.upperTimesXi`, Definition 7.14) is an isomorphism; (3) the square is Tor independent.
-(1) ⇔ (2): `Spaces.Mates.isIso_theta_iff_isIso_upperTimesXi`; (1) ⇒ (3):
-`torIndep_of_isIso_theta_unconditional`; (3) ⇒ (1): `isIso_theta_of_torIndep_unconditional`. -/
+/-- **Lemma 7.20** (`lem:characterize_tor-independence`).  For a fibered square of quasi-compact
+quasi-separated algebraic spaces, the following are equivalent: (1) the `^*`-`_*` base change
+morphism `θ_□` is an isomorphism; (2) the `_*`-`^×` base change morphism `ξ_□` (`Mates.xiQc`,
+Definition 7.14) is an isomorphism; (3) the square is Tor independent.
+(1) ⇔ (2): `Mates.isIso_theta_iff_isIso_upperTimesXi`; (1) ⇒ (3):
+`torIndep_of_isIso_theta`; (3) ⇒ (1): `isIso_theta_of_torIndep`.
+
+Source statement: Assume \eqref{diag:abstract_base_change} is fibered. The following are equivalent:
+(1) The morphism $\vartheta_\square$ of \eqref{eq:upper_star_lower_star} is an isomorphism. (2) The
+morphism $\xi_\square$ of \eqref{eq:lower_star_upper_cross} is an isomorphism. (3) The square
+\eqref{diag:abstract_base_change} is tor-independent. -/
 @[paper GL26 "lem:characterize_tor-independence"]
-theorem tfae_isIso_theta_isIso_upperTimesXi_torIndep_unconditional
+theorem tfae_isIso_theta_isIso_upperTimesXi_torIndep
     (sq : IsPullback q'.hom p'.hom p.hom q.hom) :
     List.TFAE
       [IsIso ((dqcPullPushData hZ).theta (commSq_of_isPullback
           sq)),
-        IsIso (upperTimesXi
+        IsIso (xiQc
           (commSq_of_isPullback sq)),
         TorIndep p.hom q.hom] := by
-  tfae_have 1 ↔ 2 := Spaces.Mates.isIso_theta_iff_isIso_upperTimesXi (commSq_of_isPullback sq)
-  tfae_have 1 → 3 := torIndep_of_isIso_theta_unconditional hZ sq
-  tfae_have 3 → 1 := isIso_theta_of_torIndep_unconditional sq
+  tfae_have 1 ↔ 2 := FourierMukai.Mates.isIso_theta_iff_isIso_upperTimesXi (commSq_of_isPullback sq)
+  tfae_have 1 → 3 := torIndep_of_isIso_theta hZ sq
+  tfae_have 3 → 1 := isIso_theta_of_torIndep sq
   tfae_finish
 
 end Square
 
-/-- **Non-vacuity of Lemma 7.20, (1) ⟹ (3)**: its hypotheses hold for the identity square on
-any object of `Sp` (`θ` is invertible there by Lemma 7.19,
-`isIso_theta_of_isEtale_id_unconditional`). -/
-theorem torIndep_of_isIso_theta_nonVacuity (X : Sp B S hS hZ) :
-    TorIndep (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom :=
-  torIndep_of_isIso_theta_unconditional hZ (isPullback_id X)
-      (isIso_theta_of_isEtale_id_unconditional X)
-
-end RelativeFM.SpacesVerified.Lemma720Charts
+end FourierMukai.Mates
 
 /-! ### Lemma 7.21 -/
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
 
-open CategoryTheory.Functor RelativeFM.Spaces.BaseChange
+open CategoryTheory.Functor
 
 universe u
 
@@ -409,10 +392,18 @@ X'' --g'--> X' --g--> X
 Y'' --h'--> Y' --h--> Y
 ```
 are fibered and Tor independent, the outer rectangle is fibered and Tor independent.  Proof: `θ_l`
-and `θ_r` are invertible (Lemma 7.20, (3) ⟹ (1)), hence so is `θ_rect`, the pasting
-of `θ_l` and `θ_r` (Lemma 7.17 (1), `PullPushData.isIso_theta_vert_comp`), and the rectangle is
-Tor independent by Lemma 7.20, (1) ⟹ (3)
-(`Lemma720Charts.torIndep_of_isIso_theta_unconditional`).  Inputs: 08F4, 08FA (1), 08IR, 0D6D. -/
+and `θ_r` are invertible (Lemma 7.20, (3) ⟹ (1)), hence so is `θ_rect`, the pasting of `θ_l` and
+`θ_r` (Lemma 7.17 (1), `PullPushData.isIso_theta_vert_comp`), and the rectangle is Tor independent
+by Lemma 7.20, (1) ⟹ (3) (`Mates.torIndep_of_isIso_theta`).  The proof uses
+08F4, 08FA (1), 08IR, 0D6D.
+
+Source statement: More precisely, consider a commutative diagram of quasi-compact quasi-separated
+algebraic spaces \begin{equation} \begin{tikzcd} X^{\prime\prime} \arrow[r,"{g^\prime}"]
+\arrow[d,"{f^{\prime\prime}}"'] & X^\prime \arrow[r,"g"] \arrow[d,"{f^\prime}"'] & X \arrow[d,"f"]
+\\ Y^{\prime\prime} \arrow[r,"{h^\prime}"'] & Y^\prime \arrow[r,"h"'] & Y \end{tikzcd}
+\end{equation} in which the two squares are fibered and tor-independent. Then: (1) The outer
+rectangle is fibered and tor-independent. -/
+@[paper GL26 "lem:tor-independence_pastes"]
 theorem isPullback_and_torIndep_vert_comp
     (sl : IsPullback g'.hom f''.hom f'.hom h'.hom) (sr : IsPullback g.hom f'.hom f.hom h.hom)
     (hl : TorIndep f'.hom h'.hom) (hr : TorIndep f.hom h.hom) :
@@ -422,7 +413,7 @@ theorem isPullback_and_torIndep_vert_comp
   have hrect := (dqcPullPushData hZ).isIso_theta_vert_comp (commSq_of_isPullback sl)
     (commSq_of_isPullback sr)
   exact ⟨sl.paste_horiz sr,
-    RelativeFM.SpacesVerified.Lemma720Charts.torIndep_of_isIso_theta_unconditional hZ (p := f)
+    FourierMukai.Mates.torIndep_of_isIso_theta hZ (p := f)
       (q := h' ≫ h) (p' := f'') (q' := g' ≫ g) (sl.paste_horiz sr) hrect⟩
 
 /-- **Lemma 7.21** (`lem:tor-independence_and_beta_pasting`): for a commutative diagram of
@@ -441,7 +432,28 @@ whose two squares are fibered and Tor independent,
    `β_rect = (β_l Lh^*) ∘ (L(g')^* β_r)` under the pseudofunctorial identifications
    `L(g' ≫ g)^* ≅ L(g')^* Lg^*`, `L(h' ≫ h)^* ≅ L(h')^* Lh^*`.
 
-Inputs: 08F4, 08FA (1), 0E55, 08IR, 0D6D; Lemma 7.20, (1) ⟹ (3). -/
+The proof uses 08F4, 08FA (1), 0E55, 08IR, 0D6D; Lemma 7.20, (1) ⟹ (3).
+
+Source statement: The formation of the base change morphism of \Cref{def:upper_star_upper_cross_bc}
+is compatible with horizontal pasting of fibered squares. More precisely, consider a commutative
+diagram of quasi-compact quasi-separated algebraic spaces \begin{equation} \begin{tikzcd}
+X^{\prime\prime} \arrow[r,"{g^\prime}"] \arrow[d,"{f^{\prime\prime}}"'] & X^\prime \arrow[r,"g"]
+\arrow[d,"{f^\prime}"'] & X \arrow[d,"f"] \\ Y^{\prime\prime} \arrow[r,"{h^\prime}"'] & Y^\prime
+\arrow[r,"h"'] & Y \end{tikzcd} \end{equation} in which the two squares are fibered and
+tor-independent. Then: (1) The outer rectangle is fibered and tor-independent. (2) Let
+\begin{displaymath} \beta_{l}\colon \mathbf{L}(g^\prime)^\ast (f^\prime)^\times \to
+(f^{\prime\prime})^\times \mathbf{L}(h^\prime)^\ast, \qquad \beta_{r}\colon \mathbf{L}g^\ast
+f^\times \to (f^\prime)^\times\mathbf{L}h^\ast, \end{displaymath} be the base change morphisms
+\eqref{eq:base_change_mate_formula} (same as
+\cite[\href{https://stacks.math.columbia.edu/tag/0E5D}{Tag 0E5D}]{StacksProject}) for the left and
+right squares of \eqref{eq:horizontal_cart_rect_beta}. Then, under the canonical pseudofunctorial
+identifications, the $^\ast$-$^\times$ base change morphism for the outer rectangle of
+\eqref{eq:horizontal_cart_rect_beta} is the composite \begin{equation} \mathbf{L}(g^\prime)^\ast
+\mathbf{L}g^\ast f^\times \xrightarrow{ \mathbf{L}(g^\prime)^\ast \beta_{r}}
+\mathbf{L}(g^\prime)^\ast (f^\prime)^\times \mathbf{L}h^\ast \xrightarrow{ \beta_{l}
+\mathbf{L}h^\ast} (f^{\prime\prime})^\times \mathbf{L}(h^\prime)^\ast \mathbf{L}h^\ast.
+\end{equation} -/
+@[paper GL26 "lem:tor-independence_and_beta_pasting"]
 theorem isPullback_and_torIndep_and_beta_vert_comp
     (sl : IsPullback g'.hom f''.hom f'.hom h'.hom) (sr : IsPullback g.hom f'.hom f.hom h.hom)
     (hl : TorIndep f'.hom h'.hom) (hr : TorIndep f.hom h.hom) :
@@ -490,93 +502,4 @@ theorem isPullback_and_torIndep_vert_comp_id :
       (isPullback_id X)
     (torIndep_id X) (torIndep_id X)).1
 
-end RelativeFM.Spaces.Mates
-
-/-! ### Lemma 7.21, unconditional -/
-
-namespace RelativeFM.SpacesVerified
-
-open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
-  AlgebraicGeometry.Space RelativeFM.BaseChangeMates RelativeFM.Spaces RelativeFM.Spaces.BaseChange
-  RelativeFM.Spaces.Mates
-
-universe u
-
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-variable {hZ : B.Contains (⊤_ Scheme.{u})}
-
-section Pasting
-
-variable {X'' X' X Y'' Y' Y : Sp B S hS hZ} {g' : X'' ⟶ X'} {g : X' ⟶ X} {h' : Y'' ⟶ Y'}
-  {h : Y' ⟶ Y} {f'' : X'' ⟶ Y''} {f' : X' ⟶ Y'} {f : X ⟶ Y}
-
-/-- **Lemma 7.21 (1)** (`lem:tor-independence_pastes`), unconditional: if the two
-squares of a horizontal pasting of algebraic spaces are fibered and Tor independent, so is the
-outer rectangle (`Spaces.Mates.isPullback_and_torIndep_vert_comp` with Lemma 7.20, (1) ⟹ (3) and
-its inputs proved). -/
-@[paper GL26 "lem:tor-independence_pastes"]
-theorem isPullback_and_torIndep_vert_comp_unconditional
-    (sl : IsPullback g'.hom f''.hom f'.hom h'.hom) (sr : IsPullback g.hom f'.hom f.hom h.hom)
-    (hl : TorIndep f'.hom h'.hom) (hr : TorIndep f.hom h.hom) :
-    IsPullback (g' ≫ g).hom f''.hom f.hom (h' ≫ h).hom ∧ TorIndep f.hom (h' ≫ h).hom :=
-  Mates.isPullback_and_torIndep_vert_comp
-      sl sr hl hr
-
-/-- **Lemma 7.21** (`lem:tor-independence_and_beta_pasting`), unconditional: for a horizontal
-pasting of two fibered Tor independent squares of quasi-compact quasi-separated algebraic spaces,
-(1) the outer rectangle is fibered and Tor independent; (2) `θ_l`, `θ_r`, `θ_rect` are invertible
-and `β_rect = (β_l Lh^*) ∘ (L(g')^* β_r)` (`Spaces.Mates.isPullback_and_torIndep_and_beta_vert_comp`
-with its inputs proved). -/
-@[paper GL26 "lem:tor-independence_and_beta_pasting"]
-theorem isPullback_and_torIndep_and_beta_vert_comp_unconditional
-    (sl : IsPullback g'.hom f''.hom f'.hom h'.hom) (sr : IsPullback g.hom f'.hom f.hom h.hom)
-    (hl : TorIndep f'.hom h'.hom) (hr : TorIndep f.hom h.hom) :
-    (IsPullback (g' ≫ g).hom f''.hom f.hom (h' ≫ h).hom ∧ TorIndep f.hom (h' ≫ h).hom) ∧
-      ∃ (_ : IsIso ((dqcPullPushData hZ).theta
-          (commSq_of_isPullback sl)))
-        (_ : IsIso ((dqcPullPushData hZ).theta
-          (commSq_of_isPullback sr)))
-        (_ : IsIso ((dqcPullPushData hZ).theta
-          ((commSq_of_isPullback sl).vert_comp (commSq_of_isPullback sr)))),
-        (dqcPullPushData hZ).beta
-            ((commSq_of_isPullback sl).vert_comp (commSq_of_isPullback sr))
-            (upperTimesAdj f)
-            (upperTimesAdj f'') =
-          whiskerLeft (upperTimes f)
-              ((dqcPullPushData hZ).pullComp g' g).hom ≫
-            (Functor.associator _ _ _).inv ≫
-            whiskerRight ((dqcPullPushData hZ).beta
-              (commSq_of_isPullback sr)
-              (upperTimesAdj f)
-              (upperTimesAdj f'))
-              ((dqcPullPushData hZ).pull g') ≫
-            (Functor.associator _ _ _).hom ≫
-            whiskerLeft ((dqcPullPushData hZ).pull h)
-              ((dqcPullPushData hZ).beta (commSq_of_isPullback sl)
-                (upperTimesAdj f')
-                (upperTimesAdj f'')) ≫
-            (Functor.associator _ _ _).inv ≫
-            whiskerRight ((dqcPullPushData hZ).pullComp h' h).inv
-              (upperTimes f'') :=
-  Mates.isPullback_and_torIndep_and_beta_vert_comp
-    sl sr hl hr
-
-end Pasting
-
-variable (X : Sp B S hS hZ)
-
-/-- **Lemma 7.21 applies**, unconditional: the pasting of two identity squares on any object of
-`Sp`. -/
-theorem isPullback_and_torIndep_vert_comp_id_unconditional :
-    IsPullback ((𝟙 X : X ⟶ X) ≫ 𝟙 X).hom (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom
-        ((𝟙 X : X ⟶ X) ≫ 𝟙 X).hom ∧
-      TorIndep (𝟙 X : X ⟶ X).hom ((𝟙 X : X ⟶ X) ≫ 𝟙 X).hom :=
-  Mates.isPullback_and_torIndep_vert_comp_id X
-
-end RelativeFM.SpacesVerified
+end FourierMukai.Mates

@@ -10,17 +10,34 @@ declaration of the file or of a module it imports, or a member of one (`S.mk`, `
 `open` it has to be a namespace of these modules.  So a merge that brings together a renaming and
 a use of the old name is found before the build.
 
+Without arguments it reads `results/COVERAGE.md` and `results/TAGS.md` too: a name of a declaration
+there in backticks has to end the full name of a declaration of the library, or to be one of
+`EXTERNAL`, the names of Mathlib and AxiomMath that these tables cite.  A name without a dot is
+taken for one of a declaration if it has an underscore after its second character (`D_qc` is
+mathematics).
+
 The check reads the text.  It does not see names written without their full namespace, names in
 comments and strings, or names under the namespaces of Mathlib and AxiomMath, and it takes any
 name after that of a declaration for a member of it.
 
-Exit status: 0 every name is declared; 1 some are not; 2 usage error.
+Exit status: 0 every name is declared; 1 some are not, or git lists no Lean file; 2 usage error.
 """
 import re
 import subprocess
 import sys
 
 ROOTS = ("FourierMukai", "RelativeFM", "RelativeWeakApprox")
+TABLES = ("results/COVERAGE.md", "results/TAGS.md")
+EXTERNAL = {
+    "AlgebraicGeometry.Space.IsQuasiAffineHom.comp", "AlgebraicGeometry.Space.localRingDimension",
+    "Adjunction.CommShift", "Bicategory.mateEquiv", "CategoryTheory.Bicategory.Adjunction",
+    "CategoryTheory.Bicategory.conjugateEquiv", "CategoryTheory.Bicategory.conjugateEquiv_id",
+    "CategoryTheory.Bicategory.mateEquiv", "CategoryTheory.Bicategory.mateEquiv_hcomp",
+    "CategoryTheory.Bicategory.mateEquiv_leftUnitor_hom_rightUnitor_inv",
+    "CategoryTheory.Bicategory.mateEquiv_vcomp", "Functor.CommShift", "List.TFAE",
+    "NatTrans.CommShift", "Space.HasFiniteTorDimension",
+    "SheafOfModules.GradedModule.IsFiniteType",
+    "smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp"}
 NAME = r"[^\W\d][\w'!?]*"
 TOKEN = re.compile(r"(?<![\w.'!?])(@?)(" + NAME + r"(?:\." + NAME + r")*)", re.UNICODE)
 MODIFIERS = r"(?:(?:private|protected|noncomputable|nonrec|scoped|local|partial|public)\s+)*"
@@ -152,11 +169,41 @@ def undeclared(texts, paths=None):
     return result
 
 
+FILE = re.compile(r"\.(?:lean|md|json|py|tsv|txt|toml|sh|tex)$")
+FIELD = re.compile(r"^\s+((?:" + NAME + r"\s+)*" + NAME + r")\s*(?::(?!=)|[({\[⦃])", re.UNICODE)
+
+
+def undeclared_in_tables(texts, tables):
+    """`(path, line, name)` for the names of declarations in the tables that no file declares."""
+    known = {path[:-5].replace("/", ".") for path in texts}
+    for text in texts.values():
+        code, fields = mask_comments(text), False
+        for _, full, _, _ in declarations(code):
+            known.update(prefixes(full))
+        for line in code.split("\n"):
+            if line[:1].strip():
+                m = DECLARATION.match(line)
+                fields = bool(m) and m.group(2) in ("structure", "class", "class inductive")
+            elif fields and (m := FIELD.match(line)):
+                known.update(m.group(1).split())
+    ends = {name[k:] for name in known for k in [0, *(m.end() for m in re.finditer(r"\.", name))]}
+    result = []
+    for path, text in tables.items():
+        for number, line in enumerate(text.split("\n"), 1):
+            for name in re.findall(r"`([^`]+)`", line):
+                if (re.fullmatch(NAME + r"(?:\." + NAME + r")*", name) and not FILE.search(name)
+                        and ("." in name or "_" in name[2:]) and name[0] != "_"
+                        and name not in ends and name not in EXTERNAL):
+                    result.append((path, number, name))
+    return result
+
+
 SELF_TEST = {
     "FourierMukai/A.lean": """namespace FourierMukai.A
 /-- `FourierMukai.A.gone` in a comment. -/
 structure S where
   field : Nat
+  field_eq (n : Nat) : n = field
 @[simp] theorem S.ext' : True := trivial
 end FourierMukai.A
 """,
@@ -181,10 +228,18 @@ SELF_TEST_RESULT = [("FourierMukai/B.lean", 2, "FourierMukai.Gone", False),
                     ("FourierMukai/B.lean", 6, "FourierMukai.C.late", True)]
 
 
+SELF_TEST_TABLES = {"results/COVERAGE.md": """| `S.ext'`, `field_eq`, `C.late`, `FourierMukai.A.S`, `FourierMukai.A` |
+| `D_qc`, `lem:a_b`, `FourierMukai/A.lean`, `A.lean`, `List.TFAE`, `_t` |
+| `S.ext`, `FourierMukai.A.gone`, `isIso_gone`, `C.late.x` |
+"""}
+SELF_TEST_TABLES_RESULT = [("results/COVERAGE.md", 3, name) for name in
+                           ("S.ext", "FourierMukai.A.gone", "isIso_gone", "C.late.x")]
+
+
 def main(argv):
     if argv[1:] == ["--self-test"]:
-        result = undeclared(SELF_TEST)
-        passed = result == SELF_TEST_RESULT
+        result = undeclared(SELF_TEST), undeclared_in_tables(SELF_TEST, SELF_TEST_TABLES)
+        passed = result == (SELF_TEST_RESULT, SELF_TEST_TABLES_RESULT)
         print("check_names: self-test " + ("passed" if passed else f"failed: {result}"))
         return 0 if passed else 1
     if any(a.startswith("-") for a in argv[1:]):
@@ -192,6 +247,9 @@ def main(argv):
         return 2
     paths = subprocess.run(["git", "ls-files", "*.lean", ":!StacksProject", ":!coordination"],
                            check=True, capture_output=True, text=True).stdout.split()
+    if not paths:
+        print("check_names: git lists no Lean file")
+        return 1
     unknown = sorted(set(argv[1:]) - set(paths))
     if unknown:
         print("check_names: not a tracked Lean file: " + " ".join(unknown))
@@ -204,8 +262,16 @@ def main(argv):
     for path, number, name, elsewhere in result:
         print(f"{path}:{number}: {name} is "
               + ("declared in a module that is not imported" if elsewhere else "not declared"))
-    print(f"check_names: {len(result)} name(s) not declared, {len(argv[1:]) or len(paths)} files")
-    return 1 if result else 0
+    tables = {}
+    for path in () if argv[1:] else TABLES:
+        with open(path, encoding="utf-8") as f:
+            tables[path] = f.read()
+    missing = undeclared_in_tables(texts, tables)
+    for path, number, name in missing:
+        print(f"{path}:{number}: `{name}` is not declared")
+    print(f"check_names: {len(result) + len(missing)} name(s) not declared, "
+          f"{len(argv[1:]) or len(paths)} files, {len(tables)} tables")
+    return 1 if result or missing else 0
 
 
 if __name__ == "__main__":

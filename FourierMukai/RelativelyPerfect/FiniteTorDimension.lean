@@ -6,6 +6,7 @@ Authors: Pat Lank
 import FourierMukai.Perfectness.Characterization
 import FourierMukai.RelativelyPerfect.QuasicoherentBound
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
 import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionCanonical
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPullbackPerfect
@@ -17,16 +18,13 @@ GL26, **Remark 4.2 (4)** (`rmk:relative_perfects4`).  A morphism `f : Y ⟶ X` o
 has *finite tor-dimension* if one interval `[a, b]` bounds the cohomology sheaves of `Lf^*M` for
 every quasi-coherent `𝒪_X`-module `M`.  For `Y` quasi-compact, the following are equivalent:
 `𝒪_Y` is `f`-perfect; `f` has finite tor-dimension; every perfect complex on `Y` is `f`-perfect.
-
-## Main definitions
-
-* `RelativeFM.Spaces.HasGlobalFiniteTorDimension f`: `f` has finite tor-dimension, in GL26's
-  global sense.
+The definition is in `FourierMukai/RelativelyPerfect/Defs.lean`.
 
 ## Main results
 
-* `RelativeFM.Spaces.hasGlobalFiniteTorDimension_tfae`: Remark 4.2 (4).
-* `RelativeFM.Spaces.hasGlobalFiniteTorDimension_id`: the identity has finite tor-dimension.
+* `FourierMukai.RelativelyPerfect.hasGlobalFiniteTorDimension_tfae`: Remark 4.2 (4).
+* `FourierMukai.RelativelyPerfect.hasGlobalFiniteTorDimension_id`: the identity has finite
+  tor-dimension.
 
 ## Implementation notes
 
@@ -43,7 +41,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.RelativelyPerfect
+
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -53,27 +53,16 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y : AlgebraicSpaces B S hS}
 
-/-- **Remark 4.2 (4)** (`rmk:relative_perfects4`), the definition it recalls: a morphism
-`f : Y ⟶ X` of algebraic spaces has *finite tor-dimension* if there is an interval `[a, b]` with
-`𝓗^j(Lf^*M) = 0` for every `j ∉ [a, b]` and every quasi-coherent `𝒪_X`-module `M`.  The bound
-is uniform in `M`; AxiomMath's étale-local `AlgebraicGeometry.Space.HasFiniteTorDimension` is a
-different notion. -/
-@[paper GL26 "rmk:relative_perfects4" "finite tor-dimension"]
-def HasGlobalFiniteTorDimension (f : Y ⟶ X) : Prop :=
-  ∃ a b : ℤ, ∀ M : Space.Modules.{u, u} B S hS X.1 X.2, qcoh X M → ∀ j ∉ Set.Icc a b,
-    IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) j).obj
-      ((pull f).obj ((DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS X.1 X.2) 0).obj
-        M)))
-
 /-- `𝒪_Y` is `f`-perfect if and only if `f` has finite tor-dimension: Remark 4.2 (3) for
 `E = 𝒪_Y`, with `𝒪_Y ⊗^L Lf^*M ≅ Lf^*M`. -/
-theorem isRelativelyPerfect_unitD_iff (f : Y ⟶ X) :
-    IsRelativelyPerfect f (BoxGeneration.unitD Y) ↔ HasGlobalFiniteTorDimension f := by
-  have hO : Dqc Y (BoxGeneration.unitD Y) :=
+theorem isRelativelyPerfect_structureDerived_iff (f : Y ⟶ X) :
+    IsRelativelyPerfect f (structureDerived Y) ↔ HasGlobalFiniteTorDimension f := by
+  have hO : Dqc Y (structureDerived Y) :=
     qcohDerived_singleFunctor_structureModule (X := Y.1) (hX := Y.2)
   rw [isRelativelyPerfect_iff_exists_bounds f hO, HasGlobalFiniteTorDimension]
   refine exists₂_congr fun a b => forall₂_congr fun M _ => forall₂_congr fun j _ => ?_
-  exact ((DerivedCategory.homologyFunctor _ j).mapIso (BoxGeneration.leftUnitIso _)).isZero_iff
+  exact ((DerivedCategory.homologyFunctor _ j).mapIso
+    (RelativelyQuasiPerfect.leftUnitIso _)).isZero_iff
 
 /-- **Remark 4.2 (4)** (`rmk:relative_perfects4`): for a morphism `f : Y ⟶ X` of algebraic spaces
 with `Y` quasi-compact, the following are equivalent: (1) `f` has finite tor-dimension; (2) `𝒪_Y`
@@ -95,13 +84,13 @@ needs `Y` quasi-compact; (3) ⇒ (2) because `𝒪_Y` is perfect (AxiomMath's `i
 other hypothesis of the printed statement is used. -/
 @[paper GL26 "rmk:relative_perfects4"]
 theorem hasGlobalFiniteTorDimension_tfae (f : Y ⟶ X) (hYqc : IsQuasiCompactSpace B S hS Y.1) :
-    [HasGlobalFiniteTorDimension f, IsRelativelyPerfect f (BoxGeneration.unitD Y),
+    [HasGlobalFiniteTorDimension f, IsRelativelyPerfect f (structureDerived Y),
       ∀ P : D B S hS Y, Perf Y P → IsRelativelyPerfect f P].TFAE := by
-  tfae_have 1 ↔ 2 := (isRelativelyPerfect_unitD_iff f).symm
+  tfae_have 1 ↔ 2 := (isRelativelyPerfect_structureDerived_iff f).symm
   tfae_have 2 → 3 := fun h P hP => by
     obtain ⟨hPq, hPb⟩ := Perfectness.hasFiniteFlatDimension_of_perf hYqc hP
     refine ⟨hPq, fun A hA => hPb _ ?_⟩
-    exact Perfectness.dbqc_of_iso (BoxGeneration.leftUnitIso _) (h.2 A hA)
+    exact Perfectness.dbqc_of_iso (RelativelyQuasiPerfect.leftUnitIso _) (h.2 A hA)
   tfae_have 3 → 2 := fun h => h _ (isPerfect_unit Y)
   tfae_finish
 
@@ -121,4 +110,4 @@ theorem hasGlobalFiniteTorDimension_id (X : AlgebraicSpaces B S hS) :
       (hX := (inferInstance : ((DerivedCategory.singleFunctor
         (Space.Modules.{u, u} B S hS X.1 X.2) 0).obj M).IsLE 0))
 
-end RelativeFM.Spaces
+end FourierMukai.RelativelyPerfect

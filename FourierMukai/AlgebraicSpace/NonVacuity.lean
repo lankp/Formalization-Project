@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.RelativelyPerfect.Basic
 import FourierMukai.IntegralTransform.Basic
@@ -8,8 +9,8 @@ import FourierMukai.IntegralTransform.Basic
 /-!
 # Non-vacuity of the algebraic-space vocabulary
 
-CLAUDE.md, verification step 5: every hypothesis-carrying notion of `Spaces/` is
-satisfiable.  Proved here, with no tagged input:
+CLAUDE.md, verification step 5: every hypothesis-carrying notion of `Spaces/` is satisfiable.
+Proved here:
 
 * an algebraic space exists for every base `(B, S, hS)`: `baseSpace`
   (`FourierMukai/AlgebraicSpace/Categories.lean`);
@@ -20,18 +21,16 @@ satisfiable.  Proved here, with no tagged input:
   `f`-quasi-perfect (GL26 Def 5.1, `def:quasi_perf`) for every `f`;
 * `Φ_0` is a zero functor (`FourierMukai/IntegralTransform/Basic.lean`).
 
-For `D_{qc,T}(X)` with an arbitrary `T`, a zero object is supported on `T` because its
-cohomology sheaves have empty support; that needs the stalks of the zero sheaf to be
-subsingletons, i.e. that the étale neighbourhoods of a geometric point form a connected
-(indeed cofiltered) category, which AxiomMath proves only outside the import list.  The
+For `D_{qc,T}(X)` with an arbitrary `T`, a zero object is supported on `T` because its cohomology
+sheaves have empty support; that needs the stalks of the zero sheaf to be subsingletons, i.e. that
+the étale neighbourhoods of a geometric point form a connected (indeed cofiltered) category.  The
 witness is therefore given for `T = |X|`, which already shows the notion is satisfiable.
 
-The proofs that a zero object is perfect and pseudo-coherent build the local models directly
-from Stacks 08G5 / 08FT (the zero complex is strictly perfect and the zero map to the
-restriction of a zero complex is an isomorphism).  The proof that a zero module is coherent
-in the sense of Stacks 03DL(8) is AxiomMath's `SheafOfModules.IsCoherentOnSite.of_isZero`
-(`StacksFrontier/AlgebraicGeometry/Spaces/CoherentModules.lean`, outside the import list),
-reproduced here.
+The proofs that a zero object is perfect and pseudo-coherent build the local models directly from
+Stacks 08G5 / 08FT (the zero complex is strictly perfect and the zero map to the restriction of a
+zero complex is an isomorphism).  The proof that a zero module is coherent in the sense of Stacks
+03DL(8) is AxiomMath's `SheafOfModules.IsCoherentOnSite.of_isZero`
+(`StacksFrontier/AlgebraicGeometry/Spaces/CoherentModules.lean`), reproduced here.
 -/
 
 noncomputable section
@@ -39,7 +38,9 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 open ZeroObject
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.AlgebraicSpace
+
+open FourierMukai.RelativelyPerfect
 
 universe u
 
@@ -148,7 +149,7 @@ theorem DqcSupported_univ_of_isZero {E : D B S hS X} (hE : IsZero E) :
 /-- **A zero object is `f`-perfect** (GL26 Definition 4.1, `def:relative_perf_stacks`), for
 every morphism `f`. -/
 theorem isRelativelyPerfect_of_isZero (f : Y ⟶ X) {E : D B S hS Y} (hE : IsZero E) :
-    IsRelativelyPerfect f E :=
+    RelativelyPerfect.IsRelativelyPerfect f E :=
   ⟨Dqc_of_isZero hE, fun _ _ => Dbqc_of_isZero (isZero_tensorObj_left hE _)⟩
 
 /-- **A zero object is `f`-quasi-perfect** (GL26 Definition 5.1, `def:quasi_perf`), for every
@@ -159,9 +160,10 @@ theorem isQuasiPerfect_of_isZero (f : Y ⟶ X) {E : D B S hS Y} (hE : IsZero E) 
 
 /-- The notions are inhabited on an actual algebraic space and an actual morphism: the
 identity of the base space, with the zero object. -/
-example : IsRelativelyPerfect (𝟙 (baseSpace B S hS)) 0 ∧ IsQuasiPerfect (𝟙 (baseSpace B S hS)) 0 ∧
+example : RelativelyPerfect.IsRelativelyPerfect (𝟙 (baseSpace B S hS)) 0 ∧ IsQuasiPerfect
+    (𝟙 (baseSpace B S hS)) 0 ∧
     DbCoh (baseSpace B S hS) 0 ∧ DminusCoh (baseSpace B S hS) 0 :=
   ⟨isRelativelyPerfect_of_isZero _ (isZero_zero _), isQuasiPerfect_of_isZero _ (isZero_zero _),
     DbCoh_of_isZero (isZero_zero _), DminusCoh_of_isZero (isZero_zero _)⟩
 
-end RelativeFM.Spaces
+end FourierMukai.AlgebraicSpace

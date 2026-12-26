@@ -9,17 +9,17 @@ import Mathlib.Algebra.Category.Grp.Adjunctions
 /-!
 # The mate of an isomorphism need not be an isomorphism
 
-GL26 Remark 7.5(2): the mate correspondence does not preserve invertibility in general.  The
-witness is the one the paper suggests, the free–forgetful adjunction between types and groups
-(Mathlib's `GrpCat.adj`): the identity of the free functor is an isomorphism, its right mate is
-the unit of the adjunction (Remark 7.5(1), `RelativeFM.unit_isMate`), and the unit is not
+GL26 Remark 7.5(2): the mate correspondence does not preserve invertibility in general.  The witness
+is the one [GL26] suggests, the free–forgetful adjunction between types and groups (Mathlib's
+`GrpCat.adj`): the identity of the free functor is an isomorphism, its right mate is the unit of the
+adjunction (Remark 7.5(1), `FourierMukai.CategoricalPreliminaries.unit_isMate`), and the unit is not
 invertible at the empty type, whose free group is not empty.
 
 ## Main results
 
-* `RelativeFM.not_isIso_grpCatAdj_unit_app_pEmpty`: the unit of `GrpCat.adj` is not an
-  isomorphism at `PEmpty`.
-* `RelativeFM.exists_isIso_not_isIso_mate`: **Remark 7.5(2)**
+* `FourierMukai.CategoricalPreliminaries.not_isIso_grpCatAdj_unit_app_pEmpty`: the unit of
+  `GrpCat.adj` is not an isomorphism at `PEmpty`.
+* `FourierMukai.CategoricalPreliminaries.exists_isIso_not_isIso_mate`: **Remark 7.5(2)**
   (`rem:mate_of_iso_needs_not_be_iso`) and the first sentence of **Remark 10.6**: there is an
   isomorphism whose mate is not an isomorphism.
 
@@ -34,7 +34,7 @@ mate, adjunction, counterexample
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory CategoryTheory.Functor
 
@@ -72,4 +72,4 @@ theorem exists_isIso_not_isIso_mate :
   rw [unit_isMate] at h
   simpa using NatIso.isIso_app_of_isIso ((𝟭 (Type u)).leftUnitor.hom ≫ GrpCat.adj.unit) PEmpty
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

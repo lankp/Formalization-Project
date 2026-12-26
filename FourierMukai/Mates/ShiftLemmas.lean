@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import Mathlib.CategoryTheory.Functor.Derived.LeftDerived
 import Mathlib.CategoryTheory.Shift.Adjunction
@@ -10,10 +11,10 @@ import Mathlib.Algebra.Homology.HomotopyCategory.Shift
 /-!
 # Natural transformations that commute with shifts: three criteria
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
-Lemma 2.13 (`lem:spacey_Lipman_Hashimoto`), the `Δ` part: the categorical lemmas used in
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), Lemma 2.13
+(`lem:spacey_Lipman_Hashimoto`), the `Δ` part: the categorical lemmas used in
 `FourierMukai/Mates/Delta.lean` to show that the isomorphisms `d_{f,g}` (Stacks 0D6D) and `c_{f,g}`
-(Stacks 0D6E) are morphisms of `Δ`-functors.  Mathlib only; nothing is assumed.
+(Stacks 0D6E) are morphisms of `Δ`-functors.
 
 * `commShift_of_whiskerLeft_essSurj`: a natural transformation `τ : G₁ ⟶ G₂` commutes with the
   shifts as soon as its restriction `L ◁ τ` along an essentially surjective functor `L` that
@@ -41,7 +42,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Category
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
 
 section EssSurj
 
@@ -112,7 +113,7 @@ theorem commShift_of_isLeftDerivedFunctor [NatTrans.CommShift τ A] {τ' : LF₁
 include W in
 /-- `commShift_of_isLeftDerivedFunctor`, with the compatibility of `τ` as an explicit hypothesis
 placed after the factorisation (so that `τ` can be found by unification). -/
-theorem commShift_of_isLeftDerivedFunctor' {τ : F₁ ⟶ F₂} {τ' : LF₁ ⟶ LF₂}
+theorem commShift_of_isLeftDerivedFunctor_of_commShift {τ : F₁ ⟶ F₂} {τ' : LF₁ ⟶ LF₂}
     (h : whiskerLeft L τ' ≫ α₂ = α₁ ≫ τ) (hτ : NatTrans.CommShift τ A) :
     NatTrans.CommShift τ' A :=
   commShift_of_isLeftDerivedFunctor α₁ α₂ τ W h
@@ -228,42 +229,49 @@ theorem commShift_mapHomotopyCategoryId {_ : (𝟭 V).Additive}
 
 variable {W' : Type*} [Category W'] [Preadditive W']
 
+/-- Mathlib's isomorphism `K(F) ⋙ K(G) ≅ K(H)` induced by `e : F ⋙ G ≅ H`, restricted along the
+quotient functor `C(V) ⥤ K(V)`, is the pasting of the isomorphisms by which `K(F)`, `K(G)` and
+`K(H)` factor `F`, `G` and `H` on complexes, and of the isomorphism `C(F) ⋙ C(G) ≅ C(H)` induced
+by `e`. -/
+theorem whiskerLeft_quotient_mapHomotopyCategoryCompIso_hom {F : V ⥤ W} {G : W ⥤ W'} {H : V ⥤ W'}
+    [F.Additive] [G.Additive] [H.Additive] (e : F ⋙ G ≅ H) :
+    whiskerLeft (HomotopyCategory.quotient V (ComplexShape.up ℤ))
+        (Functor.mapHomotopyCategoryCompIso e (ComplexShape.up ℤ)).hom =
+    (associator _ _ _).inv ≫
+      whiskerRight (F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom
+        (G.mapHomotopyCategory (ComplexShape.up ℤ)) ≫
+      (associator _ _ _).hom ≫
+      whiskerLeft (F.mapHomologicalComplex (ComplexShape.up ℤ))
+        (G.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom ≫
+      (associator _ _ _).inv ≫
+      whiskerRight (Functor.mapHomologicalComplexCompIso e (ComplexShape.up ℤ)).hom
+        (HomotopyCategory.quotient W' (ComplexShape.up ℤ)) ≫
+      (H.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).inv := by
+  ext K
+  simp only [NatTrans.comp_app, whiskerLeft_app, whiskerRight_app, comp_obj,
+    associator_inv_app, associator_hom_app, id_comp]
+  have h₁ : (F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom.app K = 𝟙 _ := rfl
+  have h₂ : (G.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom.app
+      ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) = 𝟙 _ := rfl
+  have h₃ : (H.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).inv.app K = 𝟙 _ := rfl
+  rw [h₁, h₂, h₃]
+  refine Eq.trans ?_ (congrArg (fun t => t ≫ _)
+    ((G.mapHomotopyCategory (ComplexShape.up ℤ)).map_id _)).symm
+  refine Eq.trans ?_ (id_comp _).symm
+  refine Eq.trans ?_ (id_comp _).symm
+  exact (comp_id _).symm
+
 /-- Mathlib's isomorphism `K(F) ⋙ K(G) ≅ K(H)` induced by `F ⋙ G ≅ H` commutes with the
 shifts. -/
 theorem commShift_mapHomotopyCategoryCompIso {F : V ⥤ W} {G : W ⥤ W'} {H : V ⥤ W'}
     {_ : F.Additive} {_ : G.Additive} {_ : H.Additive} (e : F ⋙ G ≅ H) :
     NatTrans.CommShift (Functor.mapHomotopyCategoryCompIso e (ComplexShape.up ℤ)).hom ℤ := by
-  have eq : whiskerLeft (HomotopyCategory.quotient V (ComplexShape.up ℤ))
-        (Functor.mapHomotopyCategoryCompIso e (ComplexShape.up ℤ)).hom =
-      (associator _ _ _).inv ≫
-        whiskerRight (F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom
-          (G.mapHomotopyCategory (ComplexShape.up ℤ)) ≫
-        (associator _ _ _).hom ≫
-        whiskerLeft (F.mapHomologicalComplex (ComplexShape.up ℤ))
-          (G.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom ≫
-        (associator _ _ _).inv ≫
-        whiskerRight (Functor.mapHomologicalComplexCompIso e (ComplexShape.up ℤ)).hom
-          (HomotopyCategory.quotient W' (ComplexShape.up ℤ)) ≫
-        (H.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).inv := by
-    ext K
-    simp only [NatTrans.comp_app, whiskerLeft_app, whiskerRight_app, comp_obj,
-      associator_inv_app, associator_hom_app, id_comp]
-    have h₁ : (F.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom.app K = 𝟙 _ := rfl
-    have h₂ : (G.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).hom.app
-        ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) = 𝟙 _ := rfl
-    have h₃ : (H.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).inv.app K = 𝟙 _ := rfl
-    rw [h₁, h₂, h₃]
-    refine Eq.trans ?_ (congrArg (fun t => t ≫ _)
-      ((G.mapHomotopyCategory (ComplexShape.up ℤ)).map_id _)).symm
-    refine Eq.trans ?_ (id_comp _).symm
-    refine Eq.trans ?_ (id_comp _).symm
-    exact (comp_id _).symm
   have : NatTrans.CommShift (whiskerLeft (HomotopyCategory.quotient V (ComplexShape.up ℤ))
       (Functor.mapHomotopyCategoryCompIso e (ComplexShape.up ℤ)).hom) ℤ := by
-    rw [eq]
+    rw [whiskerLeft_quotient_mapHomotopyCategoryCompIso_hom e]
     infer_instance
   exact commShift_of_whiskerLeft_essSurj (HomotopyCategory.quotient V (ComplexShape.up ℤ)) _
 
 end Homotopy
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

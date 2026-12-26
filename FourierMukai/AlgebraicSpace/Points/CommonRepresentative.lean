@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Points.Residual
 import FourierMukai.AlgebraicSpace.Points.ClosedPoints
@@ -15,7 +16,7 @@ Used in GL26 §10 and §12 (proofs of Theorem 10.13, `thm:descent_ascent`, (4) �
 Lemma 12.2, `lem:independence_for_rep_with_ff_or_eq`): "there exist a field `ℓ` and a commutative
 diagram" `Spec ℓ ⟶ Spec k`, `Spec ℓ ⟶ Spec k'` over two representatives of one point, whose
 arrows are affine and faithfully flat.  The diagram itself is
-`RelativeFM.Spaces.Points.exists_common_representative` (Stacks 03BT).
+`FourierMukai.AlgebraicSpace.exists_common_representative` (Stacks 03BT).
 
 ## Main results
 
@@ -27,9 +28,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Points
+namespace FourierMukai.AlgebraicSpace
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.Dbcoh
+open FourierMukai.BaseChange
 
 universe u
 
@@ -63,4 +64,4 @@ theorem isSurjective_fieldMap {x r : Representative X}
     IsSurjective B S hS (fieldMap a).hom :=
   ptsMap_fieldSpace_surjective (fieldMap a)
 
-end RelativeFM.Spaces.Points
+end FourierMukai.AlgebraicSpace

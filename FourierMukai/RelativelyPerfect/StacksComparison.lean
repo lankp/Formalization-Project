@@ -5,10 +5,11 @@ Authors: Pat Lank
 -/
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.AffineSpaceSiteObject
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.RepresentedZariskiTensor
-import FourierMukai.RelativelyPerfect.Discharge
+import FourierMukai.RelativelyPerfect.EtaleLocality
 import FourierMukai.RelativelyPerfect.SchemeTorDimension
 import FourierMukai.RelativelyPerfect.StructureSheaf
 import StacksFrontier.AlgebraicGeometry.Perfect.LocalTorDimensionCanonicalCertificate
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPullbackPerfect
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RelativeSchemeCharts
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedZariskiPseudoCoherent
@@ -25,15 +26,16 @@ if and only if it is `f`-perfect ([GL26, Definition 4.1]).
 
 ## Main results
 
-* `RelativeFM.Spaces.isPerfectRelativeToCanonical_iff_isRelativelyPerfect`: [GL26, Remark 6.19].
-* `RelativeFM.Spaces.isRelativelyPerfect_representedSpaceMap_iff`: relative perfectness for a
-  morphism of schemes is finite Tor dimension over the inverse image of the structure sheaf.
-* `RelativeFM.Spaces.isPerfectRelativeToCanonical_iff`: an object of `D(𝒪_Y)` is `X`-perfect if
-  and only if it is pseudo-coherent and `f`-perfect.
-* `RelativeFM.Spaces.isPerfectRelativeToCanonical_unitD`: the structure sheaf `𝒪_Y` is
-  `X`-perfect.
-* `RelativeFM.Spaces.isPerfectRelativeToCanonical_affineSpaceProj_unitD`: for an affine scheme
-  `T`, the structure sheaf of affine space `𝔸ⁿ_T` is `T`-perfect.
+* `FourierMukai.RelativelyPerfect.isPerfectRelativeToCanonical_iff_isRelativelyPerfect`: [GL26,
+  Remark 6.19].
+* `FourierMukai.RelativelyPerfect.isRelativelyPerfect_representedSpaceMap_iff`: relative perfectness
+  for a morphism of schemes is finite Tor dimension over the inverse image of the structure sheaf.
+* `FourierMukai.RelativelyPerfect.isPerfectRelativeToCanonical_iff`: an object of `D(𝒪_Y)` is
+  `X`-perfect if and only if it is pseudo-coherent and `f`-perfect.
+* `FourierMukai.RelativelyPerfect.isPerfectRelativeToCanonical_structureDerived`: the structure
+  sheaf `𝒪_Y` is `X`-perfect.
+* `FourierMukai.RelativelyPerfect.isPerfectRelativeToCanonical_affineSpaceProj_structureDerived`:
+  for an affine scheme `T`, the structure sheaf of affine space `𝔸ⁿ_T` is `T`-perfect.
 
 ## Implementation notes
 
@@ -41,8 +43,8 @@ Both notions are étale local: [GL26, Theorem 4.8] and Stacks 0DKQ (AxiomMath's
 `AlgebraicGeometry.Space.isPerfectRelativeToCanonical_tfae_chartDiagram`).  On a square of étale
 charts `V ⟶ U` over `f` by quasi-compact quasi-separated schemes, [GVLMRP25, Proposition 3.1]
 identifies perfectness relative to `V ⟶ U` with finite Tor dimension over the inverse image of `𝒪_U`
-(`RelativeFM.Spaces.isRelativelyPerfect_representedSpaceMap_iff`).  That proposition is about
-modules on the Zariski sites of `V` and `U`; its first condition, that `E ⊗^L Lg^*` preserves
+(`FourierMukai.RelativelyPerfect.isRelativelyPerfect_representedSpaceMap_iff`).  That proposition is
+about modules on the Zariski sites of `V` and `U`; its first condition, that `E ⊗^L Lg^*` preserves
 bounded objects with quasi-coherent cohomology, is `g`-perfectness on the small étale sites by
 `AlgebraicGeometry.Space.isBounded_representedZariskiTensorPullback_iff`.
 
@@ -63,7 +65,9 @@ open AlgebraicGeometry.Space hiding yonedaSpace
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.RelativelyPerfect
+
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -112,7 +116,7 @@ theorem isRelativelyPerfect_representedSpaceMap_iff {V U : BigFppfOver B S hS} (
         (RingedSpace.inverseImage ((BigFppfOver.toScheme B S hS).obj U).toRingedSpace
           ((BigFppfOver.toScheme B S hS).map g).base)
         (((BigFppfOver.toScheme B S hS).map g).derivedScalarRestriction.obj F) := by
-  have htfae := Schemes.relativePerfectness_tfae ((BigFppfOver.toScheme B S hS).map g) hF
+  have htfae := relativePerfectness_tfae ((BigFppfOver.toScheme B S hS).map g) hF
   have hscheme := htfae.out 1 3
   have hF' := isQuasicoherentOnSite_homology_representedZariskiDerivedPullback_obj B S hS V F hF
   refine Iff.trans ⟨fun h N hN ↦ ?_, fun h ↦ ⟨hF', fun A hA ↦ ?_⟩⟩ hscheme
@@ -163,8 +167,8 @@ theorem isRelativelyPerfect_pull_chartToSpace_iff {f : Y ⟶ X} {E : D B S hS Y}
       (AffineRelativeTorAmplitude.locallyHasFiniteTorDimension_iff_hasFiniteTorDimension _)
   have hperf := (isRelativelyPerfect_representedSpaceMap_iff d.g
     (isQuasicoherent_homology_chartObject d.U E hE)).trans htor.symm
-  exact Iff.trans ⟨RelPerfect.isRelativelyPerfect_of_iso hiso.symm,
-    RelPerfect.isRelativelyPerfect_of_iso hiso⟩ hperf
+  exact Iff.trans ⟨isRelativelyPerfect_of_iso hiso.symm,
+    isRelativelyPerfect_of_iso hiso⟩ hperf
 
 /-- **Remark 6.19** (`rem:comparison_stacks_project`): for a morphism `f : Y ⟶ X` of quasi-compact
 quasi-separated algebraic spaces which is flat and locally of finite presentation, a
@@ -182,7 +186,7 @@ The theorem is the last of these sentences; the first two fix the setting and re
 definition of the Stacks Project.  The proof uses [GL26, Theorem 4.8] and Stacks 0DKQ (AxiomMath's
 `AlgebraicGeometry.Space.isPerfectRelativeToCanonical_tfae_chartDiagram`) to pass to étale charts
 which are quasi-compact quasi-separated schemes, and [GVLMRP25, Proposition 3.1]
-(`RelativeFM.Schemes.relativePerfectness_tfae`) on the charts. -/
+(`FourierMukai.RelativelyPerfect.relativePerfectness_tfae`) on the charts. -/
 @[paper GL26 "rem:comparison_stacks_project"]
 theorem isPerfectRelativeToCanonical_iff_isRelativelyPerfect (hZ : B.Contains (⊤_ Scheme.{u}))
     (f : Y ⟶ X) (hXqc : IsQuasiCompactSpace B S hS X.1)
@@ -196,7 +200,7 @@ theorem isPerfectRelativeToCanonical_iff_isRelativelyPerfect (hZ : B.Contains (�
   have htfae := isPerfectRelativeToCanonical_tfae_chartDiagram f hflat hlfp E hq
   have hforall := htfae.out 1 2
   have hexists := htfae.out 1 3
-  refine ⟨fun h ↦ SpacesVerified.isRelativelyPerfect_of_etaleLocallyRelativelyPerfect hZ f hXqc
+  refine ⟨fun h ↦ isRelativelyPerfect_of_etaleLocallyRelativelyPerfect hZ f hXqc
     hXqs hYqc hq fun U V p q g w hU hV hp hps hq' hqs ↦ ?_, fun h ↦ ?_⟩
   · let d := chartDiagramOfEtaleSquare w hp hq'
     have : CompactSpace ((BigFppfOver.toScheme B S hS).obj
@@ -208,21 +212,21 @@ theorem isPerfectRelativeToCanonical_iff_isRelativelyPerfect (hZ : B.Contains (�
       ObjectProperty.hom_ext _ (yoneda.map_preimage g.hom)
     exact hg ▸ hd
   · obtain ⟨U, V, p, q, g, hU, hV, hp, hps, hq', hqs, w⟩ :=
-      RelPerfect.exists_affine_etale_surjective_square hZ f hXqc hXqs hYqc
+      exists_affine_etale_surjective_square hZ f hXqc hXqs hYqc
     let d := chartDiagramOfEtaleSquare w hp hq'
     have : CompactSpace ((BigFppfOver.toScheme B S hS).obj
       ((SmallEtale.toOver B S hS Y.1).obj d.U)) :=
-      (RelPerfect.isQcqsScheme_of_isAffine hV).1
+      (isQcqsScheme_of_isAffine hV).1
     have : QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj
       ((SmallEtale.toOver B S hS X.1).obj d.V)) :=
-      (RelPerfect.isQcqsScheme_of_isAffine hU).2
-    have hloc := (SpacesVerified.isRelativelyPerfect_iff_etaleLocally_unconditional hZ f hXqc hXqs
+      (isQcqsScheme_of_isAffine hU).2
+    have hloc := (isRelativelyPerfect_iff_etaleLocally hZ f hXqc hXqs
       (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs hYqc f.hom)
       (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs f.hom) hq).1 h
     refine hexists.2 ⟨d, hqs, isPseudoCoherent_chartObject hE hq d.U,
       (isRelativelyPerfect_pull_chartToSpace_iff hq d).1 ?_⟩
-    exact hloc _ _ _ _ _ (chartToSpace_comp_eq f d) (RelPerfect.isQcqsScheme_of_isAffine hU)
-      (RelPerfect.isQcqsScheme_of_isAffine hV) hp hps hq' hqs
+    exact hloc _ _ _ _ _ (chartToSpace_comp_eq f d) (isQcqsScheme_of_isAffine hU)
+      (isQcqsScheme_of_isAffine hV) hp hps hq' hqs
 
 /-- For a morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces which is flat and
 locally of finite presentation, an object of `D(𝒪_Y)` is `X`-perfect in the sense of the Stacks
@@ -242,16 +246,16 @@ theorem isPerfectRelativeToCanonical_iff (hZ : B.Contains (⊤_ Scheme.{u})) (f 
 /-- For a morphism `f : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces which is flat and
 locally of finite presentation, the structure sheaf `𝒪_Y` is `X`-perfect in the sense of the
 Stacks Project (Tag 0DKN): it is perfect, hence pseudo-coherent, and it is `f`-perfect because `f`
-is flat (`RelativeFM.Spaces.RelPerfect.isRelativelyPerfect_structureObj_of_isFlatHom`). -/
-theorem isPerfectRelativeToCanonical_unitD (hZ : B.Contains (⊤_ Scheme.{u})) (f : Y ⟶ X)
+is flat (`FourierMukai.RelativelyPerfect.isRelativelyPerfect_structureObj_of_isFlatHom`). -/
+theorem isPerfectRelativeToCanonical_structureDerived (hZ : B.Contains (⊤_ Scheme.{u})) (f : Y ⟶ X)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
     (hflat : IsFlat B S hS f.hom) (hlfp : IsLocallyOfFinitePresentation B S hS f.hom) :
     IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f hflat hlfp
-      (BoxGeneration.unitD Y) :=
+      (structureDerived Y) :=
   (isPerfectRelativeToCanonical_iff hZ f hXqc hXqs hYqc hYqs hflat hlfp _).2
     ⟨RingedSite.isPseudoCoherent_of_isPerfect_general _ (isPerfect_unit Y),
-      RelPerfect.isRelativelyPerfect_structureObj_of_isFlatHom f hflat⟩
+      isRelativelyPerfect_structureObj_of_isFlatHom f hflat⟩
 
 section AffineSpace
 
@@ -291,24 +295,25 @@ local instance instHasMapBifunctorSheafTensorRepresentedSpaceMap (g : V ⟶ U)
 /-- For an affine scheme `T`, the structure sheaf of affine space `𝔸ⁿ_T` is perfect relative to
 the projection `𝔸ⁿ_T ⟶ T` in the sense of the Stacks Project (Tag 0DKN).  For `n = 1` and `T` the
 spectrum of a field this is the affine line: all hypotheses of
-`RelativeFM.Spaces.isPerfectRelativeToCanonical_iff_isRelativelyPerfect` hold there, for a nonzero
-object and a morphism which is not an isomorphism. -/
-theorem isPerfectRelativeToCanonical_affineSpaceProj_unitD (n : ℕ) (T : BigFppfOver B S hS)
+`FourierMukai.RelativelyPerfect.isPerfectRelativeToCanonical_iff_isRelativelyPerfect` hold there,
+for a nonzero object and a morphism which is not an isomorphism. -/
+theorem isPerfectRelativeToCanonical_affineSpaceProj_structureDerived (n : ℕ)
+    (T : BigFppfOver B S hS)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) :
     IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS
       (representedSpaceMap B S hS (BigFppfOver.affineSpaceProj B S hS n T))
       (isFlat_yoneda_map B S hS _ (BigFppfOver.flat_toScheme_map_affineSpaceProj n T))
       (isLocallyOfFinitePresentation_yoneda_map B S hS _
         (BigFppfOver.locallyOfFinitePresentation_toScheme_map_affineSpaceProj n T))
-      (BoxGeneration.unitD _) :=
+      (structureDerived _) :=
   have hA := BigFppfOver.isAffine_affineSpace B S hS n T hT
   have hqs := isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS B.contains_terminal
-  isPerfectRelativeToCanonical_unitD B.contains_terminal _
-    (RelPerfect.isQuasiCompactSpace_yonedaSpace (RelPerfect.isQcqsScheme_of_isAffine hT).1)
+  isPerfectRelativeToCanonical_structureDerived B.contains_terminal _
+    (isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hT).1)
     (hqs T hT)
-    (RelPerfect.isQuasiCompactSpace_yonedaSpace (RelPerfect.isQcqsScheme_of_isAffine hA).1)
+    (isQuasiCompactSpace_yonedaSpace (isQcqsScheme_of_isAffine hA).1)
     (hqs _ hA) _ _
 
 end AffineSpace
 
-end RelativeFM.Spaces
+end FourierMukai.RelativelyPerfect

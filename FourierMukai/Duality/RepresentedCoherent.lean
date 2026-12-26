@@ -1,7 +1,9 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Noetherian
 import FourierMukai.WeakApproximability.AlgebraicSpace.Coherence
 import FourierMukai.Reflexivity.Basic
 import FourierMukai.Reflexivity.DplusCoh
@@ -33,27 +35,29 @@ A step of GL26 **Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`).
   schemes, the right adjoint of `R(h_g)_*` on `D_qc` (Stacks 0E55) preserves `D^+_coh`**: it is
   `g₀^×` under 071Q (Stacks 0E6E, `representedRightAdjointIso`).
 
-Nothing is assumed: every input is an AxiomMath theorem.
-
 ## Main results
 
 * `derivedCategoryBPlus_twistedInverseImage_of_isProper`: Stacks 0AU1 for a proper morphism.
 * `isZero_representedZariskiPullback_iff`: `ε^*` (the comparison of the Zariski topos of the scheme
-  `T₀` with the small étale topos of `h_T`) kills a …
+  `T₀` with the small étale topos of `h_T`) kills a
+  quasi-coherent module if and only if the module is zero.
 * `coh_iff_isCoherent`: `coh X` (quasi-coherent and coherent on the small étale site) is AxiomMath's
   `IsCoherent`.
 * `coh_representedZariskiPullback_iff`: Coherence under `ε^*`.
 * `coh_of_iso`: `coh X` is closed under isomorphisms.
+* `isZero_homology_representedDuality_iff`: vanishing of a cohomology sheaf across Stacks 071Q.
 * `dplusCoh_representedDuality_iff`: `D^+_coh` across Stacks 071Q.
 * `dplusCoh_representedRightAdjoint`: `p^×` preserves `D^+_coh` for a proper morphism of represented
-  spaces (a step of GL26 …
+  spaces (a step of GL26 `lem:upper_shriek_coherent_cohomology`).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 
-namespace RelativeFM.SpacesVerified.Duality
+namespace FourierMukai.Duality
+
+open FourierMukai.WeakApproximability
 
 universe u
 
@@ -82,15 +86,6 @@ theorem derivedCategoryBPlus_twistedInverseImage_of_isProper {X Y : Scheme.{u}} 
 
 end Scheme
 
-section SpacesIso
-
-attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
-
-variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-end SpacesIso
-
 section Transfer
 
 attribute [local instance 20000] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
@@ -110,7 +105,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppf
 /-- `coh X` (quasi-coherent and coherent on the small étale site) is AxiomMath's `IsCoherent`. -/
 theorem coh_iff_isCoherent (X : AlgebraicSpaces B S hS)
     (M : AlgebraicGeometry.Space.Modules.{u, u} B S hS X.1 X.2) :
-    Spaces.coh X M ↔ IsCoherent B S hS X.1 X.2 M :=
+    AlgebraicSpace.coh X M ↔ AlgebraicGeometry.Space.IsCoherent B S hS X.1 X.2 M :=
   ⟨fun h => { toIsQuasicoherentOnSite := h.1, toIsCoherentOnSite := h.2 },
     fun h => ⟨h.toIsQuasicoherentOnSite, h.toIsCoherentOnSite⟩⟩
 
@@ -121,7 +116,7 @@ to `h_T`; AxiomMath's `isCoherent_representedQuasicoherentSchemeEquivalence_iff`
 theorem coh_representedZariskiPullback_iff
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     (N : ((BigFppfOver.toScheme B S hS).obj T).Modules) (hN : N.IsQuasicoherent) :
-    Spaces.coh (representedSpace T)
+    AlgebraicSpace.coh (representedSpace T)
         ((representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T).obj N) ↔
       _root_.SheafOfModules.IsCoherent N := by
   let e := (representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction
@@ -143,9 +138,24 @@ theorem coh_representedZariskiPullback_iff
 /-- `coh X` is closed under isomorphisms. -/
 theorem coh_of_iso {X : AlgebraicSpaces B S hS}
     {M M' : AlgebraicGeometry.Space.Modules.{u, u} B S hS X.1 X.2}
-    (e : M ≅ M') (h : Spaces.coh X M) : Spaces.coh X M' :=
+    (e : M ≅ M') (h : AlgebraicSpace.coh X M) : AlgebraicSpace.coh X M' :=
   ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso e h.1,
     Stacks.SheafOfModules.isCoherentOnSite_of_iso e h.2⟩
+
+/-- The equivalence `D_QCoh(𝒪_{T₀}) ≌ D_qc(h_T)` of Stacks 071Q preserves and reflects the vanishing
+of a cohomology sheaf: the cohomology sheaf of the image of `M` is `ε^*` of that of `M`
+(`representedDualityHomologyIso`), and `ε^*` reflects zero on quasi-coherent modules. -/
+theorem isZero_homology_representedDuality_iff
+    (M : Stacks.Duality.quasiCoherentDerivedCategory ((BigFppfOver.toScheme B S hS).obj T))
+    (n : ℤ) :
+    IsZero ((@DerivedCategory.homologyFunctor _ _ _ (HasDerivedCategory.standard _) n).obj
+        ((representedDualityQuasicoherentDerivedEquivalence B S hS T).functor.obj M).obj) ↔
+      IsZero ((DerivedCategory.homologyFunctor ((BigFppfOver.toScheme B S hS).obj T).Modules n).obj
+        M.obj) :=
+  ⟨fun h ↦ (isZero_representedZariskiPullback_iff T _ (M.property n)).1
+      (h.of_iso (representedDualityHomologyIso T M n).symm),
+    fun h ↦ ((isZero_representedZariskiPullback_iff T _ (M.property n)).2 h).of_iso
+      (representedDualityHomologyIso T M n)⟩
 
 /-- **`D^+_coh` across Stacks 071Q**: for `T₀` locally Noetherian and `M ∈ D_QCoh(𝒪_{T₀})`, the
 image of `M` in `D_qc(h_T)` under the equivalence of Stacks 071Q
@@ -156,21 +166,13 @@ modules. -/
 theorem dplusCoh_representedDuality_iff
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
     (M : Stacks.Duality.quasiCoherentDerivedCategory ((BigFppfOver.toScheme B S hS).obj T)) :
-    Spaces.Coherence.DplusCoh (representedSpace T)
+    FourierMukai.AlgebraicSpace.DplusCoh (representedSpace T)
         ((representedDualityQuasicoherentDerivedEquivalence B S hS T).functor.obj M).obj ↔
       DerivedCategoryB.derivedCategoryBPlus
         (fun N : ((BigFppfOver.toScheme B S hS).obj T).Modules ↦ _root_.SheafOfModules.IsCoherent N)
         M.obj := by
-  have hz : ∀ n : ℤ, IsZero ((@DerivedCategory.homologyFunctor _ _ _
-      (HasDerivedCategory.standard _) n).obj
-        ((representedDualityQuasicoherentDerivedEquivalence B S hS T).functor.obj M).obj) ↔
-      IsZero ((DerivedCategory.homologyFunctor ((BigFppfOver.toScheme B S hS).obj T).Modules n).obj
-        M.obj) := fun n =>
-    ⟨fun h => (isZero_representedZariskiPullback_iff T _ (M.property n)).1
-        (h.of_iso (representedDualityHomologyIso T M n).symm),
-      fun h => ((isZero_representedZariskiPullback_iff T _ (M.property n)).2 h).of_iso
-        (representedDualityHomologyIso T M n)⟩
-  have hc : ∀ n : ℤ, Spaces.coh (representedSpace T) ((@DerivedCategory.homologyFunctor _ _ _
+  have hc : ∀ n : ℤ, AlgebraicSpace.coh (representedSpace T)
+    ((@DerivedCategory.homologyFunctor _ _ _
       (HasDerivedCategory.standard _) n).obj
         ((representedDualityQuasicoherentDerivedEquivalence B S hS T).functor.obj M).obj) ↔
       _root_.SheafOfModules.IsCoherent
@@ -180,7 +182,8 @@ theorem dplusCoh_representedDuality_iff
         (coh_of_iso (representedDualityHomologyIso T M n) h),
       fun h => coh_of_iso (representedDualityHomologyIso T M n).symm
         ((coh_representedZariskiPullback_iff T _ (M.property n)).2 h)⟩
-  exact and_congr (exists_congr fun n₀ => forall_congr' fun n => forall_congr' fun _ => hz n)
+  exact and_congr (exists_congr fun n₀ => forall_congr' fun n => forall_congr' fun _ =>
+    isZero_homology_representedDuality_iff T M n)
     (forall_congr' hc)
 
 /-- **`p^×` preserves `D^+_coh` for a proper morphism of represented spaces** (a step of GL26
@@ -200,10 +203,10 @@ theorem dplusCoh_representedRightAdjoint (hZ : B.Contains (⊤_ Scheme.{u}))
     (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ (yoneda.obj T))
     (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).1
       (representedSpace T).2)
-    (hE : Spaces.Coherence.DplusCoh (representedSpace T) E.obj) :
+    (hE : FourierMukai.AlgebraicSpace.DplusCoh (representedSpace T) E.obj) :
     haveI := isLeftAdjoint_quasicoherentDerivedPushforward hZ (representedSpaceMap B S hS g)
       hXqc hXqs hYqs
-    Spaces.Coherence.DplusCoh (representedSpace T')
+    FourierMukai.AlgebraicSpace.DplusCoh (representedSpace T')
       ((quasicoherentDerivedPushforward B S hS (representedSpaceMap B S hS g)
           (representedSpaceMap_isQuasiCompact hZ g hXqc hYqs)
           (representedSpaceMap_isQuasiSeparated hZ g hXqs)).rightAdjoint.obj E).obj := by
@@ -213,7 +216,7 @@ theorem dplusCoh_representedRightAdjoint (hZ : B.Contains (⊤_ Scheme.{u}))
   have hM : DerivedCategoryB.derivedCategoryBPlus
       (fun N : ((BigFppfOver.toScheme B S hS).obj T).Modules ↦ _root_.SheafOfModules.IsCoherent N)
       M.obj :=
-    (dplusCoh_representedDuality_iff T M).1 (Spaces.Reflexive.dplusCoh_of_iso
+    (dplusCoh_representedDuality_iff T M).1 (FourierMukai.Reflexivity.dplusCoh_of_iso
       ((ObjectProperty.ι _).mapIso (eqT.counitIso.app E)).symm hE)
   have ha := derivedCategoryBPlus_twistedInverseImage_of_isProper
     ((BigFppfOver.toScheme B S hS).map g) M hM
@@ -225,8 +228,8 @@ theorem dplusCoh_representedRightAdjoint (hZ : B.Contains (⊤_ Scheme.{u}))
     (representedSpaceMap_isQuasiSeparated hZ g hXqs)).rightAdjoint
   let e :=
     (representedRightAdjointIso hZ g hXqc hXqs hYqc hYqs).app M ≪≫ R.mapIso (eqT.counitIso.app E)
-  exact Spaces.Reflexive.dplusCoh_of_iso ((ObjectProperty.ι _).mapIso e) h1
+  exact FourierMukai.Reflexivity.dplusCoh_of_iso ((ObjectProperty.ι _).mapIso e) h1
 
 end Transfer
 
-end RelativeFM.SpacesVerified.Duality
+end FourierMukai.Duality

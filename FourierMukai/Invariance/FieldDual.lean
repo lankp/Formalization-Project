@@ -1,13 +1,15 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Reflexivity.Basic
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
-import FourierMukai.Statements.Discharge
+import FourierMukai.Statements.NonVacuity
+import StacksFrontier.Algebra.Homology.DerivedCategory.Ext.IntoField
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedSectionsHomology
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.RepresentedAffinePushforwardPerfect
-import StacksFrontier.Algebra.Homology.DerivedCategory.Ext.IntoField
 
 /-!
 # Duality over a field
@@ -20,7 +22,7 @@ for GL26 Remark 2.6 (`rmk:equivalences_induced`), (3) ⇒ (4)
 
 ## Main results
 
-* `isZero_homology_of_forall_hom_unitD_shift_eq_zero`: duality over a field.
+* `isZero_homology_of_forall_hom_structureDerived_shift_eq_zero`: duality over a field.
 
 ## Implementation notes
 
@@ -53,9 +55,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Equivalences
+namespace FourierMukai.Invariance
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.BoxGeneration
+open FourierMukai.AlgebraicSpace FourierMukai.RelativelyQuasiPerfect
 
 universe u
 
@@ -71,9 +73,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `H^{-n}(N) = 0`.  Through `D_qc(Spec k) ≃ D(k)` (Stacks 06Z0, AxiomMath's
 `representedAffineDerivedAdjunction`), `Hom(N, k[n])` is the dual of `H^{-n}(N)`.  The hypotheses
 hold for `N = 0`. -/
-theorem isZero_homology_of_forall_hom_unitD_shift_eq_zero {X : AlgebraicSpaces B S hS}
+theorem isZero_homology_of_forall_hom_structureDerived_shift_eq_zero {X : AlgebraicSpaces B S hS}
     (x : Representative X) (N : D B S hS x.space) (hN : Dqc x.space N) (n : ℤ)
-    (h : ∀ g : N ⟶ (unitD x.space)⟦n⟧, g = 0) :
+    (h : ∀ g : N ⟶ (structureDerived x.space)⟦n⟧, g = 0) :
     IsZero ((DerivedCategory.homologyFunctor
       (Space.Modules.{u, u} B S hS x.space.1 x.space.2) (-n)).obj N) := by
   let U : BigFppfOver B S hS := x.siteObject B S hS X.1
@@ -92,7 +94,7 @@ theorem isZero_homology_of_forall_hom_unitD_shift_eq_zero {X : AlgebraicSpaces B
     let Φ' : DerivedCategory (ModuleCat.{u} R) ⥤ D B S hS x.space := Φ
     let ε : Φ'.obj M ≅ N := @asIso _ _ _ _ (adj.counit.app N) hε
     let c : Φ'.obj (((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj
-        (ModuleCat.of R R))⟦n⟧) ≅ (unitD x.space)⟦n⟧ :=
+        (ModuleCat.of R R))⟦n⟧) ≅ (structureDerived x.space)⟦n⟧ :=
       (Φ.commShiftIso n).app _ ≪≫ (shiftFunctor (D B S hS x.space) n).mapIso i
     let φ : Φ'.obj M ⟶ Φ'.obj (((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj
         (ModuleCat.of R R))⟦n⟧) := Φ.map f
@@ -144,4 +146,4 @@ theorem isZero_homology_of_forall_hom_unitD_shift_eq_zero {X : AlgebraicSpaces B
   exact ((representedAffineAssociated B S hS U).map_isZero hΓ).of_iso
     (@asIso _ _ _ _ ((representedAffineAssociatedAdjunction B S hS U).counit.app Hn) hc).symm
 
-end RelativeFM.Spaces.Equivalences
+end FourierMukai.Invariance

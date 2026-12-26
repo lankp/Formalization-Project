@@ -14,7 +14,7 @@ import Mathlib.Algebra.Homology.DerivedCategory.ShortExact
 
 Let `C` be an abelian category and `S` a class of objects of its derived category `D(C)`, with
 `Coprod S` its closure under isomorphisms, coproducts and extensions
-(`RelativeWeakApprox.Coprod`).  A complex lies in `Coprod S` in the following cases:
+(`FourierMukai.WeakApproximability.Coprod`).  A complex lies in `Coprod S` in the following cases:
 
 * it is a brutal truncation `σ^{≥a} K` of a complex `K` bounded above whose terms, placed in their
   degrees, lie in `Coprod S`: by induction on the number of degrees, removing the bottom term
@@ -31,17 +31,19 @@ The brutal truncations are AxiomMath's (`StacksDraft.StupidTruncation`, StacksFr
 
 ## Main results
 
-* `RelativeWeakApprox.coprod_Q_stupidTrunc`: brutal truncations of a complex bounded above.
-* `RelativeWeakApprox.coprod_Q_coproductComplex`: coproducts of K-projective complexes.
-* `RelativeWeakApprox.coprod_Q_pt_of_telescope`: colimits of sequences of K-projective complexes
-  with degreewise split maps.
-* `RelativeWeakApprox.coprod_Q_obj_projective_of_isStrictlyLE_zero`: complexes of projectives in
-  degrees `≤ 0`.
+* `FourierMukai.WeakApproximability.coprod_Q_stupidTrunc`: brutal truncations of a complex bounded
+  above.
+* `FourierMukai.WeakApproximability.coprod_Q_coproductComplex`: coproducts of K-projective
+  complexes.
+* `FourierMukai.WeakApproximability.coprod_Q_pt_of_telescope`: colimits of sequences of K-projective
+  complexes with degreewise split maps.
+* `FourierMukai.WeakApproximability.coprod_Q_obj_projective_of_isStrictlyLE_zero`: complexes of
+  projectives in degrees `≤ 0`.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -61,8 +63,8 @@ is a coproduct in the derived category. -/
 theorem coprod_Q_coproductComplex {ι : Type w'} [Small.{w} ι] [HasCoproductsOfShape ι C]
     (S : ObjectProperty (DerivedCategory C)) (K : ι → CochainComplex C ℤ)
     [∀ i, (K i).IsKProjective]
-    (hK : ∀ i, Coprod S (DerivedCategory.Q.obj (K i))) :
-    Coprod S (DerivedCategory.Q.obj (CochainComplex.coproductCocone K).pt) := by
+    (hK : ∀ i, Coprod.{w} S (DerivedCategory.Q.obj (K i))) :
+    Coprod.{w} S (DerivedCategory.Q.obj (CochainComplex.coproductCocone K).pt) := by
   let pres : ColimitPresentation (Discrete ι)
       (DerivedCategory.Q.obj (CochainComplex.coproductCocone K).pt) :=
     { diag := Discrete.functor (fun i ↦ DerivedCategory.Q.obj (K i))
@@ -81,16 +83,16 @@ theorem coprod_Q_pt_of_telescope (S : ObjectProperty (DerivedCategory C))
     [∀ n, (P.obj n).IsKProjective]
     (q : ∀ n i, (P.obj (n + 1)).X i ⟶ (P.obj n).X i)
     (hq : ∀ n i, (Telescope.step P n).f i ≫ q n i = 𝟙 _)
-    (hP : ∀ n, Coprod S (DerivedCategory.Q.obj (P.obj n)))
-    (hshift : ∀ {X : DerivedCategory C}, Coprod S X → Coprod S (X⟦(1 : ℤ)⟧)) :
-    Coprod S (DerivedCategory.Q.obj c.pt) := by
+    (hP : ∀ n, Coprod.{w} S (DerivedCategory.Q.obj (P.obj n)))
+    (hshift : ∀ {X : DerivedCategory C}, Coprod.{w} S X → Coprod.{w} S (X⟦(1 : ℤ)⟧)) :
+    Coprod.{w} S (DerivedCategory.Q.obj c.pt) := by
   let σ := fun i ↦ CochainComplex.Telescope.splitting P c hc q hq i
   have hS : (CochainComplex.Telescope.shortComplex P c).ShortExact :=
     HomologicalComplex.shortExact_of_degreewise_shortExact _ (fun i ↦ (σ i).shortExact)
   let T := DerivedCategory.triangleOfSES hS
   have hT : T ∈ distTriang (DerivedCategory C) := DerivedCategory.triangleOfSES_distinguished hS
-  have hcop : Coprod S (DerivedCategory.Q.obj (CochainComplex.Telescope.coproduct P)) :=
-    (Coprod S).prop_of_iso (DerivedCategory.Q.mapIso (CochainComplex.Telescope.coproductIso P))
+  have hcop : Coprod.{w} S (DerivedCategory.Q.obj (CochainComplex.Telescope.coproduct P)) :=
+    (Coprod.{w} S).prop_of_iso (DerivedCategory.Q.mapIso (CochainComplex.Telescope.coproductIso P))
       (coprod_Q_coproductComplex S (fun n ↦ P.obj n) hP)
   exact Coprod.of_extension T.rotate ((rotate_distinguished_triangle T).1 hT)
     hcop (hshift hcop)
@@ -100,8 +102,8 @@ the terms of `K` in the degrees `a, …, a + n - 1`, placed in their degrees, do
 theorem coprod_Q_stupidTrunc (S : ObjectProperty (DerivedCategory C)) (K : CochainComplex C ℤ)
     (n : ℕ) (a : ℤ) (hK : ∀ i, a + n ≤ i → IsZero (K.X i))
     (hterm : ∀ i, a ≤ i → i < a + n →
-      Coprod S (DerivedCategory.Q.obj ((single C (.up ℤ) i).obj (K.X i)))) :
-    Coprod S (DerivedCategory.Q.obj (K.stupidTrunc (embeddingUpIntGE a))) := by
+      Coprod.{w} S (DerivedCategory.Q.obj ((single C (.up ℤ) i).obj (K.X i)))) :
+    Coprod.{w} S (DerivedCategory.Q.obj (K.stupidTrunc (embeddingUpIntGE a))) := by
   induction n generalizing a with
   | zero =>
     refine Coprod.of_isZero (Functor.map_isZero _ ((IsZero.iff_id_eq_zero _).2 ?_))
@@ -124,9 +126,10 @@ degrees, do and `Coprod S` is stable under the shift by one. -/
 theorem coprod_Q_obj_projective_of_isStrictlyLE_zero [HasDerivedCategory.{w} C]
     [HasCoproductsOfShape ℕ C] [HasColimitsOfShape ℕ C] (K : CochainComplex C ℤ)
     (S : ObjectProperty (DerivedCategory C)) [K.IsStrictlyLE 0] [∀ i, Projective (K.X i)]
-    (hterm : ∀ i : ℤ, i ≤ 0 → Coprod S (DerivedCategory.Q.obj ((single C (.up ℤ) i).obj (K.X i))))
-    (hshift : ∀ {X : DerivedCategory C}, Coprod S X → Coprod S (X⟦(1 : ℤ)⟧)) :
-    Coprod S (DerivedCategory.Q.obj K) := by
+    (hterm : ∀ i : ℤ, i ≤ 0 →
+      Coprod.{w} S (DerivedCategory.Q.obj ((single C (.up ℤ) i).obj (K.X i))))
+    (hshift : ∀ {X : DerivedCategory C}, Coprod.{w} S X → Coprod.{w} S (X⟦(1 : ℤ)⟧)) :
+    Coprod.{w} S (DerivedCategory.Q.obj K) := by
   have hX (a i : ℤ) : a ≤ i ∨ IsZero ((K.stupidTrunc (embeddingUpIntGE a)).X i) :=
     or_iff_not_imp_left.2 fun h ↦ CochainComplex.isZero_of_isStrictlyGE _ a i (by lia)
   have hproj (n : ℕ) :
@@ -153,4 +156,4 @@ theorem coprod_Q_obj_projective_of_isStrictlyLE_zero [HasDerivedCategory.{w} C]
     (fun i hi ↦ K.isZero_of_isStrictlyLE 0 i (by push_cast at hi; lia))
     fun i _ hi ↦ hterm i (by push_cast at hi; lia)
 
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

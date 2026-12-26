@@ -6,6 +6,7 @@ Authors: Pat Lank
 import FourierMukai.CompleteIntersection.ConormalConnectingHomNonzero
 import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.AlternatingResolution
 import FourierMukai.ForMathlib.Algebra.Homology.Double
+import FourierMukai.ForMathlib.RingTheory.TensorProduct.PolynomialQuotient
 import StacksFrontier.Algebra.Category.ModuleCat.ExtendScalarsBaseRing
 
 /-!
@@ -184,12 +185,44 @@ field `k`, and `S = R ⊗[k] R`, the object $\mathcal T_{R/A}$ is isomorphic in 
 
 Source statement: "we obtain $\mathcal{T}_{R/A}\cong(S\xrightarrow{x-y}S)$ in $D(S)$ where the
 terms are in degrees minus one and zero." -/
+@[paper Lan26l "rmk:bar_notation" "(example, the complex)"]
 def diagonalBaseChangeQuotientXSqIso (k : Type u) [Field k] :
     diagonalBaseChange (quotientXSqExtension k) ≅ Q.obj (mulDouble (quotientXSqDiff k)) :=
   diagonalBaseChangeIsoDouble (quotientXSqExtension k)
     (Polynomial.X_tmul_one_sub_one_tmul_X_mem_nonZeroDivisors k)
     (Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top adjoin_X)
     (extensionTensorMap_quotientXSqExtension k)
+
+/-- **Remark 4.3** (`rmk:bar_notation`), the example: for `A = k[t]` and `R = k[t] / (t²)` over a
+field `k`, the object $\mathcal T_{R/A}$ is perfect over `S = R ⊗[k] R`.
+
+Source statement: "In particular, $\mathcal{T}_{R/A}$ is perfect over $S$." -/
+@[paper Lan26l "rmk:bar_notation" "(example, perfect)"]
+theorem isPerfect_diagonalBaseChange_quotientXSq (k : Type u) [Field k] :
+    StacksDraft.Perfect.IsPerfect (diagonalBaseChange (quotientXSqExtension k)) :=
+  StacksDraft.Perfect.isPerfect_of_retract.{u, u} (diagonalBaseChangeQuotientXSqIso k).hom
+    (diagonalBaseChangeQuotientXSqIso k).inv (diagonalBaseChangeQuotientXSqIso k).hom_inv_id
+      (isPerfect_mulDouble _)
+
+/-- **Remark 4.3** (`rmk:bar_notation`), the example: for `R = k[t] / (t²)` over a field `k`, the
+ring `S = R ⊗[k] R` is $k[x, y] / (x^2, y^2)$, where `x` is `t ⊗ 1` and `y` is `1 ⊗ t`.
+
+Source statement: "Identify $A\otimes_k A$ with $k[x,y]$ where $x=t\otimes1$ and $y=1\otimes t$.
+Set $S:=R\otimes_k R\cong k[x,y]/(x^2,y^2)$." -/
+@[paper Lan26l "rmk:bar_notation" "(example, the ring)"]
+theorem exists_algEquiv_tensor_quotientXSq (k : Type u) [Field k] :
+    ∃ e : (MvPolynomial (Fin 2) k ⧸ Ideal.span
+          {(MvPolynomial.X 0 : MvPolynomial (Fin 2) k) ^ 2, MvPolynomial.X 1 ^ 2}) ≃ₐ[k]
+        (k[X] ⧸ Ideal.span {(Polynomial.X : k[X]) ^ 2}) ⊗[k]
+          (k[X] ⧸ Ideal.span {(Polynomial.X : k[X]) ^ 2}),
+      e (Ideal.Quotient.mk _ (MvPolynomial.X 0)) = Ideal.Quotient.mk _ Polynomial.X ⊗ₜ[k] 1 ∧
+        e (Ideal.Quotient.mk _ (MvPolynomial.X 1)) = 1 ⊗ₜ[k] Ideal.Quotient.mk _ Polynomial.X := by
+  have h : idealPair ((Polynomial.X : k[X]) ^ 2) (Polynomial.X ^ 2) = Ideal.span
+      {(MvPolynomial.X 0 : MvPolynomial (Fin 2) k) ^ 2, MvPolynomial.X 1 ^ 2} := by
+    simp [idealPair]
+  rw [← h]
+  exact ⟨quotientTensorQuotientEquiv _ _, quotientTensorQuotientEquiv_X_zero _ _,
+    quotientTensorQuotientEquiv_X_one _ _⟩
 
 /-- **Remark 4.3** (`rmk:bar_notation`), the example: for `A = k[t]` and `R = k[t] / (t²)` over a
 field `k`, the morphism $\theta_{R/A}$ of `D(R ⊗[k] R)` is nonzero.
@@ -204,10 +237,7 @@ theorem conormalConnectingHom_quotientXSq_ne_zero (k : Type u) [Field k] :
     Ideal.span {(X : k[X]) ^ 2} := Ideal.mk_ker
   not_isPerfect_diagonal_quotientXSq k
     (isPerfect_diagonal_of_conormalConnectingHom_eq_zero (quotientXSqExtension k)
-      (StacksDraft.Perfect.isPerfect_of_retract.{u, u} (diagonalBaseChangeQuotientXSqIso k).hom
-        (diagonalBaseChangeQuotientXSqIso k).inv (diagonalBaseChangeQuotientXSqIso k).hom_inv_id
-          (isPerfect_mulDouble _))
-      hf hI h)
+      (isPerfect_diagonalBaseChange_quotientXSq k) hf hI h)
 
 /-- **Remark 4.3** (`rmk:bar_notation`), the essential image: for `A = k[t]` and `R = k[t] / (t²)`
 over a field `k`, the complex $\tau^{\geq -1} \mathcal T_{R/A}$ is not in the essential image of the

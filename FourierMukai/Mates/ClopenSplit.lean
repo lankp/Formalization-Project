@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Mates.BaseChange
 import FourierMukai.Mates.SplitUnit
@@ -17,7 +18,7 @@ The derived-category step of **Lank 2026c, Proposition 1.4**, as used in GL26 Le
 `exists_section_unit_of_clopen_pair`: let `i : U ⟶ W`, `j : V ⟶ W` be monomorphisms of algebraic
 spaces, flat, quasi-compact and quasi-separated, whose images in `|W|` are disjoint and cover
 `|W|` (two complementary open and closed subspaces).  Then for every `G ∈ D_qc(W)` the unit
-`G ⟶ Ri_* Li^* G` has a section; indeed the pair of units `G ⟶ Ri_* Li^* G ⊞ Rj_* Lj^* G` is an
+`G ⟶ Ri_* Li^* G` has a section; moreover the pair of units `G ⟶ Ri_* Li^* G ⊞ Rj_* Lj^* G` is an
 isomorphism (`isIso_unitPair_of_clopen_pair`).
 
 ## Proof
@@ -33,16 +34,16 @@ All in `D(𝒪)` and `D_qc`, with no computation on sheaves:
    every object of `D(𝒪)` is zero (`isZero_of_isEmpty_points`: cohomology sheaves have empty
    support, Stacks 04K5).
 3. `isIso_of_isIso_pull_pair`: `(Li^*, Lj^*)` jointly reflect isomorphisms of `D_qc(W)`
-   (`isZero_of_isZero_pull_pair`: compare GL26 Lemma 2.14 in
-   `FourierMukai/AlgebraicSpace/Conservative/Flat.lean`, for a jointly surjective pair instead of
-   one surjective morphism).
-4. So the pair of units `G ⟶ Ri_*Li^*G ⊞ Rj_*Lj^*G` is invertible (`isIso_map_unitPair`), and the
-   first unit has a section (`exists_section_unit_of_isIso_unitPair`,
-   `FourierMukai/Mates/SplitUnit.lean`).
+   (`isZero_of_isZero_pull_pair`; for one surjective morphism this is GL26 Lemma 2.14,
+   `FourierMukai/AlgebraicSpace/Conservative/Flat.lean`).
+4. The cone `C` of the unit `G ⟶ Ri_* Li^* G` vanishes on `U`, so `C ≅ Rj_* Lj^* C`; by 2 there is
+   no nonzero morphism `Ri_* Li^* G ⟶ C`, and the unit has a section.
+5. The pair of units `G ⟶ Ri_*Li^*G ⊞ Rj_*Lj^*G` is invertible on both pieces
+   (`isIso_map_unitPair`), hence invertible.
 
-## Assumptions
+## Implementation notes
 
-Tagged AxiomMath inputs only, all already in the tree:
+The proofs use AxiomMath's
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`,
 `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`,
 `AlgebraicGeometry.Space.torIndependent_of_isFlat_left`,
@@ -63,21 +64,13 @@ The hypotheses hold for the diagonal of a separated étale morphism and its comp
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
-  AlgebraicGeometry.Space RelativeFM.BaseChangeMates
+  AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
 
-/- `tensorPullPushData` is a `def` (see its docstring); the proofs of this file read its
-components through instance search, so it is reducible here. -/
-set_option allowUnsafeReducibility true in
-attribute [local reducible] RelativeFM.Spaces.BaseChange.tensorPullPushData
+open FourierMukai.AlgebraicSpace
 
-/- `pullPseudofunctor` is a `def` (see its docstring); the proofs of this file read its components
-through instance search, so it is reducible here. -/
-set_option allowUnsafeReducibility true in
-attribute [local reducible] RelativeFM.Spaces.BaseChange.pullPseudofunctor
-
-open RelativeFM.Spaces RelativeFM.Spaces.BaseChange RelativeFM.Spaces.Statements
+open FourierMukai.BaseChange
 
 universe u
 
@@ -93,7 +86,7 @@ section Empty
 /-- On an algebraic space without points, every object of `D(𝒪)` is zero. -/
 theorem isZero_of_isEmpty_points (P : AlgebraicSpaces B S hS)
     (hP : IsEmpty (points B S hS P.1)) (E : D B S hS P) : IsZero E :=
-  Conservative.isZero_of_isZero_homology E fun _ =>
+  AlgebraicSpace.isZero_of_isZero_homology E fun _ =>
     ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) P _).1
       (Set.eq_empty_of_isEmpty _)
 
@@ -110,14 +103,14 @@ theorem isZero_of_isZero_pull_pair (hi : IsFlatHom i) (hj : IsFlatHom j)
       x ∈ Set.range (pointsMap B S hS V.1 j.hom))
     (E : D B S hS W) (hE : Dqc W E) (h₁ : IsZero ((pull i).obj E))
     (h₂ : IsZero ((pull j).obj E)) : IsZero E := by
-  refine Conservative.isZero_of_isZero_homology E fun n =>
+  refine AlgebraicSpace.isZero_of_isZero_homology E fun n =>
     ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) W _).1 ?_
   have e₁ := ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) U _).2
     (((DerivedCategory.homologyFunctor _ n).map_isZero h₁).of_iso
-    (Conservative.homologyPullIsoOfIsFlat i hi n E).symm)
+    (AlgebraicSpace.homologyPullIsoOfIsFlat i hi n E).symm)
   have e₂ := ((AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero B S hS) V _).2
     (((DerivedCategory.homologyFunctor _ n).map_isZero h₂).of_iso
-    (Conservative.homologyPullIsoOfIsFlat j hj n E).symm)
+    (AlgebraicSpace.homologyPullIsoOfIsFlat j hj n E).symm)
   have e₁' := (AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat B S hS i hi _ (hE
     n)).symm.trans e₁
   have e₂' := (AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat B S hS j hj _ (hE
@@ -135,9 +128,8 @@ theorem isIso_of_isIso_pull_pair (hi : IsFlatHom i)
       x ∈ Set.range (pointsMap B S hS V.1 j.hom))
     {E F : D B S hS W} (φ : E ⟶ F) (hE : Dqc W E) (hF : Dqc W F)
     (h₁ : IsIso ((pull i).map φ)) (h₂ : IsIso ((pull j).map φ)) : IsIso φ := by
-  have := Dqc_isTriangulated W
   obtain ⟨G, g, δ, hT⟩ := distinguished_cocone_triangle φ
-  have : (Dqc W).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived W
+  have : (Dqc W).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc W
   have hG : Dqc W G := (Dqc W).ext_of_isTriangulatedClosed₃ _ hT hE hF
   have z₁ : IsZero ((pull i).obj G) :=
     (Triangle.isZero₃_iff_isIso₁ _ ((pull i).map_distinguished _ hT)).2 h₁
@@ -171,7 +163,7 @@ theorem isZero_pull_push_of_disjoint (hfl : IsFlatHom i)
     (N : D B S hS V) (hN : Dqc V N) : IsZero ((pull i).obj ((push j).obj N)) := by
   have sq : IsPullback (pullback.snd i j) (pullback.fst i j) j i :=
     (IsPullback.of_hasPullback i j).flip
-  have h := isIso_theta_app_of_isFlat sq hqc hqs hfl N hN
+  obtain ⟨θ', hθ, hθ'⟩ := isIso_theta_app_of_isFlat sq hqc hqs hfl N hN
   have hP : IsEmpty (points B S hS (pullback i j).1) := ⟨fun x =>
     hdisj (pointsMap B S hS _ (pullback.fst i j).hom x)
       (pointsMap B S hS _ (pullback.snd i j).hom x) (by
@@ -181,8 +173,7 @@ theorem isZero_pull_push_of_disjoint (hfl : IsFlatHom i)
           Function.comp_apply] using hw)⟩
   have z : IsZero ((pull (pullback.snd i j)).obj N) := isZero_of_isEmpty_points _ hP _
   have := delta_push (pullback.fst i j)
-  exact ((push (pullback.fst i j)).map_isZero z).of_iso
-    (asIso (((tensorPullPushData B S hS).theta sq.toCommSq.flip).app N))
+  exact ((push (pullback.fst i j)).map_isZero z).of_iso ⟨_, θ', hθ, hθ'⟩
 
 /-- For flat, quasi-compact, quasi-separated monomorphisms `i : U ⟶ W`, `j : V ⟶ W` with
 disjoint images covering `|W|`, the pair of units `G ⟶ Ri_* Li^* G ⊞ Rj_* Lj^* G` is invertible,
@@ -211,9 +202,8 @@ theorem isIso_unitPair_of_clopen_pair [Mono i] [Mono j] (hi : IsFlatHom i)
     isZero_pull_push_of_disjoint j i hj hiqc hiqs
       (fun y x h => hdisj x y h.symm) _ hGi
   have e₁ := isIso_map_unitPair (pullPushAdj i) (pullPushAdj j) G z₁
-  have e₂ := isIso_map_unitPair' (pullPushAdj i) (pullPushAdj j) G z₂
-  have := Dqc_isTriangulated W
-  have : (Dqc W).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived W
+  have e₂ := isIso_map_unitPair_right (pullPushAdj i) (pullPushAdj j) G z₂
+  have : (Dqc W).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc W
   have hT : Dqc W ((push i).obj ((pull i).obj G) ⊞ (push j).obj ((pull j).obj G)) :=
     (Dqc W).prop_of_iso (biprod.isoProd _ _).symm
       ((Dqc W).prop_prod _ _ (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S
@@ -235,10 +225,31 @@ theorem exists_section_unit_of_clopen_pair [Mono i] [Mono j] (hi : IsFlatHom i)
       pointsMap B S hS U.1 i.hom x ≠ pointsMap B S hS V.1 j.hom y)
     (G : D B S hS W) (hG : Dqc W G) :
     ∃ τ : (push i).obj ((pull i).obj G) ⟶ G, τ ≫ (pullPushAdj i).unit.app G = 𝟙 _ := by
-  have := isIso_unitPair_of_clopen_pair i j
-    hi hiqc hiqs hj hjqc hjqs hcov hdisj G hG
-  exact exists_section_unit_of_isIso_unitPair (pullPushAdj i) (pullPushAdj j) G
+  have := delta_pull i
+  have := delta_pull j
+  have : (Dqc W).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc W
+  have hGi : Dqc U ((pull i).obj G) :=
+    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS i G hG
+  have hP : Dqc W ((push i).obj ((pull i).obj G)) :=
+    AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS i hiqc hiqs _ hGi
+  obtain ⟨C, π, δ, hT⟩ := distinguished_cocone_triangle ((pullPushAdj i).unit.app G)
+  have hC : Dqc W C := (Dqc W).ext_of_isTriangulatedClosed₃ _ hT hG hP
+  -- the cone `C` of the unit vanishes on `U`, so `C ≅ Rj_*Lj^*C`
+  have hci := isIso_counit_app_of_mono i hi hiqc hiqs _ hGi
+  have z₁ : IsZero ((pull i).obj C) :=
+    (Triangle.isZero₃_iff_isIso₁ _ ((pull i).map_distinguished _ hT)).2
+      (isIso_map_unit_app (pullPushAdj i) G hci)
+  have hCj : Dqc V ((pull j).obj C) :=
+    AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS j C hC
+  have hcj := isIso_counit_app_of_mono j hj hjqc hjqs _ hCj
+  have hu : IsIso ((pullPushAdj j).unit.app C) := isIso_of_isIso_pull_pair i j hi hj hcov _ hC
+    (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS j hjqc hjqs _ hCj)
+    (z₁.isIso (isZero_pull_push_of_disjoint i j hi hjqc hjqs hdisj _ hCj) _)
+    (isIso_map_unit_app (pullPushAdj j) C hcj)
+  -- there is no nonzero morphism `Ri_*Li^*G ⟶ Rj_*Lj^*C`, since `Lj^*Ri_* = 0`
+  exact exists_section_unit_of_distTriang (pullPushAdj i) (pullPushAdj j) hT hu
+    (isZero_pull_push_of_disjoint j i hj hiqc hiqs (fun y x h ↦ hdisj x y h.symm) _ hGi)
 
 end Split
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

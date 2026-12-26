@@ -1,11 +1,15 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Perfectness.Affine
+import FourierMukai.Perfectness.Defs
+import FourierMukai.Statements.NonVacuity
 import FourierMukai.Tags.Attribute
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.SingleDegreeFreeFieldPoints
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DetectingBoundedBelow
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.SingleDegreeFreeFieldPoints
 
 /-!
 # GL26 Proposition 3.12 over algebraic spaces: what is proved
@@ -30,8 +34,7 @@ The following are equivalent:
 
 (GL26's item labels are `prop:perfectness1`, …, `prop:perfectness4`, `prop:perfectness4_some`,
 `prop:perfectness4_any_closed`, `prop:perfectness4_some_closed`, `prop:perfectness5`,
-`prop:perfectness6`, in the order above.  The declaration names below keep an older numbering:
-`4some`, `4closed`, `4someclosed`, `5`, `6` stand for (5), (6), (7), (8), (9).)
+`prop:perfectness6`, in the order above.  )
 
 ## What is proved here
 
@@ -41,28 +44,27 @@ The following are equivalent:
   representative);
 * Lemma 3.4 (`lem:45`) with its hypothesis made uniform in the point
   (`homBounded_of_fibreUniformlyBoundedBelow`);
-* **(1) ⟺ (4u)**, where (4u) (`FibreUniformlyBoundedBelow`) is (4) with a lower bound for
+* **(1) ⇔ (4u)**, where (4u) (`FibreUniformlyBoundedBelow`) is (4) with a lower bound for
   `Li^*E` that does not depend on the representative (`isPerfect_iff_fibreUniformlyBoundedBelow`).
   The converse direction is Stacks 068V on a quasi-compact space
   (AxiomMath's `Space.isPerfect_of_isPseudoCoherent_of_forall_fieldValuedPoint_isZero_homology`).
 
-## Proved in `FourierMukaiFull`
+## Related files
 
-(4) ⇒ (1) as stated (pointwise bounds that may depend on the point), hence also (3) ⇒ (1), Lemma
-3.4 (`lem:45`) and (9) ⇒ (1) (Lemma 3.6, `lem:61`), are proved in
-`FourierMukai/Perfectness/Discharge.lean` (`perf_of_fibreBounded`): the uniformity step is the
-quasi-compactness argument of Stacks 068W carried to `X` through an affine étale chart, whose chart
-model is defined in modules whose closure contains `MilnorPatching.Relative`, outside
-`FourierMukaiSpaces`.  The closed-point variants, through Lemma 3.9 and Remark 3.11
-(`rmk:topological_fact_for_stacks`), are in `FourierMukai/Perfectness/ClosedPoints.lean`.
+(4) ⇒ (1) as stated (pointwise bounds that may depend on the point), hence also (3) ⇒ (1), Lemma 3.4
+(`lem:45`) and (9) ⇒ (1) (Lemma 3.6, `lem:61`), are proved in
+`FourierMukai/Perfectness/FibreBounds.lean` (`perf_of_fibreBounded`): the uniformity step is the
+quasi-compactness argument of Stacks 068W carried to `X` through an affine étale chart.  The
+closed-point variants, through Lemma 3.9 and Remark 3.11 (`rmk:topological_fact_for_stacks`), are in
+`FourierMukai/Perfectness/ClosedPoints.lean`.
 
-## Inputs
+## Implementation notes
 
-Those of `FourierMukai/Perfectness/Affine.lean`, and
+The proofs use the results of `FourierMukai/Perfectness/Affine.lean` and AxiomMath's
 `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect`,
-`AlgebraicGeometry.Space.exists_isLE_smallEtaleDerivedTensor_of_isPerfect_of_isLE`,
+`AlgebraicGeometry.Space.exists_isLE_smallEtaleDerivedTensor_of_isPerfect_of_isLE` and
 `AlgebraicGeometry.Space.isPerfect_of_isPseudoCoherent_of_forall_fieldValuedPoint_isZero_homology`.
 -/
 
@@ -70,9 +72,11 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces.Perfectness
+namespace FourierMukai.Perfectness
 
-open RelativeFM.Spaces.Statements RelativeFM.Spaces.BoxGeneration
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.RelativelyQuasiPerfect
 
 universe u
 
@@ -87,16 +91,10 @@ section Conditions
 
 variable (X : AlgebraicSpaces B S hS) (E : D B S hS X)
 
-/-- **Definition 3.10** (`def:finite_flat_dimension`): an object `E ∈ D_qc(X)` has
-**finite flat dimension** if `E ⊗^L A ∈ D^b_qc(X)` for every `A ∈ D^b_qc(X)`. -/
-@[paper GL26 "def:finite_flat_dimension"]
-def HasFiniteFlatDimension : Prop :=
-  Dqc X E ∧ ∀ A : D B S hS X, Dbqc X A → Dbqc X (tensorObj E A)
-
 /-- Condition (3) of Proposition 3.12 (`prop:perfectness3`): `E ⊗^L Ri_*𝒪_{Spec k} ∈ D^b_qc(X)`
 for every representative `i : Spec k ⟶ X` of every point. -/
 def TensorPointBounded : Prop :=
-  ∀ x : Representative X, Dbqc X (tensorObj E ((push x.hom).obj (unitD x.space)))
+  ∀ x : Representative X, Dbqc X (tensorObj E ((push x.hom).obj (structureDerived x.space)))
 
 /-- Condition (4) of Proposition 3.12 (`prop:perfectness4`): `Li^*E ∈ D^b_qc(Spec k)` for every
 representative `i : Spec k ⟶ X` of every point. -/
@@ -129,7 +127,7 @@ def HomBounded : Prop :=
 /-- Condition (6) of Proposition 3.12 (`prop:perfectness6`): `R𝓗om(E, Ri_*𝒪_{Spec k}) ∈
 D^b_qc(X)` for every representative `i` of every point. -/
 def HomPointBounded : Prop :=
-  ∀ x : Representative X, Dbqc X (sheafHomObj E ((push x.hom).obj (unitD x.space)))
+  ∀ x : Representative X, Dbqc X (sheafHomObj E ((push x.hom).obj (structureDerived x.space)))
 
 /-- Condition (4) with a **uniform** lower bound: there is `a` with `Li^*E ∈ D^{≥ a}` for every
 representative `i` of every point.  Not one of GL26's conditions; it is the form in which
@@ -144,10 +142,6 @@ end Conditions
 section Implications
 
 variable {X : AlgebraicSpaces B S hS} {E : D B S hS X}
-
-/-- Every point of `|X|` has a representative. -/
-theorem exists_represents (p : Pts X) : ∃ x : Representative X, x.Represents p :=
-  Quot.exists_rep p
 
 /-- **Proposition 3.12, (1) ⇒ (2)** (`prop:perfectness1` ⇒ `prop:perfectness2`): on a
 quasi-compact algebraic space a perfect object has finite flat dimension.  The two bounds are
@@ -168,7 +162,7 @@ theorem hasFiniteFlatDimension_of_perf
 (1) ⇒ (2), applied to `𝒪_X`). -/
 theorem dbqc_of_perf (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Perf X E) : Dbqc X E :=
   dbqc_of_iso ((smallEtaleDerivedTensorProduct B S hS X).unitIso E)
-    ((hasFiniteFlatDimension_of_perf hXqc hE).2 _ (dbqc_unitD X))
+    ((hasFiniteFlatDimension_of_perf hXqc hE).2 _ (dbqc_structureDerived X))
 
 /-- `Perf(X) ⊆ D_qc(X)` (Stacks 08DQ via
 `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`). -/
@@ -187,7 +181,7 @@ theorem perf_le_dbCoh (hXqc : IsQuasiCompactSpace B S hS X.1) : Perf X ≤ DbCoh
 theorem tensorPointBounded_of_hasFiniteFlatDimension (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (h : HasFiniteFlatDimension X E) :
     TensorPointBounded X E := fun x =>
-  h.2 _ (dbqc_push_representative_unitD hZ hXqs x)
+  h.2 _ (dbqc_push_representative_structureDerived hZ hXqs x)
 
 /-- **Proposition 3.12, (3) ⇒ (4)** (`prop:perfectness3` ⇒ `prop:perfectness4`), by
 Lemma 3.3. -/
@@ -199,7 +193,7 @@ theorem fibreBounded_of_tensorPointBounded
 
 /-- **Proposition 3.12, (4) ⇒ (4')** (`prop:perfectness4` ⇒ `prop:perfectness4_some`). -/
 theorem fibreBoundedSome_of_fibreBounded (h : FibreBounded X E) : FibreBoundedSome X E := fun p =>
-  let ⟨x, hx⟩ := exists_represents p
+  let ⟨x, hx⟩ := Representative.exists_represents p
   ⟨x, hx, h x⟩
 
 /-- **Proposition 3.12, (4) ⇒ (4'')** (`prop:perfectness4` ⇒ `prop:perfectness4_any_closed`). -/
@@ -215,7 +209,7 @@ theorem fibreBoundedSomeClosed_of_fibreBoundedSome (h : FibreBoundedSome X E) :
 `prop:perfectness4_some_closed`). -/
 theorem fibreBoundedSomeClosed_of_fibreBoundedClosed (h : FibreBoundedClosed X E) :
     FibreBoundedSomeClosed X E := fun p hp =>
-  let ⟨x, hx⟩ := exists_represents p
+  let ⟨x, hx⟩ := Representative.exists_represents p
   ⟨x, hx, h x (hx ▸ hp)⟩
 
 /-- **Proposition 3.12, (1) ⇒ (5)** (`prop:perfectness1` ⇒ `prop:perfectness5`): for `E`
@@ -230,7 +224,7 @@ theorem homBounded_of_perf
 theorem homPointBounded_of_homBounded (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (h : HomBounded X E) :
     HomPointBounded X E := fun x =>
-  h _ (dbqc_push_representative_unitD hZ hXqs x)
+  h _ (dbqc_push_representative_structureDerived hZ hXqs x)
 
 /-- **A perfect object has uniformly bounded derived fibres**: on a quasi-compact
 quasi-separated `X`, a perfect `E` has a lower bound for `Li^*E` independent of the
@@ -244,8 +238,9 @@ theorem fibreUniformlyBoundedBelow_of_perf
   obtain ⟨c, hc⟩ := AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect hXqc E
     hE
   refine ⟨0 + c, fun x => ?_⟩
-  have h0 : ((push x.hom).obj (unitD x.space)).IsGE 0 := isGE_push x.hom _ 0 inferInstance
-  have h1 : (tensorObj E ((push x.hom).obj (unitD x.space))).IsGE (0 + c) := hc _ 0 h0
+  have h0 : ((push x.hom).obj (structureDerived x.space)).IsGE 0 :=
+    isGE_push x.hom _ 0 inferInstance
+  have h1 : (tensorObj E ((push x.hom).obj (structureDerived x.space))).IsGE (0 + c) := hc _ 0 h0
   have h2 : ((push x.hom).obj ((pull x.hom).obj E)).IsGE (0 + c) :=
     DerivedCategory.TStructure.t.isGE_of_iso (projectionIso hZ hXqs x E hEq) (0 + c)
   exact isGE_of_isGE_push x.hom (isAffineHom_representative hZ hXqs x)
@@ -257,7 +252,8 @@ quasi-compact `X` whose derived fibres `Li^*E` are bounded below uniformly in th
 representative `i` is perfect.  The upper bound is automatic (`E ∈ D^{≤ b}` gives
 `Li^*E ∈ D^{≤ b}`, `Lf^*` being right t-exact). -/
 theorem perf_of_fibreUniformlyBoundedBelow
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Dbqc X E) (hpc : IsPseudoCoherent X E)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Dbqc X E)
+    (hpc : AlgebraicSpace.IsPseudoCoherent X E)
     (h : FibreUniformlyBoundedBelow X E) : Perf X E := by
   obtain ⟨a, ha⟩ := h
   obtain ⟨⟨-, b, -, hb⟩, -⟩ := (dbqc_iff E).1 hE
@@ -268,15 +264,15 @@ theorem perf_of_fibreUniformlyBoundedBelow
   · exact DerivedCategory.isZero_of_isLE _ b i hi
       (hX := isLE_smallEtaleDerivedModulePullback_obj (Representative.hom p) E b hb)
 
-/-- **Proposition 3.12, (1) ⟺ (4u)**: for `X` quasi-compact and quasi-separated and
+/-- **Proposition 3.12, (1) ⇔ (4u)**: for `X` quasi-compact and quasi-separated and
 `E ∈ D^b_qc(X)` pseudo-coherent, `E` is perfect iff the derived fibres `Li^*E` at all
-representatives of all points are bounded below by a common bound.  This is (1) ⟺ (4) with the bound
+representatives of all points are bounded below by a common bound.  This is (1) ⇔ (4) with the bound
 in (4) taken uniform in the point; for (4) with pointwise bounds see
-`SpacesVerified.perf_of_fibreBounded`. -/
+`Perfectness.perf_of_fibreBounded`. -/
 theorem isPerfect_iff_fibreUniformlyBoundedBelow
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (hE : Dbqc X E) (hpc : IsPseudoCoherent X E) :
+    (hE : Dbqc X E) (hpc : AlgebraicSpace.IsPseudoCoherent X E) :
     Perf X E ↔ FibreUniformlyBoundedBelow X E :=
   ⟨fibreUniformlyBoundedBelow_of_perf hZ hXqc hXqs,
     perf_of_fibreUniformlyBoundedBelow hXqc hE hpc⟩
@@ -285,14 +281,15 @@ theorem isPerfect_iff_fibreUniformlyBoundedBelow
 `E ∈ D^b_qc(X)` whose derived fibres `Li^*E` are bounded below uniformly in the representative
 `i` satisfies `R𝓗om(E, A) ∈ D^b_qc(X)` for every `A ∈ D^b_qc(X)`.  Lemma 3.4 itself, whose
 hypothesis is `Li^*E ∈ D^b_qc(Spec k)` for each `i`, is
-`SpacesVerified.homBounded_of_fibreBounded_unconditional`.  The proof goes through perfectness, with
+`Perfectness.homBounded_of_fibreBounded`.  The proof goes through perfectness, with
 Stacks 068V (uniform bound). -/
 theorem homBounded_of_fibreUniformlyBoundedBelow
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Dbqc X E) (hpc : IsPseudoCoherent X E)
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Dbqc X E)
+    (hpc : AlgebraicSpace.IsPseudoCoherent X E)
     (h : FibreUniformlyBoundedBelow X E) : HomBounded X E :=
   homBounded_of_perf hXqc
     (perf_of_fibreUniformlyBoundedBelow hXqc hE hpc h)
 
 end Implications
 
-end RelativeFM.Spaces.Perfectness
+end FourierMukai.Perfectness

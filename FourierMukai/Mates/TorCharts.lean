@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Mates.BaseChange
 import StacksFrontier.AlgebraicGeometry.Perfect.TorIndependence
@@ -31,18 +32,13 @@ affine covers) turns the ring condition into Tor independence of the morphisms o
 `U₀ ⟶ W₀ ⟵ V₀` (Stacks 08IA), and Stacks 08IQ, (4) ⟹ (1) (AxiomMath's
 `AlgebraicGeometry.Space.torIndependent_of_torIndependent_scheme_diagram`) carries it to the
 algebraic spaces.
-
-## Inputs
-
-None: AxiomMath theorems of the `FourierMukaiSpaces` import closure (the two modules imported here
-are on `scripts/axiommath/spaces-imports.txt`).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
 
 universe u
 
@@ -62,18 +58,6 @@ theorem torIndependent_of_affine {W U V : Scheme.{u}} [IsAffine W] [IsAffine U] 
   refine ⟨PUnit, fun _ => ⊤, iSup_const, fun _ => isAffineOpen_top W, fun _ => ?_⟩
   refine ⟨PUnit, fun _ => ⊤, by simp, fun _ => isAffineOpen_top U, PUnit, fun _ => ⊤,
     by simp, fun _ => isAffineOpen_top V, fun _ _ => h⟩
-
-/-- **Non-vacuity** of the ring hypothesis of `torIndependent_of_affine` (CLAUDE.md, step 5): it
-holds whenever `f` is flat (AxiomMath's `torIndependent_of_flat_left` and Stacks 0FXV,
-(1) ⟹ (2), at the affine opens `⊤`). -/
-theorem algebra_torIndependent_of_flat {W U V : Scheme.{u}} [IsAffine W] [IsAffine U] [IsAffine V]
-    (f : U ⟶ W) (g : V ⟶ W) [Flat f] :
-    letI : Algebra Γ(W, ⊤) Γ(U, ⊤) := (f.appLE ⊤ ⊤ le_top).hom.toAlgebra
-    letI : Algebra Γ(W, ⊤) Γ(V, ⊤) := (g.appLE ⊤ ⊤ le_top).hom.toAlgebra
-    Algebra.TorIndependent Γ(W, ⊤) Γ(U, ⊤) Γ(V, ⊤) := by
-  have h := ((AlgebraicGeometry.torIndependent_tfae f g).out 1 2).1
-    (AlgebraicGeometry.torIndependent_of_flat_left f g)
-  exact h ⊤ (isAffineOpen_top U) ⊤ (isAffineOpen_top V) ⊤ (isAffineOpen_top W) le_top le_top
 
 /-- **Tor independence of algebraic spaces from one affine chart diagram** (Stacks 0FXV and
 08IQ (4) ⟹ (1)): given `p : X ⟶ Z`, `q : Z' ⟶ Z`, an étale surjective `c : h_{W₀} ⟶ Z`, and
@@ -111,4 +95,4 @@ theorem torIndep_of_affine_chart_diagram
     sqX sqY hu'X hu'W hv'Y hv'W hcEtale hcSurj haEtale hbEtale huEtale huSurj hvEtale hvSurj
     (torIndependent_of_affine _ _ h)
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

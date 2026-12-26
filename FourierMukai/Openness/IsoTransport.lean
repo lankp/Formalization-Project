@@ -1,12 +1,13 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.IntegralTransform.Basic
 import FourierMukai.BaseChange.PullPush
 import FourierMukai.Mates.MonoidalPull
 import FourierMukai.RelativelyPerfect.Bounded
-import FourierMukai.AlgebraicSpace.Supported.Detecting
+import FourierMukai.AlgebraicSpace.Supported.Basic
 import FourierMukai.AlgebraicSpace.Conservative.Flat
 import FourierMukai.Openness.Restriction
 import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
@@ -33,9 +34,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Openness
+namespace FourierMukai.Openness
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform
+
+open FourierMukai.CategoricalPreliminaries
 
 universe u
 
@@ -97,7 +100,7 @@ theorem isSurjective_of_iso : IsSurjective B S hS e.hom.hom := by
 /-- `Le^*` preserves and reflects `D_qc` (Stacks 08F4). -/
 theorem dqc_pull_iso_iff (E : D B S hS Y) :
     Dqc X ((pull e.hom).obj E) ↔ Dqc Y E :=
-  have : (Dqc Y).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived Y
+  have : (Dqc Y).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc Y
   ⟨fun h => (Dqc Y).prop_of_iso (pullInvPullIso e E)
     (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS e.inv _ h),
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS e.hom E⟩
@@ -106,7 +109,7 @@ theorem dqc_pull_iso_iff (E : D B S hS Y) :
 theorem dbCoh_pull_iso
     {E : D B S hS Y}
     (h : DbCoh Y E) : DbCoh X ((pull e.hom).obj E) :=
-  ⟨RelPerfect.dbqc_pull_of_isFlat e.hom (isFlatHom_of_iso e) h.1,
+  ⟨RelativelyPerfect.dbqc_pull_of_isFlat e.hom (isFlatHom_of_iso e) h.1,
     AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback e.hom E h.2⟩
 
 end Iso
@@ -123,7 +126,7 @@ def pullTensorFlipIso (ψ : W' ⟶ W) (K : D B S hS W) (K' : D B S hS W')
     pull ψ ⋙ (tensor W').flip.obj K' ≅ (tensor W).flip.obj K ⋙ pull ψ :=
   NatIso.ofComponents
     (fun M => ((tensor W').obj ((pull ψ).obj M)).mapIso κ ≪≫
-      (RelPerfect.pullTensorIso ψ M K).symm)
+      (RelativelyPerfect.pullTensorIso ψ M K).symm)
     (fun {M M'} f => by
       simp only [Functor.comp_map, Functor.flip_obj_map, Iso.trans_hom, Functor.mapIso_hom,
         Iso.symm_hom, Category.assoc]
@@ -222,4 +225,4 @@ theorem fFOrEquivOn_spanTransform_iff (equiv : Bool)
 
 end Span
 
-end RelativeFM.Spaces.Openness
+end FourierMukai.Openness

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Affine.Basic
 import StacksFrontier.AlgebraicGeometry.Spaces.AffineQuasicoherentDerivedEquivalence
@@ -14,7 +15,7 @@ import FourierMukai.ForStacks.RingTheory.Dualizing.DerivedTorsion
 LP26 Corollary 1.2 (`cor:weak_approx_spaces`), affine base case: the support matching.  Let
 `U` be an object of the big fppf site with affine underlying scheme `X_U`, `R = Γ(X_U, 𝒪)`,
 `h_U` the algebraic space it represents, and `Φ = (M ↦ M^~)` the associated-module functor
-(`RelativeFM.Spaces.Affine.associated`).
+(`FourierMukai.AlgebraicSpace.Affine.associated`).
 
 * `mem_supportOfSheaf_associated_iff`: a point `p` of `h_U` lies in the support (Stacks 04KA)
   of the `𝒪_{h_U}`-module `N^~` exactly when its image in `Spec R` lies in the support of the
@@ -30,18 +31,17 @@ From AxiomMath: `isQuasicoherentOnSite_representedAffineAssociated_obj` (Stacks 
 `AlgebraicGeometry.Space`; the exactness of `associated U` (Stacks 06Z0, to form `Φ` on derived
 categories) is a hypothesis of the derived results.  The rest is Mathlib (the stalks of `M^~` are
 the localizations of `M`; restriction along an open immersion is the pullback and commutes with
-stalks), AxiomMath's Stacks 04KB (`supportOfSheaf_subset_of_mono`,
-in the import closure), the cohomology of `Φ(M)` (AxiomMath's `mapDerivedCategoryHomologyIso`,
-a definition module added to the import list) and AxiomMath's Stacks 0953
-(`isIPowerTorsion_iff_support_subset`: for `I` finitely generated, `I`-power torsion is support
-in `V(I)`).
+stalks), AxiomMath's Stacks 04KB (`supportOfSheaf_subset_of_mono`), the cohomology of `Φ(M)`
+(AxiomMath's `mapDerivedCategoryHomologyIso`) and AxiomMath's Stacks 0953
+(`isIPowerTorsion_iff_support_subset`: for `I` finitely generated, `I`-power torsion is support in
+`V(I)`).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Affine
+namespace FourierMukai.AlgebraicSpace.Affine
 
 universe u
 
@@ -128,7 +128,7 @@ abbrev derivedAssociated :
 
 /-- `Φ` commutes with shifts (Mathlib's instance for `mapDerivedCategory`, read in the spelling
 `D B S hS (space U)` of the target). -/
-noncomputable instance commShift_derivedAssociated : (derivedAssociated U).CommShift ℤ :=
+noncomputable instance instCommShiftDerivedAssociated : (derivedAssociated U).CommShift ℤ :=
   inferInstanceAs ((associated U).mapDerivedCategory.CommShift ℤ)
 
 /-- `Φ` is triangulated (Mathlib's instance for `mapDerivedCategory`). -/
@@ -220,4 +220,4 @@ theorem cohomologySupportedOn_iff
 
 end Derived
 
-end RelativeFM.Spaces.Affine
+end FourierMukai.AlgebraicSpace.Affine

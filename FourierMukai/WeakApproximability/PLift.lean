@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.Basic
 import FourierMukai.Tags.Attribute
@@ -11,11 +12,10 @@ import FourierMukai.Tags.Attribute
 This file formalizes Definition 4.5 of Lank--Pauwels, *Gluing weak
 approximability along recollements*, and its elementary isomorphism API.
 
-The functor written `iStar` below is arbitrary.  Instantiating it by the
-`iStar` field of `RelativeWeakApprox.Recollement` gives the definition in the
-paper; no property of the functor is needed for this definition or its API.
-The commuting triangle is rendered by the equation
-`iStar.map q = θ.hom ≫ f'`, where `θ : iStar.obj E ≅ E'`.
+The functor written `iStar` below is arbitrary.  Instantiating it by the `iStar` field of
+`FourierMukai.WeakApproximability.Recollement` gives the definition in [LP26]; no property of the
+functor is needed for this definition or its API.  The commuting triangle is rendered by the
+equation `iStar.map q = θ.hom ≫ f'`, where `θ : iStar.obj E ≅ E'`.
 
 Besides transport along isomorphisms of `E'`, of `Y`, and along equality of
 the morphism `f'`, we include transport of the source `E` along an
@@ -31,12 +31,13 @@ The definitions of this subject that the statements of [LP26] use are in
 
 ## Main results
 
-* `RelativeWeakApprox.PLift.comm'`: The commuting condition with the isomorphism on the other side.
+* `FourierMukai.WeakApproximability.PLift.θ_inv_comp_map_q`: The commuting condition with the
+  isomorphism on the other side.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory
 
@@ -51,7 +52,7 @@ variable {iStar : D ⥤ DZ} {P : ObjectProperty D}
   {E' : DZ} {Y : D} {f' : E' ⟶ iStar.obj Y}
 
 /-- The commuting condition with the isomorphism on the other side. -/
-lemma comm' (ℓ : PLift iStar P f') :
+lemma θ_inv_comp_map_q (ℓ : PLift iStar P f') :
     ℓ.θ.inv ≫ iStar.map ℓ.q = f' := by
   simp only [ℓ.comm, Iso.inv_hom_id_assoc]
 
@@ -111,4 +112,4 @@ def isoSource [P.IsClosedUnderIsomorphisms] {F : D} (ℓ : PLift iStar P f')
   ℓ.transportSource e (P.prop_of_iso e ℓ.source_mem)
 
 end PLift
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

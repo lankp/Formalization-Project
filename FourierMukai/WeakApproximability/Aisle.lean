@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.Basic
 import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
@@ -20,13 +21,13 @@ of `TStructure.isLE₂` to the inversely rotated triangle `D⟦-1⟧ ⟶ E ⟶ F
 
 ## Main results
 
-* `RelativeWeakApprox.mem_le_zero_of_distinguished_triangle`: Lemma 3.3: an aisle is closed under
-  extensions.
+* `FourierMukai.WeakApproximability.mem_le_zero_of_distinguished_triangle`: Lemma 3.3: an aisle is
+  closed under extensions.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -55,4 +56,4 @@ theorem mem_le_zero_of_distinguished_triangle
   exact (t.isLE₂ (Triangle.mk f g h).invRotate
     (inv_rot_of_distTriang _ hT) 0 ⟨hD₀⟩ ⟨hF⟩).le
 
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

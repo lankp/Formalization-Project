@@ -1,54 +1,55 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.CompactGeneration
 import FourierMukai.WeakApproximability.CompactThick
 
 /-!
-# Audit: the `Type`-valued compactness `RelativeFM.IsCompact` is never satisfied
+# The `Type`-valued compactness `FourierMukai.CategoricalPreliminaries.IsCompact` is never
+satisfied
 
-`RelativeFM.IsCompact.{w} X` (`FourierMukai/CategoricalPreliminaries/CompactObjects.lean`) asks that
-the `Type`-valued functor `Hom(X, -)` preserve coproducts indexed by `Type w`.  A coproduct in
-`Type` is a disjoint union, so in any category with zero morphisms and a zero object this fails for
-every `X`: the coproduct `0 ⨿ 0 ≅ 0` indexed by `ULift Bool` would have to be sent to a two-element
-set, but `Hom(X, 0)` is a singleton (`not_isCompact_of_hasZeroObject`).
-`FourierMukai/WeakApproximability/Basic.lean` already notes that this `Type`-valued notion (there
-`IsCoproductCompact`) is strictly stronger than the paper's additive compactness
+`FourierMukai.CategoricalPreliminaries.IsCompact.{w} X`
+(`FourierMukai/CategoricalPreliminaries/CompactObjects.lean`) asks that the `Type`-valued functor
+`Hom(X, -)` preserve coproducts indexed by `Type w`.  A coproduct in `Type` is a disjoint union, so
+in any category with zero morphisms and a zero object this fails for every `X`: the coproduct
+`0 ⨿ 0 ≅ 0` indexed by `ULift Bool` would have to be sent to a two-element set, but `Hom(X, 0)` is a
+singleton (`not_isCompact_of_hasZeroObject`). This `Type`-valued notion (`IsCoproductCompact` in
+`FourierMukai/WeakApproximability/Basic.lean`) is strictly stronger than GL26's additive compactness
 `IsCompactAb`.
 
 ## Compactness in Lemmas 2.4 and 2.5
 
-A statement with `IsCompact` among its hypotheses holds vacuously; for this reason the
-compactness of Lemmas 2.4 and 2.5 is the paper's additive one:
+A statement with `IsCompact` among its hypotheses holds vacuously; for this reason the compactness
+of Lemmas 2.4 and 2.5 is GL26's additive one:
 
-* compactness in Lemmas 2.4 and 2.5 is `RelativeWeakApprox.IsCompactAb` (the
+* compactness in Lemmas 2.4 and 2.5 is `FourierMukai.WeakApproximability.IsCompactAb` (the
   `AddCommGrpCat`-valued `Hom(X, -)` preserves `Type v`-small coproducts); `IsCompact` is
   kept only as the refuted notion;
-* `Spaces.Stacks.isPaperGenerator_iff_localizingClosure_eq_top_of_isCompactAb` and
-  `Spaces.Stacks.singlyCompactlyGenerated_iff`
-  (`FourierMukai/CategoricalPreliminaries/Discharge.lean`) use the same notion.
+* `CategoricalPreliminaries.isZeroDetecting_iff_localizingClosure_eq_top_of_isCompactAb` and
+  `CategoricalPreliminaries.singlyCompactlyGenerated_iff`
+  (`FourierMukai/CategoricalPreliminaries/ClassicalGenerators.lean`) use the same notion.
 
 ## Non-vacuity of the hypotheses
 
-* `isCompactAb_zero`: the zero object of any preadditive category is `IsCompactAb`.
 * For a commutative ring `A`, the regular module `A[0]` is compact and detects zero in `D(A)`,
   so it singly compactly generates `D(A)`
-  (`RelativeWeakApprox.Affine.singlyCompactlyGenerated_singleFunctor_regularModule`,
+  (`FourierMukai.Examples.singlyCompactlyGenerated_singleFunctor_regularModule`,
   `FourierMukai/WeakApproximability/Affine/ModuleWeakApproximability.lean`).
 -/
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory Limits
 
 universe w v u
 
 /-- In any category with zero morphisms and a zero object, no object is
-`RelativeFM.IsCompact.{w}`: the `Type`-valued `Hom(X, -)` cannot send the coproduct
-`0 ⨿ 0 ≅ 0` (indexed by `ULift Bool`) to a two-element disjoint union. -/
+`FourierMukai.CategoricalPreliminaries.IsCompact.{w}`: the `Type`-valued `Hom(X, -)` cannot send the
+coproduct `0 ⨿ 0 ≅ 0` (indexed by `ULift Bool`) to a two-element disjoint union. -/
 theorem not_isCompact_of_hasZeroObject {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
     [HasZeroObject C] (X : C) : ¬ IsCompact.{w} X := by
   open ZeroObject in
@@ -73,11 +74,4 @@ theorem not_isCompact_of_hasZeroObject {C : Type u} [Category.{v} C] [HasZeroMor
     yoneda_map_app, comp_zero, comp_apply, TypeCat.hom_ofHom, TypeCat.Fun.coe_mk, s, c] at h0 h1
   exact Bool.false_ne_true (congrArg ULift.down (h0.symm.trans h1))
 
-open RelativeWeakApprox ZeroObject in
-/-- Non-vacuity of `IsCompactAb`: a zero object is compact (in any preadditive
-category). -/
-theorem isCompactAb_zero {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] :
-    IsCompactAb (0 : C) :=
-  isCompactAb_of_isZero (isZero_zero C)
-
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

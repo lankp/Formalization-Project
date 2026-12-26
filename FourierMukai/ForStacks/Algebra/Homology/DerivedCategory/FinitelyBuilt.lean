@@ -22,6 +22,7 @@ subcategory of `D(A)` which contains the cohomology objects `H^i(K)`, placed in 
 
 * `DerivedCategory.triangEnvelope_singleFunctor_homology`: `K` is finitely built by its cohomology
   objects.
+* `DerivedCategoryB.isBounded_singleFunctor_obj`: an object placed in one degree is bounded.
 
 ## References
 
@@ -61,5 +62,10 @@ theorem triangEnvelope_singleFunctor_homology {K : DerivedCategory A} (hK : IsBo
   rintro _ ⟨i⟩
   exact ObjectProperty.prop_of_iso _ ((cohomologyIsoSingleHomology A i).app K).symm
     (ObjectProperty.le_triangEnvelope _ _ (ObjectProperty.ofObj_apply _ i))
+
+/-- An object placed in one degree is cohomologically bounded. -/
+theorem _root_.DerivedCategoryB.isBounded_singleFunctor_obj (n : ℤ) (M : A) :
+    IsBounded ((singleFunctor A n).obj M) :=
+  ⟨⟨n, fun _ hi ↦ isZero_of_isGE _ n _ hi⟩, ⟨n, fun _ hi ↦ isZero_of_isLE _ n _ hi⟩⟩
 
 end DerivedCategory

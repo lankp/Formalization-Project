@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.Mates.AdjunctionUnitsBicategory
 import FourierMukai.CategoricalPreliminaries.Mates.Bicategory
@@ -45,15 +46,15 @@ This file formalizes, from
 
 ## Implementation notes
 * Bicategories are Mathlib's (weak) bicategories; strict 2-categories are a special case.
-* In `𝒯 = Cat`, `RelativeFM.adjunction_isEquivalence_tfae`
-(`FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnits.lean`) states (1), (2) with
-  Mathlib's `Functor.IsEquivalence` and (3) over categories in fixed universes; the statement
-  here is the paper's, for any `𝒯`.
+* In `𝒯 = Cat`, `FourierMukai.CategoricalPreliminaries.adjunction_isEquivalence_tfae`
+(`FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnits.lean`) states (1), (2) with Mathlib's
+`Functor.IsEquivalence` and (3) over categories in fixed universes; the statement here is GL26's,
+for any `𝒯`.
 -/
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory CategoryTheory.Bicategory
 
@@ -278,12 +279,11 @@ section Conjugacy
 
 variable {c d : B} {l₁ l₂ : c ⟶ d} {r₁ r₂ : d ⟶ c}
 
-/-- **Lemma 7.11(1)** (`lem:when_mate_correspondence_preserves_isos1`) in a bicategory: a
-2-morphism `α : l₂ ⟶ l₁` between left adjoints is an isomorphism if and only if its conjugate
-`r₁ ⟶ r₂` is.  As in the paper this is the functoriality of conjugacy (Lemma 7.9,
-`lem:conjugates_are_functorial`): Mathlib's `Bicategory.conjugateEquiv_iso` and
-`Bicategory.conjugateEquiv_of_iso`, both from `Bicategory.conjugateEquiv_comp` and
-`Bicategory.conjugateEquiv_id`.
+/-- **Lemma 7.11(1)** (`lem:when_mate_correspondence_preserves_isos1`) in a bicategory: a 2-morphism
+`α : l₂ ⟶ l₁` between left adjoints is an isomorphism if and only if its conjugate `r₁ ⟶ r₂` is.  As
+in [GL26] this is the functoriality of conjugacy (Lemma 7.9, `lem:conjugates_are_functorial`):
+Mathlib's `Bicategory.conjugateEquiv_iso` and `Bicategory.conjugateEquiv_of_iso`, both from
+`Bicategory.conjugateEquiv_comp` and `Bicategory.conjugateEquiv_id`.
 
 Source statement: Assume \Cref{setup:mates}. Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon
 HG\to G^\prime K$ be a pair of mates under \eqref{diag:morph_adj}. It holds that $\alpha$ is an
@@ -342,8 +342,10 @@ theorem conjugateAutMulEquiv_apply_unop_asIso_hom {a b : B} {f : a ⟶ b} {g : b
 bicategory: for an adjunction `f ⊣ g`, taking conjugates is an anti-isomorphism
 `Aut(F) ≅ Aut(G)^op`, the multiplicative equivalence `conjugateAutMulEquiv adj`.
 
-Source statement: In particular, taking conjugates gives an anti-isomorphism
-$\operatorname{Aut}_\mathcal{T}(F)\cong \operatorname{Aut}_\mathcal{T}(G)^{\operatorname{op}}$
+Source statement: Let $F\colon \mathcal{C}\leftrightarrows \mathcal{D}\colon G$ be opposing
+$1$-morphisms in a $2$-category $\mathcal{T}$. [...] In particular, taking conjugates gives an
+anti-isomorphism $\operatorname{Aut}_\mathcal{T}(F)\cong
+\operatorname{Aut}_\mathcal{T}(G)^{\operatorname{op}}$
 (\Cref{lem:when_mate_correspondence_preserves_isos1}). -/
 @[paper GL26 "C.2" "(anti-isomorphism by conjugates)"]
 theorem exists_mulEquiv_aut_conjugateEquiv {a b : B} {f : a ⟶ b} {g : b ⟶ a}
@@ -404,13 +406,13 @@ theorem IsEquivalence.exists_leftAdjoint {a b : B} {f : a ⟶ b} (hf : IsEquival
     inferInstanceAs (IsIso (Equivalence.mkOfAdjointifyCounit ε.symm η.symm).unit.hom),
     inferInstanceAs (IsIso (Equivalence.mkOfAdjointifyCounit ε.symm η.symm).counit.hom)⟩
 
-/-- **Lemma 7.11(3)** (`lem:when_mate_correspondence_preserves_isos3`) in a bicategory: if `g`
-and `h` (the paper's `H` and `K`) are equivalences, then `α : F'H ⟶ KF` is an isomorphism if and
-only if its right mate `HG ⟶ G'K` is.  The proof is the paper's: `g` and `h` have left adjoint
-quasi-inverses `g'`, `h'`; by Lemma 7.6 (`mateEquiv_trans_mateEquiv`) for the square of right
-adjoints `r₁`, `h`, `g`, `r₂`, the right mate of `α` is the conjugate of the left mate
-`α₀ : l₂ ≫ h' ⟶ g' ≫ l₁` of `α` with respect to `g' ⊣ g` and `h' ⊣ h`; conjugation preserves and
-reflects isomorphisms by (1), and so does `α₀ ↦ α` by (2).
+/-- **Lemma 7.11(3)** (`lem:when_mate_correspondence_preserves_isos3`) in a bicategory: if `g` and
+`h` (GL26's `H` and `K`) are equivalences, then `α : F'H ⟶ KF` is an isomorphism if and only if its
+right mate `HG ⟶ G'K` is.  The proof is that of [GL26]: `g` and `h` have left adjoint quasi-inverses
+`g'`, `h'`; by Lemma 7.6 (`mateEquiv_trans_mateEquiv`) for the square of right adjoints `r₁`, `h`,
+`g`, `r₂`, the right mate of `α` is the conjugate of the left mate `α₀ : l₂ ≫ h' ⟶ g' ≫ l₁` of `α`
+with respect to `g' ⊣ g` and `h' ⊣ h`; conjugation preserves and reflects isomorphisms by (1), and
+so does `α₀ ↦ α` by (2).
 
 Source statement: Assume \Cref{setup:mates}. Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon
 HG\to G^\prime K$ be a pair of mates under \eqref{diag:morph_adj}. It holds that $\alpha$ is an
@@ -450,4 +452,4 @@ theorem adjunction_isEquivalence_tfae {X Y : TriangCat.{v, u}} {f : X ⟶ Y} {g 
 
 end Triang
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

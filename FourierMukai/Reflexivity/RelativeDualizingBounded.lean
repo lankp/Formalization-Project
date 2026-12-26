@@ -5,14 +5,14 @@ Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.Adjoints.RightAdjointBoundedCoherent
 import FourierMukai.BaseChange.Properness.CoherentTestObjects
-import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullbackDischarge
+import FourierMukai.RelativelyQuasiPerfect.TensorComparisonIso
 import FourierMukai.BaseChange.Properness.PerfectViaCoherent
 import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherent
 import FourierMukai.BaseChange.BoundedCoherent.PreservationCriterion
 import FourierMukai.Duality.ShriekCoherent
 import FourierMukai.Mates.Monoidal
 import FourierMukai.RelativelyPerfect.StructureSheaf
-import FourierMukai.RelativelyQuasiPerfect.Discharge
+import FourierMukai.RelativelyQuasiPerfect.Bounded
 import FourierMukai.WeakApproximability.AlgebraicSpace.HomVanishing
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.BoundedAboveCriterion
 
@@ -48,9 +48,10 @@ noncomputable section
 
 open CategoryTheory MonoidalCategory Opposite AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Reflexive
+namespace FourierMukai.Reflexivity
 
-open RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace FourierMukai.RelativelyPerfect
+
 
 universe u
 
@@ -70,7 +71,7 @@ def homEquivUpperTimesShift {hZ : B.Contains (⊤_ Scheme.{u})} {Y X : Algebraic
     (f : Y ⟶ X) (hf : Duality.IsQcqsHom hZ f) {P : D B S hS Y} (hP : Dqc Y P) (n : ℤ)
     (F : (Dqc X).FullSubcategory) :
     (P⟦n⟧ ⟶ ((Duality.upperTimes f hf).obj F).obj) ≃ (((push f).obj P)⟦n⟧ ⟶ F.obj) :=
-  let T : (Dqc Y).FullSubcategory := ⟨P⟦n⟧, LP26.qcohDerived_shift Y hP n⟩
+  let T : (Dqc Y).FullSubcategory := ⟨P⟦n⟧, WeakApproximability.qcohDerived_shift Y hP n⟩
   letI : (push f).CommShift ℤ := (pullPushAdj f).rightAdjointCommShift ℤ
   ((Dqc Y).fullyFaithfulι.homEquiv (X := T)).symm.trans <|
     ((Duality.upperTimesAdj f hf).homEquiv T F).symm.trans <|
@@ -84,13 +85,13 @@ theorem exists_isLE_upperTimes_obj (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : Al
     (f : Y ⟶ X) (hf : Duality.IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hpush : IsQuasiPerfectHom f) (F : (Dqc X).FullSubcategory) {b : ℤ} (hF : F.obj.IsLE b) :
     ∃ a : ℤ, ((Duality.upperTimes f hf).obj F).obj.IsLE a := by
-  obtain ⟨G, hGc, hGg⟩ := BoxGeneration.exists_isCompactGeneratorQc Y hf.srcQc hZ hf.srcQs
+  obtain ⟨G, hGc, hGg⟩ := RelativelyQuasiPerfect.exists_isCompactGeneratorQc Y hf.srcQc hZ hf.srcQs
   have hG : Perf Y G.obj :=
     (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hf.srcQc hf.srcQs G).1 hGc
   have hGg' (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
       (hE : ∀ n : ℤ, Subsingleton (G.obj⟦n⟧ ⟶ E.obj)) : Limits.IsZero E.obj :=
     hGg E.obj E.property fun n g ↦ (hE n).elim g 0
-  obtain ⟨P, hPc, hPg⟩ := BoxGeneration.exists_isCompactGeneratorQc X hXqc hZ hf.tgtQs
+  obtain ⟨P, hPc, hPg⟩ := RelativelyQuasiPerfect.exists_isCompactGeneratorQc X hXqc hZ hf.tgtQs
   have hP : Perf X P.obj :=
     (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hf.tgtQs P).1 hPc
   have hX := (AlgebraicGeometry.Space.tfae_isLE_of_isPerfect_generator X hXqc hf.tgtQs P.obj hP
@@ -108,7 +109,7 @@ Nagata compactification `c : f = p ∘ j`.
 Source statement: Let $f\colon Y \to X$ be a proper flat morphism of Noetherian algebraic
 spaces. Then $f^! \mathcal{O}_X \in D^b_{\operatorname{coh}}(Y)$.
 
-`𝒪_Y` is `f`-perfect (`RelPerfect.isRelativelyPerfect_structureObj_of_isFlatHom`), so `Rf_*`
+`𝒪_Y` is `f`-perfect (`RelativelyPerfect.isRelativelyPerfect_structureObj_of_isFlatHom`), so `Rf_*`
 preserves perfect complexes (Proposition 6.2); `f^!𝒪_X ∈ D^+_coh(Y)` (Lemma 5.15), and it is bounded
 above by Stacks 0GFH (`exists_isLE_upperTimes_obj`). -/
 @[paper GL26 "ex:relative_dualizing_is_bounded"]
@@ -116,22 +117,22 @@ theorem dbCoh_upperShriek_structureQcObj_of_isFlatHom (hZ : B.Contains (⊤_ Sch
     {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hY : IsNoetherianSpace hZ Y)
     (hX : IsNoetherianSpace hZ X) (hfp : IsProperHom f) (hfl : IsFlatHom f)
     (c : Duality.Compactification f) :
-    DbCoh Y ((Duality.upperShriek c hX.1 hX.2.1).obj (QuasiPerfectRest.structureQcObj X)).obj := by
-  have hpN := BaseChangeAdjoints.isNoethSepFpHom_of_isProperHom hZ hY hX hfp
+    DbCoh Y ((Duality.upperShriek c hX.1 hX.2.1).obj (IntegralTransform.structureQcObj X)).obj := by
+  have hpN := BaseChange.isNoethSepFpHom_of_isProperHom hZ hY hX hfp
   have hp := hpN.isQcqsHom
   obtain ⟨e⟩ := Duality.nonempty_upperTimes_iso_upperShriek_of_isProperHom hpN hfp c
-  let O := QuasiPerfectRest.structureQcObj X
-  have hω : Coherence.DplusCoh Y ((Duality.upperTimes f hp).obj O).obj :=
+  let O := IntegralTransform.structureQcObj X
+  have hω : AlgebraicSpace.DplusCoh Y ((Duality.upperTimes f hp).obj O).obj :=
     dplusCoh_of_iso ((Dqc _).ι.mapIso (e.app O)).symm
-      (SpacesVerified.Duality.dplusCoh_upperShriek_obj hZ hpN c O
+      (FourierMukai.Duality.dplusCoh_upperShriek_obj hZ hpN c O
         (structureQcObj_mem_dplusCoh hZ hX))
-  have hpc : IsPseudoCoherent Y (Kernels.structureObj Y) :=
-    RingedSite.isPseudoCoherent_of_isPerfect_general _ (QuasiPerfectRest.perf_structureObj Y)
-  have hqp : IsQuasiPerfect f (Kernels.structureObj Y) :=
-    (Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ f hX
-      hY hfp _ (Properness.dminusCoh_of_isPseudoCoherent hZ
-        hY (Kernels.Dqc_structureObj Y) hpc)).1.1
-      (RelPerfect.isRelativelyPerfect_structureObj_of_isFlatHom f hfl)
+  have hpc : AlgebraicSpace.IsPseudoCoherent Y (IntegralTransform.structureObj Y) :=
+    RingedSite.isPseudoCoherent_of_isPerfect_general _ (RelativelyQuasiPerfect.perf_structureObj Y)
+  have hqp : IsQuasiPerfect f (IntegralTransform.structureObj Y) :=
+    (BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ f hX
+      hY hfp _ (BaseChange.dminusCoh_of_isPseudoCoherent hZ
+        hY (IntegralTransform.Dqc_structureObj Y) hpc)).1.1
+      (RelativelyPerfect.isRelativelyPerfect_structureObj_of_isFlatHom f hfl)
   -- `Rf_*P ≅ Rf_*(𝒪_Y ⊗^L P)`
   have hpush : IsQuasiPerfectHom f := fun P hP ↦
     letI := Mates.monoidalD Y
@@ -145,4 +146,4 @@ theorem dbCoh_upperShriek_structureQcObj_of_isFlatHom (hZ : B.Contains (⊤_ Sch
         fun i ↦ { toIsQuasicoherentOnSite := (hω.2 i).1, toIsCoherentOnSite := (hω.2 i).2 }⟩⟩
   exact (DbCoh Y).prop_of_iso ((Dqc Y).ι.mapIso (e.app O)) hb
 
-end RelativeFM.Spaces.Reflexive
+end FourierMukai.Reflexivity

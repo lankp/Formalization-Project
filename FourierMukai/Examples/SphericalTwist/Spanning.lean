@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import Mathlib.CategoryTheory.Triangulated.Pretriangulated
 import Mathlib.CategoryTheory.Adjunction.FullyFaithful
@@ -16,13 +17,13 @@ all `i`.
 
 ## Main results
 
-* `RelativeFM.SphericalTwist.isIso_of_spanning`: a morphism `η : A ⟶ B` such that
+* `FourierMukai.Examples.SphericalTwist.isIso_of_spanning`: a morphism `η : A ⟶ B` such that
   `Hom(ω, A) ⟶ Hom(ω, B)` is bijective for every `ω` among the `X i` and every `ω ∈ X^⊥` is an
   isomorphism.
-* `RelativeFM.SphericalTwist.isEquivalence_of_spanning`: a functor `T : C ⥤ C` with a right
-  adjoint is an equivalence as soon as `Hom(ω, A) ⟶ Hom(T ω, T A)` is bijective for every object
-  `A` and every `ω` among the `X i` or in `X^⊥`, each `X i` is isomorphic to some `T (X j)`, and
-  each `F ∈ X^⊥` is isomorphic to `T F`.
+* `FourierMukai.Examples.SphericalTwist.isEquivalence_of_spanning`: a functor `T : C ⥤ C` with a
+  right adjoint is an equivalence as soon as `Hom(ω, A) ⟶ Hom(T ω, T A)` is bijective for every
+  object `A` and every `ω` among the `X i` or in `X^⊥`, each `X i` is isomorphic to some `T (X j)`,
+  and each `F ∈ X^⊥` is isomorphic to `T F`.
 
 ## Implementation notes
 
@@ -48,7 +49,7 @@ universe w v u
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
-namespace RelativeFM.SphericalTwist
+namespace FourierMukai.Examples.SphericalTwist
 
 section Category
 
@@ -189,4 +190,4 @@ theorem isEquivalence_of_spanning (hsh : ∀ i, ∃ j, Nonempty ((X i)⟦(1 : �
 
 end Pretriangulated
 
-end RelativeFM.SphericalTwist
+end FourierMukai.Examples.SphericalTwist

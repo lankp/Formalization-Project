@@ -3,12 +3,14 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DqcFunctors
-import FourierMukai.ForStacks.CategoryTheory.Triangulated.Generators
+import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+import FourierMukai.AlgebraicSpace.Functors
+import FourierMukai.AlgebraicSpace.InternalHom.Defs
+import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
+import FourierMukai.Perfectness.WeakGenerator
 import FourierMukai.RelativelyQuasiPerfect.Adjoint
-import FourierMukai.RelativelyQuasiPerfect.StructureQc
+import FourierMukai.IntegralTransform.Kernels.Basic
 import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.AffineGenerator
-import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectClassicalGenerator
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.PerfectRetract
 import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactQuasiSeparatedOverAffine
 
@@ -22,7 +24,7 @@ triangulated subcategory of `D(𝒪_X)` closed under direct summands and contain
 
 ## Main results
 
-* `RelativeFM.Spaces.Perfectness.triangEnvelope_structureObj_eq_perf`: on an affine algebraic space,
+* `FourierMukai.Perfectness.triangEnvelope_structureObj_eq_perf`: on an affine algebraic space,
   $\langle \mathcal{O}_X \rangle = \operatorname{Perf}(X)$.
 
 ## Implementation notes
@@ -34,7 +36,7 @@ triangulated property closed under retracts containing the given one.  The proof
 that its envelope there is the perfect objects (Stacks 0GFC, AxiomMath's
 `AlgebraicGeometry.Space.triangEnvelope_eq_isPerfect_of_isWeakTriangulatedGenerator`, resting on
 Stacks 09SR and 09M8), and carries the envelope to `D(𝒪_X)` along the inclusion
-(`CategoryTheory.ObjectProperty.triangEnvelope_map_le`).
+(`perf_le_triangEnvelope_of_isWeakTriangulatedGenerator`).
 
 ## References
 
@@ -46,9 +48,11 @@ open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
 
-namespace RelativeFM.Spaces.Perfectness
+namespace FourierMukai.Perfectness
 
-open RelativeFM.Spaces.Statements CategoryTheory.ObjectProperty
+open FourierMukai.AlgebraicSpace
+
+open CategoryTheory.ObjectProperty
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
@@ -56,44 +60,26 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- On an affine algebraic space every perfect object lies in the thick envelope of `𝒪_X` in
-`D(𝒪_X)`: it does in `D_qc(X)` (Stacks 0GFC), and the inclusion `D_qc(X) ⥤ D(𝒪_X)` is
-triangulated. -/
-theorem perf_le_triangEnvelope_structureObj {X : AlgebraicSpaces B S hS} [(Dqc X).IsTriangulated]
+`D(𝒪_X)`. -/
+theorem perf_le_triangEnvelope_structureObj {X : AlgebraicSpaces B S hS}
     (hX : IsAffineSpace B S hS X.1) :
-    Perf X ≤ (singleton (Kernels.structureObj X)).triangEnvelope := by
-  intro E hE
-  have hG : (singleton (C := (Dqc X).FullSubcategory) (unitQuasicoherent X.2)).Nonempty :=
-    nonempty_of_prop ((singleton_iff _ _).2 rfl)
-  have hO : (singleton (Kernels.structureObj X)).Nonempty :=
-    nonempty_of_prop ((singleton_iff _ _).2 rfl)
-  obtain ⟨-, hgen⟩ :=
-    isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent (hX := X.2) hX
-  have h := triangEnvelope_eq_isPerfect_of_isWeakTriangulatedGenerator X hX.isQuasiCompactSpace
+    Perf X ≤ (singleton (IntegralTransform.structureObj X)).triangEnvelope :=
+  perf_le_triangEnvelope_of_isWeakTriangulatedGenerator hX.isQuasiCompactSpace
     (IsAffineSpace.isAbsolutelyQuasiSeparated B S hS B.contains_terminal hX)
-    (unitQuasicoherent X.2) (QuasiPerfectRest.perf_structureObj X) hgen
-  have hE' : (singleton (C := (Dqc X).FullSubcategory) (unitQuasicoherent X.2)).triangEnvelope
-      ⟨E, qcohDerived_of_isPerfect_derivedCategoryB X E hE⟩ :=
-    (congrFun h _).mpr hE
-  have hle : ((singleton (C := (Dqc X).FullSubcategory) (unitQuasicoherent X.2)).map
-      (Dqc X).ι).triangEnvelope ≤ (singleton (Kernels.structureObj X)).triangEnvelope := by
-    rw [triangEnvelope_le_iff]
-    rintro _ ⟨_, ⟨⟩, ⟨e⟩⟩
-    exact prop_of_iso _ e (le_triangEnvelope _ _ ((singleton_iff _ _).2 rfl))
-  exact hle _ (triangEnvelope_map_le (singleton (C := (Dqc X).FullSubcategory)
-    (unitQuasicoherent X.2)) (Dqc X).ι _ ⟨_, hE', ⟨Iso.refl _⟩⟩)
+    (unitQuasicoherent X.2) (RelativelyQuasiPerfect.perf_structureObj X)
+    (isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent (hX := X.2) hX).2
 
 /-- **The structure sheaf classically generates the perfect objects of an affine algebraic
 space** ([Nee92, Lemma 1.2]; Stacks 0GFC with 09SR and 09M8): on an affine algebraic space `X`,
 the thick envelope $\langle \mathcal{O}_X \rangle$ of `𝒪_X` in `D(𝒪_X)` is `Perf(X)`. -/
 theorem triangEnvelope_structureObj_eq_perf {X : AlgebraicSpaces B S hS}
     (hX : IsAffineSpace B S hS X.1) :
-    (ObjectProperty.singleton (Kernels.structureObj X)).triangEnvelope = Perf X := by
+    (ObjectProperty.singleton (IntegralTransform.structureObj X)).triangEnvelope = Perf X := by
   have : (Perf X).IsStableUnderRetracts := perfectProperty_isStableUnderRetracts X
   have : (Perf X).IsTriangulated := perfectProperty_isTriangulated X
-  have := Dqc_isTriangulated X
   refine le_antisymm ((ObjectProperty.triangEnvelope_le_iff _).2 ?_)
     (perf_le_triangEnvelope_structureObj hX)
   rintro _ ⟨⟩
-  exact QuasiPerfectRest.perf_structureObj X
+  exact RelativelyQuasiPerfect.perf_structureObj X
 
-end RelativeFM.Spaces.Perfectness
+end FourierMukai.Perfectness

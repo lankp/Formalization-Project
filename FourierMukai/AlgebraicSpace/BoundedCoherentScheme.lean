@@ -3,9 +3,9 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Noetherian
 import FourierMukai.BaseChange.BoundedCoherent.Coherent
 import FourierMukai.BaseChange.BoundedCoherent.Triangulated
-import FourierMukai.BaseChange.Properness.PerfectViaCoherent
 import FourierMukai.Equivalence.Generation
 import FourierMukai.ForMathlib.CategoryTheory.ObjectProperty.Linear
 import FourierMukai.ForStacks.AlgebraicGeometry.Duality.BoundedCoherent
@@ -31,19 +31,20 @@ commutative ring `k` when `T` is a scheme over `Spec k`.
 
 ## Main definitions
 
-* `RelativeFM.Spaces.schemeAssociated`: the functor `ε^* : D(𝒪_T) ⥤ D(𝒪_{h_T})`.
-* `RelativeFM.Spaces.boundedCoherentAssociated`: the induced functor `D^b_coh(T) ⥤ D^b_coh(h_T)`.
+* `FourierMukai.AlgebraicSpace.schemeAssociated`: the functor `ε^* : D(𝒪_T) ⥤ D(𝒪_{h_T})`.
+* `FourierMukai.AlgebraicSpace.boundedCoherentAssociated`: the induced functor
+  `D^b_coh(T) ⥤ D^b_coh(h_T)`.
 
 ## Main results
 
-* `RelativeFM.Spaces.dbCoh_schemeAssociated_obj_iff`: an object `E` of `D_qc(T)` is in `D^b_coh(T)`
-  if and only if `ε^*E` is in `D^b_coh(h_T)`.
-* `RelativeFM.Spaces.isEquivalenceOn_schemeAssociated`,
-  `RelativeFM.Spaces.isEquivalence_boundedCoherentAssociated`,
-  `RelativeFM.Spaces.isTriangulated_boundedCoherentAssociated`: `ε^*` restricts to an equivalence
-  `D^b_coh(T) ⥤ D^b_coh(h_T)`, and the restriction is triangulated.
-* `RelativeFM.Spaces.linear_schemeAssociated`,
-  `RelativeFM.Spaces.linear_boundedCoherentAssociated`: the two functors are `k`-linear.
+* `FourierMukai.AlgebraicSpace.dbCoh_schemeAssociated_obj_iff`: an object `E` of `D_qc(T)` is in
+  `D^b_coh(T)` if and only if `ε^*E` is in `D^b_coh(h_T)`.
+* `FourierMukai.AlgebraicSpace.isEquivalenceOn_schemeAssociated`,
+  `FourierMukai.AlgebraicSpace.isEquivalence_boundedCoherentAssociated`,
+  `FourierMukai.AlgebraicSpace.isTriangulated_boundedCoherentAssociated`: `ε^*` restricts to an
+  equivalence `D^b_coh(T) ⥤ D^b_coh(h_T)`, and the restriction is triangulated.
+* `FourierMukai.AlgebraicSpace.linear_schemeAssociated`,
+  `FourierMukai.AlgebraicSpace.linear_boundedCoherentAssociated`: the two functors are `k`-linear.
 
 ## Implementation notes
 
@@ -60,10 +61,10 @@ site; its triangulated structure is AxiomMath's
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-open RelativeFM.Spaces.BaseChangeAdjoints RelativeFM.Spaces.Dbcoh RelativeFM.Spaces.DescentAscent
-open RelativeFM.Spaces.Statements RelativeFM.SpacesVerified.Lemma65
+open FourierMukai.BaseChange FourierMukai.Equivalence
+open FourierMukai.CategoricalPreliminaries
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -150,7 +151,7 @@ def representedQuasicoherentEquivalenceFunctorCompιIso :
 variable [IsNoetherian ((BigFppfOver.toScheme B S hS).obj T)]
 
 /-- **An object `E` of `D_qc(T)` is in `D^b_coh(T)` if and only if `ε^*E` is in `D^b_coh(h_T)`**,
-for a Noetherian scheme `T`. By [Stacks, Tag 08IK] (`Dbcoh.dbCoh_iff_of_isNoetherian`),
+for a Noetherian scheme `T`. By [Stacks, Tag 08IK] (`BaseChange.dbCoh_iff_of_isNoetherian`),
 `D^b_coh(h_T)` consists of the bounded complexes with coherent cohomology sheaves. On cohomology
 sheaves the statement is AxiomMath's
 `AlgebraicGeometry.Space.isZero_representedAssociatedModule_iff` and
@@ -169,7 +170,7 @@ theorem dbCoh_schemeAssociated_obj_iff
     (schemeSpace T).2).prop_iff_of_iso ((schemeAssociatedHomologyIso T n).app E)).trans
       (isCoherent_representedQuasicoherentSchemeEquivalence_iff B S hS T ⟨_, hE n⟩)
   exact (dbCoh_iff_of_isNoetherian B.contains_terminal
-    (isNoetherianSpace_representedSpace B.contains_terminal T) _).trans <|
+    (isNoetherian_yoneda_of_isNoetherian (hZ := B.contains_terminal) T) _).trans <|
       and_congr (and_congr (exists_congr fun _ ↦ forall₂_congr fun n _ ↦ hzero n)
         (exists_congr fun _ ↦ forall₂_congr fun n _ ↦ hzero n)) (forall_congr' hcoh)
 
@@ -236,4 +237,4 @@ theorem linear_boundedCoherentAssociated (k : Type u) [CommRing k] {P : BigFppfO
   have := linear_schemeAssociated T k p q
   ObjectProperty.linear_lift _ _ _ k
 
-end RelativeFM.Spaces
+end FourierMukai.AlgebraicSpace

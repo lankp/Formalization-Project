@@ -1,9 +1,11 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.Adjoints.RelativeDual
 import FourierMukai.BaseChange.Adjoints.UpperShriekBaseChange
+import FourierMukai.Mates.BaseChangeMorphisms
 import FourierMukai.Mates.ThetaBaseChange
 
 /-!
@@ -13,25 +15,26 @@ Guisado Villalgordo–Lank (GL26), §7.2, **Lemma-Definition 7.15**
 (`def:upper_star_upper_cross_bc`) and §9, **Lemma 9.1** (`lem:base_change_relative_formula`),
 **Lemma 9.2** (`lem:base_change_relative_dualizing_complex`).
 
-GL26 defines the base change morphism `β_{f,g} : L(g')^* f^× ⟶ (f')^× Lg^*` of a fibered square
-as that of Stacks 0E5D.  `FourierMukaiSpaces` renders it as the mate of `θ⁻¹` for the adjunctions
-`Rf_* ⊣ f^×` (`Spaces.BaseChangeAdjoints.upperTimesBeta`, Lemma-Definition 7.15 (1)), with `θ`
-the `^*`-`_*` base change map of `Mates.dqcPullPushData`; AxiomMath defines the map of 0E5D as
-`quasicoherentDerivedRightAdjointBaseChangeMap`.  This file proves that they are equal and draws
-the consequences.
+GL26 defines the base change morphism `β_{f,g} : L(g')^* f^× ⟶ (f')^× Lg^*` of a fibered square as
+that of Stacks 0E5D.  Here it is defined as the mate of `θ⁻¹` for the adjunctions `Rf_* ⊣ f^×`
+(`BaseChange.upperTimesBeta`, Lemma-Definition 7.15 (1)), with `θ` the `^*`-`_*` base
+change map of `Mates.dqcPullPushData`; AxiomMath defines the map of 0E5D as
+`quasicoherentDerivedRightAdjointBaseChangeMap`.  This file proves that they are equal and draws the
+consequences.
 
 ## Main results
 
 * `theta_eq_squareBaseChange`: `θ` of `dqcPullPushData` is AxiomMath's base change map on `D_qc`
   (Stacks 07A7);
+* `dqcPullPushData_adj_eq_quasicoherentDerivedModuleAdjunction`: the adjunction `Lf^* ⊣ Rf_*` of
+  `dqcPullPushData` is AxiomMath's;
+* `betaLeftMate_eq_rightAdjointBaseChange_map`: the left mate of `ξ⁻¹` is the composite of Stacks
+  0E5D;
 * **`upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap`**: for a fibered square of
   quasi-compact quasi-separated algebraic spaces that is Tor independent, `β_{f,g}` is the base
   change map of Stacks 0E5D, as natural transformations; `isIso_upperTimesBeta_app_iff` is the
   componentwise consequence for invertibility;
-* `etaleChartBaseChange_of_isProper`, `affineBaseChange_of_isProper`: for `f` proper, flat and
-  of finite presentation, the two premises of the étale-chart criterion for `β_{f,g}` hold;
-* **`isIso_upperTimesBeta_app_of_isProper`**: GL26 Lemma 9.1 for `upperTimesBeta`,
-  with all premises and inputs of the étale-chart criterion discharged;
+* **`isIso_upperTimesBeta_app_of_isProper`**: GL26 Lemma 9.1 for `upperTimesBeta`;
 * `betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap`: the morphism
   `β_{f,g}(𝒪_S)` inside `relativeDualBaseChange` (the map `θ_E` of Lemma 9.2) is the base change
   map of Stacks 0E5D at `𝒪_S`, followed by `(f')^×(Lg^*𝒪_S ≅ 𝒪_{S'})`.
@@ -39,27 +42,23 @@ the consequences.
 ## Implementation notes
 
 `theta_eq_squareBaseChange` (`θ` is AxiomMath's `squareBaseChange`) is proved from
-`Mates.dqcPullPushData_theta_eq_dqcBaseChange_of_isPullback`.  The étale-chart criterion is
-`Spaces.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_etaleChartBaseChange`; its two premises
-hold by `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper` (GL26 Lemma 9.1 for
-the 0E5D map) and Stacks 0E5I (1) (`etaleChartBaseChange_of_isProper`,
-`affineBaseChange_of_isProper`), and `isIso_upperTimesBeta_app_of_isProper` is
-`isIso_upperTimesBeta_app_of_etaleChartBaseChange` with
-all its premises and inputs discharged.
+`Mates.dqcPullPushData_theta_eq_dqcBaseChange_of_isPullback`.
 
 ### Proof
 
-Both maps are mates of `θ⁻¹`: AxiomMath's `RightAdjointBaseChange.map` is
-`mateEquiv adjF adjF' (inv θ)` (`rightAdjointBaseChange_map_eq_mateEquiv_inv`), the adjunctions
-`Rf_* ⊣ f^×` of `FourierMukaiSpaces` and AxiomMath are both `Adjunction.ofIsLeftAdjoint` of the same
-functor (equal by definition), and the two `θ` agree by `theta_eq_squareBaseChange`.  The statements
-are equalities of natural transformations whose two sides are compared by the kernel through
-their definitions, and components are taken by `congrArg` (see
-`FourierMukai/BaseChange/ThetaSquare.lean`, "Why the statements are spelled this way").
+By Lemma-Definition 7.15 (`PullPushData.betaLeftMate_eq_beta`), `β` is also the left mate of `ξ⁻¹`.
+Written out, this is the composite of the unit of `Lq^* ⊣ Rq_*`, `ξ⁻¹` and the counit of
+`L(q')^* ⊣ Rq'_*`, which is AxiomMath's `RightAdjointBaseChange.map`
+(`betaLeftMate_eq_rightAdjointBaseChange_map`).  The adjunctions `Rf_* ⊣ f^×` of this library and of
+AxiomMath are both `Adjunction.ofIsLeftAdjoint` of the same functor (equal by definition), and the
+two `θ` agree by `theta_eq_squareBaseChange`.  The statements are equalities of natural
+transformations whose two sides are compared by the kernel through their definitions, and components
+are taken by `congrArg` (see `FourierMukai/BaseChange/ThetaSquare.lean`, "Why the statements are
+spelled this way").
 
 ### Non-vacuity
 
-`isIso_upperTimesBeta_app_of_isProper_nonVacuity`: over an affine, locally
+`FourierMukai.Examples.isIso_upperTimesBeta_app_of_isProper_nonVacuity`: over an affine, locally
 Noetherian base, the identity
 square of the base space satisfies every hypothesis of
 `isIso_upperTimesBeta_app_of_isProper` and of
@@ -69,7 +68,7 @@ square of the base space satisfies every hypothesis of
 
 * GL26, §7.2, Lemma-Definition 7.15 (`def:upper_star_upper_cross_bc`); §9, Lemma 9.1
   (`lem:base_change_relative_formula`), Lemma 9.2 (`lem:base_change_relative_dualizing_complex`).
-* Stacks Project, tags 07A7, 0E5D, 0E5I.
+* Stacks Project, tags 07A7, 0E5D.
 
 ## Tags
 
@@ -80,11 +79,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified.BaseChangeAdjoints
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.Mates RelativeFM.Spaces.BaseChangeAdjoints
-  RelativeFM.Spaces.Kernels RelativeFM.Spaces.Statements RelativeFM.Spaces.QuasiPerfectRest
-  RelativeFM.SpacesVerified
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform FourierMukai.Mates
 
 universe u
 
@@ -97,15 +94,52 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
 /-- **`θ_□` of Lemma 2.13 is AxiomMath's base change map on `D_qc`** (GL26 Lemma-Definition 7.13,
-`def:upper_star_lower_star_bc`; Stacks 07A7): for a fibered square of quasi-compact
-quasi-separated algebraic spaces, the `^*`-`_*` base change map of `dqcPullPushData` is AxiomMath's
-`squareBaseChange` (`quasicoherentDerivedBaseChange`), with all inputs discharged. -/
+`def:upper_star_lower_star_bc`; Stacks 07A7): for a fibered square of quasi-compact quasi-separated
+algebraic spaces, the `^*`-`_*` base change map of `dqcPullPushData` is AxiomMath's
+`squareBaseChange` (`quasicoherentDerivedBaseChange`). -/
 theorem theta_eq_squareBaseChange (sq : IsPullback q'.hom p'.hom p.hom q.hom) :
     (dqcPullPushData hZ).theta (commSq_of_isPullback sq) =
       squareBaseChange hZ sq X.property.1 X.property.2 Z.property.2 Z'.property.1
         Z'.property.2 :=
   (dqcPullPushData_theta_eq_dqcBaseChange_of_isPullback
     sq).trans rfl
+
+/-- The adjunction `Lf^* ⊣ Rf_*` of `dqcPullPushData` is AxiomMath's adjunction on `D_qc`. -/
+theorem dqcPullPushData_adj_eq_quasicoherentDerivedModuleAdjunction {X Y : Sp B S hS hZ}
+    (f : X ⟶ Y) :
+    (dqcPullPushData hZ).adj f =
+      quasicoherentDerivedModuleAdjunction B S hS f.hom (isQcqsHom f).qc (isQcqsHom f).qs := by
+  ext E
+  exact ((dqcPullPushData_adj_unit_app_hom f E).trans
+    (ι_map_quasicoherentDerivedModuleAdjunction_unit_app B S hS f.hom _ _ E).symm)
+
+section Mate
+
+universe v₁ v₂ u₁ u₂
+
+variable {𝒮 : Type u₁} [Category.{v₁} 𝒮]
+  (P : CategoricalPreliminaries.PullPushData.{v₁, u₁, v₂, u₂} 𝒮)
+  {X' X Z' Z : 𝒮} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
+  {Cp : P.obj Z ⥤ P.obj X} {Cp' : P.obj Z' ⥤ P.obj X'}
+
+/-- **The description 7.15 (2) of `β`, written out** (`eq:base_change_mate_formula`): the left mate
+of `ξ⁻¹` with respect to `Lq^* ⊣ Rq_*` and `L(q')^* ⊣ Rq'_*` is the composite of the unit of
+`Lq^* ⊣ Rq_*`, `ξ⁻¹` and the counit of `L(q')^* ⊣ Rq'_*`, which is AxiomMath's
+`RightAdjointBaseChange.map` (Stacks 0E5D).  Here `a`, `a'` are these two adjunctions and `t` is
+the base change map `θ`. -/
+theorem betaLeftMate_eq_rightAdjointBaseChange_map (sq : CommSq p' q' q p)
+    (cp : P.push p ⊣ Cp) (cp' : P.push p' ⊣ Cp') [IsIso (P.theta sq)]
+    {a : P.pull q ⊣ P.push q} (ha : P.adj q = a) {a' : P.pull q' ⊣ P.push q'} (ha' : P.adj q' = a')
+    {t : P.push p ⋙ P.pull q ⟶ P.pull q' ⋙ P.push p'} (ht : P.theta sq = t) :
+    haveI : IsIso t := ht ▸ inferInstance
+    P.betaLeftMate sq cp cp' = RightAdjointBaseChange.map cp cp' a a' t := by
+  subst ha ha' ht
+  ext K
+  rw [RightAdjointBaseChange.map_app, CategoricalPreliminaries.PullPushData.betaLeftMate,
+    mateEquiv_symm_apply]
+  simp [CategoricalPreliminaries.PullPushData.xi, RightAdjointBaseChange.rightAdjointMate]
+
+end Mate
 
 /-- **The `^*`-`^×` base change map is the base change map of Stacks 0E5D** (GL26
 Lemma-Definition 7.15, `def:upper_star_upper_cross_bc`): for a fibered square
@@ -115,9 +149,10 @@ AxiomMath's `quasicoherentDerivedRightAdjointBaseChangeMap`, as natural transfor
 `p^× ⋙ L(q')^* ⟶ Lq^* ⋙ (p')^×` of functors `D_qc(Z) ⥤ D_qc(X')`.
 
 This is **Remark 7.16**: the description 7.15 (1) of `β` (Bergh–Schnürer's definition, the mate of
-`θ⁻¹`) is the map of Stacks 0E5D, which AxiomMath defines as the composite
-(`eq:base_change_mate_formula`) of the unit of `Lq^* ⊣ Rq_*`, `ξ⁻¹` and the counit of
-`L(q')^* ⊣ Rq'_*` (`RightAdjointBaseChange.map`, Stacks 0E5D).
+`θ⁻¹`) agrees with the description 7.15 (2), the left mate of `ξ⁻¹`, and the latter written out is
+the map of Stacks 0E5D, which AxiomMath defines as the composite (`eq:base_change_mate_formula`) of
+the unit of `Lq^* ⊣ Rq_*`, `ξ⁻¹` and the counit of `L(q')^* ⊣ Rq'_*`
+(`RightAdjointBaseChange.map`).
 
 Source statement (Remark 7.16): In \cite[Example 4.4]{Bergh/Schnurer:2020} and
 \cite[\href{https://stacks.math.columbia.edu/tag/0E5D}{Tag 0E5D}]{StacksProject} we find two
@@ -125,11 +160,15 @@ different definitions for \eqref{eq:upper_star_upper_cross}. \Cref{def:upper_sta
 shows these two are the same. Indeed, \ref{def:upper_star_upper_cross_bc1} is exactly the
 definition of the $^\ast$-$^\times$ base change morphism given in
 \cite[Example 4.4]{Bergh/Schnurer:2020}. On the other hand, \ref{def:upper_star_upper_cross_bc2}
-made out explicit is the composite $\mathbf{L}(q^\prime)^\ast p^\times \to
-\mathbf{L}(q^\prime)^\ast p^\times\mathbf{R}q_\ast\mathbf{L}q^\ast \to
-\mathbf{L}(q^\prime)^\ast \mathbf{R}q^\prime_\ast (p^\prime)^\times \mathbf{L}q^\ast \to
-(p^\prime)^\times\mathbf{L}q^\ast$, where $\eta_q$ is the unit of
-$\mathbf{L}q^\ast\dashv\mathbf{R}q_\ast$, and $\epsilon_{q^\prime}$ is the counit of
+made out explicit is the composite $\mathbf{L}(q^\prime)^\ast p^\times
+\xrightarrow{\mathbf{L}(q^\prime)^\ast p^\times(\eta_q)}
+\mathbf{L}(q^\prime)^\ast p^\times\mathbf{R}q_\ast\mathbf{L}q^\ast
+\xrightarrow{\mathbf{L}(q^\prime)^\ast(\xi_\square^{-1})\mathbf{L}q^\ast}
+\mathbf{L}(q^\prime)^\ast \mathbf{R}q^\prime_\ast (p^\prime)^\times \mathbf{L}q^\ast
+\xrightarrow{\epsilon_{q^\prime} (p^\prime)^\times\mathbf{L}q^\ast}
+(p^\prime)^\times\mathbf{L}q^\ast$, where $\eta_q\colon 1\to\mathbf{R}q_\ast\mathbf{L}q^\ast$ is
+the unit of $\mathbf{L}q^\ast\dashv\mathbf{R}q_\ast$, and
+$\epsilon_{q^\prime}\colon \mathbf{L}(q^\prime)^\ast \mathbf{R}q^\prime_\ast \to 1$ is the counit of
 $\mathbf{L}(q^\prime)^\ast \dashv\mathbf{R}q^\prime_\ast$. The composite
 \eqref{eq:base_change_mate_formula} is exactly
 \cite[\href{https://stacks.math.columbia.edu/tag/0E5D}{Tag 0E5D}]{StacksProject}; this coincides
@@ -142,24 +181,14 @@ theorem upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap
     (hTor : TorIndependent X.obj.2 Z'.obj.2 Z.obj.2 p.hom.hom q.hom.hom) :
     upperTimesBeta sq hθ =
       quasicoherentDerivedRightAdjointBaseChangeMap hZ sq X.property.1 X.property.2
-        Z.property.2 Z'.property.1 Z'.property.2 hTor := by
-  have := isIso_squareBaseChange hZ sq X.property.1 X.property.2 Z.property.2 Z'.property.1
-    Z'.property.2 hTor
-  have hinv : inv ((dqcPullPushData hZ).theta
-      (commSq_of_isPullback sq)) =
-      inv (squareBaseChange hZ sq X.property.1 X.property.2 Z.property.2 Z'.property.1
-        Z'.property.2) :=
-    IsIso.inv_eq_of_hom_inv_id (by
-      rw [theta_eq_squareBaseChange sq]; exact @IsIso.hom_inv_id _ _ _ _ _ this)
-  exact (congrArg (mateEquiv (upperTimesAdj p)
-    (upperTimesAdj p')) hinv).trans
-      (rightAdjointBaseChange_map_eq_mateEquiv_inv
-        (squareAdjF hZ X.property.1 X.property.2 Z.property.2)
-        (squareAdjF' hZ sq X.property.1 X.property.2 Z.property.2 Z'.property.1 Z'.property.2)
-        (squareAdjG hZ Z.property.2 Z'.property.1 Z'.property.2)
-        (squareAdjG' hZ sq X.property.1 X.property.2 Z.property.2 Z'.property.1 Z'.property.2)
-        (squareBaseChange hZ sq X.property.1 X.property.2 Z.property.2 Z'.property.1
-          Z'.property.2)).symm
+        Z.property.2 Z'.property.1 Z'.property.2 hTor :=
+  ((dqcPullPushData hZ).betaLeftMate_eq_beta (commSq_of_isPullback sq) (upperTimesAdj p)
+      (upperTimesAdj p')).symm.trans
+    (betaLeftMate_eq_rightAdjointBaseChange_map (dqcPullPushData hZ) (commSq_of_isPullback sq)
+      (upperTimesAdj p) (upperTimesAdj p')
+      (dqcPullPushData_adj_eq_quasicoherentDerivedModuleAdjunction q)
+      (dqcPullPushData_adj_eq_quasicoherentDerivedModuleAdjunction q')
+      (theta_eq_squareBaseChange sq))
 
 /-- Componentwise form of `upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap`:
 `β_□(E)` is invertible if and only if the base change map of Stacks 0E5D is invertible at `E`. -/
@@ -167,7 +196,7 @@ theorem isIso_upperTimesBeta_app_iff (sq : IsPullback q'.hom p'.hom p.hom q.hom)
     (hθ : IsIso ((dqcPullPushData hZ).theta
       (commSq_of_isPullback sq)))
     (hTor : TorIndependent X.obj.2 Z'.obj.2 Z.obj.2 p.hom.hom q.hom.hom)
-    (E : (Spaces.Dqc Z.obj).FullSubcategory) :
+    (E : (AlgebraicSpace.Dqc Z.obj).FullSubcategory) :
     IsIso ((upperTimesBeta sq hθ).app E) ↔
       IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq X.property.1 X.property.2
         Z.property.2 Z'.property.1 Z'.property.2 hTor).app E) :=
@@ -178,59 +207,14 @@ theorem isIso_upperTimesBeta_app_iff (sq : IsPullback q'.hom p'.hom p.hom q.hom)
         upperTimes p' => IsIso (NatTrans.app t E))
     (upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap sq hθ hTor))
 
-/-- **The premise `EtaleChartBaseChange` of `isIso_upperTimesBeta_app_of_etaleChartBaseChange` holds
-for `f` proper, flat and of finite
-presentation** (GL26 Lemma 2.23, `lem:neeman188`, second part, case (1), in the form used by
-Lemma 9.1): the base change `f_T` of `f` to a Noetherian `T` is proper, flat and of finite
-presentation, an affine `U` étale over `T` is Noetherian, and
-`isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper` applies to the square
-over `v : U ⟶ T`. -/
-theorem etaleChartBaseChange_of_isProper {Y X : Sp B S hS hZ} (f : Y ⟶ X)
-    (hf : IsProper B S hS f.hom.hom) (hfl : IsFlat B S hS f.hom.hom)
-    (hfp : IsFinitePresentation B S hS f.hom.hom) :
-    EtaleChartBaseChange f := by
-  intro T YT U YU t t' fT v v' fU sqT hTN hU hv sq hθ E
-  have hfT : IsProper B S hS fT.hom.hom :=
-    (isProper_isStableUnderBaseChange B S hS).of_isPullback sqT hf
-  have hfTfl : IsFlat B S hS fT.hom.hom := isFlat_of_isPullback' sqT hfl
-  have hfTfp : IsFinitePresentation B S hS fT.hom.hom :=
-    (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sqT hfp
-  have hUN : IsNoetherian B S hS hZ U.obj.1 :=
-    ⟨U.property.1, U.property.2, isLocallyNoetherian_of_isLocallyOfFiniteType B S hS U.obj.2
-      T.obj.2 v.hom.hom (isLocallyOfFiniteType_of_isEtale' B S hS _ hv) hTN.2.2⟩
-  exact (isIso_upperTimesBeta_app_iff sq hθ (torIndependent_of_isFlat_left fT.hom v.hom hfTfl)
-    E).mpr (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper hZ sq hTN hUN hfT
-        hfTfl hfTfp E)
-
-/-- **The premise `AffineBaseChange` of `isIso_upperTimesBeta_app_of_etaleChartBaseChange` holds for
-`f` proper, flat and of finite
-presentation** (Stacks 0E5I (1), AxiomMath's
-`isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isFlat`, applied to the base change
-of `f` to the affine `U`). -/
-theorem affineBaseChange_of_isProper {Y X : Sp B S hS hZ} (f : Y ⟶ X)
-    (hf : IsProper B S hS f.hom.hom) (hfl : IsFlat B S hS f.hom.hom)
-    (hfp : IsFinitePresentation B S hS f.hom.hom) :
-    AffineBaseChange f := by
-  intro U YU W YW s s' fU c c' fW sqU hU hW sq hθ E
-  have hfU : IsProper B S hS fU.hom.hom :=
-    (isProper_isStableUnderBaseChange B S hS).of_isPullback sqU hf
-  have hfUfl : IsFlat B S hS fU.hom.hom := isFlat_of_isPullback' sqU hfl
-  have hfUfp : IsFinitePresentation B S hS fU.hom.hom :=
-    (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sqU hfp
-  exact (isIso_upperTimesBeta_app_iff sq hθ (torIndependent_of_isFlat_left fU.hom c.hom hfUfl)
-    E).mpr (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isFlat hZ sq hfU hfUfl
-      hfUfp hU hW E)
-
-/-- **Lemma 9.1** (`lem:base_change_relative_formula`), for `upperTimesBeta`, unconditionally: in a
-fibered square of quasi-compact quasi-separated algebraic spaces `g' : Y' ⟶ Y`, `f' : Y' ⟶ X'`,
-`f : Y ⟶ X`, `g : X' ⟶ X` with `X`, `X'` Noetherian and `f` proper, flat and of finite
-presentation, the base change morphism `β_{f,g}(E) : L(g')^* f^× E ⟶ (f')^× Lg^* E` is an
-isomorphism for every `E ∈ D_qc(X)`
-(`Spaces.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_etaleChartBaseChange` with its premises,
-`etaleChartBaseChange_of_isProper` and `affineBaseChange_of_isProper`, and its inputs
-discharged).  The hypothesis `hθ` holds for every such square (Stacks 08IR,
-`isIso_theta_of_torIndep_unconditional`); it is the instance under which `upperTimesBeta` is
-defined.  (`f^× ≅ f^!` for proper `f`, Lemma 2.22.) -/
+/-- **Lemma 9.1** (`lem:base_change_relative_formula`), for `upperTimesBeta`: in a fibered square of
+quasi-compact quasi-separated algebraic spaces `g' : Y' ⟶ Y`, `f' : Y' ⟶ X'`, `f : Y ⟶ X`,
+`g : X' ⟶ X` with `X`, `X'` Noetherian and `f` proper, flat and of finite presentation, the base
+change morphism `β_{f,g}(E) : L(g')^* f^× E ⟶ (f')^× Lg^* E` is an isomorphism for every
+`E ∈ D_qc(X)`.  It is `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper` for the
+description of the base change map in Lemma-Definition 7.15 (Remark 7.16).  The hypothesis `hθ`
+holds for every such square (Stacks 08IR, `isIso_theta_of_torIndep`); it is the
+instance under which `upperTimesBeta` is defined. -/
 @[paper GL26 "lem:base_change_relative_formula" "for β of Lemma-Definition 7.15"]
 theorem isIso_upperTimesBeta_app_of_isProper {Y X X' Y' : Sp B S hS hZ} {f : Y ⟶ X} {g
     : X' ⟶ X}
@@ -240,12 +224,11 @@ theorem isIso_upperTimesBeta_app_of_isProper {Y X X' Y' : Sp B S hS hZ} {f : Y �
     (hfp : IsFinitePresentation B S hS f.hom.hom)
     (hθ : IsIso ((dqcPullPushData hZ).theta
       (commSq_of_isPullback sq)))
-    (E : (Spaces.Dqc X.obj).FullSubcategory) :
+    (E : (AlgebraicSpace.Dqc X.obj).FullSubcategory) :
     IsIso ((upperTimesBeta sq hθ).app E) :=
-  isIso_upperTimesBeta_app_of_etaleChartBaseChange
-    sq hXN hX'N hfl
-    (etaleChartBaseChange_of_isProper f hf hfl hfp) (affineBaseChange_of_isProper f hf hfl hfp)
-    hθ E
+  (isIso_upperTimesBeta_app_iff sq hθ (torIndependent_of_isFlat_left f.hom g.hom hfl) E).mpr
+    (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper hZ sq hXN hX'N hf hfl hfp
+      E)
 
 /-- **The base change morphism inside Lemma 9.2 is that of Stacks 0E5D** (GL26 Lemma 9.2,
 `lem:base_change_relative_dualizing_complex`, `eq:base_change_relative_dual`): `betaStructure`,
@@ -274,48 +257,17 @@ theorem betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap
           (pullStructureQcIso g.hom).hom)
     (upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap sq hθ hTor)
 
-variable (B S hS) in
-/-- **Non-vacuity** of `isIso_upperTimesBeta_app_of_isProper` and of
-`upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap`: over an affine, locally
-Noetherian base scheme `S`, the base space is a Noetherian object `X` of `Sp`, `𝟙 X` is proper,
-flat and of finite presentation, the identity square is fibered and Tor independent with
-invertible `θ`, and the conclusion of `isIso_upperTimesBeta_app_of_isProper` holds at
-every `E`. -/
-theorem isIso_upperTimesBeta_app_of_isProper_nonVacuity (hZ : B.Contains (⊤_
-    Scheme.{u})) [IsAffine S]
-    [IsLocallyNoetherian S] :
-    ∃ (X : Sp B S hS hZ) (sq : IsPullback (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom
-        (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom)
-      (hθ : IsIso ((dqcPullPushData hZ).theta
-        (commSq_of_isPullback sq))),
-      IsNoetherian B S hS hZ X.obj.1 ∧ IsProper B S hS (𝟙 X : X ⟶ X).hom.hom ∧
-      IsFlat B S hS (𝟙 X : X ⟶ X).hom.hom ∧ IsFinitePresentation B S hS (𝟙 X : X ⟶ X).hom.hom ∧
-      TorIndependent X.obj.2 X.obj.2 X.obj.2 (𝟙 X : X ⟶ X).hom.hom (𝟙 X : X ⟶ X).hom.hom ∧
-      ∀ E : (Spaces.Dqc X.obj).FullSubcategory,
-        IsIso ((upperTimesBeta sq hθ).app
-          E) := by
-  obtain ⟨-, hN, hp, hfl, hfp, -⟩ :=
-      isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_nonVacuity B S hS hZ
-  let X : Sp B S hS hZ := ⟨baseSpace B S hS, hN.1, hN.2.1⟩
-  have sq : IsPullback (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom (𝟙 X : X ⟶ X).hom
-      (𝟙 X : X ⟶ X).hom := IsPullback.of_id_fst
-  have hTor : TorIndependent X.obj.2 X.obj.2 X.obj.2 (𝟙 X : X ⟶ X).hom.hom
-      (𝟙 X : X ⟶ X).hom.hom := torIndependent_of_isFlat_left (𝟙 X : X ⟶ X).hom _ hfl
-  have hθ := isIso_theta_of_torIndep_unconditional sq hTor
-  exact ⟨X, sq, hθ, hN, hp, hfl, hfp, hTor, fun E =>
-    isIso_upperTimesBeta_app_of_isProper sq hN hN hp hfl hfp hθ E⟩
+end FourierMukai.BaseChange
 
-end RelativeFM.SpacesVerified.BaseChangeAdjoints
-
-#print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.theta_eq_squareBaseChange
-open RelativeFM.SpacesVerified.BaseChangeAdjoints in
+#print axioms FourierMukai.BaseChange.theta_eq_squareBaseChange
+open FourierMukai.BaseChange in
+#print axioms dqcPullPushData_adj_eq_quasicoherentDerivedModuleAdjunction
+open FourierMukai.BaseChange in
+#print axioms betaLeftMate_eq_rightAdjointBaseChange_map
+open FourierMukai.BaseChange in
 #print axioms upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap
-#print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.isIso_upperTimesBeta_app_iff
-#print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.etaleChartBaseChange_of_isProper
-#print axioms RelativeFM.SpacesVerified.BaseChangeAdjoints.affineBaseChange_of_isProper
-open RelativeFM.SpacesVerified.BaseChangeAdjoints in
+#print axioms FourierMukai.BaseChange.isIso_upperTimesBeta_app_iff
+open FourierMukai.BaseChange in
 #print axioms isIso_upperTimesBeta_app_of_isProper
-open RelativeFM.SpacesVerified.BaseChangeAdjoints in
+open FourierMukai.BaseChange in
 #print axioms betaStructure_eq_quasicoherentDerivedRightAdjointBaseChangeMap
-open RelativeFM.SpacesVerified.BaseChangeAdjoints in
-#print axioms isIso_upperTimesBeta_app_of_isProper_nonVacuity

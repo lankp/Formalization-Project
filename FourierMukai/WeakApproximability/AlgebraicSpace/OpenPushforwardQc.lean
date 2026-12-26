@@ -1,9 +1,13 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
-import FourierMukai.AlgebraicSpace.DqcFunctors
+import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+import FourierMukai.AlgebraicSpace.Functors
+import FourierMukai.AlgebraicSpace.InternalHom.Defs
+import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
 
 /-!
 # LP26 Lemma 5.7 as printed: `Rj_* : D_qc(U) ⥤ D_qc(X)` and its restrictions
@@ -43,7 +47,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.LP26
+namespace FourierMukai.WeakApproximability
 
 universe u
 
@@ -57,7 +61,7 @@ attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheaf
 
 attribute [local instance] pointTopology
 
-open Supported
+open FourierMukai.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {U X : AlgebraicSpaces B S hS} (j : U ⟶ X)
@@ -87,7 +91,15 @@ As in LP26: 1 is Stacks 08FB
 (`AlgebraicGeometry.Space.preservesCoproducts_quasicoherentDerivedPushforward`), 2 is
 `push_of_isOpenImmersion` (Lipman's Proposition 3.9.2 on an affine étale presentation of `X`), and 3
 follows, the coproducts of `D_{qc,|U| ∖ V}(U)` being those of `D_qc(U)` (Stacks 08F3, the remark
-before 0AED). -/
+before 0AED).
+
+Source statement: Let $j\colon U \to X$ be a quasi-compact open immersion of algebraic spaces with
+$X$ quasi-compact. Then $\mathbf{R}j_\ast\colon D_{\operatorname{qc}}(U) \to
+D_{\operatorname{qc}}(X)$ preserves small coproducts. There is an integer $r\geq 0$ such that
+\begin{displaymath} \mathbf{R}j_\ast D^{\leq 0}_{\operatorname{qc}}(U) \subseteq D^{\leq
+r}_{\operatorname{qc}}(X). \end{displaymath} For any open subset $V\subseteq |U|$, the same
+statements hold for the restricted functor $\mathbf{R}j_\ast\colon D_{\operatorname{qc},|U|\setminus
+V}(U) \to D_{\operatorname{qc},|X|\setminus V}(X)$. -/
 @[paper LP26 "lem:qcqs_open_pushforward"]
 theorem preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion
     (hj : IsOpenImmersion B S hS j.hom) (hjqc : IsQuasiCompact B S hS j.hom)
@@ -130,4 +142,4 @@ theorem preservesCoproducts_and_isLE_pushQc_of_isOpenImmersion
         ((quasicoherentDerivedSupportedOn U Vᶜ).ι ⋙ pushQc j hjqc hjqs) _).symm h₂
   exact preservesColimitsOfShape_of_reflects_of_preserves _ (quasicoherentDerivedSupportedOn X _).ι
 
-end RelativeFM.Spaces.LP26
+end FourierMukai.WeakApproximability

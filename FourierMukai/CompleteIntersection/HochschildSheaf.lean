@@ -87,7 +87,8 @@ variable [IsSeparated f]
 scheme over a field.  Then the $\mathcal{O}_X$-module $\mathcal{V} = \Delta^*\mathcal{E}xt^2(
 R\Delta_*\mathcal{O}_X, R\Delta_*\mathcal{O}_X)$ is coherent.
 
-Source statement: There exists a coherent $\mathcal{O}_X$-module $\mathcal{V}$ together with a
+Source statement: Let $X$ be a proper $k$-scheme. Denote by $\Delta\colon X\to X\times_k X$ the
+diagonal. There exists a coherent $\mathcal{O}_X$-module $\mathcal{V}$ together with a
 canonical isomorphism $\mathbf{R}\Delta_\ast \mathcal{V} \cong
 \operatorname{\mathcal{E}\!\mathit{xt}}^2 (\mathbf{R}\Delta_\ast \mathcal{O}_X,
 \mathbf{R}\Delta_\ast \mathcal{O}_X)$.
@@ -143,7 +144,8 @@ $\mathcal{V}$ of `hochschildSheaf`: the composite of $R\Delta_*\mathcal{V} \cong
 $\mathcal{E}xt^2(R\Delta_*\mathcal{O}_X, R\Delta_*\mathcal{O}_X) \to \Delta_*\mathcal{V}$
 (`derivedSheafExtIsoPushforwardHochschildSheaf`).
 
-Source statement: There exists a coherent $\mathcal{O}_X$-module $\mathcal{V}$ together with a
+Source statement: Let $X$ be a proper $k$-scheme. Denote by $\Delta\colon X\to X\times_k X$ the
+diagonal. There exists a coherent $\mathcal{O}_X$-module $\mathcal{V}$ together with a
 canonical isomorphism $\mathbf{R}\Delta_\ast \mathcal{V} \cong
 \operatorname{\mathcal{E}\!\mathit{xt}}^2 (\mathbf{R}\Delta_\ast \mathcal{O}_X,
 \mathbf{R}\Delta_\ast \mathcal{O}_X)$.

@@ -35,7 +35,7 @@ terms makes the kernel reduce the functors involved.  The file uses Mathlib alon
 
 noncomputable section
 
-namespace RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction
+namespace FourierMukai.CategoricalPreliminaries.PullPseudofunctor.Restriction
 
 open CategoryTheory CategoryTheory.Functor
 
@@ -73,4 +73,4 @@ theorem theta_eq_of_app (sq : CommSq p' q' q p)
     R.restrict.toPullPushData.theta sq = τ :=
   NatTrans.ext (funext fun E => ObjectProperty.hom_ext _ ((theta_app_hom R sq E).trans (h E)))
 
-end RelativeFM.BaseChangeMates.PullPseudofunctor.Restriction
+end FourierMukai.CategoricalPreliminaries.PullPseudofunctor.Restriction

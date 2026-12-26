@@ -1,11 +1,14 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+import FourierMukai.BaseChange.ProjectionFormula
 import FourierMukai.Mates.DualPullback
 import FourierMukai.RelativelyQuasiPerfect.PushforwardInternalHom
 import FourierMukai.RelativelyQuasiPerfect.TensorComparison
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 
 /-!
 # GL26 Proposition 5.12 for perfect `B`
@@ -34,7 +37,7 @@ quasi-separated, `X` quasi-separated, `f` quasi-compact and quasi-separated), a 
   morphism**, a morphism of `D_qc(Y)`: `TensorComparison.lean`'s `tensorComparison` for the
   symmetric monoidal categories `D_qc(X)`, `D_qc(Y)` (`Mates.monoidalDqc`, `symmetricDqc`), the
   symmetric monoidal functor `Lf^*` (`Mates.pullQcBraided`), the adjunctions `Lf^* ⊣ Rf_*`
-  (`QuasiPerfect.pullQcPushQcAdj`), `Rf_* ⊣ f^×` (`Duality.upperTimesAdj`) and
+  (`RelativelyQuasiPerfect.pullQcPushQcAdj`), `Rf_* ⊣ f^×` (`Duality.upperTimesAdj`) and
   `- ⊗^L E ⊣ 𝐑𝓗om(E, -)` (`tensorQcRightQcHomAdj`).  It is defined for all `G`, `B`: the
   projection maps are invertible on `D_qc` by Stacks 08IN (`isIso_projectionMapRight`).
 * `tensorComparisonQcNatTrans`: it is natural in `B`, a morphism of functors
@@ -63,9 +66,10 @@ quasi-separated, `X` quasi-separated, `f` quasi-compact and quasi-separated), a 
 * The morphism is shown to be natural in `B`; its compatibility with the shifts (needed by part
   (II)) is not proved here.
 
-## Inputs
+## Implementation notes
 
-AxiomMath theorems: `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
+The proofs use AxiomMath's
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity`,
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_braiding` (07A4 with the constraints of
 0FPT), `AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect` (0E4Q (1)),
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
@@ -77,7 +81,7 @@ AxiomMath theorems: `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_
 
 ## Non-vacuity
 
-`FourierMukai/RelativelyQuasiPerfect/UpperShriekPullbackNonVacuity.lean`.
+`FourierMukaiExamples/RelativelyQuasiPerfect/UpperShriekPullback.lean`.
 -/
 
 noncomputable section
@@ -85,10 +89,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces.QuasiPerfectRest
+namespace FourierMukai.RelativelyQuasiPerfect
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality RelativeFM.Spaces.BaseChange
-  RelativeFM.Spaces.Mates RelativeFM.Spaces.QuasiPerfect
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.BaseChange FourierMukai.Duality FourierMukai.Mates
 
 universe u
 
@@ -142,7 +147,7 @@ theorem pullQcPushQcAdj_counit_app_hom (hfqc : IsQuasiCompact B S hS f.hom)
 /-- On `D_qc`, the projection map with the pulled back factor on the right
 (`projectionMapRight`, for the monoidal functor `Lf^*` and the adjunction `Lf^* ⊣ Rf_*`) is the
 projection map `Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` of Stacks 08IN
-(`BaseChange.projectionFormulaMap`, the body of AxiomMath's `smallEtaleProjectionFormulaMap`). -/
+(AxiomMath's `smallEtaleProjectionFormulaMap`). -/
 theorem projectionMapRight_hom (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom) (E : (Dqc Y).FullSubcategory)
     (K : (Dqc X).FullSubcategory) :
@@ -152,23 +157,23 @@ theorem projectionMapRight_hom (hfqc : IsQuasiCompact B S hS f.hom)
     letI := (symmetricDqc Y).toBraidedCategory
     letI := pullQcBraided f
     (projectionMapRight (pullQcPushQcAdj f hfqc hfqs) E K).hom =
-      projectionFormulaMap f E.obj K.obj := by
+      smallEtaleProjectionFormulaMap B S hS f E.obj K.obj := by
   let _ := monoidalDqc X
   let _ := monoidalDqc Y
   let _ := (symmetricDqc X).toBraidedCategory
   let _ := (symmetricDqc Y).toBraidedCategory
   let _ := pullQcBraided f
   refine (pullQcPushQcAdj_homEquiv_hom f hfqc hfqs _ _ _).trans ?_
-  unfold projectionFormulaMap
+  rw [BaseChange.smallEtaleProjectionFormulaMap_eq_homEquiv]
   congr 1
   refine Eq.trans (b := (smallEtaleDerivedPullbackTensorIso f).hom.app
-      ((push f).obj E.obj, K.obj) ≫ ((tensor Y).map
+      ((push f).obj E.obj, K.obj) ≫ ((AlgebraicSpace.tensor Y).map
         ((pullQcPushQcAdj f hfqc hfqs).counit.app E).hom).app ((pull f).obj K.obj))
     rfl ?_
   rw [pullQcPushQcAdj_counit_app_hom, Functor.uncurry_obj_map]
   refine congrArg (fun φ => (smallEtaleDerivedPullbackTensorIso f).hom.app
     ((push f).obj E.obj, K.obj) ≫ φ) ?_
-  exact ((congrArg (fun ψ => ((tensor Y).map ((pullPushAdj f).counit.app E.obj)).app
+  exact ((congrArg (fun ψ => ((AlgebraicSpace.tensor Y).map ((pullPushAdj f).counit.app E.obj)).app
     ((pull f).obj K.obj) ≫ ψ) (CategoryTheory.Functor.map_id _ _)).trans
       (Category.comp_id _)).symm
 
@@ -184,7 +189,7 @@ theorem isIso_projectionMapRight (hfqc : IsQuasiCompact B S hS f.hom)
     letI := (symmetricDqc Y).toBraidedCategory
     letI := pullQcBraided f
     IsIso (projectionMapRight (pullQcPushQcAdj f hfqc hfqs) E K) := by
-  have h := Spaces.BaseChange.isIso_projectionFormulaMap f hfqc hfqs E.obj E.property K.obj
+  have h := isIso_smallEtaleProjectionFormulaMap B S hS f hfqc hfqs E.obj E.property K.obj
     K.property
   rw [← projectionMapRight_hom f hfqc hfqs E K] at h
   exact @Functor.FullyFaithful.isIso_of_isIso_map _ _ _ _ _ (ObjectProperty.fullyFaithfulι (Dqc X))
@@ -248,9 +253,16 @@ theorem tensorComparisonQcNatTrans_app (hf : IsQcqsHom hZ f)
   rfl
 
 variable {hZ} in
-/-- The canonical morphism of Proposition 5.12 is natural in `G`: for `g : G ⟶ G'` in `D_qc(X)`,
-`𝐑𝓗om(E, f^×g) ⊗^L Lf^*B` followed by the canonical morphism at `G'` is the canonical morphism
-at `G` followed by `𝐑𝓗om(E, f^×(g ⊗^L B))` (`tensorComparison_naturality_left`). -/
+/-- **Proposition 5.12**
+(`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`), naturality in `G`:
+for `g : G ⟶ G'` in `D_qc(X)`, `𝐑𝓗om(E, f^×g) ⊗^L Lf^*B` followed by the canonical morphism at `G'`
+is the canonical morphism at `G` followed by `𝐑𝓗om(E, f^×(g ⊗^L B))`
+(`tensorComparison_naturality_left`).
+
+The source statement is quoted at `isIso_tensorComparisonQcNatTrans_of_isQuasiPerfect`. -/
+@[paper GL26
+  "prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor"
+  "(naturality in G)"]
 theorem tensorComparisonQc_naturality_left (hf : IsQcqsHom hZ f)
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E : (Dqc Y).FullSubcategory) {G₀ G₀' : (Dqc X).FullSubcategory} (g : G₀ ⟶ G₀')
@@ -322,4 +334,4 @@ def tensorComparisonQcIsoOfPerf (hf : IsQcqsHom hZ f) {Q : D B S hS Y ⥤ (Dqc Y
     (isIso_tensorComparisonQc_of_perf f hf adjY
         E G₀ K hK)
 
-end RelativeFM.Spaces.QuasiPerfectRest
+end FourierMukai.RelativelyQuasiPerfect

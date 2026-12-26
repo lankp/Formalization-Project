@@ -273,6 +273,24 @@ def homOfHomologySections (P J : CochainComplex (SheafOfModules.{u} (ringSheaf Y
     ((homologySectionsHomComplexIso Y hT φ P J n).hom w)) ≫
       (DerivedCategory.Q.commShiftIso n).hom.app J
 
+omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
+  [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive]
+  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (ringSheaf.{u, u, u} Y.O))
+      (ComplexShape.up ℤ)),
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor Y.O)
+      (ComplexShape.up ℤ)] in
+/-- For a K-injective complex $J$, every morphism $P \to J[n]$ of the derived category is defined
+by a unique class of cocycles of sections of $\mathcal{H}om^\bullet(P, J)$ over the terminal object.
+-/
+theorem homOfHomologySections_bijective
+    (P J : CochainComplex (SheafOfModules.{u} (ringSheaf Y.O)) ℤ) [J.IsKInjective]
+    (n : ℤ) : Function.Bijective (homOfHomologySections Y hT φ P J n) :=
+  (((DerivedCategory.Q.commShiftIso n).app J).homToEquiv.bijective.comp
+    (homotopyHomDerivedCategoryEquiv P (J⟦n⟧)).bijective).comp
+      ((homComplexHomologyAddEquiv P J n).bijective.comp
+        ((ConcreteCategory.isIso_iff_bijective
+          (homologySectionsHomComplexIso Y hT φ P J n).hom).1 inferInstance))
+
 /-- For representatives $P$ of $K$ and $J$ of $L$, with $J$ K-injective, the identification
 $H^n(R\Gamma(R\mathcal{H}om(K, L))) \cong \operatorname{Hom}(K, L[n])$ of [Stacks, Tag 0B6A] sends
 the class of a cocycle of sections of $\mathcal{H}om^\bullet(P, J)$ to the morphism which it

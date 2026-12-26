@@ -90,19 +90,20 @@ variable {R : Type u} {P : Type v} {A : Type w} [CommRing R] [CommRing P] [Algeb
 
 /-! ### The projection onto the coefficients -/
 
-/-- The projection of `P⟨X⟩` onto its coefficient ring `P`: the component of degree zero of an
-element, which is the image of a unique coefficient. -/
-noncomputable def coefficientProj : A →ₗ[R] P :=
-  (LinearEquiv.ofInjective ι.toLinearMap G.coefficient_injective).symm.toLinearMap ∘ₗ
-    (GradedAlgebra.proj 𝒜 0).codRestrict (LinearMap.range ι.toLinearMap) fun a ↦
-      (mem_grade_zero_iff_exists_coefficient G _).1 (SetLike.coe_mem (decompose 𝒜 a 0))
+/-- The projection of `P⟨X⟩` onto its coefficient ring `P`, a homomorphism of algebras: the
+component of degree zero of an element, which is the image of a unique coefficient. -/
+noncomputable def coefficientProj : A →ₐ[R] P :=
+  (AlgEquiv.ofInjective ι G.coefficient_injective).symm.toAlgHom.comp
+    (AlgHom.codRestrict
+      { GradedRing.projZeroRingHom 𝒜 with
+        commutes' := fun r ↦ decompose_of_mem_same 𝒜 (SetLike.algebraMap_mem_graded 𝒜 r) }
+      ι.range fun a ↦
+        (mem_grade_zero_iff_exists_coefficient G _).1 (SetLike.coe_mem (decompose 𝒜 a 0)))
 
 /-- The projection onto the coefficients of `a` is the coefficient whose image is the component
 of degree zero of `a`. -/
 theorem coefficient_coefficientProj (a : A) : ι (G.coefficientProj a) = (decompose 𝒜 a 0 : A) :=
-  congrArg Subtype.val
-    ((LinearEquiv.ofInjective ι.toLinearMap G.coefficient_injective).apply_symm_apply
-      ((GradedAlgebra.proj 𝒜 0).codRestrict (LinearMap.range ι.toLinearMap) _ a))
+  congrArg Subtype.val ((AlgEquiv.ofInjective ι G.coefficient_injective).apply_symm_apply _)
 
 /-- The projection onto the coefficients fixes the coefficients. -/
 @[simp]
@@ -128,26 +129,6 @@ theorem coefficientProj_of_mem_cohomologicalGrade {q : ℤ} (hq : q ≠ 0) {a : 
   · exact map_zero _
   · exact G.coefficientProj_of_mem (by lia) hm
 
-/-- The projection onto the coefficients is multiplicative. -/
-theorem coefficientProj_mul (x y : A) :
-    G.coefficientProj (x * y) = G.coefficientProj x * G.coefficientProj y :=
-  G.coefficient_injective <| by
-    rw [coefficient_coefficientProj, map_mul ι, coefficient_coefficientProj,
-      coefficient_coefficientProj]
-    exact map_mul (GradedRing.projZeroRingHom 𝒜) x y
-
-/-- The projection onto the coefficients sends one to one. -/
-@[simp]
-theorem coefficientProj_one : G.coefficientProj 1 = 1 := by
-  rw [← map_one ι, coefficientProj_coefficient]
-
-/-- The projection onto the coefficients of a power is the power of the projection. -/
-theorem coefficientProj_pow (x : A) (k : ℕ) :
-    G.coefficientProj (x ^ k) = G.coefficientProj x ^ k := by
-  induction k with
-  | zero => rw [pow_zero, pow_zero, coefficientProj_one]
-  | succ k ih => rw [pow_succ, pow_succ, coefficientProj_mul, ih]
-
 /-- The projection onto the coefficients kills the variables. -/
 @[simp]
 theorem coefficientProj_generator (j : G.Variable) : G.coefficientProj (G.generator j) = 0 :=
@@ -160,14 +141,14 @@ theorem coefficientProj_variablePower (j : G.Variable) {k : ℕ} (hk : k ≠ 0) 
   · rw [G.variablePower_of_even heven]
     exact G.coefficientProj_of_mem (Nat.mul_ne_zero hk (G.varDegree_pos j).ne')
       (G.dpow_generator_mem_grade heven k)
-  · rw [G.variablePower_of_odd hodd, coefficientProj_pow, coefficientProj_generator,
+  · rw [G.variablePower_of_odd hodd, map_pow, coefficientProj_generator,
       zero_pow hk]
 
 /-- The projection onto the coefficients kills a nonempty product of elements it kills. -/
 theorem coefficientProj_list_prod {l : List A} (hl : ∀ a ∈ l, G.coefficientProj a = 0)
     (hne : l ≠ []) : G.coefficientProj l.prod = 0 := by
   obtain ⟨a, t, rfl⟩ := List.exists_cons_of_ne_nil hne
-  rw [List.prod_cons, coefficientProj_mul, hl a List.mem_cons_self, zero_mul]
+  rw [List.prod_cons, map_mul, hl a List.mem_cons_self, zero_mul]
 
 /-! ### The coefficients of the variables -/
 
@@ -177,7 +158,7 @@ $A\langle X\rangle^\natural$ over $A^\natural$"): `G.variableCoeffs b j` is the 
 the normal monomial `x_j` in `b`.  It is the component of degree zero of the coefficient of
 `dx_j` in the universal Γ-derivation of `b`. -/
 noncomputable def variableCoeffs : A →ₗ[R] (G.Variable →₀ P) :=
-  Finsupp.mapRange.linearMap G.coefficientProj ∘ₗ G.universalGammaDerivation
+  Finsupp.mapRange.linearMap G.coefficientProj.toLinearMap ∘ₗ G.universalGammaDerivation
 
 /-- The coefficient of `x_j` in `b` is the projection onto the coefficients of the coefficient
 of `dx_j` in the universal Γ-derivation of `b`. -/
@@ -201,7 +182,7 @@ theorem variableCoeffs_one : G.variableCoeffs 1 = 0 := by
 theorem variableCoeffs_generator (j : G.Variable) :
     G.variableCoeffs (G.generator j) = Finsupp.single j 1 := by
   rw [variableCoeffs, LinearMap.comp_apply, universalGammaDerivation_generator,
-    Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_single, coefficientProj_one]
+    Finsupp.mapRange.linearMap_apply, Finsupp.mapRange_single, AlgHom.toLinearMap_apply, map_one]
 
 /-- The coefficients of the variables in a product of homogeneous elements. -/
 theorem variableCoeffs_mul_of_mem {i j : ℕ} {x y : A} (hx : x ∈ 𝒜 i) (hy : y ∈ 𝒜 j) :
@@ -210,7 +191,7 @@ theorem variableCoeffs_mul_of_mem {i j : ℕ} {x y : A} (hx : x ∈ 𝒜 i) (hy 
   ext k
   rw [variableCoeffs_apply, G.isGammaDerivation_universalGammaDerivation.map_mul hx hy,
     Finsupp.add_apply, Finsupp.smul_apply, Finsupp.smul_apply, Finsupp.smul_apply,
-    op_smul_eq_mul, op_smul_eq_mul, map_add, map_smul, coefficientProj_mul, coefficientProj_mul,
+    op_smul_eq_mul, op_smul_eq_mul, map_add, map_smul, map_mul, map_mul,
     Finsupp.add_apply, Finsupp.smul_apply, Finsupp.smul_apply, variableCoeffs_apply,
     variableCoeffs_apply, smul_eq_mul, smul_eq_mul]
   rcases Nat.eq_zero_or_pos i with rfl | hi
@@ -265,7 +246,7 @@ theorem variableCoeffs_dpow_generator (j : G.Variable) (hj : Even (G.varDegree j
   rw [variableCoeffs, LinearMap.comp_apply,
     G.isGammaDerivation_universalGammaDerivation.map_dpow_generator j hj (by lia),
     universalGammaDerivation_generator_smul, Finsupp.mapRange.linearMap_apply,
-    Finsupp.mapRange_single, G.coefficientProj_of_mem
+    Finsupp.mapRange_single, AlgHom.toLinearMap_apply, G.coefficientProj_of_mem
       (Nat.mul_ne_zero (by lia) (G.varDegree_pos j).ne') (G.dpow_generator_mem_grade hj (k - 1)),
     Finsupp.single_zero]
 
@@ -292,7 +273,7 @@ theorem variableCoeffs_variablePower (j : G.Variable) (k : ℕ) :
       exact G.variableCoeffs_dpow_generator j heven (by lia)
     · rw [G.variablePower_of_odd hodd, pow_succ]
       exact G.variableCoeffs_mul_of_coefficientProj_eq_zero
-        (by rw [coefficientProj_pow, coefficientProj_generator, zero_pow (by lia)])
+        (by rw [map_pow, coefficientProj_generator, zero_pow (by lia)])
         (G.coefficientProj_generator j)
 
 /-- The coefficients of the variables vanish on a product of at least two elements whose
@@ -439,7 +420,7 @@ theorem map_variablePower_mem (j : G.Variable) (k : ℕ) : F (G.variablePower j 
       exact hdpow j heven _ (by lia)
     · rw [G.variablePower_of_odd hodd, pow_succ]
       exact G.map_mul_mem_of_coefficientProj_eq_zero hmul
-        (by rw [coefficientProj_pow, coefficientProj_generator, zero_pow (by lia)])
+        (by rw [map_pow, coefficientProj_generator, zero_pow (by lia)])
         (G.coefficientProj_generator j)
 
 /-- A derivation modulo an ideal which sends the coefficients, the variables and the divided

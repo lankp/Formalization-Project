@@ -21,16 +21,16 @@ object, are `k`-linear.
 
 ## Main results
 
-* `RelativeFM.Spaces.linear_pull`, `RelativeFM.Spaces.linear_push`: `Lf^*` and `Rf_*` are
-  `k`-linear.
-* `RelativeFM.Spaces.linear_tensor_flip_obj`: `- ⊗^𝐋 K` is `k`-linear.
+* `FourierMukai.AlgebraicSpace.linear_pull`, `FourierMukai.AlgebraicSpace.linear_push`: `Lf^*` and
+  `Rf_*` are `k`-linear.
+* `FourierMukai.AlgebraicSpace.linear_tensor_flip_obj`: `- ⊗^𝐋 K` is `k`-linear.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -85,4 +85,4 @@ theorem linear_tensor_flip_obj (h : X ⟶ schemeSpace P) (K : D B S hS X) :
   Stacks.SheafOfModules.DerivedTensorProduct.linear_tensor_flip_obj _ (scalarsOver k p h)
     (smallEtaleDerivedTensorProduct B S hS X) K
 
-end RelativeFM.Spaces
+end FourierMukai.AlgebraicSpace

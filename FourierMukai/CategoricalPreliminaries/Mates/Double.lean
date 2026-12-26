@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import Mathlib.CategoryTheory.Bicategory.Adjunction.Adj
 import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
@@ -15,14 +16,13 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 (`sec:mates`):
 
 * **Definition 7.7** (`def:mates_double_cat`; Cheng–Gurski–Riehl, Definition 1.1): for a
-  2-category `𝒯`, the double categories `𝕃Adj_𝒯` and `ℝAdj_𝒯` (`RelativeFM.lAdj`,
-  `RelativeFM.rAdj`);
+  2-category `𝒯`, the double categories `𝕃Adj_𝒯` and `ℝAdj_𝒯`
+  (`FourierMukai.CategoricalPreliminaries.lAdj`, `FourierMukai.CategoricalPreliminaries.rAdj`);
 * **Lemma 7.8** (`lem:mates_double_cat_iso`; Kelly–Street, Proposition 2.2): the mate bijection
   of Lemma 7.2 (`lem:mates_bijection`) is an isomorphism of double categories
-  `𝕃Adj_𝒯 ≅ ℝAdj_𝒯` (`RelativeFM.lAdjIsoRAdj`, with the explicit descriptions
-  `lAdjIsoRAdj_hom_obj`, `lAdjIsoRAdj_hom_mapH`, `lAdjIsoRAdj_hom_mapV`, `lAdjIsoRAdj_hom_mapSq`).
-
-Nothing is assumed.
+  `𝕃Adj_𝒯 ≅ ℝAdj_𝒯` (`FourierMukai.CategoricalPreliminaries.lAdjIsoRAdj`, with the explicit
+  descriptions `lAdjIsoRAdj_hom_obj`, `lAdjIsoRAdj_hom_mapH`, `lAdjIsoRAdj_hom_mapV`,
+  `lAdjIsoRAdj_hom_mapSq`).
 
 ## Main definitions
 Mathlib (v4.35.0) has no double categories.  They are defined here:
@@ -40,8 +40,8 @@ Mathlib (v4.35.0) has no double categories.  They are defined here:
   is, two double functors whose two composites are the identity double functors.
 
 ## Implementation notes
-* A 2-category `𝒯` is a Mathlib bicategory `B` with `[Bicategory.Strict B]` (unitors and
-  associators are `eqToIso`s).  Composition is diagrammatic: the paper's `KF` is `F ≫ K`.
+* A 2-category `𝒯` is a Mathlib bicategory `B` with `[Bicategory.Strict B]` (unitors and associators
+  are `eqToIso`s).  Composition is diagrammatic: GL26's `KF` is `F ≫ K`.
 * A vertical morphism `𝒞 → 𝒟` of `𝕃Adj_𝒯` and of `ℝAdj_𝒯` is an adjunction `F ⊣ G` in `𝒯`
   with `F : 𝒞 ⟶ 𝒟`: Mathlib's `Bicategory.Adj.Hom 𝒞 𝒟` (the triple `l`, `r`, `adj : l ⊣ r`).
   Identities and composition are Mathlib's `Bicategory.Adjunction.id` and
@@ -49,11 +49,11 @@ Mathlib (v4.35.0) has no double categories.  They are defined here:
   in a 2-category is proved here (`AdjHom.comp_assoc`, `AdjHom.id_comp`, `AdjHom.comp_id`).
 * A square of `𝕃Adj_𝒯` with horizontal boundaries `H`, `K` and vertical boundaries `F ⊣ G`,
   `F' ⊣ G'` is a 2-morphism `α : F'H ⟶ KF` (in Lean `H ≫ F' ⟶ F ≫ K`); a square of `ℝAdj_𝒯` is a
-  2-morphism `β : HG ⟶ G'K` (in Lean `G ≫ H ⟶ K ≫ G'`), as in the paper.
+  2-morphism `β : HG ⟶ G'K` (in Lean `G ≫ H ⟶ K ≫ G'`), as in [GL26].
 * The composition laws are the pastings of Mathlib's `Bicategory.leftAdjointSquare` and
-  `Bicategory.rightAdjointSquare`.  Mathlib draws the adjunctions horizontally, so the paper's
-  *horizontal* composition (along `H`, `K`) is Mathlib's `vcomp` and the paper's *vertical*
-  composition (of adjunctions) is Mathlib's `hcomp`.
+  `Bicategory.rightAdjointSquare`.  Mathlib draws the adjunctions horizontally, so GL26's
+  *horizontal* composition (along `H`, `K`) is Mathlib's `vcomp` and GL26's *vertical* composition
+  (of adjunctions) is Mathlib's `hcomp`.
 * The isomorphism of Lemma 7.8 is the identity on objects, on horizontal and on vertical
   morphisms, and is the mate bijection `Bicategory.mateEquiv` (Lemma 7.2 (2),
   `lem:mates_bijection2`) on squares.  Its compatibility with the two compositions is Mathlib's
@@ -71,7 +71,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Bicategory
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 universe w₁ w₂ w₃ v₁ v₂ v₃ v₄ v₅ v₆ u₁ u₂ u₃ w v u
 
@@ -565,7 +565,7 @@ lemma mateEquiv_id_square {a b : B} (f : a ⟶ b) :
   bicategory
 
 /-- The double functor `𝕃Adj_𝒯 ⥤ ℝAdj_𝒯` of Lemma 7.8: the identity on objects, horizontal and
-vertical morphisms, and `α ↦ ᾱ` (the right mate, `Bicategory.mateEquiv`) on squares. -/
+vertical morphisms, and `α` goes to its right mate (`Bicategory.mateEquiv`) on squares. -/
 def mateDoubleFunctor : DoubleFunctor (lAdj B) (rAdj B) where
   obj a := a
   mapH f := f
@@ -583,7 +583,7 @@ def mateDoubleFunctor : DoubleFunctor (lAdj B) (rAdj B) where
     heq_of_eq (mateEquiv_hcomp x.adj y.adj x'.adj y'.adj α β)
 
 /-- The double functor `ℝAdj_𝒯 ⥤ 𝕃Adj_𝒯` of Lemma 7.8: the identity on objects, horizontal and
-vertical morphisms, and `β ↦ β̄` (the left mate, the inverse of `Bicategory.mateEquiv`) on
+vertical morphisms, and `β` goes to its left mate (the inverse of `Bicategory.mateEquiv`) on
 squares. -/
 def mateInvDoubleFunctor : DoubleFunctor (rAdj B) (lAdj B) where
   obj a := a
@@ -646,14 +646,14 @@ variable {B}
     (lAdjIsoRAdj B).hom.mapV x = x := rfl
 
 /-- The isomorphism of Lemma 7.8 is the mate bijection on squares: a 2-morphism
-`α : F'H ⟶ KF` is sent to its right mate `ᾱ : HG ⟶ G'K` (Lemma 7.2 (2), `lem:mates_bijection2`,
+`α : F'H ⟶ KF` is sent to its right mate `HG ⟶ G'K` (Lemma 7.2 (2), `lem:mates_bijection2`,
 Mathlib's `Bicategory.mateEquiv`). -/
 lemma lAdjIsoRAdj_hom_mapSq {a b a' b' : B} {f : a ⟶ b} {x : Adj.Hom a a'} {y : Adj.Hom b b'}
     {f' : a' ⟶ b'} (α : f ≫ y.l ⟶ x.l ≫ f') :
     (lAdjIsoRAdj B).hom.mapSq (D := lAdj B) (E := rAdj B) α = mateEquiv x.adj y.adj α := rfl
 
 /-- The inverse of the isomorphism of Lemma 7.8 sends a 2-morphism `β : HG ⟶ G'K` to its left
-mate `β̄ : F'H ⟶ KF`. -/
+mate `F'H ⟶ KF`. -/
 lemma lAdjIsoRAdj_inv_mapSq {a b a' b' : B} {f : a ⟶ b} {x : Adj.Hom a a'} {y : Adj.Hom b b'}
     {f' : a' ⟶ b'} (β : x.r ≫ f ⟶ f' ≫ y.r) :
     (lAdjIsoRAdj B).inv.mapSq (D := rAdj B) (E := lAdj B) β = (mateEquiv x.adj y.adj).symm β := rfl
@@ -695,4 +695,4 @@ example {B : Type u} [Bicategory.{w, v} B] [Bicategory.Strict B] (a : B) :
     (lAdj B).Sq (𝟙 a) (AdjHom.id a) (AdjHom.id a) (𝟙 a) :=
   (lAdj B).sqHId (AdjHom.id a)
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

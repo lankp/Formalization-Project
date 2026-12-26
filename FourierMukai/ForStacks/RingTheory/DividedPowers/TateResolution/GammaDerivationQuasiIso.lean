@@ -97,7 +97,7 @@ theorem exists_isGammaDerivation_comp_eq (β : U ⟶ V) (hβ : Function.Surjecti
     {ϑ' : A →ₗ[R] V.M} (h' : G.IsGammaDerivation V.grading (-n) ϑ') :
     ∃ ϑ : A →ₗ[R] U.M, G.IsGammaDerivation U.grading (-n) ϑ ∧ β.toFun ∘ₗ ϑ = ϑ' := by
   obtain ⟨f', hf'⟩ := (G.bijective_comp_universalGammaDerivation d V n).2 ⟨ϑ', h'⟩
-  obtain ⟨f, hf⟩ := (G.isSemiFree_gammaDifferentials d).exists_homogeneousMap_comp_eq β hβ f'
+  obtain ⟨f, hf⟩ := IsSemiFree.exists_homogeneousMap_comp_eq β hβ f'
   refine ⟨_, (G.compUniversalGammaDerivation d U n f).2, ?_⟩
   rw [← G.compUniversalGammaDerivation_compHomogeneousMap d β f,
     show β.compHomogeneousMap f = f' from Subtype.ext hf, hf']
@@ -131,7 +131,7 @@ theorem exists_isGammaDerivation_comp_sub_eq_differential (β : U ⟶ V)
     G.exists_compUniversalGammaDerivation_eq_of_gammaDerivationDifferential_eq_zero d h' hc
   obtain ⟨f, hf, g, hg⟩ :=
     IsSemiFree.exists_homogeneousMap_comp_sub_eq_differential.{u, w, w}
-      (fun k hk ↦ cohomologicalGrade_of_pos 𝒜 hk) (G.isSemiFree_gammaDifferentials d) β hβq hf'c
+      (fun k hk ↦ cohomologicalGrade_of_pos 𝒜 hk) β hβq hf'c
   refine ⟨_, (G.compUniversalGammaDerivation d U n f).2, ?_,
     _, (G.compUniversalGammaDerivation d V (n - 1) g).2, ?_⟩
   · rw [G.gammaDerivationDifferential_compUniversalGammaDerivation d U f, hf]
@@ -174,7 +174,7 @@ theorem exists_isGammaDerivation_eq_differential (β : U ⟶ V)
         rw [← G.gammaDerivationDifferential_compUniversalGammaDerivation d V g', hg', ← hb,
           compUniversalGammaDerivation_val, LinearMap.comp_assoc])
   obtain ⟨g, hgU⟩ := IsSemiFree.exists_homogeneousMapDifferential_eq.{u, w, w}
-    (fun k hk ↦ cohomologicalGrade_of_pos 𝒜 hk) (G.isSemiFree_gammaDifferentials d) β hβq hfc hg
+    (fun k hk ↦ cohomologicalGrade_of_pos 𝒜 hk) β hβq hfc hg
   refine ⟨_, (G.compUniversalGammaDerivation d U (n - 1) g).2, ?_⟩
   rw [G.gammaDerivationDifferential_compUniversalGammaDerivation d U g, hgU]
   exact G.compUniversalGammaDerivation_val d U _

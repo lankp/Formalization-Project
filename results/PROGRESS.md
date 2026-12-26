@@ -8,12 +8,12 @@ Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result 
 
 | manuscript | P | C | H | T | D | N | — | total |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| GL26 | 155 | 0 | 0 | 0 | 21 | 6 | 9 | 191 |
+| GL26 | 160 | 0 | 0 | 0 | 20 | 6 | 4 | 190 |
 | LP26 | 20 | 0 | 0 | 0 | 5 | 0 | 0 | 25 |
-| GL26b | 7 | 0 | 0 | 0 | 0 | 1 | 15 | 23 |
-| GVLMRP25 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| Lan26g | 3 | 0 | 0 | 0 | 0 | 1 | 49 | 53 |
-| Lan26k | 14 | 0 | 0 | 0 | 6 | 2 | 19 | 41 |
+| GL26b | 21 | 0 | 0 | 0 | 1 | 1 | 0 | 23 |
+| GVLMRP25 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 2 |
+| Lan26g | 47 | 0 | 0 | 0 | 5 | 1 | 0 | 53 |
+| Lan26k | 33 | 0 | 0 | 0 | 6 | 2 | 0 | 41 |
 | Lan26l | 17 | 0 | 0 | 0 | 0 | 1 | 0 | 18 |
 
 | code | meaning |
@@ -28,34 +28,32 @@ Status codes as defined in [`COVERAGE.md`](COVERAGE.md).  **P** counts a result 
 
 ## Pinned headline declarations
 
-24 declarations are pinned in [`statement-baseline.txt`](statement-baseline.txt) and [`statement-baseline-spaces.txt`](statement-baseline-spaces.txt) (`FourierMukaiSpaces`) and re-checked by `scripts/check_statements.sh` (`--spaces` for the second); 24 of them depend only on `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`, no other axiom).
+22 declarations are pinned in [`statement-baseline.txt`](statement-baseline.txt) and [`statement-baseline-spaces.txt`](statement-baseline-spaces.txt) (`FourierMukaiSpaces`) and re-checked by `scripts/check_statements.sh` (`--spaces` for the second); 22 of them depend only on `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`, no other axiom).
 
 | declaration | axioms |
 |---|---|
-| `RelativeFM.SphericalTwist.isEquivalence_twist` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Triang.instBicategory` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Triang.isAdjunctionInTriang_iff` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Bicategorical.unitsComparisonIso_spec` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Triang.twist_and_unitsComparisonIso_spec` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Bicategorical.mateEquiv_eq_tfae` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Bicategorical.adjunction_isEquivalence_tfae` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Triang.adjunction_isEquivalence_tfae` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.existsUnique_unitTransnatural` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Spaces.Stacks.satisfiesPaperWA_iff_hom_shift_eq_zero_of_recollement` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Spaces.Stacks.isPaperGenerator_iff_localizingClosure_eq_top_of_isCompactAb` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Spaces.Stacks.isEquivalence_iff_compactRestriction_isEquivalence_of_isPaperGenerator` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Spaces.Stacks.isClassicalGeneratorOnCompacts_of_isPaperGenerator` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Spaces.Stacks.isCompactObject_iff_isCompactAb` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Spaces.Stacks.isWeakTriangulatedGenerator_singleton_iff` | propext, Classical.choice, Quot.sound |
-| `RelativeWeakApprox.Affine.satisfiesPaperWA_principalSupported` | propext, Classical.choice, Quot.sound |
-| `RelativeWeakApprox.Affine.satisfiesPaperWA_idealSupported` | propext, Classical.choice, Quot.sound |
-| `RelativeWeakApprox.Affine.satisfiesPaperWA_of_fg` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Spaces.Smooth.isSmoothHom_of_forall_representative` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd_of_forall_exists_represents` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Spaces.Smooth.isSmoothHom_tfae` | propext, Classical.choice, Quot.sound |
-| `RelativeFM.Spaces.Smooth.isSmoothHom_iff_forall_isRegularSpace_pullback` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.Examples.SphericalTwist.isEquivalence_twist` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.CategoricalPreliminaries.Triang.instBicategory` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.CategoricalPreliminaries.Triang.isAdjunctionInTriang_iff` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparisonIso_spec` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.CategoricalPreliminaries.Triang.twist_and_unitsComparisonIso_spec` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_eq_tfae` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.CategoricalPreliminaries.Bicategorical.adjunction_isEquivalence_tfae` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.CategoricalPreliminaries.Triang.adjunction_isEquivalence_tfae` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.CategoricalPreliminaries.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.CategoricalPreliminaries.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.CategoricalPreliminaries.existsUnique_unitTransnatural` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.WeakApproximability.isWeaklyApproximable_iff_hom_shift_eq_zero_of_recollement` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.CategoricalPreliminaries.isZeroDetecting_iff_localizingClosure_eq_top_of_isCompactAb` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.Equivalence.isEquivalence_iff_isEquivalenceOn_compactObjectProperty` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.CategoricalPreliminaries.isClassicalGeneratorOnCompacts_of_isZeroDetecting` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.CategoricalPreliminaries.isCompactObject_iff_isCompactAb` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.CategoricalPreliminaries.isWeakTriangulatedGenerator_singleton_iff` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.WeakApproximability.Affine.exists_weakApproximationData_of_fg` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.AlgebraicSpace.isSmoothHom_of_forall_representative` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.AlgebraicSpace.isSmoothHom_pullback_snd_of_forall_exists_represents` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.AlgebraicSpace.isSmoothHom_tfae` | propext, Classical.choice, Quot.sound |
+| `FourierMukai.AlgebraicSpace.isSmoothHom_iff_forall_isRegularSpace_pullback` | propext, Classical.choice, Quot.sound |
 
 ## Distance to the standard
 
@@ -63,20 +61,14 @@ What separates the code from `AGENTS.md`, counted from the Lean sources of `Four
 
 | measure | count |
 |---|---:|
-| modules `…Inputs.lean` and `…Discharge.lean` | 28 |
-| definitions `…Input`, `…Inputs` and `…Statement` | 4 |
-| declarations `…_unconditional` | 84 |
-| `erw` | 26 |
-| `abbrev` | 335 |
-| `scripts/gates-baseline.txt`: `allowUnsafeReducibility` (files, findings) | 7, 11 |
-| `scripts/gates-baseline.txt`: `backward-option` (files, findings) | 1, 2 |
-| `scripts/gates-baseline.txt`: `header` (files, findings) | 383, 383 |
-| `scripts/gates-baseline.txt`: `maxHeartbeats` (files, findings) | 10, 20 |
-| `scripts/gates-baseline.txt`: `module-docstring` (files, findings) | 2, 2 |
-| `scripts/gates-baseline.txt`: `warning:linter.unusedVariables` (files, findings) | 2, 2 |
-| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 281, 614 |
-| `scripts/nolints.json`: findings of `runLinter` | 45 |
-| `scripts/nolints-style.txt`: exceptions of `lint-style` | 37 |
+| modules `…Inputs.lean` and `…Discharge.lean` | 0 |
+| definitions `…Input`, `…Inputs` and `…Statement` | 0 |
+| declarations `…_unconditional` | 0 |
+| `erw` | 2 |
+| `abbrev` | 443 |
+| `scripts/gates-baseline.txt`: `warning:module-system-import` (files, findings) | 420, 973 |
+| `scripts/nolints.json`: findings of `runLinter` | 0 |
+| `scripts/nolints-style.txt`: exceptions of `lint-style` | 0 |
 
 ## Verification
 
@@ -84,4 +76,4 @@ The end-to-end verification of the whole tree is reported in [`VERIFICATION_RUN.
 
 ## Size and `sorry`s
 
-1000 Lean modules, 201,696 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).
+1469 Lean modules, 270,448 lines in `FourierMukai/`.  Files containing `sorry`: none (the project keeps none).

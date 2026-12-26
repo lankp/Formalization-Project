@@ -27,21 +27,23 @@ power torsion ([Nee24, Section 7]).
 
 ## Main definitions
 
-* `RelativeWeakApprox.Affine.supportedKoszul`: `K(f₁, …, f_r)` as an object of
+* `FourierMukai.WeakApproximability.Affine.supportedKoszul`: `K(f₁, …, f_r)` as an object of
   `D_{V(f₁, …, f_r)}(A)`.
 
 ## Main results
 
-* `RelativeWeakApprox.Affine.isCompactAb_supportedKoszul`: `K(f₁, …, f_r)` is compact.
-* `RelativeWeakApprox.Affine.isPaperGenerator_supportedKoszul`: it detects zero through its shifts.
-* `RelativeWeakApprox.Affine.exists_derivedKoszul_pow_factorization`: a map from `A[0]` to an object
-  supported on `V(f₁, …, f_r)` factors through the Koszul object of a power of the sequence.
-* `RelativeWeakApprox.Affine.exists_factorization_sigmaDesc`: a map from a free module factors
-  through a coproduct when its composites with the basis maps factor through the summands.
-* `RelativeWeakApprox.Affine.exists_h0_epi_supportedKoszul`: the `H⁰`-epimorphism from a coproduct
-  of Koszul objects.
-* `RelativeWeakApprox.Affine.exists_paperWeakApproximationData_supportedKoszul`: weak approximation
-  data with the generator `K(f₁, …, f_r)` and the standard `t`-structure.
+* `FourierMukai.WeakApproximability.Affine.isCompactAb_supportedKoszul`: `K(f₁, …, f_r)` is compact.
+* `FourierMukai.WeakApproximability.Affine.isZeroDetecting_supportedKoszul`: it detects zero through
+  its shifts.
+* `FourierMukai.WeakApproximability.Affine.exists_derivedKoszul_pow_factorization`: a map from
+  `A[0]` to an object supported on `V(f₁, …, f_r)` factors through the Koszul object of a power of
+  the sequence.
+* `FourierMukai.WeakApproximability.Affine.exists_factorization_sigmaDesc`: a map from a free module
+  factors through a coproduct when its composites with the basis maps factor through the summands.
+* `FourierMukai.WeakApproximability.Affine.exists_h0_epi_supportedKoszul`: the `H⁰`-epimorphism from
+  a coproduct of Koszul objects.
+* `FourierMukai.WeakApproximability.Affine.exists_weakApproximationData_supportedKoszul`: weak
+  approximation data with the generator `K(f₁, …, f_r)` and the standard `t`-structure.
 
 ## References
 
@@ -53,7 +55,7 @@ power torsion ([Nee24, Section 7]).
 
 @[expose] public section
 
-namespace RelativeWeakApprox.Affine
+namespace FourierMukai.WeakApproximability.Affine
 
 open CategoryTheory Limits Pretriangulated Triangulated
 open Dualizing (derivedPowerTorsionProperty PowerTorsionDerivedCategory)
@@ -76,7 +78,7 @@ def supportedKoszul : PowerTorsionDerivedCategory.{u, u} A _ (Ideal.fg_span_rang
   ⟨derivedKoszul f, isIPowerTorsion_homology_derivedKoszul f⟩
 
 /-- `K(f₁, …, f_r)` is compact in `D_{V(f₁, …, f_r)}(A)`. -/
-theorem isCompactAb_supportedKoszul : IsCompactAb (supportedKoszul f) :=
+theorem isCompactAb_supportedKoszul : IsCompactAb.{u + 1} (supportedKoszul f) :=
   isCompactAb_of_fullyFaithful (derivedPowerTorsionProperty A _ (Ideal.fg_span_range f)).ι _
     (isCompactAb_of_isPerfect (StacksDraft.Perfect.isPerfect_extend_koszul f))
     fun J ↦ preservesColimitsOfShape_ι_derivedPowerTorsionProperty A _ _ (Discrete J)
@@ -121,7 +123,7 @@ lemma exists_derivedKoszul_pow_factorization {F : DerivedCategory (ModuleCat.{u}
 `Stacks.Koszul.Truncation.isZero_of_forall_hom_derivedKoszul_eq_zero`, stated at its locally small
 model of `D(A)` and carried to Mathlib's standard model along `StacksDraft.DerivedModel.modelEquiv`;
 [Stacks, Tag 09IR]). -/
-theorem isPaperGenerator_supportedKoszul : IsPaperGenerator (supportedKoszul f) := by
+theorem isZeroDetecting_supportedKoszul : IsZeroDetecting (supportedKoszul f) := by
   intro F hF
   let P := derivedPowerTorsionProperty A _ (Ideal.fg_span_range f)
   suffices IsZero F.obj by
@@ -171,7 +173,7 @@ factor through Koszul objects. -/
 theorem exists_h0_epi_supportedKoszul
     (F : PowerTorsionDerivedCategory.{u, u} A _ (Ideal.fg_span_range f)) :
     ∃ (E : PowerTorsionDerivedCategory.{u, u} A _ (Ideal.fg_span_range f)) (α : E ⟶ F),
-      Coprod (shiftInterval (supportedKoszul f) 0 0) E ∧
+      Coprod.{u + 1} (shiftInterval (supportedKoszul f) 0 0) E ∧
         Epi ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map
           ((derivedPowerTorsionProperty A _ (Ideal.fg_span_range f)).ι.map α)) := by
   let P := derivedPowerTorsionProperty A _ (Ideal.fg_span_range f)
@@ -193,7 +195,7 @@ theorem exists_h0_epi_supportedKoszul
   have hQ : Q ≤ P := by
     rintro Y ⟨k, _, _, ⟨i⟩⟩
     exact P.prop_of_iso i.symm (P.le_shift (-k) _ (supportedKoszul f).property)
-  have hK : Coprod Q (∐ K) :=
+  have hK : Coprod.{u + 1} Q (∐ K) :=
     .of_colimitPresentation ((ColimitPresentation.colimit (Discrete.functor K)).reindex
       (Discrete.equivalence (equivShrink.{u + 1} _)).inverse) fun _ ↦
         derivedKoszul_pow_mem _ (.of_mem _ (shiftInterval_self _ le_rfl le_rfl)) _
@@ -207,8 +209,8 @@ theorem exists_h0_epi_supportedKoszul
 
 /-- **Weak approximation data on `D_{V(f₁, …, f_r)}(A)`** ([LP26, Corollary 1.2], affine base case;
 [Nee24, Lemma 7.6]) with the generator `K(f₁, …, f_r)` and the standard `t`-structure. -/
-theorem exists_paperWeakApproximationData_supportedKoszul :
-    ∃ W : PaperM2.PaperWeakApproximationData
+theorem exists_weakApproximationData_supportedKoszul :
+    ∃ W : WeakApproximationData.{u + 1}
         (PowerTorsionDerivedCategory.{u, u} A _ (Ideal.fg_span_range f)),
       W.G = supportedKoszul f ∧
         W.t = powerTorsionStandardTStructure A _ (Ideal.fg_span_range f) := by
@@ -220,7 +222,7 @@ theorem exists_paperWeakApproximationData_supportedKoszul :
     A := n
     isWeakApproximationData.A_pos := hn
     isWeakApproximationData.G_compact := isCompactAb_supportedKoszul f
-    isWeakApproximationData.G_paperGenerates := isPaperGenerator_supportedKoszul f
+    isWeakApproximationData.G_isZeroDetecting := isZeroDetecting_supportedKoszul f
     isWeakApproximationData.G_mem_le := hle
     isWeakApproximationData.hom_vanishing hY g := hhom _ hY g
     isWeakApproximationData.exists_triangle F hF := by
@@ -236,4 +238,4 @@ theorem exists_paperWeakApproximationData_supportedKoszul :
 
 end
 
-end RelativeWeakApprox.Affine
+end FourierMukai.WeakApproximability.Affine

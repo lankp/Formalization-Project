@@ -1,0 +1,64 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.Duality.Gorenstein
+
+/-!
+# Gorenstein morphisms: the identity
+
+The identity of the space of an affine, locally Noetherian scheme satisfies the hypotheses of
+[GL26, Lemma 4.3] and is Gorenstein.
+-/
+
+universe u
+
+namespace FourierMukai.Examples
+
+open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
+open AlgebraicGeometry.Space hiding yonedaSpace
+open FourierMukai.Duality
+open FourierMukai.AlgebraicSpace
+open FourierMukai.IntegralTransform
+open Stacks.Duality (ftsHomToBase)
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+  SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+/-- **Non-vacuity of Lemma 4.3** (`lem:Gorenstein_morphism_iff_invertible`): over an affine locally
+Noetherian base `S`, the identity of the space of `S` is a proper flat morphism of Noetherian
+algebraic spaces with a Nagata compactification; `𝟙^!𝒪_S ≅ 𝒪_S` is invertible, and so the identity
+is Gorenstein. -/
+theorem isGorenstein_iff_isInvertible_upperShriek_structureQcObj_nonVacuity (B : BigFppfSite.{u})
+    (S : Scheme.{u}) (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
+    [IsLocallyNoetherian S] :
+    ∃ (hN : IsNoetherian B S hS hZ (AlgebraicSpace.baseSpace B S hS).1)
+      (c : Compactification (𝟙 (AlgebraicSpace.baseSpace B S hS))),
+      IsProper B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
+        _).hom ∧
+        IsFlat B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
+          _).hom ∧
+        @IsInvertible _ _ (Mates.monoidalD (AlgebraicSpace.baseSpace B S hS))
+          ((upperShriek c hN.1 hN.2.1).obj (structureQcObj (AlgebraicSpace.baseSpace B S hS))).obj ∧
+        Space.IsGorenstein B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B
+          S hS ⟶ _).hom := by
+  have hN := AlgebraicSpace.isNoetherianSpace_baseSpace B S hS hZ
+  let c := Compactification.ofProper (𝟙 (AlgebraicSpace.baseSpace B S hS))
+    (AlgebraicSpace.isProperHom_id _)
+  have hfl : IsFlat B S hS (𝟙 (AlgebraicSpace.baseSpace B S hS) : AlgebraicSpace.baseSpace B S hS ⟶
+    _).hom :=
+    isFlat_id B S hS (AlgebraicSpace.baseSpace B S hS).2
+  obtain ⟨e⟩ := nonempty_upperShriek_iso_id rfl c hN
+  let _ := Mates.monoidalD (AlgebraicSpace.baseSpace B S hS)
+  have hinv := isInvertible_of_iso ((ObjectProperty.ι _).mapIso (e.app (structureQcObj _))).symm
+    (isInvertible_structureObj (AlgebraicSpace.baseSpace B S hS))
+  exact ⟨hN, c, AlgebraicSpace.isProperHom_id _, hfl, hinv,
+    (isGorenstein_iff_isInvertible_upperShriek_structureQcObj hN (AlgebraicSpace.isProperHom_id _)
+      hfl
+      c).2 hinv⟩
+
+end FourierMukai.Examples

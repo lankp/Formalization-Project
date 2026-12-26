@@ -21,15 +21,17 @@
 #                 also scripts/lint_tiers.sh on the tiers built, and scripts/lint_style.sh on
 #                 every Lean file (scripts/nolints-style.txt)
 #   2  names      scripts/check_names.py and its --self-test: every name of the library written in
-#                 full is declared in the file or in a module it imports (read off the text)
+#                 full is declared in the file or in a module it imports (read off the text), and
+#                 every declaration named in results/COVERAGE.md and results/TAGS.md exists
 #   3  axioms     every flattened `#print axioms` of FourierMukaiTest/Audit.lean,
 #                 FourierMukaiTest/AuditSpaces.lean and of the statement checks (the
 #                 FourierMukaiFull pins with --full) is within
 #                 {propext, Classical.choice, Quot.sound}; no sorryAx
 #   3  sources    no `sorry`, `admit`, `axiom`, `native_decide`, `unsafe`, or override of
 #                 autoImplicit, relaxedAutoImplicit, maxSynthPendingDepth, outside comments and
-#                 strings (scripts/verify_sources.py scan)
-#   4  statements scripts/check_statements.sh (default, --spaces; --full with --full)
+#                 strings (scripts/verify_sources.py scan and its --self-test)
+#   4  statements scripts/check_statements.sh (default, --spaces; --full with --full) and its
+#                 --self-test
 #   4  comparator `lake build Preprints FourierMukaiComparator`, then Lake's comparator on every
 #                 file of comparator/ (`lake comparator --config comparator/<KEY>.json`): each
 #                 statement of Preprints/<KEY>.lean is proved by the library, with the three
@@ -42,12 +44,20 @@
 #                 lakefile.toml has the libraries of each tier present; comparator/ names the
 #                 theorems of Preprints/, tier by tier; every numbered result is stated in one
 #                 tier or in Preprints/<KEY>.todo
-#   5  tags       scripts/tags.py on the built libraries: no unknown key, bad label, duplicate or
-#                 unlabelled result; with --full also 0 untagged (every numbered result of the
-#                 sources' tables has its declaration with the statement as printed)
-#   5  inputs     with --full: every `…Input`/`…Statement : Prop` of the AxiomMath tiers is
+#   4  pages      scripts/check_main_theorems.py and its --self-test: the pages of
+#                 results/main-theorems/ quote the printed statements of the introductions and the
+#                 Lean statements of Preprints/ as they stand
+#   4  quotes     scripts/check_quotes.py and its --self-test: every paragraph `Source statement: …`
+#                 of FourierMukai/, FourierMukaiExamples/ and Preprints/ that quotes a source whose
+#                 TeX is in manuscripts/ has the printed text
+#   5  tags       scripts/tags.py on the built libraries, and its --self-test: no unknown key, bad
+#                 label, duplicate or unlabelled result; with --full also 0 untagged (every
+#                 numbered result of the sources' tables has its declaration with the statement as
+#                 printed)
+#   5  inputs     with --full: every `…Input`/`…Statement : Prop` of the three tiers is
 #                 proved or listed as open (scripts/verify_sources.py inputs)
-#   5  docs       scripts/check_docs.py (links, paths, TODO.md and PROGRESS.md up to date)
+#   5  docs       scripts/check_docs.py (links, paths, TODO.md and PROGRESS.md up to date) and its
+#                 --self-test
 #
 # Logs go to $LOGDIR (default: a fresh temporary directory).  With --full the summary is also
 # written to results/VERIFICATION_RUN.md.  Exit status: 0 if every step passes, 1 otherwise,
@@ -93,7 +103,7 @@ if [ $CLEAN = 1 ]; then
   rm -rf .lake/build
   lake exe cache get > "$LOGDIR/cache.log" 2>&1
 fi
-BUILDS=("default:" "Spaces:FourierMukaiSpaces" "Full:FourierMukaiFull")
+BUILDS=("default:" "Spaces:FourierMukaiSpaces" "Full:FourierMukaiFull FourierMukaiExamples")
 S=PASS; N=""; LOGS=()
 # The `.setup.json` files of built modules are large (20 GB for the three tiers) and not needed
 # once the module is built: delete them while a build runs, as scripts/axiommath/build.sh does.
@@ -117,6 +127,7 @@ row 1 build $S "$N"
 
 # 4 (before 3, whose axiom check reads its outputs). Statement checks.
 S=PASS; N=""; MODES=("" --spaces --full)
+scripts/check_statements.sh --self-test > "$LOGDIR/statements-self-test.txt" 2>&1 || { S=FAIL; N="self-test: FAIL"; }
 for m in "${MODES[@]}"; do
   [ "$m" = --spaces ] && [ $CI = 1 ] && continue
   [ "$m" = --full ] && [ $FULL = 0 ] && continue
@@ -128,12 +139,12 @@ done
 ROW4=("$S" "$N")
 
 # 3. Axioms of the audits and of the statement checks.
-AUDITS=(FourierMukaiTest/Audit.lean); [ $CI = 0 ] && AUDITS+=(FourierMukaiTest/AuditSpaces.lean); [ $FULL = 1 ] && AUDITS+=(FourierMukaiTest/AuditFull.lean FourierMukaiTest/AuditFullLocalAlgebra.lean)
+AUDITS=(FourierMukaiTest/Audit.lean); [ $CI = 0 ] && AUDITS+=(FourierMukaiTest/AuditSpaces.lean); [ $FULL = 1 ] && AUDITS+=(FourierMukaiTest/AuditFull.lean FourierMukaiTest/AuditFullCoherent.lean FourierMukaiTest/AuditFullCompleteIntersection.lean FourierMukaiTest/AuditFullCounterexamples.lean FourierMukaiTest/AuditFullDerivedEquivalence.lean FourierMukaiTest/AuditFullDuality.lean FourierMukaiTest/AuditFullExamples.lean FourierMukaiTest/AuditFullInvariants.lean FourierMukaiTest/AuditFullLocalAlgebra.lean FourierMukaiTest/AuditFullSingularity.lean FourierMukaiTest/AuditExamples.lean)
 S=PASS; N=""; TOTAL=0
 for f in "${AUDITS[@]}"; do
   out="$LOGDIR/audit-$(basename "$f" .lean).out"; LOGS+=("$out")
   # An audit may import AxiomMath modules that no root file imports: build them first.
-  deps=$(sed -n 's/^import \(Stacks[A-Za-z0-9_.]*\)$/\1/p' "$f")
+  deps=$(sed -nE 's/^(public )?(meta )?import (all )?(Stacks[A-Za-z0-9_.]*)$/\4/p' "$f")
   if [ -n "$deps" ]; then
     lake build $deps > "$LOGDIR/audit-imports-$(basename "$f" .lean).log" 2>&1 || S=FAIL
   fi
@@ -154,7 +165,9 @@ E=0; for l in "${LOGS[@]}" "$LOGDIR"/statement-check-*.out; do
 done
 row 2 errors "$([ $E -eq 0 ] && echo PASS || echo FAIL)" "$E error line(s) in ${#LOGS[@]} log(s)"
 GLOGS=(); for l in "$LOGDIR"/build-*.log; do GLOGS+=(--log "$l"); done
-python3 -I -B scripts/check_gates.py "${GLOGS[@]}" > "$LOGDIR/gates.txt" 2>&1 && S=PASS || S=FAIL
+S=PASS
+python3 -I -B scripts/check_gates.py --self-test > "$LOGDIR/gates-self-test.txt" 2>&1 || S=FAIL
+python3 -I -B scripts/check_gates.py "${GLOGS[@]}" > "$LOGDIR/gates.txt" 2>&1 || S=FAIL
 N="$(tail -1 "$LOGDIR/gates.txt")"
 lake exe runLinter > "$LOGDIR/runLinter.txt" 2>&1 && r=pass || { S=FAIL; r=FAIL; }
 N="$N; runLinter: $r"
@@ -169,8 +182,11 @@ python3 -I -B scripts/check_names.py --self-test > "$LOGDIR/names.txt" 2>&1 || S
 python3 -I -B scripts/check_names.py >> "$LOGDIR/names.txt" 2>&1 || S=FAIL
 row 2 names $S "$(head -1 "$LOGDIR/names.txt"); $(tail -1 "$LOGDIR/names.txt")"
 row 3 axioms "${ROW3[0]}" "${ROW3[1]}"
-python3 -I -B scripts/verify_sources.py scan > "$LOGDIR/sources-scan.txt" 2>&1 && S=PASS || S=FAIL
-row 3 sources $S "$(tail -1 "$LOGDIR/sources-scan.txt")"
+S=PASS
+python3 -I -B scripts/verify_sources.py --self-test > "$LOGDIR/sources-scan.txt" 2>&1 || S=FAIL
+SELF=$(tail -1 "$LOGDIR/sources-scan.txt")
+python3 -I -B scripts/verify_sources.py scan >> "$LOGDIR/sources-scan.txt" 2>&1 || S=FAIL
+row 3 sources $S "$SELF; $(tail -1 "$LOGDIR/sources-scan.txt")"
 row 4 statements "${ROW4[0]}" "${ROW4[1]}"
 S=PASS; N=""
 lake build Preprints FourierMukaiComparator > "$LOGDIR/comparator-build.log" 2>&1 || S=FAIL
@@ -207,6 +223,17 @@ python3 -I -B scripts/check_preprints.py --self-test > "$LOGDIR/preprints.txt" 2
 python3 -I -B scripts/check_preprints.py >> "$LOGDIR/preprints.txt" 2>&1 || S=FAIL
 row 4 vocabulary $S "$(head -1 "$LOGDIR/preprints.txt"); $(tail -1 "$LOGDIR/preprints.txt")"
 
+S=PASS
+python3 -I -B scripts/check_main_theorems.py --self-test > "$LOGDIR/main-theorems.txt" 2>&1 || S=FAIL
+SELF=$(tail -1 "$LOGDIR/main-theorems.txt")
+python3 -I -B scripts/check_main_theorems.py >> "$LOGDIR/main-theorems.txt" 2>&1 || S=FAIL
+row 4 pages $S "$SELF; $(tail -1 "$LOGDIR/main-theorems.txt")"
+S=PASS
+python3 -I -B scripts/check_quotes.py --self-test > "$LOGDIR/quotes.txt" 2>&1 || S=FAIL
+SELF=$(tail -1 "$LOGDIR/quotes.txt")
+python3 -I -B scripts/check_quotes.py >> "$LOGDIR/quotes.txt" 2>&1 || S=FAIL
+row 4 quotes $S "$SELF; $(tail -1 "$LOGDIR/quotes.txt")"
+
 # 5. Tags, inputs, documents.
 LIBS=FourierMukai; [ $CI = 0 ] && LIBS=$LIBS,FourierMukaiSpaces; [ $FULL = 1 ] && LIBS=$LIBS,FourierMukaiFull
 python3 -I -B scripts/tags.py --libs "$LIBS" > "$LOGDIR/tags.txt" 2>&1; e=$?
@@ -219,13 +246,17 @@ else
   for k in "unknown key" "bad label" duplicate unlabelled; do [ "$(count "$k")" != 0 ] && S=FAIL; done
   SUMMARY="$SUMMARY (untagged: the results proved in libraries not built here)"
 fi
-row 5 tags $S "${SUMMARY#tags: }"
+python3 -I -B scripts/tags.py --self-test > "$LOGDIR/tags-self-test.txt" 2>&1 || S=FAIL
+row 5 tags $S "$(tail -1 "$LOGDIR/tags-self-test.txt"); ${SUMMARY#tags: }"
 if [ $FULL = 1 ]; then
   python3 -I -B scripts/verify_sources.py inputs > "$LOGDIR/inputs.txt" 2>&1 && S=PASS || S=FAIL
   row 5 inputs $S "$(tail -1 "$LOGDIR/inputs.txt")"
 fi
-python3 -I -B scripts/check_docs.py > "$LOGDIR/docs.txt" 2>&1 && S=PASS || S=FAIL
-row 5 docs $S "$(tail -1 "$LOGDIR/docs.txt")"
+S=PASS
+python3 -I -B scripts/check_docs.py --self-test > "$LOGDIR/docs.txt" 2>&1 || S=FAIL
+SELF=$(tail -1 "$LOGDIR/docs.txt")
+python3 -I -B scripts/check_docs.py >> "$LOGDIR/docs.txt" 2>&1 || S=FAIL
+row 5 docs $S "$SELF; $(tail -1 "$LOGDIR/docs.txt")"
 
 # Summary.
 table() {

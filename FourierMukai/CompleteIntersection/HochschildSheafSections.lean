@@ -163,9 +163,10 @@ $R$-modules $\Gamma(U, \mathcal{V}) \cong \operatorname{Ext}^2_{R \otimes_k R}(R
 module $\mathcal{V}$ of `hochschildSheaf`: both sides are the sections of
 $\mathcal{E}xt^2(R\Delta_*\mathcal{O}_X, R\Delta_*\mathcal{O}_X)$ over $U \times_k U$.
 
-Source statement: For every affine open $U=\operatorname{Spec}(R)$ of $X$, there exists an
-isomorphism $\Gamma(U,\mathcal{V})\cong\operatorname{Ext}_{R\otimes_k R}^2(R,R)$ which is
-compatible with restriction to principal open subsets.
+Source statement: Let $X$ be a proper $k$-scheme. Denote by $\Delta\colon X\to X\times_k X$ the
+diagonal. [...] For every affine open $U=\operatorname{Spec}(R)$ of $X$, there exists an isomorphism
+$\Gamma(U,\mathcal{V})\cong\operatorname{Ext}_{R\otimes_k R}^2(R,R)$ which is compatible with
+restriction to principal open subsets.
 
 The printed statement is the case of a proper scheme over a field $k$.  The compatibility with
 restriction is `sectionsHochschildSheafEquiv_restrict`. -/
@@ -296,9 +297,10 @@ $D(R' \otimes_k R')$ to $v|_{U'}$ under (5.1).  Then $\xi$ and $\xi'$ commute wi
 R'$: under extension of scalars along $R \otimes_k R \to R' \otimes_k R'$, the class $\xi$ becomes
 $\xi'$.
 
-Source statement: For every affine open $U=\operatorname{Spec}(R)$ of $X$, there exists an
-isomorphism $\Gamma(U,\mathcal{V})\cong\operatorname{Ext}_{R\otimes_k R}^2(R,R)$ which is
-compatible with restriction to principal open subsets.
+Source statement: Let $X$ be a proper $k$-scheme. Denote by $\Delta\colon X\to X\times_k X$ the
+diagonal. [...] For every affine open $U=\operatorname{Spec}(R)$ of $X$, there exists an isomorphism
+$\Gamma(U,\mathcal{V})\cong\operatorname{Ext}_{R\otimes_k R}^2(R,R)$ which is compatible with
+restriction to principal open subsets.
 
 The isomorphism is `sectionsHochschildSheafEquiv`. -/
 @[paper Lan26l "lem:global_hoch" "(second claim, restriction)"]

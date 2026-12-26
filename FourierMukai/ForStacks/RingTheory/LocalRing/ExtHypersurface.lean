@@ -109,7 +109,8 @@ theorem length_ext_residueField_quotient_span_singleton
     ε hexact hexact₀ hsurj hreg
   have hfK := DifferentialGraded.LeftModule.smul_eq_zero_of_module_quotient (f := f)
     (M := ResidueField (Q ⧸ Ideal.span {f}))
-  rw [ModuleCat.length_ext_eq_of_exact (fun n ↦ grade (Q ⧸ Ideal.span {f}) (Reduction f U) n)
+  rw [ModuleCat.length_ext_eq_of_exact (fun n ↦ ChainComplex.Shamash.grade (Q ⧸ Ideal.span {f})
+    (Reduction f U) n)
       (d (fun j ↦ reduceMap f (del j)) (fun j ↦ reduceMap f (sig j)))
       (ResidueField (Q ⧸ Ideal.span {f})) (fun n ↦ LinearMap.range_le_ker_iff.mp (h1 n).le)
       (augmentation (descend hfK ε)) (LinearMap.range_le_ker_iff.mp h2.le) h1 h2 h3 n,

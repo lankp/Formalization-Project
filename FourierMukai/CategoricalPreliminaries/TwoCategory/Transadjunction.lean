@@ -8,6 +8,7 @@ import FourierMukai.CategoricalPreliminaries.Defs
 import FourierMukai.CategoricalPreliminaries.Mates.Calculus
 import FourierMukai.CategoricalPreliminaries.Triangulated
 import FourierMukai.ForMathlib.CategoryTheory.Shift.CommShift
+import FourierMukai.ForMathlib.CategoryTheory.Triangulated.Functor
 import Mathlib.CategoryTheory.Triangulated.Adjunction
 
 /-!
@@ -21,59 +22,68 @@ arbitrary universes.  The 2-categories `Trans` (Lemma B.2) and `Triang` (Definit
 
 ## Main definitions
 
-* `RelativeFM.Trans.IsTransnatural`: transnatural transformations (Definition B.1,
-  `def:cat_with_trans`, diagram `diag:transnat`), for categories `C`, `C'` with endofunctors
-  `T`, `T'` and 1-morphisms `(F, ξ)`, `ξ : T ⋙ F ≅ F ⋙ T'` (the paper's `ξ : FT ≅ T'F`).
-  `RelativeFM.Trans.compIso`, `RelativeFM.Trans.idIso`: composition and identity of 1-morphisms.
-* `RelativeFM.Trans.AreMates`, `RelativeFM.Trans.CounitTransnatural`,
-  `RelativeFM.Trans.UnitTransnatural`, `RelativeFM.Trans.HomSquare`,
-  `RelativeFM.Trans.IsTransAdjunction`: the five conditions of Lemma B.4 (defined in
-  `FourierMukai.CategoricalPreliminaries.Defs`).
-* `RelativeFM.Trans.rightAdjointIso`: the translation isomorphism of the right adjoint
-  (Lemma B.5(1)).
-* `RelativeFM.IsTrinaturalTriangulated`: trinatural transformations (**Definition B.6**,
-  `def:trinat_trans`); `RelativeFM.IsTrinatural` for functors that need not be triangulated.
+* `FourierMukai.CategoricalPreliminaries.Trans.IsTransnatural`: transnatural transformations
+  (Definition B.1, `def:cat_with_trans`, diagram `diag:transnat`), for categories `C`, `C'` with
+  endofunctors `T`, `T'` and 1-morphisms `(F, ξ)`, `ξ : T ⋙ F ≅ F ⋙ T'` (GL26's `ξ : FT ≅ T'F`).
+  `FourierMukai.CategoricalPreliminaries.Trans.compIso`,
+  `FourierMukai.CategoricalPreliminaries.Trans.idIso`: composition and identity of 1-morphisms.
+* `FourierMukai.CategoricalPreliminaries.Trans.AreMates`,
+  `FourierMukai.CategoricalPreliminaries.Trans.CounitTransnatural`,
+  `FourierMukai.CategoricalPreliminaries.Trans.UnitTransnatural`,
+  `FourierMukai.CategoricalPreliminaries.Trans.HomSquare`,
+  `FourierMukai.CategoricalPreliminaries.Trans.IsTransAdjunction`: the five conditions of Lemma B.4
+  (defined in `FourierMukai.CategoricalPreliminaries.Defs`).
+* `FourierMukai.CategoricalPreliminaries.Trans.rightAdjointIso`: the translation isomorphism of the
+  right adjoint (Lemma B.5(1)).
+* `FourierMukai.CategoricalPreliminaries.IsTrinaturalTriangulated`: trinatural transformations
+  (**Definition B.6**, `def:trinat_trans`); `FourierMukai.CategoricalPreliminaries.IsTrinatural` for
+  functors that need not be triangulated.
 
 ## Main results
 
-* `RelativeFM.Trans.areMates_tfae_isTransAdjunction`: **Lemma B.4** (`lem:equiv_transadj`), with
-  (5) in the form "the unit and the counit are transnatural".  With (5) as an adjunction in the
-  2-category `Trans`: `RelativeFM.Trans.areMates_tfae` (`TransTwoCategory.lean`).
-* `RelativeFM.Trans.isLeftAdjoint_iff_exists_isTransAdjunction`,
-  `RelativeFM.Trans.existsUnique_isTransAdjunction`,
-  `RelativeFM.Trans.isEquivalence_iff_exists_isTransnatural`: **Lemma B.5**
-  (`lem:adj_and_equiv_in_trans`).
-* `RelativeFM.isTrinaturalTriangulated_iff`: **Lemma B.7** (`lem:transnat_is_trinat`),
-  from `RelativeFM.isTrinatural_iff` (the functors and the target need not be triangulated);
-  `RelativeFM.isTrinatural_tfae`: its comparison with Mathlib's `NatTrans.CommShift` and with
-  `RelativeFM.Trinatural`.
-* `RelativeFM.isTriangulated_rightAdjoint_and_isTrinatural`,
-  `RelativeFM.existsUnique_unitTransnatural`, `RelativeFM.isEquivalence_iff_exists_isTrinatural`:
-  **Lemma B.10** (`lem:triadjoint_iff_adjoint`, `lem:triequiv_iff_equiv`); complements in all
-  degrees: `RelativeFM.commShiftIso_inv_eq_mate_of_isTrinatural_unit`,
-  `RelativeFM.commShift_eq_rightAdjointCommShift_of_isTrinatural_unit`.
+* `FourierMukai.CategoricalPreliminaries.Trans.areMates_tfae_isTransAdjunction`: **Lemma B.4**
+  (`lem:equiv_transadj`), with (5) in the form "the unit and the counit are transnatural".  With (5)
+  as an adjunction in the 2-category `Trans`:
+  `FourierMukai.CategoricalPreliminaries.Trans.areMates_tfae` (`Translation.lean`).
+* `FourierMukai.CategoricalPreliminaries.Trans.isLeftAdjoint_iff_exists_isTransAdjunction`,
+  `FourierMukai.CategoricalPreliminaries.Trans.existsUnique_isTransAdjunction`,
+  `FourierMukai.CategoricalPreliminaries.Trans.isEquivalence_iff_exists_isTransnatural`: **Lemma
+  B.5** (`lem:adj_and_equiv_in_trans`).
+* `FourierMukai.CategoricalPreliminaries.isTrinaturalTriangulated_iff`: **Lemma B.7**
+  (`lem:transnat_is_trinat`), from `FourierMukai.CategoricalPreliminaries.isTrinatural_iff` (the
+  functors and the target need not be triangulated);
+  `FourierMukai.CategoricalPreliminaries.isTrinatural_tfae`: its comparison with Mathlib's
+  `NatTrans.CommShift` and with `FourierMukai.CategoricalPreliminaries.Trinatural`.
+* `FourierMukai.CategoricalPreliminaries.isTriangulated_rightAdjoint_and_isTrinatural`,
+  `FourierMukai.CategoricalPreliminaries.existsUnique_unitTransnatural`,
+  `FourierMukai.CategoricalPreliminaries.isEquivalence_iff_exists_isTrinatural`: **Lemma B.10**
+  (`lem:triadjoint_iff_adjoint`, `lem:triequiv_iff_equiv`); complements in all degrees:
+  `FourierMukai.CategoricalPreliminaries.commShiftIso_inv_eq_mate_of_isTrinatural_unit`,
+  `FourierMukai.CategoricalPreliminaries.commShift_eq_rightAdjointCommShift_of_isTrinatural_unit`.
 
 ## Implementation notes
 
-* The proofs follow the paper: Lemma B.4 (1)–(4) is Lemma 7.4 (`RelativeFM.mate_eq_tfae`) for the
-  pair `(ξ, ζ⁻¹)`; in Lemma B.5(1) the right mate of `ξ` is invertible by Lemma 7.11(3)
-  (`RelativeFM.isIso_mate_iff_of_isEquivalence`), in Lemma B.5(2) by Lemma 7.11(2); the
-  uniqueness in Lemma B.10(1) is Lemma B.4.
+* The proofs follow [GL26]: Lemma B.4 (1)–(4) is Lemma 7.4
+  (`FourierMukai.CategoricalPreliminaries.mate_eq_tfae`) for the pair `(ξ, ζ⁻¹)`; in Lemma B.5(1)
+  the right mate of `ξ` is invertible by Lemma 7.11(3)
+  (`FourierMukai.CategoricalPreliminaries.isIso_mate_iff_of_isEquivalence`), in Lemma B.5(2) by
+  Lemma 7.11(2); the uniqueness in Lemma B.10(1) is Lemma B.4.
 * Lemma B.4 and Lemma B.5(2) are stated for arbitrary endofunctors `T`, `T'`; Lemma B.5(1) asks
   `T`, `T'` to be equivalences.
 * An equivalence in `Trans` is rendered by transnatural isomorphisms `𝟭 ≅ F ⋙ G`, `G ⋙ F ≅ 𝟭`;
   the inverse of a transnatural isomorphism is transnatural (`Trans.IsTransnatural.inv`).
 * Triangulated categories are Mathlib's pretriangulated categories; the translation is
-  `shiftFunctor C (1 : ℤ)`.  A triangulated functor carries a `Functor.CommShift F ℤ`, a
-  compatible family of isomorphisms in all degrees; the paper's `ξ` is `F.commShiftIso 1`.  In
-  Lemma B.10(1), "`(G, ζ)` is a triangulated functor" therefore needs a whole `CommShift ℤ`
-  structure on `G`: it is Mathlib's `Adjunction.rightAdjointCommShift`, and its uniqueness in
-  all degrees is the complement named above.
+  `shiftFunctor C (1 : ℤ)`.  A triangulated functor carries a `Functor.CommShift F ℤ`, a compatible
+  family of isomorphisms in all degrees; GL26's `ξ` is `F.commShiftIso 1`, and every `ξ` belongs to
+  exactly one family (`Functor.CommShift.equivOfOne`).  In Lemma B.10(1), "`(G, ζ)` is a
+  triangulated functor" therefore needs a whole `CommShift ℤ` structure on `G`: it is Mathlib's
+  `Adjunction.rightAdjointCommShift`, and its uniqueness in all degrees is the complement named
+  above.
 * The "similar statements for left adjoints" of Lemma B.5(1) and Lemma B.10(1) are
-  `RelativeFM.Trans.existsUnique_isTransAdjunction_left`,
-  `RelativeFM.Trans.isRightAdjoint_iff_exists_isTransAdjunction`,
-  `RelativeFM.isTriangulated_leftAdjoint_and_isTrinatural` and
-  `RelativeFM.existsUnique_counitTransnatural`.
+  `FourierMukai.CategoricalPreliminaries.Trans.existsUnique_isTransAdjunction_left`,
+  `FourierMukai.CategoricalPreliminaries.Trans.isRightAdjoint_iff_exists_isTransAdjunction`,
+  `FourierMukai.CategoricalPreliminaries.isTriangulated_leftAdjoint_and_isTrinatural` and
+  `FourierMukai.CategoricalPreliminaries.existsUnique_counitTransnatural`.
 
 ## References
 
@@ -87,7 +97,7 @@ category with translation, transnatural, trinatural, triangulated functor, adjun
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory Category Functor
 
@@ -159,13 +169,12 @@ lemma homSquare_iff_homLadder :
 `(G, ζ) : (C', T') → (C, T)` be 1-morphisms of categories with translation and `adj : F ⊣ G`
 an adjunction in `Cat`.  The following are equivalent:
 (1) `(ξ, ζ⁻¹)` are mates; (2) the counit is transnatural; (3) the unit is transnatural;
-(4) the Hom-set square commutes; (5) `(F, ξ) ⊣ (G, ζ)` in `Trans` with the same unit and
-counit, here in the unit/counit form `IsTransAdjunction` (equivalent to an adjunction in
-the bicategory `Trans` by `Trans.isTransAdjunction_iff`; the TFAE with that form of (5) is
-`Trans.areMates_tfae`).  As in the paper, the equivalence of (1)–(4) is Lemma 7.4
-(`lem:morph_adj`, `mate_eq_tfae`) for the pair `(ξ, ζ⁻¹)`.  `T` and `T'` are arbitrary
-endofunctors, and the categories are in arbitrary
-universes. -/
+(4) the Hom-set square commutes; (5) `(F, ξ) ⊣ (G, ζ)` in `Trans` with the same unit and counit,
+here in the unit/counit form `IsTransAdjunction` (equivalent to an adjunction in the bicategory
+`Trans` by `Trans.isTransAdjunction_iff`; the TFAE with that form of (5) is `Trans.areMates_tfae`).
+As in [GL26], the equivalence of (1)–(4) is Lemma 7.4 (`lem:morph_adj`, `mate_eq_tfae`) for the pair
+`(ξ, ζ⁻¹)`.  `T` and `T'` are arbitrary endofunctors, and the categories are in arbitrary universes.
+-/
 @[paper GL26 "lem:equiv_transadj" "unit and counit transnatural, any universes"]
 theorem areMates_tfae_isTransAdjunction :
     List.TFAE [AreMates adj ξ ζ, CounitTransnatural adj ξ ζ, UnitTransnatural adj ξ ζ,
@@ -258,7 +267,8 @@ only if `(F, ξ)` is an equivalence in `Trans`: there are `(G, ζ)` and transnat
 isomorphisms `𝟭 ≅ (G, ζ)(F, ξ)` and `(F, ξ)(G, ζ) ≅ 𝟭`.
 The source takes `T` and `T'` to be autoequivalences; here they are arbitrary endofunctors, since
 the right mate of `ξ` is an isomorphism by Lemma 7.11(2)
-(`lem:when_mate_correspondence_preserves_isos2`, `RelativeFM.isIso_mate`).
+(`lem:when_mate_correspondence_preserves_isos2`,
+`FourierMukai.CategoricalPreliminaries.isIso_mate`).
 
 Source statement: Let $(F,\xi)\colon (\mathcal{C},T)\to(\mathcal{C}^\prime,T^\prime)$ be a functor
 of categories with translation. […] $F$ is an equivalence in $\mathbf{Cat}$ if, and only if, it is
@@ -274,7 +284,7 @@ theorem isEquivalence_iff_exists_isTransnatural :
     let adj : F ⊣ F.inv := F.asEquivalence.toAdjunction
     have : IsIso adj.unit := inferInstanceAs (IsIso F.asEquivalence.unitIso.hom)
     have : IsIso adj.counit := inferInstanceAs (IsIso F.asEquivalence.counitIso.hom)
-    have := RelativeFM.isIso_mate adj adj ξ.hom
+    have := FourierMukai.CategoricalPreliminaries.isIso_mate adj adj ξ.hom
     let ζ : T' ⋙ F.inv ≅ F.inv ⋙ T := (asIso (mate adj adj ξ.hom)).symm
     have h1 : AreMates adj ξ ζ := rfl
     have h5 := ((areMates_tfae_isTransAdjunction adj ξ ζ).out 1 5).1 h1
@@ -403,12 +413,12 @@ section B7
 
 variable {F G : C ⥤ D} [F.CommShift ℤ] [G.CommShift ℤ]
 
-/-- **Lemma B.7** (`lem:transnat_is_trinat`) for functors of categories with translation out
-of a triangulated category: a family `η A : F A ⟶ G A` is a trinatural transformation
-`(F, ξ) ⇒ (G, ζ)` if and only if it is a transnatural transformation, i.e. natural and
-compatible with `ξ = F.commShiftIso 1` and `ζ = G.commShiftIso 1` (`ζ ∘ η_T = T η ∘ ξ`).  Here
-`F`, `G` are not assumed triangulated, and only the source category is triangulated; the
-statement of the paper is `isTrinaturalTriangulated_iff`. -/
+/-- **Lemma B.7** (`lem:transnat_is_trinat`) for functors of categories with translation out of a
+triangulated category: a family `η A : F A ⟶ G A` is a trinatural transformation `(F, ξ) ⇒ (G, ζ)`
+if and only if it is a transnatural transformation, i.e. natural and compatible with
+`ξ = F.commShiftIso 1` and `ζ = G.commShiftIso 1` (`ζ ∘ η_T = T η ∘ ξ`).  Here `F`, `G` are not
+assumed triangulated, and only the source category is triangulated; the statement of [GL26] is
+`isTrinaturalTriangulated_iff`. -/
 @[paper GL26 "lem:transnat_is_trinat"
   "functors of categories with translation, source triangulated"]
 theorem isTrinatural_iff (η : ∀ A : C, F.obj A ⟶ G.obj A) :
@@ -441,7 +451,10 @@ defines a transnatural transformation `(F, ξ) ⇒ (G, ζ)`: it is natural and c
 Source statement: Let $(F,\xi),(G,\zeta)\colon (\mathcal{D},T)\to(\mathcal{D}^\prime,T^\prime)$ be
 triangulated functors between triangulated categories. A collection of morphisms $\eta_A\colon FA\to
 GA$, $A\in\mathcal{D}$, defines a trinatural transformation $(F,\xi)\Rightarrow (G,\zeta)$ if, and
-only if, it defines a transnatural transformation $(F,\xi)\Rightarrow (G,\zeta)$. -/
+only if, it defines a transnatural transformation $(F,\xi)\Rightarrow (G,\zeta)$.
+
+For given `ξ` and `ζ` the `CommShift` structures are `Functor.CommShift.ofOne ξ` and
+`Functor.CommShift.ofOne ζ`, whose isomorphisms in degree one are `ξ` and `ζ`. -/
 @[paper GL26 "lem:transnat_is_trinat"]
 theorem isTrinaturalTriangulated_iff [Preadditive D] [HasZeroObject D]
     [∀ n : ℤ, (shiftFunctor D n).Additive] [Pretriangulated D]
@@ -467,6 +480,24 @@ lemma commShift_of_isTrinatural (α : F ⟶ G) (h : IsTrinatural F G α.app) :
   ext X
   exact (h1 X).symm
 
+/-- A trinatural transformation given by its components (Definition B.6) as a `Trinatural`: it is
+natural and compatible with the shifts in every degree, by Lemma B.7. -/
+@[simps]
+def Trinatural.ofIsTrinatural (η : ∀ A : C, F.obj A ⟶ G.obj A) (h : IsTrinatural F G η) :
+    Trinatural F G where
+  toNatTrans := ⟨η, ((isTrinatural_iff η).1 h).1⟩
+  comm_shift X n := by
+    let α : F ⟶ G := ⟨η, ((isTrinatural_iff η).1 h).1⟩
+    have := commShift_of_isTrinatural α h
+    exact NatTrans.shift_app_comm α n X
+  triangle_lift T hT :=
+    ⟨{ hom₁ := η T.obj₁
+       hom₂ := η T.obj₂
+       hom₃ := η T.obj₃
+       comm₁ := (h T hT).1
+       comm₂ := (h T hT).2.1
+       comm₃ := (h T hT).2.2 }, rfl, rfl, rfl⟩
+
 /-- The inverse of a trinatural isomorphism is trinatural: trinatural isomorphisms are the
 2-isomorphisms of `Triang`. -/
 lemma IsTrinatural.inv (e : F ≅ G) (h : IsTrinatural F G e.hom.app) :
@@ -484,7 +515,7 @@ triangulated functors, compared with the other renderings in the repository and 
 (1) `α` is trinatural (Definition B.6); (2) `α` is transnatural for the degree-1
 translation isomorphisms (Definition B.1(5)); (3) Mathlib's `NatTrans.CommShift α ℤ`
 (compatibility with the shift in every degree); (4) `α` underlies a
-`RelativeFM.Trinatural F G`.  (3) ⇒ (4) is `Trinatural.ofNatTrans`. -/
+`FourierMukai.CategoricalPreliminaries.Trinatural F G`.  (3) ⇒ (4) is `Trinatural.ofNatTrans`. -/
 @[paper GL26 "lem:transnat_is_trinat" "for a natural transformation"]
 theorem isTrinatural_tfae (α : F ⟶ G) :
     List.TFAE [IsTrinatural F G α.app,
@@ -510,14 +541,13 @@ variable [HasZeroObject D] [Preadditive D] [∀ (n : ℤ), (shiftFunctor D n).Ad
 
 variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [F.CommShift ℤ] [F.IsTriangulated]
 
-/-- **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), existence.  Let `F` be a triangulated
-functor and `adj : F ⊣ G` an adjunction in `Cat`.  With the translation structure
+/-- **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), existence.  Let `F` be a triangulated functor
+and `adj : F ⊣ G` an adjunction in `Cat`.  With the translation structure
 `adj.rightAdjointCommShift ℤ` of Mathlib on `G`, the functor `G` is triangulated (Mathlib's
-`Adjunction.isTriangulated_rightAdjoint`; the paper cites Lipman, (3.3.8)), `adj` is an
-adjunction of triangulated functors (`Adjunction.IsTriangulated`), and the unit and counit are
-trinatural (Lemma B.7); so `(F, ξ) ⊣ (G, ζ)` in `Triang`.  That the degree-one translation
-isomorphism of this structure is the unique `ζ` of the paper's statement is
-`existsUnique_unitTransnatural`.
+`Adjunction.isTriangulated_rightAdjoint`; [GL26] cites Lipman, (3.3.8)), `adj` is an adjunction of
+triangulated functors (`Adjunction.IsTriangulated`), and the unit and counit are trinatural (Lemma
+B.7); so `(F, ξ) ⊣ (G, ζ)` in `Triang`.  That the degree-one translation isomorphism of this
+structure is the unique `ζ` of GL26's statement is `existsUnique_unitTransnatural`.
 
 Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. $F$ has a
 right adjoint in $\mathbf{Cat}$ if, and only if, it has a right adjoint in $\mathbf{Triang}$.
@@ -529,7 +559,9 @@ $(G,\zeta)$ is a triangulated functor, and $\eta$ and $\epsilon$ are trinatural.
 $(F,\xi)\dashv(G,\zeta)$ in $\mathbf{Triang}$ with unit and counit $\eta$ and $\epsilon$. […]
 
 The first sentence follows: a right adjoint in $\mathbf{Triang}$ is one in $\mathbf{Cat}$, and the
-converse is this statement. -/
+converse is this statement.  For a given `ξ` the `CommShift` structure of `F` is
+`Functor.CommShift.ofOne ξ`, and `F` is triangulated for it if and only if `(F, ξ)` is
+(`Functor.isTriangulated_ofOne_iff`). -/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "(existence)"]
 theorem isTriangulated_rightAdjoint_and_isTrinatural :
     letI := adj.rightAdjointCommShift ℤ
@@ -560,8 +592,8 @@ lemma unitTransnatural_commShiftIso [G.CommShift ℤ]
 triangulated functor `F` and an adjunction `adj : F ⊣ G` in `Cat`, the degree-one translation
 isomorphism `ζ` of Mathlib's structure `adj.rightAdjointCommShift ℤ` on `G` makes the unit `η`
 transnatural.  With `existsUnique_unitTransnatural` and
-`isTriangulated_rightAdjoint_and_isTrinatural`, this says that the unique `ζ` of the paper is the
-one for which `(G, ζ)` is a triangulated functor and `η`, `ε` are trinatural.
+`isTriangulated_rightAdjoint_and_isTrinatural`, this says that the unique `ζ` of [GL26] is the one
+for which `(G, ζ)` is a triangulated functor and `η`, `ε` are trinatural.
 
 Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. […] Namely,
 let $G$ be a right adjoint to $F$ in $\mathbf{Cat}$ with unit $\eta\colon \operatorname{id} \to GF$
@@ -580,12 +612,12 @@ theorem unitTransnatural_rightAdjointCommShift :
 omit [HasZeroObject C] [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C] [HasZeroObject D] [Preadditive D]
   [∀ (n : ℤ), (shiftFunctor D n).Additive] [Pretriangulated D] [F.IsTriangulated] in
-/-- **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), uniqueness: for an adjunction `F ⊣ G` in
-`Cat` with unit `η`, where `(F, ξ)` is a functor of categories with translation, there is a
-unique natural isomorphism `ζ : G T ≅ T G` such that `η` is transnatural.  The proof is the
-paper's: `ζ` is the isomorphism of Lemma B.5(1) (`Trans.existsUnique_isTransAdjunction`), and if
-`η` is transnatural for `ζ'`, then by Lemma B.4 (`Trans.areMates_tfae_isTransAdjunction`) both
-`(ξ, ζ'⁻¹)` and `(ξ, ζ⁻¹)` are mates, so `ζ' = ζ`.  By `unitTransnatural_commShiftIso` and
+/-- **Lemma B.10(1)** (`lem:triadjoint_iff_adjoint`), uniqueness: for an adjunction `F ⊣ G` in `Cat`
+with unit `η`, where `(F, ξ)` is a functor of categories with translation, there is a unique natural
+isomorphism `ζ : G T ≅ T G` such that `η` is transnatural.  The proof is that of [GL26]: `ζ` is the
+isomorphism of Lemma B.5(1) (`Trans.existsUnique_isTransAdjunction`), and if `η` is transnatural for
+`ζ'`, then by Lemma B.4 (`Trans.areMates_tfae_isTransAdjunction`) both `(ξ, ζ'⁻¹)` and `(ξ, ζ⁻¹)`
+are mates, so `ζ' = ζ`.  By `unitTransnatural_commShiftIso` and
 `isTriangulated_rightAdjoint_and_isTrinatural`, this `ζ` is the translation isomorphism of the
 triangulated structure of `G`.
 
@@ -662,8 +694,8 @@ triangulated functor `F` has a right adjoint in `Cat` if and only if it has a ri
 trinatural.  The categories lie in arbitrary universes; the statement in the 2-category `Triang`
 is `Triang.isLeftAdjoint_iff`.
 
-Source statement: $F$ has a right adjoint in $\mathbf{Cat}$ if, and only if, it has a right
-adjoint in $\mathbf{Triang}$. -/
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. $F$ has
+a right adjoint in $\mathbf{Cat}$ if, and only if, it has a right adjoint in $\mathbf{Triang}$. -/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "(functors)"]
 theorem isLeftAdjoint_iff_exists_isTrinatural :
     F.IsLeftAdjoint ↔
@@ -783,7 +815,9 @@ theorem existsUnique_counitTransnatural :
 for left adjoints", uniqueness in all degrees: any `CommShift ℤ` structure on the left adjoint `F`
 for which the counit is trinatural is Mathlib's `adj.leftAdjointCommShift ℤ`.  The two translation
 isomorphisms of degree one agree by `existsUnique_counitTransnatural`, and a commutation with the
-shifts by `ℤ` is determined in degree one (`Functor.CommShift.ext_of_one`). -/
+shifts by `ℤ` is determined in degree one (`Functor.CommShift.ext_of_one`).
+
+The source statement is quoted at `isRightAdjoint_iff`. -/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "(left adjoints, uniqueness in all degrees)"]
 theorem commShift_eq_leftAdjointCommShift_of_isTrinatural_counit [inst : F.CommShift ℤ]
     (hε : IsTrinatural (G ⋙ F) (𝟭 D) adj.counit.app) :
@@ -797,7 +831,8 @@ if and only if it has a left adjoint in `Triang`: a triangulated functor `F` and
 `F ⊣ G` whose unit and counit are trinatural.  The categories lie in arbitrary universes; the
 statement in the 2-category `Triang` is `Triang.isRightAdjoint_iff`.
 
-Source statement: There is a similar statement for left adjoints. -/
+Source statement: Let $(F,\xi)$ be a triangulated functor of triangulated categories. [...] There is
+a similar statement for left adjoints. -/
 @[paper GL26 "lem:triadjoint_iff_adjoint" "(functors, left adjoints)"]
 theorem isRightAdjoint_iff_exists_isTrinatural :
     G.IsRightAdjoint ↔
@@ -815,4 +850,4 @@ end B10Left
 
 end Triangulated
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

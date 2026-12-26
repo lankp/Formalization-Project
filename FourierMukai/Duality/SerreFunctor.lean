@@ -1,0 +1,85 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.Duality.SerreFunctor.Defs
+import FourierMukai.AlgebraicSpace.InternalHom.Basic
+import FourierMukai.IntegralTransform.Kernels.Basic
+
+/-!
+# Relative Serre functors
+
+Let `f : Y ⟶ X` be a morphism of algebraic spaces.  An `f`-Serre functor is an autoequivalence
+`𝕊` of `Perf(Y)` with an isomorphism
+`R𝓗om(Rf_* R𝓗om(P, Q), 𝒪_X) ≅ Rf_* R𝓗om(Q, 𝕊(P))`, natural in `P, Q ∈ Perf(Y)`.
+
+## Main definitions
+
+* `FourierMukai.Duality.pushSheafHom`: the bifunctor `(P, Q) ↦ Rf_* R𝓗om(P, Q)`.
+* `FourierMukai.Duality.dualPushSheafHom`: the bifunctor
+  `(Q, P) ↦ R𝓗om(Rf_* R𝓗om(P, Q), 𝒪_X)`.
+* `FourierMukai.Duality.SerreFunctor`: relative Serre functors
+  (`def:relative_serre_functor`).
+
+## Implementation notes
+
+`R𝓗om` is the internal Hom of `D(𝒪)`.  For `f` proper and flat and `X`, `Y` Noetherian it agrees
+with the internal Hom of `D_qc` on the objects that occur, naturally (`pushQcHomIso` and
+`dualPushQcHomIso` in `FourierMukai/Duality/SerreFunctorQc.lean`).
+
+## References
+
+* [GL26b] E. Guisado Villalgordo, P. Lank, *Remarks on Fourier–Mukai invariances*.
+* [Stacks Project, Tag 08J7](https://stacks.math.columbia.edu/tag/08J7)
+-/
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
+
+namespace FourierMukai.Duality
+
+open FourierMukai.AlgebraicSpace
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
+
+variable (f : Y ⟶ X)
+
+@[simp] theorem pushSheafHom_obj_obj (P : (D B S hS Y)ᵒᵖ) (Q : D B S hS Y) :
+    ((pushSheafHom f).obj P).obj Q = (push f).obj (sheafHomObj P.unop Q) := rfl
+
+@[simp] theorem pushSheafHom_obj_map (P : (D B S hS Y)ᵒᵖ) {Q Q' : D B S hS Y} (q : Q ⟶ Q') :
+    ((pushSheafHom f).obj P).map q = (push f).map (((AlgebraicSpace.sheafHom Y).obj P).map q) := rfl
+
+@[simp] theorem pushSheafHom_map_app {P P' : (D B S hS Y)ᵒᵖ} (p : P ⟶ P') (Q : D B S hS Y) :
+    ((pushSheafHom f).map p).app Q = (push f).map (((AlgebraicSpace.sheafHom Y).map p).app Q) := rfl
+
+@[simp] theorem dualPushSheafHom_obj_obj (Q : (D B S hS Y)ᵒᵖ) (P : D B S hS Y) :
+    ((dualPushSheafHom f).obj Q).obj P =
+      sheafHomObj ((push f).obj (sheafHomObj P Q.unop)) (IntegralTransform.structureObj X) := rfl
+
+@[simp] theorem dualPushSheafHom_obj_map (Q : (D B S hS Y)ᵒᵖ) {P P' : D B S hS Y} (p : P ⟶ P') :
+    ((dualPushSheafHom f).obj Q).map p =
+      ((AlgebraicSpace.sheafHom X).map
+        ((push f).map (((AlgebraicSpace.sheafHom Y).map p.op).app Q.unop)).op).app
+        (IntegralTransform.structureObj X) := rfl
+
+@[simp] theorem dualPushSheafHom_map_app {Q Q' : (D B S hS Y)ᵒᵖ} (q : Q ⟶ Q') (P : D B S hS Y) :
+    ((dualPushSheafHom f).map q).app P =
+      ((AlgebraicSpace.sheafHom X).map
+        ((push f).map (((AlgebraicSpace.sheafHom Y).obj (op P)).map q.unop)).op).app
+        (IntegralTransform.structureObj X) := rfl
+
+/-- The isomorphism of an `f`-Serre functor at `P, Q ∈ Perf(Y)`. -/
+def SerreFunctor.isoApp {f : Y ⟶ X} (𝕊 : SerreFunctor f) (P Q : (Perf Y).FullSubcategory) :
+    sheafHomObj ((push f).obj (sheafHomObj P.obj Q.obj)) (IntegralTransform.structureObj X) ≅
+      (push f).obj (sheafHomObj Q.obj (𝕊.equivalence.functor.obj P).obj) :=
+  (𝕊.iso.app (op Q)).app P
+
+end FourierMukai.Duality

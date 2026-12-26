@@ -16,11 +16,11 @@ For a recollement `D_Z → D → D_U` and `t`-structures on `D_Z` and `D_U`, the
 
 ## Main definitions
 
-* `RelativeWeakApprox.Recollement.gluedTStructure`: the glued `t`-structure.
+* `FourierMukai.WeakApproximability.Recollement.gluedTStructure`: the glued `t`-structure.
 
 ## Main results
 
-* `RelativeWeakApprox.Recollement.gluedTStructure_le`: its aisles are `gluedLe`.
+* `FourierMukai.WeakApproximability.Recollement.gluedTStructure_le`: its aisles are `gluedLe`.
 
 ## References
 
@@ -29,7 +29,7 @@ For a recollement `D_Z → D → D_U` and `t`-structures on `D_Z` and `D_U`, the
 * [LP26] P. Lank, B. Pauwels, *Gluing weak approximability along recollements*.
 -/
 
-namespace RelativeWeakApprox.Recollement
+namespace FourierMukai.WeakApproximability.Recollement
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -155,4 +155,4 @@ lemma gluedTStructure_ge_iff (n : ℤ) (E : D) :
     (R.gluedTStructure tZ tU).ge n E ↔ tZ.ge n (R.iShriek.obj E) ∧ tU.ge n (R.jStar.obj E) :=
   Iff.rfl
 
-end RelativeWeakApprox.Recollement
+end FourierMukai.WeakApproximability.Recollement

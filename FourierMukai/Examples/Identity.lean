@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Relative Fourier--Mukai formalization project.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.Triangulated
 import Mathlib.Algebra.Homology.DerivedCategory.Basic
@@ -19,11 +20,13 @@ triangulated (`instance : IsTriangulated (DerivedCategory A)`).
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.Examples
 
 open CategoryTheory Limits Pretriangulated
 
-namespace Trinatural
+section Trinatural
+
+open FourierMukai.CategoricalPreliminaries
 
 variable {C : Type*} [Category* C] [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
   [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
@@ -44,4 +47,4 @@ example (X : C) : (Trinatural.id (𝟭 C)).isoLocus X := by
 
 end Trinatural
 
-end RelativeFM
+end FourierMukai.Examples

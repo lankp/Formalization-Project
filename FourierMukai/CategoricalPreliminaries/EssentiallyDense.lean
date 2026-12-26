@@ -1,9 +1,11 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.Thickness
 import FourierMukai.CategoricalPreliminaries.Defs
+import Mathlib.CategoryTheory.ObjectProperty.ClosureShift
 
 /-!
 # Lemma 2.3(3): essentially dense functors detect isomorphisms
@@ -29,22 +31,25 @@ condition "some finite stage `n` of the envelope of `L(C)` is everything" (`Esse
 
 ## Main definitions
 
-* `RelativeFM.IsEssentiallyDense`: GL26's essentially dense functors.
-* `RelativeFM.EssentiallyDense`, `RelativeFM.EssentiallyDense₀`: the conditions
-  `⟨L(C)⟩₂ = D`, `⟨L(C)⟩₁ = D` on the essential image.
+* `FourierMukai.CategoricalPreliminaries.IsEssentiallyDense`: GL26's essentially dense functors.
+* `FourierMukai.CategoricalPreliminaries.EssentiallyDense`,
+  `FourierMukai.CategoricalPreliminaries.EssentiallyDense₀`: the conditions `⟨L(C)⟩₂ = D`,
+  `⟨L(C)⟩₁ = D` on the essential image.
 
 ## Main results
 
-* `RelativeFM.Trinatural.isIso_iff_of_precomp_isEssentiallyDense`: **Lemma 2.3(3)** as printed.
-* `RelativeFM.isEssentiallyDense_iff_essentiallyDense₀`: the two forms of essential density
-  agree when `C` has binary biproducts.
-* `RelativeFM.Trinatural.isIso_iff_of_precomp_essentiallyDense₀`,
-  `RelativeFM.Trinatural.isIso_app_of_precomp_triangEnvelopeIter`: variants.
+* `FourierMukai.CategoricalPreliminaries.Trinatural.isIso_iff_of_precomp_isEssentiallyDense`:
+  **Lemma 2.3(3)**, for every essentially dense functor.
+* `FourierMukai.CategoricalPreliminaries.isEssentiallyDense_iff_essentiallyDense₀`: the two forms of
+  essential density agree when `C` has binary biproducts.
+* `FourierMukai.CategoricalPreliminaries.Trinatural.isIso_iff_of_precomp_essentiallyDense₀`,
+  `FourierMukai.CategoricalPreliminaries.Trinatural.isIso_app_of_precomp_triangEnvelopeIter`:
+  variants.
 -/
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory Limits Pretriangulated
 
@@ -161,10 +166,6 @@ theorem isEssentiallyDense_iff_essentiallyDense₀ [Preadditive C] [HasBinaryBip
     (L : C ⥤ D) : IsEssentiallyDense L ↔ EssentiallyDense₀ L :=
   ⟨IsEssentiallyDense.essentiallyDense₀, EssentiallyDense₀.isEssentiallyDense⟩
 
-/-- Non-vacuity: the identity functor is essentially dense. -/
-theorem isEssentiallyDense_id : IsEssentiallyDense (𝟭 D) := fun Y =>
-  ⟨Y, ObjectProperty.le_triangEnvelopeIter _ 0 _ ((ObjectProperty.singleton_iff _ _).2 rfl)⟩
-
 namespace Trinatural
 
 variable {F G : D ⥤ E} [F.CommShift ℤ] [G.CommShift ℤ]
@@ -226,7 +227,7 @@ theorem isIso_iff_of_precomp_essentiallyDense₀ (η : Trinatural F G) (L : C �
   infer_instance
 
 /-- **Lemma 2.3(3)** (`lem:prewhiskering_by_ess_dense_reflects_isos`).  Let `L : C ⥤ D` be an
-essentially dense triangulated functor (`IsEssentiallyDense`) and `η : F ⟶ G` a trinatural
+essentially dense functor (`IsEssentiallyDense`) and `η : F ⟶ G` a trinatural
 transformation of triangulated functors `D ⥤ E`.  Then `η` is an isomorphism if and only if
 `ηL` is, i.e. every component `η_{L(X)}` is an isomorphism.
 
@@ -240,11 +241,13 @@ $2$-category of triangulated categories. That, is $F,G_1,G_2$ is are triangulate
 triangulated categories and $\eta$ is a trinatural transformation. Suppose $F$ is essentially dense.
 Then $\eta$ is an isomorphism if, and only if, $\eta F$ is an isomorphism.
 
-The functors $F$, $G_1$, $G_2$ of the source are `L`, `F`, `G` here. -/
+The functors $F$, $G_1$, $G_2$ of the source are `L`, `F`, `G` here.  The functor `L`
+need not be triangulated: it is any essentially dense functor from a category `C`.  The
+isomorphisms of $G_1$ and $G_2$ with the translations are `CommShift` structures
+(`Functor.CommShift.ofOne`), and a trinatural transformation is given by its components
+(`Trinatural.ofIsTrinatural`). -/
 @[paper GL26 "lem:prewhiskering_by_ess_dense_reflects_isos"]
-theorem isIso_iff_of_precomp_isEssentiallyDense [HasZeroObject C] [HasShift C ℤ]
-    [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
-    (L : C ⥤ D) [L.CommShift ℤ] [L.IsTriangulated] (hL : IsEssentiallyDense L)
+theorem isIso_iff_of_precomp_isEssentiallyDense (L : C ⥤ D) (hL : IsEssentiallyDense L)
     (η : Trinatural F G) :
     IsIso (show F ⟶ G from η.toNatTrans) ↔ ∀ X : C, IsIso (η.toNatTrans.app (L.obj X)) := by
   refine ⟨fun h X => inferInstance, fun hη => ?_⟩
@@ -258,4 +261,4 @@ theorem isIso_iff_of_precomp_isEssentiallyDense [HasZeroObject C] [HasShift C �
 
 end Trinatural
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

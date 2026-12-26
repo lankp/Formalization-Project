@@ -74,8 +74,10 @@ docstring names it.
    Project says, with the repairs its dependents need.  Each change is a row of
    `results/AXIOMMATH_EDITS.md`; merges of `upstream`, done only by the orchestrator, keep it
    until upstream has it.
-   With the maintainer's word, a definition may also be rewritten to a value equal by `rfl`, so that
-   the kernel can check it; that is a row too.
+   Two other changes are allowed, each only after the maintainer has been asked about that very
+   change and has agreed: a definition rewritten to a value equal by `rfl`, so that the kernel can
+   check it, and a proof replaced by a correct one that the kernel checks faster, the statement
+   unchanged.  Each is a row too.
 9. **No secrets.**  No token, key or password, and nothing about the maintainer's accounts, is
    committed.
 
@@ -96,7 +98,7 @@ Lean and Mathlib `v4.35.0`, AxiomMath's (`StacksProject/lean-toolchain`,
 scripts/setup.sh                        # toolchain, swap, vm.max_map_count, Mathlib's cache
 lake build                              # FourierMukai: the modules on Mathlib alone
 lake build FourierMukaiSpaces           # ~6 700 AxiomMath modules, more than an hour the first time
-lake build FourierMukaiFull             # the whole library: ~19 000 modules, ~17 h, 16 GB + 16 GB swap
+lake build FourierMukaiFull             # the whole library: ~24 700 AxiomMath modules, ~17 h, 16 GB + 16 GB swap
 lake exe runLinter                      # declaration linters, first tier (scripts/nolints.json)
 scripts/lint_tiers.sh                   # the same on all three tiers (--spaces: on two)
 scripts/lint_style.sh                   # text linters on every Lean file (needs no build)
@@ -261,8 +263,9 @@ manuscripts/  results/  scripts/  ci/  artifacts/  coordination/  sources.toml
 
 - **Tiers.**  Each module is imported by the root of the lowest tier it fits: Mathlib alone; the
   AxiomMath modules of `scripts/axiommath/spaces-imports.txt`; the rest of AxiomMath.
-- **Statements for the comparator.**  Each subject has a `Defs.lean` with exactly the definitions
-  the preprints' statements use; a change to one is a change to the trusted base.
+- **Statements for the comparator.**  Each subject has a `Defs.lean` with the definitions the
+  preprints' statements use.  A `Defs.lean` may import other modules of the library, and a definition
+  there that a statement reaches counts as well: a change to any of them is a change to the trusted base.
   `Preprints/<KEY>.lean` (and `Spaces/`, `Full/` for the higher tiers) states each numbered result
   with `sorry`, importing only Mathlib, AxiomMath and `Defs.lean` files; Lake's comparator checks
   that the library proves each with the three standard axioms (`results/VERIFICATION.md`).  A
@@ -279,7 +282,7 @@ manuscripts/  results/  scripts/  ci/  artifacts/  coordination/  sources.toml
    `depends on axioms` lines first);
 4. the proof is read, and the statement is read against the manuscript (hard rule 3);
 5. **non-vacuity**: every hypothesis-carrying notion is shown satisfiable (an instance, or the
-   zero object where meaningful).  Compactness is `RelativeWeakApprox.IsCompactAb`;
+   zero object where meaningful).  Compactness is `FourierMukai.WeakApproximability.IsCompactAb`;
 6. the whole library builds;
 7. the statement checks pass.
 
@@ -316,7 +319,8 @@ which the module-system pass removes.  When every baseline is empty, every libra
   only while it is necessary and is deleted when its reason ends.
 - **Lean, Mathlib and AxiomMath move together**: `lean-toolchain` and the Mathlib revision equal
   `StacksProject/`'s, and change only when the orchestrator merges `upstream`.
-- **Usage.**  The maintainer sets how many sessions work at once.
+- **Usage.**  The maintainer sets how many sessions work at once.  A free container always gets
+  work: while a task is open, no session and no container stands idle.
 
 ## Reporting & Documentation
 

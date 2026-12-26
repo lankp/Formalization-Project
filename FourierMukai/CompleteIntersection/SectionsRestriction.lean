@@ -3,6 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.CompleteIntersection.SectionsRestriction.Defs
 import FourierMukai.CompleteIntersection.SheafExtBaseChange
 import FourierMukai.ForMathlib.CategoryTheory.Shift.AdjunctionHomEquiv
 import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.TwoStepTriangleExactFunctor
@@ -136,15 +137,6 @@ theorem map_derivedSectionsChartComparison_comp_baseChange (K : CochainComplex X
     (eq_whisker (Category.assoc _ _ _) _)
   refine Eq.trans ?_ (h3.trans (whisker_eq _ (whisker_eq _ (Category.comp_id _))))
   exact eq_whisker (congrArg _ (Category.comp_id _).symm) _
-
-/-- For affine open subsets $U' = \operatorname{Spec}(R') \subseteq U = \operatorname{Spec}(R)$ of
-$X$ and $E \in D(X)$, the restriction $E_U \to E_{U'}$ in $D(R)$: the transpose of the base change
-map $R' \otimes^{\mathbf{L}}_R E_U \to E_{U'}$. -/
-def derivedSectionsChartRestrict (E : DerivedCategory X.Modules) :
-    (derivedSectionsChart j).obj E ⟶
-      (ModuleCat.restrictScalars.{u, u, u} a.hom).mapDerivedCategory.obj
-        ((derivedSectionsChart j').obj E) :=
-  (restrictAdjunction a.hom).homEquiv _ _ ((derivedSectionsChartBaseChange j j' a ha).app E)
 
 /-- The restriction $E_U \to E_{U'}$ is natural in $E$. -/
 theorem derivedSectionsChartRestrict_naturality {E F : DerivedCategory X.Modules} (f : E ⟶ F) :

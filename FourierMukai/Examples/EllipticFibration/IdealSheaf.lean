@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Examples.EllipticFibration.ConeKernel
 import FourierMukai.Examples.EllipticFibration.Coherence
@@ -44,10 +45,6 @@ small étale ringed topoi, read in the model `modulePushforward` of `g_*`).  Thi
   (AxiomMath's `isIso_pullbackUnitStructureMap`).  So `w` is an epimorphism with kernel `𝓘`.
 * A distinguished triangle whose first morphism is `w[0]` for an epimorphism `w` has third object
   `(ker w)[1]` (`nonempty_shift_obj₃_iso_single_kernel`).
-
-The comparison of the derived unit with the underived one, which the plan expected to need, is
-avoided by the generation argument.  All AxiomMath results used are in the `FourierMukaiSpaces`
-import closure.
 -/
 
 noncomputable section
@@ -55,9 +52,10 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.Spaces RelativeFM.Spaces.Kernels RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform.Elliptic
+
 
 /-! ### Two generators of a Hom set over an endomorphism ring -/
 
@@ -145,8 +143,8 @@ section Instances
 
 /-! The instances on the small étale ringed topos asked by AxiomMath's statements on morphisms of
 ringed topoi, recorded as AxiomMath records them
-(`Quot/Helpers/SmallEtaleObstructionDescentNaturality`, outside the `FourierMukaiSpaces` closure):
-unrecorded, their search through `smallEtaleRingedTopos` exceeds the heartbeat budget. -/
+(`Quot/Helpers/SmallEtaleObstructionDescentNaturality`): unrecorded, their search through
+`smallEtaleRingedTopos` exceeds the heartbeat budget. -/
 
 variable (W : AlgebraicSpaces B S hS)
 
@@ -187,18 +185,10 @@ section ClosedImmersion
 
 variable {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y)
 
-/-- **The structure map `g^♯ : 𝒪_Y ⟶ g_*𝒪_X`** of modules: AxiomMath's
-`RingedToposHom.unitStructureMap` of the morphism of small étale ringed topoi of `g` (on sections,
-`g^♯`), read in the model `modulePushforward` of `g_*` (Stacks 03LU). -/
-def structureMap : SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Y) ⟶
-    (modulePushforward B S hS g).obj
-      (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X)) :=
-  RingedToposHom.unitStructureMap (smallEtaleRingedToposHom B S hS g) ≫
-    (pushforwardModulesIsoModulePushforward B S hS g).hom.app _
-
 /-- **`g^♯ : 𝒪_Y ⟶ g_*𝒪_X` is surjective for a closed immersion** (Stacks 03MB for spaces,
 AxiomMath's `epi_structureSharpSet`). -/
-theorem epi_structureMap (hg : IsClosedImmersion B S hS g.hom) : Epi (structureMap g) := by
+theorem epi_structureMap (hg : IsClosedImmersion B S hS g.hom) : Epi
+    (IntegralTransform.Elliptic.structureMap g) := by
   have h := RingedToposHom.moduleSheafFunctor_map_unitStructureMap
     (smallEtaleRingedToposHom B S hS g)
   have h2 := epi_structureSharpSet B S hS g hg
@@ -241,19 +231,19 @@ def singlePushIso (hg : IsClosedImmersion B S hS g.hom) :
 theorem exists_structureUnit_eq (hg : IsClosedImmersion B S hS g.hom) :
     ∃ s : SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X) ≅ SheafOfModules.unit _,
       (DerivedCategory.singleFunctor _ 0).map
-          (structureMap g ≫ (modulePushforward B S hS g).map s.hom) =
+          (IntegralTransform.Elliptic.structureMap g ≫ (modulePushforward B S hS g).map s.hom) =
         structureUnit g ≫ (singlePushIso g hg).hom.app _ := by
   let φ := smallEtaleRingedToposHom B S hS g
   let adj := RingedToposHom.pullbackAdjPushforwardModules φ
   let ι := pushforwardModulesIsoModulePushforward B S hS g
   have := RingedToposHom.isIso_pullbackUnitStructureMap φ
   -- `g^♯` is the transpose of the isomorphism `g^*𝒪_Y ≅ 𝒪_X`
-  have key : structureMap g =
+  have key : IntegralTransform.Elliptic.structureMap g =
       adj.homEquiv _ _ (RingedToposHom.pullbackUnitStructureMap φ) ≫ ι.hom.app _ :=
     congrArg (· ≫ ι.hom.app _) (RingedToposHom.homEquiv_pullbackUnitStructureMap φ).symm
   exact exists_iso_map_comp_eq (pullPushAdj g) (DerivedCategory.singleFunctor _ 0)
     (DerivedCategory.singleFunctor _ 0) (modulePushforward B S hS g) (singlePushIso g hg)
-    (pullStructureIso g) (structureMap g)
+    (pullStructureIso g) (IntegralTransform.Elliptic.structureMap g)
     (fun h => by
       obtain ⟨s, hs⟩ := exists_eq_transpose_comp adj ι (RingedToposHom.pullbackUnitStructureMap φ) h
       exact ⟨s, hs.trans (congrArg (· ≫ (modulePushforward B S hS g).map s) key.symm)⟩)
@@ -265,15 +255,16 @@ theorem exists_structureUnit_eq (hg : IsClosedImmersion B S hS g.hom) :
 theorem nonempty_shift_structureCone_iso (hg : IsClosedImmersion B S hS g.hom) :
     Nonempty ((structureCone g)⟦(-1 : ℤ)⟧ ≅
       (DerivedCategory.singleFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) 0).obj
-        (kernel (structureMap g))) := by
+        (kernel (IntegralTransform.Elliptic.structureMap g))) := by
   obtain ⟨s, hs⟩ := exists_structureUnit_eq g hg
-  have : Epi (structureMap g ≫ (modulePushforward B S hS g).map s.hom) :=
+  have : Epi (IntegralTransform.Elliptic.structureMap g ≫ (modulePushforward B S hS g).map s.hom) :=
     epi_comp' (epi_structureMap g hg)
       (@IsIso.epi_of_iso _ _ _ _ _ (Functor.map_isIso _ s.hom))
   have : Mono ((modulePushforward B S hS g).map s.hom) :=
     @IsIso.mono_of_iso _ _ _ _ _ (Functor.map_isIso _ s.hom)
   obtain ⟨e⟩ := nonempty_shift_obj₃_iso_single_kernel
-    (structureMap g ≫ (modulePushforward B S hS g).map s.hom) (structureConeTriangle g)
+    (IntegralTransform.Elliptic.structureMap g ≫ (modulePushforward B S hS g).map s.hom)
+      (structureConeTriangle g)
     (structureConeTriangle_distinguished g) (Iso.refl _) ((singlePushIso g hg).app _)
     (hs.symm.trans (Category.id_comp _).symm)
   exact ⟨e ≪≫ (DerivedCategory.singleFunctor _ 0).mapIso
@@ -286,7 +277,7 @@ end ClosedImmersion
 and `diagIdeal f ≅ (ker(Δ_f^♯ : 𝒪_{Y ×_X Y} ⟶ (Δ_f)_*𝒪_Y))[0]`. -/
 theorem nonempty_diagIdeal_iso {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsProperHom f) :
     Nonempty (diagIdeal f ≅ (DerivedCategory.singleFunctor _ 0).obj
-      (kernel (structureMap (pullback.diagonal f)))) :=
+      (kernel (IntegralTransform.Elliptic.structureMap (pullback.diagonal f)))) :=
   nonempty_shift_structureCone_iso _ (isClosedImmersion_diagonal f hf)
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

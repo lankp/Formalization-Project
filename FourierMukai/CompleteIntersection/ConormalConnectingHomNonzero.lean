@@ -217,12 +217,15 @@ instance instIsLocalRingTensorQuotientXSq : IsLocalRing
   · refine (pow_two _).trans ?_
     rw [Algebra.TensorProduct.tmul_mul_tmul, quotientXSqRoot_mul_self, TensorProduct.tmul_zero]
 
-/-- For `R = k[t] / (t²)` and `S = R ⊗[k] R`, the diagonal bimodule `R` is not perfect over `S`: its
-minimal free resolution `… → S → S → S → R → 0`, by the multiplications by `x + y` and `x - y` in
-turn, does not terminate, so `R` has infinite projective dimension. -/
-theorem not_isPerfect_diagonal_quotientXSq :
-    ¬ IsPerfect (diagonal k (k[X] ⧸ Ideal.span {(X : k[X]) ^ 2})) := by
-  intro h
+/-- **Remark 4.3** (`rmk:bar_notation`), the example: for `R = k[t] / (t²)` and `S = R ⊗[k] R`, the
+diagonal bimodule `R` has infinite projective dimension over `S`: its minimal free resolution
+`… → S → S → S → R → 0`, by the multiplications by `x + y` and `x - y` in turn, does not terminate.
+
+Source statement: "is a minimal free resolution of $R$ over the local ring $S$.  Consequently, $R$
+has infinite projective dimension over $S$". -/
+@[paper Lan26l "rmk:bar_notation" "(example, projective dimension)"]
+theorem projectiveDimension_diagonalModule_quotientXSq :
+    projectiveDimension (diagonalModule k (k[X] ⧸ Ideal.span {(X : k[X]) ^ 2})) = ⊤ := by
   let R := k[X] ⧸ Ideal.span {(X : k[X]) ^ 2}
   let x : R := quotientXSqRoot k
   have hx : x * x = 0 := quotientXSqRoot_mul_self k
@@ -237,9 +240,28 @@ theorem not_isPerfect_diagonal_quotientXSq :
     rw [Algebra.TensorProduct.tmul_mul_tmul, hx, TensorProduct.tmul_zero]
   have hker := Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top
     (adjoin_quotientXSqRoot k)
-  have hm := isPerfectModule_quotient_of_isPerfect_diagonal hker h
-  obtain ⟨n, hn⟩ := exists_hasProjectiveDimensionLT_of_isPerfectModule hm
-  exact B.not_hasProjectiveDimensionLT_quotient_span_singleton h₀ h₁ hy hx n hn
+  rw [← projectiveDimension_eq_of_iso (quotientIsoDiagonalModule hker)]
+  by_contra h
+  obtain ⟨n, hn⟩ := (projectiveDimension_ne_top_iff _).1 h
+  exact B.not_hasProjectiveDimensionLT_quotient_span_singleton h₀ h₁ hy hx (n + 1) hn
+
+/-- For `R = k[t] / (t²)` and `S = R ⊗[k] R`, the diagonal bimodule `R` is not perfect over `S`,
+because it has infinite projective dimension. -/
+theorem not_isPerfect_diagonal_quotientXSq :
+    ¬ IsPerfect (diagonal k (k[X] ⧸ Ideal.span {(X : k[X]) ^ 2})) := by
+  intro h
+  let R := k[X] ⧸ Ideal.span {(X : k[X]) ^ 2}
+  obtain ⟨b, -⟩ := exists_basis_quotientXSq k
+  have : Module.Finite k R := .of_basis b
+  have : IsNoetherianRing (R ⊗[k] R) := .of_finite k _
+  have hker := Algebra.TensorProduct.ker_lmul'_eq_span_singleton_of_adjoin_eq_top
+    (adjoin_quotientXSqRoot k)
+  obtain ⟨n, hn⟩ := exists_hasProjectiveDimensionLT_of_isPerfectModule
+    (isPerfectModule_quotient_of_isPerfect_diagonal hker h)
+  exact (projectiveDimension_ne_top_iff _).2
+    ⟨n, hasProjectiveDimensionLT_of_ge _ n (n + 1) (by lia)⟩
+    ((projectiveDimension_eq_of_iso (quotientIsoDiagonalModule hker)).trans
+      (projectiveDimension_diagonalModule_quotientXSq k))
 
 end Example
 

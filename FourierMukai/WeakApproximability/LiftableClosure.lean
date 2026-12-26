@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.Basic
 import FourierMukai.WeakApproximability.PLift
@@ -26,23 +27,26 @@ closure and positive-shift properties of an aisle as explicit hypotheses.
 
 ## Main definitions
 
-* `RelativeWeakApprox.swindleHom`: Forward map in the `ULift ℕ`-indexed Eilenberg swindle.
-* `RelativeWeakApprox.swindleInv`: Inverse map in the `ULift ℕ`-indexed Eilenberg swindle.
-* `RelativeWeakApprox.swindleIso`: The countable-coproduct form of the Eilenberg swindle for a
-  binary biproduct `X ⊞ X'`, indexed in the category's hom universe.
+* `FourierMukai.WeakApproximability.swindleHom`: Forward map in the `ULift ℕ`-indexed Eilenberg
+  swindle.
+* `FourierMukai.WeakApproximability.swindleInv`: Inverse map in the `ULift ℕ`-indexed Eilenberg
+  swindle.
+* `FourierMukai.WeakApproximability.swindleIso`: The countable-coproduct form of the Eilenberg
+  swindle for a binary biproduct `X ⊞ X'`, indexed in the category's hom universe.
 
 ## Main results
 
-* `RelativeWeakApprox.envelope_le_coprod_shiftInterval_succ`: Lemma 3.1(5): for the official
-  `Coprod`: every direct summand of an object of `Coprod(H[a,b])` belongs to `Coprod(H[a,b+1])`.
-* `RelativeWeakApprox.coprod_shiftInterval_le_liftableClass`: the last inclusion of
+* `FourierMukai.WeakApproximability.envelope_le_coprod_shiftInterval_succ`: Lemma 3.1(5): for the
+  official `Coprod`: every direct summand of an object of `Coprod(H[a,b])` belongs to
+  `Coprod(H[a,b+1])`.
+* `FourierMukai.WeakApproximability.coprod_shiftInterval_le_liftableClass`: the last inclusion of
   Proposition 4.8, for a class of liftable objects that contains the shifts `(i^*G)[n]`,
   `-A-1 ≤ n ≤ A`.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -282,26 +286,26 @@ variable [HasZeroObject C] [Preadditive C] [HasBinaryBiproducts C]
 
 /-- Forward map in the `ULift ℕ`-indexed Eilenberg swindle. -/
 noncomputable def swindleHom (X X' : C)
-    [HasCoproduct (fun _ : ULift.{vD} ℕ => X ⊞ X')] :
-    X ⊞ (∐ fun _ : ULift.{vD} ℕ => X ⊞ X') ⟶ (∐ fun _ : ULift.{vD} ℕ => X ⊞ X') :=
+    [HasCoproduct (fun _ : ULift.{w} ℕ => X ⊞ X')] :
+    X ⊞ (∐ fun _ : ULift.{w} ℕ => X ⊞ X') ⟶ (∐ fun _ : ULift.{w} ℕ => X ⊞ X') :=
   biprod.desc
-    (biprod.inl ≫ Sigma.ι (fun _ : ULift.{vD} ℕ => X ⊞ X') (ULift.up 0))
+    (biprod.inl ≫ Sigma.ι (fun _ : ULift.{w} ℕ => X ⊞ X') (ULift.up 0))
     (Sigma.desc fun n => biprod.desc
-      (biprod.inl ≫ Sigma.ι (fun _ : ULift.{vD} ℕ => X ⊞ X') (ULift.up (n.down + 1)))
-      (biprod.inr ≫ Sigma.ι (fun _ : ULift.{vD} ℕ => X ⊞ X') n))
+      (biprod.inl ≫ Sigma.ι (fun _ : ULift.{w} ℕ => X ⊞ X') (ULift.up (n.down + 1)))
+      (biprod.inr ≫ Sigma.ι (fun _ : ULift.{w} ℕ => X ⊞ X') n))
 
 /-- Inverse map in the `ULift ℕ`-indexed Eilenberg swindle. -/
 noncomputable def swindleInv (X X' : C)
-    [HasCoproduct (fun _ : ULift.{vD} ℕ => X ⊞ X')] :
-    (∐ fun _ : ULift.{vD} ℕ => X ⊞ X') ⟶ X ⊞ (∐ fun _ : ULift.{vD} ℕ => X ⊞ X') :=
+    [HasCoproduct (fun _ : ULift.{w} ℕ => X ⊞ X')] :
+    (∐ fun _ : ULift.{w} ℕ => X ⊞ X') ⟶ X ⊞ (∐ fun _ : ULift.{w} ℕ => X ⊞ X') :=
   Sigma.desc fun n => biprod.desc
     (Nat.casesOn n.down biprod.inl (fun k =>
-      biprod.inl ≫ Sigma.ι (fun _ : ULift.{vD} ℕ => X ⊞ X') (ULift.up k) ≫ biprod.inr))
-    (biprod.inr ≫ Sigma.ι (fun _ : ULift.{vD} ℕ => X ⊞ X') n ≫ biprod.inr)
+      biprod.inl ≫ Sigma.ι (fun _ : ULift.{w} ℕ => X ⊞ X') (ULift.up k) ≫ biprod.inr))
+    (biprod.inr ≫ Sigma.ι (fun _ : ULift.{w} ℕ => X ⊞ X') n ≫ biprod.inr)
 
 omit [HasZeroObject C] in
 lemma swindleHom_swindleInv (X X' : C)
-    [HasCoproduct (fun _ : ULift.{vD} ℕ => X ⊞ X')] :
+    [HasCoproduct (fun _ : ULift.{w} ℕ => X ⊞ X')] :
     swindleHom X X' ≫ swindleInv X X' = 𝟙 _ := by
   apply biprod.hom_ext'
   · simp [swindleHom, swindleInv]
@@ -315,7 +319,7 @@ lemma swindleHom_swindleInv (X X' : C)
 
 omit [HasZeroObject C] in
 lemma swindleInv_swindleHom (X X' : C)
-    [HasCoproduct (fun _ : ULift.{vD} ℕ => X ⊞ X')] :
+    [HasCoproduct (fun _ : ULift.{w} ℕ => X ⊞ X')] :
     swindleInv X X' ≫ swindleHom X X' = 𝟙 _ := by
   apply Sigma.hom_ext
   rintro ⟨n⟩
@@ -326,10 +330,10 @@ lemma swindleInv_swindleHom (X X' : C)
   · simp [swindleHom, swindleInv]
 
 /-- The countable-coproduct form of the Eilenberg swindle for a binary
-biproduct `X ⊞ X'`, indexed in the category's hom universe. -/
+biproduct `X ⊞ X'`, indexed by `ULift ℕ` in any universe. -/
 noncomputable def swindleIso (X X' : C)
-    [HasCoproduct (fun _ : ULift.{vD} ℕ => X ⊞ X')] :
-    X ⊞ (∐ fun _ : ULift.{vD} ℕ => X ⊞ X') ≅ (∐ fun _ : ULift.{vD} ℕ => X ⊞ X') where
+    [HasCoproduct (fun _ : ULift.{w} ℕ => X ⊞ X')] :
+    X ⊞ (∐ fun _ : ULift.{w} ℕ => X ⊞ X') ≅ (∐ fun _ : ULift.{w} ℕ => X ⊞ X') where
   hom := swindleHom X X'
   inv := swindleInv X X'
   hom_inv_id := swindleHom_swindleInv X X'
@@ -363,21 +367,21 @@ small coproducts. Choose $H\in \mathcal{T}$ and integers $a\leq b$. […]
 $\operatorname{smd}(\operatorname{Coprod}(H[a,b])) \subseteq \operatorname{Coprod}(H[a,b+1])$. -/
 @[paper LP26 "lem:closures5"]
 theorem envelope_le_coprod_shiftInterval_succ [HasCoproducts.{vD} C] (H : C) (a b : ℤ) :
-    envelope H a b ≤ Coprod (shiftInterval H a (b + 1)) := by
+    envelope.{vD} H a b ≤ Coprod.{vD} (shiftInterval H a (b + 1)) := by
   rintro X ⟨Y, hY, ⟨r⟩⟩
   obtain ⟨X', ⟨e⟩⟩ := retract_exists_biprod_complement r
-  have hY' : Coprod (shiftInterval H a b) (X ⊞ X') := .of_isoClosure e hY
+  have hY' : Coprod.{vD} (shiftInterval H a b) (X ⊞ X') := .of_isoClosure e hY
   let Z : C := ∐ fun _ : ULift.{vD} ℕ => X ⊞ X'
-  have hZ : Coprod (shiftInterval H a b) Z :=
+  have hZ : Coprod.{vD} (shiftInterval H a b) Z :=
     Coprod.of_sigma (fun _ : ULift.{vD} ℕ => X ⊞ X') (fun _ => hY')
-  have hZ_target : Coprod (shiftInterval H a (b + 1)) Z :=
-    Coprod_mono (shiftInterval_mono H le_rfl (by omega)) Z hZ
-  have hZ_shifted₀ : Coprod (shiftInterval H (a + 1) (b + 1)) (Z⟦(-1 : ℤ)⟧) := by
+  have hZ_target : Coprod.{vD} (shiftInterval H a (b + 1)) Z :=
+    Coprod.monotone (shiftInterval_mono H le_rfl (by omega)) Z hZ
+  have hZ_shifted₀ : Coprod.{vD} (shiftInterval H (a + 1) (b + 1)) (Z⟦(-1 : ℤ)⟧) := by
     have h := map_shift_Coprod (shiftInterval H a b) (-1 : ℤ) hZ
     rw [shiftImage_shiftInterval] at h
     simpa only [sub_neg_eq_add, zero_add] using h
-  have hZ_shifted : Coprod (shiftInterval H a (b + 1)) (Z⟦(-1 : ℤ)⟧) :=
-    Coprod_mono (shiftInterval_mono H (by omega) (by omega)) _ hZ_shifted₀
+  have hZ_shifted : Coprod.{vD} (shiftInterval H a (b + 1)) (Z⟦(-1 : ℤ)⟧) :=
+    Coprod.monotone (shiftInterval_mono H (by omega) (by omega)) _ hZ_shifted₀
   let eZ : X ⊞ Z ≅ Z := swindleIso X X'
   have eT : binaryBiproductTriangle X Z ≅
       Triangle.mk (biprod.inl ≫ eZ.hom) (eZ.inv ≫ biprod.snd) 0 :=
@@ -420,7 +424,7 @@ theorem coprod_shiftInterval_le_liftableClass (G : D) (A : ℤ)
     (hPK : P ≤ K) (hKshift : ∀ {X : D}, K X → K (X⟦(1 : ℤ)⟧))
     (hshift : ∀ n : ℤ, -A - 1 ≤ n → n ≤ A →
       liftableClass iStar P K ((iStar.obj G)⟦n⟧)) :
-    Coprod (shiftInterval (iStar.obj G) (-A) (A + 1)) ≤ liftableClass iStar P K := by
+    Coprod.{vZ} (shiftInterval (iStar.obj G) (-A) (A + 1)) ≤ liftableClass iStar P K := by
   let : (liftableClass iStar P K).IsClosedUnderIsomorphisms :=
     liftableClass_strictFull iStar P K
   let : (liftableClass iStar P K).IsTriangulatedClosed₂ :=
@@ -445,4 +449,4 @@ theorem coprod_shiftInterval_le_liftableClass (G : D) (A : ℤ)
 end Proposition48
 
 end
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

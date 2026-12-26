@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
 import StacksFrontier.AlgebraicGeometry.Spaces.QuasiCompactDiagonalQuasiAffine
@@ -40,10 +41,10 @@ over `Spec ℤ` (Stacks 03I5; `viewOverIntegers` is `Λ` on objects):
    quasi-affine (02LR)).
 3. `U ⟶ Spec ℤ` is quasi-affine, `U` being a quasi-affine scheme (AxiomMath's
    `isQuasiAffineHom_of_isQuasiAffine`).
-4. **Lemma 2.18** over `Spec ℤ` (`Conservative.isQuasiAffineHom_of_comp_of_diagonal`, already proved
-   over algebraic spaces) gives that `Λf : ΛU ⟶ ΛX` is quasi-affine.
+4. **Lemma 2.18** over `Spec ℤ` (`AlgebraicSpace.isQuasiAffineHom_of_comp_of_diagonal`) gives that
+   `Λf : ΛU ⟶ ΛX` is quasi-affine.
 5. `Λ` reflects the property for the representable morphism `f` (AxiomMath's
-   `OverShriek.presheaf_of_presheaf_map_relocalize`; Stacks 03WM (1) ⟺ (2),
+   `OverShriek.presheaf_of_presheaf_map_relocalize`; Stacks 03WM (1) ⇔ (2),
    `presheaf_isQuasiAffineHom_iff`), since it does not change underlying morphisms of schemes.
 
 ## Rendering
@@ -55,12 +56,12 @@ over `Spec ℤ` (Stacks 03I5; `viewOverIntegers` is `Λ` on objects):
   with `U` quasi-affine (Mathlib's `Scheme.IsQuasiAffine`) and a morphism `f : h_U ⟶ X` of
   algebraic spaces.  Every morphism of schemes to `X` is of this form (its structure morphism to
   `S` is the composite with `X ⟶ S`).
-* Quasi-affine morphisms are `Statements.IsQuasiAffineHom` (AxiomMath's `IsQuasiAffineHom`,
+* Quasi-affine morphisms are `AlgebraicSpace.IsQuasiAffineHom` (AxiomMath's `IsQuasiAffineHom`,
   Stacks 03WL).
 
-## Assumptions
+## Implementation notes
 
-None: Stacks 03WN, used through Lemma 2.18, is AxiomMath's `IsQuasiAffineHom.comp`.
+Stacks 03WN, used through Lemma 2.18, is AxiomMath's `IsQuasiAffineHom.comp`.
 -/
 
 noncomputable section
@@ -68,9 +69,8 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry CategoryTheory.OverShriek
 open AlgebraicGeometry.Space hiding yonedaSpace
 
-namespace RelativeFM.Spaces.Points
+namespace FourierMukai.AlgebraicSpace
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
 
 universe u
 
@@ -120,7 +120,7 @@ quasi-affine (Stacks 02X3, from AxiomMath's
 `presheaf_isQuasiAffineHom_diag_of_isQuasiSeparatedOver`). -/
 theorem isQuasiAffineHom_diagonal_overIntegers {X : AlgebraicSpaces B S hS}
     (hX : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    Statements.IsQuasiAffineHom (pullback.diagonal (toIntegersSpace hZ (overIntegers hZ X))) := by
+    IsQuasiAffineHom (pullback.diagonal (toIntegersSpace hZ (overIntegers hZ X))) := by
   set X' := overIntegers hZ X
   set τ := toIntegersSpace hZ X'
   -- the product `X' ⨯ X'`, stated once: the search for `HasLimit (pair X'.1 X'.1)` at each use
@@ -151,7 +151,7 @@ theorem isQuasiAffineHom_diagonal_overIntegers {X : AlgebraicSpaces B S hS}
 quasi-affine. -/
 theorem isQuasiAffineHom_toIntegersSpace_of_isQuasiAffine (U : BigFppfOver B S hS)
     (hU : Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj U)) :
-    Statements.IsQuasiAffineHom (toIntegersSpace hZ (overIntegers hZ (yonedaSpace B S hS U))) := by
+    IsQuasiAffineHom (toIntegersSpace hZ (overIntegers hZ (yonedaSpace B S hS U))) := by
   set k := toIntegers (hS := hS) hZ
   let m : (Over.map k).obj U ⟶ Over.mk (𝟙 (B.obj hZ)) := Over.mkIdTerminal.from _
   have hm : AlgebraicGeometry.IsQuasiAffineHom
@@ -171,16 +171,19 @@ theorem isQuasiAffineHom_toIntegersSpace_of_isQuasiAffine (U : BigFppfOver B S h
 
 /-- **Lemma 2.19** (`lem:quasi_affine_diagonal`): let `X` be a quasi-separated algebraic space.
 Then every morphism `f : U ⟶ X` from a quasi-affine scheme `U` is quasi-affine.  Proof: Lemma 2.18
-over `Spec ℤ`, the diagonal of `X` being quasi-affine (module docstring). -/
+over `Spec ℤ`, the diagonal of `X` being quasi-affine (module docstring).
+
+Source statement: Let $X$ be a quasi-separated algebraic space. Then every morphism to $X$ from a
+quasi-affine scheme is quasi-affine. -/
 @[paper GL26 "lem:quasi_affine_diagonal"]
 theorem isQuasiAffineHom_of_isQuasiAffine {X : AlgebraicSpaces B S hS} (hX :
     IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (U : BigFppfOver B S hS) (hU : Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj U))
-    (f : yonedaSpace B S hS U ⟶ X) : Statements.IsQuasiAffineHom f := by
+    (f : yonedaSpace B S hS U ⟶ X) : IsQuasiAffineHom f := by
   set k := toIntegers (hS := hS) hZ
   -- Step 4: `Λf` is quasi-affine, by Lemma 2.18 over `Spec ℤ`.
-  have h4 : Statements.IsQuasiAffineHom (overIntegersMap hZ f) :=
-    Conservative.isQuasiAffineHom_of_comp_of_diagonal (overIntegersMap hZ f)
+  have h4 : IsQuasiAffineHom (overIntegersMap hZ f) :=
+    isQuasiAffineHom_of_comp_of_diagonal (overIntegersMap hZ f)
       (toIntegersSpace hZ (overIntegers hZ (yonedaSpace B S hS U)))
       (toIntegersSpace hZ (overIntegers hZ X))
       (ObjectProperty.hom_ext _ (isTerminal_integersSpace_hom hZ _ _))
@@ -209,4 +212,4 @@ theorem isQuasiAffineHom_of_isQuasiAffine {X : AlgebraicSpaces B S hS} (hX :
 
 end Lemma219
 
-end RelativeFM.Spaces.Points
+end FourierMukai.AlgebraicSpace

@@ -30,6 +30,8 @@ for schemes.
   as a member.
 * `AlgebraicGeometry.Space.exists_eq_top_of_forall_le_imp_eq_top_of_directed`: the same for a
   directed family with any index type.
+* `AlgebraicGeometry.Space.exists_forall_isIso_of_isColimit_of_mono`: an increasing sequence of
+  submodules whose union is of finite type is stationary.
 * `AlgebraicGeometry.Space.exists_finiteTypeQuasicoherentSubobject_epi_comp`: the statement
   above.
 
@@ -173,6 +175,26 @@ theorem exists_eq_top_of_forall_le_imp_eq_top_of_directed {ι : Type*} [Nonempty
     (fun _ _ h ↦ e.symm.monotone h) hqc hM fun N hN ↦ hsup N fun i ↦ hQe i ▸ hN _
   obtain ⟨i, hi⟩ := (e.symm k).2
   exact ⟨i, hi.trans hk⟩
+
+omit [Preorder K] [Nonempty K] [IsDirectedOrder K] in
+/-- **An increasing sequence of submodules whose union is of finite type is stationary**, on a
+quasi-compact algebraic space: if the maps of a sequence of modules to its colimit are monomorphisms
+and the colimit is of finite type, then all but finitely many of them are isomorphisms. -/
+theorem exists_forall_isIso_of_isColimit_of_mono {D : ℕ ⥤ Modules.{u, u} B S hS F hF}
+    {c : Cocone D} (hc : IsColimit c) (hm : ∀ n, Mono (c.ι.app n))
+    (hqc : IsQuasiCompactSpace B S hS F) (hfin : c.pt.IsFiniteType) :
+    ∃ n, ∀ m, n ≤ m → IsIso (c.ι.app m) := by
+  let Q (n : ℕ) : Subobject c.pt := Subobject.mk (c.ι.app n)
+  have hQ : Monotone Q := fun m n h ↦
+    Subobject.mk_le_mk_of_comm (D.map (homOfLE h)) (c.w (homOfLE h))
+  obtain ⟨n, hn⟩ := exists_eq_top_of_forall_le_imp_eq_top_of_directed hQ.directed_le hqc hfin
+    fun N hN ↦ (Subobject.isIso_arrow_iff_eq_top N).1 (by
+      have hd : hc.desc ⟨_, { app := fun n ↦ Subobject.ofMkLE _ N (hN n)
+                              naturality := fun _ _ _ ↦ (cancel_mono N.arrow).1 (by simp) }⟩ ≫
+          N.arrow = 𝟙 _ := hc.hom_ext fun n ↦ by simp
+      have : IsSplitEpi N.arrow := ⟨⟨_, hd⟩⟩
+      exact isIso_of_mono_of_isSplitEpi _)
+  exact ⟨n, fun m h ↦ (Subobject.isIso_iff_mk_eq_top _).2 (top_le_iff.1 (hn ▸ hQ h))⟩
 
 end Quotients
 

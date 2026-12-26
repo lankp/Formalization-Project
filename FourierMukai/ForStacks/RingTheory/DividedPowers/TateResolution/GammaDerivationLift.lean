@@ -79,7 +79,7 @@ theorem exists_isGammaDerivation_chain_comp_eq (β : U ⟶ V) (hβ : Function.Su
   have hd := hυ'.gammaDerivationDifferential G d
   rw [sub_add_cancel] at hd
   refine ⟨ϑ₀ + gammaDerivationDifferential d U (n - 1) υ', h₀.add hd, ?_, ?_⟩
-  · rw [gammaDerivationDifferential_add, hc₀,
+  · rw [map_add, hc₀,
       gammaDerivationDifferential_gammaDerivationDifferential, add_zero]
   · rw [LinearMap.comp_add, comp_gammaDerivationDifferential, ← hυd, add_sub_cancel]
 
@@ -94,9 +94,9 @@ theorem exists_isGammaDerivation_sub_eq_differential (β : U ⟶ V)
     ∃ υ : A →ₗ[R] U.M, G.IsGammaDerivation U.grading (-(n - 1)) υ ∧
       ϑ - ϑ' = gammaDerivationDifferential d U (n - 1) υ :=
   G.exists_isGammaDerivation_eq_differential d β hβq (h.sub h')
-    (by rw [gammaDerivationDifferential_sub, hc, hc', sub_zero])
+    (by rw [map_sub, hc, hc', sub_zero])
     (G.isGammaDerivation_zero V.grading _)
-    (by rw [LinearMap.comp_sub, hβ, sub_self, gammaDerivationDifferential_zero])
+    (by rw [LinearMap.comp_sub, hβ, sub_self, map_zero])
 
 /-- Two chain Γ-derivations into `U` with the same composite with a surjective quasi-isomorphism
 `β : U ⟶ V` differ by the differential of a Γ-derivation `υ` with `β ∘ υ = 0`. -/
@@ -113,7 +113,7 @@ theorem exists_isGammaDerivation_sub_eq_differential_of_surjective (β : U ⟶ V
   obtain ⟨ω, hω, hωc, hωβ⟩ := G.exists_isGammaDerivation_chain_comp_eq d β hβs hβq
     (hυ.comp_hom β) (by
       rw [← comp_gammaDerivationDifferential, ← hυd, LinearMap.comp_sub, hβ, sub_self])
-  exact ⟨υ - ω, hυ.sub hω, by rw [gammaDerivationDifferential_sub, hωc, sub_zero, hυd],
+  exact ⟨υ - ω, hυ.sub hω, by rw [map_sub, hωc, sub_zero, hυd],
     by rw [LinearMap.comp_sub, hωβ, sub_self]⟩
 
 /-- If `U` vanishes in negative homological degrees and `β : U ⟶ V` is a surjective
@@ -166,7 +166,7 @@ theorem exists_isGammaDerivation_chain_comp_eq_of_generator
       have h := h₀.map_mem (G.generator_mem_grade j)
       rwa [hj, sub_neg_eq_add, neg_add_cancel] at h))
     (fun j hj ↦ by rw [map_sub, hβu j hj, LinearMap.comp_apply, sub_self])
-  exact ⟨ϑ₀ + τ, h₀.add hτ, by rw [gammaDerivationDifferential_add, hc₀, hτc, add_zero],
+  exact ⟨ϑ₀ + τ, h₀.add hτ, by rw [map_add, hc₀, hτc, add_zero],
     by rw [LinearMap.comp_add, hβτ, add_zero],
     fun j hj ↦ by rw [LinearMap.add_apply, hτw j hj, add_sub_cancel]⟩
 

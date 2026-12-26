@@ -3,7 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.SumUniverse
+import FourierMukai.WeakApproximability.CompactThick
 
 /-!
 # The zero subcategory
@@ -15,23 +15,18 @@ in the sense of Definition 2.1 of [LP26] and for every coproduct universe `w`.
 
 ## Main definitions
 
-* `RelativeWeakApprox.zeroObjects`: the zero objects.
-* `RelativeWeakApprox.ZeroSubcategory`: the full subcategory of zero objects.
-* `RelativeWeakApprox.ZeroSubcategory.tStructure`: its trivial `t`-structure.
-* `RelativeWeakApprox.ZeroSubcategory.paperWeakApproximationData`,
-  `RelativeWeakApprox.ZeroSubcategory.sumUniversePaperWeakApproximationData`: weak approximation
+* `FourierMukai.WeakApproximability.zeroObjects`: the zero objects.
+* `FourierMukai.WeakApproximability.ZeroSubcategory`: the full subcategory of zero objects.
+* `FourierMukai.WeakApproximability.ZeroSubcategory.tStructure`: its trivial `t`-structure.
+* `FourierMukai.WeakApproximability.ZeroSubcategory.weakApproximationData`,
+  `FourierMukai.WeakApproximability.ZeroSubcategory.weakApproximationData`: weak approximation
   data on it (generator `0`, `A = 1`).
 
 ## Main results
 
-* `RelativeWeakApprox.ZeroSubcategory.satisfiesPaperWA`,
-  `RelativeWeakApprox.ZeroSubcategory.satisfiesPaperWA_sumUniverse`: `ZeroSubcategory C` is
+* `FourierMukai.WeakApproximability.ZeroSubcategory.isWeaklyApproximable`,
+  `FourierMukai.WeakApproximability.ZeroSubcategory.isWeaklyApproximable`: `ZeroSubcategory C` is
   weakly approximable.
-
-## Implementation notes
-
-The declarations keep the namespace `RelativeWeakApprox.PaperHypothesesW6.NonVacuity` in which
-they were introduced; their renaming is left to a renaming task.
 
 ## References
 
@@ -40,11 +35,10 @@ they were introduced; their renaming is left to a renaming task.
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-open RelativeWeakApprox RelativeWeakApprox.PaperM2
 open ZeroObject
 
 universe w v u
@@ -121,10 +115,10 @@ def ZeroSubcategory.tStructure : TStructure (ZeroSubcategory C) where
 /-- **Non-vacuity of Definition 2.1**: `(G, ZeroSubcategory.tStructure C, 1)` satisfies the
 conditions of weak approximation data on `ZeroSubcategory C`, for every object `G`. -/
 theorem ZeroSubcategory.isWeakApproximationData (G : ZeroSubcategory C) :
-    IsWeakApproximationData G (ZeroSubcategory.tStructure C) 1 where
+    IsWeakApproximationData.{w} G (ZeroSubcategory.tStructure C) 1 where
   A_pos := one_pos
   G_compact := isCompactAb_of_isZero (ZeroSubcategory.isZero _)
-  G_paperGenerates := fun {E} _ => ZeroSubcategory.isZero E
+  G_isZeroDetecting := fun {E} _ => ZeroSubcategory.isZero E
   G_mem_le := trivial
   hom_vanishing := fun _ _ => (ZeroSubcategory.isZero _).eq_of_src _ _
   exists_triangle F _ :=
@@ -132,16 +126,18 @@ theorem ZeroSubcategory.isWeakApproximationData (G : ZeroSubcategory C) :
       ObjectProperty.le_retractClosure _ _
         (Coprod.of_mem _ (shiftInterval_self _ (by omega) (by omega))), trivial⟩
 
-/-- Weak approximation data on `ZeroSubcategory C` (generator `0`, `A = 1`). -/
-def ZeroSubcategory.paperWeakApproximationData :
-    PaperWeakApproximationData (ZeroSubcategory C) where
+/-- Weak approximation data on `ZeroSubcategory C` (generator `0`, `A = 1`), for every coproduct
+universe `w`. -/
+def ZeroSubcategory.weakApproximationData :
+    WeakApproximationData.{w} (ZeroSubcategory C) where
   G := ⟨0, isZero_zero C⟩
   t := ZeroSubcategory.tStructure C
   A := 1
   isWeakApproximationData := ZeroSubcategory.isWeakApproximationData C _
 
-theorem ZeroSubcategory.satisfiesPaperWA : SatisfiesPaperWA (ZeroSubcategory C) :=
-  ⟨ZeroSubcategory.paperWeakApproximationData C⟩
+/-- `ZeroSubcategory C` is weakly approximable for every coproduct universe `w`. -/
+theorem ZeroSubcategory.isWeaklyApproximable : IsWeaklyApproximable.{w} (ZeroSubcategory C) :=
+  ⟨ZeroSubcategory.weakApproximationData C⟩
 
 /-- The morphism types of `ZeroSubcategory C` are subsingletons, hence `w`-small for every `w`. -/
 instance : LocallySmall.{w} (ZeroSubcategory C) where
@@ -149,30 +145,8 @@ instance : LocallySmall.{w} (ZeroSubcategory C) where
     have : Subsingleton (X ⟶ Y) := ⟨fun a b => (ZeroSubcategory.isZero X).eq_of_src a b⟩
     infer_instance
 
-/-- Weak approximation data on `ZeroSubcategory C` for any coproduct universe `w` (generator `0`,
-`A = 1`). -/
-def ZeroSubcategory.sumUniversePaperWeakApproximationData :
-    SumUniverse.PaperWeakApproximationData.{w} (ZeroSubcategory C) where
-  G := ⟨0, isZero_zero C⟩
-  t := ZeroSubcategory.tStructure C
-  A := 1
-  A_pos := one_pos
-  G_compact := SumUniverse.isCompactAb_of_isZero (ZeroSubcategory.isZero _)
-  G_paperGenerates := fun {E} _ => ZeroSubcategory.isZero E
-  G_mem_le := trivial
-  hom_vanishing := fun _ _ => (ZeroSubcategory.isZero _).eq_of_src _ _
-  exists_triangle F _ :=
-    ⟨⟨0, isZero_zero C⟩, F, 0, 𝟙 F, 0, ZeroSubcategory.mem_distTriang _,
-      ObjectProperty.le_retractClosure _ _
-        (SumUniverse.Coprod.of_mem _ (shiftInterval_self _ (by omega) (by omega))), trivial⟩
-
-/-- `ZeroSubcategory C` is weakly approximable for every coproduct universe `w`. -/
-theorem ZeroSubcategory.satisfiesPaperWA_sumUniverse :
-    SumUniverse.SatisfiesPaperWA.{w} (ZeroSubcategory C) :=
-  ⟨ZeroSubcategory.sumUniversePaperWeakApproximationData C⟩
-
 end ZeroSubcategory
 
 end
 
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

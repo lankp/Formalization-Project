@@ -41,7 +41,9 @@ variable (R : Type u) [CommRing R] [IsLocalRing R] (M : Type u) [AddCommGroup M]
 
 /-- The `n`-th Betti number $\beta_n^R(M)$ of a module `M` over a local ring `R` with residue
 field $\kappa$: the length of the `R`-module $\operatorname{Ext}^n_R(M, \kappa)$, that is, its
-dimension over $\kappa$ (zero if it is infinite). -/
+dimension over $\kappa$ (zero if it is infinite).  For `R` Noetherian and `M` finite the length is
+finite (`IsLocalRing.isFiniteLength_ext_residueField`) and equals this dimension
+(`IsLocalRing.finite_and_finrank_ext_residueField`). -/
 noncomputable def bettiNumber (n : ℕ) : ℕ :=
   (Module.length R (Ext.{u} (ModuleCat.of R M) (ModuleCat.of R (ResidueField R)) n)).toNat
 

@@ -84,8 +84,6 @@ lemma quasiIso_unop_opEquivalence_inverse_map_iff
     HomologicalComplex.quasiIso_restrictionMap_iff_of_surjective _ _
       (fun n ↦ ⟨-n, by simp⟩)]
 
-set_option backward.isDefEq.respectTransparency.types false in
-set_option backward.defeqAttrib.useBackward true in
 /-- A complex strictly bounded above by `d` over an abelian category with enough projectives
 has a quasi-isomorphic complex of projectives strictly bounded above by `d`. -/
 lemma exists_projective_resolution_of_isStrictlyLE [EnoughProjectives C]
@@ -97,7 +95,7 @@ lemma exists_projective_resolution_of_isStrictlyLE [EnoughProjectives C]
   have hKop : Kop.IsStrictlyGE (-d) := by
     rw [CochainComplex.isStrictlyGE_iff]
     intro i hi
-    exact (K.isZero_of_isStrictlyLE d _ (by dsimp; lia)).op
+    exact (K.isZero_of_isStrictlyLE d (-i) (by lia)).op
   let : Kop.IsStrictlyGE (-d) := hKop
   obtain ⟨L, i, hi, hL, hLge⟩ :=
     CochainComplex.Plus.modelCategoryQuillen.exists_quasiIso_injective Kop (-d)

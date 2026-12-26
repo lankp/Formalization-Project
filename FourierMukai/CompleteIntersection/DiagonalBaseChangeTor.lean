@@ -6,6 +6,7 @@ Authors: Pat Lank
 import FourierMukai.CompleteIntersection.ExtensionBarResolution
 import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.Monoidal.ExtendScalarsBaseChange
 import FourierMukai.ForMathlib.CategoryTheory.Abelian.LeftDerived
+import FourierMukai.Tags.Attribute
 import Mathlib.CategoryTheory.Monoidal.Tor
 
 /-!
@@ -166,14 +167,14 @@ degree `n` for the terms `Bₙ` of the bar resolution, in the role of
 $R \otimes_k A^{\otimes_k n} \otimes_k R$. -/
 def diagonalBaseChangeBarComplex : ChainComplex (ModuleCat.{u} (R ⊗[k] R)) ℕ :=
   ((extendScalars.{u, u, u} (extensionTensorMap P)).mapHomologicalComplex _).obj
-    (barResolution (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring)
+    (ModuleCat.barResolution (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring)
       (B := P.Ring)).toRingHom (diagonalModule k P.Ring))
 
 omit [Module.Projective k P.Ring] [Module.Projective k R] in
 lemma diagonalBaseChangeBarComplex_d (i j : ℕ) :
     (diagonalBaseChangeBarComplex P).d i j =
       (extendScalars.{u, u, u} (extensionTensorMap P)).map
-        ((barResolution (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring)
+        ((ModuleCat.barResolution (Algebra.TensorProduct.includeRight (R := k) (A := P.Ring)
           (B := P.Ring)).toRingHom (diagonalModule k P.Ring)).d i j) :=
   rfl
 

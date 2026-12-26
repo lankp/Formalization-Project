@@ -64,10 +64,11 @@ def diagonalBarObjMap (n : ℕ) :
 /-- The morphism from the two-sided bar resolution of `A` to the two-sided bar resolution of
 `B`, restricted to `A ⊗[k] A`, induced by a homomorphism `g : A → B` of `k`-algebras. -/
 def diagonalBarResolutionMap :
-    barResolution (Algebra.TensorProduct.includeRight (R := k) (A := A) (B := A)).toRingHom
+    ModuleCat.barResolution (Algebra.TensorProduct.includeRight (R := k) (A := A)
+      (B := A)).toRingHom
         (diagonalModule k A) ⟶
       ((restrictScalars.{u, u, u} (Algebra.TensorProduct.map g g).toRingHom).mapHomologicalComplex
-        _).obj (barResolution (Algebra.TensorProduct.includeRight (R := k) (A := B)
+        _).obj (ModuleCat.barResolution (Algebra.TensorProduct.includeRight (R := k) (A := B)
           (B := B)).toRingHom (diagonalModule k B)) :=
   barResolutionMap _ _ g.toRingHom (Algebra.TensorProduct.map g g).toRingHom
     (map_comp_includeRight g) (diagonalModuleMap g)

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.GluedNormalization
 
@@ -15,11 +16,13 @@ applied to `X ⊕ Y`.
 
 ## Main definitions
 
-* `RelativeWeakApprox.CompactHomZeroAtTop`: `Hom(X, Y⟦n⟧) = 0` for all compact `X`, `Y` and `n ≫ 0`.
+* `FourierMukai.WeakApproximability.CompactHomZeroAtTop`: `Hom(X, Y⟦n⟧) = 0` for all compact `X`,
+  `Y` and `n ≫ 0`.
 
 ## Main results
 
-* `RelativeWeakApprox.compactHomZeroAtTop_of_isClassicalGeneratorOnCompacts`: the statement above.
+* `FourierMukai.WeakApproximability.compactHomZeroAtTop_of_isClassicalGeneratorOnCompacts`: the
+  statement above.
 
 ## References
 
@@ -28,7 +31,7 @@ applied to `X ⊕ Y`.
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -41,14 +44,14 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
 
 /-- `Hom(X, Y⟦n⟧) = 0` for all compact objects `X`, `Y` of `C` and all `n ≫ 0`. -/
 def CompactHomZeroAtTop (C : Type u) [Category.{v} C] [HasShift C ℤ] [Preadditive C] : Prop :=
-  ∀ X Y : C, IsCompactAb X → IsCompactAb Y → EventuallyHomZero X Y
+  ∀ X Y : C, IsCompactAb.{v} X → IsCompactAb.{v} Y → EventuallyHomZero X Y
 
 /-- If `G` classically generates the compact objects and `Hom(G, G⟦n⟧) = 0` for `n ≫ 0`, then
 `Hom(X, Y⟦n⟧) = 0` for all compact `X`, `Y` and `n ≫ 0`. -/
 theorem compactHomZeroAtTop_of_isClassicalGeneratorOnCompacts {G : C}
-    (hG : EventuallyHomZero G G) (hgen : IsClassicalGeneratorOnCompacts G) :
+    (hG : EventuallyHomZero G G) (hgen : IsClassicalGeneratorOnCompacts.{v} G) :
     CompactHomZeroAtTop C := by
   intro X Y hX hY
   exact eventuallyHomZero_of_compact hG hgen hX hY
 
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

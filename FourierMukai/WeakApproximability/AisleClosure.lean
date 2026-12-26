@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.Recollement
 import FourierMukai.WeakApproximability.Closure
@@ -18,23 +19,24 @@ any shape, and closure under extensions.
 
 ## Main results
 
-* `RelativeWeakApprox.TStructure.le_isClosedUnderColimitsOfShape`: Every existent colimit of objects
-  in an aisle again lies in that aisle.
-* `RelativeWeakApprox.TStructure.le_isTriangulatedClosed₂`: A fixed degree of a t-structure is
-  closed under extensions.
-* `RelativeWeakApprox.coprod_le_tStructure_le`, `RelativeWeakApprox.coprod_shiftTail_le`: the
-  closure under coproducts and extensions of a class of objects of `D^{≤n}`, in particular of the
-  nonnegative shifts of one, is contained in `D^{≤n}`.
+* `FourierMukai.WeakApproximability.TStructure.le_isClosedUnderColimitsOfShape`: Every existent
+  colimit of objects in an aisle again lies in that aisle.
+* `FourierMukai.WeakApproximability.TStructure.le_isTriangulatedClosed₂`: A fixed degree of a
+  t-structure is closed under extensions.
+* `FourierMukai.WeakApproximability.coprod_le_tStructure_le`,
+  `FourierMukai.WeakApproximability.coprod_shiftTail_le`: the closure under coproducts and
+  extensions of a class of objects of `D^{≤n}`, in particular of the nonnegative shifts of one, is
+  contained in `D^{≤n}`.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 
-universe vD uD vU uU
+universe w vD uD vU uU
 
 section AisleClosure
 
@@ -63,8 +65,8 @@ theorem TStructure.le_isTriangulatedClosed₂ (t : TStructure C) (n : ℤ) :
 /-- The closure under coproducts and extensions of a class of objects of `D^{≤n}` is contained in
 `D^{≤n}`. -/
 theorem coprod_le_tStructure_le (t : TStructure C) {n : ℤ} {Q : ObjectProperty C}
-    (hQ : Q ≤ t.le n) : Coprod Q ≤ t.le n := by
-  have (J : Type vD) : (t.le n).IsClosedUnderColimitsOfShape (Discrete J) :=
+    (hQ : Q ≤ t.le n) : Coprod.{w} Q ≤ t.le n := by
+  have (J : Type w) : (t.le n).IsClosedUnderColimitsOfShape (Discrete J) :=
     TStructure.le_isClosedUnderColimitsOfShape t n (Discrete J)
   have : (t.le n).IsTriangulatedClosed₂ := TStructure.le_isTriangulatedClosed₂ t n
   exact Coprod.le hQ
@@ -72,7 +74,7 @@ theorem coprod_le_tStructure_le (t : TStructure C) {n : ℤ} {Q : ObjectProperty
 /-- If `H` lies in `D^{≤n}`, so does every object of the closure of its shifts `H[m]`, `m ≥ 0`,
 under coproducts and extensions. -/
 theorem coprod_shiftTail_le (t : TStructure C) (H : C) (n : ℤ) (hH : t.le n H) :
-    Coprod (shiftTail H 0) ≤ t.le n := by
+    Coprod.{w} (shiftTail H 0) ≤ t.le n := by
   refine coprod_le_tStructure_le t ?_
   rintro X ⟨m, hm, ⟨e⟩⟩
   exact (t.le n).prop_of_iso e.symm
@@ -80,4 +82,4 @@ theorem coprod_shiftTail_le (t : TStructure C) (H : C) (n : ℤ) (hH : t.le n H)
 
 end AisleClosure
 
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

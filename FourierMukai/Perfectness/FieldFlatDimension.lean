@@ -23,23 +23,25 @@ for every bounded `A`: the object `E` has finite flat dimension.
 
 ## Main results
 
-* `RelativeFM.Spaces.Perfectness.dbqc_tensorObj_of_dbCoh_of_isField`: on an affine object whose
+* `FourierMukai.Perfectness.dbqc_tensorObj_of_dbCoh_of_isField`: on an affine object whose
   ring is a field, `E ⊗^L A ∈ D^b_qc` for `E ∈ D^b_coh` and `A ∈ D^b_qc`.
-* `RelativeFM.Spaces.Perfectness.hasFiniteFlatDimension_of_dbCoh_space`: objects of
+* `FourierMukai.Perfectness.hasFiniteFlatDimension_of_dbCoh_space`: objects of
   `D^b_coh(Spec k)` have finite flat dimension.
-* `RelativeFM.Spaces.Perfectness.HasFiniteFlatDimension.isRelativelyPerfect`: an object of finite
+* `FourierMukai.Perfectness.HasFiniteFlatDimension.isRelativelyPerfect`: an object of finite
   flat dimension is relatively perfect over every flat morphism.
-* `RelativeFM.Spaces.Perfectness.HasFiniteFlatDimension.of_iso`,
-  `RelativeFM.Spaces.Perfectness.HasFiniteFlatDimension.pull_iso`: finite flat dimension is
+* `FourierMukai.Perfectness.HasFiniteFlatDimension.of_iso`,
+  `FourierMukai.Perfectness.HasFiniteFlatDimension.pull_iso`: finite flat dimension is
   invariant under isomorphisms of objects and of algebraic spaces.
 -/
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Perfectness
+namespace FourierMukai.Perfectness
 
-open RelativeFM.Spaces.Statements RelativeFM.Spaces.Points
+open FourierMukai.RelativelyPerfect
+
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -65,8 +67,8 @@ theorem dbqc_tensorObj_of_dbCoh_of_isField (hZ : B.Contains (⊤_ Scheme.{u}))
   have hmax : (⊥ : Ideal R).IsMaximal := Ring.isField_iff_maximal_bot.1 hk
   have : (Dbqc (Space.yonedaSpace B S hS U)).IsClosedUnderIsomorphisms := ⟨dbqc_of_iso⟩
   let T := (tensor (Space.yonedaSpace B S hS U)).flip.obj A
-  let : T.CommShift ℤ := QuasiPerfectRest.tensorFlipObj_commShift A
-  have : T.IsTriangulated := QuasiPerfectRest.tensorFlipObj_isTriangulated A
+  let : T.CommShift ℤ := RelativelyQuasiPerfect.instCommShiftTensorFlipObj A
+  have : T.IsTriangulated := RelativelyQuasiPerfect.tensorFlipObj_isTriangulated A
   let Φ : DerivedCategory (ModuleCat.{u} R) ⥤ D B S hS (Space.yonedaSpace B S hS U) :=
     representedAffineDerivedAssociated B S hS U
   let hΦ : Φ.CommShift ℤ :=
@@ -86,7 +88,7 @@ theorem dbqc_tensorObj_of_dbCoh_of_isField (hZ : B.Contains (⊤_ Scheme.{u}))
       (Submodule.quotEquivOfEqBot ⊥ rfl).symm.toModuleIso)
       (dbqc_of_iso (T.mapIso
         (representedAffineDerivedAssociatedSingleUnitIso B S hS U 0) ≪≫
-          BoxGeneration.leftUnitIso A).symm hA)
+          RelativelyQuasiPerfect.leftUnitIso A).symm hA)
   have hfin : ∀ Y : ModuleCat.{u} R, Module.Finite R Y →
       Pr ((DerivedCategory.singleFunctor _ 0).obj Y) := fun Y _ ↦
     DerivedNakayama.devissage_torsionBy ⊥
@@ -115,7 +117,7 @@ theorem dbqc_tensorObj_of_dbCoh_of_isField (hZ : B.Contains (⊤_ Scheme.{u}))
     (DerivedNakayama.devissage_bounded Pr hiso
       (fun X n h ↦ dbqc_of_iso
         (T.mapIso ((Φ.commShiftIso n).app X) ≪≫ (T.commShiftIso n).app (Φ.obj X)).symm
-        (Dbcoh.dbqc_shift h n)) hext
+        (BaseChange.dbqc_shift h n)) hext
       (fun Y ↦ Module.Finite R Y) (fun e _ ↦ Module.Finite.equiv e.toLinearEquiv)
       (fun Y hY ↦ have := ModuleCat.subsingleton_of_isZero hY; inferInstance) hfin
       _ N a hge hle hN)
@@ -126,7 +128,7 @@ end Affine
 theorem hasFiniteFlatDimension_of_dbCoh_space (hZ : B.Contains (⊤_ Scheme.{u}))
     {X : AlgebraicSpaces B S hS} (x : Representative X) {E : D B S hS x.space}
     (hE : DbCoh x.space E) : HasFiniteFlatDimension x.space E := by
-  let U := Points.fieldObject hS x.contained x.toBase
+  let U := AlgebraicSpace.fieldObject hS x.contained x.toBase
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj U) :=
     inferInstanceAs (IsAffine (Spec (.of x.carrier)))
   have hk : IsField Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) :=
@@ -134,29 +136,30 @@ theorem hasFiniteFlatDimension_of_dbCoh_space (hZ : B.Contains (⊤_ Scheme.{u})
       (show Γ(Spec (.of x.carrier), ⊤) ≃* x.carrier from
         (Scheme.ΓSpecIso (.of x.carrier)).commRingCatIsoToRingEquiv.toMulEquiv)
   exact ⟨hE.1.2, fun A hA ↦ dbqc_tensorObj_of_dbCoh_of_isField U hZ
-    (Dbcoh.isNoetherianSpace_space hZ x) hk hE hA⟩
+    (BaseChange.isNoetherianSpace_space hZ x) hk hE hA⟩
 
 variable {X Y : AlgebraicSpaces B S hS}
 
 /-- Finite flat dimension is invariant under isomorphisms in `D(𝒪_Y)`. -/
 theorem HasFiniteFlatDimension.of_iso {E F : D B S hS Y} (h : HasFiniteFlatDimension Y E)
     (e : E ≅ F) : HasFiniteFlatDimension Y F :=
-  have : (Dqc Y).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived Y
+  have : (Dqc Y).IsClosedUnderIsomorphisms := AlgebraicSpace.isClosedUnderIsomorphisms_dqc Y
   ⟨(Dqc Y).prop_of_iso e h.1, fun A hA ↦
     dbqc_of_iso (((tensor Y).flip.obj A).mapIso e) (h.2 A hA)⟩
 
 /-- An object of finite flat dimension is relatively perfect over every flat morphism. -/
 theorem HasFiniteFlatDimension.isRelativelyPerfect {E : D B S hS Y}
-    (h : HasFiniteFlatDimension Y E) (f : Y ⟶ X) (hf : IsFlatHom f) : IsRelativelyPerfect f E :=
-  ⟨h.1, fun _ hA ↦ h.2 _ (RelPerfect.dbqc_pull_of_isFlat f hf hA)⟩
+    (h : HasFiniteFlatDimension Y E) (f : Y ⟶ X)
+    (hf : IsFlatHom f) : RelativelyPerfect.IsRelativelyPerfect f E :=
+  ⟨h.1, fun _ hA ↦ h.2 _ (RelativelyPerfect.dbqc_pull_of_isFlat f hf hA)⟩
 
 /-- Finite flat dimension is invariant under isomorphisms of algebraic spaces. -/
 theorem HasFiniteFlatDimension.pull_iso {E : D B S hS X} (h : HasFiniteFlatDimension X E)
     (e : Y ≅ X) : HasFiniteFlatDimension Y ((pull e.hom).obj E) := by
   refine ⟨derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS e.hom E h.1, fun A hA ↦ ?_⟩
-  have hA' := RelPerfect.dbqc_pull_of_isFlat e.inv (Openness.isFlatHom_of_iso e.symm) hA
-  exact dbqc_of_iso (RelPerfect.pullTensorIso e.hom E _ ≪≫
+  have hA' := RelativelyPerfect.dbqc_pull_of_isFlat e.inv (Openness.isFlatHom_of_iso e.symm) hA
+  exact dbqc_of_iso (RelativelyPerfect.pullTensorIso e.hom E _ ≪≫
       ((tensor Y).obj _).mapIso (Openness.pullPullInvIso e A))
-    (RelPerfect.dbqc_pull_of_isFlat e.hom (Openness.isFlatHom_of_iso e) (h.2 _ hA'))
+    (RelativelyPerfect.dbqc_pull_of_isFlat e.hom (Openness.isFlatHom_of_iso e) (h.2 _ hA'))
 
-end RelativeFM.Spaces.Perfectness
+end FourierMukai.Perfectness

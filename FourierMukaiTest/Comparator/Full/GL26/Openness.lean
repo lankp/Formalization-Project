@@ -1,0 +1,260 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.Openness.FourierMukaiLocus
+import FourierMukai.Openness.Locus.RelativelyPerfect
+import FourierMukai.Openness.Locus.ResidueCube
+import FourierMukai.Openness.Locus.UnboundedCounterexample
+import FourierMukai.Openness.PartnerSurjectivity
+import FourierMukai.Openness.Partners
+
+/-!
+# The openness of loci: the solution of the comparator for [GL26]
+
+The statements of `Preprints/Full/GL26.lean` on the openness of loci (Section 12), proved from the
+library's tagged theorems.  This is a part of the solution module
+`FourierMukaiTest.Comparator.Full.GL26`.
+
+## References
+
+* [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
+-/
+
+namespace GL26
+
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
+  AlgebraicGeometry.Space Opposite
+open FourierMukai FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries
+  FourierMukai.IntegralTransform FourierMukai.Openness FourierMukai.RelativelyPerfect
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+  {hZ : B.Contains (⊤_ Scheme.{u})}
+
+section Loci
+
+variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
+
+/-- **Lemma 12.2**, by `FourierMukai.Openness.fFOrEquivOn_fibreTransform_iff_of_point_eq`. -/
+theorem lem_independence_for_rep_with_ff_or_eq (hS' : IsNoetherianSpace hZ S')
+    (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
+    (K : D B S hS (Limits.pullback f₁ f₂))
+    (hK : Dqc _ K) (hK' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K)
+    (h₁ : IsRelPerfOverFst f₁ f₂ K) (h₂ : IsRelPerfOverSnd f₁ f₂ K)
+    (x y : Representative S') (hxy : x.point = y.point) :
+    (FullyFaithfulOn (Dqc _) (Dqc _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ x.hom K) ↔
+        FullyFaithfulOn (Dqc _) (Dqc _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ y.hom
+          K)) ∧
+      (IsEquivalenceOn (Dqc _) (Dqc _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ x.hom K)
+        ↔
+        IsEquivalenceOn (Dqc _) (Dqc _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ y.hom
+          K)) :=
+  have h := fun equiv ↦ Openness.fFOrEquivOn_fibreTransform_iff_of_point_eq hZ f₁ f₂ hS' hf₁ hfl₁
+    hf₂ hfl₂ K hK hK' h₁ h₂ equiv x y hxy
+  ⟨h false, h true⟩
+
+/-- **Theorem 12.3**, by `FourierMukai.Openness.isOpen_FMLocus_and_isOpen_fmLocus`. -/
+theorem thm_openness_for_equivalence_fullfaithful_dbcoh (hS' : IsNoetherianSpace hZ S')
+    (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
+    (K : D B S hS (Limits.pullback f₁ f₂))
+    (hK : Dqc _ K) (hK' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K)
+    (h₁ : IsRelPerfOverFst f₁ f₂ K) (h₂ : IsRelPerfOverSnd f₁ f₂ K) :
+    IsOpen (FMLocus f₁ f₂ K) ∧ IsOpen (fmLocus f₁ f₂ K) :=
+  Openness.isOpen_FMLocus_and_isOpen_fmLocus hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hK hK' h₁ h₂
+
+/-- **Corollary 12.4**, by
+`FourierMukai.Openness.preimage_fmLocus_eq_and_preimage_FMLocus_eq`. -/
+theorem cor_deform {T : AlgebraicSpaces B S hS} (t : T ⟶ S') (hS' : IsNoetherianSpace hZ S')
+    (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
+    (K : D B S hS (Limits.pullback f₁ f₂))
+    (hK : Dqc _ K) (hK' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K)
+    (h₁ : IsRelPerfOverFst f₁ f₂ K) (h₂ : IsRelPerfOverSnd f₁ f₂ K) :
+    ptsMap t ⁻¹' fmLocus f₁ f₂ K =
+        fmLocus (pullback.snd f₁ t) (pullback.snd f₂ t)
+          (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t K) ∧
+      ptsMap t ⁻¹' FMLocus f₁ f₂ K =
+        FMLocus (pullback.snd f₁ t) (pullback.snd f₂ t)
+          (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t K) :=
+  Openness.preimage_fmLocus_eq_and_preimage_FMLocus_eq hZ f₁ f₂ t hS' hf₁ hfl₁ hf₂ hfl₂ K hK hK'
+    h₁ h₂
+
+/-- **Corollary 12.5** (1), by
+`FourierMukai.Openness.fFOrEquivOn_dbCoh_baseChange_and_surjective_descent` and
+`FourierMukai.Openness.areFourierMukaiPartners_baseChange`. -/
+theorem cor_FM_partners_detects_surjectivity1 {T : AlgebraicSpaces B S hS} (t : T ⟶ S')
+    (hS' : IsNoetherianSpace hZ S')
+    (hT : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+    (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂) :
+    (∀ K : D B S hS (Limits.pullback f₁ f₂), Dqc _ K → FourierMukai.AlgebraicSpace.IsPseudoCoherent
+      _ K →
+      IsRelPerfOverFst f₁ f₂ K → IsRelPerfOverSnd f₁ f₂ K →
+        (FullyFaithfulOn (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K) →
+          FullyFaithfulOn (DbCoh _) (DbCoh _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t
+            K)) ∧
+        (IsEquivalenceOn (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K) →
+          IsEquivalenceOn (DbCoh _) (DbCoh _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t
+            K))) ∧
+      (Openness.AreFourierMukaiPartners f₁ f₂ →
+        Openness.AreFourierMukaiPartners (pullback.snd f₁ t) (pullback.snd f₂ t)) :=
+  ⟨fun _ hK hK' h₁ h₂ ↦
+    have h := Openness.fFOrEquivOn_dbCoh_baseChange_and_surjective_descent hZ f₁ f₂ t hS' hT hf₁
+      hfl₁ hf₂ hfl₂ hK hK' h₁ h₂
+    ⟨(h false).1, (h true).1⟩,
+    Openness.areFourierMukaiPartners_baseChange hZ f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ hfl₂⟩
+
+/-- **Corollary 12.5** (2), by
+`FourierMukai.Openness.fFOrEquivOn_dbCoh_baseChange_and_surjective_descent`. -/
+theorem cor_FM_partners_detects_surjectivity2 {T : AlgebraicSpaces B S hS} (t : T ⟶ S')
+    (hS' : IsNoetherianSpace hZ S')
+    (hT : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁)
+    (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
+    (ht : IsSurjective B S hS t.hom)
+    (K : D B S hS (Limits.pullback f₁ f₂))
+    (hK : Dqc _ K) (hK' : FourierMukai.AlgebraicSpace.IsPseudoCoherent _ K)
+    (h₁ : IsRelPerfOverFst f₁ f₂ K) (h₂ : IsRelPerfOverSnd f₁ f₂ K) :
+    (FullyFaithfulOn (DbCoh _) (DbCoh _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t K) →
+        FullyFaithfulOn (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K)) ∧
+      (IsEquivalenceOn (DbCoh _) (DbCoh _) (FourierMukai.IntegralTransform.fibreTransform f₁ f₂ t K)
+        →
+        IsEquivalenceOn (DbCoh _) (DbCoh _) (transformOver f₁ f₂ K)) :=
+  have h := Openness.fFOrEquivOn_dbCoh_baseChange_and_surjective_descent hZ f₁ f₂ t hS' hT hf₁ hfl₁
+    hf₂ hfl₂ hK hK' h₁ h₂
+  ⟨(h false).2 ht, (h true).2 ht⟩
+
+/-- **Lemma 12.7**, by `FourierMukai.Openness.isTorIndependentSquare_representativeCube`. -/
+theorem lem_residue_cube_tor_independent (hfl₁ : IsFlatHom f₁) (hfl₂ : IsFlatHom f₂)
+    (x : Representative S') : BaseChange.CubeFacesTorIndependent f₁ f₂ x.hom :=
+  Openness.isTorIndependentSquare_representativeCube f₁ f₂ hfl₁ hfl₂ x
+
+/-- **Proposition 12.8**, by
+`FourierMukai.Openness.isOpen_relPerfLocusFst` and
+`FourierMukai.Openness.isOpen_relPerfLocusSnd`. -/
+theorem prop_relatively_perfect_locus (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+    (hf₂ : IsProperHom f₂) (K : D B S hS (Limits.pullback f₁ f₂)) (hK : DbCoh _ K) :
+    (IsFlatHom f₂ →
+      IsOpen {p : Pts S' | ∃ x : Representative S', x.Represents p ∧
+          IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
+            (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ x.hom K)} ∧
+        {p : Pts S' | ∃ x : Representative S', x.Represents p ∧
+          IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
+            (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ x.hom K)} =
+        {p : Pts S' | ∀ x : Representative S', x.Represents p →
+          IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
+            (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ x.hom K)}) ∧
+    (IsFlatHom f₁ →
+      IsOpen {p : Pts S' | ∃ x : Representative S', x.Represents p ∧
+          IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
+            (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ x.hom K)} ∧
+        {p : Pts S' | ∃ x : Representative S', x.Represents p ∧
+          IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
+            (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ x.hom K)} =
+        {p : Pts S' | ∀ x : Representative S', x.Represents p →
+          IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
+            (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ x.hom K)}) :=
+  ⟨fun hfl₂ ↦ ⟨Openness.isOpen_relPerfLocusFst hZ f₁ f₂ hS' hf₁ hf₂ hfl₂ hK,
+      Openness.relPerfLocusFst_eq_forall hZ f₁ f₂ hS' hf₁ hf₂ hfl₂ hK⟩,
+    fun hfl₁ ↦ ⟨Openness.isOpen_relPerfLocusSnd hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hK,
+      Openness.relPerfLocusSnd_eq_forall hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hK⟩⟩
+
+/-- **Theorem 12.9** (1), by `FourierMukai.Openness.isOpen_FMLocus_and_preimage_FMLocus_eq`. -/
+theorem thm_fm_locus_weak_approx1 (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+    (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
+    (E : D B S hS (Limits.pullback f₁ f₂)) (hE : DbCoh _ E) :
+    IsOpen (FMLocus f₁ f₂ E) :=
+  (Openness.isOpen_FMLocus_and_preimage_FMLocus_eq hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE).1
+
+/-- **Theorem 12.9** (2), by `FourierMukai.Openness.isOpen_FMLocus_and_preimage_FMLocus_eq`. -/
+theorem thm_fm_locus_weak_approx2 (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
+    (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
+    (E : D B S hS (Limits.pullback f₁ f₂)) (hE : DbCoh _ E)
+    {T : AlgebraicSpaces B S hS} (t : T ⟶ S') :
+    ptsMap t ⁻¹' FMLocus f₁ f₂ E =
+      FMLocus (pullback.snd f₁ t) (pullback.snd f₂ t)
+        (FourierMukai.IntegralTransform.baseChangeKernel f₁ f₂ t E) :=
+  (Openness.isOpen_FMLocus_and_preimage_FMLocus_eq hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hE).2 T t
+
+end Loci
+
+open scoped Topology in
+attribute [local instance 10000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
+  AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective in
+/-- **Example 12.10**, by
+`FourierMukai.Openness.not_isOpen_FMLocus_primeSkyscraperKernel`. -/
+theorem ex_fm_locus_counterexample (hZ : B.Contains (⊤_ Scheme.{u})) (p : ℕ+ → ℕ)
+    [∀ n, Fact (p n).Prime] (hp : StrictMono p)
+    (h𝔽 : ∀ n, B.Contains (Spec (.of (ULift.{u} (ZMod (p n))))))
+    (t : ∀ n, AlgebraicSpace.fieldSpace hZ (h𝔽 n) (terminal.from _) ⟶
+      AlgebraicGeometry.yonedaSpace B (⊤_ Scheme.{u}) hZ (Over.mk (𝟙 (B.obj hZ))))
+    (P : Cofan fun n : ℕ+ ↦ ((push (t n)).obj (IntegralTransform.structureObj _))⟦(n : ℤ)⟧)
+    (hP : IsColimit P) :
+    letI Z := AlgebraicGeometry.yonedaSpace B (⊤_ Scheme.{u}) hZ (Over.mk (𝟙 (B.obj hZ)))
+    letI K : D B _ hZ Z := IntegralTransform.structureObj _ ⊞ P.pt
+    letI K' : D B _ hZ (Limits.pullback (𝟙 Z) (𝟙 Z)) :=
+      (pull (pullback.fst _ _)).obj K
+    letI U : Set (Pts Z) := (Set.range fun n ↦ (AlgebraicSpace.ofHom (t n)).point)ᶜ
+    DminusCoh _ K ∧
+      Nonempty ((transformOver (𝟙 Z) (𝟙 Z) K').obj (IntegralTransform.structureObj Z) ≅ K) ∧
+      (¬ ∃ a : ℤ, K.IsGE a) ∧
+      (¬ ∀ E, DbCoh Z E → DbCoh Z ((transformOver (𝟙 Z) (𝟙 Z) K').obj E)) ∧
+      (∀ x : Representative Z,
+        ((∀ n, ¬ x.Represents (AlgebraicSpace.ofHom (t n)).point) →
+          Nonempty ((pull x.hom).obj K ≅ IntegralTransform.structureObj x.space) ∧
+            Nonempty (FourierMukai.IntegralTransform.fibreTransform (𝟙 Z) (𝟙 Z) x.hom K' ≅ 𝟭 _)) ∧
+        (∀ n, x.Represents (AlgebraicSpace.ofHom (t n)).point →
+          Nonempty ((pull x.hom).obj K ≅ IntegralTransform.structureObj x.space ⊞
+            ((IntegralTransform.structureObj x.space)⟦(n : ℤ)⟧ ⊞
+              (IntegralTransform.structureObj x.space)⟦(n + 1 : ℤ)⟧)) ∧
+            Nonempty (FourierMukai.IntegralTransform.fibreTransform (𝟙 Z) (𝟙 Z) x.hom K' ≅
+              𝟭 _ ⊞ (shiftFunctor _ (n : ℤ) ⊞ shiftFunctor _ (n + 1 : ℤ))) ∧
+            ¬ FullyFaithfulOn (Dqc _) (Dqc _) (FourierMukai.IntegralTransform.fibreTransform (𝟙 Z)
+              (𝟙 Z) x.hom K') ∧
+            ¬ FullyFaithfulOn (DbCoh _) (DbCoh _) (FourierMukai.IntegralTransform.fibreTransform
+              (𝟙 Z) (𝟙 Z) x.hom K'))) ∧
+      FMLocus (𝟙 Z) (𝟙 Z) K' = U ∧ fmLocus (𝟙 Z) (𝟙 Z) K' = U ∧ ¬ IsOpen[ptsTopology Z] U := by
+  have hlt (a : ℤ) : ∃ n : ℕ+, -(n : ℤ) < a :=
+    ⟨⟨(-a).toNat + 1, Nat.succ_pos _⟩, by
+      have h := Int.self_le_toNat (-a)
+      rw [PNat.mk_coe, Nat.cast_add_one]
+      exact neg_lt.1 (h.trans_lt (lt_add_one _))⟩
+  obtain rfl : t = fun n ↦ BaseChange.primeFieldHom hZ (p n) := by
+    ext n U x
+    exact Over.mkIdTerminal.hom_ext _ _
+  let e : IntegralTransform.structureObj _ ⊞ P.pt ≅ BaseChange.primeSkyscraperSum hZ p :=
+    biprod.mapIso (Iso.refl _) (hP.coconePointUniqueUpToIso (colimit.isColimit _))
+  let e' :=
+    (pull (pullback.fst (𝟙 (BaseChange.specIntSpace hZ)) (𝟙 (BaseChange.specIntSpace hZ)))).mapIso e
+  obtain ⟨h₁, ⟨⟨h₂⟩, h₃, h₄⟩, h₅, h₆, h₇, h₈⟩ :=
+    Openness.not_isOpen_FMLocus_primeSkyscraperKernel hZ hp
+  let i := transformOverMapIso (𝟙 (BaseChange.specIntSpace hZ)) (𝟙 _) e'
+  refine ⟨Invariance.dminusCoh_of_iso e.symm h₁, ⟨i.app _ ≪≫ h₂ ≪≫ e.symm⟩, ?_,
+    fun h ↦ h₄ fun E hE ↦ (DbCoh _).prop_of_iso (i.app E) (h E hE), fun x ↦ ?_, ?_, ?_, h₈⟩
+  · rintro ⟨a, ha⟩
+    obtain ⟨n, hn⟩ := hlt a
+    have ha' : (BaseChange.primeSkyscraperSum hZ p).IsGE a :=
+      DerivedCategory.TStructure.t.isGE_of_iso e a
+    exact h₃ n ((DerivedCategory.isGE_iff _ _).1 ha' _ hn)
+  · let ex := (pull x.hom).mapIso e
+    let ix := transformOverMapIso (pullback.snd (𝟙 (BaseChange.specIntSpace hZ)) x.hom)
+      (pullback.snd (𝟙 _) x.hom) ((pull (cubeMap (𝟙 _) (𝟙 _) x.hom)).mapIso e')
+    have :
+      (Dqc (Limits.pullback (𝟙 (BaseChange.specIntSpace hZ)) x.hom)).IsClosedUnderIsomorphisms :=
+      AlgebraicSpace.isClosedUnderIsomorphisms_dqc _
+    refine ⟨fun h ↦ ?_, fun n h ↦ ?_⟩
+    · obtain ⟨g₁, g₂⟩ := (h₅ x).1 h
+      exact ⟨g₁.map (ex ≪≫ ·), g₂.map (ix ≪≫ ·)⟩
+    · obtain ⟨g₁, g₂, g₃, g₄⟩ := (h₅ x).2 n h
+      exact ⟨g₁.map (ex ≪≫ ·), g₂.map (ix ≪≫ ·),
+        fun h ↦ g₃ (Openness.fFOrEquivOn_of_iso false ix.symm h),
+        fun h ↦ g₄ (Openness.fFOrEquivOn_of_iso false ix.symm h)⟩
+  · exact (Openness.FMLocus_eq_of_iso _ _ e').trans h₆
+  · exact (Openness.fmLocus_eq_of_iso _ _ e').trans h₇
+
+end GL26

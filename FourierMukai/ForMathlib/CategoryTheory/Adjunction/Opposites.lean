@@ -13,6 +13,10 @@ Taking opposites turns an adjunction `L ⊣ R` into `R.op ⊣ L.op` (Mathlib's `
 mate bijection for the opposite adjunctions undoes the opposite of the mate bijection: the mate of
 the opposite of a mate is the opposite of the original 2-cell.  The same holds for conjugates.
 
+## Main definitions
+
+* `CategoryTheory.Functor.adjunctionLeftOp`: a functor from `C` to `Cᵒᵖ` that is adjoint to itself.
+
 ## Main results
 
 * `CategoryTheory.mateEquiv_op`: `mateEquiv adj₁.op adj₂.op (mateEquiv adj₁ adj₂ α).op = α.op`.
@@ -28,6 +32,26 @@ theorem NatTrans.op_eqToHom {F G : C ⥤ D} (h : F = G) :
     NatTrans.op (eqToHom h) = eqToHom (congrArg Functor.op h.symm) := by
   subst h
   simp
+
+/-- **A contravariant functor adjoint to itself.**  Let `F` be a functor from `C` to its opposite
+category, and `η_X : X ⟶ F F X` morphisms, natural in `X`, with `η_{F X} ≫ F η_X = 𝟙`.  Then `F` is
+left adjoint to itself, seen as a functor from the opposite category, with unit and counit `η`. -/
+@[simps! unit_app counit_app]
+def Functor.adjunctionLeftOp (F : C ⥤ Cᵒᵖ)
+    (η : ∀ X, X ⟶ (F.obj (F.obj X).unop).unop)
+    (naturality : ∀ {X Y : C} (g : X ⟶ Y), g ≫ η Y = η X ≫ (F.map (F.map g).unop).unop)
+    (triangle : ∀ X, η (F.obj X).unop ≫ (F.map (η X)).unop = 𝟙 _) : F ⊣ F.leftOp :=
+  Adjunction.mkOfUnitCounit
+    { unit := { app := η, naturality := fun _ _ g ↦ naturality g }
+      counit :=
+        { app := fun X ↦ (η X.unop).op
+          naturality := fun _ _ g ↦ Quiver.Hom.unop_inj (naturality g.unop).symm }
+      left_triangle := by
+        ext X
+        simpa using triangle X
+      right_triangle := by
+        ext X
+        simpa using triangle X.unop }
 
 section Mate
 

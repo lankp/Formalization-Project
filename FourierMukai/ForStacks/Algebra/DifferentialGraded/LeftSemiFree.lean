@@ -58,9 +58,12 @@ $A^\natural$-module $F^\natural$ has a basis $\{e_\lambda\}_{\lambda\in\Lambda}$
 
 The homological degree `m` of the source is the degree `-m`, so that "bounded below" is "bounded
 above". -/
-def IsSemiFree (F : LeftModule A) : Prop :=
-  (∃ N : ℤ, ∀ k : ℤ, N < k → F.grading k = ⊥) ∧
-    ∃ (Λ : Type u) (deg : Λ → ℤ) (b : Module.Basis Λ A.A F.M), ∀ l, b l ∈ F.grading (deg l)
+class IsSemiFree (F : LeftModule A) : Prop where
+  /-- The components of large degree vanish. -/
+  exists_forall_grading_eq_bot : ∃ N : ℤ, ∀ k : ℤ, N < k → F.grading k = ⊥
+  /-- The underlying graded module has a basis of homogeneous elements. -/
+  exists_basis : ∃ (Λ : Type u) (deg : Λ → ℤ) (b : Module.Basis Λ A.A F.M),
+    ∀ l, b l ∈ F.grading (deg l)
 
 variable {F : LeftModule A} {Λ : Type u} {deg : Λ → ℤ} (b : Module.Basis Λ A.A F.M)
 

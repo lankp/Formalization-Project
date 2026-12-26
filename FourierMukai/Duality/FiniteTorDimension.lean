@@ -1,50 +1,57 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.AffineLocal
 import StacksFrontier.AlgebraicGeometry.MoreMorphisms.PseudoCoherentMorphism.Noetherian
 import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
 import StacksFrontier.AlgebraicGeometry.Spaces.HasFiniteTorDimension
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.Basic
+import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.Noetherian
 import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.Perfect
 import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.SchemeTheoreticImageSiteOpen
 import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
 import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
 
 /-!
-# Morphisms of finite Tor dimension between Noetherian algebraic spaces are perfect
+# Perfect morphisms and finite Tor dimension
 
-Stacks 068B and 069C for algebraic spaces, in the form GL26 needs: a morphism `f : X ⟶ Y` of
-algebraic spaces, locally of finite type, with `Y` Noetherian, is perfect (`Space.IsPerfect`,
-Stacks 06BZ) if and only if it has finite Tor dimension (`Space.HasFiniteTorDimension`, the
-étale-local form of AxiomMath).
+Stacks 0686, 0687 and 069C for algebraic spaces: a pseudo-coherent morphism of algebraic spaces of
+finite Tor dimension (`Space.HasFiniteTorDimension`, the étale-local form of AxiomMath) is perfect
+(`Space.IsPerfect`, Stacks 06BZ).  A morphism locally of finite type with Noetherian target is
+pseudo-coherent, so it is perfect if and only if it has finite Tor dimension.
 
 ## Main results
 
-* `isPerfect_of_hasFiniteTorDimension`: finite Tor dimension implies perfect.
+* `isPerfect_of_isPseudoCoherent_of_hasFiniteTorDimension`: a pseudo-coherent morphism of finite Tor
+  dimension is perfect.
+* `isPerfect_of_hasFiniteTorDimension`: for a morphism locally of finite type with Noetherian
+  target, finite Tor dimension implies perfect.
 * `hasFiniteTorDimension_of_isPerfect`: perfect implies finite Tor dimension.
-* `isPerfect_iff_hasFiniteTorDimension`: the equivalence.
+* `isPerfect_iff_hasFiniteTorDimension`: the equivalence, for Noetherian target.
 
 ## Proof
 
 Perfectness of a scheme morphism is the affine-local property attached to perfectness of ring
 maps, which is pseudo-coherence together with finite Tor dimension (Stacks 0686, 0687;
 AxiomMath's `perfect_eq_affineLocally`).  Let `φ : U ⟶ V` be the scheme morphism of a commuting
-square of étale charts of `f`.  The chart `V` is locally Noetherian (Stacks 03E8,
-`exists_atlas_iff_forall_etale`) and `φ` is locally of finite type, so `φ` is pseudo-coherent
-(Stacks 0684).  For affine opens `W ⊆ V` and `W' ⊆ φ⁻¹W`, the open subschemes are objects of the
-site (`siteOpenObject`), étale over `X` and `Y`, and the restriction `φ.resLE W W'` is a morphism
-of the site between them; so the hypothesis gives that its ring map on global sections has finite
-Tor dimension, and that ring map is the ring map `φ.appLE W W'` up to the isomorphisms
-`Γ(W, ⊤) ≅ Γ(V, W)`.  The converse reads the same ring maps off the chart squares of affine
-schemes, where perfectness is perfectness of the ring map on global sections.
+square of étale charts of `f`; it is pseudo-coherent if `f` is.  If `Y` is Noetherian, then the
+chart `V` is locally Noetherian (Stacks 03E8, `exists_atlas_iff_forall_etale`), and `φ` is
+pseudo-coherent if it is locally of finite type (Stacks 0684).  For affine opens `W ⊆ V` and
+`W' ⊆ φ⁻¹W`, the open subschemes are objects of the site (`siteOpenObject`), étale over `X` and `Y`,
+and the restriction `φ.resLE W W'` is a morphism of the site between them; so the hypothesis gives
+that its ring map on global sections has finite Tor dimension, and that ring map is the ring map
+`φ.appLE W W'` up to the isomorphisms `Γ(W, ⊤) ≅ Γ(V, W)`.  The converse reads the same ring maps
+off the chart squares of affine schemes, where perfectness is perfectness of the ring map on global
+sections.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified
+namespace FourierMukai.Duality
 
 universe u
 
@@ -73,20 +80,14 @@ theorem presheafEtale_yoneda_map_siteOpenι (V : BigFppfOver B S hS)
     rw [toScheme_map_siteOpenι]
     infer_instance)
 
-/-- **Stacks 068B / 069C for algebraic spaces**, one direction: a morphism `f : X ⟶ Y` of
-algebraic spaces, locally of finite type, with `Y` Noetherian and of finite Tor dimension, is
-perfect.  Proof: module docstring. -/
-theorem isPerfect_of_hasFiniteTorDimension (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hY : IsNoetherian B S hS hZ Y.1)
-    (hft : IsLocallyOfFiniteType B S hS f.hom) (h : HasFiniteTorDimension f) :
+/-- **Stacks 0687 for algebraic spaces**, one direction: a pseudo-coherent morphism `f : X ⟶ Y` of
+algebraic spaces of finite Tor dimension is perfect.  Proof: module docstring. -/
+theorem isPerfect_of_isPseudoCoherent_of_hasFiniteTorDimension {X Y : AlgebraicSpaces B S hS}
+    (f : X ⟶ Y) (hpcf : Space.IsPseudoCoherent B S hS f.hom) (h : HasFiniteTorDimension f) :
     Space.IsPerfect B S hS f.hom := by
   intro U V a b g ha hb hsq
   set φ := (BigFppfOver.toScheme B S hS).map g with hφ
-  have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V) :=
-    (exists_atlas_iff_forall_etale B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T)
-      Y.2).1 hY.2.2 V b hb
-  have : LocallyOfFiniteType φ := hft U V a b g ha hb hsq
-  have : PseudoCoherent φ := (pseudoCoherent_iff_locallyOfFiniteType φ).2 inferInstance
+  have : PseudoCoherent φ := hpcf U V a b g ha hb hsq
   rw [HasRingHomProperty.iff_appLE (P := @Perfect)]
   intro W W' e
   have hpc : (φ.appLE W W' e).hom.PseudoCoherent :=
@@ -138,7 +139,17 @@ theorem isPerfect_of_hasFiniteTorDimension (hZ : B.Contains (⊤_ Scheme.{u}))
   exact (Algebra.perfect_iff_pseudoCoherent_and_moduleHasFiniteTorDimension D.comparison
     D.isLeftDerived).mpr ⟨hpc, (hasFiniteTorDimensionRingHom_iff_forall _).mp hftd D⟩
 
-/-- **Stacks 068B / 069C for algebraic spaces**, the other direction: a perfect morphism of
+/-- **Stacks 0687 / 069C for algebraic spaces**, one direction: a morphism `f : X ⟶ Y` of
+algebraic spaces, locally of finite type, with `Y` Noetherian and of finite Tor dimension, is
+perfect. -/
+theorem isPerfect_of_hasFiniteTorDimension (hZ : B.Contains (⊤_ Scheme.{u}))
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hY : IsNoetherian B S hS hZ Y.1)
+    (hft : IsLocallyOfFiniteType B S hS f.hom) (h : HasFiniteTorDimension f) :
+    Space.IsPerfect B S hS f.hom :=
+  isPerfect_of_isPseudoCoherent_of_hasFiniteTorDimension f
+    ((isPseudoCoherent_iff_isLocallyOfFiniteType B S hS X.2 Y.2 hY.2.2 f.hom).2 hft) h
+
+/-- **Stacks 0687 / 069C for algebraic spaces**, the other direction: a perfect morphism of
 algebraic spaces has finite Tor dimension.  On a commuting square of affine étale charts the
 scheme morphism is perfect, so its ring map on global sections is perfect (Stacks 0686), hence of
 finite Tor dimension. -/
@@ -153,7 +164,7 @@ theorem hasFiniteTorDimension_of_isPerfect {X Y : AlgebraicSpaces B S hS} (f : X
     exact (hasFiniteTorDimensionRingHom_iff_forall _).mpr fun D =>
       Algebra.Perfect.moduleHasFiniteTorDimension (h := hP) D.comparison D.isLeftDerived
 
-/-- **Stacks 068B / 069C for algebraic spaces**: a morphism `f : X ⟶ Y` of algebraic spaces,
+/-- **Stacks 0687 / 069C for algebraic spaces**: a morphism `f : X ⟶ Y` of algebraic spaces,
 locally of finite type, with `Y` Noetherian, is perfect if and only if it has finite Tor
 dimension. -/
 theorem isPerfect_iff_hasFiniteTorDimension (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -162,4 +173,4 @@ theorem isPerfect_iff_hasFiniteTorDimension (hZ : B.Contains (⊤_ Scheme.{u}))
     Space.IsPerfect B S hS f.hom ↔ HasFiniteTorDimension f :=
   ⟨hasFiniteTorDimension_of_isPerfect f, isPerfect_of_hasFiniteTorDimension hZ f hY hft⟩
 
-end RelativeFM.SpacesVerified
+end FourierMukai.Duality

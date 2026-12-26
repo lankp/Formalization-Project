@@ -1,8 +1,9 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.WeakApproximability.Basic
+import FourierMukai.WeakApproximability.Compactness
 import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
 import Mathlib.CategoryTheory.Adjunction.Additive
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
@@ -13,10 +14,9 @@ import Mathlib.Algebra.Category.Grp.Biproducts
 /-!
 # `Ab`-valued compactness
 
-The paper's compactness of an object `H` of a preadditive category is that the
-covariant Hom functor `Hom(H, -)`, taken with values in abelian groups
-(`CategoryTheory.preadditiveCoyoneda`), preserves small coproducts.  This file
-develops that notion, `IsCompactAb`.
+LP26's compactness of an object `H` of a preadditive category is that the covariant Hom functor
+`Hom(H, -)`, taken with values in abelian groups (`CategoryTheory.preadditiveCoyoneda`), preserves
+small coproducts.  This file develops that notion, `IsCompactAb`.
 
 ## Why the `Ab` rendering
 
@@ -46,12 +46,12 @@ hypothesis, i.e. it is the rendering used in Lemma 4.3(2).
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 
-universe v u u'
+universe w v u u'
 
 /-- The canonical additive map from the finite-support direct sum to the point of a
 cocone in `AddCommGrpCat`. -/
@@ -102,49 +102,95 @@ noncomputable def isColimitCofanOfBijectiveAbCofanSum {J : Type v} [DecidableEq 
     change m (DFinsupp.sumAddHom (fun j => (c.inj j).hom) x) = _
     simpa only [AddMonoidHom.comp_apply] using DFunLike.congr_fun hm' x
 
+section Cofan
+
+/-- The finite-support direct sum, viewed as a cofan of abelian groups. -/
+noncomputable def dfinsuppCofan {J : Type v} [DecidableEq J]
+    (f : J → AddCommGrpCat.{v}) : Cofan f :=
+  Cofan.mk (AddCommGrpCat.of (DFinsupp (fun j => f j)))
+    (fun j => AddCommGrpCat.ofHom (DFinsupp.singleAddHom (fun j => f j) j))
+
+/-- The direct-sum comparison map of a colimit cocone is bijective. -/
+lemma bijective_abCofanSum_of_isColimit {J : Type v} [DecidableEq J]
+    {f : J → AddCommGrpCat.{v}} {c : Cofan f} (hc : IsColimit c) :
+    Function.Bijective (abCofanSum c) := by
+  let d := dfinsuppCofan f
+  have hd : IsColimit d := by
+    apply isColimitCofanOfBijectiveAbCofanSum d
+    change Function.Bijective (DFinsupp.sumAddHom
+      (fun j => DFinsupp.singleAddHom (fun j => f j) j))
+    rw [DFinsupp.sumAddHom_singleAddHom]
+    exact Function.bijective_id
+  let e : d.pt ≅ c.pt := IsColimit.coconePointUniqueUpToIso hd hc
+  have he : e.hom = abCofanSum c := by
+    apply Cofan.IsColimit.hom_ext hd
+    intro j
+    ext x
+    simp [e, d, abCofanSum, dfinsuppCofan]
+    simpa [d, dfinsuppCofan, Cofan.inj] using DFunLike.congr_fun
+      (congrArg AddCommGrpCat.Hom.hom
+        (IsColimit.comp_coconePointUniqueUpToIso_hom hd hc (Discrete.mk j))) x
+  have : IsIso (abCofanSum c) := by
+    rw [← he]
+    change IsIso e.hom
+    infer_instance
+  exact (ConcreteCategory.isIso_iff_bijective _).1 inferInstance
+
+end Cofan
+
 section CompactAb
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
 variable {D : Type u'} [Category.{v} D] [Preadditive D]
 
-/-- `Ab`-valued compactness is invariant under isomorphism. -/
-lemma isCompactAb_of_iso {X Y : C} (e : X ≅ Y) (hX : IsCompactAb X) :
-    IsCompactAb Y := by
-  constructor
-  intro J
-  let : PreservesColimitsOfShape (Discrete J) (preadditiveCoyoneda.obj (.op X)) :=
-    hX.preserves J
-  exact preservesColimitsOfShape_of_natIso (preadditiveCoyoneda.mapIso e.symm.op)
-
-/-- The additive enhancement of `Adjunction.compCoyonedaIso`, evaluated at `X`. -/
-def preadditiveCompCoyonedaIso {F : C ⥤ D} {G : D ⥤ C} [F.Additive] (adj : F ⊣ G) (X : C) :
-    preadditiveCoyoneda.obj (.op (F.obj X)) ≅ G ⋙ preadditiveCoyoneda.obj (.op X) :=
-  NatIso.ofComponents
-    (fun Y => (adj.homAddEquiv X Y).toAddCommGrpIso)
-    (fun g => by
-      ext f
-      exact adj.homEquiv_naturality_right f g)
-
-/-- Neeman's adjoint criterion, with compactness rendered in `AddCommGrpCat`. -/
-lemma isCompactAb_leftAdjoint_obj' {F : C ⥤ D} {G : D ⥤ C} [F.Additive]
-    (adj : F ⊣ G) {X : C} (hX : IsCompactAb X)
-    (hG : ∀ (J : Type v), PreservesColimitsOfShape (Discrete J) G) :
-    IsCompactAb (F.obj X) := by
-  constructor
-  intro J
-  let : PreservesColimitsOfShape (Discrete J) G := hG J
-  let : PreservesColimitsOfShape (Discrete J) (preadditiveCoyoneda.obj (.op X)) :=
-    hX.preserves J
-  exact preservesColimitsOfShape_of_natIso (preadditiveCompCoyonedaIso adj X).symm
-
-/-- Shifts preserve `Ab`-valued compactness. -/
+/-- Shifts preserve compactness. -/
 lemma isCompactAb_shift [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive] (X : C) (n : ℤ)
-    (hX : IsCompactAb X) : IsCompactAb (X⟦n⟧) := by
-  let : (shiftEquiv C n).functor.Additive := by
-    change (shiftFunctor C n).Additive
-    infer_instance
-  exact isCompactAb_leftAdjoint_obj' (shiftEquiv C n).toAdjunction hX
-    (fun _ => inferInstance)
+    (hX : IsCompactAb.{w} X) : IsCompactAb.{w} (X⟦n⟧) :=
+  have : (shiftEquiv C n).functor.Additive := inferInstanceAs (shiftFunctor C n).Additive
+  (isCompactAb_functor_obj_iff (shiftEquiv C n) X).2 hX
+
+/-- The image `Hom(K, -)` of a cofan, as a cofan of abelian groups. -/
+noncomputable abbrev homCofan (K : C) {J : Type v} {f : J → C} (c : Cofan f) :
+    Cofan fun j => (preadditiveCoyoneda.obj (Opposite.op K)).obj (f j) :=
+  Cofan.mk ((preadditiveCoyoneda.obj (Opposite.op K)).obj c.pt)
+    fun j => (preadditiveCoyoneda.obj (Opposite.op K)).map (c.inj j)
+
+/-- The finite-support comparison map of `homCofan K c` is `sumMap K c`. -/
+lemma abCofanSum_homCofan_hom (K : C) {J : Type v} [DecidableEq J] {f : J → C}
+    (c : Cofan f) : (abCofanSum (homCofan K c)).hom = sumMap K c := by
+  apply DirectSum.addHom_ext
+  intro j y
+  exact (abCofanSum_single (homCofan K c) j y).trans
+    (DirectSum.toAddMonoid_of (fun j => Preadditive.rightComp K (c.inj j)) j y).symm
+
+/-- **Compactness by the functor `Hom(K, -)`.**  For direct sums indexed by the universe `v` of the
+morphisms, `K` is compact if and only if `Hom(K, -)`, with values in abelian groups, preserves small
+coproducts.  This is the compactness of [LP26, §2.1.2]. -/
+theorem isCompactAb_iff_preservesColimitsOfShape (K : C) :
+    IsCompactAb.{v} K ↔ ∀ J : Type v,
+      PreservesColimitsOfShape (Discrete J) (preadditiveCoyoneda.obj (.op K)) := by
+  constructor
+  · intro hK J
+    classical
+    have : ∀ f : J → C,
+        PreservesColimit (Discrete.functor f) (preadditiveCoyoneda.obj (Opposite.op K)) := by
+      intro f
+      refine ⟨fun {c} hc => ⟨?_⟩⟩
+      let c' : Cofan f := c
+      have hc' : IsColimit c' := hc
+      refine (Cofan.isColimitMapCoconeEquiv _ f c').symm ?_
+      refine isColimitCofanOfBijectiveAbCofanSum (homCofan K c') ?_
+      change Function.Bijective (abCofanSum (homCofan K c')).hom
+      rw [abCofanSum_homCofan_hom]
+      exact bijective_sumMap_of_isColimit hK hc'
+    exact preservesColimitsOfShape_of_discrete _
+  · intro hK
+    refine (isCompactAb_iff_bijective_of_isColimit K).2 fun I _ E c hc => ?_
+    have h := (Cofan.isColimitMapCoconeEquiv (preadditiveCoyoneda.obj (Opposite.op K)) E c)
+      (isColimitOfPreserves (preadditiveCoyoneda.obj (Opposite.op K)) hc)
+    have hb : Function.Bijective (abCofanSum (homCofan K c)).hom :=
+      bijective_abCofanSum_of_isColimit h
+    rwa [abCofanSum_homCofan_hom] at hb
 
 /-- A direct, elementary presentation of the additive covariant Hom functor. -/
 abbrev abCoyoneda {C : Type u} [Category.{v} C] [Preadditive C] (H : C) :
@@ -232,9 +278,8 @@ compactness.  The proof does **not** compose with `forget AddCommGrpCat`
 (which does not preserve coproducts): it detects the finite-support direct sum
 using coproduct projections. -/
 lemma isCompactAb_of_isCoproductCompact {C : Type u} [Category.{v} C]
-    [Preadditive C] {H : C} (hH : IsCoproductCompact H) : IsCompactAb H := by
-  constructor
-  intro J
+    [Preadditive C] {H : C} (hH : IsCoproductCompact H) : IsCompactAb.{v} H := by
+  refine (isCompactAb_iff_preservesColimitsOfShape H).2 fun J ↦ ?_
   classical
   let : PreservesColimitsOfShape (Discrete J) (coyoneda.obj (.op H)) := hH.preserves J
   have : PreservesColimitsOfShape (Discrete J) (abCoyoneda H) := by
@@ -254,38 +299,6 @@ lemma isCompactAb_of_isCoproductCompact {C : Type u} [Category.{v} C]
             exact (Cofan.isColimitMapCoconeEquiv (abCoyoneda H) f c).symm hAb⟩ }
     exact preservesColimitsOfShape_of_discrete _
   exact preservesColimitsOfShape_of_natIso (abCoyonedaIsoPreadditive H)
-
-/-- The finite-support direct sum, viewed as a cofan of abelian groups. -/
-noncomputable def dfinsuppCofan {J : Type v} [DecidableEq J]
-    (f : J → AddCommGrpCat.{v}) : Cofan f :=
-  Cofan.mk (AddCommGrpCat.of (DFinsupp (fun j => f j)))
-    (fun j => AddCommGrpCat.ofHom (DFinsupp.singleAddHom (fun j => f j) j))
-
-/-- The direct-sum comparison map of a colimit cocone is bijective. -/
-lemma bijective_abCofanSum_of_isColimit {J : Type v} [DecidableEq J]
-    {f : J → AddCommGrpCat.{v}} {c : Cofan f} (hc : IsColimit c) :
-    Function.Bijective (abCofanSum c) := by
-  let d := dfinsuppCofan f
-  have hd : IsColimit d := by
-    apply isColimitCofanOfBijectiveAbCofanSum d
-    change Function.Bijective (DFinsupp.sumAddHom
-      (fun j => DFinsupp.singleAddHom (fun j => f j) j))
-    rw [DFinsupp.sumAddHom_singleAddHom]
-    exact Function.bijective_id
-  let e : d.pt ≅ c.pt := IsColimit.coconePointUniqueUpToIso hd hc
-  have he : e.hom = abCofanSum c := by
-    apply Cofan.IsColimit.hom_ext hd
-    intro j
-    ext x
-    simp [e, d, abCofanSum, dfinsuppCofan]
-    simpa [d, dfinsuppCofan, Cofan.inj] using DFunLike.congr_fun
-      (congrArg AddCommGrpCat.Hom.hom
-        (IsColimit.comp_coconePointUniqueUpToIso_hom hd hc (Discrete.mk j))) x
-  have : IsIso (abCofanSum c) := by
-    rw [← he]
-    change IsIso e.hom
-    infer_instance
-  exact (ConcreteCategory.isIso_iff_bijective _).1 inferInstance
 
 /-- Finite-support functions into a product are the product of the two
 families of finite-support functions. -/
@@ -383,8 +396,7 @@ noncomputable def isColimitCofanAbPair {J : Type v} [DecidableEq J] {C : Type u}
   exact e.bijective
 
 /-- Binary products of coproduct-preserving `AddCommGrpCat`-valued functors
-preserve coproducts.  This is proved directly, rather than hoped for as an
-instance: finite-support direct sums commute with binary products. -/
+preserve coproducts: finite-support direct sums commute with binary products. -/
 lemma preservesColimitsOfShape_abPair {C : Type u} [Category.{v} C]
     (F G : C ⥤ AddCommGrpCat.{v}) (J : Type v)
     [PreservesColimitsOfShape (Discrete J) F]
@@ -460,8 +472,8 @@ statement needed in Lemma 4.3(2); no such closure is available for the old
 `Type`-valued `IsCoproductCompact`. -/
 lemma isCompactAb_biprod {C : Type u} [Category.{v} C] [Preadditive C]
     {X Y : C} [HasBinaryBiproduct X Y]
-    (hX : IsCompactAb X) (hY : IsCompactAb Y) : IsCompactAb (X ⊞ Y) := by
-  constructor
+    (hX : IsCompactAb.{v} X) (hY : IsCompactAb.{v} Y) : IsCompactAb.{v} (X ⊞ Y) := by
+  rw [isCompactAb_iff_preservesColimitsOfShape] at hX hY ⊢
   intro J
   let : PreservesColimitsOfShape (Discrete J) (abCoyoneda X) :=
     preservesColimitsOfShape_of_natIso (abCoyonedaIsoPreadditive X).symm
@@ -512,16 +524,16 @@ noncomputable def fullyFaithfulCoyonedaIso (F : C ⥤ D) [F.Full] [F.Faithful]
 /-- Compactness descends along a fully faithful additive functor that preserves coproducts: an
 object `X` is compact when `F.obj X` is. -/
 theorem isCompactAb_of_fullyFaithful (F : C ⥤ D) [F.Full] [F.Faithful]
-    [F.Additive] (X : C) (hX : IsCompactAb (F.obj X))
+    [F.Additive] (X : C) (hX : IsCompactAb.{v} (F.obj X))
     (hF : ∀ J : Type v, PreservesColimitsOfShape (Discrete J) F) :
-    IsCompactAb X := by
-  constructor
+    IsCompactAb.{v} X := by
+  rw [isCompactAb_iff_preservesColimitsOfShape] at hX ⊢
   intro J
   let : PreservesColimitsOfShape (Discrete J) F := hF J
   let : PreservesColimitsOfShape (Discrete J)
-      (preadditiveCoyoneda.obj (.op (F.obj X))) := hX.preserves J
+      (preadditiveCoyoneda.obj (.op (F.obj X))) := hX J
   exact preservesColimitsOfShape_of_natIso (fullyFaithfulCoyonedaIso F X).symm
 
 end CompactDescent
 
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

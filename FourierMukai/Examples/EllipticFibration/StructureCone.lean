@@ -1,19 +1,21 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Functors
 import FourierMukai.IntegralTransform.Kernels.Basic
-import FourierMukai.BaseChange.ComparisonMaps
-import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
-import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
 import StacksFrontier.AlgebraicGeometry.Spaces.ModuleHigherPushforwardEtaleBaseChange
 import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackLocallyFree
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackUnitComp
-import FourierMukai.BaseChange.BaseChangeIsomorphisms
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTorIndependentBaseChange
+import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
+import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
 
 /-!
 # The cone of `𝒪 ⟶ Rg_*𝒪` and its base change along a Tor independent square
@@ -22,8 +24,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 (`sec:autoequivalence`).  GL26 works with the cone `C_f` of the unit
 `𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y` (Lemma 11.1, `lem:ideal_sheaf_relatively_perfect`) and with the ideal
 sheaf `𝓘_{Δ_f} = C_f[-1]` of the diagonal (proof of Theorem 1.7,
-`thm:elliptic_fibration_autoequivalence`: "`𝓘_{Δ_f}` is the negative shift of the cone of the unit
-`𝒪_{Y ×_X Y} → R(Δ_f)_*𝒪_Y`"), and with its base change (Proposition 11.4,
+`thm:elliptic_fibration_autoequivalence`), and with its base change (Proposition 11.4,
 `prop:derived_pullback_ideal_sheaf`).  This file sets up these objects for an arbitrary morphism
 `g : X ⟶ Y` of algebraic spaces and proves the base-change statement in that generality.
 
@@ -55,8 +56,9 @@ morphism of distinguished triangles that
 is invertible on two terms is invertible on the third (Mathlib's
 `Pretriangulated.exists_iso_of_arrow_iso`).
 
-## Inputs
+## Implementation notes
 
+The proofs use AxiomMath's
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (Stacks 08IR) and
 `smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp` (Stacks 0D6D at `𝒪`).
 
@@ -72,9 +74,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.Spaces RelativeFM.Spaces.BaseChange RelativeFM.Spaces.Kernels
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform.Elliptic
+
+open FourierMukai.BaseChange FourierMukai.IntegralTransform
 
 universe u
 
@@ -90,16 +94,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section Cone
 
 variable {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y)
-
-/-- `Lg^*𝒪_Y ≅ 𝒪_X`: AxiomMath's `smallEtaleDerivedModulePullbackUnitIso`. -/
-abbrev pullStructureIso : (pull g).obj (structureObj Y) ≅ structureObj X :=
-  smallEtaleDerivedModulePullbackUnitIso g
-
-/-- **The unit `𝒪_Y ⟶ Rg_*𝒪_X`**: the unit of `Lg^* ⊣ Rg_*` at `𝒪_Y`, followed by `Rg_*` of
-`Lg^*𝒪_Y ≅ 𝒪_X`.  For `g` the diagonal of `f`, this is GL26's unit
-`𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y` (Lemma 11.1). -/
-def structureUnit : structureObj Y ⟶ (push g).obj (structureObj X) :=
-  (pullPushAdj g).unit.app (structureObj Y) ≫ (push g).map (pullStructureIso g).hom
 
 /-- The existence of a distinguished triangle on `structureUnit g` (axiom TR1). -/
 theorem exists_structureCone :
@@ -147,6 +141,34 @@ theorem unit_baseChangeMap (adjf : Lf ⊣ Rf) (adjf' : Lf' ⊣ Rf') (eg : Lg ⋙
       adjf'.unit.app (Lg.obj M) ≫ Rf'.map ((eg.hom ≫ ef.inv).app M) :=
   unit_mateEquiv adjf adjf' (Stacks.CategoryTheory.BaseChange.pullbackComparison eg ef) M
 
+/-- `unit_baseChangeMap` for the transposes `a : M ⟶ Rf N` of `u : Lf M ⟶ N` and `a' : M' ⟶ Rf' N'`
+of `u' : Lf' M' ⟶ N'`: the base change map at `N` carries `Lg a` to `a'`, when `u` and `u'` are
+compatible with the comparison of the two composites of left adjoints. -/
+theorem map_comp_baseChangeMap_comp (adjf : Lf ⊣ Rf) (adjf' : Lf' ⊣ Rf') (eg : Lg ⋙ Lf' ≅ Lc)
+    (ef : Lf ⋙ Lg' ≅ Lc) {M : A} {N : B'} {M' : A'} {N' : B''} {u : Lf.obj M ⟶ N}
+    {v : Lg.obj M ⟶ M'} {u' : Lf'.obj M' ⟶ N'} {v' : Lg'.obj N ⟶ N'} {a : M ⟶ Rf.obj N}
+    {a' : M' ⟶ Rf'.obj N'} (ha : a = adjf.unit.app M ≫ Rf.map u)
+    (ha' : a' = adjf'.unit.app M' ≫ Rf'.map u')
+    (h : (eg.hom ≫ ef.inv).app M ≫ Lg'.map u ≫ v' = Lf'.map v ≫ u') :
+    Lg.map a ≫ Stacks.CategoryTheory.BaseChange.map adjf adjf' eg ef N ≫ Rf'.map v' =
+      v ≫ a' := by
+  have hnat := Stacks.CategoryTheory.BaseChange.map_naturality adjf adjf' eg ef u
+  have hunit := adjf'.unit.naturality v
+  simp only [Functor.id_map, Functor.comp_map] at hunit
+  rw [ha, ha', Functor.map_comp, Category.assoc, reassoc_of% hnat,
+    reassoc_of% (unit_baseChangeMap adjf adjf' eg ef M), reassoc_of% hunit, ← Functor.map_comp,
+    ← Functor.map_comp, ← Functor.map_comp, h]
+
+/-- For natural isomorphisms `c₁ : F₁ ≅ G`, `c₂ : F₂ ≅ G'` and `e : G' ≅ G`, morphisms out of
+`F₁ M` and `F₂ M` which come from one morphism out of `G M` correspond under the comparison
+`F₁ ≅ F₂`. -/
+theorem hom_comp_trans_inv_app_comp {F₁ F₂ G G' : A ⥤ B''} (c₁ : F₁ ≅ G) (c₂ : F₂ ≅ G')
+    (e : G' ≅ G) {M : A} {N : B''} {p : G.obj M ⟶ N} {p' : G'.obj M ⟶ N} {q₁ : F₁.obj M ⟶ N}
+    {q₂ : F₂.obj M ⟶ N} (h₁ : c₁.hom.app M ≫ p = q₁) (h₂ : c₂.hom.app M ≫ p' = q₂)
+    (he : e.hom.app M ≫ p = p') : (c₁.hom ≫ (c₂ ≪≫ e).inv).app M ≫ q₂ = q₁ := by
+  subst h₁ h₂ he
+  simp
+
 end Abstract
 
 section BaseChange
@@ -169,39 +191,33 @@ From Mathlib's `unit_mateEquiv` and AxiomMath's
 `𝒪`). -/
 theorem structureUnit_baseChange (w : g' ≫ f = f' ≫ g) :
     (pull g).map (structureUnit f) ≫
-        Stacks.CategoryTheory.BaseChange.map (pullPushAdj f) (pullPushAdj f')
-          (moduleCompIso f' g) (moduleCompIso g' f ≪≫ eqToIso (congrArg (fun f ↦ pull f) w))
-          (structureObj X) ≫ (push f').map (pullStructureIso g').hom =
+        smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w (structureObj X) ≫
+          (push f').map (pullStructureIso g').hom =
       (pullStructureIso g).hom ≫ structureUnit f' := by
+  have he : (eqToIso (congrArg (fun f ↦ pull f) w)).hom.app (structureObj Y) ≫
+      (pullStructureIso (f' ≫ g)).hom = (pullStructureIso (g' ≫ f)).hom := by
+    rw [eqToIso.hom, eqToHom_app_pullStructureIso w]
+  obtain ⟨c₁, hc₁⟩ : ∃ c : pull g ⋙ pull f' ≅ pull (f' ≫ g),
+    c = smallEtaleDerivedModulePullbackCompIso B S hS f' g := ⟨_, rfl⟩
+  obtain ⟨c₂, hc₂⟩ : ∃ c : pull f ⋙ pull g' ≅ pull (g' ≫ f),
+    c = smallEtaleDerivedModulePullbackCompIso B S hS g' f := ⟨_, rfl⟩
+  have hmap : smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w (structureObj X) =
+      Stacks.CategoryTheory.BaseChange.map (pullPushAdj f) (pullPushAdj f') c₁
+        (c₂ ≪≫ eqToIso (congrArg (fun f ↦ pull f) w)) (structureObj X) := by
+    subst hc₁ hc₂
+    rfl
   -- the unit compatibilities of `L(-)^*𝒪 ≅ 𝒪` with the two composition isomorphisms
-  have h₁ : (moduleCompIso f' g).hom.app (structureObj Y) ≫ (pullStructureIso (f' ≫ g)).hom =
-      (pull f').map (pullStructureIso g).hom ≫ (pullStructureIso f').hom :=
-    smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp f' g
-  have h₂ : (moduleCompIso g' f).hom.app (structureObj Y) ≫ (pullStructureIso (g' ≫ f)).hom =
-      (pull g').map (pullStructureIso f).hom ≫ (pullStructureIso g').hom :=
-    smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp g' f
-  -- the comparison of the two composites, at `𝒪_Y`
-  have hc : ((moduleCompIso f' g).hom ≫
-        (moduleCompIso g' f ≪≫ eqToIso (congrArg (fun f ↦ pull f) w)).inv).app (structureObj Y) ≫
-        (pull g').map (pullStructureIso f).hom ≫ (pullStructureIso g').hom =
+  have h₁ : c₁.hom.app (structureObj Y) ≫ (pullStructureIso (f' ≫ g)).hom =
       (pull f').map (pullStructureIso g).hom ≫ (pullStructureIso f').hom := by
-    rw [← h₂, ← h₁, NatTrans.comp_app, Category.assoc, Iso.trans_inv, NatTrans.comp_app,
-      Category.assoc, Iso.inv_hom_id_app_assoc, ← eqToHom_app_pullStructureIso w, eqToIso.inv,
-      eqToHom_app, eqToHom_app, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  -- the unit followed by the base change map (Mathlib's `unit_mateEquiv`)
-  have hmate := unit_baseChangeMap (pullPushAdj f) (pullPushAdj f') (moduleCompIso f' g)
-    (moduleCompIso g' f ≪≫ eqToIso (congrArg (fun f ↦ pull f) w)) (structureObj Y)
-  -- naturality of the base change map
-  have hnat := Stacks.CategoryTheory.BaseChange.map_naturality (pullPushAdj f) (pullPushAdj f')
-    (moduleCompIso f' g) (moduleCompIso g' f ≪≫ eqToIso (congrArg (fun f ↦ pull f) w))
-    (pullStructureIso f).hom
-  have hunit := (pullPushAdj f').unit.naturality (pullStructureIso g).hom
-  simp only [Functor.id_map, Functor.comp_map] at hunit
-  simp only [structureUnit, Functor.map_comp, Category.assoc]
-  rw [reassoc_of% hnat, reassoc_of% hmate, reassoc_of% hunit]
-  congr 1
-  simp only [← Functor.map_comp]
-  exact congrArg (push f').map hc
+    subst hc₁
+    exact smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp f' g
+  have h₂ : c₂.hom.app (structureObj Y) ≫ (pullStructureIso (g' ≫ f)).hom =
+      (pull g').map (pullStructureIso f).hom ≫ (pullStructureIso g').hom := by
+    subst hc₂
+    exact smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp g' f
+  rw [hmap]
+  exact map_comp_baseChangeMap_comp (pullPushAdj f) (pullPushAdj f') c₁ _ rfl rfl
+    (hom_comp_trans_inv_app_comp c₁ c₂ _ h₁ h₂ he)
 
 /-- `Lg^*` maps the triangle of `C_f` to a distinguished triangle (`Lg^*` is exact, AxiomMath's
 instance `isTriangulated_smallEtaleDerivedModulePullback`). -/
@@ -211,19 +227,18 @@ theorem pull_structureConeTriangle_distinguished (f : X ⟶ Y) (g : Y' ⟶ Y) :
 
 /-- **Base change of the cone of `𝒪 ⟶ Rf_*𝒪` along a Tor independent square**: for a cartesian
 square `g' ≫ f = f' ≫ g` of algebraic spaces with `f` quasi-compact and quasi-separated and `X`,
-`Y'` Tor independent over `Y` (Stacks 08IP), `Lg^* C_f ≅ C_{f'}`.  Inputs: Stacks 08IR
+`Y'` Tor independent over `Y` (Stacks 08IP), `Lg^* C_f ≅ C_{f'}`.  The proof uses Stacks 08IR
 (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`) and
 `smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp`.  (Module docstring, "Proof".) -/
 theorem nonempty_pull_structureCone_iso
     (sq : IsPullback g' f' f g) (hqc : IsQuasiCompact B S hS f.hom)
     (hqs : IsQuasiSeparated B S hS f.hom) (hTor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom) :
     Nonempty ((pull g).obj (structureCone f) ≅ structureCone f') := by
-  have hθ := Spaces.BaseChange.isIso_baseChange_map_of_torIndependent sq hqc hqs hTor _
+  have hθ := isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS _ _ _ _ sq hqc hqs hTor _
     (Dqc_structureObj X)
   let e₂ : (pull g).obj ((push f).obj (structureObj X)) ≅ (push f').obj (structureObj X') :=
-    asIso (Stacks.CategoryTheory.BaseChange.map (pullPushAdj f) (pullPushAdj f')
-      (moduleCompIso f' g) (moduleCompIso g' f ≪≫ eqToIso (congrArg (fun f ↦ pull f) sq.w))
-      (structureObj X)) ≪≫ (push f').mapIso (pullStructureIso g')
+    asIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w (structureObj X)) ≪≫
+      (push f').mapIso (pullStructureIso g')
   let e : Arrow.mk ((pull g).mapTriangle.obj (structureConeTriangle f)).mor₁ ≅
       Arrow.mk (structureConeTriangle f').mor₁ :=
     Arrow.isoMk (pullStructureIso g) e₂ (structureUnit_baseChange sq.w).symm
@@ -233,4 +248,4 @@ theorem nonempty_pull_structureCone_iso
 
 end BaseChange
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

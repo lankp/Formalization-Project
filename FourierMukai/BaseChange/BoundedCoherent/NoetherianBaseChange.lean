@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.BoundedCoherent.QuasiAffineBaseChange
 import FourierMukai.AlgebraicSpace.Points.QuasiAffine
@@ -34,9 +35,9 @@ along `t`.  Let `K ∈ D_qc(Y₁ ×_S Y₂)` be relatively perfect over `Y₁` (
 ## Proof
 
 As in GL26, choose an étale surjective `s : U ⟶ T` from an affine scheme
-(`RelPerfect.exists_affine_etale_chart`, Stacks 03H6); `s ≫ t` is quasi-affine by Lemma 2.19
-(`Points.isQuasiAffineHom_of_isQuasiAffine`), `S` being quasi-separated, and `U` is Noetherian, so
-`L((s ≫ t)')^*K` is relatively perfect over `Y_i ×_S U` by the quasi-affine case
+(`RelativelyPerfect.exists_affine_etale_chart`, Stacks 03H6); `s ≫ t` is quasi-affine by Lemma 2.19
+(`AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine`), `S` being quasi-separated, and `U` is
+Noetherian, so `L((s ≫ t)')^*K` is relatively perfect over `Y_i ×_S U` by the quasi-affine case
 (`isRelPerfOverFst_baseChangeKernel`, `isRelPerfOverSnd_baseChangeKernel`: Theorem 6.16, (1) ⇒ (2)).
 
 Then, as in GL26, the square
@@ -49,19 +50,20 @@ Y₁ ×_S Y₂ ×_S U ⟶ Y₁ ×_S Y₂ ×_S T
 
 is cartesian (both cubes have cartesian faces over `Y₁`, `isPullback_cubeMap_fst`) and its lower
 arrow is the base change of `s`, hence flat and surjective; so Proposition 4.6
-(`RelPerfect.isRelativelyPerfect_of_pull_of_isPullback`,
+(`RelativelyPerfect.isRelativelyPerfect_of_pull_of_isPullback`,
 `prop:relative_perfect_smooth_locality_descent`) applies.
 
-## Hypotheses
+## Implementation notes
 
-GL26 Lemma 4.4 for quasi-affine morphisms is `RelPerfect.pushReflectsBounded_of_isQuasiAffineHom`.
-AxiomMath inputs: those of `FourierMukai/BaseChange/BoundedCoherent/QuasiAffineBaseChange.lean` and
-of `RelPerfect.isRelativelyPerfect_of_pull_of_isPullback`, and
+The proof uses Lemma 4.4 for quasi-affine morphisms
+(`RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`),
+`RelativelyPerfect.isRelativelyPerfect_of_pull_of_isPullback`, the results of
+`FourierMukai/BaseChange/BoundedCoherent/QuasiAffineBaseChange.lean` and AxiomMath's
 `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`.
 
 ## Non-vacuity
 
-`FourierMukai/BaseChange/BoundedCoherent/NonVacuity.lean`.
+`FourierMukaiExamples/BaseChange/BoundedCoherent.lean`.
 -/
 
 noncomputable section
@@ -69,10 +71,9 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open AlgebraicGeometry.Space hiding yonedaSpace
 
-namespace RelativeFM.Spaces.Dbcoh
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.RelPerfect
-  RelativeFM.Spaces.Perfectness RelativeFM.Spaces.Properness
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform FourierMukai.RelativelyPerfect
 
 universe u
 
@@ -121,14 +122,15 @@ flat topology**: for `s : U ⟶ T` flat and surjective and `K ∈ D_qc(Y₁ ×_{
 `L((s ≫ t)')^*K` is relatively perfect over `Y₁ ×_{S'} U`, then `L(t')^*K` is relatively perfect
 over `Y₁ ×_{S'} T`.
 
-Proposition 4.6 (`RelPerfect.isRelativelyPerfect_of_pull_of_isPullback`) for the cartesian square
-with vertices `Y₁ ×_{S'} Y₂ ×_{S'} U`, `Y₁ ×_{S'} Y₂ ×_{S'} T`, `Y₁ ×_{S'} U`, `Y₁ ×_{S'} T`, which
-is cartesian because the faces of the two cubes over `Y₁` are (`isPullback_cubeMap_fst`). -/
+Proposition 4.6 (`RelativelyPerfect.isRelativelyPerfect_of_pull_of_isPullback`) for the cartesian
+square with vertices `Y₁ ×_{S'} Y₂ ×_{S'} U`, `Y₁ ×_{S'} Y₂ ×_{S'} T`, `Y₁ ×_{S'} U`, `Y₁ ×_{S'} T`,
+which is cartesian because the faces of the two cubes over `Y₁` are (`isPullback_cubeMap_fst`). -/
 theorem isRelPerfOverFst_baseChangeKernel_of_cover (hsfl : IsFlatHom s)
     (hssurj : IsSurjective B S hS s.hom) {K : D B S hS (pullback f₁ f₂)} (hK : Dqc _ K)
     (h : IsRelPerfOverFst (pullback.snd f₁ (s ≫ t)) (pullback.snd f₂ (s ≫ t))
-      (baseChangeKernel f₁ f₂ (s ≫ t) K)) :
-    IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) := by
+      (IntegralTransform.baseChangeKernel f₁ f₂ (s ≫ t) K)) :
+    IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
+      (IntegralTransform.baseChangeKernel f₁ f₂ t K) := by
   have ha := isPullback_pullbackMapOfComp t s f₁
   let q := (isPullback_cubeMap_fst f₁ f₂ t).lift (cubeMap f₁ f₂ (s ≫ t))
     (pullback.fst (pullback.snd f₁ (s ≫ t)) (pullback.snd f₂ (s ≫ t)) ≫ pullbackMapOfComp t s f₁)
@@ -144,12 +146,12 @@ theorem isRelPerfOverFst_baseChangeKernel_of_cover (hsfl : IsFlatHom s)
         exact isPullback_cubeMap_fst f₁ f₂ (s ≫ t))
       (IsPullback.lift_snd _ _ _ _) (isPullback_cubeMap_fst f₁ f₂ t)
   refine isRelativelyPerfect_of_pull_of_isPullback _ _ sq
-    (Kernels.isFlat_of_isPullback' ha.flip hsfl)
+    (IntegralTransform.isFlatHom_of_isPullback ha.flip hsfl)
     (isSurjective_of_isPullback B S hS ha.flip hssurj)
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hK)
       ?_
   exact isRelativelyPerfect_of_iso
-    (eqToIso (by rw [hq₁]; rfl) ≪≫ (BaseChange.pullComp B S hS q (cubeMap f₁ f₂ t)).app K) h
+    (eqToIso (by rw [hq₁]; rfl) ≪≫ (pullComp B S hS q (cubeMap f₁ f₂ t)).app K) h
 
 /-- **Relative perfectness over `Y₂ ×_{S'} T` of the base-changed kernel is local on `T` for the
 flat topology**; as `isRelPerfOverFst_baseChangeKernel_of_cover`, for the faces of the cubes over
@@ -157,8 +159,9 @@ flat topology**; as `isRelPerfOverFst_baseChangeKernel_of_cover`, for the faces 
 theorem isRelPerfOverSnd_baseChangeKernel_of_cover (hsfl : IsFlatHom s)
     (hssurj : IsSurjective B S hS s.hom) {K : D B S hS (pullback f₁ f₂)} (hK : Dqc _ K)
     (h : IsRelPerfOverSnd (pullback.snd f₁ (s ≫ t)) (pullback.snd f₂ (s ≫ t))
-      (baseChangeKernel f₁ f₂ (s ≫ t) K)) :
-    IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) := by
+      (IntegralTransform.baseChangeKernel f₁ f₂ (s ≫ t) K)) :
+    IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
+      (IntegralTransform.baseChangeKernel f₁ f₂ t K) := by
   have ha := isPullback_pullbackMapOfComp t s f₂
   let q := (isPullback_cubeMap_snd f₁ f₂ t).lift (cubeMap f₁ f₂ (s ≫ t))
     (pullback.snd (pullback.snd f₁ (s ≫ t)) (pullback.snd f₂ (s ≫ t)) ≫ pullbackMapOfComp t s f₂)
@@ -174,12 +177,12 @@ theorem isRelPerfOverSnd_baseChangeKernel_of_cover (hsfl : IsFlatHom s)
         exact isPullback_cubeMap_snd f₁ f₂ (s ≫ t))
       (IsPullback.lift_snd _ _ _ _) (isPullback_cubeMap_snd f₁ f₂ t)
   refine isRelativelyPerfect_of_pull_of_isPullback _ _ sq
-    (Kernels.isFlat_of_isPullback' ha.flip hsfl)
+    (IntegralTransform.isFlatHom_of_isPullback ha.flip hsfl)
     (isSurjective_of_isPullback B S hS ha.flip hssurj)
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ K hK)
       ?_
   exact isRelativelyPerfect_of_iso
-    (eqToIso (by rw [hq₁]; rfl) ≪≫ (BaseChange.pullComp B S hS q (cubeMap f₁ f₂ t)).app K) h
+    (eqToIso (by rw [hq₁]; rfl) ≪≫ (pullComp B S hS q (cubeMap f₁ f₂ t)).app K) h
 
 end Cover
 
@@ -200,7 +203,8 @@ theorem isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetheri
     IsNoetherianSpace hZ T)
     (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hK : IsRelPerfOverFst f₁ f₂ K) :
-    IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) := by
+    IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
+      (IntegralTransform.baseChangeKernel f₁ f₂ t K) := by
   obtain ⟨U, s, hU, hsét, hssurj⟩ := exists_affine_etale_chart T hT.1
   have hqa : Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj U) := by
     have := hU
@@ -210,7 +214,7 @@ theorem isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetheri
     (isRelPerfOverFst_baseChangeKernel hZ
       f₁ f₂ (s ≫ t) hS'
       (isNoetherianSpace_yonedaSpace_of_isEtale hZ hT U hU s hsét) hf₁ hf₂ hfl₂
-      (Points.isQuasiAffineHom_of_isQuasiAffine hZ hS'.2.1 U hqa (s ≫ t)) hK)
+      (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hZ hS'.2.1 U hqa (s ≫ t)) hK)
 
 include hZ in
 /-- **Corollary 6.18, over `Y₂`** (`cor:noetherian_base_change_for_relative_perfectness`): let
@@ -221,7 +225,8 @@ theorem isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetheri
     IsNoetherianSpace hZ T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hK : IsRelPerfOverSnd f₁ f₂ K) :
-    IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) := by
+    IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
+      (IntegralTransform.baseChangeKernel f₁ f₂ t K) := by
   obtain ⟨U, s, hU, hsét, hssurj⟩ := exists_affine_etale_chart T hT.1
   have hqa : Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj U) := by
     have := hU
@@ -231,7 +236,7 @@ theorem isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetheri
     (isRelPerfOverSnd_baseChangeKernel hZ
       f₁ f₂ (s ≫ t) hS'
       (isNoetherianSpace_yonedaSpace_of_isEtale hZ hT U hU s hsét) hf₁ hfl₁ hf₂
-      (Points.isQuasiAffineHom_of_isQuasiAffine hZ hS'.2.1 U hqa (s ≫ t)) hK)
+      (AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine hZ hS'.2.1 U hqa (s ≫ t)) hK)
 
 /-- **Corollary 6.18** (`cor:noetherian_base_change_for_relative_perfectness`): for `t : T ⟶ S'` a
 morphism of Noetherian algebraic spaces and `f₁`, `f₂` proper with `f₂` (resp. `f₁`) flat, if
@@ -250,9 +255,11 @@ over $Y_2\times_ST$)." -/
 theorem isRelPerfOver_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetherianSpace hZ S')
     (hT : IsNoetherianSpace hZ T) (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂) :
     (IsFlatHom f₂ → ∀ K : D B S hS (pullback f₁ f₂), Dqc _ K → IsRelPerfOverFst f₁ f₂ K →
-        IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K)) ∧
+        IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
+          (IntegralTransform.baseChangeKernel f₁ f₂ t K)) ∧
       (IsFlatHom f₁ → ∀ K : D B S hS (pullback f₁ f₂), Dqc _ K → IsRelPerfOverSnd f₁ f₂ K →
-        IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K)) :=
+        IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
+          (IntegralTransform.baseChangeKernel f₁ f₂ t K)) :=
   ⟨fun hfl₂ _ _ hK => isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT
       hf₁ hf₂ hfl₂ hK,
     fun hfl₁ _ _ hK => isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace hZ f₁ f₂ t hS' hT
@@ -260,4 +267,4 @@ theorem isRelPerfOver_baseChangeKernel_of_isNoetherianSpace (hS' : IsNoetherianS
 
 end Corollary
 
-end RelativeFM.Spaces.Dbcoh
+end FourierMukai.BaseChange

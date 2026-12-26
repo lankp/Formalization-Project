@@ -1,23 +1,9 @@
-# The numbered results of [GL26b] not stated in `Preprints/Spaces/GL26b.lean`, with the reason
-# (AGENTS.md, "Architecture"; checked by `scripts/check_preprints.py`).  One line per result,
-# or per labelled item of one: its label (its number when it has none), a tab, the reason
-# ("open": no declaration of the library carries the statement as printed; "nothing to state":
-# a remark that asserts no mathematical statement), a tab, a note.
-# Definitions, setups, notation, numbered equations and questions are not listed.
-thm:smoothness	open	Theorem 1.1: from Propositions 5.7 and 5.10
-ex:nonperfect_kernels_are_needed	open	Example 1.2: a regular, non-smooth curve over F_3(t)
-thm:gorensteinness	open	Theorem 1.3: Gorenstein morphisms, relative Serre functors
-ex:regular_ring	open	Example 2.1: proved in the third tier; D(X), D^b_coh and O_X are in no Defs file yet
-lem:invertible_via_etale_presentation	after stage 8	Lemma 3.1: tagged in AlgebraicSpace; `monoidalD` is in no Defs.lean (third tier)
-lem:upper_shriek_equals_pullback_for_etale	open	Lemma 3.2: needs [GL26] after stage 4
-lem:pullback_dualizing_complex	open	Lemma 3.3: dualizing complexes on algebraic spaces
+# The numbered results of [GL26b] not stated in `Preprints/Spaces/GL26b.lean` or
+# `Preprints/Full/GL26b.lean`, with the reason (AGENTS.md, "Architecture"; checked by
+# `scripts/check_preprints.py`).  One line per result, or per labelled item or part of one: its
+# label (its number when it has none), a tab, the reason, a tab, a note.  The reasons are "open":
+# no declaration of the library carries the statement as printed; "ready": a declaration carries
+# it, and its statement is not written here yet; "nothing to state": a remark, or a part of one,
+# that asserts no mathematical statement; "definition": an environment that only recalls a
+# definition.  Definitions, setups, notation, numbered equations and questions are not listed.
 4.2	nothing to state	Remark 4.2: bibliographic
-lem:Gorenstein_morphism_iff_invertible	open	Lemma 4.3: needs [GL26] after stage 4
-lem:Gorenstein_iff_serre_functor_relative	open	Lemma 4.4: needs [GL26] after stage 5
-lem:Gorenstein_alt_proof1	open	Lemma 4.5: needs [GL26] after stage 7
-lem:Gorenstein_alt_proof2	open	Lemma 4.6: needs [GL26] after stage 7
-lem:regular_iff_perfect_is_dbcoh	open	Lemma 5.6: needs [Lan26g, Lemma 4.8]
-prop:smoothness	open	Proposition 5.7: needs [GL26] after stage 7
-lem:obstruction_to_singular_equivalence	open	Lemma 5.8: needs [GL26] after stage 7
-lem:perf_by_fibers_of_morphism	open	Lemma 5.9: perfectness on fibres
-prop:kernel_smoothness	open	Proposition 5.10: needs [GL26] after stage 7

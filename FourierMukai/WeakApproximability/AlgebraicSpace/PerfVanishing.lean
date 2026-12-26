@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
 import FourierMukai.WeakApproximability.AlgebraicSpace.PseudoCoherent
@@ -29,8 +30,6 @@ compact object of `D_{qc,S}(X)`, `Hom(G', G'[n]) = 0` for `n ≫ 0`.
 * `exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ`,
   `exists_hom_shift_eq_zero_of_isCompactObject_dqcZ`: **Lemma 5.6**, with the morphisms in `D(𝒪_X)`,
   resp. in `D_{qc,S}(X)`.
-* `exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity`: the hypotheses of
-  `exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ` are satisfiable.
 
 ## Proof
 
@@ -44,26 +43,24 @@ Lemma 5.5.
 The closed subset is written `T` in Lean, `S` being the base scheme.  As in
 `FourierMukai/WeakApproximability/AlgebraicSpace/HomVanishing.lean`, "compact" is
 `IsCompactObject.{u}` (direct sums indexed by `Type u`) and `D_{qc,T}(X)` is `Supported.DqcZ X T`.
-The instance arguments making `D_qc` and the supported categories triangulated are taken for every
-space, since Lemma A.4 is applied to an open subspace of `X`.
 
-## Assumptions
+## Implementation notes
 
-The tagged AxiomMath inputs of `exists_recollement_dqcZ_of_isOpenImmersion` and of
-`exists_hom_obj_shift_eq_zero_of_isCompactObject`,
-and `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`,
+The proofs use `exists_recollement_dqcZ_of_isOpenImmersion`,
+`exists_hom_obj_shift_eq_zero_of_isCompactObject`, and AxiomMath's
+`AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range` and
 `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace` (the open immersion with image `|X|
-∖ T` is quasi-compact, `isQuasiCompact_ι_compl`); nothing else.
+∖ T` is quasi-compact, `isQuasiCompact_ι_compl`).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-open AlgebraicGeometry AlgebraicGeometry.Space RelativeWeakApprox
+open AlgebraicGeometry AlgebraicGeometry.Space
 
 /-! ### Compact objects and `j_!` -/
 
-namespace RelativeWeakApprox.Recollement
+namespace FourierMukai.WeakApproximability.Recollement
 
 universe w vZ vD vU uZ uD uU
 
@@ -80,7 +77,7 @@ variable {DZ : Type uZ} {D : Type uD} {DU : Type uU}
 /-- **`j_!` preserves compact objects** in a recollement (LP26 Setup 4.1): its right adjoint
 `j^*` has the right adjoint `j_*`, so it preserves coproducts, and a left adjoint whose right
 adjoint preserves `Type w`-indexed coproducts preserves `IsCompactObject.{w}`
-(`SumUniverse.isCompactAb_leftAdjoint_obj`).  This gives GL26 Remark A.5
+(`isCompactAb_leftAdjoint_obj`).  This gives GL26 Remark A.5
 (`rmk:stacky_recollement_compacts_preserved_by_ishriek`), where `j_!` is GL26's `i_*`. -/
 theorem isCompactObject_jShriek_obj (R : Recollement DZ D DU) {M : DU}
     (hM : IsCompactObject.{w} M) : IsCompactObject.{w} (R.jShriek.obj M) := by
@@ -88,13 +85,13 @@ theorem isCompactObject_jShriek_obj (R : Recollement DZ D DU) {M : DU}
   have : ∀ J : Type w, PreservesColimitsOfShape (Discrete J) R.jStar := fun J => by
     have := R.jStarAdj.leftAdjoint_preservesColimits.{w, w}
     infer_instance
-  exact (RelativeFM.Spaces.Stacks.isCompactObject_iff_sumUniverse_isCompactAb _).2
-    (SumUniverse.isCompactAb_leftAdjoint_obj R.jShriekAdj
-      ((RelativeFM.Spaces.Stacks.isCompactObject_iff_sumUniverse_isCompactAb M).1 hM))
+  exact (FourierMukai.CategoricalPreliminaries.isCompactObject_iff_isCompactAb _).2
+    (isCompactAb_leftAdjoint_obj R.jShriekAdj
+      ((FourierMukai.CategoricalPreliminaries.isCompactObject_iff_isCompactAb M).1 hM))
 
-end RelativeWeakApprox.Recollement
+end FourierMukai.WeakApproximability.Recollement
 
-namespace RelativeFM.Spaces.LP26
+namespace FourierMukai.WeakApproximability
 
 universe u
 
@@ -110,7 +107,7 @@ attribute [local instance] pointTopology
 attribute [local instance] etaleModulePullback_additive preservesFiniteLimits_etaleModulePullback
   preservesFiniteColimits_etaleModulePullback
 
-open Supported
+open FourierMukai.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -123,15 +120,10 @@ theorem isCompactObject_dqcZ_congr {X : AlgebraicSpaces B S hS} {T₁ T₂ : Set
   exact hP
 
 /-- The inclusion `D_{qc,|X|}(X) ⥤ D_qc(X)` is an equivalence: every object is supported on
-`|X|` (as `Supported.isEquivalence_ι_univ`, `FourierMukai/AlgebraicSpace/Supported/Preferred.lean`,
-which is not imported here: it brings a second `Modules` into scope). -/
-instance isEquivalence_ι_univ' (X : AlgebraicSpaces B S hS) :
+`|X|`. -/
+instance isEquivalence_ι_univ (X : AlgebraicSpaces B S hS) :
     (quasicoherentDerivedSupportedOn X (Set.univ : Set (points B S hS X.1))).ι.IsEquivalence where
   essSurj := ⟨fun E => ⟨⟨E, fun _ => Set.subset_univ _⟩, ⟨Iso.refl _⟩⟩⟩
-
-variable [∀ Y : AlgebraicSpaces B S hS, (QcohDerived B S hS Y).IsTriangulated]
-  [∀ (Y : AlgebraicSpaces B S hS) T,
-    ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 T)]
 
 /-- **GL26 Remark A.5** (`rmk:stacky_recollement_compacts_preserved_by_ishriek`), for a given
 open immersion: if `j : U ⟶ X` is a quasi-compact open immersion with image `|X| ∖ T`, a compact
@@ -190,7 +182,11 @@ theorem isCompactObject_obj_of_isCompactObject_dqcZ
 compact objects.  In `Recollement`'s notation GL26's `i_*` is `R.jShriek` and `i^!` is
 `R.jStar`: `R.jStar` has the right adjoint `R.jUpper`, and
 `Recollement.isCompactObject_jShriek_obj` (Neeman 1996, the proof of `⟹` of Theorem 5.1, which
-does not use compact generation). -/
+does not use compact generation).
+
+Source statement: In \Cref{lem:spacey_recollement}, $i^!$ preserves small coproducts, and so,
+$i_\ast$ preserves compact objects (see e.g.\ the proof of $\implies$ in \cite[Theorem
+5.1]{Neeman:1996}; which this fact does not require compact generation). -/
 @[paper GL26 "rmk:stacky_recollement_compacts_preserved_by_ishriek"]
 theorem preservesColimitsOfShape_jStar_and_isCompactObject_jShriek_obj
     {U X : AlgebraicSpaces B S hS} (j : U ⟶ X) (W : Set (points B S hS X.1))
@@ -206,7 +202,11 @@ quasi-compact quasi-separated algebraic space, `T ⊆ |X|` closed with quasi-com
 (LP26's `S`) and `G'` a compact object of `D_{qc,T}(X)`, there is an integer `N` such that every
 morphism `G' ⟶ G'[n]` with `n > N` is zero.  Proof: `G'` is compact in `D_qc(X)` (GL26
 Remark A.5, `isCompactObject_obj_of_isCompactObject_dqcZ`), and Lemma 5.5
-(`exists_hom_obj_shift_eq_zero_of_isCompactObject`, which uses Stacks 09M8) applies. -/
+(`exists_hom_obj_shift_eq_zero_of_isCompactObject`, which uses Stacks 09M8) applies.
+
+Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space. Choose $S\subseteq
+|X|$ closed with quasi-compact complement. If $G^\prime$ is a compact object of
+$D_{\operatorname{qc},S}(X)$, then $\operatorname{Hom}(G^\prime,G^\prime[n])=0$ for $n\gg 0$. -/
 @[paper LP26 "lem:perf_vanishing"]
 theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ
     (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
@@ -233,26 +233,4 @@ theorem exists_hom_shift_eq_zero_of_isCompactObject_dqcZ
     hZ X hXqc hXqs T hT hTc G' hG'
   exact ⟨N, fun n hn f => eq_zero_of_ambient (ιZ X T) G' n (hN n hn) f⟩
 
-/-- **Non-vacuity of Lemma 5.6**: for every quasi-compact quasi-separated algebraic space `X`
-(for instance `X = h_{T₀}` with `T₀` affine, `Supported.nonVacuity_affine_univ`) and `T = |X|`
-(closed, with empty hence quasi-compact complement), `D_{qc,T}(X)` has a compact object `G'`
-(a compact generator, GL26 Lemma A.9, `Supported.dqcZ_compactlyGenerated`), and
-`exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ` gives `Hom(G', G'[n]) = 0` for `n ≫ 0`.  The
-instance arguments hold for every space (`isTriangulated_qcohDerived_and_cohomologySupportedOn`). -/
-theorem exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ_nonVacuity
-    (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    _root_.IsClosed (Set.univ : Set (points B S hS X.1)) ∧
-      _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ ∧
-      ∃ G' : DqcZ X Set.univ, IsCompactObject.{u} G' ∧ RelativeWeakApprox.IsPaperGenerator G' ∧
-        ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G'.obj.obj ⟶ G'.obj.obj⟦n⟧, f = 0 := by
-  have hcl : _root_.IsClosed (Set.univ : Set (points B S hS X.1)) := isClosed_univ
-  have hco : _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ := by
-    rw [Set.compl_univ]; exact isCompact_empty
-  obtain ⟨-, ⟨P, -, hPc, hPg, -⟩, -⟩ :=
-    dqcZ_compactlyGenerated X hXqc hZ hXqs Set.univ hcl hco
-  exact ⟨hcl, hco, P, hPc, hPg,
-    exists_hom_obj_shift_eq_zero_of_isCompactObject_dqcZ
-      hZ X hXqc hXqs Set.univ hcl hco P hPc⟩
-
-end RelativeFM.Spaces.LP26
+end FourierMukai.WeakApproximability

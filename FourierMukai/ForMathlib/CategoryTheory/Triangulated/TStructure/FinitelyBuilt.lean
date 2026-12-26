@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.Tags.Attribute
+import Mathlib.CategoryTheory.ObjectProperty.ClosureShift
 import Mathlib.CategoryTheory.Triangulated.Generators
 import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLEGT
 

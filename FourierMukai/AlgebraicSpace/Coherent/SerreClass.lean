@@ -3,6 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Coherent.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.FiniteTypeQuotient
 import FourierMukai.Tags.Attribute
 import StacksFrontier.AlgebraicGeometry.Spaces.CoherentAbelian
@@ -20,16 +21,11 @@ subcategory of the category `Qcoh(X)` of quasi-coherent `𝒪_X`-modules ([Lan26
 If `X` is Noetherian, every epimorphism in `Qcoh(X)` onto a coherent module restricts to an
 epimorphism on a coherent submodule of its source.
 
-## Main definitions
-
-* `RelativeFM.Spaces.cohInQcoh`: coherence, as a property of objects of `Qcoh(X)`.
-* `RelativeFM.Spaces.cohToQcoh`: the inclusion `coh(X) ⥤ Qcoh(X)`.
-
 ## Main results
 
-* `RelativeFM.Spaces.isSerreClass_cohInQcoh`: [Lan26g, Remark 4.5].
-* `RelativeFM.Spaces.exists_cohInQcoh_epi_comp`: on a Noetherian algebraic space, the coherent
-  modules have enough subobjects in `Qcoh(X)`.
+* `FourierMukai.AlgebraicSpace.isSerreClass_cohInQcoh`: [Lan26g, Remark 4.5].
+* `FourierMukai.AlgebraicSpace.exists_cohInQcoh_epi_comp`: on a Noetherian algebraic space, the
+  coherent modules have enough subobjects in `Qcoh(X)`.
 
 ## References
 
@@ -45,7 +41,7 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 
 open scoped ZeroObject
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -58,17 +54,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (X : AlgebraicSpaces B S hS)
-
-/-- Coherence (AxiomMath's `Space.IsCoherent`, Stacks 07UA) as a property of the objects of
-`Qcoh(X)`.  It is an abbreviation, so that Mathlib's instances for inverse images of object
-properties apply. -/
-abbrev cohInQcoh : ObjectProperty (QuasicoherentSheaves.{u, u} B S hS X.1 X.2) :=
-  (isCoherent.{u, u} B S hS X.1 X.2).inverseImage (quasicoherentSheavesι B S hS X)
-
-/-- The inclusion `coh(X) ⥤ Qcoh(X)` of the coherent into the quasi-coherent `𝒪_X`-modules. -/
-def cohToQcoh : CoherentModules.{u, u} B S hS X.1 X.2 ⥤
-    QuasicoherentSheaves.{u, u} B S hS X.1 X.2 :=
-  ObjectProperty.ιOfLE fun _ hM ↦ hM.toIsQuasicoherentOnSite
 
 instance : (cohInQcoh X).IsClosedUnderExtensions where
   prop_X₂_of_shortExact hT h₁ h₃ :=
@@ -131,7 +116,8 @@ theorem exists_cohInQcoh_epi_comp {hZ : B.Contains (⊤_ Scheme.{u})}
     Stacks.SheafOfModules.isFiniteType_of_isFiniteTypeOnSite _
       ((SheafOfModules.isFiniteTypeOnSite_iff_isFiniteType_val _).2
         ((isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS X.1 X.2 N.obj).1 hN).2)
-  obtain ⟨T, hT⟩ := exists_finiteTypeQuasicoherentSubobject_epi_comp hZ X hqc hqs hNft
+  obtain ⟨T, hT⟩ := AlgebraicGeometry.Space.exists_finiteTypeQuasicoherentSubobject_epi_comp hZ X
+    hqc hqs hNft
     ((quasicoherentSheavesι B S hS X).map f)
   refine ⟨⟨_, T.property.1⟩, ObjectProperty.homMk T.obj.arrow, ?_, ?_⟩
   · exact (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS X.1 X.2 _).2
@@ -141,4 +127,4 @@ theorem exists_cohInQcoh_epi_comp {hZ : B.Contains (⊤_ Scheme.{u})}
 
 end LocallyNoetherian
 
-end RelativeFM.Spaces
+end FourierMukai.AlgebraicSpace

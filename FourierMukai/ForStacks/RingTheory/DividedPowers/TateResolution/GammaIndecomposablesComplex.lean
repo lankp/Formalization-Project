@@ -127,7 +127,7 @@ noncomputable def gammaIndecomposablesRightModule : Module Aᵐᵒᵖ (A ⧸ G.d
     induction v using Submodule.Quotient.induction_on with
     | H b =>
       exact congrArg (Submodule.Quotient.mk (p := G.decomposables d))
-        (by simp [coefficientProj_mul, mul_assoc])
+        (by simp [mul_assoc])
   smul_zero a := map_zero _
   smul_add a := map_add _
   add_smul a a' v := by
@@ -329,7 +329,7 @@ theorem isGammaDerivation_gammaIndecomposablesMk :
     intro i
     have hx := G.generator_mem_positiveEvenPart hj
     rcases (Nat.one_le_iff_ne_zero.2 hk).eq_or_lt with rfl | h2
-    · rw [γ.dpow_one hx, Nat.sub_self, γ.dpow_zero hx, coefficientProj_one, map_one, mul_one,
+    · rw [γ.dpow_one hx, Nat.sub_self, γ.dpow_zero hx, map_one, map_one, mul_one,
         sub_self]
       exact Ideal.zero_mem _
     · rw [G.variableCoeffs_dpow_generator j hj h2, variableCoeffs_mul_coefficient,
@@ -340,7 +340,7 @@ theorem isGammaDerivation_gammaIndecomposablesMk :
 /-- The Γ-derivation `π` commutes with the differentials: it is a chain Γ-derivation
 ([Avr98, proof of Lemma 6.2.6]). -/
 theorem gammaDerivationDifferential_gammaIndecomposablesMk :
-    TateResolution.gammaDerivationDifferential d (G.gammaIndecomposables d) 0
+    gammaDerivationDifferential d (G.gammaIndecomposables d) 0
       (G.gammaIndecomposablesMk d) = 0 := by
   ext b
   rw [gammaDerivationDifferential_apply, gammaIndecomposables_d_mk,

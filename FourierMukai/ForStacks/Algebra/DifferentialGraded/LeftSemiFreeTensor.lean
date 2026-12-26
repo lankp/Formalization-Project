@@ -523,10 +523,11 @@ F\otimes_AV$."
 This is the second statement. The product is $V\otimes_AF$, with `V` a right and `F` a left module,
 as in the proof of the source. -/
 @[paper Avr98 "1.3.2" "(the statement on the tensor product)"]
-theorem LeftModule.IsSemiFree.quasiIso_tensorMapRight (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥)
-    (hF : F.IsSemiFree) {β : V ⟶ V'} (hβ : DifferentialGradedModule.IsQuasiIsomorphism β) :
+theorem LeftModule.IsSemiFree.quasiIso_tensorMapRight [F.IsSemiFree]
+    (hA : ∀ k : ℤ, 0 < k → A.grading k = ⊥) {β : V ⟶ V'}
+    (hβ : DifferentialGradedModule.IsQuasiIsomorphism β) :
     QuasiIso (tensorMapRight F β) := by
-  obtain ⟨⟨N, hN⟩, Λ, deg, b, hb⟩ := hF
+  obtain ⟨⟨N, hN⟩, Λ, deg, b, hb⟩ := ‹F.IsSemiFree›
   have := LeftModule.isIso_toCoords (V := V) b hb
   have := LeftModule.isIso_toCoords (V := V') b hb
   have := LeftModule.quasiIso_coordsComplexMap b hA hb hN hβ

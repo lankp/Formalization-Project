@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.RelativelyQuasiPerfect.Preservation
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
@@ -22,27 +23,28 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 There is an adjunction `Rf_*(- ⊗^L E) ⊣ 𝐑𝓗om(E, f^×(-))` on `D_qc` (`pushTensorQcHomAdj`, the
 composite of Lemma 2.11's `(- ⊗^L E) ⊣ 𝐑𝓗om(E, -)` and of `Rf_* ⊣ f^×`, Stacks 0E55), and the claim
-is Neeman 1996, Theorem 5.1 (`RelativeFM.Adjunction.preservesColimitsOfShape_iff`,
+is Neeman 1996, Theorem 5.1
+(`FourierMukai.CategoricalPreliminaries.Adjunction.preservesColimitsOfShape_iff`,
 `FourierMukai/CategoricalPreliminaries/CompactAdjunction.lean`, proved there): the right adjoint
 preserves coproducts iff the left adjoint preserves compact objects, `D_qc(Y)` being compactly
-generated (Stacks 09IY, through `BoxGeneration.exists_isCompactGeneratorQc`).  The compact objects
-of `D_qc` are the perfect ones (Stacks 09M8), and `Rf_*(P ⊗^L E) ≅ Rf_*(E ⊗^L P)` (symmetry of
-`⊗^L`), so "the left adjoint preserves compact objects" is Definition 5.1.
+generated (Stacks 09IY, through `RelativelyQuasiPerfect.exists_isCompactGeneratorQc`).  The compact
+objects of `D_qc` are the perfect ones (Stacks 09M8), and `Rf_*(P ⊗^L E) ≅ Rf_*(E ⊗^L P)` (symmetry
+of `⊗^L`), so "the left adjoint preserves compact objects" is Definition 5.1.
 
 ## Rendering
 
 * "Small coproducts" are `Type u`-indexed coproducts, where `u` is the universe of the site
   (`D_qc` has these, Stacks 08F3, and no larger ones); compactness is against them
-  (AxiomMath's `IsCompactObject.{u}`, the repository's `SumUniverse.IsCompactAb.{u}`).
+  (AxiomMath's `IsCompactObject.{u}`, the repository's `IsCompactAb.{u}`).
 * `𝐑𝓗om(E, -)` on `D_qc(Y)` is `qcHom adjY E` for any coherator `adjY : i ⊣ Q` of `Y` (GL26
   Lemma 2.11); `f^×` is `Duality.upperTimes`.
 * `f` satisfies the hypotheses of Stacks 0E55 (`IsQcqsHom`: `Y` quasi-compact quasi-separated, `X`
   quasi-separated, `f` quasi-compact and quasi-separated) and `X` is quasi-compact, as in
   `isQuasiPerfect_sheafHomObj_upperTimes_of_perf`.
 
-## Inputs
+## Implementation notes
 
-AxiomMath inputs: `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
+The proofs use AxiomMath's `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
@@ -58,12 +60,13 @@ AxiomMath inputs: `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCa
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-open AlgebraicGeometry AlgebraicGeometry.Space Opposite RelativeWeakApprox
+open AlgebraicGeometry AlgebraicGeometry.Space Opposite FourierMukai.WeakApproximability
 
-namespace RelativeFM.Spaces.QuasiPerfectRest
+namespace FourierMukai.RelativelyQuasiPerfect
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality RelativeFM.Spaces.BoxGeneration
-  RelativeFM.Spaces.Supported
+open FourierMukai.AlgebraicSpace FourierMukai.RelativelyPerfect
+
+open FourierMukai.Duality
 
 universe u
 
@@ -92,12 +95,12 @@ def pushTensorQcHomAdj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqs
 variable {hZ} in
 /-- **Stacks 09M8**, in the form used here: for `X` quasi-compact and quasi-separated, an object
 of `D_qc(X)` is compact against `Type u`-indexed direct sums iff it is perfect.  AxiomMath's
-compactness `IsCompactObject.{u}` is `SumUniverse.IsCompactAb.{u}` (Stacks 07LS,
-`Stacks.isCompactObject_iff_sumUniverse_isCompactAb`). -/
+compactness `IsCompactObject.{u}` is `IsCompactAb.{u}` (Stacks 07LS,
+`CategoricalPreliminaries.isCompactObject_iff_isCompactAb`). -/
 theorem isCompactAb_iff_perf {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (P : (Dqc X).FullSubcategory) :
-    SumUniverse.IsCompactAb.{u} P ↔ Perf X P.obj :=
-  (Stacks.isCompactObject_iff_sumUniverse_isCompactAb P).symm.trans
+    IsCompactAb.{u} P ↔ Perf X P.obj :=
+  (CategoricalPreliminaries.isCompactObject_iff_isCompactAb P).symm.trans
     (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs P)
 
 /-! ### Lemma 5.11 -/
@@ -107,7 +110,12 @@ variable {hZ} in
 quasi-compact quasi-separated algebraic spaces (`IsQcqsHom hZ f`, `X` quasi-compact) and
 `E ∈ D_qc(Y)`.  Then `E` is `f`-quasi-perfect
 iff `𝐑𝓗om(E, f^×(-)) : D_qc(X) ⥤ D_qc(Y)` preserves small (`Type u`-indexed) coproducts.  Here
-`𝐑𝓗om(E, -) = qcHom adjY E` for any coherator `adjY` of `Y` (Lemma 2.11). -/
+`𝐑𝓗om(E, -) = qcHom adjY E` for any coherator `adjY` of `Y` (Lemma 2.11).
+
+Source statement: Let $f\colon Y\to X$ be a morphism of quasi-compact quasi-separated algebraic
+spaces. For any $E\in D_{\operatorname{qc}}(Y)$, $E$ is $f$-quasi-perfect if, and only if,
+$\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}} (E,f^\times (-))\colon D_{\operatorname{qc}}(X)
+\to D_{\operatorname{qc}}(Y)$ preserves small coproducts. -/
 @[paper GL26 "lem:f-quasi-perfect_via_small_coproducts"]
 theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom {Y X : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
@@ -115,8 +123,6 @@ theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom {Y X : Alge
     (E : (Dqc Y).FullSubcategory) (hXqc : IsQuasiCompactSpace B S hS X.1) :
     IsQuasiPerfect f E.obj ↔ ∀ J : Type u,
       PreservesColimitsOfShape (Discrete J) (upperTimes f hf ⋙ qcHom adjY E) := by
-  have := Dqc_isTriangulated Y
-  have := Dqc_isTriangulated X
   have : HasCoproducts.{u} (Dqc Y).FullSubcategory :=
     (AlgebraicGeometry.Space.hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS) Y.1 Y.2
   have : HasCoproducts.{u} (Dqc X).FullSubcategory :=
@@ -126,10 +132,10 @@ theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom {Y X : Alge
   obtain ⟨G, hG⟩ := exists_isCompactGeneratorQc Y hf.srcQc hZ
     hf.srcQs
   let G' : (Dqc Y).FullSubcategory := G
-  have hGc : ∀ n : ℤ, SumUniverse.IsCompactAb.{u} (G'⟦n⟧) := fun n =>
-    sumUniverse_isCompactAb_shift ((Stacks.isCompactObject_iff_sumUniverse_isCompactAb G').1 hG.1) n
+  have hGc : ∀ n : ℤ, IsCompactAb.{u} (G'⟦n⟧) := fun n =>
+    isCompactAb_shift _ n ((CategoricalPreliminaries.isCompactObject_iff_isCompactAb G').1 hG.1)
   have hgen : ∀ M : (Dqc Y).FullSubcategory,
-      (∀ A : (Dqc Y).FullSubcategory, SumUniverse.IsCompactAb.{u} A → ∀ g : A ⟶ M, g = 0) →
+      (∀ A : (Dqc Y).FullSubcategory, IsCompactAb.{u} A → ∀ g : A ⟶ M, g = 0) →
         IsZero M := by
     intro M hM
     refine IsZero.of_full_of_faithful_of_isZero (Dqc Y).ι M (hG.2 M.obj M.property fun n g => ?_)
@@ -140,7 +146,9 @@ theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom {Y X : Alge
           (((Dqc Y).ι.commShiftIso n).hom.app G' ≫ g) := by
           rw [← Category.assoc, Iso.inv_hom_id_app, Category.id_comp]
       _ = 0 := by rw [h, comp_zero]
-  refine Iff.trans ?_ (RelativeFM.Adjunction.preservesColimitsOfShape_iff.{u} adj hgen).symm
+  refine Iff.trans ?_
+    (FourierMukai.CategoricalPreliminaries.Adjunction.preservesColimitsOfShape_iff.{u} adj
+      hgen).symm
   constructor
   · intro hE A hA
     rw [isCompactAb_iff_perf hf.srcQc hf.srcQs] at hA
@@ -156,4 +164,4 @@ theorem isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom {Y X : Alge
     exact RingedSite.IsPerfect.of_iso _ h
       ((push f).mapIso (((tensorBraiding Y).app E.obj).app P).symm)
 
-end RelativeFM.Spaces.QuasiPerfectRest
+end FourierMukai.RelativelyQuasiPerfect

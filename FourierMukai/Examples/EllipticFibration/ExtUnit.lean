@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.IntegralTransform.Kernels.Basic
 import StacksFrontier.AlgebraicGeometry.Spaces.ModuleHigherPushforwardEtaleBaseChange
@@ -27,17 +28,16 @@ right derived functor of global sections on the small étale site, read in abeli
 `Ext^n(𝒪_X, -) ≅ Rⁿ Γ` because `𝒪_X` corepresents `Γ` (AxiomMath's
 `ModuleSheafCohomology.extFunctorObjIsoRightDerived` with
 `SiteModules.coyonedaUnitGlobalSectionsIso`; global sections are left exact,
-`SiteModules.preservesFiniteLimits_globalSectionsFunctor_ringUniverse`).  All AxiomMath results
-used are in the `FourierMukaiSpaces` import closure.
+`SiteModules.preservesFiniteLimits_globalSectionsFunctor_ringUniverse`).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.Spaces RelativeFM.Spaces.Kernels
+open FourierMukai.IntegralTransform
 
 universe u
 
@@ -127,4 +127,4 @@ theorem homStructureObjAddEquiv_naturality {F F' : Space.Modules.{u, u} B S hS X
   letI := hasExt_of_hasDerivedCategory.{u + 1} (Space.Modules.{u, u} B S hS X.1 X.2)
   homExtIsoClass_naturality _ f g
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

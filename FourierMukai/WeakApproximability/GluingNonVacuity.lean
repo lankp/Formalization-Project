@@ -1,30 +1,31 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.Defs
 import FourierMukai.WeakApproximability.ZeroSubcategory
 
 /-!
-# The trivial recollement, and non-vacuity of Setup 4.4 of [LP26]
+# The trivial recollement
 
 * `trivialRecollement D : Recollement (ZeroSubcategory D) D D`: the recollement `0 → D → D` with
   `i_*` the inclusion of the zero objects, `i^* = i^! = 0` and `j_! = j^* = j_* = 𝟭`, for any
   triangulated `D`.
-* `nonempty_gluingSetup_zeroSub`: Setup 4.4 (`GluingSetup`) holds for the trivial recollement
-  `0 → ZeroSubcategory C → ZeroSubcategory C`.
+
+Setup 4.4 of [LP26] (`GluingSetup`) holds for the trivial recollement
+`0 → ZeroSubcategory C → ZeroSubcategory C`: `FourierMukai.Examples.nonempty_gluingSetup_zeroSub`.
 
 The instances of Theorem 1.1 of [LP26] at trivial recollements, among them `0 → D(A) → D(A)` for a
-commutative ring `A`, are in `FourierMukai/CategoricalPreliminaries/UniverseNonVacuity.lean`.
+commutative ring `A`, are in `FourierMukaiExamples/WeakApproximability/Recollement.lean`.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox.PaperHypothesesW6.NonVacuity
+namespace FourierMukai.WeakApproximability.NonVacuity
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-open RelativeWeakApprox RelativeWeakApprox.PaperM2
 open ZeroObject
 
 universe v u
@@ -118,44 +119,14 @@ end Trivial
 lemma le_zero_eq_coprod (C : Type u) [Category.{v} C] [Preadditive C] [HasZeroObject C]
     [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
     (G : ZeroSubcategory C) :
-    (ZeroSubcategory.tStructure C).le 0 = Coprod (shiftTail G 0) :=
+    (ZeroSubcategory.tStructure C).le 0 = Coprod.{v} (shiftTail G 0) :=
   (eq_top_iff.2 fun X _ => .of_mem _
     ⟨0, le_rfl, ⟨(ZeroSubcategory.isZero X).iso (ZeroSubcategory.isZero _)⟩⟩).symm
 
-/-- **Non-vacuity of Setup 4.4.**  For any triangulated `C`, Setup 4.4 (`GluingSetup`) holds for
-the trivial recollement `0 → ZeroSubcategory C → ZeroSubcategory C` with `G' = G_U = 0`, `m = 0`,
-the trivial `t`-structures and `A = 1`. -/
-theorem nonempty_gluingSetup_zeroSub (C : Type u) [Category.{v} C] [Preadditive C]
-    [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
-    [Pretriangulated C] [CategoryTheory.IsTriangulated C] :
-    Nonempty (GluingSetup (ZeroSubcategory (ZeroSubcategory C)) (ZeroSubcategory C)
-      (ZeroSubcategory C)) := by
-  let O : ZeroSubcategory C := ⟨0, isZero_zero C⟩
-  exact ⟨
-    { R := trivialRecollement (ZeroSubcategory C)
-      tD := ZeroSubcategory.tStructure C
-      tZ := ZeroSubcategory.tStructure (ZeroSubcategory C)
-      tU := ZeroSubcategory.tStructure C
-      GU := O
-      G' := O
-      G'_compact := isCompactAb_of_isZero (ZeroSubcategory.isZero O)
-      G'_paperGenerates := fun {E} _ => ZeroSubcategory.isZero E
-      G'_eventual := ⟨0, fun _ _ _ => (ZeroSubcategory.isZero O).eq_of_src _ _⟩
-      m := 0
-      jStar_G'_mem := trivial
-      tZ_compactlyGenerated := le_zero_eq_coprod _ _
-      tU_compactlyGenerated := le_zero_eq_coprod _ _
-      tD_glued := (eq_top_iff.2 fun _ _ => ⟨trivial, trivial⟩).symm
-      A := 1
-      approxZ := ZeroSubcategory.isWeakApproximationData _ _
-      approxU := ZeroSubcategory.isWeakApproximationData _ _
-      G_hom_vanishing := fun _ _ => (ZeroSubcategory.isZero _).eq_of_src _ _ }⟩
-
 end
 
-end RelativeWeakApprox.PaperHypothesesW6.NonVacuity
+end FourierMukai.WeakApproximability.NonVacuity
 
-#print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.trivialRecollement
-#print axioms RelativeWeakApprox.ZeroSubcategory.satisfiesPaperWA
-#print axioms RelativeWeakApprox.ZeroSubcategory.satisfiesPaperWA_sumUniverse
-#print axioms RelativeWeakApprox.PaperHypothesesW6.NonVacuity.nonempty_gluingSetup_zeroSub
+#print axioms FourierMukai.WeakApproximability.NonVacuity.trivialRecollement
+#print axioms FourierMukai.WeakApproximability.ZeroSubcategory.isWeaklyApproximable
+#print axioms FourierMukai.WeakApproximability.ZeroSubcategory.isWeaklyApproximable

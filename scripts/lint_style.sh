@@ -17,7 +17,7 @@ export PATH="$HOME/.elan/bin:$PATH"
 tmp=$(mktemp -d); trap 'rm -rf -- "$tmp"' EXIT
 MODULES=(); N=""
 for r in FourierMukai FourierMukaiSpaces FourierMukaiFull; do
-  n=$(grep -c '^import FourierMukai\.' "$r.lean")
+  n=$(grep -cE '^(public )?import FourierMukai\.' "$r.lean")
   [ "$n" -gt 0 ] || { echo "lint_style: $r.lean imports no module"; exit 1; }
   MODULES+=("$r"); N="$N, $r $n"
 done

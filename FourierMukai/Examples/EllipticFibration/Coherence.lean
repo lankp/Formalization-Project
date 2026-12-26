@@ -1,29 +1,31 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.Examples.EllipticFibration.IdealSheafRelativelyPerfect
-import FourierMukai.BaseChange.BoundedCoherent.Triangulated
 import FourierMukai.BaseChange.BoundedCoherent.Coherent
+import FourierMukai.BaseChange.BoundedCoherent.Triangulated
+import FourierMukai.Examples.EllipticFibration.IdealSheafRelativelyPerfect
 import FourierMukai.RelativelyQuasiPerfect.Adjoint
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 import StacksFrontier.AlgebraicGeometry.Spaces.DiagonalProper
 import StacksFrontier.AlgebraicGeometry.Spaces.ImmersionBaseChange
-import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.TriangulatedSubcategory
 import StacksFrontier.CategoryTheory.Sites.Cohomology.Perfect.PseudoCoherenceAndTorAmplitudeGeneral
+import StacksFrontier.CategoryTheory.Sites.Cohomology.PseudoCoherent.TriangulatedSubcategory
 
 /-!
 # `C_f` and `𝓘_{Δ_f}` are bounded with coherent cohomology
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11, proof
 of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`): Theorem 10.13 is applied to the kernel
-`𝓘_{Δ_f}`, which must be pseudo-coherent and lie in `D_qc` (GL26: "`𝓘_{Δ_f}` is the negative shift
-of the cone of the unit"; its cohomology is the coherent ideal sheaf).
+`𝓘_{Δ_f}`, which must be pseudo-coherent and lie in `D_qc` (it is `C_f[-1]`, for `C_f`
+the cone of the unit; its cohomology is the coherent ideal sheaf).
 
 ## Main results
 
 * `isClosedImmersion_diagonal`, `isProperHom_diagonal`: for `f` separated (e.g. proper), the
   diagonal `Δ_f : Y ⟶ Y ×_X Y` of `AlgebraicSpaces` is a closed immersion and proper (Stacks
-  04XZ; transported from the presheaf diagonal by `Kernels.isPullback_diagonal_hom`).
+  04XZ; transported from the presheaf diagonal by `IntegralTransform.isPullback_diagonal_hom`).
 * `dbCoh_structureObj`: `𝒪_X ∈ D^b_coh(X)` (perfect, hence pseudo-coherent: Stacks 08G8).
 * `dbCoh_diagCone`, `dbCoh_diagIdeal`: for `f : Y ⟶ X` proper with `X` Noetherian, `C_f` and
   `𝓘_{Δ_f} = C_f[-1]` lie in `D^b_coh(Y ×_X Y)`.
@@ -31,23 +33,19 @@ of the cone of the unit"; its cohomology is the coherent ideal sheaf).
 ## Proof
 
 `𝒪_{Y ×_X Y}` and `R(Δ_f)_*𝒪_Y` lie in `D^b_coh`: the first is perfect, and the second by Stacks
-08GK (`Dbcoh.dbCoh_push_of_isProper`; `Δ_f` is proper and `Y ×_X Y` is Noetherian). Then
+08GK (`BaseChange.dbCoh_push_of_isProper`; `Δ_f` is proper and `Y ×_X Y` is Noetherian). Then
 `D^b_coh` is closed under cones and shifts.  Pseudo-coherence: AxiomMath's
 `RingedSite.isPseudoCoherent_of_distinguished_general` (Stacks 08FV) and
-`RingedSite.isPseudoCoherentObject_shift`.  Boundedness: `Dbcoh.dbqc_obj₃` and the
+`RingedSite.isPseudoCoherentObject_shift`.  Boundedness: `BaseChange.dbqc_obj₃` and the
 `t`-structure.
 
-## Inputs
+## Implementation notes
 
-Those of `Dbcoh.dbCoh_push_of_isProper` (Stacks 08IK, 08GK, AxiomMath's
-`hasProperSupport_toSheaf_of_isProper`, `isFiniteTypeOnSite_of_isCoherentOnSite` and
-`isNoetherian_of_isProper`), and Stacks 06UQ.
-AxiomMath
-theorems used directly (in the `FourierMukaiSpaces` import closure):
-`isProper_diagonal_of_isSeparated` (Stacks 04Y0), `isClosedImmersion_of_isPullback` (Stacks 02YW),
-`RingedSite.isPseudoCoherent_of_isPerfect_general` (Stacks 08G8),
+The proofs use `BaseChange.dbCoh_push_of_isProper` (Stacks 08IK, 08GK) and AxiomMath's theorems for
+Stacks 06UQ, `isProper_diagonal_of_isSeparated` (Stacks 04Y0), `isClosedImmersion_of_isPullback`
+(Stacks 02YW), `RingedSite.isPseudoCoherent_of_isPerfect_general` (Stacks 08G8),
 `RingedSite.isPseudoCoherent_of_distinguished_general` (Stacks 08FV),
-`RingedSite.isPseudoCoherentObject_shift`, `isProper_isStableUnderBaseChange` (Stacks 04WP).
+`RingedSite.isPseudoCoherentObject_shift` and `isProper_isStableUnderBaseChange` (Stacks 04WP).
 -/
 
 noncomputable section
@@ -55,9 +53,9 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.Spaces RelativeFM.Spaces.Kernels RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform
 
 universe u
 
@@ -74,8 +72,8 @@ section Diagonal
 
 variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 
-/-- The square of `Kernels.isPullback_diagonal_hom`, as a cartesian square of `AlgebraicSpaces`
-(the presheaf fibre product `Y ×_X Y` is an algebraic space, Stacks 02X2). -/
+/-- The square of `IntegralTransform.isPullback_diagonal_hom`, as a cartesian square of
+`AlgebraicSpaces` (the presheaf fibre product `Y ×_X Y` is an algebraic space, Stacks 02X2). -/
 theorem isPullback_diagonal_spaces :
     IsPullback (𝟙 Y) (pullback.diagonal f)
       (ObjectProperty.homMk (pullback.diagonal f.hom) :
@@ -108,9 +106,10 @@ section DbCoh
 (Stacks 08G8). -/
 theorem dbCoh_structureObj (X : AlgebraicSpaces B S hS) : DbCoh X (structureObj X) :=
   ⟨(Perfectness.dbqc_iff _).2
-      ⟨⟨0, 0, inferInstanceAs (DerivedCategory.IsGE (BoxGeneration.unitD X) 0),
-        inferInstanceAs (DerivedCategory.IsLE (BoxGeneration.unitD X) 0)⟩, Dqc_structureObj X⟩,
-    RingedSite.isPseudoCoherent_of_isPerfect_general _ (QuasiPerfectRest.perf_structureObj X)⟩
+      ⟨⟨0, 0, inferInstanceAs (DerivedCategory.IsGE (structureDerived X) 0),
+        inferInstanceAs (DerivedCategory.IsLE (structureDerived X) 0)⟩,
+          Dqc_structureObj X⟩,
+    RingedSite.isPseudoCoherent_of_isPerfect_general _ (RelativelyQuasiPerfect.perf_structureObj X)⟩
 
 end DbCoh
 
@@ -125,20 +124,20 @@ variable
 include hX hf in
 /-- **`C_f ∈ D^b_coh(Y ×_X Y)`** for `f : Y ⟶ X` proper with `X` Noetherian. -/
 theorem dbCoh_diagCone : DbCoh (pullback f f) (diagCone f) := by
-  have hY := Dbcoh.isNoetherianSpace_of_isProperHom hZ f hX hf
-  have hP := Dbcoh.isNoetherianSpace_of_isProperHom hZ (pullback.fst f f) hY
-    (Dbcoh.isProperHom_fst hf)
-  exact Dbcoh.dbCoh_obj₃ (structureConeTriangle_distinguished (pullback.diagonal f))
+  have hY := BaseChange.isNoetherianSpace_of_isProperHom hZ f hX hf
+  have hP := BaseChange.isNoetherianSpace_of_isProperHom hZ (pullback.fst f f) hY
+    (BaseChange.isProperHom_fst hf)
+  exact BaseChange.dbCoh_obj₃ (structureConeTriangle_distinguished (pullback.diagonal f))
     (dbCoh_structureObj _)
-    (Dbcoh.dbCoh_push_of_isProper hZ (pullback.diagonal f) hP
+    (BaseChange.dbCoh_push_of_isProper hZ (pullback.diagonal f) hP
       (isProperHom_diagonal f hf) (dbCoh_structureObj Y))
 
 include hX hf in
 /-- **`𝓘_{Δ_f} ∈ D^b_coh(Y ×_X Y)`** (bounded, quasi-coherent and pseudo-coherent) for
 `f : Y ⟶ X` proper with `X` Noetherian. -/
 theorem dbCoh_diagIdeal : DbCoh (pullback f f) (diagIdeal f) :=
-  Dbcoh.dbCoh_shift (dbCoh_diagCone hZ f hX hf) (-1)
+  BaseChange.dbCoh_shift (dbCoh_diagCone hZ f hX hf) (-1)
 
 end Kernel
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

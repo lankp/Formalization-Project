@@ -1,11 +1,14 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.RelativelyQuasiPerfect.PushforwardInternalHom
-import FourierMukai.RelativelyQuasiPerfect.Bounded
+import FourierMukai.AlgebraicSpace.InternalHom.Currying
 import FourierMukai.Perfectness.Characterization
+import FourierMukai.RelativelyQuasiPerfect.Bounded
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
+import FourierMukai.RelativelyQuasiPerfect.PushforwardInternalHom
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DetectingBoundedBelow
 
 /-!
@@ -14,10 +17,6 @@ import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DetectingBoundedBelow
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §5
 (`sec:quasi-perfect`):
 
-* **Stacks 08J9** on an algebraic space: `R𝓗om(A, R𝓗om(B, C)) ≅ R𝓗om(A ⊗^L B, C)`, naturally in
-  `C` (`sheafHomTensorIso`).  Proved here: both sides are right adjoints of
-  `(- ⊗^L A) ⊗^L B ≅ - ⊗^L (A ⊗^L B)` (the associator of `⊗^L`, Stacks 0FPT), and Mathlib's
-  `conjugateIsoEquiv` turns the isomorphism of left adjoints into one of right adjoints.
 * **Lemma 5.10** (`lem:Ballard_relative_perf_implies_dual_is_such`): let `f : Y ⟶ X` be a morphism
   of quasi-compact quasi-separated algebraic spaces and `E` an `f`-quasi-perfect pseudo-coherent
   complex on `Y`.  Then `R𝓗om(E, f^× P)` is `f`-quasi-perfect for every `P ∈ Perf(X)`
@@ -29,7 +28,7 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 so `R𝓗om(E, f^× P) ∈ D_qc(Y)` (Stacks 0A8A).  For `Q ∈ Perf(Y)`:
 
 `R𝓗om(E, f^× P) ⊗^L Q ≅ R𝓗om(Q^∨, R𝓗om(E, f^× P))` (08JJ, `Q^∨∨ ≅ Q`)
-`≅ R𝓗om(Q^∨ ⊗^L E, f^× P)` (08J9, `sheafHomTensorIso`),
+`≅ R𝓗om(Q^∨ ⊗^L E, f^× P)` (08J9, `sheafHomCurryIso`),
 
 and `Q^∨ ⊗^L E` is pseudo-coherent (Stacks 09J9), so this is the `D_qc` internal Hom
 `𝐑𝓗om(Q^∨ ⊗^L E, f^× P)` (Lemma 2.11).  By Lemma 5.9,
@@ -44,9 +43,9 @@ and `Q^∨ ⊗^L E` is pseudo-coherent (Stacks 09J9), so this is the `D_qc` inte
 hypotheses of Stacks 0E55 (`IsQcqsHom`) and `X` is quasi-compact; the coherators of `X` and `Y`
 (Stacks 0CR4) enter only through Lemmas 2.11 and 5.9.
 
-## Inputs
+## Implementation notes
 
-AxiomMath theorems tagged elsewhere:
+The proofs use AxiomMath's
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
@@ -66,10 +65,11 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces.QuasiPerfectRest
+namespace FourierMukai.RelativelyQuasiPerfect
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality RelativeFM.Spaces.QuasiPerfect
-  RelativeFM.Spaces.BoxGeneration
+open FourierMukai.AlgebraicSpace FourierMukai.RelativelyPerfect
+
+open FourierMukai.Duality
 
 universe u
 
@@ -77,21 +77,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-! ### Stacks 08J9 -/
-
-/-- **Stacks 08J9** on an algebraic space: `R𝓗om(A, R𝓗om(B, -)) ≅ R𝓗om(A ⊗^L B, -)`, by
-uniqueness of right adjoints of `(- ⊗^L A) ⊗^L B ≅ - ⊗^L (A ⊗^L B)`. -/
-def sheafHomTensorIso {X : AlgebraicSpaces B S hS} (A B' : D B S hS X) :
-    (sheafHom X).obj (op B') ⋙ (sheafHom X).obj (op A) ≅
-      (sheafHom X).obj (op (tensorObj A B')) :=
-  conjugateIsoEquiv ((tensorSheafHomAdj A).comp (tensorSheafHomAdj B'))
-    (tensorSheafHomAdj (tensorObj A B')) (tensorAssoc A B').symm
-
-/-- **Stacks 08J9** at an object: `R𝓗om(A, R𝓗om(B, C)) ≅ R𝓗om(A ⊗^L B, C)`. -/
-def sheafHomTensorIsoApp {X : AlgebraicSpaces B S hS} (A B' C : D B S hS X) :
-    sheafHomObj A (sheafHomObj B' C) ≅ sheafHomObj (tensorObj A B') C :=
-  (sheafHomTensorIso A B').app C
 
 /-! ### Lemma 5.10 -/
 
@@ -104,10 +89,10 @@ theorem exists_isGE_of_perf {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactS
     {P : D B S hS X} (hP : Perf X P) : ∃ a : ℤ, P.IsGE a := by
   obtain ⟨c, hc⟩ := AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect hXqc P
     hP
-  have h0 : (unitD X).IsGE 0 := by
-    unfold unitD
+  have h0 : (structureDerived X).IsGE 0 := by
+    unfold structureDerived
     exact inferInstanceAs (((DerivedCategory.singleFunctor _ 0).obj _).IsGE 0)
-  have h : (tensorObj P (unitD X)).IsGE (0 + c) := hc (unitD X) 0 h0
+  have h : (tensorObj P (structureDerived X)).IsGE (0 + c) := hc (structureDerived X) 0 h0
   refine ⟨0 + c, (DerivedCategory.isGE_iff P (0 + c)).2 fun i hi => ?_⟩
   exact (DerivedCategory.isZero_of_isGE _ (0 + c) i hi (hX := h)).of_iso
     ((DerivedCategory.homologyFunctor _ i).mapIso
@@ -116,7 +101,7 @@ theorem exists_isGE_of_perf {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactS
 variable {hZ} in
 /-- **`f^× P ∈ D^+_qc(Y)` for `P` perfect** (Stacks 0E56): `P` is bounded below
 (`exists_isGE_of_perf`) and `f^×` shifts lower bounds by a constant
-(`QuasiPerfect.upperTimes_isGE`), for `f` as in Stacks 0E55 with quasi-compact target. -/
+(`RelativelyQuasiPerfect.upperTimes_isGE`), for `f` as in Stacks 0E55 with quasi-compact target. -/
 theorem dplusQc_upperTimes_obj_of_perf {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsQcqsHom hZ f) (hXqc : IsQuasiCompactSpace B S hS X.1) (P : (Dqc X).FullSubcategory)
     (hP : Perf X P.obj) : DplusQc Y ((upperTimes f hf).obj P).obj := by
@@ -130,10 +115,11 @@ variable {hZ} in
 morphism of quasi-compact quasi-separated algebraic spaces (`IsQcqsHom hZ f`, `X`
 quasi-compact) and `E` an `f`-quasi-perfect pseudo-coherent complex on `Y`.  Then
 `R𝓗om(E, f^× P)` is `f`-quasi-perfect for every `P ∈ Perf(X)`. -/
+@[paper GL26 "lem:Ballard_relative_perf_implies_dual_is_such" "for the derived sheaf Hom"]
 theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsQcqsHom hZ f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) {E : D B S hS Y} (hE : IsQuasiPerfect f E)
-    (hpc : IsPseudoCoherent Y E) (P : (Dqc X).FullSubcategory) (hP : Perf X P.obj) :
+    (hpc : AlgebraicSpace.IsPseudoCoherent Y E) (P : (Dqc X).FullSubcategory) (hP : Perf X P.obj) :
     IsQuasiPerfect f (sheafHomObj E ((upperTimes f hf).obj P).obj) := by
   set L := ((upperTimes f hf).obj P).obj with hLdef
   -- `f^× P ∈ D^+_qc(Y)`
@@ -148,7 +134,7 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf {Y X : AlgebraicSpaces B S
   let M : (Dqc Y).FullSubcategory := ⟨tensorObj (dual Q) E,
     AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor Y _ E
       (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB Y _ hQd) hE.1⟩
-  have hMpc : IsPseudoCoherent Y M.obj :=
+  have hMpc : AlgebraicSpace.IsPseudoCoherent Y M.obj :=
     Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect _ E hQd hpc
   have hK : Perf X ((push f).obj M.obj) :=
     RingedSite.IsPerfect.of_iso _ (hE.2 _ hQd)
@@ -158,7 +144,7 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf {Y X : AlgebraicSpaces B S
   have e₁ : (push f).obj (tensorObj (sheafHomObj E L) Q) ≅
       (push f).obj (sheafHomObj M.obj L) :=
     (push f).mapIso (((sheafHomDualIsoTensorRight Q hQ).app _).symm ≪≫
-      sheafHomTensorIsoApp (dual Q) E L)
+      (sheafHomCurryIso (dual Q) E).app L)
   have e₂ : (Dqc Y).ι.obj ((qcHom adjY M).obj ((upperTimes f hf).obj P)) ≅
       sheafHomObj M.obj L :=
     tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent adjY M
@@ -175,4 +161,4 @@ theorem isQuasiPerfect_sheafHomObj_upperTimes_of_perf {Y X : AlgebraicSpaces B S
   exact RingedSite.IsPerfect.of_iso _ hfin
     (e₄.symm ≪≫ e₃.symm ≪≫ (push f).mapIso e₂ ≪≫ e₁.symm)
 
-end RelativeFM.Spaces.QuasiPerfectRest
+end FourierMukai.RelativelyQuasiPerfect

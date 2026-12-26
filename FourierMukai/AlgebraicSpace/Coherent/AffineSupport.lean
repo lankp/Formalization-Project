@@ -1,0 +1,164 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.AlgebraicSpace.Coherent.InfinitesimalNeighbourhood
+import FourierMukai.Examples.EllipticFibration.ExtUnit
+import StacksFrontier.Algebra.Homology.RightDerivedDeltaEpi
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineSpaceQuasicoherentCohomology
+import StacksFrontier.AlgebraicGeometry.Spaces.CoherentCompletionAlgebraization
+import StacksFrontier.AlgebraicGeometry.Spaces.HigherDirectImageVanishingOnCoveringChart
+import StacksFrontier.AlgebraicGeometry.Spaces.ModulePushforwardGlobalSections
+
+/-!
+# Cohomology of coherent modules supported on an affine closed subspace
+
+A coherent module on a Noetherian algebraic space that is annihilated by a power of the ideal sheaf
+of an affine closed subspace has no higher cohomology, and has a nonzero global section unless it is
+zero.
+
+## Main results
+
+* `FourierMukai.AlgebraicSpace.isZero_rightDerived_and_not_isZero_of_isPowAnnihilated`
+
+## References
+
+* [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Lemma 4.1.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 03DW, 08AM, 0A4K.
+-/
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
+
+namespace FourierMukai.AlgebraicSpace
+
+open FourierMukai.BaseChange
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance] pointTopology
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [local instance 6000] hasInjectiveResolutions_modules
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+  {hZ : B.Contains (⊤_ Scheme.{u})} {X : AlgebraicSpaces B S hS}
+
+/-- If `Iⁿ⁺¹` annihilates `M`, then `Iⁿ` annihilates `I M`. -/
+theorem isPowAnnihilated_idealPowerMultiple_one (I : IdealSheaves B S hS X.1 X.2) (n : ℕ)
+    (M : Space.Modules.{u, u} B S hS X.1 X.2) (hM : IsPowAnnihilated B S hS X.1 X.2 I (n + 1) M) :
+    IsPowAnnihilated B S hS X.1 X.2 I n
+      (idealPowerMultiple B S hS X.1 X.2 I 1 M).toSheafOfModules := by
+  have hle : idealPowerMultiple B S hS X.1 X.2 I 1 M ≤ powAnnihilator B S hS X.1 X.2 I n M := by
+    refine (idealPowerMultiple_le_iff B S hS X.1 X.2 I 1 M _).2 fun U ↦
+      Submodule.smul_le.2 fun r hr x _ ↦ ?_
+    intro V g s hs
+    rw [map_smulₛₗ, smul_smul]
+    refine hM V _ ?_ _
+    rw [pow_add]
+    exact Ideal.mul_mem_mul hs (chartRestrict_mem_chartIdeal_pow B S hS X.1 X.2 I g.unop 1 hr)
+  exact fun U r hr x ↦ Subtype.ext
+    (smul_eq_zero_of_isPowAnnihilatedSection B S hS X.1 X.2 I n M (hle (op U) x.2) r hr)
+
+/-- A module annihilated by the first power of the ideal sheaf of a closed subspace `Z` is
+annihilated by the kernel ideal of the inclusion of `Z`. -/
+theorem annihilatedByKerIdeal_of_isPowAnnihilated_one (Z : ClosedSubspaces B S hS X.1)
+    (M : Space.Modules.{u, u} B S hS X.1 X.2)
+    (hM : IsPowAnnihilated B S hS X.1 X.2 (definingIdeals B S hS X Z) 1 M) :
+    AnnihilatedByKerIdeal B S hS
+      (ObjectProperty.homMk Z.1.ι : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X) M := by
+  intro U a ha m
+  have ha' : a ∈ (definingIdeals B S hS X Z).obj U := ha
+  refine hM U.unop a ?_ m
+  rw [pow_one]
+  exact ha'
+
+/-- Let `Z` be an affine closed subspace of a Noetherian algebraic space `X` and `M` a coherent
+module annihilated by the ideal sheaf of `Z`.  Then `Hʲ(X, M) = 0` for `j > 0`, and `Γ(X, M) ≠ 0` if
+`M ≠ 0`: `M` is the direct image of a coherent module on `Z` (AxiomMath's Stacks 08AM). -/
+theorem isZero_rightDerived_and_not_isZero_of_isPowAnnihilated_one
+    (hX : IsNoetherianSpace hZ X) (Z : ClosedSubspaces B S hS X.1)
+    (hZa : IsAffineSpace B S hS Z.1.toFunctor) (M : Space.Modules.{u, u} B S hS X.1 X.2)
+    (hMc : IsCoherent B S hS X.1 X.2 M)
+    (hM : IsPowAnnihilated B S hS X.1 X.2 (definingIdeals B S hS X Z) 1 M) :
+    (∀ j, 0 < j → IsZero (((globalSectionsAb B S hS X).rightDerived j).obj M)) ∧
+      (¬ IsZero M → ¬ IsZero ((globalSectionsAb B S hS X).obj M)) := by
+  let W : AlgebraicSpaces B S hS := ⟨Z.1.toFunctor, Z.2.1⟩
+  let i : W ⟶ X := ObjectProperty.homMk Z.1.ι
+  have hi : IsClosedImmersion B S hS i.hom := Z.2.2
+  have hW : IsNoetherianSpace hZ W := isNoetherianSpace_of_isProperHom hZ i hX
+    (isProper_of_isClosedImmersion B S hS W.2 X.2 i.hom hi)
+  obtain ⟨V, hV, ⟨e⟩⟩ := exists_isCoherent_modulePushforward_iso_of_annihilatedByKerIdeal B S hS
+    hW.2.2 i hi M hMc (annihilatedByKerIdeal_of_isPowAnnihilated_one Z M hM)
+  have hVq := hV.toIsQuasicoherentOnSite
+  refine ⟨fun j hj ↦ ?_, fun hM0 h ↦ hM0 ?_⟩
+  · have h := isZero_rightDerived_globalSections_modulePushforward_of_isAffineHom i
+      (isFinite_of_isClosedImmersion B S hS i.hom hi).isAffineHom hZa V hVq j hj
+    refine ((Functor.map_isZero (forget₂ _ AddCommGrpCat.{u + 1}) h).of_iso
+      ((Functor.rightDerivedCompIso (Stacks.Cohomology.SiteModules.globalSectionsFunctor _)
+        (forget₂ _ AddCommGrpCat.{u + 1}) j).app _)).of_iso
+      (((globalSectionsAb B S hS X).rightDerived j).mapIso e.symm)
+  · have h1 : IsZero ((globalSectionsAb B S hS W).obj V) :=
+      (h.of_iso ((globalSectionsAb B S hS X).mapIso e)).of_iso
+        ((globalSectionsModulePushforwardIso B S hS i).app V).symm
+    have hV0 : IsZero V := by
+      refine isZero_of_isAffineSpace_of_isZero_globalSections B S hS W hZa V hVq ?_
+      exact ModuleCat.isZero_iff_subsingleton.2 (AddCommGrpCat.subsingleton_of_isZero h1)
+    have := modulePushforward_additive B S hS i
+    exact ((modulePushforward B S hS i).map_isZero hV0).of_iso e.symm
+
+/-- Let `Z` be an affine closed subspace of a Noetherian algebraic space `X`, with ideal sheaf `I`,
+and `M` a coherent module with `Iⁿ M = 0`.  Then `Hʲ(X, M) = 0` for `j > 0`, and `Γ(X, M) ≠ 0` if `M
+≠ 0`.  The proof is by the exact sequences `0 ⟶ I M ⟶ M ⟶ M / I M ⟶ 0`. -/
+theorem isZero_rightDerived_and_not_isZero_of_isPowAnnihilated
+    (hX : IsNoetherianSpace hZ X) (Z : ClosedSubspaces B S hS X.1)
+    (hZa : IsAffineSpace B S hS Z.1.toFunctor) (n : ℕ) (M : Space.Modules.{u, u} B S hS X.1 X.2)
+    (hMc : IsCoherent B S hS X.1 X.2 M)
+    (hM : IsPowAnnihilated B S hS X.1 X.2 (definingIdeals B S hS X Z) n M) :
+    (∀ j, 0 < j → IsZero (((globalSectionsAb B S hS X).rightDerived j).obj M)) ∧
+      (¬ IsZero M → ¬ IsZero ((globalSectionsAb B S hS X).obj M)) := by
+  have : Fact (HasEtaleLocalProperty B S hS X.1 fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
+    ⟨hX.2.2⟩
+  have hadd : (globalSectionsAb B S hS X).Additive := inferInstance
+  induction n generalizing M with
+  | zero =>
+    have h0 : IsZero M := by
+      rw [← Space.idealPowerMultiple_eq_bot_iff, idealPowerMultiple_eq_idealPowSubmodule,
+        idealPowSubmodule_zero] at hM
+      rw [IsZero.iff_id_eq_zero]
+      refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U ↦ ?_)
+      ext s
+      exact mem_bot_obj_iff.1 (hM ▸ (Stacks.SheafOfModules.mem_top_obj s))
+    exact ⟨fun j _ ↦ Functor.map_isZero _ h0, fun h ↦ (h h0).elim⟩
+  | succ n ih =>
+    let I := definingIdeals B S hS X Z
+    have hI := isQuasicoherentOnSite_definingIdeals B S hS X Z
+    let N := (idealPowerMultiple B S hS X.1 X.2 I 1 M).toSheafOfModules
+    let Q := idealPowerQuotient B S hS X.1 X.2 I 1 M
+    obtain ⟨hN₁, hN₂⟩ := ih N (isCoherent_idealPowerMultiple B S hS X.1 X.2 I hI M hMc 1)
+      (isPowAnnihilated_idealPowerMultiple_one I n M hM)
+    obtain ⟨hQ₁, hQ₂⟩ := isZero_rightDerived_and_not_isZero_of_isPowAnnihilated_one hX Z hZa Q
+      (isCoherent_idealPowerQuotient B S hS X.1 X.2 I hI M hMc 1)
+      (isPowAnnihilated_idealPowerQuotient B S hS X.1 X.2 I 1 M)
+    let ι : N ⟶ M := (idealPowerMultiple B S hS X.1 X.2 I 1 M).ι
+    let T := ShortComplex.mk ι (cokernel.π ι) (cokernel.condition ι)
+    have hT : T.ShortExact :=
+      { exact := ShortComplex.exact_of_g_is_cokernel _ (cokernelIsCokernel ι)
+        mono_f := inferInstanceAs (Mono (idealPowerMultiple B S hS X.1 X.2 I 1 M).ι) }
+    have := enoughInjectives_modules B S hS X.1 X.2
+    refine ⟨fun j hj ↦ Stacks.Cohomology.RightDerivedDelta.isZero_rightDerived_X₂ hT _ j
+      (hN₁ j hj) (hQ₁ j hj), fun hM0 h ↦ ?_⟩
+    have hg : Epi ((globalSectionsAb B S hS X).map T.g) :=
+      Stacks.Cohomology.RightDerivedDelta.epi_map_g_of_isZero_rightDerived_one hT _
+        (hN₁ 1 zero_lt_one)
+    by_cases hQ : IsZero Q
+    · have : IsIso ι := hT.isIso_f_iff.2 hQ
+      exact hN₂ (fun hN ↦ hM0 (hN.of_iso (asIso ι).symm))
+        (h.of_iso ((globalSectionsAb B S hS X).mapIso (asIso ι)))
+    · exact hQ₂ hQ (IsZero.of_epi ((globalSectionsAb B S hS X).map T.g) h)
+
+end FourierMukai.AlgebraicSpace

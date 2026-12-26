@@ -24,14 +24,14 @@ regular at its closed points.
 
 ## Main results
 
-* `RelativeFM.Spaces.Regular.isDecentSpace_of_isNoetherianSpace`: a Noetherian algebraic space is
+* `FourierMukai.AlgebraicSpace.isDecentSpace_of_isNoetherianSpace`: a Noetherian algebraic space is
   decent (Stacks 03JX).
-* `RelativeFM.Spaces.Regular.isRegularAt_of_specializes`: **Remark 5.5**
+* `FourierMukai.AlgebraicSpace.isRegularAt_of_specializes`: **Remark 5.5**
   (`rmk:regular_locus_generalization`).
-* `RelativeFM.Spaces.Regular.isRegularSpace_iff_forall_isRegularAt`: an étale-locally Noetherian
+* `FourierMukai.AlgebraicSpace.isRegularSpace_iff_forall_isRegularAt`: an étale-locally Noetherian
   algebraic space is regular exactly when it is regular at every point.
-* `RelativeFM.Spaces.Regular.isRegularSpace_iff_forall_isClosedPt`: a Noetherian algebraic space is
-  regular exactly when it is regular at every closed point.
+* `FourierMukai.AlgebraicSpace.isRegularSpace_iff_forall_isClosedPt`: a Noetherian algebraic space
+  is regular exactly when it is regular at every closed point.
 
 ## Implementation notes
 
@@ -52,9 +52,8 @@ open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 
 universe u
 
-namespace RelativeFM.Spaces.Regular
+namespace FourierMukai.AlgebraicSpace
 
-open RelativeFM.Spaces.Statements
 
 attribute [local instance] pointTopology
 
@@ -145,4 +144,4 @@ theorem isRegularSpace_iff_forall_isClosedPt {hZ : B.Contains (⊤_ Scheme.{u})}
     ⟨x, subset_closure rfl⟩
   exact isRegularAt_of_specializes hdec (specializes_iff_mem_closure.mpr hp) (h p hpc)
 
-end RelativeFM.Spaces.Regular
+end FourierMukai.AlgebraicSpace

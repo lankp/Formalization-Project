@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Duality.Rho
 
@@ -12,8 +13,6 @@ preserves `D^+_qc` (Stacks 0E56, AxiomMath's `quasicoherentDerivedRightAdjoint_b
 does `Lj^*` (`j` étale).  A separate, lightly importing file: the imports of the 5.15 assembly
 disturb instance resolution for `IsBoundedBelow`.
 
-Nothing is assumed: every input is an AxiomMath theorem.
-
 ## Main results
 
 * `dplusQc_upperShriek`: `f^!` preserves `D^+_qc`.
@@ -23,9 +22,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified.Duality
+namespace FourierMukai.Duality
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -38,7 +37,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **`f^!` preserves `D^+_qc`**: for a compactification `c : f = p ∘ j` with Noetherian target,
 `p^×` preserves `D^+_qc` (Stacks 0E56) and so does `Lj^*` (`j` étale). -/
 theorem dplusQc_upperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Compactification f)
-    (hXN : IsNoetherian B S hS hZ X.1) (E : (Spaces.Dqc X).FullSubcategory)
+    (hXN : IsNoetherian B S hS hZ X.1) (E : (AlgebraicSpace.Dqc X).FullSubcategory)
     (hE : DplusQc X E.obj) : DplusQc Y ((upperShriek c hXN.1 hXN.2.1).obj E).obj := by
   have hN := isNoetherian_of_isProper' hZ c.p hXN c.isProper_p
   have hb : DerivedCategoryB.IsBoundedBelow
@@ -48,6 +47,6 @@ theorem dplusQc_upperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c : Co
     (isEtale_of_isOpenImmersion B S hS c.isOpenImmersion_j) _ hb,
     ((upperShriek c hXN.1 hXN.2.1).obj E).property⟩
 
-end RelativeFM.SpacesVerified.Duality
+end FourierMukai.Duality
 
-#print axioms RelativeFM.SpacesVerified.Duality.dplusQc_upperShriek
+#print axioms FourierMukai.Duality.dplusQc_upperShriek

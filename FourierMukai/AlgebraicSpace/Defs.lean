@@ -6,38 +6,44 @@ Authors: Pat Lank
 import StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Regular
 import StacksFrontier.AlgebraicGeometry.Spaces.Category
 import StacksFrontier.AlgebraicGeometry.Spaces.FinitePresentation
+import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
 import StacksFrontier.AlgebraicGeometry.Spaces.Flat
+import StacksFrontier.AlgebraicGeometry.Spaces.NoetherianSpaces
 import StacksFrontier.AlgebraicGeometry.Spaces.Points
 import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.EtaleLocalProperty
 import StacksFrontier.AlgebraicGeometry.Spaces.PointsTopology
 import StacksFrontier.AlgebraicGeometry.Spaces.Smooth
+import StacksFrontier.AlgebraicGeometry.Spaces.UniversallyClosed
 
 /-!
 # The definitions on algebraic spaces that the statements of [GL26] and [GL26b] use
 
-The vocabulary of the results of [GL26] and [GL26b] stated in `Preprints/Spaces/` from this
-subject: the space `|X|` of points of an algebraic space with its topology and the maps
-`|f|`, representatives of points by morphisms from spectra of fields, closed points, the
-spectrum of a field as an algebraic space, flat, smooth and locally finitely presented
-morphisms, and regular algebraic spaces.  It holds definitions only; their API is in the files
-of their subjects (`FourierMukai/Statements/Notions.lean`, `FourierMukai/AlgebraicSpace/Points/`,
-`FourierMukai/AlgebraicSpace/Smooth.lean`), which import this one.  Everything is built from
-AxiomMath's definitions (Stacks 02IS, 03BT, 03BU, 03BY, 025Z, 03E6, 03MK, 03XP, 03ZC) and
-Mathlib.
+The vocabulary of the results of [GL26] and [GL26b] stated in `Preprints/Spaces/` from this subject:
+the space `|X|` of points of an algebraic space with its topology and the maps `|f|`,
+representatives of points by morphisms from spectra of fields, closed points, the spectrum of a
+field as an algebraic space, flat, smooth, locally finitely presented, proper, finite type and
+quasi-affine morphisms, and regular and Noetherian algebraic spaces.  It holds definitions only;
+their API is in the files of their subjects (`FourierMukai/Statements/Notions.lean`,
+`FourierMukai/AlgebraicSpace/Points/`, `FourierMukai/AlgebraicSpace/Smooth.lean`), which import this
+one.  Everything is built from AxiomMath's definitions (Stacks 02IS, 03BT, 03BU, 03BY, 025Z, 03E6,
+03MK, 03XP, 03ZC) and Mathlib.
 
 ## Main definitions
 
-* `RelativeFM.Spaces.Statements.Pts`, `RelativeFM.Spaces.Statements.ptsTopology`,
-  `RelativeFM.Spaces.Statements.ptsMap`: `|X|`, its topology, and `|f| : |X| → |Y|` (§2.2).
-* `RelativeFM.Spaces.Statements.Representative` with `space`, `hom`, `point`, `Represents`: a
+* `FourierMukai.AlgebraicSpace.Pts`, `FourierMukai.AlgebraicSpace.ptsTopology`,
+  `FourierMukai.AlgebraicSpace.ptsMap`: `|X|`, its topology, and `|f| : |X| → |Y|` (§2.2).
+* `FourierMukai.AlgebraicSpace.Representative` with `space`, `hom`, `point`, `Represents`: a
   representative `t : Spec k ⟶ X` of a point of `|X|`.
-* `RelativeFM.Spaces.Statements.IsClosedPt`: a closed point of `|X|`.
-* `RelativeFM.Spaces.Statements.IsFlatHom`, `RelativeFM.Spaces.Statements.IsSmoothHom`,
-  `RelativeFM.Spaces.Statements.IsLocallyOfFinitePresentationHom`: flat, smooth and locally
+* `FourierMukai.AlgebraicSpace.IsClosedPt`: a closed point of `|X|`.
+* `FourierMukai.AlgebraicSpace.IsFlatHom`, `FourierMukai.AlgebraicSpace.IsSmoothHom`,
+  `FourierMukai.AlgebraicSpace.IsLocallyOfFinitePresentationHom`: flat, smooth and locally
   finitely presented morphisms of algebraic spaces.
-* `RelativeFM.Spaces.Statements.IsRegularSpace`: a regular algebraic space.
-* `RelativeFM.Spaces.Points.fieldSpace`: `Spec k`, with a structure morphism to the base, as an
-  algebraic space; `RelativeFM.Spaces.Points.ofHom`: the representative given by a morphism
+* `FourierMukai.AlgebraicSpace.IsProperHom`, `FourierMukai.AlgebraicSpace.IsFiniteTypeHom`,
+  `FourierMukai.AlgebraicSpace.IsQuasiAffineHom`: proper, finite type and quasi-affine morphisms.
+* `FourierMukai.AlgebraicSpace.IsRegularSpace`, `FourierMukai.AlgebraicSpace.IsNoetherianSpace`:
+  regular and Noetherian algebraic spaces.
+* `FourierMukai.AlgebraicSpace.fieldSpace`: `Spec k`, with a structure morphism to the base, as an
+  algebraic space; `FourierMukai.AlgebraicSpace.ofHom`: the representative given by a morphism
   `Spec k ⟶ X` (Lemma 2.8).
 
 ## References
@@ -52,7 +58,7 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 
 universe u
 
-namespace RelativeFM.Spaces.Statements
+namespace FourierMukai.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -112,6 +118,32 @@ section Properties
 
 variable {X Y : AlgebraicSpaces B S hS}
 
+/-- **Noetherian algebraic space** (Stacks 03EA; GL26 §2.2): AxiomMath's `IsNoetherian`
+(quasi-compact, absolutely quasi-separated, étale-locally Noetherian). -/
+abbrev IsNoetherianSpace (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS) : Prop :=
+  Space.IsNoetherian B S hS hZ X.1
+
+/-- **Proper morphism** of algebraic spaces (Stacks 03ZM): separated, of finite type and
+universally closed; AxiomMath's `IsProper`. -/
+abbrev IsProperHom (f : X ⟶ Y) : Prop :=
+  Space.IsProper B S hS f.hom
+
+/-- **Morphism of finite type** of algebraic spaces (Stacks 03XF(3)): AxiomMath's
+`IsFiniteType`. -/
+abbrev IsFiniteTypeHom (f : X ⟶ Y) : Prop :=
+  Space.IsFiniteType B S hS f.hom
+
+/-- **Quasi-affine morphism** of algebraic spaces (Stacks 03WL): every base change to an affine
+scheme is represented by a quasi-affine scheme.  This is, verbatim, the body of AxiomMath's
+`AlgebraicGeometry.Space.IsQuasiAffineHom B S hS f.hom`
+(`StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/QuasiAffine.lean`). -/
+def IsQuasiAffineHom (f : X ⟶ Y) : Prop :=
+  ∀ (Z : BigAffineFppf B S hS)
+    (g : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj Z) ⟶ Y.1),
+    ∃ W : BigFppfOver B S hS,
+      Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj W) ∧
+        Nonempty (yoneda.obj W ≅ pullback g f.hom)
+
 /-- **Flat morphism** of algebraic spaces (Stacks 03MK, 03ML (1), via 03MJ): AxiomMath's
 `IsFlat`.  An abbreviation, so that AxiomMath's API on `Space.IsFlat` applies to it as it
 stands. -/
@@ -141,11 +173,10 @@ abbrev IsRegularSpace (X : AlgebraicSpaces B S hS) : Prop :=
 
 end Properties
 
-end RelativeFM.Spaces.Statements
+end FourierMukai.AlgebraicSpace
 
-namespace RelativeFM.Spaces.Points
+namespace FourierMukai.AlgebraicSpace
 
-open RelativeFM.Spaces.Statements
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -174,4 +205,4 @@ def ofHom {X : AlgebraicSpaces B S hS} (t : fieldSpace hS hk σ ⟶ X) : Represe
 
 end FieldSpace
 
-end RelativeFM.Spaces.Points
+end FourierMukai.AlgebraicSpace

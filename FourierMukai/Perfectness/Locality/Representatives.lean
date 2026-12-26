@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Conservative.Flat
 import FourierMukai.BaseChange.PullPush
@@ -23,14 +24,14 @@ Two representatives of the same point have a common extension (Stacks 03BU, Axio
 `FieldValuedPoint.class_eq_class_iff`): a representative `r : Spec(ℓ) ⟶ X` with `r = i ∘ c` and
 `r = t ∘ c'` for morphisms `c : Spec(ℓ) ⟶ Spec(k)`, `c' : Spec(ℓ) ⟶ Spec(L)`
 (`hom_eq_of_dominates`).  So it suffices to compare a representative `x` with one `r = x ∘ c`
-dominating it (`dbCoh_pull_iff_of_dominates`).  A morphism of field spectra is flat and surjective
-(Stacks 06QV, AxiomMath's `isFlat_of_fieldCover`, `isSurjective_of_fieldCover`, applied with the
-identity of `Spec(k)` as the cover; the identity is smooth, hence flat,
+dominating it (`isBounded_pull_iff_of_dominates`).  A morphism of field spectra is flat and
+surjective (Stacks 06QV, AxiomMath's `isFlat_of_fieldCover`, `isSurjective_of_fieldCover`, applied
+with the identity of `Spec(k)` as the cover; the identity is smooth, hence flat,
 `AlgebraicGeometry.Space.isFlat_of_isSmooth`).  Then `Lr^*E ≅ Lc^*(Lx^*E)` (Stacks 0D6D,
-`BaseChange.pullComp`),
-`Hⁿ(Lc^*M) ≅ c^*Hⁿ(M)` for flat `c` (`Conservative.homologyPullIsoOfIsFlat`), and `c^*` detects zero
-on quasi-coherent modules because `c` is faithfully flat (GL26 Lemma 2.15,
-`Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective`): `Lx^*E` is
+`BaseChange.pullComp`), `Hⁿ(Lc^*M) ≅ c^*Hⁿ(M)` for flat `c`
+(`AlgebraicSpace.homologyPullIsoOfIsFlat`), and `c^*` detects zero on quasi-coherent modules because
+`c` is faithfully flat (GL26 Lemma 2.15,
+`AlgebraicSpace.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective`): `Lx^*E` is
 bounded iff `Lr^*E` is.  Pseudo-coherence and quasi-coherence of `Lx^*E` hold for every
 representative (Stacks 08H4 for spaces, 08JL, 08F4), so `D^b_coh` membership is boundedness.
 Compare Lemmas 2.15 and 3.7.
@@ -46,29 +47,27 @@ Compare Lemmas 2.15 and 3.7.
 ## Lemma 3.9
 
 **Lemma 3.9** (`lem:pullback_is_perfect_iff_closed_pt`) is
-`SpacesVerified.Lemma39.exists_dbCoh_pull_iff_forall_generalization`; its chart comparison of
-derived fibres is
-outside the `FourierMukaiSpaces` closure.
+`Perfectness.exists_dbCoh_pull_iff_forall_generalization`.
 
-## Assumptions
+## Implementation notes
 
-The tagged AxiomMath inputs
+The proofs use AxiomMath's
 `AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback`,
-`AlgebraicGeometry.Space.derivedCategoryB_of_isPseudoCoherent_unconditional` (this directory),
+`AlgebraicGeometry.Space.derivedCategoryB_of_isPseudoCoherent_unconditional`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
 `AlgebraicGeometry.Space.isFlat_of_isSmooth`,
-`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`; nothing else.
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces.PerfectLocality
+namespace FourierMukai.Perfectness
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -133,15 +132,6 @@ end Dominates
 
 section Bounded
 
-/-- Boundedness of an object of a derived category is invariant under isomorphism. -/
-theorem isBounded_of_iso {A : Type*} [Category* A] [Abelian A] [HasDerivedCategory A]
-    {M N : DerivedCategory A} (h : DerivedCategoryB.IsBounded M) (e : M ≅ N) :
-    DerivedCategoryB.IsBounded N :=
-  ⟨let ⟨n₀, hn⟩ := h.1; ⟨n₀, fun n hn' => (hn n hn').of_iso
-      ((DerivedCategory.homologyFunctor A n).mapIso e).symm⟩,
-    let ⟨n₀, hn⟩ := h.2; ⟨n₀, fun n hn' => (hn n hn').of_iso
-      ((DerivedCategory.homologyFunctor A n).mapIso e).symm⟩⟩
-
 /-- **Boundedness is invariant under faithfully flat pullback** of objects of `D_qc`: for `g`
 flat and surjective and `M ∈ D_qc`, `Lg^*M` is bounded iff `M` is (GL26 Lemma 2.15 and
 `Hⁿ(Lg^*M) ≅ g^*Hⁿ(M)`). -/
@@ -150,10 +140,10 @@ theorem isBounded_pull_iff_of_isFlat_of_isSurjective {Y Z : AlgebraicSpaces B S 
     DerivedCategoryB.IsBounded ((pull g).obj M) ↔ DerivedCategoryB.IsBounded M := by
   have hzero : ∀ n, IsZero ((DerivedCategory.homologyFunctor _ n).obj ((pull g).obj M)) ↔
       IsZero ((DerivedCategory.homologyFunctor _ n).obj M) := fun n =>
-    ⟨fun h => Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
+    ⟨fun h => AlgebraicSpace.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
         g hg hs M n (hM n) h,
       fun h => ((modulePullback B S hS g).map_isZero h).of_iso
-        (Conservative.homologyPullIsoOfIsFlat g hg n M)⟩
+        (AlgebraicSpace.homologyPullIsoOfIsFlat g hg n M)⟩
   simp only [DerivedCategoryB.IsBounded, DerivedCategoryB.IsBoundedBelow,
     DerivedCategoryB.IsBoundedAbove, hzero]
 
@@ -170,7 +160,7 @@ theorem isBounded_pull_iff_of_dominates {X : AlgebraicSpaces B S hS} {r x : Repr
         (BaseChange.pullComp B S hS (domHom c) x.hom).app E
   rw [show DerivedCategoryB.IsBounded ((pull r.hom).obj E) ↔
       DerivedCategoryB.IsBounded ((pull (domHom c)).obj ((pull x.hom).obj E)) from
-    ⟨fun h => isBounded_of_iso h e, fun h => isBounded_of_iso h e.symm⟩]
+    ⟨DerivedCategoryB.isBounded_of_iso e, DerivedCategoryB.isBounded_of_iso e.symm⟩]
   exact isBounded_pull_iff_of_isFlat_of_isSurjective (domHom c)
     (isFlat_domHom c) (isSurjective_domHom c) _
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E
@@ -183,7 +173,7 @@ end Bounded
 /-- For `E` pseudo-coherent, `Lx^*E ∈ D^b_coh` iff `Lx^*E` is bounded: pseudo-coherence and
 quasi-coherence of `Lx^*E` are automatic (Stacks 08H4, 08JL, 08F4). -/
 theorem dbCoh_pull_iff_isBounded {X : AlgebraicSpaces B S hS} (x : Representative X)
-    (E : D B S hS X) (hE : IsPseudoCoherent X E) :
+    (E : D B S hS X) (hE : AlgebraicSpace.IsPseudoCoherent X E) :
     DbCoh x.space ((pull x.hom).obj E) ↔ DerivedCategoryB.IsBounded ((pull x.hom).obj E) :=
   ⟨fun h => h.1.1, fun h => ⟨⟨h,
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS x.hom E
@@ -194,10 +184,16 @@ theorem dbCoh_pull_iff_isBounded {X : AlgebraicSpaces B S hS} (x : Representativ
 /-- **Lemma 3.8** (`lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class`): for
 `p ∈ |X|` and `E` pseudo-coherent on `X`, the following are equivalent:
 1. `Li^*E ∈ D^b_coh(k)` for some `i : Spec(k) ⟶ X` representing `p`;
-2. `Lt^*E ∈ D^b_coh(L)` for every `t : Spec(L) ⟶ X` representing `p`. -/
+2. `Lt^*E ∈ D^b_coh(L)` for every `t : Spec(L) ⟶ X` representing `p`.
+
+Source statement: Let $X$ be an algebraic space. Fix $p\in |X|$. For any pseudocoherent complex $E$
+on $X$, the following are equivalent: (1) $\mathbf{L}i^\ast E\in D^b_{\operatorname{coh}}(k)$ for
+some $i\colon \operatorname{Spec}(k) \to X$ that represents $p$ (2) $\mathbf{L}t^\ast E\in
+D^b_{\operatorname{coh}}(L)$ for any $t\colon \operatorname{Spec}(L) \to X$ that represents $p$. -/
+@[paper GL26 "lem:pullback_is_perfect_iff_for_some_or_all_in_equivalence_class"]
 theorem exists_dbCoh_pull_iff_forall_dbCoh_pull {X : AlgebraicSpaces B S hS} (p : Pts X) (E : D B S
     hS X)
-    (hE : IsPseudoCoherent X E) :
+    (hE : AlgebraicSpace.IsPseudoCoherent X E) :
     (∃ i : Representative X, i.Represents p ∧ DbCoh i.space ((pull i.hom).obj E)) ↔
       ∀ t : Representative X, t.Represents p → DbCoh t.space ((pull t.hom).obj E) := by
   have hqc : Dqc X E := AlgebraicGeometry.Space.derivedCategoryB_of_isPseudoCoherent_unconditional B
@@ -215,4 +211,4 @@ theorem exists_dbCoh_pull_iff_forall_dbCoh_pull {X : AlgebraicSpaces B S hS} (p 
     obtain ⟨i, rfl⟩ := Quot.exists_rep p
     exact ⟨i, rfl, h i rfl⟩
 
-end RelativeFM.Spaces.PerfectLocality
+end FourierMukai.Perfectness

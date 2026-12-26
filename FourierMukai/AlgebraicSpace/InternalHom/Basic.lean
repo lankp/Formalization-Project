@@ -1,8 +1,13 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.AlgebraicSpace.DqcFunctors
+import FourierMukai.AlgebraicSpace.InternalHom.Defs
+import FourierMukai.AlgebraicSpace.DqcFunctors.Defs
+import FourierMukai.AlgebraicSpace.Functors
+import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentWeakSerre
+import FourierMukai.Tags.Attribute
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedPullbackSheafHomMap
 import StacksFrontier.AlgebraicGeometry.Spaces.CompactGeneration.QcqsDerivedCoherator
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedSheafHomQuasicoherent
@@ -50,7 +55,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -58,27 +63,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-! ### The derived sheaf Hom on `D(X)` -/
-
-/-- **`R𝓗om(-, -)` on `D(X)`** (GL26 `sec:prelim_stacks_internal_homs`, blackboard `ℝ𝓗om`):
-AxiomMath's `smallEtaleDerivedSheafHom`, contravariant in the first variable. -/
-abbrev sheafHom (X : AlgebraicSpaces B S hS) : (D B S hS X)ᵒᵖ ⥤ D B S hS X ⥤ D B S hS X :=
-  smallEtaleDerivedSheafHom B S hS X
-
-/-- `R𝓗om(E, G)`. -/
-abbrev sheafHomObj {X : AlgebraicSpaces B S hS} (E G : D B S hS X) : D B S hS X :=
-  ((sheafHom X).obj (op E)).obj G
-
-/-- **`- ⊗^L P ⊣ R𝓗om(P, -)` on `D(X)`** (Stacks 08J8): AxiomMath's
-`smallEtaleDerivedTensorSheafHomAdjunction`. -/
-def tensorSheafHomAdj {X : AlgebraicSpaces B S hS} (P : D B S hS X) :
-    (tensor X).flip.obj P ⊣ (sheafHom X).obj (op P) :=
-  smallEtaleDerivedTensorSheafHomAdjunction B S hS X P
-
-/-- **`D^+_qc(X)`**: cohomologically bounded-below objects of `D_qc(X)`. -/
-abbrev DplusQc (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
-  DerivedCategoryB.derivedCategoryBPlus (qcoh X)
 
 /-! ### The coherator -/
 
@@ -110,24 +94,6 @@ theorem isIso_counit_app_of_mem {X : AlgebraicSpaces B S hS}
 
 /-! ### The internal Hom of `D_qc(X)` -/
 
-/-- **`- ⊗^L E` on `D_qc(X)`**, for `E ∈ D_qc(X)` (Stacks 08F5,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`).  The functor of
-GL26's adjunction `(- ⊗^L E) ⊣ 𝐑𝓗om(E, -)`; `tensorQc` of
-`FourierMukai/AlgebraicSpace/DqcFunctors.lean`
-is the other side `E ⊗^L -`. -/
-def tensorQcRight {X : AlgebraicSpaces B S hS}
-    (E : (Dqc X).FullSubcategory) : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory :=
-  (Dqc X).lift ((Dqc X).ι ⋙ (tensor X).flip.obj E.obj) fun F =>
-    AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X F.obj E.obj F.property
-      E.property
-
-/-- **The internal Hom of `D_qc(X)`** (GL26 `sec:prelim_stacks_internal_homs`, bold `𝐑𝓗om`), in
-the form of GL26 Lemma 2.11: `𝐑𝓗om(E, -) = Q ∘ R𝓗om(i E, i -)`, for a coherator `adj : i ⊣ Q`. -/
-def qcHom {X : AlgebraicSpaces B S hS} {Q : D B S hS X ⥤ (Dqc X).FullSubcategory}
-    (_adj : (Dqc X).ι ⊣ Q) (E : (Dqc X).FullSubcategory) :
-    (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory :=
-  (Dqc X).ι ⋙ (sheafHom X).obj (op E.obj) ⋙ Q
-
 /-- **`(- ⊗^L E) ⊣ Q ∘ R𝓗om(i E, i -)` on `D_qc(X)`**: the composite adjunction
 `(i ⊣ Q) ∘ (- ⊗^L i E ⊣ R𝓗om(i E, -))`, restricted along the fully faithful `i`
 ([GL26, Lemma 2.11]). -/
@@ -143,6 +109,7 @@ def tensorQcRightQcHomAdj {X : AlgebraicSpaces B S hS}
 coherator `adj : i ⊣ Q` and `E ∈ D_qc(X)`.  For any right adjoint `R` of `- ⊗^L E` on `D_qc(X)`
 (GL26's `𝐑𝓗om(E, -)`, defined as such a right adjoint), the canonical isomorphism
 `𝐑𝓗om(E, -) ≅ Q(R𝓗om(i E, i -))` (uniqueness of adjoints). -/
+@[paper GL26 "lem:internal_hom" "for every coherator Q"]
 def tensorQcRightAdjointIsoQcHom {X : AlgebraicSpaces B S hS}
     {Q : D B S hS X ⥤ (Dqc X).FullSubcategory} (adj : (Dqc X).ι ⊣ Q)
     (E : (Dqc X).FullSubcategory) {R : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory}
@@ -193,6 +160,7 @@ theorem sheafHomObj_mem_Dqc_of_perfect {X : AlgebraicSpaces B S hS}
 
 /-- **Lemma 2.11** (`lem:internal_hom`) with its last sentence: for `E` pseudo-coherent and
 `L ∈ D^+_qc(X)`, `i 𝐑𝓗om(E, L) ≅ R𝓗om(i E, i L)`. -/
+@[paper GL26 "lem:internal_hom" "last sentence, for every coherator Q"]
 def tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent
     {X : AlgebraicSpaces B S hS} {Q : D B S hS X ⥤ (Dqc X).FullSubcategory}
     (adj : (Dqc X).ι ⊣ Q) (E : (Dqc X).FullSubcategory)
@@ -202,4 +170,4 @@ def tensorQcRightAdjointObjIsoSheafHomObjOfIsPseudoCoherent
   tensorQcRightAdjointObjIsoSheafHomObjOfDqc adj E adjR L (sheafHomObj_mem_Dqc_of_isPseudoCoherent
       hE hL)
 
-end RelativeFM.Spaces
+end FourierMukai.AlgebraicSpace

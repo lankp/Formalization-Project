@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Examples.EllipticFibration.IdealSheaf
 import FourierMukai.Examples.EllipticFibration.DescentPremises
@@ -12,12 +13,13 @@ import FourierMukai.Tags.Attribute
 # Lemma 11.1, Proposition 11.4 and Theorem 1.7 for the ideal sheaf of the diagonal
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11.
-GL26's `𝓘_{Δ_f}` is the ideal sheaf of the closed immersion `Δ_f : Y ⟶ Y ×_X Y` (for `f` proper),
-`ker(𝒪_{Y ×_X Y} ⟶ (Δ_f)_*𝒪_Y)`, placed in degree zero: `idealSheaf f`.  The results of §11 are
-stated and proved for `diagIdeal f = C_f[-1]`, the fibre of the unit `𝒪 ⟶ R(Δ_f)_*𝒪_Y`;
-`nonempty_diagIdeal_iso` (`FourierMukai/Examples/EllipticFibration/IdealSheaf.lean`) identifies the
-two for `f` proper.  This file transports the three results along that isomorphism (relative
-perfectness, derived pullback and `Φ` are invariant under isomorphisms of kernels):
+The kernel `𝓘_{Δ_f}` is the ideal sheaf of the closed immersion `Δ_f : Y ⟶ Y ×_X Y` (for `f`
+proper), `ker(𝒪_{Y ×_X Y} ⟶ (Δ_f)_*𝒪_Y)`, placed in degree zero: `idealSheaf f`.  The results of
+§11 are stated and proved for `diagIdeal f = C_f[-1]`, the fibre of the unit
+`𝒪 ⟶ R(Δ_f)_*𝒪_Y`; `nonempty_diagIdeal_iso`
+(`FourierMukai/Examples/EllipticFibration/IdealSheaf.lean`) identifies the two for `f` proper.  This
+file transports the three results along that isomorphism (relative perfectness, derived pullback and
+`Φ` are invariant under isomorphisms of kernels):
 
 * `isRelativelyPerfect_fst_snd_idealSheaf`: **Lemma 11.1** (`lem:ideal_sheaf_relatively_perfect`)
   for `𝓘_{Δ_f}`;
@@ -32,9 +34,12 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.Spaces RelativeFM.Spaces.Kernels RelativeFM.Spaces.Statements
+open FourierMukai.IntegralTransform.Elliptic FourierMukai.RelativelyPerfect
+
+open FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries
+  FourierMukai.IntegralTransform
 
 universe u
 
@@ -46,19 +51,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- **The ideal sheaf `𝓘_{Δ_f}` of the diagonal** (GL26 §11), placed in degree zero: the kernel of
-the structure map `Δ_f^♯ : 𝒪_{Y ×_X Y} ⟶ (Δ_f)_*𝒪_Y` (`structureMap`). -/
-abbrev idealSheaf {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) : D B S hS (pullback f f) :=
-  (DerivedCategory.singleFunctor _ 0).obj (kernel (structureMap (pullback.diagonal f)))
-
-/-- **Relative perfectness is invariant under isomorphisms** (Definition 4.1,
-`def:relative_perf_stacks`). -/
-theorem isRelativelyPerfect_of_iso {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    {E E' : D B S hS Y} (e : E ≅ E') (hE : IsRelativelyPerfect f E) : IsRelativelyPerfect f E' := by
-  have : (Dqc Y).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived Y
-  exact ⟨(Dqc Y).prop_of_iso e hE.1, fun A hA => Perfectness.dbqc_of_iso
-    (((tensor Y).flip.obj ((pull f).obj A)).mapIso e) (hE.2 A hA)⟩
 
 /-- **Lemma 11.1** (`lem:ideal_sheaf_relatively_perfect`) for the ideal sheaf: for `f : Y ⟶ X`
 proper and flat, `𝓘_{Δ_f}` is relatively perfect for both projections `Y ×_X Y ⟶ Y`.  From
@@ -74,12 +66,12 @@ canonical morphisms. Then $C_f$ is relatively perfect for $p$ and $q$."  This is
 @[paper GL26 "lem:ideal_sheaf_relatively_perfect" "for the ideal sheaf"]
 theorem isRelativelyPerfect_fst_snd_idealSheaf {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsProperHom f) (hfl : IsFlatHom f) :
-    IsRelativelyPerfect (pullback.fst f f) (idealSheaf f) ∧
-      IsRelativelyPerfect (pullback.snd f f) (idealSheaf f) := by
+    RelativelyPerfect.IsRelativelyPerfect (pullback.fst f f) (idealSheaf f) ∧
+      RelativelyPerfect.IsRelativelyPerfect (pullback.snd f f) (idealSheaf f) := by
   obtain ⟨e⟩ := nonempty_diagIdeal_iso f hf
   have h := isRelativelyPerfect_fst_snd_diagCone f hf hfl
-  exact ⟨isRelativelyPerfect_of_iso _ e (isRelativelyPerfect_shift _ h.1 (-1)),
-    isRelativelyPerfect_of_iso _ e (isRelativelyPerfect_shift _ h.2 (-1))⟩
+  exact ⟨RelativelyPerfect.isRelativelyPerfect_of_iso e (isRelativelyPerfect_shift _ h.1 (-1)),
+    RelativelyPerfect.isRelativelyPerfect_of_iso e (isRelativelyPerfect_shift _ h.2 (-1))⟩
 
 /-- **Proposition 11.4** (`prop:derived_pullback_ideal_sheaf`) for the ideal sheaf: for
 `f : Y ⟶ X` proper and flat and any `t : T ⟶ X`, `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}` with
@@ -97,7 +89,8 @@ $t^\prime\colon Y \times_X Y\times_X T \to Y \times_X Y$ is the canonical morphi
 theorem nonempty_baseChangeKernel_idealSheaf_iso
     {X Y T : AlgebraicSpaces B S hS} (f : Y ⟶ X) (t : T ⟶ X)
     (hf : IsProperHom f) (hfl : IsFlatHom f) :
-    Nonempty (baseChangeKernel f f t (idealSheaf f) ≅ idealSheaf (pullback.snd f t)) := by
+    Nonempty (IntegralTransform.baseChangeKernel f f t (idealSheaf f) ≅ idealSheaf
+      (pullback.snd f t)) := by
   have hf' : IsProperHom (pullback.snd f t) :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback (IsPullback.of_hasPullback f t) hf
   obtain ⟨e⟩ := nonempty_diagIdeal_iso f hf
@@ -125,4 +118,4 @@ theorem isEquivalenceOn_transformOver_idealSheaf
   isEquivalenceOn_transformOver_of_iso f f (nonempty_diagIdeal_iso f hf.isProper).some
     (isEquivalenceOn_transformOver_diagIdeal hZ f hf)
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

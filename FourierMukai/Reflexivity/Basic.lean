@@ -1,8 +1,10 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
+import FourierMukai.Reflexivity.Defs
 import FourierMukai.Tags.Attribute
 
 /-!
@@ -22,35 +24,30 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
   evaluation `R𝓗om(E, A) ⊗^L E ⟶ A` (the counit of `- ⊗^L E ⊣ R𝓗om(E, -)`, `evalMap`);
 * **Definition 8.1** (`IsDerivedReflexive`): `E` is *derived `A`-reflexive* if the canonical
   morphism is an isomorphism and `E`, `R𝓗om(E, A)` are bounded pseudo-coherent complexes;
-* **Lemma 8.3, last claim** (`lem:derived_reflexive_by_covers`, "Moreover"): for `A ≅ B`, `E` is
-  derived `A`-reflexive iff it is derived `B`-reflexive (`isDerivedReflexive_iff_of_iso`), for
-  every algebraic space and every `E`.  The proof is GL26's: the isomorphism `A ≅ B` induces an
-  isomorphism `R𝓗om(R𝓗om(E, A), A) ≅ R𝓗om(R𝓗om(E, B), B)` (`doubleDualIsoOfIso`), and it carries the
-  canonical morphism for `A` to the canonical morphism for `B`
-  (`reflexMap_comp_doubleDualIsoOfIso`).
+* **the change of `A`**: an isomorphism `A ≅ A'` induces an isomorphism
+  `R𝓗om(R𝓗om(E, A), A) ≅ R𝓗om(R𝓗om(E, A'), A')` (`doubleDualIsoOfIso`), compatible with the
+  canonical morphisms (`reflexMap_comp_doubleDualIsoOfIso`), so derived `A`-reflexive objects are
+  derived `A'`-reflexive (`IsDerivedReflexive.of_iso`).
 
 ## Rendering
 
-* `R𝓗om` is the derived sheaf Hom of `D(X)` (GL26's blackboard `ℝ𝓗om`, `Spaces.sheafHomObj`),
-  as in GL26's definition; `⊗^L` is `Spaces.tensorObj`.
+* `R𝓗om` is the derived sheaf Hom of `D(X)` (GL26's blackboard `ℝ𝓗om`,
+  `AlgebraicSpace.sheafHomObj`), as in GL26's definition; `⊗^L` is `AlgebraicSpace.tensorObj`.
 * "Bounded pseudo-coherent complex" (`IsBoundedPseudoCoherent`): pseudo-coherent (Stacks 08FT,
-  `Spaces.IsPseudoCoherent`) with cohomology sheaves vanishing outside a bounded range
+  `AlgebraicSpace.IsPseudoCoherent`) with cohomology sheaves vanishing outside a bounded range
   (AxiomMath's `DerivedCategoryB.IsBounded`).
 * Avramov–Iyengar–Lipman, *Reflexivity and rigidity for complexes, II*, Definition 1.3.1 is the
   model; nothing of it is used.
-
-## Assumptions
-
-None: Mathlib and AxiomMath definitions and theorems of the `FourierMukaiSpaces` import closure.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces.Reflexive
+namespace FourierMukai.Reflexivity
 
-open RelativeFM.Spaces
+open FourierMukai.AlgebraicSpace
+
 
 universe u
 
@@ -63,17 +60,21 @@ variable {X : AlgebraicSpaces B S hS}
 /-! ### The canonical morphism -/
 
 /-- **Stacks 08J8, dinaturality in the internal-Hom variable** (AxiomMath's
-`smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural`, in the tree's names): for
+`smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural`, in this library's names): for
 `φ : P' ⟶ P`, the transpose of `ψ ≫ R𝓗om(φ, C)` is `A ⊗ φ` followed by the transpose of `ψ`. -/
 theorem homEquiv_symm_comp_sheafHom_map {A C P P' : D B S hS X} (φ : P' ⟶ P)
     (ψ : A ⟶ sheafHomObj P C) :
-    ((tensorSheafHomAdj P').homEquiv A C).symm (ψ ≫ ((sheafHom X).map φ.op).app C) =
+    ((tensorSheafHomAdj P').homEquiv A C).symm (ψ ≫ ((AlgebraicSpace.sheafHom X).map φ.op).app C) =
       ((tensor X).obj A).map φ ≫ ((tensorSheafHomAdj P).homEquiv A C).symm ψ :=
   smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural B S hS X A C φ ψ
 
-/-- The symmetry `E ⊗^L F ≅ F ⊗^L E` of `⊗^L` (Stacks 0FPT; `Spaces.tensorBraiding`). -/
-abbrev braid (E F : D B S hS X) : tensorObj E F ≅ tensorObj F E :=
-  ((tensorBraiding X).app E).app F
+/-- Naturality of the evaluation in its second variable:
+`(R𝓗om(E, β) ⊗ E) ≫ ev = ev ≫ β`. -/
+@[reassoc]
+theorem map_sheafHom_map_comp_evalMap (E : D B S hS X) {A A' : D B S hS X} (β : A ⟶ A') :
+    ((tensor X).map (((AlgebraicSpace.sheafHom X).obj (op E)).map β)).app E ≫ evalMap E A' =
+      evalMap E A ≫ β :=
+  (tensorSheafHomAdj E).counit_naturality β
 
 /-- Naturality of the symmetry in its second variable:
 `(E ⊗ φ) ≫ braid(E, P') = braid(E, P) ≫ (φ ⊗ E)`. -/
@@ -81,18 +82,6 @@ abbrev braid (E F : D B S hS X) : tensorObj E F ≅ tensorObj F E :=
 theorem map_comp_braid_hom (E : D B S hS X) {P P' : D B S hS X} (φ : P ⟶ P') :
     ((tensor X).obj E).map φ ≫ (braid E P').hom = (braid E P).hom ≫ ((tensor X).map φ).app E :=
   ((tensorBraiding X).hom.app E).naturality φ
-
-/-- **The evaluation** `R𝓗om(E, A) ⊗^L E ⟶ A`: the counit of `- ⊗^L E ⊣ R𝓗om(E, -)`
-(Stacks 08J8). -/
-def evalMap (E A : D B S hS X) : tensorObj (sheafHomObj E A) E ⟶ A :=
-  (tensorSheafHomAdj E).counit.app A
-
-/-- **The canonical morphism** `E ⟶ R𝓗om(R𝓗om(E, A), A)` (GL26, Remark after Definition 8.1):
-the transpose under `- ⊗^L R𝓗om(E, A) ⊣ R𝓗om(R𝓗om(E, A), -)` of the symmetry followed by the
-evaluation, `E ⊗^L R𝓗om(E, A) ≅ R𝓗om(E, A) ⊗^L E ⟶ A`. -/
-def reflexMap (E A : D B S hS X) : E ⟶ sheafHomObj (sheafHomObj E A) A :=
-  (tensorSheafHomAdj (sheafHomObj E A)).homEquiv E A
-    ((braid E (sheafHomObj E A)).hom ≫ evalMap E A)
 
 /-- **Remark 8.2**: the canonical morphism `E ⟶ R𝓗om(R𝓗om(E, A), A)` is the image of the identity
 of `R𝓗om(E, A)` under the bijections
@@ -125,11 +114,6 @@ theorem homEquiv_symm_reflexMap (E A : D B S hS X) :
 
 /-! ### Definition 8.1 -/
 
-/-- **A bounded pseudo-coherent complex** on `X`: pseudo-coherent (Stacks 08FT) with bounded
-cohomology. -/
-def IsBoundedPseudoCoherent (E : D B S hS X) : Prop :=
-  DerivedCategoryB.IsBounded E ∧ IsPseudoCoherent X E
-
 /-- Bounded pseudo-coherence is invariant under isomorphism. -/
 theorem IsBoundedPseudoCoherent.of_iso {E F : D B S hS X} (e : E ≅ F)
     (h : IsBoundedPseudoCoherent E) : IsBoundedPseudoCoherent F := by
@@ -138,16 +122,6 @@ theorem IsBoundedPseudoCoherent.of_iso {E F : D B S hS X} (e : E ≅ F)
     ⟨b, fun i hi => (hb i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)⟩⟩,
     isPseudoCoherent_of_iso e hpc⟩
 
-/-- **Definition 8.1** (`def:homologically_reflexive`).  Let `X` be an algebraic space and
-`E, A ∈ D(X)`.  `E` is **derived `A`-reflexive** if
-1. the canonical morphism `E ⟶ R𝓗om(R𝓗om(E, A), A)` is an isomorphism, and
-2. `E` and `R𝓗om(E, A)` are bounded pseudo-coherent complexes. -/
-@[paper GL26 "def:homologically_reflexive"]
-structure IsDerivedReflexive (E A : D B S hS X) : Prop where
-  isIso_reflexMap : IsIso (reflexMap E A)
-  boundedPseudoCoherent : IsBoundedPseudoCoherent E
-  boundedPseudoCoherent_sheafHom : IsBoundedPseudoCoherent (sheafHomObj E A)
-
 /-! ### Changing `A` along an isomorphism -/
 
 /-- The isomorphism `R𝓗om(R𝓗om(E, A), A) ≅ R𝓗om(R𝓗om(E, A'), A')` induced by `α : A ≅ A'`
@@ -155,8 +129,9 @@ structure IsDerivedReflexive (E A : D B S hS X) : Prop where
 `R𝓗om(R𝓗om(E, A'), α)`. -/
 def doubleDualIsoOfIso (E : D B S hS X) {A A' : D B S hS X} (α : A ≅ A') :
     sheafHomObj (sheafHomObj E A) A ≅ sheafHomObj (sheafHomObj E A') A' :=
-  ((sheafHom X).mapIso (((sheafHom X).obj (op E)).mapIso α.symm).op).app A ≪≫
-    ((sheafHom X).obj (op (sheafHomObj E A'))).mapIso α
+  ((AlgebraicSpace.sheafHom X).mapIso (((AlgebraicSpace.sheafHom X).obj (op E)).mapIso
+    α.symm).op).app A ≪≫
+    ((AlgebraicSpace.sheafHom X).obj (op (sheafHomObj E A'))).mapIso α
 
 /-- **The canonical morphism commutes with a change of `A` along an isomorphism**: for
 `α : A ≅ A'`, the canonical morphism for `A` followed by `doubleDualIsoOfIso E α` is the
@@ -166,33 +141,22 @@ naturality of the symmetry, and naturality of the evaluation. -/
 theorem reflexMap_comp_doubleDualIsoOfIso (E : D B S hS X) {A A' : D B S hS X} (α : A ≅ A') :
     reflexMap E A ≫ (doubleDualIsoOfIso E α).hom = reflexMap E A' := by
   apply ((tensorSheafHomAdj (sheafHomObj E A')).homEquiv E A').symm.injective
-  rw [homEquiv_symm_reflexMap]
   simp only [doubleDualIsoOfIso, Iso.trans_hom, Iso.app_hom, Functor.mapIso_hom, Iso.op_hom,
     Iso.symm_hom]
   rw [← Category.assoc, Adjunction.homEquiv_naturality_right_symm,
     homEquiv_symm_comp_sheafHom_map, homEquiv_symm_reflexMap]
-  rw [map_comp_braid_hom_assoc]
-  have hε := (tensorSheafHomAdj E).counit_naturality α.inv
-  rw [Category.assoc, Category.assoc, evalMap]
-  erw [reassoc_of% hε]
-  rw [Iso.inv_hom_id, Category.comp_id]
-  rfl
+  rw [map_comp_braid_hom_assoc, Category.assoc, Category.assoc, map_sheafHom_map_comp_evalMap_assoc,
+    Iso.inv_hom_id, Category.comp_id, homEquiv_symm_reflexMap]
 
-/-- **Lemma 8.3, last claim** (`lem:derived_reflexive_by_covers`): if `A ≅ A'` in `D(X)`, then
-`E` is derived `A`-reflexive iff it is derived `A'`-reflexive.  Holds for every algebraic space
-`X` and every `E ∈ D(X)`; implies the printed statement. -/
-@[paper GL26 "lem:derived_reflexive_by_covers" "(last claim)"]
-theorem isDerivedReflexive_iff_of_iso (E : D B S hS X) {A A' : D B S hS X} (α : A ≅ A') :
-    IsDerivedReflexive E A ↔ IsDerivedReflexive E A' := by
-  have key : ∀ {A A' : D B S hS X} (α : A ≅ A'),
-      IsDerivedReflexive E A → IsDerivedReflexive E A' := by
-    intro A A' α h
-    have := h.isIso_reflexMap
-    refine ⟨?_, h.boundedPseudoCoherent,
-      h.boundedPseudoCoherent_sheafHom.of_iso (((sheafHom X).obj (op E)).mapIso α)⟩
-    rw [← reflexMap_comp_doubleDualIsoOfIso E α]
-    infer_instance
-  exact ⟨key α, key α.symm⟩
+/-- For `α : A ≅ A'`, a derived `A`-reflexive `E` is derived `A'`-reflexive: the induced isomorphism
+of double duals is compatible with the canonical morphisms.  No finiteness of `A` is assumed. -/
+theorem IsDerivedReflexive.of_iso {E A A' : D B S hS X} (h : IsDerivedReflexive E A) (α : A ≅ A') :
+    IsDerivedReflexive E A' := by
+  have := h.isIso_reflexMap
+  refine ⟨?_, h.boundedPseudoCoherent,
+    h.boundedPseudoCoherent_sheafHom.of_iso (((AlgebraicSpace.sheafHom X).obj (op E)).mapIso α)⟩
+  rw [← reflexMap_comp_doubleDualIsoOfIso E α]
+  infer_instance
 
 /-! ### Lemma 8.3, (1) ⇒ (2) -/
 
@@ -203,4 +167,4 @@ theorem IsDerivedReflexive.nonempty_iso {E A : D B S hS X} (h : IsDerivedReflexi
   have := h.isIso_reflexMap
   ⟨asIso (reflexMap E A)⟩
 
-end RelativeFM.Spaces.Reflexive
+end FourierMukai.Reflexivity

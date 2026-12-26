@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Conservative.Flat
 import FourierMukai.BaseChange.PullPush
@@ -51,21 +52,22 @@ presented, surjective morphism to `X` from a scheme (`IsEtalePresentation`).
   `IsFinitePresentation` (locally of finite presentation, quasi-compact, quasi-separated,
   Stacks 06G4/03XF).
 
-## Assumptions
+## Implementation notes
 
-The tagged AxiomMath inputs `AlgebraicGeometry.Space.isPerfect_of_isEtaleCovering` (this directory),
+The proofs use AxiomMath's `AlgebraicGeometry.Space.isPerfect_of_isEtaleCovering`,
 `AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
-`AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source`; nothing else.
+`AlgebraicGeometry.Space.isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.PerfectLocality
+namespace FourierMukai.Perfectness
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace
+
 
 universe u
 
@@ -124,7 +126,12 @@ theorem perf_of_perf_pull_of_isEtale_of_isSurjective {U X : AlgebraicSpaces B S 
 
 /-- **Lemma 3.5** (`lem:perf_pullback_characterize`): for `X` quasi-compact and quasi-separated,
 `E ∈ D(X)` is perfect iff there is an étale presentation `s : U ⟶ X` with `Ls^*E` perfect in
-`D(U)`. -/
+`D(U)`.
+
+Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space. Then $E\in D(X)$ is
+perfect if, and only if, there exists an \'{e}tale presentation $s\colon U \to X$ such that
+$\mathbf{L}s^\ast E$ is perfect in $D(U)$. -/
+@[paper GL26 "lem:perf_pullback_characterize" "(first claim)"]
 theorem perf_iff_exists_isEtalePresentation_perf_pull (hZ : B.Contains (⊤_ Scheme.{u}))
     {X : AlgebraicSpaces B S hS}
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
@@ -150,4 +157,4 @@ theorem perf_iff_forall_isEtalePresentation_perf_pull (hZ : B.Contains (⊤_ Sch
   obtain ⟨T, s, -, hs⟩ := exists_isEtalePresentation hZ X hXqc hXqs
   exact perf_of_perf_pull_of_isEtale_of_isSurjective s hs.etale hs.surjective E (h _ s hs)
 
-end RelativeFM.Spaces.PerfectLocality
+end FourierMukai.Perfectness

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Categories
 import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedModuleComparison
@@ -19,25 +20,23 @@ with ring of global functions `R = Γ(X_U, 𝒪)`, and let `h_U = yoneda.obj U` 
 space it represents (the algebraic space `Spec R` of LP26 and GL26 §2.2).  Every affine scheme
 of the site over `S` is of this form, so this is LP26's affine base case in AxiomMath's model.
 
-This file only makes definitions; nothing is assumed.
+This file only makes definitions.
 
 ## Main definitions
 
-* `RelativeFM.Spaces.Affine.space U`: the algebraic space `h_U`.
-* `RelativeFM.Spaces.Affine.associated U`: the associated-module functor
-  `Mod(R) ⥤ Mod(𝒪_{h_U})`, `M ↦ M^~`, pulled back along `X_U ≅ Spec R`, made a module on the
-  small étale site of `X_U` (Stacks 03DU (4)) and transported to the small étale site of `h_U`.
-  It is, verbatim, the body of AxiomMath's
-  `AlgebraicGeometry.Space.representedAffineAssociated`
+* `FourierMukai.AlgebraicSpace.Affine.space U`: the algebraic space `h_U`.
+* `FourierMukai.AlgebraicSpace.Affine.associated U`: the associated-module functor
+  `Mod(R) ⥤ Mod(𝒪_{h_U})`, `M ↦ M^~`, pulled back along `X_U ≅ Spec R`, made a module on the small
+  étale site of `X_U` (Stacks 03DU (4)) and transported to the small étale site of `h_U`.  It is,
+  verbatim, the body of AxiomMath's `AlgebraicGeometry.Space.representedAffineAssociated`
   (`StacksFrontier/AlgebraicGeometry/Spaces/AffineQuasicoherentDerivedEquivalence.lean`), with
   AxiomMath's `representedSmallEtaleModuleEquivalence B S hS U` written out by its body
   `Stacks.SheafOfModules.reindexEquivalence (representedSmallEtaleEquivalence B S hS U)
   (representedSchemeStructureSheaf B S hS U)` and `representedSchemeStructureSheaf` by its body
-  (`Spaces/RepresentedQuasicoherent.lean`, outside the `FourierMukaiSpaces` import list).  The
-  continuity
-  instances of the site equivalence come from `Spaces/RepresentedModuleComparison.lean`; they
-  are propositions, so the functor is AxiomMath's.
-* `RelativeFM.Spaces.Affine.zeroLocusPoints U I`: for an ideal `I ⊆ R`, the set
+  (`Spaces/RepresentedQuasicoherent.lean`).  The continuity instances of the site equivalence come
+  from `Spaces/RepresentedModuleComparison.lean`; they are propositions, so the functor is
+  AxiomMath's.
+* `FourierMukai.AlgebraicSpace.Affine.zeroLocusPoints U I`: for an ideal `I ⊆ R`, the set
   `|V(I)| ⊆ |h_U|` of points whose image in `Spec R` (under `|h_U| ≃ₜ X_U ≅ Spec R`,
   Stacks 03BX) lies in `V(I)`.
 
@@ -54,7 +53,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Affine
+namespace FourierMukai.AlgebraicSpace.Affine
 
 universe u
 
@@ -145,4 +144,4 @@ def zeroLocusPoints (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B 
   {p | ((BigFppfOver.toScheme B S hS).obj U).isoSpec.hom (schemePointsHomeomorph B S hS U p) ∈
     PrimeSpectrum.zeroLocus (I : Set Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))}
 
-end RelativeFM.Spaces.Affine
+end FourierMukai.AlgebraicSpace.Affine

@@ -3,7 +3,10 @@
   "solution_module": "FourierMukaiTest.Comparator.Spaces.GL26",
   "theorem_names": [
     "GL26.lem_factor_residual_gerbes",
-    "GL26.rmk_topological_fact_for_stacks"
+    "GL26.rmk_topological_fact_for_stacks",
+    "GL26.lem_localizing_iff_cpt_gen",
+    "GL26.lem_equivalence_or_fully_faithful_via_compacts",
+    "GL26.rem_elliptic_fibration"
   ],
   "permitted_axioms": [
     "propext",

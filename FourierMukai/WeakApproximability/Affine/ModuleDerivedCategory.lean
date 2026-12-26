@@ -23,15 +23,16 @@ objects of `D(A)` are the perfect complexes.
 
 ## Main results
 
-* `RelativeWeakApprox.Affine.isPaperGenerator_singleFunctor_regularModule`: `A[0]` detects zero
-  through its shifts.
-* `RelativeWeakApprox.Affine.exists_isLE_and_hom_eq_zero_of_isPerfect`: a perfect complex is bounded
-  above and has no nonzero map to `D^{≤ -n}` for `n` large.
-* `RelativeWeakApprox.Affine.isCompactAb_singleFunctor_regularModule`: `A[0]` is compact.
-* `RelativeWeakApprox.Affine.isCompactAb_iff_isPerfect`: the compact objects of `D(A)` are the
-  perfect complexes ([Stacks, Tag 07LT]).
-* `RelativeWeakApprox.Affine.isCompactAb_of_isPerfect`: perfect complexes are compact in Mathlib's
-  standard model of `D(A)`, whose morphisms lie in `Type (u + 1)`.
+* `FourierMukai.WeakApproximability.Affine.isZeroDetecting_singleFunctor_regularModule`: `A[0]`
+  detects zero through its shifts.
+* `FourierMukai.WeakApproximability.Affine.exists_isLE_and_hom_eq_zero_of_isPerfect`: a perfect
+  complex is bounded above and has no nonzero map to `D^{≤ -n}` for `n` large.
+* `FourierMukai.WeakApproximability.Affine.isCompactAb_singleFunctor_regularModule`: `A[0]` is
+  compact.
+* `FourierMukai.WeakApproximability.Affine.isCompactAb_iff_isPerfect`: the compact objects of `D(A)`
+  are the perfect complexes ([Stacks, Tag 07LT]).
+* `FourierMukai.WeakApproximability.Affine.isCompactAb_of_isPerfect`: perfect complexes are compact
+  in Mathlib's standard model of `D(A)`, whose morphisms lie in `Type (u + 1)`.
 
 ## Implementation notes
 
@@ -47,7 +48,8 @@ model, whose morphisms lie in `Type (u + 1)`, they would ask for coproducts inde
 On the standard model, compactness asks `Hom(X, -)` to preserve every coproduct indexed by
 `Type (u + 1)` that exists.  The standard model is locally `u`-small, so such a coproduct has a
 `u`-small set of nonzero summands and is a retract of a coproduct indexed by `Type u`
-(`RelativeFM.small_nonzeroSupport`, `RelativeFM.factorsFinitelyOfSize_enlarge`).
+(`FourierMukai.CategoricalPreliminaries.small_nonzeroSupport`,
+`FourierMukai.CategoricalPreliminaries.factorsFinitelyOfSize_enlarge`).
 
 ## References
 
@@ -55,7 +57,7 @@ On the standard model, compactness asks `Hom(X, -)` to preserve every coproduct 
 * [Stacks Project, Tags 064D, 079Q, 07LT](https://stacks.math.columbia.edu/tag/079Q)
 -/
 
-namespace RelativeWeakApprox.Affine
+namespace FourierMukai.WeakApproximability.Affine
 
 open CategoryTheory Limits Pretriangulated
 
@@ -70,10 +72,10 @@ variable [HasDerivedCategory.{w} (ModuleCat.{u} A)]
 /-- The regular module `A` in degree zero detects zero in `D(A)` through its shifts: it is a
 projective separator of `A`-modules (AxiomMath's
 `StacksDraft.Perfect.isWeakTriangulatedGenerator_regularModule`). -/
-theorem isPaperGenerator_singleFunctor_regularModule :
-    IsPaperGenerator
+theorem isZeroDetecting_singleFunctor_regularModule :
+    IsZeroDetecting
       ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) :=
-  (RelativeFM.Spaces.Stacks.isWeakTriangulatedGenerator_singleton_iff _).1
+  (FourierMukai.CategoricalPreliminaries.isWeakTriangulatedGenerator_singleton_iff _).1
     StacksDraft.Perfect.isWeakTriangulatedGenerator_regularModule
 
 /-- The regular module `A` in degree zero lies in the aisle `D^{≤ 0}` of the standard
@@ -149,16 +151,16 @@ instance hasCoproducts_derivedCategory :
 `StacksDraft.Perfect.isCompactObject_derived_single` for the compact projective module `A`
 ([Stacks, Tag 07LT]). -/
 theorem isCompactAb_singleFunctor_regularModule :
-    IsCompactAb ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) :=
+    IsCompactAb.{u} ((DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj (ModuleCat.of A A)) :=
   have : IsCompactObject.{u} (ModuleCat.of A A) := StacksDraft.Perfect.isCompactObject_regularModule
-  RelativeFM.Spaces.Stacks.isCompactAb_of_isCompactObject
+  FourierMukai.CategoricalPreliminaries.isCompactAb_of_isCompactObject
     (StacksDraft.Perfect.isCompactObject_derived_single _ 0)
 
 /-- **Stacks 07LT**: an object of `D(A)` is compact if and only if it is perfect (AxiomMath's
 `StacksDraft.Perfect.AnyModel.isPerfect_iff_isCompactObject_max`). -/
 theorem isCompactAb_iff_isPerfect (X : DerivedCategory (ModuleCat.{u} A)) :
-    IsCompactAb X ↔ StacksDraft.Perfect.IsPerfect X :=
-  (RelativeFM.Spaces.Stacks.isCompactObject_iff_isCompactAb X).symm.trans
+    IsCompactAb.{u} X ↔ StacksDraft.Perfect.IsPerfect X :=
+  (FourierMukai.CategoricalPreliminaries.isCompactObject_iff_isCompactAb X).symm.trans
     (StacksDraft.Perfect.AnyModel.isPerfect_iff_isCompactObject_max.{u, u} X).symm
 
 end LocallySmall
@@ -170,21 +172,21 @@ attribute [local instance] HasDerivedCategory.standard in
 `Hom(X, -)` to preserve every coproduct indexed by `Type (u + 1)` that exists.  It preserves those
 indexed by `Type u` (AxiomMath's `StacksDraft.Perfect.AnyModel.isPerfect_iff_isCompactObject_max`,
 [Stacks, Tag 07LT]), and the standard model is locally `u`-small
-(`RelativeFM.factorsFinitelyOfSize_enlarge`). -/
+(`FourierMukai.CategoricalPreliminaries.factorsFinitelyOfSize_enlarge`). -/
 theorem isCompactAb_of_isPerfect {A : Type u} [CommRing A] {X : DerivedCategory (ModuleCat.{u} A)}
-    (hX : StacksDraft.Perfect.IsPerfect X) : IsCompactAb X := by
+    (hX : StacksDraft.Perfect.IsPerfect X) : IsCompactAb.{u + 1} X := by
   have : LocallySmall.{u} (DerivedCategory (ModuleCat.{u} A)) :=
     Stacks.Injectives.locallySmall_standardDerivedCategory (ModuleCat.{u} A)
   have : HasCoproducts.{u} (DerivedCategory (ModuleCat.{u} A)) :=
     Stacks.SmallDerivedCategory.hasCoproducts_derivedCategory (ModuleCat.{u} A)
   have : IsCompactObject.{u} X :=
     (StacksDraft.Perfect.AnyModel.isPerfect_iff_isCompactObject_max.{u, u} X).1 hX
-  refine RelativeFM.isCompactAb_of_factorsFinitelyOfSize _
-    (RelativeFM.factorsFinitelyOfSize_enlarge.{u} X fun J E c hc q ↦ ?_)
+  refine FourierMukai.CategoricalPreliminaries.isCompactAb_of_factorsFinitelyOfSize _
+    (FourierMukai.CategoricalPreliminaries.factorsFinitelyOfSize_enlarge.{u} X fun J E c hc q ↦ ?_)
   obtain ⟨s, a, rfl⟩ := StacksDraft.Perfect.exists_sum_cofan_of_isCompactObject X c.inj
     (hc.ofIsoColimit (Cofan.ext (Iso.refl _) fun j ↦ by simp)) q
   exact sum_mem fun j _ ↦ AddSubgroup.subset_closure ⟨j, a j, rfl⟩
 
 end StandardModel
 
-end RelativeWeakApprox.Affine
+end FourierMukai.WeakApproximability.Affine

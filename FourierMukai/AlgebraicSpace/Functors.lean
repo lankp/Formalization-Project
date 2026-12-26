@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Categories
 import StacksFrontier.AlgebraicGeometry.Spaces.DerivedPushforwardHigherDirectImages
@@ -28,22 +29,20 @@ outside the import list with the same body), and AxiomMath identifies it with th
 right derived functor of the direct image of modules
 (`smallEtaleDerivedModulePushforwardIso`).
 
-All four functors are defined on the whole of `D(𝒪)`.  That `Rf_*` preserves `D_qc` (for
-`f` quasi-compact and quasi-separated, Stacks 08FA), that `Lf^*` does (Stacks 08F4) and that
-`⊗^L` does (Stacks 08F5) are AxiomMath theorems outside the import list; they are the tagged
-inputs of `FourierMukai/AlgebraicSpace/DqcFunctors.lean`.
+All four functors are defined on the whole of `D(𝒪)`.  That `Rf_*` preserves `D_qc` (for `f`
+quasi-compact and quasi-separated, Stacks 08FA), that `Lf^*` does (Stacks 08F4) and that `⊗^L` does
+(Stacks 08F5) are AxiomMath theorems, used in `FourierMukai/AlgebraicSpace/DqcFunctors/Defs.lean`.
 
-What is proved here (no input): the four functors send zero objects to zero objects
-(`pull`/`push` as adjoints, `⊗^L` by exactness in each variable, which is part of
-AxiomMath's `DerivedTensorProduct` structure), and `⊗^L` is right `t`-exact in both variables
-(`isLE_tensorObj`, AxiomMath's Stacks 06YU).
+What is proved here: the four functors send zero objects to zero objects (`pull`/`push` as adjoints,
+`⊗^L` by exactness in each variable, which is part of AxiomMath's `DerivedTensorProduct` structure),
+and `⊗^L` is right `t`-exact in both variables (`isLE_tensorObj`, AxiomMath's Stacks 06YU).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -52,30 +51,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y : AlgebraicSpaces B S hS}
-
-/-- **`Lf^*`** (GL26 `sec:prelim_stacks_functors`): the derived pullback
-`D(Y) ⥤ D(X)` along `f : X ⟶ Y`, AxiomMath's `smallEtaleDerivedModulePullback` (Stacks
-06YY for the morphism of small étale ringed topoi of 03G8). -/
-abbrev pull (f : X ⟶ Y) : D B S hS Y ⥤ D B S hS X :=
-  smallEtaleDerivedModulePullback B S hS f
-
-/-- **`Rf_*`** (GL26 `sec:prelim_stacks_functors`): the derived direct image
-`D(X) ⥤ D(Y)` along `f : X ⟶ Y`, AxiomMath's `smallEtaleDerivedModulePushforward`. -/
-abbrev push (f : X ⟶ Y) : D B S hS X ⥤ D B S hS Y :=
-  smallEtaleDerivedModulePushforward B S hS f
-
-/-- **`Lf^* ⊣ Rf_*`** on `D(𝒪)` (Stacks 07A6), AxiomMath's `smallEtaleDerivedAdjunction`. -/
-def pullPushAdj (f : X ⟶ Y) : pull f ⊣ push f :=
-  smallEtaleDerivedAdjunction B S hS f
-
-/-- **`⊗^L`** on `D(X)` (GL26 `sec:prelim_stacks_functors`, Stacks 06YU): AxiomMath's
-`smallEtaleDerivedTensor`; `((tensor X).obj E).obj F = E ⊗^L F`. -/
-abbrev tensor (X : AlgebraicSpaces B S hS) : D B S hS X ⥤ D B S hS X ⥤ D B S hS X :=
-  smallEtaleDerivedTensor B S hS X
-
-/-- `E ⊗^L F`. -/
-abbrev tensorObj {X : AlgebraicSpaces B S hS} (E F : D B S hS X) : D B S hS X :=
-  ((tensor X).obj E).obj F
 
 instance (f : X ⟶ Y) : (pull f).IsLeftAdjoint := (pullPushAdj f).isLeftAdjoint
 
@@ -128,4 +103,4 @@ theorem isLE_tensorObj {X : AlgebraicSpaces B S hS} (E F : D B S hS X) (a b : �
   @Stacks.SheafOfModules.DerivedTensorProduct.isLE_tensor_general _ _ _ _ _ _ _
     (smallEtaleDerivedTensorProduct B S hS X) E F a b ‹_› ‹_›
 
-end RelativeFM.Spaces
+end FourierMukai.AlgebraicSpace

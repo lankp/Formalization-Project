@@ -1,12 +1,13 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
-import FourierMukai.RelativelyQuasiPerfect.StructureQc
+import FourierMukai.IntegralTransform.Kernels.Basic
 import FourierMukai.RelativelyQuasiPerfect.Zero
 import FourierMukai.RelativelyQuasiPerfect.PushforwardBiduality
-import FourierMukai.BaseChange.Discharge
+import FourierMukai.BaseChange.CubeIsomorphisms
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedDualExactPairing
 
 /-!
@@ -48,12 +49,10 @@ definition: tensor/hom, the switch, tensor/hom).  `𝐑𝓗om` is the internal H
 The morphism `f` satisfies `IsQcqsHom` (`Y` quasi-compact quasi-separated, `X` quasi-separated, `f`
 quasi-compact quasi-separated), so `X` need not be quasi-compact, nor have a coherator.  The proof
 uses compact generators of `D_qc(Y)` only, and Lemma 5.9 for arbitrary right adjoints
-(`QuasiPerfect.pushQcQcHomUpperTimesIsoOfAdj`): the first arguments of the internal Homs of
-`D_qc(X)` that occur are perfect, so `𝐑𝓗om(K, -) = - ⊗^L K^∨` (`tensorQcRightAdjOfPerf`).
+(`RelativelyQuasiPerfect.pushQcQcHomUpperTimesIsoOfAdj`): the first arguments of the internal Homs
+of `D_qc(X)` that occur are perfect, so `𝐑𝓗om(K, -) = - ⊗^L K^∨` (`tensorQcRightAdjOfPerf`).
 
-## Inputs
-
-AxiomMath theorems only, as tagged inputs already in the tree: those of Lemma 5.13
+The proofs use the theorems used for Lemma 5.13
 (`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`,
 `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`,
@@ -74,9 +73,10 @@ those of the duality of perfect objects and of Lemma 5.9
 
 ## Non-vacuity
 
-`isIso_bidualNu_zero` (the zero object is `f`-quasi-perfect); `IsQcqsHom` and coherators exist for
-`f = 𝟙` on an affine space (`isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity`,
-`isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity`).
+`FourierMukai.Examples.isIso_bidualNu_zero` (the zero object is `f`-quasi-perfect); `IsQcqsHom` and
+coherators exist for `f = 𝟙` on an affine space
+(`FourierMukai.Examples.isQuasiPerfect_sheafHomObj_upperTimes_of_perf_nonVacuity`,
+`FourierMukai.Examples.isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity`).
 -/
 
 noncomputable section
@@ -84,10 +84,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.QuasiPerfectRest
+namespace FourierMukai.RelativelyQuasiPerfect
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality RelativeFM.Spaces.BoxGeneration
-  RelativeFM.Spaces.Supported
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform FourierMukai.RelativelyPerfect
+
+open FourierMukai.Duality
 
 universe u
 
@@ -115,7 +116,7 @@ to the identity of `M` under GL26's chain of adjunctions. -/
 def bidualNu (E : (Dqc Y).FullSubcategory) :
     E ⟶ (qcHom adjY ((qcHom adjY E).obj (dualizingQc f hf))).obj
       (dualizingQc f hf) :=
-  Reflexive.qcReflexMap adjY E (dualizingQc f hf)
+  qcReflexMap adjY E (dualizingQc f hf)
 
 end Nu
 
@@ -133,8 +134,6 @@ theorem isIso_of_isIso_pushTensor (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : Alg
     (P : (Dqc Y).FullSubcategory) (hP : IsCompactGeneratorQc (Y := Y) P)
     {A A' : (Dqc Y).FullSubcategory} (g : A ⟶ A')
     (h : IsIso ((tensorQcRight P ⋙ pushQc f hf.qc hf.qs).map g)) : IsIso g := by
-  have := Dqc_isTriangulated X
-  have := Dqc_isTriangulated Y
   obtain ⟨Z, v, w, hT⟩ := distinguished_cocone_triangle g
   have hΦ := (tensorQcRight P ⋙ pushQc f hf.qc hf.qs).map_distinguished _ hT
   have h₀ : IsZero ((tensorQcRight P ⋙ pushQc f hf.qc hf.qs).obj Z) :=
@@ -155,12 +154,11 @@ section Cone
 perfect: if `Z` completes the canonical morphism `E ⟶ 𝐑𝓗om(𝐑𝓗om(E, A), A)` to a distinguished
 triangle and `Z'` that of `E ⊗^L P`, then `Z ⊗^L P ≅ Z'`. -/
 theorem nonempty_tensorQcRight_iso_of_distinguished {Y : AlgebraicSpaces B S hS}
-    [(Dqc Y).IsTriangulated]
     {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E A P : (Dqc Y).FullSubcategory) (hP : Perf Y P.obj) {Z Z' : (Dqc Y).FullSubcategory}
     {v : _ ⟶ Z} {w : Z ⟶ E⟦(1 : ℤ)⟧} {v' : _ ⟶ Z'} {w' : Z' ⟶ ((tensorQcRight P).obj E)⟦(1 : ℤ)⟧}
-    (hT : Triangle.mk (Reflexive.qcReflexMap adjY E A) v w ∈ distTriang _)
-    (hT' : Triangle.mk (Reflexive.qcReflexMap adjY ((tensorQcRight P).obj E) A) v' w' ∈
+    (hT : Triangle.mk (qcReflexMap adjY E A) v w ∈ distTriang _)
+    (hT' : Triangle.mk (qcReflexMap adjY ((tensorQcRight P).obj E) A) v' w' ∈
       distTriang _) :
     Nonempty ((tensorQcRight P).obj Z ≅ Z') := by
   obtain ⟨θ, hθ⟩ := exists_iso_tensorQcRight_map_qcReflexMap adjY E A P hP
@@ -173,8 +171,6 @@ end Cone
 
 section Push
 
--- Unfolding `dualizingQc` and `upperTimes` needs a deeper recursion.
-set_option maxRecDepth 10000 in
 /-- **`Rf_*(ν_M)` is an isomorphism when `Rf_*M` is perfect** ([GL26, proof of Proposition 5.16]).
 With `ω = f^×𝒪_X`, followed by the isomorphisms
 
@@ -191,15 +187,16 @@ theorem isIso_pushQc_map_bidualNu_of_perf {hZ : B.Contains (⊤_ Scheme.{u})}
     IsIso ((pushQc f hf.qc hf.qs).map (bidualNu f hf adjY M)) := by
   let adj₁ := tensorQcRightAdjOfPerf _ hM
   have h₂ : Perf X ((tensorQcRight (Mates.dualQc _ hM)).obj (structureQcObj X)).obj :=
-    RingedSite.IsPerfect.of_iso _ (perf_dual hM) ((Kernels.tensorLeftUnitor (X := X)).app _).symm
-  let η := (QuasiPerfect.pushQcQcHomUpperTimesIsoOfAdj f hf M (tensorQcRightQcHomAdj adjY M)
+    RingedSite.IsPerfect.of_iso _ (perf_dual hM) ((IntegralTransform.tensorLeftUnitor (X := X)).app
+      _).symm
+  let η := (pushQcQcHomUpperTimesIsoOfAdj f hf M (tensorQcRightQcHomAdj adjY M)
     adj₁).app (structureQcObj X)
   have h₃ : Perf X ((pushQc f hf.qc hf.qs).obj
       ((qcHom adjY M).obj ((upperTimes f hf).obj (structureQcObj X)))).obj :=
     RingedSite.IsPerfect.of_iso _ h₂ ((Dqc X).ι.mapIso η.symm)
   let adj₂ := tensorQcRightAdjOfPerf _ h₂
   let adj₃ := tensorQcRightAdjOfPerf _ h₃
-  let e := (QuasiPerfect.pushQcQcHomUpperTimesIsoOfAdj f hf _ (tensorQcRightQcHomAdj adjY _)
+  let e := (pushQcQcHomUpperTimesIsoOfAdj f hf _ (tensorQcRightQcHomAdj adjY _)
     adj₃).app (structureQcObj X) ≪≫
       (asIso (internalHomMap adj₂ adj₃ η.inv)).app (structureQcObj X)
   have := isIso_qcReflexMapOfAdj_of_perf hM adj₁ adj₂
@@ -232,12 +229,11 @@ theorem isIso_bidualNu_of_isQuasiPerfect {Y X : AlgebraicSpaces B S hS} (f : Y �
     (hf : IsQcqsHom hZ f) {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q)
     (E : (Dqc Y).FullSubcategory) (hE : IsQuasiPerfect f E.obj) :
     IsIso (bidualNu f hf adjY E) := by
-  have := Dqc_isTriangulated X
-  have := Dqc_isTriangulated Y
   obtain ⟨P, hP⟩ := exists_isCompactGeneratorQc Y hf.srcQc hZ hf.srcQs
   have hperf : Perf Y (P : (Dqc Y).FullSubcategory).obj :=
     (isCompactAb_iff_perf hf.srcQc hf.srcQs P).1
-      ((Stacks.isCompactObject_iff_sumUniverse_isCompactAb (P : (Dqc Y).FullSubcategory)).1 hP.1)
+      ((CategoricalPreliminaries.isCompactObject_iff_isCompactAb (P : (Dqc Y).FullSubcategory)).1
+        hP.1)
   obtain ⟨Z, v, w, hT⟩ := distinguished_cocone_triangle (bidualNu f hf adjY E)
   obtain ⟨Z', v', w', hT'⟩ := distinguished_cocone_triangle
     (bidualNu f hf adjY ((tensorQcRight P).obj E))
@@ -251,17 +247,6 @@ theorem isIso_bidualNu_of_isQuasiPerfect {Y X : AlgebraicSpaces B S hS} (f : Y �
   exact (Triangle.isZero₃_iff_isIso₁ _ hT).1 (IsZero.of_full_of_faithful_of_isZero (Dqc Y).ι Z
     ((isZero_iff_isZero_push_tensorObj hZ f hf P hP Z.obj Z.property).2 hZP))
 
-open ZeroObject in
-/-- **Non-vacuity of Proposition 5.16** (CLAUDE.md, step 5): the zero object is `f`-quasi-perfect,
-so `isIso_bidualNu_of_isQuasiPerfect` applies to it; together with
-`isQuasiPerfect_iff_preservesCoproducts_upperTimes_comp_qcHom_nonVacuity` (a morphism `𝟙` of a
-quasi-compact quasi-separated affine space satisfying `IsQcqsHom`, with a coherator), all its
-hypotheses are met. -/
-theorem isIso_bidualNu_zero {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
-    {Q : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ Q) :
-    IsIso (bidualNu f hf adjY ⟨0, Dqc_of_isZero (isZero_zero _)⟩) :=
-  isIso_bidualNu_of_isQuasiPerfect f hf adjY _ (isQuasiPerfect_of_isZero f (isZero_zero _))
-
 end Final
 
-end RelativeFM.Spaces.QuasiPerfectRest
+end FourierMukai.RelativelyQuasiPerfect

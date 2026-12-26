@@ -49,7 +49,6 @@ doi = ""
 zbmath = ""
 version = "the authors' current version"
 tex = "manuscripts/GL26b/main.tex"
-formalization = "in progress"
 
 [Lan26g]
 authors = ["Pat Lank"]
@@ -59,7 +58,6 @@ doi = ""
 zbmath = ""
 version = "the author's current version"
 tex = "manuscripts/Lan26g/main.tex"
-formalization = "planned"
 
 [Lan26k]
 authors = ["Pat Lank"]
@@ -69,7 +67,6 @@ doi = ""
 zbmath = ""
 version = "the author's current version"
 tex = "manuscripts/Lan26k/main.tex"
-formalization = "planned"
 
 [CS12]
 authors = ["Alberto Canonaco", "Paolo Stellari"]
@@ -95,12 +92,11 @@ doi = ""
 zbmath = ""
 version = "the author's current version"
 tex = "manuscripts/Lan26l/main.tex"
-formalization = "planned"
 
 [Nee96]
 authors = ["Amnon Neeman"]
 title = "The Grothendieck duality theorem via Bousfield's techniques and Brown representability"
-arxiv = ""
+arxiv = "alg-geom/9412022"
 doi = "10.1090/S0894-0347-96-00174-9"
 zbmath = "0864.14008"
 version = "J. Am. Math. Soc. 9 (1996), no. 1, 205–236"
@@ -161,6 +157,14 @@ doi = ""
 zbmath = ""
 version = "arXiv:2402.04605"
 
+[AIL10]
+authors = ["Luchezar Avramov", "Srikanth B. Iyengar", "Joseph Lipman"]
+title = "Reflexivity and rigidity for complexes. I: Commutative rings"
+arxiv = "0904.4695"
+doi = ""
+zbmath = ""
+version = "Algebra Number Theory 4 (2010), no. 1, 47–86; read in arXiv:0904.4695v2"
+
 [AIL11]
 authors = ["Luchezar Avramov", "Srikanth B. Iyengar", "Joseph Lipman"]
 title = "Reflexivity and rigidity for complexes. II: Schemes"
@@ -176,6 +180,14 @@ arxiv = ""
 doi = "10.1112/S0010437X14007672"
 zbmath = "1348.13022"
 version = "Compos. Math. 151 (2015), no. 4, 735–764"
+
+[Bal09]
+authors = ["Matthew Robert Ballard"]
+title = "Equivalences of derived categories of sheaves on quasi-projective schemes"
+arxiv = "0905.3148"
+doi = ""
+zbmath = ""
+version = "arXiv:0905.3148v2"
 
 [ST01]
 authors = ["Paul Seidel", "Richard Thomas"]
@@ -200,6 +212,22 @@ arxiv = ""
 doi = "10.1007/bfb0063105"
 zbmath = "0334.18004"
 version = "Category Sem., Proc., Sydney 1972/1973, Lect. Notes Math. 420, 257-280 (1974)"
+
+[IT19]
+authors = ["Srikanth B. Iyengar", "Ryo Takahashi"]
+title = "Openness of the regular locus and generators for module categories"
+arxiv = "1808.03678"
+doi = ""
+zbmath = ""
+version = "arXiv:1808.03678"
+
+[Kol11]
+authors = ["János Kollár"]
+title = "Simultaneous normalization and algebra husks"
+arxiv = ""
+doi = "10.4310/AJM.2011.v15.n3.a6"
+zbmath = "1246.14006"
+version = "Asian J. Math. 15 (2011), no. 3, 437-450"
 
 [Nee92]
 authors = ["Amnon Neeman"]
@@ -378,3 +406,11 @@ arxiv = ""
 doi = ""
 zbmath = ""
 version = "tags as in AxiomMath/Stacks at commit f56a316; text read from stacks/stacks-project at commit a04446e57ec1fbc252a871afcec7752fb2807b14"
+
+[AJS23]
+authors = ["Leovigildo Alonso Tarrío", "Ana Jeremías López", "Fernando Sancho de Salas"]
+title = "Relative perfect complexes"
+arxiv = ""
+doi = "10.1007/s00209-023-03294-7"
+zbmath = "1520.18013"
+version = "Math. Z. 304(3), Paper No. 42 (2023)"

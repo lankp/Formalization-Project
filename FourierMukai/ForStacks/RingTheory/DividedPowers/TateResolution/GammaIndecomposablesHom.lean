@@ -67,12 +67,7 @@ variable {R : Type u} {P : Type v} {A : Type w} [CommRing R] [CommRing P] [Algeb
 
 /-- **The augmentation** $P\langle X\rangle\to S=P/J$: the class of the component of degree zero. -/
 noncomputable def augmentationRingHom : A →+* P ⧸ G.boundaryIdeal d :=
-  (Ideal.Quotient.mk (G.boundaryIdeal d)).comp
-    { toFun := G.coefficientProj
-      map_one' := G.coefficientProj_one
-      map_mul' := G.coefficientProj_mul
-      map_zero' := map_zero _
-      map_add' := map_add _ }
+  (Ideal.Quotient.mk (G.boundaryIdeal d)).comp G.coefficientProj
 
 /-- The augmentation maps `a` to the class of its coefficient $\varepsilon(a)$. -/
 theorem augmentationRingHom_apply (a : A) :
@@ -408,7 +403,7 @@ theorem compGammaIndecomposablesMk_val {n : ℤ}
 /-- The map $\xi\mapsto\xi\pi$ is compatible with the differentials. -/
 theorem gammaDerivationDifferential_compGammaIndecomposablesMk {n : ℤ}
     (ξ : HomogeneousMap (regradedDifferentialGradedAlgebra 𝒜 d) (G.gammaIndecomposables d) V n) :
-    TateResolution.gammaDerivationDifferential d V n (G.compGammaIndecomposablesMk d V n ξ).1 =
+    gammaDerivationDifferential d V n (G.compGammaIndecomposablesMk d V n ξ).1 =
       (G.compGammaIndecomposablesMk d V (n + 1) (homogeneousMapDifferential _ ξ)).1 := by
   rw [compGammaIndecomposablesMk, compGammaIndecomposablesMk,
     ← Hom.homogeneousMapDifferential_precompHomogeneousMap]
@@ -433,7 +428,7 @@ theorem homogeneousMapDifferential_eq_zero_iff_compGammaIndecomposablesMk
     (hV : ∀ (m : ℕ) (a : A), 0 < m → a ∈ 𝒜 m → ∀ v : V.M, MulOpposite.op a • v = 0) {n : ℤ}
     (ξ : HomogeneousMap (regradedDifferentialGradedAlgebra 𝒜 d) (G.gammaIndecomposables d) V n) :
     homogeneousMapDifferential _ ξ = 0 ↔
-      TateResolution.gammaDerivationDifferential d V n
+      gammaDerivationDifferential d V n
         (G.compGammaIndecomposablesMk d V n ξ).1 = 0 := by
   have h0 : (G.compGammaIndecomposablesMk d V (n + 1) 0).1 = 0 := by
     rw [compGammaIndecomposablesMk_val]

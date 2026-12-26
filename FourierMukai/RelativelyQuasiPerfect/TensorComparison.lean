@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 import Mathlib.CategoryTheory.Monoidal.Rigid.Braided
@@ -10,11 +11,10 @@ import StacksFrontier.CategoryTheory.Monoidal.ProjectionFormulaDualizable
 /-!
 # The canonical morphism of GL26 Proposition 5.12, for monoidal categories
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
-**Proposition 5.12**
-(`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`): the categorical
-part of its proof for perfect `B`.  Mathlib and the statements about monoidal categories of
-AxiomMath's Stacks Project (Stacks 0A9S, 0BYS); nothing is assumed.
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), **Proposition
+5.12** (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`): the
+categorical part of its proof for perfect `B`.  Mathlib and the statements about monoidal categories
+of AxiomMath's Stacks Project (Stacks 0A9S, 0BYS).
 
 ## Setting
 
@@ -24,7 +24,7 @@ object `E` of `D` and a right adjoint `H` of `- ⊗ E` (`𝐑𝓗om(E, -)`).
 
 * `projectionMapRight adj E K : G E ⊗ K ⟶ G (E ⊗ F K)`, the projection map with the pulled back
   factor on the right (the shape of Stacks 08IN in the repository,
-  `Spaces.BaseChange.projectionFormulaMap`): the adjoint of `δ : F (G E ⊗ K) ⟶ F G E ⊗ F K`
+  `smallEtaleProjectionFormulaMap`): the adjoint of `δ : F (G E ⊗ K) ⟶ F G E ⊗ F K`
   followed by the counit.
 * `projectionFormulaMap_eq`: AxiomMath's projection map `K ⊗ G E ⟶ G (F K ⊗ E)` (factor on the
   left) is `projectionMapRight` conjugated by the braidings, because `F` is braided.
@@ -72,7 +72,7 @@ noncomputable section
 open CategoryTheory CategoryTheory.MonoidalCategory CategoryTheory.Functor.LaxMonoidal
   CategoryTheory.Functor.OplaxMonoidal
 
-namespace RelativeFM.Spaces.QuasiPerfectRest
+namespace FourierMukai.RelativelyQuasiPerfect
 
 universe v₁ v₂ u₁ u₂
 
@@ -391,7 +391,7 @@ theorem interchange_hom_eq (A K E : D) : (interchange A K E).hom =
 
 /-- The adjoint of the canonical morphism is the projection formula `pushTensorIso` followed by the
 counit tensored with `B` (`homEquiv_symm_tensorComparison`). -/
-theorem homEquiv_symm_tensorComparison' (G₀ B : C) :
+theorem homEquiv_symm_tensorComparison_eq_pushTensorIso (G₀ B : C) :
     ((adjE.comp adj').homEquiv _ _).symm (tensorComparison adj adj' adjE G₀ B) =
       (pushTensorIso adj E (H.obj (a.obj G₀)) B).hom ≫ (adjE.comp adj').counit.app G₀ ▷ B := by
   rw [homEquiv_symm_tensorComparison, ← interchange_hom_eq]
@@ -510,7 +510,7 @@ theorem tensorComparisonHomEquiv_id
     ((adjE.comp adj').homEquiv _ G₀).symm ev)) = _
   rw [h₁, ← G.map_comp_assoc, ← comp_whiskerRight]
   exact (congrArg _ hθ).trans (((adjE.comp adj').homEquiv _ _).eq_symm_apply.1
-    (homEquiv_symm_tensorComparison' adj adj' adjE G₀ B).symm)
+    (homEquiv_symm_tensorComparison_eq_pushTensorIso adj adj' adjE G₀ B).symm)
 
 /-- The chain of bijections is natural in `A`. -/
 theorem tensorComparisonHomEquiv_naturality {A A' : D}
@@ -568,4 +568,4 @@ theorem isIso_tensorComparison [ExactPairing B B'] [ExactPairing (F.obj B) N]
 
 end Dualizable
 
-end RelativeFM.Spaces.QuasiPerfectRest
+end FourierMukai.RelativelyQuasiPerfect

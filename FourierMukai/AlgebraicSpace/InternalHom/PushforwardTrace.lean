@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.InternalHom.Basic
+import FourierMukai.ForMathlib.AlgebraicGeometry.SpecInt
+import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.UncoheratedTrace
 import FourierMukai.Tags.Attribute
 import StacksFrontier.AlgebraicGeometry.Spaces.DualityPushforwardTraceCriterion
 
@@ -19,13 +21,17 @@ identification of the coherators of Stacks 0GG4.
 
 ## Main definitions
 
-* `RelativeFM.Spaces.pushforwardQcHomTrace`: the map `Rf_* 𝐑𝓗om(L, f^× K) ⟶ 𝐑𝓗om(Rf_* L, K)`.
+* `FourierMukai.AlgebraicSpace.pushforwardQcHomTrace`: the map
+  `Rf_* 𝐑𝓗om(L, f^× K) ⟶ 𝐑𝓗om(Rf_* L, K)`.
 
 ## Main results
 
-* `RelativeFM.Spaces.isIso_pushforwardQcHomTrace_coheratorAdj`: it is an isomorphism
-  (Remark 2.12), for the coherators; `RelativeFM.Spaces.isIso_pushforwardQcHomTrace` for any
-  right adjoints of the inclusions.
+* `FourierMukai.AlgebraicSpace.isIso_pushforwardQcHomTrace_coheratorAdj`: it is an isomorphism
+  (Remark 2.12), for the coherators; `FourierMukai.AlgebraicSpace.isIso_pushforwardQcHomTrace` for
+  any right adjoints of the inclusions.
+* `FourierMukai.AlgebraicSpace.not_isIso_smallEtalePushforwardTrace_affineLineMap`: the map of the
+  internal Homs of `D(𝒪)` is not an isomorphism for `𝐀¹ ⟶ Spec ℤ`, `L = 𝒪` and `K = 𝒪` (Remark
+  2.12).
 
 ## References
 
@@ -37,7 +43,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -50,28 +56,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
   {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory}
   (adjX : (Dqc X).ι ⊣ QX) (adjY : (Dqc Y).ι ⊣ QY)
-
-/-- **The trace map of the internal Hom of `D_qc`** ([GL26, Remark 2.12], the second map of the
-display): for `f : X ⟶ Y` with `X` quasi-compact quasi-separated and `Y` quasi-separated,
-right adjoints `Q_X`, `Q_Y` of the inclusions `D_qc ⟶ D(𝒪)`, `L ∈ D_qc(X)` and `K ∈ D_qc(Y)`, the
-map `Rf_* 𝐑𝓗om(L, f^× K) ⟶ 𝐑𝓗om(Rf_* L, K)` in `D_qc(Y)`, where `𝐑𝓗om = Q ∘ R𝓗om` is the
-internal Hom of `D_qc` in the form of Lemma 2.11 (`qcHom`) and `f^×` is the right adjoint of
-`Rf_*` on `D_qc` (AxiomMath's `quasicoherentDerivedRightAdjoint`).  As in GL26 it is obtained from
-the first map of the display, `Rf_* R𝓗om(L, f^× K) ⟶ R𝓗om(Rf_* L, K)` (AxiomMath's
-`smallEtalePushforwardTrace`, Stacks 0E57), by applying `Q_Y` and identifying
-`Q_Y Rf_* R𝓗om(L, f^× K)` with `Rf_* Q_X R𝓗om(L, f^× K)` (AxiomMath's
-`coheratorPushforwardSheafHomIso`, Stacks 0GG4). -/
-def pushforwardQcHomTrace (L : (Dqc X).FullSubcategory) (K : (Dqc Y).FullSubcategory) :
-    (quasicoherentDerivedPushforward B S hS f
-        (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
-        (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom)).obj
-        ((qcHom adjX L).obj ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj K)) ⟶
-      (qcHom adjY ((quasicoherentDerivedPushforward B S hS f
-        (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
-        (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs
-          f.hom)).obj L)).obj K :=
-  (coheratorPushforwardSheafHomIso hZ f hXqc hXqs hYqs adjX adjY L K).inv ≫
-    QY.map (smallEtalePushforwardTrace hZ f hXqc hXqs hYqs L K)
 
 /-- `pushforwardQcHomTrace` is the image under `Q_Y` of the trace map of `D(𝒪)`, read along the
 identification of the coherators of Stacks 0GG4. -/
@@ -99,9 +83,9 @@ theorem isIso_pushforwardQcHomTrace (L : (Dqc X).FullSubcategory) (K : (Dqc Y).F
 algebraic spaces, `L ∈ D_qc(X)` and `K ∈ D_qc(Y)`, the map
 `Rf_* 𝐑𝓗om(L, f^× K) ⟶ 𝐑𝓗om(Rf_* L, K)` of the internal Homs of `D_qc` is an isomorphism, where
 `𝐑𝓗om` is the internal Hom of `D_qc` of Lemma 2.11 formed with the coherators of `X` and `Y`
-(`coheratorAdj`).  It is the case of `isIso_pushforwardQcHomTrace` for the coherators.  The
-remark's sentence that the first map of the display is not an isomorphism in general
-(Stacks 0GEU) is a comment of the source and is not stated.
+(`coheratorAdj`).  It is the case of `isIso_pushforwardQcHomTrace` for the coherators.  That
+the first map of the display is not an isomorphism in general is
+`not_isIso_smallEtalePushforwardTrace_affineLineMap`.
 
 Source statement: "Given a morphism of quasi-compact quasi-separated algebraic spaces, for
 $L\in D_{\operatorname{qc}}(X)$ and $K\in D_{\operatorname{qc}}(Y)$, we have canonical maps
@@ -119,4 +103,27 @@ theorem isIso_pushforwardQcHomTrace_coheratorAdj (hYqc : IsQuasiCompactSpace B S
       (coheratorAdj hZ Y hYqc hYqs) L K) :=
   isIso_pushforwardQcHomTrace hZ f hXqc hXqs hYqs _ _ L K
 
-end RelativeFM.Spaces
+/-- **Remark 2.12**, the first map: for the structure morphism `f : 𝐀¹ ⟶ Spec ℤ` of the affine line
+and the structure sheaves `L = 𝒪` and `K = 𝒪`, the canonical map
+`Rf_* R𝓗om(L, f^× K) ⟶ R𝓗om(Rf_* L, K)` of the internal Homs of `D(𝒪)` (AxiomMath's
+`smallEtalePushforwardTrace`, Stacks 0E57) is not an isomorphism.  It is AxiomMath's counterexample
+`AlgebraicGeometry.Space.UncoheratedTrace.isEmpty_iso` (Stacks 0GG3, 0GEU), in the form
+`AlgebraicGeometry.Space.not_isIso_smallEtalePushforwardTrace_affineLineMap`, for the function `2`
+on `Spec ℤ`.  The terminal scheme is `Spec ℤ`.  The statement begins with the facts that the map
+uses: the two spaces are quasi-separated, `𝐀¹` is quasi-compact, and `L` and `K` are in `D_qc`.
+
+Source statement: "The latter is an isomorphism [Stacks, Tag 0E58], but the former is not an
+isomorphism in general [Stacks, Tag 0GEU]." -/
+@[paper GL26 "2.12" "the map Rf_*R𝓗om(L, f^×K) ⟶ R𝓗om(Rf_*L, K) is not an isomorphism in general"]
+theorem not_isIso_smallEtalePushforwardTrace_affineLineMap :
+    ∃ (hXqc : IsQuasiCompactSpace B _ hZ (affineLineAlgebraicSpace B _ hZ).1)
+      (hXqs : IsAbsolutelyQuasiSeparated B _ hZ hZ (affineLineAlgebraicSpace B _ hZ).1)
+      (hYqs : IsAbsolutelyQuasiSeparated B _ hZ hZ (affineBaseSpace B _ hZ).1)
+      (hL : Dqc (affineLineAlgebraicSpace B _ hZ) (structureDerived _))
+      (hK : Dqc (affineBaseSpace B _ hZ) (structureDerived _)),
+      ¬ IsIso (smallEtalePushforwardTrace hZ (affineLineMap B _ hZ) hXqc hXqs hYqs
+        ⟨_, hL⟩ ⟨_, hK⟩) :=
+  AlgebraicGeometry.Space.not_isIso_smallEtalePushforwardTrace_affineLineMap (hS := hZ)
+    (Scheme.intRingEquivΓTerminal 2) Scheme.intRingEquivΓTerminal.apply_two_pow_ne hZ
+
+end FourierMukai.AlgebraicSpace

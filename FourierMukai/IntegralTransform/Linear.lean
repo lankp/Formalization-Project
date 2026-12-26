@@ -15,15 +15,18 @@ the linear structures `AlgebraicGeometry.Space.modulesLinearOver`.
 
 ## Main results
 
-* `RelativeFM.Spaces.linear_spanTransform`: the transform along a span `Y₁ ← W ⟶ Y₂`.
-* `RelativeFM.Spaces.linear_transformOver`: the relative transform with kernel on `Y₁ ×_Z Y₂`.
+* `FourierMukai.IntegralTransform.linear_spanTransform`: the transform along a span `Y₁ ← W ⟶ Y₂`.
+* `FourierMukai.IntegralTransform.linear_transformOver`: the relative transform with kernel on
+  `Y₁ ×_Z Y₂`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.IntegralTransform
+
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -59,4 +62,4 @@ theorem linear_transformOver {Y₁ Y₂ Z : AlgebraicSpaces B S hS} (g₁ : Y₁
     (transformOver g₁ g₂ K).Linear k :=
   linear_spanTransform k p _ _ (g₁ ≫ h) (g₂ ≫ h) (pullback.condition_assoc h) K
 
-end RelativeFM.Spaces
+end FourierMukai.IntegralTransform

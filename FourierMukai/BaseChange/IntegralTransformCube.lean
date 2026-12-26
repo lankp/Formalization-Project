@@ -34,9 +34,9 @@ isomorphism `L f^*(A ⊗ B) ≅ L f^*A ⊗ L f^*B`, natural in both variables.  
 `FMCube` is the diagram of Setup 2.20 in the category of spaces: the four fibre products are
 `IsPullback` squares, as are the two faces of the cube used in the proofs.
 
-## Inputs
+## What the proofs use
 
-The proofs use four inputs:
+The proofs use four facts:
 
 * pseudofunctoriality: the data and axioms of `PullPushData`;
 * monoidality of derived pullback: the field `TensorPullPushData.pullTensor`;
@@ -51,8 +51,8 @@ The proofs use four inputs:
   monoidality (`TensorPullPushData.projMap`).
 
 Lemma 6.11 uses only `FlatBaseChangeRight`; Lemma 10.1 uses `FlatBaseChangeLeft` and
-`ProjectionFormula`.  **Lemma 10.2 uses no input**: it holds for the underlying natural
-transformations, before invertibility is known.  Condition (2) of Lemma 7.4, a square with the
+`ProjectionFormula`.  Lemma 10.2 uses neither flat base change nor the projection formula: it holds
+for the underlying natural transformations.  Condition (2) of Lemma 7.4, a square with the
 counits of `L t_i^* ⊣ R(t_i)_*`, is the pasting of six faces at each object (`pasting_faces`):
 `face_A`, `face_B`, naturality of the base change map `θ₂`; `face_C`, naturality of monoidality;
 `face_D`, the definition of the projection map; `face_E`, `face_F`, the definition of the base
@@ -61,7 +61,7 @@ change maps `θ₂`, `θ₁` (Lemma-Definition 7.13).
 ## Rendering
 
 * Six-functor form: the categories and functors are parameters; the hypotheses "Noetherian",
-  "proper", "flat" of Setup 2.20 enter only through the inputs above.  The tensor product is an
+  "proper", "flat" of Setup 2.20 enter only through the hypotheses above.  The tensor product is an
   arbitrary bifunctor (no associativity or unit constraints are needed) and monoidality is natural
   in both variables, as in [GL26].
 * Mathlib composes functors diagrammatically: `Φ_K ⋙ L t₂^*` is `L t₂^* ∘ Φ_K` in the usual order.
@@ -70,19 +70,19 @@ change maps `θ₂`, `θ₁` (Lemma-Definition 7.13).
 
 ## Non-vacuity
 
-`constTensorPullPushData` (constant categories, identity functors, an arbitrary bifunctor) with
-the all-identity cube `constFMCube` satisfies all three inputs (`constFMCube_flatBaseChangeLeft`,
+`constTensorPullPushData` (constant categories, identity functors, an arbitrary bifunctor) with the
+all-identity cube `constFMCube` satisfies all three hypotheses (`constFMCube_flatBaseChangeLeft`,
 `constFMCube_flatBaseChangeRight`, `constFMCube_projectionFormula`); a concrete instance with
 `C = Type` and the cartesian product is given at the end.
 -/
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.BaseChange
 
 namespace FMCube
 
-open CategoryTheory CategoryTheory.Functor BaseChangeMates
+open CategoryTheory CategoryTheory.Functor FourierMukai.CategoricalPreliminaries
 
 universe v u v₁ u₁
 
@@ -130,15 +130,14 @@ abbrev transform {X Y₁ Y₂ : S} (p₁ : X ⟶ Y₁) (p₂ : X ⟶ Y₂) (K : 
 
 end TensorPullPushData
 
-/-- **Setup 2.20** (`setup:fm_cube_pullback`), the diagram in the category of spaces: a base
-`S₀`, `t : T ⟶ S₀`, `f₁ : Y₁ ⟶ S₀`, `f₂ : Y₂ ⟶ S₀`, the fibre products
-`Y₁₂ = Y₁ ×_{S₀} Y₂` (projections `f'₂ : Y₁₂ ⟶ Y₁`, `f'₁ : Y₁₂ ⟶ Y₂`),
-`Y₁T = Y₁ ×_{S₀} T` (`t₁`, `g₁`), `Y₂T = Y₂ ×_{S₀} T` (`t₂`, `g₂`), and
-`Y₁₂T = Y₁ ×_{S₀} Y₂ ×_{S₀} T` with `t' : Y₁₂T ⟶ Y₁₂`, `g'₂ : Y₁₂T ⟶ Y₁T`, `g'₁ : Y₁₂T ⟶ Y₂T`.
-The faces `sq₁` (`Y₁₂T = Y₁₂ ×_{Y₁} Y₁T`) and `sq₂` (`Y₁₂T = Y₁₂ ×_{Y₂} Y₂T`) are the squares used
-in the proofs.  "Noetherian", "proper", "flat" are not recorded here: they enter through the
-inputs `FlatBaseChangeLeft`, `FlatBaseChangeRight`, `ProjectionFormula`. -/
-structure _root_.RelativeFM.FMCube (S : Type u) [Category.{v} S] where
+/-- **Setup 2.20** (`setup:fm_cube_pullback`), the diagram in the category of spaces: a base `S₀`,
+`t : T ⟶ S₀`, `f₁ : Y₁ ⟶ S₀`, `f₂ : Y₂ ⟶ S₀`, the fibre products `Y₁₂ = Y₁ ×_{S₀} Y₂` (projections
+`f'₂ : Y₁₂ ⟶ Y₁`, `f'₁ : Y₁₂ ⟶ Y₂`), `Y₁T = Y₁ ×_{S₀} T` (`t₁`, `g₁`), `Y₂T = Y₂ ×_{S₀} T` (`t₂`,
+`g₂`), and `Y₁₂T = Y₁ ×_{S₀} Y₂ ×_{S₀} T` with `t' : Y₁₂T ⟶ Y₁₂`, `g'₂ : Y₁₂T ⟶ Y₁T`,
+`g'₁ : Y₁₂T ⟶ Y₂T`.  The faces `sq₁` (`Y₁₂T = Y₁₂ ×_{Y₁} Y₁T`) and `sq₂` (`Y₁₂T = Y₁₂ ×_{Y₂} Y₂T`)
+are the squares used in the proofs.  "Noetherian", "proper", "flat" are not recorded here: they
+enter through the hypotheses `FlatBaseChangeLeft`, `FlatBaseChangeRight`, `ProjectionFormula`. -/
+structure _root_.FourierMukai.BaseChange.FMCube (S : Type u) [Category.{v} S] where
   /-- The base `S`. -/
   S₀ : S
   /-- The base change `T`. -/
@@ -155,17 +154,30 @@ structure _root_.RelativeFM.FMCube (S : Type u) [Category.{v} S] where
   Y₂T : S
   /-- `Y₁ ×_S Y₂ ×_S T`. -/
   Y₁₂T : S
+  /-- The base change morphism `T ⟶ S₀`. -/
   t : T ⟶ S₀
+  /-- The structure morphism of `Y₁` over the base. -/
   f₁ : Y₁ ⟶ S₀
+  /-- The structure morphism of `Y₂` over the base. -/
   f₂ : Y₂ ⟶ S₀
+  /-- The projection `Y₁ ×_S Y₂ ⟶ Y₂`, the base change of `f₁` along `f₂`. -/
   f'₁ : Y₁₂ ⟶ Y₂
+  /-- The projection `Y₁ ×_S Y₂ ⟶ Y₁`, the base change of `f₂` along `f₁`. -/
   f'₂ : Y₁₂ ⟶ Y₁
+  /-- The projection `Y₁ ×_S T ⟶ Y₁`, the base change of `t` along `f₁`. -/
   t₁ : Y₁T ⟶ Y₁
+  /-- The projection `Y₂ ×_S T ⟶ Y₂`, the base change of `t` along `f₂`. -/
   t₂ : Y₂T ⟶ Y₂
+  /-- The projection `Y₁ ×_S Y₂ ×_S T ⟶ Y₁ ×_S Y₂`, the base change of `t₁` along `f'₂` and of `t₂`
+  along `f'₁`. -/
   t' : Y₁₂T ⟶ Y₁₂
+  /-- The projection `Y₁ ×_S T ⟶ T`, the base change of `f₁` along `t`. -/
   g₁ : Y₁T ⟶ T
+  /-- The projection `Y₂ ×_S T ⟶ T`, the base change of `f₂` along `t`. -/
   g₂ : Y₂T ⟶ T
+  /-- The projection `Y₁ ×_S Y₂ ×_S T ⟶ Y₂ ×_S T`, the base change of `f'₁` along `t₂`. -/
   g'₁ : Y₁₂T ⟶ Y₂T
+  /-- The projection `Y₁ ×_S Y₂ ×_S T ⟶ Y₁ ×_S T`, the base change of `f'₂` along `t₁`. -/
   g'₂ : Y₁₂T ⟶ Y₁T
   /-- `Y₁₂ = Y₁ ×_S Y₂`. -/
   isPullback_Y₁₂ : IsPullback f'₂ f'₁ f₁ f₂
@@ -227,6 +239,23 @@ def beta (K : P.obj C.Y₁₂) : P.push C.t₁ ⋙ C.Φ P K ⟶ C.ΦT P K ⋙ P.
   TwoSquare.vComp (P.theta C.sq₁)
     (TwoSquare.vComp (P.projMap C.t' K) (P.rho C.sq₂).hom)
 
+/-- The components of `α^K`: flat base change, then monoidality and pseudofunctoriality. -/
+theorem alpha_app (K : P.obj C.Y₁₂) (E : P.obj C.Y₁) :
+    (C.alpha P K).app E =
+      (P.theta C.sq₂).app ((P.tensorRight C.Y₁₂ K).obj ((P.pull C.f'₂).obj E)) ≫
+        (P.push C.g'₁).map ((P.pullTensorRight C.t' K).hom.app ((P.pull C.f'₂).obj E) ≫
+          (P.tensorRight C.Y₁₂T ((P.pull C.t').obj K)).map ((P.lam C.sq₁).hom.app E)) := by
+  simp [alpha, TwoSquare.hComp]
+
+/-- The components of `β^K`: flat base change and the projection map, then pseudofunctoriality. -/
+theorem beta_app (K : P.obj C.Y₁₂) (E : P.obj C.Y₁T) :
+    (C.beta P K).app E =
+      (P.push C.f'₁).map ((P.tensorRight C.Y₁₂ K).map ((P.theta C.sq₁).app E) ≫
+          (P.projMap C.t' K).app ((P.pull C.g'₂).obj E)) ≫
+        (P.rho C.sq₂).hom.app
+          ((P.tensorRight C.Y₁₂T ((P.pull C.t').obj K)).obj ((P.pull C.g'₂).obj E)) := by
+  simp [beta, TwoSquare.vComp]
+
 /-- `α^K` is invertible under flat base change for `sq₂`. -/
 lemma isIso_alpha (h : C.FlatBaseChangeRight P) (K : P.obj C.Y₁₂) : IsIso (C.alpha P K) := by
   have : IsIso (P.theta C.sq₂) := h
@@ -242,33 +271,32 @@ lemma isIso_beta (h : C.FlatBaseChangeLeft P) (hp : C.ProjectionFormula P)
   infer_instance
 
 /-- **Lemma 6.11** (`lem:fm_cube_flat_base_change_natural_isomorphism`), the isomorphism
-`α^K : L t₂^* ∘ Φ_K ≅ Φ_{L(t')^*K} ∘ L t₁^*` (input: flat base change for `sq₂`). -/
+`α^K : L t₂^* ∘ Φ_K ≅ Φ_{L(t')^*K} ∘ L t₁^*` (from flat base change for `sq₂`). -/
 noncomputable def alphaIso (h : C.FlatBaseChangeRight P) (K : P.obj C.Y₁₂) :
     C.Φ P K ⋙ P.pull C.t₂ ≅ P.pull C.t₁ ⋙ C.ΦT P K :=
   haveI := C.isIso_alpha P h K
   asIso (C.alpha P K)
 
 /-- **Lemma 10.1** (`lem:fm_cube_pullback_natural_isomorphism`), the isomorphism
-`β^K : Φ_K ∘ R(t₁)_* ≅ R(t₂)_* ∘ Φ_{L(t')^*K}` (inputs: flat base change for `sq₁`, projection
-formula for `t'`). -/
+`β^K : Φ_K ∘ R(t₁)_* ≅ R(t₂)_* ∘ Φ_{L(t')^*K}` (from flat base change for `sq₁`, projection formula
+for `t'`). -/
 noncomputable def betaIso (h : C.FlatBaseChangeLeft P) (hp : C.ProjectionFormula P)
     (K : P.obj C.Y₁₂) : P.push C.t₁ ⋙ C.Φ P K ≅ C.ΦT P K ⋙ P.push C.t₂ :=
   haveI := C.isIso_beta P h hp K
   asIso (C.beta P K)
 
-/-- **Lemma 6.11** (`lem:fm_cube_flat_base_change_natural_isomorphism`): in the situation of
-Setup 2.20, for every `K ∈ D_qc(Y₁ ×_S Y₂)` there is a natural isomorphism
-`L t₂^* ∘ Φ_K ≅ Φ_{L(t')^*K} ∘ L t₁^*` (namely `alphaIso`).  Input: flat base change (Stacks 08IR)
-for the face `Y₁₂T = Y₁₂ ×_{Y₂} Y₂T`. -/
+/-- **Lemma 6.11** (`lem:fm_cube_flat_base_change_natural_isomorphism`): in the situation of Setup
+2.20, for every `K ∈ D_qc(Y₁ ×_S Y₂)` there is a natural isomorphism
+`L t₂^* ∘ Φ_K ≅ Φ_{L(t')^*K} ∘ L t₁^*` (namely `alphaIso`).  The proof uses flat base change (Stacks
+08IR) for the face `Y₁₂T = Y₁₂ ×_{Y₂} Y₂T`. -/
 theorem nonempty_alphaIso (h : C.FlatBaseChangeRight P) (K : P.obj C.Y₁₂) :
     Nonempty (C.Φ P K ⋙ P.pull C.t₂ ≅ P.pull C.t₁ ⋙ C.ΦT P K) :=
   ⟨C.alphaIso P h K⟩
 
-/-- **Lemma 10.1** (`lem:fm_cube_pullback_natural_isomorphism`): in the situation of Setup 2.20,
-for every `K ∈ D_qc(Y₁ ×_S Y₂)` there is a natural isomorphism
-`Φ_K ∘ R(t₁)_* ≅ R(t₂)_* ∘ Φ_{L(t')^*K}` (namely `betaIso`).  Inputs: flat base change
-(Stacks 08IR) for the face `Y₁₂T = Y₁₂ ×_{Y₁} Y₁T` and the projection formula (Stacks 08EU,
-08IN) for `t'`. -/
+/-- **Lemma 10.1** (`lem:fm_cube_pullback_natural_isomorphism`): in the situation of Setup 2.20, for
+every `K ∈ D_qc(Y₁ ×_S Y₂)` there is a natural isomorphism `Φ_K ∘ R(t₁)_* ≅ R(t₂)_* ∘ Φ_{L(t')^*K}`
+(namely `betaIso`).  The proof uses flat base change (Stacks 08IR) for the face
+`Y₁₂T = Y₁₂ ×_{Y₁} Y₁T` and the projection formula (Stacks 08EU, 08IN) for `t'`. -/
 theorem nonempty_betaIso (h : C.FlatBaseChangeLeft P) (hp : C.ProjectionFormula P)
     (K : P.obj C.Y₁₂) :
     Nonempty (P.push C.t₁ ⋙ C.Φ P K ≅ C.ΦT P K ⋙ P.push C.t₂) :=
@@ -285,7 +313,7 @@ lemma mateEquiv_theta_sq₂ :
 /-- The projection map and the counit (face (D) of the proof of Lemma 10.2): for `f : X ⟶ Y`, the
 adjoint of the projection map `R f_*E ⊗ K ⟶ R f_*(E ⊗ L f^*K)` is monoidality followed by the
 counit of `L f^* ⊣ R f_*`.  This is the definition of the projection map. -/
-theorem _root_.RelativeFM.FMCube.TensorPullPushData.pull_map_projMap_app_comp_counit
+theorem _root_.FourierMukai.BaseChange.FMCube.TensorPullPushData.pull_map_projMap_app_comp_counit
     {X Y : S} (f : X ⟶ Y) (K : P.obj Y) (E : P.obj X) :
     (P.pull f).map ((P.projMap f K).app E) ≫
         (P.adj f).counit.app ((P.tensorRight X ((P.pull f).obj K)).obj E) =
@@ -417,7 +445,7 @@ end FMCube
 
 namespace FMCube
 
-open CategoryTheory CategoryTheory.Functor BaseChangeMates
+open CategoryTheory CategoryTheory.Functor FourierMukai.CategoricalPreliminaries
 
 universe v u v₁ u₁
 
@@ -481,7 +509,7 @@ lemma constFMCube_projectionFormula (X : S) :
   have : IsIso (P.adj (𝟙 X)).counit := hc
   exact isIso_mate (P.adj (𝟙 X)) (P.adj (𝟙 X)) (P.pullTensorRight (𝟙 X) K).hom
 
-/-- All inputs of Lemmas 6.11, 10.1, 10.2 hold simultaneously in a concrete example
+/-- All hypotheses of Lemmas 6.11, 10.1, 10.2 hold simultaneously in a concrete example
 (`S = C = Type`, tensor the cartesian product). -/
 example :
     (constFMCube Type PUnit).FlatBaseChangeLeft
@@ -497,4 +525,4 @@ end Example
 
 end FMCube
 
-end RelativeFM
+end FourierMukai.BaseChange

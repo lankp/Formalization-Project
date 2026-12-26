@@ -15,11 +15,11 @@ For a Noetherian algebraic space `X`, the canonical functor from the bounded der
 
 ## Main definitions
 
-* `RelativeFM.Spaces.cohDerivedBoundedToDbCoh`: the functor `Dᵇ(coh(X)) ⥤ DbCoh X`.
+* `FourierMukai.AlgebraicSpace.cohDerivedBoundedToDbCoh`: the functor `Dᵇ(coh(X)) ⥤ DbCoh X`.
 
 ## Main results
 
-* `RelativeFM.Spaces.isEquivalence_cohDerivedBoundedToDbCoh`: it is an equivalence.
+* `FourierMukai.AlgebraicSpace.isEquivalence_cohDerivedBoundedToDbCoh`: it is an equivalence.
 
 ## References
 
@@ -31,9 +31,9 @@ noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.AlgebraicSpace
 
-open RelativeFM.Spaces.Statements RelativeFM.Spaces.Dbcoh
+open FourierMukai.BaseChange
 
 universe u
 
@@ -71,4 +71,4 @@ theorem isEquivalence_cohDerivedBoundedToDbCoh :
         ⟨K.obj, (dbCoh_iff_of_isNoetherian hZ hX _).1 K.property⟩
       ⟨Y, ⟨ObjectProperty.isoMk _ ((ObjectProperty.ι _).mapIso e)⟩⟩ }
 
-end RelativeFM.Spaces
+end FourierMukai.AlgebraicSpace

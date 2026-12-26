@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Reflexivity.Basic
 import FourierMukai.Duality.RhoProper
@@ -9,7 +10,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SeparationCancellation
 /-!
 # GL26 Lemma 2.21, case (3): `ρ(f,g)` is invertible when `g ∘ f` is proper
 
-Guisado Villalgordo–Lank (GL26), **Lemma 2.21** (`lem:neeman186`; Neeman 2023, Theorem 1.8 (iii)),
+Guisado Villalgordo–Lank (GL26), **Lemma 2.21** (`lem:neeman186`; [Nee23, Theorem 1.8 (iii)]),
 **case (3)**: for composable `f : Z ⟶ Y`, `g : Y ⟶ X` with `g ∘ f` proper, `ρ(f,g)` is an
 isomorphism on all of `D_qc(X)`.
 
@@ -20,16 +21,16 @@ isomorphism on all of `D_qc(X)`.
   `h`.
 * `isIso_pull_upperTimesBaseChange_app_of_isZero`: The reduction of Stacks 0A9N, after a
   restriction.
-* `isIso_rho_app_of_isProper_comp`: Lemma 2.21, case (3) (`lem:neeman186`; Neeman 2023, Theorem 1.8
-  (iii)).
+* `isIso_rho_app_of_isProper_comp`: Lemma 2.21, case (3) (`lem:neeman186`; [Nee23, Theorem 1.8
+  (iii)]).
 
 ## Proof
 
 * `hom_eq_zero_of_supported`: a morphism from an object supported on a closed `T` to an object
   supported off an open `W₀ ⊇ T` vanishes (the elementary distinguished square `(W₀, |X| ∖ T)`;
-  Stacks 08GG, 0AFJ, 08GF; the argument of `Spaces.Duality.hom_push_eq_zero`).
-* `isZero_upperTimes_of_range_subset`: for `h : Z ⟶ X̄` with closed image contained in the image of
-  an open immersion `j : Y ⟶ X̄`, `h^×C = 0` whenever `Lj^*C = 0`: the counit `Rh_*h^×C ⟶ C` goes
+  Stacks 08GG, 0AFJ, 08GF; the argument of `Duality.hom_push_eq_zero`).
+* `isZero_upperTimes_of_range_subset`: for `h : Z ⟶ X` with closed image contained in the image of
+  an open immersion `j : Y ⟶ X`, `h^×C = 0` whenever `Lj^*C = 0`: the counit `Rh_*h^×C ⟶ C` goes
   from an object supported on `h(|Z|)` (0AFJ) to one supported off `j(|Y|)` (08GF), so it vanishes,
   and then so does `𝟙_{h^×C}` (a triangle identity).
 * `ρ` (`Rho.lean`) is invertible as soon as `Lk^*` of the base change map `γ` of the square
@@ -40,10 +41,9 @@ isomorphism on all of `D_qc(X)`.
   `Lm^* ≅ m^×` (`upperTimesIsoPullQc`) and `Lm^*p₃^×C ≅ (p₃ ∘ m)^×C`, with
   `p₃ ∘ m = j₂ ∘ f` proper and its image inside `j₂(|Y|)`: the previous point applies.
 
-Nothing is assumed: every input is an AxiomMath theorem.  As for the other cases, the statement
-is for any datum `RhoData`; such a datum exists for composable separated morphisms of finite type
-between quasi-compact quasi-separated spaces (Nagata, Stacks 0F4D: `nonempty_rhoData`,
-`Duality/Nagata.lean`).
+  As for the other cases, the statement is for any datum `RhoData`; such a datum exists for
+composable separated morphisms of finite type between quasi-compact quasi-separated spaces (Nagata,
+Stacks 0F4D: `nonempty_rhoData`, `Duality/Nagata.lean`).
 -/
 
 noncomputable section
@@ -51,9 +51,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified.Duality
+namespace FourierMukai.Duality
 
-open RelativeFM.Spaces RelativeFM.Spaces.LP26 RelativeFM.Spaces.Kernels RelativeFM.Spaces.Duality
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.IntegralTransform FourierMukai.WeakApproximability
 
 universe u
 
@@ -119,14 +121,14 @@ theorem hom_eq_zero_of_supported {X : AlgebraicSpaces B S hS} (T W₀ : Set (poi
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
-/-- **`h^×` kills what vanishes on an open containing the image of `h`**: for `h : Z ⟶ X̄` with
-closed image contained in the image of an open immersion `j : Y ⟶ X̄`, and `C ∈ D_qc(X̄)` with
+/-- **`h^×` kills what vanishes on an open containing the image of `h`**: for `h : Z ⟶ X` with
+closed image contained in the image of an open immersion `j : Y ⟶ X`, and `C ∈ D_qc(X)` with
 `Lj^*C = 0`, `h^×C = 0`. -/
 theorem isZero_upperTimes_of_range_subset {Z Y X : AlgebraicSpaces B S hS} (h : Z ⟶ X)
     (hh : IsQcqsHom hZ h) (hcl : IsClosed (Set.range (pointsMap B S hS Z.1 h.hom)))
     (j : Y ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
     (hsub : Set.range (pointsMap B S hS Z.1 h.hom) ⊆ Set.range (pointsMap B S hS Y.1 j.hom))
-    (C : (Spaces.Dqc X).FullSubcategory) (hC : IsZero ((pull j).obj C.obj)) :
+    (C : (AlgebraicSpace.Dqc X).FullSubcategory) (hC : IsZero ((pull j).obj C.obj)) :
     IsZero ((upperTimes h hh).obj C) := by
   have hét := isEtale_of_isOpenImmersion B S hS hj
   have hCs : CohomologySupportedOn B S hS X.1 X.2
@@ -154,7 +156,6 @@ section Reduction
 
 variable {W X Y Z V : AlgebraicSpaces B S hS} {u : W ⟶ X} {f : W ⟶ Y} {g : X ⟶ Z} {v : Y ⟶ Z}
 
-attribute [local instance] Dqc_isTriangulated in
 /-- **The reduction of Stacks 0A9N, after a restriction**: in a cartesian square `W = X ×_Z Y`
 with `v` a quasi-compact open immersion, and `k : V ⟶ W` a quasi-compact open immersion,
 `Lk^*` of the base change map `Lu^*g^×E ⟶ f^×Lv^*E` is invertible as soon as `Lk^*Lu^*g^×C = 0`
@@ -165,7 +166,7 @@ theorem isIso_pull_upperTimesBaseChange_app_of_isZero (sq : IsPullback u f g v)
     (hvqc : IsQuasiCompact B S hS v.hom) (hYqc : IsQuasiCompactSpace B S hS Y.1)
     (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hvf : IsFlat B S hS v.hom)
     (k : V ⟶ W) (hk : IsOpenImmersion B S hS k.hom) (hkqc : IsQuasiCompact B S hS k.hom)
-    (E : (Spaces.Dqc Z).FullSubcategory)
+    (E : (AlgebraicSpace.Dqc Z).FullSubcategory)
     (hker : ∀ C : Space.QuasicoherentDerivedCategory.{u, u} B S hS Z.1 Z.2,
       IsZero ((pull v).obj C.obj) →
         (DerivedCategoryB.IsBoundedBelow E.obj → DerivedCategoryB.IsBoundedBelow C.obj) →
@@ -173,20 +174,16 @@ theorem isIso_pull_upperTimesBaseChange_app_of_isZero (sq : IsPullback u f g v)
             ((quasicoherentDerivedModulePullback u).obj ((upperTimesQ g hg).obj C)))) :
     IsIso ((pullQc k).map ((upperTimesBaseChange sq hg hYqc hYqs hvf).app E)) := by
   have hu : IsOpenImmersion B S hS u.hom := isOpenImmersion_of_isPullback _ _ _ sq.flip hv
-  have huqc : IsQuasiCompact B S hS u.hom := isQuasiCompact_of_isPullback' sq.flip hvqc
+  have huqc : IsQuasiCompact B S hS u.hom := isQuasiCompact_hom_of_isPullback sq.flip hvqc
   have hét : IsEtale B S hS v.hom := isEtale_of_isOpenImmersion B S hS hv
-  unfold upperTimesBaseChange quasicoherentDerivedRightAdjointBaseChangeMap
-  erw [RightAdjointBaseChange.map_app]
-  erw [Functor.map_comp, Functor.map_comp]
-  refine IsIso.comp_isIso' ?_ (IsIso.comp_isIso' ?_ ?_)
+  rw [upperTimesBaseChange_app, Functor.map_comp]
+  refine IsIso.comp_isIso' ?_ (@Functor.map_isIso _ _ _ _ _ _ _ _ (IsIso.comp_isIso' ?_ ?_))
   rotate_left
   · refine @Functor.map_isIso _ _ _ _ _ _ _ _ ?_
-    refine @Functor.map_isIso _ _ _ _ _ _ _ _ ?_
     refine @NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ ?_ _
     exact @IsIso.inv_isIso _ _ _ _ _ (isIso_quasicoherentDerivedRightAdjointBaseChange hZ sq
       hg.srcQc hg.srcQs hg.tgtQs hYqc hYqs (torIndependent_of_isFlat g hvf))
-  · refine @Functor.map_isIso _ _ _ _ _ _ _ _ ?_
-    exact @NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (isIso_openAdj_counit u hu huqc) _
+  · exact @NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (isIso_openAdj_counit u hu huqc) _
   -- `Lk^*Lu^*g^×` inverts the unit `E ⟶ Rv_*Lv^*E`
   let adjV := squareAdjG hZ (g := v) hg.tgtQs hYqc hYqs
   have := isIso_openAdj_counit v hv hvqc
@@ -221,7 +218,7 @@ theorem isIso_pull_upperTimesBaseChange_app_of_isZero (sq : IsPullback u f g v)
         (isBoundedBelow_smallEtaleDerivedModulePullback_of_isEtale v hét E.obj hEb)
       exact (DerivedCategoryB.isBoundedBelow_iff_exists_isGE _).2
         ⟨n, isGE_derivedModulePushforward_obj_of_isGE B S hS v _ n hn⟩
-    have hTD := (ObjectProperty.ι (Spaces.Dqc Z)).map_distinguished _ hT
+    have hTD := (ObjectProperty.ι (AlgebraicSpace.Dqc Z)).map_distinguished _ hT
     have hinv := inv_rot_of_distTriang _ hTD
     exact DerivedCategoryB.isBoundedBelow_mem_obj₂_of_distinguished _ hinv
       (DerivedCategoryB.isBoundedBelow_shift _ hpush) hEb
@@ -241,11 +238,15 @@ variable {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y ⟶ X} (D : RhoDa
   (hXN : IsNoetherian B S hS hZ X.1) (hYN : IsNoetherian B S hS hZ Y.1)
 
 include hXN hYN in
-/-- **Lemma 2.21, case (3)** (`lem:neeman186`; Neeman 2023, Theorem 1.8 (iii)): for `g ∘ f`
-proper, `ρ(f,g) : (g ∘ f)^! ⟶ f^! ∘ g^!` is an isomorphism on all of `D_qc(X)`. -/
+/-- **Lemma 2.21, case (3)** (`lem:neeman186`; [Nee23, Theorem 1.8 (iii)]): for `g ∘ f` proper,
+`ρ(f,g) : (g ∘ f)^! ⟶ f^! ∘ g^!` is an isomorphism on all of `D_qc(X)`.
+
+Source statement: Let $f\colon Z \to Y$ and $g\colon Y \to X$ be a pair of composable $1$-morphisms
+in $(\operatorname{Sp}/S)_{Noeth,sep,fp}$. Then the morphism $\rho(f,g)\colon (g \circ f)^! \to f^!
+\circ g^!$ is an isomorphism if one of the following holds: […] (3) $g\circ f$ is proper -/
 @[paper GL26 "lem:neeman186" "(3)"]
 theorem isIso_rho_app_of_isProper_comp (hgf : IsProper B S hS (f ≫ g).hom)
-    (E : (Spaces.Dqc X).FullSubcategory) : IsIso ((rho D hXN hYN).app E) := by
+    (E : (AlgebraicSpace.Dqc X).FullSubcategory) : IsIso ((rho D hXN hYN).app E) := by
   have hF := D.facts hXN hYN
   have hp₂ := pQcqs hZ D.c₂ hXN.1 hXN.2.1
   have hp₃ : IsQcqsHom hZ D.c₃.p := isQcqsHom_of_qcqs hZ _ hF.2.2.1.1 hF.2.2.1.2.1 hF.2.1.2.1
@@ -299,7 +300,7 @@ theorem isIso_rho_app_of_isProper_comp (hgf : IsProper B S hS (f ≫ g).hom)
     have h0 := isZero_upperTimes_of_range_subset hZ (m ≫ D.c₃.p) hmp₃ hhcl D.c₂.j
       D.c₂.isOpenImmersion_j hsub C hC
     let eM : upperTimes m hm ≅ pullQc m :=
-      Spaces.Duality.upperTimesIsoPullQc m
+      FourierMukai.Duality.upperTimesIsoPullQc m
         hm hmo hmcl
     let eF : pullQc (pullback.fst D.c₃.p D.c₂.j) ⋙ pullQc k ≅ pullQc m :=
       quasicoherentDerivedModulePullbackCompIso k (pullback.fst D.c₃.p D.c₂.j) ≪≫
@@ -307,11 +308,11 @@ theorem isIso_rho_app_of_isProper_comp (hgf : IsProper B S hS (f ≫ g).hom)
     let e : (pullQc k).obj ((pullQc (pullback.fst D.c₃.p D.c₂.j)).obj
         ((upperTimes D.c₃.p hp₃).obj C)) ≅ (upperTimes (m ≫ D.c₃.p) hmp₃).obj C :=
       eF.app _ ≪≫ (eM.app _).symm ≪≫
-        ((Spaces.Duality.upperTimesCompIso m D.c₃.p hm hp₃
+        ((FourierMukai.Duality.upperTimesCompIso m D.c₃.p hm hp₃
           hmp₃).app C).symm
     exact h0.of_iso e
   have hγ' := (NatIso.isIso_map_iff (quasicoherentDerivedModulePullbackCompIso D.c₁.j D.i) _).2 hγ
-  simp only [rho]
+  simp only [rho, rhoOfIso]
   refine IsIso.comp_isIso' (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)
     (IsIso.comp_isIso' (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)
     (IsIso.comp_isIso' ?_ (@NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) E)))
@@ -319,9 +320,9 @@ theorem isIso_rho_app_of_isProper_comp (hgf : IsProper B S hS (f ≫ g).hom)
 
 end Rho
 
-end RelativeFM.SpacesVerified.Duality
+end FourierMukai.Duality
 
-#print axioms RelativeFM.SpacesVerified.Duality.hom_eq_zero_of_supported
-#print axioms RelativeFM.SpacesVerified.Duality.isZero_upperTimes_of_range_subset
-#print axioms RelativeFM.SpacesVerified.Duality.isIso_pull_upperTimesBaseChange_app_of_isZero
-#print axioms RelativeFM.SpacesVerified.Duality.isIso_rho_app_of_isProper_comp
+#print axioms FourierMukai.Duality.hom_eq_zero_of_supported
+#print axioms FourierMukai.Duality.isZero_upperTimes_of_range_subset
+#print axioms FourierMukai.Duality.isIso_pull_upperTimesBaseChange_app_of_isZero
+#print axioms FourierMukai.Duality.isIso_rho_app_of_isProper_comp

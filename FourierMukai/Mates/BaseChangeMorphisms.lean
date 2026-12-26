@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Mates.Qcqs
 import FourierMukai.Mates.ThetaPasting
@@ -20,13 +21,12 @@ Z' --q---> Z
 
 of quasi-compact quasi-separated algebraic spaces fixed throughout that section, on `D_qc`.
 
-## Main definitions
-
-* `upperTimesXi`: **Definition 7.14** (`def:lower_star_upper_cross_bc`), the `_*`-`^×` base
-  change morphism `ξ_□ : Rq'_* (p')^× ⟶ p^× Rq_*`, the right conjugate of `θ_□`.
+The morphisms are defined in `FourierMukai/Mates/Defs.lean`.
 
 ## Main results
 
+* `lamQc_eq`, `rhoQc_eq`, `thetaQc_eq`, `xiQc_eq`, `betaQc_eq`: the morphisms are those of the
+  abstract setting for `dqcPullPushData`.
 * `conjugateEquiv_lam_qc`: **Lemma 7.12** (`lem:pseudofunctoriality_isos_are_conjugate`),
   `λ_□` and `ρ_□` are conjugate.
 * `thetaLeftMate_eq_theta_qc`: **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`), the
@@ -34,7 +34,7 @@ of quasi-compact quasi-separated algebraic spaces fixed throughout that section,
 * `betaLeftMate_eq_beta_qc`: **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`), for
   invertible `θ_□` the two descriptions of the `^*`-`^×` base change morphism
   `β_□ : L(q')^* p^× ⟶ (p')^× Lq^*` agree.
-* `theta_vert_comp_qc`, `upperTimesXi_vert_comp`: **Lemma 7.17** (`lem:base_change_mates_pasting`),
+* `theta_vert_comp_qc`, `xiQc_vert_comp`: **Lemma 7.17** (`lem:base_change_mates_pasting`),
   items (1) (`lem:upper_star_lower_star_pastes_horizontally`) and (2)
   (`lem:lower_star_upper_cross_pastes_horizontally`): `θ` and `ξ` are compatible with horizontal
   pasting.
@@ -65,9 +65,10 @@ base change morphism, mates, conjugate natural transformations, algebraic spaces
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
-  RelativeFM.BaseChangeMates
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
+
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -78,56 +79,91 @@ section Square
 
 variable {X' X Z' Z : Sp B S hS hZ} {p : X ⟶ Z} {q : Z' ⟶ Z} {p' : X' ⟶ Z'} {q' : X' ⟶ X}
 
+/-! ### The morphisms on `D_qc` and those of the abstract setting -/
+
+/-- `λ` on `D_qc` is that of the adjoint pair of pseudofunctors `dqcPullPushData`. -/
+theorem lamQc_eq (sq : CommSq p' q' q p) : lamQc sq = (dqcPullPushData hZ).lam sq := rfl
+
+/-- `ρ` on `D_qc` is that of the adjoint pair of pseudofunctors `dqcPullPushData`. -/
+theorem rhoQc_eq (sq : CommSq p' q' q p) : rhoQc sq = (dqcPullPushData hZ).rho sq := rfl
+
+/-- `ϑ` on `D_qc` is that of the adjoint pair of pseudofunctors `dqcPullPushData`. -/
+theorem thetaQc_eq (sq : CommSq p' q' q p) : thetaQc sq = (dqcPullPushData hZ).theta sq := rfl
+
+/-- `ξ` on `D_qc` is that of the adjoint pair of pseudofunctors `dqcPullPushData`. -/
+theorem xiQc_eq (sq : CommSq p' q' q p) :
+    xiQc sq = (dqcPullPushData hZ).xi sq (upperTimesAdj p) (upperTimesAdj p') := rfl
+
+/-- `β` on `D_qc` is that of the adjoint pair of pseudofunctors `dqcPullPushData`. -/
+theorem betaQc_eq (sq : CommSq p' q' q p) [h : IsIso (thetaQc sq)] :
+    betaQc sq = letI : IsIso ((dqcPullPushData hZ).theta sq) := h
+      (dqcPullPushData hZ).beta sq (upperTimesAdj p) (upperTimesAdj p') := rfl
+
 /-- **Lemma 7.12** (`lem:pseudofunctoriality_isos_are_conjugate`).  For a commutative square of
 quasi-compact quasi-separated algebraic spaces, the pseudofunctoriality isomorphisms
 `λ_□ : L(p')^* Lq^* ≅ L(q')^* Lp^*` and `ρ_□ : Rp_* Rq'_* ≅ Rq_* Rp'_*` on `D_qc` are conjugate
 with respect to the composite adjunctions `L(q')^* Lp^* ⊣ Rp_* Rq'_*` and
-`L(p')^* Lq^* ⊣ Rq_* Rp'_*`. -/
+`L(p')^* Lq^* ⊣ Rq_* Rp'_*`.
+
+Source statement: The pseudofunctoriality isomorphisms \begin{displaymath} \begin{gathered}
+\lambda_\square\colon \mathbf{L}(p^\prime)^\ast\mathbf{L}q^\ast
+\xrightarrow{\cong}\mathbf{L}(q^\prime)^\ast\mathbf{L}p^\ast,\\ \rho_\square\colon
+\mathbf{R}p_\ast\mathbf{R}q^\prime_\ast \xrightarrow{\cong}\mathbf{R}q_\ast\mathbf{R}p^\prime_\ast,
+\end{gathered} \end{displaymath} are conjugate to each other (see \cite[Proposition
+4.3.3]{Riehl:26}). -/
 @[paper GL26 "lem:pseudofunctoriality_isos_are_conjugate"]
 theorem conjugateEquiv_lam_qc (sq : CommSq p' q' q p) :
-    conjugateEquiv
-        (((dqcPullPushData hZ).adj p).comp ((dqcPullPushData hZ).adj q'))
-        (((dqcPullPushData hZ).adj q).comp ((dqcPullPushData hZ).adj p'))
-        ((dqcPullPushData hZ).lam sq).hom =
-      ((dqcPullPushData hZ).rho sq).hom :=
+    conjugateEquiv ((adjQc p).comp (adjQc q')) ((adjQc q).comp (adjQc p')) (lamQc sq).hom =
+      (rhoQc sq).hom :=
   (dqcPullPushData hZ).conjugateEquiv_lam sq
 
 /-- **Lemma-Definition 7.13** (`def:upper_star_lower_star_bc`).  For a commutative square of
 quasi-compact quasi-separated algebraic spaces, the `^*`-`_*` base change morphism
 `θ_□ : Lq^* Rp_* ⟶ Rp'_* L(q')^*` on `D_qc` is given by either description, with the same result:
-(1) the left mate of `ρ_□` with respect to `L(q')^* ⊣ Rq'_*` and `Lq^* ⊣ Rq_*`
-(`PullPushData.thetaLeftMate`); (2) the right mate of `λ_□` with respect to `L(p')^* ⊣ Rp'_*` and
-`Lp^* ⊣ Rp_*` (`PullPushData.theta`). -/
+(1) the left mate of `ρ_□` with respect to `L(q')^* ⊣ Rq'_*` and `Lq^* ⊣ Rq_*`; (2) the right mate
+of `λ_□` with respect to `L(p')^* ⊣ Rp'_*` and `Lp^* ⊣ Rp_*` (`thetaQc`).
+
+Source statement: The \textbf{$^\ast$-$_\ast$ base change morphism} \begin{equation}
+\vartheta_\square\colon \mathbf{L}q^\ast\mathbf{R}p_\ast \to \mathbf{R}p^\prime_\ast
+\mathbf{L}(q^\prime)^\ast \end{equation} is defined by any of the following descriptions, giving
+rise to the same morphism: (1) The left mate of the pseudofunctoriality isomorphism
+\begin{displaymath} \rho_\square\colon \mathbf{R}p_\ast\mathbf{R}q^\prime_\ast
+\xrightarrow{\cong}\mathbf{R}q_\ast\mathbf{R}p^\prime_\ast \end{displaymath} with respect to the
+adjunctions $\mathbf{L}(q^\prime)^\ast\dashv\mathbf{R}q^\prime_\ast$ and
+$\mathbf{L}q^\ast\dashv\mathbf{R}q_\ast$. (2) The right mate of the pseudofunctoriality isomorphism
+\begin{displaymath} \lambda_\square\colon \mathbf{L}(p^\prime)^\ast\mathbf{L}q^\ast
+\xrightarrow{\cong}\mathbf{L}(q^\prime)^\ast\mathbf{L}p^\ast \end{displaymath} with respect to the
+adjunctions $\mathbf{L}(p^\prime)^\ast\dashv\mathbf{R}p^\prime_\ast$ and
+$\mathbf{L}p^\ast\dashv\mathbf{R}p_\ast$. -/
 @[paper GL26 "def:upper_star_lower_star_bc"]
 theorem thetaLeftMate_eq_theta_qc (sq : CommSq p' q' q p) :
-    (dqcPullPushData hZ).thetaLeftMate sq = (dqcPullPushData hZ).theta sq :=
+    (mateEquiv (adjQc q') (adjQc q)).symm (rhoQc sq).hom =
+      mateEquiv (adjQc p) (adjQc p') (lamQc sq).hom :=
   (dqcPullPushData hZ).thetaLeftMate_eq_theta sq
-
-/-- **Definition 7.14** (`def:lower_star_upper_cross_bc`).  For a commutative square of
-quasi-compact quasi-separated algebraic spaces, the `_*`-`^×` base change morphism
-`ξ_□ : Rq'_* (p')^× ⟶ p^× Rq_*` on `D_qc` is the right conjugate of `θ_□`, with respect to the
-composite adjunctions `Lq^* Rp_* ⊣ p^× Rq_*` and `Rp'_* L(q')^* ⊣ Rq'_* (p')^×`. -/
-@[paper GL26 "def:lower_star_upper_cross_bc"]
-def upperTimesXi (sq : CommSq p' q' q p) :
-    upperTimes p' ⋙ (dqcPullPushData hZ).push q' ⟶
-      (dqcPullPushData hZ).push q ⋙ upperTimes p :=
-  (dqcPullPushData hZ).xi sq (upperTimesAdj p)
-    (upperTimesAdj p')
 
 /-- **Lemma-Definition 7.15** (`def:upper_star_upper_cross_bc`).  For a commutative square of
 quasi-compact quasi-separated algebraic spaces with invertible `θ_□`, the `^*`-`^×` base change
 morphism `β_□ : L(q')^* p^× ⟶ (p')^× Lq^*` on `D_qc` is given by either description, with the
 same result: (1) the right mate of `θ_□⁻¹` with respect to `Rp_* ⊣ p^×` and `Rp'_* ⊣ (p')^×`
-(`PullPushData.beta`); (2) the left mate of `ξ_□⁻¹` with respect to `Lq^* ⊣ Rq_*` and
-`L(q')^* ⊣ Rq'_*` (`PullPushData.betaLeftMate`). -/
+(`betaQc`); (2) the left mate of `ξ_□⁻¹` with respect to `Lq^* ⊣ Rq_*` and
+`L(q')^* ⊣ Rq'_*`.
+
+Source statement: Assume $\vartheta_\square$ is an isomorphism (equivalently, $\xi_\square$ is an
+isomorphism). The \textbf{$^\ast$-$^\times$ base change morphism} \begin{equation}
+\beta_\square\colon \mathbf{L}(q^\prime)^\ast p^\times \to (p^\prime)^\times\mathbf{L}q^\ast
+\end{equation} is defined by any of the following equivalent descriptions, giving rise to the same
+morphism: (1) The right mate of \begin{displaymath} \vartheta_\square^{-1}\colon
+\mathbf{R}p^\prime_\ast \mathbf{L}(q^\prime)^\ast \to \mathbf{L}q^\ast\mathbf{R}p_\ast
+\end{displaymath} with respect to the adjunctions $\mathbf{R}p_\ast\dashv p^\times$ and
+$\mathbf{R}p_\ast^\prime\dashv(p^\prime)^\times$. (2) The left mate of \begin{displaymath}
+\xi_\square^{-1}\colon p^\times\mathbf{R}q_\ast \to \mathbf{R}q^\prime_\ast(p^\prime)^\times
+\end{displaymath} with respect to the adjunctions $\mathbf{L}q^\ast\dashv\mathbf{R}q_\ast$ and
+$\mathbf{L}(q^\prime)^\ast \dashv \mathbf{R}q^\prime_\ast$. -/
 @[paper GL26 "def:upper_star_upper_cross_bc"]
-theorem betaLeftMate_eq_beta_qc (sq : CommSq p' q' q p)
-    [IsIso ((dqcPullPushData hZ).theta sq)] :
-    (dqcPullPushData hZ).betaLeftMate sq (upperTimesAdj p)
-        (upperTimesAdj p') =
-      (dqcPullPushData hZ).beta sq (upperTimesAdj p)
-        (upperTimesAdj p') :=
-  (dqcPullPushData hZ).betaLeftMate_eq_beta sq _ _
+theorem betaLeftMate_eq_beta_qc (sq : CommSq p' q' q p) [IsIso (thetaQc sq)] :
+    ∃ _ : IsIso (xiQc sq), (mateEquiv (adjQc q) (adjQc q')).symm (inv (xiQc sq)) = betaQc sq := by
+  have h : IsIso ((dqcPullPushData hZ).theta sq) := ‹_›
+  exact ⟨(dqcPullPushData hZ).isIso_xi sq _ _, (dqcPullPushData hZ).betaLeftMate_eq_beta sq _ _⟩
 
 end Square
 
@@ -142,7 +178,7 @@ pasting of two commutative squares of quasi-compact quasi-separated algebraic sp
 `f'`, `f`), the `^*`-`_*` base change morphism of the outer rectangle is, under the
 pseudofunctoriality isomorphisms `L(h' ≫ h)^* ≅ L(h')^* Lh^*` and `L(g' ≫ g)^* ≅ L(g')^* Lg^*`,
 the composite `(θ_l Lg^*) ∘ (L(h')^* θ_r)`.  This is also **Remark 7.18 (1)**
-(`rem:hor_pasting_bc1`), first claim: Lipman's (3.7.2)(iii) and Stacks 0E47, proved here by the
+(`rem:hor_pasting_bc1`), first claim: Lipman's (3.7.2)(iii) and Stacks 0E47; the proof is by the
 calculus of mates (Lemma 7.8).
 
 Source statement (Remark 7.18 (1)): \ref{lem:upper_star_lower_star_pastes_horizontally} is
@@ -154,44 +190,32 @@ proofs for each claim make an explicit use of theory of mates, materialized in t
 \Cref{lem:mates_double_cat_iso}. -/
 @[paper GL26 "lem:upper_star_lower_star_pastes_horizontally",
   paper GL26 "rem:hor_pasting_bc1" "(Lemma 7.17 (1): Lipman (3.7.2)(iii), Stacks 0E47)"]
-theorem theta_vert_comp_qc (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f) :
-    (dqcPullPushData hZ).theta (sl.vert_comp sr) =
-      whiskerLeft ((dqcPullPushData hZ).push f)
-          ((dqcPullPushData hZ).pullComp h' h).hom ≫
-        (Functor.associator _ _ _).inv ≫
-          whiskerRight ((dqcPullPushData hZ).theta sr)
-              ((dqcPullPushData hZ).pull h') ≫
-            (Functor.associator _ _ _).hom ≫
-              whiskerLeft ((dqcPullPushData hZ).pull g)
-                  ((dqcPullPushData hZ).theta sl) ≫
-                (Functor.associator _ _ _).inv ≫
-                  whiskerRight ((dqcPullPushData hZ).pullComp g' g).inv
-                    ((dqcPullPushData hZ).push f'') :=
+theorem theta_vert_comp_qc (sl : CommSq f'' g' h' f')
+    (sr : CommSq f' g h f) :
+    thetaQc (sl.vert_comp sr) =
+      whiskerLeft (pushSp f) (pullCompQc h' h).hom ≫ (Functor.associator _ _ _).inv ≫
+        whiskerRight (thetaQc sr) (pullQc h'.hom) ≫ (Functor.associator _ _ _).hom ≫
+          whiskerLeft (pullQc g.hom) (thetaQc sl) ≫ (Functor.associator _ _ _).inv ≫
+            whiskerRight (pullCompQc g' g).inv (pushSp f'') :=
   (dqcPullPushData hZ).theta_vert_comp sl sr
 
 /-- **Lemma 7.17 (2)** (`lem:lower_star_upper_cross_pastes_horizontally`).  For a horizontal
 pasting of two commutative squares of quasi-compact quasi-separated algebraic spaces, the
-`_*`-`^×` base change morphism of the outer rectangle is, under the pseudofunctoriality
-isomorphisms `R(g' ≫ g)_* ≅ Rg_* Rg'_*` and `R(h' ≫ h)_* ≅ Rh_* Rh'_*`, the composite
+`_*`-`^×` base change morphism of the outer rectangle is, under the pseudofunctoriality isomorphisms
+`R(g' ≫ g)_* ≅ Rg_* Rg'_*` and `R(h' ≫ h)_* ≅ Rh_* Rh'_*`, the composite
 `(ξ_r Rh'_*) ∘ (Rg_* ξ_l) : Rg_* Rg'_* (f'')^× ⟶ f^× Rh_* Rh'_*`.  This is also
-**Remark 7.18 (1)** (`rem:hor_pasting_bc1`), second claim: the compatibility claimed without
-proof at the end of the proof of Stacks 0E5F, proved here by the calculus of mates (Lemma 7.8);
-the source statement is quoted at `theta_vert_comp_qc`. -/
+**Remark 7.18 (1)** (`rem:hor_pasting_bc1`), second claim: the compatibility stated at the end of
+the proof of Stacks 0E5F; the proof is by the calculus of mates (Lemma 7.8); the source statement
+is quoted at `theta_vert_comp_qc`. -/
 @[paper GL26 "lem:lower_star_upper_cross_pastes_horizontally",
   paper GL26 "rem:hor_pasting_bc1" "(Lemma 7.17 (2): claimed in Stacks 0E5F)"]
-theorem upperTimesXi_vert_comp (sl : CommSq f'' g' h' f') (sr : CommSq f' g h f) :
-    upperTimesXi (sl.vert_comp sr) =
-      whiskerLeft (upperTimes f'') ((dqcPullPushData hZ).pushComp g' g).hom
-          ≫
-        (Functor.associator _ _ _).inv ≫
-          whiskerRight (upperTimesXi sl) ((dqcPullPushData hZ).push g)
-              ≫
-            (Functor.associator _ _ _).hom ≫
-              whiskerLeft ((dqcPullPushData hZ).push h')
-                  (upperTimesXi sr) ≫
-                (Functor.associator _ _ _).inv ≫
-                  whiskerRight ((dqcPullPushData hZ).pushComp h' h).inv
-                    (upperTimes f) :=
+theorem xiQc_vert_comp (sl : CommSq f'' g' h' f')
+    (sr : CommSq f' g h f) :
+    xiQc (sl.vert_comp sr) =
+      whiskerLeft (upperTimes f'') (pushCompQc g' g).hom ≫ (Functor.associator _ _ _).inv ≫
+        whiskerRight (xiQc sl) (pushSp g) ≫ (Functor.associator _ _ _).hom ≫
+          whiskerLeft (pushSp h') (xiQc sr) ≫ (Functor.associator _ _ _).inv ≫
+            whiskerRight (pushCompQc h' h).inv (upperTimes f) :=
   (dqcPullPushData hZ).xi_vert_comp sl sr _ _ _
 
 end Pasting
@@ -217,13 +241,12 @@ holds, see \cite[\href{https://stacks.math.columbia.edu/tag/0E46}{Tag 0E46}]{Sta
 \cite[(3.7.2) (ii)]{Lipman:2009}. -/
 @[paper GL26 "rem:hor_pasting_bc2"]
 theorem theta_horiz_comp_qc (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q₁ q₂ p₂) :
-    (dqcPullPushData hZ).theta (s.horiz_comp t) =
-      whiskerRight ((dqcPullPushData hZ).pushComp p₁ p₂).hom ((dqcPullPushData hZ).pull q₂) ≫
-        TwoSquare.hComp ((dqcPullPushData hZ).theta s) ((dqcPullPushData hZ).theta t) ≫
-          whiskerLeft ((dqcPullPushData hZ).pull q'₁)
-            ((dqcPullPushData hZ).pushComp p'₁ p'₂).inv :=
+    thetaQc (s.horiz_comp t) =
+      whiskerRight (pushCompQc p₁ p₂).hom (pullQc q₂.hom) ≫
+        TwoSquare.hComp (thetaQc s) (thetaQc t) ≫
+          whiskerLeft (pullQc q'₁.hom) (pushCompQc p'₁ p'₂).inv :=
   (dqcPullPushData hZ).theta_horiz_comp s t
 
 end PushPasting
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

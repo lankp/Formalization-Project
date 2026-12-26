@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.CompleteIntersection.HochschildLocalization
+import FourierMukai.CompleteIntersection.SheafExtGradedModule.Defs
 import FourierMukai.ForMathlib.Algebra.Module.EquivArrowCongr
 import FourierMukai.ForMathlib.AlgebraicGeometry.OpenImmersionSpec
 
@@ -41,11 +42,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 noncomputable section
 
 namespace FourierMukai.CompleteIntersection
-
-/-- The sheaf $\mathcal{E}xt^q(E, F)$ as a module on the scheme $X$.  It is an abbreviation, which
-fixes the type. -/
-abbrev sheafExtModule {X : Scheme.{u}} (E F : DerivedCategory X.Modules) (q : ℤ) : X.Modules :=
-  Stacks.SheafOfModules.derivedSheafExt X.sheaf E F q
 
 open ModuleCat.Algebra
 

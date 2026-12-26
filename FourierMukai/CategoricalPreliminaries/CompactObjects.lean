@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import Mathlib.CategoryTheory.Triangulated.Generators
 import FourierMukai.CategoricalPreliminaries.Triangulated
@@ -21,27 +22,27 @@ for an exact functor `F : T ⥤ S` between singly compactly generated
 triangulated categories whose right adjoint preserves small coproducts, `F` is an
 equivalence if and only if it restricts to an equivalence of compact objects.
 
-**Compactness** is the paper's additive notion, `RelativeWeakApprox.IsCompactAb`: the
+**Compactness** is GL26's additive notion, `FourierMukai.WeakApproximability.IsCompactAb`: the
 `AddCommGrpCat`-valued `Hom(X, -)` preserves `Type v₁`-small coproducts.  (The `Type`-valued
-`IsCompact` is satisfied by no object of a category with a zero object, so a lemma stated
-with it is vacuous; see `FourierMukai/CategoricalPreliminaries/CompactnessRefutation.lean`.
-`IsCompact` is kept only as the refuted notion.)
+`IsCompact` is satisfied by no object of a category with a zero object, so a lemma stated with it is
+vacuous; see `FourierMukai/CategoricalPreliminaries/CompactnessRefutation.lean`.  `IsCompact` is
+kept only as the refuted notion.)
 
-**Rendering of the hypothesis.**  `SinglyCompactlyGenerated C G` is: `G` is compact and
-`⟨G⟩‾ = C`, the latter by the universal property of generation under shifts, cones and
-small coproducts (`ObjectProperty.IsLocalizingGenerator`).  The paper's definition ("`G`
-compact and detects zero through its shifts") is equivalent to it by Stacks 09SN
-(`RelativeFM.Spaces.Stacks.singlyCompactlyGenerated_iff`), and
-`RelativeFM.Spaces.Stacks.isEquivalence_iff_compactRestriction_isEquivalence_of_isPaperGenerator`
-(`FourierMukai/CategoricalPreliminaries/Discharge.lean`) states the lemma with the paper's
-definition; every other hypothesis is the paper's.
+**Rendering of the hypothesis.** `SinglyCompactlyGenerated C G` is: `G` is compact and `⟨G⟩‾ = C`,
+the latter by the universal property of generation under shifts, cones and small coproducts
+(`ObjectProperty.IsLocalizingGenerator`).  GL26's definition ("`G` compact and detects zero through
+its shifts") is equivalent to it by Stacks 09SN
+(`FourierMukai.CategoricalPreliminaries.singlyCompactlyGenerated_iff`), and
+`FourierMukai.Equivalence.isEquivalence_iff_isEquivalenceOn_compactObjectProperty`
+(`FourierMukai/Equivalence/Generation.lean`) states the lemma with GL26's definition; every other
+hypothesis is GL26's.
 
 **Proof**: `F` preserves compacts by Neeman 1996 Thm 5.1
-(`Adjunction.isCompactAb_leftAdjoint_obj`, the additive adjunction computation); an
-equivalence restricts to compacts; conversely, if `F` restricts to an
+(`FourierMukai.WeakApproximability.isCompactAb_leftAdjoint_obj`, the additive adjunction
+computation); an equivalence restricts to compacts; conversely, if `F` restricts to an
 equivalence of compacts, this restriction has a right adjoint, so `G` preserves compacts
-([BDS16, Lemma 2.6 (a)], `Adjunction.exists_mapCompactObjects_iso_of_adjunction`) and
-`F ⊣ G` restricts to compacts (`Adjunction.mapCompactObjectsAdjunction`); the unit and counit are
+([BDS16, Lemma 2.6 (a)], `Adjunction.exists_restrictFunctor_iso_of_adjunction`) and
+`F ⊣ G` restricts to compacts (`Adjunction.restrict`); the unit and counit are
 trinatural (`Trinatural.ofNatTrans`), isomorphisms on compacts, and their iso-loci are localizing
 (`Trinatural.isoLocus_isClosedUnderColimitsOfShape`), hence everything.
 
@@ -60,7 +61,7 @@ coproducts it passes from index types in `Type w` to index types in the morphism
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory Limits Pretriangulated
 
@@ -226,16 +227,18 @@ lemma bijective_postcomp_shift {P : ObjectProperty C} [P.IsStableUnderShift ℤ]
   funext a
   simpa [φ] using (hs a).symm
 
-/-- If `P` localizing generates, a morphism is an isomorphism whenever
-postcomposition with it is bijective on maps out of every object of `P`. -/
-theorem isIso_of_localizingGenerator_postcomp_bijective
+/-- In a pretriangulated category, let `P` be stable under shifts and detect zero objects
+(`Hom(A, Y) = 0` for all `A ∈ P` implies `Y ≅ 0`).  Then a morphism `f` is an isomorphism as
+soon as postcomposition with `f` is bijective on maps out of every object of `P`: the cone of `f`
+receives only zero maps from `P`. -/
+theorem isIso_of_postcomp_bijective_of_detectsZero
     {P : ObjectProperty C} [P.IsStableUnderShift ℤ]
-    (hP : IsLocalizingGenerator.{w} P) {X Y : C} (f : X ⟶ Y)
+    (hP : ∀ Y : C, P.rightOrthogonal Y → IsZero Y) {X Y : C} (f : X ⟶ Y)
     (hf : ∀ (A : C), P A → Function.Bijective (fun (a : A ⟶ X) => a ≫ f)) :
     IsIso f := by
   obtain ⟨Z, g, h, hT⟩ := distinguished_cocone_triangle f
   apply (Triangle.isZero₃_iff_isIso₁ _ hT).1
-  apply hP.isZero_of_rightOrthogonal
+  apply hP
   intro A a hA
   change A ⟶ Z at a
   have hf₁ := bijective_postcomp_shift f hf A hA (1 : ℤ)
@@ -249,6 +252,15 @@ theorem isIso_of_localizingGenerator_postcomp_bijective
   have hz : f ≫ g = 0 := comp_distTriang_mor_zero₁₂ (Triangle.mk f g h) hT
   change (c ≫ f) ≫ g = 0
   rw [Category.assoc, hz, comp_zero]
+
+/-- If `P` localizing generates, a morphism is an isomorphism whenever
+postcomposition with it is bijective on maps out of every object of `P`. -/
+theorem isIso_of_localizingGenerator_postcomp_bijective
+    {P : ObjectProperty C} [P.IsStableUnderShift ℤ]
+    (hP : IsLocalizingGenerator.{w} P) {X Y : C} (f : X ⟶ Y)
+    (hf : ∀ (A : C), P A → Function.Bijective (fun (a : A ⟶ X) => a ≫ f)) :
+    IsIso f :=
+  isIso_of_postcomp_bijective_of_detectsZero (fun _ hY ↦ hP.isZero_of_rightOrthogonal hY) f hf
 
 end ObjectProperty
 
@@ -295,8 +307,8 @@ cones and `w`-small coproducts.  If the unit is an isomorphism on `P`, the
 counit is an isomorphism on `Q`, and the right adjoint preserves `w`-small
 coproducts, then the adjunction is an adjoint equivalence.
 
-The compactness step of the paper is deliberately separated from this theorem:
-here `P` and `Q` may be arbitrary localizing generating classes. -/
+The compactness step of [GL26] is deliberately separated from this theorem: here `P` and `Q` may be
+arbitrary localizing generating classes. -/
 theorem isEquivalence_of_unit_counit_on_localizingGenerators
     (hP : ObjectProperty.IsLocalizingGenerator.{w} P)
     (hQ : ObjectProperty.IsLocalizingGenerator.{w} Q)
@@ -326,6 +338,103 @@ theorem isEquivalence_of_unit_counit_on_localizingGenerators
 
 end Adjunction
 
+/-! ### Restriction of an adjunction to full subcategories -/
+
+section Restriction
+
+variable {C : Type u₁} {D : Type u₂} [Category.{v₁} C] [Category.{v₂} D]
+  {P : ObjectProperty C} {Q : ObjectProperty D}
+
+/-- The functor `P ⥤ Q` between full subcategories induced by a functor `F` that sends `P` into
+`Q`. -/
+def ObjectProperty.restrictFunctor (F : C ⥤ D) (hF : ∀ X, P X → Q (F.obj X)) :
+    P.FullSubcategory ⥤ Q.FullSubcategory :=
+  Q.lift (P.ι ⋙ F) fun X ↦ hF X.obj X.property
+
+/-- The restriction of `F` to full subcategories, seen in the ambient category, is `F`. -/
+def ObjectProperty.restrictFunctorCompι (F : C ⥤ D) (hF : ∀ X, P X → Q (F.obj X)) :
+    P.ι ⋙ F ≅ ObjectProperty.restrictFunctor F hF ⋙ Q.ι :=
+  Iso.refl _
+
+namespace Adjunction
+
+variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G)
+  (hF : ∀ X, P X → Q (F.obj X)) (hG : ∀ Y, Q Y → P (G.obj Y))
+
+/-- If `F` sends `P` into `Q` and `G` sends `Q` into `P`, the adjunction `F ⊣ G` restricts to the
+full subcategories. -/
+noncomputable def restrict :
+    ObjectProperty.restrictFunctor F hF ⊣ ObjectProperty.restrictFunctor G hG :=
+  adj.restrictFullyFaithful P.fullyFaithfulι Q.fullyFaithfulι
+    (ObjectProperty.restrictFunctorCompι F hF) (ObjectProperty.restrictFunctorCompι G hG)
+
+include hG in
+/-- If `F` restricts to an equivalence `P ⥤ Q` and `G` sends `Q` into `P`, the unit of `F ⊣ G` is an
+isomorphism at every object of `P`: up to isomorphism it is the unit of the restricted
+adjunction. -/
+theorem isIso_unit_app_of_restrict [(ObjectProperty.restrictFunctor F hF).IsEquivalence]
+    {X : C} (hX : P X) : IsIso (adj.unit.app X) := by
+  let X' : P.FullSubcategory := ⟨X, hX⟩
+  have h := Functor.map_isIso P.ι ((restrict adj hF hG).unit.app X')
+  have e : P.ι.map ((restrict adj hF hG).unit.app X') = _ :=
+    adj.map_restrictFullyFaithful_unit_app P.fullyFaithfulι Q.fullyFaithfulι
+      (ObjectProperty.restrictFunctorCompι F hF) (ObjectProperty.restrictFunctorCompι G hG) X'
+  rw [e] at h
+  exact (isIso_comp_right_iff _ _).1 h
+
+include hG in
+/-- If `F` restricts to an equivalence `P ⥤ Q` and `G` sends `Q` into `P`, the counit of `F ⊣ G` is
+an isomorphism at every object of `Q`: up to isomorphism it is the counit of the restricted
+adjunction. -/
+theorem isIso_counit_app_of_restrict [(ObjectProperty.restrictFunctor F hF).IsEquivalence]
+    {Y : D} (hY : Q Y) : IsIso (adj.counit.app Y) := by
+  have := (restrict adj hF hG).isEquivalence_right_of_isEquivalence_left
+  let Y' : Q.FullSubcategory := ⟨Y, hY⟩
+  have h := Functor.map_isIso Q.ι ((restrict adj hF hG).counit.app Y')
+  have e : Q.ι.map ((restrict adj hF hG).counit.app Y') = _ :=
+    adj.map_restrictFullyFaithful_counit_app P.fullyFaithfulι Q.fullyFaithfulι
+      (ObjectProperty.restrictFunctorCompι F hF) (ObjectProperty.restrictFunctorCompι G hG) Y'
+  rw [e, ← Category.assoc] at h
+  exact (isIso_comp_left_iff _ _).1 h
+
+variable [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
+  [∀ n : ℤ, (shiftFunctor C n).Additive] [Pretriangulated C]
+
+include adj in
+/-- **[BDS16, Lemma 2.6 (a)]**: let `F ⊣ G` be an adjunction with `C` triangulated, let `P` be a
+shift-stable class of objects of `C` that detects zero objects, and let `F` send `P` into `Q`.  If
+the restriction `P ⥤ Q` of `F` has a right adjoint `G₀`, then `G` sends `Q` into `P`, and its
+restriction is isomorphic to `G₀`.  For `Y` in `Q`, `Hom(A, G₀Y) ≅ Hom(FA, Y) ≅ Hom(A, GY)` for
+every `A` in `P`, so `G₀Y ≅ GY`.  In the source `P` and `Q` are the compact objects, and `C` is
+generated by its compact objects. -/
+@[paper BDS16 "2.6" "(a)"]
+theorem exists_restrictFunctor_iso_of_adjunction [P.IsStableUnderShift ℤ]
+    [P.IsClosedUnderIsomorphisms] (hP : ∀ Y : C, P.rightOrthogonal Y → IsZero Y)
+    {G₀ : Q.FullSubcategory ⥤ P.FullSubcategory}
+    (a : ObjectProperty.restrictFunctor F hF ⊣ G₀) :
+    ∃ hG : ∀ Y, Q Y → P (G.obj Y), Nonempty (ObjectProperty.restrictFunctor G hG ≅ G₀) := by
+  have hG : ∀ Y, Q Y → P (G.obj Y) := by
+    intro Y hY
+    let Y' : Q.FullSubcategory := ⟨Y, hY⟩
+    let φ : (G₀.obj Y').obj ⟶ G.obj Y := adj.homEquiv _ Y (a.counit.app Y').hom
+    have hφ : IsIso φ := by
+      apply ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero hP
+      intro A hA
+      let A' : P.FullSubcategory := ⟨A, hA⟩
+      let e : (A ⟶ (G₀.obj Y').obj) ≃ (A ⟶ G.obj Y) :=
+        (P.fullyFaithfulι.homEquiv (X := A') (Y := G₀.obj Y')).symm.trans <|
+          (a.homEquiv A' Y').symm.trans <|
+            (Q.fullyFaithfulι.homEquiv (Y := Y')).trans (adj.homEquiv A Y)
+      convert e.bijective using 1
+      funext f
+      exact (adj.homEquiv_naturality_left f (a.counit.app Y').hom).symm
+    exact P.prop_of_iso (asIso φ) (G₀.obj Y').property
+  exact ⟨hG, ⟨(restrict adj hF hG).rightAdjointUniq a⟩⟩
+
+end Adjunction
+
+end Restriction
+
 section TypeValuedCompactness
 
 variable {C : Type u₁} [Category.{v₁} C]
@@ -334,12 +443,13 @@ variable {C : Type u₁} [Category.{v₁} C]
 preserves coproducts indexed by types in universe `w`.
 
 A coproduct in `Type` is a disjoint union, so in any category with a zero object no object
-satisfies it (`RelativeFM.not_isCompact_of_hasZeroObject`,
+satisfies it (`FourierMukai.CategoricalPreliminaries.not_isCompact_of_hasZeroObject`,
 `FourierMukai/CategoricalPreliminaries/CompactnessRefutation.lean`). The definition is kept only for
-that refutation and for the comparison `RelativeWeakApprox.isCoproductCompact_iff_relativeFM`
+that refutation and for the comparison
+`FourierMukai.WeakApproximability.isCoproductCompact_iff_relativeFM`
 (`FourierMukai/WeakApproximability/GluedNormalization.lean`).  Compactness in [GL26] and [LP26] is
-the additive notion `RelativeWeakApprox.IsCompactAb` (`FourierMukai/WeakApproximability/Defs.lean`),
-used in Lemmas 2.4 and 2.5 below. -/
+the additive notion `FourierMukai.WeakApproximability.IsCompactAb`
+(`FourierMukai/WeakApproximability/Defs.lean`), used in Lemmas 2.4 and 2.5 below. -/
 def IsCompact (X : C) : Prop :=
   ∀ (J : Type w) (K : Discrete J ⥤ C),
     PreservesColimit K (coyoneda.obj (Opposite.op X))
@@ -348,47 +458,29 @@ end TypeValuedCompactness
 
 section CompactObjects
 
-open RelativeWeakApprox
+open FourierMukai.WeakApproximability
 
 variable {C D : Type u₁} [Category.{v₁} C] [Category.{v₁} D] [Preadditive C] [Preadditive D]
 
 /-- The object property of compact objects (GL26 §2.1, `T^c`): objects `X` whose additive
 Hom functor `Hom(X, -) : C ⥤ AddCommGrpCat` preserves `Type v₁`-small coproducts
-(`RelativeWeakApprox.IsCompactAb`), i.e. `⊕ᵢ Hom(X, Eᵢ) ≅ Hom(X, ∐ᵢ Eᵢ)`. -/
-def compactObjects : ObjectProperty C := fun X => IsCompactAb X
+(`FourierMukai.WeakApproximability.IsCompactAb`), i.e. `⊕ᵢ Hom(X, Eᵢ) ≅ Hom(X, ∐ᵢ Eᵢ)`. -/
+def compactObjects : ObjectProperty C := fun X => IsCompactAb.{v₁} X
 
 instance : (compactObjects (C := C)).IsClosedUnderIsomorphisms where
   of_iso e hX := isCompactAb_of_iso e hX
-
-namespace Adjunction
-
-/-- A left adjoint preserves compact objects when its right adjoint preserves small
-coproducts: Neeman, *The Grothendieck duality theorem via Bousfield's techniques and
-Brown representability* (1996), Theorem 5.1, compactness part, used for **Lemma 2.5**
-(`lem:equivalence_or_fully_faithful_via_compacts`).  With additive compactness this is the
-computation `Hom(FX, ∐ Y) ≅ Hom(X, G ∐ Y) ≅ Hom(X, ∐ GY) ≅ ⊕ Hom(X, GY) ≅ ⊕ Hom(FX, Y)`; it is
-`RelativeWeakApprox.isCompactAb_leftAdjoint_obj'`
-(`FourierMukai/WeakApproximability/CompactAb.lean`), which composes the additive adjunction
-isomorphism `preadditiveCompCoyonedaIso` with the coproduct preservation of `G` and of `Hom(X, -)`.
--/
-theorem isCompactAb_leftAdjoint_obj {F : C ⥤ D} {G : D ⥤ C} [F.Additive] (adj : F ⊣ G)
-    [∀ (J : Type v₁), PreservesColimitsOfShape (Discrete J) G]
-    {X : C} (hX : IsCompactAb X) : IsCompactAb (F.obj X) :=
-  isCompactAb_leftAdjoint_obj' adj hX (fun _ => inferInstance)
-
-end Adjunction
 
 instance [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive] :
     (compactObjects (C := C)).IsStableUnderShift ℤ where
   isStableUnderShiftBy n := ⟨fun X hX => isCompactAb_shift X n hX⟩
 
 lemma isCompactAb_obj_of_isEquivalence {X : C} (F : C ⥤ D) [F.IsEquivalence] [F.Additive]
-    (hX : IsCompactAb X) : IsCompactAb (F.obj X) :=
+    (hX : IsCompactAb.{v₁} X) : IsCompactAb.{v₁} (F.obj X) :=
   have : F.asEquivalence.functor.Additive := ‹F.Additive›
-  Adjunction.isCompactAb_leftAdjoint_obj F.asEquivalence.toAdjunction hX
+  (isCompactAb_functor_obj_iff F.asEquivalence X).2 hX
 
 lemma isCompactAb_obj_iff_of_isEquivalence (F : C ⥤ D) [F.IsEquivalence] [F.Additive]
-    (X : C) : IsCompactAb (F.obj X) ↔ IsCompactAb X := by
+    (X : C) : IsCompactAb.{v₁} (F.obj X) ↔ IsCompactAb.{v₁} X := by
   constructor
   · intro hX
     have : F.asEquivalence.functor.Additive := ‹F.Additive›
@@ -410,72 +502,15 @@ noncomputable def compactRestrictionEquivalence (F : C ⥤ D) [F.IsEquivalence] 
     (compactObjects (C := C)).FullSubcategory ≌ (compactObjects (C := D)).FullSubcategory :=
   F.asEquivalence.congrFullSubcategory (compactObjects_inverseImage_eq_of_isEquivalence F)
 
-/-- The functor between the full subcategories of compact objects induced by a functor `F` that
-preserves compact objects. -/
-def mapCompactObjects (F : C ⥤ D) (hF : ∀ X : C, IsCompactAb X → IsCompactAb (F.obj X)) :
-    (compactObjects (C := C)).FullSubcategory ⥤ (compactObjects (C := D)).FullSubcategory :=
-  (compactObjects (C := D)).lift ((compactObjects (C := C)).ι ⋙ F) fun X ↦ hF X.obj X.property
-
-/-- The restriction of `F` to compact objects, seen in the ambient category, is `F`. -/
-def mapCompactObjectsCompι (F : C ⥤ D) (hF : ∀ X : C, IsCompactAb X → IsCompactAb (F.obj X)) :
-    (compactObjects (C := C)).ι ⋙ F ≅ mapCompactObjects F hF ⋙ (compactObjects (C := D)).ι :=
-  Iso.refl _
-
 namespace Adjunction
-
-variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G)
 
 /-- The functor between the full subcategories of compact objects induced by an additive
 left adjoint whose right adjoint preserves small coproducts. -/
-def compactRestriction [F.Additive] [∀ (J : Type v₁), PreservesColimitsOfShape (Discrete J) G] :
+def compactRestriction {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G) [F.Additive]
+    [∀ (J : Type v₁), PreservesColimitsOfShape (Discrete J) G] :
     (compactObjects (C := C)).FullSubcategory ⥤ (compactObjects (C := D)).FullSubcategory :=
-  mapCompactObjects F fun _ hX ↦ isCompactAb_leftAdjoint_obj adj hX
-
-variable (hF : ∀ X : C, IsCompactAb X → IsCompactAb (F.obj X))
-  (hG : ∀ Y : D, IsCompactAb Y → IsCompactAb (G.obj Y))
-
-/-- If `F` and `G` preserve compact objects, the adjunction `F ⊣ G` restricts to compact
-objects. -/
-noncomputable def mapCompactObjectsAdjunction :
-    mapCompactObjects F hF ⊣ mapCompactObjects G hG :=
-  adj.restrictFullyFaithful (compactObjects (C := C)).fullyFaithfulι
-    (compactObjects (C := D)).fullyFaithfulι (mapCompactObjectsCompι F hF)
-    (mapCompactObjectsCompι G hG)
-
-include hG in
-/-- If `F` restricts to an equivalence of compact objects and `G` preserves compact objects, the
-unit of `F ⊣ G` is an isomorphism at every compact object: up to isomorphism it is the unit of the
-adjunction on compact objects. -/
-theorem isIso_unit_app_of_isCompactAb [(mapCompactObjects F hF).IsEquivalence]
-    {X : C} (hX : IsCompactAb X) : IsIso (adj.unit.app X) := by
-  let X' : (compactObjects (C := C)).FullSubcategory := ⟨X, hX⟩
-  have h := Functor.map_isIso (compactObjects (C := C)).ι
-    ((mapCompactObjectsAdjunction adj hF hG).unit.app X')
-  have e : (compactObjects (C := C)).ι.map
-      ((mapCompactObjectsAdjunction adj hF hG).unit.app X') = _ :=
-    adj.map_restrictFullyFaithful_unit_app (compactObjects (C := C)).fullyFaithfulι
-      (compactObjects (C := D)).fullyFaithfulι (mapCompactObjectsCompι F hF)
-      (mapCompactObjectsCompι G hG) X'
-  rw [e] at h
-  exact (isIso_comp_right_iff _ _).1 h
-
-include hG in
-/-- If `F` restricts to an equivalence of compact objects and `G` preserves compact objects, the
-counit of `F ⊣ G` is an isomorphism at every compact object: up to isomorphism it is the counit of
-the adjunction on compact objects. -/
-theorem isIso_counit_app_of_isCompactAb [(mapCompactObjects F hF).IsEquivalence]
-    {Y : D} (hY : IsCompactAb Y) : IsIso (adj.counit.app Y) := by
-  have := (mapCompactObjectsAdjunction adj hF hG).isEquivalence_right_of_isEquivalence_left
-  let Y' : (compactObjects (C := D)).FullSubcategory := ⟨Y, hY⟩
-  have h := Functor.map_isIso (compactObjects (C := D)).ι
-    ((mapCompactObjectsAdjunction adj hF hG).counit.app Y')
-  have e : (compactObjects (C := D)).ι.map
-      ((mapCompactObjectsAdjunction adj hF hG).counit.app Y') = _ :=
-    adj.map_restrictFullyFaithful_counit_app (compactObjects (C := C)).fullyFaithfulι
-      (compactObjects (C := D)).fullyFaithfulι (mapCompactObjectsCompι F hF)
-      (mapCompactObjectsCompι G hG) Y'
-  rw [e, ← Category.assoc] at h
-  exact (isIso_comp_left_iff _ _).1 h
+  have : G.Additive := adj.right_adjoint_additive
+  ObjectProperty.restrictFunctor F fun _ hX ↦ isCompactAb_leftAdjoint_obj adj hX
 
 end Adjunction
 
@@ -483,7 +518,7 @@ end CompactObjects
 
 section Lemma25
 
-open RelativeWeakApprox
+open FourierMukai.WeakApproximability
 
 variable {C D : Type u₁} [Category.{v₁} C] [Category.{v₁} D]
   [HasZeroObject C] [HasZeroObject D] [HasShift C ℤ] [HasShift D ℤ]
@@ -493,19 +528,18 @@ variable {C D : Type u₁} [Category.{v₁} C] [Category.{v₁} D]
 
 /-- "`C` is compactly generated by the single object `G`" (GL26 §2.1, the hypothesis of
 **Lemma 2.5**, `lem:equivalence_or_fully_faithful_via_compacts`): `G` is compact in the
-additive sense (`RelativeWeakApprox.IsCompactAb`) and `⟨G⟩‾ = C`, i.e. every
+additive sense (`FourierMukai.WeakApproximability.IsCompactAb`) and `⟨G⟩‾ = C`, i.e. every
 triangulated, isomorphism-closed property closed under small (`Type v₁`-indexed)
 coproducts and containing `G` holds everywhere.
 
-The paper's definition is "`G` is compact and `Hom(G⟦n⟧, E) = 0` for all `n` implies
-`E ≅ 0`".  By Stacks 09SN the two agree
-(`RelativeFM.Spaces.Stacks.singlyCompactlyGenerated_iff`), and
-`RelativeFM.Spaces.Stacks.isEquivalence_iff_compactRestriction_isEquivalence_of_isPaperGenerator`
-states Lemma 2.5 with the paper's definition. -/
+GL26's definition is "`G` is compact and `Hom(G⟦n⟧, E) = 0` for all `n` implies `E ≅ 0`".  By Stacks
+09SN the two agree (`FourierMukai.CategoricalPreliminaries.singlyCompactlyGenerated_iff`), and
+`FourierMukai.Equivalence.isEquivalence_iff_isEquivalenceOn_compactObjectProperty`
+states Lemma 2.5 with GL26's definition. -/
 def SinglyCompactlyGenerated (C : Type u₁) [Category.{v₁} C]
     [HasZeroObject C] [HasShift C ℤ] [Preadditive C]
     [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] (G : C) : Prop :=
-  IsCompactAb G ∧ ObjectProperty.IsLocalizingGenerator.{v₁} (ObjectProperty.singleton G)
+  IsCompactAb.{v₁} G ∧ ObjectProperty.IsLocalizingGenerator.{v₁} (ObjectProperty.singleton G)
 
 lemma compactObjects_isLocalizingGenerator {G : C} (hG : SinglyCompactlyGenerated C G) :
     ObjectProperty.IsLocalizingGenerator.{v₁} (compactObjects (C := C)) := by
@@ -519,40 +553,6 @@ namespace Adjunction
 
 variable {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G)
 
-include adj in
-omit [HasZeroObject D] [∀ (n : ℤ), (shiftFunctor D n).Additive] [Pretriangulated D]
-  [HasShift D ℤ] in
-/-- **[BDS16, Lemma 2.6 (a)]**: let `F ⊣ G` be an adjunction between triangulated categories, let
-`C` be generated by its compact objects, and let `F` preserve compact objects.  If the restriction
-of `F` to compact objects has a right adjoint `G₀`, then `G` preserves compact objects, and its
-restriction to them is isomorphic to `G₀`.  For `Y` compact,
-`Hom(A, G₀Y) ≅ Hom(FA, Y) ≅ Hom(A, GY)` for every compact `A`, so `G₀Y ≅ GY`. -/
-@[paper BDS16 "2.6" "(a)"]
-theorem exists_mapCompactObjects_iso_of_adjunction
-    (hP : ObjectProperty.IsLocalizingGenerator.{v₁} (compactObjects (C := C)))
-    (hF : ∀ X : C, IsCompactAb X → IsCompactAb (F.obj X))
-    {G₀ : (compactObjects (C := D)).FullSubcategory ⥤ (compactObjects (C := C)).FullSubcategory}
-    (a : mapCompactObjects F hF ⊣ G₀) :
-    ∃ hG : ∀ Y : D, IsCompactAb Y → IsCompactAb (G.obj Y),
-      Nonempty (mapCompactObjects G hG ≅ G₀) := by
-  have hG : ∀ Y : D, IsCompactAb Y → IsCompactAb (G.obj Y) := by
-    intro Y hY
-    let Y' : (compactObjects (C := D)).FullSubcategory := ⟨Y, hY⟩
-    let φ : (G₀.obj Y').obj ⟶ G.obj Y := adj.homEquiv _ Y (a.counit.app Y').hom
-    have hφ : IsIso φ := by
-      apply ObjectProperty.isIso_of_localizingGenerator_postcomp_bijective hP
-      intro A hA
-      let A' : (compactObjects (C := C)).FullSubcategory := ⟨A, hA⟩
-      let e : (A ⟶ (G₀.obj Y').obj) ≃ (A ⟶ G.obj Y) :=
-        (compactObjects.fullyFaithfulι.homEquiv (X := A') (Y := G₀.obj Y')).symm.trans <|
-          (a.homEquiv A' Y').symm.trans <|
-            (compactObjects.fullyFaithfulι.homEquiv (Y := Y')).trans (adj.homEquiv A Y)
-      convert e.bijective using 1
-      funext f
-      exact (adj.homEquiv_naturality_left f (a.counit.app Y').hom).symm
-    exact isCompactAb_of_iso (asIso φ) (G₀.obj Y').property
-  exact ⟨hG, ⟨(mapCompactObjectsAdjunction adj hF hG).rightAdjointUniq a⟩⟩
-
 /-- The converse implication in **Lemma 2.5**, using the localizing-envelope
 formulation of compact generation: `F` preserves compact objects because `G` preserves small
 coproducts (Neeman 1996, Theorem 5.1), and `G` preserves them by [BDS16, Lemma 2.6 (a)]. -/
@@ -562,37 +562,40 @@ theorem isEquivalence_of_compactRestriction [F.Additive]
     (hP : ObjectProperty.IsLocalizingGenerator.{v₁} (compactObjects (C := C)))
     (hQ : ObjectProperty.IsLocalizingGenerator.{v₁} (compactObjects (C := D)))
     [F.CommShift ℤ] [F.IsTriangulated] : F.IsEquivalence := by
-  have hF : ∀ X : C, IsCompactAb X → IsCompactAb (F.obj X) := fun _ hX ↦
+  have : G.Additive := adj.right_adjoint_additive
+  have hF : ∀ X : C, compactObjects X → compactObjects (F.obj X) := fun _ hX ↦
     isCompactAb_leftAdjoint_obj adj hX
-  have : (mapCompactObjects F hF).IsEquivalence := h
-  obtain ⟨hG, -⟩ := exists_mapCompactObjects_iso_of_adjunction adj hP hF
-    (CategoryTheory.Adjunction.ofIsLeftAdjoint _)
+  have : (ObjectProperty.restrictFunctor F hF).IsEquivalence := h
+  obtain ⟨hG, -⟩ := exists_restrictFunctor_iso_of_adjunction adj hF
+    (fun _ hY ↦ hP.isZero_of_rightOrthogonal hY) (CategoryTheory.Adjunction.ofIsLeftAdjoint _)
   exact isEquivalence_of_unit_counit_on_localizingGenerators adj hP hQ
-    (fun _ hX ↦ isIso_unit_app_of_isCompactAb adj hF hG hX)
-    fun _ hY ↦ isIso_counit_app_of_isCompactAb adj hF hG hY
+    (fun _ hX ↦ isIso_unit_app_of_restrict adj hF hG hX)
+    fun _ hY ↦ isIso_counit_app_of_restrict adj hF hG hY
 
 end Adjunction
 
-/-- **Lemma 2.5** (`lem:equivalence_or_fully_faithful_via_compacts`).  Let `F ⊣ G` be an
-adjunction between triangulated categories `C`, `D`, each compactly generated by a single
-object (`SinglyCompactlyGenerated`), with `F` exact and `G` preserving small coproducts.
-Then `F` is an equivalence if and only if its restriction `C^c ⥤ D^c` to compact objects
-is an equivalence.
+/-- **Lemma 2.5** (`lem:equivalence_or_fully_faithful_via_compacts`), for generation as a localizing
+subcategory and direct sums indexed by the Hom universe.  Let `F ⊣ G` be an adjunction between
+triangulated categories `C`, `D`, each compactly generated by a single object
+(`SinglyCompactlyGenerated`), with `F` exact and `G` preserving small coproducts.  Then `F` is an
+equivalence if and only if its restriction `C^c ⥤ D^c` to compact objects is an equivalence.
 
-Compactness is the paper's additive one (`RelativeWeakApprox.IsCompactAb`), with
-`Type v₁`-small coproducts.  "Compactly generated by `G`" is rendered as `G` compact and
-`⟨G⟩‾ = C` (`SinglyCompactlyGenerated`); the paper's zero-detection form is equivalent to
-it by Stacks 09SN (`RelativeFM.Spaces.Stacks.singlyCompactlyGenerated_iff`), and
-`RelativeFM.Spaces.Stacks.isEquivalence_iff_compactRestriction_isEquivalence_of_isPaperGenerator`
+Compactness is GL26's additive one (`FourierMukai.WeakApproximability.IsCompactAb`), with
+`Type v₁`-small coproducts.  "Compactly generated by `G`" is rendered as `G` compact and `⟨G⟩‾ = C`
+(`SinglyCompactlyGenerated`); GL26's zero-detection form is equivalent to it by Stacks 09SN
+(`FourierMukai.CategoricalPreliminaries.singlyCompactlyGenerated_iff`), and
+`FourierMukai.Equivalence.isEquivalence_iff_isEquivalenceOn_compactObjectProperty`
 states the lemma in that form.
-The paper's restriction to compacts lands in `D^c` by Neeman's Theorem 5.1
-(`Adjunction.isCompactAb_leftAdjoint_obj`), which is how `compactRestriction` is built.
+GL26's restriction to compacts lands in `D^c` by Neeman's Theorem 5.1
+(`FourierMukai.WeakApproximability.isCompactAb_leftAdjoint_obj`), which is how `compactRestriction`
+is built.
 
 Source statement: Suppose $F\colon \mathcal{T} \to \mathcal{S}$ is an exact functor between
 triangulated categories which are compactly generated by a single object. Assume $F$ has a right
 adjoint $G$ that preserves small coproducts. Then $F$ is an equivalence if, and only if, $F$
 restricts to an equivalence $\mathcal{T}^c \to \mathcal{S}^c$. -/
-@[paper GL26 "lem:equivalence_or_fully_faithful_via_compacts"]
+@[paper GL26 "lem:equivalence_or_fully_faithful_via_compacts"
+  "generation as a localizing subcategory"]
 theorem isEquivalence_iff_compactRestriction_isEquivalence {F : C ⥤ D} {G : D ⥤ C} (adj : F ⊣ G)
     (GT : C) (hT : SinglyCompactlyGenerated C GT)
     (GS : D) (hS : SinglyCompactlyGenerated D GS)
@@ -611,12 +614,12 @@ theorem isEquivalence_iff_compactRestriction_isEquivalence {F : C ⥤ D} {G : D 
 
 end Lemma25
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory CategoryTheory.Limits
-open RelativeWeakApprox
+open FourierMukai.WeakApproximability
 
 universe w v u
 
@@ -644,9 +647,8 @@ def FactorsFinitelyOfSize (H : C) : Prop :=
 compactness; injectivity of the comparison map is automatic (coproduct
 projections). -/
 theorem isCompactAb_of_factorsFinitelyOfSize (H : C) (h : FactorsFinitelyOfSize.{v} H) :
-    IsCompactAb H := by
-  constructor
-  intro J
+    IsCompactAb.{v} H := by
+  refine (isCompactAb_iff_preservesColimitsOfShape H).2 fun J ↦ ?_
   classical
   have : PreservesColimitsOfShape (Discrete J) (abCoyoneda H) := by
     have : ∀ (f : J → C), PreservesColimit (Discrete.functor f) (abCoyoneda H) :=
@@ -795,4 +797,4 @@ end Enlarge
 
 end
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

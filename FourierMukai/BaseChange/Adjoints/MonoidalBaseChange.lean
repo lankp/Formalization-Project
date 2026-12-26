@@ -1,19 +1,22 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.ComparisonMaps
-import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
-import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
+import FourierMukai.AlgebraicSpace.Functors
 import FourierMukai.BaseChange.Adjoints.MonoidalMate
-import FourierMukai.Mates.MonoidalPull
 import FourierMukai.BaseChange.Cube
+import FourierMukai.Mates.MonoidalPull
 import FourierMukai.Mates.Qcqs
+import
+    StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModuleAdjunction
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackTensorComp
-import FourierMukai.BaseChange.BaseChangeIsomorphisms
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
+import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
 
 /-!
 # The base change map `θ_□` is monoidal (Stacks 0H9A, cup products)
@@ -25,8 +28,9 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 `Rf_*A ⊗ Rf_*A' ⟶ Rf_*(A ⊗ A')` (Stacks 0B6C, 0H9A).  This is formal once the pseudofunctoriality
 of `L(-)^*` is monoidal (GL26 Lemma 2.13, `lem:spacey_Lipman_Hashimoto`, monoidal part):
 
-* `isMonoidal_moduleCompIso_hom`: the compositor `d_{f,g} : Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of Stacks
-  0D6D is a monoidal natural isomorphism, for the monoidal structures `pullMonoidal` (Stacks 07A4);
+* `isMonoidal_smallEtaleDerivedModulePullbackCompIso_hom`: the compositor
+  `d_{f,g} : Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of Stacks 0D6D is a monoidal natural isomorphism, for the
+  monoidal structures `pullMonoidal` (Stacks 07A4);
 * `isMonoidal_pullComp_hom`, `isMonoidal_pullComp_qc`: hence so are the composition isomorphisms of
   `pullPushData` on `D(𝒪)` (`pullComp_hom_eq`) and of `dqcPullPushData` on `D_qc`;
 * `isMonoidal_lam_qc`: hence so is `λ_□` of `dqcPullPushData`;
@@ -35,13 +39,13 @@ of `L(-)^*` is monoidal (GL26 Lemma 2.13, `lem:spacey_Lipman_Hashimoto`, monoida
   `Rf'_*` as right adjoints (`Adjunction.rightAdjointLaxMonoidal`, whose tensorator is the relative
   cup product, `pushPairing_eq_μ`).
 
-## Inputs
+## Implementation notes
 
 * `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp` (AxiomMath): Stacks 07A4 is
-  compatible with the compositors of 0D6D; AxiomMath's `smallEtaleDerivedPullbackTensorIso_comp`.
-* `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity` (for `pullMonoidal`),
-  `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq` (two spellings of 0D6D),
-  Stacks 08F4, 08F5, 08FA (for `D_qc`).
+compatible with the compositors of 0D6D; AxiomMath's `smallEtaleDerivedPullbackTensorIso_comp`. *
+`AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_associativity` (for `pullMonoidal`),
+`AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq` (two spellings of 0D6D), Stacks
+08F4, 08F5, 08FA (for `D_qc`).
 
 ## Non-vacuity
 
@@ -54,9 +58,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Functor CategoryTheory.MonoidalCategory
   AlgebraicGeometry AlgebraicGeometry.Space Functor.LaxMonoidal Functor.OplaxMonoidal
 
-namespace RelativeFM.Spaces.BaseChangeAdjoints
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces.Mates RelativeFM.Spaces.BaseChange
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.Mates
 
 universe u
 
@@ -70,15 +76,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **The composition isomorphism of derived pullback is monoidal** (GL26 Lemma 2.13,
 `lem:spacey_Lipman_Hashimoto`, monoidal part: `d_{f,g}` is a monoidal natural isomorphism): for
 `f : X ⟶ Y`, `g : Y ⟶ Z`, the compositor `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of Stacks 0D6D
-(`BaseChange.moduleCompIso`) is a monoidal natural transformation for the monoidal structures
-`pullMonoidal` (Stacks 07A4).  The compatibility with `δ` is
+(`smallEtaleDerivedModulePullbackCompIso`) is a monoidal natural transformation for the monoidal
+structures `pullMonoidal` (Stacks 07A4).  The compatibility with `δ` is
 `AlgebraicGeometry.Space.smallEtaleDerivedPullbackTensorIso_comp`; the one with the units follows
 (`isMonoidal_of_δ`). -/
-theorem isMonoidal_moduleCompIso_hom {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
+theorem isMonoidal_smallEtaleDerivedModulePullbackCompIso_hom
+    {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
     letI := monoidalD X; letI := monoidalD Y; letI := monoidalD Z
     letI := pullMonoidal f; letI := pullMonoidal g
     letI := pullMonoidal (f ≫ g)
-    NatTrans.IsMonoidal (moduleCompIso f g).hom := by
+    NatTrans.IsMonoidal (smallEtaleDerivedModulePullbackCompIso B S hS f g).hom := by
   let := monoidalD X; let := monoidalD Y; let := monoidalD Z
   let := pullMonoidal f; let := pullMonoidal g
   let := pullMonoidal (f ≫ g)
@@ -90,25 +97,26 @@ theorem isMonoidal_moduleCompIso_hom {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶
   exact h
 
 /-- The composition isomorphism `L(f ≫ g)^* ≅ Lg^* ⋙ Lf^*` of `pullPushData` (AxiomMath's canonical
-0D6D datum) is the inverse of the compositor `BaseChange.moduleCompIso` (the two spellings of 0D6D
-agree, `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`). -/
+0D6D datum) is the inverse of the compositor `smallEtaleDerivedModulePullbackCompIso` (the two
+spellings of 0D6D agree, `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`). -/
 theorem pullComp_hom_eq {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (BaseChange.pullComp B S hS f g).hom = (moduleCompIso f g).inv := by
-  rw [BaseChange.pullComp, Iso.symm_hom, canon_iso_eq_compIso,
-    ← Spaces.BaseChange.moduleCompIso_eq_smallEtaleDerivedPullbackCompIsoOfTwoIso]
+    (pullComp B S hS f g).hom = (smallEtaleDerivedModulePullbackCompIso B S hS f g).inv := by
+  rw [pullComp, Iso.symm_hom, canon_iso_eq_compIso,
+    ← smallEtaleDerivedModulePullbackCompIso_eq]
   simp
 
 /-- **GL26 Lemma 2.13, monoidal (`d_{f,g}`), on `D(𝒪)`**: the composition isomorphism
-`L(f ≫ g)^* ≅ Lg^* ⋙ Lf^*` of `pullPushData` is monoidal (`isMonoidal_moduleCompIso_hom`). -/
+`L(f ≫ g)^* ≅ Lg^* ⋙ Lf^*` of `pullPushData` is monoidal
+(`isMonoidal_smallEtaleDerivedModulePullbackCompIso_hom`). -/
 theorem isMonoidal_pullComp_hom {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) :
     letI := monoidalD X; letI := monoidalD Y; letI := monoidalD Z
     letI := pullMonoidal f; letI := pullMonoidal g
     letI := pullMonoidal (f ≫ g)
-    NatTrans.IsMonoidal (BaseChange.pullComp B S hS f g).hom := by
+    NatTrans.IsMonoidal (pullComp B S hS f g).hom := by
   let := monoidalD X; let := monoidalD Y; let := monoidalD Z
   let := pullMonoidal f; let := pullMonoidal g
   let := pullMonoidal (f ≫ g)
-  have := isMonoidal_moduleCompIso_hom f g
+  have := isMonoidal_smallEtaleDerivedModulePullbackCompIso_hom f g
   rw [pullComp_hom_eq]
   infer_instance
 
@@ -140,7 +148,7 @@ theorem isMonoidal_pullComp_qc {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z
   let := pullMonoidal f.hom; let := pullMonoidal g.hom
   let := pullMonoidal (f.hom ≫ g.hom)
   have := isMonoidal_pullComp_hom f.hom g.hom
-  have hD := NatTrans.IsMonoidal.app_tensor_comp_δ (BaseChange.pullComp B S hS f.hom g.hom).hom
+  have hD := NatTrans.IsMonoidal.app_tensor_comp_δ (pullComp B S hS f.hom g.hom).hom
     A.obj A'.obj
   apply ObjectProperty.hom_ext
   exact hD
@@ -223,4 +231,4 @@ theorem isMonoidal_theta_qc (sq : CommSq p' q' q p) :
     (L₁ := pullQc p.hom) (L₂ := pullQc p'.hom) ((dqcPullPushData hZ).adj p)
     ((dqcPullPushData hZ).adj p') ((dqcPullPushData hZ).lam sq).hom
 
-end RelativeFM.Spaces.BaseChangeAdjoints
+end FourierMukai.BaseChange

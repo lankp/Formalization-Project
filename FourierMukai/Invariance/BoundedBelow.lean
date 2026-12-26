@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Invariance.Intrinsic
 import FourierMukai.Equivalence.Induced
@@ -20,10 +21,10 @@ For a Noetherian algebraic space `X`:
 
 * `dminusCoh_of_iso`, `dminusCoh_shift`: `D^-_coh(X)` is closed under isomorphisms and shifts;
 * `homBoundedBelow_dminusCoh_iff`: `F ∈ D^-_coh(X)` is bounded below iff for every
-  `G ∈ D^-_coh(X)`, `Hom(G[t], F) = 0` for `t ≫ 0` (`Equivalences.homBoundedBelow`).  "⇒" is the
+  `G ∈ D^-_coh(X)`, `Hom(G[t], F) = 0` for `t ≫ 0` (`Invariance.homBoundedBelow`).  "⇒" is the
   orthogonality of the standard `t`-structure, `G` being bounded above.  "⇐": take for `G` a
   compact generator of `D_qc(X)` (perfect, hence in `D^-_coh`); GL26 Lemma 6.1
-  (`lem:boundedness_via_coaisle`, `Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero`) gives
+  (`lem:boundedness_via_coaisle`, `BaseChange.exists_isGE_iff_forall_shift_hom_eq_zero`) gives
   `F ∈ D^+`;
 * `dbCoh_iff_dminusCoh_and_isGE`: `D^b_coh(X)` is the class of bounded below objects of
   `D^-_coh(X)` (Stacks 08IK);
@@ -34,17 +35,17 @@ For a Noetherian algebraic space `X`:
 The general statement is Canonaco–Haesemeyer–Neeman–Stellari, Theorem B (the passage from `𝒯^-_c` to
 `𝒯^b_c`).  The direct argument above uses only GL26 Lemma 6.1, that is, Neeman's theorem that the
 standard `t`-structure of `D_qc(X)` is in the preferred equivalence class (GL26 Lemma A.9,
-`Supported.tStructureEquivalent_standardTStructure`). -/
+`PreferredEquivalence.pec_of_qcqs`). -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Equivalences
+namespace FourierMukai.Invariance
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.DescentAscent
-  RelativeFM.Spaces.Dbcoh RelativeFM.Spaces.Perfectness RelativeFM.Spaces.BoxGeneration
-  RelativeFM.Spaces.Supported
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.CategoricalPreliminaries FourierMukai.RelativelyQuasiPerfect
 
 universe u
 
@@ -84,8 +85,7 @@ theorem dminusCoh_shift {X : AlgebraicSpaces B S hS}
 
 section Noetherian
 
-variable
-  (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
+variable (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
 
 /-- **`D^b_coh(X)` is the class of bounded below objects of `D^-_coh(X)`**, for `X` Noetherian
 (Stacks 08IK). -/
@@ -94,14 +94,12 @@ theorem dbCoh_iff_dminusCoh_and_isGE (hX : IsNoetherianSpace hZ X) (E : D B S hS
   constructor
   · intro hE
     obtain ⟨⟨a, -, ha, -⟩, -⟩ := (Perfectness.dbqc_iff _).1 hE.1
-    exact ⟨Properness.dminusCoh_of_isPseudoCoherent hZ hX hE.1.2 hE.2, a, ha⟩
+    exact ⟨BaseChange.dminusCoh_of_isPseudoCoherent hZ hX hE.1.2 hE.2, a, ha⟩
   · rintro ⟨hE, a, ha⟩
     obtain ⟨b, hb⟩ := hE.1
     exact ⟨(Perfectness.dbqc_iff _).2
-      ⟨⟨a, b, ha, (DerivedCategory.isLE_iff _ b).2 hb⟩, Properness.dqc_of_dminusCoh hE⟩,
-      Properness.isPseudoCoherent_of_dminusCoh hZ hX hE⟩
-
-variable [(Dqc X).IsTriangulated]
+      ⟨⟨a, b, ha, (DerivedCategory.isLE_iff _ b).2 hb⟩, BaseChange.dqc_of_dminusCoh hE⟩,
+      BaseChange.isPseudoCoherent_of_dminusCoh hZ hX hE⟩
 
 /-- **Boundedness below is intrinsic in `D^-_coh(X)`**, for `X` Noetherian: `F ∈ D^-_coh(X)` is
 bounded below iff for every `G ∈ D^-_coh(X)`, `Hom(G[t], F) = 0` for `t ≫ 0`.  "⇐" is GL26
@@ -118,7 +116,7 @@ theorem homBoundedBelow_dminusCoh_iff (hX : IsNoetherianSpace hZ X)
       P).1 hP.1
     have hPd : DbCoh X P'.obj := Perfectness.perf_le_dbCoh hX.1 _ hPp
     obtain ⟨i, hi⟩ := h P' ((dbCoh_iff_dminusCoh_and_isGE hZ hX _).1 hPd).1
-    refine (Spaces.Dbcoh.exists_isGE_iff_forall_shift_hom_eq_zero hZ X hX.1 hX.2.1 P hP
+    refine (FourierMukai.BaseChange.exists_isGE_iff_forall_shift_hom_eq_zero hZ X hX.1 hX.2.1 P hP
         ((Dqc X).ι.obj F) F.property).2
       ⟨max 0 i, le_max_left _ _, fun t ht => ?_⟩
     exact (forall_shift_hom_eq_zero_iff_of_fullyFaithful (Dqc X).ι P' F t).1
@@ -142,9 +140,7 @@ end Noetherian
 
 section Equivalence
 
-variable
-  (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : AlgebraicSpaces B S hS}
-  [(Dqc Y₁).IsTriangulated] [(Dqc Y₂).IsTriangulated]
+variable (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : AlgebraicSpaces B S hS}
   (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.CommShift ℤ]
   [Φ.PreservesZeroMorphisms]
 
@@ -176,4 +172,4 @@ theorem isEquivalenceOn_dbCoh_of_dminusCoh (hY₁ : IsNoetherianSpace hZ Y₁)
 
 end Equivalence
 
-end RelativeFM.Spaces.Equivalences
+end FourierMukai.Invariance

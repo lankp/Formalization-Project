@@ -30,19 +30,20 @@ Example 5.8 of [GL26] (`ex:relative_perfect_and_quasi_do_not_coincide`): for a m
 
 ## Main definitions
 
-* `RelativeFM.Spaces.affineLine`, `RelativeFM.Spaces.affineLineHom`: the affine line `𝔸¹_k` over
-  a field, as an algebraic space, and its structure morphism to `Spec k`.
+* `FourierMukai.RelativelyQuasiPerfect.affineLine`,
+  `FourierMukai.RelativelyQuasiPerfect.affineLineHom`: the affine line `𝔸¹_k` over a field, as an
+  algebraic space, and its structure morphism to `Spec k`.
 
 ## Main results
 
-* `RelativeFM.Spaces.isRelativelyPerfect_structureObj_of_fieldSpace`: `𝒪_Y` is `f`-perfect for
-  every `f : Y ⟶ Spec k`.
-* `RelativeFM.Spaces.not_isQuasiPerfect_structureObj_of_not_finite`: `𝒪` is not
+* `FourierMukai.RelativelyQuasiPerfect.isRelativelyPerfect_structureObj_of_fieldSpace`: `𝒪_Y` is
+  `f`-perfect for every `f : Y ⟶ Spec k`.
+* `FourierMukai.RelativelyQuasiPerfect.not_isQuasiPerfect_structureObj_of_not_finite`: `𝒪` is not
   `g`-quasi-perfect for `g : Spec R' ⟶ Spec R` with `R` Noetherian and `R'` not finite over `R`.
-* `RelativeFM.Spaces.not_isProperHom_representedSpaceMap_of_not_finite`: such a `g` is not
-  proper.
-* `RelativeFM.Spaces.isRelativelyPerfect_and_not_isQuasiPerfect_affineLineHom`: Example 5.8 of
-  [GL26], for the affine line over a field.
+* `FourierMukai.RelativelyQuasiPerfect.not_isProperHom_representedSpaceMap_of_not_finite`: such a
+  `g` is not proper.
+* `FourierMukai.RelativelyQuasiPerfect.isRelativelyPerfect_and_not_isQuasiPerfect_affineLineHom`:
+  Example 5.8 of [GL26], for the affine line over a field.
 
 ## References
 
@@ -54,9 +55,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
   MonoidalCategory Polynomial
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.RelativelyQuasiPerfect
 
-open RelativeFM.Spaces.Statements
+open FourierMukai.RelativelyPerfect
+
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -70,7 +73,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 section FieldTarget
 
 variable {k : Type u} [Field k] (hk : B.Contains (Spec (.of k))) (σ : Spec (.of k) ⟶ S)
-  {Y : AlgebraicSpaces B S hS} (f : Y ⟶ Points.fieldSpace hS hk σ)
+  {Y : AlgebraicSpaces B S hS} (f : Y ⟶ AlgebraicSpace.fieldSpace hS hk σ)
 
 /-- Every morphism of algebraic spaces to the spectrum of a field is flat (AxiomMath's
 `AlgebraicGeometry.Space.isFlat_toFieldSpace`). -/
@@ -85,8 +88,8 @@ Source statement: "For example, any morphism to a field has structure sheaves be
 $f$-perfect." -/
 @[paper GL26 "ex:relative_perfect_and_quasi_do_not_coincide" "(1)"]
 theorem isRelativelyPerfect_structureObj_of_fieldSpace :
-    IsRelativelyPerfect f (Kernels.structureObj Y) :=
-  RelPerfect.isRelativelyPerfect_structureObj_of_isFlatHom f (isFlatHom_of_fieldSpace hk σ f)
+    RelativelyPerfect.IsRelativelyPerfect f (IntegralTransform.structureObj Y) :=
+  RelativelyPerfect.isRelativelyPerfect_structureObj_of_isFlatHom f (isFlatHom_of_fieldSpace hk σ f)
 
 end FieldTarget
 
@@ -117,17 +120,18 @@ theorem not_isQuasiPerfect_structureObj_of_not_finite
     [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)]
     (h : ¬ (representedAffineCommRingCatHom B S hS g₀).hom.Finite) :
     ¬ IsQuasiPerfect (representedSpaceMap B S hS g₀)
-      (Kernels.structureObj (Space.yonedaSpace B S hS U')) := by
+      (IntegralTransform.structureObj (Space.yonedaSpace B S hS U')) := by
   intro hq
   let g := representedSpaceMap B S hS g₀
   let R' := (ModuleCat.restrictScalars (representedAffineCommRingCatHom B S hS g₀).hom).obj
     (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U', ⊤)
       Γ((BigFppfOver.toScheme B S hS).obj U', ⊤))
   let N := (DerivedCategory.singleFunctor (ModuleCat _) 0).obj R'
-  have h₁ : Perf (Space.yonedaSpace B S hS U) ((push g).obj (Kernels.structureObj _)) := by
+  have h₁ : Perf (Space.yonedaSpace B S hS U)
+    ((push g).obj (IntegralTransform.structureObj _)) := by
     let := Mates.monoidalD (Space.yonedaSpace B S hS U')
-    exact RingedSite.IsPerfect.of_iso _ (hq.2 _ (QuasiPerfectRest.perf_structureObj _))
-      ((push g).mapIso (λ_ (Kernels.structureObj (Space.yonedaSpace B S hS U'))))
+    exact RingedSite.IsPerfect.of_iso _ (hq.2 _ (perf_structureObj _))
+      ((push g).mapIso (λ_ (IntegralTransform.structureObj (Space.yonedaSpace B S hS U'))))
   have h₂ := isPerfect_representedAffineDerivedSections_obj B S hS U _
     (RingedSite.IsPerfect.of_iso _ h₁ (pushforwardStructureDerivedIso B S hS g₀))
   have h₃ : StacksDraft.Perfect.IsPerfect N :=
@@ -170,13 +174,14 @@ abbrev affineLineObject : BigFppfOver B S hS :=
 instance : IsAffine ((BigFppfOver.toScheme B S hS).obj (affineLineObject (hS := hS) hk σ)) :=
   inferInstanceAs (IsAffine (Spec (.of k[X])))
 
-/-- The scheme underlying `Points.fieldObject` is affine. -/
-instance : IsAffine ((BigFppfOver.toScheme B S hS).obj (Points.fieldObject hS hk σ)) :=
+/-- The scheme underlying `AlgebraicSpace.fieldObject` is affine. -/
+instance : IsAffine ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.fieldObject hS hk σ)) :=
   inferInstanceAs (IsAffine (Spec (.of k)))
 
 /-- The structure morphism `𝔸¹_k ⟶ Spec k`, as a morphism of the big fppf site.
 An abbreviation: its underlying morphism of schemes is `affineLineToField` by definition. -/
-abbrev affineLineObjectHom : affineLineObject (hS := hS) hk σ ⟶ Points.fieldObject hS hk σ :=
+abbrev affineLineObjectHom : affineLineObject (hS := hS) hk σ ⟶ AlgebraicSpace.fieldObject hS hk
+    σ :=
   BigFppfOver.homMk B S hS hk σ affineLineToField rfl
 
 /-- The affine line `𝔸¹_k` over a field `k`, as an algebraic space.
@@ -186,12 +191,12 @@ abbrev affineLine : AlgebraicSpaces B S hS :=
 
 /-- The structure morphism `𝔸¹_k ⟶ Spec k`, as a morphism of algebraic spaces.
 An abbreviation: the statements on morphisms of representable spaces apply to it. -/
-abbrev affineLineHom : affineLine (hS := hS) hk σ ⟶ Points.fieldSpace hS hk σ :=
+abbrev affineLineHom : affineLine (hS := hS) hk σ ⟶ AlgebraicSpace.fieldSpace hS hk σ :=
   representedSpaceMap B S hS (affineLineObjectHom hk σ)
 
 /-- The ring of global functions of `Spec k`, in the site, is Noetherian. -/
 instance : IsNoetherianRing
-    Γ((BigFppfOver.toScheme B S hS).obj (Points.fieldObject hS hk σ), ⊤) :=
+    Γ((BigFppfOver.toScheme B S hS).obj (AlgebraicSpace.fieldObject hS hk σ), ⊤) :=
   isNoetherianRing_of_ringEquiv k (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv
 
 /-- `k[X]` is not finite over `k`, read on the rings of global functions of the site. -/
@@ -219,7 +224,8 @@ $f$-quasi-perfect." -/
 @[paper GL26 "ex:relative_perfect_and_quasi_do_not_coincide" "(2)"]
 theorem not_isProperHom_and_not_isQuasiPerfect_affineLineHom :
     ¬ IsProperHom (affineLineHom (hS := hS) hk σ) ∧
-      ¬ IsQuasiPerfect (affineLineHom hk σ) (Kernels.structureObj (affineLine (hS := hS) hk σ)) :=
+      ¬ IsQuasiPerfect (affineLineHom hk σ) (IntegralTransform.structureObj
+        (affineLine (hS := hS) hk σ)) :=
   ⟨not_isProperHom_affineLineHom hk σ, not_isQuasiPerfect_structureObj_of_not_finite _
     (not_finite_representedAffineCommRingCatHom_affineLineObjectHom hk σ)⟩
 
@@ -237,14 +243,14 @@ morphism of affine objects with Noetherian target
 (`not_isQuasiPerfect_structureObj_of_not_finite`). -/
 @[paper GL26 "ex:relative_perfect_and_quasi_do_not_coincide"]
 theorem isRelativelyPerfect_and_not_isQuasiPerfect_affineLineHom :
-    IsRelativelyPerfect (affineLineHom hk σ)
-        (Kernels.structureObj (affineLine (hS := hS) hk σ)) ∧
+    RelativelyPerfect.IsRelativelyPerfect (affineLineHom hk σ)
+        (IntegralTransform.structureObj (affineLine (hS := hS) hk σ)) ∧
       ¬ IsProperHom (affineLineHom (hS := hS) hk σ) ∧
       ¬ IsQuasiPerfect (affineLineHom hk σ)
-        (Kernels.structureObj (affineLine (hS := hS) hk σ)) :=
+        (IntegralTransform.structureObj (affineLine (hS := hS) hk σ)) :=
   ⟨isRelativelyPerfect_structureObj_of_fieldSpace hk σ _,
     not_isProperHom_and_not_isQuasiPerfect_affineLineHom hk σ⟩
 
 end AffineLine
 
-end RelativeFM.Spaces
+end FourierMukai.RelativelyQuasiPerfect

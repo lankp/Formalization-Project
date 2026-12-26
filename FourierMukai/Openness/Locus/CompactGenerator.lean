@@ -1,9 +1,11 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
-import FourierMukai.AlgebraicSpace.Supported.Discharge
+import FourierMukai.AlgebraicSpace.Defs
+import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.BoxProduct
 import FourierMukai.AlgebraicSpace.Conservative.QuasiAffine
 
@@ -23,9 +25,8 @@ only zero maps from the shifts of `Lf^*G`, then by `Lf^* ⊣ Rf_*` the object `R
 receives only zero maps from the shifts of `G`, so `Rf_*E ≅ 0`, and `E ≅ 0` by GL26 Lemma 3.2
 (`lem:quasi-affine_is_conservative`).
 
-Lemma 3.2 is `RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom`.
-AxiomMath inputs:
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+Lemma 3.2 is `FourierMukai.AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom`.  The proof
+uses `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
 `AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback`,
@@ -37,9 +38,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Locus
+namespace FourierMukai.Openness
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.BoxGeneration
+open FourierMukai.AlgebraicSpace FourierMukai.RelativelyQuasiPerfect
 
 universe u
 
@@ -55,7 +56,7 @@ compact generator of `D_qc(X)`, `Lf^*G` is a compact generator of `D_qc(Y)` (GL2
 theorem isCompactGeneratorQc_pull
     (hZ : B.Contains (⊤_ Scheme.{u}))
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsQuasiAffineHom f) (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hf : AlgebraicSpace.IsQuasiAffineHom f) (hYqc : IsQuasiCompactSpace B S hS Y.1)
     (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
@@ -71,7 +72,7 @@ theorem isCompactGeneratorQc_pull
     ((AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs G).1 hG.1)
   refine ⟨hq, (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hYqc hYqs ⟨_, hq⟩).2 hp, fun
     E hE horth => ?_⟩
-  refine RelativeFM.Spaces.Conservative.isZero_of_isZero_push_of_isQuasiAffineHom hZ f hf
+  refine FourierMukai.AlgebraicSpace.isZero_of_isZero_push_of_isQuasiAffineHom hZ f hf
     hYqc hYqs hXqs E hE (hG.2 _
     (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS f
       ((AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ X.2 hXqs
@@ -82,4 +83,4 @@ theorem isCompactGeneratorQc_pull
   have := (homEquivPushShift f (qcObj G) E n).subsingleton
   exact Subsingleton.elim _ _
 
-end RelativeFM.Spaces.Locus
+end FourierMukai.Openness

@@ -5,7 +5,7 @@ Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.Gluing
 import FourierMukai.WeakApproximability.GluedTStructure
-import FourierMukai.WeakApproximability.SumUniversePreferred
+import FourierMukai.WeakApproximability.PreferredClassTransport
 import FourierMukai.WeakApproximability.TStructureExt
 
 /-!
@@ -22,21 +22,22 @@ approximation data [Burke/Neeman/Pauwels:2023, Lemma 3.7].
 
 ## Main results
 
-* `RelativeFM.Spaces.LP26.tStructureEquivalent_of_inPreferredClass`,
-  `RelativeFM.Spaces.LP26.inPreferredClass_of_paperData_univ`: the preferred class is the
-  equivalence class of the `t`-structure of any weak approximation data.
-* `RelativeFM.Spaces.LP26.exists_paperData_of_inPreferredClass`: every `t`-structure of the
-  preferred class is part of weak approximation data.
-* `RelativeFM.Spaces.LP26.tStructureEquivalent_gluedTStructure`: gluing respects equivalence.
-* `RelativeFM.Spaces.LP26.inPreferredClass_gluedTStructure`: the glued `t`-structure of two
-  preferred ones is preferred.
+* `FourierMukai.WeakApproximability.tStructureEquivalent_of_inPreferredClass`,
+  `FourierMukai.WeakApproximability.inPreferredClass_of_weakApproximationData_univ`: the preferred
+  class is the equivalence class of the `t`-structure of any weak approximation data.
+* `FourierMukai.WeakApproximability.exists_weakApproximationData_of_inPreferredClass`: every
+  `t`-structure of the preferred class is part of weak approximation data.
+* `FourierMukai.WeakApproximability.tStructureEquivalent_gluedTStructure`: gluing respects
+  equivalence.
+* `FourierMukai.WeakApproximability.inPreferredClass_gluedTStructure`: the glued `t`-structure of
+  two preferred ones is preferred.
 
 ## Implementation notes
 
 Direct sums are indexed by a universe `w` independent of the Hom universes, the form for
 AxiomMath's `D(𝒪_X)`.  The statements are first proved for categories with morphisms in `Type w`
 and carried over by triangulated models
-(`SumUniverse.exists_triangulatedEquivalence_of_locallySmall`).
+(`exists_triangulatedEquivalence_of_locallySmall`).
 
 ## References
 
@@ -48,10 +49,9 @@ and carried over by triangulated models
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-open RelativeWeakApprox RelativeWeakApprox.PaperM2 RelativeWeakApprox.CompactTStructureW6
-  RelativeFM.Spaces.AppendixA RelativeWeakApprox.PaperHypothesesW6
+open FourierMukai.PreferredEquivalence
 
-namespace RelativeFM.Spaces.LP26
+namespace FourierMukai.WeakApproximability
 
 universe w v v' u u' uZ uD uU vZ vD vU
 
@@ -64,7 +64,7 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShi
 
 /-- Neeman's equivalence of `t`-structures (Definition 2.9), in every degree: there is `N ≥ 0`
 with `t₁^{≤ k} ⊆ t₂^{≤ k + N}` and `t₂^{≤ k} ⊆ t₁^{≤ k + N}` for all `k`. -/
-theorem GluedPreferred.exists_le_le_of_tStructureEquivalent {t₁ t₂ : TStructure C}
+theorem exists_le_le_of_tStructureEquivalent {t₁ t₂ : TStructure C}
     (h : TStructureEquivalent t₁ t₂) :
     ∃ N : ℤ, 0 ≤ N ∧ ∀ k : ℤ, t₁.le k ≤ t₂.le (k + N) ∧ t₂.le k ≤ t₁.le (k + N) := by
   obtain ⟨n, hn, h₁, h₂⟩ := h
@@ -76,8 +76,8 @@ theorem GluedPreferred.exists_le_le_of_tStructureEquivalent {t₁ t₂ : TStruct
 
 /-- The preferred class is closed under Neeman's equivalence. -/
 theorem inPreferredClass_of_tStructureEquivalent {t t' : TStructure C}
-    (h : SumUniverse.InPreferredClass.{w} t) (h' : TStructureEquivalent t' t) :
-    SumUniverse.InPreferredClass.{w} t' := by
+    (h : InPreferredClass.{w} t) (h' : TStructureEquivalent t' t) :
+    InPreferredClass.{w} t' := by
   obtain ⟨G, tG, hGc, hGg, htG, heq⟩ := h
   exact ⟨G, tG, hGc, hGg, htG, tStructureEquivalent_trans h' heq⟩
 
@@ -89,21 +89,21 @@ variable {D : Type u'} [Category.{v'} D] [Preadditive D] [HasZeroObject D]
 /-- A `t`-structure whose transport along a triangulated equivalence is in the preferred class is
 in the preferred class. -/
 theorem inPreferredClass_of_transport {t : TStructure C}
-    (h : SumUniverse.InPreferredClass.{w} (SumUniverse.transportTStructure e t)) :
-    SumUniverse.InPreferredClass.{w} t := by
-  have heq : SumUniverse.transportTStructure e.symm (SumUniverse.transportTStructure e t) = t := by
-    apply RelativeWeakApprox.TStructure.ext_le_zero
+    (h : InPreferredClass.{w} (transportTStructure e t)) :
+    InPreferredClass.{w} t := by
+  have heq : transportTStructure e.symm (transportTStructure e t) = t := by
+    apply FourierMukai.WeakApproximability.TStructure.ext_le_zero
     funext Y
     exact propext ⟨fun h => (t.le 0).prop_of_iso (e.unitIso.app Y).symm h,
       fun h => (t.le 0).prop_of_iso (e.unitIso.app Y) h⟩
-  exact heq ▸ SumUniverse.inPreferredClass_transport_symm e h
+  exact heq ▸ inPreferredClass_transport_symm e h
 
 omit [e.inverse.IsTriangulated] in
 /-- `t`-structures whose transports along a triangulated equivalence are equivalent are
 equivalent. -/
 theorem tStructureEquivalent_of_transport {t₁ t₂ : TStructure C}
-    (h : TStructureEquivalent (SumUniverse.transportTStructure e t₁)
-      (SumUniverse.transportTStructure e t₂)) : TStructureEquivalent t₁ t₂ := by
+    (h : TStructureEquivalent (transportTStructure e t₁)
+      (transportTStructure e t₂)) : TStructureEquivalent t₁ t₂ := by
   obtain ⟨n, hn, hle, hge⟩ := h
   exact ⟨n, hn,
     fun X hX => (t₂.le 0).prop_of_iso (e.unitIso.app X).symm
@@ -120,19 +120,24 @@ section Preferred
 /-- **The preferred class consists of the `t`-structures equivalent to that of any weak
 approximation data** (Neeman, Facts 1.26(i), Proposition 3.6 and Remark 2.11), for direct sums
 indexed by the Hom universe.  Two compactly generated `t`-structures are equivalent by Stacks 09SR
-(`Stacks.isClassicalGeneratorOnCompacts_of_isPaperGenerator`, from AxiomMath/Stacks). -/
-theorem tStructureEquivalent_of_inPreferredClass_of_paperData {C : Type u} [Category.{v} C]
+(`CategoricalPreliminaries.isClassicalGeneratorOnCompacts_of_isZeroDetecting`, from
+AxiomMath/Stacks). -/
+theorem tStructureEquivalent_of_inPreferredClass_of_weakApproximationData {C : Type u}
+    [Category.{v} C]
     [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
     [Pretriangulated C] [CategoryTheory.IsTriangulated C] [HasCoproducts.{v} C]
-    (W : PaperM2.PaperWeakApproximationData C) {t : TStructure C} (ht : InPreferredClass t) :
+    (W : WeakApproximationData.{v} C) {t : TStructure C}
+    (ht : InPreferredClass.{v} t) :
     TStructureEquivalent t W.t := by
   obtain ⟨G, tG, hGc, hGg, htG, heq⟩ := ht
   have h₁ := tStructureEquivalent_compactlyGenerated W _
     (compactTStructure_le_zero W.G W.G_compact)
   have h₂ := tStructureEquivalent_of_isClassicalGeneratorOnCompacts _ _ W.G G
     (compactTStructure_le_zero W.G W.G_compact) htG
-    (Stacks.isClassicalGeneratorOnCompacts_of_isPaperGenerator W.G_compact W.G_paperGenerates)
-    (Stacks.isClassicalGeneratorOnCompacts_of_isPaperGenerator hGc hGg) W.G_compact hGc
+    (CategoricalPreliminaries.isClassicalGeneratorOnCompacts_of_isZeroDetecting W.G_compact
+      W.G_isZeroDetecting)
+    (CategoricalPreliminaries.isClassicalGeneratorOnCompacts_of_isZeroDetecting hGc hGg) W.G_compact
+      hGc
   exact tStructureEquivalent_trans heq
     (tStructureEquivalent_symm (tStructureEquivalent_trans h₁ h₂))
 
@@ -144,41 +149,40 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C] [HasShi
 approximation data** (Neeman, Facts 1.26(i), Proposition 3.6 and Remark 2.11), for a coproduct
 universe `w` independent of the Hom universe. -/
 theorem tStructureEquivalent_of_inPreferredClass
-    (W : SumUniverse.PaperWeakApproximationData.{w} C) {t : TStructure C}
-    (ht : SumUniverse.InPreferredClass.{w} t) : TStructureEquivalent t W.t := by
+    (W : WeakApproximationData.{w} C) {t : TStructure C}
+    (ht : InPreferredClass.{w} t) : TStructureEquivalent t W.t := by
   obtain ⟨D', _, _, _, _, _, _, eD, _, _, _, _, _, _, hD'⟩ :=
-    SumUniverse.exists_triangulatedEquivalence_of_locallySmall.{w} C
+    exists_triangulatedEquivalence_of_locallySmall.{w} C
   have := hD' inferInstance
-  have : HasCoproducts.{w} D' := SumUniverse.hasCoproducts_of_equivalence eD
+  have : HasCoproducts.{w} D' := hasCoproducts_of_equivalence eD
   exact tStructureEquivalent_of_transport eD
-    (tStructureEquivalent_of_inPreferredClass_of_paperData
-      (SumUniverse.paperDataEquiv (W.transport eD))
-      ((SumUniverse.inPreferredClass_iff _).1 (SumUniverse.inPreferredClass_transport eD ht)))
+    (tStructureEquivalent_of_inPreferredClass_of_weakApproximationData
+      (W.transport eD) (inPreferredClass_transport eD ht))
 
 /-- **The `t`-structure of weak approximation data is in the preferred class** (Neeman,
 Facts 1.26(i); [Burke/Neeman/Pauwels:2023, Lemma 3.7]), for a coproduct universe `w`. -/
-theorem inPreferredClass_of_paperData_univ (W : SumUniverse.PaperWeakApproximationData.{w} C) :
-    SumUniverse.InPreferredClass.{w} W.t := by
+theorem inPreferredClass_of_weakApproximationData_univ (W : WeakApproximationData.{w} C) :
+    InPreferredClass.{w} W.t := by
   obtain ⟨D', _, _, _, _, _, _, eD, _, _, _, _, _, _, hD'⟩ :=
-    SumUniverse.exists_triangulatedEquivalence_of_locallySmall.{w} C
+    exists_triangulatedEquivalence_of_locallySmall.{w} C
   have := hD' inferInstance
-  have : HasCoproducts.{w} D' := SumUniverse.hasCoproducts_of_equivalence eD
-  exact inPreferredClass_of_transport eD ((SumUniverse.inPreferredClass_iff _).2
-    (inPreferredClass_of_paperData (SumUniverse.paperDataEquiv (W.transport eD))))
+  have : HasCoproducts.{w} D' := hasCoproducts_of_equivalence eD
+  exact inPreferredClass_of_transport eD (inPreferredClass_of_weakApproximationData
+    (W.transport eD))
 
 /-- **Every `t`-structure of the preferred class of a weakly approximable category is part of weak
 approximation data** [Burke/Neeman/Pauwels:2023, Lemma 3.7]. -/
-theorem exists_paperData_of_inPreferredClass (h : SumUniverse.SatisfiesPaperWA.{w} C)
-    {t : TStructure C} (ht : SumUniverse.InPreferredClass.{w} t) :
-    ∃ W : SumUniverse.PaperWeakApproximationData.{w} C, W.t = t := by
+theorem exists_weakApproximationData_of_inPreferredClass (h : IsWeaklyApproximable.{w} C)
+    {t : TStructure C} (ht : InPreferredClass.{w} t) :
+    ∃ W : WeakApproximationData.{w} C, W.t = t := by
   obtain ⟨W⟩ := h
   obtain ⟨D', _, _, _, _, _, _, eD, _, _, _, _, _, _, hD'⟩ :=
-    SumUniverse.exists_triangulatedEquivalence_of_locallySmall.{w} C
+    exists_triangulatedEquivalence_of_locallySmall.{w} C
   have := hD' inferInstance
-  have : HasCoproducts.{w} D' := SumUniverse.hasCoproducts_of_equivalence eD
-  let W' := (SumUniverse.paperDataEquiv (W.transport eD)).rebaseTStructure
-    (SumUniverse.transportTStructure eD t) (tStructureEquivalent_symm
-      (SumUniverse.tStructureEquivalent_transport eD
+  have : HasCoproducts.{w} D' := hasCoproducts_of_equivalence eD
+  let W' := (W.transport eD).rebaseTStructure
+    (transportTStructure eD t) (tStructureEquivalent_symm
+      (tStructureEquivalent_transport eD
         (tStructureEquivalent_of_inPreferredClass W ht)))
   -- back along `eD⁻¹`
   let : eD.symm.functor.CommShift ℤ := inferInstanceAs (eD.inverse.CommShift ℤ)
@@ -186,8 +190,8 @@ theorem exists_paperData_of_inPreferredClass (h : SumUniverse.SatisfiesPaperWA.{
   have : eD.inverse.Additive := eD.toAdjunction.right_adjoint_additive
   have : eD.symm.functor.Additive := inferInstanceAs eD.inverse.Additive
   have : eD.symm.functor.IsTriangulated := inferInstanceAs eD.inverse.IsTriangulated
-  refine ⟨(SumUniverse.paperDataEquiv.symm W').transport eD.symm, ?_⟩
-  apply RelativeWeakApprox.TStructure.ext_le_zero
+  refine ⟨W'.transport eD.symm, ?_⟩
+  apply FourierMukai.WeakApproximability.TStructure.ext_le_zero
   funext Y
   exact propext ⟨fun h => (t.le 0).prop_of_iso (eD.unitIso.app Y).symm h,
     fun h => (t.le 0).prop_of_iso (eD.unitIso.app Y) h⟩
@@ -240,22 +244,23 @@ theorem inPreferredClass_gluedTStructure_of_hom {DZ : Type uZ} {D : Type uD} {DU
     [CategoryTheory.IsTriangulated DZ] [CategoryTheory.IsTriangulated D]
     [CategoryTheory.IsTriangulated DU]
     [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] [HasCoproducts.{v} DU]
-    (R : Recollement DZ D DU) (hZ : PaperM2.SatisfiesPaperWA DZ) (hU : PaperM2.SatisfiesPaperWA DU)
-    (G' : D) (hG'c : IsCompactAb G') (hG'g : IsPaperGenerator G')
+    (R : Recollement DZ D DU) (hZ : IsWeaklyApproximable.{v} DZ)
+    (hU : IsWeaklyApproximable.{v} DU)
+    (G' : D) (hG'c : IsCompactAb.{v} G') (hG'g : IsZeroDetecting G')
     (hG' : ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : G' ⟶ G'⟦n⟧, f = 0)
-    {tZ : TStructure DZ} {tU : TStructure DU} (htZ : InPreferredClass tZ)
-    (htU : InPreferredClass tU) : InPreferredClass (R.gluedTStructure tZ tU) := by
+    {tZ : TStructure DZ} {tU : TStructure DU} (htZ : InPreferredClass.{v} tZ)
+    (htU : InPreferredClass.{v} tU) : InPreferredClass.{v} (R.gluedTStructure tZ tU) := by
   have ⟨WU⟩ := hU
-  obtain ⟨S, rfl, -, -⟩ := Stacks.exists_gluingSetup R hZ hU G' hG'c hG'g hG'
-    WU.G WU.G_compact WU.G_paperGenerates
-  obtain ⟨W, hW, -, -⟩ := exists_paperWeakApproximationData_of_setup S
+  obtain ⟨S, rfl, -, -⟩ := exists_gluingSetup R hZ hU G' hG'c hG'g hG'
+    WU.G WU.G_compact WU.G_isZeroDetecting
+  obtain ⟨W, hW, -, -⟩ := exists_weakApproximationData_of_setup S
   have hD : S.tD = S.R.gluedTStructure S.tZ S.tU :=
-    RelativeWeakApprox.TStructure.ext_le_zero S.tD_glued
-  obtain ⟨G, tG, hGc, hGg, htG, h⟩ := inPreferredClass_of_paperData W
+    FourierMukai.WeakApproximability.TStructure.ext_le_zero S.tD_glued
+  obtain ⟨G, tG, hGc, hGg, htG, h⟩ := inPreferredClass_of_weakApproximationData W
   exact ⟨G, tG, hGc, hGg, htG, tStructureEquivalent_trans
     (tStructureEquivalent_gluedTStructure S.R
-      (tStructureEquivalent_of_inPreferredClass_of_paperData S.dataZ htZ)
-      (tStructureEquivalent_of_inPreferredClass_of_paperData S.dataU htU))
+      (tStructureEquivalent_of_inPreferredClass_of_weakApproximationData S.dataZ htZ)
+      (tStructureEquivalent_of_inPreferredClass_of_weakApproximationData S.dataU htU))
     (hD ▸ hW ▸ h)⟩
 
 variable [LocallySmall.{w} DZ] [LocallySmall.{w} D] [LocallySmall.{w} DU]
@@ -268,47 +273,45 @@ with small direct sums, with `D_Z` and `D_U` weakly approximable, and `G'` a com
 classes of `D_Z` and `D_U`, their gluing is in that of `D`.  Direct sums are indexed by a universe
 `w` independent of the Hom universes. -/
 theorem inPreferredClass_gluedTStructure (R : Recollement DZ D DU)
-    (hZ : SumUniverse.SatisfiesPaperWA.{w} DZ) (hU : SumUniverse.SatisfiesPaperWA.{w} DU)
-    (G' : D) (hG'c : SumUniverse.IsCompactAb.{w} G') (hG'g : IsPaperGenerator G')
+    (hZ : IsWeaklyApproximable.{w} DZ) (hU : IsWeaklyApproximable.{w} DU)
+    (G' : D) (hG'c : IsCompactAb.{w} G') (hG'g : IsZeroDetecting G')
     (hG' : ∃ N : ℤ, ∀ n : ℤ, N ≤ n → ∀ f : G' ⟶ G'⟦n⟧, f = 0)
-    {tZ : TStructure DZ} {tU : TStructure DU} (htZ : SumUniverse.InPreferredClass.{w} tZ)
-    (htU : SumUniverse.InPreferredClass.{w} tU) :
-    SumUniverse.InPreferredClass.{w} (R.gluedTStructure tZ tU) := by
+    {tZ : TStructure DZ} {tU : TStructure DU} (htZ : InPreferredClass.{w} tZ)
+    (htU : InPreferredClass.{w} tU) :
+    InPreferredClass.{w} (R.gluedTStructure tZ tU) := by
   obtain ⟨DZ', _, _, _, _, _, _, eZ, _, _, _, _, _, _, hZ'⟩ :=
-    SumUniverse.exists_triangulatedEquivalence_of_locallySmall.{w} DZ
+    exists_triangulatedEquivalence_of_locallySmall.{w} DZ
   obtain ⟨D', _, _, _, _, _, _, eD, _, _, _, _, _, _, hD'⟩ :=
-    SumUniverse.exists_triangulatedEquivalence_of_locallySmall.{w} D
+    exists_triangulatedEquivalence_of_locallySmall.{w} D
   obtain ⟨DU', _, _, _, _, _, _, eU, _, _, _, _, _, _, hU'⟩ :=
-    SumUniverse.exists_triangulatedEquivalence_of_locallySmall.{w} DU
+    exists_triangulatedEquivalence_of_locallySmall.{w} DU
   have := hZ' inferInstance
   have := hD' inferInstance
   have := hU' inferInstance
-  have : HasCoproducts.{w} DZ' := SumUniverse.hasCoproducts_of_equivalence eZ
-  have : HasCoproducts.{w} D' := SumUniverse.hasCoproducts_of_equivalence eD
-  have : HasCoproducts.{w} DU' := SumUniverse.hasCoproducts_of_equivalence eU
-  have h := inPreferredClass_gluedTStructure_of_hom (SumUniverse.Recollement.transport eZ eD eU R)
-    ((SumUniverse.satisfiesPaperWA_iff DZ').1
-      ((SumUniverse.satisfiesPaperWA_iff_of_equivalence eZ).1 hZ))
-    ((SumUniverse.satisfiesPaperWA_iff DU').1
-      ((SumUniverse.satisfiesPaperWA_iff_of_equivalence eU).1 hU))
+  have : HasCoproducts.{w} DZ' := hasCoproducts_of_equivalence eZ
+  have : HasCoproducts.{w} D' := hasCoproducts_of_equivalence eD
+  have : HasCoproducts.{w} DU' := hasCoproducts_of_equivalence eU
+  have h := inPreferredClass_gluedTStructure_of_hom (Recollement.transport eZ eD eU R)
+    ((isWeaklyApproximable_iff_of_equivalence eZ).1 hZ)
+    ((isWeaklyApproximable_iff_of_equivalence eU).1 hU)
     (eD.functor.obj G')
-    ((SumUniverse.isCompactAb_iff _).1 ((SumUniverse.isCompactAb_functor_obj_iff eD G').2 hG'c))
-    ((SumUniverse.isPaperGenerator_functor_obj_iff eD G').2 hG'g)
-    (by simpa only [SumUniverse.homShift_vanishing_iff] using hG')
-    ((SumUniverse.inPreferredClass_iff _).1 (SumUniverse.inPreferredClass_transport eZ htZ))
-    ((SumUniverse.inPreferredClass_iff _).1 (SumUniverse.inPreferredClass_transport eU htU))
-  have heq : SumUniverse.transportTStructure eD (R.gluedTStructure tZ tU) =
-      (SumUniverse.Recollement.transport eZ eD eU R).gluedTStructure
-        (SumUniverse.transportTStructure eZ tZ) (SumUniverse.transportTStructure eU tU) := by
-    apply RelativeWeakApprox.TStructure.ext_le_zero
+    ((isCompactAb_functor_obj_iff eD G').2 hG'c)
+    ((isZeroDetecting_functor_obj_iff eD G').2 hG'g)
+    (by simpa only [homShift_vanishing_iff] using hG')
+    (inPreferredClass_transport eZ htZ)
+    (inPreferredClass_transport eU htU)
+  have heq : transportTStructure eD (R.gluedTStructure tZ tU) =
+      (Recollement.transport eZ eD eU R).gluedTStructure
+        (transportTStructure eZ tZ) (transportTStructure eU tU) := by
+    apply FourierMukai.WeakApproximability.TStructure.ext_le_zero
     funext Y
     exact propext
       ⟨fun h => ⟨(tZ.le 0).prop_of_iso (eZ.unitIso.app _) h.1,
         (tU.le 0).prop_of_iso (eU.unitIso.app _) h.2⟩,
       fun h => ⟨(tZ.le 0).prop_of_iso (eZ.unitIso.app _).symm h.1,
         (tU.le 0).prop_of_iso (eU.unitIso.app _).symm h.2⟩⟩
-  exact inPreferredClass_of_transport eD (heq ▸ (SumUniverse.inPreferredClass_iff _).2 h)
+  exact inPreferredClass_of_transport eD (heq ▸ h)
 
 end Glued
 
-end RelativeFM.Spaces.LP26
+end FourierMukai.WeakApproximability

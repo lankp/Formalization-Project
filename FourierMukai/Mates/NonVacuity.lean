@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Mates.BaseChange
 import FourierMukai.Statements.NonVacuity
@@ -14,29 +15,28 @@ algebraic spaces (`FourierMukai/Mates/Qcqs.lean`, `FourierMukai/Mates/BaseChange
 
 * The category `Sp` of quasi-compact quasi-separated algebraic spaces is not empty: over an affine,
   locally Noetherian base scheme `S` (e.g. `Spec k`) it contains the base space (`baseSp`).
-  `dqcPullPushData` carries no hypothesis besides its two tagged inputs, and `D_qc(X)` contains a
-  zero object (`Spaces.Dqc_of_isZero`).
+  `dqcPullPushData` carries no hypothesis, and `D_qc(X)` contains a
+  zero object (`AlgebraicSpace.Dqc_of_isZero`).
 * For every `X` in `Sp`, the identity square on `X` is fibered (`isPullback_id`), its edge
   `q = 𝟙` is étale (AxiomMath's `isEtale_of_isIso`), and it is Tor independent (`torIndep_id`,
-  from the tagged input "flat ⟹ Tor independent"): the hypotheses of `isIso_theta_of_isEtale`,
+  since flat implies Tor independent): the hypotheses of `isIso_theta_of_isEtale`,
   `isIso_theta_of_torIndep`, `isIso_upperTimesXi_of_torIndep` and (two copies) of
   `isPullback_and_torIndep_and_beta_vert_comp` hold
   (`isIso_theta_of_isEtale_id`, `torIndep_and_isIso_theta_and_isIso_upperTimesXi_id`,
   and, in `FourierMukai/Mates/EssentiallyDenseCharts.lean`, `isPullback_and_torIndep_vert_comp_id`).
 
-The tagged inputs used are AxiomMath theorems (`FourierMukai/BaseChange/TorIndependence.lean`,
-`FourierMukai/BaseChange/ComparisonMaps.lean`, `FourierMukai/AlgebraicSpace/DqcFunctors.lean`,
-`FourierMukai/Statements/Inputs.lean`).
+The facts on algebraic spaces used are AxiomMath theorems, used by name.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
-  AlgebraicGeometry.Space RelativeFM.BaseChangeMates
+  AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
 
-open RelativeFM.Spaces.BaseChange RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace
+
 
 universe u
 
@@ -50,18 +50,18 @@ variable {hZ : B.Contains (⊤_ Scheme.{u})}
 
 variable (B S hS) in
 /-- Over an affine, locally Noetherian base scheme `S`, the base space is an object of `Sp`: it is
-a Noetherian algebraic space (`Statements.isNoetherianSpace_baseSpace`), in particular
+a Noetherian algebraic space (`AlgebraicSpace.isNoetherianSpace_baseSpace`), in particular
 quasi-compact and quasi-separated. -/
-def baseSp (hqs : Statements.AffineQuasiSeparatedInput B S hS) (hZ : B.Contains (⊤_ Scheme.{u}))
+def baseSp (hZ : B.Contains (⊤_ Scheme.{u}))
     [IsAffine S] [IsLocallyNoetherian S] : Sp B S hS hZ :=
-  ⟨baseSpace B S hS, (isNoetherianSpace_baseSpace B S hS hqs hZ).1,
-    (isNoetherianSpace_baseSpace B S hS hqs hZ).2.1⟩
+  ⟨AlgebraicSpace.baseSpace B S hS, (isNoetherianSpace_baseSpace B S hS hZ).1,
+    (isNoetherianSpace_baseSpace B S hS hZ).2.1⟩
 
 /-- `Sp` is not empty over an affine, locally Noetherian base scheme. -/
-theorem nonempty_sp (hqs : Statements.AffineQuasiSeparatedInput B S hS)
+theorem nonempty_sp
     (hZ : B.Contains (⊤_ Scheme.{u}))
     [IsAffine S] [IsLocallyNoetherian S] : Nonempty (Sp B S hS hZ) :=
-  ⟨baseSp B S hS hqs hZ⟩
+  ⟨baseSp B S hS hZ⟩
 
 variable (X : Sp B S hS hZ)
 
@@ -96,4 +96,4 @@ theorem torIndep_and_isIso_theta_and_isIso_upperTimesXi_id :
     isIso_theta_of_torIndep (isPullback_id X) (torIndep_id X),
     isIso_upperTimesXi_of_torIndep (isPullback_id X) (torIndep_id X)⟩
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

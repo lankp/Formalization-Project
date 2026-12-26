@@ -1,9 +1,10 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Duality.RhoComposite
-import FourierMukai.Statements.Discharge
+import FourierMukai.Statements.NonVacuity
 import StacksFrontier.AlgebraicGeometry.Spaces.NagataCompactification.Nagata
 import StacksFrontier.AlgebraicGeometry.Spaces.OpenSubspaceGeneralizations
 import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
@@ -12,51 +13,37 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
 # Compactifications exist (Nagata, Stacks 0F4D), and so do the data defining `ρ`
 
 GL26 `sec:duality_functors` defines `f^! := Lj^* ∘ p^×` for a compactification `f = p ∘ j` of a
-separated morphism of finite type (Neeman 2023, Construction 9.4), which exists by Nagata's
-theorem for algebraic spaces (Stacks 0F4D; Conrad–Lieblich–Olsson).  This file brings
-AxiomMath's theorem (`AlgebraicGeometry.Space.hasCompactification_of_isSeparated_of_isFiniteType`)
-to the structure `Spaces.Duality.Compactification`:
+separated morphism of finite type ([Nee23, Construction 9.4]), which exists by Nagata's theorem for
+algebraic spaces (Stacks 0F4D; Conrad–Lieblich–Olsson).  This file brings AxiomMath's theorem
+(`AlgebraicGeometry.Space.hasCompactification_of_isSeparated_of_isFiniteType`) to the structure
+`Duality.Compactification`:
 
 * `nonempty_compactification`: a separated morphism of finite type `f : Y ⟶ X` with `X`
   quasi-compact and quasi-separated has a compactification;
 * `nonempty_rhoData`: for composable separated morphisms of finite type `f : Z ⟶ Y`,
   `g : Y ⟶ X` with `X`, `Y` quasi-compact and quasi-separated, the data `RhoData f g` defining
   `ρ(f,g)` (GL26 Lemma 2.21, `lem:neeman186`) exist: compactifications of `f`, `g` and of
-  `p₁ ∘ j₂`, which is separated (Stacks 03KR) and of finite type;
-* `exists_rhoData_isIso_rho_app_of_dplusQc`, `exists_rhoData_isIso_rho_app_of_isProper`,
-  `exists_rhoData_isIso_rho_app_of_isProper_comp`: GL26
-  Lemma 2.21, cases (4), (2), (3), for every composable pair of 1-morphisms of
-  `(Sp/S)_{Noeth,sep,fp}`: a datum defining `ρ(f,g)` exists, and `ρ(f,g)` is invertible on
-  `D^+_qc` (case (4)), on all of `D_qc` for `g` proper (case (2)) or `g ∘ f` proper (case (3)).
-
-Nothing is assumed: every input is an AxiomMath theorem.
+  `p₁ ∘ j₂`, which is separated (Stacks 03KR) and of finite type.
 
 ## Main results
 
 * `nonempty_compactification`: Nagata's compactification theorem for algebraic spaces (Stacks 0F4D).
 * `qcqs_compactification_space`: The compactifying space of a compactification over a quasi-compact
-  and quasi-separated space is quasi-compact …
-* `nonempty_rhoData`: The data defining `ρ(f,g)` exist (GL26 `lem:neeman186`; Neeman 2023, Theorem
-  1.8 (iii)).
+  and quasi-separated space is quasi-compact and quasi-separated.
+* `nonempty_rhoData`: The data defining `ρ(f,g)` exist (GL26 `lem:neeman186`; [Nee23, Theorem 1.8
+  (iii)]).
 * `isFiniteType_of_isNoethSepFpHom`: A 1-morphism of `(Sp/S)_{Noeth,sep,fp}` is separated and of
   finite type.
 * `nonempty_rhoData_of_isNoethSepFpHom`: The data defining `ρ(f,g)` exist for every composable pair
-  of 1-morphisms of `(Sp/S)_{Noeth,sep,fp}` …
-* `exists_rhoData_isIso_rho_app_of_dplusQc`: Lemma 2.21, case (4), for every composable pair
-  (`lem:neeman186`; Neeman 2023, Theorem 1.8 (iii)).
-* `exists_rhoData_isIso_rho_app_of_isProper`: Lemma 2.21, case (2), for every composable pair
-  (`lem:neeman186`).
-* `exists_rhoData_isIso_rho_app_of_isProper_comp`: Lemma 2.21, case (3), for every composable pair
-  (`lem:neeman186`).
+  of 1-morphisms of `(Sp/S)_{Noeth,sep,fp}`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified.Duality
+namespace FourierMukai.Duality
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality
 
 universe u
 
@@ -90,10 +77,10 @@ theorem qcqs_compactification_space {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ c.space.2 hXqs
       (isQuasiSeparated_of_isSeparated B S hS c.isProper_p.1)⟩
 
-/-- **The data defining `ρ(f,g)` exist** (GL26 `lem:neeman186`; Neeman 2023, Theorem 1.8 (iii)):
-for composable separated morphisms of finite type `f : Z ⟶ Y`, `g : Y ⟶ X` with `X`, `Y`
-quasi-compact and quasi-separated, there are compactifications of `f`, of `g` and of
-`p₁ ∘ j₂ : Z̄ ⟶ Ȳ` (Stacks 0F4D). -/
+/-- **The data defining `ρ(f,g)` exist** (GL26 `lem:neeman186`; [Nee23, Theorem 1.8 (iii)]): for
+composable separated morphisms of finite type `f : Z ⟶ Y`, `g : Y ⟶ X` with `X`, `Y` quasi-compact
+and quasi-separated, there are compactifications `f = p₁ ∘ j₁` with `j₁ : Z ⟶ Z'`,
+`g = p₂ ∘ j₂` with `j₂ : Y ⟶ Y'`, and one of `j₂ ∘ p₁ : Z' ⟶ Y'` (Stacks 0F4D). -/
 theorem nonempty_rhoData {Z Y X : AlgebraicSpaces B S hS} (f : Z ⟶ Y) (g : Y ⟶ X)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
@@ -106,7 +93,8 @@ theorem nonempty_rhoData {Z Y X : AlgebraicSpaces B S hS} (f : Z ⟶ Y) (g : Y �
   have hj₂sep : IsSeparated B S hS c₂.j.hom :=
     isSeparated_of_isImmersion B S hS (isImmersion_of_isOpenImmersion B S hS c₂.isOpenImmersion_j)
   have hj₂ft : IsFiniteType B S hS c₂.j.hom :=
-    ⟨tag06LT B S hS _ (isEtale_of_isOpenImmersion B S hS c₂.isOpenImmersion_j),
+    ⟨isLocallyOfFiniteType_of_isEtale' B S hS _
+        (isEtale_of_isOpenImmersion B S hS c₂.isOpenImmersion_j),
       isQuasiCompact_of_isQuasiCompactSpace B S hS hZ c₂.space.2 h₂.2 hYqc c₂.j.hom⟩
   obtain ⟨c₃⟩ := nonempty_compactification hZ (c₁.p ≫ c₂.j) h₂.1 h₂.2
     (isSeparated_comp B S hS c₁.p.hom c₂.j.hom c₁.isProper_p.1 hj₂sep)
@@ -130,55 +118,9 @@ theorem nonempty_rhoData_of_isNoethSepFpHom {Z Y X : AlgebraicSpaces B S hS} {f 
     hg.noetherian_target.1 hg.noetherian_target.2.1 hf.separated
     (isFiniteType_of_isNoethSepFpHom hf) hg.separated (isFiniteType_of_isNoethSepFpHom hg)
 
-/-- **Lemma 2.21, case (4), for every composable pair** (`lem:neeman186`; Neeman 2023,
-Theorem 1.8 (iii)): for composable 1-morphisms `f : Z ⟶ Y`, `g : Y ⟶ X` of
-`(Sp/S)_{Noeth,sep,fp}`, compactifications defining `ρ(f,g) : (g ∘ f)^! ⟶ f^! ∘ g^!` exist
-(Nagata, Stacks 0F4D: `nonempty_rhoData`), and for any such datum `ρ(f,g)` is an isomorphism on
-`D^+_qc(X)` (`isIso_rho_app_of_dplusQc`).  Non-vacuity: `f = g = 𝟙_{h_S}` over an affine Noetherian
-base
-(`nagata_nonVacuity`, `nonempty_upperTimes_iso_upperShriek_hypotheses_satisfiable_unconditional`).
-The other cases of
-Lemma 2.21: (1) `exists_rhoData_isIso_rho_of_hasFiniteTorDimension`,
-(2) `exists_rhoData_isIso_rho_app_of_isProper`, (3) `exists_rhoData_isIso_rho_app_of_isProper_comp`.
--/
-theorem exists_rhoData_isIso_rho_app_of_dplusQc {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y
-    ⟶ X}
-    (hf : IsNoethSepFpHom hZ f) (hg : IsNoethSepFpHom hZ g) :
-    ∃ D : RhoData f g, ∀ (E : (Spaces.Dqc X).FullSubcategory), DplusQc X E.obj →
-      IsIso ((rho D hg.noetherian_target hf.noetherian_target).app E) := by
-  obtain ⟨D⟩ := nonempty_rhoData_of_isNoethSepFpHom hZ hf hg
-  exact ⟨D, fun E hE => isIso_rho_app_of_dplusQc D _ _ E hE⟩
+end FourierMukai.Duality
 
-/-- **Lemma 2.21, case (2), for every composable pair** (`lem:neeman186`): for composable
-1-morphisms `f`, `g` of `(Sp/S)_{Noeth,sep,fp}` with `g` proper, a datum defining `ρ(f,g)` exists
-(`nonempty_rhoData`), and `ρ(f,g)` is an isomorphism on all of `D_qc(X)`
-(`isIso_rho_app_of_isProper`). -/
-theorem exists_rhoData_isIso_rho_app_of_isProper {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y} {g : Y
-    ⟶ X}
-    (hf : IsNoethSepFpHom hZ f) (hg : IsNoethSepFpHom hZ g) (hgp : IsProper B S hS g.hom) :
-    ∃ D : RhoData f g, ∀ (E : (Spaces.Dqc X).FullSubcategory),
-      IsIso ((rho D hg.noetherian_target hf.noetherian_target).app E) := by
-  obtain ⟨D⟩ := nonempty_rhoData_of_isNoethSepFpHom hZ hf hg
-  exact ⟨D, fun E => isIso_rho_app_of_isProper D _ _ hgp E⟩
-
-/-- **Lemma 2.21, case (3), for every composable pair** (`lem:neeman186`): for composable
-1-morphisms `f`, `g` of `(Sp/S)_{Noeth,sep,fp}` with `g ∘ f` proper, a datum defining `ρ(f,g)`
-exists (`nonempty_rhoData`), and `ρ(f,g)` is an isomorphism on all of `D_qc(X)`
-(`isIso_rho_app_of_isProper_comp`). -/
-theorem exists_rhoData_isIso_rho_app_of_isProper_comp {Z Y X : AlgebraicSpaces B S hS} {f : Z ⟶ Y}
-    {g : Y ⟶ X} (hf : IsNoethSepFpHom hZ f) (hg : IsNoethSepFpHom hZ g)
-    (hgfp : IsProper B S hS (f ≫ g).hom) :
-    ∃ D : RhoData f g, ∀ (E : (Spaces.Dqc X).FullSubcategory),
-      IsIso ((rho D hg.noetherian_target hf.noetherian_target).app E) := by
-  obtain ⟨D⟩ := nonempty_rhoData_of_isNoethSepFpHom hZ hf hg
-  exact ⟨D, fun E => isIso_rho_app_of_isProper_comp D _ _ hgfp E⟩
-
-end RelativeFM.SpacesVerified.Duality
-
-#print axioms RelativeFM.SpacesVerified.Duality.nonempty_compactification
-#print axioms RelativeFM.SpacesVerified.Duality.nonempty_rhoData
-#print axioms RelativeFM.SpacesVerified.Duality.isFiniteType_of_isNoethSepFpHom
-#print axioms RelativeFM.SpacesVerified.Duality.exists_rhoData_isIso_rho_app_of_dplusQc
-#print axioms RelativeFM.SpacesVerified.Duality.nonempty_rhoData_of_isNoethSepFpHom
-#print axioms RelativeFM.SpacesVerified.Duality.exists_rhoData_isIso_rho_app_of_isProper
-#print axioms RelativeFM.SpacesVerified.Duality.exists_rhoData_isIso_rho_app_of_isProper_comp
+#print axioms FourierMukai.Duality.nonempty_compactification
+#print axioms FourierMukai.Duality.nonempty_rhoData
+#print axioms FourierMukai.Duality.isFiniteType_of_isNoethSepFpHom
+#print axioms FourierMukai.Duality.nonempty_rhoData_of_isNoethSepFpHom

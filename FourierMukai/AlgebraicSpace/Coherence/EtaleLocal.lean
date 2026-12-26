@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Conservative.Flat
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
@@ -10,13 +11,11 @@ import StacksFrontier.AlgebraicGeometry.Spaces.CoherentSectionApproximation
 /-!
 # Coherence of the cohomology sheaves is étale local (Stacks 07UB), for algebraic spaces
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §5:
-piece **P1** of the proof of **Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`,
-`f^! D^+_coh ⊆ D^+_coh`; proved in `FourierMukaiFull`,
-`Duality.dplusCoh_upperShriek_obj`), where coherence is
-checked on étale presentations.  The statement is Stacks 07UB (coherence of a module on a locally
-Noetherian algebraic space is étale local), applied to the cohomology sheaves of an object of
-`D_qc`.
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §5: piece
+**P1** of the proof of **Lemma 5.15** (`lem:upper_shriek_coherent_cohomology`,
+`f^! D^+_coh ⊆ D^+_coh`; `Duality.dplusCoh_upperShriek_obj`), where coherence is checked on étale
+presentations.  The statement is Stacks 07UB (coherence of a module on a locally Noetherian
+algebraic space is étale local), applied to the cohomology sheaves of an object of `D_qc`.
 
 ## Definitions
 
@@ -24,9 +23,10 @@ Noetherian algebraic space is étale local), applied to the cohomology sheaves o
   with coherent cohomology sheaves, AxiomMath's `derivedCategoryBPlus` for `Spaces.coh X`
   (quasi-coherent and coherent in the sense of Stacks 03DL (8), the body of AxiomMath's
   `Space.IsCoherent`, Stacks 07UA).  It is stated through the cohomology sheaves, not through
-  pseudo-coherence (which forces boundedness above).
+  pseudo-coherence (which forces boundedness above).  It is defined in
+  `FourierMukai/AlgebraicSpace/DerivedCategory/Defs.lean`.
 * `DbCohH X`: the same with "bounded" (`derivedCategoryBBounded`).  On a Noetherian space this is
-  `Dbcoh.DbCohAx` and GL26's `D^b_coh` (`Dbcoh.dbCoh_iff_of_isNoetherian`, Stacks 08IK).
+  `BaseChange.DbCohAx` and GL26's `D^b_coh` (`BaseChange.dbCoh_iff_of_isNoetherian`, Stacks 08IK).
 
 ## What is proved
 
@@ -42,14 +42,14 @@ Noetherian algebraic space is étale local), applied to the cohomology sheaves o
 
 ## Proof
 
-`Hⁿ(Lt^*E) ≅ t^*Hⁿ(E)` for `t` flat (`Conservative.homologyPullIsoOfIsFlat`).  Forward: `t^*` of a
+`Hⁿ(Lt^*E) ≅ t^*Hⁿ(E)` for `t` flat (`AlgebraicSpace.homologyPullIsoOfIsFlat`).  Forward: `t^*` of a
 coherent module is coherent (AxiomMath's `isCoherent_modulePullback_of_hasEtaleLocalProperty`) and
 `t^*0 = 0`.  Converse: `t^*F ≅ F|_U` for
 `t` étale (AxiomMath's `modulePullbackIsoEtaleModulePullback`, Stacks 03LW, in the closure), a
 quasi-coherent `F` with `F|_U` coherent is coherent (AxiomMath's
 `isCoherent_of_isCoherent_etaleModulePullback_chartToSpace`), and a
 quasi-coherent `F` with `t^*F = 0` is zero for `t` flat and surjective
-(`Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective`).
+(`AlgebraicSpace.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective`).
 
 ## Form of the chart
 
@@ -59,23 +59,24 @@ chart, AxiomMath's `SmallEtale`), the form of AxiomMath's 07UB.  A morphism
 `isEtaleChart_of_isEtale`, outside the import closure of `FourierMukaiSpaces`), with
 `chartSpace = h_T` and `chartToSpace = t`.
 
-## Inputs
+## Implementation notes
 
-AxiomMath theorems: `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
+The proofs use AxiomMath's
+`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
 `AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`,
 `Stacks.SheafOfModules.isCoherentOnSite_of_iso`.
 
 ## Non-vacuity
 
-`FourierMukai/AlgebraicSpace/Coherence/NonVacuity.lean`.
+`FourierMukaiExamples/AlgebraicSpace/Coherence.lean`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Coherence
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -83,11 +84,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-/-- **`D^+_coh(X)`**: the objects of `D(𝒪_X)` that are cohomologically bounded below and whose
-cohomology sheaves are coherent (`Spaces.coh`: quasi-coherent and coherent, Stacks 07UA). -/
-abbrev DplusCoh (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
-  DerivedCategoryB.derivedCategoryBPlus (coh X)
 
 /-- **`D^b_coh(X)`**, through the cohomology sheaves: cohomologically bounded with coherent
 cohomology sheaves. -/
@@ -110,7 +106,7 @@ theorem isZero_homology_pull_of_isFlat (E : D B S hS Y) (n : ℤ)
   have : (modulePullback B S hS t).PreservesZeroMorphisms :=
     Functor.preservesZeroMorphisms_of_isLeftAdjoint _
   exact ((modulePullback B S hS t).map_isZero h).of_iso
-    (Conservative.homologyPullIsoOfIsFlat t ht n E)
+    (homologyPullIsoOfIsFlat t ht n E)
 
 include ht in
 /-- For `t : V ⟶ Y` flat with `V` locally Noetherian, if `Hⁿ(E)` is coherent then `Hⁿ(Lt^*E)` is
@@ -125,7 +121,7 @@ theorem coh_homology_pull_of_isFlat
       ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) n).obj E)) :=
     isCoherent_modulePullback_of_hasEtaleLocalProperty B S hS t hV _
       { toIsQuasicoherentOnSite := h.1, toIsCoherentOnSite := h.2 }
-  let e := (Conservative.homologyPullIsoOfIsFlat t ht n E).symm
+  let e := (homologyPullIsoOfIsFlat t ht n E).symm
   exact ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso e hc.toIsQuasicoherentOnSite,
     Stacks.SheafOfModules.isCoherentOnSite_of_iso e hc.toIsCoherentOnSite⟩
 
@@ -166,7 +162,7 @@ theorem isZero_homology_of_pull_chart (E : D B S hS Y) (hE : Dqc Y E) (n : ℤ)
       (Space.Modules.{u, u} B S hS (chartSpace B S hS Y U).1 (chartSpace B S hS Y U).2) n).obj
         ((pull (chartToSpace B S hS Y U)).obj E))) :
     IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) n).obj E) :=
-  Conservative.isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
+  isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective
       (chartToSpace B S hS Y U)
     (isFlat_of_isEtale B S hS (isEtale_chartToSpace B S hS Y U)) hsurj E n (hE n) h
 
@@ -184,7 +180,7 @@ theorem coh_homology_of_pull_chart
   have : Fact (HasEtaleLocalProperty B S hS Y.1
       (fun W : Scheme.{u} => IsLocallyNoetherian W)) := ⟨hY⟩
   have ht := isEtale_chartToSpace B S hS Y U
-  let e := Conservative.homologyPullIsoOfIsFlat (chartToSpace B S hS Y U)
+  let e := homologyPullIsoOfIsFlat (chartToSpace B S hS Y U)
       (isFlat_of_isEtale B S hS ht) n E ≪≫
     (modulePullbackIsoEtaleModulePullback B S hS (chartToSpace B S hS Y U) ht).app
       ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) n).obj E)
@@ -225,4 +221,4 @@ theorem dbCohH_of_pull_chart
 
 end Descent
 
-end RelativeFM.Spaces.Coherence
+end FourierMukai.AlgebraicSpace

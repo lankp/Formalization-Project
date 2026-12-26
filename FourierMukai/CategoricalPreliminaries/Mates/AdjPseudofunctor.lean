@@ -13,8 +13,8 @@ import Mathlib.CategoryTheory.Bicategory.Adjunction.Cat
 
 An adjoint pair of pseudofunctors `(^*, _*)` on a category `S` in the sense of
 [GL26, Remark 7.23 (1)] ([Lipman, (3.6.7) (d)]), the structure
-`RelativeFM.BaseChangeMates.PullPushData S`, is the same thing as a pseudofunctor from the
-locally discrete bicategory of `Sᵒᵖ` to Mathlib's bicategory `Adj Cat` of categories and
+`FourierMukai.CategoricalPreliminaries.PullPushData S`, is the same thing as a pseudofunctor from
+the locally discrete bicategory of `Sᵒᵖ` to Mathlib's bicategory `Adj Cat` of categories and
 adjunctions: the pseudofunctor sends a morphism `f` to the adjunction `f^* ⊣ f_*`, and its
 structure 2-isomorphisms are the pairs of conjugate isomorphisms `(f ≫ g)^* ≅ f^* g^*` and
 `g_* f_* ≅ (f ≫ g)_*`, respectively `id^* ≅ id` and `id ≅ id_*`.  Mathlib's
@@ -45,7 +45,7 @@ Likewise the adjoint pair `(_*, ^×)` of an adjoint triple of pseudofunctors
 * J. Lipman, *Notes on derived functors and Grothendieck duality*, 2009, §3.6.
 -/
 
-namespace RelativeFM.BaseChangeMates
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory CategoryTheory.Functor Bicategory Opposite
 
@@ -223,4 +223,4 @@ def pushCrossPseudofunctor (T : AdjointTriple.{v, u, v₁, u₁} S) :
 
 end AdjointTriple
 
-end RelativeFM.BaseChangeMates
+end FourierMukai.CategoricalPreliminaries

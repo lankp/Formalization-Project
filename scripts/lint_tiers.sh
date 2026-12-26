@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # The declaration linters (`docBlame`, `unusedArguments`, `simpNF`, …) on every tier.
 #
-#   scripts/lint_tiers.sh            the whole library (needs `lake build FourierMukaiFull`)
+#   scripts/lint_tiers.sh            the whole library and the examples (needs `lake build
+#                                    FourierMukaiFull FourierMukaiExamples`)
 #   scripts/lint_tiers.sh --spaces   the first two tiers (needs `lake build FourierMukaiSpaces`)
 #   scripts/lint_tiers.sh --update   lint the whole library and rewrite scripts/nolints.json with
-#                                    all its findings (the orchestrator; AGENTS.md, hard rule 4)
+#                                    all its findings (the orchestrator; AGENTS.md, hard rule 4);
+#                                    the examples have no exceptions
 #   scripts/lint_tiers.sh --help     this text
 #
 # Batteries' driver `runLinter M` lints the declarations of the modules whose name begins with the
@@ -21,16 +23,16 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.elan/bin:$PATH"
 
-ROOTS=(FourierMukai FourierMukaiSpaces FourierMukaiFull); UPDATE=()
+ROOTS=(FourierMukai FourierMukaiSpaces FourierMukaiFull FourierMukaiExamples); UPDATE=()
 for a in "$@"; do
   case "$a" in
     --spaces) ROOTS=(FourierMukai FourierMukaiSpaces) ;;
-    --update) UPDATE=(--update) ;;
+    --update) ROOTS=(FourierMukai FourierMukaiSpaces FourierMukaiFull); UPDATE=(--update) ;;
     -h|--help) sed -n '2,/^set -uo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "lint_tiers: unknown option $a" >&2; exit 2 ;;
   esac
 done
-if [ ${#UPDATE[@]} -gt 0 ] && [ ${#ROOTS[@]} -lt 3 ]; then
+if [ ${#UPDATE[@]} -gt 0 ] && [ ${#ROOTS[@]} -ne 3 ]; then
   echo "lint_tiers: --update needs the whole library" >&2; exit 2
 fi
 
@@ -39,8 +41,8 @@ fi
 tmp=$(mktemp -d); O=.lake/build/lib/lean/FourierMukai/LintTiers.olean
 trap 'rm -rf -- "$tmp" "$O"' EXIT
 # The modules that must be loaded: the imports of the roots, and for the whole library every file.
-sed -n 's/^import \(FourierMukai\.[^ ]*\).*/\1/p' "${ROOTS[@]/%/.lean}" > "$tmp/modules"
-if [ ${#ROOTS[@]} -eq 3 ]; then
+sed -nE 's/^(public )?import (FourierMukai[A-Za-z]*\.[^ ]*).*/\2/p' "${ROOTS[@]/%/.lean}" > "$tmp/modules"
+if [ ${#ROOTS[@]} -ge 3 ]; then
   find FourierMukai -name '*.lean' | sed 's/\.lean$//; s|/|.|g' >> "$tmp/modules"
 fi
 cat > "$tmp/LintTiers.lean" <<'LEAN'
@@ -57,7 +59,7 @@ run_cmd do
     let root := name.toName
     let some i := env.getModuleIdx? root | throwError "{root} is not loaded"
     let tier := env.header.moduleData[i]!.imports.filterMap fun m ↦
-      if m.module.getRoot == `FourierMukai && m.module != `FourierMukai then
+      if m.module.getRoot ∈ [`FourierMukai, `FourierMukaiExamples] && !m.module.isAtomic then
         env.getModuleIdx? m.module
       else none
     let decls : Nat := env.constants.map₁.fold (init := 0) fun n d _ ↦
@@ -68,5 +70,11 @@ LEAN
 sed -i "s|MODULES|$tmp/modules|; s|ROOTS|${ROOTS[*]}|; s|^IMPORTS\$|$(printf 'import %s\\n' "${ROOTS[@]}")|" "$tmp/LintTiers.lean"
 lake env lean -R "$tmp" -o "$O" "$tmp/LintTiers.lean" | sed 's/^[^ ]*LintTiers\.lean:[0-9:]* //' \
   || exit 1
+S=0
 lake build batteries/runLinter > "$tmp/build" 2>&1 || { cat "$tmp/build"; exit 1; }
-lake env .lake/packages/batteries/.lake/build/bin/runLinter --no-build "${UPDATE[@]}" FourierMukai.LintTiers
+lake env .lake/packages/batteries/.lake/build/bin/runLinter --no-build "${UPDATE[@]}" FourierMukai.LintTiers \
+  || S=1
+if [ ${#ROOTS[@]} -eq 4 ]; then
+  lake env .lake/packages/batteries/.lake/build/bin/runLinter --no-build FourierMukaiExamples || S=1
+fi
+exit $S

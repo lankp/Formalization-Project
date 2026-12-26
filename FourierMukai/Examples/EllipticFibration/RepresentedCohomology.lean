@@ -46,7 +46,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified
+namespace FourierMukai.Examples
 
 universe u
 
@@ -139,4 +139,4 @@ theorem isZero_representedCohomology_of_topologicalKrullDim_le [IsProper π]
   rw [ModuleCat.isZero_iff_subsingleton] at h1 ⊢
   exact h1
 
-end RelativeFM.SpacesVerified
+end FourierMukai.Examples

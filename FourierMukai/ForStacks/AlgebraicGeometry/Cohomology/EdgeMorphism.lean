@@ -11,6 +11,7 @@ import StacksFrontier.AlgebraicGeometry.Cohomology.HypercohomologySpectralSequen
 import StacksFrontier.AlgebraicGeometry.DerivedAffineMorphism.DirectImageInDerivedCategory
 import StacksFrontier.AlgebraicGeometry.DerivedTildeEquivalence.Basic
 import StacksFrontier.AlgebraicGeometry.Duality.AffineVanishing.UpperBounds
+import StacksFrontier.CategoryTheory.Sites.Cohomology.HypercohomologyEdge.HomologyComparisonCriteria
 import StacksFrontier.Topology.Sheaves.Cohomology.DerivedCategory.UnderlyingAbelianSheafRightDerived
 
 /-!
@@ -30,6 +31,8 @@ hypercohomology spectral sequence of $K$ has only its column $p = 0$ non-zero.
 * `AlgebraicGeometry.nonempty_iso_page_two_hypercohomologySpectralSequence`: the second page of the
   hypercohomology spectral sequence is $E_2^{p,q} \cong H^p(X, \mathcal{H}^q(K))$, by right derived
   functors of global sections.
+* `AlgebraicGeometry.isIso_homologyComparison_of_isIso_homologyRightDerivedGlobalSectionsEdge`: the
+  edge morphism at a K-injective complex, on cocycles of global sections.
 * `AlgebraicGeometry.isIso_homologyRightDerivedGlobalSectionsEdge_app`: the edge morphism is an
   isomorphism when $K$ has quasi-coherent cohomology and $H^p(X, \mathcal{H}^q(K)) = 0$ for all
   $q$ and all $p > 0$.
@@ -101,6 +104,19 @@ def homologyRightDerivedGlobalSectionsEdge (n : ℤ) :
       DerivedCategory.homologyFunctor X.Modules n ⋙ Scheme.Modules.globalSections X :=
   derivedHomologyComparison (Scheme.Modules.globalSections X) RΓ α
     (exists_quasiIso_isKInjective_sheafOfModules X.ringCatSheaf) n
+
+/-- If the edge morphism $H^n(R\Gamma(X, K)) \to \Gamma(X, \mathcal{H}^n(K))$ is an isomorphism for
+a K-injective complex $K$, so is the comparison $H^n(\Gamma(X, K)) \to \Gamma(X, \mathcal{H}^n(K))$,
+which sends the class of a cocycle of global sections to the section which it defines. -/
+theorem isIso_homologyComparison_of_isIso_homologyRightDerivedGlobalSectionsEdge (n : ℤ)
+    (K : CochainComplex X.Modules ℤ) (hK : K.IsKInjective)
+    (h : IsIso ((homologyRightDerivedGlobalSectionsEdge X RΓ α hα n).app
+      (DerivedCategory.Q.obj K))) :
+    IsIso (homologyComparison (Scheme.Modules.globalSections X) K n) :=
+  isIso_homologyComparison_of_isIso_derivedHomologyComparison_app
+    (Scheme.Modules.globalSections X) RΓ α
+    (exists_quasiIso_isKInjective_sheafOfModules X.ringCatSheaf) n K hK
+      ((NatTrans.isIso_app_iff_of_iso _ ((DerivedCategory.quotientCompQhIso X.Modules).app K)).2 h)
 
 variable [CompactSpace X] [QuasiSeparatedSpace X] (K : DerivedCategory X.Modules)
   (hK : ∀ q : ℤ, ((DerivedCategory.homologyFunctor X.Modules q).obj K).IsQuasicoherent)

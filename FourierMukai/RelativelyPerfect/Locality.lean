@@ -1,19 +1,22 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.RelativelyPerfect.QuasiAffine
+import FourierMukai.AlgebraicSpace.Functors
 import FourierMukai.IntegralTransform.Kernels.Basic
-import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedVariants
+import FourierMukai.RelativelyPerfect.QuasiAffine
 import StacksFrontier.AlgebraicGeometry.Spaces.ChowLemma.SelfProdAffine
-import FourierMukai.BaseChange.BaseChangeIsomorphisms
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.CohomologyBaseChangeIso
+import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedVariants
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 
 /-!
 # GL26 Propositions 4.5, 4.6, Corollary 4.7 and Theorem 4.8 over algebraic spaces
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §4
-(`sec:relative_perfect`): relative perfectness (Definition 4.1, `Spaces.IsRelativelyPerfect`) is
-local for the flat and for the étale topology.
+(`sec:relative_perfect`): relative perfectness (Definition 4.1,
+`RelativelyPerfect.IsRelativelyPerfect`) is local for the flat and for the étale topology.
 
 * **Proposition 4.5** (`prop:relative_perfect_smooth_locality_ascent`): for a cartesian square
   `s' : W ⟶ Y`, `f' : W ⟶ U` over `f : Y ⟶ X`, `s : U ⟶ X` with `s` flat and quasi-affine, if `E` is
@@ -21,7 +24,7 @@ local for the flat and for the étale topology.
   `D_qc(W)`" in place of "`s` quasi-affine"** (`isRelativelyPerfect_pull_of_pushReflectsBounded`),
   and for `s` given with a factorization into a quasi-compact open immersion and an affine morphism
   (`isRelativelyPerfect_pull_of_factorization`); the statement as printed is
-  `SpacesVerified.isRelativelyPerfect_pull_of_isQuasiAffineHom_unconditional` (see "Proposition 4.5
+  `RelativelyPerfect.isRelativelyPerfect_pull_of_isQuasiAffineHom` (see "Proposition 4.5
   and Theorem 4.8 as stated").
 * **Proposition 4.6** (`prop:relative_perfect_smooth_locality_descent`): in a cartesian square with
   `s` flat and surjective, if `L(s')^*E` is `f'`-perfect (`E ∈ D_qc(Y)`) then `E` is `f`-perfect.
@@ -37,9 +40,8 @@ local for the flat and for the étale topology.
   proved from Lemma 4.4 for the base changes to `Y` of the étale morphisms `U' ⟶ X` from affine
   schemes (`etaleLocally_of_isRelativelyPerfect`), and the equivalence under that hypothesis is
   `isRelativelyPerfect_iff_etaleLocally_of_pushReflectsBounded`; the statement as printed is
-  `SpacesVerified.isRelativelyPerfect_iff_etaleLocally_unconditional` (see "Proposition 4.5 and
-  Theorem 4.8 as stated").  **For
-  `X` separated the theorem is proved unconditionally**
+  `RelativelyPerfect.isRelativelyPerfect_iff_etaleLocally` (see "Proposition 4.5 and
+  Theorem 4.8 as stated").  **For `X` separated no such hypothesis is needed**
   (`isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated`; more generally when the étale
   charts of `X` from affine schemes are affine morphisms,
   `isRelativelyPerfect_iff_etaleLocally_of_affine_charts`).
@@ -48,18 +50,18 @@ local for the flat and for the étale topology.
 
 Both use GL26 Lemma 4.4 (`lem:quasi_affine_reflects_boundedness`) for a quasi-affine morphism that
 is not given with a factorization (`FourierMukai/RelativelyPerfect/QuasiAffine.lean`, "Lemma 4.4 as
-stated": Stacks 081X/086S are outside the `FourierMukaiSpaces` closure; proved in
-`FourierMukaiFull`, `RelPerfect.pushReflectsBounded_of_isQuasiAffineHom`), and Theorem 4.8 uses
-GL26 Lemma 2.19 (`lem:quasi_affine_diagonal`: a
-morphism from an affine scheme to a quasi-separated algebraic space is quasi-affine;
-`Points.isQuasiAffineHom_of_isQuasiAffine`).  Precisely:
+stated": `RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`, by Stacks 081X and 086S), and
+Theorem 4.8 uses GL26 Lemma 2.19 (`lem:quasi_affine_diagonal`: a morphism from an affine scheme to a
+quasi-separated algebraic space is quasi-affine;
+`AlgebraicSpace.isQuasiAffineHom_of_isQuasiAffine`). Precisely:
 
-* Proposition 4.5 as stated follows from `RelPerfect.pushReflectsBounded_of_isQuasiAffineHom`:
+* Proposition 4.5 as stated follows from
+  `RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`:
   `isRelativelyPerfect_pull_of_isQuasiAffineHom` (the base change `s'` is quasi-affine, Stacks 03WO,
-  AxiomMath's `IsQuasiAffineHom.of_isPullback`, in the import closure).
-* Theorem 4.8 as stated follows from `RelPerfect.pushReflectsBounded_of_isQuasiAffineHom` and Lemma
-  2.19 for `X`: `isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts` (its hypothesis `hqa`
-  is the conclusion of Lemma 2.19 for the étale charts of `X`).
+  AxiomMath's `IsQuasiAffineHom.of_isPullback`).
+* Theorem 4.8 as stated follows from `RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom` and
+  Lemma 2.19 for `X`: `isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts` (its hypothesis
+  `hqa` is the conclusion of Lemma 2.19 for the étale charts of `X`).
 
 ## Proofs
 
@@ -68,7 +70,7 @@ morphism from an affine scheme to a quasi-separated algebraic space is quasi-aff
 (`AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat`, Stacks 08IR for `s`
 flat); the projection formula `R(s')_*L(f')^*A ⊗^L E ≅ R(s')_*(L(f')^*A ⊗^L L(s')^*E)` (Stacks 08IN,
 `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`); and `R(s')_*` reflects boundedness.
-The symmetry of `⊗^L` is `Spaces.tensorBraiding`.
+The symmetry of `⊗^L` is `AlgebraicSpace.tensorBraiding`.
 
 *`isRelativelyPerfect_of_pull`* (for 4.6 and 4.7): for a commutative square
 `q ≫ f = g ≫ p` with `p` flat and `q` flat surjective and `A ∈ D^b_qc(X)`, `Lp^*A ∈ D^b_qc(U)`, so
@@ -97,10 +99,9 @@ hence flat, so `Lk^*L(pr₁)^*E ≅ Lv^*Lq^*E` is `g'`-perfect (`isRelativelyPer
   (`isRelativelyPerfect_pull_of_pushReflectsBounded`, `isRelativelyPerfect_pull_of_factorization`)
   are steps; Proposition 4.5 is proved as stated (`isRelativelyPerfect_pull_of_isQuasiAffineHom`).
 
-## Assumptions
+## Implementation notes
 
-AxiomMath theorems only, as tagged inputs:
-`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
+The proofs use AxiomMath's `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
@@ -126,9 +127,10 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
 open AlgebraicGeometry.Space hiding yonedaSpace
 
-namespace RelativeFM.Spaces.RelPerfect
+namespace FourierMukai.RelativelyPerfect
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace
+
 
 universe u
 
@@ -182,7 +184,14 @@ theorem isRelativelyPerfect_of_pull {V U Y X : AlgebraicSpaces B S hS} (f : Y �
 /-- **Proposition 4.6** (`prop:relative_perfect_smooth_locality_descent`): let `f : Y ⟶ X` and
 `s : U ⟶ X` be morphisms of algebraic spaces with `s` flat and surjective, and
 `s' : W ⟶ Y`, `f' : W ⟶ U` the fibered square.  If `E ∈ D_qc(Y)` and `L(s')^*E` is `f'`-perfect,
-then `E` is `f`-perfect. -/
+then `E` is `f`-perfect.
+
+Source statement: Let $f\colon Y\to X$ be a morphism of algebraic spaces. Suppose that $s\colon U\to
+X$ is a flat surjective morphism of algebraic spaces. Consider the fibered square
+\begin{displaymath} \begin{tikzcd} {Y\times_{X} U} & {U} \\ {Y} & {X.} \arrow["{f^\prime}",
+from=1-1, to=1-2] \arrow["{s^\prime}"', from=1-1, to=2-1] \arrow["s", from=1-2, to=2-2] \arrow["f"',
+from=2-1, to=2-2] \end{tikzcd} \end{displaymath} If $\mathbf{L}(s^\prime)^\ast E$ is
+$f^\prime$-perfect where $E\in D_{\operatorname{qc}}(Y)$, then $E$ is $f$-perfect. -/
 @[paper GL26 "prop:relative_perfect_smooth_locality_descent"]
 theorem isRelativelyPerfect_of_pull_of_isPullback {Y X U W : AlgebraicSpaces B S hS} (f : Y ⟶ X) (s
     : U ⟶ X) {s' : W ⟶ Y}
@@ -190,7 +199,7 @@ theorem isRelativelyPerfect_of_pull_of_isPullback {Y X U W : AlgebraicSpaces B S
     (hssurj : IsSurjective B S hS s.hom) {E : D B S hS Y} (hE : Dqc Y E)
     (h : IsRelativelyPerfect f' ((pull s').obj E)) : IsRelativelyPerfect f E :=
   isRelativelyPerfect_of_pull f s s' f' sq.w hsfl
-    (Kernels.isFlat_of_isPullback' sq.flip hsfl)
+    (IntegralTransform.isFlatHom_of_isPullback sq.flip hsfl)
     (isSurjective_of_isPullback B S hS sq.flip hssurj) hE h
 
 end Descent
@@ -207,7 +216,7 @@ boundedness on `D_qc(W)`.  If `E` is `f`-perfect, then `L(s')^*E` is `f'`-perfec
 
 This gives Proposition 4.5; `hbc` holds for `s` flat
 (`isRelativelyPerfect_pull_of_pushReflectsBounded`) and, more generally, for `s`, `f` Tor
-independent (Stacks 08IR; `Dbcoh.isRelativelyPerfect_pull_of_torIndependent`). -/
+independent (Stacks 08IR; `BaseChange.isRelativelyPerfect_pull_of_torIndependent`). -/
 theorem isRelativelyPerfect_pull_of_baseChangeIso {Y X U W : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (s : U ⟶ X) {s' : W ⟶ Y} {f' : W ⟶ U} (sq : IsPullback s' f' f s)
     (hsqc : IsQuasiCompact B S hS s.hom) (hsqs : IsQuasiSeparated B S hS s.hom)
@@ -234,7 +243,7 @@ theorem isRelativelyPerfect_pull_of_baseChangeIso {Y X U W : AlgebraicSpaces B S
   -- the symmetry of `⊗^L` and the projection formula
   have h₃ : Dbqc Y (tensorObj ((push s').obj ((pull f').obj A)) E) :=
     Perfectness.dbqc_of_iso (((tensorBraiding Y).app E).app _) h₂
-  have hpf := Spaces.BaseChange.isIso_projectionFormulaMap s' hs'qc hs'qs _ hG E hE.1
+  have hpf := isIso_smallEtaleProjectionFormulaMap B S hS s' hs'qc hs'qs _ hG E hE.1
   have h₄ : Dbqc Y ((push s').obj (tensorObj ((pull f').obj A) ((pull s').obj E))) :=
     Perfectness.dbqc_of_iso (@asIso _ _ _ _ _ hpf) h₃
   -- `R(s')_*` reflects boundedness
@@ -262,7 +271,8 @@ theorem isRelativelyPerfect_pull_of_pushReflectsBounded {Y X U W : AlgebraicSpac
     IsRelativelyPerfect f' ((pull s').obj E) :=
   isRelativelyPerfect_pull_of_baseChangeIso f s sq hsqc hsqs hXqc
     (fun A hA => ⟨@asIso _ _ _ _ _
-      (Spaces.BaseChange.isIso_baseChange_map_of_isFlat sq.flip hsqc hsqs hsfl A hA)⟩) hrefl hE
+      (isIso_smallEtaleDerivedBaseChangeMap_of_isFlat sq.flip hsqc hsqs hsfl A hA)⟩) hrefl
+        hE
 
 /-- **Proposition 4.5** (`prop:relative_perfect_smooth_locality_ascent`) **for `s` given with a
 factorization** `s = j ≫ p` into a quasi-compact open immersion `j : U ⟶ P` and an affine morphism
@@ -342,8 +352,8 @@ theorem etaleLocally_of_flatLocally {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     h U V p q g w hU hV (isFlat_of_isEtale B S hS hp) hps (isFlat_of_isEtale B S hS hq) hqs
 
 /-- **Stacks 03H6**: a quasi-compact algebraic space has an étale surjective chart from an affine
-scheme of the site (AxiomMath's `isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover`
-and `presheafSurjective_iff_isSurjective_yoneda`, in the import closure). -/
+scheme of the site (AxiomMath's `isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover` and
+`presheafSurjective_iff_isSurjective_yoneda`). -/
 theorem exists_affine_etale_chart (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1) :
     ∃ (U : BigFppfOver B S hS) (p : yonedaSpace B S hS U ⟶ X),
@@ -417,7 +427,15 @@ include hZ in
 morphism of algebraic spaces with `X` quasi-compact quasi-separated and `Y` quasi-compact, and
 `E ∈ D_qc(Y)`.  If `Lq^*E` is `g`-perfect for every commutative square `q ≫ f = g ≫ p` where
 `p : U ⟶ X` and `q : V ⟶ Y` are flat surjective morphisms from quasi-compact quasi-separated
-schemes, then `E` is `f`-perfect. -/
+schemes, then `E` is `f`-perfect.
+
+Source statement: Let $f\colon Y\to X$ be a morphism of algebraic spaces with $X$ quasi-compact
+quasi-separated and $Y$ quasi-compact. Choose $E\in D_{\operatorname{qc}}(Y)$. Assume
+$\mathbf{L}q^\ast E$ is $g$-perfect for every commutative diagram \begin{displaymath} \begin{tikzcd}
+V & U \\ {Y} & {X} \arrow["g", from=1-1, to=1-2] \arrow["q"', from=1-1, to=2-1] \arrow["p",
+from=1-2, to=2-2] \arrow["f"', from=2-1, to=2-2] \end{tikzcd} \end{displaymath} where $p$ and $q$
+are flat surjective morphisms from quasi-compact quasi-separated schemes. Then $E$ is $f$-perfect.
+-/
 @[paper GL26 "cor:smooth_locally_f_perfect_implies_f_perfect"]
 theorem isRelativelyPerfect_of_flatLocally {Y X :
     AlgebraicSpaces B S hS}
@@ -436,8 +454,8 @@ derived direct image along the base change `Y ×_X U' ⟶ Y` reflects boundednes
 (`hrefl`).  If `E` is `f`-perfect, then `Lq^*E` is `g`-perfect for every commutative square
 `q ≫ f = g ≫ p` with `p`, `q` étale morphisms from quasi-compact quasi-separated schemes.
 
-`hrefl` follows from Lemma 2.19 (`u` is quasi-affine) and Lemma 4.4 (for its base change); neither
-is available in `FourierMukaiSpaces` in that generality (module docstring). -/
+`hrefl` follows from Lemma 2.19 (`u` is quasi-affine) and Lemma 4.4 (for its base change) (module
+docstring). -/
 theorem etaleLocally_of_isRelativelyPerfect {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hrefl : ∀ (U' : BigFppfOver B S hS) (u : yonedaSpace B S hS U' ⟶ X),
@@ -520,18 +538,28 @@ theorem isRelativelyPerfect_iff_etaleLocally_of_pushReflectsBounded
 
 include hZ in
 /-- **Proposition 4.5** (`prop:relative_perfect_smooth_locality_ascent`), **as stated in GL26, from
-Lemma 4.4** (`RelPerfect.pushReflectsBounded_of_isQuasiAffineHom`): let `f : Y ⟶ X` be a morphism of
-quasi-compact quasi-separated algebraic spaces, `s : U ⟶ X` a flat quasi-affine morphism from a
-quasi-compact quasi-separated algebraic space, and `s' : W ⟶ Y`, `f' : W ⟶ U` the fibered square.
-If `E` is `f`-perfect, then `L(s')^*E` is `f'`-perfect.  The base change `s'` is quasi-affine
-(Stacks 03WO) and a morphism of quasi-compact quasi-separated spaces, so Lemma 4.4 applies to it. -/
+Lemma 4.4** (`RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`): let `f : Y ⟶ X` be a
+morphism of quasi-compact quasi-separated algebraic spaces, `s : U ⟶ X` a flat quasi-affine morphism
+from a quasi-compact quasi-separated algebraic space, and `s' : W ⟶ Y`, `f' : W ⟶ U` the fibered
+square. If `E` is `f`-perfect, then `L(s')^*E` is `f'`-perfect.  The base change `s'` is
+quasi-affine (Stacks 03WO) and a morphism of quasi-compact quasi-separated spaces, so Lemma 4.4
+applies to it.
+
+Source statement: Let $f\colon Y\to X$ be a morphism of quasi-compact quasi-separated algebraic
+spaces. Suppose that $s\colon U\to X$ is a flat quasi-affine morphism from a quasi-compact
+quasi-separated algebraic space. Consider the tor-independent fibered square \begin{displaymath}
+\begin{tikzcd} {Y\times_{X} U} & {U} \\ {Y} & {X.} \arrow["{f^\prime}", from=1-1, to=1-2]
+\arrow["{s^\prime}"', from=1-1, to=2-1] \arrow["s", from=1-2, to=2-2] \arrow["f"', from=2-1, to=2-2]
+\end{tikzcd} \end{displaymath} If $E\in D_{\operatorname{qc}}(Y)$ is $f$-perfect, then
+$\mathbf{L}(s^\prime)^\ast E$ is $f^\prime$-perfect. -/
+@[paper GL26 "prop:relative_perfect_smooth_locality_ascent"]
 theorem isRelativelyPerfect_pull_of_isQuasiAffineHom
     {Y X U W : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (s : U ⟶ X) {s' : W ⟶ Y} {f' : W ⟶ U} (sq : IsPullback s' f' f s)
     (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (hUqc : IsQuasiCompactSpace B S hS U.1) (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.1)
-    (hsfl : IsFlatHom s) (hsqa : Statements.IsQuasiAffineHom s) {E : D B S hS Y}
+    (hsfl : IsFlatHom s) (hsqa : AlgebraicSpace.IsQuasiAffineHom s) {E : D B S hS Y}
     (hE : IsRelativelyPerfect f E) : IsRelativelyPerfect f' ((pull s').obj E) := by
   have hsqc := (AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace B S hS) hZ X.2 hXqs
     hUqc s.hom
@@ -540,11 +568,13 @@ theorem isRelativelyPerfect_pull_of_isQuasiAffineHom
   have sq' := AlgebraicSpaces.isPullback_hom B S hS sq.flip
   have hs'qc : IsQuasiCompact B S hS s'.hom := isQuasiCompact_of_isPullback B S hS sq' hsqc
   have hs'qs : IsQuasiSeparated B S hS s'.hom := isQuasiSeparated_of_isPullback B S hS sq' hsqs
-  have hs'qa : Statements.IsQuasiAffineHom s' := IsQuasiAffineHom.of_isPullback sq' hsqa
+  have hs'qa : AlgebraicSpace.IsQuasiAffineHom s' :=
+    AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback
+    sq' hsqa
   exact isRelativelyPerfect_pull_of_pushReflectsBounded f s sq hsqc
       hsqs
     hXqc hsfl
-    (RelPerfect.pushReflectsBounded_of_isQuasiAffineHom hZ s'
+    (pushReflectsBounded_of_isQuasiAffineHom hZ s'
       ⟨(AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) Y.2 hYqc _
       hs'qc,
       isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ W.2 hYqs hs'qs, hYqs, hs'qc,
@@ -552,8 +582,8 @@ theorem isRelativelyPerfect_pull_of_isQuasiAffineHom
 
 include hZ in
 /-- **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`), **as stated in GL26, from Lemma 4.4**
-(`RelPerfect.pushReflectsBounded_of_isQuasiAffineHom`) **and Lemma 2.19 for `X`** (`hqa`: every
-étale morphism `U' ⟶ X` from an affine scheme is quasi-affine): let `X` be a quasi-compact
+(`RelativelyPerfect.pushReflectsBounded_of_isQuasiAffineHom`) **and Lemma 2.19 for `X`** (`hqa`:
+every étale morphism `U' ⟶ X` from an affine scheme is quasi-affine): let `X` be a quasi-compact
 quasi-separated algebraic space and `f : Y ⟶ X` a quasi-compact quasi-separated morphism of
 algebraic spaces.  Then `E ∈ D_qc(Y)` is `f`-perfect if and only if `Lq^*E` is `g`-perfect for every
 commutative square `q ≫ f = g ≫ p` with `p : U ⟶ X`, `q : V ⟶ Y` étale surjective morphisms from
@@ -564,7 +594,7 @@ theorem isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hqa : ∀ (U' : BigFppfOver B S hS) (u : yonedaSpace B S hS U' ⟶ X),
       IsAffine ((BigFppfOver.toScheme B S hS).obj U') → IsEtale B S hS u.hom →
-      Statements.IsQuasiAffineHom u)
+      AlgebraicSpace.IsQuasiAffineHom u)
     {E : D B S hS Y} (hE : Dqc Y E) :
     IsRelativelyPerfect f E ↔ EtaleLocallyRelativelyPerfect f E := by
   have hYqc := (AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) X.2 hXqc f.hom
@@ -584,16 +614,15 @@ theorem isRelativelyPerfect_iff_etaleLocally_of_quasiAffine_charts
         (yonedaSpace B S hS U').2
         ((AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine B S hS) hZ U' hU')
         u.hom)
-  exact RelPerfect.pushReflectsBounded_of_isQuasiAffineHom hZ _
+  exact pushReflectsBounded_of_isQuasiAffineHom hZ _
     ⟨(AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact B S hS) Y.2 hYqc _ h₁,
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ (pullback f u).2 hYqs h₂, hYqs, h₁,
-    h₂⟩ hYqc (IsQuasiAffineHom.of_isPullback sq' (hqa U' u hU' hu))
+    h₂⟩ hYqc (AlgebraicGeometry.Space.IsQuasiAffineHom.of_isPullback sq' (hqa U' u hU' hu))
 
 include hZ in
 /-- **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`) **when the étale charts of `X` are
-affine morphisms**, unconditionally (AxiomMath inputs only): let `X` be a quasi-compact
-quasi-separated algebraic space such that every étale morphism `U' ⟶ X` from an affine scheme is
-affine (`haffu`; for instance `X` separated,
+affine morphisms**: let `X` be a quasi-compact quasi-separated algebraic space such that every étale
+morphism `U' ⟶ X` from an affine scheme is affine (`haffu`; for instance `X` separated,
 `isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated`), and `f : Y ⟶ X` a quasi-compact
 morphism.  Then `E ∈ D_qc(Y)` is `f`-perfect if and only if `Lq^*E` is `g`-perfect for every
 commutative square `q ≫ f = g ≫ p` with `p`, `q` étale surjective morphisms from quasi-compact
@@ -615,13 +644,12 @@ theorem isRelativelyPerfect_iff_etaleLocally_of_affine_charts
         (haffu U' u hU' hu))) hE
 
 include hZ in
-/-- **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`) **for `X` separated**,
-unconditionally (AxiomMath inputs only): let `X` be a quasi-compact separated algebraic space
-(separated in the absolute sense of Stacks 03BS; then `X` is quasi-separated) and `f : Y ⟶ X` a
-quasi-compact morphism of algebraic spaces.  Then `E ∈ D_qc(Y)` is `f`-perfect if and only if
-`Lq^*E` is `g`-perfect for every commutative square `q ≫ f = g ≫ p` with `p : U ⟶ X`, `q : V ⟶ Y`
-étale surjective morphisms from quasi-compact quasi-separated schemes.  A morphism from an affine
-scheme to a separated space is affine (Stacks 08GB (4),
+/-- **Theorem 4.8** (`thm:relative_perf_iff_smooth_locally`) **for `X` separated**: let `X` be a
+quasi-compact separated algebraic space (separated in the absolute sense of Stacks 03BS; then `X` is
+quasi-separated) and `f : Y ⟶ X` a quasi-compact morphism of algebraic spaces.  Then `E ∈ D_qc(Y)`
+is `f`-perfect if and only if `Lq^*E` is `g`-perfect for every commutative square `q ≫ f = g ≫ p`
+with `p : U ⟶ X`, `q : V ⟶ Y` étale surjective morphisms from quasi-compact quasi-separated schemes.
+A morphism from an affine scheme to a separated space is affine (Stacks 08GB (4),
 `AlgebraicGeometry.Space.isAffineHom_of_isAffineSpace_source_of_isAbsolutelySeparated`).
 
 The printed statement is for `X` quasi-compact quasi-separated; the general case needs Lemmas 2.19
@@ -639,4 +667,4 @@ theorem isRelativelyPerfect_iff_etaleLocally_of_isAbsolutelySeparated
 
 end Local
 
-end RelativeFM.Spaces.RelPerfect
+end FourierMukai.RelativelyPerfect

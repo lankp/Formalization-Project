@@ -27,7 +27,7 @@ regenerate").
 * **usable†**: the tagged declaration does **not** apply to algebraic spaces as stated (see
   "Universes" below), but an **untagged** AxiomMath declaration, named in the table, states
   the manuscript's use for spaces.  Using it is a use of AxiomMath without a tag to cite, so the
-  tagged input that carries it names the declaration.
+  docstring that uses it names the declaration.
 * **partial**: only part of what the manuscript uses, a special case, or a site-level statement
   with no space-level counterpart in the table.
 * **schemes only**: the declarations are for schemes (or rings) and the manuscript needs the

@@ -1,10 +1,14 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Functors
+import FourierMukai.CategoricalPreliminaries.Mates.Section
 import FourierMukai.IntegralTransform.Kernels.Basic
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 import StacksFrontier.AlgebraicGeometry.Stacks.QuasiSeparatedDiagonal
-import FourierMukai.BaseChange.BaseChangeIsomorphisms
 
 /-!
 # GL26 Lemma 2.25 (`lem:funct_on_kernel`) over algebraic spaces
@@ -34,12 +38,11 @@ and only the projection map is not invertible in general.  It is invertible at `
 `Δ` is quasi-compact (its presheaf diagonal is a closed immersion since `f` is separated, Stacks
 04CG) and quasi-separated (a monomorphism).
 
-## Inputs
+## Implementation notes
 
-The tagged AxiomMath inputs `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap` (Stacks
-08IN, `FourierMukai/BaseChange/ComparisonMaps.lean`) and
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks 08F4,
-`FourierMukai/AlgebraicSpace/DqcFunctors.lean`); no new input.
+The proof uses AxiomMath's `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap` (Stacks
+08IN) and `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback` (Stacks
+08F4).
 
 ## Rendering
 
@@ -56,9 +59,11 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Kernels
+namespace FourierMukai.IntegralTransform
 
-open RelativeFM.Spaces RelativeFM.Spaces.BaseChange RelativeFM.Spaces.Statements
+open FourierMukai.CategoricalPreliminaries
+
+open FourierMukai.AlgebraicSpace FourierMukai.BaseChange
 
 universe u
 
@@ -69,10 +74,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {S' Y : AlgebraicSpaces B S hS} (f : Y ⟶ S')
-
-/-- **The kernel `RΔ_*𝒪_Y ∈ D(Y ×_S Y)`** (GL26 Lemma 2.25), `Δ = pullback.diagonal f`. -/
-abbrev diagKernel : D B S hS (pullback f f) :=
-  (push (pullback.diagonal f)).obj (structureObj Y)
 
 /-! ### The diagonal is quasi-compact and quasi-separated -/
 
@@ -114,81 +115,87 @@ theorem isQuasiSeparated_diagonal :
 
 /-! ### The comparison `Φ_{RΔ_*𝒪_Y} ⟶ 𝟭` -/
 
-/-- `Lp₁^* ⋙ LΔ^* ≅ 𝟭`, from `L(Δ ≫ p₁)^* ≅ LΔ^* Lp₁^*` (Stacks 0D6D), `Δ ≫ p₁ = 𝟙` and
+section Section
+
+variable {W : AlgebraicSpaces B S hS} (Δ : Y ⟶ W) (p q : W ⟶ Y) (hp : Δ ≫ p = 𝟙 Y)
+  (hq : Δ ≫ q = 𝟙 Y)
+
+/-- `Lp^* ⋙ LΔ^* ≅ 𝟭`, from `L(Δ ≫ p)^* ≅ LΔ^*Lp^*` (Stacks 0D6D), `Δ ≫ p = 𝟙` and
 `L(𝟙)^* ≅ 𝟭`. -/
-def diagPullIso :
-    pull (pullback.fst f f) ⋙ pull (pullback.diagonal f) ≅ 𝟭 (D B S hS Y) :=
-  (pullComp B S hS (pullback.diagonal f) (pullback.fst f f)).symm ≪≫
-    eqToIso (by rw [pullback.diagonal_fst]) ≪≫ (canon B S hS).idIso Y
+def sectionPullIso : pull p ⋙ pull Δ ≅ 𝟭 (D B S hS Y) :=
+  (pullPushData B S hS).sectionPullIso Δ p hp
 
-/-- `RΔ_* ⋙ Rp₂_* ≅ 𝟭`, from `R(Δ ≫ p₂)_* ≅ Rp₂_* RΔ_*` (Stacks 0D6E), `Δ ≫ p₂ = 𝟙` and
+/-- `RΔ_* ⋙ Rq_* ≅ 𝟭`, from `R(Δ ≫ q)_* ≅ Rq_*RΔ_*` (Stacks 0D6E), `Δ ≫ q = 𝟙` and
 `R(𝟙)_* ≅ 𝟭`. -/
-def diagPushIso :
-    push (pullback.diagonal f) ⋙ push (pullback.snd f f) ≅ 𝟭 (D B S hS Y) :=
-  ((pullPushData B S hS).pushComp (pullback.diagonal f) (pullback.snd f f)).symm ≪≫
-    eqToIso (by rw [pullback.diagonal_snd]) ≪≫ (pullPushData B S hS).pushId Y
+def sectionPushIso : push Δ ⋙ push q ≅ 𝟭 (D B S hS Y) :=
+  (pullPushData B S hS).sectionPushIso Δ q hq
 
-/-- First step: `Φ_K = Rp₂_*(Lp₁^*(-) ⊗ K) ≅ Rp₂_*(K ⊗ Lp₁^*(-))` (symmetry of `⊗^L`). -/
-def diagStep₁ :
-    transformOver f f (diagKernel f) ≅
-      pull (pullback.fst f f) ⋙ (tensor (pullback f f)).obj (diagKernel f) ⋙
-        push (pullback.snd f f) :=
-  Functor.isoWhiskerLeft (pull (pullback.fst f f))
-    (Functor.isoWhiskerRight ((tensorBraiding (pullback f f)).app (diagKernel f)).symm
-      (push (pullback.snd f f)))
+/-- `Lq^* ⋙ LΔ^* ≅ 𝟭` and `RΔ_* ⋙ Rq_* ≅ 𝟭` are conjugate. -/
+theorem conjugateEquiv_sectionPullIso_hom :
+    conjugateEquiv Adjunction.id ((pullPushAdj q).comp (pullPushAdj Δ))
+      (sectionPullIso Δ q hq).hom = (sectionPushIso Δ q hq).inv :=
+  (pullPushData B S hS).conjugateEquiv_sectionPullIso_hom Δ q hq
+
+/-- First step: `Rq_*(Lp^*(-) ⊗ K) ≅ Rq_*(K ⊗ Lp^*(-))` for `K = RΔ_*𝒪_Y` (symmetry of `⊗^L`). -/
+def sectionStep₁ :
+    spanTransform p q ((push Δ).obj (structureObj Y)) ≅
+      pull p ⋙ (tensor W).obj ((push Δ).obj (structureObj Y)) ⋙ push q :=
+  Functor.isoWhiskerLeft (pull p) (Functor.isoWhiskerRight
+    ((tensorBraiding W).app ((push Δ).obj (structureObj Y))).symm (push q))
 
 /-- Second step: the projection map for `Δ` at `𝒪_Y`,
-`Rp₂_*(RΔ_*𝒪_Y ⊗ A) ⟶ Rp₂_*RΔ_*(𝒪_Y ⊗ LΔ^*A)` at `A = Lp₁^*E` (Stacks 08IN). -/
-def diagStep₂ :
-    pull (pullback.fst f f) ⋙ (tensor (pullback f f)).obj (diagKernel f) ⋙
-        push (pullback.snd f f) ⟶
-      pull (pullback.fst f f) ⋙ (pull (pullback.diagonal f) ⋙
-        (tensor Y).obj (structureObj Y) ⋙ push (pullback.diagonal f)) ⋙
-          push (pullback.snd f f) :=
-  Functor.whiskerLeft (pull (pullback.fst f f))
-    (Functor.whiskerRight (projNatRight (pullback.diagonal f) (structureObj Y))
-      (push (pullback.snd f f)))
+`Rq_*(RΔ_*𝒪_Y ⊗ A) ⟶ Rq_*RΔ_*(𝒪_Y ⊗ LΔ^*A)` at `A = Lp^*E` (Stacks 08IN). -/
+def sectionStep₂ :
+    pull p ⋙ (tensor W).obj ((push Δ).obj (structureObj Y)) ⋙ push q ⟶
+      pull p ⋙ (pull Δ ⋙ (tensor Y).obj (structureObj Y) ⋙ push Δ) ⋙ push q :=
+  Functor.whiskerLeft (pull p)
+    (Functor.whiskerRight (projNatRight Δ (structureObj Y)) (push q))
 
 /-- Third step: the unit law and pseudofunctoriality,
-`Rp₂_*RΔ_*(𝒪_Y ⊗ LΔ^*Lp₁^*(-)) ≅ R(p₂Δ)_*L(p₁Δ)^* = 𝟭`. -/
-def diagStep₃ :
-    pull (pullback.fst f f) ⋙ (pull (pullback.diagonal f) ⋙
-        (tensor Y).obj (structureObj Y) ⋙ push (pullback.diagonal f)) ⋙
-          push (pullback.snd f f) ≅ 𝟭 (D B S hS Y) :=
-  Functor.isoWhiskerLeft (pull (pullback.fst f f))
-      (Functor.isoWhiskerRight (Functor.isoWhiskerLeft (pull (pullback.diagonal f))
-        (Functor.isoWhiskerRight (tensorLeftUnitor Y) (push (pullback.diagonal f)) ≪≫
-          Functor.leftUnitor _)) (push (pullback.snd f f))) ≪≫
-    Functor.isoWhiskerLeft (pull (pullback.fst f f))
-      (Functor.associator (pull (pullback.diagonal f)) (push (pullback.diagonal f))
-        (push (pullback.snd f f))) ≪≫
-    (Functor.associator _ _ _).symm ≪≫
-    Functor.isoWhiskerLeft _ (diagPushIso f) ≪≫ Functor.rightUnitor _ ≪≫ diagPullIso f
+`Rq_*RΔ_*(𝒪_Y ⊗ LΔ^*Lp^*(-)) ≅ R(qΔ)_*L(pΔ)^* = 𝟭`. -/
+def sectionStep₃ :
+    pull p ⋙ (pull Δ ⋙ (tensor Y).obj (structureObj Y) ⋙ push Δ) ⋙ push q ≅ 𝟭 (D B S hS Y) :=
+  sectionCompIso (tensorLeftUnitor Y) (sectionPushIso Δ q hq) (sectionPullIso Δ p hp)
 
-/-- **The comparison `Φ_{RΔ_*𝒪_Y} ⟶ 𝟭`** on `D(𝒪_Y)` ([GL26, Lemma 2.25]). -/
-def diagTrans : transformOver f f (diagKernel f) ⟶ 𝟭 (D B S hS Y) :=
-  (diagStep₁ f).hom ≫ diagStep₂ f ≫ (diagStep₃ f).hom
+/-- **The transform with kernel `RΔ_*𝒪_Y`**, for a section `Δ : Y ⟶ W` of `p, q : W ⟶ Y`: the
+comparison `Rq_*(Lp^*(-) ⊗^L RΔ_*𝒪_Y) ⟶ 𝟭` on `D(𝒪_Y)`. -/
+def sectionTrans : spanTransform p q ((push Δ).obj (structureObj Y)) ⟶ 𝟭 (D B S hS Y) :=
+  (sectionStep₁ Δ p q).hom ≫ sectionStep₂ Δ p q ≫ (sectionStep₃ Δ p q hp hq).hom
 
-/-- The comparison is invertible at every `E ∈ D_qc(Y)`: its only non-invertible constituent, the
-projection map for `Δ` at `(𝒪_Y, Lp₁^*E)`, is invertible by Stacks 08IN, since `Δ` is quasi-compact
-and quasi-separated, `𝒪_Y ∈ D_qc` and `Lp₁^*E ∈ D_qc` (Stacks 08F4). -/
-theorem isIso_diagTrans_app
-    (hf : IsProperHom f) {E : D B S hS Y} (hE : Dqc Y E) : IsIso ((diagTrans f).app E) := by
-  have : IsIso (projectionFormulaMap (pullback.diagonal f) (structureObj Y)
-      ((pull (pullback.fst f f)).obj E)) :=
-    Spaces.BaseChange.isIso_projectionFormulaMap _ (isQuasiCompact_diagonal f hf)
-      (isQuasiSeparated_diagonal f) _ (Dqc_structureObj Y) _
+/-- The comparison `sectionTrans` is invertible at every `E ∈ D_qc(Y)`, for `Δ` quasi-compact and
+quasi-separated: its only non-invertible constituent, the projection map for `Δ` at
+`(𝒪_Y, Lp^*E)`, is invertible by Stacks 08IN, since `𝒪_Y ∈ D_qc` and `Lp^*E ∈ D_qc`
+(Stacks 08F4). -/
+theorem isIso_sectionTrans_app (hqc : IsQuasiCompact B S hS Δ.hom)
+    (hqs : IsQuasiSeparated B S hS Δ.hom) {E : D B S hS Y} (hE : Dqc Y E) :
+    IsIso ((sectionTrans Δ p q hp hq).app E) := by
+  have : IsIso (smallEtaleProjectionFormulaMap B S hS Δ (structureObj Y) ((pull p).obj E)) :=
+    isIso_smallEtaleProjectionFormulaMap B S hS _ hqc hqs _ (Dqc_structureObj Y) _
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ E hE)
-  have : IsIso ((diagStep₂ f).app E) :=
-    inferInstanceAs (IsIso ((push (pullback.snd f f)).map
-      (projectionFormulaMap (pullback.diagonal f) (structureObj Y)
-        ((pull (pullback.fst f f)).obj E))))
-  rw [diagTrans, NatTrans.comp_app, NatTrans.comp_app]
+  have : IsIso ((sectionStep₂ Δ p q).app E) :=
+    inferInstanceAs (IsIso ((push q).map
+      (smallEtaleProjectionFormulaMap B S hS Δ (structureObj Y) ((pull p).obj E))))
+  rw [sectionTrans, NatTrans.comp_app, NatTrans.comp_app]
   infer_instance
 
+end Section
+
+/-- **The comparison `Φ_{RΔ_*𝒪_Y} ⟶ 𝟭`** on `D(𝒪_Y)` ([GL26, Lemma 2.25]): `sectionTrans` for the
+diagonal. -/
+def diagTrans : transformOver f f (diagKernel f) ⟶ 𝟭 (D B S hS Y) :=
+  sectionTrans (W := pullback f f) (pullback.diagonal f) (pullback.fst f f) (pullback.snd f f)
+    (pullback.diagonal_fst f) (pullback.diagonal_snd f)
+
+/-- The comparison is invertible at every `E ∈ D_qc(Y)`, for `f` proper. -/
+theorem isIso_diagTrans_app
+    (hf : IsProperHom f) {E : D B S hS Y} (hE : Dqc Y E) : IsIso ((diagTrans f).app E) :=
+  isIso_sectionTrans_app (W := pullback f f) (pullback.diagonal f) (pullback.fst f f)
+    (pullback.snd f f) (pullback.diagonal_fst f) (pullback.diagonal_snd f)
+    (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f) hE
+
 /-- **Lemma 2.25** (`lem:funct_on_kernel`), as an isomorphism: `Φ_{RΔ_*𝒪_Y} ≅ id` on `D_qc(Y)`,
-rendered as `(Dqc Y).ι ⋙ Φ_{RΔ_*𝒪_Y} ≅ (Dqc Y).ι`, for a proper `f : Y ⟶ S'`.  Inputs: Stacks 08F4,
-08IN. -/
+rendered as `(Dqc Y).ι ⋙ Φ_{RΔ_*𝒪_Y} ≅ (Dqc Y).ι`, for a proper `f : Y ⟶ S'`.  The proof uses Stacks
+08F4, 08IN. -/
 def diagKernelTransformIso (hf : IsProperHom
     f) :
     (Dqc Y).ι ⋙ transformOver f f (diagKernel f) ≅ (Dqc Y).ι :=
@@ -215,10 +222,10 @@ def diagKernelTransformIsoQc (hf :
 /-- **Lemma 2.25** (`lem:funct_on_kernel`), as stated: for a proper morphism `f : Y ⟶ S'` of
 algebraic spaces, with diagonal `Δ : Y ⟶ Y ×_{S'} Y`, `Φ_{RΔ_*𝒪_Y} ≅ id_{D_qc(Y)}`, as an
 isomorphism `(Dqc Y).ι ⋙ Φ_{RΔ_*𝒪_Y} ≅ (Dqc Y).ι` of functors on `D_qc(Y)` (equivalently,
-`diagKernelTransformIsoQc`).  Inputs: the tagged AxiomMath theorems Stacks 08F4 and 08IN. -/
+`diagKernelTransformIsoQc`).  The proof uses AxiomMath's theorems, Stacks 08F4 and 08IN. -/
 theorem nonempty_transformOver_diagKernel_iso_of_isProper
     (hf : IsProperHom f) :
     Nonempty ((Dqc Y).ι ⋙ transformOver f f (diagKernel f) ≅ (Dqc Y).ι) :=
   ⟨diagKernelTransformIso f hf⟩
 
-end RelativeFM.Spaces.Kernels
+end FourierMukai.IntegralTransform

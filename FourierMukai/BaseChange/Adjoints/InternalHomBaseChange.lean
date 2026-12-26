@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.RelativelyQuasiPerfect.BidualityPush
 import StacksFrontier.CategoryTheory.Monoidal.Rigid
@@ -41,14 +42,14 @@ bijective on `Hom(T, I)` for every `T`.
   `β = mate(θ⁻¹)`: the cup-product and trace compatibilities are then automatic
   (`isMonoidal_mateEquiv`, `mateEquiv_inv_trace`).
 
-Mathlib and AxiomMath's monoidal-category statements only; nothing is assumed.
+Mathlib and AxiomMath's monoidal-category statements only.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory CategoryTheory.Functor
 
-namespace RelativeFM.Spaces.BaseChangeAdjoints
+namespace FourierMukai.BaseChange
 
 universe v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄
 
@@ -80,7 +81,7 @@ theorem bijective_map_evaluation (F : C ⥤ D) [F.Monoidal] {K I : C} (K' : C) [
     Function.Bijective fun g : T ⟶ F.obj I =>
       g ▷ F.obj K ≫ LaxMonoidal.μ F I K ≫ F.map e ≫ OplaxMonoidal.η F := by
   obtain ⟨i, hi⟩ := exists_iso_whiskerRight_comp_of_tensorHomBijective e (ε_ K K') h
-    (QuasiPerfectRest.bijective_whiskerRight_comp_evaluation K K')
+    (RelativelyQuasiPerfect.bijective_whiskerRight_comp_evaluation K K')
   let := ExactPairing.map F K K'
   have hf : (fun g : T ⟶ F.obj I =>
       g ▷ F.obj K ≫ LaxMonoidal.μ F I K ≫ F.map e ≫ OplaxMonoidal.η F) =
@@ -90,7 +91,7 @@ theorem bijective_map_evaluation (F : C ⥤ D) [F.Monoidal] {K I : C} (K' : C) [
     simp only [Function.comp_apply, ExactPairing.map_evaluation, comp_whiskerRight,
       Category.assoc, ← hi, Functor.map_comp, LaxMonoidal.μ_natural_left_assoc]
   rw [hf]
-  exact (QuasiPerfectRest.bijective_whiskerRight_comp_evaluation (F.obj K) (F.obj K') T).comp
+  exact (RelativelyQuasiPerfect.bijective_whiskerRight_comp_evaluation (F.obj K) (F.obj K') T).comp
     ⟨fun a b hab => by simpa using congrArg (· ≫ F.map i.inv) hab,
       fun y => ⟨y ≫ F.map i.inv, by simp [← Functor.map_comp]⟩⟩
 
@@ -121,7 +122,7 @@ theorem bijective_whiskerRight_whiskerLeft_comp {K K' I L : C} {e : I ⊗ K ⟶ 
 
 section Twist
 
-open Functor.LaxMonoidal Functor.OplaxMonoidal QuasiPerfectRest
+open Functor.LaxMonoidal Functor.OplaxMonoidal FourierMukai.RelativelyQuasiPerfect
 
 variable (v : C ⥤ D) [v.Monoidal]
 
@@ -143,8 +144,8 @@ theorem map_contraction_comp {I : C} {I' : D} (φ : v.obj I ⟶ I') (P P' : C) [
 
 /-- **Twisting commutes with the comparison of internal Homs.**  If `φ : v I ⟶ I'` is adjoint to
 `v I ⊗ v K ⟶ v(I ⊗ K) ⟶ v L ⟶ L'` (`hφ`), then `v(I ⊗ P') ≅ v I ⊗ v P' ⟶ I' ⊗ v P'` is adjoint,
-for the twisted evaluations (`QuasiPerfectRest.twistEvaluation`) and `v(P ⊗ K) ≅ v P ⊗ v K`, to
-`v(I ⊗ P') ⊗ v(P ⊗ K) ⟶ v((I ⊗ P') ⊗ (P ⊗ K)) ⟶ v L ⟶ L'`.  (GL26: `Q ⊗ θ_E` identifies with
+for the twisted evaluations (`RelativelyQuasiPerfect.twistEvaluation`) and `v(P ⊗ K) ≅ v P ⊗ v K`,
+to `v(I ⊗ P') ⊗ v(P ⊗ K) ⟶ v((I ⊗ P') ⊗ (P ⊗ K)) ⟶ v L ⟶ L'`.  (GL26: `Q ⊗ θ_E` identifies with
 `θ_{P ⊗ E}`, Stacks 08J9, 08JJ.) -/
 theorem twistEvaluation_map {K I L : C} (e : I ⊗ K ⟶ L) {I' L' : D} (e' : I' ⊗ v.obj K ⟶ L')
     (φ : v.obj I ⟶ I') (w : v.obj L ⟶ L') (hφ : φ ▷ v.obj K ≫ e' = μ v I K ≫ v.map e ≫ w)
@@ -221,10 +222,11 @@ variable {C : Type u₁} [Category.{v₁} C] [MonoidalCategory C] [BraidedCatego
 `G` (Stacks 0B6C: both are adjoint to `F(G I ⊗ G K) ≅ F G I ⊗ F G K ⟶ I ⊗ K`). -/
 theorem pushPairing_eq_μ (I K : D) :
     letI := adj.rightAdjointLaxMonoidal
-    QuasiPerfectRest.pushPairing adj I K = LaxMonoidal.μ G I K := by
+    RelativelyQuasiPerfect.pushPairing adj I K = LaxMonoidal.μ G I K := by
   let := adj.rightAdjointLaxMonoidal
   apply MonoidalProjectionFormula.ext_of_counit adj
-  rw [map_rightAdjointLaxMonoidal_μ_comp_counit, QuasiPerfectRest.pushPairing, Functor.map_comp,
+  rw [map_rightAdjointLaxMonoidal_μ_comp_counit, RelativelyQuasiPerfect.pushPairing,
+    Functor.map_comp,
     Category.assoc, MonoidalProjectionFormula.counit_naturality',
     MonoidalProjectionFormula.map_projectionFormulaMap_comp_counit_assoc, whisker_exchange,
     tensorHom_def]
@@ -271,20 +273,20 @@ variable {CX : Type u₁} [Category.{v₁} CX] [MonoidalCategory CX] [BraidedCat
 
 /-- **The pushed-forward step of Lemma 9.2** (`lem:base_change_relative_dualizing_complex`),
 categorically.  Data: monoidal adjunctions `F ⊣ G ⊣ a` and `F' ⊣ G' ⊣ a'` (for `Lf^* ⊣ Rf_* ⊣ f^×`
-and `L(f')^* ⊣ Rf'_* ⊣ (f')^×`), monoidal functors `u`, `v` (for `Lg^*`, `L(g')^*`), a base
-change map `θ : G ⋙ u ⟶ v ⋙ G'` compatible with the cup products (`htensor`, Stacks 0H9A:
-`mate_comparison_tensor`), a map `β : a ⋙ v ⟶ u ⋙ a'` compatible with the traces at `𝟙` (`htrace`,
-Stacks 0E5L: `mateEquiv_inv_trace`) and `c : u 𝟙 ≅ 𝟙`.  Let `I` be an
-internal Hom from `K` to `a 𝟙` (`I = 𝐑𝓗om(K, f^×𝒪)`), `I'` one from `v K` to `a' 𝟙`, and
-`φ : v I ⟶ I'` the morphism adjoint to `v I ⊗ v K ⟶ v(I ⊗ K) ⟶ v a 𝟙 ⟶ a' u 𝟙 ≅ a' 𝟙` (`hφ`;
-GL26's `θ_K`).  If `G K` is dualizable, the projection maps of `K` and `v K` are invertible and
-`θ` is invertible at `I` and `K` (`hθI`, `hθK`), then **`G' φ` is an isomorphism**.
+and `L(f')^* ⊣ Rf'_* ⊣ (f')^×`), monoidal functors `u`, `v` (for `Lg^*`, `L(g')^*`), a base change
+map `θ : G ⋙ u ⟶ v ⋙ G'` compatible with the cup products (`htensor`, Stacks 0H9A:
+`isMonoidal_mateEquiv`), a map `β : a ⋙ v ⟶ u ⋙ a'` compatible with the traces at `𝟙` (`htrace`,
+Stacks 0E5L: `mateEquiv_inv_trace`) and `c : u 𝟙 ≅ 𝟙`.  Let `I` be an internal Hom from `K` to `a 𝟙`
+(`I = 𝐑𝓗om(K, f^×𝒪)`), `I'` one from `v K` to `a' 𝟙`, and `φ : v I ⟶ I'` the morphism adjoint to
+`v I ⊗ v K ⟶ v(I ⊗ K) ⟶ v a 𝟙 ⟶ a' u 𝟙 ≅ a' 𝟙` (`hφ`; GL26's `θ_K`).  If `G K` is dualizable, the
+projection maps of `K` and `v K` are invertible and `θ` is invertible at `I` and `K` (`hθI`, `hθK`),
+then **`G' φ` is an isomorphism**.
 
 By the diagram `diag:relative_dual_base_change_compatibility`: `u(G I)` and
 `G'(I')` are both internal Homs from `u(G K) ≅ G'(v K)` to `𝟙` (Stacks 0GG5 as
-`QuasiPerfectRest.bijective_pushEvaluation`, transported along `u` by `bijective_map_evaluation`),
-and `θ_I ≫ G' φ` commutes with the two evaluations (the cup product, the naturality of `θ`, the
-trace), so it is invertible (`isIso_of_whiskerRight_comp_eq`). -/
+`RelativelyQuasiPerfect.bijective_pushEvaluation`, transported along `u` by
+`bijective_map_evaluation`), and `θ_I ≫ G' φ` commutes with the two evaluations (the cup product,
+the naturality of `θ`, the trace), so it is invertible (`isIso_of_whiskerRight_comp_eq`). -/
 theorem isIso_map_of_evaluation
     (htensor : ∀ A A' : CY,
       letI := adj.rightAdjointLaxMonoidal
@@ -309,11 +311,11 @@ theorem isIso_map_of_evaluation
   let := adj₂.rightAdjointLaxMonoidal
   -- `u (G I)` is an internal Hom from `u (G K)` to `𝟙`
   have h₁ := bijective_whiskerRight_comp_iso
-    (bijective_map_evaluation u K' (QuasiPerfectRest.bijective_pushEvaluation adj adj' hI))
+    (bijective_map_evaluation u K' (RelativelyQuasiPerfect.bijective_pushEvaluation adj adj' hI))
     (inv (η u) ≫ c.hom)
   -- `G' I'` is an internal Hom from `u (G K)` to `𝟙`, through `θ_K`
   have h₂ := bijective_whiskerRight_whiskerLeft_comp
-    (QuasiPerfectRest.bijective_pushEvaluation adj₂ adj₂' hI') (θ.app K)
+    (RelativelyQuasiPerfect.bijective_pushEvaluation adj₂ adj₂' hI') (θ.app K)
   have hψ := isIso_of_whiskerRight_comp_eq h₁ h₂ (θ.app I ≫ G'.map φ) ?_
   · exact IsIso.of_isIso_comp_left (θ.app I) (G'.map φ)
   simp only [pushPairing_eq_μ, IsIso.hom_inv_id_assoc, Category.assoc]
@@ -354,4 +356,4 @@ theorem isIso_map_of_mates (α : u ⋙ F' ⟶ F ⋙ v) [NatTrans.IsMonoidal α]
 
 end PushedForward
 
-end RelativeFM.Spaces.BaseChangeAdjoints
+end FourierMukai.BaseChange

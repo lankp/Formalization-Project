@@ -7,7 +7,7 @@ import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.InvertibleDerivedDescent
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.SurjectiveEtaleCharts
 import FourierMukai.Mates.MonoidalPull
 import FourierMukai.RelativelyPerfect.Locality
-import FourierMukai.Statements.Discharge
+import FourierMukai.Statements.NonVacuity
 import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.InvertibleEquivalence
 import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveFpqcLocalAtTarget
 import StacksFrontier.CategoryTheory.Monoidal.InvertibleObjectDual
@@ -21,18 +21,18 @@ presentation `s : U ⟶ X` ([GL26b, Lemma 3.1]).
 
 ## Main results
 
-* `RelativeFM.Spaces.isInvertible_pull`: derived pullback preserves invertible objects.
-* `RelativeFM.Spaces.isInvertible_of_isInvertible_pull`: an object whose derived pullback along an
-  étale surjection is invertible is invertible.
-* `RelativeFM.Spaces.exists_isFinitePresentation_isEtale_isSurjective_chart`: a quasi-compact
-  quasi-separated algebraic space has an étale presentation by an affine scheme.
-* `RelativeFM.Spaces.isInvertible_iff_exists_isInvertible_pull`: **Lemma 3.1**
+* `FourierMukai.AlgebraicSpace.isInvertible_pull`: derived pullback preserves invertible objects.
+* `FourierMukai.AlgebraicSpace.isInvertible_of_isInvertible_pull`: an object whose derived pullback
+  along an étale surjection is invertible is invertible.
+* `FourierMukai.AlgebraicSpace.exists_isFinitePresentation_isEtale_isSurjective_chart`: a
+  quasi-compact quasi-separated algebraic space has an étale presentation by an affine scheme.
+* `FourierMukai.AlgebraicSpace.isInvertible_iff_exists_isInvertible_pull`: **Lemma 3.1**
   (`lem:invertible_via_etale_presentation`).
 
 ## Implementation notes
 
 Invertibility is AxiomMath's `CategoryTheory.MonoidalCategory.IsInvertible` ([Stacks, Tag 0FFN])
-for the monoidal structure `RelativeFM.Spaces.Mates.monoidalD` of `D(X)` ([Stacks, Tag 0FPT]).
+for the monoidal structure `FourierMukai.Mates.monoidalD` of `D(X)` ([Stacks, Tag 0FPT]).
 
 ## References
 
@@ -49,7 +49,7 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
 open AlgebraicGeometry.Space hiding yonedaSpace
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -67,7 +67,7 @@ theorem isInvertible_pull (f : Y ⟶ X) {E : D B S hS X} (hE : IsInvertible E) :
 
 /-- The structure sheaf `𝒪_X` is an invertible object of `D(X)`: it is the unit of `⊗^L`. -/
 theorem isInvertible_structureObj (X : AlgebraicSpaces B S hS) :
-    IsInvertible (Kernels.structureObj X) :=
+    IsInvertible (IntegralTransform.structureObj X) :=
   isInvertible_unit
 
 /-- An object `E` of `D(X)` whose derived pullback along an étale surjection `s : U ⟶ X` is
@@ -117,7 +117,7 @@ theorem exists_isFinitePresentation_isEtale_isSurjective_chart (X : AlgebraicSpa
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     ∃ (U : BigFppfOver B S hS) (s : yonedaSpace B S hS U ⟶ X),
       IsFinitePresentation B S hS s.hom ∧ IsEtale B S hS s.hom ∧ IsSurjective B S hS s.hom := by
-  obtain ⟨U, s, hU, hs, hsurj⟩ := RelPerfect.exists_affine_etale_chart X hXqc
+  obtain ⟨U, s, hU, hs, hsurj⟩ := RelativelyPerfect.exists_affine_etale_chart X hXqc
   have hUqc : IsQuasiCompactSpace B S hS (yonedaSpace B S hS U).1 :=
     isQuasiCompactSpace_yoneda B S hS U inferInstance
   have hUqs : IsAbsolutelyQuasiSeparated B S hS hZ (yonedaSpace B S hS U).1 :=
@@ -162,16 +162,4 @@ theorem isInvertible_iff_exists_isInvertible_pull {X : AlgebraicSpaces B S hS}
     exists_isFinitePresentation_isEtale_isSurjective_chart hZ X hXqc hXqs
   exact ⟨U, s, hfp, hs, hsurj, isInvertible_pull s hE⟩
 
-/-- **Non-vacuity of Lemma 3.1** (`lem:invertible_via_etale_presentation`): the space of an affine
-locally Noetherian scheme `S` is quasi-compact and quasi-separated; the structure sheaf is an
-invertible object on every algebraic space (`isInvertible_structureObj`). -/
-theorem isInvertible_iff_exists_isInvertible_pull_nonVacuity (B : BigFppfSite.{u})
-    (S : Scheme.{u}) (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u})) [IsAffine S]
-    [IsLocallyNoetherian S] :
-    IsQuasiCompactSpace B S hS (baseSpace B S hS).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS hZ (baseSpace B S hS).1 :=
-  have hN := Statements.isNoetherianSpace_baseSpace B S hS
-    (SpacesVerified.affineQuasiSeparated B S hS) hZ
-  ⟨hN.1, hN.2.1⟩
-
-end RelativeFM.Spaces
+end FourierMukai.AlgebraicSpace

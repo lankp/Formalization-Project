@@ -3,6 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Noetherian
 import FourierMukai.CompleteIntersection.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Size.LocalRings
 import FourierMukai.IntegralTransform.SchemeFourierMukai
@@ -40,9 +41,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open AlgebraicGeometry.BigFppfOver
-open RelativeFM RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.BaseChange
-  RelativeFM.Spaces.Dbcoh RelativeFM.Spaces.Properness
-open RelativeFM.SpacesVerified.Lemma65 (isNoetherianSpace_representedSpace)
+open FourierMukai.AlgebraicSpace FourierMukai.BaseChange FourierMukai.IntegralTransform
 
 universe u
 
@@ -99,13 +98,13 @@ theorem areFourierMukaiPartners_schemeSpaceMap (hZ : B.Contains (⊤_ Scheme.{u}
     isNoetherian_pullback ((toScheme B S hS).map f₁) ((toScheme B S hS).map f₂)
   have hEq := boundedCoherentDerived_le_isQuasicoherent _ E hE
   have hK := (dbCoh_schemeKernel_iff f₁ f₂ E hEq).2 hE
-  have hY₁ := isNoetherianSpace_representedSpace hZ T₁
-  have hY₂ := isNoetherianSpace_representedSpace hZ T₂
+  have hY₁ := isNoetherian_yoneda_of_isNoetherian (hZ := hZ) T₁
+  have hY₂ := isNoetherian_yoneda_of_isNoetherian (hZ := hZ) T₂
   have hf₁ := isProperHom_schemeSpaceMap f₁
   have hf₂ := isProperHom_schemeSpaceMap f₂
   have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd (schemeSpaceMap f₁)
     (schemeSpaceMap f₂)) hY₂ (isProperHom_snd hf₁)
-  exact ⟨schemeKernel f₁ f₂ E, hK, ((Equivalences.isEquivalenceOn_transformOver_tfae hZ _ _ hY₁
+  exact ⟨schemeKernel f₁ f₂ E, hK, ((Invariance.isEquivalenceOn_transformOver_tfae hZ _ _ hY₁
     hY₂ hf₁ hf₂ (dminusCoh_of_isPseudoCoherent hZ hW hK.1.2 hK.2)).out 1 3).2
       ((isEquivalenceOn_transformOver_schemeKernel_iff f₁ f₂ E hEq).2
         ⟨fun M hM ↦ h ⟨M, hM⟩, hΦ⟩)⟩
@@ -134,12 +133,12 @@ theorem exists_linear_equivalence_fibreProduct (hZ : B.Contains (⊤_ Scheme.{u}
           AlgebraicGeometry.modulesLinear k (Over.mk π₂)
          Φ.Linear k) := by
   subst hπ₁ hπ₂
-  have hQ := isNoetherianSpace_representedSpace hZ Q
+  have hQ := isNoetherian_yoneda_of_isNoetherian (hZ := hZ) Q
   have hf₁ := isProperHom_schemeSpaceMap f₁
   have hf₂ := isProperHom_schemeSpaceMap f₂
   obtain ⟨K, hK, hΦ⟩ := Openness.areFourierMukaiPartners_baseChange hZ
     (schemeSpaceMap f₁) (schemeSpaceMap f₂) (schemeSpaceMap t)
-    (isNoetherianSpace_representedSpace hZ P) hQ hf₁ (isFlatHom_schemeSpaceMap f₁) hf₂
+    (isNoetherian_yoneda_of_isNoetherian (hZ := hZ) P) hQ hf₁ (isFlatHom_schemeSpaceMap f₁) hf₂
     (isFlatHom_schemeSpaceMap f₂) (areFourierMukaiPartners_schemeSpaceMap f₁ f₂ hZ h)
   have hq₁ : IsProperHom (pullback.snd (schemeSpaceMap f₁) (schemeSpaceMap t)) :=
     isProperHom_snd hf₁
@@ -160,7 +159,7 @@ theorem exists_linear_equivalence_fibreProduct (hZ : B.Contains (⊤_ Scheme.{u}
     (schemeSpaceFibreProductIso f₁ t) (schemeSpaceFibreProductIso f₂ t)
     ((congrArg _ (Category.comp_id _)).trans (IsPullback.isoPullback_hom_snd _))
     ((congrArg _ (Category.comp_id _)).trans (IsPullback.isoPullback_hom_snd _)) K
-    (((Equivalences.isEquivalenceOn_transformOver_tfae hZ _ _ hY₁ hY₂ hq₁ hq₂
+    (((Invariance.isEquivalenceOn_transformOver_tfae hZ _ _ hY₁ hY₂ hq₁ hq₂
       (dminusCoh_of_isPseudoCoherent hZ hW hK.1.2 hK.2)).out 1 3).1 hΦ)
 
 /-- **The fibres of Fourier–Mukai partners have equivalent derived categories**: let

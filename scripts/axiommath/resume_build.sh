@@ -57,10 +57,7 @@ esac
 [ -f "$marker" ] || exit 0
 running && exit 0
 case "$(last)" in exit=*) exit 0 ;; esac
-if [ -f /home/user/.swapfile ] && ! swapon --show=NAME --noheadings | grep -q /home/user/.swapfile; then
-  swapon /home/user/.swapfile
-fi
-[ "$(sysctl -n vm.max_map_count)" -ge 262144 ] || sysctl -qw vm.max_map_count=262144
+scripts/axiommath/swap.sh
 pgrep -f scripts/axiommath/governor.sh > /dev/null \
   || nohup setsid scripts/axiommath/governor.sh > /dev/null 2>&1 < /dev/null &
 # shellcheck disable=SC2046

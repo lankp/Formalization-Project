@@ -17,8 +17,8 @@ over `f⁻¹𝒪_X`.
 
 ## Main results
 
-* `RelativeFM.Schemes.relativePerfectness_tfae`: [GVLMRP25, Proposition 3.1], the equivalence of
-  the three conditions when `X` is quasi-separated.
+* `FourierMukai.RelativelyPerfect.relativePerfectness_tfae`: [GVLMRP25, Proposition 3.1], the
+  equivalence of the three conditions when `X` is quasi-separated.
 
 ## References
 
@@ -33,7 +33,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry DerivedCategoryB
 
-namespace RelativeFM.Schemes
+namespace FourierMukai.RelativelyPerfect
 
 universe u
 
@@ -86,4 +86,4 @@ theorem relativePerfectness_tfae [QuasiSeparatedSpace X] {E : DerivedCategory Y.
         (f.exists_bounds_tensor_pullback_iff_hasFiniteTorDimension E)
   tfae_finish
 
-end RelativeFM.Schemes
+end FourierMukai.RelativelyPerfect

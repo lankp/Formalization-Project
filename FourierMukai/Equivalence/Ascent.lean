@@ -53,7 +53,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
-namespace RelativeFM.Spaces.DescentAscent
+namespace FourierMukai.Equivalence
+
+open FourierMukai.CategoricalPreliminaries
 
 universe v₁ v₂ v₃ v₄ u₁ u₂ u₃ u₄
 
@@ -216,16 +218,17 @@ include pp₁ pp₂ in
 /-- **Ascent of full faithfulness** (the ascent step of GL26 Proposition 10.12, `prop:ascending`,
 for "fully faithful"; module docstring).  If `α` and its mate `β` are invertible, `u₁` reflects
 zero objects and `Φ` is fully faithful, then `Φ'` is fully faithful, for any right adjoint `R'` of
-`Φ'`: its unit is invertible, by the criterion `isIso_of_bijective_postcomp_of_detects` on the
-essential image of `t₁`. -/
+`Φ'`: its unit is invertible, by the criterion
+`ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero` on the essential image of `t₁`. -/
 theorem fullyFaithful_of_mates [Preadditive A] [t₁.Additive]
     (hα : ∀ B₀, IsIso (α.app B₀)) (hβ : ∀ X, IsIso ((mateEquiv pp₁ pp₂ α).app X))
     (hcons : ∀ Y : A', IsZero (u₁.obj Y) → IsZero Y) {R' : B' ⥤ A'} (adj' : Φ' ⊣ R')
     [Φ.Full] [Φ.Faithful] : Φ'.Full ∧ Φ'.Faithful := by
   have := essImage_isStableUnderShift t₁
   have hη : ∀ X, IsIso (adj'.unit.app X) := fun X => by
-    refine isIso_of_bijective_postcomp_of_detects t₁.essImage
-      (fun _ hY => isZero_of_forall_essImage pp₁ hcons hY)
+    refine CategoricalPreliminaries.ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero
+      (P := t₁.essImage)
+      (fun _ hY => isZero_of_forall_essImage pp₁ hcons fun _ hX a => hY a hX)
       (adj'.unit.app X : X ⟶ R'.obj (Φ'.obj X)) fun A ⟨B₀, ⟨e⟩⟩ => ?_
     have hb := bijective_map_of_mates pp₁ pp₂ α (hα B₀) (hβ X)
       ((Functor.FullyFaithful.ofFullyFaithful Φ).map_bijective _ _)
@@ -244,8 +247,8 @@ include pp₁ pp₂ in
 "an equivalence"; module docstring).  If `α` and its mate `β` are invertible, `u₁` and `u₂`
 reflect zero objects and `Φ` is an equivalence, then `Φ'` is an equivalence: it is fully faithful
 (`fullyFaithful_of_mates`), and the counit of `Φ' ⊣ R'` is invertible by the criterion
-`isIso_of_bijective_postcomp_of_detects` on the essential image of `t₂`, which lies in the
-essential image of `Φ'` (`t₂ Φ ≅ Φ' t₁` through `α`). -/
+`ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero` on the essential image of `t₂`, which
+lies in the essential image of `Φ'` (`t₂ Φ ≅ Φ' t₁` through `α`). -/
 theorem isEquivalence_of_mates [Preadditive A] [t₁.Additive] [Preadditive B] [t₂.Additive]
     (hα : ∀ B₀, IsIso (α.app B₀)) (hβ : ∀ X, IsIso ((mateEquiv pp₁ pp₂ α).app X))
     (hcons₁ : ∀ Y : A', IsZero (u₁.obj Y) → IsZero Y)
@@ -255,8 +258,9 @@ theorem isEquivalence_of_mates [Preadditive A] [t₁.Additive] [Preadditive B] [
   have hη : IsIso adj'.unit := adj'.unit_isIso_of_L_fully_faithful
   have := essImage_isStableUnderShift t₂
   have hε : ∀ Y, IsIso (adj'.counit.app Y) := fun Y => by
-    refine isIso_of_bijective_postcomp_of_detects t₂.essImage
-      (fun _ hY => isZero_of_forall_essImage pp₂ hcons₂ hY) (adj'.counit.app Y)
+    refine CategoricalPreliminaries.ObjectProperty.isIso_of_postcomp_bijective_of_detectsZero
+      (P := t₂.essImage)
+      (fun _ hY => isZero_of_forall_essImage pp₂ hcons₂ fun _ hX a => hY a hX) (adj'.counit.app Y)
       fun A ⟨B₁, ⟨e⟩⟩ => ?_
     let A₀ := Φ.objPreimage B₁
     let e' : Φ'.obj (t₁.obj A₀) ≅ A :=
@@ -275,4 +279,4 @@ theorem isEquivalence_of_mates [Preadditive A] [t₁.Additive] [Preadditive B] [
 
 end Ascent
 
-end RelativeFM.Spaces.DescentAscent
+end FourierMukai.Equivalence

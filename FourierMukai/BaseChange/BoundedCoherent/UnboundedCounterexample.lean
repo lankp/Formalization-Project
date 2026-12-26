@@ -12,7 +12,6 @@ import FourierMukai.Duality.RepresentedCoherent
 import FourierMukai.Examples.EllipticFibration.Coherence
 import FourierMukai.Openness.IsoTransport
 import FourierMukai.Perfectness.FieldFlatDimension
-import FourierMukai.Statements.Discharge
 import FourierMukai.Statements.NonVacuity
 import FourierMukai.WeakApproximability.GluedNormalization
 import Mathlib.NumberTheory.PrimeCounting
@@ -26,7 +25,7 @@ Example 6.17 of [GL26] (`ex:relative_perf_counterexample`): on `S = Y₁ = Y₂ 
 
 `K = 𝒪 ⊕ ⨁_{n ≥ 1} (t_n)_*𝒪[n] ∈ D^-_coh(S)`
 
-(`RelativeFM.Spaces.Dbcoh.primeSkyscraperSum`) has all its derived fibres `Lt^*K`, over the
+(`FourierMukai.BaseChange.primeSkyscraperSum`) has all its derived fibres `Lt^*K`, over the
 morphisms `t : Spec k ⟶ S` from fields, in `D^b_coh(Spec k)`, hence relatively perfect over both
 factors; but `K` is not bounded below, hence relatively perfect over neither factor.  So the
 boundedness of the kernel cannot be dropped in Proposition 6.15 (2), (3) and Theorem 6.16.
@@ -36,16 +35,16 @@ which is an isomorphism.
 
 ## Main definitions
 
-* `RelativeFM.Spaces.Dbcoh.primeSkyscraperKernel`: `K` as a kernel on `S ×_S S`.
+* `FourierMukai.BaseChange.primeSkyscraperKernel`: `K` as a kernel on `S ×_S S`.
 
 ## Main results
 
-* `RelativeFM.Spaces.Dbcoh.dminusCoh_primeSkyscraperSum`: `K ∈ D^-_coh(S)`.
-* `RelativeFM.Spaces.Dbcoh.dbCoh_pull_primeSkyscraperSum`: `Lt^*K ∈ D^b_coh(Spec k)`.
-* `RelativeFM.Spaces.Dbcoh.isRelPerfOver_baseChangeKernel_and_not_isRelPerfOver`: Example 6.17.
-* `RelativeFM.Spaces.Dbcoh.fibres_and_not_isRelPerfOver`,
-  `RelativeFM.Spaces.Dbcoh.closedFibres_and_not_isRelPerfOver` and
-  `RelativeFM.Spaces.Dbcoh.not_isRelPerfOver_iff_fibres`: this kernel satisfies every
+* `FourierMukai.BaseChange.dminusCoh_primeSkyscraperSum`: `K ∈ D^-_coh(S)`.
+* `FourierMukai.BaseChange.dbCoh_pull_primeSkyscraperSum`: `Lt^*K ∈ D^b_coh(Spec k)`.
+* `FourierMukai.BaseChange.isRelPerfOver_baseChangeKernel_and_not_isRelPerfOver`: Example 6.17.
+* `FourierMukai.BaseChange.fibres_and_not_isRelPerfOver`,
+  `FourierMukai.BaseChange.closedFibres_and_not_isRelPerfOver` and
+  `FourierMukai.BaseChange.not_isRelPerfOver_iff_fibres`: this kernel satisfies every
   hypothesis of Proposition 6.15 (2), (3) and of Theorem 6.16 except boundedness, and is not
   relatively perfect.
 
@@ -58,9 +57,10 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Dbcoh
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces.Elliptic RelativeFM.Spaces.Properness RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace FourierMukai.Examples.Elliptic FourierMukai.IntegralTransform
+  FourierMukai.RelativelyPerfect
 
 universe u
 
@@ -75,7 +75,7 @@ variable {B : BigFppfSite.{u}} (hZ : B.Contains (⊤_ Scheme.{u}))
 
 /-- `Spec ℤ` is a Noetherian algebraic space. -/
 theorem isNoetherianSpace_specIntSpace : IsNoetherianSpace hZ (specIntSpace hZ) :=
-  isNoetherianSpace_baseSpace B _ hZ (SpacesVerified.affineQuasiSeparated B _ hZ) hZ
+  isNoetherianSpace_baseSpace B _ hZ hZ
 
 /-- The closed immersion `Spec 𝔽_p ⟶ Spec ℤ` is proper. -/
 theorem isProperHom_primeFieldHom (p : ℕ) [Fact p.Prime] : IsProperHom (primeFieldHom hZ p) := by
@@ -93,8 +93,7 @@ variable (p : ℕ+ → ℕ) [∀ n, Fact (p n).Prime]
 /-- The summands `(t_n)_*𝒪[n]` of `K` lie in `D^b_coh(Spec ℤ)`. -/
 theorem dbCoh_primeSkyscraperSummand (n : ℕ+) :
     DbCoh (specIntSpace hZ) (primeSkyscraperSummand hZ p n) :=
-  dbCoh_shift (Properness.dbCoh_push_of_isProper hZ (primeFieldHom hZ (p n))
-    (isNoetherianSpace_space hZ (Points.ofHom (primeFieldHom hZ (p n))))
+  dbCoh_shift (dbCoh_push_of_isProper hZ (primeFieldHom hZ (p n))
     (isNoetherianSpace_specIntSpace hZ) (isProperHom_primeFieldHom hZ (p n))
     (dbCoh_structureObj _)) n
 
@@ -108,10 +107,10 @@ theorem dminusCoh_primeSkyscraperSum : DminusCoh (specIntSpace hZ) (primeSkyscra
   · obtain ⟨n, rfl⟩ := h
     obtain ⟨i⟩ := nonempty_homology_primeSkyscraperSum_iso hZ p n
     have h₂ := dbCoh_primeSkyscraperSummand hZ p n
-    exact SpacesVerified.Duality.coh_of_iso i.symm
+    exact FourierMukai.Duality.coh_of_iso i.symm
       ((dminusCoh_of_isPseudoCoherent hZ hN h₂.1.2 h₂.2).2 _)
   · obtain ⟨i⟩ := nonempty_homology_primeSkyscraperSum_iso_of_forall_ne hZ p j (not_exists.1 h)
-    exact SpacesVerified.Duality.coh_of_iso i.symm (h₁.2 j)
+    exact FourierMukai.Duality.coh_of_iso i.symm (h₁.2 j)
 
 variable (x : Representative (specIntSpace hZ))
 
@@ -125,10 +124,10 @@ theorem dbCoh_pull_primeSkyscraperSum (hp : Function.Injective p) :
   by_cases h : ∃ n, x.Represents (primeFieldPoint hZ (p n))
   · obtain ⟨n, hn⟩ := h
     obtain ⟨i⟩ := nonempty_pull_primeSkyscraperSum_iso hZ p x hp n hn
-    have h₁ := RelativeWeakApprox.prop_biprod_of_isTriangulated (DbCoh x.space)
+    have h₁ := FourierMukai.WeakApproximability.prop_biprod_of_isTriangulated (DbCoh x.space)
       (dbCoh_shift h₀ n) (dbCoh_shift h₀ (n + 1))
     exact (DbCoh x.space).prop_of_iso i.symm
-      (RelativeWeakApprox.prop_biprod_of_isTriangulated _ h₀ h₁)
+      (FourierMukai.WeakApproximability.prop_biprod_of_isTriangulated _ h₀ h₁)
   · obtain ⟨i⟩ := nonempty_pull_primeSkyscraperSum_iso_of_forall_ne hZ p x (not_exists.1 h)
     exact (DbCoh x.space).prop_of_iso i.symm h₀
 
@@ -171,27 +170,28 @@ theorem not_dbqc_primeSkyscraperKernel : ¬ Dbqc _ (primeSkyscraperKernel hZ p) 
   intro h
   refine not_dbqc_primeSkyscraperSum hZ p (Perfectness.dbqc_of_iso
     (Openness.pullInvPullIso q (primeSkyscraperSum hZ p)) ?_)
-  exact RelPerfect.dbqc_pull_of_isFlat q.inv (Openness.isFlatHom_of_iso q.symm) h
+  exact RelativelyPerfect.dbqc_pull_of_isFlat q.inv (Openness.isFlatHom_of_iso q.symm) h
 
 variable (x : Representative (specIntSpace hZ))
 
 /-- The base change of the kernel to `Spec k` is the pullback of `Lt^*K` along the isomorphism
 `(S ×_S Spec k) ×_{Spec k} (S ×_S Spec k) ⟶ Spec k`. -/
 def baseChangeKernelPrimeSkyscraperKernelIso :
-    baseChangeKernel (𝟙 (specIntSpace hZ)) (𝟙 _) x.hom (primeSkyscraperKernel hZ p) ≅
+    IntegralTransform.baseChangeKernel (𝟙 (specIntSpace hZ)) (𝟙 _) x.hom
+      (primeSkyscraperKernel hZ p) ≅
       (pull (pullback.fst (pullback.snd (𝟙 (specIntSpace hZ)) x.hom)
         (pullback.snd (𝟙 (specIntSpace hZ)) x.hom) ≫ pullback.snd _ x.hom)).obj
           ((pull x.hom).obj (primeSkyscraperSum hZ p)) :=
-  ((BaseChange.pullComp B _ hZ _ _).app _).symm ≪≫
+  ((pullComp B _ hZ _ _).app _).symm ≪≫
     eqToIso (by rw [cubeMap_fst, Category.assoc, ← pullback.condition, Category.comp_id]) ≪≫
-    (BaseChange.pullComp B _ hZ _ x.hom).app _
+    (pullComp B _ hZ _ x.hom).app _
 
 /-- The base change of the kernel to `Spec k` is relatively perfect over both factors. -/
 theorem isRelPerfOver_baseChangeKernel_primeSkyscraperKernel (hp : Function.Injective p) :
     IsRelPerfOverFst (pullback.snd (𝟙 _) x.hom) (pullback.snd (𝟙 _) x.hom)
-        (baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p)) ∧
+        (IntegralTransform.baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p)) ∧
       IsRelPerfOverSnd (pullback.snd (𝟙 _) x.hom) (pullback.snd (𝟙 _) x.hom)
-        (baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p)) := by
+        (IntegralTransform.baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p)) := by
   have h := (Perfectness.hasFiniteFlatDimension_of_dbCoh_space hZ x
     (dbCoh_pull_primeSkyscraperSum hZ p x hp)).pull_iso
       (asIso (pullback.fst (pullback.snd (𝟙 (specIntSpace hZ)) x.hom)
@@ -204,8 +204,8 @@ theorem isRelPerfOver_baseChangeKernel_primeSkyscraperKernel (hp : Function.Inje
 theorem not_isRelPerfOver_primeSkyscraperKernel :
     ¬ IsRelPerfOverFst (𝟙 _) (𝟙 _) (primeSkyscraperKernel hZ p) ∧
       ¬ IsRelPerfOverSnd (𝟙 _) (𝟙 _) (primeSkyscraperKernel hZ p) :=
-  ⟨fun h ↦ not_dbqc_primeSkyscraperKernel hZ p (RelPerfect.dbqc_of_isRelativelyPerfect _ h),
-    fun h ↦ not_dbqc_primeSkyscraperKernel hZ p (RelPerfect.dbqc_of_isRelativelyPerfect _ h)⟩
+  ⟨fun h ↦ not_dbqc_primeSkyscraperKernel hZ p (RelativelyPerfect.dbqc_of_isRelativelyPerfect _ h),
+    fun h ↦ not_dbqc_primeSkyscraperKernel hZ p (RelativelyPerfect.dbqc_of_isRelativelyPerfect _ h)⟩
 
 variable {p}
 
@@ -255,9 +255,9 @@ theorem isRelPerfOver_baseChangeKernel_and_not_isRelPerfOver (hp : StrictMono p)
               (structureDerived x.space)⟦(n + 1 : ℤ)⟧))) ∧
         DbCoh x.space ((pull x.hom).obj (primeSkyscraperSum hZ p)) ∧
         IsRelPerfOverFst (pullback.snd (𝟙 _) x.hom) (pullback.snd (𝟙 _) x.hom)
-          (baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p)) ∧
+          (IntegralTransform.baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p)) ∧
         IsRelPerfOverSnd (pullback.snd (𝟙 _) x.hom) (pullback.snd (𝟙 _) x.hom)
-          (baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p))) ∧
+          (IntegralTransform.baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p))) ∧
       (∀ n : ℕ+, ¬ IsZero ((DerivedCategory.homologyFunctor _ (-n : ℤ)).obj
         (primeSkyscraperSum hZ p))) ∧
       ¬ IsRelPerfOverFst (𝟙 _) (𝟙 _) (primeSkyscraperKernel hZ p) ∧
@@ -275,19 +275,19 @@ theorem isRelPerfOver_baseChangeKernel_and_not_isRelPerfOver (hp : StrictMono p)
 `S = Spec ℤ` is Noetherian, `f₁ = f₂ = 𝟙 S` is proper and flat, the kernel lies in
 `D^-_coh(Y₁ ×_S Y₂)`, and its base change along every morphism `Spec k ⟶ S` from a field is
 relatively perfect over both factors; but the kernel is relatively perfect over neither `Y₁` nor
-`Y₂`.  Compare `SpacesVerified.Section6.isRelPerfOverFst_of_fibres`, whose kernel lies in
+`Y₂`.  Compare `BaseChange.isRelPerfOverFst_of_fibres`, whose kernel lies in
 `D^b_coh`. -/
 theorem fibres_and_not_isRelPerfOver (hp : StrictMono p) :
     (IsNoetherianSpace hZ (specIntSpace hZ) ∧ IsProperHom (𝟙 (specIntSpace hZ)) ∧
       IsFlatHom (𝟙 (specIntSpace hZ)) ∧ DminusCoh _ (primeSkyscraperKernel hZ p) ∧
       ∀ x : Representative (specIntSpace hZ),
         IsRelPerfOverFst (pullback.snd (𝟙 _) x.hom) (pullback.snd (𝟙 _) x.hom)
-          (baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p)) ∧
+          (IntegralTransform.baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p)) ∧
         IsRelPerfOverSnd (pullback.snd (𝟙 _) x.hom) (pullback.snd (𝟙 _) x.hom)
-          (baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p))) ∧
+          (IntegralTransform.baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p))) ∧
       ¬ IsRelPerfOverFst (𝟙 _) (𝟙 _) (primeSkyscraperKernel hZ p) ∧
       ¬ IsRelPerfOverSnd (𝟙 _) (𝟙 _) (primeSkyscraperKernel hZ p) :=
-  ⟨⟨isNoetherianSpace_specIntSpace hZ, isProperHom_id _, RelativeFM.Spaces.Smooth.isFlatHom_id _,
+  ⟨⟨isNoetherianSpace_specIntSpace hZ, isProperHom_id _, FourierMukai.AlgebraicSpace.isFlatHom_id _,
       dminusCoh_primeSkyscraperKernel hZ p,
       fun x ↦ isRelPerfOver_baseChangeKernel_primeSkyscraperKernel hZ p x hp.injective⟩,
     not_isRelPerfOver_primeSkyscraperKernel hZ p⟩
@@ -303,14 +303,14 @@ theorem closedFibres_and_not_isRelPerfOver (hp : StrictMono p) :
       ∀ q : Pts (specIntSpace hZ), IsClosedPt q → ∃ x : Representative (specIntSpace hZ),
         x.Represents q ∧
         IsRelPerfOverFst (pullback.snd (𝟙 _) x.hom) (pullback.snd (𝟙 _) x.hom)
-          (baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p)) ∧
+          (IntegralTransform.baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p)) ∧
         IsRelPerfOverSnd (pullback.snd (𝟙 _) x.hom) (pullback.snd (𝟙 _) x.hom)
-          (baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p))) ∧
+          (IntegralTransform.baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p))) ∧
       ¬ IsRelPerfOverFst (𝟙 _) (𝟙 _) (primeSkyscraperKernel hZ p) ∧
       ¬ IsRelPerfOverSnd (𝟙 _) (𝟙 _) (primeSkyscraperKernel hZ p) :=
   have ⟨⟨h₁, h₂, h₃, h₄, h₅⟩, h₆⟩ := fibres_and_not_isRelPerfOver hZ hp
   ⟨⟨h₁, h₂, h₃, h₄, fun q _ ↦
-    (Perfectness.exists_represents q).imp fun x hx ↦ ⟨hx, h₅ x⟩⟩, h₆⟩
+    (Representative.exists_represents q).imp fun x hx ↦ ⟨hx, h₅ x⟩⟩, h₆⟩
 
 /-- **The boundedness hypothesis of [GL26, Theorem 6.16] cannot be dropped.**  The space
 `S = Spec ℤ` is Noetherian, `f₁ = f₂ = 𝟙 S` is proper and flat, and the kernel lies in
@@ -324,14 +324,14 @@ theorem not_isRelPerfOver_iff_fibres (hp : StrictMono p) :
       ¬ (IsRelPerfOverFst (𝟙 _) (𝟙 _) (primeSkyscraperKernel hZ p) ↔
         ∀ x : Representative (specIntSpace hZ),
           IsRelPerfOverFst (pullback.snd (𝟙 _) x.hom) (pullback.snd (𝟙 _) x.hom)
-            (baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p))) ∧
+            (IntegralTransform.baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p))) ∧
       ¬ (IsRelPerfOverSnd (𝟙 _) (𝟙 _) (primeSkyscraperKernel hZ p) ↔
         ∀ x : Representative (specIntSpace hZ),
           IsRelPerfOverSnd (pullback.snd (𝟙 _) x.hom) (pullback.snd (𝟙 _) x.hom)
-            (baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p))) :=
+            (IntegralTransform.baseChangeKernel (𝟙 _) (𝟙 _) x.hom (primeSkyscraperKernel hZ p))) :=
   have ⟨⟨h₁, h₂, h₃, h₄, h₅⟩, h₆, h₇⟩ := fibres_and_not_isRelPerfOver hZ hp
   ⟨⟨h₁, h₂, h₃, h₄⟩, fun h ↦ h₆ (h.2 fun x ↦ (h₅ x).1), fun h ↦ h₇ (h.2 fun x ↦ (h₅ x).2)⟩
 
 end Kernel
 
-end RelativeFM.Spaces.Dbcoh
+end FourierMukai.BaseChange

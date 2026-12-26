@@ -492,7 +492,7 @@ theorem ofShamash_apply (n : ℕ) (g : ∀ j, Reduction f U j) :
   split_ifs <;> rfl
 
 theorem toShamash_ofShamash {n : ℕ} {g : ∀ j, Reduction f U j}
-    (hg : g ∈ grade (Q ⧸ Ideal.span {f}) (Reduction f U) n) :
+    (hg : g ∈ ChainComplex.Shamash.grade (Q ⧸ Ideal.span {f}) (Reduction f U) n) :
     toShamash del sig hdd hss hds0 hds (ofShamash del sig hdd hss hds0 hds n g) = g := by
   rw [ofShamash_apply, map_sum]
   refine funext fun i ↦ ?_
@@ -546,9 +546,10 @@ theorem resolutionTerm_le {n : ℕ} {S : Submodule Q F}
 
 theorem toShamash_mem {n : ℕ} {x : F}
     (hx : x ∈ resolutionTerm (hypersurfaceAugmentation f) W n) :
-    toShamash del sig hdd hss hds0 hds x ∈ grade (Q ⧸ Ideal.span {f}) (Reduction f U) n := by
+    toShamash del sig hdd hss hds0 hds x ∈ ChainComplex.Shamash.grade (Q ⧸ Ideal.span {f})
+      (Reduction f U) n := by
   refine resolutionTerm_le del sig hdd hss hds0 hds
-    (S := ((grade (Q ⧸ Ideal.span {f}) (Reduction f U) n).comap
+    (S := ((ChainComplex.Shamash.grade (Q ⧸ Ideal.span {f}) (Reduction f U) n).comap
       (toShamash del sig hdd hss hds0 hds)).restrictScalars Q) (fun p j u hj i hi ↦ ?_) x hx
   rw [toShamash_dividedMk_moduleIncl, Pi.single_eq_of_ne (by rintro rfl; exact hi (by lia))]
 
@@ -606,7 +607,7 @@ theorem toShamash_barD {n : ℕ} {x : F}
 /-- The isomorphism $F_n(A,U)\cong G_n$. -/
 noncomputable def shamashEquiv (n : ℕ) :
     resolutionTerm (hypersurfaceAugmentation f) W n ≃ₗ[Q ⧸ Ideal.span {f}]
-      grade (Q ⧸ Ideal.span {f}) (Reduction f U) n :=
+      ChainComplex.Shamash.grade (Q ⧸ Ideal.span {f}) (Reduction f U) n :=
   LinearEquiv.ofLinearMap
     ((toShamash del sig hdd hss hds0 hds).restrict fun _ hx ↦
       toShamash_mem del sig hdd hss hds0 hds hx)
@@ -763,7 +764,8 @@ The identification with $F(A,U)$ is `DifferentialGraded.LeftModule.shamashEquiv`
 $x^{(i)}=(-1)^iy\otimes\dots\otimes y$. -/
 @[paper Avr98 "3.1.2"]
 theorem shamash_exact :
-    (∀ n, Module.Free (Q ⧸ Ideal.span {f}) (grade (Q ⧸ Ideal.span {f}) (Reduction f U) n)) ∧
+    (∀ n, Module.Free (Q ⧸ Ideal.span {f}) (ChainComplex.Shamash.grade (Q ⧸ Ideal.span {f})
+      (Reduction f U) n)) ∧
       (∀ n, LinearMap.range (ChainComplex.Shamash.d (fun j ↦ reduceMap f (del j))
           (fun j ↦ reduceMap f (sig j)) (n + 1)) =
         LinearMap.ker (ChainComplex.Shamash.d (fun j ↦ reduceMap f (del j))
@@ -784,18 +786,18 @@ theorem shamash_exact :
     (isQuasiIsomorphism_hypersurfaceAugmentation hf) _
     (isQuasiIsomorphism_hypersurfaceModuleHom del sig hdd hss hds0 hds ε hε hexact hexact₀ hsurj)
   let e := shamashEquiv del sig hdd hss hds0 hds
-  have he (n : ℕ) (g : grade (Q ⧸ Ideal.span {f}) (Reduction f U) (n + 1)) :
+  have he (n : ℕ) (g : ChainComplex.Shamash.grade (Q ⧸ Ideal.span {f}) (Reduction f U) (n + 1)) :
       e n (resolutionD _ W n ((e (n + 1)).symm g)) = ChainComplex.Shamash.d
         (fun j ↦ reduceMap f (del j)) (fun j ↦ reduceMap f (sig j)) n g :=
     (shamashEquiv_resolutionD del sig hdd hss hds0 hds n _).trans
       (congrArg _ ((e (n + 1)).apply_symm_apply g))
-  have ha (g : grade (Q ⧸ Ideal.span {f}) (Reduction f U) 0) :
+  have ha (g : ChainComplex.Shamash.grade (Q ⧸ Ideal.span {f}) (Reduction f U) 0) :
       resolutionAugmentation (hypersurfaceModuleHom del sig hdd hss hds0 hds ε hε)
           ((e 0).symm g).1 =
         augmentation (descend (smul_eq_zero_of_module_quotient (f := f) (M := M)) ε) g :=
     (augmentation_shamashEquiv del sig hdd hss hds0 hds ε hε _).symm.trans
       (congrArg _ ((e 0).apply_symm_apply g))
-  have hrange (n : ℕ) (g : grade (Q ⧸ Ideal.span {f}) (Reduction f U) n)
+  have hrange (n : ℕ) (g : ChainComplex.Shamash.grade (Q ⧸ Ideal.span {f}) (Reduction f U) n)
       (hg : (e n).symm g ∈ LinearMap.range (resolutionD _ W n)) :
       g ∈ LinearMap.range (ChainComplex.Shamash.d (fun j ↦ reduceMap f (del j))
         (fun j ↦ reduceMap f (sig j)) n) := by

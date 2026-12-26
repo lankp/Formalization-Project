@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Examples.EllipticFibration.EvaluationOfAdjunction
 import Mathlib.CategoryTheory.Triangulated.Subcategory
@@ -16,19 +17,18 @@ invertible on `Q` (the transforms with kernels `𝒪`, `RΔ_*𝒪`, `C_π` and L
 `Q.FullSubcategory`:
 
 * `resEval : G ⟶ 𝟭`, `resUnit : 𝟭 ⟶ T`, `resConn : T ⟶ G[1]` are natural transformations of the
-  restricted functors, and `res_distinguished`: `G F ⟶ F ⟶ T F ⟶ (G F)[1]` is distinguished;
-* `isEquivalence_resFunctor_of_twist`: with evaluation data for `G` from an adjunction
-  (`adjunctionEvaluationData`), a spherical family and a right adjoint of `T`, the restriction of
-  `T` is an equivalence (the twist theorem, `EvaluationData.isEquivalence_of_isSphericalFamily`).
+  restricted functors, and `res_distinguished`: `G F ⟶ F ⟶ T F ⟶ (G F)[1]` is distinguished.
+
+The twist theorem is applied to these data in `isEquivalence_resFunctor_of_twist`
+(`FourierMukai/Examples/EllipticFibration/FibreTwist.lean`).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.SphericalTwist
 
 variable {D₀ : Type*} [Category D₀] [Preadditive D₀] [HasZeroObject D₀] [HasShift D₀ ℤ]
   [∀ n : ℤ, (shiftFunctor D₀ n).Additive] [Pretriangulated D₀]
@@ -122,29 +122,4 @@ theorem res_distinguished
     exact (congrArg (γ.app A.obj ≫ ·) ((Q.ι.commShiftIso (1 : ℤ)).inv_hom_id_app _)).trans
       ((Category.comp_id _).trans (Category.id_comp _).symm)
 
-include hτ in
-/-- **The restricted twist is an equivalence** (the twist theorem of Seidel–Thomas,
-`EvaluationData.isEquivalence_of_isSphericalFamily`, for the restricted functors): if the
-restriction of `G` with `resEval` carries the evaluation data of an adjunction `L ⊣ R`
-(`adjunctionEvaluationData`) for a spherical family `X n ≅ L (N n)`, and the restriction of `T`
-has a right adjoint, then the restriction of `T` is an equivalence. -/
-theorem isEquivalence_resFunctor_of_twist
-    (hdist : ∀ A, Q A → Triangle.mk (α.app A) (β.app A) (γ.app A) ∈ distTriang D₀)
-    {P₀ : Type*} [Category P₀] [Preadditive P₀] {L : P₀ ⥤ Q.FullSubcategory}
-    {R : Q.FullSubcategory ⥤ P₀} (adj : L ⊣ R) [L.Additive] [R.Additive]
-    (lam : R ⋙ L ⟶ resFunctor Q G hG)
-    (hlam : ∀ A, lam.app A ≫ (resEval Q hG α τ).app A = adj.counit.app A)
-    [∀ A, IsIso (lam.app A)] {N : ℤ → P₀} {X : ℤ → Q.FullSubcategory}
-    (j : ∀ n : ℤ, L.obj (N n) ≅ X n)
-    (hvan : ∀ n m : ℤ, n ≠ m → ∀ g : N n ⟶ N m, g = 0)
-    (hfull : ∀ (n : ℤ) (t : X n ⟶ X n), ∃ s : N n ⟶ N n, t = indHom j s)
-    (hdec : ∀ A, ∃ (ι : Type) (_ : Finite ι) (n : ι → ℤ) (c : ∀ i, N (n i) ⟶ R.obj A),
-      Nonempty (IsColimit (Cofan.mk (R.obj A) c)))
-    {d : ℤ} {θ : ∀ k : ℤ, X k ⟶ X (k + d)} (hX : IsSphericalFamily X d θ)
-    [(resFunctor Q T hT).IsLeftAdjoint] : (resFunctor Q T hT).IsEquivalence :=
-  (adjunctionEvaluationData adj (resEval Q hG α τ) lam hlam j hvan hfull
-      hdec).isEquivalence_of_isSphericalFamily
-    (resFunctor Q T hT) (resUnit Q hT β τ hτ) (resConn Q hG hT γ)
-    (res_distinguished Q hG hT α β γ τ hτ hdist) hX
-
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

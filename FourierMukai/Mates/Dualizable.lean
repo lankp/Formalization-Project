@@ -1,34 +1,35 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.Mates.Monoidal
-import FourierMukai.BaseChange.ComparisonMaps
-import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
-import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
-import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
-import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
+import FourierMukai.AlgebraicSpace.Functors
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import StacksFrontier.CategoryTheory.Monoidal.ExactPairingOfTensorHomDiagonal
+import FourierMukai.Mates.Monoidal
 import Mathlib.CategoryTheory.Monoidal.Rigid.OfEquivalence
 import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtaleDerivedDualExactPairing
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedSheafHom
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
+import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependence
+import StacksFrontier.CategoryTheory.Adjunction.PullbackInternalHomPushforward
+import StacksFrontier.CategoryTheory.Monoidal.ExactPairingOfTensorHomDiagonal
+import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
 
 /-!
-# Perfect objects are dualizable (Stacks 0FPV), over an algebraic space
+# Perfect objects are dualizable (Stacks 0FPU), over an algebraic space
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26): the
-coherence input of **Proposition 5.12**
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26): the coherence
+statement used in **Proposition 5.12**
 (`prop:stacky_f_perf_gives_iso_between_uppershriek_and_pullback_up_to_tensor`), whose proof uses,
 for `B` perfect, the isomorphisms `R𝓗om(B^∨, -) ≅ - ⊗^L B` and `R𝓗om(B, -) ≅ B^∨ ⊗^L -` of
 Stacks 08JJ *together with their compatibility with the tensor–Hom adjunctions*, i.e. the fact
 that `B^∨ = R𝓗om(B, 𝒪_X)` is a dual of `B` in the symmetric monoidal category `D_qc(X)`
-(Stacks 0FPV).
+(Stacks 0FPU).
 
 ## What is proved
 
 For an algebraic space `X` and a perfect object `E` of `D(𝒪_X)`, with `E^∨ = R𝓗om(E, 𝒪_X)`
-(`Spaces.dual`, AxiomMath's `smallEtaleDerivedDual`):
+(`AlgebraicSpace.dual`, AxiomMath's `smallEtaleDerivedDual`):
 
 * `exactPairingD`: an exact pairing `(E, E^∨)` in the monoidal category `D(𝒪_X)` of
   `FourierMukai/Mates/Monoidal.lean` (`monoidalD`): a coevaluation `𝒪_X ⟶ E ⊗^L E^∨` and an
@@ -42,32 +43,23 @@ The pairing `(E^∨, E)` follows by the symmetry of `⊗^L` (Mathlib's
 
 ## Proof
 
-Stacks 0FPV, in AxiomMath's form: the tensor–Hom diagonal `E ⊗^L R𝓗om(E, 𝒪) ⟶ R𝓗om(E, E ⊗^L 𝒪)`
-is invertible for `E` perfect (Stacks 0E4Q (1),
-`AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect`), and an invertible
-diagonal makes `R𝓗om(E, 𝒪)` a left dual of `E`
-(`CategoryTheory.PullbackInternalHom.exactPairingOfIsIsoLeftTensorHomDiagonal`, AxiomMath, a
-statement about monoidal categories in the `FourierMukaiSpaces` import closure).  A fully faithful
-monoidal functor reflects exact pairings (Mathlib's `ExactPairing.ofFullyFaithful`), which gives the
-pairing in `D_qc(X) ⊆ D(𝒪_X)`.
+The pairing in `D(𝒪_X)` is AxiomMath's `smallEtaleDerivedDualExactPairing` (Stacks 0FPU): the
+tensor–Hom diagonal `E ⊗^L R𝓗om(E, 𝒪) ⟶ R𝓗om(E, E ⊗^L 𝒪)` is invertible for `E` perfect (Stacks
+0E4Q (1)).  A fully faithful monoidal functor reflects exact pairings (Mathlib's
+`ExactPairing.ofFullyFaithful`), which gives the pairing in `D_qc(X) ⊆ D(𝒪_X)`, for the monoidal
+structure `monoidalDqc`.
 
-AxiomMath has these pairings as `smallEtaleDerivedDualExactPairing` and
-`quasicoherentDerivedDualExactPairing`
-(`Spaces/Perfect/SmallEtaleDerivedDualExactPairing.lean`), in a module whose import closure
-contains `MilnorPatching.Relative`; its monoidal structure `smallEtaleDerivedMonoidal X` is
-`monoidalD X` (the same body), and the construction here is the same.
+## Implementation notes
 
-## Inputs
-
-`AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect` (Stacks 0E4Q (1)); for
-`D_qc`: `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5) and
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom` (Stacks 0A8A). All are AxiomMath
-theorems.
+The proofs use AxiomMath's `AlgebraicGeometry.Space.smallEtaleDerivedDualExactPairing` (Stacks
+0FPU) and, for `D_qc`, `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5)
+and `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedSheafHom` (Stacks 0A8A).
 
 ## Non-vacuity
 
-The zero object is perfect (`Spaces.Perf_of_isZero`) and lies in `D_qc(X)`
-(`Spaces.Dqc_of_isZero`); `FourierMukai/RelativelyQuasiPerfect/UpperShriekPullbackNonVacuity.lean`.
+The zero object is perfect (`AlgebraicSpace.Perf_of_isZero`) and lies in `D_qc(X)`
+(`AlgebraicSpace.Dqc_of_isZero`);
+`FourierMukaiExamples/RelativelyQuasiPerfect/UpperShriekPullback.lean`.
 -/
 
 noncomputable section
@@ -75,9 +67,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
 
-open RelativeFM.Spaces.Kernels
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.IntegralTransform
 
 universe u
 
@@ -95,22 +89,16 @@ variable {X : AlgebraicSpaces B S hS}
 section D
 
 /-- **A perfect object of `D(𝒪_X)` is dualizable, with dual `E^∨ = R𝓗om(E, 𝒪_X)`**
-(Stacks 0FPV): the exact pairing `(E, E^∨)` in the monoidal category `D(𝒪_X)` (`monoidalD`).
+(Stacks 0FPU): the exact pairing `(E, E^∨)` in the monoidal category `D(𝒪_X)` (`monoidalD`),
+AxiomMath's `smallEtaleDerivedDualExactPairing`.
 The evaluation `E^∨ ⊗^L E ⟶ 𝒪_X` is the counit of `- ⊗^L E ⊣ R𝓗om(E, -)`
 (`exactPairingD_evaluation`); the coevaluation `𝒪_X ⟶ E ⊗^L E^∨` is the section of `R𝓗om(E, E)`
 adjoint to the left unitor of `E`, read through the inverse of the tensor–Hom diagonal
-(Stacks 0E4Q (1), `AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect`). -/
+(Stacks 0E4Q (1)). -/
 @[instance_reducible]
 def exactPairingD (E : D B S hS X) (hE : Perf X E) :
     @ExactPairing (D B S hS X) _ (monoidalD X) E (dual E) :=
-  letI := monoidalD X
-  haveI : IsIso (CategoryTheory.PullbackInternalHom.leftTensorHomDiagonal
-      (curriedTensor (D B S hS X)) (sheafHom X) (fun P => tensorSheafHomAdj P)
-      (fun A A' A'' => α_ A A' A'') E E (𝟙_ (D B S hS X))) :=
-        AlgebraicGeometry.Space.isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect X E E
-          (structureObj X) hE
-  CategoryTheory.PullbackInternalHom.exactPairingOfIsIsoLeftTensorHomDiagonal (sheafHom X)
-    (fun P => tensorSheafHomAdj P) E
+  smallEtaleDerivedDualExactPairing X E hE
 
 /-- The evaluation of `exactPairingD` is the counit `R𝓗om(E, 𝒪_X) ⊗^L E ⟶ 𝒪_X` of the adjunction
 `- ⊗^L E ⊣ R𝓗om(E, -)` (Stacks 08J8), at the unit `𝒪_X` of `monoidalD X`. -/
@@ -118,7 +106,9 @@ theorem exactPairingD_evaluation (E : D B S hS X) (hE : Perf X E) :
     letI := monoidalD X
     @ExactPairing.evaluation (D B S hS X) _ _ E (dual E) (exactPairingD E hE) =
       (tensorSheafHomAdj E).counit.app (𝟙_ (D B S hS X)) :=
-  rfl
+  @CategoryTheory.PullbackInternalHom.exactPairingOfIsIsoLeftTensorHomDiagonal_evaluation _ _
+    (monoidalD X) (AlgebraicSpace.sheafHom X) (fun P ↦ tensorSheafHomAdj P) E
+    (isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect X E E _ hE)
 
 end D
 
@@ -132,7 +122,7 @@ def dualQc (E : (Dqc X).FullSubcategory) (hE : Perf X E.obj) : (Dqc X).FullSubca
   ⟨dual E.obj, sheafHomObj_mem_Dqc_of_perfect hE (Dqc_structureObj X)⟩
 
 /-- **A perfect object of `D_qc(X)` is dualizable, with dual `E^∨ = R𝓗om(E, 𝒪_X)`**
-(Stacks 0FPV): the exact pairing `(E, E^∨)` in the monoidal category `D_qc(X)` (`monoidalDqc`),
+(Stacks 0FPU): the exact pairing `(E, E^∨)` in the monoidal category `D_qc(X)` (`monoidalDqc`),
 reflected from `exactPairingD` along the fully faithful monoidal inclusion `D_qc(X) ⥤ D(𝒪_X)`. -/
 @[instance_reducible]
 def exactPairingDqc (E : (Dqc X).FullSubcategory) (hE : Perf X E.obj) :
@@ -146,4 +136,4 @@ def exactPairingDqc (E : (Dqc X).FullSubcategory) (hE : Perf X E.obj) :
 
 end Dqc
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Tags.Attribute
 import FourierMukai.Mates.CommShiftTwoRestriction
@@ -39,10 +40,11 @@ associativity, unit and symmetry isomorphisms, or of the internal Hom, with `T` 
   whose product is a `Δ`-functor of two variables (`tensorQcCommShift₂`, with `⊗(A, -)` and
   `⊗(-, B)` triangulated), and closed (`monoidalClosedDqcOfQcqs`, internal Hom `𝐑𝓗om(E, -)` of
   Lemma 2.11).
+* `isTriangulated_of_tensorQcRight_adjunction`: the internal Hom is exact.
 
 The rest of Lemma 2.13 (the adjoint pair `(^*, _*)` of monoidal `Δ`-pseudofunctors of Lipman
-(3.6.10)) is `Mates.dqcPullPushData` (`FourierMukai/Mates/Qcqs.lean`), `lemma_2_13_delta_*`
-(`FourierMukai/Mates/DeltaQc.lean`) and `dqcPullPushData_isMonoidal`
+(3.6.10)) is `Mates.dqcPullPushData` (`FourierMukai/Mates/Qcqs.lean`), the results of
+`FourierMukai/Mates/DeltaQc.lean` on the shifts and `dqcPullPushData_isMonoidal`
 (`FourierMukai/Mates/MonoidalPseudofunctor.lean`).
 
 ## Rendering
@@ -53,10 +55,10 @@ to the sign `(-1) ^ (p * q)`; for `p = q = 1` this is the anticommutation of Lip
 `Δ`-functor is a functor commuting with the shifts (Mathlib's `Functor.CommShift`, determined by
 the shift by `1`) and triangulated (`Functor.IsTriangulated`).
 
-## Inputs
+## Implementation notes
 
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks 08F5),
-`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory` (Stacks 06UQ),
+The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor` (Stacks
+08F5), `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory` (Stacks 06UQ),
 `AlgebraicGeometry.Space.isLeftAdjoint_ι_qcohDerived` (Stacks 0CR4, the coherator of Lemma 2.11).
 
 ## Non-vacuity
@@ -69,9 +71,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
 
-open RelativeFM.Spaces.QuasiPerfectRest
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.RelativelyQuasiPerfect
 
 universe u
 
@@ -88,23 +92,16 @@ section D
 
 variable (X : AlgebraicSpaces B S hS)
 
-/-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), the product on `D(𝒪_X)`: `⊗^L` is a
-`Δ`-functor of two variables (Lipman (2.4.3)), with Mathlib's sign `(-1) ^ (p * q)`
-(AxiomMath's `DerivedTensorProduct.commShift₂`). -/
-@[instance_reducible]
-def tensorCommShift₂ : (tensor X).CommShift₂Int :=
-  (smallEtaleDerivedTensorProduct B S hS X).commShift₂
-
 /-- The shift structure of `M ⊗^L -` read off `tensorCommShift₂` is that of
-`QuasiPerfectRest.tensorObj_commShift`. -/
+`RelativelyQuasiPerfect.instCommShiftTensorObj`. -/
 theorem tensorCommShift₂_commShiftObj (M : D B S hS X) :
-    (tensorCommShift₂ X).commShiftObj M = tensorObj_commShift M :=
+    (tensorCommShift₂ X).commShiftObj M = instCommShiftTensorObj M :=
   rfl
 
 /-- The shift structure of `- ⊗^L E` read off `tensorCommShift₂` is that of
-`QuasiPerfectRest.tensorFlipObj_commShift`. -/
+`RelativelyQuasiPerfect.instCommShiftTensorFlipObj`. -/
 theorem tensorCommShift₂_commShiftFlipObj (E : D B S hS X) :
-    (tensorCommShift₂ X).commShiftFlipObj E = tensorFlipObj_commShift E :=
+    (tensorCommShift₂ X).commShiftFlipObj E = instCommShiftTensorFlipObj E :=
   rfl
 
 end D
@@ -113,41 +110,32 @@ end D
 
 section Dqc
 
-variable {X : AlgebraicSpaces B S hS} [(Dqc X).IsTriangulated]
-
-/-- The product of `D_qc(X)` followed by the inclusion is `⊗^L` on the included objects. -/
-def tensorQcCompιIso :
-    letI := monoidalDqc X
-    curriedTensor (Dqc X).FullSubcategory ⋙ (Functor.whiskeringRight _ _ _).obj (Dqc X).ι ≅
-      (Dqc X).ι ⋙ tensor X ⋙ (Functor.whiskeringLeft _ _ _).obj (Dqc X).ι :=
-  NatIso.ofComponents
-    (fun _ ↦ NatIso.ofComponents (fun _ ↦ Iso.refl _)
-      (fun _ ↦ (Category.comp_id _).trans (Category.id_comp _).symm))
-    (fun _ ↦ NatTrans.ext (funext fun _ ↦ (Category.comp_id _).trans (Category.id_comp _).symm))
-
-/-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), the product on `D_qc(X)`: the product of the
-monoidal category `D_qc(X)` (`monoidalDqc`) is a `Δ`-functor of two variables, with the sign
-`(-1) ^ (p * q)` (Lipman (2.4.3)): `tensorCommShift₂` restricted along the fully faithful
-inclusion `D_qc(X) ⥤ D(𝒪_X)` (`Functor.CommShift₂.ofPostcompInt`). -/
-@[instance_reducible]
-def tensorQcCommShift₂ :
-    letI := monoidalDqc X
-    (curriedTensor (Dqc X).FullSubcategory).CommShift₂Int :=
-  letI := monoidalDqc X
-  letI := tensorCommShift₂ X
-  Functor.CommShift₂.ofPostcompInt (tensorQcCompιIso)
+variable {X : AlgebraicSpaces B S hS}
 
 /-- The shift structure of `A ⊗^L -` on `D_qc(X)` read off `tensorQcCommShift₂` is that of
-`QuasiPerfectRest.tensorQc_commShift`. -/
+`RelativelyQuasiPerfect.instCommShiftTensorQc`. -/
 theorem tensorQcCommShift₂_commShiftObj (A : (Dqc X).FullSubcategory) :
-    (tensorQcCommShift₂).commShiftObj A = tensorQc_commShift A :=
+    (tensorQcCommShift₂).commShiftObj A = instCommShiftTensorQc A :=
   rfl
 
 /-- The shift structure of `- ⊗^L B` on `D_qc(X)` read off `tensorQcCommShift₂` is that of
-`QuasiPerfectRest.tensorQcRight_commShift`. -/
+`RelativelyQuasiPerfect.instCommShiftTensorQcRight`. -/
 theorem tensorQcCommShift₂_commShiftFlipObj (B' : (Dqc X).FullSubcategory) :
-    (tensorQcCommShift₂).commShiftFlipObj B' = tensorQcRight_commShift B' :=
+    (tensorQcCommShift₂).commShiftFlipObj B' = instCommShiftTensorQcRight B' :=
   rfl
+
+/-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), the internal Hom of `D_qc(X)` is exact: every
+right adjoint `H` of `- ⊗^L E` on `D_qc(X)`, in particular `𝐑𝓗om(E, -)`
+(`tensorQcRightQcHomAdj`), is a triangulated functor for the commutation with the shifts that the
+adjunction gives.  This is Mathlib's `Adjunction.isTriangulated_rightAdjoint`. -/
+@[paper GL26 "lem:spacey_Lipman_Hashimoto" "(Δ, internal Hom)"]
+theorem isTriangulated_of_tensorQcRight_adjunction {E : (Dqc X).FullSubcategory}
+    {H : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory} (adj : tensorQcRight E ⊣ H) :
+    letI := adj.rightAdjointCommShift ℤ
+    H.IsTriangulated :=
+  letI := adj.rightAdjointCommShift ℤ
+  haveI := adj.commShift_of_leftAdjoint ℤ
+  adj.isTriangulated_rightAdjoint
 
 end Dqc
 
@@ -162,19 +150,22 @@ Lipman (3.6.7)(c) and Definition 3.5.1, with product `⊗^L` and internal Hom `�
   variables with the sign `(-1) ^ (p * q)` (`tensorQcCommShift₂`), and `A ⊗^L -` and `- ⊗^L B`
   are triangulated;
 * it is closed: `- ⊗^L E` has the right adjoint `𝐑𝓗om(E, -)` of Lemma 2.11
-  (`monoidalClosedDqcOfQcqs`). -/
+  (`monoidalClosedDqcOfQcqs`).
+
+Source statement: Let $\operatorname{Sp}$ be the category of quasi-compact quasi-separated algebraic
+spaces over a base scheme (e.g.\ $\mathbb{Z}$). For each $X\in \operatorname{Sp}$, set $X^\ast =
+X_\ast = D_{\operatorname{qc}}(X)$, which is a closed $\Delta$-category with product $\otimes$ and
+internal Hom $\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E,-)$. -/
 @[paper GL26 "lem:spacey_Lipman_Hashimoto" "(closed Δ-category)"]
 theorem closedDeltaCategory_dqc {hZ : B.Contains (⊤_ Scheme.{u})} (X : Sp B S hS hZ) :
-    letI := Dqc_isTriangulated X.obj
     letI := monoidalDqc X.obj
     letI := tensorQcCommShift₂ (X := X.obj)
     Nonempty (SymmetricCategory (Dqc X.obj).FullSubcategory) ∧
       (∀ A, ((curriedTensor (Dqc X.obj).FullSubcategory).obj A).IsTriangulated) ∧
       (∀ B', ((curriedTensor (Dqc X.obj).FullSubcategory).flip.obj B').IsTriangulated) ∧
       Nonempty (MonoidalClosed (Dqc X.obj).FullSubcategory) :=
-  letI := Dqc_isTriangulated X.obj
   ⟨⟨symmetricDqc X.obj⟩, fun A ↦ tensorQc_isTriangulated A,
     fun B' ↦ tensorQcRight_isTriangulated B',
     ⟨monoidalClosedDqcOfQcqs hZ X.obj X.property.1 X.property.2⟩⟩
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

@@ -58,12 +58,12 @@ variable {R : Type u} {P : Type v} {A : Type w} [CommRing R] [Ring P] [Algebra R
 
 /-- The differential $\partial\circ\vartheta-(-1)^{|\vartheta|}\vartheta\circ\partial$ of a
 linear map `ϑ : P⟨X⟩ → U` of cohomological degree `n` into a DG module `U` over `A = P⟨X⟩`
-with differential `d`: the differential of the complex
+with differential `d`, linear in `ϑ`: the differential of the complex
 $\mathrm{Der}^\gamma_P(P\langle X\rangle,U)$ of [Avr98, Proposition 6.2.3 (4)]. -/
 def gammaDerivationDifferential (d : A →ₗ[R] A) [IsDifferentialGradedAlgebra 𝒜 d]
-    (U : DifferentialGradedModule.{u, w, t} (regradedDifferentialGradedAlgebra 𝒜 d)) (n : ℤ)
-    (ϑ : A →ₗ[R] U.M) : A →ₗ[R] U.M :=
-  U.d ∘ₗ ϑ - DifferentialGraded.gradedSign R n • (ϑ ∘ₗ d)
+    (U : DifferentialGradedModule.{u, w, t} (regradedDifferentialGradedAlgebra 𝒜 d)) (n : ℤ) :
+    (A →ₗ[R] U.M) →ₗ[R] A →ₗ[R] U.M :=
+  U.d.compRight R - DifferentialGraded.gradedSign R n • d.lcomp R U.M
 
 /-- The differential of `ϑ` of cohomological degree `n` at `a` is
 $\partial(\vartheta(a))-(-1)^n\vartheta(\partial a)$. -/
@@ -78,27 +78,6 @@ section Differential
 
 variable (d : A →ₗ[R] A) [IsDifferentialGradedAlgebra 𝒜 d]
   {U V : DifferentialGradedModule.{u, w, t} (regradedDifferentialGradedAlgebra 𝒜 d)}
-
-/-- The differential of the maps `P⟨X⟩ → U` is additive. -/
-theorem gammaDerivationDifferential_add (n : ℤ) (ϑ ϑ' : A →ₗ[R] U.M) :
-    gammaDerivationDifferential d U n (ϑ + ϑ') =
-      gammaDerivationDifferential d U n ϑ + gammaDerivationDifferential d U n ϑ' := by
-  simp only [gammaDerivationDifferential, LinearMap.comp_add, LinearMap.add_comp, smul_add]
-  abel
-
-/-- The differential of the maps `P⟨X⟩ → U` commutes with differences. -/
-theorem gammaDerivationDifferential_sub (n : ℤ) (ϑ ϑ' : A →ₗ[R] U.M) :
-    gammaDerivationDifferential d U n (ϑ - ϑ') =
-      gammaDerivationDifferential d U n ϑ - gammaDerivationDifferential d U n ϑ' := by
-  simp only [gammaDerivationDifferential, LinearMap.comp_sub, LinearMap.sub_comp, smul_sub]
-  abel
-
-variable (U) in
-/-- The differential of the zero map is zero. -/
-@[simp]
-theorem gammaDerivationDifferential_zero (n : ℤ) :
-    gammaDerivationDifferential d U n (0 : A →ₗ[R] U.M) = 0 := by
-  simp [gammaDerivationDifferential]
 
 /-- The differential of the maps `P⟨X⟩ → U` has square zero. -/
 theorem gammaDerivationDifferential_gammaDerivationDifferential (n : ℤ) (υ : A →ₗ[R] U.M) :

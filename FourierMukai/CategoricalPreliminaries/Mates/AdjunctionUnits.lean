@@ -1,7 +1,9 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import FourierMukai.CategoricalPreliminaries.Mates.Calculus
 import FourierMukai.Tags.Attribute
 import Mathlib.CategoryTheory.Adjunction.FullyFaithful
 import Mathlib.CategoryTheory.Adjunction.Mates
@@ -25,18 +27,20 @@ E. Guisado Villalgordo and P. Lank, *Relative Fourier--Mukai theory for algebrai
 For Lemma C.1, with `adj : F ⊣ G` (in `Cat`, except where stated):
 
 * (1) `Adjunction.twist adj β`: for `β : G ≅ G` the pair
-  `(adj.unit ≫ whiskerLeft F β.hom, whiskerRight β.inv F ≫ adj.counit)`, i.e. the
-  paper's `((βF) ∘ η, ε ∘ (Fβ⁻¹))`, is again an adjunction `F ⊣ G`
+  `(adj.unit ≫ whiskerLeft F β.hom, whiskerRight β.inv F ≫ adj.counit)`, i.e.
+  `((βF) ∘ η, ε ∘ (Fβ⁻¹))`, is again an adjunction `F ⊣ G`
   (`Adjunction.twist_unit`, `Adjunction.twist_counit`); the same in an arbitrary
   bicategory is `Bicategorical.twist`;
-* (2) `Adjunction.unitsComparison adj adj'` is the paper's `β = (Gε) ∘ (η'G)`; it is
+* (2) `Adjunction.unitsComparison adj adj'` is `β = (Gε) ∘ (η'G)`; it is
   Mathlib's conjugate `conjugateEquiv adj adj' (𝟙 F)` of `id_F`
-  (`unitsComparison_eq_conjugateEquiv`), hence invertible
+  (`unitsComparison_eq_conjugateEquiv`), hence invertible by Lemma 7.11 (1)
   (`unitsComparisonIso`); for every `γ : G ≅ G` the two formulas
   `η' = (γF) ∘ η` and `ε' = ε ∘ (Fγ⁻¹)` are each equivalent to `γ = β`
   (`unit_eq_iff`, `counit_eq_iff`), so they are equivalent to each other
   and `β` is the unique automorphism satisfying them.  The headline statement is
-  `RelativeFM.unitsComparisonIso_spec`.
+  `FourierMukai.CategoricalPreliminaries.unitsComparisonIso_spec`.
+* Remark C.5, the criteria for full faithfulness do not depend on the adjunction data:
+  `Adjunction.isIso_unit_iff_of_adjunction`, `Adjunction.isIso_counit_iff_of_adjunction`.
 * Remark C.2, the torsor remark after Lemma C.1: `twist` is an action of `Aut(G)` (`twist_refl`,
   `twist_trans`), and it is simply transitive (`existsUnique_twist_eq`); dually `twistLeft`
   is a simply transitive action of `Aut(F)` (`twistLeft_trans`, `existsUnique_twistLeft_eq`);
@@ -52,25 +56,26 @@ For Lemma-Definition 7.10:
   equivalent to `F` being full and faithful (in every pair of universes), rather than
   assuming it.
 * `representablyFullyFaithful_left_iff_isIso_unit`,
-  `representablyFullyFaithful_right_iff_isIso_counit`: `RepresentablyFullyFaithful` in terms of the
-  unit and the counit.
-* `RelativeFM.adjunction_isEquivalence_tfae`: for `adj : F ⊣ G` the four conditions
-  `F.IsEquivalence`, `G.IsEquivalence`,
+  `representablyFullyFaithful_right_iff_isIso_counit`: full faithfulness of an adjoint in terms of
+  the unit and the counit.
+* `FourierMukai.CategoricalPreliminaries.adjunction_isEquivalence_tfae`: for `adj : F ⊣ G` the four
+  conditions `F.IsEquivalence`, `G.IsEquivalence`,
   `RepresentablyFullyFaithful F ∧ RepresentablyFullyFaithful G`,
   `IsIso adj.unit ∧ IsIso adj.counit` are equivalent (`List.TFAE`).
 
 ## Implementation notes
-* **Ambient 2-category.**  The paper states both results in an arbitrary 2-category `𝒯`.
+* **Ambient 2-category.**  [GL26] states both results in an arbitrary 2-category `𝒯`.
   Part (1) of Lemma C.1 is proved in that generality here, for an arbitrary Mathlib
-  bicategory (`RelativeFM.Bicategorical.twist`; a strict 2-category is a special case), and
-  part (2) in `FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnitsBicategory.lean`
-  (`RelativeFM.Bicategorical.unitsComparisonIso_spec`),
-  with the instance `𝒯 = Triang` ("in particular this holds in `Triang`") there as
-  `RelativeFM.Triang.twist_and_unitsComparisonIso_spec`.  The torsor remark and Lemma-Definition
-  7.10 are proved
-  here for `𝒯 = Cat`, with Mathlib functors and natural transformations;
-  Lemma-Definition 7.10 in an arbitrary bicategory (with the representable 2-functors `𝒯(D, -)`) and
-  in `Triang` is in `FourierMukai/CategoricalPreliminaries/Mates/AdjointEquivalenceBicategory.lean`.
+  bicategory (`FourierMukai.CategoricalPreliminaries.Bicategorical.twist`; a strict 2-category is a
+  special case), and part (2) in
+  `FourierMukai/CategoricalPreliminaries/Mates/AdjunctionUnitsBicategory.lean`
+  (`FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparisonIso_spec`), with the instance
+  `𝒯 = Triang` ("in particular this holds in `Triang`") there as
+  `FourierMukai.CategoricalPreliminaries.Triang.twist_and_unitsComparisonIso_spec`.  The torsor
+  remark and Lemma-Definition 7.10 are proved here for `𝒯 = Cat`, with Mathlib functors and natural
+  transformations; Lemma-Definition 7.10 in an arbitrary bicategory (with the representable
+  2-functors `𝒯(D, -)`) and in `Triang` is in
+  `FourierMukai/CategoricalPreliminaries/Mates/AdjointEquivalenceBicategory.lean`.
 * In 7.10 "representably fully faithful" quantifies over categories `D` in one pair of
   universes `(w, w')`; the equivalence with full faithfulness holds for every choice.
 
@@ -86,7 +91,7 @@ For Lemma-Definition 7.10:
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory CategoryTheory.Functor
 
@@ -126,7 +131,7 @@ def twist (adj : F ⊣ G) (β : G ≅ G) : F ⊣ G where
 
 /-! ### Lemma C.1 (2): comparison of two unit/counit pairs -/
 
-/-- The paper's `β = (Gε) ∘ (η'G) : G ⇒ G` for two adjunction structures `adj = (η, ε)` and
+/-- The comparison `β = (Gε) ∘ (η'G) : G ⇒ G` for two adjunction structures `adj = (η, ε)` and
 `adj' = (η', ε')` on `F ⊣ G` (Lemma C.1 (2), `cmp:lem:units`). -/
 @[simps]
 def unitsComparison (adj adj' : F ⊣ G) : G ⟶ G where
@@ -138,12 +143,14 @@ def unitsComparison (adj adj' : F ⊣ G) : G ⟶ G where
     rw [reassoc_of% h₁, ← G.map_comp, Category.assoc, ← G.map_comp, h₂]
 
 /-- `unitsComparison adj adj'` is the conjugate of `𝟙 F` with respect to `adj` and `adj'`
-(the `β` of Lemma C.1 (2)). -/
+(Lemma C.1 (2)). -/
 theorem unitsComparison_eq_conjugateEquiv (adj adj' : F ⊣ G) :
     unitsComparison adj adj' = conjugateEquiv adj adj' (𝟙 F) := by
   ext Y
   simp [conjugateEquiv_apply_app]
 
+/-- `β` is an isomorphism, as the conjugate of the isomorphism `𝟙 F` (Lemma 7.11 (1), Mathlib's
+`conjugateEquiv_iso`). -/
 instance (adj adj' : F ⊣ G) : IsIso (unitsComparison adj adj') := by
   rw [unitsComparison_eq_conjugateEquiv]; infer_instance
 
@@ -155,55 +162,32 @@ noncomputable def unitsComparisonIso (adj adj' : F ⊣ G) : G ≅ G :=
 theorem unitsComparisonIso_hom (adj adj' : F ⊣ G) :
     (unitsComparisonIso adj adj').hom = unitsComparison adj adj' := rfl
 
-/-- Lemma C.1 (2), the unit formula: for `γ : G ≅ G`, `η' = (γF) ∘ η` iff `γ = β`. -/
+/-- `γ : G ⟶ G` and `𝟙 F` are mates, for the square with horizontal sides the identities, if and
+only if `γ = β`. -/
+theorem mate_id_eq_iff (adj adj' : F ⊣ G) (γ : G ⟶ G) :
+    mate adj adj' (F.leftUnitor.hom ≫ F.rightUnitor.inv) =
+      G.rightUnitor.hom ≫ γ ≫ G.leftUnitor.inv ↔ γ = unitsComparison adj adj' := by
+  have h : unitsComparison adj adj' = G.rightUnitor.inv ≫
+      mate adj adj' (F.leftUnitor.hom ≫ F.rightUnitor.inv) ≫ G.leftUnitor.hom := by
+    ext; simp [mate]
+  rw [h, eq_comm, ← Iso.eq_inv_comp, Iso.comp_inv_eq, Category.assoc]
+
+/-- Lemma C.1 (2), the unit formula: for `γ : G ≅ G`, `η' = (γF) ∘ η` iff `γ = β`.  This is
+(1) ⇔ (3) of Lemma 7.4 (`mate_eq_iff_unitSquare`) for `𝟙 F` and `γ`. -/
 theorem unit_eq_iff (adj adj' : F ⊣ G) (γ : G ≅ G) :
     adj'.unit = adj.unit ≫ whiskerLeft F γ.hom ↔ γ.hom = unitsComparison adj adj' := by
-  constructor
-  · intro h
-    ext Y
-    have hY := congr_arg (fun t => t.app (G.obj Y)) h
-    simp only [NatTrans.comp_app, whiskerLeft_app, Functor.comp_obj, Functor.id_obj] at hY
-    have hγ := γ.hom.naturality (adj.counit.app Y)
-    simp only [Functor.comp_obj, Functor.id_obj] at hγ
-    rw [unitsComparison_app, hY, Category.assoc, ← hγ, adj.right_triangle_components_assoc]
-  · intro h
-    ext X
-    simp only [NatTrans.comp_app, whiskerLeft_app, Functor.comp_obj, Functor.id_obj, h,
-      unitsComparison_app]
-    have h₁ := adj'.unit.naturality (adj.unit.app X)
-    simp only [Functor.id_obj, Functor.comp_obj, Functor.id_map, Functor.comp_map] at h₁
-    rw [reassoc_of% h₁, ← G.map_comp, adj.left_triangle_components, G.map_id,
-      Category.comp_id]
+  rw [← mate_id_eq_iff, mate_eq_iff_unitSquare, UnitSquare]
+  constructor <;> intro h <;> ext X <;> simpa using NatTrans.congr_app h X
 
-/-- Lemma C.1 (2), the counit formula: for `γ : G ≅ G`, `ε' = ε ∘ (Fγ⁻¹)` iff `γ = β`. -/
+/-- Lemma C.1 (2), the counit formula: for `γ : G ≅ G`, `ε' = ε ∘ (Fγ⁻¹)` iff `γ = β`.  This is
+(1) ⇔ (2) of Lemma 7.4 (`mate_eq_iff_counitSquare`) for `𝟙 F` and `γ`. -/
 theorem counit_eq_iff (adj adj' : F ⊣ G) (γ : G ≅ G) :
     adj'.counit = whiskerRight γ.inv F ≫ adj.counit ↔ γ.hom = unitsComparison adj adj' := by
   have key : adj'.counit = whiskerRight γ.inv F ≫ adj.counit ↔
-      whiskerRight γ.hom F ≫ adj'.counit = adj.counit := by
-    constructor
-    · intro h
-      rw [h, ← Category.assoc, ← whiskerRight_comp, γ.hom_inv_id, whiskerRight_id',
-        Category.id_comp]
-    · intro h
-      rw [← h, ← Category.assoc, ← whiskerRight_comp, γ.inv_hom_id, whiskerRight_id',
-        Category.id_comp]
-  rw [key]
-  constructor
-  · intro h
-    ext Y
-    rw [unitsComparison_app, ← h]
-    simp only [NatTrans.comp_app, whiskerRight_app, Functor.comp_obj, Functor.id_obj,
-      Functor.map_comp]
-    have h₁ := adj'.unit.naturality (γ.hom.app Y)
-    simp only [Functor.id_obj, Functor.comp_obj, Functor.id_map, Functor.comp_map] at h₁
-    rw [← reassoc_of% h₁, adj'.right_triangle_components, Category.comp_id]
-  · intro h
-    ext Y
-    simp only [NatTrans.comp_app, whiskerRight_app, Functor.comp_obj, Functor.id_obj, h,
-      unitsComparison_app, Functor.map_comp, Category.assoc]
-    have h₂ := adj'.counit.naturality (adj.counit.app Y)
-    simp only [Functor.id_obj, Functor.comp_obj, Functor.id_map, Functor.comp_map] at h₂
-    rw [h₂, adj'.left_triangle_components_assoc]
+      adj.counit = whiskerRight γ.hom F ≫ adj'.counit :=
+    (Iso.eq_inv_comp (isoWhiskerRight γ F)).trans eq_comm
+  rw [key, ← mate_id_eq_iff, mate_eq_iff_counitSquare, CounitSquare]
+  constructor <;> intro h <;> ext Y <;> simpa using NatTrans.congr_app h Y
 
 /-- The comparison of an adjunction structure with itself is the identity. -/
 theorem unitsComparison_self (adj : F ⊣ G) : unitsComparison adj adj = 𝟙 G := by
@@ -266,7 +250,7 @@ def twistLeft (adj : F ⊣ G) (α : F ≅ F) : F ⊣ G where
       adj.right_triangle_components]
 
 /-- Twisting on the left is an action of `Aut(F)`: twisting by `α` and then by `α'` is twisting
-by the composite `α' ≪≫ α` (the paper's `α ∘ α'`). -/
+by the composite `α' ≪≫ α` (`α ∘ α'` in [GL26]). -/
 theorem twistLeft_trans (adj : F ⊣ G) (α α' : F ≅ F) :
     twistLeft (twistLeft adj α) α' = twistLeft adj (α' ≪≫ α) := by
   apply Adjunction.ext
@@ -311,10 +295,10 @@ variable {B : Type u₁} [CategoryTheory.Bicategory.{w, v₁} B] {a b : B} {f : 
 
 /-- **Lemma C.1 (1)** (`cmp:lem:units`), in an arbitrary bicategory `B` (in particular in a
 strict 2-category).  If `f ⊣ g` with unit `η : 𝟙 a ⟶ f ≫ g` and counit `ε : g ≫ f ⟶ 𝟙 b`
-(Mathlib writes `f ≫ g` for the paper's `G ∘ F`), and `β : g ≅ g`, then `f ⊣ g` with unit
-`η ≫ f ◁ β.hom` (the paper's `(βF) ∘ η`) and counit `β.inv ▷ f ≫ ε` (the paper's
-`ε ∘ (Fβ⁻¹)`).  The proof is a whiskering computation, with the interchange law
-`whisker_exchange` and the coherence tactic `bicategory`. -/
+(Mathlib writes `f ≫ g` for `G ∘ F`), and `β : g ≅ g`, then `f ⊣ g` with unit
+`η ≫ f ◁ β.hom`, that is `(βF) ∘ η`, and counit `β.inv ▷ f ≫ ε`, that is `ε ∘ (Fβ⁻¹)`.
+
+The source statement is quoted at `exists_adjunction_unit_eq_and_counit_eq`. -/
 @[simps, paper GL26 "cmp:lem:units" "(1), the twisted adjunction"]
 def twist (adj : CategoryTheory.Bicategory.Adjunction f g) (β : g ≅ g) :
     CategoryTheory.Bicategory.Adjunction f g where
@@ -345,12 +329,13 @@ def twist (adj : CategoryTheory.Bicategory.Adjunction f g) (β : g ≅ g) :
 
 /-- **Lemma C.1 (1)** (`cmp:lem:units`), in an arbitrary bicategory `B` (in particular in a strict
 2-category).  If `f ⊣ g` with unit `η` and counit `ε`, and `β : g ≅ g` is an invertible
-2-morphism, then there is an adjunction `f ⊣ g` with unit `η ≫ f ◁ β.hom` (the paper's
-`(βF) ∘ η`) and counit `β.inv ▷ f ≫ ε` (the paper's `ε ∘ (Fβ⁻¹)`); it is `twist adj β`.
+2-morphism, then there is an adjunction `f ⊣ g` with unit `η ≫ f ◁ β.hom`, that is
+`(βF) ∘ η`, and counit `β.inv ▷ f ≫ ε`, that is `ε ∘ (Fβ⁻¹)`; it is `twist adj β`.
 
-Source statement: If $\beta\colon G\Rightarrow G$ is an invertible $2$-morphism, then $F\dashv G$
-is an adjunction in $\mathcal{T}$ with unit $(\beta F)\circ\eta$ and counit
-$\epsilon\circ(F\beta^{-1})$. -/
+Source statement: Let $\mathcal{T}$ be a $2$-category. Let $F\dashv G$ be an adjunction in
+$\mathcal{T}$ with unit $\eta$ and counit $\epsilon$. If $\beta\colon G\Rightarrow G$ is an
+invertible $2$-morphism, then $F\dashv G$ is an adjunction in $\mathcal{T}$ with unit $(\beta
+F)\circ\eta$ and counit $\epsilon\circ(F\beta^{-1})$. -/
 @[paper GL26 "cmp:lem:units" "(1)"]
 theorem exists_adjunction_unit_eq_and_counit_eq (adj : CategoryTheory.Bicategory.Adjunction f g)
     (β : g ≅ g) :
@@ -360,8 +345,7 @@ theorem exists_adjunction_unit_eq_and_counit_eq (adj : CategoryTheory.Bicategory
 
 /-- **Remark C.2** (the remark after Lemma C.1), the action of `Aut(F)`, in an arbitrary
 bicategory: if `f ⊣ g` with unit `η` and counit `ε`, and `α : f ≅ f`, then `f ⊣ g` with unit
-`η ≫ α.inv ▷ g` (the paper's `(Gα⁻¹) ∘ η`) and counit `g ◁ α.hom ≫ ε` (the paper's
-`ε ∘ (αG)`). -/
+`η ≫ α.inv ▷ g`, that is `(Gα⁻¹) ∘ η`, and counit `g ◁ α.hom ≫ ε`, that is `ε ∘ (αG)`. -/
 @[simps]
 def twistLeft (adj : CategoryTheory.Bicategory.Adjunction f g) (α : f ≅ f) :
     CategoryTheory.Bicategory.Adjunction f g where
@@ -403,12 +387,12 @@ theorem twist_twistLeft (adj : CategoryTheory.Bicategory.Adjunction f g) (β : g
 
 end Bicategorical
 
-open Adjunction in
+open FourierMukai.CategoricalPreliminaries.Adjunction in
 /-- **Lemma C.1** (`cmp:lem:units`), in `Cat`.  Let `adj = (η, ε)` and `adj' = (η', ε')` be two
 adjunction structures on `F ⊣ G`, and `β = (Gε) ∘ (η'G)` (`unitsComparison adj adj'`).
 Then `β` is invertible, and an automorphism `γ` of `G` satisfies `η' = (γF) ∘ η` iff it
 satisfies `ε' = ε ∘ (Fγ⁻¹)` iff `γ = β`; `β` satisfies both.  Part (1) of the lemma is
-`RelativeFM.Adjunction.twist`. -/
+`FourierMukai.CategoricalPreliminaries.Adjunction.twist`. -/
 @[paper GL26 "cmp:lem:units" "for functors"]
 theorem unitsComparisonIso_spec {F : C ⥤ C'} {G : C' ⥤ C} (adj adj' : F ⊣ G) :
     IsIso (unitsComparison adj adj') ∧
@@ -420,6 +404,32 @@ theorem unitsComparisonIso_spec {F : C ⥤ C'} {G : C' ⥤ C} (adj adj' : F ⊣ 
         γ.hom = unitsComparison adj adj') :=
   ⟨inferInstance, (unit_eq_iff adj adj' _).2 rfl, (counit_eq_iff adj adj' _).2 rfl,
     fun γ => ⟨unit_eq_iff adj adj' γ, counit_eq_iff adj adj' γ⟩⟩
+
+namespace Adjunction
+
+variable {F : C ⥤ C'} {G : C' ⥤ C}
+
+/-- **Remark C.5** (`cmp:rem:enhanced`), the criterion for full faithfulness: for two adjunctions
+`adj` and `adj'` between the same functors `F ⊣ G`, the unit of `adj` is an isomorphism if and only
+if the unit of `adj'` is.  By Lemma C.1 (2), `η' = (βF) ∘ η` with `β` invertible.
+
+Source statement: "By Lemma C.1 (2), changing the adjunction data preserves the cones of its unit
+and counit up to isomorphism.  Hence, the criteria for full faithfulness and equivalence, as well
+as Theorem 12.3, are independent of this choice."  The statement here is the independence of the
+criteria; Theorem 12.3 is not part of it. -/
+@[paper GL26 "cmp:rem:enhanced" "criteria independent, unit"]
+theorem isIso_unit_iff_of_adjunction (adj adj' : F ⊣ G) : IsIso adj.unit ↔ IsIso adj'.unit := by
+  rw [(unitsComparisonIso_spec adj adj').2.1, isIso_comp_right_iff]
+
+/-- **Remark C.5** (`cmp:rem:enhanced`), the criterion for the right adjoint: for two adjunctions
+`adj` and `adj'` between the same functors `F ⊣ G`, the counit of `adj` is an isomorphism if and
+only if the counit of `adj'` is.  By Lemma C.1 (2), `ε' = ε ∘ (Fβ⁻¹)` with `β` invertible. -/
+@[paper GL26 "cmp:rem:enhanced" "criteria independent, counit"]
+theorem isIso_counit_iff_of_adjunction (adj adj' : F ⊣ G) :
+    IsIso adj.counit ↔ IsIso adj'.counit := by
+  rw [(unitsComparisonIso_spec adj adj').2.2.1, isIso_comp_left_iff]
+
+end Adjunction
 
 /-! ### Lemma-Definition 7.10 -/
 
@@ -510,4 +520,4 @@ theorem adjunction_isEquivalence_tfae (adj : F ⊣ G) :
       representablyFullyFaithful_right_iff_isIso_counit adj]
   tfae_finish
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

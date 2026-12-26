@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 import FourierMukai.CompleteIntersection.DiagonalBimodule
 import FourierMukai.ForMathlib.Algebra.Category.ModuleCat.BarResolution
+import FourierMukai.Tags.Attribute
 
 /-!
 # The two-sided bar resolution of the diagonal bimodule
@@ -111,8 +112,13 @@ lemma diagonalBarResolution_π [Module.Projective k A] :
       ModuleCat.barResolutionAugmentation ι₂ (diagonalModule k A) :=
   rfl
 
-/-- The terms of the two-sided bar resolution of `A` are free `A ⊗[k] A`-modules if `A` is free over
-`k`, for example if `k` is a field ([Lan26l, Remark 4.3]). -/
+/-- **Remark 4.3** (`rmk:bar_notation`), the terms of the bar resolution are free: the terms of the
+two-sided bar resolution of `A` are free `A ⊗[k] A`-modules if `A` is free over `k`, for example if
+`k` is a field.
+
+Source statement: "Since $k$ is a field, the bar resolution has terms $A^{\otimes_k(n+2)}$ in
+homological degree $n\geq0$, which are free $A\otimes_k A$-modules." -/
+@[paper Lan26l "rmk:bar_notation" "(freeness of the bar resolution)"]
 theorem free_diagonalBarResolution_X [Module.Free k A] (n : ℕ) :
     Module.Free (A ⊗[k] A) ((diagonalBarResolution k A).complex.X n) :=
   haveI : Module.Free A ((ModuleCat.restrictScalars.{u, u, u} ι₂).obj

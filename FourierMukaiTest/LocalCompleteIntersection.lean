@@ -275,8 +275,8 @@ example (k : Type u) [Field k] (i : ℤ) :
     LocallyOfFiniteType.isLocallyNoetherian (projectiveSpaceOver 1 (Spec (.of k)) ↘ Spec (.of k))
   have hcoh := Stacks.AlgebraicGeometry.CoherentTFAE.isCoherent_unit
     (projectiveSpaceOver 1 (Spec (.of k)))
-  refine isBigO_finrank_derivedCohomologyOverField_tensorPow k _ _ 1 _
-    (boundedCoherentDerived_singleFunctor_obj _) ?_ i
+  refine (finite_and_isBigO_finrank_derivedCohomologyOverField_tensorPow k _ _ 1 _
+    (boundedCoherentDerived_singleFunctor_obj _) ?_ i).2
   exact (congrArg (fun Z : Set _ ↦ topologicalKrullDim Z)
     (Scheme.Modules.derivedSupp_singleFunctor_obj _)).le.trans
       ((topologicalKrullDim_supp_unit _).le.trans
@@ -296,9 +296,9 @@ example (k : Type u) [Field k] (i : ℤ) :
   have hz (n : ℤ) : IsZero ((DerivedCategory.homologyFunctor
       (Spec (CommRingCat.of k)).Modules n).obj 0) :=
     (DerivedCategory.homologyFunctor _ n).map_isZero (isZero_zero _)
-  refine isBigO_finrank_derivedCohomologyOverField_tensorPow k (𝟙 _) _ 0 0
+  refine (finite_and_isBigO_finrank_derivedCohomologyOverField_tensorPow k (𝟙 _) _ 0 0
     ⟨⟨⟨0, fun n _ ↦ hz n⟩, ⟨0, fun n _ ↦ hz n⟩⟩, fun n ↦
-      SheafOfModules.isCoherent_of_isZero (hz n)⟩ ?_ i
+      SheafOfModules.isCoherent_of_isZero (hz n)⟩ ?_ i).2
   rw [Scheme.Modules.derivedSupp_eq_empty_of_isZero (isZero_zero _),
     (topologicalKrullDim_eq_bot_iff_isEmpty _).2 (Set.isEmpty_coe_sort.2 rfl)]
   exact bot_le

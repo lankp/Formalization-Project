@@ -1,0 +1,63 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.BaseChange.Properness.PerfectnessCoincide
+import FourierMukai.Perfectness.Characterization
+import FourierMukai.RelativelyPerfect.Bounded
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.SmallEtalePerfectTensorPseudoCoherent
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
+
+/-!
+# Permanence of bounded coherent complexes
+
+## Main results
+
+* `FourierMukai.AlgebraicSpace.dbCoh_pull`: flat pullback preserves $D^b_{\operatorname{coh}}$.
+* `FourierMukai.AlgebraicSpace.dbCoh_tensorObj_of_perf`: so does the derived tensor product with a
+  perfect complex.
+* `FourierMukai.AlgebraicSpace.dminusCoh_of_dbCoh`: on a Noetherian algebraic space
+  $D^b_{\operatorname{coh}} \subseteq D^-_{\operatorname{coh}}$.
+
+## References
+
+* [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Lemma 5.1, proof.
+-/
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+
+universe u
+
+namespace FourierMukai.AlgebraicSpace
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+  {X X' : AlgebraicSpaces B S hS}
+
+/-- Flat pullback preserves bounded pseudo-coherent complexes. -/
+theorem dbCoh_pull {f : X' ⟶ X} (hf : IsFlatHom f) {E : D B S hS X} (hE : DbCoh X E) :
+    DbCoh X' ((pull f).obj E) :=
+  ⟨RelativelyPerfect.dbqc_pull_of_isFlat f hf hE.1,
+    isPseudoCoherent_smallEtaleDerivedModulePullback f E hE.2⟩
+
+/-- On a quasi-compact algebraic space, the derived tensor product of a perfect complex and a
+bounded pseudo-coherent complex is bounded pseudo-coherent. -/
+theorem dbCoh_tensorObj_of_perf (hX : IsQuasiCompactSpace B S hS X.1) {P K : D B S hS X}
+    (hP : Perf X P) (hK : DbCoh X K) : DbCoh X (tensorObj P K) :=
+  ⟨(Perfectness.hasFiniteFlatDimension_of_perf hX hP).2 K hK.1,
+    isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect (Z := X) P K hP hK.2⟩
+
+/-- On a Noetherian algebraic space a bounded pseudo-coherent complex is in
+$D^-_{\operatorname{coh}}$. -/
+theorem dminusCoh_of_dbCoh {hZ : B.Contains (⊤_ Scheme.{u})} (hX : IsNoetherianSpace hZ X)
+    {E : D B S hS X} (hE : DbCoh X E) : DminusCoh X E :=
+  BaseChange.dminusCoh_of_isPseudoCoherent hZ hX hE.1.2 hE.2
+
+end FourierMukai.AlgebraicSpace

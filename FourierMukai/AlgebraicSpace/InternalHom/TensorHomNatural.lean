@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
 import StacksFrontier.CategoryTheory.Sites.Cohomology.InternalHom.DerivedBidualNaturality
@@ -37,8 +38,6 @@ The isomorphism is `K ⊗ - ≅ R𝓗om(K^∨, -)` (whiskered by `R𝓗om(M, -)`
   `RingedSite.derivedBidual_naturality`);
 * the naturality of the associator and of the symmetry of `⊗^L` (AxiomMath's
   `associatorGeneral_naturality_middle`, `associatorGeneral_naturality_right`).
-
-Everything used is in the `FourierMukaiSpaces` import list; there is no tagged input.
 -/
 
 noncomputable section
@@ -46,7 +45,7 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -105,7 +104,8 @@ theorem modelDualIso_naturality {E' E : D B S hS X} (g : E' ⟶ E) :
 /-- Stacks 08JJ on the model, natural in the dualized object (AxiomMath's
 `RingedSite.derivedDualTensorSheafHomIso_naturality_dual`), combined with
 `modelDualIso_naturality`. -/
-theorem model08JJ_naturality {E' E : D B S hS X} (hE' : Perf X E') (hE : Perf X E) (g : E' ⟶ E)
+theorem derivedDualTensorSheafHomIso_inv_naturality {E' E : D B S hS X} (hE' : Perf X E')
+    (hE : Perf X E) (g : E' ⟶ E)
     (N : DerivedCategory (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleModelRingedSite B S hS X.1 X.2).O))) :
     ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).map
@@ -240,7 +240,7 @@ theorem sheafHomIsoTensorDualRight_naturality {E' E : D B S hS X} (hE' : Perf X 
     (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)) _ _ g
     (dualMap g) _ _ _ _ _ _ ?_ hT
   intro N'
-  exact model08JJ_naturality hE' hE g N'
+  exact derivedDualTensorSheafHomIso_inv_naturality hE' hE g N'
 
 /-- The shape of `smallEtaleDerivedBidualIso` (a preimage under an equivalence of a composite of
 duality isomorphisms and an inverted bidual map) is natural, given the naturality of its pieces. -/
@@ -429,7 +429,9 @@ theorem tensorSheafHomIso_hom_naturality_K {K K' : D B S hS X} (hK : Perf X K) (
 `K ⊗ R𝓗om(M, L) ⟶ R𝓗om(R𝓗om(K, M), L)`
 `K ⊗ R𝓗om(M', L) ⟶ R𝓗om(R𝓗om(K, M'), L)`
 
-with vertical maps `K ⊗ R𝓗om(m, L)` and `R𝓗om(R𝓗om(K, m), L)` commutes. -/
+with vertical maps `K ⊗ R𝓗om(m, L)` and `R𝓗om(R𝓗om(K, m), L)` commutes.
+
+The source statement is quoted at `tensorSheafHomIso`. -/
 @[paper GL26 "lem:rhom_tensor_morphism" "(naturality in M)"]
 theorem tensorSheafHomIsoApp_naturality_M (K : D B S hS X) (hK : Perf X K) {M' M : D B S hS X}
     (m : M' ⟶ M) (L : D B S hS X) :
@@ -444,7 +446,9 @@ perfect objects, the square
 `K ⊗ R𝓗om(M, L) ⟶ R𝓗om(R𝓗om(K, M), L)`
 `K' ⊗ R𝓗om(M, L) ⟶ R𝓗om(R𝓗om(K', M), L)`
 
-with vertical maps `k ⊗ R𝓗om(M, L)` and `R𝓗om(R𝓗om(k, M), L)` commutes. -/
+with vertical maps `k ⊗ R𝓗om(M, L)` and `R𝓗om(R𝓗om(k, M), L)` commutes.
+
+The source statement is quoted at `tensorSheafHomIso`. -/
 @[paper GL26 "lem:rhom_tensor_morphism" "(naturality in K)"]
 theorem tensorSheafHomIsoApp_naturality_K {K K' : D B S hS X} (hK : Perf X K) (hK' : Perf X K')
     (k : K ⟶ K') (M L : D B S hS X) :
@@ -453,4 +457,4 @@ theorem tensorSheafHomIsoApp_naturality_K {K K' : D B S hS X} (hK : Perf X K) (h
         ((sheafHom X).map (((sheafHom X).map k.op).app M).op).app L :=
   NatTrans.congr_app (tensorSheafHomIso_hom_naturality_K hK hK' k M) L
 
-end RelativeFM.Spaces
+end FourierMukai.AlgebraicSpace

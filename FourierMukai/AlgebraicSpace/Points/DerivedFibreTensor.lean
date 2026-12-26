@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import StacksFrontier.Homology.Tor.DerivedExtensionScalars
 import StacksFrontier.Homology.Tor.DerivedTensorComparisonLeft
@@ -8,22 +9,18 @@ import StacksFrontier.Homology.Tor.DerivedTensorComparisonLeft
 /-!
 # Derived base change of any complex is its derived tensor product with the algebra
 
-For a commutative ring `R`, a commutative `R`-algebra `S` (for instance a residue field `κ(p)`)
-and **any** `K ∈ D(R)` (no boundedness), the degree-`i` cohomology of the derived base change
-`K ⊗ᴸ_R S`, computed in `D(S)` by AxiomMath's `totalDerivedExtensionScalars`, vanishes iff that
-of the canonical derived tensor product `K ⊗ᴸ_R S[0]` in `D(R)` does
-(`isZero_homology_extendScalars_iff`).  AxiomMath proves this for pseudo-coherent `K` and
-`S = κ(p)` (`StacksDraft.Perfect.nonempty_restrictScalars_homology_fibre_iso_homology_`
-`derivedTensor_residueField`, `Homology/Perfect/DerivedTensorFibre.lean`); the argument is the
-same with a K-flat representative of `K` (Stacks 06Y4) in place of a bounded-above finite free
-one: both functors are computed on a K-flat complex termwise (Stacks 064K, 06Y5), and the two
-termwise complexes agree after
-restriction of scalars.  This is one ingredient of GL26 **Lemma 2.9**
-(`lem:support_is_cohomological_for_finite_type_cohomology`).
+For a commutative ring `R`, a commutative `R`-algebra `S` (for instance a residue field `κ(p)`) and
+**any** `K ∈ D(R)` (no boundedness), the degree-`i` cohomology of the derived base change
+`K ⊗ᴸ_R S`, computed in `D(S)` by AxiomMath's `totalDerivedExtensionScalars`, vanishes iff that of
+the canonical derived tensor product `K ⊗ᴸ_R S[0]` in `D(R)` does
+(`isZero_homology_extendScalars_iff`).  AxiomMath proves this for pseudo-coherent `K` and `S = κ(p)`
+(`nonempty_restrictScalars_homology_fibre_iso_homology_derivedTensor_residueField`);
+the argument is the same with a K-flat representative of `K` (Stacks 06Y4) in place of a
+bounded-above finite free one: both functors are computed on a K-flat complex termwise (Stacks 064K,
+06Y5), and the two termwise complexes agree after restriction of scalars.  This is one ingredient of
+GL26 **Lemma 2.9** (`lem:support_is_cohomological_for_finite_type_cohomology`).
 
-The private helpers of `DerivedTensorFibre.lean` are reproduced here (they are not exported).
-
-No inputs: AxiomMath definitions and theorems of the `FourierMukaiSpaces` import closure.
+AxiomMath's private lemmas for that proof are reproduced here.
 -/
 
 noncomputable section
@@ -34,7 +31,7 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-namespace RelativeFM.Spaces.Points.DerivedNakayama
+namespace FourierMukai.AlgebraicSpace.DerivedNakayama
 
 /-- An `A`-algebra `B`, viewed as an `A`-module, is the restriction of scalars of `B`. -/
 def algebraRestrictScalarsIso (A B : Type u) [CommRing A] [CommRing B] [Algebra A B] :
@@ -147,4 +144,4 @@ theorem isZero_homology_extendScalars_iff {R : Type u} [CommRing R] (S : Type u)
   rw [← eA.isZero_iff, ← eB.isZero_iff,
     isZero_homology_mapRestrictScalars_iff (algebraMap R S)]
 
-end RelativeFM.Spaces.Points.DerivedNakayama
+end FourierMukai.AlgebraicSpace.DerivedNakayama

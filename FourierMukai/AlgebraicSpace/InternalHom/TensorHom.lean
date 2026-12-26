@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.InternalHom.Basic
 import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
@@ -28,9 +29,6 @@ the target*, `sheafHomIsoTensorDualRight`, which is assembled here from AxiomMat
 and its naturality (`RingedSite.derivedDualTensorSheafHomIso_naturality`), and the symmetry of `⊗^L`
 (`tensorBraiding`, the commutativity constraint of Stacks 0FPT transported to `⊗^L`).
 
-Everything used is in the `FourierMukaiSpaces` import list (`scripts/axiommath/spaces-imports.txt`);
-there is no tagged input.
-
 ## Rendering
 
 * "Functorial" is rendered as naturality in `L` here (an isomorphism of functors of `L`, for fixed
@@ -44,7 +42,7 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
   AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -96,19 +94,6 @@ def sheafHomDualIsoTensorRight (K : D B S hS X) (hK : Perf X K) :
   sheafHomIsoTensorDualRight (dual K) (perf_dual hK) ≪≫
     (tensor X).flip.mapIso (smallEtaleDerivedBidualIso B S hS X K hK)
 
-/-- **The symmetry of `⊗^L`** on `D(X)`: `K ⊗^L - ≅ - ⊗^L K`, naturally in both variables.  The
-commutativity constraint of the symmetric monoidal derived category of Stacks 0FPT
-(`DerivedMonoidalGeneral.derivedSymmetric`), transported to `⊗^L` along AxiomMath's comparison
-`DerivedTensorProduct.monoidalTensorIso`. -/
-def tensorBraiding (X : AlgebraicSpaces B S hS) : tensor X ≅ (tensor X).flip :=
-  letI := Stacks.SheafOfModules.DerivedMonoidalGeneral.derivedMonoidal
-    (smallEtaleRingedSite B S hS X.1 X.2).O
-  letI := Stacks.SheafOfModules.DerivedMonoidalGeneral.derivedSymmetric
-    (smallEtaleRingedSite B S hS X.1 X.2).O
-  (smallEtaleDerivedTensorProduct B S hS X).monoidalTensorIso.symm ≪≫
-    BraidedCategory.curriedBraidingNatIso _ ≪≫
-    (flipFunctor _ _ _).mapIso (smallEtaleDerivedTensorProduct B S hS X).monoidalTensorIso
-
 /-- The associator `(A ⊗ P) ⊗ M ≅ A ⊗ (P ⊗ M)`, natural in `A` (AxiomMath's
 `DerivedTensorProduct.associatorGeneral`, Stacks 0FPT). -/
 def tensorAssoc (P M : D B S hS X) :
@@ -141,7 +126,11 @@ perfect and `M ∈ D(X)`.  There is an isomorphism, natural in `L ∈ D(X)`,
 
 as an isomorphism of functors of `L`.  Naturality in `M` and `K` is
 `tensorSheafHomIsoApp_naturality_M`, `tensorSheafHomIsoApp_naturality_K` (`TensorHomNatural.lean`).
--/
+
+Source statement: Let $X$ be an algebraic space. If $K$ is perfect and $L,M\in D(X)$, then there
+exists a functorial isomorphism \begin{displaymath} K\otimes^{\mathbf{L}}
+\operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}}(M,L) \to \operatorname{\mathbb{R}\mathcal{H}\!
+\mathit{om}} ( \operatorname{\mathbb{R}\mathcal{H}\! \mathit{om}}(K,M), L). \end{displaymath} -/
 @[paper GL26 "lem:rhom_tensor_morphism" "(isomorphism, natural in L)"]
 def tensorSheafHomIso (K M : D B S hS X) (hK : Perf X K) :
     (sheafHom X).obj (op M) ⋙ (tensor X).obj K ≅ (sheafHom X).obj (op (sheafHomObj K M)) :=
@@ -164,4 +153,4 @@ theorem tensorSheafHomIsoApp_naturality (K M : D B S hS X) (hK : Perf X K) {L L'
       (tensorSheafHomIsoApp K M L hK).hom ≫ ((sheafHom X).obj (op (sheafHomObj K M))).map g :=
   (tensorSheafHomIso K M hK).hom.naturality g
 
-end RelativeFM.Spaces
+end FourierMukai.AlgebraicSpace

@@ -3,6 +3,7 @@ Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
+import FourierMukai.CompleteIntersection.SheafExtGradedModule.Defs
 import FourierMukai.CompleteIntersection.SheafExtRestriction
 import FourierMukai.ForStacks.AlgebraicGeometry.DerivedTilde.BaseChange
 
@@ -44,12 +45,6 @@ attribute [local instance 10000] HasDerivedCategory.standard
 noncomputable section
 
 namespace FourierMukai.CompleteIntersection
-
-/-- For an open immersion $j \colon U = \operatorname{Spec}(R) \to X$, the functor $E \mapsto E_U =
-R\Gamma(U, Lj^*E)$ to $D(R)$.  It is an abbreviation so that the lemmas on its two factors apply. -/
-abbrev derivedSectionsChart {X : Scheme.{u}} {R : CommRingCat.{u}} (j : Spec R ⟶ X)
-    [IsOpenImmersion j] : DerivedCategory X.Modules ⥤ DerivedCategory (ModuleCat.{u} R) :=
-  (Scheme.Modules.restrictFunctor j).mapDerivedCategory ⋙ derivedGlobalSectionsOver (𝟙 (Spec R))
 
 variable {X : Scheme.{u}} {R R' : CommRingCat.{u}} (j : Spec R ⟶ X) [IsOpenImmersion j]
   (j' : Spec R' ⟶ X) [IsOpenImmersion j'] (a : R ⟶ R') (ha : Spec.map a ≫ j = j')

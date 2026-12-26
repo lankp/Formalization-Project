@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
 import Mathlib.CategoryTheory.Triangulated.TStructure.Induced
@@ -28,17 +29,11 @@ quasi-coherent cohomology supported on `S` (Stacks 0118).  This is the `t`-struc
 * `standardTStructure_le_iff`, `standardTStructure_ge_iff`: `E ∈ D^{≤ n}_{qc,T}(X)` iff
   `H^j(E) = 0` for `j > n` (Mathlib's `IsLE` of the underlying object of `D(𝒪_X)`), and dually.
 
-## Assumptions
+## Implementation notes
 
-None beyond the two `Prop` instances that make `D_qc(X)` and `D_{qc,T}(X)` triangulated
-(`(QcohDerived B S hS X).IsTriangulated`, Stacks 06UQ, and
-`(CohomologySupportedOn … T).IsTriangulated`, which `Supported.isTriangulated_qcohDerived` and
-`Supported.isTriangulated_support` provide from tagged AxiomMath inputs); they are instance
-arguments, as in `FourierMukai/AlgebraicSpace/Supported/CompactGeneration.lean`.  The truncation
-statements are proved here from Mathlib's `DerivedCategory.truncLTCompHomologyFunctorIso` and
-`truncGECompHomologyFunctorIso`, following AxiomMath's
-`DerivedCategoryB.derivedCategoryB_truncLT_obj` (`Algebra/Homology/DerivedCategory/
-BoundedSerreInducedTStructure.lean`, outside the import list).
+`D_qc(X)` and `D_{qc,T}(X)` are triangulated by AxiomMath's instances.  The truncation statements
+are proved from Mathlib's `DerivedCategory.truncLTCompHomologyFunctorIso` and
+`truncGECompHomologyFunctorIso`, as AxiomMath's `DerivedCategoryB.derivedCategoryB_truncLT_obj`.
 -/
 
 noncomputable section
@@ -46,7 +41,7 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.LP26
+namespace FourierMukai.WeakApproximability
 
 universe u
 
@@ -97,7 +92,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance] pointTopology
 
-open Supported
+open FourierMukai.AlgebraicSpace
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -133,7 +128,7 @@ variable (X : AlgebraicSpaces B S hS)
 
 /-- A zero `𝒪_X`-module is quasi-coherent (from the zero object of the triangulated subcategory
 `D_qc(X)`). -/
-theorem isQuasicoherentOnSite_of_isZero [(QcohDerived B S hS X).IsTriangulated]
+theorem isQuasicoherentOnSite_of_isZero
     {M : Space.Modules.{u, u} B S hS X.1 X.2} (hM : IsZero M) : M.IsQuasicoherentOnSite := by
   obtain ⟨Z, hZ, hZq⟩ := ObjectProperty.ContainsZero.exists_zero (P := QcohDerived B S hS X)
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
@@ -142,7 +137,6 @@ theorem isQuasicoherentOnSite_of_isZero [(QcohDerived B S hS X).IsTriangulated]
 /-- A zero `𝒪_X`-module is supported on every `T` (from the zero object of the triangulated
 subcategory `D_T(𝒪_X)`). -/
 theorem supportOfSheaf_subset_of_isZero (T : Set (points B S hS X.1))
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     {M : Space.Modules.{u, u} B S hS X.1 X.2} (hM : IsZero M) :
     supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ⊆ T := by
   obtain ⟨Z, hZ, hZs⟩ :=
@@ -162,7 +156,7 @@ theorem supportOfSheaf_subset_of_iso (T : Set (points B S hS X.1))
   exact (@supportOfSheaf_subset_of_mono B S hS X.1 X.2 _ _ φ.inv this).trans hM
 
 /-- `D_qc(X)` is stable under the canonical truncations of `D(𝒪_X)`. -/
-instance hasInducedTStructure_qcohDerived [(QcohDerived B S hS X).IsTriangulated] :
+instance hasInducedTStructure_qcohDerived :
     (QcohDerived B S hS X).HasInducedTStructure
       (DerivedCategory.TStructure.t (C := Space.Modules.{u, u} B S hS X.1 X.2)) :=
   .mk' fun K hK n =>
@@ -171,16 +165,15 @@ instance hasInducedTStructure_qcohDerived [(QcohDerived B S hS X).IsTriangulated
 
 /-- **The standard `t`-structure on `D_qc(X)`**, induced by the canonical `t`-structure of
 `D(𝒪_X)`. -/
-abbrev standardTStructureQc [(QcohDerived B S hS X).IsTriangulated] :
+abbrev standardTStructureQc :
     TStructure (Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :=
   (QcohDerived B S hS X).tStructure DerivedCategory.TStructure.t
 
 /-- **Remark 5.2** (unlabelled): `D_{qc,T}(X)` is stable under the truncations of the standard
 `t`-structure of `D_qc(X)`, so that the standard `t`-structure induces one on `D_{qc,T}(X)`
 (`standardTStructure`).  The statement here holds for every algebraic space `X` and every
-`T ⊆ |X|`.  The two instance arguments are AxiomMath's theorems
-`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory` (Stacks 06UQ) and
-`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn` (Stacks 08GF).
+`T ⊆ |X|`.  Both categories are triangulated
+by AxiomMath's instances (Stacks 06UQ and 08GF).
 
 Source statement: "Let $X$ be a quasi-compact quasi-separated algebraic space.  Pick a closed
 subset $S\subseteq |X|$ with quasi-compact complement. […] The standard truncations of an
@@ -191,8 +184,7 @@ $D_{\operatorname{qc},S}(X)$, which is denoted by $(D^{\leq 0}_{\operatorname{qc
 D^{\geq 0}_{\operatorname{qc},S}(X))$." -/
 @[paper LP26 "5.2"]
 instance hasInducedTStructure_quasicoherentDerivedSupportedOn
-    [(QcohDerived B S hS X).IsTriangulated] (T : Set (points B S hS X.1))
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)] :
+    (T : Set (points B S hS X.1)) :
     (quasicoherentDerivedSupportedOn X T).HasInducedTStructure (standardTStructureQc X) :=
   hasInducedTStructure_inverseImage _ (QcohDerived B S hS X)
     (CohomologySupportedOn B S hS X.1 X.2 T)
@@ -206,32 +198,28 @@ instance hasInducedTStructure_quasicoherentDerivedSupportedOn
 /-- **The standard `t`-structure on `D_{qc,T}(X)`** (LP26, remark before Definition 5.3):
 `(D^{≤ 0}_{qc,T}(X), D^{≥ 0}_{qc,T}(X))`, induced by the canonical `t`-structure of `D(𝒪_X)`
 through `D_qc(X)`. -/
-abbrev standardTStructure [(QcohDerived B S hS X).IsTriangulated] (T : Set (points B S hS X.1))
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)] :
+abbrev standardTStructure (T : Set (points B S hS X.1)) :
     TStructure (DqcZ X T) :=
   (quasicoherentDerivedSupportedOn X T).tStructure (standardTStructureQc X)
 
 /-- `E ∈ D^{≤ n}_{qc,T}(X)` iff `H^j(E) = 0` for all `j > n`, in `D(𝒪_X)`. -/
-theorem standardTStructure_isLE_iff [(QcohDerived B S hS X).IsTriangulated]
+theorem standardTStructure_isLE_iff
     (T : Set (points B S hS X.1))
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (E : DqcZ X T) (n : ℤ) :
     (standardTStructure X T).IsLE E n ↔ E.obj.obj.IsLE n := by
   rw [ObjectProperty.tStructure_isLE_iff, ObjectProperty.tStructure_isLE_iff]
 
 /-- `E ∈ D^{≥ n}_{qc,T}(X)` iff `H^j(E) = 0` for all `j < n`, in `D(𝒪_X)`. -/
-theorem standardTStructure_isGE_iff [(QcohDerived B S hS X).IsTriangulated]
+theorem standardTStructure_isGE_iff
     (T : Set (points B S hS X.1))
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (E : DqcZ X T) (n : ℤ) :
     (standardTStructure X T).IsGE E n ↔ E.obj.obj.IsGE n := by
   rw [ObjectProperty.tStructure_isGE_iff, ObjectProperty.tStructure_isGE_iff]
 
 /-- `D^{≤ n}_{qc,T}(X)` in terms of cohomology sheaves: `E ∈ D^{≤ n}_{qc,T}(X)` iff
 `H^j(E) = 0` for all `j > n`. -/
-theorem standardTStructure_le_iff [(QcohDerived B S hS X).IsTriangulated]
+theorem standardTStructure_le_iff
     (T : Set (points B S hS X.1))
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (E : DqcZ X T) (n : ℤ) :
     (standardTStructure X T).le n E ↔
       ∀ j : ℤ, n < j → IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1
@@ -241,9 +229,8 @@ theorem standardTStructure_le_iff [(QcohDerived B S hS X).IsTriangulated]
 
 /-- `D^{≥ n}_{qc,T}(X)` in terms of cohomology sheaves: `E ∈ D^{≥ n}_{qc,T}(X)` iff
 `H^j(E) = 0` for all `j < n`. -/
-theorem standardTStructure_ge_iff [(QcohDerived B S hS X).IsTriangulated]
+theorem standardTStructure_ge_iff
     (T : Set (points B S hS X.1))
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (E : DqcZ X T) (n : ℤ) :
     (standardTStructure X T).ge n E ↔
       ∀ j : ℤ, j < n → IsZero ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1
@@ -251,4 +238,4 @@ theorem standardTStructure_ge_iff [(QcohDerived B S hS X).IsTriangulated]
       j).obj E.obj.obj) := by
   rw [TStructure.ge_iff_isGE, standardTStructure_isGE_iff, DerivedCategory.isGE_iff]
 
-end RelativeFM.Spaces.LP26
+end FourierMukai.WeakApproximability

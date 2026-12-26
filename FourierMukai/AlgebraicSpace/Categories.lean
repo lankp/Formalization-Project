@@ -1,7 +1,9 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.DerivedCategory.Defs
 import StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedCategory
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullback
 import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedTensor
@@ -20,8 +22,9 @@ unbounded derived category `D(X) = D(𝒪_X)` of `𝒪_X`-modules on the small �
 its full subcategories `D_qc(X)`, `D^b_qc(X)`, `D^-_coh(X)`, `D^b_coh(X)`, `Perf(X)` and
 `D_{qc,Z}(X)`, together with the support of an object.
 
-Everything here is a *definition* built from AxiomMath/Stacks' definitions (the import
-list `scripts/axiommath/spaces-imports.txt`); nothing is assumed.  The fidelity verdicts
+The definitions are in `FourierMukai/AlgebraicSpace/DerivedCategory/Defs.lean`, which this file
+imports; they are built from AxiomMath's (the import list
+`scripts/axiommath/spaces-imports.txt`).  The fidelity verdicts
 are those of `results/AXIOMMATH_MAP.md`, A.0 and A.3.
 
 ## The model
@@ -34,7 +37,8 @@ sheaves of modules over the structure sheaf of the small étale ringed topos of 
 written in the spelling `SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)` in
 which AxiomMath states `Lf^*`, `Rf_*`, `⊗^L` and `Lf^* ⊣ Rf_*`; it is definitionally the
 spelling `DerivedCategory (Modules.{u, u} B S hS X.1 X.2)` in which `D_QCoh`, `Perf` and
-support are stated (`D_eq_derivedModules` below checks this by `rfl`).
+support are stated (`D_eq_derivedModules` below), the categories of modules being identified by
+`AlgebraicGeometry.Space.sheafOfModules_ringedToposStructureRingSheaf`.
 
 ## Main definitions
 
@@ -66,7 +70,7 @@ noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -75,58 +79,17 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- `D(X) = D(𝒪_X)`: the unbounded derived category of `𝒪_X`-modules on the small étale
-site of the algebraic space `X` (GL26 §2.2, `sec:prelim_stacks_categories`), in
-AxiomMath's canonical model (`AXIOMMATH_MAP.md`, A.0). -/
-abbrev D (X : AlgebraicSpaces B S hS) : Type (u + 1) :=
-  DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-
-/-- `D X` is, by definition, AxiomMath's `DerivedCategory (Modules.{u, u} B S hS X.1 X.2)`. -/
+/-- `D X` is AxiomMath's `DerivedCategory (Modules.{u, u} B S hS X.1 X.2)`: the derived category,
+at `HasDerivedCategory.standard`, of the categories of modules identified by
+`AlgebraicGeometry.Space.sheafOfModules_ringedToposStructureRingSheaf`. -/
 theorem D_eq_derivedModules (X : AlgebraicSpaces B S hS) :
     D B S hS X = DerivedCategory (Modules.{u, u} B S hS X.1 X.2) := rfl
 
 variable {B S hS}
 
-/-- Quasi-coherence of a module on the small étale site of `X` (Stacks 03DL(6), as
-AxiomMath's `SheafOfModules.isQuasicoherentOnSite` at the scheme universe). -/
-abbrev qcoh (X : AlgebraicSpaces B S hS) :
-    ObjectProperty (Modules.{u, u} B S hS X.1 X.2) :=
-  SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
-
-/-- Coherence of a module on the small étale site of `X`: quasi-coherent and coherent in
-the sense of Stacks 03DL(8).  This is the body of AxiomMath's `Space.IsCoherent`
-(Stacks 07UA), whose module is outside the `FourierMukaiSpaces` import list. -/
-def coh (X : AlgebraicSpaces B S hS) : ObjectProperty (Modules.{u, u} B S hS X.1 X.2) :=
-  fun M => SheafOfModules.IsQuasicoherentOnSite M ∧ SheafOfModules.IsCoherentOnSite M
-
-/-- **`D_qc(X)`** (GL26 §2.2, `sec:prelim_stacks_categories`): the objects of `D(𝒪_X)`
-all of whose cohomology sheaves are quasi-coherent.  Definitionally AxiomMath's
-`QcohDerived B S hS X` (Stacks 071X). -/
-abbrev Dqc (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
-  DerivedCategoryB.derivedCategoryB (qcoh X)
-
 /-- The full subcategory of `Dqc X` is AxiomMath's `QuasicoherentDerivedCategory`. -/
 theorem Dqc_fullSubcategory_eq (X : AlgebraicSpaces B S hS) :
     (Dqc X).FullSubcategory = Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 := rfl
-
-/-- **`D^b_qc(X)`**: cohomologically bounded objects of `D_qc(X)`. -/
-abbrev Dbqc (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
-  DerivedCategoryB.derivedCategoryBBounded (qcoh X)
-
-/-- **`D^-_qc(X)`**: cohomologically bounded-above objects of `D_qc(X)`. -/
-abbrev DminusQc (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
-  DerivedCategoryB.derivedCategoryBMinus (qcoh X)
-
-/-- **`D^-_coh(X)`**: bounded-above objects of `D(𝒪_X)` all of whose cohomology sheaves
-are coherent (in particular quasi-coherent, so these lie in `D_qc(X)`). -/
-abbrev DminusCoh (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
-  DerivedCategoryB.derivedCategoryBMinus (coh X)
-
-/-- **Pseudo-coherence** (Stacks 08FT) of an object of `D(𝒪_X)`, AxiomMath's
-`RingedSite.IsPseudoCoherent` on the small étale ringed site. -/
-def IsPseudoCoherent (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
-  fun E => (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E
 
 /-- Pseudo-coherence (Stacks 08FT) is invariant under isomorphism in `D(𝒪_X)`. -/
 theorem isPseudoCoherent_of_iso {X : AlgebraicSpaces B S hS} {E F : D B S hS X} (e : E ≅ F)
@@ -134,38 +97,12 @@ theorem isPseudoCoherent_of_iso {X : AlgebraicSpaces B S hS} {E F : D B S hS X} 
   obtain ⟨K, hK, ⟨eK⟩⟩ := h
   exact ⟨K, hK, ⟨@Iso.trans (D B S hS X) _ _ _ _ eK e⟩⟩
 
-/-- **`D^b_coh(X)`** (GL26 §2.2): the bounded pseudo-coherent objects of `D_qc(X)`.  For Noetherian
-`X` it is also `D^b_qc(X) ∩ D^-_coh(X)` (Stacks 08IK). -/
-def DbCoh (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
-  fun E => Dbqc X E ∧ IsPseudoCoherent X E
-
-/-- **`Perf(X)`** (GL26 §2.2, Stacks 08G5): the perfect objects of `D(𝒪_X)`, AxiomMath's
-`perfectProperty`. -/
-abbrev Perf (X : AlgebraicSpaces B S hS) : ObjectProperty (D B S hS X) :=
-  perfectProperty B S hS X
-
-/-- **The support** of `E ∈ D(𝒪_X)` (GL26 `sec:preliminaries_stacks_support`): the union
-over `j` of the supports `Supp Hʲ(E) ⊆ |X|` of its cohomology sheaves, each the support
-of an abelian sheaf on the small étale site (AxiomMath's `supportOfSheaf`). -/
-def supp (X : AlgebraicSpaces B S hS) (E : D B S hS X) : Set (points B S hS X.1) :=
-  ⋃ j : ℤ, supportOfSheaf B S hS X.1
-    ((SheafOfModules.toSheaf
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) j).obj E))
-
 /-- "`E` is supported on `T`" (AxiomMath's `CohomologySupportedOn`, Stacks 08GF) is
 `supp E ⊆ T`. -/
 theorem cohomologySupportedOn_iff_supp_subset (X : AlgebraicSpaces B S hS)
     (T : Set (points B S hS X.1)) (E : D B S hS X) :
     Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2 T E ↔ supp X E ⊆ T :=
   Set.iUnion_subset_iff.symm
-
-/-- **`D_{qc,T}(X)`** (GL26 §2.2, `sec:prelim_stacks_perfects`): objects of `D_qc(X)`
-supported on `T ⊆ |X|`.  The property is defined for every `T`; in GL26 `T` is closed with
-quasi-compact complement. -/
-def DqcSupported (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1)) :
-    ObjectProperty (D B S hS X) :=
-  fun E => Dqc X E ∧ Space.CohomologySupportedOn.{u, u} B S hS X.1 X.2 T E
 
 /-! ### An algebraic space exists -/
 
@@ -202,7 +139,6 @@ theorem Dbqc_of_isZero {E : D B S hS X} (hE : IsZero E) : Dbqc X E :=
 theorem isStrictlyPerfect_of_isZero {C : Type*} [Category* C] {J : GrothendieckTopology C}
     {R : Sheaf J RingCat.{u}} [HasWeakSheafify J AddCommGrpCat.{u}]
     [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [J.HasSheafCompose (forget₂ RingCat.{u} AddCommGrpCat.{u})]
     {P : CochainComplex (SheafOfModules.{u} R) ℤ} (hP : IsZero P) :
     IsStrictlyPerfect R P where
   bounded := by
@@ -242,4 +178,4 @@ theorem DbCoh_of_isZero {E : D B S hS X} (hE : IsZero E) : DbCoh X E :=
 
 end Zero
 
-end RelativeFM.Spaces
+end FourierMukai.AlgebraicSpace

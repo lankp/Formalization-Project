@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.InternalHom.Basic
 
@@ -47,7 +48,7 @@ the isomorphisms of Lemma 2.11 and `ρ_f`.
 ## Case (2)
 
 Case (2) needs `ρ_f` invertible for `E` pseudo-coherent, `G ∈ D^+_qc(X)` and `f` of finite Tor
-dimension.  AxiomMath (commit `f56a316`) proves this for ringed spaces
+dimension.  AxiomMath proves this for ringed spaces
 (`isIso_derivedPullbackSheafHomMap_of_hasFiniteTorDimensionOverInverseImage`, Stacks 0GM7) and, over
 algebraic spaces, for *affine* `f`
 (`isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom_of_isPseudoCoherent`) and in the
@@ -55,11 +56,10 @@ base-change form of Stacks 0DKI (3) (`geometricPointwiseBaseChange_sheafHom_of_i
 The étale-local proof also needs AxiomMath's composition law for `ρ`
 (`smallEtaleDerivedPullbackSheafHomMap_comp`), its invertibility along étale maps
 (`isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale`) and the definition
-`AlgebraicGeometry.Space.HasFiniteTorDimension`, in modules outside the `FourierMukaiSpaces`
-closure.  So case (2) is stated here conditionally on that invertibility
-(`isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso`), and proved in `FourierMukaiFull`
-(`isIso_sheafHomPullbackMap_of_hasFiniteTorDimension`); the statement as printed is
-`SpacesVerified.isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent_unconditional`.
+`AlgebraicGeometry.Space.HasFiniteTorDimension`.  Case (2) is stated here under the hypothesis that
+this map is invertible (`isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso`), and proved in
+general (`isIso_sheafHomPullbackMap_of_hasFiniteTorDimension`); the statement as printed is
+`AlgebraicSpace.isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent`.
 
 ## Implementation notes
 
@@ -72,7 +72,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -81,24 +81,6 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {X Y : AlgebraicSpaces B S hS}
-
-/-- **The map `ρ_f` of Stacks 08I3 / 08JF**, `Lf^*R𝓗om(E, G) ⟶ R𝓗om(Lf^*E, Lf^*G)` on `D(Y)`, for
-`f : Y ⟶ X`: AxiomMath's `smallEtaleDerivedPullbackSheafHomMap`. -/
-abbrev sheafHomPullbackMap (f : Y ⟶ X) (E G : D B S hS X) :
-    (pull f).obj (sheafHomObj E G) ⟶ sheafHomObj ((pull f).obj E) ((pull f).obj G) :=
-  smallEtaleDerivedPullbackSheafHomMap f E G
-
-/-- **The canonical morphism of GL26 Lemma 2.16**, `Lf^*𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lf^*E, Lf^*G)` in
-`D_qc(Y)`, for coherators `adjX`, `adjY`: adjoint under `i_Y ⊣ Q_Y` to the pullback of the
-counit `i_X Q_X R𝓗om(E, G) ⟶ R𝓗om(E, G)` followed by `ρ_f`. -/
-def qcHomPullbackMap (f : Y ⟶ X)
-    {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
-    {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
-    (E G : (Dqc X).FullSubcategory) :
-    (pullQc f).obj ((qcHom adjX E).obj G) ⟶
-      (qcHom adjY ((pullQc f).obj E)).obj ((pullQc f).obj G) :=
-  adjY.homEquiv _ _
-    ((pull f).map (adjX.counit.app (sheafHomObj E.obj G.obj)) ≫ sheafHomPullbackMap f E.obj G.obj)
 
 /-- **GL26's square in the proof of Lemma 2.16**: the canonical morphism followed by the counit
 `i_Y Q_Y R𝓗om(Lf^*E, Lf^*G) ⟶ R𝓗om(Lf^*E, Lf^*G)` is the pullback of the counit of `X` followed
@@ -157,7 +139,14 @@ theorem isIso_qcHomPullbackMap_of_perf
 /-- **Lemma 2.16 (1)** (`lem:gortz_wedhorn_internal_hom1`) in GL26's setting: for
 `f : Y ⟶ X` a morphism of quasi-compact quasi-separated algebraic spaces, with the coherators of
 Stacks 0CR4 (`coheratorAdj`), `E ∈ Perf(X)` and `G ∈ D_qc(X)`, the canonical morphism
-`Lf^*𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lf^*E, Lf^*G)` is an isomorphism. -/
+`Lf^*𝐑𝓗om(E, G) ⟶ 𝐑𝓗om(Lf^*E, Lf^*G)` is an isomorphism.
+
+Source statement: Let $f\colon Y \to X$ be a morphism of quasi-compact quasi-separated algebraic
+spaces. The canonical morphism \begin{displaymath} \mathbf{L}f^\ast
+\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E,G) \to \operatorname{\mathbf{R}\mathcal{H}\!
+\mathit{om}}(\mathbf{L}f^\ast E, \mathbf{L}f^\ast G) \end{displaymath} is an isomorphism if any of
+the following hold: (1) $E \in \operatorname{Perf}(X)$ and $G\in D_{\operatorname{qc}}(X)$ -/
+@[paper GL26 "lem:gortz_wedhorn_internal_hom" "(1)"]
 theorem isIso_qcHomPullbackMap_coheratorAdj_of_perf
     (hZ : B.Contains (⊤_ Scheme.{u})) (f : Y ⟶ X)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
@@ -171,7 +160,7 @@ theorem isIso_qcHomPullbackMap_coheratorAdj_of_perf
 pseudo-coherent and `G ∈ D^+_qc(X)` (Stacks 0A8A puts `R𝓗om(E, G)` in `D_qc(X)`), the canonical
 morphism is an isomorphism as soon as `ρ_f` is invertible at `(E, G)`.  Case (2) itself, for `f` of
 finite Tor dimension, is
-`SpacesVerified.isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent_unconditional`. -/
+`AlgebraicSpace.isIso_qcHomPullbackMap_coheratorAdj_of_isPseudoCoherent`. -/
 theorem isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso
     (f : Y ⟶ X)
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
@@ -182,4 +171,4 @@ theorem isIso_qcHomPullbackMap_of_isPseudoCoherent_of_isIso
   isIso_qcHomPullbackMap_of_isIso f adjX adjY E G
     (sheafHomObj_mem_Dqc_of_isPseudoCoherent hE hG) hρ
 
-end RelativeFM.Spaces
+end FourierMukai.AlgebraicSpace

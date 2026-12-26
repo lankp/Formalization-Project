@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import Mathlib.CategoryTheory.Triangulated.Subcategory
 import Mathlib.CategoryTheory.Triangulated.Functor
@@ -14,12 +15,11 @@ This file formalizes Appendix B and Lemma 2.3(2) of
 
   E. Guisado Villalgordo, P. Lank, *Relative Fourier--Mukai theory for algebraic spaces*.
 
-The paper works with the 2-category `Triang` of triangulated categories, whose
-2-morphisms are *trinatural* transformations (Definition B.6).  We take the
-following equivalent formulation: a trinatural transformation `F ⟶ G` between
-triangulated functors is a natural transformation whose components are compatible
-with the translation (the `CommShift` isomorphisms of Mathlib) and which, on every
-distinguished triangle, is induced by a morphism of triangles.
+[GL26] works with the 2-category `Triang` of triangulated categories, whose 2-morphisms are
+*trinatural* transformations (Definition B.6).  We take the following equivalent formulation: a
+trinatural transformation `F ⟶ G` between triangulated functors is a natural transformation whose
+components are compatible with the translation (the `CommShift` isomorphisms of Mathlib) and which,
+on every distinguished triangle, is induced by a morphism of triangles.
 
 ## Main results
 
@@ -46,7 +46,7 @@ summands, so the triangulated part is exactly what is proved below.
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory Limits Pretriangulated
 
@@ -73,8 +73,8 @@ def id (F : C ⥤ D) [F.CommShift ℤ] : Trinatural F F where
   comm_shift X n := by simp
   triangle_lift T _ := ⟨𝟙 _, rfl, rfl, rfl⟩
 
-/-- Vertical composition of trinatural transformations (the composition of
-2-cells in the 2-category `Triang` of the paper, Definition B.8). -/
+/-- Vertical composition of trinatural transformations (the composition of 2-cells in the 2-category
+`Triang` of [GL26], Definition B.8). -/
 def comp {F G H : C ⥤ D} [F.CommShift ℤ] [G.CommShift ℤ] [H.CommShift ℤ]
     (η : Trinatural F G) (θ : Trinatural G H) : Trinatural F H where
   toNatTrans := NatTrans.vcomp η.toNatTrans θ.toNatTrans
@@ -83,21 +83,7 @@ def comp {F G H : C ⥤ D} [F.CommShift ℤ] [G.CommShift ℤ] [H.CommShift ℤ]
         (shiftFunctor D n).map (η.toNatTrans.app X ≫ θ.toNatTrans.app X) =
       (η.toNatTrans.app (X⟦n⟧) ≫ θ.toNatTrans.app (X⟦n⟧)) ≫
         (H.commShiftIso n).hom.app X
-    rw [Functor.map_comp]
-    calc (F.commShiftIso n).hom.app X ≫
-          ((η.toNatTrans.app X)⟦n⟧' ≫ (θ.toNatTrans.app X)⟦n⟧')
-        = ((F.commShiftIso n).hom.app X ≫ (η.toNatTrans.app X)⟦n⟧') ≫
-            (θ.toNatTrans.app X)⟦n⟧' := (Category.assoc _ _ _).symm
-      _ = (η.toNatTrans.app (X⟦n⟧) ≫ (G.commShiftIso n).hom.app X) ≫
-            (θ.toNatTrans.app X)⟦n⟧' := by rw [η.comm_shift]
-      _ = η.toNatTrans.app (X⟦n⟧) ≫
-            ((G.commShiftIso n).hom.app X ≫ (θ.toNatTrans.app X)⟦n⟧') :=
-            Category.assoc _ _ _
-      _ = η.toNatTrans.app (X⟦n⟧) ≫
-            (θ.toNatTrans.app (X⟦n⟧) ≫ (H.commShiftIso n).hom.app X) :=
-            by rw [θ.comm_shift]
-      _ = (η.toNatTrans.app (X⟦n⟧) ≫ θ.toNatTrans.app (X⟦n⟧)) ≫
-            (H.commShiftIso n).hom.app X := (Category.assoc _ _ _).symm
+    rw [Functor.map_comp, reassoc_of% η.comm_shift X n, θ.comm_shift X n, Category.assoc]
   triangle_lift T hT := by
     obtain ⟨θ₁, h₁, h₂, h₃⟩ := η.triangle_lift T hT
     obtain ⟨θ₂, k₁, k₂, k₃⟩ := θ.triangle_lift T hT
@@ -190,10 +176,14 @@ Source statement: Let $\eta\colon F\Rightarrow G$ be a trinatural transformation
 functors $\mathcal{A}\overset{F}{\underset{G}{\rightrightarrows}}\mathcal{B}$. The full subcategory
 $\mathcal{A}_\eta := \{ A\in \mathcal{A} : \eta_A\textrm{ is an isomorphism} \}$ is a thick
 triangulated subcategory of $\mathcal{A}$. If $\mathcal{A}$ has small coproducts and $F,G$ preserve
-small coproducts, then $\mathcal{A}_\eta$ is localizing. -/
+small coproducts, then $\mathcal{A}_\eta$ is localizing.
+
+The source's $\xi\colon FT\cong T^\prime F$ is a `CommShift` structure
+(`Functor.CommShift.ofOne`), and its trinatural transformations are given by their components
+(`Trinatural.ofIsTrinatural`). -/
 @[paper GL26 "lem:subcat_where_trinat_is_iso_is_localizing" "(triangulated)"]
 instance isoLocus_isTriangulated : η.isoLocus.IsTriangulated := {}
 
 end Trinatural
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

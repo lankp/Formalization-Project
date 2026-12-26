@@ -7,12 +7,13 @@ import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
 import Mathlib.AlgebraicGeometry.Noetherian
 
 /-!
-# Noetherian schemes: affine charts and schemes of finite type over a field
+# Noetherian schemes: isomorphisms, affine charts, schemes of finite type over a field
 
 ## Main results
 
 * `AlgebraicGeometry.isNoetherianRing_of_isOpenImmersion_spec`: the coordinate ring of an affine
   open subscheme of a locally Noetherian scheme is Noetherian.
+* `AlgebraicGeometry.IsNoetherian.of_iso`: a scheme isomorphic to a Noetherian scheme is Noetherian.
 * `AlgebraicGeometry.Scheme.isNoetherian_of_locallyOfFiniteType_of_quasiCompact`: a scheme of
   finite type over a field is Noetherian.
 
@@ -26,6 +27,12 @@ open CategoryTheory
 universe u
 
 namespace AlgebraicGeometry
+
+/-- A scheme isomorphic to a Noetherian scheme is Noetherian. -/
+theorem IsNoetherian.of_iso {X Y : Scheme.{u}} (e : X ≅ Y) [IsNoetherian Y] : IsNoetherian X :=
+  have := isLocallyNoetherian_of_isOpenImmersion e.hom
+  have : CompactSpace X := e.schemeIsoToHomeo.symm.compactSpace
+  {}
 
 /-- The coordinate ring of an affine open subscheme $\operatorname{Spec}(R) \to X$ of a
 locally Noetherian scheme is Noetherian. -/

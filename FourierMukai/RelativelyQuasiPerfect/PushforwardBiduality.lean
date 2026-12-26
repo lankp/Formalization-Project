@@ -6,7 +6,7 @@ Authors: Pat Lank
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
 import FourierMukai.Reflexivity.CanonicalMorphism
 import FourierMukai.RelativelyQuasiPerfect.BidualityPush
-import FourierMukai.RelativelyQuasiPerfect.StructureQc
+import FourierMukai.IntegralTransform.Kernels.Basic
 import FourierMukai.RelativelyQuasiPerfect.UpperShriekPullback
 
 /-!
@@ -19,11 +19,11 @@ For an algebraic space `X` and `A ∈ D_qc(X)`, the canonical morphism
 
 ## Main definitions
 
-* `Reflexive.qcReflexMapOfAdj`: the canonical morphism `E ⟶ 𝐑𝓗om(𝐑𝓗om(E, A), A)`, for any right
+* `Reflexivity.qcReflexMapOfAdj`: the canonical morphism `E ⟶ 𝐑𝓗om(𝐑𝓗om(E, A), A)`, for any right
   adjoints `𝐑𝓗om(K, -)` of `- ⊗^L K` on `D_qc(X)`.
-* `Reflexive.qcReflexMap`: the case `𝐑𝓗om = Q ∘ R𝓗om(i -, i -)` of a coherator `i ⊣ Q`.
-* `QuasiPerfectRest.internalHomMap`: the contravariance of `𝐑𝓗om(-, L)`.
-* `QuasiPerfectRest.tensorQcRightAdjOfPerf`: `𝐑𝓗om(K, -) = - ⊗^L K^∨` for `K` perfect.
+* `RelativelyQuasiPerfect.qcReflexMap`: the case `𝐑𝓗om = Q ∘ R𝓗om(i -, i -)` of a coherator `i ⊣ Q`.
+* `RelativelyQuasiPerfect.internalHomMap`: the contravariance of `𝐑𝓗om(-, L)`.
+* `RelativelyQuasiPerfect.tensorQcRightAdjOfPerf`: `𝐑𝓗om(K, -) = - ⊗^L K^∨` for `K` perfect.
 
 ## Main results
 
@@ -60,17 +60,11 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-namespace RelativeFM.Spaces.Reflexive
+namespace FourierMukai.RelativelyQuasiPerfect
+
+open FourierMukai.AlgebraicSpace FourierMukai.Reflexivity
 
 variable {X : AlgebraicSpaces B S hS}
-
-/-- **The canonical morphism `E ⟶ 𝐑𝓗om(𝐑𝓗om(E, A), A)` of `D_qc(X)`** ([GL26, proof of
-Proposition 5.16]), for right adjoints `H = 𝐑𝓗om(E, -)` of `- ⊗^L E` and `H' = 𝐑𝓗om(H A, -)` of
-`- ⊗^L H A`: the transpose of the symmetry followed by the evaluation. -/
-def qcReflexMapOfAdj {E : (Dqc X).FullSubcategory}
-    {H H' : (Dqc X).FullSubcategory ⥤ (Dqc X).FullSubcategory} (adj₁ : tensorQcRight E ⊣ H)
-    (A : (Dqc X).FullSubcategory) (adj₂ : tensorQcRight (H.obj A) ⊣ H') : E ⟶ H'.obj A :=
-  adj₂.homEquiv E A ((QuasiPerfectRest.braidQc E).hom.app _ ≫ adj₁.counit.app A)
 
 /-- **The canonical morphism `E ⟶ 𝐑𝓗om(𝐑𝓗om(E, A), A)` of `D_qc(X)`** ([GL26, proof of
 Proposition 5.16]) for the internal Hom `𝐑𝓗om = Q ∘ R𝓗om(i -, i -)` of a coherator
@@ -80,12 +74,13 @@ def qcReflexMap {Q : D B S hS X ⥤ (Dqc X).FullSubcategory} (adj : (Dqc X).ι �
     E ⟶ (qcHom adj ((qcHom adj E).obj A)).obj A :=
   qcReflexMapOfAdj (tensorQcRightQcHomAdj adj E) A (tensorQcRightQcHomAdj adj _)
 
-end RelativeFM.Spaces.Reflexive
+end FourierMukai.RelativelyQuasiPerfect
 
-namespace RelativeFM.Spaces.QuasiPerfectRest
+namespace FourierMukai.RelativelyQuasiPerfect
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality RelativeFM.Spaces.BaseChange
-  RelativeFM.Spaces.Mates RelativeFM.Spaces.QuasiPerfect RelativeFM.Spaces.Reflexive
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform
+
+open FourierMukai.Duality FourierMukai.Mates FourierMukai.Reflexivity
 
 variable {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 
@@ -170,7 +165,7 @@ theorem qcReflexMap_evaluation (E A : (Dqc X).FullSubcategory) :
 set_option maxRecDepth 8000 in
 /-- **`𝐑𝓗om(M ⊗^L P, A) ≅ P^∨ ⊗^L 𝐑𝓗om(M, A)`** for `P` perfect ([GL26, proof of
 Proposition 5.16]), by tensor-Hom adjunction: `P` is dualizable with dual `P^∨ = R𝓗om(P, 𝒪_X)`
-(`exactPairingDqc`, Stacks 08JJ, 0A8A and 0FPV). -/
+(`exactPairingDqc`, Stacks 08JJ, 0A8A and 0FPU). -/
 theorem exists_qcHom_tensor_iso (M A P : (Dqc X).FullSubcategory) (hP : Perf X P.obj) :
     letI := monoidalDqc X
     letI := symmetricDqc X
@@ -267,7 +262,7 @@ theorem bijective_whiskerRight_comp_evalMap (K : (Dqc X).FullSubcategory) (hK : 
           (Dqc X).fullyFaithfulι.homEquiv := by
     funext g
     apply ObjectProperty.hom_ext
-    exact (SpacesVerified.homEquiv_symm_eq g.hom).symm
+    exact (Reflexivity.homEquiv_symm_eq g.hom).symm
   rw [h]
   exact (Equiv.bijective _).comp ((Equiv.bijective _).comp (Equiv.bijective _))
 
@@ -294,7 +289,7 @@ theorem isIso_qcReflexMapOfAdj_of_perf {E : (Dqc X).FullSubcategory} (hE : Perf 
     (qcReflexMapOfAdj_evaluation adj₁ _ adj₂) ?_
   rw [← braidQc_hom_app]
   apply ObjectProperty.hom_ext
-  exact (SpacesVerified.homEquiv_symm_eq c.hom).symm.trans
+  exact (Reflexivity.homEquiv_symm_eq c.hom).symm.trans
     (homEquiv_symm_reflexMap E.obj (structureQcObj X).obj)
 
 end Reflex
@@ -351,16 +346,16 @@ theorem pushQcQcHomUpperTimesIsoOfAdj_evaluation (hf : IsQcqsHom hZ f)
     letI := pullQcBraided f
     (pushQcQcHomUpperTimesIsoOfAdj f hf E adjE adjF).hom.app P ▷ (pushQc f hf.qc hf.qs).obj E ≫
         adjF.counit.app P =
-      pushPairing (pullQcPushQcAdj f hf.qc hf.qs) (RE.obj ((upperTimes f hf).obj P)) E ≫
-        (pushQc f hf.qc hf.qs).map (adjE.counit.app ((upperTimes f hf).obj P)) ≫
-        (upperTimesAdj f hf).counit.app P := by
+      pushPairing (pullQcPushQcAdj f hf.qc hf.qs) (RE.obj ((Duality.upperTimes f hf).obj P)) E ≫
+        (pushQc f hf.qc hf.qs).map (adjE.counit.app ((Duality.upperTimes f hf).obj P)) ≫
+        (Duality.upperTimesAdj f hf).counit.app P := by
   let _ := monoidalDqc X
   let _ := monoidalDqc Y
   let _ := (symmetricDqc X).toBraidedCategory
   let _ := (symmetricDqc Y).toBraidedCategory
   let _ := pullQcBraided f
   have h := conjugateEquiv_counit ((pullQcPushQcAdj f hf.qc hf.qs).comp
-      (adjE.comp (upperTimesAdj f hf))) adjF (projIsoQc f hf.qc hf.qs E).hom P
+      (adjE.comp (Duality.upperTimesAdj f hf))) adjF (projIsoQc f hf.qc hf.qs E).hom P
   refine Eq.trans h ?_
   rw [projIsoQc_hom_app, pushPairing, Category.assoc]
   refine congrArg _ ?_
@@ -385,10 +380,10 @@ theorem pushQc_map_qcReflexMapOfAdj (hf : IsQcqsHom hZ f)
     (adj₁ : tensorQcRight ((pushQc f hf.qc hf.qs).obj M) ⊣ R₁)
     (adj₂ : tensorQcRight (R₁.obj L) ⊣ R₂)
     (adj₃ : tensorQcRight ((pushQc f hf.qc hf.qs).obj
-      ((qcHom adjY M).obj ((upperTimes f hf).obj L))) ⊣ R₃) :
-    (pushQc f hf.qc hf.qs).map (qcReflexMap adjY M ((upperTimes f hf).obj L)) ≫
+      ((qcHom adjY M).obj ((Duality.upperTimes f hf).obj L))) ⊣ R₃) :
+    (pushQc f hf.qc hf.qs).map (qcReflexMap adjY M ((Duality.upperTimes f hf).obj L)) ≫
         (pushQcQcHomUpperTimesIsoOfAdj f hf _ (tensorQcRightQcHomAdj adjY
-          ((qcHom adjY M).obj ((upperTimes f hf).obj L))) adj₃).hom.app L ≫
+          ((qcHom adjY M).obj ((Duality.upperTimes f hf).obj L))) adj₃).hom.app L ≫
         (internalHomMap adj₂ adj₃ ((pushQcQcHomUpperTimesIsoOfAdj f hf M
           (tensorQcRightQcHomAdj adjY M) adj₁).app L).inv).app L =
       qcReflexMapOfAdj adj₁ L adj₂ :=
@@ -397,7 +392,7 @@ theorem pushQc_map_qcReflexMapOfAdj (hf : IsQcqsHom hZ f)
   letI := symmetricDqc X
   letI := symmetricDqc Y
   letI := pullQcBraided f
-  map_biduality_comp (pullQcPushQcAdj f hf.qc hf.qs) (upperTimesAdj f hf)
+  map_biduality_comp (pullQcPushQcAdj f hf.qc hf.qs) (Duality.upperTimesAdj f hf)
     (bijective_whiskerRight_comp_counit adj₂ L) (qcReflexMap_evaluation adjY M _)
     ((pushQcQcHomUpperTimesIsoOfAdj f hf M (tensorQcRightQcHomAdj adjY M) adj₁).app L)
     (pushQcQcHomUpperTimesIsoOfAdj_evaluation f hf (tensorQcRightQcHomAdj adjY M) adj₁ L)
@@ -405,4 +400,4 @@ theorem pushQc_map_qcReflexMapOfAdj (hf : IsQcqsHom hZ f)
     (pushQcQcHomUpperTimesIsoOfAdj_evaluation f hf (tensorQcRightQcHomAdj adjY _) adj₃ L)
     (internalHomMap_evaluation adj₂ adj₃ _ L) (qcReflexMapOfAdj_evaluation adj₁ L adj₂)
 
-end RelativeFM.Spaces.QuasiPerfectRest
+end FourierMukai.RelativelyQuasiPerfect

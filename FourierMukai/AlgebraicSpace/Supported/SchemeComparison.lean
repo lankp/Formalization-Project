@@ -26,33 +26,33 @@ site of `h_T` with quasi-coherent cohomology supported on the points over `Z` ([
 with the supports of [Stacks, Tag 08GF]).  The equivalence is the derived associated-module
 functor `ε^*` on underlying objects, and it preserves and reflects perfect objects ([Stacks,
 Tag 08HG]) and compact objects.  This compares the two forms of [GL26, Example 2.2]:
-`RelativeFM.Spaces.Supported.quasiCoherentSupported_compactlyGenerated` for schemes and
-`RelativeFM.SpacesVerified.dqcZ_compactlyGenerated_unconditional` for algebraic spaces.
+`FourierMukai.AlgebraicSpace.quasiCoherentSupported_compactlyGenerated` for schemes and
+`FourierMukai.AlgebraicSpace.dqcZ_compactlyGenerated` for algebraic spaces.
 
 ## Main definitions
 
-* `RelativeFM.Spaces.Supported.quasiCoherentSupportedEquivalence`:
+* `FourierMukai.AlgebraicSpace.quasiCoherentSupportedEquivalence`:
   `D_{QCoh,Z}(𝒪_T) ≌ D_{qc,Z'}(h_T)`, with `Z'` the points of `h_T` over `Z`.
-* `RelativeFM.Spaces.Supported.quasiCoherentSupportedEquivalenceFunctorCompιZIso`: its functor is
+* `FourierMukai.AlgebraicSpace.quasiCoherentSupportedEquivalenceFunctorCompιZIso`: its functor is
   `ε^*` on underlying objects.
 
 ## Main results
 
-* `RelativeFM.Spaces.Supported.isPerfect_quasiCoherentSupportedEquivalence_functor_obj_iff`,
-  `RelativeFM.Spaces.Supported.isCompactObject_quasiCoherentSupportedEquivalence_functor_obj_iff`:
+* `FourierMukai.AlgebraicSpace.isPerfect_quasiCoherentSupportedEquivalence_functor_obj_iff`,
+  `FourierMukai.AlgebraicSpace.isCompactObject_quasiCoherentSupportedEquivalence_functor_obj_iff`:
   perfect and compact objects correspond.
-* `RelativeFM.Spaces.Supported.isQuasiCompactSpace_representedSpace`,
-  `RelativeFM.Spaces.Supported.isAbsolutelyQuasiSeparated_representedSpace`,
-  `RelativeFM.Spaces.Supported.isClosed_preimage_schemePointsHomeomorph`,
-  `RelativeFM.Spaces.Supported.isCompact_compl_preimage_schemePointsHomeomorph`: the hypotheses
+* `FourierMukai.AlgebraicSpace.isQuasiCompactSpace_representedSpace`,
+  `FourierMukai.AlgebraicSpace.isAbsolutelyQuasiSeparated_representedSpace`,
+  `FourierMukai.AlgebraicSpace.isClosed_preimage_schemePointsHomeomorph`,
+  `FourierMukai.AlgebraicSpace.isCompact_compl_preimage_schemePointsHomeomorph`: the hypotheses
   of the space form of Example 2.2 for `h_T` follow from those of the scheme form for `T`.
-* `RelativeFM.Spaces.Supported.exists_quasiCoherentSupportedEquivalence`: every scheme is such a
+* `FourierMukai.AlgebraicSpace.exists_quasiCoherentSupportedEquivalence`: every scheme is such a
   `T`.
 
 ## Implementation notes
 
 The model of the derived category is `HasDerivedCategory.standard`, the one of
-`dqcZ_compactlyGenerated_unconditional` and of AxiomMath's support lemmas.
+`dqcZ_compactlyGenerated` and of AxiomMath's support lemmas.
 
 ## References
 
@@ -64,9 +64,9 @@ The model of the derived category is `HasDerivedCategory.standard`, the one of
 -/
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry AlgebraicGeometry.Space RelativeWeakApprox
+open AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Supported
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -233,4 +233,4 @@ theorem exists_quasiCoherentSupportedEquivalence (X : Scheme.{u}) (Z : Set X) :
   let ⟨B, hX⟩ := BigFppfSite.exists_contains X
   ⟨B, hX, ⟨quasiCoherentSupportedEquivalence (siteObject B X hX hX (𝟙 X)) Z⟩⟩
 
-end RelativeFM.Spaces.Supported
+end FourierMukai.AlgebraicSpace

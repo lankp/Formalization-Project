@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.RelativelyQuasiPerfect.TensorComparison
 import StacksFrontier.CategoryTheory.Monoidal.InternalHomOfDualizable
@@ -41,7 +42,7 @@ noncomputable section
 open CategoryTheory CategoryTheory.MonoidalCategory CategoryTheory.Functor.LaxMonoidal
   CategoryTheory.Functor.OplaxMonoidal
 
-namespace RelativeFM.Spaces.QuasiPerfectRest
+namespace FourierMukai.RelativelyQuasiPerfect
 
 universe v₁ v₂ u₁ u₂
 
@@ -114,7 +115,7 @@ theorem bijective_twistEvaluation {E I L : C} {e : I ⊗ E ⟶ L}
   simpa using congrArg (fun y => (α_ T P E).hom ≫ y) hab
 
 /-- **The twisted evaluation against a dual transpose** (a zigzag identity): for `u : P' ⊗ Z ⟶ E`
-with transpose `x̃ : Z ⟶ P ⊗ E` (`tensorLeftHomEquiv`), `(I ⊗ P') ◁ x̃` followed by the twisted
+with transpose `v : Z ⟶ P ⊗ E` (`tensorLeftHomEquiv`), `(I ⊗ P') ◁ v` followed by the twisted
 evaluation is `I ◁ u` followed by the evaluation, up to the associator. -/
 theorem whiskerLeft_tensorLeftHomEquiv_twistEvaluation {E I L Z : C} (e : I ⊗ E ⟶ L)
     (P P' : C) [ExactPairing P P'] (u : P' ⊗ Z ⟶ E) :
@@ -161,13 +162,15 @@ theorem whiskerLeft_pushPairing (I : D) {L : C} {K : D} (x : L ⟶ G.obj K) :
   simp only [pushPairing, Functor.map_comp, Category.assoc]
   rw [MonoidalProjectionFormula.counit_naturality' adj,
     MonoidalProjectionFormula.map_projectionFormulaMap_comp_counit_assoc]
-  erw [adj.counit.naturality (I ◁ (F.map x ≫ adj.counit.app K))]
+  have hn : F.map (G.map (I ◁ (F.map x ≫ adj.counit.app K))) ≫ adj.counit.app (I ⊗ K) =
+      adj.counit.app (I ⊗ F.obj L) ≫ I ◁ (F.map x ≫ adj.counit.app K) :=
+    adj.counit.naturality (I ◁ (F.map x ≫ adj.counit.app K))
   have hp : F.map (projectionMapRight adj I L) ≫ adj.counit.app (I ⊗ F.obj L) =
       δ F (G.obj I) L ≫ adj.counit.app I ▷ F.obj L := by
     have h := (adj.homEquiv (G.obj I ⊗ L) (I ⊗ F.obj L)).symm_apply_apply
       (δ F (G.obj I) L ≫ adj.counit.app I ▷ F.obj L)
     rwa [Adjunction.homEquiv_counit] at h
-  rw [Functor.id_map, reassoc_of% hp, ← δ_natural_right_assoc]
+  rw [hn, reassoc_of% hp, ← δ_natural_right_assoc]
   congr 1
   rw [← MonoidalCategory.whiskerLeft_comp_assoc, whisker_exchange]
   rfl
@@ -346,4 +349,4 @@ theorem map_biduality_comp {M I₁ I₂ : D} {N Q N₂ : C} {L : C}
 
 end Push
 
-end RelativeFM.Spaces.QuasiPerfectRest
+end FourierMukai.RelativelyQuasiPerfect

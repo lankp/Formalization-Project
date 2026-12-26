@@ -4,10 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Categories
+import FourierMukai.Examples.EllipticFibration.Defs
 import FourierMukai.Examples.EllipticFibration.ExtUnit
-import FourierMukai.Examples.EllipticFibration.Fibration
 import FourierMukai.Examples.EllipticFibration.RepresentedCohomology
 import FourierMukai.IntegralTransform.Kernels.Basic
+import FourierMukai.Statements.Notions
 import StacksFrontier.AlgebraicGeometry.Spaces.RepresentedModuleOfUnit
 import StacksFrontier.AlgebraicGeometry.Spaces.VanishingAboveTheDimensionInduction
 
@@ -33,9 +34,10 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.Spaces RelativeFM.Spaces.Kernels
+
+open FourierMukai.IntegralTransform
 
 universe u
 
@@ -71,7 +73,7 @@ zero.  For the fibres in GL26 Theorem 1.7 (`thm:elliptic_fibration_autoequivalen
 module docstring. -/
 theorem hom_structureObj_shift_eq_zero_of_isGenusOneCurve (U : BigFppfOver B S hS)
     {K : Type u} [Field K]
-    (π : (BigFppfOver.toScheme B S hS).obj U ⟶ Spec (.of K)) (hπ : Elliptic.IsGenusOneCurve π)
+    (π : (BigFppfOver.toScheme B S hS).obj U ⟶ Spec (.of K)) (hπ : IsGenusOneCurve π)
     (hp : IsProper π) (n : ℤ) (hn0 : n ≠ 0) (hn1 : n ≠ 1)
     (g : structureObj (schemeSpace U) ⟶ (structureObj (schemeSpace U))⟦n⟧) : g = 0 := by
   rcases lt_or_ge n 0 with hneg | hpos
@@ -87,7 +89,7 @@ theorem hom_structureObj_shift_eq_zero_of_isGenusOneCurve (U : BigFppfOver B S h
       (Stacks.AlgebraicGeometry.AffineQcohPushforward.isQuasicoherent_unit _) hdim hm).of_iso
       (Functor.mapIso _ (representedModuleOfUnitIso B S hS U)).symm
   have hsub := (AddCommGrpCat.isZero_iff_subsingleton.mp hZ)
-  exact (Elliptic.homStructureObjAddEquiv (schemeSpace U) (SheafOfModules.unit _) m).injective
+  exact (homStructureObjAddEquiv (schemeSpace U) (SheafOfModules.unit _) m).injective
     ((Subsingleton.elim _ _).trans (map_zero _).symm)
 
-end RelativeFM.SpacesVerified
+end FourierMukai.Examples.Elliptic

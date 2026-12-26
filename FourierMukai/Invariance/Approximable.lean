@@ -1,10 +1,11 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Invariance.Intrinsic
 import FourierMukai.WeakApproximability.AlgebraicSpace.PseudoCoherent
-import FourierMukai.AlgebraicSpace.Supported.NeemanAbstract
+import FourierMukai.AlgebraicSpace.Supported.DetectsBelow
 
 /-!
 # Approximation by compact objects modulo the aisle of a generator
@@ -12,12 +13,13 @@ import FourierMukai.AlgebraicSpace.Supported.NeemanAbstract
 Categorical lemmas for GL26 **Remark 2.6** (`rmk:equivalences_induced`), (1) ⇒ (2): Guisado
 Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces*, §2.1.
 
-For a triangulated category `𝒯` with a `t`-structure, Neeman's `𝒯^-_c` (`LP26.minusC`) consists of
-the objects `E` admitting, for every `n`, a distinguished triangle `D → E → F → D[1]` with `D`
-compact and `F ∈ 𝒯^{≤ -n}`.  It depends on the `t`-structure only up to equivalence (Neeman,
-*Triangulated categories with a single compact generator and a Brown representability theorem*,
-§0; Canonaco–Haesemeyer–Neeman–Stellari, Remark 4.1.5).  This file states the condition without a
-`t`-structure, for an object `G` of `𝒯`, so that it is visibly preserved by equivalences.
+For a triangulated category `𝒯` with a `t`-structure, Neeman's `𝒯^-_c`
+(`WeakApproximability.minusC`) consists of the objects `E` admitting, for every `n`, a distinguished
+triangle `D → E → F → D[1]` with `D` compact and `F ∈ 𝒯^{≤ -n}`.  It depends on the `t`-structure
+only up to equivalence (Neeman, *Triangulated categories with a single compact generator and a Brown
+representability theorem*, §0; Canonaco–Haesemeyer–Neeman–Stellari, Remark 4.1.5).  This file states
+the condition without a `t`-structure, for an object `G` of `𝒯`, so that it is visibly preserved by
+equivalences.
 
 ## What is proved
 
@@ -36,17 +38,15 @@ compact and `F ∈ 𝒯^{≤ -n}`.  It depends on the `t`-structure only up to e
   essentially surjective exact functor `L` commuting with shifts and classes `P`, `Q` with
   `P X ↔ Q (L X)`, `Q` closed under isomorphisms: `E` is in `approximable G P` iff `L E` is in
   `approximable (L G) Q`.
-
-Nothing is assumed.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 
-namespace RelativeFM.Spaces.Equivalences
+namespace FourierMukai.Invariance
 
-open RelativeFM.Spaces.Supported RelativeFM.Spaces.LP26
+open FourierMukai.AlgebraicSpace FourierMukai.WeakApproximability
 
 universe v₁ v₂ u₁ u₂
 
@@ -176,4 +176,4 @@ theorem approximable_map_iff [L.IsTriangulated] [L.EssSurj] {P : ObjectProperty 
 
 end Functor
 
-end RelativeFM.Spaces.Equivalences
+end FourierMukai.Invariance

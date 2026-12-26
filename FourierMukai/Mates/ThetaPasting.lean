@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
 import FourierMukai.CategoricalPreliminaries.Thickness
@@ -29,12 +30,12 @@ This file draws the objectwise consequences, for any `PullPushData`:
   `θ_{sr₁}(E)`, `θ_{sl₁}(Lg₁^*E)` and `θ_{sr₂}(E)` are invertible, so is `θ_{sl₂}(Lg₂^*E)`.
 
 Conventions of `FourierMukai/CategoricalPreliminaries/Mates/BaseChange.lean` (Mathlib's
-`CommSq.vert_comp` is GL26's horizontal pasting).  No inputs.
+`CommSq.vert_comp` is GL26's horizontal pasting).
 -/
 
 @[expose] public section
 
-namespace RelativeFM.BaseChangeMates.PullPushData
+namespace FourierMukai.CategoricalPreliminaries.PullPushData
 
 open CategoryTheory Functor
 
@@ -214,7 +215,7 @@ theorem isIso_of_isIso_app_pull_of_retract {X Y : S} (k : X ⟶ Y) {D : Type*} [
   have : ∀ F', IsIso (η.app F') := fun F' => by
     obtain ⟨E, ⟨r⟩⟩ := hr F'
     have := hη E
-    exact RelativeFM.isIso_app_of_retract η r
+    exact FourierMukai.CategoricalPreliminaries.isIso_app_of_retract η r
   exact NatIso.isIso_of_isIso_app _
 
-end RelativeFM.BaseChangeMates.PullPushData
+end FourierMukai.CategoricalPreliminaries.PullPushData

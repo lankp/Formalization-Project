@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.ZeroDetectingGenerator
 import FourierMukai.WeakApproximability.Aisle
@@ -21,26 +22,24 @@ For weak approximation data `(H, T^{≤0}, A)`, this file constructs, for every
 The proof is by induction.  Mathlib's rotated octahedron `Octahedron'` directly supplies the cocone
 triangle needed in the induction step; no separate octahedral hypothesis is introduced.
 
-**Ambient hypothesis.** `PaperWeakApproximationData` is defined in
+**Ambient hypothesis.** `WeakApproximationData` is defined in
 `FourierMukai.WeakApproximability` using only `Pretriangulated`.  The theorem additionally assumes
-`IsTriangulated C`, as does the paper's standing notion of a triangulated
-category.  This supplies precisely the octahedron axiom used in the proof.
-The intersection in the conclusion is written as the conjunction of envelope
-membership and aisle membership.
+`IsTriangulated C`, as does LP26's standing notion of a triangulated category.  This supplies
+precisely the octahedron axiom used in the proof.  The intersection in the conclusion is written as
+the conjunction of envelope membership and aisle membership.
 
 ## Main results
 
-* `RelativeWeakApprox.PaperM2.exists_distTriang_envelope_le_of_le_zero`: Lemma 3.4 (iterated weak
-  approximation): For weak approximation data `W`.
-* `RelativeWeakApprox.PaperM2.exists_distTriang_envelope_le_neg_one_of_le`: Remark 5.1, the stage
-  on `D_U` of the proof of Theorem 1.1: Lemma 3.4 with `m = A + 2`, shifted back.
+* `FourierMukai.WeakApproximability.exists_distTriang_envelope_le_of_le_zero`: Lemma 3.4 (iterated
+  weak approximation): For weak approximation data `W`.
+* `FourierMukai.WeakApproximability.exists_distTriang_envelope_le_neg_one_of_le`: Remark 5.1, the
+  stage on `D_U` of the proof of Theorem 1.1: Lemma 3.4 with `m = A + 2`, shifted back.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox.PaperM2
+namespace FourierMukai.WeakApproximability
 
-open RelativeWeakApprox
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -54,20 +53,20 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
 `W`, every `F` in its degree-zero aisle and every integer `m ≥ 1` admit a
 distinguished triangle with the stated envelope and aisle bounds.
 
-The additional `[IsTriangulated C]` assumption (compared with the bare
-`PaperWeakApproximationData` structure) is the paper's octahedron axiom.
+The additional `[IsTriangulated C]` assumption (compared with the bare `WeakApproximationData`
+structure) is LP26's octahedron axiom.
 
 Source statement: Let $(H,\mathcal{T}^{\leq 0},A)$ be weak approximation data for $\mathcal{T}$. For
 every $F\in \mathcal{T}^{\leq 0}$ and every $m\geq 1$, there exists a distinguished triangle $E_m\to
 F\to D_m\to E_m[1]$ with $E_m\in \overline{\langle H\rangle}^{[1-m-A,A]} \cap \mathcal{T}^{\leq 0}$
 and $D_m\in \mathcal{T}^{\leq -m}$. -/
 @[paper LP26 "lem:iterate"]
-theorem exists_distTriang_envelope_le_of_le_zero (W : PaperWeakApproximationData C)
+theorem exists_distTriang_envelope_le_of_le_zero (W : WeakApproximationData.{v} C)
     [IsTriangulated C]
     {F : C} (hF : W.t.le 0 F) {m : ℤ} (hm : 1 ≤ m) :
     ∃ (E D : C) (a : E ⟶ F) (f : F ⟶ D) (b : D ⟶ E⟦(1 : ℤ)⟧),
       Triangle.mk a f b ∈ distTriang C ∧
-      envelope W.G (1 - m - W.A) W.A E ∧ W.t.le 0 E ∧ W.t.le (-m) D := by
+      envelope.{v} W.G (1 - m - W.A) W.A E ∧ W.t.le 0 E ∧ W.t.le (-m) D := by
   induction m, hm using Int.leInduction with
   | base =>
       obtain ⟨E, D, a, f, b, hT, hE, hD⟩ := W.exists_triangle F hF
@@ -108,15 +107,15 @@ theorem exists_distTriang_envelope_le_of_le_zero (W : PaperWeakApproximationData
             simp)
       obtain ⟨E₁, a₁, b₁, hT₁⟩ := distinguished_cocone_triangle₁ (f ≫ u)
       let o := Triangulated.someOctahedron' (rfl : f ≫ u = f ≫ u) hT hT₂ hT₁
-      have hE'shift : envelope W.G (-W.A - m) (W.A - m) (E'⟦m⟧) :=
+      have hE'shift : envelope.{v} W.G (-W.A - m) (W.A - m) (E'⟦m⟧) :=
         map_shift_envelope W.G (-W.A) W.A m hE'
-      have hEold : envelope W.G (1 - (m + 1) - W.A) W.A E :=
+      have hEold : envelope.{v} W.G (1 - (m + 1) - W.A) W.A E :=
         envelope_mono W.G (by omega) (by omega) E hE
-      have hEnew : envelope W.G (1 - (m + 1) - W.A) W.A (E'⟦m⟧) :=
+      have hEnew : envelope.{v} W.G (1 - (m + 1) - W.A) W.A (E'⟦m⟧) :=
         envelope_mono W.G (by omega) (by omega) (E'⟦m⟧) hE'shift
-      have hE₁ : envelope W.G (1 - (m + 1) - W.A) W.A E₁ := by
+      have hE₁ : envelope.{v} W.G (1 - (m + 1) - W.A) W.A E₁ := by
         let _ := envelope_isTriangulatedClosed₂ W.G (1 - (m + 1) - W.A) W.A
-        exact (envelope W.G (1 - (m + 1) - W.A) W.A).ext_of_isTriangulatedClosed₂
+        exact (envelope.{v} W.G (1 - (m + 1) - W.A) W.A).ext_of_isTriangulatedClosed₂
           o.triangle o.mem hEold hEnew
       have hD₁ : W.t.le (-(m + 1)) (D'⟦m⟧) := by
         have h := W.t.le_shift (-1) m (-1 - m) (by ring) D' hD'
@@ -134,20 +133,21 @@ there is a distinguished triangle `V ⟶ M ⟶ R ⟶ V⟦1⟧` with `V ∈ ⟨H�
 in place of the estimate for approximable categories.  In the proof, `M = j^*N` and `W` are the
 weak approximation data `(G_U, D_U^{≤0}, A)` of `D_U`.
 
-Source statement: (On $\mathcal{D}_U$) The octahedra are those in the last paragraph of the proof
-of \cite[Theorem 5.1]{Burke/Neeman/Pauwels:2023}. Here \Cref{lem:iterate} is in place of the
-estimate for approximable categories used in loc.\ cit.  The step of the proof it refers to:
-Apply \Cref{lem:iterate} to the weak approximation data $(G_U,\mathcal{D}_U^{\leq 0},A)$ [...] and
-the object $(j^\ast N)[K]$, with $K+1$ in place of $m$. [...] Shifting by $[-K]$ yields a
-distinguished triangle $V\xrightarrow{c} j^\ast N\to R\to V[1]$. By
-\Cref{lem:closures}\eqref{lem:closures2}, $V\in \overline{\langle G_U\rangle}^{[-A,A+K]} =
+Source statement (Remark 5.1): (On $\mathcal{D}_U$) The octahedra are those in the last paragraph
+of the proof of \cite[Theorem 5.1]{Burke/Neeman/Pauwels:2023}. Here \Cref{lem:iterate} is in place
+of the estimate for approximable categories used in loc.\ cit.
+
+Source statement (proof of Theorem 1.1): Apply \Cref{lem:iterate} to the weak approximation data
+$(G_U,\mathcal{D}_U^{\leq 0},A)$ [...] and the object $(j^\ast N)[K]$, with $K+1$ in place of $m$.
+[...] Shifting by $[-K]$ yields a distinguished triangle $V\xrightarrow{c} j^\ast N\to R\to V[1]$.
+By \Cref{lem:closures}\eqref{lem:closures2}, $V\in \overline{\langle G_U\rangle}^{[-A,A+K]} =
 \overline{\langle G_U\rangle}^{[-A,2A+1]}$. Moreover, $R\in \mathcal{D}_U^{\leq -K-1}[-K] =
 \mathcal{D}_U^{\leq -1}$. -/
 @[paper LP26 "5.1" "(on D_U)"]
-theorem exists_distTriang_envelope_le_neg_one_of_le (W : PaperWeakApproximationData C)
+theorem exists_distTriang_envelope_le_neg_one_of_le (W : WeakApproximationData.{v} C)
     [IsTriangulated C] {M : C} (hM : W.t.le (W.A + 1) M) :
     ∃ (V R : C) (c : V ⟶ M) (r : M ⟶ R) (d : R ⟶ V⟦(1 : ℤ)⟧),
-      Triangle.mk c r d ∈ distTriang C ∧ envelope W.G (-W.A) (2 * W.A + 1) V ∧
+      Triangle.mk c r d ∈ distTriang C ∧ envelope.{v} W.G (-W.A) (2 * W.A + 1) V ∧
         W.t.le (-1) R := by
   have hMK : W.t.le 0 (M⟦W.A + 1⟧) := W.t.le_shift (W.A + 1) (W.A + 1) 0 (by simp) M hM
   obtain ⟨E, D, a, f, b, hT, hE, -, hD⟩ :=
@@ -162,4 +162,4 @@ theorem exists_distTriang_envelope_le_neg_one_of_le (W : PaperWeakApproximationD
       show W.A - -(W.A + 1) = 2 * W.A + 1 by ring] at h
   · exact W.t.le_shift (-(W.A + 2)) (-(W.A + 1)) (-1) (by ring) D hD
 
-end RelativeWeakApprox.PaperM2
+end FourierMukai.WeakApproximability

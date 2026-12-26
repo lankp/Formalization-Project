@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.ForStacks.AlgebraicGeometry.Spaces.ModulePullbackFaithfullyFlat
 import FourierMukai.WeakApproximability.AlgebraicSpace.OpenPushforward
@@ -9,7 +10,7 @@ import FourierMukai.Statements.Notions
 import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackFlatExact
 import StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackFlatReflection
 import StacksFrontier.AlgebraicGeometry.Spaces.SmoothFlat
-import FourierMukai.AlgebraicSpace.Supported.Detecting
+import FourierMukai.AlgebraicSpace.Supported.Basic
 
 /-!
 # GL26 Lemmas 2.14 and 2.15: faithfully flat pullback is conservative on `D_qc`
@@ -33,10 +34,10 @@ For flat `f`, `f^*` on modules is exact
 (`AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`), so `Lf^*` is the
 functor `f^*` induces on derived categories (the argument of AxiomMath's
 `smallEtaleDerivedModulePullbackIsoEtale`, at a flat `f`) and `Hʲ(Lf^*E) ≅ f^*Hʲ(E)`
-(`homologyPullIsoOfIsFlat`; this is AxiomMath's `homologyDerivedPullbackIsoOfIsFlat`, whose module
-is outside the import closure, reproduced from the input).  It remains to see that `f^*F ≅ 0`
-implies `F ≅ 0` for `F` quasi-coherent (`isZero_of_isZero_modulePullback`).  Étale presentations of
-`X` and of `Y ×_X U` reduce this to a faithfully flat morphism of schemes
+(`homologyPullIsoOfIsFlat`; this is AxiomMath's `homologyDerivedPullbackIsoOfIsFlat`, reproduced
+here).  It remains to see that `f^*F ≅ 0` implies `F ≅ 0` for `F` quasi-coherent
+(`isZero_of_isZero_modulePullback`).  Étale presentations of `X` and of `Y ×_X U` reduce this to a
+faithfully flat morphism of schemes
 (`FourierMukai/ForStacks/AlgebraicGeometry/Spaces/ModulePullbackFaithfullyFlat.lean`), where it is
 [GW20, Proposition 14.11].  An object of `D(𝒪_X)` with vanishing cohomology is zero.
 
@@ -55,9 +56,9 @@ AxiomMath's `isSmooth_id` and surjective since `|𝟙 X| = id`; (3) ⇒ (4) is "
   (`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`) to put the cone of a
   morphism of `D_qc(X)` in `D_qc(X)`.
 
-## Assumptions
+## Implementation notes
 
-Nothing is assumed.  The AxiomMath theorems used are
+The proofs use AxiomMath's
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.isFlat_of_isSmooth` and, for
 `isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`,
@@ -69,9 +70,8 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Conservative
+namespace FourierMukai.AlgebraicSpace
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
 
 universe u
 
@@ -90,7 +90,7 @@ section FlatHomology
 variable {X Y : AlgebraicSpaces B S hS}
 
 /-- `f^*` on modules is additive (a left adjoint), for every morphism `f`. -/
-instance modulePullback_additive' (f : X ⟶ Y) : (modulePullback B S hS f).Additive :=
+instance additive_modulePullback (f : X ⟶ Y) : (modulePullback B S hS f).Additive :=
   haveI : (modulePullback B S hS f).IsLeftAdjoint :=
     (modulePullbackAdjunction B S hS f).isLeftAdjoint
   haveI : (modulePullback B S hS f).PreservesZeroMorphisms :=
@@ -100,11 +100,11 @@ instance modulePullback_additive' (f : X ⟶ Y) : (modulePullback B S hS f).Addi
   Functor.additive_of_preservesBinaryBiproducts _
 
 /-- **`Hⁱ(Lf^*M) ≅ f^*Hⁱ(M)` for flat `f`** (AxiomMath's `homologyDerivedPullbackIsoOfIsFlat`,
-`Spaces/Perfect/DerivedFibreBettiFieldSpaceInputs.lean`, outside the import closure; here from
+`Spaces/Perfect/DerivedFibreBettiFieldSpaceInputs.lean`; here from
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`).  For flat `f`, `Lf^*`
-is the functor that the exact functor `f^*`
-induces on derived categories (AxiomMath's argument for `smallEtaleDerivedModulePullbackIsoEtale`,
-at a flat morphism), and that functor commutes with cohomology. -/
+is the functor that the exact functor `f^*` induces on derived categories (AxiomMath's argument for
+`smallEtaleDerivedModulePullbackIsoEtale`, at a flat morphism), and that functor commutes with
+cohomology. -/
 def homologyPullIsoOfIsFlat (f : X ⟶ Y) (hf : IsFlat B S hS f.hom) (i : ℤ) (M : D B S hS Y) :
     (DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS X.1 X.2) i).obj
         ((pull f).obj M) ≅
@@ -114,7 +114,7 @@ def homologyPullIsoOfIsFlat (f : X ⟶ Y) (hf : IsFlat B S hS f.hom) (i : ℤ) (
     (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
     (smallEtaleRingedToposHom B S hS f).toModulesHom
   let G : type_of% F := modulePullback B S hS f
-  haveI : G.Additive := modulePullback_additive' f
+  haveI : G.Additive := additive_modulePullback f
   haveI : PreservesFiniteLimits G :=
     AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom B S hS f hf
   haveI : G.IsLeftAdjoint := (modulePullbackAdjunction B S hS f).isLeftAdjoint
@@ -168,7 +168,11 @@ theorem isZero_of_isZero_modulePullback {X Y : AlgebraicSpaces B S hS} (f : Y �
 
 /-- **Lemma 2.15, last clause** (`lem:zero_object_via_covers`): for `f : Y ⟶ X` faithfully
 flat (flat and surjective) and `E ∈ D(𝒪_X)` with `Hʲ(E)` quasi-coherent, `Hʲ(Lf^*E) ≅ 0`
-implies `Hʲ(E) ≅ 0`. -/
+implies `Hʲ(E) ≅ 0`.
+
+Source statement: Moreover, for any $E\in D(X)$, if $\mathcal{H}^j(E)$ is quasi-coherent and
+$\mathcal{H}^j (\mathbf{L} f^\ast E)\cong 0$ for some $j$, then $\mathcal{H}^j (E)\cong 0$ whenever
+$f\colon Y \to X$ is faithfully flat. -/
 @[paper GL26 "lem:zero_object_via_covers" "(last claim)"]
 theorem isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective {X Y : AlgebraicSpaces B S
     hS} (f : Y ⟶ X) (hf : IsFlatHom f)
@@ -195,19 +199,20 @@ theorem isZero_of_isZero_pull_of_isFlat_of_isSurjective {X Y : AlgebraicSpaces B
       ((DerivedCategory.homologyFunctor _ j).map_isZero h)
 
 /-- **Lemma 2.14** (`lem:faithfully_flat_is_conservative`), as reflection of isomorphisms: for
-`f : Y ⟶ X` faithfully flat and `φ : E ⟶ F` a morphism of `D_qc(X)`, if `Lf^*φ` is an
-isomorphism then so is `φ`.  Uses that `D_qc(X)` is triangulated (Stacks 06UQ,
+`f : Y ⟶ X` faithfully flat and `φ : E ⟶ F` a morphism of `D_qc(X)`, if `Lf^*φ` is an isomorphism
+then so is `φ`.  Uses that `D_qc(X)` is triangulated (Stacks 06UQ,
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`) and that `Lf^*` is a
-triangulated functor (AxiomMath, in the import
-closure). -/
+triangulated functor (AxiomMath).
+
+Source statement: Consider a faithfully flat morphism $f\colon Y \to X$ of algebraic spaces. Then
+$\mathbf{L}f^\ast\colon D_{\operatorname{qc}}(X)\to D_{\operatorname{qc}}(Y)$ is conservative. -/
 @[paper GL26 "lem:faithfully_flat_is_conservative"]
 theorem isIso_of_isIso_pull_map_of_isFlat_of_isSurjective {X Y :
     AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (hf : IsFlatHom f) (hs : IsSurjective B S hS f.hom) {E F : D B S hS X}
     (φ : E ⟶ F) (hE : Dqc X E) (hF : Dqc X F) (h : IsIso ((pull f).map φ)) : IsIso φ := by
-  have := Dqc_isTriangulated X
   obtain ⟨G, g, δ, hT⟩ := distinguished_cocone_triangle φ
-  have : (Dqc X).IsClosedUnderIsomorphisms := Supported.isClosedUnderIsomorphisms_qcohDerived X
+  have : (Dqc X).IsClosedUnderIsomorphisms := isClosedUnderIsomorphisms_dqc X
   have hG : Dqc X G := (Dqc X).ext_of_isTriangulatedClosed₃ _ hT hE hF
   have hT' := (pull f).map_distinguished _ hT
   have hzero : IsZero ((pull f).obj G) :=
@@ -224,7 +229,13 @@ equivalent:
 
 The last clause of the lemma is `isZero_homology_of_isZero_homology_pull_of_isFlat_of_isSurjective`.
 As in GL26, (4) ⇒ (1) is Lemma 2.14 (`lem:faithfully_flat_is_conservative`), "faithfully flat" being
-"flat and surjective". -/
+"flat and surjective".
+
+Source statement: Let $X$ be an algebraic space. For any $E\in D_{\operatorname{qc}}(X)$, the
+following are equivalent: (1) $E\cong 0$ (2) $\mathbf{L}f^\ast E\cong 0$ for all flat morphisms
+$f\colon Y\to X$ of algebraic spaces (3) $\mathbf{L}f^\ast E\cong 0$ for some smooth surjective
+morphism $f\colon Y\to X$ of algebraic spaces (4) there exists a flat surjective morphism $f\colon
+Y\to X$ of algebraic spaces such that $\mathbf{L}f^\ast E\cong 0$. -/
 @[paper GL26 "lem:zero_object_via_covers" "(1)-(4)"]
 theorem tfae_isZero_pull {X : AlgebraicSpaces B S hS} (E : D B S hS X) (hE : Dqc X E) :
     List.TFAE
@@ -248,4 +259,4 @@ theorem tfae_isZero_pull {X : AlgebraicSpaces B S hS} (E : D B S hS X) (hE : Dqc
       f hf hs E hE h
   tfae_finish
 
-end RelativeFM.Spaces.Conservative
+end FourierMukai.AlgebraicSpace

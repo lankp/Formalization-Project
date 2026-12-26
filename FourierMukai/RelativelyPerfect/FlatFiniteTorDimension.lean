@@ -1,0 +1,49 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.RelativelyPerfect.Bounded
+import FourierMukai.RelativelyPerfect.FiniteTorDimension
+
+/-!
+# Flat morphisms have finite tor-dimension
+
+## Main results
+
+* `FourierMukai.RelativelyPerfect.hasGlobalFiniteTorDimension_of_isFlatHom`: a flat morphism of
+  algebraic spaces has finite tor-dimension.
+
+## References
+
+* [GL26, Remark 4.2].
+
+## Tags
+
+flat morphism, finite tor-dimension, algebraic space
+-/
+
+open AlgebraicGeometry AlgebraicGeometry.Space
+
+namespace FourierMukai.RelativelyPerfect
+
+open FourierMukai.AlgebraicSpace
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- A flat morphism of algebraic spaces has finite tor-dimension. -/
+theorem hasGlobalFiniteTorDimension_of_isFlatHom {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
+    (hfl : IsFlatHom f) : HasGlobalFiniteTorDimension f :=
+  (isRelativelyPerfect_structureDerived_iff f).1
+    ⟨qcohDerived_singleFunctor_structureModule (X := Y.1) (hX := Y.2), fun _ hA ↦
+      Perfectness.dbqc_of_iso (RelativelyQuasiPerfect.leftUnitIso _).symm
+        (dbqc_pull_of_isFlat f hfl hA)⟩
+
+end FourierMukai.RelativelyPerfect

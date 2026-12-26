@@ -181,6 +181,36 @@ lemma extendScalarsBaseChangeIso_hom_app_mk
     congrArg (fun φ : CommRingCat.of R ⟶ CommRingCat.of S ↦ φ.hom r) hsq.w
   extendScalarsBaseChangeApp_mk R A B S M b m
 
+section Equation
+
+variable {f g h i}
+  {hsq : IsPushout (CommRingCat.ofHom f) (CommRingCat.ofHom g) (CommRingCat.ofHom h)
+      (CommRingCat.ofHom i)}
+  {α : restrictScalars.{u, u, u} f ⋙ extendScalars.{u, u, u} g ≅
+    extendScalars.{u, u, u} h ⋙ restrictScalars.{u, u, u} i}
+  (hα : α = extendScalarsBaseChangeIso f g h i hsq) {b : B} {s : S} (hs : i b = s)
+  (M : ModuleCat.{u} A) (m : M)
+
+include hα hs
+
+/-- The base change isomorphism on pure tensors, for an isomorphism `α` equal to it and an element
+`s` equal to `i b`: so an instance of the construction with a name of its own need not be unfolded
+in the statement. -/
+lemma hom_app_mk_of_eq_extendScalarsBaseChangeIso :
+    α.hom.app M (ExtendScalars.mk (M := (restrictScalars.{u, u, u} f).obj M) g b m) =
+      ExtendScalars.mk h s m := by
+  subst hα hs
+  exact extendScalarsBaseChangeIso_hom_app_mk f g h i hsq M b m
+
+/-- The inverse of the base change isomorphism on pure tensors. -/
+lemma inv_app_mk_of_eq_extendScalarsBaseChangeIso :
+    α.inv.app M (ExtendScalars.mk h s m) =
+      ExtendScalars.mk (M := (restrictScalars.{u, u, u} f).obj M) g b m :=
+  (congrArg (α.inv.app M).hom (hom_app_mk_of_eq_extendScalarsBaseChangeIso hα hs M m).symm).trans
+    (ConcreteCategory.congr_hom (α.hom_inv_id_app M) _)
+
+end Equation
+
 end RingHom
 
 end ModuleCat

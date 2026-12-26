@@ -21,11 +21,12 @@ cohomology.  If `X` is Noetherian, it is an equivalence ([Lan26g, Lemma 4.6]).
 
 ## Main definitions
 
-* `RelativeFM.Spaces.cohToQcohDerivedMinus`: the functor `D⁻(coh(X)) ⥤ D⁻_{coh(X)}(Qcoh(X))`.
+* `FourierMukai.AlgebraicSpace.cohToQcohDerivedMinus`: the functor
+  `D⁻(coh(X)) ⥤ D⁻_{coh(X)}(Qcoh(X))`.
 
 ## Main results
 
-* `RelativeFM.Spaces.isEquivalence_cohToQcohDerivedMinus`: [Lan26g, Lemma 4.6].
+* `FourierMukai.AlgebraicSpace.isEquivalence_cohToQcohDerivedMinus`: [Lan26g, Lemma 4.6].
 
 ## References
 
@@ -37,7 +38,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -49,22 +50,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (X : AlgebraicSpaces B S hS)
-
-instance : (cohToQcoh X).Additive where
-  map_add := rfl
-
-instance : (cohToQcoh X).Faithful :=
-  inferInstanceAs (ObjectProperty.ιOfLE _).Faithful
-
-instance : PreservesFiniteLimits (cohToQcoh X) :=
-  have : PreservesFiniteLimits (cohToQcoh X ⋙ quasicoherentSheavesι B S hS X) :=
-    inferInstanceAs (PreservesFiniteLimits (isCoherent.{u, u} B S hS X.1 X.2).ι)
-  preservesFiniteLimits_of_reflects_of_preserves (cohToQcoh X) (quasicoherentSheavesι B S hS X)
-
-instance : PreservesFiniteColimits (cohToQcoh X) :=
-  have : PreservesFiniteColimits (cohToQcoh X ⋙ quasicoherentSheavesι B S hS X) :=
-    inferInstanceAs (PreservesFiniteColimits (isCoherent.{u, u} B S hS X.1 X.2).ι)
-  preservesFiniteColimits_of_reflects_of_preserves (cohToQcoh X) (quasicoherentSheavesι B S hS X)
 
 /-- The functor `D⁻(coh(X)) ⥤ D(Qcoh(X))` induced by the inclusion `coh(X) ⥤ Qcoh(X)`. -/
 def cohDerivedMinusInclusion :
@@ -214,4 +199,4 @@ theorem isEquivalence_cohToQcohDerivedMinus {hZ : B.Contains (⊤_ Scheme.{u})}
       have ⟨Y, ⟨e⟩⟩ := (essImage_cohDerivedMinusInclusion hX.1 hX.2.1 K.obj).2 K.property
       ⟨Y, ⟨ObjectProperty.isoMk _ e⟩⟩ }
 
-end RelativeFM.Spaces
+end FourierMukai.AlgebraicSpace

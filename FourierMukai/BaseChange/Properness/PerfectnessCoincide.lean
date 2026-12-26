@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.Properness.PreservesPerfect
 
@@ -19,7 +20,7 @@ is `f`-perfect.  Both parts are proved in `FourierMukai/BaseChange/Properness/Co
 
 * `isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect`: **`f`-perfect ⇒
   `f`-quasi-perfect, and then `E` is bounded** (`E ∈ D^b_coh(Y)`), from Proposition 3.12, (3) ⇒ (1)
-  (`SpacesVerified.perf_of_tensorPointBounded`) through Lemma 5.7: `E ∈ D^-_coh(Y)` is
+  (`Perfectness.perf_of_tensorPointBounded`) through Lemma 5.7: `E ∈ D^-_coh(Y)` is
   pseudo-coherent (Stacks 08IK), and an `f`-perfect object lies in `D^b_qc(Y)`
   (Remark 4.2 (1)).
 * `isPseudoCoherent_of_dminusCoh`, `dqc_of_dminusCoh`: on a Noetherian space, `D^-_coh ⊆ D_qc` and
@@ -34,17 +35,11 @@ the last claim (`isRelativelyPerfect_of_isQuasiPerfect`), from Theorem 5.18
 `isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh`; the first part is
 `isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`.
 
-## Hypotheses
+## Implementation notes
 
-* Uses Proposition 3.12, (3) ⇒ (1) (as Lemma 5.7 does) and AxiomMath theorems.
-* `E ∈ D^-_coh(Y)` is `DminusCoh Y E` (bounded above, all cohomology sheaves quasi-coherent and
-  coherent); "bounded cohomology" is `DbCoh Y E` (`D^b_qc` and pseudo-coherent), which on a
-  Noetherian space is `D^b_coh` (Stacks 08IK, `derivedCategoryBBounded_isCoherent_iff`).
-
-## Assumptions
-
-Those of `isQuasiPerfect_of_isRelativelyPerfect`
-(`FourierMukai/BaseChange/Properness/PreservesPerfect.lean`).
+`E ∈ D^-_coh(Y)` is `DminusCoh Y E` (bounded above, all cohomology sheaves quasi-coherent and
+coherent); "bounded cohomology" is `DbCoh Y E` (`D^b_qc` and pseudo-coherent), which on a Noetherian
+space is `D^b_coh` (Stacks 08IK, `derivedCategoryBBounded_isCoherent_iff`).
 -/
 
 noncomputable section
@@ -52,10 +47,10 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open DerivedCategoryB
 
-namespace RelativeFM.Spaces.Properness
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.Perfectness
-open RelativeFM.Spaces.RelPerfect
+open FourierMukai.AlgebraicSpace FourierMukai.RelativelyPerfect
+
 
 universe u
 
@@ -74,7 +69,7 @@ theorem dqc_of_dminusCoh {Y : AlgebraicSpaces B S hS} {E : D B S hS Y} (hE : Dmi
 pseudo-coherent. -/
 theorem isPseudoCoherent_of_dminusCoh
     (hZ : B.Contains (⊤_ Scheme.{u})) {Y : AlgebraicSpaces B S hS} (hY : IsNoetherianSpace hZ Y)
-    {E : D B S hS Y} (hE : DminusCoh Y E) : IsPseudoCoherent Y E :=
+    {E : D B S hS Y} (hE : DminusCoh Y E) : AlgebraicSpace.IsPseudoCoherent Y E :=
   (Space.isPseudoCoherent_iff_isCoherent_homology hZ Y hY ⟨E, dqc_of_dminusCoh hE⟩).2
     ⟨hE.1, fun i =>
       { toIsQuasicoherentOnSite := (hE.2 i).1, toIsCoherentOnSite := (hE.2 i).2 }⟩
@@ -83,7 +78,7 @@ theorem isPseudoCoherent_of_dminusCoh
 `D_qc` lies in `D^-_coh`. -/
 theorem dminusCoh_of_isPseudoCoherent
     (hZ : B.Contains (⊤_ Scheme.{u})) {Y : AlgebraicSpaces B S hS} (hY : IsNoetherianSpace hZ Y)
-    {E : D B S hS Y} (hEq : Dqc Y E) (hE : IsPseudoCoherent Y E) : DminusCoh Y E :=
+    {E : D B S hS Y} (hEq : Dqc Y E) (hE : AlgebraicSpace.IsPseudoCoherent Y E) : DminusCoh Y E :=
   have h := (AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology hZ Y hY ⟨E, hEq⟩).1 hE
   ⟨h.1, fun i => ⟨(h.2 i).toIsQuasicoherentOnSite, (h.2 i).toIsCoherentOnSite⟩⟩
 
@@ -98,10 +93,10 @@ theorem isQuasiPerfect_and_dbCoh_of_isRelativelyPerfect (hZ : B.Contains
     (⊤_ Scheme.{u}))
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hX : IsNoetherianSpace hZ X)
     (hY : IsNoetherianSpace hZ Y) (hf : IsProperHom f) {E : D B S hS Y} (hE : DminusCoh Y E)
-    (hrp : IsRelativelyPerfect f E) : IsQuasiPerfect f E ∧ DbCoh Y E := by
+    (hrp : RelativelyPerfect.IsRelativelyPerfect f E) : IsQuasiPerfect f E ∧ DbCoh Y E := by
   have hpc := isPseudoCoherent_of_dminusCoh hZ hY hE
   exact ⟨isQuasiPerfect_of_isRelativelyPerfect
       hZ f hX hY hf hpc hrp,
     dbqc_of_isRelativelyPerfect f hrp, hpc⟩
 
-end RelativeFM.Spaces.Properness
+end FourierMukai.BaseChange

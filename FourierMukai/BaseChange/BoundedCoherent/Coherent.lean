@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Supported.PullbackPushforward
 import FourierMukai.BaseChange.Properness.PreservesPerfect
@@ -12,7 +13,7 @@ import StacksFrontier.AlgebraicGeometry.Spaces.ProperBaseChange
 import StacksFrontier.AlgebraicGeometry.Spaces.SurfaceTransfer.DominatingNormalizationReduction
 
 /-!
-# `D^b_coh` on Noetherian algebraic spaces: `⊗^L`, proper `Rf_*`, supports (GL26 Lemma 6.12)
+# `D^b_coh` on Noetherian algebraic spaces: proper `Rf_*`, supports (GL26 Lemma 6.12)
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §6
 (`sec:properness`), over algebraic spaces.  `D^b_coh(X)` is `Spaces.DbCoh X`, the bounded
@@ -23,14 +24,7 @@ pseudo-coherent objects of `D_qc(X)` (GL26 §2.2).
 * `dbCoh_iff_of_isNoetherian`: on a Noetherian `X`, `D^b_coh(X)` is the bounded objects of
   `D(𝒪_X)` with coherent cohomology sheaves, AxiomMath's `derivedCategoryBBounded isCoherent`
   (Stacks 08IK).
-* `isPseudoCoherent_tensorObj`: on a Noetherian `X`, the derived tensor product of two
-  pseudo-coherent objects of `D_qc(X)` is pseudo-coherent (Stacks 09J9 (2) for Noetherian
-  algebraic spaces).  AxiomMath proves 09J9 only at `RingedSite.{0, 0, 0}`, which does not apply
-  to the small étale site of a space, and for one perfect factor over spaces; the general case is
-  proved here from the perfect case by approximation by perfect complexes (08HP), right
-  `t`-exactness of `⊗^L` and 08IK: for each degree `i`, a perfect `P ⟶ F` whose cone lies in
-  `D^{≤ i - a - 2}` (`E ∈ D^{≤ a}`) induces an isomorphism `Hⁱ(P ⊗^L E) ≅ Hⁱ(F ⊗^L E)`.
-* `dbCoh_push_of_isProper`: for `f : Y ⟶ X` proper with `X` Noetherian,
+* `BaseChange.dbCoh_push_of_isProper`: for `f : Y ⟶ X` proper with `X` Noetherian,
   `Rf_* D^b_coh(Y) ⊆ D^b_coh(X)` (Stacks 08GK; the support of a coherent module on `Y` is proper
   over `X` because `f` is).
 * **Lemma 6.12** (`lem:pushforward_coherent_support_is_image`), `dbCohSupported_push_of_isProper`:
@@ -40,29 +34,24 @@ pseudo-coherent objects of `D_qc(X)` (GL26 §2.2).
 
 ## Rendering
 
-* `D^b_{coh,Z}(X)` is `DbCohSupported X Z`: `D^b_coh(X)` with `Supp(E) ⊆ Z` (`Spaces.supp`, GL26
-  §2.2 `sec:preliminaries_stacks_support`).
+* `D^b_{coh,Z}(X)` is `DbCohSupported X Z`: `D^b_coh(X)` with `Supp(E) ⊆ Z` (`AlgebraicSpace.supp`,
+  GL26 §2.2 `sec:preliminaries_stacks_support`).
 * In `dbCohSupported_push_of_isProper`, `Y` Noetherian is not assumed: it follows from `X`
   Noetherian and `f` proper (`isNoetherianSpace_of_isProperHom`).
 
-## Inputs
+## Implementation notes
 
-`AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian`,
-`AlgebraicGeometry.Space.approximationByPerfectComplexes_of_qcqs`,
+The proofs use AxiomMath's `AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian`,
 `AlgebraicGeometry.Space.isQuasiCompact_of_isQuasiCompactSpace`,
 `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isCompact_range`,
 `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
-`Stacks.SheafOfModules.isCoherentOnSite_of_iso`,
 `AlgebraicGeometry.Space.derivedCategoryB_supportedModules_derivedPushforward`,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`, `isLE_tensorObj` (Stacks 06YU),
-`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect`,
 `AlgebraicGeometry.Space.derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport`
 (Stacks 08GK), `AlgebraicGeometry.Space.hasProperSupport_toSheaf_of_isProper`,
 `AlgebraicGeometry.Space.isFiniteTypeOnSite_of_isCoherentOnSite` and
 `AlgebraicGeometry.Space.isNoetherian_of_isProper`.  Stability of properness under base change
-(Stacks 04WP) and "universally closed ⇒ closed" are AxiomMath's
-`isProper_isStableUnderBaseChange` and `isClosedMap_pointsMap_of_pullback_fst_id`, in the import
-closure.
+(Stacks 04WP) and "universally closed ⇒ closed" are AxiomMath's `isProper_isStableUnderBaseChange`
+and `isClosedMap_pointsMap_of_pullback_fst_id`.
 -/
 
 noncomputable section
@@ -70,9 +59,9 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Dbcoh
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -142,76 +131,6 @@ theorem dbCoh_iff_of_isNoetherian (E : D B S hS X) : DbCoh X E ↔ DbCohAx X E :
     exact ⟨⟨hb, hq⟩, ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) X.1 X.2
       hZ hX E hq).2 ⟨hb.2, fun n => (hc n).toIsCoherentOnSite⟩⟩
 
-include hX in
-/-- **The derived tensor product of pseudo-coherent objects of `D_qc(X)` is pseudo-coherent**,
-for `X` a Noetherian algebraic space (Stacks 09J9 (2) in this case; see the module docstring
-for the proof). -/
-theorem isPseudoCoherent_tensorObj
-    {F E : D B S hS X} (hFq : Dqc X F) (hF : IsPseudoCoherent X F) (hEq : Dqc X E)
-    (hE : IsPseudoCoherent X E) : IsPseudoCoherent X (tensorObj F E) := by
-  obtain ⟨⟨a, ha⟩, -⟩ := ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) X.1
-    X.2 hZ hX E hEq).1 hE
-  obtain ⟨⟨b, hb⟩, -⟩ := ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) X.1
-    X.2 hZ hX F hFq).1 hF
-  have hEle : E.IsLE a := (DerivedCategory.isLE_iff E a).2 ha
-  have hFle : F.IsLE b := (DerivedCategory.isLE_iff F b).2 hb
-  have hTq : Dqc X (tensorObj F E) := AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor X
-    F E hFq hEq
-  refine ((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) X.1 X.2 hZ hX _
-    hTq).2 ⟨⟨b + a, ?_⟩, fun i => ?_⟩
-  · exact (DerivedCategory.isLE_iff _ _).1 (isLE_tensorObj F E b a)
-  · -- a perfect approximation `α : P ⟶ F`, an isomorphism on `Hʲ` for `j > i - a - 1`
-    obtain ⟨r, hr⟩ := (AlgebraicGeometry.Space.approximationByPerfectComplexes_of_qcqs B S hS) hZ
-      X.1 X.2 hX.1 hX.2.1 Set.univ isClosed_univ
-      (LP26.isQuasiCompact_ι_compl hZ X hX.2.1 Set.univ isClosed_univ (by simp))
-    obtain ⟨P, hPperf, -, α, hα, hepi⟩ :=
-      hr ⟨F, hFq⟩ (i - a - 1)
-        ((AlgebraicGeometry.RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom
-        (smallEtaleRingedSite B S hS X.1 X.2) F).1 hF _) fun _ _ => Set.subset_univ _
-    obtain ⟨C, g, k, hdist⟩ := distinguished_cocone_triangle α
-    have hCle : C.IsLE (i - a - 2) := by
-      refine (DerivedCategory.isLE_iff _ _).2 fun j hj => ?_
-      refine LP26.isZero_homology_obj₃_of_epi_of_mono _ hdist j ?_ ?_
-      · change Epi ((DerivedCategory.homologyFunctor _ j).map α)
-        rcases eq_or_lt_of_le (show i - a - 1 ≤ j by omega) with rfl | hlt
-        · exact hepi
-        · have := hα j hlt
-          exact IsIso.epi_of_iso _
-      · change Mono ((DerivedCategory.homologyFunctor _ (j + 1)).map α)
-        have := hα (j + 1) (by omega)
-        exact IsIso.mono_of_iso _
-    -- tensor the triangle with `E`
-    let T := smallEtaleDerivedTensorProduct B S hS X
-    let _ := T.commShift_left E
-    have := T.exact_left E
-    have hdist' := (T.tensor.flip.obj E).map_distinguished _ hdist
-    have hCE : (tensorObj C E).IsLE (i - 2) := by
-      have h := @isLE_tensorObj _ _ _ X C E (i - a - 2) a hCle hEle
-      have e : i - a - 2 + a = i - 2 := by omega
-      rwa [e] at h
-    have hz := (DerivedCategory.isLE_iff _ _).1 hCE
-    have hmono : Mono ((DerivedCategory.homologyFunctor _ i).map
-        ((T.tensor.flip.obj E).mapTriangle.obj (Triangle.mk α g k)).mor₁) :=
-      (DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff _ hdist' (i - 1) i
-        (by omega)).2 ((hz (i - 1) (by omega)).eq_of_src _ _)
-    have hepi' : Epi ((DerivedCategory.homologyFunctor _ i).map
-        ((T.tensor.flip.obj E).mapTriangle.obj (Triangle.mk α g k)).mor₁) :=
-      (DerivedCategory.HomologySequence.epi_homologyMap_mor₁_iff _ hdist' i).2
-        ((hz i (by omega)).eq_of_tgt _ _)
-    have hI : IsIso ((DerivedCategory.homologyFunctor _ i).map
-        ((T.tensor.flip.obj E).mapTriangle.obj (Triangle.mk α g k)).mor₁) :=
-      isIso_of_mono_of_epi _
-    -- `Hⁱ(P ⊗^L E)` is coherent: `P ⊗^L E` is pseudo-coherent (`P` perfect) and in `D_qc`
-    have hPE : IsPseudoCoherent X (tensorObj P E) :=
-      Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect P E hPperf hE
-    have hPEq : Dqc X (tensorObj P E) := AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor
-      X P E (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB X P hPperf) hEq
-    exact Stacks.SheafOfModules.isCoherentOnSite_of_iso (asIso ((DerivedCategory.homologyFunctor _
-      i).map
-        ((T.tensor.flip.obj E).mapTriangle.obj (Triangle.mk α g k)).mor₁))
-      ((((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) X.1 X.2 hZ hX _
-        hPEq).1 hPE).2 i)
-
 end Noetherian
 
 /-! ### Proper pushforward -/
@@ -228,41 +147,16 @@ variable
   (hf : IsProperHom f)
 
 include hX hf in
-/-- **Stacks 08GK for a proper morphism**: for `f : Y ⟶ X` proper with `X` Noetherian,
-`Rf_* D^b_coh(Y) ⊆ D^b_coh(X)`.  The support of each (coherent) cohomology sheaf of `E` is
-proper over `X` because `f` is proper. -/
-theorem dbCoh_push_of_isProper {E : D B S hS Y} (hE : DbCoh Y E) :
-    DbCoh X ((push f).obj E) := by
-  have hY : IsNoetherianSpace hZ Y := isNoetherianSpace_of_isProperHom hZ f hX hf
-  have hc := (dbCoh_iff_of_isNoetherian hZ hY E).1 hE
-  have := isGrothendieckAbelian_modules B S hS Y.1 Y.2
-  have hR := Space.derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport B S hS hZ f
-    hf.2.1.1 hX E hc fun i => by
-    have : SheafOfModules.IsCoherentOnSite
-        ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) i).obj E) :=
-      (hc.2 i).toIsCoherentOnSite
-    have := Space.isFiniteTypeOnSite_of_isCoherentOnSite B S hS Y
-      ((DerivedCategory.homologyFunctor (Space.Modules.{u, u} B S hS Y.1 Y.2) i).obj E)
-    exact Space.hasProperSupport_toSheaf_of_isProper B S hS Y.2 X.2 f.hom hf.2.1.1 hf _
-  have hD := (dbCoh_iff_of_isNoetherian hZ hX _).2 hR
-  have e := ((smallEtaleDerivedModulePushforwardIso B S hS f).app E).symm
-  exact ⟨Perfectness.dbqc_of_iso e hD.1, isPseudoCoherent_of_iso e hD.2⟩
-
-/-- **`D^b_{coh,Z}(X)`** (GL26 §2.2): the objects of `D^b_coh(X)` supported on `Z ⊆ |X|`. -/
-def DbCohSupported (X : AlgebraicSpaces B S hS) (Z : Set (Pts X)) :
-    ObjectProperty (D B S hS X) :=
-  fun E => DbCoh X E ∧ supp X E ⊆ Z
-
-include hX hf in
 /-- **Lemma 6.12** (`lem:pushforward_coherent_support_is_image`).  Let `f : Y ⟶ X` be a proper
 morphism of algebraic spaces with `X` Noetherian and `Z ⊆ |Y|` a closed subset.  Then
 `Rf_* D^b_{coh,Z}(Y) ⊆ D^b_{coh,f(Z)}(X)`.
 
-Proof: `Rf_*E ∈ D^b_coh(X)` by Stacks 08GK (`dbCoh_push_of_isProper`); `f(Z)` is closed
+Proof: `Rf_*E ∈ D^b_coh(X)` by Stacks 08GK (`BaseChange.dbCoh_push_of_isProper`); `f(Z)` is closed
 since `f` is proper; `Supp(E) ⊆ Z ⊆ f⁻¹(f(Z))`, so Lemma A.3 (`lem:support_for_pushforward`,
-`Supported.push_mem_dqc_supportedOn`, for the quasi-compact quasi-separated `f`) gives
-`Rf_*E ∈ D_{qc,f(Z)}(X)`.  `Y` is Noetherian since `X` is (module docstring, "Rendering").
-Inputs: Stacks 08GK, 08IK, 08FA, 0AFJ, and the permanence inputs of `dbCoh_push_of_isProper`.
+`AlgebraicSpace.push_mem_dqc_supportedOn`, for the quasi-compact quasi-separated `f`) gives
+`Rf_*E ∈ D_{qc,f(Z)}(X)`.  `Y` is Noetherian since `X` is (module docstring, "Rendering").  The
+proof uses Stacks 08GK, 08IK, 08FA, 0AFJ and the theorems used in
+`BaseChange.dbCoh_push_of_isProper`.
 
 Source statement: "Let $f\colon Y \to X$ be a proper morphism of Noetherian algebraic spaces. Choose
 a closed subset $Z\subseteq |Y|$. Then $\mathbf{R}f_\ast D^b_{\operatorname{coh},Z}(Y) \subseteq
@@ -275,12 +169,12 @@ theorem dbCohSupported_push_of_isProper
     DbCohSupported X (ptsMap f '' Z) ((push f).obj E) := by
   refine ⟨dbCoh_push_of_isProper hZ f hX hf hE.1, ?_⟩
   have hT : IsClosed (ptsMap f '' Z) := isClosedMap_ptsMap_of_isProperHom f hf Z hZc
-  refine (cohomologySupportedOn_iff_supp_subset X _ _).1
-    (Supported.push_mem_dqc_supportedOn f (Kernels.isQuasiCompact_of_isProper hf)
-      (Kernels.isQuasiSeparated_of_isProper hf) (ptsMap f '' Z) hT E hE.1.1.2 ?_).2
-  exact (cohomologySupportedOn_iff_supp_subset Y _ E).2
+  refine (AlgebraicSpace.cohomologySupportedOn_iff_supp_subset X _ _).1
+    (AlgebraicSpace.push_mem_dqc_supportedOn f (IntegralTransform.isQuasiCompact_of_isProper hf)
+      (IntegralTransform.isQuasiSeparated_of_isProper hf) (ptsMap f '' Z) hT E hE.1.1.2 ?_).2
+  exact (AlgebraicSpace.cohomologySupportedOn_iff_supp_subset Y _ E).2
     (hE.2.trans (Set.subset_preimage_image _ _))
 
 end Push
 
-end RelativeFM.Spaces.Dbcoh
+end FourierMukai.BaseChange

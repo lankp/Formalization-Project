@@ -18,13 +18,16 @@ Each correction made here is a row of [`AXIOMMATH_EDITS.md`](AXIOMMATH_EDITS.md)
 Lean's kernel checks every proof, AxiomMath's included, and the axiom audits allow only `propext`,
 `Classical.choice` and `Quot.sound`.  What no proof certifies is that a statement means what its
 source means, which rests on the definitions it uses.  AxiomMath has two parts: **StacksCore**,
-reviewed by AxiomMath, and **StacksFrontier**, written by AI and not reviewed; every AxiomMath
-definition the manuscripts' notions use is in StacksFrontier.
+reviewed by AxiomMath, and **StacksFrontier**, written by AI and not reviewed; all but one of
+the AxiomMath definitions the statements rest on are in StacksFrontier.
 
 * [`artifacts/trusted-base/`](../artifacts/trusted-base/README.md) lists the trusted base: every
-  constant on which the meaning of a manuscript result's statement depends.
-* [`AXIOMMATH_MAP.md`](AXIOMMATH_MAP.md) reads each of its AxiomMath definitions against the Stacks
-  Project and the manuscripts, with a verdict; the maintainer has confirmed it.
+  constant on which the meaning of a manuscript result's statement depends, in the library and in the
+  statements of `Preprints/`.
+* [`AXIOMMATH_MAP.md`](AXIOMMATH_MAP.md) reads its AxiomMath definitions against the Stacks
+  Project and the manuscripts, with a verdict, and
+  [`INTERIOR.md`](../artifacts/trusted-base/INTERIOR.md) reads the auxiliary ones they are built
+  from; no AxiomMath definition of the trusted base is without a row.
 * [`AXIOMMATH_TAGS.md`](AXIOMMATH_TAGS.md) gives, for each Stacks tag the manuscripts cite, the
   AxiomMath declarations.
 
@@ -32,13 +35,9 @@ definition the manuscripts' notions use is in StacksFrontier.
 
 * **`FourierMukaiSpaces`** imports the AxiomMath modules of `scripts/axiommath/spaces-imports.txt`
   (algebraic spaces, the small étale site, `D(𝒪_X)`, `D_QCoh`, `Lf^*`, `Rf_*`, `⊗^L`, `Perf`,
-  support, and theorems with a small closure; about 6 750 modules).  An AxiomMath theorem outside
-  them is a `def …Input : Prop` in the `…Inputs.lean` of its subject, stating AxiomMath's theorem
-  verbatim, with its tag and declaration in the docstring; the theorems that use it take it as a
-  hypothesis.
-* **`FourierMukaiFull`** imports the rest (about 19 000 modules) and proves each `…Input` from the
-  declaration it names, in the `…Discharge.lean` files.
+  support, and theorems with a small closure; about 6 700 modules).
+* **`FourierMukaiFull`** imports the rest (about 18 000 further modules): a module that uses
+  one of them is here.
 
-Wave A merges each `…Inputs.lean` with its `…Discharge.lean`, so that every theorem uses
-AxiomMath's by name.  The named hypotheses of the older layer are in
+Every theorem uses AxiomMath's by name.  The named hypotheses that remain are in
 [`OPEN_INPUTS.md`](OPEN_INPUTS.md).

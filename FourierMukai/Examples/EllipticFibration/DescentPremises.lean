@@ -1,10 +1,12 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Examples.EllipticFibration.IdealSheafRelativelyPerfect
 import FourierMukai.Examples.EllipticFibration.Coherence
-import FourierMukai.Examples.EllipticFibration.Fibration
+import FourierMukai.Examples.EllipticFibration.Defs
+import FourierMukai.Statements.Notions
 
 /-!
 # The hypotheses of Theorem 10.13 for the ideal sheaf of the diagonal
@@ -12,7 +14,7 @@ import FourierMukai.Examples.EllipticFibration.Fibration
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §11, proof
 of Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`): Theorem 10.13 (`thm:descent_ascent`) is
 applied with `f₁ = f₂ = f` an elliptic `X`-fibration (Reminder 11.2, `rem:elliptic_fibration`) and
-`K = 𝓘_{Δ_f}`.  This file proves every hypothesis of `DescentAscent.tfae_descentAscent` for
+`K = 𝓘_{Δ_f}`.  This file proves every hypothesis of `Equivalence.tfae_descentAscent` for
 these
 data (`IsEllipticFibration.descentAscent_hypotheses_diagIdeal`):
 
@@ -25,16 +27,18 @@ data (`IsEllipticFibration.descentAscent_hypotheses_diagIdeal`):
   relative perfectness is
   stable under shifts (`isRelativelyPerfect_shift`), with `𝓘_{Δ_f} = C_f[-1]`.
 
-Inputs: those of `dbCoh_diagIdeal` and of `isRelativelyPerfect_fst_snd_diagCone`.
+The proof uses the theorems used for `dbCoh_diagIdeal` and of
+`isRelativelyPerfect_fst_snd_diagCone`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.Spaces RelativeFM.Spaces.Kernels RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace FourierMukai.RelativelyPerfect
+
 
 universe u
 
@@ -49,24 +53,24 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 if `E` is `f`-perfect, so is `E[n]`, since `E[n] ⊗^L Lf^*A ≅ (E ⊗^L Lf^*A)[n]` and `D_qc`, `D^b_qc`
 are stable under shifts (Stacks 06UQ). -/
 theorem isRelativelyPerfect_shift {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {E : D B S hS Y}
-    (hE : IsRelativelyPerfect f E) (n : ℤ) : IsRelativelyPerfect f (E⟦n⟧) := by
-  have := Dqc_isTriangulated Y
+    (hE : RelativelyPerfect.IsRelativelyPerfect f E) (n : ℤ) : RelativelyPerfect.IsRelativelyPerfect
+      f (E⟦n⟧) := by
   refine ⟨(Dqc Y).le_shift n _ hE.1, fun A hA => ?_⟩
   let := (smallEtaleDerivedTensorProduct B S hS Y).commShift_left ((pull f).obj A)
   exact Perfectness.dbqc_of_iso
     ((((tensor Y).flip.obj ((pull f).obj A)).commShiftIso n).app E).symm
-    (Dbcoh.dbqc_shift (hE.2 A hA) n)
+    (BaseChange.dbqc_shift (hE.2 A hA) n)
 
 /-- **The hypotheses of Theorem 10.13 for `𝓘_{Δ_f}`** (GL26, proof of Theorem 1.7,
 `thm:elliptic_fibration_autoequivalence`): for an elliptic `X`-fibration `f : Y ⟶ X`, the data
-`f₁ = f₂ = f`, `K = 𝓘_{Δ_f}` satisfy the hypotheses of `DescentAscent.tfae_descentAscent`: `X`
+`f₁ = f₂ = f`, `K = 𝓘_{Δ_f}` satisfy the hypotheses of `Equivalence.tfae_descentAscent`: `X`
 is
 Noetherian, `f` is proper and flat, and `𝓘_{Δ_f}` lies in `D_qc(Y ×_X Y)`, is pseudo-coherent, and
 is relatively perfect over both factors. -/
 theorem IsEllipticFibration.descentAscent_hypotheses_diagIdeal {hZ : B.Contains (⊤_ Scheme.{u})}
     {X Y : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsEllipticFibration hZ f) :
     IsNoetherianSpace hZ X ∧ IsProperHom f ∧ IsFlatHom f ∧ Dqc _ (diagIdeal f) ∧
-      IsPseudoCoherent _ (diagIdeal f) ∧ IsRelPerfOverFst f f (diagIdeal f) ∧
+      AlgebraicSpace.IsPseudoCoherent _ (diagIdeal f) ∧ IsRelPerfOverFst f f (diagIdeal f) ∧
       IsRelPerfOverSnd f f (diagIdeal f) := by
   have hfl : IsFlatHom f :=
     (isFlat_iff_forall_isFlatAt B S hS f.hom).2 fun y => (hf.isGorenstein y).1
@@ -75,4 +79,4 @@ theorem IsEllipticFibration.descentAscent_hypotheses_diagIdeal {hZ : B.Contains 
   exact ⟨hf.isNoetherian_base, hf.isProper, hfl, ((Perfectness.dbqc_iff _).1 hK.1).2, hK.2,
     isRelativelyPerfect_shift _ h11.1 (-1), isRelativelyPerfect_shift _ h11.2 (-1)⟩
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

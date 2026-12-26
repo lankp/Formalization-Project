@@ -20,7 +20,7 @@ fully faithful $k$-linear functor $D^b_{\mathrm{coh}}(Y_1) \to D^b_{\mathrm{coh}
 
 * `FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_isEquivalence`:
   [Lan26l, Theorem 1.2].
-* `FourierMukai.CompleteIntersection.exists_linear_equivalence_fourierMukaiOn`,
+* `FourierMukai.CompleteIntersection.isTriangulated_and_linear_fourierMukaiOn`,
   `FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_areFourierMukaiPartners`:
   [Lan26l, Remark 6.1], the case of Fourier–Mukai partners.
 * `FourierMukai.CompleteIntersection.isLocalCompleteIntersection_of_fullyFaithful`:
@@ -128,16 +128,39 @@ theorem isLocalCompleteIntersection_iff_of_isEquivalence
 
 omit [IsProper f₁] [IsProper f₂] in
 /-- **Remark 6.1** (`rmk:general`), first sentence.  Let $Y_1$ and $Y_2$ be schemes over a field
-$k$, not necessarily proper, that are Fourier–Mukai partners over $k$.  Then there is a kernel $E
-\in D^b_{\mathrm{coh}}(Y_1 \times_k Y_2)$ whose integral transform induces an exact $k$-linear
-equivalence $D^b_{\mathrm{coh}}(Y_1) \to D^b_{\mathrm{coh}}(Y_2)$: it is exact by Stacks, Tag 0FYQ
-(AxiomMath's `AlgebraicGeometry.isTriangulated_fourierMukaiOn`) and $k$-linear by AxiomMath's
+$k$, not necessarily proper, and $E \in D(Y_1 \times_k Y_2)$ a kernel whose integral transform maps
+$D^b_{\mathrm{coh}}(Y_1)$ to $D^b_{\mathrm{coh}}(Y_2)$.  Then the induced functor
+$D^b_{\mathrm{coh}}(Y_1) \to D^b_{\mathrm{coh}}(Y_2)$ is exact, by Stacks, Tag 0FYQ (AxiomMath's
+`AlgebraicGeometry.isTriangulated_fourierMukaiOn`), and $k$-linear, by AxiomMath's
 `AlgebraicGeometry.fourierMukai_linear`.
 
 Source statement: If $Y_1$ and $Y_2$ are Fourier--Mukai partners over $k$, the corresponding
 integral transform induces an exact $k$-linear equivalence on the bounded derived categories with
-coherent cohomology. -/
+coherent cohomology.
+
+The printed statement is the case of the kernels of Fourier–Mukai partners: those in
+$D^b_{\mathrm{coh}}$ whose induced functor is an equivalence. -/
 @[paper Lan26l "rmk:general" "(the induced equivalence)"]
+theorem isTriangulated_and_linear_fourierMukaiOn
+    (E : DerivedCategory (Limits.pullback f₁ f₂).Modules)
+    (hE : ∀ M : BoundedCoherentDerived Y₁,
+      boundedCoherentDerived Y₂ ((fourierMukai f₁ f₂ E).obj M.obj)) :
+    (fourierMukaiOn f₁ f₂ E _ _ hE).IsTriangulated ∧
+      (letI := modulesLinearOverField k f₁
+       letI := modulesLinearOverField k f₂
+       (fourierMukaiOn f₁ f₂ E _ _ hE).Linear k) := by
+  refine ⟨inferInstance, ?_⟩
+  let _ := modulesLinearOverField k f₁
+  let _ := modulesLinearOverField k f₂
+  have : (fourierMukai f₁ f₂ E).Linear k := fourierMukai_linear k (Over.mk f₁) (Over.mk f₂) E
+  exact ⟨fun φ r ↦ (boundedCoherentDerived Y₂).ι.map_injective
+    ((fourierMukai f₁ f₂ E).map_smul r φ.hom)⟩
+
+omit [IsProper f₁] [IsProper f₂] in
+/-- For schemes $Y_1$ and $Y_2$ over a field $k$ that are Fourier–Mukai partners over $k$, there is
+a kernel in $D^b_{\mathrm{coh}}(Y_1 \times_k Y_2)$ whose integral transform induces an exact
+$k$-linear equivalence $D^b_{\mathrm{coh}}(Y_1) \to D^b_{\mathrm{coh}}(Y_2)$
+(`isTriangulated_and_linear_fourierMukaiOn`). -/
 theorem exists_linear_equivalence_fourierMukaiOn (h : AreFourierMukaiPartners f₁ f₂) :
     ∃ E : DerivedCategory (Limits.pullback f₁ f₂).Modules, boundedCoherentDerived _ E ∧
       ∃ hE : ∀ M : BoundedCoherentDerived Y₁,
@@ -147,13 +170,9 @@ theorem exists_linear_equivalence_fourierMukaiOn (h : AreFourierMukaiPartners f�
           (letI := modulesLinearOverField k f₁
            letI := modulesLinearOverField k f₂
            (fourierMukaiOn f₁ f₂ E _ _ hE).Linear k) := by
-  obtain ⟨E, hE, hΦ, _⟩ := h
-  refine ⟨E, hE, hΦ, inferInstance, inferInstance, ?_⟩
-  let _ := modulesLinearOverField k f₁
-  let _ := modulesLinearOverField k f₂
-  have : (fourierMukai f₁ f₂ E).Linear k := fourierMukai_linear k (Over.mk f₁) (Over.mk f₂) E
-  exact ⟨fun φ r ↦ (boundedCoherentDerived Y₂).ι.map_injective
-    ((fourierMukai f₁ f₂ E).map_smul r φ.hom)⟩
+  obtain ⟨E, hE, hΦ, hE'⟩ := h
+  obtain ⟨h₁, h₂⟩ := isTriangulated_and_linear_fourierMukaiOn k f₁ f₂ E hΦ
+  exact ⟨E, hE, hΦ, h₁, hE', h₂⟩
 
 /-- **Remark 6.1** (`rmk:general`).  Let $Y_1$ and $Y_2$ be proper schemes over a field $k$ that are
 Fourier–Mukai partners over $k$.  Then $Y_1$ is a local complete intersection if and only if $Y_2$

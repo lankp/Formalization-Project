@@ -1,10 +1,11 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.CoprodRetract
 import FourierMukai.WeakApproximability.HomVanishing
-import FourierMukai.WeakApproximability.CompactAb
+import FourierMukai.WeakApproximability.CompactThick
 import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
 
 /-!
@@ -36,23 +37,21 @@ Project result; it is proved here.
   `compactTStructure_le_zero : (compactTStructure G hG).le 0 = Coprod (shiftTail G 0)`,
   and the coaisle `ge n` is `{Y | Hom(G[k], Y) = 0 for all k ≥ 1 - n}`.
 
-## Hypotheses
+## Implementation notes
 
-`C` is pretriangulated with `HasCoproducts.{v} C` (coproducts indexed by types
-of the Hom universe, the coproducts used by `Coprod`), and `G` is compact in the
-sense `IsCompactAb` (the project's compactness, `Hom(G, -)` to abelian groups
-preserves small coproducts).  No octahedral axiom is used.  Nothing is assumed.
+`C` is pretriangulated with `HasCoproducts.{v} C` (coproducts indexed by types of the Hom universe,
+the coproducts used by `Coprod`), and `G` is compact in the sense of `IsCompactAb`: `Hom(G, -)`,
+with values in abelian groups, preserves small coproducts.  The octahedral axiom is not used.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox.CompactTStructureW6
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-open RelativeWeakApprox
 
-universe v u
+universe w v u
 
 noncomputable section
 
@@ -63,23 +62,16 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasZeroObject C]
 
 omit [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Additive]
   [Pretriangulated C] in
-/-- A morphism from an `Ab`-compact object into a small coproduct factors
+/-- A morphism from a compact object into a small coproduct factors
 through finitely many coprojections. -/
-theorem exists_finset_sum_of_isCompactAb {H : C} (hH : IsCompactAb H)
-    {J : Type v} (X : J → C) [HasCoproduct X] (v : H ⟶ ∐ X) :
+theorem exists_finset_sum_of_isCompactAb {H : C} (hH : IsCompactAb.{w} H)
+    {J : Type w} (X : J → C) [HasCoproduct X] (v : H ⟶ ∐ X) :
     ∃ (S : Finset J) (y : ∀ j, H ⟶ X j), v = ∑ j ∈ S, y j ≫ Sigma.ι X j := by
   classical
-  let F := preadditiveCoyoneda.obj (Opposite.op H)
-  let c0 : Cofan X := Cofan.mk (∐ X) (Sigma.ι X)
-  have hc0 : IsColimit c0 := coproductIsCoproduct X
-  have hF : IsColimit (F.mapCocone c0) := isColimitOfPreserves F hc0
-  let hAb := (Cofan.isColimitMapCoconeEquiv F X c0) hF
-  obtain ⟨z, hz⟩ := (bijective_abCofanSum_of_isColimit hAb).2 v
-  refine ⟨z.support, fun j => z j, ?_⟩
-  rw [← hz]
-  change (DFinsupp.sumAddHom fun j => _) z = _
-  erw [DFinsupp.sumAddHom_apply]
-  rfl
+  obtain ⟨z, hz⟩ := (bijective_abSumHom_of_compact H hH (Cofan.mk (∐ X) (Sigma.ι X))
+    (coproductIsCoproduct X)).surjective v
+  refine ⟨z.support, fun j => z j, hz.symm.trans ?_⟩
+  exact DFinsupp.sumAddHom_apply _ z
 
 /-! ### Sequences and the Milnor colimit -/
 
@@ -156,7 +148,7 @@ omit [HasZeroObject C] [HasShift C ℤ] [∀ (n : ℤ), (shiftFunctor C n).Addit
 of `v` (compactness) and the projections reduce this to the recursion
 `v_0 = 0`, `v_{j+1} = v_j ≫ s_j`. -/
 theorem milnor_inj (A : ℕ → C) (s : ∀ k, A k ⟶ A (k + 1)) {H : C}
-    (hH : IsCompactAb H) (v : H ⟶ seqCoprod A)
+    (hH : IsCompactAb.{v} H) (v : H ⟶ seqCoprod A)
     (hv : v ≫ (𝟙 _ - seqShift A s) = 0) : v = 0 := by
   classical
   have hσ : v = v ≫ seqShift A s := by
@@ -210,11 +202,11 @@ structure KillStep {A E : C} (a : A ⟶ E) where
   a' : obj ⟶ E
   fac : s ≫ a' = a
   kill : ∀ (m : ℤ), -1 ≤ m → ∀ u : G⟦m⟧ ⟶ A, u ≫ a = 0 → u ≫ s = 0
-  mem : Coprod (shiftTail G 0) A → Coprod (shiftTail G 0) obj
+  mem : Coprod.{v} (shiftTail G 0) A → Coprod.{v} (shiftTail G 0) obj
 
 omit [HasCoproducts.{v} C] in
-lemma coprod_shiftTail_shift_one {X : C} (hX : Coprod (shiftTail G (-1)) X) :
-    Coprod (shiftTail G 0) (X⟦(1 : ℤ)⟧) := by
+lemma coprod_shiftTail_zero_shift_one {X : C} (hX : Coprod.{v} (shiftTail G (-1)) X) :
+    Coprod.{v} (shiftTail G 0) (X⟦(1 : ℤ)⟧) := by
   have h := map_shift_Coprod (shiftTail G (-1)) (1 : ℤ) hX
   rw [shiftImage_shiftTail] at h
   simpa using h
@@ -228,7 +220,7 @@ theorem nonempty_killStep {A E : C} (a : A ⟶ E) : Nonempty (KillStep G a) := b
     simp [κ, x.2.2]
   obtain ⟨A', s, d, hT⟩ := distinguished_cocone_triangle κ
   obtain ⟨a', ha'⟩ := Triangle.yoneda_exact₂ _ hT a hκ
-  have hK : Coprod (shiftTail G (-1)) (∐ X) :=
+  have hK : Coprod.{v} (shiftTail G (-1)) (∐ X) :=
     Coprod.of_sigma X fun x => Coprod.of_mem _ ⟨x.1.1, x.1.2, ⟨Iso.refl _⟩⟩
   refine ⟨{ obj := A', s := s, a' := a', fac := ha'.symm, kill := ?_, mem := ?_ }⟩
   · intro m hm u hu
@@ -238,7 +230,7 @@ theorem nonempty_killStep {A E : C} (a : A ⟶ E) : Nonempty (KillStep G a) := b
     dsimp at this
     rw [this, comp_zero]
   · intro hA
-    exact Coprod.of_extension _ (rot_of_distTriang _ hT) hA (coprod_shiftTail_shift_one G hK)
+    exact Coprod.of_extension _ (rot_of_distTriang _ hT) hA (coprod_shiftTail_zero_shift_one G hK)
 
 /-- A chosen killing step. -/
 def killStep {A E : C} (a : A ⟶ E) : KillStep G a :=
@@ -260,7 +252,7 @@ section Existence
 
 variable [HasCoproducts.{v} C] (G : C)
 
-lemma killSeq_mem (E : C) (k : ℕ) : Coprod (shiftTail G 0) (killSeq G E k).1 := by
+lemma killSeq_mem (E : C) (k : ℕ) : Coprod.{v} (shiftTail G 0) (killSeq G E k).1 := by
   induction k with
   | zero =>
     exact Coprod.of_sigma _ fun x => Coprod.of_mem _ ⟨x.1.1, x.1.2, ⟨Iso.refl _⟩⟩
@@ -269,8 +261,8 @@ lemma killSeq_mem (E : C) (k : ℕ) : Coprod (shiftTail G 0) (killSeq G E k).1 :
 /-- **Alonso--Jeremías--Souto, existence of the truncation triangle.**  For a
 compact `G` and any `E` there is a distinguished triangle `X → E → Y → X[1]`
 with `X ∈ Coprod(shiftTail G 0)` and `Hom(G[n], Y) = 0` for every `n ≥ 0`. -/
-theorem exists_aisle_triangle (hG : IsCompactAb G) (E : C) :
-    ∃ (X Y : C) (_ : Coprod (shiftTail G 0) X)
+theorem exists_aisle_triangle (hG : IsCompactAb.{v} G) (E : C) :
+    ∃ (X Y : C) (_ : Coprod.{v} (shiftTail G 0) X)
       (_ : ∀ n : ℤ, 0 ≤ n → ∀ f : G⟦n⟧ ⟶ Y, f = 0)
       (f : X ⟶ E) (g : E ⟶ Y) (h : Y ⟶ X⟦(1 : ℤ)⟧), Triangle.mk f g h ∈ distTriang C := by
   classical
@@ -305,11 +297,11 @@ theorem exists_aisle_triangle (hG : IsCompactAb G) (E : C) :
     have h := seqι A k ≫= hainf
     simpa [c, adesc, seqι] using h.symm
   -- membership of the Milnor colimit
-  have hAinf : Coprod (shiftTail G 0) Ainf := by
-    have hsum : Coprod (shiftTail G 0) (seqCoprod A) :=
+  have hAinf : Coprod.{v} (shiftTail G 0) Ainf := by
+    have hsum : Coprod.{v} (shiftTail G 0) (seqCoprod A) :=
       Coprod.of_sigma _ fun k => killSeq_mem G E k.down
     exact Coprod.of_extension _ (rot_of_distTriang _ hM) hsum
-      (CoprodRetractM3.shift_one hsum)
+      (FourierMukai.WeakApproximability.coprod_shiftTail_shift (by lia) hsum)
   -- transition maps
   have htrans : ∀ k K, k ≤ K → ∃ t : A k ⟶ A K, c k = t ≫ c K := by
     intro k K hkK
@@ -334,7 +326,7 @@ theorem exists_aisle_triangle (hG : IsCompactAb G) (E : C) :
   -- (β): maps from `G[m]`, `m ≥ -1`, into `Ainf` vanishing in `E` vanish
   have hβ : ∀ (m : ℤ), -1 ≤ m → ∀ u : G⟦m⟧ ⟶ Ainf, u ≫ ainf = 0 → u = 0 := by
     intro m hm u hu
-    have hHc : IsCompactAb (G⟦m⟧⟦(-1 : ℤ)⟧) := isCompactAb_shift _ _ (isCompactAb_shift _ _ hG)
+    have hHc : IsCompactAb.{v} (G⟦m⟧⟦(-1 : ℤ)⟧) := isCompactAb_shift _ _ (isCompactAb_shift _ _ hG)
     -- `u ≫ δ = 0`
     have hδ : u ≫ δ = 0 := by
       let e : (G⟦m⟧⟦(-1 : ℤ)⟧)⟦(1 : ℤ)⟧ ≅ G⟦m⟧ := shiftNegShift (G⟦m⟧) (1 : ℤ)
@@ -403,8 +395,8 @@ instance (n : ℤ) : (coaisle G n).IsClosedUnderIsomorphisms where
     exact h k hk _
 
 omit [HasCoproducts.{v} C] in
-lemma coprod_shiftTail_shift {n a n' : ℤ} (h : a + n' = n) {X : C}
-    (hX : Coprod (shiftTail G (-n)) X) : Coprod (shiftTail G (-n')) (X⟦a⟧) := by
+lemma coprod_shiftTail_shift_of_add_eq {n a n' : ℤ} (h : a + n' = n) {X : C}
+    (hX : Coprod.{v} (shiftTail G (-n)) X) : Coprod.{v} (shiftTail G (-n')) (X⟦a⟧) := by
   have h' := map_shift_Coprod (shiftTail G (-n)) a hX
   rw [shiftImage_shiftTail] at h'
   rwa [show -n + a = -n' by omega] at h'
@@ -412,10 +404,10 @@ lemma coprod_shiftTail_shift {n a n' : ℤ} (h : a + n' = n) {X : C}
 /-- **The `t`-structure compactly generated by a compact object** (Alonso--
 Jeremías--Souto; LP26 §2.1.3).  Its aisle in degree `n` is
 `Coprod(shiftTail G (-n))`, i.e. generated by the `G[k]`, `k ≥ -n`. -/
-def compactTStructure (G : C) (hG : IsCompactAb G) : TStructure C where
-  le n := Coprod (shiftTail G (-n))
+def compactTStructure (G : C) (hG : IsCompactAb.{v} G) : TStructure C where
+  le n := Coprod.{v} (shiftTail G (-n))
   ge n := coaisle G n
-  le_shift n a n' h X hX := coprod_shiftTail_shift G h hX
+  le_shift n a n' h X hX := coprod_shiftTail_shift_of_add_eq G h hX
   ge_shift n a n' h Y hY := by
     intro k hk f
     let e : G⟦k - a⟧ ≅ G⟦k⟧⟦-a⟧ := (shiftFunctorAdd' C k (-a) (k - a) (by omega)).app G
@@ -426,14 +418,14 @@ def compactTStructure (G : C) (hG : IsCompactAb G) : TStructure C where
     apply (shiftFunctor C (-a)).map_injective
     rw [h1, Functor.map_zero]
   zero' X Y f hX hY := by
-    have hle : Coprod (shiftTail G (-0)) ≤ homZeroLeft Y := by
+    have hle : Coprod.{v} (shiftTail G (-0)) ≤ homZeroLeft Y := by
       apply Coprod.le
       rintro Z ⟨k, hk, ⟨e⟩⟩ g
       rw [← cancel_epi e.inv, comp_zero]
       exact hY k (by omega) _
     exact hle X hX f
   le_zero_le := by
-    apply Coprod_mono
+    apply Coprod.monotone
     rintro X ⟨k, hk, e⟩
     exact ⟨k, by omega, e⟩
   ge_one_le := fun Y hY k hk f => hY k (by omega) f
@@ -442,30 +434,30 @@ def compactTStructure (G : C) (hG : IsCompactAb G) : TStructure C where
     exact ⟨X, Y, by simpa using hX, fun k hk => hY k (by omega), f, g, h, hT⟩
 
 @[simp]
-lemma compactTStructure_le (hG : IsCompactAb G) (n : ℤ) :
-    (compactTStructure G hG).le n = Coprod (shiftTail G (-n)) := rfl
+lemma compactTStructure_le (hG : IsCompactAb.{v} G) (n : ℤ) :
+    (compactTStructure G hG).le n = Coprod.{v} (shiftTail G (-n)) := rfl
 
 @[simp]
-lemma compactTStructure_ge (hG : IsCompactAb G) (n : ℤ) :
+lemma compactTStructure_ge (hG : IsCompactAb.{v} G) (n : ℤ) :
     (compactTStructure G hG).ge n = coaisle G n := rfl
 
 /-- The degree-zero aisle is exactly `Coprod(shiftTail G 0)`, the form used in
 Setup 4.4 of [LP26] (`GluingSetup`). -/
-theorem compactTStructure_le_zero (hG : IsCompactAb G) :
-    (compactTStructure G hG).le 0 = Coprod (shiftTail G 0) := by
+theorem compactTStructure_le_zero (hG : IsCompactAb.{v} G) :
+    (compactTStructure G hG).le 0 = Coprod.{v} (shiftTail G 0) := by
   simp
 
-/-- **Existence of the compactly generated `t`-structure** in the form used by
-the tree: a `t`-structure whose degree-zero aisle is `Coprod(shiftTail G 0)`. -/
-theorem exists_compactlyGenerated_tStructure (hG : IsCompactAb G) :
-    ∃ t : TStructure C, t.le 0 = Coprod (shiftTail G 0) :=
+/-- **Existence of the compactly generated `t`-structure** in the form used by this library: a
+`t`-structure whose degree-zero aisle is `Coprod(shiftTail G 0)`. -/
+theorem exists_compactlyGenerated_tStructure (hG : IsCompactAb.{v} G) :
+    ∃ t : TStructure C, t.le 0 = Coprod.{v} (shiftTail G 0) :=
   ⟨compactTStructure G hG, compactTStructure_le_zero G hG⟩
 
 omit [HasCoproducts.{v} C] in
 /-- The coaisle of any `t`-structure compactly generated by `G` is described
 by vanishing of maps from the shifts of `G`. -/
 theorem ge_one_iff_of_compactlyGenerated (t : TStructure C)
-    (ht : t.le 0 = Coprod (shiftTail G 0)) (Y : C) :
+    (ht : t.le 0 = Coprod.{v} (shiftTail G 0)) (Y : C) :
     t.ge 1 Y ↔ ∀ n : ℤ, 0 ≤ n → ∀ f : G⟦n⟧ ⟶ Y, f = 0 := by
   constructor
   · intro hY n hn f
@@ -477,7 +469,7 @@ theorem ge_one_iff_of_compactlyGenerated (t : TStructure C)
     intro X g hX'
     have hX : t.le 0 X := t.le_of_isLE X 0
     rw [ht] at hX
-    have hle : Coprod (shiftTail G 0) ≤ homZeroLeft Y := by
+    have hle : Coprod.{v} (shiftTail G 0) ≤ homZeroLeft Y := by
       apply Coprod.le
       rintro Z ⟨k, hk, ⟨e⟩⟩ g
       rw [← cancel_epi e.inv, comp_zero]
@@ -488,8 +480,8 @@ end Existence
 
 end
 
-end RelativeWeakApprox.CompactTStructureW6
+end FourierMukai.WeakApproximability
 
-#print axioms RelativeWeakApprox.CompactTStructureW6.exists_aisle_triangle
-#print axioms RelativeWeakApprox.CompactTStructureW6.compactTStructure_le_zero
-#print axioms RelativeWeakApprox.CompactTStructureW6.ge_one_iff_of_compactlyGenerated
+#print axioms FourierMukai.WeakApproximability.exists_aisle_triangle
+#print axioms FourierMukai.WeakApproximability.compactTStructure_le_zero
+#print axioms FourierMukai.WeakApproximability.ge_one_iff_of_compactlyGenerated

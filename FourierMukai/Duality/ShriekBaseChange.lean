@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Duality.FlatBaseChange
 import FourierMukai.Duality.Rho
@@ -13,8 +14,8 @@ square `Y' = Y ×_X X'` with `v : X' ⟶ X` and `u : Y' ⟶ Y` flat, the base ch
 `Lu^* f^! ⟶ f'^! Lv^*` is an isomorphism on `D^+_qc(X)` (case (2)) or when `f'` has finite
 tor-dimension (case (1)).
 
-For a compactification `c : f = p ∘ j` (`j : Y ⟶ Ȳ`), its base change
-`c' : f' = p' ∘ j'` with `Ȳ' = Ȳ ×_X X'` (`compactificationBaseChange`) computes `f'^!`, and
+For a compactification `c : f = p ∘ j` (`j : Y ⟶ P`), its base change
+`c' : f' = p' ∘ j'` with `P' = P ×_X X'` (`compactificationBaseChange`) computes `f'^!`, and
 the base change morphism (`shriekBaseChange`) is
 
 `Lu^*Lj^*p^× ≅ L(j ∘ u)^*p^× = L(ū ∘ j')^*p^× ≅ Lj'^*Lū^*p^× ⟶ Lj'^*p'^×Lv^*`,
@@ -26,17 +27,17 @@ the base change morphism (`shriekBaseChange`) is
   `lem:upper_shriek_coherent_cohomology`), from `isIso_upperTimesBaseChange_app_of_isEtale`;
 * `isIso_shriekBaseChange_app_of_isOpenImmersion`: case (2) for `v` a quasi-compact open immersion.
 
-Nothing is assumed: every input is an AxiomMath theorem.  Case (2) for any flat `v` is
-`isIso_shriekBaseChange_app_of_isFlat` (`FourierMukai/Duality/FlatBoundedBaseChange.lean`);
-case (1) is `isIso_shriekBaseChange_app_of_isFlat_of_hasFiniteTorDimension`
+  Case (2) for any flat `v` is `isIso_shriekBaseChange_app_of_isFlat`
+(`FourierMukai/Duality/FlatBoundedBaseChange.lean`); case (1) is
+`isIso_shriekBaseChange_app_of_isFlat_of_hasFiniteTorDimension`
 (`FourierMukai/Duality/TorLocus/ShriekFiniteTorDimension.lean`).
 
 ## Main results
 
-* `compactificationBaseChangeJ`: The open immersion `j' : Y' ⟶ Ȳ ×_X X'` induced by `j ∘ u` and
+* `compactificationBaseChangeJ`: The open immersion `j' : Y' ⟶ P ×_X X'` induced by `j ∘ u` and
   `f'`.
 * `isPullback_compactificationBaseChangeJ`: The square `(j', u, ū, j)` is cartesian:
-  `Y' = Y ×_Ȳ (Ȳ ×_X X')`.
+  `Y' = Y ×_P (P ×_X X')`.
 * `compactificationBaseChange`: The base change of a compactification.
 * `shriekBaseChange`: The base change morphism `Lu^* f^! ⟶ f'^! Lv^*` (GL26 `lem:neeman188`, first
   part).
@@ -52,9 +53,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified.Duality
+namespace FourierMukai.Duality
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -67,52 +68,19 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {Y X X' Y' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {v : X' ⟶ X} {u : Y' ⟶ Y}
   {f' : Y' ⟶ X'} (sq : IsPullback u f' f v) (c : Compactification f)
 
-/-- The open immersion `j' : Y' ⟶ Ȳ ×_X X'` induced by `j ∘ u` and `f'`. -/
-abbrev compactificationBaseChangeJ : Y' ⟶ pullback c.p v :=
-  pullback.lift (u ≫ c.j) f' (by rw [Category.assoc, c.fac, sq.w])
-
-/-- The square `(j', u, ū, j)` is cartesian: `Y' = Y ×_Ȳ (Ȳ ×_X X')`. -/
+/-- The square `(j', u, ū, j)` is cartesian: `Y' = Y ×_P (P ×_X X')`. -/
 theorem isPullback_compactificationBaseChangeJ :
     IsPullback (compactificationBaseChangeJ sq c) u (pullback.fst c.p v) c.j :=
   IsPullback.of_right (h₁₂ := pullback.snd c.p v) (h₂₂ := c.p) (v₁₃ := v)
     (by rw [pullback.lift_snd, c.fac]; exact sq.flip) (pullback.lift_fst _ _ _)
     (IsPullback.of_hasPullback c.p v).flip
 
-/-- **The base change of a compactification** `c : f = p ∘ j` along `v : X' ⟶ X`:
-`f' = p' ∘ j'` with `Ȳ' = Ȳ ×_X X'`, `p'` the projection and `j' = (j ∘ u, f')`. -/
-def compactificationBaseChange : Compactification f' where
-  space := pullback c.p v
-  j := compactificationBaseChangeJ sq c
-  p := pullback.snd c.p v
-  isOpenImmersion_j :=
-    isOpenImmersion_of_isPullback _ _ _ (isPullback_compactificationBaseChangeJ sq c).flip
-      c.isOpenImmersion_j
-  isProper_p :=
-    (isProper_isStableUnderBaseChange B S hS).of_isPullback (IsPullback.of_hasPullback c.p v)
-      c.isProper_p
-  fac := pullback.lift_snd _ _ _
-
 variable (hXN : IsNoetherian B S hS hZ X.1) (hX'N : IsNoetherian B S hS hZ X'.1)
   (hvf : IsFlat B S hS v.hom)
 
-/-- **The base change morphism `Lu^* f^! ⟶ f'^! Lv^*`** (GL26 `lem:neeman188`, first part) for
-the compactification `c` of `f` and its base change `compactificationBaseChange sq c` of `f'`. -/
-def shriekBaseChange :
-    upperShriek c hXN.1 hXN.2.1 ⋙ pullQc u ⟶
-      pullQc v ⋙ upperShriek (compactificationBaseChange sq c) hX'N.1 hX'N.2.1 :=
-  have hN := isNoetherian_of_isProper' hZ c.p hXN c.isProper_p
-  have hp := pQcqs hZ c hXN.1 hXN.2.1
-  (Functor.isoWhiskerLeft (upperTimes c.p hp)
-      ((quasicoherentDerivedModulePullbackCompIso u c.j) ≪≫
-        eqToIso (by rw [← pullback.lift_fst (u ≫ c.j) f' (by rw [Category.assoc, c.fac, sq.w])])
-        ≪≫ (quasicoherentDerivedModulePullbackCompIso (compactificationBaseChangeJ sq c)
-          (pullback.fst c.p v)).symm)).hom ≫
-    Functor.whiskerRight (upperTimesBaseChange (IsPullback.of_hasPullback c.p v) hp hX'N.1
-      hX'N.2.1 hvf) (pullQc (compactificationBaseChangeJ sq c))
-
 include hXN hX'N in
 /-- `Lu^* f^! ⟶ f'^! Lv^*` is invertible at `E` once the base change map of `(ū, p', p, v)` is. -/
-theorem isIso_shriekBaseChange_app (E : (Spaces.Dqc X).FullSubcategory)
+theorem isIso_shriekBaseChange_app (E : (AlgebraicSpace.Dqc X).FullSubcategory)
     (h : IsIso ((upperTimesBaseChange (IsPullback.of_hasPullback c.p v)
       (pQcqs hZ c hXN.1 hXN.2.1) hX'N.1 hX'N.2.1 hvf).app E)) :
     IsIso ((shriekBaseChange sq c hXN hX'N hvf).app E) := by
@@ -126,7 +94,7 @@ quasi-affine and `X`, `X'` Noetherian, `Lu^* f^! E ≅ f'^! Lv^* E` (`shriekBase
 `E ∈ D^+_qc(X)`. -/
 @[paper GL26 "lem:neeman188" "first part (2), v étale quasi-affine"]
 theorem isIso_shriekBaseChange_app_of_isEtale (hv : IsEtale B S hS v.hom)
-    (hvqa : Statements.IsQuasiAffineHom v) (E : (Spaces.Dqc X).FullSubcategory)
+    (hvqa : AlgebraicSpace.IsQuasiAffineHom v) (E : (AlgebraicSpace.Dqc X).FullSubcategory)
     (hE : DplusQc X E.obj) : IsIso ((shriekBaseChange sq c hXN hX'N hvf).app E) :=
   isIso_shriekBaseChange_app sq c hXN hX'N hvf E
     (isIso_upperTimesBaseChange_app_of_isEtale hZ (IsPullback.of_hasPullback c.p v) _ c.isProper_p
@@ -137,15 +105,15 @@ for `v : X' ⟶ X` a quasi-compact open immersion, `Lu^* f^! E ≅ f'^! Lv^* E` 
 `E ∈ D^+_qc(X)`. -/
 @[paper GL26 "lem:neeman188" "first part (2), v a quasi-compact open immersion"]
 theorem isIso_shriekBaseChange_app_of_isOpenImmersion (hv : IsOpenImmersion B S hS v.hom)
-    (hvqc : IsQuasiCompact B S hS v.hom) (E : (Spaces.Dqc X).FullSubcategory)
+    (hvqc : IsQuasiCompact B S hS v.hom) (E : (AlgebraicSpace.Dqc X).FullSubcategory)
     (hE : DplusQc X E.obj) : IsIso ((shriekBaseChange sq c hXN hX'N hvf).app E) :=
   isIso_shriekBaseChange_app sq c hXN hX'N hvf E
     (isIso_upperTimesBaseChange_app_of_isOpenImmersion hZ (IsPullback.of_hasPullback c.p v) _
       c.isProper_p (isNoetherian_of_isProper' hZ c.p hXN c.isProper_p) hXN hv hvqc hX'N.1
       hX'N.2.1 hvf E hE)
 
-end RelativeFM.SpacesVerified.Duality
+end FourierMukai.Duality
 
-#print axioms RelativeFM.SpacesVerified.Duality.shriekBaseChange
-#print axioms RelativeFM.SpacesVerified.Duality.isIso_shriekBaseChange_app_of_isEtale
-#print axioms RelativeFM.SpacesVerified.Duality.isIso_shriekBaseChange_app_of_isOpenImmersion
+#print axioms FourierMukai.Duality.shriekBaseChange
+#print axioms FourierMukai.Duality.isIso_shriekBaseChange_app_of_isEtale
+#print axioms FourierMukai.Duality.isIso_shriekBaseChange_app_of_isOpenImmersion

@@ -122,14 +122,15 @@ variable {F U V : DifferentialGradedModule.{u, v, w} B} {n : ℤ}
 semi-free module `F` and a quasi-isomorphism `β : U ⟶ V`, every closed homogeneous map
 `f' : F → V` of degree `n` is `β ∘ f` for a closed homogeneous map `f : F → U` of degree `n`, up
 to the differential of a homogeneous map of degree `n - 1`. -/
-theorem IsSemiFree.exists_homogeneousMap_comp_sub_eq_differential
-    (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥) (hF : F.IsSemiFree) (β : U ⟶ V)
+theorem IsSemiFree.exists_homogeneousMap_comp_sub_eq_differential [F.IsSemiFree]
+    (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥) (β : U ⟶ V)
     (hβq : QuasiIso ((forgetToCochainComplex B).map β)) {f' : HomogeneousMap B F V n}
     (hf' : homogeneousMapDifferential B f' = 0) :
     ∃ f : HomogeneousMap B F U n, homogeneousMapDifferential B f = 0 ∧
       ∃ g : HomogeneousMap B F V (n - 1),
         (homogeneousMapDifferential B g).1 = f'.1 - β.toFun ∘ₗ f.1 := by
-  obtain ⟨α, hα⟩ := (hF.bijective_comp_of_quasiIso hB β hβq n).2 (homogeneousMapClass f' hf')
+  obtain ⟨α, hα⟩ := (IsSemiFree.bijective_comp_of_quasiIso hB β hβq n).2
+    (homogeneousMapClass f' hf')
   obtain ⟨f, hf, rfl⟩ := exists_homogeneousMapClass_eq α
   exact ⟨f, hf, (homogeneousMapClass_eq_iff hf'
     (β.homogeneousMapDifferential_compHomogeneousMap_eq_zero hf)).1
@@ -139,8 +140,8 @@ theorem IsSemiFree.exists_homogeneousMap_comp_sub_eq_differential
 semi-free module `F` and a quasi-isomorphism `β : U ⟶ V`, a closed homogeneous map `f : F → U`
 of degree `n` whose composite `β ∘ f` is the differential of a homogeneous map of degree `n - 1`
 is the differential of a homogeneous map of degree `n - 1`. -/
-theorem IsSemiFree.exists_homogeneousMapDifferential_eq
-    (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥) (hF : F.IsSemiFree) (β : U ⟶ V)
+theorem IsSemiFree.exists_homogeneousMapDifferential_eq [F.IsSemiFree]
+    (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥) (β : U ⟶ V)
     (hβq : QuasiIso ((forgetToCochainComplex B).map β)) {f : HomogeneousMap B F U n}
     (hf : homogeneousMapDifferential B f = 0) {g' : HomogeneousMap B F V (n - 1)}
     (hg' : (homogeneousMapDifferential B g').1 = β.toFun ∘ₗ f.1) :
@@ -153,7 +154,7 @@ theorem IsSemiFree.exists_homogeneousMapDifferential_eq
   rw [homogeneousMapClass_compHomogeneousMap β hf, homogeneousMapClass_compHomogeneousMap β h0]
     at hc
   obtain ⟨g, hg⟩ := (homogeneousMapClass_eq_iff hf h0).1
-    ((hF.bijective_comp_of_quasiIso hB β hβq n).1 hc)
+    ((IsSemiFree.bijective_comp_of_quasiIso hB β hβq n).1 hc)
   exact ⟨g, by simpa using hg⟩
 
 end SemiFree

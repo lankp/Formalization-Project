@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Points.DerivedFibreTensor
 import StacksFrontier.Algebra.Homology.PseudoCoherentLocalVanishing
@@ -40,12 +41,6 @@ Over a local Noetherian `R` with maximal ideal `𝔪 = (a₁, …, aᵣ)` and `M
    triangle `C --aᵢ--> C ⟶ C' ⟶` with `C' = 0`, multiplication by `aᵢ ∈ 𝔪` is surjective on each
    finitely generated `Hʲ(C)` (finite generation propagates through cones over a Noetherian ring),
    so `Hʲ(C) = 0` by Nakayama; descend the list.
-
-## Inputs
-
-None: Mathlib and AxiomMath theorems of the `FourierMukaiSpaces` import closure (the modules
-imported here are added to `scripts/axiommath/spaces-imports.txt`; 18 more modules, no
-`MilnorPatching`).
 -/
 
 noncomputable section
@@ -56,7 +51,7 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard DerivedCategory.homologyFunctor_linear
 
-namespace RelativeFM.Spaces.Points.DerivedNakayama
+namespace FourierMukai.AlgebraicSpace.DerivedNakayama
 
 variable {R : Type u} [CommRing R]
 
@@ -552,32 +547,4 @@ theorem isZero_extendScalars_residueField_iff {M : DerivedCategory (ModuleCat.{u
 
 end AtPrime
 
-/-! ### Non-vacuity -/
-
-section NonVacuity
-
-open CochainComplex.DerivedExtensionScalars
-
-/-- **Non-vacuity** (CLAUDE.md, verification step 5): `FGHomology` holds for `R[0]`
-(`fgHomology_single_self`), and `isZero_extendScalars_residueField_iff` has content: over every
-Noetherian ring and at every prime the derived fibre of `R[0]` is nonzero, as it must be (`1` is
-not killed by an element outside `𝔭`). -/
-theorem not_isZero_extendScalars_single_self [IsNoetherianRing R] (p : Ideal R) [p.IsPrime] :
-    ¬ IsZero ((totalDerivedExtensionScalars.{u, u, u} (algebraMap R p.ResidueField)).functor.obj
-      ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R))) := by
-  rw [isZero_extendScalars_residueField_iff p fgHomology_single_self]
-  intro h
-  let e : H 0 ((DerivedCategory.singleFunctor (ModuleCat.{u} R) 0).obj (ModuleCat.of R R)) ≅
-      ModuleCat.of R R :=
-    (DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} R) 0).app
-      (ModuleCat.of R R)
-  obtain ⟨s, hs, hs0⟩ := h 0 (e.toLinearEquiv.symm (1 : R))
-  apply hs
-  have := congrArg e.toLinearEquiv hs0
-  rw [map_smul, LinearEquiv.apply_symm_apply, map_zero, smul_eq_mul, mul_one] at this
-  rw [this]
-  exact p.zero_mem
-
-end NonVacuity
-
-end RelativeFM.Spaces.Points.DerivedNakayama
+end FourierMukai.AlgebraicSpace.DerivedNakayama

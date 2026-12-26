@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Supported.Basic
 import FourierMukai.CategoricalPreliminaries.StacksBridges
@@ -19,27 +20,27 @@ file proves, for the category `D_{qc,Z}(X)`:
   0AED);
 * `exists_perfect_compact_generator`: it has a single compact generator `P`, a perfect complex
   supported on `Z` (Stacks 0AEC, 0AED): `P` is compact and every object receiving only zero maps
-  from the shifts of `P` is zero (`IsPaperGenerator`, GL26 §2.1 / LP26 §2.1.2);
+  from the shifts of `P` is zero (`IsZeroDetecting`, GL26 §2.1 / LP26 §2.1.2);
 * `isCompactObject_iff_isPerfect`: its compact objects are exactly the perfect complexes
   supported on `Z` (Stacks 0AED);
 * `triangEnvelope_singleton_eq_isCompactObject`: the compact objects are the thick (triangulated)
   envelope of `P` (Stacks 0GFD, the classical-generator half of Stacks 09SR);
 * `dqcZ_compactlyGenerated`: all of these together.
 
-Non-vacuity: `nonVacuity_affine_univ` (an affine `X`, `Z = |X|`), `nonVacuity_base` (the
-base `S` itself, `S` affine, e.g. `S = Spec ℤ` by `isAffine_terminal`); the instance arguments
-come from `isTriangulated_qcohDerived` (06UQ) and `isTriangulated_support`.
+Non-vacuity: `nonVacuity_affine_univ` (an affine `X`, `Z = |X|`),
+`FourierMukai.Examples.nonVacuity_base` (the base `S` itself, `S` affine, e.g. `S = Spec ℤ` by
+`FourierMukai.Examples.isAffine_terminal`).
 
 ## The preferred equivalence class
 
 That the standard `t`-structure of `D_{qc,Z}(X)` lies in the preferred equivalence class (GL26
 Lemma A.9; Neeman 2024, Theorem 3.2(iii) for schemes) is proved in
-`FourierMukai/PreferredEquivalence/Qcqs.lean` (`AppendixA.pec_of_qcqs`) and, from
-the supported Stacks 0GFI, in `FourierMukai/AlgebraicSpace/Supported/Preferred.lean`.  `D(𝒪_X)` is
+`FourierMukai/PreferredEquivalence/Qcqs.lean` (`PreferredEquivalence.pec_of_qcqs`).  `D(𝒪_X)` is
 AxiomMath's derived category at `HasDerivedCategory.standard`, with morphisms in `Type (u + 1)` and
 direct sums indexed by `Type u`; the preferred class is therefore taken for the coproduct universe
-`u` (`SumUniverse.InPreferredClass.{u}`), and the compactly generated `t`-structures exist by
-`AppendixA.exists_tStructure_le_zero_eq_coprod` (through the model with morphisms in `Type u`).
+`u` (`InPreferredClass.{u}`), and the compactly generated `t`-structures exist by
+`PreferredEquivalence.exists_tStructure_le_zero_eq_coprod` (through the model with morphisms in
+`Type u`).
 
 ## Rendering
 
@@ -50,15 +51,15 @@ direct sums indexed by `Type u`; the preferred class is therefore taken for the 
   `(DqcSupported X Z).FullSubcategory` because AxiomMath's theorems are stated for it.
 * "Small direct sums" and "compact" are for direct sums indexed by `Type u`
   (`HasCoproducts.{u}`, `IsCompactObject.{u}`, Stacks 07LS).  Generation is zero detection by
-  shifts (`IsPaperGenerator`, GL26 §2.1 / LP26 §2.1.2).
+  shifts (`IsZeroDetecting`, GL26 §2.1 / LP26 §2.1.2).
 * "Perfect" is AxiomMath's `RingedSite.IsPerfect` on the small étale ringed site, which is
   the repository's `Spaces.Perf X` (Stacks 08G5) by definition (`perf_iff`).
 * `D_{qc,Z}(X)` is pretriangulated through two `Prop` instances,
   `(QcohDerived B S hS X).IsTriangulated` (Stacks 06UQ,
-  `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`, proved in
-  `FourierMukaiFull`) and `(CohomologySupportedOn … Z).IsTriangulated`
-  (`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`); the statements take them as
-  instance arguments, which `isTriangulated_qcohDerived` and `isTriangulated_support` produce.
+  `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`) and
+  `(CohomologySupportedOn … Z).IsTriangulated`
+  (`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`), both
+  instances.
 * `hZ : B.Contains (⊤_ Scheme.{u})` is the proof, on which absolute quasi-separatedness
   depends, that the site contains `Spec ℤ`; it always holds
   (`AlgebraicGeometry.BigFppfSite.contains_terminal`).
@@ -66,19 +67,19 @@ direct sums indexed by `Type u`; the preferred class is therefore taken for the 
   `FourierMukai/AlgebraicSpace/Supported/Basic.lean`), in which AxiomMath's
   `QuasicoherentDerivedCategory` carries the triangulated structure.
 
-## Assumptions
+## Implementation notes
 
-None: the proofs use AxiomMath's theorems by name (08F3, 0AEC, 0AED, 0GFD, the direct-sum and
-triangulated remarks preceding 0AED, 06UQ, and, for non-vacuity only, 03JX and
-`BigFppfSite.contains_terminal`).
+The proofs use AxiomMath's theorems for Stacks 08F3, 0AEC, 0AED, 0GFD, the remarks on direct sums
+and on triangulated subcategories preceding 0AED, 06UQ, and, for non-vacuity only, 03JX and
+`BigFppfSite.contains_terminal`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-open AlgebraicGeometry AlgebraicGeometry.Space RelativeWeakApprox
+open AlgebraicGeometry AlgebraicGeometry.Space FourierMukai.WeakApproximability
 
-namespace RelativeFM.Spaces.Supported
+namespace FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -134,8 +135,7 @@ theorem perf_iff (X : AlgebraicSpaces B S hS)
 /-! ### Triangulated structure -/
 
 /-- `D_qc(X)` is a triangulated subcategory (Stacks 06UQ, AxiomMath's
-`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`), in the spelling of the
-instance arguments of this file. -/
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`). -/
 theorem isTriangulated_qcohDerived (X : AlgebraicSpaces B S hS) :
     (QcohDerived B S hS X).IsTriangulated :=
   AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory B S hS X.1 X.2
@@ -165,14 +165,14 @@ theorem hasCoproducts
 
 /-- Zero detection in `D_{qc,T}(X)` by a family of maps in `D(X)`: if every object `E` of
 `D_qc(X)` supported on `T` receiving only zero maps from the shifts of `P` (maps in `D(X)`) is
-zero, then `P` is a generator of `D_{qc,T}(X)` in the sense of `IsPaperGenerator`. -/
-theorem isPaperGenerator_of_detects (X : AlgebraicSpaces B S hS)
-    [(QcohDerived B S hS X).IsTriangulated] (T : Set (points B S hS X.1))
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)] (P : DqcZ X T)
+zero, then `P` is a generator of `D_{qc,T}(X)` in the sense of `IsZeroDetecting`. -/
+theorem isZeroDetecting_of_detects (X : AlgebraicSpaces B S hS)
+    (T : Set (points B S hS X.1))
+    (P : DqcZ X T)
     (hdet : ∀ E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
       CohomologySupportedOn B S hS X.1 X.2 T E.obj →
         (∀ (n : ℤ) (g : P.obj.obj⟦n⟧ ⟶ E.obj), g = 0) → IsZero E.obj) :
-    IsPaperGenerator P := by
+    IsZeroDetecting P := by
   intro E hE
   let F := ιZ X T
   have hF := fullyFaithfulιZ X T
@@ -186,24 +186,23 @@ theorem isPaperGenerator_of_detects (X : AlgebraicSpaces B S hS)
 quasi-separated and `T ⊆ |X|` closed with quasi-compact complement, `D_{qc,T}(X)` has a
 single compact generator `P` which is a perfect complex supported on `T`: `P` is perfect,
 compact in `D_{qc,T}(X)` (`IsCompactObject.{u}`) and every object of `D_{qc,T}(X)` receiving
-only zero maps from the shifts of `P` is zero (`IsPaperGenerator`).  From Stacks 0AEC and 0AED.
+only zero maps from the shifts of `P` is zero (`IsZeroDetecting`).  From Stacks 0AEC and 0AED.
 The preferred-class clause of Lemma A.9 is not part of this statement (module docstring). -/
 theorem exists_perfect_compact_generator
-    (X : AlgebraicSpaces B S hS) [(QcohDerived B S hS X).IsTriangulated]
+    (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (T : Set (points B S hS X.1))
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) :
     ∃ P : DqcZ X T, (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect ((ιZ X T).obj P) ∧
-      IsCompactObject.{u} P ∧ IsPaperGenerator P := by
+      IsCompactObject.{u} P ∧ IsZeroDetecting P := by
   obtain ⟨P, hP, hPq, hPs, hdet⟩ := AlgebraicGeometry.Space.exists_isPerfect_generator_of_supported
     B S hS X hXqc hXqs T hT hTc
   let P' : DqcZ X T := ⟨⟨P, hPq⟩, hPs⟩
   exact ⟨P', hP, (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported X hXqc hXqs T
     hT hTc P').2 hP,
-    isPaperGenerator_of_detects X T P' fun E hEs => (hdet E hEs).2⟩
+    isZeroDetecting_of_detects X T P' fun E hEs => (hdet E hEs).2⟩
 
 /-- **GL26 Lemma A.9** (`lem:preferred_eq_class`), compact objects: for `X` quasi-compact
 quasi-separated and `T ⊆ |X|` closed with quasi-compact complement, an object of
@@ -233,15 +232,14 @@ quasi-compact quasi-separated, `T ⊆ |X|` closed with quasi-compact complement,
 perfect generator of `D_{qc,T}(X)`, the compact objects of `D_{qc,T}(X)` are exactly the thick
 (triangulated) envelope of `P`.  Stacks 0GFD with 0AED. -/
 theorem triangEnvelope_singleton_eq_isCompactObject
-    (X : AlgebraicSpaces B S hS) [(QcohDerived B S hS X).IsTriangulated]
+    (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (T : Set (points B S hS X.1))
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) (P : DqcZ X T)
     (hP : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect ((ιZ X T).obj P))
-    (hgen : IsPaperGenerator P) :
+    (hgen : IsZeroDetecting P) :
     (ObjectProperty.singleton P).triangEnvelope =
       IsCompactObject.{u, u + 1, u + 1} (C := DqcZ X T) := by
   let F := ιZ X T
@@ -272,20 +270,23 @@ closed with `|X| ∖ T` quasi-compact.  Then:
 
 From Stacks 08F3, 0AEC, 0AED and 0GFD (AxiomMath).  The clause "the standard `t`-structure of
 `D_{qc,T}(X)` lies in the preferred equivalence class" (Neeman 2024, Theorem 3.2(iii)) is
-`tStructureEquivalent_standardTStructure` (`FourierMukai/AlgebraicSpace/Supported/Preferred.lean`);
-see the module docstring for why it cannot be stated with the repository's `InPreferredClass` in
-this model. -/
+`PreferredEquivalence.pec_of_qcqs` (`FourierMukai/PreferredEquivalence/Qcqs.lean`).
+
+This is also **Example 2.2** of [GL26] (no label) for algebraic spaces.  The statement printed there
+is for a scheme; its scheme form is `quasiCoherentSupported_compactlyGenerated`, and
+`quasiCoherentSupportedEquivalence` identifies `D_{QCoh,Z}` of a scheme `T` with `D_{qc,Z}` of the
+algebraic space `h_T` it represents. -/
+@[paper GL26 "2.2" "for algebraic spaces"]
 theorem dqcZ_compactlyGenerated
-    (X : AlgebraicSpaces B S hS) [(QcohDerived B S hS X).IsTriangulated]
+    (X : AlgebraicSpaces B S hS)
     (hXqc : IsQuasiCompactSpace B S hS X.1)
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (T : Set (points B S hS X.1))
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 T)]
     (hT : IsClosed T) (hTc : _root_.IsCompact Tᶜ) :
     HasCoproducts.{u} (DqcZ X T) ∧
       (∃ P : DqcZ X T, (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect ((ιZ X T).obj P) ∧
-        IsCompactObject.{u} P ∧ IsPaperGenerator P ∧
+        IsCompactObject.{u} P ∧ IsZeroDetecting P ∧
         (ObjectProperty.singleton P).triangEnvelope =
           IsCompactObject.{u, u + 1, u + 1} (C := DqcZ X T)) ∧
       ∀ E : DqcZ X T, IsCompactObject.{u} E ↔
@@ -318,41 +319,4 @@ theorem nonVacuity_affine_univ
   rw [Set.compl_univ]
   exact isCompact_empty
 
-/-- Non-vacuity, a concrete affine object: over an affine base `S` (for instance
-`S = Spec ℤ`, which every big fppf site contains,
-`AlgebraicGeometry.BigFppfSite.contains_terminal`), the identity of `S` is an affine object of the
-site, and it represents a quasi-compact quasi-separated algebraic space; the hypothesis `hZ` of
-`dqcZ_compactlyGenerated` is supplied by `AlgebraicGeometry.BigFppfSite.contains_terminal`. -/
-theorem nonVacuity_base [IsAffine S]
-    :
-    IsQuasiCompactSpace B S hS (representedSpace (Over.mk (𝟙 (B.obj hS)))).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal
-        (representedSpace (Over.mk (𝟙 (B.obj hS)))).1 :=
-  have h := nonVacuity_affine_univ B.contains_terminal (Over.mk (𝟙 (B.obj hS))) ‹IsAffine S›
-  ⟨h.1, h.2.1⟩
-
-/-- Non-vacuity at the terminal base: `Spec ℤ` (the terminal scheme) is affine, so
-`nonVacuity_base` applies to `S = ⊤_ Scheme` with `hS = hterm B`. -/
-theorem isAffine_terminal : IsAffine (⊤_ Scheme.{u}) :=
-  IsAffine.of_isIso (specULiftZIsTerminal.{u}.uniqueUpToIso terminalIsTerminal).inv
-
-/-- **Non-vacuity of `dqcZ_compactlyGenerated` as a whole**: at an affine `X = h_{T₀}` with
-`Z = |X|`, every hypothesis of `dqcZ_compactlyGenerated` (including its two instance arguments, from
-06UQ and `AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn`) is met, and the lemma
-applies: `D_{qc,|X|}(X)` has small direct sums and a compact perfect generator. -/
-theorem dqcZ_compactlyGenerated_nonVacuity
-    (T₀ : BigFppfOver B S hS) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    HasCoproducts.{u} (DqcZ (representedSpace T₀) Set.univ) ∧
-      ∃ P : DqcZ (representedSpace T₀) Set.univ,
-        (smallEtaleRingedSite B S hS (representedSpace T₀).1 (representedSpace T₀).2).IsPerfect
-          ((ιZ _ _).obj P) ∧ IsCompactObject.{u} P := by
-  have := isTriangulated_qcohDerived (representedSpace T₀)
-  have := isTriangulated_support (representedSpace T₀) Set.univ
-  obtain ⟨hqc, hqs', hcl, hco⟩ := nonVacuity_affine_univ B.contains_terminal T₀ hT₀
-  obtain ⟨hcop, ⟨P, hP, hPc, -, -⟩, -⟩ :=
-    dqcZ_compactlyGenerated (representedSpace T₀) hqc B.contains_terminal hqs'
-      Set.univ
-      hcl hco
-  exact ⟨hcop, P, hP, hPc⟩
-
-end RelativeFM.Spaces.Supported
+end FourierMukai.AlgebraicSpace

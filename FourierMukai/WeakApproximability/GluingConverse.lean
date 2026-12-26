@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.AisleLiftSetup
 import FourierMukai.WeakApproximability.AisleLift
@@ -19,20 +20,19 @@ glues the two approximations.
 
 ## Main results
 
-* `RelativeWeakApprox.PaperM2.GluingSetup.nonempty_pLift_shift_iStar_obj`: Lemma 4.6: under
+* `FourierMukai.WeakApproximability.GluingSetup.nonempty_pLift_shift_iStar_obj`: Lemma 4.6: under
   Setup 4.4, morphisms from `(i^*G)[n]` to `i^*Y` admit `P`-lifts.
-* `RelativeWeakApprox.PaperM2.GluingSetup.liftableClass_closure`: Proposition 4.8: the closure
+* `FourierMukai.WeakApproximability.GluingSetup.liftableClass_closure`: Proposition 4.8: the closure
   properties of the class of objects admitting `P`-lifts.
-* `RelativeWeakApprox.PaperM2.exists_paperWeakApproximationData_of_setup`: Theorem 1.1, reverse
+* `FourierMukai.WeakApproximability.exists_weakApproximationData_of_setup`: Theorem 1.1, reverse
   implication (the §4 assembly): Under Setup 4.4, the displayed normalized generator, glued
   `t`-structure.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox.PaperM2
+namespace FourierMukai.WeakApproximability
 
-open RelativeWeakApprox
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -63,7 +63,7 @@ theorem tD_glued_approxU (S : GluingSetup DZ D DU) :
 /-- The `j_!G_U` envelope hypothesis with the generator of the supplied data
 on `D_U`. -/
 theorem jShriek_approxU_G_mem_envelope_zero (S : GluingSetup DZ D DU) :
-    envelope S.G 0 0 (S.R.jShriek.obj S.dataU.G) := by
+    envelope.{v} S.G 0 0 (S.R.jShriek.obj S.dataU.G) := by
   rw [S.dataU_G]
   exact S.jShriek_GU_mem_envelope_zero
 
@@ -97,7 +97,8 @@ theorem nonempty_pLift_shift_iStar_obj (S : GluingSetup DZ D DU)
     ext Z
     simp only [P, B, K, envelopeAndLe, S.dataU_A, ObjectProperty.prop_inf_iff, neg_mul]
   rw [hP]
-  exact PaperM2.nonempty_pLift_shift_iStar_obj S.R S.dataU S.tD S.tZ S.tD_glued_approxU S.G
+  exact WeakApproximability.nonempty_pLift_shift_iStar_obj S.R S.dataU S.tD S.tZ S.tD_glued_approxU
+    S.G
     S.G_mem_le_zero
     S.jShriek_approxU_G_mem_envelope_zero (fun hY f => S.hom_vanishing_approxU hY f)
     hY' hn₁' hn₂' f'
@@ -123,9 +124,9 @@ theorem liftableClass_closure (S : GluingSetup DZ D DU)
     (liftableClass S.R.iStar S.P (S.tD.le S.K)).IsTriangulatedClosed₂ ∧
     (∀ n : ℤ, -S.A - 1 ≤ n → n ≤ S.A →
       liftableClass S.R.iStar S.P (S.tD.le S.K) ((S.R.iStar.obj S.G)⟦n⟧)) ∧
-    envelope (S.R.iStar.obj S.G) (-S.A) S.A ≤
-      Coprod (shiftInterval (S.R.iStar.obj S.G) (-S.A) (S.A + 1)) ∧
-    Coprod (shiftInterval (S.R.iStar.obj S.G) (-S.A) (S.A + 1)) ≤
+    envelope.{v} (S.R.iStar.obj S.G) (-S.A) S.A ≤
+      Coprod.{v} (shiftInterval (S.R.iStar.obj S.G) (-S.A) (S.A + 1)) ∧
+    Coprod.{v} (shiftInterval (S.R.iStar.obj S.G) (-S.A) (S.A + 1)) ≤
       liftableClass S.R.iStar S.P (S.tD.le S.K) := by
   let : S.P.IsClosedUnderIsomorphisms := S.P_isClosedUnderIsomorphisms
   let : S.P.IsTriangulatedClosed₂ := S.P_extensions
@@ -155,7 +156,7 @@ Source statement: \Cref{prop:closure} replaces the induction on the number of co
 @[paper LP26 "4.9"]
 theorem nonempty_pLift_of_envelope (S : GluingSetup DZ D DU)
     [HasCoproducts.{v} DZ] [HasCoproducts.{v} D]
-    {E' : DZ} (hE' : envelope (S.R.iStar.obj S.G) (-S.A) S.A E')
+    {E' : DZ} (hE' : envelope.{v} (S.R.iStar.obj S.G) (-S.A) S.A E')
     {Y : D} (hY : S.tD.le S.K Y) (f' : E' ⟶ S.R.iStar.obj Y) :
     Nonempty (PLift S.R.iStar S.P f') := by
   obtain ⟨-, -, -, -, henvelope, hlifts⟩ := S.liftableClass_closure
@@ -179,13 +180,13 @@ theorem exists_firstApproximation (S : GluingSetup DZ D DU)
     {F : D} (hF : S.tD.le 0 F) :
     ∃ (E N : D) (q : E ⟶ F) (r : F ⟶ N) (s : N ⟶ E⟦(1 : ℤ)⟧),
       Triangle.mk q r s ∈ distTriang D ∧
-      envelope S.G (-S.B) S.B E ∧ S.tD.le S.K E ∧
+      envelope.{v} S.G (-S.B) S.B E ∧ S.tD.le S.K E ∧
       S.tZ.le (-1) (S.R.iStar.obj N) := by
   have hiF : S.dataZ.t.le 0 (S.R.iStar.obj F) := by
     rw [S.dataZ_t]
     exact le_iStar_obj_of_le S.R.iStar S.R.jStar S.tD S.tZ S.tU S.tD_glued 0 hF
   obtain ⟨E', Z, f', g', h', hT', hE', hZ⟩ := S.dataZ.exists_triangle _ hiF
-  have hE'' : envelope (S.R.iStar.obj S.G) (-S.A) S.A E' := by
+  have hE'' : envelope.{v} (S.R.iStar.obj S.G) (-S.A) S.A E' := by
     simpa only [S.dataZ_G, S.dataZ_A, G] using hE'
   have hZ' : S.tZ.le (-1) Z := by
     rw [← S.dataZ_t]
@@ -222,8 +223,10 @@ theorem exists_firstApproximation (S : GluingSetup DZ D DU)
 the cocone `E` of `ρ ∘ r : F ⟶ D''` lies in `⟨G⟩^[-B,B]` (Remark 3.2(2)), giving the approximating
 triangle `E ⟶ F ⟶ D'' ⟶ E⟦1⟧`.
 
-Source statement: (On $\mathcal{D}_U$) The octahedra are those in the last paragraph of the proof
-of \cite[Theorem 5.1]{Burke/Neeman/Pauwels:2023}.  The last paragraph: Complete to a
+Source statement (Remark 5.1): (On $\mathcal{D}_U$) The octahedra are those in the last paragraph
+of the proof of \cite[Theorem 5.1]{Burke/Neeman/Pauwels:2023}. [...]
+
+Source statement (proof of Theorem 1.1): Complete to a
 distinguished triangle $j_! V\xrightarrow{\psi} N \xrightarrow{\rho} D^{\prime\prime}\to j_!
 V[1]$. We claim that $D^{\prime\prime}\in \mathcal{D}^{\leq -1}$. [...] Complete to a
 distinguished triangle $E\to X\xrightarrow{\rho\circ r} D^{\prime\prime}\to E[1]$. [...] As
@@ -239,16 +242,16 @@ as `A` is a positive integer (`GluingSetup.A_pos`).  Then `j_!V ∈ ⟨G⟩^[a,b
 theorem exists_distTriang_of_stages (S : GluingSetup DZ D DU)
     [HasCoproducts.{v} D]
     {E₁ F N : D} (q : E₁ ⟶ F) (r : F ⟶ N) (s : N ⟶ E₁⟦(1 : ℤ)⟧)
-    (hT : Triangle.mk q r s ∈ distTriang D) (hE₁ : envelope S.G (-S.B) S.B E₁)
+    (hT : Triangle.mk q r s ∈ distTriang D) (hE₁ : envelope.{v} S.G (-S.B) S.B E₁)
     (hiN : S.tZ.le (-1) (S.R.iStar.obj N))
     {V R : DU} (c : V ⟶ S.R.jStar.obj N) (c' : S.R.jStar.obj N ⟶ R) (d : R ⟶ V⟦(1 : ℤ)⟧)
     (hVR : Triangle.mk c c' d ∈ distTriang DU) {a b : ℤ} (ha : -S.B ≤ a) (hb : b ≤ S.B)
-    (hV : envelope S.GU a b V) (hR : S.tU.le (-1) R) :
+    (hV : envelope.{v} S.GU a b V) (hR : S.tU.le (-1) R) :
     ∃ (D'' E : D) (ρ : N ⟶ D'') (δ : D'' ⟶ (S.R.jShriek.obj V)⟦(1 : ℤ)⟧) (f : E ⟶ F)
       (h : D'' ⟶ E⟦(1 : ℤ)⟧),
       Triangle.mk ((S.R.jShriekAdj.homEquiv V N).symm c) ρ δ ∈ distTriang D ∧
       Triangle.mk f (r ≫ ρ) h ∈ distTriang D ∧
-      envelope S.G (-S.B) S.B E ∧ S.tD.le (-1) D'' := by
+      envelope.{v} S.G (-S.B) S.B E ∧ S.tD.le (-1) D'' := by
   let p : S.R.jShriek.obj V ⟶ N := (S.R.jShriekAdj.homEquiv V N).symm c
   obtain ⟨C, k, l, hC⟩ := distinguished_cocone_triangle p
   -- Remark 3.2(1) for `ψ = ε_N ∘ j_!(c)`: a triangle `j_!R ⟶ D'' ⟶ i_*i^*N ⟶ j_!R⟦1⟧`
@@ -265,13 +268,13 @@ theorem exists_distTriang_of_stages (S : GluingSetup DZ D DU)
       S.R.iStarAdj S.R.iLowerCompJStarIso (-1) hiN⟩).le
   obtain ⟨E', f, h, hE'⟩ := distinguished_cocone_triangle₁ (r ≫ k)
   obtain ⟨u, v, huv⟩ := exists_distTriang_cocones_comp r k q s p l f h hT hC hE'
-  have hJX : envelope S.G (-S.B) S.B (S.R.jShriek.obj V) :=
+  have hJX : envelope.{v} S.G (-S.B) S.B (S.R.jShriek.obj V) :=
     envelope_mono S.G ha hb _
       (envelope_jShriek_obj S.R S.GU S.G S.jShriek_GU_mem_envelope_zero hV)
-  have hE'env : envelope S.G (-S.B) S.B E' := by
-    let : (envelope S.G (-S.B) S.B).IsTriangulatedClosed₂ :=
+  have hE'env : envelope.{v} S.G (-S.B) S.B E' := by
+    let : (envelope.{v} S.G (-S.B) S.B).IsTriangulatedClosed₂ :=
       envelope_isTriangulatedClosed₂ S.G (-S.B) S.B
-    exact (envelope S.G (-S.B) S.B).ext_of_isTriangulatedClosed₂
+    exact (envelope.{v} S.G (-S.B) S.B).ext_of_isTriangulatedClosed₂
       (Triangle.mk u v (p ≫ s)) huv hE₁ hJX
   exact ⟨C, E', k, l, f, h, hC, hE', hE'env, hCle⟩
 
@@ -299,9 +302,9 @@ The approximation triangle is obtained in two stages (Remark 5.1): Proposition 4
 approximation of `i^*F` (`exists_firstApproximation`); Lemma 3.4 approximates the
 `j^*`-component of its cone (`exists_distTriang_envelope_le_neg_one_of_le`); the octahedra of
 Remark 3.2 combine the two (`exists_distTriang_of_stages`). -/
-theorem exists_paperWeakApproximationData_of_setup (S : GluingSetup DZ D DU)
+theorem exists_weakApproximationData_of_setup (S : GluingSetup DZ D DU)
     [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] :
-    ∃ (W : PaperWeakApproximationData D), W.t = S.tD ∧ W.G = S.G ∧ W.A = S.B := by
+    ∃ (W : WeakApproximationData.{v} D), W.t = S.tD ∧ W.G = S.G ∧ W.A = S.B := by
   have hBpos : 0 < S.B := by dsimp [GluingSetup.B]; have := S.A_pos; omega
   have hGmem : S.tD.le S.B S.G := by
     apply S.tD.le_monotone (show 0 ≤ S.B by omega) S.G S.G_mem_le_zero
@@ -315,7 +318,7 @@ theorem exists_paperWeakApproximationData_of_setup (S : GluingSetup DZ D DU)
     A := S.B
     isWeakApproximationData.A_pos := hBpos
     isWeakApproximationData.G_compact := S.G_compact
-    isWeakApproximationData.G_paperGenerates := S.G_paperGenerates
+    isWeakApproximationData.G_isZeroDetecting := S.G_isZeroDetecting
     isWeakApproximationData.G_mem_le := hGmem
     isWeakApproximationData.hom_vanishing := hvan
     isWeakApproximationData.exists_triangle := ?_ }, rfl, rfl, rfl⟩
@@ -342,14 +345,14 @@ theorem exists_paperWeakApproximationData_of_setup (S : GluingSetup DZ D DU)
 
 /-- The categorical consequence of Theorem 1.1: Setup 4.4 implies that `D`
 is weakly approximable (Definition 2.1, `def:weak_approx`). -/
-theorem satisfiesPaperWA_of_setup (S : GluingSetup DZ D DU)
+theorem isWeaklyApproximable_of_setup (S : GluingSetup DZ D DU)
     [HasCoproducts.{v} DZ] [HasCoproducts.{v} D] :
-    SatisfiesPaperWA D := by
-  obtain ⟨W, _⟩ := exists_paperWeakApproximationData_of_setup S
+    IsWeaklyApproximable.{v} D := by
+  obtain ⟨W, _⟩ := exists_weakApproximationData_of_setup S
   exact ⟨W⟩
 
 end Theorem11
-end RelativeWeakApprox.PaperM2
+end FourierMukai.WeakApproximability
 
-#print axioms RelativeWeakApprox.PaperM2.exists_paperWeakApproximationData_of_setup
-#print axioms RelativeWeakApprox.PaperM2.satisfiesPaperWA_of_setup
+#print axioms FourierMukai.WeakApproximability.exists_weakApproximationData_of_setup
+#print axioms FourierMukai.WeakApproximability.isWeaklyApproximable_of_setup

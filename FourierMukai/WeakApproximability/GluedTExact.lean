@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.Aisle
 import Mathlib.CategoryTheory.Adjunction.FullyFaithful
@@ -29,17 +30,22 @@ The definitions of this subject that the statements of [LP26] use are in
 
 ## Main results
 
-* `RelativeWeakApprox.le_eq_gluedLe`: Lemma 4.2, shifted description of the glued aisle: If `tD` is
-  the glued `t`-structure, in the sense that its degree-zero aisle is the one from Setup 4.1.
-* `RelativeWeakApprox.le_iStar_obj_of_le`: Lemma 4.2, first containment: `i^* D^{≤n} ⊆ D_Z^{≤n}`.
-* `RelativeWeakApprox.le_jStar_obj_of_le`: Lemma 4.2, second containment: `j^* D^{≤n} ⊆ D_U^{≤n}`.
-* `RelativeWeakApprox.le_iLower_obj_of_le`: Lemma 4.2, third containment: `i_* D_Z^{≤n} ⊆ D^{≤n}`.
-* `RelativeWeakApprox.le_jShriek_obj_of_le`: Lemma 4.2, fourth containment: `j_! D_U^{≤n} ⊆ D^{≤n}`.
+* `FourierMukai.WeakApproximability.le_eq_gluedLe`: Lemma 4.2, shifted description of the glued
+  aisle: If `tD` is the glued `t`-structure, in the sense that its degree-zero aisle is the one from
+  Setup 4.1.
+* `FourierMukai.WeakApproximability.le_iStar_obj_of_le`: Lemma 4.2, first containment:
+  `i^* D^{≤n} ⊆ D_Z^{≤n}`.
+* `FourierMukai.WeakApproximability.le_jStar_obj_of_le`: Lemma 4.2, second containment:
+  `j^* D^{≤n} ⊆ D_U^{≤n}`.
+* `FourierMukai.WeakApproximability.le_iLower_obj_of_le`: Lemma 4.2, third containment:
+  `i_* D_Z^{≤n} ⊆ D^{≤n}`.
+* `FourierMukai.WeakApproximability.le_jShriek_obj_of_le`: Lemma 4.2, fourth containment:
+  `j_! D_U^{≤n} ⊆ D^{≤n}`.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -218,4 +224,4 @@ theorem le_jShriek_obj_of_le (iStar : D ⥤ DZ) (jShriek : DU ⥤ D) (jStar : D 
   exact ⟨(tZ.isLE_of_isZero (IsZero.of_iso (Functor.zero_obj X) (hvanish.app X)) 0).le,
     (tU.le 0).prop_of_iso (asIso (adj.unit.app X)) hX⟩
 
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

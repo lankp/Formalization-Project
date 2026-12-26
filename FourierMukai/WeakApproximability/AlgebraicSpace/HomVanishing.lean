@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.AlgebraicSpace.ElementaryDistinguishedSquare
 import FourierMukai.AlgebraicSpace.Supported.CompactGeneration
@@ -42,24 +43,24 @@ morphism from `G ∈ D^{≤ m}`, by `τ^{≤ -N₀} L ∈ D_qc(X) ∩ D^{≤ -N�
   (direct sums indexed by `Type u`, Stacks 07LS), as in
   `FourierMukai/AlgebraicSpace/Supported/CompactGeneration.lean`.
 * The first form (`exists_hom_obj_shift_eq_zero_of_isCompactObject`) takes the morphisms `G ⟶ G[n]`
-  in `D(𝒪_X)`; since `D_qc(X)` is a full triangulated subcategory, these are the morphisms of the
-  paper, and `exists_hom_shift_eq_zero_of_isCompactObject` states it with the morphisms and the
+  in `D(𝒪_X)`; since `D_qc(X)` is a full triangulated subcategory, these are the morphisms of
+  [LP26], and `exists_hom_shift_eq_zero_of_isCompactObject` states it with the morphisms and the
   shift of `D_qc(X)`.
 * `X` quasi-separated is `IsAbsolutelyQuasiSeparated B S hS hZ X.1`, as in
   `FourierMukai/AlgebraicSpace/Supported/CompactGeneration.lean`.
 
-## Assumptions
+## Implementation notes
 
-The tagged AxiomMath inputs `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
+The proofs use AxiomMath's `AlgebraicGeometry.Space.isCompactObject_iff_isPerfect`,
 `AlgebraicGeometry.Space.exists_isLE_of_isPerfect`,
-`AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`; nothing else.
+`AlgebraicGeometry.Space.exists_hom_eq_zero_of_isCompactObject`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.LP26
+namespace FourierMukai.WeakApproximability
 
 universe u
 
@@ -73,7 +74,6 @@ attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheaf
 
 attribute [local instance] pointTopology
 
-open Supported
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -130,7 +130,11 @@ theorem exists_window_hom_eq_zero
 quasi-compact quasi-separated algebraic space and `G` a compact object of `D_qc(X)`, there is an
 integer `N` such that every morphism `G ⟶ G[n]` with `n > N` is zero.  Proof: `G` is
 perfect (Stacks 09M8) with bounded cohomology, `G ∈ D^{≤ m}`; Stacks 09MB (1) gives `a ≤ b`
-(`exists_window_hom_eq_zero`); `N := m - a`. -/
+(`exists_window_hom_eq_zero`); `N := m - a`.
+
+Source statement: Let $X$ be a quasi-compact and quasi-separated algebraic space. If $G$ is a
+compact object of $D_{\operatorname{qc}}(X)$, then there exists an integer $N$ such that
+$\operatorname{Hom}(G,G[n])=0$ for every $n>N$. -/
 @[paper LP26 "lem:compact_ext_vanishing"]
 theorem exists_hom_obj_shift_eq_zero_of_isCompactObject
     (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -157,13 +161,11 @@ theorem eq_zero_of_ambient {C D : Type*} [Category C] [Category D] [Preadditive 
 
 /-- **Lemma 5.5** (`lem:compact_ext_vanishing`), with the morphisms and the shift of `D_qc(X)`:
 for `X` a quasi-compact quasi-separated algebraic space and `G` a compact object of `D_qc(X)`,
-`Hom_{D_qc(X)}(G, G[n]) = 0` for all `n > N`.  The triangulated structure of `D_qc(X)` is the
-`Prop` instance of Stacks 06UQ (`Supported.isTriangulated_qcohDerived`). -/
+`Hom_{D_qc(X)}(G, G[n]) = 0` for all `n > N`. -/
 @[paper LP26 "lem:compact_ext_vanishing" "morphisms in D_qc(X)"]
 theorem exists_hom_shift_eq_zero_of_isCompactObject
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) [(QcohDerived B S hS X).IsTriangulated]
-    (hqc : IsQuasiCompactSpace B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
     (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hG : IsCompactObject.{u} G) :
     ∃ N : ℤ, ∀ n : ℤ, N < n → ∀ f : G ⟶ G⟦n⟧, f = 0 := by
@@ -171,4 +173,4 @@ theorem exists_hom_shift_eq_zero_of_isCompactObject
     hG
   exact ⟨N, fun n hn f => eq_zero_of_ambient (QcohDerived B S hS X).ι G n (hN n hn) f⟩
 
-end RelativeFM.Spaces.LP26
+end FourierMukai.WeakApproximability

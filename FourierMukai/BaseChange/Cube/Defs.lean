@@ -1,0 +1,84 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.IntegralTransform.Defs
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedPullbackCompAssoc
+
+/-!
+# The base change morphisms of integral transforms
+
+The morphisms $\alpha^K$ and $\beta^K$ of [GL26, Lemmas 6.11 and 10.1] at an object, written as the
+composites of their proofs with AxiomMath's base change map, projection formula map and
+composition isomorphisms.  This file holds definitions only; it belongs to the vocabulary of the
+results of [GL26] stated in `Preprints/`.  The comparison with the 2-cells `FMCube.alpha` and
+`FMCube.beta` is in `FourierMukai/BaseChange/CubeComponents.lean`.
+
+## Main definitions
+
+* `FourierMukai.BaseChange.transformPullMap`: the morphism $\alpha^K_E$.
+* `FourierMukai.BaseChange.transformPushMap`: the morphism $\beta^K_E$.
+
+## References
+
+* [GL26] E. Guisado Villalgordo, P. Lank, *Relative Fourier–Mukai theory for algebraic spaces*.
+-/
+
+noncomputable section
+
+open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
+
+namespace FourierMukai.BaseChange
+
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+  {W W' Y₁ Y₁' Y₂ Y₂' : AlgebraicSpaces B S hS} {p₁ : W ⟶ Y₁} {p₂ : W ⟶ Y₂} {q₁ : W' ⟶ Y₁'}
+  {q₂ : W' ⟶ Y₂'} {t' : W' ⟶ W} {t₁ : Y₁' ⟶ Y₁} {t₂ : Y₂' ⟶ Y₂}
+  (h₁ : t' ≫ p₁ = q₁ ≫ t₁) (h₂ : t' ≫ p₂ = q₂ ≫ t₂)
+
+/-- **The morphism $\alpha^K_E$** of [GL26, Lemma 6.11], for a kernel `K` on `W`, commutative
+squares `t' ≫ p₁ = q₁ ≫ t₁`, `t' ≫ p₂ = q₂ ≫ t₂` and `E` in $D(\mathcal{O}_{Y_1})$: the composite
+$$\mathbf{L}t_2^*\mathbf{R}(p_2)_*(\mathbf{L}p_1^*E \otimes^{\mathbf{L}} K) \to
+\mathbf{R}(q_2)_*\mathbf{L}(t')^*(\mathbf{L}p_1^*E \otimes^{\mathbf{L}} K) \to
+\mathbf{R}(q_2)_*(\mathbf{L}(t')^*\mathbf{L}p_1^*E \otimes^{\mathbf{L}} \mathbf{L}(t')^*K) \to
+\mathbf{R}(q_2)_*(\mathbf{L}q_1^*\mathbf{L}t_1^*E \otimes^{\mathbf{L}} \mathbf{L}(t')^*K)$$
+of the base change map (Stacks 07A7), the monoidality of $\mathbf{L}(t')^*$ (Stacks 07A4) and the
+composition isomorphisms of derived pullbacks (Stacks 0D6D). -/
+def transformPullMap (K : D B S hS W) (E : D B S hS Y₁) :
+    (pull t₂).obj ((spanTransform p₁ p₂ K).obj E) ⟶
+      (spanTransform q₁ q₂ ((pull t').obj K)).obj ((pull t₁).obj E) :=
+  smallEtaleDerivedModuleBaseChangeMap B S hS p₂ t₂ q₂ t' h₂ (tensorObj ((pull p₁).obj E) K) ≫
+    (push q₂).map ((smallEtaleDerivedPullbackTensorIso t').hom.app ((pull p₁).obj E, K) ≫
+      ((tensor W').map ((smallEtaleDerivedModulePullbackSquareIso B S hS p₁ t₁ q₁ t' h₁).hom.app E ≫
+        (smallEtaleDerivedModulePullbackCompIso B S hS q₁ t₁).inv.app E)).app ((pull t').obj K))
+
+/-- **The morphism $\beta^K_E$** of [GL26, Lemma 10.1], for a kernel `K` on `W`, commutative
+squares `t' ≫ p₁ = q₁ ≫ t₁`, `t' ≫ p₂ = q₂ ≫ t₂` and `E` in $D(\mathcal{O}_{Y_1'})$: the composite
+$$\mathbf{R}(p_2)_*(\mathbf{L}p_1^*\mathbf{R}(t_1)_*E \otimes^{\mathbf{L}} K) \to
+\mathbf{R}(p_2)_*(\mathbf{R}t'_*\mathbf{L}q_1^*E \otimes^{\mathbf{L}} K) \to
+\mathbf{R}(p_2)_*\mathbf{R}t'_*(\mathbf{L}q_1^*E \otimes^{\mathbf{L}} \mathbf{L}(t')^*K) \to
+\mathbf{R}(t_2)_*\mathbf{R}(q_2)_*(\mathbf{L}q_1^*E \otimes^{\mathbf{L}} \mathbf{L}(t')^*K)$$
+of the base change map (Stacks 07A7), the projection formula map (Stacks 08IN) and the composition
+isomorphisms of derived pushforwards (the right adjoints of those of Stacks 0D6D). -/
+def transformPushMap (K : D B S hS W) (E : D B S hS Y₁') :
+    (spanTransform p₁ p₂ K).obj ((push t₁).obj E) ⟶
+      (push t₂).obj ((spanTransform q₁ q₂ ((pull t').obj K)).obj E) :=
+  (push p₂).map
+      (((tensor W).map (smallEtaleDerivedModuleBaseChangeMap B S hS t₁ p₁ t' q₁ h₁.symm E)).app K ≫
+        smallEtaleProjectionFormulaMap B S hS t' ((pull q₁).obj E) K) ≫
+    (smallEtaleDerivedPushforwardCompIsoToposHom B S hS t' p₂ ≪≫
+      eqToIso (congrArg (fun f ↦ push f) h₂) ≪≫
+        (smallEtaleDerivedPushforwardCompIsoToposHom B S hS q₂ t₂).symm).hom.app
+      (tensorObj ((pull q₁).obj E) ((pull t').obj K))
+
+end FourierMukai.BaseChange

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.BoundedCoherent.BaseChangePseudoCoherent
 import FourierMukai.BaseChange.BoundedCoherent.NoetherianBaseChange
@@ -43,17 +44,15 @@ perfect over `Y₁ ×_S T`" is `IsRelPerfOverFst (pullback.snd f₁ t) (pullback
 `FourierMukai/Statements.lean`.  "Faithfully flat" is "flat and surjective on points".  No
 other difference.
 
-## Hypotheses
+## Implementation notes
 
-Those of `isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae`,
-`isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae`
-(`FourierMukai/BaseChange/BoundedCoherent/BaseChangePseudoCoherent.lean`): tagged AxiomMath
-inputs.  GL26 Proposition 6.2 (`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) is
-used by name.
+The proof uses Theorem 6.16 (`isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae`,
+`isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae`) and Proposition 6.2
+(`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`).
 
 ## Non-vacuity
 
-`FourierMukai/BaseChange/BoundedCoherent/NonVacuity.lean` (the hypotheses are those of Theorem
+`FourierMukaiExamples/BaseChange/BoundedCoherent.lean` (the hypotheses are those of Theorem
 6.16).
 -/
 
@@ -61,10 +60,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Dbcoh
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.RelPerfect
-open RelativeFM.Spaces.Perfectness RelativeFM.Spaces.Properness
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform FourierMukai.RelativelyPerfect
 
 universe u
 
@@ -94,21 +92,22 @@ theorem isRelPerfOverFst_baseChangeKernel_tfae (hS' : IsNoetherianSpace hZ S') (
     List.TFAE
       [IsRelPerfOverFst f₁ f₂ K,
         ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
-          IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K),
+          IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
+            (IntegralTransform.baseChangeKernel f₁ f₂ t K),
         ∀ p : Pts S', IsClosedPt p → ∃ x : Representative S', x.Represents p ∧
           IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-            (baseChangeKernel f₁ f₂ x.hom K),
+            (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K),
         ∃ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T ∧ IsFlatHom t ∧
           IsSurjective B S hS t.hom ∧
           IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
-            (baseChangeKernel f₁ f₂ t K)] := by
+            (IntegralTransform.baseChangeKernel f₁ f₂ t K)] := by
   have h := isRelPerfOverFst_baseChangeKernel_quasiAffine_tfae hZ
     f₁ f₂
     hS' hf₁ hf₂ hfl₂ hK
   tfae_have 1 → 2 := fun h₁ _ t hT =>
     isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ
       f₁ f₂ t hS' hT hf₁ hf₂ hfl₂ h₁
-  tfae_have 2 → 3 := fun h₂ p _ => (exists_represents p).imp fun x hx =>
+  tfae_have 2 → 3 := fun h₂ p _ => (Representative.exists_represents p).imp fun x hx =>
     ⟨hx, h₂ _ x.hom (isNoetherianSpace_space hZ x)⟩
   tfae_have 3 → 1 := (h.out 5 1).1
   tfae_have 1 ↔ 4 := h.out 1 6
@@ -126,21 +125,22 @@ theorem isRelPerfOverSnd_baseChangeKernel_tfae (hS' : IsNoetherianSpace hZ S') (
     List.TFAE
       [IsRelPerfOverSnd f₁ f₂ K,
         ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
-          IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K),
+          IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
+            (IntegralTransform.baseChangeKernel f₁ f₂ t K),
         ∀ p : Pts S', IsClosedPt p → ∃ x : Representative S', x.Represents p ∧
           IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-            (baseChangeKernel f₁ f₂ x.hom K),
+            (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K),
         ∃ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T ∧ IsFlatHom t ∧
           IsSurjective B S hS t.hom ∧
           IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
-            (baseChangeKernel f₁ f₂ t K)] := by
+            (IntegralTransform.baseChangeKernel f₁ f₂ t K)] := by
   have h := isRelPerfOverSnd_baseChangeKernel_quasiAffine_tfae hZ
     f₁ f₂
     hS' hf₁ hfl₁ hf₂ hK
   tfae_have 1 → 2 := fun h₁ _ t hT =>
     isRelPerfOverSnd_baseChangeKernel_of_isNoetherianSpace hZ
       f₁ f₂ t hS' hT hf₁ hfl₁ hf₂ h₁
-  tfae_have 2 → 3 := fun h₂ p _ => (exists_represents p).imp fun x hx =>
+  tfae_have 2 → 3 := fun h₂ p _ => (Representative.exists_represents p).imp fun x hx =>
     ⟨hx, h₂ _ x.hom (isNoetherianSpace_space hZ x)⟩
   tfae_have 3 → 1 := (h.out 5 1).1
   tfae_have 1 ↔ 4 := h.out 1 6
@@ -177,25 +177,27 @@ theorem isRelPerfOver_baseChangeKernel_tfae (hS' : IsNoetherianSpace hZ S') (hf�
     List.TFAE
       [IsRelPerfOverFst f₁ f₂ K,
         ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
-          IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K),
+          IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
+            (IntegralTransform.baseChangeKernel f₁ f₂ t K),
         ∀ p : Pts S', IsClosedPt p → ∃ x : Representative S', x.Represents p ∧
           IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-            (baseChangeKernel f₁ f₂ x.hom K),
+            (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K),
         ∃ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T ∧ IsFlatHom t ∧
           IsSurjective B S hS t.hom ∧
           IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
-            (baseChangeKernel f₁ f₂ t K)] ∧
+            (IntegralTransform.baseChangeKernel f₁ f₂ t K)] ∧
     List.TFAE
       [IsRelPerfOverSnd f₁ f₂ K,
         ∀ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T →
-          IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K),
+          IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
+            (IntegralTransform.baseChangeKernel f₁ f₂ t K),
         ∀ p : Pts S', IsClosedPt p → ∃ x : Representative S', x.Represents p ∧
           IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-            (baseChangeKernel f₁ f₂ x.hom K),
+            (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K),
         ∃ (T : AlgebraicSpaces B S hS) (t : T ⟶ S'), IsNoetherianSpace hZ T ∧ IsFlatHom t ∧
           IsSurjective B S hS t.hom ∧
           IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
-            (baseChangeKernel f₁ f₂ t K)] :=
+            (IntegralTransform.baseChangeKernel f₁ f₂ t K)] :=
   ⟨isRelPerfOverFst_baseChangeKernel_tfae hZ
       f₁ f₂
       hS' hf₁ hf₂ hfl₂ hK,
@@ -203,4 +205,4 @@ theorem isRelPerfOver_baseChangeKernel_tfae (hS' : IsNoetherianSpace hZ S') (hf�
       f₁ f₂
       hS' hf₁ hfl₁ hf₂ hK⟩
 
-end RelativeFM.Spaces.Dbcoh
+end FourierMukai.BaseChange

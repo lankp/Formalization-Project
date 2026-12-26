@@ -16,17 +16,17 @@ objects of `P` lies in the closure formed in `P`.
 
 ## Main results
 
-* `RelativeWeakApprox.coprod_le_of_coreflective`: the closure in `C` of a class of objects of `P`
-  is contained in `P`.
-* `RelativeWeakApprox.coprod_inverseImage_ι`: an object of `P` that lies in the closure in `C` of a
-  class `Q` of objects of `P` lies in the closure in `P` of `Q`.
-* `RelativeWeakApprox.inverseImage_ι_shiftInterval`: the shifts of an object of `P` are the same in
-  `P` and in `C`.
-* `RelativeWeakApprox.homZeroLeft_shift_obj`: vanishing of maps from the shifts of an object of `P`
-  passes from `P` to `C`.
+* `FourierMukai.WeakApproximability.coprod_le_of_coreflective`: the closure in `C` of a class of
+  objects of `P` is contained in `P`.
+* `FourierMukai.WeakApproximability.coprod_inverseImage_ι`: an object of `P` that lies in the
+  closure in `C` of a class `Q` of objects of `P` lies in the closure in `P` of `Q`.
+* `FourierMukai.WeakApproximability.inverseImage_ι_shiftInterval`: the shifts of an object of `P`
+  are the same in `P` and in `C`.
+* `FourierMukai.WeakApproximability.homZeroLeft_shift_obj`: vanishing of maps from the shifts of an
+  object of `P` passes from `P` to `C`.
 -/
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory Limits Pretriangulated Triangulated
 
@@ -38,18 +38,18 @@ variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ] [Pread
 
 /-- The closure under coproducts and extensions, formed in `C`, of a class of objects of a
 coreflective triangulated subcategory `P` is contained in `P`. -/
-theorem coprod_le_of_coreflective {Q : ObjectProperty C} (hQ : Q ≤ P) : Coprod Q ≤ P := by
+theorem coprod_le_of_coreflective {Q : ObjectProperty C} (hQ : Q ≤ P) : Coprod.{v} Q ≤ P := by
   have (J : Type v) : P.IsClosedUnderColimitsOfShape (Discrete J) :=
-    RelativeFM.isClosedUnderColimitsOfShape_coreflective P (Discrete J)
+    FourierMukai.CategoricalPreliminaries.isClosedUnderColimitsOfShape_coreflective P (Discrete J)
   exact Coprod.le hQ
 
 /-- An object of a coreflective triangulated subcategory `P` of `C` that lies in the closure, formed
 in `C`, of a class `Q` of objects of `P` lies in the closure of `Q` formed in `P`. -/
 theorem coprod_inverseImage_ι {Q : ObjectProperty C} (hQ : Q ≤ P) {X : P.FullSubcategory}
-    (hX : Coprod Q X.obj) : Coprod (Q.inverseImage P.ι) X := by
+    (hX : Coprod.{v} Q X.obj) : Coprod.{v} (Q.inverseImage P.ι) X := by
   have hP := coprod_le_of_coreflective P hQ
-  suffices ∀ {Y : C} (hY : Coprod Q Y),
-      Coprod (Q.inverseImage P.ι) (⟨Y, hP Y hY⟩ : P.FullSubcategory) from this hX
+  suffices ∀ {Y : C} (hY : Coprod.{v} Q Y),
+      Coprod.{v} (Q.inverseImage P.ι) (⟨Y, hP Y hY⟩ : P.FullSubcategory) from this hX
   intro Y hY
   induction hY with
   | of_mem Y hY => exact .of_mem _ hY
@@ -100,4 +100,4 @@ theorem homZeroLeft_shift_obj {G F : P.FullSubcategory} {n : ℤ} (h : homZeroLe
   refine (homZeroLeft F.obj).prop_of_iso ((P.ι.commShiftIso n).app G) fun g ↦ ?_
   exact (P.ι.map_preimage g).symm.trans ((congrArg P.ι.map (h _)).trans (P.ι.map_zero _ _))
 
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

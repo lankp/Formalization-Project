@@ -3,6 +3,9 @@
   "solution_module": "FourierMukaiTest.Comparator.Spaces.LP26",
   "theorem_names": [
     "LP26.thm_glueing_weak_approx",
+    "LP26.lem_normalize1",
+    "LP26.lem_normalize4",
+    "LP26.setup_standing",
     "LP26.remark_5_1_only_if"
   ],
   "permitted_axioms": [

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import Mathlib.CategoryTheory.Triangulated.Subcategory
 import Mathlib.CategoryTheory.Shift.Adjunction
@@ -8,9 +9,9 @@ import Mathlib.CategoryTheory.Shift.Adjunction
 /-!
 # Restriction to full subcategories stable under the shift, and commutation with shifts
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26),
-Lemma 2.13 (`lem:spacey_Lipman_Hashimoto`), the `Δ` part on `D_qc`: the categorical step from
-`D(𝒪)` to the full subcategories `D_qc`.  Mathlib only; nothing is assumed.
+Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), Lemma 2.13
+(`lem:spacey_Lipman_Hashimoto`), the `Δ` part on `D_qc`: the categorical step from `D(𝒪)` to the
+full subcategories `D_qc`.
 
 For full subcategories `P.FullSubcategory` given by object properties stable under the shift
 (`ObjectProperty.IsStableUnderShift`), Mathlib gives the shift on `P.FullSubcategory`, the
@@ -34,7 +35,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Functor CategoryTheory.Category
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
 
 variable {A₁ A₂ A₃ : Type*} [Category A₁] [Category A₂] [Category A₃]
   {M : Type*} [AddMonoid M] [HasShift A₁ M] [HasShift A₂ M] [HasShift A₃ M]
@@ -126,4 +127,4 @@ theorem commShift_res_unit (τ : 𝟭 A₁ ⟶ G ⋙ F) [NatTrans.CommShift τ M
 
 end Unit
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

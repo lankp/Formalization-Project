@@ -16,7 +16,7 @@ approximation bound grows by the interposition bound.
 
 ## Main definitions
 
-* `RelativeWeakApprox.PaperM2.PaperWeakApproximationData.rebaseTStructure`: the rebased data.
+* `FourierMukai.WeakApproximability.WeakApproximationData.rebaseTStructure`: the rebased data.
 
 ## References
 
@@ -26,14 +26,13 @@ approximation bound grows by the interposition bound.
 
 @[expose] public section
 
-namespace RelativeWeakApprox.PaperM2.PaperWeakApproximationData
+namespace FourierMukai.WeakApproximability.WeakApproximationData
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
-open RelativeFM
-open RelativeFM.Spaces.AppendixA
+open FourierMukai.PreferredEquivalence
 
 universe v u
 
@@ -48,8 +47,8 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 boundedly equivalent `t'`.  The generator is unchanged and the approximation
 bound increases by the interposition bound. -/
 def rebaseTStructure
-    (W : PaperWeakApproximationData C) (t' : TStructure C)
-    (h : TStructureEquivalent W.t t') : PaperWeakApproximationData C := by
+    (W : WeakApproximationData.{v} C) (t' : TStructure C)
+    (h : TStructureEquivalent W.t t') : WeakApproximationData.{v} C := by
   let N := h.choose
   have hN : 0 < N := h.choose_spec.1
   have h₁ : W.t.le (-N) ≤ t'.le 0 := h.choose_spec.2.1
@@ -60,7 +59,7 @@ def rebaseTStructure
       A := W.A + N
       isWeakApproximationData.A_pos := add_pos W.A_pos hN
       isWeakApproximationData.G_compact := W.G_compact
-      isWeakApproximationData.G_paperGenerates := W.G_paperGenerates
+      isWeakApproximationData.G_isZeroDetecting := W.G_isZeroDetecting
       isWeakApproximationData.G_mem_le := by
         have hle := shift_aisle_inclusion h₁ (-(W.A + N))
         rw [show -N - -(W.A + N) = W.A by ring,
@@ -78,7 +77,7 @@ def rebaseTStructure
         have hF0 : W.t.le 0 (F⟦N⟧) :=
           W.t.le_shift N N 0 (by ring) F hFN
         obtain ⟨E, D, a, f, b, hT, hE, _hEa, hD⟩ :=
-          PaperM2.exists_distTriang_envelope_le_of_le_zero W hF0 (m := 2 * N + 1) (by omega)
+          exists_distTriang_envelope_le_of_le_zero W hF0 (m := 2 * N + 1) (by omega)
         let p : E⟦-N⟧ ⟶ (F⟦N⟧)⟦-N⟧ := (-N).negOnePow • a⟦-N⟧'
         let q : (F⟦N⟧)⟦-N⟧ ⟶ D⟦-N⟧ := (-N).negOnePow • f⟦-N⟧'
         let r : D⟦-N⟧ ⟶ (E⟦-N⟧)⟦(1 : ℤ)⟧ :=
@@ -101,7 +100,7 @@ def rebaseTStructure
             (by
               change r ≫ (shiftFunctor C (1 : ℤ)).map (𝟙 _) = 𝟙 _ ≫ r
               simp)
-        have hEshift : envelope W.G (-W.A - N) (W.A + N) (E⟦-N⟧) := by
+        have hEshift : envelope.{v} W.G (-W.A - N) (W.A + N) (E⟦-N⟧) := by
           have hh := map_shift_envelope W.G (1 - (2 * N + 1) - W.A) W.A (-N) hE
           simpa only [show 1 - (2 * N + 1) - W.A - -N = -W.A - N by ring,
             show W.A - -N = W.A + N by ring] using hh
@@ -117,4 +116,4 @@ end TStructureChange
 
 end
 
-end RelativeWeakApprox.PaperM2.PaperWeakApproximationData
+end FourierMukai.WeakApproximability.WeakApproximationData

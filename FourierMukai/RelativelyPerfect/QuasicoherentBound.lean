@@ -22,10 +22,11 @@ outside which the cohomology sheaves of `E ⊗^L Lf^*M` vanish, for every quasi-
 
 ## Main results
 
-* `RelativeFM.Spaces.isRelativelyPerfect_iff_exists_bounds`: Remark 4.2 (3).
-* `RelativeFM.Spaces.Dbqc_isTriangulated`: `D^b_qc(X)` is a triangulated subcategory of `D(X)`.
-* `RelativeFM.Spaces.dbqc_singleFunctor_obj`: a quasi-coherent module placed in one degree lies in
-  `D^b_qc(X)`.
+* `FourierMukai.RelativelyPerfect.isRelativelyPerfect_iff_exists_bounds`: Remark 4.2 (3).
+* `FourierMukai.RelativelyPerfect.Dbqc_isTriangulated`: `D^b_qc(X)` is a triangulated subcategory of
+  `D(X)`.
+* `FourierMukai.RelativelyPerfect.dbqc_singleFunctor_obj`: a quasi-coherent module placed in one
+  degree lies in `D^b_qc(X)`.
 
 ## Implementation notes
 
@@ -55,7 +56,9 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.RelativelyPerfect
+
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -116,4 +119,4 @@ theorem isRelativelyPerfect_iff_exists_bounds (f : Y ⟶ X) {E : D B S hS Y} (hE
       (derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS f _
         (dbqc_singleFunctor_obj hM 0).2))
 
-end RelativeFM.Spaces
+end FourierMukai.RelativelyPerfect

@@ -1,11 +1,13 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.Duality.Basic
+import FourierMukai.AlgebraicSpace.Functors
 import FourierMukai.AlgebraicSpace.InternalHom.TensorHom
-import FourierMukai.BaseChange.ComparisonMaps
-import FourierMukai.BaseChange.BaseChangeIsomorphisms
+import FourierMukai.BaseChange.ProjectionFormula
+import FourierMukai.Duality.Basic
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
 
 /-!
 # GL26 Lemma 5.9 (`lem:neeman23lem5_3`): `Rf_* 𝐑𝓗om(E, f^× P) ≅ 𝐑𝓗om(Rf_* E, P)`
@@ -49,9 +51,9 @@ The isomorphism is therefore natural in `P` (an isomorphism of functors `D_qc(X)
   used only to construct the coherator of `X`, which is here an argument.
 * The isomorphism is natural in `P`.
 
-## Assumptions
+## Implementation notes
 
-AxiomMath theorems only, as tagged inputs already in the tree:
+The proofs use AxiomMath's
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
@@ -63,9 +65,11 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces.QuasiPerfect
+namespace FourierMukai.RelativelyQuasiPerfect
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality RelativeFM.Spaces.BaseChange
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.BaseChange FourierMukai.Duality
 
 universe u
 
@@ -94,30 +98,12 @@ section Projection
 
 variable {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 
-/-- The projection map `Rf_*E ⊗^L K ⟶ Rf_*(E ⊗^L Lf^*K)` (AxiomMath's
-`smallEtaleProjectionFormulaMap`, `BaseChange.projectionFormulaMap`) is natural in `K`. -/
-theorem projectionFormulaMap_naturality (E : D B S hS Y) {K K' : D B S hS X} (k : K ⟶ K') :
-    ((tensor X).obj ((push f).obj E)).map k ≫ projectionFormulaMap f E K' =
-      projectionFormulaMap f E K ≫ (push f).map (((tensor Y).obj E).map ((pull f).map k)) := by
-  unfold projectionFormulaMap
-  rw [← Adjunction.homEquiv_naturality_left, ← Adjunction.homEquiv_naturality_right]
-  congr 1
-  have h := (smallEtaleDerivedPullbackTensorIso f).hom.naturality
-    ((𝟙 ((push f).obj E), k) : ((push f).obj E, K) ⟶ ((push f).obj E, K'))
-  simp only [Functor.comp_map, Functor.uncurry_obj_map, Functor.prod_map,
-    CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp, Category.comp_id] at h ⊢
-  rw [reassoc_of% h]
-  simp only [CategoryTheory.Functor.map_id, NatTrans.id_app, Functor.prod_obj, Category.assoc]
-  refine congrArg
-    (fun φ => (smallEtaleDerivedPullbackTensorIso f).hom.app ((push f).obj E, K) ≫ φ) ?_
-  exact (Category.id_comp _).trans
-    (((tensor Y).map ((pullPushAdj f).counit.app E)).naturality ((pull f).map k))
-
 /-- **The projection formula, natural in `A`**: `A ⊗^L Rf_*E ⟶ Rf_*(Lf^*A ⊗^L E)`, the symmetry
 of `⊗^L` followed by the projection map and by `Rf_*` of the symmetry. -/
 def projNatTrans (E : D B S hS Y) :
     (tensor X).flip.obj ((push f).obj E) ⟶ pull f ⋙ (tensor Y).flip.obj E ⋙ push f where
-  app A := ((tensorBraiding X).hom.app A).app ((push f).obj E) ≫ projectionFormulaMap f E A ≫
+  app A := ((tensorBraiding X).hom.app A).app ((push f).obj E) ≫
+    smallEtaleProjectionFormulaMap B S hS f E A ≫
     (push f).map (((tensorBraiding Y).hom.app E).app ((pull f).obj A))
   naturality {A A'} a := by
     have h₁ := congrArg (fun φ => φ.app ((push f).obj E)) ((tensorBraiding X).hom.naturality a)
@@ -125,15 +111,16 @@ def projNatTrans (E : D B S hS Y) :
     simp only [NatTrans.comp_app, Functor.flip_map_app, Functor.flip_obj_map] at h₁ h₂
     simp only [Functor.flip_obj_obj, Functor.comp_obj, Functor.flip_obj_map, Functor.comp_map,
       Category.assoc]
-    rw [reassoc_of% h₁, reassoc_of% (projectionFormulaMap_naturality f E a), ← Functor.map_comp,
-      ← Functor.map_comp, h₂]
+    rw [reassoc_of% h₁,
+      reassoc_of% (BaseChange.smallEtaleProjectionFormulaMap_naturality_right f E a),
+      ← Functor.map_comp, ← Functor.map_comp, h₂]
 
 /-- The components of `projNatTrans` at objects of `D_qc(X)` are invertible, for `E ∈ D_qc(Y)`
 (Stacks 08IN, `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`). -/
 theorem isIso_projNatTrans_app (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom) {E : D B S hS Y} (hE : Dqc Y E) {A : D B S hS X}
     (hA : Dqc X A) : IsIso ((projNatTrans f E).app A) := by
-  have := Spaces.BaseChange.isIso_projectionFormulaMap f hfqc hfqs E hE A hA
+  have := isIso_smallEtaleProjectionFormulaMap B S hS f hfqc hfqs E hE A hA
   dsimp only [projNatTrans]
   infer_instance
 
@@ -181,6 +168,7 @@ coherators of `X` and `Y` (they exist for qcqs spaces, `coheratorAdj`), and `E �
 `P ∈ D_qc(X)`,
 
 `Rf_* 𝐑𝓗om(E, f^× P) ≅ 𝐑𝓗om(Rf_* E, P)`. -/
+@[paper GL26 "lem:neeman23lem5_3" "natural in P"]
 def pushQcQcHomUpperTimesIso {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
@@ -193,7 +181,14 @@ def pushQcQcHomUpperTimesIso {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : 
 
 variable {hZ} in
 /-- **Lemma 5.9** (`lem:neeman23lem5_3`) at one object `P ∈ D_qc(X)`:
-`Rf_* 𝐑𝓗om(E, f^× P) ≅ 𝐑𝓗om(Rf_* E, P)`. -/
+`Rf_* 𝐑𝓗om(E, f^× P) ≅ 𝐑𝓗om(Rf_* E, P)`.
+
+Source statement: Let $f\colon Y \to X$ be a morphism of quasi-compact quasi-separated algebraic
+spaces. For any $E\in D_{\operatorname{qc}}(Y)$ and $P\in D_{\operatorname{qc}}(X)$, there exists an
+isomorphism \begin{displaymath} \mathbf{R}f_\ast \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}
+(E ,f^\times P) \cong \operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}( \mathbf{R}f_\ast E, P).
+\end{displaymath} -/
+@[paper GL26 "lem:neeman23lem5_3"]
 def pushQcQcHomUpperTimesIsoApp {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsQcqsHom hZ f)
     {QX : D B S hS X ⥤ (Dqc X).FullSubcategory} (adjX : (Dqc X).ι ⊣ QX)
     {QY : D B S hS Y ⥤ (Dqc Y).FullSubcategory} (adjY : (Dqc Y).ι ⊣ QY)
@@ -202,4 +197,4 @@ def pushQcQcHomUpperTimesIsoApp {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf
       (qcHom adjX ((pushQc f hf.qc hf.qs).obj E)).obj P :=
   (pushQcQcHomUpperTimesIso f hf adjX adjY E).app P
 
-end RelativeFM.Spaces.QuasiPerfect
+end FourierMukai.RelativelyQuasiPerfect

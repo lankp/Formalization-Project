@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import StacksFrontier.Homology.Perfect.BaseChangeVanishingAbove
 import StacksFrontier.Homology.Perfect.MinimalRepresentative.PrincipalNeighbourhood
@@ -12,9 +13,8 @@ import StacksFrontier.Homology.Perfect.Filtration
 /-!
 # Perfectness spreads out from a flat base change (ring level)
 
-A step of Neeman, arXiv:1406.7599, Lemma 5.14 and Lemma 5.17 (the open locus where a
-pseudo-coherent complex is perfect, and its behaviour under flat base change), at the level of
-rings.
+A step of [Nee23, Lemma 5.14] and Lemma 5.17 (the open locus where a pseudo-coherent complex is
+perfect, and its behaviour under flat base change), at the level of rings.
 
 ## Main results
 
@@ -35,14 +35,11 @@ statement (it is used by Stacks 0BYP); the fibre of a perfect complex is bounded
 perfectness.  The three auxiliary facts `homology_isZero_below_of_isPerfect`,
 `isPseudoCoherent_totalDerivedExtensionScalars`, `totalDerivedExtensionScalars_comp_obj` are
 private lemmas of AxiomMath's `StacksFrontier/Homology/Perfect/Local.lean`, restated and proved
-here by the same arguments.  Non-vacuity: `exists_away_isPerfect_nonVacuity`.
-
-Nothing is assumed.
+here by the same arguments.  Non-vacuity: `FourierMukai.Examples.exists_away_isPerfect_nonVacuity`.
 
 ## References
 
-* A. Neeman, *An improvement on the base-change theorem and the functor f^!*, arXiv:1406.7599,
-  Lemmas 5.14 and 5.17.
+* [Nee23, Lemmas 5.14 and 5.17].
 * Stacks Project, tags 066W, 0BYP.
 
 ## Tags
@@ -58,7 +55,7 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-namespace RelativeFM.SpacesVerified.PerfectLocus
+namespace FourierMukai.Perfectness
 
 open StacksDraft.Perfect
 
@@ -140,9 +137,9 @@ theorem totalDerivedExtensionScalars_comp_obj {R A B : Type u} [CommRing R] [Com
     (@asIso _ _ _ _ (Dgf.comparison.app P) hgf).symm ≪≫ (Dgf.functor.mapIso e.symm).symm⟩
 
 /-- **The derived fibre at `q' ∩ R` is bounded below when the derived base change to `R'` is
-perfect** (a step of Neeman, arXiv:1406.7599, Lemma 5.17): for a ring map `f : R ⟶ R'`, a prime
-`q'` of `R'` and a pseudo-coherent `K ∈ D(R)` with `K ⊗^L_R R'` perfect, there is `a` with
-`Hⁱ(K ⊗^L_R κ(q' ∩ R)) = 0` for all `i < a`. -/
+perfect** (a step of [Nee23, Lemma 5.17]): for a ring map `f : R ⟶ R'`, a prime `q'` of `R'` and a
+pseudo-coherent `K ∈ D(R)` with `K ⊗^L_R R'` perfect, there is `a` with `Hⁱ(K ⊗^L_R κ(q' ∩ R)) = 0`
+for all `i < a`. -/
 theorem fibreCohomologyVanishes_of_isPerfect_baseChange {R R' : Type u} [CommRing R]
     [CommRing R'] (f : R →+* R') (q' : Ideal R') [q'.IsPrime]
     (K : DerivedCategory (ModuleCat.{u} R))
@@ -187,10 +184,10 @@ theorem fibreCohomologyVanishes_of_isPerfect_baseChange {R R' : Type u} [CommRin
   exact (fibreCohomologyVanishes_iff_isZero_homology.{u, u} p K hK i).2
     ((StacksDraft.TorAmplitude.FaithfullyFlat.isZero_extendScalars_iff _).1 h5)
 
-/-- **Perfectness spreads out from a derived base change** (Neeman, arXiv:1406.7599,
-Lemma 5.14 with Lemma 5.17; Stacks 0BYP): for a ring map `f : R ⟶ R'`, a prime `q'` of `R'` and a
-pseudo-coherent, bounded below `K ∈ D(R)` with `K ⊗^L_R R'` perfect, there is `g ∈ R` outside
-`q' ∩ R` such that `K ⊗^L_R R_g` is perfect. -/
+/-- **Perfectness spreads out from a derived base change** ([Nee23, Lemma 5.14 with Lemma 5.17];
+Stacks 0BYP): for a ring map `f : R ⟶ R'`, a prime `q'` of `R'` and a pseudo-coherent, bounded below
+`K ∈ D(R)` with `K ⊗^L_R R'` perfect, there is `g ∈ R` outside `q' ∩ R` such that `K ⊗^L_R R_g` is
+perfect. -/
 theorem exists_away_isPerfect_of_isPerfect_baseChange {R R' : Type u} [CommRing R]
     [CommRing R'] (f : R →+* R') (q' : Ideal R') [q'.IsPrime]
     (K : DerivedCategory (ModuleCat.{u} R))
@@ -206,26 +203,10 @@ theorem exists_away_isPerfect_of_isPerfect_baseChange {R R' : Type u} [CommRing 
         (fibreCohomologyVanishes_iff_isZero_homology.{u, u} (q'.comap f) K hK i).1 (ha i hi))
   exact ⟨g, hg, hgp⟩
 
-open ZeroObject in
-/-- **Non-vacuity of `exists_away_isPerfect_of_isPerfect_baseChange`**: for every commutative ring
-`R` and prime `q`, the zero object of `D(R)` is pseudo-coherent, bounded below, and has perfect
-derived base change along `𝟙 R`. -/
-theorem exists_away_isPerfect_nonVacuity {R : Type u} [CommRing R] :
-    ∃ K : DerivedCategory (ModuleCat.{u} R),
-      StacksDraft.PseudoCoherence.IsPseudoCoherent K ∧ (∃ c : ℤ, K.IsGE c) ∧
-        IsPerfect ((totalDerivedExtensionScalars.{u, u, u} (RingHom.id R)).functor.obj K) := by
-  have h0 : IsZero (0 : DerivedCategory (ModuleCat.{u} R)) := isZero_zero _
-  exact ⟨0, isPseudoCoherent_of_isPerfect.{u, u} _ (isPerfect_of_isZero _ h0),
-    ⟨0, DerivedCategory.TStructure.t.isGE_of_isZero h0 0⟩,
-    isPerfect_of_isZero _ ((totalDerivedExtensionScalars.{u, u, u} (RingHom.id
-        R)).functor.map_isZero
-      h0)⟩
+end FourierMukai.Perfectness
 
-end RelativeFM.SpacesVerified.PerfectLocus
-
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.homology_isZero_below_of_isPerfect
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.isPseudoCoherent_totalDerivedExtensionScalars
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.totalDerivedExtensionScalars_comp_obj
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.fibreCohomologyVanishes_of_isPerfect_baseChange
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.exists_away_isPerfect_of_isPerfect_baseChange
-#print axioms RelativeFM.SpacesVerified.PerfectLocus.exists_away_isPerfect_nonVacuity
+#print axioms FourierMukai.Perfectness.homology_isZero_below_of_isPerfect
+#print axioms FourierMukai.Perfectness.isPseudoCoherent_totalDerivedExtensionScalars
+#print axioms FourierMukai.Perfectness.totalDerivedExtensionScalars_comp_obj
+#print axioms FourierMukai.Perfectness.fibreCohomologyVanishes_of_isPerfect_baseChange
+#print axioms FourierMukai.Perfectness.exists_away_isPerfect_of_isPerfect_baseChange

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Duality.Basic
 import FourierMukai.WeakApproximability.AlgebraicSpace.Recollement
@@ -10,8 +11,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.SeparationCancellation
 /-!
 # GL26 Lemma 2.22 (`lem:neeman187`): `f^× ≅ f^!` for proper `f`, over algebraic spaces
 
-Guisado Villalgordo–Lank (GL26), **Lemma 2.22** (`lem:neeman187`, Neeman 2023, Theorem 1.8.7):
-let `f : Y ⟶ X` be a 1-morphism of `(Sp/S)_{Noeth,sep,fp}`; if `f` is proper, there is a natural
+Guisado Villalgordo–Lank (GL26), **Lemma 2.22** (`lem:neeman187`, [Nee23, Theorem 1.8.7]): let
+`f : Y ⟶ X` be a 1-morphism of `(Sp/S)_{Noeth,sep,fp}`; if `f` is proper, there is a natural
 isomorphism `f^× ≅ f^!` on `D_qc`.
 
 `nonempty_upperTimes_iso_upperShriek_of_isProperHom` proves it for **every** Nagata compactification
@@ -40,10 +41,9 @@ Let `f = p ∘ j`, `j : Y ⟶ Y'` an open immersion and `p : Y' ⟶ X` proper.
    `j^× ≅ Lj^*` on `D_qc` (`upperTimesIsoPullQc`, uniqueness of adjoints).
 4. `f^× ≅ (p ∘ j)^× ≅ j^× ∘ p^× ≅ Lj^* ∘ p^× = f^!` by `δ(j, p)` (`upperTimesCompIso`).
 
-## Assumptions
+## Implementation notes
 
-AxiomMath theorems only, as tagged inputs:
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
 `AlgebraicGeometry.Space.isProper_of_comp_of_isSeparated`, and
@@ -62,9 +62,11 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Duality
+namespace FourierMukai.Duality
 
-open RelativeFM.Spaces RelativeFM.Spaces.LP26 RelativeFM.Spaces.Supported
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.WeakApproximability
 
 universe u
 
@@ -142,7 +144,7 @@ theorem hom_push_eq_zero (hj : IsOpenImmersion B S hS j.hom)
     exact e1.symm.trans e2
   exact (Iso.cancel_iso_hom_right φ 0 (@asIso _ _ _ _ _ hη)).1 hcomp
 
-/-- The adjunction `Lj^* ⊣ Rj_*` on `D(𝒪)` (`Spaces.pullPushAdj`, Stacks 07A6). -/
+/-- The adjunction `Lj^* ⊣ Rj_*` on `D(𝒪)` (`AlgebraicSpace.pullPushAdj`, Stacks 07A6). -/
 abbrev pullPushModAdj : pull j ⊣ push j := pullPushAdj j
 
 /-- **The cone of the unit `E ⟶ Rj_*Lj^*E` is supported off the image of `j`**, for `j` an open
@@ -262,12 +264,6 @@ section Lemma222
 
 variable {hZ : B.Contains (⊤_ Scheme.{u})}
 
-/-- `f^×` depends on `f` only (transport along an equality of morphisms). -/
-def upperTimesCongr {X Y : AlgebraicSpaces B S hS} {f f' : X ⟶ Y} (h : f = f')
-    (hf : IsQcqsHom hZ f) (hf' : IsQcqsHom hZ f') :
-    upperTimes f hf ≅ upperTimes f' hf' := by
-  subst h; exact Iso.refl _
-
 /-- **The isomorphism `f^× ≅ f^!` of Lemma 2.22** (`lem:neeman187`) for a proper `f : Y ⟶ X`,
 `Y` quasi-compact quasi-separated and `X` quasi-compact quasi-separated, and *any* Nagata
 compactification `c : f = p ∘ j` defining `f^! = Lj^* ∘ p^×`:
@@ -301,11 +297,15 @@ def upperTimesIsoUpperShriek {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : 
 
 /-- **Lemma 2.22** (`lem:neeman187`): let `f : Y ⟶ X` be a 1-morphism of `(Sp/S)_{Noeth,sep,fp}`.
 If `f` is proper, there is a natural isomorphism `f^× ≅ f^!` on `D_qc`, for `f^! = Lj^* ∘ p^×`
-defined by any Nagata compactification `f = p ∘ j`. -/
+defined by any Nagata compactification `f = p ∘ j`.
+
+Source statement: Let $f\colon Y \to X$ be a $1$-morphism in $(\operatorname{Sp}/S)_{Noeth,sep,fp}$.
+If $f$ is proper, then there exists a natural isomorphism $f^\times \to f^!$ on
+$D_{\operatorname{qc}}$. -/
 @[paper GL26 "lem:neeman187"]
 theorem nonempty_upperTimes_iso_upperShriek_of_isProperHom {Y X : AlgebraicSpaces B S hS} {f : Y ⟶
     X} (hf : IsNoethSepFpHom hZ f)
-    (hfp : Statements.IsProperHom f) (c : Compactification f) :
+    (hfp : AlgebraicSpace.IsProperHom f) (c : Compactification f) :
     Nonempty (upperTimes f hf.isQcqsHom ≅
       upperShriek c hf.noetherian_target.1 hf.noetherian_target.2.1) :=
   ⟨upperTimesIsoUpperShriek
@@ -313,4 +313,4 @@ theorem nonempty_upperTimes_iso_upperShriek_of_isProperHom {Y X : AlgebraicSpace
 
 end Lemma222
 
-end RelativeFM.Spaces.Duality
+end FourierMukai.Duality

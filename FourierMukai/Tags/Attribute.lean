@@ -1,7 +1,9 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import Lean.DocString
 import Lean.Elab.Command
 
 /-!
@@ -27,8 +29,8 @@ third names a part of the result or a variant of it.  The tag of the result is `
 
 ## Main definitions
 
-* `RelativeFM.Tags.PaperTag`: a tag on a declaration.
-* `RelativeFM.Tags.paperTagExt`: the environment extension that stores the tags.
+* `FourierMukai.Tags.PaperTag`: a tag on a declaration.
+* `FourierMukai.Tags.paperTagExt`: the environment extension that stores the tags.
 * The attribute `paper`: records the tag of the declaration.
 * The command `#paper_tags` (or `#paper_tags GL26`, for one source): prints the tags of the
   environment, one per line, as `key`, `label`, `part` (`-` when there is none) and the name of
@@ -58,7 +60,7 @@ attribute, tag, cross-reference
 
 open Lean Elab Command
 
-namespace RelativeFM.Tags
+namespace FourierMukai.Tags
 
 /-- A tag: the declaration `declName` carries the result `label` of the source `key`; `part` is
 empty, or names a part of the result or a variant of it. -/
@@ -131,4 +133,4 @@ elab (name := paperTagsCmd) "#paper_tags" doc:("!")? key:(ppSpace ident)? : comm
         lines := lines ++ (d.trimAscii.toString.splitOn "\n").map ("  | " ++ ·)
   logInfo <| "\n".intercalate lines.toList
 
-end RelativeFM.Tags
+end FourierMukai.Tags

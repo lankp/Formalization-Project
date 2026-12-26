@@ -6,12 +6,12 @@ Authors: Pat Lank
 import FourierMukaiFull
 
 /-!
-# Axiom audit of the modules of `FourierMukaiFull` on local algebra and complete intersections
+# Axiom audit of the modules of `FourierMukaiFull` on local algebra
 
 The `#print axioms` lines of the declarations of the modules of `FourierMukaiFull.lean` on
-supports, local complete intersections, cohomology growth, divided power algebras and minimal
-resolutions; each must report only `propext`, `Classical.choice` and `Quot.sound`.  It needs the
-full AxiomMath build.
+supports, cohomology growth, divided power algebras, minimal resolutions, suprema of complexes,
+regularity and perfectness; each must report only `propext`,
+`Classical.choice` and `Quot.sound`.  It needs the full AxiomMath build.
 -/
 
 -- [Lan26l] §2.2 and §2.4: the support of an object of D(X), local complete intersection schemes
@@ -42,9 +42,12 @@ full AxiomMath build.
 #print axioms AlgebraicGeometry.Scheme.isScalarTower_sections_stalk
 #print axioms AlgebraicGeometry.Scheme.nonempty_algEquiv_away_sections_basicOpen
 #print axioms AlgebraicGeometry.Scheme.mem_basicOpen_of_notMem_primeIdealOf
-#print axioms AlgebraicGeometry.Scheme.isCompleteIntersection_stalk_iff_exists_isGlobalCompleteIntersection_away
-#print axioms AlgebraicGeometry.Scheme.isCompleteIntersection_stalk_of_isLocalCompleteIntersection_sections
-#print axioms AlgebraicGeometry.Scheme.isLocalCompleteIntersection_iff_isLocalCompleteIntersectionOver
+#print axioms
+    AlgebraicGeometry.Scheme.isCompleteIntersection_stalk_iff_exists_isGlobalCompleteIntersection_away
+#print axioms
+    AlgebraicGeometry.Scheme.isCompleteIntersection_stalk_of_isLocalCompleteIntersection_sections
+#print axioms
+    AlgebraicGeometry.Scheme.isLocalCompleteIntersection_iff_isLocalCompleteIntersectionOver
 #print axioms AlgebraicGeometry.Scheme.exists_affineOpen_isGlobalCompleteIntersection
 #print axioms AlgebraicGeometry.Scheme.isLocalCompleteIntersectionOver_iff_forall_isClosed
 #print axioms AlgebraicGeometry.Scheme.isLocalCompleteIntersection_iff_forall_isClosed
@@ -90,28 +93,32 @@ full AxiomMath build.
 #print axioms AlgebraicGeometry.twistHypercohomologySingleFunctorObjIso
 #print axioms AlgebraicGeometry.twistHypercohomologySingleFunctorObjIsoCohomologyOverField
 #print axioms AlgebraicGeometry.isZero_twistHypercohomology_singleFunctor_obj
-#print axioms AlgebraicGeometry.isBigO_finrank_derivedCohomologyOverField_tensorPow
--- Regularity and perfectness, [GL26b] Example 2.1 (`FourierMukai/Perfectness/Regular.lean`,
--- `FourierMukai/Perfectness/AffineGenerator.lean`)
-#print axioms RelativeFM.Spaces.Perfectness.perf_le_triangEnvelope_structureObj
-#print axioms RelativeFM.Spaces.Perfectness.triangEnvelope_structureObj_eq_perf
-#print axioms RelativeFM.Spaces.Perfectness.isRegularRing_of_isRegularSpace
-#print axioms RelativeFM.Spaces.Perfectness.isPerfect_chartSections
-#print axioms RelativeFM.Spaces.Perfectness.perf_pull_of_isPerfect_chartSections
-#print axioms RelativeFM.Spaces.Perfectness.dbCoh_le_perf_of_isRegularSpace
-#print axioms RelativeFM.Spaces.Perfectness.triangEnvelope_structureObj_eq_dbCoh
-#print axioms RelativeFM.Spaces.Perfectness.triangEnvelope_structureObj_eq_dbCoh_yonedaSpace
+#print axioms AlgebraicGeometry.finite_and_isBigO_finrank_derivedCohomologyOverField_tensorPow
+#print axioms FourierMukai.Perfectness.perf_le_triangEnvelope_structureObj
+#print axioms FourierMukai.Perfectness.triangEnvelope_structureObj_eq_perf
+#print axioms FourierMukai.Perfectness.isRegularRing_of_isRegularSpace
+#print axioms FourierMukai.Perfectness.isPerfect_chartSections
+#print axioms FourierMukai.Perfectness.perf_pull_of_isPerfect_chartSections
+#print axioms FourierMukai.Perfectness.dbCoh_le_perf_of_isRegularSpace
+#print axioms FourierMukai.Perfectness.triangEnvelope_structureObj_eq_dbCoh
+#print axioms FourierMukai.Perfectness.triangEnvelope_structureObj_eq_dbCoh_yonedaSpace
 -- The homology sequences of one adjoined variable ([Avr98, Remarks 6.1.5, 6.1.6])
 #print axioms DividedPowers.TateResolution.gradeHomology_mk_eq_zero_iff
 #print axioms DividedPowers.TateResolution.gradeHomologyMap
 #print axioms DividedPowers.TateResolution.gradeHomologyMulLeft
-#print axioms DividedPowers.TateResolution.OddVariableExtension.range_gradeHomologyMulLeft_eq_ker_homologyMap
+#print axioms
+    DividedPowers.TateResolution.OddVariableExtension.range_gradeHomologyMulLeft_eq_ker_homologyMap
 #print axioms DividedPowers.TateResolution.IsShortExactPair.shortExact
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.exists_isQuasiIso_koszulExtension_baseChange
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.exists_isQuasiIso_baseChange_exteriorAlgebra
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.exists_isQuasiIso_adjoinEvenVariables_baseChange
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.exists_ringHom_cycleSubring_baseChange
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.cycles_adjoinEvenVariables_le_boundaries
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.exists_isQuasiIso_koszulExtension_baseChange
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.exists_isQuasiIso_baseChange_exteriorAlgebra
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.exists_isQuasiIso_adjoinEvenVariables_baseChange
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.exists_ringHom_cycleSubring_baseChange
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.cycles_adjoinEvenVariables_le_boundaries
 #print axioms DividedPowers.TateResolution.IsQuasiIso.exists_ringHom_cycleSubring
 #print axioms DividedPowers.TateResolution.IsShortExactPair.connecting_mk
 #print axioms DividedPowers.TateResolution.IsShortExactPair.exact_homologyMap
@@ -119,14 +126,20 @@ full AxiomMath build.
 #print axioms DividedPowers.TateResolution.IsShortExactPair.exact_connecting_homologyMap
 #print axioms DividedPowers.TateResolution.OddVariableExtension.isShortExactPair
 #print axioms DividedPowers.TateResolution.EvenVariableAlgebra.isShortExactPair
-#print axioms DividedPowers.TateResolution.OddVariableExtension.range_homologyMap_eq_ker_homologyCoeff
-#print axioms DividedPowers.TateResolution.OddVariableExtension.range_homologyCoeff_eq_ker_gradeHomologyMulLeft
+#print axioms
+    DividedPowers.TateResolution.OddVariableExtension.range_homologyMap_eq_ker_homologyCoeff
+#print axioms
+    DividedPowers.TateResolution.OddVariableExtension.range_homologyCoeff_eq_ker_gradeHomologyMulLeft
 #print axioms DividedPowers.TateResolution.OddVariableExtension.homologyMap_injective_of_lt
 #print axioms DividedPowers.TateResolution.OddVariableExtension.homologyMap_surjective_of_le
-#print axioms DividedPowers.TateResolution.OddVariableExtension.homologyMap_surjective_of_gradeHomologyMulLeft_injective
-#print axioms DividedPowers.TateResolution.EvenVariableAlgebra.range_homologyMap_eq_ker_homologyShift
-#print axioms DividedPowers.TateResolution.EvenVariableAlgebra.range_homologyShift_eq_ker_homologyConnecting
-#print axioms DividedPowers.TateResolution.EvenVariableAlgebra.range_homologyConnecting_eq_ker_homologyMap
+#print axioms
+    DividedPowers.TateResolution.OddVariableExtension.homologyMap_surjective_of_gradeHomologyMulLeft_injective
+#print axioms
+    DividedPowers.TateResolution.EvenVariableAlgebra.range_homologyMap_eq_ker_homologyShift
+#print axioms
+    DividedPowers.TateResolution.EvenVariableAlgebra.range_homologyShift_eq_ker_homologyConnecting
+#print axioms
+    DividedPowers.TateResolution.EvenVariableAlgebra.range_homologyConnecting_eq_ker_homologyMap
 #print axioms DividedPowers.TateResolution.EvenVariableAlgebra.homologyConnecting_homologyMap
 #print axioms DividedPowers.TateResolution.EvenVariableAlgebra.homologyMap_injective_of_lt
 #print axioms DividedPowers.TateResolution.EvenVariableAlgebra.homologyMap_surjective_of_le
@@ -144,22 +157,25 @@ full AxiomMath build.
 #print axioms Koszul.exists_eq_sum_ι_mul_of_span_eq_top
 -- The Tate resolution of a quotient by a regular sequence ([Avr98, Corollary 6.1.9])
 #print axioms DividedPowers.TateResolution.exists_resolution_of_isRegular
-#print axioms DividedPowers.TateResolution.TateStageData.cycles_tateStepDatum_le_boundaries_of_adjoinEvenVariables
-#print axioms DividedPowers.TateResolution.cycles_adjoinEvenVariables_koszulRelationBase_le_boundaries
+#print axioms
+    DividedPowers.TateResolution.TateStageData.cycles_tateStepDatum_le_boundaries_of_adjoinEvenVariables
+#print axioms
+    DividedPowers.TateResolution.cycles_adjoinEvenVariables_koszulRelationBase_le_boundaries
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.isQuasiIso_koszulAugmentation
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.exists_algHom_adjoinEvenVariables
-#print axioms DividedPowers.TateResolution.exists_algHom_oddVariableExtension_of_isSetVariableExtension
+#print axioms
+    DividedPowers.TateResolution.exists_algHom_oddVariableExtension_of_isSetVariableExtension
 #print axioms DividedPowers.TateResolution.IsQuasiIso.isRegularCycleSequence_iff
 #print axioms DividedPowers.TateResolution.isHomologyGeneratedFrom_iff
 #print axioms DividedPowers.TateResolution.isCompatibleWithDifferential_evenPolynomialDifferential
 -- Acyclic closures of the residue field ([Avr98, Construction 6.3.1])
 #print axioms DividedPowers.TateResolution.exists_isAcyclicClosure_of_span_range_eq_ker
 #print axioms DividedPowers.TateResolution.exists_isAcyclicClosure_residueField
-#print axioms DividedPowers.TateResolution.exists_isAcyclicClosure_residueField_of_span_eq_maximalIdeal
+#print axioms
+    DividedPowers.TateResolution.exists_isAcyclicClosure_residueField_of_span_eq_maximalIdeal
 #print axioms DividedPowers.TateResolution.exists_isAcyclicClosure_residueField_of_linearIndependent
 #print axioms DividedPowers.TateResolution.Resolution.map_differential_degreeStage_sup_eq_cycles
 #print axioms DividedPowers.TateResolution.Resolution.grade_zero_mul_span_differential_generator_eq
-#print axioms DividedPowers.TateResolution.NonVacuity.isQuasiIso_id
 -- Modules of finite projective dimension at the associated primes ([Avr98, Proposition 1.2.7])
 #print axioms Module.free_localizedModule_of_mem_associatedPrimes
 #print axioms IsLocalRing.bettiNumber_eq_finrank_of_range_le_smul_top
@@ -222,9 +238,12 @@ end VariableHomologySequence
 -- Coherence of the sheaf of a graded module of finite type on the relative Proj
 #print axioms Stacks.RelativeProj.Situation.isCoherent_moduleSheaf
 #print axioms Stacks.AlgebraicGeometry.ProjSheafFunctoriality.GradedModuleCat.exists_epi_sigma_twist
-#print axioms Stacks.AlgebraicGeometry.ProjSheafFunctoriality.GradedModuleCat.isFiniteType_associatedModuleSheafFunctor_obj
-#print axioms LocalCompleteIntersection.hasPolynomialGrowth_bettiNumber_of_isCompleteIntersectionRing
-#print axioms LocalCompleteIntersection.exists_ringKrullDim_add_eq_and_poincareSeries_residueField_mul_one_sub_sq_pow_eq
+#print axioms
+    Stacks.AlgebraicGeometry.ProjSheafFunctoriality.GradedModuleCat.isFiniteType_associatedModuleSheafFunctor_obj
+#print axioms
+    LocalCompleteIntersection.hasPolynomialGrowth_bettiNumber_of_isCompleteIntersectionRing
+#print axioms
+    LocalCompleteIntersection.exists_ringKrullDim_add_eq_and_poincareSeries_residueField_mul_one_sub_sq_pow_eq
 #print axioms LocalCompleteIntersection.poincareSeries_residueField_mul_one_sub_sq_pow_eq
 #print axioms LocalCompleteIntersection.bettiNumber_residueField_eq_sum
 #print axioms LocalCompleteIntersection.complexity_residueField
@@ -249,41 +268,65 @@ end VariableHomologySequence
 #print axioms SheafOfModules.GradedModule.epi_shiftedRegularSumHom_over_iff
 #print axioms SheafOfModules.GradedModule.exists_generates_iff_exists_epi
 #print axioms SheafOfModules.GradedModule.isFiniteType_iff_forall_exists_isAffineOpen_epi
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.IsGammaDerivation.map_mul_leftSMul
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.IsGammaDerivation.ext_of_generator
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.IsGammaDerivation.map_mul_leftSMul
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.IsGammaDerivation.ext_of_generator
 #print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.partialDerivative_mul
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.existsUnique_isGammaDerivation
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.existsUnique_isGammaDerivation
 #print axioms DifferentialGradedModule.IsSemiFree.homotopic_zero_of_acyclic
 #print axioms DifferentialGradedModule.IsSemiFree.exists_comp_eq
 #print axioms DifferentialGradedModule.IsSemiFree.homotopic_of_comp_eq
 #print axioms DifferentialGradedModule.IsSemiFree.bijective_comp_of_quasiIso
 #print axioms DifferentialGradedModule.Hom.exists_d_eq_of_surjective_of_quasiIso
 #print axioms DifferentialGradedModule.IsSemiFree.exists_homogeneousMap_comp_eq
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.isGammaDerivation_universalGammaDerivation
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.gammaDifferentialsEquiv_d_universalGammaDerivation
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.gammaDifferentialsEquiv_d_leftSMul
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.isSemiFree_gammaDifferentials
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.IsGammaDerivation.map_monomial
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.homogeneousMapEquivGammaDerivations
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.homogeneousMapEquivGammaDerivations_symm_apply_sum
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.homogeneousMapEquivGammaDerivations_leftSMul
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.compUniversalGammaDerivation_homogeneousMapDifferential
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.compUniversalGammaDerivation_compHomogeneousMap
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_comp_eq
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_comp_sub_eq_differential
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_eq_differential
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.gammaDifferentialsTensorEquiv
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.bijective_compGammaIndecomposablesMk
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_comp_eq_comp_gammaIndecomposablesMk
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_sub_eq_differential_of_gammaIndecomposablesMk
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_comp_eq_comp_gammaIndecomposablesMk_of_generator
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.isGammaDerivation_universalGammaDerivation
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.gammaDifferentialsEquiv_d_universalGammaDerivation
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.gammaDifferentialsEquiv_d_leftSMul
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.isSemiFree_gammaDifferentials
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.IsGammaDerivation.map_monomial
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.homogeneousMapEquivGammaDerivations
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.homogeneousMapEquivGammaDerivations_symm_apply_sum
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.homogeneousMapEquivGammaDerivations_leftSMul
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.compUniversalGammaDerivation_homogeneousMapDifferential
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.compUniversalGammaDerivation_compHomogeneousMap
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_comp_eq
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_comp_sub_eq_differential
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_eq_differential
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.gammaDifferentialsTensorEquiv
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.bijective_compGammaIndecomposablesMk
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_comp_eq_comp_gammaIndecomposablesMk
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_sub_eq_differential_of_gammaIndecomposablesMk
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_comp_eq_comp_gammaIndecomposablesMk_of_generator
 #print axioms DividedPowers.TateResolution.quasiIso_zerothHomologyAugmentation
 #print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.variableCoeffs_monomial_mul
 #print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.variableCoeffs_d_sub_sum_mem
 #print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.d_mem_decomposables
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_self_of_chain
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_self_generator
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_self_sub_eq_differential
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_self_of_chain
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_self_generator
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isGammaDerivation_self_sub_eq_differential
 #print axioms DifferentialGradedModule.IsSemiFree.exists_homogeneousMap_comp_sub_eq_differential
 #print axioms DifferentialGradedModule.IsSemiFree.exists_homogeneousMapDifferential_eq
 #print axioms DifferentialGraded.LeftModule.IsSemiFree.quasiIso_tensorMapRight
@@ -297,723 +340,21 @@ end VariableHomologySequence
 #print axioms IsLocalRing.length_ext_residueField_quotient_span_singleton
 #print axioms IsLocalRing.length_ext_residueField_quotient_span_singleton_of_mem_sq
 #print axioms IsLocalRing.bettiNumber_residueField_quotient_span_singleton
--- [Lan26l] §2.5, §2.6 and Lemma 3.1: the sheaf Ext of bounded coherent complexes, the
--- local-to-global spectral sequence, the skyscraper sheaf of a closed point
--- (`FourierMukai/CompleteIntersection/Defs.lean`):
-#print axioms AlgebraicGeometry.Scheme.stalkStructureMap
-#print axioms FourierMukai.CompleteIntersection.skyscraperObj
--- (`FourierMukai/ForStacks/Algebra/Category/ModuleCat/ResidueField.lean`):
-#print axioms ModuleCat.extendScalarsQuotientIsoResidueField
-#print axioms ModuleCat.residueFieldIsoRestrictScalars
--- (`FourierMukai/ForStacks/Algebra/Homology/SpectralSequence/AbutsToFiltration.lean`):
-#print axioms CategoryTheory.SpectralSequence.AbutsTo.exists_filtration_of_isZero_pageInfinity
--- (`FourierMukai/ForStacks/Algebra/Homology/SpectralSequence/Degeneration.lean`):
-#print axioms CategoryTheory.SpectralSequence.degeneratesAt_of_isZero_page
-#print axioms CategoryTheory.SpectralSequence.AbutsTo.nonempty_iso_page
--- (`FourierMukai/ForStacks/CategoryTheory/Sites/Cohomology/HypercohomologyEdge.lean`):
-#print axioms Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_homologyComparison_of_isStrictlyGE_self
-#print axioms Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_homologyMap_mor₂_of_isZero
-#print axioms Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_derivedHomologyComparison_app_of_isGE_self
-#print axioms Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.isIso_derivedHomologyComparison_app_of_distinguished
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Cohomology/EdgeMorphism.lean`):
-#print axioms AlgebraicGeometry.Scheme.Modules.instPreservesFiniteLimitsGlobalSections
-#print axioms AlgebraicGeometry.nonempty_iso_page_two_hypercohomologySpectralSequence
-#print axioms AlgebraicGeometry.homologyRightDerivedGlobalSectionsEdge
-#print axioms AlgebraicGeometry.isZero_homology_rightDerivedGlobalSections_of_isLE
-#print axioms AlgebraicGeometry.isIso_homologyRightDerivedGlobalSectionsEdge_app
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Cohomology/KrullDimension.lean`):
-#print axioms AlgebraicGeometry.isZero_rightDerivedPlus_groupSections_of_topologicalKrullDim_le
-#print axioms CategoryTheory.Functor.instAdditiveRightDerivedPlus
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Cohomology/LerayDegeneration.lean`):
-#print axioms AlgebraicGeometry.nonempty_iso_leray_page_two
-#print axioms AlgebraicGeometry.abutsTo_leray_single
-#print axioms AlgebraicGeometry.isZero_leray_page_two
-#print axioms AlgebraicGeometry.degeneratesAt_leray
-#print axioms AlgebraicGeometry.nonempty_iso_rightDerived_pushforward_of_isZero
-#print axioms AlgebraicGeometry.nonempty_iso_rightDerived_pushforward_of_isAffineHom
-#print axioms AlgebraicGeometry.isZero_rightDerived_pushforward_of_isAffine
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Cohomology/PushforwardResidueField.lean`):
-#print axioms AlgebraicGeometry.nonempty_iso_rightDerived_zero_pushforward_tilde
--- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedGlobalSectionsToSpecGamma.lean`):
-#print axioms AlgebraicGeometry.Scheme.Modules.instAdditiveGlobalSections
-#print axioms AlgebraicGeometry.globalSectionsIsoGlobalSectionsOverToSpecΓ
-#print axioms AlgebraicGeometry.rightDerivedGlobalSectionsIsoDerivedGlobalSectionsOver
-#print axioms AlgebraicGeometry.canonicalTruncationRΓIsoDerivedGlobalSectionsOver
--- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedPullbackFlat.lean`):
-#print axioms AlgebraicGeometry.Scheme.Modules.derivedPullbackModules
-#print axioms AlgebraicGeometry.Scheme.Modules.homologyDerivedPullbackIso
-#print axioms AlgebraicGeometry.Scheme.Modules.derivedPullbackDerivedSheafHomIso
-#print axioms AlgebraicGeometry.Scheme.Modules.derivedSupp_derivedPullback
-#print axioms AlgebraicGeometry.Scheme.Modules.isZero_derivedPullback_fromSpecStalk_iff
--- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedPushforwardAffine.lean`):
-#print axioms AlgebraicGeometry.Scheme.Modules.isIso_derivedPushforwardModulesUnit_app_of_isAffineHom
-#print axioms AlgebraicGeometry.Scheme.Modules.derivedPushforwardModulesSingleIso
--- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedSheafHomOverRing.lean`):
-#print axioms AlgebraicGeometry.RingedSite.sectionsOverRing
-#print axioms AlgebraicGeometry.RingedSite.sectionsOverRingForgetUnit
-#print axioms AlgebraicGeometry.RingedSite.isRightDerivedFunctor_sectionsOverRingForgetUnit
-#print axioms AlgebraicGeometry.RingedSite.sectionsOverRingForgetIso
-#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingForgetIso
-#print axioms AlgebraicGeometry.RingedSite.sectionsOverRing_map_smul_id
-#print axioms AlgebraicGeometry.RingedSite.terminalSectionRingHom_map_smul_eq_smul
-#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv
-#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv_comp_map
-#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv_smul
-#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv_naturality
-#print axioms AlgebraicGeometry.homologyDerivedGlobalSectionsOverDerivedSheafHomLinearEquiv
-#print axioms AlgebraicGeometry.homologyDerivedGlobalSectionsOverDerivedSheafHomLinearEquiv_naturality
--- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedTilde/DerivedHom.lean`):
-#print axioms AlgebraicGeometry.derivedGlobalSectionsDerivedSheafHomTildeIso
-#print axioms AlgebraicGeometry.homologyDerivedHomLinearEquiv
-#print axioms AlgebraicGeometry.homologyDerivedHomLinearEquiv_map_hom
-#print axioms AlgebraicGeometry.homologyDerivedHomLinearEquiv_map_derivedSheafHom
--- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedTilde/GlobalSections.lean`):
-#print axioms AlgebraicGeometry.derivedGlobalSectionsTildeIso
-#print axioms AlgebraicGeometry.tildeDerivedGlobalSectionsIso
-#print axioms AlgebraicGeometry.isQuasicoherent_homology_of_derivedCategoryB_isCoherent
-#print axioms AlgebraicGeometry.derivedCategoryBBounded_finite_derivedGlobalSectionsOver
-#print axioms AlgebraicGeometry.isPseudoCoherent_of_derivedCategoryBBounded_finite
-#print axioms AlgebraicGeometry.isQuasicoherent_homology_shift
-#print axioms AlgebraicGeometry.derivedGlobalSectionsOver_map_tildeDerivedGlobalSectionsIso_hom
-#print axioms AlgebraicGeometry.bijective_derivedGlobalSectionsOver_map
-#print axioms AlgebraicGeometry.derivedGlobalSectionsHomShiftLinearEquiv
-#print axioms AlgebraicGeometry.derivedGlobalSectionsHomShiftLinearEquiv_apply
--- (`FourierMukai/ForStacks/AlgebraicGeometry/GlobalDerivedHomLinear.lean`):
-#print axioms AlgebraicGeometry.Scheme.baseFieldToGlobalFunctions
-#print axioms AlgebraicGeometry.Scheme.baseFieldToGlobalFunctions_apply
-#print axioms AlgebraicGeometry.Scheme.baseFieldToGlobalFunctions_smul_id
-#print axioms AlgebraicGeometry.Scheme.baseFieldToGlobalFunctions_smul
-#print axioms AlgebraicGeometry.Scheme.homologyRightDerivedSectionsDerivedSheafHomLinearEquivOverField
-#print axioms AlgebraicGeometry.Scheme.homologyRightDerivedSectionsDerivedSheafHomLinearEquivOverField_apply
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/PushforwardRestrict.lean`):
-#print axioms AlgebraicGeometry.restrictScalarsResidueFieldIsoQuotient
-#print axioms AlgebraicGeometry.restrictPushforwardUnitSpecResidueFieldIsoTilde
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/ResidueFieldChart.lean`):
-#print axioms AlgebraicGeometry.Scheme.germ_mem_maximalIdeal_of_app_fromSpecResidueField_eq_zero
-#print axioms Stacks.ClosedImmersion.annihilatedByKer_iff
-#print axioms Stacks.ClosedImmersion.annihilatedByKer_fromSpecResidueField
-#print axioms AlgebraicGeometry.Scheme.Modules.maximalIdeal_le_annihilator_stalk_of_le_annihilator
-#print axioms AlgebraicGeometry.Scheme.Modules.extendScalarsToResidueFieldIso
-#print axioms AlgebraicGeometry.Scheme.Modules.pullbackFromSpecResidueFieldIsoTilde
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/RestrictFunctorOpensRange.lean`):
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/StalkTilde.lean`):
-#print axioms AlgebraicGeometry.Scheme.Modules.stalkAddEquivLocalizedModule
-#print axioms AlgebraicGeometry.Scheme.Modules.stalkAddEquivLocalizedModule_restrictStalkHom
-#print axioms AlgebraicGeometry.Scheme.Modules.restrictStalkHom_smul_inv_stalkMap
-#print axioms AlgebraicGeometry.Scheme.Modules.stalkAddEquivLocalizedModule_smul
-#print axioms AlgebraicGeometry.Scheme.Modules.stalkLinearEquivLocalizedModule
-#print axioms AlgebraicGeometry.Scheme.Modules.stalkIsoExtendScalarsLocalization
--- (`FourierMukai/ForStacks/AlgebraicGeometry/StalkStructureMap.lean`):
-#print axioms AlgebraicGeometry.Scheme.stalkStructureMap_eq_comp
-#print axioms AlgebraicGeometry.Scheme.stalkStructureMap_apply
-#print axioms AlgebraicGeometry.Scheme.residueFieldAlgebraOfStalkStructureMap
-#print axioms AlgebraicGeometry.Scheme.residueFieldAlgEquivResidueFieldStalk
--- (`FourierMukai/ForStacks/Homology/HomComplex/FlatBaseChange.lean`):
-#print axioms Stacks.DerivedHom.BaseChangeIso.extendScalarsHomologyDerivedHomRestrictScalarsIso
-#print axioms Stacks.DerivedHom.BaseChangeIso.derivedHomBaseChangeIso
-#print axioms Stacks.DerivedHom.BaseChangeIso.extendScalarsHomologyDerivedHomIso
-#print axioms Stacks.DerivedHom.BaseChangeIso.extendScalarsHomologyDerivedHomSingleIso
--- (`FourierMukai/ForStacks/Homology/HomComplex/Single.lean`):
-#print axioms CochainComplex.homComplexRSingleXLinearEquiv
-#print axioms CochainComplex.annihilator_le_annihilator_homComplexR_single_X
-#print axioms StacksDraft.DerivedHom.exists_linearEquiv_homology_derivedHom_single
-#print axioms StacksDraft.DerivedHom.finite_homology_derivedHom_single
-#print axioms StacksDraft.DerivedHom.annihilator_le_annihilator_homology_derivedHom_single
-#print axioms StacksDraft.DerivedHom.finite_homology_derivedHom_quotient
-#print axioms StacksDraft.DerivedHom.le_annihilator_homology_derivedHom_quotient
--- (`FourierMukai/ForStacks/RingTheory/LocalRing/BettiNumberExt.lean`):
-#print axioms IsLocalRing.length_ext_residueField_eq_bettiNumber
--- (`FourierMukai/ForStacks/RingTheory/LocalRing/MinimalResolution.lean`):
-#print axioms IsLocalRing.range_d_le_smul_top_of_finrank_eq
-#print axioms IsLocalRing.exists_cochainComplex_range_d_le_smul_top
-#print axioms IsLocalRing.exists_projectiveResolution_range_d_le_smul_top
--- (`FourierMukai/ForStacks/Topology/Sheaves/Cohomology/GlobalDerivedHomLinear.lean`):
-#print axioms DerivedCategory.smul_eq_smul_of_forall
-#print axioms AlgebraicGeometry.RingedSite.smul_id_eq_terminalSectionRingHom_smul_id
-#print axioms AlgebraicGeometry.RingedSite.terminalSectionRingHom_smul_eq_smul
-#print axioms AlgebraicGeometry.RingedSite.rightDerivedSections_map_smul_id
-#print axioms AlgebraicGeometry.RingedSite.globalDerivedHomDegreeEquiv_naturality_target
-#print axioms AlgebraicGeometry.RingedSite.homologyRightDerivedSectionsDerivedSheafHomAddEquiv
-#print axioms AlgebraicGeometry.RingedSite.homologyRightDerivedSectionsDerivedSheafHomAddEquiv_comp_map
-#print axioms AlgebraicGeometry.RingedSite.homology_rightDerivedSections_derivedSheafHom_map_smul_id
-#print axioms AlgebraicGeometry.RingedSite.homologyRightDerivedSectionsDerivedSheafHomAddEquiv_smul
-#print axioms AlgebraicGeometry.RingedSpace.linearGlobalFunctions
-#print axioms AlgebraicGeometry.RingedSpace.homologyRightDerivedSectionsDerivedSheafHomAddEquiv_smul
-#print axioms AlgebraicGeometry.RingedSpace.homologyRightDerivedSectionsDerivedSheafHomLinearEquiv
-#print axioms AlgebraicGeometry.RingedSpace.homologyRightDerivedSectionsDerivedSheafHomLinearEquiv_apply
--- (`FourierMukai/ForStacks/Topology/Sheaves/Cohomology/RightDerivedSections.lean`):
-#print axioms AlgebraicGeometry.RingedSite.moduleGlobalSectionsIsoSectionsOverObject
-#print axioms AlgebraicGeometry.RingedSite.rightDerivedSectionsForgetUnit
-#print axioms AlgebraicGeometry.RingedSite.isRightDerivedFunctor_rightDerivedSectionsForgetUnit
-#print axioms AlgebraicGeometry.RingedSite.rightDerivedSectionsForgetIso
-#print axioms AlgebraicGeometry.RingedSite.homologyRightDerivedSectionsForgetIso
-#print axioms AlgebraicGeometry.RingedSpace.rightDerivedSectionsForgetIso
-#print axioms AlgebraicGeometry.RingedSpace.homologyRightDerivedSectionsForgetIso
-#print axioms AlgebraicGeometry.RingedSpace.homologyRightDerivedSectionsDerivedSheafHomAddEquiv
-#print axioms AlgebraicGeometry.RingedSpace.nonempty_homology_rightDerivedSections_derivedSheafHom_addEquiv
--- (`FourierMukai/CompleteIntersection/DerivedSheafHom.lean`):
-#print axioms FourierMukai.CompleteIntersection.isZero_homology_derivedSheafHom
-#print axioms FourierMukai.CompleteIntersection.isZero_derivedSheafExt
-#print axioms FourierMukai.CompleteIntersection.isBoundedBelow_derivedSheafHom_of_isZero_homology
-#print axioms FourierMukai.CompleteIntersection.isCoherent_homology_derivedSheafHom_of_bounded
-#print axioms FourierMukai.CompleteIntersection.isCoherent_derivedSheafExt
-#print axioms FourierMukai.CompleteIntersection.derivedCategoryBPlus_isCoherent_derivedSheafHom_of_bounded
-#print axioms FourierMukai.CompleteIntersection.derivedSheafHomRestrictIso
--- (`FourierMukai/CompleteIntersection/DerivedSheafHomSupport.lean`):
-#print axioms FourierMukai.CompleteIntersection.derivedPullbackFromSpecStalkDerivedSheafHomIso
-#print axioms FourierMukai.CompleteIntersection.derivedSupp_derivedSheafHom_subset
--- (`FourierMukai/CompleteIntersection/LocalToGlobal.lean`):
-#print axioms FourierMukai.CompleteIntersection.nonempty_iso_page_two_localToGlobal
-#print axioms FourierMukai.CompleteIntersection.nonempty_iso_page_two_localToGlobal_rightDerived
-#print axioms FourierMukai.CompleteIntersection.localToGlobalEdge
-#print axioms FourierMukai.CompleteIntersection.instLinearGlobalFunctionsModules
-#print axioms FourierMukai.CompleteIntersection.homologyRΓDerivedSheafHomLinearEquiv
-#print axioms FourierMukai.CompleteIntersection.homologyRΓDerivedSheafHomLinearEquivOverField
-#print axioms FourierMukai.CompleteIntersection.isZero_page_two_localToGlobal_of_lt
-#print axioms FourierMukai.CompleteIntersection.abutsTo_localToGlobal
-#print axioms FourierMukai.CompleteIntersection.isZero_page_two_localToGlobal_of_neg
-#print axioms FourierMukai.CompleteIntersection.isZero_page_two_localToGlobal_of_lt_or_lt
-#print axioms FourierMukai.CompleteIntersection.isZero_page_two_localToGlobal
-#print axioms FourierMukai.CompleteIntersection.exists_filtration_localToGlobal
--- (`FourierMukai/CompleteIntersection/SheafExt.lean`):
-#print axioms FourierMukai.CompleteIntersection.derivedCategoryBBounded_isCoherent_restrictFunctor_mapDerivedCategory
-#print axioms FourierMukai.CompleteIntersection.derivedCategoryBBounded_finite_derivedGlobalSections_restrict
-#print axioms FourierMukai.CompleteIntersection.isPseudoCoherent_derivedGlobalSections_restrict
-#print axioms FourierMukai.CompleteIntersection.plus_derivedGlobalSections_restrict
-#print axioms FourierMukai.CompleteIntersection.tildeDerivedGlobalSectionsRestrictIso
-#print axioms FourierMukai.CompleteIntersection.derivedSheafHomRestrictIsoTilde
-#print axioms FourierMukai.CompleteIntersection.affineDerivedHomIso
-#print axioms FourierMukai.CompleteIntersection.affineDerivedHomIso_hom
-#print axioms FourierMukai.CompleteIntersection.nonempty_iso_derivedGlobalSections_derivedSheafHom
-#print axioms FourierMukai.CompleteIntersection.isQuasicoherent_homology_restrictFunctor_derivedSheafHom
-#print axioms FourierMukai.CompleteIntersection.isQuasicoherent_restrictFunctor_derivedSheafExt
-#print axioms FourierMukai.CompleteIntersection.derivedGlobalSectionsRestrictDerivedSheafHomIso
-#print axioms FourierMukai.CompleteIntersection.globalSectionsDerivedSheafExtIso
-#print axioms FourierMukai.CompleteIntersection.globalSectionsDerivedSheafExtLinearEquiv
-#print axioms FourierMukai.CompleteIntersection.globalSectionsDerivedSheafExtHomRestrictLinearEquiv
-#print axioms FourierMukai.CompleteIntersection.globalSectionsDerivedSheafExtHomRestrictLinearEquiv_apply
-#print axioms FourierMukai.CompleteIntersection.globalSectionsDerivedSheafExtLinearEquiv_apply
-#print axioms FourierMukai.CompleteIntersection.derivedSheafExtRestrictIsoTilde
-#print axioms FourierMukai.CompleteIntersection.nonempty_iso_restrictFunctor_derivedSheafExt
-#print axioms FourierMukai.CompleteIntersection.stalkDerivedSheafExtIso
-#print axioms FourierMukai.CompleteIntersection.nonempty_iso_stalk_derivedSheafExt
-#print axioms FourierMukai.CompleteIntersection.extendScalarsExtLocalizationIso
-#print axioms FourierMukai.CompleteIntersection.nonempty_iso_extendScalars_ext_localization
--- (`FourierMukai/CompleteIntersection/Skyscraper.lean`):
-#print axioms FourierMukai.CompleteIntersection.skyscraperObjIsoSingle
-#print axioms FourierMukai.CompleteIntersection.isZero_homology_skyscraperObj
-#print axioms FourierMukai.CompleteIntersection.derivedCategoryBBounded_isCoherent_skyscraperObj
-#print axioms FourierMukai.CompleteIntersection.isZero_restrictFunctor_mapDerivedCategory_skyscraperObj
-#print axioms FourierMukai.CompleteIntersection.tildeIsoRestrictSkyscraperObj
-#print axioms FourierMukai.CompleteIntersection.derivedGlobalSectionsRestrictSkyscraperObjIso
--- (`FourierMukai/CompleteIntersection/SkyscraperCohomology.lean`):
-#print axioms FourierMukai.CompleteIntersection.maximalIdeal_le_annihilator_residueFieldExt
-#print axioms FourierMukai.CompleteIntersection.residueFieldExtIsoExtendScalars
-#print axioms FourierMukai.CompleteIntersection.nonempty_iso_rightDerived_zero_derivedSheafExt_skyscraperObj
-#print axioms FourierMukai.CompleteIntersection.isZero_rightDerived_derivedSheafExt_skyscraperObj
--- (`FourierMukai/CompleteIntersection/SkyscraperHom.lean`):
-#print axioms FourierMukai.CompleteIntersection.isZero_page_two_localToGlobal_skyscraperObj
-#print axioms FourierMukai.CompleteIntersection.degeneratesAt_localToGlobal_skyscraperObj
-#print axioms FourierMukai.CompleteIntersection.isIso_localToGlobalEdge_skyscraperObj
-#print axioms FourierMukai.CompleteIntersection.globalSectionsDerivedSheafExtSkyscraperObjIso
-#print axioms FourierMukai.CompleteIntersection.homologyRΓDerivedSheafHomSkyscraperObjIso
-#print axioms FourierMukai.CompleteIntersection.homSkyscraperObjLinearEquiv
-#print axioms FourierMukai.CompleteIntersection.finite_and_finrank_hom_skyscraperObj
--- (`FourierMukai/CompleteIntersection/SkyscraperSheafExt.lean`):
-#print axioms FourierMukai.CompleteIntersection.residueFieldExt
-#print axioms FourierMukai.CompleteIntersection.residueFieldExtLinearEquivExt
-#print axioms FourierMukai.CompleteIntersection.derivedSheafExtSkyscraperObjRestrictIsoTilde
-#print axioms FourierMukai.CompleteIntersection.maximalIdeal_le_annihilator_stalk_derivedSheafExt_skyscraperObj_of_isOpenImmersion
-#print axioms FourierMukai.CompleteIntersection.maximalIdeal_le_annihilator_stalk_derivedSheafExt_skyscraperObj
-#print axioms FourierMukai.CompleteIntersection.extendScalarsQuotientIsoResidueFieldStalk
-#print axioms FourierMukai.CompleteIntersection.stalkDerivedSheafExtSkyscraperObjIsoOfIsOpenImmersion
-#print axioms FourierMukai.CompleteIntersection.nonempty_iso_stalk_derivedSheafExt_skyscraperObj
-#print axioms FourierMukai.CompleteIntersection.stalkDerivedSheafExtSkyscraperObjIso
-#print axioms FourierMukai.CompleteIntersection.isZero_restrictFunctor_derivedSheafExt_skyscraperObj
-#print axioms FourierMukai.CompleteIntersection.annihilatedByKer_derivedSheafExt_skyscraperObj
-#print axioms FourierMukai.CompleteIntersection.derivedSheafExtSkyscraperObjIsoPushforwardPullback
-#print axioms FourierMukai.CompleteIntersection.nonempty_iso_pullback_derivedSheafExt_skyscraperObj
-#print axioms FourierMukai.CompleteIntersection.derivedSheafExtSkyscraperObjIsoPushforwardTilde
-#print axioms FourierMukai.CompleteIntersection.isZero_derivedSheafExt_skyscraperObj_of_neg
--- (`FourierMukai/CompleteIntersection/Criterion.lean`):
-#print axioms FourierMukai.CompleteIntersection.isCompleteIntersectionRing_stalk_of_hasPolynomialExtGrowth
-#print axioms FourierMukai.CompleteIntersection.isLocalCompleteIntersection_tfae
-#print axioms AlgebraicGeometry.Scheme.IsLocalCompleteIntersection
-#print axioms AlgebraicGeometry.Scheme.Modules.derivedSupp
-#print axioms FourierMukai.CompleteIntersection.derivedPushforwardStructureSheaf
-#print axioms FourierMukai.CompleteIntersection.hochschildSheaf
--- (`FourierMukai/ForStacks/Algebra/Homology/DerivedCategory/DerivedUnit.lean`):
-#print axioms Stacks.DerivedCategoryComparisons.derivedUnitQ
-#print axioms Stacks.DerivedCategoryComparisons.map_derivedUnitQ_comp
--- (`FourierMukai/ForStacks/Algebra/Homology/DerivedCategory/MapDerivedCategoryHomologyCocycle.lean`):
-#print axioms DerivedCategoryB.mapDerivedCategoryHomologyIso_hom_app_Q
-#print axioms DerivedCategoryB.homologyπ_comp_mapDerivedCategoryHomologyIso
-#print axioms Stacks.Homology.cyclesCompIso
-#print axioms Stacks.Homology.cyclesCompIso_hom_comp_map_iCycles
--- (`FourierMukai/ForStacks/Algebra/Homology/DerivedCategory/MapDerivedCategoryModel.lean`):
-#print axioms Stacks.DerivedCategoryComparisons.mapDerivedCategoryCompIso_hom_comp_factors
-#print axioms CategoryTheory.Functor.mapDerivedCategoryModelIso
-#print axioms CategoryTheory.Functor.mapDerivedCategoryModelIso_comp
--- (`FourierMukai/ForStacks/Algebra/Homology/DerivedCategory/MapDerivedCategoryModelComp.lean`):
-#print axioms CategoryTheory.Functor.mapDerivedCategoryCompHom
-#print axioms CategoryTheory.Functor.instCommShiftMapDerivedCategoryCompHom
-#print axioms CategoryTheory.Functor.instIsIsoMapDerivedCategoryCompHom
-#print axioms CategoryTheory.Functor.mapHomologicalComplexCompHom
-#print axioms CategoryTheory.Functor.mapDerivedCategoryModelIso_hom_comp_compHom
-#print axioms CategoryTheory.Functor.mapDerivedCategory_map_classHom
-#print axioms CategoryTheory.Functor.mapHomologicalComplexSquareHom
-#print axioms CategoryTheory.Functor.mapDerivedCategoryCompHom_app_Q_comp_factors
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Cohomology/RightDerivedGlobalSections.lean`):
-#print axioms AlgebraicGeometry.homologyRightDerivedGlobalSectionsSingleIso
-#print axioms AlgebraicGeometry.restrictScalarsIsoCohomologyOverField
-#print axioms AlgebraicGeometry.nonempty_iso_cohomologyOverField_pushforward_of_isZero
--- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedSheafHomCocycle.lean`):
-#print axioms Stacks.Homology.map_homologyFunctorFactors_inv_comp_derivedHomologyIso_inv
-#print axioms Stacks.Homology.map_homologyπ_comp_exactHomologyIso_inv
-#print axioms AlgebraicGeometry.RingedSite.sectionsOverRingCompForgetIso
-#print axioms AlgebraicGeometry.RingedSite.map_derivedUnitQ_comp_sectionsOverRingForgetIso
-#print axioms AlgebraicGeometry.RingedSite.homologySectionsForgetIso
-#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingForgetIso_hom_derivedUnitQ
-#print axioms AlgebraicGeometry.RingedSite.homologySectionsHomComplexIso
-#print axioms AlgebraicGeometry.RingedSite.homologySectionsToDerivedSheafHom
-#print axioms AlgebraicGeometry.RingedSite.homologySectionsToDerivedSheafHom_comp_forgetIso
-#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv_class
-#print axioms AlgebraicGeometry.RingedSite.homOfHomologySections
-#print axioms AlgebraicGeometry.RingedSite.homologySectionsOverRingDerivedSheafHomAddEquiv_modelIso
-#print axioms AlgebraicGeometry.RingedSite.sectionsHomComplex
-#print axioms AlgebraicGeometry.RingedSite.sectionsHomComplexIso
-#print axioms AlgebraicGeometry.RingedSite.cocycleOfSection
-#print axioms AlgebraicGeometry.RingedSite.cocycleOfSection_val
-#print axioms AlgebraicGeometry.RingedSite.homologySectionsHomComplexIso_homologyπ
-#print axioms AlgebraicGeometry.RingedSite.homOfHomologySections_homologyπ
-#print axioms AlgebraicGeometry.RingedSite.cocycleOfSection_v_app
-#print axioms AlgebraicGeometry.homOfHomologyGlobalSections
--- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedTilde/BaseChange.lean`):
-#print axioms AlgebraicGeometry.instCommShiftGlobalSectionsComplexComparison
-#print axioms AlgebraicGeometry.tildeSectionsAdjunction
-#print axioms AlgebraicGeometry.tildeGlobalSectionsOverAdjunction
-#print axioms AlgebraicGeometry.tildeSectionsComplexAdjunction
-#print axioms AlgebraicGeometry.tildeSectionsComplexAdjunction_counit_app_f
-#print axioms AlgebraicGeometry.tildeSectionsAdjunction_unit_app_Q
-#print axioms AlgebraicGeometry.instCommShiftTildeSectionsAdjunction
-#print axioms AlgebraicGeometry.flatDerivedExtensionScalarsIso_hom_app_Q
-#print axioms AlgebraicGeometry.commShift_flatDerivedExtensionScalarsIso_hom
-#print axioms AlgebraicGeometry.extensionTildeHom
-#print axioms AlgebraicGeometry.extensionTildeHom_app
-#print axioms AlgebraicGeometry.instIsIsoExtensionTildeHom
-#print axioms AlgebraicGeometry.instCommShiftExtensionTildeHom
-#print axioms AlgebraicGeometry.derivedGlobalSectionsBaseChange
-#print axioms AlgebraicGeometry.instCommShiftDerivedGlobalSectionsBaseChange
-#print axioms AlgebraicGeometry.isIso_derivedGlobalSectionsBaseChange_app
--- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedTilde/BaseChangeSections.lean`):
-#print axioms AlgebraicGeometry.globalSectionsComplexComparison_naturality
-#print axioms AlgebraicGeometry.tildeSectionsHom
-#print axioms AlgebraicGeometry.homEquiv_tildeSectionsHom
-#print axioms AlgebraicGeometry.globalSectionsRestrict
-#print axioms AlgebraicGeometry.globalSectionsBaseChange
-#print axioms AlgebraicGeometry.tildeRestrictIso_inv_comp_map_counit
-#print axioms AlgebraicGeometry.sectionsComplexBaseChange
-#print axioms AlgebraicGeometry.squareHom_comp_map_counit_app
-#print axioms AlgebraicGeometry.extensionTildeHom_app_comp_map_tildeSectionsHom
-#print axioms AlgebraicGeometry.map_globalSectionsComplexComparison_comp_baseChange
--- (`FourierMukai/ForStacks/AlgebraicGeometry/DerivedTilde/GlobalSectionsCocycle.lean`):
-#print axioms AlgebraicGeometry.homologyGlobalSectionsToDerived
-#print axioms AlgebraicGeometry.homologyGlobalSectionsToDerived_naturality
-#print axioms AlgebraicGeometry.isIso_homologyGlobalSectionsToDerived
-#print axioms AlgebraicGeometry.homologyGlobalSectionsToDerived_comp_edge
-#print axioms AlgebraicGeometry.homologyToMapHomology_comp_inv_comp_map
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/GradedModuleOfOperators.lean`):
-#print axioms AlgebraicGeometry.symmetricAlgebraAct
-#print axioms AlgebraicGeometry.symmetricAlgebraAct_apply
-#print axioms AlgebraicGeometry.symmetricAlgebraAct_smul_left
-#print axioms AlgebraicGeometry.symmetricAlgebraAct_smul_right
-#print axioms AlgebraicGeometry.symmetricAlgebraAct_res
-#print axioms AlgebraicGeometry.symmetricAlgebraAct_mul
-#print axioms AlgebraicGeometry.gradedModuleOfOperators
-#print axioms AlgebraicGeometry.symmetricAlgebraGenTwo
-#print axioms AlgebraicGeometry.gradedModuleOfOperators_piece
-#print axioms AlgebraicGeometry.gradedModuleOfOperators_smul_gen
-#print axioms AlgebraicGeometry.gradedModuleOfOperators_smulSection
-#print axioms AlgebraicGeometry.exists_generates_gradedModuleOfOperators
-#print axioms AlgebraicGeometry.Scheme.Modules.sectionOperator
-#print axioms AlgebraicGeometry.Scheme.Modules.gradedModuleOfSectionOperators
-#print axioms AlgebraicGeometry.Scheme.Modules.gradedModuleOfSectionOperators_piece
-#print axioms AlgebraicGeometry.Scheme.Modules.gradedModuleOfSectionOperators_smul_gen
-#print axioms AlgebraicGeometry.Scheme.Modules.exists_generates_gradedModuleOfSectionOperators
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/QuasicoherentIso.lean`):
-#print axioms AlgebraicGeometry.Scheme.Modules.isIso_of_forall_exists_bijective
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/RestrictFunctorSlice.lean`):
-#print axioms AlgebraicGeometry.Scheme.Hom.opensEquivalenceOver
-#print axioms AlgebraicGeometry.Scheme.Hom.instIsDenseSubsiteOpensEquivalenceOver
-#print axioms AlgebraicGeometry.Scheme.Hom.siteEquivalenceOver
-#print axioms AlgebraicGeometry.Scheme.Hom.instIsContinuousSiteEquivalenceOverFunctor
-#print axioms AlgebraicGeometry.Scheme.Hom.instIsContinuousSiteEquivalenceOverInverse
-#print axioms AlgebraicGeometry.Scheme.Hom.siteEquivalenceOverRingHom
-#print axioms AlgebraicGeometry.Scheme.Hom.instIsIsoSiteEquivalenceOverRingHom
-#print axioms AlgebraicGeometry.Scheme.Hom.restrictTransport
-#print axioms AlgebraicGeometry.Scheme.Hom.restrictTransport_eq
-#print axioms AlgebraicGeometry.Scheme.Hom.instAdditiveRestrictTransport
-#print axioms AlgebraicGeometry.Scheme.Hom.instPreservesFiniteLimitsRestrictTransport
-#print axioms AlgebraicGeometry.Scheme.Hom.instPreservesFiniteColimitsRestrictTransport
-#print axioms AlgebraicGeometry.Scheme.Hom.restrictTransportDerivedSheafHomIso
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/RestrictHomComplex.lean`):
-#print axioms AlgebraicGeometry.Scheme.Hom.restrictTransportComplex
-#print axioms AlgebraicGeometry.Scheme.Hom.instIsKInjectiveRestrictTransportComplex
-#print axioms AlgebraicGeometry.Scheme.Hom.restrictHomComplexMap
-#print axioms AlgebraicGeometry.Scheme.Hom.restrictHomComplexMap_apply
-#print axioms AlgebraicGeometry.Scheme.Hom.restrictTransportDerivedSheafHomIso_hom_comp_modelIso
-#print axioms AlgebraicGeometry.Scheme.Hom.restrictHomComplexModelIso
-#print axioms AlgebraicGeometry.Scheme.Hom.restrictModelIso
-#print axioms AlgebraicGeometry.Scheme.Hom.restrictedHomModelIso
-#print axioms AlgebraicGeometry.Scheme.Hom.restrictHomComplexModelIso_hom_comp
--- (`FourierMukai/ForStacks/AlgebraicGeometry/ProjectiveBundle/Projective.lean`):
-#print axioms Stacks.RelativeProj.isProjective_projectiveBundleToBase
--- (`FourierMukai/ForStacks/CategoryTheory/Sites/Cohomology/InternalHom/DerivedSheafHomModel.lean`):
-#print axioms AlgebraicGeometry.RingedSite.derivedSheafHomModelIso
-#print axioms AlgebraicGeometry.RingedSite.derivedSheafHomModelIso_trans
-#print axioms AlgebraicGeometry.RingedSite.siteEquivDerivedSheafHomIso_hom_eq_modelIso
-#print axioms AlgebraicGeometry.RingedSite.siteEquivDerivedSheafHomIso_hom_comp_modelIso
-#print axioms AlgebraicGeometry.RingedSite.derivedHomRestriction_hom_comp_modelIso
-#print axioms AlgebraicGeometry.RingedSite.sliceEquivTransportComplexMap
-#print axioms AlgebraicGeometry.RingedSite.sliceEquivTransportComplexMap_apply
-#print axioms AlgebraicGeometry.RingedSite.sliceEquivTransportDerivedSheafHomIso_hom_comp_modelIso
-#print axioms AlgebraicGeometry.RingedSite.transportComplexMapOfEq
-#print axioms AlgebraicGeometry.RingedSite.sectionOfEq
-#print axioms AlgebraicGeometry.RingedSite.transportComplexMapOfEq_apply
-#print axioms AlgebraicGeometry.RingedSite.transportDerivedSheafHomIsoOfEq
-#print axioms AlgebraicGeometry.RingedSite.transportDerivedSheafHomIsoOfEq_hom_comp_modelIso
--- (`FourierMukai/ForStacks/Homology/HomComplex/HomFlatBaseChange.lean`):
-#print axioms Stacks.DerivedHom.BaseChangeIso.homologyZeroEquiv
-#print axioms Stacks.DerivedHom.BaseChangeIso.homologyZeroEquiv_apply
-#print axioms Stacks.DerivedHom.BaseChangeIso.homologyZeroEquiv_comp
-#print axioms Stacks.DerivedHom.BaseChangeIso.homLinearEquivHomologyZero
-#print axioms Stacks.DerivedHom.BaseChangeIso.homZeroEquivOverRing_naturality_right
-#print axioms Stacks.DerivedHom.BaseChangeIso.homZeroEquivOverRing_naturality
-#print axioms Stacks.DerivedHom.BaseChangeIso.homLinearEquivHomologyZero_naturality
-#print axioms Stacks.DerivedHom.BaseChangeIso.extendHomologyNatIso
-#print axioms Stacks.DerivedHom.BaseChangeIso.homBaseChangeEquiv
-#print axioms Stacks.DerivedHom.BaseChangeIso.derivedHomBaseChangeIso_naturality
-#print axioms Stacks.DerivedHom.BaseChangeIso.homBaseChangeEquiv_naturality
-#print axioms Stacks.DerivedHom.BaseChangeIso.homBaseChangeUnit
-#print axioms Stacks.DerivedHom.BaseChangeIso.homBaseChangeEquiv_one_tmul
-#print axioms Stacks.DerivedHom.BaseChangeIso.homBaseChangeEquiv_one_tmul_eq_map_comp
-#print axioms Stacks.DerivedHom.BaseChangeIso.instIsIsoHomBaseChangeUnit
-#print axioms Stacks.DerivedHom.BaseChangeIso.homExtendEquiv
-#print axioms Stacks.DerivedHom.BaseChangeIso.homExtendEquiv_one_tmul
-#print axioms Stacks.DerivedHom.BaseChangeIso.totalComparison
-#print axioms Stacks.DerivedHom.BaseChangeIso.instIsLeftDerivedFunctorTotalComparison
-#print axioms Stacks.DerivedHom.BaseChangeIso.totalHomExtendEquiv
-#print axioms Stacks.DerivedHom.BaseChangeIso.totalHomExtendEquiv_one_tmul
-#print axioms Stacks.DerivedHom.BaseChangeIso.baseChangeShiftedHom
-#print axioms Stacks.DerivedHom.BaseChangeIso.homShiftBaseChangeEquiv
-#print axioms Stacks.DerivedHom.BaseChangeIso.homShiftBaseChangeEquiv_compMkOne
-#print axioms Stacks.DerivedHom.BaseChangeIso.extBaseChangeEquiv
-#print axioms Stacks.DerivedHom.BaseChangeIso.extBaseChange
-#print axioms Stacks.DerivedHom.BaseChangeIso.extBaseChange_hom
-#print axioms Stacks.DerivedHom.BaseChangeIso.extBaseChange_smul
-#print axioms Stacks.DerivedHom.BaseChangeIso.isLocalizedModule_extBaseChange
--- (`FourierMukai/CompleteIntersection/HochschildLocalization.lean`):
-#print axioms FourierMukai.CompleteIntersection.instFiniteDiagonalModule
-#print axioms FourierMukai.CompleteIntersection.tmul_self_smul_ext
-#print axioms FourierMukai.CompleteIntersection.algebraMap_smul_ext_of_tower
-#print axioms FourierMukai.CompleteIntersection.diagonalExtendIso
-#print axioms FourierMukai.CompleteIntersection.localizedExtAddHom
-#print axioms FourierMukai.CompleteIntersection.localizedExtAddHom_smul
-#print axioms FourierMukai.CompleteIntersection.localizedExtAddHom_smul_of_tower
-#print axioms FourierMukai.CompleteIntersection.localizedExt
-#print axioms FourierMukai.CompleteIntersection.baseChangeShiftedHom_diagonalExtendIso
-#print axioms FourierMukai.CompleteIntersection.localizedExtAddHom_hom
-#print axioms FourierMukai.CompleteIntersection.localizedExt_hom
-#print axioms FourierMukai.CompleteIntersection.isLocalizedModule_localizedExt
-#print axioms FourierMukai.CompleteIntersection.eq_localizedMorphism
-#print axioms FourierMukai.CompleteIntersection.isNoetherianRing_tensorProduct_of_isOpenImmersion
-#print axioms FourierMukai.CompleteIntersection.flat_of_specMap_comp_eq
-#print axioms FourierMukai.CompleteIntersection.epi_of_specMap_comp_eq
-#print axioms FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_restrict_eq_localizedExt
--- (`FourierMukai/CompleteIntersection/HochschildSheaf.lean`):
-#print axioms FourierMukai.CompleteIntersection.isCoherent_derivedSheafExt_derivedPushforwardStructureSheaf
-#print axioms FourierMukai.CompleteIntersection.isIso_unit_app_derivedSheafExt_derivedPushforwardStructureSheaf
-#print axioms FourierMukai.CompleteIntersection.isCoherent_hochschildSheaf
-#print axioms FourierMukai.CompleteIntersection.derivedSheafExtIsoPushforwardHochschildSheaf
-#print axioms FourierMukai.CompleteIntersection.derivedSheafExtIsoPushforwardHochschildSheaf_hom
-#print axioms FourierMukai.CompleteIntersection.derivedPushforwardHochschildSheafIsoSingle
-#print axioms FourierMukai.CompleteIntersection.derivedPushforwardHochschildSheafIso
-#print axioms FourierMukai.CompleteIntersection.derivedPushforwardHochschildSheafIso_inv
--- (`FourierMukai/CompleteIntersection/HochschildSheafSections.lean`):
-#print axioms FourierMukai.CompleteIntersection.diagonalChart
-#print axioms FourierMukai.CompleteIntersection.instIsOpenImmersionDiagonalChart
-#print axioms FourierMukai.CompleteIntersection.diagonalChart_fst
-#print axioms FourierMukai.CompleteIntersection.diagonalChart_snd
-#print axioms FourierMukai.CompleteIntersection.isPullback_diagonalChart
-#print axioms FourierMukai.CompleteIntersection.sheafExtSectionsEquivHochschildSheaf
-#print axioms FourierMukai.CompleteIntersection.sheafExtSectionsEquivHochschildSheaf_smul
-#print axioms FourierMukai.CompleteIntersection.derivedSectionsDiagonalIso
-#print axioms FourierMukai.CompleteIntersection.sheafExtSectionsLinearEquivExt
-#print axioms FourierMukai.CompleteIntersection.algebraMap_smul_ext
-#print axioms FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv
-#print axioms FourierMukai.CompleteIntersection.sheafExtSectionsLinearEquivExt_hom
-#print axioms FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_apply
-#print axioms FourierMukai.CompleteIntersection.specMap_comp_diagonalChart
-#print axioms FourierMukai.CompleteIntersection.derivedSectionsDiagonalIso_hom_comp_diagonalSquareMap
-#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrict_sheafExtSectionsEquivHochschildSheaf
-#print axioms FourierMukai.CompleteIntersection.sectionsHochschildSheafEquiv_restrict
--- (`FourierMukai/CompleteIntersection/HomDimensionBound.lean`):
-#print axioms FourierMukai.CompleteIntersection.nonempty_iso_restrictScalars_page_two_localToGlobal
-#print axioms FourierMukai.CompleteIntersection.length_hom_shift_le_sum
-#print axioms FourierMukai.CompleteIntersection.finite_cohomologyOverField_derivedSheafExt
-#print axioms FourierMukai.CompleteIntersection.finite_hom_shift
-#print axioms FourierMukai.CompleteIntersection.finrank_hom_shift_le_sum
--- (`FourierMukai/CompleteIntersection/HomGrowth.lean`):
-#print axioms FourierMukai.CompleteIntersection.exists_isBigO_finrank_cohomologyOverField_sheafExt
-#print axioms FourierMukai.CompleteIntersection.hasPolynomialExtGrowth_of_isCompleteIntersectionRing_stalk
--- (`FourierMukai/CompleteIntersection/SectionsRestriction.lean`):
-#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartComparison
-#print axioms FourierMukai.CompleteIntersection.sectionsChartBaseChange
-#print axioms FourierMukai.CompleteIntersection.sectionsChartBaseChange_naturality
-#print axioms FourierMukai.CompleteIntersection.sectionsChartComplexBaseChange
-#print axioms FourierMukai.CompleteIntersection.map_derivedSectionsChartComparison_comp_baseChange
-#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartRestrict
-#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartRestrict_naturality
-#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartRestrict_comp_map_sheafExt
-#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrictHom
-#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrictHom_naturality
-#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrictHom_apply
-#print axioms FourierMukai.CompleteIntersection.sectionsComplexRestrict
-#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartComparison_comp_restrict
-#print axioms FourierMukai.CompleteIntersection.sectionsComplexSingleIso
-#print axioms FourierMukai.CompleteIntersection.singleObjXSelf_inv_comp_sectionsComplexSingleIso_hom_f
-#print axioms FourierMukai.CompleteIntersection.sectionsComplexSingleIso_hom_comp_restrict
-#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartSingleHom
-#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartSingleHom_comp_restrict
-#print axioms FourierMukai.CompleteIntersection.instIsIsoDerivedSectionsChartSingleHom
--- (`FourierMukai/CompleteIntersection/SheafExtAction.lean`):
-#print axioms FourierMukai.CompleteIntersection.sheafExtModule
-#print axioms FourierMukai.CompleteIntersection.sheafExtChartSMul
-#print axioms FourierMukai.CompleteIntersection.equiv_sheafExtChartSMul
-#print axioms FourierMukai.CompleteIntersection.sheafExtChartSMul_comm
-#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrict_sheafExtChartSMul
--- (`FourierMukai/CompleteIntersection/SheafExtBaseChange.lean`):
-#print axioms FourierMukai.CompleteIntersection.derivedSectionsChart
-#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartBaseChange
-#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartBaseChange_app
-#print axioms FourierMukai.CompleteIntersection.instCommShiftDerivedSectionsChartBaseChange
-#print axioms FourierMukai.CompleteIntersection.isIso_derivedSectionsChartBaseChange_app
-#print axioms FourierMukai.CompleteIntersection.globalSectionsDerivedSheafExtLinearEquiv_restrict
--- (`FourierMukai/CompleteIntersection/SheafExtCocycle.lean`):
-#print axioms FourierMukai.CompleteIntersection.homComplex
-#print axioms FourierMukai.CompleteIntersection.restrictComplex
-#print axioms FourierMukai.CompleteIntersection.restrictHomComplex
-#print axioms FourierMukai.CompleteIntersection.derivedSheafHomRestrictModelIso
-#print axioms FourierMukai.CompleteIntersection.homComplexRestrictMap
-#print axioms FourierMukai.CompleteIntersection.derivedSheafHomRestrictComplexModelIso
-#print axioms FourierMukai.CompleteIntersection.derivedSheafHomRestrictModelIso_hom_comp
-#print axioms FourierMukai.CompleteIntersection.sheafExtSectionOfCocycle
-#print axioms FourierMukai.CompleteIntersection.restrictComplexIso
-#print axioms FourierMukai.CompleteIntersection.homologyHomComplexRestrictMap
-#print axioms FourierMukai.CompleteIntersection.homRestrictOfCocycle
-#print axioms FourierMukai.CompleteIntersection.homologyDerivedSheafHomLinearEquiv_restrictComplex
-#print axioms FourierMukai.CompleteIntersection.exists_isKInjective_homComplex
-#print axioms FourierMukai.CompleteIntersection.homRestrictLinearEquiv_sheafExtSectionOfCocycle
-#print axioms FourierMukai.CompleteIntersection.isIso_sheafExtSectionOfCocycle
--- (`FourierMukai/CompleteIntersection/SheafExtCocycleSections.lean`):
-#print axioms FourierMukai.CompleteIntersection.derivedSheafHomModelIso
-#print axioms FourierMukai.CompleteIntersection.cyclesToSheafExt
-#print axioms FourierMukai.CompleteIntersection.sectionsChart
-#print axioms FourierMukai.CompleteIntersection.sectionsComplex
-#print axioms FourierMukai.CompleteIntersection.cyclesSectionsIso
-#print axioms FourierMukai.CompleteIntersection.cyclesSectionsIso_hom_comp
-#print axioms FourierMukai.CompleteIntersection.homologyπ_comp_sheafExtSectionOfCocycle
-#print axioms FourierMukai.CompleteIntersection.cocycleOfCycle
-#print axioms FourierMukai.CompleteIntersection.homRestrictOfCocycle_homologyπ
-#print axioms FourierMukai.CompleteIntersection.cocycleOfCycle_v_app
-#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrict
-#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrict_naturality
-#print axioms FourierMukai.CompleteIntersection.sectionsChart_map_injective
-#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrict_sheafExtSectionOfCocycle
--- (`FourierMukai/CompleteIntersection/SheafExtFiniteType.lean`):
-#print axioms FourierMukai.CompleteIntersection.exists_finite_mvPolynomial_of_sheafExtChartSMul
-#print axioms FourierMukai.CompleteIntersection.exists_finite_mvPolynomial_sheafExt
-#print axioms FourierMukai.CompleteIntersection.finite_sections_sheafExtModule
-#print axioms FourierMukai.CompleteIntersection.isQuasicoherent_sheafExtGradedModule_piece
-#print axioms FourierMukai.CompleteIntersection.subsingleton_sections_sheafExtModule
-#print axioms FourierMukai.CompleteIntersection.isFiniteType_sheafExtGradedModule
--- (`FourierMukai/CompleteIntersection/SheafExtGradedModule.lean`):
-#print axioms FourierMukai.CompleteIntersection.affineChart
-#print axioms FourierMukai.CompleteIntersection.instIsOpenImmersionAffineChart
-#print axioms FourierMukai.CompleteIntersection.restrictionHom
-#print axioms FourierMukai.CompleteIntersection.specMap_restrictionHom_comp
-#print axioms FourierMukai.CompleteIntersection.affineChart_comp
-#print axioms FourierMukai.CompleteIntersection.sectionsAffineEquiv
-#print axioms FourierMukai.CompleteIntersection.sectionsAffineEquiv_apply
-#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrict_sectionsAffineEquiv
-#print axioms FourierMukai.CompleteIntersection.sheafExtSMul
-#print axioms FourierMukai.CompleteIntersection.sectionsAffineEquiv_sheafExtSMul
-#print axioms FourierMukai.CompleteIntersection.sheafExtSMul_comm
-#print axioms FourierMukai.CompleteIntersection.sheafExtSMul_restrict
-#print axioms FourierMukai.CompleteIntersection.instIsQuasicoherentHochschildSheaf
-#print axioms FourierMukai.CompleteIntersection.sheafExtGradedModule
-#print axioms FourierMukai.CompleteIntersection.sheafExtGradedModule_piece
-#print axioms FourierMukai.CompleteIntersection.sheafExtGradedModule_smul_gen
--- (`FourierMukai/CompleteIntersection/SheafExtRestriction.lean`):
-#print axioms FourierMukai.CompleteIntersection.restrictFunctorChartHom
-#print axioms FourierMukai.CompleteIntersection.instIsIsoRestrictFunctorChartHom
-#print axioms FourierMukai.CompleteIntersection.image_chart
-#print axioms FourierMukai.CompleteIntersection.restrictFunctorChartHom_app_app
-#print axioms FourierMukai.CompleteIntersection.cocycleComponent
-#print axioms FourierMukai.CompleteIntersection.localHom
-#print axioms FourierMukai.CompleteIntersection.localHom_map
-#print axioms FourierMukai.CompleteIntersection.localHom_restrict
-#print axioms FourierMukai.CompleteIntersection.cocycleComponent_app
-#print axioms FourierMukai.CompleteIntersection.restrict_comp_cocycleComponent
-#print axioms FourierMukai.CompleteIntersection.restrictFunctor_map_homRestrictOfCocycle
-#print axioms FourierMukai.CompleteIntersection.exists_cycle_restrict
-#print axioms FourierMukai.CompleteIntersection.globalSectionsDerivedSheafExtHomRestrictLinearEquiv_restrict
--- (`FourierMukai/CompleteIntersection/DerivedPushforwardStructureSheaf.lean`):
-#print axioms FourierMukai.CompleteIntersection.derivedPushforwardStructureSheafIsoSingle
-#print axioms FourierMukai.CompleteIntersection.derivedCategoryBBounded_isCoherent_derivedPushforwardStructureSheaf
--- (`FourierMukai/CompleteIntersection/ClosedSubschemeSheafExt.lean`):
-#print axioms FourierMukai.CompleteIntersection.ker_le_annihilator_sections_derivedSheafExt_structureSheaf
-#print axioms AlgebraicGeometry.smul_globalSectionsOver_restrictFunctor_fromSpec
-#print axioms FourierMukai.CompleteIntersection.annihilatedByKer_derivedSheafExt_derivedPushforwardStructureSheaf
--- (`FourierMukai/CompleteIntersection/StructureSheafChart.lean`):
-#print axioms FourierMukai.CompleteIntersection.image_top_eq_of_isPullback
-#print axioms FourierMukai.CompleteIntersection.appIso_inv_comp_app_comp_map_eq
-#print axioms FourierMukai.CompleteIntersection.sectionsChartPushforwardEquiv
-#print axioms FourierMukai.CompleteIntersection.sectionsChartPushforwardEquiv_apply
-#print axioms FourierMukai.CompleteIntersection.sectionsChartPushforwardEquiv_smul
-#print axioms FourierMukai.CompleteIntersection.sectionsChartRestrict_sectionsChartPushforwardEquiv
-#print axioms FourierMukai.CompleteIntersection.sectionsPushforwardRingIso
-#print axioms FourierMukai.CompleteIntersection.sectionsPushforwardRingIso_hom
-#print axioms FourierMukai.CompleteIntersection.sectionsPushforwardRingIso_hom_smul
-#print axioms FourierMukai.CompleteIntersection.sectionsPushforwardIso
-#print axioms FourierMukai.CompleteIntersection.sectionsPushforwardIso_hom_comp_restrictScalarsSquareMap
-#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartStructureSheafIso
-#print axioms FourierMukai.CompleteIntersection.derivedSectionsChartStructureSheafIso_hom_comp_singleToMapSingle
--- (`FourierMukai/ForStacks/AlgebraicGeometry/RelativeProj/SymmetricAlgebraGrowth.lean`):
-#print axioms AlgebraicGeometry.exists_isBigO_finrank_cohomologyOverField_piece_symmetricAlgebra
--- (`FourierMukai/ForStacks/Algebra/Category/ModuleCat/Sheaf/BilinearMapOfBasis.lean`):
-#print axioms SheafOfModules.resSection
-#print axioms SheafOfModules.resSection_self
-#print axioms SheafOfModules.resSection_resSection
-#print axioms SheafOfModules.IsBilinearCompatible
-#print axioms SheafOfModules.existsUnique_section_of_isBilinearCompatible
-#print axioms SheafOfModules.glueSection
-#print axioms SheafOfModules.resSection_glueSection
-#print axioms SheafOfModules.glueSection_eq
-#print axioms SheafOfModules.bilinearMapOfBasis
-#print axioms SheafOfModules.bilinearMapOfBasis_app
--- (`FourierMukai/ForStacks/Algebra/Category/ModuleCat/Sheaf/DoubleDegrees.lean`):
-#print axioms SheafOfModules.GradedAlgebra.mulOfEq
-#print axioms SheafOfModules.GradedAlgebra.mulOfEq_heq
-#print axioms SheafOfModules.GradedAlgebra.mulOfEq_assoc
-#print axioms SheafOfModules.GradedAlgebra.one_mulOfEq
-#print axioms SheafOfModules.GradedAlgebra.mulOfEq_one
-#print axioms SheafOfModules.GradedAlgebra.doubledPiece
-#print axioms SheafOfModules.GradedAlgebra.doubledPieceIso
-#print axioms SheafOfModules.GradedAlgebra.isZero_doubledPiece
-#print axioms SheafOfModules.GradedAlgebra.subsingleton_doubledPiece
-#print axioms SheafOfModules.GradedAlgebra.doubledMul
-#print axioms SheafOfModules.GradedAlgebra.doubledPieceIso_hom_inv_apply
-#print axioms SheafOfModules.GradedAlgebra.doubledPieceIso_inv_hom_apply
-#print axioms SheafOfModules.GradedAlgebra.doubledMul_app
-#print axioms SheafOfModules.GradedAlgebra.doubledMul_app_of_not_even
-#print axioms SheafOfModules.GradedAlgebra.doubledMul_assoc
-#print axioms SheafOfModules.GradedAlgebra.doubledOne
-#print axioms SheafOfModules.GradedAlgebra.doubledOne_eval
-#print axioms SheafOfModules.GradedAlgebra.doubledOne_mul
-#print axioms SheafOfModules.GradedAlgebra.doubledMul_one
-#print axioms SheafOfModules.GradedAlgebra.doubleDegrees
-#print axioms SheafOfModules.GradedAlgebra.doubleDegreesPieceIso
-#print axioms SheafOfModules.GradedAlgebra.isZero_doubleDegrees_piece
-#print axioms SheafOfModules.GradedAlgebra.doubleDegreesPieceIso_mul
-#print axioms SheafOfModules.GradedAlgebra.doubleDegrees_mulOfEq_inv
-#print axioms SheafOfModules.GradedAlgebra.doubleDegreesPieceIso_one
--- (`FourierMukai/ForStacks/Algebra/Category/ModuleCat/Sheaf/HalveGradedModule.lean`):
-#print axioms SheafOfModules.GradedModule.smulOfEq
-#print axioms SheafOfModules.GradedModule.smulOfEq_heq
-#print axioms SheafOfModules.GradedModule.smulOfEq_smul_left
-#print axioms SheafOfModules.GradedModule.smulOfEq_smul_right
-#print axioms SheafOfModules.GradedModule.map_smulOfEq
-#print axioms SheafOfModules.GradedModule.smulOfEq_assoc
-#print axioms SheafOfModules.GradedModule.smulOfEq_one
-#print axioms SheafOfModules.GradedModule.smulSection_eq_smulOfEq
-#print axioms SheafOfModules.GradedModule.smulOfEq_castHom
-#print axioms SheafOfModules.GradedModule.halveSMul
-#print axioms SheafOfModules.GradedModule.halveSMul_apply
-#print axioms SheafOfModules.GradedModule.halve
-#print axioms SheafOfModules.GradedModule.halvePieceIso
-#print axioms SheafOfModules.GradedModule.halve_smulOfEq
-#print axioms SheafOfModules.GradedModule.isFiniteType_halve
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/GradedModuleOfAffineOpens.lean`):
-#print axioms SheafOfModules.resSection_inf_affineOpens
-#print axioms SheafOfModules.isBilinearCompatible_affineOpens
-#print axioms SheafOfModules.GradedModule.bilinearMapOfAffineOpens
-#print axioms SheafOfModules.GradedModule.bilinearMapOfAffineOpens_app
-#print axioms SheafOfModules.GradedModule.resSection_bilinearMapOfAffineOpens_app
-#print axioms SheafOfModules.GradedModule.section_ext_affineOpens
-#print axioms SheafOfModules.GradedModule.bilinearMapOfAffineOpens_mul
-#print axioms SheafOfModules.GradedModule.bilinearMapOfAffineOpens_one
-#print axioms SheafOfModules.GradedModule.ofAffineOpens
-#print axioms SheafOfModules.GradedModule.ofAffineOpens_piece
-#print axioms SheafOfModules.GradedModule.ofAffineOpens_smul
-#print axioms SheafOfModules.GradedModule.smulSection_eq_of_smul_eq
--- (`FourierMukai/ForStacks/AlgebraicGeometry/Modules/SymmetricAlgebraSections.lean`):
-#print axioms AlgebraicGeometry.sectionRing
-#print axioms AlgebraicGeometry.modulePresheaf
-#print axioms AlgebraicGeometry.symPowerSectionsEquiv
-#print axioms AlgebraicGeometry.symPowerSectionsEquiv_apply
-#print axioms AlgebraicGeometry.symPieceSections
-#print axioms AlgebraicGeometry.symPieceSections_equiv
-#print axioms AlgebraicGeometry.symPieceSections_mem
-#print axioms AlgebraicGeometry.symPieceSections_mul
-#print axioms AlgebraicGeometry.symPieceSections_one
-#print axioms AlgebraicGeometry.symPieceSections_res
-#print axioms AlgebraicGeometry.symPieceSections_gen
-#print axioms AlgebraicGeometry.doubledSections
-#print axioms AlgebraicGeometry.doubledSections_apply
-#print axioms AlgebraicGeometry.exists_doubledSections_eq
-#print axioms AlgebraicGeometry.doubledSections_of_not_even
-#print axioms AlgebraicGeometry.doubledSections_mem
-#print axioms AlgebraicGeometry.doubledSections_mul
-#print axioms AlgebraicGeometry.doubledSections_one
-#print axioms AlgebraicGeometry.doubledSections_res
-#print axioms SheafOfModules.GradedModule.generates_of_combinationHom_surjective
--- (`FourierMukai/ForStacks/AlgebraicGeometry/RelativeProj/DegreePushforward.lean`):
-#print axioms Stacks.RelativeProj.Situation.sectionModuleShiftAddHom_apply_add
-#print axioms Stacks.RelativeProj.Situation.bijective_sectionModuleShiftAddHom
-#print axioms Stacks.RelativeProj.Situation.isIso_moduleChartShiftComparison
-#print axioms Stacks.RelativeProj.Situation.degreePushforwardHom
-#print axioms Stacks.RelativeProj.Situation.bijective_degreePushforwardHom_app_iff
-#print axioms Stacks.RelativeProj.Situation.exists_forall_bijective_degreePushforwardHom_app
-#print axioms Stacks.RelativeProj.Situation.exists_forall_isIso_degreePushforwardHom_of_finite
-#print axioms Stacks.RelativeProj.Situation.exists_forall_isIso_degreePushforwardHom
--- (`FourierMukai/ForStacks/AlgebraicGeometry/RelativeProj/CohomologyGrowth.lean`):
-#print axioms AlgebraicGeometry.isBigO_finrank_cohomologyOverField_piece
--- (`FourierMukai/ForStacks/AlgebraicGeometry/RelativeProj/RelativelyAmple.lean`):
-#print axioms Stacks.RelativeProj.Situation.isAmple_twistChart_one
-#print axioms Stacks.RelativeProj.Situation.isRelativelyAmple_twistSheaf_one
--- (`FourierMukai/ForStacks/LinearAlgebra/SymmetricAlgebra/Operators.lean`):
-#print axioms SymmetricAlgebra.operatorEnd
-#print axioms SymmetricAlgebra.operatorEnd_of
-#print axioms SymmetricAlgebra.commute_operatorEnd
-#print axioms SymmetricAlgebra.actComponent
-#print axioms SymmetricAlgebra.actComponent_apply
-#print axioms SymmetricAlgebra.actComponent_one
-#print axioms SymmetricAlgebra.actComponent_ι
-#print axioms SymmetricAlgebra.lof_actComponent
-#print axioms SymmetricAlgebra.actComponent_mul
-#print axioms SymmetricAlgebra.map_liftOfCommute_operatorEnd
-#print axioms SymmetricAlgebra.map_actComponent
-#print axioms SymmetricAlgebra.finite_mvPolynomial_operatorEnd_of_linearEquiv
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_forall_isGammaDerivation_dual_generator
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_forall_isGammaDerivation_dual_generator
 #print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.iterateDual_monomial_self
 #print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.iterateDual_monomial_of_lt
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.d_mem_idealSubmodule_of_variableCoeffs_mem
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.forall_d_generator_ne_iff_variableCoeffs_mem
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.d_mem_idealSubmodule_of_variableCoeffs_mem
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.forall_d_generator_ne_iff_variableCoeffs_mem
 #print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_d_eq_pow_of_mem_stage
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.IsStageDerivation.exists_insert_iff
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.d_mem_idealSubmodule_maximalIdeal
-#print axioms DividedPowers.TateResolution.Resolution.IsAcyclicClosure.differential_mem_idealSubmodule
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.IsStageDerivation.exists_insert_iff
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.d_mem_idealSubmodule_maximalIdeal
+#print axioms
+    DividedPowers.TateResolution.Resolution.IsAcyclicClosure.differential_mem_idealSubmodule
 #print axioms DividedPowers.TateResolution.Resolution.exists_isMinimal_residueField
 #print axioms DividedPowers.TateResolution.Resolution.X_pow_dvd_poincareSeries_sub_of_isMinimal
 #print axioms IsLocalRing.isRegularLocalRing_of_isH1Regular
@@ -1036,44 +377,54 @@ end VariableHomologySequence
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.exists_ringHom_koszulExtension
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.adjoinCycles_ofFn
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.isRegularSequence_ofFn
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.exists_sub_adjoinEvenVariablesHom_mem_boundaries
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.exists_isQuasiIso_koszulExtension_exteriorAlgebra
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.exists_sub_adjoinEvenVariablesHom_mem_boundaries
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.exists_isQuasiIso_koszulExtension_exteriorAlgebra
 -- The resolution given by a tower killing prescribed cycles ([Avr98, Construction 6.3.1])
 -- The Tate resolution of a quotient by a regular sequence ([Avr98, Corollary 6.1.9])
 -- Acyclic closures of the residue field ([Avr98, Construction 6.3.1])
 -- Modules of finite projective dimension at the associated primes ([Avr98, Proposition 1.2.7])
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_forall_exact_stage_of_insert
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_forall_exact_stage_of_insert
 #print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_even_varDegree_of_odd
 #print axioms Module.projectiveDimension_ne_top_of_isZero_tor_residueField
 #print axioms DividedPowers.TateResolution.Resolution.torIsoHomologyBaseChange
 #print axioms IsLocalRing.deviation_nonneg
 #print axioms LocalCompleteIntersection.deviation_eq_zero_of_isCompleteIntersectionRing
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.mem_adjoin_iff_exists_mem_stage
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.mem_adjoin_iff_exists_mem_stage
 #print axioms DividedPowers.TateResolution.Resolution.isAcyclicClosure_iff_variableCoeffs_eq_zero
-#print axioms DividedPowers.TateResolution.Resolution.IsAcyclicClosure.differential_mem_maximalIdeal_smul_top
+#print axioms
+    DividedPowers.TateResolution.Resolution.IsAcyclicClosure.differential_mem_maximalIdeal_smul_top
 #print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.rankSeries_fiber
 #print axioms DividedPowers.TateResolution.Resolution.IsAcyclicClosure.finite_even_and_card_le
 #print axioms DividedPowers.TateResolution.Resolution.IsAcyclicClosure.finite_of_hasPolynomialGrowth
 #print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_isCoefficientChange
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_forall_exact_stage_of_finite
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.exists_forall_exact_stage_of_finite
 #print axioms DividedPowers.TateResolution.Resolution.exists_forall_isZero_tor_of_finite
-#print axioms LocalCompleteIntersection.isCompleteIntersectionRing_of_hasPolynomialGrowth_bettiNumber
-#print axioms LocalCompleteIntersection.isCompleteIntersectionRing_iff_hasPolynomialGrowth_bettiNumber
-#print axioms LocalCompleteIntersection.GrowthCriterion.isCompleteIntersectionRing_quotient_span_singleton
+#print axioms
+    LocalCompleteIntersection.isCompleteIntersectionRing_of_hasPolynomialGrowth_bettiNumber
+#print axioms
+    LocalCompleteIntersection.isCompleteIntersectionRing_iff_hasPolynomialGrowth_bettiNumber
+#print axioms
+    LocalCompleteIntersection.GrowthCriterion.isCompleteIntersectionRing_quotient_span_singleton
 #print axioms LocalCompleteIntersection.GrowthCriterion.not_isCompleteIntersectionRing_quotient_sq
-#print axioms LocalCompleteIntersection.GrowthCriterion.exists_not_isCompleteIntersectionRing_mvPowerSeries
+#print axioms
+    LocalCompleteIntersection.GrowthCriterion.exists_not_isCompleteIntersectionRing_mvPowerSeries
 #print axioms Koszul.h1QuotientEquiv_h1Map
 #print axioms Koszul.mem_maximalIdeal_of_sum_mem_relSpan
-#print axioms DividedPowers.TateResolution.GradedDividedPowerPolynomial.IsCoefficientChange.baseChangeHom_injective
+#print axioms
+    DividedPowers.TateResolution.GradedDividedPowerPolynomial.IsCoefficientChange.baseChangeHom_injective
 #print axioms DividedPowers.TateResolution.Resolution.IsAcyclicClosure.deviation_eq
-#print axioms DividedPowers.TateResolution.Resolution.IsAcyclicClosure.finite_iff_eventually_deviation_eq_zero
+#print axioms
+    DividedPowers.TateResolution.Resolution.IsAcyclicClosure.finite_iff_eventually_deviation_eq_zero
 #print axioms IsLocalRing.length_tor_residueField_residueField_eq_bettiNumber
 #print axioms LocalCompleteIntersection.span_toH1_eq_top_and_independent
 #print axioms LocalCompleteIntersection.exists_isAcyclicClosure_extending
 #print axioms LocalCompleteIntersection.isCompleteIntersectionRing_of_deviation_eq_zero
 #print axioms IsLocalRing.deviation_of_isRegularLocalRing
-#print axioms LocalCompleteIntersection.Deviations.exists_stage_exact_of_hypersurface
-#print axioms LocalCompleteIntersection.Deviations.card_polynomialIndices_two_of_sq_eq_bot
 #print axioms LocalCompleteIntersection.Deviations.sq_eq_bot_and_spanFinrank_eq_two
 #print axioms IsLocalRing.deviation_eq_add_of_ker_eq_span_singleton
 -- Regular sequences of classes of any differential graded algebra ([Avr98, Proposition 6.1.7])
@@ -1089,43 +440,405 @@ end VariableHomologySequence
 #print axioms DividedPowers.TateResolution.EvenVariableAlgebra.homologyQuotientMap_bijective
 #print axioms DividedPowers.TateResolution.EvenVariableAlgebra.homologyQuotientMap_exact
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.isRegularClass_of_surjective
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.Under.nonempty_chainEquiv_adjoinList_of_perm
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.IsRegularSequence.quotientHomologyMap_bijective
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.IsRegularInfiniteSequence.quotientSequenceHomologyMap_bijective
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.homologyMap_adjoinCycles_surjective_of_bijective
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.homologyMap_adjoinSequence_surjective_of_bijective
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.Under.nonempty_chainEquiv_adjoinList_of_perm
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.IsRegularSequence.quotientHomologyMap_bijective
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.IsRegularInfiniteSequence.quotientSequenceHomologyMap_bijective
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.homologyMap_adjoinCycles_surjective_of_bijective
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.homologyMap_adjoinSequence_surjective_of_bijective
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.isRegularSequence_singleton_tfae
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.isRegularSequence_tfae_of_pos
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.isRegularInfiniteSequence_tfae_of_pos
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.isRegularSequence_tfae_of_isNoetherian
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.isRegularInfiniteSequence_tfae_of_isNoetherian
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.isRegularSequence_tfae_of_isNoetherian
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.isRegularInfiniteSequence_tfae_of_isNoetherian
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.IsRegularSequence.perm_of_pos
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.IsRegularSequence.perm_of_isNoetherian
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.IsRegularInfiniteSequence.comp_injective_of_pos
-#print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.IsRegularInfiniteSequence.comp_injective_of_isNoetherian
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.IsRegularSequence.perm_of_isNoetherian
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.IsRegularInfiniteSequence.comp_injective_of_pos
+#print axioms
+    DividedPowers.TateResolution.StrictCommDGAlgebra.IsRegularInfiniteSequence.comp_injective_of_isNoetherian
 #print axioms DividedPowers.TateResolution.StrictCommDGAlgebra.classIdeal_zero_ne_top
-#print axioms DividedPowers.TateResolution.NonVacuity.isRegularSequence_exteriorGenerator
 -- The top degree of a derived tensor product over a local ring ([Lan26k, Lemma 3.2])
 #print axioms IsLocalRing.nontrivial_tensorProduct
 #print axioms CochainComplex.DerivedTensor.sup_derivedTensor
--- [Lan26l] Theorem 1.2, Corollary 1.4 and Remark 6.1
--- (`FourierMukai/CompleteIntersection/DerivedInvariance.lean`):
-#print axioms FourierMukai.CompleteIntersection.hasPolynomialExtGrowth_boundedCoherentDerived_map_iff
-#print axioms FourierMukai.CompleteIntersection.isLocalCompleteIntersection_of_isEquivalence
-#print axioms FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_isEquivalence
-#print axioms FourierMukai.CompleteIntersection.exists_linear_equivalence_fourierMukaiOn
-#print axioms FourierMukai.CompleteIntersection.isLocalCompleteIntersection_iff_of_areFourierMukaiPartners
-#print axioms FourierMukai.CompleteIntersection.isLocalCompleteIntersection_of_fullyFaithful
-#print axioms FourierMukai.CompleteIntersection.areFourierMukaiPartners_refl
--- [Lan26l] Corollary 1.5 (`FourierMukai/CompleteIntersection/Syntomic.lean`):
-#print axioms FourierMukai.CompleteIntersection.syntomic_iff_isLocalCompleteIntersection_fiber
-#print axioms FourierMukai.CompleteIntersection.syntomic_iff_of_areFourierMukaiPartners
--- the fibres of partners (`FourierMukai/CompleteIntersection/FibrePartners.lean`):
-#print axioms FourierMukai.CompleteIntersection.areFourierMukaiPartners_schemeSpaceMap
-#print axioms FourierMukai.CompleteIntersection.exists_linear_equivalence_fibreProduct
-#print axioms FourierMukai.CompleteIntersection.exists_linear_equivalence_fiber_of_areFourierMukaiPartners
--- (`FourierMukai/IntegralTransform/SchemeFourierMukai.lean`):
-#print axioms RelativeFM.Spaces.isEquivalenceOn_iff_of_square
-#print axioms RelativeFM.Spaces.schemeKernel
-#print axioms RelativeFM.Spaces.dbCoh_schemeKernel_iff
-#print axioms RelativeFM.Spaces.isEquivalenceOn_transformOver_schemeKernel_iff
+
+-- Quasi-excellent algebraic spaces are J-2 (`FourierMukai/AlgebraicSpace/QuasiExcellentJ2.lean`)
+#print axioms FourierMukai.AlgebraicSpace.IsQuasiExcellentSpace.isJ2
+#print axioms FourierMukai.AlgebraicSpace.isJ2_of_isLocallyOfFinitePresentationHom
+-- Local rings of schemes étale over a field; finite field extensions as algebraic spaces
+#print axioms AlgebraicGeometry.exists_specStalk_iso_of_etale_over_field
+#print axioms FourierMukai.AlgebraicSpace.isQuasiExcellentSpace_fieldSpace
+#print axioms FourierMukai.AlgebraicSpace.isEtale_extensionHom
+-- Singularity categories (`FourierMukai/SingularityCategory/`)
+#print axioms FourierMukai.SingularityCategory.isTriangulated_dsgMap
+#print axioms FourierMukai.SingularityCategory.trW_perfDbCoh_iff
+#print axioms FourierMukai.SingularityCategory.isFullyFaithfulOnDsg_iff
+#print axioms FourierMukai.SingularityCategory.isEquivalenceOnDsg_iff
+#print axioms FourierMukai.SingularityCategory.nonempty_transformSg_adjunction
+#print axioms FourierMukai.SingularityCategory.full_and_faithful_transformSg_iff
+#print axioms FourierMukai.SingularityCategory.full_and_faithful_symmTransformSg_iff
+#print axioms FourierMukai.SingularityCategory.full_and_faithful_transformSg_iff_trW_unit_app
+#print axioms FourierMukai.SingularityCategory.full_and_faithful_symmTransformSg_iff_trW_counit_app
+#print axioms FourierMukai.SingularityCategory.exists_adjunction_trW_unit_app_iff
+#print axioms FourierMukai.SingularityCategory.full_and_faithful_fibreTransformSg_iff
+#print axioms FourierMukai.SingularityCategory.full_and_faithful_symmFibreTransformSg_iff
+#print axioms FourierMukai.SingularityCategory.isEquivalence_fibreTransformSg_iff
+#print axioms AlgebraicGeometry.Space.isIntegralSpace_iff_of_isNoetherian
+#print axioms FourierMukai.AlgebraicSpace.EtaleGerm.nonempty
+#print axioms
+    FourierMukai.AlgebraicSpace.EtaleGerm.isQuasiExcellentScheme_and_isQuasiExcellent_stalk
+#print axioms FourierMukai.AlgebraicSpace.EtaleGerm.isQuasiAffineHom_localHom
+#print axioms FourierMukai.AlgebraicSpace.EtaleGerm.exists_isAffine_localHom_eq
+#print axioms FourierMukai.SingularityCategory.isRelPerfOver_baseChangeKernel_localHom
+#print axioms
+    FourierMukai.SingularityCategory.nonempty_spanTransform_baseChangeKernel_rightAdjointKernel_iso
+#print axioms FourierMukai.SingularityCategory.exists_dbCoh_nonempty_retract_pull_fst_localHom
+#print axioms FourierMukai.SingularityCategory.trW_pull_fst_localHom
+#print axioms FourierMukai.BaseChange.rightAdjointObjIso
+#print axioms FourierMukai.SingularityCategory.mem_fullyFaithfulLocus_iff
+#print axioms FourierMukai.SingularityCategory.mem_equivalenceLocus_iff
+#print axioms FourierMukai.SingularityCategory.mem_fullyFaithfulLocus_iff_forall
+#print axioms FourierMukai.SingularityCategory.mem_equivalenceLocus_iff_forall
+#print axioms FourierMukai.SingularityCategory.perf_pull_fst_localHom_iff
+#print axioms FourierMukai.SingularityCategory.compl_fullyFaithfulLocus_eq
+#print axioms FourierMukai.SingularityCategory.mem_image_compl_boundedFibreLocus_iff
+#print axioms FourierMukai.SingularityCategory.compl_equivalenceLocus_eq
+#print axioms FourierMukai.SingularityCategory.isOpen_fullyFaithfulLocus
+#print axioms FourierMukai.SingularityCategory.isOpen_equivalenceLocus
+#print axioms FourierMukai.SingularityCategory.tfae_full_and_faithful_transformSg
+#print axioms FourierMukai.SingularityCategory.tfae_isEquivalence_transformSg
+#print axioms FourierMukai.BaseChange.nonempty_pull_rightAdjointKernel_iso
+#print axioms FourierMukai.BaseChange.isRelPerfOver_rightAdjointKernel_baseChange
+#print axioms FourierMukai.SingularityCategory.fibreTransformSg_comp_iff
+#print axioms FourierMukai.SingularityCategory.isRelPerfOver_baseChange_of_isEtale
+#print axioms FourierMukai.SingularityCategory.exists_triangEnvelope_singleton_eq_of_isProperHom
+#print axioms
+    FourierMukai.SingularityCategory.forall_germ_full_and_faithful_iff_mem_fullyFaithfulLocus
+#print axioms FourierMukai.SingularityCategory.forall_germ_isEquivalence_iff_mem_equivalenceLocus
+#print axioms FourierMukai.SingularityCategory.isOpen_fullyFaithfulLocus_of_isQuasiExcellentSpace
+#print axioms FourierMukai.SingularityCategory.isOpen_equivalenceLocus_of_isQuasiExcellentSpace
+#print axioms
+    FourierMukai.SingularityCategory.tfae_full_and_faithful_transformSg_of_isQuasiExcellentSpace
+#print axioms
+    FourierMukai.SingularityCategory.tfae_isEquivalence_transformSg_of_isQuasiExcellentSpace
+#print axioms FourierMukai.SingularityCategory.preimage_fullyFaithfulLocus_eq
+#print axioms FourierMukai.SingularityCategory.preimage_equivalenceLocus_eq
+#print axioms FourierMukai.SingularityCategory.fibreTransformSg_iso_comp_iff
+#print axioms FourierMukai.SingularityCategory.exists_localSpace_iso_extensionSpace
+#print axioms FourierMukai.SingularityCategory.tfae_full_and_faithful_transformSg_extension
+#print axioms FourierMukai.SingularityCategory.tfae_isEquivalence_transformSg_extension
+-- Perfectness on the closed fibre (`FourierMukai/Perfectness/ClosedFibre.lean`)
+#print axioms FourierMukai.Perfectness.perf_iff_perf_pull_of_isClosedMap
+#print axioms FourierMukai.Perfectness.perf_iff_perf_pull_closedFibre
+#print axioms FourierMukai.Perfectness.perf_pull_fst_of_commonPoint
+-- Proper morphisms of finite tor-dimension are quasi-perfect
+-- (`FourierMukai/RelativelyPerfect/ProperFiniteTorDimension.lean`)
+#print axioms FourierMukai.RelativelyPerfect.isQuasiPerfectHom_of_isProperHom
+-- The pointwise supremum of a complex on an algebraic space ([Lan26k, 3.5 to 3.7])
+#print axioms FourierMukai.AlgebraicSpace.isZero_cohomologyStalk_pull_iff_of_isFlat
+#print axioms FourierMukai.AlgebraicSpace.mem_cohomologyDegrees_iff
+#print axioms FourierMukai.AlgebraicSpace.isGreatest_supAt
+#print axioms FourierMukai.AlgebraicSpace.supAt_pull_of_isFlat
+#print axioms FourierMukai.AlgebraicSpace.isGreatest_sup
+
+-- The ideal sheaf of the diagonal on singularity categories ([Lan26g, Section 7])
+#print axioms FourierMukai.SingularityCategory.nonempty_dsgMap_iso_shiftFunctor
+#print axioms FourierMukai.SingularityCategory.isIso_pullPushAdj_unit_app
+#print axioms FourierMukai.SingularityCategory.exists_natTrans_distinguished_counit_idealSheaf
+#print axioms FourierMukai.SingularityCategory.exists_distinguished_counit_idealSheaf
+#print axioms FourierMukai.SingularityCategory.isZero_transformOver_idealSheaf_pull
+#print axioms FourierMukai.SingularityCategory.dbCoh_idealSheaf
+#print axioms FourierMukai.SingularityCategory.nonempty_transformSg_idealSheaf_iso
+#print axioms FourierMukai.SingularityCategory.isEquivalence_transformSg_idealSheaf
+#print axioms FourierMukai.AlgebraicSpace.ptsMap_mem_regularLocus_iff_of_isPullback
+#print axioms FourierMukai.RelativelyPerfect.hasGlobalFiniteTorDimension_of_isFlatHom
+#print axioms FourierMukai.AlgebraicSpace.EtaleGerm.isRegularSpace_localSpace_iff
+#print axioms FourierMukai.SingularityCategory.isIso_structureUnit_snd
+#print axioms FourierMukai.SingularityCategory.isRegularSpace_of_faithful_transformSg_idealSheaf
+#print axioms FourierMukai.SingularityCategory.nonempty_germTransformSg_idealSheaf_iso_shiftFunctor
+#print axioms FourierMukai.SingularityCategory.fullyFaithfulLocus_idealSheaf
+#print axioms FourierMukai.SingularityCategory.equivalenceLocus_idealSheaf
+#print axioms FourierMukai.SingularityCategory.isRelPerfOver_of_spanTransform_preserves
+#print axioms FourierMukai.SingularityCategory.perf_upperTimes_structureQcObj
+#print axioms FourierMukai.SingularityCategory.perf_of_isSmoothHom
+#print axioms FourierMukai.SingularityCategory.isRelPerfOver_of_perf
+#print axioms FourierMukai.SingularityCategory.perf_properRightAdjointKernel
+-- [GL26] Example 2.1, second claim ([Nee92, Theorem 1.1, Lemma 1.2])
+#print axioms Stacks.SubcomplexEnlargement.surjective_toQuotient_f
+#print axioms Stacks.SubcomplexEnlargement.quasiIso_toQuotient
+#print axioms CochainComplex.adicSubmodule_le_comap
+#print axioms CochainComplex.exists_quasiIso_isTorsionBySet_pow
+#print axioms ModuleCat.exists_restrictScalars_iso_of_surjective
+#print axioms CochainComplex.exists_d_eq_smul_of_smul_homology_eq_zero
+#print axioms DerivedCategory.exists_iso_restrictScalars_of_pow
+#print axioms DerivedCategory.exists_comp_eq_id_of_ne_zero
+#print axioms CategoryTheory.MonoidalCategory.tensorPowMap_zero
+#print axioms CategoryTheory.MonoidalCategory.tensorPowMap_succ
+#print axioms CategoryTheory.ObjectProperty.trW_whiskerRight
+#print axioms CategoryTheory.ObjectProperty.trW_whiskerLeft
+#print axioms CategoryTheory.ObjectProperty.prop_tensorPow_tensorObj
+#print axioms CategoryTheory.ObjectProperty.trW_tensorPowMap
+#print axioms CategoryTheory.ObjectProperty.prop_tensorObj_of_whiskerRight_eq_zero
+#print axioms CategoryTheory.ObjectProperty.prop_of_tensorPowMap_whiskerRight_eq_zero
+#print axioms CategoryTheory.ObjectProperty.triangEnvelope_tensorObj
+#print axioms CategoryTheory.ObjectProperty.triangEnvelope_of_whiskerLeft_unitPowMap_eq_zero
+#print axioms CategoryTheory.MonoidalCategory.unitPowMap_zero
+#print axioms CategoryTheory.MonoidalCategory.unitPowMap_succ
+#print axioms CategoryTheory.MonoidalCategory.exists_unitPowMap_one
+#print axioms CategoryTheory.MonoidalCategory.exists_unitPowMap_succ
+#print axioms CategoryTheory.MonoidalCategory.exists_unitPowMap_add
+#print axioms CategoryTheory.shortExact_ideal
+#print axioms CategoryTheory.injective_smul_of_mem_nonZeroDivisors
+#print axioms CategoryTheory.exact_smul_factor_sup_span
+#print axioms CategoryTheory.unitAction_naturality
+#print axioms CategoryTheory.map_whiskerRight_unitAction
+#print axioms CategoryTheory.map_whiskerRight_unitAction_self
+#print axioms CategoryTheory.mem_powAnnihilator_iff
+#print axioms CategoryTheory.le_powAnnihilator
+#print axioms CategoryTheory.powAnnihilator_le_succ
+#print axioms CategoryTheory.mul_mem_powAnnihilator
+#print axioms CategoryTheory.exists_unitPowMap_add_comp_inv
+#print axioms CategoryTheory.eq_zero_of_map_whiskerRight_comp
+#print axioms CategoryTheory.eq_zero_of_map_whiskerLeft_comp
+#print axioms CategoryTheory.eq_zero_of_forall_whiskerRight_comp
+#print axioms CategoryTheory.exists_eq_comp_map_subtype
+#print axioms CategoryTheory.map_subtype_tensorHom_unitAction_comp
+#print axioms CategoryTheory.map_subtype_whiskerRight_unitAction
+#print axioms CategoryTheory.map_smul_whiskerRight_unitAction
+#print axioms CategoryTheory.powAnnihilator_mul_le
+#print axioms CategoryTheory.whiskerRight_unitAction_comp_smul_eq_zero
+#print axioms CategoryTheory.powAnnihilator_sup_span_le
+#print axioms CategoryTheory.exists_unitPowMap_comp_map_mkQ_eq_zero
+#print axioms FourierMukai.Perfectness.exists_distinguished_moduleObj
+#print axioms FourierMukai.Perfectness.exists_unitPowMap_comp_moduleObj_eq_zero
+#print axioms FourierMukai.Perfectness.nonempty_push_representedAffineDerivedAssociated_iso
+#print axioms FourierMukai.Perfectness.isAffineHom_representedSpaceMap
+#print axioms FourierMukai.Perfectness.contains_spec_top
+#print axioms FourierMukai.Perfectness.representedAffineCommRingCatHom_specOverHom
+#print axioms FourierMukai.Perfectness.specOverPoint_hom
+#print axioms FourierMukai.Perfectness.nonempty_push_moduleObj_iso
+#print axioms FourierMukai.Perfectness.comp_eq_zero_of_pull_map_eq_zero
+#print axioms FourierMukai.Perfectness.moduleObj_hom_shift_eq_zero
+#print axioms FourierMukai.Perfectness.contains_spec_residueField
+#print axioms FourierMukai.Perfectness.isField_residueHom
+#print axioms FourierMukai.Perfectness.ker_residueHom
+#print axioms FourierMukai.Perfectness.exists_mul_eq_residueHom
+#print axioms FourierMukai.Perfectness.exists_comp_moduleObj_smul_mkQ_eq_zero
+#print axioms DerivedCategory.mem_homologyAnnihilator_iff
+#print axioms DerivedCategory.exists_annihilator_le_of_homologyAnnihilator_le
+#print axioms FourierMukai.Perfectness.not_isZero_extendScalars_of_homologyAnnihilator_le
+#print axioms FourierMukai.Perfectness.isZero_pull_residueHom_iff
+#print axioms FourierMukai.Perfectness.isNoetherianSpace_yonedaSpace
+#print axioms FourierMukai.Perfectness.fgHomology_sections
+#print axioms FourierMukai.Perfectness.exists_isGE_isLE_sections
+#print axioms FourierMukai.Perfectness.not_isZero_pull_residueHom_of_supp_subset
+#print axioms
+  FourierMukai.Perfectness.triangEnvelope_of_whiskerLeft_unitPowMap_coevaluation_eq_zero
+#print axioms FourierMukai.Perfectness.whiskerLeft_eq_zero_of_iso
+#print axioms FourierMukai.Perfectness.perf_of_distinguished_coevaluation
+#print axioms FourierMukai.Perfectness.contains_spec_quotient
+#print axioms FourierMukai.Perfectness.surjective_quotientHom
+#print axioms FourierMukai.Perfectness.ker_quotientHom
+#print axioms FourierMukai.Perfectness.comp_unit_app_eq_zero_of_comp_moduleObj_mkQ
+#print axioms FourierMukai.Perfectness.nonempty_push_iso_of_restrictScalars_iso
+#print axioms FourierMukai.Perfectness.exists_iso_push_quotientHom
+#print axioms FourierMukai.Perfectness.triangEnvelope_of_supp_subset
+#print axioms FourierMukai.Perfectness.supp_eq_derivedFibreSupport_of_dbCoh
+#print axioms FourierMukai.Perfectness.supp_subset_of_triangEnvelope
+#print axioms FourierMukai.Perfectness.pointsMap_hom_pointsMap_inv
+#print axioms FourierMukai.AlgebraicSpace.supp_eq_of_iso
+#print axioms FourierMukai.Perfectness.supp_pull_subset
+#print axioms FourierMukai.Perfectness.triangEnvelope_of_supp_subset_of_isAffineSpace
+#print axioms FourierMukai.Perfectness.triangEnvelope_singleton_eq_perf_inf_dbCohSupported
+#print axioms
+  FourierMukai.Perfectness.triangEnvelope_singleton_eq_perf_inf_dbCohSupported_yonedaSpace
+#print axioms FourierMukai.Perfectness.pull_map_eq_zero_of_comp_unit_eq_zero
+#print axioms FourierMukai.Perfectness.tensor_push_map_eq_zero
+#print axioms FourierMukai.Perfectness.exists_comp_eq_id_of_isField
+#print axioms FourierMukai.Perfectness.pull_map_eq_zero_of_comp_coevaluation_eq_zero
+#print axioms CategoryTheory.Functor.isZero_obj_of_triangEnvelope_singleton
+-- Localizing subcategories of `D(R)` ([Nee92, Section 2]) and finite locally free coverings
+#print axioms AlgebraicGeometry.Space.nonempty_retract_derivedModulePushforward_structureModule
+#print axioms AlgebraicGeometry.Space.exists_finiteLocallyFree_openCover_lift
+#print axioms CategoryTheory.Limits.initialSigmaCoconeIsColimit
+#print axioms CategoryTheory.Pretriangulated.prop_of_isHomotopyColimit_of_isZero
+#print axioms DerivedCategory.prop_Q_obj_colimit_of_isDirectedOrder
+#print axioms Ideal.ResidueField.exists_linearEquiv_finsupp
+#print axioms DerivedCategory.prop_Q_obj_of_exists_pow_smul_eq_zero
+#print axioms DerivedCategory.prop_Q_obj_of_isInjectiveHull
+#print axioms Stacks.SubcomplexEnlargement.prop_Q_obj_toComplex_of_directed
+#print axioms Stacks.LocalCohomology.exists_pow_smul_mem_sectionsWithSupportIn
+#print axioms Stacks.LocalCohomology.exists_smul_sub_mem_sectionsWithSupportIn
+#print axioms Stacks.LocalCohomology.exists_mem_sectionsWithSupportIn_of_iUnion
+#print axioms Stacks.SubcomplexEnlargement.prop_Q_obj_of_primePart
+#print axioms DerivedCategory.isZero_tensorObj_of_forall_exists_smul_eq_zero
+#print axioms DerivedCategory.exists_injective_iso_Q_obj
+#print axioms DerivedCategory.prop_of_forall_residueFieldObj
+#print axioms DerivedCategory.isZero_residueFieldObj_tensorObj_primePart_of_ne
+#print axioms DerivedCategory.isZero_of_forall_isZero_residueFieldObj_tensorObj
+#print axioms DerivedCategory.isZero_primePart_of_isZero_residueFieldObj_tensorObj
+#print axioms DerivedCategory.prop_of_residueFieldObj_of_not_isZero
+#print axioms CategoryTheory.ObjectProperty.isStableUnderRetracts_of_isClosedUnderCoproducts_nat
+#print axioms DerivedCategory.nonempty_sigma_homology_iso
+#print axioms DerivedCategory.exists_sigma_iso_of_field
+#print axioms DerivedCategory.DerivedTensor.instMonoidalLinear
+#print axioms DerivedCategory.DerivedTensor.exists_restrictScalars_iso_tensorObj
+#print axioms DerivedCategory.prop_tensorObj
+#print axioms DerivedCategory.exists_sigma_iso_residueFieldObj_tensorObj
+#print axioms DerivedCategory.isZero_tensorObj_of_residueFieldLocalizing
+#print axioms DerivedCategory.residueFieldLocalizing_Q_obj
+#print axioms DerivedCategory.residueFieldLocalizing_residueFieldSupport
+#print axioms DerivedCategory.residueFieldSupport_residueFieldLocalizing
+#print axioms DerivedCategory.exists_exactPairing_of_isPerfect
+#print axioms DerivedCategory.isZero_residueFieldObj_tensorObj_iteratedSmulCone_iff
+#print axioms DerivedCategory.prop_iff_forall_residueFieldObj
+#print axioms DerivedCategory.isZero_tensorObj_iff_isZero_rightAdjoint_obj
+#print axioms AlgebraicGeometry.Space.exists_isPullback_isOpenImmersion_of_isClosedImmersion
+#print axioms
+  FourierMukai.Duality.isIso_pullQc_map_upperTimesBaseChange_app_of_isSmooth
+#print axioms
+  FourierMukai.Duality.preservesCoproducts_pullQc_comp_upperTimes_comp_pullQc_of_isSmooth
+#print axioms
+  FourierMukai.Duality.preservesCoproducts_upperTimes_comp_pullQc_comp_pullQc_of_isSmooth
+-- [Nee23, Section 5]: the perfect locus, internal Homs and flat base change for the right adjoint
+#print axioms StacksDraft.Perfect.isPerfect_of_projective_cokernel
+#print axioms DerivedCategory.nonempty_iso_extendScalars_of_flat
+#print axioms FourierMukai.Perfectness.isPerfect_extendScalars_of_projective
+#print axioms FourierMukai.Perfectness.exists_module_forall_flat_iff
+#print axioms FourierMukai.Perfectness.isOpen_setOf_hasFlatRepresentative_localization
+#print axioms FourierMukai.Perfectness.exists_away_isPerfect_of_hasFlatRepresentative
+#print axioms FourierMukai.Perfectness.hasFlatRepresentative_localization_of_flat
+#print axioms FourierMukai.Perfectness.hasFlatRepresentative_of_isScalarTower
+#print axioms
+  FourierMukai.Perfectness.hasTorAmplitudeGE_iff_exists_hasFlatRepresentative_sections
+#print axioms FourierMukai.Perfectness.hasTorAmplitudeGE_pull_of_flat
+#print axioms FourierMukai.Perfectness.exists_basicOpen_isPerfect_of_hasTorAmplitudeGE
+#print axioms
+  FourierMukai.Perfectness.exists_isQuasiCompactSpace_lift_isPerfect_of_range_subset
+#print axioms FourierMukai.Perfectness.isOpen_and_iUnion_torAmplitudeLocus
+#print axioms FourierMukai.Perfectness.range_pointsMap_subset_perfectLocus_of_isFlat
+#print axioms
+  FourierMukai.Perfectness.exists_isQuasiCompactSpace_lift_isPerfect_of_isFlat
+#print axioms FourierMukai.AlgebraicSpace.pushMem_of_forall_openSubspace
+#print axioms FourierMukai.AlgebraicSpace.pushMem_of_forall_isAffineSpace
+#print axioms FourierMukai.AlgebraicSpace.exists_retract_push
+#print axioms FourierMukai.AlgebraicSpace.PushMem.of_isEtale_of_isAffine
+#print axioms FourierMukai.AlgebraicSpace.prop_of_pushMem_of_isEtale
+#print axioms FourierMukai.AlgebraicSpace.isZero_pullQc_qcHom_of_isZero_pullQc
+#print axioms FourierMukai.Duality.isZero_iff_isZero_push_sheafHomObj_pull
+#print axioms FourierMukai.Duality.isIso_iff_isIso_push_sheafHom_pull_map
+#print axioms FourierMukai.AlgebraicSpace.qcHomPullbackMap_naturality_left
+#print axioms FourierMukai.AlgebraicSpace.qcHomPullbackMap_comp
+#print axioms FourierMukai.Duality.isIso_qcHomPullbackMap_of_isOpenImmersion
+#print axioms FourierMukai.Duality.isIso_qcHomPullbackMap_of_range_subset_perfectLocus
+#print axioms FourierMukai.Duality.isIso_upperTimesBaseChange_app_of_perf_pull_push
+#print axioms FourierMukai.Duality.isPerfect_push_of_isPseudoCoherent
+#print axioms FourierMukai.Duality.isIso_upperTimesBaseChange_app_of_isPseudoCoherent
+-- Proper spaces over a field ([Lan26k, Corollary 6.5, proof])
+-- The pointwise supremum of a derived tensor product, and of the transform of a complex supported
+-- at a closed point ([Lan26k, Lemmas 3.8 and 5.1])
+#print axioms FourierMukai.AlgebraicSpace.supp_tensorObj_and_supAt_tensorObj
+#print axioms FourierMukai.AlgebraicSpace.dbCoh_pull
+#print axioms FourierMukai.AlgebraicSpace.dbCoh_tensorObj_of_perf
+#print axioms FourierMukai.AlgebraicSpace.mem_supp_iff_and_supAt_eq_sup_pull_fromSpecStalkHom
+#print axioms FourierMukai.AlgebraicSpace.exists_isClosedImmersion_isFinite_comp
+#print axioms FourierMukai.Invariance.supAt_transformOver_tensorObj
+-- Serre duality over a field, and the cohomology at a point of a complex on a scheme
+-- ([Lan26k, Lemmas 2.5, 2.7, 2.8 and 5.1])
+#print axioms CategoryTheory.isHomDualizing_singleFunctor
+#print axioms AlgebraicGeometry.Space.bijective_toSpanSingleton_id_structureObj
+#print axioms FourierMukai.Duality.exists_dual_bijective_upperShriek_fieldSpace
+#print axioms AlgebraicGeometry.Space.cohomologyZeroEquiv
+#print axioms AlgebraicGeometry.Space.cohomologyZeroEquiv_map
+#print axioms FourierMukai.Duality.exists_linearEquiv_dual_cohomologyZero
+#print axioms FourierMukai.AlgebraicSpace.isZero_cohomologyStalk_iff_derivedStalk
+#print axioms FourierMukai.AlgebraicSpace.supp_eq_univ_of_isDualizingOnRepresented
+#print axioms FourierMukai.Duality.supp_upperShriek_fieldSpace
+#print axioms FourierMukai.Duality.exists_isSerreTrace_upperShriek
+#print axioms FourierMukai.Duality.nonempty_perfTensor_comp_iso
+#print axioms FourierMukai.Duality.nonempty_obj_tensorObj_upperShriek_iso
+#print axioms FourierMukai.Invariance.supAt_transformOver_tensor_upperShriek
+#print axioms FourierMukai.Duality.exists_linearEquiv_dual_cohomologyZero_of_adjunction
+#print axioms FourierMukai.Duality.supp_eq_univ_of_adjunction
+#print axioms FourierMukai.Duality.exists_nonempty_lift_tensor_comp_iso_of_adjunction
+#print axioms FourierMukai.Invariance.supAt_transformOver_tensor_of_adjunction
+-- Depth at closed points of Fourier–Mukai partners ([Lan26k, Theorem 5.2])
+#print axioms Dualizing.IsNormalizedDualizingComplex.exists_depth_eq_and_isGreatest
+#print axioms Stacks.Duality.isNormalizedDualizingComplex_derivedStalk_upperShriek_of_field
+#print axioms FourierMukai.Duality.exists_localRingDepth_eq_and_supAt_upperShriek_eq
+#print axioms FourierMukai.Invariance.localRingDepth_eq_of_isEquivalenceOn
+#print axioms FourierMukai.Invariance.exists_isClosedPt_mem_supp_transformOver
+#print axioms FourierMukai.Invariance.exists_isClosedPt_forall_mem_supp_transformOver
+#print axioms FourierMukai.Invariance.setOf_localRingDepth_eq_of_isEquivalenceOn
+-- The support of a derived tensor product ([Lan26k, Lemma 3.8])
+#print axioms FourierMukai.AlgebraicSpace.dminusCoh_tensorObj
+-- Complexes supported at a closed point or on a closed subspace ([Lan26k, 4.1 to 4.3])
+#print axioms FourierMukai.AlgebraicSpace.exists_perf_supp_eq_singleton
+#print axioms FourierMukai.AlgebraicSpace.isZero_rightDerived_and_not_isZero_of_isPowAnnihilated
+#print axioms FourierMukai.AlgebraicSpace.isZero_rightDerived_and_not_isZero_globalSections
+#print axioms FourierMukai.AlgebraicSpace.nonempty_hom_structureObj_shift_equiv
+#print axioms FourierMukai.AlgebraicSpace.supp_dual
+#print axioms FourierMukai.AlgebraicSpace.dbCoh_tensorObj_dual
+#print axioms FourierMukai.AlgebraicSpace.mem_supp_iff_exists_hom_shift_ne_zero
+#print axioms FourierMukai.AlgebraicSpace.exists_isClosedPt_and_hom_shift_ne_zero
+#print axioms FourierMukai.AlgebraicSpace.exists_iso_push_nthOrderNeighbourhood
+#print axioms FourierMukai.AlgebraicSpace.nonempty_homology_push_iso_of_isFinite
+#print axioms FourierMukai.AlgebraicSpace.isZero_modulePushforward_obj_iff_of_isFinite
+#print axioms FourierMukai.AlgebraicSpace.sup_push_of_isFinite
+-- One-dimensional abelian varieties and their Poincaré sheaf, twisted kernels and the transform of
+-- the structure sheaf of a section ([Lan26k, Example 5.3])
+#print axioms AlgebraicGeometry.nonempty_relativeDifferentials_iso_unit_of_isAbelianVariety
+#print axioms AlgebraicGeometry.genus_eq_one_of_isAbelianVariety
+#print axioms Stacks.Groupoids.isInvertible_poincareSheaf
+#print axioms Stacks.Groupoids.isTrivial_pullbackOver_one_id_mumfordSheaf
+#print axioms Stacks.Groupoids.isTrivial_pullbackOver_id_one_mumfordSheaf
+#print axioms Stacks.Groupoids.nonempty_pullbackOver_point_mumfordSheaf_iso
+#print axioms Stacks.Groupoids.nonempty_poincareSheaf_iso
+#print axioms FourierMukai.IntegralTransform.nonempty_transformOver_twistedKernel_iso
+#print axioms FourierMukai.IntegralTransform.isEquivalenceOn_transformOver_twistedKernel
+#print axioms FourierMukai.IntegralTransform.nonempty_transformOver_push_section_iso
+#print axioms AlgebraicGeometry.Space.smallEtaleDerivedTensorSingleIso
+#print axioms AlgebraicGeometry.Space.representedModuleSingleUnitIso
+#print axioms AlgebraicGeometry.Space.representedModuleSingleTensorIso
+#print axioms AlgebraicGeometry.Space.representedModuleSinglePullbackIso
+#print axioms AlgebraicGeometry.Space.ker_unitStructureMap
+#print axioms AlgebraicGeometry.Space.representedAssociatedModuleIdealSheafIsoKernel
+#print axioms FourierMukai.AlgebraicSpace.nonempty_schemeModule_tensor_iso
+#print axioms FourierMukai.AlgebraicSpace.nonempty_schemeModule_pullback_iso
+#print axioms FourierMukai.AlgebraicSpace.nonempty_pull_schemeModule_iso
+#print axioms FourierMukai.Examples.Elliptic.nonempty_pull_kernel_structureMap_iso
+#print axioms FourierMukai.Examples.Elliptic.nonempty_schemeModule_diagonal_iso
+#print axioms FourierMukai.Examples.nonempty_pull_squareModule_iso
+#print axioms FourierMukai.Examples.isEllipticFibration_of_isAbelianVariety
+#print axioms FourierMukai.Examples.nonempty_poincareKernel_iso
+#print axioms FourierMukai.Examples.isEquivalenceOn_transformOver_poincareKernel
+#print axioms FourierMukai.IntegralTransform.perf_of_tensorObj_iso
+#print axioms FourierMukai.Examples.exists_spacePoint_eq
+#print axioms FourierMukai.Examples.isClosedPt_spacePoint
+#print axioms FourierMukai.Examples.isInvertible_and_isTrivial_poincareSheaf
+#print axioms FourierMukai.Examples.isRegularSpace_of_isAbelianVariety
+#print axioms FourierMukai.Examples.perf_pointSheaf_and_supp_eq
+#print axioms FourierMukai.Examples.nonempty_transformOver_pointSheaf_iso
+#print axioms FourierMukai.Examples.supp_transformOver_pointSheaf
+#print axioms FourierMukai.Examples.localRingDepth_eq_one
+#print axioms FourierMukai.Examples.infinite_supp_transformOver_pointSheaf
+#print axioms FourierMukai.AlgebraicSpace.supp_eq_univ_of_tensorObj_iso
+#print axioms FourierMukai.AlgebraicSpace.supp_push_structureObj_eq_singleton
+-- Zero kernels and regular fibre products (`FourierMukai/Examples/`)
+#print axioms AlgebraicGeometry.IsRegular.isRegularRing_tensorProduct
+#print axioms Stacks.Curves.InseparableGenus.not_isRegular_of_isPullback_negPlaneCubicCurve
+#print axioms FourierMukai.AlgebraicSpace.isRegularSpace_pullback_iff
+#print axioms FourierMukai.SingularityCategory.isEquivalence_fibreTransformSg_iff_of_isZero
+#print axioms Stacks.RelativeProj.exists_isPullback_projectiveBundleToBase_ι
+#print axioms Stacks.RelativeProj.smooth_projectiveBundleToBase
+#print axioms Stacks.RelativeProj.surjective_projectiveBundleToBase
+#print axioms FourierMukai.Examples.not_isEquivalence_and_isEquivalence_fibreTransformSg
+#print axioms FourierMukai.Examples.exists_not_isRegularSpace_pullback_negPlaneCubic
+#print axioms FourierMukai.Examples.exists_isEquivalence_and_not_isEquivalence_fibreTransformSg

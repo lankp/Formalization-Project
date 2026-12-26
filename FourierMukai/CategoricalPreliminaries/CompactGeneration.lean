@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.CompactObjects
 import FourierMukai.WeakApproximability.GeneratorBridge
@@ -9,23 +10,23 @@ import FourierMukai.WeakApproximability.GeneratorBridge
 # The localizing closure and zero detection
 
 For a full subcategory `S` of a triangulated category, `localizingClosure S` is the smallest
-localizing subcategory containing `S` (the paper's `⟨S⟩‾`, [GL26, §2.1]).  An object `G` with
-`⟨G⟩‾ = C` detects zero objects through its shifts: for fixed `E`, the objects `A` with
-`Hom(A, E⟦n⟧) = 0` for all `n` form a localizing subcategory.  This is one direction of
-[GL26, Lemma 2.4]; it needs neither compactness nor coproducts.  The lemma itself is
-`Spaces.Stacks.isPaperGenerator_iff_localizingClosure_eq_top_of_isCompactAb`
-(`FourierMukai/CategoricalPreliminaries/Discharge.lean`).
+localizing subcategory containing `S` (GL26's `⟨S⟩‾`, [GL26, §2.1]).  An object `G` with `⟨G⟩‾ = C`
+detects zero objects through its shifts: for fixed `E`, the objects `A` with `Hom(A, E⟦n⟧) = 0` for
+all `n` form a localizing subcategory.  This is one direction of [GL26, Lemma 2.4]; it needs neither
+compactness nor coproducts.  The lemma itself is
+`CategoricalPreliminaries.isZeroDetecting_iff_localizingClosure_eq_top_of_isCompactAb`
+(`FourierMukai/CategoricalPreliminaries/ClassicalGenerators.lean`).
 
 ## Main definitions
 
-* `RelativeFM.ObjectProperty.localizingClosure`: the localizing closure.
+* `FourierMukai.CategoricalPreliminaries.ObjectProperty.localizingClosure`: the localizing closure.
 
 ## Main results
 
-* `RelativeFM.ObjectProperty.isLocalizingGenerator_iff_localizingClosure_eq_top`: `P` generates by
-  shifts, cones and small coproducts if and only if its localizing closure is everything.
-* `RelativeFM.isPaperGenerator_of_isLocalizingGenerator`: [GL26, Lemma 2.4], direction
-  `⟨G⟩‾ = C ⇒ G` detects zero.
+* `ObjectProperty.isLocalizingGenerator_iff_localizingClosure_eq_top`: `P` generates by shifts,
+  cones and small coproducts if and only if its localizing closure is everything.
+* `FourierMukai.CategoricalPreliminaries.isZeroDetecting_of_isLocalizingGenerator`: [GL26, Lemma
+  2.4], direction `⟨G⟩‾ = C ⇒ G` detects zero.
 
 ## References
 
@@ -34,9 +35,9 @@ localizing subcategory containing `S` (the paper's `⟨S⟩‾`, [GL26, §2.1]).
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
-open CategoryTheory Limits Pretriangulated RelativeWeakApprox ZeroObject
+open CategoryTheory Limits Pretriangulated ZeroObject FourierMukai.WeakApproximability
 
 universe w v₁ u₁
 
@@ -45,15 +46,6 @@ variable {C : Type u₁} [Category.{v₁} C]
   [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
 
 namespace ObjectProperty
-
-/-- The paper's `⟨S⟩‾` (Section 2.1): the intersection of all triangulated,
-isomorphism-closed properties closed under `w`-small coproducts that contain `P`.
-By `le_localizingClosure` and the instances below it is the smallest localizing
-subcategory containing `P`. -/
-def localizingClosure (P : CategoryTheory.ObjectProperty C) :
-    CategoryTheory.ObjectProperty C := fun X =>
-  ∀ (Q : CategoryTheory.ObjectProperty C), Q.IsTriangulated → Q.IsClosedUnderIsomorphisms →
-    (∀ (J : Type w), Q.IsClosedUnderColimitsOfShape (Discrete J)) → P ≤ Q → Q X
 
 variable (P : CategoryTheory.ObjectProperty C)
 
@@ -101,19 +93,18 @@ lemma isLocalizingGenerator_iff_localizingClosure_eq_top :
 
 end ObjectProperty
 
-open ObjectProperty in
 /-- **Lemma 2.4** (`lem:localizing_iff_cpt_gen`), direction `⟨G⟩‾ = T ⇒ G compactly
 generates`: if `G` generates by shifts, cones and `w`-small coproducts, then `G`
 detects zero objects through its shifts.  No compactness, coproducts or compact
 generation is needed.  Reduced to `IsLocalizingGenerator.isZero_of_rightOrthogonal` for the shift
 closure of `G`. -/
-theorem isPaperGenerator_of_isLocalizingGenerator {G : C}
+theorem isZeroDetecting_of_isLocalizingGenerator {G : C}
     (hL : ObjectProperty.IsLocalizingGenerator.{w} (ObjectProperty.singleton G)) :
-    IsPaperGenerator G := by
+    IsZeroDetecting G := by
   intro E hE
   have hL' : ObjectProperty.IsLocalizingGenerator.{w}
       ((ObjectProperty.singleton G).shiftClosure ℤ) :=
     hL.mono ((ObjectProperty.singleton G).le_shiftClosure (A := ℤ))
   exact hL'.isZero_of_rightOrthogonal ((rightOrthogonal_shiftClosure_singleton_iff G E).2 hE)
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

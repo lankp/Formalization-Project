@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.Mates.Calculus
 import Mathlib.CategoryTheory.CommSq
@@ -37,26 +38,25 @@ isomorphisms
 * **Lemma 7.17** (`lem:base_change_mates_pasting`): `theta_vert_comp` (item (1), the `^*`-`_*`
   maps, by description (1) of 7.13 and the associativity of `push`) and `xi_vert_comp` (item (2),
   the `_*`-`^×` maps): compatibility with horizontal pasting.
-* Lemma 7.11(1), inverse formula: `RelativeFM.conjugateEquiv_inv_eq_inv`
+* Lemma 7.11(1), inverse formula: `FourierMukai.CategoricalPreliminaries.conjugateEquiv_inv_eq_inv`
   (`FourierMukai/CategoricalPreliminaries/Mates/Calculus.lean`).
 
 Non-vacuity: `constPullPushData S C` (every space ↦ a fixed category `C`, `pull = push = 𝟭`,
 identity adjunctions) satisfies all axioms, for an arbitrary `S`, and has invertible `θ_□` for every
 square (`constPullPushData_isIso_theta`); `Adjunction.id` supplies the right adjoints `f^×`.
 
-Nothing is assumed: everything is proved from Mathlib and
-`FourierMukai/CategoricalPreliminaries/Mates/Basic.lean`,
+Everything is proved from Mathlib and `FourierMukai/CategoricalPreliminaries/Mates/Basic.lean`,
 `FourierMukai/CategoricalPreliminaries/Mates/Calculus.lean`.
 
 ## Implementation notes
 * Abstract setting: the derived categories, the functors and Lemma 2.13 are replaced by the data
   and the axiom `conj_comp` of `PullPushData`; the results are the categorical content of §7.2.
   Mathlib's `Pseudofunctor (LocallyDiscrete S) Cat` is not used (see `PullPushData`).
-* The right adjoints `f^×` exist only for some `f` in the paper (proper ones); here they are
-  arguments of `xi`, `beta` and `xi_vert_comp` rather than part of `PullPushData`.
-* Mathlib composes functors diagrammatically and writes the associators of `Cat` explicitly: the
-  paper's `L(p')^*Lq^*` is `pull q ⋙ pull p'`, etc.  "Under the canonical pseudofunctorial
-  identifications" in 7.17 is made explicit by whiskering with `pullComp`/`pushComp`.
+* The right adjoints `f^×` exist only for some `f` in [GL26] (proper ones); here they are arguments
+  of `xi`, `beta` and `xi_vert_comp` rather than part of `PullPushData`.
+* Mathlib composes functors diagrammatically and writes the associators of `Cat` explicitly: GL26's
+  `L(p')^*Lq^*` is `pull q ⋙ pull p'`, etc.  "Under the canonical pseudofunctorial identifications"
+  in 7.17 is made explicit by whiskering with `pullComp`/`pushComp`.
 * Lemma 7.8 (`lem:mates_double_cat_iso`, `FourierMukai/CategoricalPreliminaries/Mates/Double.lean`)
   is stated for a strict 2-category with objects in one universe; for the functors of a
   `PullPushData`, between categories in arbitrary universes, its content (the right mate of a
@@ -67,9 +67,9 @@ Nothing is assumed: everything is proved from Mathlib and
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai
 
-namespace BaseChangeMates
+namespace CategoricalPreliminaries
 
 open CategoryTheory CategoryTheory.Functor
 
@@ -233,8 +233,9 @@ variable {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z)
 adjoint pair `(^*, _*)`, isomorphisms `α : (f ≫ g)^* ≅ f^* g^*` and `β : (f ≫ g)_* ≅ g_* f_*` are
 conjugate if and only if the units are compatible ([Lipman, (3.6.2)], condition (3) of Lemma 7.4)
 if and only if the counits are ([Lipman, (3.6.2)ᵒᵖ], condition (2) of Lemma 7.4).  This is
-Lemma 7.4 (`RelativeFM.mate_eq_tfae`) for the composite adjunction `f^* g^* ⊣ g_* f_*` and
-`(f ≫ g)^* ⊣ (f ≫ g)_*`, with the identity functors on both sides of the square.
+Lemma 7.4 (`FourierMukai.CategoricalPreliminaries.mate_eq_tfae`) for the composite adjunction
+`f^* g^* ⊣ g_* f_*` and `(f ≫ g)^* ⊣ (f ≫ g)_*`, with the identity functors on both sides of the
+square.
 
 Source statement: "Note that [Lipman, (3.6.7) (d) (iii)] just means that the isomorphisms
 $f^\ast g^\ast \to (gf)^\ast$ and $(gf)_\ast\to g_\ast f_\ast$ are conjugate to each other, for
@@ -243,17 +244,17 @@ $f^\ast g^\ast \to (gf)^\ast$ and $(gf)_\ast\to g_\ast f_\ast$ are conjugate to 
 theorem tfae_conj (α : P.pull (f ≫ g) ≅ P.pull g ⋙ P.pull f)
     (β : P.push (f ≫ g) ≅ P.push f ⋙ P.push g) :
     List.TFAE [conjugateEquiv ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g)) α.hom = β.inv,
-      RelativeFM.UnitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+      FourierMukai.CategoricalPreliminaries.UnitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
         ((leftUnitor _).hom ≫ α.hom ≫ (rightUnitor _).inv)
         ((rightUnitor _).hom ≫ β.inv ≫ (leftUnitor _).inv),
-      RelativeFM.CounitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+      FourierMukai.CategoricalPreliminaries.CounitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
         ((leftUnitor _).hom ≫ α.hom ≫ (rightUnitor _).inv)
         ((rightUnitor _).hom ≫ β.inv ≫ (leftUnitor _).inv)] := by
   have key : conjugateEquiv ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g)) α.hom = β.inv ↔
-      RelativeFM.mate ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+      FourierMukai.CategoricalPreliminaries.mate ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
         ((leftUnitor _).hom ≫ α.hom ≫ (rightUnitor _).inv) =
         (rightUnitor _).hom ≫ β.inv ≫ (leftUnitor _).inv := by
-    rw [RelativeFM.mate_eq_mateEquiv]
+    rw [FourierMukai.CategoricalPreliminaries.mate_eq_mateEquiv]
     constructor
     · intro h
       rw [← h]
@@ -262,7 +263,8 @@ theorem tfae_conj (α : P.pull (f ≫ g) ≅ P.pull g ⋙ P.pull f)
     · intro h
       ext
       simp [conjugateEquiv, h]
-  have h := RelativeFM.mate_eq_tfae ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+  have h := FourierMukai.CategoricalPreliminaries.mate_eq_tfae ((P.adj g).comp (P.adj f))
+    (P.adj (f ≫ g))
     ((leftUnitor _).hom ≫ α.hom ≫ (rightUnitor _).inv)
     ((rightUnitor _).hom ≫ β.inv ≫ (leftUnitor _).inv)
   tfae_have 1 ↔ 2 := key.trans (h.out 1 3)
@@ -272,7 +274,7 @@ theorem tfae_conj (α : P.pull (f ≫ g) ≅ P.pull g ⋙ P.pull f)
 /-- Remark 7.23 (1), the compatibility of the units of an adjoint pair ([Lipman, (3.6.2)]):
 the conjugacy `conj_comp` in the form of Lemma 7.4 (3). -/
 theorem unitSquare_pullComp :
-    RelativeFM.UnitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+    FourierMukai.CategoricalPreliminaries.UnitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
       ((leftUnitor _).hom ≫ (P.pullComp f g).hom ≫ (rightUnitor _).inv)
       ((rightUnitor _).hom ≫ (P.pushComp f g).inv ≫ (leftUnitor _).inv) :=
   ((P.tfae_conj f g (P.pullComp f g) (P.pushComp f g)).out 1 2).1 (P.conj_comp f g)
@@ -280,7 +282,7 @@ theorem unitSquare_pullComp :
 /-- Remark 7.23 (1), the compatibility of the counits of an adjoint pair
 ([Lipman, (3.6.2)ᵒᵖ]): the conjugacy `conj_comp` in the form of Lemma 7.4 (2). -/
 theorem counitSquare_pullComp :
-    RelativeFM.CounitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
+    FourierMukai.CategoricalPreliminaries.CounitSquare ((P.adj g).comp (P.adj f)) (P.adj (f ≫ g))
       ((leftUnitor _).hom ≫ (P.pullComp f g).hom ≫ (rightUnitor _).inv)
       ((rightUnitor _).hom ≫ (P.pushComp f g).inv ≫ (leftUnitor _).inv) :=
   ((P.tfae_conj f g (P.pullComp f g) (P.pushComp f g)).out 1 3).1 (P.conj_comp f g)
@@ -595,6 +597,6 @@ example (X : S) :
 
 end Example
 
-end BaseChangeMates
+end CategoricalPreliminaries
 
-end RelativeFM
+end FourierMukai

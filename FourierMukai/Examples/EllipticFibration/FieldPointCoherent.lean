@@ -38,9 +38,10 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
+
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -59,7 +60,7 @@ theorem isFiniteSumOf_unit_of_isField (U : BigFppfOver B S hS)
     (hU : IsField Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
     (M : Space.Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))
     (hq : M.IsQuasicoherentOnSite) [SheafOfModules.IsCoherentOnSite M] :
-    Spaces.Elliptic.DerivedSplitting.IsFiniteSumOf (SheafOfModules.unit _) M := by
+    Examples.Elliptic.DerivedSplitting.IsFiniteSumOf (SheafOfModules.unit _) M := by
   let _ : Field Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) := hU.toField
   let R := Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
   have hTa : IsAffineChart B S hS (yoneda.obj U) (idEtaleChart B S hS U) :=
@@ -83,22 +84,8 @@ theorem isFiniteSumOf_unit_of_isField (U : BigFppfOver B S hS)
     (asIso ((representedAffineAssociatedAdjunction B S hS U).counit.app M)).symm ≪≫
       (representedAffineAssociated B S hS U).mapIso eW ≪≫
       representedAffineAssociatedSigmaUnitIso (B := B) (S := S) (hS := hS) (U := U) d
-  refine ⟨Fin d, inferInstance, fun i => SheafOfModules.ιFree (ULift.up i) ≫ eP.inv, ⟨?_⟩⟩
-  refine Cofan.IsColimit.mk _
-    (fun s => eP.hom ≫ Cofan.IsColimit.desc (SheafOfModules.isColimitFreeCofan _)
-      (fun j => s.inj j.down)) (fun s i => ?_) (fun s m hm => ?_)
-  · change (SheafOfModules.ιFree (ULift.up i) ≫ eP.inv) ≫ eP.hom ≫ _ = _
-    rw [Category.assoc]
-    erw [Iso.inv_hom_id_assoc]
-    exact Cofan.IsColimit.fac (SheafOfModules.isColimitFreeCofan _) (fun j => s.inj j.down)
-      (ULift.up i)
-  · have h : eP.inv ≫ m = Cofan.IsColimit.desc (SheafOfModules.isColimitFreeCofan _)
-        (fun j => s.inj j.down) :=
-      Cofan.IsColimit.hom_ext (SheafOfModules.isColimitFreeCofan _) _ _ fun j => by
-        rw [Cofan.IsColimit.fac, SheafOfModules.freeCofan_inj]
-        exact (Category.assoc _ _ _).symm.trans (hm j.down)
-    calc m = eP.hom ≫ eP.inv ≫ m := (Iso.hom_inv_id_assoc eP m).symm
-      _ = _ := by rw [h]
+  exact (Examples.Elliptic.DerivedSplitting.IsFiniteSumOf.of_isColimit
+    (SheafOfModules.isColimitFreeCofan (ULift.{u} (Fin d)))).of_iso eP.symm
 
 variable {B S hS} in
 /-- **A coherent module on `Spec k` is a finite sum of copies of `𝒪`**: for a representative
@@ -106,8 +93,8 @@ variable {B S hS} in
 of `Spec k` (`coh`: quasi-coherent and coherent) is a finite coproduct of copies of the structure
 sheaf (`isFiniteSumOf_unit_of_isField` at `U = Spec k`). -/
 theorem isFiniteSumOf_unit_of_coh {X : AlgebraicSpaces B S hS} (x : Representative X)
-    (M : Space.Modules.{u, u} B S hS x.space.1 x.space.2) (hM : Spaces.coh x.space M) :
-    Spaces.Elliptic.DerivedSplitting.IsFiniteSumOf (SheafOfModules.unit _) M := by
+    (M : Space.Modules.{u, u} B S hS x.space.1 x.space.2) (hM : AlgebraicSpace.coh x.space M) :
+    Examples.Elliptic.DerivedSplitting.IsFiniteSumOf (SheafOfModules.unit _) M := by
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj (x.siteObject B S hS X.1)) :=
     inferInstanceAs (IsAffine (Spec (.of x.carrier)))
   have : SheafOfModules.IsCoherentOnSite M := hM.2
@@ -115,4 +102,4 @@ theorem isFiniteSumOf_unit_of_coh {X : AlgebraicSpaces B S hS} (x : Representati
     (MulEquiv.isField (Field.toIsField x.carrier)
       (Scheme.ΓSpecIso (CommRingCat.of x.carrier)).commRingCatIsoToRingEquiv.toMulEquiv) M hM.1
 
-end RelativeFM.SpacesVerified
+end FourierMukai.Examples.Elliptic

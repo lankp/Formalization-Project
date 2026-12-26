@@ -5,6 +5,7 @@ Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Defs
 import FourierMukai.AlgebraicSpace.Dimension.Defs
+import FourierMukai.ForMathlib.Topology.Sober
 import FourierMukai.Tags.Attribute
 import StacksFrontier.AlgebraicGeometry.Properties.Dimension
 import StacksFrontier.AlgebraicGeometry.Spaces.AbsolutelyQuasiSeparatedAffine
@@ -38,8 +39,8 @@ An algebraic space that is finitely presented over a field is decent and locally
 In the namespace `FourierMukai.AlgebraicSpace`:
 
 * `isClosed_singleton_of_chartPoint`: [Lan26k, Lemma 2.1].
-* `isEquidimensional_yonedaSpace_iff`, `isEquidimensional_iff_of_isDecentSpace`:
-  [Lan26k, Remark 2.3].
+* `isGreatest_dimensionAtPoint_yonedaSpace`, `isEquidimensional_yonedaSpace_iff`,
+  `isEquidimensional_iff_of_isDecentSpace`: [Lan26k, Remark 2.3].
 * `topologicalKrullDim_le_dimension`, `topologicalKrullDim_eq_dimension_of_surjective`,
   `isClosed_and_ringKrullDim_stalk_eq_dimensionAtPoint`,
   `exists_isClosedPt_and_ringKrullDim_stalk_eq`: [Lan26k, Lemma 2.4].
@@ -48,7 +49,7 @@ In the namespace `FourierMukai.AlgebraicSpace`:
 
 That a point `u` of a chart `a` lies above the point `x` of $|X|$ is AxiomMath's
 `AlgebraicGeometry.Space.ChartPoint`.  The field is given by a morphism from $X$ to its spectrum,
-the algebraic space `RelativeFM.Spaces.Points.fieldSpace` over the base.
+the algebraic space `FourierMukai.AlgebraicSpace.fieldSpace` over the base.
 
 ## References
 
@@ -62,8 +63,7 @@ algebraic space, Krull dimension, étale chart, closed point, equidimensional
 
 noncomputable section
 
-open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-  TopologicalSpace RelativeFM.Spaces.Statements RelativeFM.Spaces.Points
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space TopologicalSpace
 
 universe u
 
@@ -298,17 +298,43 @@ end Field
 
 section Equidimensional
 
-/-- **Remark 2.3** (`rmk:equidimensional_schemes`), schemes.
+/-- **Remark 2.3** (`rmk:equidimensional_schemes`), the dimension at a point: for a scheme `U`
+locally of finite type over a field and a point `u` of `U`, the dimension of the algebraic space `U`
+at `u` is the maximum of the Krull dimensions of the irreducible components of `U` that contain `u`.
 
 Source statement: "Let $X$ be a scheme locally of finite type over a field $k$. For every
 $x \in X$, $\dim_x(X)$ is the maximum of the Krull dimensions of the irreducible components of $X$
-containing $x$ [Stacks, Tag 0A21]. [...] Hence, $X$ is equidimensional in the sense of
-Definition 2.2 if, and only if, all irreducible components of $X$ have the same Krull dimension."
+containing $x$ [Stacks, Tag 0A21]."
 
-The first assertion is AxiomMath's
-`AlgebraicGeometry.exists_mem_irreducibleComponents_topologicalKrullDim_eq_topologicalKrullDimAt`,
-with `AlgebraicGeometry.topologicalKrullDimAt_eq_iSup_irreducibleComponents`.  That all irreducible
-components have the same dimension is AxiomMath's `TopologicalSpace.Equidimensional`. -/
+The proof uses AxiomMath's
+`AlgebraicGeometry.exists_mem_irreducibleComponents_topologicalKrullDim_eq_topologicalKrullDimAt`
+and `AlgebraicGeometry.topologicalKrullDimAt_eq_iSup_irreducibleComponents` (Stacks 0A21).  The
+point of the algebraic space given by `u` is the point `x` that lies below `u` in the chart
+`𝟙 : U ⟶ U`. -/
+@[paper Lan26k "rmk:equidimensional_schemes" "(dimension at a point)"]
+theorem isGreatest_dimensionAtPoint_yonedaSpace {k : Type u} [Field k]
+    (g : (BigFppfOver.toScheme B S hS).obj U ⟶ Spec (.of k)) [LocallyOfFiniteType g]
+    {u : (BigFppfOver.toScheme B S hS).obj U} {x : Pts (yonedaSpace B S hS U)}
+    (hu : ChartPoint B S hS U (𝟙 _) u x) :
+    IsGreatest {d | ∃ Z ∈ irreducibleComponents ((BigFppfOver.toScheme B S hS).obj U),
+      u ∈ Z ∧ topologicalKrullDim Z = d}
+      (dimensionAtPoint B S hS (yonedaSpace B S hS U).1 (yonedaSpace B S hS U).2 x) := by
+  rw [dimensionAtPoint_eq_of_chartPoint (X := yonedaSpace B S hS U)
+    (presheaf_etale_of_iso B S hS (Iso.refl (yoneda.obj U))) hu]
+  refine ⟨exists_mem_irreducibleComponents_topologicalKrullDim_eq_topologicalKrullDimAt k _ g u, ?_⟩
+  rintro _ ⟨Z, hZ, huZ, rfl⟩
+  rw [topologicalKrullDimAt_eq_iSup_irreducibleComponents k _ g u]
+  exact le_iSup₂ (f := fun W (_ : W ∈ {W ∈ irreducibleComponents _ | u ∈ W}) ↦
+    topologicalKrullDim W) Z ⟨hZ, huZ⟩
+
+/-- **Remark 2.3** (`rmk:equidimensional_schemes`), schemes.
+
+Source statement: "Let $X$ be a scheme locally of finite type over a field $k$. [...] Hence, $X$ is
+equidimensional in the sense of Definition 2.2 if, and only if, all irreducible components of $X$
+have the same Krull dimension."
+
+That all irreducible components have the same dimension is AxiomMath's
+`TopologicalSpace.Equidimensional`. -/
 @[paper Lan26k "rmk:equidimensional_schemes" "(schemes)"]
 theorem isEquidimensional_yonedaSpace_iff {k : Type u} [Field k]
     (g : (BigFppfOver.toScheme B S hS).obj U ⟶ Spec (.of k)) [LocallyOfFiniteType g] :
@@ -332,8 +358,7 @@ theorem isEquidimensional_yonedaSpace_iff {k : Type u} [Field k]
     obtain ⟨η, hη⟩ := QuasiSober.sober hZ.1 (isClosed_of_mem_irreducibleComponents Z hZ)
     obtain ⟨Z', hZ', hηZ', hZd⟩ :=
       exists_mem_irreducibleComponents_topologicalKrullDim_eq_topologicalKrullDimAt k _ g η
-    obtain rfl : Z = Z' := hZ.eq_of_subset hZ'.1 (hη.def ▸ closure_minimal
-      (Set.singleton_subset_iff.2 hηZ') (isClosed_of_mem_irreducibleComponents Z' hZ'))
+    obtain rfl := hη.eq_of_mem_irreducibleComponents hZ hZ' hηZ'
     rw [hZd, ← h, H, hd]
   · obtain ⟨u, rfl⟩ := (schemePointsHomeomorph B S hS U).symm.surjective x
     rw [h, hd]

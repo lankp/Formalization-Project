@@ -1,7 +1,8 @@
-@RelativeFM.SphericalTwist.isEquivalence_twist : ∀ {C : Type u_2} [inst : CategoryTheory.Category.{u_1, u_2} C]
-  [inst_1 : CategoryTheory.Preadditive C] [inst_2 : CategoryTheory.Limits.HasZeroObject C]
-  [inst_3 : CategoryTheory.HasShift C ℤ] [inst_4 : ∀ (n : ℤ), (CategoryTheory.shiftFunctor C n).Additive]
-  [inst_5 : CategoryTheory.Pretriangulated C] (E : C) (d : ℤ),
+@FourierMukai.Examples.SphericalTwist.isEquivalence_twist : ∀ {C : Type u_2}
+  [inst : CategoryTheory.Category.{u_1, u_2} C] [inst_1 : CategoryTheory.Preadditive C]
+  [inst_2 : CategoryTheory.Limits.HasZeroObject C] [inst_3 : CategoryTheory.HasShift C ℤ]
+  [inst_4 : ∀ (n : ℤ), (CategoryTheory.shiftFunctor C n).Additive] [inst_5 : CategoryTheory.Pretriangulated C] (E : C)
+  (d : ℤ),
   d ≠ 0 →
     (∀ (t : E ⟶ E), t ≠ 0 → CategoryTheory.IsIso t) →
       ∀ (θ : E ⟶ (CategoryTheory.shiftFunctor C d).obj E),
@@ -58,64 +59,79 @@
                                       CategoryTheory.Pretriangulated.Triangle.mk (ev.app F) (ι.app F) (δ.app F) ∈
                                         CategoryTheory.Pretriangulated.distinguishedTriangles) →
                                     T.IsEquivalence
-RelativeFM.Triang.instBicategory : CategoryTheory.Bicategory RelativeFM.Triang.TriangCat
-@RelativeFM.Triang.isAdjunctionInTriang_iff : ∀ {X Y : RelativeFM.Triang.TriangCat} (f : X ⟶ Y) (g : Y ⟶ X)
-  (adj : f.F ⊣ g.F), RelativeFM.Triang.IsAdjunctionInTriang f g adj ↔ adj.CommShift ℤ
-@RelativeFM.Bicategorical.unitsComparisonIso_spec : ∀ {B : Type u_3} [inst : CategoryTheory.Bicategory B] {a b : B}
-  {f : a ⟶ b} {g : b ⟶ a} (adj adj' : CategoryTheory.Bicategory.Adjunction f g),
-  CategoryTheory.IsIso (RelativeFM.Bicategorical.unitsComparison adj adj') ∧
+FourierMukai.CategoricalPreliminaries.Triang.instBicategory : CategoryTheory.Bicategory
+  FourierMukai.CategoricalPreliminaries.Triang.TriangCat
+@FourierMukai.CategoricalPreliminaries.Triang.isAdjunctionInTriang_iff : ∀
+  {X Y : FourierMukai.CategoricalPreliminaries.Triang.TriangCat} (f : X ⟶ Y) (g : Y ⟶ X) (adj : f.F ⊣ g.F),
+  FourierMukai.CategoricalPreliminaries.Triang.IsAdjunctionInTriang f g adj ↔ adj.CommShift ℤ
+@FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparisonIso_spec : ∀ {B : Type u_3}
+  [inst : CategoryTheory.Bicategory B] {a b : B} {f : a ⟶ b} {g : b ⟶ a}
+  (adj adj' : CategoryTheory.Bicategory.Adjunction f g),
+  CategoryTheory.IsIso (FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparison adj adj') ∧
     adj'.unit =
         CategoryTheory.CategoryStruct.comp adj.unit
-          (CategoryTheory.Bicategory.whiskerLeft f (RelativeFM.Bicategorical.unitsComparisonIso adj adj').hom) ∧
+          (CategoryTheory.Bicategory.whiskerLeft f
+            (FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparisonIso adj adj').hom) ∧
       adj'.counit =
           CategoryTheory.CategoryStruct.comp
-            (CategoryTheory.Bicategory.whiskerRight (RelativeFM.Bicategorical.unitsComparisonIso adj adj').inv f)
+            (CategoryTheory.Bicategory.whiskerRight
+              (FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparisonIso adj adj').inv f)
             adj.counit ∧
         ∀ (γ : g ≅ g),
           (adj'.unit = CategoryTheory.CategoryStruct.comp adj.unit (CategoryTheory.Bicategory.whiskerLeft f γ.hom) ↔
-              γ.hom = RelativeFM.Bicategorical.unitsComparison adj adj') ∧
+              γ.hom = FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparison adj adj') ∧
             (adj'.counit =
                 CategoryTheory.CategoryStruct.comp (CategoryTheory.Bicategory.whiskerRight γ.inv f) adj.counit ↔
-              γ.hom = RelativeFM.Bicategorical.unitsComparison adj adj')
-@RelativeFM.Triang.twist_and_unitsComparisonIso_spec : ∀ {X Y : RelativeFM.Triang.TriangCat} {f : X ⟶ Y} {g : Y ⟶ X}
+              γ.hom = FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparison adj adj')
+@FourierMukai.CategoricalPreliminaries.Triang.twist_and_unitsComparisonIso_spec : ∀
+  {X Y : FourierMukai.CategoricalPreliminaries.Triang.TriangCat} {f : X ⟶ Y} {g : Y ⟶ X}
   (adj adj' : CategoryTheory.Bicategory.Adjunction f g),
   (∀ (β : g ≅ g),
-      (RelativeFM.Bicategorical.twist adj β).unit =
+      (FourierMukai.CategoricalPreliminaries.Bicategorical.twist adj β).unit =
           CategoryTheory.CategoryStruct.comp adj.unit (CategoryTheory.Bicategory.whiskerLeft f β.hom) ∧
-        (RelativeFM.Bicategorical.twist adj β).counit =
+        (FourierMukai.CategoricalPreliminaries.Bicategorical.twist adj β).counit =
           CategoryTheory.CategoryStruct.comp (CategoryTheory.Bicategory.whiskerRight β.inv f) adj.counit) ∧
-    CategoryTheory.IsIso (RelativeFM.Bicategorical.unitsComparison adj adj') ∧
+    CategoryTheory.IsIso (FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparison adj adj') ∧
       adj'.unit =
           CategoryTheory.CategoryStruct.comp adj.unit
-            (CategoryTheory.Bicategory.whiskerLeft f (RelativeFM.Bicategorical.unitsComparisonIso adj adj').hom) ∧
+            (CategoryTheory.Bicategory.whiskerLeft f
+              (FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparisonIso adj adj').hom) ∧
         adj'.counit =
             CategoryTheory.CategoryStruct.comp
-              (CategoryTheory.Bicategory.whiskerRight (RelativeFM.Bicategorical.unitsComparisonIso adj adj').inv f)
+              (CategoryTheory.Bicategory.whiskerRight
+                (FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparisonIso adj adj').inv f)
               adj.counit ∧
           ∀ (γ : g ≅ g),
             (adj'.unit = CategoryTheory.CategoryStruct.comp adj.unit (CategoryTheory.Bicategory.whiskerLeft f γ.hom) ↔
-                γ.hom = RelativeFM.Bicategorical.unitsComparison adj adj') ∧
+                γ.hom = FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparison adj adj') ∧
               (adj'.counit =
                   CategoryTheory.CategoryStruct.comp (CategoryTheory.Bicategory.whiskerRight γ.inv f) adj.counit ↔
-                γ.hom = RelativeFM.Bicategorical.unitsComparison adj adj')
-@RelativeFM.Bicategorical.mateEquiv_eq_tfae : ∀ {B : Type u_3} [inst : CategoryTheory.Bicategory B] {c d e f : B}
-  {g : c ⟶ e} {h : d ⟶ f} {l₁ : c ⟶ d} {r₁ : d ⟶ c} {l₂ : e ⟶ f} {r₂ : f ⟶ e}
-  (adj₁ : CategoryTheory.Bicategory.Adjunction l₁ r₁) (adj₂ : CategoryTheory.Bicategory.Adjunction l₂ r₂)
+                γ.hom = FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparison adj adj')
+@FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_eq_tfae : ∀ {B : Type u_3}
+  [inst : CategoryTheory.Bicategory B] {c d e f : B} {g : c ⟶ e} {h : d ⟶ f} {l₁ : c ⟶ d} {r₁ : d ⟶ c} {l₂ : e ⟶ f}
+  {r₂ : f ⟶ e} (adj₁ : CategoryTheory.Bicategory.Adjunction l₁ r₁) (adj₂ : CategoryTheory.Bicategory.Adjunction l₂ r₂)
   (α : CategoryTheory.CategoryStruct.comp g l₂ ⟶ CategoryTheory.CategoryStruct.comp l₁ h)
   (β : CategoryTheory.CategoryStruct.comp r₁ g ⟶ CategoryTheory.CategoryStruct.comp h r₂),
-  [(CategoryTheory.Bicategory.mateEquiv adj₁ adj₂) α = β, RelativeFM.Bicategorical.CounitSquare adj₁ adj₂ α β,
-      RelativeFM.Bicategorical.UnitSquare adj₁ adj₂ α β].TFAE
-@RelativeFM.Bicategorical.adjunction_isEquivalence_tfae : ∀ {B : Type u_3} [inst : CategoryTheory.Bicategory B]
-  {a b : B} {f : a ⟶ b} {g : b ⟶ a} (adj : CategoryTheory.Bicategory.Adjunction f g),
-  [RelativeFM.Bicategorical.IsEquivalence f, RelativeFM.Bicategorical.IsEquivalence g,
-      RelativeFM.Bicategorical.RepresentablyFullyFaithful f ∧ RelativeFM.Bicategorical.RepresentablyFullyFaithful g,
-      CategoryTheory.IsIso adj.unit ∧ CategoryTheory.IsIso adj.counit].TFAE
-@RelativeFM.Triang.adjunction_isEquivalence_tfae : ∀ {X Y : RelativeFM.Triang.TriangCat} {f : X ⟶ Y} {g : Y ⟶ X}
+  [(CategoryTheory.Bicategory.mateEquiv adj₁ adj₂) α = β,
+      FourierMukai.CategoricalPreliminaries.Bicategorical.CounitSquare adj₁ adj₂ α β,
+      FourierMukai.CategoricalPreliminaries.Bicategorical.UnitSquare adj₁ adj₂ α β].TFAE
+@FourierMukai.CategoricalPreliminaries.Bicategorical.adjunction_isEquivalence_tfae : ∀ {B : Type u_3}
+  [inst : CategoryTheory.Bicategory B] {a b : B} {f : a ⟶ b} {g : b ⟶ a}
   (adj : CategoryTheory.Bicategory.Adjunction f g),
-  [RelativeFM.Bicategorical.IsEquivalence f, RelativeFM.Bicategorical.IsEquivalence g,
-      RelativeFM.Bicategorical.RepresentablyFullyFaithful f ∧ RelativeFM.Bicategorical.RepresentablyFullyFaithful g,
+  [FourierMukai.CategoricalPreliminaries.Bicategorical.IsEquivalence f,
+      FourierMukai.CategoricalPreliminaries.Bicategorical.IsEquivalence g,
+      FourierMukai.CategoricalPreliminaries.Bicategorical.RepresentablyFullyFaithful f ∧
+        FourierMukai.CategoricalPreliminaries.Bicategorical.RepresentablyFullyFaithful g,
       CategoryTheory.IsIso adj.unit ∧ CategoryTheory.IsIso adj.counit].TFAE
-@RelativeFM.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂ : ∀ {B : Type u_3}
+@FourierMukai.CategoricalPreliminaries.Triang.adjunction_isEquivalence_tfae : ∀
+  {X Y : FourierMukai.CategoricalPreliminaries.Triang.TriangCat} {f : X ⟶ Y} {g : Y ⟶ X}
+  (adj : CategoryTheory.Bicategory.Adjunction f g),
+  [FourierMukai.CategoricalPreliminaries.Bicategorical.IsEquivalence f,
+      FourierMukai.CategoricalPreliminaries.Bicategorical.IsEquivalence g,
+      FourierMukai.CategoricalPreliminaries.Bicategorical.RepresentablyFullyFaithful f ∧
+        FourierMukai.CategoricalPreliminaries.Bicategorical.RepresentablyFullyFaithful g,
+      CategoryTheory.IsIso adj.unit ∧ CategoryTheory.IsIso adj.counit].TFAE
+@FourierMukai.CategoricalPreliminaries.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂ : ∀ {B : Type u_3}
   [inst : CategoryTheory.Bicategory B] {c d e f : B} {g : c ⟶ e} {h : d ⟶ f} {l₁ : c ⟶ d} {r₁ : d ⟶ c} {l₂ : e ⟶ f}
   {r₂ : f ⟶ e} (adj₁ : CategoryTheory.Bicategory.Adjunction l₁ r₁) (adj₂ : CategoryTheory.Bicategory.Adjunction l₂ r₂)
   (α : CategoryTheory.CategoryStruct.comp g l₂ ⟶ CategoryTheory.CategoryStruct.comp l₁ h),
@@ -123,30 +139,44 @@ RelativeFM.Triang.instBicategory : CategoryTheory.Bicategory RelativeFM.Triang.T
       (CategoryTheory.CategoryStruct.comp (CategoryTheory.Bicategory.associator r₁ g l₂).hom (adj₁.homEquiv₁ α)) =
     adj₁.homEquiv₁
       (CategoryTheory.CategoryStruct.comp (adj₂.homEquiv₂ α) (CategoryTheory.Bicategory.associator l₁ h r₂).hom)
-@RelativeFM.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence : ∀ {B : Type u_3} [inst : CategoryTheory.Bicategory B]
-  {c d e f : B} {g : c ⟶ e} {h : d ⟶ f} {l₁ : c ⟶ d} {r₁ : d ⟶ c} {l₂ : e ⟶ f} {r₂ : f ⟶ e}
-  (adj₁ : CategoryTheory.Bicategory.Adjunction l₁ r₁) (adj₂ : CategoryTheory.Bicategory.Adjunction l₂ r₂)
+@FourierMukai.CategoricalPreliminaries.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence : ∀ {B : Type u_3}
+  [inst : CategoryTheory.Bicategory B] {c d e f : B} {g : c ⟶ e} {h : d ⟶ f} {l₁ : c ⟶ d} {r₁ : d ⟶ c} {l₂ : e ⟶ f}
+  {r₂ : f ⟶ e} (adj₁ : CategoryTheory.Bicategory.Adjunction l₁ r₁) (adj₂ : CategoryTheory.Bicategory.Adjunction l₂ r₂)
   (α : CategoryTheory.CategoryStruct.comp g l₂ ⟶ CategoryTheory.CategoryStruct.comp l₁ h),
-  RelativeFM.Bicategorical.IsEquivalence g →
-    RelativeFM.Bicategorical.IsEquivalence h →
+  FourierMukai.CategoricalPreliminaries.Bicategorical.IsEquivalence g →
+    FourierMukai.CategoricalPreliminaries.Bicategorical.IsEquivalence h →
       (CategoryTheory.IsIso ((CategoryTheory.Bicategory.mateEquiv adj₁ adj₂) α) ↔ CategoryTheory.IsIso α)
-@RelativeFM.existsUnique_unitTransnatural : ∀ {C : Type u_3} {D : Type u_4}
+@FourierMukai.CategoricalPreliminaries.existsUnique_unitTransnatural : ∀ {C : Type u_3} {D : Type u_4}
   [inst : CategoryTheory.Category.{u_1, u_3} C] [inst_1 : CategoryTheory.Category.{u_2, u_4} D]
   [inst_2 : CategoryTheory.HasShift C ℤ] [inst_3 : CategoryTheory.HasShift D ℤ] {F : CategoryTheory.Functor C D}
   {G : CategoryTheory.Functor D C} (adj : F ⊣ G) [inst_4 : F.CommShift ℤ],
-  ∃! ζ, RelativeFM.Trans.UnitTransnatural adj (CategoryTheory.Functor.commShiftIso F 1) ζ
-'RelativeFM.SphericalTwist.isEquivalence_twist' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.Triang.instBicategory' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.Triang.isAdjunctionInTriang_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.Bicategorical.unitsComparisonIso_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.Triang.twist_and_unitsComparisonIso_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.Bicategorical.mateEquiv_eq_tfae' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.Bicategorical.adjunction_isEquivalence_tfae' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.Triang.adjunction_isEquivalence_tfae' depends on axioms: [propext, Classical.choice, Quot.sound]
-'RelativeFM.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂' depends on axioms: [propext,
+  ∃! ζ, FourierMukai.CategoricalPreliminaries.Trans.UnitTransnatural adj (CategoryTheory.Functor.commShiftIso F 1) ζ
+'FourierMukai.Examples.SphericalTwist.isEquivalence_twist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourierMukai.CategoricalPreliminaries.Triang.instBicategory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourierMukai.CategoricalPreliminaries.Triang.isAdjunctionInTriang_iff' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-'RelativeFM.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence' depends on axioms: [propext,
+'FourierMukai.CategoricalPreliminaries.Bicategorical.unitsComparisonIso_spec' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-'RelativeFM.existsUnique_unitTransnatural' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourierMukai.CategoricalPreliminaries.Triang.twist_and_unitsComparisonIso_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_eq_tfae' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CategoricalPreliminaries.Bicategorical.adjunction_isEquivalence_tfae' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CategoricalPreliminaries.Triang.adjunction_isEquivalence_tfae' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CategoricalPreliminaries.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CategoricalPreliminaries.Bicategorical.isIso_mateEquiv_iff_of_isEquivalence' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourierMukai.CategoricalPreliminaries.existsUnique_unitTransnatural' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

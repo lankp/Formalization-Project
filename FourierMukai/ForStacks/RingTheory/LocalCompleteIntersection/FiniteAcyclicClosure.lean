@@ -323,7 +323,9 @@ Source statement: "A Noetherian local ring $R$ with residue field $\kappa$ is a 
 intersection if, and only if, the Betti numbers of $\kappa$ over $R$ have polynomial growth."
 
 Complete intersections are AxiomMath's `LocalCompleteIntersection.IsCompleteIntersectionRing`
-(Stacks, Tag 09Q3), the Betti numbers are `IsLocalRing.bettiNumber` and polynomial growth is
+(Stacks, Tag 09Q3), the Betti numbers are `IsLocalRing.bettiNumber`, the lengths of
+$\operatorname{Ext}^n_R(\kappa, \kappa)$, which are finite
+(`IsLocalRing.isFiniteLength_ext_residueField`), and polynomial growth is
 `HasPolynomialGrowth`. -/
 @[paper Lan26l "lem:gulliksen"]
 theorem isCompleteIntersectionRing_iff_hasPolynomialGrowth_bettiNumber

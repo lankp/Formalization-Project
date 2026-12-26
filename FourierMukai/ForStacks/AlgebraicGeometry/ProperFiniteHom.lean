@@ -1,0 +1,45 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import StacksFrontier.AlgebraicGeometry.DerivedVarieties.CoherentCharacterizationFiniteExt
+import StacksFrontier.AlgebraicGeometry.Duality.ExtensionZeroCoherent.DeligneSystemHom
+import StacksFrontier.AlgebraicGeometry.Perfect.RegularBoundedCoherentPerfect
+
+/-!
+# Finite-dimensional spaces of morphisms on a regular proper scheme
+
+On a regular scheme `X` proper over a field `k` the space of morphisms between two bounded complexes
+with coherent cohomology is finite-dimensional: the first one is perfect ([Stacks, Tag 0FDC]), and
+AxiomMath has the statement for a perfect complex and a bounded coherent one ([Stacks, Tag 0FYD]).
+
+## Main results
+
+* `AlgebraicGeometry.finiteDimensional_hom_shift_of_isRegular`.
+-/
+
+open CategoryTheory CategoryTheory.Limits
+open Stacks.AlgebraicGeometry.DerivedVarieties Stacks.AlgebraicGeometry.PerfectCohomology
+
+universe u
+
+namespace AlgebraicGeometry
+
+attribute [local instance] HasDerivedCategory.standard
+
+variable {k : Type u} [Field k] (X : Over (Spec (.of k))) [IsProper X.hom]
+
+/-- **`Hom(A, B⟦n⟧)` is finite-dimensional** for `A` and `B` in `D^b_coh(X)`, with `X` regular and
+proper over the field `k`. -/
+theorem finiteDimensional_hom_shift_of_isRegular (hX : IsRegular X.left)
+    {A B : DerivedCategory X.left.Modules} (hA : boundedCoherentDerived X.left A)
+    (hB : boundedCoherentDerived X.left B) (n : ℤ) :
+    letI : Linear k X.left.Modules := modulesLinear k X
+    FiniteDimensional k (A ⟶ B⟦n⟧) := by
+  let : Linear k X.left.Modules := modulesLinear k X
+  have h := CoherentCharacterization.cardinalSum_rank_ext_lt_aleph0_of_derivedCategoryBBounded'
+    X B hB A (isPerfect_of_isBoundedCoherent_of_isRegular hX A hA)
+  exact Module.rank_lt_aleph0_iff.1 ((Cardinal.le_sum _ n).trans_lt h)
+
+end AlgebraicGeometry

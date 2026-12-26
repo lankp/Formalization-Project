@@ -32,20 +32,20 @@ The base scheme is the terminal scheme, which is `Spec ℤ`
 
 ## Main definitions
 
-* `RelativeFM.Spaces.Dbcoh.primeFieldHom`: the closed immersion `Spec 𝔽_p ⟶ Spec ℤ`.
-* `RelativeFM.Spaces.Dbcoh.primeSkyscraperSum`: the complex `K`.
+* `FourierMukai.BaseChange.primeFieldHom`: the closed immersion `Spec 𝔽_p ⟶ Spec ℤ`.
+* `FourierMukai.BaseChange.primeSkyscraperSum`: the complex `K`.
 
 ## Main results
 
-* `RelativeFM.Spaces.Dbcoh.represents_primeFieldPoint_iff`: a representative `Spec k ⟶ Spec ℤ`
+* `FourierMukai.BaseChange.represents_primeFieldPoint_iff`: a representative `Spec k ⟶ Spec ℤ`
   represents the point `(p)` if and only if `p = 0` in `k`.
-* `RelativeFM.Spaces.Dbcoh.nonempty_pull_primeSkyscraperSum_iso_of_forall_ne`: `Lt^*K ≅ 𝒪` at
+* `FourierMukai.BaseChange.nonempty_pull_primeSkyscraperSum_iso_of_forall_ne`: `Lt^*K ≅ 𝒪` at
   the points other than the `p_n`.
-* `RelativeFM.Spaces.Dbcoh.nonempty_pull_primeSkyscraperSum_iso`: `Lt^*K ≅ 𝒪 ⊕ 𝒪[n] ⊕ 𝒪[n+1]` at
+* `FourierMukai.BaseChange.nonempty_pull_primeSkyscraperSum_iso`: `Lt^*K ≅ 𝒪 ⊕ 𝒪[n] ⊕ 𝒪[n+1]` at
   the point `p_n`.
-* `RelativeFM.Spaces.Dbcoh.isZero_homology_primeSkyscraperSum`: the cohomology of `K` vanishes in
+* `FourierMukai.BaseChange.isZero_homology_primeSkyscraperSum`: the cohomology of `K` vanishes in
   positive degrees.
-* `RelativeFM.Spaces.Dbcoh.not_isZero_homology_primeSkyscraperSum`: the cohomology of `K` in
+* `FourierMukai.BaseChange.not_isZero_homology_primeSkyscraperSum`: the cohomology of `K` in
   degree `-n` is nonzero for every `n ≥ 1`.
 
 ## References
@@ -57,9 +57,10 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Dbcoh
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace
+
 
 universe u
 
@@ -86,9 +87,9 @@ theorem contains_spec_primeField : B.Contains (Spec (.of (PrimeField.{u} p))) :=
   Space.contains_spec_of_locallyOfFiniteType hZ (terminal.from _)
 
 /-- `Spec 𝔽_p` as an object of the big fppf site over `Spec ℤ`.
-An abbreviation: the instances on `Points.fieldObject` apply to it. -/
+An abbreviation: the instances on `AlgebraicSpace.fieldObject` apply to it. -/
 abbrev primeFieldObject : BigFppfOver B (⊤_ Scheme.{u}) hZ :=
-  Points.fieldObject hZ (contains_spec_primeField hZ p) (terminal.from _)
+  AlgebraicSpace.fieldObject hZ (contains_spec_primeField hZ p) (terminal.from _)
 
 /-- `Spec ℤ` as an object of the big fppf site over itself.
 An abbreviation: the lemmas on the terminal object `Over.mk (𝟙 _)` apply to it. -/
@@ -98,7 +99,7 @@ abbrev specIntObject : BigFppfOver B (⊤_ Scheme.{u}) hZ :=
 /-- `Spec ℤ`, the base scheme, as an algebraic space.
 An abbreviation: the statements on `baseSpace` apply to it. -/
 abbrev specIntSpace : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ :=
-  baseSpace B (⊤_ Scheme.{u}) hZ
+  AlgebraicSpace.baseSpace B (⊤_ Scheme.{u}) hZ
 
 /-- The ring of global functions of `Spec ℤ`, as an object of the site.
 An abbreviation: the statements on `Γ(U, ⊤)` for an affine `U` apply to it. -/
@@ -119,9 +120,9 @@ local instance (x : Representative (specIntSpace hZ)) :
   inferInstanceAs (IsAffine (Spec (.of x.carrier)))
 
 /-- `Spec 𝔽_p` as an algebraic space over `Spec ℤ`.
-An abbreviation: the statements on `Points.fieldSpace` apply to it. -/
+An abbreviation: the statements on `AlgebraicSpace.fieldSpace` apply to it. -/
 abbrev primeFieldSpace : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ :=
-  Points.fieldSpace hZ (contains_spec_primeField hZ p) (terminal.from _)
+  AlgebraicSpace.fieldSpace hZ (contains_spec_primeField hZ p) (terminal.from _)
 
 /-- The structure morphism `Spec 𝔽_p ⟶ Spec ℤ` in the big fppf site.
 An abbreviation: the lemmas on morphisms to the terminal object apply to it. -/
@@ -135,7 +136,7 @@ abbrev primeFieldHom : primeFieldSpace hZ p ⟶ specIntSpace hZ :=
 
 /-- The point `(p) ∈ |Spec ℤ|`, the class of `Spec 𝔽_p ⟶ Spec ℤ`. -/
 def primeFieldPoint : Pts (specIntSpace hZ) :=
-  (Points.ofHom (primeFieldHom hZ p)).point
+  (AlgebraicSpace.ofHom (primeFieldHom hZ p)).point
 
 /-- A representative `Spec k ⟶ Spec ℤ` represents the point `(p)` if and only if `p = 0` in `k`. -/
 theorem represents_primeFieldPoint_iff (x : Representative (specIntSpace hZ)) :
@@ -347,7 +348,7 @@ def homologyPrimeSkyscraperSummandIso (n : ℕ+) (j : ℤ) :
 theorem isZero_homology_primeSkyscraperSummand (n : ℕ+) (j : ℤ) (h : j ≠ -n) :
     IsZero ((DerivedCategory.homologyFunctor _ j).obj (primeSkyscraperSummand hZ p n)) := by
   obtain ⟨N, _, ⟨i⟩⟩ := exists_push_primeFieldHom_iso_single hZ (p n)
-  exact (Kernels.isZero_homology_singleFunctor_obj N (by lia)).of_iso
+  exact (DerivedCategory.isZero_homology_singleFunctor_obj N (by lia)).of_iso
     (homologyPrimeSkyscraperSummandIso hZ p n j ≪≫
       (DerivedCategory.homologyFunctor _ (n + j)).mapIso i)
 
@@ -370,7 +371,7 @@ theorem nonempty_homology_primeSkyscraperSum_iso (n : ℕ+) :
   obtain ⟨i⟩ := (DerivedCategory.homologyFunctor _ (-n : ℤ)).nonempty_obj_biprod_sigma_iso_biprod
     (structureDerived (specIntSpace hZ)) (primeSkyscraperSummand hZ p) n
     fun m hm ↦ isZero_homology_primeSkyscraperSummand hZ p m _ (by simpa using hm.symm)
-  exact ⟨i ≪≫ (isoZeroBiprod (Kernels.isZero_homology_singleFunctor_obj _ (by simp))).symm⟩
+  exact ⟨i ≪≫ (isoZeroBiprod (DerivedCategory.isZero_homology_singleFunctor_obj _ (by simp))).symm⟩
 
 /-- The cohomology of `K` in a degree `j` other than the `-n`, `n ≥ 1`, is that of `𝒪`. -/
 theorem nonempty_homology_primeSkyscraperSum_iso_of_forall_ne (j : ℤ) (h : ∀ n : ℕ+, j ≠ -n) :
@@ -384,7 +385,7 @@ theorem nonempty_homology_primeSkyscraperSum_iso_of_forall_ne (j : ℤ) (h : ∀
 theorem isZero_homology_primeSkyscraperSum (j : ℤ) (h : 0 < j) :
     IsZero ((DerivedCategory.homologyFunctor _ j).obj (primeSkyscraperSum hZ p)) := by
   obtain ⟨i⟩ := nonempty_homology_primeSkyscraperSum_iso_of_forall_ne hZ p j fun n ↦ by lia
-  exact (Kernels.isZero_homology_singleFunctor_obj _ h.ne').of_iso i
+  exact (DerivedCategory.isZero_homology_singleFunctor_obj _ h.ne).of_iso i
 
 /-- **`K` is not bounded below**: its cohomology in degree `-n` is nonzero for every `n ≥ 1`. -/
 theorem not_isZero_homology_primeSkyscraperSum (n : ℕ+) :
@@ -400,4 +401,4 @@ theorem not_dbqc_primeSkyscraperSum : ¬ Dbqc (specIntSpace hZ) (primeSkyscraper
 
 end Sum
 
-end RelativeFM.Spaces.Dbcoh
+end FourierMukai.BaseChange

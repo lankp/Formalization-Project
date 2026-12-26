@@ -54,7 +54,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified
+namespace FourierMukai.Examples
 
 universe u v w
 
@@ -145,7 +145,7 @@ theorem representedGlobalSectionsRingEquiv_compat (a : Γ((BigFppfOver.toScheme 
 /-- **`Γ(h_U, 𝒪)` is a field when `Γ(T, 𝒪_T)` is.** -/
 theorem globalFunctionsIsField_of_isField
     (h : IsField Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) :
-    Spaces.Elliptic.GlobalFunctionsIsField
+    Examples.Elliptic.GlobalFunctionsIsField
       (⟨yoneda.obj U, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S
           hS) :=
   MulEquiv.isField h (representedGlobalSectionsRingEquiv U).toMulEquiv
@@ -155,12 +155,12 @@ theorem globalFunctionsIsField_of_isField
 `Γ(h_T, 𝒪) ≅ Γ(T, 𝒪_T) ≅ k` (Stacks 0BUG, `Elliptic.IsGenusOneCurve.isIso_globalSections`). -/
 theorem globalFunctionsIsField_of_isGenusOneCurve {k : Type u} [Field k]
     (π : (BigFppfOver.toScheme B S hS).obj U ⟶ Spec (.of k)) [IsProper π]
-    (h : Spaces.Elliptic.IsGenusOneCurve π) :
-    Spaces.Elliptic.GlobalFunctionsIsField
+    (h : Examples.Elliptic.IsGenusOneCurve π) :
+    Examples.Elliptic.GlobalFunctionsIsField
       (⟨yoneda.obj U, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S
           hS) :=
   haveI := h.isIso_globalSections
   globalFunctionsIsField_of_isField U (MulEquiv.isField (Field.toIsField k)
     (asIso ((Scheme.ΓSpecIso (.of k)).inv ≫ π.appTop)).symm.commRingCatIsoToRingEquiv.toMulEquiv)
 
-end RelativeFM.SpacesVerified
+end FourierMukai.Examples

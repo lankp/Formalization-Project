@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.GluedNormalization
 
@@ -12,7 +13,8 @@ the normalized generator `G'[m] ⊕ j_!G_U` of [LP26, Lemma 4.3] is compact.
 
 ## Main results
 
-* `RelativeWeakApprox.isCompactAb_normalizedGenerator`: Lemma 4.3(2), compactness part.
+* `FourierMukai.WeakApproximability.isCompactAb_normalizedGenerator`: Lemma 4.3(2), compactness
+  part.
 
 ## References
 
@@ -21,7 +23,7 @@ the normalized generator `G'[m] ⊕ j_!G_U` of [LP26, Lemma 4.3] is compact.
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -50,12 +52,12 @@ categories have the common hom universe `v`, as required by `IsCompactAb`. -/
 theorem isCompactAb_normalizedGenerator (R : Recollement DZ D DU)
     (G' : D) (GU : DU) (m : ℤ)
     [HasBinaryBiproduct (G'⟦m⟧) (R.jShriek.obj GU)]
-    (hG'compact : IsCompactAb G') (hGUcompact : IsCompactAb GU) :
-    IsCompactAb (G'⟦m⟧ ⊞ R.jShriek.obj GU) :=
+    (hG'compact : IsCompactAb.{v} G') (hGUcompact : IsCompactAb.{v} GU) :
+    IsCompactAb.{v} (G'⟦m⟧ ⊞ R.jShriek.obj GU) :=
   isCompactAb_biprod (isCompactAb_shift G' m hG'compact)
-    (R.isCompactAb_jShriek_obj hGUcompact)
+    (recollement_jShriek_compact R hGUcompact)
 
 end Recollement
 
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability
 

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.Adjoints.UpperTimes
 import FourierMukai.Duality.PerfectBaseChange
@@ -19,9 +20,8 @@ spaces along étale charts, exactly as AxiomMath does for local complete interse
 (`isLocalCompleteIntersection_of_comp_of_isSmooth`, whose chart argument is repeated here because
 AxiomMath keeps it private).
 
-In Neeman, arXiv:1406.7599, proof of Lemma 6.5, this is the step "since `p` is smooth, the open
-subset on which `f = p ∘ i` is of finite Tor-dimension is the one on which `i` is" ([19, p. 246,
-3.6] there).  Nothing is assumed.
+In [Nee23], proof of Lemma 6.5, this is the step "since `p` is smooth, the open subset on which
+`f = p ∘ i` is of finite Tor-dimension is the one on which `i` is" ([19, p. 246, 3.6] there).
 
 ## Main results
 
@@ -32,7 +32,7 @@ noncomputable section
 
 open CategoryTheory AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified.Duality
+namespace FourierMukai.Duality
 
 universe u
 
@@ -90,6 +90,6 @@ theorem isPerfect_of_comp_of_isSmooth {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
   exact (holdsOnEveryEtaleChart_iff_surjectiveChart B S hS _ hP hX hY f).mpr
     ⟨Zp, V', A, d, p, hAEtale, hdEtale, hASurj, hAf, hPp⟩
 
-end RelativeFM.SpacesVerified.Duality
+end FourierMukai.Duality
 
-#print axioms RelativeFM.SpacesVerified.Duality.isPerfect_of_comp_of_isSmooth
+#print axioms FourierMukai.Duality.isPerfect_of_comp_of_isSmooth

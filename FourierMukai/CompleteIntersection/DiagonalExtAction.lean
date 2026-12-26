@@ -325,9 +325,10 @@ $\operatorname{Ext}^{e + n}$.  The module structure is `instModuleSymmetricAlgeb
 generator `ξ` acts by $u \mapsto \xi \cdot u = u[2] \circ (\xi \otimes^{\mathbf L}_R M)$
 (`ι_smul_of_diagonalExt`).
 
-Source statement: "Consequently, $\oplus_{n\in\mathbb{Z}}\operatorname{Ext}^n_R(M,N)$ is a graded
-module over the symmetric algebra $\operatorname{Sym}_R(\operatorname{Ext}^2_{R\otimes_k R}(R,R))$
-where the Ext module inside the symmetric algebra is placed in degree two." -/
+Source statement: "Let $\xi\in\operatorname{Ext}^2_{R\otimes_k R}(R,R)$. Choose $M,N\in D(R)$. [...]
+Consequently, $\oplus_{n\in\mathbb{Z}}\operatorname{Ext}^n_R(M,N)$ is a graded module over the
+symmetric algebra $\operatorname{Sym}_R(\operatorname{Ext}^2_{R\otimes_k R}(R,R))$ where the Ext
+module inside the symmetric algebra is placed in degree two." -/
 @[paper Lan26l "lem:central" "(graded module)"]
 theorem gradedSMul_symmetricAlgebraExt (M N : DerivedCategory (ModuleCat.{u} R)) :
     SetLike.GradedSMul (SymmetricAlgebra.homogeneousSubmodule R

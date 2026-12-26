@@ -1,0 +1,96 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukaiExamples.AlgebraicSpace.Coherence
+import FourierMukaiExamples.AlgebraicSpace.Conservative
+import FourierMukaiExamples.AlgebraicSpace.DerivedFibre
+import FourierMukaiExamples.AlgebraicSpace.InternalHom
+import FourierMukaiExamples.AlgebraicSpace.Invertible
+import FourierMukaiExamples.AlgebraicSpace.Points
+import FourierMukaiExamples.AlgebraicSpace.PointwiseSup
+import FourierMukaiExamples.AlgebraicSpace.Regular
+import FourierMukaiExamples.AlgebraicSpace.Supported
+import FourierMukaiExamples.BaseChange.BaseSpace
+import FourierMukaiExamples.BaseChange.BoundedCoherent
+import FourierMukaiExamples.BaseChange.Cube
+import FourierMukaiExamples.BaseChange.ProjectiveSpace
+import FourierMukaiExamples.BaseChange.Properness
+import FourierMukaiExamples.BaseChange.RelativeDual
+import FourierMukaiExamples.BaseChange.ResidueFields
+import FourierMukaiExamples.BaseChange.UpperShriek
+import FourierMukaiExamples.CategoricalPreliminaries.CompactObject
+import FourierMukaiExamples.CategoricalPreliminaries.EssentiallyDense
+import FourierMukaiExamples.CategoricalPreliminaries.LocalizingGenerator
+import FourierMukaiExamples.CategoricalPreliminaries.TwoCategory
+import FourierMukaiExamples.CompleteIntersection.Deviations
+import FourierMukaiExamples.Duality.BaseChange
+import FourierMukaiExamples.Duality.Compactification
+import FourierMukaiExamples.Duality.EtaleShriek
+import FourierMukaiExamples.Duality.Gorenstein
+import FourierMukaiExamples.Duality.RepresentedCoherent
+import FourierMukaiExamples.Duality.SerreFunctor
+import FourierMukaiExamples.EllipticFibration.GenusOneCurve
+import FourierMukaiExamples.EllipticFibration.IdentityMorphism
+import FourierMukaiExamples.EllipticFibration.PlaneCubic
+import FourierMukaiExamples.Invariance.ZeroObject
+import FourierMukaiExamples.Kernels.ArithmeticConic
+import FourierMukaiExamples.Kernels.Composition
+import FourierMukaiExamples.Kernels.Equivalence
+import FourierMukaiExamples.Kernels.FieldExtension
+import FourierMukaiExamples.Kernels.OpenClosed
+import FourierMukaiExamples.Kernels.ProjectiveBundle
+import FourierMukaiExamples.Kernels.RelativelyPerfect
+import FourierMukaiExamples.Kernels.ZeroKernel
+import FourierMukaiExamples.Mates.AdjointTripleScheme
+import FourierMukaiExamples.Mates.ConstantPullPush
+import FourierMukaiExamples.Mates.MateRestrict
+import FourierMukaiExamples.Mates.TorIndependence
+import FourierMukaiExamples.Openness.FibreTransform
+import FourierMukaiExamples.Openness.Locus
+import FourierMukaiExamples.Openness.Setup
+import FourierMukaiExamples.OrthogonalDecomposition.VectorSpaces
+import FourierMukaiExamples.Perfectness.ClosedPoints
+import FourierMukaiExamples.Perfectness.Locality
+import FourierMukaiExamples.Perfectness.Locus
+import FourierMukaiExamples.Perfectness.Representatives
+import FourierMukaiExamples.PoincareBundle.AbelianVariety
+import FourierMukaiExamples.PreferredEquivalence.Recollement
+import FourierMukaiExamples.Recollement.DistinguishedSquare
+import FourierMukaiExamples.Recollement.OpenImmersion
+import FourierMukaiExamples.Reflexivity.InvolutionInternalHom
+import FourierMukaiExamples.Reflexivity.ZeroObject
+import FourierMukaiExamples.RelativelyPerfect.IdentityMorphism
+import FourierMukaiExamples.RelativelyQuasiPerfect.Adjoint
+import FourierMukaiExamples.RelativelyQuasiPerfect.BoxGeneration
+import FourierMukaiExamples.RelativelyQuasiPerfect.IdentityMorphism
+import FourierMukaiExamples.RelativelyQuasiPerfect.Involution
+import FourierMukaiExamples.RelativelyQuasiPerfect.Preservation
+import FourierMukaiExamples.RelativelyQuasiPerfect.UpperShriekPullback
+import FourierMukaiExamples.Schemes.CuspidalCubic
+import FourierMukaiExamples.Schemes.DualNumbers
+import FourierMukaiExamples.Schemes.Hypersurfaces
+import FourierMukaiExamples.Schemes.OpenClosedPushforward
+import FourierMukaiExamples.Schemes.ProjectiveDualNumbers
+import FourierMukaiExamples.Schemes.ProjectiveEquivalence
+import FourierMukaiExamples.Schemes.ProjectivePullback
+import FourierMukaiExamples.Schemes.ProjectiveSpace
+import FourierMukaiExamples.Schemes.SquareZero
+import FourierMukaiExamples.Schemes.TwoPoints
+import FourierMukaiExamples.SphericalTwist.SpanningFamily
+import FourierMukaiExamples.TateResolution.ExteriorAlgebra
+import FourierMukaiExamples.WeakApproximability.ElementarySquare
+import FourierMukaiExamples.WeakApproximability.Gluing
+import FourierMukaiExamples.WeakApproximability.ModuleCategory
+import FourierMukaiExamples.WeakApproximability.PseudoCoherent
+import FourierMukaiExamples.WeakApproximability.Recollement
+import FourierMukaiExamples.WeakApproximability.SupportRecollement
+import FourierMukaiExamples.WeakApproximability.Vanishing
+
+/-!
+# Examples
+
+The root of the examples which show that the hypotheses of the results of the library hold together.
+No module of the library imports them.
+-/

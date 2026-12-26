@@ -19,16 +19,18 @@ Zariski site.
 
 ## Main results
 
-* `RelativeFM.Spaces.exists_linear_equivalence_boundedCoherentDerived`: the equivalence of
-  `D^b_coh` of the two schemes.
+* `FourierMukai.IntegralTransform.exists_linear_equivalence_boundedCoherentDerived`: the equivalence
+  of `D^b_coh` of the two schemes.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-open RelativeFM.Spaces.Kernels RelativeFM.Spaces.Openness RelativeFM.Spaces.Statements
+open FourierMukai.CategoricalPreliminaries FourierMukai.Openness
 
-namespace RelativeFM.Spaces
+namespace FourierMukai.IntegralTransform
+
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -104,4 +106,4 @@ theorem exists_linear_equivalence_boundedCoherentDerived (k : Type u) [CommRing 
   have : Ψ.Linear k := ObjectProperty.linear_lift _ _ _ k
   infer_instance
 
-end RelativeFM.Spaces
+end FourierMukai.IntegralTransform

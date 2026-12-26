@@ -85,7 +85,7 @@ def distance():
     import json
     rows.append(('`scripts/nolints.json`: findings of `runLinter`', len(json.loads(rd('scripts/nolints.json')))))
     rows.append(('`scripts/nolints-style.txt`: exceptions of `lint-style`',
-                 sum(1 for l in rd('scripts/nolints-style.txt').splitlines() if l.strip() and not l.startswith('#'))))
+                 sum(1 for l in rd('scripts/nolints-style.txt').splitlines() if l.strip() and not l.startswith('--'))))
     return rows
 
 def render():

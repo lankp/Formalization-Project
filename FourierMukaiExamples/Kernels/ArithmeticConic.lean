@@ -1,0 +1,117 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.Examples.ArithmeticConic.DiagonalKernel
+import FourierMukai.Examples.ArithmeticConic.SingularityCategory
+import FourierMukai.Examples.EllipticFibration.FibrationBaseChange
+import FourierMukai.Openness.Locus.OpenSubspace
+import FourierMukai.SingularityCategory.DiagonalIdealSetup
+import FourierMukai.SingularityCategory.EtaleBaseChange
+import FourierMukaiExamples.Kernels.ZeroKernel
+
+/-!
+# The ideal sheaf of the diagonal of an arithmetic conic
+
+Let `R = ℤ[√-3]`, let `f : Y ⟶ Spec R` be the conic `xy = 25z²`, and `𝓘` the ideal sheaf of its
+diagonal.  The loci `fm_sg(𝓘)` and `FM_sg(𝓘)` are the complement of the prime `𝔭₂` over `2`.
+
+* After base change to the open subspace `Spec R ∖ {𝔭₂}` the loci are everything.
+* Over the local ring `T` of `R` at `(5)`, which is regular, `Φ_𝓘^sg` is an autoequivalence of
+  `D_sg(Y ×_R T)`, and this category is not zero.
+
+## Main results
+
+* `FourierMukai.Examples.ArithmeticConic.equivalenceLocus_baseChange_openSubspace`
+* `FourierMukai.Examples.ArithmeticConic.isRegularSpace_and_exists_not_isZero_dsg`
+
+## Hypotheses shown to hold together
+
+* [Lan26g, Proposition 1.8]: an étale morphism and a kernel whose loci are neither empty nor
+  everything.
+* [Lan26g, Corollary 1.11]: a regular base and a proper Gorenstein morphism `f` with
+  `𝒪 ≅ Rf_*𝒪` for which `Φ_𝓘^sg` is an autoequivalence of a category that is not zero.
+
+## References
+
+* [Lan26g] P. Lank, *Germwise singular Fourier–Mukai partnerships*.
+-/
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+open FourierMukai.AlgebraicSpace FourierMukai.AlgebraicSpace.Elliptic FourierMukai.IntegralTransform
+  FourierMukai.IntegralTransform.Elliptic FourierMukai.SingularityCategory
+  FourierMukai.Examples.Elliptic
+
+universe u
+
+namespace FourierMukai.Examples.ArithmeticConic
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance] pointTopology
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {B : BigFppfSite.{u}} (hR : B.Contains (Spec (.of BaseRing.{u})))
+
+/-- Let `V = Spec R ∖ {𝔭₂}`, an open subspace of `Spec R` with inclusion `t`.  The locus
+`FM_sg(𝓘)` is `V`, and after base change along the étale morphism `t` it is all of `V`. -/
+theorem equivalenceLocus_baseChange_openSubspace (hqe : IsQuasiExcellentSpace (base hR))
+    (hV : IsOpen ({pointTwo hR}ᶜ : Set (Pts (base hR)))) :
+    let t := Openness.openSubspaceι _ hV
+    equivalenceLocus (conic hR) (conic hR) (idealSheaf (conic hR)) = {pointTwo hR}ᶜ ∧
+      equivalenceLocus (pullback.snd (conic hR) t) (pullback.snd (conic hR) t)
+        (baseChangeKernel (conic hR) (conic hR) t (idealSheaf (conic hR))) = Set.univ := by
+  intro t
+  have h := (fullyFaithfulLocus_and_equivalenceLocus_conic hR).2
+  refine ⟨h, ?_⟩
+  have hS' := isNoetherianSpace_base hR
+  have hf := isProperHom_conic hR
+  have hfl := isFlatHom_conic hR
+  have hI := isRelPerfOver_idealSheaf_conic hR
+  have hIb := dbCoh_idealSheaf_conic hR
+  have hW := BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal
+    (pullback.snd (conic hR) (conic hR))
+    (BaseChange.isNoetherianSpace_of_isProperHom B.contains_terminal _ hS' hf)
+    (BaseChange.isProperHom_snd hf)
+  let adjZ := coheratorAdj B.contains_terminal _ hW.1 hW.2.1
+  have hr := isRelPerfOver_properRightAdjointKernel_idealSheaf (conic hR) hS' hf adjZ
+    (isGorensteinHom_conic hR) hIb.1.2
+  have ht : IsEtale B _ hR t.hom :=
+    isEtale_of_isOpenImmersion B _ hR (Openness.isOpenImmersion_openSubspaceι _ hV)
+  have hp := preimage_equivalenceLocus_eq (conic hR) (conic hR) t hS'
+    (Openness.isNoetherianSpace_openSubspace _ hV B.contains_terminal hS') hf hfl hf hfl
+    ⟨_, hIb.1.2⟩ hIb hI.1 hI.2 adjZ hr.1 hr.2 ht hqe
+  refine hp.symm.trans (Set.eq_univ_of_forall fun x ↦ ?_)
+  rw [Set.mem_preimage, h]
+  exact (Openness.range_ptsMap_openSubspaceι _ hV).subset ⟨x, rfl⟩
+
+/-- Let `T` be the spectrum of the local ring of an étale germ of `Spec R` at `(5)`, and `g` the
+base change of the conic to `T`.  Then `T` is regular, `g` is proper and Gorenstein, and the
+category `D_sg` of its source is not zero. -/
+theorem isRegularSpace_and_exists_not_isZero_dsg (s : EtaleGerm (base hR) (pointFive hR)) :
+    IsRegularSpace s.localSpace ∧ IsProperHom (pullback.snd (conic hR) s.localHom) ∧
+      IsGorensteinHom (pullback.snd (conic hR) s.localHom) ∧
+      IsEquivalenceOnDsg (transformOver (pullback.snd (conic hR) s.localHom)
+        (pullback.snd (conic hR) s.localHom) (idealSheaf (pullback.snd (conic hR) s.localHom))) ∧
+      ∃ A : Dsg (pullback (conic hR) s.localHom), ¬ IsZero A := by
+  have hS' := isNoetherianSpace_base hR
+  have hf := isProperHom_conic hR
+  have hT := s.isNoetherianSpace_localSpace hS'
+  have hreg : IsRegularSpace s.localSpace := (isRegularSpace_localSpace_iff hS' s).2 (by
+    rw [regularLocus_base]
+    exact pointFive_ne_pointTwo hR)
+  have hp := BaseChange.isProperHom_snd (f₂ := s.localHom) hf
+  have hg := isGorensteinHom_of_isPullback (IsPullback.of_hasPullback _ s.localHom) hS' hf
+    (isGorensteinHom_conic hR)
+  have hfl := isFlatHom_of_isGorensteinHom _ hg
+  have hI := isRelativelyPerfect_fst_snd_idealSheaf (pullback.snd (conic hR) s.localHom) hp hfl
+  exact ⟨hreg, hp, hg, (isEquivalenceOnDsg_transformOver_iff _ _ hT hp hp
+      (dbCoh_idealSheaf _ hT hp) hI.1 hI.2).2
+        (isEquivalence_transformSg_idealSheaf _ hT hp _ _ _ hfl hreg),
+    exists_not_isZero_dsg_conic hR s⟩
+
+end FourierMukai.Examples.ArithmeticConic

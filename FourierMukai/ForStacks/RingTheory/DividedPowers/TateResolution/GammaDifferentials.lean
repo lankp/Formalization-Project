@@ -17,7 +17,7 @@ For a graded divided power polynomial algebra $P\langle X\rangle$ (AxiomMath's
 with the divided powers, this file constructs the DG module
 $\mathrm{Diff}^\gamma_PP\langle X\rangle$ of Γ-differentials and the universal Γ-derivation
 $d\colon P\langle X\rangle\to\mathrm{Diff}^\gamma_PP\langle X\rangle$ of
-[Avr98, Proposition 6.2.3], following the printed proof: the module `D` is free on symbols `dx`,
+[Avr98, Proposition 6.2.3]: the module `D` is free on symbols `dx`,
 the derivation `d` is the Γ-derivation with $d(x)=dx$ of [Avr98, Remark 6.2.2], the differential
 of `D` is defined by formula (3), and $\partial\circ d-d\circ\partial$ is a Γ-derivation
 vanishing on the variables, hence zero, which gives $\partial^2=0$.
@@ -594,7 +594,7 @@ cohomological grading.
 This is the case of coefficients in degree zero: the print allows a DG algebra $A$ of coefficients,
 here it is the ring `P`. The variables have positive degree. -/
 @[paper Avr98 "6.2.3" "(semi-free), coefficients in degree 0, variables in positive degree"]
-theorem isSemiFree_gammaDifferentials : (G.gammaDifferentials d).IsSemiFree :=
+instance isSemiFree_gammaDifferentials : (G.gammaDifferentials d).IsSemiFree :=
   DifferentialGradedModule.isSemiFree_iff.2
     ⟨⟨-1, G.gammaDifferentials_grading_eq_bot d⟩, G.Variable, fun j ↦ -(G.varDegree j : ℤ),
       fun j ↦ Finsupp.single j (1 : A), fun j ↦ by

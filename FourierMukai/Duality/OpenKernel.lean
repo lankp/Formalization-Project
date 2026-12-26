@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Duality.Kill
 import FourierMukai.IntegralTransform.Kernels.Basic
@@ -12,9 +13,8 @@ import StacksFrontier.AlgebraicGeometry.Spaces.DualityPullbackComparisonCanonica
 # Restriction to an open subspace on `D_qc`: the kernel is detected by a compact object
 
 A step of GL26 §2.3 (`sec:duality`) over algebraic spaces, towards the open locality of `p^×`
-(Neeman 2023, Construction 9.4; Stacks 0A9N, 0A9P): for an open immersion `v : V ⟶ X` of
-algebraic spaces, `X` quasi-compact and quasi-separated and `v` quasi-compact, with
-`T = |X| ∖ |V|`,
+([Nee23, Construction 9.4]; Stacks 0A9N, 0A9P): for an open immersion `v : V ⟶ X` of algebraic
+spaces, `X` quasi-compact and quasi-separated and `v` quasi-compact, with `T = |X| ∖ |V|`,
 
 * `isIso_openAdj_counit`: the counit of `Lv^* ⊣ Rv_*` on `D_qc` is invertible (`Rv_*` is fully
   faithful: Stacks 08GE, AxiomMath's `isIso_etaleDerivedModuleAdjunction_counit_of_mono`);
@@ -23,12 +23,10 @@ algebraic spaces, `X` quasi-compact and quasi-separated and `v` quasi-compact, w
   `K` is the perfect generator of `D_{qc,T}(X)` of Stacks 0AEC (AxiomMath's
   `exists_isPerfect_generator_of_supported`), compact by Stacks 09M8 (AxiomMath's
   `isCompactObject_iff_isPerfect`); the cone of the unit is supported on `T` (Stacks 08GF,
-  `Spaces.Duality.exists_triangle_unit`) and right orthogonal to the shifts of `K`;
+  `Duality.exists_triangle_unit`) and right orthogonal to the shifts of `K`;
 * `exists_kill_open`: the core of **Stacks 0A9C** for spaces: a map `α : c ⟶ E` in `D_qc(X)`
   from a compact (= perfect) `c` to an `E` vanishing on `V` is killed by some `s : c' ⟶ c` with
   `c'` compact and `Lv^*s` invertible (`exists_kill_of_locallySmall`).
-
-Nothing is assumed: every input is an AxiomMath theorem proved in `FourierMukaiFull`.
 
 ## Main results
 
@@ -42,6 +40,8 @@ Nothing is assumed: every input is an AxiomMath theorem proved in `FourierMukaiF
 * `openKernel`: The kernel of `Lv^* : D_qc(X) ⥤ D_qc(V)` is detected by one compact object killed by
   `Lv^*`.
 * `exists_kill_open`: The core of Stacks 0A9C for algebraic spaces.
+* `exists_isCompactObject_hom_biprod_shift`: if `P` has compact restriction to `V`, there is
+  a compact object with a map to `P ⊕ P[1]` that is an isomorphism on `V`.
 -/
 
 noncomputable section
@@ -49,9 +49,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified.Duality
+namespace FourierMukai.Duality
 
-open RelativeFM.Spaces RelativeFM.Spaces.LP26 RelativeFM.Spaces.Duality
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.WeakApproximability
 
 universe u
 
@@ -96,7 +98,7 @@ abbrev openAdj :=
 /-- **The counit of `Lv^* ⊣ Rv_*` on `D_qc` is invertible** for an open immersion `v`
 (Stacks 08GE). -/
 theorem isIso_openAdj_counit : IsIso (openAdj v hv hvqc).counit := by
-  have : Mono v := mono_of_isOpenImmersion v hv
+  have : Mono v := WeakApproximability.mono_of_isOpenImmersion v hv
   have hét := isEtale_of_isOpenImmersion B S hS hv
   have hc := AlgebraicGeometry.Space.isIso_etaleDerivedModuleAdjunction_counit_of_mono B S hS v hét
   have : ∀ F, IsIso ((openAdj v hv hvqc).counit.app F) := fun F => by
@@ -125,7 +127,6 @@ theorem isCompact_compl_offOpen : _root_.IsCompact (offOpen v)ᶜ := by
   exact isCompact_range (continuous_pointsMap B S hS v.hom)
 
 include hZ hXqc hXqs in
-attribute [local instance] Dqc_isTriangulated in
 /-- **The kernel of `Lv^* : D_qc(X) ⥤ D_qc(V)` is detected by one compact object killed by
 `Lv^*`**: the perfect generator `K` of `D_{qc,T}(X)`, `T = |X| ∖ |V|` (Stacks 0AEC, 09M8); an
 object `E` with `Hom(K⟦n⟧, E) = 0` for all `n` has invertible unit `E ⟶ Rv_*Lv^*E`. -/
@@ -140,7 +141,7 @@ theorem openKernel :
   have hLP : IsZero ((pull v).obj P) :=
     AlgebraicGeometry.Space.isZero_smallEtaleDerivedModulePullback_of_disjoint v (offOpen v) P hPT
       disjoint_compl_right
-  refine ⟨K, (isCompactObject_iff_isPerfect X hXqc hXqs K).2 hPperf,
+  refine ⟨K, (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect X hXqc hXqs K).2 hPperf,
     (isZero_iff_isZero_obj _).2 hLP, ?_⟩
   intro E hE
   let P' : D B S hS X := P
@@ -166,13 +167,14 @@ theorem openKernel :
     have h0 : h = 0 :=
       ((pullPushAdj v).homEquiv _ _).symm.injective (hz.eq_of_src _ _)
     rw [hh, h0, zero_comp]
-  have hEqc : Spaces.Dqc X ((push v).obj ((pull v).obj E.obj)) :=
+  have hEqc : AlgebraicSpace.Dqc X ((push v).obj ((pull v).obj E.obj)) :=
     AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS v hvqc
       (isQuasiSeparated_of_isOpenImmersion v hv) _
       (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS v E.obj
         E.property)
-  obtain ⟨Z', hZ', ⟨eZ⟩⟩ := (Spaces.Dqc X).ext_of_isTriangulatedClosed₃' _ hT E.property hEqc
-  have hCqc : Spaces.Dqc X C := Spaces.Kernels.Dqc_of_iso eZ.symm hZ'
+  obtain ⟨Z', hZ', ⟨eZ⟩⟩ := (AlgebraicSpace.Dqc X).ext_of_isTriangulatedClosed₃' _ hT E.property
+    hEqc
+  have hCqc : AlgebraicSpace.Dqc X C := FourierMukai.IntegralTransform.Dqc_of_iso eZ.symm hZ'
   have hz : IsZero C := (hPgen ⟨C, hCqc⟩ hCT).2 fun n g => hPC n g
   have hη : IsIso ((pullPushAdj v).unit.app E.obj) := (Triangle.isZero₃_iff_isIso₁ _ hT).1 hz
   refine (ObjectProperty.isIso_hom_iff _).1 ?_
@@ -199,10 +201,50 @@ theorem exists_kill_open {c E : Space.QuasicoherentDerivedCategory.{u, u} B S hS
   exact exists_kill_of_locallySmall (openAdj v hv hvqc) (fun _ : PUnit.{u + 1} => K)
     (fun _ => hKc) (fun _ => hLK) (fun E hE => hloc E fun n g => hE PUnit.unit n g) hc α hE
 
+include hZ hv hvqc hXqc hXqs in
+/-- **Thomason's lift** ([Stacks, Tag 08EK]): if `v : V ⟶ X` is a quasi-compact open immersion and
+`P ∈ D_qc(X)` has compact restriction to `V`, there are a compact `G ∈ D_qc(X)` and a map
+`G ⟶ P ⊕ P[1]` whose restriction to `V` is an isomorphism. -/
+theorem exists_isCompactObject_hom_biprod_shift
+    (P : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    (hP : IsCompactObject.{u} ((quasicoherentDerivedModulePullback v).obj P)) :
+    ∃ (G : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (α : G ⟶ P ⊞ P⟦(1 : ℤ)⟧),
+      IsCompactObject.{u} G ∧ IsIso ((quasicoherentDerivedModulePullback v).map α) := by
+  obtain ⟨K, hKc, hLK, hloc⟩ := openKernel hZ v hv hvqc hXqc hXqs
+  have := isIso_openAdj_counit v hv hvqc
+  have : (quasicoherentDerivedModulePullback (B := B) (S := S) (hS := hS) v).IsTriangulated :=
+    (openAdj v hv hvqc).isTriangulated_leftAdjoint
+  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS X.1 X.2
+  have := hasCoproducts_quasicoherentDerivedCategory_ringUniverse B S hS V.1 V.2
+  have := fun J : Type u ↦ preservesCoproducts_quasicoherentDerivedPushforward B S hS v hvqc
+    (isQuasiSeparated_of_isOpenImmersion v hv) J
+  let adj := openAdj v hv hvqc
+  let L := quasicoherentDerivedModulePullback (B := B) (S := S) (hS := hS) v
+  have : L.Additive := adj.left_adjoint_additive
+  have : PreservesBinaryBiproducts L := preservesBinaryBiproducts_of_preservesBiproducts L
+  obtain ⟨M, hMc, hMgen⟩ :=
+    exists_isCompactObject_isWeakTriangulatedGenerator_of_qcqs B S hS hZ X hXqc hXqs
+  have hM : (ObjectProperty.ofObj (fun _ : PUnit.{u + 1} ↦ M)).IsWeakTriangulatedGenerator := by
+    convert hMgen using 1
+    ext E
+    rw [ObjectProperty.ofObj_iff, ObjectProperty.singleton_iff]
+    exact ⟨fun ⟨_, h⟩ ↦ h, fun h ↦ ⟨PUnit.unit, h⟩⟩
+  obtain ⟨c, hc, ⟨ec⟩⟩ := exists_isCompactObject_iso_biprod_shift_of_locallySmall adj
+    (fun _ : PUnit.{u + 1} ↦ K) (fun _ ↦ hKc) (fun _ ↦ hLK)
+    (fun E hE ↦ hloc E fun n g ↦ hE PUnit.unit n g) (fun _ : PUnit.{u + 1} ↦ M) (fun _ ↦ hMc)
+    hM (L.obj P) hP
+  let e : L.obj P ⊞ (L.obj P)⟦(1 : ℤ)⟧ ≅ L.obj (P ⊞ P⟦(1 : ℤ)⟧) :=
+    biprod.mapIso (Iso.refl _) ((L.commShiftIso (1 : ℤ)).app P).symm ≪≫
+      (L.mapBiprod P (P⟦(1 : ℤ)⟧)).symm
+  obtain ⟨G, s, α, hG, hs, hα⟩ := exists_roof_of_locallySmall adj
+    (fun _ : PUnit.{u + 1} ↦ K) (fun _ ↦ hKc) (fun _ ↦ hLK)
+    (fun E hE ↦ hloc E fun n g ↦ hE PUnit.unit n g) hc (ec.hom ≫ e.hom)
+  exact ⟨G, α, hG, by rw [hα]; infer_instance⟩
+
 end Kernel
 
-end RelativeFM.SpacesVerified.Duality
+end FourierMukai.Duality
 
-#print axioms RelativeFM.SpacesVerified.Duality.isIso_openAdj_counit
-#print axioms RelativeFM.SpacesVerified.Duality.openKernel
-#print axioms RelativeFM.SpacesVerified.Duality.exists_kill_open
+#print axioms FourierMukai.Duality.isIso_openAdj_counit
+#print axioms FourierMukai.Duality.openKernel
+#print axioms FourierMukai.Duality.exists_kill_open

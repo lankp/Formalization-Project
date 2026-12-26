@@ -6,6 +6,7 @@ Authors: Pat Lank
 import FourierMukai.ForMathlib.LinearAlgebra.SymmetricAlgebra.HomogeneousSpan
 import FourierMukai.ForStacks.Algebra.Category.ModuleCat.Sheaf.GeneratesAffine
 import FourierMukai.ForStacks.AlgebraicGeometry.Modules.GradedModuleOfAffineOpens
+import FourierMukai.ForStacks.AlgebraicGeometry.Modules.GradedModuleOfOperators.Defs
 import FourierMukai.ForStacks.AlgebraicGeometry.Modules.SymmetricAlgebraSections
 import FourierMukai.ForStacks.LinearAlgebra.SymmetricAlgebra.Operators
 
@@ -145,12 +146,6 @@ def gradedModuleOfOperators :
     (fun n U x ↦
       (congrArg (fun a ↦ SymmetricAlgebra.actComponent (b U) (hb U) n n a x)
         (doubledSections_one E U.2)).trans (SymmetricAlgebra.actComponent_one (b U) (hb U) n x))
-
-/-- The inclusion of $E$ as the piece of degree two of $\operatorname{Sym}(E)$ with $E$ in degree
-two. -/
-def symmetricAlgebraGenTwo : E ⟶ (Scheme.Modules.symmetricAlgebra X E).doubleDegrees.piece 2 :=
-  Scheme.Modules.symmetricAlgebraGen X E ≫
-    ((Scheme.Modules.symmetricAlgebra X E).doubleDegreesPieceIso 1 2 rfl).inv
 
 /-- The pieces of `gradedModuleOfOperators`. -/
 theorem gradedModuleOfOperators_piece (n : ℤ) :

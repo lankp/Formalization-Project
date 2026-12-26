@@ -1,8 +1,11 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.SingleDegreeFreeFieldPoints
+import FourierMukai.AlgebraicSpace.Conservative.NonVacuity
+import FourierMukai.RelativelyQuasiPerfect.Bounded
 
 /-!
 # Stacks 068W on a quasi-compact algebraic space: pointwise bounds on the derived fibres
@@ -19,6 +22,9 @@ In (4) each `Ly^*E` is bounded, with bounds that may depend on `y`.
   a quasi-compact algebraic space and `E ∈ D(𝒪_Y)` pseudo-coherent and bounded below.  If for
   every field-valued point `y` there is `c` with `Hⁱ(Ly^*E) = 0` for `i < c`, then `E` is
   perfect.
+* `perf_of_fibreBounded`, `perf_iff_fibreBounded`, `perf_of_tensorPointBounded`: Proposition 3.12,
+  (4) ⇒ (1), (1) ↔ (4) and (3) ⇒ (1).
+* `homBounded_of_fibreBounded`: **Lemma 3.4** (`lem:45`).
 
 ## Implementation notes
 
@@ -33,7 +39,7 @@ is étale local).
 
 The boundedness of `E` from below is needed: it is part of GL26's hypothesis `E ∈ D^b_qc(X)`.
 
-Everything used is an AxiomMath theorem (commit `f56a316`); no input.
+Everything used is an AxiomMath theorem.
 
 ## References
 
@@ -50,7 +56,7 @@ open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Sp
 
 universe u
 
-namespace RelativeFM.SpacesVerified
+namespace FourierMukai.Perfectness
 
 attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
   Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
@@ -213,4 +219,87 @@ theorem isPerfect_of_isPseudoCoherent_of_isGE_of_forall_fieldValuedPoint
   refine isPerfect_of_isPerfect_etaleModulePullback B S hS (ι := PUnit.{1}) (fun _ => φ)
     (fun _ => hφ) (fun x => ⟨⟨⟩, hφs x⟩) E fun _ => ⟨K, hK', ⟨e' ≪≫ e⟩⟩
 
-end RelativeFM.SpacesVerified
+end FourierMukai.Perfectness
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+
+namespace FourierMukai.Perfectness
+
+open FourierMukai.AlgebraicSpace
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+
+variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+
+variable {B S hS} {X : AlgebraicSpaces B S hS} {E : D B S hS X}
+
+/-! ### Lemmas 3.1 and 3.3 -/
+
+/-! ### Proposition 3.12 -/
+
+/-! ### Proposition 3.12, (4) ⇒ (1), and Lemma 3.4 as stated -/
+
+/-- **Proposition 3.12** (`prop:perfectness`), (4) ⇒ (1) (`prop:perfectness4` ⇒
+`prop:perfectness1`), as stated: on a quasi-compact `X`, a pseudo-coherent `E ∈ D^b_qc(X)` with
+`Li^*E ∈ D^b_qc(Spec k)` for every representative `i` of every point is perfect.  The bounds may
+depend on `i`; the proof is Stacks 068W on `X`
+(`isPerfect_of_isPseudoCoherent_of_isGE_of_forall_fieldValuedPoint`,
+`FourierMukai/Perfectness/FibreBounds.lean`).  This is also the "Moreover" clause of Proposition
+3.12, for `X` quasi-compact only.
+
+Source statement: Moreover, $\eqref{prop:perfectness4} \implies \eqref{prop:perfectness1}$ holds for
+every quasi-compact algebraic space $X$ and every pseudocoherent $E\in D^b_{\operatorname{qc}}(X)$.
+-/
+@[paper GL26 "prop:perfectness" "(moreover)"]
+theorem perf_of_fibreBounded (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hE : Dbqc X E) (hpc : AlgebraicSpace.IsPseudoCoherent X E)
+    (h : FibreBounded X E) : AlgebraicSpace.Perf X E := by
+  obtain ⟨⟨a, -, ha, -⟩, -⟩ := (dbqc_iff E).1 hE
+  refine isPerfect_of_isPseudoCoherent_of_isGE_of_forall_fieldValuedPoint X hXqc E hpc a ha
+    fun p => ?_
+  obtain ⟨⟨c, -, hc, -⟩, -⟩ := (dbqc_iff _).1 (h p)
+  exact ⟨c, fun i hi => DerivedCategory.isZero_of_isGE _ c i hi (hX := hc)⟩
+
+/-- **Proposition 3.12, (1) ↔ (4)** (`prop:perfectness1` ↔ `prop:perfectness4`), as stated: for `X`
+quasi-compact and quasi-separated and `E ∈ D^b_qc(X)` pseudo-coherent, `E` is perfect iff
+`Li^*E ∈ D^b_qc(Spec k)` for every representative `i` of every point. -/
+theorem perf_iff_fibreBounded (hZ : B.Contains (⊤_ Scheme.{u}))
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hE : Dbqc X E) (hpc : AlgebraicSpace.IsPseudoCoherent X E) : AlgebraicSpace.Perf X E ↔
+      FibreBounded X E :=
+  ⟨fun hP => fibreBounded_of_tensorPointBounded hZ hXqs ((dbqc_iff E).1 hE).2
+      (tensorPointBounded_of_hasFiniteFlatDimension hZ hXqs
+          (FourierMukai.Perfectness.hasFiniteFlatDimension_of_perf hXqc hP)),
+    perf_of_fibreBounded hXqc hE hpc⟩
+
+/-- **Proposition 3.12, (3) ⇒ (1)** (`prop:perfectness3` ⇒ `prop:perfectness1`), as stated: for `X`
+quasi-compact and quasi-separated and `E ∈ D^b_qc(X)` pseudo-coherent with
+`E ⊗^L Ri_*𝒪_{Spec k} ∈ D^b_qc(X)` for every representative `i` of every point, `E` is perfect ((3)
+⇒ (4) by Lemma 3.3, then (4) ⇒ (1)).  This is the step GL26 Lemma 5.7 uses. -/
+theorem perf_of_tensorPointBounded (hZ : B.Contains (⊤_ Scheme.{u}))
+    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hE : Dbqc X E) (hpc : AlgebraicSpace.IsPseudoCoherent X E) (h : TensorPointBounded X E) :
+    AlgebraicSpace.Perf X E :=
+  perf_of_fibreBounded hXqc hE hpc
+    (fibreBounded_of_tensorPointBounded hZ hXqs ((dbqc_iff E).1 hE).2 h)
+
+/-- **Lemma 3.4** (`lem:45`), on a quasi-compact `X`, a pseudo-coherent `E ∈ D^b_qc(X)` with
+`Li^*E ∈ D^b_qc(Spec k)` for every representative `i` of every point satisfies
+`R𝓗om(E, A) ∈ D^b_qc(X)` for every `A ∈ D^b_qc(X)`.  The proof is GL26's: `E` is perfect
+(Proposition 3.12, `prop:perfectness`, (4) ⇒ (1), by Stacks 068W), then (1) ⇒ (8).
+
+The statement does not need `X` to be quasi-separated, which the source assumes.
+
+Source statement: Let $X$ be a quasi-compact quasi-separated algebraic space. Choose $E\in
+D^b_{\operatorname{qc}}(X)$ pseudocoherent. If $\mathbf{L}i^\ast E\in
+D^b_{\operatorname{qc}}(\operatorname{Spec}(k))$ for all $i\colon \operatorname{Spec}(k) \to X$ that
+represents any $p\in |X|$, then $\operatorname{\mathbf{R}\mathcal{H}\! \mathit{om}}(E,A)\in
+D^b_{\operatorname{qc}}(X)$ for all $A\in D^b_{\operatorname{qc}}(X)$. -/
+@[paper GL26 "lem:45"]
+theorem homBounded_of_fibreBounded (hXqc : IsQuasiCompactSpace B S hS X.1) (hE : Dbqc
+    X E)
+    (hpc : AlgebraicSpace.IsPseudoCoherent X E) (h : FibreBounded X E) : HomBounded X E :=
+  FourierMukai.Perfectness.homBounded_of_perf hXqc (perf_of_fibreBounded hXqc hE hpc h)
+
+end FourierMukai.Perfectness

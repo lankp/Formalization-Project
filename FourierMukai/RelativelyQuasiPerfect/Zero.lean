@@ -1,153 +1,82 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.Preservation
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
 import FourierMukai.BaseChange.BoundedCoherent.GeneratorBoundedBelow
+import FourierMukai.BaseChange.BoundedCoherent.Preservation
 import FourierMukai.Perfectness.Affine
+import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
+import FourierMukai.RelativelyQuasiPerfect.DualGenerator
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 
 /-!
-# GL26 Lemma 5.13: zero objects are detected by `Rf_*(- ⊗^L P)`
+# Zero objects are detected by `Rf_*(- ⊗^𝐋 P)`
 
-Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §5
-(`sec:quasi-perfect`):
+Let `f : Y ⟶ X` be a morphism of quasi-compact quasi-separated algebraic spaces and `P` a compact
+generator of `D_{qc}(Y)`.  An object `E` of `D_{qc}(Y)` is zero if and only if
+`Rf_*(E ⊗^𝐋 P) ≅ 0`.
 
-* **Lemma 5.13** (`lem:zero_iff_pushforward_zero`): let `f : Y ⟶ X` be a morphism of quasi-compact
-  quasi-separated algebraic spaces and `P` a compact generator of `D_qc(Y)`.  Then `E ∈ D_qc(Y)` is
-  zero iff `Rf_*(E ⊗^L P) ≅ 0` (`isZero_iff_isZero_push_tensorObj`).  Proved, as stated.
+## Main definitions
 
-## Proof
+* `FourierMukai.RelativelyQuasiPerfect.homPushTensorEquiv`: for `P` perfect,
+  `Hom(𝒪_X[n], Rf_*(E ⊗^𝐋 P)) ≃ Hom(P^∨[n], E)`.
 
-The objects `Q` of `D_qc(Y)` with `Rf_*(E ⊗^L Q) ≅ 0` form a triangulated subcategory
-(`pushTensorKernel`, the kernel of `Rf_*(E ⊗^L -)`; `Rf_*` and `E ⊗^L -` are exact), closed under
-direct summands.  If it contains `P`, it contains the thick envelope of `P`, which is the whole of
-`Perf(Y)` (GL26 Lemma A.9 in its classical-generation form,
-`Supported.triangEnvelope_singleton_eq_isCompactObject`: Stacks 0GFD with 0AED), in particular the
-dual `P^∨`.  Then `Rf_* R𝓗om(P, E) ≅ Rf_*(E ⊗^L P^∨) ≅ 0` (Stacks 08JJ,
-`sheafHomIsoTensorDualRight`), so every morphism `P[n] ⟶ E` vanishes
-(`BoxGeneration.subsingleton_hom_of_isZero_push_sheafHom`: the unit of `⊗^L`, tensor/hom,
-`Lf^*𝒪_X ≅ 𝒪_Y`, `Lf^* ⊣ Rf_*`), and `E ≅ 0` because `P` is a generator.
+## Main results
 
-Equivalently, `Hom(𝒪_X, Rf_*(E ⊗^L P)[n]) ≅ Hom(P^∨, E[n])`, and `P^∨` is a compact generator by the
-thick-envelope step above.
+* `FourierMukai.RelativelyQuasiPerfect.isZero_iff_isZero_push_tensorObj`: [GL26, Lemma 5.13]
+  (`lem:zero_iff_pushforward_zero`).
 
-## Rendering
+## Implementation notes
 
-`P` is an object of AxiomMath's `D_QCoh(𝒪_Y)` with `BoxGeneration.IsCompactGeneratorQc P`;
-`Rf_*` is `Spaces.push f` on `D(𝒪_Y)`, and `f` satisfies the hypotheses of Stacks 0E55
-(`Duality.IsQcqsHom`; only that `Y` is quasi-compact and quasi-separated is used).
+`P` is an object of AxiomMath's `D_QCoh(𝒪_Y)` with `BoxGeneration.IsCompactGeneratorQc P`, `Rf_*`
+is `Spaces.push f` on `D(𝒪_Y)`, and `f` satisfies the hypotheses of Stacks 0E55
+(`Duality.IsQcqsHom`).
 
-## Inputs
+## References
 
-`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
-`AlgebraicGeometry.Space.isTriangulated_cohomologySupportedOn` (the triangulated structures),
-`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect_of_supported`,
-`AlgebraicGeometry.Space.triangEnvelope_singleton_eq_isPerfect_of_supported` (Lemma A.9),
-`AlgebraicGeometry.Space.isCompactObject_iff_isPerfect` (compact objects are perfect) and
-`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB` (perfect objects are in `D_qc`).
+* [GL26], Lemma 5.13.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 08J7, 08JJ.
+
+## Tags
+
+compact generator, derived pushforward, derived dual
 -/
 
 noncomputable section
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-open AlgebraicGeometry AlgebraicGeometry.Space Opposite RelativeWeakApprox ZeroObject
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.QuasiPerfectRest
+namespace FourierMukai.RelativelyQuasiPerfect
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality RelativeFM.Spaces.BoxGeneration
-  RelativeFM.Spaces.Supported
+open FourierMukai.AlgebraicSpace
 
-universe w v u
+open FourierMukai.Duality
 
-/-! ### Lemma 5.13 -/
+universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SheafOfModules.instAbelian
 
-variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y X : AlgebraicSpaces B S hS}
 
-/-! ### The kernel of `Rf_*(E ⊗^L -)` -/
-
-section Kernel
-
-variable {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (E : D B S hS Y)
-
-/-- The objects `Q` of `D(𝒪_Y)` with `Rf_*(E ⊗^L Q) ≅ 0`. -/
-def pushTensorKernel : ObjectProperty (D B S hS Y) :=
-  fun Q => IsZero ((push f).obj (tensorObj E Q))
-
-instance : (pushTensorKernel f E).IsClosedUnderIsomorphisms where
-  of_iso e h := IsZero.of_iso h ((push f).mapIso (((tensor Y).obj E).mapIso e)).symm
-
-instance : (pushTensorKernel f E).ContainsZero where
-  exists_zero := ⟨0, isZero_zero _, isZero_push_obj f (isZero_tensorObj_right E (isZero_zero _))⟩
-
-instance : (pushTensorKernel f E).IsStableUnderShift ℤ where
-  isStableUnderShiftBy a := ⟨fun Q (h : IsZero ((push f).obj (tensorObj E Q))) => by
-    let _ := (smallEtaleDerivedTensorProduct B S hS Y).commShift_right E
-    let _ : (push f).CommShift ℤ := Perfectness.push_commShift' f
-    change IsZero ((push f).obj (tensorObj E (Q⟦a⟧)))
-    refine IsZero.of_iso ((shiftFunctor _ a).map_isZero h)
-      ((push f).mapIso
-        ((((smallEtaleDerivedTensorProduct B S hS Y).tensor.obj E).commShiftIso a).app Q) ≪≫
-        ((push f).commShiftIso a).app _)⟩
-
-instance : (pushTensorKernel f E).IsTriangulatedClosed₂ :=
-  ObjectProperty.IsTriangulatedClosed₂.mk' (fun T hT h₁ h₃ => by
-    let _ := (smallEtaleDerivedTensorProduct B S hS Y).commShift_right E
-    have := (smallEtaleDerivedTensorProduct B S hS Y).exact_right E
-    let _ : (push f).CommShift ℤ := Perfectness.push_commShift' f
-    have := Perfectness.push_isTriangulated' f
-    have hT₁ := ((smallEtaleDerivedTensorProduct B S hS Y).exact_right E).map_distinguished T hT
-    have hT₂ := (Perfectness.push_isTriangulated' f).map_distinguished _ hT₁
-    exact Triangle.isZero₂_of_isZero₁₃ _ hT₂ h₁ h₃)
-
-instance : (pushTensorKernel f E).IsStableUnderRetracts where
-  of_retract {Q Q'} r (h : IsZero ((push f).obj (tensorObj E Q'))) := by
-    let F := ((tensor Y).obj E) ⋙ push f
-    change IsZero (F.obj Q)
-    rw [IsZero.iff_id_eq_zero]
-    have e : 𝟙 (F.obj Q) = F.map r.i ≫ F.map r.r := by rw [← F.map_comp, r.retract, F.map_id]
-    rw [e, h.eq_of_tgt (F.map r.i) 0, zero_comp]
-
-instance : (pushTensorKernel f E).IsTriangulated where
-
-/-- The objects `Q` of `D_{qc,|Y|}(Y)` with `Rf_*(E ⊗^L Q) ≅ 0`. -/
-def pushTensorKernelZ [(QcohDerived B S hS Y).IsTriangulated]
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 Set.univ)] :
-    ObjectProperty (DqcZ Y Set.univ) :=
-  fun Q => pushTensorKernel f E ((ιZ Y Set.univ).obj Q)
-
-variable [(QcohDerived B S hS Y).IsTriangulated]
-  [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS Y.1 Y.2 Set.univ)]
-
-instance : (pushTensorKernelZ f E).IsClosedUnderIsomorphisms where
-  of_iso e h := (pushTensorKernel f E).prop_of_iso ((ιZ Y Set.univ).mapIso e) h
-
-instance : (pushTensorKernelZ f E).ContainsZero where
-  exists_zero := ⟨0, isZero_zero _, (pushTensorKernel f E).prop_of_isZero
-    ((ιZ Y Set.univ).map_isZero (isZero_zero _))⟩
-
-instance : (pushTensorKernelZ f E).IsStableUnderShift ℤ where
-  isStableUnderShiftBy a := ⟨fun Q h => (pushTensorKernel f E).prop_of_iso
-    (((ιZ Y Set.univ).commShiftIso a).app Q).symm ((pushTensorKernel f E).le_shift a _ h)⟩
-
-instance : (pushTensorKernelZ f E).IsTriangulatedClosed₂ :=
-  ObjectProperty.IsTriangulatedClosed₂.mk' (fun T hT h₁ h₃ =>
-    (pushTensorKernel f E).ext_of_isTriangulatedClosed₂ _
-      ((ιZ Y Set.univ).map_distinguished T hT) h₁ h₃)
-
-instance : (pushTensorKernelZ f E).IsStableUnderRetracts where
-  of_retract r h := (pushTensorKernel f E).prop_of_retract (r.map (ιZ Y Set.univ)) h
-
-instance : (pushTensorKernelZ f E).IsTriangulated where
-
-end Kernel
+/-- For `f : Y ⟶ X`, `P` perfect and `E` in `D(𝒪_Y)`,
+`Hom(𝒪_X[n], Rf_*(E ⊗^𝐋 P)) ≃ Hom(P^∨[n], E)`: the adjunction `Lf^* ⊣ Rf_*` with
+`Lf^*𝒪_X ≅ 𝒪_Y`, then Stacks 08JJ and 08J7. -/
+def homPushTensorEquiv (f : Y ⟶ X) {P : D B S hS Y} (hP : Perf Y P) (E : D B S hS Y) (n : ℤ) :
+    ((structureDerived X)⟦n⟧ ⟶ (push f).obj (tensorObj E P)) ≃ ((dual P)⟦n⟧ ⟶ E) :=
+  ((homEquivPushShift f (structureDerived X) (tensorObj E P) n).trans
+    (((shiftFunctor _ n).mapIso (pullUnitIso f)).homCongr (Iso.refl _))).trans
+      (homUnitTensorEquiv hP E n)
 
 /-- **Lemma 5.13** (`lem:zero_iff_pushforward_zero`): let `f : Y ⟶ X` be a morphism of
-quasi-compact quasi-separated algebraic spaces and `P` a compact generator of `D_qc(Y)`.  Then
-`E ∈ D_qc(Y)` is zero iff `Rf_*(E ⊗^L P) ≅ 0`. -/
+quasi-compact quasi-separated algebraic spaces and `P` a compact generator of `D_{qc}(Y)`.  Then
+`E ∈ D_{qc}(Y)` is zero if and only if `Rf_*(E ⊗^𝐋 P) ≅ 0`.
+
+Source statement: "Let $f\colon Y\to X$ be a morphism of quasi-compact quasi-separated algebraic
+spaces. Let $P\in D_{\operatorname{qc}}(Y)$ be a compact generator. Then
+$E\in D_{\operatorname{qc}}(Y)$ is the zero object if, and only if,
+$\mathbf{R}f_\ast (E\otimes^{\mathbf{L}} P)\cong 0$." -/
 @[paper GL26 "lem:zero_iff_pushforward_zero"]
 theorem isZero_iff_isZero_push_tensorObj (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B
     S hS}
@@ -155,45 +84,12 @@ theorem isZero_iff_isZero_push_tensorObj (hZ : B.Contains (⊤_ Scheme.{u})) {Y 
     (P : Space.QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) (hP : IsCompactGeneratorQc P)
     (E : D B S hS Y) (hE : Dqc Y E) :
     IsZero E ↔ IsZero ((push f).obj (tensorObj E (qcObj P))) := by
-  constructor
-  · intro h
-    exact isZero_push_obj f (isZero_tensorObj_left h _)
-  intro h
-  have := isTriangulated_qcohDerived Y
-  have := isTriangulated_support Y Set.univ
-  have hT : IsClosed (Set.univ : Set (points B S hS Y.1)) := isClosed_univ
-  have hTc : _root_.IsCompact (Set.univ : Set (points B S hS Y.1))ᶜ := by
-    rw [Set.compl_univ]; exact isCompact_empty
-  -- `P` as an object of `D_{qc,|Y|}(Y)`, a perfect generator
-  let P' : DqcZ Y Set.univ := ⟨P, fun _ => Set.subset_univ _⟩
-  have hPp : Perf Y (qcObj P) := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hf.srcQc
-    hf.srcQs P).1 hP.1
-  have hPg : IsPaperGenerator P' := by
-    intro F hF
-    have h0 : IsZero ((ιZ Y Set.univ).obj F) :=
-      hP.2 _ F.obj.property fun n g =>
-        (Dbcoh.forall_shift_hom_eq_zero_iff Y Set.univ P' F n).1 (hF n) g
-    exact IsZero.of_full_of_faithful_of_isZero (ιZ Y Set.univ) F h0
-  -- the kernel of `Rf_*(E ⊗^L -)` contains the thick envelope of `P`, hence `P^∨`
-  have henv := triangEnvelope_singleton_eq_isCompactObject Y hf.srcQc hZ hf.srcQs
-    Set.univ hT hTc P' hPp hPg
-  have hle : (ObjectProperty.singleton P').triangEnvelope ≤
-      pushTensorKernelZ f E := by
-    rw [ObjectProperty.triangEnvelope_le_iff, ObjectProperty.singleton_le_iff]
-    exact h
-  let Pd : DqcZ Y Set.univ :=
-    ⟨⟨dual (qcObj P), AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB Y _
-      (perf_dual hPp)⟩, fun _ => Set.subset_univ _⟩
-  have hPd : IsCompactObject.{u} Pd :=
-    (isCompactObject_iff_isPerfect Y hf.srcQc hZ hf.srcQs Set.univ hT hTc Pd).2
-      (perf_dual hPp)
-  have hzd : IsZero ((push f).obj (tensorObj E (dual (qcObj P)))) :=
-    hle Pd (by rw [henv]; exact hPd)
-  -- `Rf_* R𝓗om(P, E) ≅ 0`, so every map `P[n] ⟶ E` vanishes
-  have hz : IsZero ((push f).obj (sheafHomObj (qcObj P) E)) :=
-    hzd.of_iso ((push f).mapIso ((sheafHomIsoTensorDualRight (qcObj P) hPp).app E))
-  refine hP.2 E hE fun n g => ?_
-  have := subsingleton_hom_of_isZero_push_sheafHom f (qcObj P) E hz n
-  exact Subsingleton.elim _ _
+  refine ⟨fun h ↦ isZero_push_obj f (isZero_tensorObj_left h _), fun h ↦ ?_⟩
+  have hP' : Perf Y (qcObj P) :=
+    (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y hf.srcQc hf.srcQs P).1 hP.1
+  have hPd := isCompactGeneratorQc_dual hf.srcQc hf.srcQs hP
+    (qcohDerived_of_isPerfect_derivedCategoryB Y _ (perf_dual hP'))
+  exact hPd.2 E hE fun n g ↦
+    (homPushTensorEquiv f hP' E n).symm.injective (h.eq_of_tgt _ _)
 
-end RelativeFM.Spaces.QuasiPerfectRest
+end FourierMukai.RelativelyQuasiPerfect

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Tags.Attribute
 import Mathlib.CategoryTheory.Adjunction.Mates
@@ -15,29 +16,32 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 (`lem:when_mate_correspondence_preserves_isos`).  The statements of §7.1 in an arbitrary
 2-category are in `FourierMukai/CategoricalPreliminaries/Mates/Bicategory.lean`.
 
-For adjunctions `adj : F ⊣ G` and `adj' : F' ⊣ G'`, a natural transformation
-`α : H ⋙ F' ⟶ F ⋙ K` (the paper's `α : F'H ⟶ KF`) has the right mate
-`mate adj adj' α : G ⋙ H ⟶ K ⋙ G'` (the paper's `β : HG ⟶ G'K`).
+For adjunctions `adj : F ⊣ G` and `adj' : F' ⊣ G'`, a natural transformation `α : H ⋙ F' ⟶ F ⋙ K`
+(GL26's `α : F'H ⟶ KF`) has the right mate `mate adj adj' α : G ⋙ H ⟶ K ⋙ G'` (GL26's
+`β : HG ⟶ G'K`).
 
 ## Main definitions
 
-* `RelativeFM.mate`: the right mate, by the unit-counit formula of Lemma 7.2(2).
+* `FourierMukai.CategoricalPreliminaries.mate`: the right mate, by the unit-counit formula of Lemma
+  7.2(2).
 
 ## Main results
 
-* `RelativeFM.mate_eq_mateEquiv`: `mate adj adj' α` is Mathlib's `mateEquiv adj adj' α`.
-* `RelativeFM.mate_app`: its components, `η' ≫ G'(α) ≫ G'K(ε)`.
-* `RelativeFM.isIso_mate`, `RelativeFM.isIso_of_isIso_mate`, `RelativeFM.isIso_mate_iff`:
-  Lemma 7.11(2) for functors: the mate of an isomorphism is an isomorphism when the unit of
-  `adj'` and the counit of `adj` are, and conversely when the unit of `adj` and the counit of
-  `adj'` are.
+* `FourierMukai.CategoricalPreliminaries.mate_eq_mateEquiv`: `mate adj adj' α` is Mathlib's
+  `mateEquiv adj adj' α`.
+* `FourierMukai.CategoricalPreliminaries.mate_app`: its components, `η' ≫ G'(α) ≫ G'K(ε)`.
+* `FourierMukai.CategoricalPreliminaries.isIso_mate`,
+  `FourierMukai.CategoricalPreliminaries.isIso_of_isIso_mate`,
+  `FourierMukai.CategoricalPreliminaries.isIso_mate_iff`: Lemma 7.11(2) for functors: the mate of an
+  isomorphism is an isomorphism when the unit of `adj'` and the counit of `adj` are, and conversely
+  when the unit of `adj` and the counit of `adj'` are.
 
 ## Implementation notes
 
 The bijection of Lemma 7.2(2) is Mathlib's `CategoryTheory.mateEquiv adj adj'`, and the left
 mate is its inverse `(mateEquiv adj adj').symm`.  `mate` is the function underlying it, kept as a
-definition because the base change maps of §7.2 (`BaseChangeMates.PullPushData.theta`, …) and
-their uses for algebraic spaces are written with it.
+definition because the base change maps of §7.2 (`CategoricalPreliminaries.PullPushData.theta`, …)
+and their uses for algebraic spaces are written with it.
 
 ## Tags
 
@@ -46,7 +50,7 @@ mate, adjunction, base change
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory CategoryTheory.Functor
 
@@ -98,4 +102,4 @@ theorem isIso_mate_iff (adj : F ⊣ G) (adj' : F' ⊣ G') (α : H ⋙ F' ⟶ F �
     IsIso (mate adj adj' α) ↔ IsIso α :=
   ⟨fun _ => isIso_of_isIso_mate adj adj' α, fun _ => isIso_mate adj adj' α⟩
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

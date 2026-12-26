@@ -4,7 +4,7 @@
 # module in Spaces, check its closure first:
 #   python3 -I scripts/axiommath/closure.py <AxiomMath checkout> <Module>
 # and keep Spaces' total closure small and free of MilnorPatching.Relative;
-# otherwise state the result as a tagged input and discharge it in SpacesVerified.
+# otherwise the file belongs to the third tier.
 StacksFrontier.AlgebraicGeometry.Spaces.Category
 StacksFrontier.AlgebraicGeometry.Spaces.Limits
 StacksFrontier.AlgebraicGeometry.Spaces.Morphisms
@@ -45,12 +45,10 @@ StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomology
 StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedModulePullbackEtale
 StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ElementaryDistinguishedSquare
 
-# The supported Stacks 0GFI: elementary distinguished squares and their
-# spaces, extension by zero, support under étale restriction, the induction principle 08GP,
-# quasi-compactness facts, global-section linearity.  Together 2 130 modules beyond the list above (total closure 4 379),
-# free of MilnorPatching.Relative.  The Koszul objects and unit-locus sieves (KoszulDetection,
-# UnitLocus: closure contains MilnorPatching.Relative) are written out in
-# FourierMukai/AlgebraicSpace/Supported/DetectingInputs.lean instead.
+# Elementary distinguished squares and their spaces, extension by zero, support under étale
+# restriction, the induction principle 08GP, quasi-compactness facts, global-section linearity.
+# Together 2 130 modules beyond the list above (total closure 4 379), free of
+# MilnorPatching.Relative.
 StacksFrontier.AlgebraicGeometry.Spaces.Perfect.MayerVietoris
 StacksFrontier.AlgebraicGeometry.Spaces.EtaleModuleExtensionByZero
 StacksFrontier.AlgebraicGeometry.Spaces.QuasicoherentDerivedEtalePullback
@@ -244,7 +242,7 @@ StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.Gorenstein.Invariance
 StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
 StacksFrontier.AlgebraicGeometry.Duality.GorensteinMorphisms.OverAField
 StacksFrontier.AlgebraicGeometry.Variety.Defs.Fibre
-# FourierMukai/Examples/EllipticFibration/RepresentativeExtension.lean: Spec of an algebraic
+# FourierMukaiExamples/EllipticFibration/PlaneCubic.lean: Spec of an algebraic
 # closure lies in the site (`BigFppfSite.contains_spec_algebraicClosure`).  1 module beyond the
 # list above (total closure 6 570), free of MilnorPatching.Relative.
 StacksFrontier.AlgebraicGeometry.Spaces.PrimeResidueFieldSite
@@ -341,7 +339,7 @@ StacksFrontier.Homology.Perfect.Characterizing
 StacksFrontier.Homology.Perfect.CompactObjectAnyModel
 StacksFrontier.Algebra.Homology.DerivedCategory.ProjectiveCorepresents
 
-# Right `t`-exactness of `⊗^L` in both variables (Stacks 06YU), for `RelativeFM.Spaces.isLE_tensorObj`.
+# Right `t`-exactness of `⊗^L` in both variables (Stacks 06YU), for `FourierMukai.AlgebraicSpace.isLE_tensorObj`.
 StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.RightTExactnessGeneral
 # The approximation triangles of the derived category of a ring
 # (FourierMukai/WeakApproximability/Affine/StandardApproximation.lean): the short exact sequence
@@ -394,7 +392,7 @@ StacksFrontier.AlgebraicGeometry.Variety.OneDimensional.SmoothNormalizationPurel
 # (CategoryTheory.Triangulated.OperationsOnFullSubcategories), and affine schemes of the site
 # as quasi-compact, quasi-separated spaces (Spaces.QuasiCompactFpqcLocalAtTarget, already in the
 # closure; Spaces.AbsolutelyQuasiSeparatedAffine; for the non-vacuity of
-# FourierMukai/AlgebraicSpace/RegularNonVacuity.lean).  Total closure 7 295 (+8), free of
+# FourierMukaiExamples/AlgebraicSpace/Regular.lean).  Total closure 7 295 (+8), free of
 # MilnorPatching.Relative.
 StacksFrontier.AlgebraicGeometry.Descent.SchemeProperty.Regular
 StacksFrontier.AlgebraicGeometry.Scheme.Points.StalkSpecialization
@@ -455,7 +453,7 @@ StacksFrontier.Homology.Tor.DerivedExtensionScalarsTor
 StacksFrontier.Homology.Tor.DerivedTensor
 StacksFrontier.Homology.Tor.DerivedTensorInvertibleScalar
 # The modules of Section 4 of [Lan26l] (FourierMukai/CompleteIntersection/ and the general results it
-# uses): 58 modules more in the closure of the tier, without MilnorPatching.Relative.
+# uses): 59 modules more in the closure of the tier, without MilnorPatching.Relative.
 StacksFrontier.Algebra.Category.ModuleCat.ExtendScalarsBaseRing
 StacksFrontier.Algebra.Homology.DerivedCategory.BoundedBelowCoreflection
 StacksFrontier.Algebra.Homology.DerivedCategory.CanonicalDeltaFunctor
@@ -486,6 +484,7 @@ StacksFrontier.Homology.Perfect.FibreEulerCharacteristic
 StacksFrontier.Homology.Perfect.Module
 StacksFrontier.Homology.Perfect.Saturation
 StacksFrontier.Homology.Tor.BaseChangeTensorScalarLift
+StacksFrontier.Homology.Tor.DerivedExtensionScalarsAdjunctionComp
 StacksFrontier.Homology.Tor.DerivedExtensionScalarsComp
 StacksFrontier.Homology.Tor.DerivedExtensionScalarsCongr
 StacksFrontier.Homology.Tor.DerivedTensorBoundedAbove
@@ -519,3 +518,42 @@ StacksFrontier.RingTheory.Koszul.Homotopy
 StacksFrontier.RingTheory.Koszul.HomotopyCofiber
 StacksFrontier.RingTheory.Koszul.PowerLift.KoszulPowerLift
 StacksFrontier.RingTheory.LocalCohomology.LocalizationTriangle.CechExact
+# The canonical isomorphism R(f ≫ g)_* ≅ Rg_* Rf_* (FourierMukai/BaseChange/PushComp.lean): the units
+# of derived direct images along a composite and the conjugate composition map (Stacks 0D6E), and the
+# associativity of the direct images of modules.  They add 4 modules to the closure.
+StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.DerivedPullbackCompositionAgree
+StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleModulePushforwardAssoc
+StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.CompositionUnitConjugate
+# The thick envelope in a full triangulated subcategory against that of the ambient category
+# (FourierMukai/ForStacks/CategoryTheory/Triangulated/Generators.lean); closure 3 modules.
+StacksFrontier.CategoryTheory.Triangulated.FullSubcategoryEnvelope
+
+# The Cohen–Macaulay property and open immersions on points (FourierMukai/AlgebraicSpace/
+# CohenMacaulay/EtaleLocal.lean, Points/OpenImmersion.lean; Stacks 0A4H); already in the closure.
+StacksFrontier.AlgebraicGeometry.Spaces.DimensionEtaleInvariance
+StacksFrontier.AlgebraicGeometry.Spaces.GlobalSectionsAlgebra
+StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.SchemeTheoreticImage
+
+# Verdier quotients (Stacks 05RI, 05RJ, 05RK), for the functors and adjunctions induced on them
+# (FourierMukai/ForStacks/CategoryTheory/Triangulated/VerdierQuotientAdjunction.lean).
+StacksFrontier.CategoryTheory.Triangulated.Quotient
+# Quasi-excellent schemes and their étale descent (Stacks 0HA7, 0349), for
+# FourierMukai/ForStacks/AlgebraicGeometry/Properties/QuasiExcellentEtale.lean and
+# FourierMukai/ForStacks/RingTheory/GRing/FaithfullyFlatDescent.lean; 52 modules outside the closure.
+StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.Noetherian
+StacksFrontier.AlgebraicGeometry.Descent.LocalProperties.Criterion
+StacksFrontier.AlgebraicGeometry.Morphisms.Etale.RegularStalkAt
+StacksFrontier.AlgebraicGeometry.Morphisms.EtaleBasics.CompletionCriteria
+StacksFrontier.AlgebraicGeometry.Properties.ExcellentCriteria
+StacksFrontier.RingTheory.AdicCompletion.PermanenceOfProperties
+StacksFrontier.RingTheory.GRing.FormallySmoothCompletion
+
+# Dimension and Cohen–Macaulayness along flat morphisms and on their fibres
+# (FourierMukai/ForStacks/AlgebraicGeometry/Scheme/FlatFibres.lean,
+# FourierMukai/AlgebraicSpace/CohenMacaulay/FlatFibres.lean; Stacks 00ON, 045J).
+StacksFrontier.AlgebraicGeometry.FibreDimensionBaseChange.LocalRing
+StacksFrontier.AlgebraicGeometry.Morphisms.CohenMacaulay.FibreStalk
+StacksFrontier.AlgebraicGeometry.Spaces.RelationFibers
+StacksFrontier.AlgebraicGeometry.Spaces.RepresentedFibreScheme
+StacksFrontier.RingTheory.CohenMacaulay.FlatLocalHom
+StacksFrontier.RingTheory.Depth.AlgebraMap

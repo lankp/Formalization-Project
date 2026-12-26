@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Statements.Notions
 import StacksFrontier.AlgebraicGeometry.Spaces.Decent
@@ -24,9 +25,9 @@ Stacks 03BT).
 ## The model and the proof
 
 `|X|` is AxiomMath's quotient of the field-valued points of `X` by the relation "have a common
-extension" (Stacks 03BT, 03BU; `Statements.Pts`), a representative is a field-valued point
-(`Statements.Representative`), and `|t| : |Spec k| → |X|` is AxiomMath's `pointsMap`, which sends
-the class of a field-valued point `y` to the class of `t ∘ y`.  A morphism `t : Spec k ⟶ X` of
+extension" (Stacks 03BT, 03BU; `AlgebraicSpace.Pts`), a representative is a field-valued point
+(`AlgebraicSpace.Representative`), and `|t| : |Spec k| → |X|` is AxiomMath's `pointsMap`, which
+sends the class of a field-valued point `y` to the class of `t ∘ y`.  A morphism `t : Spec k ⟶ X` of
 algebraic spaces is turned into the representative `ofHom t` by the Yoneda lemma
 (`Representative.hom (ofHom t) = t`, `hom_ofHom`).  The image of the tautological point
 `𝟙 : Spec k ⟶ Spec k` under `|t|` is the class of `t` itself (`ptsMap_tautological`), so
@@ -40,19 +41,14 @@ algebraic spaces is turned into the representative `ofHom t` by the Yoneda lemma
   as for every representative (`FourierMukai/Statements/Notions.lean`).
 * "`t(Spec k) = p`" is `p ∈ Set.range (ptsMap t)`, equivalently `Set.range (ptsMap t) = {p}`
   since `|Spec k|` is a point; "`t` represents `p`" is `(ofHom t).Represents p`.
-
-## Assumptions
-
-None.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces.Points
+namespace FourierMukai.AlgebraicSpace
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
 
 universe u
 
@@ -126,7 +122,11 @@ variable {k : Type u} [Field k] {hk : B.Contains (Spec (.of k))} {σ : Spec (.of
 
 /-- **Lemma 2.8** (`lem:factor_residual_gerbes`): let `X` be an algebraic space.  A morphism
 `t : Spec k ⟶ X` from the spectrum of a field whose image contains `p` represents `p`.  Since
-`|Spec k|` is a point, "contains `p`" is "`t(Spec k) = p`". -/
+`|Spec k|` is a point, "contains `p`" is "`t(Spec k) = p`".
+
+Source statement: Let $X$ be an algebraic space. If $t\colon \operatorname{Spec}(k)\to X$ is a
+morphism from a field such that $t(\operatorname{Spec}(k))=p$, then $t$ represents $p$ (see
+\cite[\href{https://stacks.math.columbia.edu/tag/03BT}{Tag 03BT}]{StacksProject}). -/
 @[paper GL26 "lem:factor_residual_gerbes"]
 theorem ofHom_represents_of_mem_range {X : AlgebraicSpaces B S hS} (t : fieldSpace hS hk σ ⟶ X)
     {p : Pts X} (hp : p ∈ Set.range (ptsMap t)) : (ofHom t).Represents p := by
@@ -159,4 +159,4 @@ theorem exists_common_representative (x y : Representative X) (h : x.point = y.p
     rw [← hb]
     exact (yonedaEquiv_symm_map b.op y.value).symm
 
-end RelativeFM.Spaces.Points
+end FourierMukai.AlgebraicSpace

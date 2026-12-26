@@ -28,9 +28,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified
+namespace FourierMukai.IntegralTransform
 
-open RelativeFM.Spaces RelativeFM.Spaces.Kernels RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace FourierMukai.Examples
 
 universe u
 
@@ -42,15 +42,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {hZ : B.Contains (⊤_ Scheme.{u})} {S' Y Y₁ Y₂ Y₃ : AlgebraicSpaces B S hS}
 
 /-- **The kernel of the identity is bounded coherent**: for `f : Y ⟶ S'` proper with `S'`
-Noetherian, `RΔ_*𝒪_Y ∈ D^b_coh(Y ×_{S'} Y)` (Stacks 08GK, `Dbcoh.dbCoh_push_of_isProper`; the
+Noetherian, `RΔ_*𝒪_Y ∈ D^b_coh(Y ×_{S'} Y)` (Stacks 08GK, `BaseChange.dbCoh_push_of_isProper`; the
 diagonal of `f` is proper, Stacks 04Y0). -/
 theorem dbCoh_diagKernel (hS' : IsNoetherianSpace hZ S') {f : Y ⟶ S'} (hf : IsProperHom f) :
     DbCoh (pullback f f) (diagKernel f) := by
-  have hY := Dbcoh.isNoetherianSpace_of_isProperHom hZ f hS' hf
-  exact Dbcoh.dbCoh_push_of_isProper
+  have hY := BaseChange.isNoetherianSpace_of_isProperHom hZ f hS' hf
+  exact BaseChange.dbCoh_push_of_isProper
     hZ (pullback.diagonal f)
-    (Dbcoh.isNoetherianSpace_of_isProperHom hZ (pullback.fst f f) hY
-      (Dbcoh.isProperHom_fst hf))
+    (BaseChange.isNoetherianSpace_of_isProperHom hZ (pullback.fst f f) hY
+      (BaseChange.isProperHom_fst hf))
     (Elliptic.isProperHom_diagonal f hf) (Elliptic.dbCoh_structureObj Y)
 
 /-- **The convolution of `D^-_coh` kernels is in `D^-_coh`**: for `f_i : Y_i ⟶ S'` proper with
@@ -64,31 +64,29 @@ theorem dminusCoh_convolution (hS' : IsNoetherianSpace hZ S') {f₁ : Y₁ ⟶ S
     {K₁ : D B S hS (pullback f₁ f₂)} {K₂ : D B S hS (pullback f₂ f₃)}
     (hK₁ : DminusCoh _ K₁) (hK₂ : DminusCoh _ K₂) :
     DminusCoh _ (convolution f₁ f₂ f₃ K₁ K₂) := by
-  have hY₁ := Dbcoh.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
-  have hY₂ := Dbcoh.isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
-  have hY₁₂ := Dbcoh.isNoetherianSpace_of_isProperHom hZ _ hY₁
-    (Dbcoh.isProperHom_fst (f₁ := f₁) hf₂)
-  have hY₂₃ := Dbcoh.isNoetherianSpace_of_isProperHom hZ _ hY₂
-    (Dbcoh.isProperHom_fst (f₁ := f₂) hf₃)
-  have hY₁₃ := Dbcoh.isNoetherianSpace_of_isProperHom hZ _ hY₁
-    (Dbcoh.isProperHom_fst (f₁ := f₁) hf₃)
+  have hY₁ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
+  have hY₂ := BaseChange.isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
+  have hY₁₂ := BaseChange.isNoetherianSpace_of_isProperHom hZ _ hY₁
+    (BaseChange.isProperHom_fst (f₁ := f₁) hf₂)
+  have hY₂₃ := BaseChange.isNoetherianSpace_of_isProperHom hZ _ hY₂
+    (BaseChange.isProperHom_fst (f₁ := f₂) hf₃)
+  have hY₁₃ := BaseChange.isNoetherianSpace_of_isProperHom hZ _ hY₁
+    (BaseChange.isProperHom_fst (f₁ := f₁) hf₃)
   have hp : IsProperHom (p₁₃ f₁ f₂ f₃) :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback (isPullback_triple f₁ f₂ f₃) hf₂
-  have hT := Dbcoh.isNoetherianSpace_of_isProperHom hZ _ hY₁₃ hp
   have hq₁ := derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (p₁₂ f₁ f₂ f₃) _
-    (Properness.dqc_of_dminusCoh hK₁)
+    (BaseChange.dqc_of_dminusCoh hK₁)
   have hq₂ := derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (p₂₃ f₁ f₂ f₃) _
-    (Properness.dqc_of_dminusCoh hK₂)
+    (BaseChange.dqc_of_dminusCoh hK₂)
   have hMq := qcohDerived_smallEtaleDerivedTensor _ _ _ hq₁ hq₂
-  have hM := Dbcoh.isPseudoCoherent_tensorObj hZ hT
-    hq₁
-    (isPseudoCoherent_smallEtaleDerivedModulePullback _ _
-      (Properness.isPseudoCoherent_of_dminusCoh hZ hY₁₂ hK₁)) hq₂
-    (isPseudoCoherent_smallEtaleDerivedModulePullback _ _
-      (Properness.isPseudoCoherent_of_dminusCoh hZ hY₂₃ hK₂))
-  exact Properness.dminusCoh_of_isPseudoCoherent hZ hY₁₃
+  have hM := RelativelyQuasiPerfect.isPseudoCoherent_tensorObj
+    (isPseudoCoherent_smallEtaleDerivedModulePullback (p₁₂ f₁ f₂ f₃) _
+      (BaseChange.isPseudoCoherent_of_dminusCoh hZ hY₁₂ hK₁))
+    (isPseudoCoherent_smallEtaleDerivedModulePullback (p₂₃ f₁ f₂ f₃) _
+      (BaseChange.isPseudoCoherent_of_dminusCoh hZ hY₂₃ hK₂))
+  exact BaseChange.dminusCoh_of_isPseudoCoherent hZ hY₁₃
     (qcohDerived_derivedModulePushforward_obj B S hS _ (isQuasiCompact_of_isProper hp)
       (isQuasiSeparated_of_isProper hp) _ hMq)
     (Openness.isPseudoCoherent_push_of_isProper hZ _ hY₁₃ hp hMq hM)
 
-end RelativeFM.SpacesVerified
+end FourierMukai.IntegralTransform

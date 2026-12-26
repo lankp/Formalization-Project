@@ -29,6 +29,8 @@ $B \otimes_k A^{\otimes_k n} \otimes_k C$, on which `B ⊗[k] C` acts through th
 ## Main results
 
 * `FourierMukai.CompleteIntersection.barTermEquiv_barD`: the differential on pure tensors.
+* `FourierMukai.CompleteIntersection.extendTensorPowerBimoduleMapIso_hom_map_mk`: the base
+  changes of the terms on pure tensors.
 
 ## References
 
@@ -268,6 +270,30 @@ lemma extendTensorPowerBimoduleMapIso_hom_mk (b : B) (c : C) (x y : A) (v : Fin 
   exact (congrArg (outerInclusion k B C (⨂[k]^n A) (b ⊗ₜ[k] c) * ·)
     (mapOuter_tprod n φ ψ x y v)).trans
       (outerTensorBimoduleEquiv_tmul_smul n b (φ x) c (ψ y) (PiTensorProduct.tprod k v))
+
+/-- The base change along `φ ⊗ ψ` of the term in degree `n` of the two-sided bar resolution of `A`
+sends $1 \otimes (x \otimes v \otimes y)$ to $\varphi(x) \otimes v \otimes \psi(y)$. -/
+lemma extendTensorPowerBimoduleMapIso_hom_map_mk [Module.Projective k A] (x y : A) (v : Fin n → A) :
+    ((extendScalars.{u, u, u} (Algebra.TensorProduct.map φ ψ).toRingHom).mapIso
+      (diagonalBarResolutionXIso k A n) ≪≫ extendTensorPowerBimoduleMapIso n φ ψ).hom
+        (ExtendScalars.mk (Algebra.TensorProduct.map φ ψ).toRingHom 1
+          ((barTermEquiv k A (n + 1)).symm (PiTensorProduct.tprod k
+            (Fin.cons x (Fin.snoc v y : Fin (n + 1) → A) : Fin (n + 2) → A)))) =
+      (outerTensorBimoduleEquiv k A B C n).symm
+        ((φ x ⊗ₜ[k] PiTensorProduct.tprod k v) ⊗ₜ[k] ψ y) := by
+  have h : (diagonalBarResolutionXIso k A n).hom ((barTermEquiv k A (n + 1)).symm
+      (PiTensorProduct.tprod k (Fin.cons x (Fin.snoc v y : Fin (n + 1) → A) :
+        Fin (n + 2) → A))) = (tensorPowerBimoduleEquiv k A (n + 1)).symm
+          (PiTensorProduct.tprod k (Fin.snoc (Fin.cons x v : Fin (n + 1) → A) y :
+            Fin (n + 2) → A)) := by
+    rw [← Fin.cons_snoc_eq_snoc_cons]
+    exact (barTermEquiv k A (n + 1)).apply_symm_apply _
+  refine (congrArg (extendTensorPowerBimoduleMapIso n φ ψ).hom ((ExtendScalars.map_mk _ _ _ _).trans
+    (congrArg (ExtendScalars.mk _ 1) h))).trans ?_
+  refine (outerTensorBimoduleEquiv k A B C n).injective
+    ((extendTensorPowerBimoduleMapIso_hom_mk n φ ψ 1 1 x y v).trans ?_)
+  rw [_root_.one_mul, _root_.one_mul]
+  exact (AddEquiv.apply_symm_apply _ _).symm
 
 variable {R : Type u} [CommRing R] [Algebra k R] (P : Algebra.Extension.{u} k R)
 

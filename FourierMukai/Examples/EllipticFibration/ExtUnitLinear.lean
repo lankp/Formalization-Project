@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Examples.EllipticFibration.ExtUnit
 import FourierMukai.Examples.EllipticFibration.Central
@@ -21,23 +22,21 @@ first cohomology `H¹(X, 𝒪_X)` of the module-valued global sections functor
 
 ## Proof
 
-`Hom(𝒪_X, 𝒪_X[1]) ≃+ H¹_Ab(X, 𝒪_X)` is `homStructureObjAddEquiv`; `H¹_Ab = H¹ ⋙ forget₂` because
-the forgetful functor from `Γ`-modules is exact (AxiomMath's
-`ModuleComparison.rightDerivedCompIso`).
+`Hom(𝒪_X, 𝒪_X[1]) ≃+ H¹_Ab(X, 𝒪_X)` is `homStructureObjAddEquiv`; `H¹_Ab = H¹ ⋙ forget₂` because the
+forgetful functor from `Γ`-modules is exact (AxiomMath's `ModuleComparison.rightDerivedCompIso`).
 Multiplication by `a` commutes with every map of `D(𝒪_X)` from `𝒪_X` (`comp_eq_comp_shift`), so
-precomposition with it is postcomposition with its shift, which `homStructureObjAddEquiv`
-carries to `H¹(a·)` (`homStructureObjAddEquiv_naturality`); `H¹` is `Γ`-linear (AxiomMath's
-`globalModuleCohomology_linear`), and multiplication by `a` is `a • 𝟙`.  All AxiomMath results
-used are in the `FourierMukaiSpaces` import closure.
+precomposition with it is postcomposition with its shift, which `homStructureObjAddEquiv` carries to
+`H¹(a·)` (`homStructureObjAddEquiv_naturality`); `H¹` is `Γ`-linear (AxiomMath's
+`globalModuleCohomology_linear`), and multiplication by `a` is `a • 𝟙`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.Spaces RelativeFM.Spaces.Kernels
+open FourierMukai.IntegralTransform
 
 section Abstract
 
@@ -135,4 +134,4 @@ theorem structureExtOneAddEquiv_smulHom_comp
   simp only [ModuleCat.hom_smul, ModuleCat.hom_id, LinearMap.smul_apply, LinearMap.id_apply]
   rfl
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

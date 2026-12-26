@@ -1,8 +1,10 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.Closure
+import FourierMukai.WeakApproximability.Compactness
 import Mathlib.CategoryTheory.Triangulated.Orthogonal
 import Mathlib.CategoryTheory.Limits.Types.Colimits
 import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
@@ -23,34 +25,36 @@ second claim, only the closure under coproducts uses compactness.
 
 ## Main definitions
 
-* `RelativeWeakApprox.homZeroLeft`: Objects `X` for which every morphism `X ⟶ Y` is zero.
+* `FourierMukai.WeakApproximability.homZeroLeft`: Objects `X` for which every morphism `X ⟶ Y` is
+  zero.
 
 ## Main results
 
-* `RelativeWeakApprox.homZeroLeft_shift_iff`: `Hom(X⟦n⟧, Y) = 0` if and only if
+* `FourierMukai.WeakApproximability.homZeroLeft_shift_iff`: `Hom(X⟦n⟧, Y) = 0` if and only if
   `Hom(X, Y⟦-n⟧) = 0`.
-* `RelativeWeakApprox.hom_zero_of_mem_envelope`: Lemma 3.1(4), first part: If `H⟦-k⟧` has no nonzero
-  maps to `Y` for `a ≤ k ≤ b`, then no object of `⟨H⟩^[a,b]` has a nonzero map to `Y`.
-* `RelativeWeakApprox.homZeroRight_closedUnderSmallCoproducts`: Lemma 3.1(4), compactness part:
-  coproducts: For a coproduct-compact object `H`, `{Y | Hom(H,Y) = 0}` is closed under small
-  coproducts.
-* `RelativeWeakApprox.homZeroRight_closedUnderExtensions`: Lemma 3.1(4), compactness part:
-  extensions.
-* `RelativeWeakApprox.homZeroRight_closedUnderDirectSummands`: Lemma 3.1(4), compactness part:
-  direct summands.
-* `RelativeWeakApprox.homZeroRight_closed`: Lemma 3.1(4), compactness part, combined: If `H` is
-  compact (in the coproduct-preserving sense above), then `{Y | Hom(H,Y) = 0}` is closed under small
-  coproducts, extensions and direct summands.
+* `FourierMukai.WeakApproximability.hom_zero_of_mem_envelope`: Lemma 3.1(4), first part: If `H⟦-k⟧`
+  has no nonzero maps to `Y` for `a ≤ k ≤ b`, then no object of `⟨H⟩^[a,b]` has a nonzero map to
+  `Y`.
+* `FourierMukai.WeakApproximability.homZeroRight_closedUnderSmallCoproducts`: Lemma 3.1(4),
+  compactness part: coproducts: For a coproduct-compact object `H`, `{Y | Hom(H,Y) = 0}` is closed
+  under small coproducts.
+* `FourierMukai.WeakApproximability.homZeroRight_closedUnderExtensions`: Lemma 3.1(4), compactness
+  part: extensions.
+* `FourierMukai.WeakApproximability.homZeroRight_closedUnderDirectSummands`: Lemma 3.1(4),
+  compactness part: direct summands.
+* `FourierMukai.WeakApproximability.homZeroRight_closed`: Lemma 3.1(4), compactness part, combined:
+  If `H` is compact (in the coproduct-preserving sense above), then `{Y | Hom(H,Y) = 0}` is closed
+  under small coproducts, extensions and direct summands.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 
-universe v u
+universe w v u
 
 variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
   [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
@@ -67,7 +71,7 @@ instance homZeroLeft_isClosedUnderIsomorphisms (Y : C) :
 
 /-- In fact, Hom into a fixed object turns every colimit into a limit; the
 instance is stated only for the discrete shapes needed here. -/
-instance homZeroLeft_isClosedUnderSmallCoproducts (Y : C) (J : Type v) :
+instance homZeroLeft_isClosedUnderSmallCoproducts (Y : C) (J : Type w) :
     (homZeroLeft Y).IsClosedUnderColimitsOfShape (Discrete J) where
   colimitsOfShape_le := by
     rintro X ⟨p⟩ f
@@ -111,7 +115,7 @@ $X\in \overline{\langle H\rangle}^{[a,b]}$. -/
 @[paper LP26 "lem:closures4" "(first claim)"]
 theorem hom_zero_of_mem_envelope {H X Y : C} {a b : ℤ}
     (h : ∀ k : ℤ, a ≤ k → k ≤ b → ∀ f : H⟦-k⟧ ⟶ Y, f = 0)
-    (hX : envelope H a b X) : ∀ f : X ⟶ Y, f = 0 := by
+    (hX : envelope.{v} H a b X) : ∀ f : X ⟶ Y, f = 0 := by
   refine envelope_le_of_shiftInterval_le (Q := homZeroLeft Y) H a b ?_ X hX
   rintro Z ⟨k, hak, hkb, ⟨e⟩⟩ f
   rw [← cancel_epi e.inv, comp_zero]
@@ -123,23 +127,6 @@ instance homZeroRight_isClosedUnderIsomorphisms (H : C) :
     intro f
     rw [← cancel_mono e.inv, zero_comp]
     exact h _
-
-/-- Auxiliary general form: covariant Hom vanishing is closed under every
-colimit shape preserved by the Hom functor. -/
-instance homZeroRight_isClosedUnderColimitsOfShape (H : C)
-    (J : Type*) [Category* J]
-    [PreservesColimitsOfShape J (preadditiveCoyoneda.obj (.op H))] :
-    (homZeroRight H).IsClosedUnderColimitsOfShape J where
-  colimitsOfShape_le := by
-    rintro Y ⟨p⟩ f
-    let F := p.diag ⋙ preadditiveCoyoneda.obj (.op H)
-    have hF : IsZero F := Functor.isZero F (fun j => by
-      rw [AddCommGrpCat.isZero_iff_subsingleton]
-      exact ⟨fun g h => by rw [p.prop_diag_obj j g, p.prop_diag_obj j h]⟩)
-    have hc : IsColimit ((preadditiveCoyoneda.obj (.op H)).mapCocone p.cocone) :=
-      isColimitOfPreserves (preadditiveCoyoneda.obj (.op H)) p.isColimit
-    have hY : IsZero ((preadditiveCoyoneda.obj (.op H)).obj Y) := hc.isZero_pt hF
-    exact (AddCommGrpCat.subsingleton_of_isZero hY).elim f 0
 
 instance homZeroRight_isTriangulatedClosed₂ (H : C) :
     (homZeroRight H).IsTriangulatedClosed₂ :=
@@ -159,9 +146,18 @@ omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangul
   [HasShift C ℤ] in
 /-- **Lemma 3.1(4), compactness part: coproducts.** For a coproduct-compact
 object `H`, `{Y | Hom(H,Y) = 0}` is closed under small coproducts. -/
-theorem homZeroRight_closedUnderSmallCoproducts (H : C) [IsCompactAb H]
-    (J : Type v) : (homZeroRight H).IsClosedUnderColimitsOfShape (Discrete J) :=
-  inferInstance
+instance homZeroRight_closedUnderSmallCoproducts (H : C) [IsCompactAb.{w} H]
+    (J : Type w) : (homZeroRight H).IsClosedUnderColimitsOfShape (Discrete J) where
+  colimitsOfShape_le := by
+    classical
+    rintro Y ⟨p⟩ f
+    let c : Cofan fun j ↦ p.diag.obj ⟨j⟩ := Cofan.mk Y fun j ↦ p.ι.app ⟨j⟩
+    have hc : IsColimit c :=
+      ((IsColimit.precomposeInvEquiv Discrete.natIsoFunctor p.cocone).symm p.isColimit).ofIsoColimit
+        (Cocone.ext (Iso.refl _) fun ⟨j⟩ ↦ by simp [c, Cofan.mk])
+    obtain ⟨x, rfl⟩ := (bijective_sumMap_of_isColimit ‹IsCompactAb.{w} H› hc).surjective f
+    have hx : x = 0 := DFinsupp.ext fun j ↦ p.prop_diag_obj ⟨j⟩ (x j)
+    rw [hx, map_zero]
 
 /-- **Lemma 3.1(4), compactness part: extensions.** -/
 theorem homZeroRight_closedUnderExtensions (H : C) :
@@ -182,7 +178,7 @@ small coproducts. Choose $H\in \mathcal{T}$ and integers $a\leq b$. […] If $H$
 $\{Y\in \mathcal{T} : \operatorname{Hom}(H,Y)=0\}$ is closed under small coproducts, extensions, and
 direct summands. -/
 @[paper LP26 "lem:closures4" "(second claim)"]
-theorem homZeroRight_closed (H : C) [IsCompactAb H] :
+theorem homZeroRight_closed (H : C) [IsCompactAb.{v} H] :
     (∀ J : Type v, (homZeroRight H).IsClosedUnderColimitsOfShape (Discrete J)) ∧
       (homZeroRight H).IsTriangulatedClosed₂ ∧
       (homZeroRight H).IsStableUnderRetracts :=
@@ -190,4 +186,4 @@ theorem homZeroRight_closed (H : C) [IsCompactAb H] :
     homZeroRight_closedUnderExtensions H,
     homZeroRight_closedUnderDirectSummands H⟩
 
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

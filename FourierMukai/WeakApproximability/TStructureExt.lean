@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.GluedAisle
 import Mathlib.CategoryTheory.Triangulated.TStructure.TruncLTGE
@@ -21,22 +22,23 @@ preceding aisles.  Two consequences are recorded here.
 
 ## Main definitions
 
-* `RelativeWeakApprox.gluedGe`: The degree-`n` co-aisle associated with the glued aisles: maps into
-  an object vanish from every object of the glued aisle in degree `n - 1`.
+* `FourierMukai.WeakApproximability.gluedGe`: The degree-`n` co-aisle associated with the glued
+  aisles: maps into an object vanish from every object of the glued aisle in degree `n - 1`.
 
 ## Main results
 
-* `RelativeWeakApprox.TStructure.ext_le_zero`: Extensionality of `t`-structures: Two `t`-structures
-  with the same degree-zero aisle are equal.
-* `RelativeWeakApprox.le_eq_gluedLe_and_ge_eq_gluedGe`: Lemma 4.3(3), canonical `t`-structure form:
-  Under exactly the four compact-generation hypotheses of `le_zero_eq_gluedLe_of_le_zero_eq_coprod`.
-* `RelativeWeakApprox.eq_of_le_zero_eq_gluedLe`: Lemma 4.3(3), uniqueness of the glued
+* `FourierMukai.WeakApproximability.TStructure.ext_le_zero`: Extensionality of `t`-structures: Two
+  `t`-structures with the same degree-zero aisle are equal.
+* `FourierMukai.WeakApproximability.le_eq_gluedLe_and_ge_eq_gluedGe`: Lemma 4.3(3), canonical
+  `t`-structure form: Under exactly the four compact-generation hypotheses of
+  `le_zero_eq_gluedLe_of_le_zero_eq_coprod`.
+* `FourierMukai.WeakApproximability.eq_of_le_zero_eq_gluedLe`: Lemma 4.3(3), uniqueness of the glued
   `t`-structure: If `tGlued` has the degree-zero glued aisle.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -153,10 +155,10 @@ aisle.  Thus all of `tD`, not merely `tD.le 0`, is determined by the gluing data
 theorem le_eq_gluedLe_and_ge_eq_gluedGe (tD : TStructure D) (tZ : TStructure DZ)
     (tU : TStructure DU) (G' : D) (GU : DU) (m : ℤ)
     (hjG' : tU.le m (R.jStar.obj G'))
-    (hgenD : tD.le 0 = Coprod (shiftTail (G'⟦m⟧ ⊞ R.jShriek.obj GU) 0))
-    (hgenZ : tZ.le 0 = Coprod
+    (hgenD : tD.le 0 = Coprod.{v} (shiftTail (G'⟦m⟧ ⊞ R.jShriek.obj GU) 0))
+    (hgenZ : tZ.le 0 = Coprod.{v}
       (shiftTail (R.iStar.obj (G'⟦m⟧ ⊞ R.jShriek.obj GU)) 0))
-    (hgenU : tU.le 0 = Coprod (shiftTail GU 0)) :
+    (hgenU : tU.le 0 = Coprod.{v} (shiftTail GU 0)) :
     tD.le = gluedLe R.iStar R.jStar tZ tU ∧
       tD.ge = gluedGe R.iStar R.jStar tZ tU := by
   have hzero := le_zero_eq_gluedLe_of_le_zero_eq_coprod R tD tZ tU G' GU m hjG' hgenD hgenZ hgenU
@@ -170,10 +172,10 @@ theorem eq_of_le_zero_eq_gluedLe (tD tGlued : TStructure D)
     (tZ : TStructure DZ) (tU : TStructure DU) (G' : D) (GU : DU) (m : ℤ)
     (hglued : tGlued.le 0 = gluedLe R.iStar R.jStar tZ tU 0)
     (hjG' : tU.le m (R.jStar.obj G'))
-    (hgenD : tD.le 0 = Coprod (shiftTail (G'⟦m⟧ ⊞ R.jShriek.obj GU) 0))
-    (hgenZ : tZ.le 0 = Coprod
+    (hgenD : tD.le 0 = Coprod.{v} (shiftTail (G'⟦m⟧ ⊞ R.jShriek.obj GU) 0))
+    (hgenZ : tZ.le 0 = Coprod.{v}
       (shiftTail (R.iStar.obj (G'⟦m⟧ ⊞ R.jShriek.obj GU)) 0))
-    (hgenU : tU.le 0 = Coprod (shiftTail GU 0)) :
+    (hgenU : tU.le 0 = Coprod.{v} (shiftTail GU 0)) :
     tD = tGlued := by
   apply TStructure.ext_le_zero
   exact (le_zero_eq_gluedLe_of_le_zero_eq_coprod R tD tZ tU G' GU m hjG' hgenD hgenZ hgenU).trans
@@ -181,4 +183,4 @@ theorem eq_of_le_zero_eq_gluedLe (tD tGlued : TStructure D)
 
 end GluedTStructure
 
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

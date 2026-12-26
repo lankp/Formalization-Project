@@ -1,15 +1,17 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.Preservation
-import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
 import FourierMukai.AlgebraicSpace.InternalHom.Pullback
-import FourierMukai.Perfectness.Characterization
-import FourierMukai.Statements.Notions
+import FourierMukai.BaseChange.BoundedCoherent.Preservation
 import FourierMukai.BaseChange.Properness.CoherentTestObjects
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
+import FourierMukai.Perfectness.Characterization
 import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.CompactGenerator
+import FourierMukai.RelativelyQuasiPerfect.BoxGeneration.NonVacuity
+import FourierMukai.Statements.Notions
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Proposition 6.8, (2) ⇒ (1), from Theorem 1.3 and Lemmas 5.4 and 6.1
@@ -25,15 +27,15 @@ proper and `E ∈ D_qc(Y₁ ×_S Y₂)` pseudo-coherent, if `Φ_E(D^b_coh(Y₁))
 
 `isRelativelyPerfect_of_transformOver_preserves_dbCoh` is proved from two results of GL26:
 
-* Theorem 1.3 (`thm:stacky_all_coincide`, `Properness.isRelativelyPerfect_tfae`), used for
+* Theorem 1.3 (`thm:stacky_all_coincide`, `BaseChange.isRelativelyPerfect_tfae`), used for
   (2) ⇒ (1): `p₁`-perfectness may be tested on `A ∈ D^b_coh(Y₁)`;
-* Lemma 5.4 (`lem:neeman2023cor5_10`, `BoxGeneration.isCompactGeneratorQc_boxObj`): the box
+* Lemma 5.4 (`lem:neeman2023cor5_10`, `RelativelyQuasiPerfect.isCompactGeneratorQc_boxObj`): the box
   product of compact generators is a compact generator.
 
 Lemma 6.1 (`lem:boundedness_via_coaisle`) for `Z = |X|`, used on `Y₂` and on `Y₁ ×_S Y₂`, is
 `exists_isGE_iff_forall_shift_hom_eq_zero`
 (`FourierMukai/BaseChange/BoundedCoherent/GeneratorBoundedBelow.lean`), from
-`Properness.exists_isGE_iff_hom_shift_eq_zero`.
+`BaseChange.exists_isGE_iff_hom_shift_eq_zero`.
 `isRelativelyPerfect_iff_transformOver_preserves_dbCoh` is Proposition 6.8 as stated, from
 `transformOver_preserves_dbCoh_of_isRelativelyPerfect` ((1) ⇒ (2)) and
 `isRelativelyPerfect_of_transformOver_preserves_dbCoh` ((2) ⇒ (1)).
@@ -41,7 +43,7 @@ Lemma 6.1 (`lem:boundedness_via_coaisle`) for `Z = |X|`, used on `Y₂` and on `
 ## Proof
 
 Let `G_i` be compact generators of `D_qc(Y_i)` and `A ∈ D^b_coh(Y₁)`; put `K = Lp₁^*G₁` and
-`M = E ⊗^L Lp₁^*A`, which is pseudo-coherent (`isPseudoCoherent_tensorObj`), hence bounded above.
+`M = E ⊗^L Lp₁^*A`, which is pseudo-coherent (Stacks 09J9), hence bounded above.
 For every `t`,
 `Hom((Lp₁^*G₁ ⊗^L Lp₂^*G₂)[t], M) ≅ Hom(G₂[t], R(p₂)_* R𝓗om(K, M))` (`boxHomEquiv`: symmetry of
 `⊗^L`, tensor/hom, `Lp₂^* ⊣ R(p₂)_*`), and
@@ -57,9 +59,11 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 open AlgebraicGeometry AlgebraicGeometry.Space Opposite
 
-namespace RelativeFM.Spaces.Dbcoh
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.BoxGeneration
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform FourierMukai.RelativelyPerfect
+
+open FourierMukai.RelativelyQuasiPerfect
 
 universe u
 
@@ -75,8 +79,9 @@ section Dual
 variable {X Y : AlgebraicSpaces B S hS}
 
 /-- `R𝓗om(G, 𝒪_X) ≅ G^∨` for `G` perfect (Stacks 08JJ at the unit, and `𝒪_X ⊗^L - ≅ id`). -/
-def sheafHomUnitIsoDual (G : D B S hS X) (hG : Perf X G) : sheafHomObj G (unitD X) ≅ dual G :=
-  (sheafHomIsoTensorDualRight G hG).app (unitD X) ≪≫ leftUnitIso (dual G)
+def sheafHomUnitIsoDual (G : D B S hS X) (hG : Perf X G) : sheafHomObj G (structureDerived X) ≅
+    dual G :=
+  (sheafHomIsoTensorDualRight G hG).app (structureDerived X) ≪≫ leftUnitIso (dual G)
 
 /-- **`Lf^*(G^∨) ≅ (Lf^*G)^∨`** for `G` perfect: Lemma 2.16 (1)
 (`lem:gortz_wedhorn_internal_hom`, Stacks 08I3 for a perfect first argument) at `𝒪`, with
@@ -84,11 +89,12 @@ def sheafHomUnitIsoDual (G : D B S hS X) (hG : Perf X G) : sheafHomObj G (unitD 
 def dualPullIso
     (f : Y ⟶ X) (G : D B S hS X) (hG : Perf X G) :
     (pull f).obj (dual G) ≅ dual ((pull f).obj G) :=
-  haveI : IsIso (sheafHomPullbackMap f G (unitD X)) :=
-    AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect f G hG (unitD X)
+  haveI : IsIso (sheafHomPullbackMap f G (structureDerived X)) :=
+    AlgebraicGeometry.Space.isIso_smallEtaleDerivedPullbackSheafHomMap_of_isPerfect f G hG
+      (structureDerived X)
   (pull f).mapIso (sheafHomUnitIsoDual G hG).symm ≪≫
-    asIso (sheafHomPullbackMap f G (unitD X)) ≪≫
-    ((sheafHom Y).obj (op ((pull f).obj G))).mapIso (pullUnitIso f) ≪≫
+    asIso (sheafHomPullbackMap f G (structureDerived X)) ≪≫
+    ((AlgebraicSpace.sheafHom Y).obj (op ((pull f).obj G))).mapIso (pullUnitIso f) ≪≫
     sheafHomUnitIsoDual ((pull f).obj G)
       (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f G hG)
 
@@ -101,12 +107,12 @@ def sheafHomPullIso
   (sheafHomIsoTensorDualRight ((pull f).obj G)
     (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback f G hG)).app
       (tensorObj E ((pull f).obj A)) ≪≫
-    QuasiPerfect.tensorAssocIso E ((pull f).obj A) (dual ((pull f).obj G)) ≪≫
+    RelativelyQuasiPerfect.tensorAssocIso E ((pull f).obj A) (dual ((pull f).obj G)) ≪≫
     ((tensorBraiding Y).app E).app _ ≪≫
     ((tensor Y).flip.obj E).mapIso
       (((tensorBraiding Y).app ((pull f).obj A)).app (dual ((pull f).obj G)) ≪≫
         ((tensor Y).flip.obj ((pull f).obj A)).mapIso (dualPullIso f G hG).symm ≪≫
-        (RelPerfect.pullTensorIso f (dual G) A).symm)
+        (RelativelyPerfect.pullTensorIso f (dual G) A).symm)
 
 end Dual
 
@@ -117,7 +123,8 @@ section Box
 variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
 /-- `Hom(G₂[t], R(p₂)_* R𝓗om(Lp₁^*G₁, M)) ≅ Hom((Lp₁^*G₁ ⊗^L Lp₂^*G₂)[t], M)`: the symmetry of
-`⊗^L`, tensor/hom (Stacks 08J8) and `Lp₂^* ⊣ R(p₂)_*` (`BoxGeneration.homEquivPushSheafHom`). -/
+`⊗^L`, tensor/hom (Stacks 08J8) and `Lp₂^* ⊣ R(p₂)_*`
+(`RelativelyQuasiPerfect.homEquivPushSheafHom`). -/
 def boxHomEquiv (G₁ : D B S hS Y₁) (G₂ : D B S hS Y₂) (M : D B S hS (pullback f₁ f₂)) (t : ℤ) :
     (G₂⟦t⟧ ⟶ (push (pullback.snd f₁ f₂)).obj
         (sheafHomObj ((pull (pullback.fst f₁ f₂)).obj G₁) M)) ≃
@@ -132,15 +139,15 @@ end Box
 /-! ### Proposition 6.8, (2) ⇒ (1) -/
 
 /-- **Proposition 6.8, (2) ⇒ (1)** (`prop:preservation_of_dbcoh`), from Theorem 1.3
-(`Properness.isRelativelyPerfect_tfae`) and Lemma 6.1 (`exists_isGE_iff_forall_shift_hom_eq_zero`).
+(`BaseChange.isRelativelyPerfect_tfae`) and Lemma 6.1 (`exists_isGE_iff_forall_shift_hom_eq_zero`).
 Let `S'` be a Noetherian algebraic space, `f_i : Y_i ⟶ S'` proper and `E ∈ D_qc(Y₁ ×_{S'} Y₂)`
 pseudo-coherent.  If `Φ_E(D^b_coh(Y₁)) ⊆ D^b_coh(Y₂)`, then `E` is `p₁`-perfect. -/
 theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
-    {E : D B S hS (pullback f₁ f₂)} (hEq : Dqc _ E) (hEpc : IsPseudoCoherent _ E)
+    {E : D B S hS (pullback f₁ f₂)} (hEq : Dqc _ E) (hEpc : AlgebraicSpace.IsPseudoCoherent _ E)
     (h2 : ∀ A : D B S hS Y₁, DbCoh Y₁ A → DbCoh Y₂ ((transformOver f₁ f₂ E).obj A)) :
-    IsRelativelyPerfect (pullback.fst f₁ f₂) E := by
+    RelativelyPerfect.IsRelativelyPerfect (pullback.fst f₁ f₂) E := by
   have h61 := exists_isGE_iff_forall_shift_hom_eq_zero (B := B) (S := S) (hS := hS)
   have hY₁ : IsNoetherianSpace hZ Y₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
   have hY₂ : IsNoetherianSpace hZ Y₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
@@ -149,23 +156,24 @@ theorem isRelativelyPerfect_of_transformOver_preserves_dbCoh (hZ : B.Contains (�
   -- Theorem 1.3, (2) ⇒ (1), for `p₁`: test on `A ∈ D^b_coh(Y₁)`
   have h21 : (∀ A : D B S hS Y₁, DbCoh Y₁ A →
       DbCoh (pullback f₁ f₂) (tensorObj E ((pull (pullback.fst f₁ f₂)).obj A))) →
-      IsRelativelyPerfect (pullback.fst f₁ f₂) E :=
-    ((Spaces.Properness.isRelativelyPerfect_tfae hZ (pullback.fst f₁ f₂) hY₁ hP
+      RelativelyPerfect.IsRelativelyPerfect (pullback.fst f₁ f₂) E :=
+    ((FourierMukai.BaseChange.isRelativelyPerfect_tfae hZ (pullback.fst f₁ f₂) hY₁ hP
         (isProperHom_fst hf₂) E hEq hEpc).out 2 1).1
   refine h21 fun A hA => ?_
   set M := tensorObj E ((pull (pullback.fst f₁ f₂)).obj A) with hM
   have hpA : Dqc _ ((pull (pullback.fst f₁ f₂)).obj A) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS _ A hA.1.2
   have hMq : Dqc _ M := AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor _ E _ hEq hpA
-  have hMpc : IsPseudoCoherent _ M :=
-    isPseudoCoherent_tensorObj hZ hP hEq hEpc
-      hpA (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ A hA.2)
+  have hMpc : AlgebraicSpace.IsPseudoCoherent _ M :=
+    RelativelyQuasiPerfect.isPseudoCoherent_tensorObj hEpc
+      (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback _ A hA.2)
   obtain ⟨b, hb⟩ := (((AlgebraicGeometry.Space.isPseudoCoherent_iff_of_isNoetherian B S hS) _ _ hZ
     hP M hMq).1 hMpc).1
   -- compact generators
   obtain ⟨G₁, hG₁⟩ := exists_isCompactGeneratorQc Y₁ hY₁.1 hZ hY₁.2.1
   obtain ⟨G₂, hG₂⟩ := exists_isCompactGeneratorQc Y₂ hY₂.1 hZ hY₂.2.1
-  obtain ⟨hGq, hG⟩ := BoxGeneration.isCompactGeneratorQc_boxObj hZ f₁ f₂ hS'.1 hS'.2.1 hY₁.1 hY₁.2.1
+  obtain ⟨hGq, hG⟩ := RelativelyQuasiPerfect.isCompactGeneratorQc_boxObj hZ f₁ f₂ hS'.1 hS'.2.1
+    hY₁.1 hY₁.2.1
       hY₂.1 hY₂.2.1 G₁ G₂ hG₁ hG₂
   have hG₁p : Perf Y₁ (qcObj G₁) := (AlgebraicGeometry.Space.isCompactObject_iff_isPerfect Y₁ hY₁.1
     hY₁.2.1 G₁).1 hG₁.1
@@ -208,8 +216,8 @@ theorem isRelativelyPerfect_iff_transformOver_preserves_dbCoh
     (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
     (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
-    (E : D B S hS (pullback f₁ f₂)) (hEq : Dqc _ E) (hEpc : IsPseudoCoherent _ E) :
-    IsRelativelyPerfect (pullback.fst f₁ f₂) E ↔
+    (E : D B S hS (pullback f₁ f₂)) (hEq : Dqc _ E) (hEpc : AlgebraicSpace.IsPseudoCoherent _ E) :
+    RelativelyPerfect.IsRelativelyPerfect (pullback.fst f₁ f₂) E ↔
       ∀ A : D B S hS Y₁, DbCoh Y₁ A → DbCoh Y₂ ((transformOver f₁ f₂ E).obj A) := by
   exact ⟨fun hrel => transformOver_preserves_dbCoh_of_isRelativelyPerfect
       hZ f₁ f₂ hS' hf₁ hf₂ hEq hEpc hrel,
@@ -217,4 +225,4 @@ theorem isRelativelyPerfect_iff_transformOver_preserves_dbCoh
       f₁ f₂ hS' hf₁ hf₂
       hEq hEpc⟩
 
-end RelativeFM.Spaces.Dbcoh
+end FourierMukai.BaseChange

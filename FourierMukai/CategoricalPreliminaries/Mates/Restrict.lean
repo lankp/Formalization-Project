@@ -40,7 +40,7 @@ are those of `P`.
 
 noncomputable section
 
-namespace RelativeFM.BaseChangeMates.PullPseudofunctor
+namespace FourierMukai.CategoricalPreliminaries.PullPseudofunctor
 
 open CategoryTheory CategoryTheory.Functor
 
@@ -154,6 +154,44 @@ abbrev restrict : PullPseudofunctor.{v, u, v₁, u₁} W.FullSubcategory where
     have h := congr_app (P.pull_comp_id f.hom) E.obj
     simpa [ObjectProperty.eqToHom_hom] using h
 
+/-! ### Composition isomorphisms of `R(-)_*` on the restriction -/
+
+/-- The restriction of an isomorphism `R(f ≫ g)_* ≅ Rg_* Rf_*` to the full subcategories. -/
+def pushIso {X Y Z : W.FullSubcategory} {f : X ⟶ Y} {g : Y ⟶ Z}
+    (c : P.push (f.hom ≫ g.hom) ≅ P.push f.hom ⋙ P.push g.hom) :
+    R.push (f ≫ g) ≅ R.push f ⋙ R.push g :=
+  NatIso.ofComponents (fun E ↦ ObjectProperty.isoMk _ (c.app E.obj))
+    (fun φ ↦ ObjectProperty.hom_ext _ (c.hom.naturality φ.hom))
+
+/-- If `c` is conjugate to `L(f ≫ g)^* ≅ Lf^* Lg^*`, then so are their restrictions. -/
+theorem conjugateEquiv_restrict_pullComp_hom {X Y Z : W.FullSubcategory} (f : X ⟶ Y) (g : Y ⟶ Z)
+    (c : P.push (f.hom ≫ g.hom) ≅ P.push f.hom ⋙ P.push g.hom)
+    (h : conjugateEquiv ((P.adj g.hom).comp (P.adj f.hom)) (P.adj (f.hom ≫ g.hom))
+      (P.pullComp f.hom g.hom).hom = c.inv) :
+    conjugateEquiv ((R.adj g).comp (R.adj f)) (R.adj (f ≫ g)) (R.pullComp f g).hom =
+      (R.pushIso c).inv := by
+  ext E
+  have h' := congr_app h E.obj
+  rw [conjugateEquiv_apply_app] at h' ⊢
+  exact h'
+
+/-- If the isomorphisms `c` are associative, then so are their restrictions. -/
+theorem pushIso_assoc {X₀ X Y Z : W.FullSubcategory} (a : X₀ ⟶ X) (b : X ⟶ Y) (d : Y ⟶ Z)
+    (c : ∀ {X Y Z : S} (f : X ⟶ Y) (g : Y ⟶ Z), P.push (f ≫ g) ≅ P.push f ⋙ P.push g)
+    (h : (c (a.hom ≫ b.hom) d.hom).hom ≫ whiskerRight (c a.hom b.hom).hom (P.push d.hom) ≫
+        (Functor.associator (P.push a.hom) (P.push b.hom) (P.push d.hom)).hom =
+      eqToHom (by rw [Category.assoc]) ≫ (c a.hom (b.hom ≫ d.hom)).hom ≫
+        whiskerLeft (P.push a.hom) (c b.hom d.hom).hom) :
+    (R.pushIso (f := a ≫ b) (g := d) (c (a.hom ≫ b.hom) d.hom)).hom ≫
+        whiskerRight (R.pushIso (f := a) (g := b) (c a.hom b.hom)).hom (R.push d) ≫
+          (Functor.associator (R.push a) (R.push b) (R.push d)).hom =
+      eqToHom (by rw [Category.assoc]) ≫
+        (R.pushIso (f := a) (g := b ≫ d) (c a.hom (b.hom ≫ d.hom))).hom ≫
+          whiskerLeft (R.push a) (R.pushIso (f := b) (g := d) (c b.hom d.hom)).hom := by
+  ext E
+  have h' := congr_app h E.obj
+  simpa [ObjectProperty.eqToHom_hom, pushIso] using h'
+
 /-! ### The base change maps of the restriction -/
 
 section Square
@@ -212,4 +250,4 @@ def Restriction.top (W : ObjectProperty S) : P.Restriction W where
   pull_mem _ _ _ := trivial
   push_mem _ _ _ := trivial
 
-end RelativeFM.BaseChangeMates.PullPseudofunctor
+end FourierMukai.CategoricalPreliminaries.PullPseudofunctor

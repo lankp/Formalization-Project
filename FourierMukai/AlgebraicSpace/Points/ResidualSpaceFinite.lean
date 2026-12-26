@@ -1,0 +1,84 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.Statements.Notions
+import Mathlib.AlgebraicGeometry.Morphisms.Finite
+import StacksFrontier.AlgebraicGeometry.Descent.EtaleLocal.FiniteType
+import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionProper
+import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceClosedPoint
+import StacksFrontier.AlgebraicGeometry.Spaces.Decent.ResidualSpaceFactorization
+import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartFppfDescent
+import StacksFrontier.AlgebraicGeometry.Spaces.FiniteSchemeCoverChartSquares
+import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeProperties
+
+/-!
+# The residual space of a closed point over a field
+
+A closed point of an algebraic space locally of finite type over a field `k` is a closed subspace
+that is finite over `k`.
+
+## Main results
+
+* `FourierMukai.AlgebraicSpace.exists_isClosedImmersion_isFinite_comp`
+
+## References
+
+* [Lan26k] P. Lank, *Krull dimension is a Fourier–Mukai invariant*, Lemma 5.1, proof.
+* [Stacks Project](https://stacks.math.columbia.edu), Tags 00FV, 0H1R, 0H1U.
+-/
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+
+namespace FourierMukai.AlgebraicSpace
+
+
+universe u
+
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [local instance] pointTopology
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- Let `Y` be a decent, locally Noetherian algebraic space, `f` a morphism locally of finite type
+from `Y` to the spectrum of a field `k` and `x` a closed point of `Y`.  Then `x` is the image of a
+closed immersion `i` such that `i ≫ f` is finite: the residual space of `x` is the spectrum of a
+field (Stacks 0H1R) and a closed subspace (Stacks 0H1U), and a field of finite type over `k` is
+finite over `k` (Stacks 00FV). -/
+theorem exists_isClosedImmersion_isFinite_comp {k : Type u} [Field k]
+    {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S} {Y : AlgebraicSpaces B S hS}
+    (hd : IsDecentSpace B S hS Y.1)
+    (hN : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    {f : Y ⟶ fieldSpace hS hk σ} (hf : IsLocallyOfFiniteType B S hS f.hom) {x : Pts Y}
+    (hx : IsClosedPt x) :
+    ∃ (Z : AlgebraicSpaces B S hS) (i : Z ⟶ Y), IsClosedImmersion B S hS i.hom ∧
+      Set.range (ptsMap i) = {x} ∧ IsFinite B S hS (i ≫ f).hom := by
+  obtain ⟨p, hpx, hmono, -⟩ := hd x
+  have hr := isResidualSpaceAt_fieldMorphism_of_mono B S hS x p hpx hmono
+  have hi := (hr.isClosed_singleton_iff_isClosedImmersion B S hS Y.2 hN).1 hx
+  let i : Space.yonedaSpace B S hS (p.siteObject B S hS Y.1) ⟶ Y :=
+    ObjectProperty.homMk (fieldMorphism B S hS Y.1 p)
+  refine ⟨_, i, hi, range_pointsMap_of_isResidualSpaceAt B S hS _ hr, ?_⟩
+  obtain ⟨g, hg⟩ := (yoneda (C := BigFppfOver B S hS)).map_surjective (i ≫ f).hom
+  have hgf : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map g) :=
+    (holdsOnEveryEtaleChart_yoneda_map_iff B S hS
+      isEtaleLocalOnSourceAndTarget_locallyOfFiniteType g).1 (hg ▸
+      isLocallyOfFiniteType_comp B S hS (Space.yonedaSpace B S hS _).2 Y.2 (fieldSpace hS hk σ).2
+        _ _
+        (isProper_of_isClosedImmersion B S hS (Space.yonedaSpace B S hS _).2 Y.2 i.hom hi).2.1.1 hf)
+  rw [← hg]
+  let := p.field
+  have : Subsingleton ((BigFppfOver.toScheme B S hS).obj (p.siteObject B S hS Y.1)) :=
+    inferInstanceAs (Subsingleton (Spec (.of p.carrier)))
+  have : IsReduced ((BigFppfOver.toScheme B S hS).obj (p.siteObject B S hS Y.1)) :=
+    inferInstanceAs (IsReduced (Spec (.of p.carrier)))
+  have : JacobsonSpace ((BigFppfOver.toScheme B S hS).obj (fieldObject hS hk σ)) :=
+    inferInstanceAs (JacobsonSpace (Spec (.of k)))
+  exact (isFinite_yoneda_map_iff B S hS g).2
+    (isFinite_iff_locallyOfFiniteType_of_jacobsonSpace.2 hgf)
+
+end FourierMukai.AlgebraicSpace

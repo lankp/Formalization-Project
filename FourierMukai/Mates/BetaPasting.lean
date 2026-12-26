@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.Mates.BaseChange
 import FourierMukai.Mates.ThetaPasting
@@ -11,7 +12,7 @@ import FourierMukai.Mates.ThetaPasting
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §7.2,
 **Lemma 7.21 (2)** (`lem:upper_star_upper_cross_pastes_horizontally`, part of
 `lem:tor-independence_and_beta_pasting`), in the abstract setting
-`RelativeFM.BaseChangeMates.PullPushData` of
+`FourierMukai.CategoricalPreliminaries.PullPushData` of
 `FourierMukai/CategoricalPreliminaries/Mates/BaseChange.lean` (a category of spaces, pseudofunctors
 `L(-)^*`, `R(-)_*`, adjunctions `Lf^* ⊣ Rf_*`): for two commutative squares pasted horizontally,
 with right adjoints `f^×`, `(f')^×`, `(f'')^×` of the three `R(-)_*` and with invertible `^*`-`_*`
@@ -34,18 +35,18 @@ adjoints of the four `R(-)_*` and of the two composites, `β` of the composite i
 `conjugateEquiv_mateEquiv_vcomp` and `mateEquiv_conjugateEquiv_vcomp` for the composition
 isomorphisms, and Remark 7.18 (2) inverted (`inv_theta_horiz_comp`).
 
-Nothing is assumed.  The geometric form of Lemma 7.21 (2), for `D_qc` of quasi-compact
-quasi-separated algebraic spaces, is in `FourierMukai/Mates/BaseChange.lean`.
+  The geometric form of Lemma 7.21 (2), for `D_qc` of quasi-compact quasi-separated algebraic
+spaces, is in `FourierMukai/Mates/BaseChange.lean`.
 
 ## Non-vacuity
 
 The constant `PullPushData` (`constPullPushData`) has invertible `θ` for every square and right
-adjoints `𝟭`; `beta_vert_comp_const` applies the lemma to it.
+adjoints `𝟭`; `FourierMukai.Examples.beta_vert_comp_const` applies the lemma to it.
 -/
 
 noncomputable section
 
-namespace RelativeFM.BaseChangeMates.PullPushData
+namespace FourierMukai.CategoricalPreliminaries.PullPushData
 
 open CategoryTheory CategoryTheory.Functor
 
@@ -163,33 +164,14 @@ theorem beta_horiz_comp (s : CommSq p'₁ q'₁ q₁ p₁) (t : CommSq p'₂ q�
 
 end PushPasting
 
-end RelativeFM.BaseChangeMates.PullPushData
+end FourierMukai.CategoricalPreliminaries.PullPushData
 
-namespace RelativeFM.BaseChangeMates
+namespace FourierMukai.Mates
+
+open FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory CategoryTheory.Functor
 
 universe v u v₁ u₁
 
-/-- **Non-vacuity of Lemma 7.21 (2)**: in the constant `PullPushData` every `θ` is invertible and
-`𝟭 ⊣ 𝟭` is a right adjoint of every `Rf_*`, so the lemma applies to every pair of composable
-commutative squares. -/
-theorem beta_vert_comp_const (S : Type u) [Category.{v} S] (C : Type u₁) [Category.{v₁} C]
-    {X'' X' X Y'' Y' Y : S} {g' : X'' ⟶ X'} {g : X' ⟶ X} {h' : Y'' ⟶ Y'} {h : Y' ⟶ Y}
-    {f'' : X'' ⟶ Y''} {f' : X' ⟶ Y'} {f : X ⟶ Y} (sl : CommSq f'' g' h' f')
-    (sr : CommSq f' g h f) :
-    (constPullPushData S C).beta (sl.vert_comp sr) (Adjunction.id (C := C))
-        (Adjunction.id (C := C)) =
-      whiskerLeft (𝟭 C) ((constPullPushData S C).pullComp g' g).hom ≫
-        (Functor.associator _ _ _).inv ≫
-        whiskerRight ((constPullPushData S C).beta (p := f) (q := h) (p' := f') (q' := g) sr
-            (Adjunction.id (C := C)) (Adjunction.id (C := C)))
-          ((constPullPushData S C).pull g') ≫ (Functor.associator _ _ _).hom ≫
-          whiskerLeft ((constPullPushData S C).pull h)
-            ((constPullPushData S C).beta (p := f') (q := h') (p' := f'') (q' := g') sl
-              (Adjunction.id (C := C)) (Adjunction.id (C := C))) ≫
-            (Functor.associator _ _ _).inv ≫
-            whiskerRight ((constPullPushData S C).pullComp h' h).inv (𝟭 C) :=
-  (constPullPushData S C).beta_vert_comp sl sr Adjunction.id Adjunction.id Adjunction.id
-
-end RelativeFM.BaseChangeMates
+end FourierMukai.Mates

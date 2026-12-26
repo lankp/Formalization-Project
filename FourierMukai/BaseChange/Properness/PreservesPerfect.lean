@@ -1,12 +1,17 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import FourierMukai.AlgebraicSpace.Functors
 import FourierMukai.Perfectness.Characterization
+import FourierMukai.Perfectness.FibreBounds
 import FourierMukai.RelativelyPerfect.Bounded
-import FourierMukai.BaseChange.BaseChangeIsomorphisms
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedPushforwardPullbackTensor
 import StacksFrontier.AlgebraicGeometry.Spaces.Properness.ProperMorphismSupport
-import FourierMukai.Perfectness.Discharge
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleDerivedProjectionFormula
+import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleProjectionFormulaIso
+import StacksFrontier.AlgebraicGeometry.Spaces.SurfaceTransfer.DominatingNormalizationReduction
 
 /-!
 # GL26 Lemma 5.7 (`lem:f_perf_implies_perf_preserved`) over algebraic spaces
@@ -19,7 +24,7 @@ is `f`-perfect then `E` is `f`-quasi-perfect.
 ## What is proved
 
 * `isQuasiPerfect_of_isRelativelyPerfect`: Lemma 5.7, from GL26 Proposition 3.12, (3) ⇒ (1)
-  (`prop:perfectness`, `SpacesVerified.perf_of_tensorPointBounded`: the paper's implication, for a
+  (`prop:perfectness`, `Perfectness.perf_of_tensorPointBounded`: GL26's implication, for a
   quasi-compact quasi-separated `X` and a pseudo-coherent `E ∈ D^b_qc(X)`).
 * The tools: pseudo-coherence is invariant under isomorphism (`isPseudoCoherent_of_iso`); on a
   Noetherian space `D^b_qc ∩ pseudo-coherent = D^b_Coh` (`DbCohC`,
@@ -45,34 +50,28 @@ Let `P ∈ Perf(Y)` and `M = E ⊗^L P`.
 
 The order `E ⊗^L P` of GL26's Definition 5.1 is kept.
 
-## Hypotheses
+## Implementation notes
 
-* The statement is GL26's, with GL26's hypotheses: `f` proper (`IsProperHom`), `X`, `Y` Noetherian
-  (`IsNoetherianSpace`, Stacks 03EA), `E` pseudo-coherent; `IsRelativelyPerfect` and
-  `IsQuasiPerfect` include `E ∈ D_qc(Y)`.
-* The proof uses Proposition 3.12, (3) ⇒ (1) (`SpacesVerified.perf_of_tensorPointBounded`),
-  exactly the result GL26 invokes.
-
-## Assumptions
-
-Proposition 3.12, (3) ⇒ (1) (see above), and AxiomMath theorems only:
-`AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology` (Stacks 08IK),
-`AlgebraicGeometry.Space.derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport`
-(08GK), `AlgebraicGeometry.Space.hasProperSupport_toSheaf_of_isProper`,
-`AlgebraicGeometry.Space.isFiniteTypeOnSite_of_isCoherentOnSite`,
-`AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect`;
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
-`AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`,
-`AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
-`AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`,
-`AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule`, and
-`AlgebraicGeometry.Space.isLE_derivedModulePushforward_obj_of_isAffineHom`,
-`AlgebraicGeometry.Space.isGE_obj_of_isRightDerivedFunctor_modulePushforward`,
-`AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect`,
-`AlgebraicGeometry.Space.exists_isLE_smallEtaleDerivedTensor_of_isPerfect_of_isLE` (Lemma 3.1 and
-Proposition
-3.12 (1) ⇒ (2)).
+* `f` proper is `IsProperHom`, `X`, `Y` Noetherian is `IsNoetherianSpace` (Stacks 03EA);
+  `IsRelativelyPerfect` and `IsQuasiPerfect` include `E ∈ D_qc(Y)`.
+* The proof uses Proposition 3.12, (3) ⇒ (1) (`Perfectness.perf_of_tensorPointBounded`).
+* The AxiomMath theorems used are `AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology`
+  (Stacks 08IK),
+  `AlgebraicGeometry.Space.derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport`
+  (08GK), `AlgebraicGeometry.Space.hasProperSupport_toSheaf_of_isProper`,
+  `AlgebraicGeometry.Space.isFiniteTypeOnSite_of_isCoherentOnSite`,
+  `AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect`,
+  `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+  `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
+  `AlgebraicGeometry.Space.exists_isLE_derivedModulePushforward_obj`,
+  `AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB`,
+  `AlgebraicGeometry.Space.isIso_smallEtaleProjectionFormulaMap`,
+  `AlgebraicGeometry.Space.qcohDerived_singleFunctor_structureModule`, and, for Lemma 3.1 and
+  Proposition 3.12, (1) ⇒ (2),
+  `AlgebraicGeometry.Space.isLE_derivedModulePushforward_obj_of_isAffineHom`,
+  `AlgebraicGeometry.Space.isGE_obj_of_isRightDerivedFunctor_modulePushforward`,
+  `AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_of_isPerfect` and
+  `AlgebraicGeometry.Space.exists_isLE_smallEtaleDerivedTensor_of_isPerfect_of_isLE`.
 -/
 
 noncomputable section
@@ -80,10 +79,12 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 open DerivedCategoryB
 
-namespace RelativeFM.Spaces.Properness
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.Perfectness
-open RelativeFM.Spaces.RelPerfect RelativeFM.Spaces.BoxGeneration
+open FourierMukai.AlgebraicSpace FourierMukai.RelativelyPerfect
+
+open FourierMukai.Perfectness
+open FourierMukai.RelativelyQuasiPerfect
 
 universe u
 
@@ -123,13 +124,15 @@ attribute [local instance] isGrothendieckAbelian_modules
 attribute [local instance 5000] modulePushforward_additive
 
 /-- **`Rf_*` preserves `D^b_Coh` along a proper morphism to a Noetherian space** (Stacks 08GK,
-with 08IK on both sides): for `f : Y ⟶ X` proper, `Y`, `X` Noetherian and `M ∈ D^b_qc(Y)`
+with 08IK on both sides): for `f : Y ⟶ X` proper, `X` Noetherian and `M ∈ D^b_qc(Y)`
 pseudo-coherent, `Rf_*M ∈ D^b_qc(X)` is pseudo-coherent.  The cohomology sheaves of `M` are
 coherent (08IK), hence of finite type, hence have support proper over `X` (`f` proper). -/
 theorem dbCoh_push_of_isProper
     (hZ : B.Contains (⊤_ Scheme.{u})) {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hY : IsNoetherianSpace hZ Y) (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f)
+    (hX : IsNoetherianSpace hZ X) (hf : IsProperHom f)
     {M : D B S hS Y} (hM : DbCoh Y M) : DbCoh X ((push f).obj M) := by
+  have hY : IsNoetherianSpace hZ Y :=
+    AlgebraicGeometry.Space.isNoetherian_of_isProper hZ Y.2 X.2 hX f.hom hf
   have := isGrothendieckAbelian_modules B S hS Y.1 Y.2
   have hMc := (derivedCategoryBBounded_isCoherent_iff hZ hY M).2 hM
   have hR := Space.derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport B S hS hZ f
@@ -148,13 +151,14 @@ end Pushforward
 
 /-! ### Lemma 5.7 -/
 
-/-- **The core of Lemma 5.7**: under its hypotheses, for every `P ∈ Perf(Y)`, `Rf_*(E ⊗^L P)`
-lies in `D^b_qc(X)`, is pseudo-coherent, and satisfies condition (3) of Proposition 3.12
-(`TensorPointBounded`).  Unconditional (tagged inputs only). -/
+/-- **The core of Lemma 5.7**: under its hypotheses, for every `P ∈ Perf(Y)`, `Rf_*(E ⊗^L P)` lies
+in `D^b_qc(X)`, is pseudo-coherent, and satisfies condition (3) of Proposition 3.12
+(`TensorPointBounded`). -/
 theorem dbCoh_push_tensorObj_and_tensorPointBounded (hZ : B.Contains (⊤_ Scheme.{u})) {Y X :
     AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (hX : IsNoetherianSpace hZ X) (hY : IsNoetherianSpace hZ Y) (hf : IsProperHom f)
-    {E : D B S hS Y} (hpc : IsPseudoCoherent Y E) (hE : IsRelativelyPerfect f E)
+    {E : D B S hS Y} (hpc : AlgebraicSpace.IsPseudoCoherent Y E)
+    (hE : RelativelyPerfect.IsRelativelyPerfect f E)
     {P : D B S hS Y} (hP : Perf Y P) :
     DbCoh X ((push f).obj (tensorObj E P)) ∧
       TensorPointBounded X ((push f).obj (tensorObj E P)) := by
@@ -165,15 +169,15 @@ theorem dbCoh_push_tensorObj_and_tensorPointBounded (hZ : B.Contains (⊤_ Schem
   have hPf := hasFiniteFlatDimension_of_perf hY.1 hP
   let bE : tensorObj P E ≅ tensorObj E P := ((tensorBraiding Y).app E).app P |>.symm
   have hMb : Dbqc Y (tensorObj E P) := Perfectness.dbqc_of_iso bE (hPf.2 E hEb)
-  have hMpc : IsPseudoCoherent Y (tensorObj E P) :=
+  have hMpc : AlgebraicSpace.IsPseudoCoherent Y (tensorObj E P) :=
     isPseudoCoherent_of_iso bE
       (Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect (Z := Y) P E hP hpc)
   -- Step 2: `Rf_* M ∈ D^b_Coh(X)`.
-  refine ⟨dbCoh_push_of_isProper hZ f hY hX hf ⟨hMb, hMpc⟩, fun x => ?_⟩
+  refine ⟨dbCoh_push_of_isProper hZ f hX hf ⟨hMb, hMpc⟩, fun x => ?_⟩
   -- Step 3: condition (3) of Proposition 3.12 for `Rf_* M`.
-  have hA : Dbqc X ((push x.hom).obj (unitD x.space)) :=
-    dbqc_push_representative_unitD hZ hX.2.1 x
-  let L := (pull f).obj ((push x.hom).obj (unitD x.space))
+  have hA : Dbqc X ((push x.hom).obj (structureDerived x.space)) :=
+    dbqc_push_representative_structureDerived hZ hX.2.1 x
+  let L := (pull f).obj ((push x.hom).obj (structureDerived x.space))
   have h1 : Dbqc Y (tensorObj E L) := hE.2 _ hA
   have h2 : Dbqc Y (tensorObj P (tensorObj E L)) := hPf.2 _ h1
   let e1 : tensorObj (tensorObj E P) L ≅ tensorObj P (tensorObj E L) :=
@@ -181,14 +185,15 @@ theorem dbCoh_push_tensorObj_and_tensorPointBounded (hZ : B.Contains (⊤_ Schem
       (tensorAssoc E L).app P
   have h3 : Dbqc Y (tensorObj (tensorObj E P) L) := Perfectness.dbqc_of_iso e1.symm h2
   have h4 := dbqc_push_of_isQuasiCompact_of_isQuasiSeparated f hfqc hfqs hX.1 h3
-  have := Spaces.BaseChange.isIso_projectionFormulaMap f hfqc hfqs (tensorObj E P) hMb.2 _ hA.2
+  have := isIso_smallEtaleProjectionFormulaMap B S hS f hfqc hfqs (tensorObj E P) hMb.2 _
+    hA.2
   exact Perfectness.dbqc_of_iso
-      (asIso (BaseChange.projectionFormulaMap f (tensorObj E P) _)).symm h4
+      (asIso (smallEtaleProjectionFormulaMap B S hS f (tensorObj E P) _)).symm h4
 
 /-- **Lemma 5.7** (`lem:f_perf_implies_perf_preserved`): for a proper morphism `f : Y ⟶ X` of
 Noetherian algebraic spaces and a pseudo-coherent `E ∈ D_qc(Y)`, if `E` is `f`-perfect then `E` is
 `f`-quasi-perfect.  From GL26 Proposition 3.12, (3) ⇒ (1)
-(`SpacesVerified.perf_of_tensorPointBounded`) and AxiomMath theorems; the proof is in the module
+(`Perfectness.perf_of_tensorPointBounded`) and AxiomMath theorems; the proof is in the module
 docstring.
 
 Source statement: "Let $f\colon Y\to X$ be a proper morphism of Noetherian algebraic spaces. Let
@@ -198,10 +203,11 @@ $f$-quasi-perfect."  The statement is the printed one. -/
 theorem isQuasiPerfect_of_isRelativelyPerfect (hZ : B.Contains (⊤_ Scheme.{u}))
     {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hX : IsNoetherianSpace hZ X)
     (hY : IsNoetherianSpace hZ Y) (hf : IsProperHom f) {E : D B S hS Y}
-    (hpc : IsPseudoCoherent Y E) (hE : IsRelativelyPerfect f E) : IsQuasiPerfect f E := by
+    (hpc : AlgebraicSpace.IsPseudoCoherent Y E) (hE : RelativelyPerfect.IsRelativelyPerfect f E) :
+      IsQuasiPerfect f E := by
   refine ⟨hE.1, fun P hP => ?_⟩
   obtain ⟨⟨hb, hpcM⟩, ht⟩ := dbCoh_push_tensorObj_and_tensorPointBounded
     hZ f hX hY hf hpc hE hP
-  exact SpacesVerified.perf_of_tensorPointBounded hZ hX.1 hX.2.1 hb hpcM ht
+  exact Perfectness.perf_of_tensorPointBounded hZ hX.1 hX.2.1 hb hpcM ht
 
-end RelativeFM.Spaces.Properness
+end FourierMukai.BaseChange

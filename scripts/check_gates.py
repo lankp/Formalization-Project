@@ -2,6 +2,7 @@
 """The gates whose findings in older code are baselines that only shrink (AGENTS.md, "Checks").
 
     python3 scripts/check_gates.py [--log BUILD_LOG]... [--update]
+    python3 scripts/check_gates.py --self-test
 
 Counts findings per file and kind, compares them with `scripts/gates-baseline.txt` and fails on
 any count above its baseline (a new finding); a count below its baseline is reported, and the
@@ -12,7 +13,8 @@ orchestrator then shrinks the baseline with `--update` (AGENTS.md, hard rule 4).
 * `file-length`: more than 1 500 lines (not for `Preprints/`: the comparator takes one
   challenge module for a source and a tier);
 * `backward-option`, `allowUnsafeReducibility`, `maxHeartbeats`: occurrences of
-  `set_option backward.…`, of `allowUnsafeReducibility` and of `set_option maxHeartbeats`;
+  `set_option backward.…`, of `allowUnsafeReducibility` and of `set_option maxHeartbeats` or
+  `synthInstance.maxHeartbeats`;
 * `warning:<kind>`: build warnings, read from the Lake logs given with `--log` (Lake replays the
   warnings of modules already built; a warning in several logs counts once); `<kind>` is the
   linter's name, or a short name of the message.  Without `--log` these are not compared.  A file that no log mentions keeps its
@@ -25,9 +27,9 @@ orchestrator then shrinks the baseline with `--update` (AGENTS.md, hard rule 4).
   that the table `TOP` below does not know.
 
 Lean files are the tracked `*.lean` outside `StacksProject/` (AxiomMath's, AGENTS.md, hard rule 8).
-Exit 1 if there is a new finding.
+Exit 1 if there is a new finding, if git lists no Lean file, or if a log is not that of a build.
 """
-import argparse, collections, os, re, subprocess, sys
+import argparse, collections, os, re, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASELINE = os.path.join(ROOT, 'scripts', 'gates-baseline.txt')
@@ -37,7 +39,8 @@ HEADER = re.compile(r'/-\nCopyright \(c\) \d{4} Pat Lank\. All rights reserved\.
 # The top-level entries of the repository ("Architecture" in AGENTS.md); anything else is a finding.
 TOP = {'.claude', '.github', '.gitignore', 'AGENTS.md', 'CLAUDE.md', 'FORMALIZATION.md', 'LICENSE',
        'README.md', 'FourierMukai', 'FourierMukai.lean', 'FourierMukaiSpaces.lean',
-       'FourierMukaiFull.lean', 'FourierMukaiTest', 'FourierMukaiExamples', 'Preprints',
+       'FourierMukaiFull.lean', 'FourierMukaiTest', 'FourierMukaiExamples',
+       'FourierMukaiExamples.lean', 'Preprints',
        'StacksProject', 'artifacts', 'ci', 'comparator', 'coordination', 'formalization.yaml',
        'lake-manifest.json', 'lakefile.toml', 'lean-toolchain', 'manuscripts', 'results', 'scripts',
        'sources.toml'}
@@ -58,12 +61,13 @@ def git_files():
 
 
 IMPORT_BLOCK = re.compile(r'\s*(?:--[^\n]*|/-(?!!).*?-/|module\b|'
-                          r'(?:public\s+)?(?:meta\s+)?import\s+([^\s/-]\S*))', re.S)
+                          r'(?:public\s+)?(?:meta\s+)?import\s+(?:all\s+)?([^\s/-]\S*))', re.S)
 
 
 def import_block(text):
     """The modules a Lean file imports, and the offset where its import block ends: the header,
-    comments, `module` and the `import`s (an `import`'s module may be on the next line)."""
+    comments, `module` and the `import`s, with or without `public`, `meta` and `all` (an
+    `import`'s module may be on the next line)."""
     pos, mods = 0, []
     while (m := IMPORT_BLOCK.match(text, pos)) and m.end() > pos:
         if m[1]:
@@ -82,10 +86,10 @@ def after_imports(text):
     return text[import_block(text)[1]:].lstrip()
 
 
-def source_findings(files):
+def source_findings(files, root=ROOT):
     found = collections.Counter()
     lean = [f for f in files if f.endswith('.lean') and not f.startswith('StacksProject/')]
-    text = {f: open(os.path.join(ROOT, f), encoding='utf8').read() for f in lean}
+    text = {f: open(os.path.join(root, f), encoding='utf8').read() for f in lean}
     for f, t in text.items():
         if not HEADER.match(t):
             found['header', f] += 1
@@ -95,7 +99,7 @@ def source_findings(files):
             found['file-length', f] += 1
         for kind, pat in [('backward-option', r'set_option\s+backward\.'),
                           ('allowUnsafeReducibility', r'allowUnsafeReducibility'),
-                          ('maxHeartbeats', r'set_option\s+maxHeartbeats')]:
+                          ('maxHeartbeats', r'set_option\s+(?:synthInstance\.)?maxHeartbeats')]:
             n = len(re.findall(pat, t))
             if n:
                 found[kind, f] += n
@@ -112,7 +116,7 @@ def source_findings(files):
         if len(roots_of.get(m, [])) != 1:
             found['root-import', f] += 1
     tier = {m: min(roots_of.get(m, [2])) for m in library}
-    listed = {l.strip() for l in open(os.path.join(ROOT, 'scripts/axiommath/spaces-imports.txt'),
+    listed = {l.strip() for l in open(os.path.join(root, 'scripts/axiommath/spaces-imports.txt'),
                                       encoding='utf8') if l.strip() and not l.startswith('#')}
     for m, f in library.items():
         for i in imports(text[f]):
@@ -129,9 +133,16 @@ def source_findings(files):
                 ok = False
             if not ok:
                 found['layer', f] += 1
+    # A test module imports library modules and root files only; a solution of the comparator, a file
+    # of `FourierMukaiTest/Comparator/`, may also import the modules of its own folder.
     for f in lean:
         if f.startswith('FourierMukaiTest/') or mod(f) in ROOTS:
             for i in imports(text[f]):
+                if f.startswith('FourierMukaiTest/Comparator/') and i.startswith(mod(f) + '.'):
+                    continue
+                # the audit of the examples imports their root
+                if f.startswith('FourierMukaiTest/') and i == 'FourierMukaiExamples':
+                    continue
                 if i.split('.')[0] not in MATHLIB | AXIOMMATH and i not in library and i not in ROOTS:
                     found['layer', f] += 1
     for top in sorted({f.split('/')[0] for f in files} - TOP):
@@ -171,6 +182,12 @@ def warning_findings(logs):
     return found, seen
 
 
+def is_build_log(log):
+    """Whether a log shows a module built or replayed, or a build that ended well."""
+    text = open(log, encoding='utf8', errors='replace').read()
+    return re.search(r'^(?:[⚠✔] \[\d+/\d+\] (?:Replayed|Built) \S|Build completed successfully)', text, re.M) is not None
+
+
 def read_baseline():
     base = collections.Counter()
     if os.path.exists(BASELINE):
@@ -181,12 +198,89 @@ def read_baseline():
     return base
 
 
+HEAD = ('/-\nCopyright (c) 2026 Pat Lank. All rights reserved.\nReleased under Apache 2.0 license as '
+        'described in the file LICENSE.\nAuthors: Pat Lank\n-/\n')
+DOC = '\n/-! # A title -/\n'
+SELF_FILES = {
+    'scripts/axiommath/spaces-imports.txt': '# listed\nStacksFrontier.A\n',
+    'FourierMukai.lean': HEAD + 'import FourierMukai.A\n' + DOC,
+    'FourierMukaiSpaces.lean': HEAD + 'import FourierMukai\nimport FourierMukai.B\n' + DOC,
+    'FourierMukaiFull.lean': HEAD + 'import FourierMukaiSpaces\nimport FourierMukai.C\n' + DOC,
+    'FourierMukai/A.lean': HEAD + 'import Mathlib.Tactic\n' + DOC,
+    'FourierMukai/B.lean': HEAD + 'import FourierMukai.A\nimport StacksFrontier.A\n' + DOC,
+    'FourierMukai/C.lean': HEAD + 'module\n\npublic import FourierMukai.B\nimport all StacksFrontier.B\n' + DOC,
+    'FourierMukaiTest/T.lean': HEAD + 'import FourierMukai\n' + DOC,
+}
+
+
+def self_test():
+    """Each planted defect is the one finding of a clean tree changed at one place."""
+    a, b = SELF_FILES['FourierMukai/A.lean'], SELF_FILES['FourierMukai/B.lean']
+    cases = [
+        ('clean tree', {}, {}),
+        ('no header', {'FourierMukai/A.lean': a[a.index('import'):]}, {'header': 1}),
+        ('no module docstring', {'FourierMukai/A.lean': HEAD + 'import Mathlib.Tactic\n'}, {'module-docstring': 1}),
+        ('long file', {'FourierMukai/A.lean': a + '\n' * 1501}, {'file-length': 1}),
+        ('backward option', {'FourierMukai/A.lean': a + 'set_option backward.x true\n'}, {'backward-option': 1}),
+        ('unsafe reducibility', {'FourierMukai/A.lean': a + 'set_option allowUnsafeReducibility true\n'},
+         {'allowUnsafeReducibility': 1}),
+        ('heartbeats', {'FourierMukai/A.lean': a + 'set_option maxHeartbeats 1 in\n'
+                        'set_option synthInstance.maxHeartbeats 1 in\n'}, {'maxHeartbeats': 2}),
+        ('module in no root', {'FourierMukai/D.lean': HEAD + DOC}, {'root-import': 1}),
+        ('module in two roots', {'FourierMukaiFull.lean': SELF_FILES['FourierMukaiFull.lean'].replace(
+            'import FourierMukai.C', 'import FourierMukai.B\nimport FourierMukai.C')}, {'root-import': 1}),
+        ('unknown entry', {'Extra/x.txt': ''}, {'layer': 1}),
+    ]
+    for word in ('import', 'public import', 'import all', 'public meta import'):
+        for what, module in (('a test', 'FourierMukaiTest.T'), ('a root', 'FourierMukai'),
+                             ('a higher tier', 'FourierMukai.B'), ('AxiomMath in the first tier', 'StacksFrontier.A')):
+            cases.append((f'`{word}` of {what}', {'FourierMukai/A.lean': a.replace(
+                'import Mathlib.Tactic', f'{word} {module}')}, {'layer': 1}))
+    cases.append(('AxiomMath module not listed', {'FourierMukai/B.lean': b.replace(
+        'StacksFrontier.A', 'StacksFrontier.C')}, {'layer': 1}))
+    failures = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for k, (name, changes, want) in enumerate(cases):
+            root, files = os.path.join(tmp, str(k)), dict(SELF_FILES, **changes)
+            for path, text in files.items():
+                os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
+                with open(os.path.join(root, path), 'w', encoding='utf8') as out:
+                    out.write(text)
+            got = collections.Counter()
+            for (kind, _), n in source_findings(list(files), root).items():
+                got[kind] += n
+            if dict(got) != want:
+                failures += 1
+                print(f'FAIL {name}: {dict(got)}, expected {want}')
+        logs = {'': False, 'error: build failed\n': False, 'Build completed successfully (3 jobs).\n': True,
+                '⚠ [1/2] Replayed FourierMukai.A\nwarning: FourierMukai/A.lean:1:1: w `linter.x` has been deprecated\n': True}
+        for k, (text, want) in enumerate(logs.items()):
+            log = os.path.join(tmp, f'{k}.log')
+            with open(log, 'w', encoding='utf8') as out:
+                out.write(text)
+            if is_build_log(log) != want or sum(warning_findings([log])[0].values()) != text.count('warning:'):
+                failures += 1
+                print(f'FAIL log {text!r}')
+    print('check_gates self-test: ' + ('ok' if not failures else f'{failures} failure(s)'))
+    return failures == 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--log', action='append', default=[], help='a Lake build log')
     ap.add_argument('--update', action='store_true', help='record the current findings')
+    ap.add_argument('--self-test', action='store_true', help='plant a finding of each kind')
     args = ap.parse_args()
-    found = source_findings(git_files())
+    if args.self_test:
+        return 0 if self_test() else 1
+    files = git_files()
+    faults = [] if any(f.endswith('.lean') for f in files) else ['git lists no Lean file']
+    faults += [f'{log}: not the log of a build' for log in args.log if not is_build_log(log)]
+    if faults:
+        print(*faults, sep='\n')
+        print('check_gates: nothing was compared')
+        return 1
+    found = source_findings(files)
     warnings, seen = warning_findings(args.log)
     found.update(warnings)
     base = read_baseline()

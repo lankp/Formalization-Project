@@ -1,16 +1,18 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
-import FourierMukai.BaseChange.BoundedCoherent.TorIndependent
+import FourierMukai.AlgebraicSpace.Functors
 import FourierMukai.BaseChange.BoundedCoherent.Coherent
-import FourierMukai.RelativelyPerfect.Locality
-import FourierMukai.BaseChange.Properness.PerfectnessCoincide
-import FourierMukai.Perfectness.Locality.Descent
-import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
-import FourierMukai.BaseChange.BaseChangeIsomorphisms
-import FourierMukai.Perfectness.ClosedPoints
+import FourierMukai.BaseChange.BoundedCoherent.TorIndependent
 import FourierMukai.BaseChange.Properness.Converse
+import FourierMukai.BaseChange.Properness.PerfectnessCoincide
+import FourierMukai.Perfectness.ClosedPoints
+import FourierMukai.Perfectness.Locality.Descent
+import FourierMukai.RelativelyPerfect.Locality
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.CohomologyBaseChangeIso
+import StacksFrontier.AlgebraicGeometry.Spaces.PseudoCoherent.DerivedPullback
 
 /-!
 # GL26 Proposition 6.15: reflecting relative perfectness of a bounded pseudo-coherent kernel
@@ -40,17 +42,17 @@ The cube, `t' = cubeMap f₁ f₂ t` and `L(t')^*K = baseChangeKernel f₁ f₂ 
 * **Part (1)**: `isRelPerfOver_of_faithfullyFlat_baseChangeKernel`
   (`isRelPerfOverFst_of_faithfullyFlat_baseChangeKernel`,
   `isRelPerfOverSnd_of_faithfullyFlat_baseChangeKernel`), for `t` flat and surjective, as stated,
-  from tagged AxiomMath inputs only.
+  from theorems of AxiomMath.
 * **Part (3)**: `isRelPerfOverFst_of_closedFibres` (`f₂` flat), `isRelPerfOverSnd_of_closedFibres`
   (`f₁` flat), GL26's statement.
 * **Part (2)**: the case of part (3) in which every point has a representative
-  (`SpacesVerified.Section6.isRelPerfOverFst_of_fibres`, `isRelPerfOverSnd_of_fibres`).
+  (`BaseChange.isRelPerfOverFst_of_fibres`, `isRelPerfOverSnd_of_fibres`).
 * Parts (2), (3) are from GL26 Proposition 6.2
-  (`prop:stacky_all_coincide`, `Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`,
+  (`prop:stacky_all_coincide`, `BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`,
   `FourierMukai/BaseChange/Properness/Converse.lean`; of which "`f`-quasi-perfect ⇒ `f`-perfect"
   is used), and from GL26 Proposition 3.12, used
-  directly: `SpacesVerified.perf_of_tensorPointBounded` ((3) ⇒ (1)) and
-  `SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed` (closed-point variant).
+  directly: `Perfectness.perf_of_tensorPointBounded` ((3) ⇒ (1)) and
+  `Perfectness.perf_of_fibreBoundedSomeClosed` (closed-point variant).
 * The general form of (2), (3) for one proper flat morphism:
   `isRelativelyPerfect_of_closedFibres`, with `perf_pull_push_tensorObj`.
 * Points: `exists_representative_over` (lifting a common extension along a morphism),
@@ -59,9 +61,9 @@ The cube, `t' = cubeMap f₁ f₂ t` and `L(t')^*K = baseChangeKernel f₁ f₂ 
 ## Proofs
 
 *Part (1).*  GL26 Proposition 4.6 (`prop:relative_perfect_smooth_locality_descent`,
-`RelPerfect.isRelativelyPerfect_of_pull_of_isPullback`) for the face of the cube over `Y_i`, which
-is cartesian (`isPullback_cubeMap_fst`, `isPullback_cubeMap_snd`), the base change `t_i` of `t`
-being flat and surjective: for `A ∈ D^b_qc(Y₁)`,
+`RelativelyPerfect.isRelativelyPerfect_of_pull_of_isPullback`) for the face of the cube over `Y_i`,
+which is cartesian (`isPullback_cubeMap_fst`, `isPullback_cubeMap_snd`), the base change `t_i` of
+`t` being flat and surjective: for `A ∈ D^b_qc(Y₁)`,
 `L(t')^*(K ⊗^L L(p₁)^*A) ≅ L(t')^*K ⊗^L L(q₁)^*Lt₁^*A` is bounded, and `L(t')^*` reflects
 boundedness on `D_qc` (GL26 Lemma 2.15).
 
@@ -78,33 +80,33 @@ Proposition 3.12 (closed-point variant ⇒ (1)).  Hence `K` is `p₁`-quasi-perf
 Here `p₁ = pullback.fst f₁ f₂`, `p₂ = pullback.snd f₁ f₂`, and `q₁`, `q₂` are the projections of
 `Y₁ ×_S Y₂ ×_S T` to `Y₁ ×_S T`, `Y₂ ×_S T` (GL26's names in `diag:fm_cube_pullback`).
 
-## Inputs
+## Implementation notes
 
-Part (1): `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+The proof of (1) uses AxiomMath's
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor`,
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
-`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
-`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`. Parts (2), (3): the inputs of GL26
-Lemma 5.7 (`FourierMukai/BaseChange/Properness/PreservesPerfect.lean`),
+`AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat` and
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`.  Those of (2) and (3) use Lemma 5.7
+(`FourierMukai/BaseChange/Properness/PreservesPerfect.lean`) and AxiomMath's
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_isFlat` (Stacks 08IR),
 `AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback` (08H6),
 `AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback` (08H4),
-`AlgebraicGeometry.Space.isNoetherian_of_isProper`,
+`AlgebraicGeometry.Space.isNoetherian_of_isProper` and
 `AlgebraicGeometry.Space.isAbsolutelyQuasiSeparated_yoneda_of_isAffine`.
-All are AxiomMath theorems.
 
 ## Non-vacuity
 
-`FourierMukai/BaseChange/BoundedCoherent/NonVacuity.lean`.
+`FourierMukaiExamples/BaseChange/BoundedCoherent.lean`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Dbcoh
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform FourierMukai.RelativelyPerfect
 
 universe u
 
@@ -130,12 +132,13 @@ GL26. -/
 theorem isRelPerfOverFst_of_faithfullyFlat_baseChangeKernel (ht : IsFlatHom t) (hts : IsSurjective B
     S hS t.hom)
     {K : D B S hS (pullback f₁ f₂)} (hK : Dqc _ K)
-    (h : IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K)) :
+    (h : IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
+      (IntegralTransform.baseChangeKernel f₁ f₂ t K)) :
     IsRelPerfOverFst f₁ f₂ K :=
-  RelPerfect.isRelativelyPerfect_of_pull_of_isPullback (pullback.fst f₁
+  RelativelyPerfect.isRelativelyPerfect_of_pull_of_isPullback (pullback.fst f₁
       f₂) (pullback.fst f₁ t)
     (isPullback_cubeMap_fst f₁ f₂ t)
-    (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t).flip ht)
+    (IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ t).flip ht)
     (isSurjective_of_isPullback B S hS (IsPullback.of_hasPullback f₁ t).flip hts) hK h
 
 /-- **Proposition 6.15 (1)** (`prop:reflecting_bounded_pseudocoherence_perfectness1`), over
@@ -144,12 +147,13 @@ relatively perfect over `Y₂ ×_{S'} T`, then `K` is relatively perfect over `Y
 theorem isRelPerfOverSnd_of_faithfullyFlat_baseChangeKernel (ht : IsFlatHom t) (hts : IsSurjective B
     S hS t.hom)
     {K : D B S hS (pullback f₁ f₂)} (hK : Dqc _ K)
-    (h : IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K)) :
+    (h : IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
+      (IntegralTransform.baseChangeKernel f₁ f₂ t K)) :
     IsRelPerfOverSnd f₁ f₂ K :=
-  RelPerfect.isRelativelyPerfect_of_pull_of_isPullback (pullback.snd f₁
+  RelativelyPerfect.isRelativelyPerfect_of_pull_of_isPullback (pullback.snd f₁
       f₂) (pullback.fst f₂ t)
     (isPullback_cubeMap_snd f₁ f₂ t)
-    (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₂ t).flip ht)
+    (IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₂ t).flip ht)
     (isSurjective_of_isPullback B S hS (IsPullback.of_hasPullback f₂ t).flip hts) hK h
 
 /-- **Proposition 6.15 (1)** (`prop:reflecting_bounded_pseudocoherence_perfectness1`).  For
@@ -168,9 +172,11 @@ relatively perfect over $Y_1$ (resp.\ $Y_2$)."  "Faithfully flat" is flat and su
 theorem isRelPerfOver_of_faithfullyFlat_baseChangeKernel (ht : IsFlatHom t) (hts : IsSurjective B S
     hS t.hom)
     {K : D B S hS (pullback f₁ f₂)} (hK : Dqc _ K) :
-    (IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) →
+    (IsRelPerfOverFst (pullback.snd f₁ t) (pullback.snd f₂ t)
+      (IntegralTransform.baseChangeKernel f₁ f₂ t K) →
         IsRelPerfOverFst f₁ f₂ K) ∧
-      (IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t) (baseChangeKernel f₁ f₂ t K) →
+      (IsRelPerfOverSnd (pullback.snd f₁ t) (pullback.snd f₂ t)
+        (IntegralTransform.baseChangeKernel f₁ f₂ t K) →
         IsRelPerfOverSnd f₁ f₂ K) :=
   ⟨isRelPerfOverFst_of_faithfullyFlat_baseChangeKernel f₁ f₂ t ht hts
       hK,
@@ -183,7 +189,7 @@ end Cube
 
 section Fibrewise
 
-open RelativeFM.Spaces.Perfectness RelativeFM.Spaces.Properness
+open FourierMukai.Perfectness
 
 /-! #### Points -/
 
@@ -249,19 +255,21 @@ theorem perf_pull_push_tensorObj {Y X X' Y' : AlgebraicSpaces B S hS} {f : Y ⟶
     {s' : Y' ⟶ Y} {f' : Y' ⟶ X'} (sq : IsPullback s' f' f s)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hfl : IsFlatHom f) (hX' : IsNoetherianSpace hZ X') (hY' : IsNoetherianSpace hZ Y')
-    (hf' : IsProperHom f') {K : D B S hS Y} (hK : Dqc Y K) (hpc : IsPseudoCoherent Y K)
-    (hrel : IsRelativelyPerfect f' ((pull s').obj K)) {P : D B S hS Y} (hP : Perf Y P) :
+    (hf' : IsProperHom f') {K : D B S hS Y} (hK : Dqc Y K)
+    (hpc : AlgebraicSpace.IsPseudoCoherent Y K)
+    (hrel : RelativelyPerfect.IsRelativelyPerfect f' ((pull s').obj K)) {P : D B S hS Y}
+    (hP : Perf Y P) :
     Perf X' ((pull s).obj ((push f).obj (tensorObj K P))) := by
   have hq := isQuasiPerfect_of_isRelativelyPerfect
     hZ f' hX' hY' hf'
       (AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback s' K hpc) hrel
   have h₁ : Perf X' ((push f').obj (tensorObj ((pull s').obj K) ((pull s').obj P))) :=
     hq.2 _ (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback s' P hP)
-  have hbc := Spaces.BaseChange.isIso_baseChange_map_of_isFlat sq hfqc hfqs hfl _
+  have hbc := isIso_smallEtaleDerivedBaseChangeMap_of_isFlat sq hfqc hfqs hfl _
     (AlgebraicGeometry.Space.qcohDerived_smallEtaleDerivedTensor Y K
     P hK (AlgebraicGeometry.Space.qcohDerived_of_isPerfect_derivedCategoryB Y P hP))
   exact RingedSite.IsPerfect.of_iso _ h₁
-    ((push f').mapIso (RelPerfect.pullTensorIso s' K P).symm ≪≫ (@asIso _ _ _ _ _ hbc).symm)
+    ((push f').mapIso (RelativelyPerfect.pullTensorIso s' K P).symm ≪≫ (@asIso _ _ _ _ _ hbc).symm)
 
 /-- For a proper morphism `f : Y ⟶ X` of Noetherian algebraic spaces, `K ∈ D^b_coh(Y)` and
 `P ∈ Perf(Y)`, `Rf_*(K ⊗^L P) ∈ D^b_coh(X)`: `K ⊗^L P` is bounded (Proposition 3.12, (1) ⇒ (2))
@@ -272,14 +280,14 @@ theorem dbCoh_push_tensorObj {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     DbCoh X ((push f).obj (tensorObj K P)) := by
   have hPf := hasFiniteFlatDimension_of_perf hY.1 hP
   let bK : tensorObj P K ≅ tensorObj K P := ((tensorBraiding Y).app K).app P |>.symm
-  exact Properness.dbCoh_push_of_isProper hZ f hY hX hf
+  exact dbCoh_push_of_isProper hZ f hX hf
     ⟨Perfectness.dbqc_of_iso bK (hPf.2 K hK.1),
       isPseudoCoherent_of_iso bK
         (Space.isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect (Z := Y) P K hP hK.2)⟩
 
 /-- **Relative perfectness from the fibres over closed points** (Proposition 6.15 (2), (3), for one
-morphism), from Proposition 6.2 (`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) and
-Proposition 3.12, closed-point variant (`SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed`).
+morphism), from Proposition 6.2 (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) and
+Proposition 3.12, closed-point variant (`Perfectness.perf_of_fibreBoundedSomeClosed`).
 Let `f : Y ⟶ X` be a proper flat morphism of Noetherian algebraic spaces and `K ∈ D^b_coh(Y)`.
 Suppose every closed point `p ∈ |X|` has a representative `y : Spec k ⟶ X` that factors as
 `y = g ≫ s` through a morphism `s : X' ⟶ X` whose base change `s' : Y' ⟶ Y`, `f' : Y' ⟶ X'` of `f`
@@ -296,18 +304,19 @@ theorem isRelativelyPerfect_of_closedFibres {Y X : AlgebraicSpaces B S hS} (f : 
       ∃ (X' Y' : AlgebraicSpaces B S hS) (s : X' ⟶ X) (s' : Y' ⟶ Y) (f' : Y' ⟶ X')
         (y : Representative X) (g : y.space ⟶ X'),
         IsPullback s' f' f s ∧ IsNoetherianSpace hZ X' ∧ IsNoetherianSpace hZ Y' ∧
-          y.Represents p ∧ g ≫ s = y.hom ∧ IsRelativelyPerfect f' ((pull s').obj K)) :
-    IsRelativelyPerfect f K := by
+          y.Represents p ∧ g ≫ s = y.hom ∧ RelativelyPerfect.IsRelativelyPerfect f'
+            ((pull s').obj K)) :
+    RelativelyPerfect.IsRelativelyPerfect f K := by
   have hKq : Dqc Y K := hK.1.2
   have hfqc : IsQuasiCompact B S hS f.hom := hf.2.1.2
   have hfqs : IsQuasiSeparated B S hS f.hom := isQuasiSeparated_of_isSeparated B S hS hf.1
   suffices hq : IsQuasiPerfect f K from
-    (Spaces.Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ f hX hY hf K
+    (FourierMukai.BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ f hX hY hf K
         (dminusCoh_of_isPseudoCoherent hZ hY hKq hK.2)).1.2 hq
   refine ⟨hKq, fun P hP => ?_⟩
   -- `M = Rf_*(K ⊗^L P) ∈ D^b_coh(X)`
   have hM := dbCoh_push_tensorObj hZ f hX hY hf hK hP
-  refine SpacesVerified.Lemma39.perf_of_fibreBoundedSomeClosed hZ hX.1 hX.2.1 hM.1 hM.2
+  refine FourierMukai.Perfectness.perf_of_fibreBoundedSomeClosed hZ hX.1 hX.2.1 hM.1 hM.2
     fun p hp => ?_
   obtain ⟨X', Y', s, s', f', y, g, sq, hX', hY', hy, hg, hrel⟩ := h p hp
   refine ⟨y, hy, ?_⟩
@@ -316,7 +325,7 @@ theorem isRelativelyPerfect_of_closedFibres {Y X : AlgebraicSpaces B S hS} (f : 
     hZ sq hfqc hfqs hfl hX' hY' hf' hKq hK.2 hrel hP
   have h₂ : Perf y.space ((pull (g ≫ s)).obj ((push f).obj (tensorObj K P))) :=
     RingedSite.IsPerfect.of_iso _ (AlgebraicGeometry.Space.isPerfect_smallEtaleDerivedModulePullback
-      g _ h₁) ((BaseChange.pullComp B S hS g s).app _).symm
+      g _ h₁) ((pullComp B S hS g s).app _).symm
   rw [hg] at h₂
   exact Perfectness.dbqc_of_perf
     (isQuasiCompactSpace_yoneda_of_isAffine B S hS _
@@ -328,7 +337,7 @@ variable
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
 /-- **Proposition 6.15 (3)** (`prop:reflecting_bounded_pseudocoherence_perfectness3`), over `Y₁`,
-from Proposition 6.2 (`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) and
+from Proposition 6.2 (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) and
 Proposition 3.12, closed-point variant.  Let `S'` be a Noetherian algebraic space,
 `f₁ : Y₁ ⟶ S'` proper, `f₂ : Y₂ ⟶ S'` proper and flat, and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  If
 every closed point `p ∈ |S'|` has a representative
@@ -357,20 +366,20 @@ theorem isRelPerfOverFst_of_closedFibres (hS' : IsNoetherianSpace hZ S') (hf₁ 
     (hK : DbCoh _ K)
     (h : ∀ p : Pts S', IsClosedPt p → ∃ x : Representative S', x.Represents p ∧
       IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-        (baseChangeKernel f₁ f₂ x.hom K)) :
+        (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K)) :
     IsRelPerfOverFst f₁ f₂ K := by
   have hY₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
   have hp₁ : IsProperHom (pullback.fst f₁ f₂) := isProperHom_fst hf₂
   have hW := isNoetherianSpace_of_isProperHom hZ (pullback.fst f₁ f₂) hY₁ hp₁
   refine isRelativelyPerfect_of_closedFibres
     hZ (pullback.fst f₁ f₂) hY₁ hW hp₁
-    (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂).flip hfl₂) hK
+    (IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ f₂).flip hfl₂) hK
     fun p hp => ?_
   have hq : IsClosedPt (ptsMap f₁ p) := by
     have := isClosedMap_ptsMap_of_isProperHom f₁ hf₁ _ hp
     rwa [Set.image_singleton] at this
   obtain ⟨x, hx, hrel⟩ := h _ hq
-  obtain ⟨y₀, hy₀⟩ := exists_represents p
+  obtain ⟨y₀, hy₀⟩ := Representative.exists_represents p
   obtain ⟨y, g, hy, hw⟩ :=
     exists_representative_over f₁ y₀ x (hx.trans (congrArg (ptsMap f₁) hy₀.symm))
   have hX' : IsNoetherianSpace hZ (pullback f₁ x.hom) :=
@@ -384,7 +393,7 @@ theorem isRelPerfOverFst_of_closedFibres (hS' : IsNoetherianSpace hZ S') (hf₁ 
     pullback.lift_fst _ _ _, hrel⟩
 
 /-- **Proposition 6.15 (3)** (`prop:reflecting_bounded_pseudocoherence_perfectness3`), over `Y₂`,
-from Proposition 6.2 (`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`).  Let `S'`
+from Proposition 6.2 (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`).  Let `S'`
 be a Noetherian algebraic space, `f₁ : Y₁ ⟶ S'` proper and flat, `f₂ : Y₂ ⟶ S'` proper, and
 `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  If every closed point
 `p ∈ |S'|` has a representative `t : Spec k ⟶ S'` such that `L(t')^*K` is relatively perfect over
@@ -407,20 +416,20 @@ theorem isRelPerfOverSnd_of_closedFibres (hS' : IsNoetherianSpace hZ S') (hf₁ 
     (hK : DbCoh _ K)
     (h : ∀ p : Pts S', IsClosedPt p → ∃ x : Representative S', x.Represents p ∧
       IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-        (baseChangeKernel f₁ f₂ x.hom K)) :
+        (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K)) :
     IsRelPerfOverSnd f₁ f₂ K := by
   have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
   have hp₂ : IsProperHom (pullback.snd f₁ f₂) := isProperHom_snd hf₁
   have hW := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂ hp₂
   refine isRelativelyPerfect_of_closedFibres
     hZ (pullback.snd f₁ f₂) hY₂ hW hp₂
-    (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ f₂) hfl₁) hK
+    (IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ f₂) hfl₁) hK
     fun p hp => ?_
   have hq : IsClosedPt (ptsMap f₂ p) := by
     have := isClosedMap_ptsMap_of_isProperHom f₂ hf₂ _ hp
     rwa [Set.image_singleton] at this
   obtain ⟨x, hx, hrel⟩ := h _ hq
-  obtain ⟨y₀, hy₀⟩ := exists_represents p
+  obtain ⟨y₀, hy₀⟩ := Representative.exists_represents p
   obtain ⟨y, g, hy, hw⟩ :=
     exists_representative_over f₂ y₀ x (hx.trans (congrArg (ptsMap f₂) hy₀.symm))
   have hX' : IsNoetherianSpace hZ (pullback f₂ x.hom) :=
@@ -435,11 +444,11 @@ theorem isRelPerfOverSnd_of_closedFibres (hS' : IsNoetherianSpace hZ S') (hf₁ 
 
 end Fibrewise
 
-end RelativeFM.Spaces.Dbcoh
+end FourierMukai.BaseChange
 
-namespace RelativeFM.SpacesVerified.Section6
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.Dbcoh
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform FourierMukai.RelativelyPerfect
 
 universe u
 
@@ -455,7 +464,7 @@ as stated: let `S'` be a Noetherian algebraic space, `f₁ : Y₁ ⟶ S'` proper
 `f₂ : Y₂ ⟶ S'` proper and flat, and `K ∈ D^b_coh(Y₁ ×_{S'} Y₂)`.  If `L(t')^*K` is relatively
 perfect over `Y₁ ×_{S'} Spec k` for every morphism `t : Spec k ⟶ S'` from a field, then `K` is
 relatively perfect over `Y₁`.  Every point has a representative, so this is a case of (3)
-(`Dbcoh.isRelPerfOverFst_of_closedFibres`).
+(`BaseChange.isRelPerfOverFst_of_closedFibres`).
 
 Source statement: "Let $f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$ be morphisms of algebraic
 spaces. For a morphism $t\colon T \to S$ of algebraic spaces, consider the commutative diagram
@@ -472,15 +481,16 @@ theorem isRelPerfOverFst_of_fibres (hZ : B.Contains (⊤_ Scheme.{u}))
     (hfl₂ : IsFlatHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hK : DbCoh _ K)
     (h : ∀ x : Representative S', IsRelPerfOverFst (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-      (baseChangeKernel f₁ f₂ x.hom K)) :
+      (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K)) :
     IsRelPerfOverFst f₁ f₂ K :=
-  Dbcoh.isRelPerfOverFst_of_closedFibres (hZ := hZ) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁)
+  isRelPerfOverFst_of_closedFibres (hZ := hZ) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁)
     (hf₂ := hf₂) (hfl₂ := hfl₂) (hK := hK) (h := fun p _ =>
-      (Perfectness.exists_represents p).imp fun x hx => ⟨hx, h x⟩)
+      (Representative.exists_represents p).imp fun x hx => ⟨hx, h x⟩)
 
 /-- **Proposition 6.15 (2)** (`prop:reflecting_bounded_pseudocoherence_perfectness2`), over `Y₂`,
 as stated: as `isRelPerfOverFst_of_fibres`, with `f₁` proper and flat, `f₂`
-proper, and relative perfectness over `Y₂` (a case of `Dbcoh.isRelPerfOverSnd_of_closedFibres`).
+proper, and relative perfectness over `Y₂` (a case of
+`BaseChange.isRelPerfOverSnd_of_closedFibres`).
 
 Source statement: "Let $f_1\colon Y_1 \to S$ and $f_2\colon Y_2 \to S$ be morphisms of algebraic
 spaces. For a morphism $t\colon T \to S$ of algebraic spaces, consider the commutative diagram
@@ -498,10 +508,10 @@ theorem isRelPerfOverSnd_of_fibres (hZ : B.Contains (⊤_ Scheme.{u}))
     (hf₂ : IsProperHom f₂)
     {K : D B S hS (pullback f₁ f₂)} (hK : DbCoh _ K)
     (h : ∀ x : Representative S', IsRelPerfOverSnd (pullback.snd f₁ x.hom) (pullback.snd f₂ x.hom)
-      (baseChangeKernel f₁ f₂ x.hom K)) :
+      (IntegralTransform.baseChangeKernel f₁ f₂ x.hom K)) :
     IsRelPerfOverSnd f₁ f₂ K :=
-  Dbcoh.isRelPerfOverSnd_of_closedFibres (hZ := hZ) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁)
+  isRelPerfOverSnd_of_closedFibres (hZ := hZ) (f₁ := f₁) (f₂ := f₂) (hS' := hS') (hf₁ := hf₁)
     (hfl₁ := hfl₁) (hf₂ := hf₂) (hK := hK) (h := fun p _ =>
-      (Perfectness.exists_represents p).imp fun x hx => ⟨hx, h x⟩)
+      (Representative.exists_represents p).imp fun x hx => ⟨hx, h x⟩)
 
-end RelativeFM.SpacesVerified.Section6
+end FourierMukai.BaseChange

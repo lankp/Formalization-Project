@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.RelativelyQuasiPerfect.Bounded
 import FourierMukai.AlgebraicSpace.Conservative.Flat
@@ -22,10 +23,10 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 
 ## Proof
 
-`p^×(D^{≥ c}_qc) ⊆ D^{≥ c - N}` for one `N` (Stacks 0E56; `QuasiPerfect.upperTimes_isGE`, from
-08FA (2) and the truncations of 06UQ), and `Lj^*` is exact for the open immersion `j`: `j` is
+`p^×(D^{≥ c}_qc) ⊆ D^{≥ c - N}` for one `N` (Stacks 0E56; `RelativelyQuasiPerfect.upperTimes_isGE`,
+from 08FA (2) and the truncations of 06UQ), and `Lj^*` is exact for the open immersion `j`: `j` is
 étale, hence flat (AxiomMath's `isEtale_of_isOpenImmersion`, `isFlat_of_isEtale`), so
-`Hⁱ(Lj^*M) ≅ j^*Hⁱ(M)` (`Conservative.homologyPullIsoOfIsFlat`, from
+`Hⁱ(Lj^*M) ≅ j^*Hⁱ(M)` (`AlgebraicSpace.homologyPullIsoOfIsFlat`, from
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`).
 
 ## Rendering
@@ -34,9 +35,9 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 "`f` separated of finite presentation between Noetherian spaces" is `Duality.IsNoethSepFpHom`.
 `D^+_qc(X)` is `∃ a, E.IsGE a` for `E ∈ D_qc(X)`.
 
-## Inputs
+## Implementation notes
 
-`AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
+The proofs use AxiomMath's `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj`,
 `AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
 `AlgebraicGeometry.Space.isLeftAdjoint_quasicoherentDerivedPushforward`,
 `AlgebraicGeometry.Space.isQuasiCompactSpace_of_isQuasiCompact` (the functors),
@@ -49,9 +50,11 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.QuasiPerfectRest
+namespace FourierMukai.RelativelyQuasiPerfect
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality RelativeFM.Spaces.QuasiPerfect
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.Duality
 
 universe u
 
@@ -61,7 +64,7 @@ attribute [local instance 5000] SheafOfModules.instAbelian
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **`Lj^*` preserves `D^{≥ c}` for `j` flat**: `Hⁱ(Lj^*M) ≅ j^*Hⁱ(M)`
-(`Conservative.homologyPullIsoOfIsFlat`). -/
+(`AlgebraicSpace.homologyPullIsoOfIsFlat`). -/
 theorem isGE_pull_of_isFlat
     {X Y : AlgebraicSpaces B S hS} (j : X ⟶ Y) (hj : IsFlat B S hS j.hom) (M : D B S hS Y)
     (c : ℤ) (hM : M.IsGE c) : ((pull j).obj M).IsGE c := by
@@ -72,7 +75,7 @@ theorem isGE_pull_of_isFlat
   rw [DerivedCategory.isGE_iff]
   intro i hi
   exact ((modulePullback B S hS j).map_isZero (M.isZero_of_isGE c i hi)).of_iso
-    (Conservative.homologyPullIsoOfIsFlat j hj i M)
+    (AlgebraicSpace.homologyPullIsoOfIsFlat j hj i M)
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
@@ -81,7 +84,7 @@ variable {hZ} in
 and quasi-separated, there is `N` such that `f^! = Lj^* ∘ p^×` sends `D_qc(X) ∩ D^{≥ c}` into
 `D^{≥ c - N}` for every `c`. -/
 theorem exists_isGE_upperShriek_obj_uniform {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (c :
-    Compactification f)
+    Duality.Compactification f)
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
     ∃ N : ℤ, ∀ (E : (Dqc X).FullSubcategory) (a : ℤ), E.obj.IsGE a →
       ((upperShriek c hXqc hXqs).obj E).obj.IsGE (a - N) := by
@@ -95,11 +98,14 @@ variable {hZ} in
 /-- **Lemma 5.14** (`lem:upper_shriek_preserves_Dplusqc`): let `f : Y ⟶ X` be a separated
 morphism of finite presentation between Noetherian algebraic spaces.  Then
 `f^!(D^+_qc(X)) ⊆ D^+_qc(Y)`, for `f^! = Lj^* ∘ p^×` defined by any Nagata compactification
-`c : f = p ∘ j`. -/
+`c : f = p ∘ j`.
+
+Source statement: Let $f\colon Y\to X$ be a separated finitely presented morphism of Noetherian
+algebraic spaces. Then $f^! (D^+_{\operatorname{qc}}(X))\subseteq D^+_{\operatorname{qc}}(Y)$. -/
 @[paper GL26 "lem:upper_shriek_preserves_Dplusqc"]
 theorem exists_isGE_upperShriek_obj {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X} (hf : IsNoethSepFpHom
     hZ f)
-    (c : Compactification f) (E : (Dqc X).FullSubcategory) (hE : ∃ a : ℤ, E.obj.IsGE a) :
+    (c : Duality.Compactification f) (E : (Dqc X).FullSubcategory) (hE : ∃ a : ℤ, E.obj.IsGE a) :
     ∃ b : ℤ, ((upperShriek c hf.noetherian_target.1
       hf.noetherian_target.2.1).obj E).obj.IsGE b := by
   obtain ⟨N, hN⟩ := exists_isGE_upperShriek_obj_uniform c
@@ -107,4 +113,4 @@ theorem exists_isGE_upperShriek_obj {Y X : AlgebraicSpaces B S hS} {f : Y ⟶ X}
   obtain ⟨a, ha⟩ := hE
   exact ⟨a - N, hN E a ha⟩
 
-end RelativeFM.Spaces.QuasiPerfectRest
+end FourierMukai.RelativelyQuasiPerfect

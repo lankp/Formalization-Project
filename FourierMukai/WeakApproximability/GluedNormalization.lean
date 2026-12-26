@@ -1,7 +1,9 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
+import FourierMukai.WeakApproximability.GluedAisle
 import FourierMukai.WeakApproximability.Recollement
 import FourierMukai.WeakApproximability.CompactAb
 import FourierMukai.WeakApproximability.AisleVanishing
@@ -30,37 +32,39 @@ categorical hypothesis.
 
 ## Main definitions
 
-* `RelativeWeakApprox.EventuallyHomZero`: `Hom(X,Y[n])` vanishes for all sufficiently large `n`,
-  formulated morphismwise.
-* `RelativeWeakApprox.eventuallyHomZeroSource`: Sources whose positive-shift Homs into `Y`
-  eventually vanish.
-* `RelativeWeakApprox.eventuallyHomZeroTarget`: Targets whose positive-shift Homs from `X`
-  eventually vanish.
-* `RelativeWeakApprox.IsClassicalGeneratorOnCompacts`: The relative form of classical generation
-  needed in Lemma 4.3: every coproduct-compact object belongs to the finite thick envelope of `G`.
+* `FourierMukai.WeakApproximability.EventuallyHomZero`: `Hom(X,Y[n])` vanishes for all sufficiently
+  large `n`, formulated morphismwise.
+* `FourierMukai.WeakApproximability.eventuallyHomZeroSource`: Sources whose positive-shift Homs into
+  `Y` eventually vanish.
+* `FourierMukai.WeakApproximability.eventuallyHomZeroTarget`: Targets whose positive-shift Homs from
+  `X` eventually vanish.
+* `FourierMukai.WeakApproximability.IsClassicalGeneratorOnCompacts`: The relative form of classical
+  generation needed in Lemma 4.3: every compact object (`IsCompactAb.{w}`) belongs to the finite
+  thick envelope of `G`.
 
 ## Main results
 
-* `RelativeWeakApprox.exists_nonneg_le_jStar_obj`: if `G'` classically generates the compact
-  objects (`hgen`) and `GU` is separating, there is a nonnegative `m` with `j^*G' ∈ tU^{≤m}`.
-* `RelativeWeakApprox.eventuallyHomZero_biprod_shift_jShriek`: if moreover `GU` is compact,
-  `G'[m] ⊕ j_!GU` has eventually vanishing positive self-shift Homs.
+* `FourierMukai.WeakApproximability.exists_nonneg_le_jStar_obj`: if `G'` classically generates the
+  compact objects (`hgen`) and `GU` is separating, there is a nonnegative `m` with
+  `j^*G' ∈ tU^{≤m}`.
+* `FourierMukai.WeakApproximability.eventuallyHomZero_biprod_shift_jShriek`: if moreover `GU` is
+  compact, `G'[m] ⊕ j_!GU` has eventually vanishing positive self-shift Homs.
 
 Lemma 4.3 (1) and (4) of [LP26] as printed, with Stacks 09SR from AxiomMath, are
-`RelativeFM.Spaces.Stacks.exists_nonneg_le_jStar_obj_of_isPaperGenerator` and
-`RelativeFM.Spaces.Stacks.eventually_hom_biprod_shift_jShriek_eq_zero`
-(`FourierMukai/CategoricalPreliminaries/Discharge.lean`).
+`FourierMukai.WeakApproximability.exists_nonneg_le_jStar_obj_of_isZeroDetecting` and
+`FourierMukai.WeakApproximability.eventually_hom_biprod_shift_jShriek_eq_zero`
+(`FourierMukai/CategoricalPreliminaries/ClassicalGenerators.lean`).
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
 open ZeroObject
 
-universe v u
+universe w v u
 
 variable {C : Type u} [Category.{v} C] [HasZeroObject C] [HasShift C ℤ]
   [Preadditive C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C]
@@ -205,16 +209,16 @@ theorem eventuallyHomZero_of_mem_triangEnvelope {G X Y : C}
   exact hle Y hY
 
 /-- The relative form of classical generation needed in Lemma 4.3: every
-coproduct-compact object belongs to the finite thick envelope of `G`.
+compact object (`IsCompactAb.{w}`) belongs to the finite thick envelope of `G`.
 
 This is stronger than the project's `IsGenerator G` separation predicate, and is
 therefore kept as an explicit hypothesis in the two applications below. -/
 def IsClassicalGeneratorOnCompacts (G : C) : Prop :=
-  ∀ X : C, IsCompactAb X → (ObjectProperty.singleton G).triangEnvelope X
+  ∀ X : C, IsCompactAb.{w} X → (ObjectProperty.singleton G).triangEnvelope X
 
 theorem eventuallyHomZero_of_compact {G X Y : C} (hG : EventuallyHomZero G G)
-    (hgen : IsClassicalGeneratorOnCompacts G)
-    (hX : IsCompactAb X) (hY : IsCompactAb Y) :
+    (hgen : IsClassicalGeneratorOnCompacts.{v} G)
+    (hX : IsCompactAb.{v} X) (hY : IsCompactAb.{v} Y) :
     EventuallyHomZero X Y :=
   eventuallyHomZero_of_mem_triangEnvelope hG (hgen X hX) (hgen Y hY)
 
@@ -287,9 +291,9 @@ lemma hom_zero_of_adjunction_of_eventuallyHomZero
 omit [HasZeroObject C] [∀ (n : ℤ), (shiftFunctor C n).Additive] [Pretriangulated C] [HasShift C ℤ]
   [Preadditive C] in
 /-- The project's `IsCoproductCompact` is the `PreservesColimit` packaging of
-`RelativeFM.IsCompact` at the common hom universe. -/
+`FourierMukai.CategoricalPreliminaries.IsCompact` at the common hom universe. -/
 lemma isCoproductCompact_iff_relativeFM (X : C) :
-    IsCoproductCompact X ↔ RelativeFM.IsCompact.{v} X := by
+    IsCoproductCompact X ↔ FourierMukai.CategoricalPreliminaries.IsCompact.{v} X := by
   constructor
   · intro h J K
     let : IsCoproductCompact X := h
@@ -344,31 +348,22 @@ variable {DZ : Type uZ} {DD : Type uD} {DU : Type uU}
   [CategoryTheory.IsTriangulated DZ] [CategoryTheory.IsTriangulated DD]
   [CategoryTheory.IsTriangulated DU]
 
-/-- `j_!` preserves compact objects. Its right adjoint `j^*` preserves small
-coproducts because it is itself a left adjoint (`j^* ⊣ j_*`). -/
-lemma Recollement.isCompactAb_jShriek_obj (R : Recollement DZ DD DU)
-    {X : DU} (hX : IsCompactAb X) :
-    IsCompactAb (R.jShriek.obj X) :=
-  isCompactAb_leftAdjoint_obj' R.jShriekAdj hX
-    (fun _ => R.jStarAdj.leftAdjoint_preservesColimits.preservesColimitsOfShape)
-
 /-- Under the relative classical-generation hypothesis `hgen`, there is a nonnegative `m` with
 `j^*G' ∈ tU^{≤m}`: the argument of [LP26, Lemma 4.3(1)], for a separating `GU`.
 
-The paper's compact-generator hypothesis is rendered here by
-`IsClassicalGeneratorOnCompacts G'`: this explicitly supplies the standard
-finite-thick-generation theorem on compact objects, which is not a consequence
-formalized from `WeakApprox.IsGenerator`. The compactly generated aisle is used
-only through `hGU0 : GU ∈ tU.le 0`; separation supplies the boundedness
-criterion directly. No preferred-equivalence-class hypothesis is needed. -/
+LP26's compact-generator hypothesis is rendered here by `IsClassicalGeneratorOnCompacts G'`: every
+compact object is finitely built from `G'`.  For a compact generator this is Stacks 09SR
+(`FourierMukai/CategoricalPreliminaries/ClassicalGenerators.lean`).  The compactly generated aisle
+is used only through `hGU0 : GU ∈ tU.le 0`; separation supplies the boundedness criterion directly.
+No preferred-equivalence-class hypothesis is needed. -/
 theorem exists_nonneg_le_jStar_obj (R : Recollement DZ DD DU) (tU : TStructure DU)
     (G' : DD) (GU : DU) (hG' : EventuallyHomZero G' G')
-    (hgen : IsClassicalGeneratorOnCompacts G')
-    (hGUcompact : IsCompactAb GU) (hGUgen : IsGenerator GU)
+    (hgen : IsClassicalGeneratorOnCompacts.{v} G')
+    (hGUcompact : IsCompactAb.{v} GU) (hGUgen : IsGenerator GU)
     (hGU0 : tU.le 0 GU) :
     ∃ m : ℤ, 0 ≤ m ∧ tU.le m (R.jStar.obj G') := by
-  have hjCompact : IsCompactAb (R.jShriek.obj GU) :=
-    R.isCompactAb_jShriek_obj hGUcompact
+  have hjCompact : IsCompactAb.{v} (R.jShriek.obj GU) :=
+    recollement_jShriek_compact R hGUcompact
   have hG'mem : (ObjectProperty.singleton G').triangEnvelope G' :=
     ObjectProperty.le_triangEnvelope _ _ ((ObjectProperty.singleton_iff _ _).2 rfl)
   have he : EventuallyHomZero (R.jShriek.obj GU) G' :=
@@ -390,11 +385,11 @@ theorem eventuallyHomZero_biprod_shift_jShriek (R : Recollement DZ DD DU) (G' : 
     (m : ℤ)
     [HasBinaryBiproduct (G'⟦m⟧) (R.jShriek.obj GU)]
     (hG' : EventuallyHomZero G' G')
-    (hgen : IsClassicalGeneratorOnCompacts G')
-    (hGUcompact : IsCompactAb GU) :
+    (hgen : IsClassicalGeneratorOnCompacts.{v} G')
+    (hGUcompact : IsCompactAb.{v} GU) :
     EventuallyHomZero (G'⟦m⟧ ⊞ R.jShriek.obj GU) (G'⟦m⟧ ⊞ R.jShriek.obj GU) := by
-  have hjCompact : IsCompactAb (R.jShriek.obj GU) :=
-    R.isCompactAb_jShriek_obj hGUcompact
+  have hjCompact : IsCompactAb.{v} (R.jShriek.obj GU) :=
+    recollement_jShriek_compact R hGUcompact
   have hG'mem : (ObjectProperty.singleton G').triangEnvelope G' :=
     ObjectProperty.le_triangEnvelope _ _ ((ObjectProperty.singleton_iff _ _).2 rfl)
   have hShift : (ObjectProperty.singleton G').triangEnvelope (G'⟦m⟧) :=
@@ -406,4 +401,4 @@ theorem eventuallyHomZero_biprod_shift_jShriek (R : Recollement DZ DD DU) (G' : 
 
 end RecollementApplications
 
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

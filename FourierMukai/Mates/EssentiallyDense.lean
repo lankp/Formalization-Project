@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Mates.ClopenSplit
 import FourierMukai.Mates.TorConverse
@@ -11,12 +12,12 @@ import StacksFrontier.AlgebraicGeometry.Spaces.UnramifiedDiagonal
 import StacksFrontier.AlgebraicGeometry.Spaces.EtaleChartBaseChange
 
 /-!
-# Lank 2026c, Proposition 1.4: `Ls^*` is essentially dense for `s` separated étale
+# `Ls^*` is essentially dense on `D_qc` for `s` separated étale
 
-**Lank 2026c, Proposition 1.4**, used for GL26 **Lemma 7.20** (`lem:characterize_tor-independence`),
-(1) ⟹ (3): for a separated étale morphism `s : Y ⟶ X` of quasi-compact quasi-separated algebraic
-spaces, every `F ∈ D_qc(Y)` is a retract of `Ls^*E` for some `E ∈ D_qc(X)`.  It is used by
-`torIndep_of_isIso_theta_of_chartData`
+The version for `D_qc` of **[Lan26c, Proposition 1.4]**, used for GL26 **Lemma 7.20**
+(`lem:characterize_tor-independence`), (1) ⟹ (3): for a separated étale morphism `s : Y ⟶ X` of
+quasi-compact quasi-separated algebraic spaces, every `F ∈ D_qc(Y)` is a retract of `Ls^*E` for
+some `E ∈ D_qc(X)`.  It is used by `torIndep_of_isIso_theta_of_chartData`
 (`FourierMukai/Mates/EssentiallyDenseCharts.lean`).
 
 ## Results
@@ -27,26 +28,21 @@ spaces, every `F ∈ D_qc(Y)` is a retract of `Ls^*E` for some `E ∈ D_qc(X)`. 
 * **`essentialDensity`**: the statement on `D_qc` of
   quasi-compact quasi-separated spaces, with `E = Rs_*F`.
 * `essentiallyDense₀_pull`: `Ls^* : D_qc(X) ⥤ D_qc(Y)` is essentially dense in the sense of
-  GL26 §2.1 (`RelativeFM.EssentiallyDense₀`), the hypothesis of GL26 Lemma 2.3 (3).
+  GL26 §2.1 (`FourierMukai.CategoricalPreliminaries.EssentiallyDense₀`), the hypothesis of GL26
+  Lemma 2.3 (3).
 
 * `SepEtale.exists_iso_biprod_pull_push`: the direct summand form, `Ls^* Rs_* F ≅ F ⊕ G'` with
-  `G' ∈ D_qc(Y)` (on `D(𝒪)`).
-
-The statement wanted, as confirmed by the author of Lank 2026c, is the retract form, for `s`
-separated étale between quasi-compact quasi-separated spaces on `D_qc`; the two forms are
-equivalent since `D_qc` is idempotent complete.  The summand form is
-proved here directly (it is what the proof gives), without idempotent completeness.
+  `G' ∈ D_qc(Y)` (on `D(𝒪)`).  The two forms are equivalent, since `D_qc` is idempotent complete.
 
 ## Proof
 
 Let `W = Y ×_X Y` with projections `p₁, p₂` and diagonal `Δ`.
 
-1. *Geometry* (`SepEtale.exists_complement`): `Δ` is an open immersion (`s` is unramified,
-   Stacks 05W1, AxiomMath's `isOpenImmersion_diagonal_of_isUnramified`) and a closed immersion
-   (`s` is separated), so its image in `|W|` is open and closed, and its complement is the image
-   of an open and closed subspace `j : V ⟶ W` (AxiomMath's
-   `exists_clopen_subspace_decomposition_of_isClopen`; this is the argument of AxiomMath's
-   `exists_diagonalComplement_decomposition`, repeated from results inside the import closure).
+1. *Geometry* (`SepEtale.exists_complement`): `Δ` is an open immersion (`s` is unramified, Stacks
+   05W1, AxiomMath's `isOpenImmersion_diagonal_of_isUnramified`) and a closed immersion (`s` is
+   separated), so its image in `|W|` is open and closed, and its complement is the image of an open
+   and closed subspace `j : V ⟶ W` (AxiomMath's `exists_clopen_subspace_decomposition_of_isClopen`;
+   compare AxiomMath's `exists_diagonalComplement_decomposition`).
    `Δ` and `j` are flat, quasi-compact, quasi-separated monomorphisms.
 2. *Splitting* (`FourierMukai/Mates/ClopenSplit.lean`): the unit `G ⟶ RΔ_* LΔ^* G` has a section for
    `G ∈ D_qc(W)`.
@@ -56,12 +52,11 @@ Let `W = Y ×_X Y` with projections `p₁, p₂` and diagonal `Δ`.
    and the decomposition `G ≅ RΔ_*LΔ^*G ⊕ Rj_*Lj^*G` gives the summand form
    (`nonempty_iso_biprod_of_isIso`), with `G' = Rp₂_* Rj_* Lj^* Lp₁^* F`.
 
-No sheaf-level computation is used: AxiomMath's Stacks 0HAP (`counitSplitEpiOfSeparatedEtale`,
-the underived statement for modules) is not needed.
+The underived statement for modules is Stacks 0HAP, AxiomMath's `counitSplitEpiOfSeparatedEtale`.
 
-## Assumptions
+## Implementation notes
 
-Tagged AxiomMath inputs only, all already in the tree (no new input):
+The proofs use AxiomMath's
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent`,
 `AlgebraicGeometry.Space.smallEtaleDerivedModulePullbackCompIso_eq`,
 `AlgebraicGeometry.Space.torIndependent_of_isFlat_left`,
@@ -71,33 +66,23 @@ Tagged AxiomMath inputs only, all already in the tree (no new input):
 `AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`,
 `AlgebraicGeometry.Space.preservesFiniteLimits_modulePullback_of_isFlat_hom`,
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq_of_isFlat`,
-`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`. AxiomMath theorems used directly lie
-inside the import closure of `FourierMukaiSpaces`.
+`AlgebraicGeometry.Space.supportOfSheaf_eq_empty_iff_isZero`.
 
 ## Non-vacuity
 
-`isEtale_isSeparated_id`: the identity of a space is étale and separated, so the hypotheses on
-`s` are satisfiable (and `Sp` is inhabited, `nonempty_sp`).
+`FourierMukai.Examples.isEtale_isSeparated_id`: the identity of a space is étale and separated, so
+the hypotheses on `s` are satisfiable (and `Sp` is inhabited, `nonempty_sp`).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-  RelativeFM.BaseChangeMates
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
 
-/- `tensorPullPushData` is a `def` (see its docstring); the proofs of this file read its
-components through instance search, so it is reducible here. -/
-set_option allowUnsafeReducibility true in
-attribute [local reducible] RelativeFM.Spaces.BaseChange.tensorPullPushData
+open FourierMukai.CategoricalPreliminaries
 
-/- `pullPseudofunctor` is a `def` (see its docstring); the proofs of this file read its components
-through instance search, so it is reducible here. -/
-set_option allowUnsafeReducibility true in
-attribute [local reducible] RelativeFM.Spaces.BaseChange.pullPseudofunctor
-
-open RelativeFM.Spaces RelativeFM.Spaces.BaseChange RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace FourierMukai.BaseChange
 
 universe u
 
@@ -188,8 +173,9 @@ def diagIso (F : D B S hS Y) :
     (push (p₂ s)).obj ((push (diag s)).obj ((pull (diag s)).obj ((pull (p₁ s)).obj F))) ≅ F :=
   (diagPushIso s).app _ ≪≫ (diagPullIso s).app F
 
-/-- **Lank 2026c, Proposition 1.4** on `D(𝒪)`: for `s : Y ⟶ X` étale, separated, quasi-compact
-and quasi-separated, every `F ∈ D_qc(Y)` is a retract of `Ls^* Rs_* F`. -/
+/-- The version of **[Lan26c, Proposition 1.4]** for `D_qc`, as a splitting on `D(𝒪)`: for `s : Y ⟶
+X` étale, separated, quasi-compact and quasi-separated, every `F ∈ D_qc(Y)` is a retract of `Ls^*
+Rs_* F`. -/
 theorem exists_retract_pull_push (het : IsEtale B S hS s.hom)
     (hsep : IsSeparated B S hS s.hom) (hqc : IsQuasiCompact B S hS s.hom)
     (hqs : IsQuasiSeparated B S hS s.hom) (F : D B S hS Y) (hF : Dqc Y F) :
@@ -214,9 +200,9 @@ theorem exists_retract_pull_push (het : IsEtale B S hS s.hom)
     ((pull (p₁ s)).obj F) hG
   exact exists_retract_of_section hθ (diagIso s F) τ _ hτ
 
-/-- **Lank 2026c, Proposition 1.4**, direct summand form: for `s : Y ⟶ X` étale, separated,
-quasi-compact and quasi-separated and `F ∈ D_qc(Y)`, `Ls^* Rs_* F ≅ F ⊕ G'` for some
-`G' ∈ D_qc(Y)`. -/
+/-- The version of **[Lan26c, Proposition 1.4]** for `D_qc`, direct summand form: for `s : Y ⟶ X`
+étale, separated, quasi-compact and quasi-separated and `F ∈ D_qc(Y)`, `Ls^* Rs_* F ≅ F ⊕ G'` for
+some `G' ∈ D_qc(Y)`. -/
 theorem exists_iso_biprod_pull_push (het : IsEtale B S hS s.hom)
     (hsep : IsSeparated B S hS s.hom) (hqc : IsQuasiCompact B S hS s.hom)
     (hqs : IsQuasiSeparated B S hS s.hom) (F : D B S hS Y) (hF : Dqc Y F) :
@@ -242,12 +228,12 @@ theorem exists_iso_biprod_pull_push (het : IsEtale B S hS s.hom)
   have := delta_push (p₂ s)
   refine ⟨(push (p₂ s)).obj ((push j).obj ((pull j).obj ((pull (p₁ s)).obj F))),
     AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS (p₂ s)
-      (Kernels.isQuasiCompact_of_isPullback' hsq hqc)
-      (Kernels.isQuasiSeparated_of_isPullback' hsq hqs) _
+      (IntegralTransform.isQuasiCompact_hom_of_isPullback hsq hqc)
+      (IntegralTransform.isQuasiSeparated_hom_of_isPullback hsq hqs) _
       (AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj B S hS j hjqc hjqs _
         (AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS j _
         hG)), ?_⟩
-  exact nonempty_iso_biprod_of_isIso hθ
+  exact nonempty_iso_biprod_of_isIso (P := pull (p₁ s)) (R := push (p₂ s)) hθ
     (asIso (unitPair (pullPushAdj (diag s)) (pullPushAdj j) ((pull (p₁ s)).obj F)))
     (diagIso s F)
 
@@ -257,7 +243,7 @@ section Statement
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
-/-- **Lank 2026c, Proposition 1.4** (GL26 Lemma 7.20 (1) ⟹ (3)):
+/-- The version of **[Lan26c, Proposition 1.4]** for `D_qc` (GL26 Lemma 7.20 (1) ⟹ (3)):
 for a separated étale morphism `s : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces,
 every `F ∈ D_qc(Y)` is a retract of `Ls^*E` for some `E ∈ D_qc(X)` (namely `E = Rs_*F`). -/
 theorem essentialDensity :
@@ -273,11 +259,11 @@ theorem essentialDensity :
        r := ObjectProperty.homMk r
        retract := ObjectProperty.hom_ext _ hir }⟩⟩
 
-/-- **Lank 2026c, Proposition 1.4**, in the terminology of GL26 §2.1: for a separated étale
-morphism `s : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces,
-`Ls^* : D_qc(X) ⥤ D_qc(Y)` is essentially dense (`RelativeFM.EssentiallyDense₀`: every object
-of `D_qc(Y)` lies in `⟨Ls^*E⟩₁` for some `E`; here it is even a retract of `Ls^*E`), the
-hypothesis of GL26 Lemma 2.3 (3) (`lem:prewhiskering_by_ess_dense_reflects_isos`). -/
+/-- The version of **[Lan26c, Proposition 1.4]** for `D_qc`, in the terminology of GL26 §2.1: for a
+separated étale morphism `s : Y ⟶ X` of quasi-compact quasi-separated algebraic spaces, the
+functor `Ls^* : D_qc(X) ⥤ D_qc(Y)` is essentially dense (`EssentiallyDense₀`: every object of
+`D_qc(Y)` lies in `⟨Ls^*E⟩₁` for some `E`; here it is even a retract of `Ls^*E`), the hypothesis of
+GL26 Lemma 2.3 (3) (`lem:prewhiskering_by_ess_dense_reflects_isos`). -/
 theorem essentiallyDense₀_pull {Y X : Sp B S hS hZ} (s : Y ⟶ X)
     (het : IsEtale B S hS s.hom.hom) (hsep : IsSeparated B S hS s.hom.hom) :
     haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
@@ -286,11 +272,6 @@ theorem essentiallyDense₀_pull {Y X : Sp B S hS hZ} (s : Y ⟶ X)
   essentiallyDense₀_of_retract _ fun F =>
     essentialDensity hZ s het hsep F
 
-/-- Non-vacuity: the identity of an algebraic space is étale and separated. -/
-theorem isEtale_isSeparated_id (X : AlgebraicSpaces B S hS) :
-    IsEtale B S hS (𝟙 X : X ⟶ X).hom ∧ IsSeparated B S hS (𝟙 X : X ⟶ X).hom :=
-  ⟨isEtale_of_isIso B S hS (𝟙 X.1), isSeparated_of_isIso B S hS (𝟙 X.1)⟩
-
 end Statement
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

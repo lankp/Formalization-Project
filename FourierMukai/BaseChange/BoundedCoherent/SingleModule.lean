@@ -1,0 +1,72 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+-/
+import FourierMukai.BaseChange.BoundedCoherent.Coherent
+import FourierMukai.ForStacks.Algebra.Homology.DerivedCategory.FinitelyBuilt
+import FourierMukai.IntegralTransform.Kernels.Basic
+import StacksFrontier.Algebra.Homology.DerivedCategory.SerreSubcategoryCone
+import StacksFrontier.AlgebraicGeometry.Spaces.AffineDerivedModulePushforwardSingle
+import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionStructureSheafCoherent
+import StacksFrontier.AlgebraicGeometry.Spaces.Perfect.DerivedPushforwardCoherentProperSupport
+
+/-!
+# Coherent modules as bounded coherent objects
+
+A coherent module on a Noetherian algebraic space, placed in degree zero, is an object of
+$D^b_{coh}$.  For a closed immersion $i : Z \to X$ the direct image $i_*\mathcal{O}_Z$ is coherent
+and represents $\mathbf{R}i_*\mathcal{O}_Z$, which is therefore in $D^b_{coh}(X)$.
+
+## Main results
+
+* `FourierMukai.BaseChange.dbCohAx_singleFunctor_obj`: a coherent module in degree zero.
+* `FourierMukai.BaseChange.dbCoh_push_structureObj_of_isClosedImmersion`: the direct image of the
+  structure sheaf along a closed immersion.
+
+## References
+
+* [Stacks Project, Tag 04CJ](https://stacks.math.columbia.edu/tag/04CJ)
+-/
+
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
+
+namespace FourierMukai.BaseChange
+
+open FourierMukai.AlgebraicSpace
+
+universe u
+
+attribute [local instance 10000] HasDerivedCategory.standard
+attribute [local instance 5000] SheafOfModules.instAbelian
+attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+
+variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- A coherent module placed in degree zero is a bounded object with coherent cohomology. -/
+theorem dbCohAx_singleFunctor_obj {X : AlgebraicSpaces B S hS}
+    {M : Space.Modules.{u, u} B S hS X.1 X.2} (hM : IsCoherent B S hS X.1 X.2 M) :
+    DbCohAx X ((DerivedCategory.singleFunctor _ 0).obj M) :=
+  ⟨DerivedCategoryB.isBounded_singleFunctor_obj 0 M,
+    DerivedCategoryB.derivedCategoryB_singleFunctor_obj _ (isWeakSerre_isCoherent B S hS X.1 X.2)
+      0 hM⟩
+
+/-- For a closed immersion $i : Z \to X$ into a Noetherian algebraic space,
+$\mathbf{R}i_*\mathcal{O}_Z = i_*\mathcal{O}_Z$ is a coherent module, so it lies in
+$D^b_{coh}(X)$. -/
+theorem dbCoh_push_structureObj_of_isClosedImmersion (hZ : B.Contains (⊤_ Scheme.{u}))
+    {Z X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X) (i : Z ⟶ X)
+    (hi : IsClosedImmersion B S hS i.hom) : DbCoh X
+      ((push i).obj (IntegralTransform.structureObj Z)) := by
+  have : ObjectProperty.IsClosedUnderIsomorphisms (DbCohAx X) :=
+    DerivedCategoryB.derivedCategoryBBounded_isClosedUnderIsomorphisms _
+      (isWeakSerre_isCoherent B S hS X.1 X.2)
+  refine (dbCoh_iff_of_isNoetherian hZ hX _).2 (ObjectProperty.prop_of_iso (DbCohAx X)
+    (derivedModulePushforwardStructureModuleIso B S hS i
+      (isAffineHom_of_isClosedImmersion B S hS i.hom hi)).symm ?_)
+  exact dbCohAx_singleFunctor_obj (isCoherent_structureSheafPushforward B S hS hX.2.2 i hi)
+
+end FourierMukai.BaseChange

@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Examples.EllipticFibration.StructureCone
 
@@ -23,10 +24,9 @@ Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic space
 GL26 defines `𝓘_{Δ_f}` as the ideal sheaf of the closed immersion `Δ_f` (for `f` proper, hence
 separated), i.e. the kernel of the surjection `𝒪_{Y ×_X Y} ⟶ (Δ_f)_*𝒪_Y`, an object of
 `D(Y ×_X Y)` in degree zero.  Here it is `C_f[-1]`, the fibre of the unit
-`𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y`, which is how GL26 itself handles it: "Since `f` is proper, the
-diagonal `Δ_f` is a closed immersion.  Hence, `𝓘_{Δ_f}` is the negative shift of the cone of the
-unit `𝒪_{Y ×_X Y} → R(Δ_f)_*𝒪_Y`" (proof of Theorem 1.7), and the proof of Proposition 11.4
-works with the triangle `𝓘_{Δ_f} ⟶ 𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y ⟶`.  The two agree for `f`
+`𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y`, as in the proof of Theorem 1.7; the
+proof of Proposition 11.4 works with the triangle `𝓘_{Δ_f} ⟶ 𝒪_{Y ×_X Y} ⟶ R(Δ_f)_*𝒪_Y ⟶`.  The
+two agree for `f`
 separated: `R(Δ_f)_*𝒪_Y = (Δ_f)_*𝒪_Y` and `𝒪 ⟶ (Δ_f)_*𝒪_Y` is surjective (`Δ_f` is a closed
 immersion), so `C_f[-1]` is the ideal sheaf placed in degree zero: for `f` proper,
 `diagIdeal f ≅ (ker(Δ_f^♯ : 𝒪_{Y ×_X Y} ⟶ (Δ_f)_*𝒪_Y))[0]` (`Elliptic.nonempty_diagIdeal_iso`,
@@ -42,9 +42,10 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.Spaces RelativeFM.Spaces.Kernels
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform.Elliptic
+
 
 universe u
 
@@ -85,4 +86,4 @@ theorem diagIdealTriangle_distinguished :
     diagIdealTriangle f ∈ distTriang (D B S hS (pullback f f)) :=
   inv_rot_of_distTriang _ (structureConeTriangle_distinguished _)
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

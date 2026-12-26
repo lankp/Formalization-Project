@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Openness.Deformation
 import FourierMukai.Equivalence.AdjointBaseChange
@@ -44,7 +45,7 @@ The "in particular" clause of part 1 (Fourier–Mukai partners) rests on Remark 
 
 `Φ_K` fully faithful on `D^b_coh` ⇒ `fm(K) = |S|`: Proposition 10.12 (`prop:ascending`) for a
 representative `s : Spec k ⟶ S` (quasi-affine, Stacks 09TF) and Lemma 10.9 over `Spec k`
-(`DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf_representative`).  Conversely Lemma 10.9 over
+(`Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf_representative`).  Conversely Lemma 10.9 over
 `Spec k` and Theorem 10.13
 (`thm:descent_ascent`),
 (4) ⇒ (1).  The same for `L(t')^*K` over `T`, which is pseudo-coherent and relatively perfect
@@ -52,27 +53,28 @@ over each `Y_i ×_S T` (Corollary 6.18); and `t⁻¹(fm(K)) = fm(L(t')^*K)` (Cor
 
 ## Results used
 
-Corollary 12.4 (`Openness.preimage_fmLocus_eq_and_preimage_FMLocus_eq`), GL26
-Corollary 9.4 (`Spaces.BaseChangeAdjoints.dbCoh_obj_of_adjunction_transformOver`, for
-"an equivalence" only, through Lemma 10.9), Proposition 3.12
-(`SpacesVerified.perf_of_tensorPointBounded`), Proposition 10.12
-(`DescentAscent.ascent_dbCoh_quasiAffine`) and Theorem 10.13
-(`DescentAscent.tfae_descentAscent`) are used by name; the tagged AxiomMath inputs of
-Lemma 10.9 and of Corollary 6.18.
+Corollary 12.4 (`Openness.preimage_fmLocus_eq_and_preimage_FMLocus_eq`), GL26 Corollary 9.4
+(`BaseChange.dbCoh_obj_of_adjunction_transformOver`, for "an equivalence" only,
+through Lemma 10.9), Proposition 3.12 (`Perfectness.perf_of_tensorPointBounded`), Proposition
+10.12 (`Equivalence.ascent_dbCoh_quasiAffine`) and Theorem 10.13
+(`Equivalence.tfae_descentAscent`) are used by name; the theorems of AxiomMath of Lemma 10.9 and
+of Corollary 6.18.
 
 ## Non-vacuity
 
-`FourierMukai/Openness/NonVacuity.lean`.
+`FourierMukaiExamples/Openness/FibreTransform.lean`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Openness
+namespace FourierMukai.Openness
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.BaseChange
-  RelativeFM.Spaces.Dbcoh RelativeFM.Spaces.DescentAscent
+open FourierMukai.AlgebraicSpace
+
+open FourierMukai.BaseChange FourierMukai.CategoricalPreliminaries FourierMukai.Equivalence
+  FourierMukai.IntegralTransform FourierMukai.RelativelyPerfect
 
 universe u
 
@@ -94,7 +96,7 @@ variable {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y�
 (`def:fm_locus`): the points at which `Φ_K` is fully faithful, resp. an equivalence. -/
 def ffLocus (equiv : Bool) (K : D B S hS (pullback f₁ f₂)) : Set (Pts S') :=
   {p | ∃ x : Representative S', x.Represents p ∧
-    FFOrEquivOn equiv (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom K)}
+    FFOrEquivOn equiv (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)}
 
 theorem ffLocus_false (K : D B S hS (pullback f₁ f₂)) :
     ffLocus f₁ f₂ false K = fmLocus f₁ f₂ K := rfl
@@ -113,14 +115,14 @@ variable
   {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S')
 
 /-- The fibre of `Φ_K` at a representative: fully faithful (an equivalence) on `D^b_coh` implies
-so on `D_qc` (`DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf_representative`). -/
+so on `D_qc` (`Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf_representative`). -/
 theorem fibreTransform_dqc_of_dbCoh (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
-    {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : IsPseudoCoherent _ K)
+    {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
     (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) (x : Representative S')
     (equiv : Bool)
-    (h : FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K)) :
-    FFOrEquivOn equiv (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom K) := by
+    (h : FFOrEquivOn equiv (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)) :
+    FFOrEquivOn equiv (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K) := by
   have hL := tfae_fFOrEquivOn_dqc_dbCoh_perf_representative
     hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc
     h1 h2 x
@@ -129,15 +131,15 @@ theorem fibreTransform_dqc_of_dbCoh (hS' : IsNoetherianSpace hZ S') (hf₁ : IsP
   · exact hL.2.1 h
 
 /-- The fibre of `Φ_K` at a representative: fully faithful (an equivalence) on `D_qc` implies so
-on `D^b_coh` (`DescentAscent.tfae_fFOrEquivOn_dqc_dbCoh_perf_representative`; Corollary 9.4,
+on `D^b_coh` (`Equivalence.tfae_fFOrEquivOn_dqc_dbCoh_perf_representative`; Corollary 9.4,
 `dbCoh_obj_of_adjunction_transformOver`, for "an equivalence"). -/
 theorem fibreTransform_dbCoh_of_dqc (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
     (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
-    {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : IsPseudoCoherent _ K)
+    {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
     (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) (x : Representative S')
     (equiv : Bool)
-    (h : FFOrEquivOn equiv (Dqc _) (Dqc _) (fibreTransform f₁ f₂ x.hom K)) :
-    FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ x.hom K) := by
+    (h : FFOrEquivOn equiv (Dqc _) (Dqc _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K)) :
+    FFOrEquivOn equiv (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ x.hom K) := by
   have hL := tfae_fFOrEquivOn_dqc_dbCoh_perf_representative
     hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ hKq hKpc
     h1 h2 x
@@ -153,7 +155,7 @@ the fibres and
 Theorem 10.13, (4) ⇒ (1) (`tfae_descentAscent`). -/
 theorem ffLocus_eq_univ_iff (hS' : IsNoetherianSpace hZ S')
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
-    {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : IsPseudoCoherent _ K)
+    {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
     (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) (equiv : Bool) :
     FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) ↔
       ffLocus f₁ f₂ equiv K = Set.univ := by
@@ -162,10 +164,10 @@ theorem ffLocus_eq_univ_iff (hS' : IsNoetherianSpace hZ S')
     exact ⟨x, hx, fibreTransform_dqc_of_dbCoh
       hZ f₁ f₂ hS' hf₁
       hfl₁ hf₂ hfl₂ hKq hKpc h1 h2 x equiv
-      (DescentAscent.ascent_dbCoh_quasiAffine hZ f₁ f₂ x.hom hS' (isNoetherianSpace_space hZ x) hf₁
+      (Equivalence.ascent_dbCoh_quasiAffine hZ f₁ f₂ x.hom hS' (isNoetherianSpace_space hZ x) hf₁
         hfl₁ hf₂ hfl₂
-        (Points.Representative.isQuasiAffineHom_hom hS'.2.1 x) K hKq hKpc h1 h2 equiv h)⟩
-  · refine ((DescentAscent.tfae_descentAscent hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1 h2
+        (AlgebraicSpace.Representative.isQuasiAffineHom_hom hS'.2.1 x) K hKq hKpc h1 h2 equiv h)⟩
+  · refine ((Equivalence.tfae_descentAscent hZ f₁ f₂ hS' hf₁ hfl₁ hf₂ hfl₂ K hKq hKpc h1 h2
       equiv).out 4 1).1
       fun p _ => ?_
     obtain ⟨x, hx, hxK⟩ : p ∈ ffLocus f₁ f₂ equiv K := h ▸ Set.mem_univ p
@@ -208,18 +210,18 @@ an equivalence) on $D^b_{coh}$, then so is $\Phi_K$." -/
 theorem fFOrEquivOn_dbCoh_baseChange_and_surjective_descent
     (hS' : IsNoetherianSpace hZ S') (hT : IsNoetherianSpace hZ T)
     (hf₁ : IsProperHom f₁) (hfl₁ : IsFlatHom f₁) (hf₂ : IsProperHom f₂) (hfl₂ : IsFlatHom f₂)
-    {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : IsPseudoCoherent _ K)
+    {K : D B S hS (pullback f₁ f₂)} (hKq : Dqc _ K) (hKpc : AlgebraicSpace.IsPseudoCoherent _ K)
     (h1 : IsRelPerfOverFst f₁ f₂ K) (h2 : IsRelPerfOverSnd f₁ f₂ K) (equiv : Bool) :
     (FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K) →
-        FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K)) ∧
+        FFOrEquivOn equiv (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ t K)) ∧
       (IsSurjective B S hS t.hom →
-        FFOrEquivOn equiv (DbCoh _) (DbCoh _) (fibreTransform f₁ f₂ t K) →
+        FFOrEquivOn equiv (DbCoh _) (DbCoh _) (IntegralTransform.fibreTransform f₁ f₂ t K) →
         FFOrEquivOn equiv (DbCoh Y₁) (DbCoh Y₂) (transformOver f₁ f₂ K)) := by
   -- `L(t')^*K` over `T` satisfies the hypotheses (Corollary 6.18)
-  have hKtq : Dqc _ (baseChangeKernel f₁ f₂ t K) :=
+  have hKtq : Dqc _ (IntegralTransform.baseChangeKernel f₁ f₂ t K) :=
     AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS (cubeMap f₁
     f₂ t) K hKq
-  have hKtpc : IsPseudoCoherent _ (baseChangeKernel f₁ f₂ t K) :=
+  have hKtpc : AlgebraicSpace.IsPseudoCoherent _ (IntegralTransform.baseChangeKernel f₁ f₂ t K) :=
     AlgebraicGeometry.Space.isPseudoCoherent_smallEtaleDerivedModulePullback (cubeMap f₁ f₂ t) K
       hKpc
   have hKt₁ := isRelPerfOverFst_baseChangeKernel_of_isNoetherianSpace hZ
@@ -232,12 +234,15 @@ theorem fFOrEquivOn_dbCoh_baseChange_and_surjective_descent
   have hTT := ffLocus_eq_univ_iff
     hZ (pullback.snd f₁ t)
     (pullback.snd f₂ t) hT (isProperHom_snd hf₁)
-    (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₁ t) hfl₁) (isProperHom_snd hf₂)
-    (Kernels.isFlat_of_isPullback' (IsPullback.of_hasPullback f₂ t) hfl₂) hKtq hKtpc hKt₁ hKt₂
+    (IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₁ t) hfl₁)
+      (isProperHom_snd hf₂)
+    (IntegralTransform.isFlatHom_of_isPullback (IsPullback.of_hasPullback f₂ t) hfl₂) hKtq hKtpc
+      hKt₁ hKt₂
     equiv
   -- Corollary 12.4
   have h124' : ptsMap t ⁻¹' ffLocus f₁ f₂ equiv K =
-      ffLocus (pullback.snd f₁ t) (pullback.snd f₂ t) equiv (baseChangeKernel f₁ f₂ t K) := by
+      ffLocus (pullback.snd f₁ t) (pullback.snd f₂ t) equiv
+        (IntegralTransform.baseChangeKernel f₁ f₂ t K) := by
     have h := preimage_fmLocus_eq_and_preimage_FMLocus_eq hZ f₁ f₂ t hS' hf₁ hfl₁ hf₂ hfl₂ K hKq
       hKpc h1 h2
     cases equiv
@@ -253,4 +258,4 @@ theorem fFOrEquivOn_dbCoh_baseChange_and_surjective_descent
 
 end Corollary
 
-end RelativeFM.Spaces.Openness
+end FourierMukai.Openness

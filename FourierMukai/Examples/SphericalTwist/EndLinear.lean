@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import Mathlib.Algebra.Group.Units.Opposite
 import Mathlib.CategoryTheory.Preadditive.Basic
@@ -19,13 +20,13 @@ basis with its coordinate functionals.
 
 ## Main definitions
 
-* `RelativeFM.SphericalTwist.moduleEndLeft`: the `End(U)ᵐᵒᵖ`-module structure on `Hom(U, F)`,
-  the counterpart on the left of Mathlib's `CategoryTheory.Preadditive.moduleEndRight`.
+* `FourierMukai.Examples.SphericalTwist.moduleEndLeft`: the `End(U)ᵐᵒᵖ`-module structure on
+  `Hom(U, F)`, the counterpart on the left of Mathlib's `CategoryTheory.Preadditive.moduleEndRight`.
 
 ## Main results
 
-* `RelativeFM.SphericalTwist.exists_dual_family`: if every nonzero endomorphism of `U` is an
-  isomorphism and `Hom(U, F)` is spanned over `End(U)` by a finite set, there are a finite set
+* `FourierMukai.Examples.SphericalTwist.exists_dual_family`: if every nonzero endomorphism of `U` is
+  an isomorphism and `Hom(U, F)` is spanned over `End(U)` by a finite set, there are a finite set
   `s ⊆ Hom(U, F)` and additive maps `l a : Hom(U, F) ⟶ End(U)`, compatible with precomposition,
   such that `b = ∑ a ∈ s, l a b ≫ a` for every `b`.
 
@@ -47,7 +48,7 @@ universe v u
 
 open CategoryTheory CategoryTheory.Limits MulOpposite
 
-namespace RelativeFM.SphericalTwist
+namespace FourierMukai.Examples.SphericalTwist
 
 variable {C : Type u} [Category.{v} C] [Preadditive C] {U F : C}
 
@@ -105,4 +106,4 @@ theorem exists_dual_family (hU : ∀ t : U ⟶ U, t ≠ 0 → IsIso t)
         Finset.sum_eq_single_of_mem i (by simp) fun j hj hne =>
           (hne (e.injective (Finset.mem_filter.1 hj).2)).elim]
 
-end RelativeFM.SphericalTwist
+end FourierMukai.Examples.SphericalTwist

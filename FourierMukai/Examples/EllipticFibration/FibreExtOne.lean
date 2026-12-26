@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Examples.EllipticFibration.FibreExtVanishing
 import FourierMukai.Examples.EllipticFibration.ExtUnitLinear
@@ -31,9 +32,10 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.Spaces RelativeFM.Spaces.Kernels
+
+open FourierMukai.IntegralTransform
 
 universe u
 
@@ -54,7 +56,7 @@ fibres in GL26 Theorem 1.7 (`thm:elliptic_fibration_autoequivalence`); proof in 
 docstring. -/
 theorem exists_generator_hom_structureObj_shift_one_of_isGenusOneCurve
     (U : BigFppfOver B S hS) {K : Type u} [Field K]
-    (π : (BigFppfOver.toScheme B S hS).obj U ⟶ Spec (.of K)) (hπ : Elliptic.IsGenusOneCurve π) :
+    (π : (BigFppfOver.toScheme B S hS).obj U ⟶ Spec (.of K)) (hπ : IsGenusOneCurve π) :
     ∃ θ : structureObj (schemeSpace U) ⟶ (structureObj (schemeSpace U))⟦(1 : ℤ)⟧, θ ≠ 0 ∧
       ∀ g : structureObj (schemeSpace U) ⟶ (structureObj (schemeSpace U))⟦(1 : ℤ)⟧,
         ∃ t : structureObj (schemeSpace U) ⟶ structureObj (schemeSpace U), g = t ≫ θ := by
@@ -63,7 +65,7 @@ theorem exists_generator_hom_structureObj_shift_one_of_isGenusOneCurve
   let G := Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u} O
   let one : Space.Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2 :=
     SheafOfModules.unit _
-  let Ψ := Elliptic.structureExtOneAddEquiv (schemeSpace U)
+  let Ψ := structureExtOneAddEquiv (schemeSpace U)
   -- `H¹` has dimension `genus = 1` over `K`
   have hdim : Module.finrank K ((ModuleCat.restrictScalars (representedBaseRingHom U π)).obj
       ((G.rightDerived 1).obj one)) = 1 := by
@@ -80,8 +82,8 @@ theorem exists_generator_hom_structureObj_shift_one_of_isGenusOneCurve
   · obtain ⟨c, hc⟩ := hv (Ψ g)
     let c' : Stacks.Cohomology.SiteModules.GlobalSectionRing O := representedBaseRingHom U π c
     have hc' : c' • w = Ψ g := hc
-    refine ⟨(DerivedCategory.singleFunctor _ 0).map (Elliptic.smulHom _ c' one), Ψ.injective ?_⟩
-    exact (((Elliptic.structureExtOneAddEquiv_smulHom_comp (schemeSpace U) c' _).trans
+    refine ⟨(DerivedCategory.singleFunctor _ 0).map (smulHom _ c' one), Ψ.injective ?_⟩
+    exact (((structureExtOneAddEquiv_smulHom_comp (schemeSpace U) c' _).trans
       (congrArg (c' • ·) (Ψ.apply_symm_apply w))).trans hc').symm
 
-end RelativeFM.SpacesVerified
+end FourierMukai.Examples.Elliptic

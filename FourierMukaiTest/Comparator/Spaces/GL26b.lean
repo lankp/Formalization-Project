@@ -18,13 +18,13 @@ namespace GL26b
 section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
-open RelativeFM.Spaces.Statements RelativeFM.Spaces.Points RelativeFM.Spaces.Smooth
+open FourierMukai.AlgebraicSpace
 
 universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/-- **Lemma 5.1**, by `RelativeFM.Spaces.Smooth.isSmoothHom_of_forall_representative`. -/
+/-- **Lemma 5.1**, by `FourierMukai.AlgebraicSpace.isSmoothHom_of_forall_representative`. -/
 theorem lem_smooth_if_all_representatives {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hfp : IsLocallyOfFinitePresentationHom f) (hfl : IsFlatHom f)
     (h : ∀ x : Representative X, IsSmoothHom (pullback.snd f x.hom)) :
@@ -32,15 +32,15 @@ theorem lem_smooth_if_all_representatives {X Y : AlgebraicSpaces B S hS} (f : Y 
   isSmoothHom_of_forall_representative f hfp hfl h
 
 /-- **Lemma 5.2**, by
-`RelativeFM.Spaces.Smooth.isSmoothHom_pullback_snd_of_forall_exists_represents`. -/
+`FourierMukai.AlgebraicSpace.isSmoothHom_pullback_snd_of_forall_exists_represents`. -/
 theorem lem_smooth_if_some_representatives {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hfp : IsLocallyOfFinitePresentationHom f) (hfl : IsFlatHom f)
+    (hfp : IsLocallyOfFinitePresentationHom f) (_hfl : IsFlatHom f)
     (h : ∀ p : Pts X, ∃ x : Representative X, x.Represents p ∧
       IsSmoothHom (pullback.snd f x.hom))
     (x' : Representative X) : IsSmoothHom (pullback.snd f x'.hom) :=
   isSmoothHom_pullback_snd_of_forall_exists_represents f hfp h x'
 
-/-- **Lemma 5.3**, by `RelativeFM.Spaces.Smooth.isSmoothHom_tfae`. -/
+/-- **Lemma 5.3**, by `FourierMukai.AlgebraicSpace.isSmoothHom_tfae`. -/
 theorem lem_smooth_characterize {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hfp : IsLocallyOfFinitePresentationHom f) (hfl : IsFlatHom f) :
     List.TFAE [IsSmoothHom f,
@@ -50,20 +50,22 @@ theorem lem_smooth_characterize {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
   isSmoothHom_tfae f hfp hfl
 
 /-- **Lemma 5.4**, by
-`RelativeFM.Spaces.Smooth.isSmoothHom_iff_forall_isRegularSpace_pullback`. -/
+`FourierMukai.AlgebraicSpace.isSmoothHom_iff_forall_isRegularSpace_pullback`. -/
 theorem lem_regular_iff_for_all_field_extensions {k : Type u} [Field k]
     {hk : B.Contains (Spec (.of k))} {σ : Spec (.of k) ⟶ S} {X : AlgebraicSpaces B S hS}
-    (f : X ⟶ fieldSpace hS hk σ) (hfp : IsLocallyOfFinitePresentationHom f) :
+    (f : X ⟶ FourierMukai.AlgebraicSpace.fieldSpace hS hk σ)
+    (hfp : IsLocallyOfFinitePresentationHom f) :
     IsSmoothHom f ↔
       ∀ (k' : Type u) [Field k'] (hk' : B.Contains (Spec (.of k'))) (σ' : Spec (.of k') ⟶ S)
-        (t : fieldSpace hS hk' σ' ⟶ fieldSpace hS hk σ), IsRegularSpace (pullback f t) :=
+        (t : FourierMukai.AlgebraicSpace.fieldSpace hS hk' σ' ⟶
+          FourierMukai.AlgebraicSpace.fieldSpace hS hk σ), IsRegularSpace (pullback f t) :=
   isSmoothHom_iff_forall_isRegularSpace_pullback f hfp
 
-/-- **Remark 5.5**, by `RelativeFM.Spaces.Regular.isRegularAt_of_specializes`. -/
+/-- **Remark 5.5**, by `FourierMukai.AlgebraicSpace.isRegularAt_of_specializes`. -/
 theorem rmk_regular_locus_generalization {X : AlgebraicSpaces B S hS}
     (hX : IsDecentSpace B S hS X.1) {x x' : Pts X} (h : x ⤳ x')
     (hx' : IsRegularAt B S hS X.1 x') : IsRegularAt B S hS X.1 x :=
-  RelativeFM.Spaces.Regular.isRegularAt_of_specializes hX h hx'
+  FourierMukai.AlgebraicSpace.isRegularAt_of_specializes hX h hx'
 
 end
 

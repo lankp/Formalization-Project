@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.BaseChange.BoundedCoherent.Converse
 import FourierMukai.BaseChange.Properness.PerfectnessCoincide
@@ -21,12 +22,12 @@ projections.  For `E ∈ D^-_coh(Y₁ ×_S Y₂)` the following are equivalent:
 ## What is proved
 
 * `isRelativelyPerfect_iff_transformOver_preserves`: **Corollary 1.4**, from Propositions 5.6, 6.2
-  and 6.8; it uses Theorem 1.3 (`thm:stacky_all_coincide`, `Properness.isRelativelyPerfect_tfae`).
+  and 6.8; it uses Theorem 1.3 (`thm:stacky_all_coincide`, `BaseChange.isRelativelyPerfect_tfae`).
 * `transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect`: the implications (1) ⇒ (2), **without
   Theorem 1.3**.
 * `isRelativelyPerfect_snd_iff_transformOver_preserves_perf`: the `p₂` half ("`p₂`-perfect iff
   `Φ_E(Perf) ⊆ Perf`"), from Proposition 6.2, which is proved
-  (`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`); Theorem 1.3 is not used.
+  (`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`); Theorem 1.3 is not used.
 
 ## Proof
 
@@ -34,11 +35,11 @@ projections.  For `E ∈ D^-_coh(Y₁ ×_S Y₂)` the following are equivalent:
   `isRelativelyPerfect_iff_transformOver_preserves_dbCoh`, whose converse uses Theorem 1.3 and Lemma
   5.4).
 * `p₂`, (1) ⇒ (2): `E` is `p₂`-quasi-perfect (GL26 Lemma 5.7,
-  `Properness.isQuasiPerfect_of_isRelativelyPerfect`; the proved half of
+  `BaseChange.isQuasiPerfect_of_isRelativelyPerfect`; the proved half of
   Proposition 6.2), so `Φ_E(Perf) ⊆ Perf` (Proposition 5.6, (1) ⇒ (2)).
 * `p₂`, (2) ⇒ (1): `E` is `p₂`-quasi-perfect (Proposition 5.6, (2) ⇒ (1), with Lemma 5.4), hence
   `p₂`-perfect by Proposition 6.2, "⇐"
-  (`Properness.isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh`).
+  (`BaseChange.isRelativelyPerfect_of_isQuasiPerfect_of_dminusCoh`).
 
 The step "`Φ_E(D^b_coh) ⊆ D^b_coh` ⇒ `p₁`-perfect" (Proposition 6.8, "⇐") uses Theorem 1.3,
 (2) ⇒ (1), and Lemma 5.4.
@@ -47,25 +48,27 @@ The step "`Φ_E(D^b_coh) ⊆ D^b_coh` ⇒ `p₁`-perfect" (Proposition 6.8, "⇐
 `Y₁ ×_S Y₂`).  "`Φ_E(𝒫) ⊆ 𝒬`" is `∀ A, 𝒫 A → 𝒬 (Φ_E A)`, as in
 `isRelativelyPerfect_iff_transformOver_preserves_dbCoh`.
 
-## Hypotheses
+## Implementation notes
 
-The AxiomMath inputs of `isRelativelyPerfect_iff_transformOver_preserves_dbCoh`, of Lemma 5.7 and
-of `QuasiPerfectRest.isQuasiPerfect_snd_iff_perf_transformOver_obj`.
+The proof uses `isRelativelyPerfect_iff_transformOver_preserves_dbCoh`, Lemma 5.7 and
+`RelativelyQuasiPerfect.isQuasiPerfect_snd_iff_perf_transformOver_obj`.
 
 ## Non-vacuity
 
-`FourierMukai/BaseChange/BoundedCoherent/NonVacuity.lean`
-(`nonVacuity_fibreTransform_preserves_dbCoh_and_perf`: the zero kernel lies in `D^-_coh`).
+`FourierMukaiExamples/BaseChange/BoundedCoherent.lean`
+(`FourierMukai.Examples.nonVacuity_fibreTransform_preserves_dbCoh_and_perf`: the zero kernel lies in
+`D^-_coh`).
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Dbcoh
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.BoxGeneration
-open RelativeFM.Spaces.Perfectness RelativeFM.Spaces.Properness
+open FourierMukai.IntegralTransform FourierMukai.RelativelyPerfect
+
+open FourierMukai.AlgebraicSpace
 
 universe u
 
@@ -88,36 +91,36 @@ theorem transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect (hZ : B.Contai
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
     (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {E : D B S hS (pullback f₁ f₂)} (hE : DminusCoh _ E) :
-    (IsRelativelyPerfect (pullback.fst f₁ f₂) E →
+    (RelativelyPerfect.IsRelativelyPerfect (pullback.fst f₁ f₂) E →
         ∀ A : D B S hS Y₁, DbCoh Y₁ A → DbCoh Y₂ ((transformOver f₁ f₂ E).obj A)) ∧
-      (IsRelativelyPerfect (pullback.snd f₁ f₂) E →
+      (RelativelyPerfect.IsRelativelyPerfect (pullback.snd f₁ f₂) E →
         ∀ A : D B S hS Y₁, Perf Y₁ A → Perf Y₂ ((transformOver f₁ f₂ E).obj A)) := by
   have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
   have hP := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
-  have hEpc : IsPseudoCoherent _ E := isPseudoCoherent_of_dminusCoh hZ hP hE
+  have hEpc : AlgebraicSpace.IsPseudoCoherent _ E := isPseudoCoherent_of_dminusCoh hZ hP hE
   exact ⟨fun hrel => transformOver_preserves_dbCoh_of_isRelativelyPerfect
       hZ f₁ f₂ hS' hf₁ hf₂ (dqc_of_dminusCoh hE) hEpc hrel,
-    fun hrel => QuasiPerfectRest.perf_transformOver_obj_of_isQuasiPerfect_snd f₁ f₂
+    fun hrel => RelativelyQuasiPerfect.perf_transformOver_obj_of_isQuasiPerfect_snd f₁ f₂
       (isQuasiPerfect_of_isRelativelyPerfect
         hZ (pullback.snd f₁ f₂) hY₂ hP (isProperHom_snd hf₁) hEpc hrel)⟩
 
 /-- **Corollary 1.4, the `p₂` half** (`cor:preservation`): for a Noetherian algebraic space `S'`,
 proper `f_i : Y_i ⟶ S'` and `E ∈ D^-_coh(Y₁ ×_{S'} Y₂)`, `E` is `p₂`-perfect iff
 `Φ_E(Perf(Y₁)) ⊆ Perf(Y₂)`.  From Proposition 6.2
-(`Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) and Proposition 5.6: `p₂`-perfect
+(`BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh`) and Proposition 5.6: `p₂`-perfect
 ⇔ `p₂`-quasi-perfect ⇔ `Φ_E(Perf) ⊆ Perf`. -/
 theorem isRelativelyPerfect_snd_iff_transformOver_preserves_perf (hZ : B.Contains (⊤_ Scheme.{u}))
     {S' Y₁ Y₂ : AlgebraicSpaces B S hS}
     (f₁ : Y₁ ⟶ S') (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁)
     (hf₂ : IsProperHom f₂) {E : D B S hS (pullback f₁ f₂)} (hE : DminusCoh _ E) :
-    IsRelativelyPerfect (pullback.snd f₁ f₂) E ↔
+    RelativelyPerfect.IsRelativelyPerfect (pullback.snd f₁ f₂) E ↔
       ∀ A : D B S hS Y₁, Perf Y₁ A → Perf Y₂ ((transformOver f₁ f₂ E).obj A) := by
   have hY₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
   have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
   have hP := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
-  exact ((Spaces.Properness.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ
+  exact ((FourierMukai.BaseChange.isRelativelyPerfect_iff_isQuasiPerfect_and_dbCoh hZ
       (pullback.snd f₁ f₂) hY₂ hP (isProperHom_snd hf₁) E hE).1).trans
-    (QuasiPerfectRest.isQuasiPerfect_snd_iff_perf_transformOver_obj f₁ f₂ hZ
+    (RelativelyQuasiPerfect.isQuasiPerfect_snd_iff_perf_transformOver_obj f₁ f₂ hZ
       hS'.1 hS'.2.1 hY₁.1 hY₁.2.1 hY₂.1
       hY₂.2.1 E (dqc_of_dminusCoh hE))
 
@@ -139,26 +142,26 @@ theorem isRelativelyPerfect_iff_transformOver_preserves
     (hZ : B.Contains (⊤_ Scheme.{u})) {S' Y₁ Y₂ : AlgebraicSpaces B S hS} (f₁ : Y₁ ⟶ S')
     (f₂ : Y₂ ⟶ S') (hS' : IsNoetherianSpace hZ S') (hf₁ : IsProperHom f₁) (hf₂ : IsProperHom f₂)
     (E : D B S hS (pullback f₁ f₂)) (hE : DminusCoh _ E) :
-    (IsRelativelyPerfect (pullback.fst f₁ f₂) E ↔
+    (RelativelyPerfect.IsRelativelyPerfect (pullback.fst f₁ f₂) E ↔
         ∀ A : D B S hS Y₁, DbCoh Y₁ A → DbCoh Y₂ ((transformOver f₁ f₂ E).obj A)) ∧
-      (IsRelativelyPerfect (pullback.snd f₁ f₂) E ↔
+      (RelativelyPerfect.IsRelativelyPerfect (pullback.snd f₁ f₂) E ↔
         ∀ A : D B S hS Y₁, Perf Y₁ A → Perf Y₂ ((transformOver f₁ f₂ E).obj A)) := by
   have hY₁ := isNoetherianSpace_of_isProperHom hZ f₁ hS' hf₁
   have hY₂ := isNoetherianSpace_of_isProperHom hZ f₂ hS' hf₂
   have hP := isNoetherianSpace_of_isProperHom hZ (pullback.snd f₁ f₂) hY₂ (isProperHom_snd hf₁)
   have hEq : Dqc _ E := dqc_of_dminusCoh hE
-  have hEpc : IsPseudoCoherent _ E := isPseudoCoherent_of_dminusCoh hZ hP hE
+  have hEpc : AlgebraicSpace.IsPseudoCoherent _ E := isPseudoCoherent_of_dminusCoh hZ hP hE
   have hmp := transformOver_preserves_dbCoh_perf_of_isRelativelyPerfect
     hZ f₁ f₂ hS' hf₁
     hf₂ hE
   refine ⟨isRelativelyPerfect_iff_transformOver_preserves_dbCoh
     hZ f₁ f₂ hS' hf₁ hf₂ E hEq hEpc, hmp.2, fun h => ?_⟩
-  refine ((Spaces.Properness.isRelativelyPerfect_tfae hZ (pullback.snd f₁ f₂) hY₂ hP
+  refine ((FourierMukai.BaseChange.isRelativelyPerfect_tfae hZ (pullback.snd f₁ f₂) hY₂ hP
       (isProperHom_snd hf₁) E hEq hEpc).out 3 1).1 ?_
-  exact (QuasiPerfectRest.isQuasiPerfect_snd_iff_perf_transformOver_obj f₁ f₂ hZ
+  exact (RelativelyQuasiPerfect.isQuasiPerfect_snd_iff_perf_transformOver_obj f₁ f₂ hZ
     hS'.1 hS'.2.1 hY₁.1 hY₁.2.1 hY₂.1
     hY₂.2.1 E hEq).2 h
 
 end
 
-end RelativeFM.Spaces.Dbcoh
+end FourierMukai.BaseChange

@@ -142,6 +142,7 @@ jobs:
           python3 scripts/check_renames.py --self-test
           python3 scripts/source_table.py --self-test
           python3 scripts/tags.py --self-test
+          python3 scripts/to_modules.py --self-test
 
       - name: Tests
         if: steps.changes.outputs.build == 'true'

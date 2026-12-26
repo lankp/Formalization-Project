@@ -20,6 +20,8 @@ after forgetting either of the two actions of `R`, because $\operatorname{Ext}^2
 
 * `FourierMukai.CompleteIntersection.restrictScalars_map_conormalConnectingHom`: the morphism
   $\theta_{R/A}$ becomes zero.
+* `FourierMukai.CompleteIntersection.subsingleton_ext_two_cotangent`:
+  $\operatorname{Ext}^2_R(R, I / I^2) = 0$.
 * `FourierMukai.CompleteIntersection.exists_section_conormalTruncationTriangle`: the triangle
   splits.
 
@@ -69,6 +71,19 @@ lemma restrictScalars_map_eq_zero_of_isLE {n : ℤ} (hn : n < 0)
   have : Projective ((ModuleCat.restrictScalars.{u, u, u} i.toRingHom).obj (diagonalModule k R)) :=
     .of_iso (diagonalModuleRestrictIso i hi).symm inferInstance
   exact Functor.mapDerivedCategory_map_eq_zero_of_projective _ hn f
+
+omit [Module.Projective k P.Ring] [Module.Projective k R] in
+/-- **Remark 4.3** (`rmk:bar_notation`), the vanishing behind the splitting:
+$\operatorname{Ext}^2_R(R, I / I^2) = 0$, because the `R`-module `R` is projective.
+
+Source statement: "Since $\operatorname{Ext}^2_R(R,I/I^2)=0$, \eqref{eq:truncation_triangle} splits
+after forgetting either of the two $R$-actions."  The splitting is
+`exists_section_conormalTruncationTriangle`. -/
+@[paper Lan26l "rmk:bar_notation" "(vanishing of Ext)"]
+theorem subsingleton_ext_two_cotangent :
+    Subsingleton (Abelian.Ext (ModuleCat.of R R) (ModuleCat.of R P.Cotangent) 2) :=
+  ⟨fun x y ↦ (Abelian.Ext.eq_zero_of_projective x).trans
+    (Abelian.Ext.eq_zero_of_projective y).symm⟩
 
 include hi in
 /-- The morphism $\theta_{R/A} : R \to (I / I^2)[2]$ becomes zero after forgetting one of the two

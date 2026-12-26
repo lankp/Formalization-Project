@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 import Mathlib.CategoryTheory.Limits.Shapes.ZeroMorphisms
@@ -21,28 +22,27 @@ This file proves both halves of Lemma 2.3(1) of
 * conversely, if the component at the coproduct is an isomorphism, then so is every
   component at a cofactor.
 
-The paper states the lemma under the hypothesis that `C` has all `I`-indexed
-coproducts and that `F, G` preserve them; the formal statements below assume only
-the one coproduct involved, which is what the argument uses.  The cofactor half
-needs zero morphisms in the target (the paper's categories are preadditive), used
-to define the projection `∐ X ⟶ X i` by the universal property; no finiteness
+[GL26] states the lemma under the hypothesis that `C` has all `I`-indexed coproducts and that `F, G`
+preserve them; the formal statements below assume only the one coproduct involved, which is what the
+argument uses.  The cofactor half needs zero morphisms in the target (GL26's categories are
+preadditive), used to define the projection `∐ X ⟶ X i` by the universal property; no finiteness
 assumption on the index type is needed.
 
 ## Main results
 
-* `RelativeFM.sigmaComparison_naturality`
-* `RelativeFM.isIso_sigmaMap`
-* `RelativeFM.NatTrans.isClosedUnderIsomorphisms_isIso_app`
-* `RelativeFM.isIso_app_coproduct`
-* `RelativeFM.isIso_of_isIso_sigmaMap`
-* `RelativeFM.NatTrans.isIso_app_of_isIso_coproduct`
-* `RelativeFM.isClosedUnderColimitsOfShape_coreflective`: a coreflective full subcategory is closed
-  under the colimits of the ambient category.
+* `FourierMukai.CategoricalPreliminaries.sigmaComparison_naturality`
+* `FourierMukai.CategoricalPreliminaries.isIso_sigmaMap`
+* `FourierMukai.CategoricalPreliminaries.NatTrans.isClosedUnderIsomorphisms_isIso_app`
+* `FourierMukai.CategoricalPreliminaries.isIso_app_coproduct`
+* `FourierMukai.CategoricalPreliminaries.isIso_of_isIso_sigmaMap`
+* `FourierMukai.CategoricalPreliminaries.NatTrans.isIso_app_of_isIso_coproduct`
+* `FourierMukai.CategoricalPreliminaries.isClosedUnderColimitsOfShape_coreflective`: a coreflective
+  full subcategory is closed under the colimits of the ambient category.
 -/
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -164,9 +164,8 @@ part.  Let `η : F ⟶ G` be a natural transformation and suppose that `F` and `
 coproduct `∐ A`.  If the component of `η` at the coproduct is an isomorphism, then every component
 at a cofactor is an isomorphism.
 
-The target category is assumed to have zero morphisms, as in the preadditive
-setting of the paper; these are used to project a coproduct onto one cofactor.
-No finiteness assumption on `I` is needed.
+The target category is assumed to have zero morphisms, as in the preadditive setting of [GL26];
+these are used to project a coproduct onto one cofactor.  No finiteness assumption on `I` is needed.
 
 Source statement: Let $\eta\colon F\Rightarrow G$ be a natural transformation of functors
 $\mathcal{A}\overset{F}{\underset{G}{\rightrightarrows}}\mathcal{B}$ of categories, where
@@ -237,9 +236,9 @@ lemma isIso_app_coprod (η : Trinatural F G) {I : Type w} (A : I → C)
 
 end Trinatural
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -261,4 +260,4 @@ theorem isClosedUnderColimitsOfShape_coreflective
       (isColimitOfPreserves P.ι (colimit.isColimit D)) p.isColimit)
       (colimit D).property
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

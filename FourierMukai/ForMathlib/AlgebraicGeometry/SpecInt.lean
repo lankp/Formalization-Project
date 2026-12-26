@@ -5,6 +5,8 @@ Authors: Pat Lank
 -/
 import Mathlib.AlgebraicGeometry.AffineSpace
 import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion
+import Mathlib.AlgebraicGeometry.Noetherian
+import Mathlib.RingTheory.KrullDimension.PID
 
 /-!
 # The terminal scheme `Spec ℤ` and the spectra of its quotients
@@ -19,10 +21,15 @@ the spectrum of `ℤ ⧸ m` is given by a surjective ring map whose kernel is ge
 
 ## Main results
 
+* `AlgebraicGeometry.isIntegral_terminal`, `AlgebraicGeometry.isNoetherian_terminal`,
+  `AlgebraicGeometry.topologicalKrullDim_terminal`: the terminal scheme is integral, Noetherian
+  and of dimension one.
 * `AlgebraicGeometry.isClosedImmersion_terminal_from_spec_zmod`: `Spec (ℤ ⧸ m) ⟶ Spec ℤ` is a
   closed immersion.
 * `RingHom.ker_eq_span_natCast_of_zmodEquiv`: the kernel of `ℤ ⟶ ℤ ⧸ m`, for rings isomorphic to
   its source and target.
+* `RingEquiv.apply_two_pow_ne`: in a ring isomorphic to `ℤ` the element `2` satisfies no equation
+  `2 ^ j = 2 ^ (j + 1) * b`.
 -/
 
 universe u
@@ -48,6 +55,15 @@ theorem ker_eq_span_natCast_of_zmodEquiv : RingHom.ker f = Ideal.span {(m : R)} 
     Ideal.mem_span_singleton, ← map_natCast e m, map_dvd_iff]
 
 end RingHom
+
+/-- In a ring isomorphic to `ℤ`, the element `2` satisfies no equation `2 ^ j = 2 ^ (j + 1) * b`. -/
+theorem RingEquiv.apply_two_pow_ne {R : Type*} [CommRing R] (e : ℤ ≃+* R) (j : ℕ) (b : R) :
+    e 2 ^ j ≠ e 2 ^ (j + 1) * b := by
+  obtain ⟨c, rfl⟩ := e.surjective b
+  rw [← map_pow, ← map_pow, ← map_mul, e.injective.ne_iff, pow_succ, mul_assoc]
+  intro h
+  have := mul_left_cancel₀ (pow_ne_zero j two_ne_zero) ((mul_one _).trans h)
+  lia
 
 namespace AlgebraicGeometry
 
@@ -77,5 +93,26 @@ instance isClosedImmersion_terminal_from_spec_zmod (m : ℕ) :
   rw [show terminal.from _ = Spec.map φ ≫ Scheme.specULiftIntIsoTerminal.hom from
     terminal.hom_ext _ _]
   infer_instance
+
+/-- The terminal scheme `Spec ℤ` is integral. -/
+instance isIntegral_terminal : IsIntegral (⊤_ Scheme.{u}) :=
+  have : IsDomain (ULift.{u} ℤ) := ULift.ringEquiv.toMulEquiv.isDomain
+  have : Nonempty (⊤_ Scheme.{u}) :=
+    (Scheme.homeoOfIso Scheme.specULiftIntIsoTerminal).toEquiv.nonempty_congr.1 inferInstance
+  isIntegral_of_isOpenImmersion Scheme.specULiftIntIsoTerminal.inv
+
+/-- The terminal scheme `Spec ℤ` is Noetherian. -/
+instance isNoetherian_terminal : IsNoetherian (⊤_ Scheme.{u}) :=
+  have : IsNoetherianRing (ULift.{u} ℤ) := isNoetherianRing_of_ringEquiv ℤ ULift.ringEquiv.symm
+  have := isLocallyNoetherian_of_isOpenImmersion Scheme.specULiftIntIsoTerminal.inv
+  have := (Scheme.homeoOfIso Scheme.specULiftIntIsoTerminal).compactSpace
+  { }
+
+/-- `Spec ℤ` has dimension one. -/
+theorem topologicalKrullDim_terminal : topologicalKrullDim (⊤_ Scheme.{u}) = 1 := by
+  rw [← (Scheme.homeoOfIso Scheme.specULiftIntIsoTerminal).isHomeomorph.topologicalKrullDim_eq]
+  exact (PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim (ULift.{u} ℤ)).trans
+    ((ringKrullDim_eq_of_ringEquiv ULift.ringEquiv).trans
+      (IsPrincipalIdealRing.ringKrullDim_eq_one ℤ Int.not_isField))
 
 end AlgebraicGeometry

@@ -66,9 +66,9 @@ variable (C) in
 /-- **Definition 6.6** (`def:orthogonal_decomposition`), second part: indecomposable triangulated
 categories.
 
-Source statement: "We say that $\mathcal{T}$ is indecomposable if it has a nonzero object and for
-every orthogonal decomposition $\mathcal{T} = \oplus_{i \in I} \mathcal{A}_i$, there exists only
-one $\mathcal{A}_i$ with a nonzero object."
+Source statement: "Let $\mathcal{T}$ be a triangulated category. [...] We say that $\mathcal{T}$ is
+indecomposable if it has a nonzero object and for every orthogonal decomposition $\mathcal{T} =
+\oplus_{i \in I} \mathcal{A}_i$, there exists only one $\mathcal{A}_i$ with a nonzero object."
 
 The index sets are finite types in the lowest universe; the statement for every finite index set is
 `CategoryTheory.Pretriangulated.IsIndecomposable.existsUnique`. -/

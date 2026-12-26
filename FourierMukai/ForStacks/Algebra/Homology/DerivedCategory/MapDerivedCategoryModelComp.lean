@@ -138,6 +138,42 @@ theorem mapDerivedCategory_map_classHom {P J : CochainComplex C₁ ℤ} {K L : D
   refine whisker_eq _ ?_
   simpa only [Category.assoc] using eq_whisker hc' _
 
+omit [HasDerivedCategory C₃] [H.Additive] [PreservesFiniteLimits H] [PreservesFiniteColimits H] in
+/-- Let $P$ and $J$ represent $K$ and $L$, and let $f : P \to J[n]$ and $f' : F(P) \to F(J)[n]$ be
+morphisms of complexes with $f'^i = F(f^i)$.  Then the image under $F$ of the morphism $K \to L[n]$
+which $f$ defines is the morphism $F(K) \to F(L)[n]$ which $f'$ defines. -/
+theorem mapDerivedCategory_map_classHom_comp_commShiftIso {P J : CochainComplex C₁ ℤ}
+    {K L : DerivedCategory C₁} (eP : DerivedCategory.Q.obj P ≅ K)
+    (eJ : DerivedCategory.Q.obj J ≅ L) (n : ℤ) (f : P ⟶ J⟦n⟧)
+    (f' : (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P ⟶
+      ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj J)⟦n⟧)
+    (hf : ∀ i : ℤ, F.map (f.f i) = f'.f i) :
+    F.mapDerivedCategory.map (eP.inv ≫ (DerivedCategory.Q.map f ≫
+        (DerivedCategory.Q.commShiftIso n).hom.app _) ≫ eJ.hom⟦n⟧') ≫
+        (F.mapDerivedCategory.commShiftIso n).hom.app _ =
+      (F.mapDerivedCategoryModelIso eP).inv ≫
+        (DerivedCategory.Q.map f' ≫ (DerivedCategory.Q.commShiftIso n).hom.app _) ≫
+          (F.mapDerivedCategoryModelIso eJ).hom⟦n⟧' := by
+  have hc : (F.mapHomologicalComplex (ComplexShape.up ℤ)).map f ≫
+      ((F.mapHomologicalComplex (ComplexShape.up ℤ)).commShiftIso n).hom.app _ = f' := by
+    ext i
+    exact (Category.comp_id _).trans (hf i)
+  have hG := NatTrans.shift_app_comm F.mapDerivedCategoryFactors.hom n J
+  have hn := (F.mapDerivedCategory.commShiftIso n).hom.naturality eJ.hom
+  have hf' := F.mapDerivedCategoryFactors.hom.naturality f
+  have hP : (F.mapDerivedCategoryModelIso eP).inv =
+      F.mapDerivedCategory.map eP.inv ≫ F.mapDerivedCategoryFactors.hom.app P := rfl
+  have hJ : (F.mapDerivedCategoryModelIso eJ).hom =
+      F.mapDerivedCategoryFactors.inv.app J ≫ F.mapDerivedCategory.map eJ.hom := rfl
+  have hi : (F.mapDerivedCategoryFactors.hom.app J)⟦n⟧' ≫
+      (F.mapDerivedCategoryFactors.inv.app J)⟦n⟧' = 𝟙 _ := by
+    rw [← Functor.map_comp, Iso.hom_inv_id_app]
+    exact CategoryTheory.Functor.map_id _ _
+  rw [hP, hJ, ← hc]
+  simp only [Functor.commShiftIso_comp_hom_app, Functor.comp_map, Functor.map_comp,
+    Category.assoc] at hG hn hf' ⊢
+  rw [hn, ← reassoc_of% hf', ← reassoc_of% hG, reassoc_of% hi]
+
 section Square
 
 variable {A B C D : Type*} [Category A] [Abelian A] [Category B] [Abelian B] [Category C]

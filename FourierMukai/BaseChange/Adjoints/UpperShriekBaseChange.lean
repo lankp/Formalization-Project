@@ -1,9 +1,10 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Duality.FlatPerfectBaseChange
-import FourierMukai.Duality.NonVacuityDischarge
+import FourierMukai.Duality.ShriekCoherent
 import StacksFrontier.AlgebraicGeometry.Spaces.DualityRightAdjointBaseChangeAffineIso
 import StacksFrontier.AlgebraicGeometry.Spaces.FinitePresentationBaseChange
 
@@ -31,49 +32,35 @@ with `f` proper, flat and of finite presentation, the base change morphism of St
   base change map of Stacks 0E5D.
 * `rightAdjointBaseChange_map_eq_mateEquiv_inv`: the base change map of Stacks 0E5D is the mate
   of the inverse of `θ` (the description of GL26 Lemma-Definition 7.15).
-* `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_nonVacuity`: non-vacuity
-  of Lemma 9.1 (the square of identities of `h_S` over an affine, locally Noetherian base).
 
 ## Implementation notes
 
-### Rendering
-
 The map is AxiomMath's `quasicoherentDerivedRightAdjointBaseChangeMap` (Stacks 0E5D), for the Tor
-independence of `X'` and `Y` over `X` given by the flatness of `f`; `g` is arbitrary.  This is the
-map GL26 states: GL26 defines the base change morphisms of upper shriek functors as those of
-Stacks 0E5D, through `f^× ≅ f^!` for proper `f` (Lemma 2.22).  It is equal to
-`Spaces.BaseChangeAdjoints.upperTimesBeta` (the mate of `θ⁻¹`, GL26 Lemma-Definition 7.15, used
-by `Spaces.BaseChangeAdjoints.isIso_upperTimesBeta_app_of_etaleChartBaseChange` and inside Lemma
-9.2):
-`upperTimesBeta_eq_quasicoherentDerivedRightAdjointBaseChangeMap` in
-`BaseChangeAdjoints/BetaBaseChangeMap.lean`, from the generic
-`rightAdjointBaseChange_map_eq_mateEquiv_inv` below (the 0E5D map is the mate of `θ⁻¹`).  There,
-`isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper` discharges the premises of
-`isIso_upperTimesBeta_app_of_etaleChartBaseChange`
-(`isIso_upperTimesBeta_app_of_isProper`).
+independence of `X'` and `Y` over `X` given by the flatness of `f`; `g` is arbitrary.  For proper
+`f` one has `f^! ≅ f^×` (GL26 Lemma 2.22), and GL26 defines the base change morphisms of upper
+shriek functors as those of Stacks 0E5D through this isomorphism.  The map is the mate of `θ⁻¹`
+(GL26 Lemma-Definition 7.15), by `rightAdjointBaseChange_map_eq_mateEquiv_inv`; the lemma for
+that description is `isIso_upperTimesBeta_app_of_isProper`, in
+`FourierMukai/BaseChange/Adjoints/BetaBaseChangeMap.lean`.
 
-### Proof
+The proof is GL26's.  For an étale presentation `s : U ⟶ X` by an affine scheme, the cube over
+`(f, g)` with `V = X' ×_X U` decomposes the outer rectangle in two ways, and
 
-**Proof** (GL26's, with the two étale charts composed): choose an affine étale surjective chart
-`s : U ⟶ X` and an affine étale surjective chart `r : W ⟶ X' ×_X U`, and put
-`t = r ≫ pr₁ : W ⟶ X'`, `c = r ≫ pr₂ : W ⟶ U`, so that `t ≫ g = c ≫ s`.  The rectangle
-`Y'_W ⟶ Y` over `W ⟶ X` is the pasting of the squares of `g` and `t`, and also of the squares
-of `s` and `c` (Stacks 0E5F, AxiomMath's
-`quasicoherentDerivedRightAdjointBaseChangeMap_horizontal`):
-
-* the maps for `s` and `t` (flat) are invertible by GL26 Lemma 2.23, second part, case (1)
-  (`Duality.isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect`: the base changes of `f` are
-  proper and perfect, being proper, flat and of finite presentation);
-* the map for `c`, a morphism of affine schemes, is invertible by Stacks 0E5I (1) (AxiomMath's
+* `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_paste_horiz` and
+  `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_paste_horiz` are the two uses of
+  the pasting of base change maps (GL26 Lemma 7.21 (2), which is Stacks 0E5F, AxiomMath's
+  `quasicoherentDerivedRightAdjointBaseChangeMap_horizontal`), the second with the descent along
+  a flat surjective morphism (GL26 Lemma 2.15);
+* `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isFlat` is GL26 Lemma
+  2.23, for the squares over `s` and `V ⟶ X'`;
+* `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isAffineSpace` is the
+  square over `V ⟶ U`, by an étale presentation of `V` and Stacks 0E5I (AxiomMath's
   `isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isFlat`).
-
-Hence `L(t')^*` of the map for `g` is invertible, and so is the map for `g`, `t'` being flat and
-surjective (GL26 Lemma 2.14).  No boundedness is assumed of `E`.
 
 ## References
 
 * GL26, §9, Lemma 9.1 (`lem:base_change_relative_formula`); Lemma-Definition 7.15
-  (`def:upper_star_upper_cross_bc`); Lemmas 2.14, 2.22, 2.23.
+  (`def:upper_star_upper_cross_bc`); Lemmas 2.15, 2.22, 2.23, 7.21.
 * Stacks Project, tags 0E5D, 0E5F, 0E5I.
 
 ## Tags
@@ -85,10 +72,9 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.SpacesVerified.BaseChangeAdjoints
+namespace FourierMukai.BaseChange
 
-open RelativeFM.Spaces RelativeFM.Spaces.Duality RelativeFM.Spaces.Kernels
-  RelativeFM.Spaces.Statements RelativeFM.SpacesVerified RelativeFM.SpacesVerified.Duality
+open FourierMukai.AlgebraicSpace FourierMukai.Duality FourierMukai.IntegralTransform
 
 universe u
 
@@ -142,12 +128,150 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_congr
   subst hu hg
   exact h₁
 
-/-- **GL26 Lemma 9.1** (`lem:base_change_relative_formula`, upper shriek base change), for the base
+/-- **Pasting of invertible base change maps** (GL26 Lemma 7.21 (2),
+`lem:upper_star_upper_cross_pastes_horizontally`; Stacks 0E5F): for two horizontally composed
+fibered squares, if the base change maps `β_{f,g}(E)` and `β_{f',t}(Lg^* E)` of Stacks 0E5D are
+invertible, so is that of the outer rectangle, `β_{f,t ≫ g}(E)`. -/
+theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_paste_horiz
+    {X Y X' Y' X'' Y'' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'}
+    {g' : Y' ⟶ Y} {t : X'' ⟶ X'} {f'' : Y'' ⟶ X''} {t' : Y'' ⟶ Y'}
+    (sq : IsPullback g' f' f g) (sq' : IsPullback t' f'' f' t)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hY'qc : IsQuasiCompactSpace B S hS Y'.1)
+    (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.1) (hX'qc : IsQuasiCompactSpace B S hS X'.1)
+    (hX'qs : IsAbsolutelyQuasiSeparated B S hS hZ X'.1)
+    (hX''qc : IsQuasiCompactSpace B S hS X''.1)
+    (hX''qs : IsAbsolutelyQuasiSeparated B S hS hZ X''.1)
+    (hT : TorIndependent Y.2 X'.2 X.2 f.hom g.hom)
+    (hT' : TorIndependent Y'.2 X''.2 X'.2 f'.hom t.hom)
+    (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    (h : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq hYqc hYqs hXqs hX'qc hX'qs
+      hT).app E))
+    (h' : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq' hY'qc hY'qs hX'qs hX''qc
+      hX''qs hT').app ((quasicoherentDerivedModulePullback g).obj E))) :
+    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ (sq'.paste_horiz sq) hYqc hYqs hXqs
+      hX''qc hX''qs (torIndependent_rectangle_horizontal sq hT hT')).app E) := by
+  rw [quasicoherentDerivedRightAdjointBaseChangeMap_horizontal hZ sq sq' hYqc hYqs hXqs hY'qc
+    hY'qs hX'qc hX'qs hX''qc hX''qs hT hT' E]
+  exact IsIso.comp_isIso'
+    (inferInstanceAs (IsIso ((quasicoherentDerivedModulePullbackCompIso t' g').app _).inv))
+    (IsIso.comp_isIso' (Functor.map_isIso _ _) (IsIso.comp_isIso' h'
+      (Functor.map_isIso _ ((quasicoherentDerivedModulePullbackCompIso t g).app E).hom)))
+
+/-- **Descent of invertibility of the base change map**: for two horizontally composed fibered
+squares with `t' : Y'' ⟶ Y'` flat and surjective, if the base change maps of Stacks 0E5D of the
+outer rectangle, `β_{f,t ≫ g}(E)`, and of the left square, `β_{f',t}(Lg^* E)`, are invertible, so
+is `β_{f,g}(E)`.  By GL26 Lemma 7.21 (2) (`lem:upper_star_upper_cross_pastes_horizontally`;
+Stacks 0E5F) `L(t')^* β_{f,g}(E)` is invertible, and `L(t')^*` detects the vanishing of the cone
+(GL26 Lemma 2.15, `lem:zero_object_via_covers`, (4) ⇒ (1), in the form
+`AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective`). -/
+theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_paste_horiz
+    {X Y X' Y' X'' Y'' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'}
+    {g' : Y' ⟶ Y} {t : X'' ⟶ X'} {f'' : Y'' ⟶ X''} {t' : Y'' ⟶ Y'}
+    (sq : IsPullback g' f' f g) (sq' : IsPullback t' f'' f' t)
+    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (hY'qc : IsQuasiCompactSpace B S hS Y'.1)
+    (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.1) (hX'qc : IsQuasiCompactSpace B S hS X'.1)
+    (hX'qs : IsAbsolutelyQuasiSeparated B S hS hZ X'.1)
+    (hX''qc : IsQuasiCompactSpace B S hS X''.1)
+    (hX''qs : IsAbsolutelyQuasiSeparated B S hS hZ X''.1)
+    (hT : TorIndependent Y.2 X'.2 X.2 f.hom g.hom)
+    (hT' : TorIndependent Y'.2 X''.2 X'.2 f'.hom t.hom)
+    (ht'f : IsFlat B S hS t'.hom) (ht's : IsSurjective B S hS t'.hom)
+    (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
+    (h : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ (sq'.paste_horiz sq) hYqc hYqs
+      hXqs hX''qc hX''qs (torIndependent_rectangle_horizontal sq hT hT')).app E))
+    (h' : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq' hY'qc hY'qs hX'qs hX''qc
+      hX''qs hT').app ((quasicoherentDerivedModulePullback g).obj E))) :
+    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq hYqc hYqs hXqs hX'qc hX'qs
+      hT).app E) := by
+  rw [quasicoherentDerivedRightAdjointBaseChangeMap_horizontal hZ sq sq' hYqc hYqs hXqs hY'qc
+    hY'qs hX'qc hX'qs hX''qc hX''qs hT hT' E] at h
+  have h1 := @IsIso.of_isIso_comp_left _ _ _ _ _ _ _
+    (inferInstanceAs (IsIso ((quasicoherentDerivedModulePullbackCompIso t' g').app _).inv)) h
+  have h2 := @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ (IsIso.comp_isIso' h'
+    (Functor.map_isIso _ ((quasicoherentDerivedModulePullbackCompIso t g).app E).hom)) h1
+  let φ := (quasicoherentDerivedRightAdjointBaseChangeMap hZ sq hYqc hYqs hXqs hX'qc hX'qs
+    hT).app E
+  have hφ : IsIso ((pull t').map φ.hom) :=
+    Iso.isIso_hom ((ObjectProperty.ι _).mapIso (@asIso _ _ _ _ _ h2))
+  have : IsIso ((ObjectProperty.ι _).map φ) :=
+    FourierMukai.AlgebraicSpace.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective t' ht'f ht's
+      φ.hom
+      (by exact ((quasicoherentDerivedRightAdjoint hZ f hYqc hYqs hXqs ⋙
+        quasicoherentDerivedModulePullback g').obj E).property)
+      (by exact ((quasicoherentDerivedModulePullback g ⋙ quasicoherentDerivedRightAdjoint hZ f'
+        hY'qc hY'qs hX'qs).obj E).property) hφ
+  exact isIso_of_reflects_iso φ (ObjectProperty.ι _)
+
+/-- **Upper shriek base change along a flat morphism** (GL26 Lemma 2.23, `lem:neeman188`, for `f`
+proper, flat and of finite presentation): in a fibered square of Noetherian algebraic spaces with
+`g` flat, `β_{f,g}(E)` is invertible for every `E ∈ D_qc(X)`. -/
+theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isFlat
+    {X Y X' Y' : AlgebraicSpaces B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'}
+    {g' : Y' ⟶ Y} (sq : IsPullback g' f' f g) (hXN : IsNoetherian B S hS hZ X.1)
+    (hX'N : IsNoetherian B S hS hZ X'.1) (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
+    (hfp : IsFinitePresentation B S hS f.hom) (hg : IsFlat B S hS g.hom)
+    (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq
+      (isNoetherian_of_isProper' hZ f hXN hf).1 (isNoetherian_of_isProper' hZ f hXN hf).2.1
+      hXN.2.1 hX'N.1 hX'N.2.1 (torIndependent_of_isFlat_left f g hfl)).app E) :=
+  have hYN := isNoetherian_of_isProper' hZ f hXN hf
+  isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect hZ sq
+    ⟨hYN.1, hYN.2.1, hXN.2.1, hfp.2.1, hfp.2.2⟩ hf hYN hXN hX'N hg
+    (isPerfect_of_isFlat_of_isLocallyOfFinitePresentation f' (isFlatHom_of_isPullback sq hfl)
+      ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hfp).1) E
+
+/-- **Upper shriek base change over an affine base**: in a fibered square of Noetherian algebraic
+spaces with `b : Y ⟶ X` proper, flat and of finite presentation and `X` an affine scheme,
+`β_{b,a}(E)` is invertible for every `a : X' ⟶ X` and every `E ∈ D_qc(X)`.  For an étale
+presentation `r : W ⟶ X'` by an affine scheme, `β_{b,r ≫ a}(E)` is invertible by Stacks 0E5I and
+`β_{b',r}(La^* E)` by GL26 Lemma 2.23 (`lem:neeman188`), and invertibility descends along the base
+change of `r`. -/
+theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isAffineSpace
+    {X Y X' Y' : AlgebraicSpaces B S hS} {b : Y ⟶ X} {a : X' ⟶ X} {b' : Y' ⟶ X'}
+    {a' : Y' ⟶ Y} (sq : IsPullback a' b' b a) (hXN : IsNoetherian B S hS hZ X.1)
+    (hXaff : IsAffineSpace B S hS X.1) (hX'N : IsNoetherian B S hS hZ X'.1)
+    (hb : IsProper B S hS b.hom) (hbfl : IsFlat B S hS b.hom)
+    (hbfp : IsFinitePresentation B S hS b.hom)
+    (E : Space.QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+    IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq
+      (isNoetherian_of_isProper' hZ b hXN hb).1 (isNoetherian_of_isProper' hZ b hXN hb).2.1
+      hXN.2.1 hX'N.1 hX'N.2.1 (torIndependent_of_isFlat_left b a hbfl)).app E) := by
+  have hYN := isNoetherian_of_isProper' hZ b hXN hb
+  have hb'p : IsProper B S hS b'.hom :=
+    (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hb
+  have hb'fl : IsFlat B S hS b'.hom := isFlatHom_of_isPullback sq hbfl
+  have hb'fp : IsFinitePresentation B S hS b'.hom :=
+    (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hbfp
+  have hY'N := isNoetherian_of_isProper' hZ b' hX'N hb'p
+  obtain ⟨W, hrsurj, hWaff, -, hWN, -⟩ := exists_noetherian_chart hZ X' hX'N
+  let r := chartToSpace B S hS X' W
+  have hrfl : IsFlat B S hS r.hom :=
+    isFlat_of_isEtale B S hS (isEtale_chartToSpace B S hS X' W)
+  have sqW := IsPullback.of_hasPullback b' r
+  exact isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_paste_horiz hZ sq sqW hYN.1
+    hYN.2.1 hXN.2.1 hY'N.1 hY'N.2.1 hX'N.1 hX'N.2.1 hWN.1 hWN.2.1 _
+    (torIndependent_of_isFlat_left b' r hb'fl) (isFlatHom_of_isPullback sqW.flip hrfl)
+    (isSurjective_of_isPullback B S hS sqW.flip hrsurj) E
+    (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isFlat hZ (sqW.paste_horiz sq) hb
+      hbfl hbfp hXaff (isAffineSpace_yoneda B S hS _ hWaff) E)
+    (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isFlat hZ sqW hX'N hWN
+      hb'p hb'fl hb'fp hrfl _)
+
+/-- **Lemma 9.1** (`lem:base_change_relative_formula`, upper shriek base change), for the base
 change map of Stacks 0E5D: in a fibered square of Noetherian algebraic spaces with `f : Y ⟶ X`
 proper, flat and of finite presentation, `L(g')^* f^× E ⟶ (f')^× Lg^* E` is an isomorphism for
-every `E ∈ D_qc(X)`.  Proof: module docstring.
+every `E ∈ D_qc(X)`.
 
-Rendering: module docstring (the map of Stacks 0E5D, for `f^×`). -/
+Source statement: Consider a fibered square of Noetherian algebraic spaces where $f$ is proper,
+finitely presented, and flat. Then the base change morphism
+\cite[\href{https://stacks.math.columbia.edu/tag/0E5D}{Tag 0E5D}]{StacksProject}
+$\beta_{f,g}(E)\colon \mathbf{L}(g^\prime)^\ast f^!E \to (f^\prime)^!\mathbf{L}g^\ast E$ is an
+isomorphism for every $E\in D_{\operatorname{qc}}(S)$.
+
+For proper `f` the functor `f^!` is `f^×` (Lemma 2.22, `lem:neeman187`), and the base change map
+of upper shriek functors is that of Stacks 0E5D for `f^×`. -/
 @[paper GL26 "lem:base_change_relative_formula"]
 theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper {X Y X' Y' :
     AlgebraicSpaces B S hS} {f : Y ⟶ X} {g : X' ⟶ X} {f' : Y' ⟶ X'}
@@ -159,164 +283,73 @@ theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper {X Y
       (isNoetherian_of_isProper' hZ f hXN hf).1 (isNoetherian_of_isProper' hZ f hXN hf).2.1
       hXN.2.1 hX'N.1 hX'N.2.1 (torIndependent_of_isFlat_left f g hfl)).app E) := by
   have hYN := isNoetherian_of_isProper' hZ f hXN hf
-  have hfq : IsQcqsHom hZ f := ⟨hYN.1, hYN.2.1, hXN.2.1, hfp.2.1, hfp.2.2⟩
-  -- an affine étale surjective chart `s : U ⟶ X`
-  obtain ⟨Us, hssurj, hsaff, -, hUN, -⟩ := exists_noetherian_chart hZ X hXN
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj Us.1.left) := hsaff
-  let s := chartToSpace B S hS X Us
-  have hsét : IsEtale B S hS s.hom := isEtale_chartToSpace B S hS X Us
-  have hsf : IsFlat B S hS s.hom := isFlat_of_isEtale B S hS hsét
-  -- `V = X' ×_X U` is Noetherian; an affine étale surjective chart `r : W ⟶ V`
+  -- an affine étale presentation `s : U ⟶ X`, and `V = X' ×_X U` with `s₂ : V ⟶ X'`, `a : V ⟶ U`
+  obtain ⟨U, hssurj, hsaff, -, hUN, -⟩ := exists_noetherian_chart hZ X hXN
+  let s := chartToSpace B S hS X U
+  have hsét : IsEtale B S hS s.hom := isEtale_chartToSpace B S hS X U
   have sqV := IsPullback.of_hasPullback g s
+  let s₂ := pullback.fst g s
+  let a := pullback.snd g s
+  have hs₂ét : IsEtale B S hS s₂.hom :=
+    isEtale_of_isPullback_of_isAlgebraicSpace B S hS (AlgebraicSpaces.isPullback_hom B S hS sqV)
+      (pullback g s).2 X'.2 (chartSpace B S hS X U).2 X.2 hsét
   have hgq : IsQcqsHom hZ g := ⟨hX'N.1, hX'N.2.1, hXN.2.1,
     isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXN.2.1 hX'N.1 g.hom,
     isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X'.2 hX'N.2.1 g.hom⟩
-  have hsnd : IsQcqsHom hZ (pullback.snd g s) := isQcqsHom_of_isPullback sqV hgq hUN.1 hUN.2.1
-  have hfstét : IsEtale B S hS (pullback.fst g s).hom :=
-    isEtale_of_isPullback_of_isAlgebraicSpace B S hS (AlgebraicSpaces.isPullback_hom B S hS sqV)
-      (pullback g s).2 X'.2 (chartSpace B S hS X Us).2 X.2 hsét
+  have haq : IsQcqsHom hZ a := isQcqsHom_of_isPullback sqV hgq hUN.1 hUN.2.1
   have hVN : IsNoetherian B S hS hZ (pullback g s).1 :=
-    ⟨hsnd.srcQc, hsnd.srcQs, isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (pullback g s).2
-      X'.2 (pullback.fst g s).hom (isLocallyOfFiniteType_of_isEtale' B S hS _ hfstét) hX'N.2.2⟩
-  obtain ⟨Ur, hrsurj, hraff, -, hWN, -⟩ := exists_noetherian_chart hZ (pullback g s) hVN
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj Ur.1.left) := hraff
-  let r := chartToSpace B S hS (pullback g s) Ur
-  have hrét : IsEtale B S hS r.hom := isEtale_chartToSpace B S hS (pullback g s) Ur
-  let t := r ≫ pullback.fst g s
-  let c := r ≫ pullback.snd g s
-  have htét : IsEtale B S hS t.hom := isEtale_comp B S hS hrét hfstét
-  have htf : IsFlat B S hS t.hom := isFlat_of_isEtale B S hS htét
-  have htsurj : IsSurjective B S hS t.hom :=
-    isSurjective_comp B S hS hrsurj (isSurjective_of_isPullback B S hS sqV.flip hssurj)
-  have hbot : t ≫ g = c ≫ s := by
-    simp only [t, c, Category.assoc, pullback.condition]
-  -- the base changes of `f` to `U` and of `f'` to `W`
+    ⟨haq.srcQc, haq.srcQs, isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (pullback g s).2
+      X'.2 s₂.hom (isLocallyOfFiniteType_of_isEtale' B S hS _ hs₂ét) hX'N.2.2⟩
+  -- the cube: `b : U' ⟶ U`, `b' : V' ⟶ V` and `a' : V' ⟶ U'`
   have sqU := IsPullback.of_hasPullback f s
   let b := pullback.snd f s
-  have sqT := IsPullback.of_hasPullback f' t
-  let t' := pullback.fst f' t
-  let fW := pullback.snd f' t
-  have w : (t' ≫ g') ≫ f = (fW ≫ c) ≫ s := by
-    rw [Category.assoc, sq.w, ← Category.assoc, sqT.w, Category.assoc, hbot, Category.assoc]
-    rfl
-  let k : pullback f' t ⟶ pullback f s := pullback.lift (t' ≫ g') (fW ≫ c) w
-  have hk₂ : k ≫ b = fW ≫ c := pullback.lift_snd _ _ _
-  have sqC : IsPullback k fW b c := by
-    have big : IsPullback (k ≫ pullback.fst f s) fW f (c ≫ s) := by
-      rw [pullback.lift_fst, ← hbot]
-      exact sqT.paste_horiz sq
-    exact IsPullback.of_right big hk₂ sqU
-  -- properness, flatness, perfectness and Noetherianity of the base changes
-  have hbp : IsProper B S hS b.hom := (isProper_isStableUnderBaseChange B S hS).of_isPullback sqU hf
-  have hbfl : IsFlat B S hS b.hom := isFlat_of_isPullback' sqU hfl
+  have sqV' := IsPullback.of_hasPullback f' s₂
+  let s' := pullback.fst f' s₂
+  let b' := pullback.snd f' s₂
+  have hbot : a ≫ s = s₂ ≫ g := pullback.condition.symm
+  have big : IsPullback (s' ≫ g') b' f (a ≫ s) := hbot ▸ sqV'.paste_horiz sq
+  let a' : pullback f' s₂ ⟶ pullback f s :=
+    pullback.lift (s' ≫ g') (b' ≫ a) (by rw [big.w, Category.assoc])
+  have ha' : a' ≫ pullback.fst f s = s' ≫ g' := pullback.lift_fst _ _ _
+  have sqA : IsPullback a' b' b a :=
+    IsPullback.of_right (ha'.symm ▸ big) (pullback.lift_snd _ _ _) sqU
+  -- `b` and `f'` are proper, flat and of finite presentation
+  have hb : IsProper B S hS b.hom := (isProper_isStableUnderBaseChange B S hS).of_isPullback sqU hf
+  have hbfl : IsFlat B S hS b.hom := isFlatHom_of_isPullback sqU hfl
   have hbfp : IsFinitePresentation B S hS b.hom :=
     (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sqU hfp
   have hf'p : IsProper B S hS f'.hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback sq hf
-  have hf'fl : IsFlat B S hS f'.hom := isFlat_of_isPullback' sq hfl
+  have hf'fl : IsFlat B S hS f'.hom := isFlatHom_of_isPullback sq hfl
   have hf'fp : IsFinitePresentation B S hS f'.hom :=
     (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hfp
-  have hfperf := isPerfect_of_isFlat_of_isLocallyOfFinitePresentation f hfl hfp.1
-  have hf'perf := isPerfect_of_isFlat_of_isLocallyOfFinitePresentation f' hf'fl hf'fp.1
+  have hU'N := isNoetherian_of_isProper' hZ b hUN hb
   have hY'N := isNoetherian_of_isProper' hZ f' hX'N hf'p
-  have hf'q : IsQcqsHom hZ f' := isQcqsHom_of_isPullback sq hfq hX'N.1 hX'N.2.1
-  have hU'N := isNoetherian_of_isProper' hZ b hUN hbp
-  have hW'N := isNoetherian_of_isProper' hZ (pullback.snd f' t) hWN
-    ((isProper_isStableUnderBaseChange B S hS).of_isPullback sqT hf'p)
-  -- Tor independence
-  have hTg : TorIndependent Y.2 X'.2 X.2 f.hom g.hom := torIndependent_of_isFlat_left f g hfl
-  have hTt : TorIndependent Y'.2 (chartSpace B S hS (pullback g s) Ur).2 X'.2 f'.hom t.hom :=
-    torIndependent_of_isFlat_left f' t hf'fl
-  have hTs : TorIndependent Y.2 (chartSpace B S hS X Us).2 X.2 f.hom s.hom :=
-    torIndependent_of_isFlat_left f s hfl
-  have hTc : TorIndependent (pullback f s).2 (chartSpace B S hS (pullback g s) Ur).2
-      (chartSpace B S hS X Us).2 b.hom c.hom := torIndependent_of_isFlat_left b c hbfl
-  -- second decomposition: the rectangle over `c ≫ s` is invertible
-  have hS₁ : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sqU hYN.1 hYN.2.1 hXN.2.1
-      hUN.1 hUN.2.1 hTs).app E) :=
-    isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect hZ sqU hfq hf hYN hXN hUN hsf
-      (isPerfect_of_isFlat_of_isLocallyOfFinitePresentation b hbfl hbfp.1) E
-  have hC := isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isFlat hZ sqC hbp hbfl hbfp
-    (isAffineSpace_yoneda B S hS _ hsaff) (isAffineSpace_yoneda B S hS _ hraff)
-    ((quasicoherentDerivedModulePullback s).obj E)
-  have h₂ : IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ (sqC.paste_horiz sqU)
-      hYN.1 hYN.2.1 hXN.2.1 hWN.1 hWN.2.1 (torIndependent_rectangle_horizontal sqU hTs hTc)).app
-        E) := by
-    rw [quasicoherentDerivedRightAdjointBaseChangeMap_horizontal hZ sqU sqC hYN.1 hYN.2.1
-      hXN.2.1 hU'N.1 hU'N.2.1 hUN.1 hUN.2.1 hWN.1 hWN.2.1 hTs hTc E]
-    exact IsIso.comp_isIso'
-      (inferInstanceAs (IsIso ((quasicoherentDerivedModulePullbackCompIso k
-        (pullback.fst f s)).app _).inv))
-      (IsIso.comp_isIso' (Functor.map_isIso _ _) (IsIso.comp_isIso' hC
-        (Functor.map_isIso _ ((quasicoherentDerivedModulePullbackCompIso c s).app E).hom)))
-  -- first decomposition: the same rectangle, over `t ≫ g`
-  have h₁ := isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_congr hZ
-    (pullback.lift_fst _ _ _) hbot.symm (sqC.paste_horiz sqU) (sqT.paste_horiz sq) hYN.1 hYN.2.1
-    hXN.2.1 hWN.1 hWN.2.1 _ (torIndependent_rectangle_horizontal sq hTg hTt) E h₂
-  rw [quasicoherentDerivedRightAdjointBaseChangeMap_horizontal hZ sq sqT hYN.1 hYN.2.1
-    hXN.2.1 hY'N.1 hY'N.2.1 hX'N.1 hX'N.2.1 hWN.1 hWN.2.1 hTg hTt E] at h₁
-  have hT := isIso_upperTimesBaseChange_app_of_isFlat_of_isPerfect hZ sqT hf'q hf'p hY'N hX'N hWN
-    htf (isPerfect_of_isFlat_of_isLocallyOfFinitePresentation _ (isFlat_of_isPullback' sqT hf'fl)
-      ((isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sqT hf'fp).1)
-    ((quasicoherentDerivedModulePullback g).obj E)
-  have h1 := @IsIso.of_isIso_comp_left _ _ _ _ _ _ _
-    (inferInstanceAs (IsIso ((quasicoherentDerivedModulePullbackCompIso t' g').app _).inv)) h₁
-  have hCD := IsIso.comp_isIso' hT
-    (Functor.map_isIso _ ((quasicoherentDerivedModulePullbackCompIso t g).app E).hom)
-  have hB := @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ hCD h1
-  -- `L(t')^*` reflects isomorphisms
-  have ht'f : Statements.IsFlatHom t' :=
-    isFlat_of_isPullback_of_isAlgebraicSpace B S hS (AlgebraicSpaces.isPullback_hom B S hS sqT)
-      (chartSpace B S hS (pullback g s) Ur).2 X'.2 htf
-  have ht's : IsSurjective B S hS t'.hom := isSurjective_of_isPullback B S hS sqT.flip htsurj
-  let φ := (quasicoherentDerivedRightAdjointBaseChangeMap hZ sq hYN.1 hYN.2.1 hXN.2.1 hX'N.1
-    hX'N.2.1 hTg).app E
-  have hφ : IsIso ((pull t').map φ.hom) :=
-    Iso.isIso_hom ((ObjectProperty.ι _).mapIso (@asIso _ _ _ _ _ hB))
-  have := RelativeFM.Spaces.Conservative.isIso_of_isIso_pull_map_of_isFlat_of_isSurjective t' ht'f
-    ht's φ.hom
-    (by exact ((quasicoherentDerivedRightAdjoint hZ f hYN.1 hYN.2.1 hXN.2.1 ⋙
-      quasicoherentDerivedModulePullback g').obj E).property)
-    (by exact ((quasicoherentDerivedModulePullback g ⋙ quasicoherentDerivedRightAdjoint hZ f'
-      hY'N.1 hY'N.2.1 hX'N.2.1).obj E).property) hφ
-  have : IsIso ((ObjectProperty.ι _).map φ) := this
-  exact isIso_of_reflects_iso φ (ObjectProperty.ι _)
+  have hs₂f := isFlat_of_isEtale B S hS hs₂ét
+  -- the outer rectangle, by its decomposition into the squares `(f, s)` and `(b, a)`
+  have hrect := isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_paste_horiz hZ sqU sqA
+    hYN.1 hYN.2.1 hXN.2.1 hU'N.1 hU'N.2.1 hUN.1 hUN.2.1 hVN.1 hVN.2.1
+    (torIndependent_of_isFlat_left f s hfl) (torIndependent_of_isFlat_left b a hbfl) E
+    (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isFlat hZ sqU hXN hUN
+      hf hfl hfp (isFlat_of_isEtale B S hS hsét) E)
+    (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isAffineSpace hZ sqA
+      hUN (isAffineSpace_yoneda B S hS _ hsaff) hVN hb hbfl hbfp _)
+  -- the same rectangle, by its decomposition into the squares `(f, g)` and `(f', s₂)`
+  exact isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_paste_horiz hZ sq sqV' hYN.1
+    hYN.2.1 hXN.2.1 hY'N.1 hY'N.2.1 hX'N.1 hX'N.2.1 hVN.1 hVN.2.1 _
+    (torIndependent_of_isFlat_left f' s₂ hf'fl) (isFlatHom_of_isPullback sqV'.flip hs₂f)
+    (isSurjective_of_isPullback B S hS sqV'.flip
+      (isSurjective_of_isPullback B S hS sqV.flip hssurj)) E
+    (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_congr hZ ha' hbot
+      (sqA.paste_horiz sqU) (sqV'.paste_horiz sq) hYN.1 hYN.2.1 hXN.2.1 hVN.1 hVN.2.1 _ _ E hrect)
+    (isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_of_isFlat hZ sqV' hX'N
+      hVN hf'p hf'fl hf'fp hs₂f _)
 
-variable (B S hS) in
-/-- **Non-vacuity of Lemma 9.1** (`lem:base_change_relative_formula`), unconditionally: over an
-affine, locally Noetherian base `S`, the square of identities of `h_S` has `h_S` Noetherian and
-`f = 𝟙` proper, flat and of finite presentation, so it satisfies every hypothesis of
-`isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper`, whose conclusion holds at
-every `E ∈ D_qc(h_S)`. -/
-theorem isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_nonVacuity [IsAffine S]
-    [IsLocallyNoetherian S] :
-    ∃ (sq : IsPullback (𝟙 (baseSpace B S hS)) (𝟙 (baseSpace B S hS)) (𝟙 (baseSpace B S hS))
-        (𝟙 (baseSpace B S hS))) (hN : IsNoetherian B S hS hZ (baseSpace B S hS).1)
-      (hf : IsProper B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ _).hom)
-      (hfl : IsFlat B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ _).hom)
-      (hfp : IsFinitePresentation B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ _).hom),
-      ∀ E, IsIso ((quasicoherentDerivedRightAdjointBaseChangeMap hZ sq
-        (isNoetherian_of_isProper' hZ _ hN hf).1 (isNoetherian_of_isProper' hZ _ hN hf).2.1
-        hN.2.1 hN.1 hN.2.1 (torIndependent_of_isFlat_left _ _ hfl)).app E) := by
-  have hN := isNoetherianSpace_baseSpace B S hS (affineQuasiSeparated B S hS) hZ
-  have hq := (isNoethSepFpHom_id hZ (isQuasiCompactOfIsIso B S hS) hN).isQcqsHom
-  have hp : IsProper B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ _).hom :=
-    isProperHom_id _
-  have hfl : IsFlat B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ _).hom :=
-    isFlat_id B S hS (baseSpace B S hS).2
-  have hfp : IsFinitePresentation B S hS (𝟙 (baseSpace B S hS) : baseSpace B S hS ⟶ _).hom :=
-    ⟨isLocallyOfFinitePresentation_id B S hS (baseSpace B S hS).2, hq.qc, hq.qs⟩
-  exact ⟨IsPullback.of_id_fst, hN, hp, hfl, hfp, fun E =>
-    isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper hZ IsPullback.of_id_fst hN
-        hN hp hfl hfp E⟩
+end FourierMukai.BaseChange
 
-end RelativeFM.SpacesVerified.BaseChangeAdjoints
-
-open RelativeFM.SpacesVerified.BaseChangeAdjoints in
+open FourierMukai.BaseChange in
 #print axioms isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_congr
-open RelativeFM.SpacesVerified.BaseChangeAdjoints in
+open FourierMukai.BaseChange in
 #print axioms isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper
-open RelativeFM.SpacesVerified.BaseChangeAdjoints in
+open FourierMukai.BaseChange in
 #print axioms rightAdjointBaseChange_map_eq_mateEquiv_inv
-open RelativeFM.SpacesVerified.BaseChangeAdjoints in
-#print axioms isIso_quasicoherentDerivedRightAdjointBaseChangeMap_app_of_isProper_nonVacuity

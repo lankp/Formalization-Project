@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.WeakApproximability.Basic
 import Mathlib.CategoryTheory.Triangulated.Functor
@@ -12,13 +13,12 @@ import FourierMukai.Tags.Attribute
 This file defines recollements of triangulated categories, following §2.1.4 and
 Setup 4.1 of Lank--Pauwels, *Gluing weak approximability along recollements*.
 
-The six functors are exact: their `CommShift` and `IsTriangulated` data are
-fields (Mathlib derives additivity from the latter).  The kernel condition is
-written with chosen isomorphisms, as in the paper.  The two connecting maps are
-natural transformations, which packages the functoriality in Setup 4.1.  The
-first two maps in each gluing triangle are definitionally the relevant adjoint
-(co)unit, rather than arbitrary maps later assumed to be equal to them.
-No gluing theorem is proved here.
+The six functors are exact: their `CommShift` and `IsTriangulated` data are fields (Mathlib derives
+additivity from the latter).  The kernel condition is written with chosen isomorphisms, as in
+[LP26].  The two connecting maps are natural transformations, which packages the functoriality in
+Setup 4.1.  The first two maps in each gluing triangle are definitionally the relevant adjoint
+(co)unit, rather than arbitrary maps later assumed to be equal to them.  No gluing theorem is proved
+here.
 
 ## Main definitions
 
@@ -27,14 +27,17 @@ The definitions of this subject that the statements of [LP26] use are in
 
 ## Main results
 
-* `RelativeWeakApprox.Recollement.jStar_iLower_isZero`: Objectwise vanishing of `j^* i_*`.
-* `RelativeWeakApprox.Recollement.iShriek_jUpper_isZero`: Objectwise vanishing of `i^! j_*`.
-* `RelativeWeakApprox.Recollement.iStar_jShriek_isZero`: Objectwise vanishing of `i^* j_!`.
+* `FourierMukai.WeakApproximability.Recollement.jStar_iLower_isZero`: Objectwise vanishing of
+  `j^* i_*`.
+* `FourierMukai.WeakApproximability.Recollement.iShriek_jUpper_isZero`: Objectwise vanishing of
+  `i^! j_*`.
+* `FourierMukai.WeakApproximability.Recollement.iStar_jShriek_isZero`: Objectwise vanishing of
+  `i^* j_!`.
 -/
 
 @[expose] public section
 
-namespace RelativeWeakApprox
+namespace FourierMukai.WeakApproximability
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -137,4 +140,4 @@ lemma iStar_jShriek_isZero (X : DU) : IsZero (R.iStar.obj (R.jShriek.obj X)) :=
   (Functor.zero_obj X).of_iso (R.jShriekCompIStarIso.app X)
 
 end Recollement
-end RelativeWeakApprox
+end FourierMukai.WeakApproximability

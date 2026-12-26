@@ -285,10 +285,10 @@ This is the existence of `γ`; the uniqueness is
 `DifferentialGradedModule.IsSemiFree.homotopic_of_comp_eq`. The hypothesis `hB` is the source's
 standing convention that $A_i = 0$ for $i < 0$, in the cohomological grading. -/
 @[paper Avr98 "1.3.1" "(existence)"]
-theorem IsSemiFree.exists_comp_eq (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥) (hF : F.IsSemiFree)
+theorem IsSemiFree.exists_comp_eq [F.IsSemiFree] (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥)
     (α : F ⟶ V) (β : U ⟶ V) (hβ : Function.Surjective β.toFun)
     (hβq : QuasiIso ((forgetToCochainComplex B).map β)) : ∃ γ : F ⟶ U, γ ≫ β = α := by
-  obtain ⟨⟨N, hN⟩, Λ, deg, e, he, hb⟩ := isSemiFree_iff.1 hF
+  obtain ⟨⟨N, hN⟩, Λ, deg, e, he, hb⟩ := isSemiFree_iff.1 ‹F.IsSemiFree›
   exact exists_comp_eq_of_bijective_basisSum he hb hB hN α β hβ hβq
 
 /-- **Proposition 1.3.1** [Avr98], uniqueness up to homotopy. Two liftings of a morphism from a
@@ -304,11 +304,11 @@ This is the clause "defined uniquely up to $A$–linear homotopy"; the existence
 `DifferentialGradedModule.IsSemiFree.exists_comp_eq`. The hypothesis `hB` is the source's standing
 convention that $A_i = 0$ for $i < 0$, in the cohomological grading. -/
 @[paper Avr98 "1.3.1" "(uniqueness up to homotopy)"]
-theorem IsSemiFree.homotopic_of_comp_eq (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥)
-    (hF : F.IsSemiFree) (β : U ⟶ V) (hβ : Function.Surjective β.toFun)
+theorem IsSemiFree.homotopic_of_comp_eq [F.IsSemiFree]
+    (hB : ∀ k : ℤ, 0 < k → B.grading k = ⊥) (β : U ⟶ V) (hβ : Function.Surjective β.toFun)
     (hβq : QuasiIso ((forgetToCochainComplex B).map β)) {γ γ' : F ⟶ U}
     (h : γ ≫ β = γ' ≫ β) : Homotopic γ γ' := by
-  obtain ⟨⟨N, hN⟩, Λ, deg, e, he, hb⟩ := isSemiFree_iff.1 hF
+  obtain ⟨⟨N, hN⟩, Λ, deg, e, he, hb⟩ := isSemiFree_iff.1 ‹F.IsSemiFree›
   exact homotopic_of_comp_eq_of_bijective_basisSum he hb hB hN β hβ hβq h
 
 section ClosedLift

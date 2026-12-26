@@ -88,11 +88,6 @@ lemma homologyFunctor_map_diagonalBaseChangeTruncGEMap_negOne :
     homologyTruncGEIso_inv_naturality_assoc, homologyFunctor_map_diagonalBaseChangeMap_negOne,
     Category.assoc]
 
-/-- The natural map $I / I^2 \to J / J^2$ of a morphism of extensions, as a morphism of
-diagonal bimodules in `D(R ⊗[k] R)`. -/
-def conormalBimoduleMap : conormalBimodule P ⟶ conormalBimodule P' :=
-  (diagonalRestrict k R).map (ModuleCat.ofHom (Algebra.Extension.Cotangent.map g))
-
 /-- **Lemma 4.4** (`lem:theta_functorial`), part (1): for surjections `A → A' → R` of
 `k`-algebras with kernels `I` of `A → R` and `J` of `A' → R` and the natural map
 $\pi : I / I^2 \to J / J^2$, one has $\theta_{R/A'} = \pi[2] \circ \theta_{R/A}$ in
@@ -200,28 +195,14 @@ lemma homologyFunctor_map_diagonalBaseChangeTruncGESquareMap (i : ℤ) (hi : -1 
   exact truncGESquareMap_diagram ((homologyFunctor _ i).map π) _ _ _ _ _ _ _ _ e₁ nat
     ((congrArg (fun w ↦ _ ≫ _ ≫ w) (F.map_comp _ _).symm).trans (h.trans (Category.assoc _ _ _)))
 
-/-- The homomorphism `q : S → R`, as a morphism `S ⟶ R` of `D(S ⊗[k] S)` between diagonal
-bimodules, where `R` is regarded as an object of `D(S ⊗[k] S)` by restriction of scalars. -/
-def diagonalSquareMap (k S R : Type u) [CommRing k] [CommRing S] [CommRing R] [Algebra k S]
-    [Algebra k R] [Algebra S R] [IsScalarTower k S R] :
-    diagonal k S ⟶ (tensorRestrict k S R).mapDerivedCategory.obj (diagonal k R) :=
-  (tensorRestrict k S R).singleToMapSingle (diagonalModuleMap (IsScalarTower.toAlgHom k S R)) 0
-
 variable [Module.Projective k S] [Module.Projective k R]
-
-/-- The natural map $\iota : I' / (I')^2 \to I / I^2$ of a morphism of extensions over `S → R`, as
-a morphism of `D(S ⊗[k] S)` between diagonal bimodules, where the target is regarded as an object
-of `D(S ⊗[k] S)` by restriction of scalars. -/
-def conormalBimoduleSquareMap :
-    conormalBimodule P ⟶ (tensorRestrict k S R).mapDerivedCategory.obj (conormalBimodule P') :=
-  (tensorRestrict k S R).singleToMapSingle (conormalSquareMap g) 0
 
 /-- **Lemma 4.4** (`lem:theta_functorial`), part (2): for surjections `A → A' → R` of
 `k`-algebras with kernels `I'` of `A → A'` and `I` of `A → R`, the quotient map `q : A' → R` and
 the natural map $\iota : I' / (I')^2 \to I / I^2$, one has
 $\theta_{R/A} \circ q = \iota[2] \circ \theta_{A'/A}$ in `D(A' ⊗[k] A')`.
 
-Source statement: "Let $A\to A^\prime\to R$ be surjections of finite type $k$-algebras.  Let
+Source statement: "Let $A\to A^\prime\to R$ be surjections of finite type $k$-algebras.  […]  Let
 $I^\prime$ and $I$ respectively be the kernels of $A\to A^\prime$ and $A\to R$.  Write
 $q\colon A^\prime\to R$ for the quotient morphism and
 $\iota\colon I^\prime/(I^\prime)^2\to I/I^2$ for the natural morphism.  Then

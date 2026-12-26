@@ -518,7 +518,8 @@ theorem quasiIso_barComplexMap [∀ n, Module.Free R ((unitCokernel A).grading n
     (hβ : DifferentialGradedModule.IsQuasiIsomorphism β) : QuasiIso (barComplexMap U β) := by
   choose Λ deg c hc using hasHomogeneousBasis_barStages (U := U)
     hasHomogeneousBasis_unitCokernel (hasHomogeneousBasis_of_free U.grading)
-  have := (isSemiFree_bar hA hU).quasiIso_tensorMapRight hA hβ
+  have := isSemiFree_bar hA hU
+  have := IsSemiFree.quasiIso_tensorMapRight (F := bar U) hA hβ
   have h : QuasiIso ((tensorBarIso V c hc).hom ≫ barComplexMap U β) := by
     rw [← tensorMapRight_tensorBarIso_hom]
     infer_instance

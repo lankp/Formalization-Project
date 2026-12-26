@@ -1,6 +1,7 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Mates.Delta
 import FourierMukai.Mates.ShiftRestrict
@@ -21,8 +22,8 @@ proves the `Δ` part for the adjoint pair of pseudofunctors `dqcPullPushData`
 (Mathlib's `ObjectProperty.FullSubcategory`) carries the shift and the triangulated structure of a
 triangulated subcategory, and the restrictions of `Lf^*`, `Rf_*` commute with the shifts
 (`ObjectProperty.commShiftLift`).  For morphisms `f : X ⟶ Y`, `g : Y ⟶ Z` of `Sp`, with
-`R := dqcRestriction hZ h08F4 h08FA` (so that `R.pull f`, `R.push f`, `R.adj f`, `R.pullComp f g`,
-`R.pullId X`, `(dqc …).pushComp f g`, `(dqc …).pushId X` are the fields of `dqcPullPushData`, by
+`R := dqcRestriction hZ` (so that `R.pull f`, `R.push f`, `R.adj f`, `R.pullComp f g`,
+`R.pullId X`, `pushCompQc f g`, `pushIdQc X` are the fields of `dqcPullPushData`, by
 `dqcPullPushData_fields_eq`):
 
 * `dqcRestriction_pull_isTriangulated`, `dqcRestriction_push_isTriangulated`: `Lf^*` and `Rf_*` on
@@ -35,8 +36,8 @@ triangulated subcategory, and the restrictions of `Lf^*`, `Rf_*` commute with th
   `R(𝟙)_* ≅ 𝟭` on `D_qc` commute with the shifts.
 
 Together with `dqcPullPushData` this is: `(^*, _*)` is an adjoint pair of `Δ`-pseudofunctors on `Sp`
-with values the `Δ`-categories `D_qc(X)`.  **Not rendered**: the monoidal part of the lemma (see
-`FourierMukai/Mates/Qcqs.lean`).
+with values the `Δ`-categories `D_qc(X)`.  The monoidal part of the lemma is
+`dqcPullPushData_isMonoidal` (`FourierMukai/Mates/MonoidalPseudofunctor.lean`).
 
 The statements are written with the functors `R.pull f`, `R.push f` (rather than
 `(dqcPullPushData …).pull f`, which is the same functor by definition) because Lean finds the shift
@@ -51,33 +52,29 @@ unit have the components of those on `D(𝒪)`, which commute with the shifts
 (`FourierMukai/Mates/ShiftRestrict.lean`).  The restricted `c_{f,g}` is the conjugate of the
 restricted `d_{f,g}` (`commShift_conjugateEquiv`).
 
-## Assumptions
+## Implementation notes
 
-`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback`,
+The proofs use AxiomMath's
+`AlgebraicGeometry.Space.derivedQuasicoherent_smallEtaleDerivedModulePullback` and
 `AlgebraicGeometry.Space.qcohDerived_derivedModulePushforward_obj` (as for `dqcPullPushData`) and
-`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory`
-(Stacks 06UQ): AxiomMath theorems (`FourierMukai/AlgebraicSpace/DqcFunctors.lean`).  Nothing else.
+`AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory` (Stacks 06UQ).
 
 ## Non-vacuity
 
-The only hypotheses are the three tagged inputs.  `Sp hZ` is inhabited over an affine, locally
-Noetherian base (`FourierMukai/Mates/NonVacuity.lean`, `nonempty_sp`), and the statements apply to
-`f = g = 𝟙`.
+`Sp hZ` is inhabited over an affine, locally Noetherian base (`FourierMukai/Mates/NonVacuity.lean`,
+`nonempty_sp`), and the statements apply to `f = g = 𝟙`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor AlgebraicGeometry
-  AlgebraicGeometry.Space RelativeFM.BaseChangeMates
+  AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Mates
+namespace FourierMukai.Mates
 
-/- `pullPseudofunctor` is a `def` (see its docstring); the proofs of this file read its components
-through instance search, so it is reducible here. -/
-set_option allowUnsafeReducibility true in
-attribute [local reducible] RelativeFM.Spaces.BaseChange.pullPseudofunctor
+open FourierMukai.AlgebraicSpace
 
-open RelativeFM.Spaces.BaseChange
+open FourierMukai.BaseChange
 
 universe u
 
@@ -90,6 +87,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 namespace DeltaRes
 
+open FourierMukai.AlgebraicSpace
+
 variable {W : ObjectProperty (AlgebraicSpaces B S hS)}
   (R : (pullPseudofunctor B S hS).Restriction W)
   [∀ X : AlgebraicSpaces B S hS, (R.prop X).IsStableUnderShift ℤ]
@@ -97,22 +96,25 @@ variable {W : ObjectProperty (AlgebraicSpaces B S hS)}
 
 /-- The restriction of `d_{f,g}` commutes with the shifts. -/
 theorem pullComp : NatTrans.CommShift (R.pullComp f g).hom ℤ := by
-  have := delta_pullComp f.hom g.hom
+  have : NatTrans.CommShift ((pullPseudofunctor B S hS).pullComp f.hom g.hom).hom ℤ :=
+    delta_pullComp f.hom g.hom
   exact commShift_res_to_comp (R.prop X.obj) (R.prop Y.obj) (R.prop Z.obj) _ _ _
-    (BaseChange.pullComp B S hS f.hom g.hom).hom _ fun _ => rfl
+    ((pullPseudofunctor B S hS).pullComp f.hom g.hom).hom _ fun _ => rfl
 
 /-- The restriction of `L(𝟙)^* ≅ 𝟭` commutes with the shifts. -/
 theorem pullId (X : W.FullSubcategory) : NatTrans.CommShift (R.pullId X).hom ℤ := by
-  have := delta_pullId X.obj
-  exact commShift_res_to_id (R.prop X.obj) _ ((canon B S hS).idIso X.obj).hom _ fun _ => rfl
+  have : NatTrans.CommShift ((pullPseudofunctor B S hS).pullId X.obj).hom ℤ := delta_pullId X.obj
+  exact commShift_res_to_id (R.prop X.obj) _ ((pullPseudofunctor B S hS).pullId X.obj).hom _
+    fun _ => rfl
 
 /-- The restricted adjunction `Lf^* ⊣ Rf_*` is compatible with the shifts. -/
 theorem adj : (R.adj f).CommShift ℤ := by
-  have := delta_adj f.hom
-  have : NatTrans.CommShift (pullPushAdj f.hom).unit ℤ := Adjunction.CommShift.commShift_unit
+  have : ((pullPseudofunctor B S hS).adj f.hom).CommShift ℤ := delta_adj f.hom
+  have : NatTrans.CommShift ((pullPseudofunctor B S hS).adj f.hom).unit ℤ :=
+    Adjunction.CommShift.commShift_unit
   exact Adjunction.CommShift.mk' _ _
-    (commShift_res_unit (R.prop Y.obj) (R.prop X.obj) _ _ (pullPushAdj f.hom).unit _
-      fun _ => rfl)
+    (commShift_res_unit (R.prop Y.obj) (R.prop X.obj) _ _
+      ((pullPseudofunctor B S hS).adj f.hom).unit _ fun _ => rfl)
 
 /-- The restriction of `c_{f,g}` (the conjugate of the restriction of `d_{f,g}`) commutes with
 the shifts. -/
@@ -144,12 +146,12 @@ variable {W : ObjectProperty (AlgebraicSpaces B S hS)}
 
 /-- The restriction of `Lf^*` to triangulated subcategories is a triangulated functor. -/
 theorem pull_isTriangulated : (R.pull f).IsTriangulated := by
-  have := delta_pull f.hom
+  have : ((pullPseudofunctor B S hS).pull f.hom).IsTriangulated := delta_pull f.hom
   infer_instance
 
 /-- The restriction of `Rf_*` to triangulated subcategories is a triangulated functor. -/
 theorem push_isTriangulated : (R.push f).IsTriangulated := by
-  have := delta_push f.hom
+  have : ((pullPseudofunctor B S hS).push f.hom).IsTriangulated := delta_push f.hom
   infer_instance
 
 end DeltaRes
@@ -170,7 +172,9 @@ section Dqc
 variable {X Y Z : Sp B S hS hZ} (f : X ⟶ Y) (g : Y ⟶ Z)
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: `Lf^* : D_qc(Y) ⥤ D_qc(X)` is a
-triangulated functor. -/
+triangulated functor.
+
+The source statement is quoted at `pullPushDataQc`. -/
 @[paper GL26 "lem:spacey_Lipman_Hashimoto" "(Δ, f^*)"]
 theorem dqcRestriction_pull_isTriangulated :
     haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
@@ -179,7 +183,9 @@ theorem dqcRestriction_pull_isTriangulated :
   DeltaRes.pull_isTriangulated _ f
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: `Rf_* : D_qc(X) ⥤ D_qc(Y)` is a
-triangulated functor, for `f` a morphism of `Sp`. -/
+triangulated functor, for `f` a morphism of `Sp`.
+
+The source statement is quoted at `pullPushDataQc`. -/
 @[paper GL26 "lem:spacey_Lipman_Hashimoto" "(Δ, f_*)"]
 theorem dqcRestriction_push_isTriangulated :
     haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
@@ -188,7 +194,9 @@ theorem dqcRestriction_push_isTriangulated :
   DeltaRes.push_isTriangulated _ f
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: the adjunction `Lf^* ⊣ Rf_*` on `D_qc`
-is compatible with the shifts. -/
+is compatible with the shifts.
+
+The source statement is quoted at `pullPushDataQc`. -/
 @[paper GL26 "lem:spacey_Lipman_Hashimoto" "(Δ, adjunction)"]
 theorem dqcRestriction_adj_commShift :
     haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
@@ -197,7 +205,9 @@ theorem dqcRestriction_adj_commShift :
   DeltaRes.adj _ f
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: `d_{f,g} : L(f ≫ g)^* ≅ Lf^* Lg^*`
-(Stacks 0D6D) on `D_qc` is an isomorphism of `Δ`-functors. -/
+(Stacks 0D6D) on `D_qc` is an isomorphism of `Δ`-functors.
+
+The source statement is quoted at `pullPushDataQc`. -/
 @[paper GL26 "lem:spacey_Lipman_Hashimoto" "(Δ, d_{f,g})"]
 theorem dqcRestriction_pullComp_hom_commShift :
     haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
@@ -206,7 +216,9 @@ theorem dqcRestriction_pullComp_hom_commShift :
   DeltaRes.pullComp _ f g
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: `L(𝟙)^* ≅ 𝟭` on `D_qc` is an isomorphism
-of `Δ`-functors. -/
+of `Δ`-functors.
+
+The source statement is quoted at `pullPushDataQc`. -/
 @[paper GL26 "lem:spacey_Lipman_Hashimoto" "(Δ, d for identities)"]
 theorem dqcRestriction_pullId_hom_commShift (X : Sp B S hS hZ) :
     haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
@@ -215,25 +227,28 @@ theorem dqcRestriction_pullId_hom_commShift (X : Sp B S hS hZ) :
   DeltaRes.pullId _ X
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: `c_{f,g} : R(f ≫ g)_* ≅ Rg_* Rf_*`
-(Stacks 0D6E) on `D_qc` is an isomorphism of `Δ`-functors. -/
+(Stacks 0D6E) on `D_qc` is an isomorphism of `Δ`-functors.
+
+The source statement is quoted at `pullPushDataQc`. -/
 @[paper GL26 "lem:spacey_Lipman_Hashimoto" "(Δ, c_{f,g})"]
 theorem dqc_pushComp_hom_commShift :
     haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
-    NatTrans.CommShift (((dqc hZ).pushComp f g).hom :
-      (dqcRestriction hZ).push (f ≫ g) ⟶
-        (dqcRestriction hZ).push f ⋙ (dqcRestriction hZ).push g) ℤ :=
+    NatTrans.CommShift (F₁ := (dqcRestriction hZ).push (f ≫ g))
+      (F₂ := (dqcRestriction hZ).push f ⋙ (dqcRestriction hZ).push g) (pushCompQc f g).hom ℤ :=
   haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
-  DeltaRes.pushComp _ f g
+  DeltaRes.pushComp (dqcRestriction hZ) f g
 
 /-- **Lemma 2.13** (`lem:spacey_Lipman_Hashimoto`), `Δ`: `R(𝟙)_* ≅ 𝟭` on `D_qc` is an isomorphism
-of `Δ`-functors. -/
+of `Δ`-functors.
+
+The source statement is quoted at `pullPushDataQc`. -/
 @[paper GL26 "lem:spacey_Lipman_Hashimoto" "(Δ, c for identities)"]
 theorem dqc_pushId_hom_commShift (X : Sp B S hS hZ) :
     haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
-    NatTrans.CommShift (((dqc hZ).pushId X).hom :
-      (dqcRestriction hZ).push (𝟙 X) ⟶ 𝟭 (Dqc X.obj).FullSubcategory) ℤ :=
+    NatTrans.CommShift (F₁ := (dqcRestriction hZ).push (𝟙 X))
+      (F₂ := 𝟭 ((dqcRestriction hZ).prop X.obj).FullSubcategory) (pushIdQc X).hom ℤ :=
   haveI := dqcRestriction_isTriangulated (S := S) (hS := hS) hZ
-  DeltaRes.pushId _ X
+  DeltaRes.pushId (dqcRestriction hZ) X
 
 /-- The functors and transformations in the statements of this file are the fields of
 `dqcPullPushData` (all equalities hold by definition). -/
@@ -243,10 +258,10 @@ theorem dqcPullPushData_fields_eq :
     (dqcPullPushData hZ).adj f = (dqcRestriction hZ).adj f ∧
     (dqcPullPushData hZ).pullComp f g = (dqcRestriction hZ).pullComp f g ∧
     (dqcPullPushData hZ).pullId X = (dqcRestriction hZ).pullId X ∧
-    (dqcPullPushData hZ).pushComp f g = (dqc hZ).pushComp f g ∧
-    (dqcPullPushData hZ).pushId X = (dqc hZ).pushId X :=
+    (dqcPullPushData hZ).pushComp f g = pushCompQc f g ∧
+    (dqcPullPushData hZ).pushId X = pushIdQc X :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 end Dqc
 
-end RelativeFM.Spaces.Mates
+end FourierMukai.Mates

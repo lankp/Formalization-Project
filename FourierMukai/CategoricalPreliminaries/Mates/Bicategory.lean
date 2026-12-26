@@ -1,9 +1,11 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.CategoricalPreliminaries.Mates.Calculus
 import FourierMukai.CategoricalPreliminaries.TwoCategory.Triangulated
+import FourierMukai.ForMathlib.CategoryTheory.Bicategory.Adjunction.HomEquiv
 import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
 import FourierMukai.CategoricalPreliminaries.Defs
 
@@ -11,19 +13,19 @@ import FourierMukai.CategoricalPreliminaries.Defs
 # The calculus of mates in a 2-category
 
 Guisado Villalgordo–Lank, *Relative Fourier–Mukai theory for algebraic spaces* (GL26), §7.1
-(`sec:mates`): the results on mates that the paper states in an arbitrary 2-category `𝒯`
-(Setup 7.1, `setup:mates`), for an arbitrary bicategory, and their instances for `𝒯 = Triang`
-(Definition B.8, `FourierMukai/CategoricalPreliminaries/TwoCategory/Triangulated.lean`).
-Lemma-Definition 7.10 and Lemma 7.11 are in
-`FourierMukai/CategoricalPreliminaries/Mates/AdjointEquivalenceBicategory.lean`, Definition 7.7 and
-Lemma 7.8 in `FourierMukai/CategoricalPreliminaries/Mates/Double.lean`, and the statements for
-functors between categories in arbitrary universes in
+(`sec:mates`): the results on mates that [GL26] states in an arbitrary 2-category `𝒯` (Setup 7.1,
+`setup:mates`), for an arbitrary bicategory, and their instances for `𝒯 = Triang` (Definition B.8,
+`FourierMukai/CategoricalPreliminaries/TwoCategory/Triangulated.lean`).  Lemma-Definition 7.10 and
+Lemma 7.11 are in `FourierMukai/CategoricalPreliminaries/Mates/AdjointEquivalenceBicategory.lean`,
+Definition 7.7 and Lemma 7.8 in `FourierMukai/CategoricalPreliminaries/Mates/Double.lean`, and the
+statements for functors between categories in arbitrary universes in
 `FourierMukai/CategoricalPreliminaries/Mates/Calculus.lean`.
 
 ## Main definitions
 
-* `RelativeFM.Bicategorical.CounitSquare`, `RelativeFM.Bicategorical.UnitSquare`: conditions (2)
-  and (3) of Lemma 7.4.
+* `FourierMukai.CategoricalPreliminaries.Bicategorical.CounitSquare`,
+  `FourierMukai.CategoricalPreliminaries.Bicategorical.UnitSquare`: conditions (2) and (3) of Lemma
+  7.4.
 
 The mate bijection of **Lemma 7.2(2)** (`lem:mates_bijection`) and the mates and conjugates of
 **Definition 7.3** (`def:mates`) are Mathlib's `Bicategory.mateEquiv` and
@@ -32,37 +34,45 @@ The mate bijection of **Lemma 7.2(2)** (`lem:mates_bijection`) and the mates and
 
 ## Main results
 
-* `RelativeFM.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂`: **Lemma 7.2(1)**
-  (`lem:mates_bijection`), the square of Hom-bijections commutes;
-  `RelativeFM.Bicategorical.mateEquiv_eq_homEquiv₁_homEquiv₂`: its diagonal is the mate bijection.
-* `RelativeFM.Bicategorical.mateEquiv_eq_tfae`: **Lemma 7.4** (`lem:morph_adj`), (1) ⇔ (2) ⇔ (3).
-  Condition (4) is stated in the paper for `𝒯 = Cat` only (`RelativeFM.mate_eq_tfae`).
-* `RelativeFM.Bicategorical.mateEquiv_id_eq_unit`,
-  `RelativeFM.Bicategorical.mateEquiv_counit_eq_id`: **Remark 7.5(1)**
+* `FourierMukai.CategoricalPreliminaries.Bicategorical.homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂`:
+  **Lemma 7.2(1)** (`lem:mates_bijection`), the square of Hom-bijections commutes;
+  `FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_eq_homEquiv₁_homEquiv₂`: its
+  diagonal is the mate bijection.
+* `FourierMukai.CategoricalPreliminaries.Bicategorical.leftInverse_rightInverse_mateEquiv`: **Lemma
+  7.2(2)** (`lem:mates_bijection`), the two formulas of the mate bijection are inverse to each
+  other.
+* `FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_eq_tfae`: **Lemma 7.4**
+  (`lem:morph_adj`), (1) ⇔ (2) ⇔ (3). Condition (4) is stated in [GL26] for `𝒯 = Cat` only
+  (`FourierMukai.CategoricalPreliminaries.mate_eq_tfae`).
+* `FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_id_eq_unit`,
+  `FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_counit_eq_id`: **Remark 7.5(1)**
   (`rem:unit_counit_is_mate`).
-* `RelativeFM.Bicategorical.mateEquiv_trans_mateEquiv`: **Lemma 7.6**
+* `FourierMukai.CategoricalPreliminaries.Bicategorical.mateEquiv_trans_mateEquiv`: **Lemma 7.6**
   (`lem:taking_conjugates_is_taking_mates_twice`).
-* `Bicategory.conjugateEquiv_id`, `RelativeFM.Bicategorical.conjugateEquiv_comp_of_eq`:
-  **Lemma 7.9** (`lem:conjugates_are_functorial`).
-* `RelativeFM.Triang.mateEquiv_τ`, `RelativeFM.Triang.conjugateEquiv_τ`: mates and conjugates in
-  `Triang` are computed in `Cat`; in particular the mate of a trinatural transformation with
-  respect to triadjunctions is trinatural.  `RelativeFM.Triang.mateEquiv_eq_tfae`,
-  `RelativeFM.Triang.mateEquiv_trans_mateEquiv`, `RelativeFM.Triang.conjugateEquiv_comp_of_eq`:
-  the instances of Lemmas 7.4, 7.6 and 7.9 for `𝒯 = Triang`.
+* `Bicategory.conjugateEquiv_id`,
+  `FourierMukai.CategoricalPreliminaries.Bicategorical.conjugateEquiv_comp_of_eq`: **Lemma 7.9**
+  (`lem:conjugates_are_functorial`).
+* `FourierMukai.CategoricalPreliminaries.Triang.mateEquiv_τ`,
+  `FourierMukai.CategoricalPreliminaries.Triang.conjugateEquiv_τ`: mates and conjugates in `Triang`
+  are computed in `Cat`; in particular the mate of a trinatural transformation with respect to
+  triadjunctions is trinatural.  `FourierMukai.CategoricalPreliminaries.Triang.mateEquiv_eq_tfae`,
+  `FourierMukai.CategoricalPreliminaries.Triang.mateEquiv_trans_mateEquiv`,
+  `FourierMukai.CategoricalPreliminaries.Triang.conjugateEquiv_comp_of_eq`: the instances of Lemmas
+  7.4, 7.6 and 7.9 for `𝒯 = Triang`.
 
 ## Implementation notes
 
-* A 2-category is rendered by a Mathlib bicategory; the paper's strict 2-categories are a special
-  case.  Mathlib composes 1-morphisms diagrammatically: in the square of Setup 7.1 with
-  `l₁ = F ⊣ r₁ = G`, `l₂ = F' ⊣ r₂ = G'`, `g = H` and `h = K`, the paper's `α : F'H ⟶ KF` is
-  `α : g ≫ l₂ ⟶ l₁ ≫ h` and `β : HG ⟶ G'K` is `β : r₁ ≫ g ⟶ h ≫ r₂`.  Associators and unitors,
-  identities in the paper, are inserted with Mathlib's `⊗≫`.
+* A 2-category is rendered by a Mathlib bicategory; GL26's strict 2-categories are a special case.
+  Mathlib composes 1-morphisms diagrammatically: in the square of Setup 7.1 with `l₁ = F ⊣ r₁ = G`,
+  `l₂ = F' ⊣ r₂ = G'`, `g = H` and `h = K`, GL26's `α : F'H ⟶ KF` is `α : g ≫ l₂ ⟶ l₁ ≫ h` and
+  `β : HG ⟶ G'K` is `β : r₁ ≫ g ⟶ h ≫ r₂`.  Associators and unitors, identities in [GL26], are
+  inserted with Mathlib's `⊗≫`.
 * Mathlib's `Bicategory.mateEquiv` is defined as the composite of the top and right bijections of
   the square of Lemma 7.2(1) (`Adjunction.homEquiv₂`, `Adjunction.homEquiv₁`).
 * Lemma 7.9 is Mathlib's `Bicategory.conjugateEquiv_id` and `Bicategory.conjugateEquiv_comp`.
-  Mathlib proves the second from `Bicategory.mateEquiv_vcomp`, the compatibility of mates with the
-  paper's horizontal composition of squares; this compatibility is the content of Lemma 7.8
-  (`RelativeFM.mateEquiv_sqHComp`), from which the paper deduces Lemma 7.9.
+  Mathlib proves the second from `Bicategory.mateEquiv_vcomp`, the compatibility of mates with
+  GL26's horizontal composition of squares; this compatibility is the content of Lemma 7.8
+  (`FourierMukai.CategoricalPreliminaries.mateEquiv_sqHComp`), from which [GL26] deduces Lemma 7.9.
 
 ## References
 
@@ -76,7 +86,7 @@ mate, conjugate, adjunction, bicategory
 
 @[expose] public section
 
-namespace RelativeFM
+namespace FourierMukai.CategoricalPreliminaries
 
 open CategoryTheory CategoryTheory.Bicategory
 
@@ -93,17 +103,16 @@ section MatesBijection
 variable {c d e f : B} {g : c ⟶ e} {h : d ⟶ f} {l₁ : c ⟶ d} {r₁ : d ⟶ c} {l₂ : e ⟶ f}
   {r₂ : f ⟶ e}
 
-/-- **Lemma 7.2(1)** (`lem:mates_bijection1`) in a bicategory.  For adjunctions `l₁ ⊣ r₁` (the
-paper's `F ⊣ G`) and `l₂ ⊣ r₂` (`F' ⊣ G'`) and 1-morphisms `g` (`H`), `h` (`K`), the square of
-bijections
+/-- **Lemma 7.2(1)** (`lem:mates_bijection1`) in a bicategory.  For adjunctions `l₁ ⊣ r₁` (GL26's
+`F ⊣ G`) and `l₂ ⊣ r₂` (`F' ⊣ G'`) and 1-morphisms `g` (`H`), `h` (`K`), the square of bijections
 ```
 Hom(F'H, KF)  ──≅──>  Hom(H, G'KF)
      │≅                    │≅
 Hom(F'HG, K)  ──≅──>  Hom(HG, G'K)
 ```
 commutes.  The horizontal bijections are `adj₂.homEquiv₂` and the vertical ones `adj₁.homEquiv₁`;
-the left-hand side is the left-bottom composite, the right-hand side the top-right composite.  As
-in the paper, both are `(G'Kε) ∘ (G'αG) ∘ (η'HG)`, by the functoriality of whiskering.
+the left-hand side is the left-bottom composite, the right-hand side the top-right composite.  As in
+[GL26], both are `(G'Kε) ∘ (G'αG) ∘ (η'HG)`, by the functoriality of whiskering.
 
 Source statement: Assume \Cref{setup:mates}. […] The following diagram commutes: [the square of the
 bijections $\operatorname{Hom}(F^\prime H,KF)\cong\operatorname{Hom}(H,G^\prime
@@ -119,11 +128,18 @@ theorem homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂ (adj₁ : l₁ ⊣ r�
     Adjunction.homEquiv₁_apply]
   bicategory
 
-/-- **Lemma 7.2(2)** (`lem:mates_bijection2`) in a bicategory: the diagonal of the square of
-Lemma 7.2(1) is the mate bijection `α ↦ \overline{α}`, Mathlib's `Bicategory.mateEquiv`.  The
-formulas `\overline{α} = (G'Kε) ∘ (G'αG) ∘ (η'HG)` and
-`\overline{β} = (ε'KF) ∘ (F'βF) ∘ (F'Hη)` for the two mutually inverse maps are Mathlib's
-`Bicategory.mateEquiv_apply'` and `Bicategory.mateEquiv_symm_apply'`.
+/-- The diagonal of the square of Lemma 7.2(1) is the mate bijection `α ↦ \overline{α}`, Mathlib's
+`Bicategory.mateEquiv`. -/
+theorem mateEquiv_eq_homEquiv₁_homEquiv₂ (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂)
+    (α : g ≫ l₂ ⟶ l₁ ≫ h) :
+    mateEquiv adj₁ adj₂ α = adj₁.homEquiv₁ (adj₂.homEquiv₂ α ≫ (α_ l₁ h r₂).hom) := by
+  simp [Bicategory.mateEquiv_apply]
+
+/-- **Lemma 7.2(2)** (`lem:mates_bijection2`) in a bicategory: the maps
+`α ↦ (G'Kε) ∘ (G'αG) ∘ (η'HG)` and `β ↦ (ε'KF) ∘ (F'βF) ∘ (F'Hη)` are inverse to each other; they
+are Mathlib's bijection `Bicategory.mateEquiv` and its inverse (`Bicategory.mateEquiv_apply'`,
+`Bicategory.mateEquiv_symm_apply'`).  Here `F ⊣ G` is `l₁ ⊣ r₁`, `F' ⊣ G'` is `l₂ ⊣ r₂`, `H` is `g`
+and `K` is `h`, and `⊗≫` is composition up to associators and unitors.
 
 Source statement: Assume \Cref{setup:mates}. […] There is a canonical bijection $\{
 \textrm{$2$-morphisms } \alpha\colon F^\prime H\to KF \} \cong \{ \textrm{$2$-morphisms }
@@ -132,10 +148,18 @@ Source statement: Assume \Cref{setup:mates}. […] There is a canonical bijectio
 $(\epsilon^\prime KF)\circ(F^\prime\beta F)\circ(F^\prime H\eta) =\overline{\beta} \mapsfrom\beta$
 -/
 @[paper GL26 "lem:mates_bijection2"]
-theorem mateEquiv_eq_homEquiv₁_homEquiv₂ (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂)
-    (α : g ≫ l₂ ⟶ l₁ ≫ h) :
-    mateEquiv adj₁ adj₂ α = adj₁.homEquiv₁ (adj₂.homEquiv₂ α ≫ (α_ l₁ h r₂).hom) := by
-  simp [Bicategory.mateEquiv_apply]
+theorem leftInverse_rightInverse_mateEquiv (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) :
+    let mate : (g ≫ l₂ ⟶ l₁ ≫ h) → (r₁ ≫ g ⟶ h ≫ r₂) := fun α ↦
+      𝟙 _ ⊗≫ r₁ ◁ g ◁ adj₂.unit ⊗≫ r₁ ◁ α ▷ r₂ ⊗≫ adj₁.counit ▷ h ▷ r₂ ⊗≫ 𝟙 _
+    let mate' : (r₁ ≫ g ⟶ h ≫ r₂) → (g ≫ l₂ ⟶ l₁ ≫ h) := fun β ↦
+      𝟙 _ ⊗≫ adj₁.unit ▷ g ▷ l₂ ⊗≫ l₁ ◁ β ▷ l₂ ⊗≫ l₁ ◁ h ◁ adj₂.counit ⊗≫ 𝟙 _
+    Function.LeftInverse mate' mate ∧ Function.RightInverse mate' mate ∧
+      ⇑(mateEquiv adj₁ adj₂) = mate ∧ ⇑(mateEquiv adj₁ adj₂).symm = mate' := by
+  intro mate mate'
+  have h₁ : ⇑(mateEquiv adj₁ adj₂) = mate := funext fun α ↦ mateEquiv_apply' adj₁ adj₂ α
+  have h₂ : ⇑(mateEquiv adj₁ adj₂).symm = mate' := funext fun β ↦ mateEquiv_symm_apply' adj₁ adj₂ β
+  rw [← h₁, ← h₂]
+  exact ⟨(mateEquiv adj₁ adj₂).left_inv, (mateEquiv adj₁ adj₂).right_inv, rfl, rfl⟩
 
 end MatesBijection
 
@@ -185,10 +209,10 @@ theorem mateEquiv_eq_iff_counitSquare (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ �
   rw [CounitSquare, e₁, e₂, Equiv.symm_apply_eq, e₃, eq_comm]
 
 /-- **Lemma 7.4** (`lem:morph_adj`), (1) ⇔ (2) ⇔ (3), in an arbitrary bicategory `𝒯`.  For
-adjunctions `l₁ ⊣ r₁` (the paper's `F ⊣ G`) and `l₂ ⊣ r₂` (`F' ⊣ G'`), 1-morphisms `g` (`H`)
-and `h` (`K`), and 2-morphisms `α : g ≫ l₂ ⟶ l₁ ≫ h` (`F'H ⟶ KF`) and
-`β : r₁ ≫ g ⟶ h ≫ r₂` (`HG ⟶ G'K`), the following are equivalent: (1) `α` and `β` are mates
-(Mathlib's `mateEquiv`); (2) the counit square commutes; (3) the unit square commutes.
+adjunctions `l₁ ⊣ r₁` (GL26's `F ⊣ G`) and `l₂ ⊣ r₂` (`F' ⊣ G'`), 1-morphisms `g` (`H`) and `h`
+(`K`), and 2-morphisms `α : g ≫ l₂ ⟶ l₁ ≫ h` (`F'H ⟶ KF`) and `β : r₁ ≫ g ⟶ h ≫ r₂` (`HG ⟶ G'K`),
+the following are equivalent: (1) `α` and `β` are mates (Mathlib's `mateEquiv`); (2) the counit
+square commutes; (3) the unit square commutes.
 
 Source statement: Let $\alpha\colon F^\prime H\to KF$ and $\beta\colon HG\to G^\prime K$ be
 $2$-morphisms. Then the following conditions are equivalent: (1) $\alpha$ and $\beta$ are mates. (2)
@@ -197,7 +221,7 @@ F^\prime\beta$ of $2$-morphisms $F^\prime HG\to K$] (3) The following diagram co
 $G^\prime\alpha\circ\eta^\prime H=\beta F\circ H\eta$ of $2$-morphisms $H\to G^\prime KF$] […]
 
 The omitted part is condition (4), for the $2$-category of categories; it is in
-`RelativeFM.mate_eq_tfae`. -/
+`FourierMukai.CategoricalPreliminaries.mate_eq_tfae`. -/
 @[paper GL26 "lem:morph_adj" "(1)-(3)"]
 theorem mateEquiv_eq_tfae (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : g ≫ l₂ ⟶ l₁ ≫ h)
     (β : r₁ ≫ g ⟶ h ≫ r₂) :
@@ -216,9 +240,9 @@ section UnitCounit
 variable {c d : B} {l : c ⟶ d} {r : d ⟶ c}
 
 /-- **Remark 7.5(1)** (`rem:unit_counit_is_mate`) in a bicategory, first half: the unit of an
-adjunction `l ⊣ r` (the paper's `F ⊣ G`) is the right mate of the identity of `l`, under the
-square with top `1`, bottom `l`, left `1 ⊣ 1` and right `l ⊣ r`.  (`𝟙 c ≫ 𝟙 c` and `𝟙 c` are
-identified by the unitor.)
+adjunction `l ⊣ r` (GL26's `F ⊣ G`) is the right mate of the identity of `l`, under the square with
+top `1`, bottom `l`, left `1 ⊣ 1` and right `l ⊣ r`.  (`𝟙 c ≫ 𝟙 c` and `𝟙 c` are identified by the
+unitor.)
 
 Source statement: The unit of an adjunction is the right mate of the identity transformation of the
 left adjoint (dually, the analogous is true for the counit by swapping `left' and `right'). More
@@ -262,13 +286,50 @@ section ConjugatesTwice
 variable {a b c d : B} {f₁ : a ⟶ c} {u₁ : c ⟶ a} {f₂ : b ⟶ d} {u₂ : d ⟶ b}
   {l₁ : a ⟶ b} {r₁ : b ⟶ a} {l₂ : c ⟶ d} {r₂ : d ⟶ c}
 
-/-- **Lemma 7.6** (`lem:taking_conjugates_is_taking_mates_twice`) in an arbitrary bicategory
-`𝒯`.  For a square of 1-morphisms all of whose sides are right adjoints (the paper's
-`q'_* = u₂`, `p'_* = r₂`, `p_* = r₁`, `q_* = u₁`, with left adjoints `f₂`, `l₂`, `l₁`, `f₁`),
-taking the conjugate with respect to the composite adjunctions equals taking first the mate
-with respect to `l₁ ⊣ r₁`, `l₂ ⊣ r₂` and then the mate with respect to `f₂ ⊣ u₂`,
-`f₁ ⊣ u₁`: the triangle of bijections commutes.  This is Mathlib's
-`Bicategory.iterated_mateEquiv_conjugateEquiv`.
+/-- The upper right square of the diagram of Hom-sets of Lemma 7.6: for `p^* ⊣ p_*` (`l₁ ⊣ r₁`) and
+`q^* ⊣ q_*` (`f₁ ⊣ u₁`), the two ways from `Hom(q^*, k p^*)` to `Hom(p_*, q_* k)` agree.  It is
+Lemma 7.2 (1) with an identity as upper side. -/
+theorem homEquiv₂_homEquiv₁ (adj₁ : l₁ ⊣ r₁) (adj₃ : f₁ ⊣ u₁) {k : b ⟶ c} (A : f₁ ⟶ l₁ ≫ k) :
+    adj₃.homEquiv₂ (adj₁.homEquiv₁ A) =
+      (ρ_ r₁).inv ≫ adj₁.homEquiv₁ (adj₃.homEquiv₂ ((λ_ f₁).hom ≫ A) ≫ (α_ l₁ k u₁).hom) := by
+  rw [← homEquiv₂_homEquiv₁_eq_homEquiv₁_homEquiv₂, Adjunction.homEquiv₁_comp,
+    ← Adjunction.homEquiv₂_whiskerRight_comp]
+  simp
+
+/-- The conjugate with respect to composite adjunctions is the composite of the four Hom-bijections
+along the upper and the right side of the diagram of Hom-sets of Lemma 7.6: transpose along
+`l₂ ⊣ r₂`, `f₁ ⊣ u₁`, `l₁ ⊣ r₁` and `f₂ ⊣ u₂`, in this order. -/
+theorem conjugateEquiv_comp_eq (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (adj₃ : f₁ ⊣ u₁)
+    (adj₄ : f₂ ⊣ u₂) (α : f₁ ≫ l₂ ⟶ l₁ ≫ f₂) :
+    conjugateEquiv (adj₁.comp adj₄) (adj₃.comp adj₂) α =
+      adj₄.homEquiv₁ ((ρ_ r₁).inv ≫ adj₁.homEquiv₁ (adj₃.homEquiv₂ ((λ_ f₁).hom ≫
+        adj₂.homEquiv₂ α ≫ (α_ l₁ f₂ r₂).hom) ≫ (α_ l₁ (f₂ ≫ r₂) u₁).hom) ≫
+          (α_ f₂ r₂ u₁).hom) := by
+  have h₂ : adj₂.homEquiv₂ ((α_ (𝟙 a) f₁ l₂).hom ≫ (λ_ (f₁ ≫ l₂)).hom ≫ α ≫
+      (ρ_ (l₁ ≫ f₂)).inv) = ((λ_ f₁).hom ≫ adj₂.homEquiv₂ α) ≫ (ρ_ (l₁ ≫ f₂)).inv ▷ r₂ := by
+    rw [Category.assoc, ← Adjunction.homEquiv₂_comp, ← Adjunction.homEquiv₂_whiskerRight_comp]
+    simp
+  have h₁ (X : 𝟙 a ⟶ ((l₁ ≫ f₂) ≫ r₂) ≫ u₁) :
+      (((X ≫ (ρ_ (l₁ ≫ f₂)).inv ▷ r₂ ▷ u₁) ≫ (α_ ((l₁ ≫ f₂) ≫ 𝟙 d) r₂ u₁).hom) ≫
+        (α_ (l₁ ≫ f₂) (𝟙 d) (r₂ ≫ u₁)).hom) ≫ (α_ l₁ f₂ (𝟙 d ≫ r₂ ≫ u₁)).hom =
+      ((X ≫ (α_ l₁ f₂ r₂).hom ▷ u₁) ≫ (α_ l₁ (f₂ ≫ r₂) u₁).hom) ≫
+        l₁ ◁ ((α_ f₂ r₂ u₁).hom ≫ f₂ ◁ (λ_ (r₂ ≫ u₁)).inv) := by
+    simp only [Category.assoc]
+    congr 1
+    bicategory
+  rw [Bicategory.conjugateEquiv_apply, Bicategory.mateEquiv_apply, Adjunction.comp_homEquiv₁,
+    Adjunction.comp_homEquiv₂, h₂, Adjunction.homEquiv₂_comp, h₁,
+    Adjunction.homEquiv₁_comp_whiskerLeft, ← Category.assoc _ (α_ f₂ r₂ u₁).hom,
+    Adjunction.homEquiv₁_comp_whiskerLeft]
+  simp [Adjunction.homEquiv₁_comp, Adjunction.homEquiv₂_comp]
+
+/-- **Lemma 7.6** (`lem:taking_conjugates_is_taking_mates_twice`) in an arbitrary bicategory `𝒯`.
+For a square of 1-morphisms all of whose sides are right adjoints (GL26's `q'_* = u₂`, `p'_* = r₂`,
+`p_* = r₁`, `q_* = u₁`, with left adjoints `f₂`, `l₂`, `l₁`, `f₁`), taking the conjugate with
+respect to the composite adjunctions equals taking first the mate with respect to `l₁ ⊣ r₁`,
+`l₂ ⊣ r₂` and then the mate with respect to `f₂ ⊣ u₂`, `f₁ ⊣ u₁`: the triangle of bijections
+commutes.  Both are composites of the four Hom-bijections of the adjunctions, which differ by the
+square of Lemma 7.2 (1) for `l₁ ⊣ r₁` and `f₁ ⊣ u₁`.
 
 Source statement: Suppose we have a $2$-category $\mathcal{T}$ and a diagram [the square
 $q^\prime_\ast\colon X^\prime\to X$, $p^\prime_\ast\colon X^\prime\to Z^\prime$, $p_\ast\colon X\to
@@ -286,7 +347,8 @@ theorem mateEquiv_trans_mateEquiv (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r�
     (mateEquiv adj₁ adj₂).trans (mateEquiv adj₄ adj₃) =
       conjugateEquiv (adj₁.comp adj₄) (adj₃.comp adj₂) := by
   ext α : 1
-  exact iterated_mateEquiv_conjugateEquiv adj₁ adj₂ adj₃ adj₄ α
+  rw [conjugateEquiv_comp_eq, Equiv.trans_apply, mateEquiv_eq_homEquiv₁_homEquiv₂,
+    mateEquiv_eq_homEquiv₁_homEquiv₂, homEquiv₂_homEquiv₁, Category.assoc]
 
 end ConjugatesTwice
 
@@ -296,11 +358,10 @@ section ConjugatesFunctorial
 
 variable {c d : B} {l l' l'' : c ⟶ d} {r r' r'' : d ⟶ c}
 
-/-- **Lemma 7.9** (`lem:conjugates_are_functorial`), second formula, in an arbitrary
-bicategory: if `(α : l' ⟶ l, β : r ⟶ r')` and `(α' : l'' ⟶ l', β' : r' ⟶ r'')` are pairs of
-conjugates, then so is `(α' ≫ α, β ≫ β')` (the paper's `(α ∘ α', β' ∘ β)`).  This is Mathlib's
-`Bicategory.conjugateEquiv_comp`; the first formula, that `(1, 1)` are conjugates, is Mathlib's
-`Bicategory.conjugateEquiv_id`.
+/-- **Lemma 7.9** (`lem:conjugates_are_functorial`), second formula, in an arbitrary bicategory: if
+`(α : l' ⟶ l, β : r ⟶ r')` and `(α' : l'' ⟶ l', β' : r' ⟶ r'')` are pairs of conjugates, then so is
+`(α' ≫ α, β ≫ β')` (GL26's `(α ∘ α', β' ∘ β)`).  This is Mathlib's `Bicategory.conjugateEquiv_comp`;
+the first formula, that `(1, 1)` are conjugates, is Mathlib's `Bicategory.conjugateEquiv_id`.
 
 Source statement: With the notation of \Cref{lem:mates_bijection}: For conjugates, the formulas
 $\overline{\operatorname{id}}=\operatorname{id}$ and
@@ -331,9 +392,9 @@ variable {c d e f : TriangCat.{v, u}} {g : c ⟶ e} {h : d ⟶ f} {l₁ : c ⟶ 
   {l₂ : e ⟶ f} {r₂ : f ⟶ e}
 
 /-- Mates in `Triang` are computed in `Cat`: the underlying natural transformation of the mate
-of `α` with respect to triadjunctions is the mate (`RelativeFM.mate`) of the underlying natural
-transformation with respect to the underlying adjunctions.  So the mate of a trinatural
-transformation is trinatural. -/
+of `α` with respect to triadjunctions is the mate (`FourierMukai.CategoricalPreliminaries.mate`) of
+the underlying natural transformation with respect to the underlying adjunctions.  So the mate of a
+trinatural transformation is trinatural. -/
 theorem mateEquiv_τ (adj₁ : l₁ ⊣ r₁) (adj₂ : l₂ ⊣ r₂) (α : g ≫ l₂ ⟶ l₁ ≫ h) :
     (mateEquiv adj₁ adj₂ α).τ =
       mate (Adjunction.toCat adj₁) (Adjunction.toCat adj₂) α.τ := by
@@ -384,4 +445,4 @@ end ConjugatesFunctorial
 
 end Triang
 
-end RelativeFM
+end FourierMukai.CategoricalPreliminaries

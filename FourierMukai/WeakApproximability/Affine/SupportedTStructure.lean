@@ -27,18 +27,19 @@ it is coreflective and preserves the colimits that exist in `D_{V(I)}(A)`.
 
 ## Main definitions
 
-* `RelativeWeakApprox.Affine.powerTorsionStandardTStructure`: the standard `t`-structure of
-  `D_{V(I)}(A)`.
+* `FourierMukai.WeakApproximability.Affine.powerTorsionStandardTStructure`: the standard
+  `t`-structure of `D_{V(I)}(A)`.
 
 ## Main results
 
-* `RelativeWeakApprox.Affine.powerTorsionStandardTStructure_le`: its aisles are those of `D(A)`.
-* `RelativeWeakApprox.Affine.exists_supported_triangle_of_h0_epi`: an `H⁰`-epimorphism between
-  objects of `D_{V(I)}(A)` in `D^{≤0}` has a cone in `D^{≤-1}`.
-* `RelativeWeakApprox.Affine.coreflective_ι_derivedPowerTorsionProperty`: the inclusion of
-  `D_{V(I)}(A)` in `D(A)` is coreflective.
-* `RelativeWeakApprox.Affine.preservesColimitsOfShape_ι_derivedPowerTorsionProperty`: it preserves
-  colimits.
+* `FourierMukai.WeakApproximability.Affine.powerTorsionStandardTStructure_le`: its aisles are those
+  of `D(A)`.
+* `FourierMukai.WeakApproximability.Affine.exists_supported_triangle_of_h0_epi`: an `H⁰`-epimorphism
+  between objects of `D_{V(I)}(A)` in `D^{≤0}` has a cone in `D^{≤-1}`.
+* `FourierMukai.WeakApproximability.Affine.instCoreflectiveιDerivedPowerTorsionProperty`: the
+  inclusion of `D_{V(I)}(A)` in `D(A)` is coreflective.
+* `FourierMukai.WeakApproximability.Affine.preservesColimitsOfShape_ι_derivedPowerTorsionProperty`:
+  it preserves colimits.
 
 ## References
 
@@ -49,7 +50,7 @@ it is coreflective and preserves the colimits that exist in `D_{V(I)}(A)`.
 
 @[expose] public section
 
-namespace RelativeWeakApprox.Affine
+namespace FourierMukai.WeakApproximability.Affine
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.Pretriangulated CategoryTheory.Triangulated
@@ -114,7 +115,7 @@ theorem exists_supported_triangle_of_h0_epi {A : Type u} [CommRing A] {I : Ideal
 
 /-- The inclusion of `D_{V(I)}(A)` into `D(A)` is coreflective: its right adjoint is AxiomMath's
 local cohomology functor `RΓ_{V(I)}` (Stacks 0A6Q). -/
-instance coreflective_ι_derivedPowerTorsionProperty (A : Type u) [CommRing A]
+instance instCoreflectiveιDerivedPowerTorsionProperty (A : Type u) [CommRing A]
     (I : Ideal A) (hI : I.FG) :
     Coreflective (Dualizing.derivedPowerTorsionProperty.{u, u} A I hI).ι where
   R := Dualizing.localCohomologyFunctor A I hI
@@ -130,4 +131,4 @@ theorem preservesColimitsOfShape_ι_derivedPowerTorsionProperty
 
 end
 
-end RelativeWeakApprox.Affine
+end FourierMukai.WeakApproximability.Affine

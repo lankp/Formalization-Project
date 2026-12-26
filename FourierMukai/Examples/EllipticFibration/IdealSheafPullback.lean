@@ -1,11 +1,12 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.AlgebraicSpace.Smooth
 import FourierMukai.Examples.EllipticFibration.DiagonalIdeal
 import FourierMukai.IntegralTransform.Kernels.Diagonal
-import FourierMukai.Statements.Inputs
+import FourierMukai.Statements.NonVacuity
 import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceFlatBaseChange
 import FourierMukai.Tags.Attribute
 import StacksFrontier.AlgebraicGeometry.Spaces.TorIndependenceComp
@@ -29,7 +30,7 @@ spaces.  Then `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}`, where
 ideal sheaf of `Δ_f` in degree zero (`nonempty_diagIdeal_iso`);
 `nonempty_baseChangeKernel_idealSheaf_iso` is the statement for the
 ideal sheaf itself.  The statement is an isomorphism `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}`
-(`Nonempty`), as in the paper; `nonempty_baseChangeKernel_diagCone_iso` is the same for `C_f`.
+(`Nonempty`); `nonempty_baseChangeKernel_diagCone_iso` is the same for `C_f`.
 
 ## Proof
 
@@ -47,8 +48,9 @@ The statement as printed is `nonempty_baseChangeKernel_idealSheaf_iso` (for the 
 degree zero);
 `nonempty_baseChangeKernel_diagIdeal_iso` is the same for `𝓘_{Δ_f} = C_f[-1]`.
 
-## Inputs
+## Implementation notes
 
+The proofs use AxiomMath's
 `AlgebraicGeometry.Space.isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent` (08IR),
 `AlgebraicGeometry.Space.TorIndependent.symm` (08IP is symmetric),
 `smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp` (0D6D at `𝒪`).
@@ -59,9 +61,9 @@ noncomputable section
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
   AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Elliptic
+namespace FourierMukai.Examples.Elliptic
 
-open RelativeFM.Spaces RelativeFM.Spaces.Kernels RelativeFM.Spaces.Statements
+open FourierMukai.AlgebraicSpace FourierMukai.IntegralTransform
 
 universe u
 
@@ -115,26 +117,28 @@ theorem torIndependent_diagonal_cubeMap (hfl : IsFlatHom f) :
       (IsPullback.of_hasPullback (pullback.snd f t) (pullback.snd f t)))
     (AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback f f))
     (cubeMap f f t) (by simp [cubeMap]) (by simp [cubeMap])
-    (pullback.diagonal f) (by simp) (by simp) hfl (Smooth.isFlatHom_id Y))
+    (pullback.diagonal f) (by simp) (by simp) hfl (AlgebraicSpace.isFlatHom_id Y))
 
 /-- **Proposition 11.4 for the cone `C_f`**, with only the hypotheses its proof uses (`f` proper
 and flat): `L(t')^*C_f ≅ C_{f'}`. -/
 theorem nonempty_baseChangeKernel_diagCone_iso
     (hf : IsProperHom f) (hfl : IsFlatHom f) :
-    Nonempty (baseChangeKernel f f t (diagCone f) ≅ diagCone (pullback.snd f t)) :=
+    Nonempty (IntegralTransform.baseChangeKernel f f t (diagCone f) ≅ diagCone
+      (pullback.snd f t)) :=
   nonempty_pull_structureCone_iso (isPullback_diagonal_cubeMap f t)
     (isQuasiCompact_diagonal f hf) (isQuasiSeparated_diagonal f)
     (torIndependent_diagonal_cubeMap f t hfl)
 
 /-- **Proposition 11.4** (`prop:derived_pullback_ideal_sheaf`) for `𝓘_{Δ_f} = C_f[-1]`: for
-`f : Y ⟶ X` proper and flat and any `t : T ⟶ X`, `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}`.  Inputs: Stacks
-08IR, the symmetry of 08IP, Stacks 0D6D at `𝒪`. -/
+`f : Y ⟶ X` proper and flat and any `t : T ⟶ X`, `L(t')^*𝓘_{Δ_f} ≅ 𝓘_{Δ_{f'}}`.  The proof uses
+Stacks 08IR, the symmetry of 08IP, Stacks 0D6D at `𝒪`. -/
 @[paper GL26 "prop:derived_pullback_ideal_sheaf" "for C_f[-1]"]
 theorem nonempty_baseChangeKernel_diagIdeal_iso
     (hf : IsProperHom f) (hfl : IsFlatHom f) :
-    Nonempty (baseChangeKernel f f t (diagIdeal f) ≅ diagIdeal (pullback.snd f t)) := by
+    Nonempty (IntegralTransform.baseChangeKernel f f t (diagIdeal f) ≅ diagIdeal
+      (pullback.snd f t)) := by
   obtain ⟨e⟩ := nonempty_baseChangeKernel_diagCone_iso f t hf hfl
   exact ⟨((pull (cubeMap f f t)).commShiftIso (-1 : ℤ)).app (diagCone f) ≪≫
     (shiftFunctor _ (-1 : ℤ)).mapIso e⟩
 
-end RelativeFM.Spaces.Elliptic
+end FourierMukai.Examples.Elliptic

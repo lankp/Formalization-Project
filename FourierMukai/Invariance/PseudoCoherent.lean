@@ -1,10 +1,11 @@
 /-
-Copyright (c) 2026 Formalization of Lank--Pauwels.
+Copyright (c) 2026 Pat Lank. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
 -/
 import FourierMukai.Invariance.Approximable
 import FourierMukai.Invariance.BoundedBelow
-import FourierMukai.AlgebraicSpace.Supported.Preferred
+import FourierMukai.PreferredEquivalence.Qcqs
 
 /-!
 # GL26 Remark 2.6, (1) ⇒ (2): `D^-_coh` is intrinsic in `D_qc`
@@ -20,7 +21,7 @@ For a quasi-compact quasi-separated algebraic space `X` and a compact generator 
 
 * `approximable_iff_isPseudoCoherent_univ`, `approximable_iff_isPseudoCoherent`: `E ∈ D_qc(X)` is
   pseudo-coherent iff it is approximable by compact objects modulo the aisle of `G`
-  (`Equivalences.approximable`): for every `n` there is a distinguished triangle
+  (`Invariance.approximable`): for every `n` there is a distinguished triangle
   `D → E → F → D[1]` in `D_qc(X)` with `D` compact and `F[-n]` left orthogonal to every `Y` with
   `Hom(G[i], Y) = 0` for all `i ≥ 0`;
 * `isCompactGeneratorQc_map`: an equivalence `D_qc(Y₁) ⟶ D_qc(Y₂)` commuting with shifts maps a
@@ -32,19 +33,20 @@ For a quasi-compact quasi-separated algebraic space `X` and a compact generator 
 ## Proof, and the boundedness hypotheses it uses
 
 The first statement is LP26 Lemma 5.9 (`lem:characterize_T-_c`,
-`LP26.standardMinusC_iff_isPseudoCoherent`: the pseudo-coherent objects of `D_qc(X)` are Neeman's
-`𝒯^-_c` for the standard `t`-structure) with "`F ∈ D^{≤ -n}`" replaced by a condition on `Hom`
-groups (`approximable_iff_minusC`).  The replacement uses two bounds for the standard `t`-structure:
+`WeakApproximability.standardMinusC_iff_isPseudoCoherent`: the pseudo-coherent objects of `D_qc(X)`
+are Neeman's `𝒯^-_c` for the standard `t`-structure) with "`F ∈ D^{≤ -n}`" replaced by a condition
+on `Hom` groups (`approximable_iff_minusC`).  The replacement uses two bounds for the standard
+`t`-structure:
 
 * `G ∈ D^{≤ b}` for some `b`: `G` is perfect (Stacks 0AED) and a perfect object of `D(𝒪_X)`, `X`
   quasi-compact, is bounded above (`AlgebraicGeometry.Space.exists_isLE_of_isPerfect`);
 * there is `A` such that every `Y ∈ D_qc(X)` with `Hom(G[i], Y) = 0` for all `i ≥ 0` lies in
   `D^{≥ A}`: GL26 Lemma A.9 (`lem:preferred_eq_class`), in the uniform form
-  `Supported.detectsBelowUniformly_standardTStructure_univ`.
+  `PreferredEquivalence.detectsBelowUniformly_standardTStructure`.
 
-In `LP26.standardMinusC_iff_isPseudoCoherent`, Stacks 08HP (approximation by perfect complexes) is
-applied to `E` pseudo-coherent, as its statement requires; no object is assumed bounded below.  The
-statement is then transported along `D_{qc,|X|}(X) ≃ D_qc(X)` and along `Φ`
+In `WeakApproximability.standardMinusC_iff_isPseudoCoherent`, Stacks 08HP (approximation by perfect
+complexes) is applied to `E` pseudo-coherent, as its statement requires; no object is assumed
+bounded below.  The statement is then transported along `D_{qc,|X|}(X) ≃ D_qc(X)` and along `Φ`
 (`approximable_map_iff`).
 
 ## Relation to GL26
@@ -59,24 +61,24 @@ from the `t`-structure in the preferred class (Neeman; CHNS Remark 4.1.5) is the
 
 `Φ` need not preserve coproducts for this implication.
 
-## Assumptions
+## Implementation notes
 
-The tagged AxiomMath inputs of `LP26.standardMinusC_iff_isPseudoCoherent`, of
-`Supported.detectsBelowUniformly_standardTStructure_univ` and of
-`BoxGeneration.exists_isCompactGeneratorQc`, together with
+The proof uses `WeakApproximability.standardMinusC_iff_isPseudoCoherent`,
+`PreferredEquivalence.detectsBelowUniformly_standardTStructure`,
+`RelativelyQuasiPerfect.exists_isCompactGeneratorQc`, and AxiomMath's
 `AlgebraicGeometry.Space.exists_isLE_of_isPerfect`,
-`AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology` (08IK) and
-`Stacks.SheafOfModules.isCoherentOnSite_of_iso`; nothing else.
+`AlgebraicGeometry.Space.isPseudoCoherent_iff_isCoherent_homology` (Stacks 08IK) and
+`Stacks.SheafOfModules.isCoherentOnSite_of_iso`.
 -/
 
 noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Space
 
-namespace RelativeFM.Spaces.Equivalences
+namespace FourierMukai.Invariance
 
-open RelativeFM.Spaces RelativeFM.Spaces.Statements RelativeFM.Spaces.DescentAscent
-  RelativeFM.Spaces.BoxGeneration RelativeFM.Spaces.Supported RelativeWeakApprox
+open FourierMukai.AlgebraicSpace FourierMukai.CategoricalPreliminaries FourierMukai.Equivalence
+  FourierMukai.RelativelyQuasiPerfect FourierMukai.WeakApproximability
 
 universe u
 
@@ -92,8 +94,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section PseudoCoherent
 
-variable
-  (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
+variable (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS)
 
 /-- **Pseudo-coherence is approximability by compact objects**, in `D_{qc,|X|}(X)`: for `X`
 quasi-compact quasi-separated, `G` a compact generator and `E` an object of `D_{qc,|X|}(X)`, `E`
@@ -101,52 +102,51 @@ is pseudo-coherent iff for every `n` there is a distinguished triangle `D → E 
 compact and `F[-n]` left orthogonal to `{Y | Hom(G[i], Y) = 0, i ≥ 0}`.  LP26 Lemma 5.9
 (`lem:characterize_T-_c`) and GL26 Lemma A.9 (`lem:preferred_eq_class`); the bounds used are
 `G ∈ D^{≤ b}` (`G` is perfect) and the uniform lower bound of Lemma A.9. -/
-theorem approximable_iff_isPseudoCoherent_univ [(QcohDerived B S hS X).IsTriangulated]
-    [ObjectProperty.IsTriangulated (CohomologySupportedOn B S hS X.1 X.2 Set.univ)]
+theorem approximable_iff_isPseudoCoherent_univ
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (G : DqcZ X Set.univ) (hGc : IsCompactObject.{u} G) (hGg : IsPaperGenerator G)
+    (G : DqcZ X Set.univ) (hGc : IsCompactObject.{u} G) (hGg : IsZeroDetecting G)
     (E : DqcZ X Set.univ) :
     approximable G (fun D : DqcZ X Set.univ => IsCompactObject.{u} D) E ↔
       (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E.obj.obj := by
   have hT : _root_.IsCompact (Set.univ : Set (points B S hS X.1))ᶜ := by
     rw [Set.compl_univ]
     exact isCompact_empty
-  have hGp := (isCompactObject_iff_isPerfect X hXqc hZ hXqs Set.univ isClosed_univ hT G).1
+  have hGp := (AlgebraicSpace.isCompactObject_iff_isPerfect X hXqc hZ hXqs Set.univ isClosed_univ hT
+    G).1
     hGc
   obtain ⟨b, hb⟩ := AlgebraicGeometry.Space.exists_isLE_of_isPerfect hXqc _ hGp
-  have : (LP26.standardTStructure X Set.univ).IsLE G b :=
-    (LP26.standardTStructure_isLE_iff X Set.univ G b).2 hb
-  obtain ⟨A, hA⟩ := detectsBelowUniformly_standardTStructure_univ X hXqc hZ
-    hXqs G hGc hGg
+  have : (WeakApproximability.standardTStructure X Set.univ).IsLE G b :=
+    (WeakApproximability.standardTStructure_isLE_iff X Set.univ G b).2 hb
+  obtain ⟨A, hA⟩ := PreferredEquivalence.detectsBelowUniformly_standardTStructure hZ X hXqc hXqs
+    Set.univ isClosed_univ hT G hGc hGg
   have hU : ∀ Y : DqcZ X Set.univ, genCoaisle G Y →
-      (LP26.standardTStructure X Set.univ).IsGE Y A := fun Y hY =>
-    (LP26.standardTStructure_isGE_iff X Set.univ Y A).2
-      ((LP26.standardTStructure_isGE_iff X Set.univ Y A).1 (hA Y hY))
-  exact (approximable_iff_minusC (LP26.standardTStructure X Set.univ) (b := b) hU _ E).trans
-    (LP26.standardMinusC_iff_isPseudoCoherent X hZ hXqc hXqs Set.univ
+      (WeakApproximability.standardTStructure X Set.univ).IsGE Y A := fun Y hY =>
+    (WeakApproximability.standardTStructure_isGE_iff X Set.univ Y A).2
+      ((WeakApproximability.standardTStructure_isGE_iff X Set.univ Y A).1 (hA Y hY))
+  exact (approximable_iff_minusC (WeakApproximability.standardTStructure X Set.univ)
+    (b := b) hU _ E).trans
+    (WeakApproximability.standardMinusC_iff_isPseudoCoherent X hZ hXqc hXqs Set.univ
       isClosed_univ hT E)
 
 /-- **Pseudo-coherence is intrinsic in `D_qc(X)`**: for `X` quasi-compact quasi-separated, `G` a
 compact generator of `D_qc(X)` and `E ∈ D_qc(X)`, `E` is pseudo-coherent iff it is approximable by
-compact objects modulo the aisle of `G` (`Equivalences.approximable`).  This is
+compact objects modulo the aisle of `G` (`Invariance.approximable`).  This is
 `approximable_iff_isPseudoCoherent_univ` read through `D_{qc,|X|}(X) ≃ D_qc(X)`. -/
-theorem approximable_iff_isPseudoCoherent [(Dqc X).IsTriangulated]
+theorem approximable_iff_isPseudoCoherent
     (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
     (G : (Dqc X).FullSubcategory) (hG : IsCompactGeneratorQc G) (E : (Dqc X).FullSubcategory) :
     approximable G (fun D : (Dqc X).FullSubcategory => IsCompactObject.{u} D) E ↔
-      IsPseudoCoherent X E.obj := by
-  have : (QcohDerived B S hS X).IsTriangulated := ‹(Dqc X).IsTriangulated›
-  have := isTriangulated_support X Set.univ
+      AlgebraicSpace.IsPseudoCoherent X E.obj := by
   let G' : DqcZ X Set.univ := ⟨G, fun _ => Set.subset_univ _⟩
   let E' : DqcZ X Set.univ := ⟨E, fun _ => Set.subset_univ _⟩
   have hGc : IsCompactObject.{u} G' :=
     (isCompactObject_iff_isCompactObject_obj (quasicoherentDerivedSupportedOn X Set.univ).ι
       G').2 hG.1
-  have hGg : IsPaperGenerator G' := by
+  have hGg : IsZeroDetecting G' := by
     intro F hF
     have h0 : IsZero ((ιZ X Set.univ).obj F) :=
       hG.2 _ F.obj.property fun n g =>
-        (Dbcoh.forall_shift_hom_eq_zero_iff X Set.univ G' F n).1 (hF n) g
+        (BaseChange.forall_shift_hom_eq_zero_iff X Set.univ G' F n).1 (hF n) g
     exact IsZero.of_full_of_faithful_of_isZero (ιZ X Set.univ) F h0
   have key := approximable_map_iff (quasicoherentDerivedSupportedOn X Set.univ).ι
     (P := fun D : DqcZ X Set.univ => IsCompactObject.{u} D)
@@ -161,18 +161,18 @@ end PseudoCoherent
 
 section Generator
 
-variable {Y₁ Y₂ : AlgebraicSpaces B S hS} [(Dqc Y₁).IsTriangulated] [(Dqc Y₂).IsTriangulated]
+variable {Y₁ Y₂ : AlgebraicSpaces B S hS}
   (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.IsEquivalence]
 
-omit [(Dqc Y₂).IsTriangulated] in
 /-- An equivalence `Φ : D_qc(Y₁) ⟶ D_qc(Y₂)` preserves and reflects compact objects. -/
 theorem isCompactObject_map_iff (P : (Dqc Y₁).FullSubcategory) :
     IsCompactObject.{u} P ↔ IsCompactObject.{u} (Φ.obj P) := by
   have hadd : Φ.asEquivalence.functor.Additive :=
-    RelativeFM.Adjunction.left_adjoint_additive_of_pretriangulated Φ.asEquivalence.toAdjunction
-  exact (Stacks.isCompactObject_iff_sumUniverse_isCompactAb P).trans
-    ((SumUniverse.isCompactAb_functor_obj_iff Φ.asEquivalence P).symm.trans
-      (Stacks.isCompactObject_iff_sumUniverse_isCompactAb (Φ.obj P)).symm)
+    FourierMukai.CategoricalPreliminaries.Adjunction.left_adjoint_additive_of_pretriangulated
+      Φ.asEquivalence.toAdjunction
+  exact (CategoricalPreliminaries.isCompactObject_iff_isCompactAb P).trans
+    ((isCompactAb_functor_obj_iff Φ.asEquivalence P).symm.trans
+      (CategoricalPreliminaries.isCompactObject_iff_isCompactAb (Φ.obj P)).symm)
 
 variable [Φ.CommShift ℤ] [Φ.PreservesZeroMorphisms]
 
@@ -199,17 +199,16 @@ end Generator
 
 section Equivalence
 
-variable
-  (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : AlgebraicSpaces B S hS}
+variable (hZ : B.Contains (⊤_ Scheme.{u})) {Y₁ Y₂ : AlgebraicSpaces B S hS}
 
 /-- **Stacks 08IK**: for `X` Noetherian, an object of `D_qc(X)` lies in `D^-_coh(X)` iff it is
 pseudo-coherent. -/
 theorem dminusCoh_iff_isPseudoCoherent {X : AlgebraicSpaces B S hS} (hX : IsNoetherianSpace hZ X)
-    (E : (Dqc X).FullSubcategory) : DminusCoh X E.obj ↔ IsPseudoCoherent X E.obj :=
-  ⟨Properness.isPseudoCoherent_of_dminusCoh hZ hX,
-    Properness.dminusCoh_of_isPseudoCoherent hZ hX E.property⟩
+    (E : (Dqc X).FullSubcategory) : DminusCoh X E.obj ↔ AlgebraicSpace.IsPseudoCoherent X E.obj :=
+  ⟨BaseChange.isPseudoCoherent_of_dminusCoh hZ hX,
+    BaseChange.dminusCoh_of_isPseudoCoherent hZ hX E.property⟩
 
-variable [(Dqc Y₁).IsTriangulated] [(Dqc Y₂).IsTriangulated]
+variable
   (Φ : (Dqc Y₁).FullSubcategory ⥤ (Dqc Y₂).FullSubcategory) [Φ.CommShift ℤ] [Φ.IsTriangulated]
 
 /-- **Remark 2.6, (1) ⇒ (2)** (`rmk:equivalences_induced`): for Noetherian algebraic spaces
@@ -242,4 +241,4 @@ theorem isEquivalenceOn_dminusCoh_of_isEquivalence (hY₁ : IsNoetherianSpace hZ
 
 end Equivalence
 
-end RelativeFM.Spaces.Equivalences
+end FourierMukai.Invariance

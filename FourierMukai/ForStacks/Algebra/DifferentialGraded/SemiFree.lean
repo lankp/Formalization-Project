@@ -48,8 +48,8 @@ everywhere in AxiomMath's differential graded interface.  The map `basisSum` is 
 finitely supported functions of AxiomMath's `DifferentialGradedModule.basisMap`, which is defined
 on `⨁ _ : Λ, B.A` and needs decidable equality of the index type.
 
-A basis is passed as the two hypotheses of `IsSemiFree`: the homogeneity `∀ l, e l ∈ M.grading
-(deg l)` and the bijectivity of `basisSum M e`.
+A basis is passed as the two conditions of `IsSemiFree.exists_basis`: the homogeneity
+`∀ l, e l ∈ M.grading (deg l)` and the bijectivity of `basisSum M e`.
 
 ## References
 
@@ -77,10 +77,12 @@ Source statement: "A bounded below DG module $F$ over $A$ is semi-free if its un
 $A^\natural$-module $F^\natural$ has a basis $\{e_\lambda\}_{\lambda\in\Lambda}$."  The
 homological degree `m` of the source is the degree `-m` of the cohomological grading used here,
 so "bounded below" is "bounded above". -/
-def IsSemiFree (M : DifferentialGradedModule.{u, v, w} B) : Prop :=
-  (∃ N : ℤ, ∀ k : ℤ, N < k → M.grading k = ⊥) ∧
-    ∃ (Λ : Type w) (deg : Λ → ℤ) (e : Λ → M.M), (∀ l, e l ∈ M.grading (deg l)) ∧
-      Function.Bijective fun c : Λ →₀ B.A ↦ c.sum fun l a ↦ MulOpposite.op a • e l
+class IsSemiFree (M : DifferentialGradedModule.{u, v, w} B) : Prop where
+  /-- The components of large degree vanish. -/
+  exists_forall_grading_eq_bot : ∃ N : ℤ, ∀ k : ℤ, N < k → M.grading k = ⊥
+  /-- The underlying graded module has a basis of homogeneous elements. -/
+  exists_basis : ∃ (Λ : Type w) (deg : Λ → ℤ) (e : Λ → M.M), (∀ l, e l ∈ M.grading (deg l)) ∧
+    Function.Bijective fun c : Λ →₀ B.A ↦ c.sum fun l a ↦ MulOpposite.op a • e l
 
 section basisSum
 
@@ -108,7 +110,7 @@ theorem isSemiFree_iff {M : DifferentialGradedModule.{u, v, w} B} :
     M.IsSemiFree ↔ (∃ N : ℤ, ∀ k : ℤ, N < k → M.grading k = ⊥) ∧
       ∃ (Λ : Type w) (deg : Λ → ℤ) (e : Λ → M.M), (∀ l, e l ∈ M.grading (deg l)) ∧
         Function.Bijective (basisSum M e) :=
-  Iff.rfl
+  ⟨fun h ↦ ⟨h.1, h.2⟩, fun h ↦ ⟨h.1, h.2⟩⟩
 
 variable {M e}
 
