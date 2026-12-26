@@ -6,6 +6,9 @@ dependents needed.  Two rows, `overPresentation` and
 `toMeromorphicSectionPresheaf_comp_genericPointComparisonPresheaf`, only make a definition and a proof cheap
 to check.  The rows are a record; nothing is offered to AxiomMath.
 
+Each changed file says at its head that it was changed, and each added file that it is not AxiomMath's (Apache
+License 2.0, section 4 (b)).  AxiomMath's `LICENSE` and its own notices are unchanged.
+
 | file | declaration | change | why (Stacks tag) | in upstream |
 |---|---|---|---|---|
 | `StacksFrontier/AlgebraicGeometry/Topologies/ModuleTypesOnSite.lean` | `SheafOfModules.IsCoherentOnSite` | the fields `isFiniteType` and `kernel_isFiniteType` (the sectionwise `PresheafOfModules.IsFiniteType`, one family covering the final object) are replaced by `extends IsFiniteTypeOnSite F` and `isFiniteTypeOnSite_relationsSheaf` | 03DL (8) asks for finite type in the sense of 03DL (5), a covering of every object; no theorem recorded that the two forms agree | no |

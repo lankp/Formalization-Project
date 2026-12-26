@@ -1,3 +1,8 @@
+/-
+This file is part of AxiomMath/Stacks (https://github.com/AxiomMath/Stacks), commit f56a316,
+released under Apache 2.0 license as described in the file LICENSE.
+It was changed by Pat Lank in 2026; results/AXIOMMATH_EDITS.md lists the changes.
+-/
 module
 
 public import Mathlib.AlgebraicGeometry.Morphisms.ClosedImmersion

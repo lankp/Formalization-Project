@@ -1,3 +1,11 @@
+/-
+Copyright (c) 2026 Pat Lank. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Pat Lank
+
+This file is not part of AxiomMath/Stacks (https://github.com/AxiomMath/Stacks); it was added to this
+copy of commit f56a316 in 2026.  results/AXIOMMATH_EDITS.md lists the changes.
+-/
 module
 
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedTensor.AssociativityGeneral
